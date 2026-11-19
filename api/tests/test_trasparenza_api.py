@@ -114,7 +114,7 @@ class TrasparenzaApi(unittest.TestCase):
     def test_catalogo_e_scheda(self):
         c = self._client("operatore")
         schemi = self._ok(c.get("/api/v1/trasparenza/schemi", base_url=ENTE))
-        self.assertEqual(len(schemi), 19)
+        self.assertEqual(len(schemi), 18)
         self.assertIn("ART_23", {s["id"] for s in schemi})
         html = self._ok(c.post("/api/v1/trasparenza/schede", base_url=ENTE, json=DATI_SCHEDA))["html"]
         for atteso in ("Provincia di Prova", "Primo semestre", "Servizi informatici", "data:image/png;base64"):

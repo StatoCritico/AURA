@@ -198,7 +198,7 @@ Widget campoScelta({
 
 /// Selettore dell'ambito soggettivo. Gli schemi della delibera 495/2024
 /// aggiornati al 10.06.2026 prevedono solo la precisazione di non
-/// applicabilità; quelli della delibera 497/2025 (es. art. 41) chiedono
+/// applicabilità; quelli della delibera 497/2025 (es. art. 33) chiedono
 /// ancora di dichiararsi tenuto / tenuto parzialmente / non tenuto.
 Widget selettoreAmbito({
   required String value,

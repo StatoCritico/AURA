@@ -154,6 +154,17 @@ frontend/src/lib/moduli/trasparenza/   pagine dell'app
     intestazioni, virgola come separatore e BOM UTF-8 (Excel); gli elenchi annidati stanno in
     una cella ("Etichetta: valore; …", elementi separati da " | "). Solo per i documenti
     generati dal form (le schede), non per analisi e verbali (`common/trasparenza/esportazione.py`).
+11. **Art. 14 per dirigenti ed EQ** (19/11/2026, delibera ANAC 442/2026): per i dirigenti
+    non di vertice (diversi da quelli dell'art. 19, co. 3 e 4, d.lgs. 165/2001) e per le EQ con
+    deleghe o funzioni dirigenziali non sono più sospese le lett. da a) a e) dell'art. 14,
+    co. 1 (atto di nomina e durata, CV, compensi, viaggi e missioni, altre cariche, altri
+    incarichi): nello schema `ART_14` diventano campi obbligatori e nei controlli dell'analisi
+    IA la loro assenza è un rilievo. Resta sospesa la lett. f) (dichiarazioni patrimoniali e
+    reddituali), dovuta solo da politici, amministrazione e dirigenti di vertice; resta
+    sospeso anche il CV delle EQ senza deleghe, di cui la delibera non parla.
+12. **Niente schema sanitario** (19/11/2026): tolto lo schema dell'art. 41 (Servizio
+    sanitario nazionale), perché il sistema non gestisce gli enti sanitari (né
+    nell'anticorruzione, né negli atti, né nella performance). Restano 18 schemi.
 
 ## Procedimenti (07/11/2026, catalogo condiviso dal 09/11/2026)
 

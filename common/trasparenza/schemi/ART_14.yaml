@@ -1,6 +1,7 @@
 # Schema di pubblicazione art. 14 d.lgs. 33/2013 (titolari di incarichi politici,
 # di amministrazione, di direzione o di governo e titolari di incarichi dirigenziali).
-# Fonte: Allegato 1 alla delibera ANAC n. 497/2025.
+# Fonte: Allegato 1 alla delibera ANAC n. 497/2025, con l'applicazione ai dirigenti e alle EQ
+# della delibera ANAC n. 442/2026 (lett. a-e dovute, lett. f sospesa).
 
 id: ART_14
 articolo: art. 14
@@ -39,20 +40,25 @@ parametri:
       - valore: DIRIGENTE_ALTRO
         etichetta: Dirigente - incarico diverso da art. 19, co. 3 e 4
         nota: >-
-          Nelle more del regolamento previsto dall'art. 1, co. 7, d.l. 162/2019, gli obblighi dell'art. 14 sono sospesi,
-          ad eccezione del co. 1-ter (emolumenti complessivi). Resta dovuta la dichiarazione ex art. 20, co. 3, d.lgs. 39/2013.
+          Si applicano gli obblighi dell'art. 14, co. 1, lett. da a) a e) e il co. 1-ter (emolumenti complessivi); la
+          lett. f) (dichiarazioni patrimoniali e reddituali) è sospesa nelle more del regolamento previsto dall'art. 1,
+          co. 7, d.l. 162/2019 (delibera ANAC n. 442/2026). Resta dovuta la dichiarazione ex art. 20, co. 3, d.lgs. 39/2013.
       - valore: EQ_CON_DELEGHE
         etichetta: Elevata qualificazione (EQ) con deleghe o che svolge funzioni dirigenziali
         nota: >-
-          Nelle more del regolamento previsto dall'art. 1, co. 7, d.l. 162/2019, tutti gli obblighi dell'art. 14 sono
-          sospesi. Resta dovuta la dichiarazione ex art. 20, co. 3, d.lgs. 39/2013.
+          Come per i dirigenti si applicano gli obblighi dell'art. 14, co. 1, lett. da a) a e); la lett. f) (dichiarazioni
+          patrimoniali e reddituali) è sospesa nelle more del regolamento previsto dall'art. 1, co. 7, d.l. 162/2019
+          (delibera ANAC n. 442/2026). Resta dovuta la dichiarazione ex art. 20, co. 3, d.lgs. 39/2013.
       - valore: EQ_SENZA_DELEGHE
         etichetta: Elevata qualificazione (EQ) senza deleghe e non facente funzioni dirigenziali
         nota: >-
           L'art. 14 si applicherebbe solo al curriculum (co. 1-quinquies), ma anche questo obbligo è sospeso nelle more
-          del regolamento previsto dall'art. 1, co. 7, d.l. 162/2019.
+          del regolamento previsto dall'art. 1, co. 7, d.l. 162/2019 (la delibera ANAC n. 442/2026 non lo riguarda).
 
+# lett. f (dati patrimoniali e reddituali): solo politici, amministrazione e dirigenti di vertice
 _pieno: &pieno {tipo_soggetto: [POLITICO, AMMINISTRAZIONE, DIRIGENTE_VERTICE]}
+# lett. da a) a e): anche dirigenti non di vertice ed EQ con deleghe (delibera 442/2026)
+_a_e: &a_e {tipo_soggetto: [POLITICO, AMMINISTRAZIONE, DIRIGENTE_VERTICE, DIRIGENTE_ALTRO, EQ_CON_DELEGHE]}
 _periodo_compenso: &periodo_compenso
   - {id: tipologia, etichetta: Tipologia, descrizione: Descrizione della carica o dell'incarico, tipo: testo, max_lunghezza: 256, obbligatorio: true}
   - {id: data_inizio, etichetta: Data inizio, tipo: data, obbligatorio: true}
@@ -64,7 +70,7 @@ sezioni:
     titolo: Scheda del titolare dell'incarico
     collocazione: Personale -> Titolari di incarichi politici, di amministrazione, di direzione o di governo / Titolari di incarichi dirigenziali
     aggiornamento: tempestivo
-    norme: ["Art. 14, d.lgs. n. 33/2013", "Art. 20, c. 3, d.lgs. n. 39/2013", "Art. 1, c. 7, d.l. n. 162/2019"]
+    norme: ["Art. 14, d.lgs. n. 33/2013", "Art. 20, c. 3, d.lgs. n. 39/2013", "Art. 1, c. 7, d.l. n. 162/2019", "Delibera ANAC n. 442/2026"]
     ripetibile: false
     layout: scheda
     nota: >-
@@ -74,17 +80,17 @@ sezioni:
       - {id: nominativo, etichetta: Nominativo, descrizione: Nome e cognome del titolare, tipo: testo, max_lunghezza: 256, obbligatorio: true}
       - {id: carica, etichetta: Incarico / carica, descrizione: "es. Sindaco, Dirigente Settore Finanze", tipo: testo, max_lunghezza: 256, obbligatorio: true}
       # Dati identificativi (lett. a e b)
-      - {id: atto_nomina_estremi, etichetta: Atto di nomina o proclamazione - estremi, descrizione: "Dati essenziali, es. n. di protocollo", tipo: testo, max_lunghezza: 256, obbligatorio: true, visibile_se: *pieno}
-      - {id: atto_nomina_data, etichetta: Atto di nomina o proclamazione - data, tipo: data, obbligatorio: true, visibile_se: *pieno}
-      - {id: atto_nomina_link, etichetta: Atto di nomina o proclamazione - link, tipo: url, max_lunghezza: 256, obbligatorio: true, visibile_se: *pieno}
-      - {id: durata, etichetta: "Durata del mandato o dell'incarico (AA,MM)", descrizione: "Anni e mesi, es. 05,00", tipo: decimale, decimali: 2, obbligatorio: true, visibile_se: *pieno}
-      - {id: cv_link, etichetta: Curriculum vitae, descrizione: Link al documento pubblicato nel sito istituzionale, tipo: url, max_lunghezza: 256, obbligatorio: true, visibile_se: *pieno}
+      - {id: atto_nomina_estremi, etichetta: Atto di nomina o proclamazione - estremi, descrizione: "Dati essenziali, es. n. di protocollo", tipo: testo, max_lunghezza: 256, obbligatorio: true, visibile_se: *a_e}
+      - {id: atto_nomina_data, etichetta: Atto di nomina o proclamazione - data, tipo: data, obbligatorio: true, visibile_se: *a_e}
+      - {id: atto_nomina_link, etichetta: Atto di nomina o proclamazione - link, tipo: url, max_lunghezza: 256, obbligatorio: true, visibile_se: *a_e}
+      - {id: durata, etichetta: "Durata del mandato o dell'incarico (AA,MM)", descrizione: "Anni e mesi, es. 05,00", tipo: decimale, decimali: 2, obbligatorio: true, visibile_se: *a_e}
+      - {id: cv_link, etichetta: Curriculum vitae, descrizione: Link al documento pubblicato nel sito istituzionale, tipo: url, max_lunghezza: 256, obbligatorio: true, visibile_se: *a_e}
       # Compensi e viaggi (lett. c)
       - id: compensi
         etichetta: Compensi di qualsiasi natura connessi all'assunzione della carica/incarico
         tipo: elenco
         etichetta_elemento: Periodo
-        visibile_se: *pieno
+        visibile_se: *a_e
         campi:
           - {id: dal, etichetta: Dal, tipo: data, obbligatorio: true}
           - {id: al, etichetta: Al, tipo: data, obbligatorio: true}
@@ -94,15 +100,15 @@ sezioni:
         descrizione: Da pubblicare ogni anno su base semestrale
         tipo: elenco
         etichetta_elemento: Anno
-        visibile_se: *pieno
+        visibile_se: *a_e
         campi:
           - {id: anno, etichetta: Anno, tipo: anno, obbligatorio: true}
           - {id: semestre_i, etichetta: Importo I semestre, tipo: importo, obbligatorio: true}
           - {id: semestre_ii, etichetta: Importo II semestre, tipo: importo}
           - {id: totale, etichetta: Totale annuale, tipo: importo}
       # Altre cariche e incarichi (lett. d ed e)
-      - {id: cariche, etichetta: Cariche presso enti pubblici e privati e relativo compenso, tipo: elenco, etichetta_elemento: Carica, visibile_se: *pieno, campi: *periodo_compenso}
-      - {id: incarichi, etichetta: Incarichi con oneri a carico della finanza pubblica e relativo compenso, tipo: elenco, etichetta_elemento: Incarico, visibile_se: *pieno, campi: *periodo_compenso}
+      - {id: cariche, etichetta: Cariche presso enti pubblici e privati e relativo compenso, tipo: elenco, etichetta_elemento: Carica, visibile_se: *a_e, campi: *periodo_compenso}
+      - {id: incarichi, etichetta: Incarichi con oneri a carico della finanza pubblica e relativo compenso, tipo: elenco, etichetta_elemento: Incarico, visibile_se: *a_e, campi: *periodo_compenso}
       # Inconferibilità e incompatibilità
       - id: dichiarazione_art20
         etichetta: Dichiarazione di insussistenza di cause di inconferibilità e incompatibilità (art. 20, co. 3, d.lgs. 39/2013)
@@ -192,17 +198,24 @@ audit:
     parametri: {tipo_soggetto: [DIRIGENTE_VERTICE, DIRIGENTE_ALTRO]}
     note: |
       - Stabilisci se il dirigente è di vertice (art. 19, co. 3 e 4, d.lgs. 165/2001) dal documento, da _NOTES_ o da
-        _AUTHORITY_FEATURES_. Se non è determinabile, dichiaralo e verifica solo gli obblighi comuni (emolumenti
-        complessivi e dichiarazione art. 20 d.lgs. 39/2013), segnalando che per un dirigente di vertice sarebbero dovuti
-        anche tutti gli altri dati.
-      - Per i dirigenti non di vertice l'assenza dei dati sospesi (atto di nomina, CV, compensi, viaggi, cariche,
-        incarichi, dichiarazioni patrimoniali e reddituali) NON è un rilievo; se pubblicati volontariamente, verificane
-        qualità e formato.
+        _AUTHORITY_FEATURES_. Per TUTTI i dirigenti (delibera ANAC n. 442/2026) sono dovuti i dati dell'art. 14, co. 1,
+        lett. da a) a e): atto di nomina e durata, CV, compensi, viaggi e missioni, altre cariche, altri incarichi; la
+        loro assenza è un rilievo. Sono dovuti anche gli emolumenti complessivi (co. 1-ter) e la dichiarazione ex art.
+        20 d.lgs. 39/2013.
+      - Le dichiarazioni patrimoniali e reddituali (lett. f) sono dovute solo dai dirigenti di vertice: per i non di
+        vertice sono sospese e la loro assenza NON è un rilievo (se pubblicate, verificane qualità e formato). Se non è
+        determinabile se il dirigente è di vertice, dichiaralo e segnala che per un dirigente di vertice sarebbe dovuta
+        anche la lett. f).
   - id: ART_14_EQ
     titolo: titolari di incarichi di elevata qualificazione (EQ)
     parametri: {tipo_soggetto: [EQ_CON_DELEGHE, EQ_SENZA_DELEGHE]}
     note: |
-      - Indica chiaramente che gli obblighi dell'art. 14 sono sospesi e che la valutazione dei dati eventualmente
-        pubblicati si basa sulla volontà di trasparenza dell'ente: se presenti, verificane qualità e formato.
-      - Per le EQ con deleghe verifica comunque la dichiarazione ex art. 20 d.lgs. 39/2013, che non è sospesa.
+      - EQ CON DELEGHE o che svolgono funzioni dirigenziali: come i dirigenti non di vertice (delibera ANAC n.
+        442/2026) sono dovuti i dati dell'art. 14, co. 1, lett. da a) a e) (atto di nomina e durata, CV, compensi,
+        viaggi e missioni, altre cariche, altri incarichi) e la dichiarazione ex art. 20 d.lgs. 39/2013: la loro assenza
+        è un rilievo. Le dichiarazioni patrimoniali e reddituali (lett. f) sono sospese: la loro assenza NON è un rilievo.
+      - EQ SENZA DELEGHE e non facenti funzioni dirigenziali: l'unico obbligo (CV, co. 1-quinquies) resta sospeso;
+        indicalo chiaramente e, se il CV è pubblicato volontariamente, verificane qualità e formato.
+      - Se dal documento non si capisce se l'EQ ha deleghe, dichiaralo e verifica gli obblighi delle EQ con deleghe,
+        segnalando che senza deleghe non sarebbero dovuti.
       - Controlla che il CV, se pubblicato, sia depurato da dati personali eccedenti.
