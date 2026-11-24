@@ -6,6 +6,7 @@ Flusso di un controllo:
     API --verifica-----------------------------> worker   (rianalisi, bozze)
     API --trasparenza--------------------------> worker   (analisi, estrazioni)
     API --assistente---------------------------> worker   (azioni sui documenti)
+    API --strumenti----------------------------> worker --HTTP--> converter   (PDF modificabile)
 
 Messaggi (JSON, persistenti, code durevoli `<RABBITMQ_PREFISSO>.<coda>`):
 - conversione: {"atto_id", "verifica_id", "percorso", "nome_file"}  (percorso relativo
@@ -16,6 +17,7 @@ Messaggi (JSON, persistenti, code durevoli `<RABBITMQ_PREFISSO>.<coda>`):
 - verifica:    {"verifica_id"}
 - trasparenza: {"lavoro_id"}                                          (tabella trasparenza_lavori)
 - assistente:  {"lavoro_id"}                                          (tabella assistente_lavori)
+- strumenti:   {"lavoro_id"}                                          (tabella strumenti_lavori)
 
 Lo stato resta nel database (tabella verifiche, stato dell'atto): un messaggio è solo un
 avviso che c'è lavoro. Se l'invio fallisce, o un messaggio si perde, il worker lo reinvia
@@ -41,7 +43,8 @@ CONVERTITI = "convertiti"
 VERIFICA = "verifica"
 TRASPARENZA = "trasparenza"
 ASSISTENTE = "assistente"
-CODE = (CONVERSIONE, CONVERTITI, VERIFICA, TRASPARENZA, ASSISTENTE)
+STRUMENTI = "strumenti"
+CODE = (CONVERSIONE, CONVERTITI, VERIFICA, TRASPARENZA, ASSISTENTE, STRUMENTI)
 
 Gestore = Callable[[dict[str, Any]], Awaitable[None]]
 

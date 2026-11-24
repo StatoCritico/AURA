@@ -6,7 +6,9 @@
 - coda "verifica": rianalisi di un atto o verifica di una bozza;
 - coda "trasparenza": analisi ed estrazioni del modulo trasparenza (trasparenza.py);
 - coda "assistente": azioni dell'assistente sui documenti (assistente.py), con un turno
-  proprio: l'utente le aspetta, non devono restare dietro alle verifiche.
+  proprio: l'utente le aspetta, non devono restare dietro alle verifiche;
+- coda "strumenti": PDF da rendere modificabili (strumenti.py), fatti dal converter, con un
+  turno proprio: possono durare minuti e non devono fermare il resto.
 
 Lo stato resta nel database: la presa in carico usa SELECT ... FOR UPDATE SKIP LOCKED,
 quindi un messaggio duplicato o più repliche del worker non elaborano due volte la stessa
@@ -47,6 +49,7 @@ from common.models import (
 from common.normattiva import NormattivaClient
 from common.verifica import analizza
 from assistente import LavoriAssistente
+from strumenti import LavoriStrumenti
 from trasparenza import LavoriTrasparenza
 
 log = logging.getLogger("worker")
@@ -84,6 +87,8 @@ class Worker:
         self.assistente = LavoriAssistente(sessionmaker, llm, rag_http, settings)
         # un'azione dell'assistente alla volta, indipendente dalle verifiche
         self._in_lavorazione_assistente = asyncio.Lock()
+        self.strumenti = LavoriStrumenti(sessionmaker, documenti, settings)
+        self._in_lavorazione_strumenti = asyncio.Lock()
         self._ultima_pulizia_ricerche = datetime.min
 
     def ferma(self) -> None:
@@ -200,6 +205,23 @@ class Worker:
         if attesa is not None:
             log.info("Nuovo tentativo dell'azione %s tra %d s", lavoro_id, attesa)
             task = asyncio.create_task(self._ripubblica_lavoro(lavoro_id, attesa, coda.ASSISTENTE))
+            self._ritardati.add(task)
+            task.add_done_callback(self._ritardati.discard)
+
+    async def gestisci_strumento(self, dati: dict[str, Any]) -> None:
+        """Lavoro degli strumenti (PDF da rendere modificabile), uno alla volta."""
+        lavoro_id = dati["lavoro_id"]
+        async with self._in_lavorazione_strumenti:
+            if not await self.strumenti.prendi_in_carico(lavoro_id):
+                return
+            battito = asyncio.create_task(self._battito_continuo())
+            try:
+                attesa = await self.strumenti.elabora(lavoro_id)
+            finally:
+                battito.cancel()
+        if attesa is not None:
+            log.info("Nuovo tentativo del lavoro %s tra %d s", lavoro_id, attesa)
+            task = asyncio.create_task(self._ripubblica_lavoro(lavoro_id, attesa, coda.STRUMENTI))
             self._ritardati.add(task)
             task.add_done_callback(self._ritardati.discard)
 
@@ -340,8 +362,8 @@ class Worker:
         return True
 
     async def reinvia_fermi(self) -> int:
-        """Reinvia sulle code i lavori fermi: conversioni (atti e norme manuali), verifiche e
-        lavori della trasparenza."""
+        """Reinvia sulle code i lavori fermi: conversioni (atti e norme manuali), verifiche,
+        lavori della trasparenza, azioni dell'assistente e lavori degli strumenti."""
         attesa = timedelta(minutes=self.settings.worker_reinvio_minuti)
         adesso = _ora()
         reinviati = 0
@@ -398,6 +420,10 @@ class Worker:
             if self._da_reinviare(f"assistente:{lavoro_id}", adesso, attesa):
                 await self.coda.pubblica(coda.ASSISTENTE, {"lavoro_id": lavoro_id})
                 reinviati += 1
+        for lavoro_id in await self.strumenti.fermi(attesa):
+            if self._da_reinviare(f"strumenti:{lavoro_id}", adesso, attesa):
+                await self.coda.pubblica(coda.STRUMENTI, {"lavoro_id": lavoro_id})
+                reinviati += 1
         return reinviati
 
     async def manutenzione(self) -> None:
@@ -412,6 +438,10 @@ class Worker:
                 log.warning("%d azioni dell'assistente ferme rimesse in coda", recuperati)
             if puliti := await self.assistente.pulisci():
                 log.info("%d azioni dell'assistente di più di un giorno eliminate", puliti)
+            if recuperati := await self.strumenti.recupera_bloccati():
+                log.warning("%d lavori degli strumenti fermi rimessi in coda", recuperati)
+            if puliti := await self.strumenti.pulisci():
+                log.info("%d lavori degli strumenti di più di un giorno eliminati, con i file", puliti)
             if reinviati := await self.reinvia_fermi():
                 log.warning("%d lavori fermi reinviati sulle code", reinviati)
         except Exception:
@@ -452,13 +482,15 @@ class Worker:
         await self.coda.consuma(coda.VERIFICA, self.gestisci_verifica)
         await self.coda.consuma(coda.TRASPARENZA, self.gestisci_trasparenza)
         await self.coda.consuma(coda.ASSISTENTE, self.gestisci_assistente)
+        await self.coda.consuma(coda.STRUMENTI, self.gestisci_strumento)
         log.info(
-            "Worker %s avviato: code %s, %s, %s e %s, modello %s",
+            "Worker %s avviato: code %s, %s, %s, %s e %s, modello %s",
             self.nome,
             self.coda.nome(coda.CONVERTITI),
             self.coda.nome(coda.VERIFICA),
             self.coda.nome(coda.TRASPARENZA),
             self.coda.nome(coda.ASSISTENTE),
+            self.coda.nome(coda.STRUMENTI),
             self.llm.modello if self.llm else "nessuno",
         )
         ultima_manutenzione = datetime.min
@@ -475,6 +507,6 @@ class Worker:
         await self.coda.smetti_di_consumare()
         for task in self._ritardati:  # restano IN_CODA: li reinvierà la manutenzione
             task.cancel()
-        async with self._in_lavorazione, self._in_lavorazione_assistente:
+        async with self._in_lavorazione, self._in_lavorazione_assistente, self._in_lavorazione_strumenti:
             pass
         log.info("Worker %s fermato", self.nome)

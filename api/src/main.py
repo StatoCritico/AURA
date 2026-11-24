@@ -13,7 +13,7 @@ from http import HTTPStatus
 
 from routers import (
     anticorruzione, assistente, auth, bozze, catalogo, checklists, controllo, ente, home, modelli, norme, norme_manuali, performance,
-    pubblico, relazioni, ricerche, trasparenza,
+    pubblico, relazioni, ricerche, strumenti, trasparenza,
 )  # fmt: skip
 import httpx
 from flask import g, request
@@ -188,6 +188,7 @@ def create_app(
     for modulo in (
         auth, ente, norme, norme_manuali, checklists, modelli, pacchetti, editor, bozze,
         verifiche, controllo, trasparenza, anticorruzione, catalogo, performance, assistente, pubblico, relazioni, ricerche, home,
+        strumenti,
     ):  # fmt: skip
         app.register_blueprint(modulo.bp)
 

@@ -651,6 +651,31 @@ class AssistenteLavoro(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 
+class StrumentoLavoro(Base):
+    """Lavoro degli strumenti (coda "strumenti", progettazione/strumenti.md): oggi la
+    conversione di un PDF in documento modificabile (DOCX o ODT), fatta dal converter su
+    richiesta del worker. Il PDF caricato e il documento prodotto stanno nell'archivio
+    (strumenti/<id>/): il worker cancella lavori e file dopo un giorno."""
+
+    __tablename__ = "strumenti_lavori"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    utente_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    tipo: Mapped[str] = mapped_column(String(20))  # PDF_EDITABILE
+    stato: Mapped[str] = mapped_column(String(20), default=StatoVerifica.IN_CODA)  # come le verifiche
+    # file caricato ({"nome", "percorso"}) e formato richiesto
+    richiesta: Mapped[dict[str, Any]] = mapped_column(JSON)
+    # file prodotto ({"nome", "percorso", "dimensione"}), pagine, pagine con OCR, immagini
+    risultato: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    errore: Mapped[str | None] = mapped_column(Text)
+    tentativi: Mapped[int] = mapped_column(Integer, default=0)
+    worker: Mapped[str | None] = mapped_column(String(100))
+    avviato_il: Mapped[datetime | None] = mapped_column(DateTime)
+    completato_il: Mapped[datetime | None] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
 # --- modulo anticorruzione (progettazione/anticorruzione.md) --------------------------------
 
 

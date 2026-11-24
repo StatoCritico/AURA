@@ -1,4 +1,5 @@
-"""Avvio del worker (verifiche degli atti, lavori della trasparenza, azioni dell'assistente): `python /app`
+"""Avvio del worker (verifiche degli atti, lavori della trasparenza, azioni dell'assistente,
+strumenti): `python /app`
 (esegue questo file; `src` è piatto).
 
 Gestisce SIGTERM (arresto del pod): termina la verifica in corso e poi esce.

@@ -151,6 +151,10 @@ class Settings(BaseSettings):
     documenti_url: str = "http://converter:8000"
     documenti_timeout: float = 150.0
     upload_max_mb: int = 20  # l'Ingress accetta 25 MB per richiesta
+    # Strumenti: il worker aspetta il converter fino a STRUMENTI_TIMEOUT secondi per un PDF da
+    # rendere modificabile (lettura delle pagine fino a EDITABILE_TIMEOUT del converter, poi
+    # OCR delle pagine scansionate e LibreOffice)
+    strumenti_timeout: float = 1800.0
 
     # Segreto con cui si cifrano nel database le chiavi dei servizi collegati (es. la chiave
     # del RAG di ogni ente). Se cambia, le chiavi salvate vanno reinserite.

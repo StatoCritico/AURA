@@ -37,8 +37,8 @@ radice del repository (`docker build -f <componente>/Dockerfile .`).
 | Cartella           | In Kubernetes                | Ruolo |
 | ------------------ | ---------------------------- | ----- |
 | `api/`             | Deployment + Service         | API REST Flask (gunicorn): autenticazione, libreria, redazione, controllo, trasparenza; salva i file caricati nell'archivio |
-| `converter/`       | Deployment + Service interno | LibreOffice: servizio HTTP (PDF/PDF-A/DOCX, testo in Markdown) e consumatore della coda di conversione degli atti in Markdown |
-| `worker/`          | Deployment                   | Lavori dalle code: verifiche degli atti (riferimenti, dati personali, checklist con LLM) e analisi/estrazioni della trasparenza (con Chromium per le pagine web) |
+| `converter/`       | Deployment + Service interno | LibreOffice: servizio HTTP (PDF/PDF-A/DOCX, testo in Markdown, PDF in documento modificabile) e consumatore della coda di conversione degli atti in Markdown |
+| `worker/`          | Deployment                   | Lavori dalle code: verifiche degli atti (riferimenti, dati personali, checklist con LLM), analisi/estrazioni della trasparenza (con Chromium per le pagine web), azioni dell'assistente e strumenti (PDF in documento modificabile, fatto dal converter) |
 | `normattiva-sync/` | **CronJob** notturno         | Aggiorna i testi normativi modificati su Normattiva |
 | `frontend/`        | Deployment + Service         | App Flutter Web servita da nginx |
 | `common/`          | — (libreria)                 | Codice condiviso: modelli, code, archivio, client Normattiva, verifica, LLM, prompt; `common/trasparenza/` (schemi ANAC, analisi) |
@@ -73,6 +73,11 @@ PyMuPDF4LLM, senza intestazioni e piè di pagina ripetuti, e le pagine scansiona
 configurato in `OCR_*`) e pubblica il risultato su `convertiti`; il worker salva il testo ed esegue la verifica. "Rianalizza" e le verifiche
 delle bozze passano dalla coda `verifica`. Lo stato resta nel database: se un messaggio
 non parte o si perde, il worker reinvia il lavoro dopo `WORKER_REINVIO_MINUTI`.
+
+**Strumenti** (voce del menu per tutti gli utenti, `progettazione/strumenti.md`): da PDF a
+documento modificabile (DOCX o ODT) con immagini, intestazione e piè di pagina. L'API salva
+il PDF nell'archivio e mette il lavoro sulla coda `strumenti`; il worker lo manda al
+converter (`/editabile`) e salva il documento; lavori e file si cancellano dopo un giorno.
 
 ## Modelli di atto
 

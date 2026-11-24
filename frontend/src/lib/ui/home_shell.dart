@@ -17,6 +17,7 @@ import 'bozze/bozze_page.dart';
 import 'controllo/controlli_page.dart';
 import 'libreria/libreria_page.dart';
 import 'logo_ente.dart';
+import 'strumenti/strumenti_page.dart';
 import 'trasparenza/result_manager.dart';
 import 'trasparenza/trasparenza_page.dart';
 
@@ -107,6 +108,8 @@ class _HomeShellState extends State<HomeShell> {
       if (assistente)
         _Voce('Assistente', Icons.chat_outlined, AssistentePage(conversazione: _conversazione)),
       if (ricerche) const _Voce('Ricerche e feedback', Icons.manage_search, RicerchePage()),
+      // per tutti gli utenti, qualunque modulo abbia l'ente (es. da PDF a documento modificabile)
+      const _Voce('Strumenti', Icons.build_outlined, StrumentiPage()),
       if (u.isAdmin) const _Voce('Amministrazione', Icons.admin_panel_settings, AdminPage()),
     ];
     // la pagina iniziale, aperta dopo l'accesso: da lì si va ai moduli

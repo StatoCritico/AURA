@@ -2,7 +2,9 @@
 
 - `/converti`: documenti delle bozze in PDF, PDF/A, ODT o DOCX con LibreOffice headless;
 - `/markdown`: testo dei documenti in Markdown per l'LLM (PDF con OCR delle pagine
-  scansionate, ODT, DOC/DOCX/RTF, fogli di calcolo), usato dalla trasparenza.
+  scansionate, ODT, DOC/DOCX/RTF, fogli di calcolo), usato dalla trasparenza;
+- `/editabile`: PDF in documento modificabile (DOCX o ODT) con immagini, intestazione e piè
+  di pagina (editabile.py), per lo strumento chiamato dal worker.
 
 Usato dall'API (e dal worker) nel namespace. La configurazione arriva dalle variabili
 d'ambiente (vedi `Settings`).
@@ -12,6 +14,7 @@ In produzione: `gunicorn -c python:gunicorn_conf "main:create_app()"`.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import shutil
 from http import HTTPStatus
@@ -27,6 +30,8 @@ from pa_common.ocr import Ocr, crea_ocr
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from werkzeug.exceptions import HTTPException
+
+import editabile
 
 log = logging.getLogger("documenti")
 
@@ -65,6 +70,10 @@ class Settings(BaseSettings):
     conversioni_parallele: int = 2
     upload_max_mb: int = 20  # come UPLOAD_MAX_MB dell'API
     max_pagine_pdf: int = 300  # PDF più lunghi rifiutati
+    # PDF -> documento modificabile (/editabile, chiamato dal worker): lettura delle pagine
+    # con le immagini, poi OCR delle scansionate e LibreOffice; il client del worker aspetta
+    # STRUMENTI_TIMEOUT (1800 s)
+    editabile_timeout: int = 900
     # OCR delle pagine scansionate (pa_common.ocr), come nel RAG: fornitore gemini, openai,
     # anthropic, mistral, vllm (OCR_BASE_URL obbligatorio) o ollama; il modello deve leggere
     # le immagini. Senza la chiave (fornitori esterni) i PDF scansionati sono rifiutati.
@@ -223,6 +232,48 @@ def create_app(settings: Settings | None = None) -> Flask:
         except ConversioneNonRiuscita as e:
             raise ErroreConversione(HTTPStatus.UNPROCESSABLE_ENTITY, str(e)) from e
         return app.response_class(risultato, mimetype=MIME[formato])
+
+    @app.post("/editabile")
+    def editabile_file():
+        """PDF in documento modificabile (DOCX o ODT) con immagini, intestazione e piè di
+        pagina (editabile.py). Lo chiama il worker per lo strumento "Da PDF a documento
+        modificabile"; può durare minuti. Statistiche nelle intestazioni X-Pagine..."""
+        formato = request.args.get("formato", "docx")
+        if formato not in ("docx", "odt"):
+            raise ErroreConversione(HTTPStatus.UNPROCESSABLE_ENTITY, "Formato di uscita non valido")
+        file = request.files.get("file")
+        if file is None:
+            raise ErroreConversione(HTTPStatus.UNPROCESSABLE_ENTITY, "File mancante")
+        if Path(file.filename or "").suffix.lower() != ".pdf":
+            raise ErroreConversione(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Formato non supportato: serve un PDF")
+        limite = settings.upload_max_mb * 1024 * 1024
+        contenuto = file.read(limite + 1)
+        if len(contenuto) > limite:
+            raise ErroreConversione(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "File troppo grande")
+        statistiche = editabile.Statistiche()
+        try:
+            pagina = asyncio.run(editabile.pdf_in_html(
+                contenuto, ocr=ocr, max_pagine=settings.max_pagine_pdf, timeout=settings.editabile_timeout,
+                titolo=Path(file.filename or "").stem, statistiche=statistiche,
+            ))  # fmt: skip
+            risultato = libreoffice.converti(pagina.encode(), ".html", formato)
+        except Occupato as e:
+            raise ErroreConversione(HTTPStatus.SERVICE_UNAVAILABLE, str(e)) from e
+        except TempoScaduto as e:
+            raise ErroreConversione(HTTPStatus.GATEWAY_TIMEOUT, str(e)) from e
+        except (ConversioneNonRiuscita, FileNonValido) as e:
+            raise ErroreConversione(HTTPStatus.UNPROCESSABLE_ENTITY, str(e)) from e
+        except ErroreOcr as e:  # OCR non riuscito dopo i tentativi: si può riprovare
+            raise ErroreConversione(HTTPStatus.SERVICE_UNAVAILABLE, f"OCR non riuscito: {e}") from e
+        log.info(
+            "PDF %r convertito in %s: %d pagine (%d con OCR), %d immagini",
+            file.filename, formato, statistiche.pagine, statistiche.pagine_ocr, statistiche.immagini,
+        )  # fmt: skip
+        risposta = app.response_class(risultato, mimetype=MIME[formato])
+        risposta.headers["X-Pagine"] = str(statistiche.pagine)
+        risposta.headers["X-Pagine-Ocr"] = str(statistiche.pagine_ocr)
+        risposta.headers["X-Immagini"] = str(statistiche.immagini)
+        return risposta
 
     @app.post("/markdown")
     def markdown_file():
