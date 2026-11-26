@@ -61,13 +61,10 @@ x-ambiente: &ambiente
   WORKER_HEARTBEAT: /tmp/heartbeat
   WORKER_TIMEOUT_MINUTI: "60"
 
-# OCR delle pagine scansionate nel converter (pa-common): stessi valori per i due processi
-x-ocr: &ocr
+# Converter, stessi valori per i due processi. Niente OCR: le pagine scansionate le legge il
+# RAG dell'ente, chiamato dal worker
+x-converter: &converter
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
-  OCR_PROVIDER: ${OCR_PROVIDER:-gemini}
-  OCR_MODEL: ${OCR_MODEL:-gemini-3-flash-preview}
-  OCR_API_KEY: ${OCR_API_KEY:-}
-  OCR_BASE_URL: ${OCR_BASE_URL:-}
 
 # Container delle immagini di atti-pa: utente 10001, file system in sola lettura tranne /tmp
 x-sicuro: &sicuro
@@ -169,7 +166,7 @@ services:
     image: francesco74/atti-pa-converter:${VERSIONE}
     <<: [*log, *sicuro]
     environment:
-      <<: *ocr
+      <<: *converter
       CONVERSIONI_PARALLELE: "2"
       CONVERSIONE_TIMEOUT: "120"
       UPLOAD_MAX_MB: "20"
@@ -185,7 +182,7 @@ services:
     <<: [*log, *sicuro]
     command: ["python", "consumatore.py"]
     environment:
-      <<: *ocr
+      <<: *converter
       RABBITMQ_URL: amqp://atti_pa:${RABBITMQ_PASSWORD}@rabbitmq:5672/
       RABBITMQ_PREFISSO: atti-pa
       ARCHIVIO_DIR: /var/lib/atti-pa/archivio

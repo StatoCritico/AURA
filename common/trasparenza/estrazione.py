@@ -22,7 +22,8 @@ from typing import Callable, Optional
 
 from .registro import Campo, Schema, Sezione, VarianteAudit, _compatibile, _visibile
 
-# Limite del testo inviato al modello (caratteri).
+# Limite predefinito del testo inviato al modello (caratteri); nel worker vale
+# TRASPARENZA_MAX_CARATTERI, secondo il contesto del modello.
 MAX_TESTO = 400_000
 MAX_AVVISI = 30
 

@@ -1,10 +1,18 @@
 """Servizio interno di conversione documenti (Flask), sulla libreria pa-common.
 
 - `/converti`: documenti delle bozze in PDF, PDF/A, ODT o DOCX con LibreOffice headless;
-- `/markdown`: testo dei documenti in Markdown per l'LLM (PDF con OCR delle pagine
-  scansionate, ODT, DOC/DOCX/RTF, fogli di calcolo), usato dalla trasparenza;
+- `/markdown`: testo dei documenti in Markdown per l'LLM (PDF, ODT, DOC/DOCX/RTF, fogli di
+  calcolo), usato dalla trasparenza;
 - `/editabile`: PDF in documento modificabile (DOCX o ODT) con immagini, intestazione e piè
   di pagina (editabile.py), per lo strumento chiamato dal worker.
+
+Il converter non ha un OCR: le pagine scansionate e le immagini le legge l'OCR del RAG
+dell'ente, che il worker chiama (common/scansioni.py). Qui un documento con pagine
+scansionate riceve 422 con `codice: "pagine_scansionate"` (e, per `/editabile`, l'elenco
+`pagine`); il worker le fa trascrivere e, per `/editabile`, le ripassa in `trascrizioni`.
+Con `/markdown?scansioni=blocca` (l'analisi della trasparenza) le scansioni non si leggono:
+422 con `codice: "documento_scansionato"`, `pagine` e `totale` (pa-common,
+`blocca_scansioni`).
 
 Usato dall'API (e dal worker) nel namespace. La configurazione arriva dalle variabili
 d'ambiente (vedi `Settings`).
@@ -15,6 +23,7 @@ In produzione: `gunicorn -c python:gunicorn_conf "main:create_app()"`.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import shutil
 from http import HTTPStatus
@@ -25,8 +34,9 @@ from flask import Flask, request
 from pa_common.conversione import FORMATI as FORMATI_MARKDOWN
 from pa_common.conversione import Tempi, in_markdown_sync
 from pa_common.conversione.libreoffice import FILTRI, INGRESSI, LibreOffice, Occupato
-from pa_common.errori import ConversioneNonRiuscita, ErroreOcr, FileNonValido, TempoScaduto
-from pa_common.ocr import Ocr, crea_ocr
+from pa_common.errori import (
+    ConversioneNonRiuscita, DocumentoScansionato, FileNonValido, OcrNonDisponibile, TempoScaduto,
+)
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from werkzeug.exceptions import HTTPException
@@ -71,18 +81,8 @@ class Settings(BaseSettings):
     upload_max_mb: int = 20  # come UPLOAD_MAX_MB dell'API
     max_pagine_pdf: int = 300  # PDF più lunghi rifiutati
     # PDF -> documento modificabile (/editabile, chiamato dal worker): lettura delle pagine
-    # con le immagini, poi OCR delle scansionate e LibreOffice; il client del worker aspetta
-    # STRUMENTI_TIMEOUT (1800 s)
+    # con le immagini e LibreOffice; il client del worker aspetta STRUMENTI_TIMEOUT (1800 s)
     editabile_timeout: int = 900
-    # OCR delle pagine scansionate (pa_common.ocr), come nel RAG: fornitore gemini, openai,
-    # anthropic, mistral, vllm (OCR_BASE_URL obbligatorio) o ollama; il modello deve leggere
-    # le immagini. Senza la chiave (fornitori esterni) i PDF scansionati sono rifiutati.
-    ocr_provider: str = "gemini"
-    ocr_model: str = "gemini-3-flash-preview"
-    ocr_api_key: str = ""
-    ocr_base_url: str = ""
-    ocr_richieste_al_minuto: int = 10
-    ocr_tentativi: int = 6
     # Consumatore della coda di conversione (consumatore.py): stessi valori di API e worker
     rabbitmq_url: str = "amqp://guest:guest@localhost:5672/"
     rabbitmq_prefisso: str = "atti-pa"
@@ -96,11 +96,18 @@ class Settings(BaseSettings):
         return valore.strip().upper() if isinstance(valore, str) else valore
 
 
+# Risposta 422 di un documento con pagine scansionate: le legge il RAG (vedi sopra)
+PAGINE_SCANSIONATE = "pagine_scansionate"
+# Risposta 422 di `/markdown?scansioni=blocca` a un documento scansionato
+DOCUMENTO_SCANSIONATO = "documento_scansionato"
+
+
 class ErroreConversione(Exception):
-    def __init__(self, stato: int, messaggio: str):
+    def __init__(self, stato: int, messaggio: str, **dettagli):
         super().__init__(messaggio)
         self.stato = stato
         self.messaggio = messaggio
+        self.dettagli = dettagli  # campi in più nella risposta (codice, pagine)
 
 
 def configura_logging(livello: str) -> None:
@@ -125,50 +132,25 @@ def crea_libreoffice(settings: Settings) -> LibreOffice:
     )
 
 
-ESTERNI = {"gemini", "openai", "anthropic", "mistral"}
-
-
-def crea_ocr_da(settings: Settings) -> Ocr | None:
-    """L'OCR configurato, None se manca la configurazione (i PDF scansionati sono rifiutati)."""
-    fornitore = settings.ocr_provider.strip().lower()
-    if not fornitore:
-        log.info("OCR spento (OCR_PROVIDER vuoto): i PDF scansionati sono rifiutati")
-        return None
-    if fornitore in ESTERNI and not settings.ocr_api_key:
-        log.warning("OCR %s senza OCR_API_KEY: i PDF scansionati sono rifiutati", fornitore)
-        return None
-    try:
-        return crea_ocr(
-            fornitore,
-            settings.ocr_model,
-            api_key=settings.ocr_api_key,
-            base_url=settings.ocr_base_url or None,
-            al_minuto=settings.ocr_richieste_al_minuto,
-            tentativi=settings.ocr_tentativi,
-        )
-    except (ErroreOcr, ImportError) as e:
-        log.error("OCR non utilizzabile: %s", e)
-        return None
-
-
 def converti_in_markdown(
     contenuto: bytes,
     nome_file: str,
     *,
     libreoffice: LibreOffice,
-    ocr: Ocr | None,
     settings: Settings,
     tempi: Tempi | None = None,
+    blocca_scansioni: bool = False,
 ) -> str:
-    """Testo di un documento in Markdown (pa-common): sbusta le firme .p7m, OCR delle pagine
-    scansionate. Solleva `ConversioneNonRiuscita` o `FileNonValido`."""
+    """Testo di un documento in Markdown (pa-common): sbusta le firme .p7m. Solleva
+    `OcrNonDisponibile` se ha pagine scansionate (o è un'immagine), o con `blocca_scansioni`
+    `DocumentoScansionato` se è una scansione; `ConversioneNonRiuscita` o `FileNonValido`."""
     return in_markdown_sync(
         contenuto,
         nome_file,
-        ocr=ocr,
         libreoffice=libreoffice,
         max_pagine=settings.max_pagine_pdf,
         tempi=tempi,
+        blocca_scansioni=blocca_scansioni,
     )
 
 
@@ -177,9 +159,8 @@ def create_app(settings: Settings | None = None) -> Flask:
         settings = Settings()
         configura_logging(settings.log_level)
     libreoffice = crea_libreoffice(settings)
-    ocr = crea_ocr_da(settings)
     # l'API aspetta al massimo DOCUMENTI_TIMEOUT (150 s): i livelli dell'estrazione dei PDF
-    # restano sotto, l'OCR completo di un PDF lungo può comunque superarlo
+    # restano sotto
     tempi = Tempi(
         layout_ai=settings.conversione_timeout,
         semplice=settings.conversione_timeout / 2,
@@ -191,7 +172,7 @@ def create_app(settings: Settings | None = None) -> Flask:
 
     @app.errorhandler(ErroreConversione)
     def errore_conversione(e: ErroreConversione):
-        return {"detail": e.messaggio}, e.stato
+        return {"detail": e.messaggio, **e.dettagli}, e.stato
 
     @app.errorhandler(HTTPException)
     def errore_http(e: HTTPException):
@@ -203,7 +184,6 @@ def create_app(settings: Settings | None = None) -> Flask:
         return {
             "status": "ok",
             "libreoffice": shutil.which(settings.soffice_bin) is not None,
-            "ocr": repr(ocr) if ocr else None,
         }
 
     @app.post("/converti")
@@ -237,7 +217,10 @@ def create_app(settings: Settings | None = None) -> Flask:
     def editabile_file():
         """PDF in documento modificabile (DOCX o ODT) con immagini, intestazione e piè di
         pagina (editabile.py). Lo chiama il worker per lo strumento "Da PDF a documento
-        modificabile"; può durare minuti. Statistiche nelle intestazioni X-Pagine..."""
+        modificabile"; può durare minuti. Statistiche nelle intestazioni X-Pagine...
+
+        Campo facoltativo `trascrizioni`: JSON {"numero di pagina": "testo"} delle pagine
+        scansionate, trascritte dal RAG. Se ne manca qualcuna: 422 con `codice` e `pagine`."""
         formato = request.args.get("formato", "docx")
         if formato not in ("docx", "odt"):
             raise ErroreConversione(HTTPStatus.UNPROCESSABLE_ENTITY, "Formato di uscita non valido")
@@ -250,21 +233,27 @@ def create_app(settings: Settings | None = None) -> Flask:
         contenuto = file.read(limite + 1)
         if len(contenuto) > limite:
             raise ErroreConversione(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "File troppo grande")
+        try:
+            trascrizioni = {int(n): str(t) for n, t in json.loads(request.form.get("trascrizioni") or "{}").items()}
+        except (ValueError, AttributeError) as e:
+            raise ErroreConversione(HTTPStatus.UNPROCESSABLE_ENTITY, "Trascrizioni non valide") from e
         statistiche = editabile.Statistiche()
         try:
             pagina = asyncio.run(editabile.pdf_in_html(
-                contenuto, ocr=ocr, max_pagine=settings.max_pagine_pdf, timeout=settings.editabile_timeout,
+                contenuto, trascrizioni=trascrizioni, max_pagine=settings.max_pagine_pdf, timeout=settings.editabile_timeout,
                 titolo=Path(file.filename or "").stem, statistiche=statistiche,
             ))  # fmt: skip
             risultato = libreoffice.converti(pagina.encode(), ".html", formato)
+        except editabile.PagineDaTrascrivere as e:
+            raise ErroreConversione(
+                HTTPStatus.UNPROCESSABLE_ENTITY, str(e), codice=PAGINE_SCANSIONATE, pagine=e.pagine
+            ) from e
         except Occupato as e:
             raise ErroreConversione(HTTPStatus.SERVICE_UNAVAILABLE, str(e)) from e
         except TempoScaduto as e:
             raise ErroreConversione(HTTPStatus.GATEWAY_TIMEOUT, str(e)) from e
         except (ConversioneNonRiuscita, FileNonValido) as e:
             raise ErroreConversione(HTTPStatus.UNPROCESSABLE_ENTITY, str(e)) from e
-        except ErroreOcr as e:  # OCR non riuscito dopo i tentativi: si può riprovare
-            raise ErroreConversione(HTTPStatus.SERVICE_UNAVAILABLE, f"OCR non riuscito: {e}") from e
         log.info(
             "PDF %r convertito in %s: %d pagine (%d con OCR), %d immagini",
             file.filename, formato, statistiche.pagine, statistiche.pagine_ocr, statistiche.immagini,
@@ -277,7 +266,8 @@ def create_app(settings: Settings | None = None) -> Flask:
 
     @app.post("/markdown")
     def markdown_file():
-        """Testo del documento in Markdown (usato dal modulo trasparenza)."""
+        """Testo del documento in Markdown (usato dal modulo trasparenza). `scansioni=blocca`:
+        un documento scansionato non si legge (422 DOCUMENTO_SCANSIONATO)."""
         file = request.files.get("file")
         if file is None:
             raise ErroreConversione(HTTPStatus.UNPROCESSABLE_ENTITY, "File mancante")
@@ -289,8 +279,15 @@ def create_app(settings: Settings | None = None) -> Flask:
             raise ErroreConversione(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "File troppo grande")
         try:
             testo = converti_in_markdown(
-                contenuto, file.filename or "", libreoffice=libreoffice, ocr=ocr, settings=settings, tempi=tempi
-            )
+                contenuto, file.filename or "", libreoffice=libreoffice, settings=settings, tempi=tempi,
+                blocca_scansioni=request.args.get("scansioni") == "blocca",
+            )  # fmt: skip
+        except DocumentoScansionato as e:
+            raise ErroreConversione(
+                HTTPStatus.UNPROCESSABLE_ENTITY, str(e), codice=DOCUMENTO_SCANSIONATO, pagine=e.pagine, totale=e.totale
+            ) from e
+        except OcrNonDisponibile as e:  # da leggere con l'OCR del RAG
+            raise ErroreConversione(HTTPStatus.UNPROCESSABLE_ENTITY, str(e), codice=PAGINE_SCANSIONATE) from e
         except Occupato as e:
             raise ErroreConversione(HTTPStatus.SERVICE_UNAVAILABLE, str(e)) from e
         except TempoScaduto as e:
@@ -300,11 +297,10 @@ def create_app(settings: Settings | None = None) -> Flask:
         return {"markdown": testo}
 
     log.info(
-        "Servizio documenti: %s, %d conversioni parallele, timeout %d s, OCR %s, log %s",
+        "Servizio documenti: %s, %d conversioni parallele, timeout %d s, log %s",
         settings.soffice_bin,
         settings.conversioni_parallele,
         settings.conversione_timeout,
-        repr(ocr) if ocr else "spento",
         settings.log_level,
     )
     return app

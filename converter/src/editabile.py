@@ -6,7 +6,9 @@ Pagina per pagina, come la conversione in Markdown di pa-common:
   (data URI); le immagini che il layout riconosce con molto testo dentro (es. una nota
   stampata come immagine con il testo sovrapposto) diventano testo modificabile, quelle con
   poco testo (loghi, timbri) restano immagini;
-- le pagine scansionate passano dall'OCR: se ne ricava il testo, non le immagini.
+- le pagine scansionate non si leggono qui (atti-pa non ha un OCR suo): chi chiama ne riceve
+  l'elenco (`PagineDaTrascrivere`), le fa trascrivere dal RAG dell'ente e le ripassa
+  (`trascrizioni`); se ne ricava il testo, non le immagini.
 
 Intestazioni e piè di pagina: le righe ai bordi della pagina (testo o immagini) che si
 ripetono in almeno metà delle pagine si tolgono dal testo e vanno, una volta sola, in
@@ -17,7 +19,11 @@ pagine si susseguono senza interruzioni forzate (il testo modificabile non occup
 spazio del PDF); un paragrafo spezzato tra due pagine si ricompone.
 
 Il documento si compone in HTML (Markdown -> HTML con markdown-it) e LibreOffice lo converte:
-`<div title="header">` e `<div title="footer">` diventano intestazione e piè di pagina.
+`<div title="header">` e `<div title="footer">` diventano intestazione e piè di pagina. Ritocchi
+per qualsiasi documento: le immagini piccole una dopo l'altra (es. foto affiancate) restano
+sulla stessa riga, ridotte se non ci stanno; tabelle con la griglia; titoli in proporzione al
+testo; tolte le sottolineature lunghe (PyMuPDF4LLM a volte sottolinea l'intera riga invece
+della sola etichetta); il testo evidenziato o colorato diventa grassetto.
 """
 
 from __future__ import annotations
@@ -39,10 +45,19 @@ from pa_common.errori import ConversioneNonRiuscita, OcrNonDisponibile, TempoSca
 
 log = logging.getLogger("converter.editabile")
 
+
+class PagineDaTrascrivere(OcrNonDisponibile):
+    """Il PDF ha pagine scansionate senza trascrizione: `pagine`, numerate da 1."""
+
+    def __init__(self, pagine: list[int], totale: int):
+        super().__init__(f"{len(pagine)} pagine su {totale} sono scansionate: servono le trascrizioni")
+        self.pagine = pagine
+
 DPI_IMMAGINI = 150  # risoluzione delle immagini estratte
 TESTO_IN_IMMAGINE = 60  # caratteri oltre i quali un'immagine con testo diventa testo
 RIGHE_BORDO = 3  # righe in cima e in fondo alla pagina dove stanno intestazioni e piè
 IMMAGINE_MINIMA = 16  # px (96 dpi): sotto, in larghezza o in altezza, è una decorazione
+SPAZIO_IMMAGINI = 8  # px tra le immagini di una riga
 LARGHEZZA_MASSIMA = 640  # px (96 dpi): larghezza utile di una pagina A4 con margini normali
 
 _IMMAGINE = re.compile(r"!\[[^\]]*\]\((data:image/[a-z]+;base64,[A-Za-z0-9+/=]+)\)")
@@ -90,18 +105,22 @@ def _immagini_con_testo(testo: str) -> str:
     return _TESTO_IMMAGINE.sub(sostituisci, testo)
 
 
+def _dimensioni(data_uri: str) -> tuple[int, int] | None:
+    """Larghezza e altezza in px a 96 dpi di un'immagine PNG estratta (data URI o solo base64)."""
+    dati = data_uri.split(",", 1)[-1][:64]
+    try:
+        dimensioni = _dimensioni_png(base64.b64decode(dati + "=" * (-len(dati) % 4)))
+    except ValueError:
+        return None
+    return tuple(round(d * 96 / DPI_IMMAGINI) for d in dimensioni) if dimensioni else None
+
+
 def _senza_decorazioni(testo: str) -> str:
     """Toglie le immagini minuscole (punti elenco, filetti disegnati come immagini)."""
 
     def filtra(m: re.Match) -> str:
-        dati = m.group(1).split(",", 1)[1]
-        try:
-            dimensioni = _dimensioni_png(base64.b64decode(dati[:64] + "=" * (-len(dati[:64]) % 4)))
-        except ValueError:
-            return m.group(0)
-        if dimensioni and min(dimensioni) * 96 / DPI_IMMAGINI < IMMAGINE_MINIMA:
-            return ""
-        return m.group(0)
+        dimensioni = _dimensioni(m.group(1))
+        return "" if dimensioni and min(dimensioni) < IMMAGINE_MINIMA else m.group(0)
 
     return _IMMAGINE.sub(filtra, testo)
 
@@ -226,13 +245,10 @@ def _misura_immagini(testo_html: str) -> str:
     larghezza della pagina: senza, LibreOffice le ingrandirebbe."""
 
     def misura(m: re.Match) -> str:
-        try:
-            dimensioni = _dimensioni_png(base64.b64decode(m.group(2)[:64] + "=" * (-len(m.group(2)[:64]) % 4)))
-        except ValueError:
-            dimensioni = None
+        dimensioni = _dimensioni(m.group(2))
         if not dimensioni:
             return m.group(0)
-        larghezza, altezza = (round(d * 96 / DPI_IMMAGINI) for d in dimensioni)
+        larghezza, altezza = dimensioni
         if larghezza > LARGHEZZA_MASSIMA:
             larghezza, altezza = LARGHEZZA_MASSIMA, round(altezza * LARGHEZZA_MASSIMA / larghezza)
         return f'<img width="{max(larghezza, 1)}" height="{max(altezza, 1)}" src="{m.group(1)}"'
@@ -278,11 +294,69 @@ def in_html(doc: Documento, titolo: str = "") -> str:
     ]
     if doc.intestazione or doc.numero_in_testa:
         parti.append(f'<div title="header">{blocco(doc.intestazione, doc.numero_in_testa)}</div>')
-    parti.append(md.render(unisci_pagine(doc.pagine)))
+    parti.append(md.render(_raggruppa_immagini(unisci_pagine(doc.pagine))))
     if doc.pie_di_pagina or doc.numero_in_fondo:
         parti.append(f'<div title="footer">{blocco(doc.pie_di_pagina, doc.numero_in_fondo)}</div>')
     parti.append("</body></html>")
-    return _misura_immagini("\n".join(parti))
+    return _ritocca("\n".join(parti))
+
+
+def _raggruppa_immagini(testo: str) -> str:
+    """Le immagini piccole una dopo l'altra (nel PDF di solito affiancate in riga, es. le foto
+    di una relazione) vanno nello stesso paragrafo, quindi di seguito sulla riga."""
+    righe, risultato, gruppo = testo.split("\n"), [], []
+
+    def chiudi():
+        if gruppo:  # paragrafo a sé: righe vuote prima e dopo
+            risultato.extend(["", " ".join(gruppo), ""])
+            gruppo.clear()
+
+    for riga in righe:
+        r = riga.strip()
+        if _IMMAGINE.fullmatch(r) and _piccola(r):
+            gruppo.append(r)
+        elif not r and gruppo:
+            continue
+        else:
+            chiudi()
+            risultato.append(riga)
+    chiudi()
+    return "\n".join(risultato)
+
+
+def _piccola(riga: str) -> bool:
+    """Larga meno di mezza pagina: può stare in riga con altre."""
+    dimensioni = _dimensioni(_IMMAGINE.fullmatch(riga).group(1))
+    return bool(dimensioni) and dimensioni[0] < LARGHEZZA_MASSIMA / 2
+
+
+_SOTTOLINEATO = re.compile(r"<u>(.*?)</u>", re.DOTALL)
+_TITOLO = re.compile(r"<h([1-6])>")
+_DIMENSIONI_TITOLI = {"1": 16, "2": 14, "3": 13}
+
+
+def _ritocca(testo_html: str) -> str:
+    """Ritocchi dell'HTML per LibreOffice: misure delle immagini (le righe di immagini entro la
+    pagina), tabelle con la griglia, titoli in proporzione al testo, sottolineature lunghe
+    tolte (PyMuPDF4LLM sottolinea a volte l'intera riga), testo evidenziato in grassetto."""
+    testo_html = _misura_immagini(testo_html)
+    testo_html = re.sub(r"<p>((?:\s*<img [^>]+>\s*){2,})</p>", _riga_di_immagini, testo_html)
+    testo_html = testo_html.replace("<table>", '<table border="1" cellspacing="0" cellpadding="4">')
+    testo_html = _TITOLO.sub(lambda m: f'<h{m.group(1)} style="font-size: {_DIMENSIONI_TITOLI.get(m.group(1), 12)}pt">', testo_html)
+    testo_html = _SOTTOLINEATO.sub(lambda m: m.group(0) if len(re.sub("<[^>]+>", "", m.group(1))) <= 40 else m.group(1), testo_html)
+    return testo_html.replace("<mark>", "<b>").replace("</mark>", "</b>")
+
+
+def _riga_di_immagini(m: re.Match) -> str:
+    """Una riga di immagini più larga della pagina si riduce in proporzione."""
+    immagini = re.findall(r'<img width="(\d+)" height="(\d+)" (src="[^"]+")', m.group(1))
+    if not immagini:
+        return m.group(0)
+    spazi = SPAZIO_IMMAGINI * (len(immagini) - 1)  # tra un'immagine e l'altra, non si riducono
+    fattore = min(1.0, (LARGHEZZA_MASSIMA - spazi) / sum(int(w) for w, _, _ in immagini))
+    return "<p>" + " ".join(
+        f'<img width="{max(1, round(int(w) * fattore))}" height="{max(1, round(int(h) * fattore))}" {src}>'
+        for w, h, src in immagini) + "</p>"
 
 
 # --- catena completa -------------------------------------------------------------------------
@@ -291,14 +365,16 @@ def in_html(doc: Documento, titolo: str = "") -> str:
 async def pdf_in_html(
     contenuto: bytes,
     *,
-    ocr=None,
+    trascrizioni: dict[int, str] | None = None,
     max_pagine: int | None = None,
     timeout: float = 900,
     titolo: str = "",
     in_processo: bool = True,
     statistiche: Statistiche | None = None,
 ) -> str:
-    """HTML del PDF pronto per LibreOffice. Solleva `ConversioneNonRiuscita` e sottoclassi."""
+    """HTML del PDF pronto per LibreOffice. `trascrizioni`: testo delle pagine scansionate
+    (numerate da 1); se ne manca qualcuna solleva `PagineDaTrascrivere`. Solleva anche
+    `ConversioneNonRiuscita` e sottoclassi."""
     statistiche = statistiche if statistiche is not None else Statistiche()
     totale = pdf_pa.conta_pagine(contenuto)
     statistiche.pagine = totale
@@ -312,16 +388,15 @@ async def pdf_in_html(
     except TempoScaduto as e:
         raise TempoScaduto(f"PDF troppo complesso: lettura non conclusa in {timeout:.0f} secondi") from e
 
-    da_trascrivere = sum(1 for tipo, _ in pagine if tipo == "immagine")
-    if da_trascrivere and ocr is None:
-        raise OcrNonDisponibile(
-            f"{da_trascrivere} pagine su {len(pagine)} sono scansionate e l'OCR non è configurato"
-        )
+    trascrizioni = trascrizioni or {}
+    mancanti = [n for n, (tipo, _) in enumerate(pagine, 1) if tipo == "immagine" and n not in trascrizioni]
+    if mancanti:
+        raise PagineDaTrascrivere(mancanti, len(pagine))
     testi = []
-    for tipo, dato in pagine:
+    for n, (tipo, dato) in enumerate(pagine, 1):
         if tipo == "immagine":
             statistiche.pagine_ocr += 1
-            testi.append(await ocr.trascrivi(dato, markdown=True))
+            testi.append(trascrizioni[n])
         else:
             testi.append(dato)
     if len(re.sub(r"[\s#*|\-]", "", _IMMAGINE.sub("", "".join(testi)))) < pdf_pa.MIN_CARATTERI and "data:image" not in "".join(testi):

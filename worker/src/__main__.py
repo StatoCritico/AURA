@@ -33,7 +33,8 @@ async def main() -> None:
     llm = crea_llm(settings)
     coda = Coda(settings.rabbitmq_url, settings.rabbitmq_prefisso)
     documenti = DocumentiClient(settings.documenti_url, timeout=settings.documenti_timeout)
-    rag_http = httpx.AsyncClient(timeout=settings.rag_timeout)  # azioni dell'assistente
+    # azioni dell'assistente e pagine scansionate lette dal RAG dell'ente
+    rag_http = httpx.AsyncClient(timeout=settings.rag_timeout)
     worker = Worker(
         crea_sessionmaker(engine),
         normattiva,

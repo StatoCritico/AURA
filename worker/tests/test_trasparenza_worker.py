@@ -24,6 +24,7 @@ from sqlalchemy.pool import NullPool  # noqa: E402
 
 from common import archivio  # noqa: E402
 from common.config import Settings  # noqa: E402
+from common.documenti import DOCUMENTO_SCANSIONATO, DocumentiError  # noqa: E402
 from common.llm import LlmError  # noqa: E402
 from common.models import Base, Ente, Modulo, StatoVerifica, TrasparenzaLavoro, User  # noqa: E402
 from trasparenza import LavoriTrasparenza  # noqa: E402
@@ -55,7 +56,11 @@ class LlmFinto:
 
 
 class ConverterFinto:
-    async def markdown(self, contenuto, nome_file):
+    """I file che iniziano con "scansione" sono scansioni: con `blocca_scansioni` lo dice."""
+
+    async def markdown(self, contenuto, nome_file, blocca_scansioni=False):
+        if blocca_scansioni and nome_file.startswith("scansione"):
+            raise DocumentiError("2 pagine su 3 sono scansioni", 422, DOCUMENTO_SCANSIONATO, [2, 3], 3)
         return "Elenco dei provvedimenti dei dirigenti"
 
 
@@ -162,6 +167,16 @@ class LavoriWorker(unittest.TestCase):
         lavoro = self._leggi(vuoto)
         self.assertEqual((lavoro.stato, lavoro.tentativi), (StatoVerifica.ERRORE, 1))
         self.assertIn("non ci sono obiettivi", lavoro.errore)
+
+    def test_scansione_criticita_bloccante(self):
+        file = self._file("scansione-elenco.pdf", b"%PDF")
+        lavoro_id = self._lavoro({"controllo": "ART_23_DIRIGENTI", "file": [file]})
+        self.assertIsNone(self._esegui(lavoro_id))
+        lavoro = self._leggi(lavoro_id)
+        self.assertEqual((lavoro.stato, lavoro.tentativi), (StatoVerifica.ERRORE, 1))  # niente nuovi tentativi
+        self.assertIn("Criticità bloccante", lavoro.errore)
+        self.assertIn("scansione-elenco.pdf: le pagine 2-3 di 3 sono una scansione", lavoro.errore)
+        self.assertEqual(self.llm.sistemi, [])  # il modello non è stato chiamato
 
     def test_errore_della_richiesta_senza_nuovi_tentativi(self):
         file = self._file("eseguibile.exe", b"MZ")

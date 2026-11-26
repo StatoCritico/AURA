@@ -119,13 +119,9 @@ services:
   converter:
     container_name: atti-pa-converter
     build: { context: ., dockerfile: converter/Dockerfile }
-    environment: &ocr
+    # niente OCR: le pagine scansionate le legge il RAG dell'ente, chiamato dal worker
+    environment: &converter
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      # OCR delle pagine scansionate (pa-common): senza chiave i PDF scansionati sono rifiutati
-      OCR_PROVIDER: ${OCR_PROVIDER:-gemini}
-      OCR_MODEL: ${OCR_MODEL:-gemini-3-flash-preview}
-      OCR_API_KEY: ${OCR_API_KEY:-}
-      OCR_BASE_URL: ${OCR_BASE_URL:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
@@ -135,7 +131,7 @@ services:
     build: { context: ., dockerfile: converter/Dockerfile }
     command: ["python", "consumatore.py"]
     environment:
-      <<: *ocr
+      <<: *converter
       RABBITMQ_URL: amqp://atti_pa:password@rabbitmq:5672/
       ARCHIVIO_DIR: /var/lib/atti-pa/archivio
     extra_hosts:

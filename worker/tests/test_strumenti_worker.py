@@ -1,7 +1,8 @@
 """Lavori degli strumenti nel worker, su SQLite e con il converter simulato: PDF reso
 modificabile e salvato nell'archivio, documento non convertibile senza nuovi tentativi,
 converter occupato ritentato poi chiuso, lavoro eliminato durante la conversione, PDF sparito
-dall'archivio, lavori fermi rimessi in coda, pulizia con i file.
+dall'archivio, lavori fermi rimessi in coda, pulizia con i file. Pagine scansionate: lette dal
+RAG dell'ente e rimandate al converter, ognuna al suo posto; senza RAG il lavoro si chiude.
     cd worker/tests && python test_strumenti_worker.py
 """
 
@@ -21,10 +22,10 @@ from sqlalchemy import delete, update  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine  # noqa: E402
 from sqlalchemy.pool import NullPool  # noqa: E402
 
-from common import archivio  # noqa: E402
+from common import archivio, scansioni  # noqa: E402
 from common import strumenti as st  # noqa: E402
 from common.config import Settings  # noqa: E402
-from common.documenti import DocumentiError  # noqa: E402
+from common.documenti import PAGINE_SCANSIONATE, DocumentiError  # noqa: E402
 from common.models import Base, Ente, Modulo, StatoVerifica, StrumentoLavoro, User  # noqa: E402
 from strumenti import LavoriStrumenti  # noqa: E402
 
@@ -34,14 +35,32 @@ class DocumentiFinti:
         self.errori: list[DocumentiError] = []
         self.ricevuti: list[tuple[bytes, str, str, float]] = []
         self.durante = None  # azione da eseguire durante la conversione
+        self.scansionate: list[int] = []  # pagine che il converter non legge da solo
+        self.trascrizioni: list[dict | None] = []
 
-    async def editabile(self, contenuto, nome_file, formato, timeout):
+    async def editabile(self, contenuto, nome_file, formato, timeout, trascrizioni=None):
         self.ricevuti.append((contenuto, nome_file, formato, timeout))
+        self.trascrizioni.append(trascrizioni)
         if self.durante:
             await self.durante()
         if self.errori:
             raise self.errori.pop(0)
+        if self.scansionate and not trascrizioni:
+            raise DocumentiError("pagine scansionate", 422, PAGINE_SCANSIONATE, self.scansionate)
         return b"PK documento " + formato.encode(), {"pagine": 3, "pagine_ocr": 1, "immagini": 2}
+
+
+class RagFinto:
+    def __init__(self, stato: dict):
+        self.stato = stato
+        self.inviati: list[str] = []
+
+    async def avvia_conversione(self, contenuto, nome, formato="markdown"):
+        self.inviati.append(nome)
+        return "a" * 32
+
+    async def conversione(self, job_id):
+        return self.stato
 
 
 class LavoriWorker(unittest.TestCase):
@@ -56,6 +75,10 @@ class LavoriWorker(unittest.TestCase):
         )  # fmt: skip
         self.documenti = DocumentiFinti()
         self.lavori = LavoriStrumenti(self.sessioni, self.documenti, self.settings)
+        self.rag = None  # RAG dell'ente
+        self._originali = scansioni.rag_dell_ente, scansioni.INTERVALLO
+        scansioni.rag_dell_ente = lambda http, ente, segreto: self.rag
+        scansioni.INTERVALLO = 0.0
 
         async def prepara():
             async with self.motore.begin() as c:
@@ -72,6 +95,7 @@ class LavoriWorker(unittest.TestCase):
         asyncio.run(prepara())
 
     def tearDown(self):
+        scansioni.rag_dell_ente, scansioni.INTERVALLO = self._originali
         asyncio.run(self.motore.dispose())
         self.cartella.cleanup()
 
@@ -117,6 +141,28 @@ class LavoriWorker(unittest.TestCase):
         self.assertEqual(archivio.leggi(str(self.archivio), lavoro.risultato["percorso"]), b"PK documento odt")
         self.assertTrue(lavoro.risultato["percorso"].startswith(f"strumenti/{lavoro_id}/"))
         self.assertIsNotNone(lavoro.completato_il)
+
+    def test_pagine_scansionate_lette_dal_rag(self):
+        self.documenti.scansionate = [2]
+        self.rag = RagFinto({"status": "completed", "content": "...", "pages": ["uno", "Verbale di consegna", "tre"]})
+        lavoro_id = self._lavoro()
+        self.assertIsNone(self._esegui(lavoro_id))
+        self.assertEqual(self._leggi(lavoro_id).stato, StatoVerifica.COMPLETATA)
+        self.assertEqual(self.rag.inviati, ["Delibera 12.pdf"])
+        self.assertEqual(self.documenti.trascrizioni, [None, {2: "Verbale di consegna"}])  # al suo posto
+
+    def test_pagine_scansionate_senza_rag(self):
+        self.documenti.scansionate = [2]
+        lavoro_id = self._lavoro()
+        self.assertIsNone(self._esegui(lavoro_id))
+        lavoro = self._leggi(lavoro_id)
+        self.assertEqual((lavoro.stato, lavoro.tentativi), (StatoVerifica.ERRORE, 1))
+        self.assertIn("collegamento al RAG", lavoro.errore)
+        # RAG che non legge il PDF: chiuso senza nuovi tentativi
+        self.rag = RagFinto({"status": "failed", "error": "OCR non riuscito"})
+        lavoro_id = self._lavoro()
+        self.assertIsNone(self._esegui(lavoro_id))
+        self.assertIn("OCR non riuscito", self._leggi(lavoro_id).errore)
 
     def test_documento_non_convertibile_senza_nuovi_tentativi(self):
         self.documenti.errori = [DocumentiError("Il PDF ha 400 pagine, oltre il limite di 300", 422)]

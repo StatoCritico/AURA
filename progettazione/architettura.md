@@ -101,7 +101,7 @@ pubblicazione) sono il valore aggiunto del sistema integrato e si costruiscono q
 | Servizio | Oggi | Domani |
 |---|---|---|
 | Client LLM | 2 implementazioni | uno solo nel nucleo: provider ollama/vLLM/OpenAI/Gemini/Anthropic/Mistral, uscita strutturata (JSON schema), retry, registro dei consumi; **modello scelto per funzione e per ente** (verifiche, trasparenza), così il materiale non pubblico può restare on-premise |
-| Conversione | LibreOffice (atti-pa), subprocess+pandoc (PApuntozeroIA) | un solo servizio `converter`: formati d'ufficio → PDF, PDF → Markdown con OCR di riserva, HTML → PDF/DOCX |
+| Conversione | LibreOffice (atti-pa), subprocess+pandoc (PApuntozeroIA) | un solo servizio `converter`: formati d'ufficio → PDF, PDF → Markdown (le pagine scansionate le legge l'OCR del RAG dell'ente), HTML → PDF/DOCX |
 | Lettura di pagine web | Playwright (PApuntozeroIA) | servizio a parte `navigatore`, solo se il modulo trasparenza è attivo (è pesante e va isolato) |
 | Code | RabbitMQ | RabbitMQ per tutto |
 | Database | 2 stili | SQLAlchemy async ovunque; schema unico con prefisso per modulo |

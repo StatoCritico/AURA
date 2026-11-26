@@ -13,7 +13,9 @@ Messaggi (JSON, persistenti, code durevoli `<RABBITMQ_PREFISSO>.<coda>`):
   ad ARCHIVIO_DIR, cartella condivisa tra API e converter); per il testo di una norma
   inserita manualmente {"testo_norma_id", "percorso", "nome_file"}
 - convertiti:  {"atto_id", "verifica_id", "markdown", "errore"}      (uno dei due è null),
-  oppure {"testo_norma_id", "markdown", "errore"}
+  oppure {"testo_norma_id", "markdown", "errore"}; con "codice": "pagine_scansionate" (e
+  "percorso", "nome_file") il file ha pagine scansionate: lo legge il RAG dell'ente
+  (common/scansioni.py), il converter non ha un OCR
 - verifica:    {"verifica_id"}
 - trasparenza: {"lavoro_id"}                                          (tabella trasparenza_lavori)
 - assistente:  {"lavoro_id"}                                          (tabella assistente_lavori)

@@ -17,6 +17,7 @@ from unittest import mock
 import httpx
 import openpyxl
 
+from common.documenti import DOCUMENTO_SCANSIONATO, DocumentiError
 from common.trasparenza import analisi, esportazione, fonti, rete
 from common.trasparenza.estrazione import json_schema
 from common.trasparenza.registro import Campo, get_schema
@@ -41,7 +42,7 @@ class ConverterFinto:
     def __init__(self, testi: dict[str, str]):
         self.testi = testi
 
-    async def markdown(self, contenuto: bytes, nome_file: str) -> str:
+    async def markdown(self, contenuto: bytes, nome_file: str, blocca_scansioni: bool = False) -> str:
         return self.testi[nome_file]
 
 
@@ -287,6 +288,52 @@ class Analisi(unittest.TestCase):
         c = analisi.Contenuti(["testo"], estensione="pdf")
         with self.assertRaises(analisi.AnalisiNonRiuscita):
             _esegui(analisi.analizza("ART_23_DIRIGENTI", c, analisi.Contesto(ente="x"), llm))
+
+    def test_scansioni_criticita_bloccante(self):
+        class ConverterScansioni:
+            def __init__(self):
+                self.blocca = []
+
+            async def markdown(self, contenuto, nome_file, blocca_scansioni=False):
+                self.blocca.append(blocca_scansioni)
+                if nome_file.startswith("scansione"):
+                    pagine = [1] if nome_file.endswith("1.pdf") else [1, 2]
+                    raise DocumentiError("scansione", 422, DOCUMENTO_SCANSIONATO, pagine, 2)
+                return "# Delibera n. 12"
+
+        converter = ConverterScansioni()
+        files = [analisi.File("scansione1.pdf", b"%PDF"), analisi.File("delibera.pdf", b"%PDF"),
+                 analisi.File("scansione2.pdf", b"%PDF")]  # fmt: skip
+        with self.assertRaises(analisi.AnalisiNonRiuscita) as e:
+            _esegui(analisi.contenuti("", files, converter, blocca_scansioni=True))
+        messaggio = str(e.exception)
+        self.assertTrue(messaggio.startswith("Criticità bloccante, analisi non eseguita: 2 documenti scansionati"))
+        # tutti i documenti scansionati, non solo il primo
+        self.assertIn("scansione1.pdf: la pagina 1 di 2 è una scansione", messaggio)
+        self.assertIn("scansione2.pdf: è interamente una scansione", messaggio)
+        self.assertEqual(converter.blocca, [True, True, True])
+        # senza blocco (estrazioni, importazioni) la richiesta al converter è quella di sempre
+        c = _esegui(analisi.contenuti("", [analisi.File("delibera.pdf", b"%PDF")], converter))
+        self.assertIn("Delibera n. 12", c.testo)
+        self.assertFalse(converter.blocca[-1])
+
+    def test_intervalli_di_pagine(self):
+        self.assertEqual(analisi._intervalli([5, 1, 2, 3, 8, 9]), "1-3, 5, 8-9")
+
+    def test_contenuto_oltre_il_limite_del_modello(self):
+        tabella = "| Beneficiario | Importo |\n|---|---|\n" + "| Ditta | 10,00 |\n" * 3
+        foglio = analisi.Contenuti([tabella], estensione="ods")
+        llm = LlmFinto()
+        with self.assertRaisesRegex(analisi.AnalisiNonRiuscita, r"foglio di calcolo .* 3 righe, \d+ caratteri, oltre il limite di 50 .*TRASPARENZA_MAX_CARATTERI"):
+            _esegui(analisi.analizza("ART_23_DIRIGENTI", foglio, analisi.Contesto(ente="x"), llm, max_caratteri=50))
+        with self.assertRaisesRegex(analisi.AnalisiNonRiuscita, r"Contenuto troppo lungo .* oltre il limite di 1.000"):
+            _esegui(analisi.estrai_dati("ART_23", "", analisi.Contenuti(["x" * 1001], estensione="pdf"), llm, max_caratteri=1000))
+        self.assertEqual(llm.richieste, [])  # nessuna chiamata al modello
+        # entro il limite il contenuto va al modello per intero
+        llm = LlmFinto({"analisi": ["ok"], "esito_validazione": "Forse"})
+        with self.assertRaises(analisi.AnalisiNonRiuscita):  # risposta fuori formato, ma la chiamata c'è
+            _esegui(analisi.analizza("ART_23_DIRIGENTI", foglio, analisi.Contesto(ente="x"), llm, max_caratteri=1000))
+        self.assertEqual(llm.richieste[0][1], tabella)
 
     def test_schema_a_sezioni_richiede_il_controllo(self):
         with self.assertRaises(analisi.AnalisiNonRiuscita):

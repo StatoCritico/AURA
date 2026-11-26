@@ -1,6 +1,6 @@
 """Strumenti (progettazione/strumenti.md): funzioni di uso quotidiano per tutti gli utenti,
 non legate a un modulo. Oggi una: da PDF a documento modificabile (DOCX o ODT), con immagini,
-intestazione e piè di pagina; le pagine scansionate passano dall'OCR.
+intestazione e piè di pagina; le pagine scansionate le legge l'OCR del RAG dell'ente.
 
 Lavora con la coda come il resto dell'app: l'API salva il PDF nell'archivio
 (strumenti/<id>/) e crea il lavoro; il worker (coda "strumenti") lo fa convertire al converter

@@ -47,6 +47,9 @@ data:
   RICERCA_LIMITE_PUBBLICO: "20"  # ricerche per significato al minuto per IP, pagine pubbliche
   RICERCHE_LIMITE_REGISTRO: "30" # ricerche concluse e feedback registrati al minuto per IP
   RICERCHE_CONSERVAZIONE_MESI: "12"  # poi il worker cancella ricerche registrate e feedback
+  # Trasparenza: caratteri al massimo del contenuto analizzato, che va al modello per intero
+  # (con Gemini si può alzare, es. 1500000; con un modello locale da 65k token circa 180000)
+  TRASPARENZA_MAX_CARATTERI: "400000"
   # Assistente: caratteri al massimo in una conversazione (i documenti stanno nel RAG)
   ASSISTENTE_MAX_CARATTERI: "100000"
   # Domande sui documenti: passaggi chiesti al RAG e caratteri dei passaggi nel prompt
@@ -59,6 +62,9 @@ data:
   ASSISTENTE_MAX_BLOCCHI: "120"
   # API del RAG (indirizzo e chiave nella configurazione di ogni ente)
   RAG_TIMEOUT: "30"
+  # Pagine scansionate: atti-pa non ha un OCR, le legge la conversione del RAG di ogni ente;
+  # attesa massima del worker in secondi
+  RAG_CONVERSIONE_TIMEOUT: "1200"
   # Posta in uscita: attesa del server SMTP, tentativi per email, email per giro del worker
   POSTA_TIMEOUT: "20"
   POSTA_TENTATIVI: "6"
@@ -80,15 +86,6 @@ data:
   # quelli di common/prompt/ con lo stesso nome
   # LLM_PROMPT_DIR: "/etc/atti-pa/prompt"
   LLM_MAX_CARATTERI_ATTO: "60000"
-
-  # OCR delle pagine scansionate dei PDF (converter, libreria pa-common): gemini, openai,
-  # anthropic, mistral, vllm, ollama; vuoto = spento (PDF scansionati rifiutati). Il modello
-  # deve leggere le immagini (es. Mistral Small 3.1 o Qwen2.5-VL su vLLM). Chiave, per i
-  # fornitori esterni, nel Secret: OCR_API_KEY
-  OCR_PROVIDER: "vllm"
-  OCR_MODEL: "mistral-small"
-  OCR_BASE_URL: "http://vllm.llm.svc.cluster.local:8000/v1"
-  OCR_RICHIESTE_AL_MINUTO: "10"
 
   # Servizi interni
   DOCUMENTI_URL: "http://converter:8000"

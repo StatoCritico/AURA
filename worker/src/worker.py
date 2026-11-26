@@ -2,7 +2,9 @@
 
 - coda "convertiti": il converter ha trasformato in Markdown il file di un atto; il
   worker salva il testo e avvia la verifica (o registra l'errore di conversione). Lo
-  stesso per il testo di una norma inserita manualmente, che resta da confermare;
+  stesso per il testo di una norma inserita manualmente, che resta da confermare. Se il
+  file ha pagine scansionate il converter non lo legge (non ha un OCR): il worker lo manda
+  alla conversione del RAG dell'ente (common/scansioni.py), senza fermare la coda;
 - coda "verifica": rianalisi di un atto o verifica di una bozza;
 - coda "trasparenza": analisi ed estrazioni del modulo trasparenza (trasparenza.py);
 - coda "assistente": azioni dell'assistente sui documenti (assistente.py), con un turno
@@ -33,17 +35,20 @@ from sqlalchemy import DateTime, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import undefer
 
-from common import coda, posta, registro_ricerche
+from common import archivio, coda, posta, registro_ricerche, scansioni
 from common.coda import Coda
 from common.config import Settings
+from common.documenti import PAGINE_SCANSIONATE
 from common.llm import LlmClient
 from common.models import (
     AttoControllato,
     Bozza,
     Checklist,
+    Ente,
     NormaTestoCaricato,
     StatoTestoNorma,
     StatoVerifica,
+    User,
     Verifica,
 )
 from common.normattiva import NormattivaClient
@@ -72,6 +77,7 @@ class Worker:
         rag_http=None,
     ):
         self.sessionmaker = sessionmaker
+        self.rag_http = rag_http
         self.normattiva = normattiva
         self.llm = llm
         self.settings = settings
@@ -83,11 +89,14 @@ class Worker:
         self._in_lavorazione = asyncio.Lock()
         self._reinviati: dict[str, datetime] = {}
         self._ritardati: set[asyncio.Task] = set()  # nuovi tentativi in attesa
-        self.trasparenza = LavoriTrasparenza(sessionmaker, llm, documenti, settings)
+        # file con pagine scansionate in lettura dal RAG ("conversione:<atto>", "norma:<id>"):
+        # non si reinviano né si leggono due volte
+        self._in_scansione: set[str] = set()
+        self.trasparenza = LavoriTrasparenza(sessionmaker, llm, documenti, settings, rag_http)
         self.assistente = LavoriAssistente(sessionmaker, llm, rag_http, settings)
         # un'azione dell'assistente alla volta, indipendente dalle verifiche
         self._in_lavorazione_assistente = asyncio.Lock()
-        self.strumenti = LavoriStrumenti(sessionmaker, documenti, settings)
+        self.strumenti = LavoriStrumenti(sessionmaker, documenti, settings, rag_http)
         self._in_lavorazione_strumenti = asyncio.Lock()
         self._ultima_pulizia_ricerche = datetime.min
 
@@ -102,6 +111,17 @@ class Worker:
 
     async def gestisci_convertito(self, dati: dict[str, Any]) -> None:
         """Esito del converter: salva il Markdown e avvia la verifica."""
+        if dati.get("codice") == PAGINE_SCANSIONATE:
+            # lettura dal RAG in un task: può durare minuti e non deve fermare la coda
+            chiave = f"norma:{dati['testo_norma_id']}" if dati.get("testo_norma_id") else f"conversione:{dati['atto_id']}"
+            if chiave in self._in_scansione:
+                log.debug("%s già in lettura dal RAG: ignorato", chiave)
+                return
+            self._in_scansione.add(chiave)
+            task = asyncio.create_task(self._leggi_scansionato(dati, chiave))
+            self._ritardati.add(task)
+            task.add_done_callback(self._ritardati.discard)
+            return
         if dati.get("testo_norma_id"):
             await self.gestisci_norma_convertita(dati)
             return
@@ -129,6 +149,39 @@ class Worker:
             )
         if dati.get("verifica_id"):
             await self.gestisci_verifica({"verifica_id": dati["verifica_id"]})
+
+    async def _leggi_scansionato(self, dati: dict[str, Any], chiave: str) -> None:
+        """File con pagine scansionate: il testo dalla conversione del RAG dell'ente, poi come
+        un file convertito (o in errore, con il motivo)."""
+        try:
+            markdown, errore = None, None
+            try:
+                markdown = await self._testo_dal_rag(dati)
+            except scansioni.ScansioneNonLetta as e:
+                errore = str(e)
+            except archivio.FileNonInArchivio:
+                errore = "File non presente nell'archivio"
+            await self.gestisci_convertito({**dati, "codice": None, "markdown": markdown, "errore": errore})
+        except Exception:
+            log.exception("Lettura dal RAG di %s non riuscita", chiave)
+        finally:
+            self._in_scansione.discard(chiave)
+
+    async def _testo_dal_rag(self, dati: dict[str, Any]) -> str:
+        async with self.sessionmaker() as db:
+            if dati.get("testo_norma_id"):  # le norme sono di tutti: il RAG dell'ente di chi l'ha caricata
+                testo = await db.get(NormaTestoCaricato, dati["testo_norma_id"])
+                utente = await db.get(User, testo.caricato_da) if testo and testo.caricato_da else None
+                ente_id = utente.ente_id if utente else None
+            else:
+                atto = await db.get(AttoControllato, dati["atto_id"])
+                ente_id = atto.ente_id if atto else None
+            ente = await db.get(Ente, ente_id) if ente_id else None
+        rag = scansioni.rag_dell_ente(self.rag_http, ente, self.settings.chiave_cifratura)
+        contenuto = await asyncio.to_thread(archivio.leggi, self.settings.archivio_dir, dati["percorso"])
+        return await scansioni.testo_dal_rag(
+            rag, contenuto, dati["nome_file"], timeout=self.settings.rag_conversione_timeout
+        )
 
     async def gestisci_norma_convertita(self, dati: dict[str, Any]) -> None:
         """Testo di una norma manuale convertito: resta da rivedere e confermare nell'app."""
@@ -355,6 +408,8 @@ class Worker:
             return in_errore.rowcount + in_coda.rowcount
 
     def _da_reinviare(self, chiave: str, adesso: datetime, attesa: timedelta) -> bool:
+        if chiave in self._in_scansione:  # non è fermo: lo sta leggendo il RAG
+            return False
         ultimo = self._reinviati.get(chiave)
         if ultimo is not None and adesso - ultimo < attesa:
             return False

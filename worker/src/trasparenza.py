@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import DateTime, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from common import archivio
+from common import archivio, scansioni
 from common.config import Settings
 from common.models import Ente, StatoVerifica, TrasparenzaLavoro
 from common.performance import importazione as importazione_obiettivi
@@ -45,11 +45,13 @@ class LavoriTrasparenza:
         llm,
         documenti,
         settings: Settings,
+        rag_http=None,
     ):
         self.sessionmaker = sessionmaker
         self.llm = llm
         self.documenti = documenti
         self.settings = settings
+        self.rag_http = rag_http  # pagine scansionate lette dal RAG dell'ente
         self.nome = socket.gethostname()
 
     async def prendi_in_carico(self, lavoro_id: str) -> bool:
@@ -80,11 +82,19 @@ class LavoriTrasparenza:
 
     async def _esegui(self, lavoro: TrasparenzaLavoro, ente: Ente) -> dict:
         r = lavoro.richiesta
+        # i documenti con pagine scansionate li legge il RAG dell'ente (common/scansioni.py),
+        # tranne nell'analisi: lì una scansione è una criticità bloccante e l'analisi non si fa
+        audit = lavoro.tipo == analisi.ANALISI and not r.get("importazione")
+        documenti = scansioni.DocumentiConRag(
+            self.documenti, scansioni.rag_dell_ente(self.rag_http, ente, self.settings.chiave_cifratura),
+            self.settings.rag_conversione_timeout,
+        )  # fmt: skip
         contenuti = await analisi.contenuti(
-            r.get("url") or "", await self._file(r), self.documenti,
+            r.get("url") or "", await self._file(r), documenti,
             analizza_documenti=bool(r.get("analizza_documenti")),
             max_documenti=int(r.get("max_documenti") or fonti.MAX_DOCUMENTI),
             segui_link=bool(r.get("segui_link")), max_link=int(r.get("max_link") or fonti.MAX_LINK),
+            blocca_scansioni=audit,
         )  # fmt: skip
         if r.get("importazione") == "OBIETTIVI":
             return await importazione_obiettivi.estrai(contenuti.testo, self.llm, avanza=self._avanzamento(lavoro.id))
@@ -93,9 +103,11 @@ class LavoriTrasparenza:
                 ente=ente.nome, caratteristiche=ente.caratteristiche or "", note=r.get("note") or "",
                 data_adozione=r.get("data_adozione") or "", data_pubblicazione=r.get("data_pubblicazione") or "",
             )  # fmt: skip
-            return await analisi.analizza(r["controllo"], contenuti, contesto, self.llm)
+            return await analisi.analizza(
+                r["controllo"], contenuti, contesto, self.llm, self.settings.trasparenza_max_caratteri
+            )
         return await analisi.estrai_dati(r["schema_id"], r.get("variante") or "", contenuti, self.llm,
-                                         r.get("sezione") or "")  # fmt: skip
+                                         r.get("sezione") or "", self.settings.trasparenza_max_caratteri)  # fmt: skip
 
     def _avanzamento(self, lavoro_id: str):
         """Registra le parti lette di un'importazione (per l'app) e rinnova l'ora di avvio."""

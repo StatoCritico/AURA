@@ -6,7 +6,9 @@ Riceve da `<prefisso>.conversione` {"percorso", "nome_file"} più gli identifica
 lavoro ("atto_id" e "verifica_id" per un atto da controllare, "testo_norma_id" per il testo
 di una norma inserita manualmente), legge il file dall'archivio (ARCHIVIO_DIR, percorso
 relativo), lo converte e pubblica su `<prefisso>.convertiti` gli stessi identificativi con
-"markdown" ed "errore". Non accede al database: lo stato lo aggiorna il worker.
+"markdown" ed "errore". Un file con pagine scansionate (o un'immagine) ha anche
+`"codice": "pagine_scansionate"`: il worker lo fa leggere all'OCR del RAG dell'ente (il
+converter non ha un OCR). Non accede al database: lo stato lo aggiorna il worker.
 Formato dei messaggi: common/coda.py.
 """
 
@@ -21,9 +23,9 @@ from pathlib import Path, PurePosixPath
 import aio_pika
 
 from pa_common.conversione import in_markdown
-from pa_common.errori import ConversioneNonRiuscita, FileNonValido
+from pa_common.errori import ConversioneNonRiuscita, FileNonValido, OcrNonDisponibile
 
-from main import Settings, configura_logging, crea_libreoffice, crea_ocr_da
+from main import PAGINE_SCANSIONATE, Settings, configura_logging, crea_libreoffice
 
 log = logging.getLogger("converter.consumatore")
 
@@ -67,7 +69,6 @@ async def main() -> None:
     settings = Settings()
     configura_logging(settings.log_level)
     libreoffice = crea_libreoffice(settings)
-    ocr = crea_ocr_da(settings)
     connessione = await _connetti_in_attesa(settings.rabbitmq_url)
     canale = await connessione.channel(publisher_confirms=True)
     # una conversione alla volta per processo: LibreOffice occupa molta memoria
@@ -84,25 +85,29 @@ async def main() -> None:
             lavoro = {k: v for k, v in dati.items() if k not in ("percorso", "nome_file")}
             descrizione = ", ".join(f"{k} {v}" for k, v in lavoro.items() if v)
             log.info("Conversione di %s (%s)", dati.get("nome_file"), descrizione)
-            markdown, errore = None, None
+            markdown, errore, codice = None, None, None
             try:
                 contenuto = await asyncio.to_thread(
                     leggi_file, settings.archivio_dir, dati["percorso"]
                 )
                 # niente limite di tempo della richiesta HTTP qui: tempi predefiniti di
-                # pa-common (layout AI, modalità semplice, OCR completo)
+                # pa-common (layout AI, modalità semplice)
                 markdown = await in_markdown(
                     contenuto,
                     dati["nome_file"],
-                    ocr=ocr,
                     libreoffice=libreoffice,
                     max_pagine=settings.max_pagine_pdf,
                 )
                 log.info("%s convertito: %d caratteri", descrizione, len(markdown))
+            except OcrNonDisponibile as e:
+                errore, codice = str(e), PAGINE_SCANSIONATE
+                log.info("%s: pagine scansionate, le legge il RAG (%s)", descrizione, errore)
             except (ConversioneNonRiuscita, FileNonValido) as e:
                 errore = str(e)
                 log.warning("%s non convertito: %s", descrizione, errore)
             risposta = {**lavoro, "markdown": markdown, "errore": errore}
+            if codice:
+                risposta["codice"] = codice
             await canale.default_exchange.publish(
                 aio_pika.Message(
                     json.dumps(risposta).encode(),

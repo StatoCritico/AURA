@@ -23,6 +23,8 @@ from pa_common.conversione.fogli import fogli_in_markdown
 from pa_common.errori import ConversioneNonRiuscita
 from pydantic import BaseModel, Field, ValidationError
 
+from common.documenti import DOCUMENTO_SCANSIONATO, DocumentiError
+
 from . import fonti
 from .estrazione import MAX_TESTO, estrai, json_schema
 from .registro import genera_prompt, get_schema, trova_prompt
@@ -103,6 +105,44 @@ SISTEMA_ESTRAZIONE = (
 
 class AnalisiNonRiuscita(Exception):
     """Errore con un messaggio già pronto per l'utente."""
+
+
+class DocumentoScansionato(AnalisiNonRiuscita):
+    """Un documento da analizzare è una scansione (tutto o in parte): criticità bloccante,
+    l'analisi non si fa. `pagine` numerate da 1, `totale` le pagine del documento."""
+
+    def __init__(self, nome: str, pagine: list[int], totale: int):
+        self.nome, self.pagine, self.totale = nome, pagine, totale
+        super().__init__(f"{nome}: {_descrivi_pagine(pagine, totale)}")
+
+
+def _intervalli(numeri: list[int]) -> str:
+    """[1, 2, 3, 5] -> "1-3, 5"."""
+    parti: list[str] = []
+    for n in sorted(numeri):
+        if parti and parti[-1].split("-")[-1] == str(n - 1):
+            parti[-1] = f"{parti[-1].split('-')[0]}-{n}"
+        else:
+            parti.append(str(n))
+    return ", ".join(parti)
+
+
+def _descrivi_pagine(pagine: list[int], totale: int) -> str:
+    if not pagine or len(pagine) == totale:
+        return "è interamente una scansione" if totale > 1 else "è una scansione (un'immagine)"
+    return f"{'la pagina' if len(pagine) == 1 else 'le pagine'} {_intervalli(pagine)} di {totale} {'è' if len(pagine) == 1 else 'sono'} una scansione"
+
+
+def scansioni_bloccanti(scansioni: list[DocumentoScansionato]) -> AnalisiNonRiuscita:
+    """Un solo errore per tutti i documenti scansionati trovati, così si correggono insieme."""
+    elenco = "; ".join(str(s) for s in scansioni)
+    documenti = "un documento scansionato" if len(scansioni) == 1 else f"{len(scansioni)} documenti scansionati"
+    return AnalisiNonRiuscita(
+        f"Criticità bloccante, analisi non eseguita: {documenti} ({elenco}). I documenti pubblicati in "
+        "Amministrazione Trasparente devono essere accessibili (L. 4/2004) e in formato aperto e "
+        "riutilizzabile (art. 7 d.lgs. 33/2013): una scansione non lo è. Pubblica il documento nativo "
+        "(PDF generato dal file di testo, ODT, DOCX) e ripeti la verifica"
+    )
 
 
 @dataclass
@@ -304,8 +344,10 @@ def componi_report(r: ReportAnalisi, titolo: str, fonte: str, non_letti: list[st
 # --- contenuti -------------------------------------------------------------------------------
 
 
-async def testo_file(f: File, documenti) -> str:
-    """Testo di un file per l'LLM (`documenti`: client del converter)."""
+async def testo_file(f: File, documenti, blocca_scansioni: bool = False) -> str:
+    """Testo di un file per l'LLM (`documenti`: client del converter). `blocca_scansioni`
+    (l'analisi): un documento scansionato, anche solo in parte, solleva `DocumentoScansionato`;
+    un PDF ricercabile (con il testo dell'OCR) si legge."""
     if f.estensione in fonti.TESTI:
         return compatta(testo_semplice(f.contenuto), f.estensione)
     if f.estensione in fonti.FOGLI:
@@ -316,7 +358,12 @@ async def testo_file(f: File, documenti) -> str:
         except ConversioneNonRiuscita as e:
             raise AnalisiNonRiuscita(f"Impossibile leggere il foglio di calcolo {f.nome}: {e}") from e
     if f.estensione in fonti.DOCUMENTI:
-        testo = await documenti.markdown(f.contenuto, f.nome)
+        try:
+            testo = await documenti.markdown(f.contenuto, f.nome, blocca_scansioni)
+        except DocumentiError as e:
+            if e.codice == DOCUMENTO_SCANSIONATO:
+                raise DocumentoScansionato(f.nome, e.pagine, e.totale) from e
+            raise
         if not testo.strip():
             raise AnalisiNonRiuscita(
                 f"{f.nome} non contiene testo leggibile (forse è una scansione): per ora non si può analizzare"
@@ -352,9 +399,21 @@ async def contenuti(
     segui_link=False,
     max_link=fonti.MAX_LINK,
     client=None,
+    blocca_scansioni=False,
 ) -> Contenuti:
     """Pagina web (con i documenti e i link collegati), documento indicato da un URL o file
-    caricati. `client`: client HTTP da usare (nei test)."""
+    caricati. `client`: client HTTP da usare (nei test). `blocca_scansioni` (l'analisi): se un
+    documento, anche collegato, è una scansione, nessun contenuto e un solo errore che li
+    elenca tutti (`scansioni_bloccanti`)."""
+    scansioni: list[DocumentoScansionato] = []
+
+    async def leggi(f: File) -> str:
+        try:
+            return await testo_file(f, documenti, blocca_scansioni)
+        except DocumentoScansionato as e:
+            scansioni.append(e)
+            return ""
+
     fonte = url
     if url:
         est = fonti.estensione(urlparse(url).path)
@@ -370,42 +429,77 @@ async def contenuti(
             non_letti = list(pagina.non_letti)
             for nome, dati in pagina.documenti:
                 try:
-                    parti.append(_intestato(f"DOCUMENTO COLLEGATO: {nome}", await testo_file(File(nome, dati), documenti)))
+                    parti.append(_intestato(f"DOCUMENTO COLLEGATO: {nome}", await leggi(File(nome, dati))))
                 except AnalisiNonRiuscita as e:  # un allegato illeggibile non ferma l'analisi
                     log.warning("Documento collegato %s non letto: %s", nome, e)
                     non_letti.append(f"{nome}: {e}")
                 except Exception as e:  # noqa: BLE001 - es. converter non raggiungibile
                     log.warning("Documento collegato %s non convertito: %s", nome, e)
                     non_letti.append(f"{nome}: non convertito in testo")
+            if scansioni:
+                raise scansioni_bloccanti(scansioni)
             return Contenuti(parti, url=url, fonte=fonte, non_letti=non_letti)
     if not files:
         raise AnalisiNonRiuscita("Indica una pagina web o carica dei documenti")
     fonte = fonte or ", ".join(f.nome for f in files)
     if len(files) == 1:
-        return Contenuti([await testo_file(files[0], documenti)], estensione=files[0].estensione, fonte=fonte)
+        testo = await leggi(files[0])
+        if scansioni:
+            raise scansioni_bloccanti(scansioni)
+        return Contenuti([testo], estensione=files[0].estensione, fonte=fonte)
     mappa = "\n".join(
         f"Documento [{i}]: {f.nome} | Note utente: {f.descrizione or 'nessuna'} | Estensione: {f.estensione.upper()}"
         for i, f in enumerate(files, start=1)
     )
     parti = [_intestato("MAPPA DEI DOCUMENTI ALLEGATI ALL'AUDIT", mappa)]
     for f in files:
-        parti.append(_intestato(f"DOCUMENTO {f.nome} (note: {f.descrizione or 'nessuna'})", await testo_file(f, documenti)))
+        parti.append(_intestato(f"DOCUMENTO {f.nome} (note: {f.descrizione or 'nessuna'})", await leggi(f)))
+    if scansioni:
+        raise scansioni_bloccanti(scansioni)
     return Contenuti(parti, estensione="Insieme di documenti misti", fonte=fonte)
 
 
-def _controlla_lunghezza(c: Contenuti) -> None:
-    if len(c.testo) > MAX_TESTO:
+def _righe_tabelle(testo: str) -> int:
+    """Righe di dati delle tabelle Markdown (senza intestazioni)."""
+    righe = intestazioni = 0
+    for riga in testo.splitlines():
+        if riga.startswith("|---"):
+            intestazioni += 1
+        elif riga.startswith("|"):
+            righe += 1
+    return righe - intestazioni
+
+
+def _migliaia(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
+def _controlla_lunghezza(c: Contenuti, max_caratteri: int) -> None:
+    """Il contenuto va al modello per intero: un'analisi di una parte non sarebbe un audit
+    completo. Il limite dipende dal contesto del modello (TRASPARENZA_MAX_CARATTERI)."""
+    caratteri = len(c.testo)
+    if caratteri <= max_caratteri:
+        return
+    limite = f"oltre il limite di {_migliaia(max_caratteri)} impostato per il modello in uso (TRASPARENZA_MAX_CARATTERI)"
+    if c.estensione in fonti.FOGLI:
         raise AnalisiNonRiuscita(
-            f"Contenuto troppo lungo ({len(c.testo):,} caratteri, massimo {MAX_TESTO:,}): dividilo e riprova".replace(",", ".")
+            f"Il foglio di calcolo è troppo lungo per un'analisi completa: {_migliaia(_righe_tabelle(c.testo))} righe, "
+            f"{_migliaia(caratteri)} caratteri, {limite}. Analizzarne solo una parte non darebbe un audit completo: "
+            "dividi il file (es. per mese) o chiedi all'amministratore di alzare il limite, se il modello lo consente"
         )
+    raise AnalisiNonRiuscita(
+        f"Contenuto troppo lungo per un'analisi completa: {_migliaia(caratteri)} caratteri, {limite}. "
+        "Dividilo e riprova, o chiedi all'amministratore di alzare il limite, se il modello lo consente"
+    )
 
 
 # --- esecuzione ------------------------------------------------------------------------------
 
 
-async def analizza(controllo: str, c: Contenuti, contesto: Contesto, llm) -> dict:
-    """Report HTML dell'analisi con l'esito di validazione."""
-    _controlla_lunghezza(c)
+async def analizza(controllo: str, c: Contenuti, contesto: Contesto, llm, max_caratteri: int = MAX_TESTO) -> dict:
+    """Report HTML dell'analisi con l'esito di validazione. `max_caratteri`: contenuto al
+    massimo, secondo il contesto del modello."""
+    _controlla_lunghezza(c, max_caratteri)
     prompt = prompt_analisi(controllo, contesto, estensione=c.estensione, url=c.url)
     log.info("Analisi %s: %d caratteri di contenuto", controllo, len(c.testo))
     risposta = await llm.dati_json(prompt, c.testo, json_schema(SCHEMA_REPORT))
@@ -418,9 +512,11 @@ async def analizza(controllo: str, c: Contenuti, contesto: Contesto, llm) -> dic
     return {"html": componi_report(report, titolo, c.fonte or c.url, c.non_letti)}
 
 
-async def estrai_dati(schema_id: str, variante_id: str, c: Contenuti, llm, sezione_id: str = "") -> dict:
+async def estrai_dati(
+    schema_id: str, variante_id: str, c: Contenuti, llm, sezione_id: str = "", max_caratteri: int = MAX_TESTO
+) -> dict:
     """Dati per precompilare il form dello schema, con gli avvisi su ciò che manca."""
-    _controlla_lunghezza(c)
+    _controlla_lunghezza(c, max_caratteri)
     schema = get_schema(schema_id)
     if schema is None:
         raise AnalisiNonRiuscita("Schema non previsto")

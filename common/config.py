@@ -152,8 +152,8 @@ class Settings(BaseSettings):
     documenti_timeout: float = 150.0
     upload_max_mb: int = 20  # l'Ingress accetta 25 MB per richiesta
     # Strumenti: il worker aspetta il converter fino a STRUMENTI_TIMEOUT secondi per un PDF da
-    # rendere modificabile (lettura delle pagine fino a EDITABILE_TIMEOUT del converter, poi
-    # OCR delle pagine scansionate e LibreOffice)
+    # rendere modificabile (lettura delle pagine fino a EDITABILE_TIMEOUT del converter e
+    # LibreOffice)
     strumenti_timeout: float = 1800.0
 
     # Segreto con cui si cifrano nel database le chiavi dei servizi collegati (es. la chiave
@@ -161,12 +161,20 @@ class Settings(BaseSettings):
     chiave_cifratura: str = ""
     # API del progetto RAG (indirizzo e chiave nella configurazione di ogni ente)
     rag_timeout: float = 30.0
+    # Pagine scansionate: atti-pa non ha un OCR, le legge la conversione del RAG dell'ente
+    # (common/scansioni.py); il worker ne aspetta il risultato fino a tanti secondi
+    rag_conversione_timeout: float = 1200.0
     # Posta in uscita (server SMTP nella configurazione di ogni ente): attesa del server,
     # tentativi di invio di ogni email prima di segnarla in errore (attese crescenti: 1, 2,
     # 4... minuti) ed email inviate a ogni giro del worker
     posta_timeout: float = 20.0
     posta_tentativi: int = 6
     posta_lotto: int = 50
+    # Trasparenza: caratteri al massimo del contenuto analizzato (pagina, documenti, fogli di
+    # calcolo), che va al modello per intero. 400.000 ~ 120.000 token: con un modello dal
+    # contesto ampio (Gemini) si può alzare, con un modello locale va abbassato (~3 caratteri
+    # per token, lasciando spazio al prompt e alla risposta)
+    trasparenza_max_caratteri: int = 400_000
     # Assistente: caratteri al massimo in una conversazione (i documenti non contano: stanno
     # nella sessione del RAG)
     assistente_max_caratteri: int = 100_000

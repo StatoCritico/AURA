@@ -1,5 +1,6 @@
 """Servizio documenti su pa-common: Markdown per la trasparenza (anche da atti firmati .p7m),
-PDF scansionati rifiutati senza OCR, conversione con LibreOffice e codici d'errore HTTP.
+PDF scansionati segnalati (li legge il RAG: il converter non ha un OCR), conversione con
+LibreOffice e codici d'errore HTTP.
     cd converter/tests && python test_converter.py
 """
 
@@ -53,11 +54,12 @@ def pdf_scansionato() -> bytes:
 class Converter(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        settings = Settings(_env_file=None, ocr_provider="")  # OCR spento
+        settings = Settings(_env_file=None)
         cls.c = create_app(settings).test_client()
 
-    def _markdown(self, contenuto: bytes, nome: str):
-        return self.c.post("/markdown", data={"file": (io.BytesIO(contenuto), nome)}, content_type="multipart/form-data")
+    def _markdown(self, contenuto: bytes, nome: str, query: str = ""):
+        return self.c.post("/markdown" + query, data={"file": (io.BytesIO(contenuto), nome)},
+                           content_type="multipart/form-data")  # fmt: skip
 
     def test_markdown_anche_da_atto_firmato(self):
         for contenuto, nome in ((odt(), "atto.odt"), (busta(odt()), "atto.odt.p7m")):
@@ -69,9 +71,30 @@ class Converter(unittest.TestCase):
         r = self._markdown(pdf_scansionato(), "scansione.pdf")
         self.assertEqual(r.status_code, 422)
         self.assertIn("scansione", r.get_json()["detail"])
-        self.assertEqual(self._markdown(odt(), "atto.pdf").status_code, 422)  # contenuto diverso
+        self.assertEqual(r.get_json()["codice"], "pagine_scansionate")  # da far leggere al RAG
+        r = self._markdown(odt(), "atto.pdf")
+        self.assertEqual(r.status_code, 422)  # contenuto diverso
+        self.assertNotIn("codice", r.get_json())
         self.assertEqual(self._markdown(b"x", "atto.exe").status_code, 415)
-        self.assertIsNone(self.c.get("/health").get_json()["ocr"])
+        self.assertNotIn("ocr", self.c.get("/health").get_json())
+
+    def test_scansioni_bloccate(self):
+        import pymupdf
+
+        documento = pymupdf.open()
+        documento.new_page().insert_text((50, 80), "Determinazione n. 12: il dirigente determina di approvare la spesa.")
+        scansione = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 60, 80), False)
+        scansione.set_rect(scansione.irect, (230, 230, 225))
+        pagina = documento.new_page()
+        pagina.insert_image(pagina.rect, pixmap=scansione)
+        r = self._markdown(documento.tobytes(), "atto.pdf", "?scansioni=blocca")
+        self.assertEqual(r.status_code, 422)
+        dati = r.get_json()
+        self.assertEqual((dati["codice"], dati["pagine"], dati["totale"]), ("documento_scansionato", [2], 2))
+        # pagina con un disegno e nessuna immagine: non è una scansione (e non ha testo)
+        r = self._markdown(pdf_scansionato(), "scansione.pdf", "?scansioni=blocca")
+        self.assertEqual(r.status_code, 422)
+        self.assertNotIn("codice", r.get_json())
 
     @unittest.skipIf(shutil.which("soffice") is None, "LibreOffice non installato")
     def test_converti_in_pdf(self):
