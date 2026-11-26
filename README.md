@@ -1,12 +1,23 @@
 # atti-pa
 
-Strumenti di supporto alla **redazione** e al **controllo** delle determinazioni dirigenziali
-degli enti locali, pensati per girare su Kubernetes all'interno della rete dell'ente.
+Sistema integrato di supporto al **RPCT** e agli uffici degli enti locali: redazione e
+controllo degli atti, trasparenza, anticorruzione, performance e un assistente basato su un
+modello linguistico, pensato per girare su Kubernetes (o su un server Docker) all'interno
+della rete dell'ente.
 
-| Modulo        | Utenti                    | Cosa fa                                                                                                                                                                   |
-| ------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Redazione** | redattori (uso personale) | Percorso guidato in 4 fasi (intestazione, preambolo e motivazione, dispositivo, chiusura) secondo un modello di atto, riferimenti normativi presi da Normattiva e verificati alla data di adozione, controllo rapido, documento ODT/PDF/PDF-A anche con omissis |
-| **Controllo** | gruppo controllo atti | Controllo successivo (art. 147-bis TUEL) di singoli atti: per ogni controllo l'atto, la data di adozione e l'audit (verifica dei riferimenti e della loro coerenza, checklist, revisione del controllore) e il verbale del controllo in PDF, PDF/A o ODT, esportabile anche prima della revisione. Il sorteggio del campione avviene fuori dal programma |
+| Modulo (`enti.py moduli`) | Utenti (ruoli) | Cosa fa |
+| ------------------------- | -------------- | ------- |
+| **Redazione** (`redazione`) | redattori, controllori, gestori dei modelli | **Redazione**: percorso guidato in 4 fasi (intestazione, preambolo e motivazione, dispositivo, chiusura) secondo un modello di atto, riferimenti normativi presi da Normattiva e verificati alla data di adozione, controllo rapido, documento ODT/PDF/PDF-A anche con omissis. **Controllo**: controllo successivo (art. 147-bis TUEL) di singoli atti, con l'audit (verifica dei riferimenti e della loro coerenza, checklist, revisione del controllore) e il verbale in PDF, PDF/A o ODT; il sorteggio del campione avviene fuori dal programma. **Libreria normativa** e **modelli e checklist** dell'ente |
+| **Trasparenza** (`trasparenza`) | `TRASPARENZA` | Verifica con l'IA dei dati pubblicati in Amministrazione Trasparente (pagina web o file) secondo gli schemi ANAC, con esito di validazione e livello Open Data; schede da pubblicare compilate da un form (anche precompilato dai documenti) ed esportate in JSON, XML e CSV; procedimenti (art. 35) dal catalogo dell'ente ([progettazione/trasparenza.md](progettazione/trasparenza.md)) |
+| **Anticorruzione** (`anticorruzione`) | `ANTICORRUZIONE_RPCT`, `ANTICORRUZIONE_REFERENTE` | Mappatura dei processi (attività, rischi, misure) da un catalogo condiviso, valutazione del rischio (anche con il parere dell'IA), proposte dei referenti, monitoraggio delle misure, allegati al PTPCT; mappatura e procedimenti consultabili dai cittadini ([progettazione/anticorruzione.md](progettazione/anticorruzione.md)) |
+| **Performance** (`performance`) | `PERFORMANCE_AMMINISTRATORE`, `PERFORMANCE_APPROVATORE`, `PERFORMANCE_RESPONSABILE` | Obiettivi del PIAO per struttura, con azioni, misure, indicatori e avanzamento; importazione degli obiettivi dal PIAO con l'IA ([progettazione/performance.md](progettazione/performance.md)) |
+| **Assistente** (`assistente`) | tutti gli utenti dell'ente | Chat con il modello linguistico per il lavoro quotidiano: scrive e rivede testi, riassume, confronta ed estrae dai documenti caricati (letti dal RAG dell'ente); un'alternativa autorizzata ai servizi esterni ([progettazione/assistente_documenti.md](progettazione/assistente_documenti.md)) |
+| **Strumenti** (sempre attivi) | tutti gli utenti dell'ente | Da PDF a documento modificabile (DOCX o ODT) con immagini, intestazione e piè di pagina ([progettazione/strumenti.md](progettazione/strumenti.md)) |
+
+Ogni utente trova nella **Home** le cose da fare nei suoi moduli; con l'anticorruzione o la
+trasparenza, chi ha il ruolo `ANALISI_RICERCHE` consulta le ricerche degli utenti e dei
+cittadini e i loro giudizi (**Ricerche e feedback**). L'amministratore dell'ente (`ADMIN`) ha
+tutti i ruoli.
 
 Principi:
 
@@ -21,7 +32,7 @@ Principi:
   cita norme a memoria.
 - **L'IA propone, la persona decide**: gli esiti automatici sono proposte che il controllore
   conferma o modifica con motivazione.
-- **Più enti, accesso per ente**: ogni ente (Provincia, Comune, Greenlees...) ha utenti,
+- **Più enti, accesso per ente**: ogni ente (Provincia, Comune...) ha utenti, moduli attivi,
   configurazione e dati propri e si raggiunge dal suo dominio (es.
   `attipa.provincia.lucca.it`). Si accede con l'Active Directory dell'ente (LDAPS, ruoli
   dai gruppi, password mai salvata) e/o con utenti dell'applicazione. Ogni redattore vede
@@ -36,31 +47,38 @@ radice del repository (`docker build -f <componente>/Dockerfile .`).
 
 | Cartella           | In Kubernetes                | Ruolo |
 | ------------------ | ---------------------------- | ----- |
-| `api/`             | Deployment + Service         | API REST Flask (gunicorn): autenticazione, libreria, redazione, controllo, trasparenza; salva i file caricati nell'archivio |
+| `api/`             | Deployment + Service         | API REST Flask (gunicorn) di tutti i moduli, comprese le pagine pubbliche (mappatura e procedimenti); salva i file caricati nell'archivio |
 | `converter/`       | Deployment + Service interno | LibreOffice: servizio HTTP (PDF/PDF-A/DOCX, testo in Markdown, PDF in documento modificabile) e consumatore della coda di conversione degli atti in Markdown |
 | `worker/`          | Deployment                   | Lavori dalle code: verifiche degli atti (riferimenti, dati personali, checklist con LLM), analisi/estrazioni della trasparenza (con Chromium per le pagine web), azioni dell'assistente e strumenti (PDF in documento modificabile, fatto dal converter) |
 | `normattiva-sync/` | **CronJob** notturno         | Aggiorna i testi normativi modificati su Normattiva |
 | `frontend/`        | Deployment + Service         | App Flutter Web servita da nginx |
-| `common/`          | — (libreria)                 | Codice condiviso: modelli, code, archivio, client Normattiva, verifica, LLM, prompt; `common/trasparenza/` (schemi ANAC, analisi) |
+| `common/`          | — (libreria)                 | Codice condiviso: modelli, code, archivio, client Normattiva, verifica, LLM, prompt, client del RAG; `common/trasparenza/`, `common/anticorruzione/`, `common/performance/` |
 | —                  | StatefulSet                  | RabbitMQ: code tra API, converter e worker |
-| —                  | StatefulSet                  | MySQL 8: database (schema in `deploy/k8s/sql/`, creato al primo avvio) |
-| `deploy/`          | —                            | Manifest Kubernetes (kustomize), installazione Docker (`deploy/docker`), schema SQL, script del pacchetto e di manutenzione |
-| `pacchetto/`       | —                            | Sorgenti del pacchetto standard: modelli di atto, specificità, checklist (da cui si crea lo zip) |
-| `manuale/`         | —                            | Manuali d'uso |
+| —                  | StatefulSet                  | MySQL 8: database (schema e migrazioni in `deploy/k8s/sql/`, eseguiti al primo avvio) |
+| `deploy/`          | —                            | Manifest Kubernetes (kustomize), installazione Docker (`deploy/docker`), enti (`enti.py`), pacchetto (`pacchetto.py`), script di manutenzione (`deploy/manutenzione/`, anche nell'immagine dell'API) |
+| `pacchetto/`       | —                            | Sorgenti del pacchetto standard: modelli di atto, specificità, checklist, processi standard dell'anticorruzione (da cui si crea lo zip) |
+| `manuale/`         | —                            | Manuali d'uso e d'installazione |
+| `progettazione/`   | —                            | Analisi e decisioni di progetto, modulo per modulo |
+
+Fuori da atti-pa, ma collegato per ente: il progetto **RAG**, che legge i documenti
+dell'assistente e le pagine scansionate (vedi "Moduli e collegamento al RAG").
 
 ```
      Ingress (attipa.provincia.lucca.it)
               /                        \
         /  frontend                /api  api ──── converter (HTTP: PDF delle bozze)
                                     │     │  \
-                                    │     │   └─ Active Directory (LDAPS)
-                       archivio file┤     │
+                                    │     │   ├─ Active Directory (LDAPS)
+                       archivio file┤     │   └─ RAG dell'ente (assistente) ──┐
                                     │  RabbitMQ ── conversione ──> converter (file -> Markdown)
-                                    │     │   <── convertiti ────────┘
-                                    │     └──── convertiti, verifica ──> worker ── LLM
-                                    │                                      │
-     normattiva-sync (CronJob) ──── MySQL ─────────────────────────────────┤
-              └──────────── Normattiva ────────────────────────────────────┘
+                                    │     │   <── convertiti ────────┘        │
+                                    │     └──── convertiti, verifica,         │
+                                    │           trasparenza, assistente,      │
+                                    │           strumenti ──> worker ── LLM   │
+                                    │                           └── RAG ──────┘
+                                    │                         (scansioni, assistente)
+     normattiva-sync (CronJob) ──── MySQL
+              └──────────── Normattiva
 ```
 
 **Flusso di un controllo.** L'API salva il file originale nell'archivio (`ARCHIVIO_DIR`,
@@ -69,15 +87,44 @@ messaggio sulla coda `conversione`; la risposta all'utente è immediata. Gli att
 (`.p7m`) si sbustano al caricamento e si archivia il documento. Il converter trasforma il
 file in Markdown con la libreria [pa-common](https://github.com/francesco74/pa-common),
 condivisa con il RAG (ODT/DOC/DOCX dall'XML del documento, tabelle comprese; PDF con
-PyMuPDF4LLM, senza intestazioni e piè di pagina ripetuti, e le pagine scansionate con l'OCR
-configurato in `OCR_*`) e pubblica il risultato su `convertiti`; il worker salva il testo ed esegue la verifica. "Rianalizza" e le verifiche
-delle bozze passano dalla coda `verifica`. Lo stato resta nel database: se un messaggio
+PyMuPDF4LLM, senza intestazioni e piè di pagina ripetuti) e pubblica il risultato su
+`convertiti`; il worker salva il testo ed esegue la verifica. atti-pa non ha un OCR: un file
+con pagine scansionate (o un'immagine) lo legge la conversione del RAG dell'ente
+(`common/scansioni.py`, attesa massima `RAG_CONVERSIONE_TIMEOUT`), con l'OCR configurato nel
+RAG; senza collegamento al RAG questi file vanno in errore con il motivo. Lo stesso vale per lo
+strumento "Da PDF a documento modificabile" e per l'estrazione dei dati e l'importazione degli
+obiettivi della trasparenza. Nell'analisi IA della trasparenza invece un documento scansionato
+è una criticità bloccante: l'analisi non si fa ([progettazione/trasparenza.md](progettazione/trasparenza.md),
+decisione 13). "Rianalizza" e le verifiche delle bozze passano dalla coda `verifica`. Lo stato resta nel database: se un messaggio
 non parte o si perde, il worker reinvia il lavoro dopo `WORKER_REINVIO_MINUTI`.
 
 **Strumenti** (voce del menu per tutti gli utenti, `progettazione/strumenti.md`): da PDF a
 documento modificabile (DOCX o ODT) con immagini, intestazione e piè di pagina. L'API salva
 il PDF nell'archivio e mette il lavoro sulla coda `strumenti`; il worker lo manda al
 converter (`/editabile`) e salva il documento; lavori e file si cancellano dopo un giorno.
+
+## Moduli e collegamento al RAG
+
+**Moduli attivi.** Si scelgono per ente da riga di comando (`enti.py moduli`, vedi sotto):
+`redazione`, `trasparenza`, `anticorruzione`, `performance`, `assistente`. Il comando
+sostituisce l'elenco, quindi vanno indicati anche i moduli già attivi. Le voci del menu si
+leggono all'accesso: dopo una modifica l'utente deve ricaricare la pagina. Gli Strumenti sono
+sempre attivi.
+
+**Collegamento al RAG.** L'amministratore dell'ente indica indirizzo e chiave del RAG in
+Amministrazione → Collegamento al RAG; la chiave si salva cifrata con `CHIAVE_CIFRATURA` (se
+cambia, le chiavi vanno reinserite). Il RAG serve a:
+
+- l'**assistente**, per i documenti caricati nella conversazione (senza collegamento la chat
+  funziona, ma non accetta documenti);
+- le **pagine scansionate** e le immagini degli atti, delle norme caricate, dello strumento
+  "Da PDF a documento modificabile" e delle estrazioni della trasparenza, lette con l'OCR
+  configurato nel RAG.
+
+Il modello linguistico dell'ente è quello di `LLM_*` (vedi "Scelta del modello linguistico").
+Nell'analisi della trasparenza il contenuto va al modello per intero, fino a
+`TRASPARENZA_MAX_CARATTERI` (400.000 predefinito, da alzare con un modello dal contesto ampio
+come Gemini, da abbassare con un modello locale).
 
 ## Modelli di atto
 
@@ -97,7 +144,7 @@ L'utente sceglie il modello con "Nuova bozza", risponde alle domande e compila u
 volta: può togliere o aggiungere i capoversi facoltativi e riscrivere quelli modificabili. Si
 passa alla fase successiva solo con i dati obbligatori compilati. I dati che si ripetono in
 ogni atto (delibere di DUP, bilancio e PEG, luogo, sezione del TAR...) li inserisce una volta
-l'amministratore in **Amministrazione → Modelli e dati dell'ente**, dove si carica anche la
+l'amministratore in **Amministrazione → Dati per gli atti**, dove si carica anche la
 **carta intestata**: un ODT con i segnaposto `{{intestazione}}`, `{{preambolo}}`,
 `{{dispositivo}}` e `{{chiusura}}`, uno per fase (senza, si usa un'impaginazione semplice).
 
@@ -336,14 +383,23 @@ predefiniti con lo stesso nome.
 ## Sviluppo
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -e "./common[dev]" -e "./api[dev]" -e "./normattiva-sync[dev]" \
-  -e "./worker[dev]" -e "./db-migrate[dev]" -e "./documenti[dev]"
+python3.12 -m venv .venv && source .venv/bin/activate      # Python delle immagini
+for c in api converter normattiva-sync worker; do pip install -r $c/requirements.txt; done
+pip install aiosqlite                                       # database dei test
 
-# test (SQLite in memoria; con TEST_DATABASE_URL anche su MySQL migrato)
-for c in common api normattiva-sync worker db-migrate documenti; do (cd $c && pytest -q); done
-ruff check . && ruff format --check .
+# test (SQLite in memoria)
+python -m unittest discover -s common/tests -t .            # libreria comune
+for t in api/tests/test_*.py worker/tests/test_*.py converter/tests/test_*.py; do
+  (cd "$(dirname "$t")" && python "$(basename "$t")") || echo "FALLITO: $t"
+done
+python -m compileall -q common api/src converter/src normattiva-sync/src worker/src deploy
 ```
+
+La libreria [pa-common](https://github.com/francesco74/pa-common) si installa da un tag
+GitHub, indicato in `common/requirements.txt` (API, worker, normattiva-sync) e in
+`converter/requirements.txt`: una modifica a pa-common arriva in atti-pa con un nuovo tag e i
+riferimenti aggiornati in entrambi i file. La pipeline GitHub Actions esegue una parte di questi test
+(vedi sotto).
 
 Il frontend è descritto in [frontend/README.md](frontend/README.md).
 
@@ -351,7 +407,7 @@ Il frontend è descritto in [frontend/README.md](frontend/README.md).
 
 Tutti i componenti, compresa l'app web, si configurano solo con variabili d'ambiente
 (ConfigMap e Secret in Kubernetes, `environment` in docker compose, `.env` in sviluppo:
-vedi `.env.example` e `common/src/common/config.py`).
+vedi `.env.example` e `common/config.py`).
 
 Il livello dei log si sceglie con `LOG_LEVEL`, uguale per tutti i servizi:
 
@@ -410,15 +466,26 @@ frontend e costruisce tutte le immagini senza pubblicarle.
    `python deploy/pacchetto.py crea`).
 
 Le modifiche successive allo schema si distribuiscono come nuovi file in `deploy/k8s/sql/`
-(`0002_...sql`), da eseguire in ordine sul database prima di aggiornare le immagini:
+(`0002_...sql`), **idempotenti** (`IF NOT EXISTS`, controlli prima di ogni modifica: si possono
+rieseguire senza danni), da aggiungere a `configMapGenerator` in
+`deploy/k8s/kustomization.yaml`, così le nuove installazioni li eseguono al primo avvio. Su
+un'installazione in uso si applicano in ordine **prima di aggiornare le immagini**, sempre con
+backup prima e verifica dopo:
 
 ```bash
+# 1. backup
+kubectl -n attipa exec mysql-0 -- sh -c \
+  'mysqldump -uatti_pa -p"$MYSQL_PASSWORD" --single-transaction --no-tablespaces atti_pa' \
+  > atti_pa-$(date +%F-%H%M).sql
+# 2. migrazione
 kubectl -n attipa exec -i mysql-0 -- sh -c 'mysql -uatti_pa -p"$MYSQL_PASSWORD" atti_pa' \
   < deploy/k8s/sql/0002_....sql
+# 3. verifica: le tabelle e le colonne nuove ci sono (es. SHOW CREATE TABLE ...)
+kubectl -n attipa exec -it mysql-0 -- sh -c 'mysql -uatti_pa -p"$MYSQL_PASSWORD" atti_pa'
 ```
 
-e da aggiungere a `configMapGenerator` in `deploy/k8s/kustomization.yaml`, così le nuove
-installazioni li eseguono al primo avvio.
+Se qualcosa va storto si ripristina il backup
+(`kubectl -n attipa exec -i mysql-0 -- sh -c 'mysql …' < atti_pa-….sql`).
 
 ## Installazione su un server Docker
 

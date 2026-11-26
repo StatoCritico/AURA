@@ -65,13 +65,25 @@ di `web/`, usare `flutter create --platforms=web .` e poi ripristinare `pubspec.
 
 ```
 lib/
-  api/          client REST (autenticazione con cookie di sessione)
-  stato/        stato di autenticazione
+  api/              client REST (autenticazione con cookie di sessione)
+  stato/            stato di autenticazione, utente e moduli dell'ente
   ui/
-    bozze/      modulo Redazione: elenco, scelta del modello, percorso in 4 fasi
-    libreria/   riferimenti, norme, consultazione articoli per data
-    controllo/  controlli: atto, audit automatico, revisione
-    admin/      checklist, modelli e dati dell'ente, aggiornamenti Normattiva
-    verifica/   pannelli con gli esiti delle verifiche
-  util/         download dei documenti
+    home_shell.dart menu laterale (voci secondo moduli e ruoli) e pagine
+    home_page.dart  Home: le cose da fare nei moduli dell'utente
+    bozze/          Redazione: elenco, scelta del modello, percorso in 4 fasi
+    controllo/      Controllo atti: atto, audit automatico, revisione
+    verifica/       pannelli con gli esiti delle verifiche
+    libreria/       riferimenti, norme, consultazione per data, norme caricate a mano
+    configurazione/ editor di modelli, specificità e checklist
+    trasparenza/    analisi IA, schede (form dagli schemi ANAC), editor dei documenti
+    anticorruzione/ mappatura, catalogo, valutazione, proposte, monitoraggio, art. 35
+    performance/    obiettivi del PIAO, proposte, importazione dal PIAO
+    relazioni/      relazioni di sintesi sui dati (es. RPCT, PIAO) scritte dal modello
+    assistente/     chat con il modello e documenti della conversazione
+    strumenti/      da PDF a documento modificabile
+    ricerche/       ricerche registrate e feedback
+    pubblico/       pagine per i cittadini (mappatura e procedimenti), accessibili
+    admin/          amministrazione dell'ente: profilo, accesso, utenti, strutture,
+                    collegamento al RAG, posta, pacchetti, Normattiva
+  util/             download, appunti, scelta dei file, Markdown
 ```
