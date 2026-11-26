@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:atti_pa/api/api_client.dart';
 import 'package:atti_pa/stato/auth_state.dart';
 import 'package:atti_pa/ui/home_shell.dart';
 import 'package:atti_pa/ui/libreria/libreria_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -248,5 +250,56 @@ void main() {
 
     await apri(utenteCon('  '));
     expect(find.text('Assistenza'), findsNothing); // non configurato: niente voce
+  });
+
+  testWidgets('finestra bassa: le voci del menu scorrono, il menu utente resta raggiungibile', (tester) async {
+    // il font vero dell'app: con quello dei test le etichette avrebbero altre misure
+    await tester.runAsync(() async {
+      final roboto = FontLoader('Roboto');
+      for (final f in ['Regular', 'Medium', 'Bold']) {
+        roboto.addFont(File('assets/fonts/Roboto-$f.ttf').readAsBytes().then(ByteData.sublistView));
+      }
+      await roboto.load();
+    });
+    tester.view.physicalSize = const Size(1366, 650); // portatile, al netto del browser
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final api = ApiClient(
+      'http://api.test',
+      client: MockClient((r) async => http.Response(jsonEncode([]), 200, headers: {'content-type': 'application/json'})),
+    );
+    // amministratore di un ente con tutti i moduli: il menu più lungo
+    final utente = Utente.daJson({
+      'id': 'u1', 'username': 'admin', 'nome_completo': 'Amministratore', 'ruoli': ['ADMIN'],
+      'ente': {
+        'codice': 'prova', 'nome': 'Ente di prova',
+        'moduli': ['redazione', 'trasparenza', 'anticorruzione', 'performance', 'assistente'],
+      },
+    });
+    final auth = AuthState(api)
+      ..utente = utente
+      ..stato = StatoAuth.autenticato;
+    await tester.pumpWidget(MultiProvider(
+      providers: [Provider<ApiClient>.value(value: api), ChangeNotifierProvider<AuthState>.value(value: auth)],
+      child: MaterialApp(home: HomeShell(utente: utente)),
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull); // niente overflow
+
+    // il menu utente è sullo schermo e si apre
+    expect(tester.getRect(find.byType(CircleAvatar)).bottom, lessThanOrEqualTo(650));
+    await tester.tap(find.byType(CircleAvatar));
+    await tester.pumpAndSettle();
+    expect(find.text('Esci'), findsOneWidget);
+    await tester.tapAt(const Offset(800, 300)); // chiude il menu
+    await tester.pumpAndSettle();
+
+    // l'ultima voce non sta nella finestra: ci si arriva scorrendo il menu
+    final amministrazione = _nelMenu('Amministrazione');
+    final menu = find.descendant(of: find.byType(NavigationRail), matching: find.byType(Scrollable));
+    await tester.scrollUntilVisible(amministrazione, 100, scrollable: menu);
+    await tester.tap(amministrazione);
+    await tester.pumpAndSettle();
+    expect(find.byType(CircleAvatar).hitTestable(), findsOneWidget); // ancora lì dopo lo scorrimento
   });
 }

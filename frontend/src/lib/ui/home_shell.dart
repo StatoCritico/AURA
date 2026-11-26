@@ -362,20 +362,20 @@ class _HomeShellState extends State<HomeShell> {
     if (largo) {
       return Scaffold(
         body: Row(children: [
+          // Se l'altezza non basta scorrono le voci; il logo in alto e il menu utente in
+          // basso restano fermi (senza scorrimento il menu utente, con "Esci", sparirebbe)
           NavigationRail(
             selectedIndex: indice,
             onDestinationSelected: _seleziona,
             labelType: piccolo ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+            scrollable: true,
+            leadingAtTop: true,
+            trailingAtBottom: true,
             leading: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Tooltip(message: widget.utente.ente.nome, child: IconaEnte(logo: logo)),
             ),
-            trailing: Expanded(
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(padding: const EdgeInsets.only(bottom: 16), child: menuUtente),
-              ),
-            ),
+            trailing: Padding(padding: const EdgeInsets.only(bottom: 16), child: menuUtente),
             destinations: [
               for (final v in voci)
                 NavigationRailDestination(icon: Tooltip(message: v.etichetta, child: Icon(v.icona)), label: Text(v.etichetta)),
