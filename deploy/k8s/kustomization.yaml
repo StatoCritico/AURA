@@ -48,16 +48,16 @@ configMapGenerator:
 images:
   - name: atti-pa/api
     newName: registry.intranet.provincia.lucca/atti.pa/api
-    newTag: "0.1.0"
+    newTag: "0.2.0"
   - name: atti-pa/worker
     newName: registry.intranet.provincia.lucca/atti.pa/worker
-    newTag: "0.1.0"
+    newTag: "0.2.0"
   - name: atti-pa/converter
     newName: registry.intranet.provincia.lucca/atti.pa/converter
-    newTag: "0.1.0"
+    newTag: "0.2.0"
   - name: atti-pa/frontend
     newName: registry.intranet.provincia.lucca/atti.pa/frontend
-    newTag: "0.1.0"
+    newTag: "0.2.0"
   - name: atti-pa/normattiva-sync
     newName: registry.intranet.provincia.lucca/atti.pa/normattiva-sync
-    newTag: "0.1.0"
+    newTag: "0.2.0"
