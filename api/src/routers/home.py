@@ -83,11 +83,11 @@ async def _redazione() -> list[dict | None]:
     da_fare = []
     if u.ha_ruolo(Ruolo.ADMIN, Ruolo.REDATTORE):
         n = await _conta(select(func.count()).select_from(Bozza).where(Bozza.ente_id == ente_id(), Bozza.owner_id == u.id))
-        da_fare.append(_voce("Le mie bozze", None, n, "1 bozza in lavorazione", "{n} bozze in lavorazione"))
+        da_fare.append(_voce("Atti", "Le mie bozze", n, "1 bozza in lavorazione", "{n} bozze in lavorazione"))
     if u.ha_ruolo(Ruolo.ADMIN, Ruolo.CONTROLLORE):
         n = await _conta(select(func.count()).select_from(SessioneControllo).where(
             SessioneControllo.ente_id == ente_id(), SessioneControllo.stato == "APERTA"))  # fmt: skip
-        da_fare.append(_voce("Controllo atti", None, n, "1 sessione di controllo aperta", "{n} sessioni di controllo aperte"))
+        da_fare.append(_voce("Atti", "Controllo atti", n, "1 sessione di controllo aperta", "{n} sessioni di controllo aperte"))
     return da_fare
 
 

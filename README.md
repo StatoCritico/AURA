@@ -7,7 +7,7 @@ della rete dell'ente.
 
 | Modulo (`enti.py moduli`) | Utenti (ruoli) | Cosa fa |
 | ------------------------- | -------------- | ------- |
-| **Redazione** (`redazione`) | redattori, controllori, gestori dei modelli | **Redazione**: percorso guidato in 4 fasi (intestazione, preambolo e motivazione, dispositivo, chiusura) secondo un modello di atto, riferimenti normativi presi da Normattiva e verificati alla data di adozione, controllo rapido, documento ODT/PDF/PDF-A anche con omissis. **Controllo**: controllo successivo (art. 147-bis TUEL) di singoli atti, con l'audit (verifica dei riferimenti e della loro coerenza, checklist, revisione del controllore) e il verbale in PDF, PDF/A o ODT; il sorteggio del campione avviene fuori dal programma. **Libreria normativa** e **modelli e checklist** dell'ente |
+| **Redazione** (`redazione`) | redattori, controllori, gestori dei modelli | **Redazione**: percorso guidato in 4 fasi (intestazione, preambolo e motivazione, dispositivo, chiusura) secondo un modello di atto, riferimenti normativi presi da Normattiva e verificati alla data di adozione, controllo rapido, documento ODT/PDF/PDF-A anche con omissis. **Controllo**: controllo successivo (art. 147-bis TUEL) di singoli atti, con l'audit (verifica dei riferimenti e della loro coerenza, checklist, revisione del controllore) e il verbale in PDF, PDF/A o ODT; il sorteggio del campione avviene fuori dal programma. **Libreria normativa** e **modelli e checklist** dell'ente. Nel menu è la voce **Atti**, con una scheda per ognuna di queste parti secondo i ruoli |
 | **Trasparenza** (`trasparenza`) | `TRASPARENZA` | Verifica con l'IA dei dati pubblicati in Amministrazione Trasparente (pagina web o file) secondo gli schemi ANAC, con esito di validazione e livello Open Data; schede da pubblicare compilate da un form (anche precompilato dai documenti) ed esportate in JSON, XML e CSV; procedimenti (art. 35) dal catalogo dell'ente ([progettazione/trasparenza.md](progettazione/trasparenza.md)) |
 | **Anticorruzione** (`anticorruzione`) | `ANTICORRUZIONE_RPCT`, `ANTICORRUZIONE_REFERENTE` | Mappatura dei processi (attività, rischi, misure) da un catalogo condiviso, valutazione del rischio (anche con il parere dell'IA), proposte dei referenti, monitoraggio delle misure, allegati al PTPCT; mappatura e procedimenti consultabili dai cittadini ([progettazione/anticorruzione.md](progettazione/anticorruzione.md)) |
 | **Performance** (`performance`) | `PERFORMANCE_AMMINISTRATORE`, `PERFORMANCE_APPROVATORE`, `PERFORMANCE_RESPONSABILE` | Obiettivi del PIAO per struttura, con azioni, misure, indicatori e avanzamento; importazione degli obiettivi dal PIAO con l'IA ([progettazione/performance.md](progettazione/performance.md)) |
@@ -218,7 +218,7 @@ si consegna con l'installazione.
 - **esportazione**: tutto ciò che è attivo nell'ente si scarica come pacchetto zip (backup,
   passaggio a un altro ente, lavoro fuori dall'app) e si reimporta allo stesso modo.
 
-**Editor nell'app** (voce *Modelli e checklist*; manuale d'uso completo in
+**Editor nell'app** (voce *Atti*, scheda *Modelli e checklist*; manuale d'uso completo in
 [manuale/editor_modelli_e_checklist.md](manuale/editor_modelli_e_checklist.md)). Modelli,
 specificità e checklist si modificano senza scrivere YAML:
 

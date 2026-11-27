@@ -52,19 +52,21 @@ void main() {
     expect(elenchi(), 0); // all'avvio è aperta la Home
     expect(richieste, contains('/api/v1/home'));
 
-    await tester.tap(_nelMenu('Controllo atti'));
+    // la Redazione è una voce sola, "Atti", con una scheda per ruolo
+    await tester.tap(_nelMenu('Atti'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(Tab, 'Libreria normativa'), findsOneWidget);
+    expect(find.widgetWithText(Tab, 'Le mie bozze'), findsNothing); // non è redattore
+    await tester.tap(find.widgetWithText(Tab, 'Controllo atti'));
     await tester.pumpAndSettle();
     expect(elenchi(), 1);
 
-    await tester.tap(_nelMenu('Libreria normativa'));
+    await tester.tap(_nelMenu('Atti'));
     await tester.pumpAndSettle();
-    await tester.tap(_nelMenu('Controllo atti'));
+    expect(elenchi(), 1); // riaperta sulla prima scheda
+    await tester.tap(find.widgetWithText(Tab, 'Controllo atti'));
     await tester.pumpAndSettle();
-    expect(elenchi(), 2); // tornando sulla voce i dati vengono richiesti di nuovo
-
-    await tester.tap(_nelMenu('Controllo atti'));
-    await tester.pumpAndSettle();
-    expect(elenchi(), 3); // anche riselezionando la voce già aperta
+    expect(elenchi(), 2); // riselezionando la voce i dati vengono richiesti di nuovo
   });
 
   testWidgets('le pagine aperte lasciano il menu visibile e chiedono prima di uscire', (tester) async {
@@ -94,7 +96,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(_nelMenu('Libreria normativa'));
+    await tester.tap(_nelMenu('Atti')); // prima scheda: la libreria normativa
     await tester.pumpAndSettle();
     var richieste = 0;
     Navigator.of(tester.element(find.byType(LibreriaPage))).push(MaterialPageRoute(
@@ -106,9 +108,9 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.text('Dettaglio'), findsOneWidget);
-    expect(_nelMenu('Controllo atti'), findsOneWidget); // il menu resta
+    expect(_nelMenu('Home'), findsOneWidget); // il menu resta
 
-    await tester.tap(_nelMenu('Controllo atti'));
+    await tester.tap(_nelMenu('Home'));
     await tester.pumpAndSettle();
     expect(find.text('Dettaglio'), findsOneWidget); // non si perde nulla senza conferma
     expect(richieste, 1);
@@ -186,7 +188,7 @@ void main() {
           ? {
               'benvenuto': 'Entro il 31/01 il monitoraggio delle misure',
               'da_fare': [
-                {'voce': 'Controllo atti', 'dove': null, 'numero': 2, 'testo': '2 sessioni di controllo aperte'},
+                {'voce': 'Atti', 'dove': 'Controllo atti', 'numero': 2, 'testo': '2 sessioni di controllo aperte'},
               ],
             }
           : <dynamic>[];
@@ -207,9 +209,10 @@ void main() {
     expect(find.textContaining(', Maria Rossi'), findsOneWidget);
     expect(find.text('Entro il 31/01 il monitoraggio delle misure', findRichText: true), findsOneWidget);
     expect(find.text('I tuoi moduli'), findsOneWidget);
+    expect(find.text('Atti › Controllo atti'), findsOneWidget);
     await tester.tap(find.text('2 sessioni di controllo aperte'));
     await tester.pumpAndSettle();
-    expect(richieste, contains('/api/v1/controllo/controlli')); // aperto il modulo
+    expect(richieste, contains('/api/v1/controllo/controlli')); // aperta la scheda del controllo
   });
 
   testWidgets('la voce Assistenza del menu mostra il testo dell\'ente', (tester) async {
@@ -252,54 +255,101 @@ void main() {
     expect(find.text('Assistenza'), findsNothing); // non configurato: niente voce
   });
 
-  testWidgets('finestra bassa: le voci del menu scorrono, il menu utente resta raggiungibile', (tester) async {
-    // il font vero dell'app: con quello dei test le etichette avrebbero altre misure
-    await tester.runAsync(() async {
-      final roboto = FontLoader('Roboto');
-      for (final f in ['Regular', 'Medium', 'Bold']) {
-        roboto.addFont(File('assets/fonts/Roboto-$f.ttf').readAsBytes().then(ByteData.sublistView));
-      }
-      await roboto.load();
-    });
-    tester.view.physicalSize = const Size(1366, 650); // portatile, al netto del browser
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final api = ApiClient(
-      'http://api.test',
-      client: MockClient((r) async => http.Response(jsonEncode([]), 200, headers: {'content-type': 'application/json'})),
-    );
-    // amministratore di un ente con tutti i moduli: il menu più lungo
-    final utente = Utente.daJson({
+  group('menu principale secondo lo spazio', () {
+    // amministratore di un ente con tutti i moduli: 9 voci (Home, Atti, Trasparenza,
+    // Anticorruzione, Performance, Assistente, Ricerche e feedback, Strumenti, Amministrazione)
+    final admin = {
       'id': 'u1', 'username': 'admin', 'nome_completo': 'Amministratore', 'ruoli': ['ADMIN'],
       'ente': {
         'codice': 'prova', 'nome': 'Ente di prova',
         'moduli': ['redazione', 'trasparenza', 'anticorruzione', 'performance', 'assistente'],
       },
+    };
+
+    Future<void> apri(WidgetTester tester, Size misura) async {
+      // il font vero dell'app: le misure delle barre dipendono dal testo
+      await tester.runAsync(() async {
+        final roboto = FontLoader('Roboto');
+        for (final f in ['Regular', 'Medium', 'Bold']) {
+          roboto.addFont(File('assets/fonts/Roboto-$f.ttf').readAsBytes().then(ByteData.sublistView));
+        }
+        await roboto.load();
+      });
+      tester.view.physicalSize = misura;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final api = ApiClient(
+        'http://api.test',
+        client: MockClient((r) async => http.Response(jsonEncode([]), 200, headers: {'content-type': 'application/json'})),
+      );
+      final utente = Utente.daJson(admin);
+      final auth = AuthState(api)
+        ..utente = utente
+        ..stato = StatoAuth.autenticato;
+      await tester.pumpWidget(MultiProvider(
+        providers: [Provider<ApiClient>.value(value: api), ChangeNotifierProvider<AuthState>.value(value: auth)],
+        child: MaterialApp(home: HomeShell(utente: utente)),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull); // niente overflow
+    }
+
+    test('la scelta segue le misure', () {
+      expect(MenuPrincipale.scegli(const Size(1920, 1000), 9), MenuPrincipale.laterale);
+      expect(MenuPrincipale.scegli(const Size(1366, 650), 9), MenuPrincipale.lateraleIcone);
+      expect(MenuPrincipale.scegli(const Size(1366, 450), 9), MenuPrincipale.hamburger);
+      expect(MenuPrincipale.scegli(const Size(1366, 650), 4), MenuPrincipale.laterale);
+      expect(MenuPrincipale.scegli(const Size(800, 900), 9), MenuPrincipale.inBassoIcone);
+      expect(MenuPrincipale.scegli(const Size(800, 900), 5), MenuPrincipale.inBasso);
+      expect(MenuPrincipale.scegli(const Size(390, 800), 3), MenuPrincipale.inBassoIcone);
+      expect(MenuPrincipale.scegli(const Size(390, 800), 9), MenuPrincipale.hamburger);
     });
-    final auth = AuthState(api)
-      ..utente = utente
-      ..stato = StatoAuth.autenticato;
-    await tester.pumpWidget(MultiProvider(
-      providers: [Provider<ApiClient>.value(value: api), ChangeNotifierProvider<AuthState>.value(value: auth)],
-      child: MaterialApp(home: HomeShell(utente: utente)),
-    ));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull); // niente overflow
 
-    // il menu utente è sullo schermo e si apre
-    expect(tester.getRect(find.byType(CircleAvatar)).bottom, lessThanOrEqualTo(650));
-    await tester.tap(find.byType(CircleAvatar));
-    await tester.pumpAndSettle();
-    expect(find.text('Esci'), findsOneWidget);
-    await tester.tapAt(const Offset(800, 300)); // chiude il menu
-    await tester.pumpAndSettle();
+    testWidgets('portatile: barra a sinistra con le sole icone, tutte sullo schermo', (tester) async {
+      await apri(tester, const Size(1366, 650));
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byIcon(Icons.menu), findsNothing);
+      // ogni voce ha il nome al passaggio del mouse ed è dentro la finestra, menu utente compreso
+      final amministrazione = find.byTooltip('Amministrazione');
+      expect(tester.getRect(amministrazione).bottom, lessThanOrEqualTo(650));
+      expect(tester.getRect(find.byType(CircleAvatar)).bottom, lessThanOrEqualTo(650));
+      await tester.tap(amministrazione);
+      await tester.pumpAndSettle();
+      expect(find.text('Profilo dell\'ente'), findsOneWidget);
+    });
 
-    // l'ultima voce non sta nella finestra: ci si arriva scorrendo il menu
-    final amministrazione = _nelMenu('Amministrazione');
-    final menu = find.descendant(of: find.byType(NavigationRail), matching: find.byType(Scrollable));
-    await tester.scrollUntilVisible(amministrazione, 100, scrollable: menu);
-    await tester.tap(amministrazione);
-    await tester.pumpAndSettle();
-    expect(find.byType(CircleAvatar).hitTestable(), findsOneWidget); // ancora lì dopo lo scorrimento
+    testWidgets('finestra larga ma bassa: menu hamburger con tutte le voci', (tester) async {
+      await apri(tester, const Size(1366, 450));
+      expect(find.byType(NavigationRail), findsNothing);
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+      final pannello = find.byType(Drawer);
+      expect(find.descendant(of: pannello, matching: find.text('Ente di prova')), findsOneWidget);
+      // tutte le voci, nell'ordine; in una finestra così bassa il pannello scorre
+      final elenco = find.descendant(of: pannello, matching: find.byType(Scrollable));
+      for (final voce in ['Home', 'Atti', 'Trasparenza', 'Anticorruzione', 'Performance', 'Assistente',
+          'Ricerche e feedback', 'Strumenti', 'Amministrazione']) {
+        await tester.scrollUntilVisible(find.descendant(of: pannello, matching: find.text(voce)), 40, scrollable: elenco);
+      }
+      await tester.scrollUntilVisible(find.descendant(of: pannello, matching: find.text('Strumenti')), -40, scrollable: elenco);
+      await tester.tap(find.descendant(of: pannello, matching: find.text('Strumenti')));
+      await tester.pumpAndSettle();
+      expect(pannello, findsNothing); // si chiude da solo
+      expect(find.descendant(of: find.byType(AppBar), matching: find.text('Strumenti')), findsOneWidget);
+    });
+
+    testWidgets('tablet: barra in basso con le sole icone', (tester) async {
+      await apri(tester, const Size(800, 900));
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byIcon(Icons.menu), findsNothing);
+    });
+
+    testWidgets('telefono: menu hamburger al posto della barra in basso', (tester) async {
+      await apri(tester, const Size(390, 800));
+      expect(find.byType(NavigationBar), findsNothing);
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: find.byType(Drawer), matching: find.text('Amministrazione')), findsOneWidget);
+    });
   });
 }

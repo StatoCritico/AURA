@@ -5,10 +5,8 @@ import 'comuni.dart';
 
 /// A cosa serve ogni voce del menu (per le schede "I tuoi moduli").
 const _descrizioni = {
-  'Le mie bozze': 'Redazione degli atti guidata dai modelli, con la verifica sulle schede di controllo.',
-  'Libreria normativa': 'Le norme citate negli atti, aggiornate da Normattiva.',
-  'Controllo atti': 'Controllo successivo di regolarità amministrativa degli atti, con le schede di controllo.',
-  'Modelli e checklist': 'Modelli di atto, specificità e schede di controllo dell\'ente.',
+  'Atti': 'Redazione degli atti guidata dai modelli, controllo successivo di regolarità, libreria normativa '
+      'e modelli e checklist dell\'ente.',
   'Trasparenza': 'Verifica dei dati pubblicati in Amministrazione Trasparente.',
   'Anticorruzione': 'Mappatura dei processi, valutazione dei rischi, misure, proposte e monitoraggio.',
   'Performance': 'Obiettivi del PIAO per struttura, con azioni, misure, indicatori e avanzamento.',
@@ -24,7 +22,7 @@ class HomePage extends StatefulWidget {
 
   final Utente utente;
   final List<(String, IconData)> moduli; // voci del menu (etichetta, icona), senza la Home
-  final ValueChanged<String> onApri; // apre la voce del menu con quell'etichetta
+  final void Function(String voce, String? scheda) onApri; // apre la voce del menu (e la scheda)
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -92,7 +90,7 @@ class _HomePageState extends State<HomePage> {
                             title: Text('${v['testo']}'),
                             subtitle: Text([v['voce'], ?v['dove']].join(' › ')),
                             trailing: const Icon(Icons.chevron_right),
-                            onTap: () => widget.onApri(v['voce'] as String),
+                            onTap: () => widget.onApri(v['voce'] as String, v['dove'] as String?),
                           ),
                       ]),
               ),
@@ -109,7 +107,7 @@ class _HomePageState extends State<HomePage> {
               width: 300,
               child: Card(
                 child: InkWell(
-                  onTap: () => widget.onApri(etichetta),
+                  onTap: () => widget.onApri(etichetta, null),
                   borderRadius: BorderRadius.circular(12),
                   child: Padding(
                     padding: const EdgeInsets.all(16),

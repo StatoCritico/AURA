@@ -116,8 +116,12 @@ pubblicazione) sono il valore aggiunto del sistema integrato e si costruiscono q
 ## 5. Frontend
 
 **Un'unica app Flutter** per il personale: accesso (ente → locale o AD), menu con i moduli
-abilitati per l'ente e consentiti dai ruoli: Redazione, Controllo, Modelli e checklist,
-Trasparenza, Anticorruzione, Amministrazione.
+abilitati per l'ente e consentiti dai ruoli: Home, Atti (con le schede Le mie bozze,
+Libreria normativa, Controllo atti, Modelli e checklist), Trasparenza, Anticorruzione,
+Performance, Assistente, Ricerche e feedback, Strumenti, Amministrazione. Il menu è una barra
+a sinistra (schermi larghi) o in basso (schermi stretti), con le etichette o le sole icone;
+se le voci non ci stanno, diventa un menu hamburger con tutte le voci (`MenuPrincipale` in
+`home_shell.dart`).
 
 ## 6. Struttura del repository (atti-pa)
 

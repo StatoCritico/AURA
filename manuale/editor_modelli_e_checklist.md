@@ -144,9 +144,9 @@ dell'applicazione, li assegna l'amministratore dell'ente (Amministrazione → Ut
 | **Amministratore dell'ente** | `ATTI-PA-Admin` | tutto quello che fa il gestore, più la **pubblicazione**, la **disattivazione** e riattivazione, lo **sblocco** delle bozze di altri e l'importazione dei pacchetti |
 | **Redattore** | `ATTI-PA-Redattori` | non vede l'editor; dalla bozza di un atto può **proporre** il nuovo testo di un capoverso |
 
-La voce di menu **Modelli e checklist** compare solo a gestori e amministratori, e solo se
-per l'ente è abilitato il modulo di redazione. Se dopo l'inserimento nel gruppo AD la voce
-non compare, esci dall'app e rientra: i ruoli si leggono all'accesso.
+La scheda **Modelli e checklist** della voce di menu **Atti** compare solo a gestori e
+amministratori, e solo se per l'ente è abilitato il modulo di redazione. Se dopo l'inserimento
+nel gruppo AD la scheda non compare, esci dall'app e rientra: i ruoli si leggono all'accesso.
 
 ---
 
@@ -625,7 +625,7 @@ riquadro colorato con la proposta (capitolo 14).
 **Aggiungere una norma**: nel riquadro **Norme citate** premi **Aggiungi**, cerca l'atto
 nella libreria normativa, scegli gli articoli e conferma. Ogni norma compare come etichetta
 (es. «art. 50 D.Lgs. 36/2023»); la × la toglie. Se una norma non c'è nella libreria, prima
-va aggiunta alla libreria (menu **Libreria normativa**).
+va aggiunta alla libreria (menu **Atti**, scheda **Libreria normativa**).
 
 ### 6.7 Dati generali del modello
 

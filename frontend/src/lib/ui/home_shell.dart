@@ -10,12 +10,9 @@ import 'anticorruzione/anticorruzione_page.dart';
 import 'performance/performance_page.dart';
 import 'ricerche/ricerche_page.dart';
 import 'assistente/assistente_page.dart';
+import 'atti_page.dart';
 import 'comuni.dart';
-import 'configurazione/configurazione_page.dart';
 import 'home_page.dart';
-import 'bozze/bozze_page.dart';
-import 'controllo/controlli_page.dart';
-import 'libreria/libreria_page.dart';
 import 'logo_ente.dart';
 import 'strumenti/strumenti_page.dart';
 import 'trasparenza/result_manager.dart';
@@ -41,6 +38,9 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _indice = 0;
 
+  /// Scheda da aprire nella voce scelta (dalla Home, es. "Controllo atti" in "Atti").
+  String? _scheda;
+
   /// Cambia a ogni selezione del menu: la pagina viene ricreata e ricarica i dati.
   int _generazione = 0;
 
@@ -57,10 +57,11 @@ class _HomeShellState extends State<HomeShell> {
     super.dispose();
   }
 
-  Future<void> _seleziona(int i) async {
+  Future<void> _seleziona(int i, {String? scheda}) async {
     if (!await _puoiLasciare()) return;
     setState(() {
       _indice = i;
+      _scheda = scheda;
       _generazione++;
       _pagine = _PagineAperte();
     });
@@ -95,12 +96,9 @@ class _HomeShellState extends State<HomeShell> {
     // (questi anche con la sola trasparenza)
     final ricerche = (anticorruzione || trasparenza) && u.isAnalisiRicerche;
     final moduli = [
-      if (redazione && u.isRedattore) const _Voce('Le mie bozze', Icons.edit_document, BozzePage()),
-      if (redazione && (u.isRedattore || u.isControllore || u.isGestoreModelli))
-        const _Voce('Libreria normativa', Icons.menu_book, LibreriaPage()),
-      if (redazione && u.isControllore) const _Voce('Controllo atti', Icons.fact_check, ControlliPage()),
-      if (redazione && u.isGestoreModelli)
-        const _Voce('Modelli e checklist', Icons.architecture, ConfigurazionePage()),
+      // bozze, libreria normativa, controllo e modelli: schede della stessa voce
+      if (redazione && AttiPage.schede(u).isNotEmpty)
+        _Voce('Atti', Icons.description_outlined, AttiPage(utente: u, scheda: _scheda)),
       if (trasparenza && u.isTrasparenza) const _Voce('Trasparenza', Icons.visibility_outlined, TrasparenzaPage()),
       if (anticorruzione && u.isAnticorruzione)
         const _Voce('Anticorruzione', Icons.shield_outlined, AnticorruzionePage()),
@@ -117,7 +115,8 @@ class _HomeShellState extends State<HomeShell> {
       _Voce('Home', Icons.home_outlined, HomePage(
         utente: u,
         moduli: [for (final m in moduli) (m.etichetta, m.icona)],
-        onApri: (etichetta) => _seleziona(moduli.indexWhere((m) => m.etichetta == etichetta) + 1),
+        onApri: (etichetta, scheda) =>
+            _seleziona(moduli.indexWhere((m) => m.etichetta == etichetta) + 1, scheda: scheda),
       )),
       ...moduli,
     ];
@@ -305,8 +304,8 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final voci = _voci;
     final indice = _indice.clamp(0, voci.length - 1);
-    final largo = MediaQuery.sizeOf(context).width >= 900;
-    final piccolo = schermoPiccolo(context);
+    final misura = MediaQuery.sizeOf(context);
+    final menu = MenuPrincipale.scegli(misura, voci.length);
     final logo = context.select<AuthState, Uint8List?>((a) => a.logo);
 
     final menuUtente = PopupMenuButton<String>(
@@ -359,16 +358,15 @@ class _HomeShellState extends State<HomeShell> {
       onGenerateRoute: (impostazioni) => MaterialPageRoute(settings: impostazioni, builder: (_) => voci[indice].pagina),
     );
 
-    if (largo) {
+    if (menu == MenuPrincipale.laterale || menu == MenuPrincipale.lateraleIcone) {
       return Scaffold(
         body: Row(children: [
-          // Se l'altezza non basta scorrono le voci; il logo in alto e il menu utente in
-          // basso restano fermi (senza scorrimento il menu utente, con "Esci", sparirebbe)
+          // il logo in alto e il menu utente in basso; le voci ci stanno tutte (altrimenti
+          // menu hamburger, vedi MenuPrincipale)
           NavigationRail(
             selectedIndex: indice,
             onDestinationSelected: _seleziona,
-            labelType: piccolo ? NavigationRailLabelType.none : NavigationRailLabelType.all,
-            scrollable: true,
+            labelType: menu == MenuPrincipale.laterale ? NavigationRailLabelType.all : NavigationRailLabelType.none,
             leadingAtTop: true,
             trailingAtBottom: true,
             leading: Padding(
@@ -386,17 +384,20 @@ class _HomeShellState extends State<HomeShell> {
         ]),
       );
     }
+    final hamburger = menu == MenuPrincipale.hamburger;
     return Scaffold(
       appBar: AppBar(
-        leading: Padding(padding: const EdgeInsets.all(10), child: IconaEnte(logo: logo)),
+        // con il menu hamburger il logo dell'ente è in cima al pannello delle voci
+        leading: hamburger ? null : Padding(padding: const EdgeInsets.all(10), child: IconaEnte(logo: logo)),
         title: Text(voci[indice].etichetta),
         actions: [menuUtente],
       ),
+      drawer: hamburger ? _pannelloVoci(voci, indice, logo) : null,
       body: contenuto,
-      bottomNavigationBar: voci.length < 2
+      bottomNavigationBar: hamburger || voci.length < 2
           ? null
           : NavigationBar(
-              labelBehavior: piccolo ? NavigationDestinationLabelBehavior.alwaysHide : null,
+              labelBehavior: menu == MenuPrincipale.inBasso ? null : NavigationDestinationLabelBehavior.alwaysHide,
               selectedIndex: indice,
               onDestinationSelected: _seleziona,
               destinations: [
@@ -404,6 +405,72 @@ class _HomeShellState extends State<HomeShell> {
               ],
             ),
     );
+  }
+
+  /// Il pannello del menu hamburger: tutte le voci, con icona e nome, quella aperta evidenziata.
+  Widget _pannelloVoci(List<_Voce> voci, int indice, Uint8List? logo) => Drawer(
+        // PointerInterceptor: il pannello può aprirsi sopra l'editor della trasparenza (un
+        // iframe), che altrimenti riceverebbe i clic
+        child: PointerInterceptor(
+          child: Builder(
+            builder: (context) => ListView(padding: EdgeInsets.zero, children: [
+              SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: Row(children: [
+                    IconaEnte(logo: logo),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(widget.utente.ente.nome, style: Theme.of(context).textTheme.titleMedium)),
+                  ]),
+                ),
+              ),
+              const Divider(),
+              for (final (i, v) in voci.indexed)
+                ListTile(
+                  leading: Icon(v.icona),
+                  title: Text(v.etichetta),
+                  selected: i == indice,
+                  onTap: () {
+                    Scaffold.of(context).closeDrawer();
+                    _seleziona(i);
+                  },
+                ),
+            ]),
+          ),
+        ),
+      );
+}
+
+/// Come si mostra il menu principale, secondo lo spazio: le barre solo se tutte le voci ci
+/// stanno, altrimenti il menu hamburger con tutte le voci (nessuna più importante delle altre).
+enum MenuPrincipale {
+  laterale, // barra a sinistra con le etichette (schermi larghi)
+  lateraleIcone, // barra a sinistra con le sole icone (il nome al passaggio del mouse)
+  inBasso, // barra in basso con le etichette (schermi stretti)
+  inBassoIcone, // barra in basso con le sole icone
+  hamburger; // icona nella barra in alto, voci in un pannello laterale
+
+  // misure della NavigationRail con il font Roboto (test di layout in home_shell_test.dart)
+  static const _fissaLaterale = 136.0; // logo dell'ente in alto, menu utente in basso
+  static const _voceConEtichetta = 64.0;
+  static const _voceIcona = 44.0;
+  static const _margine = 8.0;
+  // larghezza per voce nella barra in basso: con il nome, sola icona (sotto: hamburger)
+  static const _larghezzaConEtichetta = 100.0;
+  static const _larghezzaIcona = 64.0;
+
+  static MenuPrincipale scegli(Size misura, int voci) {
+    if (misura.width >= 900) {
+      final disponibile = misura.height - _fissaLaterale - _margine;
+      if (voci * _voceConEtichetta <= disponibile) return laterale;
+      if (voci * _voceIcona <= disponibile) return lateraleIcone;
+      return hamburger;
+    }
+    final perVoce = misura.width / voci;
+    if (perVoce >= _larghezzaConEtichetta && misura.width >= 700) return inBasso;
+    if (perVoce >= _larghezzaIcona) return inBassoIcone;
+    return hamburger;
   }
 }
 

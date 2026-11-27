@@ -167,11 +167,21 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    final voci = tester.widget<NavigationBar>(find.byType(NavigationBar)).destinations.length;
+    // con tutti i moduli le voci non stanno nella barra in basso: menu hamburger
+    expect(find.byType(NavigationBar), findsNothing);
+    Finder vociDelPannello() => find.descendant(of: find.byType(Drawer), matching: find.byType(ListTile));
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    final voci = vociDelPannello().evaluate().length;
+    expect(voci, 9);
+    await tester.tap(vociDelPannello().first);
+    await tester.pumpAndSettle();
     for (var v = 0; v < voci; v++) {
-      await tester.tap(find.byType(NavigationDestination).at(v));
+      await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
-      final voce = (tester.widget<NavigationDestination>(find.byType(NavigationDestination).at(v))).label;
+      final voce = (tester.widget<Text>(find.descendant(of: vociDelPannello().at(v), matching: find.byType(Text)))).data;
+      await tester.tap(vociDelPannello().at(v));
+      await tester.pumpAndSettle();
       debugPrint('VOCE: $voce');
       _nessunTestoSchiacciato(tester);
       final schede = find.byType(Tab).evaluate().length;
