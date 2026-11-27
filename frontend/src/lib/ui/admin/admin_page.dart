@@ -45,7 +45,7 @@ class AdminPage extends StatelessWidget {
     return DefaultTabController(
       length: schede.length,
       child: Column(children: [
-        TabBar(isScrollable: true, tabs: [for (final s in schede) s.$1]),
+        BarraSchede(schede: [for (final s in schede) s.$1]),
         Expanded(child: TabBarView(children: [for (final s in schede) s.$2])),
       ]),
     );

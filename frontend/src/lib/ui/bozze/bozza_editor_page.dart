@@ -1879,7 +1879,7 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
         : DefaultTabController(
             length: 2,
             child: Column(children: [
-              const TabBar(tabs: [Tab(text: 'Compila'), Tab(text: 'Atto')]),
+              const BarraSchede(scorrevole: false, schede: [Scheda.testo('Compila'), Scheda.testo('Atto')]),
               Expanded(
                 child: TabBarView(children: [_pannelloCompilazione(), _pannelloAtto()]),
               ),

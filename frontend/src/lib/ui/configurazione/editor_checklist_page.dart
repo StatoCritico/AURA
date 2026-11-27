@@ -479,7 +479,7 @@ class _EditorChecklistPageState extends State<EditorChecklistPage> with EditorCo
             return DefaultTabController(
               length: 2,
               child: Column(children: [
-                const TabBar(tabs: [Tab(text: 'Controlli'), Tab(text: 'Controllo scelto')]),
+                const BarraSchede(scorrevole: false, schede: [Scheda.testo('Controlli'), Scheda.testo('Controllo scelto')]),
                 Expanded(child: TabBarView(children: [elenco, centro])),
               ]),
             );

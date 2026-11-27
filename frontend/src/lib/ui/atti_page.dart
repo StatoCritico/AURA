@@ -36,7 +36,7 @@ class AttiPage extends StatelessWidget {
       length: elenco.length,
       initialIndex: iniziale < 0 ? 0 : iniziale,
       child: Column(children: [
-        TabBar(isScrollable: true, tabs: [for (final s in elenco) Scheda(Icon(s.$2), s.$1)]),
+        BarraSchede(schede: [for (final s in elenco) Scheda(Icon(s.$2), s.$1)]),
         // senza trascinamento tra le schede: dentro ci sono tabelle, editor e altre schede
         Expanded(
           child: TabBarView(physics: const NeverScrollableScrollPhysics(), children: [for (final s in elenco) s.$3]),

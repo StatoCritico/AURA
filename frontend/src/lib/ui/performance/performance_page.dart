@@ -52,7 +52,7 @@ class _PerformancePageState extends State<PerformancePage> {
         child: DefaultTabController(
           length: (dati.amministratore ? 5 : 3) + (dati.misureDisponibili ? 1 : 0),
           child: Column(children: [
-            TabBar(isScrollable: true, tabs: [
+            BarraSchede(schede: [
               const Scheda(Icon(Icons.flag_outlined), 'Obiettivi'),
               Scheda(
                 Badge(

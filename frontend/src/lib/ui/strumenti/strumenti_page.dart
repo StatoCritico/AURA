@@ -33,7 +33,7 @@ class StrumentiPage extends StatelessWidget {
                   'non serve caricarli su servizi esterni.'),
             ]),
           ),
-          const TabBar(isScrollable: true, tabs: [
+          const BarraSchede(schede: [
             Scheda(Icon(Icons.picture_as_pdf_outlined), 'Da PDF a documento modificabile'),
           ]),
           Expanded(child: TabBarView(children: [ConvertiPdf(scegli: scegli)])),

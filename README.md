@@ -1,4 +1,4 @@
-# atti-pa
+# attiPA
 
 Sistema integrato di supporto al **RPCT** e agli uffici degli enti locali: redazione e
 controllo degli atti, trasparenza, anticorruzione, performance e un assistente basato su un
@@ -60,7 +60,7 @@ radice del repository (`docker build -f <componente>/Dockerfile .`).
 | `manuale/`         | —                            | Manuali d'uso e d'installazione |
 | `progettazione/`   | —                            | Analisi e decisioni di progetto, modulo per modulo |
 
-Fuori da atti-pa, ma collegato per ente: il progetto **RAG**, che legge i documenti
+Fuori da attiPA, ma collegato per ente: il progetto **RAG**, che legge i documenti
 dell'assistente e le pagine scansionate (vedi "Moduli e collegamento al RAG").
 
 ```
@@ -88,7 +88,7 @@ messaggio sulla coda `conversione`; la risposta all'utente è immediata. Gli att
 file in Markdown con la libreria [pa-common](https://github.com/francesco74/pa-common),
 condivisa con il RAG (ODT/DOC/DOCX dall'XML del documento, tabelle comprese; PDF con
 PyMuPDF4LLM, senza intestazioni e piè di pagina ripetuti) e pubblica il risultato su
-`convertiti`; il worker salva il testo ed esegue la verifica. atti-pa non ha un OCR: un file
+`convertiti`; il worker salva il testo ed esegue la verifica. attiPA non ha un OCR: un file
 con pagine scansionate (o un'immagine) lo legge la conversione del RAG dell'ente
 (`common/scansioni.py`, attesa massima `RAG_CONVERSIONE_TIMEOUT`), con l'OCR configurato nel
 RAG; senza collegamento al RAG questi file vanno in errore con il motivo. Lo stesso vale per lo
@@ -397,7 +397,7 @@ python -m compileall -q common api/src converter/src normattiva-sync/src worker/
 
 La libreria [pa-common](https://github.com/francesco74/pa-common) si installa da un tag
 GitHub, indicato in `common/requirements.txt` (API, worker, normattiva-sync) e in
-`converter/requirements.txt`: una modifica a pa-common arriva in atti-pa con un nuovo tag e i
+`converter/requirements.txt`: una modifica a pa-common arriva in attiPA con un nuovo tag e i
 riferimenti aggiornati in entrambi i file. La pipeline GitHub Actions esegue una parte di questi test
 (vedi sotto).
 
@@ -422,7 +422,7 @@ Esempio in locale: `LOG_LEVEL=DEBUG docker compose up`.
 API e servizio documenti sono applicazioni **Flask** servite da **gunicorn** (worker a
 thread); processi, thread, porta e timeout si impostano con le variabili `WEB_*` (valori
 predefiniti in `*/gunicorn_conf.py`). Davanti a tutto c'è l'Ingress del cluster, condiviso
-con altri siti: le impostazioni di atti-pa sono solo annotazioni del suo Ingress
+con altri siti: le impostazioni di attiPA sono solo annotazioni del suo Ingress
 (`deploy/k8s/ingress.yaml`) e `PROXY_HOPS=1` fa fidare l'API delle intestazioni
 `X-Forwarded-*` impostate dall'Ingress. Nell'app web lo stesso valore
 controlla i messaggi nella console del browser.
@@ -528,7 +528,7 @@ controllori e amministratori. Tabelle: `norme_atti` (fonte `MANUALE`) e `norme_t
 
 Copyright (C) 2026 Francesco Bertozzi <info@bertozzifrancesco.it>.
 
-atti-pa è software libero: si può ridistribuire e modificare secondo i termini della
+attiPA è software libero: si può ridistribuire e modificare secondo i termini della
 **GNU Affero General Public License** pubblicata dalla Free Software Foundation, versione 3
 o (a scelta) successiva ([`LICENSE`](LICENSE), identificativo SPDX `AGPL-3.0-or-later`).
 La licenza vale per tutto il codice, comprese le versioni precedenti all'aggiunta del file
@@ -536,7 +536,7 @@ La licenza vale per tutto il codice, comprese le versioni precedenti all'aggiunt
 È distribuito nella speranza che sia utile, ma **senza alcuna garanzia**, nemmeno implicita
 di commerciabilità o di idoneità a uno scopo particolare.
 
-In particolare, chi offre atti-pa modificato come servizio in rete (es. ad altri enti) deve
+In particolare, chi offre attiPA modificato come servizio in rete (es. ad altri enti) deve
 rendere disponibile agli utenti il codice sorgente delle modifiche (art. 13 della licenza).
 Termini aggiuntivi (sezione 7 della licenza, file [`NOTICE`](NOTICE)): va conservata
 l'attribuzione all'autore e le versioni modificate vanno indicate come tali.
@@ -546,4 +546,4 @@ l'attribuzione all'autore e le versioni modificate vanno indicate come tali.
 - I testi normativi provengono da Normattiva, con licenza CC BY 4.0 (sezione "Fonte dei dati
   normativi").
 - Le dipendenze mantengono le proprie licenze. Tra queste PyMuPDF e PyMuPDF4LLM (conversione
-  dei PDF nel converter) sono AGPL-3.0: anche per questo atti-pa usa la stessa licenza.
+  dei PDF nel converter) sono AGPL-3.0: anche per questo attiPA usa la stessa licenza.

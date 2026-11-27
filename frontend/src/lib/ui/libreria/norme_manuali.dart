@@ -931,10 +931,10 @@ class _RevisioneTestoState extends State<RevisioneTesto> with SingleTickerProvid
                               ),
                             ])
                           : Column(children: [
-                              TabBar(controller: _schede, tabs: const [
-                                Tab(text: 'Articoli riconosciuti'),
-                                Tab(text: 'Testo'),
-                                Tab(text: 'Originale'),
+                              BarraSchede(controller: _schede, scorrevole: false, schede: const [
+                                Scheda.testo('Articoli riconosciuti'),
+                                Scheda.testo('Testo'),
+                                Scheda.testo('Originale'),
                               ]),
                               Expanded(
                                 child: TabBarView(

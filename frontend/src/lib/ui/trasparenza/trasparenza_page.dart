@@ -139,11 +139,10 @@ class _TrasparenzaPageState extends State<TrasparenzaPage> with SingleTickerProv
       child: Column(children: [
       Row(children: [
         Expanded(
-          child: TabBar(
+          child: BarraSchede(
             controller: _schede,
-            isScrollable: true,
             onTap: _vaiA,
-            tabs: [
+            schede: [
               const Scheda(Icon(Icons.manage_search), 'Analisi'),
               const Scheda(Icon(Icons.article_outlined), 'Schede'),
               Scheda(_iconaRisultati(), 'Risultati'),

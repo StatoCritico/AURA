@@ -145,7 +145,7 @@ class _RicerchePageState extends State<RicerchePage> {
                   _barraFiltri(ambiti),
                 ]),
               ),
-              const TabBar(isScrollable: true, tabs: [Tab(text: 'Senza risposta'), Tab(text: 'Feedback'), Tab(text: 'Riepilogo')]),
+              const BarraSchede(schede: [Scheda.testo('Senza risposta'), Scheda.testo('Feedback'), Scheda.testo('Riepilogo')]),
               Expanded(
                 child: TabBarView(children: [
                   _SenzaRisposta(

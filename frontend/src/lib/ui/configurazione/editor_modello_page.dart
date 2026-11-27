@@ -1457,7 +1457,7 @@ class _EditorModelloPageState extends State<EditorModelloPage> with EditorConfig
             return DefaultTabController(
               length: 3,
               child: Column(children: [
-                const TabBar(tabs: [Tab(text: 'Struttura'), Tab(text: 'Elemento'), Tab(text: 'Anteprima')]),
+                const BarraSchede(scorrevole: false, schede: [Scheda.testo('Struttura'), Scheda.testo('Elemento'), Scheda.testo('Anteprima')]),
                 Expanded(child: TabBarView(children: [albero, centro, _pannelloAnteprima()])),
               ]),
             );

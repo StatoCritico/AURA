@@ -221,7 +221,7 @@ class _ConfigurazionePageState extends State<ConfigurazionePage> {
                     'creano qui da zero con il pulsante "Nuovo".'),
                 actions: [SizedBox.shrink()],
               ),
-            TabBar(tabs: [
+            BarraSchede(scorrevole: false, schede: [
               Scheda(const Icon(Icons.article_outlined), 'Modelli di atto (${modelli.length})'),
               Scheda(const Icon(Icons.extension_outlined), 'Specificità (${moduli.length})'),
               Scheda(const Icon(Icons.checklist), 'Checklist (${schede.length})'),

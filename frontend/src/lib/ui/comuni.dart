@@ -201,18 +201,133 @@ bool schermoPiccolo(BuildContext context) {
   return misura.width < 700 || misura.height < 600;
 }
 
-/// Scheda con icona e testo; sugli schermi piccoli solo l'icona, con il testo al passaggio
-/// del mouse.
+/// Una scheda di [BarraSchede]: icona e testo, o solo testo ([Scheda.testo]).
 class Scheda extends StatelessWidget {
-  const Scheda(this.icona, this.testo, {super.key});
+  const Scheda(Widget this.icona, this.testo, {super.key});
+  const Scheda.testo(this.testo, {super.key}) : icona = null;
 
-  final Widget icona;
+  final Widget? icona;
   final String testo;
 
   @override
-  Widget build(BuildContext context) => schermoPiccolo(context)
-      ? Tab(icon: Tooltip(message: testo, child: icona))
-      : Tab(icon: icona, text: testo);
+  Widget build(BuildContext context) => icona == null ? Tab(text: testo) : Tab(icon: icona, text: testo);
+}
+
+/// Come si mostra [BarraSchede] nello spazio che ha.
+enum ModoSchede { intera, icone, selettore }
+
+/// Barra delle schede di una pagina, al posto di [TabBar]: le schede si vedono tutte o non si
+/// vedono. Con icona e nome se ci stanno, altrimenti con le sole icone (il nome al passaggio
+/// del mouse), altrimenti un selettore con la scheda aperta che apre l'elenco di tutte le
+/// schede: una barra che scorre ne nasconderebbe alcune senza dirlo. Usa [controller] o il
+/// [DefaultTabController] della pagina; [onTap] come in [TabBar]; [scorrevole] false: schede
+/// di larghezza uguale (come `TabBar(isScrollable: false)`).
+class BarraSchede extends StatelessWidget {
+  const BarraSchede({super.key, required this.schede, this.controller, this.onTap, this.scorrevole = true});
+
+  final List<Scheda> schede;
+  final TabController? controller;
+  final ValueChanged<int>? onTap;
+  final bool scorrevole;
+
+  static const _margineScheda = 32.0; // labelPadding della TabBar: 16 per lato
+  static const _icona = 24.0;
+
+  /// Il modo per una barra larga [larghezza], con i testi larghi [testi] (con l'icona se
+  /// [conIcone]).
+  static ModoSchede modo(double larghezza, List<double> testi, {required bool conIcone, required bool scorrevole}) {
+    final schede = [for (final t in testi) (conIcone && t < _icona ? _icona : t) + _margineScheda];
+    final necessaria = scorrevole
+        ? schede.fold(0.0, (a, b) => a + b)
+        : schede.fold(0.0, (a, b) => a > b ? a : b) * schede.length;
+    if (necessaria <= larghezza) return ModoSchede.intera;
+    if (conIcone && testi.length * (_icona + _margineScheda) <= larghezza) return ModoSchede.icone;
+    return ModoSchede.selettore;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final stile = tema.tabBarTheme.labelStyle ?? tema.textTheme.titleSmall ?? const TextStyle(fontSize: 14);
+    final scala = MediaQuery.textScalerOf(context);
+    final testi = [
+      for (final s in schede)
+        (TextPainter(text: TextSpan(text: s.testo, style: stile), textDirection: TextDirection.ltr, textScaler: scala)
+              ..layout())
+            .width,
+    ];
+    final conIcone = schede.every((s) => s.icona != null);
+    return LayoutBuilder(builder: (context, vincoli) {
+      final modo = BarraSchede.modo(vincoli.maxWidth, testi, conIcone: conIcone, scorrevole: scorrevole);
+      if (modo == ModoSchede.selettore) {
+        return _SelettoreSchede(schede: schede, controller: controller ?? DefaultTabController.of(context), onTap: onTap);
+      }
+      return TabBar(
+        controller: controller,
+        isScrollable: scorrevole,
+        onTap: onTap,
+        tabs: [
+          for (final s in schede)
+            modo == ModoSchede.icone ? Tab(icon: Tooltip(message: s.testo, child: s.icona)) : s,
+        ],
+      );
+    });
+  }
+}
+
+/// La scheda aperta, con la freccia: apre l'elenco di tutte le schede.
+class _SelettoreSchede extends StatelessWidget {
+  const _SelettoreSchede({required this.schede, required this.controller, this.onTap});
+
+  final List<Scheda> schede;
+  final TabController controller;
+  final ValueChanged<int>? onTap;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) {
+          final aperta = schede[controller.index];
+          final colore = Theme.of(context).colorScheme.primary;
+          return Material(
+            color: Colors.transparent,
+            shape: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
+            child: PopupMenuButton<int>(
+              tooltip: 'Scegli la scheda',
+              initialValue: controller.index,
+              position: PopupMenuPosition.under,
+              onSelected: (i) {
+                controller.animateTo(i);
+                onTap?.call(i);
+              },
+              // PointerInterceptor: l'elenco può aprirsi sopra un iframe (editor della
+              // trasparenza), che altrimenti riceverebbe i clic
+              itemBuilder: (_) => [
+                for (final (i, s) in schede.indexed)
+                  PopupMenuItem(
+                    value: i,
+                    padding: EdgeInsets.zero,
+                    child: PointerInterceptor(
+                      child: ListTile(leading: s.icona, title: Text(s.testo), selected: i == controller.index),
+                    ),
+                  ),
+              ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(children: [
+                  if (aperta.icona != null) ...[IconTheme.merge(data: IconThemeData(color: colore), child: aperta.icona!), const SizedBox(width: 12)],
+                  Expanded(
+                    child: Text(aperta.testo,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(color: colore)),
+                  ),
+                  Icon(Icons.arrow_drop_down, color: colore),
+                ]),
+              ),
+            ),
+          );
+        },
+      );
 }
 
 /// Icona di cancellazione: rossa in tutta l'app, grigia (dal pulsante) se non è attiva.

@@ -184,12 +184,32 @@ void main() {
       await tester.pumpAndSettle();
       debugPrint('VOCE: $voce');
       _nessunTestoSchiacciato(tester);
-      final schede = find.byType(Tab).evaluate().length;
-      for (var t = 0; t < schede; t++) {
-        await tester.tap(find.byType(Tab).at(t));
+      // le schede: nella barra se ci stanno, altrimenti nel selettore (BarraSchede)
+      final selettore = find.byTooltip('Scegli la scheda');
+      if (selettore.evaluate().isNotEmpty) {
+        final voci = find.byType(PopupMenuItem<int>);
+        await tester.tap(selettore.first);
         await tester.pumpAndSettle();
-        debugPrint('  SCHEDA ${t + 1} di $schede');
-        _nessunTestoSchiacciato(tester);
+        final schede = voci.evaluate().length;
+        expect(schede, greaterThan(1));
+        for (var t = 0; t < schede; t++) {
+          if (t > 0) {
+            await tester.tap(selettore.first);
+            await tester.pumpAndSettle();
+          }
+          await tester.tap(voci.at(t));
+          await tester.pumpAndSettle();
+          debugPrint('  SCHEDA ${t + 1} di $schede (selettore)');
+          _nessunTestoSchiacciato(tester);
+        }
+      } else {
+        final schede = find.byType(Tab).evaluate().length;
+        for (var t = 0; t < schede; t++) {
+          await tester.tap(find.byType(Tab).at(t));
+          await tester.pumpAndSettle();
+          debugPrint('  SCHEDA ${t + 1} di $schede');
+          _nessunTestoSchiacciato(tester);
+        }
       }
     }
   });

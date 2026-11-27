@@ -45,6 +45,10 @@ x-ambiente: &ambiente
   LLM_API_KEY: ${LLM_API_KEY:-}
   LLM_TIMEOUT: "180"
   LLM_TIMEOUT_REDAZIONE: "60"
+  # Caratteri al massimo, secondo il contesto del modello: contenuto di un'analisi della
+  # trasparenza e conversazione dell'assistente
+  TRASPARENZA_MAX_CARATTERI: ${TRASPARENZA_MAX_CARATTERI:-400000}
+  ASSISTENTE_MAX_CARATTERI: ${ASSISTENTE_MAX_CARATTERI:-100000}
   # Ricerca per significato
   EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
   EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}

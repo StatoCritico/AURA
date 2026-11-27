@@ -49,7 +49,7 @@ class _AnticorruzionePageState extends State<AnticorruzionePage> {
         child: DefaultTabController(
           length: rpct ? 7 : 6,
           child: Column(children: [
-            TabBar(isScrollable: true, tabs: [
+            BarraSchede(schede: [
               const Scheda(Icon(Icons.account_tree_outlined), 'Mappatura'),
               const Scheda(Icon(Icons.table_rows_outlined), 'Elenco'),
               const Scheda(Icon(Icons.inventory_2_outlined), 'Catalogo'),

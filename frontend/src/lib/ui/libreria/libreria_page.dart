@@ -14,7 +14,7 @@ class LibreriaPage extends StatelessWidget {
     return const DefaultTabController(
       length: 4,
       child: Column(children: [
-        TabBar(tabs: [
+        BarraSchede(scorrevole: false, schede: [
           Scheda(Icon(Icons.bookmarks_outlined), 'Riferimenti'),
           Scheda(Icon(Icons.library_books_outlined), 'Norme (Normattiva)'),
           Scheda(Icon(Icons.account_balance_outlined), 'Regolamenti e altre norme'),
