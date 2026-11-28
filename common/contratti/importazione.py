@@ -131,7 +131,7 @@ def a_decimale(valore: Any) -> Decimal | None:
     t = re.sub(r"[^\d,.\-]", "", str(valore))
     if "," in t:
         t = t.replace(".", "").replace(",", ".")
-    elif t.count(".") > 1:
+    elif re.fullmatch(r"-?\d{1,3}(\.\d{3})+", t):  # "1.000", "1.000.000": migliaia all'italiana
         t = t.replace(".", "")
     try:
         return Decimal(t)
@@ -390,6 +390,8 @@ async def importa_entita(
             valore = riga.get(colonna, "")
             if campo in traduzioni and valore in traduzioni[campo]:
                 valore = traduzioni[campo][valore]
+            if entita == "operatori" and campo in ("partita_iva", "codice_fiscale"):
+                valore = (pulisci_piva if campo == "partita_iva" else pulisci_cf)(valore) or ""
             if valore not in (None, "") or campo not in dati:
                 dati[campo] = converti(modello, campo, valore)
         for campo, rif in riferimenti.items():
@@ -398,8 +400,9 @@ async def importa_entita(
             except ValueError as e:
                 raise (_RiferimentoSuSeStessa(str(e)) if rif["entita"] == entita else e) from None
         if entita == "operatori":
-            dati["partita_iva"] = pulisci_piva(dati.get("partita_iva"))
-            dati["codice_fiscale"] = pulisci_cf(dati.get("codice_fiscale"))
+            motivo = valida_operatore({"ragione_sociale": "-", **{k: v for k, v in dati.items() if v}})
+            if motivo:
+                raise ValueError(motivo)
         if entita == "tipi_contratto" and "macro" in dati and dati["macro"] not in MACRO_TIPI:
             raise ValueError(f"famiglia del tipo non valida: {dati['macro']} (attese: {', '.join(MACRO_TIPI)})")
         nocobase_id = (riga.get(mappa["id"]) or "").strip() if mappa.get("id") else ""

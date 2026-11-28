@@ -175,6 +175,7 @@ class ContrattoRuolo(Base):
     data_inizio: Mapped[date | None] = mapped_column(Date)
     data_fine: Mapped[date | None] = mapped_column(Date)
     note: Mapped[str | None] = mapped_column(Text)
+    nocobase_id: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 
@@ -199,4 +200,5 @@ class OrdineLavoro(Base):
     capitolo: Mapped[str | None] = mapped_column(String(100))
     sede_id: Mapped[str | None] = mapped_column(String(36))
     note: Mapped[str | None] = mapped_column(Text)
+    nocobase_id: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

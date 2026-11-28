@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS contratto_ruoli (
     data_inizio    DATE,
     data_fine      DATE,
     note           TEXT,
+    nocobase_id    VARCHAR(64),
     created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     KEY ix_ruoli_contratto (contratto_id),
     KEY ix_ruoli_incarico (incarico_id),
@@ -107,6 +108,7 @@ CREATE TABLE IF NOT EXISTS ordini_lavoro (
     capitolo      VARCHAR(100),                -- capitolo contabile
     sede_id       CHAR(36),
     note          TEXT,
+    nocobase_id   VARCHAR(64),
     created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_odl_contratto_numero (contratto_id, numero),
     FOREIGN KEY (ente_id) REFERENCES enti(id) ON DELETE CASCADE,
