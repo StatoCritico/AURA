@@ -48,7 +48,7 @@ class AttiPaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = ColorScheme.fromSeed(seedColor: const Color(0xFF1F4E79));
     return MaterialApp(
-      title: pubblica == null ? 'Atti PA' : 'Amministrazione trasparente',
+      title: pubblica == null ? 'AURA' : 'Amministrazione trasparente',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: tema,

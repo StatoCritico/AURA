@@ -18,7 +18,7 @@ const _singolare = {'ATTIVITA': 'attività', 'RISCHIO': 'rischio', 'MISURA': 'mi
 IconData iconaVoce(String? tipo) => switch (tipo) {
       'ATTIVITA' => Icons.subdirectory_arrow_right,
       'RISCHIO' => Icons.warning_amber_outlined,
-      'PROCEDIMENTO' => Icons.gavel_outlined,
+      'PROCEDIMENTO' => Icons.assignment_outlined,
       _ => Icons.shield_outlined,
     };
 
@@ -687,7 +687,7 @@ class _SceltaVoceState extends State<_SceltaVoce> {
                 child: SegmentedButton<bool>(
                   segments: const [
                     ButtonSegment(value: false, icon: Icon(Icons.subdirectory_arrow_right), label: Text('Voce del catalogo')),
-                    ButtonSegment(value: true, icon: Icon(Icons.gavel_outlined), label: Text('Procedimento')),
+                    ButtonSegment(value: true, icon: Icon(Icons.assignment_outlined), label: Text('Procedimento')),
                   ],
                   selected: {_procedimento},
                   showSelectedIcon: false,
@@ -729,7 +729,7 @@ class _SceltaVoceState extends State<_SceltaVoce> {
                           if (v['procedimento'] == true)
                             ListTile(
                               dense: true,
-                              leading: const Icon(Icons.gavel_outlined, size: 20),
+                              leading: const Icon(Icons.assignment_outlined, size: 20),
                               title: Text('${v['codice']} - ${v['denominazione']}'),
                               subtitle: Text([
                                 usiProcedimento(v['usi'] as int? ?? 0),

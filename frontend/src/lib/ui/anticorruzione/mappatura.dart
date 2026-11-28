@@ -419,7 +419,7 @@ class _VistaProcessoState extends State<VistaProcesso> {
     final misure = rischi.fold<int>(0, (n, r) => n + (r['misure'] as List).length);
     final procedimento = a['procedimento'] as Map?;
     return RigaVoce(
-      icona: procedimento == null ? Icons.subdirectory_arrow_right : Icons.gavel_outlined,
+      icona: procedimento == null ? Icons.subdirectory_arrow_right : Icons.assignment_outlined,
       titolo: '${a['codice']} - ${a['descrizione']}',
       dettagli: [
         if (procedimento != null)

@@ -8,7 +8,7 @@ import '../config.dart';
 import '../stato/auth_state.dart';
 
 /// Icona dell'app: il logo dell'ente se caricato, altrimenti quello dell'installazione
-/// ([Config.logo]), altrimenti il martelletto.
+/// ([Config.logo]), altrimenti il simbolo di AURA ([SimboloAura]).
 class IconaEnte extends StatelessWidget {
   const IconaEnte({super.key, required this.logo, this.dimensione = 40});
 
@@ -19,7 +19,7 @@ class IconaEnte extends StatelessWidget {
   Widget build(BuildContext context) {
     final immagine = logo ?? Config.logo;
     if (immagine == null) {
-      return Icon(Icons.gavel, color: Theme.of(context).colorScheme.primary, size: dimensione * 0.8);
+      return SimboloAura(dimensione: dimensione);
     }
     return SizedBox.square(
       dimension: dimensione,
@@ -29,7 +29,7 @@ class IconaEnte extends StatelessWidget {
 }
 
 /// Fondo di ogni pagina dell'app: il colore del tema con il logo dell'ente (prima dell'accesso o
-/// senza logo, quello dell'installazione o il martelletto). Lo applica [TransizioneConSfondo] a tutte le pagine,
+/// senza logo, quello dell'installazione; senza nessun logo il fondo è uniforme). Lo applica [TransizioneConSfondo] a tutte le pagine,
 /// anche quelle aperte sopra il menu; gli Scaffold sono trasparenti (tema in main.dart).
 class SfondoEnte extends StatelessWidget {
   const SfondoEnte({super.key, required this.child});
@@ -66,7 +66,7 @@ class TransizioneConSfondo extends PageTransitionsBuilder {
       _predefinita.buildTransitions(route, context, animation, secondaryAnimation, SfondoEnte(child: child));
 }
 
-/// Logo dell'ente (o il martelletto) ripetuto a mattoncino con una leggera trasparenza,
+/// Logo dell'ente (se c'è) ripetuto a mattoncino con una leggera trasparenza,
 /// dietro [child]; card e campi restano opachi e il testo si legge come prima.
 class SfondoLogo extends StatefulWidget {
   const SfondoLogo({super.key, required this.logo, required this.child});
@@ -106,7 +106,7 @@ class _SfondoLogoState extends State<SfondoLogo> {
       try {
         immagine = (await (await ui.instantiateImageCodec(logo)).getNextFrame()).image;
       } catch (_) {
-        // immagine non leggibile: resta il martelletto
+        // immagine non leggibile: fondo uniforme
       }
     }
     if (!mounted || !identical(logo, widget.logo)) {
@@ -138,13 +138,14 @@ class _Mattonelle extends CustomPainter {
   static const _passo = 140.0; // distanza tra i loghi
   static const _lato = 64.0; // riquadro in cui sta ogni logo
   static const _opacitaLogo = 0.06;
-  static const _opacitaMartelletto = 0.05;
 
   @override
   void paint(Canvas canvas, Size size) {
+    // AURA: senza logo il fondo resta uniforme (niente simbolo predefinito ripetuto)
+    if (immagine == null) return;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    final disegna = immagine == null ? _martelletto() : _logo(immagine!);
+    final disegna = _logo(immagine!);
     for (var riga = 0; riga * _passo < size.height + _passo; riga++) {
       final sfasamento = riga.isOdd ? _passo / 2 : 0.0;
       for (var x = -sfasamento; x < size.width + _passo; x += _passo) {
@@ -165,22 +166,42 @@ class _Mattonelle extends CustomPainter {
         img, origine, Rect.fromLTWH(o.dx + (_lato - w) / 2, o.dy + (_lato - h) / 2, w, h), pennello);
   }
 
-  void Function(Canvas, Offset) _martelletto() {
-    final testo = TextPainter(
-      text: TextSpan(
-        text: String.fromCharCode(Icons.gavel.codePoint),
-        style: TextStyle(
-          fontFamily: Icons.gavel.fontFamily,
-          package: Icons.gavel.fontPackage,
-          fontSize: _lato,
-          color: colore.withValues(alpha: _opacitaMartelletto),
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    return (canvas, o) => testo.paint(canvas, o);
-  }
-
   @override
   bool shouldRepaint(_Mattonelle vecchio) => vecchio.immagine != immagine || vecchio.colore != colore;
+}
+
+/// Simbolo di AURA (Azienda USL Risorse e Automazione), usato al posto del logo quando l'ente
+/// non ne ha caricato uno: una "A" stilizzata nel colore del tema dentro un riquadro arrotondato.
+class SimboloAura extends StatelessWidget {
+  const SimboloAura({super.key, this.dimensione = 40});
+
+  final double dimensione;
+
+  @override
+  Widget build(BuildContext context) {
+    final colori = Theme.of(context).colorScheme;
+    return Semantics(
+      label: 'AURA',
+      child: SizedBox.square(
+        dimension: dimensione,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colori.primaryContainer,
+            borderRadius: BorderRadius.circular(dimensione * 0.25),
+          ),
+          child: Center(
+            child: Text(
+              'A',
+              style: TextStyle(
+                fontSize: dimensione * 0.62,
+                fontWeight: FontWeight.w700,
+                height: 1,
+                color: colori.onPrimaryContainer,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

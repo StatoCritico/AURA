@@ -98,7 +98,7 @@ class _ProcedimentiPubbliciPageState extends State<ProcedimentiPubbliciPage> {
   Widget _elenco(Map<String, dynamic> d, List<Map<String, dynamic>> procedimenti) => Column(children: [
         for (final p in procedimenti)
           RigaVoce(
-            icona: Icons.gavel_outlined,
+            icona: Icons.assignment_outlined,
             titolo: '${p['denominazione']}',
             dettagli: [?p['tipologia'] as String?, if (_struttura == null) _nomeStruttura(d, p['struttura_id'] as String?)],
             onTap: () => _apri(p),

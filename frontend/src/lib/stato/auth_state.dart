@@ -100,7 +100,7 @@ class AuthState extends ChangeNotifier {
       try {
         immagine = await api.getBytes('/api/v1/ente/logo');
       } catch (_) {
-        // senza logo l'app usa il martelletto
+        // senza logo l'app usa il simbolo di AURA
       }
     }
     impostaLogo(immagine);

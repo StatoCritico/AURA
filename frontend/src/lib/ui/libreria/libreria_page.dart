@@ -213,7 +213,7 @@ class _NormeState extends State<_Norme> {
         builder: (context, lista) => ListView(padding: const EdgeInsets.all(16), children: [
           for (final n in lista.cast<Map<String, dynamic>>())
             ListTile(
-              leading: const Icon(Icons.gavel),
+              leading: const Icon(Icons.balance),
               title: Text(n['citazione'].toString()),
               subtitle: n['titolo'] != null ? Text(n['titolo'].toString()) : null,
               trailing: const Icon(Icons.chevron_right),

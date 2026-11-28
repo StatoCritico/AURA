@@ -243,7 +243,7 @@ Widget selettoreAmbito({
     decoration: const InputDecoration(
       labelText: 'Ambito soggettivo di applicazione *',
       border: OutlineInputBorder(),
-      prefixIcon: Icon(Icons.gavel),
+      prefixIcon: Icon(Icons.balance),
     ),
     items: items,
     onChanged: (v) => onChanged(v ?? 'TENUTO'),

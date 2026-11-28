@@ -769,7 +769,7 @@ const _nomiLivello = {'AREA': 'Area', 'PROCESSO': 'Processo', 'ATTIVITA': 'Attiv
 IconData _icona(String livello, Map<String, dynamic> x) => switch (livello) {
       'AREA' => Icons.folder_outlined,
       'PROCESSO' => Icons.account_tree_outlined,
-      'ATTIVITA' => x['procedimento_id'] != null ? Icons.gavel_outlined : Icons.subdirectory_arrow_right,
+      'ATTIVITA' => x['procedimento_id'] != null ? Icons.assignment_outlined : Icons.subdirectory_arrow_right,
       'RISCHIO' => Icons.warning_amber_outlined,
       _ => Icons.shield_outlined,
     };

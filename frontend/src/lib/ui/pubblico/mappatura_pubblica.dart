@@ -325,7 +325,7 @@ class _MappaturaPubblicaState extends State<MappaturaPubblica> {
       alignment: Alignment.centerLeft,
       child: TextButton.icon(
         style: TextButton.styleFrom(padding: EdgeInsets.zero),
-        icon: const Icon(Icons.gavel_outlined, size: 18),
+        icon: const Icon(Icons.assignment_outlined, size: 18),
         label: Text('$testo: scheda del procedimento'),
         onPressed: () => launchUrl(Uri.base.replace(path: '/pubblico/procedimenti', queryParameters: {'procedimento': '${p['id']}'}),
             webOnlyWindowName: '_self'),
@@ -354,7 +354,7 @@ class _MappaturaPubblicaState extends State<MappaturaPubblica> {
         if (attivita.isEmpty) const Text('Nessuna attività.'),
         for (final a in attivita)
           RigaVoce(
-            icona: a['procedimento'] == null ? Icons.subdirectory_arrow_right : Icons.gavel_outlined,
+            icona: a['procedimento'] == null ? Icons.subdirectory_arrow_right : Icons.assignment_outlined,
             titolo: '${a['codice']} - ${a['descrizione']}',
             dettagli: [
               if (a['procedimento'] != null) 'Procedimento ${(a['procedimento'] as Map)['codice']}',

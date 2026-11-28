@@ -27,7 +27,7 @@ class Config {
   static String sorgenteUrl = sorgentePredefinito;
 
   /// Logo dell'installazione (`marchio/logo.png`, montato nel container nginx): sostituisce il
-  /// martelletto quando l'ente non ha un logo proprio. null = martelletto.
+  /// simbolo di AURA quando l'ente non ha un logo proprio. null = simbolo di AURA.
   static Uint8List? logo;
 
   static Future<void> carica() async {
@@ -55,7 +55,7 @@ class Config {
         final r = await http.get(Uri.base.resolve('marchio/logo.png'));
         if (r.statusCode == 200) logo = r.bodyBytes;
       } catch (_) {
-        // logo non raggiungibile: resta il martelletto
+        // logo non raggiungibile: resta il simbolo di AURA
       }
     }
     Log.info('Configurazione: API $apiUrl, log ${Log.livello.name.toUpperCase()}');

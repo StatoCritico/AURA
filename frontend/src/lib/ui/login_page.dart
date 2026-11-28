@@ -97,7 +97,7 @@ class _LoginPageState extends State<LoginPage> {
                         const Center(child: IconaEnte(logo: null, dimensione: 60)),
                         const SizedBox(height: 12),
                         Text(
-                          'Atti PA',
+                          'AURA',
                           textAlign: TextAlign.center,
                           style: tema.textTheme.headlineSmall,
                         ),

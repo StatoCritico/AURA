@@ -544,8 +544,10 @@ class SceltaLink extends StatelessWidget {
 void mostraInformazioni(BuildContext context) {
   showAboutDialog(
     context: context,
-    applicationName: 'atti-pa',
-    applicationLegalese: '© 2026 Francesco Bertozzi\n'
+    applicationName: 'AURA',
+    applicationLegalese: 'AURA – Azienda USL Risorse e Automazione (AUSL della Romagna): versione '
+        'modificata di "atti-pa – Francesco Bertozzi", non è la versione originale dell\'autore.\n'
+        '© 2026 Francesco Bertozzi (atti-pa) e contributori di AURA\n'
         'Software libero, distribuito con licenza GNU Affero General Public License v3.0 o '
         'successiva, senza alcuna garanzia.',
     children: [

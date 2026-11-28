@@ -6,7 +6,7 @@ import 'package:web/web.dart' as web;
 const _predefinita = 'favicon.svg';
 String? _url;
 
-/// Sostituisce la favicon con [immagine] (PNG o JPEG); con null torna al martelletto.
+/// Sostituisce la favicon con [immagine] (PNG o JPEG); con null torna al simbolo di AURA.
 void impostaFavicon(Uint8List? immagine) {
   final link = web.document.querySelector('link[rel="icon"]') as web.HTMLLinkElement?;
   if (link == null) return;

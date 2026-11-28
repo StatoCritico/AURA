@@ -37,7 +37,7 @@ class AvvisoSchemaNonAnac extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.gavel, size: 20, color: Colors.orange.shade900),
+          Icon(Icons.balance, size: 20, color: Colors.orange.shade900),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

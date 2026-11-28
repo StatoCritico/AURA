@@ -218,7 +218,7 @@ class _ElencoProcedimentiState extends State<ElencoProcedimenti> {
                 style: Theme.of(context).textTheme.titleSmall),
             for (final p in procedimenti)
               RigaVoce(
-                icona: Icons.gavel_outlined,
+                icona: Icons.assignment_outlined,
                 titolo: '${p['codice']} - ${p['denominazione']}',
                 dettagli: [
                   _struttura(strutture, p['struttura_id']),
