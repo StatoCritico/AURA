@@ -6,8 +6,9 @@ import 'package:flutter/material.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import 'comune.dart';
+import '../../util/formati.dart';
 
-const _estensioni = ['pdf', 'doc', 'docx', 'odt', 'xls', 'xlsx', 'ods', 'csv'];
+const _estensioni = ['pdf', ...formatiUfficio, 'doc', 'xls', 'csv'];
 
 /// Importazione degli obiettivi di un anno del PIAO dal documento (il PIAO o il Piano della
 /// performance): il worker lo legge a parti con l'intelligenza artificiale, che trascrive le

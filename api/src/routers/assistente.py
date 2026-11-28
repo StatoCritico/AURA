@@ -33,7 +33,13 @@ from common import coda
 from common.assistente_azioni import CONFRONTO, ESTRAZIONE, RIASSUNTO
 from common.llm import PROVIDER_ESTERNI, LlmError, testo_prompt
 from common.models import AssistenteLavoro, Modulo, StatoVerifica
+from common.documenti import DocumentiError
 from common.rag import FORMATI_CONVERSIONE, RagClient, RagError
+
+# AURA: le presentazioni (pptx, odp) il RAG non le converte: le trasforma in PDF il converter
+# prima di mandarle al RAG (formati comuni in common/formati.py)
+FORMATI_VIA_PDF = ("pptx", "odp")
+FORMATI_DOCUMENTI = (*FORMATI_CONVERSIONE, *FORMATI_VIA_PDF)
 
 bp = Blueprint("assistente", __name__, url_prefix="/api/v1/assistente")
 
@@ -149,7 +155,7 @@ async def informazioni():
     dei documenti che si possono caricare (nessuno senza collegamento al RAG)."""
     return {
         "llm_esterno": _llm().provider in PROVIDER_ESTERNI,
-        "formati_documenti": list(FORMATI_CONVERSIONE) if _rag() else [],
+        "formati_documenti": list(FORMATI_DOCUMENTI) if _rag() else [],
         "max_mb_documento": risorse().settings.upload_max_mb,
         "max_caratteri": _max_caratteri(),
     }
@@ -206,13 +212,20 @@ async def carica_documento():
     file = file_caricato()
     nome = file.filename or "documento"
     estensione = nome.rsplit(".", 1)[-1].lower() if "." in nome else ""
-    if estensione not in FORMATI_CONVERSIONE:
+    if estensione not in FORMATI_DOCUMENTI:
         raise ErroreApi(
             HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
-            f"Formato non ammesso: si possono caricare {', '.join(FORMATI_CONVERSIONE)}",
+            f"Formato non ammesso: si possono caricare {', '.join(FORMATI_DOCUMENTI)}",
         )
+    contenuto = file.read()
+    if estensione in FORMATI_VIA_PDF:
+        try:
+            contenuto = await risorse().documenti.converti(contenuto, nome, "pdf")
+        except DocumentiError as e:
+            raise ErroreApi(HTTPStatus.BAD_GATEWAY, str(e)) from e
+        nome = f"{nome.rsplit('.', 1)[0]}.pdf"
     try:
-        r = await client.carica_documento(session_id, file.read(), nome)
+        r = await client.carica_documento(session_id, contenuto, nome)
     except RagError as e:
         raise _errore_rag(e) from e
     return _documento(r), HTTPStatus.ACCEPTED

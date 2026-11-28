@@ -260,13 +260,15 @@ async def controllo_rapido(bozza_id: str):
 
 MIME = {
     "odt": "application/vnd.oasis.opendocument.text",
+    # AURA: anche in formato Office (common/formati.py), convertito dal converter
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "pdf": "application/pdf",
     "pdfa": "application/pdf",
 }
 
 
 class DocumentoQuery(BaseModel):
-    formato: Literal["odt", "pdf", "pdfa"] = "odt"
+    formato: Literal["odt", "docx", "pdf", "pdfa"] = "odt"
     omissis: bool = False
 
 
@@ -300,7 +302,7 @@ async def documento(bozza_id: str):
             contenuto = await risorse().documenti.converti(odt, "atto.odt", q.formato)
         except DocumentiError as e:
             raise ErroreApi(HTTPStatus.BAD_GATEWAY, str(e)) from e
-    estensione = "odt" if q.formato == "odt" else "pdf"
+    estensione = "pdf" if q.formato.startswith("pdf") else q.formato
     nome = f"atto{'-omissis' if q.omissis else ''}.{estensione}"
     audit(
         sessione,

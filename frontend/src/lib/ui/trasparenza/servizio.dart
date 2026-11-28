@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../../api/api_client.dart';
+import '../../util/formati.dart';
 
 /// Chiamate all'API del modulo trasparenza (/api/v1/trasparenza). Analisi ed estrazioni
 /// sono lavori in coda eseguiti dal worker: si avviano e si attende il risultato.
@@ -132,4 +133,5 @@ class LavoroNonRiuscito implements Exception {
 }
 
 /// Formati dei documenti che si possono analizzare o da cui estrarre i dati.
-const estensioniAmmesse = ['pdf', 'doc', 'docx', 'odt', 'xls', 'xlsx', 'ods', 'csv', 'xml', 'json'];
+// AURA: tutti i documenti d'ufficio (util/formati.dart), anche le presentazioni
+const estensioniAmmesse = ['pdf', ...formatiUfficio, 'doc', 'xls', 'csv', 'xml', 'json'];

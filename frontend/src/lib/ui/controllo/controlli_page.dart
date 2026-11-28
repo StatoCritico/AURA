@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../comuni.dart';
 import 'atto_page.dart';
 import '../../util/scelta_file.dart';
+import '../../util/formati.dart';
 
 /// Elenco dei controlli: ogni controllo è un atto con il suo audit.
 class ControlliPage extends StatefulWidget {
@@ -91,7 +92,7 @@ class _ControlliPageState extends State<ControlliPage> {
                     ),
                     trailing: TextButton(
                       onPressed: () async {
-                        final scelto = await scegliFile(['pdf', 'odt', 'docx', 'doc', 'p7m']);
+                        final scelto = await scegliFile(['pdf', ...formatiTesto, 'doc', 'p7m']);
                         if (scelto != null) aggiorna(() => file = scelto);
                       },
                       child: Text(file == null ? 'Scegli' : 'Cambia'),

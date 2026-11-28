@@ -8,6 +8,7 @@ import '../../util/download.dart';
 import '../comuni.dart';
 import '../verifica/pannello_verifica.dart';
 import 'scelta_riferimenti.dart';
+import '../../util/formati.dart';
 
 /// Redazione guidata da un modello di atto.
 ///
@@ -838,7 +839,7 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
       await salvaFile(
         apiDi(context),
         '$_percorso/documento',
-        'atto${omissis ? '-omissis' : ''}.${formato == 'odt' ? 'odt' : 'pdf'}',
+        'atto${omissis ? '-omissis' : ''}.${estensioneDi(formato)}',
         query: {'formato': formato, 'omissis': omissis.toString()},
       );
     } catch (e) {
@@ -1488,6 +1489,7 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
         onSelected: (scelta) => _scarica(scelta.$1, omissis: scelta.$2),
         itemBuilder: (_) => const [
           PopupMenuItem(value: ('odt', false), child: Text('ODT')),
+          PopupMenuItem(value: ('docx', false), child: Text('DOCX (Word)')),
           PopupMenuItem(value: ('pdf', false), child: Text('PDF')),
           PopupMenuItem(value: ('pdfa', false), child: Text('PDF/A')),
           PopupMenuItem(value: ('pdfa', true), child: Text('PDF/A con omissis')),

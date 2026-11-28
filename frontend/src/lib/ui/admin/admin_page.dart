@@ -12,6 +12,7 @@ import 'pacchetti.dart';
 import 'profilo_ente.dart';
 import 'strutture.dart';
 import '../../util/scelta_file.dart';
+import '../../util/formati.dart';
 
 /// Da dove viene un modello o una checklist: dal pacchetto standard (eventualmente
 /// modificato dall'ente) oppure creato dall'ente.
@@ -112,7 +113,7 @@ class _ModelliEnteState extends State<_ModelliEnte> {
   }
 
   Future<void> _caricaCarta() async {
-    final file = await scegliFile(['odt']);
+    final file = await scegliFile(formatiTesto); // il DOCX lo converte in ODT l'API
     if (file == null || !mounted) return;
     try {
       await apiDi(context).postMultipart(
@@ -191,7 +192,7 @@ class _ModelliEnteState extends State<_ModelliEnte> {
             Sezione(
               titolo: 'Carta intestata',
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text('Documento ODT con logo e impaginazione dell\'ente, con i segnaposto '
+                Text('Documento ODT o DOCX (convertito in ODT al caricamento) con logo e impaginazione dell\'ente, con i segnaposto '
                     '$segnaposto nei punti in cui inserire le quattro parti dell\'atto. '
                     'Senza carta intestata si usa un\'impaginazione semplice.'),
                 const SizedBox(height: 8),
@@ -202,7 +203,7 @@ class _ModelliEnteState extends State<_ModelliEnte> {
                   OutlinedButton.icon(
                     onPressed: _caricaCarta,
                     icon: const Icon(Icons.upload_file),
-                    label: const Text('Carica .odt'),
+                    label: const Text('Carica .odt o .docx'),
                   ),
                   if (ente['carta_intestata'] != null) ...[
                     OutlinedButton.icon(

@@ -6,6 +6,7 @@ import '../../util/download.dart';
 import '../comuni.dart';
 import '../verifica/pannello_verifica.dart';
 import '../visualizzatore_pdf.dart';
+import '../../util/formati.dart';
 const statiAtto = {
   'IN_CONVERSIONE': 'In conversione',
   'ERRORE_CONVERSIONE': 'Conversione non riuscita',
@@ -184,11 +185,11 @@ class _AttoPageState extends State<AttoPage> {
     );
   }
 
-  /// Verbale del controllo (PDF, PDF/A, ODT): esiti del controllore se la revisione è
+  /// Verbale del controllo (PDF, PDF/A, ODT, DOCX): esiti del controllore se la revisione è
   /// salvata, altrimenti quelli automatici dichiarati come tali.
   Future<void> _esportaVerbale(String formato) async {
     final numero = (_atto?['numero_registro'] ?? '').toString().replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '-');
-    final nome = 'verbale-controllo${numero.isEmpty ? '' : '-$numero'}.${formato == 'odt' ? 'odt' : 'pdf'}';
+    final nome = 'verbale-controllo${numero.isEmpty ? '' : '-$numero'}.${estensioneDi(formato)}';
     try {
       await salvaFile(apiDi(context), '/api/v1/verifiche/${_verifica!['id']}/verbale', nome, query: {'formato': formato});
     } catch (e) {
@@ -344,6 +345,7 @@ class _AttoPageState extends State<AttoPage> {
                 PopupMenuItem(value: 'pdf', child: Text('Verbale in PDF')),
                 PopupMenuItem(value: 'pdfa', child: Text('Verbale in PDF/A (archiviazione)')),
                 PopupMenuItem(value: 'odt', child: Text('Verbale in ODT (modificabile)')),
+                PopupMenuItem(value: 'docx', child: Text('Verbale in DOCX (Word, modificabile)')),
               ],
               child: const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 12),

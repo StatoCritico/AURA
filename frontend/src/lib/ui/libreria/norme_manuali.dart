@@ -9,6 +9,7 @@ import '../comuni.dart';
 import '../visualizzatore_pdf.dart';
 import 'libreria_page.dart' show ConsultaArticolo;
 import '../../util/scelta_file.dart';
+import '../../util/formati.dart';
 
 const _base = '/api/v1/norme-manuali';
 
@@ -277,7 +278,7 @@ class _SceltaFile extends StatelessWidget {
       title: Text(file?.name ?? 'File del testo (PDF, ODT, DOCX o DOC, anche firmato .p7m)'),
       trailing: OutlinedButton(
         onPressed: () async {
-          final scelto = await scegliFile(['pdf', 'odt', 'docx', 'doc', 'p7m']);
+          final scelto = await scegliFile(['pdf', ...formatiTesto, 'doc', 'p7m']);
           if (scelto != null) suScelta(scelto);
         },
         child: Text(file == null ? 'Scegli' : 'Cambia'),

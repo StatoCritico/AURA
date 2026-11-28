@@ -292,7 +292,7 @@ class _DialogoFonteState extends State<_DialogoFonte> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Formati ammessi: PDF, DOC, DOCX, ODT, XLS, XLSX, ODS, CSV, XML, JSON.',
+                  'Formati ammessi: PDF, DOC, DOCX, ODT, XLS, XLSX, ODS, PPTX, ODP, CSV, XML, JSON.',
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
                 ),
               ],

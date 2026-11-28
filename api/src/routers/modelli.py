@@ -4,7 +4,7 @@ I modelli arrivano con i pacchetti (routers/pacchetti.py) e si modificano nell'a
 consultano. I "Dati
 dell'ente" sono i campi con fonte "ente" dei modelli attivi (delibere di programmazione,
 luogo, sezione del TAR...): li compila l'amministratore e valgono per tutti gli atti.
-La carta intestata è l'ODT con i segnaposto {{intestazione}}, {{preambolo}},
+La carta intestata è l'ODT (in AURA anche un DOCX, convertito in ODT al caricamento) con i segnaposto {{intestazione}}, {{preambolo}},
 {{dispositivo}} e {{chiusura}}.
 """
 
@@ -18,9 +18,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import undefer
 
 from composizione import SEGNAPOSTO_CARTA, impostazioni_ente, modello_compilato
-from deps import amministratore_ente, audit, autenticato, db, ente_id, impostazioni, solo_admin, utente
+from deps import amministratore_ente, audit, autenticato, db, ente_id, impostazioni, risorse, solo_admin, utente
 from schemas import Schema
 from web import ErroreApi, allegato, corpo, file_caricato, nessun_contenuto, out
+from common import formati
+from common.documenti import DocumentiError
 from common.models import Ente, ModelloAtto, TipologiaAtto
 from common.modelli import campi_ente
 from common.odt import OdtNonValido, estrai_segnaposto
@@ -144,12 +146,29 @@ async def aggiorna_dati_ente():
 @bp.post("/ente/carta-intestata")
 @amministratore_ente
 async def carica_carta():
-    """Carta intestata (.odt) con i segnaposto delle quattro parti dell'atto."""
+    """Carta intestata (.odt, o .docx convertito in ODT) con i segnaposto delle quattro parti
+    dell'atto."""
     file = file_caricato()
     limite = impostazioni().upload_max_mb * 1024 * 1024
     contenuto = file.read(limite + 1)
     if len(contenuto) > limite:
         raise ErroreApi(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "File troppo grande")
+    nome = file.filename or "carta_intestata.odt"
+    estensione = ("." + nome.rsplit(".", 1)[-1].lower()) if "." in nome else ""
+    if estensione not in formati.TESTI:
+        raise ErroreApi(
+            HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
+            f"Formato non ammesso: la carta intestata è un {formati.elenco(formati.TESTI)}",
+        )
+    if estensione in formati.TESTI_OFFICE:
+        # i segnaposto si compilano nell'ODT: il DOCX si converte una volta, al caricamento
+        if formati.tipo_reale(contenuto) != estensione:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"{nome}: il contenuto non è un DOCX")
+        try:
+            contenuto = await risorse().documenti.converti(contenuto, nome, "odt")
+        except DocumentiError as e:
+            raise ErroreApi(HTTPStatus.BAD_GATEWAY, f"Conversione del DOCX in ODT non riuscita: {e}") from e
+        nome = f"{nome.rsplit('.', 1)[0]}.odt"
     try:
         presenti = set(estrai_segnaposto(contenuto))
     except OdtNonValido as e:
@@ -164,7 +183,7 @@ async def carica_carta():
     sessione = db()
     ente = await impostazioni_ente(sessione, ente_id())
     ente.carta_intestata = contenuto
-    ente.carta_intestata_nome = file.filename or "carta_intestata.odt"
+    ente.carta_intestata_nome = nome
     audit(sessione, utente(), "ente", ente.id, "CARTA_INTESTATA", {"file": ente.carta_intestata_nome})
     await sessione.commit()
     return await _stato_ente(sessione), HTTPStatus.CREATED

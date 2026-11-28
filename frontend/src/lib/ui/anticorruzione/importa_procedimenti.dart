@@ -9,6 +9,7 @@ import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import 'art35.dart';
 import 'comune.dart';
+import '../../util/formati.dart';
 
 /// Importazione dei procedimenti (art. 35) dalla pagina "Tipologie di procedimento" del sito di
 /// Amministrazione trasparente o da documenti (Word, ODT, PDF, fogli di calcolo). La lettura la
@@ -33,7 +34,7 @@ class ImportaProcedimentiPage extends StatefulWidget {
   State<ImportaProcedimentiPage> createState() => _ImportaProcedimentiPageState();
 }
 
-const _estensioni = ['pdf', 'doc', 'docx', 'odt', 'xls', 'xlsx', 'ods', 'csv', 'xml', 'json'];
+const _estensioni = ['pdf', ...formatiUfficio, 'doc', 'xls', 'csv', 'xml', 'json'];
 
 /// Campi del procedimento e dati art. 35 di testo che si possono prendere dalla fonte.
 const _campiProcesso = {

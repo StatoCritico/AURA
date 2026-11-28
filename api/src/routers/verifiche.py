@@ -266,13 +266,15 @@ async def revisione(verifica_id: str):
 
 MIME = {
     "odt": "application/vnd.oasis.opendocument.text",
+    # AURA: anche in formato Office (common/formati.py), convertito dal converter
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "pdf": "application/pdf",
     "pdfa": "application/pdf",
 }
 
 
 class VerbaleQuery(BaseModel):
-    formato: Literal["odt", "pdf", "pdfa"] = "pdf"
+    formato: Literal["odt", "docx", "pdf", "pdfa"] = "pdf"
 
 
 @bp.get("/<verifica_id>/verbale")
@@ -310,7 +312,7 @@ async def verbale(verifica_id: str):
         except DocumentiError as e:
             raise ErroreApi(HTTPStatus.BAD_GATEWAY, str(e)) from e
     numero = re.sub(r"[^A-Za-z0-9_-]+", "-", atto.numero_registro or "").strip("-")
-    nome = f"verbale-controllo{f'-{numero}' if numero else ''}.{'odt' if q.formato == 'odt' else 'pdf'}"
+    nome = f"verbale-controllo{f'-{numero}' if numero else ''}.{'pdf' if q.formato.startswith('pdf') else q.formato}"
     audit(sessione, utente(), "verifica", verifica.id, "VERBALE", {"formato": q.formato})
     await sessione.commit()
     return allegato(contenuto, MIME[q.formato], nome)

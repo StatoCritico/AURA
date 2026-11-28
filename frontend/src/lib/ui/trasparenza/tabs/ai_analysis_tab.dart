@@ -508,7 +508,7 @@ class _AiAnalysisTabState extends State<AiAnalysisTab>
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              'Nessun documento selezionato.\nFormati ammessi: PDF, DOC, DOCX, ODT, XLS, XLSX, ODS, CSV, XML, JSON.',
+              'Nessun documento selezionato.\nFormati ammessi: PDF, DOC, DOCX, ODT, XLS, XLSX, ODS, PPTX, ODP, CSV, XML, JSON.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey.shade700),
             ),

@@ -20,7 +20,8 @@ from .rete import INTESTAZIONI, Scaricato, UrlNonConsentito, scarica, url_consen
 
 log = logging.getLogger("common.trasparenza.fonti")
 
-DOCUMENTI = {"pdf", "doc", "docx", "odt"}  # testo in Markdown dal converter
+# testo in Markdown dal converter (AURA: anche le presentazioni, common/formati.py)
+DOCUMENTI = {"pdf", "doc", "docx", "odt", "pptx", "odp"}
 FOGLI = {"xls", "xlsx", "ods"}
 TESTI = {"csv", "xml", "json"}  # testo semplice (XML e JSON compattati)
 ESTENSIONI = DOCUMENTI | FOGLI | TESTI
@@ -41,6 +42,8 @@ _TIPI = {
     "application/vnd.ms-excel": "xls",
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
     "application/vnd.oasis.opendocument.spreadsheet": "ods",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": "pptx",
+    "application/vnd.oasis.opendocument.presentation": "odp",
     "text/csv": "csv",
     "application/xml": "xml",
     "text/xml": "xml",
