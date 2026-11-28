@@ -5,8 +5,9 @@ valori dei campi e le personalizzazioni (capoversi facoltativi tolti o aggiunti,
 riscritti); il testo dell'atto è composto dal modello a ogni salvataggio.
 """
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from http import HTTPStatus
+from pathlib import Path
 from typing import Any, Literal
 
 from flask import Blueprint
@@ -26,11 +27,13 @@ from common.documenti import DocumentiError
 from web import ErroreApi, allegato, corpo, nessun_contenuto, parametri
 from common.dati_personali import DatiPersonaliNonDisponibili, StatoDatiPersonali
 from common.llm import LlmError, espandi_appunti
-from common.models import AuditLog, Bozza, ModelloAtto
+from common import atti_aura as aa
+from common.models import AuditLog, Bozza, Fase, ModelloAtto
 from common.normattiva import Urn
 from common.normattiva.citazioni import citazione_riferimento
 from common.odt import segnaposto_non_compilati
 from common.verifica import verifica_riferimenti
+from routers.atti import CartellaLibera, destinazione
 
 bp = Blueprint("bozze", __name__, url_prefix="/api/v1/bozze")
 
@@ -50,7 +53,25 @@ class Personalizzazioni(BaseModel):
 
 
 class BozzaNuova(BaseModel):
+    """AURA: l'atto nasce per un contratto (contratto_id) o libero (cartella scelta tra i
+    percorsi dell'archivio), con la fase e il codice dei contratti (predefinito: quello
+    vigente alla data dell'atto, o oggi)."""
+
     modello_id: str
+    contratto_id: str | None = None
+    fase_id: str | None = None
+    codice_id: str | None = None
+    data_atto: date | None = None
+    cartella: CartellaLibera | None = None
+
+
+class Collocazione(BaseModel):
+    """Contratto, fase, codice e cartella di un atto esistente (sostituiti per intero)."""
+
+    contratto_id: str | None = None
+    fase_id: str | None = None
+    codice_id: str | None = None
+    cartella: CartellaLibera | None = None
 
 
 class BozzaModifica(BaseModel):
@@ -64,10 +85,25 @@ class BozzaModifica(BaseModel):
 
 class FiltroBozze(BaseModel):
     q: str | None = None
+    # AURA: id del contratto, "libero" per gli atti senza contratto
+    contratto_id: str | None = None
 
 
-def _sintesi(b: Bozza) -> dict:
+def _sintesi(b: Bozza, ctx: dict | None = None) -> dict:
+    """ctx: fasi {id: Fase}, contratti {id: dict}, codici {id: dict} per le etichette."""
+    ctx = ctx or {}
+    fase = ctx.get("fasi", {}).get(b.fase_id) if b.fase_id else None
+    contratto = ctx.get("contratti", {}).get(b.contratto_id) if b.contratto_id else None
+    codice = ctx.get("codici", {}).get(b.codice_id) if b.codice_id else None
     return {
+        "contratto_id": b.contratto_id,
+        "contratto": contratto and contratto["etichetta"],
+        "fase_id": b.fase_id,
+        "fase": fase and {"id": fase.id, "codice": fase.codice, "nome": fase.nome},
+        "codice_id": b.codice_id,
+        "codice": codice and codice["nome"],
+        "percorso_salvataggio": b.percorso_salvataggio,
+        "ultimo_file": b.ultimo_file,
         "id": b.id,
         "oggetto": b.oggetto,
         "modello": b.modello.titolo,
@@ -88,11 +124,21 @@ async def _bozza_propria(sessione, bozza_id: str) -> Bozza:
     return bozza
 
 
+async def _contesto(sessione, bozze: list[Bozza]) -> dict:
+    """Etichette di fasi, contratti e codici per l'elenco e il dettaglio."""
+    fasi = {f.id: f for f in await aa.fasi_ente(sessione, ente_id(), anche_inattive=True)}
+    contratti = {}
+    if any(b.contratto_id for b in bozze):
+        contratti = {c["id"]: c for c in await aa.contratti(sessione, ente_id()) or []}
+    codici = {c["id"]: c for c in (await aa.codici(sessione, ente_id()))[0]}
+    return {"fasi": fasi, "contratti": contratti, "codici": codici}
+
+
 async def _dettaglio(sessione, bozza: Bozza) -> dict:
     valutazione = await valuta(sessione, bozza, utente())
     m = bozza.modello
     return {
-        **_sintesi(bozza),
+        **_sintesi(bozza, await _contesto(sessione, [bozza])),
         "modello": {
             "id": m.id,
             "codice": m.codice,
@@ -132,7 +178,8 @@ def _riferimenti(dati: list[RiferimentoBozza]) -> list[dict]:
 @bp.get("")
 @redattore
 async def elenco():
-    q = parametri(FiltroBozze).q
+    filtro = parametri(FiltroBozze)
+    q = filtro.q
     query = (
         select(Bozza)
         .where(Bozza.ente_id == ente_id(), Bozza.owner_id == utente().id)
@@ -140,7 +187,59 @@ async def elenco():
     )
     if q:
         query = query.where(Bozza.oggetto.like(f"%{q}%"))
-    return [_sintesi(b) for b in (await db().scalars(query)).unique().all()]
+    if filtro.contratto_id == "libero":
+        query = query.where(Bozza.contratto_id.is_(None))
+    elif filtro.contratto_id:
+        query = query.where(Bozza.contratto_id == filtro.contratto_id)
+    bozze = list((await db().scalars(query)).unique().all())
+    ctx = await _contesto(db(), bozze)
+    return [_sintesi(b, ctx) for b in bozze]
+
+
+async def _colloca(sessione, bozza: Bozza, dati: BozzaNuova | Collocazione, giorno: date) -> None:
+    """Contratto, fase, codice (predefinito: vigente nel giorno) e cartella di destinazione."""
+    if dati.fase_id:
+        fase = await sessione.get(Fase, dati.fase_id)
+        if fase is None or fase.ente_id != ente_id():
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Fase inesistente")
+        if not fase.attiva and fase.id != bozza.fase_id:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Fase non attiva")
+    elenco, _ = await aa.codici(sessione, ente_id())
+    if dati.codice_id:
+        if not any(c["id"] == dati.codice_id for c in elenco):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Codice dei contratti inesistente")
+        codice_id = dati.codice_id
+    else:
+        vigente = aa.codice_vigente(elenco, giorno)
+        codice_id = vigente and vigente["id"]
+    cartella = None if dati.contratto_id else dati.cartella
+    percorso, _motivo = await destinazione(sessione, dati.contratto_id, dati.fase_id, cartella)
+    if percorso is None and dati.contratto_id and dati.cartella is not None:
+        # contratto senza cartella nell'archivio: vale quella scelta come per l'atto libero
+        percorso, _motivo = await destinazione(sessione, None, dati.fase_id, dati.cartella)
+    bozza.contratto_id = dati.contratto_id
+    bozza.fase_id = dati.fase_id
+    bozza.codice_id = codice_id
+    bozza.percorso_salvataggio = percorso
+
+
+def _precompila(bozza: Bozza, modello: ModelloAtto, ctx: dict, contratto: dict | None) -> None:
+    """Valori iniziali dai dati dell'atto: codice e fase nei campi indicati dalla
+    classificazione del modello, CIG e CUP dal contratto."""
+    d = modello.definizione_json or {}
+    campi = d.get("campi", {})
+    cl = d.get("classificazione") or {}
+    valori = dict(bozza.valori_json or {})
+    codice = ctx["codici"].get(bozza.codice_id) if bozza.codice_id else None
+    fase = ctx["fasi"].get(bozza.fase_id) if bozza.fase_id else None
+    if cl.get("campo_codice") and codice:
+        valori.setdefault(cl["campo_codice"], codice["nome"])
+    if cl.get("campo_fase") and fase:
+        valori.setdefault(cl["campo_fase"], f"{fase.codice} {fase.nome}")
+    for chiave in ("cig", "cup"):
+        if contratto and contratto.get(chiave) and chiave in campi:
+            valori.setdefault(chiave, str(contratto[chiave]))
+    bozza.valori_json = valori
 
 
 @bp.post("")
@@ -162,10 +261,14 @@ async def crea():
         personalizzazioni_json={},
         riferimenti_json=[],
     )
+    await _colloca(sessione, bozza, dati, dati.data_atto or datetime.now(impostazioni().tz).date())
+    contratto = await aa.contratto(sessione, ente_id(), dati.contratto_id) if dati.contratto_id else None
+    _precompila(bozza, modello, await _contesto(sessione, [bozza]), contratto)
     aggiorna_bozza(bozza, await valuta(sessione, bozza, utente()))
     sessione.add(bozza)
     await sessione.flush()
-    audit(sessione, utente(), "bozza", bozza.id, "CREATA", {"modello": modello.codice})
+    audit(sessione, utente(), "bozza", bozza.id, "CREATA",
+          {"modello": modello.codice, "contratto": bozza.contratto_id, "fase": bozza.fase_id})  # fmt: skip
     await sessione.commit()
     await sessione.refresh(bozza)  # date scritte dal database
     return await _dettaglio(sessione, bozza), HTTPStatus.CREATED
@@ -216,6 +319,22 @@ async def aggiorna(bozza_id: str):
     return await _dettaglio(sessione, bozza)
 
 
+@bp.put("/<bozza_id>/collocazione")
+@redattore
+async def colloca(bozza_id: str):
+    """Cambia contratto, fase, codice o cartella dell'atto (i file già salvati restano)."""
+    dati = corpo(Collocazione)
+    sessione = db()
+    bozza = await _bozza_propria(sessione, bozza_id)
+    giorno = bozza.data_adozione_prevista or datetime.now(impostazioni().tz).date()
+    await _colloca(sessione, bozza, dati, giorno)
+    audit(sessione, utente(), "bozza", bozza.id, "COLLOCATA",
+          {"contratto": bozza.contratto_id, "fase": bozza.fase_id, "percorso": bozza.percorso_salvataggio})  # fmt: skip
+    await sessione.commit()
+    await sessione.refresh(bozza)
+    return await _dettaglio(sessione, bozza)
+
+
 @bp.delete("/<bozza_id>")
 @redattore
 async def elimina(bozza_id: str):
@@ -260,23 +379,23 @@ async def controllo_rapido(bozza_id: str):
 
 MIME = {
     "odt": "application/vnd.oasis.opendocument.text",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "pdf": "application/pdf",
     "pdfa": "application/pdf",
 }
 
 
 class DocumentoQuery(BaseModel):
-    formato: Literal["odt", "pdf", "pdfa"] = "odt"
+    formato: Literal["odt", "pdf", "pdfa", "docx"] = "odt"
     omissis: bool = False
 
 
-@bp.get("/<bozza_id>/documento")
-@redattore
-async def documento(bozza_id: str):
-    """Documento sulla carta intestata dell'ente; `omissis=true` oscura i dati personali."""
-    q = parametri(DocumentoQuery)
-    sessione = db()
-    bozza = await _bozza_propria(sessione, bozza_id)
+class ArchiviaIn(BaseModel):
+    formato: Literal["odt", "docx", "pdf", "pdfa"] = "odt"
+
+
+async def _documento(sessione, bozza: Bozza, formato: str, omissis: bool) -> bytes:
+    """Il documento dell'atto nel formato chiesto (odt composto, gli altri convertiti)."""
     valutazione = await valuta(sessione, bozza, utente())
     carta = await carta_intestata(sessione, bozza.ente_id)
     try:
@@ -284,7 +403,7 @@ async def documento(bozza_id: str):
             await documento_odt_con_omissis(
                 carta, valutazione, risorse().llm if impostazioni().llm_dati_personali else None
             )
-            if q.omissis
+            if omissis
             else documento_odt(carta, valutazione)
         )
     except DatiPersonaliNonDisponibili as e:
@@ -294,13 +413,23 @@ async def documento(bozza_id: str):
             f"Documento con omissis non disponibile: rilevamento dei dati personali non "
             f"riuscito ({e}). Riprovare più tardi.",
         ) from e
-    contenuto = odt
-    if q.formato != "odt":
-        try:
-            contenuto = await risorse().documenti.converti(odt, "atto.odt", q.formato)
-        except DocumentiError as e:
-            raise ErroreApi(HTTPStatus.BAD_GATEWAY, str(e)) from e
-    estensione = "odt" if q.formato == "odt" else "pdf"
+    if formato == "odt":
+        return odt
+    try:
+        return await risorse().documenti.converti(odt, "atto.odt", formato)
+    except DocumentiError as e:
+        raise ErroreApi(HTTPStatus.BAD_GATEWAY, str(e)) from e
+
+
+@bp.get("/<bozza_id>/documento")
+@redattore
+async def documento(bozza_id: str):
+    """Documento sulla carta intestata dell'ente; `omissis=true` oscura i dati personali."""
+    q = parametri(DocumentoQuery)
+    sessione = db()
+    bozza = await _bozza_propria(sessione, bozza_id)
+    contenuto = await _documento(sessione, bozza, q.formato, q.omissis)
+    estensione = q.formato if q.formato in ("odt", "docx") else "pdf"
     nome = f"atto{'-omissis' if q.omissis else ''}.{estensione}"
     audit(
         sessione,
@@ -312,6 +441,32 @@ async def documento(bozza_id: str):
     )
     await sessione.commit()
     return allegato(contenuto, MIME[q.formato], nome)
+
+
+@bp.post("/<bozza_id>/archivia")
+@redattore
+async def archivia(bozza_id: str):
+    """AURA: salva il documento nella cartella dell'atto (contratto/fase o cartella scelta per
+    l'atto libero) senza sovrascrivere i file già presenti."""
+    dati = corpo(ArchiviaIn)
+    sessione = db()
+    bozza = await _bozza_propria(sessione, bozza_id)
+    if not bozza.percorso_salvataggio:
+        raise ErroreApi(HTTPStatus.CONFLICT, "L'atto non ha una cartella di salvataggio: scegli contratto e fase o la cartella")
+    cartella = Path(bozza.percorso_salvataggio)
+    if not aa.dentro(cartella, await aa.radici_consentite(sessione)):
+        raise ErroreApi(HTTPStatus.CONFLICT, "La cartella dell'atto non è più tra i percorsi dell'archivio")
+    contenuto = await _documento(sessione, bozza, dati.formato, False)
+    estensione = dati.formato if dati.formato in ("odt", "docx") else "pdf"
+    giorno = bozza.data_adozione_prevista or datetime.now(impostazioni().tz).date()
+    try:
+        file = aa.salva_documento(cartella, aa.nome_file(bozza.oggetto, giorno, estensione), contenuto)
+    except OSError as e:
+        raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, f"Salvataggio nella cartella non riuscito: {e.strerror or e}") from e
+    bozza.ultimo_file = str(file)
+    audit(sessione, utente(), "bozza", bozza.id, "ARCHIVIATA", {"file": str(file), "formato": dati.formato})
+    await sessione.commit()
+    return {"file": str(file), "nome": file.name, "cartella": str(cartella)}
 
 
 class EspandiIn(BaseModel):

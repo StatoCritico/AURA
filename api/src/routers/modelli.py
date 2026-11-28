@@ -72,6 +72,8 @@ async def elenco():
             # specificità componibili nel modello (moduli di regole): servono anche nel
             # controllo per scegliere le schede da applicare a un atto
             "specificita": (m.definizione_json or {}).get("regole", []),
+            # AURA: fasi, tipi di contratto e codici in cui si usa (scelta in "Nuovo atto")
+            "classificazione": (m.definizione_json or {}).get("classificazione"),
         }
         for m in await _attivi(sessione)
     ]

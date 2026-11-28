@@ -478,6 +478,28 @@ class PacchettoImportato(Base):
     importato_il: Mapped[datetime | None] = mapped_column(DateTime)
 
 
+class Fase(Base):
+    """AURA (0060): fase del contratto 01-99, che corrisponde a una sottocartella della
+    cartella del contratto nell'archivio (es. "01 Programmazione")."""
+
+    __tablename__ = "fasi"
+    __table_args__ = (UniqueConstraint("ente_id", "codice", name="uq_fasi_codice"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    codice: Mapped[str] = mapped_column(String(2))
+    nome: Mapped[str] = mapped_column(String(150))
+    nome_sottocartella: Mapped[str] = mapped_column(String(200))
+    descrizione: Mapped[str | None] = mapped_column(Text)
+    ordine: Mapped[int] = mapped_column(Integer, default=0)
+    attiva: Mapped[bool] = mapped_column(Boolean, default=True)
+    provvisoria: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), onupdate=func.now()
+    )
+
+
 class Bozza(Base):
     __tablename__ = "bozze"
 
@@ -485,6 +507,14 @@ class Bozza(Base):
     ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
     owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
     modello_id: Mapped[str] = mapped_column(ForeignKey("modelli_atto.id"))
+    # AURA (0061): contratto (tabella contratti, area Contratti; None = atto libero), fase
+    # (sottocartella), codice dei contratti applicato (tabella codici_appalti), cartella
+    # dell'archivio in cui si salva il documento e ultimo file salvato
+    contratto_id: Mapped[str | None] = mapped_column(String(36), index=True)
+    fase_id: Mapped[str | None] = mapped_column(ForeignKey("fasi.id", ondelete="SET NULL"))
+    codice_id: Mapped[str | None] = mapped_column(String(36))
+    percorso_salvataggio: Mapped[str | None] = mapped_column(String(1024))
+    ultimo_file: Mapped[str | None] = mapped_column(String(1024))
     # ricavati dal testo composto, per l'elenco e la ricerca
     oggetto: Mapped[str] = mapped_column(Text, default="")
     tipologia_atto: Mapped[str] = mapped_column(ForeignKey("tipologie_atto.codice"))
