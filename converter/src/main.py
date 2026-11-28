@@ -1,8 +1,10 @@
 """Servizio interno di conversione documenti (Flask), sulla libreria pa-common.
 
-- `/converti`: documenti delle bozze in PDF, PDF/A, ODT o DOCX con LibreOffice headless;
+- `/converti`: documenti delle bozze in PDF, PDF/A, ODT o DOCX con LibreOffice headless; in
+  AURA anche fogli di calcolo e presentazioni (xlsx/ods, pptx/odp) in PDF, PDF/A o nel formato
+  equivalente dell'altra famiglia (ufficio.py);
 - `/markdown`: testo dei documenti in Markdown per l'LLM (PDF, ODT, DOC/DOCX/RTF, fogli di
-  calcolo), usato dalla trasparenza;
+  calcolo e, in AURA, presentazioni PPTX/ODP), usato dalla trasparenza;
 - `/editabile`: PDF in documento modificabile (DOCX o ODT) con immagini, intestazione e piè
   di pagina (editabile.py), per lo strumento chiamato dal worker.
 
@@ -33,7 +35,7 @@ from typing import Literal
 from flask import Flask, request
 from pa_common.conversione import FORMATI as FORMATI_MARKDOWN
 from pa_common.conversione import Tempi, in_markdown_sync
-from pa_common.conversione.libreoffice import FILTRI, INGRESSI, LibreOffice, Occupato
+from pa_common.conversione.libreoffice import LibreOffice, Occupato
 from pa_common.errori import (
     ConversioneNonRiuscita, DocumentoScansionato, FileNonValido, OcrNonDisponibile, TempoScaduto,
 )
@@ -42,16 +44,16 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from werkzeug.exceptions import HTTPException
 
 import editabile
+import ufficio
 
 log = logging.getLogger("documenti")
 
-ESTENSIONI_AMMESSE = INGRESSI
-MIME = {
-    "pdf": "application/pdf",
-    "pdfa": "application/pdf",
-    "odt": "application/vnd.oasis.opendocument.text",
-    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-}
+# testi (pa-common) più fogli di calcolo e presentazioni (AURA, ufficio.py)
+ESTENSIONI_AMMESSE = ufficio.INGRESSI
+FORMATI_USCITA = ufficio.FORMATI_USCITA
+MIME = ufficio.MIME
+# testo in Markdown: quelli di pa-common più le presentazioni (passando dal PDF)
+FORMATI_MARKDOWN_UFFICIO = set(FORMATI_MARKDOWN) | ufficio.PRESENTAZIONI
 
 
 # .env della radice del repository (in sviluppo: converter/src/../../.env) e della cartella
@@ -124,7 +126,7 @@ def configura_logging(livello: str) -> None:
 
 
 def crea_libreoffice(settings: Settings) -> LibreOffice:
-    return LibreOffice(
+    return ufficio.LibreOfficeUfficio(
         settings.soffice_bin,
         timeout=settings.conversione_timeout,
         parallele=settings.conversioni_parallele,
@@ -143,7 +145,13 @@ def converti_in_markdown(
 ) -> str:
     """Testo di un documento in Markdown (pa-common): sbusta le firme .p7m. Solleva
     `OcrNonDisponibile` se ha pagine scansionate (o è un'immagine), o con `blocca_scansioni`
-    `DocumentoScansionato` se è una scansione; `ConversioneNonRiuscita` o `FileNonValido`."""
+    `DocumentoScansionato` se è una scansione; `ConversioneNonRiuscita` o `FileNonValido`.
+
+    AURA: le presentazioni (PPTX, ODP, PPT) si convertono prima in PDF con Impress."""
+    estensione = Path(nome_file or "").suffix.lower()
+    if estensione in ufficio.PRESENTAZIONI:
+        contenuto = libreoffice.converti(contenuto, estensione, "pdf")
+        nome_file = f"{Path(nome_file).stem or 'presentazione'}.pdf"
     return in_markdown_sync(
         contenuto,
         nome_file,
@@ -189,7 +197,7 @@ def create_app(settings: Settings | None = None) -> Flask:
     @app.post("/converti")
     def converti_file():
         formato = request.args.get("formato", "pdf")
-        if formato not in FILTRI:
+        if formato not in FORMATI_USCITA:
             raise ErroreConversione(HTTPStatus.UNPROCESSABLE_ENTITY, "Formato di uscita non valido")
         file = request.files.get("file")
         if file is None:
@@ -271,7 +279,7 @@ def create_app(settings: Settings | None = None) -> Flask:
         file = request.files.get("file")
         if file is None:
             raise ErroreConversione(HTTPStatus.UNPROCESSABLE_ENTITY, "File mancante")
-        if Path(file.filename or "").suffix.lower() not in FORMATI_MARKDOWN | {".p7m", ".jpeg", ".tiff"}:
+        if Path(file.filename or "").suffix.lower() not in FORMATI_MARKDOWN_UFFICIO | {".p7m", ".jpeg", ".tiff"}:
             raise ErroreConversione(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Formato non supportato")
         limite = settings.upload_max_mb * 1024 * 1024
         contenuto = file.read(limite + 1)

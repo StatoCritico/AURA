@@ -20,10 +20,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     HOME=/tmp \
     LOG_LEVEL=INFO
 
-# LibreOffice Writer senza interfaccia grafica e font compatibili con i documenti Office
+# LibreOffice Writer senza interfaccia grafica e font compatibili con i documenti Office;
+# AURA: anche Calc e Impress per fogli di calcolo e presentazioni (xlsx/ods, pptx/odp, ufficio.py)
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        libreoffice-writer-nogui \
+        libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui \
         fonts-liberation fonts-dejavu-core fonts-crosextra-carlito fonts-crosextra-caladea \
     && rm -rf /var/lib/apt/lists/*
 
