@@ -167,19 +167,23 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    // con tutti i moduli le voci non stanno nella barra in basso: menu hamburger
-    expect(find.byType(NavigationBar), findsNothing);
+    // sul telefono il menu principale è un pannello a scomparsa (menu hamburger)
+    expect(find.byType(MenuLaterale), findsNothing);
     Finder vociDelPannello() => find.descendant(of: find.byType(Drawer), matching: find.byType(ListTile));
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
     final voci = vociDelPannello().evaluate().length;
-    expect(voci, 9);
+    // Home, Patrimonio, Contratti, Atti, Assistente, Manutenzione, Energia, Archivi, Trasparenza,
+    // Anticorruzione, Performance, Ricerche e feedback, Strumenti, Amministrazione
+    expect(voci, 14);
     await tester.tap(vociDelPannello().first);
     await tester.pumpAndSettle();
     for (var v = 0; v < voci; v++) {
       await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
-      final voce = (tester.widget<Text>(find.descendant(of: vociDelPannello().at(v), matching: find.byType(Text)))).data;
+      await tester.ensureVisible(vociDelPannello().at(v)); // il pannello scorre
+      await tester.pumpAndSettle();
+      final voce = (tester.widget<Text>(find.descendant(of: vociDelPannello().at(v), matching: find.byType(Text)).first)).data;
       await tester.tap(vociDelPannello().at(v));
       await tester.pumpAndSettle();
       debugPrint('VOCE: $voce');

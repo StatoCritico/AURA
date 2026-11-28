@@ -22,8 +22,8 @@ String provenienza(Map<String, dynamic> o) => o['pacchetto'] == null
         ? 'standard (${o['pacchetto']})'
         : 'standard modificato dall\'ente';
 
-/// Amministrazione dell'ente: profilo, accesso, strutture organizzative, utenti e collegamento al RAG sempre; dati per gli atti, pacchetti
-/// e aggiornamenti delle norme se l'ente usa la redazione degli atti.
+/// Amministrazione dell'ente: profilo, accesso, strutture organizzative, utenti e collegamento al RAG sempre; dati per gli atti e
+/// pacchetti se l'ente usa la redazione degli atti (gli aggiornamenti delle norme sono in Archivi).
 class AdminPage extends StatelessWidget {
   const AdminPage({super.key});
 
@@ -41,7 +41,7 @@ class AdminPage extends StatelessWidget {
       if (redazione) const (Scheda(Icon(Icons.apartment), 'Dati per gli atti'), _ModelliEnte()),
       if (redazione || anticorruzione)
         const (Scheda(Icon(Icons.inventory_2_outlined), 'Pacchetti'), PacchettiPage()),
-      if (redazione) const (Scheda(Icon(Icons.sync), 'Aggiornamenti Normattiva'), _Aggiornamenti()),
+      // AURA: gli aggiornamenti Normattiva sono in Archivi → Aggiornamenti (archivi/aggiornamenti_normattiva.dart)
     ];
     return DefaultTabController(
       length: schede.length,
@@ -221,37 +221,5 @@ class _ModelliEnteState extends State<_ModelliEnte> {
         },
       ),
     ]);
-  }
-}
-
-// --- Aggiornamenti Normattiva --------------------------------------------------------
-
-class _Aggiornamenti extends StatelessWidget {
-  const _Aggiornamenti();
-
-  @override
-  Widget build(BuildContext context) {
-    return Caricamento<dynamic>(
-      future: apiDi(context).get('/api/v1/norme/aggiornamenti'),
-      builder: (context, dati) {
-        final lista = (dati as List).cast<Map<String, dynamic>>();
-        if (lista.isEmpty) {
-          return const Center(child: Text('Il job di aggiornamento non è ancora stato eseguito.'));
-        }
-        return ListView(padding: const EdgeInsets.all(16), children: [
-          for (final s in lista)
-            ListTile(
-              leading: Icon(
-                s['esito'] == 'OK' ? Icons.check_circle : Icons.warning,
-                color: s['esito'] == 'OK' ? Colors.green : Colors.orange,
-              ),
-              title: Text('${formatData(s['eseguito_il'])} · ${s['esito']}'),
-              subtitle: Text('${s['atti_modificati']} atti modificati, '
-                  '${s['articoli_aggiornati']} articoli aggiornati'
-                  '${s['dettaglio'] != null ? '\n${s['dettaglio']}' : ''}'),
-            ),
-        ]);
-      },
-    );
   }
 }

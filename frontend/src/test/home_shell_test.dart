@@ -3,7 +3,10 @@ import 'dart:io';
 
 import 'package:atti_pa/api/api_client.dart';
 import 'package:atti_pa/stato/auth_state.dart';
+import 'package:atti_pa/ui/home_page.dart';
 import 'package:atti_pa/ui/home_shell.dart';
+import 'package:atti_pa/ui/lavori_in_corso.dart';
+import 'package:atti_pa/ui/performance/performance_page.dart';
 import 'package:atti_pa/ui/libreria/libreria_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,7 +16,7 @@ import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
 /// Una voce del menu laterale (la Home ripete i nomi dei moduli).
-Finder _nelMenu(String voce) => find.descendant(of: find.byType(NavigationRail), matching: find.text(voce));
+Finder _nelMenu(String voce) => find.descendant(of: find.byType(MenuLaterale), matching: find.text(voce));
 
 void main() {
   testWidgets('ogni selezione di una voce del menu ricarica la pagina', (tester) async {
@@ -256,17 +259,20 @@ void main() {
   });
 
   group('menu principale secondo lo spazio', () {
-    // amministratore di un ente con tutti i moduli: 9 voci (Home, Atti, Trasparenza,
-    // Anticorruzione, Performance, Assistente, Ricerche e feedback, Strumenti, Amministrazione)
-    final admin = {
-      'id': 'u1', 'username': 'admin', 'nome_completo': 'Amministratore', 'ruoli': ['ADMIN'],
-      'ente': {
-        'codice': 'prova', 'nome': 'Ente di prova',
-        'moduli': ['redazione', 'trasparenza', 'anticorruzione', 'performance', 'assistente'],
-      },
-    };
+    // amministratore di un ente con tutti i moduli: 14 voci
+    const ordine = [
+      'Home', 'Patrimonio', 'Contratti', 'Atti', 'Assistente', 'Manutenzione', 'Energia', 'Archivi',
+      'Trasparenza', 'Anticorruzione', 'Performance', 'Ricerche e feedback', 'Strumenti', 'Amministrazione',
+    ];
+    Map<String, dynamic> utenteCon(List<String> ruoli) => {
+          'id': 'u1', 'username': 'utente', 'nome_completo': 'Amministratore', 'ruoli': ruoli,
+          'ente': {
+            'codice': 'prova', 'nome': 'Ente di prova',
+            'moduli': ['redazione', 'trasparenza', 'anticorruzione', 'performance', 'assistente'],
+          },
+        };
 
-    Future<void> apri(WidgetTester tester, Size misura) async {
+    Future<void> apri(WidgetTester tester, Size misura, {List<String> ruoli = const ['ADMIN']}) async {
       // il font vero dell'app: le misure delle barre dipendono dal testo
       await tester.runAsync(() async {
         final roboto = FontLoader('Roboto');
@@ -282,7 +288,7 @@ void main() {
         'http://api.test',
         client: MockClient((r) async => http.Response(jsonEncode([]), 200, headers: {'content-type': 'application/json'})),
       );
-      final utente = Utente.daJson(admin);
+      final utente = Utente.daJson(utenteCon(ruoli));
       final auth = AuthState(api)
         ..utente = utente
         ..stato = StatoAuth.autenticato;
@@ -294,62 +300,85 @@ void main() {
       expect(tester.takeException(), isNull); // niente overflow
     }
 
-    test('la scelta segue le misure', () {
-      expect(MenuPrincipale.scegli(const Size(1920, 1000), 9), MenuPrincipale.laterale);
-      expect(MenuPrincipale.scegli(const Size(1366, 650), 9), MenuPrincipale.lateraleIcone);
-      expect(MenuPrincipale.scegli(const Size(1366, 450), 9), MenuPrincipale.hamburger);
-      expect(MenuPrincipale.scegli(const Size(1366, 650), 4), MenuPrincipale.laterale);
-      expect(MenuPrincipale.scegli(const Size(800, 900), 9), MenuPrincipale.inBassoIcone);
-      expect(MenuPrincipale.scegli(const Size(800, 900), 5), MenuPrincipale.inBasso);
-      expect(MenuPrincipale.scegli(const Size(390, 800), 3), MenuPrincipale.inBassoIcone);
-      expect(MenuPrincipale.scegli(const Size(390, 800), 9), MenuPrincipale.hamburger);
+    test('la scelta segue le misure: sempre a sinistra, hamburger solo sul telefono', () {
+      expect(MenuPrincipale.scegli(const Size(1920, 1000)), MenuPrincipale.laterale);
+      expect(MenuPrincipale.scegli(const Size(1366, 450)), MenuPrincipale.laterale);
+      expect(MenuPrincipale.scegli(const Size(800, 900)), MenuPrincipale.lateraleIcone);
+      expect(MenuPrincipale.scegli(const Size(390, 800)), MenuPrincipale.hamburger);
     });
 
-    testWidgets('portatile: barra a sinistra con le sole icone, tutte sullo schermo', (tester) async {
+    testWidgets('portatile: menu a sinistra nell\'ordine di AURA, le voci scorrono, il menu utente resta', (tester) async {
       await apri(tester, const Size(1366, 650));
-      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(MenuLaterale), findsOneWidget);
       expect(find.byIcon(Icons.menu), findsNothing);
-      // ogni voce ha il nome al passaggio del mouse ed è dentro la finestra, menu utente compreso
-      final amministrazione = find.byTooltip('Amministrazione');
-      expect(tester.getRect(amministrazione).bottom, lessThanOrEqualTo(650));
+      expect(find.byIcon(Icons.gavel), findsNothing);
       expect(tester.getRect(find.byType(CircleAvatar)).bottom, lessThanOrEqualTo(650));
-      await tester.tap(amministrazione);
+      expect([for (final v in tester.widget<MenuLaterale>(find.byType(MenuLaterale)).voci) v.etichetta], ordine);
+      // le voci che non ci stanno si raggiungono scorrendo il menu (rotella o trascinamento)
+      final elenco = find.descendant(of: find.byType(MenuLaterale), matching: find.byType(Scrollable));
+      await tester.scrollUntilVisible(_nelMenu('Amministrazione'), 40, scrollable: elenco);
+      await tester.ensureVisible(_nelMenu('Amministrazione'));
+      await tester.pumpAndSettle();
+      await tester.tap(_nelMenu('Amministrazione'));
       await tester.pumpAndSettle();
       expect(find.text('Profilo dell\'ente'), findsOneWidget);
+      expect(find.text('Aggiornamenti Normattiva'), findsNothing); // spostati in Archivi
+      // la barra fissa in alto con il nome della macrovoce
+      expect(find.descendant(of: find.byType(Column), matching: find.text('Amministrazione')), findsWidgets);
     });
 
-    testWidgets('finestra larga ma bassa: menu hamburger con tutte le voci', (tester) async {
-      await apri(tester, const Size(1366, 450));
-      expect(find.byType(NavigationRail), findsNothing);
+    testWidgets('Manutenzione ed Energia: lavori in corso; Archivi con gli aggiornamenti Normattiva', (tester) async {
+      await apri(tester, const Size(1400, 1000));
+      final elenco = find.descendant(of: find.byType(MenuLaterale), matching: find.byType(Scrollable));
+      for (final voce in ['Manutenzione', 'Energia']) {
+        await tester.scrollUntilVisible(_nelMenu(voce), 40, scrollable: elenco);
+        await tester.tap(_nelMenu(voce));
+        await tester.pumpAndSettle();
+        expect(find.byType(SegnaleLavoriInCorso), findsOneWidget);
+        expect(find.text('$voce sarà disponibile successivamente.'), findsOneWidget);
+      }
+      await tester.scrollUntilVisible(_nelMenu('Archivi'), 40, scrollable: elenco);
+      await tester.tap(_nelMenu('Archivi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(Tab, 'Aggiornamenti'));
+      await tester.pumpAndSettle();
+      expect(find.text('Il job di aggiornamento non è ancora stato eseguito.'), findsOneWidget);
+    });
+
+    testWidgets('Performance e Ricerche e feedback disattivate per chi non è amministratore', (tester) async {
+      await apri(tester, const Size(1400, 1000),
+          ruoli: ['PERFORMANCE_AMMINISTRATORE', 'ANALISI_RICERCHE', 'ANTICORRUZIONE_RPCT']);
+      final elenco = find.descendant(of: find.byType(MenuLaterale), matching: find.byType(Scrollable));
+      await tester.scrollUntilVisible(_nelMenu('Performance'), 40, scrollable: elenco);
+      expect(_nelMenu('Ricerche e feedback'), findsOneWidget); // visibili...
+      await tester.tap(_nelMenu('Performance'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PerformancePage), findsNothing); // ...ma non si aprono
+      // e non sono tra i moduli della Home
+      expect(find.descendant(of: find.byType(HomePage), matching: find.text('Performance')), findsNothing);
+    });
+
+    testWidgets('tablet: menu a sinistra con le sole icone', (tester) async {
+      await apri(tester, const Size(800, 900));
+      expect(find.byType(MenuLaterale), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byTooltip('Patrimonio'), findsOneWidget);
+    });
+
+    testWidgets('telefono: menu hamburger con tutte le voci', (tester) async {
+      await apri(tester, const Size(390, 800));
+      expect(find.byType(MenuLaterale), findsNothing);
       await tester.tap(find.byIcon(Icons.menu));
       await tester.pumpAndSettle();
       final pannello = find.byType(Drawer);
-      expect(find.descendant(of: pannello, matching: find.text('Ente di prova')), findsOneWidget);
-      // tutte le voci, nell'ordine; in una finestra così bassa il pannello scorre
       final elenco = find.descendant(of: pannello, matching: find.byType(Scrollable));
-      for (final voce in ['Home', 'Atti', 'Trasparenza', 'Anticorruzione', 'Performance', 'Assistente',
-          'Ricerche e feedback', 'Strumenti', 'Amministrazione']) {
+      for (final voce in ordine) {
         await tester.scrollUntilVisible(find.descendant(of: pannello, matching: find.text(voce)), 40, scrollable: elenco);
       }
-      await tester.scrollUntilVisible(find.descendant(of: pannello, matching: find.text('Strumenti')), -40, scrollable: elenco);
-      await tester.tap(find.descendant(of: pannello, matching: find.text('Strumenti')));
+      await tester.tap(find.descendant(of: pannello, matching: find.text('Amministrazione')));
       await tester.pumpAndSettle();
       expect(pannello, findsNothing); // si chiude da solo
-      expect(find.descendant(of: find.byType(AppBar), matching: find.text('Strumenti')), findsOneWidget);
-    });
-
-    testWidgets('tablet: barra in basso con le sole icone', (tester) async {
-      await apri(tester, const Size(800, 900));
-      expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.byIcon(Icons.menu), findsNothing);
-    });
-
-    testWidgets('telefono: menu hamburger al posto della barra in basso', (tester) async {
-      await apri(tester, const Size(390, 800));
-      expect(find.byType(NavigationBar), findsNothing);
-      await tester.tap(find.byIcon(Icons.menu));
-      await tester.pumpAndSettle();
-      expect(find.descendant(of: find.byType(Drawer), matching: find.text('Amministrazione')), findsOneWidget);
+      expect(find.descendant(of: find.byType(AppBar), matching: find.text('Amministrazione')), findsOneWidget);
     });
   });
 }

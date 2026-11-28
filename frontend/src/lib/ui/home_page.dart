@@ -5,6 +5,11 @@ import 'comuni.dart';
 
 /// A cosa serve ogni voce del menu (per le schede "I tuoi moduli").
 const _descrizioni = {
+  'Patrimonio': 'Immobili dell\'azienda: edifici, dati catastali e documenti.',
+  'Contratti': 'Affidamenti diretti, accordi quadro e gare.',
+  'Manutenzione': 'Manutenzione degli immobili e degli impianti (disponibile successivamente).',
+  'Energia': 'Consumi, forniture e contratti dell\'energia (disponibile successivamente).',
+  'Archivi': 'Archivi dei documenti e aggiornamenti delle norme da Normattiva.',
   'Atti': 'Redazione degli atti guidata dai modelli, controllo successivo di regolarità, libreria normativa '
       'e modelli e checklist dell\'ente.',
   'Trasparenza': 'Verifica dei dati pubblicati in Amministrazione Trasparente.',

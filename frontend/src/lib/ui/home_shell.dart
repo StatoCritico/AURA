@@ -7,6 +7,10 @@ import 'package:provider/provider.dart';
 import '../stato/auth_state.dart';
 import 'admin/admin_page.dart';
 import 'anticorruzione/anticorruzione_page.dart';
+import 'archivi/archivi_page.dart';
+import 'contratti/contratti_page.dart';
+import 'lavori_in_corso.dart';
+import 'patrimonio/patrimonio_page.dart';
 import 'performance/performance_page.dart';
 import 'ricerche/ricerche_page.dart';
 import 'assistente/assistente_page.dart';
@@ -18,13 +22,22 @@ import 'strumenti/strumenti_page.dart';
 import 'trasparenza/result_manager.dart';
 import 'trasparenza/trasparenza_page.dart';
 
+/// Una macrovoce del menu principale. [chiave]: nome canonico della voce (COORDINAMENTO_AGENTI.md,
+/// usato anche nella matrice dei permessi dei Gruppi); [attiva]: false = visibile ma non
+/// selezionabile (es. in attesa di verifica), con [motivo] al passaggio del mouse.
 class _Voce {
-  const _Voce(this.etichetta, this.icona, this.pagina);
+  const _Voce(this.chiave, this.etichetta, this.icona, this.pagina, {this.attiva = true, this.motivo});
 
+  final String chiave;
   final String etichetta;
   final IconData icona;
   final Widget pagina;
+  final bool attiva;
+  final String? motivo;
 }
+
+/// Messaggio delle voci disattivate in attesa di verifica (Performance, Ricerche e feedback).
+const _inAttesaDiVerifica = 'Voce disattivata in attesa di verificare se serve (attiva solo per gli amministratori)';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.utente});
@@ -58,6 +71,8 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   Future<void> _seleziona(int i, {String? scheda}) async {
+    final voci = _voci;
+    if (i < 0 || i >= voci.length || !voci[i].attiva) return; // voce disattivata o assente
     if (!await _puoiLasciare()) return;
     setState(() {
       _indice = i;
@@ -85,6 +100,12 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
+  /// Le macrovoci del menu, nell'ordine di AURA: Home, Patrimonio, Contratti, Atti, Assistente,
+  /// Manutenzione, Energia, Archivi, poi le voci di attiPA (Trasparenza, Anticorruzione,
+  /// Performance, Ricerche e feedback, Strumenti, Amministrazione).
+  ///
+  /// TODO(gruppi): quando l'agente amministrazione esporrà i permessi per voce del gruppo
+  /// dell'utente (`mostra` | `usa` | `inattivo`), applicarli qui con le chiavi canoniche.
   List<_Voce> get _voci {
     final u = widget.utente;
     final redazione = u.modulo('redazione'); // redazione e controllo degli atti
@@ -96,25 +117,39 @@ class _HomeShellState extends State<HomeShell> {
     // (questi anche con la sola trasparenza)
     final ricerche = (anticorruzione || trasparenza) && u.isAnalisiRicerche;
     final moduli = [
+      // AURA: le voci dell'Ufficio tecnico, per tutti gli utenti (poi secondo i Gruppi)
+      const _Voce('patrimonio', 'Patrimonio', Icons.location_city_outlined, PatrimonioPage()),
+      const _Voce('contratti', 'Contratti', Icons.handshake_outlined, ContrattiPage()),
       // bozze, libreria normativa, controllo e modelli: schede della stessa voce
       if (redazione && AttiPage.schede(u).isNotEmpty)
-        _Voce('Atti', Icons.description_outlined, AttiPage(utente: u, scheda: _scheda)),
-      if (trasparenza && u.isTrasparenza) const _Voce('Trasparenza', Icons.visibility_outlined, TrasparenzaPage()),
-      if (anticorruzione && u.isAnticorruzione)
-        const _Voce('Anticorruzione', Icons.shield_outlined, AnticorruzionePage()),
-      if (performance && u.isPerformance) const _Voce('Performance', Icons.flag_outlined, PerformancePage()),
+        _Voce('atti', 'Atti', Icons.description_outlined, AttiPage(utente: u, scheda: _scheda)),
       if (assistente)
-        _Voce('Assistente', Icons.chat_outlined, AssistentePage(conversazione: _conversazione)),
-      if (ricerche) const _Voce('Ricerche e feedback', Icons.manage_search, RicerchePage()),
+        _Voce('assistente', 'Assistente', Icons.chat_outlined, AssistentePage(conversazione: _conversazione)),
+      const _Voce('manutenzione', 'Manutenzione', Icons.engineering_outlined, LavoriInCorsoPage(titolo: 'Manutenzione')),
+      const _Voce('energia', 'Energia', Icons.bolt_outlined, LavoriInCorsoPage(titolo: 'Energia')),
+      const _Voce('archivi', 'Archivi', Icons.folder_copy_outlined, ArchiviPage()),
+      if (trasparenza && u.isTrasparenza)
+        const _Voce('trasparenza', 'Trasparenza', Icons.visibility_outlined, TrasparenzaPage()),
+      if (anticorruzione && u.isAnticorruzione)
+        const _Voce('anticorruzione', 'Anticorruzione', Icons.shield_outlined, AnticorruzionePage()),
+      // Performance e Ricerche e feedback: disattivate per tutti tranne gli amministratori, in
+      // attesa di verificare se servono all'Ufficio tecnico
+      if (performance && u.isPerformance)
+        _Voce('performance', 'Performance', Icons.flag_outlined, const PerformancePage(),
+            attiva: u.isAdmin, motivo: _inAttesaDiVerifica),
+      if (ricerche)
+        _Voce('feedback', 'Ricerche e feedback', Icons.manage_search, const RicerchePage(),
+            attiva: u.isAdmin, motivo: _inAttesaDiVerifica),
       // per tutti gli utenti, qualunque modulo abbia l'ente (es. da PDF a documento modificabile)
-      const _Voce('Strumenti', Icons.build_outlined, StrumentiPage()),
-      if (u.isAdmin) const _Voce('Amministrazione', Icons.admin_panel_settings, AdminPage()),
+      const _Voce('strumenti', 'Strumenti', Icons.build_outlined, StrumentiPage()),
+      if (u.isAdmin)
+        const _Voce('amministrazione', 'Amministrazione', Icons.admin_panel_settings_outlined, AdminPage()),
     ];
-    // la pagina iniziale, aperta dopo l'accesso: da lì si va ai moduli
+    // la pagina iniziale, aperta dopo l'accesso: da lì si va ai moduli (solo quelli attivi)
     return [
-      _Voce('Home', Icons.home_outlined, HomePage(
+      _Voce('home', 'Home', Icons.home_outlined, HomePage(
         utente: u,
-        moduli: [for (final m in moduli) (m.etichetta, m.icona)],
+        moduli: [for (final m in moduli) if (m.attiva) (m.etichetta, m.icona)],
         onApri: (etichetta, scheda) =>
             _seleziona(moduli.indexWhere((m) => m.etichetta == etichetta) + 1, scheda: scheda),
       )),
@@ -357,53 +392,40 @@ class _HomeShellState extends State<HomeShell> {
       observers: [_pagine],
       onGenerateRoute: (impostazioni) => MaterialPageRoute(settings: impostazioni, builder: (_) => voci[indice].pagina),
     );
+    // Il frame centrale: in alto la barra fissa con il nome della macrovoce (sotto, le pagine
+    // mettono la loro barra delle schede, anch'essa fissa); scorre solo il contenuto
+    final centrale = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _BarraVoce(voce: voci[indice], ente: widget.utente.ente.nome),
+      const Divider(height: 1),
+      Expanded(child: contenuto),
+    ]);
 
-    if (menu == MenuPrincipale.laterale || menu == MenuPrincipale.lateraleIcone) {
+    if (menu != MenuPrincipale.hamburger) {
       return Scaffold(
-        body: Row(children: [
-          // il logo in alto e il menu utente in basso; le voci ci stanno tutte (altrimenti
-          // menu hamburger, vedi MenuPrincipale)
-          NavigationRail(
-            selectedIndex: indice,
-            onDestinationSelected: _seleziona,
-            labelType: menu == MenuPrincipale.laterale ? NavigationRailLabelType.all : NavigationRailLabelType.none,
-            leadingAtTop: true,
-            trailingAtBottom: true,
-            leading: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Tooltip(message: widget.utente.ente.nome, child: IconaEnte(logo: logo)),
-            ),
-            trailing: Padding(padding: const EdgeInsets.only(bottom: 16), child: menuUtente),
-            destinations: [
-              for (final v in voci)
-                NavigationRailDestination(icon: Tooltip(message: v.etichetta, child: Icon(v.icona)), label: Text(v.etichetta)),
-            ],
+        body: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // sempre verticale a sinistra: logo in alto, macrovoci (scorrono se non ci stanno),
+          // menu utente in basso
+          MenuLaterale(
+            conEtichette: menu == MenuPrincipale.laterale,
+            selezionata: indice,
+            onSeleziona: _seleziona,
+            logo: Tooltip(message: widget.utente.ente.nome, child: IconaEnte(logo: logo)),
+            utente: menuUtente,
+            voci: [for (final v in voci) VoceMenu(v.etichetta, v.icona, attiva: v.attiva, motivo: v.motivo)],
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: contenuto),
+          Expanded(child: centrale),
         ]),
       );
     }
-    final hamburger = menu == MenuPrincipale.hamburger;
+    // schermi molto stretti (telefono): le macrovoci in un pannello laterale a scomparsa
     return Scaffold(
       appBar: AppBar(
-        // con il menu hamburger il logo dell'ente è in cima al pannello delle voci
-        leading: hamburger ? null : Padding(padding: const EdgeInsets.all(10), child: IconaEnte(logo: logo)),
         title: Text(voci[indice].etichetta),
         actions: [menuUtente],
       ),
-      drawer: hamburger ? _pannelloVoci(voci, indice, logo) : null,
+      drawer: _pannelloVoci(voci, indice, logo),
       body: contenuto,
-      bottomNavigationBar: hamburger || voci.length < 2
-          ? null
-          : NavigationBar(
-              labelBehavior: menu == MenuPrincipale.inBasso ? null : NavigationDestinationLabelBehavior.alwaysHide,
-              selectedIndex: indice,
-              onDestinationSelected: _seleziona,
-              destinations: [
-                for (final v in voci) NavigationDestination(icon: Icon(v.icona), label: v.etichetta),
-              ],
-            ),
     );
   }
 
@@ -430,6 +452,8 @@ class _HomeShellState extends State<HomeShell> {
                 ListTile(
                   leading: Icon(v.icona),
                   title: Text(v.etichetta),
+                  subtitle: v.attiva ? null : const Text('Disattivata'),
+                  enabled: v.attiva,
                   selected: i == indice,
                   onTap: () {
                     Scaffold.of(context).closeDrawer();
@@ -442,35 +466,190 @@ class _HomeShellState extends State<HomeShell> {
       );
 }
 
-/// Come si mostra il menu principale, secondo lo spazio: le barre solo se tutte le voci ci
-/// stanno, altrimenti il menu hamburger con tutte le voci (nessuna più importante delle altre).
+/// Come si mostra il menu principale, secondo lo spazio. In AURA è sempre verticale a sinistra
+/// (le macrovoci scorrono se non ci stanno in altezza); solo sugli schermi molto stretti
+/// (telefono) diventa un pannello a scomparsa.
 enum MenuPrincipale {
-  laterale, // barra a sinistra con le etichette (schermi larghi)
+  laterale, // barra a sinistra con icone e nomi
   lateraleIcone, // barra a sinistra con le sole icone (il nome al passaggio del mouse)
-  inBasso, // barra in basso con le etichette (schermi stretti)
-  inBassoIcone, // barra in basso con le sole icone
-  hamburger; // icona nella barra in alto, voci in un pannello laterale
+  hamburger; // icona nella barra in alto, voci in un pannello laterale (schermi molto stretti)
 
-  // misure della NavigationRail con il font Roboto (test di layout in home_shell_test.dart)
-  static const _fissaLaterale = 136.0; // logo dell'ente in alto, menu utente in basso
-  static const _voceConEtichetta = 64.0;
-  static const _voceIcona = 44.0;
-  static const _margine = 8.0;
-  // larghezza per voce nella barra in basso: con il nome, sola icona (sotto: hamburger)
-  static const _larghezzaConEtichetta = 100.0;
-  static const _larghezzaIcona = 64.0;
+  static const larghezzaMinima = 600.0; // sotto: hamburger
+  static const larghezzaEtichette = 900.0; // da qui: icone con i nomi
 
-  static MenuPrincipale scegli(Size misura, int voci) {
-    if (misura.width >= 900) {
-      final disponibile = misura.height - _fissaLaterale - _margine;
-      if (voci * _voceConEtichetta <= disponibile) return laterale;
-      if (voci * _voceIcona <= disponibile) return lateraleIcone;
-      return hamburger;
-    }
-    final perVoce = misura.width / voci;
-    if (perVoce >= _larghezzaConEtichetta && misura.width >= 700) return inBasso;
-    if (perVoce >= _larghezzaIcona) return inBassoIcone;
-    return hamburger;
+  static MenuPrincipale scegli(Size misura, [int voci = 0]) {
+    if (misura.width < larghezzaMinima) return hamburger;
+    if (misura.width < larghezzaEtichette) return lateraleIcone;
+    return laterale;
+  }
+}
+
+/// Una macrovoce del [MenuLaterale].
+class VoceMenu {
+  const VoceMenu(this.etichetta, this.icona, {this.attiva = true, this.motivo});
+
+  final String etichetta;
+  final IconData icona;
+  final bool attiva;
+  final String? motivo; // perché è disattivata
+}
+
+/// Menu principale verticale a sinistra: logo in alto, le macrovoci (scorrono con la rotella o
+/// il trascinamento se non ci stanno in altezza) e il menu utente in basso, sempre visibili.
+/// Nello stile della NavigationRail di Material 3 (indicatore a pillola sull'icona).
+class MenuLaterale extends StatelessWidget {
+  const MenuLaterale({
+    super.key,
+    required this.voci,
+    required this.selezionata,
+    required this.onSeleziona,
+    required this.logo,
+    required this.utente,
+    this.conEtichette = true,
+  });
+
+  final List<VoceMenu> voci;
+  final int selezionata;
+  final ValueChanged<int> onSeleziona;
+  final Widget logo;
+  final Widget utente;
+  final bool conEtichette;
+
+  @override
+  Widget build(BuildContext context) {
+    final colori = Theme.of(context).colorScheme;
+    return Material(
+      color: colori.surface,
+      child: SizedBox(
+        width: conEtichette ? 96 : 72,
+        child: Column(children: [
+          Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: logo),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              children: [
+                for (final (i, v) in voci.indexed)
+                  _VoceLaterale(
+                    voce: v,
+                    selezionata: i == selezionata,
+                    conEtichetta: conEtichette,
+                    onTap: v.attiva ? () => onSeleziona(i) : null,
+                  ),
+              ],
+            ),
+          ),
+          Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: utente),
+        ]),
+      ),
+    );
+  }
+}
+
+class _VoceLaterale extends StatelessWidget {
+  const _VoceLaterale({required this.voce, required this.selezionata, required this.conEtichetta, this.onTap});
+
+  final VoceMenu voce;
+  final bool selezionata;
+  final bool conEtichetta;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final colori = tema.colorScheme;
+    final attiva = onTap != null;
+    final colore = !attiva
+        ? colori.onSurface.withValues(alpha: 0.38)
+        : selezionata
+            ? colori.onSecondaryContainer
+            : colori.onSurfaceVariant;
+    final icona = AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      width: 56,
+      height: 32,
+      decoration: BoxDecoration(
+        color: selezionata ? colori.secondaryContainer : Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Icon(voce.icona, color: colore),
+    );
+    return Semantics(
+      button: true,
+      selected: selezionata,
+      enabled: attiva,
+      label: voce.etichetta,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: attiva ? voce.etichetta : '${voce.etichetta}: ${voce.motivo ?? 'voce disattivata'}',
+        waitDuration: conEtichetta ? const Duration(milliseconds: 800) : Duration.zero,
+        child: InkWell(
+          onTap: onTap,
+          mouseCursor: attiva ? SystemMouseCursors.click : SystemMouseCursors.forbidden,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: conEtichetta ? 6 : 8, horizontal: 4),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              icona,
+              if (conEtichetta) ...[
+                const SizedBox(height: 4),
+                Text(
+                  voce.etichetta,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: tema.textTheme.labelMedium?.copyWith(
+                    color: !attiva
+                        ? colore
+                        : selezionata
+                            ? colori.onSurface
+                            : colori.onSurfaceVariant,
+                    fontWeight: selezionata ? FontWeight.w600 : null,
+                  ),
+                ),
+              ],
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Barra fissa in alto nel frame centrale: icona e nome della macrovoce aperta, a destra il
+/// nome dell'ente. Non scorre con il contenuto.
+class _BarraVoce extends StatelessWidget {
+  const _BarraVoce({required this.voce, required this.ente});
+
+  final _Voce voce;
+  final String ente;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Material(
+      color: tema.colorScheme.surfaceContainerLow,
+      child: SizedBox(
+        height: 44,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(children: [
+            Icon(voce.icona, size: 20, color: tema.colorScheme.primary),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(voce.etichetta, style: tema.textTheme.titleMedium, overflow: TextOverflow.ellipsis),
+            ),
+            const Spacer(),
+            Flexible(
+              child: Text(
+                ente,
+                style: tema.textTheme.bodySmall?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 }
 
