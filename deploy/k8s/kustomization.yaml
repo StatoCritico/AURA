@@ -39,6 +39,8 @@ configMapGenerator:
       - sql/0013_procedimento_adattato.sql
       - sql/0014_procedimenti_standard.sql
       - sql/0015_strumenti_lavori.sql
+      - sql/0020_gruppi_aura.sql
+      - sql/0021_percorsi_aura.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

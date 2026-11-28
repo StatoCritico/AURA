@@ -1,4 +1,10 @@
-"""Accesso: utenti locali o Active Directory dell'ente del dominio, sessione in cookie.
+"""Accesso: utenti locali, Active Directory o Keycloak (AURA) dell'ente del dominio,
+sessione in cookie.
+
+AURA: chi accede la prima volta con Active Directory o Keycloak viene creato e messo nel
+gruppo Visitatori; i ruoli interni derivano dal gruppo (common/gruppi.py), assegnato in
+Amministrazione -> Utenti. Lo stesso utente può entrare sia con AD sia con Keycloak (stesso
+nome utente).
 
 L'ente si ricava dal dominio della richiesta solo qui (e per la configurazione pubblica):
 dopo l'accesso è scritto nel token. Da un dominio che non è di un ente non si accede.
@@ -10,14 +16,19 @@ from datetime import datetime, timedelta
 from http import HTTPStatus
 from typing import Literal
 
-from flask import Blueprint, g, jsonify, make_response, request
+from urllib.parse import quote
+
+from flask import Blueprint, g, jsonify, make_response, redirect, request
 from ldap3.core.exceptions import LDAPException
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import DateTime, func, select
 
 from auth import password as pw
-from auth.ldap import ConfigLdap, ruoli_da_gruppi
-from auth.token import COOKIE, crea_token
+import jwt
+
+from auth.ldap import ConfigLdap
+from auth.oidc import ClienteOidc, ConfigOidc, ErroreOidc, nuova_richiesta, utente_da_claims
+from auth.token import ALGORITMO, COOKIE, crea_token
 from deps import (
     audit,
     autenticato,
@@ -30,7 +41,9 @@ from deps import (
 )
 from schemas import UtenteOut
 from web import ErroreApi, corpo, nessun_contenuto
-from common.models import AuditLog, Ente, OrigineUtente, Struttura, User
+from common import gruppi as G
+from common.cifratura import ErroreCifratura, decifra
+from common.models import AuditLog, Ente, OrigineUtente, Ruolo, Struttura, User
 
 log = logging.getLogger("atti_api.auth")
 
@@ -47,19 +60,48 @@ def config_ldap(ente: Ente | None) -> ConfigLdap | None:
         return None
 
 
+def config_oidc(ente: Ente | None) -> ConfigOidc | None:
+    """Keycloak dell'ente (Amministrazione -> Accesso) o, se non configurato, quello
+    dell'installazione (KEYCLOAK_*). oidc_json = {"disattivato": true} lo spegne per l'ente."""
+    if ente is None:
+        return None
+    o = ente.oidc_json or {}
+    if o.get("disattivato"):
+        return None
+    if o.get("issuer") and o.get("client_id"):
+        segreto = None
+        if o.get("client_secret_cifrato"):
+            try:
+                segreto = decifra(o["client_secret_cifrato"], impostazioni().chiave_cifratura, "Il segreto di Keycloak")
+            except ErroreCifratura:
+                log.error("Segreto di Keycloak dell'ente %s non decifrabile", ente.codice)
+                return None
+        return ConfigOidc(issuer=o["issuer"].rstrip("/"), client_id=o["client_id"], client_secret=segreto,
+                          scope=o.get("scope") or "openid profile email", etichetta=o.get("etichetta") or "Keycloak")  # fmt: skip
+    s = impostazioni()
+    if s.keycloak_issuer and s.keycloak_client_id:
+        return ConfigOidc(issuer=s.keycloak_issuer.rstrip("/"), client_id=s.keycloak_client_id,
+                          client_secret=s.keycloak_client_secret or None, scope=s.keycloak_scope)  # fmt: skip
+    return None
+
+
 @bp.get("/ente")
 async def ente_pubblico():
     """Ente del dominio e modi di accesso, per la pagina di login (senza autenticazione)."""
     ente = await ente_richiesta()
     if ente is None:
-        return {"ente": None, "dominio": dominio_richiesta(), "accesso_locale": False, "accesso_ldap": False}
+        return {"ente": None, "dominio": dominio_richiesta(), "accesso_locale": False, "accesso_ldap": False,
+                "accesso_keycloak": False}  # fmt: skip
     ldap = config_ldap(ente)
+    oidc = config_oidc(ente)
     return {
         "ente": {"codice": ente.codice, "nome": ente.nome, "assistenza": ente.assistenza},
         "dominio": dominio_richiesta(),
         "accesso_locale": ente.accesso_locale,
         "accesso_ldap": ldap is not None,
         "dominio_ldap": ldap.dominio if ldap else None,
+        "accesso_keycloak": oidc is not None,
+        "etichetta_keycloak": oidc.etichetta if oidc else None,
     }
 
 
@@ -112,29 +154,35 @@ async def _login_ldap(sessione, ente: Ente, config: ConfigLdap, dati: LoginIn) -
         ) from e
     if utente_ad is None:
         return None
-    ruoli = ruoli_da_gruppi(utente_ad.gruppi, config.gruppi)
-    if not ruoli:
-        log.warning(
-            "Accesso negato a %s (%s): nessuno dei gruppi AD configurati", utente_ad.username, ente.codice
-        )
-        raise ErroreApi(HTTPStatus.FORBIDDEN, "Utente non abilitato all'uso dell'applicazione")
-    # Provisioning just-in-time: anagrafica e ruoli aggiornati a ogni accesso
-    user = await sessione.scalar(
-        select(User).where(User.ente_id == ente.id, User.username == utente_ad.username)
-    )
+    return await _utente_esterno(
+        sessione, ente, OrigineUtente.LDAP, utente_ad.username, utente_ad.nome_completo, utente_ad.email,
+        utente_ad.ufficio,
+    )  # fmt: skip
+
+
+async def _utente_esterno(sessione, ente: Ente, origine: str, username: str, nome: str | None,
+                          email: str | None, ufficio: str | None = None) -> User:  # fmt: skip
+    """Provisioning just-in-time (Active Directory o Keycloak): l'utente nuovo va in
+    Visitatori; anagrafica aggiornata a ogni accesso, ruoli riallineati al gruppo."""
+    user = await sessione.scalar(select(User).where(User.ente_id == ente.id, User.username == username))
     if user is None:
-        user = User(ente_id=ente.id, username=utente_ad.username, origine=OrigineUtente.LDAP)
+        user = User(ente_id=ente.id, username=username, origine=origine, ruoli=[])
         sessione.add(user)
-    elif user.origine != OrigineUtente.LDAP:
-        log.warning("%s esiste come utente locale dell'ente %s", utente_ad.username, ente.codice)
+        await G.nuovo_utente_esterno(sessione, user)
+        log.info("Nuovo utente %s (%s, %s) in Visitatori", username, origine, ente.codice)
+    elif user.origine == OrigineUtente.LOCALE:
+        log.warning("%s esiste come utente locale dell'ente %s", username, ente.codice)
         raise ErroreApi(HTTPStatus.CONFLICT, "Esiste già un utente locale con questo nome")
     elif not user.attivo:
         raise ErroreApi(HTTPStatus.FORBIDDEN, "Utente disattivato")
-    user.nome_completo = utente_ad.nome_completo
-    user.email = utente_ad.email
-    if utente_ad.ufficio:  # senza Reparto in Active Directory resta quello indicato nel profilo
-        user.ufficio = utente_ad.ufficio
-    user.ruoli = ruoli
+    else:
+        await G.allinea_ruoli(sessione, user)
+    if nome:
+        user.nome_completo = nome
+    if email:
+        user.email = email
+    if ufficio:  # senza Reparto in Active Directory resta quello indicato nel profilo
+        user.ufficio = ufficio
     return user
 
 
@@ -157,14 +205,24 @@ async def _login_locale(sessione, ente: Ente, dati: LoginIn) -> User | None:
         raise ErroreApi(HTTPStatus.FORBIDDEN, "Utente disattivato")
     if da_rigenerare:  # hash ereditato (Werkzeug o bcrypt): si porta al formato attuale
         user.password_hash = pw.calcola(dati.password)
+    await G.allinea_ruoli(sessione, user)
     return user
 
 
-def dati_utente(user: User, ente: Ente) -> dict:
-    """Utente con l'ente su cui lavora e i moduli abilitati (per il menu dell'app)."""
+async def dati_utente(user: User, ente: Ente) -> dict:
+    """Utente con l'ente su cui lavora, i moduli abilitati, il gruppo AURA e il permesso di
+    ogni voce del menu principale (`voci`: chiave -> usa | mostra | inattivo)."""
+    sessione = db()
+    gruppo, voci = await G.voci_utente(sessione, user)
+    if sessione.new:  # gruppi predefiniti appena creati per l'ente
+        await sessione.commit()
+    if Ruolo.ADMIN in (user.ruoli or []):
+        voci = {v: G.USA for v in G.VOCI}
     return {
         **UtenteOut.model_validate(user).model_dump(mode="json"),
         "cambio_password": user.cambio_password,
+        "gruppo": {"id": gruppo.id, "codice": gruppo.codice, "nome": gruppo.nome},
+        "voci": voci,
         "ente": {
             "id": ente.id,
             "codice": ente.codice,
@@ -176,11 +234,9 @@ def dati_utente(user: User, ente: Ente) -> dict:
     }
 
 
-def _risposta_con_sessione(user: User, ente: Ente, stato=HTTPStatus.OK):
+def _imposta_sessione(risposta, user: User, token: str | None = None) -> None:
     settings = impostazioni()
-    token = crea_token(user, settings)
-    risposta = jsonify(token=token, scadenza_minuti=settings.jwt_scadenza_minuti, utente=dati_utente(user, ente))
-    risposta.status_code = stato
+    token = token or crea_token(user, settings)
     risposta.set_cookie(
         COOKIE,
         token,
@@ -190,6 +246,14 @@ def _risposta_con_sessione(user: User, ente: Ente, stato=HTTPStatus.OK):
         samesite="Strict",
         path="/api",
     )
+
+
+async def _risposta_con_sessione(user: User, ente: Ente, stato=HTTPStatus.OK):
+    settings = impostazioni()
+    token = crea_token(user, settings)
+    risposta = jsonify(token=token, scadenza_minuti=settings.jwt_scadenza_minuti, utente=await dati_utente(user, ente))
+    risposta.status_code = stato
+    _imposta_sessione(risposta, user, token)
     return risposta
 
 
@@ -221,7 +285,7 @@ async def login():
     audit(sessione, user, "utente", user.id, "LOGIN", {"modo": "ldap" if usa_ldap else "locale"})
     await sessione.commit()
     log.info("Accesso di %s (%s) con ruoli %s", user.username, ente.codice, ", ".join(user.ruoli or []))
-    return _risposta_con_sessione(user, ente)
+    return await _risposta_con_sessione(user, ente)
 
 
 @bp.post("/logout")
@@ -231,10 +295,100 @@ def logout():
     return risposta
 
 
+# --- Keycloak (OpenID Connect) ---------------------------------------------------------
+
+COOKIE_OIDC = "aura_oidc"
+_PERCORSO_OIDC = "/api/v1/auth/oidc"
+_DURATA_OIDC = 600  # secondi per completare il login su Keycloak
+
+
+def _redirect_uri() -> str:
+    """Indirizzo di ritorno registrato nel client di Keycloak: dominio della richiesta (dopo
+    X-Forwarded-* dell'Ingress), così ogni ente usa il proprio."""
+    return f"{request.scheme}://{request.host}{_PERCORSO_OIDC}/callback"
+
+
+def _torna_all_app(errore: str | None = None):
+    """Rimanda il browser all'app; con un errore, la pagina di login lo mostra."""
+    destinazione = "/" if errore is None else f"/?accesso_errore={quote(errore)}"
+    risposta = redirect(destinazione, code=HTTPStatus.FOUND)
+    risposta.delete_cookie(COOKIE_OIDC, path=_PERCORSO_OIDC)
+    return risposta
+
+
+@bp.get("/oidc/inizia")
+async def oidc_inizia():
+    """Avvia l'accesso con Keycloak: rimanda alla pagina di login del realm (PKCE S256)."""
+    ente = await ente_richiesta()
+    config = config_oidc(ente)
+    if config is None:
+        return _torna_all_app("Accesso con Keycloak non configurato per questo ente")
+    richiesta = nuova_richiesta()
+    try:
+        url = await ClienteOidc(risorse().oidc_http, config).url_autorizzazione(_redirect_uri(), richiesta)
+    except ErroreOidc as e:
+        log.warning("Keycloak non disponibile per %s: %s", ente.codice, e)
+        return _torna_all_app(str(e))
+    settings = impostazioni()
+    stato = jwt.encode(
+        {**richiesta, "ente": ente.id, "exp": datetime.now().astimezone() + timedelta(seconds=_DURATA_OIDC)},
+        settings.jwt_secret, algorithm=ALGORITMO,
+    )  # fmt: skip
+    risposta = redirect(url, code=HTTPStatus.FOUND)
+    # Lax: il cookie deve tornare con il redirect da Keycloak (navigazione da un altro sito)
+    risposta.set_cookie(COOKIE_OIDC, stato, max_age=_DURATA_OIDC, httponly=True, secure=settings.cookie_secure,
+                        samesite="Lax", path=_PERCORSO_OIDC)  # fmt: skip
+    return risposta
+
+
+@bp.get("/oidc/callback")
+async def oidc_callback():
+    """Ritorno da Keycloak: verifica, scambio del codice, utente, sessione, ritorno all'app."""
+    settings = impostazioni()
+    ente = await ente_richiesta()
+    if ente is None:
+        return _torna_all_app("Questo indirizzo non è associato a un ente")
+    if request.args.get("error"):
+        motivo = request.args.get("error_description") or request.args.get("error")
+        return _torna_all_app(f"Accesso con Keycloak non riuscito: {motivo}")
+    try:
+        stato = jwt.decode(request.cookies.get(COOKIE_OIDC, ""), settings.jwt_secret, algorithms=[ALGORITMO])
+    except jwt.PyJWTError:
+        return _torna_all_app("Accesso scaduto o non valido: riprova")
+    if stato.get("ente") != ente.id or stato.get("state") != request.args.get("state") or not request.args.get("code"):
+        return _torna_all_app("Accesso non valido (state diverso): riprova")
+    config = config_oidc(ente)
+    if config is None:
+        return _torna_all_app("Accesso con Keycloak non configurato per questo ente")
+    cliente = ClienteOidc(risorse().oidc_http, config)
+    try:
+        token = await cliente.scambia_codice(request.args["code"], _redirect_uri(), stato["verifier"])
+        claims = await cliente.valida_id_token(token["id_token"], stato["nonce"])
+        claims = {**await cliente.userinfo(token.get("access_token", "")), **claims}
+        dati = utente_da_claims(claims)
+    except ErroreOidc as e:
+        log.warning("Accesso con Keycloak non riuscito (%s): %s", ente.codice, e)
+        return _torna_all_app(str(e))
+    sessione = db()
+    try:
+        user = await _utente_esterno(sessione, ente, OrigineUtente.OIDC, dati.username, dati.nome_completo, dati.email)
+    except ErroreApi as e:
+        await sessione.rollback()
+        return _torna_all_app(e.detail)
+    user.ultimo_accesso = datetime.now()
+    await sessione.flush()
+    audit(sessione, user, "utente", user.id, "LOGIN", {"modo": "keycloak"})
+    await sessione.commit()
+    log.info("Accesso di %s (%s) con Keycloak, gruppo %s", user.username, ente.codice, user.gruppo_id)
+    risposta = _torna_all_app()
+    _imposta_sessione(risposta, user)
+    return risposta
+
+
 @bp.get("/me")
 @autenticato(modulo=None)
 async def me():
-    return dati_utente(utente(), g.ente)
+    return await dati_utente(utente(), g.ente)
 
 
 class ProfiloIn(BaseModel):
@@ -267,7 +421,7 @@ async def profilo():
         {"ufficio": user.ufficio, "decreto_incarico": user.decreto_incarico, "struttura_id": user.struttura_id},
     )  # fmt: skip
     await sessione.commit()
-    return dati_utente(user, g.ente)
+    return await dati_utente(user, g.ente)
 
 
 class PasswordIn(BaseModel):
@@ -297,4 +451,4 @@ async def cambia_password():
     user.token_version = (user.token_version or 0) + 1
     audit(sessione, user, "utente", user.id, "PASSWORD")
     await sessione.commit()
-    return _risposta_con_sessione(user, g.ente)
+    return await _risposta_con_sessione(user, g.ente)

@@ -123,6 +123,17 @@ class Settings(BaseSettings):
     password_iniziale: str = ""
     # Tentativi di accesso falliti tollerati per utente e indirizzo nella finestra (minuti)
     login_tentativi: int = 5
+    # AURA: accesso con Keycloak (OpenID Connect, authorization code + PKCE). Valgono per gli
+    # enti che non hanno una configurazione propria (Amministrazione -> Accesso). L'issuer è
+    # l'indirizzo del realm, es. https://sso.auslromagna.it/realms/aziendale; il segreto del
+    # client va nel Secret. Vuoti = accesso con Keycloak non disponibile.
+    keycloak_issuer: str = ""
+    keycloak_client_id: str = ""
+    keycloak_client_secret: str = ""
+    keycloak_scope: str = "openid profile email"
+    # certificato della CA del server Keycloak (file PEM), se non è tra quelle di sistema
+    keycloak_ca_file: str | None = None
+    keycloak_timeout: float = 10.0
     login_finestra_minuti: int = 15
 
     # Nessun segreto predefinito: l'API non parte senza JWT_SECRET
