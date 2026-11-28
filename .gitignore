@@ -42,3 +42,6 @@ frontend/**/.flutter-plugins*
 .vscode/
 .DS_Store
 wt/
+
+# credenziali del servizio visure (SISTER/SPID): solo sul server
+deploy/visura/visura.env

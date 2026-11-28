@@ -38,6 +38,10 @@ x-comune: &comune
     EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
     LOG_LEVEL: ${LOG_LEVEL:-INFO}
     LOG_SQL: ${LOG_SQL:-false}
+    # servizio visure catastali (profilo "visure", common/visure.py): la chiave è la API_KEY
+    # di deploy/visura/visura.env; le credenziali SISTER stanno solo lì
+    VISURA_URL: ${VISURA_URL:-http://visura:8000}
+    VISURA_API_KEY: ${VISURA_API_KEY:-}
   extra_hosts:
     - "host.docker.internal:host-gateway"
 
@@ -160,7 +164,43 @@ services:
     depends_on:
       mysql: { condition: service_healthy }
 
+  # Visure catastali da SISTER (facoltativo): vendor/visura-api (zornade, AGPL-3.0-only).
+  #   cp deploy/visura/visura.env.example deploy/visura/visura.env   # e compilare sul server
+  #   docker compose --profile visure up -d visura
+  # Nessuna porta pubblicata: lo raggiungono api e worker sulla rete interna (http://visura:8000)
+  visura:
+    container_name: aura-visura
+    build: { context: ./vendor/visura-api }
+    profiles: [visure]
+    env_file:
+      - path: ./deploy/visura/visura.env
+        required: false
+    environment:
+      PYTHONUNBUFFERED: "1"
+      DISPLAY: ":99"
+    volumes:
+      - visura-log:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health',timeout=5).status==200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  # Server MCP Normattiva di AURA (facoltativo, mcp-normattiva/): Streamable HTTP su /mcp.
+  #   docker compose --profile mcp up -d mcp-normattiva
+  # Porta solo su localhost dell'host, senza autenticazione: non esporla fuori dalla rete interna
+  mcp-normattiva:
+    container_name: aura-mcp-normattiva
+    build: { context: ., dockerfile: mcp-normattiva/Dockerfile }
+    profiles: [mcp]
+    ports: ["127.0.0.1:8010:8010"]
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
 volumes:
+  visura-log:  # log del servizio visure (con LOG_PAGES=1 anche le pagine di SISTER: dati personali)
   mysql:
   rabbitmq:
   archivio:  # file originali degli atti e caricati per la trasparenza (API, converter, worker)
