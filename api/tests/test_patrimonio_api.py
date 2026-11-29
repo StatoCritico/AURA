@@ -148,8 +148,9 @@ class PatrimonioApi(_Base):
         # sottomenu delle sedi (mappatura su tipo, possesso, dismessa)
         immobili = self._get(c, "/sedi", **{"f.tipo": "edificio", "f.dismessa": "0"})
         self.assertEqual(sorted(x["codice"] for x in immobili["righe"]), ["1RAU", "1RAV", "1RAZ", "2FBR", "4CCE"])
-        reddito = self._get(c, "/sedi", **{"f.tipo": "edificio", "f.dismessa": "0", "f.possesso": "proprieta"})
-        self.assertEqual(sorted(x["codice"] for x in reddito["righe"]), ["1RAV", "2FBR"])
+        # immobili da reddito: campo apposito sedi.da_reddito (v10, 29/11/2026)
+        reddito = self._get(c, "/sedi", **{"f.da_reddito": "1"})
+        self.assertEqual([x["codice"] for x in reddito["righe"]], ["5TPR"])
         self.assertEqual([x["codice"] for x in self._get(c, "/sedi", **{"f.tipo": "terreno"})["righe"]], ["5TPR"])
         dismessi = self._get(c, "/sedi", **{"f.tipo": "edificio", "f.dismessa": "1"})
         self.assertEqual([x["codice"] for x in dismessi["righe"]], ["6RAB"])
@@ -311,6 +312,9 @@ class PatrimonioV7(_Base):
         r = c.put(f"{P}/sedi/9", base_url=ENTE, json={"note": "prova v7"})
         self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
         self.assertEqual(len(self._get(c, "/sedi", **{"f.tipo": "edificio"})["righe"]), 6)
+        # prima della v10 il sottomenu Immobili da reddito è vuoto, senza errore
+        self.assertEqual(self._get(c, "/sedi", **{"f.da_reddito": "1"})["righe"], [])
+        self.assertNotIn("da_reddito", colonne)
 
 
 if __name__ == "__main__":

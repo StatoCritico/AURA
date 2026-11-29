@@ -99,7 +99,9 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(_nelMenu('Atti')); // prima scheda: la libreria normativa
+    await tester.tap(_nelMenu('Atti')); // AURA: la prima scheda è Fasi, si apre la libreria normativa
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(Tab, 'Libreria normativa'));
     await tester.pumpAndSettle();
     var richieste = 0;
     Navigator.of(tester.element(find.byType(LibreriaPage))).push(MaterialPageRoute(
@@ -286,7 +288,17 @@ void main() {
       addTearDown(tester.view.reset);
       final api = ApiClient(
         'http://api.test',
-        client: MockClient((r) async => http.Response(jsonEncode([]), 200, headers: {'content-type': 'application/json'})),
+        client: MockClient((r) async => http.Response(
+            jsonEncode(r.url.path == '/api/v1/archivi/fonti'
+                ? {
+                    'fonti': [
+                      {'id': 'normattiva', 'codice': 'normattiva', 'nome': 'Normattiva', 'pianificazione': 'ogni notte'}
+                    ],
+                    'tipi': {'NORMATTIVA': 'Normattiva'},
+                  }
+                : []),
+            200,
+            headers: {'content-type': 'application/json'})),
       );
       final utente = Utente.daJson(utenteCon(ruoli));
       final auth = AuthState(api)
@@ -342,7 +354,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(Tab, 'Aggiornamenti'));
       await tester.pumpAndSettle();
-      expect(find.text('Il job di aggiornamento non è ancora stato eseguito.'), findsOneWidget);
+      // fonti degli aggiornamenti (Normattiva), mai aggiornate
+      expect(find.text('Normattiva'), findsWidgets);
+      expect(find.text('Mai aggiornata.'), findsOneWidget);
     });
 
     testWidgets('Performance e Ricerche e feedback disattivate per chi non è amministratore', (tester) async {

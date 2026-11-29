@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS visure (
     UNIQUE KEY uq_visure_impronta (ente_id, impronta),
     FOREIGN KEY (ente_id) REFERENCES enti(id) ON DELETE CASCADE,
     FOREIGN KEY (utente_id) REFERENCES users(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;  -- set di caratteri del database, come 0001_schema.sql (chiavi esterne su enti e users)
 
 CREATE TABLE IF NOT EXISTS catasto_visure (
     id                  INT AUTO_INCREMENT PRIMARY KEY,
@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS catasto_visure (
     KEY ix_catasto_visure_catasto (catasto_id),
     FOREIGN KEY (ente_id) REFERENCES enti(id) ON DELETE CASCADE,
     FOREIGN KEY (visura_id) REFERENCES visure(id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB;  -- set di caratteri del database, come 0001_schema.sql (chiavi esterne su enti e users)
 
 -- Verifica
 SHOW TABLES LIKE 'visure';

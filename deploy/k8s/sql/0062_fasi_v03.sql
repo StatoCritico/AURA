@@ -53,7 +53,7 @@ JOIN (
     UNION ALL SELECT '97', 'ConsegnaFinale', 970, 'Consegna finale all\'impresa di manutenzione: verbale, istruzioni, schede e documenti per la manutenzione'
     UNION ALL SELECT '98', 'Revoca', 980, 'Revoca o annullamento della procedura'
     UNION ALL SELECT '99', 'Archivio', 990, 'Versioni superate, materiale obsoleto'
-) f
+) f ON TRUE  -- tutte le fasi per ogni ente (senza ON, MySQL leggerebbe «ON DUPLICATE» come condizione)
 ON DUPLICATE KEY UPDATE nome = f.nome, nome_sottocartella = CONCAT(f.codice, '_', f.nome),
     descrizione = f.descrizione, ordine = f.ordine, attiva = 1, provvisoria = 0;
 

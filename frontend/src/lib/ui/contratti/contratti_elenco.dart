@@ -49,7 +49,7 @@ List<ColonnaTabella> colonneContratti(Map<String, dynamic> rif, {bool modificabi
     ColonnaTabella('determina_data', 'Determina del', tipo: TipoColonna.data, larghezza: 120, modificabile: m),
     ColonnaTabella('data_inizio', 'Inizio', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
     ColonnaTabella('data_fine', 'Fine', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
-    ColonnaTabella('codice_appalti_aura_id', 'Codice appalti (CCNN)', tipo: TipoColonna.scelta, larghezza: 140,
+    ColonnaTabella('codice_appalti_aura_id', 'Codice appalti', tipo: TipoColonna.scelta, larghezza: 140,
         modificabile: m,
         scelte: [for (final c in _lista(rif, 'codici')) (c['id'] as Object?, '${c['ccnn']} – ${c['denominazione']}')],
         testo: (r) => '${r['ccnn'] ?? ''}'),

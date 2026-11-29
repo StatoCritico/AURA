@@ -1,5 +1,5 @@
 """AURA - Atti via HTTP: fasi (cartelle v03, CRUD dell'amministratore, sola lettura per gli
-altri), contratti della tabella reale di NocoBase e codici degli appalti (CCNN) di AURA, codice
+altri), contratti della tabella reale di NocoBase e codici degli appalti (tabella unica di NocoBase), codice
 vigente o assegnato al contratto alla nascita, "I miei atti" con filtro per contratto, atto
 libero con cartella scelta, salvataggio del documento in
 <radice CONTRATTI>/<percorso_cartella del contratto>/<NN_Fase>.
@@ -30,7 +30,7 @@ from common import atti_aura as aa  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, Modulo, Ruolo, User  # noqa: E402
 from common.pacchetti import da_cartella, importa, leggi_pacchetto  # noqa: E402
-from common.contratti.modelli import CodiceAppalti, ContrattoAura  # noqa: E402
+from common.nocobase.modelli import CodiceAppalti  # noqa: E402
 from common.nocobase import prova  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
@@ -68,13 +68,13 @@ class AttiAuraApi(unittest.TestCase):
                 await importa(db, ente.id, leggi_pacchetto(da_cartella(RADICE / "pacchetto")))
                 await importa(db, ente.id, leggi_pacchetto(da_cartella(RADICE / "pacchetto" / "aura")))
                 db.add_all([
-                    CodiceAppalti(id=50, ccnn="CC01", denominazione="D.Lgs. 50/2016",
+                    CodiceAppalti(id=50, ccnn="D50", denominazione="D.Lgs. 50/2016",
                                   vigenza_inizio=date(2016, 4, 19), vigenza_fine=date(2023, 6, 30)),
-                    CodiceAppalti(id=36, ccnn="CC05", denominazione="D.Lgs. 36/2023", vigenza_inizio=date(2023, 7, 1)),
+                    CodiceAppalti(id=36, ccnn="D36", denominazione="D.Lgs. 36/2023", vigenza_inizio=date(2023, 7, 1)),
                 ])
                 await db.flush()
-                # 23I34: CCNN assegnato alla nascita (dati di AURA)
-                db.add(ContrattoAura(ente_id=ente.id, contratto_id=4, codice_appalti_id=50))
+                # 23I34: codice degli appalti assegnato alla nascita (contratti.codice_appalti_id di NocoBase)
+                await db.execute(text("UPDATE contratti SET codice_appalti_id = 50 WHERE id = 4"))
                 db.add(Ente(codice="altro", nome="Altro", moduli_json=[], dati_json={}))
                 await db.commit()
             await motore.dispose()
@@ -113,7 +113,7 @@ class AttiAuraApi(unittest.TestCase):
         tecnico = self._client("tecnico")
         fasi = self._ok(tecnico.get("/api/v1/fasi"))
         self.assertEqual([f["codice"] for f in fasi][:3], ["01", "02", "03"])
-        self.assertEqual(len(fasi), 37)
+        self.assertEqual(len(fasi), 39)
         self.assertFalse(any(f["provvisoria"] for f in fasi))
         self.assertEqual(fasi[0]["nome_sottocartella"], "01_Istruttoria")
         self.assertEqual(self._fase(tecnico, "09")["nome_sottocartella"], "09_Atto")
@@ -248,10 +248,19 @@ class FunzioniAtti(unittest.TestCase):
         self.assertEqual(aa.codice_vigente(elenco, date(2010, 1, 1))["nome"], "D.Lgs. 163/2006")
 
     def test_fasi_sql_allineate(self):
-        sql = (RADICE / "deploy" / "k8s" / "sql" / "0060_fasi.sql").read_text(encoding="utf-8")
-        for codice, nome, descrizione in aa.FASI_PROVVISORIE:
+        sql = (RADICE / "deploy" / "k8s" / "sql" / "0063_fasi_v04.sql").read_text(encoding="utf-8")
+        for codice, nome, descrizione in aa.FASI_V04:
             self.assertIn(f"'{nome}'", sql)
             self.assertIn(descrizione.replace("'", "\\'"), sql)
+
+    def test_cartelle_regole_v04(self):
+        self.assertEqual(aa.cartella_derivata("25L07", "DV", "CaldaiaRiccione"), "25/L/25L07_DV_CaldaiaRiccione")
+        self.assertEqual(aa.cartella_derivata("AQ03", "XX", "Opere"), "AQ03_Opere")
+        self.assertEqual(aa.cartella_derivata("AQ03CA08", "XX", "Blocco4Aule", "AQ03_Opere"),
+                         "AQ03_Opere/AQ03CA08_Blocco4Aule")
+        self.assertIsNone(aa.cartella_derivata("AQ03CA08", "XX", "Blocco4Aule"))
+        self.assertEqual(aa.relativa_contratti(r"T:\Tecniche\AttivTecniche\CONTRATTI\AQ03_Opere\AQ03CA08_B"),
+                         "AQ03_Opere/AQ03CA08_B")
 
     def test_salva_documento_non_sovrascrive(self):
         with tempfile.TemporaryDirectory() as d:

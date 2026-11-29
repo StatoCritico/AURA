@@ -23,7 +23,7 @@ USE nocobase;
 -- CREATE USER IF NOT EXISTS 'aura'@'%' IDENTIFIED BY 'SOSTITUIRE_CON_PASSWORD_GENERATA';
 
 -- lettura: tutte le tabelle dello schema del patrimonio (01_struttura.sql) e quelle create da NocoBase
--- che AURA usa (rup)
+-- che AURA usa (rup, codici_appalti)
 GRANT SELECT ON nocobase.ambiti                TO 'aura'@'%';
 GRANT SELECT ON nocobase.comuni                TO 'aura'@'%';
 GRANT SELECT ON nocobase.sedi                  TO 'aura'@'%';
@@ -40,6 +40,8 @@ GRANT SELECT ON nocobase.classificazioni       TO 'aura'@'%';
 GRANT SELECT ON nocobase.interventi            TO 'aura'@'%';
 GRANT SELECT ON nocobase.ruoli                 TO 'aura'@'%';
 GRANT SELECT ON nocobase.rup                   TO 'aura'@'%';
+-- codici degli appalti: tabella unica creata dal servizio di documenti (29/11/2026), sola lettura
+GRANT SELECT ON nocobase.codici_appalti        TO 'aura'@'%';
 GRANT SELECT ON nocobase.tipi_documento        TO 'aura'@'%';
 GRANT SELECT ON nocobase.modelli               TO 'aura'@'%';
 GRANT SELECT ON nocobase.richieste_documenti   TO 'aura'@'%';

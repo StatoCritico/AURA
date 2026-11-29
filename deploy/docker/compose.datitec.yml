@@ -1,55 +1,104 @@
-# AURA – installazione sul server dati-tec dell'AUSL della Romagna, con il MySQL GIÀ PRESENTE
-# sul server (nessun container MySQL). Si usa sopra docker-compose.yml:
+# AURA – installazione sul server datitec (docker-app1-rn, 10.2.5.1) dell'AUSL della Romagna,
+# con il MySQL GIÀ PRESENTE: quello di NocoBase (contenitore nocobase-mysql-1, MySQL 8.4,
+# porta 3307), che ospita il database `nocobase` e, accanto, il database `aura`
+# (deploy/datitec/crea_database_aura.sql). Nessun container MySQL.
+# Istruzioni passo passo: deploy/datitec/LEGGIMI_installazione_datitec.md.
 #
-#   # nel .env (vedi .env.example, sezione "AURA su dati-tec")
-#   COMPOSE_FILE=docker-compose.yml:compose.datitec.yml
-#   DATABASE_URL=mysql+aiomysql://aura:<password>@host.docker.internal:3306/aura
-#   docker compose up -d
+#   # nel .env (modello: deploy/datitec/env.datitec.esempio, permessi 600)
+#   COMPOSE_FILE=docker-compose.yml:deploy/docker/compose.datitec.yml
+#   COMPOSE_PROJECT_NAME=aura
+#   docker compose build && docker compose up -d
 #
-# Cosa cambia rispetto a docker-compose.yml:
+# Cosa cambia rispetto a docker-compose.yml (ambiente locale di sviluppo):
 # - il servizio mysql non si avvia (profilo "mai") e nessuno lo aspetta;
-# - API, worker e normattiva-sync usano DATABASE_URL del .env (il MySQL esistente);
-#   "host.docker.internal" è il server stesso (host-gateway): il MySQL deve accettare
-#   connessioni dalla rete Docker (bind-address e utente con host '172.%' o '%');
-# - phpMyAdmin (profilo strumenti) punta allo stesso MySQL.
-# Lo schema NON si crea da solo (niente docker-entrypoint-initdb.d): sul database vuoto si
-# eseguono a mano, in ordine, i file di deploy/k8s/sql/ (anche le migrazioni AURA 00xx).
-# Serve Docker Compose 2.24 o successivo (tag !reset e !override).
+# - TUTTE le chiavi di sviluppo del file base sono sostituite da quelle del .env (JWT_SECRET,
+#   CHIAVE_CIFRATURA, password di RabbitMQ e cookie Erlang, password iniziale): se ne manca una
+#   docker compose si ferma con un messaggio;
+# - nessuna porta aperta verso la rete: app web e API solo su 127.0.0.1 (18410 e 18411; per la
+#   prova si apre con un tunnel SSH dal PC, poi Apache con il certificato star e un alias ai-);
+#   RabbitMQ senza porte pubbliche, phpMyAdmin non si avvia;
+# - LLM tramite LiteLLM di app-ai (Mistral «risposte», bge-m3 «embedding»), con chiave dedicata;
+# - contenitori con nomi aura-* (sul server ci sono già stack-pa e NocoBase).
+# Lo schema del database `aura` NON si crea da solo: si eseguono a mano, in ordine, i file di
+# deploy/k8s/sql/ (passo E del LEGGIMI). Serve Docker Compose 2.24 o successivo (!reset, !override).
 
 x-db-esterno: &db-esterno
-  DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (MySQL esistente su dati-tec)}
+  DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
   # database NocoBase (fonte autorevole di patrimonio e contratti, progettazione/aura_nocobase.md):
-  # MySQL del contenitore nocobase-mysql-1, porta 3307, utente `aura` (deploy/datitec/permessi_nocobase.sql)
+  # stesso MySQL, database `nocobase`, utente `aura` (deploy/datitec/permessi_nocobase.sql)
   NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}
   NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+  JWT_SECRET: ${JWT_SECRET:?manca JWT_SECRET}
+  CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:?manca CHIAVE_CIFRATURA}
+  PASSWORD_INIZIALE: ${PASSWORD_INIZIALE:?manca PASSWORD_INIZIALE}
+  # false finché si apre in http dal tunnel SSH; true quando c'è Apache con https
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  RABBITMQ_URL: amqp://aura:${RABBITMQ_PASSWORD:?manca RABBITMQ_PASSWORD}@rabbitmq:5672/
+  LLM_PROVIDER: ${LLM_PROVIDER:-openai_compatibile}
+  LLM_BASE_URL: ${LLM_BASE_URL:?manca LLM_BASE_URL (LiteLLM di app-ai)}
+  LLM_MODEL: ${LLM_MODEL:-risposte}
+  LLM_API_KEY: ${LLM_API_KEY:?manca LLM_API_KEY (chiave LiteLLM aura-prova)}
+  EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+  EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+  # cartella CONTRATTI: oggi è montata solo su app-ai (D111). Vuota = gli atti dei contratti non
+  # si salvano nell'archivio (si scaricano dall'app)
+  AURA_ARCHIVIO_CONTRATTI: ${AURA_ARCHIVIO_CONTRATTI:-}
 
 x-host: &host
   extra_hosts: ["host.docker.internal:host-gateway"]
 
 services:
   mysql:
-    profiles: [mai]  # il MySQL è quello di dati-tec
+    profiles: [mai]  # il MySQL è quello di NocoBase su datitec
+
+  rabbitmq:
+    container_name: aura-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: aura
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?manca RABBITMQ_PASSWORD}
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: -setcookie ${RABBITMQ_COOKIE:?manca RABBITMQ_COOKIE}
+      RABBITMQ_CTL_ERL_ARGS: -setcookie ${RABBITMQ_COOKIE:?manca RABBITMQ_COOKIE}
+    ports: !reset []
+    mem_limit: 512m
 
   api:
     <<: *host
+    container_name: aura-api
     environment: *db-esterno
+    ports: !override ["127.0.0.1:18411:8000"]
     depends_on: !override
       rabbitmq: { condition: service_healthy }
+    mem_limit: 1g
 
   worker:
     <<: *host
+    container_name: aura-worker
     environment: *db-esterno
     depends_on: !override
       rabbitmq: { condition: service_healthy }
+    mem_limit: 1536m
+
+  converter:
+    container_name: aura-converter
+    mem_limit: 1g
+
+  converter-consumatore:
+    container_name: aura-converter-consumatore
+    environment:
+      RABBITMQ_URL: amqp://aura:${RABBITMQ_PASSWORD:?manca RABBITMQ_PASSWORD}@rabbitmq:5672/
+    mem_limit: 768m
+
+  frontend:
+    container_name: aura-frontend
+    ports: !override ["127.0.0.1:18410:8080"]
+    mem_limit: 256m
 
   normattiva-sync:
     <<: *host
+    container_name: aura-normattiva-sync
     environment: *db-esterno
     depends_on: !reset []
 
   phpmyadmin:
-    <<: *host
-    environment:
-      PMA_HOST: ${AURA_MYSQL_HOST:-host.docker.internal}
-      PMA_PORT: ${AURA_MYSQL_PORT:-3306}
-    depends_on: !reset []
+    profiles: [mai]  # sul MySQL di NocoBase non serve: si usa il client mysql del contenitore

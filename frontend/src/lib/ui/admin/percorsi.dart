@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../comuni.dart';
 
 /// AURA – percorsi dell'archivio: la cartella CONTRATTI montata sul server
-/// (AURA_ARCHIVIO_CONTRATTI): i contratti stanno nella radice stessa (regole v03) e catasto ed
+/// (AURA_ARCHIVIO_CONTRATTI): i contratti stanno nella radice stessa (regole v04; accordi quadro AQNN nella radice) e catasto ed
 /// energia hanno una sottocartella configurabile. Riutilizzabile: in Amministrazione → Percorsi
 /// (modificabile) e in Archivi (`PercorsiPanel(modificabile: false)`).
 class PercorsiPanel extends StatefulWidget {

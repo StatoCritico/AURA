@@ -188,8 +188,7 @@ class _ScaricaState extends State<_Scarica> {
 
   Widget _elencoSedi() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Text('${_scelte.length} di ${_sedi.length} sedi scelte'),
-          const Spacer(),
+          Expanded(child: Text('${_scelte.length} di ${_sedi.length} sedi scelte')),
           TextButton(
             onPressed: () => setState(() => _scelte.length == _sedi.length
                 ? _scelte.clear()
@@ -291,13 +290,13 @@ class _ScaricaState extends State<_Scarica> {
           title: const Text('Avvio e esiti'),
           isActive: _passo >= 2,
           content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
+            // Wrap: sul telefono i due pulsanti vanno a capo invece di uscire dallo schermo
+            Wrap(spacing: 12, runSpacing: 8, children: [
               FilledButton.icon(
                 onPressed: _lavoro || _scelte.isEmpty ? null : _avvia,
                 icon: const Icon(Icons.play_arrow),
                 label: Text('Avvia ${_scelte.length} visure ${storica ? 'storiche' : 'aggiornate'}'),
               ),
-              const SizedBox(width: 12),
               OutlinedButton.icon(onPressed: _aggiorna, icon: const Icon(Icons.refresh), label: const Text('Controlla gli esiti')),
             ]),
             if (_avvio != null) ...[

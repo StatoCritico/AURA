@@ -31,7 +31,7 @@ from composizione import (
     documento_odt_con_omissis,
     valuta,
 )
-from deps import audit, db, ente_id, impostazioni, redattore, risorse, utente
+from deps import audit, db, db_nocobase_ente, ente_id, impostazioni, redattore, risorse, utente
 from routers.atti import (
     CartellaLibera,
     contratti_nocobase,
@@ -135,7 +135,7 @@ async def _contesto(sessione, bozze: list[Bozza]) -> dict:
     contratti = {}
     if any(b.contratto_id for b in bozze):
         contratti = {c["id"]: c for c in await contratti_nocobase(sessione) or []}
-    codici = {c["id"]: c for c in (await aa.codici(sessione, ente_id()))[0]}
+    codici = {c["id"]: c for c in (await aa.codici(sessione, ente_id(), dbn=db_nocobase_ente()))[0]}
     return {"fasi": fasi, "contratti": contratti, "codici": codici}
 
 
@@ -209,7 +209,7 @@ async def _colloca(sessione, bozza: Bozza, dati: BozzaNuova | Collocazione, gior
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Fase inesistente")
         if not fase.attiva and fase.id != bozza.fase_id:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Fase non attiva")
-    elenco, _ = await aa.codici(sessione, ente_id())
+    elenco, _ = await aa.codici(sessione, ente_id(), dbn=db_nocobase_ente())
     if dati.codice_id:
         if not any(c["id"] == dati.codice_id for c in elenco):
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Codice dei contratti inesistente")

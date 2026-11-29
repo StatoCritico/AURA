@@ -78,7 +78,8 @@ nel database di AURA (`0030_aura_patrimonio_extra.sql`, `common/patrimonio/model
   microzona, piano, redditi dei terreni, **titolarità** e **intestata_ente**, soppressa, fonte).
 
 Sottomenu delle sedi: Immobili = edifici non dismessi; Terreni = terreni; Immobili da reddito =
-edifici non dismessi con possesso «proprieta» (ipotesi: DOMANDE_patrimonio.md, punto 3);
+sedi con `da_reddito = 1` (campo apposito, migrazione v10 del 29/11/2026; prima della v10 la lista è vuota,
+senza errore: un filtro su una colonna facoltativa assente non restituisce righe);
 Fabbricati dismessi = edifici dismessi.
 
 ## API (`api/src/routers/patrimonio.py`, prefisso `/api/v1/patrimonio`)

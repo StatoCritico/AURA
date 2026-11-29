@@ -1,10 +1,12 @@
 r"""Percorsi dell'archivio dei file di AURA (cartella montata CONTRATTI).
 
 La radice è la cartella montata indicata da `AURA_ARCHIVIO_CONTRATTI` (la condivisione di rete
-CONTRATTI montata nel container). I contratti seguono la struttura delle regole v03
-(12_CONTRATTI/regole_cartelle_contratti_v03.md), unica per tutte le categorie:
+CONTRATTI montata nel container). I contratti seguono la struttura delle regole v04
+(12_CONTRATTI/regole_cartelle_contratti_v04.md, D108), unica per tutte le categorie:
 
     CONTRATTI \ AA \ X \ AAXNN_SIGLA_OggettoBreve \ NN_Fase
+    CONTRATTI \ AQNN_OggettoBreve \ NN_Fase                            (accordo quadro)
+    CONTRATTI \ AQNN_OggettoBreve \ AQNNCANN_OggettoBreve \ NN_Fase   (contratto applicativo)
 
 e la cartella di ciascuno è `contratti.percorso_cartella` di NocoBase: la chiave "contratti" è
 quindi la radice stessa (sottocartella "."). Catasto (visure) ed energia hanno una sottocartella
@@ -31,7 +33,7 @@ RADICE_PREDEFINITA = "/mnt/CONTRATTI"
 # "." = la radice stessa (i contratti: AA\X\AAXNN_SIGLA_OggettoBreve sotto CONTRATTI)
 RADICE_STESSA = "."
 SOTTOCARTELLE: dict[str, tuple[str, str]] = {
-    "contratti": ("Contratti (anno\\categoria\\AAXNN_SIGLA_Oggetto, regole v03)", RADICE_STESSA),
+    "contratti": ("Contratti (anno\\categoria\\AAXNN_SIGLA_Oggetto, AQ nella radice, regole v04)", RADICE_STESSA),
     "catasto": ("Catasto (visure)", "CATASTO"),
     "energia": ("Energia", "ENERGIA"),
 }

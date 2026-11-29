@@ -203,7 +203,7 @@ class FiltroCodici(BaseModel):
 async def elenco_codici():
     """Codici dei contratti pubblici e quello vigente nella data (predefinito: oggi)."""
     giorno = parametri(FiltroCodici).data or _oggi()
-    elenco, da_tabella = await aa.codici(db(), ente_id())
+    elenco, da_tabella = await aa.codici(db(), ente_id(), dbn=db_nocobase_ente())
     vigente = aa.codice_vigente(elenco, giorno)
     return {"data": giorno.isoformat(), "da_tabella": da_tabella, "codici": elenco,
             "vigente_id": vigente and vigente["id"]}  # fmt: skip

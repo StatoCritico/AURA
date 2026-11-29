@@ -7,11 +7,11 @@ Un atto (bozza) nasce per un contratto oppure "libero". Il documento prodotto si
     libero      <percorso configurato scelto>/<sottocartella indicata>/
 
 I contratti sono la tabella `contratti` di NocoBase (common/nocobase, sessione `dbn`): la cartella
-è `percorso_cartella` (CONTRATTI\AA\X\AAXNN_SIGLA_OggettoBreve, regole v03) relativa alla
+è `percorso_cartella` (CONTRATTI\AA\X\AAXNN_SIGLA_OggettoBreve, regole v04) relativa alla
 radice montata AURA_ARCHIVIO_CONTRATTI (chiave "contratti" di common/percorsi.py); le fasi sono le
-cartelle di fase delle regole v03 (01_Istruttoria ... 99_Archivio). I codici dei contratti
-pubblici (CCNN) e il CCNN assegnato a ciascun contratto stanno nel database di AURA
-(codici_appalti, contratti_aura).
+cartelle di fase delle regole v04 (01_Istruttoria ... 99_Archivio). I codici dei contratti
+pubblici sono la tabella unica `codici_appalti` di NocoBase e il codice di ciascun contratto è
+contratti.codice_appalti_id (decisione del 29/11/2026).
 """
 
 from __future__ import annotations
@@ -31,11 +31,11 @@ from common.models import Fase
 
 # --- fasi -----------------------------------------------------------------------------------
 
-# Fasi delle cartelle CONTRATTI, regole v03 (12_CONTRATTI/regole_cartelle_contratti_v03.md, D74,
-# fasi aggiunte il 24/10/2026): codice, nome, sottocartella, contenuto. Numeri dispari per blocchi
-# (01-19 amministrativi, 21-39 progettazione, 41-59 esecuzione, 91-98 collaudo, 99 archivio);
-# le fasi pari sono state aggiunte il 24/10. Uguale a deploy/k8s/sql/0060_fasi.sql e 0062_fasi_v03.sql.
-FASI_V03: list[tuple[str, str, str]] = [
+# Fasi delle cartelle CONTRATTI, regole v04 (12_CONTRATTI/regole_cartelle_contratti_v04.md, D108,
+# 9/11/2026; v03 del 18/10, D74): codice, nome, contenuto. Numeri dispari per blocchi (01-19
+# amministrativi, 21-39 progettazione, 41-59 esecuzione, 91-98 collaudo, 99 archivio); le fasi pari
+# aggiunte il 24/10 e il 9/11 (10_AccessoAtti, 46_Subaffidamenti). Uguale a deploy/k8s/sql/0063_fasi_v04.sql.
+FASI_V04: list[tuple[str, str, str]] = [
     ("01", "Istruttoria", "Scheda istruttoria, dichiarazioni RUP/DEC (conflitto d'interessi), CSA, disciplinare, elaborati progettuali posti a base dell'affidamento"),
     ("02", "Normative", "Normativa, circolari, esempi di atti riferiti al contratto"),
     ("03", "Invito", "Lettera/mail d'invito, richiesta di preventivo, disponibilità, busta amministrativa dell'operatore (DGUE, dichiarazioni, patto di integrità, tracciabilità)"),
@@ -43,6 +43,7 @@ FASI_V03: list[tuple[str, str, str]] = [
     ("05", "Offerte", "Offerte e preventivi ricevuti; se più d'una, una sottocartella per offerente"),
     ("07", "Controlli", "Controlli dei requisiti presso altri enti: casellario, DURC, Agenzia delle Entrate, casse previdenziali, ANAC, visura camerale"),
     ("09", "Atto", "Atto di affidamento: determina, provvedimento, delibera, decreto"),
+    ("10", "AccessoAtti", "Richieste di accesso agli atti e relativi riscontri; solo se c'è una richiesta, in qualsiasi momento"),
     ("11", "Contratto", "Contratto/lettera contratto, cauzione, polizze"),
     ("13", "Professionisti", "Riferimenti a progettista, CSE, DL, collaudatore ecc. (solo lavori)"),
     ("15", "Modifiche", "Modifiche contrattuali"),
@@ -59,7 +60,8 @@ FASI_V03: list[tuple[str, str, str]] = [
     ("41", "Consegna", "Verbale di consegna lavori / avvio"),
     ("43", "Esecuzione", "Ordini di servizio, corrispondenza, verbali, documenti di esecuzione"),
     ("45", "Contab", "Contabilità: certificati di pagamento, SAL, fatture"),
-    ("47", "Subappalti", "Subappalti e subaffidamenti"),
+    ("46", "Subaffidamenti", "Subaffidamenti (comunicati); le cartelle storiche miste restano in 47"),
+    ("47", "Subappalti", "Subappalti (verificati); i subaffidamenti dal 9/11/2026 in 46"),
     ("48", "Proroghe", "Proroghe dei termini"),
     ("49", "Sospensioni", "Verbali di sospensione e ripresa"),
     ("51", "Ultimazione", "Certificato di ultimazione"),
@@ -74,12 +76,13 @@ FASI_V03: list[tuple[str, str, str]] = [
     ("98", "Revoca", "Revoca o annullamento della procedura"),
     ("99", "Archivio", "Versioni superate, materiale obsoleto"),
 ]  # fmt: skip
-# nome precedente, usato da chi importava l'elenco provvisorio
-FASI_PROVVISORIE = FASI_V03
+# nomi precedenti, usati da chi importava gli elenchi precedenti
+FASI_V03 = [f for f in FASI_V04 if f[0] not in ("10", "46")]
+FASI_PROVVISORIE = FASI_V04
 
 
 def sottocartella_fase(codice: str, nome: str) -> str:
-    """Nome della cartella di fase delle regole v03: "09_Atto"."""
+    """Nome della cartella di fase delle regole v04: "09_Atto"."""
     return f"{codice}_{nome}"
 
 
@@ -88,12 +91,12 @@ CODICE_FASE = re.compile(r"^(0[1-9]|[1-9]\d)$")
 
 async def fasi_ente(db: AsyncSession, ente_id: str, *, anche_inattive: bool = False) -> list[Fase]:
     """Le fasi dell'ente in ordine; al primo uso, se non ce n'è nessuna, le cartelle di fase
-    delle regole v03 (la migrazione 0060 le inserisce per gli enti già presenti)."""
+    delle regole v04 (la migrazione 0060 le inserisce per gli enti già presenti)."""
     tutte = list(
         (await db.scalars(select(Fase).where(Fase.ente_id == ente_id).order_by(Fase.ordine, Fase.codice))).all()
     )
     if not tutte:
-        for codice, nome, descrizione in FASI_V03:
+        for codice, nome, descrizione in FASI_V04:
             db.add(Fase(ente_id=ente_id, codice=codice, nome=nome, nome_sottocartella=sottocartella_fase(codice, nome),
                         descrizione=descrizione, ordine=int(codice) * 10, attiva=True, provvisoria=False))  # fmt: skip
         await db.commit()
@@ -149,7 +152,7 @@ def _data(valore: Any) -> date | None:
 
 _C_CODICI = {
     "nome": ("denominazione", "nome", "sigla", "ccnn", "codice"),
-    "ccnn": ("ccnn",),
+    "ccnn": ("ccnn", "codice"),
     "descrizione": ("riferimento_normativo", "descrizione", "titolo", "estremi"),
     "dal": ("vigenza_inizio", "vigente_dal", "data_inizio_vigenza", "inizio_vigenza", "data_inizio", "valido_dal", "dal", "data_vigenza"),
     "al": ("vigenza_fine", "vigente_al", "data_fine_vigenza", "fine_vigenza", "data_fine", "valido_al", "al"),
@@ -204,17 +207,27 @@ def _contratto_out(c: dict) -> dict:
     return {**c, "etichetta": etichetta, "data": (d := _data(c.get("data"))) and d.isoformat()}
 
 
-def cartella_derivata(codice: str | None, sigla: str | None, oggetto_breve: str | None) -> str | None:
-    """Cartella v03 ricavata dal contratto quando percorso_cartella è vuoto:
-    AA/X/AAXNN_SIGLA_OggettoBreve (es. 25/L/25L07_DV_CaldaiaRiccione)."""
+def cartella_derivata(codice: str | None, sigla: str | None, oggetto_breve: str | None,
+                      cartella_padre: str | None = None) -> str | None:
+    """Cartella ricavata dal contratto quando percorso_cartella è vuoto (regole v04):
+    AA/X/AAXNN_SIGLA_OggettoBreve (es. 25/L/25L07_DV_CaldaiaRiccione); accordo quadro nella radice,
+    AQNN_OggettoBreve (o AQNN_Aggiudicatario dopo l'aggiudicazione: vale percorso_cartella);
+    contratto applicativo dentro il suo AQ, <cartella dell'AQ>/AQNNCANN_OggettoBreve, senza sigla."""
     if not codice or len(codice) < 3 or not oggetto_breve:
         return None
+    from common.nocobase.modelli import SIGLA_AQ, SIGLA_CA, tipo_da_codice
+
+    tipo = tipo_da_codice(codice)
+    if tipo == SIGLA_AQ:
+        return f"{codice}_{oggetto_breve}"
+    if tipo == SIGLA_CA:
+        return f"{cartella_padre}/{codice}_{oggetto_breve}" if cartella_padre else None
     return f"{codice[:2]}/{codice[2]}/{codice}_{sigla or 'XX'}_{oggetto_breve}"
 
 
-def relativa_v03(percorso: str | None) -> str | None:
-    """percorso_cartella di NocoBase («CONTRATTI\\25\\L\\25L07_DV_Caldaia», anche UNC o con la
-    lettera di unità) relativo alla radice CONTRATTI: «25/L/25L07_DV_Caldaia»."""
+def relativa_contratti(percorso: str | None) -> str | None:
+    """percorso_cartella di NocoBase («CONTRATTI\\25\\L\\25L07_DV_Caldaia», «CONTRATTI\\AQ03_Opere\\
+    AQ03CA08_...», anche UNC o con la lettera di unità) relativo alla radice CONTRATTI."""
     if not percorso or not str(percorso).strip():
         return None
     parti = [p for p in re.split(r"[\\/]+", str(percorso).strip()) if p and not re.fullmatch(r"[A-Za-z]:", p)]
@@ -224,16 +237,18 @@ def relativa_v03(percorso: str | None) -> str | None:
     return "/".join(parti) or None
 
 
-async def _ccnn_contratti(db: AsyncSession, ente_id: str, ids: list[int] | None = None) -> dict[int, int]:
-    """{id del contratto di NocoBase: id del codice degli appalti (CCNN)} dai dati di AURA."""
-    if not await _colonne(db, "contratti_aura"):
-        return {}
-    from common.contratti.modelli import ContrattoAura
+relativa_v03 = relativa_contratti  # nome precedente
 
-    q = select(ContrattoAura.contratto_id, ContrattoAura.codice_appalti_id).where(ContrattoAura.ente_id == ente_id)
-    if ids is not None:
-        q = q.where(ContrattoAura.contratto_id.in_(ids))
-    return {r[0]: r[1] for r in (await db.execute(q)).all() if r[1] is not None}
+
+async def _ccnn_contratti(dbn: AsyncSession, righe: list) -> dict[int, int]:
+    """{id del contratto: id del codice degli appalti} da contratti.codice_appalti_id di NocoBase
+    (tabella unica dei codici, 29/11/2026); vuoto se la colonna non c'è."""
+    from common.nocobase.db import ha_colonna
+    from common.nocobase.modelli import Contratto
+
+    if not await ha_colonna(dbn, Contratto, "codice_appalti_id"):
+        return {}
+    return {c.id: c.codice_appalti_id for c in righe if c.codice_appalti_id is not None}
 
 
 async def _leggi_contratti(db: AsyncSession, dbn: AsyncSession, ente_id: str, contratto_id: int | None = None) -> list[dict]:
@@ -255,14 +270,27 @@ async def _leggi_contratti(db: AsyncSession, dbn: AsyncSession, ente_id: str, co
     if ids_op:
         qo = (await scrittura.seleziona(dbn, Operatore, anche_chiusi=True)).where(Operatore.id.in_(ids_op))
         operatori = {o.id: o.denominazione for o in (await dbn.scalars(qo)).all()}
-    ccnn = await _ccnn_contratti(db, ente_id, [c.id for c in righe] if contratto_id is not None else None)
+    ccnn = await _ccnn_contratti(dbn, righe)
+    # cartelle degli accordi quadro, per i contratti applicativi senza percorso_cartella
+    ids_padre = {c.padre_id for c in righe if c.padre_id}
+    padri = {c.id: c for c in righe if c.id in ids_padre}
+    mancanti = ids_padre - set(padri)
+    if mancanti:
+        qp = (await scrittura.seleziona(dbn, Contratto, anche_chiusi=True)).where(Contratto.id.in_(mancanti))
+        padri.update({p.id: p for p in (await dbn.scalars(qp)).all()})
+
+    def cartella(c) -> str | None:
+        p = padri.get(c.padre_id) if c.padre_id else None
+        cp = (relativa_contratti(p.percorso_cartella) or cartella_derivata(p.codice, p.sigla_operatore, p.oggetto_breve)) if p else None
+        return relativa_contratti(c.percorso_cartella) or cartella_derivata(c.codice, c.sigla_operatore, c.oggetto_breve, cp)
+
     elenco = []
     for c in righe:
         avvio = c.data_avvio_procedura if "data_avvio_procedura" in colonne else None
         elenco.append(_contratto_out({
             "id": str(c.id), "numero": c.codice, "codice": c.codice, "oggetto": c.titolo, "cig": c.cig, "cup": c.cup,
             "tipo": famiglia(c.categoria, tipi.get(c.tipo_contratto_id), c.padre_id), "categoria": c.categoria,
-            "cartella": relativa_v03(c.percorso_cartella) or cartella_derivata(c.codice, c.sigla_operatore, c.oggetto_breve),
+            "cartella": cartella(c),
             "percorso_cartella": c.percorso_cartella,
             "codice_id": str(ccnn[c.id]) if c.id in ccnn else None,
             "data": avvio or c.determina_data or c.data_inizio,
@@ -308,8 +336,11 @@ def _codice_out(c: dict) -> dict:
     }
 
 
-async def codici(db: AsyncSession, ente_id: str) -> tuple[list[dict], bool]:
-    """Codici dei contratti pubblici (dal più recente) e se vengono dalla tabella."""
+async def codici(db: AsyncSession, ente_id: str, *, dbn: AsyncSession | None = None) -> tuple[list[dict], bool]:
+    """Codici dei contratti pubblici (dal più recente) e se vengono dalla tabella. La tabella è
+    quella unica di NocoBase (`dbn`, 29/11/2026); senza NocoBase, quella di `db` se c'è (prove),
+    altrimenti l'elenco predefinito."""
+    db = dbn if dbn is not None else db
     colonne = await _colonne(db, "codici_appalti")
     if not colonne or "id" not in colonne:
         elenco = [_codice_out(c) for c in CODICI_PREDEFINITI]
@@ -433,7 +464,7 @@ def dentro(cartella: Path, radici: list[Path]) -> bool:
 
 
 async def cartella_contratto(db: AsyncSession, c: dict, ente_id: str | None = None) -> Path | None:
-    """Cartella del contratto: <radice CONTRATTI>/<percorso_cartella relativo> (regole v03); se
+    """Cartella del contratto: <radice CONTRATTI>/<percorso_cartella relativo> (regole v04); se
     percorso_cartella è vuoto, quella ricavata da codice, sigla e oggetto breve. None se non si
     può stabilire o se la radice CONTRATTI non è configurata."""
     relativa = c.get("cartella")

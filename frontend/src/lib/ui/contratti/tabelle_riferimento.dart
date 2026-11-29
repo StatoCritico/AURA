@@ -54,7 +54,7 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
     final m = !_solaLettura;
     if (_codici) {
       return [
-        ColonnaTabella('ccnn', 'CCNN', larghezza: 90, modificabile: m),
+        ColonnaTabella('ccnn', 'Codice', larghezza: 90, modificabile: m),
         ColonnaTabella('denominazione', 'Denominazione', larghezza: 380, modificabile: m),
         ColonnaTabella('riferimento_normativo', 'Riferimento normativo', larghezza: 380, modificabile: m),
         ColonnaTabella('vigenza_inizio', 'Vigente dal', tipo: TipoColonna.data, larghezza: 120, modificabile: m),
@@ -101,7 +101,7 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
                 TextField(
                   controller: primo,
                   autofocus: true,
-                  decoration: const InputDecoration(labelText: 'CCNN * (es. CC07)'),
+                  decoration: const InputDecoration(labelText: 'Codice * (es. D36C)'),
                 ),
                 TextField(
                   controller: secondo,

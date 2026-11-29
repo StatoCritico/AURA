@@ -15,7 +15,8 @@ Voce **Atti** del menu (`AttiPage`, `frontend/src/lib/ui/atti_page.dart`), sched
 ### Fasi
 Tabella `fasi` (migrazione `0060_fasi.sql`): `codice` (01-99), `nome`, `nome_sottocartella`
 (es. "09_Atto"), `descrizione`, `ordine`, `attiva`, `provvisoria`, per ente.
-**Dal 29/11/2026 le fasi sono le 37 cartelle di fase delle regole v03**
+**Dal 29/11/2026 le fasi sono le 39 cartelle di fase delle regole v04** (`0063_fasi_v04.sql`: alle 37 della v03 si
+aggiungono `10_AccessoAtti` e `46_Subaffidamenti`, D108; `47_Subappalti` ora solo subappalti). Prima: le 37 della v03
 (`12_CONTRATTI/regole_cartelle_contratti_v03.md`, D74 e fasi aggiunte il 24/10: 01_Istruttoria,
 02_Normative, 03_Invito … 09_Atto, 11_Contratto … 43_Esecuzione, 45_Contab … 95_Collaudo,
 97_ConsegnaFinale, 98_Revoca, 99_Archivio), confermate dall'utente: non sono provvisorie.

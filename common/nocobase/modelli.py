@@ -1,8 +1,10 @@
 """Modelli ORM delle tabelle di NocoBase (database `nocobase` su datitec, MySQL 8.4).
 
 Riflettono le colonne reali di 10_PORTFOLIO_BITRIX24/output/01_struttura.sql (schema generato da
-schema.py) con 07_migrazione_v7.sql (eseguita il 26/10/2026) e 08_migrazione_v8.sql (non ancora
-eseguita in produzione), più le colonne aggiunte dagli script successivi
+schema.py) con 07_migrazione_v7.sql (eseguita il 26/10/2026), 08_migrazione_v8.sql (eseguita su datitec
+il 6/11/2026, D107) e 09_migrazione_v9.sql (accordi quadro AQNN e contratti applicativi AQNNCANN,
+consorziata esecutrice, D108: pronta il 9/11/2026, da verificare se eseguita), più le colonne aggiunte
+dagli script successivi
 (superficie_scoperta_2026-10-28.sql, tipologia_contratti_2026-10-28.sql, titolo_rup_2026-10-28.sql)
 e quelle create dalle API di NocoBase (tabella `rup`, campi del servizio di documenti).
 
@@ -15,8 +17,8 @@ solo `common.nocobase.prova` su SQLite per i test (senza trigger veri né vincol
   sistema      colonna di sistema (uuid, valido_dal, creato_il, bitrix_id...): sola lettura, in fondo;
   sola_lettura non modificabile da AURA (es. codice del contratto, fase decisa da Bitrix24);
   nascosta     non mostrata (es. superficie_lorda_mq, "non usata da Aura" per decisione dell'utente);
-  facoltativa  può mancare nello schema reale: "v8" (migrazione 08 non ancora eseguita), o il nome
-               dello script che l'ha aggiunta; AURA la usa solo se information_schema la elenca;
+  facoltativa  può mancare nello schema reale: "v8", "v9", "v10" (migrazione non ancora eseguita), o
+               il nome dello script che l'ha aggiunta; AURA la usa solo se information_schema la elenca;
   formato      espressione regolare del vincolo CHECK (controllo prima di scrivere);
   aiuto        commento della colonna in MySQL.
 """
@@ -43,7 +45,7 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.dialects import mysql
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, synonym
 
 # BIGINT UNSIGNED in MySQL; INTEGER su SQLite (solo così l'id si numera da solo)
 ID = BigInteger().with_variant(mysql.BIGINT(unsigned=True), "mysql").with_variant(Integer(), "sqlite")
@@ -155,6 +157,10 @@ class Sede(_Sistema, BaseNocobase):
     localita: Mapped[str | None] = mapped_column(String(100), info=_i("Località"))
     in_manutenzione: Mapped[bool | None] = mapped_column(Boolean, info=_i("In manutenzione"))
     dismessa: Mapped[bool] = mapped_column(Boolean, default=False, info=_i("Dismessa"))
+    # v10 (decisione dell'utente del 29/11/2026): campo apposito, non si ricava da tipo o possesso
+    da_reddito: Mapped[bool | None] = mapped_column(Boolean, info=_i(
+        "Immobile da reddito", facoltativa="v10",
+        aiuto="Immobile o terreno che rende all'Azienda (locazione attiva, affitto): sottomenu Immobili da reddito"))
     superficie_interna_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i("Superficie interna m²"))
     superficie_pavimentata_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i("Superficie pavimentata m²"))
     superficie_verde_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i("Superficie verde m²"))
@@ -260,6 +266,17 @@ FASI_CONTRATTO = ("pianificazione", "istruttoria", "gara", "affidamento", "esecu
                   "collaudo", "verifica", "consegna", "chiusura", "revoca")  # fmt: skip
 FASI_SERVIZI_PROFESSIONALI = ("affidamento", "esecuzione", "consegna", "verifica", "chiusura", "revoca")
 TIPI_OPERATORE = ("impresa", "professionista", "ente")
+# vincolo ck_contratti_codice_formato della v9 (D108)
+FORMATO_CODICE_CONTRATTO = r"^([0-9]{2}([FLISEPORA][0-9]{2,3}|U(MT|BT|GN|GC|AA))|AQ[0-9]{2}(CA[0-9]{2})?)$"
+# accordo quadro e contratto applicativo (tipi_contratto.sigla)
+SIGLA_AQ, SIGLA_CA = "AQ", "CA"
+
+
+def tipo_da_codice(codice: str | None) -> str | None:
+    """"AQ" per AQNN, "CA" per AQNNCANN, None per gli altri codici."""
+    if not codice or not codice.startswith("AQ"):
+        return None
+    return SIGLA_CA if "CA" in codice[4:] else SIGLA_AQ
 
 
 class TipoContratto(_Sistema, BaseNocobase):
@@ -323,8 +340,10 @@ class Contratto(_Sistema, BaseNocobase):
     )
 
     id: Mapped[int] = _id()
-    codice: Mapped[str | None] = mapped_column(String(6), info=_i(
-        "Codice", sola_lettura=True, aiuto="AAXNN assegnato dal trigger alla creazione; non si cambia"))
+    # v9 (D108): fino a 10 caratteri; AAXNN, utenze AAU.., accordo quadro AQNN, applicativo AQNNCANN
+    codice: Mapped[str | None] = mapped_column(String(10), info=_i(
+        "Codice", sola_lettura=True, formato=FORMATO_CODICE_CONTRATTO,
+        aiuto="AAXNN, AQNN o AQNNCANN assegnato dal trigger alla creazione; non si cambia"))
     anno: Mapped[int] = mapped_column(SmallInteger, info=_i("Anno", fisso=True, minimo=2000, massimo=2099))
     categoria: Mapped[str] = mapped_column(String(1), info=_i(
         "Categoria", tipo="scelta", opzioni=list(CATEGORIE_CONTRATTO), fisso=True))
@@ -342,6 +361,9 @@ class Contratto(_Sistema, BaseNocobase):
         "Fase", tipo="scelta", opzioni=list(FASI_CONTRATTO), sola_lettura=True,
         aiuto="Fase del contratto (D82): dal 27/10/2026 la decide Bitrix24 (copie notturne)"))
     operatore_id: Mapped[int | None] = _fk("operatori", "Operatore economico")
+    esecutrice_id: Mapped[int | None] = mapped_column(ID, ForeignKey("operatori.id"), info=_i(
+        "Consorziata esecutrice", tipo="rif", rif="operatori", facoltativa="v9",
+        aiuto="Indicata dal consorzio aggiudicatario, su accordi quadro e contratti applicativi (D108)"))
     cig: Mapped[str | None] = mapped_column(String(10), info=_i("CIG"))
     cup: Mapped[str | None] = mapped_column(String(15), info=_i("CUP"))
     importo: Mapped[Decimal | None] = mapped_column(IMPORTO, info=_i("Importo contrattuale €"))
@@ -354,8 +376,10 @@ class Contratto(_Sistema, BaseNocobase):
     percorso_cartella: Mapped[str | None] = mapped_column(String(400), info=_i(
         "Cartella", aiuto="CONTRATTI\\AA\\X\\AAXNN_SIGLA_OggettoBreve"))
     # campi creati dalle API di NocoBase dal servizio di documenti (D73): facoltativi
-    codice_appalti_id: Mapped[int | None] = mapped_column(ID, info=_i(
-        "Codice appalti (NocoBase)", sola_lettura=True, facoltativa="servizio_documenti"))
+    # codice degli appalti vigente alla nascita del contratto (tabella unica codici_appalti di
+    # NocoBase, decisione del 29/11/2026): lo assegna AURA se vuoto, lo usa il servizio documenti
+    codice_appalti_id: Mapped[int | None] = mapped_column(ID, ForeignKey("codici_appalti.id"), info=_i(
+        "Codice appalti", tipo="rif", rif="codici_appalti", facoltativa="servizio_documenti"))
     data_avvio_procedura: Mapped[date | None] = mapped_column(Date, info=_i(
         "Data di avvio della procedura", facoltativa="servizio_documenti"))
     bitrix_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Bitrix24"))
@@ -374,6 +398,34 @@ class ContrattoStorico(_Sistema, BaseNocobase):
     valore_prima: Mapped[str | None] = mapped_column(Text, info=_i("Prima"))
     valore_dopo: Mapped[str | None] = mapped_column(Text, info=_i("Dopo"))
     modificato_da_utente: Mapped[str | None] = mapped_column(String(60), info=_i("Utente"))
+
+
+class CodiceAppalti(BaseNocobase):
+    """Tabella `codici_appalti` creata dal servizio di documenti con le API di NocoBase (D73):
+    UNICA tabella dei codici degli appalti (decisione dell'utente del 29/11/2026: AURA non ne tiene
+    una copia). Voci: D163, D50, D50C, D36, D36C; il servizio documenti vi collega riferimenti
+    normativi e modelli. riferimento_normativo e urn_normattiva li aggiunge
+    deploy/datitec/codici_appalti_unificati.py (sempre via API, D107). Sola lettura per AURA.
+    Sinonimi `ccnn`, `vigenza_inizio`, `vigenza_fine`: nomi della tabella che AURA aveva prima."""
+
+    __tablename__ = "codici_appalti"
+
+    id: Mapped[int] = _id()
+    codice: Mapped[str | None] = mapped_column(String(255), info=_i("Codice"))
+    denominazione: Mapped[str | None] = mapped_column(String(255), info=_i("Denominazione"))
+    vigente_dal: Mapped[date | None] = mapped_column(Date, info=_i("Si applica alle procedure avviate dal"))
+    vigente_al: Mapped[date | None] = mapped_column(Date, info=_i("Fino al (vuoto se in vigore)"))
+    note: Mapped[str | None] = mapped_column(Text, info=_i("Note", tipo="testo_lungo"))
+    riferimento_normativo: Mapped[str | None] = mapped_column(String(255), info=_i(
+        "Riferimento normativo", facoltativa="codici_appalti_unificati"))
+    urn_normattiva: Mapped[str | None] = mapped_column(String(255), info=_i(
+        "URN Normattiva", facoltativa="codici_appalti_unificati"))
+    createdAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Creato il (NocoBase)", facoltativa="nocobase"))
+    updatedAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Modificato il (NocoBase)", facoltativa="nocobase"))
+
+    ccnn = synonym("codice")
+    vigenza_inizio = synonym("vigente_dal")
+    vigenza_fine = synonym("vigente_al")
 
 
 class Classificazione(_Sistema, BaseNocobase):
@@ -536,11 +588,11 @@ class Documento(_Sistema, BaseNocobase):
 MODELLI: dict[str, type[BaseNocobase]] = {
     m.__tablename__: m
     for m in (Ambito, Comune, Sede, Catasto, Padiglione, MacroCategoriaAsset, CategoriaAsset, Asset,
-              TipoContratto, Operatore, Rup, Contratto, ContrattoStorico, Classificazione, Intervento, Ruolo,
+              TipoContratto, Operatore, Rup, CodiceAppalti, Contratto, ContrattoStorico, Classificazione, Intervento, Ruolo,
               TipoDocumento, Modello, RichiestaDocumento, Cartella, Documento)
 }  # fmt: skip
 # tabelle che AURA modifica (permessi INSERT/UPDATE dell'utente MySQL `aura`)
-# (tipi_contratto, classificazioni, ruoli, interventi, rup: sola lettura, li gestiscono NocoBase e
+# (tipi_contratto, classificazioni, ruoli, interventi, rup, codici_appalti: sola lettura, li gestiscono NocoBase e
 # le copie notturne di Bitrix24)
 TABELLE_SCRITTE = ("ambiti", "comuni", "sedi", "catasto", "padiglioni", "operatori", "contratti")
 

@@ -114,7 +114,7 @@ void main() {
     expect(find.text('Sedi (1)'), findsOneWidget);
   });
 
-  testWidgets('sottomenu delle sedi: filtri su tipo, dismessa e possesso', (tester) async {
+  testWidgets('sottomenu delle sedi: filtri su tipo, dismessa e da_reddito', (tester) async {
     await apri(tester);
     await tester.tap(find.text('Sedi').first);
     await tester.pumpAndSettle();
@@ -122,14 +122,14 @@ void main() {
         isTrue, reason: '$chiamate');
     await tester.tap(find.text('Immobili da reddito'));
     await tester.pumpAndSettle();
-    expect(chiamate.any((c) => c.contains('/patrimonio/sedi?') && c.contains('f.possesso=proprieta')), isTrue,
+    expect(chiamate.any((c) => c.contains('/patrimonio/sedi?') && c.contains('f.da_reddito=1')), isTrue,
         reason: '$chiamate');
   });
 
   test('sottopagina di una sede', () {
     expect(sottopaginaSede({'tipo': 'terreno', 'dismessa': true}), 'terreni');
     expect(sottopaginaSede({'tipo': 'edificio', 'dismessa': true}), 'dismessi');
-    expect(sottopaginaSede({'tipo': 'edificio', 'dismessa': false, 'possesso': 'proprieta'}), 'reddito');
-    expect(sottopaginaSede({'tipo': 'edificio', 'dismessa': false, 'possesso': 'locazione'}), 'immobili');
+    expect(sottopaginaSede({'tipo': 'edificio', 'dismessa': false, 'da_reddito': true}), 'reddito');
+    expect(sottopaginaSede({'tipo': 'edificio', 'dismessa': false, 'possesso': 'proprieta'}), 'immobili');
   });
 }

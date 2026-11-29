@@ -81,9 +81,9 @@ class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProvid
 }
 
 /// Pagina Sedi con i sottomenu (come la libreria normativa), sulle colonne reali della tabella
-/// sedi di NocoBase: Immobili (edifici non dismessi), Terreni, Immobili da reddito (edifici non
-/// dismessi in proprietà: ipotesi, DOMANDE_patrimonio.md), Fabbricati dismessi; filtri per ambito e
-/// comune. I raggruppamenti territoriali (nTTT) si vedono nella Mappa e nei selettori.
+/// sedi di NocoBase: Immobili (edifici non dismessi), Terreni, Immobili da reddito (campo apposito
+/// `sedi.da_reddito`, migrazione v10 del 29/11/2026: finché manca la lista è vuota), Fabbricati
+/// dismessi; filtri per ambito e comune. I raggruppamenti territoriali (nTTT) si vedono nella Mappa e nei selettori.
 class SediPatrimonio extends StatefulWidget {
   const SediPatrimonio({super.key});
 
@@ -98,7 +98,7 @@ class _SediPatrimonioState extends State<SediPatrimonio> with SingleTickerProvid
   static const _filtri = <String, Map<String, String>>{
     'immobili': {'tipo': 'edificio', 'dismessa': '0'},
     'terreni': {'tipo': 'terreno'},
-    'reddito': {'tipo': 'edificio', 'dismessa': '0', 'possesso': 'proprieta'},
+    'reddito': {'da_reddito': '1'},
     'dismessi': {'tipo': 'edificio', 'dismessa': '1'},
   };
 
@@ -189,9 +189,9 @@ class _SediPatrimonioState extends State<SediPatrimonio> with SingleTickerProvid
 
 /// Sottopagina delle Sedi in cui compare una sede (stessa mappatura dei filtri di [SediPatrimonio]).
 String sottopaginaSede(Map<String, dynamic> riga) {
+  if (riga['da_reddito'] == true) return 'reddito';
   if (riga['tipo'] == 'terreno') return 'terreni';
   if (riga['dismessa'] == true) return 'dismessi';
-  if (riga['possesso'] == 'proprieta') return 'reddito';
   return 'immobili';
 }
 

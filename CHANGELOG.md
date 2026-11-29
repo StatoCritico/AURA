@@ -1,0 +1,34 @@
+# Novità di AURA
+
+AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
+tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
+
+## 29/11/2026 (sera) – riallineamento ai materiali del piano di sviluppo e installazione su datitec
+
+Allineamento a schema del database, regole delle cartelle e decisioni del piano (D107-D111) aggiornati al 27/11/2026.
+
+- **Database NocoBase v8/v9.** v8 eseguita il 6/11 (D107). v9 (D108): `contratti.codice` fino a 10 caratteri con il
+  formato `AQNN` (accordo quadro) e `AQNNCANN` (contratto applicativo) e la colonna facoltativa
+  `contratti.esecutrice_id` (consorziata esecutrice).
+- **Regole delle cartelle v04** (D108): fasi `10_AccessoAtti` e `46_Subaffidamenti` (39 fasi, migrazione
+  `0063_fasi_v04.sql`); cartelle degli accordi quadro nella radice CONTRATTI e dei contratti applicativi dentro il
+  loro accordo quadro.
+- **Immobili da reddito** (decisione del 29/11): campo apposito `sedi.da_reddito`, migrazione v10
+  (`deploy/datitec/10_migrazione_v10_immobili_reddito.sql`) e registrazione in NocoBase via API
+  (`deploy/datitec/registra_aura_v10.py`, regola D107). Il sottomenu filtra su quel campo; prima della v10 è vuoto.
+- **Codici degli appalti unificati** (decisione del 29/11): una sola tabella, `codici_appalti` di NocoBase (voci
+  D163-D36C del servizio di documenti), e il codice del contratto in `contratti.codice_appalti_id`. Tolta la tabella
+  di AURA (CC01-CC06) da `0050`; in AURA i codici sono in sola lettura.
+- **Installazione su datitec:** database `aura` nel MySQL di NocoBase (`crea_database_aura.sql`), permessi anche su
+  `codici_appalti`, `compose.datitec.yml` riscritto (nessuna chiave di sviluppo, porte solo su 127.0.0.1, LiteLLM di
+  app-ai, contenitori `aura-*`, limiti di memoria), modello `env.datitec.esempio` e istruzioni
+  `deploy/datitec/LEGGIMI_installazione_datitec.md`.
+- **Correzioni:** migrazioni `0030` e `0050` con chiavi esterne incompatibili su MySQL 8 (collazione diversa da
+  `enti`); `0062` con un errore di sintassi (`JOIN … ON DUPLICATE KEY`); pagina Visure che usciva dallo schermo sul
+  telefono; 4 test d'interfaccia rimasti indietro rispetto al codice. Python, Flutter (106 test) e lo schema su
+  MySQL 8.0 verificati.
+
+## 29/11/2026 – v1
+
+Tutte le aree unite nel ramo `v1` (generale, amministrazione, patrimonio, pacchetti, contratti, atti, integrazione) e
+riscrittura sulle tabelle reali di NocoBase (commit 906f394).

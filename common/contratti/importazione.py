@@ -22,7 +22,7 @@ from sqlalchemy import Boolean, Date, Integer, Numeric, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.contratti import codice_vigente
-from common.contratti.modelli import CodiceAppalti
+from common.nocobase.modelli import CodiceAppalti
 from common.nocobase import scrittura
 from common.nocobase.modelli import TIPI_OPERATORE, Operatore
 
@@ -297,6 +297,9 @@ def csv_operatori(operatori: Iterable[Operatore]) -> bytes:
 # --- Codice degli appalti ---------------------------------------------------------------------
 
 
-async def codice_alla_nascita(db: AsyncSession, giorno: date | None) -> CodiceAppalti | None:
-    """Il codice degli appalti (CCNN) vigente nel giorno di nascita del contratto."""
-    return codice_vigente((await db.scalars(select(CodiceAppalti))).all(), giorno)
+async def codice_alla_nascita(dbn: AsyncSession, giorno: date | None) -> CodiceAppalti | None:
+    """Il codice degli appalti vigente nel giorno di nascita del contratto, dalla tabella unica
+    `codici_appalti` di NocoBase (`dbn`: sessione di NocoBase)."""
+    from common.nocobase import scrittura
+
+    return codice_vigente((await dbn.scalars(await scrittura.seleziona(dbn, CodiceAppalti))).all(), giorno)

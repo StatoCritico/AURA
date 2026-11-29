@@ -28,9 +28,21 @@ Schede: **Tipi di contratto · Codici · Tipi di ruolo · Classificazioni · Cat
   colonne e scorrimento orizzontale, clic sulla riga selezionata per modificare una cella, doppio clic per la scheda
   singola (con precedente/successiva), ordinamento per colonna.
 
-## Codici degli appalti (CCNN)
+## Codici degli appalti — tabella unica di NocoBase (dal 29/11/2026)
 
-Ogni evoluzione del codice ha un CCNN progressivo; alla creazione (o importazione) il contratto riceve il codice vigente
+**Decisione dell'utente (29/11/2026):** una sola tabella, `codici_appalti` del database `nocobase` (creata dal servizio di
+documenti, D73), con le voci **D163, D50, D50C, D36, D36C**; il codice del contratto è `contratti.codice_appalti_id` di
+NocoBase. AURA non ha più una sua tabella: la legge in sola lettura (modello `CodiceAppalti` in
+`common/nocobase/modelli.py`; nell'API il campo si chiama ancora `ccnn` e contiene il `codice`), assegna il codice vigente
+alla nascita se il contratto non ne ha uno e lo cambia solo se richiesto. Si è tenuto l'elenco di NocoBase perché il
+servizio di documenti vi collega riferimenti normativi (`riferimenti_normativi.codice_appalti_id`) e modelli
+(`modelli_codici_appalti`): voci nuove li lascerebbero scoperti. Le suddivisioni più fini di AURA (CC02-CC04: D.L.
+32/2019, 76/2020, 77/2021) diventano note della voce D50C; `riferimento_normativo` e `urn_normattiva` si aggiungono con
+`deploy/datitec/registra_aura_v10.py` (via API, D107). La tabella qui sotto resta come documentazione delle fonti.
+
+### Elenco precedente di AURA (CC01-CC06, superato)
+
+Ogni evoluzione del codice aveva un CCNN progressivo; alla creazione (o importazione) il contratto riceve il codice vigente
 alla sua **nascita** (`data_nascita` = avvio del procedimento, in mancanza la stipula) e lo conserva anche se le date
 cambiano (si cambia solo esplicitamente): i modelli di atto lo seguono.
 
@@ -52,8 +64,8 @@ L'utente scrive "DL 50/2016": è il **D.Lgs.** 50/2016. Per CC05 si usa la data 
   Bitrix24, operatore, CIG, CUP, importo, determina, date, `rup_email`, `percorso_cartella`), `operatori`,
   `tipi_contratto`, `classificazioni`, `ruoli` (D87, `contratto_servito_id` dalla v8), `interventi`, `rup`,
   `contratti_storico`.
-- Database di AURA, `0050_aura_contratti_extra.sql` (`common/contratti/modelli.py`): `codici_appalti` (CCNN, voci
-  iniziali CC01–CC06), `contratti_aura` (CCNN e data di nascita per contratto di NocoBase, per id e uuid),
+- Database di AURA, `0050_aura_contratti_extra.sql` (`common/contratti/modelli.py`): `contratti_aura` (data di nascita
+  per contratto di NocoBase, per id e uuid; il codice degli appalti sta in `contratti.codice_appalti_id` di NocoBase),
   `ordini_lavoro` (per id e uuid del contratto). Tolte `tipi_ruolo`, `classificazioni_intervento`,
   `categorie_contratto`, `operatori_economici`, `contratti`, `contratto_ruoli` e la colonna `cartella` (0052).
 

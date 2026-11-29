@@ -173,7 +173,7 @@ async def carica_campione(sessione: AsyncSession, versione: str = "v8") -> dict[
                  destinazione="Uffici-Ambulatori", possesso="locazione", possesso_dettaglio="Locazione passiva",
                  dismessa=True, note="Dismessa il 01/07/2019 - Verbale tecnico n. 7", valido_dal=date(2019, 7, 1))))  # fmt: skip
     add(_Riga(Sede)(**s(id=320, codice="5TPR", denominazione="Terreno Predappio", tipo="terreno", categoria="terreno",
-                 ambito_id=5, comune_id=49, possesso="proprieta", dismessa=False)))  # fmt: skip
+                 ambito_id=5, comune_id=49, possesso="proprieta", dismessa=False, da_reddito=True)))  # fmt: skip
     await flush()
     add(_Riga(Padiglione)(**s(id=1, codice="1RAU57A", sede_id=8, nome="Edificio unico", localita="Ravenna", comune_id=51,
                        indirizzo="Via Port'Aurea, 57 Ravenna")))  # fmt: skip

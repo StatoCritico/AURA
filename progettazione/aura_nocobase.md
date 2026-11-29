@@ -10,9 +10,11 @@ alterato nella struttura**. Le tabelle parallele create all'inizio dagli agenti 
 
 Fonti dello schema (sola lettura): `10_PORTFOLIO_BITRIX24/output/01_struttura.sql` (generato da
 `schema.py`), `06_migrazione_v6.sql`, `07_migrazione_v7.sql` (eseguita il 26/10/2026),
-`08_migrazione_v8.sql` (**non ancora eseguita**), `superficie_scoperta_2026-10-28.sql`,
+`08_migrazione_v8.sql` (eseguita su datitec il 6/11/2026, D107), `09_migrazione_v9.sql` (accordi quadro e contratti
+applicativi, consorziata esecutrice, D108: pronta il 9/11, esecuzione da verificare con `verifica_schema_nocobase.py`),
+`deploy/datitec/10_migrazione_v10_immobili_reddito.sql` (AURA, 29/11), `superficie_scoperta_2026-10-28.sql`,
 `12_CONTRATTI/script/tipologia_contratti_2026-10-28.sql`, `titolo_rup_2026-10-28.sql`; diario
-delle decisioni D70, D73, D82, D87, D94, D98.
+delle decisioni D70, D73, D82, D87, D94, D98, D107 (NocoBase si modifica solo con script via API), D108.
 
 ## Architettura a due database
 
@@ -48,14 +50,17 @@ delle decisioni D70, D73, D82, D87, D94, D98.
 - Nessuna migrazione di AURA crea o altera tabelle di NocoBase: `0030_aura_patrimonio_extra.sql` e
   `0050_aura_contratti_extra.sql` si fermano se eseguite per errore sul database `nocobase`.
 
-### Colonne facoltative (v7 e v8)
+### Colonne facoltative (v7, v8, v9, v10)
 
-I modelli funzionano con lo schema v7 (produzione) e v8. Le colonne che possono mancare hanno
+I modelli funzionano con lo schema v7 e con le migrazioni successive. Le colonne che possono mancare hanno
 `info["facoltativa"]` e si leggono/scrivono solo se information_schema le elenca:
 
 | Tabella | Colonna | Origine |
 |---|---|---|
-| ruoli | `contratto_servito_id`, `collega_nome` | migrazione v8 (non eseguita) |
+| ruoli | `contratto_servito_id`, `collega_nome` | migrazione v8 (eseguita il 6/11/2026) |
+| contratti | `esecutrice_id` (consorziata esecutrice); `codice` fino a 10 caratteri (AQNN, AQNNCANN) | migrazione v9 (D108) |
+| sedi | `da_reddito` (immobile da reddito) | migrazione v10 (AURA, 29/11/2026) |
+| codici_appalti | `riferimento_normativo`, `urn_normattiva` | registra_aura_v10.py (via API) |
 | sedi | `superficie_scoperta_mq` | script del 28/10 |
 | contratti | `classificazione_id` | tipologia_contratti_2026-10-28 (D98) |
 | contratti | `codice_appalti_id`, `data_avvio_procedura` | campi creati dal servizio di documenti (D73) |
@@ -108,17 +113,17 @@ Da lanciare dopo ogni migrazione dell'IT e prima di ogni aggiornamento di AURA.
 | Tabella | Perché |
 |---|---|
 | `visure`, `catasto_visure` | visure e dati di visura che la tabella `catasto` non ha (F/T, classe, rendita, redditi, titolarità), per uuid dell'unità |
-| `codici_appalti` (CCNN), `contratti_aura` | evoluzioni del codice dal D.Lgs. 50/2016 e CCNN assegnato al contratto alla nascita (NocoBase ha un suo `codici_appalti` con un'altra granularità: domanda aperta) |
+| `contratti_aura` | data di nascita del contratto (decide il codice degli appalti, che dal 29/11 sta nella tabella unica `codici_appalti` di NocoBase e in `contratti.codice_appalti_id`) |
 | `ordini_lavoro` | NocoBase ha solo `interventi.ordine_di_lavoro` (testo) |
-| `fasi` | cartelle di fase v03 (NocoBase ha solo `modelli.fase_cartella`, testo) |
+| `fasi` | cartelle di fase v04, 39 (NocoBase ha solo `modelli.fase_cartella`, testo) |
 | `mef_immobili` | righe del censimento MEF, confrontate con sedi e catasto |
 | utenti, gruppi, bozze, percorsi, tabelle di atti-pa | propri di AURA |
 
 ## Aree riscritte
 
 - **Patrimonio** (`api/src/routers/patrimonio.py`, `common/patrimonio/`): stessa API e stessa
-  griglia di prima, sulle colonne reali; sottomenu delle sedi mappati su `tipo`, `possesso`,
-  `dismessa` (DOMANDE_patrimonio.md, punto 3); visure abbinate alla tabella `catasto` per
+  griglia di prima, sulle colonne reali; sottomenu delle sedi mappati su `tipo`, `dismessa` e
+  `da_reddito` (v10, 29/11); visure abbinate alla tabella `catasto` per
   comune (nome), foglio, particella e subalterno, allineamento con anteprima (nuove unità con
   origine "aura", categoria e superficie nella tabella reale, il resto in `catasto_visure`,
   unità non più in visura chiuse con `valido_al`).
@@ -126,7 +131,8 @@ Da lanciare dopo ogni migrazione dell'IT e prima di ogni aggiornamento di AURA.
   tipi, classificazioni, ruoli, interventi e storico di NocoBase; famiglie Affidamenti, Accordi
   quadro (AQ), Contratti applicativi (CA o `padre_id`), Servizi professionali (categorie I ed E,
   D87); filtri anno, classificazione, categoria, operatore, fase, RUP.
-- **Atti** (`common/atti_aura.py`): fasi = 37 cartelle v03; cartella del contratto =
+- **Atti** (`common/atti_aura.py`): fasi = 39 cartelle v04 (accordi quadro `AQNN_Oggetto` nella radice, applicativi
+  dentro il loro AQ); cartella del contratto =
   `<AURA_ARCHIVIO_CONTRATTI>/<percorso_cartella senza "CONTRATTI\">/<NN_Fase>` (ricavata da
   codice, sigla e oggetto breve se vuota); CCNN del contratto come codice predefinito dell'atto.
 - **Percorsi** (`common/percorsi.py`): chiave `contratti` = la radice CONTRATTI (regole v03, al

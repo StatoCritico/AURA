@@ -14,7 +14,8 @@ per l'Ufficio tecnico dell'AUSL della Romagna. Installazione sul server **dati-t
 - **Migrazioni SQL** in `deploy/k8s/sql/` con numeri riservati per area (niente collisioni):
   generale 0016–0019 · amministrazione 0020–0029 · patrimonio 0030–0039 · pacchetti/archivi 0040–0049 ·
   contratti 0050–0059 · atti 0060–0069. Dal 29/11: 0030_aura_patrimonio_extra (visure, catasto_visure),
-  0050_aura_contratti_extra (codici_appalti, contratti_aura, ordini_lavoro), 0062_fasi_v03; le 0030–0032 e 0050–0052
+  0050_aura_contratti_extra (contratti_aura, ordini_lavoro; codici_appalti tolta il 29/11 sera: tabella unica di NocoBase),
+  0062_fasi_v03, 0063_fasi_v04 (fasi 10 e 46, D108); le 0030–0032 e 0050–0052
   parallele a NocoBase sono state tolte.
 - **Router API**: un file per area in `api/src/routers/` (`patrimonio.py`, `contratti.py`, `archivi.py`, `gruppi.py`…),
   registrato in `api/src/main.py` con una sola riga (conflitto di merge banale).
@@ -31,7 +32,8 @@ per l'Ufficio tecnico dell'AUSL della Romagna. Installazione sul server **dati-t
   fornita dall'agente amministrazione in `api/src/auth/gruppi.py`; finché non esiste, gli altri agenti la importano
   in modo tollerante o mettono un TODO.
 - **Archivio file**: cartella montata `CONTRATTI` (variabile `AURA_ARCHIVIO_CONTRATTI`) con la struttura delle regole
-  v03 (`AA\X\AAXNN_SIGLA_OggettoBreve\NN_Fase`): la chiave `contratti` è la radice stessa e la cartella di ogni
+  v04 (`AA\X\AAXNN_SIGLA_OggettoBreve\NN_Fase`; accordi quadro `AQNN_Oggetto` nella radice e applicativi
+  `AQNN_Oggetto\AQNNCANN_Oggetto`, D108): la chiave `contratti` è la radice stessa e la cartella di ogni
   contratto è `contratti.percorso_cartella` di NocoBase; catasto (visure) ed energia hanno una sottocartella
   configurabile in Archivi → Percorsi. Leggerle con `common/percorsi.py` – chiave → percorso.
 - **Database NocoBase (29/11/2026, decisione dell'utente)**: patrimonio e contratti sono le tabelle REALI del database
@@ -39,7 +41,8 @@ per l'Ufficio tecnico dell'AUSL della Romagna. Installazione sul server **dati-t
   AURA le legge e le scrive (`NOCOBASE_DATABASE_URL`, `common/nocobase/`, `db_nocobase()` in `api/src/deps.py`) senza
   mai alterarne la struttura né cancellare righe (`valido_al`), con `origine='aura'` e `modificato_da` = utente AURA.
   Nel database di AURA solo ciò che NocoBase non ha. Regole, permessi (`deploy/datitec/permessi_nocobase.sql`),
-  colonne v7/v8 e rischi: `progettazione/aura_nocobase.md`. **Nessuna migrazione AURA crea tabelle che esistono in
+  colonne v7/v8/v9/v10 e rischi: `progettazione/aura_nocobase.md`. Migrazioni del database `nocobase` preparate da AURA
+  in `deploy/datitec/` (v10 `sedi.da_reddito`), con la registrazione in NocoBase SOLO via API (`registra_aura_v10.py`, D107). **Nessuna migrazione AURA crea tabelle che esistono in
   NocoBase**; per i test: `common/nocobase/prova.py` (tabelle su SQLite + campione).
 - Upload/download documenti: accettare **docx xlsx pptx** oltre a odt/ods/odp (agente generale fornisce la costante comune).
 - Dati mancanti (export NocoBase, modelli dell'utente): non inventare dati; progetta schema/import adattabili, metti

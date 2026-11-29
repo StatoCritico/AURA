@@ -61,7 +61,7 @@ class _ContrattiPageState extends State<ContrattiPage> {
       (Icons.label_outline, TabellaRiferimento(tabella: 'classificazioni', titolo: 'Classificazioni', solaLettura: ro,
           descrizione: 'Tabella classificazioni di NocoBase: sui contratti la decide Bitrix24 (D98).')),
       (Icons.view_list_outlined, TabellaRiferimento(tabella: 'categorie', titolo: 'Categorie', solaLettura: ro,
-          descrizione: 'La lettera del codice AAXNN del contratto (regole delle cartelle v03).')),
+          descrizione: 'La lettera del codice AAXNN del contratto; accordi quadro AQNN e applicativi AQNNCANN (regole delle cartelle v04).')),
       // il Builder legge _riferimenti solo quando la scheda si vede: niente richiesta senza chi l'ascolta
       (Icons.handshake_outlined, Builder(
         builder: (context) => Caricamento<Map<String, dynamic>>(

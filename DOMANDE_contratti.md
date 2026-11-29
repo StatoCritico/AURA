@@ -48,7 +48,8 @@
 Le domande sull'esportazione e sulla mappa delle colonne sono superate: AURA legge e scrive la
 tabella `contratti` di NocoBase (progettazione/aura_nocobase.md). Domande nuove:
 
-1. **Codici degli appalti**: NocoBase ha una tabella `codici_appalti` creata dal servizio di
+1. **Codici degli appalti** (**risolto il 29/11**: tabella unica di NocoBase, voci D163-D36C, codice del contratto in
+   `contratti.codice_appalti_id`; vedi progettazione/aura_contratti.md). Testo originale: NocoBase ha una tabella `codici_appalti` creata dal servizio di
    documenti (D73: 5 voci, dal D.Lgs. 163/2006 al 36/2023 con il correttivo) e il campo
    `contratti.codice_appalti_id`; AURA usa i propri CCNN (CC01-CC06, dal D.Lgs. 50/2016, con le
    modifiche del 2019, 2020 e 2021) nella tabella `codici_appalti` del database di AURA, collegati

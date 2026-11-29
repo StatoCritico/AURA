@@ -38,6 +38,8 @@ void main() {
         creati.add(d);
         return _json({'id': 'u1'}, 201);
       }
+      // AURA: la pagina Utenti legge anche i gruppi (tre colonne con le frecce)
+      if (r.url.path == '/api/v1/amministrazione/gruppi') return _json({'gruppi': const []});
       return _json(const []);
     });
     await tester.pumpWidget(

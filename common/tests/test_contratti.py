@@ -1,5 +1,5 @@
-"""Area contratti: codice degli appalti vigente a una data (anche sulle voci iniziali della
-migrazione 0050, che devono essere contigue), famiglie dei contratti di NocoBase, conversione dei
+"""Area contratti: codice degli appalti vigente a una data (voci della tabella unica di NocoBase,
+contigue), famiglie dei contratti di NocoBase, conversione dei
 valori dei CSV, lettura di CSV e xlsx, operatori importati nella tabella operatori di NocoBase
 (riconosciuti per partita IVA, origine "aura", modificato_da).
     python -m unittest common.tests.test_contratti
@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import asyncio
 import io
-import re
 import unittest
 from datetime import date, timedelta
 from decimal import Decimal
@@ -22,43 +21,56 @@ from common.contratti import codice_vigente, famiglia
 from common.contratti import importazione as imp
 
 RADICE = Path(__file__).resolve().parents[2]
-SQL = RADICE / "deploy" / "k8s" / "sql" / "0050_aura_contratti_extra.sql"
+SCRIPT_NOCOBASE = RADICE / "deploy" / "datitec" / "registra_aura_v10.py"
+
+# Voci della tabella unica codici_appalti di NocoBase (servizio di documenti, estendi_documenti.py,
+# D73): dal 29/11/2026 AURA non ha più una sua tabella (CC01-CC06).
+VOCI_NOCOBASE = [
+    ("D163", "2006-07-01", "2016-04-18"),
+    ("D50", "2016-04-19", "2017-05-19"),
+    ("D50C", "2017-05-20", "2023-06-30"),
+    ("D36", "2023-07-01", "2024-12-30"),
+    ("D36C", "2024-12-31", None),
+]
 
 
-def codici_della_migrazione() -> list[SimpleNamespace]:
-    testo = SQL.read_text(encoding="utf-8")
-    righe = re.findall(r"\('(CC\d\d)',.*?'(\d{4}-\d\d-\d\d)', (NULL|'\d{4}-\d\d-\d\d')", testo, re.S)
+def codici_di_nocobase() -> list[SimpleNamespace]:
     return [
-        SimpleNamespace(ccnn=c, vigenza_inizio=date.fromisoformat(i),
-                        vigenza_fine=None if f == "NULL" else date.fromisoformat(f.strip("'")))
-        for c, i, f in righe
+        SimpleNamespace(ccnn=c, codice=c, vigenza_inizio=date.fromisoformat(i),
+                        vigenza_fine=date.fromisoformat(f) if f else None)
+        for c, i, f in VOCI_NOCOBASE
     ]  # fmt: skip
 
 
 class CodiceVigente(unittest.TestCase):
-    def test_voci_iniziali_contigue(self):
-        codici = codici_della_migrazione()
-        self.assertEqual([c.ccnn for c in codici], ["CC01", "CC02", "CC03", "CC04", "CC05", "CC06"])
+    def test_voci_contigue(self):
+        codici = codici_di_nocobase()
         for prima, dopo in zip(codici, codici[1:], strict=False):
             self.assertEqual(prima.vigenza_fine + timedelta(days=1), dopo.vigenza_inizio, dopo.ccnn)
         self.assertIsNone(codici[-1].vigenza_fine)
 
     def test_codice_a_una_data(self):
-        codici = codici_della_migrazione()
+        codici = codici_di_nocobase()
 
         def ccnn(giorno):
             c = codice_vigente(codici, giorno)
             return c.ccnn if c else None
 
-        self.assertIsNone(ccnn(date(2016, 4, 18)))
-        self.assertEqual(ccnn(date(2016, 4, 19)), "CC01")
-        self.assertEqual(ccnn(date(2019, 4, 19)), "CC02")
-        self.assertEqual(ccnn(date(2020, 12, 1)), "CC03")
-        self.assertEqual(ccnn(date(2023, 6, 30)), "CC04")
-        self.assertEqual(ccnn(date(2023, 7, 1)), "CC05")
-        self.assertEqual(ccnn(date(2024, 12, 31)), "CC06")
-        self.assertEqual(ccnn(date(2026, 11, 28)), "CC06")
+        self.assertIsNone(ccnn(date(2006, 6, 30)))
+        self.assertEqual(ccnn(date(2016, 4, 19)), "D50")
+        self.assertEqual(ccnn(date(2019, 4, 19)), "D50C")  # Sblocca cantieri: nelle note di D50C
+        self.assertEqual(ccnn(date(2023, 6, 30)), "D50C")
+        self.assertEqual(ccnn(date(2023, 7, 1)), "D36")
+        self.assertEqual(ccnn(date(2024, 12, 31)), "D36C")
+        self.assertEqual(ccnn(date(2026, 11, 28)), "D36C")
         self.assertIsNone(ccnn(None))
+
+    def test_script_nocobase_copre_le_voci(self):
+        testo = SCRIPT_NOCOBASE.read_text(encoding="utf-8")
+        for codice, _, _ in VOCI_NOCOBASE:
+            self.assertIn(f'"{codice}": (', testo)
+        self.assertNotIn("CREATE TABLE IF NOT EXISTS codici_appalti",
+                         (RADICE / "deploy" / "k8s" / "sql" / "0050_aura_contratti_extra.sql").read_text(encoding="utf-8"))
 
 
 class Famiglie(unittest.TestCase):

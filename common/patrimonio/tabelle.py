@@ -15,7 +15,7 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from sqlalchemy import Boolean, Date, DateTime, Double, Float, Integer, Numeric, String, Text, exists, or_, select
+from sqlalchemy import Boolean, Date, DateTime, Double, Float, Integer, Numeric, String, Text, exists, false, or_, select
 from sqlalchemy.sql import Select
 
 from common.nocobase.modelli import Padiglione, Sede
@@ -302,6 +302,12 @@ def applica_filtri(query: Select, tabella: str, filtri: dict[str, str], q: str |
                 query = query.where(c if converti("sedi", "dismessa", valore) else ~c)
             continue
         col = colonne.get(campo)
+        if col is not None and _info(col).get("facoltativa") and not _info(col).get("nascosta") \
+                and presenti is not None and col.name not in presenti:
+            # colonna facoltativa non ancora nello schema reale (es. sedi.da_reddito prima della v10):
+            # nessuna riga la soddisfa, invece di un errore
+            query = query.where(false())
+            continue
         if col is None or not visibile(col, presenti):
             raise ValoreNonValido(f"Filtro su una colonna sconosciuta: {campo}")
         condizioni = []

@@ -10,7 +10,9 @@
    `possesso`, `dismessa`:
    - *Immobili* = `tipo = edificio` e `dismessa = 0` (tutti i possessi);
    - *Terreni* = `tipo = terreno` (anche dismessi: la colonna Dismessa lo dice);
-   - *Immobili da reddito* = `tipo = edificio`, `dismessa = 0`, `possesso = proprieta`
+   - *Immobili da reddito* (**risolto il 29/11**: campo apposito `sedi.da_reddito`, migrazione v10
+     `deploy/datitec/10_migrazione_v10_immobili_reddito.sql` + `registra_aura_v10.py`; finché manca la sottovoce è vuota).
+     Ipotesi superata: `tipo = edificio`, `dismessa = 0`, `possesso = proprieta`
      (patrimonio **disponibile**: il vincolo CHECK prevede `indisponibile` per gli immobili
      istituzionali). **Attenzione**: nei dati del 24/10 nessuna sede è `indisponibile` e 128
      edifici sono `proprieta`, ospedali compresi: finché l'ufficio non segna come
