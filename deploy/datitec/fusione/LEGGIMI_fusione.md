@@ -50,7 +50,7 @@ sudo docker compose logs --since 2m api | tail -n 20
 NocoBase resta acceso **in sola lettura per gli utenti** (si toglie il permesso di modifica ai ruoli), per confronto. Si lavora solo in AURA. Ogni giorno le copie notturne girano su `aura`.
 
 ## Parte G – Spegnimento e archiviazione (dopo il periodo di prova)
-1. **NocoBase**: copia finale `mysqldump` del database `nocobase` e della cartella `storage` di NocoBase, archiviate (con la data) nella cartella di archivio del progetto; poi `docker compose down` in `/srv/nocobase` (i volumi restano finché non decidi di cancellarli). Il MySQL `nocobase-mysql-1` **resta acceso**: ospita il database `aura` (si rinominerà più avanti).
+1. **NocoBase**: copia finale `mysqldump` del database `nocobase` e della cartella `storage` di NocoBase, archiviate (con la data) nella cartella di archivio del progetto; poi in `/srv/nocobase` si ferma **solo il servizio dell'applicazione NocoBase** (`sudo docker compose stop <servizio app>`, nome da `docker compose config --services`). **Mai `docker compose down`** lì: il MySQL `nocobase-mysql-1` fa parte dello stesso progetto e ospita il database `aura`. Più avanti MySQL passerà in un progetto Docker suo.
 2. **Prova di atti-pa su app-ai** (`atti-pa_prova`, 26/11): copia del suo database e `docker compose down`.
 3. **Vecchia Aura** (`14_PORTALE_PATRIMONIO`, Aura 1.0.1 su app-ai, `ai-aura`): spenta; l'alias `ai-aura` passa ad AURA (richiesta all'IT con l'Apache di datitec).
 4. **Activepieces**: oggi ha solo il flusso di prova «Prova collegamenti 2», che legge `contratti` dall'API di NocoBase con la chiave `activepieces`. Si disattiva quel flusso e si revoca la chiave; i flussi veri useranno l'API di AURA.
