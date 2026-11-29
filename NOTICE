@@ -25,3 +25,11 @@ deployments, in the documentation and in any "about" or legal notices shown by t
 the original version by the author.
 This license applies to the whole code history, including versions published
 before the LICENSE file was added.
+
+---
+
+AURA – Azienda USL Risorse e Automazione (AUSL della Romagna)
+Questa è una VERSIONE MODIFICATA di "atti-pa – Francesco Bertozzi" (fork del 2026), non la
+versione originale dell'autore. Le modifiche (menu e voci per l'Ufficio tecnico, formati
+Office, installazione con MySQL esterno e le altre descritte nel README) sono distribuite con
+la stessa licenza GNU AGPL v3 o successiva e con i termini aggiuntivi sopra riportati.

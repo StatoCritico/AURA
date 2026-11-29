@@ -1,4 +1,42 @@
-# attiPA
+# AURA – Azienda USL Risorse e Automazione
+
+## AURA – fork di attiPA per AUSL Romagna
+
+**AURA** è l'interfaccia web, con integrazione di modelli di intelligenza artificiale, per
+l'automazione del lavoro dell'**Ufficio tecnico dell'AUSL della Romagna**. È una **versione
+modificata** di [atti-pa](https://github.com/francesco74/atti-pa) – Francesco Bertozzi: non è
+la versione originale dell'autore. Ne conserva l'architettura (API Flask, worker, converter
+LibreOffice, Flutter Web, MySQL 8, RabbitMQ) e tutte le funzioni descritte più sotto, e aggiunge:
+
+- **menu principale verticale a sinistra** con le macrovoci Home, Patrimonio, Contratti, Atti,
+  Assistente, Manutenzione, Energia, Archivi (poi Trasparenza, Anticorruzione, Performance,
+  Ricerche e feedback, Strumenti, Amministrazione) e, sopra il frame centrale, la barra fissa
+  della voce con le schede; scorre solo il contenuto centrale. Performance e Ricerche e
+  feedback sono attive solo per gli amministratori (in attesa di verifica); Manutenzione ed
+  Energia sono "lavori in corso";
+- **documenti d'ufficio Office e OpenDocument** (docx/xlsx/pptx e odt/ods/odp) in caricamento e
+  scaricamento: atti e verbali anche in DOCX, carta intestata da DOCX, presentazioni
+  nell'assistente e nella trasparenza (costanti comuni `common/formati.py` e
+  `frontend/src/lib/util/formati.dart`; il converter gestisce Calc e Impress,
+  `converter/src/ufficio.py`);
+- gli aggiornamenti Normattiva in **Archivi → Aggiornamenti**;
+- l'installazione sul server **dati-tec** con il **MySQL già presente**
+  (`deploy/docker/compose.datitec.yml`, nessun container MySQL).
+
+Coordinamento dello sviluppo: [COORDINAMENTO_AGENTI.md](COORDINAMENTO_AGENTI.md); decisioni
+per area in `progettazione/aura_*.md`.
+
+**Licenza e attribuzione.** AURA resta software libero con la stessa licenza dell'originale,
+GNU Affero General Public License v3.0 o successiva (file [LICENSE](LICENSE)), con i termini
+aggiuntivi del file [NOTICE](NOTICE), che va conservato: attribuzione "atti-pa – Francesco
+Bertozzi" nella documentazione e nelle informazioni legali dell'interfaccia (menu utente →
+Informazioni e licenza) e indicazione che si tratta di una versione modificata.
+
+---
+
+Il resto di questo documento è il README di attiPA, valido anche per AURA.
+
+## attiPA
 
 Sistema integrato di supporto al **RPCT** e agli uffici degli enti locali: redazione e
 controllo degli atti, trasparenza, anticorruzione, performance e un assistente basato su un

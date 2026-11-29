@@ -1,0 +1,51 @@
+# AURA – installazione sul server dati-tec dell'AUSL della Romagna, con il MySQL GIÀ PRESENTE
+# sul server (nessun container MySQL). Si usa sopra docker-compose.yml:
+#
+#   # nel .env (vedi .env.example, sezione "AURA su dati-tec")
+#   COMPOSE_FILE=docker-compose.yml:compose.datitec.yml
+#   DATABASE_URL=mysql+aiomysql://aura:<password>@host.docker.internal:3306/aura
+#   docker compose up -d
+#
+# Cosa cambia rispetto a docker-compose.yml:
+# - il servizio mysql non si avvia (profilo "mai") e nessuno lo aspetta;
+# - API, worker e normattiva-sync usano DATABASE_URL del .env (il MySQL esistente);
+#   "host.docker.internal" è il server stesso (host-gateway): il MySQL deve accettare
+#   connessioni dalla rete Docker (bind-address e utente con host '172.%' o '%');
+# - phpMyAdmin (profilo strumenti) punta allo stesso MySQL.
+# Lo schema NON si crea da solo (niente docker-entrypoint-initdb.d): sul database vuoto si
+# eseguono a mano, in ordine, i file di deploy/k8s/sql/ (anche le migrazioni AURA 00xx).
+# Serve Docker Compose 2.24 o successivo (tag !reset e !override).
+
+x-db-esterno: &db-esterno
+  DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (MySQL esistente su dati-tec)}
+
+x-host: &host
+  extra_hosts: ["host.docker.internal:host-gateway"]
+
+services:
+  mysql:
+    profiles: [mai]  # il MySQL è quello di dati-tec
+
+  api:
+    <<: *host
+    environment: *db-esterno
+    depends_on: !override
+      rabbitmq: { condition: service_healthy }
+
+  worker:
+    <<: *host
+    environment: *db-esterno
+    depends_on: !override
+      rabbitmq: { condition: service_healthy }
+
+  normattiva-sync:
+    <<: *host
+    environment: *db-esterno
+    depends_on: !reset []
+
+  phpmyadmin:
+    <<: *host
+    environment:
+      PMA_HOST: ${AURA_MYSQL_HOST:-host.docker.internal}
+      PMA_PORT: ${AURA_MYSQL_PORT:-3306}
+    depends_on: !reset []
