@@ -374,3 +374,120 @@ async def popola_sedi():
 async def popola_catasto():
     """Unità del censimento delle sedi abbinate che la tabella catasto non ha."""
     return await _popola(TipoLavoroArchivi.MEF_CATASTO, mef.confronta_catasto, mef.applica_catasto, "catasto")
+
+
+# --- Monitor convenzioni ----------------------------------------------------------------------
+# Pagine web sorvegliate (common/archivi/monitor.py): il worker le controlla ogni notte e avvisa
+# via email se sono cambiate; "Controlla ora" le segna per il giro di manutenzione successivo.
+
+from common.archivi.monitor import PaginaMonitorata, destinatari as _destinatari  # noqa: E402
+from common.posta import indirizzo_valido  # noqa: E402
+
+
+class PaginaIn(BaseModel):
+    titolo: str = Field(min_length=2, max_length=200)
+    url: str = Field(min_length=10, max_length=1000, pattern=r"^https?://\S+$")
+    filtro: str | None = Field(None, max_length=200)
+    destinatari: str | None = None
+    note: str | None = None
+
+
+class PaginaModifica(BaseModel):
+    titolo: str | None = Field(None, min_length=2, max_length=200)
+    url: str | None = Field(None, min_length=10, max_length=1000, pattern=r"^https?://\S+$")
+    filtro: str | None = Field(None, max_length=200)
+    destinatari: str | None = None
+    note: str | None = None
+    attiva: bool | None = None
+
+
+def _iso(d: datetime | None) -> str | None:
+    return d.isoformat() if d else None
+
+
+def _vista_pagina(p: PaginaMonitorata) -> dict:
+    return {
+        "id": p.id, "titolo": p.titolo, "url": p.url, "filtro": p.filtro, "destinatari": p.destinatari,
+        "note": p.note, "attiva": p.attiva, "da_controllare": p.da_controllare,
+        "ultimo_controllo": _iso(p.ultimo_controllo), "ultima_modifica": _iso(p.ultima_modifica),
+        "ultimo_esito": p.ultimo_esito, "ultimo_errore": p.ultimo_errore, "differenze": p.differenze,
+        "modifiche": p.modifiche or 0,
+    }  # fmt: skip
+
+
+def _controlla_destinatari(testo: str | None) -> None:
+    errati = [d for d in _destinatari(testo) if not indirizzo_valido(d)]
+    if errati:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Indirizzi email non validi: {', '.join(errati)}")
+
+
+async def _pagina(pagina_id: str) -> PaginaMonitorata:
+    p = await db().get(PaginaMonitorata, pagina_id)
+    if p is None or p.ente_id != ente_id():
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Pagina non trovata")
+    return p
+
+
+@bp.get("/monitor")
+@puo_vedere
+async def monitor_pagine():
+    righe = await db().scalars(select(PaginaMonitorata).where(PaginaMonitorata.ente_id == ente_id())
+                               .order_by(PaginaMonitorata.titolo))  # fmt: skip
+    return {"pagine": [_vista_pagina(p) for p in righe], "ora_notturna": "02:00"}
+
+
+@bp.post("/monitor")
+@puo_usare
+async def monitor_aggiungi():
+    dati = corpo(PaginaIn)
+    _controlla_destinatari(dati.destinatari)
+    sessione = db()
+    p = PaginaMonitorata(ente_id=ente_id(), creata_da=utente().id, attiva=True, da_controllare=True,
+                         modifiche=0, **dati.model_dump())  # fmt: skip
+    sessione.add(p)
+    await sessione.flush()
+    audit(sessione, utente(), "monitor_pagina", p.id, "CREATA", {"url": p.url})
+    await sessione.commit()
+    return _vista_pagina(p), HTTPStatus.CREATED
+
+
+@bp.route("/monitor/<pagina_id>", methods=["PATCH", "PUT"])
+@puo_usare
+async def monitor_modifica(pagina_id: str):
+    p = await _pagina(pagina_id)
+    dati = corpo(PaginaModifica).model_dump(exclude_unset=True)
+    if "destinatari" in dati:
+        _controlla_destinatari(dati["destinatari"])
+    if ("url" in dati and dati["url"] != p.url) or ("filtro" in dati and dati["filtro"] != p.filtro):
+        # pagina o tratto diverso: si riparte senza avvisare
+        p.impronta = p.testo = p.differenze = None
+        p.da_controllare = True
+    for k, v in dati.items():
+        if k in ("titolo", "url", "attiva") and v is None:
+            continue
+        setattr(p, k, v)
+    await db().commit()
+    return _vista_pagina(p)
+
+
+@bp.delete("/monitor/<pagina_id>")
+@puo_usare
+async def monitor_elimina(pagina_id: str):
+    p = await _pagina(pagina_id)
+    sessione = db()
+    audit(sessione, utente(), "monitor_pagina", p.id, "ELIMINATA", {"url": p.url})
+    await sessione.delete(p)
+    await sessione.commit()
+    return nessun_contenuto()
+
+
+@bp.post("/monitor/<pagina_id>/controlla")
+@puo_usare
+async def monitor_controlla_ora(pagina_id: str):
+    """Segna la pagina: il worker la controlla al giro di manutenzione successivo (entro un minuto)."""
+    p = await _pagina(pagina_id)
+    if not p.attiva:
+        raise ErroreApi(HTTPStatus.CONFLICT, "Il controllo della pagina è sospeso")
+    p.da_controllare = True
+    await db().commit()
+    return _vista_pagina(p), HTTPStatus.ACCEPTED

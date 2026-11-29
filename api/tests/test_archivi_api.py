@@ -25,6 +25,7 @@ from sqlalchemy import select, text  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E402
 
 from auth import password as pw  # noqa: E402
+from common.archivi import monitor  # noqa: E402
 from common.archivi.modelli import FonteAggiornamento, LavoroArchivi, MefImmobile  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, NormattivaSync, Ruolo, User  # noqa: E402
@@ -239,6 +240,80 @@ class ArchiviApi(unittest.TestCase):
         r = c.post(f"{P}/mef/scarica", base_url=ENTE, json={})
         self.assertEqual(r.status_code, 202)
         self.assertEqual(r.get_json()["richiesta"]["codice_fiscale"], "02483810392")
+
+
+    def test_5_monitor_convenzioni(self):
+        """Pagina aggiunta, primo controllo senza avviso, cambiamento con email in coda, filtro,
+        errore di rete, "Controlla ora" e controllo notturno una volta al giorno."""
+        import httpx
+        from common.models import NotificaEmail
+
+        c = self._client()
+        self.assertEqual(c.post(f"{P}/monitor", base_url=ENTE, json={"titolo": "Listino", "url": "ftp://x"}).status_code, 422)
+        self.assertEqual(c.post(f"{P}/monitor", base_url=ENTE, json={
+            "titolo": "Listino", "url": "https://listini.example.it/indici", "destinatari": "non-email"}).status_code, 422)
+        r = c.post(f"{P}/monitor", base_url=ENTE, json={
+            "titolo": "Indici ISTAT", "url": "https://listini.example.it/indici", "filtro": "Indici mensili",
+            "destinatari": "tecnico@ausl.example.it, rup@ausl.example.it"})
+        self.assertEqual(r.status_code, 201, r.get_data(as_text=True))
+        pid = r.get_json()["id"]
+        self.assertTrue(r.get_json()["da_controllare"])
+
+        pagina = {"html": "<html><head><title>x</title><script>var t=1</script></head><body>"
+                          "<p>Oggi 29/11</p><h2>Indici mensili</h2><table><tr><td>Ottobre</td><td>101,2</td></tr></table></body></html>"}
+
+        def risposta(req):
+            if pagina["html"] is None:
+                return httpx.Response(503)
+            return httpx.Response(200, html=pagina["html"])
+
+        async def giro(adesso):
+            motore = create_async_engine(self.url)
+            try:
+                from sqlalchemy.ext.asyncio import async_sessionmaker
+                async with httpx.AsyncClient(transport=httpx.MockTransport(risposta)) as http:
+                    return await monitor.controlla_dovute(async_sessionmaker(motore, expire_on_commit=False), http, adesso)
+            finally:
+                await motore.dispose()
+
+        # Ente senza SMTP: accoda non scrive; si configura una posta finta per vedere le email
+        async def smtp(db):
+            e = await db.get(Ente, self.ente_id)
+            e.smtp_json = {"host": "smtp.example.it", "porta": 587, "mittente": "aura@example.it"}
+        self._db(smtp)
+
+        self.assertEqual(asyncio.run(giro(datetime(2026, 11, 29, 15, 0))), {"PRIMA": 1})
+        # stessa ora, nessuna segnatura: niente da fare
+        self.assertEqual(asyncio.run(giro(datetime(2026, 11, 29, 15, 1))), {})
+        # cambia solo la parte prima del filtro: invariata la notte dopo
+        pagina["html"] = pagina["html"].replace("Oggi 29/11", "Oggi 30/11")
+        self.assertEqual(asyncio.run(giro(datetime(2026, 11, 30, 2, 5))), {"INVARIATA": 1})
+        self.assertEqual(asyncio.run(giro(datetime(2026, 11, 30, 3, 5))), {})  # già fatto stanotte
+        # nuovo indice mensile: cambiata, email ai due destinatari
+        pagina["html"] = pagina["html"].replace("</table>", "<tr><td>Novembre</td><td>101,6</td></tr></table>")
+        self.assertEqual(c.post(f"{P}/monitor/{pid}/controlla", base_url=ENTE).status_code, 202)
+        self.assertEqual(asyncio.run(giro(datetime(2026, 11, 30, 9, 0))), {"CAMBIATA": 1})
+        v = [x for x in c.get(f"{P}/monitor", base_url=ENTE).get_json()["pagine"] if x["id"] == pid][0]
+        self.assertEqual((v["ultimo_esito"], v["modifiche"]), ("CAMBIATA", 1))
+        self.assertIn("+Novembre", v["differenze"])
+        email = self._db(lambda db: db.scalars(select(NotificaEmail).where(NotificaEmail.origine == f"monitor:{pid}")))
+        email = list(email)
+        self.assertEqual(sorted(e.destinatario for e in email), ["rup@ausl.example.it", "tecnico@ausl.example.it"])
+        self.assertIn("Indici ISTAT", email[0].oggetto)
+        # sito irraggiungibile: errore registrato, impronta conservata
+        pagina["html"] = None
+        self.assertEqual(asyncio.run(giro(datetime(2026, 12, 1, 2, 30))), {"ERRORE": 1})
+        # sospesa: niente controllo e "Controlla ora" rifiutato
+        self.assertFalse(c.put(f"{P}/monitor/{pid}", base_url=ENTE, json={"attiva": False}).get_json()["attiva"])
+        self.assertEqual(c.post(f"{P}/monitor/{pid}/controlla", base_url=ENTE).status_code, 409)
+        self.assertEqual(asyncio.run(giro(datetime(2026, 12, 2, 2, 30))), {})
+        self.assertEqual(c.delete(f"{P}/monitor/{pid}", base_url=ENTE).status_code, 204)
+
+    def test_6_testo_visibile(self):
+        t = monitor.testo_visibile("<style>p{}</style><p>Uno &amp; due</p><div>  tre\n quattro </div>")
+        self.assertEqual(t, "Uno & due\ntre\nquattro")
+        self.assertEqual(monitor.applica_filtro("a\nIndici\nb", "indici"), "Indici\nb")
+        self.assertEqual(monitor.destinatari("a@b.it; c@d.it\n"), ["a@b.it", "c@d.it"])
 
 
 if __name__ == "__main__":

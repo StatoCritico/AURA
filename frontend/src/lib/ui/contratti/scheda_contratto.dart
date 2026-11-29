@@ -104,7 +104,13 @@ class _ApplicativiState extends State<_Applicativi> {
   Widget build(BuildContext context) => Caricamento<List<Map<String, dynamic>>>(
         future: _figli,
         builder: (context, figli) => TabellaScheda(
-          colonne: colonneContratti(widget.riferimenti, modificabili: false),
+          colonne: [
+            ...colonneContratti(widget.riferimenti, modificabili: false).take(3),
+            const ColonnaTabella('odl', 'OdL', tipo: TipoColonna.intero, larghezza: 70),
+            const ColonnaTabella('odl_ordinato', 'Ordinato', tipo: TipoColonna.importo, larghezza: 140),
+            const ColonnaTabella('odl_residuo', 'Residuo', tipo: TipoColonna.importo, larghezza: 140),
+            ...colonneContratti(widget.riferimenti, modificabili: false).skip(3),
+          ],
           righe: figli,
           vuota: 'Nessun contratto applicativo',
           titoloScheda: (r) => [r['codice'], r['titolo']].whereType<String>().join(' – '),
@@ -151,12 +157,19 @@ class _OrdiniLavoroState extends State<_OrdiniLavoro> {
     return Caricamento<Map<String, dynamic>>(
       future: _ordini,
       riprova: _ricarica,
-      builder: (context, dati) => TabellaScheda(
+      builder: (context, dati) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _RiepilogoOrdini(dati: dati),
+        Expanded(child: TabellaScheda(
         colonne: [
-          const ColonnaTabella('numero', 'N.', tipo: TipoColonna.intero, larghezza: 60),
+          const ColonnaTabella('codice', 'OdL', larghezza: 150),
+          ColonnaTabella('stato', 'Stato', tipo: TipoColonna.scelta, larghezza: 120, modificabile: m,
+              scelte: [for (final st in (dati['stati'] as List? ?? const [])) (st, '$st')]),
           ColonnaTabella('oggetto', 'Oggetto', tipo: TipoColonna.testoLungo, larghezza: 340, modificabile: m),
+          ColonnaTabella('sede_id', 'Sede', tipo: TipoColonna.scelta, larghezza: 240, modificabile: m,
+              scelte: [for (final x in (dati['sedi'] as List? ?? const []).cast<Map<String, dynamic>>()) (x['id'], '${x['etichetta']}')]),
           ColonnaTabella('progetto', 'Progetto', larghezza: 220, modificabile: m),
           ColonnaTabella('cup', 'CUP', larghezza: 140, modificabile: m),
+          ColonnaTabella('data_emissione', 'Emesso il', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
           ColonnaTabella('data_avvio', 'Avvio', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
           ColonnaTabella('data_fine', 'Fine', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
           ColonnaTabella('importo', 'Importo', tipo: TipoColonna.importo, larghezza: 140, modificabile: m),
@@ -165,11 +178,10 @@ class _OrdiniLavoroState extends State<_OrdiniLavoro> {
         ],
         righe: (dati['ordini'] as List).cast<Map<String, dynamic>>(),
         vuota: 'Nessun ordine di lavoro',
-        titoloScheda: (r) => 'OdL n. ${r['numero']} ${r['progetto'] ?? ''}',
+        titoloScheda: (r) => '${r['codice'] ?? 'OdL n. ${r['numero']}'} ${r['progetto'] ?? ''}',
         onSelezione: (r) => setState(() => _selezionato = r),
         onSalvaCampo: widget.solaLettura ? null : (riga, campo, valore) => _api.modificaOrdine(riga['id'] as String, {campo: valore}),
         azioni: [
-          Text('Totale: ${testoCella(const ColonnaTabella('t', '', tipo: TipoColonna.importo), {'t': dati['totale_importo']})}'),
           if (m) ...[
             FilledButton.tonalIcon(
               onPressed: () => _esegui(() => _api.nuovoOrdine(widget.contrattoId, {})),
@@ -190,7 +202,44 @@ class _OrdiniLavoroState extends State<_OrdiniLavoro> {
             ),
           ],
         ],
-      ),
+      )),
+      ]),
+    );
+  }
+}
+
+/// Riepilogo degli ordini di lavoro: validi (gli annullati non contano), ordinato, importo del
+/// contratto e residuo (rosso se negativo).
+class _RiepilogoOrdini extends StatelessWidget {
+  const _RiepilogoOrdini({required this.dati});
+  final Map<String, dynamic> dati;
+
+  @override
+  Widget build(BuildContext context) {
+    String euro(Object? v) => testoCella(const ColonnaTabella('v', '', tipo: TipoColonna.importo), {'v': v});
+    final residuo = dati['residuo'] as num?;
+    final tema = Theme.of(context);
+    Widget voce(String titolo, String valore, {String? sotto, Color? colore}) => Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(titolo, style: tema.textTheme.labelMedium),
+              Text(valore, style: tema.textTheme.titleLarge?.copyWith(color: colore ?? tema.colorScheme.primary)),
+              if (sotto != null) Text(sotto, style: tema.textTheme.bodySmall),
+            ]),
+          ),
+        );
+    final annullati = (dati['annullati'] as num?)?.toInt() ?? 0;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Wrap(spacing: 8, runSpacing: 8, children: [
+        voce('Ordini validi', '${dati['ordini_validi'] ?? 0}', sotto: annullati > 0 ? '$annullati annullati' : null),
+        voce('Ordinato', euro(dati['ordinato'])),
+        voce('Importo del contratto', dati['importo_contratto'] == null ? '—' : euro(dati['importo_contratto'])),
+        voce('Residuo', residuo == null ? '—' : euro(residuo),
+            colore: residuo != null && residuo < 0 ? tema.colorScheme.error : null),
+      ]),
     );
   }
 }

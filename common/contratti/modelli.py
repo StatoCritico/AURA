@@ -53,9 +53,12 @@ class OrdineLavoro(Base):
     contratto_id: Mapped[int] = mapped_column(Integer)  # contratti.id di NocoBase
     contratto_uuid: Mapped[str | None] = mapped_column(String(36))
     numero: Mapped[int] = mapped_column(Integer)
+    # 0064: emesso, in corso, sospeso, concluso, annullato (gli annullati non contano nell'ordinato)
+    stato: Mapped[str] = mapped_column(String(20), default="emesso", server_default="emesso")
     oggetto: Mapped[str | None] = mapped_column(Text)
     progetto: Mapped[str | None] = mapped_column(String(255))
     cup: Mapped[str | None] = mapped_column(String(20))
+    data_emissione: Mapped[date | None] = mapped_column(Date)
     data_avvio: Mapped[date | None] = mapped_column(Date)
     data_fine: Mapped[date | None] = mapped_column(Date)
     importo: Mapped[Decimal | None] = mapped_column(Importo)

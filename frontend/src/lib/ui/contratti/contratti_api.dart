@@ -31,8 +31,12 @@ class ContrattiApi {
 
   // --- Operatori ---
 
-  Future<List<Map<String, dynamic>>> operatori({String q = ''}) async =>
-      _lista(await api.get('$base/operatori', query: {'q': q, 'limit': '5000'}), 'operatori');
+  Future<List<Map<String, dynamic>>> operatori({String q = '', String tipo = ''}) async =>
+      _lista(await api.get('$base/operatori', query: {'q': q, 'tipo': tipo, 'limit': '5000'}), 'operatori');
+
+  /// Operatori e quanti per tipo (`per_tipo`: impresa, professionista, ente, "" senza tipo).
+  Future<Map<String, dynamic>> operatoriConConteggi({String q = '', String tipo = ''}) async =>
+      (await api.get('$base/operatori', query: {'q': q, 'tipo': tipo, 'limit': '5000'})) as Map<String, dynamic>;
 
   Future<List<Map<String, dynamic>>> autocompletaOperatori(String q) async =>
       _lista(await api.get('$base/operatori/autocompleta', query: {'q': q}), 'operatori');

@@ -69,9 +69,19 @@ void main() {
     await apri(tester, 800);
     expect(find.byTooltip('Scegli la scheda'), findsNothing);
     expect(find.byType(Tab), findsNWidgets(nomi.length));
+    // con le sole icone il suggerimento comincia con il nome della scheda e compare dopo 0,2 s
     for (final n in nomi) {
-      expect(find.byTooltip(n), findsOneWidget, reason: n);
+      final t = find.byWidgetPredicate((w) => w is Tooltip && (w.message ?? '').startsWith('$n: '));
+      expect(t, findsOneWidget, reason: n);
+      expect(tester.widget<Tooltip>(t).waitDuration, const Duration(milliseconds: 200));
     }
+    // il pulsante «?» apre la guida della sezione, che si chiude
+    await tester.tap(find.byTooltip('Guida di questa sezione'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Chiudi la guida'), findsOneWidget);
+    await tester.tap(find.byTooltip('Chiudi la guida'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Chiudi la guida'), findsNothing);
     expect(tester.getRect(find.byType(Tab).last).right, lessThanOrEqualTo(800));
   });
 

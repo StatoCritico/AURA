@@ -5,6 +5,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../api/api_client.dart';
 import '../config.dart';
+import 'guida.dart';
+
+export 'guida.dart' show Guida, apriGuida, guidaDi, suggerimentoDi;
 
 ApiClient apiDi(BuildContext context) => context.read<ApiClient>();
 
@@ -201,13 +204,17 @@ bool schermoPiccolo(BuildContext context) {
   return misura.width < 700 || misura.height < 600;
 }
 
-/// Una scheda di [BarraSchede]: icona e testo, o solo testo ([Scheda.testo]).
+/// Una scheda di [BarraSchede]: icona e testo, o solo testo ([Scheda.testo]). [suggerimento]:
+/// testo che compare dopo 0,2 s di attesa del puntatore (predefinito da [suggerimentoDi]).
 class Scheda extends StatelessWidget {
-  const Scheda(Widget this.icona, this.testo, {super.key});
-  const Scheda.testo(this.testo, {super.key}) : icona = null;
+  const Scheda(Widget this.icona, this.testo, {super.key, this.suggerimento});
+  const Scheda.testo(this.testo, {super.key, this.suggerimento}) : icona = null;
 
   final Widget? icona;
   final String testo;
+  final String? suggerimento;
+
+  String get testoSuggerimento => suggerimento ?? suggerimentoDi(testo);
 
   @override
   Widget build(BuildContext context) => icona == null ? Tab(text: testo) : Tab(icon: icona, text: testo);
@@ -222,13 +229,21 @@ enum ModoSchede { intera, icone, selettore }
 /// schede: una barra che scorre ne nasconderebbe alcune senza dirlo. Usa [controller] o il
 /// [DefaultTabController] della pagina; [onTap] come in [TabBar]; [scorrevole] false: schede
 /// di larghezza uguale (come `TabBar(isScrollable: false)`).
+///
+/// AURA: ogni voce mostra il suo suggerimento dopo 0,2 s ([ritardoSuggerimento]); in fondo alla barra il
+/// pulsante «?» apre la guida della sezione ([guida], altrimenti [guidaDi] sulle voci) in una finestra
+/// flottante.
 class BarraSchede extends StatelessWidget {
-  const BarraSchede({super.key, required this.schede, this.controller, this.onTap, this.scorrevole = true});
+  const BarraSchede(
+      {super.key, required this.schede, this.controller, this.onTap, this.scorrevole = true, this.guida});
 
   final List<Scheda> schede;
   final TabController? controller;
   final ValueChanged<int>? onTap;
   final bool scorrevole;
+  final Guida? guida;
+
+  static const _aiuto = 48.0; // spazio del pulsante «?»
 
   static const _margineScheda = 32.0; // labelPadding della TabBar: 16 per lato
   static const _icona = 24.0;
@@ -257,20 +272,34 @@ class BarraSchede extends StatelessWidget {
             .width,
     ];
     final conIcone = schede.every((s) => s.icona != null);
+    final aiuto = IconButton(
+      tooltip: 'Guida di questa sezione',
+      icon: const Icon(Icons.help_outline),
+      onPressed: () => apriGuida(context, guida ?? guidaDi([for (final s in schede) s.testo])),
+    );
     return LayoutBuilder(builder: (context, vincoli) {
-      final modo = BarraSchede.modo(vincoli.maxWidth, testi, conIcone: conIcone, scorrevole: scorrevole);
+      final larghezza = vincoli.maxWidth - _aiuto;
+      final modo = BarraSchede.modo(larghezza, testi, conIcone: conIcone, scorrevole: scorrevole);
+      final Widget barra;
       if (modo == ModoSchede.selettore) {
-        return _SelettoreSchede(schede: schede, controller: controller ?? DefaultTabController.of(context), onTap: onTap);
+        barra = _SelettoreSchede(schede: schede, controller: controller ?? DefaultTabController.of(context), onTap: onTap);
+      } else {
+        barra = TabBar(
+          controller: controller,
+          isScrollable: scorrevole,
+          tabAlignment: scorrevole ? TabAlignment.start : null,
+          onTap: onTap,
+          tabs: [
+            for (final s in schede)
+              Tooltip(
+                message: modo == ModoSchede.icone ? '${s.testo}: ${s.testoSuggerimento}' : s.testoSuggerimento,
+                waitDuration: ritardoSuggerimento,
+                child: modo == ModoSchede.icone ? Tab(icon: s.icona) : s,
+              ),
+          ],
+        );
       }
-      return TabBar(
-        controller: controller,
-        isScrollable: scorrevole,
-        onTap: onTap,
-        tabs: [
-          for (final s in schede)
-            modo == ModoSchede.icone ? Tab(icon: Tooltip(message: s.testo, child: s.icona)) : s,
-        ],
-      );
+      return Row(children: [Expanded(child: barra), SizedBox(width: _aiuto, child: aiuto)]);
     });
   }
 }

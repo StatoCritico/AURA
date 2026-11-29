@@ -28,7 +28,7 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 from http import HTTPStatus
-from typing import Any
+from typing import Any, Literal
 
 from common.contratti import (
     ETICHETTE_MACRO,
@@ -350,17 +350,30 @@ def _dati_operatore(attuale: Operatore | None = None) -> dict:
 @lettura
 async def elenco_operatori():
     """Operatori validi in ordine di denominazione; `q` cerca in denominazione, partita IVA,
-    codice fiscale e località; `limit` (massimo 5000) e `offset` per le pagine."""
+    codice fiscale e località; `tipo` filtra per tipo (impresa, professionista, ente; più tipi
+    separati da virgola); `limit` (massimo 5000) e `offset` per le pagine. `per_tipo`: quanti
+    operatori di ciascun tipo con la ricerca attuale (per i numeri del filtro)."""
     q = (request.args.get("q") or "").strip()
+    tipi = [t.strip().lower() for t in (request.args.get("tipo") or "").split(",") if t.strip()]
     limite = min(max(int(request.args.get("limit", 1000) or 1000), 1), 5000)
     scarto = max(int(request.args.get("offset", 0) or 0), 0)
     s = _nb()
     base = await scrittura.seleziona(s, Operatore)
     if q:
         base = base.where(_filtro_testo(q))
+    per_tipo = await _conta_per_tipo(s, base)
+    if tipi:
+        base = base.where(Operatore.tipo.in_(tipi))
     totale = await scrittura.conta(s, base)
     righe = await s.scalars(base.order_by(Operatore.denominazione, Operatore.id).limit(limite).offset(scarto))
-    return {"operatori": [_vista_operatore(o) for o in righe], "totale": totale}
+    return {"operatori": [_vista_operatore(o) for o in righe], "totale": totale, "per_tipo": per_tipo}
+
+
+async def _conta_per_tipo(s, base) -> dict[str, int]:
+    """{tipo: numero} sugli operatori della query `base` (senza filtro di tipo)."""
+    sotto = base.with_only_columns(Operatore.tipo).subquery()
+    righe = (await s.execute(select(sotto.c.tipo, func.count()).group_by(sotto.c.tipo))).all()
+    return {(t or ""): n for t, n in righe}
 
 
 @bp.get("/operatori/autocompleta")
@@ -853,7 +866,18 @@ async def applicativi(contratto_id: int):
     q = (await scrittura.seleziona(s, Contratto)).where(Contratto.padre_id == c.id)
     figli = list(await s.scalars(q.order_by(Contratto.anno, Contratto.codice)))
     nomi = await _Nomi.carica(figli)
-    return {"contratti": [_vista_contratto(x, nomi) for x in figli]}
+    # ordini di lavoro di ciascun applicativo: numero, ordinato e residuo
+    ordini: dict[int, list] = {}
+    if figli:
+        for o in await db().scalars(select(OrdineLavoro).where(
+                OrdineLavoro.ente_id == ente_id(), OrdineLavoro.contratto_id.in_([x.id for x in figli]))):
+            ordini.setdefault(o.contratto_id, []).append(o)
+    out = []
+    for x in figli:
+        r = riepilogo_ordini(x.importo, ordini.get(x.id, []))
+        out.append({**_vista_contratto(x, nomi), "odl": r["ordini_validi"], "odl_ordinato": r["ordinato"],
+                    "odl_residuo": r["residuo"]})
+    return {"contratti": out}
 
 
 @bp.get("/contratti/<int:contratto_id>/interventi")
@@ -975,9 +999,14 @@ async def dati_atto(contratto_id: int):
 # --- Ordini di lavoro (AURA) -------------------------------------------------------------------
 
 
+STATI_ODL = ("emesso", "in corso", "sospeso", "concluso", "annullato")
+
+
 class OrdineIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     numero: int | None = Field(None, ge=1)
+    stato: Literal["emesso", "in corso", "sospeso", "concluso", "annullato"] | None = None
+    data_emissione: date | None = None
     oggetto: str | None = None
     progetto: str | None = Field(None, max_length=255)
     cup: str | None = Field(None, max_length=20)
@@ -989,12 +1018,24 @@ class OrdineIn(BaseModel):
     note: str | None = None
 
 
-def _vista_ordine(o: OrdineLavoro) -> dict:
+def _vista_ordine(o: OrdineLavoro, codice_contratto: str | None = None) -> dict:
     return {
-        "id": o.id, "contratto_id": o.contratto_id, "numero": o.numero, "oggetto": o.oggetto,
-        "progetto": o.progetto, "cup": o.cup, "data_avvio": _data(o.data_avvio), "data_fine": _data(o.data_fine),
+        "id": o.id, "contratto_id": o.contratto_id, "numero": o.numero, "stato": o.stato,
+        "codice": f"{codice_contratto}-OdL{o.numero:02d}" if codice_contratto else None, "oggetto": o.oggetto,
+        "progetto": o.progetto, "cup": o.cup, "data_emissione": _data(o.data_emissione),
+        "data_avvio": _data(o.data_avvio), "data_fine": _data(o.data_fine),
         "importo": _num(o.importo), "capitolo": o.capitolo, "sede_id": o.sede_id, "note": o.note,
     }  # fmt: skip
+
+
+def riepilogo_ordini(importo_contratto, ordini: list) -> dict:
+    """Ordinato (senza gli annullati) e residuo rispetto all'importo del contratto."""
+    validi = [o for o in ordini if (o.stato or "emesso") != "annullato"]
+    ordinato = sum((o.importo or Decimal(0)) for o in validi)
+    importo = Decimal(str(importo_contratto)) if importo_contratto is not None else None
+    return {"ordini_validi": len(validi), "annullati": len(ordini) - len(validi), "ordinato": float(ordinato),
+            "importo_contratto": float(importo) if importo is not None else None,
+            "residuo": float(importo - ordinato) if importo is not None else None}
 
 
 async def _ordine(ordine_id: str) -> OrdineLavoro:
@@ -1022,7 +1063,19 @@ async def elenco_ordini(contratto_id: int):
         select(OrdineLavoro).where(OrdineLavoro.ente_id == ente_id(), OrdineLavoro.contratto_id == c.id)
         .order_by(OrdineLavoro.numero)))  # fmt: skip
     totale = sum((o.importo or Decimal(0)) for o in ordini)
-    return {"ordini": [_vista_ordine(o) for o in ordini], "totale_importo": float(totale)}
+    sedi = await _sedi_scelta()
+    return {"ordini": [_vista_ordine(o, c.codice) for o in ordini], "totale_importo": float(totale),
+            **riepilogo_ordini(c.importo, ordini), "stati": list(STATI_ODL), "sedi": sedi}
+
+
+async def _sedi_scelta() -> list[dict]:
+    """Sedi non dismesse per la scelta della sede dell'OdL: id, codice e denominazione."""
+    from common.nocobase.modelli import Sede
+
+    s = _nb()
+    q = (await scrittura.seleziona(s, Sede)).order_by(Sede.codice)
+    return [{"id": x.id, "etichetta": f"{x.codice} {x.denominazione or ''}".strip()}
+            for x in await s.scalars(q) if not x.dismessa]
 
 
 @bp.post("/contratti/<int:contratto_id>/ordini")
@@ -1033,6 +1086,8 @@ async def nuovo_ordine(contratto_id: int):
     if await _macro(c) not in (MACRO_AFFIDAMENTO, MACRO_APPLICATIVO):
         raise ErroreApi(HTTPStatus.CONFLICT, "Gli ordini di lavoro sono di affidamenti e contratti applicativi")
     dati = corpo(OrdineIn).model_dump(exclude_unset=True)
+    if dati.get("stato") is None:
+        dati.pop("stato", None)
     sessione = db()
     if dati.get("numero") is None:
         ultimo = await sessione.scalar(select(func.max(OrdineLavoro.numero)).where(
@@ -1044,7 +1099,7 @@ async def nuovo_ordine(contratto_id: int):
     await sessione.flush()
     audit(sessione, utente(), "contratti.ordini", o.id, "CREA", {"contratto": c.id})
     await sessione.commit()
-    return _vista_ordine(o), HTTPStatus.CREATED
+    return _vista_ordine(o, c.codice), HTTPStatus.CREATED
 
 
 @bp.put("/ordini/<ordine_id>")
@@ -1052,6 +1107,8 @@ async def nuovo_ordine(contratto_id: int):
 async def modifica_ordine(ordine_id: str):
     o = await _ordine(ordine_id)
     dati = corpo(OrdineIn).model_dump(exclude_unset=True)
+    if "stato" in dati and dati["stato"] is None:
+        dati.pop("stato")
     if dati.get("numero") is None:
         dati.pop("numero", None)
     else:
@@ -1061,7 +1118,7 @@ async def modifica_ordine(ordine_id: str):
     sessione = db()
     audit(sessione, utente(), "contratti.ordini", o.id, "MODIFICA", {"campi": sorted(dati)})
     await sessione.commit()
-    return _vista_ordine(o)
+    return _vista_ordine(o, (await _contratto(o.contratto_id)).codice)
 
 
 @bp.delete("/ordini/<ordine_id>")

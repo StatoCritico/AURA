@@ -47,13 +47,25 @@ class _OperatoriPageState extends State<OperatoriPage> {
   late final ContrattiApi _api = ContrattiApi(apiDi(context));
   final _ricerca = TextEditingController();
   Timer? _attesa;
-  late Future<List<Map<String, dynamic>>> _operatori;
+  late Future<Map<String, dynamic>> _operatori;
   Map<String, dynamic>? _selezionato;
+
+  /// Filtro per tipo (AURA, 29/11/2026): '' tutti, impresa, professionista, ente.
+  String _tipo = '';
+  Map<String, int> _perTipo = const {};
+  static const _tipi = [('', 'Tutti'), ('impresa', 'Imprese'), ('professionista', 'Professionisti'), ('ente', 'Enti')];
 
   @override
   void initState() {
     super.initState();
-    _operatori = _api.operatori();
+    _operatori = _carica();
+  }
+
+  Future<Map<String, dynamic>> _carica() async {
+    final d = await _api.operatoriConConteggi(q: _ricerca.text.trim(), tipo: _tipo);
+    final conti = {for (final e in (d['per_tipo'] as Map? ?? const {}).entries) '${e.key}': (e.value as num).toInt()};
+    if (mounted) setState(() => _perTipo = conti);
+    return d;
   }
 
   @override
@@ -66,7 +78,7 @@ class _OperatoriPageState extends State<OperatoriPage> {
   void _ricarica() {
     setState(() {
       _selezionato = null;
-      _operatori = _api.operatori(q: _ricerca.text.trim());
+      _operatori = _carica();
     });
   }
 
@@ -180,6 +192,24 @@ class _OperatoriPageState extends State<OperatoriPage> {
                 onChanged: _suRicerca,
               ),
             ),
+            SegmentedButton<String>(
+              segments: [
+                for (final (t, nome) in _tipi)
+                  ButtonSegment(
+                    value: t,
+                    label: Text(t.isEmpty
+                        ? '$nome (${_perTipo.values.fold(0, (a, b) => a + b)})'
+                        : '$nome (${_perTipo[t] ?? 0})'),
+                    tooltip: t.isEmpty ? 'Tutti gli operatori' : 'Solo ${nome.toLowerCase()}',
+                  ),
+              ],
+              selected: {_tipo},
+              showSelectedIcon: false,
+              onSelectionChanged: (v) {
+                _tipo = v.first;
+                _ricarica();
+              },
+            ),
             if (!widget.solaLettura)
               OutlinedButton.icon(onPressed: _importa, icon: const Icon(Icons.upload_file), label: const Text('Importa operatori')),
             MenuAnchor(
@@ -204,13 +234,13 @@ class _OperatoriPageState extends State<OperatoriPage> {
           ]),
         ),
         Expanded(
-          child: Caricamento<List<Map<String, dynamic>>>(
+          child: Caricamento<Map<String, dynamic>>(
             future: _operatori,
             riprova: _ricarica,
-            builder: (context, operatori) => TabellaScheda(
+            builder: (context, dati) => TabellaScheda(
               colonne: colonneOperatori(modificabili: !widget.solaLettura),
-              righe: operatori,
-              vuota: _ricerca.text.isEmpty ? 'Nessun operatore: importali da CSV' : 'Nessun operatore trovato',
+              righe: (dati['operatori'] as List).cast<Map<String, dynamic>>(),
+              vuota: _ricerca.text.isEmpty && _tipo.isEmpty ? 'Nessun operatore: importali da CSV' : 'Nessun operatore trovato',
               titoloScheda: (r) => '${r['denominazione']}',
               onSelezione: (r) => setState(() => _selezionato = r),
               onSalvaCampo: widget.solaLettura

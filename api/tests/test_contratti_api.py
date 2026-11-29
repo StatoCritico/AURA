@@ -139,6 +139,14 @@ class ContrattiApi(_Base):
     def test_2_operatori(self):
         c = self._client()
         self.assertEqual(self._get(c, "/operatori")["totale"], 2)
+        tutti = self._get(c, "/operatori")
+        self.assertEqual(sum(tutti["per_tipo"].values()), 2)
+        for t, n in tutti["per_tipo"].items():
+            if t:
+                solo = self._get(c, "/operatori", tipo=t)
+                self.assertEqual(solo["totale"], n)
+                self.assertTrue(all(o["tipo"] == t for o in solo["operatori"]))
+                self.assertEqual(solo["per_tipo"], tutti["per_tipo"])  # i conteggi ignorano il tipo
         self.assertEqual([o["denominazione"] for o in self._get(c, "/operatori", q="rossi")["operatori"]], ["Studio Tecnico Rossi"])
         self.assertEqual(self._get(c, "/operatori/autocompleta", q="edil")["operatori"][0]["id"], 1)
         r = c.get(P + "/operatori/csv", base_url=ENTE, query_string={"modello": "1"})
@@ -228,6 +236,15 @@ class ContrattiApi(_Base):
         self._invia(c, "post", "/contratti/1/ordini", {"numero": 2}, stato=409)
         self._invia(c, "post", "/contratti/2/ordini", {}, stato=409)  # accordo quadro
         self.assertEqual(self._get(c, "/contratti/1/ordini")["totale_importo"], 1000.0)
+        # stato, codice, ordinato e residuo (gli annullati non contano)
+        self.assertEqual((o1["stato"], o1["codice"]), ("emesso", "25L07-OdL01"))
+        self._invia(c, "put", f"/ordini/{o2['id']}", {"importo": 500, "stato": "annullato"})
+        self._invia(c, "put", f"/ordini/{o2['id']}", {"stato": "bloccato"}, stato=422)
+        od = self._get(c, "/contratti/1/ordini")
+        self.assertEqual((od["ordini_validi"], od["annullati"], od["ordinato"]), (1, 1, 1000.0))
+        if od["importo_contratto"] is not None:
+            self.assertEqual(od["residuo"], od["importo_contratto"] - 1000.0)
+        self.assertIn("in corso", od["stati"])
         self._invia(c, "delete", f"/ordini/{o2['id']}", stato=204)
         self.assertEqual(self._get(c, "/contratti/1/interventi")["interventi"][0]["ordine_di_lavoro"], "OdL 1")
         ruoli = self._get(c, "/contratti/1/ruoli")

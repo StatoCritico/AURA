@@ -39,6 +39,7 @@ from common import archivio, coda, posta, registro_ricerche, scansioni
 from common.coda import Coda
 from common.config import Settings
 from common.documenti import PAGINE_SCANSIONATE
+from common.archivi import monitor
 from common.llm import LlmClient
 from common.models import (
     AttoControllato,
@@ -504,8 +505,18 @@ class Worker:
                 log.warning("%d lavori fermi reinviati sulle code", reinviati)
         except Exception:
             log.exception("Errore nella manutenzione della coda")
+        await self.controlla_monitor()
         await self.invia_email()
         await self.pulisci_ricerche()
+
+    async def controlla_monitor(self) -> None:
+        """Monitor convenzioni (Archivi): pagine segnate ("Controlla ora") e controllo notturno."""
+        try:
+            esiti = await monitor.controlla_dovute(self.sessionmaker)
+            if esiti:
+                log.info("Monitor convenzioni: %s", ", ".join(f"{n} {e.lower()}" for e, n in sorted(esiti.items())))
+        except Exception:
+            log.exception("Errore nel monitor delle convenzioni")
 
     async def pulisci_ricerche(self) -> None:
         """Una volta all'ora: ricerche registrate e feedback oltre RICERCHE_CONSERVAZIONE_MESI."""

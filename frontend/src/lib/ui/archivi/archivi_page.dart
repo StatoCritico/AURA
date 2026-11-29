@@ -6,6 +6,7 @@ import '../../util/scelta_file.dart';
 import '../admin/pacchetti.dart';
 import '../admin/percorsi.dart';
 import '../comuni.dart';
+import 'monitor_convenzioni.dart';
 
 /// Archivi (voce di menu `archivi`, progettazione/aura_pacchetti.md): pacchetti di modelli e
 /// checklist (la stessa pagina di Amministrazione → Pacchetti), censimento MEF da confrontare con
@@ -20,6 +21,7 @@ class ArchiviPage extends StatelessWidget {
       (const Scheda(Icon(Icons.inventory_2_outlined), 'Pacchetti'), const PacchettiPage()),
       (const Scheda(Icon(Icons.domain_add_outlined), 'Censimento MEF'), const CensimentoMefPanel()),
       (const Scheda(Icon(Icons.sync), 'Aggiornamenti'), const AggiornamentiPanel()),
+      (const Scheda(Icon(Icons.travel_explore), 'Monitor convenzioni'), const MonitorConvenzioniPanel()),
       (
         const Scheda(Icon(Icons.folder_open_outlined), 'Percorsi'),
         ListView(padding: const EdgeInsets.all(16), children: const [PercorsiPanel()]),
