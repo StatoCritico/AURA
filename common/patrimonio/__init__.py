@@ -1,7 +1,6 @@
-"""Modulo Patrimonio di AURA (progettazione/aura_patrimonio.md): ambiti, comuni, sedi,
-padiglioni, unità catastali e visure dell'AUSL della Romagna.
-
-I modelli ORM stanno in `modelli.py` (tabelle delle migrazioni 0030–0031), separati da
-`common/models.py` per non toccare il file condiviso con gli altri moduli; usano la stessa
-`Base`, quindi `Base.metadata.create_all` li crea se il modulo è stato importato.
+"""Modulo Patrimonio di AURA (progettazione/aura_patrimonio.md e aura_nocobase.md): ambiti,
+comuni, sedi, padiglioni e unità catastali sono le tabelle REALI di NocoBase
+(common/nocobase/modelli.py); qui la vista tabellare generica, i fogli di calcolo, la mappa, le
+visure e il loro allineamento. Nel database di AURA restano solo `visure` e `catasto_visure`
+(`modelli.py`, migrazione 0030_aura_patrimonio_extra.sql).
 """

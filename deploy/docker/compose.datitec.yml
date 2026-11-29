@@ -18,6 +18,10 @@
 
 x-db-esterno: &db-esterno
   DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (MySQL esistente su dati-tec)}
+  # database NocoBase (fonte autorevole di patrimonio e contratti, progettazione/aura_nocobase.md):
+  # MySQL del contenitore nocobase-mysql-1, porta 3307, utente `aura` (deploy/datitec/permessi_nocobase.sql)
+  NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}
+  NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
 
 x-host: &host
   extra_hosts: ["host.docker.internal:host-gateway"]

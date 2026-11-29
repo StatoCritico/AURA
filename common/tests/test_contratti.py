@@ -1,7 +1,7 @@
 """Area contratti: codice degli appalti vigente a una data (anche sulle voci iniziali della
-migrazione 0050, che devono essere contigue), conversione dei valori dei CSV, lettura di CSV e
-xlsx, importazione dalle esportazioni NocoBase con la mappa YAML (riferimenti, accordo quadro
-dopo l'applicativo, scarti, reimportazione senza duplicati, dati_extra).
+migrazione 0050, che devono essere contigue), famiglie dei contratti di NocoBase, conversione dei
+valori dei CSV, lettura di CSV e xlsx, operatori importati nella tabella operatori di NocoBase
+(riconosciuti per partita IVA, origine "aura", modificato_da).
     python -m unittest common.tests.test_contratti
 """
 
@@ -10,7 +10,6 @@ from __future__ import annotations
 import asyncio
 import io
 import re
-import tempfile
 import unittest
 from datetime import date, timedelta
 from decimal import Decimal
