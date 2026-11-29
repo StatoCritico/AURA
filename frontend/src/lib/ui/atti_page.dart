@@ -1,26 +1,33 @@
 import 'package:flutter/material.dart';
 
 import '../stato/auth_state.dart';
+import 'atti/fasi_page.dart';
 import 'bozze/bozze_page.dart';
 import 'comuni.dart';
 import 'configurazione/configurazione_page.dart';
 import 'controllo/controlli_page.dart';
 import 'libreria/libreria_page.dart';
 
-/// Voce "Atti" del menu (modulo redazione): bozze, libreria normativa, controllo e modelli,
-/// una scheda per ognuna secondo i ruoli dell'utente, come le altre voci dei moduli. Con una
-/// sola scheda la pagina è direttamente quella.
+/// Voce "Atti" del menu (modulo redazione): i miei atti, fasi, libreria normativa, controllo e
+/// modelli, una scheda per ognuna secondo i ruoli dell'utente, come le altre voci dei moduli.
+/// Con una sola scheda la pagina è direttamente quella.
 class AttiPage extends StatelessWidget {
-  const AttiPage({super.key, required this.utente, this.scheda});
+  const AttiPage({super.key, required this.utente, this.scheda, this.contrattoId});
 
   final Utente utente;
+
+  /// AURA: contratto preimpostato in "I miei atti" (filtro e Nuovo atto), da Contratti.
+  final String? contrattoId;
 
   /// Scheda da aprire, per nome (es. "Controllo atti" dalla Home); altrimenti la prima.
   final String? scheda;
 
   /// Le schede che l'utente vede: nessuna, niente voce "Atti" nel menu.
-  static List<(String, IconData, Widget)> schede(Utente u) => [
-        if (u.isRedattore) ('Le mie bozze', Icons.edit_document, const BozzePage()),
+  static List<(String, IconData, Widget)> schede(Utente u, {String? contrattoId}) => [
+        if (u.isRedattore) ('I miei atti', Icons.edit_document, BozzePage(contrattoId: contrattoId)),
+        // AURA: fasi del contratto (sottocartelle 01-99); le modifica l'amministratore
+        if (u.isRedattore || u.isControllore || u.isGestoreModelli)
+          ('Fasi', Icons.account_tree_outlined, FasiPage(utente: u)),
         if (u.isRedattore || u.isControllore || u.isGestoreModelli)
           ('Libreria normativa', Icons.menu_book, const LibreriaPage()),
         if (u.isControllore) ('Controllo atti', Icons.fact_check, const ControlliPage()),
@@ -29,7 +36,7 @@ class AttiPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final elenco = schede(utente);
+    final elenco = schede(utente, contrattoId: contrattoId);
     if (elenco.length == 1) return elenco.first.$3;
     final iniziale = elenco.indexWhere((s) => s.$1 == scheda);
     return DefaultTabController(
