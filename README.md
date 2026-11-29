@@ -276,6 +276,11 @@ python deploy/pacchetto.py importa FILE.zip      # importa con le azioni propost
 python deploy/pacchetto.py esporta FILE.zip      # esporta la configurazione dell'ente
 ```
 
+AURA: il pacchetto dei modelli dell'Ufficio tecnico AUSL sta in `pacchetto/aura/`
+(`python deploy/pacchetto.py crea --cartella pacchetto/aura`); i modelli .docx/.odt
+dell'ufficio si convertono con `deploy/manutenzione/importa_modelli_aura.py`. Fasi del
+contratto, "I miei atti" e salvataggio nella cartella del contratto: `progettazione/aura_atti.md`.
+
 ## Prova in locale
 
 Come in produzione: login sempre attivo e ogni ente raggiunto dal suo dominio. In locale i
