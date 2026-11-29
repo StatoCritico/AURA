@@ -1,0 +1,330 @@
+"""Archivi di AURA (progettazione/aura_pacchetti.md, pagina ArchiviPage).
+
+- **Aggiornamenti**: fonti esterne da tenere aggiornate (di predefinito Normattiva, aggiornata ogni
+  notte dal CronJob normattiva-sync), stato dell'ultimo aggiornamento e "Aggiorna ora", che accoda
+  un lavoro per il worker (coda "archivi") invece di aspettare la notte;
+- **Censimento MEF**: righe del censimento «Patrimonio della PA» dell'ente, caricate da file o
+  scaricate dal sito del MEF (worker), e pulsanti per popolare le sedi e il catasto del patrimonio
+  (tabelle `sedi` e `catasto_unita`, scritte con le sole colonne che esistono);
+- la scheda **Pacchetti** usa le API esistenti (/api/v1/pacchetti); **Percorsi** sono dell'agente
+  amministrazione (common/percorsi.py).
+
+Permessi: voce di menu `archivi` della matrice dei Gruppi (`richiede_voce`, agente amministrazione);
+finché non esiste vale l'amministratore dell'ente.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from http import HTTPStatus
+
+from flask import Blueprint
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+
+from common import coda
+from common.archivi import mef
+from common.archivi.modelli import FonteAggiornamento, LavoroArchivi, TipoFonte, TipoLavoroArchivi
+from common.models import NormattivaSync
+from common.patrimonio import import_mef
+from deps import amministratore_ente, audit, db, ente_id, impostazioni, notifica, utente
+from schemas import Schema
+from web import ErroreApi, corpo, file_caricato, modulo, nessun_contenuto, out
+
+try:  # matrice dei permessi per voce di menu (agente amministrazione, api/src/auth/gruppi.py)
+    from auth.gruppi import richiede_voce  # type: ignore[import-not-found]
+
+    puo_usare = richiede_voce("archivi", "usa")
+    puo_vedere = richiede_voce("archivi", "mostra")
+except ImportError:  # TODO: togliere quando auth/gruppi.py è nel ramo principale
+    puo_usare = puo_vedere = amministratore_ente
+
+bp = Blueprint("archivi", __name__, url_prefix="/api/v1/archivi")
+
+TIPI_FONTE = {TipoFonte.NORMATTIVA: "Normattiva (job normattiva-sync)", "ALTRO": "Altro (solo promemoria)"}
+
+
+# --- schemi -------------------------------------------------------------------------------
+
+
+class LavoroOut(Schema):
+    id: str
+    tipo: str
+    fonte_id: str | None
+    stato: str
+    richiesta: dict | None
+    risultato: dict | None
+    errore: str | None
+    avviato_il: datetime | None
+    completato_il: datetime | None
+    created_at: datetime | None
+
+
+class FonteIn(BaseModel):
+    codice: str = Field(min_length=2, max_length=40, pattern=r"^[a-z0-9_-]+$")
+    nome: str = Field(min_length=2, max_length=200)
+    url: str | None = Field(None, max_length=500)
+    tipo: str = "ALTRO"
+    descrizione: str | None = None
+    pianificazione: str | None = Field(None, max_length=200)
+
+
+class FonteModifica(BaseModel):
+    nome: str | None = Field(None, min_length=2, max_length=200)
+    url: str | None = Field(None, max_length=500)
+    descrizione: str | None = None
+    pianificazione: str | None = Field(None, max_length=200)
+    attiva: bool | None = None
+
+
+class MefCaricaIn(BaseModel):
+    anno: int = Field(import_mef.ANNO_PREDEFINITO, ge=2015, le=2100)
+    codice_fiscale: str | None = None
+    nome_ente: str | None = None
+
+
+class MefScaricaIn(BaseModel):
+    anno: int = Field(import_mef.ANNO_PREDEFINITO, ge=2015, le=2100)
+    codice_fiscale: str = import_mef.CF_AUSL_ROMAGNA
+    file: str | None = Field(None, max_length=200, pattern=r"^[\w.{}-]+\.zip$")
+
+
+class MefPopolaIn(BaseModel):
+    anno: int | None = None
+
+
+def _lavoro(tipo: str, fonte_id: str | None = None, richiesta: dict | None = None, stato: str = "IN_CODA",
+            risultato: dict | None = None) -> LavoroArchivi:
+    adesso = datetime.now().replace(microsecond=0)
+    concluso = stato != "IN_CODA"
+    return LavoroArchivi(ente_id=ente_id(), utente_id=utente().id, tipo=tipo, fonte_id=fonte_id, stato=stato,
+                         richiesta=richiesta or {}, risultato=risultato, avviato_il=adesso if concluso else None,
+                         completato_il=adesso if concluso else None)
+
+
+# --- Aggiornamenti --------------------------------------------------------------------------
+
+
+async def _stato_fonte(f: FonteAggiornamento) -> dict:
+    sessione = db()
+    dati = {
+        "id": f.id, "codice": f.codice, "nome": f.nome, "url": f.url, "tipo": f.tipo,
+        "descrizione": f.descrizione, "pianificazione": f.pianificazione, "attiva": f.attiva,
+        "predefinita": f.predefinita, "aggiornabile": f.tipo in (TipoFonte.NORMATTIVA,),
+        "ultimo_avvio": f.ultimo_avvio.isoformat() if f.ultimo_avvio else None,
+        "ultimo_esito": f.ultimo_esito, "ultimo_messaggio": f.ultimo_messaggio,
+    }
+    if f.tipo == TipoFonte.NORMATTIVA:
+        # ultima esecuzione registrata da normattiva-sync (notturna o immediata)
+        s = await sessione.scalar(select(NormattivaSync).order_by(NormattivaSync.id.desc()).limit(1))
+        if s is not None:
+            dati["ultima_esecuzione"] = {
+                "eseguito_il": s.eseguito_il.isoformat() if s.eseguito_il else None, "esito": s.esito,
+                "atti_modificati": s.atti_modificati, "articoli_aggiornati": s.articoli_aggiornati,
+                "dettaglio": s.dettaglio,
+            }
+    in_corso = await sessione.scalar(
+        select(LavoroArchivi).where(LavoroArchivi.fonte_id == f.id, LavoroArchivi.stato.in_(("IN_CODA", "IN_CORSO")))
+        .order_by(LavoroArchivi.created_at.desc()).limit(1))
+    dati["lavoro_in_corso"] = out(LavoroOut, in_corso) if in_corso else None
+    return dati
+
+
+@bp.get("/fonti")
+@puo_vedere
+async def fonti():
+    righe = (await db().scalars(select(FonteAggiornamento).order_by(FonteAggiornamento.predefinita.desc(),
+                                                                     FonteAggiornamento.nome))).all()
+    return {"fonti": [await _stato_fonte(f) for f in righe], "tipi": TIPI_FONTE}
+
+
+@bp.post("/fonti")
+@puo_usare
+async def aggiungi_fonte():
+    dati = corpo(FonteIn)
+    if dati.tipo not in TIPI_FONTE:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Tipo di fonte non previsto: {dati.tipo}")
+    sessione = db()
+    if await sessione.scalar(select(FonteAggiornamento).where(FonteAggiornamento.codice == dati.codice)):
+        raise ErroreApi(HTTPStatus.CONFLICT, "Esiste già una fonte con questo codice")
+    f = FonteAggiornamento(**dati.model_dump(), predefinita=False, attiva=True)
+    sessione.add(f)
+    await sessione.flush()
+    audit(sessione, utente(), "fonte_aggiornamento", f.id, "CREATA", {"codice": f.codice})
+    await sessione.commit()
+    return await _stato_fonte(f), HTTPStatus.CREATED
+
+
+async def _fonte(fonte_id: str) -> FonteAggiornamento:
+    f = await db().get(FonteAggiornamento, fonte_id)
+    if f is None:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Fonte non trovata")
+    return f
+
+
+@bp.patch("/fonti/<fonte_id>")
+@puo_usare
+async def modifica_fonte(fonte_id: str):
+    f = await _fonte(fonte_id)
+    for campo, valore in corpo(FonteModifica).model_dump(exclude_unset=True).items():
+        setattr(f, campo, valore)
+    await db().commit()
+    return await _stato_fonte(f)
+
+
+@bp.delete("/fonti/<fonte_id>")
+@puo_usare
+async def elimina_fonte(fonte_id: str):
+    f = await _fonte(fonte_id)
+    if f.predefinita:
+        raise ErroreApi(HTTPStatus.CONFLICT, "La fonte predefinita non si elimina: si può disattivare")
+    sessione = db()
+    audit(sessione, utente(), "fonte_aggiornamento", f.id, "ELIMINATA", {"codice": f.codice})
+    await sessione.delete(f)
+    await sessione.commit()
+    return nessun_contenuto()
+
+
+@bp.post("/fonti/<fonte_id>/aggiorna")
+@puo_usare
+async def aggiorna_ora(fonte_id: str):
+    """Accoda subito l'aggiornamento della fonte. Se ce n'è già uno in coda o in corso lo
+    restituisce (e, se in coda, rinvia l'avviso al worker: il messaggio può essersi perso)."""
+    f = await _fonte(fonte_id)
+    if not f.attiva:
+        raise ErroreApi(HTTPStatus.CONFLICT, "La fonte è disattivata")
+    if f.tipo not in (TipoFonte.NORMATTIVA,):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Per questa fonte non c'è un aggiornamento automatico")
+    sessione = db()
+    esistente = await sessione.scalar(
+        select(LavoroArchivi).where(LavoroArchivi.fonte_id == f.id, LavoroArchivi.stato.in_(("IN_CODA", "IN_CORSO")))
+        .order_by(LavoroArchivi.created_at.desc()).limit(1))
+    if esistente is not None:
+        if esistente.stato == "IN_CODA":
+            await notifica(coda.ARCHIVI, {"lavoro_id": esistente.id})
+        return out(LavoroOut, esistente), HTTPStatus.ACCEPTED
+    lavoro = _lavoro(TipoLavoroArchivi.AGGIORNAMENTO, f.id, {"fonte": f.codice})
+    sessione.add(lavoro)
+    await sessione.flush()
+    audit(sessione, utente(), "fonte_aggiornamento", f.id, "AGGIORNA_ORA", {"lavoro": lavoro.id})
+    await sessione.commit()
+    await notifica(coda.ARCHIVI, {"lavoro_id": lavoro.id})
+    return out(LavoroOut, lavoro), HTTPStatus.ACCEPTED
+
+
+@bp.get("/lavori")
+@puo_vedere
+async def lavori():
+    q = (select(LavoroArchivi).where((LavoroArchivi.ente_id == ente_id()) | (LavoroArchivi.ente_id.is_(None)))
+         .order_by(LavoroArchivi.created_at.desc()).limit(50))
+    return out(LavoroOut, (await db().scalars(q)).all())
+
+
+@bp.get("/lavori/<lavoro_id>")
+@puo_vedere
+async def lavoro(lavoro_id: str):
+    riga = await db().get(LavoroArchivi, lavoro_id)
+    if riga is None or riga.ente_id not in (None, ente_id()):
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Lavoro non trovato")
+    return out(LavoroOut, riga)
+
+
+# --- Censimento MEF -------------------------------------------------------------------------
+
+
+@bp.get("/mef")
+@puo_vedere
+async def stato_mef():
+    sessione = db()
+    ultimo = await sessione.scalar(
+        select(LavoroArchivi).where(LavoroArchivi.ente_id == ente_id(),
+                                    LavoroArchivi.tipo == TipoLavoroArchivi.MEF_SCARICA)
+        .order_by(LavoroArchivi.created_at.desc()).limit(1))
+    return (await mef.riepilogo(sessione, ente_id())) | {
+        "tabelle": await mef.stato_tabelle(sessione),
+        "predefiniti": {"anno": import_mef.ANNO_PREDEFINITO, "codice_fiscale": import_mef.CF_AUSL_ROMAGNA,
+                        "file": import_mef.FILE_SANITA.format(anno=import_mef.ANNO_PREDEFINITO),
+                        "pagina": import_mef.MEF_PAGINA.format(anno=import_mef.ANNO_PREDEFINITO)},
+        "ultimo_scaricamento": out(LavoroOut, ultimo) if ultimo else None,
+        "attribuzione": import_mef.ATTRIBUZIONE.format(anno=import_mef.ANNO_PREDEFINITO),
+    }
+
+
+@bp.post("/mef/carica")
+@puo_usare
+async def carica_mef():
+    """CSV o ZIP scaricato dal MEF: si tengono le righe dell'ente (codice fiscale o nome)."""
+    parametri = modulo(MefCaricaIn)
+    file = file_caricato()
+    limite = impostazioni().upload_max_mb * 1024 * 1024
+    contenuto = file.read(limite + 1)
+    if len(contenuto) > limite:
+        raise ErroreApi(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "File troppo grande: caricare lo ZIP del MEF")
+    try:
+        righe = import_mef.leggi_file(file.filename or "mef.csv", contenuto)
+        cf = parametri.codice_fiscale if parametri.codice_fiscale or parametri.nome_ente else import_mef.CF_AUSL_ROMAGNA
+        dell_ente = import_mef.filtra_ente(righe, cf=cf, nome=parametri.nome_ente)
+    except (import_mef.FileMefNonValido, ValueError) as e:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, str(e)) from e
+    if not dell_ente:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                        f"Nessuna riga dell'ente nel file ({len(righe)} righe lette): controllare il codice fiscale")
+    sessione = db()
+    n = await mef.salva_censimento(sessione, ente_id(), parametri.anno, dell_ente)
+    risultato = {"messaggio": f"{n} righe dell'ente da {file.filename}", "righe": n, "righe_file": len(righe),
+                 "anno": parametri.anno, "file": file.filename, "esito": "OK"}
+    lavoro = _lavoro(TipoLavoroArchivi.MEF_CARICA, richiesta=parametri.model_dump(), stato="COMPLETATA",
+                     risultato=risultato)
+    sessione.add(lavoro)
+    audit(sessione, utente(), "censimento_mef", ente_id(), "CARICATO", {"righe": n, "anno": parametri.anno})
+    await sessione.commit()
+    return out(LavoroOut, lavoro), HTTPStatus.CREATED
+
+
+@bp.post("/mef/scarica")
+@puo_usare
+async def scarica_mef():
+    """Accoda lo scaricamento dal sito del MEF (worker): pochi secondi per il file della sanità."""
+    dati = corpo(MefScaricaIn)
+    sessione = db()
+    lavoro = _lavoro(TipoLavoroArchivi.MEF_SCARICA, richiesta=dati.model_dump())
+    sessione.add(lavoro)
+    await sessione.commit()
+    await notifica(coda.ARCHIVI, {"lavoro_id": lavoro.id})
+    return out(LavoroOut, lavoro), HTTPStatus.ACCEPTED
+
+
+async def _popola(tipo: str, funzione):
+    dati = corpo(MefPopolaIn) if _ha_corpo() else MefPopolaIn()
+    sessione = db()
+    anno = dati.anno or await mef.ultimo_anno(sessione, ente_id())
+    if anno is None:
+        raise ErroreApi(HTTPStatus.CONFLICT, "Prima caricare o scaricare il censimento MEF")
+    risultato = await funzione(sessione, ente_id(), anno)
+    if not risultato["esiste"]:
+        raise ErroreApi(HTTPStatus.CONFLICT, risultato["avvisi"][0])
+    risultato["messaggio"] = (f"{risultato['inserite']} inserite, {risultato['gia_presenti']} già presenti "
+                              f"su {risultato['proposte']}")
+    risultato["esito"] = "OK"
+    sessione.add(_lavoro(tipo, richiesta={"anno": anno}, stato="COMPLETATA", risultato=risultato))
+    audit(sessione, utente(), "censimento_mef", ente_id(), tipo, {"inserite": risultato["inserite"], "anno": anno})
+    await sessione.commit()
+    return risultato
+
+
+def _ha_corpo() -> bool:
+    from flask import request
+
+    return bool(request.get_data(cache=True))
+
+
+@bp.post("/mef/sedi")
+@puo_usare
+async def popola_sedi():
+    return await _popola(TipoLavoroArchivi.MEF_SEDI, mef.popola_sedi)
+
+
+@bp.post("/mef/catasto")
+@puo_usare
+async def popola_catasto():
+    return await _popola(TipoLavoroArchivi.MEF_CATASTO, mef.popola_catasto)

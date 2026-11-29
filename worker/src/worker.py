@@ -53,6 +53,7 @@ from common.models import (
 )
 from common.normattiva import NormattivaClient
 from common.verifica import analizza
+from archivi import LavoriArchivi
 from assistente import LavoriAssistente
 from strumenti import LavoriStrumenti
 from trasparenza import LavoriTrasparenza
@@ -98,6 +99,8 @@ class Worker:
         self._in_lavorazione_assistente = asyncio.Lock()
         self.strumenti = LavoriStrumenti(sessionmaker, documenti, settings, rag_http)
         self._in_lavorazione_strumenti = asyncio.Lock()
+        # Archivi (AURA): aggiornamento immediato delle fonti, censimento MEF
+        self.archivi = LavoriArchivi(sessionmaker)
         self._ultima_pulizia_ricerche = datetime.min
 
     def ferma(self) -> None:
@@ -538,6 +541,7 @@ class Worker:
         await self.coda.consuma(coda.TRASPARENZA, self.gestisci_trasparenza)
         await self.coda.consuma(coda.ASSISTENTE, self.gestisci_assistente)
         await self.coda.consuma(coda.STRUMENTI, self.gestisci_strumento)
+        await self.coda.consuma(coda.ARCHIVI, self.archivi.gestisci)
         log.info(
             "Worker %s avviato: code %s, %s, %s, %s e %s, modello %s",
             self.nome,
@@ -564,4 +568,5 @@ class Worker:
             task.cancel()
         async with self._in_lavorazione, self._in_lavorazione_assistente, self._in_lavorazione_strumenti:
             pass
+        await self.archivi.attendi_tutti()
         log.info("Worker %s fermato", self.nome)

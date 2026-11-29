@@ -29,6 +29,8 @@ RUN playwright install --with-deps chromium && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY common/ /app/common/
 COPY worker/src/ /app/
+# Archivi → Aggiornamenti → "Aggiorna ora": lo stesso programma del CronJob normattiva-sync
+COPY normattiva-sync/src/ /app/normattiva_sync/
 ENV PYTHONPATH=/app
 
 RUN useradd --system --uid 10001 app
