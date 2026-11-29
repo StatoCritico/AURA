@@ -1,0 +1,218 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../comuni.dart';
+import 'api_patrimonio.dart';
+import 'mappa_page.dart';
+import 'navigazione.dart';
+import 'pagina_tabella.dart';
+import 'visure_page.dart';
+
+/// Voce "Patrimonio" del menu (chiave `patrimonio`, progettazione/aura_patrimonio.md): Mappa,
+/// Ambiti, Comuni, Sedi, Padiglioni, Catasto, Visure, Rendicontazioni. Il
+/// [NavigatorePatrimonio] fornito qui porta da una pagina all'altra con la riga già aperta
+/// ("Vai a scheda…", freccia della scheda sintetica, "Catasto della sede").
+class PatrimonioPage extends StatefulWidget {
+  const PatrimonioPage({super.key});
+
+  @override
+  State<PatrimonioPage> createState() => _PatrimonioPageState();
+}
+
+class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProviderStateMixin {
+  final _navigatore = NavigatorePatrimonio();
+  late final TabController _schede = TabController(length: paginePatrimonio.length, vsync: this);
+
+  static const _voci = <(IconData, String)>[
+    (Icons.map_outlined, 'Mappa'),
+    (Icons.hub_outlined, 'Ambiti'),
+    (Icons.location_city_outlined, 'Comuni'),
+    (Icons.apartment_outlined, 'Sedi'),
+    (Icons.domain_outlined, 'Padiglioni'),
+    (Icons.grid_on_outlined, 'Catasto'),
+    (Icons.description_outlined, 'Visure'),
+    (Icons.request_quote_outlined, 'Rendicontazioni'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _navigatore.addListener(_vai);
+  }
+
+  void _vai() {
+    final r = _navigatore.richiesta;
+    if (r == null) return;
+    final i = paginePatrimonio.indexOf(r.pagina);
+    if (i >= 0 && i != _schede.index) _schede.animateTo(i);
+  }
+
+  @override
+  void dispose() {
+    _navigatore.removeListener(_vai);
+    _navigatore.dispose();
+    _schede.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider<NavigatorePatrimonio>.value(
+      value: _navigatore,
+      child: Column(children: [
+        BarraSchede(controller: _schede, schede: [for (final (icona, testo) in _voci) Scheda(Icon(icona), testo)]),
+        Expanded(
+          child: TabBarView(controller: _schede, physics: const NeverScrollableScrollPhysics(), children: const [
+            MappaPatrimonio(),
+            PaginaTabella(tabella: 'ambiti'),
+            PaginaTabella(tabella: 'comuni', filtriSuperiori: [FiltroSuperiore('ambito_id', 'ambiti', 'Ambito')]),
+            SediPatrimonio(),
+            PaginaTabella(tabella: 'padiglioni', filtriSuperiori: [
+              FiltroSuperiore('sede_id', 'sedi', 'Sede (solo divise in padiglioni)', filtriVoci: {'ha_padiglioni': '1'}),
+            ]),
+            PaginaTabella(tabella: 'catasto', filtriSuperiori: [FiltroSuperiore('sede_id', 'sedi', 'Sede')]),
+            VisurePatrimonio(),
+            RendicontazioniPatrimonio(),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Pagina Sedi con i sottomenu (come la libreria normativa): Immobili, Terreni, Immobili da
+/// reddito, Fabbricati dismessi; filtri per ambito e comune.
+class SediPatrimonio extends StatefulWidget {
+  const SediPatrimonio({super.key});
+
+  @override
+  State<SediPatrimonio> createState() => _SediPatrimonioState();
+}
+
+class _SediPatrimonioState extends State<SediPatrimonio> with SingleTickerProviderStateMixin {
+  late final TabController _schede = TabController(length: sottopagineSedi.length, vsync: this);
+  late final NavigatorePatrimonio _nav;
+
+  static const _filtri = <String, Map<String, String>>{
+    'immobili': {'tipologia': 'immobile', 'dismesso': '0'},
+    'terreni': {'tipologia': 'terreno'},
+    'reddito': {'tipologia': 'reddito', 'dismesso': '0'},
+    'dismessi': {'tipologia': 'immobile|reddito', 'dismesso': '1'},
+  };
+
+  static const _superiori = [
+    FiltroSuperiore('ambito_id', 'ambiti', 'Ambito'),
+    FiltroSuperiore('comune_id', 'comuni', 'Comune', dipendeDa: 'ambito_id'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _nav = navigatoreDi(context);
+    _nav.addListener(_ascolta);
+    _ascolta();
+  }
+
+  @override
+  void dispose() {
+    _nav.removeListener(_ascolta);
+    _schede.dispose();
+    super.dispose();
+  }
+
+  /// Una richiesta per "sedi" senza sottopagina: si sceglie quella della sede e la si inoltra.
+  Future<void> _ascolta() async {
+    final r = _nav.richiesta;
+    if (r == null || r.pagina != 'sedi') return;
+    if (r.sottopagina != null) {
+      final i = sottopagineSedi.indexOf(r.sottopagina!);
+      if (i >= 0 && i != _schede.index) _schede.animateTo(i);
+      return;
+    }
+    _nav.consuma(r);
+    var sotto = sottopagineSedi[_schede.index];
+    if (r.id != null) {
+      try {
+        final riga = (await ApiPatrimonio(apiDi(context)).scheda('sedi', r.id!))['riga'] as Map<String, dynamic>;
+        sotto = riga['tipologia'] == 'terreno'
+            ? 'terreni'
+            : riga['dismesso'] == true
+                ? 'dismessi'
+                : riga['tipologia'] == 'reddito'
+                    ? 'reddito'
+                    : 'immobili';
+      } catch (e) {
+        if (mounted) mostraErrore(context, e);
+        return;
+      }
+    }
+    if (!mounted) return;
+    _nav.vai('sedi', sottopagina: sotto, id: r.id, filtri: r.filtri);
+  }
+
+  static List<Widget> _azioni(BuildContext context, Map<String, dynamic> riga) {
+    final nav = navigatoreDi(context);
+    return [
+      OutlinedButton.icon(
+        onPressed: () => nav.vai('catasto', filtri: {'sede_id': '${riga['id']}'}),
+        icon: const Icon(Icons.grid_on_outlined),
+        label: const Text('Catasto della sede'),
+      ),
+      if (riga['ha_padiglioni'] == true)
+        OutlinedButton.icon(
+          onPressed: () => nav.vai('padiglioni', filtri: {'sede_id': '${riga['id']}'}),
+          icon: const Icon(Icons.domain_outlined),
+          label: const Text('Padiglioni'),
+        ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
+      BarraSchede(controller: _schede, scorrevole: false, schede: const [
+        Scheda(Icon(Icons.apartment_outlined), 'Immobili'),
+        Scheda(Icon(Icons.grass_outlined), 'Terreni'),
+        Scheda(Icon(Icons.euro_outlined), 'Immobili da reddito'),
+        Scheda(Icon(Icons.do_not_disturb_on_outlined), 'Fabbricati dismessi'),
+      ]),
+      Expanded(
+        child: TabBarView(controller: _schede, physics: const NeverScrollableScrollPhysics(), children: [
+          for (final s in sottopagineSedi)
+            PaginaTabella(
+              tabella: 'sedi',
+              sottopagina: s,
+              filtriFissi: _filtri[s]!,
+              filtriSuperiori: _superiori,
+              azioniScheda: _azioni,
+            ),
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// Voce "Rendicontazioni": in lavorazione.
+class RendicontazioniPatrimonio extends StatelessWidget {
+  const RendicontazioniPatrimonio({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.construction, size: 96, color: tema.colorScheme.primary),
+          const SizedBox(height: 16),
+          Text('Lavori in corso', style: tema.textTheme.headlineSmall),
+          const SizedBox(height: 8),
+          const Text(
+            'Le rendicontazioni del patrimonio arriveranno in una prossima versione di AURA.',
+            textAlign: TextAlign.center,
+          ),
+        ]),
+      ),
+    );
+  }
+}

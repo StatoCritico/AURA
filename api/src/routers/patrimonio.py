@@ -548,7 +548,7 @@ async def crea(tabella: str):
     return tabelle.riga(o), HTTPStatus.CREATED
 
 
-@bp.patch(f"/<{TABELLE}:tabella>/<int:id_>")
+@bp.route(f"/<{TABELLE}:tabella>/<int:id_>", methods=["PATCH", "PUT"])  # PUT: ApiClient dell'app non ha patch
 @scrittura
 async def modifica(tabella: str, id_: int):
     o = await _oggetto(tabella, id_)

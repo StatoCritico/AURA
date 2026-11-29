@@ -24,6 +24,10 @@ dependencies:
   flutter_markdown_plus: ^1.0.12
   # risposte dell'assistente copiate come HTML e testo semplice (già usato da flutter_markdown_plus)
   markdown: ^7.3.1
+  # AURA Patrimonio: griglia tipo foglio di calcolo (MIT) e mappa delle sedi (BSD-3-Clause)
+  trina_grid: ^2.4.0
+  flutter_map: ^8.2.1
+  latlong2: ^0.9.1
 
 dev_dependencies:
   flutter_test:

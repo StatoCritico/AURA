@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
+
+import '../comuni.dart';
+import 'api_patrimonio.dart';
+import 'navigazione.dart';
+
+/// Scheda sintetica di una sede (clic su una sede nella mappa o negli elenchi collegati), con
+/// la freccia che apre la pagina Sedi con la scheda singola di quella sede.
+Future<void> mostraSchedaSintetica(BuildContext context, int sedeId) async {
+  // il navigatore si prende qui: la finestra non sta sotto la pagina Patrimonio
+  final navigatore = navigatoreDi(context);
+  final ap = ApiPatrimonio(apiDi(context));
+  await showDialog<void>(
+    context: context,
+    builder: (c) => PointerInterceptor(
+      child: Dialog(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: FutureBuilder<Map<String, dynamic>>(
+            future: ap.scheda('sedi', sedeId),
+            builder: (c, snap) {
+              if (snap.connectionState != ConnectionState.done) {
+                return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
+              }
+              if (snap.hasError) {
+                return Padding(padding: const EdgeInsets.all(24), child: Text('${snap.error}'));
+              }
+              return _Sintesi(dati: snap.data!, apri: () {
+                Navigator.pop(c);
+                navigatore.vai('sedi', id: sedeId);
+              });
+            },
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _Sintesi extends StatelessWidget {
+  const _Sintesi({required this.dati, required this.apri});
+
+  final Map<String, dynamic> dati;
+  final VoidCallback apri;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = dati['riga'] as Map<String, dynamic>;
+    final et = dati['etichette'] as Map<String, dynamic>;
+    final collegati = dati['collegati'] as Map<String, dynamic>;
+    String? rif(String campo) => (et[campo] as Map<String, dynamic>?)?['${r[campo]}']?.toString();
+    String num(Object? v) => v == null ? '—' : v.toString().replaceAll('.', ',');
+    final righe = <(String, String)>[
+      ('Tipologia', r['tipologia']?.toString() ?? '—'),
+      if (r['dismesso'] == true) ('Stato', 'dismesso'),
+      ('Ambito', rif('ambito_id') ?? '—'),
+      ('Comune', rif('comune_id') ?? '—'),
+      ('Indirizzo', [r['indirizzo'], r['civico']].where((x) => x != null).join(' ')),
+      ('Destinazione', r['destinazione_uso']?.toString() ?? '—'),
+      ('Superficie lorda', '${num(r['superficie_lorda'])} m²'),
+      ('Catasto', [if (r['foglio'] != null) 'fg ${r['foglio']}', if (r['particella'] != null) 'part ${r['particella']}'].join(' ')),
+      ('Padiglioni', '${(collegati['padiglioni'] as List?)?.length ?? 0}'),
+      ('Unità catastali', '${(collegati['catasto'] as List?)?.length ?? 0}'),
+    ];
+    final tema = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text(dati['etichetta'].toString(), style: tema.textTheme.titleMedium)),
+          IconButton.filled(
+            tooltip: 'Apri la scheda della sede',
+            onPressed: apri,
+            icon: const Icon(Icons.arrow_forward),
+          ),
+        ]),
+        const SizedBox(height: 12),
+        for (final (k, v) in righe)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(width: 130, child: Text(k, style: tema.textTheme.bodySmall)),
+              Expanded(child: Text(v.isEmpty ? '—' : v)),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
