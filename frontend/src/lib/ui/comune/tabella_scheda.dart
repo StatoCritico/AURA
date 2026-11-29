@@ -367,10 +367,7 @@ class _TabellaSchedaState extends State<TabellaScheda> {
     final colore = selezionata
         ? tema.colorScheme.primaryContainer
         : (i.isOdd ? tema.colorScheme.surfaceContainerLowest : null);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onDoubleTap: () => _seleziona(riga, apri: true),
-      child: Container(
+    return Container(
         color: colore,
         child: Row(children: [
           for (final c in colonne)
@@ -385,11 +382,11 @@ class _TabellaSchedaState extends State<TabellaScheda> {
                 selezionata: selezionata,
                 modificabile: c.modificabile && widget.onSalvaCampo != null,
                 onTap: () => _seleziona(riga),
+                onDoubleTap: () => _seleziona(riga, apri: true),
                 onSalva: (v) => _salva(riga, c.campo, v),
               ),
             ),
         ]),
-      ),
     );
   }
 }
@@ -404,6 +401,7 @@ class _CellaGriglia extends StatefulWidget {
     required this.selezionata,
     required this.modificabile,
     required this.onTap,
+    required this.onDoubleTap,
     required this.onSalva,
   });
 
@@ -412,6 +410,7 @@ class _CellaGriglia extends StatefulWidget {
   final bool selezionata;
   final bool modificabile;
   final VoidCallback onTap;
+  final VoidCallback onDoubleTap;
   final Future<bool> Function(Object? valore) onSalva;
 
   @override
@@ -462,6 +461,8 @@ class _CellaGrigliaState extends State<_CellaGriglia> {
           widget.onTap();
         }
       },
+      // sull'InkWell e non su un GestureDetector esterno: il clic singolo vincerebbe sempre
+      onDoubleTap: widget.onDoubleTap,
       mouseCursor: widget.selezionata && widget.modificabile ? SystemMouseCursors.text : SystemMouseCursors.basic,
       child: Tooltip(
         message: testo.length > 30 ? testo : '',
