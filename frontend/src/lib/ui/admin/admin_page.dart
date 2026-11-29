@@ -6,6 +6,9 @@ import 'package:provider/provider.dart';
 
 import '../../stato/auth_state.dart';
 import 'ente_accesso.dart';
+import 'gruppi.dart';
+import 'percorsi.dart';
+import 'utenti.dart';
 import 'ente_posta.dart';
 import 'ente_rag.dart';
 import 'pacchetti.dart';
@@ -21,7 +24,7 @@ String provenienza(Map<String, dynamic> o) => o['pacchetto'] == null
         ? 'standard (${o['pacchetto']})'
         : 'standard modificato dall\'ente';
 
-/// Amministrazione dell'ente: profilo, accesso, strutture organizzative, utenti e collegamento al RAG sempre; dati per gli atti, pacchetti
+/// Amministrazione dell'ente: profilo, accesso, strutture organizzative, gruppi (AURA), utenti, percorsi (AURA) e collegamento al RAG sempre; dati per gli atti, pacchetti
 /// e aggiornamenti delle norme se l'ente usa la redazione degli atti.
 class AdminPage extends StatelessWidget {
   const AdminPage({super.key});
@@ -34,7 +37,9 @@ class AdminPage extends StatelessWidget {
       const (Scheda(Icon(Icons.badge_outlined), 'Profilo dell\'ente'), ProfiloEntePage()),
       const (Scheda(Icon(Icons.login), 'Accesso'), AccessoEntePage()),
       const (Scheda(Icon(Icons.account_tree_outlined), 'Strutture organizzative'), StrutturePage()),
+      const (Scheda(Icon(Icons.groups_outlined), 'Gruppi'), GruppiPage()),
       const (Scheda(Icon(Icons.people_outline), 'Utenti'), UtentiEntePage()),
+      const (Scheda(Icon(Icons.folder_open_outlined), 'Percorsi'), PercorsiPage()),
       const (Scheda(Icon(Icons.hub_outlined), 'Collegamento al RAG'), RagEntePage()),
       const (Scheda(Icon(Icons.outgoing_mail), 'Posta in uscita'), PostaEntePage()),
       if (redazione) const (Scheda(Icon(Icons.apartment), 'Dati per gli atti'), _ModelliEnte()),

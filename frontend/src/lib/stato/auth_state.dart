@@ -30,6 +30,9 @@ class Utente {
         ruoli = List<String>.from(j['ruoli'] as List),
         origine = (j['origine'] as String?) ?? 'LDAP',
         cambioPassword = j['cambio_password'] == true,
+        email = j['email'] as String?,
+        gruppo = j['gruppo'] is Map ? Map<String, dynamic>.from(j['gruppo'] as Map) : null,
+        voci = j['voci'] is Map ? Map<String, String>.from(j['voci'] as Map) : null,
         ente = EnteUtente.daJson(Map<String, dynamic>.from(j['ente'] as Map));
 
   final String id;
@@ -41,9 +44,25 @@ class Utente {
   final List<String> ruoli;
   final String origine; // LDAP, LOCALE
   final bool cambioPassword; // password iniziale: va cambiata prima di usare l'app
+  final String? email;
+  /// AURA: gruppo dell'utente ({id, codice, nome}) e permesso di ogni voce del menu
+  /// principale (chiave canonica -> 'usa' | 'mostra' | 'inattivo'). Null con un'API
+  /// precedente ad AURA: tutte le voci valgono 'usa'.
+  final Map<String, dynamic>? gruppo;
+  final Map<String, String>? voci;
   final EnteUtente ente;
 
+  /// Permesso sulla voce del menu principale (es. 'contratti').
+  String permessoVoce(String chiave) => voci == null ? 'usa' : (voci![chiave] ?? 'inattivo');
+
+  /// La voce compare nel menu (mostra o usa).
+  bool vedeVoce(String chiave) => permessoVoce(chiave) != 'inattivo';
+
+  /// La voce si usa per intero (non solo in consultazione).
+  bool usaVoce(String chiave) => permessoVoce(chiave) == 'usa';
+
   bool get locale => origine == 'LOCALE';
+  bool get keycloak => origine == 'OIDC';
 
   /// Modulo abilitato per l'ente (es. "redazione").
   bool modulo(String nome) => ente.moduli.contains(nome);

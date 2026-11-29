@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../api/api_client.dart';
 import '../stato/auth_state.dart';
@@ -29,7 +30,21 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
+    // AURA: errore dell'accesso con Keycloak, riportato dall'API nell'indirizzo
+    final erroreKeycloak = Uri.base.queryParameters['accesso_errore'];
+    if (erroreKeycloak != null && erroreKeycloak.trim().isNotEmpty) _errore = erroreKeycloak;
     _caricaEnte();
+  }
+
+  /// AURA: accesso con Keycloak. Il browser va all'API, che lo rimanda alla pagina di login
+  /// del realm e poi di nuovo all'app con la sessione aperta.
+  Future<void> _accediKeycloak() async {
+    final api = context.read<ApiClient>();
+    setState(() {
+      _inCorso = true;
+      _errore = null;
+    });
+    await launchUrl(api.uri('/api/v1/auth/oidc/inizia'), webOnlyWindowName: '_self');
   }
 
   Future<void> _caricaEnte() async {
@@ -78,6 +93,9 @@ class _LoginPageState extends State<LoginPage> {
     final ldap = _ente?['accesso_ldap'] == true;
     final locale = _ente == null || _ente!['accesso_locale'] == true;
     final dominioLdap = _ente?['dominio_ldap'] as String?;
+    final keycloak = _ente?['accesso_keycloak'] == true;
+    final etichettaKeycloak = (_ente?['etichetta_keycloak'] as String?) ?? 'Keycloak';
+    final conPassword = ldap || locale;
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
@@ -116,7 +134,29 @@ class _LoginPageState extends State<LoginPage> {
                             style: tema.textTheme.bodyMedium,
                           ),
                         ],
-                        if (_ente == null || ente != null) ...[
+                        if (ente != null && keycloak) ...[
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: _inCorso ? null : _accediKeycloak,
+                            icon: const Icon(Icons.vpn_key_outlined),
+                            label: Text(etichettaKeycloak == 'Keycloak' ? 'Accedi con Keycloak' : etichettaKeycloak),
+                          ),
+                          if (conPassword) ...[
+                            const SizedBox(height: 16),
+                            Row(children: [
+                              const Expanded(child: Divider()),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                child: Text('oppure', style: tema.textTheme.bodySmall),
+                              ),
+                              const Expanded(child: Divider()),
+                            ]),
+                          ] else if (_errore != null) ...[
+                            const SizedBox(height: 12),
+                            Text(_errore!, style: TextStyle(color: tema.colorScheme.error)),
+                          ],
+                        ],
+                        if (_ente == null || (ente != null && conPassword)) ...[
                         const SizedBox(height: 16),
                         if (ldap && locale)
                           SegmentedButton<String>(
