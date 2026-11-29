@@ -1,0 +1,189 @@
+# AURA e il database NocoBase di datitec
+
+**Decisione dell'utente (29/11/2026, vincolante).** AURA lavora **direttamente** sulle tabelle del
+database NocoBase già in produzione su datitec (MySQL 8.4, porta 3307, database `nocobase`), che è
+la fonte autorevole di sedi (366), catasto, padiglioni, contratti (140+), RUP, operatori,
+classificazioni, tipi di contratto, ruoli, interventi, modelli, cartelle e documenti. Quel database
+ha trigger e vincoli CHECK, è sincronizzato ogni notte con Bitrix24 (copie notturne) e **non va
+alterato nella struttura**. Le tabelle parallele create all'inizio dagli agenti di AURA
+(migrazioni 0030–0032 e 0050–0052) sono state tolte.
+
+Fonti dello schema (sola lettura): `10_PORTFOLIO_BITRIX24/output/01_struttura.sql` (generato da
+`schema.py`), `06_migrazione_v6.sql`, `07_migrazione_v7.sql` (eseguita il 26/10/2026),
+`08_migrazione_v8.sql` (**non ancora eseguita**), `superficie_scoperta_2026-10-28.sql`,
+`12_CONTRATTI/script/tipologia_contratti_2026-10-28.sql`, `titolo_rup_2026-10-28.sql`; diario
+delle decisioni D70, D73, D82, D87, D94, D98.
+
+## Architettura a due database
+
+```
+                 ┌─────────────── API AURA (Flask) ───────────────┐
+                 │  db()           → database di AURA (aura)      │
+                 │  db_nocobase()  → database nocobase (datitec)  │
+                 └───────┬───────────────────────────┬────────────┘
+                         │                           │ utente MySQL `aura`
+           MySQL di AURA (DATABASE_URL)     MySQL di NocoBase (NOCOBASE_DATABASE_URL)
+   utenti, gruppi, enti, bozze degli atti,   ambiti, comuni, sedi, catasto, padiglioni,
+   fasi, percorsi, visure, catasto_visure,   tipi_contratto, operatori, contratti,
+   codici_appalti (CCNN), contratti_aura,    contratti_storico, classificazioni,
+   ordini_lavoro, mef_immobili, tabelle      interventi, ruoli, rup, tipi_documento,
+   di atti-pa                                modelli, richieste_documenti, cartelle,
+                                             documenti (+ tabelle di sistema di NocoBase)
+                                                       ▲
+                                    NocoBase (utenti web)   copie notturne ↔ Bitrix24
+```
+
+- `common/config.py`: `NOCOBASE_DATABASE_URL` (es. `mysql+aiomysql://aura:…@datitec:3307/nocobase`)
+  e `NOCOBASE_ENTE` (codice dell'ente AURA a cui appartengono i dati: le tabelle di NocoBase non
+  hanno `ente_id`; vuoto = tutti gli enti dell'installazione).
+- `common/nocobase/db.py`: motore dedicato (`crea_engine_nocobase`), colonne presenti
+  (information_schema, copia di 10 minuti), confronto dello schema, messaggi dei trigger.
+- `api/src/deps.py`: `db_nocobase()` (senza la variabile è **la stessa sessione** di `db()`: le
+  tabelle stanno nel database di AURA, come nei test su SQLite), `richiede_ente_nocobase()`,
+  `db_nocobase_ente()`.
+- `common/nocobase/modelli.py`: modelli ORM su una **Base separata** (`BaseNocobase`): il
+  `create_all` di AURA non li crea mai; li crea solo `common/nocobase/prova.py` su SQLite per i
+  test, con un campione realistico (sedi e padiglioni dai CSV del 24/10, contratti del 25/10) e
+  i trigger principali riprodotti in forma semplice.
+- Nessuna migrazione di AURA crea o altera tabelle di NocoBase: `0030_aura_patrimonio_extra.sql` e
+  `0050_aura_contratti_extra.sql` si fermano se eseguite per errore sul database `nocobase`.
+
+### Colonne facoltative (v7 e v8)
+
+I modelli funzionano con lo schema v7 (produzione) e v8. Le colonne che possono mancare hanno
+`info["facoltativa"]` e si leggono/scrivono solo se information_schema le elenca:
+
+| Tabella | Colonna | Origine |
+|---|---|---|
+| ruoli | `contratto_servito_id`, `collega_nome` | migrazione v8 (non eseguita) |
+| sedi | `superficie_scoperta_mq` | script del 28/10 |
+| contratti | `classificazione_id` | tipologia_contratti_2026-10-28 (D98) |
+| contratti | `codice_appalti_id`, `data_avvio_procedura` | campi creati dal servizio di documenti (D73) |
+| rup | `titolo`, `nome_firma`, `createdAt`, `updatedAt` | titolo_rup_2026-10-28, NocoBase |
+
+Le SELECT usano `load_only` sulle colonne presenti, le INSERT si fanno con un `INSERT` esplicito
+con le sole colonne presenti (`scrittura.inserisci`: l'ORM manderebbe NULL anche per le colonne
+assenti), i conteggi con `scrittura.conta`. `superficie_lorda_mq` è nascosta (decisione del
+28/10: "non usata da Aura").
+
+## Regole di scrittura (`common/nocobase/scrittura.py`)
+
+1. **Non si cancella mai una riga**: "Elimina" chiude la validità (`valido_al` = oggi); gli
+   elenchi mostrano le righe valide, `storico=1` anche le chiuse.
+2. Le righe create da AURA hanno `origine = 'aura'`, `creato_da` e `modificato_da` = nome utente
+   AURA; ogni modifica scrive `modificato_da` (il trigger dello storico dei contratti lo usa
+   quando non c'è l'utente NocoBase: `contratti_storico.modificato_da_utente`).
+3. AURA non scrive mai: `codice` e `progressivo` dei contratti (li assegna
+   `trg_contratti_codice_ins`; per le utenze il codice si scrive alla creazione), codice, anno,
+   categoria, progressivo e sigla dopo la creazione (`trg_contratti_codice_upd`), `stato` (fase,
+   D94) e `classificazione_id` (D98) dei contratti, decisi da Bitrix24; le colonne di sistema
+   (`uuid`, `valido_dal`, `creato_il`, `bitrix_id`, `createdById`…); ruoli e interventi (specchi
+   di Bitrix24); tipi di contratto e classificazioni (vocabolari di NocoBase/Bitrix24).
+4. I vincoli CHECK e i formati (codice sede `^[1-6][A-Z0-9]{3}$`, padiglione NXXXZZZ, partita
+   IVA di 11 cifre, valori ammessi di tipo, categoria, possesso…) si controllano prima di
+   scrivere, con messaggi in italiano; i rifiuti dei trigger (SIGNAL 45000) tornano come 422 con
+   il loro testo, i doppioni come 409.
+5. Il RUP si sceglie dalla tabella `rup` (il trigger rifiuta un'e-mail sconosciuta; collazione
+   diversa: il confronto è senza maiuscole).
+
+Tabelle che AURA scrive (`TABELLE_SCRITTE`): ambiti, comuni, sedi, catasto, padiglioni,
+operatori, contratti. Le altre sono in sola lettura.
+
+## Permessi (`deploy/datitec/permessi_nocobase.sql`)
+
+Utente MySQL dedicato `aura` (password generata e custodita in OpenBao, mai nel file):
+`SELECT` sulle tabelle dello schema e su `rup`, `INSERT, UPDATE` sulle sette tabelle scritte,
+**nessun** `DELETE`, `CREATE`, `ALTER`, `DROP`, `TRIGGER`, `REFERENCES`, mai `nocobase.*` (nel
+database ci sono utenti, hash e token di NocoBase). Lo storico dei contratti lo scrive il
+trigger con i diritti del suo DEFINER. Le stesse regole di `03_permessi.sql` e
+`flussi_patrimonio.sql`.
+
+Verifica di compatibilità: `python deploy/manutenzione/verifica_schema_nocobase.py` confronta le
+colonne attese dai modelli con information_schema (tabelle o colonne obbligatorie mancanti =
+esito 1; facoltative assenti e colonne nuove sono solo elencate) e conta i trigger (29 attesi).
+Da lanciare dopo ogni migrazione dell'IT e prima di ogni aggiornamento di AURA.
+
+## Cosa resta nel database di AURA
+
+| Tabella | Perché |
+|---|---|
+| `visure`, `catasto_visure` | visure e dati di visura che la tabella `catasto` non ha (F/T, classe, rendita, redditi, titolarità), per uuid dell'unità |
+| `codici_appalti` (CCNN), `contratti_aura` | evoluzioni del codice dal D.Lgs. 50/2016 e CCNN assegnato al contratto alla nascita (NocoBase ha un suo `codici_appalti` con un'altra granularità: domanda aperta) |
+| `ordini_lavoro` | NocoBase ha solo `interventi.ordine_di_lavoro` (testo) |
+| `fasi` | cartelle di fase v03 (NocoBase ha solo `modelli.fase_cartella`, testo) |
+| `mef_immobili` | righe del censimento MEF, confrontate con sedi e catasto |
+| utenti, gruppi, bozze, percorsi, tabelle di atti-pa | propri di AURA |
+
+## Aree riscritte
+
+- **Patrimonio** (`api/src/routers/patrimonio.py`, `common/patrimonio/`): stessa API e stessa
+  griglia di prima, sulle colonne reali; sottomenu delle sedi mappati su `tipo`, `possesso`,
+  `dismessa` (DOMANDE_patrimonio.md, punto 3); visure abbinate alla tabella `catasto` per
+  comune (nome), foglio, particella e subalterno, allineamento con anteprima (nuove unità con
+  origine "aura", categoria e superficie nella tabella reale, il resto in `catasto_visure`,
+  unità non più in visura chiuse con `valido_al`).
+- **Contratti** (`api/src/routers/contratti.py`, `common/contratti/`): contratti, operatori,
+  tipi, classificazioni, ruoli, interventi e storico di NocoBase; famiglie Affidamenti, Accordi
+  quadro (AQ), Contratti applicativi (CA o `padre_id`), Servizi professionali (categorie I ed E,
+  D87); filtri anno, classificazione, categoria, operatore, fase, RUP.
+- **Atti** (`common/atti_aura.py`): fasi = 37 cartelle v03; cartella del contratto =
+  `<AURA_ARCHIVIO_CONTRATTI>/<percorso_cartella senza "CONTRATTI\">/<NN_Fase>` (ricavata da
+  codice, sigla e oggetto breve se vuota); CCNN del contratto come codice predefinito dell'atto.
+- **Percorsi** (`common/percorsi.py`): chiave `contratti` = la radice CONTRATTI (regole v03, al
+  posto di affidamenti diretti, accordi quadro e gare); catasto ed energia restano configurabili.
+- **Censimento MEF** (`common/archivi/mef.py`): solo proposte con anteprima e conferma
+  (abbinamento delle sedi per particella o indirizzo, dati mancanti; unità catastali nuove delle
+  sedi abbinate); nessuna sede creata.
+
+## Convivenza con NocoBase e Bitrix24 durante la transizione
+
+- **NocoBase resta in uso**: le stesse righe si modificano dalle sue pagine e da AURA. Non ci sono
+  lock applicativi: vale l'ultima scrittura (come fra due utenti NocoBase); lo storico dei
+  contratti registra chi ha cambiato cosa. Le colonne registrate a mano in NocoBase (D98: "Sync
+  field changes from database" non vede le colonne aggiunte con SQL) restano invisibili a NocoBase
+  finché non le registra l'utente: AURA non ne aggiunge.
+- **Copie notturne** (`flussi_patrimonio`): scrivono `stato` e (dalla 1.2) `classificazione_id`
+  dei contratti, `bitrix_id`, gli specchi di interventi e ruoli. In AURA queste colonne sono di
+  sola lettura: una modifica fatta da AURA verrebbe comunque sovrascritta la notte. Le righe
+  create da AURA hanno `bitrix_id` vuoto: la copia notturna crea lo specchio in Bitrix24 come per
+  quelle create in NocoBase.
+- **Servizio di documenti** (zgx): legge i contratti di NocoBase; non vede le bozze di AURA.
+- **Cartelle e documenti**: li scrive l'agente del file server; AURA salva gli atti nelle
+  cartelle di fase e non scrive `cartelle`/`documenti`.
+
+## Rischi
+
+| Rischio | Contromisura |
+|---|---|
+| Trigger che rifiutano una scrittura (codice incoerente, RUP sconosciuto, campi fissi) | controlli preventivi nell'API con lo stesso messaggio; il testo del trigger arriva comunque all'utente (422) |
+| Vincoli CHECK cambiati da una migrazione futura | i valori ammessi stanno nei modelli: verifica dello schema dopo ogni migrazione; errore leggibile se il database rifiuta |
+| Migrazione v8 o nuove colonne | colonne facoltative lette da information_schema (copia di 10 minuti: dopo una migrazione riavviare l'API o attendere) |
+| Copie notturne che sovrascrivono | fase e classificazione in sola lettura in AURA; documentato nell'interfaccia ("Fase (Bitrix24)") |
+| Progressivi in concorrenza (due contratti nello stesso istante) | il vincolo unico respinge il secondo: l'API restituisce l'errore, si ripete il salvataggio |
+| Scrittura su due database non atomica (allineamento visure, censimento) | prima NocoBase poi AURA; un errore su AURA lascia al più dati di visura da riallineare (l'anteprima li ripropone) |
+| Esecuzione per errore delle migrazioni di AURA su `nocobase` | 0030 e 0050 si fermano se trovano le tabelle di NocoBase; l'utente `aura` non ha CREATE/ALTER/DROP |
+| Collazioni diverse (`rup` in utf8mb4_0900_ai_ci) | confronti delle e-mail senza maiuscole nell'applicazione |
+| Dati di sistema di NocoBase (utenti, token) | permessi tabella per tabella, mai `nocobase.*` |
+
+## Passaggio (installazioni di prova)
+
+Chi aveva eseguito le vecchie 0030–0032 e 0050–0052 ha nel **database di AURA** tabelle
+parallele (`ambiti`, `comuni`, `sedi`, `padiglioni`, `catasto_unita`, `visure` con la vecchia
+struttura, `tipi_contratto`, `codici_appalti`, `tipi_ruolo`, `classificazioni_intervento`,
+`categorie_contratto`, `operatori_economici`, `contratti`, `contratto_ruoli`, `ordini_lavoro`):
+prima di eseguire le nuove 0030, 0050 e 0062 vanno cancellate a mano **dal database di AURA**
+(dopo un backup, controllando con `SELECT DATABASE()` di non essere su `nocobase`). Le colonne
+`codice_mef` della 0032 e `cartella` della 0052 spariscono con le tabelle.
+
+## Test
+
+- `common/tests/test_patrimonio.py` (colonne, CHECK, chiavi delle unità, campione con i trigger
+  e confronto dello schema v7/v8), `common/tests/test_contratti.py` (famiglie, CCNN, operatori
+  importati nella tabella di NocoBase);
+- `api/tests/test_patrimonio_api.py` (CRUD, regole di scrittura, trigger, ente, fogli, mappa,
+  visure; classe v7), `api/tests/test_contratti_api.py` (vocabolari, operatori, filtri e
+  famiglie, scrittura, storico, ruoli v7/v8, dati per Crea atto), `api/tests/test_atti_aura_api.py`
+  (fasi v03, cartella da `percorso_cartella`, CCNN del contratto), `api/tests/test_archivi_api.py`
+  (censimento MEF con anteprima e conferma).
+- Non verificato: connessione vera a datitec (MySQL 8.4 con trigger e CHECK reali), permessi
+  dell'utente `aura`, comportamento con NocoBase aperto in contemporanea.

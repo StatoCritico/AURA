@@ -59,42 +59,37 @@ id dei riferimenti); "Reimporta il foglio modificato…" mostra l'anteprima (nuo
 le differenze, errori, colonne ignorate) e applica solo se non ci sono errori. Il formato è lo
 stesso che servirebbe a Collabora: l'opzione (a) si può aggiungere sopra senza toccare il resto.
 
-## Schema (migrazioni 0030–0031, `common/patrimonio/modelli.py`)
+## Schema: tabelle reali di NocoBase (29/11/2026)
 
-Tutte le tabelle: `id` intero (come NocoBase), `ente_id`, `note`, `nocobase_id`, `extra` (JSON:
-colonne dell'export senza un posto), `created_at`, `updated_at`.
+Ambiti, comuni, sedi, padiglioni e catasto sono le tabelle del database NocoBase su datitec,
+lette e scritte direttamente (progettazione/aura_nocobase.md, `common/nocobase/modelli.py`): la
+griglia e la scheda mostrano tutte le colonne reali (sedi: codice NXXX, tipo
+edificio/terreno/raggruppamento, categoria, possesso e dicitura, dismessa, superfici interna,
+pavimentata, verde, scoperta, lat/long, centro di costo, Infocad, planimetrie…), le colonne di
+sistema (uuid, valido_dal/al, origine, creato/modificato, bitrix_id) in fondo e in sola lettura.
+"Elimina" chiude la validità. Le tabelle parallele delle migrazioni 0030–0032 sono state tolte;
+nel database di AURA (`0030_aura_patrimonio_extra.sql`, `common/patrimonio/modelli.py`) restano:
 
-- `ambiti`: codice, nome, descrizione, responsabile.
-- `comuni`: ambito_id, nome, codice ISTAT, codice catastale (Belfiore), sigla e nome provincia
-  (visura-api chiede la provincia per nome), CAP, coordinate.
-- `sedi`: codice, denominazione, **tipologia** (immobile | terreno | reddito), **dismesso**,
-  **ha_padiglioni**, ambito_id, comune_id, indirizzo, civico, CAP, **lat/lon**, destinazione d'uso,
-  utilizzo, titolo di possesso, quota, canone, superfici (lorda, utile, terreno), volume, anno ed
-  epoca di costruzione, piani, vincolo, sezione/foglio/particella + `altre_particelle`
-  ("12/45; 12/46"), id bene MEF, data di dismissione. Campi ispirati al censimento MEF
-  «Patrimonio della PA» (EuGEnio fase 7, `immobili_pa.py`).
-- `padiglioni`: sede_id, codice, denominazione, destinazione, dismesso, piani, superfici, volume,
-  anno, foglio/particella/subalterni, coordinate.
-- `catasto_unita`: sede_id, padiglione_id, catasto F/T, comune e codice comune, sezione, foglio,
-  particella, subalterno (chiave unica per ente), categoria, classe, consistenza e unità,
-  superficie catastale, rendita, zona, microzona, indirizzo, piano; per i terreni qualità, classe,
-  superficie, redditi dominicale e agrario; **titolarità** ("Proprietà per 1/1") e
-  **intestata_ente** al posto degli intestatari (nessun nome né codice fiscale); soppressa; fonte
-  (visura_pdf, visura_api, manuale, nocobase), visura_id, data visura.
-- `visure`: sede_id, tipo (attuale | storica), catasto, provincia, comune, sezione, foglio,
-  particella, subalterno, stato (da_scaricare, in_coda, scaricata, allineata, errore), id della
-  richiesta a visura-api, percorso del file nella cartella del catasto, formato, impronta SHA-256
-  (unica: un file si registra una volta), unità lette, errore, date.
+- `visure`: sede_id (sedi.id di NocoBase), tipo (attuale | storica), catasto, provincia, comune,
+  foglio, particella, subalterno, stato, id della richiesta a visura-api, file, impronta, unità
+  lette, errore, date;
+- `catasto_visure`: per uuid di un'unità della tabella `catasto`, i dati dell'ultima visura che
+  la tabella reale non ha (catasto F/T, codice Belfiore, classe, consistenza, rendita, zona,
+  microzona, piano, redditi dei terreni, **titolarità** e **intestata_ente**, soppressa, fonte).
+
+Sottomenu delle sedi: Immobili = edifici non dismessi; Terreni = terreni; Immobili da reddito =
+edifici non dismessi con possesso «proprieta» (ipotesi: DOMANDE_patrimonio.md, punto 3);
+Fabbricati dismessi = edifici dismessi.
 
 ## API (`api/src/routers/patrimonio.py`, prefisso `/api/v1/patrimonio`)
 
 | Metodo e percorso | Cosa fa |
 |---|---|
 | `GET /tabelle` | colonne di tutte le tabelle (campo, etichetta, tipo, sola lettura, obbligatoria, opzioni, riferimento) |
-| `GET /<tabella>` | righe con `pagina`, `per_pagina` (≤ 1000), `ordina`, `verso`, `q`, filtri `f.<campo>=v` (più valori con "\|", `_vuoto` = nullo) e i nomi dei riferimenti |
+| `GET /<tabella>` | righe con `pagina`, `per_pagina` (≤ 1000), `ordina`, `verso`, `q`, filtri `f.<campo>=v` (più valori con "\|", `_vuoto` = nullo; `f.con_padiglioni` sulle sedi), `storico=1` (anche le righe chiuse) e i nomi dei riferimenti |
 | `GET /<tabella>/voci` | id ed etichetta per selettori e "Vai a scheda…" |
 | `GET /<tabella>/<id>` | riga, nomi dei riferimenti, elementi collegati |
-| `POST /<tabella>`, `PATCH`/`PUT /<tabella>/<id>`, `DELETE /<tabella>/<id>` | CRUD (PUT = PATCH: l'`ApiClient` dell'app non ha patch) |
+| `POST /<tabella>`, `PATCH`/`PUT /<tabella>/<id>`, `DELETE /<tabella>/<id>` | CRUD (PUT = PATCH: l'`ApiClient` dell'app non ha patch); sulle tabelle di NocoBase DELETE chiude `valido_al` |
 | `POST /<tabella>/blocco` | `{modifiche, nuove, elimina}` tutto o niente; 422 con `detail.errori` |
 | `GET /<tabella>/esporta?formato=ods\|xlsx\|csv` | foglio con i filtri della query |
 | `POST /<tabella>/importa` | file + `conferma`; anteprima o applicazione |
@@ -138,18 +133,16 @@ EuGEnio invece riproietta riga per riga e ricolora le linee). Fonti cambiabili c
 
 ## Import NocoBase
 
-`deploy/manutenzione/importa_nocobase.py --ente <codice> --mappa nocobase_patrimonio.yaml
-ambiti=… comuni=… sedi=… [--dry-run]`: CSV/xlsx/ods, mappa colonne in YAML (riferimenti
-`campo@nome|codice|nocobase_id`, traduzioni di valori), colonne non mappate in `extra`,
-rilanciabile (riconosce le righe da `nocobase_id`), tutto o niente.
+Tolto (29/11/2026): AURA usa direttamente le tabelle di NocoBase. Al suo posto
+`deploy/manutenzione/verifica_schema_nocobase.py` controlla che lo schema reale abbia le colonne
+attese dai modelli.
 
 ## File
 
-- DB: `deploy/k8s/sql/0030_patrimonio.sql`, `0031_catasto_visure.sql` (+ `kustomization.yaml`, `sql/README.md`)
+- DB: tabelle di NocoBase (`common/nocobase/`); nel database di AURA `deploy/k8s/sql/0030_aura_patrimonio_extra.sql`
 - Python: `common/patrimonio/` (`modelli.py`, `tabelle.py`, `fogli.py`, `mappa.py`, `archivio_catasto.py`,
-  `visura_client.py`, `allinea.py`, `importa_nocobase.py`, `lettore_visure/`), `api/src/routers/patrimonio.py`
-  (una riga in `api/src/main.py`), `deploy/manutenzione/importa_nocobase.py` e `nocobase_patrimonio.yaml`
-  (`.dockerignore` li include), `api/requirements.txt` (+ pypdf)
+  `visura_client.py`, `allinea.py`, `import_mef.py`, `lettore_visure/`), `api/src/routers/patrimonio.py`
+  (una riga in `api/src/main.py`), `api/requirements.txt` (+ pypdf)
 - Flutter: `frontend/src/lib/ui/patrimonio/` (`patrimonio_page.dart`, `navigazione.dart`, `api_patrimonio.dart`,
   `griglia.dart`, `pagina_tabella.dart`, `scheda_singola.dart`, `scheda_sintetica.dart`, `mappa_page.dart`,
   `visure_page.dart`), `pubspec.yaml` (+ trina_grid, flutter_map, latlong2)

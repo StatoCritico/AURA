@@ -13,7 +13,9 @@ per l'Ufficio tecnico dell'AUSL della Romagna. Installazione sul server **dati-t
   l'SDK fallo, altrimenti segnala che la compilazione va verificata. Per Python esegui i test (`pytest`) dove possibile.
 - **Migrazioni SQL** in `deploy/k8s/sql/` con numeri riservati per area (niente collisioni):
   generale 0016–0019 · amministrazione 0020–0029 · patrimonio 0030–0039 · pacchetti/archivi 0040–0049 ·
-  contratti 0050–0059 · atti 0060–0069.
+  contratti 0050–0059 · atti 0060–0069. Dal 29/11: 0030_aura_patrimonio_extra (visure, catasto_visure),
+  0050_aura_contratti_extra (codici_appalti, contratti_aura, ordini_lavoro), 0062_fasi_v03; le 0030–0032 e 0050–0052
+  parallele a NocoBase sono state tolte.
 - **Router API**: un file per area in `api/src/routers/` (`patrimonio.py`, `contratti.py`, `archivi.py`, `gruppi.py`…),
   registrato in `api/src/main.py` con una sola riga (conflitto di merge banale).
 - **Frontend**: pagine nuove in `frontend/src/lib/ui/<area>/`. Il menu (`home_shell.dart`) è di proprietà dell'agente
@@ -28,9 +30,17 @@ per l'Ufficio tecnico dell'AUSL della Romagna. Installazione sul server **dati-t
   Permesso per voce: `mostra` | `usa` | `inattivo`. Backend: dipendenza `richiede_voce('<chiave>', 'usa'|'mostra')`
   fornita dall'agente amministrazione in `api/src/auth/gruppi.py`; finché non esiste, gli altri agenti la importano
   in modo tollerante o mettono un TODO.
-- **Archivio file**: cartella montata `CONTRATTI` (variabile `AURA_ARCHIVIO_CONTRATTI`), sottocartelle configurabili in
-  Archivi → Percorsi: affidamenti diretti, accordi quadro, gare, catasto (visure), energia. Leggerle con
-  `common/percorsi.py` (agente amministrazione) – chiave → percorso.
+- **Archivio file**: cartella montata `CONTRATTI` (variabile `AURA_ARCHIVIO_CONTRATTI`) con la struttura delle regole
+  v03 (`AA\X\AAXNN_SIGLA_OggettoBreve\NN_Fase`): la chiave `contratti` è la radice stessa e la cartella di ogni
+  contratto è `contratti.percorso_cartella` di NocoBase; catasto (visure) ed energia hanno una sottocartella
+  configurabile in Archivi → Percorsi. Leggerle con `common/percorsi.py` – chiave → percorso.
+- **Database NocoBase (29/11/2026, decisione dell'utente)**: patrimonio e contratti sono le tabelle REALI del database
+  `nocobase` su datitec (MySQL 8.4, porta 3307), fonte autorevole con trigger, CHECK e copie notturne di Bitrix24:
+  AURA le legge e le scrive (`NOCOBASE_DATABASE_URL`, `common/nocobase/`, `db_nocobase()` in `api/src/deps.py`) senza
+  mai alterarne la struttura né cancellare righe (`valido_al`), con `origine='aura'` e `modificato_da` = utente AURA.
+  Nel database di AURA solo ciò che NocoBase non ha. Regole, permessi (`deploy/datitec/permessi_nocobase.sql`),
+  colonne v7/v8 e rischi: `progettazione/aura_nocobase.md`. **Nessuna migrazione AURA crea tabelle che esistono in
+  NocoBase**; per i test: `common/nocobase/prova.py` (tabelle su SQLite + campione).
 - Upload/download documenti: accettare **docx xlsx pptx** oltre a odt/ods/odp (agente generale fornisce la costante comune).
 - Dati mancanti (export NocoBase, modelli dell'utente): non inventare dati; progetta schema/import adattabili, metti
   un file `DOMANDE_<area>.md` con le domande aperte e le ipotesi fatte.
@@ -38,4 +48,7 @@ per l'Ufficio tecnico dell'AUSL della Romagna. Installazione sul server **dati-t
 
 ## Componenti condivisi proposti dagli agenti
 - **contratti** – `frontend/src/lib/ui/comune/tabella_scheda.dart`: `TabellaScheda` (vista doppia Elenco = griglia con tutte le colonne, scorrimento orizzontale, celle modificabili, ordinamento / Scheda singola con doppio clic e righe precedente/successiva), `ColonnaTabella`, `TipoColonna`, `SchedaCampi` (scheda predefinita da riusare dentro schede con schede annidate). Da unificare con la vista di patrimonio (sedi).
+- **nocobase** – `common/nocobase/` (modelli delle tabelle reali su `BaseNocobase`, `db.py` con le colonne presenti e
+  il confronto dello schema, `scrittura.py` con `seleziona`/`leggi`/`inserisci`/`chiudi`/`segna_modifica`/`conta`,
+  `prova.py` per i test); `deploy/manutenzione/verifica_schema_nocobase.py`.
 - **contratti** – `frontend/src/lib/ui/navigazione.dart`: `NavigazioneAura.istanza` (ChangeNotifier) con `vai(voce, scheda:, parametri:)`, `prendiParametri(voce)` e la scorciatoia `NavigazioneAura.apriCreaAtto(contrattoId, ccnn:)` → voce `atti`, scheda `Crea atto`, parametri `contratto_id`, `ccnn`. Il menu (home_shell, agente generale/coordinatore) deve ascoltarla (esempio nel commento del file); la pagina Crea atto (agente atti) legge i parametri e chiama `GET /api/v1/contratti/contratti/<id>/dati-atto`.

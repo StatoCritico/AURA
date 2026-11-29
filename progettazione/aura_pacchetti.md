@@ -12,7 +12,7 @@ Data: 29/11/2026. Confronto pa-common / Pseudomania in [aura_pa_common.md](aura_
 | 4 | **MCP Normattiva**: atti-pa non ne aveva (grep: nessun "mcp"). Scritto un piccolo server MCP di AURA (`mcp-normattiva/`) sul client già esistente `common/normattiva`, servizio facoltativo (profilo `mcp`) | stesso client, stesse API OpenData, stessi test della libreria normativa; on-premise, in Python come il resto. Il migliore tra quelli su GitHub è indicato sotto |
 | 5 | "Aggiorna ora" = lavoro nella tabella `archivi_lavori` + coda RabbitMQ `archivi`; il worker esegue in un processo separato **lo stesso programma** del CronJob (`normattiva-sync`, copiato nell'immagine del worker in `/app/normattiva_sync`) | nessuna logica duplicata, stesso registro `normattiva_sync`; il messaggio si conferma subito e il lavoro prosegue in un task (il `consumer_timeout` di RabbitMQ è 30 minuti) |
 | 6 | Fonti di aggiornamento comuni a tutta l'installazione (`fonti_aggiornamento`, senza `ente_id`), Normattiva predefinita e non eliminabile; si possono aggiungere fonti "promemoria" (tipo `ALTRO`) senza aggiornamento automatico | la libreria normativa è comune; altri gestori si aggiungono con un nuovo `tipo` nel worker |
-| 7 | Censimento MEF: lettura ripresa da EuGEnio (nomi brevi delle colonne, formato dell'identificativo catastale) ma senza pandas, in `common/patrimonio/import_mef.py`; righe dell'ente in `mef_immobili` (tabella mia), poi "Popola sedi" e "Popola catasto" verso `sedi` e `catasto_unita` (tabelle dell'agente patrimonio) | le tabelle del patrimonio non esistono ancora: la scrittura si adatta alle colonne reali (sinonimi), inserisce solo righe nuove (chiave `codice_mef` o `codice`), non tocca ciò che l'ufficio ha corretto |
+| 7 | Censimento MEF: lettura ripresa da EuGEnio (nomi brevi delle colonne, formato dell'identificativo catastale) ma senza pandas, in `common/patrimonio/import_mef.py`; righe dell'ente in `mef_immobili` (tabella mia), poi "Confronta sedi" e "Confronta catasto" con le tabelle REALI di NocoBase (29/11/2026, progettazione/aura_nocobase.md) | solo proposte con anteprima e conferma: sedi abbinate per particella o indirizzo (si completano i dati mancanti), unità catastali nuove delle sedi abbinate; il censimento non crea sedi (codice NXXX deciso dall'ufficio) |
 | 8 | Predefiniti MEF: anno 2023, file `Imm_Enti_Locali_del_Servizio_Sanitario_Nazionale_2023.zip` (1,8 MB), codice fiscale **02483810392** (AZIENDA USL DELLA ROMAGNA) | verificato sul file reale il 28/11/2026: 898 righe dell'AUSL (398 fabbricati, 500 terreni) su 43.217, come in EuGEnio → 247 sedi, 919 unità catastali |
 | 9 | Una sede = un **compendio** MEF (es. «Ospedale "Maurizio Bufalini" di Cesena», 86 compendi); i beni senza compendio (302) si raggruppano per comune+indirizzo+civico. Il punto della sede è la media dei punti affidabili (centroide AdE o messo dall'utente), mai quello da indirizzo | il compendio è il raggruppamento dichiarato dall'ente stesso |
 | 10 | Scheda "Pacchetti" di Archivi = la stessa `PacchettiPage` di Amministrazione (riuso del widget, nessuna copia del codice) | una sola implementazione da mantenere |
@@ -63,7 +63,10 @@ e la pagina le elenca. Se esistono, `id` testuale riceve un UUID ed `ente_id` l'
   `foglio`, `particella` (o `mappale`), `subalterno` (o `sub`), `identificativo`, `tipologia`, `superficie_mq`,
   `titolo`, `quota`, `indirizzo`, `lat`, `lon`, `fonte`.
 
-Consiglio all'agente patrimonio: una colonna `codice_mef VARCHAR(40)` in entrambe le tabelle (indice con `ente_id`).
+Superato (29/11/2026): sedi e catasto sono le tabelle di NocoBase, che AURA non altera (niente `codice_mef`);
+il confronto (`common/archivi/mef.py`) abbina per particella catastale o indirizzo e propone i soli dati mancanti
+(`latitudine`, `longitudine`, `superficie_interna_mq`, `comune_id`) e le unità nuove (`catasto`: sede, comune
+catastale, foglio, particella, subalterno), con anteprima e conferma.
 
 ## Cosa resta / non verificato
 

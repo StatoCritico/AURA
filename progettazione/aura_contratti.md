@@ -1,11 +1,14 @@
 # AURA – area Contratti
 
 Voce del menu `contratti`, pagina radice `ContrattiPage` (`frontend/src/lib/ui/contratti/contratti_page.dart`).
-Sostituisce le tabelle NocoBase dell'ufficio tecnico, più la tabella delle categorie.
+**Dal 29/11/2026 lavora direttamente sulle tabelle reali di NocoBase** (contratti, operatori,
+tipi_contratto, classificazioni, ruoli, interventi, rup, contratti_storico: progettazione/aura_nocobase.md);
+le sezioni sotto su schema e importazione sono aggiornate di conseguenza.
 
 ## Struttura della pagina
 
-Schede: **Tipi di contratto · Codici · Tipi di ruolo · Classificazione interventi · Categorie · Contratti · Operatori**
+Schede: **Tipi di contratto · Codici · Tipi di ruolo · Classificazioni · Categorie · Contratti · Operatori**
+(vocabolari di NocoBase in sola lettura; si modificano solo i Codici, CCNN di AURA)
 (si apre su Contratti; `ContrattiPage(scheda: 'Operatori')` apre un'altra scheda).
 
 - Tabelle di riferimento: griglia modificabile, nuova voce, eliminazione solo se non usata (altrimenti si disattiva).
@@ -13,8 +16,11 @@ Schede: **Tipi di contratto · Codici · Tipi di ruolo · Classificazione interv
   - *Affidamenti* (filtro rapido per categoria: lavori, servizi, forniture…) – schede annidate Ordini di lavoro, Ruoli;
   - *Accordi quadro* – schede annidate Contratti applicativi, Ruoli;
   - *Contratti applicativi* – Ordini di lavoro, Ruoli;
-  - *Incarichi professionali* (filtro rapido per tipo: Energy, Occasionale…) – scheda Ruoli dove si mappano i ruoli
-    che l'incarico copre sui contratti.
+  - *Servizi professionali* (ex Incarichi, D87: categorie I ed E, filtro rapido I/E) – scheda Ruoli coperti (i ruoli
+    di Bitrix24 che il professionista copre sui contratti serviti, sola lettura).
+  Famiglie: AQ → Accordi quadro, CA (o con `padre_id`) → Contratti applicativi, I/E → Servizi professionali,
+  il resto → Affidamenti (filtro rapido per categoria: F, L, S, U, P, O, R, A). Schede annidate: Ordini di lavoro (AURA),
+  Interventi e Ruoli (Bitrix24, sola lettura), Storico (trigger di NocoBase).
   Filtri: anno, classificazione, categoria, operatore (campo a ricerca libera con autocompletamento).
   Pulsante **Crea atto** (riga selezionata o scheda) e **Aggiungi contratto** (disattivato).
 - **Operatori**: ricerca libera, Importa operatori (CSV/xlsx), Scarica CSV (operatori presenti o modello vuoto).
@@ -39,27 +45,27 @@ cambiano (si cambia solo esplicitamente): i modelli di atto lo seguono.
 
 L'utente scrive "DL 50/2016": è il **D.Lgs.** 50/2016. Per CC05 si usa la data di efficacia (vedi DOMANDE_contratti.md).
 
-## Schema (migrazioni 0050–0051)
+## Schema (29/11/2026)
 
-- `0050_contratti_riferimenti.sql`: `tipi_contratto` (con `macro` = famiglia), `codici_appalti`, `tipi_ruolo`,
-  `classificazioni_intervento`, `categorie_contratto`, con le voci iniziali (le classificazioni no: vengono da NocoBase).
-- `0051_contratti_operatori.sql`: `operatori_economici`, `contratti` (tipo, `parent_id` = accordo quadro,
-  `codice_id`, categoria, classificazione, operatore, `sede_id` facoltativo verso patrimonio senza vincolo, anno, numero,
-  CIG, CUP, oggetto, importi, date, stato), `contratto_ruoli` (contratto servito, tipo ruolo, `incarico_id` facoltativo,
-  persona/utente/operatore, date), `ordini_lavoro` (contratto padre, numero progressivo, progetto, CUP, avvio/fine,
-  importo, capitolo contabile, sede).
-- Tutte le tabelle importabili hanno `nocobase_id`; operatori e contratti `dati_extra` (JSON) per le colonne
-  dell'esportazione non ancora mappate. Modelli ORM in `common/contratti/modelli.py`.
-- Decisione sugli OdL: l'oggetto contrattuale resta il contratto (ruoli e contabilità sono del contratto); l'OdL porta
-  progetto, avvio e capitolo.
+- Tabelle di NocoBase (`common/nocobase/modelli.py`): `contratti` (codice AAXNN assegnato dal trigger, anno,
+  categoria, progressivo, sigla, oggetto breve, titolo, tipo, `padre_id`, fase `stato` e `classificazione_id` decise da
+  Bitrix24, operatore, CIG, CUP, importo, determina, date, `rup_email`, `percorso_cartella`), `operatori`,
+  `tipi_contratto`, `classificazioni`, `ruoli` (D87, `contratto_servito_id` dalla v8), `interventi`, `rup`,
+  `contratti_storico`.
+- Database di AURA, `0050_aura_contratti_extra.sql` (`common/contratti/modelli.py`): `codici_appalti` (CCNN, voci
+  iniziali CC01–CC06), `contratti_aura` (CCNN e data di nascita per contratto di NocoBase, per id e uuid),
+  `ordini_lavoro` (per id e uuid del contratto). Tolte `tipi_ruolo`, `classificazioni_intervento`,
+  `categorie_contratto`, `operatori_economici`, `contratti`, `contratto_ruoli` e la colonna `cartella` (0052).
 
 ## API (`api/src/routers/contratti.py`, prefisso `/api/v1/contratti`)
 
-`GET /riferimenti`; `GET|POST /tabelle/<tipi|codici|tipi-ruolo|classificazioni|categorie>`, `PUT|DELETE /tabelle/<t>/<id>`;
+`GET /riferimenti` (tipi, classificazioni, categorie, fasi, tipi di ruolo, codici, RUP, famiglie);
+`GET /tabelle/<tipi|codici|tipi-ruolo|classificazioni|categorie>`, `POST /tabelle/codici`, `PUT|DELETE /tabelle/codici/<id>`;
 `GET /operatori?q=`, `GET /operatori/autocompleta?q=`, `GET /operatori/csv[?modello=1]`, `POST /operatori/importa`,
-`GET|PUT|DELETE /operatori/<id>`, `POST /operatori`; `GET /contratti?anno=&classificazione_id=&categoria_id=&operatore_id=&macro=&tipo_id=&parent_id=&sede_id=&q=`,
+`GET|PUT|DELETE /operatori/<id>`, `POST /operatori`; `GET /contratti?anno=&classificazione_id=&categoria=&operatore_id=&macro=&tipo_contratto_id=&padre_id=&stato=&rup_email=&q=&storico=`,
 `GET /contratti/anni`, `GET|PUT|DELETE /contratti/<id>`, `POST /contratti`, `GET /contratti/<id>/applicativi`,
-`GET|POST /contratti/<id>/ordini`, `PUT|DELETE /ordini/<id>`, `GET|POST /contratti/<id>/ruoli`, `PUT|DELETE /ruoli/<id>`,
+`GET|POST /contratti/<id>/ordini`, `PUT|DELETE /ordini/<id>`, `GET /contratti/<id>/ruoli` (sola lettura),
+`GET /contratti/<id>/interventi`, `GET /contratti/<id>/storico`, DELETE dei contratti e degli operatori = chiusura (`valido_al`),
 `GET /contratti/<id>/dati-atto` (dati per preimpostare Crea atto: CCNN, oggetto, CIG, CUP, operatore, importi, ruoli,
 accordo quadro). Permessi: `richiede_voce('contratti', 'mostra'|'usa')` importato da `auth/gruppi.py` se c'è
 (TODO finché l'agente amministrazione non lo unisce: oggi basta essere autenticati). Ogni modifica va nell'audit.
@@ -73,10 +79,7 @@ Finché il menu non ascolta, il pulsante avvisa che il collegamento non è attiv
 
 ## Importazione da NocoBase
 
-`python deploy/manutenzione/importa_nocobase_contratti.py CARTELLA --ente <codice> [--prova] [--solo operatori,contratti]`
-con la mappa `deploy/manutenzione/nocobase_contratti_mappa.yaml` (campo AURA → colonna NocoBase, riferimenti per id
-NocoBase o per codice/nome/P.IVA/CIG, traduzioni dei valori, predefiniti). Rilanciabile; righe sbagliate scartate con il
-motivo; l'accordo quadro che compare dopo i suoi applicativi si risolve con un secondo passaggio.
+Tolta (29/11/2026): i contratti sono già in NocoBase e AURA li usa direttamente.
 
 ## Test
 

@@ -1,18 +1,18 @@
 # Domande aperte – area Atti (AURA)
 
-1. **Fasi**: qual è l'elenco reale delle sottocartelle di fase dentro la cartella di un
-   contratto (codice, nome esatto della sottocartella, ordine)? Oggi c'è un elenco provvisorio
-   di 15 fasi (01-14 e 99, vedi `deploy/k8s/sql/0060_fasi.sql`). Le sottocartelle esistono già
-   in tutti i contratti o vanno create da AURA al primo salvataggio (oggi: create se mancano)?
-2. **Contratti** (area Contratti): nomi delle colonne di `contratti` per cartella, tipo
-   (chiave del percorso: affidamenti_diretti, accordi_quadro, gare…), numero, oggetto, CIG/CUP e
-   codice applicato. La cartella è un percorso assoluto o relativo al percorso del tipo?
-   Ipotesi attuale in `common/atti_aura.py` (`_C_CONTRATTI`).
+1. **Fasi** (risolto il 29/11): sono le 37 cartelle di fase delle regole v03
+   (`01_Istruttoria` … `99_Archivio`, confermate dall'utente), in `0060_fasi.sql` e, per chi
+   aveva l'elenco provvisorio, `0062_fasi_v03.sql`. Le sottocartelle si creano al primo
+   salvataggio se mancano: va bene, o le crea solo l'agente del file server?
+2. **Contratti** (risolto il 29/11): tabella `contratti` di NocoBase; cartella =
+   `percorso_cartella` (`CONTRATTI\AA\X\AAXNN_SIGLA_OggettoBreve`, si toglie tutto fino a
+   `CONTRATTI` compreso e si aggiunge la radice montata `AURA_ARCHIVIO_CONTRATTI`); se è vuoto,
+   la cartella si ricava da codice, sigla e oggetto breve. Il "tipo" del contratto per i modelli
+   è la famiglia (affidamento, accordo_quadro, contratto_applicativo, servizio_professionale).
 3. **Codici appalti**: cosa contiene esattamente `ccnn` (es. "D.Lgs. 36/2023")? Le date di
    vigenza sono di entrata in vigore o di efficacia (per il D.Lgs. 36/2023: 1/4 o 1/7/2023)?
-   Il codice predefinito di un atto per un contratto deve essere quello del **contratto**
-   (se `contratti.codice_id` c'è) invece di quello vigente oggi? Oggi: vigente alla data
-   dell'atto, modificabile.
+   Dal 29/11 il codice predefinito di un atto per un contratto è il CCNN assegnato al contratto
+   alla nascita (`contratti_aura`), se c'è; altrimenti quello vigente alla data dell'atto.
 4. **Atto libero**: tra quali percorsi si sceglie (tutti quelli di Archivi → Percorsi, o solo
    alcuni)? Serve sfogliare le cartelle esistenti invece di scrivere la sottocartella?
 5. **Formato del file salvato**: ODT, DOCX o PDF/A come predefinito? Nome del file

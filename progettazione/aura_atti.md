@@ -14,12 +14,15 @@ Voce **Atti** del menu (`AttiPage`, `frontend/src/lib/ui/atti_page.dart`), sched
 
 ### Fasi
 Tabella `fasi` (migrazione `0060_fasi.sql`): `codice` (01-99), `nome`, `nome_sottocartella`
-(es. "01 Programmazione"), `descrizione`, `ordine`, `attiva`, `provvisoria`, per ente.
-L'elenco iniziale è **provvisorio** (15 fasi sul ciclo di un appalto secondo il D.Lgs. 36/2023:
-01 Programmazione … 14 Contenzioso e riserve, 99 Varie) ed è segnato come tale nell'app; si
-sostituisce con l'elenco reale delle sottocartelle dell'ufficio (modifica riga per riga o
-"Conferma tutte"). Se un ente non ha fasi, l'API inserisce l'elenco provvisorio al primo uso
-(lo stesso della migrazione: un test verifica che coincidano). Una fase usata da atti non si
+(es. "09_Atto"), `descrizione`, `ordine`, `attiva`, `provvisoria`, per ente.
+**Dal 29/11/2026 le fasi sono le 37 cartelle di fase delle regole v03**
+(`12_CONTRATTI/regole_cartelle_contratti_v03.md`, D74 e fasi aggiunte il 24/10: 01_Istruttoria,
+02_Normative, 03_Invito … 09_Atto, 11_Contratto … 43_Esecuzione, 45_Contab … 95_Collaudo,
+97_ConsegnaFinale, 98_Revoca, 99_Archivio), confermate dall'utente: non sono provvisorie.
+`0062_fasi_v03.sql` sostituisce l'elenco provvisorio nelle installazioni che l'avevano. Se un ente
+non ha fasi, l'API inserisce le fasi v03 al primo uso (le stesse della migrazione: un test
+verifica che coincidano). Cartella del contratto: `<AURA_ARCHIVIO_CONTRATTI>/<percorso_cartella
+di NocoBase senza "CONTRATTI\">/<NN_Fase>` (progettazione/aura_nocobase.md). Una fase usata da atti non si
 elimina: si disattiva. API: `GET/POST /api/v1/fasi`, `PUT/DELETE /api/v1/fasi/<id>`,
 `POST /api/v1/fasi/conferma`.
 
@@ -78,7 +81,7 @@ Nuova chiave facoltativa `classificazione` nei YAML dei modelli (`common/modelli
 
 ```yaml
 classificazione:
-  fasi: ["05", "06"]              # fasi del contratto in cui si usa (vuoto = tutte)
+  fasi: ["09"]                    # fasi del contratto in cui si usa (cartelle v03; vuoto = tutte)
   tipi_contratto: [affidamenti_diretti]   # chiavi dei percorsi (vuoto = tutti)
   codici: [D.Lgs. 36/2023]        # codici a cui il testo è conforme
   campo_codice: codice_contratti  # campo che riceve il codice scelto
