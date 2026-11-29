@@ -435,22 +435,25 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertEqual(p["radice"], str(self.archivio))
         self.assertTrue(p["radice_esiste"])
         voci = {x["chiave"]: x for x in p["percorsi"]}
-        self.assertEqual(list(voci), ["affidamenti_diretti", "accordi_quadro", "gare", "catasto", "energia"])
-        self.assertEqual(voci["gare"]["sottocartella"], "GARE")
-        self.assertFalse(voci["gare"]["esiste"])
+        # contratti: la radice stessa (regole v03: AA\\X\\AAXNN_SIGLA_Oggetto sotto CONTRATTI)
+        self.assertEqual(list(voci), ["contratti", "catasto", "energia"])
+        self.assertEqual((voci["contratti"]["sottocartella"], voci["contratti"]["percorso"]), (".", str(self.archivio)))
+        self.assertTrue(voci["contratti"]["esiste"])
+        self.assertEqual(voci["energia"]["sottocartella"], "ENERGIA")
+        self.assertFalse(voci["energia"]["esiste"])
         # personalizzazione, validazione, ritorno al predefinito
         p = self._ok(admin.put("/api/v1/amministrazione/percorsi", base_url=A,
-                               json={"sottocartelle": {"gare": "Gare\\2026", "catasto": "VISURE"}}))  # fmt: skip
+                               json={"sottocartelle": {"energia": "Energia\\2026", "catasto": "VISURE"}}))  # fmt: skip
         voci = {x["chiave"]: x for x in p["percorsi"]}
-        self.assertEqual((voci["gare"]["sottocartella"], voci["gare"]["personalizzata"]), ("Gare/2026", True))
+        self.assertEqual((voci["energia"]["sottocartella"], voci["energia"]["personalizzata"]), ("Energia/2026", True))
         for errato in ("../fuori", "/assoluto/..", "a/../../b", "x" * 101):
-            r = admin.put("/api/v1/amministrazione/percorsi", base_url=A, json={"sottocartelle": {"gare": errato}})
+            r = admin.put("/api/v1/amministrazione/percorsi", base_url=A, json={"sottocartelle": {"energia": errato}})
             self.assertEqual(r.status_code, 422, errato)
         self.assertEqual(admin.put("/api/v1/amministrazione/percorsi", base_url=A,
                                    json={"sottocartelle": {"altro": "X"}}).status_code, 422)  # fmt: skip
         r = self._ok(admin.post("/api/v1/amministrazione/percorsi/crea-cartelle", base_url=A))
-        self.assertEqual(len(r["create"]), 5)
-        self.assertTrue((self.archivio / "Gare" / "2026").is_dir())
+        self.assertEqual(len(r["create"]), 2)
+        self.assertTrue((self.archivio / "Energia" / "2026").is_dir())
         self.assertTrue(all(x["esiste"] for x in r["percorsi"]))
         p = self._ok(admin.put("/api/v1/amministrazione/percorsi", base_url=A, json={"sottocartelle": {"catasto": ""}}))
         self.assertEqual({x["chiave"]: x for x in p["percorsi"]}["catasto"]["sottocartella"], "CATASTO")
@@ -461,17 +464,18 @@ class AuraAmministrazione(unittest.TestCase):
 
         # funzione per gli altri moduli
         self.assertEqual(P.percorso("energia"), self.archivio / "ENERGIA")
-        self.assertEqual(P.percorso("gare", {"gare": "Gare/2026"}), self.archivio / "Gare" / "2026")
+        self.assertEqual(P.percorso("energia", {"energia": "Energia/2026"}), self.archivio / "Energia" / "2026")
+        self.assertEqual(P.percorso("contratti"), self.archivio)
 
         async def dal_database():
             motore = create_async_engine(self.url)
             async with AsyncSession(motore) as db:
                 ente = await db.scalar(select(Ente).where(Ente.codice == "ausl"))
-                risultato = await P.percorso_ente(db, ente.id, "gare")
+                risultato = await P.percorso_ente(db, ente.id, "energia")
             await motore.dispose()
             return risultato
 
-        self.assertEqual(asyncio.run(dal_database()), self.archivio / "Gare" / "2026")
+        self.assertEqual(asyncio.run(dal_database()), self.archivio / "Energia" / "2026")
 
 
 if __name__ == "__main__":

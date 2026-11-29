@@ -4,8 +4,9 @@
   notte dal CronJob normattiva-sync), stato dell'ultimo aggiornamento e "Aggiorna ora", che accoda
   un lavoro per il worker (coda "archivi") invece di aspettare la notte;
 - **Censimento MEF**: righe del censimento «Patrimonio della PA» dell'ente, caricate da file o
-  scaricate dal sito del MEF (worker), e pulsanti per popolare le sedi e il catasto del patrimonio
-  (tabelle `sedi` e `catasto_unita`, scritte con le sole colonne che esistono);
+  scaricate dal sito del MEF (worker), e pulsanti per confrontarle con le sedi e il catasto REALI
+  di NocoBase (common/archivi/mef.py): anteprima delle proposte (dati mancanti delle sedi
+  abbinate, unità catastali nuove) e conferma; il censimento non crea sedi;
 - la scheda **Pacchetti** usa le API esistenti (/api/v1/pacchetti); **Percorsi** sono dell'agente
   amministrazione (common/percorsi.py).
 
