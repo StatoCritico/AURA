@@ -68,6 +68,7 @@ const suggerimenti = <String, String>{
   'Censimento MEF': 'Confronto con il censimento degli immobili pubblici del MEF',
   'Aggiornamenti': 'Fonti aggiornate ogni notte (Normattiva…), con «Aggiorna ora»',
   'Monitor convenzioni': 'Pagine di convenzioni e listini controllate ogni notte, con avviso via email',
+  'Server MCP': 'Server MCP per dati esterni: Normattiva, catasto (Zornade), contratti pubblici (ANAC)',
   'Percorsi': 'Cartelle dell\'archivio (CONTRATTI e sottocartelle) usate da AURA',
   // Amministrazione
   'Profilo dell\'ente': 'Nome, logo e dati dell\'ente',
@@ -128,6 +129,7 @@ const _guide = <String, Guida>{
   'Pacchetti': Guida('Archivi', [
     'Pacchetti di modelli e checklist; censimento MEF per popolare e confrontare sedi e catasto; aggiornamenti delle fonti esterne.',
     'Monitor convenzioni: le pagine di convenzioni e listini che l\'ufficio tiene d\'occhio. Ogni notte AURA le ricontrolla e avvisa via email chi le segue quando cambiano.',
+    'Server MCP: i servizi che danno ad AURA dati esterni aggiornati (norme di Normattiva, dati catastali, contratti pubblici di ANAC). Una sottoscheda per server, con indirizzo, chiave e prova della connessione.',
     'Percorsi: le cartelle dell\'archivio usate da AURA.',
   ]),
   'Profilo dell\'ente': Guida('Amministrazione', [

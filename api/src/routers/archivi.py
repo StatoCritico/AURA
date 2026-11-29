@@ -491,3 +491,150 @@ async def monitor_controlla_ora(pagina_id: str):
     p.da_controllare = True
     await db().commit()
     return _vista_pagina(p), HTTPStatus.ACCEPTED
+
+
+# --- Server MCP ---------------------------------------------------------------------------------
+# Server Model Context Protocol (normattiva, zornade, anac...) da configurare e provare. Comuni a
+# tutta l'installazione; la chiave API si salva cifrata e non esce mai dall'API.
+
+from common import mcp_client  # noqa: E402
+from common.archivi.modelli import ServerMcp  # noqa: E402
+from common.cifratura import ErroreCifratura, cifra as _cifra, decifra as _decifra  # noqa: E402
+
+
+class ServerMcpIn(BaseModel):
+    codice: str = Field(min_length=2, max_length=40, pattern=r"^[a-z0-9_-]+$")
+    nome: str = Field(min_length=2, max_length=200)
+    descrizione: str | None = None
+    url: str | None = Field(None, max_length=500, pattern=r"^https?://\S+$")
+    intestazione: str | None = Field(None, max_length=60, pattern=r"^[A-Za-z0-9-]+$")
+    sorgente: str | None = Field(None, max_length=300)
+    licenza: str | None = Field(None, max_length=60)
+    note: str | None = None
+
+
+class ServerMcpModifica(BaseModel):
+    nome: str | None = Field(None, min_length=2, max_length=200)
+    url: str | None = Field(None, max_length=500, pattern=r"^(https?://\S+)?$")
+    intestazione: str | None = Field(None, max_length=60, pattern=r"^[A-Za-z0-9-]*$")
+    chiave: str | None = Field(None, max_length=2000)  # "" la toglie
+    attivo: bool | None = None
+    note: str | None = None
+
+
+def _vista_mcp(m: ServerMcp) -> dict:
+    return {
+        "id": m.id, "codice": m.codice, "nome": m.nome, "descrizione": m.descrizione, "url": m.url,
+        "url_alternativo": m.url_alternativo, "intestazione": m.intestazione,
+        "chiave_impostata": bool(m.segreto_cifrato), "attivo": m.attivo, "predefinito": m.predefinito,
+        "sorgente": m.sorgente, "licenza": m.licenza, "note": m.note,
+        "ultima_prova": m.ultima_prova.isoformat() if m.ultima_prova else None, "ultimo_esito": m.ultimo_esito,
+        "ultimo_messaggio": m.ultimo_messaggio, "strumenti": m.strumenti or [],
+    }  # fmt: skip
+
+
+async def _server_mcp(server_id: str) -> ServerMcp:
+    m = await db().get(ServerMcp, server_id)
+    if m is None:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Server MCP non trovato")
+    return m
+
+
+def intestazioni_mcp(m: ServerMcp, chiave_cifratura: str) -> dict[str, str]:
+    """Intestazione di autenticazione del server (Authorization con «Bearer» se manca)."""
+    if not (m.segreto_cifrato and m.intestazione):
+        return {}
+    chiave = _decifra(m.segreto_cifrato, chiave_cifratura, "La chiave del server MCP")
+    if m.intestazione.lower() == "authorization" and not chiave.lower().startswith(("bearer ", "basic ")):
+        chiave = f"Bearer {chiave}"
+    return {m.intestazione: chiave}
+
+
+@bp.get("/mcp")
+@puo_vedere
+async def server_mcp():
+    righe = await db().scalars(select(ServerMcp).order_by(ServerMcp.predefinito.desc(), ServerMcp.nome))
+    return {"server": [_vista_mcp(m) for m in righe]}
+
+
+@bp.post("/mcp")
+@amministratore_ente
+async def aggiungi_server_mcp():
+    dati = corpo(ServerMcpIn)
+    sessione = db()
+    if await sessione.scalar(select(ServerMcp.id).where(ServerMcp.codice == dati.codice)):
+        raise ErroreApi(HTTPStatus.CONFLICT, "Esiste già un server con questo codice")
+    m = ServerMcp(**dati.model_dump(), attivo=False, predefinito=False)
+    sessione.add(m)
+    await sessione.flush()
+    audit(sessione, utente(), "server_mcp", m.id, "CREATO", {"codice": m.codice})
+    await sessione.commit()
+    return _vista_mcp(m), HTTPStatus.CREATED
+
+
+@bp.route("/mcp/<server_id>", methods=["PATCH", "PUT"])
+@amministratore_ente
+async def modifica_server_mcp(server_id: str):
+    m = await _server_mcp(server_id)
+    dati = corpo(ServerMcpModifica).model_dump(exclude_unset=True)
+    campi = list(dati)  # per il registro (senza valori: la chiave non si registra)
+    if "chiave" in dati:
+        chiave = (dati.pop("chiave") or "").strip()
+        if not chiave:
+            m.segreto_cifrato = None
+        else:
+            try:
+                m.segreto_cifrato = _cifra(chiave, impostazioni().chiave_cifratura)
+            except ErroreCifratura as e:
+                raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, str(e)) from e
+    for campo, valore in dati.items():
+        if campo in ("nome", "attivo") and valore is None:
+            continue
+        setattr(m, campo, (valore or None) if campo in ("url", "intestazione") else valore)
+    if m.attivo and not m.url:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Per attivare il server serve l'indirizzo")
+    sessione = db()
+    audit(sessione, utente(), "server_mcp", m.id, "MODIFICATO", {"campi": sorted(campi)})
+    await sessione.commit()
+    return _vista_mcp(m)
+
+
+@bp.delete("/mcp/<server_id>")
+@amministratore_ente
+async def elimina_server_mcp(server_id: str):
+    m = await _server_mcp(server_id)
+    if m.predefinito:
+        raise ErroreApi(HTTPStatus.CONFLICT, "I server predefiniti non si eliminano: si possono disattivare")
+    sessione = db()
+    audit(sessione, utente(), "server_mcp", m.id, "ELIMINATO", {"codice": m.codice})
+    await sessione.delete(m)
+    await sessione.commit()
+    return nessun_contenuto()
+
+
+@bp.post("/mcp/<server_id>/prova")
+@puo_usare
+async def prova_server_mcp(server_id: str):
+    """Si collega al server ed elenca gli strumenti; salva l'esito."""
+    m = await _server_mcp(server_id)
+    if not m.url:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Manca l'indirizzo del server")
+    m.ultima_prova = datetime.now().replace(microsecond=0)
+    try:
+        esito = await mcp_client.prova(m.url, intestazioni_mcp(m, impostazioni().chiave_cifratura),
+                                       http=_http_mcp())
+        m.ultimo_esito, m.strumenti = "OK", esito.strumenti
+        nome = " ".join(str(x) for x in (esito.server.get("name"), esito.server.get("version")) if x)
+        m.ultimo_messaggio = f"{nome or 'Server'}: {len(esito.strumenti)} strumenti" + (
+            " (senza sessione)" if esito.senza_sessione else "")
+    except (mcp_client.ErroreMcp, ErroreCifratura) as e:
+        m.ultimo_esito, m.ultimo_messaggio = "ERRORE", str(e)[:2000]
+    await db().commit()
+    return _vista_mcp(m)
+
+
+_HTTP_MCP = None  # i test sostituiscono il client HTTP
+
+
+def _http_mcp():
+    return _HTTP_MCP

@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E4
 
 from auth import password as pw  # noqa: E402
 from common.archivi import monitor  # noqa: E402
-from common.archivi.modelli import FonteAggiornamento, LavoroArchivi, MefImmobile  # noqa: E402
+from common.archivi.modelli import FonteAggiornamento, LavoroArchivi, MefImmobile, ServerMcp  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, NormattivaSync, Ruolo, User  # noqa: E402
 from common.nocobase import prova, scrittura  # noqa: E402
@@ -94,6 +94,10 @@ class ArchiviApi(unittest.TestCase):
                 for nome, ruoli in (("admin", [Ruolo.ADMIN]), ("utente", [Ruolo.REDATTORE])):
                     db.add(User(ente_id=ente.id, username=nome, origine="LOCALE",
                                 password_hash=pw.calcola(PASSWORD), ruoli=ruoli))  # fmt: skip
+                # come la migrazione 0066 (due voci)
+                db.add(ServerMcp(codice="zornade", nome="Zornade", url="https://mcp.zornade.com/mcp",
+                                 intestazione="x-api-key", predefinito=True, attivo=False))
+                db.add(ServerMcp(codice="anac", nome="ANAC", predefinito=True, attivo=False, licenza="non dichiarata"))
                 # come la migrazione 0040
                 db.add(FonteAggiornamento(codice="normattiva", nome="Normattiva", tipo="NORMATTIVA",
                                           url="https://www.normattiva.it", predefinita=True))
@@ -106,7 +110,7 @@ class ArchiviApi(unittest.TestCase):
         settings = Settings(
             _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=2,
-            rabbitmq_url="amqp://nessuno:nessuno@127.0.0.1:1/",
+            rabbitmq_url="amqp://nessuno:nessuno@127.0.0.1:1/", chiave_cifratura="chiave-di-prova-dei-segreti",
         )  # fmt: skip
         cls.app = create_app(settings)
 
@@ -314,6 +318,70 @@ class ArchiviApi(unittest.TestCase):
         self.assertEqual(t, "Uno & due\ntre\nquattro")
         self.assertEqual(monitor.applica_filtro("a\nIndici\nb", "indici"), "Indici\nb")
         self.assertEqual(monitor.destinatari("a@b.it; c@d.it\n"), ["a@b.it", "c@d.it"])
+
+
+    def test_7_server_mcp(self):
+        """Elenco, chiave cifrata mai restituita, attivazione solo con indirizzo, prova con un server
+        MCP finto (stretta di mano classica e SSE; chiave inviata nell'intestazione), errore di accesso,
+        server aggiunti eliminabili e predefiniti no."""
+        import json as _json
+
+        import httpx
+        from routers import archivi as r_archivi
+
+        c = self._client()
+        server = {s["codice"]: s for s in c.get(f"{P}/mcp", base_url=ENTE).get_json()["server"]}
+        z, a = server["zornade"], server["anac"]
+        self.assertFalse(z["chiave_impostata"])
+        self.assertEqual(c.put(f"{P}/mcp/{a['id']}", base_url=ENTE, json={"attivo": True}).status_code, 422)
+        v = c.put(f"{P}/mcp/{z['id']}", base_url=ENTE, json={"chiave": "zrn_segreta", "attivo": True}).get_json()
+        self.assertTrue(v["chiave_impostata"] and v["attivo"])
+        self.assertNotIn("zrn_segreta", _json.dumps(c.get(f"{P}/mcp", base_url=ENTE).get_json()))
+        salvata = self._db(lambda db: db.get(ServerMcp, z["id"]))
+        self.assertNotIn("zrn_segreta", salvata.segreto_cifrato)
+
+        visti = []
+
+        def finto(req: httpx.Request):
+            visti.append(req)
+            if req.headers.get("x-api-key") != "zrn_segreta":
+                return httpx.Response(401)
+            m = _json.loads(req.content) if req.content else {}
+            if m.get("method") == "initialize":
+                return httpx.Response(200, json={"jsonrpc": "2.0", "id": m["id"], "result": {
+                    "protocolVersion": "2025-06-18", "serverInfo": {"name": "zornade", "version": "2"}}},
+                    headers={"mcp-session-id": "s1"})
+            if m.get("method") == "tools/list":
+                corpo = _json.dumps({"jsonrpc": "2.0", "id": m["id"], "result": {"tools": [
+                    {"name": "zornade_parcel_search", "description": "Particelle per comune e foglio"}]}})
+                return httpx.Response(200, text=f"event: message\ndata: {corpo}\n\n",
+                                      headers={"content-type": "text/event-stream"})
+            return httpx.Response(202)
+
+        r_archivi._HTTP_MCP = httpx.AsyncClient(transport=httpx.MockTransport(finto))
+        try:
+            v = c.post(f"{P}/mcp/{z['id']}/prova", base_url=ENTE).get_json()
+            self.assertEqual(v["ultimo_esito"], "OK", v["ultimo_messaggio"])
+            self.assertEqual([t["nome"] for t in v["strumenti"]], ["zornade_parcel_search"])
+            self.assertIn("zornade 2: 1 strumenti", v["ultimo_messaggio"])
+            self.assertTrue(any(q.headers.get("mcp-session-id") == "s1" for q in visti))
+            # chiave sbagliata: errore di accesso registrato
+            c.put(f"{P}/mcp/{z['id']}", base_url=ENTE, json={"chiave": "zrn_sbagliata"})
+            v = c.post(f"{P}/mcp/{z['id']}/prova", base_url=ENTE).get_json()
+            self.assertEqual(v["ultimo_esito"], "ERRORE")
+            self.assertIn("Accesso negato", v["ultimo_messaggio"])
+        finally:
+            r_archivi._HTTP_MCP = None
+        # chiave tolta
+        self.assertFalse(c.put(f"{P}/mcp/{z['id']}", base_url=ENTE, json={"chiave": ""}).get_json()["chiave_impostata"])
+        # aggiunto ed eliminato; predefinito non eliminabile; il redattore non configura
+        n = c.post(f"{P}/mcp", base_url=ENTE, json={"codice": "interno", "nome": "Server interno",
+                                                   "url": "http://mcp.interno:8000/mcp"})
+        self.assertEqual(n.status_code, 201, n.get_data(as_text=True))
+        self.assertEqual(c.delete(f"{P}/mcp/{z['id']}", base_url=ENTE).status_code, 409)
+        self.assertEqual(self._client("utente").put(f"{P}/mcp/{n.get_json()['id']}", base_url=ENTE,
+                                                    json={"attivo": True}).status_code, 403)
+        self.assertEqual(c.delete(f"{P}/mcp/{n.get_json()['id']}", base_url=ENTE).status_code, 204)
 
 
 if __name__ == "__main__":

@@ -108,3 +108,30 @@ class MefImmobile(Base):
 
     def come_riga(self) -> dict[str, Any]:
         return dict(self.dati or {})
+
+
+class ServerMcp(Base):
+    """Server MCP (Model Context Protocol) configurati in Archivi → Server MCP: comuni a tutta
+    l'installazione, come le fonti di aggiornamento. Il segreto (chiave API) è cifrato con
+    CHIAVE_CIFRATURA e non esce mai dall'API (0066_server_mcp.sql)."""
+
+    __tablename__ = "server_mcp"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    codice: Mapped[str] = mapped_column(String(40), unique=True)
+    nome: Mapped[str] = mapped_column(String(200))
+    descrizione: Mapped[str | None] = mapped_column(Text)
+    url: Mapped[str | None] = mapped_column(String(500))
+    url_alternativo: Mapped[str | None] = mapped_column(String(500))  # es. servizio pubblico dell'autore
+    intestazione: Mapped[str | None] = mapped_column(String(60))  # x-api-key, Authorization...
+    segreto_cifrato: Mapped[str | None] = mapped_column(Text)
+    attivo: Mapped[bool] = mapped_column(Boolean, default=False)
+    predefinito: Mapped[bool] = mapped_column(Boolean, default=False)
+    sorgente: Mapped[str | None] = mapped_column(String(300))  # repository
+    licenza: Mapped[str | None] = mapped_column(String(60))
+    note: Mapped[str | None] = mapped_column(Text)
+    ultima_prova: Mapped[datetime | None] = mapped_column(DateTime)
+    ultimo_esito: Mapped[str | None] = mapped_column(String(20))  # OK, ERRORE
+    ultimo_messaggio: Mapped[str | None] = mapped_column(Text)
+    strumenti: Mapped[list[Any] | None] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

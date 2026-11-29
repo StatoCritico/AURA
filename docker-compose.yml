@@ -199,6 +199,15 @@ services:
     environment:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
 
+  # Server MCP normattiva-mcp (adellorto, MIT; Archivi → Server MCP → Normattiva): nessuna porta
+  # sull'host, lo raggiungono API e worker sulla rete interna (http://mcp-normattiva-adellorto:8000/mcp)
+  #   docker compose --profile mcp up -d mcp-normattiva-adellorto
+  mcp-normattiva-adellorto:
+    container_name: aura-mcp-normattiva-adellorto
+    build: { context: deploy/mcp/normattiva-mcp }
+    profiles: [mcp]
+    restart: unless-stopped
+
 volumes:
   visura-log:  # log del servizio visure (con LOG_PAGES=1 anche le pagine di SISTER: dati personali)
   mysql:

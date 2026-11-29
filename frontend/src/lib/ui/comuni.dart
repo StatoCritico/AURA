@@ -582,8 +582,41 @@ void mostraInformazioni(BuildContext context) {
     children: [
       const SizedBox(height: 16),
       const LinkSorgente(),
+      const SizedBox(height: 8),
+      const CreditiAttiPa(),
     ],
   );
+}
+
+/// Indirizzo del progetto originale da cui deriva AURA.
+const urlAttiPa = 'https://github.com/francesco74/atti-pa';
+
+/// Riconoscimento all'originale atti-pa (NOTICE, termini aggiuntivi della licenza): una riga con
+/// il link al repository dell'autore. In fondo alla pagina Amministrazione e nelle informazioni.
+class CreditiAttiPa extends StatelessWidget {
+  const CreditiAttiPa({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final stile = Theme.of(context).textTheme.bodySmall;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text('AURA è una versione modificata di «atti-pa – Francesco Bertozzi», software libero (AGPL-3.0). ',
+            style: stile),
+        Tooltip(
+          message: urlAttiPa,
+          child: InkWell(
+            onTap: () => launchUrl(Uri.parse(urlAttiPa), webOnlyWindowName: '_blank'),
+            child: Text('Progetto originale su GitHub',
+                style: stile?.copyWith(
+                    color: Theme.of(context).colorScheme.primary, decoration: TextDecoration.underline)),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Link al codice sorgente dell'app (Config.sorgenteUrl), in una nuova finestra.

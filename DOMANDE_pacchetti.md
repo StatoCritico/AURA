@@ -2,7 +2,8 @@
 
 1. **pa-common**: confermi di restare sull'upstream (`francesco74/pa-common`, nessun fork)? Vuoi che il
    coordinatore proponga le PR suggerite (rifiuto dei DOCX/XLSX con macro; OCR locale Tesseract)?
-2. **MCP Normattiva**: va bene il server AURA (`mcp-normattiva/`, Python, sul client esistente) o preferisci
+2. ~~**MCP Normattiva**~~ (risolto il 29/11: si integra anche `adellorto/normattiva-mcp` 0.1.4, contenitore
+   `mcp-normattiva-adellorto`; restano configurabili tutti in Archivi → Server MCP, con Zornade e ANAC). Testo originale: va bene il server AURA (`mcp-normattiva/`, Python, sul client esistente) o preferisci
    adottare `adellorto/normattiva-mcp` (Node, MIT)? A chi va esposto (solo assistente interno, Claude Desktop degli
    uffici)? Oggi non ha autenticazione ed è pubblicato solo su 127.0.0.1.
 3. **Visure**: con quale accesso? `SPID_PROVIDER=sister` (credenziali nominali della convenzione, senza secondo

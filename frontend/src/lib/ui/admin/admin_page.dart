@@ -53,6 +53,9 @@ class AdminPage extends StatelessWidget {
       child: Column(children: [
         BarraSchede(schede: [for (final s in schede) s.$1]),
         Expanded(child: TabBarView(children: [for (final s in schede) s.$2])),
+        // riconoscimento all'originale (NOTICE di atti-pa): sempre visibile in fondo
+        const Divider(height: 1),
+        const Padding(padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6), child: CreditiAttiPa()),
       ]),
     );
   }
