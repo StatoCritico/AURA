@@ -16,8 +16,9 @@ DROP PROCEDURE IF EXISTS aura_non_su_nocobase;
 DELIMITER $$
 CREATE PROCEDURE aura_non_su_nocobase()
 BEGIN
-  IF DATABASE() = 'nocobase' OR EXISTS (SELECT 1 FROM information_schema.TABLES
-      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('contratti_storico', 'rup', 'richieste_documenti')) THEN
+  -- dal 29/11/2026 (database unico) il database di AURA contiene anche le tabelle dei dati
+  -- dell'ufficio tecnico (rup, contratti...): si ferma solo sul vecchio database `nocobase`
+  IF DATABASE() = 'nocobase' THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Database di NocoBase: le migrazioni di AURA vanno eseguite sul database di AURA';
   END IF;
 END$$
