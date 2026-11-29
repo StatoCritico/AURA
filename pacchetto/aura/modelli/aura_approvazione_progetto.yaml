@@ -1,0 +1,238 @@
+# AURA - Modello: approvazione del progetto di un intervento di lavori (progetto di
+# fattibilità tecnico-economica o progetto esecutivo) e del quadro economico, per l'Ufficio
+# tecnico di un'Azienda USL.
+#
+# Riferimenti (D.Lgs. 36/2023, testo vigente dopo il D.Lgs. 209/2024):
+#   - art. 41 e allegato I.7: livelli della progettazione (fattibilità tecnico-economica ed
+#     esecutivo), contenuti, quadro economico; art. 41, comma 14: costi della manodopera e
+#     della sicurezza scorporati dall'importo soggetto a ribasso;
+#   - art. 42: verifica della progettazione prima dell'avvio della procedura di affidamento e
+#     validazione, atto formale sottoscritto dal RUP che riporta gli esiti della verifica;
+#   - art. 15 e allegato I.2: compiti del RUP; D.Lgs. 81/2008, art. 91: PSC redatto dal
+#     coordinatore per la progettazione.
+# Contabilità economico-patrimoniale dell'Azienda (D.Lgs. 118/2011, Titolo II): copertura nel
+# piano degli investimenti, non impegni ex art. 183 TUEL.
+#
+# Classificazione AURA: fase 04 Verifica e approvazione progetto, tutti i tipi di contratto,
+# codice D.Lgs. 36/2023.
+
+codice: AURA_APPROVAZIONE_PROGETTO
+versione: 1
+titolo: Approvazione del progetto e del quadro economico (AUSL)
+descrizione: >-
+  Approvazione del progetto di fattibilità tecnico-economica o esecutivo di un intervento di
+  lavori (art. 41 D.Lgs. 36/2023), verificato e validato (art. 42), con il quadro economico e
+  la copertura nel piano degli investimenti aziendale.
+tipologia_atto: DETERMINA
+provvedimento: Determinazione del Direttore di U.O.
+organo: Direttore di U.O.
+formula_dispositivo: DETERMINA
+
+classificazione:
+  fasi: ["04"]
+  tipi_contratto: []
+  codici: [D.Lgs. 36/2023]
+  campo_codice: codice_contratti
+
+domande:
+  - id: livello
+    testo: Quale livello di progettazione si approva?
+    tipo: scelta
+    opzioni:
+      pfte: Progetto di fattibilità tecnico-economica
+      esecutivo: Progetto esecutivo
+  - id: progettisti_esterni
+    testo: Il progetto è stato redatto da professionisti esterni?
+    tipo: si_no
+  - id: psc
+    testo: Il progetto comprende il piano di sicurezza e coordinamento (PSC)?
+    tipo: si_no
+    aiuto: Necessario se nel cantiere è prevista la presenza di più imprese esecutrici (artt. 90, 91 e 100 D.Lgs. 81/2008).
+  - id: pareri
+    testo: Sono stati acquisiti pareri, nulla osta o autorizzazioni (es. Vigili del fuoco, Soprintendenza, Comune)?
+    tipo: si_no
+  - id: avvio_affidamento
+    testo: Con lo stesso atto si dà mandato di avviare la procedura di affidamento?
+    tipo: si_no
+
+derivati:
+  livello_testo:
+    - {se: livello == "pfte", valore: "progetto di fattibilità tecnico-economica"}
+    - {valore: "progetto esecutivo"}
+
+campi:
+  ente: {etichetta: Azienda, tipo: testo, fonte: ente}
+  unita_operativa: {etichetta: Unità operativa, tipo: testo, fonte: profilo}
+  numero_atto: {etichetta: Numero della determinazione, tipo: testo, fonte: sistema, obbligatorio: false}
+  data_atto: {etichetta: Data della determinazione, tipo: data, fonte: sistema, obbligatorio: false}
+  codice_contratti: {etichetta: Codice dei contratti pubblici applicato, tipo: testo, predefinito: "D.Lgs. 36/2023"}
+  delibera_assetto: {etichetta: Deliberazione del Direttore Generale sull'assetto organizzativo (numero e data), tipo: testo, fonte: ente}
+  delibera_incarico: {etichetta: Deliberazione di conferimento dell'incarico di direzione della U.O. (numero e data), tipo: testo, fonte: profilo}
+  delibera_atti: {etichetta: Deliberazione sulle tipologie di atti e sulle competenze dei dirigenti (numero e data), tipo: testo, fonte: ente}
+  descrizione_intervento: {etichetta: Descrizione dell'intervento, tipo: testo}
+  presidio: {etichetta: Presidio o struttura, tipo: testo}
+  cup: {etichetta: CUP, tipo: cup}
+  atto_nomina_rup: {etichetta: Atto di nomina del RUP (estremi), tipo: testo}
+  rup: {etichetta: RUP, tipo: testo, fonte: profilo}
+  progettisti: {etichetta: Progettisti, tipo: testo}
+  incarico_progettazione: {etichetta: Atto di affidamento dell'incarico di progettazione (estremi), tipo: testo}
+  coordinatore_progettazione: {etichetta: Coordinatore per la sicurezza in fase di progettazione, tipo: testo}
+  data_consegna_progetto: {etichetta: Data di consegna del progetto, tipo: data}
+  verificatore: {etichetta: Soggetto che ha eseguito la verifica, tipo: testo}
+  verbale_verifica: {etichetta: Rapporto o verbale di verifica (estremi), tipo: testo}
+  data_validazione: {etichetta: Data dell'atto di validazione del RUP, tipo: data}
+  elaborati: {etichetta: Elenco degli elaborati del progetto, tipo: testo_lungo, aiuto: "Oppure \"come da elenco elaborati allegato\"."}
+  pareri_acquisiti: {etichetta: Pareri e autorizzazioni acquisiti (ente ed estremi), tipo: testo_lungo}
+  importo_lavori_ribasso: {etichetta: "Lavori soggetti a ribasso (euro)", tipo: importo}
+  costo_manodopera: {etichetta: "Costi della manodopera (euro)", tipo: importo}
+  oneri_sicurezza: {etichetta: "Oneri per la sicurezza (euro)", tipo: importo}
+  importo_lavori_totale: {etichetta: "Totale lavori (euro)", tipo: importo}
+  somme_disposizione: {etichetta: "Somme a disposizione dell'Azienda (euro)", tipo: importo, aiuto: "IVA, spese tecniche, imprevisti, incentivi, contributo ANAC, allacciamenti."}
+  totale_quadro_economico: {etichetta: "Totale del quadro economico (euro)", tipo: importo}
+  piano_investimenti: {etichetta: Piano degli investimenti (estremi e riga dell'intervento), tipo: testo}
+  fonte_finanziamento: {etichetta: Fonte di finanziamento, tipo: testo, aiuto: "Es. contributo regionale, art. 20 L. 67/1988, PNRR, mezzi propri."}
+  procedura_prevista: {etichetta: Procedura di affidamento prevista, tipo: testo, aiuto: "Es. procedura negoziata senza bando, art. 50, comma 1, lett. c)."}
+  data_adozione: {etichetta: Data di adozione, tipo: data}
+  firmatario: {etichetta: Direttore della U.O. (o dirigente delegato), tipo: testo, fonte: profilo}
+
+fasi:
+  - numero: 1
+    titolo: Intestazione e identificazione dell'atto
+    sezioni:
+      - titolo: Intestazione
+        capoversi:
+          - id: intestazione
+            modificabile: false
+            testo: |-
+              {{ente}}
+              DETERMINAZIONE DEL DIRETTORE U.O. {{unita_operativa}}
+              n. {{numero_atto}} del {{data_atto}}
+      - titolo: Oggetto
+        oggetto: true
+        capoversi:
+          - id: oggetto
+            testo: >-
+              Approvazione del {{livello_testo}} dell'intervento di {{descrizione_intervento}}
+              presso {{presidio}} e del relativo quadro economico, per un importo complessivo
+              di euro {{totale_quadro_economico}}. CUP {{cup}}.
+      - titolo: Organo
+        capoversi:
+          - id: organo
+            modificabile: false
+            testo: IL DIRETTORE
+
+  - numero: 2
+    titolo: Preambolo e motivazione
+    sezioni:
+      - titolo: Competenza
+        capoversi:
+          - id: competenza_assetto
+            norme: ["urn:nir:stato:decreto.legislativo:1992-12-30;502~art3"]
+            testo: Richiamata la deliberazione del Direttore Generale n. {{delibera_assetto}}, con la quale è stato definito l'assetto organizzativo aziendale e istituita la U.O. {{unita_operativa}};
+          - id: competenza_incarico
+            testo: Richiamata la deliberazione n. {{delibera_incarico}}, con la quale è stato conferito l'incarico di direzione della U.O. {{unita_operativa}};
+          - id: competenza_atti
+            testo: Vista la deliberazione n. {{delibera_atti}}, che disciplina le tipologie degli atti aziendali e le competenze dei dirigenti all'adozione dei provvedimenti;
+      - titolo: Premesse
+        formula: Premesso che
+        capoversi:
+          - id: rup
+            testo: con {{atto_nomina_rup}} è stato nominato Responsabile unico del progetto {{rup}};
+          - id: incarico_esterno
+            se: progettisti_esterni
+            testo: con {{incarico_progettazione}} è stato affidato l'incarico di progettazione a {{progettisti}};
+          - id: progettisti_interni
+            se: not progettisti_esterni
+            testo: il progetto è stato redatto da {{progettisti}}, dipendenti dell'Azienda;
+          - id: consegna
+            testo: in data {{data_consegna_progetto}} è stato consegnato il {{livello_testo}}, composto dagli elaborati {{elaborati}};
+          - id: psc
+            se: psc
+            testo: il progetto comprende il piano di sicurezza e coordinamento redatto dal coordinatore per la progettazione {{coordinatore_progettazione}}, ai sensi dell'art. 91 del D.Lgs. 81/2008;
+      - titolo: Normativa
+        formula: Visti
+        riferimenti_libreria: true
+        capoversi:
+          - id: visto_codice
+            testo: il {{codice_contratti}} "Codice dei contratti pubblici" e s.m.i.;
+          - id: visto_art41
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art41"]
+            testo: l'art. 41 e l'allegato I.7 del D.Lgs. 36/2023, che disciplinano i livelli e i contenuti della progettazione;
+          - id: visto_art42
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art42"]
+            testo: l'art. 42 del D.Lgs. 36/2023, in materia di verifica della progettazione e di validazione del progetto;
+          - id: visto_81
+            se: psc
+            testo: il D.Lgs. 9 aprile 2008, n. 81 "Tutela della salute e della sicurezza nei luoghi di lavoro";
+      - titolo: Verifica e pareri
+        capoversi:
+          - id: verifica
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art42"]
+            testo: >-
+              Dato atto che il progetto è stato sottoposto a verifica da {{verificatore}}, come
+              risulta da {{verbale_verifica}}, e validato dal RUP in data {{data_validazione}} ai
+              sensi dell'art. 42 del D.Lgs. 36/2023;
+          - id: pareri
+            se: pareri
+            testo: "Dato atto che sono stati acquisiti i seguenti pareri e autorizzazioni: {{pareri_acquisiti}};"
+          - id: quadro_economico
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art41"]
+            testo: >-
+              Visto il quadro economico dell'intervento, che prevede lavori per euro
+              {{importo_lavori_totale}}, di cui euro {{importo_lavori_ribasso}} soggetti a
+              ribasso, euro {{costo_manodopera}} per costi della manodopera ed euro
+              {{oneri_sicurezza}} per oneri della sicurezza, non soggetti a ribasso ai sensi
+              dell'art. 41, comma 14, del D.Lgs. 36/2023, e somme a disposizione dell'Azienda
+              per euro {{somme_disposizione}}, per un totale di euro {{totale_quadro_economico}};
+          - id: copertura
+            testo: Dato atto che l'intervento è inserito nel {{piano_investimenti}} ed è finanziato con {{fonte_finanziamento}};
+
+  - numero: 3
+    titolo: Dispositivo
+    formula: DETERMINA
+    premessa: per le motivazioni espresse in premessa, che qui si intendono integralmente richiamate,
+    numerazione: automatica
+    sezioni:
+      - titolo: Decisione
+        capoversi:
+          - id: d_approvazione
+            testo: >-
+              di approvare il {{livello_testo}} dell'intervento di {{descrizione_intervento}}
+              presso {{presidio}}, composto dagli elaborati indicati in premessa, conservati agli
+              atti della U.O. {{unita_operativa}};
+          - id: d_quadro
+            testo: di approvare il quadro economico dell'intervento per un importo complessivo di euro {{totale_quadro_economico}}, come indicato in premessa;
+          - id: d_copertura
+            testo: di dare atto che la spesa trova copertura nel {{piano_investimenti}}, con finanziamento {{fonte_finanziamento}};
+          - id: d_avvio
+            se: avvio_affidamento and livello == "esecutivo"
+            testo: di dare mandato al RUP di avviare la procedura di affidamento dei lavori mediante {{procedura_prevista}}, previa adozione della decisione di contrarre ai sensi dell'art. 17 del D.Lgs. 36/2023;
+          - id: d_cup
+            testo: di dare atto che il CUP dell'intervento è {{cup}};
+      - titolo: Pubblicità
+        capoversi:
+          - id: d_trasparenza
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art28"]
+            testo: di disporre la pubblicazione del presente atto all'Albo on line aziendale e nella sezione Amministrazione trasparente, ai sensi dell'art. 28 del D.Lgs. 36/2023 e del D.Lgs. 33/2013;
+          - id: d_collegio
+            testo: di trasmettere il presente atto al Collegio Sindacale ai sensi dell'art. 18, comma 4, della L.R. Emilia-Romagna 1° giugno 2018, n. 9.
+
+  - numero: 4
+    titolo: Sottoscrizione
+    sezioni:
+      - titolo: Chiusura
+        capoversi:
+          - id: data
+            testo: "Data: {{data_adozione}}"
+          - id: firma
+            modificabile: false
+            testo: |-
+              Il Direttore della U.O. {{unita_operativa}}
+              {{firmatario}}
+          - id: firma_digitale
+            facoltativo: true
+            testo: Documento firmato digitalmente ai sensi del D.Lgs. 7 marzo 2005, n. 82 e norme collegate.
+
+scenari:
+  - nome: Esecutivo con PSC e avvio dell'affidamento
+    risposte: {livello: esecutivo, progettisti_esterni: true, psc: true, pareri: false, avvio_affidamento: true}

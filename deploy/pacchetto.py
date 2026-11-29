@@ -5,6 +5,7 @@ Uso, dalla radice del repository (il database è quello di DATABASE_URL, anche d
 
     python deploy/pacchetto.py prova                    # controlla il pacchetto in pacchetto/
     python deploy/pacchetto.py crea                     # crea lo zip standard da distribuire
+    python deploy/pacchetto.py crea --cartella pacchetto/aura   # zip del pacchetto AURA
     python deploy/pacchetto.py analizza ENTE FILE.zip   # cosa cambierebbe per l'ente
     python deploy/pacchetto.py importa ENTE FILE.zip    # importa con le azioni proposte
     python deploy/pacchetto.py esporta ENTE FILE.zip    # esporta la configurazione dell'ente
@@ -70,9 +71,11 @@ async def _con_database(funzione):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     comandi = parser.add_subparsers(dest="comando", required=True)
-    comandi.add_parser("prova", help="controlla il pacchetto in pacchetto/")
+    prova = comandi.add_parser("prova", help="controlla il pacchetto in pacchetto/")
     crea = comandi.add_parser("crea", help="crea lo zip del pacchetto in pacchetto/")
     crea.add_argument("file", nargs="?", type=Path, help="zip da creare (predefinito: nel cwd)")
+    for c in (prova, crea):  # AURA: anche altri pacchetti (es. pacchetto/aura)
+        c.add_argument("--cartella", type=Path, default=CARTELLA, help="sorgenti del pacchetto (predefinito: pacchetto/)")
     for nome in ("analizza", "importa"):
         c = comandi.add_parser(nome)
         c.add_argument("ente", help="codice dell'ente")
@@ -84,7 +87,7 @@ def main() -> int:
 
     try:
         if args.comando in ("prova", "crea"):
-            file = da_cartella(CARTELLA)
+            file = da_cartella(args.cartella)
             p = leggi_pacchetto(file)
             conteggi = {t: len(p.di_tipo(t)) for t in ("modello", "modulo", "checklist", "processo")}
             print(
@@ -95,7 +98,8 @@ def main() -> int:
                 f"{len(p.procedimenti)} procedimenti standard"
             )
             if args.comando == "crea":
-                nome = f"atti-pa-modelli-{p.manifesto.versione}.zip"
+                prefisso = "atti-pa-modelli" if args.cartella.resolve() == CARTELLA else f"{args.cartella.name}-modelli"
+                nome = f"{prefisso}-{p.manifesto.versione}.zip"
                 destinazione = args.file or Path(nome)
                 destinazione.write_bytes(in_zip(file))
                 print(f"Creato {destinazione}")

@@ -223,7 +223,8 @@ async def _colloca(sessione, bozza: Bozza, dati: BozzaNuova | Collocazione, gior
     bozza.percorso_salvataggio = percorso
 
 
-def _precompila(bozza: Bozza, modello: ModelloAtto, ctx: dict, contratto: dict | None) -> None:
+def _precompila(bozza: Bozza, modello: ModelloAtto, ctx: dict, contratto: dict | None,
+                data_atto: date | None = None) -> None:
     """Valori iniziali dai dati dell'atto: codice e fase nei campi indicati dalla
     classificazione del modello, CIG e CUP dal contratto."""
     d = modello.definizione_json or {}
@@ -236,6 +237,8 @@ def _precompila(bozza: Bozza, modello: ModelloAtto, ctx: dict, contratto: dict |
         valori.setdefault(cl["campo_codice"], codice["nome"])
     if cl.get("campo_fase") and fase:
         valori.setdefault(cl["campo_fase"], f"{fase.codice} {fase.nome}")
+    if data_atto and "data_adozione" in campi:
+        valori.setdefault("data_adozione", data_atto.isoformat())
     for chiave in ("cig", "cup"):
         if contratto and contratto.get(chiave) and chiave in campi:
             valori.setdefault(chiave, str(contratto[chiave]))
@@ -263,7 +266,7 @@ async def crea():
     )
     await _colloca(sessione, bozza, dati, dati.data_atto or datetime.now(impostazioni().tz).date())
     contratto = await aa.contratto(sessione, ente_id(), dati.contratto_id) if dati.contratto_id else None
-    _precompila(bozza, modello, await _contesto(sessione, [bozza]), contratto)
+    _precompila(bozza, modello, await _contesto(sessione, [bozza]), contratto, dati.data_atto)
     aggiorna_bozza(bozza, await valuta(sessione, bozza, utente()))
     sessione.add(bozza)
     await sessione.flush()
