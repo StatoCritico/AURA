@@ -80,7 +80,7 @@ sudo git clone --branch v1 https://github.com/StatoCritico/AURA /srv/aura
 cd /srv/aura && git log --oneline -1 && ls deploy/datitec
 ls deploy/k8s/sql/0*.sql | wc -l
 ```
-**Esito giusto:** l'ultimo commit di `v1`; in `deploy/datitec` i file `10_migrazione_v10_immobili_reddito.sql`, `LEGGIMI_installazione_datitec.md`, `crea_database_aura.sql`, `env.datitec.esempio`, `permessi_nocobase.sql`, `registra_aura_v10.py`; il numero **`25`** (file dello schema di AURA).
+**Esito giusto:** l'ultimo commit di `v1`; in `deploy/datitec` i file `10_migrazione_v10_immobili_reddito.sql`, `LEGGIMI_installazione_datitec.md`, `crea_database_aura.sql`, `env.datitec.esempio`, `permessi_nocobase.sql`, `registra_aura_v10.py`, `inventario_nocobase.sh` e la cartella `fusione`; il numero **`28`** (file dello schema di AURA).
 
 ---
 
@@ -144,7 +144,7 @@ sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PAS
 ```
 **Esito giusto:** nessun errore; un numero intorno a **30** (righe di permessi su `nocobase`). Se un GRANT dice che una tabella non esiste (es. `codici_appalti`), mandami la riga.
 
-**E.4 Schema di AURA** (25 file, in ordine, nel database `aura`):
+**E.4 Schema di AURA** (28 file, in ordine, nel database `aura`):
 ```bash
 cd /srv/aura
 for f in deploy/k8s/sql/0*.sql; do
@@ -153,7 +153,7 @@ for f in deploy/k8s/sql/0*.sql; do
 done
 sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -e "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = '"'"'aura'"'"'"'
 ```
-**Esito giusto:** 25 righe `== deploy/k8s/sql/…` senza messaggi di errore dopo l'ultima (`0063_fasi_v04.sql`) e il numero di tabelle **58**. Se si ferma con un errore, mandami le ultime righe.
+**Esito giusto:** 28 righe `== deploy/k8s/sql/…` senza messaggi di errore dopo l'ultima (`0066_server_mcp.sql`) e il numero di tabelle **60**. Se si ferma con un errore, mandami le ultime righe.
 
 ---
 
