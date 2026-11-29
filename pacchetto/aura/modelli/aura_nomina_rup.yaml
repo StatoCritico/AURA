@@ -28,7 +28,7 @@ organo: Direttore di U.O.
 formula_dispositivo: DETERMINA
 
 classificazione:
-  fasi: ["02"]
+  fasi: ["01"]                 # 01_Istruttoria (dichiarazioni del RUP, regole v03)
   tipi_contratto: []
   codici: [D.Lgs. 36/2023]
   campo_codice: codice_contratti

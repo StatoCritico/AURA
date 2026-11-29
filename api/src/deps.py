@@ -120,10 +120,20 @@ def nocobase_separato() -> bool:
     return risorse().nocobase_sessionmaker is not None
 
 
+def ente_nocobase() -> bool:
+    """Vero se l'ente della richiesta vede i dati di NocoBase (NOCOBASE_ENTE vuoto o uguale)."""
+    codice = (impostazioni().nocobase_ente or "").strip()
+    return not codice or ente().codice == codice
+
+
+def db_nocobase_ente() -> AsyncSession | None:
+    """Sessione di NocoBase se l'ente della richiesta ne vede i dati, altrimenti None."""
+    return db_nocobase() if ente_nocobase() else None
+
+
 def richiede_ente_nocobase() -> None:
     """I dati di NocoBase sono di un solo ente (NOCOBASE_ENTE): gli altri non li vedono."""
-    codice = (impostazioni().nocobase_ente or "").strip()
-    if codice and ente().codice != codice:
+    if not ente_nocobase():
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Dati del patrimonio e dei contratti non disponibili per questo ente")
 
 

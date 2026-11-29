@@ -10,6 +10,15 @@ from http import HTTPStatus
 from pathlib import Path
 from typing import Any, Literal
 
+from common import atti_aura as aa
+from common.dati_personali import DatiPersonaliNonDisponibili, StatoDatiPersonali
+from common.documenti import DocumentiError
+from common.llm import LlmError, espandi_appunti
+from common.models import AuditLog, Bozza, Fase, ModelloAtto
+from common.normattiva import Urn
+from common.normattiva.citazioni import citazione_riferimento
+from common.odt import segnaposto_non_compilati
+from common.verifica import verifica_riferimenti
 from flask import Blueprint
 from pydantic import BaseModel, Field
 from sqlalchemy import DateTime, func, select
@@ -23,17 +32,13 @@ from composizione import (
     valuta,
 )
 from deps import audit, db, ente_id, impostazioni, redattore, risorse, utente
-from common.documenti import DocumentiError
+from routers.atti import (
+    CartellaLibera,
+    contratti_nocobase,
+    contratto_nocobase,
+    destinazione,
+)
 from web import ErroreApi, allegato, corpo, nessun_contenuto, parametri
-from common.dati_personali import DatiPersonaliNonDisponibili, StatoDatiPersonali
-from common.llm import LlmError, espandi_appunti
-from common import atti_aura as aa
-from common.models import AuditLog, Bozza, Fase, ModelloAtto
-from common.normattiva import Urn
-from common.normattiva.citazioni import citazione_riferimento
-from common.odt import segnaposto_non_compilati
-from common.verifica import verifica_riferimenti
-from routers.atti import CartellaLibera, destinazione
 
 bp = Blueprint("bozze", __name__, url_prefix="/api/v1/bozze")
 
@@ -129,7 +134,7 @@ async def _contesto(sessione, bozze: list[Bozza]) -> dict:
     fasi = {f.id: f for f in await aa.fasi_ente(sessione, ente_id(), anche_inattive=True)}
     contratti = {}
     if any(b.contratto_id for b in bozze):
-        contratti = {c["id"]: c for c in await aa.contratti(sessione, ente_id()) or []}
+        contratti = {c["id"]: c for c in await contratti_nocobase(sessione) or []}
     codici = {c["id"]: c for c in (await aa.codici(sessione, ente_id()))[0]}
     return {"fasi": fasi, "contratti": contratti, "codici": codici}
 
@@ -210,8 +215,13 @@ async def _colloca(sessione, bozza: Bozza, dati: BozzaNuova | Collocazione, gior
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Codice dei contratti inesistente")
         codice_id = dati.codice_id
     else:
-        vigente = aa.codice_vigente(elenco, giorno)
-        codice_id = vigente and vigente["id"]
+        # contratto: il CCNN assegnato alla nascita (dati di AURA); altrimenti il vigente nel giorno
+        c = await contratto_nocobase(sessione, dati.contratto_id) if dati.contratto_id else None
+        if c and c.get("codice_id") and any(x["id"] == c["codice_id"] for x in elenco):
+            codice_id = c["codice_id"]
+        else:
+            vigente = aa.codice_vigente(elenco, giorno)
+            codice_id = vigente and vigente["id"]
     cartella = None if dati.contratto_id else dati.cartella
     percorso, _motivo = await destinazione(sessione, dati.contratto_id, dati.fase_id, cartella)
     if percorso is None and dati.contratto_id and dati.cartella is not None:
@@ -265,7 +275,7 @@ async def crea():
         riferimenti_json=[],
     )
     await _colloca(sessione, bozza, dati, dati.data_atto or datetime.now(impostazioni().tz).date())
-    contratto = await aa.contratto(sessione, ente_id(), dati.contratto_id) if dati.contratto_id else None
+    contratto = await contratto_nocobase(sessione, dati.contratto_id) if dati.contratto_id else None
     _precompila(bozza, modello, await _contesto(sessione, [bozza]), contratto, dati.data_atto)
     aggiorna_bozza(bozza, await valuta(sessione, bozza, utente()))
     sessione.add(bozza)

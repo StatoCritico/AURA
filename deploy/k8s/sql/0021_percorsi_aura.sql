@@ -1,7 +1,7 @@
 -- AURA: sottocartelle dell'archivio CONTRATTI (cartella montata, AURA_ARCHIVIO_CONTRATTI)
--- usate dalle funzioni: affidamenti_diretti, accordi_quadro, gare, catasto, energia
--- (common/percorsi.py). Senza riga vale il nome predefinito (AFFIDAMENTI_DIRETTI,
--- ACCORDI_QUADRO, GARE, CATASTO, ENERGIA). Tabella nuova: si può rilanciare.
+-- usate dalle funzioni: contratti (la radice stessa, regole v03), catasto, energia
+-- (common/percorsi.py). Senza riga vale il nome predefinito ("." per i contratti,
+-- CATASTO, ENERGIA). Tabella nuova: si può rilanciare.
 CREATE TABLE IF NOT EXISTS percorsi (
     ente_id     CHAR(36) NOT NULL,
     chiave      VARCHAR(50) NOT NULL,

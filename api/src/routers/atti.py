@@ -15,14 +15,23 @@ from __future__ import annotations
 from datetime import date, datetime
 from http import HTTPStatus
 
+from common import atti_aura as aa
+from common.models import Bozza, Fase
 from flask import Blueprint
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select
 
-from deps import audit, autenticato, db, ente_id, impostazioni, solo_admin, utente
+from deps import (
+    audit,
+    autenticato,
+    db,
+    db_nocobase_ente,
+    ente_id,
+    impostazioni,
+    solo_admin,
+    utente,
+)
 from web import ErroreApi, corpo, nessun_contenuto, parametri
-from common import atti_aura as aa
-from common.models import Bozza, Fase
 
 bp = Blueprint("atti", __name__, url_prefix="/api/v1")
 
@@ -93,7 +102,7 @@ async def crea_fase():
     await _codice_libero(sessione, dati.codice)
     f = Fase(
         ente_id=ente_id(), codice=dati.codice, nome=dati.nome.strip(),
-        nome_sottocartella=dati.nome_sottocartella or f"{dati.codice} {dati.nome.strip()}",
+        nome_sottocartella=dati.nome_sottocartella or aa.sottocartella_fase(dati.codice, dati.nome.strip()),
         descrizione=dati.descrizione, ordine=dati.ordine if dati.ordine is not None else int(dati.codice) * 10,
         attiva=dati.attiva, provvisoria=False,
     )  # fmt: skip
@@ -113,7 +122,7 @@ async def modifica_fase(fase_id: str):
     await _codice_libero(sessione, dati.codice, escludi=f.id)
     f.codice = dati.codice
     f.nome = dati.nome.strip()
-    f.nome_sottocartella = dati.nome_sottocartella or f"{dati.codice} {f.nome}"
+    f.nome_sottocartella = dati.nome_sottocartella or aa.sottocartella_fase(dati.codice, f.nome)
     f.descrizione = dati.descrizione
     if dati.ordine is not None:
         f.ordine = dati.ordine
@@ -162,8 +171,23 @@ class FiltroContratti(BaseModel):
 async def elenco_contratti():
     """Contratti per il filtro e per "Nuovo atto"; `disponibili` false finché l'area
     Contratti non ha creato la tabella."""
-    elenco = await aa.contratti(db(), ente_id(), parametri(FiltroContratti).q)
+    elenco = await contratti_nocobase(db(), parametri(FiltroContratti).q)
     return {"disponibili": elenco is not None, "contratti": elenco or []}
+
+
+async def contratti_nocobase(sessione, q: str | None = None) -> list[dict] | None:
+    """Contratti di NocoBase (None se l'ente non ne vede i dati o la tabella non c'è)."""
+    dbn = db_nocobase_ente()
+    if dbn is None:
+        return None
+    return await aa.contratti(sessione, ente_id(), q, dbn=dbn)
+
+
+async def contratto_nocobase(sessione, contratto_id: str) -> dict | None:
+    dbn = db_nocobase_ente()
+    if dbn is None:
+        return None
+    return await aa.contratto(sessione, ente_id(), contratto_id, dbn=dbn)
 
 
 def _oggi() -> date:
@@ -212,7 +236,7 @@ async def destinazione(sessione, contratto_id: str | None, fase_id: str | None,
     fase = await _fase(sessione, fase_id) if fase_id else None
     radici = await aa.radici_consentite(sessione, ente_id())
     if contratto_id:
-        c = await aa.contratto(sessione, ente_id(), contratto_id)
+        c = await contratto_nocobase(sessione, contratto_id)
         if c is None:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Contratto inesistente")
         try:
@@ -220,7 +244,7 @@ async def destinazione(sessione, contratto_id: str | None, fase_id: str | None,
         except aa.CartellaNonValida as e:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Cartella del contratto non valida: {e}") from e
         if base is None:
-            return None, "Il contratto non ha una cartella nell'archivio: indicala in Contratti"
+            return None, "Il contratto non ha una cartella nell'archivio (percorso_cartella): indicala in Contratti"
         if fase is None:
             return None, "Scegli la fase: il documento va nella sua sottocartella"
         cartella_finale = base / aa.sottocartella_sicura(fase.nome_sottocartella)

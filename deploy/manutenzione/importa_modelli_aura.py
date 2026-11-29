@@ -37,8 +37,8 @@ METADATI facoltativi in <cartella>/metadati.yaml, per nome del file:
       organo: Direttore di U.O.
       formula: DETERMINA
       tipologia_atto: DETERMINA
-      fasi: ["05", "06"]                    # fasi del contratto (tabella fasi, 01-99)
-      tipi_contratto: [affidamenti_diretti] # chiavi dei percorsi dell'archivio
+      fasi: ["09"]                          # fasi del contratto (cartelle v03, 01-99)
+      tipi_contratto: [affidamento]         # famiglie: affidamento, accordo_quadro, ...
       codici: [D.Lgs. 36/2023]              # codici dei contratti a cui il testo è conforme
 """
 

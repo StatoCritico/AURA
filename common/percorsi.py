@@ -1,15 +1,21 @@
-"""Percorsi dell'archivio dei file di AURA (cartella montata CONTRATTI).
+r"""Percorsi dell'archivio dei file di AURA (cartella montata CONTRATTI).
 
-La radice è la cartella montata indicata da `AURA_ARCHIVIO_CONTRATTI` (es. la condivisione
-di rete CONTRATTI montata nel container). Ogni funzione archivia in una sua sottocartella,
-configurabile per ente in Amministrazione -> Percorsi (tabella `percorsi`); senza
-configurazione valgono le variabili `AURA_SOTTOCARTELLA_<CHIAVE>` e poi i nomi predefiniti.
+La radice è la cartella montata indicata da `AURA_ARCHIVIO_CONTRATTI` (la condivisione di rete
+CONTRATTI montata nel container). I contratti seguono la struttura delle regole v03
+(12_CONTRATTI/regole_cartelle_contratti_v03.md), unica per tutte le categorie:
+
+    CONTRATTI \ AA \ X \ AAXNN_SIGLA_OggettoBreve \ NN_Fase
+
+e la cartella di ciascuno è `contratti.percorso_cartella` di NocoBase: la chiave "contratti" è
+quindi la radice stessa (sottocartella "."). Catasto (visure) ed energia hanno una sottocartella
+configurabile per ente in Amministrazione -> Percorsi (tabella `percorsi`); senza configurazione
+valgono le variabili `AURA_SOTTOCARTELLA_<CHIAVE>` e poi i nomi predefiniti.
 
 Uso dagli altri moduli:
 
     from common.percorsi import percorso, percorso_ente
-    cartella = percorso("gare")                              # solo ambiente/predefiniti
-    cartella = await percorso_ente(sessione, ente_id, "gare")  # con la configurazione dell'ente
+    cartella = percorso("catasto")                              # solo ambiente/predefiniti
+    cartella = await percorso_ente(sessione, ente_id, "catasto")  # con la configurazione dell'ente
 """
 
 from __future__ import annotations
@@ -22,10 +28,10 @@ AMBIENTE_RADICE = "AURA_ARCHIVIO_CONTRATTI"
 RADICE_PREDEFINITA = "/mnt/CONTRATTI"
 
 # chiave -> (etichetta, sottocartella predefinita)
+# "." = la radice stessa (i contratti: AA\X\AAXNN_SIGLA_OggettoBreve sotto CONTRATTI)
+RADICE_STESSA = "."
 SOTTOCARTELLE: dict[str, tuple[str, str]] = {
-    "affidamenti_diretti": ("Affidamenti diretti", "AFFIDAMENTI_DIRETTI"),
-    "accordi_quadro": ("Accordi quadro", "ACCORDI_QUADRO"),
-    "gare": ("Gare", "GARE"),
+    "contratti": ("Contratti (anno\\categoria\\AAXNN_SIGLA_Oggetto, regole v03)", RADICE_STESSA),
     "catasto": ("Catasto (visure)", "CATASTO"),
     "energia": ("Energia", "ENERGIA"),
 }
@@ -52,6 +58,8 @@ def normalizza(sottocartella: str) -> str:
     """Sottocartella relativa alla radice, con "/" tra i livelli; rifiuta percorsi assoluti,
     ".." e caratteri strani (la cartella è montata da una condivisione Windows)."""
     testo = (sottocartella or "").strip().replace("\\", "/").strip("/")
+    if testo == RADICE_STESSA:
+        return RADICE_STESSA
     if not testo:
         raise PercorsoNonValido("Indica il nome della sottocartella")
     parti = PurePosixPath(testo).parts
@@ -64,10 +72,10 @@ def normalizza(sottocartella: str) -> str:
 
 
 def percorso(chiave: str, configurate: dict[str, str] | None = None) -> Path:
-    """Cartella della funzione `chiave` (affidamenti_diretti, accordi_quadro, gare, catasto,
-    energia): radice + sottocartella configurata (o predefinita)."""
-    sotto = (configurate or {}).get(chiave) or predefinita(chiave)
-    return radice() / normalizza(sotto)
+    """Cartella della funzione `chiave` (contratti, catasto, energia): radice + sottocartella
+    configurata (o predefinita); "." è la radice stessa."""
+    sotto = normalizza((configurate or {}).get(chiave) or predefinita(chiave))
+    return radice() if sotto == RADICE_STESSA else radice() / sotto
 
 
 async def sottocartelle(sessione, ente_id: str) -> dict[str, str]:
