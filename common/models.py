@@ -82,6 +82,7 @@ UTENTE_ADMIN = "admin"  # amministratore creato con l'ente (deploy/enti.py)
 
 class OrigineUtente:
     LDAP = "LDAP"  # Active Directory dell'ente: password mai salvata
+    OIDC = "OIDC"  # AURA: Keycloak (OpenID Connect), password mai vista dall'applicazione
     LOCALE = "LOCALE"  # password con hash nel database
 
 
@@ -124,6 +125,9 @@ class Ente(Base):
     # verifica_certificato, timeout, gruppi {ruolo: gruppo})
     accesso_locale: Mapped[bool] = mapped_column(Boolean, default=True)
     ldap_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    # AURA: accesso con Keycloak (OIDC, common/oidc.py): issuer, client_id,
+    # client_secret_cifrato, scope; vuoto = KEYCLOAK_* dall'ambiente, se impostate
+    oidc_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     # collegamento al RAG (common/rag.py): url e chiave_cifrata
     rag_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     # posta in uscita (common/posta.py): host, porta, sicurezza, utente, password_cifrata,
@@ -204,6 +208,9 @@ class User(Base):
     # precompila la competenza negli atti
     decreto_incarico: Mapped[str | None] = mapped_column(String(255))
     ruoli: Mapped[list[Any]] = mapped_column(JSON, default=list)
+    # AURA: gruppo dell'utente (uno solo, common/gruppi.py); i ruoli derivano dal gruppo.
+    # NULL = non ancora mappato: vale come Visitatori (o Admin per chi ha già il ruolo ADMIN)
+    gruppo_id: Mapped[str | None] = mapped_column(ForeignKey("gruppi.id", ondelete="SET NULL"))
     attivo: Mapped[bool] = mapped_column(Boolean, default=True)
     ultimo_accesso: Mapped[datetime | None] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
@@ -1196,3 +1203,46 @@ class AuditLog(Base):
     azione: Mapped[str] = mapped_column(String(30))
     dettaglio: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+# --- AURA: gruppi, permessi sulle voci del menu, percorsi dell'archivio -------------------
+
+
+class Gruppo(Base):
+    """Gruppo di utenti dell'ente (AURA): ogni utente ne ha uno solo. Dal gruppo derivano i
+    ruoli interni (`ruoli`, usati dal codice di atti-pa) e i permessi sulle voci del menu
+    (GruppoVoce). I gruppi predefiniti si creano da soli (common/gruppi.py)."""
+
+    __tablename__ = "gruppi"
+    __table_args__ = (UniqueConstraint("ente_id", "codice", name="uq_gruppo_ente"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    codice: Mapped[str] = mapped_column(String(50))  # ADMIN, AMMINISTRATIVI, ..., VISITATORI
+    nome: Mapped[str] = mapped_column(String(100))
+    ordine: Mapped[int] = mapped_column(Integer, default=0)
+    ruoli: Mapped[list[Any]] = mapped_column(JSON, default=list)  # ruoli interni (Ruolo)
+    predefinito: Mapped[bool] = mapped_column(Boolean, default=False)  # non si elimina
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class GruppoVoce(Base):
+    """Permesso di un gruppo su una voce del menu principale: mostra, usa, inattivo."""
+
+    __tablename__ = "gruppo_voci"
+
+    gruppo_id: Mapped[str] = mapped_column(ForeignKey("gruppi.id", ondelete="CASCADE"), primary_key=True)
+    voce: Mapped[str] = mapped_column(String(50), primary_key=True)
+    permesso: Mapped[str] = mapped_column(String(10), default="mostra")
+
+
+class Percorso(Base):
+    """Sottocartella dell'archivio CONTRATTI (AURA_ARCHIVIO_CONTRATTI) usata da una funzione
+    (common/percorsi.py): affidamenti diretti, accordi quadro, gare, catasto, energia."""
+
+    __tablename__ = "percorsi"
+
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"), primary_key=True)
+    chiave: Mapped[str] = mapped_column(String(50), primary_key=True)
+    percorso: Mapped[str] = mapped_column(String(500))
+    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())

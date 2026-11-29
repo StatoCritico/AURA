@@ -151,7 +151,9 @@ class MultiEnte(unittest.TestCase):
 
     def test_active_directory_per_ente(self):
         c, dati = self._login(B, "mrossi", "ad-ok", modo="ldap")
-        self.assertEqual(dati["utente"]["ruoli"], [Ruolo.REDATTORE])
+        # AURA: i gruppi AD non danno ruoli; al primo accesso l'utente è in Visitatori
+        self.assertEqual(dati["utente"]["ruoli"], [])
+        self.assertEqual(dati["utente"]["gruppo"]["codice"], "VISITATORI")
         self.assertEqual(dati["utente"]["origine"], "LDAP")
         self.assertEqual(c.get("/api/v1/modelli", base_url=B).get_json(), [])  # Comune vuoto
         # la Provincia non ha Active Directory

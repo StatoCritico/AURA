@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
-import 'strutture.dart';
 
 const _etichetteRuoli = {
   'REDATTORE': 'Redattore',
@@ -19,8 +18,10 @@ const _etichetteRuoli = {
 
 String etichettaRuolo(String r) => _etichetteRuoli[r] ?? r;
 
-/// Modi di accesso dell'ente: utenti dell'app e/o Active Directory dell'ente (URL, dominio,
-/// certificato della CA, gruppi che danno i ruoli), con la prova su un account reale.
+/// Modi di accesso dell'ente: utenti dell'app, Keycloak (AURA, OpenID Connect) e/o Active
+/// Directory dell'ente (URL, dominio, certificato della CA), con la prova. AURA: i ruoli non
+/// vengono più dai gruppi AD: chi accede la prima volta va in Visitatori e l'amministratore
+/// lo assegna a un gruppo in Amministrazione → Utenti.
 class AccessoEntePage extends StatefulWidget {
   const AccessoEntePage({super.key});
 
@@ -38,8 +39,16 @@ class _AccessoEntePageState extends State<AccessoEntePage> {
   final _baseDn = TextEditingController();
   final _ca = TextEditingController();
   final _timeout = TextEditingController(text: '10');
-  final Map<String, TextEditingController> _gruppi = {};
-  List<String> _ruoli = const [];
+  // Keycloak
+  bool _kcAttivo = false;
+  bool _kcAmbiente = false; // configurazione dell'installazione (KEYCLOAK_*) disponibile
+  bool _kcDaAmbiente = false; // usa quella dell'installazione invece di una propria
+  bool _kcSegreto = false; // segreto già salvato
+  final _kcIssuer = TextEditingController();
+  final _kcClient = TextEditingController();
+  final _kcSecret = TextEditingController();
+  final _kcScope = TextEditingController(text: 'openid profile email');
+  final _kcEtichetta = TextEditingController(text: 'Keycloak');
   bool _salvataggio = false;
 
   @override
@@ -50,7 +59,7 @@ class _AccessoEntePageState extends State<AccessoEntePage> {
 
   @override
   void dispose() {
-    for (final c in [_url, _dominio, _baseDn, _ca, _timeout, ..._gruppi.values]) {
+    for (final c in [_url, _dominio, _baseDn, _ca, _timeout, _kcIssuer, _kcClient, _kcSecret, _kcScope, _kcEtichetta]) {
       c.dispose();
     }
     super.dispose();
@@ -61,9 +70,16 @@ class _AccessoEntePageState extends State<AccessoEntePage> {
       _dati = apiDi(context).get('/api/v1/ente/accesso').then((v) {
         final d = v as Map<String, dynamic>;
         final ldap = d['ldap'] as Map<String, dynamic>?;
-        final predefiniti = Map<String, dynamic>.from(d['gruppi_predefiniti'] as Map);
-        final gruppi = Map<String, dynamic>.from((ldap?['gruppi'] as Map?) ?? predefiniti);
-        _ruoli = List<String>.from(d['ruoli'] as List);
+        final kc = Map<String, dynamic>.from((d['keycloak'] as Map?) ?? const {});
+        _kcAttivo = kc['attivo'] == true;
+        _kcAmbiente = kc['ambiente_disponibile'] == true;
+        _kcDaAmbiente = kc['da_ambiente'] == true;
+        _kcSegreto = kc['segreto_impostato'] == true;
+        _kcIssuer.text = kc['issuer'] as String? ?? '';
+        _kcClient.text = kc['client_id'] as String? ?? '';
+        _kcSecret.clear();
+        _kcScope.text = kc['scope'] as String? ?? 'openid profile email';
+        _kcEtichetta.text = kc['etichetta'] as String? ?? 'Keycloak';
         _locale = d['accesso_locale'] == true;
         _ldapAttivo = ldap != null;
         _url.text = ldap?['url'] as String? ?? 'ldaps://';
@@ -72,9 +88,6 @@ class _AccessoEntePageState extends State<AccessoEntePage> {
         _ca.text = ldap?['ca_pem'] as String? ?? '';
         _verifica = ldap?['verifica_certificato'] != false;
         _timeout.text = '${ldap?['timeout'] ?? 10}';
-        for (final r in _ruoli) {
-          _gruppi.putIfAbsent(r, TextEditingController.new).text = gruppi[r]?.toString() ?? '';
-        }
         return d;
       });
     });
@@ -87,16 +100,63 @@ class _AccessoEntePageState extends State<AccessoEntePage> {
     'ca_pem': _ca.text.trim().isEmpty ? null : _ca.text.trim(),
     'verifica_certificato': _verifica,
     'timeout': int.tryParse(_timeout.text.trim()) ?? 10,
-    'gruppi': {for (final r in _ruoli) r: _gruppi[r]!.text.trim()},
   };
+
+  /// Configurazione propria di Keycloak (null: quella dell'installazione).
+  Map<String, dynamic>? _configKeycloak() => _kcDaAmbiente
+      ? null
+      : {
+          'issuer': _kcIssuer.text.trim(),
+          'client_id': _kcClient.text.trim(),
+          'client_secret': _kcSecret.text.trim().isEmpty ? null : _kcSecret.text.trim(),
+          'scope': _kcScope.text.trim().isEmpty ? 'openid profile email' : _kcScope.text.trim(),
+          'etichetta': _kcEtichetta.text.trim().isEmpty ? 'Keycloak' : _kcEtichetta.text.trim(),
+        };
+
+  Future<void> _provaKeycloak() async {
+    try {
+      final r = await apiDi(context).post('/api/v1/ente/accesso/keycloak/prova', {
+        'keycloak': _configKeycloak(),
+      }) as Map<String, dynamic>;
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(r['esito'] == 'OK' ? 'Keycloak risponde' : 'Keycloak non risponde'),
+          content: SizedBox(
+            width: 520,
+            child: r['esito'] != 'OK'
+                ? Text('${r['messaggio']}')
+                : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    SelectableText('Issuer: ${r['issuer']}'),
+                    SelectableText('Login: ${r['authorization_endpoint']}'),
+                    Text(r['pkce'] == true ? 'PKCE (S256) supportato' : 'Attenzione: il realm non dichiara PKCE S256'),
+                    const SizedBox(height: 12),
+                    const Text('Indirizzo di ritorno da registrare nel client (Valid redirect URIs):'),
+                    SelectableText('${r['redirect_uri']}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  ]),
+          ),
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Chiudi'))],
+        ),
+      );
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    }
+  }
 
   Future<void> _salva() async {
     setState(() => _salvataggio = true);
     try {
       await apiDi(
         context,
-      ).put('/api/v1/ente/accesso', {'accesso_locale': _locale, 'ldap': _ldapAttivo ? _configLdap() : null});
+      ).put('/api/v1/ente/accesso', {
+        'accesso_locale': _locale,
+        'ldap': _ldapAttivo ? _configLdap() : null,
+        'keycloak_attivo': _kcAttivo,
+        'keycloak': _kcAttivo ? _configKeycloak() : null,
+      });
       if (mounted) mostraMessaggio(context, 'Accesso dell\'ente salvato');
+      if (mounted) _carica();
     } catch (e) {
       if (mounted) mostraErrore(context, e);
     } finally {
@@ -162,14 +222,15 @@ class _AccessoEntePageState extends State<AccessoEntePage> {
                       children: [
                         Text('${r['nome'] ?? r['utente']}'),
                         const SizedBox(height: 8),
-                        Text(
-                          (r['ruoli'] as List).isEmpty
-                              ? 'Nessun ruolo: l\'utente non è in nessuno dei gruppi indicati e non potrebbe accedere.'
-                              : 'Ruoli: ${(r['ruoli'] as List).map((x) => etichettaRuolo(x.toString())).join(', ')}',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        if (r['email'] != null) Text('${r['email']}'),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Al primo accesso l\'utente entra nel gruppo Visitatori; lo assegni a un gruppo '
+                          'in Amministrazione → Utenti.',
+                          style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 8),
-                        const Text('Gruppi letti da Active Directory:'),
+                        const Text('Gruppi letti da Active Directory (solo informativi):'),
                         for (final g in r['gruppi'] as List)
                           SelectableText(g.toString(), style: Theme.of(c).textTheme.bodySmall),
                       ],
@@ -222,14 +283,61 @@ class _AccessoEntePageState extends State<AccessoEntePage> {
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
+                  title: const Text('Keycloak'),
+                  subtitle: const Text('Accesso unico (OpenID Connect) con il pulsante "Accedi con Keycloak"'),
+                  value: _kcAttivo,
+                  onChanged: (v) => setState(() => _kcAttivo = v),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
                   title: const Text('Active Directory dell\'ente'),
-                  subtitle: const Text('Credenziali di rete; i ruoli vengono dai gruppi, a ogni accesso'),
+                  subtitle: const Text('Credenziali di rete; al primo accesso l\'utente entra in Visitatori'),
                   value: _ldapAttivo,
                   onChanged: (v) => setState(() => _ldapAttivo = v),
                 ),
               ],
             ),
           ),
+          if (_kcAttivo)
+            Sezione(
+              titolo: 'Keycloak',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_kcAmbiente)
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Usa la configurazione dell\'installazione'),
+                      subtitle: const Text('Variabili KEYCLOAK_ISSUER, KEYCLOAK_CLIENT_ID e KEYCLOAK_CLIENT_SECRET del server'),
+                      value: _kcDaAmbiente,
+                      onChanged: (v) => setState(() => _kcDaAmbiente = v),
+                    ),
+                  if (!_kcDaAmbiente) ...[
+                    _campo('Issuer (indirizzo del realm)', _kcIssuer,
+                        aiuto: 'Es. https://sso.auslromagna.it/realms/aziendale'),
+                    _campo('Client ID', _kcClient, aiuto: 'Client "confidential" creato nel realm per AURA'),
+                    _campo('Client secret', _kcSecret,
+                        aiuto: _kcSegreto
+                            ? 'Già impostato: lascia vuoto per non cambiarlo. Si salva cifrato.'
+                            : 'Scheda Credentials del client in Keycloak. Si salva cifrato.'),
+                    _campo('Scope', _kcScope, aiuto: 'openid è sempre incluso'),
+                    _campo('Testo del pulsante di accesso', _kcEtichetta),
+                  ] else
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text('Realm: ${_kcIssuer.text} · client: ${_kcClient.text}'),
+                    ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: _provaKeycloak,
+                      icon: const Icon(Icons.science_outlined),
+                      label: const Text('Prova il collegamento'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           if (_ldapAttivo)
             Sezione(
               titolo: 'Active Directory',
@@ -247,6 +355,7 @@ class _AccessoEntePageState extends State<AccessoEntePage> {
                         'Certificato dell\'autorità che ha firmato quello del domain controller, da '
                         '-----BEGIN CERTIFICATE----- a -----END CERTIFICATE-----. Vuoto: CA di sistema.',
                   ),
+                  _campo('Attesa massima (secondi)', _timeout),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Verifica il certificato del server'),
@@ -256,12 +365,7 @@ class _AccessoEntePageState extends State<AccessoEntePage> {
                     value: _verifica,
                     onChanged: (v) => setState(() => _verifica = v),
                   ),
-                  _campo('Attesa massima (secondi)', _timeout),
                   const SizedBox(height: 8),
-                  Text('Gruppi che danno i ruoli', style: Theme.of(context).textTheme.titleSmall),
-                  const Text('Nome del gruppo (CN) o DN completo. Vuoto: il ruolo non si ottiene da Active Directory.'),
-                  const SizedBox(height: 8),
-                  for (final r in _ruoli) _campo(etichettaRuolo(r), _gruppi[r]!),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: OutlinedButton.icon(
@@ -283,376 +387,6 @@ class _AccessoEntePageState extends State<AccessoEntePage> {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Utenti dell'ente: quelli di Active Directory compaiono dopo il primo accesso (ruoli dai
-/// gruppi); quelli dell'app si creano qui, con ruoli e password.
-class UtentiEntePage extends StatefulWidget {
-  const UtentiEntePage({super.key});
-
-  @override
-  State<UtentiEntePage> createState() => _UtentiEntePageState();
-}
-
-class _UtentiEntePageState extends State<UtentiEntePage> {
-  late Future<List<dynamic>> _utenti;
-  List<Map<String, dynamic>> _strutture = const [];
-
-  @override
-  void initState() {
-    super.initState();
-    _carica();
-  }
-
-  void _carica() => setState(() {
-    final api = apiDi(context);
-    _utenti = Future.wait([api.get('/api/v1/ente/utenti'), api.get('/api/v1/ente/strutture')]).then((v) {
-      _strutture = (v[1] as List).cast<Map<String, dynamic>>();
-      return v[0] as List;
-    });
-  });
-
-  String? _struttura(Object? id) {
-    for (final s in _strutture) {
-      if (s['id'] == id) return s['codice'] as String;
-    }
-    return null;
-  }
-
-  Future<void> _modifica([Map<String, dynamic>? u]) async {
-    final nuovo = u == null;
-    final locale = nuovo || u['origine'] == 'LOCALE';
-    final username = TextEditingController(text: u?['username'] as String? ?? '');
-    final nome = TextEditingController(text: u?['nome_completo'] as String? ?? '');
-    final email = TextEditingController(text: u?['email'] as String? ?? '');
-    final password = TextEditingController();
-    final ruoli = <String>{
-      ...List<String>.from(u?['ruoli'] as List? ?? const ['REDATTORE']),
-    };
-    var attivo = u?['attivo'] != false;
-    var strutturaId = u?['struttura_id'] as String?;
-    final api = apiDi(context);
-
-    // il salvataggio avviene dentro la finestra: se il server rifiuta, la finestra resta aperta
-    // con i dati scritti e l'errore
-    Future<void> salva() async {
-      final nomeCompleto = nome.text.trim().isEmpty ? null : nome.text.trim();
-      final mail = email.text.trim().isEmpty ? null : email.text.trim();
-      if (nuovo) {
-        await api.post('/api/v1/ente/utenti', {
-          'username': username.text.trim(),
-          'nome_completo': nomeCompleto,
-          'email': mail,
-          'password': password.text,
-          'ruoli': ruoli.toList(),
-          'struttura_id': strutturaId,
-        });
-      } else {
-        await api.put('/api/v1/ente/utenti/${u['id']}', {
-          'nome_completo': nomeCompleto,
-          'email': mail,
-          'ruoli': locale ? ruoli.toList() : null,
-          'attivo': attivo,
-          'struttura_id': strutturaId,
-        });
-      }
-    }
-
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => _FinestraSalvataggio(
-        titolo: nuovo ? 'Nuovo utente dell\'app' : 'Utente ${u['username']}',
-        azione: 'Salva',
-        campi: [username, nome, email, password],
-        controlla: () => nuovo
-            ? (username.text.trim().isEmpty
-                ? 'Inserire il nome utente.'
-                : erroreNuovaPassword(password.text, amministratore: ruoli.contains('ADMIN')))
-            : null,
-        salva: salva,
-        contenuto: (aggiorna) => [
-          if (nuovo)
-            TextField(
-              controller: username,
-              decoration: const InputDecoration(labelText: 'Nome utente'),
-            ),
-          if (!locale)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: Text('Utente di Active Directory: nome e ruoli vengono dal dominio a ogni accesso.'),
-            ),
-          if (locale) ...[
-            TextField(
-              controller: nome,
-              decoration: const InputDecoration(labelText: 'Nome e cognome'),
-            ),
-            TextField(
-              controller: email,
-              decoration: const InputDecoration(labelText: 'Email'),
-            ),
-            if (nuovo)
-              _CampoPassword(
-                controller: password,
-                etichetta: 'Password iniziale',
-                aggiorna: aggiorna,
-                amministratore: ruoli.contains('ADMIN'),
-                aiuto: '${aiutoPassword(amministratore: ruoli.contains('ADMIN'))}. '
-                    'L\'utente la cambierà al primo accesso.',
-              ),
-            const SizedBox(height: 12),
-            const Text('Ruoli'),
-            for (final r in _etichetteRuoli.keys)
-              CheckboxListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(etichettaRuolo(r)),
-                value: ruoli.contains(r),
-                onChanged: (v) => aggiorna(() => v == true ? ruoli.add(r) : ruoli.remove(r)),
-              ),
-          ],
-          const SizedBox(height: 8),
-          SceltaStruttura(
-            strutture: _strutture,
-            valore: strutturaId,
-            etichetta: 'Struttura organizzativa',
-            onChanged: (v) => aggiorna(() => strutturaId = v),
-          ),
-          if (!nuovo)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Attivo'),
-              subtitle: const Text('Un utente disattivato non accede e le sue sessioni si chiudono'),
-              value: attivo,
-              onChanged: (v) => aggiorna(() => attivo = v),
-            ),
-        ],
-      ),
-    );
-    if (ok == true && mounted) _carica();
-  }
-
-  Future<void> _reimpostaPassword(Map<String, dynamic> u) async {
-    final password = TextEditingController();
-    final amministratore = (u['ruoli'] as List).contains('ADMIN');
-    final api = apiDi(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => _FinestraSalvataggio(
-        titolo: 'Nuova password per ${u['username']}',
-        azione: 'Imposta',
-        campi: [password],
-        controlla: () => erroreNuovaPassword(password.text, amministratore: amministratore),
-        salva: () => api.put('/api/v1/ente/utenti/${u['id']}/password', {'password': password.text}),
-        contenuto: (aggiorna) => [
-          _CampoPassword(
-            controller: password,
-            etichetta: 'Nuova password',
-            aggiorna: aggiorna,
-            amministratore: amministratore,
-            aiuto: '${aiutoPassword(amministratore: amministratore)}. Le sessioni aperte '
-                'dell\'utente si chiudono e al prossimo accesso dovrà sceglierne una propria.',
-          ),
-        ],
-      ),
-    );
-    if (ok == true && mounted) mostraMessaggio(context, 'Password reimpostata');
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'utenti',
-        onPressed: () => _modifica(),
-        icon: const Icon(Icons.person_add),
-        label: const Text('Nuovo utente dell\'app'),
-      ),
-      body: Caricamento<List<dynamic>>(
-        future: _utenti,
-        riprova: _carica,
-        builder: (context, lista) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-          children: [
-            if (lista.isEmpty) const Text('Nessun utente.'),
-            for (final u in lista.cast<Map<String, dynamic>>())
-              Card(
-                child: ListTile(
-                  leading: Icon(
-                    u['origine'] == 'LOCALE' ? Icons.person : Icons.badge_outlined,
-                    color: u['attivo'] == true ? null : Theme.of(context).disabledColor,
-                  ),
-                  title: Text('${u['nome_completo'] ?? u['username']}${u['attivo'] == true ? '' : ' (disattivato)'}'),
-                  subtitle: Text(
-                    [
-                      u['username'],
-                      u['origine'] == 'LOCALE' ? 'utente dell\'app' : 'Active Directory',
-                      (u['ruoli'] as List).map((r) => etichettaRuolo(r.toString())).join(', '),
-                      ?_struttura(u['struttura_id']),
-                      if (u['ultimo_accesso'] != null) 'ultimo accesso ${formatData(u['ultimo_accesso'])}',
-                    ].join(' · '),
-                  ),
-                  trailing: u['origine'] == 'LOCALE'
-                      ? IconButton(
-                          tooltip: 'Reimposta la password',
-                          icon: const Icon(Icons.key),
-                          onPressed: () => _reimpostaPassword(u),
-                        )
-                      : null,
-                  onTap: () => _modifica(u),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Campo password che segnala il problema mentre si scrive (dopo il primo carattere).
-class _CampoPassword extends StatelessWidget {
-  const _CampoPassword({
-    required this.controller,
-    required this.etichetta,
-    required this.aiuto,
-    required this.aggiorna,
-    this.amministratore = false,
-  });
-
-  final TextEditingController controller;
-  final String etichetta;
-  final String aiuto;
-  final void Function(VoidCallback) aggiorna;
-  final bool amministratore;
-
-  @override
-  Widget build(BuildContext context) {
-    final errore =
-        controller.text.isEmpty ? null : erroreNuovaPassword(controller.text, amministratore: amministratore);
-    return TextField(
-      controller: controller,
-      obscureText: true,
-      onChanged: (_) => aggiorna(() {}),
-      decoration: InputDecoration(
-        labelText: etichetta,
-        helperText: aiuto,
-        helperMaxLines: 3,
-        errorText: errore,
-        errorMaxLines: 2,
-      ),
-    );
-  }
-}
-
-/// Finestra che salva prima di chiudersi: durante l'invio i pulsanti sono disattivati; se il
-/// controllo locale o il server danno errore, la finestra resta aperta con i dati e il messaggio
-/// (annunciato ai lettori di schermo). Si chiude con `true` solo a salvataggio riuscito.
-class _FinestraSalvataggio extends StatefulWidget {
-  const _FinestraSalvataggio({
-    required this.titolo,
-    required this.azione,
-    required this.contenuto,
-    required this.salva,
-    required this.campi,
-    this.controlla,
-  });
-
-  final String titolo;
-  final String azione;
-  final List<Widget> Function(void Function(VoidCallback) aggiorna) contenuto;
-  final Future<void> Function() salva;
-  final String? Function()? controlla;
-
-  /// Controller dei campi, chiusi con la finestra (dopo l'animazione di chiusura).
-  final List<TextEditingController> campi;
-
-  @override
-  State<_FinestraSalvataggio> createState() => _FinestraSalvataggioState();
-}
-
-class _FinestraSalvataggioState extends State<_FinestraSalvataggio> {
-  bool _invio = false;
-  String? _errore;
-
-  @override
-  void dispose() {
-    for (final c in widget.campi) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  Future<void> _conferma() async {
-    final locale = widget.controlla?.call();
-    if (locale != null) {
-      setState(() => _errore = locale);
-      return;
-    }
-    setState(() {
-      _invio = true;
-      _errore = null;
-    });
-    try {
-      await widget.salva();
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _invio = false;
-          _errore = e.toString();
-        });
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colori = Theme.of(context).colorScheme;
-    return AlertDialog(
-      title: Text(widget.titolo),
-      content: SizedBox(
-        width: 440,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ...widget.contenuto(setState),
-              if (_errore != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ExcludeSemantics(child: Icon(Icons.error_outline, color: colori.error)),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(_errore!, style: TextStyle(color: colori.error)),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: _invio ? null : () => Navigator.pop(context, false), child: const Text('Annulla')),
-        FilledButton(
-          onPressed: _invio ? null : _conferma,
-          child: _invio
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2, semanticsLabel: 'Salvataggio in corso'),
-                )
-              : Text(widget.azione),
-        ),
-      ],
     );
   }
 }

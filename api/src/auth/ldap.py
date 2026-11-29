@@ -3,7 +3,9 @@
 La configurazione è per ente (Ente.ldap_json, modificabile dall'amministratore dell'ente):
 più enti dell'installazione possono avere domini AD diversi. La password non viene mai
 salvata: si tenta un BIND con le credenziali dell'utente e, se riesce, si leggono gli
-attributi anagrafici e i gruppi con la stessa connessione.
+attributi anagrafici e i gruppi con la stessa connessione. In AURA i gruppi AD si leggono
+solo per la prova della configurazione: il gruppo dell'utente (e quindi i ruoli) si decide in
+Amministrazione -> Utenti (common/gruppi.py).
 """
 
 from __future__ import annotations
@@ -16,10 +18,7 @@ from dataclasses import dataclass, field
 from ldap3 import NONE, SIMPLE, Connection, Server, Tls
 from ldap3.core.exceptions import LDAPException
 from ldap3.utils.conv import escape_filter_chars
-from ldap3.utils.dn import parse_dn
 from pydantic import BaseModel, Field, field_validator
-
-from common.models import Ruolo
 
 log = logging.getLogger("atti_api.auth")
 
@@ -27,21 +26,6 @@ log = logging.getLogger("atti_api.auth")
 _USERNAME = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 
 _ATTRIBUTI = ["sAMAccountName", "displayName", "mail", "department", "memberOf"]
-
-GRUPPI_PREDEFINITI = {
-    Ruolo.REDATTORE: "ATTI-PA-Redattori",
-    Ruolo.CONTROLLORE: "ATTI-PA-Controllori",
-    Ruolo.GESTORE_MODELLI: "ATTI-PA-Gestori-Modelli",
-    Ruolo.TRASPARENZA: "ATTI-PA-Trasparenza",
-    Ruolo.ANTICORRUZIONE_REFERENTE: "ATTI-PA-Anticorruzione-Referenti",
-    Ruolo.ANTICORRUZIONE_RPCT: "ATTI-PA-Anticorruzione-RPCT",
-    Ruolo.PERFORMANCE_RESPONSABILE: "ATTI-PA-Performance-Responsabili",
-    Ruolo.PERFORMANCE_APPROVATORE: "ATTI-PA-Performance-Approvatori",
-    Ruolo.PERFORMANCE_AMMINISTRATORE: "ATTI-PA-Performance-Amministratori",
-    Ruolo.ANALISI_RICERCHE: "ATTI-PA-Analisi-Ricerche",
-    Ruolo.ADMIN: "ATTI-PA-Admin",
-}
-
 
 class ConfigLdap(BaseModel):
     """Active Directory di un ente."""
@@ -56,16 +40,8 @@ class ConfigLdap(BaseModel):
     # password viaggiano cifrate ma senza garanzia di parlare con il vero domain controller
     verifica_certificato: bool = True
     timeout: int = Field(default=10, ge=1, le=60)  # il login è interattivo
-    # ruolo applicativo -> gruppo AD (CN o DN completo)
-    gruppi: dict[str, str] = Field(default_factory=lambda: dict(GRUPPI_PREDEFINITI))
-
-    @field_validator("gruppi")
-    @classmethod
-    def _ruoli_noti(cls, v: dict[str, str]) -> dict[str, str]:
-        sconosciuti = set(v) - set(Ruolo.TUTTI)
-        if sconosciuti:
-            raise ValueError(f"Ruoli sconosciuti: {', '.join(sorted(sconosciuti))}")
-        return {r: g.strip() for r, g in v.items() if g and g.strip()}
+    # AURA: i ruoli non vengono più dai gruppi AD (la vecchia chiave "gruppi" si ignora):
+    # l'utente entra in Visitatori e l'amministratore lo assegna a un gruppo di AURA
 
     @field_validator("ca_pem")
     @classmethod
@@ -89,31 +65,6 @@ def _primo(valore):
     if isinstance(valore, list):
         return valore[0] if valore else None
     return valore or None
-
-
-def _cn(dn: str) -> str | None:
-    try:
-        for attributo, valore, _ in parse_dn(dn):
-            if attributo.lower() == "cn":
-                return valore
-    except LDAPException:
-        return None
-    return None
-
-
-def ruoli_da_gruppi(gruppi: list[str], mappa: dict[str, str]) -> list[str]:
-    """Converte i gruppi AD (DN da memberOf) nei ruoli applicativi secondo la mappa
-    ruolo -> gruppo dell'ente. Un gruppo si indica col solo CN o con il DN completo."""
-    dn_utente = {g.lower() for g in gruppi}
-    cn_utente = {c.lower() for g in gruppi if (c := _cn(g))}
-
-    def appartiene(gruppo: str) -> bool:
-        gruppo = gruppo.strip().lower()
-        if not gruppo:
-            return False
-        return gruppo in dn_utente if "=" in gruppo else gruppo in cn_utente
-
-    return [ruolo for ruolo in Ruolo.TUTTI if appartiene(mappa.get(ruolo, ""))]
 
 
 class LdapAuthenticator:

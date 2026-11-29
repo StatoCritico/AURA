@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../util/codici.dart';
+import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
+import 'tre_colonne.dart';
 
 /// Strutture in ordine di albero (ogni struttura seguita dalle sottostanti) con la
 /// profondità: per l'elenco e per le scelte nei menu a tendina.
@@ -74,9 +76,10 @@ class SceltaStruttura extends StatelessWidget {
   }
 }
 
-/// Strutture organizzative dell'ente (staff, settori, U.O.), comuni a tutti i moduli: albero,
-/// nuova struttura, modifica, disattivazione, eliminazione (solo se non usata) e importazione
-/// da Excel o CSV.
+/// Strutture organizzative dell'ente (staff, settori, U.O.), comuni a tutti i moduli. AURA: tre
+/// fasce come la pagina Utenti: a sinistra gli utenti senza struttura, al centro l'albero delle
+/// strutture (nuova, modifica, sottostante, eliminazione, importazione ed esportazione CSV), a
+/// destra la struttura selezionata con i suoi utenti; le frecce assegnano e tolgono l'utente.
 class StrutturePage extends StatefulWidget {
   const StrutturePage({super.key});
 
@@ -85,7 +88,13 @@ class StrutturePage extends StatefulWidget {
 }
 
 class _StrutturePageState extends State<StrutturePage> {
-  late Future<List<Map<String, dynamic>>> _strutture;
+  late Future<void> _caricamento;
+  List<Map<String, dynamic>> _tutte = const [];
+  List<Map<String, dynamic>> _utenti = const [];
+  String? _libero; // utente senza struttura selezionato (sinistra)
+  String? _struttura; // struttura selezionata (centro)
+  String? _membro; // utente della struttura selezionato (destra)
+  bool _invio = false;
 
   @override
   void initState() {
@@ -94,10 +103,46 @@ class _StrutturePageState extends State<StrutturePage> {
   }
 
   void _carica() => setState(() {
-        _strutture = apiDi(context)
-            .get('/api/v1/ente/strutture')
-            .then((v) => (v as List).cast<Map<String, dynamic>>());
+        final api = apiDi(context);
+        _caricamento = Future.wait([
+          api.get('/api/v1/ente/strutture'),
+          api.get('/api/v1/amministrazione/utenti'),
+        ]).then((v) {
+          _tutte = (v[0] as List).cast<Map<String, dynamic>>();
+          _utenti = (v[1] as List).cast<Map<String, dynamic>>();
+          final idUtenti = {for (final u in _utenti) u['id']};
+          if (!idUtenti.contains(_libero)) _libero = null;
+          if (!idUtenti.contains(_membro)) _membro = null;
+          if (!_tutte.any((s) => s['id'] == _struttura)) _struttura = null;
+        });
       });
+
+  List<Map<String, dynamic>> _utentiDi(Object? strutturaId) => [
+        for (final u in _utenti)
+          if (u['struttura_id'] == strutturaId) u,
+      ];
+
+  Future<void> _sposta(String utenteId, String? strutturaId) async {
+    setState(() => _invio = true);
+    try {
+      await apiDi(context).put('/api/v1/amministrazione/utenti/$utenteId/struttura', {'struttura_id': strutturaId});
+      if (!mounted) return;
+      setState(() {
+        if (strutturaId == null) {
+          _membro = null;
+          _libero = utenteId;
+        } else {
+          _libero = null;
+          _membro = utenteId;
+        }
+      });
+      _carica();
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    } finally {
+      if (mounted) setState(() => _invio = false);
+    }
+  }
 
   /// La struttura e tutte le sue sottostanti (non possono diventarne il padre).
   Set<Object?> _discendenti(List<Map<String, dynamic>> tutte, Object? id) {
@@ -260,14 +305,26 @@ class _StrutturePageState extends State<StrutturePage> {
     if (ok == true && mounted) _carica();
   }
 
+  /// Eliminazione: con utenti assegnati serve una seconda conferma, e gli utenti tornano
+  /// tra quelli senza struttura.
   Future<void> _elimina(Map<String, dynamic> s) async {
+    final utenti = _utentiDi(s['id']).length;
     if (!await conferma(context, 'Eliminare ${s['codice']}?',
-        'Si può eliminare solo una struttura senza strutture sottostanti né utenti assegnati.')) {
+        'Si può eliminare solo una struttura senza strutture sottostanti.'
+        '${utenti > 0 ? ' Ha $utenti utenti assegnati.' : ''}')) {
+      return;
+    }
+    if (!mounted) return;
+    if (utenti > 0 &&
+        !await conferma(context, 'Confermi di nuovo?',
+            'La struttura ${s['codice']} ha $utenti utenti: eliminandola tornano nell\'elenco degli utenti '
+            'senza struttura. L\'operazione non si annulla.')) {
       return;
     }
     if (!mounted) return;
     try {
-      await apiDi(context).delete('/api/v1/ente/strutture/${s['id']}');
+      await apiDi(context).delete('/api/v1/ente/strutture/${s['id']}${utenti > 0 ? '?forza=1' : ''}');
+      if (_struttura == s['id']) _struttura = null;
       _carica();
     } catch (e) {
       if (mounted) mostraErrore(context, e);
@@ -294,66 +351,154 @@ class _StrutturePageState extends State<StrutturePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Caricamento<List<Map<String, dynamic>>>(
-        future: _strutture,
-        riprova: _carica,
-        builder: (context, tutte) {
-          final colori = Theme.of(context).colorScheme;
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 88), children: [
-            Sezione(
-              titolo: 'Strutture organizzative',
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Staff, settori e unità organizzative dell\'ente, usati da tutti i moduli (per esempio '
-                    'per il monitoraggio delle misure anticorruzione). Chi è assegnato a una struttura opera '
-                    'anche su quelle sottostanti.'),
-                const SizedBox(height: 8),
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  FilledButton.icon(
-                    onPressed: () => _modifica(tutte),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Nuova struttura'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: _importa,
-                    icon: const Icon(Icons.upload_file),
-                    label: const Text('Importa da Excel o CSV'),
-                  ),
-                ]),
-                const SizedBox(height: 4),
-                Text('Il file ha le colonne codice, descrizione e padre (codice della struttura superiore). '
-                    'Le strutture già presenti con lo stesso codice si aggiornano.',
-                    style: TextStyle(color: colori.onSurfaceVariant)),
+    final colori = Theme.of(context).colorScheme;
+    return FutureBuilder<void>(
+      future: _caricamento,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator(semanticsLabel: 'Caricamento in corso'));
+        }
+        if (snap.hasError) {
+          return Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Semantics(liveRegion: true, child: Text('${snap.error}')),
+              TextButton.icon(onPressed: _carica, icon: const Icon(Icons.refresh), label: const Text('Riprova')),
+            ]),
+          );
+        }
+        final tutte = _tutte;
+        final scelta = tutte.where((s) => s['id'] == _struttura).firstOrNull;
+        final idStrutture = {for (final s in tutte) s['id']};
+        // senza struttura: anche chi aveva una struttura che non esiste più
+        final liberi = [
+          for (final u in _utenti)
+            if (u['struttura_id'] == null || !idStrutture.contains(u['struttura_id'])) u,
+        ];
+        final membri = scelta == null ? const <Map<String, dynamic>>[] : _utentiDi(scelta['id']);
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                FilledButton.icon(
+                  onPressed: () => _modifica(tutte),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Nuova struttura'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _importa,
+                  icon: const Icon(Icons.upload_file),
+                  label: const Text('Importa da Excel o CSV'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => salvaFile(apiDi(context), '/api/v1/ente/strutture/esporta', 'strutture.csv'),
+                  icon: const Icon(Icons.download),
+                  label: const Text('Scarica CSV'),
+                ),
               ]),
-            ),
-            if (tutte.isEmpty) const Padding(padding: EdgeInsets.all(8), child: Text('Nessuna struttura.')),
-            for (final (s, livello) in alberoStrutture(tutte))
-              Card(
-                margin: EdgeInsets.only(left: 24.0 * livello, bottom: 4),
-                child: ListTile(
-                  dense: true,
-                  leading: Icon(livello == 0 ? Icons.account_tree_outlined : Icons.subdirectory_arrow_right,
-                      color: s['attiva'] == true ? null : Theme.of(context).disabledColor),
-                  title: Text(etichettaStruttura(s) + (s['attiva'] == true ? '' : ' (disattivata)'),
-                      style: s['attiva'] == true ? null : TextStyle(color: Theme.of(context).disabledColor)),
-                  trailing: Wrap(children: [
-                    IconButton(
-                      tooltip: 'Aggiungi una struttura sottostante',
-                      icon: const Icon(Icons.add),
-                      onPressed: () => _modifica(tutte, padre: s['id'] as String),
-                    ),
-                    IconButton(
-                      tooltip: 'Elimina',
-                      icon: const IconaElimina(),
-                      onPressed: () => _elimina(s),
-                    ),
-                  ]),
-                  onTap: () => _modifica(tutte, s: s),
+              const SizedBox(height: 4),
+              Text('Il file ha le colonne codice, descrizione, padre (codice della struttura superiore) e i recapiti '
+                  '(telefono, peo, pec, sede, responsabile, qualifica). "Scarica CSV" dà il modello con le strutture '
+                  'presenti. L\'importazione crea o aggiorna le strutture per codice e non sposta gli utenti.',
+                  style: TextStyle(color: colori.onSurfaceVariant)),
+            ]),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: TreColonne(
+                sinistra: ElencoSelezionabile(
+                  titolo: 'Utenti senza struttura',
+                  voci: [for (final u in liberi) voceUtente(u)],
+                  selezionato: _libero,
+                  onSeleziona: (id) => setState(() => _libero = id),
+                  vuoto: 'Tutti gli utenti hanno una struttura.',
+                ),
+                centro: ElencoSelezionabile(
+                  titolo: 'Strutture',
+                  intestazione: FrecceSpostamento(
+                    aggiungi: (_invio || _libero == null || scelta == null)
+                        ? null
+                        : () => _sposta(_libero!, scelta['id'] as String),
+                    togli: (_invio || _membro == null) ? null : () => _sposta(_membro!, null),
+                    aiutoAggiungi: 'Assegna l\'utente selezionato alla struttura selezionata',
+                    aiutoTogli: 'Togli l\'utente selezionato dalla struttura',
+                  ),
+                  voci: [
+                    for (final (s, livello) in alberoStrutture(tutte))
+                      VoceElenco(
+                        id: s['id'] as String,
+                        titolo: etichettaStruttura(s) + (s['attiva'] == true ? '' : ' (disattivata)'),
+                        sottotitolo: '${_utentiDi(s['id']).length} utenti',
+                        icona: livello == 0 ? Icons.account_tree_outlined : Icons.subdirectory_arrow_right,
+                        livello: livello,
+                        disattivata: s['attiva'] != true,
+                        azioni: [
+                          IconButton(
+                            tooltip: 'Modifica',
+                            icon: const Icon(Icons.edit_outlined, size: 18),
+                            onPressed: () => _modifica(tutte, s: s),
+                          ),
+                          IconButton(
+                            tooltip: 'Aggiungi una struttura sottostante',
+                            icon: const Icon(Icons.add, size: 18),
+                            onPressed: () => _modifica(tutte, padre: s['id'] as String),
+                          ),
+                          IconButton(
+                            tooltip: 'Elimina',
+                            icon: const IconaElimina(size: 18),
+                            onPressed: () => _elimina(s),
+                          ),
+                        ],
+                      ),
+                  ],
+                  selezionato: _struttura,
+                  onSeleziona: (id) => setState(() {
+                    _struttura = id;
+                    _membro = null;
+                  }),
+                  vuoto: 'Nessuna struttura: creala o importala da un file.',
+                ),
+                destra: ElencoSelezionabile(
+                  titolo: scelta == null ? 'Struttura' : 'Utenti di ${scelta['codice']}',
+                  intestazione: scelta == null ? null : _IntestazioneStruttura(struttura: scelta),
+                  voci: [for (final u in membri) voceUtente(u)],
+                  selezionato: _membro,
+                  onSeleziona: (id) => setState(() => _membro = id),
+                  vuoto: scelta == null ? 'Seleziona una struttura al centro.' : 'Nessun utente nella struttura.',
                 ),
               ),
-          ]);
-        },
-      ),
+            ),
+          ),
+        ]);
+      },
+    );
+  }
+}
+
+/// Dati della struttura selezionata (descrizione e recapiti), in alto a destra.
+class _IntestazioneStruttura extends StatelessWidget {
+  const _IntestazioneStruttura({required this.struttura});
+
+  final Map<String, dynamic> struttura;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = struttura;
+    final recapiti = [
+      if (s['responsabile'] != null) 'Responsabile: ${s['responsabile']}${s['qualifica'] != null ? ' (${s['qualifica']})' : ''}',
+      if (s['telefono'] != null) 'Tel. ${s['telefono']}',
+      if (s['peo'] != null) '${s['peo']}',
+      if (s['pec'] != null) 'PEC ${s['pec']}',
+      if (s['sede'] != null) '${s['sede']}',
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(etichettaStruttura(s), style: Theme.of(context).textTheme.titleMedium),
+        if (recapiti.isNotEmpty) Text(recapiti.join(' · ')),
+        const Divider(),
+      ]),
     );
   }
 }

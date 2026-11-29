@@ -15,6 +15,7 @@ from routers import (
     anticorruzione, assistente, auth, bozze, catalogo, checklists, controllo, ente, home, modelli, norme, norme_manuali, performance,
     pubblico, relazioni, ricerche, strumenti, trasparenza,
 )  # fmt: skip
+from routers import gruppi  # AURA: gruppi, permessi delle voci, percorsi
 import httpx
 from flask import g, request
 from flask_cors import CORS
@@ -47,6 +48,15 @@ _MESSAGGI = {
     405: "Metodo non consentito",
     413: "File troppo grande",
 }
+
+
+def _verifica_keycloak(settings: Settings):
+    """CA del server Keycloak (KEYCLOAK_CA_FILE) se indicata, altrimenti quelle di sistema."""
+    if not settings.keycloak_ca_file:
+        return True
+    import ssl
+
+    return ssl.create_default_context(cafile=settings.keycloak_ca_file)
 
 
 def create_app(
@@ -89,6 +99,7 @@ def create_app(
         # connessione a RabbitMQ al primo invio: l'API parte anche se il broker non risponde
         coda=Coda(settings.rabbitmq_url, settings.rabbitmq_prefisso),
         rag_http=httpx.AsyncClient(timeout=settings.rag_timeout),
+        oidc_http=httpx.AsyncClient(timeout=settings.keycloak_timeout, verify=_verifica_keycloak(settings)),
         embedding=crea_embedding(settings),
     )
 
@@ -98,6 +109,7 @@ def create_app(
             if client is not None:
                 await client.close()
         await stato.rag_http.aclose()
+        await stato.oidc_http.aclose()
         if normattiva is None:
             await client_normattiva.close()
         if engine is None:
@@ -193,6 +205,8 @@ def create_app(
     ):  # fmt: skip
         app.register_blueprint(modulo.bp)
     app.register_blueprint(contratti.bp)  # AURA: area contratti
+    for modulo in (gruppi,):  # AURA
+        app.register_blueprint(modulo.bp)
 
     log.info(
         "API avviata: LLM %s (%s), documenti %s, log %s",

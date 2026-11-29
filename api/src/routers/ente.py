@@ -19,11 +19,13 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import undefer
 
 from auth import password as pw
-from auth.ldap import GRUPPI_PREDEFINITI, ConfigLdap, ruoli_da_gruppi
+from auth.ldap import ConfigLdap
+from auth.oidc import ClienteOidc, ConfigKeycloakIn, ConfigOidc, ErroreOidc
 from deps import amministratore_ente, audit, autenticato, db, ente, risorse, utente
 from schemas import UtenteOut
 from web import ErroreApi, allegato, corpo, file_caricato, nessun_contenuto
-from common.models import Ente, OrigineUtente, Ruolo, Struttura, User
+from common.models import Ente, Gruppo, OrigineUtente, Ruolo, Struttura, User
+from common import gruppi as G
 from common import posta
 from common.cifratura import ErroreCifratura
 from common.cifratura import cifra as cifra_segreto
@@ -120,15 +122,55 @@ async def elimina_logo():
 class AccessoIn(BaseModel):
     accesso_locale: bool = True
     ldap: ConfigLdap | None = None  # None: Active Directory non usato
+    # AURA: Keycloak. Attivo senza configurazione = quella dell'installazione (KEYCLOAK_*)
+    keycloak_attivo: bool = False
+    keycloak: ConfigKeycloakIn | None = None
+
+
+def _keycloak(e: Ente) -> dict:
+    """Configurazione di Keycloak per la pagina Accesso: il segreto non esce mai."""
+    o = e.oidc_json or {}
+    s = risorse().settings
+    ambiente = bool(s.keycloak_issuer and s.keycloak_client_id)
+    propria = bool(o.get("issuer") and o.get("client_id"))
+    return {
+        "attivo": not o.get("disattivato") and (propria or ambiente),
+        "da_ambiente": ambiente and not propria,
+        "ambiente_disponibile": ambiente,
+        "issuer": o.get("issuer") if propria else (s.keycloak_issuer or None),
+        "client_id": o.get("client_id") if propria else (s.keycloak_client_id or None),
+        "scope": o.get("scope") if propria else s.keycloak_scope,
+        "etichetta": o.get("etichetta") or "Keycloak",
+        "segreto_impostato": bool(o.get("client_secret_cifrato")) if propria else bool(s.keycloak_client_secret),
+    }
 
 
 def _accesso(e: Ente) -> dict:
-    return {
-        "accesso_locale": e.accesso_locale,
-        "ldap": e.ldap_json,
-        "gruppi_predefiniti": GRUPPI_PREDEFINITI,
-        "ruoli": list(Ruolo.TUTTI),
-    }
+    ldap = dict(e.ldap_json) if e.ldap_json else None
+    if ldap:
+        ldap.pop("gruppi", None)  # AURA: i ruoli non vengono più dai gruppi AD
+    return {"accesso_locale": e.accesso_locale, "ldap": ldap, "keycloak": _keycloak(e)}
+
+
+def _oidc_json(dati: AccessoIn, attuale: dict | None) -> dict | None:
+    """Valore da salvare in Ente.oidc_json (segreto cifrato, quello salvato se non cambia)."""
+    if not dati.keycloak_attivo:
+        return {"disattivato": True}
+    k = dati.keycloak
+    if k is None:  # quella dell'installazione
+        s = risorse().settings
+        if not (s.keycloak_issuer and s.keycloak_client_id):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indica issuer e client di Keycloak")
+        return None
+    attuale = attuale or {}
+    cifrato = attuale.get("client_secret_cifrato") if attuale.get("client_id") == k.client_id else None
+    if k.client_secret and k.client_secret.strip():
+        try:
+            cifrato = cifra_segreto(k.client_secret.strip(), risorse().settings.chiave_cifratura)
+        except ErroreCifratura as errore:
+            raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, str(errore)) from errore
+    return {"issuer": k.issuer, "client_id": k.client_id.strip(), "client_secret_cifrato": cifrato,
+            "scope": k.scope, "etichetta": k.etichetta.strip() or "Keycloak"}  # fmt: skip
 
 
 @bp.get("/accesso")
@@ -141,15 +183,17 @@ async def accesso():
 @amministratore_ente
 async def aggiorna_accesso():
     dati = corpo(AccessoIn)
-    if not dati.accesso_locale and dati.ldap is None:
+    if not dati.accesso_locale and dati.ldap is None and not dati.keycloak_attivo:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Serve almeno un modo di accesso")
     sessione = db()
     e = await sessione.get(Ente, ente().id)
+    e.oidc_json = _oidc_json(dati, e.oidc_json)
     e.accesso_locale = dati.accesso_locale
     e.ldap_json = dati.ldap.model_dump() if dati.ldap else None
     audit(
         sessione, utente(), "ente", e.id, "ACCESSO",
-        {"locale": e.accesso_locale, "ldap": dati.ldap.url if dati.ldap else None},
+        {"locale": e.accesso_locale, "ldap": dati.ldap.url if dati.ldap else None,
+         "keycloak": dati.keycloak.issuer if dati.keycloak and dati.keycloak_attivo else dati.keycloak_attivo},
     )  # fmt: skip
     await sessione.commit()
     return _accesso(e)
@@ -179,8 +223,43 @@ async def prova_accesso():
         "esito": "OK",
         "utente": trovato.username,
         "nome": trovato.nome_completo,
+        "email": trovato.email,
         "gruppi": trovato.gruppi,
-        "ruoli": ruoli_da_gruppi(trovato.gruppi, dati.ldap.gruppi),
+    }
+
+
+class ProvaKeycloakIn(BaseModel):
+    keycloak: ConfigKeycloakIn | None = None  # None: quella salvata o dell'installazione
+
+
+@bp.post("/accesso/keycloak/prova")
+@amministratore_ente
+async def prova_keycloak():
+    """Legge il documento di discovery del realm (anche con una configurazione non salvata):
+    dice se l'issuer risponde e mostra gli endpoint e l'indirizzo di ritorno da registrare."""
+    from routers.auth import config_oidc
+
+    dati = corpo(ProvaKeycloakIn)
+    e = await db().get(Ente, ente().id)
+    if dati.keycloak is not None:
+        config = ConfigOidc(issuer=dati.keycloak.issuer, client_id=dati.keycloak.client_id, scope=dati.keycloak.scope)
+    else:
+        config = config_oidc(e)
+    if config is None:
+        return {"esito": "ERRORE", "messaggio": "Keycloak non configurato"}
+    try:
+        d = await ClienteOidc(risorse().oidc_http, config).discovery()
+    except ErroreOidc as errore:
+        return {"esito": "ERRORE", "messaggio": str(errore)}
+    from flask import request
+
+    return {
+        "esito": "OK",
+        "issuer": d.get("issuer"),
+        "authorization_endpoint": d.get("authorization_endpoint"),
+        "token_endpoint": d.get("token_endpoint"),
+        "pkce": "S256" in (d.get("code_challenge_methods_supported") or ["S256"]),
+        "redirect_uri": f"{request.scheme}://{request.host}/api/v1/auth/oidc/callback",
     }
 
 
@@ -481,20 +560,66 @@ async def aggiorna_struttura(struttura_id: str):
 @bp.delete("/strutture/<struttura_id>")
 @amministratore_ente
 async def elimina_struttura(struttura_id: str):
-    """Solo se non ha strutture sottostanti né utenti; altrimenti si disattiva."""
+    """Solo se non ha strutture sottostanti. Con utenti assegnati serve ?forza=1 (AURA: l'app
+    chiede una doppia conferma): gli utenti tornano tra quelli senza struttura."""
+    from flask import request
+    from sqlalchemy import update
+    from sqlalchemy.exc import IntegrityError
+
     sessione = db()
     s = await _struttura_dell_ente(sessione, struttura_id)
     figlie = await sessione.scalar(select(func.count()).select_from(Struttura).where(Struttura.padre_id == s.id))
     utenti = await sessione.scalar(select(func.count()).select_from(User).where(User.struttura_id == s.id))
-    if figlie or utenti:
+    if figlie:
+        raise ErroreApi(HTTPStatus.CONFLICT, "La struttura ha strutture sottostanti: eliminale o spostale prima")
+    if utenti and request.args.get("forza") not in ("1", "true", "si"):
         raise ErroreApi(
             HTTPStatus.CONFLICT,
-            "La struttura ha strutture sottostanti o utenti assegnati: disattivala invece di eliminarla",
+            {"messaggio": f"La struttura ha {utenti} utenti assegnati", "utenti": utenti},
         )
-    audit(sessione, utente(), "struttura", s.id, "ELIMINATA", {"codice": s.codice})
+    if utenti:
+        await sessione.execute(update(User).where(User.struttura_id == s.id).values(struttura_id=None))
+    audit(sessione, utente(), "struttura", s.id, "ELIMINATA", {"codice": s.codice, "utenti_liberati": utenti})
     await sessione.delete(s)
-    await sessione.commit()
+    try:
+        await sessione.commit()
+    except IntegrityError as e:
+        await sessione.rollback()
+        raise ErroreApi(
+            HTTPStatus.CONFLICT,
+            "La struttura è usata da altri dati (obiettivi, proposte...): disattivala invece di eliminarla",
+        ) from e
     return nessun_contenuto()
+
+
+COLONNE_CSV = ("codice", "descrizione", "padre", *_RECAPITI)
+
+
+@bp.get("/strutture/esporta")
+@amministratore_ente
+async def esporta_strutture():
+    """Modello CSV per l'importazione (separatore ";", UTF-8 con BOM per Excel): le strutture
+    presenti in ordine di albero o, se non ce ne sono, solo l'intestazione."""
+    strutture = await _strutture(db())
+    codici = {s.id: s.codice for s in strutture}
+    figli: dict[str | None, list[Struttura]] = {}
+    for s in strutture:
+        figli.setdefault(s.padre_id if s.padre_id in codici else None, []).append(s)
+    ordinate: list[Struttura] = []
+
+    def visita(padre: str | None) -> None:
+        for s in figli.get(padre, []):
+            ordinate.append(s)
+            visita(s.id)
+
+    visita(None)
+    testo = io.StringIO()
+    scrittore = csv.writer(testo, delimiter=";", lineterminator="\r\n")
+    scrittore.writerow(COLONNE_CSV)
+    for s in ordinate:
+        scrittore.writerow([s.codice, s.descrizione, codici.get(s.padre_id, ""),
+                            *[getattr(s, k) or "" for k in _RECAPITI]])  # fmt: skip
+    return allegato(("\ufeff" + testo.getvalue()).encode("utf-8"), "text/csv", "strutture.csv")
 
 
 def _righe_importazione(contenuto: bytes, nome: str) -> list[dict[str, str]]:
@@ -520,7 +645,10 @@ def _righe_importazione(contenuto: bytes, nome: str) -> list[dict[str, str]]:
     for r in tabella[1:]:
         valori = dict(zip(intestazione, r, strict=False))
         if valori.get("codice"):
-            righe.append({k: valori.get(k, "") for k in ("codice", "descrizione", "padre")})
+            riga = {k: valori.get(k, "") for k in ("codice", "descrizione", "padre")}
+            # recapiti: si aggiornano solo le colonne presenti nel file (vuota = tolto)
+            riga.update({k: valori.get(k, "") for k in _RECAPITI if k in intestazione})
+            righe.append(riga)
     return righe
 
 
@@ -528,7 +656,8 @@ def _righe_importazione(contenuto: bytes, nome: str) -> list[dict[str, str]]:
 @amministratore_ente
 async def importa_strutture():
     """Crea o aggiorna (per codice) le strutture di un file, nell'ordine del file; quelle che
-    non compaiono restano come sono."""
+    non compaiono restano come sono. Le colonne dei recapiti (telefono, peo, pec, sede,
+    responsabile, qualifica), se presenti, si aggiornano; gli utenti assegnati restano."""
     file = file_caricato()
     contenuto = file.read(IMPORTAZIONE_MAX_BYTE + 1)
     if len(contenuto) > IMPORTAZIONE_MAX_BYTE:
@@ -548,6 +677,10 @@ async def importa_strutture():
     errori += [f"{r['codice']}: descrizione mancante" for r in righe if not r["descrizione"]]
     errori += [f"{r['codice']}: codice o descrizione troppo lunghi" for r in righe
                if len(r["codice"]) > 50 or len(r["descrizione"]) > 255]  # fmt: skip
+    errori += [f"{r['codice']}: {k.upper()} non valida" for r in righe for k in ("peo", "pec")
+               if r.get(k) and not posta.indirizzo_valido(r[k])]  # fmt: skip
+    errori += [f"{r['codice']}: {k} troppo lungo" for r in righe for k in _RECAPITI
+               if len(r.get(k) or "") > (50 if k == "telefono" else 255)]  # fmt: skip
     if errori:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "; ".join(errori[:20]))
     create = aggiornate = 0
@@ -561,6 +694,9 @@ async def importa_strutture():
         else:
             aggiornate += 1
         s.descrizione, s.ordine = r["descrizione"], ordine
+        for k in _RECAPITI:  # gli utenti assegnati non si toccano
+            if k in r:
+                setattr(s, k, r[k] or None)
     await sessione.flush()
     for r in righe:  # i padri dopo: possono comparire più avanti nel file
         esistenti[r["codice"]].padre_id = esistenti[r["padre"]].id if r["padre"] else None
@@ -581,7 +717,7 @@ async def importa_strutture():
 
 
 def _utente_out(u: User) -> dict:
-    return {**UtenteOut.model_validate(u).model_dump(mode="json"), "attivo": u.attivo}
+    return {**UtenteOut.model_validate(u).model_dump(mode="json"), "attivo": u.attivo, "gruppo_id": u.gruppo_id}
 
 
 @bp.get("/utenti")
@@ -604,7 +740,10 @@ class UtenteNuovoIn(BaseModel):
     username: str = Field(pattern=r"^[A-Za-z0-9._@-]{2,100}$")
     nome_completo: str | None = Field(default=None, max_length=255)
     email: str | None = Field(default=None, max_length=255)
-    ruoli: list[str] = Field(min_length=1)
+    # AURA: il gruppo decide i ruoli (senza gruppo: Visitatori). `ruoli` resta per
+    # compatibilità (script e test di atti-pa): con ADMIN vale il gruppo Admin
+    gruppo_id: str | None = None
+    ruoli: list[str] = Field(default_factory=list)
     password: str
     struttura_id: str | None = None
 
@@ -615,9 +754,11 @@ class UtenteNuovoIn(BaseModel):
 
 
 class UtenteIn(BaseModel):
+    """Si aggiornano solo i campi presenti (struttura e ruoli compresi)."""
+
     nome_completo: str | None = Field(default=None, max_length=255)
     email: str | None = Field(default=None, max_length=255)
-    ruoli: list[str] | None = None  # solo utenti locali: quelli AD vengono dai gruppi
+    ruoli: list[str] | None = None  # solo utenti locali senza gruppo (compatibilità atti-pa)
     attivo: bool = True
     struttura_id: str | None = None  # anche per gli utenti AD
 
@@ -639,9 +780,23 @@ async def crea_utente():
     e = ente()
     if not e.accesso_locale:
         raise ErroreApi(HTTPStatus.CONFLICT, "L'accesso con utenti locali non è abilitato per l'ente")
-    if errore := pw.controlla_nuova(dati.password, dati.ruoli):
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, errore)
     sessione = db()
+    gruppi = await G.assicura_gruppi(sessione, e.id)
+    gruppo = None
+    if dati.gruppo_id:
+        gruppo = next((x for x in gruppi.values() if x.id == dati.gruppo_id), None)
+        if gruppo is None:
+            gruppo = await sessione.get(Gruppo, dati.gruppo_id)
+            if gruppo is None or gruppo.ente_id != e.id:
+                raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Gruppo non trovato")
+    elif Ruolo.ADMIN in dati.ruoli:
+        gruppo = gruppi[G.ADMIN]
+    elif not dati.ruoli:
+        gruppo = gruppi[G.VISITATORI]
+    ruoli = (G.ruoli_bloccati(gruppo.codice) if G.ruoli_bloccati(gruppo.codice) is not None
+             else list(gruppo.ruoli or [])) if gruppo else dati.ruoli  # fmt: skip
+    if errore := pw.controlla_nuova(dati.password, ruoli):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, errore)
     username = dati.username.lower()
     if await sessione.scalar(select(User).where(User.ente_id == e.id, User.username == username)):
         raise ErroreApi(HTTPStatus.CONFLICT, "Nome utente già usato")
@@ -650,12 +805,14 @@ async def crea_utente():
     u = User(
         ente_id=e.id, username=username, origine=OrigineUtente.LOCALE,
         password_hash=pw.calcola(dati.password), cambio_password=True,
-        nome_completo=dati.nome_completo, email=dati.email, ruoli=dati.ruoli,
+        nome_completo=dati.nome_completo, email=dati.email, ruoli=ruoli,
         struttura_id=dati.struttura_id,
     )  # fmt: skip
+    if gruppo is not None:
+        G.assegna(u, gruppo)
     sessione.add(u)
     await sessione.flush()
-    audit(sessione, utente(), "utente", u.id, "CREATO", {"username": username, "ruoli": dati.ruoli})
+    audit(sessione, utente(), "utente", u.id, "CREATO", {"username": username, "ruoli": u.ruoli, "gruppo_id": u.gruppo_id})
     await sessione.commit()
     return _utente_out(u), HTTPStatus.CREATED
 
@@ -678,15 +835,16 @@ async def aggiorna_utente(utente_id: str):
     if u.origine == OrigineUtente.LOCALE:
         u.nome_completo = dati.nome_completo
         u.email = dati.email
-        if dati.ruoli is not None:
+        if dati.ruoli is not None and u.gruppo_id is None:
             if Ruolo.ADMIN in dati.ruoli and Ruolo.ADMIN not in (u.ruoli or []):
                 # la password attuale può essere più corta del minimo degli amministratori:
                 # al prossimo accesso ne sceglie una nuova
                 u.cambio_password = True
             u.ruoli = dati.ruoli
-    if dati.struttura_id:
-        await _struttura_dell_ente(sessione, dati.struttura_id)
-    u.struttura_id = dati.struttura_id
+    if "struttura_id" in dati.model_fields_set:
+        if dati.struttura_id:
+            await _struttura_dell_ente(sessione, dati.struttura_id)
+        u.struttura_id = dati.struttura_id
     if u.attivo and not dati.attivo:
         u.token_version = (u.token_version or 0) + 1  # chiude le sessioni aperte
     u.attivo = dati.attivo
