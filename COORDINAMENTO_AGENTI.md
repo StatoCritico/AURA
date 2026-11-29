@@ -35,3 +35,7 @@ per l'Ufficio tecnico dell'AUSL della Romagna. Installazione sul server **dati-t
 - Dati mancanti (export NocoBase, modelli dell'utente): non inventare dati; progetta schema/import adattabili, metti
   un file `DOMANDE_<area>.md` con le domande aperte e le ipotesi fatte.
 - Alla fine: aggiorna `progettazione/aura_<area>.md` con decisioni, cosa è fatto, cosa resta.
+
+## Componenti condivisi proposti dagli agenti
+- **contratti** – `frontend/src/lib/ui/comune/tabella_scheda.dart`: `TabellaScheda` (vista doppia Elenco = griglia con tutte le colonne, scorrimento orizzontale, celle modificabili, ordinamento / Scheda singola con doppio clic e righe precedente/successiva), `ColonnaTabella`, `TipoColonna`, `SchedaCampi` (scheda predefinita da riusare dentro schede con schede annidate). Da unificare con la vista di patrimonio (sedi).
+- **contratti** – `frontend/src/lib/ui/navigazione.dart`: `NavigazioneAura.istanza` (ChangeNotifier) con `vai(voce, scheda:, parametri:)`, `prendiParametri(voce)` e la scorciatoia `NavigazioneAura.apriCreaAtto(contrattoId, ccnn:)` → voce `atti`, scheda `Crea atto`, parametri `contratto_id`, `ccnn`. Il menu (home_shell, agente generale/coordinatore) deve ascoltarla (esempio nel commento del file); la pagina Crea atto (agente atti) legge i parametri e chiama `GET /api/v1/contratti/contratti/<id>/dati-atto`.

@@ -9,6 +9,7 @@ import 'admin/admin_page.dart';
 import 'anticorruzione/anticorruzione_page.dart';
 import 'archivi/archivi_page.dart';
 import 'contratti/contratti_page.dart';
+import 'navigazione.dart';
 import 'lavori_in_corso.dart';
 import 'patrimonio/patrimonio_page.dart';
 import 'performance/performance_page.dart';
@@ -65,9 +66,24 @@ class _HomeShellState extends State<HomeShell> {
   final _conversazione = ConversazioneAssistente();
 
   @override
+  void initState() {
+    super.initState();
+    NavigazioneAura.istanza.addListener(_suNavigazione);
+  }
+
+  @override
   void dispose() {
+    NavigazioneAura.istanza.removeListener(_suNavigazione);
     _conversazione.dispose();
     super.dispose();
+  }
+
+  /// Una pagina chiede di passare a un'altra voce (es. Contratti → Atti, scheda Crea atto).
+  void _suNavigazione() {
+    final r = NavigazioneAura.istanza.richiesta;
+    if (r == null) return;
+    final i = _voci.indexWhere((v) => v.chiave == r.voce);
+    if (i >= 0) _seleziona(i, scheda: r.scheda);
   }
 
   Future<void> _seleziona(int i, {String? scheda}) async {
@@ -119,7 +135,7 @@ class _HomeShellState extends State<HomeShell> {
     final moduli = [
       // AURA: le voci dell'Ufficio tecnico, per tutti gli utenti (poi secondo i Gruppi)
       const _Voce('patrimonio', 'Patrimonio', Icons.location_city_outlined, PatrimonioPage()),
-      const _Voce('contratti', 'Contratti', Icons.handshake_outlined, ContrattiPage()),
+      _Voce('contratti', 'Contratti', Icons.handshake_outlined, ContrattiPage(scheda: _scheda)),
       // bozze, libreria normativa, controllo e modelli: schede della stessa voce
       if (redazione && AttiPage.schede(u).isNotEmpty)
         _Voce('atti', 'Atti', Icons.description_outlined, AttiPage(utente: u, scheda: _scheda)),

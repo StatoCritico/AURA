@@ -19,6 +19,8 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0013_procedimento_adattato.sql` | adattamento del procedimento nell'attività (unità responsabile, uffici, termine); rieseguibile |
 | `0014_procedimenti_standard.sql` | procedimenti standard dei pacchetti (codice PRC e pacchetto di provenienza); rieseguibile |
 | `0015_strumenti_lavori.sql` | lavori degli strumenti (conversione di un PDF in documento modificabile) eseguiti dal worker; rieseguibile |
+| `0050_contratti_riferimenti.sql` | AURA contratti: tipi di contratto, codici degli appalti (CCNN), tipi di ruolo, classificazioni, categorie, con le voci iniziali; rieseguibile |
+| `0051_contratti_operatori.sql` | AURA contratti: operatori economici, contratti, ruoli, ordini di lavoro; rieseguibile |
 
 Nuova installazione: MySQL li esegue da solo, in ordine, al primo avvio con il volume vuoto
 (in Kubernetes: ConfigMap `mysql-schema` generata in `kustomization.yaml` e montata in

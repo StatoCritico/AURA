@@ -1,0 +1,135 @@
+# Mappa delle esportazioni NocoBase -> tabelle AURA dell'area contratti
+# (deploy/manutenzione/importa_nocobase_contratti.py).
+#
+# IPOTESI: l'esportazione NocoBase non è ancora disponibile. I nomi delle colonne qui sotto
+# (a destra) sono quelli PROBABILI, da correggere sul primo file reale: lo script con --prova
+# elenca le colonne trovate nel file e quelle della mappa che mancano.
+#
+# Per ogni entità:
+#   file:        nome del file nella cartella dell'esportazione (CSV o xlsx); se manca si salta
+#   foglio:      (xlsx) nome del foglio, altrimenti il primo
+#   id:          colonna con l'id NocoBase della riga (per reimportare senza duplicati)
+#   colonne:     campo AURA: colonna NocoBase
+#   riferimenti: campo AURA: {entita: <entità di questa mappa>, colonna: <colonna NocoBase>}
+#                il valore si cerca per id NocoBase, poi per codice/nome (operatori: P.IVA, CF,
+#                ragione sociale; contratti: CIG, numero)
+#   predefiniti: campo AURA: valore, se la colonna manca o è vuota
+#   valori:      campo AURA: {valore NocoBase: valore AURA} per tradurre gli elenchi
+# Le colonne non mappate finiscono in dati_extra (operatori e contratti).
+# Ordine di importazione: quello delle entità qui sotto.
+
+tipi_contratto:
+  file: tipi_contratto.csv
+  id: id
+  colonne:
+    codice: codice
+    nome: nome
+    descrizione: descrizione
+    macro: tipo
+  valori:
+    macro:
+      Affidamento: affidamento
+      Affidamento diretto: affidamento
+      Accordo quadro: accordo_quadro
+      Contratto applicativo: contratto_applicativo
+      Incarico professionale: incarico_professionale
+  predefiniti:
+    macro: affidamento
+
+codici_appalti:
+  file: codici.csv
+  id: id
+  colonne:
+    ccnn: ccnn
+    denominazione: denominazione
+    riferimento_normativo: riferimento
+    vigenza_inizio: data_inizio
+    vigenza_fine: data_fine
+
+tipi_ruolo:
+  file: tipi_ruolo.csv
+  id: id
+  colonne:
+    codice: codice
+    nome: nome
+
+classificazioni_intervento:
+  file: classificazione_interventi.csv
+  id: id
+  colonne:
+    codice: codice
+    nome: nome
+
+categorie:
+  file: categorie.csv
+  id: id
+  colonne:
+    codice: codice
+    nome: nome
+
+operatori:
+  file: operatori.csv
+  id: id
+  colonne:
+    ragione_sociale: ragione_sociale
+    codice_fiscale: codice_fiscale
+    partita_iva: partita_iva
+    indirizzo: indirizzo
+    cap: cap
+    comune: comune
+    provincia: provincia
+    pec: pec
+    email: email
+    telefono: telefono
+
+contratti:
+  file: contratti.csv
+  id: id
+  colonne:
+    anno: anno
+    numero: numero
+    cig: cig
+    cup: cup
+    oggetto: oggetto
+    importo_base: importo_base
+    importo_aggiudicato: importo
+    oneri_sicurezza: oneri_sicurezza
+    importo_contrattuale: importo_contrattuale
+    data_nascita: data_avvio
+    data_stipula: data_stipula
+    data_inizio: data_inizio
+    data_fine: data_fine
+    stato: stato
+    note: note
+  riferimenti:
+    tipo_id: {entita: tipi_contratto, colonna: tipo_contratto}
+    codice_id: {entita: codici_appalti, colonna: codice}
+    categoria_id: {entita: categorie, colonna: categoria}
+    classificazione_id: {entita: classificazioni_intervento, colonna: classificazione}
+    operatore_id: {entita: operatori, colonna: operatore}
+    parent_id: {entita: contratti, colonna: accordo_quadro}
+
+contratto_ruoli:
+  file: ruoli.csv
+  id: id
+  colonne:
+    persona: persona
+    data_inizio: data_inizio
+    data_fine: data_fine
+  riferimenti:
+    contratto_id: {entita: contratti, colonna: contratto}
+    tipo_ruolo_id: {entita: tipi_ruolo, colonna: ruolo}
+    incarico_id: {entita: contratti, colonna: incarico}
+
+ordini_lavoro:
+  file: ordini_lavoro.csv
+  id: id
+  colonne:
+    numero: numero
+    oggetto: oggetto
+    progetto: progetto
+    data_avvio: data_avvio
+    importo: importo
+    capitolo: capitolo
+  riferimenti:
+    contratto_id: {entita: contratti, colonna: contratto}

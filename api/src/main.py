@@ -28,6 +28,7 @@ from ciclo import CicloAsync
 from deps import Risorse, chiudi_db, db
 from common.documenti import DocumentiClient
 from routers import editor, pacchetti, verifiche
+from routers import contratti  # AURA: area contratti
 from web import AttiFlask, ErroreApi
 from common.config import Settings, get_settings
 from common.db import crea_engine, crea_sessionmaker
@@ -191,6 +192,7 @@ def create_app(
         strumenti,
     ):  # fmt: skip
         app.register_blueprint(modulo.bp)
+    app.register_blueprint(contratti.bp)  # AURA: area contratti
 
     log.info(
         "API avviata: LLM %s (%s), documenti %s, log %s",
