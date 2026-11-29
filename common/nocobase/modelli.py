@@ -1,0 +1,549 @@
+"""Modelli ORM delle tabelle di NocoBase (database `nocobase` su datitec, MySQL 8.4).
+
+Riflettono le colonne reali di 10_PORTFOLIO_BITRIX24/output/01_struttura.sql (schema generato da
+schema.py) con 07_migrazione_v7.sql (eseguita il 26/10/2026) e 08_migrazione_v8.sql (non ancora
+eseguita in produzione), più le colonne aggiunte dagli script successivi
+(superficie_scoperta_2026-10-28.sql, tipologia_contratti_2026-10-28.sql, titolo_rup_2026-10-28.sql)
+e quelle create dalle API di NocoBase (tabella `rup`, campi del servizio di documenti).
+
+Base SEPARATA da common.models.Base: `Base.metadata.create_all` di AURA non le crea mai. Le crea
+solo `common.nocobase.prova` su SQLite per i test (senza trigger veri né vincoli CHECK).
+
+`info` di ogni colonna (letto dalla vista tabellare generica, common/patrimonio/tabelle.py):
+  etichetta    titolo della colonna;
+  tipo         "scelta" (con `opzioni`), "rif" (chiave esterna, `rif` = tabella), "testo_lungo";
+  sistema      colonna di sistema (uuid, valido_dal, creato_il, bitrix_id...): sola lettura, in fondo;
+  sola_lettura non modificabile da AURA (es. codice del contratto, fase decisa da Bitrix24);
+  nascosta     non mostrata (es. superficie_lorda_mq, "non usata da Aura" per decisione dell'utente);
+  facoltativa  può mancare nello schema reale: "v8" (migrazione 08 non ancora eseguita), o il nome
+               dello script che l'ha aggiunta; AURA la usa solo se information_schema la elenca;
+  formato      espressione regolare del vincolo CHECK (controllo prima di scrivere);
+  aiuto        commento della colonna in MySQL.
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Any
+from uuid import uuid4
+
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    Boolean,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Numeric,
+    SmallInteger,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.dialects import mysql
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+# BIGINT UNSIGNED in MySQL; INTEGER su SQLite (solo così l'id si numera da solo)
+ID = BigInteger().with_variant(mysql.BIGINT(unsigned=True), "mysql").with_variant(Integer(), "sqlite")
+MQ = Numeric(10, 2)
+IMPORTO = Numeric(14, 2)
+
+ORIGINE_AURA = "aura"  # valore di `origine` per le righe create da AURA
+
+
+class BaseNocobase(DeclarativeBase):
+    """Base delle tabelle di NocoBase: metadata distinto da quello di AURA."""
+
+    type_annotation_map = {int: Integer, str: String, Decimal: Numeric}
+
+
+def _i(etichetta: str, **altro: Any) -> dict[str, Any]:
+    return {"etichetta": etichetta, **altro}
+
+
+def _s(etichetta: str, **altro: Any) -> dict[str, Any]:
+    return {"etichetta": etichetta, "sistema": True, **altro}
+
+
+def _id() -> Mapped[int]:
+    return mapped_column(ID, primary_key=True, autoincrement=True, info=_s("ID"))
+
+
+def _fk(tabella: str, etichetta: str, nullable: bool = True, **altro: Any) -> Any:
+    return mapped_column(ID, ForeignKey(f"{tabella}.id"), nullable=nullable,
+                         info=_i(etichetta, tipo="rif", rif=tabella, **altro))  # fmt: skip
+
+
+class _Sistema:
+    """Colonne di sistema comuni a tutte le tabelle dello schema (schema.py): uuid stabile,
+    validità (non si cancella mai una riga: si chiude valido_al), origine, chi e quando."""
+
+    uuid: Mapped[str] = mapped_column(String(36), default=lambda: str(uuid4()), info=_s("UUID",
+                                      aiuto="Chiave stabile verso l'esterno: non cambia mai"))  # fmt: skip
+    valido_dal: Mapped[date] = mapped_column(Date, default=date.today, info=_s("Valido dal"))
+    valido_al: Mapped[date | None] = mapped_column(Date, info=_s(
+        "Valido al", aiuto="Vuoto se ancora valido. Non si cancella mai una riga"))
+    origine: Mapped[str] = mapped_column(String(30), default="manuale", info=_s(
+        "Origine", aiuto="manuale, agente, bitrix, import, aura"))
+    creato_il: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, info=_s("Creato il"))
+    creato_da: Mapped[str | None] = mapped_column(String(60), info=_s("Creato da"))
+    modificato_il: Mapped[datetime | None] = mapped_column(DateTime, onupdate=datetime.now, info=_s("Modificato il"))
+    modificato_da: Mapped[str | None] = mapped_column(String(60), info=_s("Modificato da"))
+    note: Mapped[str | None] = mapped_column(Text, info=_i("Note", tipo="testo_lungo"))
+
+
+# --------------------------------------------------------------------------- patrimonio
+
+TIPI_SEDE = ("edificio", "terreno", "raggruppamento")
+CATEGORIE_SEDE = ("ospedale", "distretto", "supporto", "territorio", "terreno", "ambito")
+POSSESSI = ("indisponibile", "proprieta", "locazione", "comodato", "concessione")
+
+
+class Ambito(_Sistema, BaseNocobase):
+    """I sei ambiti territoriali (Ravenna, Faenza, Lugo, Cesena, Forli, Rimini)."""
+
+    __tablename__ = "ambiti"
+    __table_args__ = (UniqueConstraint("numero", name="uq_ambiti_numero"),)
+
+    id: Mapped[int] = _id()
+    numero: Mapped[int] = mapped_column(SmallInteger, info=_i(
+        "Numero", aiuto="Da 1 a 6. E' il primo carattere del codice sede", minimo=1, massimo=6))
+    nome: Mapped[str] = mapped_column(String(100), info=_i("Nome"))
+    descrizione: Mapped[str | None] = mapped_column(Text, info=_i("Descrizione", tipo="testo_lungo"))
+    centro_costo: Mapped[str | None] = mapped_column(String(20), info=_i("Centro di costo"))
+    bitrix_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Bitrix24"))
+
+
+class Comune(_Sistema, BaseNocobase):
+    """Vocabolario dei comuni (codice ISTAT) con il loro ambito."""
+
+    __tablename__ = "comuni"
+    __table_args__ = (UniqueConstraint("codice_istat", name="uq_comuni_codice_istat"),)
+
+    id: Mapped[int] = _id()
+    codice_istat: Mapped[str] = mapped_column(String(6), info=_i("Codice ISTAT", formato=r"^[0-9]{6}$"))
+    denominazione: Mapped[str] = mapped_column(String(100), info=_i("Denominazione"))
+    provincia: Mapped[str | None] = mapped_column(String(2), info=_i("Provincia"))
+    ambito_id: Mapped[int] = _fk("ambiti", "Ambito", nullable=False)
+    iri: Mapped[str | None] = mapped_column(String(255), info=_s("IRI (ontologia)"))
+
+
+class Sede(_Sistema, BaseNocobase):
+    """Sedi (comprensori): edifici, terreni e raggruppamenti territoriali, codice NXXX."""
+
+    __tablename__ = "sedi"
+    __table_args__ = (UniqueConstraint("codice", name="uq_sedi_codice"),)
+
+    id: Mapped[int] = _id()
+    codice: Mapped[str] = mapped_column(String(10), info=_i(
+        "Codice", formato=r"^[1-6][A-Z0-9]{3}$", aiuto="NXXX. Il primo carattere e' il numero dell'ambito"))
+    denominazione: Mapped[str] = mapped_column(String(200), info=_i("Denominazione"))
+    tipo: Mapped[str] = mapped_column(String(20), info=_i("Tipo", tipo="scelta", opzioni=list(TIPI_SEDE)))
+    ambito_id: Mapped[int] = _fk("ambiti", "Ambito", nullable=False)
+    comune_id: Mapped[int | None] = _fk("comuni", "Comune")
+    destinazione: Mapped[str | None] = mapped_column(String(150), info=_i("Destinazione d'uso"))
+    categoria: Mapped[str | None] = mapped_column(String(20), info=_i(
+        "Categoria", tipo="scelta", opzioni=list(CATEGORIE_SEDE)))
+    possesso: Mapped[str | None] = mapped_column(String(20), info=_i(
+        "Possesso", tipo="scelta", opzioni=list(POSSESSI)))
+    possesso_dettaglio: Mapped[str | None] = mapped_column(String(80), info=_i("Possesso (dicitura originale)"))
+    data_affidamento: Mapped[date | None] = mapped_column(Date, info=_i("Data di affidamento"))
+    anno_affidamento: Mapped[int | None] = mapped_column(SmallInteger, info=_i("Anno di affidamento"))
+    indirizzo: Mapped[str | None] = mapped_column(String(200), info=_i("Indirizzo"))
+    localita: Mapped[str | None] = mapped_column(String(100), info=_i("Località"))
+    in_manutenzione: Mapped[bool | None] = mapped_column(Boolean, info=_i("In manutenzione"))
+    dismessa: Mapped[bool] = mapped_column(Boolean, default=False, info=_i("Dismessa"))
+    superficie_interna_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i("Superficie interna m²"))
+    superficie_pavimentata_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i("Superficie pavimentata m²"))
+    superficie_verde_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i("Superficie verde m²"))
+    superficie_scoperta_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i(
+        "Superficie scoperta m²", facoltativa="superficie_scoperta_2026-10-28",
+        aiuto="Coperture calpestabili (ne interne ne esterne)"))
+    superficie_lorda_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i(
+        "Superficie lorda m²", nascosta=True, aiuto="NON USATA (28/10/2026): nascosta e non usata da Aura"))
+    censito_infocad: Mapped[bool | None] = mapped_column(Boolean, info=_i("Censito in Infocad"))
+    planimetrie: Mapped[bool | None] = mapped_column(Boolean, info=_i("Planimetrie disponibili"))
+    latitudine: Mapped[Decimal | None] = mapped_column(Numeric(9, 6), info=_i("Latitudine"))
+    longitudine: Mapped[Decimal | None] = mapped_column(Numeric(9, 6), info=_i("Longitudine"))
+    centro_costo: Mapped[str | None] = mapped_column(String(20), info=_i("Centro di costo"))
+    bitrix_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Bitrix24"))
+
+
+class Catasto(_Sistema, BaseNocobase):
+    """Unità catastali di ciascuna sede."""
+
+    __tablename__ = "catasto"
+
+    id: Mapped[int] = _id()
+    sede_id: Mapped[int] = _fk("sedi", "Sede", nullable=False)
+    comune_catastale_id: Mapped[int | None] = _fk("comuni", "Comune catastale")
+    foglio: Mapped[str] = mapped_column(String(10), info=_i("Foglio"))
+    particella: Mapped[str] = mapped_column(String(10), info=_i("Particella"))
+    subalterno: Mapped[str | None] = mapped_column(String(10), info=_i("Subalterno", aiuto="Vuoto per i terreni"))
+    categoria: Mapped[str | None] = mapped_column(String(10), info=_i("Categoria catastale"))
+    superficie_catastale_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i("Superficie catastale m²"))
+    principale: Mapped[bool] = mapped_column(Boolean, default=False, info=_i(
+        "Principale", aiuto="Marca l'unita' che rappresenta la sede"))
+
+
+class Padiglione(_Sistema, BaseNocobase):
+    """Padiglioni (edifici o blocchi) di una sede, codice NXXXZZZ = codice sede + 3 caratteri."""
+
+    __tablename__ = "padiglioni"
+    __table_args__ = (UniqueConstraint("codice", name="uq_padiglioni_codice"),)
+
+    id: Mapped[int] = _id()
+    codice: Mapped[str] = mapped_column(String(10), info=_i(
+        "Codice", formato=r"^[1-6][A-Z0-9]{6}$", aiuto="NXXXZZZ: codice sede (4) + 3 caratteri"))
+    sede_id: Mapped[int] = _fk("sedi", "Sede", nullable=False)
+    nome: Mapped[str | None] = mapped_column(String(100), info=_i("Nome"))
+    descrizione: Mapped[str | None] = mapped_column(String(255), info=_i("Descrizione"))
+    indirizzo: Mapped[str | None] = mapped_column(String(200), info=_i("Indirizzo"))
+    localita: Mapped[str | None] = mapped_column(String(100), info=_i("Località"))
+    comune_id: Mapped[int | None] = _fk("comuni", "Comune")
+    centro_costo: Mapped[str | None] = mapped_column(String(20), info=_i("Centro di costo"))
+
+
+class MacroCategoriaAsset(_Sistema, BaseNocobase):
+    __tablename__ = "macro_categorie_asset"
+
+    id: Mapped[int] = _id()
+    denominazione: Mapped[str] = mapped_column(String(100), unique=True, info=_i("Denominazione"))
+    iri: Mapped[str | None] = mapped_column(String(255), info=_s("IRI (ontologia)"))
+
+
+class CategoriaAsset(_Sistema, BaseNocobase):
+    __tablename__ = "categorie_asset"
+
+    id: Mapped[int] = _id()
+    codice: Mapped[str] = mapped_column(String(3), unique=True, info=_i("Codice"))
+    sigla: Mapped[str] = mapped_column(String(40), unique=True, info=_i("Sigla"))
+    denominazione: Mapped[str] = mapped_column(String(200), info=_i("Denominazione"))
+    macro_categoria_id: Mapped[int] = _fk("macro_categorie_asset", "Macro-categoria", nullable=False)
+    livello: Mapped[int | None] = mapped_column(SmallInteger, info=_i("Livello"))
+    layer_cad: Mapped[str | None] = mapped_column(String(30), info=_i("Layer CAD"))
+    subapp: Mapped[str | None] = mapped_column(String(60), info=_i("Sotto-applicazione"))
+    iri: Mapped[str | None] = mapped_column(String(255), info=_s("IRI (ontologia)"))
+
+
+class Asset(_Sistema, BaseNocobase):
+    __tablename__ = "asset"
+
+    id: Mapped[int] = _id()
+    codice: Mapped[str] = mapped_column(String(12), unique=True, info=_i("Codice"))
+    sede_id: Mapped[int] = _fk("sedi", "Sede", nullable=False)
+    categoria_asset_id: Mapped[int] = _fk("categorie_asset", "Categoria", nullable=False)
+    locale: Mapped[str | None] = mapped_column(String(20), info=_i("Locale"))
+    descrizione: Mapped[str | None] = mapped_column(String(255), info=_i("Descrizione"))
+    marca: Mapped[str | None] = mapped_column(String(100), info=_i("Marca"))
+    modello: Mapped[str | None] = mapped_column(String(100), info=_i("Modello"))
+    potenza: Mapped[Decimal | None] = mapped_column(MQ, info=_i("Potenza"))
+    potenza_udm: Mapped[str | None] = mapped_column(String(10), info=_i("Unità della potenza"))
+    matricola: Mapped[str | None] = mapped_column(String(100), info=_i("Matricola"))
+    anno_installazione: Mapped[int | None] = mapped_column(SmallInteger, info=_i("Anno di installazione"))
+
+
+# --------------------------------------------------------------------------- contratti
+
+# Categoria del contratto (lettera del codice AAXNN). I ed E sono i «Servizi professionali»
+# (D87: la parola «incarichi» non si usa più).
+CATEGORIE_CONTRATTO: dict[str, str] = {
+    "F": "Forniture", "L": "Lavori", "I": "Servizi professionali", "S": "Servizi",
+    "E": "Servizi professionali energy", "U": "Utenze", "P": "Patrimonio", "O": "Occasionali",
+    "R": "PNRR", "A": "Alluvione",
+}  # fmt: skip
+CATEGORIE_SERVIZI_PROFESSIONALI = ("I", "E")
+# Fase del contratto (D82): valori del vincolo ck_contratti_stato (v7)
+FASI_CONTRATTO = ("pianificazione", "istruttoria", "gara", "affidamento", "esecuzione", "sospensione",
+                  "collaudo", "verifica", "consegna", "chiusura", "revoca")  # fmt: skip
+FASI_SERVIZI_PROFESSIONALI = ("affidamento", "esecuzione", "consegna", "verifica", "chiusura", "revoca")
+TIPI_OPERATORE = ("impresa", "professionista", "ente")
+
+
+class TipoContratto(_Sistema, BaseNocobase):
+    """Tipi di contratto: AQ accordo quadro, CA contratto applicativo, AD affidamento diretto,
+    BG bando di gara."""
+
+    __tablename__ = "tipi_contratto"
+    __table_args__ = (UniqueConstraint("sigla", name="uq_tipi_contratto_sigla"),)
+
+    id: Mapped[int] = _id()
+    sigla: Mapped[str] = mapped_column(String(10), info=_i("Sigla"))
+    denominazione: Mapped[str] = mapped_column(String(100), info=_i("Denominazione"))
+    iri: Mapped[str | None] = mapped_column(String(255), info=_s("IRI (ontologia)"))
+
+
+class Operatore(_Sistema, BaseNocobase):
+    """Operatori economici (imprese, professionisti, enti) affidatari dei contratti."""
+
+    __tablename__ = "operatori"
+    __table_args__ = (UniqueConstraint("partita_iva", name="uq_operatori_partita_iva"),)
+
+    id: Mapped[int] = _id()
+    denominazione: Mapped[str] = mapped_column(String(200), info=_i("Denominazione"))
+    tipo: Mapped[str] = mapped_column(String(20), info=_i("Tipo", tipo="scelta", opzioni=list(TIPI_OPERATORE)))
+    partita_iva: Mapped[str | None] = mapped_column(String(11), info=_i("Partita IVA", formato=r"^[0-9]{11}$"))
+    codice_fiscale: Mapped[str | None] = mapped_column(String(16), info=_i("Codice fiscale"))
+    pec: Mapped[str | None] = mapped_column(String(150), info=_i("PEC"))
+    indirizzo: Mapped[str | None] = mapped_column(String(200), info=_i("Indirizzo"))
+    localita: Mapped[str | None] = mapped_column(String(100), info=_i("Località"))
+    ordine_professionale: Mapped[str | None] = mapped_column(String(100), info=_i("Ordine professionale"))
+    numero_iscrizione: Mapped[str | None] = mapped_column(String(30), info=_i("Numero di iscrizione"))
+    bitrix_company_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Azienda Bitrix24"))
+    bitrix_contact_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Contatto Bitrix24"))
+
+
+class Rup(BaseNocobase):
+    """Tabella `rup` creata da NocoBase (D82, 24/10/2026): RUP con e-mail aziendale. Colonne di
+    sistema di NocoBase (createdAt...) e titolo/nome_firma (titolo_rup_2026-10-28.sql) facoltative.
+    Collazione utf8mb4_0900_ai_ci (le tabelle dello schema sono utf8mb4_unicode_ci)."""
+
+    __tablename__ = "rup"
+
+    id: Mapped[int] = _id()
+    nome: Mapped[str | None] = mapped_column(String(255), info=_i("Nome"))
+    email: Mapped[str | None] = mapped_column(String(255), info=_i("E-mail"))
+    attivo: Mapped[bool | None] = mapped_column(Boolean, info=_i("Attivo"))
+    titolo: Mapped[str | None] = mapped_column(String(20), info=_i("Titolo", facoltativa="titolo_rup_2026-10-28"))
+    nome_firma: Mapped[str | None] = mapped_column(String(150), info=_s(
+        "Nome per i documenti", facoltativa="titolo_rup_2026-10-28"))
+    createdAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Creato il (NocoBase)", facoltativa="nocobase"))
+    updatedAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Modificato il (NocoBase)", facoltativa="nocobase"))
+
+
+class Contratto(_Sistema, BaseNocobase):
+    """Contratti di tutte le categorie (servizi professionali compresi), codice AAXNN e fase."""
+
+    __tablename__ = "contratti"
+    __table_args__ = (
+        UniqueConstraint("codice", name="uq_contratti_codice"),
+        UniqueConstraint("anno", "categoria", "progressivo", name="uq_contratti_progressivo"),
+    )
+
+    id: Mapped[int] = _id()
+    codice: Mapped[str | None] = mapped_column(String(6), info=_i(
+        "Codice", sola_lettura=True, aiuto="AAXNN assegnato dal trigger alla creazione; non si cambia"))
+    anno: Mapped[int] = mapped_column(SmallInteger, info=_i("Anno", fisso=True, minimo=2000, massimo=2099))
+    categoria: Mapped[str] = mapped_column(String(1), info=_i(
+        "Categoria", tipo="scelta", opzioni=list(CATEGORIE_CONTRATTO), fisso=True))
+    progressivo: Mapped[int | None] = mapped_column(SmallInteger, info=_i("Progressivo", sola_lettura=True))
+    sigla_operatore: Mapped[str] = mapped_column(String(4), default="XX", info=_i(
+        "Sigla operatore interno", formato=r"^[A-Z]{2,4}$", fisso=True))
+    oggetto_breve: Mapped[str] = mapped_column(String(40), info=_i("Oggetto breve (cartella)"))
+    titolo: Mapped[str] = mapped_column(String(255), info=_i("Titolo (oggetto)"))
+    tipo_contratto_id: Mapped[int | None] = _fk("tipi_contratto", "Tipo di contratto")
+    classificazione_id: Mapped[int | None] = mapped_column(ID, ForeignKey("classificazioni.id"), info=_i(
+        "Classificazione", tipo="rif", rif="classificazioni", sola_lettura=True,
+        facoltativa="tipologia_contratti_2026-10-28", aiuto="La decide Bitrix24 (copie notturne)"))
+    padre_id: Mapped[int | None] = _fk("contratti", "Accordo quadro")
+    stato: Mapped[str] = mapped_column(String(20), default="pianificazione", info=_i(
+        "Fase", tipo="scelta", opzioni=list(FASI_CONTRATTO), sola_lettura=True,
+        aiuto="Fase del contratto (D82): dal 27/10/2026 la decide Bitrix24 (copie notturne)"))
+    operatore_id: Mapped[int | None] = _fk("operatori", "Operatore economico")
+    cig: Mapped[str | None] = mapped_column(String(10), info=_i("CIG"))
+    cup: Mapped[str | None] = mapped_column(String(15), info=_i("CUP"))
+    importo: Mapped[Decimal | None] = mapped_column(IMPORTO, info=_i("Importo contrattuale €"))
+    determina_numero: Mapped[str | None] = mapped_column(String(30), info=_i("Numero della determina"))
+    determina_data: Mapped[date | None] = mapped_column(Date, info=_i("Data della determina"))
+    data_inizio: Mapped[date | None] = mapped_column(Date, info=_i("Data di inizio"))
+    data_fine: Mapped[date | None] = mapped_column(Date, info=_i("Data di fine"))
+    rup_email: Mapped[str | None] = mapped_column(String(255), info=_i(
+        "RUP (e-mail)", aiuto="Chiave verso la tabella rup: il trigger rifiuta e-mail non in rup"))
+    percorso_cartella: Mapped[str | None] = mapped_column(String(400), info=_i(
+        "Cartella", aiuto="CONTRATTI\\AA\\X\\AAXNN_SIGLA_OggettoBreve"))
+    # campi creati dalle API di NocoBase dal servizio di documenti (D73): facoltativi
+    codice_appalti_id: Mapped[int | None] = mapped_column(ID, info=_i(
+        "Codice appalti (NocoBase)", sola_lettura=True, facoltativa="servizio_documenti"))
+    data_avvio_procedura: Mapped[date | None] = mapped_column(Date, info=_i(
+        "Data di avvio della procedura", facoltativa="servizio_documenti"))
+    bitrix_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Bitrix24"))
+    createdById: Mapped[int | None] = mapped_column(ID, info=_s("Creato da (utente NocoBase)"))
+    updatedById: Mapped[int | None] = mapped_column(ID, info=_s("Modificato da (utente NocoBase)"))
+
+
+class ContrattoStorico(_Sistema, BaseNocobase):
+    """Storico delle modifiche dei contratti, scritto dal trigger trg_contratti_storico_upd."""
+
+    __tablename__ = "contratti_storico"
+
+    id: Mapped[int] = _id()
+    contratto_id: Mapped[int] = _fk("contratti", "Contratto", nullable=False)
+    campo: Mapped[str] = mapped_column(String(60), info=_i("Colonna"))
+    valore_prima: Mapped[str | None] = mapped_column(Text, info=_i("Prima"))
+    valore_dopo: Mapped[str | None] = mapped_column(Text, info=_i("Dopo"))
+    modificato_da_utente: Mapped[str | None] = mapped_column(String(60), info=_i("Utente"))
+
+
+class Classificazione(_Sistema, BaseNocobase):
+    """Classificazioni funzionali degli interventi (e dei contratti, D98)."""
+
+    __tablename__ = "classificazioni"
+    __table_args__ = (UniqueConstraint("sigla", name="uq_classificazioni_sigla"),)
+
+    id: Mapped[int] = _id()
+    sigla: Mapped[str] = mapped_column(String(10), info=_i("Sigla"))
+    denominazione: Mapped[str] = mapped_column(String(100), info=_i("Denominazione"))
+    criterio: Mapped[str | None] = mapped_column(Text, info=_i("Criterio", tipo="testo_lungo"))
+    ordine: Mapped[int | None] = mapped_column(SmallInteger, info=_i("Ordine"))
+    bitrix_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Bitrix24"))
+    iri: Mapped[str | None] = mapped_column(String(255), info=_s("IRI (ontologia)"))
+
+
+CATEGORIE_INTERVENTO = ("lavori", "servizi", "forniture")
+
+
+class Intervento(_Sistema, BaseNocobase):
+    """Specchio in sola lettura degli Interventi di Bitrix24 (copie notturne)."""
+
+    __tablename__ = "interventi"
+
+    id: Mapped[int] = _id()
+    bitrix_id: Mapped[int] = mapped_column(Integer, unique=True, info=_s("ID Bitrix24"))
+    codice: Mapped[str | None] = mapped_column(String(20), info=_i("Codice"))
+    titolo: Mapped[str] = mapped_column(String(255), info=_i("Titolo"))
+    categoria: Mapped[str] = mapped_column(String(10), info=_i(
+        "Categoria", tipo="scelta", opzioni=list(CATEGORIE_INTERVENTO)))
+    stato: Mapped[str | None] = mapped_column(String(60), info=_i("Fase (Bitrix24)"))
+    contratto_id: Mapped[int | None] = _fk("contratti", "Contratto")
+    sede_id: Mapped[int | None] = _fk("sedi", "Sede")
+    classificazione_id: Mapped[int | None] = _fk("classificazioni", "Classificazione")
+    data_inizio: Mapped[date | None] = mapped_column(Date, info=_i("Inizio"))
+    data_fine: Mapped[date | None] = mapped_column(Date, info=_i("Fine"))
+    importo: Mapped[Decimal | None] = mapped_column(IMPORTO, info=_i("Importo €"))
+    ordine_di_lavoro: Mapped[str | None] = mapped_column(String(30), info=_i("Ordine di lavoro"))
+    rup_nome: Mapped[str | None] = mapped_column(String(100), info=_i("RUP"))
+    sincronizzato_il: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, info=_s("Sincronizzato il"))
+
+
+class Ruolo(_Sistema, BaseNocobase):
+    """Specchio in sola lettura dei Ruoli di Bitrix24 (D87): ruolo nel contratto del
+    professionista (contratto_id) o di un collega, con il contratto servito (v8)."""
+
+    __tablename__ = "ruoli"
+
+    id: Mapped[int] = _id()
+    bitrix_id: Mapped[int] = mapped_column(Integer, unique=True, info=_s("ID Bitrix24"))
+    titolo: Mapped[str] = mapped_column(String(255), info=_i("Titolo"))
+    tipo_ruolo: Mapped[str | None] = mapped_column(String(100), info=_i("Tipo di ruolo"))
+    contratto_id: Mapped[int | None] = _fk("contratti", "Contratto del professionista")
+    intervento_id: Mapped[int | None] = _fk("interventi", "Intervento (non più usato)")
+    contratto_servito_id: Mapped[int | None] = mapped_column(ID, ForeignKey("contratti.id"), info=_i(
+        "Contratto servito", tipo="rif", rif="contratti", facoltativa="v8"))
+    collega_nome: Mapped[str | None] = mapped_column(String(100), info=_i("Collega", facoltativa="v8"))
+    stato: Mapped[str | None] = mapped_column(String(60), info=_i("Fase (Bitrix24)"))
+    data_inizio: Mapped[date | None] = mapped_column(Date, info=_i("Inizio"))
+    data_fine: Mapped[date | None] = mapped_column(Date, info=_i("Fine"))
+    compenso: Mapped[Decimal | None] = mapped_column(IMPORTO, info=_i("Compenso €"))
+    sincronizzato_il: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, info=_s("Sincronizzato il"))
+
+
+# --------------------------------------------------------------------------- documenti
+
+
+class TipoDocumento(_Sistema, BaseNocobase):
+    __tablename__ = "tipi_documento"
+
+    id: Mapped[int] = _id()
+    sigla: Mapped[str] = mapped_column(String(20), unique=True, info=_i("Sigla"))
+    denominazione: Mapped[str] = mapped_column(String(100), info=_i("Denominazione"))
+    criterio_riconoscimento: Mapped[str | None] = mapped_column(Text, info=_i("Criterio di riconoscimento"))
+    rilevante_default: Mapped[bool] = mapped_column(Boolean, default=False, info=_i("Rilevante"))
+    iri: Mapped[str | None] = mapped_column(String(255), info=_s("IRI (ontologia)"))
+
+
+class Modello(_Sistema, BaseNocobase):
+    """Modelli Word del servizio di documenti: una riga per versione."""
+
+    __tablename__ = "modelli"
+    __table_args__ = (UniqueConstraint("codice", "versione", name="uq_modelli_codice_versione"),)
+
+    id: Mapped[int] = _id()
+    codice: Mapped[str] = mapped_column(String(30), info=_i("Codice"))
+    versione: Mapped[int] = mapped_column(SmallInteger, default=1, info=_i("Versione"))
+    denominazione: Mapped[str] = mapped_column(String(150), info=_i("Denominazione"))
+    descrizione: Mapped[str | None] = mapped_column(Text, info=_i("Descrizione"))
+    tipo_documento_id: Mapped[int | None] = _fk("tipi_documento", "Tipo di documento")
+    fase_cartella: Mapped[str | None] = mapped_column(String(30), info=_i("Cartella di fase"))
+    stato: Mapped[str] = mapped_column(String(20), default="bozza", info=_i("Stato"))
+    file_nome: Mapped[str | None] = mapped_column(String(255), info=_i("File"))
+    file_impronta: Mapped[str | None] = mapped_column(String(64), info=_s("Impronta"))
+    scheda: Mapped[Any | None] = mapped_column(JSON, info=_s("Scheda dei campi"))
+    esito_verifica: Mapped[str | None] = mapped_column(Text, info=_s("Esito della verifica"))
+    verificato_il: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Verificato il"))
+    autore: Mapped[str | None] = mapped_column(String(60), info=_i("Autore"))
+    approvato_da: Mapped[str | None] = mapped_column(String(60), info=_i("Approvato da"))
+    approvato_il: Mapped[datetime | None] = mapped_column(DateTime, info=_i("Approvato il"))
+    createdById: Mapped[int | None] = mapped_column(ID, info=_s("Creato da (utente NocoBase)"))
+    updatedById: Mapped[int | None] = mapped_column(ID, info=_s("Modificato da (utente NocoBase)"))
+
+
+class RichiestaDocumento(_Sistema, BaseNocobase):
+    __tablename__ = "richieste_documenti"
+
+    id: Mapped[int] = _id()
+    modello_id: Mapped[int] = _fk("modelli", "Modello", nullable=False)
+    contratto_id: Mapped[int | None] = _fk("contratti", "Contratto")
+    intervento_id: Mapped[int | None] = _fk("interventi", "Intervento")
+    sede_id: Mapped[int | None] = _fk("sedi", "Sede")
+    dati_inseriti: Mapped[Any | None] = mapped_column(JSON, info=_i("Dati inseriti"))
+    stato: Mapped[str] = mapped_column(String(20), default="in attesa", info=_i("Stato"))
+    esito: Mapped[str | None] = mapped_column(Text, info=_i("Esito"))
+    file_nome: Mapped[str | None] = mapped_column(String(255), info=_i("File"))
+    file_impronta: Mapped[str | None] = mapped_column(String(64), info=_s("Impronta"))
+    percorso_salvataggio: Mapped[str | None] = mapped_column(String(1024), info=_i("Percorso di salvataggio"))
+    prodotta_il: Mapped[datetime | None] = mapped_column(DateTime, info=_i("Prodotta il"))
+    createdById: Mapped[int | None] = mapped_column(ID, info=_s("Creato da (utente NocoBase)"))
+
+
+class Cartella(_Sistema, BaseNocobase):
+    __tablename__ = "cartelle"
+
+    id: Mapped[int] = _id()
+    percorso: Mapped[str] = mapped_column(String(1024), info=_i("Percorso"))
+    percorso_impronta: Mapped[str] = mapped_column(String(64), unique=True, info=_s("Impronta del percorso"))
+    oggetto_tipo: Mapped[str] = mapped_column(String(30), info=_i("Oggetto"))
+    contratto_id: Mapped[int | None] = _fk("contratti", "Contratto")
+    oggetto_bitrix_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Bitrix24 dell'oggetto"))
+    oggetto_codice: Mapped[str | None] = mapped_column(String(20), info=_i("Codice dell'oggetto"))
+    contenuto_impronta: Mapped[str | None] = mapped_column(String(255), info=_s("Impronta del contenuto"))
+    marcatore_scritto_il: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Marcatore scritto il"))
+    stato: Mapped[str] = mapped_column(String(20), info=_i("Stato"))
+    associata_il: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, info=_s("Associata il"))
+    associata_da: Mapped[str] = mapped_column(String(60), info=_s("Associata da"))
+
+
+class Documento(_Sistema, BaseNocobase):
+    __tablename__ = "documenti"
+
+    id: Mapped[int] = _id()
+    cartella_id: Mapped[int | None] = _fk("cartelle", "Cartella")
+    percorso: Mapped[str] = mapped_column(String(1024), info=_i("Percorso"))
+    percorso_impronta: Mapped[str] = mapped_column(String(64), unique=True, info=_s("Impronta del percorso"))
+    nome: Mapped[str] = mapped_column(String(255), info=_i("Nome"))
+    estensione: Mapped[str | None] = mapped_column(String(20), info=_i("Estensione"))
+    dimensione_byte: Mapped[int | None] = mapped_column(BigInteger, info=_i("Dimensione (byte)"))
+    data_modifica: Mapped[datetime | None] = mapped_column(DateTime, info=_i("Data del file"))
+    contenuto_impronta: Mapped[str | None] = mapped_column(String(64), info=_s("Impronta del contenuto"))
+    tipo_documento_id: Mapped[int | None] = _fk("tipi_documento", "Tipo di documento")
+    rilevante: Mapped[bool] = mapped_column(Boolean, default=False, info=_i("Rilevante"))
+    visto_il: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, info=_s("Visto il"))
+    stato: Mapped[str] = mapped_column(String(20), info=_i("Stato"))
+
+
+# tabella -> modello, per la verifica dello schema e la vista tabellare
+MODELLI: dict[str, type[BaseNocobase]] = {
+    m.__tablename__: m
+    for m in (Ambito, Comune, Sede, Catasto, Padiglione, MacroCategoriaAsset, CategoriaAsset, Asset,
+              TipoContratto, Operatore, Rup, Contratto, ContrattoStorico, Classificazione, Intervento, Ruolo,
+              TipoDocumento, Modello, RichiestaDocumento, Cartella, Documento)
+}  # fmt: skip
+# tabelle che AURA modifica (permessi INSERT/UPDATE dell'utente MySQL `aura`)
+# (tipi_contratto, classificazioni, ruoli, interventi, rup: sola lettura, li gestiscono NocoBase e
+# le copie notturne di Bitrix24)
+TABELLE_SCRITTE = ("ambiti", "comuni", "sedi", "catasto", "padiglioni", "operatori", "contratti")
+
+
+def facoltativa(colonna) -> str | None:
+    return (colonna.info or {}).get("facoltativa")

@@ -43,6 +43,14 @@ class Settings(BaseSettings):
 
     # Database (valore per lo sviluppo locale, come in .env.example)
     database_url: str = "mysql+aiomysql://atti_pa:password@localhost:3306/atti_pa"
+    # AURA: database NocoBase già in produzione su datitec (MySQL 8.4, porta 3307), fonte
+    # autorevole di sedi, catasto, padiglioni, contratti, operatori... (progettazione/aura_nocobase.md).
+    # Es. mysql+aiomysql://aura:<password>@datitec:3307/nocobase. Vuota (sviluppo, test): le tabelle
+    # di NocoBase si cercano nello stesso database di AURA, con la stessa sessione.
+    nocobase_database_url: str = ""
+    # Codice dell'ente AURA a cui appartengono i dati di NocoBase (le tabelle di NocoBase non hanno
+    # ente_id). Vuoto: tutti gli enti dell'installazione li vedono (installazione con un solo ente).
+    nocobase_ente: str = ""
 
     # LLM: provider scelto in configurazione (vedi common/llm.py).
     #   ollama (predefinito) | openai_compatibile (vLLM, llama.cpp...): on-premise
