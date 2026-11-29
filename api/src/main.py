@@ -30,6 +30,7 @@ from deps import Risorse, chiudi_db, db
 from common.documenti import DocumentiClient
 from routers import editor, pacchetti, verifiche
 from routers import contratti  # AURA: area contratti
+from routers import archivi  # AURA: Archivi (aggiornamenti, censimento MEF)
 from web import AttiFlask, ErroreApi
 from common.config import Settings, get_settings
 from common.db import crea_engine, crea_sessionmaker
@@ -201,7 +202,7 @@ def create_app(
     for modulo in (
         auth, ente, norme, norme_manuali, checklists, modelli, pacchetti, editor, bozze,
         verifiche, controllo, trasparenza, anticorruzione, catalogo, performance, assistente, pubblico, relazioni, ricerche, home,
-        strumenti,
+        strumenti, archivi,
     ):  # fmt: skip
         app.register_blueprint(modulo.bp)
     app.register_blueprint(contratti.bp)  # AURA: area contratti

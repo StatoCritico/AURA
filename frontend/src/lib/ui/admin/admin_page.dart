@@ -46,7 +46,7 @@ class AdminPage extends StatelessWidget {
       if (redazione) const (Scheda(Icon(Icons.apartment), 'Dati per gli atti'), _ModelliEnte()),
       if (redazione || anticorruzione)
         const (Scheda(Icon(Icons.inventory_2_outlined), 'Pacchetti'), PacchettiPage()),
-      // AURA: gli aggiornamenti Normattiva sono in Archivi → Aggiornamenti (archivi/aggiornamenti_normattiva.dart)
+      // AURA: gli aggiornamenti Normattiva sono in Archivi → Aggiornamenti (archivi/archivi_page.dart)
     ];
     return DefaultTabController(
       length: schede.length,

@@ -41,6 +41,8 @@ configMapGenerator:
       - sql/0015_strumenti_lavori.sql
       - sql/0020_gruppi_aura.sql
       - sql/0021_percorsi_aura.sql
+      - sql/0040_archivi_aggiornamenti.sql
+      - sql/0041_censimento_mef.sql
       - sql/0050_contratti_riferimenti.sql
       - sql/0051_contratti_operatori.sql
     options:
