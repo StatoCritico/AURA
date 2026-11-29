@@ -162,7 +162,7 @@ async def _fonte(fonte_id: str) -> FonteAggiornamento:
     return f
 
 
-@bp.patch("/fonti/<fonte_id>")
+@bp.route("/fonti/<fonte_id>", methods=["PATCH", "PUT"])  # PUT: il client Flutter non ha patch
 @puo_usare
 async def modifica_fonte(fonte_id: str):
     f = await _fonte(fonte_id)
