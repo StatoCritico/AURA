@@ -18,16 +18,32 @@ from __future__ import annotations
 from datetime import datetime
 from http import HTTPStatus
 
+from common import coda
+from common.archivi import mef
+from common.archivi.modelli import (
+    FonteAggiornamento,
+    LavoroArchivi,
+    TipoFonte,
+    TipoLavoroArchivi,
+)
+from common.models import NormattivaSync
+from common.nocobase.db import messaggio_errore
+from common.patrimonio import import_mef
 from flask import Blueprint
 from pydantic import BaseModel, Field
 from sqlalchemy import select
+from sqlalchemy.exc import DBAPIError
 
-from common import coda
-from common.archivi import mef
-from common.archivi.modelli import FonteAggiornamento, LavoroArchivi, TipoFonte, TipoLavoroArchivi
-from common.models import NormattivaSync
-from common.patrimonio import import_mef
-from deps import amministratore_ente, audit, db, ente_id, impostazioni, notifica, utente
+from deps import (
+    amministratore_ente,
+    audit,
+    db,
+    db_nocobase_ente,
+    ente_id,
+    impostazioni,
+    notifica,
+    utente,
+)
 from schemas import Schema
 from web import ErroreApi, corpo, file_caricato, modulo, nessun_contenuto, out
 
@@ -91,6 +107,8 @@ class MefScaricaIn(BaseModel):
 
 class MefPopolaIn(BaseModel):
     anno: int | None = None
+    conferma: bool = False
+    scelte: list[str] | str | None = None  # chiavi delle voci da applicare, o "tutte"
 
 
 def _lavoro(tipo: str, fonte_id: str | None = None, richiesta: dict | None = None, stato: str = "IN_CODA",
@@ -241,7 +259,7 @@ async def stato_mef():
                                     LavoroArchivi.tipo == TipoLavoroArchivi.MEF_SCARICA)
         .order_by(LavoroArchivi.created_at.desc()).limit(1))
     return (await mef.riepilogo(sessione, ente_id())) | {
-        "tabelle": await mef.stato_tabelle(sessione),
+        "tabelle": await mef.stato_tabelle(db_nocobase_ente()),
         "predefiniti": {"anno": import_mef.ANNO_PREDEFINITO, "codice_fiscale": import_mef.CF_AUSL_ROMAGNA,
                         "file": import_mef.FILE_SANITA.format(anno=import_mef.ANNO_PREDEFINITO),
                         "pagina": import_mef.MEF_PAGINA.format(anno=import_mef.ANNO_PREDEFINITO)},
@@ -294,21 +312,45 @@ async def scarica_mef():
     return out(LavoroOut, lavoro), HTTPStatus.ACCEPTED
 
 
-async def _popola(tipo: str, funzione):
+async def _popola(tipo: str, confronta, applica, voce: str):
+    """Confronto del censimento con le tabelle reali di NocoBase: senza `conferma` solo
+    l'anteprima; con `conferma` applica le voci `scelte` (elenco di chiavi o "tutte")."""
     dati = corpo(MefPopolaIn) if _ha_corpo() else MefPopolaIn()
     sessione = db()
     anno = dati.anno or await mef.ultimo_anno(sessione, ente_id())
     if anno is None:
         raise ErroreApi(HTTPStatus.CONFLICT, "Prima caricare o scaricare il censimento MEF")
-    risultato = await funzione(sessione, ente_id(), anno)
-    if not risultato["esiste"]:
-        raise ErroreApi(HTTPStatus.CONFLICT, risultato["avvisi"][0])
-    risultato["messaggio"] = (f"{risultato['inserite']} inserite, {risultato['gia_presenti']} già presenti "
-                              f"su {risultato['proposte']}")
+    dbn = db_nocobase_ente()
+    if dbn is None:
+        raise ErroreApi(HTTPStatus.CONFLICT, "Le sedi e il catasto di NocoBase non sono di questo ente")
+    risultato = await confronta(sessione, dbn, ente_id(), anno)
+    risultato["esiste"] = True
+    applicate = 0
+    if dati.conferma:
+        scelte = "tutte" if dati.scelte == "tutte" else set(dati.scelte or [])
+        try:
+            applicate = await applica(sessione, dbn, ente_id(), anno, utente().username, scelte)
+        except DBAPIError as e:
+            await dbn.rollback()
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database di NocoBase ha rifiutato: {messaggio_errore(e)}") from e
+        risultato = await confronta(sessione, dbn, ente_id(), anno) | {"esiste": True}
+    risultato["applicata"] = bool(dati.conferma)
+    risultato["inserite" if voce == "catasto" else "aggiornate"] = applicate
+    if voce == "catasto":
+        risultato["messaggio"] = (f"{applicate} unità inserite; {len(risultato['nuove'])} nuove da confermare, "
+                                  f"{risultato['gia_presenti']} già presenti, {len(risultato['senza_sede'])} senza sede "
+                                  f"su {risultato['proposte']}")  # fmt: skip
+    else:
+        risultato["messaggio"] = (f"{applicate} sedi completate; {len(risultato['abbinate'])} abbinate "
+                                  f"({risultato['con_differenze']} con dati da completare), "
+                                  f"{len(risultato['non_abbinate'])} da valutare su {risultato['proposte']}")  # fmt: skip
     risultato["esito"] = "OK"
-    sessione.add(_lavoro(tipo, richiesta={"anno": anno}, stato="COMPLETATA", risultato=risultato))
-    audit(sessione, utente(), "censimento_mef", ente_id(), tipo, {"inserite": risultato["inserite"], "anno": anno})
-    await sessione.commit()
+    if dati.conferma:
+        riepilogo = {k: v for k, v in risultato.items() if not isinstance(v, list)}
+        sessione.add(_lavoro(tipo, richiesta={"anno": anno}, stato="COMPLETATA", risultato=riepilogo))
+        audit(sessione, utente(), "censimento_mef", ente_id(), tipo, {"applicate": applicate, "anno": anno})
+        for s in dict.fromkeys((dbn, sessione)):
+            await s.commit()
     return risultato
 
 
@@ -321,10 +363,13 @@ def _ha_corpo() -> bool:
 @bp.post("/mef/sedi")
 @puo_usare
 async def popola_sedi():
-    return await _popola(TipoLavoroArchivi.MEF_SEDI, mef.popola_sedi)
+    """Sedi del censimento abbinate alle sedi di NocoBase (per particella o indirizzo) con i dati
+    mancanti da completare, e non abbinate da valutare: nessuna sede nuova viene creata."""
+    return await _popola(TipoLavoroArchivi.MEF_SEDI, mef.confronta_sedi, mef.applica_sedi, "sedi")
 
 
 @bp.post("/mef/catasto")
 @puo_usare
 async def popola_catasto():
-    return await _popola(TipoLavoroArchivi.MEF_CATASTO, mef.popola_catasto)
+    """Unità del censimento delle sedi abbinate che la tabella catasto non ha."""
+    return await _popola(TipoLavoroArchivi.MEF_CATASTO, mef.confronta_catasto, mef.applica_catasto, "catasto")

@@ -11,6 +11,7 @@ import os
 import tempfile
 import unittest
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from unittest import mock
 
@@ -24,43 +25,53 @@ class Colonne(unittest.TestCase):
     def test_descrizione(self):
         sedi = {c["campo"]: c for c in tabelle.descrivi("sedi")}
         self.assertEqual(list(sedi)[0], "id")
-        self.assertNotIn("ente_id", sedi)
         self.assertEqual(sedi["ambito_id"]["tipo"], "rif")
         self.assertEqual(sedi["ambito_id"]["rif"], "ambiti")
-        self.assertEqual(sedi["tipologia"]["opzioni"], ["immobile", "terreno", "reddito"])
-        self.assertTrue(sedi["id"]["sola_lettura"] and sedi["extra"]["sola_lettura"])
-        self.assertTrue(sedi["denominazione"]["obbligatoria"])
-        self.assertEqual([c for c in sedi][-2:], ["created_at", "updated_at"])
+        self.assertEqual(sedi["tipo"]["opzioni"], ["edificio", "terreno", "raggruppamento"])
+        self.assertTrue(sedi["id"]["sola_lettura"] and sedi["uuid"]["sola_lettura"] and sedi["bitrix_id"]["sistema"])
+        self.assertTrue(sedi["denominazione"]["obbligatoria"] and sedi["codice"]["obbligatoria"])
+        self.assertFalse(sedi["dismessa"]["obbligatoria"])  # valore predefinito
+        self.assertNotIn("superficie_lorda_mq", sedi)  # non usata da Aura
+        self.assertEqual(list(sedi)[-2:], ["modificato_il", "modificato_da"])
+        # colonna facoltativa: solo se presente nello schema reale
+        self.assertNotIn("superficie_scoperta_mq", {c["campo"] for c in tabelle.descrivi("sedi", {"id", "codice"})})
+        self.assertIn("superficie_scoperta_mq", sedi)
         self.assertNotIn("utente_id", {c["campo"] for c in tabelle.descrivi("visure")})
+        self.assertTrue(all(c["sola_lettura"] for c in tabelle.descrivi("catasto_visure")))
 
     def test_conversioni(self):
         c = tabelle.converti
-        self.assertEqual(c("sedi", "superficie_lorda", "1.234,5"), 1234.5)
-        self.assertEqual(c("sedi", "superficie_lorda", 12), 12.0)
-        self.assertEqual(c("sedi", "anno_costruzione", "1.975"), 1975)
-        self.assertEqual(c("sedi", "anno_costruzione", 1975.0), 1975)
-        self.assertTrue(c("sedi", "dismesso", "Sì"))
-        self.assertFalse(c("sedi", "dismesso", ""  or "no"))
-        self.assertIsNone(c("sedi", "dismesso", ""))
-        self.assertEqual(c("sedi", "tipologia", "Immobile da reddito"), "reddito")
-        self.assertEqual(c("sedi", "tipologia", "TERRENO"), "terreno")
-        self.assertEqual(c("sedi", "data_dismissione", "31/12/2024"), date(2024, 12, 31))
-        self.assertEqual(c("sedi", "foglio", 12.0), "12")
+        self.assertEqual(c("sedi", "superficie_interna_mq", "1.234,5"), Decimal("1234.50"))
+        self.assertEqual(c("sedi", "latitudine", 44.4067123), Decimal("44.406712"))
+        self.assertEqual(c("sedi", "anno_affidamento", "1.975"), 1975)
+        self.assertEqual(c("sedi", "anno_affidamento", 1975.0), 1975)
+        self.assertTrue(c("sedi", "dismessa", "Sì"))
+        self.assertFalse(c("sedi", "dismessa", "no"))
+        self.assertIsNone(c("sedi", "dismessa", ""))
+        self.assertEqual(c("sedi", "tipo", "TERRENO"), "terreno")
+        self.assertEqual(c("sedi", "possesso", "Proprieta"), "proprieta")
+        self.assertEqual(c("sedi", "data_affidamento", "31/12/2024"), date(2024, 12, 31))
+        self.assertEqual(c("catasto", "foglio", 12.0), "12")
+        self.assertEqual(c("sedi", "codice", "1RAV"), "1RAV")
+        self.assertEqual(c("ambiti", "numero", "6"), 6)
         with self.assertRaises(tabelle.ValoreNonValido) as e:
-            c("sedi", "tipologia", "castello")
-        self.assertIn("Tipologia", str(e.exception))
+            c("sedi", "tipo", "castello")
+        self.assertIn("Tipo", str(e.exception))
+        for campo, valore in (("anno_affidamento", "12,5"), ("codice", "RAV1"), ("codice", "1rav"),
+                              ("comuni_istat", "x"), ("centro_costo", "x" * 21)):  # fmt: skip
+            with self.assertRaises(tabelle.ValoreNonValido):
+                c("sedi", campo, valore)
         with self.assertRaises(tabelle.ValoreNonValido):
-            c("sedi", "anno_costruzione", "12,5")
+            c("ambiti", "numero", 7)  # CHECK numero BETWEEN 1 AND 6
         with self.assertRaises(tabelle.ValoreNonValido):
-            c("sedi", "cap", "123456")
-        with self.assertRaises(tabelle.ValoreNonValido):
-            c("sedi", "inesistente", "x")
+            c("padiglioni", "codice", "1RAV01")  # NXXXZZZ
 
     def test_chiave_catasto(self):
         self.assertEqual(
-            tabelle.chiave_catasto({"catasto": "f", "codice_comune": "h199", "foglio": "0120", "particella": "01450", "subalterno": "02"}),
-            ("F", "H199", "", "120", "1450", "2"),
+            tabelle.chiave_catasto({"comune": "Forli' (D704)", "foglio": "0120", "particella": "01450", "subalterno": "02"}),
+            ("FORLI", "", "120", "1450", "2"),
         )
+        self.assertEqual(tabelle.norma_comune("FORLÌ"), tabelle.norma_comune("Forli'"))
 
 
 class Fogli(unittest.TestCase):
@@ -71,9 +82,9 @@ class Fogli(unittest.TestCase):
             t, r = fogli.leggi(fogli.scrivi(formato, titoli, righe), f"prova.{formato}")
             self.assertEqual(t, titoli, formato)
             self.assertEqual(len(r), 2, formato)
-            self.assertEqual(tabelle.converti("sedi", "superficie_lorda", r[0][2]), 1234.5, formato)
-            self.assertTrue(tabelle.converti("sedi", "dismesso", r[0][3]), formato)
-            self.assertEqual(tabelle.converti("sedi", "data_dismissione", r[0][4]), date(2024, 1, 2), formato)
+            self.assertEqual(tabelle.converti("sedi", "superficie_interna_mq", r[0][2]), Decimal("1234.5"), formato)
+            self.assertTrue(tabelle.converti("sedi", "dismessa", r[0][3]), formato)
+            self.assertEqual(tabelle.converti("sedi", "data_affidamento", r[0][4]), date(2024, 1, 2), formato)
             self.assertEqual(r[0][1], "Ospedale  Bufalini", formato)
 
     def test_csv_windows_e_virgole(self):
@@ -202,45 +213,78 @@ class Allineamento(unittest.TestCase):
             self.assertNotIn(personale, testo)
 
         scelte = allinea.unifica(files)
-        k = "F|H199||120|1450|2"
+        k = "RAVENNA||120|1450|2"
         self.assertIn(k, scelte)
         # la visura PDF (04/11) e il JSON di visura-api (20/11): vince il più recente
         self.assertTrue(scelte[k][1].percorso.endswith(".json"))
         self.assertEqual(scelte[k][0]["rendita"], 98450.0)
 
-        sedi = allinea.indice_particelle([{"id": 7, "codice_comune": "H199", "foglio": "120", "particella": "1450"},
-                                          {"id": 8, "codice_comune": "H294", "altre_particelle": "fg 77 part 210; 1/2"}])  # fmt: skip
-        self.assertEqual(sedi[("H294", "77", "210")], 8)
+        # unità della tabella catasto di NocoBase (con i dati di visura di catasto_visure)
         esistenti = [
-            {"id": 1, "catasto": "F", "codice_comune": "H199", "sezione": "", "foglio": "120", "particella": "1450",
+            {"id": 1, "sede_id": 7, "comune": "Ravenna", "sezione": "", "foglio": "120", "particella": "1450",
              "subalterno": "2", "categoria": "B/2", "rendita": 90000.0, "fonte": "visura_pdf", "soppressa": False},
-            {"id": 2, "catasto": "F", "codice_comune": "H199", "sezione": "", "foglio": "120", "particella": "1450",
+            {"id": 2, "sede_id": 7, "comune": "Ravenna", "sezione": "", "foglio": "120", "particella": "1450",
              "subalterno": "3", "fonte": "visura_pdf", "soppressa": False},
-            {"id": 3, "catasto": "F", "codice_comune": "H199", "sezione": "", "foglio": "999", "particella": "1",
-             "subalterno": "", "fonte": "manuale", "soppressa": False},
+            {"id": 3, "sede_id": 7, "comune": "Ravenna", "sezione": "", "foglio": "999", "particella": "1",
+             "subalterno": "", "fonte": None, "soppressa": False},
+            {"id": 4, "sede_id": 8, "comune": "Rimini", "sezione": "", "foglio": "77", "particella": "210",
+             "subalterno": "1", "fonte": None, "soppressa": False},
         ]  # fmt: skip
+        sedi = allinea.indice_particelle(esistenti)
+        self.assertEqual(sedi[("RIMINI", "77", "210")], 8)
         a = allinea.confronta(scelte, esistenti, sedi)
         modifica = next(m for m in a["modificate"] if m["id"] == 1)
         self.assertEqual(modifica["differenze"]["rendita"], [90000.0, 98450.0])
-        self.assertEqual([d["id"] for d in a["da_sopprimere"]], [2])
-        nuova = next(n for n in a["nuove"] if n["chiave"] == "F|H294||77|210|9")
+        self.assertEqual([d["id"] for d in a["da_sopprimere"]], [2])  # non la 3: inserita a mano
+        nuova = next(n for n in a["nuove"] if n["chiave"] == "RIMINI||77|210|9")
         self.assertEqual(nuova["sede_id"], 8)
 
 
-class NocoBase(unittest.TestCase):
-    def test_prepara(self):
-        from common.patrimonio.importa_nocobase import prepara
+class CampioneNocoBase(unittest.TestCase):
+    """Le tabelle di NocoBase su SQLite (common/nocobase/prova.py) con i trigger semplificati."""
 
-        mappa = {"sedi": {"colonne": {"Nome sede": "denominazione", "Ambito": "ambito_id@nome"},
-                          "valori": {"tipologia": {"Fabbricato": "immobile"}}}}  # fmt: skip
-        r = prepara("sedi", ["Nome sede", "Tipologia", "Ambito", "Colore", "Superficie lorda m²"],
-                    [["Ospedale", "Fabbricato", "Ravenna", "blu", "1.200"], ["X", "castello", None, None, None]], mappa)  # fmt: skip
-        self.assertEqual(r[0].campi, {"denominazione": "Ospedale", "tipologia": "immobile", "superficie_lorda": 1200.0})
-        self.assertEqual(r[0].riferimenti, {"ambito_id": ("ambiti", "nome", "Ravenna")})
-        self.assertEqual(r[0].extra, {"Colore": "blu"})
-        self.assertIn("riga 3", r[1].errori[0])
-        with self.assertRaises(ValueError):
-            prepara("sedi", ["A"], [["x"]], {"sedi": {"colonne": {"A": "inesistente"}}})
+    def test_trigger_e_colonne(self):
+        from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+
+        from common.nocobase import prova, scrittura
+        from common.nocobase.db import colonne_presenti, confronta_schema, messaggio_errore
+        from common.nocobase.modelli import MODELLI, Contratto, Ruolo
+
+        async def esegui(versione):
+            motore = create_async_engine("sqlite+aiosqlite://")
+            await prova.prepara(motore, versione=versione)
+            async with AsyncSession(motore, expire_on_commit=False) as s:
+                nuovo = await scrittura.inserisci(s, Contratto, "mario", {"anno": 2026, "categoria": "F",
+                                                                         "oggetto_breve": "Arredi", "titolo": "Arredi"})  # fmt: skip
+                c = await scrittura.leggi(s, Contratto, nuovo)
+                await scrittura.ricarica(s, c)
+                codice, origine = c.codice, c.origine
+                c.anno = 2025
+                try:
+                    await s.commit()
+                    errore = None
+                except Exception as e:  # noqa: BLE001
+                    errore = messaggio_errore(e)
+                    await s.rollback()
+                colonne = await colonne_presenti(s, Ruolo)
+                reali = {}
+                for t in MODELLI:
+                    from common.nocobase.db import colonne_tabella
+
+                    reali[t] = await colonne_tabella(s, t)
+            await motore.dispose()
+            return codice, origine, errore, colonne, confronta_schema(reali)
+
+        codice, origine, errore, colonne, esito = asyncio.run(esegui("v8"))
+        self.assertEqual((codice, origine), ("26F01", "aura"))
+        self.assertIn("fissi dalla creazione", errore)
+        self.assertIn("contratto_servito_id", colonne)
+        self.assertTrue(esito["compatibile"])
+        self.assertEqual(esito["facoltative_assenti"], {})
+        *_, colonne, esito = asyncio.run(esegui("v7"))
+        self.assertNotIn("contratto_servito_id", colonne)
+        self.assertTrue(esito["compatibile"])
+        self.assertEqual(esito["facoltative_assenti"]["ruoli"], {"contratto_servito_id": "v8", "collega_nome": "v8"})
 
 
 if __name__ == "__main__":

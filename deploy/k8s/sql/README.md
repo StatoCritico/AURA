@@ -21,16 +21,23 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0015_strumenti_lavori.sql` | lavori degli strumenti (conversione di un PDF in documento modificabile) eseguiti dal worker; rieseguibile |
 | `0020_gruppi_aura.sql` | AURA: gruppi di utenti (uno per utente), permessi sulle voci del menu, `users.gruppo_id`, `enti.oidc_json` (Keycloak); utenti esistenti in Admin o Visitatori; rieseguibile |
 | `0021_percorsi_aura.sql` | AURA: sottocartelle dell'archivio CONTRATTI per funzione; rieseguibile |
-| `0030_patrimonio.sql` | AURA Patrimonio: ambiti, comuni, sedi, padiglioni; rieseguibile |
-| `0031_catasto_visure.sql` | AURA Patrimonio: visure catastali e unità catastali (senza intestatari); rieseguibile |
-| `0032_patrimonio_codice_mef.sql` | AURA: chiave del censimento MEF su sedi e unità catastali (popolamento da Archivi senza doppioni); rieseguibile |
+| `0030_aura_patrimonio_extra.sql` | AURA Patrimonio: visure e dati di visura delle unità catastali (catasto_visure); sedi, padiglioni, catasto, ambiti e comuni sono le tabelle di NocoBase; rieseguibile |
 | `0040_archivi_aggiornamenti.sql` | AURA, Archivi: fonti da aggiornare (predefinita Normattiva) e lavori di Archivi eseguiti dal worker; rieseguibile |
-| `0041_censimento_mef.sql` | AURA, Archivi: righe del censimento MEF dell'ente, da cui si popolano sedi e catasto; rieseguibile |
-| `0050_contratti_riferimenti.sql` | AURA contratti: tipi di contratto, codici degli appalti (CCNN), tipi di ruolo, classificazioni, categorie, con le voci iniziali; rieseguibile |
-| `0051_contratti_operatori.sql` | AURA contratti: operatori economici, contratti, ruoli, ordini di lavoro; rieseguibile |
-| `0052_contratti_cartella.sql` | AURA: cartella del contratto nell'archivio CONTRATTI (dove Atti salva i documenti per fase); rieseguibile |
-| `0060_fasi.sql` | AURA: fasi del contratto 01-99 (sottocartelle della cartella del contratto), con elenco provvisorio; rieseguibile |
+| `0041_censimento_mef.sql` | AURA, Archivi: righe del censimento MEF dell'ente, da confrontare con sedi e catasto di NocoBase; rieseguibile |
+| `0050_aura_contratti_extra.sql` | AURA contratti: codici degli appalti (CCNN) con le voci iniziali, CCNN di ogni contratto di NocoBase (contratti_aura), ordini di lavoro; contratti, operatori, tipi, classificazioni e ruoli sono le tabelle di NocoBase; rieseguibile |
+| `0060_fasi.sql` | AURA: fasi del contratto 01-99 = cartelle di fase delle regole v03 (01_Istruttoria … 99_Archivio); rieseguibile |
 | `0061_atti_contratto_fase.sql` | AURA: atti (bozze) legati a contratto, fase e codice dei contratti, cartella di salvataggio; rieseguibile |
+| `0062_fasi_v03.sql` | AURA: sostituisce l'elenco provvisorio delle fasi con le cartelle v03 (installazioni che avevano la prima 0060); rieseguibile |
+
+**Tabelle di NocoBase.** Le tabelle autorevoli del patrimonio e dei contratti (ambiti, comuni, sedi,
+catasto, padiglioni, tipi_contratto, operatori, contratti, classificazioni, ruoli, interventi, rup…)
+stanno nel database `nocobase` su datitec (MySQL 8.4, porta 3307) e **nessun file di questa cartella
+le crea o le altera**: AURA le raggiunge con `NOCOBASE_DATABASE_URL` (utente `aura`, permessi in
+`deploy/datitec/permessi_nocobase.sql`). I file 0030 e 0050 si fermano se vengono eseguiti per
+errore sul database di NocoBase. Compatibilità dello schema: `deploy/manutenzione/verifica_schema_nocobase.py`.
+Le installazioni di prova che avevano eseguito le vecchie 0030-0032 e 0050-0052 (tabelle parallele
+nel database di AURA, ora tolte) devono cancellare a mano quelle tabelle del **database di AURA**
+prima di eseguire le nuove (progettazione/aura_nocobase.md, "Passaggio").
 
 Nuova installazione: MySQL li esegue da solo, in ordine, al primo avvio con il volume vuoto
 (in Kubernetes: ConfigMap `mysql-schema` generata in `kustomization.yaml` e montata in

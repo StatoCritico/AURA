@@ -135,7 +135,7 @@ class PacchettoAura(unittest.TestCase):
             self.assertIn("D.Lgs. 36/2023", m.classificazione.codici)
             testo = (RADICE / "pacchetto" / "aura" / "modelli" / f"{codice.lower()}.yaml").read_text(encoding="utf-8")
             self.assertNotIn("267/2000", testo.split("\ncodice:")[1], f"{codice}: riferimenti al TUEL")
-        self.assertEqual(modelli["AURA_LIQUIDAZIONE_SAL"].classificazione.fasi, ["10"])
+        self.assertEqual(modelli["AURA_LIQUIDAZIONE_SAL"].classificazione.fasi, ["45"])  # 45_Contab (v03)
 
 
 if __name__ == "__main__":

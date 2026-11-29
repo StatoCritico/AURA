@@ -16,15 +16,12 @@ Identificativo catastale (più identificativi separati da `;` per le unità graf
 - terreni:    `comune:sezione:foglio:particella:denominatore:tipo:subalterno`  (es. `H199:A:101:35:::`)
 - fabbricati: `comune:sezione:sez.urbana:foglio:particella:denominatore:subalterno` (es. `H294:::74:1049::6`)
 
-Tre passi, separati perché le tabelle `sedi` e `catasto_unita` sono dell'agente patrimonio
-(migrazioni 0030–0039) e possono cambiare:
+Due passi:
 1. `leggi_file` + `filtra_ente` → righe MEF dell'ente con i nomi brevi (tabella di appoggio
-   `mef_immobili`, migrazione 0041, sempre disponibile);
+   `mef_immobili` di AURA, migrazione 0041);
 2. `sedi_da_mef` / `unita_da_mef` → dizionari con i **nomi canonici** (vedi COLONNE_SEDI e
-   COLONNE_UNITA);
-3. `scrivi_adattando` → scrive nelle tabelle reali solo le colonne che esistono, riconoscendo i
-   sinonimi più comuni; segnala le colonne attese che mancano. Inserisce solo le righe nuove
-   (chiave `codice_mef`, o in mancanza `codice`): ciò che l'ufficio ha già corretto non si tocca.
+   COLONNE_UNITA), che common/archivi/mef.py confronta con le sedi e il catasto REALI di
+   NocoBase (proposte con anteprima e conferma: il censimento non crea sedi).
 """
 
 from __future__ import annotations
@@ -33,11 +30,10 @@ import csv
 import hashlib
 import io
 import re
-import uuid
 import zipfile
 from collections import defaultdict
-from dataclasses import dataclass, field
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 ANNO_PREDEFINITO = 2023
 MEF_BASE = "https://www.de.mef.gov.it"
@@ -347,24 +343,7 @@ def unita_da_mef(righe: list[dict[str, Any]], anno: int = ANNO_PREDEFINITO) -> l
     return unita
 
 
-# --------------------------------------------------------------------------------------------- scrittura adattiva
-@dataclass
-class EsitoScrittura:
-    tabella: str
-    esiste: bool = True
-    inserite: int = 0
-    gia_presenti: int = 0
-    colonne_usate: dict[str, str] = field(default_factory=dict)  # canonico -> colonna reale
-    colonne_mancanti: list[str] = field(default_factory=list)  # canonici senza colonna
-    chiave: str | None = None
-    avvisi: list[str] = field(default_factory=list)
-
-    def come_dict(self) -> dict[str, Any]:
-        return {"tabella": self.tabella, "esiste": self.esiste, "inserite": self.inserite,
-                "gia_presenti": self.gia_presenti, "colonne_usate": self.colonne_usate,
-                "colonne_mancanti": self.colonne_mancanti, "chiave": self.chiave, "avvisi": self.avvisi}
-
-
+# --------------------------------------------------------------------------------------------- colonne
 def mappa_colonne(colonne_reali: Iterable[str], attese: dict[str, tuple[str, tuple[str, ...]]]) -> dict[str, str]:
     """canonico -> colonna reale, primo sinonimo presente (confronto senza maiuscole); ogni colonna
     reale si usa una volta sola."""
@@ -384,121 +363,10 @@ def descrizione_colonne(attese: dict[str, tuple[str, tuple[str, ...]]]) -> list[
     return [{"nome": k, "descrizione": d, "sinonimi": list(s)} for k, (d, s) in attese.items()]
 
 
-def _colonne_tabella(sync_conn, tabella: str) -> list[dict[str, Any]] | None:
-    from sqlalchemy import inspect
-
-    ispettore = inspect(sync_conn)
-    if not ispettore.has_table(tabella):
-        return None
-    return ispettore.get_columns(tabella)
-
-
-async def colonne_tabella(conn, tabella: str) -> list[dict[str, Any]] | None:
-    """Colonne della tabella (SQLAlchemy inspect) o None se non esiste. `conn`: AsyncConnection."""
-    return await conn.run_sync(_colonne_tabella, tabella)
-
-
-async def scrivi_adattando(conn, tabella: str, righe: list[dict[str, Any]],
-                           attese: dict[str, tuple[str, tuple[str, ...]]], ente_id: str | None = None,
-                           collegamenti: dict[str, dict[str, Any]] | None = None) -> EsitoScrittura:
-    """Inserisce le righe nuove nella tabella reale, con le sole colonne che esistono.
-
-    - chiave: la colonna mappata su `codice_mef` (righe già presenti con la stessa chiave saltate);
-      se ente_id esiste, la chiave vale dentro l'ente;
-    - `id` testuale senza default: si genera un UUID; `ente_id`: valorizzato se c'è la colonna;
-    - `collegamenti`: {colonna_reale: {valore_canonico: id}} per le chiavi esterne (es. sede_id
-      dalla sede con quel codice_mef: {"sede_id": {"C2412": "..."}} con la riga che porta
-      `sede_codice_mef`).
-    """
-    from sqlalchemy import bindparam, text
-
-    esito = EsitoScrittura(tabella)
-    colonne = await colonne_tabella(conn, tabella)
-    if colonne is None:
-        esito.esiste = False
-        esito.avvisi.append(f"Tabella «{tabella}» non ancora presente (migrazioni del patrimonio 0030–0039)")
-        return esito
-    nomi = [c["name"] for c in colonne]
-    per_nome = {c["name"].lower(): c for c in colonne}
-    mappa = mappa_colonne(nomi, attese)
-    esito.colonne_usate = mappa
-    esito.colonne_mancanti = [k for k in attese if k not in mappa]
-    chiave = mappa.get("codice_mef")
-    esito.chiave = chiave
-    if chiave is None:
-        esito.avvisi.append("Nessuna colonna per la chiave (codice_mef o codice): righe inserite senza controllo "
-                            "dei doppioni")
-    col_ente = per_nome.get("ente_id")
-    col_id = per_nome.get("id")
-    id_testuale = bool(col_id and col_id.get("autoincrement") is not True
-                       and "CHAR" in str(col_id["type"]).upper())
-    q = lambda nome: conn.dialect.identifier_preparer.quote(nome)  # noqa: E731
-
-    presenti: set[str] = set()
-    if chiave:
-        sql = f"SELECT {q(chiave)} FROM {q(tabella)}"
-        parametri: dict[str, Any] = {}
-        if col_ente is not None and ente_id:
-            sql += " WHERE ente_id = :ente"
-            parametri["ente"] = ente_id
-        presenti = {str(v) for (v,) in (await conn.execute(text(sql), parametri)).all() if v is not None}
-
-    collegamenti = collegamenti or {}
-    for colonna in collegamenti:
-        if colonna.lower() not in per_nome:
-            esito.avvisi.append(f"Colonna «{colonna}» assente: collegamento non scritto")
-    da_inserire = []
-    for r in righe:
-        if chiave and str(r.get("codice_mef")) in presenti:
-            esito.gia_presenti += 1
-            continue
-        valori = {reale: r.get(canonico) for canonico, reale in mappa.items()}
-        if col_ente is not None and ente_id:
-            valori[col_ente["name"]] = ente_id
-        if id_testuale and col_id["name"] not in valori:
-            valori[col_id["name"]] = str(uuid.uuid4())
-        for colonna, tabella_id in collegamenti.items():
-            # {codice: id} usa `sede_codice_mef`; (campo, {valore: id}) usa il campo indicato
-            campo, ids = tabella_id if isinstance(tabella_id, tuple) else ("sede_codice_mef", tabella_id)
-            if colonna.lower() in per_nome:
-                valori[per_nome[colonna.lower()]["name"]] = ids.get(_norma(r.get(campo)) if campo != "sede_codice_mef"
-                                                                    else str(r.get(campo)))
-        da_inserire.append(valori)
-    if da_inserire:
-        campi = sorted({k for v in da_inserire for k in v})
-        sql = text(f"INSERT INTO {q(tabella)} ({', '.join(q(c) for c in campi)}) "
-                   f"VALUES ({', '.join(':' + _segnaposto(c) for c in campi)})").bindparams(
-            *[bindparam(_segnaposto(c)) for c in campi])
-        await conn.execute(sql, [{_segnaposto(c): v.get(c) for c in campi} for v in da_inserire])
-    esito.inserite = len(da_inserire)
-    return esito
-
-
 def _norma(valore: Any) -> str:
     return re.sub(r"\s+", " ", str(valore or "")).strip().upper()
 
 
-def _segnaposto(colonna: str) -> str:
-    return "p_" + re.sub(r"\W", "_", colonna)
-
-
-async def mappa_codici(conn, tabella: str, colonna_codice: str, ente_id: str | None = None) -> dict[str, Any]:
-    """{codice_mef: id} di una tabella (per collegare le unità alle sedi)."""
-    from sqlalchemy import text
-
-    colonne = await colonne_tabella(conn, tabella)
-    if colonne is None or not any(c["name"] == "id" for c in colonne):
-        return {}
-    q = conn.dialect.identifier_preparer.quote
-    sql = f"SELECT id, {q(colonna_codice)} FROM {q(tabella)}"
-    parametri = {}
-    if ente_id and any(c["name"] == "ente_id" for c in colonne):
-        sql += " WHERE ente_id = :ente"
-        parametri["ente"] = ente_id
-    return {str(c): i for i, c in (await conn.execute(text(sql), parametri)).all() if c is not None}
-
-
-# --------------------------------------------------------------------------------------------- scaricamento
 def link_mef(html: str, anno: int) -> list[str]:
     """Indirizzi degli ZIP e dei CSV nella pagina dell'anno (come EuGEnio)."""
     trovati = re.findall(rf'href="(/[^"]*immobili_{anno}/[^"]+\.(?:zip|csv))"', html)

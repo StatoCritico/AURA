@@ -1,9 +1,9 @@
 """Archivi via HTTP (api/src/routers/archivi.py): fonti da aggiornare con Normattiva predefinita e
 stato dell'ultima esecuzione, "Aggiorna ora" accodato una volta sola, fonti aggiunte e non
 eliminabili se predefinite; censimento MEF caricato da ZIP (righe dell'ente per codice fiscale,
-senza il soggetto cedente), sedi e catasto popolati nelle tabelle del patrimonio con le sole
-colonne presenti, senza doppioni e con il collegamento delle unità alle sedi; riservato
-all'amministratore finché non c'è la matrice dei Gruppi.
+senza il soggetto cedente) e confrontato con le sedi e il catasto REALI di NocoBase (campione su
+SQLite): abbinamento per particella o indirizzo, solo dati mancanti proposti, nessuna sede creata,
+unità nuove del catasto con anteprima e conferma, senza doppioni.
     cd api/tests && python test_archivi_api.py
 """
 
@@ -28,6 +28,8 @@ from auth import password as pw  # noqa: E402
 from common.archivi.modelli import FonteAggiornamento, LavoroArchivi, MefImmobile  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, NormattivaSync, Ruolo, User  # noqa: E402
+from common.nocobase import prova, scrittura  # noqa: E402
+from common.nocobase.modelli import Catasto, Sede  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
 ENTE = "http://archivi.example.it"
@@ -71,6 +73,17 @@ class ArchiviApi(unittest.TestCase):
             motore = create_async_engine(cls.url)
             async with motore.begin() as c:
                 await c.run_sync(Base.metadata.create_all)
+            await prova.prepara(motore)
+            async with AsyncSession(motore) as db:
+                # un'unità catastale della sede di Cesena coincide con il censimento; una sede di Rimini
+                # ha l'indirizzo del bene 103
+                await scrittura.inserisci(db, Catasto, "prova", {"sede_id": 100, "comune_catastale_id": 15, "foglio": "149",
+                                                                 "particella": "2187", "subalterno": "3", "principale": True,
+                                                                 "origine": "import"})
+                await scrittura.inserisci(db, Sede, "prova", {"id": 330, "codice": "6MAT", "denominazione": "Uffici Matteini",
+                                                              "tipo": "edificio", "ambito_id": 6, "comune_id": 53,
+                                                              "indirizzo": "Via Matteini, 6"})
+                await db.commit()
             async with AsyncSession(motore) as db:
                 ente = Ente(codice="ausl", nome="AUSL", dati_json={}, moduli_json=[])
                 db.add(ente)
@@ -90,7 +103,7 @@ class ArchiviApi(unittest.TestCase):
 
         asyncio.run(dati())
         settings = Settings(
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False,
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=2,
             rabbitmq_url="amqp://nessuno:nessuno@127.0.0.1:1/",
         )  # fmt: skip
@@ -170,42 +183,46 @@ class ArchiviApi(unittest.TestCase):
         stato = c.get(f"{P}/mef", base_url=ENTE).get_json()
         self.assertEqual(stato["anni"][0]["righe"], 3)
         stato = c.get(f"{P}/mef", base_url=ENTE).get_json()["tabelle"]
-        # tabelle reali del Patrimonio (0030-0032)
-        self.assertEqual(stato["sedi"]["colonne_usate"]["nome"], "denominazione")
-        self.assertEqual(stato["sedi"]["colonne_usate"]["tipologia_sede"], "tipologia")
-        self.assertEqual(stato["catasto_unita"]["colonne_usate"]["codice_mef"], "codice_mef")
-        self.assertIn("provincia", stato["sedi"]["colonne_mancanti"])
+        # tabelle reali di NocoBase: colonne che il confronto può completare
+        self.assertTrue(stato["sedi"]["esiste"] and stato["catasto"]["esiste"])
+        self.assertEqual(stato["sedi"]["colonne_usate"]["lat"], "latitudine")
 
-        r = c.post(f"{P}/mef/sedi", base_url=ENTE)
+        # sedi: solo anteprima, poi conferma; nessuna sede nuova
+        a = c.post(f"{P}/mef/sedi", base_url=ENTE).get_json()
+        self.assertFalse(a["applicata"])
+        abbinate = {x["sede"]: x for x in a["abbinate"]}
+        self.assertEqual(sorted(abbinate), ["4CCE – Centro Diurno - SERT Cesena", "6MAT – Uffici Matteini"])
+        self.assertEqual(abbinate["4CCE – Centro Diurno - SERT Cesena"]["criterio"], "particella")
+        self.assertEqual(abbinate["6MAT – Uffici Matteini"]["criterio"], "indirizzo")
+        self.assertEqual(abbinate["4CCE – Centro Diurno - SERT Cesena"]["differenze"]["latitudine"], [None, 44.14])
+        self.assertNotIn("latitudine", abbinate["6MAT – Uffici Matteini"]["differenze"])  # punto da indirizzo
+        self.assertEqual([x["comune"] for x in a["non_abbinate"]], ["Ravenna"])
+        r = c.post(f"{P}/mef/sedi", base_url=ENTE, json={"conferma": True, "scelte": "tutte"})
         self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
-        esito = r.get_json()
-        self.assertEqual((esito["inserite"], esito["chiave"]), (3, "codice_mef"))
-        self.assertEqual(c.post(f"{P}/mef/sedi", base_url=ENTE).get_json()["gia_presenti"], 3)  # niente doppioni
+        self.assertEqual((r.get_json()["aggiornate"], r.get_json()["con_differenze"]), (2, 0))
 
-        r = c.post(f"{P}/mef/catasto", base_url=ENTE, json={"anno": 2023})
-        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
-        self.assertEqual(r.get_json()["inserite"], 4)  # bene 101 graffato: due unità
+        # catasto: unità nuove delle sedi abbinate
+        a = c.post(f"{P}/mef/catasto", base_url=ENTE, json={"anno": 2023}).get_json()
+        self.assertEqual((len(a["nuove"]), a["gia_presenti"], len(a["senza_sede"])), (2, 1, 1), a)
+        r = c.post(f"{P}/mef/catasto", base_url=ENTE, json={"anno": 2023, "conferma": True,
+                                                             "scelte": [x["chiave"] for x in a["nuove"]]})  # fmt: skip
+        self.assertEqual(r.get_json()["inserite"], 2)
+        self.assertEqual(c.post(f"{P}/mef/catasto", base_url=ENTE).get_json()["gia_presenti"], 3)  # niente doppioni
 
         async def leggi(db):
-            sedi = (await db.execute(text("SELECT s.id, s.codice_mef AS codice, s.denominazione, s.lat AS latitudine, "
-                                          "s.tipologia, c.nome AS comune FROM sedi s LEFT JOIN comuni c "
-                                          "ON c.id = s.comune_id"))).all()
-            unita = (await db.execute(text("SELECT codice_mef, sede_id, foglio, particella AS mappale, "
-                                           "subalterno AS sub, catasto, ente_id "
-                                           "FROM catasto_unita ORDER BY codice_mef"))).all()
-            return sedi, unita
+            sede = (await db.execute(text("SELECT latitudine, superficie_interna_mq, note, modificato_da FROM sedi "
+                                          "WHERE codice = '4CCE'"))).one()
+            unita = (await db.execute(text("SELECT sede_id, foglio, particella, subalterno, origine, creato_da FROM catasto "
+                                           "WHERE origine = 'aura' ORDER BY id"))).all()
+            sedi = (await db.execute(text("SELECT COUNT(*) FROM sedi"))).scalar()
+            return sede, unita, sedi
 
-        sedi, unita = self._db(leggi)
-        ospedale = next(s for s in sedi if s.codice == "C2401")
-        self.assertEqual((ospedale.denominazione, ospedale.latitudine), ("Ospedale di prova", 44.14))
-        self.assertIsNone(next(s for s in sedi if "Matteini" in s.denominazione).latitudine)  # punto da indirizzo
-        u = {x.codice_mef: x for x in unita}
-        self.assertEqual((u["101-2"].foglio, u["101-2"].mappale, u["101-2"].sub), ("149", "387", "12"))
-        self.assertEqual(u["101-1"].sede_id, ospedale.id)
-        self.assertEqual((u["102-1"].catasto, u["102-1"].sub), ("T", ""))
-        self.assertTrue(all(x.comune for x in sedi))  # comuni creati e collegati
-        self.assertEqual(ospedale.tipologia, "immobile")
-        self.assertTrue(all(x.ente_id == self.ente_id for x in unita))
+        sede, unita, n_sedi = self._db(leggi)
+        self.assertEqual((float(sede.latitudine), float(sede.superficie_interna_mq), sede.modificato_da), (44.14, 1234.5, "admin"))
+        self.assertIn("censimento MEF 2023", sede.note)
+        self.assertEqual([(u.sede_id, u.foglio, u.particella, u.subalterno) for u in unita],
+                         [(100, "149", "387", "12"), (330, "74", "1049", "6")])  # fmt: skip
+        self.assertEqual(n_sedi, 8)  # le 7 del campione e quella di Rimini: nessuna sede creata dal censimento
 
         tipi = [x["tipo"] for x in c.get(f"{P}/lavori", base_url=ENTE).get_json()]
         self.assertIn("MEF_CARICA", tipi)
