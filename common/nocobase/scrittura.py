@@ -13,7 +13,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from sqlalchemy import insert, select
+from sqlalchemy import func, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import load_only
 from sqlalchemy.sql import Select
@@ -72,3 +72,10 @@ async def ricarica(sessione: AsyncSession, o) -> None:
     """Rilegge le colonne presenti (codice del contratto assegnato dal trigger, valori
     predefiniti del database)."""
     await sessione.refresh(o, attribute_names=await colonne_presenti(sessione, type(o)))
+
+
+async def conta(sessione: AsyncSession, q: Select) -> int:
+    """Righe di una SELECT di `seleziona` (con i suoi filtri), senza nominare le colonne: una
+    sottoquery dell'entità elencherebbe anche le colonne facoltative assenti."""
+    entita = q.column_descriptions[0]["entity"]
+    return await sessione.scalar(q.with_only_columns(func.count(entita.id)).order_by(None)) or 0

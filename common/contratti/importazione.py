@@ -1,14 +1,10 @@
-"""Importazione ed esportazione dei dati dell'area contratti.
+"""Importazione ed esportazione degli operatori economici (tabella `operatori` di NocoBase):
+CSV o xlsx dal pulsante "Importa operatori" dell'app, esportazione in CSV anche come modello
+vuoto con le sole intestazioni.
 
-- Operatori economici da CSV (pulsante "Importa operatori" dell'app) ed esportazione in CSV,
-  anche come modello vuoto con le sole intestazioni.
-- Tabelle esportate da NocoBase (CSV o xlsx) con una mappa delle colonne in YAML
-  (deploy/manutenzione/importa_nocobase_contratti.py e nocobase_contratti_mappa.yaml): lo
-  schema dell'esportazione non è ancora noto, quindi i nomi delle colonne stanno nella mappa e
-  non nel codice. Le colonne non mappate finiscono in `dati_extra` delle tabelle che l'hanno.
-
-Le reimportazioni non duplicano: le righe si riconoscono dall'id NocoBase (`nocobase_id`) e,
-per gli operatori, da partita IVA, codice fiscale o ragione sociale.
+Le reimportazioni non duplicano: gli operatori si riconoscono da partita IVA, codice fiscale o
+denominazione. Le righe nuove hanno origine "aura"; i campi vuoti non cancellano quelli presenti;
+nessuna riga si cancella (regole di common/nocobase/scrittura.py).
 """
 
 from __future__ import annotations
@@ -25,18 +21,10 @@ from typing import Any
 from sqlalchemy import Boolean, Date, Integer, Numeric, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from common.contratti import MACRO_TIPI, codice_vigente
-from common.contratti.modelli import (
-    CategoriaContratto,
-    ClassificazioneIntervento,
-    CodiceAppalti,
-    Contratto,
-    ContrattoRuolo,
-    OperatoreEconomico,
-    OrdineLavoro,
-    TipoContratto,
-    TipoRuolo,
-)
+from common.contratti import codice_vigente
+from common.contratti.modelli import CodiceAppalti
+from common.nocobase import scrittura
+from common.nocobase.modelli import TIPI_OPERATORE, Operatore
 
 # --- Lettura dei file ------------------------------------------------------------------------
 
@@ -172,22 +160,23 @@ def converti(modello, campo: str, valore: Any) -> Any:
 
 # --- Operatori economici ---------------------------------------------------------------------
 
+# colonne della tabella operatori di NocoBase scritte dall'importazione e dall'esportazione
 COLONNE_OPERATORI = (
-    "ragione_sociale", "codice_fiscale", "partita_iva", "forma_giuridica", "indirizzo", "cap",
-    "comune", "provincia", "pec", "email", "telefono", "referente", "note",
+    "denominazione", "tipo", "partita_iva", "codice_fiscale", "pec", "indirizzo", "localita",
+    "ordine_professionale", "numero_iscrizione", "note",
 )  # fmt: skip
 
 # intestazioni riconosciute (normalizzate) -> campo
 _ALIAS_OPERATORI = {
-    "denominazione": "ragione_sociale", "ragione_sociale": "ragione_sociale", "nome": "ragione_sociale",
-    "operatore": "ragione_sociale", "operatore_economico": "ragione_sociale", "ditta": "ragione_sociale",
+    "denominazione": "denominazione", "ragione_sociale": "denominazione", "nome": "denominazione",
+    "operatore": "denominazione", "operatore_economico": "denominazione", "ditta": "denominazione",
+    "tipo": "tipo", "tipologia": "tipo",
     "cf": "codice_fiscale", "c_f": "codice_fiscale", "codice_fiscale": "codice_fiscale",
     "piva": "partita_iva", "p_iva": "partita_iva", "partita_iva": "partita_iva", "p_i": "partita_iva",
-    "iva": "partita_iva", "forma_giuridica": "forma_giuridica", "indirizzo": "indirizzo",
-    "sede": "indirizzo", "via": "indirizzo", "cap": "cap", "comune": "comune", "citta": "comune",
-    "localita": "comune", "provincia": "provincia", "prov": "provincia", "pec": "pec",
-    "email": "email", "e_mail": "email", "mail": "email", "telefono": "telefono", "tel": "telefono",
-    "referente": "referente", "note": "note",
+    "iva": "partita_iva", "indirizzo": "indirizzo", "sede": "indirizzo", "sede_legale": "indirizzo",
+    "via": "indirizzo", "comune": "localita", "citta": "localita", "localita": "localita", "pec": "pec",
+    "ordine_professionale": "ordine_professionale", "ordine": "ordine_professionale",
+    "numero_iscrizione": "numero_iscrizione", "iscrizione": "numero_iscrizione", "note": "note",
 }  # fmt: skip
 
 
@@ -206,15 +195,24 @@ def pulisci_cf(valore: str | None) -> str | None:
     return re.sub(r"\s", "", valore).upper() or None
 
 
+def tipo_predefinito(dati: dict[str, Any]) -> str:
+    """impresa, salvo un codice fiscale di persona senza partita IVA (professionista)."""
+    cf = dati.get("codice_fiscale") or ""
+    return "professionista" if len(cf) == 16 and not dati.get("partita_iva") else "impresa"
+
+
 def valida_operatore(dati: dict[str, Any]) -> str | None:
-    """Motivo per cui i dati dell'operatore non vanno bene, None se vanno bene."""
-    if not (dati.get("ragione_sociale") or "").strip():
-        return "ragione sociale mancante"
+    """Motivo per cui i dati dell'operatore non vanno bene, None se vanno bene (vincoli CHECK
+    della tabella operatori: partita IVA di 11 cifre, tipo impresa/professionista/ente)."""
+    if not (dati.get("denominazione") or "").strip():
+        return "denominazione mancante"
     piva, cf = dati.get("partita_iva"), dati.get("codice_fiscale")
     if piva and not re.fullmatch(r"\d{11}", piva):
         return f"partita IVA non valida: {piva}"
     if cf and not re.fullmatch(r"[A-Z0-9]{16}|\d{11}", cf):
         return f"codice fiscale non valido: {cf}"
+    if dati.get("tipo") and dati["tipo"] not in TIPI_OPERATORE:
+        return f"tipo non valido: {dati['tipo']} ({', '.join(TIPI_OPERATORE)})"
     return None
 
 
@@ -232,12 +230,12 @@ def operatori_da_righe(righe: Iterable[dict[str, str]]) -> tuple[list[tuple[int,
             continue
         dati["partita_iva"] = pulisci_piva(dati.get("partita_iva"))
         dati["codice_fiscale"] = pulisci_cf(dati.get("codice_fiscale"))
-        if dati.get("provincia"):
-            dati["provincia"] = dati["provincia"].upper()[:5]
+        if dati.get("tipo"):
+            dati["tipo"] = dati["tipo"].strip().lower()
         motivo = valida_operatore(dati)
         if motivo is None:
             try:
-                dati = {k: converti(OperatoreEconomico, k, v) for k, v in dati.items()}
+                dati = {k: converti(Operatore, k, v) for k, v in dati.items()}
             except ValueError as e:
                 motivo = str(e)
         if motivo:
@@ -247,40 +245,45 @@ def operatori_da_righe(righe: Iterable[dict[str, str]]) -> tuple[list[tuple[int,
     return validi, scarti
 
 
-async def trova_operatore(db: AsyncSession, ente_id: str, dati: dict) -> OperatoreEconomico | None:
-    """Operatore già presente con la stessa partita IVA, o codice fiscale, o ragione sociale."""
-    base = select(OperatoreEconomico).where(OperatoreEconomico.ente_id == ente_id)
+async def trova_operatore(db: AsyncSession, dati: dict, escluso: int | None = None) -> Operatore | None:
+    """Operatore valido già presente con la stessa partita IVA, o codice fiscale, o denominazione."""
+    base = await scrittura.seleziona(db, Operatore)
+    if escluso is not None:
+        base = base.where(Operatore.id != escluso)
     for campo in ("partita_iva", "codice_fiscale"):
         if dati.get(campo):
-            trovato = await db.scalar(base.where(getattr(OperatoreEconomico, campo) == dati[campo]).limit(1))
+            trovato = (await db.scalars(base.where(getattr(Operatore, campo) == dati[campo]).limit(1))).first()
             if trovato is not None:
                 return trovato
-    if dati.get("ragione_sociale"):
-        return await db.scalar(base.where(
-            func.lower(OperatoreEconomico.ragione_sociale) == dati["ragione_sociale"].lower()).limit(1))  # fmt: skip
+    if dati.get("denominazione") and not (dati.get("partita_iva") or dati.get("codice_fiscale")):
+        return (await db.scalars(base.where(
+            func.lower(Operatore.denominazione) == dati["denominazione"].lower()).limit(1))).first()  # fmt: skip
     return None
 
 
-async def importa_operatori(db: AsyncSession, ente_id: str, righe: Iterable[dict[str, str]]) -> dict:
-    """Crea o aggiorna gli operatori delle righe (i campi vuoti non cancellano quelli presenti).
-    Non fa il commit. Esito: {creati, aggiornati, scartati: [{riga, motivo}]}."""
+async def importa_operatori(db: AsyncSession, utente: str | None, righe: Iterable[dict[str, str]]) -> dict:
+    """Crea o aggiorna gli operatori delle righe nella tabella di NocoBase (i campi vuoti non
+    cancellano quelli presenti). Non fa il commit. Esito: {creati, aggiornati, scartati}."""
     validi, scarti = operatori_da_righe(righe)
     creati = aggiornati = 0
     for _, dati in validi:
-        esistente = await trova_operatore(db, ente_id, dati)
+        esistente = await trova_operatore(db, dati)
         if esistente is None:
-            db.add(OperatoreEconomico(ente_id=ente_id, **dati))
+            dati.setdefault("tipo", None)
+            dati["tipo"] = dati["tipo"] or tipo_predefinito(dati)
+            await scrittura.inserisci(db, Operatore, utente, dati)
             creati += 1
         else:
             for k, v in dati.items():
-                if v is not None:
+                if v is not None and k != "tipo":
                     setattr(esistente, k, v)
+            scrittura.segna_modifica(esistente, utente)
             aggiornati += 1
         await db.flush()
     return {"creati": creati, "aggiornati": aggiornati, "scartati": scarti}
 
 
-def csv_operatori(operatori: Iterable[OperatoreEconomico]) -> bytes:
+def csv_operatori(operatori: Iterable[Operatore]) -> bytes:
     """CSV per Excel (UTF-8 con BOM, separatore ;) con le colonne di COLONNE_OPERATORI; senza
     operatori è il modello vuoto da compilare."""
     uscita = io.StringIO()
@@ -288,175 +291,12 @@ def csv_operatori(operatori: Iterable[OperatoreEconomico]) -> bytes:
     w.writerow(COLONNE_OPERATORI)
     for o in operatori:
         w.writerow(["" if getattr(o, c) is None else getattr(o, c) for c in COLONNE_OPERATORI])
-    return ("﻿" + uscita.getvalue()).encode("utf-8")
+    return ("\ufeff" + uscita.getvalue()).encode("utf-8")
 
 
 # --- Codice degli appalti ---------------------------------------------------------------------
 
 
-async def assegna_codice(db: AsyncSession, contratto: Contratto, forza: bool = False) -> None:
-    """Assegna al contratto il codice degli appalti vigente alla nascita (data di avvio del
-    procedimento, altrimenti di stipula). Un codice già assegnato non cambia, salvo [forza]."""
-    if contratto.codice_id is not None and not forza:
-        return
-    giorno = contratto.data_nascita or contratto.data_stipula
-    vigente = codice_vigente((await db.scalars(select(CodiceAppalti))).all(), giorno)
-    if vigente is not None:
-        contratto.codice_id = vigente.id
-
-
-# --- Importazione da NocoBase -----------------------------------------------------------------
-
-# entità della mappa YAML -> (modello, per ente, campi per riconoscere un riferimento per testo)
-ENTITA = {
-    "tipi_contratto": (TipoContratto, False, ("codice", "nome")),
-    "codici_appalti": (CodiceAppalti, False, ("ccnn", "denominazione")),
-    "tipi_ruolo": (TipoRuolo, False, ("codice", "nome")),
-    "classificazioni_intervento": (ClassificazioneIntervento, False, ("codice", "nome")),
-    "categorie": (CategoriaContratto, False, ("codice", "nome")),
-    "operatori": (OperatoreEconomico, True, ("partita_iva", "codice_fiscale", "ragione_sociale")),
-    "contratti": (Contratto, True, ("cig", "numero")),
-    "contratto_ruoli": (ContrattoRuolo, True, ()),
-    "ordini_lavoro": (OrdineLavoro, True, ()),
-}
-ORDINE_ENTITA = tuple(ENTITA)  # i riferimenti vengono prima di chi li usa
-
-
-class EsitoImportazione:
-    def __init__(self, entita: str):
-        self.entita = entita
-        self.creati = self.aggiornati = 0
-        self.scartati: list[dict] = []
-
-    def come_dict(self) -> dict:
-        return {"entita": self.entita, "creati": self.creati, "aggiornati": self.aggiornati, "scartati": self.scartati}
-
-
-async def risolvi_riferimento(db: AsyncSession, ente_id: str, entita: str, valore: str) -> Any:
-    """Id della riga di [entita] indicata da [valore]: id NocoBase, altrimenti uno dei campi di
-    riconoscimento (es. codice o nome; per gli operatori partita IVA, CF o ragione sociale)."""
-    if valore in (None, ""):
-        return None
-    modello, per_ente, campi = ENTITA[entita]
-    base = select(modello)
-    if per_ente:
-        base = base.where(modello.ente_id == ente_id)
-    valore = str(valore).strip()
-    trovato = await db.scalar(base.where(modello.nocobase_id == valore).limit(1))
-    for campo in campi:
-        if trovato is not None:
-            break
-        colonna = getattr(modello, campo)
-        trovato = await db.scalar(base.where(func.lower(colonna) == valore.lower()).limit(1))
-    if trovato is None:
-        raise ValueError(f"{entita} non trovato: {valore}")
-    return trovato.id
-
-
-class _RiferimentoSuSeStessa(ValueError):
-    """Riferimento a una riga della stessa entità non ancora importata (es. l'accordo quadro di
-    un contratto applicativo che viene dopo nel file): la riga si riprova alla fine."""
-
-
-def _mancanti(modello, dati: dict) -> list[str]:
-    """Campi obbligatori senza valore per creare una riga di [modello]."""
-    return [
-        c.name for c in modello.__table__.c
-        if not c.nullable and not c.primary_key and c.default is None and c.server_default is None
-        and c.name != "ente_id" and dati.get(c.name) in (None, "")
-    ]  # fmt: skip
-
-
-async def importa_entita(
-    db: AsyncSession, ente_id: str, entita: str, righe: Iterable[dict[str, str]], mappa: dict
-) -> EsitoImportazione:
-    """Importa le righe di un'esportazione NocoBase in [entita] secondo [mappa] (sezione della
-    mappa YAML): `id` colonna con l'id NocoBase, `colonne` {campo AURA: colonna NocoBase},
-    `riferimenti` {campo AURA: {entita, colonna}}, `predefiniti` {campo: valore},
-    `valori` {campo: {valore NocoBase: valore AURA}} per tradurre elenchi (es. la famiglia dei
-    tipi). Una riga sbagliata si scarta con il motivo, le altre si importano. Non fa il commit."""
-    modello, per_ente, _ = ENTITA[entita]
-    esito = EsitoImportazione(entita)
-    colonne = mappa.get("colonne") or {}
-    riferimenti = mappa.get("riferimenti") or {}
-    usate = {mappa.get("id"), *colonne.values(), *(r["colonna"] for r in riferimenti.values())}
-
-    async def importa_riga(riga: dict[str, str]) -> None:
-        dati: dict[str, Any] = {}
-        for campo, valore in (mappa.get("predefiniti") or {}).items():
-            dati[campo] = converti(modello, campo, valore)
-        traduzioni = mappa.get("valori") or {}
-        for campo, colonna in colonne.items():
-            valore = riga.get(colonna, "")
-            if campo in traduzioni and valore in traduzioni[campo]:
-                valore = traduzioni[campo][valore]
-            if entita == "operatori" and campo in ("partita_iva", "codice_fiscale"):
-                valore = (pulisci_piva if campo == "partita_iva" else pulisci_cf)(valore) or ""
-            if valore not in (None, "") or campo not in dati:
-                dati[campo] = converti(modello, campo, valore)
-        for campo, rif in riferimenti.items():
-            try:
-                dati[campo] = await risolvi_riferimento(db, ente_id, rif["entita"], riga.get(rif["colonna"], ""))
-            except ValueError as e:
-                raise (_RiferimentoSuSeStessa(str(e)) if rif["entita"] == entita else e) from None
-        if entita == "operatori":
-            motivo = valida_operatore({"ragione_sociale": "-", **{k: v for k, v in dati.items() if v}})
-            if motivo:
-                raise ValueError(motivo)
-        if entita == "tipi_contratto" and "macro" in dati and dati["macro"] not in MACRO_TIPI:
-            raise ValueError(f"famiglia del tipo non valida: {dati['macro']} (attese: {', '.join(MACRO_TIPI)})")
-        nocobase_id = (riga.get(mappa["id"]) or "").strip() if mappa.get("id") else ""
-        if nocobase_id:
-            dati["nocobase_id"] = nocobase_id
-        if "dati_extra" in modello.__table__.c:
-            extra = {k: v for k, v in riga.items() if k not in usate and v not in (None, "")}
-            if extra:
-                dati["dati_extra"] = extra
-        esistente = None
-        if nocobase_id:
-            q = select(modello).where(modello.nocobase_id == nocobase_id)
-            if per_ente:
-                q = q.where(modello.ente_id == ente_id)
-            esistente = await db.scalar(q.limit(1))
-        if esistente is None and entita == "operatori":
-            esistente = await trova_operatore(db, ente_id, dati)
-        if esistente is None and entita == "ordini_lavoro" and dati.get("contratto_id") and dati.get("numero"):
-            esistente = await db.scalar(select(OrdineLavoro).where(
-                OrdineLavoro.contratto_id == dati["contratto_id"], OrdineLavoro.numero == dati["numero"]))  # fmt: skip
-        if esistente is None and not per_ente:
-            chiave = "ccnn" if entita == "codici_appalti" else "codice"
-            if dati.get(chiave):
-                esistente = await db.scalar(select(modello).where(getattr(modello, chiave) == dati[chiave]).limit(1))
-        if esistente is None:
-            mancanti = _mancanti(modello, dati)
-            if mancanti:
-                raise ValueError(f"campi obbligatori mancanti: {', '.join(mancanti)}")
-            if per_ente:
-                dati["ente_id"] = ente_id
-            oggetto = modello(**dati)
-            db.add(oggetto)
-            esito.creati += 1
-        else:
-            oggetto = esistente
-            for k, v in dati.items():
-                if v is not None:
-                    setattr(oggetto, k, v)
-            esito.aggiornati += 1
-        if entita == "contratti":
-            await assegna_codice(db, oggetto)
-        await db.flush()
-
-    rinviate: list[tuple[int, dict]] = []
-    for n, riga in enumerate(righe, start=2):
-        try:
-            await importa_riga(riga)
-        except _RiferimentoSuSeStessa:
-            rinviate.append((n, riga))
-        except (ValueError, KeyError) as e:
-            esito.scartati.append({"riga": n, "motivo": str(e)})
-    for n, riga in rinviate:
-        try:
-            await importa_riga(riga)
-        except (ValueError, KeyError) as e:
-            esito.scartati.append({"riga": n, "motivo": str(e)})
-    return esito
+async def codice_alla_nascita(db: AsyncSession, giorno: date | None) -> CodiceAppalti | None:
+    """Il codice degli appalti (CCNN) vigente nel giorno di nascita del contratto."""
+    return codice_vigente((await db.scalars(select(CodiceAppalti))).all(), giorno)

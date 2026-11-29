@@ -1,24 +1,26 @@
-"""Area contratti di AURA (progettazione/aura_contratti.md).
+"""Area contratti di AURA (progettazione/aura_contratti.md e aura_nocobase.md).
 
-Voci del menu Contratti: tabelle di riferimento (tipi di contratto, codici degli appalti, tipi
-di ruolo, classificazione degli interventi, categorie), contratti e operatori economici.
+I contratti, gli operatori, i tipi di contratto, le classificazioni, i ruoli e gli interventi sono
+le tabelle REALI di NocoBase (database su datitec); nel database di AURA restano i codici degli
+appalti (CCNN), il CCNN assegnato a ogni contratto alla nascita (contratti_aura) e gli ordini di
+lavoro.
 
-- `/riferimenti`: tutte le tabelle di riferimento in una chiamata (menu a tendina dell'app);
-  `/tabelle/<tabella>`: elenco e modifica di una tabella di riferimento.
-- `/operatori`: elenco con ricerca libera (`?q=`), `/operatori/autocompleta?q=` per il campo
-  con autocompletamento, importazione da CSV (`POST /operatori/importa`) ed esportazione in
-  CSV (`GET /operatori/csv`; `?modello=1` o tabella vuota: il modello con le sole intestazioni).
-- `/contratti`: elenco filtrato per anno, classificazione, categoria, operatore, famiglia del
-  tipo (affidamenti, accordi quadro, contratti applicativi, incarichi), tipo, accordo quadro;
-  scheda singola con le schede annidate: contratti applicativi di un accordo quadro, ordini di
-  lavoro di affidamenti e contratti applicativi, ruoli (per un incarico professionale: i ruoli
-  che l'incarico copre sui contratti). Il codice degli appalti si assegna alla creazione,
-  secondo la data di nascita. `/contratti/<id>/dati-atto`: i dati con cui Atti → Crea atto si
-  preimposta.
+- `/riferimenti`: tipi di contratto, classificazioni, categorie (lettera del codice AAXNN), fasi,
+  tipi di ruolo, codici degli appalti, famiglie (per menu a tendina e filtri dell'app);
+  `/tabelle/<tabella>`: elenco; si modificano solo i codici degli appalti (gli altri vocabolari
+  sono di NocoBase e di Bitrix24).
+- `/operatori`: tabella operatori di NocoBase, ricerca libera, autocompletamento, importazione da
+  CSV ed esportazione (anche il modello vuoto). Nessun operatore si cancella: si chiude.
+- `/contratti`: filtri anno, classificazione, categoria, operatore, famiglia (Affidamenti,
+  Accordi quadro, Contratti applicativi, Servizi professionali), tipo, accordo quadro, fase, RUP;
+  scheda con le schede annidate: applicativi di un accordo quadro, ordini di lavoro (AURA),
+  interventi e ruoli (specchi di Bitrix24, sola lettura), storico (trigger di NocoBase).
+  Regole: codice, anno, categoria, progressivo e sigla fissi dalla creazione (il codice lo
+  assegna il trigger), fase e classificazione decise da Bitrix24 (sola lettura), RUP scelto
+  dalla tabella rup, nessuna cancellazione (valido_al). `/contratti/<id>/dati-atto`: i dati
+  con cui Atti → Crea atto si preimposta.
 
-Permessi: voce `contratti` della matrice dei gruppi (`mostra` per leggere, `usa` per
-modificare) con `auth.gruppi.richiede_voce` dell'agente amministrazione; finché non c'è basta
-essere autenticati.
+Permessi: voce `contratti` della matrice dei gruppi (`mostra` per leggere, `usa` per modificare).
 """
 
 from __future__ import annotations
@@ -28,36 +30,56 @@ from decimal import Decimal
 from http import HTTPStatus
 from typing import Any
 
-from flask import Blueprint, request
-from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, or_, select
-
 from common.contratti import (
+    ETICHETTE_MACRO,
     MACRO_ACCORDO_QUADRO,
     MACRO_AFFIDAMENTO,
     MACRO_APPLICATIVO,
-    MACRO_INCARICO,
+    MACRO_SERVIZIO,
     MACRO_TIPI,
     SCHEDE_ANNIDATE,
+    SIGLA_ACCORDO_QUADRO,
+    SIGLA_APPLICATIVO,
+    condizione_famiglia,
+    famiglia,
 )
 from common.contratti import importazione as imp
-from common.contratti.modelli import (
-    CategoriaContratto,
-    ClassificazioneIntervento,
-    CodiceAppalti,
+from common.contratti.modelli import CodiceAppalti, ContrattoAura, OrdineLavoro
+from common.nocobase import scrittura
+from common.nocobase.db import colonne_presenti, ha_colonna, messaggio_errore
+from common.nocobase.modelli import (
+    CATEGORIE_CONTRATTO,
+    FASI_CONTRATTO,
+    FASI_SERVIZI_PROFESSIONALI,
+    Classificazione,
     Contratto,
-    ContrattoRuolo,
-    OperatoreEconomico,
-    OrdineLavoro,
+    ContrattoStorico,
+    Intervento,
+    Operatore,
+    Ruolo,
+    Rup,
     TipoContratto,
-    TipoRuolo,
 )
-from deps import audit, autenticato, db, ente_id, utente
+from flask import Blueprint, request
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import func, or_, select
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.orm import load_only
+
+from deps import (
+    audit,
+    autenticato,
+    db,
+    db_nocobase,
+    ente_id,
+    richiede_ente_nocobase,
+    utente,
+)
 from web import ErroreApi, allegato, corpo, file_caricato, nessun_contenuto
 
 try:  # matrice dei permessi per voce del menu (agente amministrazione)
     from auth.gruppi import richiede_voce as _richiede_voce
-except ImportError:  # TODO: togliere quando auth/gruppi.py è unito
+except ImportError:  # pragma: no cover - modulo sempre presente dopo l'unione delle aree
     _richiede_voce = None
 
 bp = Blueprint("contratti", __name__, url_prefix="/api/v1/contratti")
@@ -78,7 +100,7 @@ def protetto(livello: str):
 
 
 lettura = protetto("mostra")
-scrittura = protetto("usa")
+scrittura_ = protetto("usa")
 
 
 def _non_trovato(cosa: str) -> ErroreApi:
@@ -93,52 +115,137 @@ def _data(v: date | None) -> str | None:
     return v.isoformat() if v else None
 
 
+def _nb():
+    """Sessione di NocoBase, solo per l'ente a cui appartengono i dati."""
+    richiede_ente_nocobase()
+    return db_nocobase()
+
+
+def _chi() -> str:
+    return utente().username
+
+
+async def _salva(*sessioni) -> None:
+    try:
+        for s in dict.fromkeys(sessioni):
+            await s.commit()
+    except DBAPIError as e:
+        for s in dict.fromkeys(sessioni):
+            await s.rollback()
+        testo = messaggio_errore(e)
+        stato = HTTPStatus.CONFLICT if "già usato" in testo else HTTPStatus.UNPROCESSABLE_ENTITY
+        raise ErroreApi(stato, f"Il database di NocoBase ha rifiutato la modifica: {testo}") from e
+
+
+def _intero(nome: str, *alias: str) -> int | None:
+    for n in (nome, *alias):
+        valore = (request.args.get(n) or "").strip()
+        if valore:
+            try:
+                return int(valore)
+            except ValueError as e:
+                raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Parametro {n} non valido") from e
+    return None
+
+
 # --- Tabelle di riferimento --------------------------------------------------------------------
 
-TABELLE = {
-    "tipi": TipoContratto,
-    "codici": CodiceAppalti,
-    "tipi-ruolo": TipoRuolo,
-    "classificazioni": ClassificazioneIntervento,
-    "categorie": CategoriaContratto,
-}
-# colonne del contratto (o del ruolo) che usano una voce: non si cancella una voce in uso
-_USI = {
-    "tipi": [Contratto.tipo_id],
-    "codici": [Contratto.codice_id],
-    "tipi-ruolo": [ContrattoRuolo.tipo_ruolo_id],
-    "classificazioni": [Contratto.classificazione_id],
-    "categorie": [Contratto.categoria_id],
-}
+
+def _vista_codice(x: CodiceAppalti) -> dict:
+    return {
+        "id": x.id, "ccnn": x.ccnn, "denominazione": x.denominazione,
+        "riferimento_normativo": x.riferimento_normativo, "urn_normattiva": x.urn_normattiva,
+        "vigenza_inizio": _data(x.vigenza_inizio), "vigenza_fine": _data(x.vigenza_fine), "note": x.note,
+    }  # fmt: skip
 
 
-def _vista_riferimento(x) -> dict:
-    if isinstance(x, CodiceAppalti):
-        return {
-            "id": x.id, "ccnn": x.ccnn, "denominazione": x.denominazione,
-            "riferimento_normativo": x.riferimento_normativo, "urn_normattiva": x.urn_normattiva,
-            "vigenza_inizio": _data(x.vigenza_inizio), "vigenza_fine": _data(x.vigenza_fine), "note": x.note,
-        }  # fmt: skip
-    vista = {"id": x.id, "codice": x.codice, "nome": x.nome, "descrizione": x.descrizione,
-             "ordine": x.ordine, "attivo": x.attivo}  # fmt: skip
-    if isinstance(x, TipoContratto):
-        vista["macro"] = x.macro
-    return vista
+def _vista_tipo(t: TipoContratto) -> dict:
+    macro = {SIGLA_ACCORDO_QUADRO: MACRO_ACCORDO_QUADRO, SIGLA_APPLICATIVO: MACRO_APPLICATIVO}.get(t.sigla, MACRO_AFFIDAMENTO)
+    return {"id": t.id, "sigla": t.sigla, "denominazione": t.denominazione, "codice": t.sigla, "nome": t.denominazione,
+            "macro": macro, "attivo": t.valido_al is None}  # fmt: skip
 
 
-async def _elenco_riferimento(modello) -> list:
-    ordine = (modello.ccnn,) if modello is CodiceAppalti else (modello.ordine, modello.nome)
-    return list(await db().scalars(select(modello).order_by(*ordine)))
+def _vista_classificazione(c: Classificazione) -> dict:
+    return {"id": c.id, "sigla": c.sigla, "denominazione": c.denominazione, "codice": c.sigla,
+            "nome": c.denominazione, "criterio": c.criterio, "ordine": c.ordine, "attivo": c.valido_al is None}  # fmt: skip
 
 
-class RiferimentoIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    codice: str | None = Field(None, max_length=50)
-    nome: str | None = Field(None, min_length=1, max_length=255)
-    descrizione: str | None = None
-    ordine: int | None = None
-    attivo: bool | None = None
-    macro: str | None = None  # solo tipi di contratto
+def _categorie() -> list[dict]:
+    return [{"id": k, "codice": k, "nome": v} for k, v in CATEGORIE_CONTRATTO.items()]
+
+
+async def _tipi(anche_chiusi: bool = False) -> list[TipoContratto]:
+    s = _nb()
+    q = (await scrittura.seleziona(s, TipoContratto, anche_chiusi=anche_chiusi)).order_by(TipoContratto.sigla)
+    return list((await s.scalars(q)).all())
+
+
+async def _classificazioni(anche_chiusi: bool = False) -> list[Classificazione]:
+    s = _nb()
+    q = await scrittura.seleziona(s, Classificazione, anche_chiusi=anche_chiusi)
+    return list((await s.scalars(q.order_by(Classificazione.ordine, Classificazione.sigla))).all())
+
+
+async def _tipi_ruolo() -> list[str]:
+    s = _nb()
+    righe = await s.scalars(select(Ruolo.tipo_ruolo).distinct().where(Ruolo.tipo_ruolo.is_not(None)).order_by(Ruolo.tipo_ruolo))
+    return [r for r in righe if r]
+
+
+async def _codici() -> list[CodiceAppalti]:
+    return list(await db().scalars(select(CodiceAppalti).order_by(CodiceAppalti.ccnn)))
+
+
+async def _rup(solo_attivi: bool = True) -> list[Rup]:
+    s = _nb()
+    colonne = await colonne_presenti(s, Rup)
+    q = select(Rup).options(load_only(*[getattr(Rup, c) for c in colonne], raiseload=True)).order_by(Rup.nome)
+    if solo_attivi:
+        q = q.where(or_(Rup.attivo.is_(None), Rup.attivo.is_(True)))
+    return list((await s.scalars(q)).all())
+
+
+def _vista_rup(r: Rup, colonne: set[str]) -> dict:
+    return {"id": r.id, "nome": r.nome, "email": r.email, "attivo": r.attivo,
+            "nome_firma": r.nome_firma if "nome_firma" in colonne else None}  # fmt: skip
+
+
+@bp.get("/riferimenti")
+@lettura
+async def riferimenti():
+    """Vocabolari per i menu a tendina e i filtri dell'app."""
+    colonne_rup = set(await colonne_presenti(_nb(), Rup))
+    return {
+        "tipi": [_vista_tipo(x) for x in await _tipi()],
+        "classificazioni": [_vista_classificazione(x) for x in await _classificazioni()],
+        "categorie": _categorie(),
+        "fasi": list(FASI_CONTRATTO),
+        "fasi_servizi_professionali": list(FASI_SERVIZI_PROFESSIONALI),
+        "tipi_ruolo": await _tipi_ruolo(),
+        "codici": [_vista_codice(x) for x in await _codici()],
+        "rup": [_vista_rup(r, colonne_rup) for r in await _rup()],
+        "famiglie": list(MACRO_TIPI),
+        "etichette_famiglie": ETICHETTE_MACRO,
+    }
+
+
+_TABELLE = ("tipi", "codici", "tipi-ruolo", "classificazioni", "categorie")
+
+
+@bp.get("/tabelle/<tabella>")
+@lettura
+async def elenco_tabella(tabella: str):
+    if tabella == "tipi":
+        return {"voci": [_vista_tipo(x) for x in await _tipi(anche_chiusi=True)], "sola_lettura": True}
+    if tabella == "classificazioni":
+        return {"voci": [_vista_classificazione(x) for x in await _classificazioni(anche_chiusi=True)], "sola_lettura": True}
+    if tabella == "tipi-ruolo":
+        return {"voci": [{"id": i, "nome": t} for i, t in enumerate(await _tipi_ruolo(), 1)], "sola_lettura": True}
+    if tabella == "categorie":
+        return {"voci": _categorie(), "sola_lettura": True}
+    if tabella == "codici":
+        return {"voci": [_vista_codice(x) for x in await _codici()], "sola_lettura": False}
+    raise _non_trovato("Tabella")
 
 
 class CodiceIn(BaseModel):
@@ -152,108 +259,69 @@ class CodiceIn(BaseModel):
     note: str | None = None
 
 
-def _modello_tabella(tabella: str):
-    modello = TABELLE.get(tabella)
-    if modello is None:
+def _solo_codici(tabella: str) -> None:
+    if tabella not in _TABELLE:
         raise _non_trovato("Tabella")
-    return modello
+    if tabella != "codici":
+        raise ErroreApi(HTTPStatus.CONFLICT, "Vocabolario di NocoBase (e di Bitrix24): si modifica in NocoBase")
 
 
-def _dati_riferimento(modello, nuovo: bool) -> dict:
-    schema = CodiceIn if modello is CodiceAppalti else RiferimentoIn
-    dati = corpo(schema).model_dump(exclude_unset=True)
-    if modello is TipoContratto:
-        if "macro" in dati and dati["macro"] not in MACRO_TIPI:
-            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Famiglia non valida: {', '.join(MACRO_TIPI)}")
-        if nuovo and not dati.get("macro"):
-            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indicare la famiglia del tipo di contratto")
-    elif "macro" in dati:
-        dati.pop("macro")
-    obbligatorio = "ccnn" if modello is CodiceAppalti else "nome"
-    if nuovo and not dati.get(obbligatorio):
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Campo obbligatorio: {obbligatorio}")
-    if modello is CodiceAppalti and nuovo and not dati.get("denominazione"):
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Campo obbligatorio: denominazione")
-    return dati
-
-
-async def _chiave_libera(modello, dati: dict, escluso: int | None = None) -> None:
-    campo = "ccnn" if modello is CodiceAppalti else "codice"
-    if not dati.get(campo):
+async def _ccnn_libero(ccnn: str | None, escluso: int | None = None) -> None:
+    if not ccnn:
         return
-    q = select(modello.id).where(getattr(modello, campo) == dati[campo])
+    q = select(CodiceAppalti.id).where(CodiceAppalti.ccnn == ccnn)
     if escluso is not None:
-        q = q.where(modello.id != escluso)
+        q = q.where(CodiceAppalti.id != escluso)
     if await db().scalar(q.limit(1)) is not None:
-        raise ErroreApi(HTTPStatus.CONFLICT, f"Esiste già una voce con {campo} {dati[campo]}")
-
-
-@bp.get("/riferimenti")
-@lettura
-async def riferimenti():
-    """Tutte le tabelle di riferimento, per i menu a tendina e i filtri dell'app."""
-    return {
-        "tipi": [_vista_riferimento(x) for x in await _elenco_riferimento(TipoContratto)],
-        "codici": [_vista_riferimento(x) for x in await _elenco_riferimento(CodiceAppalti)],
-        "tipi_ruolo": [_vista_riferimento(x) for x in await _elenco_riferimento(TipoRuolo)],
-        "classificazioni": [_vista_riferimento(x) for x in await _elenco_riferimento(ClassificazioneIntervento)],
-        "categorie": [_vista_riferimento(x) for x in await _elenco_riferimento(CategoriaContratto)],
-        "famiglie": list(MACRO_TIPI),
-    }
-
-
-@bp.get("/tabelle/<tabella>")
-@lettura
-async def elenco_tabella(tabella: str):
-    modello = _modello_tabella(tabella)
-    return {"voci": [_vista_riferimento(x) for x in await _elenco_riferimento(modello)]}
+        raise ErroreApi(HTTPStatus.CONFLICT, f"Esiste già una voce con ccnn {ccnn}")
 
 
 @bp.post("/tabelle/<tabella>")
-@scrittura
+@scrittura_
 async def nuova_voce(tabella: str):
-    modello = _modello_tabella(tabella)
-    dati = _dati_riferimento(modello, nuovo=True)
-    await _chiave_libera(modello, dati)
-    voce = modello(**dati)
+    _solo_codici(tabella)
+    dati = corpo(CodiceIn).model_dump(exclude_unset=True)
+    if not dati.get("ccnn") or not dati.get("denominazione"):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Campi obbligatori: ccnn e denominazione")
+    await _ccnn_libero(dati["ccnn"])
+    voce = CodiceAppalti(**dati)
     sessione = db()
     sessione.add(voce)
     await sessione.flush()
-    audit(sessione, utente(), f"contratti.{tabella}", str(voce.id), "CREA")
+    audit(sessione, utente(), "contratti.codici", str(voce.id), "CREA")
     await sessione.commit()
-    return _vista_riferimento(voce), HTTPStatus.CREATED
+    return _vista_codice(voce), HTTPStatus.CREATED
 
 
 @bp.put("/tabelle/<tabella>/<int:voce_id>")
-@scrittura
+@scrittura_
 async def modifica_voce(tabella: str, voce_id: int):
-    modello = _modello_tabella(tabella)
+    _solo_codici(tabella)
     sessione = db()
-    voce = await sessione.get(modello, voce_id)
+    voce = await sessione.get(CodiceAppalti, voce_id)
     if voce is None:
         raise _non_trovato("Voce")
-    dati = _dati_riferimento(modello, nuovo=False)
-    await _chiave_libera(modello, dati, escluso=voce_id)
+    dati = corpo(CodiceIn).model_dump(exclude_unset=True)
+    await _ccnn_libero(dati.get("ccnn"), escluso=voce_id)
     for k, v in dati.items():
         setattr(voce, k, v)
-    audit(sessione, utente(), f"contratti.{tabella}", str(voce.id), "MODIFICA", {"campi": sorted(dati)})
+    audit(sessione, utente(), "contratti.codici", str(voce.id), "MODIFICA", {"campi": sorted(dati)})
     await sessione.commit()
-    return _vista_riferimento(voce)
+    return _vista_codice(voce)
 
 
 @bp.delete("/tabelle/<tabella>/<int:voce_id>")
-@scrittura
+@scrittura_
 async def elimina_voce(tabella: str, voce_id: int):
-    modello = _modello_tabella(tabella)
+    _solo_codici(tabella)
     sessione = db()
-    voce = await sessione.get(modello, voce_id)
+    voce = await sessione.get(CodiceAppalti, voce_id)
     if voce is None:
         raise _non_trovato("Voce")
-    for colonna in _USI[tabella]:
-        if await sessione.scalar(select(func.count()).where(colonna == voce_id)):
-            raise ErroreApi(HTTPStatus.CONFLICT, "Voce in uso: disattivala invece di eliminarla")
+    if await sessione.scalar(select(func.count()).select_from(ContrattoAura).where(ContrattoAura.codice_appalti_id == voce_id)):
+        raise ErroreApi(HTTPStatus.CONFLICT, "Codice assegnato a dei contratti: non si può eliminare")
     await sessione.delete(voce)
-    audit(sessione, utente(), f"contratti.{tabella}", str(voce_id), "ELIMINA")
+    audit(sessione, utente(), "contratti.codici", str(voce_id), "ELIMINA")
     await sessione.commit()
     return nessun_contenuto()
 
@@ -261,48 +329,47 @@ async def elimina_voce(tabella: str, voce_id: int):
 # --- Operatori economici -----------------------------------------------------------------------
 
 
-def _vista_operatore(o: OperatoreEconomico) -> dict:
+def _vista_operatore(o: Operatore) -> dict:
     return {
-        "id": o.id, **{c: getattr(o, c) for c in imp.COLONNE_OPERATORI},
-        "dati_extra": o.dati_extra or None,
-    }
+        "id": o.id, **{c: getattr(o, c) for c in imp.COLONNE_OPERATORI}, "uuid": o.uuid,
+        "bitrix_company_id": o.bitrix_company_id, "bitrix_contact_id": o.bitrix_contact_id,
+        "origine": o.origine, "valido_al": _data(o.valido_al),
+        "ragione_sociale": o.denominazione,  # nome della versione precedente dell'app
+    }  # fmt: skip
 
 
 class OperatoreIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    ragione_sociale: str | None = Field(None, max_length=255)
-    codice_fiscale: str | None = Field(None, max_length=20)
+    denominazione: str | None = Field(None, max_length=200)
+    tipo: str | None = Field(None, max_length=20)
     partita_iva: str | None = Field(None, max_length=15)
-    forma_giuridica: str | None = Field(None, max_length=100)
-    indirizzo: str | None = Field(None, max_length=255)
-    cap: str | None = Field(None, max_length=10)
-    comune: str | None = Field(None, max_length=100)
-    provincia: str | None = Field(None, max_length=5)
-    pec: str | None = Field(None, max_length=255)
-    email: str | None = Field(None, max_length=255)
-    telefono: str | None = Field(None, max_length=50)
-    referente: str | None = Field(None, max_length=255)
+    codice_fiscale: str | None = Field(None, max_length=20)
+    pec: str | None = Field(None, max_length=150)
+    indirizzo: str | None = Field(None, max_length=200)
+    localita: str | None = Field(None, max_length=100)
+    ordine_professionale: str | None = Field(None, max_length=100)
+    numero_iscrizione: str | None = Field(None, max_length=30)
     note: str | None = None
 
 
 def _filtro_testo(q: str):
     simile = f"%{q.lower()}%"
     return or_(
-        func.lower(OperatoreEconomico.ragione_sociale).like(simile),
-        func.lower(OperatoreEconomico.partita_iva).like(simile),
-        func.lower(OperatoreEconomico.codice_fiscale).like(simile),
-        func.lower(OperatoreEconomico.comune).like(simile),
+        func.lower(Operatore.denominazione).like(simile),
+        func.lower(Operatore.partita_iva).like(simile),
+        func.lower(Operatore.codice_fiscale).like(simile),
+        func.lower(Operatore.localita).like(simile),
     )
 
 
-async def _operatore(operatore_id: str) -> OperatoreEconomico:
-    o = await db().get(OperatoreEconomico, operatore_id)
-    if o is None or o.ente_id != ente_id():
+async def _operatore(operatore_id: int) -> Operatore:
+    o = await scrittura.leggi(_nb(), Operatore, operatore_id)
+    if o is None:
         raise _non_trovato("Operatore")
     return o
 
 
-def _dati_operatore(nuovo: bool, attuale: OperatoreEconomico | None = None) -> dict:
+def _dati_operatore(attuale: Operatore | None = None) -> dict:
     dati = corpo(OperatoreIn).model_dump(exclude_unset=True)
     for k, v in list(dati.items()):
         if isinstance(v, str):
@@ -311,6 +378,8 @@ def _dati_operatore(nuovo: bool, attuale: OperatoreEconomico | None = None) -> d
         dati["partita_iva"] = imp.pulisci_piva(dati["partita_iva"])
     if "codice_fiscale" in dati:
         dati["codice_fiscale"] = imp.pulisci_cf(dati["codice_fiscale"])
+    if dati.get("tipo"):
+        dati["tipo"] = dati["tipo"].lower()
     completi = {**({c: getattr(attuale, c) for c in imp.COLONNE_OPERATORI} if attuale else {}), **dati}
     motivo = imp.valida_operatore(completi)
     if motivo:
@@ -321,20 +390,17 @@ def _dati_operatore(nuovo: bool, attuale: OperatoreEconomico | None = None) -> d
 @bp.get("/operatori")
 @lettura
 async def elenco_operatori():
-    """Operatori dell'ente in ordine di ragione sociale; `q` cerca in ragione sociale, partita
-    IVA, codice fiscale e comune; `limit` (massimo 5000) e `offset` per le pagine."""
+    """Operatori validi in ordine di denominazione; `q` cerca in denominazione, partita IVA,
+    codice fiscale e località; `limit` (massimo 5000) e `offset` per le pagine."""
     q = (request.args.get("q") or "").strip()
     limite = min(max(int(request.args.get("limit", 1000) or 1000), 1), 5000)
     scarto = max(int(request.args.get("offset", 0) or 0), 0)
-    filtro = [OperatoreEconomico.ente_id == ente_id()]
+    s = _nb()
+    base = await scrittura.seleziona(s, Operatore)
     if q:
-        filtro.append(_filtro_testo(q))
-    sessione = db()
-    totale = await sessione.scalar(select(func.count()).select_from(OperatoreEconomico).where(*filtro))
-    righe = await sessione.scalars(
-        select(OperatoreEconomico).where(*filtro)
-        .order_by(OperatoreEconomico.ragione_sociale, OperatoreEconomico.id).limit(limite).offset(scarto)
-    )  # fmt: skip
+        base = base.where(_filtro_testo(q))
+    totale = await scrittura.conta(s, base)
+    righe = await s.scalars(base.order_by(Operatore.denominazione, Operatore.id).limit(limite).offset(scarto))
     return {"operatori": [_vista_operatore(o) for o in righe], "totale": totale}
 
 
@@ -342,20 +408,17 @@ async def elenco_operatori():
 @lettura
 async def autocompleta_operatori():
     """Suggerimenti per il campo di ricerca libera: al massimo 20 operatori, prima quelli la
-    cui ragione sociale inizia con il testo."""
+    cui denominazione inizia con il testo."""
     q = (request.args.get("q") or "").strip()
     if not q:
         return {"operatori": []}
-    inizia = func.lower(OperatoreEconomico.ragione_sociale).like(f"{q.lower()}%")
-    righe = await db().execute(
-        select(OperatoreEconomico.id, OperatoreEconomico.ragione_sociale, OperatoreEconomico.partita_iva,
-               OperatoreEconomico.codice_fiscale, OperatoreEconomico.comune)
-        .where(OperatoreEconomico.ente_id == ente_id(), _filtro_testo(q))
-        .order_by(inizia.desc(), OperatoreEconomico.ragione_sociale).limit(20)
-    )  # fmt: skip
+    s = _nb()
+    inizia = func.lower(Operatore.denominazione).like(f"{q.lower()}%")
+    base = (await scrittura.seleziona(s, Operatore)).where(_filtro_testo(q))
+    righe = await s.scalars(base.order_by(inizia.desc(), Operatore.denominazione).limit(20))
     return {"operatori": [
-        {"id": r.id, "ragione_sociale": r.ragione_sociale, "partita_iva": r.partita_iva,
-         "codice_fiscale": r.codice_fiscale, "comune": r.comune} for r in righe
+        {"id": o.id, "denominazione": o.denominazione, "ragione_sociale": o.denominazione, "partita_iva": o.partita_iva,
+         "codice_fiscale": o.codice_fiscale, "localita": o.localita, "comune": o.localita} for o in righe
     ]}  # fmt: skip
 
 
@@ -367,19 +430,18 @@ async def esporta_operatori():
     if request.args.get("modello") in ("1", "true", "si"):
         operatori = []
     else:
-        operatori = list(await db().scalars(
-            select(OperatoreEconomico).where(OperatoreEconomico.ente_id == ente_id())
-            .order_by(OperatoreEconomico.ragione_sociale)))  # fmt: skip
+        s = _nb()
+        operatori = list(await s.scalars((await scrittura.seleziona(s, Operatore)).order_by(Operatore.denominazione)))
     nome = "operatori.csv" if operatori else "modello_operatori.csv"
     return allegato(imp.csv_operatori(operatori), "text/csv; charset=utf-8", nome)
 
 
 @bp.post("/operatori/importa")
-@scrittura
+@scrittura_
 async def importa_operatori():
-    """Importa gli operatori da un CSV (campo "file"; separatore ; , o tab; anche xlsx): crea
-    i nuovi e aggiorna quelli riconosciuti da partita IVA, codice fiscale o ragione sociale.
-    Le righe sbagliate si scartano con il motivo."""
+    """Importa gli operatori da un CSV (campo "file"; separatore ; , o tab; anche xlsx) nella
+    tabella di NocoBase: crea i nuovi e aggiorna quelli riconosciuti da partita IVA, codice
+    fiscale o denominazione. Le righe sbagliate si scartano con il motivo."""
     file = file_caricato()
     nome = file.filename or "operatori.csv"
     if not nome.lower().endswith((".csv", ".txt", ".xlsx")):
@@ -389,230 +451,262 @@ async def importa_operatori():
         raise ErroreApi(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "File troppo grande (massimo 10 MB)")
     try:
         righe = imp.leggi_tabella(contenuto, nome)
-    except Exception as e:  # noqa: BLE001 - file illeggibile, qualunque sia il motivo
+    except Exception as e:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"File non leggibile: {e}") from e
-    sessione = db()
-    esito = await imp.importa_operatori(sessione, ente_id(), righe)
-    audit(sessione, utente(), "contratti.operatori", "-", "IMPORTA",
+    s = _nb()
+    try:
+        esito = await imp.importa_operatori(s, _chi(), righe)
+    except DBAPIError as e:
+        await s.rollback()
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato gli operatori: {messaggio_errore(e)}") from e
+    audit(db(), utente(), "contratti.operatori", "-", "IMPORTA",
           {"file": nome, "creati": esito["creati"], "aggiornati": esito["aggiornati"], "scartati": len(esito["scartati"])})  # fmt: skip
-    await sessione.commit()
+    await _salva(s, db())
     return esito
 
 
-@bp.get("/operatori/<operatore_id>")
+async def _contratti_dell_operatore(operatore_id: int) -> int:
+    s = _nb()
+    q = (await scrittura.seleziona(s, Contratto)).where(Contratto.operatore_id == operatore_id)
+    return await scrittura.conta(s, q)
+
+
+@bp.get("/operatori/<int:operatore_id>")
 @lettura
-async def leggi_operatore(operatore_id: str):
+async def leggi_operatore(operatore_id: int):
     o = await _operatore(operatore_id)
     vista = _vista_operatore(o)
-    vista["contratti"] = await db().scalar(
-        select(func.count()).select_from(Contratto).where(Contratto.operatore_id == o.id))  # fmt: skip
+    vista["contratti"] = await _contratti_dell_operatore(o.id)
     return vista
 
 
 @bp.post("/operatori")
-@scrittura
+@scrittura_
 async def nuovo_operatore():
-    dati = _dati_operatore(nuovo=True)
-    sessione = db()
-    if await imp.trova_operatore(sessione, ente_id(), {k: dati.get(k) for k in ("partita_iva", "codice_fiscale")}):
+    dati = _dati_operatore()
+    s = _nb()
+    if await imp.trova_operatore(s, {k: dati.get(k) for k in ("partita_iva", "codice_fiscale")}):
         raise ErroreApi(HTTPStatus.CONFLICT, "Esiste già un operatore con questa partita IVA o codice fiscale")
-    o = OperatoreEconomico(ente_id=ente_id(), **dati)
-    sessione.add(o)
-    await sessione.flush()
-    audit(sessione, utente(), "contratti.operatori", o.id, "CREA")
-    await sessione.commit()
-    return _vista_operatore(o), HTTPStatus.CREATED
+    dati["tipo"] = dati.get("tipo") or imp.tipo_predefinito(dati)
+    nuovo_id = await scrittura.inserisci(s, Operatore, _chi(), dati)
+    audit(db(), utente(), "contratti.operatori", str(nuovo_id), "CREA")
+    await _salva(s, db())
+    return _vista_operatore(await _operatore(nuovo_id)), HTTPStatus.CREATED
 
 
-@bp.put("/operatori/<operatore_id>")
-@scrittura
-async def modifica_operatore(operatore_id: str):
+@bp.put("/operatori/<int:operatore_id>")
+@scrittura_
+async def modifica_operatore(operatore_id: int):
     o = await _operatore(operatore_id)
-    dati = _dati_operatore(nuovo=False, attuale=o)
+    dati = _dati_operatore(attuale=o)
+    s = _nb()
+    if (dati.get("partita_iva") or dati.get("codice_fiscale")) and await imp.trova_operatore(
+            s, {k: dati.get(k) for k in ("partita_iva", "codice_fiscale")}, escluso=o.id):  # fmt: skip
+        raise ErroreApi(HTTPStatus.CONFLICT, "Esiste già un operatore con questa partita IVA o codice fiscale")
     for k, v in dati.items():
         setattr(o, k, v)
-    sessione = db()
-    audit(sessione, utente(), "contratti.operatori", o.id, "MODIFICA", {"campi": sorted(dati)})
-    await sessione.commit()
-    return _vista_operatore(o)
+    scrittura.segna_modifica(o, _chi())
+    audit(db(), utente(), "contratti.operatori", str(o.id), "MODIFICA", {"campi": sorted(dati)})
+    await _salva(s, db())
+    return _vista_operatore(await _operatore(operatore_id))
 
 
-@bp.delete("/operatori/<operatore_id>")
-@scrittura
-async def elimina_operatore(operatore_id: str):
+@bp.delete("/operatori/<int:operatore_id>")
+@scrittura_
+async def elimina_operatore(operatore_id: int):
+    """L'operatore non si cancella: si chiude la validità (valido_al), se non ha contratti."""
     o = await _operatore(operatore_id)
-    sessione = db()
-    if await sessione.scalar(select(func.count()).select_from(Contratto).where(Contratto.operatore_id == o.id)):
-        raise ErroreApi(HTTPStatus.CONFLICT, "L'operatore ha dei contratti: non si può eliminare")
-    await sessione.delete(o)
-    audit(sessione, utente(), "contratti.operatori", operatore_id, "ELIMINA")
-    await sessione.commit()
+    if await _contratti_dell_operatore(o.id):
+        raise ErroreApi(HTTPStatus.CONFLICT, "L'operatore ha dei contratti: non si può chiudere")
+    scrittura.chiudi(o, _chi())
+    audit(db(), utente(), "contratti.operatori", str(operatore_id), "CHIUDE")
+    await _salva(_nb(), db())
     return nessun_contenuto()
 
 
 # --- Contratti ---------------------------------------------------------------------------------
 
-_CAMPI_CONTRATTO = (
-    "tipo_id", "parent_id", "codice_id", "categoria_id", "classificazione_id", "operatore_id", "sede_id",
-    "anno", "numero", "cig", "cup", "oggetto", "importo_base", "importo_aggiudicato", "oneri_sicurezza",
-    "importo_contrattuale", "data_nascita", "data_stipula", "data_inizio", "data_fine", "stato", "note",
-)  # fmt: skip
+# colonne che AURA non scrive mai (trigger, Bitrix24, sistema) e il motivo
+_NON_MODIFICABILI = {
+    "codice": "il codice lo assegna il database alla creazione e non si cambia",
+    "progressivo": "il progressivo lo assegna il database alla creazione",
+    "stato": "la fase la decide Bitrix24 (copie notturne, D94)",
+    "classificazione_id": "la classificazione la decide Bitrix24 (D98)",
+    "codice_appalti_id_nocobase": "campo del servizio di documenti di NocoBase",
+}
+_FISSI = ("anno", "categoria", "sigla_operatore")
 
 
 class ContrattoIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    tipo_id: int | None = None
-    parent_id: str | None = None
-    codice_id: int | None = None
-    categoria_id: int | None = None
-    classificazione_id: int | None = None
-    operatore_id: str | None = None
-    sede_id: str | None = Field(None, max_length=36)
-    anno: int | None = Field(None, ge=1990, le=2100)
-    numero: str | None = Field(None, max_length=50)
-    cig: str | None = Field(None, max_length=20)
-    cup: str | None = Field(None, max_length=20)
-    oggetto: str | None = None
-    importo_base: Decimal | None = None
-    importo_aggiudicato: Decimal | None = None
-    oneri_sicurezza: Decimal | None = None
-    importo_contrattuale: Decimal | None = None
-    data_nascita: date | None = None
-    data_stipula: date | None = None
+    # fissi dalla creazione (solo in POST)
+    anno: int | None = Field(None, ge=2000, le=2099)
+    categoria: str | None = Field(None, min_length=1, max_length=1)
+    sigla_operatore: str | None = Field(None, pattern=r"^[A-Z]{2,4}$")
+    codice: str | None = Field(None, max_length=6)  # solo utenze (AAU + MT, BT, GN, GC, AA)
+    # modificabili
+    oggetto_breve: str | None = Field(None, min_length=1, max_length=40)
+    titolo: str | None = Field(None, min_length=1, max_length=255)
+    tipo_contratto_id: int | None = None
+    padre_id: int | None = None
+    operatore_id: int | None = None
+    cig: str | None = Field(None, max_length=10)
+    cup: str | None = Field(None, max_length=15)
+    importo: Decimal | None = None
+    determina_numero: str | None = Field(None, max_length=30)
+    determina_data: date | None = None
     data_inizio: date | None = None
     data_fine: date | None = None
-    stato: str | None = Field(None, max_length=30)
+    rup_email: str | None = Field(None, max_length=255)
+    percorso_cartella: str | None = Field(None, max_length=400)
+    data_avvio_procedura: date | None = None
     note: str | None = None
+    # dati di AURA (contratti_aura)
+    codice_appalti_id: int | None = None
+    data_nascita: date | None = None
+    # campi che non si scrivono: si accettano per dare un messaggio chiaro
+    stato: str | None = None
+    classificazione_id: int | None = None
+    progressivo: int | None = None
+
+
+_CAMPI_AURA = ("codice_appalti_id", "data_nascita")
 
 
 class _Nomi:
-    """Nomi delle voci di riferimento e degli operatori, letti una volta per richiesta."""
+    """Nomi dei vocabolari, degli operatori, dei RUP e dati AURA, letti una volta per richiesta."""
 
     def __init__(self):
         self.tipi: dict[int, TipoContratto] = {}
+        self.classificazioni: dict[int, Classificazione] = {}
+        self.operatori: dict[int, str] = {}
+        self.rup: dict[str, Rup] = {}
         self.codici: dict[int, CodiceAppalti] = {}
-        self.categorie: dict[int, str] = {}
-        self.classificazioni: dict[int, str] = {}
-        self.operatori: dict[str, str] = {}
+        self.aura: dict[int, ContrattoAura] = {}
+        self.colonne: set[str] = set()
+        self.colonne_rup: set[str] = set()
 
     @classmethod
     async def carica(cls, contratti: list[Contratto]) -> _Nomi:
         n = cls()
-        sessione = db()
-        n.tipi = {t.id: t for t in await sessione.scalars(select(TipoContratto))}
-        n.codici = {c.id: c for c in await sessione.scalars(select(CodiceAppalti))}
-        n.categorie = {c.id: c.nome for c in await sessione.scalars(select(CategoriaContratto))}
-        n.classificazioni = {c.id: c.nome for c in await sessione.scalars(select(ClassificazioneIntervento))}
+        s = _nb()
+        n.colonne = set(await colonne_presenti(s, Contratto))
+        n.colonne_rup = set(await colonne_presenti(s, Rup))
+        n.tipi = {t.id: t for t in await _tipi(anche_chiusi=True)}
+        n.classificazioni = {c.id: c for c in await _classificazioni(anche_chiusi=True)}
         ids = {c.operatore_id for c in contratti if c.operatore_id}
         if ids:
-            righe = await sessione.execute(
-                select(OperatoreEconomico.id, OperatoreEconomico.ragione_sociale).where(OperatoreEconomico.id.in_(ids)))  # fmt: skip
-            n.operatori = {r[0]: r[1] for r in righe}
+            q = (await scrittura.seleziona(s, Operatore, anche_chiusi=True)).where(Operatore.id.in_(ids))
+            n.operatori = {o.id: o.denominazione for o in await s.scalars(q)}
+        n.rup = {(r.email or "").lower(): r for r in await _rup(solo_attivi=False)}
+        n.codici = {c.id: c for c in await _codici()}
+        if contratti:
+            q = select(ContrattoAura).where(ContrattoAura.ente_id == ente_id(),
+                                            ContrattoAura.contratto_id.in_([c.id for c in contratti]))  # fmt: skip
+            n.aura = {a.contratto_id: a for a in await db().scalars(q)}
         return n
 
 
 def _vista_contratto(c: Contratto, nomi: _Nomi) -> dict:
-    tipo = nomi.tipi.get(c.tipo_id)
-    codice = nomi.codici.get(c.codice_id) if c.codice_id else None
-    return {
-        "id": c.id,
-        "tipo_id": c.tipo_id,
-        "tipo": tipo.nome if tipo else None,
-        "macro": tipo.macro if tipo else None,
-        "parent_id": c.parent_id,
-        "codice_id": c.codice_id,
-        "ccnn": codice.ccnn if codice else None,
-        "codice": codice.denominazione if codice else None,
-        "categoria_id": c.categoria_id,
-        "categoria": nomi.categorie.get(c.categoria_id),
-        "classificazione_id": c.classificazione_id,
-        "classificazione": nomi.classificazioni.get(c.classificazione_id),
-        "operatore_id": c.operatore_id,
+    tipo = nomi.tipi.get(c.tipo_contratto_id) if c.tipo_contratto_id else None
+    macro = famiglia(c.categoria, tipo.sigla if tipo else None, c.padre_id)
+    classificazione_id = c.classificazione_id if "classificazione_id" in nomi.colonne else None
+    classificazione = nomi.classificazioni.get(classificazione_id) if classificazione_id else None
+    rup = nomi.rup.get((c.rup_email or "").lower()) if c.rup_email else None
+    aura = nomi.aura.get(c.id)
+    codice = nomi.codici.get(aura.codice_appalti_id) if aura and aura.codice_appalti_id else None
+    vista = {col: (_num(v) if isinstance(v := getattr(c, col), Decimal) else _data(v) if isinstance(v, date) else v)
+             for col in nomi.colonne}  # fmt: skip
+    vista.update({
+        "tipo": tipo.denominazione if tipo else None,
+        "tipo_sigla": tipo.sigla if tipo else None,
+        "macro": macro,
+        "famiglia": ETICHETTE_MACRO[macro],
+        "categoria_nome": CATEGORIE_CONTRATTO.get(c.categoria),
+        "classificazione": classificazione.denominazione if classificazione else None,
         "operatore": nomi.operatori.get(c.operatore_id),
-        "sede_id": c.sede_id,
-        "anno": c.anno,
-        "numero": c.numero,
-        "cig": c.cig,
-        "cup": c.cup,
-        "oggetto": c.oggetto,
-        "importo_base": _num(c.importo_base),
-        "importo_aggiudicato": _num(c.importo_aggiudicato),
-        "oneri_sicurezza": _num(c.oneri_sicurezza),
-        "importo_contrattuale": _num(c.importo_contrattuale),
-        "data_nascita": _data(c.data_nascita),
-        "data_stipula": _data(c.data_stipula),
-        "data_inizio": _data(c.data_inizio),
-        "data_fine": _data(c.data_fine),
-        "stato": c.stato,
-        "note": c.note,
-        "dati_extra": c.dati_extra or None,
-        "schede": list(SCHEDE_ANNIDATE.get(tipo.macro, ())) if tipo else [],
-    }
+        "rup": rup.nome if rup else None,
+        "rup_nome_firma": (rup.nome_firma if rup and "nome_firma" in nomi.colonne_rup else None) or (rup.nome if rup else None),
+        "codice_appalti_aura_id": aura.codice_appalti_id if aura else None,
+        "ccnn": codice.ccnn if codice else None,
+        "codice_appalti": codice.denominazione if codice else None,
+        "data_nascita": _data(aura.data_nascita) if aura else None,
+        "schede": list(SCHEDE_ANNIDATE.get(macro, ())),
+        # nomi della versione precedente dell'app
+        "oggetto": c.titolo, "parent_id": c.padre_id, "tipo_id": c.tipo_contratto_id,
+        "importo_contrattuale": _num(c.importo),
+    })  # fmt: skip
+    return vista
 
 
-async def _contratto(contratto_id: str) -> Contratto:
-    c = await db().get(Contratto, contratto_id)
-    if c is None or c.ente_id != ente_id():
+async def _contratto(contratto_id: int) -> Contratto:
+    c = await scrittura.leggi(_nb(), Contratto, contratto_id)
+    if c is None:
         raise _non_trovato("Contratto")
     return c
 
 
-async def _macro(c: Contratto) -> str | None:
-    tipo = await db().get(TipoContratto, c.tipo_id)
-    return tipo.macro if tipo else None
+async def _macro(c: Contratto) -> str:
+    tipo = await scrittura.leggi(_nb(), TipoContratto, c.tipo_contratto_id) if c.tipo_contratto_id else None
+    return famiglia(c.categoria, tipo.sigla if tipo else None, c.padre_id)
 
 
-def _intero(nome: str) -> int | None:
-    valore = (request.args.get(nome) or "").strip()
-    if not valore:
-        return None
-    try:
-        return int(valore)
-    except ValueError as e:
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Parametro {nome} non valido") from e
+async def _ids_tipo(sigla: str) -> list[int]:
+    return [t.id for t in await _tipi(anche_chiusi=True) if t.sigla == sigla]
 
 
-def _filtri_contratti() -> list:
-    filtro: list[Any] = [Contratto.ente_id == ente_id()]
-    for nome, colonna in (("anno", Contratto.anno), ("classificazione_id", Contratto.classificazione_id),
-                          ("categoria_id", Contratto.categoria_id), ("tipo_id", Contratto.tipo_id)):  # fmt: skip
-        valore = _intero(nome)
+async def _query_contratti():
+    s = _nb()
+    q = await scrittura.seleziona(s, Contratto, anche_chiusi=request.args.get("storico") in ("1", "true", "si"))
+    for nome, colonna, alias in (("anno", Contratto.anno, ()), ("operatore_id", Contratto.operatore_id, ()),
+                                 ("tipo_contratto_id", Contratto.tipo_contratto_id, ("tipo_id",)),
+                                 ("padre_id", Contratto.padre_id, ("parent_id",))):  # fmt: skip
+        valore = _intero(nome, *alias)
         if valore is not None:
-            filtro.append(colonna == valore)
-    for nome, colonna in (("operatore_id", Contratto.operatore_id), ("parent_id", Contratto.parent_id),
-                          ("sede_id", Contratto.sede_id)):  # fmt: skip
+            q = q.where(colonna == valore)
+    classificazione = _intero("classificazione_id")
+    if classificazione is not None:
+        if not await ha_colonna(s, Contratto, "classificazione_id"):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La classificazione dei contratti non c'è ancora in NocoBase")
+        q = q.where(Contratto.classificazione_id == classificazione)
+    categoria = (request.args.get("categoria") or request.args.get("categoria_id") or "").strip().upper()
+    if categoria:
+        lettere = categoria.split("|")
+        if any(x not in CATEGORIE_CONTRATTO for x in lettere):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Categoria non valida: {', '.join(CATEGORIE_CONTRATTO)}")
+        q = q.where(Contratto.categoria.in_(lettere))
+    for nome, colonna in (("stato", Contratto.stato), ("rup_email", Contratto.rup_email)):
         valore = (request.args.get(nome) or "").strip()
         if valore:
-            filtro.append(colonna == valore)
+            q = q.where(colonna == valore)
     macro = (request.args.get("macro") or "").strip()
     if macro:
         if macro not in MACRO_TIPI:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Famiglia non valida: {', '.join(MACRO_TIPI)}")
-        filtro.append(Contratto.tipo_id.in_(select(TipoContratto.id).where(TipoContratto.macro == macro)))
-    q = (request.args.get("q") or "").strip().lower()
-    if q:
-        simile = f"%{q}%"
-        filtro.append(or_(func.lower(Contratto.oggetto).like(simile), func.lower(Contratto.cig).like(simile),
-                          func.lower(Contratto.cup).like(simile), func.lower(Contratto.numero).like(simile)))  # fmt: skip
-    return filtro
+        q = q.where(condizione_famiglia(macro, await _ids_tipo(SIGLA_ACCORDO_QUADRO), await _ids_tipo(SIGLA_APPLICATIVO)))
+    testo = (request.args.get("q") or "").strip().lower()
+    if testo:
+        simile = f"%{testo}%"
+        q = q.where(or_(*[func.lower(c).like(simile) for c in (Contratto.titolo, Contratto.oggetto_breve, Contratto.codice,
+                                                                Contratto.cig, Contratto.cup, Contratto.determina_numero)]))  # fmt: skip
+    return q
 
 
 @bp.get("/contratti")
 @lettura
 async def elenco_contratti():
-    """Contratti filtrati per `anno`, `classificazione_id`, `categoria_id`, `operatore_id`,
-    `macro` (famiglia: sottovoce Affidamenti, Accordi quadro...), `tipo_id`, `parent_id`
-    (applicativi di un accordo quadro), `sede_id`, `q` (oggetto, CIG, CUP, numero); dal più
+    """Contratti filtrati per `anno`, `classificazione_id`, `categoria` (lettere, anche più d'una
+    con "|"), `operatore_id`, `macro` (famiglia), `tipo_contratto_id`, `padre_id`, `stato` (fase),
+    `rup_email`, `q` (titolo, codice, CIG, CUP, determina), `storico=1` (anche i chiusi); dal più
     recente. `limit` (massimo 5000) e `offset` per le pagine."""
-    filtro = _filtri_contratti()
+    q = await _query_contratti()
     limite = min(max(_intero("limit") or 1000, 1), 5000)
     scarto = max(_intero("offset") or 0, 0)
-    sessione = db()
-    totale = await sessione.scalar(select(func.count()).select_from(Contratto).where(*filtro))
-    contratti = list(await sessione.scalars(
-        select(Contratto).where(*filtro)
-        .order_by(Contratto.anno.desc(), Contratto.created_at.desc(), Contratto.id).limit(limite).offset(scarto)
-    ))  # fmt: skip
+    s = _nb()
+    totale = await scrittura.conta(s, q)
+    contratti = list(await s.scalars(
+        q.order_by(Contratto.anno.desc(), Contratto.categoria, Contratto.progressivo.desc(), Contratto.id.desc())
+        .limit(limite).offset(scarto)))  # fmt: skip
     nomi = await _Nomi.carica(contratti)
     return {"contratti": [_vista_contratto(c, nomi) for c in contratti], "totale": totale}
 
@@ -621,171 +715,295 @@ async def elenco_contratti():
 @lettura
 async def anni_contratti():
     """Gli anni che hanno contratti, dal più recente (filtro per anno)."""
-    anni = await db().scalars(
-        select(Contratto.anno).distinct().where(Contratto.ente_id == ente_id(), Contratto.anno.is_not(None))
-        .order_by(Contratto.anno.desc())
-    )  # fmt: skip
+    s = _nb()
+    anni = await s.scalars(select(Contratto.anno).distinct().where(Contratto.valido_al.is_(None)).order_by(Contratto.anno.desc()))
     return {"anni": list(anni)}
 
 
 async def _valida_contratto(dati: dict, attuale: Contratto | None = None) -> None:
-    """Riferimenti esistenti e coerenti: tipo, voci, operatore dell'ente; l'accordo quadro di
-    un contratto applicativo deve essere un accordo quadro dell'ente."""
-    sessione = db()
-    completi = {**({k: getattr(attuale, k) for k in _CAMPI_CONTRATTO} if attuale else {}), **dati}
-    if not completi.get("tipo_id"):
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indicare il tipo di contratto")
-    if not (completi.get("oggetto") or "").strip():
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indicare l'oggetto del contratto")
-    tipo = await sessione.get(TipoContratto, completi["tipo_id"])
-    if tipo is None:
+    """Campi scrivibili e riferimenti esistenti (tipo, operatore, accordo quadro, RUP)."""
+    s = _nb()
+    for campo, motivo in _NON_MODIFICABILI.items():
+        if campo in dati:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"«{campo}» non si modifica da AURA: {motivo}")
+    if attuale is not None:
+        for campo in (*_FISSI, "codice"):
+            if campo in dati and dati[campo] != getattr(attuale, campo):
+                raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                                "Codice, anno, categoria, progressivo e sigla del contratto sono fissi dalla creazione")  # fmt: skip
+            dati.pop(campo, None)
+    if "data_avvio_procedura" in dati and not await ha_colonna(s, Contratto, "data_avvio_procedura"):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La data di avvio della procedura non c'è in questo NocoBase")
+    if dati.get("tipo_contratto_id") is not None and await scrittura.leggi(s, TipoContratto, dati["tipo_contratto_id"]) is None:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Tipo di contratto inesistente")
-    for campo, modello, cosa in (("codice_id", CodiceAppalti, "Codice degli appalti"),
-                                 ("categoria_id", CategoriaContratto, "Categoria"),
-                                 ("classificazione_id", ClassificazioneIntervento, "Classificazione")):  # fmt: skip
-        if dati.get(campo) is not None and await sessione.get(modello, dati[campo]) is None:
-            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"{cosa} inesistente")
-    if dati.get("operatore_id"):
-        o = await sessione.get(OperatoreEconomico, dati["operatore_id"])
-        if o is None or o.ente_id != ente_id():
+    if dati.get("operatore_id") is not None:
+        o = await scrittura.leggi(s, Operatore, dati["operatore_id"], anche_chiusi=False)
+        if o is None:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Operatore inesistente")
-    if completi.get("parent_id"):
-        if tipo.macro != MACRO_APPLICATIVO:
-            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Solo un contratto applicativo ha un accordo quadro")
-        padre = await sessione.get(Contratto, completi["parent_id"])
-        if padre is None or padre.ente_id != ente_id() or await _macro(padre) != MACRO_ACCORDO_QUADRO:
+    if dati.get("rup_email"):
+        email = dati["rup_email"].strip().lower()
+        if email not in {(r.email or "").lower() for r in await _rup(solo_attivi=False)}:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "RUP non presente nella tabella RUP: sceglierlo dall'elenco")
+        dati["rup_email"] = next(r.email for r in await _rup(solo_attivi=False) if (r.email or "").lower() == email)
+    if dati.get("padre_id") is not None:
+        padre = await scrittura.leggi(s, Contratto, dati["padre_id"])
+        if padre is None or await _macro(padre) != MACRO_ACCORDO_QUADRO:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "L'accordo quadro indicato non esiste")
         if attuale is not None and padre.id == attuale.id:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Un contratto non può essere padre di se stesso")
+    if dati.get("codice_appalti_id") is not None and await db().get(CodiceAppalti, dati["codice_appalti_id"]) is None:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Codice degli appalti inesistente")
 
 
-def _anno_da_date(dati: dict) -> None:
-    if dati.get("anno") is None:
-        giorno = dati.get("data_nascita") or dati.get("data_stipula")
-        if giorno is not None:
-            dati["anno"] = giorno.year
+async def _aggiorna_aura(c: Contratto, dati_aura: dict, *, nascita_predefinita: date | None = None) -> None:
+    """Dati di AURA del contratto: il CCNN si assegna alla nascita e resta, salvo cambio esplicito."""
+    q = select(ContrattoAura).where(ContrattoAura.ente_id == ente_id(), ContrattoAura.contratto_id == c.id)
+    a = await db().scalar(q)
+    if a is None:
+        a = ContrattoAura(ente_id=ente_id(), contratto_id=c.id, contratto_uuid=c.uuid)
+        db().add(a)
+    for k, v in dati_aura.items():
+        setattr(a, k, v)
+    if a.data_nascita is None:
+        a.data_nascita = nascita_predefinita
+    if a.codice_appalti_id is None:
+        vigente = await imp.codice_alla_nascita(db(), a.data_nascita)
+        a.codice_appalti_id = vigente.id if vigente else None
 
 
-@bp.get("/contratti/<contratto_id>")
+def _nascita(c: Contratto, colonne: set[str]) -> date | None:
+    """Data di nascita (avvio del procedimento) se AURA non ne ha una: avvio della procedura,
+    determina, inizio."""
+    avvio = c.data_avvio_procedura if "data_avvio_procedura" in colonne else None
+    return avvio or c.determina_data or c.data_inizio
+
+
+@bp.get("/contratti/<int:contratto_id>")
 @lettura
-async def leggi_contratto(contratto_id: str):
+async def leggi_contratto(contratto_id: int):
     c = await _contratto(contratto_id)
-    nomi = await _Nomi.carica([c])
+    padre = await scrittura.leggi(_nb(), Contratto, c.padre_id) if c.padre_id else None
+    nomi = await _Nomi.carica([c] + ([padre] if padre else []))
     vista = _vista_contratto(c, nomi)
-    if c.parent_id:
-        padre = await db().get(Contratto, c.parent_id)
-        vista["parent"] = {"id": padre.id, "oggetto": padre.oggetto, "cig": padre.cig} if padre else None
+    vista["padre"] = vista["parent"] = (
+        {"id": padre.id, "codice": padre.codice, "titolo": padre.titolo, "oggetto": padre.titolo, "cig": padre.cig}
+        if padre else None
+    )  # fmt: skip
     return vista
 
 
 @bp.post("/contratti")
-@scrittura
+@scrittura_
 async def nuovo_contratto():
-    """Nuovo contratto (nell'app il pulsante "Aggiungi contratto" è per ora disattivato). Il
-    codice degli appalti, se non indicato, è quello vigente alla data di nascita (o di
-    stipula); l'anno, se non indicato, quello di quella data."""
+    """Nuovo contratto nella tabella di NocoBase: anno, categoria, sigla, oggetto breve e titolo;
+    il codice AAXNN e il progressivo li assegna il trigger (le utenze vanno con il codice). Il
+    codice degli appalti (AURA), se non indicato, è quello vigente alla nascita."""
     dati = corpo(ContrattoIn).model_dump(exclude_unset=True)
+    for campo in ("anno", "categoria", "oggetto_breve", "titolo"):
+        if not dati.get(campo):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Campo obbligatorio: {campo}")
+    dati["categoria"] = dati["categoria"].upper()
+    if dati["categoria"] not in CATEGORIE_CONTRATTO:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Categoria non valida: {', '.join(CATEGORIE_CONTRATTO)}")
+    if dati.get("codice") and dati["categoria"] != "U":
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Il codice lo assegna il database (si scrive solo per le utenze)")
+    if dati["categoria"] == "U" and not dati.get("codice"):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Utenze: il codice (AAU seguito da MT, BT, GN, GC o AA) va scritto")
+    codice = dati.pop("codice", None)
     await _valida_contratto(dati)
-    _anno_da_date(dati)
-    sessione = db()
-    c = Contratto(ente_id=ente_id(), **dati)
-    await imp.assegna_codice(sessione, c)
-    sessione.add(c)
-    await sessione.flush()
-    audit(sessione, utente(), "contratti.contratti", c.id, "CREA")
-    await sessione.commit()
+    dati_aura = {k: dati.pop(k) for k in _CAMPI_AURA if k in dati}
+    if codice:
+        dati["codice"] = codice
+    dati.setdefault("sigla_operatore", "XX")
+    s = _nb()
+    try:
+        nuovo_id = await scrittura.inserisci(s, Contratto, _chi(), dati)
+    except DBAPIError as e:
+        await s.rollback()
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato il contratto: {messaggio_errore(e)}") from e
+    c = await _contratto(nuovo_id)
+    await scrittura.ricarica(s, c)
+    await _aggiorna_aura(c, dati_aura, nascita_predefinita=_nascita(c, set(await colonne_presenti(s, Contratto))))
+    audit(db(), utente(), "contratti.contratti", str(c.id), "CREA", {"codice": c.codice})
+    await _salva(s, db())
     return _vista_contratto(c, await _Nomi.carica([c])), HTTPStatus.CREATED
 
 
-@bp.put("/contratti/<contratto_id>")
-@scrittura
-async def modifica_contratto(contratto_id: str):
-    """Modifica i campi inviati. Il codice degli appalti assegnato alla nascita non cambia
-    con la data: si cambia solo indicandolo (`codice_id`)."""
+@bp.put("/contratti/<int:contratto_id>")
+@scrittura_
+async def modifica_contratto(contratto_id: int):
+    """Modifica i campi inviati (modificato_da = utente AURA: lo storico di NocoBase lo registra).
+    Il codice degli appalti assegnato alla nascita non cambia con le date: si cambia solo
+    indicandolo (`codice_appalti_id`)."""
     c = await _contratto(contratto_id)
     dati = corpo(ContrattoIn).model_dump(exclude_unset=True)
     await _valida_contratto(dati, attuale=c)
+    dati_aura = {k: dati.pop(k) for k in _CAMPI_AURA if k in dati}
     for k, v in dati.items():
         setattr(c, k, v)
-    sessione = db()
-    await imp.assegna_codice(sessione, c)  # solo se ancora senza codice
-    audit(sessione, utente(), "contratti.contratti", c.id, "MODIFICA", {"campi": sorted(dati)})
-    await sessione.commit()
+    s = _nb()
+    if dati:
+        scrittura.segna_modifica(c, _chi())
+    try:
+        await s.flush()
+    except DBAPIError as e:
+        await s.rollback()
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato la modifica: {messaggio_errore(e)}") from e
+    await _aggiorna_aura(c, dati_aura, nascita_predefinita=_nascita(c, set(await colonne_presenti(s, Contratto))))
+    audit(db(), utente(), "contratti.contratti", str(c.id), "MODIFICA", {"campi": sorted([*dati, *dati_aura])})
+    await _salva(s, db())
+    c = await _contratto(contratto_id)
+    await scrittura.ricarica(s, c)
     return _vista_contratto(c, await _Nomi.carica([c]))
 
 
-@bp.delete("/contratti/<contratto_id>")
-@scrittura
-async def elimina_contratto(contratto_id: str):
-    """Elimina il contratto con ordini di lavoro e ruoli; non se ha contratti applicativi."""
+@bp.delete("/contratti/<int:contratto_id>")
+@scrittura_
+async def elimina_contratto(contratto_id: int):
+    """Il contratto non si cancella: si chiude la validità (valido_al, registrato nello storico);
+    non se è un accordo quadro con contratti applicativi validi."""
     c = await _contratto(contratto_id)
-    sessione = db()
-    if await sessione.scalar(select(func.count()).select_from(Contratto).where(Contratto.parent_id == c.id)):
-        raise ErroreApi(HTTPStatus.CONFLICT, "L'accordo quadro ha contratti applicativi: eliminali prima")
-    for modello, colonna in ((OrdineLavoro, OrdineLavoro.contratto_id), (ContrattoRuolo, ContrattoRuolo.contratto_id)):
-        for riga in await sessione.scalars(select(modello).where(colonna == c.id)):
-            await sessione.delete(riga)
-    for ruolo in await sessione.scalars(select(ContrattoRuolo).where(ContrattoRuolo.incarico_id == c.id)):
-        ruolo.incarico_id = None
-    await sessione.delete(c)
-    audit(sessione, utente(), "contratti.contratti", contratto_id, "ELIMINA", {"oggetto": c.oggetto[:200]})
-    await sessione.commit()
+    s = _nb()
+    figli = (await scrittura.seleziona(s, Contratto)).where(Contratto.padre_id == c.id)
+    if await scrittura.conta(s, figli):
+        raise ErroreApi(HTTPStatus.CONFLICT, "L'accordo quadro ha contratti applicativi validi: chiudili prima")
+    scrittura.chiudi(c, _chi())
+    audit(db(), utente(), "contratti.contratti", str(contratto_id), "CHIUDE", {"codice": c.codice})
+    await _salva(s, db())
     return nessun_contenuto()
 
 
-@bp.get("/contratti/<contratto_id>/applicativi")
+@bp.get("/contratti/<int:contratto_id>/applicativi")
 @lettura
-async def applicativi(contratto_id: str):
+async def applicativi(contratto_id: int):
     """Contratti applicativi di un accordo quadro (scheda annidata)."""
     c = await _contratto(contratto_id)
     if await _macro(c) != MACRO_ACCORDO_QUADRO:
         raise ErroreApi(HTTPStatus.CONFLICT, "Solo un accordo quadro ha contratti applicativi")
-    figli = list(await db().scalars(
-        select(Contratto).where(Contratto.parent_id == c.id).order_by(Contratto.data_stipula, Contratto.created_at)))  # fmt: skip
+    s = _nb()
+    q = (await scrittura.seleziona(s, Contratto)).where(Contratto.padre_id == c.id)
+    figli = list(await s.scalars(q.order_by(Contratto.anno, Contratto.codice)))
     nomi = await _Nomi.carica(figli)
     return {"contratti": [_vista_contratto(x, nomi) for x in figli]}
 
 
-@bp.get("/contratti/<contratto_id>/dati-atto")
+@bp.get("/contratti/<int:contratto_id>/interventi")
 @lettura
-async def dati_atto(contratto_id: str):
-    """I dati del contratto per preimpostare Atti → Crea atto: il CCNN del codice degli appalti
-    (sceglie i modelli di atto), oggetto, CIG, CUP, operatore, importi, ruoli e, per un
-    contratto applicativo, l'accordo quadro."""
+async def interventi(contratto_id: int):
+    """Interventi di Bitrix24 collegati al contratto (specchio in sola lettura)."""
     c = await _contratto(contratto_id)
-    sessione = db()
+    s = _nb()
+    q = (await scrittura.seleziona(s, Intervento)).where(Intervento.contratto_id == c.id)
+    return {"interventi": [
+        {"id": i.id, "codice": i.codice, "titolo": i.titolo, "categoria": i.categoria, "stato": i.stato,
+         "sede_id": i.sede_id, "classificazione_id": i.classificazione_id, "data_inizio": _data(i.data_inizio),
+         "data_fine": _data(i.data_fine), "importo": _num(i.importo), "ordine_di_lavoro": i.ordine_di_lavoro,
+         "rup_nome": i.rup_nome}
+        for i in await s.scalars(q.order_by(Intervento.codice))
+    ]}  # fmt: skip
+
+
+@bp.get("/contratti/<int:contratto_id>/storico")
+@lettura
+async def storico(contratto_id: int):
+    """Storico delle modifiche (scritto dal trigger trg_contratti_storico_upd di NocoBase)."""
+    c = await _contratto(contratto_id)
+    s = _nb()
+    q = (await scrittura.seleziona(s, ContrattoStorico, anche_chiusi=True)).where(ContrattoStorico.contratto_id == c.id)
+    return {"storico": [
+        {"id": x.id, "campo": x.campo, "prima": x.valore_prima, "dopo": x.valore_dopo, "utente": x.modificato_da_utente,
+         "il": x.creato_il.isoformat(timespec="seconds") if x.creato_il else None}
+        for x in await s.scalars(q.order_by(ContrattoStorico.id.desc()).limit(500))
+    ]}  # fmt: skip
+
+
+async def _vista_ruoli(ruoli: list[Ruolo], v8: bool) -> list[dict]:
+    s = _nb()
+    ids = {x for r in ruoli for x in (r.contratto_id, r.contratto_servito_id if v8 else None) if x}
+    brevi = {}
+    if ids:
+        q = (await scrittura.seleziona(s, Contratto, anche_chiusi=True)).where(Contratto.id.in_(ids))
+        brevi = {x.id: {"id": x.id, "codice": x.codice, "titolo": x.titolo, "oggetto": x.titolo, "cig": x.cig}
+                 for x in await s.scalars(q)}  # fmt: skip
+    return [{
+        "id": r.id, "titolo": r.titolo, "ruolo": r.tipo_ruolo, "nome_ruolo": r.tipo_ruolo, "tipo_ruolo": r.tipo_ruolo,
+        "contratto_id": r.contratto_id, "contratto": brevi.get(r.contratto_id),
+        "contratto_servito_id": r.contratto_servito_id if v8 else None,
+        "contratto_servito": brevi.get(r.contratto_servito_id) if v8 else None,
+        "collega": r.collega_nome if v8 else None, "stato": r.stato,
+        "data_inizio": _data(r.data_inizio), "data_fine": _data(r.data_fine), "compenso": _num(r.compenso),
+    } for r in ruoli]  # fmt: skip
+
+
+@bp.get("/contratti/<int:contratto_id>/ruoli")
+@lettura
+async def elenco_ruoli(contratto_id: int):
+    """Ruoli (specchio di Bitrix24, sola lettura, D87): `ruoli` = chi serve questo contratto
+    (contratto_servito_id, dalla v8); per un servizio professionale `ruoli_mappati` = i ruoli
+    che il professionista copre con questo contratto sui contratti serviti."""
+    c = await _contratto(contratto_id)
+    s = _nb()
+    v8 = await ha_colonna(s, Ruolo, "contratto_servito_id")
+    base = await scrittura.seleziona(s, Ruolo)
+    risposta: dict[str, Any] = {"v8": v8, "sola_lettura": True}
+    if v8:
+        serviti = list(await s.scalars(base.where(Ruolo.contratto_servito_id == c.id).order_by(Ruolo.id)))
+        risposta["ruoli"] = await _vista_ruoli(serviti, v8)
+    else:
+        risposta["ruoli"] = []
+        risposta["avviso"] = "Il contratto servito dai ruoli arriva con la migrazione v8 di NocoBase"
+    if await _macro(c) == MACRO_SERVIZIO:
+        mappati = list(await s.scalars(base.where(Ruolo.contratto_id == c.id).order_by(Ruolo.id)))
+        risposta["ruoli_mappati"] = await _vista_ruoli(mappati, v8)
+    return risposta
+
+
+@bp.get("/contratti/<int:contratto_id>/dati-atto")
+@lettura
+async def dati_atto(contratto_id: int):
+    """I dati del contratto per preimpostare Atti → Crea atto: il CCNN del codice degli appalti
+    (sceglie i modelli di atto), codice AAXNN, titolo, CIG, CUP, operatore, importo, RUP, ruoli e,
+    per un contratto applicativo, l'accordo quadro."""
+    c = await _contratto(contratto_id)
+    s = _nb()
+    padre = await scrittura.leggi(s, Contratto, c.padre_id) if c.padre_id else None
     nomi = await _Nomi.carica([c])
     vista = _vista_contratto(c, nomi)
-    operatore = await sessione.get(OperatoreEconomico, c.operatore_id) if c.operatore_id else None
-    padre = await sessione.get(Contratto, c.parent_id) if c.parent_id else None
-    tipi_ruolo = {t.id: t for t in await sessione.scalars(select(TipoRuolo))}
-    ruoli = await sessione.scalars(select(ContrattoRuolo).where(ContrattoRuolo.contratto_id == c.id))
+    operatore = await scrittura.leggi(s, Operatore, c.operatore_id) if c.operatore_id else None
+    if vista["ccnn"] is None:  # contratto mai aperto in AURA: il codice vigente alla nascita
+        vigente = await imp.codice_alla_nascita(db(), _nascita(c, nomi.colonne))
+        vista["ccnn"], vista["codice_appalti"] = (vigente.ccnn, vigente.denominazione) if vigente else (None, None)
+    v8 = await ha_colonna(s, Ruolo, "contratto_servito_id")
+    ruoli = []
+    if v8:
+        ruoli = list(await s.scalars((await scrittura.seleziona(s, Ruolo)).where(Ruolo.contratto_servito_id == c.id)))
     return {
         "contratto_id": c.id,
+        "codice_contratto": c.codice,
         "ccnn": vista["ccnn"],
-        "codice": vista["codice"],
+        "codice": vista["codice_appalti"],
         "tipo": vista["tipo"],
         "macro": vista["macro"],
-        "categoria": vista["categoria"],
+        "categoria": vista["categoria_nome"],
         "classificazione": vista["classificazione"],
         "anno": c.anno,
-        "oggetto": c.oggetto,
+        "oggetto": c.titolo,
+        "oggetto_breve": c.oggetto_breve,
         "cig": c.cig,
         "cup": c.cup,
-        "importo_aggiudicato": vista["importo_aggiudicato"],
-        "oneri_sicurezza": vista["oneri_sicurezza"],
-        "importo_contrattuale": vista["importo_contrattuale"],
+        "importo": _num(c.importo),
+        "importo_contrattuale": _num(c.importo),
+        "determina_numero": c.determina_numero,
+        "determina_data": _data(c.determina_data),
+        "rup": {"email": c.rup_email, "nome": vista["rup"], "nome_firma": vista["rup_nome_firma"]} if c.rup_email else None,
+        "percorso_cartella": c.percorso_cartella,
         "operatore": _vista_operatore(operatore) if operatore else None,
-        "accordo_quadro": {"id": padre.id, "oggetto": padre.oggetto, "cig": padre.cig} if padre else None,
-        "ruoli": [
-            {"ruolo": tipi_ruolo[r.tipo_ruolo_id].codice or tipi_ruolo[r.tipo_ruolo_id].nome,
-             "nome_ruolo": tipi_ruolo[r.tipo_ruolo_id].nome, "persona": r.persona}
-            for r in ruoli if r.tipo_ruolo_id in tipi_ruolo
-        ],
-    }  # fmt: skip
+        "accordo_quadro": {"id": padre.id, "codice": padre.codice, "oggetto": padre.titolo, "cig": padre.cig} if padre else None,
+        "ruoli": [{"ruolo": r.tipo_ruolo, "nome_ruolo": r.tipo_ruolo, "persona": r.collega_nome or r.titolo} for r in ruoli],
+    }
 
 
-# --- Ordini di lavoro --------------------------------------------------------------------------
+# --- Ordini di lavoro (AURA) -------------------------------------------------------------------
 
 
 class OrdineIn(BaseModel):
@@ -798,7 +1016,7 @@ class OrdineIn(BaseModel):
     data_fine: date | None = None
     importo: Decimal | None = None
     capitolo: str | None = Field(None, max_length=100)
-    sede_id: str | None = Field(None, max_length=36)
+    sede_id: int | None = None
     note: str | None = None
 
 
@@ -817,28 +1035,30 @@ async def _ordine(ordine_id: str) -> OrdineLavoro:
     return o
 
 
-async def _numero_libero(contratto_id: str, numero: int, escluso: str | None = None) -> None:
-    q = select(OrdineLavoro.id).where(OrdineLavoro.contratto_id == contratto_id, OrdineLavoro.numero == numero)
+async def _numero_libero(contratto_id: int, numero: int, escluso: str | None = None) -> None:
+    q = select(OrdineLavoro.id).where(OrdineLavoro.ente_id == ente_id(), OrdineLavoro.contratto_id == contratto_id,
+                                      OrdineLavoro.numero == numero)  # fmt: skip
     if escluso:
         q = q.where(OrdineLavoro.id != escluso)
     if await db().scalar(q.limit(1)) is not None:
         raise ErroreApi(HTTPStatus.CONFLICT, f"Esiste già l'ordine di lavoro n. {numero}")
 
 
-@bp.get("/contratti/<contratto_id>/ordini")
+@bp.get("/contratti/<int:contratto_id>/ordini")
 @lettura
-async def elenco_ordini(contratto_id: str):
+async def elenco_ordini(contratto_id: int):
     """Ordini di lavoro di un affidamento o di un contratto applicativo, con il totale."""
     c = await _contratto(contratto_id)
     ordini = list(await db().scalars(
-        select(OrdineLavoro).where(OrdineLavoro.contratto_id == c.id).order_by(OrdineLavoro.numero)))  # fmt: skip
+        select(OrdineLavoro).where(OrdineLavoro.ente_id == ente_id(), OrdineLavoro.contratto_id == c.id)
+        .order_by(OrdineLavoro.numero)))  # fmt: skip
     totale = sum((o.importo or Decimal(0)) for o in ordini)
     return {"ordini": [_vista_ordine(o) for o in ordini], "totale_importo": float(totale)}
 
 
-@bp.post("/contratti/<contratto_id>/ordini")
-@scrittura
-async def nuovo_ordine(contratto_id: str):
+@bp.post("/contratti/<int:contratto_id>/ordini")
+@scrittura_
+async def nuovo_ordine(contratto_id: int):
     """Nuovo ordine di lavoro; senza numero, il successivo all'ultimo del contratto."""
     c = await _contratto(contratto_id)
     if await _macro(c) not in (MACRO_AFFIDAMENTO, MACRO_APPLICATIVO):
@@ -846,10 +1066,11 @@ async def nuovo_ordine(contratto_id: str):
     dati = corpo(OrdineIn).model_dump(exclude_unset=True)
     sessione = db()
     if dati.get("numero") is None:
-        ultimo = await sessione.scalar(select(func.max(OrdineLavoro.numero)).where(OrdineLavoro.contratto_id == c.id))
+        ultimo = await sessione.scalar(select(func.max(OrdineLavoro.numero)).where(
+            OrdineLavoro.ente_id == ente_id(), OrdineLavoro.contratto_id == c.id))  # fmt: skip
         dati["numero"] = (ultimo or 0) + 1
     await _numero_libero(c.id, dati["numero"])
-    o = OrdineLavoro(ente_id=ente_id(), contratto_id=c.id, **dati)
+    o = OrdineLavoro(ente_id=ente_id(), contratto_id=c.id, contratto_uuid=c.uuid, **dati)
     sessione.add(o)
     await sessione.flush()
     audit(sessione, utente(), "contratti.ordini", o.id, "CREA", {"contratto": c.id})
@@ -858,7 +1079,7 @@ async def nuovo_ordine(contratto_id: str):
 
 
 @bp.put("/ordini/<ordine_id>")
-@scrittura
+@scrittura_
 async def modifica_ordine(ordine_id: str):
     o = await _ordine(ordine_id)
     dati = corpo(OrdineIn).model_dump(exclude_unset=True)
@@ -875,147 +1096,11 @@ async def modifica_ordine(ordine_id: str):
 
 
 @bp.delete("/ordini/<ordine_id>")
-@scrittura
+@scrittura_
 async def elimina_ordine(ordine_id: str):
     o = await _ordine(ordine_id)
     sessione = db()
     await sessione.delete(o)
     audit(sessione, utente(), "contratti.ordini", ordine_id, "ELIMINA")
-    await sessione.commit()
-    return nessun_contenuto()
-
-
-# --- Ruoli -------------------------------------------------------------------------------------
-
-
-class RuoloIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    tipo_ruolo_id: int | None = None
-    contratto_id: str | None = None  # per i ruoli mappati da un incarico: il contratto servito
-    persona: str | None = Field(None, max_length=255)
-    utente_id: str | None = None
-    operatore_id: str | None = None
-    data_inizio: date | None = None
-    data_fine: date | None = None
-    note: str | None = None
-
-
-async def _vista_ruoli(ruoli: list[ContrattoRuolo]) -> list[dict]:
-    sessione = db()
-    tipi = {t.id: t for t in await sessione.scalars(select(TipoRuolo))}
-    ids = {x for r in ruoli for x in (r.contratto_id, r.incarico_id) if x}
-    contratti = {}
-    if ids:
-        righe = await sessione.execute(select(Contratto.id, Contratto.oggetto, Contratto.cig).where(Contratto.id.in_(ids)))
-        contratti = {r.id: r for r in righe}
-    operatori = {}
-    ids_op = {r.operatore_id for r in ruoli if r.operatore_id}
-    if ids_op:
-        righe = await sessione.execute(
-            select(OperatoreEconomico.id, OperatoreEconomico.ragione_sociale).where(OperatoreEconomico.id.in_(ids_op)))  # fmt: skip
-        operatori = {r[0]: r[1] for r in righe}
-
-    def breve(cid: str | None) -> dict | None:
-        x = contratti.get(cid) if cid else None
-        return {"id": x.id, "oggetto": x.oggetto, "cig": x.cig} if x else None
-
-    return [
-        {
-            "id": r.id, "tipo_ruolo_id": r.tipo_ruolo_id,
-            "ruolo": tipi[r.tipo_ruolo_id].codice if r.tipo_ruolo_id in tipi else None,
-            "nome_ruolo": tipi[r.tipo_ruolo_id].nome if r.tipo_ruolo_id in tipi else None,
-            "contratto_id": r.contratto_id, "contratto": breve(r.contratto_id),
-            "incarico_id": r.incarico_id, "incarico": breve(r.incarico_id),
-            "persona": r.persona, "utente_id": r.utente_id,
-            "operatore_id": r.operatore_id, "operatore": operatori.get(r.operatore_id),
-            "data_inizio": _data(r.data_inizio), "data_fine": _data(r.data_fine), "note": r.note,
-        }
-        for r in ruoli
-    ]  # fmt: skip
-
-
-async def _ruolo(ruolo_id: str) -> ContrattoRuolo:
-    r = await db().get(ContrattoRuolo, ruolo_id)
-    if r is None or r.ente_id != ente_id():
-        raise _non_trovato("Ruolo")
-    return r
-
-
-async def _valida_ruolo(dati: dict) -> None:
-    sessione = db()
-    if "tipo_ruolo_id" in dati and await sessione.get(TipoRuolo, dati["tipo_ruolo_id"] or 0) is None:
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Tipo di ruolo inesistente")
-    if dati.get("contratto_id"):
-        await _contratto(dati["contratto_id"])
-    if dati.get("operatore_id"):
-        await _operatore(dati["operatore_id"])
-
-
-@bp.get("/contratti/<contratto_id>/ruoli")
-@lettura
-async def elenco_ruoli(contratto_id: str):
-    """Ruoli del contratto. Per un incarico professionale, `ruoli_mappati`: i ruoli che
-    l'incarico copre (su questo o su altri contratti)."""
-    c = await _contratto(contratto_id)
-    sessione = db()
-    del_contratto = list(await sessione.scalars(
-        select(ContrattoRuolo).where(ContrattoRuolo.contratto_id == c.id).order_by(ContrattoRuolo.created_at)))  # fmt: skip
-    risposta = {"ruoli": await _vista_ruoli(del_contratto)}
-    if await _macro(c) == MACRO_INCARICO:
-        mappati = list(await sessione.scalars(
-            select(ContrattoRuolo).where(ContrattoRuolo.incarico_id == c.id).order_by(ContrattoRuolo.created_at)))  # fmt: skip
-        risposta["ruoli_mappati"] = await _vista_ruoli(mappati)
-    return risposta
-
-
-@bp.post("/contratti/<contratto_id>/ruoli")
-@scrittura
-async def nuovo_ruolo(contratto_id: str):
-    """Nuovo ruolo. Sul contratto: il ruolo svolto nel contratto. Su un incarico professionale
-    con `contratto_id` di un altro contratto: il ruolo che l'incarico copre su quel contratto
-    (mappatura dei ruoli); senza, un ruolo dell'incarico stesso."""
-    c = await _contratto(contratto_id)
-    dati = corpo(RuoloIn).model_dump(exclude_unset=True)
-    if not dati.get("tipo_ruolo_id"):
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indicare il ruolo")
-    await _valida_ruolo(dati)
-    if await _macro(c) == MACRO_INCARICO and dati.get("contratto_id") and dati["contratto_id"] != c.id:
-        dati["incarico_id"] = c.id
-    else:
-        dati["contratto_id"] = c.id
-    sessione = db()
-    r = ContrattoRuolo(ente_id=ente_id(), **dati)
-    sessione.add(r)
-    await sessione.flush()
-    audit(sessione, utente(), "contratti.ruoli", r.id, "CREA", {"contratto": r.contratto_id, "incarico": r.incarico_id})
-    await sessione.commit()
-    return (await _vista_ruoli([r]))[0], HTTPStatus.CREATED
-
-
-@bp.put("/ruoli/<ruolo_id>")
-@scrittura
-async def modifica_ruolo(ruolo_id: str):
-    r = await _ruolo(ruolo_id)
-    dati = corpo(RuoloIn).model_dump(exclude_unset=True)
-    if "tipo_ruolo_id" in dati and not dati["tipo_ruolo_id"]:
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indicare il ruolo")
-    if "contratto_id" in dati and not dati["contratto_id"]:
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indicare il contratto")
-    await _valida_ruolo(dati)
-    for k, v in dati.items():
-        setattr(r, k, v)
-    sessione = db()
-    audit(sessione, utente(), "contratti.ruoli", r.id, "MODIFICA", {"campi": sorted(dati)})
-    await sessione.commit()
-    return (await _vista_ruoli([r]))[0]
-
-
-@bp.delete("/ruoli/<ruolo_id>")
-@scrittura
-async def elimina_ruolo(ruolo_id: str):
-    r = await _ruolo(ruolo_id)
-    sessione = db()
-    await sessione.delete(r)
-    audit(sessione, utente(), "contratti.ruoli", ruolo_id, "ELIMINA")
     await sessione.commit()
     return nessun_contenuto()

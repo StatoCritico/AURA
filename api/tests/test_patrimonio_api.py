@@ -1,6 +1,9 @@
-"""Patrimonio via HTTP: descrizione delle tabelle, CRUD con filtri e ricerca, modifica a blocchi
-(tutto o niente), separazione per ente, selettori, esportazione e reimportazione (.ods/.xlsx)
-con anteprima, mappa, visure con visura-api finto e allineamento dalla cartella del catasto.
+"""Patrimonio via HTTP sulle tabelle REALI di NocoBase (campione su SQLite, common/nocobase/prova.py):
+descrizione delle colonne (sistema in sola lettura, facoltative v7/v8), CRUD con filtri e ricerca,
+regole di scrittura (origine "aura", modificato_da, nessuna cancellazione: valido_al), rifiuti
+dei trigger, modifica a blocchi (tutto o niente), ente di NocoBase, esportazione e reimportazione
+(.ods/.xlsx) con anteprima, mappa, visure con visura-api finto e allineamento della tabella
+catasto (con catasto_visure).
     cd api/tests && python test_patrimonio_api.py
 """
 
@@ -20,12 +23,14 @@ RADICE = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(RADICE), str(RADICE / "api" / "src")]
 
 import httpx  # noqa: E402
+from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E402
 
-import common.patrimonio.modelli  # noqa: E402,F401 - tabelle del patrimonio in Base.metadata
+import common.patrimonio.modelli  # noqa: E402,F401 - visure e catasto_visure in Base.metadata
 from auth import password as pw  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, Ruolo, User  # noqa: E402
+from common.nocobase import prova  # noqa: E402
 from common.patrimonio import fogli  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
@@ -34,7 +39,33 @@ ALTRO = "http://altro.example.it"
 P = "/api/v1/patrimonio"
 
 
-class PatrimonioApi(unittest.TestCase):
+def prepara_db(url: str, versione: str = "v8") -> None:
+    async def dati():
+        motore = create_async_engine(url)
+        async with motore.begin() as c:
+            await c.run_sync(Base.metadata.create_all)
+        await prova.prepara(motore, versione=versione)
+        async with AsyncSession(motore) as db:
+            for codice, dominio in (("ausl", "aura.example.it"), ("altro", "altro.example.it")):
+                ente = Ente(codice=codice, nome=codice, dati_json={}, moduli_json=[])
+                db.add(ente)
+                await db.flush()
+                db.add(EnteDominio(dominio=dominio, ente_id=ente.id))
+                db.add(User(ente_id=ente.id, username="tecnico", origine="LOCALE",
+                            password_hash=pw.calcola(PASSWORD), ruoli=[Ruolo.REDATTORE]))  # fmt: skip
+            await db.commit()
+        async with AsyncSession(motore) as db:
+            from aiuti_gruppi import abilita_tecnici
+
+            await abilita_tecnici(db, ("patrimonio",))
+        await motore.dispose()
+
+    asyncio.run(dati())
+
+
+class _Base(unittest.TestCase):
+    versione = "v8"
+
     @classmethod
     def setUpClass(cls):
         from main import create_app
@@ -42,31 +73,11 @@ class PatrimonioApi(unittest.TestCase):
         cls.cartella = tempfile.TemporaryDirectory()
         cls.catasto = Path(cls.cartella.name) / "catasto"
         cls.url = f"sqlite+aiosqlite:///{cls.cartella.name}/prova.db"
-
-        async def dati():
-            motore = create_async_engine(cls.url)
-            async with motore.begin() as c:
-                await c.run_sync(Base.metadata.create_all)
-            async with AsyncSession(motore) as db:
-                for codice, dominio in (("ausl", "aura.example.it"), ("altro", "altro.example.it")):
-                    ente = Ente(codice=codice, nome=codice, dati_json={}, moduli_json=[])
-                    db.add(ente)
-                    await db.flush()
-                    db.add(EnteDominio(dominio=dominio, ente_id=ente.id))
-                    db.add(User(ente_id=ente.id, username="tecnico", origine="LOCALE",
-                                password_hash=pw.calcola(PASSWORD), ruoli=[Ruolo.REDATTORE]))  # fmt: skip
-                await db.commit()
-            async with AsyncSession(motore) as db:
-                from aiuti_gruppi import abilita_tecnici
-
-                await abilita_tecnici(db, ('patrimonio',))
-            await motore.dispose()
-
-        asyncio.run(dati())
+        prepara_db(cls.url, cls.versione)
         cls.env = mock.patch.dict(os.environ, {"AURA_CATASTO_DIR": str(cls.catasto), "VISURA_API_URL": "http://visure"})
         cls.env.start()
         settings = Settings(
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False,
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=5,
         )  # fmt: skip
         cls.app = create_app(settings)
@@ -92,79 +103,117 @@ class PatrimonioApi(unittest.TestCase):
         self.assertEqual(r.status_code, stato, r.get_data(as_text=True))
         return r.get_json()
 
+    def _sql(self, sql: str):
+        async def leggi():
+            motore = create_async_engine(self.url)
+            async with motore.connect() as c:
+                righe = (await c.execute(text(sql))).all()
+            await motore.dispose()
+            return righe
+
+        return asyncio.run(leggi())
+
+
+class PatrimonioApi(_Base):
     def test_01_crud_filtri_blocco(self):
         c = self._client()
         self.assertEqual(self.app.test_client().get(P + "/sedi", base_url=ENTE).status_code, 401)
         d = self._get(c, "/tabelle")
-        self.assertIn("ambito_id", [x["campo"] for x in d["sedi"]["colonne"]])
-        amb = self._post(c, "/ambiti", {"nome": "Ravenna", "codice": "RA"}, stato=201)
-        com = self._post(c, "/comuni", {"nome": "Ravenna", "ambito_id": amb["id"], "codice_catastale": "H199",
-                                        "provincia": "RA", "provincia_nome": "Ravenna", "codice_istat": "039014"}, stato=201)  # fmt: skip
-        s1 = self._post(c, "/sedi", {"denominazione": "Ospedale S. Maria delle Croci", "codice": "H01", "ambito_id": amb["id"],
-                                     "comune_id": com["id"], "foglio": "120", "particella": "1450", "lat": "44,41",
-                                     "lon": 12.19, "ha_padiglioni": "sì"}, stato=201)  # fmt: skip
-        self.assertEqual((s1["lat"], s1["ha_padiglioni"], s1["tipologia"]), (44.41, True, "immobile"))
-        s2 = self._post(c, "/sedi", {"denominazione": "Terreno agricolo", "tipologia": "Terreno", "dismesso": True,
-                                     "comune_id": com["id"]}, stato=201)  # fmt: skip
-        self._post(c, "/sedi", {"codice": "X"}, stato=422)  # denominazione obbligatoria
-        self._post(c, "/sedi", {"denominazione": "X", "ambito_id": 9999}, stato=422)
-        self._post(c, "/sedi", {"denominazione": "Doppio", "codice": "H01"}, stato=409)
-        self._post(c, "/padiglioni", {"sede_id": s1["id"], "denominazione": "Padiglione A", "codice": "A"}, stato=201)
+        colonne = {x["campo"]: x for x in d["sedi"]["colonne"]}
+        self.assertTrue(d["sedi"]["nocobase"])
+        self.assertTrue(colonne["uuid"]["sola_lettura"] and colonne["uuid"]["sistema"])
+        self.assertIn("superficie_scoperta_mq", colonne)  # v8 e script del 28/10
+        self.assertNotIn("superficie_lorda_mq", colonne)  # non usata da Aura (decisione dell'utente)
+        self.assertEqual(colonne["possesso"]["opzioni"][:2], ["indisponibile", "proprieta"])
+        campi = list(colonne)
+        self.assertLess(campi.index("centro_costo"), campi.index("uuid"))  # sistema in fondo
 
-        e = self._get(c, "/sedi", **{"f.tipologia": "immobile", "f.dismesso": "no"})
-        self.assertEqual([r["id"] for r in e["righe"]], [s1["id"]])
-        self.assertEqual(e["etichette"]["ambito_id"][str(amb["id"])], "Ravenna")
-        self.assertEqual(self._get(c, "/sedi", q="terreno")["totale"], 1)
-        self.assertEqual(self._get(c, "/sedi", **{"f.ambito_id": "_vuoto"})["righe"][0]["id"], s2["id"])
+        nuova = self._post(c, "/sedi", {"codice": "1RAZ", "denominazione": "Poliambulatorio Lido Adriano",
+                                        "tipo": "Edificio", "ambito_id": 1, "comune_id": 51, "latitudine": "44,4",
+                                        "longitudine": 12.29, "possesso": "locazione"}, stato=201)  # fmt: skip
+        self.assertEqual((nuova["tipo"], nuova["latitudine"], nuova["origine"], nuova["creato_da"]),
+                         ("edificio", 44.4, "aura", "tecnico"))  # fmt: skip
+        self.assertEqual(nuova["dismessa"], False)
+        self.assertTrue(nuova["uuid"])
+        r = self._post(c, "/sedi", {"codice": "2XYZ", "denominazione": "X", "tipo": "edificio", "ambito_id": 1}, stato=422)
+        self.assertIn("incoerente con l ambito", r["detail"])  # trigger di coerenza
+        self._post(c, "/sedi", {"codice": "X", "denominazione": "X", "tipo": "edificio", "ambito_id": 1}, stato=422)
+        self._post(c, "/sedi", {"codice": "1XXX", "denominazione": "X", "tipo": "casa", "ambito_id": 1}, stato=422)
+        self._post(c, "/sedi", {"codice": "1XXX", "tipo": "edificio", "ambito_id": 1}, stato=422)  # denominazione
+        self._post(c, "/sedi", {"codice": "1XXX", "denominazione": "X", "tipo": "edificio", "ambito_id": 99}, stato=422)
+        self._post(c, "/sedi", {"codice": "1RAV", "denominazione": "Doppia", "tipo": "edificio", "ambito_id": 1}, stato=409)
+        self._post(c, "/sedi", {"codice": "1XXX", "denominazione": "X", "tipo": "edificio", "ambito_id": 1,
+                                "uuid": "a"}, stato=422)  # colonna di sistema  # fmt: skip
+
+        # sottomenu delle sedi (mappatura su tipo, possesso, dismessa)
+        immobili = self._get(c, "/sedi", **{"f.tipo": "edificio", "f.dismessa": "0"})
+        self.assertEqual(sorted(x["codice"] for x in immobili["righe"]), ["1RAU", "1RAV", "1RAZ", "2FBR", "4CCE"])
+        reddito = self._get(c, "/sedi", **{"f.tipo": "edificio", "f.dismessa": "0", "f.possesso": "proprieta"})
+        self.assertEqual(sorted(x["codice"] for x in reddito["righe"]), ["1RAV", "2FBR"])
+        self.assertEqual([x["codice"] for x in self._get(c, "/sedi", **{"f.tipo": "terreno"})["righe"]], ["5TPR"])
+        dismessi = self._get(c, "/sedi", **{"f.tipo": "edificio", "f.dismessa": "1"})
+        self.assertEqual([x["codice"] for x in dismessi["righe"]], ["6RAB"])
+        self.assertEqual(immobili["etichette"]["ambito_id"]["1"], "1 – Ravenna")
+        self.assertEqual(self._get(c, "/sedi", q="brisighella")["totale"], 1)
         self._get(c, "/sedi", stato=422, **{"f.inesistente": "1"})
-        v = self._get(c, "/sedi/voci", **{"f.ha_padiglioni": "1"})["voci"]
-        self.assertEqual(v, [{"id": s1["id"], "etichetta": "H01 – Ospedale S. Maria delle Croci"}])
-        sch = self._get(c, f"/sedi/{s1['id']}")
-        self.assertEqual([x["etichetta"] for x in sch["collegati"]["padiglioni"]], ["A – Padiglione A"])
-        self.assertEqual(len(self._get(c, f"/ambiti/{amb['id']}")["collegati"]["sedi"]), 1)
+        self._get(c, "/sedi", stato=422, **{"f.superficie_lorda_mq": "1"})  # nascosta
+        v = self._get(c, "/sedi/voci", **{"f.con_padiglioni": "1"})["voci"]
+        self.assertEqual([x["etichetta"] for x in v], ["1RAU – Casa Circondariale", '1RAV – Ospedale "S. Maria delle Croci" Ravenna'])
+        sch = self._get(c, "/sedi/9")
+        self.assertEqual([x["etichetta"] for x in sch["collegati"]["padiglioni"]], ["1RAV001 – Blocco 001", "1RAV002 – Blocco 002"])
+        self.assertEqual([x["etichetta"] for x in sch["collegati"]["catasto"]], ["fg 120 part 1450 sub 1"])
+        self.assertEqual(len(self._get(c, "/ambiti/1")["collegati"]["sedi"]), 4)
 
         # blocco: un errore annulla tutto
         r = c.post(P + "/sedi/blocco", base_url=ENTE, json={
-            "modifiche": [{"id": s1["id"], "campi": {"superficie_lorda": "12.500,5"}}, {"id": s2["id"], "campi": {"anno_costruzione": "boh"}}]})
+            "modifiche": [{"id": 9, "campi": {"superficie_verde_mq": "12.500,5"}}, {"id": 50, "campi": {"anno_affidamento": "boh"}}]})
         self.assertEqual(r.status_code, 422)
-        self.assertEqual(r.get_json()["detail"]["errori"][0]["id"], s2["id"])
-        self.assertIsNone(self._get(c, f"/sedi/{s1['id']}")["riga"]["superficie_lorda"])
+        self.assertEqual(r.get_json()["detail"]["errori"][0]["id"], 50)
+        self.assertEqual(self._get(c, "/sedi/9")["riga"]["superficie_verde_mq"], 77086.98)
         esito = self._post(c, "/sedi/blocco", {
-            "modifiche": [{"id": s1["id"], "campi": {"superficie_lorda": "12.500,5"}}],
-            "nuove": [{"denominazione": "Casa della salute", "tipologia": "reddito"}], "elimina": []})
+            "modifiche": [{"id": 9, "campi": {"superficie_verde_mq": "12.500,5"}}],
+            "nuove": [{"codice": "4ZZZ", "denominazione": "Casa della salute", "tipo": "edificio", "ambito_id": 4}],
+            "elimina": []})  # fmt: skip
         self.assertEqual((esito["modificate"], len(esito["create"])), (1, 1))
-        self.assertEqual(self._get(c, f"/sedi/{s1['id']}")["riga"]["superficie_lorda"], 12500.5)
-        self._post(c, "/sedi/blocco", {"modifiche": [{"id": s1["id"], "campi": {"created_at": "2020-01-01"}}]}, stato=422)
+        riga = self._get(c, "/sedi/9")["riga"]
+        self.assertEqual((riga["superficie_verde_mq"], riga["modificato_da"]), (12500.5, "tecnico"))
+        self._post(c, "/sedi/blocco", {"modifiche": [{"id": 9, "campi": {"creato_il": "2020-01-01"}}]}, stato=422)
+        # "elimina": la riga resta, con la validità chiusa
         r = c.delete(f"{P}/sedi/{esito['create'][0]}", base_url=ENTE)
         self.assertEqual(r.status_code, 204)
+        self.assertEqual(self._get(c, "/sedi", q="4ZZZ")["totale"], 0)
+        chiusa = self._get(c, "/sedi", q="4ZZZ", storico="1")["righe"][0]
+        self.assertIsNotNone(chiusa["valido_al"])
+        self.assertEqual(self._sql("SELECT COUNT(*) FROM sedi WHERE codice = '4ZZZ'")[0][0], 1)
 
-        # un altro ente non vede niente
+        # un altro ente non vede i dati di NocoBase
         c2 = self._client(ALTRO)
-        self.assertEqual(self._get(c2, "/sedi", base=ALTRO)["totale"], 0)
-        self._get(c2, f"/sedi/{s1['id']}", base=ALTRO, stato=404)
-        r = c2.patch(f"{P}/sedi/{s1['id']}", base_url=ALTRO, json={"denominazione": "x"})
-        self.assertEqual(r.status_code, 404)
+        self._get(c2, "/sedi", base=ALTRO, stato=404)
+        self._get(c2, "/sedi/9", base=ALTRO, stato=404)
+        self.assertEqual(c2.patch(f"{P}/sedi/9", base_url=ALTRO, json={"denominazione": "x"}).status_code, 404)
 
         # mappa: solo le sedi con le coordinate
         m = self._get(c, "/mappa/sedi")["sedi"]
-        self.assertEqual([(x["id"], x["comune"]) for x in m], [(s1["id"], "Ravenna")])
+        self.assertEqual(sorted((x["codice"], x["comune"]) for x in m), [("1RAV", "Ravenna (RA)"), ("1RAZ", "Ravenna (RA)")])
         self.assertIn("catasto", [f["id"] for f in self._get(c, "/mappa/config")["fonti"]])
         r = c.get(P + "/mappa/tessere/catasto/5/1/1.png", base_url=ENTE)  # fuori dagli zoom: tessera vuota
         self.assertEqual((r.status_code, r.mimetype), (200, "image/png"))
 
     def test_02_esporta_importa(self):
         c = self._client()
-        for formato in ("ods", "xlsx"):
+        for formato, valore in (("ods", 13000), ("xlsx", 14000)):
             r = c.get(P + "/sedi/esporta", base_url=ENTE, query_string={"formato": formato})
             self.assertEqual(r.status_code, 200, r.data[:300])
             titoli, righe = fogli.leggi(r.data, f"x.{formato}")
             self.assertIn("Ambito (nome)", titoli)
-            i_den, i_sup, i_amb = titoli.index("Denominazione"), titoli.index("Superficie lorda m²"), titoli.index("Ambito")
-            riga = next(x for x in righe if x[i_den] == "Ospedale S. Maria delle Croci")
-            riga[i_sup] = 13000 if formato == "ods" else 14000
+            i_cod, i_sup = titoli.index("Codice"), titoli.index("Superficie interna m²")
+            riga = next(x for x in righe if x[i_cod] == "1RAV")
+            riga[i_sup] = valore
             nuova = [None] * len(titoli)
-            nuova[i_den] = f"Nuova sede {formato}"
-            nuova[titoli.index("Ambito (nome)")] = "Ravenna"
+            nuova[i_cod] = "6Z9" + formato[0].upper()
+            nuova[titoli.index("Denominazione")] = f"Nuova sede {formato}"
+            nuova[titoli.index("Tipo")] = "edificio"
+            nuova[titoli.index("Ambito (nome)")] = "6 – Rimini"
             contenuto = fogli.scrivi(formato, titoli + ["Colonna strana"], [r + [1] for r in righe] + [nuova + [2]])
             dati = {"file": (io.BytesIO(contenuto), f"sedi.{formato}")}
             a = c.post(P + "/sedi/importa", base_url=ENTE, data=dati, content_type="multipart/form-data").get_json()
@@ -175,9 +224,10 @@ class PatrimonioApi(unittest.TestCase):
             a = c.post(P + "/sedi/importa", base_url=ENTE, data=dati, content_type="multipart/form-data").get_json()
             self.assertTrue(a["applicata"], a)
             nuove = self._get(c, "/sedi", q=f"Nuova sede {formato}")["righe"]
-            self.assertEqual((nuove[0]["ambito_id"], nuove[0]["tipologia"]), (riga[i_amb], "immobile"))
+            self.assertEqual((nuove[0]["ambito_id"], nuove[0]["origine"]), (6, "aura"))
+            self.assertEqual(self._get(c, "/sedi/9")["riga"]["superficie_interna_mq"], valore)
         # errori: niente si applica
-        contenuto = fogli.scrivi("csv", ["ID", "Anno di costruzione"], [[99999, 1990], [None, "x"]])
+        contenuto = fogli.scrivi("csv", ["ID", "Anno di affidamento"], [[99999, 1990], [9, "x"]])
         a = c.post(P + "/sedi/importa", base_url=ENTE, data={"file": (io.BytesIO(contenuto), "s.csv"), "conferma": "1"},
                    content_type="multipart/form-data").get_json()  # fmt: skip
         self.assertFalse(a["applicata"])
@@ -185,17 +235,18 @@ class PatrimonioApi(unittest.TestCase):
 
     def test_03_visure(self):
         c = self._client()
-        sede = self._get(c, "/sedi", q="Croci")["righe"][0]
-        self._post(c, f"/sedi/blocco", {"modifiche": [{"id": sede["id"], "campi": {"altre_particelle": "120/1451"}}]})
-        risposta = {"request_id": "req_F_1", "tipo_catasto": "F", "status": "completed", "timestamp": "2026-11-20T10:00:00",
-                    "data": {"immobili": [{"Foglio": "120", "Particella": "1450", "Sub": "2", "Categoria": "B/2",
-                                           "Classe": "2", "Consistenza": "42300", "Rendita": "98.450,00"}]}}  # fmt: skip
-        chiamate = []
+        risposta = {"request_id": "req_F_1450", "tipo_catasto": "F", "status": "completed", "timestamp": "2026-11-20T10:00:00",
+                    "data": {"immobili": [
+                        {"Foglio": "120", "Particella": "1450", "Sub": "1", "Categoria": "B/2", "Classe": "2",
+                         "Consistenza": "42300", "Rendita": "98.450,00"},
+                        {"Foglio": "120", "Particella": "1450", "Sub": "2", "Categoria": "C/6", "Classe": "1",
+                         "Consistenza": "20", "Rendita": "1.200,00"}]}}  # fmt: skip
+        richieste = []
 
         def gestore(req: httpx.Request) -> httpx.Response:
-            chiamate.append((req.method, req.url.path))
             if req.url.path == "/visura":
                 corpo = json.loads(req.content)
+                richieste.append(corpo)
                 return httpx.Response(200, json={"request_ids": [f"req_F_{corpo['particella']}"], "status": "queued"})
             if req.url.path == "/health":
                 return httpx.Response(200, json={"status": "healthy", "authenticated": True, "queue_size": 0})
@@ -213,26 +264,53 @@ class PatrimonioApi(unittest.TestCase):
         with mock.patch.object(httpx.AsyncClient, "__init__", init):
             st = self._get(c, "/visure/stato")
             self.assertTrue(st["visura_api"]["autenticato"])
-            elenco = {x["id"]: x for x in self._get(c, "/visure/sedi", **{"f.dismesso": "0"})["sedi"]}
-            self.assertEqual(elenco[sede["id"]]["particelle"], ["120/1450", "120/1451"])
-            e = self._post(c, "/visure/scarica", {"tipo": "attuale", "sede_ids": [sede["id"]], "catasto": "F"})
+            elenco = {x["id"]: x for x in self._get(c, "/visure/sedi", **{"f.dismessa": "0"})["sedi"]}
+            self.assertEqual(elenco[9]["particelle"], ["120/1450"])
+            self.assertEqual(elenco[50]["particelle"], ["30/210"])
+            e = self._post(c, "/visure/scarica", {"tipo": "attuale", "sede_ids": [9, 50, 8], "catasto": "F"})
             self.assertEqual(len(e["richieste"]), 2)
-            self._post(c, "/visure/scarica", {"tipo": "storica", "sede_ids": [sede["id"]]}, stato=501)
+            self.assertEqual(len(e["errori"]), 1)  # 1RAU senza unità catastali
+            self.assertEqual((richieste[0]["provincia"], richieste[0]["comune"]), ("Ravenna", "RAVENNA"))
+            self._post(c, "/visure/scarica", {"tipo": "storica", "sede_ids": [9]}, stato=501)
             a = self._post(c, "/visure/aggiorna", {})
             self.assertEqual((a["completate"], a["errori"], a["in_coda"]), (1, 1, 0))
-        files = list(self.catasto.rglob("*.json"))
-        self.assertEqual(len(files), 1)
+        self.assertEqual(len(list(self.catasto.rglob("*.json"))), 1)
 
         an = self._post(c, "/visure/allinea/anteprima", {})
-        self.assertEqual(an["conteggi"]["nuove"], 1)
-        self.assertEqual(an["nuove"][0]["sede_id"], sede["id"])
-        ok = self._post(c, "/visure/allinea/conferma", {"nuove": "tutte"})
-        self.assertEqual(ok["applicate"]["nuove"], 1)
-        u = self._get(c, "/catasto", **{"f.sede_id": str(sede["id"])})["righe"][0]
-        self.assertEqual((u["categoria"], u["rendita"], u["fonte"], u["codice_comune"]), ("B/2", 98450.0, "visura_api", "H199"))
-        self.assertEqual(self._post(c, "/visure/allinea/anteprima", {})["conteggi"]["nuove"], 0)
+        self.assertEqual((an["conteggi"]["nuove"], an["conteggi"]["modificate"]), (1, 1), an)
+        self.assertEqual(an["nuove"][0]["sede_id"], 9)
+        self.assertIn("rendita", an["modificate"][0]["differenze"])
+        ok = self._post(c, "/visure/allinea/conferma", {"nuove": "tutte", "modificate": "tutte"})
+        self.assertEqual((ok["applicate"]["nuove"], ok["applicate"]["modificate"]), (1, 1), ok)
+        unita = {u["subalterno"]: u for u in self._get(c, "/catasto", **{"f.sede_id": "9"})["righe"]}
+        self.assertEqual(sorted(unita), ["1", "2"])
+        self.assertEqual((unita["2"]["categoria"], unita["2"]["origine"], unita["2"]["comune_catastale_id"]), ("C/6", "aura", 51))
+        dettagli = {d["catasto_id"]: d for d in self._get(c, "/catasto_visure")["righe"]}
+        self.assertEqual((dettagli[1]["rendita"], dettagli[1]["tipo_catasto"], dettagli[1]["fonte"]), (98450.0, "F", "visura_api"))
+        self.assertEqual(dettagli[unita["2"]["id"]]["rendita"], 1200.0)
+        self._post(c, "/catasto_visure", {"rendita": 1}, stato=403)  # la scrive solo l'allineamento
+        an = self._post(c, "/visure/allinea/anteprima", {})
+        self.assertEqual((an["conteggi"]["nuove"], an["conteggi"]["modificate"]), (0, 0), an)
         visure = self._get(c, "/visure")["righe"]
         self.assertEqual(sorted(v["stato"] for v in visure), ["allineata", "errore"])
+
+
+class PatrimonioV7(_Base):
+    """Schema di produzione prima della migrazione 08 e degli script del 28/10."""
+
+    versione = "v7"
+
+    def test_colonne_facoltative(self):
+        c = self._client()
+        colonne = [x["campo"] for x in self._get(c, "/tabelle")["sedi"]["colonne"]]
+        self.assertNotIn("superficie_scoperta_mq", colonne)
+        s = self._post(c, "/sedi", {"codice": "1RAZ", "denominazione": "Nuova", "tipo": "edificio", "ambito_id": 1}, stato=201)
+        self.assertNotIn("superficie_scoperta_mq", s)
+        self._post(c, "/sedi", {"codice": "1RAY", "denominazione": "Nuova", "tipo": "edificio", "ambito_id": 1,
+                                "superficie_scoperta_mq": 3}, stato=422)  # fmt: skip
+        r = c.put(f"{P}/sedi/9", base_url=ENTE, json={"note": "prova v7"})
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        self.assertEqual(len(self._get(c, "/sedi", **{"f.tipo": "edificio"})["righe"]), 6)
 
 
 if __name__ == "__main__":

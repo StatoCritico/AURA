@@ -33,6 +33,9 @@ class Risorse:
     authenticator: type[LdapAuthenticator]  # costruito con la configurazione AD dell'ente
     engine: AsyncEngine | None = None
     sessionmaker: async_sessionmaker[AsyncSession] | None = None
+    # AURA: database NocoBase (NOCOBASE_DATABASE_URL); None = stesso database e sessione di AURA
+    nocobase_engine: AsyncEngine | None = None
+    nocobase_sessionmaker: async_sessionmaker[AsyncSession] | None = None
     normattiva: Any = None
     llm: Any = None
     documenti: Any = None
@@ -101,10 +104,34 @@ def db() -> AsyncSession:
     return g.db
 
 
+def db_nocobase() -> AsyncSession:
+    """Sessione verso il database NocoBase (tabelle reali di patrimonio e contratti, common/nocobase).
+    Senza NOCOBASE_DATABASE_URL è la stessa sessione di `db()`: le tabelle stanno nel database di
+    AURA (sviluppo, test) e una sola transazione evita i blocchi di SQLite."""
+    fabbrica = risorse().nocobase_sessionmaker
+    if fabbrica is None:
+        return db()
+    if "db_nocobase" not in g:
+        g.db_nocobase = fabbrica()
+    return g.db_nocobase
+
+
+def nocobase_separato() -> bool:
+    return risorse().nocobase_sessionmaker is not None
+
+
+def richiede_ente_nocobase() -> None:
+    """I dati di NocoBase sono di un solo ente (NOCOBASE_ENTE): gli altri non li vedono."""
+    codice = (impostazioni().nocobase_ente or "").strip()
+    if codice and ente().codice != codice:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Dati del patrimonio e dei contratti non disponibili per questo ente")
+
+
 async def chiudi_db(_errore: BaseException | None = None) -> None:
-    sessione = g.pop("db", None)
-    if sessione is not None:
-        await sessione.close()
+    for chiave in ("db", "db_nocobase"):
+        sessione = g.pop(chiave, None)
+        if sessione is not None:
+            await sessione.close()
 
 
 _NON_AUTENTICATO = ErroreApi(

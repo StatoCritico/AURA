@@ -36,6 +36,7 @@ from routers import patrimonio  # AURA
 from web import AttiFlask, ErroreApi
 from common.config import Settings, get_settings
 from common.db import crea_engine, crea_sessionmaker
+from common.nocobase.db import crea_engine_nocobase
 from common.coda import Coda
 from common.embedding import crea_embedding
 from common.llm import crea_llm
@@ -85,6 +86,9 @@ def create_app(
     app.config["MAX_CONTENT_LENGTH"] = (settings.upload_max_mb + 1) * 1024 * 1024
 
     motore = engine or crea_engine(settings.database_url)
+    # AURA: database NocoBase (fonte autorevole di patrimonio e contratti); senza
+    # NOCOBASE_DATABASE_URL le sue tabelle si cercano nel database di AURA, con la stessa sessione
+    motore_nocobase = crea_engine_nocobase(settings.nocobase_database_url)
     client_normattiva = normattiva or NormattivaClient(
         base_url=settings.normattiva_base_url,
         timeout=settings.normattiva_timeout,
@@ -96,6 +100,8 @@ def create_app(
         authenticator=authenticator or LdapAuthenticator,
         engine=motore,
         sessionmaker=crea_sessionmaker(motore),
+        nocobase_engine=motore_nocobase,
+        nocobase_sessionmaker=crea_sessionmaker(motore_nocobase) if motore_nocobase is not None else None,
         normattiva=client_normattiva,
         llm=llm,
         documenti=DocumentiClient(settings.documenti_url, timeout=settings.documenti_timeout),
@@ -117,6 +123,8 @@ def create_app(
             await client_normattiva.close()
         if engine is None:
             await motore.dispose()
+        if motore_nocobase is not None:
+            await motore_nocobase.dispose()
 
     def alla_chiusura() -> None:
         try:

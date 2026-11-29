@@ -4,9 +4,13 @@
    (lettore_visure) e i JSON salvati da "Scarica aggiornate/storiche" (risposte di visura-api);
 2. `unifica`: un'unità per chiave catastale (catasto, comune, sezione, foglio, particella,
    subalterno), dalla visura attuale più recente (le storiche valgono solo dove manca un'attuale);
-3. `confronta`: anteprima delle differenze con catasto_unita (nuove, modificate, invariate, da
-   segnare come soppresse), che l'utente controlla prima di confermare;
-4. `applica`: scrive nel database le sole voci confermate.
+3. `confronta`: anteprima delle differenze con la tabella `catasto` di NocoBase e i dettagli di
+   catasto_visure (nuove, modificate, invariate, da chiudere), che l'utente controlla prima di
+   confermare; l'API scrive poi le sole voci confermate (categoria e superficie nella tabella
+   reale, il resto in catasto_visure; le unità non più in visura si chiudono con valido_al).
+
+Le unità si riconoscono da comune (nome), sezione, foglio, particella e subalterno: la tabella
+reale non ha né il catasto F/T né il codice Belfiore del comune.
 
 Dati personali: intestatari e codici fiscali si leggono solo per ricavare la titolarità
 ("Proprietà per 1/1") e se l'unità è intestata all'ente (codici fiscali in PATRIMONIO_CF_ENTE),
@@ -25,15 +29,19 @@ from pathlib import Path
 from typing import Any
 
 from common.patrimonio.archivio_catasto import elenca, impronta
-from common.patrimonio.tabelle import chiave_catasto
+from common.patrimonio.tabelle import chiave_catasto, norma, norma_comune
 
 log = logging.getLogger("aura.patrimonio")
 
-CAMPI_CONFRONTO = (
-    "comune", "categoria", "classe", "consistenza", "unita_consistenza", "superficie_catastale", "rendita",
-    "zona_censuaria", "microzona", "indirizzo", "piano", "qualita", "classe_terreno", "superficie_m2",
-    "reddito_dominicale", "reddito_agrario", "titolarita", "intestata_ente",
+# campi della tabella `catasto` di NocoBase: nome nell'unità letta -> colonna reale
+CAMPI_REALI = {"categoria": "categoria", "superficie_catastale": "superficie_catastale_mq"}
+# campi che la tabella reale non ha: vanno in catasto_visure (AURA)
+CAMPI_DETTAGLIO = (
+    "catasto", "codice_comune", "classe", "consistenza", "unita_consistenza", "rendita", "zona_censuaria",
+    "microzona", "indirizzo", "piano", "qualita", "classe_terreno", "superficie_m2", "reddito_dominicale",
+    "reddito_agrario", "titolarita", "intestata_ente",
 )  # fmt: skip
+CAMPI_CONFRONTO = (*CAMPI_REALI, *CAMPI_DETTAGLIO)
 MAX_FILE = 5000
 
 
@@ -85,7 +93,7 @@ def _titolarita(diritti: list[str]) -> str | None:
 
 def normalizza(u: dict[str, Any], *, data_visura: date | None, titolarita: str | None,
                intestata_ente: bool | None, codice_comune: str | None = None, comune: str | None = None) -> dict[str, Any]:  # fmt: skip
-    """Unità del lettore (o di visura-api) nei campi di catasto_unita."""
+    """Unità del lettore (o di visura-api) in forma comune (campi di catasto e catasto_visure)."""
     catasto = (u.get("catasto") or "F").upper()[:1]
 
     def s(v):
@@ -214,31 +222,16 @@ def _uguali(a, b) -> bool:
     return (a if a not in ("",) else None) == (b if b not in ("",) else None)
 
 
-def _norm(v: Any) -> str:
-    t = str(v or "").strip().upper()
-    return (t.lstrip("0") or "0") if t.isdigit() else t
+_norm = norma
 
 
-def particelle_sede(s: dict[str, Any]) -> list[tuple[str, str]]:
-    """(foglio, particella) di una sede: foglio/particella e altre_particelle ("12/45; 12/46",
-    "fg 12 part 45", "12-45"), senza doppioni."""
-    coppie: list[tuple[str, str]] = []
-    if s.get("foglio") and s.get("particella"):
-        coppie.append((str(s["foglio"]).strip(), str(s["particella"]).strip()))
-    for pezzo in re.split(r"[;\n]+", s.get("altre_particelle") or ""):
-        numeri = re.findall(r"[0-9A-Za-z]+", re.sub(r"(?i)\b(fg|foglio|part|particella|map|mappale)\.?", " ", pezzo))
-        if len(numeri) >= 2 and (numeri[0], numeri[1]) not in coppie:
-            coppie.append((numeri[0], numeri[1]))
-    return coppie
-
-
-def indice_particelle(sedi: list[dict[str, Any]]) -> dict[tuple[str, str, str], int]:
-    """(codice comune, foglio, particella) → id della sede."""
+def indice_particelle(esistenti: list[dict[str, Any]]) -> dict[tuple[str, str, str], int]:
+    """(comune, foglio, particella) → sede delle unità catastali già presenti: un'unità nuova di
+    una particella nota va alla stessa sede."""
     indice: dict[tuple[str, str, str], int] = {}
-    for s in sedi:
-        comune = (s.get("codice_comune") or "").upper()
-        for fg, pt in particelle_sede(s):
-            indice.setdefault((comune, _norm(fg), _norm(pt)), s["id"])
+    for e in esistenti:
+        if e.get("sede_id"):
+            indice.setdefault((norma_comune(e.get("comune")), _norm(e.get("foglio")), _norm(e.get("particella"))), e["sede_id"])
     return indice
 
 
@@ -248,14 +241,16 @@ def confronta(
     sedi: dict[tuple[str, str, str], int],
     sede_per_file: dict[str, int] | None = None,
 ) -> dict[str, Any]:
-    """Anteprima: nuove, modificate (campo → [prima, dopo]), invariate, da_sopprimere."""
+    """Anteprima rispetto alle unità della tabella `catasto` di NocoBase (con i dati dell'ultima
+    visura di catasto_visure): nuove, modificate (campo → [prima, dopo]), invariate, da_sopprimere
+    (unità di particelle visurate che non compaiono più: la riga si chiude con valido_al)."""
     sede_per_file = sede_per_file or {}
     per_chiave = {chiave_testo(e): e for e in esistenti}
     nuove, modificate, invariate = [], [], 0
     for k, (u, f) in sorted(scelte.items()):
         e = per_chiave.get(k)
         if e is None:
-            sede = sedi.get((u["codice_comune"], _norm(u["foglio"]), _norm(u["particella"]))) or sede_per_file.get(f.percorso)
+            sede = sedi.get((norma_comune(u.get("comune")), _norm(u["foglio"]), _norm(u["particella"]))) or sede_per_file.get(f.percorso)
             nuove.append({"chiave": k, "dati": _json(u), "sede_id": sede, "file": f.percorso})
             continue
         diff = {c: [_json1(e.get(c)), _json1(u.get(c))] for c in CAMPI_CONFRONTO
@@ -267,14 +262,14 @@ def confronta(
         else:
             invariate += 1
     # unità già allineate da visura, di particelle viste in una visura attuale, ma non più presenti
-    viste = {(u["catasto"], u["codice_comune"], _norm(u["foglio"]), _norm(u["particella"]))
+    viste = {(norma_comune(u.get("comune")), _norm(u["foglio"]), _norm(u["particella"]))
              for u, f in scelte.values() if f.tipo == "attuale"}  # fmt: skip
     da_sopprimere = [
         {"chiave": chiave_testo(e), "id": e["id"]}
         for e in esistenti
         if not e.get("soppressa") and (e.get("fonte") or "").startswith("visura")
         and chiave_testo(e) not in scelte
-        and (e["catasto"], (e.get("codice_comune") or "").upper(), _norm(e["foglio"]), _norm(e["particella"])) in viste
+        and (norma_comune(e.get("comune")), _norm(e["foglio"]), _norm(e["particella"])) in viste
     ]  # fmt: skip
     return {"nuove": nuove, "modificate": modificate, "invariate": invariate, "da_sopprimere": da_sopprimere}
 

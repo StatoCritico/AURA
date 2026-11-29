@@ -1,26 +1,32 @@
-"""Vista tabellare generica delle tabelle del Patrimonio: descrizione delle colonne (per la
-griglia e la scheda singola), conversione dei valori scritti dall'utente o letti da un foglio
-di calcolo, filtri, ricerca e ordinamento.
+"""Vista tabellare generica delle tabelle del Patrimonio (di NocoBase e di AURA): descrizione
+delle colonne (per la griglia e la scheda singola), conversione dei valori scritti dall'utente o
+letti da un foglio di calcolo, filtri, ricerca e ordinamento.
 
-Le colonne si ricavano dai modelli ORM (modelli.py, `info` di ogni colonna): una colonna nuova
-nel modello compare da sola nella griglia, nell'esportazione e nell'importazione.
+Le colonne si ricavano dai modelli ORM (`info` di ogni colonna): la griglia mostra tutte le
+colonne reali; quelle di sistema (uuid, valido_dal, creato_il, bitrix_id...) in fondo e in sola
+lettura; le colonne facoltative (common/nocobase/modelli.py) solo se esistono nello schema reale
+(`presenti`, letto da information_schema).
 """
 
 from __future__ import annotations
 
 import re
 from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from sqlalchemy import Boolean, Date, DateTime, Double, Float, Integer, Numeric, String, Text, and_, or_
+from sqlalchemy import Boolean, Date, DateTime, Double, Float, Integer, Numeric, String, Text, exists, or_, select
 from sqlalchemy.sql import Select
 
-from common.patrimonio.modelli import MODELLI, TIPOLOGIE_ETICHETTE
+from common.nocobase.modelli import Padiglione, Sede
+from common.patrimonio.modelli import MODELLI, TABELLE_SOLA_LETTURA
 
-# colonne di sistema in fondo alla griglia, in quest'ordine
-_IN_FONDO = ("note", "nocobase_id", "extra", "created_at", "updated_at")
+# colonne di sistema delle tabelle di AURA, in fondo alla griglia
+_IN_FONDO = ("note", "extra", "created_at", "updated_at")
 # filtri della query string: f.<campo>=valore (più valori separati da "|"); questo valore = nullo
 VUOTO = "_vuoto"
+# filtri calcolati (non sono colonne): sedi divise in padiglioni
+FILTRI_VIRTUALI = {"sedi": ("con_padiglioni",)}
 
 
 class ValoreNonValido(ValueError):
@@ -34,8 +40,12 @@ def modello(tabella: str):
         raise KeyError(tabella) from None
 
 
+def _info(col) -> dict[str, Any]:
+    return col.info or {}
+
+
 def _tipo(col) -> str:
-    info = col.info or {}
+    info = _info(col)
     if info.get("tipo") in ("scelta", "rif"):
         return info["tipo"]
     t = col.type
@@ -56,28 +66,47 @@ def _tipo(col) -> str:
     return "json"
 
 
-def colonne_tabella(tabella: str) -> list:
-    """Colonne SQL visibili, nell'ordine della griglia: id, colonne proprie, colonne di sistema."""
-    cols = [c for c in modello(tabella).__table__.columns if not (c.info or {}).get("nascosta")]
+def visibile(col, presenti: set[str] | None) -> bool:
+    info = _info(col)
+    if info.get("nascosta"):
+        return False
+    return not (info.get("facoltativa") and presenti is not None and col.name not in presenti)
+
+
+def colonne_tabella(tabella: str, presenti: set[str] | None = None) -> list:
+    """Colonne SQL visibili, nell'ordine della griglia: id, colonne proprie, note, colonne di sistema."""
+    cols = [c for c in modello(tabella).__table__.columns if visibile(c, presenti)]
     primo = [c for c in cols if c.name == "id"]
-    fondo = sorted((c for c in cols if c.name in _IN_FONDO), key=lambda c: _IN_FONDO.index(c.name))
-    proprie = [c for c in cols if c.name != "id" and c.name not in _IN_FONDO]
-    return primo + proprie + fondo
+    sistema = [c for c in cols if c.name != "id" and (_info(c).get("sistema") or c.name in _IN_FONDO)]
+    note = [c for c in sistema if c.name == "note"]
+    sistema = [c for c in sistema if c.name != "note"]
+    proprie = [c for c in cols if c.name != "id" and c not in sistema and c not in note]
+    return primo + proprie + note + sistema
 
 
-def descrivi(tabella: str) -> list[dict[str, Any]]:
+def _obbligatoria(c) -> bool:
+    info = _info(c)
+    return (not c.nullable and c.default is None and c.server_default is None and c.name != "id"
+            and not info.get("sistema") and not info.get("sola_lettura"))  # fmt: skip
+
+
+def descrivi(tabella: str, presenti: set[str] | None = None) -> list[dict[str, Any]]:
     """Descrizione delle colonne per il frontend."""
     uscita = []
-    for c in colonne_tabella(tabella):
-        info = c.info or {}
+    for c in colonne_tabella(tabella, presenti):
+        info = _info(c)
         tipo = _tipo(c)
         d: dict[str, Any] = {
             "campo": c.name,
             "etichetta": info.get("etichetta", c.name),
             "tipo": tipo,
-            "sola_lettura": bool(info.get("sola_lettura")) or tipo == "json",
-            "obbligatoria": not c.nullable and c.default is None and c.server_default is None and c.name != "id",
+            "sola_lettura": bool(info.get("sola_lettura") or info.get("sistema") or info.get("fisso")) or tipo == "json"
+            or tabella in TABELLE_SOLA_LETTURA,
+            "obbligatoria": _obbligatoria(c),
+            "sistema": bool(info.get("sistema")),
         }
+        if info.get("aiuto"):
+            d["aiuto"] = info["aiuto"]
         if tipo == "scelta":
             d["opzioni"] = list(info.get("opzioni", []))
         if tipo == "rif":
@@ -86,8 +115,12 @@ def descrivi(tabella: str) -> list[dict[str, Any]]:
     return uscita
 
 
-def campi_modificabili(tabella: str) -> set[str]:
-    return {d["campo"] for d in descrivi(tabella) if not d["sola_lettura"]}
+def campi_modificabili(tabella: str, presenti: set[str] | None = None, *, nuova: bool = False) -> set[str]:
+    """Colonne che l'utente può scrivere; in una riga nuova anche quelle fisse dalla creazione."""
+    campi = {d["campo"] for d in descrivi(tabella, presenti) if not d["sola_lettura"]}
+    if nuova:
+        campi |= {c.name for c in colonne_tabella(tabella, presenti) if _info(c).get("fisso")}
+    return campi
 
 
 # --------------------------------------------------------------------------- conversioni
@@ -123,7 +156,8 @@ def _data(testo: str) -> date:
 
 def converti(tabella: str, campo: str, valore: Any) -> Any:
     """Valore per la colonna: dal JSON della griglia, da una cella di foglio di calcolo o da un
-    CSV. Stringa vuota = nullo. ValoreNonValido con un messaggio per l'utente."""
+    CSV. Stringa vuota = nullo. Controlla anche i vincoli CHECK di NocoBase (valori ammessi,
+    formato dei codici, intervalli). ValoreNonValido con un messaggio per l'utente."""
     col = modello(tabella).__table__.columns.get(campo)
     if col is None:
         raise ValoreNonValido(f"Colonna sconosciuta: {campo}")
@@ -133,8 +167,9 @@ def converti(tabella: str, campo: str, valore: Any) -> Any:
             valore = None
     if valore is None:
         return None
+    info = _info(col)
     tipo = _tipo(col)
-    etichetta = (col.info or {}).get("etichetta", campo)
+    etichetta = info.get("etichetta", campo)
     try:
         if tipo == "booleano":
             if isinstance(valore, bool):
@@ -151,15 +186,26 @@ def converti(tabella: str, campo: str, valore: Any) -> Any:
             if isinstance(valore, bool):
                 raise ValoreNonValido(f"«{valore}» non è un numero intero")
             if isinstance(valore, int):
-                return valore
-            n = valore if isinstance(valore, float) else numero_italiano(str(valore))
-            if not float(n).is_integer():
-                raise ValoreNonValido(f"«{valore}» non è un numero intero")
-            return int(n)
+                n = valore
+            else:
+                f = valore if isinstance(valore, float) else numero_italiano(str(valore))
+                if not float(f).is_integer():
+                    raise ValoreNonValido(f"«{valore}» non è un numero intero")
+                n = int(f)
+            if info.get("minimo") is not None and n < info["minimo"] or info.get("massimo") is not None and n > info["massimo"]:
+                raise ValoreNonValido(f"{n} fuori dall'intervallo {info.get('minimo')}–{info.get('massimo')}")
+            return n
         if tipo == "numero":
             if isinstance(valore, bool):
                 raise ValoreNonValido(f"«{valore}» non è un numero")
-            return float(valore) if isinstance(valore, int | float) else numero_italiano(str(valore))
+            n = float(valore) if isinstance(valore, int | float | Decimal) else numero_italiano(str(valore))
+            if isinstance(col.type, Numeric) and not isinstance(col.type, Double | Float):
+                scala = col.type.scale or 0
+                try:
+                    return Decimal(str(round(n, scala)))
+                except InvalidOperation:
+                    raise ValoreNonValido(f"«{valore}» non è un numero") from None
+            return n
         if tipo == "data":
             if isinstance(valore, datetime):
                 return valore.date()
@@ -171,10 +217,10 @@ def converti(tabella: str, campo: str, valore: Any) -> Any:
                 return valore
             return datetime.fromisoformat(str(valore))
         if tipo == "scelta":
-            opzioni = (col.info or {}).get("opzioni", [])
+            opzioni = info.get("opzioni", [])
             t = str(valore).strip()
-            for o in opzioni:  # anche maiuscole/minuscole ed etichette ("Immobile da reddito")
-                if t.lower() in (o.lower(), TIPOLOGIE_ETICHETTE.get(o, o).lower()):
+            for o in opzioni:  # anche maiuscole/minuscole
+                if t.lower() == o.lower():
                     return o
             raise ValoreNonValido(f"«{valore}» non è tra i valori ammessi ({', '.join(opzioni)})")
         if tipo == "json":
@@ -185,6 +231,8 @@ def converti(tabella: str, campo: str, valore: Any) -> Any:
         lunghezza = getattr(col.type, "length", None)
         if lunghezza and len(testo) > lunghezza:
             raise ValoreNonValido(f"testo più lungo di {lunghezza} caratteri")
+        if info.get("formato") and not re.fullmatch(info["formato"], testo):
+            raise ValoreNonValido(f"«{testo}» non rispetta il formato ({info.get('aiuto') or info['formato']})")
         return testo
     except ValoreNonValido as e:
         raise ValoreNonValido(f"{etichetta}: {e}") from None
@@ -195,48 +243,66 @@ def serializza(valore: Any) -> Any:
         return valore.isoformat(timespec="seconds")
     if isinstance(valore, date):
         return valore.isoformat()
+    if isinstance(valore, Decimal):
+        return float(valore)
     return valore
 
 
-def riga(oggetto) -> dict[str, Any]:
+def nome_tabella(oggetto) -> str:
+    return next(k for k, m in MODELLI.items() if isinstance(oggetto, m))
+
+
+def riga(oggetto, presenti: set[str] | None = None) -> dict[str, Any]:
     """Tutte le colonne visibili di un oggetto, pronte per il JSON."""
-    tabella = next(k for k, m in MODELLI.items() if isinstance(oggetto, m))
-    return {c.name: serializza(getattr(oggetto, c.name)) for c in colonne_tabella(tabella)}
+    tabella = nome_tabella(oggetto)
+    return {c.name: serializza(getattr(oggetto, c.name)) for c in colonne_tabella(tabella, presenti)}
 
 
 def etichetta(tabella: str, o) -> str:
     """Nome breve di un oggetto, per i selettori, i riferimenti e "Vai a scheda…"."""
     if o is None:
         return ""
-    if tabella in ("ambiti", "comuni"):
-        return o.nome
-    if tabella in ("sedi", "padiglioni"):
-        return f"{o.codice} – {o.denominazione}" if o.codice else o.denominazione
+    if tabella == "ambiti":
+        return f"{o.numero} – {o.nome}"
+    if tabella == "comuni":
+        return f"{o.denominazione} ({o.provincia})" if o.provincia else o.denominazione
+    if tabella == "sedi":
+        return f"{o.codice} – {o.denominazione}"
+    if tabella == "padiglioni":
+        return f"{o.codice} – {o.nome}" if o.nome else o.codice
     if tabella == "catasto":
         sub = f" sub {o.subalterno}" if o.subalterno else ""
-        return f"{o.catasto} {o.codice_comune} fg {o.foglio} part {o.particella}{sub}".replace("  ", " ")
+        return f"fg {o.foglio} part {o.particella}{sub}"
     if tabella == "visure":
         return f"{o.tipo} {o.catasto or ''} {o.comune or ''} fg {o.foglio} part {o.particella}".replace("  ", " ")
+    if tabella == "catasto_visure":
+        return f"{o.tipo_catasto or ''} {o.comune or ''} unità {o.catasto_id}".strip()
     return str(o.id)
 
 
 # campo usato per ordinare i selettori e le liste
 ORDINE_PREDEFINITO = {
-    "ambiti": "nome", "comuni": "nome", "sedi": "denominazione", "padiglioni": "denominazione",
-    "catasto": "foglio", "visure": "id",
+    "ambiti": "numero", "comuni": "denominazione", "sedi": "codice", "padiglioni": "codice",
+    "catasto": "foglio", "visure": "id", "catasto_visure": "id",
 }  # fmt: skip
 
 
 # --------------------------------------------------------------------------- filtri
 
-def applica_filtri(query: Select, tabella: str, filtri: dict[str, str], q: str | None = None) -> Select:
+def applica_filtri(query: Select, tabella: str, filtri: dict[str, str], q: str | None = None,
+                   presenti: set[str] | None = None) -> Select:  # fmt: skip
     """Filtri per uguaglianza (più valori separati da "|", `_vuoto` = nullo) e ricerca a parole
     sulle colonne di testo (tutte le parole, in qualunque colonna)."""
     m = modello(tabella)
     colonne = m.__table__.columns
     for campo, valore in filtri.items():
+        if campo in FILTRI_VIRTUALI.get(tabella, ()):
+            if campo == "con_padiglioni":
+                c = exists(select(Padiglione.id).where(Padiglione.sede_id == Sede.id, Padiglione.valido_al.is_(None)))
+                query = query.where(c if converti("sedi", "dismessa", valore) else ~c)
+            continue
         col = colonne.get(campo)
-        if col is None or (col.info or {}).get("nascosta"):
+        if col is None or not visibile(col, presenti):
             raise ValoreNonValido(f"Filtro su una colonna sconosciuta: {campo}")
         condizioni = []
         for pezzo in str(valore).split("|"):
@@ -246,40 +312,51 @@ def applica_filtri(query: Select, tabella: str, filtri: dict[str, str], q: str |
                 condizioni.append(col == converti(tabella, campo, pezzo))
         query = query.where(or_(*condizioni))
     if q:
-        testuali = [c for c in colonne_tabella(tabella) if _tipo(c) in ("testo", "testo_lungo", "scelta")]
+        testuali = [c for c in colonne_tabella(tabella, presenti) if _tipo(c) in ("testo", "testo_lungo", "scelta")]
         for parola in q.split():
             query = query.where(or_(*[c.ilike(f"%{parola}%") for c in testuali]))
     return query
 
 
-def ordina(query: Select, tabella: str, campo: str | None, verso: str | None) -> Select:
+def ordina(query: Select, tabella: str, campo: str | None, verso: str | None, presenti: set[str] | None = None) -> Select:
     m = modello(tabella)
     col = m.__table__.columns.get(campo or ORDINE_PREDEFINITO.get(tabella, "id"))
-    if col is None or (col.info or {}).get("nascosta"):
+    if col is None or not visibile(col, presenti):
         raise ValoreNonValido(f"Ordinamento su una colonna sconosciuta: {campo}")
     return query.order_by(col.desc() if (verso or "").lower() == "desc" else col.asc(), m.id)
 
 
-def chiave_catasto(u) -> tuple[str, str, str, str, str, str]:
-    """Chiave di un'unità catastale (oggetto o dict): catasto, comune, sezione, foglio,
-    particella, subalterno, con le forme normalizzate (zeri iniziali tolti)."""
+def norma(v: Any) -> str:
+    """Forma normalizzata di foglio, particella, subalterno (zeri iniziali tolti)."""
+    t = str(v or "").strip().upper()
+    return (t.lstrip("0") or "0") if t.isdigit() else t
+
+
+def norma_comune(nome: Any) -> str:
+    """Nome del comune confrontabile: maiuscole, senza accenti, apostrofi e codici tra parentesi
+    ("Forli'" = "FORLÌ" = "FORLI (D704)")."""
+    import unicodedata
+
+    t = re.sub(r"\(.*?\)", " ", str(nome or ""))
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().upper()
+    return re.sub(r"[^A-Z0-9]+", " ", t).strip()
+
+
+def chiave_catasto(u) -> tuple[str, str, str, str, str]:
+    """Chiave di un'unità catastale (oggetto o dict): comune (nome normalizzato), sezione,
+    foglio, particella, subalterno. Il catasto F/T non ne fa parte: la tabella reale non lo ha."""
     get = (lambda k: u.get(k)) if isinstance(u, dict) else (lambda k: getattr(u, k, None))
-
-    def n(v) -> str:
-        t = str(v or "").strip().upper()
-        return (t.lstrip("0") or "0") if t.isdigit() else t
-
     return (
-        str(get("catasto") or "F").upper()[:1],
-        str(get("codice_comune") or "").upper(),
+        norma_comune(get("comune")),
         str(get("sezione") or "").upper(),
-        n(get("foglio")),
-        n(get("particella")),
-        n(get("subalterno")) if get("subalterno") not in (None, "") else "",
+        norma(get("foglio")),
+        norma(get("particella")),
+        norma(get("subalterno")) if get("subalterno") not in (None, "") else "",
     )
 
 
 __all__ = [
     "VUOTO", "ValoreNonValido", "applica_filtri", "campi_modificabili", "chiave_catasto", "colonne_tabella",
-    "converti", "descrivi", "etichetta", "modello", "numero_italiano", "ordina", "riga", "serializza",
+    "converti", "descrivi", "etichetta", "modello", "norma", "norma_comune", "numero_italiano", "ordina", "riga",
+    "serializza",
 ]  # fmt: skip

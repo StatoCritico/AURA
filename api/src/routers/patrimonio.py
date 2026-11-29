@@ -1,19 +1,21 @@
-"""Patrimonio (AURA, progettazione/aura_patrimonio.md): ambiti, comuni, sedi, padiglioni, unità
-catastali e visure.
+"""Patrimonio (AURA, progettazione/aura_patrimonio.md e aura_nocobase.md): ambiti, comuni, sedi,
+padiglioni e unità catastali delle tabelle REALI di NocoBase (database su datitec, fonte
+autorevole), visure e dati di visura nel database di AURA.
 
 - CRUD generico per tabella (`/api/v1/patrimonio/<tabella>`), con paginazione, filtri
   (`f.<campo>=valore`, più valori separati da "|", `_vuoto` = nullo), ricerca (`q`),
-  ordinamento, modifica a blocchi (la griglia tipo foglio di calcolo salva più celle e righe
-  insieme, tutto o niente), selettori ("Vai a scheda…"), esportazione e reimportazione in
-  .ods/.xlsx/.csv ("Apri in LibreOffice") con anteprima delle differenze;
+  ordinamento, righe chiuse (`storico=1`), modifica a blocchi (tutto o niente), selettori,
+  esportazione e reimportazione in .ods/.xlsx/.csv con anteprima delle differenze;
+- regole di NocoBase: nessuna riga si cancella ("elimina" chiude valido_al), origine "aura",
+  modificato_da = utente AURA, colonne di sistema in sola lettura, colonne facoltative (v7/v8)
+  solo se presenti; i rifiuti dei trigger tornano come errori leggibili (422);
 - mappa: sedi con le coordinate e tessere degli sfondi (proxy: la CSP dell'app ammette solo la
   stessa origine);
-- visure: scaricamento con visura-api (attuali; storiche se il servizio le offre), archivio
-  dei file nella cartella del catasto e allineamento di catasto_unita con anteprima.
+- visure: scaricamento con visura-api, archivio dei file nella cartella del catasto e
+  allineamento della tabella `catasto` di NocoBase (con anteprima) e di catasto_visure.
 
-Permessi: voce "patrimonio" della matrice dei gruppi (`richiede_voce`, api/src/auth/gruppi.py
-dell'agente amministrazione): "mostra" per leggere, "usa" per modificare. Finché quel modulo
-non c'è basta essere autenticati (TODO in DOMANDE_patrimonio.md).
+Permessi: voce "patrimonio" della matrice dei gruppi (`richiede_voce`): "mostra" per leggere,
+"usa" per modificare. I dati di NocoBase sono dell'ente NOCOBASE_ENTE (se indicato).
 """
 
 from __future__ import annotations
@@ -29,20 +31,45 @@ from http import HTTPStatus
 from typing import Any
 
 import httpx
+from common.nocobase import scrittura
+from common.nocobase.db import colonne_presenti, messaggio_errore
+from common.nocobase.modelli import Catasto, Comune, Sede
+from common.patrimonio import allinea, archivio_catasto, fogli, mappa, tabelle
+from common.patrimonio.modelli import (
+    MODELLI,
+    TABELLE_SOLA_LETTURA,
+    CatastoVisura,
+    Visura,
+    di_nocobase,
+)
+from common.patrimonio.tabelle import ValoreNonValido
+from common.patrimonio.visura_client import (
+    ClientVisure,
+    ErroreVisure,
+    NonSupportato,
+    configurato,
+    unita_da_risposta,
+)
 from flask import Blueprint, current_app, request
 from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError
 
-from common.patrimonio import allinea, archivio_catasto, fogli, mappa, tabelle
-from common.patrimonio.modelli import MODELLI, CatastoUnita, Comune, Padiglione, Sede, Visura
-from common.patrimonio.tabelle import ValoreNonValido
-from common.patrimonio.visura_client import ClientVisure, ErroreVisure, NonSupportato, configurato, unita_da_risposta
-from deps import autenticato, db, ente_id, impostazioni, utente
+from deps import (
+    autenticato,
+    db,
+    db_nocobase,
+    ente_id,
+    impostazioni,
+    richiede_ente_nocobase,
+    utente,
+)
 from web import ErroreApi, allegato, nessun_contenuto
 
 try:  # matrice dei permessi per gruppo (agente amministrazione)
-    from auth.gruppi import richiede_voce as _richiede_voce  # type: ignore[import-not-found]
-except ImportError:  # TODO: togliere quando auth/gruppi.py è nel ramo principale
+    from auth.gruppi import (
+        richiede_voce as _richiede_voce,  # type: ignore[import-not-found]
+    )
+except ImportError:  # pragma: no cover - modulo sempre presente dopo l'unione delle aree
     _richiede_voce = None
 
 log = logging.getLogger("atti_api.patrimonio")
@@ -55,6 +82,9 @@ _copia_tessere = mappa.Copia()
 _letture_visure: dict[str, allinea.FileLetto] = {}  # impronta → file già letto (per processo)
 # PNG 1×1 trasparente: tessera di una fonte che non risponde (la mappa resta usabile)
 _VUOTA = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==")
+# sigla della provincia (comuni.provincia) -> nome per visura-api
+PROVINCE = {"RA": "Ravenna", "FC": "Forli'-Cesena", "RN": "Rimini", "BO": "Bologna", "FE": "Ferrara",
+            "PU": "Pesaro e Urbino", "AR": "Arezzo", "FI": "Firenze"}  # fmt: skip
 
 
 def _accesso(livello: str):
@@ -68,7 +98,7 @@ def _accesso(livello: str):
 
 
 lettura = _accesso("mostra")
-scrittura = _accesso("usa")
+scrittura_ = _accesso("usa")
 
 
 def _errore_valore(e: Exception) -> ErroreApi:
@@ -79,38 +109,85 @@ def _filtri() -> dict[str, str]:
     return {k[2:]: v for k, v in request.args.items() if k.startswith("f.") and v != ""}
 
 
-def _query(tabella: str, con_filtri: bool = True):
+def _sessione(tabella: str):
+    return db_nocobase() if di_nocobase(tabella) else db()
+
+
+async def _presenti(tabella: str) -> set[str] | None:
+    """Colonne reali delle tabelle di NocoBase (None per le tabelle di AURA: tutte)."""
+    if not di_nocobase(tabella):
+        return None
+    richiede_ente_nocobase()
+    return set(await colonne_presenti(db_nocobase(), MODELLI[tabella]))
+
+
+def _storico() -> bool:
+    return request.args.get("storico") in ("1", "true", "si")
+
+
+async def _query(tabella: str, con_filtri: bool = True, presenti: set[str] | None = None):
     m = MODELLI[tabella]
-    q = select(m).where(m.ente_id == ente_id())
+    if di_nocobase(tabella):
+        richiede_ente_nocobase()
+        q = await scrittura.seleziona(db_nocobase(), m, anche_chiusi=_storico())
+    else:
+        q = select(m).where(m.ente_id == ente_id())
     if con_filtri:
         try:
-            q = tabelle.applica_filtri(q, tabella, _filtri(), request.args.get("q") or None)
+            q = tabelle.applica_filtri(q, tabella, _filtri(), request.args.get("q") or None, presenti)
         except ValoreNonValido as e:
             raise _errore_valore(e) from e
     return q
 
 
 async def _oggetto(tabella: str, id_: int):
-    o = await db().get(MODELLI[tabella], id_)
-    if o is None or o.ente_id != ente_id():
+    m = MODELLI[tabella]
+    if di_nocobase(tabella):
+        richiede_ente_nocobase()
+        o = await scrittura.leggi(db_nocobase(), m, id_)
+    else:
+        o = await db().get(m, id_)
+        if o is not None and o.ente_id != ente_id():
+            o = None
+    if o is None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Elemento non trovato")
     return o
 
 
-async def _etichette(tabella: str, oggetti: list) -> dict[str, dict[str, str]]:
+async def _per_id(tabella: str, ids: set) -> list:
+    if not ids:
+        return []
+    m = MODELLI[tabella]
+    if di_nocobase(tabella):  # anche le righe chiuse: un riferimento resta leggibile
+        q = await scrittura.seleziona(db_nocobase(), m, anche_chiusi=True)
+    else:
+        q = select(m).where(m.ente_id == ente_id())
+    return list((await _sessione(tabella).scalars(q.where(m.id.in_(ids)))).all())
+
+
+async def _etichette(tabella: str, oggetti: list, presenti: set[str] | None = None) -> dict[str, dict[str, str]]:
     """Per ogni colonna di riferimento: id → nome dell'oggetto collegato."""
     uscita: dict[str, dict[str, str]] = {}
-    for c in tabelle.descrivi(tabella):
+    for c in tabelle.descrivi(tabella, presenti):
         if c["tipo"] != "rif":
             continue
         ids = {getattr(o, c["campo"]) for o in oggetti} - {None}
-        if not ids:
-            uscita[c["campo"]] = {}
-            continue
-        m = MODELLI[c["rif"]]
-        collegati = (await db().scalars(select(m).where(m.ente_id == ente_id(), m.id.in_(ids)))).all()
+        collegati = await _per_id(c["rif"], ids)
         uscita[c["campo"]] = {str(x.id): tabelle.etichetta(c["rif"], x) for x in collegati}
     return uscita
+
+
+async def _commit(*sessioni) -> None:
+    """Salva; i rifiuti del database (trigger, vincoli) diventano errori leggibili."""
+    try:
+        for s in dict.fromkeys(sessioni):  # stessa sessione una volta sola
+            await s.commit()
+    except DBAPIError as e:
+        for s in dict.fromkeys(sessioni):
+            await s.rollback()
+        testo = messaggio_errore(e)
+        stato = HTTPStatus.CONFLICT if "già usato" in testo or "collegato" in testo else HTTPStatus.UNPROCESSABLE_ENTITY
+        raise ErroreApi(stato, f"Il database ha rifiutato la modifica: {testo}") from e
 
 
 # --------------------------------------------------------------------------- descrizione
@@ -119,7 +196,12 @@ async def _etichette(tabella: str, oggetti: list) -> dict[str, dict[str, str]]:
 @lettura
 async def descrizione():
     """Colonne di tutte le tabelle (per la griglia, la scheda singola e i selettori)."""
-    return {t: {"colonne": tabelle.descrivi(t)} for t in MODELLI}
+    uscita = {}
+    for t in MODELLI:
+        presenti = await _presenti(t)
+        uscita[t] = {"colonne": tabelle.descrivi(t, presenti), "nocobase": di_nocobase(t),
+                     "sola_lettura": t in TABELLE_SOLA_LETTURA}  # fmt: skip
+    return uscita
 
 
 # --------------------------------------------------------------------------- mappa
@@ -139,13 +221,17 @@ async def mappa_config():
 @lettura
 async def mappa_sedi():
     """Sedi con le coordinate (con i filtri della query string) per i segnaposto."""
-    q = _query("sedi").where(Sede.lat.is_not(None), Sede.lon.is_not(None)).order_by(Sede.denominazione)
-    sedi = (await db().scalars(q)).all()
-    etichette = await _etichette("sedi", sedi)
+    presenti = await _presenti("sedi")
+    q = (await _query("sedi", presenti=presenti)).where(Sede.latitudine.is_not(None), Sede.longitudine.is_not(None))
+    sedi = (await db_nocobase().scalars(q.order_by(Sede.codice))).all()
+    etichette = await _etichette("sedi", sedi, presenti)
     return {"sedi": [{
-        "id": s.id, "codice": s.codice, "denominazione": s.denominazione, "lat": s.lat, "lon": s.lon,
-        "tipologia": s.tipologia, "dismesso": s.dismesso, "ha_padiglioni": s.ha_padiglioni,
-        "indirizzo": " ".join(x for x in (s.indirizzo, s.civico) if x) or None,
+        "id": s.id, "codice": s.codice, "denominazione": s.denominazione,
+        "lat": float(s.latitudine), "lon": float(s.longitudine),
+        "tipo": s.tipo, "categoria": s.categoria, "possesso": s.possesso, "dismessa": s.dismessa,
+        # nomi della versione precedente della mappa
+        "tipologia": s.tipo, "dismesso": s.dismessa,
+        "indirizzo": " ".join(x for x in (s.indirizzo, s.localita) if x) or None,
         "comune": etichette["comune_id"].get(str(s.comune_id)), "ambito": etichette["ambito_id"].get(str(s.ambito_id)),
     } for s in sedi]}  # fmt: skip
 
@@ -191,6 +277,29 @@ async def _cartella():
     return await archivio_catasto.cartella_catasto(db(), ente_id(), impostazioni().archivio_dir)
 
 
+async def _comuni_per_id() -> dict[int, Comune]:
+    q = await scrittura.seleziona(db_nocobase(), Comune, anche_chiusi=True)
+    return {c.id: c for c in (await db_nocobase().scalars(q)).all()}
+
+
+async def _unita_valide(sede_ids: set[int] | None = None) -> list[Catasto]:
+    q = await scrittura.seleziona(db_nocobase(), Catasto)
+    if sede_ids is not None:
+        q = q.where(Catasto.sede_id.in_(sede_ids))
+    return list((await db_nocobase().scalars(q.order_by(Catasto.id))).all())
+
+
+def _particelle(unita: list[Catasto], sede: Sede) -> list[tuple[int | None, str, str]]:
+    """(comune catastale, foglio, particella) delle unità di una sede, senza doppioni."""
+    coppie: list[tuple[int | None, str, str]] = []
+    for u in unita:
+        if u.sede_id == sede.id:
+            k = (u.comune_catastale_id or sede.comune_id, u.foglio, u.particella)
+            if k not in coppie:
+                coppie.append(k)
+    return coppie
+
+
 @bp.get("/visure/stato")
 @lettura
 async def visure_stato():
@@ -216,26 +325,30 @@ async def visure_stato():
 @bp.get("/visure/sedi")
 @lettura
 async def visure_sedi():
-    """Sedi da visurare (filtri: f.ambito_id, f.comune_id, f.dismesso, f.tipologia), con le
-    particelle e la data dell'ultima visura scaricata."""
-    sedi = (await db().scalars(_query("sedi").order_by(Sede.denominazione))).all()
-    etichette = await _etichette("sedi", sedi)
+    """Sedi da visurare (filtri: f.ambito_id, f.comune_id, f.dismessa, f.tipo), con le particelle
+    della tabella catasto e la data dell'ultima visura scaricata."""
+    presenti = await _presenti("sedi")
+    sedi = (await db_nocobase().scalars((await _query("sedi", presenti=presenti)).order_by(Sede.codice))).all()
+    etichette = await _etichette("sedi", sedi, presenti)
+    unita = await _unita_valide({s.id for s in sedi})
     ultime = dict((await db().execute(
         select(Visura.sede_id, func.max(Visura.scaricata_il)).where(Visura.ente_id == ente_id(), Visura.sede_id.is_not(None))
         .group_by(Visura.sede_id))).all())  # fmt: skip
     return {"sedi": [{
-        "id": s.id, "etichetta": tabelle.etichetta("sedi", s), "dismesso": s.dismesso, "tipologia": s.tipologia,
+        "id": s.id, "etichetta": tabelle.etichetta("sedi", s), "dismessa": s.dismessa, "dismesso": s.dismessa,
+        "tipo": s.tipo, "tipologia": s.tipo,
         "comune": etichette["comune_id"].get(str(s.comune_id)), "ambito": etichette["ambito_id"].get(str(s.ambito_id)),
-        "particelle": [f"{fg}/{pt}" for fg, pt in allinea.particelle_sede(tabelle.riga(s))],
+        "particelle": [f"{fg}/{pt}" for _c, fg, pt in _particelle(unita, s)],
         "ultima_visura": tabelle.serializza(ultime.get(s.id)),
     } for s in sedi]}  # fmt: skip
 
 
 @bp.post("/visure/scarica")
-@scrittura
+@scrittura_
 async def visure_scarica():
     """Accoda a visura-api le visure delle sedi scelte: {"tipo": "attuale"|"storica",
-    "sede_ids": [...], "catasto": "F"|"T"|null}. Una richiesta per particella (e per catasto)."""
+    "sede_ids": [...], "catasto": "F"|"T"|null}. Una richiesta per particella della tabella
+    catasto (e per catasto)."""
     corpo = request.get_json(silent=True) or {}
     tipo = corpo.get("tipo", "attuale")
     if tipo not in ("attuale", "storica"):
@@ -246,26 +359,30 @@ async def visure_scarica():
     ids = [int(x) for x in corpo.get("sede_ids") or []]
     if not ids or len(ids) > 200:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Scegli da 1 a 200 sedi")
-    sedi = (await db().scalars(select(Sede).where(Sede.ente_id == ente_id(), Sede.id.in_(ids)))).all()
-    comuni = {c.id: c for c in (await db().scalars(select(Comune).where(Comune.ente_id == ente_id()))).all()}
+    richiede_ente_nocobase()
+    sedi = await _per_id("sedi", set(ids))
+    comuni = await _comuni_per_id()
+    unita = await _unita_valide({s.id for s in sedi})
     create, errori = [], []
     client = _client_visure()
     try:
         for s in sedi:
             nome = tabelle.etichetta("sedi", s)
-            comune = comuni.get(s.comune_id)
-            particelle = allinea.particelle_sede(tabelle.riga(s))
-            if comune is None or not comune.provincia_nome:
-                errori.append(f"{nome}: manca il comune o la sua provincia (pagina Comuni)")
-                continue
+            particelle = _particelle(unita, s)
             if not particelle:
-                errori.append(f"{nome}: manca foglio e particella")
+                errori.append(f"{nome}: nessuna unità catastale (foglio e particella) nella tabella catasto")
                 continue
-            for foglio, particella in particelle:
+            for comune_id, foglio, particella in particelle:
+                comune = comuni.get(comune_id)
+                provincia = PROVINCE.get((comune.provincia or "").upper()) if comune else None
+                if comune is None or not provincia:
+                    errori.append(f"{nome} fg {foglio} part {particella}: manca il comune catastale o la sua provincia")
+                    continue
                 try:
                     richieste = await client.richiedi(
-                        provincia=comune.provincia_nome, comune=comune.nome, foglio=foglio, particella=particella,
-                        sezione=s.sezione, tipo_catasto=catasto, storica=tipo == "storica",
+                        provincia=provincia, comune=comune.denominazione, foglio=foglio, particella=particella,
+                        sezione=None, tipo_catasto=catasto or ("T" if s.tipo == "terreno" else None),
+                        storica=tipo == "storica",
                     )  # fmt: skip
                 except NonSupportato as e:
                     raise ErroreApi(HTTPStatus.NOT_IMPLEMENTED, str(e)) from e
@@ -274,10 +391,10 @@ async def visure_scarica():
                     continue
                 for rid in richieste:
                     cat = catasto or ("T" if "_T_" in rid else "F" if "_F_" in rid else None)
-                    v = Visura(ente_id=ente_id(), sede_id=s.id, tipo=tipo, catasto=cat, provincia=comune.provincia_nome,
-                               comune=comune.nome, sezione=s.sezione, foglio=foglio, particella=particella,
+                    v = Visura(ente_id=ente_id(), sede_id=s.id, tipo=tipo, catasto=cat, provincia=provincia,
+                               comune=comune.denominazione, foglio=foglio, particella=particella,
                                stato="in_coda", richiesta_id=rid, utente_id=utente().id,
-                               extra={"codice_comune": comune.codice_catastale})  # fmt: skip
+                               extra={"comune_id": comune.id, "codice_istat": comune.codice_istat})  # fmt: skip
                     db().add(v)
                     create.append(v)
     finally:
@@ -287,7 +404,7 @@ async def visure_scarica():
 
 
 @bp.post("/visure/aggiorna")
-@scrittura
+@scrittura_
 async def visure_aggiorna():
     """Chiede a visura-api l'esito delle richieste in coda e archivia i risultati completati
     nella cartella del catasto (JSON con richiesta e risposta)."""
@@ -307,9 +424,9 @@ async def visure_aggiorna():
             if esito.get("status") == "completed":
                 adesso = datetime.now()
                 contenuto = json.dumps({
-                    "richiesta": {"provincia": v.provincia, "comune": v.comune, "codice_comune": (v.extra or {}).get("codice_comune"),
-                                  "sezione": v.sezione, "foglio": v.foglio, "particella": v.particella,
-                                  "catasto": v.catasto, "storica": v.tipo == "storica", "sede_id": v.sede_id},
+                    "richiesta": {"provincia": v.provincia, "comune": v.comune, "sezione": v.sezione, "foglio": v.foglio,
+                                  "particella": v.particella, "catasto": v.catasto, "storica": v.tipo == "storica",
+                                  "sede_id": v.sede_id, **(v.extra or {})},
                     "risposta": esito, "scaricata_il": adesso.isoformat(timespec="seconds"),
                 }, ensure_ascii=False, indent=1).encode()  # fmt: skip
                 relativo = archivio_catasto.nome_file(v.comune or "", v.foglio or "", v.particella or "", v.subalterno,
@@ -327,46 +444,82 @@ async def visure_aggiorna():
     return {"completate": completate, "errori": errori, "in_coda": restano, "visure": [tabelle.riga(v) for v in in_coda]}
 
 
+async def _esistenti_catasto() -> tuple[list[dict[str, Any]], dict[int, CatastoVisura], dict[str, int]]:
+    """Unità valide della tabella catasto con i dati dell'ultima visura (catasto_visure), in
+    forma confrontabile; dettagli per id dell'unità; {comune normalizzato: id del comune}."""
+    comuni = await _comuni_per_id()
+    unita = await _unita_valide()
+    sedi = {s.id: s for s in await _per_id("sedi", {u.sede_id for u in unita})}
+    dettagli = {d.catasto_id: d for d in (await db().scalars(
+        select(CatastoVisura).where(CatastoVisura.ente_id == ente_id()))).all()}  # fmt: skip
+    esistenti = []
+    for u in unita:
+        d = dettagli.get(u.id)
+        sede = sedi.get(u.sede_id)
+        comune = comuni.get(u.comune_catastale_id or (sede.comune_id if sede else None))
+        e = {"id": u.id, "uuid": u.uuid, "sede_id": u.sede_id,
+             "comune": (d.comune if d and d.comune else None) or (comune.denominazione if comune else None),
+             "sezione": (d.sezione if d else None) or "", "foglio": u.foglio, "particella": u.particella,
+             "subalterno": u.subalterno or "", "categoria": u.categoria,
+             "superficie_catastale": float(u.superficie_catastale_mq) if u.superficie_catastale_mq is not None else None,
+             "fonte": d.fonte if d else None, "soppressa": bool(d and d.soppressa)}  # fmt: skip
+        for c in allinea.CAMPI_DETTAGLIO:
+            e[c] = getattr(d, "tipo_catasto" if c == "catasto" else c) if d else None
+        esistenti.append(e)
+    per_nome = {tabelle.norma_comune(c.denominazione): c.id for c in comuni.values()}
+    return esistenti, dettagli, per_nome
+
+
 async def _anteprima_allineamento():
+    richiede_ente_nocobase()
     cartella = await _cartella()
     files = allinea.leggi_cartella(cartella, _letture_visure)
     for f in files:
         if f.impronta and f.esito in ("letta", "non_riconosciuta", "senza_testo"):
             _letture_visure[f.impronta] = f
     scelte = allinea.unifica(files)
-    esistenti = [tabelle.riga(u) for u in (await db().scalars(select(CatastoUnita).where(CatastoUnita.ente_id == ente_id()))).all()]
-    righe_sedi = (await db().execute(
-        select(Sede.id, Sede.foglio, Sede.particella, Sede.altre_particelle, Comune.codice_catastale)
-        .outerjoin(Comune, Comune.id == Sede.comune_id).where(Sede.ente_id == ente_id()))).all()  # fmt: skip
-    indice = allinea.indice_particelle([
-        {"id": r[0], "foglio": r[1], "particella": r[2], "altre_particelle": r[3], "codice_comune": r[4]} for r in righe_sedi
-    ])  # fmt: skip
+    esistenti, dettagli, comuni = await _esistenti_catasto()
+    indice = allinea.indice_particelle(esistenti)
     visure = (await db().scalars(select(Visura).where(Visura.ente_id == ente_id(), Visura.percorso.is_not(None)))).all()
     sede_per_file = {v.percorso: v.sede_id for v in visure if v.sede_id}
     anteprima = allinea.confronta(scelte, esistenti, indice, sede_per_file)
-    return cartella, files, scelte, anteprima, visure
+    return cartella, files, scelte, anteprima, visure, dettagli, comuni
 
 
 @bp.post("/visure/allinea/anteprima")
-@scrittura
+@scrittura_
 async def allinea_anteprima():
-    """Legge le visure della cartella e mostra le differenze con le unità catastali."""
-    cartella, files, _scelte, anteprima, _ = await _anteprima_allineamento()
+    """Legge le visure della cartella e mostra le differenze con la tabella catasto."""
+    cartella, files, _scelte, anteprima, *_ = await _anteprima_allineamento()
+    senza_sede = sum(1 for n in anteprima["nuove"] if not n["sede_id"])
     return {
         "cartella": str(cartella),
         "files": [f.vista() for f in files],
-        "conteggi": {k: (len(v) if isinstance(v, list) else v) for k, v in anteprima.items()},
+        "conteggi": {k: (len(v) if isinstance(v, list) else v) for k, v in anteprima.items()} | {"senza_sede": senza_sede},
         **{k: (v[:MAX_ANTEPRIMA] if isinstance(v, list) else v) for k, v in anteprima.items()},
     }
 
 
+def _dettaglio_da_unita(d: CatastoVisura, u: dict[str, Any], f: allinea.FileLetto, visura_id: int | None) -> None:
+    for c in allinea.CAMPI_DETTAGLIO:
+        if c == "catasto":
+            d.tipo_catasto = u.get("catasto")
+        else:
+            setattr(d, c, u.get(c))
+    d.comune, d.sezione = u.get("comune"), u.get("sezione") or None
+    d.fonte, d.visura_id, d.data_visura, d.soppressa = _fonte(f), visura_id, u.get("data_visura"), False
+
+
 @bp.post("/visure/allinea/conferma")
-@scrittura
+@scrittura_
 async def allinea_conferma():
     """Applica le voci scelte dell'anteprima: {"nuove": [chiavi] | "tutte", "modificate": ...,
-    "da_sopprimere": ...}. L'anteprima si ricalcola: si applica solo ciò che è ancora valido."""
+    "da_sopprimere": ...}. L'anteprima si ricalcola: si applica solo ciò che è ancora valido.
+    Nuove unità: righe della tabella catasto (origine "aura"); modificate: categoria e superficie
+    nella tabella reale, il resto in catasto_visure; da sopprimere: valido_al chiuso."""
     corpo = request.get_json(silent=True) or {}
-    _cartella_, files, scelte, anteprima, visure = await _anteprima_allineamento()
+    _cartella_, files, scelte, anteprima, visure, dettagli, comuni = await _anteprima_allineamento()
+    nb, aura, chi = db_nocobase(), db(), utente().username
 
     def scelte_di(voce: str) -> set[str]:
         v = corpo.get(voce)
@@ -387,21 +540,33 @@ async def allinea_conferma():
             v = Visura(ente_id=ente_id(), tipo=f.tipo, catasto=primo.get("catasto"), comune=primo.get("comune"),
                        foglio=primo.get("foglio"), particella=primo.get("particella"), percorso=f.percorso,
                        formato=f.formato, impronta=f.impronta, data_visura=f.data_visura, utente_id=utente().id)  # fmt: skip
-            db().add(v)
+            aura.add(v)
             per_impronta[f.impronta] = v
         v.stato, v.allineata_il, v.unita_lette = "allineata", adesso, len(f.unita)
         visura_di[f.percorso] = v
-    await db().flush()
+    await aura.flush()
 
     applicate = {"nuove": 0, "modificate": 0, "da_sopprimere": 0}
+    saltate: list[str] = []
     scelte_nuove = scelte_di("nuove")
     for n in anteprima["nuove"]:
         if n["chiave"] not in scelte_nuove:
             continue
         u, f = scelte[n["chiave"]]
-        campi = {k: u[k] for k in ("catasto", "codice_comune", "sezione", "foglio", "particella", "subalterno",
-                                   "data_visura", *allinea.CAMPI_CONFRONTO)}  # fmt: skip
-        db().add(CatastoUnita(ente_id=ente_id(), sede_id=n["sede_id"], fonte=_fonte(f), visura_id=visura_di[f.percorso].id, **campi))
+        if not n["sede_id"]:
+            saltate.append(f"{u.get('comune')} fg {u['foglio']} part {u['particella']}: sede non riconosciuta")
+            continue
+        campi = {"sede_id": n["sede_id"], "comune_catastale_id": comuni.get(tabelle.norma_comune(u.get("comune"))),
+                 "foglio": str(u["foglio"])[:10], "particella": str(u["particella"])[:10],
+                 "subalterno": (str(u["subalterno"])[:10] or None) if u.get("subalterno") else None,
+                 "categoria": (u.get("categoria") or None) and str(u["categoria"])[:10],
+                 "superficie_catastale_mq": tabelle.converti("catasto", "superficie_catastale_mq", u.get("superficie_catastale")),
+                 "principale": False, "note": f"Da visura: {f.percorso}"}  # fmt: skip
+        nuovo_id = await scrittura.inserisci(nb, Catasto, chi, campi)
+        riga = await scrittura.leggi(nb, Catasto, nuovo_id)
+        d = CatastoVisura(ente_id=ente_id(), catasto_id=nuovo_id, catasto_uuid=riga.uuid)
+        _dettaglio_da_unita(d, u, f, visura_di[f.percorso].id)
+        aura.add(d)
         applicate["nuove"] += 1
     scelte_mod = scelte_di("modificate")
     for m in anteprima["modificate"]:
@@ -409,17 +574,28 @@ async def allinea_conferma():
             continue
         u, f = scelte[m["chiave"]]
         o = await _oggetto("catasto", m["id"])
-        for campo in m["differenze"]:
-            setattr(o, campo, False if campo == "soppressa" else u[campo])
-        o.data_visura, o.fonte, o.visura_id = u["data_visura"], _fonte(f), visura_di[f.percorso].id
+        cambiate = False
+        for campo, colonna in allinea.CAMPI_REALI.items():
+            if campo in m["differenze"]:
+                setattr(o, colonna, tabelle.converti("catasto", colonna, u.get(campo)))
+                cambiate = True
+        if cambiate:
+            scrittura.segna_modifica(o, chi)
+        d = dettagli.get(o.id) or CatastoVisura(ente_id=ente_id(), catasto_id=o.id, catasto_uuid=o.uuid)
+        if d.id is None:
+            aura.add(d)
+        _dettaglio_da_unita(d, u, f, visura_di[f.percorso].id)
         applicate["modificate"] += 1
     scelte_sop = scelte_di("da_sopprimere")
     for s in anteprima["da_sopprimere"]:
         if s["chiave"] in scelte_sop:
-            (await _oggetto("catasto", s["id"])).soppressa = True
+            o = await _oggetto("catasto", s["id"])
+            scrittura.chiudi(o, chi)
+            if (d := dettagli.get(o.id)) is not None:
+                d.soppressa = True
             applicate["da_sopprimere"] += 1
-    await db().commit()
-    return {"applicate": applicate, "visure_registrate": len(visura_di)}
+    await _commit(nb, aura)
+    return {"applicate": applicate, "visure_registrate": len(visura_di), "saltate": saltate}
 
 
 def _fonte(f: allinea.FileLetto) -> str:
@@ -428,12 +604,22 @@ def _fonte(f: allinea.FileLetto) -> str:
 
 # --------------------------------------------------------------------------- CRUD generico
 
-async def _applica(tabella: str, o, campi: dict[str, Any], errori: list[dict], dove: dict[str, Any]) -> None:
-    modificabili = tabelle.campi_modificabili(tabella)
-    descr = {c["campo"]: c for c in tabelle.descrivi(tabella)}
+def _non_modificabile(tabella: str) -> None:
+    if tabella in TABELLE_SOLA_LETTURA:
+        raise ErroreApi(HTTPStatus.FORBIDDEN, "Tabella di sola lettura: la scrive l'allineamento delle visure")
+
+
+async def _valida(tabella: str, campi: dict[str, Any], errori: list[dict], dove: dict[str, Any],
+                  presenti: set[str] | None, *, nuova: bool) -> dict[str, Any]:  # fmt: skip
+    """Valori convertiti e controllati (colonne modificabili, tipi, vincoli CHECK, riferimenti
+    esistenti); gli errori si aggiungono a `errori` con riga e colonna."""
+    modificabili = tabelle.campi_modificabili(tabella, presenti, nuova=nuova)
+    descr = {c["campo"]: c for c in tabelle.descrivi(tabella, presenti)}
+    valori: dict[str, Any] = {}
     for campo, valore in campi.items():
         if campo not in modificabili:
-            errori.append({**dove, "campo": campo, "messaggio": f"La colonna «{descr.get(campo, {}).get('etichetta', campo)}» non si modifica"})
+            etichetta = descr.get(campo, {}).get("etichetta", campo)
+            errori.append({**dove, "campo": campo, "messaggio": f"La colonna «{etichetta}» non si modifica"})
             continue
         try:
             v = tabelle.converti(tabella, campo, valore)
@@ -441,56 +627,87 @@ async def _applica(tabella: str, o, campi: dict[str, Any], errori: list[dict], d
             errori.append({**dove, "campo": campo, "messaggio": str(e)})
             continue
         if v is not None and descr[campo]["tipo"] == "rif":
-            collegato = await db().get(MODELLI[descr[campo]["rif"]], v)
-            if collegato is None or collegato.ente_id != ente_id():
+            if not await _per_id(descr[campo]["rif"], {v}):
                 errori.append({**dove, "campo": campo, "messaggio": f"{descr[campo]['etichetta']}: elemento {v} inesistente"})
                 continue
         colonna = MODELLI[tabella].__table__.columns[campo]
         if v is None and not colonna.nullable and colonna.default is not None:
-            continue  # cella vuota in una colonna con valore predefinito (tipologia, dismesso...): resta quello
+            continue  # cella vuota in una colonna con valore predefinito (dismessa...): resta quello
         if v is None and descr[campo]["obbligatoria"]:
             errori.append({**dove, "campo": campo, "messaggio": f"{descr[campo]['etichetta']}: obbligatorio"})
             continue
+        valori[campo] = v
+    if nuova:
+        mancanti = [c["etichetta"] for c in descr.values() if c["obbligatoria"] and valori.get(c["campo"]) in (None, "")]
+        if not any(e for e in errori if {k: e.get(k) for k in dove} == dove):
+            errori += [{**dove, "campo": None, "messaggio": f"{m}: obbligatorio"} for m in mancanti]
+    return valori
+
+
+async def _crea(tabella: str, valori: dict[str, Any]):
+    """Nuova riga: in NocoBase con origine "aura" e le sole colonne presenti; in AURA con l'ente."""
+    m = MODELLI[tabella]
+    if di_nocobase(tabella):
+        nuovo_id = await scrittura.inserisci(db_nocobase(), m, utente().username, valori)
+        return nuovo_id
+    o = m(ente_id=ente_id(), **valori)
+    db().add(o)
+    await db().flush()
+    return o.id
+
+
+def _modifica(tabella: str, o, valori: dict[str, Any]) -> None:
+    for campo, v in valori.items():
         setattr(o, campo, v)
+    if di_nocobase(tabella) and valori:
+        scrittura.segna_modifica(o, utente().username)
 
 
-def _mancanti(tabella: str, o) -> list[str]:
-    return [c["etichetta"] for c in tabelle.descrivi(tabella) if c["obbligatoria"] and getattr(o, c["campo"]) in (None, "")]
+async def _elimina(tabella: str, o) -> None:
+    """NocoBase: non si cancella mai una riga, si chiude la validità. AURA: si cancella."""
+    if di_nocobase(tabella):
+        scrittura.chiudi(o, utente().username)
+    else:
+        await db().delete(o)
 
 
-async def _salva(errori: list[dict]):
+def _rifiuta(errori: list[dict]) -> None:
     if errori:
-        await db().rollback()
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, {
             "messaggio": "; ".join(e["messaggio"] for e in errori[:5]) + (" …" if len(errori) > 5 else ""),
             "errori": errori[:MAX_ANTEPRIMA],
         })  # fmt: skip
-    try:
-        await db().commit()
-    except IntegrityError as e:
-        await db().rollback()
-        raise ErroreApi(HTTPStatus.CONFLICT, "Dati in conflitto: codice già usato o elemento collegato ad altri") from e
+
+
+async def _rileggi(tabella: str, id_: int, presenti: set[str] | None):
+    o = await _oggetto(tabella, id_)
+    if di_nocobase(tabella):
+        await scrittura.ricarica(db_nocobase(), o)
+    return tabelle.riga(o, presenti)
 
 
 @bp.get(f"/<{TABELLE}:tabella>")
 @lettura
 async def elenco(tabella: str):
-    """Righe di una tabella: pagina, per_pagina (max 1000), ordina, verso, q, f.<campo>."""
+    """Righe di una tabella: pagina, per_pagina (max 1000), ordina, verso, q, f.<campo>,
+    storico=1 (anche le righe chiuse con valido_al)."""
     try:
         pagina = max(1, int(request.args.get("pagina", 1)))
         per_pagina = min(PER_PAGINA_MAX, max(1, int(request.args.get("per_pagina", 200))))
     except ValueError as e:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "pagina e per_pagina devono essere numeri") from e
-    q = _query(tabella)
-    totale = await db().scalar(select(func.count()).select_from(q.subquery()))
+    presenti = await _presenti(tabella)
+    q = await _query(tabella, presenti=presenti)
+    sessione = _sessione(tabella)
+    totale = await scrittura.conta(sessione, q)
     try:
-        q = tabelle.ordina(q, tabella, request.args.get("ordina"), request.args.get("verso"))
+        q = tabelle.ordina(q, tabella, request.args.get("ordina"), request.args.get("verso"), presenti)
     except ValoreNonValido as e:
         raise _errore_valore(e) from e
-    oggetti = (await db().scalars(q.offset((pagina - 1) * per_pagina).limit(per_pagina))).all()
+    oggetti = (await sessione.scalars(q.offset((pagina - 1) * per_pagina).limit(per_pagina))).all()
     return {
-        "righe": [tabelle.riga(o) for o in oggetti], "totale": totale or 0, "pagina": pagina, "per_pagina": per_pagina,
-        "etichette": await _etichette(tabella, oggetti),
+        "righe": [tabelle.riga(o, presenti) for o in oggetti], "totale": totale or 0, "pagina": pagina,
+        "per_pagina": per_pagina, "etichette": await _etichette(tabella, oggetti, presenti),
     }  # fmt: skip
 
 
@@ -499,29 +716,34 @@ async def elenco(tabella: str):
 async def voci(tabella: str):
     """id ed etichetta per i selettori e "Vai a scheda…" (q, f.<campo>, limite ≤ 500)."""
     limite = min(500, max(1, int(request.args.get("limite", 200) or 200)))
-    q = tabelle.ordina(_query(tabella), tabella, None, None).limit(limite)
-    return {"voci": [{"id": o.id, "etichetta": tabelle.etichetta(tabella, o)} for o in (await db().scalars(q)).all()]}
+    presenti = await _presenti(tabella)
+    q = tabelle.ordina(await _query(tabella, presenti=presenti), tabella, None, None, presenti).limit(limite)
+    oggetti = (await _sessione(tabella).scalars(q)).all()
+    return {"voci": [{"id": o.id, "etichetta": tabelle.etichetta(tabella, o)} for o in oggetti]}
 
 
 async def _collegati(tabella: str, o) -> dict[str, list[dict[str, Any]]]:
-    async def elenco_di(t: str, condizione) -> list[dict[str, Any]]:
+    async def elenco_di(t: str, campo: str, valore) -> list[dict[str, Any]]:
         m = MODELLI[t]
-        q = select(m).where(m.ente_id == ente_id(), condizione)
-        q = tabelle.ordina(q, t, None, None).limit(MAX_ANTEPRIMA)
-        return [{"id": x.id, "etichetta": tabelle.etichetta(t, x)} for x in (await db().scalars(q)).all()]
+        if di_nocobase(t):
+            q = await scrittura.seleziona(db_nocobase(), m)
+        else:
+            q = select(m).where(m.ente_id == ente_id())
+        q = tabelle.ordina(q.where(getattr(m, campo) == valore), t, None, None).limit(MAX_ANTEPRIMA)
+        return [{"id": x.id, "etichetta": tabelle.etichetta(t, x)} for x in (await _sessione(t).scalars(q)).all()]
 
     if tabella == "ambiti":
-        return {"comuni": await elenco_di("comuni", Comune.ambito_id == o.id), "sedi": await elenco_di("sedi", Sede.ambito_id == o.id)}
+        return {"comuni": await elenco_di("comuni", "ambito_id", o.id), "sedi": await elenco_di("sedi", "ambito_id", o.id)}
     if tabella == "comuni":
-        return {"sedi": await elenco_di("sedi", Sede.comune_id == o.id)}
+        return {"sedi": await elenco_di("sedi", "comune_id", o.id)}
     if tabella == "sedi":
         return {
-            "padiglioni": await elenco_di("padiglioni", Padiglione.sede_id == o.id),
-            "catasto": await elenco_di("catasto", CatastoUnita.sede_id == o.id),
-            "visure": await elenco_di("visure", Visura.sede_id == o.id),
+            "padiglioni": await elenco_di("padiglioni", "sede_id", o.id),
+            "catasto": await elenco_di("catasto", "sede_id", o.id),
+            "visure": await elenco_di("visure", "sede_id", o.id),
         }
-    if tabella == "padiglioni":
-        return {"catasto": await elenco_di("catasto", CatastoUnita.padiglione_id == o.id)}
+    if tabella == "catasto":
+        return {"catasto_visure": await elenco_di("catasto_visure", "catasto_id", o.id)}
     return {}
 
 
@@ -529,77 +751,99 @@ async def _collegati(tabella: str, o) -> dict[str, list[dict[str, Any]]]:
 @lettura
 async def scheda(tabella: str, id_: int):
     """Una riga, con i nomi dei riferimenti e gli elementi collegati (per la scheda singola)."""
+    presenti = await _presenti(tabella)
     o = await _oggetto(tabella, id_)
-    return {"riga": tabelle.riga(o), "etichetta": tabelle.etichetta(tabella, o),
-            "etichette": await _etichette(tabella, [o]), "collegati": await _collegati(tabella, o)}  # fmt: skip
+    return {"riga": tabelle.riga(o, presenti), "etichetta": tabelle.etichetta(tabella, o),
+            "etichette": await _etichette(tabella, [o], presenti), "collegati": await _collegati(tabella, o)}  # fmt: skip
 
 
 @bp.post(f"/<{TABELLE}:tabella>")
-@scrittura
+@scrittura_
 async def crea(tabella: str):
-    campi = request.get_json(silent=True) or {}
-    o = MODELLI[tabella](ente_id=ente_id())
+    _non_modificabile(tabella)
+    presenti = await _presenti(tabella)
+    campi = {k: v for k, v in (request.get_json(silent=True) or {}).items() if k != "id"}
     errori: list[dict] = []
-    await _applica(tabella, o, {k: v for k, v in campi.items() if k != "id"}, errori, {})
-    errori += [{"campo": None, "messaggio": f"{m}: obbligatorio"} for m in _mancanti(tabella, o) if not errori]
-    db().add(o)
-    await _salva(errori)
-    await db().refresh(o)
-    return tabelle.riga(o), HTTPStatus.CREATED
+    valori = await _valida(tabella, campi, errori, {}, presenti, nuova=True)
+    _rifiuta(errori)
+    try:
+        nuovo_id = await _crea(tabella, valori)
+    except DBAPIError as e:
+        await _sessione(tabella).rollback()
+        raise ErroreApi(HTTPStatus.CONFLICT if "già usato" in messaggio_errore(e) else HTTPStatus.UNPROCESSABLE_ENTITY,
+                        f"Il database ha rifiutato la riga: {messaggio_errore(e)}") from e  # fmt: skip
+    await _commit(_sessione(tabella))
+    return await _rileggi(tabella, nuovo_id, presenti), HTTPStatus.CREATED
 
 
 @bp.route(f"/<{TABELLE}:tabella>/<int:id_>", methods=["PATCH", "PUT"])  # PUT: ApiClient dell'app non ha patch
-@scrittura
+@scrittura_
 async def modifica(tabella: str, id_: int):
+    _non_modificabile(tabella)
+    presenti = await _presenti(tabella)
     o = await _oggetto(tabella, id_)
     errori: list[dict] = []
-    await _applica(tabella, o, {k: v for k, v in (request.get_json(silent=True) or {}).items() if k != "id"}, errori, {"id": id_})
-    await _salva(errori)
-    await db().refresh(o)
-    return tabelle.riga(o)
+    campi = {k: v for k, v in (request.get_json(silent=True) or {}).items() if k != "id"}
+    valori = await _valida(tabella, campi, errori, {"id": id_}, presenti, nuova=False)
+    _rifiuta(errori)
+    _modifica(tabella, o, valori)
+    await _commit(_sessione(tabella))
+    return await _rileggi(tabella, id_, presenti)
 
 
 @bp.delete(f"/<{TABELLE}:tabella>/<int:id_>")
-@scrittura
+@scrittura_
 async def elimina(tabella: str, id_: int):
-    await db().delete(await _oggetto(tabella, id_))
-    await _salva([])
+    """Nelle tabelle di NocoBase la riga non si cancella: si chiude la validità (valido_al)."""
+    _non_modificabile(tabella)
+    await _elimina(tabella, await _oggetto(tabella, id_))
+    await _commit(_sessione(tabella))
     return nessun_contenuto()
 
 
 @bp.post(f"/<{TABELLE}:tabella>/blocco")
-@scrittura
+@scrittura_
 async def blocco(tabella: str):
     """Modifiche della griglia, tutte o nessuna: {"modifiche": [{"id", "campi": {...}}],
     "nuove": [{...}], "elimina": [id, ...]}. Con errori risponde 422 con l'elenco (riga, campo)."""
+    _non_modificabile(tabella)
+    presenti = await _presenti(tabella)
     corpo = request.get_json(silent=True) or {}
     errori: list[dict] = []
-    modificate = eliminate = 0
+    da_modificare: list[tuple[Any, dict]] = []
     for m in corpo.get("modifiche") or []:
         try:
             o = await _oggetto(tabella, int(m.get("id")))
         except (ErroreApi, TypeError, ValueError):
             errori.append({"id": m.get("id"), "campo": None, "messaggio": f"Riga {m.get('id')} inesistente"})
             continue
-        await _applica(tabella, o, m.get("campi") or {}, errori, {"id": o.id})
-        modificate += 1
+        da_modificare.append((o, await _valida(tabella, m.get("campi") or {}, errori, {"id": o.id}, presenti, nuova=False)))
     nuove = []
     for i, campi in enumerate(corpo.get("nuove") or []):
-        o = MODELLI[tabella](ente_id=ente_id())
-        prima = len(errori)
-        await _applica(tabella, o, {k: v for k, v in campi.items() if k != "id"}, errori, {"nuova": i})
-        if len(errori) == prima:
-            errori += [{"nuova": i, "campo": None, "messaggio": f"Nuova riga {i + 1}: {m} obbligatorio"} for m in _mancanti(tabella, o)]
-        db().add(o)
-        nuove.append(o)
+        nuove.append(await _valida(tabella, {k: v for k, v in campi.items() if k != "id"}, errori, {"nuova": i},
+                                   presenti, nuova=True))  # fmt: skip
+    da_eliminare = []
     for id_ in corpo.get("elimina") or []:
         try:
-            await db().delete(await _oggetto(tabella, int(id_)))
-            eliminate += 1
+            da_eliminare.append(await _oggetto(tabella, int(id_)))
         except (ErroreApi, TypeError, ValueError):
             errori.append({"id": id_, "campo": None, "messaggio": f"Riga {id_} inesistente"})
-    await _salva(errori)
-    return {"modificate": modificate, "create": [o.id for o in nuove], "eliminate": eliminate}
+    _rifiuta(errori)
+    sessione = _sessione(tabella)
+    create = []
+    try:
+        for o, valori in da_modificare:
+            _modifica(tabella, o, valori)
+        await sessione.flush()
+        for valori in nuove:
+            create.append(await _crea(tabella, valori))
+        for o in da_eliminare:
+            await _elimina(tabella, o)
+    except DBAPIError as e:
+        await sessione.rollback()
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato le modifiche: {messaggio_errore(e)}") from e
+    await _commit(sessione)
+    return {"modificate": len(da_modificare), "create": create, "eliminate": len(da_eliminare)}
 
 
 # --------------------------------------------------------------------------- fogli di calcolo
@@ -620,9 +864,12 @@ async def esporta(tabella: str):
     formato = request.args.get("formato", "ods")
     if formato not in fogli.FORMATI:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Formato: ods, xlsx o csv")
-    oggetti = (await db().scalars(tabelle.ordina(_query(tabella), tabella, request.args.get("ordina"), request.args.get("verso")))).all()
-    etichette = await _etichette(tabella, oggetti)
-    colonne = tabelle.descrivi(tabella)
+    presenti = await _presenti(tabella)
+    q = tabelle.ordina(await _query(tabella, presenti=presenti), tabella, request.args.get("ordina"),
+                       request.args.get("verso"), presenti)  # fmt: skip
+    oggetti = (await _sessione(tabella).scalars(q)).all()
+    etichette = await _etichette(tabella, oggetti, presenti)
+    colonne = tabelle.descrivi(tabella, presenti)
     titoli: list[str] = []
     for c in colonne:
         titoli.append(c["etichetta"])
@@ -632,7 +879,7 @@ async def esporta(tabella: str):
     for o in oggetti:
         r = []
         for c in colonne:
-            v = getattr(o, c["campo"])
+            v = tabelle.serializza(getattr(o, c["campo"]))
             r.append(v)
             if c["tipo"] == "rif":
                 r.append(etichette[c["campo"]].get(str(v)) if v is not None else None)
@@ -643,11 +890,14 @@ async def esporta(tabella: str):
 
 
 @bp.post(f"/<{TABELLE}:tabella>/importa")
-@scrittura
+@scrittura_
 async def importa(tabella: str):
     """Reimporta un foglio esportato (o modificato in LibreOffice/Excel): campo "file";
     "conferma" = 1 applica, altrimenti solo anteprima. Righe con ID: modifica; senza: nuove.
-    Le colonne si riconoscono per etichetta o nome del campo; le altre si ignorano."""
+    Le colonne si riconoscono per etichetta o nome del campo; le altre (anche quelle di sistema
+    di NocoBase) si ignorano."""
+    _non_modificabile(tabella)
+    presenti = await _presenti(tabella)
     file = request.files.get("file")
     if file is None:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "File mancante nel campo 'file'")
@@ -656,7 +906,7 @@ async def importa(tabella: str):
         titoli, righe = fogli.leggi(file.read(impostazioni().upload_max_mb * 1024 * 1024), file.filename or "")
     except fogli.FoglioNonValido as e:
         raise _errore_valore(e) from e
-    colonne = tabelle.descrivi(tabella)
+    colonne = tabelle.descrivi(tabella, presenti)
     per_titolo: dict[str, tuple[str, bool]] = {}
     for c in colonne:
         per_titolo[_norma_titolo(c["campo"])] = (c["campo"], False)
@@ -664,7 +914,7 @@ async def importa(tabella: str):
         if c["tipo"] == "rif":
             per_titolo[_norma_titolo(c["etichetta"] + _SUFFISSO_NOME)] = (c["campo"], True)
             per_titolo[_norma_titolo(c["campo"] + "_nome")] = (c["campo"], True)
-    modificabili = tabelle.campi_modificabili(tabella)
+    modificabili = tabelle.campi_modificabili(tabella, presenti, nuova=True)
     indici: list[tuple[int, str, bool]] = []
     ignorate = []
     for i, t in enumerate(titoli):
@@ -679,11 +929,14 @@ async def importa(tabella: str):
     nomi: dict[str, dict[str, int]] = {}
     for c in colonne:
         if c["tipo"] == "rif" and any(campo == c["campo"] and nome for _, campo, nome in indici):
-            m = MODELLI[c["rif"]]
-            nomi[c["campo"]] = {tabelle.etichetta(c["rif"], x).lower(): x.id
-                                for x in (await db().scalars(select(m).where(m.ente_id == ente_id()))).all()}  # fmt: skip
+            rif = c["rif"]
+            q = (await scrittura.seleziona(db_nocobase(), MODELLI[rif])) if di_nocobase(rif) else \
+                select(MODELLI[rif]).where(MODELLI[rif].ente_id == ente_id())
+            nomi[c["campo"]] = {tabelle.etichetta(rif, x).lower(): x.id for x in (await _sessione(rif).scalars(q)).all()}
     errori: list[dict] = []
     nuove, modificate, invariate = [], [], 0
+    da_creare: list[dict[str, Any]] = []
+    da_modificare: list[tuple[Any, dict[str, Any]]] = []
     for n, r in enumerate(righe, start=2):
         valori: dict[str, Any] = {}
         nomi_rif: dict[str, Any] = {}
@@ -702,30 +955,38 @@ async def importa(tabella: str):
             except (ErroreApi, ValueError):
                 errori.append({"riga": n, "campo": "id", "messaggio": f"Riga {n}: ID {id_} inesistente"})
                 continue
-            prima = tabelle.riga(o)
-            await _applica(tabella, o, valori, errori, {"riga": n})
-            dopo = tabelle.riga(o)
-            diff = {k: [prima[k], dopo[k]] for k in valori if prima.get(k) != dopo.get(k)}
+            prima = tabelle.riga(o, presenti)
+            fissi = tabelle.campi_modificabili(tabella, presenti, nuova=True) - tabelle.campi_modificabili(tabella, presenti)
+            # le colonne fisse dalla creazione si possono rileggere uguali, non cambiare
+            valori = {k: v for k, v in valori.items() if k not in fissi or str(v or "") != str(prima.get(k) or "")}
+            convertiti = await _valida(tabella, valori, errori, {"riga": n}, presenti, nuova=False)
+            diff = {k: [prima.get(k), tabelle.serializza(v)] for k, v in convertiti.items()
+                    if tabelle.serializza(v) != prima.get(k)}  # fmt: skip
             if diff:
                 modificate.append({"riga": n, "id": o.id, "etichetta": tabelle.etichetta(tabella, o), "differenze": diff})
+                da_modificare.append((o, {k: convertiti[k] for k in diff}))
             else:
                 invariate += 1
         else:
-            o = MODELLI[tabella](ente_id=ente_id())
-            prima = len(errori)
-            await _applica(tabella, o, valori, errori, {"riga": n})
-            if len(errori) == prima:
-                errori += [{"riga": n, "campo": None, "messaggio": f"Riga {n}: {m} obbligatorio"} for m in _mancanti(tabella, o)]
-            db().add(o)
-            nuove.append({"riga": n, "campi": {k: tabelle.serializza(getattr(o, k)) for k in valori}})
+            convertiti = await _valida(tabella, valori, errori, {"riga": n}, presenti, nuova=True)
+            nuove.append({"riga": n, "campi": {k: tabelle.serializza(v) for k, v in convertiti.items()}})
+            da_creare.append(convertiti)
     anteprima = {
         "nuove": nuove[:MAX_ANTEPRIMA], "modificate": modificate[:MAX_ANTEPRIMA], "invariate": invariate,
         "conteggi": {"nuove": len(nuove), "modificate": len(modificate), "errori": len(errori)},
         "errori": errori[:MAX_ANTEPRIMA], "colonne_ignorate": ignorate, "applicata": False,
     }  # fmt: skip
     if not conferma or errori:
-        await db().rollback()
         return anteprima
-    await _salva([])
+    sessione = _sessione(tabella)
+    try:
+        for o, valori in da_modificare:
+            _modifica(tabella, o, valori)
+        for valori in da_creare:
+            await _crea(tabella, valori)
+    except DBAPIError as e:
+        await sessione.rollback()
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato le modifiche: {messaggio_errore(e)}") from e
+    await _commit(sessione)
     anteprima["applicata"] = True
     return anteprima
