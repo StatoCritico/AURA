@@ -8,7 +8,6 @@ import '../../util/download.dart';
 import '../comuni.dart';
 import '../verifica/pannello_verifica.dart';
 import 'scelta_riferimenti.dart';
-import '../../util/formati.dart';
 
 /// Redazione guidata da un modello di atto.
 ///

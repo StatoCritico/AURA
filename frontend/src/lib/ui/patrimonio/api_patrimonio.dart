@@ -22,6 +22,8 @@ class ColonnaPatrimonio {
         tipo = j['tipo'] as String,
         solaLettura = j['sola_lettura'] == true,
         obbligatoria = j['obbligatoria'] == true,
+        sistema = j['sistema'] == true,
+        aiuto = j['aiuto'] as String?,
         opzioni = [for (final o in (j['opzioni'] as List? ?? const [])) o.toString()],
         rif = j['rif'] as String?;
 
@@ -32,6 +34,12 @@ class ColonnaPatrimonio {
   final String tipo;
   final bool solaLettura;
   final bool obbligatoria;
+
+  /// Colonna di sistema di NocoBase (uuid, valido_dal, creato_il, bitrix_id...): sola lettura.
+  final bool sistema;
+
+  /// Commento della colonna nel database (es. «NXXX. Il primo carattere è il numero dell'ambito»).
+  final String? aiuto;
   final List<String> opzioni;
   final String? rif;
 }

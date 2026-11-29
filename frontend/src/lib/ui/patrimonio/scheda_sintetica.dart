@@ -52,14 +52,15 @@ class _Sintesi extends StatelessWidget {
     String? rif(String campo) => (et[campo] as Map<String, dynamic>?)?['${r[campo]}']?.toString();
     String num(Object? v) => v == null ? '—' : v.toString().replaceAll('.', ',');
     final righe = <(String, String)>[
-      ('Tipologia', r['tipologia']?.toString() ?? '—'),
-      if (r['dismesso'] == true) ('Stato', 'dismesso'),
+      ('Tipo', [r['tipo'], r['categoria']].where((x) => x != null).join(' · ')),
+      if (r['dismessa'] == true) ('Stato', 'dismessa'),
+      ('Possesso', r['possesso_dettaglio']?.toString() ?? r['possesso']?.toString() ?? '—'),
       ('Ambito', rif('ambito_id') ?? '—'),
       ('Comune', rif('comune_id') ?? '—'),
-      ('Indirizzo', [r['indirizzo'], r['civico']].where((x) => x != null).join(' ')),
-      ('Destinazione', r['destinazione_uso']?.toString() ?? '—'),
-      ('Superficie lorda', '${num(r['superficie_lorda'])} m²'),
-      ('Catasto', [if (r['foglio'] != null) 'fg ${r['foglio']}', if (r['particella'] != null) 'part ${r['particella']}'].join(' ')),
+      ('Indirizzo', [r['indirizzo'], r['localita']].where((x) => x != null).join(', ')),
+      ('Destinazione', r['destinazione']?.toString() ?? '—'),
+      ('Superficie interna', '${num(r['superficie_interna_mq'])} m²'),
+      ('Centro di costo', r['centro_costo']?.toString() ?? '—'),
       ('Padiglioni', '${(collegati['padiglioni'] as List?)?.length ?? 0}'),
       ('Unità catastali', '${(collegati['catasto'] as List?)?.length ?? 0}'),
     ];

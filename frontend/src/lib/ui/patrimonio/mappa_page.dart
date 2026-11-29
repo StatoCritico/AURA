@@ -10,7 +10,8 @@ import 'scheda_sintetica.dart';
 /// EuGEnio (fase5-sito: patrimonio.html, strati_gl.js), ma con flutter_map e le sedi del
 /// database. Sfondo mappa od ortofoto, strato delle particelle dell'Agenzia delle Entrate dallo
 /// zoom 16 (tessere servite dall'API: la CSP dell'app ammette solo la stessa origine);
-/// segnaposto colorati per tipologia, clic → scheda sintetica con la freccia verso la sede.
+/// segnaposto colorati per tipo (edificio, terreno, raggruppamento; grigi i dismessi), clic →
+/// scheda sintetica con la freccia verso la sede.
 class MappaPatrimonio extends StatefulWidget {
   const MappaPatrimonio({super.key});
 
@@ -28,10 +29,11 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
   String _sfondo = 'mappa';
   bool _catasto = true;
   bool _dismessi = true;
-  final Set<String> _tipologie = {'immobile', 'terreno', 'reddito'};
+  final Set<String> _tipologie = {'edificio', 'terreno', 'raggruppamento'};
   String? _errore;
 
-  static const _colori = {'immobile': Color(0xFF1F4E79), 'terreno': Color(0xFF2E7D32), 'reddito': Color(0xFF8E24AA)};
+  static const _colori = {'edificio': Color(0xFF1F4E79), 'terreno': Color(0xFF2E7D32), 'raggruppamento': Color(0xFF8E24AA)};
+  static const _etichette = {'edificio': 'edifici', 'terreno': 'terreni', 'raggruppamento': 'raggruppamenti'};
 
   @override
   void initState() {
@@ -64,7 +66,7 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
 
   List<Map<String, dynamic>> get _visibili => [
         for (final s in _sedi)
-          if (_tipologie.contains(s['tipologia']) && (_dismessi || s['dismesso'] != true)) s,
+          if (_tipologie.contains(s['tipo']) && (_dismessi || s['dismessa'] != true)) s,
       ];
 
   void _inquadra() {
@@ -134,11 +136,11 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
       for (final t in _colori.keys)
         FilterChip(
           avatar: CircleAvatar(backgroundColor: _colori[t], radius: 6),
-          label: Text(t == 'reddito' ? 'da reddito' : '${t}i'),
+          label: Text(_etichette[t] ?? t),
           selected: _tipologie.contains(t),
           onSelected: (v) => setState(() => v ? _tipologie.add(t) : _tipologie.remove(t)),
         ),
-      FilterChip(label: const Text('dismessi'), selected: _dismessi, onSelected: (v) => setState(() => _dismessi = v)),
+      FilterChip(label: const Text('dismesse'), selected: _dismessi, onSelected: (v) => setState(() => _dismessi = v)),
       IconButton(tooltip: 'Inquadra le sedi', onPressed: _inquadra, icon: const Icon(Icons.center_focus_strong)),
       Text('${_visibili.length} sedi con coordinate', style: Theme.of(context).textTheme.bodySmall),
     ]);
@@ -181,9 +183,9 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
                     child: GestureDetector(
                       onTap: () => mostraSchedaSintetica(context, s['id'] as int),
                       child: Icon(
-                        s['dismesso'] == true ? Icons.location_off : Icons.location_on,
+                        s['dismessa'] == true ? Icons.location_off : Icons.location_on,
                         size: 34,
-                        color: s['dismesso'] == true ? Colors.grey : _colori[s['tipologia']] ?? Colors.red,
+                        color: s['dismessa'] == true ? Colors.grey : _colori[s['tipo']] ?? Colors.red,
                       ),
                     ),
                   ),

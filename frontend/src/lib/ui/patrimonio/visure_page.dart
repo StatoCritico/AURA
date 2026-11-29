@@ -95,7 +95,7 @@ class _ScaricaState extends State<_Scarica> {
   Future<void> _cercaSedi() async {
     try {
       final r = await _ap.api.get('$percorsoPatrimonio/visure/sedi',
-          query: ApiPatrimonio.query({'ambito_id': _ambito, 'comune_id': _comune, 'dismesso': _dismesso})) as Map<String, dynamic>;
+          query: ApiPatrimonio.query({'ambito_id': _ambito, 'comune_id': _comune, 'dismessa': _dismesso})) as Map<String, dynamic>;
       if (!mounted) return;
       setState(() {
         _sedi = (r['sedi'] as List).cast<Map<String, dynamic>>();
@@ -209,7 +209,7 @@ class _ScaricaState extends State<_Scarica> {
                   s['comune'] ?? 'comune mancante',
                   (s['particelle'] as List).isEmpty ? 'senza foglio/particella' : 'particelle ${(s['particelle'] as List).join(', ')}',
                   if (s['ultima_visura'] != null) 'ultima visura ${formatData(s['ultima_visura'])}',
-                  if (s['dismesso'] == true) 'dismessa',
+                  if (s['dismessa'] == true) 'dismessa',
                 ].join(' · ')),
                 onChanged: (v) => setState(() => v == true ? _scelte.add(s['id'] as int) : _scelte.remove(s['id'])),
               ),

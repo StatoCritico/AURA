@@ -8,19 +8,22 @@ import '../admin/percorsi.dart';
 import '../comuni.dart';
 
 /// Archivi (voce di menu `archivi`, progettazione/aura_pacchetti.md): pacchetti di modelli e
-/// checklist (la stessa pagina di Amministrazione → Pacchetti), censimento MEF da cui popolare
-/// sedi e catasto, aggiornamenti delle fonti esterne (di predefinito Normattiva) con
+/// checklist (la stessa pagina di Amministrazione → Pacchetti), censimento MEF da confrontare con
+/// le sedi e il catasto di NocoBase, aggiornamenti delle fonti esterne (di predefinito Normattiva) con
 /// "Aggiorna ora", percorsi delle cartelle dell'archivio.
 class ArchiviPage extends StatelessWidget {
   const ArchiviPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const schede = <(Scheda, Widget)>[
-      (Scheda(Icon(Icons.inventory_2_outlined), 'Pacchetti'), PacchettiPage()),
-      (Scheda(Icon(Icons.domain_add_outlined), 'Censimento MEF'), CensimentoMefPanel()),
-      (Scheda(Icon(Icons.sync), 'Aggiornamenti'), AggiornamentiPanel()),
-      (Scheda(Icon(Icons.folder_open_outlined), 'Percorsi'), ListView(padding: EdgeInsets.all(16), children: [PercorsiPanel()])),
+    final schede = <(Scheda, Widget)>[
+      (const Scheda(Icon(Icons.inventory_2_outlined), 'Pacchetti'), const PacchettiPage()),
+      (const Scheda(Icon(Icons.domain_add_outlined), 'Censimento MEF'), const CensimentoMefPanel()),
+      (const Scheda(Icon(Icons.sync), 'Aggiornamenti'), const AggiornamentiPanel()),
+      (
+        const Scheda(Icon(Icons.folder_open_outlined), 'Percorsi'),
+        ListView(padding: const EdgeInsets.all(16), children: const [PercorsiPanel()]),
+      ),
     ];
     return DefaultTabController(
       length: schede.length,
@@ -295,7 +298,9 @@ class _AggiornamentiPanelState extends State<AggiornamentiPanel>
 // --- Censimento MEF ------------------------------------------------------------------------
 
 /// Censimento «Patrimonio della PA» del MEF: si carica il file (o lo si scarica dal sito del MEF)
-/// e con due pulsanti si popolano le sedi e il catasto del patrimonio, solo con le righe nuove.
+/// e lo si confronta con le sedi e il catasto REALI di NocoBase: anteprima delle proposte (dati
+/// mancanti delle sedi abbinate, unità catastali nuove) e conferma delle voci scelte. Il
+/// censimento non crea sedi: quelle non abbinate restano da valutare (il codice NXXX lo decide l'ufficio).
 class CensimentoMefPanel extends StatefulWidget {
   const CensimentoMefPanel({super.key});
 
@@ -379,14 +384,25 @@ class _CensimentoMefPanelState extends State<CensimentoMefPanel>
   }
 
   Future<void> _popola(String cosa, String titolo) async {
-    if (!await conferma(context, titolo,
-        'Si aggiungono solo le righe nuove; quelle già presenti (stesso codice del censimento) non si toccano.')) {
+    final api = apiDi(context);
+    setState(() => _inCorso = true);
+    Map<String, dynamic> anteprima;
+    try {
+      anteprima = await api.post('/api/v1/archivi/mef/$cosa', {'anno': _annoScelto}) as Map<String, dynamic>;
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
       return;
+    } finally {
+      if (mounted) setState(() => _inCorso = false);
     }
     if (!mounted) return;
-    final api = apiDi(context);
+    final scelte = await showDialog<Set<String>>(
+      context: context,
+      builder: (c) => _AnteprimaMef(titolo: titolo, cosa: cosa, anteprima: anteprima),
+    );
+    if (scelte == null || scelte.isEmpty || !mounted) return;
     await _esegui(
-      () => api.post('/api/v1/archivi/mef/$cosa', {'anno': _annoScelto}),
+      () => api.post('/api/v1/archivi/mef/$cosa', {'anno': _annoScelto, 'conferma': true, 'scelte': scelte.toList()}),
       (r) => r['messaggio'] as String,
     );
   }
@@ -456,26 +472,28 @@ class _CensimentoMefPanelState extends State<CensimentoMefPanel>
             ]),
           ),
           Sezione(
-            titolo: '2. Popola il patrimonio',
+            titolo: '2. Confronta con le sedi e il catasto (NocoBase)',
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Una sede per compendio del censimento (es. un ospedale), oppure per indirizzo; '
-                  'un\'unità catastale per ogni identificativo (foglio, particella, subalterno). '
-                  'Le unità si collegano alle sedi: popolare prima le sedi.'),
+              const Text('Ogni sede del censimento (compendio o indirizzo) si abbina a una sede di NocoBase per particella '
+                  'catastale o per indirizzo: delle abbinate si propongono solo i dati che mancano (coordinate, '
+                  'superficie, comune); le altre restano da valutare, perché le sedi nuove le crea l\'ufficio con il '
+                  'loro codice. Le unità catastali delle sedi abbinate che il catasto non ha si propongono come nuove. '
+                  'Prima si vede l\'anteprima, poi si confermano le voci scelte.'),
               const SizedBox(height: 12),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 FilledButton.icon(
                   onPressed: _inCorso || anni.isEmpty || tabelle['sedi']?['esiste'] != true
                       ? null
-                      : () => _popola('sedi', 'Popolare le sedi dal censimento?'),
+                      : () => _popola('sedi', 'Sedi: proposte dal censimento'),
                   icon: const Icon(Icons.location_city),
-                  label: const Text('Popola sedi'),
+                  label: const Text('Confronta sedi'),
                 ),
                 FilledButton.icon(
-                  onPressed: _inCorso || anni.isEmpty || tabelle['catasto_unita']?['esiste'] != true
+                  onPressed: _inCorso || anni.isEmpty || tabelle['catasto']?['esiste'] != true
                       ? null
-                      : () => _popola('catasto', 'Popolare il catasto dal censimento?'),
+                      : () => _popola('catasto', 'Catasto: unità nuove dal censimento'),
                   icon: const Icon(Icons.map_outlined),
-                  label: const Text('Popola catasto'),
+                  label: const Text('Confronta catasto'),
                 ),
               ]),
               const SizedBox(height: 12),
@@ -515,7 +533,7 @@ class _CensimentoMefPanelState extends State<CensimentoMefPanel>
       tilePadding: EdgeInsets.zero,
       title: Text(t['esiste'] == true
           ? 'Tabella «$nome»: ${usate.length} colonne riconosciute, ${mancanti.length} non presenti'
-          : 'Tabella «$nome» non ancora presente: arriverà con il modulo Patrimonio'),
+          : 'Tabella «$nome» di NocoBase non raggiungibile (NOCOBASE_DATABASE_URL o ente)'),
       children: [
         for (final c in (t['attese'] as List).cast<Map<String, dynamic>>())
           ListTile(
@@ -525,6 +543,81 @@ class _CensimentoMefPanelState extends State<CensimentoMefPanel>
             title: Text('${c['nome']}${usate[c['nome']] != null && usate[c['nome']] != c['nome'] ? ' → ${usate[c['nome']]}' : ''}'),
             subtitle: Text(c['descrizione'] as String),
           ),
+      ],
+    );
+  }
+}
+
+/// Anteprima delle proposte del censimento MEF: si spuntano le voci da applicare.
+class _AnteprimaMef extends StatefulWidget {
+  const _AnteprimaMef({required this.titolo, required this.cosa, required this.anteprima});
+
+  final String titolo;
+  final String cosa;
+  final Map<String, dynamic> anteprima;
+
+  @override
+  State<_AnteprimaMef> createState() => _AnteprimaMefState();
+}
+
+class _AnteprimaMefState extends State<_AnteprimaMef> {
+  late final List<Map<String, dynamic>> _voci = widget.cosa == 'sedi'
+      ? [
+          for (final a in (widget.anteprima['abbinate'] as List).cast<Map<String, dynamic>>())
+            if ((a['differenze'] as Map).isNotEmpty) a,
+        ]
+      : (widget.anteprima['nuove'] as List).cast<Map<String, dynamic>>();
+  late final Set<String> _scelte = {for (final v in _voci) v['chiave'] as String};
+
+  String _descrizione(Map<String, dynamic> v) {
+    if (widget.cosa == 'sedi') {
+      final diff = (v['differenze'] as Map).entries.map((e) => '${e.key}: ${(e.value as List).last}').join(', ');
+      return '${v['sede']} ← ${v['nome']} (per ${v['criterio']}): $diff';
+    }
+    final sub = v['subalterno'] != null ? ' sub ${v['subalterno']}' : '';
+    return '${v['sede']} ← ${v['comune']} fg ${v['foglio']} part ${v['particella']}$sub (${v['catasto']})';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.anteprima;
+    final altre = widget.cosa == 'sedi'
+        ? [for (final n in (a['non_abbinate'] as List).cast<Map<String, dynamic>>()) '${n['nome']} – ${n['comune'] ?? ''}']
+        : [
+            for (final n in (a['senza_sede'] as List).cast<Map<String, dynamic>>())
+              '${n['comune']} fg ${n['foglio']} part ${n['particella']}',
+          ];
+    return AlertDialog(
+      title: Text(widget.titolo),
+      content: SizedBox(
+        width: 680,
+        height: 460,
+        child: ListView(children: [
+          Text(a['messaggio'] as String? ?? ''),
+          const SizedBox(height: 8),
+          if (_voci.isEmpty) const Text('Nessuna proposta da applicare.'),
+          for (final v in _voci)
+            CheckboxListTile(
+              dense: true,
+              value: _scelte.contains(v['chiave']),
+              title: Text(_descrizione(v)),
+              onChanged: (s) => setState(() => s == true ? _scelte.add(v['chiave'] as String) : _scelte.remove(v['chiave'])),
+            ),
+          if (altre.isNotEmpty) ...[
+            const Divider(),
+            Text(widget.cosa == 'sedi'
+                ? 'Da valutare (nessuna sede di NocoBase abbinata): ${altre.length}'
+                : 'Unità di sedi non abbinate: ${altre.length}'),
+            for (final t in altre.take(50)) Text('· $t', style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annulla')),
+        FilledButton(
+          onPressed: _scelte.isEmpty ? null : () => Navigator.pop(context, _scelte),
+          child: Text('Applica (${_scelte.length})'),
+        ),
       ],
     );
   }

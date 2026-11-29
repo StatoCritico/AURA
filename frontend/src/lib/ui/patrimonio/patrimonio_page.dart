@@ -68,7 +68,7 @@ class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProvid
             PaginaTabella(tabella: 'comuni', filtriSuperiori: [FiltroSuperiore('ambito_id', 'ambiti', 'Ambito')]),
             SediPatrimonio(),
             PaginaTabella(tabella: 'padiglioni', filtriSuperiori: [
-              FiltroSuperiore('sede_id', 'sedi', 'Sede (solo divise in padiglioni)', filtriVoci: {'ha_padiglioni': '1'}),
+              FiltroSuperiore('sede_id', 'sedi', 'Sede (solo divise in padiglioni)', filtriVoci: {'con_padiglioni': '1'}),
             ]),
             PaginaTabella(tabella: 'catasto', filtriSuperiori: [FiltroSuperiore('sede_id', 'sedi', 'Sede')]),
             VisurePatrimonio(),
@@ -80,8 +80,10 @@ class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProvid
   }
 }
 
-/// Pagina Sedi con i sottomenu (come la libreria normativa): Immobili, Terreni, Immobili da
-/// reddito, Fabbricati dismessi; filtri per ambito e comune.
+/// Pagina Sedi con i sottomenu (come la libreria normativa), sulle colonne reali della tabella
+/// sedi di NocoBase: Immobili (edifici non dismessi), Terreni, Immobili da reddito (edifici non
+/// dismessi in proprietà: ipotesi, DOMANDE_patrimonio.md), Fabbricati dismessi; filtri per ambito e
+/// comune. I raggruppamenti territoriali (nTTT) si vedono nella Mappa e nei selettori.
 class SediPatrimonio extends StatefulWidget {
   const SediPatrimonio({super.key});
 
@@ -94,10 +96,10 @@ class _SediPatrimonioState extends State<SediPatrimonio> with SingleTickerProvid
   late final NavigatorePatrimonio _nav;
 
   static const _filtri = <String, Map<String, String>>{
-    'immobili': {'tipologia': 'immobile', 'dismesso': '0'},
-    'terreni': {'tipologia': 'terreno'},
-    'reddito': {'tipologia': 'reddito', 'dismesso': '0'},
-    'dismessi': {'tipologia': 'immobile|reddito', 'dismesso': '1'},
+    'immobili': {'tipo': 'edificio', 'dismessa': '0'},
+    'terreni': {'tipo': 'terreno'},
+    'reddito': {'tipo': 'edificio', 'dismessa': '0', 'possesso': 'proprieta'},
+    'dismessi': {'tipo': 'edificio', 'dismessa': '1'},
   };
 
   static const _superiori = [
@@ -134,13 +136,7 @@ class _SediPatrimonioState extends State<SediPatrimonio> with SingleTickerProvid
     if (r.id != null) {
       try {
         final riga = (await ApiPatrimonio(apiDi(context)).scheda('sedi', r.id!))['riga'] as Map<String, dynamic>;
-        sotto = riga['tipologia'] == 'terreno'
-            ? 'terreni'
-            : riga['dismesso'] == true
-                ? 'dismessi'
-                : riga['tipologia'] == 'reddito'
-                    ? 'reddito'
-                    : 'immobili';
+        sotto = sottopaginaSede(riga);
       } catch (e) {
         if (mounted) mostraErrore(context, e);
         return;
@@ -158,12 +154,11 @@ class _SediPatrimonioState extends State<SediPatrimonio> with SingleTickerProvid
         icon: const Icon(Icons.grid_on_outlined),
         label: const Text('Catasto della sede'),
       ),
-      if (riga['ha_padiglioni'] == true)
-        OutlinedButton.icon(
-          onPressed: () => nav.vai('padiglioni', filtri: {'sede_id': '${riga['id']}'}),
-          icon: const Icon(Icons.domain_outlined),
-          label: const Text('Padiglioni'),
-        ),
+      OutlinedButton.icon(
+        onPressed: () => nav.vai('padiglioni', filtri: {'sede_id': '${riga['id']}'}),
+        icon: const Icon(Icons.domain_outlined),
+        label: const Text('Padiglioni'),
+      ),
     ];
   }
 
@@ -190,6 +185,14 @@ class _SediPatrimonioState extends State<SediPatrimonio> with SingleTickerProvid
       ),
     ]);
   }
+}
+
+/// Sottopagina delle Sedi in cui compare una sede (stessa mappatura dei filtri di [SediPatrimonio]).
+String sottopaginaSede(Map<String, dynamic> riga) {
+  if (riga['tipo'] == 'terreno') return 'terreni';
+  if (riga['dismessa'] == true) return 'dismessi';
+  if (riga['possesso'] == 'proprieta') return 'reddito';
+  return 'immobili';
 }
 
 /// Voce "Rendicontazioni": in lavorazione.

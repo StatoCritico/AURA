@@ -5,10 +5,11 @@ import '../comuni.dart';
 import 'contratti_api.dart';
 import 'contratti_elenco.dart';
 
-/// Scheda singola di un contratto: i dati (tutte le colonne) e le schede annidate secondo la
-/// famiglia (campo `schede` dell'API): accordo quadro → Contratti applicativi; affidamento e
-/// contratto applicativo → Ordini di lavoro; tutti → Ruoli; incarico professionale → Ruoli
-/// mappati (i ruoli che l'incarico copre sui contratti).
+/// Scheda singola di un contratto di NocoBase: i dati (tutte le colonne) e le schede annidate
+/// secondo la famiglia (campo `schede` dell'API): accordo quadro → Contratti applicativi;
+/// affidamento e contratto applicativo → Ordini di lavoro (AURA) e Interventi (Bitrix24); tutti →
+/// Ruoli (Bitrix24, sola lettura); servizio professionale → i ruoli che il professionista copre
+/// sui contratti serviti; sempre lo Storico delle modifiche (trigger di NocoBase).
 class SchedaContratto extends StatelessWidget {
   const SchedaContratto({
     super.key,
@@ -26,7 +27,7 @@ class SchedaContratto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final api = ContrattiApi(apiDi(context));
-    final id = contratto['id'] as String;
+    final id = contratto['id'] as Object;
     final annidate = (contratto['schede'] as List? ?? const []).cast<String>();
     final schede = <(String, IconData, Widget)>[
       (
@@ -37,7 +38,8 @@ class SchedaContratto extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 8, children: [
               PulsanteCreaAtto(contratto: contratto),
-              if (contratto['ccnn'] != null) Chip(label: Text('Codice ${contratto['ccnn']}: ${contratto['codice'] ?? ''}')),
+              if (contratto['ccnn'] != null) Text('${contratto['ccnn']}: ${contratto['codice_appalti'] ?? ''}'),
+              Text('${contratto['famiglia'] ?? ''} · fase ${contratto['stato'] ?? '—'}'),
             ]),
             const SizedBox(height: 12),
             SchedaCampi(
@@ -47,7 +49,7 @@ class SchedaContratto extends StatelessWidget {
                   ? null
                   : (riga, campo, valore) async {
                       try {
-                        final nuovo = await api.modificaContratto(id, {campo: valore});
+                        final nuovo = await api.modificaContratto(id, {campoApiContratto(campo): valore});
                         onAggiornato(nuovo);
                         return nuovo;
                       } catch (e) {
@@ -65,11 +67,11 @@ class SchedaContratto extends StatelessWidget {
               _Applicativi(contrattoId: id, riferimenti: riferimenti)),
           'ordini_lavoro' => ('Ordini di lavoro', Icons.assignment_outlined,
               _OrdiniLavoro(contrattoId: id, solaLettura: solaLettura)),
-          'ruoli_mappati' => ('Ruoli', Icons.badge_outlined,
-              _Ruoli(contrattoId: id, riferimenti: riferimenti, solaLettura: solaLettura, mappati: true)),
-          _ => ('Ruoli', Icons.badge_outlined,
-              _Ruoli(contrattoId: id, riferimenti: riferimenti, solaLettura: solaLettura)),
+          'interventi' => ('Interventi', Icons.construction_outlined, _Interventi(contrattoId: id)),
+          'ruoli_mappati' => ('Ruoli coperti', Icons.badge_outlined, _Ruoli(contrattoId: id, mappati: true)),
+          _ => ('Ruoli', Icons.badge_outlined, _Ruoli(contrattoId: id)),
         },
+      ('Storico', Icons.history, _Storico(contrattoId: id)),
     ];
     return DefaultTabController(
       length: schede.length,
@@ -87,7 +89,7 @@ class SchedaContratto extends StatelessWidget {
 class _Applicativi extends StatefulWidget {
   const _Applicativi({required this.contrattoId, required this.riferimenti});
 
-  final String contrattoId;
+  final Object contrattoId;
   final Map<String, dynamic> riferimenti;
 
   @override
@@ -105,7 +107,7 @@ class _ApplicativiState extends State<_Applicativi> {
           colonne: colonneContratti(widget.riferimenti, modificabili: false),
           righe: figli,
           vuota: 'Nessun contratto applicativo',
-          titoloScheda: (r) => [r['cig'], r['oggetto']].whereType<String>().join(' – '),
+          titoloScheda: (r) => [r['codice'], r['titolo']].whereType<String>().join(' – '),
           onSelezione: (r) => setState(() => _selezionato = r),
           azioni: [PulsanteCreaAtto(contratto: _selezionato)],
         ),
@@ -117,7 +119,7 @@ class _ApplicativiState extends State<_Applicativi> {
 class _OrdiniLavoro extends StatefulWidget {
   const _OrdiniLavoro({required this.contrattoId, required this.solaLettura});
 
-  final String contrattoId;
+  final Object contrattoId;
   final bool solaLettura;
 
   @override
@@ -193,14 +195,14 @@ class _OrdiniLavoroState extends State<_OrdiniLavoro> {
   }
 }
 
-/// Ruoli del contratto (RUP, DL, CSE...). Con [mappati] (incarico professionale): i ruoli che
-/// l'incarico copre, ciascuno sul contratto servito.
+/// Ruoli del contratto (specchio dei Ruoli di Bitrix24, D87, sola lettura): chi serve il contratto
+/// (DL, CSE, DEC... dal contratto del professionista o da un collega). Con [mappati] (servizio
+/// professionale): i ruoli che il professionista copre con questo contratto, ciascuno sul
+/// contratto servito.
 class _Ruoli extends StatefulWidget {
-  const _Ruoli({required this.contrattoId, required this.riferimenti, required this.solaLettura, this.mappati = false});
+  const _Ruoli({required this.contrattoId, this.mappati = false});
 
-  final String contrattoId;
-  final Map<String, dynamic> riferimenti;
-  final bool solaLettura;
+  final Object contrattoId;
   final bool mappati;
 
   @override
@@ -210,155 +212,101 @@ class _Ruoli extends StatefulWidget {
 class _RuoliState extends State<_Ruoli> {
   late final ContrattiApi _api = ContrattiApi(apiDi(context));
   late Future<Map<String, dynamic>> _ruoli = _api.ruoli(widget.contrattoId);
-  Map<String, dynamic>? _selezionato;
 
-  List<(Object?, String)> get _tipiRuolo => [
-        for (final t in (widget.riferimenti['tipi_ruolo'] as List).cast<Map<String, dynamic>>())
-          if (t['attivo'] != false) (t['id'], '${t['codice'] ?? ''} ${t['nome']}'.trim()),
-      ];
-
-  void _ricarica() => setState(() {
-        _selezionato = null;
-        _ruoli = _api.ruoli(widget.contrattoId);
-      });
-
-  Future<void> _nuovo() async {
-    Object? tipo;
-    Map<String, dynamic>? servito;
-    final persona = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => LiberaAllaFine(
-        [persona],
-        child: StatefulBuilder(
-          builder: (c, aggiorna) => AlertDialog(
-            title: Text(widget.mappati ? 'Mappa un ruolo dell\'incarico' : 'Nuovo ruolo'),
-            content: SizedBox(
-              width: 480,
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                DropdownButtonFormField<Object?>(
-                  initialValue: tipo,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Ruolo *'),
-                  items: [for (final (v, t) in _tipiRuolo) DropdownMenuItem(value: v, child: Text(t))],
-                  onChanged: (v) => aggiorna(() => tipo = v),
-                ),
-                TextField(controller: persona, decoration: const InputDecoration(labelText: 'Persona')),
-                if (widget.mappati) ...[
-                  const SizedBox(height: 12),
-                  _SceltaContratto(onScelto: (x) => aggiorna(() => servito = x)),
-                  if (servito != null) Text('Contratto: ${servito!['cig'] ?? ''} ${servito!['oggetto']}'),
-                ],
-              ]),
-            ),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-              FilledButton(onPressed: tipo == null ? null : () => Navigator.pop(c, true), child: const Text('Aggiungi')),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (ok != true) return;
-    try {
-      await _api.nuovoRuolo(widget.contrattoId, {
-        'tipo_ruolo_id': tipo,
-        if (persona.text.trim().isNotEmpty) 'persona': persona.text.trim(),
-        if (servito != null) 'contratto_id': servito!['id'],
-      });
-      _ricarica();
-    } catch (e) {
-      if (mounted) mostraErrore(context, e);
-    }
+  void _ricarica() {
+    setState(() {
+      _ruoli = _api.ruoli(widget.contrattoId);
+    });
   }
+
+  static String _breve(Object? c) =>
+      c is Map ? [c['codice'], c['titolo']].whereType<String>().join(' – ') : '';
 
   @override
-  Widget build(BuildContext context) {
-    final m = !widget.solaLettura;
-    return Caricamento<Map<String, dynamic>>(
-      future: _ruoli,
-      riprova: _ricarica,
-      builder: (context, dati) {
-        final righe = ((widget.mappati ? dati['ruoli_mappati'] : dati['ruoli']) as List? ?? const []).cast<Map<String, dynamic>>();
-        return TabellaScheda(
-          colonne: [
-            ColonnaTabella('tipo_ruolo_id', 'Ruolo', tipo: TipoColonna.scelta, larghezza: 260, modificabile: m,
-                scelte: _tipiRuolo, testo: (r) => '${r['ruolo'] ?? ''} ${r['nome_ruolo'] ?? ''}'.trim()),
-            ColonnaTabella('persona', 'Persona', larghezza: 220, modificabile: m),
-            ColonnaTabella('operatore_id', 'Professionista', larghezza: 220, testo: (r) => '${r['operatore'] ?? ''}'),
-            if (widget.mappati)
-              ColonnaTabella('contratto_id', 'Contratto servito', larghezza: 360,
-                  testo: (r) => [r['contratto']?['cig'], r['contratto']?['oggetto']].whereType<String>().join(' – '))
-            else
-              ColonnaTabella('incarico_id', 'Affidato con l\'incarico', larghezza: 300,
-                  testo: (r) => [r['incarico']?['cig'], r['incarico']?['oggetto']].whereType<String>().join(' – ')),
-            ColonnaTabella('data_inizio', 'Dal', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
-            ColonnaTabella('data_fine', 'Al', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
-            ColonnaTabella('note', 'Note', tipo: TipoColonna.testoLungo, larghezza: 260, modificabile: m),
-          ],
-          righe: righe,
-          vuota: widget.mappati ? 'Nessun ruolo mappato: aggiungi i ruoli che l\'incarico copre' : 'Nessun ruolo',
-          titoloScheda: (r) => '${r['nome_ruolo'] ?? ''} – ${r['persona'] ?? ''}',
-          onSelezione: (r) => setState(() => _selezionato = r),
-          onSalvaCampo: widget.solaLettura ? null : (riga, campo, valore) => _api.modificaRuolo(riga['id'] as String, {campo: valore}),
-          azioni: [
-            if (m) ...[
-              FilledButton.tonalIcon(
-                onPressed: _nuovo,
-                icon: const Icon(Icons.add),
-                label: Text(widget.mappati ? 'Mappa un ruolo' : 'Nuovo ruolo'),
-              ),
-              IconButton(
-                tooltip: 'Elimina il ruolo selezionato',
-                onPressed: _selezionato == null
-                    ? null
-                    : () async {
-                        final r = _selezionato!;
-                        if (!await conferma(context, 'Eliminare il ruolo?', '${r['nome_ruolo']} – ${r['persona'] ?? ''}')) return;
-                        try {
-                          await _api.eliminaRuolo(r['id'] as String);
-                          _ricarica();
-                        } catch (e) {
-                          if (context.mounted) mostraErrore(context, e);
-                        }
-                      },
-                icon: IconaElimina(attiva: _selezionato != null),
-              ),
+  Widget build(BuildContext context) => Caricamento<Map<String, dynamic>>(
+        future: _ruoli,
+        riprova: _ricarica,
+        builder: (context, dati) {
+          final righe = ((widget.mappati ? dati['ruoli_mappati'] : dati['ruoli']) as List? ?? const []).cast<Map<String, dynamic>>();
+          return TabellaScheda(
+            colonne: [
+              const ColonnaTabella('tipo_ruolo', 'Ruolo', larghezza: 260),
+              const ColonnaTabella('titolo', 'Titolo', larghezza: 260),
+              const ColonnaTabella('collega', 'Collega', larghezza: 180),
+              if (widget.mappati)
+                ColonnaTabella('contratto_servito_id', 'Contratto servito', larghezza: 360,
+                    testo: (r) => _breve(r['contratto_servito']))
+              else
+                ColonnaTabella('contratto_id', 'Con il contratto del professionista', larghezza: 360,
+                    testo: (r) => _breve(r['contratto'])),
+              const ColonnaTabella('stato', 'Fase (Bitrix24)', larghezza: 130),
+              const ColonnaTabella('data_inizio', 'Dal', tipo: TipoColonna.data, larghezza: 110),
+              const ColonnaTabella('data_fine', 'Al', tipo: TipoColonna.data, larghezza: 110),
+              const ColonnaTabella('compenso', 'Compenso', tipo: TipoColonna.importo, larghezza: 130),
             ],
-          ],
-        );
-      },
-    );
-  }
+            righe: righe,
+            vuota: dati['avviso'] as String? ?? 'Nessun ruolo',
+            titoloScheda: (r) => '${r['tipo_ruolo'] ?? ''} – ${r['titolo'] ?? ''}',
+            azioni: const [
+              Text.rich(TextSpan(children: [
+                WidgetSpan(child: Icon(Icons.lock_outline, size: 16)),
+                TextSpan(text: ' Ruoli di Bitrix24: si modificano in Bitrix24'),
+              ])),
+            ],
+          );
+        },
+      );
 }
 
-/// Ricerca di un contratto per CIG, CUP, numero o oggetto (mappatura dei ruoli di un incarico).
-class _SceltaContratto extends StatelessWidget {
-  const _SceltaContratto({required this.onScelto});
+/// Interventi di Bitrix24 collegati al contratto (specchio in NocoBase, sola lettura).
+class _Interventi extends StatelessWidget {
+  const _Interventi({required this.contrattoId});
 
-  final ValueChanged<Map<String, dynamic>> onScelto;
+  final Object contrattoId;
 
   @override
-  Widget build(BuildContext context) {
-    final api = ContrattiApi(apiDi(context));
-    return Autocomplete<Map<String, dynamic>>(
-      displayStringForOption: (c) => [c['cig'], c['oggetto']].whereType<String>().join(' – '),
-      optionsBuilder: (v) async {
-        final q = v.text.trim();
-        if (q.length < 2) return const [];
-        try {
-          return (await api.contratti({'q': q})).take(20);
-        } catch (_) {
-          return const [];
-        }
-      },
-      onSelected: onScelto,
-      fieldViewBuilder: (context, testo, fuoco, invia) => TextField(
-        controller: testo,
-        focusNode: fuoco,
-        decoration: const InputDecoration(labelText: 'Contratto servito *', hintText: 'CIG, CUP, numero o oggetto'),
-        onSubmitted: (_) => invia(),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Caricamento<List<Map<String, dynamic>>>(
+        future: ContrattiApi(apiDi(context)).interventi(contrattoId),
+        builder: (context, righe) => TabellaScheda(
+          colonne: const [
+            ColonnaTabella('codice', 'Codice', larghezza: 100),
+            ColonnaTabella('titolo', 'Titolo', tipo: TipoColonna.testoLungo, larghezza: 360),
+            ColonnaTabella('categoria', 'Categoria', larghezza: 100),
+            ColonnaTabella('stato', 'Fase (Bitrix24)', larghezza: 140),
+            ColonnaTabella('ordine_di_lavoro', 'Ordine di lavoro', larghezza: 130),
+            ColonnaTabella('importo', 'Importo', tipo: TipoColonna.importo, larghezza: 130),
+            ColonnaTabella('data_inizio', 'Inizio', tipo: TipoColonna.data, larghezza: 110),
+            ColonnaTabella('data_fine', 'Fine', tipo: TipoColonna.data, larghezza: 110),
+            ColonnaTabella('rup_nome', 'RUP', larghezza: 160),
+          ],
+          righe: righe,
+          vuota: 'Nessun intervento collegato',
+          titoloScheda: (r) => '${r['codice'] ?? ''} ${r['titolo'] ?? ''}',
+        ),
+      );
+}
+
+/// Storico delle modifiche del contratto (scritto dal trigger di NocoBase, anche per le modifiche
+/// fatte da AURA e dalle copie notturne).
+class _Storico extends StatelessWidget {
+  const _Storico({required this.contrattoId});
+
+  final Object contrattoId;
+
+  @override
+  Widget build(BuildContext context) => Caricamento<List<Map<String, dynamic>>>(
+        future: ContrattiApi(apiDi(context)).storico(contrattoId),
+        builder: (context, righe) => TabellaScheda(
+          colonne: const [
+            ColonnaTabella('il', 'Quando', larghezza: 160),
+            ColonnaTabella('campo', 'Colonna', larghezza: 160),
+            ColonnaTabella('prima', 'Prima', tipo: TipoColonna.testoLungo, larghezza: 280),
+            ColonnaTabella('dopo', 'Dopo', tipo: TipoColonna.testoLungo, larghezza: 280),
+            ColonnaTabella('utente', 'Utente', larghezza: 160),
+          ],
+          righe: righe,
+          vuota: 'Nessuna modifica registrata',
+          titoloScheda: (r) => '${r['campo']} – ${r['il']}',
+        ),
+      );
 }

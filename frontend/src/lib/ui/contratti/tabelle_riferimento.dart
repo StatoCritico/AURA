@@ -4,17 +4,18 @@ import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
 import 'contratti_api.dart';
 
-/// Etichette delle famiglie dei tipi di contratto (common/contratti MACRO_TIPI).
+/// Etichette delle famiglie dei contratti (common/contratti MACRO_TIPI): le sottovoci di Contratti.
 const etichetteFamiglie = {
-  'affidamento': 'Affidamento',
-  'accordo_quadro': 'Accordo quadro',
-  'contratto_applicativo': 'Contratto applicativo',
-  'incarico_professionale': 'Incarico professionale',
+  'affidamento': 'Affidamenti',
+  'accordo_quadro': 'Accordi quadro',
+  'contratto_applicativo': 'Contratti applicativi',
+  'servizio_professionale': 'Servizi professionali',
 };
 
-/// Una tabella di riferimento dell'area contratti (tipi di contratto, codici degli appalti,
-/// tipi di ruolo, classificazioni, categorie): elenco modificabile in griglia, scheda, nuova
-/// voce, eliminazione (solo se non usata: altrimenti si disattiva).
+/// Una tabella di riferimento dell'area contratti. I tipi di contratto, le classificazioni, le
+/// categorie (lettera del codice AAXNN) e i tipi di ruolo sono vocabolari di NocoBase e di
+/// Bitrix24: qui si vedono soltanto. I codici degli appalti (CCNN) sono di AURA: elenco
+/// modificabile in griglia, scheda, nuova voce, eliminazione (solo se non assegnata a contratti).
 class TabellaRiferimento extends StatefulWidget {
   const TabellaRiferimento({super.key, required this.tabella, required this.titolo, this.solaLettura = false, this.descrizione});
 
@@ -35,6 +36,9 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
 
   bool get _codici => widget.tabella == 'codici';
 
+  /// Solo i codici degli appalti si modificano da AURA.
+  bool get _solaLettura => widget.solaLettura || !_codici;
+
   @override
   void initState() {
     super.initState();
@@ -47,7 +51,7 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
       });
 
   List<ColonnaTabella> get _colonne {
-    final m = !widget.solaLettura;
+    final m = !_solaLettura;
     if (_codici) {
       return [
         ColonnaTabella('ccnn', 'CCNN', larghezza: 90, modificabile: m),
@@ -59,30 +63,37 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
         ColonnaTabella('note', 'Note', tipo: TipoColonna.testoLungo, larghezza: 400, modificabile: m),
       ];
     }
-    return [
-      ColonnaTabella('codice', 'Codice', larghezza: 130, modificabile: m),
-      ColonnaTabella('nome', 'Nome', larghezza: 320, modificabile: m),
-      if (widget.tabella == 'tipi')
-        ColonnaTabella('macro', 'Famiglia',
-            tipo: TipoColonna.scelta,
-            larghezza: 200,
-            modificabile: m,
-            scelte: [for (final e in etichetteFamiglie.entries) (e.key, e.value)]),
-      ColonnaTabella('descrizione', 'Descrizione', tipo: TipoColonna.testoLungo, larghezza: 360, modificabile: m),
-      ColonnaTabella('ordine', 'Ordine', tipo: TipoColonna.intero, larghezza: 90, modificabile: m),
-      ColonnaTabella('attivo', 'Attivo', tipo: TipoColonna.booleano, larghezza: 80, modificabile: m),
-    ];
+    return switch (widget.tabella) {
+      'tipi' => [
+          const ColonnaTabella('sigla', 'Sigla', larghezza: 90),
+          const ColonnaTabella('denominazione', 'Denominazione', larghezza: 320),
+          ColonnaTabella('macro', 'Sottovoce di Contratti',
+              tipo: TipoColonna.scelta, larghezza: 220, scelte: [for (final e in etichetteFamiglie.entries) (e.key, e.value)]),
+          const ColonnaTabella('attivo', 'Valido', tipo: TipoColonna.booleano, larghezza: 80),
+        ],
+      'classificazioni' => const [
+          ColonnaTabella('sigla', 'Sigla', larghezza: 90),
+          ColonnaTabella('denominazione', 'Denominazione', larghezza: 260),
+          ColonnaTabella('criterio', 'Criterio', tipo: TipoColonna.testoLungo, larghezza: 420),
+          ColonnaTabella('ordine', 'Ordine', tipo: TipoColonna.intero, larghezza: 80),
+          ColonnaTabella('attivo', 'Valida', tipo: TipoColonna.booleano, larghezza: 80),
+        ],
+      'categorie' => const [
+          ColonnaTabella('codice', 'Lettera', larghezza: 90),
+          ColonnaTabella('nome', 'Categoria', larghezza: 320),
+        ],
+      _ => const [ColonnaTabella('nome', 'Tipo di ruolo (dai ruoli di Bitrix24)', larghezza: 420)],
+    };
   }
 
   Future<void> _nuova() async {
     final primo = TextEditingController(), secondo = TextEditingController();
-    var macro = 'affidamento';
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => LiberaAllaFine(
         [primo, secondo],
-        child: StatefulBuilder(
-          builder: (c, aggiorna) => AlertDialog(
+        child: Builder(
+          builder: (c) => AlertDialog(
             title: Text('Nuova voce: ${widget.titolo.toLowerCase()}'),
             content: SizedBox(
               width: 440,
@@ -90,21 +101,12 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
                 TextField(
                   controller: primo,
                   autofocus: true,
-                  decoration: InputDecoration(labelText: _codici ? 'CCNN * (es. CC07)' : 'Nome *'),
+                  decoration: const InputDecoration(labelText: 'CCNN * (es. CC07)'),
                 ),
                 TextField(
                   controller: secondo,
-                  decoration: InputDecoration(labelText: _codici ? 'Denominazione *' : 'Codice'),
+                  decoration: const InputDecoration(labelText: 'Denominazione *'),
                 ),
-                if (widget.tabella == 'tipi')
-                  DropdownButtonFormField<String>(
-                    initialValue: macro,
-                    decoration: const InputDecoration(labelText: 'Famiglia *'),
-                    items: [
-                      for (final e in etichetteFamiglie.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
-                    ],
-                    onChanged: (v) => aggiorna(() => macro = v ?? macro),
-                  ),
               ]),
             ),
             actions: [
@@ -117,9 +119,7 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
     );
     if (ok != true) return;
     final a = primo.text.trim(), b = secondo.text.trim();
-    final dati = _codici
-        ? {'ccnn': a, 'denominazione': b}
-        : {'nome': a, if (b.isNotEmpty) 'codice': b, if (widget.tabella == 'tipi') 'macro': macro};
+    final dati = {'ccnn': a, 'denominazione': b};
     try {
       await _api.nuovaVoce(widget.tabella, dati);
       _ricarica();
@@ -130,7 +130,7 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
 
   Future<void> _elimina(Map<String, dynamic> voce) async {
     final nome = voce['nome'] ?? voce['ccnn'];
-    if (!await conferma(context, 'Eliminare la voce?', '«$nome» sarà eliminata. Una voce in uso non si elimina: si disattiva.')) {
+    if (!await conferma(context, 'Eliminare la voce?', '«$nome» sarà eliminata. Un codice già assegnato a dei contratti non si elimina.')) {
       return;
     }
     try {
@@ -152,13 +152,18 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
             builder: (context, voci) => TabellaScheda(
               colonne: _colonne,
               righe: voci,
-              titoloScheda: (r) => _codici ? '${r['ccnn']} – ${r['denominazione']}' : '${r['nome']}',
+              titoloScheda: (r) => _codici ? '${r['ccnn']} – ${r['denominazione']}' : '${r['denominazione'] ?? r['nome']}',
               onSelezione: (r) => setState(() => _selezionata = r),
-              onSalvaCampo: widget.solaLettura
+              onSalvaCampo: _solaLettura
                   ? null
                   : (riga, campo, valore) => _api.modificaVoce(widget.tabella, riga['id'] as Object, {campo: valore}),
               azioni: [
-                if (!widget.solaLettura) ...[
+                if (!_codici)
+                  const Text.rich(TextSpan(children: [
+                    WidgetSpan(child: Icon(Icons.lock_outline, size: 16)),
+                    TextSpan(text: ' Vocabolario di NocoBase: sola lettura'),
+                  ])),
+                if (!_solaLettura) ...[
                   FilledButton.tonalIcon(onPressed: _nuova, icon: const Icon(Icons.add), label: const Text('Nuova voce')),
                   IconButton(
                     tooltip: 'Elimina la voce selezionata',

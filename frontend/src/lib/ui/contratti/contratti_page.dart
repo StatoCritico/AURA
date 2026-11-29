@@ -6,11 +6,10 @@ import 'contratti_elenco.dart';
 import 'operatori.dart';
 import 'tabelle_riferimento.dart';
 
-/// Voce "Contratti" del menu (chiave `contratti`): una scheda per ogni tabella (come in
-/// NocoBase) più le categorie: Tipi di contratto, Codici, Tipi di ruolo, Classificazione
-/// interventi, Categorie, Contratti (con le sottovoci Affidamenti, Accordi quadro, Contratti
-/// applicativi, Incarichi professionali), Operatori. Contratti e operatori hanno la vista doppia
-/// Elenco/Scheda.
+/// Voce "Contratti" del menu (chiave `contratti`), sulle tabelle reali di NocoBase: Tipi di
+/// contratto, Codici (CCNN, di AURA), Tipi di ruolo, Classificazioni, Categorie, Contratti (con le
+/// sottovoci Affidamenti, Accordi quadro, Contratti applicativi, Servizi professionali: categorie I
+/// ed E, D87), Operatori. Contratti e operatori hanno la vista doppia Elenco/Scheda.
 ///
 /// Collegamento nel menu (home_shell.dart, agente generale): `ContrattiPage(scheda: _scheda)`;
 /// [solaLettura] true per i gruppi con la voce `contratti` a "mostra".
@@ -25,7 +24,7 @@ class ContrattiPage extends StatefulWidget {
     'Tipi di contratto',
     'Codici',
     'Tipi di ruolo',
-    'Classificazione interventi',
+    'Classificazioni',
     'Categorie',
     'Contratti',
     'Operatori',
@@ -36,10 +35,15 @@ class ContrattiPage extends StatefulWidget {
 }
 
 class _ContrattiPageState extends State<ContrattiPage> {
-  late Future<Map<String, dynamic>> _riferimenti = ContrattiApi(apiDi(context)).riferimenti();
+  // ..ignore(): un caricamento sostituito prima di finire non lascia errori senza chi li ascolta
+  late Future<Map<String, dynamic>> _riferimenti = ContrattiApi(apiDi(context)).riferimenti()..ignore();
 
   /// Le tabelle di riferimento cambiate in una scheda valgono anche nei filtri dei contratti.
-  void _ricaricaRiferimenti() => setState(() => _riferimenti = ContrattiApi(apiDi(context)).riferimenti());
+  void _ricaricaRiferimenti() {
+    setState(() {
+      _riferimenti = ContrattiApi(apiDi(context)).riferimenti()..ignore();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,17 +51,24 @@ class _ContrattiPageState extends State<ContrattiPage> {
     final iniziale = ContrattiPage.schede.indexOf(widget.scheda ?? 'Contratti');
     final contenuti = <(IconData, Widget)>[
       (Icons.category_outlined, TabellaRiferimento(tabella: 'tipi', titolo: 'Tipi di contratto', solaLettura: ro,
-          descrizione: 'La famiglia decide la sottovoce di Contratti; i tipi della stessa famiglia sono i sottotipi (es. per gli incarichi: Energy, Occasionale).')),
+          descrizione: 'Tabella tipi_contratto di NocoBase. AQ → Accordi quadro, CA → Contratti applicativi; gli altri '
+              'tipi sono Affidamenti, salvo le categorie I ed E (Servizi professionali).')),
       (Icons.gavel_outlined, TabellaRiferimento(tabella: 'codici', titolo: 'Codici', solaLettura: ro,
-          descrizione: 'Le evoluzioni del codice dei contratti pubblici dal D.Lgs. 50/2016. Il CCNN vigente alla nascita del contratto gli resta assegnato: i modelli di atto lo seguono.')),
-      (Icons.badge_outlined, TabellaRiferimento(tabella: 'tipi-ruolo', titolo: 'Tipi di ruolo', solaLettura: ro)),
-      (Icons.label_outline, TabellaRiferimento(tabella: 'classificazioni', titolo: 'Classificazione interventi', solaLettura: ro)),
+          descrizione: 'Le evoluzioni del codice dei contratti pubblici dal D.Lgs. 50/2016 (tabella di AURA). Il CCNN '
+              'vigente alla nascita del contratto gli resta assegnato: i modelli di atto lo seguono.')),
+      (Icons.badge_outlined, TabellaRiferimento(tabella: 'tipi-ruolo', titolo: 'Tipi di ruolo', solaLettura: ro,
+          descrizione: 'I tipi di ruolo dei ruoli di Bitrix24 (specchio in NocoBase, D87).')),
+      (Icons.label_outline, TabellaRiferimento(tabella: 'classificazioni', titolo: 'Classificazioni', solaLettura: ro,
+          descrizione: 'Tabella classificazioni di NocoBase: sui contratti la decide Bitrix24 (D98).')),
       (Icons.view_list_outlined, TabellaRiferimento(tabella: 'categorie', titolo: 'Categorie', solaLettura: ro,
-          descrizione: 'Lavori, forniture, servizi, servizi di ingegneria e architettura, concessioni...')),
-      (Icons.handshake_outlined, Caricamento<Map<String, dynamic>>(
-        future: _riferimenti,
-        riprova: _ricaricaRiferimenti,
-        builder: (context, rif) => _Contratti(riferimenti: rif, solaLettura: ro),
+          descrizione: 'La lettera del codice AAXNN del contratto (regole delle cartelle v03).')),
+      // il Builder legge _riferimenti solo quando la scheda si vede: niente richiesta senza chi l'ascolta
+      (Icons.handshake_outlined, Builder(
+        builder: (context) => Caricamento<Map<String, dynamic>>(
+          future: _riferimenti,
+          riprova: _ricaricaRiferimenti,
+          builder: (context, rif) => _Contratti(riferimenti: rif, solaLettura: ro),
+        ),
       )),
       (Icons.business_outlined, OperatoriPage(solaLettura: ro)),
     ];
@@ -102,8 +113,8 @@ class _Contratti extends StatelessWidget {
           ElencoContratti(riferimenti: riferimenti, macro: 'accordo_quadro', solaLettura: solaLettura)),
       ('Contratti applicativi', Icons.subdirectory_arrow_right,
           ElencoContratti(riferimenti: riferimenti, macro: 'contratto_applicativo', solaLettura: solaLettura)),
-      ('Incarichi professionali', Icons.engineering_outlined,
-          ElencoContratti(riferimenti: riferimenti, macro: 'incarico_professionale', filtroRapido: 'tipo', solaLettura: solaLettura)),
+      ('Servizi professionali', Icons.engineering_outlined,
+          ElencoContratti(riferimenti: riferimenti, macro: 'servizio_professionale', filtroRapido: 'categoria', solaLettura: solaLettura)),
     ];
     return DefaultTabController(
       length: sottovoci.length,

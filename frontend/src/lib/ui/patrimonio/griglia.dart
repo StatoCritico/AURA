@@ -161,7 +161,7 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
       _ => 130.0,
     };
     return TrinaColumn(
-      title: c.obbligatoria ? '${c.etichetta} *' : c.etichetta,
+      title: c.obbligatoria ? '${c.etichetta} *' : (c.sistema ? '${c.etichetta} ⚙' : c.etichetta),
       field: c.campo,
       type: tipo,
       readOnly: c.solaLettura,
@@ -202,10 +202,14 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
     if (sm == null) return;
     final scelte = sm.checkedRows.isNotEmpty ? sm.checkedRows.toList() : [?sm.currentRow];
     if (scelte.isEmpty) {
-      mostraMessaggio(context, 'Seleziona le righe da eliminare (casella nella colonna ID)');
+      mostraMessaggio(context, 'Seleziona le righe da chiudere (casella nella colonna ID)');
       return;
     }
-    if (!await conferma(context, 'Eliminare ${scelte.length} righe?', 'Le righe si eliminano con «Salva».')) return;
+    if (!await conferma(context, 'Chiudere ${scelte.length} righe?',
+        'Le righe del patrimonio (database NocoBase) non si cancellano mai: con «Salva» si chiude la loro '
+        'validità (Valido al = oggi) e non compaiono più negli elenchi.')) {
+      return;
+    }
     setState(() {
       for (final r in scelte) {
         if (!_nuove.remove(r)) {
@@ -237,7 +241,7 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
           elimina: _eliminate.toList());
       if (!mounted) return;
       mostraMessaggio(context,
-          'Salvato: ${esito['modificate']} modificate, ${(esito['create'] as List).length} nuove, ${esito['eliminate']} eliminate');
+          'Salvato: ${esito['modificate']} modificate, ${(esito['create'] as List).length} nuove, ${esito['eliminate']} chiuse');
       await _carica();
     } on ApiException catch (e) {
       if (mounted) {
@@ -302,7 +306,7 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
       OutlinedButton.icon(
           onPressed: _sm == null ? null : _eliminaSelezionate,
           icon: const IconaElimina(),
-          label: const Text('Elimina')),
+          label: const Text('Chiudi')),
       FilledButton.icon(
         onPressed: _sporca && !_salvo ? _salva : null,
         icon: const Icon(Icons.save_outlined),

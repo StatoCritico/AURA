@@ -7,50 +7,67 @@ import 'contratti_api.dart';
 import 'operatori.dart';
 import 'scheda_contratto.dart';
 
-List<(Object?, String)> _scelte(Map<String, dynamic> rif, String chiave) => [
-      for (final v in (rif[chiave] as List).cast<Map<String, dynamic>>())
-        (v['id'], (v['nome'] ?? v['ccnn']) as String),
+List<Map<String, dynamic>> _lista(Map<String, dynamic> rif, String chiave) =>
+    (rif[chiave] as List? ?? const []).cast<Map<String, dynamic>>();
+
+/// Lettere delle categorie del codice AAXNN di una famiglia (filtro rapido): I ed E sono i
+/// Servizi professionali, le altre gli affidamenti e i contratti.
+List<(String, String)> categorieDellaFamiglia(Map<String, dynamic> rif, String? macro) => [
+      for (final c in _lista(rif, 'categorie'))
+        if (macro != 'servizio_professionale' || c['codice'] == 'I' || c['codice'] == 'E')
+          if (macro != 'affidamento' || (c['codice'] != 'I' && c['codice'] != 'E')) (c['codice'] as String, c['nome'] as String),
     ];
 
-/// Tutte le colonne di un contratto; categoria, classificazione, tipo e codice si scelgono
-/// tra le voci di riferimento.
+/// Tutte le colonne di un contratto della tabella di NocoBase. Codice, anno, categoria,
+/// progressivo e sigla sono fissi dalla creazione (il codice lo assegna il database); fase e
+/// classificazione le decide Bitrix24: in sola lettura. Il RUP si sceglie dalla tabella rup, il
+/// codice degli appalti (CCNN) tra quelli di AURA.
 List<ColonnaTabella> colonneContratti(Map<String, dynamic> rif, {bool modificabili = true, String? macro}) {
   final m = modificabili;
-  final tipi = [
-    for (final t in (rif['tipi'] as List).cast<Map<String, dynamic>>())
-      if (macro == null || t['macro'] == macro) (t['id'] as Object?, t['nome'] as String),
-  ];
+  final tipi = [for (final t in _lista(rif, 'tipi')) (t['id'] as Object?, '${t['sigla']} – ${t['denominazione']}')];
+  final categorie = [for (final c in _lista(rif, 'categorie')) (c['codice'] as Object?, '${c['codice']} – ${c['nome']}')];
+  final rup = [for (final r in _lista(rif, 'rup')) (r['email'] as Object?, '${r['nome'] ?? r['email']}')];
   return [
-    ColonnaTabella('anno', 'Anno', tipo: TipoColonna.intero, larghezza: 70, modificabile: m),
-    ColonnaTabella('numero', 'Numero', larghezza: 100, modificabile: m),
-    ColonnaTabella('tipo_id', 'Tipo', tipo: TipoColonna.scelta, larghezza: 190, modificabile: m, scelte: tipi,
+    const ColonnaTabella('codice', 'Codice', larghezza: 80),
+    const ColonnaTabella('anno', 'Anno', tipo: TipoColonna.intero, larghezza: 70),
+    ColonnaTabella('categoria', 'Categoria', tipo: TipoColonna.scelta, larghezza: 170, scelte: categorie),
+    const ColonnaTabella('sigla_operatore', 'Sigla', larghezza: 70),
+    ColonnaTabella('titolo', 'Titolo (oggetto)', tipo: TipoColonna.testoLungo, larghezza: 420, modificabile: m),
+    ColonnaTabella('oggetto_breve', 'Oggetto breve (cartella)', larghezza: 190, modificabile: m),
+    ColonnaTabella('tipo_contratto_id', 'Tipo', tipo: TipoColonna.scelta, larghezza: 200, modificabile: m, scelte: tipi,
         testo: (r) => '${r['tipo'] ?? ''}'),
-    ColonnaTabella('cig', 'CIG', larghezza: 120, modificabile: m),
-    ColonnaTabella('cup', 'CUP', larghezza: 140, modificabile: m),
-    ColonnaTabella('oggetto', 'Oggetto', tipo: TipoColonna.testoLungo, larghezza: 420, modificabile: m),
+    ColonnaTabella('stato', 'Fase (Bitrix24)', larghezza: 130, testo: (r) => '${r['stato'] ?? ''}'),
+    ColonnaTabella('classificazione_id', 'Classificazione (Bitrix24)', larghezza: 200,
+        testo: (r) => '${r['classificazione'] ?? ''}'),
     ColonnaTabella('operatore_id', 'Operatore', larghezza: 240, testo: (r) => '${r['operatore'] ?? ''}'),
-    ColonnaTabella('categoria_id', 'Categoria', tipo: TipoColonna.scelta, larghezza: 170, modificabile: m,
-        scelte: _scelte(rif, 'categorie'), testo: (r) => '${r['categoria'] ?? ''}'),
-    ColonnaTabella('classificazione_id', 'Classificazione', tipo: TipoColonna.scelta, larghezza: 200, modificabile: m,
-        scelte: _scelte(rif, 'classificazioni'), testo: (r) => '${r['classificazione'] ?? ''}'),
-    ColonnaTabella('codice_id', 'Codice (CCNN)', tipo: TipoColonna.scelta, larghezza: 120, modificabile: m,
-        scelte: [
-          for (final c in (rif['codici'] as List).cast<Map<String, dynamic>>())
-            (c['id'] as Object?, '${c['ccnn']} – ${c['denominazione']}'),
-        ],
-        testo: (r) => '${r['ccnn'] ?? ''}'),
-    ColonnaTabella('importo_base', 'Importo base', tipo: TipoColonna.importo, larghezza: 140, modificabile: m),
-    ColonnaTabella('importo_aggiudicato', 'Aggiudicato', tipo: TipoColonna.importo, larghezza: 140, modificabile: m),
-    ColonnaTabella('oneri_sicurezza', 'Oneri sicurezza', tipo: TipoColonna.importo, larghezza: 140, modificabile: m),
-    ColonnaTabella('importo_contrattuale', 'Importo contrattuale', tipo: TipoColonna.importo, larghezza: 160, modificabile: m),
-    ColonnaTabella('data_nascita', 'Nascita (avvio)', tipo: TipoColonna.data, larghezza: 120, modificabile: m),
-    ColonnaTabella('data_stipula', 'Stipula', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
+    ColonnaTabella('rup_email', 'RUP', tipo: TipoColonna.scelta, larghezza: 190, modificabile: m, scelte: rup,
+        testo: (r) => '${r['rup'] ?? r['rup_email'] ?? ''}'),
+    ColonnaTabella('cig', 'CIG', larghezza: 120, modificabile: m),
+    ColonnaTabella('cup', 'CUP', larghezza: 150, modificabile: m),
+    ColonnaTabella('importo', 'Importo contrattuale', tipo: TipoColonna.importo, larghezza: 160, modificabile: m),
+    ColonnaTabella('determina_numero', 'Determina n.', larghezza: 110, modificabile: m),
+    ColonnaTabella('determina_data', 'Determina del', tipo: TipoColonna.data, larghezza: 120, modificabile: m),
     ColonnaTabella('data_inizio', 'Inizio', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
     ColonnaTabella('data_fine', 'Fine', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
-    ColonnaTabella('stato', 'Stato', larghezza: 120, modificabile: m),
+    ColonnaTabella('codice_appalti_aura_id', 'Codice appalti (CCNN)', tipo: TipoColonna.scelta, larghezza: 140,
+        modificabile: m,
+        scelte: [for (final c in _lista(rif, 'codici')) (c['id'] as Object?, '${c['ccnn']} – ${c['denominazione']}')],
+        testo: (r) => '${r['ccnn'] ?? ''}'),
+    ColonnaTabella('data_nascita', 'Nascita (avvio)', tipo: TipoColonna.data, larghezza: 120, modificabile: m),
+    ColonnaTabella('padre_id', 'Accordo quadro', larghezza: 110, testo: (r) => '${r['padre']?['codice'] ?? r['padre_id'] ?? ''}'),
+    ColonnaTabella('percorso_cartella', 'Cartella', larghezza: 320, modificabile: m),
     ColonnaTabella('note', 'Note', tipo: TipoColonna.testoLungo, larghezza: 300, modificabile: m),
+    const ColonnaTabella('progressivo', 'Progressivo', tipo: TipoColonna.intero, larghezza: 90),
+    const ColonnaTabella('origine', 'Origine', larghezza: 90),
+    const ColonnaTabella('modificato_da', 'Modificato da', larghezza: 130),
+    const ColonnaTabella('modificato_il', 'Modificato il', larghezza: 150),
+    const ColonnaTabella('bitrix_id', 'ID Bitrix24', tipo: TipoColonna.intero, larghezza: 100),
+    const ColonnaTabella('uuid', 'UUID', larghezza: 280),
   ];
 }
+
+/// Nome del campo da inviare all'API per una colonna della griglia.
+String campoApiContratto(String campo) => campo == 'codice_appalti_aura_id' ? 'codice_appalti_id' : campo;
 
 /// Pulsante "Crea atto": Atti → Crea atto preimpostato con il contratto (NavigazioneAura).
 class PulsanteCreaAtto extends StatelessWidget {
@@ -67,7 +84,7 @@ class PulsanteCreaAtto extends StatelessWidget {
                   mostraMessaggio(context, 'Il collegamento con Atti → Crea atto non è ancora attivo');
                   return;
                 }
-                NavigazioneAura.apriCreaAtto(contratto!['id'] as String, ccnn: contratto!['ccnn'] as String?);
+                NavigazioneAura.apriCreaAtto('${contratto!['id']}', ccnn: contratto!['ccnn'] as String?);
               },
         icon: const Icon(Icons.note_add_outlined),
         label: const Text('Crea atto'),
@@ -75,9 +92,9 @@ class PulsanteCreaAtto extends StatelessWidget {
 }
 
 /// Elenco dei contratti di una famiglia (sottovoce di "Contratti"), con i filtri per anno,
-/// classificazione, categoria, operatore (ricerca libera con autocompletamento) e, secondo la
-/// sottovoce, il filtro rapido per categoria (Affidamenti: lavori, servizi, forniture...) o per
-/// tipo (Incarichi: Energy, Occasionali...). Vista doppia Elenco/Scheda.
+/// classificazione, fase, operatore (ricerca libera con autocompletamento) e il filtro rapido per
+/// categoria (Affidamenti: lavori, servizi, forniture...; Servizi professionali: I ed E).
+/// Vista doppia Elenco/Scheda.
 class ElencoContratti extends StatefulWidget {
   const ElencoContratti({
     super.key,
@@ -89,11 +106,11 @@ class ElencoContratti extends StatefulWidget {
 
   final Map<String, dynamic> riferimenti;
 
-  /// Famiglia (affidamento, accordo_quadro, contratto_applicativo, incarico_professionale);
+  /// Famiglia (affidamento, accordo_quadro, contratto_applicativo, servizio_professionale);
   /// null: tutti i contratti.
   final String? macro;
 
-  /// 'categoria' o 'tipo': filtro rapido a pulsanti.
+  /// 'categoria': filtro rapido a pulsanti.
   final String? filtroRapido;
   final bool solaLettura;
 
@@ -105,8 +122,9 @@ class _ElencoContrattiState extends State<ElencoContratti> {
   late final ContrattiApi _api = ContrattiApi(apiDi(context));
   late Future<List<Map<String, dynamic>>> _contratti;
   late Future<List<int>> _anni;
-  int? _anno, _classificazione, _categoria, _tipo;
-  String? _operatore;
+  int? _anno, _classificazione;
+  String? _categoria, _fase;
+  Object? _operatore;
   Map<String, dynamic>? _selezionato;
 
   @override
@@ -121,9 +139,9 @@ class _ElencoContrattiState extends State<ElencoContratti> {
       if (widget.macro != null) 'macro': widget.macro!,
       if (_anno != null) 'anno': '$_anno',
       if (_classificazione != null) 'classificazione_id': '$_classificazione',
-      if (_categoria != null) 'categoria_id': '$_categoria',
-      if (_tipo != null) 'tipo_id': '$_tipo',
-      if (_operatore != null) 'operatore_id': _operatore!,
+      'categoria': ?_categoria,
+      'stato': ?_fase,
+      if (_operatore != null) 'operatore_id': '$_operatore',
     });
   }
 
@@ -133,70 +151,57 @@ class _ElencoContrattiState extends State<ElencoContratti> {
         _carica();
       });
 
-  void _rapido(int? id) => _filtra(() {
-        if (widget.filtroRapido == 'tipo') {
-          _tipo = id;
-        } else {
-          _categoria = id;
-        }
-      });
+  List<Map<String, dynamic>> _voci(String chiave) => (widget.riferimenti[chiave] as List? ?? const []).cast<Map<String, dynamic>>();
 
-  List<Map<String, dynamic>> _voci(String chiave) => (widget.riferimenti[chiave] as List).cast<Map<String, dynamic>>();
-
-  Widget _tendina(String etichetta, int? valore, List<(int, String)> voci, ValueChanged<int?> cambia, {double larghezza = 220}) =>
+  Widget _tendina<T>(String etichetta, T? valore, List<(T, String)> voci, ValueChanged<T?> cambia, {double larghezza = 220}) =>
       SizedBox(
         width: larghezza,
-        child: DropdownButtonFormField<int?>(
+        child: DropdownButtonFormField<T?>(
           initialValue: valore,
           isExpanded: true,
           decoration: InputDecoration(labelText: etichetta, isDense: true),
           items: [
-            const DropdownMenuItem<int?>(value: null, child: Text('Tutti')),
-            for (final (v, testo) in voci) DropdownMenuItem<int?>(value: v, child: Text(testo, overflow: TextOverflow.ellipsis)),
+            DropdownMenuItem<T?>(value: null, child: const Text('Tutti')),
+            for (final (v, testo) in voci) DropdownMenuItem<T?>(value: v, child: Text(testo, overflow: TextOverflow.ellipsis)),
           ],
           onChanged: cambia,
         ),
       );
 
   Widget _filtri(List<int> anni) {
-    final rapido = switch (widget.filtroRapido) {
-      'categoria' => [for (final c in _voci('categorie')) if (c['attivo'] != false) (c['id'] as int, c['nome'] as String)],
-      'tipo' => [
-          for (final t in _voci('tipi'))
-            if (t['macro'] == widget.macro && t['attivo'] != false) (t['id'] as int, t['nome'] as String),
-        ],
-      _ => const <(int, String)>[],
-    };
-    final selezionatoRapido = widget.filtroRapido == 'tipo' ? _tipo : _categoria;
+    final rapido = widget.filtroRapido == 'categoria' ? categorieDellaFamiglia(widget.riferimenti, widget.macro) : const <(String, String)>[];
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (rapido.isNotEmpty)
+        if (rapido.length > 1)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Wrap(spacing: 6, runSpacing: 4, children: [
               ChoiceChip(
-                label: const Text('Tutti'),
-                selected: selezionatoRapido == null,
-                onSelected: (_) => _rapido(null),
+                label: const Text('Tutte'),
+                selected: _categoria == null,
+                onSelected: (_) => _filtra(() => _categoria = null),
               ),
-              for (final (id, nome) in rapido)
+              for (final (lettera, nome) in rapido)
                 ChoiceChip(
-                  label: Text(nome),
-                  selected: selezionatoRapido == id,
-                  onSelected: (_) => _rapido(id),
+                  label: Text('$lettera · $nome'),
+                  selected: _categoria == lettera,
+                  onSelected: (_) => _filtra(() => _categoria = lettera),
                 ),
             ]),
           ),
         Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          _tendina('Anno', _anno, [for (final a in anni) (a, '$a')], (v) => _filtra(() => _anno = v), larghezza: 120),
-          _tendina('Classificazione', _classificazione,
-              [for (final c in _voci('classificazioni')) (c['id'] as int, c['nome'] as String)],
+          _tendina<int>('Anno', _anno, [for (final a in anni) (a, '$a')], (v) => _filtra(() => _anno = v), larghezza: 120),
+          _tendina<int>('Classificazione', _classificazione,
+              [for (final c in _voci('classificazioni')) (c['id'] as int, '${c['sigla']} – ${c['denominazione']}')],
               (v) => _filtra(() => _classificazione = v)),
           if (widget.filtroRapido != 'categoria')
-            _tendina('Categoria', _categoria, [for (final c in _voci('categorie')) (c['id'] as int, c['nome'] as String)],
+            _tendina<String>('Categoria', _categoria,
+                [for (final c in _voci('categorie')) (c['codice'] as String, '${c['codice']} – ${c['nome']}')],
                 (v) => _filtra(() => _categoria = v)),
-          CampoOperatore(onScelto: (o) => _filtra(() => _operatore = o?['id'] as String?)),
+          _tendina<String>('Fase', _fase, [for (final f in (widget.riferimenti['fasi'] as List? ?? const [])) ('$f', '$f')],
+              (v) => _filtra(() => _fase = v), larghezza: 170),
+          CampoOperatore(onScelto: (o) => _filtra(() => _operatore = o?['id'])),
         ]),
       ]),
     );
@@ -216,11 +221,11 @@ class _ElencoContrattiState extends State<ElencoContratti> {
               colonne: colonneContratti(widget.riferimenti, modificabili: !widget.solaLettura, macro: widget.macro),
               righe: contratti,
               vuota: 'Nessun contratto con questi filtri',
-              titoloScheda: (r) => [r['cig'], r['oggetto']].whereType<String>().join(' – '),
+              titoloScheda: (r) => [r['codice'], r['titolo']].whereType<String>().join(' – '),
               onSelezione: (r) => setState(() => _selezionato = r),
               onSalvaCampo: widget.solaLettura
                   ? null
-                  : (riga, campo, valore) => _api.modificaContratto(riga['id'] as String, {campo: valore}),
+                  : (riga, campo, valore) => _api.modificaContratto(riga['id'] as Object, {campoApiContratto(campo): valore}),
               schedaBuilder: (context, riga, aggiorna) => SchedaContratto(
                 contratto: riga,
                 riferimenti: widget.riferimenti,
@@ -230,7 +235,7 @@ class _ElencoContrattiState extends State<ElencoContratti> {
               azioni: [
                 PulsanteCreaAtto(contratto: _selezionato),
                 const Tooltip(
-                  message: 'Per ora i contratti arrivano dall\'importazione da NocoBase',
+                  message: 'I contratti nascono in NocoBase (il database assegna il codice AAXNN)',
                   child: OutlinedButton(onPressed: null, child: Text('Aggiungi contratto')),
                 ),
               ],

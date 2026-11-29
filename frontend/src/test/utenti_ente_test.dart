@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:atti_pa/api/api_client.dart';
-import 'package:atti_pa/ui/admin/ente_accesso.dart';
+import 'package:atti_pa/ui/admin/utenti.dart';
 import 'package:atti_pa/ui/comuni.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -10,7 +10,8 @@ import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
 /// Patrimonio: voci del menu, griglia con tutte le colonne, doppio clic → scheda singola,
-/// navigazione interna ("Vai a scheda…" / catasto della sede) con il filtro già scelto.
+/// navigazione interna ("Vai a scheda…" / catasto della sede) con il filtro già scelto, sottomenu
+/// delle sedi sulle colonne reali di NocoBase (tipo, possesso, dismessa).
 void main() {
   late List<String> chiamate;
 
@@ -111,5 +112,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(chiamate.contains('GET /api/v1/patrimonio/ambiti/1'), isTrue);
     expect(find.text('Sedi (1)'), findsOneWidget);
+  });
+
+  testWidgets('sottomenu delle sedi: filtri su tipo, dismessa e possesso', (tester) async {
+    await apri(tester);
+    await tester.tap(find.text('Sedi').first);
+    await tester.pumpAndSettle();
+    expect(chiamate.any((c) => c.contains('/patrimonio/sedi?') && c.contains('f.tipo=edificio') && c.contains('f.dismessa=0')),
+        isTrue, reason: '$chiamate');
+    await tester.tap(find.text('Immobili da reddito'));
+    await tester.pumpAndSettle();
+    expect(chiamate.any((c) => c.contains('/patrimonio/sedi?') && c.contains('f.possesso=proprieta')), isTrue,
+        reason: '$chiamate');
+  });
+
+  test('sottopagina di una sede', () {
+    expect(sottopaginaSede({'tipo': 'terreno', 'dismessa': true}), 'terreni');
+    expect(sottopaginaSede({'tipo': 'edificio', 'dismessa': true}), 'dismessi');
+    expect(sottopaginaSede({'tipo': 'edificio', 'dismessa': false, 'possesso': 'proprieta'}), 'reddito');
+    expect(sottopaginaSede({'tipo': 'edificio', 'dismessa': false, 'possesso': 'locazione'}), 'immobili');
   });
 }
