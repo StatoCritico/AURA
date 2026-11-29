@@ -227,5 +227,21 @@ class Allineamento(unittest.TestCase):
         self.assertEqual(nuova["sede_id"], 8)
 
 
+class NocoBase(unittest.TestCase):
+    def test_prepara(self):
+        from common.patrimonio.importa_nocobase import prepara
+
+        mappa = {"sedi": {"colonne": {"Nome sede": "denominazione", "Ambito": "ambito_id@nome"},
+                          "valori": {"tipologia": {"Fabbricato": "immobile"}}}}  # fmt: skip
+        r = prepara("sedi", ["Nome sede", "Tipologia", "Ambito", "Colore", "Superficie lorda m²"],
+                    [["Ospedale", "Fabbricato", "Ravenna", "blu", "1.200"], ["X", "castello", None, None, None]], mappa)  # fmt: skip
+        self.assertEqual(r[0].campi, {"denominazione": "Ospedale", "tipologia": "immobile", "superficie_lorda": 1200.0})
+        self.assertEqual(r[0].riferimenti, {"ambito_id": ("ambiti", "nome", "Ravenna")})
+        self.assertEqual(r[0].extra, {"Colore": "blu"})
+        self.assertIn("riga 3", r[1].errori[0])
+        with self.assertRaises(ValueError):
+            prepara("sedi", ["A"], [["x"]], {"sedi": {"colonne": {"A": "inesistente"}}})
+
+
 if __name__ == "__main__":
     unittest.main()
