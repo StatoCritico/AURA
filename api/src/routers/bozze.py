@@ -457,7 +457,7 @@ async def archivia(bozza_id: str):
     if not bozza.percorso_salvataggio:
         raise ErroreApi(HTTPStatus.CONFLICT, "L'atto non ha una cartella di salvataggio: scegli contratto e fase o la cartella")
     cartella = Path(bozza.percorso_salvataggio)
-    if not aa.dentro(cartella, await aa.radici_consentite(sessione)):
+    if not aa.dentro(cartella, await aa.radici_consentite(sessione, bozza.ente_id)):
         raise ErroreApi(HTTPStatus.CONFLICT, "La cartella dell'atto non è più tra i percorsi dell'archivio")
     contenuto = await _documento(sessione, bozza, dati.formato, False)
     estensione = dati.formato if dati.formato in ("odt", "docx") else "pdf"

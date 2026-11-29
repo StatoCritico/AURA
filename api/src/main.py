@@ -204,10 +204,8 @@ def create_app(
     for modulo in (
         auth, ente, norme, norme_manuali, checklists, modelli, pacchetti, editor, bozze,
         verifiche, controllo, trasparenza, anticorruzione, catalogo, performance, assistente, pubblico, relazioni, ricerche, home,
-        strumenti, archivi,
         strumenti,
-        atti,
-        strumenti, patrimonio,
+        archivi, atti, patrimonio,  # AURA
     ):  # fmt: skip
         app.register_blueprint(modulo.bp)
     app.register_blueprint(contratti.bp)  # AURA: area contratti

@@ -52,11 +52,12 @@ async def _da_percorsi(sessione, ente_id: str | None) -> Path | None:
 
 async def cartella_catasto(sessione=None, ente_id: str | None = None, archivio_dir: str | None = None) -> Path:
     """Cartella delle visure (creata se manca)."""
-    cartella = await _da_percorsi(sessione, ente_id)
+    # AURA_CATASTO_DIR esplicita vince sui Percorsi (installazioni particolari e test)
+    cartella = Path(os.environ["AURA_CATASTO_DIR"]) if os.environ.get("AURA_CATASTO_DIR") else None
     if cartella is None:
-        if os.environ.get("AURA_CATASTO_DIR"):
-            cartella = Path(os.environ["AURA_CATASTO_DIR"])
-        elif os.environ.get("AURA_ARCHIVIO_CONTRATTI"):
+        cartella = await _da_percorsi(sessione, ente_id)
+    if cartella is None:
+        if os.environ.get("AURA_ARCHIVIO_CONTRATTI"):
             cartella = Path(os.environ["AURA_ARCHIVIO_CONTRATTI"]) / "catasto"
         else:
             cartella = Path(archivio_dir or os.environ.get("ARCHIVIO_DIR") or "/var/lib/atti-pa/archivio") / "catasto"

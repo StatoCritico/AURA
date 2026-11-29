@@ -58,8 +58,42 @@ async def popola_sedi(db: AsyncSession, ente_id: str, anno: int) -> dict[str, An
     righe = await righe_censimento(db, ente_id, anno)
     sedi = import_mef.sedi_da_mef(righe, anno)
     conn = await db.connection()
-    esito = await import_mef.scrivi_adattando(conn, TABELLA_SEDI, sedi, import_mef.COLONNE_SEDI, ente_id)
+    collegamenti = {}
+    colonne = await import_mef.colonne_tabella(conn, TABELLA_SEDI)
+    if colonne is not None and any(c["name"] == "comune_id" for c in colonne):
+        collegamenti["comune_id"] = ("comune", await _comuni(conn, ente_id, sedi))
+    esito = await import_mef.scrivi_adattando(conn, TABELLA_SEDI, sedi, import_mef.COLONNE_SEDI, ente_id,
+                                              collegamenti=collegamenti)
     return esito.come_dict() | {"proposte": len(sedi), "anno": anno}
+
+
+async def _comuni(conn, ente_id: str, sedi: list[dict[str, Any]]) -> dict[str, Any]:
+    """{NOME COMUNE: id} della tabella comuni dell'ente (Patrimonio), creando i comuni del
+    censimento che mancano (nome, codice catastale, provincia)."""
+    from sqlalchemy import text
+
+    colonne = await import_mef.colonne_tabella(conn, "comuni")
+    if colonne is None or not {"id", "nome"} <= {c["name"] for c in colonne}:
+        return {}
+    nomi = {c["name"] for c in colonne}
+    con_ente = "ente_id" in nomi
+    sql = "SELECT id, nome FROM comuni" + (" WHERE ente_id = :e" if con_ente else "")
+    ids = {import_mef._norma(n): i for i, n in (await conn.execute(text(sql), {"e": ente_id})).all()}
+    nuovi: dict[str, dict[str, Any]] = {}
+    for s in sedi:
+        k = import_mef._norma(s.get("comune"))
+        if k and k not in ids and k not in nuovi:
+            nuovi[k] = {"nome": str(s["comune"]).strip().title(), "codice_catastale": s.get("comune_catastale") or None,
+                        "provincia": (str(s.get("provincia") or "")[:2] or None)}
+    for k, v in nuovi.items():
+        campi = {c: v[c] for c in ("nome", "codice_catastale", "provincia") if c in nomi}
+        if con_ente:
+            campi["ente_id"] = ente_id
+        await conn.execute(text(f"INSERT INTO comuni ({', '.join(campi)}) VALUES ({', '.join(':' + c for c in campi)})"),
+                           campi)
+    if nuovi:
+        ids = {import_mef._norma(n): i for i, n in (await conn.execute(text(sql), {"e": ente_id})).all()}
+    return ids
 
 
 async def popola_catasto(db: AsyncSession, ente_id: str, anno: int) -> dict[str, Any]:

@@ -56,6 +56,10 @@ class PatrimonioApi(unittest.TestCase):
                     db.add(User(ente_id=ente.id, username="tecnico", origine="LOCALE",
                                 password_hash=pw.calcola(PASSWORD), ruoli=[Ruolo.REDATTORE]))  # fmt: skip
                 await db.commit()
+            async with AsyncSession(motore) as db:
+                from aiuti_gruppi import abilita_tecnici
+
+                await abilita_tecnici(db, ('patrimonio',))
             await motore.dispose()
 
         asyncio.run(dati())

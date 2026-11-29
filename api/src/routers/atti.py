@@ -189,7 +189,7 @@ async def elenco_codici():
 @autenticato()
 async def elenco_percorsi():
     """Percorsi dell'archivio tra cui scegliere la cartella dell'atto libero."""
-    return await aa.percorsi_configurati(db())
+    return await aa.percorsi_configurati(db(), ente_id())
 
 
 class CartellaLibera(BaseModel):
@@ -210,13 +210,13 @@ async def destinazione(sessione, contratto_id: str | None, fase_id: str | None,
     sottocartella della fase; libero: percorso configurato più sottocartella. Solleva
     ErroreApi per dati incoerenti."""
     fase = await _fase(sessione, fase_id) if fase_id else None
-    radici = await aa.radici_consentite(sessione)
+    radici = await aa.radici_consentite(sessione, ente_id())
     if contratto_id:
         c = await aa.contratto(sessione, ente_id(), contratto_id)
         if c is None:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Contratto inesistente")
         try:
-            base = await aa.cartella_contratto(sessione, c)
+            base = await aa.cartella_contratto(sessione, c, ente_id())
         except aa.CartellaNonValida as e:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Cartella del contratto non valida: {e}") from e
         if base is None:
@@ -225,7 +225,7 @@ async def destinazione(sessione, contratto_id: str | None, fase_id: str | None,
             return None, "Scegli la fase: il documento va nella sua sottocartella"
         cartella_finale = base / aa.sottocartella_sicura(fase.nome_sottocartella)
     elif cartella is not None:
-        base = await aa.percorso(sessione, cartella.chiave)
+        base = await aa.percorso(sessione, cartella.chiave, ente_id())
         if base is None:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Percorso non configurato: {cartella.chiave}")
         try:

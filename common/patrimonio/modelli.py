@@ -144,6 +144,7 @@ class Sede(_Comuni, Base):
     # altre particelle della sede, "foglio/particella" separate da ";" (es. "12/45; 12/46")
     altre_particelle: Mapped[str | None] = mapped_column(Text, info=_i("Altre particelle (fg/part; ...)"))
     id_bene_mef: Mapped[str | None] = mapped_column(String(50), info=_i("ID bene MEF"))
+    codice_mef: Mapped[str | None] = mapped_column(String(40), info=_i("Codice censimento MEF", **_SISTEMA))  # 0032
     data_dismissione: Mapped[date | None] = mapped_column(Date, info=_i("Data di dismissione"))
 
 
@@ -225,6 +226,7 @@ class CatastoUnita(_Comuni, Base):
     intestata_ente: Mapped[bool | None] = mapped_column(Boolean, info=_i("Intestata all'ente"))
     soppressa: Mapped[bool] = mapped_column(Boolean, default=False, info=_i("Soppressa / non più in visura"))
     fonte: Mapped[str | None] = mapped_column(String(20), info=_i("Fonte", **_SISTEMA))  # visura_pdf, visura_api, manuale, nocobase
+    codice_mef: Mapped[str | None] = mapped_column(String(40), info=_i("Codice censimento MEF", **_SISTEMA))  # 0032
     visura_id: Mapped[int | None] = mapped_column(
         ForeignKey("visure.id", ondelete="SET NULL"), info=_i("Visura", tipo="rif", rif="visure", sola_lettura=True)
     )

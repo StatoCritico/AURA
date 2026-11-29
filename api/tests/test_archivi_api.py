@@ -169,30 +169,17 @@ class ArchiviApi(unittest.TestCase):
 
         stato = c.get(f"{P}/mef", base_url=ENTE).get_json()
         self.assertEqual(stato["anni"][0]["righe"], 3)
-        self.assertFalse(stato["tabelle"]["sedi"]["esiste"])
-        # tabelle del patrimonio non ancora create
-        r = c.post(f"{P}/mef/sedi", base_url=ENTE)
-        self.assertEqual(r.status_code, 409)
-        self.assertIn("0030", r.get_json()["detail"])
-
-        # tabelle del patrimonio con colonne proprie (nomi diversi: denominazione, latitudine, mappale, sub)
-        async def crea(db):
-            await db.execute(text("CREATE TABLE sedi (id CHAR(36) PRIMARY KEY, ente_id CHAR(36), codice VARCHAR(40), "
-                                  "denominazione VARCHAR(255), comune VARCHAR(100), indirizzo VARCHAR(300), "
-                                  "latitudine DOUBLE, longitudine DOUBLE, note TEXT)"))
-            await db.execute(text("CREATE TABLE catasto_unita (id CHAR(36) PRIMARY KEY, ente_id CHAR(36), "
-                                  "sede_id CHAR(36), codice_mef VARCHAR(40), foglio VARCHAR(10), mappale VARCHAR(20),"
-                                  " sub VARCHAR(10), comune_catastale VARCHAR(4), catasto CHAR(1))"))
-
-        self._db(crea)
         stato = c.get(f"{P}/mef", base_url=ENTE).get_json()["tabelle"]
+        # tabelle reali del Patrimonio (0030-0032)
         self.assertEqual(stato["sedi"]["colonne_usate"]["nome"], "denominazione")
+        self.assertEqual(stato["sedi"]["colonne_usate"]["tipologia_sede"], "tipologia")
+        self.assertEqual(stato["catasto_unita"]["colonne_usate"]["codice_mef"], "codice_mef")
         self.assertIn("provincia", stato["sedi"]["colonne_mancanti"])
 
         r = c.post(f"{P}/mef/sedi", base_url=ENTE)
         self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
         esito = r.get_json()
-        self.assertEqual((esito["inserite"], esito["chiave"]), (3, "codice"))
+        self.assertEqual((esito["inserite"], esito["chiave"]), (3, "codice_mef"))
         self.assertEqual(c.post(f"{P}/mef/sedi", base_url=ENTE).get_json()["gia_presenti"], 3)  # niente doppioni
 
         r = c.post(f"{P}/mef/catasto", base_url=ENTE, json={"anno": 2023})
@@ -200,8 +187,11 @@ class ArchiviApi(unittest.TestCase):
         self.assertEqual(r.get_json()["inserite"], 4)  # bene 101 graffato: due unità
 
         async def leggi(db):
-            sedi = (await db.execute(text("SELECT id, codice, denominazione, latitudine FROM sedi"))).all()
-            unita = (await db.execute(text("SELECT codice_mef, sede_id, foglio, mappale, sub, catasto, ente_id "
+            sedi = (await db.execute(text("SELECT s.id, s.codice_mef AS codice, s.denominazione, s.lat AS latitudine, "
+                                          "s.tipologia, c.nome AS comune FROM sedi s LEFT JOIN comuni c "
+                                          "ON c.id = s.comune_id"))).all()
+            unita = (await db.execute(text("SELECT codice_mef, sede_id, foglio, particella AS mappale, "
+                                           "subalterno AS sub, catasto, ente_id "
                                            "FROM catasto_unita ORDER BY codice_mef"))).all()
             return sedi, unita
 
@@ -212,7 +202,9 @@ class ArchiviApi(unittest.TestCase):
         u = {x.codice_mef: x for x in unita}
         self.assertEqual((u["101-2"].foglio, u["101-2"].mappale, u["101-2"].sub), ("149", "387", "12"))
         self.assertEqual(u["101-1"].sede_id, ospedale.id)
-        self.assertEqual((u["102-1"].catasto, u["102-1"].sub), ("T", None))
+        self.assertEqual((u["102-1"].catasto, u["102-1"].sub), ("T", ""))
+        self.assertTrue(all(x.comune for x in sedi))  # comuni creati e collegati
+        self.assertEqual(ospedale.tipologia, "immobile")
         self.assertTrue(all(x.ente_id == self.ente_id for x in unita))
 
         tipi = [x["tipo"] for x in c.get(f"{P}/lavori", base_url=ENTE).get_json()]
@@ -225,7 +217,7 @@ class ArchiviApi(unittest.TestCase):
                    data={"file": (io.BytesIO(b"a;b\n1;2\n"), "x.csv")})
         self.assertEqual(r.status_code, 422)
         u = self._client("utente")
-        self.assertEqual(u.get(f"{P}/fonti", base_url=ENTE).status_code, 403)
+        self.assertEqual(u.get(f"{P}/fonti", base_url=ENTE).status_code, 200)  # senza gruppo: "mostra"
         self.assertEqual(u.post(f"{P}/mef/scarica", base_url=ENTE, json={}).status_code, 403)
         r = c.post(f"{P}/mef/scarica", base_url=ENTE, json={})
         self.assertEqual(r.status_code, 202)

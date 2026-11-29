@@ -124,14 +124,15 @@ _C_CONTRATTI = {
     "tipo": ("tipo_percorso", "chiave_percorso", "tipo", "tipologia", "tipo_affidamento", "tipo_procedura", "categoria"),
     "cartella": ("percorso_cartella", "percorso", "cartella", "nome_cartella", "cartella_archivio"),
     "codice_id": ("codice_id", "codice_appalti_id", "codice_appalto_id"),
-    "data": ("data_stipula", "data_contratto", "data_inizio", "data_affidamento", "data"),
+    "data": ("data_nascita", "data_stipula", "data_contratto", "data_inizio", "data_affidamento", "data"),
     "operatore": ("operatore_economico", "contraente", "fornitore", "ditta", "impresa"),
 }  # fmt: skip
 _C_CODICI = {
-    "nome": ("ccnn", "codice", "nome", "sigla", "denominazione"),
-    "descrizione": ("descrizione", "titolo", "estremi"),
-    "dal": ("vigente_dal", "data_inizio_vigenza", "inizio_vigenza", "data_inizio", "valido_dal", "dal", "data_vigenza"),
-    "al": ("vigente_al", "data_fine_vigenza", "fine_vigenza", "data_fine", "valido_al", "al"),
+    "nome": ("denominazione", "nome", "sigla", "ccnn", "codice"),
+    "ccnn": ("ccnn",),
+    "descrizione": ("riferimento_normativo", "descrizione", "titolo", "estremi"),
+    "dal": ("vigenza_inizio", "vigente_dal", "data_inizio_vigenza", "inizio_vigenza", "data_inizio", "valido_dal", "dal", "data_vigenza"),
+    "al": ("vigenza_fine", "vigente_al", "data_fine_vigenza", "fine_vigenza", "data_fine", "valido_al", "al"),
 }  # fmt: skip
 
 # Codici dei contratti pubblici se la tabella codici_appalti non c'è ancora (date di efficacia).
@@ -182,12 +183,42 @@ def _contratto_out(c: dict) -> dict:
     return {**c, "etichetta": etichetta, "data": (d := _data(c.get("data"))) and d.isoformat()}
 
 
+# famiglia del tipo di contratto (area Contratti, tipi_contratto.macro) -> chiave del percorso
+MACRO_PERCORSO = {
+    "affidamento": "affidamenti_diretti",
+    "accordo_quadro": "accordi_quadro",
+    "contratto_applicativo": "accordi_quadro",
+    "gara": "gare",
+}
+
+
+async def _macro_tipi(db: AsyncSession) -> dict[str, str]:
+    colonne = await _colonne(db, "tipi_contratto")
+    if "macro" not in colonne:
+        return {}
+    righe = (await db.execute(text("SELECT id, macro FROM tipi_contratto"))).all()
+    return {str(r[0]): r[1] for r in righe}
+
+
+async def _leggi_contratti(db: AsyncSession, colonne: list[str], ente_id: str,
+                           dove: str = "", parametri: dict | None = None) -> list[dict]:  # fmt: skip
+    righe = await _righe(db, "contratti", colonne, ente_id, dove, parametri)
+    macro = await _macro_tipi(db) if "tipo_id" in colonne else {}
+    elenco = []
+    for r in righe:
+        c = _mappa(r, colonne, _C_CONTRATTI)
+        if c.get("tipo") is None and r.get("tipo_id") is not None:
+            c["tipo"] = MACRO_PERCORSO.get(macro.get(str(r["tipo_id"]), ""))
+        elenco.append(_contratto_out(c))
+    return elenco
+
+
 async def contratti(db: AsyncSession, ente_id: str, q: str | None = None) -> list[dict] | None:
     """Contratti per il filtro e la scelta in "Nuovo atto"; None se la tabella non c'è."""
     colonne = await _colonne(db, "contratti")
     if not colonne or "id" not in colonne:
         return None
-    elenco = [_contratto_out(_mappa(r, colonne, _C_CONTRATTI)) for r in await _righe(db, "contratti", colonne, ente_id)]
+    elenco = await _leggi_contratti(db, colonne, ente_id)
     if q:
         q = q.lower()
         elenco = [c for c in elenco if q in " ".join(str(v) for v in c.values() if v).lower()]
@@ -198,14 +229,15 @@ async def contratto(db: AsyncSession, ente_id: str, contratto_id: str) -> dict |
     colonne = await _colonne(db, "contratti")
     if not colonne or "id" not in colonne:
         return None
-    righe = await _righe(db, "contratti", colonne, ente_id, "id = :id", {"id": contratto_id})
-    return _contratto_out(_mappa(righe[0], colonne, _C_CONTRATTI)) if righe else None
+    righe = await _leggi_contratti(db, colonne, ente_id, "id = :id", {"id": contratto_id})
+    return righe[0] if righe else None
 
 
 def _codice_out(c: dict) -> dict:
     return {
         "id": str(c["id"]),
         "nome": c.get("nome") or str(c["id"]),
+        "ccnn": c.get("ccnn"),
         "descrizione": c.get("descrizione"),
         "dal": (d := _data(c.get("dal"))) and d.isoformat(),
         "al": (a := _data(c.get("al"))) and a.isoformat(),
@@ -259,21 +291,17 @@ def _modulo_percorsi():
     return percorsi
 
 
-async def percorso(db: AsyncSession, chiave: str) -> Path | None:
-    """Cartella configurata per la chiave (common/percorsi.py se c'è, sincrona o asincrona,
-    con o senza sessione), altrimenti <AURA_ARCHIVIO_CONTRATTI>/<nome predefinito>."""
+async def percorso(db: AsyncSession, chiave: str, ente_id: str | None = None) -> Path | None:
+    """Cartella configurata per la chiave (common/percorsi.py: Archivi -> Percorsi dell'ente),
+    altrimenti <AURA_ARCHIVIO_CONTRATTI>/<nome predefinito>."""
     modulo = _modulo_percorsi()
-    funzione = getattr(modulo, "percorso", None) if modulo else None
-    if funzione is not None:
+    if modulo is not None and hasattr(modulo, "percorso_ente"):
         try:
-            n = len(_inspect.signature(funzione).parameters)
-            valore = funzione(db, chiave) if n >= 2 else funzione(chiave)
-            if _inspect.isawaitable(valore):
-                valore = await valore
+            if ente_id:
+                return await modulo.percorso_ente(db, ente_id, chiave)
+            return modulo.percorso(chiave)
         except (KeyError, LookupError, ValueError):
-            valore = None
-        if valore:
-            return Path(valore)
+            return None
     radice = radice_contratti()
     nome = PERCORSI_PREDEFINITI.get(chiave)
     return radice / nome if radice is not None and nome else None
@@ -284,26 +312,29 @@ def _chiavi_percorsi() -> dict[str, str]:
     for nome in ("ETICHETTE", "CHIAVI", "PERCORSI"):
         valore = getattr(modulo, nome, None) if modulo else None
         if isinstance(valore, dict) and valore:
-            return {str(k): str(v) for k, v in valore.items()}
+            return {str(k): str(v[0] if isinstance(v, (tuple, list)) else v) for k, v in valore.items()}
         if isinstance(valore, (list, tuple)) and valore:
             return {str(k): PERCORSI_PREDEFINITI.get(str(k), str(k)) for k in valore}
     return dict(PERCORSI_PREDEFINITI)
 
 
-async def percorsi_configurati(db: AsyncSession) -> list[dict]:
+async def percorsi_configurati(db: AsyncSession, ente_id: str | None = None) -> list[dict]:
     risultato = []
     for chiave, etichetta in _chiavi_percorsi().items():
-        p = await percorso(db, chiave)
+        p = await percorso(db, chiave, ente_id)
         if p is not None:
             risultato.append({"chiave": chiave, "etichetta": etichetta, "percorso": str(p), "esiste": p.is_dir()})
     return risultato
 
 
-async def radici_consentite(db: AsyncSession) -> list[Path]:
+async def radici_consentite(db: AsyncSession, ente_id: str | None = None) -> list[Path]:
     """Cartelle sotto cui l'API può scrivere gli atti."""
-    radici = [Path(p["percorso"]) for p in await percorsi_configurati(db)]
+    radici = [Path(p["percorso"]) for p in await percorsi_configurati(db, ente_id)]
     if (r := radice_contratti()) is not None:
         radici.append(r)
+    modulo = _modulo_percorsi()
+    if modulo is not None and hasattr(modulo, "radice"):
+        radici.append(Path(modulo.radice()))
     return radici
 
 
@@ -334,13 +365,13 @@ def dentro(cartella: Path, radici: list[Path]) -> bool:
     return any(pieno == r.resolve() or r.resolve() in pieno.parents for r in radici)
 
 
-async def cartella_contratto(db: AsyncSession, c: dict) -> Path | None:
+async def cartella_contratto(db: AsyncSession, c: dict, ente_id: str | None = None) -> Path | None:
     """Cartella del contratto: assoluta se il contratto la indica così, altrimenti sotto il
     percorso del suo tipo (o la radice CONTRATTI); None se il contratto non ne ha."""
     cartella = (c.get("cartella") or "").strip() if isinstance(c.get("cartella"), str) else None
     if cartella and Path(cartella).is_absolute():
         return Path(cartella)
-    base = await percorso(db, str(c["tipo"])) if c.get("tipo") else None
+    base = await percorso(db, str(c["tipo"]), ente_id) if c.get("tipo") else None
     base = base or radice_contratti()
     if base is None or not cartella:
         return None

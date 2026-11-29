@@ -3,9 +3,8 @@ gli altri), contratti e codici letti dalle tabelle dell'area Contratti, codice v
 "I miei atti" con filtro per contratto, atto libero con cartella scelta, salvataggio del
 documento in <cartella del contratto>/<sottocartella della fase>.
 
-Database SQLite temporaneo con il pacchetto standard e il pacchetto AURA importati; le
-tabelle contratti e codici_appalti sono create qui come le crea l'area Contratti (nomi delle
-colonne ipotizzati, vedi DOMANDE_atti.md).
+Database SQLite temporaneo con il pacchetto standard e il pacchetto AURA importati; contratti
+e codici_appalti sono quelli dell'area Contratti (common/contratti/modelli.py).
     cd api/tests && python test_atti_aura_api.py
 """
 
@@ -30,6 +29,7 @@ from common import atti_aura as aa  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, Modulo, Ruolo, User  # noqa: E402
 from common.pacchetti import da_cartella, importa, leggi_pacchetto  # noqa: E402
+from common.contratti.modelli import CodiceAppalti, Contratto, TipoContratto  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
 
@@ -41,7 +41,7 @@ class AttiAuraApi(unittest.TestCase):
 
         cls.cartella = tempfile.TemporaryDirectory()
         cls.archivio = Path(cls.cartella.name) / "CONTRATTI"
-        (cls.archivio / "Affidamenti diretti" / "2026-001 Tetto").mkdir(parents=True)
+        (cls.archivio / "AFFIDAMENTI_DIRETTI" / "2026-001 Tetto").mkdir(parents=True)
         os.environ["AURA_ARCHIVIO_CONTRATTI"] = str(cls.archivio)
         url = f"sqlite+aiosqlite:///{cls.cartella.name}/prova.db"
 
@@ -49,12 +49,6 @@ class AttiAuraApi(unittest.TestCase):
             motore = create_async_engine(url)
             async with motore.begin() as c:
                 await c.run_sync(Base.metadata.create_all)
-                await c.execute(text(
-                    "CREATE TABLE contratti (id VARCHAR(36) PRIMARY KEY, ente_id VARCHAR(36), numero VARCHAR(50), "
-                    "oggetto TEXT, cig VARCHAR(10), tipo VARCHAR(50), percorso VARCHAR(500), data_stipula DATE)"))
-                await c.execute(text(
-                    "CREATE TABLE codici_appalti (id VARCHAR(36) PRIMARY KEY, ccnn VARCHAR(50), descrizione TEXT, "
-                    "vigente_dal DATE, vigente_al DATE)"))  # fmt: skip
             async with AsyncSession(motore) as db:
                 ente = Ente(codice="ausl", nome="AUSL", moduli_json=list(Modulo.TUTTI), dati_json={})
                 db.add(ente)
@@ -69,15 +63,24 @@ class AttiAuraApi(unittest.TestCase):
                 ])  # fmt: skip
                 await importa(db, ente.id, leggi_pacchetto(da_cartella(RADICE / "pacchetto")))
                 await importa(db, ente.id, leggi_pacchetto(da_cartella(RADICE / "pacchetto" / "aura")))
-                await db.execute(text(
-                    "INSERT INTO contratti VALUES "
-                    "('c1', :e, '2026-001', 'Rifacimento copertura padiglione A', 'B123456789', 'affidamenti_diretti', '2026-001 Tetto', '2026-03-01'),"
-                    "('c2', :e, '2026-002', 'Manutenzione impianti', NULL, 'gare', NULL, '2026-04-01'),"
-                    "('cx', 'altro-ente', '9999', 'Di un altro ente', NULL, 'gare', 'x', NULL)"), {"e": ente.id})
-                await db.execute(text(
-                    "INSERT INTO codici_appalti VALUES "
-                    "('k50', 'D.Lgs. 50/2016', 'Codice 2016', '2016-04-19', '2023-06-30'),"
-                    "('k36', 'D.Lgs. 36/2023', 'Codice 2023', '2023-07-01', NULL)"))  # fmt: skip
+                db.add_all([
+                    TipoContratto(id=1, codice="AFF_DIRETTO", nome="Affidamento diretto", macro="affidamento", ordine=1),
+                    TipoContratto(id=2, codice="AQ", nome="Accordo quadro", macro="accordo_quadro", ordine=2),
+                    CodiceAppalti(id=50, ccnn="CC01", denominazione="D.Lgs. 50/2016",
+                                  vigenza_inizio=date(2016, 4, 19), vigenza_fine=date(2023, 6, 30)),
+                    CodiceAppalti(id=36, ccnn="CC05", denominazione="D.Lgs. 36/2023", vigenza_inizio=date(2023, 7, 1)),
+                ])
+                await db.flush()
+                db.add_all([
+                    Contratto(id="c1", ente_id=ente.id, tipo_id=1, numero="2026-001", oggetto="Rifacimento copertura padiglione A",
+                              cig="B123456789", cartella="2026-001 Tetto", data_stipula=date(2026, 3, 1)),
+                    Contratto(id="c2", ente_id=ente.id, tipo_id=2, numero="2026-002", oggetto="Manutenzione impianti",
+                              data_stipula=date(2026, 4, 1)),
+                ])
+                altro = Ente(codice="altro", nome="Altro", moduli_json=[], dati_json={})
+                db.add(altro)
+                await db.flush()
+                db.add(Contratto(id="cx", ente_id=altro.id, tipo_id=2, numero="9999", oggetto="Di un altro ente", cartella="x"))
                 await db.commit()
             await motore.dispose()
 
@@ -147,8 +150,8 @@ class AttiAuraApi(unittest.TestCase):
         self.assertEqual(self._ok(c.get("/api/v1/atti/contratti?q=copertura"))["contratti"][0]["id"], "c1")
         codici = self._ok(c.get("/api/v1/atti/codici"))
         self.assertTrue(codici["da_tabella"])
-        self.assertEqual(codici["vigente_id"], "k36")
-        self.assertEqual(self._ok(c.get("/api/v1/atti/codici?data=2020-05-01"))["vigente_id"], "k50")
+        self.assertEqual(codici["vigente_id"], "36")
+        self.assertEqual(self._ok(c.get("/api/v1/atti/codici?data=2020-05-01"))["vigente_id"], "50")
 
     def test_percorsi_e_destinazione(self):
         c = self._client("tecnico")
@@ -156,7 +159,7 @@ class AttiAuraApi(unittest.TestCase):
         self.assertTrue(percorsi["affidamenti_diretti"]["esiste"])
         fase = self._fase(c, "05")
         d = self._ok(c.get(f"/api/v1/atti/destinazione?contratto_id=c1&fase_id={fase['id']}"))
-        self.assertEqual(d["percorso"], str(self.archivio / "Affidamenti diretti" / "2026-001 Tetto" / "05 Affidamento"))
+        self.assertEqual(d["percorso"], str(self.archivio / "AFFIDAMENTI_DIRETTI" / "2026-001 Tetto" / "05 Affidamento"))
         d = self._ok(c.get("/api/v1/atti/destinazione?contratto_id=c2"))
         self.assertIsNone(d["percorso"])
         self.assertIn("cartella", d["motivo"])
@@ -172,7 +175,7 @@ class AttiAuraApi(unittest.TestCase):
         b = self._ok(c.post("/api/v1/bozze", json={"modello_id": modello["id"], "contratto_id": "c1",
                                                    "fase_id": fase["id"]}), 201)  # fmt: skip
         self.assertEqual(b["contratto_id"], "c1")
-        self.assertEqual(b["codice_id"], "k36")  # vigente oggi
+        self.assertEqual(b["codice_id"], "36")  # vigente oggi
         self.assertEqual(b["codice"], "D.Lgs. 36/2023")
         self.assertEqual(b["fase"]["codice"], "05")
         self.assertTrue(b["percorso_salvataggio"].endswith("05 Affidamento"))
@@ -186,7 +189,7 @@ class AttiAuraApi(unittest.TestCase):
         r2 = self._ok(c.post(f"/api/v1/bozze/{b['id']}/archivia", json={"formato": "odt"}))
         self.assertTrue(Path(r1["file"]).is_file())
         self.assertNotEqual(r1["file"], r2["file"])
-        self.assertEqual(Path(r1["file"]).parent, self.archivio / "Affidamenti diretti" / "2026-001 Tetto" / "05 Affidamento")
+        self.assertEqual(Path(r1["file"]).parent, self.archivio / "AFFIDAMENTI_DIRETTI" / "2026-001 Tetto" / "05 Affidamento")
         self.assertEqual(self._ok(c.get(f"/api/v1/bozze/{b['id']}"))["ultimo_file"], r2["file"])
 
     def test_atto_libero_e_codice_alla_data(self):
@@ -196,13 +199,13 @@ class AttiAuraApi(unittest.TestCase):
             "modello_id": modello["id"], "data_atto": "2022-01-10",
             "cartella": {"chiave": "gare", "sottocartella": "Varie/Nomine"}}), 201)  # fmt: skip
         self.assertIsNone(b["contratto_id"])
-        self.assertEqual(b["codice_id"], "k50")  # vigente alla data dell'atto
-        self.assertEqual(b["percorso_salvataggio"], str(self.archivio / "Gare" / "Varie" / "Nomine"))
+        self.assertEqual(b["codice_id"], "50")  # vigente alla data dell'atto
+        self.assertEqual(b["percorso_salvataggio"], str(self.archivio / "GARE" / "Varie" / "Nomine"))
         self.assertIn(b["id"], [x["id"] for x in self._ok(c.get("/api/v1/bozze?contratto_id=libero"))])
         # cambio di collocazione: contratto e fase
         fase = self._fase(c, "02")
         b2 = self._ok(c.put(f"/api/v1/bozze/{b['id']}/collocazione",
-                            json={"contratto_id": "c1", "fase_id": fase["id"], "codice_id": "k36"}))  # fmt: skip
+                            json={"contratto_id": "c1", "fase_id": fase["id"], "codice_id": "36"}))  # fmt: skip
         self.assertTrue(b2["percorso_salvataggio"].endswith("2026-001 Tetto/02 Nomine"))
         # atto libero senza cartella: si crea, ma non si salva
         b3 = self._ok(c.post("/api/v1/bozze", json={"modello_id": modello["id"]}), 201)

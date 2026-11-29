@@ -219,9 +219,11 @@ COLONNE_SEDI = {
     "civico": ("numero civico", ("civico", "numero_civico")),
     "lat": ("latitudine (punto del MEF affidabile, media)", ("lat", "latitudine")),
     "lon": ("longitudine", ("lon", "lng", "longitudine")),
-    "tipologia": ("tipologia del compendio o del bene", ("tipologia", "tipo", "categoria")),
-    "superficie_mq": ("superficie dei fabbricati dichiarata (m²)", ("superficie_mq", "superficie")),
-    "cubatura_mc": ("cubatura dichiarata (m³)", ("cubatura_mc", "volume_mc", "cubatura")),
+    # testo del MEF: nella tabella AURA va in «utilizzo»; «tipologia» AURA è immobile/terreno (sotto)
+    "tipologia": ("tipologia del compendio o del bene (MEF)", ("tipologia_mef", "utilizzo", "tipo", "categoria")),
+    "tipologia_sede": ("immobile o terreno (tipologia della sede AURA)", ("tipologia",)),
+    "superficie_mq": ("superficie dei fabbricati dichiarata (m²)", ("superficie_mq", "superficie_lorda", "superficie")),
+    "cubatura_mc": ("cubatura dichiarata (m³)", ("cubatura_mc", "volume_mc", "volume", "cubatura")),
     "n_beni": ("righe del censimento nella sede", ("n_beni", "numero_beni")),
     "fonte": ("«MEF <anno>»", ("fonte", "origine")),
 }
@@ -242,9 +244,10 @@ COLONNE_UNITA = {
     "subalterno": ("subalterno", ("subalterno", "sub")),
     "identificativo": ("identificativo catastale MEF completo", ("identificativo", "id_catastale",
                                                                   "identificativo_catastale")),
-    "tipologia": ("tipologia del bene (MEF)", ("tipologia", "categoria", "tipo")),
+    # NB: non «categoria», che in AURA è la categoria catastale (A/10, B/2...)
+    "tipologia": ("tipologia del bene (MEF)", ("tipologia", "tipo")),
     "superficie_mq": ("superficie dichiarata (solo sul primo identificativo)", ("superficie_mq", "superficie")),
-    "titolo": ("Proprietà o titolo di detenzione", ("titolo", "titolo_possesso", "diritto")),
+    "titolo": ("Proprietà o titolo di detenzione", ("titolo", "titolo_possesso", "titolarita", "diritto")),
     "quota": ("quota di proprietà (%)", ("quota", "quota_proprieta")),
     "indirizzo": ("indirizzo del bene", ("indirizzo",)),
     "lat": ("latitudine del punto MEF", ("lat", "latitudine")),
@@ -301,6 +304,7 @@ def sedi_da_mef(righe: list[dict[str, Any]], anno: int = ANNO_PREDEFINITO) -> li
             "lat": round(sum(p[0] for p in punti) / len(punti), 7) if punti else None,
             "lon": round(sum(p[1] for p in punti) / len(punti), 7) if punti else None,
             "tipologia": primo.get("tipologia_compendio") or primo.get("tipologia"),
+            "tipologia_sede": "immobile" if fabbricati else "terreno",
             "superficie_mq": sum(b.get("superficie_mq") or 0 for b in fabbricati) or None,
             "cubatura_mc": sum(b.get("cubatura_mc") or 0 for b in fabbricati) or None,
             "n_beni": len(beni),
@@ -454,8 +458,11 @@ async def scrivi_adattando(conn, tabella: str, righe: list[dict[str, Any]],
         if id_testuale and col_id["name"] not in valori:
             valori[col_id["name"]] = str(uuid.uuid4())
         for colonna, tabella_id in collegamenti.items():
+            # {codice: id} usa `sede_codice_mef`; (campo, {valore: id}) usa il campo indicato
+            campo, ids = tabella_id if isinstance(tabella_id, tuple) else ("sede_codice_mef", tabella_id)
             if colonna.lower() in per_nome:
-                valori[per_nome[colonna.lower()]["name"]] = tabella_id.get(str(r.get("sede_codice_mef")))
+                valori[per_nome[colonna.lower()]["name"]] = ids.get(_norma(r.get(campo)) if campo != "sede_codice_mef"
+                                                                    else str(r.get(campo)))
         da_inserire.append(valori)
     if da_inserire:
         campi = sorted({k for v in da_inserire for k in v})
@@ -465,6 +472,10 @@ async def scrivi_adattando(conn, tabella: str, righe: list[dict[str, Any]],
         await conn.execute(sql, [{_segnaposto(c): v.get(c) for c in campi} for v in da_inserire])
     esito.inserite = len(da_inserire)
     return esito
+
+
+def _norma(valore: Any) -> str:
+    return re.sub(r"\s+", " ", str(valore or "")).strip().upper()
 
 
 def _segnaposto(colonna: str) -> str:

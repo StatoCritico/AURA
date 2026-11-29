@@ -43,10 +43,12 @@ configMapGenerator:
       - sql/0021_percorsi_aura.sql
       - sql/0030_patrimonio.sql
       - sql/0031_catasto_visure.sql
+      - sql/0032_patrimonio_codice_mef.sql
       - sql/0040_archivi_aggiornamenti.sql
       - sql/0041_censimento_mef.sql
       - sql/0050_contratti_riferimenti.sql
       - sql/0051_contratti_operatori.sql
+      - sql/0052_contratti_cartella.sql
       - sql/0060_fasi.sql
       - sql/0061_atti_contratto_fase.sql
     options:

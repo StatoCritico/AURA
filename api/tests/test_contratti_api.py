@@ -80,6 +80,10 @@ class ContrattiApi(unittest.TestCase):
                     ClassificazioneIntervento(id=1, codice="MS", nome="Manutenzione straordinaria"),
                 ])  # fmt: skip
                 await db.commit()
+            async with AsyncSession(motore) as db:
+                from aiuti_gruppi import abilita_tecnici
+
+                await abilita_tecnici(db, ('contratti',))
             await motore.dispose()
 
         asyncio.run(dati())

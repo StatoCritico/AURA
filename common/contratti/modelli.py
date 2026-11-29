@@ -150,6 +150,8 @@ class Contratto(Base):
     data_fine: Mapped[date | None] = mapped_column(Date)
     stato: Mapped[str | None] = mapped_column(String(30))
     note: Mapped[str | None] = mapped_column(Text)
+    # cartella nell'archivio CONTRATTI, relativa al percorso della famiglia o assoluta (0052)
+    cartella: Mapped[str | None] = mapped_column(String(500))
     nocobase_id: Mapped[str | None] = mapped_column(String(64))
     dati_extra: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
