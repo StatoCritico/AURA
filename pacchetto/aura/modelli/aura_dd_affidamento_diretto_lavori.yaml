@@ -1,0 +1,387 @@
+# AURA - Modello: determinazione a contrarre e affidamento diretto di lavori (provvedimento
+# unico, art. 17, comma 2, e art. 50, comma 1, lett. a), D.Lgs. 36/2023), per l'Ufficio
+# tecnico di un'Azienda USL.
+#
+# Deriva da pacchetto/modelli/determina_affidamento_lavori.yaml (Atti PA, enti locali) con le
+# differenze proprie di un'azienda sanitaria:
+#   - adotta il Direttore della U.O. (o il dirigente delegato) in forza dell'atto aziendale e
+#     delle deliberazioni del Direttore Generale, non il dirigente ex art. 107 TUEL;
+#   - contabilità economico-patrimoniale (D.Lgs. 118/2011, Titolo II): la spesa si imputa al
+#     conto del bilancio economico preventivo o al piano degli investimenti, non a capitoli e
+#     impegni ex art. 183 TUEL; niente visto di regolarità contabile del TUEL;
+#   - piattaforma regionale SATER (Intercent-ER) o MePA;
+#   - trasmissione al Collegio Sindacale (L.R. Emilia-Romagna 9/2018, art. 18, come negli atti
+#     dell'AUSL della Romagna: da confermare dall'ufficio).
+# Riferimenti verificati sul testo vigente del D.Lgs. 36/2023 dopo il correttivo (D.Lgs.
+# 209/2024): art. 50, comma 1, lett. a) (lavori sotto 150.000 euro, anche senza consultare più
+# operatori, con esperienze pregresse idonee); art. 49, comma 6 (deroga alla rotazione sotto
+# 5.000 euro); art. 17, comma 2 (provvedimento unico); art. 11, comma 2 (CCNL indicato dalla
+# stazione appaltante); art. 15 (RUP); art. 114 (direttore dei lavori); art. 41, comma 14
+# (manodopera e sicurezza non soggette a ribasso); art. 53 (garanzie sotto soglia).
+#
+# Classificazione AURA: fase 05 Affidamento (e 06 Aggiudicazione), contratti in affidamento
+# diretto, codice D.Lgs. 36/2023; il campo codice_contratti riceve il codice scelto nell'atto.
+
+codice: AURA_DD_AFFIDAMENTO_DIRETTO_LAVORI
+versione: 1
+titolo: Determinazione a contrarre e affidamento diretto di lavori (AUSL)
+descrizione: >-
+  Provvedimento unico (art. 17, comma 2, D.Lgs. 36/2023) per lavori sotto i 150.000 euro
+  (art. 50, comma 1, lett. a)): manutenzioni e interventi nei presidi dell'Azienda, con
+  progetto, sicurezza del cantiere, direzione dei lavori e imputazione al bilancio aziendale.
+tipologia_atto: DETERMINA
+provvedimento: Determinazione del Direttore di U.O.
+organo: Direttore di U.O.
+formula_dispositivo: DETERMINA
+
+classificazione:
+  fasi: ["05", "06"]
+  tipi_contratto: [affidamenti_diretti]
+  codici: [D.Lgs. 36/2023]
+  campo_codice: codice_contratti
+
+domande:
+  - id: importo
+    testo: Importo dei lavori, al netto dell'IVA (compresi costi della manodopera e oneri per la sicurezza)
+    tipo: importo
+    blocca_se: importo >= 150000
+    messaggio_blocco: >-
+      Per lavori di importo pari o superiore a 150.000 euro l'affidamento diretto non è
+      ammesso: serve una procedura negoziata senza bando (art. 50, comma 1, lett. c) e d),
+      D.Lgs. 36/2023).
+
+  - id: piattaforma
+    testo: Su quale piattaforma di approvvigionamento digitale si affida?
+    tipo: scelta
+    opzioni:
+      sater: SATER - Intercent-ER (Emilia-Romagna)
+      mepa: MePA - Consip
+      altra: Altra piattaforma certificata
+
+  - id: rotazione
+    testo: Il principio di rotazione è rispettato?
+    tipo: scelta
+    opzioni:
+      rispettata: Sì, l'impresa non è il contraente uscente
+      deroga: No, si deroga motivatamente (art. 49, comma 4)
+      sotto_5000: Non si applica (importo inferiore a 5.000 euro, art. 49, comma 6)
+    vincolo: rotazione == "sotto_5000" implica importo < 5000
+
+  - id: cup
+    testo: L'intervento ha un CUP?
+    tipo: si_no
+    aiuto: Obbligatorio per i progetti di investimento pubblico (art. 11 L. 3/2003), di norma per le manutenzioni straordinarie.
+
+  - id: piu_imprese
+    testo: Nel cantiere è prevista la presenza di più imprese esecutrici, anche non contemporanea?
+    tipo: si_no
+    aiuto: In tal caso si designano i coordinatori per la sicurezza e si redige il PSC (artt. 90 e 100 D.Lgs. 81/2008).
+
+  - id: garanzia
+    testo: Si richiede la garanzia definitiva?
+    tipo: si_no
+    aiuto: Negli affidamenti diretti la stazione appaltante può non richiederla in casi motivati (art. 53, comma 4, D.Lgs. 36/2023).
+
+  - id: investimento
+    testo: Come è finanziata la spesa?
+    tipo: scelta
+    opzioni:
+      bilancio: Bilancio economico preventivo (costo d'esercizio, es. manutenzione ordinaria)
+      investimenti: Piano degli investimenti (manutenzione straordinaria o opera)
+
+derivati:
+  contributo_anac: importo >= 40000
+  descrizione_piattaforma:
+    - {se: piattaforma == "sater", valore: "la piattaforma SATER dell'Agenzia regionale Intercent-ER"}
+    - {se: piattaforma == "mepa", valore: "il Mercato elettronico della pubblica amministrazione (MePA) di Consip"}
+    - {valore: "la piattaforma di approvvigionamento digitale certificata indicata"}
+
+campi:
+  ente: {etichetta: Azienda, tipo: testo, fonte: ente}
+  unita_operativa: {etichetta: Unità operativa, tipo: testo, fonte: profilo, aiuto: "Es. Attività Tecniche Rimini."}
+  numero_atto: {etichetta: Numero della determinazione, tipo: testo, fonte: sistema, obbligatorio: false}
+  data_atto: {etichetta: Data della determinazione, tipo: data, fonte: sistema, obbligatorio: false}
+  codice_contratti: {etichetta: Codice dei contratti pubblici applicato, tipo: testo, predefinito: "D.Lgs. 36/2023",
+                     aiuto: "Compilato dal codice scelto in Nuovo atto (vigente alla data dell'atto)."}
+  delibera_assetto:
+    etichetta: Deliberazione del Direttore Generale sull'assetto organizzativo (numero e data)
+    tipo: testo
+    fonte: ente
+    aiuto: Atto che istituisce l'Area e la U.O. e ne definisce le competenze.
+  delibera_incarico:
+    etichetta: Deliberazione di conferimento dell'incarico di direzione della U.O. (numero e data)
+    tipo: testo
+    fonte: profilo
+  delibera_atti:
+    etichetta: Deliberazione sulle tipologie di atti e sulle competenze dei dirigenti (numero e data)
+    tipo: testo
+    fonte: ente
+  regolamento_sotto_soglia:
+    etichetta: Regolamento aziendale per gli affidamenti sotto soglia (estremi della deliberazione)
+    tipo: testo
+    fonte: ente
+    obbligatorio: false
+  cig: {etichetta: CIG, tipo: cig}
+  cup: {etichetta: CUP, tipo: cup}
+  descrizione_lavori: {etichetta: Descrizione dei lavori, tipo: testo,
+                       aiuto: "Es. rifacimento dell'impermeabilizzazione della copertura del padiglione A."}
+  presidio: {etichetta: Presidio o struttura, tipo: testo, aiuto: "Es. Ospedale Infermi di Rimini."}
+  esigenza: {etichetta: Perché i lavori sono necessari, tipo: testo_lungo,
+             aiuto: "Presupposto di fatto (stato dei luoghi, sicurezza, continuità dei servizi sanitari, adeguamento normativo)."}
+  progetto_estremi: {etichetta: Progetto o perizia dei lavori (redattore ed estremi di approvazione), tipo: testo}
+  importo_lavori_ribasso: {etichetta: "Lavori soggetti a ribasso (euro)", tipo: importo}
+  costo_manodopera: {etichetta: "Costi della manodopera (euro)", tipo: importo}
+  oneri_sicurezza: {etichetta: "Oneri per la sicurezza non soggetti a ribasso (euro)", tipo: importo}
+  nome_piattaforma: {etichetta: Nome della piattaforma certificata, tipo: testo}
+  numero_procedura: {etichetta: Numero della procedura sulla piattaforma, tipo: testo, obbligatorio: false}
+  operatore_economico: {etichetta: Impresa affidataria, tipo: testo}
+  operatore_cf_piva: {etichetta: Codice fiscale o partita IVA dell'impresa, tipo: codice_fiscale_piva}
+  importo_offerta: {etichetta: "Importo contrattuale (euro, IVA esclusa)", tipo: importo, predefinito: "{{importo}}"}
+  aliquota_iva: {etichetta: "Aliquota IVA (%)", tipo: numero, predefinito: "22"}
+  importo_iva_inclusa: {etichetta: "Importo complessivo IVA inclusa (euro)", tipo: importo}
+  esperienze_idonee: {etichetta: Esperienze pregresse idonee dell'impresa, tipo: testo_lungo}
+  motivo_deroga_rotazione: {etichetta: Motivazione della deroga alla rotazione, tipo: testo_lungo}
+  ccnl: {etichetta: "CCNL applicato (indicato dalla stazione appaltante, con codice CNEL)", tipo: testo,
+         aiuto: "Es. CCNL Edilizia Industria (F012)."}
+  termine_esecuzione: {etichetta: Tempo utile per l'esecuzione, tipo: testo, aiuto: "Es. 60 giorni naturali e consecutivi dalla consegna dei lavori."}
+  rup: {etichetta: Responsabile unico del progetto (RUP), tipo: testo, fonte: profilo}
+  direttore_lavori: {etichetta: Direttore dei lavori, tipo: testo}
+  coordinatore_esecuzione: {etichetta: Coordinatore per la sicurezza in fase di esecuzione, tipo: testo}
+  motivo_no_garanzia: {etichetta: Perché non si richiede la garanzia definitiva, tipo: testo}
+  conto_economico: {etichetta: Conto del piano dei conti aziendale, tipo: testo}
+  anno_bilancio: {etichetta: Esercizio, tipo: testo}
+  piano_investimenti: {etichetta: Piano degli investimenti (estremi e riga dell'intervento), tipo: testo}
+  contributo_anac_importo: {etichetta: "Contributo ANAC (euro)", tipo: importo}
+  strutture_esecuzione: {etichetta: Strutture a cui si trasmette l'atto per l'esecuzione, tipo: testo, obbligatorio: false,
+                         aiuto: "Es. U.O. Bilancio e Flussi Finanziari; S.S.D. Gestione Amministrativa Attività Tecniche."}
+  sezione_tar: {etichetta: Sezione del TAR competente, tipo: testo, fonte: ente, predefinito: "Emilia-Romagna - Bologna"}
+  data_adozione: {etichetta: Data di adozione, tipo: data}
+  responsabile_procedimento: {etichetta: Responsabile del procedimento, tipo: testo, fonte: profilo}
+  firmatario: {etichetta: Direttore della U.O. (o dirigente delegato), tipo: testo, fonte: profilo}
+
+fasi:
+  - numero: 1
+    titolo: Intestazione e identificazione dell'atto
+    sezioni:
+      - titolo: Intestazione
+        capoversi:
+          - id: intestazione
+            modificabile: false
+            testo: |-
+              {{ente}}
+              DETERMINAZIONE DEL DIRETTORE U.O. {{unita_operativa}}
+              n. {{numero_atto}} del {{data_atto}}
+      - titolo: Oggetto
+        oggetto: true
+        capoversi:
+          - id: oggetto_con_cup
+            se: cup
+            testo: >-
+              Determinazione a contrarre e affidamento diretto, ai sensi degli artt. 17, comma 2,
+              e 50, comma 1, lett. a), del D.Lgs. 36/2023, dei lavori di {{descrizione_lavori}}
+              presso {{presidio}} all'impresa {{operatore_economico}}. Spesa di euro
+              {{importo_offerta}} IVA esclusa. CIG {{cig}} - CUP {{cup}}.
+          - id: oggetto_senza_cup
+            se: not cup
+            testo: >-
+              Determinazione a contrarre e affidamento diretto, ai sensi degli artt. 17, comma 2,
+              e 50, comma 1, lett. a), del D.Lgs. 36/2023, dei lavori di {{descrizione_lavori}}
+              presso {{presidio}} all'impresa {{operatore_economico}}. Spesa di euro
+              {{importo_offerta}} IVA esclusa. CIG {{cig}}.
+      - titolo: Organo
+        capoversi:
+          - id: organo
+            modificabile: false
+            testo: IL DIRETTORE
+
+  - numero: 2
+    titolo: Preambolo e motivazione
+    sezioni:
+      - titolo: Competenza
+        capoversi:
+          - id: competenza_assetto
+            norme: ["urn:nir:stato:decreto.legislativo:1992-12-30;502~art3"]
+            testo: >-
+              Richiamata la deliberazione del Direttore Generale n. {{delibera_assetto}}, con la
+              quale è stato definito l'assetto organizzativo aziendale e istituita la U.O.
+              {{unita_operativa}};
+          - id: competenza_incarico
+            testo: Richiamata la deliberazione n. {{delibera_incarico}}, con la quale è stato conferito l'incarico di direzione della U.O. {{unita_operativa}};
+          - id: competenza_atti
+            testo: >-
+              Vista la deliberazione n. {{delibera_atti}}, che disciplina le tipologie degli atti
+              aziendali e le competenze dei dirigenti all'adozione dei provvedimenti;
+          - id: regolamento
+            facoltativo: true
+            testo: Visto il Regolamento aziendale per gli affidamenti di importo inferiore alle soglie europee, adottato con deliberazione n. {{regolamento_sotto_soglia}};
+
+      - titolo: Normativa
+        formula: Visti
+        riferimenti_libreria: true
+        capoversi:
+          - id: visto_codice
+            testo: il {{codice_contratti}} "Codice dei contratti pubblici" e s.m.i.;
+          - id: visto_art17
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art17"]
+            testo: >-
+              l'art. 17, commi 1 e 2, del D.Lgs. 36/2023, per cui le stazioni appaltanti, prima
+              dell'avvio delle procedure di affidamento, adottano la decisione di contrarre e, in
+              caso di affidamento diretto, l'atto individua l'oggetto, l'importo e il contraente,
+              unitamente alle ragioni della scelta, ai requisiti di carattere generale e, se
+              necessari, a quelli inerenti alla capacità economico-finanziaria e
+              tecnico-professionale;
+          - id: visto_art50
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art50"]
+            testo: >-
+              l'art. 50, comma 1, lett. a), del D.Lgs. 36/2023, che consente l'affidamento diretto
+              dei lavori di importo inferiore a 150.000 euro, anche senza consultazione di più
+              operatori economici, assicurando che siano scelti soggetti in possesso di
+              documentate esperienze pregresse idonee all'esecuzione delle prestazioni
+              contrattuali;
+          - id: visto_sicurezza
+            testo: il D.Lgs. 9 aprile 2008, n. 81 "Tutela della salute e della sicurezza nei luoghi di lavoro";
+          - id: visto_118
+            testo: il D.Lgs. 23 giugno 2011, n. 118, Titolo II, sui principi contabili del Servizio sanitario nazionale;
+
+      - titolo: Motivazione
+        capoversi:
+          - id: esigenza
+            testo: "Considerato che si rende necessario eseguire i lavori di {{descrizione_lavori}} presso {{presidio}}: {{esigenza}};"
+          - id: progetto
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art41"]
+            testo: >-
+              Visto il progetto dei lavori ({{progetto_estremi}}), che prevede lavori soggetti a
+              ribasso per euro {{importo_lavori_ribasso}}, costi della manodopera per euro
+              {{costo_manodopera}} e oneri per la sicurezza per euro {{oneri_sicurezza}}, questi
+              ultimi non soggetti a ribasso ai sensi dell'art. 41, comma 14, del D.Lgs. 36/2023;
+          - id: piattaforma
+            se: piattaforma != "altra"
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art25"]
+            testo: >-
+              Dato atto che la procedura è stata svolta tramite {{descrizione_piattaforma}}
+              (procedura n. {{numero_procedura}}), ai sensi dell'art. 25 del D.Lgs. 36/2023;
+          - id: piattaforma_altra
+            se: piattaforma == "altra"
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art25"]
+            testo: >-
+              Dato atto che la procedura è stata svolta tramite la piattaforma di
+              approvvigionamento digitale certificata {{nome_piattaforma}} (procedura n.
+              {{numero_procedura}}), ai sensi dell'art. 25 del D.Lgs. 36/2023;
+          - id: scelta_operatore
+            testo: >-
+              Dato atto che l'impresa {{operatore_economico}} (C.F./P.IVA {{operatore_cf_piva}})
+              ha offerto l'importo di euro {{importo_offerta}} IVA esclusa, ritenuto congruo, e
+              possiede documentate esperienze pregresse idonee: {{esperienze_idonee}};
+          - id: rotazione_rispettata
+            se: rotazione == "rispettata"
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art49"]
+            testo: Dato atto che è rispettato il principio di rotazione di cui all'art. 49 del D.Lgs. 36/2023, non essendo l'impresa il contraente uscente;
+          - id: rotazione_deroga
+            se: rotazione == "deroga"
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art49"]
+            testo: "Ritenuto di derogare al principio di rotazione ai sensi dell'art. 49, comma 4, del D.Lgs. 36/2023, per le seguenti ragioni: {{motivo_deroga_rotazione}};"
+          - id: rotazione_sotto_5000
+            se: rotazione == "sotto_5000"
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art49"]
+            testo: Dato atto che, trattandosi di affidamento di importo inferiore a 5.000 euro, è consentito derogare al principio di rotazione ai sensi dell'art. 49, comma 6, del D.Lgs. 36/2023;
+          - id: requisiti
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art94"]
+            testo: >-
+              Dato atto che sono state svolte con esito positivo le verifiche sul possesso dei
+              requisiti di ordine generale (artt. 94 e seguenti del D.Lgs. 36/2023) tramite il
+              Fascicolo virtuale dell'operatore economico (FVOE);
+          - id: ccnl
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art11"]
+            testo: Dato atto che, ai sensi dell'art. 11, comma 2, del D.Lgs. 36/2023, il contratto collettivo applicato, indicato dalla stazione appaltante e confermato dall'impresa, è il {{ccnl}};
+          - id: forma_contratto
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art18"]
+            testo: Dato atto che il contratto è stipulato mediante corrispondenza secondo l'uso commerciale, ai sensi dell'art. 18, comma 1, del D.Lgs. 36/2023;
+
+  - numero: 3
+    titolo: Dispositivo
+    formula: DETERMINA
+    premessa: per le motivazioni espresse in premessa, che qui si intendono integralmente richiamate,
+    numerazione: automatica
+    sezioni:
+      - titolo: Decisione
+        capoversi:
+          - id: d_affidamento
+            testo: >-
+              di affidare, ai sensi degli artt. 17, comma 2, e 50, comma 1, lett. a), del D.Lgs.
+              36/2023, i lavori di {{descrizione_lavori}} presso {{presidio}} all'impresa
+              {{operatore_economico}} (C.F./P.IVA {{operatore_cf_piva}}), per l'importo di euro
+              {{importo_offerta}}, comprensivo di euro {{costo_manodopera}} per costi della
+              manodopera e di euro {{oneri_sicurezza}} per oneri della sicurezza, oltre IVA al
+              {{aliquota_iva}}%, per complessivi euro {{importo_iva_inclusa}};
+          - id: d_decisione_contrarre
+            testo: di dare atto che il presente provvedimento costituisce decisione di contrarre ai sensi dell'art. 17, comma 2, del D.Lgs. 36/2023;
+          - id: d_termine
+            testo: di stabilire che i lavori siano eseguiti entro {{termine_esecuzione}};
+      - titolo: Spesa
+        capoversi:
+          - id: d_spesa_bilancio
+            se: investimento == "bilancio"
+            testo: di imputare la spesa di euro {{importo_iva_inclusa}} IVA inclusa al conto {{conto_economico}} del bilancio economico preventivo {{anno_bilancio}}, nell'ambito delle risorse assegnate alla U.O.;
+          - id: d_spesa_investimenti
+            se: investimento == "investimenti"
+            testo: di dare atto che la spesa di euro {{importo_iva_inclusa}} IVA inclusa trova copertura nel {{piano_investimenti}} ed è registrata al conto {{conto_economico}};
+          - id: d_anac
+            se: contributo_anac
+            testo: di dare atto che è dovuto all'ANAC il contributo di euro {{contributo_anac_importo}}, a carico del bilancio aziendale;
+      - titolo: Responsabili e sicurezza
+        capoversi:
+          - id: d_rup
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art15"]
+            testo: di dare atto che il Responsabile unico del progetto (RUP), ai sensi dell'art. 15 del D.Lgs. 36/2023, è {{rup}};
+          - id: d_dl
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art114"]
+            testo: di individuare quale direttore dei lavori, ai sensi dell'art. 114 del D.Lgs. 36/2023, {{direttore_lavori}};
+          - id: d_cse
+            se: piu_imprese
+            testo: di individuare quale coordinatore per la sicurezza in fase di esecuzione, ai sensi dell'art. 90 del D.Lgs. 81/2008, {{coordinatore_esecuzione}};
+          - id: d_garanzia
+            se: garanzia
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art53"]
+            testo: di richiedere all'impresa la garanzia definitiva ai sensi degli artt. 53 e 117 del D.Lgs. 36/2023;
+          - id: d_no_garanzia
+            se: not garanzia
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art53"]
+            testo: "di non richiedere la garanzia definitiva ai sensi dell'art. 53, comma 4, del D.Lgs. 36/2023, per le seguenti ragioni: {{motivo_no_garanzia}};"
+          - id: d_tracciabilita
+            testo: di dare atto che l'impresa assume gli obblighi di tracciabilità dei flussi finanziari di cui all'art. 3 della L. 13 agosto 2010, n. 136;
+      - titolo: Pubblicità
+        capoversi:
+          - id: d_trasparenza
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art28"]
+            testo: di disporre la pubblicazione del presente atto all'Albo on line aziendale e nella sezione Amministrazione trasparente, ai sensi dell'art. 28 del D.Lgs. 36/2023 e del D.Lgs. 33/2013;
+          - id: d_collegio
+            testo: di trasmettere il presente atto al Collegio Sindacale ai sensi dell'art. 18, comma 4, della L.R. Emilia-Romagna 1° giugno 2018, n. 9;
+          - id: d_trasmissione
+            facoltativo: true
+            testo: di trasmettere il presente atto, per l'esecuzione, a {{strutture_esecuzione}};
+          - id: d_ricorso
+            testo: di dare atto che contro il presente provvedimento è ammesso ricorso al TAR {{sezione_tar}} nei termini di legge.
+
+  - numero: 4
+    titolo: Sottoscrizione
+    sezioni:
+      - titolo: Chiusura
+        capoversi:
+          - id: data
+            testo: "Data: {{data_adozione}}"
+          - id: firma_rp
+            testo: |-
+              Il Responsabile del procedimento
+              {{responsabile_procedimento}}
+          - id: firma
+            modificabile: false
+            testo: |-
+              Il Direttore della U.O. {{unita_operativa}}
+              {{firmatario}}
+          - id: firma_digitale
+            facoltativo: true
+            testo: Documento firmato digitalmente ai sensi del D.Lgs. 7 marzo 2005, n. 82 e norme collegate.
+
+scenari:
+  - nome: Manutenzione su SATER, rotazione rispettata
+    risposte: {importo: 48000, piattaforma: sater, rotazione: rispettata, cup: false, piu_imprese: false, garanzia: true, investimento: bilancio}

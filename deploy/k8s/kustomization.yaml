@@ -45,6 +45,8 @@ configMapGenerator:
       - sql/0041_censimento_mef.sql
       - sql/0050_contratti_riferimenti.sql
       - sql/0051_contratti_operatori.sql
+      - sql/0060_fasi.sql
+      - sql/0061_atti_contratto_fase.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

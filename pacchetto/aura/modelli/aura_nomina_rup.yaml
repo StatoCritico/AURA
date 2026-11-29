@@ -1,0 +1,231 @@
+# AURA - Modello: nomina del Responsabile unico del progetto (RUP) ed eventuali responsabili
+# di fase, per un intervento dell'Ufficio tecnico di un'Azienda USL.
+#
+# Riferimenti verificati sul testo vigente del D.Lgs. 36/2023 (dopo il D.Lgs. 209/2024):
+#   - art. 15, comma 1: il RUP si nomina nel primo atto di avvio dell'intervento pubblico, per
+#     le fasi di programmazione, progettazione, affidamento ed esecuzione;
+#   - art. 15, comma 2: tra i dipendenti, anche a tempo determinato, preferibilmente
+#     dell'unità organizzativa titolare del potere di spesa, con i requisiti dell'allegato I.2;
+#     se non nominato, il RUP è il responsabile dell'unità organizzativa competente;
+#   - art. 15, comma 4: modelli organizzativi con un responsabile di procedimento per le fasi
+#     di programmazione, progettazione ed esecuzione e uno per la fase di affidamento;
+#   - allegato I.2: requisiti e compiti del RUP; art. 45 e allegato I.10: incentivi.
+# Rispetto agli enti locali: adotta il Direttore della U.O. (atto aziendale e deleghe del
+# Direttore Generale, art. 3 D.Lgs. 502/1992), non il dirigente ex art. 107 TUEL.
+#
+# Classificazione AURA: fase 02 Nomine, tutti i tipi di contratto, codice D.Lgs. 36/2023.
+
+codice: AURA_NOMINA_RUP
+versione: 1
+titolo: Nomina del RUP e dei responsabili di fase (AUSL)
+descrizione: >-
+  Nomina del Responsabile unico del progetto (art. 15 D.Lgs. 36/2023) nel primo atto di avvio
+  dell'intervento, con eventuali responsabili di fase (comma 4) e costituzione del gruppo di
+  lavoro per gli incentivi (art. 45).
+tipologia_atto: DETERMINA
+provvedimento: Determinazione del Direttore di U.O.
+organo: Direttore di U.O.
+formula_dispositivo: DETERMINA
+
+classificazione:
+  fasi: ["02"]
+  tipi_contratto: []
+  codici: [D.Lgs. 36/2023]
+  campo_codice: codice_contratti
+
+domande:
+  - id: tipo_intervento
+    testo: Che cosa riguarda l'intervento?
+    tipo: scelta
+    opzioni:
+      lavori: Lavori
+      servizi: Servizi (anche di ingegneria e architettura)
+      forniture: Forniture
+  - id: responsabili_fase
+    testo: Si nominano responsabili di fase (art. 15, comma 4)?
+    tipo: si_no
+  - id: gruppo_incentivi
+    testo: Si costituisce ora il gruppo di lavoro per gli incentivi alle funzioni tecniche (art. 45)?
+    tipo: si_no
+
+derivati:
+  oggetto_tipo:
+    - {se: tipo_intervento == "lavori", valore: "dei lavori"}
+    - {se: tipo_intervento == "servizi", valore: "del servizio"}
+    - {valore: "della fornitura"}
+
+campi:
+  ente: {etichetta: Azienda, tipo: testo, fonte: ente}
+  unita_operativa: {etichetta: Unità operativa, tipo: testo, fonte: profilo}
+  numero_atto: {etichetta: Numero della determinazione, tipo: testo, fonte: sistema, obbligatorio: false}
+  data_atto: {etichetta: Data della determinazione, tipo: data, fonte: sistema, obbligatorio: false}
+  codice_contratti: {etichetta: Codice dei contratti pubblici applicato, tipo: testo, predefinito: "D.Lgs. 36/2023"}
+  delibera_assetto: {etichetta: Deliberazione del Direttore Generale sull'assetto organizzativo (numero e data), tipo: testo, fonte: ente}
+  delibera_incarico: {etichetta: Deliberazione di conferimento dell'incarico di direzione della U.O. (numero e data), tipo: testo, fonte: profilo}
+  delibera_atti: {etichetta: Deliberazione sulle tipologie di atti e sulle competenze dei dirigenti (numero e data), tipo: testo, fonte: ente}
+  regolamento_incentivi: {etichetta: Regolamento aziendale degli incentivi per le funzioni tecniche (estremi), tipo: testo, fonte: ente}
+  descrizione_intervento: {etichetta: Descrizione dell'intervento, tipo: testo}
+  presidio: {etichetta: Presidio o struttura, tipo: testo}
+  importo_stimato: {etichetta: "Importo stimato dell'intervento (euro, IVA esclusa)", tipo: importo}
+  cup: {etichetta: CUP (se già assegnato), tipo: cup, obbligatorio: false}
+  programmazione: {etichetta: Programma o piano in cui l'intervento è inserito (estremi), tipo: testo, obbligatorio: false,
+                   aiuto: "Es. programma triennale dei lavori pubblici 2027-2029, piano investimenti aziendale."}
+  rup: {etichetta: RUP (nome e qualifica), tipo: testo, aiuto: "Es. Ing. Mario Rossi, Dirigente ingegnere della U.O. ..."}
+  requisiti_rup: {etichetta: Requisiti e competenze del RUP (allegato I.2), tipo: testo_lungo,
+                  aiuto: "Titolo di studio, esperienza nelle attività di programmazione, progettazione, affidamento o esecuzione."}
+  responsabile_fase_affidamento: {etichetta: Responsabile della fase di affidamento, tipo: testo}
+  responsabile_fase_altre: {etichetta: "Responsabile delle fasi di programmazione, progettazione ed esecuzione", tipo: testo, obbligatorio: false}
+  gruppo_lavoro:
+    etichetta: Gruppo di lavoro per le funzioni tecniche
+    tipo: elenco
+    minimo: 1
+    sottocampi:
+      nominativo: {etichetta: Nominativo, tipo: testo}
+      funzione: {etichetta: Funzione, tipo: testo, aiuto: "Es. progettazione, direzione dei lavori, collaudo, supporto al RUP."}
+  data_adozione: {etichetta: Data di adozione, tipo: data}
+  firmatario: {etichetta: Direttore della U.O. (o dirigente delegato), tipo: testo, fonte: profilo}
+
+fasi:
+  - numero: 1
+    titolo: Intestazione e identificazione dell'atto
+    sezioni:
+      - titolo: Intestazione
+        capoversi:
+          - id: intestazione
+            modificabile: false
+            testo: |-
+              {{ente}}
+              DETERMINAZIONE DEL DIRETTORE U.O. {{unita_operativa}}
+              n. {{numero_atto}} del {{data_atto}}
+      - titolo: Oggetto
+        oggetto: true
+        capoversi:
+          - id: oggetto
+            testo: >-
+              Nomina del Responsabile unico del progetto (RUP), ai sensi dell'art. 15 del D.Lgs.
+              36/2023, per l'intervento {{oggetto_tipo}} di {{descrizione_intervento}} presso
+              {{presidio}}.
+      - titolo: Organo
+        capoversi:
+          - id: organo
+            modificabile: false
+            testo: IL DIRETTORE
+
+  - numero: 2
+    titolo: Preambolo e motivazione
+    sezioni:
+      - titolo: Competenza
+        capoversi:
+          - id: competenza_assetto
+            norme: ["urn:nir:stato:decreto.legislativo:1992-12-30;502~art3"]
+            testo: Richiamata la deliberazione del Direttore Generale n. {{delibera_assetto}}, con la quale è stato definito l'assetto organizzativo aziendale e istituita la U.O. {{unita_operativa}};
+          - id: competenza_incarico
+            testo: Richiamata la deliberazione n. {{delibera_incarico}}, con la quale è stato conferito l'incarico di direzione della U.O. {{unita_operativa}};
+          - id: competenza_atti
+            testo: Vista la deliberazione n. {{delibera_atti}}, che disciplina le tipologie degli atti aziendali e le competenze dei dirigenti all'adozione dei provvedimenti;
+      - titolo: Intervento
+        capoversi:
+          - id: intervento
+            testo: >-
+              Premesso che l'Azienda intende realizzare l'intervento {{oggetto_tipo}} di
+              {{descrizione_intervento}} presso {{presidio}}, per un importo stimato di euro
+              {{importo_stimato}} IVA esclusa;
+          - id: programmazione
+            facoltativo: true
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art37"]
+            testo: Dato atto che l'intervento è inserito nel {{programmazione}}, ai sensi dell'art. 37 del D.Lgs. 36/2023;
+          - id: cup
+            facoltativo: true
+            incluso: false
+            testo: Dato atto che all'intervento è stato assegnato il CUP {{cup}};
+      - titolo: Normativa
+        formula: Visti
+        riferimenti_libreria: true
+        capoversi:
+          - id: visto_codice
+            testo: il {{codice_contratti}} "Codice dei contratti pubblici" e s.m.i.;
+          - id: visto_art15
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art15"]
+            testo: >-
+              l'art. 15 del D.Lgs. 36/2023, per cui nel primo atto di avvio dell'intervento
+              pubblico da realizzare mediante un contratto le stazioni appaltanti nominano un
+              responsabile unico del progetto (RUP) per le fasi di programmazione,
+              progettazione, affidamento ed esecuzione, scelto tra i dipendenti in possesso dei
+              requisiti di cui all'allegato I.2 e di competenze professionali adeguate ai
+              compiti affidati;
+          - id: visto_allegato_i2
+            testo: l'allegato I.2 al D.Lgs. 36/2023, che disciplina requisiti e compiti del RUP;
+          - id: visto_art15_c4
+            se: responsabili_fase
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art15"]
+            testo: >-
+              l'art. 15, comma 4, del D.Lgs. 36/2023, che consente modelli organizzativi con la
+              nomina di un responsabile di procedimento per le fasi di programmazione,
+              progettazione ed esecuzione e di un responsabile di procedimento per la fase di
+              affidamento, ferme restando le funzioni di supervisione, indirizzo e
+              coordinamento del RUP;
+          - id: visto_art45
+            se: gruppo_incentivi
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art45"]
+            testo: l'art. 45 e l'allegato I.10 del D.Lgs. 36/2023 e il {{regolamento_incentivi}}, in materia di incentivi alle funzioni tecniche;
+      - titolo: Motivazione
+        capoversi:
+          - id: requisiti
+            testo: "Ritenuto che {{rup}} possieda i requisiti e le competenze professionali adeguate all'incarico: {{requisiti_rup}};"
+
+  - numero: 3
+    titolo: Dispositivo
+    formula: DETERMINA
+    premessa: per le motivazioni espresse in premessa, che qui si intendono integralmente richiamate,
+    numerazione: automatica
+    sezioni:
+      - titolo: Nomine
+        capoversi:
+          - id: d_rup
+            testo: >-
+              di nominare {{rup}} Responsabile unico del progetto (RUP), ai sensi dell'art. 15
+              del D.Lgs. 36/2023, per le fasi di programmazione, progettazione, affidamento ed
+              esecuzione dell'intervento {{oggetto_tipo}} di {{descrizione_intervento}} presso
+              {{presidio}};
+          - id: d_fase_affidamento
+            se: responsabili_fase
+            testo: di nominare {{responsabile_fase_affidamento}} responsabile del procedimento per la fase di affidamento, ai sensi dell'art. 15, comma 4, del D.Lgs. 36/2023;
+          - id: d_fase_altre
+            se: responsabili_fase
+            facoltativo: true
+            testo: di nominare {{responsabile_fase_altre}} responsabile del procedimento per le fasi di programmazione, progettazione ed esecuzione, ai sensi dell'art. 15, comma 4, del D.Lgs. 36/2023;
+          - id: d_gruppo
+            se: gruppo_incentivi
+            ripeti_per: gruppo_lavoro
+            testo: "di individuare quale componente del gruppo di lavoro per le funzioni tecniche {{gruppo_lavoro.nominativo}}, con la funzione di {{gruppo_lavoro.funzione}};"
+          - id: d_conflitto
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art16"]
+            testo: di dare atto che i soggetti nominati rendono la dichiarazione di assenza di conflitto di interessi ai sensi dell'art. 16 del D.Lgs. 36/2023;
+          - id: d_spesa
+            testo: di dare atto che il presente atto non comporta oneri a carico del bilancio aziendale, salvo quanto previsto per gli incentivi alle funzioni tecniche;
+      - titolo: Pubblicità
+        capoversi:
+          - id: d_trasparenza
+            testo: di disporre la pubblicazione del presente atto all'Albo on line aziendale e nella sezione Amministrazione trasparente;
+          - id: d_comunicazione
+            testo: di comunicare il presente atto ai soggetti nominati.
+
+  - numero: 4
+    titolo: Sottoscrizione
+    sezioni:
+      - titolo: Chiusura
+        capoversi:
+          - id: data
+            testo: "Data: {{data_adozione}}"
+          - id: firma
+            modificabile: false
+            testo: |-
+              Il Direttore della U.O. {{unita_operativa}}
+              {{firmatario}}
+          - id: firma_digitale
+            facoltativo: true
+            testo: Documento firmato digitalmente ai sensi del D.Lgs. 7 marzo 2005, n. 82 e norme collegate.
+
+scenari:
+  - nome: Lavori con responsabile della fase di affidamento
+    risposte: {tipo_intervento: lavori, responsabili_fase: true, gruppo_incentivi: false}

@@ -307,6 +307,21 @@ class Scenario(_Base):
     risposte: dict[str, Any] = {}
 
 
+class Classificazione(_Base):
+    """AURA: dove si usa il modello. Serve a proporre il modello giusto in "Nuovo atto" e a
+    filtrare l'elenco: le fasi del contratto (codici 01-99 della tabella fasi), i tipi di
+    contratto (chiavi dei percorsi dell'archivio: affidamenti_diretti, accordi_quadro, gare...)
+    e i codici dei contratti pubblici a cui il testo è conforme (es. "D.Lgs. 36/2023"). Liste
+    vuote: nessuna restrizione. `campo_codice` e `campo_fase` sono i campi del modello che
+    ricevono il codice e la fase scelti nell'atto (compilati alla creazione)."""
+
+    fasi: list[str] = []
+    tipi_contratto: list[str] = []
+    codici: list[str] = []
+    campo_codice: str | None = None
+    campo_fase: str | None = None
+
+
 class Modello(_Base):
     codice: str
     versione: int = 1
@@ -323,6 +338,7 @@ class Modello(_Base):
     suggerimenti: list[Suggerimento] = []
     regole: list[Specificita] = []  # moduli di regole composti nel modello
     scenari: list[Scenario] = []  # per l'anteprima nell'editor
+    classificazione: Classificazione | None = None  # AURA: fasi, tipi di contratto, codici
 
 
 class Inserto(_Base):
@@ -529,6 +545,15 @@ def _controlla(m: ModelloCompilato) -> list[str]:
             segnaposto(campo.predefinito, f"campo {nome} (predefinito)")
         if campo.tipo == "elenco" and not campo.sottocampi:
             errori.append(f"campo {nome}: un elenco ha i sottocampi")
+    if d.classificazione is not None:
+        cl = d.classificazione
+        for codice in cl.fasi:
+            if not re.fullmatch(r"\d\d", codice) or codice == "00":
+                errori.append(f"classificazione: fase {codice!r} non è un codice da 01 a 99")
+        for chiave in ("campo_codice", "campo_fase"):
+            nome = getattr(cl, chiave)
+            if nome and nome not in d.campi:
+                errori.append(f"classificazione: {chiave} {nome!r} non è un campo del modello")
     numeri = [f.numero for f in d.fasi]
     if len(set(numeri)) != len(numeri):
         errori.append("fasi: numeri duplicati")

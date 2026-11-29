@@ -86,7 +86,7 @@ class NavigazioneAura extends ChangeNotifier {
   /// chiede i dati a `GET /api/v1/contratti/contratti/<contratto_id>/dati-atto`.
   static void apriCreaAtto(String contrattoId, {String? ccnn}) => istanza.vai(
         'atti',
-        scheda: 'Crea atto',
+        scheda: 'I miei atti', // scheda dell'area Atti che crea l'atto del contratto
         parametri: {'contratto_id': contrattoId, 'ccnn': ?ccnn},
       );
 }

@@ -1,0 +1,228 @@
+# AURA - Modello: liquidazione di uno stato di avanzamento lavori (SAL), per l'Ufficio
+# tecnico di un'Azienda USL.
+#
+# Riferimenti (D.Lgs. 36/2023, testo vigente dopo il D.Lgs. 209/2024 e il D.L. 73/2025):
+#   - art. 125, comma 5: i certificati di pagamento degli acconti sono emessi dal RUP
+#     contestualmente all'adozione di ogni stato di avanzamento e comunque entro sette giorni;
+#     l'esecutore può emettere fattura all'adozione del SAL;
+#   - allegato II.14: contabilità dei lavori (il direttore dei lavori trasmette il SAL al RUP);
+#   - art. 11, comma 6: ritenuta dello 0,50 per cento sull'importo netto progressivo, svincolata
+#     in sede di liquidazione finale dopo il collaudo o il certificato di regolare esecuzione;
+#   - art. 125, comma 1: recupero progressivo dell'anticipazione;
+#   - L. 136/2010, art. 3 (tracciabilità); D.P.R. 633/1972, art. 17-ter (scissione dei
+#     pagamenti); D.P.R. 602/1973, art. 48-bis (verifica inadempimenti sopra 5.000 euro);
+#     regolarità contributiva (DURC).
+#
+# Classificazione AURA: fase 10 Contabilità e pagamenti, tutti i tipi di contratto, codice
+# D.Lgs. 36/2023 (per i contratti nati con il D.Lgs. 50/2016 serve una variante: art. 113-bis).
+
+codice: AURA_LIQUIDAZIONE_SAL
+versione: 1
+titolo: Liquidazione dello stato di avanzamento lavori (AUSL)
+descrizione: >-
+  Presa d'atto del SAL e del certificato di pagamento emesso dal RUP (art. 125 D.Lgs.
+  36/2023) e liquidazione della fattura all'impresa, con ritenuta dello 0,50%, recupero
+  dell'anticipazione e verifiche di regolarità.
+tipologia_atto: DETERMINA
+provvedimento: Determinazione del Direttore di U.O.
+organo: Direttore di U.O.
+formula_dispositivo: DETERMINA
+
+classificazione:
+  fasi: ["10"]
+  tipi_contratto: []
+  codici: [D.Lgs. 36/2023]
+  campo_codice: codice_contratti
+
+domande:
+  - id: anticipazione
+    testo: All'impresa è stata corrisposta l'anticipazione del prezzo?
+    tipo: si_no
+  - id: subappalto
+    testo: Ci sono subappaltatori da pagare direttamente (art. 119, comma 11)?
+    tipo: si_no
+  - id: importo_pagamento
+    testo: Importo da pagare, IVA esclusa
+    tipo: importo
+
+derivati:
+  verifica_48bis: importo_pagamento > 5000
+
+campi:
+  ente: {etichetta: Azienda, tipo: testo, fonte: ente}
+  unita_operativa: {etichetta: Unità operativa, tipo: testo, fonte: profilo}
+  numero_atto: {etichetta: Numero della determinazione, tipo: testo, fonte: sistema, obbligatorio: false}
+  data_atto: {etichetta: Data della determinazione, tipo: data, fonte: sistema, obbligatorio: false}
+  codice_contratti: {etichetta: Codice dei contratti pubblici applicato, tipo: testo, predefinito: "D.Lgs. 36/2023"}
+  delibera_atti: {etichetta: Deliberazione sulle tipologie di atti e sulle competenze dei dirigenti (numero e data), tipo: testo, fonte: ente}
+  descrizione_lavori: {etichetta: Descrizione dei lavori, tipo: testo}
+  presidio: {etichetta: Presidio o struttura, tipo: testo}
+  cig: {etichetta: CIG, tipo: cig}
+  cup: {etichetta: CUP, tipo: cup}
+  atto_affidamento: {etichetta: Atto di affidamento o aggiudicazione (estremi), tipo: testo}
+  contratto_estremi: {etichetta: Contratto (estremi), tipo: testo}
+  impresa: {etichetta: Impresa esecutrice, tipo: testo}
+  impresa_cf_piva: {etichetta: Codice fiscale o partita IVA dell'impresa, tipo: codice_fiscale_piva}
+  importo_contratto: {etichetta: "Importo contrattuale (euro, IVA esclusa)", tipo: importo}
+  numero_sal: {etichetta: Numero dello stato di avanzamento, tipo: numero}
+  data_sal: {etichetta: Data di adozione del SAL, tipo: data}
+  lavori_al: {etichetta: Lavori eseguiti a tutto il, tipo: data}
+  direttore_lavori: {etichetta: Direttore dei lavori, tipo: testo}
+  importo_progressivo: {etichetta: "Importo progressivo dei lavori eseguiti (euro, IVA esclusa)", tipo: importo}
+  ritenuta: {etichetta: "Ritenuta dello 0,50% sull'importo progressivo (euro)", tipo: importo}
+  recupero_anticipazione: {etichetta: "Recupero dell'anticipazione (euro)", tipo: importo}
+  pagamenti_precedenti: {etichetta: "Certificati di pagamento precedenti (euro)", tipo: importo}
+  numero_certificato: {etichetta: Numero del certificato di pagamento, tipo: numero}
+  data_certificato: {etichetta: Data del certificato di pagamento del RUP, tipo: data}
+  rup: {etichetta: RUP, tipo: testo, fonte: profilo}
+  aliquota_iva: {etichetta: "Aliquota IVA (%)", tipo: numero, predefinito: "22"}
+  importo_iva: {etichetta: "IVA (euro)", tipo: importo}
+  fattura: {etichetta: Fattura (numero e data), tipo: testo}
+  durc: {etichetta: DURC regolare (protocollo e scadenza), tipo: testo}
+  esito_48bis: {etichetta: Esito della verifica presso l'Agenzia delle entrate-Riscossione, tipo: testo, predefinito: "soggetto non inadempiente"}
+  subappaltatori: {etichetta: Subappaltatori e importi da pagare direttamente, tipo: testo_lungo}
+  conto_economico: {etichetta: Conto del piano dei conti o del piano investimenti, tipo: testo}
+  data_adozione: {etichetta: Data di adozione, tipo: data}
+  responsabile_procedimento: {etichetta: Responsabile del procedimento, tipo: testo, fonte: profilo}
+  firmatario: {etichetta: Direttore della U.O. (o dirigente delegato), tipo: testo, fonte: profilo}
+
+fasi:
+  - numero: 1
+    titolo: Intestazione e identificazione dell'atto
+    sezioni:
+      - titolo: Intestazione
+        capoversi:
+          - id: intestazione
+            modificabile: false
+            testo: |-
+              {{ente}}
+              DETERMINAZIONE DEL DIRETTORE U.O. {{unita_operativa}}
+              n. {{numero_atto}} del {{data_atto}}
+      - titolo: Oggetto
+        oggetto: true
+        capoversi:
+          - id: oggetto
+            testo: >-
+              Lavori di {{descrizione_lavori}} presso {{presidio}} - Impresa {{impresa}} -
+              Liquidazione dello stato di avanzamento lavori n. {{numero_sal}} e del certificato
+              di pagamento n. {{numero_certificato}}. CIG {{cig}} - CUP {{cup}}.
+      - titolo: Organo
+        capoversi:
+          - id: organo
+            modificabile: false
+            testo: IL DIRETTORE
+
+  - numero: 2
+    titolo: Preambolo e motivazione
+    sezioni:
+      - titolo: Competenza
+        capoversi:
+          - id: competenza_atti
+            testo: Vista la deliberazione n. {{delibera_atti}}, che disciplina le tipologie degli atti aziendali e le competenze dei dirigenti all'adozione dei provvedimenti;
+      - titolo: Premesse
+        formula: Premesso che
+        capoversi:
+          - id: affidamento
+            testo: con {{atto_affidamento}} i lavori di {{descrizione_lavori}} presso {{presidio}} sono stati affidati all'impresa {{impresa}} (C.F./P.IVA {{impresa_cf_piva}}) per l'importo di euro {{importo_contratto}} IVA esclusa;
+          - id: contratto
+            testo: il contratto è stato stipulato con {{contratto_estremi}};
+          - id: sal
+            testo: >-
+              il direttore dei lavori {{direttore_lavori}} ha adottato in data {{data_sal}} lo
+              stato di avanzamento lavori n. {{numero_sal}}, per lavori eseguiti a tutto il
+              {{lavori_al}}, per un importo progressivo di euro {{importo_progressivo}} IVA
+              esclusa;
+          - id: certificato
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art125"]
+            testo: >-
+              il RUP {{rup}} ha emesso in data {{data_certificato}} il certificato di pagamento
+              n. {{numero_certificato}} ai sensi dell'art. 125, comma 5, del D.Lgs. 36/2023;
+      - titolo: Normativa
+        formula: Visti
+        riferimenti_libreria: true
+        capoversi:
+          - id: visto_codice
+            testo: il {{codice_contratti}} "Codice dei contratti pubblici" e s.m.i., in particolare l'art. 125 e l'allegato II.14;
+          - id: visto_ritenuta
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art11"]
+            testo: l'art. 11, comma 6, del D.Lgs. 36/2023, che prevede la ritenuta dello 0,50 per cento sull'importo netto progressivo delle prestazioni;
+          - id: visto_136
+            testo: l'art. 3 della L. 13 agosto 2010, n. 136, sulla tracciabilità dei flussi finanziari;
+          - id: visto_split
+            testo: l'art. 17-ter del D.P.R. 26 ottobre 1972, n. 633, sulla scissione dei pagamenti;
+      - titolo: Calcolo e verifiche
+        capoversi:
+          - id: calcolo_con_anticipazione
+            se: anticipazione
+            testo: >-
+              Dato atto che l'importo da corrispondere è pari a euro {{importo_pagamento}} IVA
+              esclusa, determinato dall'importo progressivo di euro {{importo_progressivo}},
+              dedotti la ritenuta dello 0,50% di euro {{ritenuta}}, il recupero
+              dell'anticipazione di euro {{recupero_anticipazione}} e i certificati precedenti
+              per euro {{pagamenti_precedenti}};
+          - id: calcolo_senza_anticipazione
+            se: not anticipazione
+            testo: >-
+              Dato atto che l'importo da corrispondere è pari a euro {{importo_pagamento}} IVA
+              esclusa, determinato dall'importo progressivo di euro {{importo_progressivo}},
+              dedotti la ritenuta dello 0,50% di euro {{ritenuta}} e i certificati precedenti
+              per euro {{pagamenti_precedenti}};
+          - id: fattura
+            testo: Vista la fattura n. {{fattura}} dell'impresa, di euro {{importo_pagamento}} oltre IVA al {{aliquota_iva}}% per euro {{importo_iva}};
+          - id: durc
+            testo: Dato atto della regolarità contributiva dell'impresa (DURC {{durc}});
+          - id: verifica_48bis
+            se: verifica_48bis
+            testo: Dato atto che la verifica di cui all'art. 48-bis del D.P.R. 29 settembre 1973, n. 602, ha dato esito "{{esito_48bis}}";
+          - id: subappalto
+            se: subappalto
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art119"]
+            testo: "Dato atto che, ai sensi dell'art. 119, comma 11, del D.Lgs. 36/2023, si provvede al pagamento diretto dei subappaltatori: {{subappaltatori}};"
+
+  - numero: 3
+    titolo: Dispositivo
+    formula: DETERMINA
+    premessa: per le motivazioni espresse in premessa, che qui si intendono integralmente richiamate,
+    numerazione: automatica
+    sezioni:
+      - titolo: Liquidazione
+        capoversi:
+          - id: d_presa_atto
+            testo: di prendere atto dello stato di avanzamento lavori n. {{numero_sal}} e del certificato di pagamento n. {{numero_certificato}} emesso dal RUP in data {{data_certificato}};
+          - id: d_liquidazione
+            testo: >-
+              di liquidare all'impresa {{impresa}} la fattura n. {{fattura}} per euro
+              {{importo_pagamento}} IVA esclusa, versando l'IVA di euro {{importo_iva}}
+              all'Erario secondo il meccanismo della scissione dei pagamenti;
+          - id: d_conto
+            testo: di imputare la spesa al conto {{conto_economico}};
+          - id: d_ritenuta
+            testo: di dare atto che la ritenuta dello 0,50% sarà svincolata in sede di liquidazione finale, dopo l'approvazione del certificato di collaudo o di regolare esecuzione, previo rilascio del DURC;
+          - id: d_tracciabilita
+            testo: di disporre il pagamento sul conto corrente dedicato comunicato dall'impresa ai sensi dell'art. 3 della L. 136/2010, indicando CIG {{cig}} e CUP {{cup}};
+          - id: d_trasmissione
+            testo: di trasmettere il presente atto alla U.O. Bilancio e Flussi Finanziari per il pagamento.
+
+  - numero: 4
+    titolo: Sottoscrizione
+    sezioni:
+      - titolo: Chiusura
+        capoversi:
+          - id: data
+            testo: "Data: {{data_adozione}}"
+          - id: firma_rp
+            testo: |-
+              Il Responsabile del procedimento
+              {{responsabile_procedimento}}
+          - id: firma
+            modificabile: false
+            testo: |-
+              Il Direttore della U.O. {{unita_operativa}}
+              {{firmatario}}
+          - id: firma_digitale
+            facoltativo: true
+            testo: Documento firmato digitalmente ai sensi del D.Lgs. 7 marzo 2005, n. 82 e norme collegate.
+
+scenari:
+  - nome: SAL con anticipazione
+    risposte: {anticipazione: true, subappalto: false, importo_pagamento: 35000}

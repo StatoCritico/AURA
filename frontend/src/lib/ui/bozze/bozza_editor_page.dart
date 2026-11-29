@@ -86,6 +86,9 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
 
   String get _percorso => '/api/v1/bozze/${widget.bozzaId}';
   Map<String, dynamic> get _stato => _bozza!['stato'] as Map<String, dynamic>;
+
+  /// AURA: cartella dell'archivio in cui si salva l'atto (null: non scelta).
+  String? get _cartellaAtto => _bozza?['percorso_salvataggio'] as String?;
   List<Map<String, dynamic>> get _fasi => List<Map<String, dynamic>>.from(_stato['fasi'] as List);
 
   @override
@@ -832,14 +835,29 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
     });
   }
 
+  /// AURA: salva il documento nella cartella dell'atto (contratto/fase o cartella scelta).
+  Future<void> _archivia(String formato) async {
+    if (!await _controllaCompletezza('Salva nella cartella')) return;
+    if (!mounted) return;
+    try {
+      await _salva();
+      if (!mounted) return;
+      final r = await apiDi(context).post('$_percorso/archivia', {'formato': formato}) as Map<String, dynamic>;
+      if (mounted) mostraMessaggio(context, 'Salvato in ${r['file']}');
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    }
+  }
+
   Future<void> _scarica(String formato, {bool omissis = false}) async {
+    if (formato.startsWith('archivia-')) return _archivia(formato.substring('archivia-'.length));
     if (!await _controllaCompletezza('Scarica')) return;
     if (!mounted) return;
     try {
       await salvaFile(
         apiDi(context),
         '$_percorso/documento',
-        'atto${omissis ? '-omissis' : ''}.${estensioneDi(formato)}',
+        'atto${omissis ? '-omissis' : ''}.${formato == 'odt' || formato == 'docx' ? formato : 'pdf'}',
         query: {'formato': formato, 'omissis': omissis.toString()},
       );
     } catch (e) {
@@ -1487,12 +1505,29 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
       PopupMenuButton<(String, bool)>(
         tooltip: 'Scarica il documento',
         onSelected: (scelta) => _scarica(scelta.$1, omissis: scelta.$2),
-        itemBuilder: (_) => const [
-          PopupMenuItem(value: ('odt', false), child: Text('ODT')),
-          PopupMenuItem(value: ('docx', false), child: Text('DOCX (Word)')),
-          PopupMenuItem(value: ('pdf', false), child: Text('PDF')),
-          PopupMenuItem(value: ('pdfa', false), child: Text('PDF/A')),
-          PopupMenuItem(value: ('pdfa', true), child: Text('PDF/A con omissis')),
+        itemBuilder: (_) => [
+          const PopupMenuItem(value: ('odt', false), child: Text('ODT')),
+          const PopupMenuItem(value: ('docx', false), child: Text('DOCX (Word)')),
+          const PopupMenuItem(value: ('pdf', false), child: Text('PDF')),
+          const PopupMenuItem(value: ('pdfa', false), child: Text('PDF/A')),
+          const PopupMenuItem(value: ('pdfa', true), child: Text('PDF/A con omissis')),
+          // AURA: nella cartella del contratto e della fase (o in quella scelta)
+          const PopupMenuDivider(),
+          PopupMenuItem(
+            enabled: _cartellaAtto != null,
+            value: const ('archivia-odt', false),
+            child: Text(_cartellaAtto == null ? 'Salva nella cartella (non scelta)' : 'Salva nella cartella (ODT)'),
+          ),
+          PopupMenuItem(
+            enabled: _cartellaAtto != null,
+            value: const ('archivia-docx', false),
+            child: const Text('Salva nella cartella (DOCX)'),
+          ),
+          PopupMenuItem(
+            enabled: _cartellaAtto != null,
+            value: const ('archivia-pdfa', false),
+            child: const Text('Salva nella cartella (PDF/A)'),
+          ),
         ],
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),

@@ -25,6 +25,8 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0041_censimento_mef.sql` | AURA, Archivi: righe del censimento MEF dell'ente, da cui si popolano sedi e catasto; rieseguibile |
 | `0050_contratti_riferimenti.sql` | AURA contratti: tipi di contratto, codici degli appalti (CCNN), tipi di ruolo, classificazioni, categorie, con le voci iniziali; rieseguibile |
 | `0051_contratti_operatori.sql` | AURA contratti: operatori economici, contratti, ruoli, ordini di lavoro; rieseguibile |
+| `0060_fasi.sql` | AURA: fasi del contratto 01-99 (sottocartelle della cartella del contratto), con elenco provvisorio; rieseguibile |
+| `0061_atti_contratto_fase.sql` | AURA: atti (bozze) legati a contratto, fase e codice dei contratti, cartella di salvataggio; rieseguibile |
 
 Nuova installazione: MySQL li esegue da solo, in ordine, al primo avvio con il volume vuoto
 (in Kubernetes: ConfigMap `mysql-schema` generata in `kustomization.yaml` e montata in

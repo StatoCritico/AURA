@@ -1,0 +1,248 @@
+"""AURA - Atti: fasi del contratto e dati per "I miei atti" (progettazione/aura_atti.md).
+
+- Fasi 01-99 (sottocartelle della cartella del contratto): le vedono tutti gli utenti della
+  redazione, le modifica l'amministratore.
+- Contratti, codici dei contratti pubblici (con quello vigente in una data) e percorsi
+  dell'archivio, per la scelta in "Nuovo atto" e il filtro dell'elenco.
+- Destinazione: la cartella in cui andrà il documento di un atto (contratto + fase, oppure
+  percorso configurato + sottocartella per l'atto libero).
+
+Le bozze (creazione, collocazione, salvataggio nella cartella) restano in routers/bozze.py.
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from http import HTTPStatus
+
+from flask import Blueprint
+from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import func, select
+
+from deps import audit, autenticato, db, ente_id, impostazioni, solo_admin, utente
+from web import ErroreApi, corpo, nessun_contenuto, parametri
+from common import atti_aura as aa
+from common.models import Bozza, Fase
+
+bp = Blueprint("atti", __name__, url_prefix="/api/v1")
+
+# TODO(AURA gruppi): quando c'è api/src/auth/gruppi.py usare richiede_voce('atti', 'mostra'|'usa')
+
+
+# --- fasi -----------------------------------------------------------------------------------
+
+
+class FaseIn(BaseModel):
+    codice: str
+    nome: str = Field(min_length=1, max_length=150)
+    nome_sottocartella: str | None = Field(default=None, max_length=200)
+    descrizione: str | None = None
+    ordine: int | None = None
+    attiva: bool = True
+
+    @field_validator("codice")
+    @classmethod
+    def _codice(cls, v: str) -> str:
+        v = v.strip().zfill(2)
+        if not aa.CODICE_FASE.match(v):
+            raise ValueError("il codice della fase va da 01 a 99")
+        return v
+
+    @field_validator("nome_sottocartella")
+    @classmethod
+    def _sottocartella(cls, v: str | None) -> str | None:
+        if v is None or not v.strip():
+            return None
+        if len(aa.sottocartella_sicura(v).parts) != 1:
+            raise ValueError("la sottocartella è un solo nome, senza barre")
+        return v.strip()
+
+
+class FiltroFasi(BaseModel):
+    tutte: bool = False
+
+
+@bp.get("/fasi")
+@autenticato()
+async def elenco_fasi():
+    tutte = parametri(FiltroFasi).tutte
+    return [aa.fase_out(f) for f in await aa.fasi_ente(db(), ente_id(), anche_inattive=tutte)]
+
+
+async def _fase(sessione, fase_id: str) -> Fase:
+    f = await sessione.get(Fase, fase_id)
+    if f is None or f.ente_id != ente_id():
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Fase non trovata")
+    return f
+
+
+async def _codice_libero(sessione, codice: str, escludi: str | None = None) -> None:
+    query = select(Fase.id).where(Fase.ente_id == ente_id(), Fase.codice == codice)
+    if escludi:
+        query = query.where(Fase.id != escludi)
+    if await sessione.scalar(query):
+        raise ErroreApi(HTTPStatus.CONFLICT, f"Esiste già la fase {codice}")
+
+
+@bp.post("/fasi")
+@solo_admin
+async def crea_fase():
+    dati = corpo(FaseIn)
+    sessione = db()
+    await aa.fasi_ente(sessione, ente_id())  # l'elenco provvisorio prima della prima fase nuova
+    await _codice_libero(sessione, dati.codice)
+    f = Fase(
+        ente_id=ente_id(), codice=dati.codice, nome=dati.nome.strip(),
+        nome_sottocartella=dati.nome_sottocartella or f"{dati.codice} {dati.nome.strip()}",
+        descrizione=dati.descrizione, ordine=dati.ordine if dati.ordine is not None else int(dati.codice) * 10,
+        attiva=dati.attiva, provvisoria=False,
+    )  # fmt: skip
+    sessione.add(f)
+    await sessione.flush()
+    audit(sessione, utente(), "fase", f.id, "CREATA", {"codice": f.codice})
+    await sessione.commit()
+    return aa.fase_out(f), HTTPStatus.CREATED
+
+
+@bp.put("/fasi/<fase_id>")
+@solo_admin
+async def modifica_fase(fase_id: str):
+    dati = corpo(FaseIn)
+    sessione = db()
+    f = await _fase(sessione, fase_id)
+    await _codice_libero(sessione, dati.codice, escludi=f.id)
+    f.codice = dati.codice
+    f.nome = dati.nome.strip()
+    f.nome_sottocartella = dati.nome_sottocartella or f"{dati.codice} {f.nome}"
+    f.descrizione = dati.descrizione
+    if dati.ordine is not None:
+        f.ordine = dati.ordine
+    f.attiva = dati.attiva
+    f.provvisoria = False  # confermata dall'amministratore
+    audit(sessione, utente(), "fase", f.id, "MODIFICATA", {"codice": f.codice})
+    await sessione.commit()
+    return aa.fase_out(f)
+
+
+@bp.post("/fasi/conferma")
+@solo_admin
+async def conferma_fasi():
+    """L'elenco provvisorio va bene così: tutte le fasi diventano definitive."""
+    sessione = db()
+    for f in await aa.fasi_ente(sessione, ente_id(), anche_inattive=True):
+        f.provvisoria = False
+    audit(sessione, utente(), "fase", "tutte", "CONFERMATE")
+    await sessione.commit()
+    return [aa.fase_out(f) for f in await aa.fasi_ente(sessione, ente_id(), anche_inattive=True)]
+
+
+@bp.delete("/fasi/<fase_id>")
+@solo_admin
+async def elimina_fase(fase_id: str):
+    sessione = db()
+    f = await _fase(sessione, fase_id)
+    usata = await sessione.scalar(select(func.count()).select_from(Bozza).where(Bozza.fase_id == f.id))
+    if usata:
+        raise ErroreApi(HTTPStatus.CONFLICT, f"La fase è usata da {usata} atti: disattivala invece di eliminarla")
+    await sessione.delete(f)
+    audit(sessione, utente(), "fase", fase_id, "ELIMINATA", {"codice": f.codice})
+    await sessione.commit()
+    return nessun_contenuto()
+
+
+# --- contratti, codici, percorsi ---------------------------------------------------------------
+
+
+class FiltroContratti(BaseModel):
+    q: str | None = None
+
+
+@bp.get("/atti/contratti")
+@autenticato()
+async def elenco_contratti():
+    """Contratti per il filtro e per "Nuovo atto"; `disponibili` false finché l'area
+    Contratti non ha creato la tabella."""
+    elenco = await aa.contratti(db(), ente_id(), parametri(FiltroContratti).q)
+    return {"disponibili": elenco is not None, "contratti": elenco or []}
+
+
+def _oggi() -> date:
+    return datetime.now(impostazioni().tz).date()
+
+
+class FiltroCodici(BaseModel):
+    data: date | None = None
+
+
+@bp.get("/atti/codici")
+@autenticato()
+async def elenco_codici():
+    """Codici dei contratti pubblici e quello vigente nella data (predefinito: oggi)."""
+    giorno = parametri(FiltroCodici).data or _oggi()
+    elenco, da_tabella = await aa.codici(db(), ente_id())
+    vigente = aa.codice_vigente(elenco, giorno)
+    return {"data": giorno.isoformat(), "da_tabella": da_tabella, "codici": elenco,
+            "vigente_id": vigente and vigente["id"]}  # fmt: skip
+
+
+@bp.get("/atti/percorsi")
+@autenticato()
+async def elenco_percorsi():
+    """Percorsi dell'archivio tra cui scegliere la cartella dell'atto libero."""
+    return await aa.percorsi_configurati(db())
+
+
+class CartellaLibera(BaseModel):
+    chiave: str = Field(min_length=1, max_length=100)
+    sottocartella: str | None = Field(default=None, max_length=500)
+
+
+class FiltroDestinazione(BaseModel):
+    contratto_id: str | None = None
+    fase_id: str | None = None
+    chiave: str | None = None
+    sottocartella: str | None = None
+
+
+async def destinazione(sessione, contratto_id: str | None, fase_id: str | None,
+                       cartella: CartellaLibera | None) -> tuple[str | None, str | None]:  # fmt: skip
+    """(cartella assoluta, motivo se non determinabile). Contratto: cartella del contratto più
+    sottocartella della fase; libero: percorso configurato più sottocartella. Solleva
+    ErroreApi per dati incoerenti."""
+    fase = await _fase(sessione, fase_id) if fase_id else None
+    radici = await aa.radici_consentite(sessione)
+    if contratto_id:
+        c = await aa.contratto(sessione, ente_id(), contratto_id)
+        if c is None:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Contratto inesistente")
+        try:
+            base = await aa.cartella_contratto(sessione, c)
+        except aa.CartellaNonValida as e:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Cartella del contratto non valida: {e}") from e
+        if base is None:
+            return None, "Il contratto non ha una cartella nell'archivio: indicala in Contratti"
+        if fase is None:
+            return None, "Scegli la fase: il documento va nella sua sottocartella"
+        cartella_finale = base / aa.sottocartella_sicura(fase.nome_sottocartella)
+    elif cartella is not None:
+        base = await aa.percorso(sessione, cartella.chiave)
+        if base is None:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Percorso non configurato: {cartella.chiave}")
+        try:
+            cartella_finale = base / aa.sottocartella_sicura(cartella.sottocartella)
+        except aa.CartellaNonValida as e:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, str(e)) from e
+    else:
+        return None, "Atto libero: scegli la cartella in cui salvarlo"
+    if not aa.dentro(cartella_finale, radici):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La cartella è fuori dall'archivio")
+    return str(cartella_finale), None
+
+
+@bp.get("/atti/destinazione")
+@autenticato()
+async def anteprima_destinazione():
+    q = parametri(FiltroDestinazione)
+    cartella = CartellaLibera(chiave=q.chiave, sottocartella=q.sottocartella) if q.chiave else None
+    percorso, motivo = await destinazione(db(), q.contratto_id, q.fase_id, cartella)
+    return {"percorso": percorso, "motivo": motivo}

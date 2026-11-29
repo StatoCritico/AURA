@@ -1,0 +1,26 @@
+# Pacchetto AURA: modelli di atto dell'Ufficio tecnico dell'Azienda USL (progettazione/aura_atti.md).
+#
+# Stessa struttura del pacchetto standard (vedi pacchetto/pacchetto.yaml): manifesto,
+# modelli/*.yaml, checklist/*.json. Lo zip si crea con
+#     python deploy/pacchetto.py crea --cartella pacchetto/aura
+# e si carica da Amministrazione -> Pacchetti come gli altri; si può importare insieme al
+# pacchetto standard (i codici dei modelli AURA iniziano con AURA_ e non si sovrappongono).
+#
+# Modelli DI PARTENZA scritti su modelli tipici (non sono ancora i modelli dell'ufficio): i
+# modelli reali .docx/.odt si convertono in questo formato con
+#     python deploy/manutenzione/importa_modelli_aura.py CARTELLA_MODELLI pacchetto/aura
+# A ogni rilascio che cambia i contenuti si aumenta la versione.
+
+nome: Modelli AURA Ufficio tecnico AUSL
+versione: "2026.11-1"
+descrizione: >-
+  Modelli di partenza per l'Ufficio tecnico di un'Azienda USL secondo il D.Lgs. 36/2023
+  (testo vigente dopo il correttivo D.Lgs. 209/2024): determinazione a contrarre e
+  affidamento diretto di lavori (art. 50, comma 1, lett. a), nomina del RUP (art. 15),
+  approvazione del progetto (artt. 41-42), liquidazione dello stato di avanzamento lavori
+  (art. 125). Adottati dal Direttore di U.O. o dal dirigente delegato, con contabilità
+  economico-patrimoniale; ogni modello indica fasi del contratto, tipi di contratto e codice
+  dei contratti a cui si applica. Modelli provvisori, da sostituire con quelli dell'ufficio.
+
+tipologie:
+  - {codice: DETERMINA, descrizione: Determinazione dirigenziale, ordine: 10}

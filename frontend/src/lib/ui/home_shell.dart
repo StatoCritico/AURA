@@ -55,6 +55,9 @@ class _HomeShellState extends State<HomeShell> {
   /// Scheda da aprire nella voce scelta (dalla Home, es. "Controllo atti" in "Atti").
   String? _scheda;
 
+  /// Contratto preimpostato per Atti quando ci si arriva da Contratti ("Crea atto").
+  String? _contrattoAtto;
+
   /// Cambia a ogni selezione del menu: la pagina viene ricreata e ricarica i dati.
   int _generazione = 0;
 
@@ -83,16 +86,19 @@ class _HomeShellState extends State<HomeShell> {
     final r = NavigazioneAura.istanza.richiesta;
     if (r == null) return;
     final i = _voci.indexWhere((v) => v.chiave == r.voce);
-    if (i >= 0) _seleziona(i, scheda: r.scheda);
+    if (i >= 0) {
+      _seleziona(i, scheda: r.scheda, contratto: NavigazioneAura.istanza.prendiParametri(r.voce)?['contratto_id'] as String?);
+    }
   }
 
-  Future<void> _seleziona(int i, {String? scheda}) async {
+  Future<void> _seleziona(int i, {String? scheda, String? contratto}) async {
     final voci = _voci;
     if (i < 0 || i >= voci.length || !voci[i].attiva) return; // voce disattivata o assente
     if (!await _puoiLasciare()) return;
     setState(() {
       _indice = i;
       _scheda = scheda;
+      _contrattoAtto = contratto;
       _generazione++;
       _pagine = _PagineAperte();
     });
@@ -138,7 +144,7 @@ class _HomeShellState extends State<HomeShell> {
       _Voce('contratti', 'Contratti', Icons.handshake_outlined, ContrattiPage(scheda: _scheda)),
       // bozze, libreria normativa, controllo e modelli: schede della stessa voce
       if (redazione && AttiPage.schede(u).isNotEmpty)
-        _Voce('atti', 'Atti', Icons.description_outlined, AttiPage(utente: u, scheda: _scheda)),
+        _Voce('atti', 'Atti', Icons.description_outlined, AttiPage(utente: u, scheda: _scheda, contrattoId: _contrattoAtto)),
       if (assistente)
         _Voce('assistente', 'Assistente', Icons.chat_outlined, AssistentePage(conversazione: _conversazione)),
       const _Voce('manutenzione', 'Manutenzione', Icons.engineering_outlined, LavoriInCorsoPage(titolo: 'Manutenzione')),
