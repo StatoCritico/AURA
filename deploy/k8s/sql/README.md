@@ -21,6 +21,8 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0015_strumenti_lavori.sql` | lavori degli strumenti (conversione di un PDF in documento modificabile) eseguiti dal worker; rieseguibile |
 | `0020_gruppi_aura.sql` | AURA: gruppi di utenti (uno per utente), permessi sulle voci del menu, `users.gruppo_id`, `enti.oidc_json` (Keycloak); utenti esistenti in Admin o Visitatori; rieseguibile |
 | `0021_percorsi_aura.sql` | AURA: sottocartelle dell'archivio CONTRATTI per funzione; rieseguibile |
+| `0030_patrimonio.sql` | AURA Patrimonio: ambiti, comuni, sedi, padiglioni; rieseguibile |
+| `0031_catasto_visure.sql` | AURA Patrimonio: visure catastali e unità catastali (senza intestatari); rieseguibile |
 | `0040_archivi_aggiornamenti.sql` | AURA, Archivi: fonti da aggiornare (predefinita Normattiva) e lavori di Archivi eseguiti dal worker; rieseguibile |
 | `0041_censimento_mef.sql` | AURA, Archivi: righe del censimento MEF dell'ente, da cui si popolano sedi e catasto; rieseguibile |
 | `0050_contratti_riferimenti.sql` | AURA contratti: tipi di contratto, codici degli appalti (CCNN), tipi di ruolo, classificazioni, categorie, con le voci iniziali; rieseguibile |

@@ -32,6 +32,7 @@ from routers import editor, pacchetti, verifiche
 from routers import contratti  # AURA: area contratti
 from routers import archivi  # AURA: Archivi (aggiornamenti, censimento MEF)
 from routers import atti  # AURA: fasi e I miei atti
+from routers import patrimonio  # AURA
 from web import AttiFlask, ErroreApi
 from common.config import Settings, get_settings
 from common.db import crea_engine, crea_sessionmaker
@@ -206,6 +207,7 @@ def create_app(
         strumenti, archivi,
         strumenti,
         atti,
+        strumenti, patrimonio,
     ):  # fmt: skip
         app.register_blueprint(modulo.bp)
     app.register_blueprint(contratti.bp)  # AURA: area contratti
