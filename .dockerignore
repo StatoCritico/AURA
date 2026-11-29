@@ -20,3 +20,6 @@ deploy
 pacchetto
 manuale
 docs
+
+# Patrimonio (AURA): esempio di mappa delle colonne di NocoBase
+!deploy/manutenzione/*.yaml

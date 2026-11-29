@@ -219,20 +219,25 @@ def _norm(v: Any) -> str:
     return (t.lstrip("0") or "0") if t.isdigit() else t
 
 
+def particelle_sede(s: dict[str, Any]) -> list[tuple[str, str]]:
+    """(foglio, particella) di una sede: foglio/particella e altre_particelle ("12/45; 12/46",
+    "fg 12 part 45", "12-45"), senza doppioni."""
+    coppie: list[tuple[str, str]] = []
+    if s.get("foglio") and s.get("particella"):
+        coppie.append((str(s["foglio"]).strip(), str(s["particella"]).strip()))
+    for pezzo in re.split(r"[;\n]+", s.get("altre_particelle") or ""):
+        numeri = re.findall(r"[0-9A-Za-z]+", re.sub(r"(?i)\b(fg|foglio|part|particella|map|mappale)\.?", " ", pezzo))
+        if len(numeri) >= 2 and (numeri[0], numeri[1]) not in coppie:
+            coppie.append((numeri[0], numeri[1]))
+    return coppie
+
+
 def indice_particelle(sedi: list[dict[str, Any]]) -> dict[tuple[str, str, str], int]:
-    """(codice comune, foglio, particella) → id della sede, da foglio/particella e da
-    altre_particelle ("12/45; 12/46", "fg 12 part 45", "12-45")."""
+    """(codice comune, foglio, particella) → id della sede."""
     indice: dict[tuple[str, str, str], int] = {}
     for s in sedi:
         comune = (s.get("codice_comune") or "").upper()
-        coppie = []
-        if s.get("foglio") and s.get("particella"):
-            coppie.append((s["foglio"], s["particella"]))
-        for pezzo in re.split(r"[;\n]+", s.get("altre_particelle") or ""):
-            numeri = re.findall(r"[0-9A-Za-z]+", re.sub(r"(?i)\b(fg|foglio|part|particella|map|mappale)\.?", " ", pezzo))
-            if len(numeri) >= 2:
-                coppie.append((numeri[0], numeri[1]))
-        for fg, pt in coppie:
+        for fg, pt in particelle_sede(s):
             indice.setdefault((comune, _norm(fg), _norm(pt)), s["id"])
     return indice
 

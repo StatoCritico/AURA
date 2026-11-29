@@ -58,10 +58,11 @@ class _Comuni:
     nocobase_id: Mapped[str | None] = mapped_column(String(64), info=_i("ID NocoBase", **_SISTEMA))
     extra: Mapped[dict[str, Any] | None] = mapped_column(JSON, info=_i("Altri dati (import)", **_SISTEMA))
     created_at: Mapped[datetime] = mapped_column(
-        DateTime, server_default=func.now(), info=_i("Creato il", **_SISTEMA)
+        DateTime, default=datetime.now, server_default=func.now(), info=_i("Creato il", **_SISTEMA)
     )
     updated_at: Mapped[datetime | None] = mapped_column(
-        DateTime, server_default=func.now(), onupdate=func.now(), info=_i("Modificato il", **_SISTEMA)
+        DateTime, default=datetime.now, server_default=func.now(), onupdate=datetime.now,
+        info=_i("Modificato il", **_SISTEMA),
     )
 
 
