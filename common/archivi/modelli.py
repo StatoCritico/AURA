@@ -1,0 +1,110 @@
+"""Modelli ORM di Archivi, allineati a deploy/k8s/sql/0040_archivi_aggiornamenti.sql e
+0041_censimento_mef.sql. Usano la stessa Base di common/models.py (stesso metadata)."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Double, ForeignKey, Integer, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column
+
+from common.models import Base, nuovo_id
+
+
+class TipoLavoroArchivi:
+    AGGIORNAMENTO = "AGGIORNAMENTO"  # "Aggiorna ora" di una fonte (worker)
+    MEF_SCARICA = "MEF_SCARICA"  # scaricamento del censimento dal sito del MEF (worker)
+    MEF_CARICA = "MEF_CARICA"  # file del MEF caricato dall'utente (API, subito)
+    MEF_SEDI = "MEF_SEDI"  # sedi popolate dal censimento (API, subito)
+    MEF_CATASTO = "MEF_CATASTO"  # unità catastali popolate dal censimento (API, subito)
+
+
+class TipoFonte:
+    NORMATTIVA = "NORMATTIVA"
+
+
+class FonteAggiornamento(Base):
+    __tablename__ = "fonti_aggiornamento"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    codice: Mapped[str] = mapped_column(String(40), unique=True)
+    nome: Mapped[str] = mapped_column(String(200))
+    url: Mapped[str | None] = mapped_column(String(500))
+    tipo: Mapped[str] = mapped_column(String(30))
+    descrizione: Mapped[str | None] = mapped_column(Text)
+    pianificazione: Mapped[str | None] = mapped_column(String(200))
+    attiva: Mapped[bool] = mapped_column(Boolean, default=True)
+    predefinita: Mapped[bool] = mapped_column(Boolean, default=False)
+    ultimo_avvio: Mapped[datetime | None] = mapped_column(DateTime)
+    ultimo_esito: Mapped[str | None] = mapped_column(String(20))
+    ultimo_messaggio: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class LavoroArchivi(Base):
+    __tablename__ = "archivi_lavori"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str | None] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    utente_id: Mapped[str | None] = mapped_column(String(36))
+    tipo: Mapped[str] = mapped_column(String(30))
+    fonte_id: Mapped[str | None] = mapped_column(ForeignKey("fonti_aggiornamento.id", ondelete="SET NULL"))
+    stato: Mapped[str] = mapped_column(String(20), default="IN_CODA")
+    richiesta: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    risultato: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    errore: Mapped[str | None] = mapped_column(Text)
+    tentativi: Mapped[int] = mapped_column(Integer, default=0)
+    worker: Mapped[str | None] = mapped_column(String(100))
+    avviato_il: Mapped[datetime | None] = mapped_column(DateTime)
+    completato_il: Mapped[datetime | None] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class MefImmobile(Base):
+    __tablename__ = "mef_immobili"
+
+    id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True
+    )
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    anno: Mapped[int] = mapped_column(Integer)
+    id_bene: Mapped[str] = mapped_column(String(40))
+    natura: Mapped[str | None] = mapped_column(String(20))
+    amministrazione: Mapped[str | None] = mapped_column(String(300))
+    amm_cf: Mapped[str | None] = mapped_column(String(16))
+    comune: Mapped[str | None] = mapped_column(String(100))
+    comune_cod: Mapped[str | None] = mapped_column(String(4))
+    provincia: Mapped[str | None] = mapped_column(String(100))
+    indirizzo: Mapped[str | None] = mapped_column(String(300))
+    civico: Mapped[str | None] = mapped_column(String(30))
+    lat: Mapped[float | None] = mapped_column(Double)
+    lon: Mapped[float | None] = mapped_column(Double)
+    geo_fonte: Mapped[str | None] = mapped_column(String(40))
+    id_catastale: Mapped[str | None] = mapped_column(String(1000))
+    tipologia: Mapped[str | None] = mapped_column(String(200))
+    superficie_mq: Mapped[float | None] = mapped_column(Double)
+    cubatura_mc: Mapped[float | None] = mapped_column(Double)
+    id_compendio: Mapped[str | None] = mapped_column(String(40))
+    compendio: Mapped[str | None] = mapped_column(String(300))
+    titolo_proprieta: Mapped[str | None] = mapped_column(String(100))
+    titolo_detenzione: Mapped[str | None] = mapped_column(String(100))
+    dati: Mapped[dict[str, Any]] = mapped_column(JSON)
+    importato_il: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+    COLONNE = ("id_bene", "natura", "amministrazione", "amm_cf", "comune", "comune_cod", "provincia", "indirizzo",
+               "civico", "lat", "lon", "geo_fonte", "id_catastale", "tipologia", "superficie_mq", "cubatura_mc",
+               "id_compendio", "compendio", "titolo_proprieta", "titolo_detenzione")
+
+    @classmethod
+    def da_riga(cls, ente_id: str, anno: int, riga: dict[str, Any]) -> MefImmobile:
+        def corto(v, n):
+            return v[:n] if isinstance(v, str) else v
+
+        lunghezze = {c.name: getattr(c.type, "length", None) for c in cls.__table__.columns}
+        valori = {c: corto(riga.get(c) if riga.get(c) != "" else None, lunghezze.get(c)) for c in cls.COLONNE}
+        valori["id_bene"] = str(riga.get("id_bene") or "")
+        return cls(ente_id=ente_id, anno=anno, dati=riga, **valori)
+
+    def come_riga(self) -> dict[str, Any]:
+        return dict(self.dati or {})
