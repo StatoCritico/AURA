@@ -24,7 +24,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import inspect, select, text
+from sqlalchemy import func, inspect, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.models import Fase
@@ -81,6 +81,34 @@ FASI_V03 = [f for f in FASI_V04 if f[0] not in ("10", "46")]
 FASI_PROVVISORIE = FASI_V04
 
 
+# Gruppi di primo livello delle fasi, SOLO per la presentazione (le cartelle restano
+# <NN_Fase>): intervallo di codici (estremi compresi), chiave, nome e contenuto. Coprono
+# 00-99 senza buchi, così anche una fase nuova dell'amministratore ha il suo gruppo; la
+# stessa tabella è GRUPPI_FASI in frontend/src/lib/ui/atti/gruppi_fasi.dart (un test le confronta).
+GRUPPI_FASI: list[tuple[int, int, str, str, str]] = [
+    (0, 20, "amministrazione", "Amministrazione", "Affidamento, contratto e gestione amministrativa: istruttoria, offerte, controlli, atto, contratto, modifiche, ordini, fatture"),
+    (21, 40, "progettazione", "Progettazione", "Livelli di progetto, verifica, validazione e pareri"),
+    (41, 60, "esecuzione", "Esecuzione", "Consegna, esecuzione, contabilità, subappalti, proroghe e sospensioni, ultimazione, pratiche e controlli"),
+    (61, 90, "altre", "Altre fasi", "Codici liberi per fasi aggiunte dall'amministratore"),
+    (91, 97, "chiusura", "Chiusura e collaudo", "CRE, regolare esecuzione, collaudo e consegna finale"),
+    (98, 99, "revoca_archivio", "Revoca e archivio", "Revoca o annullamento della procedura, versioni superate"),
+]  # fmt: skip
+
+
+def gruppo_fase(codice: str | None) -> str | None:
+    """Chiave del gruppo di primo livello della fase dal suo codice ("09" -> "amministrazione")."""
+    try:
+        numero = int(str(codice))
+    except (TypeError, ValueError):
+        return None
+    return next((chiave for da, a, chiave, _n, _d in GRUPPI_FASI if da <= numero <= a), None)
+
+
+def gruppi_fasi_out() -> list[dict]:
+    return [{"codice": chiave, "nome": nome, "descrizione": descr, "da": da, "a": a}
+            for da, a, chiave, nome, descr in GRUPPI_FASI]  # fmt: skip
+
+
 def sottocartella_fase(codice: str, nome: str) -> str:
     """Nome della cartella di fase delle regole v04: "09_Atto"."""
     return f"{codice}_{nome}"
@@ -114,6 +142,7 @@ def fase_out(f: Fase) -> dict:
         "ordine": f.ordine,
         "attiva": f.attiva,
         "provvisoria": f.provvisoria,
+        "gruppo": gruppo_fase(f.codice),
     }
 
 
@@ -510,3 +539,107 @@ def salva_documento(cartella: Path, nome: str, contenuto: bytes) -> Path:
         if os.path.exists(temporaneo):
             os.unlink(temporaneo)
     return destinazione
+
+
+# --- I miei atti: filtro per RUP --------------------------------------------------------------
+
+# Chi vede gli atti dell'elenco "I miei atti" (deciso dal server, il parametro `rup` non lo allarga):
+#   tutti   Admin e Amministrativi: gli atti di tutti gli utenti dell'ente; filtro per RUP libero,
+#           predefinito "Tutti";
+#   rup     chi è RUP (gruppo RUP e/o e-mail nella tabella `rup` di NocoBase): gli atti dei
+#           contratti di cui è RUP, di chiunque siano, più i propri; filtro bloccato su di lui;
+#   propri  gli altri gruppi (Tecnici, Energia, Provveditore, Visitatori), come prima del filtro:
+#           solo i propri atti; il filtro per RUP restringe soltanto i propri.
+AMBITO_TUTTI = "tutti"
+AMBITO_RUP = "rup"
+AMBITO_PROPRI = "propri"
+GRUPPI_TUTTI_GLI_ATTI = ("ADMIN", "AMMINISTRATIVI")
+GRUPPO_RUP = "RUP"
+
+
+@dataclass
+class AmbitoAtti:
+    modalita: str  # AMBITO_*
+    gruppo: str | None = None  # codice del gruppo dell'utente
+    rup_email: str | None = None  # AMBITO_RUP: e-mail del RUP (None: RUP non trovato nella tabella)
+    rup_nome: str | None = None
+    rup: list[dict] | None = None  # RUP tra cui scegliere [{email, nome}]
+    admin: bool = False  # elimina anche gli atti degli altri
+
+    @property
+    def bloccato(self) -> bool:
+        return self.modalita == AMBITO_RUP
+
+    def out(self) -> dict:
+        messaggio = None
+        if self.modalita == AMBITO_RUP and not self.rup_email:
+            messaggio = ("Sei nel gruppo RUP ma la tua e-mail non è nella tabella dei RUP: "
+                         "vedi solo i tuoi atti. Chiedi all'amministratore di allinearla.")  # fmt: skip
+        return {
+            "modalita": self.modalita,
+            "bloccato": self.bloccato,
+            "gruppo": self.gruppo,
+            "rup": {"email": self.rup_email, "nome": self.rup_nome} if self.rup_email else None,
+            "elenco": self.rup or [],
+            "messaggio": messaggio,
+            "elimina_altrui": self.admin,
+        }
+
+
+def rup_dell_utente(email: str | None, username: str | None, elenco: list[dict]) -> dict | None:
+    """Il RUP della tabella `rup` che corrisponde all'utente AURA: per e-mail (senza badare alle
+    maiuscole), poi per username uguale all'e-mail o alla sua parte prima della @ (utenti di
+    Active Directory "nome.cognome"), solo se la corrispondenza è unica."""
+    def norm(x: str | None) -> str:
+        return (x or "").strip().lower()
+
+    for chiave in (norm(email), norm(username)):
+        if chiave and "@" in chiave:
+            trovati = [r for r in elenco if norm(r.get("email")) == chiave]
+            if len(trovati) == 1:
+                return trovati[0]
+    utente = norm(username)
+    if utente and "@" not in utente:
+        trovati = [r for r in elenco if norm(r.get("email")).split("@")[0] == utente]
+        if len(trovati) == 1:
+            return trovati[0]
+    return None
+
+
+async def elenco_rup(dbn: AsyncSession | None) -> list[dict]:
+    """RUP della tabella `rup` di NocoBase [{email, nome, attivo}] (vuoto se non disponibile)."""
+    if dbn is None or not await _colonne(dbn, "rup"):
+        return []
+    from common.nocobase import scrittura
+    from common.nocobase.modelli import Rup
+
+    righe = (await dbn.scalars((await scrittura.seleziona(dbn, Rup)).order_by(Rup.nome))).all()
+    return [{"email": r.email, "nome": r.nome or r.email, "attivo": r.attivo is not False} for r in righe if r.email]
+
+
+async def ambito_atti(db: AsyncSession, dbn: AsyncSession | None, user) -> AmbitoAtti:
+    """Quali atti vede l'utente in "I miei atti" e come si comporta il filtro per RUP."""
+    from common import gruppi as G
+    from common.models import Ruolo
+
+    codice = (await G.gruppo_effettivo(db, user)).codice
+    elenco = await elenco_rup(dbn)
+    scelta = [{"email": r["email"], "nome": r["nome"]} for r in elenco]
+    admin = Ruolo.ADMIN in (user.ruoli or [])
+    if codice in GRUPPI_TUTTI_GLI_ATTI or admin:
+        return AmbitoAtti(AMBITO_TUTTI, codice, rup=scelta, admin=admin)
+    r = rup_dell_utente(user.email, user.username, elenco)
+    if r is not None or codice == GRUPPO_RUP:
+        return AmbitoAtti(AMBITO_RUP, codice, rup_email=r and r["email"], rup_nome=r and r["nome"],
+                          rup=[{"email": r["email"], "nome": r["nome"]}] if r else [])  # fmt: skip
+    return AmbitoAtti(AMBITO_PROPRI, codice, rup=scelta)
+
+
+async def contratti_del_rup(dbn: AsyncSession | None, email: str | None) -> set[str]:
+    """Id (stringa, come Bozza.contratto_id) dei contratti di NocoBase con quel RUP, anche chiusi."""
+    if dbn is None or not email or not await _colonne(dbn, "contratti"):
+        return set()
+    from common.nocobase.modelli import Contratto
+
+    q = select(Contratto.id).where(func.lower(Contratto.rup_email) == email.strip().lower())
+    return {str(i) for i in (await dbn.scalars(q)).all()}

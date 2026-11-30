@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../stato/auth_state.dart';
 import '../comuni.dart';
+import 'gruppi_fasi.dart';
 
 /// Scheda "Fasi" della voce Atti (AURA): le fasi del contratto 01-99, che corrispondono alle
 /// sottocartelle della cartella di ogni contratto nell'archivio (es. "01 Programmazione").
 /// L'amministratore le aggiunge, modifica, disattiva ed elimina; gli altri le consultano.
+/// Le fasi sono divise in gruppi di primo livello espandibili per intervallo di codice
+/// (gruppi_fasi.dart: solo presentazione, le cartelle non cambiano).
 class FasiPage extends StatefulWidget {
   const FasiPage({super.key, required this.utente});
 
@@ -67,6 +70,25 @@ class _FasiPageState extends State<FasiPage> {
     }
   }
 
+  Widget _voce(Map<String, dynamic> f) => ListTile(
+        leading: CircleAvatar(child: Text(f['codice'] as String)),
+        title: Text(f['nome'] as String,
+            style: f['attiva'] == true ? null : const TextStyle(decoration: TextDecoration.lineThrough)),
+        subtitle: Text([
+          'Sottocartella: ${f['nome_sottocartella']}',
+          if ((f['descrizione'] as String?)?.isNotEmpty ?? false) f['descrizione'],
+          if (f['attiva'] != true) 'non attiva',
+          if (f['provvisoria'] == true) 'provvisoria',
+        ].join('\n')),
+        isThreeLine: (f['descrizione'] as String?)?.isNotEmpty ?? false,
+        trailing: _admin
+            ? Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(tooltip: 'Modifica', icon: const Icon(Icons.edit), onPressed: () => _modifica(f)),
+                IconButton(tooltip: 'Elimina', icon: const IconaElimina(), onPressed: () => _elimina(f)),
+              ])
+            : null,
+      );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -82,7 +104,8 @@ class _FasiPageState extends State<FasiPage> {
           return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 88), children: [
             Text(
               'Ogni contratto ha nell\'archivio una cartella con una sottocartella per fase: gli atti '
-              'creati per un contratto si salvano nella sottocartella della fase scelta.',
+              'creati per un contratto si salvano nella sottocartella della fase scelta. I gruppi '
+              'servono solo a orientarsi: le cartelle restano quelle delle fasi.',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             if (provvisorie)
@@ -99,27 +122,8 @@ class _FasiPageState extends State<FasiPage> {
                 ),
               ),
             const SizedBox(height: 8),
-            for (final f in fasi)
-              Card(
-                child: ListTile(
-                  leading: CircleAvatar(child: Text(f['codice'] as String)),
-                  title: Text(f['nome'] as String,
-                      style: f['attiva'] == true ? null : const TextStyle(decoration: TextDecoration.lineThrough)),
-                  subtitle: Text([
-                    'Sottocartella: ${f['nome_sottocartella']}',
-                    if ((f['descrizione'] as String?)?.isNotEmpty ?? false) f['descrizione'],
-                    if (f['attiva'] != true) 'non attiva',
-                    if (f['provvisoria'] == true) 'provvisoria',
-                  ].join('\n')),
-                  isThreeLine: (f['descrizione'] as String?)?.isNotEmpty ?? false,
-                  trailing: _admin
-                      ? Row(mainAxisSize: MainAxisSize.min, children: [
-                          IconButton(tooltip: 'Modifica', icon: const Icon(Icons.edit), onPressed: () => _modifica(f)),
-                          IconButton(tooltip: 'Elimina', icon: const IconaElimina(), onPressed: () => _elimina(f)),
-                        ])
-                      : null,
-                ),
-              ),
+            for (final (gruppo, elenco) in fasiPerGruppo(fasi))
+              GruppoFasiEspandibile(gruppo: gruppo, fasi: elenco, voce: _voce),
           ]);
         },
       ),

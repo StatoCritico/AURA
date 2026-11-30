@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../atti/gruppi_fasi.dart';
 import '../comuni.dart';
 
 /// "Nuovo atto" (AURA): per un contratto o libero, con modello, fase, codice dei contratti
@@ -112,6 +113,14 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
       _libero ? null : _contratti.where((c) => c['id'] == _contrattoId).firstOrNull;
 
   Map<String, dynamic>? get _fase => _fasi.where((f) => f['id'] == _faseId).firstOrNull;
+
+  /// Fase scelta mostrata nel campo: gruppo, codice e nome.
+  String _etichettaFase(String? id) {
+    final f = _fasi.where((f) => f['id'] == id).firstOrNull;
+    if (f == null) return '';
+    final g = gruppoDellaFase(f);
+    return '${g != null ? '${g.nome} › ' : ''}${f['codice']} ${f['nome']}';
+  }
 
   /// Modelli adatti a fase e tipo di contratto (classificazione del modello; liste vuote =
   /// adatto a tutto), a meno di "mostra tutti".
@@ -276,9 +285,14 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
         initialValue: _faseId,
         isExpanded: true,
         decoration: const InputDecoration(labelText: 'Fase'),
-        items: [
-          for (final f in _fasi)
-            DropdownMenuItem(value: f['id'] as String, child: Text('${f['codice']} ${f['nome']}')),
+        // fasi raggruppate per intervallo di codice (intestazioni non selezionabili)
+        items: vociFasiRaggruppate(context, _fasi),
+        selectedItemBuilder: (context) => [
+          for (final v in vociFasiRaggruppate(context, _fasi))
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(_etichettaFase(v.value), overflow: TextOverflow.ellipsis),
+            ),
         ],
         onChanged: _sceltaFase,
       ),
