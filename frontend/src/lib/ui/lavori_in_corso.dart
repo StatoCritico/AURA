@@ -128,3 +128,39 @@ class _Transenna extends CustomPainter {
   @override
   bool shouldRepaint(_Transenna vecchio) => vecchio.sostegni != sostegni;
 }
+
+/// Motivo delle schede disattivate in attesa di verifica (Performance, Ricerche e feedback).
+const motivoInAttesaDiVerifica = 'Voce disattivata in attesa di verificare se serve (attiva solo per gli amministratori)';
+
+/// Contenuto di una scheda visibile ma non utilizzabile (es. Performance, Ricerche e feedback
+/// in attesa di verifica): al posto della pagina, il motivo.
+class SchedaDisattivata extends StatelessWidget {
+  const SchedaDisattivata({super.key, required this.titolo, required this.motivo});
+
+  final String titolo;
+  final String motivo;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.lock_outline, size: 48, color: tema.colorScheme.onSurfaceVariant),
+            const SizedBox(height: 16),
+            Text(titolo, style: tema.textTheme.titleMedium, textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            Text(
+              motivo,
+              style: tema.textTheme.bodyMedium?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+              textAlign: TextAlign.center,
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}

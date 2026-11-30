@@ -1,27 +1,21 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:provider/provider.dart';
 
 import '../stato/auth_state.dart';
 import 'admin/admin_page.dart';
-import 'anticorruzione/anticorruzione_page.dart';
 import 'archivi/archivi_page.dart';
 import 'contratti/contratti_page.dart';
 import 'navigazione.dart';
 import 'lavori_in_corso.dart';
 import 'patrimonio/patrimonio_page.dart';
-import 'performance/performance_page.dart';
-import 'ricerche/ricerche_page.dart';
 import 'assistente/assistente_page.dart';
 import 'atti_page.dart';
 import 'comuni.dart';
 import 'home_page.dart';
-import 'logo_ente.dart';
 import 'strumenti/strumenti_page.dart';
 import 'trasparenza/result_manager.dart';
-import 'trasparenza/trasparenza_page.dart';
+import 'trasparenza_area_page.dart';
 
 /// Una macrovoce del menu principale. [chiave]: nome canonico della voce (COORDINAMENTO_AGENTI.md,
 /// usato anche nella matrice dei permessi dei Gruppi); [attiva]: false = visibile ma non
@@ -37,8 +31,19 @@ class _Voce {
   final String? motivo;
 }
 
-/// Messaggio delle voci disattivate in attesa di verifica (Performance, Ricerche e feedback).
-const _inAttesaDiVerifica = 'Voce disattivata in attesa di verificare se serve (attiva solo per gli amministratori)';
+/// Le vecchie voci del menu diventate schede di un'altra voce (richiesta dell'utente del
+/// 30/11/2026): chiave canonica, etichetta (= nome della scheda), chiave della voce che le
+/// contiene. Le richieste di navigazione e i collegamenti della Home verso queste voci aprono
+/// la voce che le contiene, sulla scheda giusta (la scheda chiesta diventa la sotto-scheda).
+/// La vecchia voce `trasparenza` è la scheda "Verifiche ANAC", la prima della nuova voce
+/// "Trasparenza", che ne ha preso la chiave.
+const vociSpostate = [
+  ('assistente', 'Assistente', 'atti'),
+  ('feedback', 'Ricerche e feedback', 'strumenti'),
+  ('anticorruzione', 'Anticorruzione', 'trasparenza'),
+  ('performance', 'Performance', 'trasparenza'),
+  ('trasparenza', 'Verifiche ANAC', 'trasparenza'),
+];
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.utente});
@@ -54,6 +59,9 @@ class _HomeShellState extends State<HomeShell> {
 
   /// Scheda da aprire nella voce scelta (dalla Home, es. "Controllo atti" in "Atti").
   String? _scheda;
+
+  /// Scheda da aprire dentro [_scheda] (es. Trasparenza → Anticorruzione → Proposte).
+  String? _sottoscheda;
 
   /// Contratto preimpostato per Atti quando ci si arriva da Contratti ("Crea atto").
   String? _contrattoAtto;
@@ -85,19 +93,32 @@ class _HomeShellState extends State<HomeShell> {
   void _suNavigazione() {
     final r = NavigazioneAura.istanza.richiesta;
     if (r == null) return;
-    final i = _voci.indexWhere((v) => v.chiave == r.voce);
-    if (i >= 0) {
-      _seleziona(i, scheda: r.scheda, contratto: NavigazioneAura.istanza.prendiParametri(r.voce)?['contratto_id'] as String?);
-    }
+    _apri(r.voce, r.scheda,
+        contratto: NavigazioneAura.istanza.prendiParametri(r.voce)?['contratto_id'] as String?);
   }
 
-  Future<void> _seleziona(int i, {String? scheda, String? contratto}) async {
+  /// Apre la voce [voce] (chiave canonica o etichetta, anche di una voce diventata scheda: vedi
+  /// [vociSpostate]) sulla [scheda].
+  void _apri(String voce, String? scheda, {String? contratto}) {
+    final (chiave, nome, sotto) = switch (vociSpostate.where((v) => v.$1 == voce || v.$2 == voce).firstOrNull) {
+      // la scheda chiesta è già una scheda della voce che la contiene (es. 'trasparenza', 'Anticorruzione')
+      (_, _, final contenitore)? when vociSpostate.any((v) => v.$3 == contenitore && v.$2 == scheda) =>
+        (contenitore, scheda, null),
+      (_, final etichetta, final contenitore)? => (contenitore, etichetta, scheda),
+      null => (voce, scheda, null),
+    };
+    final i = _voci.indexWhere((v) => v.chiave == chiave || v.etichetta == chiave);
+    if (i >= 0) _seleziona(i, scheda: nome, sottoscheda: sotto, contratto: contratto);
+  }
+
+  Future<void> _seleziona(int i, {String? scheda, String? sottoscheda, String? contratto}) async {
     final voci = _voci;
     if (i < 0 || i >= voci.length || !voci[i].attiva) return; // voce disattivata o assente
     if (!await _puoiLasciare()) return;
     setState(() {
       _indice = i;
       _scheda = scheda;
+      _sottoscheda = sottoscheda;
       _contrattoAtto = contratto;
       _generazione++;
       _pagine = _PagineAperte();
@@ -122,58 +143,54 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
-  /// Le macrovoci del menu, nell'ordine di AURA: Home, Patrimonio, Contratti, Atti, Assistente,
-  /// Manutenzione, Energia, Archivi, poi le voci di attiPA (Trasparenza, Anticorruzione,
-  /// Performance, Ricerche e feedback, Strumenti, Amministrazione).
+  /// Le macrovoci del menu, nell'ordine di AURA: Home (AURA-Home), Patrimonio, Contratti, Atti
+  /// (con l'Assistente come ultima scheda), Manutenzione, Energia, Archivi, Trasparenza (Verifiche
+  /// ANAC, Anticorruzione, Performance), Strumenti (con Ricerche e feedback), Amministrazione.
   ///
   /// TODO(gruppi): quando l'agente amministrazione esporrà i permessi per voce del gruppo
   /// dell'utente (`mostra` | `usa` | `inattivo`), applicarli qui con le chiavi canoniche.
   List<_Voce> get _voci {
     final u = widget.utente;
     final redazione = u.modulo('redazione'); // redazione e controllo degli atti
-    final trasparenza = u.modulo('trasparenza'); // verifica di Amministrazione Trasparente
-    final anticorruzione = u.modulo('anticorruzione'); // mappatura dei processi e rischi corruttivi
-    final performance = u.modulo('performance'); // obiettivi del PIAO per struttura
     final assistente = u.modulo('assistente'); // chat con l'LLM, per tutti gli utenti dell'ente
     // ricerche registrate e feedback: oggi ci sono solo quelle della mappatura e dei procedimenti
     // (questi anche con la sola trasparenza)
-    final ricerche = (anticorruzione || trasparenza) && u.isAnalisiRicerche;
+    final ricerche = (u.modulo('anticorruzione') || u.modulo('trasparenza')) && u.isAnalisiRicerche;
+    // verifiche ANAC (trasparenza di attiPA), anticorruzione e performance, secondo moduli e ruoli
+    final trasparenza = AreaTrasparenzaPage.schede(u);
     final moduli = [
       // AURA: le voci dell'Ufficio tecnico, per tutti gli utenti (poi secondo i Gruppi)
       const _Voce('patrimonio', 'Patrimonio', Icons.location_city_outlined, PatrimonioPage()),
       _Voce('contratti', 'Contratti', Icons.handshake_outlined, ContrattiPage(scheda: _scheda)),
-      // bozze, libreria normativa, controllo e modelli: schede della stessa voce
-      if (redazione && AttiPage.schede(u).isNotEmpty)
-        _Voce('atti', 'Atti', Icons.description_outlined, AttiPage(utente: u, scheda: _scheda, contrattoId: _contrattoAtto)),
-      if (assistente)
-        _Voce('assistente', 'Assistente', Icons.chat_outlined, AssistentePage(conversazione: _conversazione)),
+      // bozze, libreria normativa, controllo e modelli e l'assistente: schede della stessa voce
+      if ((redazione && AttiPage.schede(u).isNotEmpty) || assistente)
+        _Voce('atti', 'Atti', Icons.description_outlined, AttiPage(
+          utente: u,
+          scheda: _scheda,
+          contrattoId: _contrattoAtto,
+          conversazione: assistente ? _conversazione : null,
+        )),
       const _Voce('manutenzione', 'Manutenzione', Icons.engineering_outlined, LavoriInCorsoPage(titolo: 'Manutenzione')),
       const _Voce('energia', 'Energia', Icons.bolt_outlined, LavoriInCorsoPage(titolo: 'Energia')),
       const _Voce('archivi', 'Archivi', Icons.folder_copy_outlined, ArchiviPage()),
-      if (trasparenza && u.isTrasparenza)
-        const _Voce('trasparenza', 'Trasparenza', Icons.visibility_outlined, TrasparenzaPage()),
-      if (anticorruzione && u.isAnticorruzione)
-        const _Voce('anticorruzione', 'Anticorruzione', Icons.shield_outlined, AnticorruzionePage()),
-      // Performance e Ricerche e feedback: disattivate per tutti tranne gli amministratori, in
-      // attesa di verificare se servono all'Ufficio tecnico
-      if (performance && u.isPerformance)
-        _Voce('performance', 'Performance', Icons.flag_outlined, const PerformancePage(),
-            attiva: u.isAdmin, motivo: _inAttesaDiVerifica),
-      if (ricerche)
-        _Voce('feedback', 'Ricerche e feedback', Icons.manage_search, const RicerchePage(),
-            attiva: u.isAdmin, motivo: _inAttesaDiVerifica),
-      // per tutti gli utenti, qualunque modulo abbia l'ente (es. da PDF a documento modificabile)
-      const _Voce('strumenti', 'Strumenti', Icons.build_outlined, StrumentiPage()),
+      // attiva se almeno una scheda lo è (Performance: solo per gli amministratori)
+      if (trasparenza.isNotEmpty)
+        _Voce('trasparenza', 'Trasparenza', Icons.visibility_outlined,
+            AreaTrasparenzaPage(utente: u, scheda: _scheda, sottoscheda: _sottoscheda),
+            attiva: trasparenza.any((s) => s.attiva), motivo: motivoInAttesaDiVerifica),
+      // per tutti gli utenti, qualunque modulo abbia l'ente (es. da PDF a documento modificabile);
+      // Ricerche e feedback disattivata per tutti tranne gli amministratori, in attesa di verifica
+      _Voce('strumenti', 'Strumenti', Icons.build_outlined,
+          StrumentiPage(ricerche: ricerche, ricercheAttive: u.isAdmin, scheda: _scheda)),
       if (u.isAdmin)
         const _Voce('amministrazione', 'Amministrazione', Icons.admin_panel_settings_outlined, AdminPage()),
     ];
     // la pagina iniziale, aperta dopo l'accesso: da lì si va ai moduli (solo quelli attivi)
     return [
-      _Voce('home', 'Home', Icons.home_outlined, HomePage(
+      _Voce('home', 'AURA-Home', Icons.home_outlined, HomePage(
         utente: u,
         moduli: [for (final m in moduli) if (m.attiva) (m.etichetta, m.icona)],
-        onApri: (etichetta, scheda) =>
-            _seleziona(moduli.indexWhere((m) => m.etichetta == etichetta) + 1, scheda: scheda),
+        onApri: _apri,
       )),
       ...moduli,
     ];
@@ -363,7 +380,6 @@ class _HomeShellState extends State<HomeShell> {
     final indice = _indice.clamp(0, voci.length - 1);
     final misura = MediaQuery.sizeOf(context);
     final menu = MenuPrincipale.scegli(misura, voci.length);
-    final logo = context.select<AuthState, Uint8List?>((a) => a.logo);
 
     final menuUtente = PopupMenuButton<String>(
       tooltip: widget.utente.nomeCompleto,
@@ -425,13 +441,12 @@ class _HomeShellState extends State<HomeShell> {
     if (menu != MenuPrincipale.hamburger) {
       return Scaffold(
         body: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          // sempre verticale a sinistra: logo in alto, macrovoci (scorrono se non ci stanno),
-          // menu utente in basso
+          // sempre verticale a sinistra: macrovoci dalla Home (scorrono se non ci stanno), menu
+          // utente in basso
           MenuLaterale(
             conEtichette: menu == MenuPrincipale.laterale,
             selezionata: indice,
             onSeleziona: _seleziona,
-            logo: Tooltip(message: widget.utente.ente.nome, child: IconaEnte(logo: logo)),
             utente: menuUtente,
             voci: [for (final v in voci) VoceMenu(v.etichetta, v.icona, attiva: v.attiva, motivo: v.motivo)],
           ),
@@ -446,13 +461,13 @@ class _HomeShellState extends State<HomeShell> {
         title: Text(voci[indice].etichetta),
         actions: [menuUtente],
       ),
-      drawer: _pannelloVoci(voci, indice, logo),
+      drawer: _pannelloVoci(voci, indice),
       body: contenuto,
     );
   }
 
   /// Il pannello del menu hamburger: tutte le voci, con icona e nome, quella aperta evidenziata.
-  Widget _pannelloVoci(List<_Voce> voci, int indice, Uint8List? logo) => Drawer(
+  Widget _pannelloVoci(List<_Voce> voci, int indice) => Drawer(
         // PointerInterceptor: il pannello può aprirsi sopra l'editor della trasparenza (un
         // iframe), che altrimenti riceverebbe i clic
         child: PointerInterceptor(
@@ -462,11 +477,7 @@ class _HomeShellState extends State<HomeShell> {
                 bottom: false,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                  child: Row(children: [
-                    IconaEnte(logo: logo),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(widget.utente.ente.nome, style: Theme.of(context).textTheme.titleMedium)),
-                  ]),
+                  child: Text(widget.utente.ente.nome, style: Theme.of(context).textTheme.titleMedium),
                 ),
               ),
               const Divider(),
@@ -516,8 +527,9 @@ class VoceMenu {
   final String? motivo; // perché è disattivata
 }
 
-/// Menu principale verticale a sinistra: logo in alto, le macrovoci (scorrono con la rotella o
-/// il trascinamento se non ci stanno in altezza) e il menu utente in basso, sempre visibili.
+/// Menu principale verticale a sinistra: le macrovoci a partire dalla Home (scorrono con la
+/// rotella o il trascinamento se non ci stanno in altezza) e il menu utente in basso, sempre
+/// visibili. Niente logo in alto (richiesta dell'utente del 30/11/2026).
 /// Nello stile della NavigationRail di Material 3 (indicatore a pillola sull'icona).
 class MenuLaterale extends StatelessWidget {
   const MenuLaterale({
@@ -525,7 +537,6 @@ class MenuLaterale extends StatelessWidget {
     required this.voci,
     required this.selezionata,
     required this.onSeleziona,
-    required this.logo,
     required this.utente,
     this.conEtichette = true,
   });
@@ -533,7 +544,6 @@ class MenuLaterale extends StatelessWidget {
   final List<VoceMenu> voci;
   final int selezionata;
   final ValueChanged<int> onSeleziona;
-  final Widget logo;
   final Widget utente;
   final bool conEtichette;
 
@@ -545,10 +555,9 @@ class MenuLaterale extends StatelessWidget {
       child: SizedBox(
         width: conEtichette ? 96 : 72,
         child: Column(children: [
-          Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: logo),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.only(top: 12, bottom: 4),
               children: [
                 for (final (i, v) in voci.indexed)
                   _VoceLaterale(

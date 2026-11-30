@@ -5,40 +5,67 @@ import 'package:flutter/material.dart';
 import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
+import '../lavori_in_corso.dart';
+import '../ricerche/ricerche_page.dart';
 
 const apiStrumenti = '/api/v1/strumenti';
 
 /// Strumenti di uso quotidiano per tutti gli utenti, non legati a un modulo
-/// (progettazione/strumenti.md). Oggi uno: da PDF a documento modificabile.
+/// (progettazione/strumenti.md): da PDF a documento modificabile; AURA: anche Ricerche e
+/// feedback (prima voce del menu), per chi la vedeva.
 class StrumentiPage extends StatelessWidget {
-  const StrumentiPage({super.key, this.scegli = scegliFile});
+  const StrumentiPage({super.key, this.scegli = scegliFile, this.ricerche = false, this.ricercheAttive = true, this.scheda});
 
   /// Scelta del file dal computer (sostituibile nei test).
   final Future<FileScelto?> Function(List<String> estensioni) scegli;
 
+  /// Scheda "Ricerche e feedback" (modulo anticorruzione o trasparenza e ruolo di analisi);
+  /// [ricercheAttive] false: visibile ma disattivata (in attesa di verifica, solo amministratori).
+  final bool ricerche;
+  final bool ricercheAttive;
+
+  /// Scheda da aprire per nome (es. 'Ricerche e feedback'); altrimenti la prima.
+  final String? scheda;
+
   @override
-  Widget build(BuildContext context) => DefaultTabController(
-        length: 1,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Semantics(
-                header: true,
-                headingLevel: 1,
-                child: Text('Strumenti', style: Theme.of(context).textTheme.titleLarge),
-              ),
-              const SizedBox(height: 4),
-              const Text('Funzioni di uso quotidiano per gli uffici. I documenti restano nei sistemi dell\'ente: '
-                  'non serve caricarli su servizi esterni.'),
-            ]),
-          ),
-          const BarraSchede(schede: [
-            Scheda(Icon(Icons.picture_as_pdf_outlined), 'Da PDF a documento modificabile'),
+  Widget build(BuildContext context) {
+    final schede = [
+      (Icons.picture_as_pdf_outlined, 'Da PDF a documento modificabile', ConvertiPdf(scegli: scegli)),
+      if (ricerche)
+        (
+          Icons.manage_search,
+          'Ricerche e feedback',
+          ricercheAttive
+              ? const RicerchePage()
+              : const SchedaDisattivata(titolo: 'Ricerche e feedback', motivo: motivoInAttesaDiVerifica),
+        ),
+    ];
+    final iniziale = schede.indexWhere((s) => s.$2 == scheda);
+    return DefaultTabController(
+      length: schede.length,
+      initialIndex: iniziale < 0 ? 0 : iniziale,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Semantics(
+              header: true,
+              headingLevel: 1,
+              child: Text('Strumenti', style: Theme.of(context).textTheme.titleLarge),
+            ),
+            const SizedBox(height: 4),
+            const Text('Funzioni di uso quotidiano per gli uffici. I documenti restano nei sistemi dell\'ente: '
+                'non serve caricarli su servizi esterni.'),
           ]),
-          Expanded(child: TabBarView(children: [ConvertiPdf(scegli: scegli)])),
-        ]),
-      );
+        ),
+        BarraSchede(schede: [for (final s in schede) Scheda(Icon(s.$1), s.$2)]),
+        // senza trascinamento tra le schede: dentro ci sono tabelle e altre schede
+        Expanded(
+          child: TabBarView(physics: const NeverScrollableScrollPhysics(), children: [for (final s in schede) s.$3]),
+        ),
+      ]),
+    );
+  }
 }
 
 const _etichetteStato = {

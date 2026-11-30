@@ -3,11 +3,18 @@ import 'dart:io';
 
 import 'package:atti_pa/api/api_client.dart';
 import 'package:atti_pa/stato/auth_state.dart';
+import 'package:atti_pa/ui/assistente/assistente_page.dart';
+import 'package:atti_pa/ui/comuni.dart';
 import 'package:atti_pa/ui/home_page.dart';
 import 'package:atti_pa/ui/home_shell.dart';
 import 'package:atti_pa/ui/lavori_in_corso.dart';
+import 'package:atti_pa/ui/logo_ente.dart';
+import 'package:atti_pa/ui/navigazione.dart';
 import 'package:atti_pa/ui/performance/performance_page.dart';
 import 'package:atti_pa/ui/libreria/libreria_page.dart';
+import 'package:atti_pa/ui/ricerche/ricerche_page.dart';
+import 'package:atti_pa/ui/trasparenza/trasparenza_page.dart';
+import 'package:atti_pa/ui/trasparenza_area_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,9 +120,9 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.text('Dettaglio'), findsOneWidget);
-    expect(_nelMenu('Home'), findsOneWidget); // il menu resta
+    expect(_nelMenu('AURA-Home'), findsOneWidget); // il menu resta
 
-    await tester.tap(_nelMenu('Home'));
+    await tester.tap(_nelMenu('AURA-Home'));
     await tester.pumpAndSettle();
     expect(find.text('Dettaglio'), findsOneWidget); // non si perde nulla senza conferma
     expect(richieste, 1);
@@ -261,20 +268,20 @@ void main() {
   });
 
   group('menu principale secondo lo spazio', () {
-    // amministratore di un ente con tutti i moduli: 14 voci
+    // amministratore di un ente con tutti i moduli: 10 voci (Assistente in Atti; Verifiche ANAC,
+    // Anticorruzione e Performance in Trasparenza; Ricerche e feedback in Strumenti)
     const ordine = [
-      'Home', 'Patrimonio', 'Contratti', 'Atti', 'Assistente', 'Manutenzione', 'Energia', 'Archivi',
-      'Trasparenza', 'Anticorruzione', 'Performance', 'Ricerche e feedback', 'Strumenti', 'Amministrazione',
+      'AURA-Home', 'Patrimonio', 'Contratti', 'Atti', 'Manutenzione', 'Energia', 'Archivi',
+      'Trasparenza', 'Strumenti', 'Amministrazione',
     ];
-    Map<String, dynamic> utenteCon(List<String> ruoli) => {
+    const tuttiIModuli = ['redazione', 'trasparenza', 'anticorruzione', 'performance', 'assistente'];
+    Map<String, dynamic> utenteCon(List<String> ruoli, List<String> moduli) => {
           'id': 'u1', 'username': 'utente', 'nome_completo': 'Amministratore', 'ruoli': ruoli,
-          'ente': {
-            'codice': 'prova', 'nome': 'Ente di prova',
-            'moduli': ['redazione', 'trasparenza', 'anticorruzione', 'performance', 'assistente'],
-          },
+          'ente': {'codice': 'prova', 'nome': 'Ente di prova', 'moduli': moduli},
         };
 
-    Future<void> apri(WidgetTester tester, Size misura, {List<String> ruoli = const ['ADMIN']}) async {
+    Future<void> apri(WidgetTester tester, Size misura,
+        {List<String> ruoli = const ['ADMIN'], List<String> moduli = tuttiIModuli}) async {
       // il font vero dell'app: le misure delle barre dipendono dal testo
       await tester.runAsync(() async {
         final roboto = FontLoader('Roboto');
@@ -289,7 +296,9 @@ void main() {
       final api = ApiClient(
         'http://api.test',
         client: MockClient((r) async => http.Response(
-            jsonEncode(r.url.path == '/api/v1/archivi/fonti'
+            jsonEncode(r.url.path.endsWith('/performance/contesto')
+                ? {'amministratore': true, 'approvatore': true, 'misure': true, 'da_decidere': 0}
+                : r.url.path == '/api/v1/archivi/fonti'
                 ? {
                     'fonti': [
                       {'id': 'normattiva', 'codice': 'normattiva', 'nome': 'Normattiva', 'pianificazione': 'ogni notte'}
@@ -300,7 +309,7 @@ void main() {
             200,
             headers: {'content-type': 'application/json'})),
       );
-      final utente = Utente.daJson(utenteCon(ruoli));
+      final utente = Utente.daJson(utenteCon(ruoli, moduli));
       final auth = AuthState(api)
         ..utente = utente
         ..stato = StatoAuth.autenticato;
@@ -359,17 +368,116 @@ void main() {
       expect(find.text('Mai aggiornata.'), findsOneWidget);
     });
 
-    testWidgets('Performance e Ricerche e feedback disattivate per chi non è amministratore', (tester) async {
-      await apri(tester, const Size(1400, 1000),
-          ruoli: ['PERFORMANCE_AMMINISTRATORE', 'ANALISI_RICERCHE', 'ANTICORRUZIONE_RPCT']);
-      final elenco = find.descendant(of: find.byType(MenuLaterale), matching: find.byType(Scrollable));
-      await tester.scrollUntilVisible(_nelMenu('Performance'), 40, scrollable: elenco);
-      expect(_nelMenu('Ricerche e feedback'), findsOneWidget); // visibili...
-      await tester.tap(_nelMenu('Performance'));
+    testWidgets('niente logo in alto: il primo pulsante è AURA-Home, con la casetta', (tester) async {
+      await apri(tester, const Size(1400, 1000));
+      final menu = find.byType(MenuLaterale);
+      expect(find.descendant(of: menu, matching: find.byType(SimboloAura)), findsNothing);
+      expect(find.descendant(of: menu, matching: find.byType(IconaEnte)), findsNothing);
+      final casetta = find.descendant(of: menu, matching: find.byIcon(Icons.home_outlined));
+      expect(casetta, findsOneWidget);
+      // la casetta è la prima cosa del menu, con sotto il nome
+      expect(tester.getRect(casetta).top, lessThan(tester.getRect(_nelMenu('Patrimonio')).top));
+      expect(tester.getRect(_nelMenu('AURA-Home')).top, greaterThan(tester.getRect(casetta).bottom));
+      expect(tester.getRect(casetta).top, lessThan(40));
+    });
+
+    testWidgets('Trasparenza: Verifiche ANAC, Anticorruzione e Performance con le loro schede sotto', (tester) async {
+      await apri(tester, const Size(1400, 1000));
+      for (final voce in ['Assistente', 'Anticorruzione', 'Performance', 'Ricerche e feedback', 'Verifiche ANAC']) {
+        expect(_nelMenu(voce), findsNothing); // non più voci del menu principale
+      }
+      await tester.tap(_nelMenu('Trasparenza'));
       await tester.pumpAndSettle();
-      expect(find.byType(PerformancePage), findsNothing); // ...ma non si aprono
-      // e non sono tra i moduli della Home
-      expect(find.descendant(of: find.byType(HomePage), matching: find.text('Performance')), findsNothing);
+      expect(find.widgetWithText(Tab, 'Verifiche ANAC'), findsOneWidget);
+      expect(find.widgetWithText(Tab, 'Anticorruzione'), findsOneWidget);
+      expect(find.widgetWithText(Tab, 'Performance'), findsOneWidget);
+      expect(find.byType(TrasparenzaPage), findsOneWidget); // aperta la prima
+      // le schede della performance sono un livello sotto, con la stessa barra
+      await tester.tap(find.widgetWithText(Tab, 'Performance'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PerformancePage), findsOneWidget);
+      expect(find.byType(TrasparenzaPage), findsNothing);
+      expect(find.byType(BarraSchede), findsNWidgets(2));
+      expect(find.widgetWithText(Tab, 'Obiettivi'), findsOneWidget);
+
+      // Atti: l'Assistente è l'ultima scheda
+      await tester.tap(_nelMenu('Atti'));
+      await tester.pumpAndSettle();
+      final schedeAtti = [for (final t in tester.widgetList<Scheda>(find.byType(Scheda))) t.testo];
+      expect(schedeAtti.last, 'Assistente');
+      await tester.tap(find.widgetWithText(Tab, 'Assistente'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AssistentePage), findsOneWidget);
+
+      // Strumenti: Ricerche e feedback è una scheda
+      await tester.tap(_nelMenu('Strumenti'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(Tab, 'Ricerche e feedback'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RicerchePage), findsOneWidget);
+    });
+
+    testWidgets('i collegamenti alle vecchie voci aprono la nuova posizione', (tester) async {
+      await apri(tester, const Size(1400, 1000));
+      NavigazioneAura.istanza.vai('assistente');
+      await tester.pumpAndSettle();
+      expect(find.byType(AssistentePage), findsOneWidget);
+      expect(find.descendant(of: find.byType(Column), matching: find.text('Atti')), findsWidgets);
+
+      NavigazioneAura.istanza.vai('performance', scheda: 'Riepilogo');
+      await tester.pumpAndSettle();
+      expect(find.byType(PerformancePage), findsOneWidget);
+      final barre = find.byType(TabBar);
+      expect(tester.widget<TabBar>(barre.last).controller?.index ?? DefaultTabController.of(tester.element(barre.last)).index,
+          2); // Obiettivi, Proposte, Riepilogo
+
+      NavigazioneAura.istanza.vai('feedback');
+      await tester.pumpAndSettle();
+      expect(find.byType(RicerchePage), findsOneWidget);
+
+      NavigazioneAura.istanza.vai('trasparenza');
+      // senza pumpAndSettle: gli schemi ANAC sono in una cache statica, rimasta in attesa dalla prova
+      // precedente (la barra di avanzamento non si ferma)
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(TrasparenzaPage), findsOneWidget);
+    });
+
+    testWidgets('Performance e Ricerche e feedback visibili ma disattivate per chi non è amministratore', (tester) async {
+      await apri(tester, const Size(1400, 1000), ruoli: ['PERFORMANCE_AMMINISTRATORE', 'ANALISI_RICERCHE']);
+      // la sola scheda di Trasparenza è Performance, disattivata: la voce si vede ma non si apre
+      expect(_nelMenu('Trasparenza'), findsOneWidget);
+      await tester.tap(_nelMenu('Trasparenza'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AreaTrasparenzaPage), findsNothing);
+      // e non è tra i moduli della Home
+      expect(find.descendant(of: find.byType(HomePage), matching: find.text('Trasparenza')), findsNothing);
+      // Strumenti: la scheda Ricerche e feedback c'è, ma al posto della pagina il motivo
+      await tester.tap(_nelMenu('Strumenti'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(Tab, 'Ricerche e feedback'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RicerchePage), findsNothing);
+      expect(find.text(motivoInAttesaDiVerifica), findsOneWidget);
+      expect(_nelMenu('Atti'), findsOneWidget); // solo l'Assistente: il modulo c'è
+    });
+
+    testWidgets('senza Verifiche ANAC, Anticorruzione e Performance niente voce Trasparenza', (tester) async {
+      await apri(tester, const Size(1400, 1000), ruoli: ['CONTROLLORE']);
+      expect(_nelMenu('Trasparenza'), findsNothing);
+      expect(_nelMenu('Strumenti'), findsOneWidget);
+      await tester.tap(_nelMenu('Strumenti'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(Tab, 'Ricerche e feedback'), findsNothing); // non è analista
+    });
+
+    testWidgets('Trasparenza con la sola Performance attiva per l\'amministratore senza gli altri moduli', (tester) async {
+      await apri(tester, const Size(1400, 1000), moduli: ['performance']);
+      await tester.tap(_nelMenu('Trasparenza'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PerformancePage), findsOneWidget); // una sola scheda: la pagina direttamente
+      expect(find.widgetWithText(Tab, 'Verifiche ANAC'), findsNothing);
+      expect(_nelMenu('Atti'), findsNothing); // né redazione né assistente
     });
 
     testWidgets('tablet: menu a sinistra con le sole icone', (tester) async {

@@ -17,13 +17,19 @@ import 'riepilogo.dart';
 /// attività, rischi e misure e dei procedimenti, proposte dei referenti,
 /// monitoraggio delle misure, riepilogo con gli allegati al PTPCT.
 class AnticorruzionePage extends StatefulWidget {
-  const AnticorruzionePage({super.key});
+  const AnticorruzionePage({super.key, this.scheda});
+
+  /// Scheda da aprire per nome (es. 'Proposte' dalla Home); altrimenti la prima.
+  final String? scheda;
 
   @override
   State<AnticorruzionePage> createState() => _AnticorruzionePageState();
 }
 
 class _AnticorruzionePageState extends State<AnticorruzionePage> {
+  /// I nomi delle schede, nell'ordine della barra (Relazioni solo per l'RPCT).
+  static const _schede = ['Mappatura', 'Elenco', 'Catalogo', 'Proposte', 'Monitoraggio', 'Riepilogo', 'Relazioni'];
+
   late Future<DatiAnticorruzione> _dati;
   int _versione = 0; // cambia quando si ricaricano i dati comuni: le schede si ricreano
 
@@ -48,6 +54,7 @@ class _AnticorruzionePageState extends State<AnticorruzionePage> {
         value: dati,
         child: DefaultTabController(
           length: rpct ? 7 : 6,
+          initialIndex: switch (_schede.indexOf(widget.scheda ?? '')) { -1 => 0, 6 when !rpct => 0, final i => i },
           child: Column(children: [
             BarraSchede(schede: [
               const Scheda(Icon(Icons.account_tree_outlined), 'Mappatura'),

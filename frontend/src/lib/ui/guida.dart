@@ -63,6 +63,15 @@ const suggerimenti = <String, String>{
   'Norme (Normattiva)': 'Norme scaricate da Normattiva, aggiornate ogni notte',
   'Regolamenti e altre norme': 'Regolamenti interni e norme caricate a mano',
   'Consulta articolo': 'Cerca e leggi un articolo di legge',
+  'Assistente': 'Chat con l\'assistente: scrive e rivede testi, riassume e risponde sui documenti che carichi',
+  // Menu principale e Trasparenza
+  'AURA-Home': 'Pagina iniziale: cose da fare e moduli a cui hai accesso',
+  'Verifiche ANAC': 'Verifica dei dati pubblicati in Amministrazione Trasparente secondo gli schemi ANAC',
+  'Anticorruzione': 'Mappatura dei processi, rischi corruttivi, misure, proposte e monitoraggio',
+  'Performance': 'Obiettivi del PIAO per struttura, con azioni, misure e avanzamento',
+  // Strumenti
+  'Da PDF a documento modificabile': 'Converte un PDF in un documento Word o OpenDocument',
+  'Ricerche e feedback': 'Ricerche senza risposta e giudizi di utenti e cittadini',
   // Archivi
   'Pacchetti': 'Pacchetti di modelli e checklist da installare o aggiornare',
   'Censimento MEF': 'Confronto con il censimento degli immobili pubblici del MEF',

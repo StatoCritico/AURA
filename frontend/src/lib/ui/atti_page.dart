@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../stato/auth_state.dart';
+import 'assistente/assistente_page.dart';
 import 'atti/fasi_page.dart';
 import 'bozze/bozze_page.dart';
 import 'comuni.dart';
@@ -9,15 +10,19 @@ import 'controllo/controlli_page.dart';
 import 'libreria/libreria_page.dart';
 
 /// Voce "Atti" del menu (modulo redazione): i miei atti, fasi, libreria normativa, controllo e
-/// modelli, una scheda per ognuna secondo i ruoli dell'utente, come le altre voci dei moduli.
+/// modelli, una scheda per ognuna secondo i ruoli dell'utente, come le altre voci dei moduli;
+/// AURA: per ultima l'Assistente (modulo assistente).
 /// Con una sola scheda la pagina è direttamente quella.
 class AttiPage extends StatelessWidget {
-  const AttiPage({super.key, required this.utente, this.scheda, this.contrattoId});
+  const AttiPage({super.key, required this.utente, this.scheda, this.contrattoId, this.conversazione});
 
   final Utente utente;
 
   /// AURA: contratto preimpostato in "I miei atti" (filtro e Nuovo atto), da Contratti.
   final String? contrattoId;
+
+  /// AURA: la chat dell'assistente (modulo assistente), ultima scheda; null = senza.
+  final ConversazioneAssistente? conversazione;
 
   /// Scheda da aprire, per nome (es. "Controllo atti" dalla Home); altrimenti la prima.
   final String? scheda;
@@ -36,7 +41,11 @@ class AttiPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final elenco = schede(utente, contrattoId: contrattoId);
+    final elenco = [
+      if (utente.modulo('redazione')) ...schede(utente, contrattoId: contrattoId),
+      // AURA: l'assistente, prima voce del menu, è l'ultima scheda degli Atti
+      if (conversazione case final c?) ('Assistente', Icons.chat_outlined, AssistentePage(conversazione: c)),
+    ];
     if (elenco.length == 1) return elenco.first.$3;
     final iniziale = elenco.indexWhere((s) => s.$1 == scheda);
     return DefaultTabController(

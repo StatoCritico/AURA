@@ -27,6 +27,12 @@ class RichiestaNavigazione {
 /// costruisce, prende i parametri con [prendiParametri] (che li consuma: un secondo accesso
 /// alla voce dal menu parte pulito).
 ///
+/// Le vecchie voci diventate schede (30/11/2026: `assistente` in Atti, `feedback` in Strumenti,
+/// `anticorruzione` e `performance` nella voce `trasparenza`, la cui vecchia pagina è la scheda
+/// "Verifiche ANAC") si chiedono ancora con la loro chiave: il menu apre la voce che le contiene
+/// sulla scheda giusta, e la [RichiestaNavigazione.scheda] diventa la sotto-scheda
+/// (`vociSpostate` in `home_shell.dart`). Es. `vai('performance', scheda: 'Proposte')`.
+///
 /// Collegamento nel menu (per il coordinatore), in `_HomeShellState`:
 /// ```dart
 /// @override

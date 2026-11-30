@@ -11,7 +11,10 @@ import '../relazioni/relazioni.dart';
 /// misure; proposte sugli obiettivi (decise dall'approvatore); riepilogo per struttura; PIAO
 /// (solo l'amministratore PIAO).
 class PerformancePage extends StatefulWidget {
-  const PerformancePage({super.key});
+  const PerformancePage({super.key, this.scheda});
+
+  /// Scheda da aprire per nome (es. 'Proposte' dalla Home); altrimenti la prima.
+  final String? scheda;
 
   @override
   State<PerformancePage> createState() => _PerformancePageState();
@@ -51,6 +54,14 @@ class _PerformancePageState extends State<PerformancePage> {
         value: dati,
         child: DefaultTabController(
           length: (dati.amministratore ? 5 : 3) + (dati.misureDisponibili ? 1 : 0),
+          initialIndex: switch ([
+            'Obiettivi', 'Proposte', 'Riepilogo',
+            if (dati.misureDisponibili) 'Radici',
+            if (dati.amministratore) ...['PIAO', 'Relazione'],
+          ].indexOf(widget.scheda ?? '')) {
+            -1 => 0,
+            final i => i,
+          },
           child: Column(children: [
             BarraSchede(schede: [
               const Scheda(Icon(Icons.flag_outlined), 'Obiettivi'),

@@ -10,13 +10,11 @@ const _descrizioni = {
   'Manutenzione': 'Manutenzione degli immobili e degli impianti (disponibile successivamente).',
   'Energia': 'Consumi, forniture e contratti dell\'energia (disponibile successivamente).',
   'Archivi': 'Archivi dei documenti e aggiornamenti delle norme da Normattiva.',
-  'Atti': 'Redazione degli atti guidata dai modelli, controllo successivo di regolarità, libreria normativa '
-      'e modelli e checklist dell\'ente.',
-  'Trasparenza': 'Verifica dei dati pubblicati in Amministrazione Trasparente.',
-  'Anticorruzione': 'Mappatura dei processi, valutazione dei rischi, misure, proposte e monitoraggio.',
-  'Performance': 'Obiettivi del PIAO per struttura, con azioni, misure, indicatori e avanzamento.',
-  'Assistente': 'Scrive e rivede testi, riassume e risponde sui documenti che carichi.',
-  'Ricerche e feedback': 'Cosa cercano gli utenti e i cittadini, e i loro giudizi.',
+  'Atti': 'Redazione degli atti guidata dai modelli, controllo successivo di regolarità, libreria normativa, '
+      'modelli e checklist dell\'ente e l\'assistente, che scrive e rivede testi e risponde sui documenti.',
+  'Trasparenza': 'Verifiche ANAC dei dati pubblicati in Amministrazione Trasparente, anticorruzione (mappatura dei '
+      'processi, rischi e misure) e performance (obiettivi del PIAO).',
+  'Strumenti': 'Da PDF a documento modificabile e, per chi le segue, ricerche e feedback degli utenti.',
   'Amministrazione': 'Utenti, strutture, accesso e configurazione dell\'ente.',
 };
 
