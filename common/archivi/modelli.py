@@ -1,12 +1,12 @@
-"""Modelli ORM di Archivi, allineati a deploy/k8s/sql/0040_archivi_aggiornamenti.sql e
-0041_censimento_mef.sql. Usano la stessa Base di common/models.py (stesso metadata)."""
+"""Modelli ORM di Archivi, allineati a deploy/k8s/sql/0040_archivi_aggiornamenti.sql,
+0041_censimento_mef.sql, 0066_server_mcp.sql e 0067_popola_banche_dati.sql. Usano la stessa Base di common/models.py (stesso metadata)."""
 
 from __future__ import annotations
 
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Double, ForeignKey, Integer, String, Text, func
+from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Double, ForeignKey, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from common.models import Base, nuovo_id
@@ -18,6 +18,8 @@ class TipoLavoroArchivi:
     MEF_CARICA = "MEF_CARICA"  # file del MEF caricato dall'utente (API, subito)
     MEF_SEDI = "MEF_SEDI"  # sedi popolate dal censimento (API, subito)
     MEF_CATASTO = "MEF_CATASTO"  # unità catastali popolate dal censimento (API, subito)
+    POPOLA_SCARICA = "POPOLA_SCARICA"  # «Popola da banche dati»: scaricamento dalla fonte (worker)
+    POPOLA_IMPORTA = "POPOLA_IMPORTA"  # «Popola da banche dati»: righe importate in NocoBase (API, subito)
 
 
 class TipoFonte:
@@ -135,3 +137,23 @@ class ServerMcp(Base):
     ultimo_messaggio: Mapped[str | None] = mapped_column(Text)
     strumenti: Mapped[list[Any] | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class DatoPopola(Base):
+    """Righe scaricate da una banca dati esterna per «Popola da banche dati» (common/archivi/popola.py):
+    tabella di appoggio, come mef_immobili per il censimento MEF. Ogni scaricamento della stessa
+    tipologia sostituisce le righe dell'ente; da qui l'anteprima confronta con NocoBase."""
+
+    __tablename__ = "popola_dati"
+    __table_args__ = (UniqueConstraint("ente_id", "tipologia", "chiave", name="uq_popola_dati_chiave"),)
+
+    id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True
+    )
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    tipologia: Mapped[str] = mapped_column(String(20))  # COMUNI, CATASTO, CONTRATTI, OPERATORI
+    chiave: Mapped[str] = mapped_column(String(120))  # chiave naturale normalizzata
+    dati: Mapped[dict[str, Any]] = mapped_column(JSON)
+    fonte: Mapped[str | None] = mapped_column(String(500))
+    lavoro_id: Mapped[str | None] = mapped_column(String(36))
+    scaricato_il: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

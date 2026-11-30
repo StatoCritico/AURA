@@ -638,3 +638,183 @@ _HTTP_MCP = None  # i test sostituiscono il client HTTP
 
 def _http_mcp():
     return _HTTP_MCP
+
+
+# --- Popola da banche dati ----------------------------------------------------------------------
+# Comuni (ISTAT), catasto (Zornade), contratti e operatori (BDNCP di ANAC): il worker scarica dalla
+# fonte nella tabella popola_dati (lavoro POPOLA_SCARICA); qui l'anteprima confronta con NocoBase
+# (nuovi, già presenti uguali, già presenti ma diversi) e la conferma importa i nuovi scelti e
+# aggiorna i diversi scelti (common/archivi/popola.py). Le sedi vengono dal censimento MEF.
+
+from common.archivi import anac as _anac, istat as _istat, popola as _banche, zornade as _zornade  # noqa: E402
+from common.archivi.modelli import DatoPopola  # noqa: E402
+from sqlalchemy import func as _func  # noqa: E402
+from common.nocobase import scrittura as _scrittura  # noqa: E402
+from common.nocobase.modelli import Ambito as _Ambito, Comune as _Comune, Sede as _Sede  # noqa: E402
+
+_TIPOLOGIE_URL = {"comuni": _banche.COMUNI, "catasto": _banche.CATASTO, "contratti": _banche.CONTRATTI,
+                  "operatori": _banche.OPERATORI}  # fmt: skip
+
+
+class PopolaScaricaIn(BaseModel):
+    url: str | None = Field(None, max_length=500, pattern=r"^https?://\S+$")  # comuni: altro indirizzo ISTAT
+    comune_id: int | None = None  # catasto: comune di NocoBase
+    foglio: str | None = Field(None, max_length=200, pattern=r"^[0-9A-Za-z, ]*$")  # uno o più fogli, con la virgola
+    particella: str | None = Field(None, max_length=20)
+    sezione: str | None = Field(None, max_length=10)
+    anno: int | None = Field(None, ge=2010, le=2100)  # contratti e operatori
+    codice_fiscale: str | None = Field(None, max_length=16, pattern=r"^[0-9A-Za-z]*$")
+    mesi: list[int] | None = None
+
+
+class PopolaIn(BaseModel):
+    conferma: bool = False
+    nuovi: list[str] | str | None = None  # chiavi da importare, o "tutti"
+    aggiorna: list[str] | str | None = None  # chiavi dei diversi da aggiornare, o "tutti"
+    province: list[str] | None = None  # comuni: sigle delle province scelte
+    ambiti: dict[str, int] | None = None  # comuni: ambito per provincia dei comuni nuovi
+    sede_id: int | None = None  # catasto: sede delle particelle nuove
+    anno: int | None = None
+
+
+def _tipologia(nome: str) -> str:
+    if nome not in _TIPOLOGIE_URL:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Tipologia non prevista")
+    return _TIPOLOGIE_URL[nome]
+
+
+def _dbn_popola():
+    dbn = db_nocobase_ente()
+    if dbn is None:
+        raise ErroreApi(HTTPStatus.CONFLICT, "Le tabelle di NocoBase non sono di questo ente (NOCOBASE_DATABASE_URL)")
+    return dbn
+
+
+async def _ultimo_scaricamento(tipologia: str) -> LavoroArchivi | None:
+    righe = (await db().scalars(
+        select(LavoroArchivi).where(LavoroArchivi.ente_id == ente_id(), LavoroArchivi.tipo == TipoLavoroArchivi.POPOLA_SCARICA)
+        .order_by(LavoroArchivi.created_at.desc()).limit(30))).all()  # fmt: skip
+    anac = {_banche.CONTRATTI: "ANAC", _banche.OPERATORI: "ANAC"}
+    cercata = anac.get(tipologia, tipologia)
+    return next((x for x in righe if (x.richiesta or {}).get("tipologia") == cercata), None)
+
+
+@bp.get("/popola")
+@puo_vedere
+async def stato_popola():
+    sessione = db()
+    riepilogo = await _banche.riepilogo(sessione, ente_id())
+    for t in _banche.TIPOLOGIE:
+        ultimo = await _ultimo_scaricamento(t)
+        riepilogo[t]["ultimo_scaricamento"] = out(LavoroOut, ultimo) if ultimo else None
+    server = await sessione.scalar(select(ServerMcp).where(ServerMcp.codice == _zornade.CODICE_SERVER))
+    return {
+        "tipologie": riepilogo,
+        "predefiniti": {"url_istat": _istat.URL_ISTAT, "pagina_istat": _istat.PAGINA_ISTAT,
+                        "anno": datetime.now().year - 1, "codice_fiscale": _anac.CF_AUSL_ROMAGNA, "url_anac": _anac.BASE},
+        "zornade": {"configurato": bool(server and server.url), "chiave": bool(server and server.segreto_cifrato),
+                    "attivo": bool(server and server.attivo)},
+        "attribuzioni": {_banche.COMUNI: _istat.ATTRIBUZIONE, _banche.CATASTO: _zornade.ATTRIBUZIONE,
+                         _banche.CONTRATTI: _anac.ATTRIBUZIONE, _banche.OPERATORI: _anac.ATTRIBUZIONE},
+    }  # fmt: skip
+
+
+@bp.get("/popola/comuni/province")
+@puo_vedere
+async def popola_province():
+    """Regioni e province dell'elenco ISTAT scaricato (per il doppio elenco della pagina)."""
+    righe = [d.dati for d in await _banche.righe(db(), ente_id(), _banche.COMUNI)]
+    return {"regioni": _istat.regioni_province(righe)}
+
+
+@bp.get("/popola/riferimenti")
+@puo_vedere
+async def popola_riferimenti():
+    """Ambiti, comuni e sedi di NocoBase (scelta del comune e della sede per il catasto)."""
+    dbn = _dbn_popola()
+    ambiti = (await dbn.scalars((await _scrittura.seleziona(dbn, _Ambito)).order_by(_Ambito.numero))).all()
+    comuni = (await dbn.scalars((await _scrittura.seleziona(dbn, _Comune)).order_by(_Comune.denominazione))).all()
+    sedi = (await dbn.scalars((await _scrittura.seleziona(dbn, _Sede)).order_by(_Sede.codice))).all()
+    return {
+        "ambiti": [{"id": a.id, "numero": a.numero, "nome": a.nome} for a in ambiti],
+        "comuni": [{"id": c.id, "denominazione": c.denominazione, "provincia": c.provincia,
+                    "codice_istat": c.codice_istat} for c in comuni],
+        "sedi": [{"id": s.id, "codice": s.codice, "denominazione": s.denominazione, "comune_id": s.comune_id} for s in sedi],
+    }  # fmt: skip
+
+
+@bp.post("/popola/<nome>/scarica")
+@puo_usare
+async def popola_scarica(nome: str):
+    """Accoda lo scaricamento dalla fonte (worker). Contratti e operatori: un solo scaricamento ANAC."""
+    tipologia = _tipologia(nome)
+    dati = corpo(PopolaScaricaIn) if _ha_corpo() else PopolaScaricaIn()
+    richiesta: dict = {"tipologia": tipologia}
+    if tipologia == _banche.COMUNI:
+        richiesta["url"] = dati.url or _istat.URL_ISTAT
+    elif tipologia == _banche.CATASTO:
+        if not dati.comune_id or not (dati.foglio or "").strip(" ,"):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indicare il comune e almeno un foglio")
+        dbn = _dbn_popola()
+        comune = await _scrittura.leggi(dbn, _Comune, dati.comune_id)
+        if comune is None:
+            raise ErroreApi(HTTPStatus.NOT_FOUND, "Comune non trovato")
+        server = await db().scalar(select(ServerMcp).where(ServerMcp.codice == _zornade.CODICE_SERVER))
+        if server is None or not server.url or not server.segreto_cifrato:
+            raise ErroreApi(HTTPStatus.CONFLICT, "Configurare indirizzo e chiave di Zornade in Archivi → Server MCP")
+        richiesta |= {"comune_id": comune.id, "comune": comune.denominazione, "foglio": dati.foglio.strip(" ,"),
+                      "particella": dati.particella or None, "sezione": dati.sezione or None}  # fmt: skip
+    else:
+        mesi = sorted({m for m in dati.mesi or [] if 1 <= m <= 12})
+        richiesta = {"tipologia": "ANAC", "anno": dati.anno or datetime.now().year - 1,
+                     "codice_fiscale": (dati.codice_fiscale or _anac.CF_AUSL_ROMAGNA).upper(), "mesi": mesi}  # fmt: skip
+    sessione = db()
+    in_corso = await _ultimo_scaricamento(tipologia)
+    if in_corso is not None and in_corso.stato in ("IN_CODA", "IN_CORSO"):
+        if in_corso.stato == "IN_CODA":
+            await notifica(coda.ARCHIVI, {"lavoro_id": in_corso.id})
+        return out(LavoroOut, in_corso), HTTPStatus.ACCEPTED
+    lavoro = _lavoro(TipoLavoroArchivi.POPOLA_SCARICA, richiesta=richiesta)
+    sessione.add(lavoro)
+    await sessione.commit()
+    await notifica(coda.ARCHIVI, {"lavoro_id": lavoro.id})
+    return out(LavoroOut, lavoro), HTTPStatus.ACCEPTED
+
+
+@bp.post("/popola/<nome>")
+@puo_usare
+async def popola_anteprima(nome: str):
+    """Senza `conferma`: anteprima (nuovi, uguali, diversi). Con `conferma`: importa i `nuovi`
+    scelti e aggiorna i diversi in `aggiorna`; poi restituisce il nuovo confronto."""
+    tipologia = _tipologia(nome)
+    dati = corpo(PopolaIn) if _ha_corpo() else PopolaIn()
+    sessione = db()
+    n = await sessione.scalar(select(_func.count()).select_from(DatoPopola).where(
+        DatoPopola.ente_id == ente_id(), DatoPopola.tipologia == tipologia))
+    if not n:
+        raise ErroreApi(HTTPStatus.CONFLICT, "Prima scaricare i dati dalla fonte")
+    dbn = _dbn_popola()
+    parametri = dati.model_dump()
+    esito = {"inseriti": 0, "aggiornati": 0, "saltati": 0}
+    if dati.conferma:
+        try:
+            esito = await _banche.APPLICAZIONI[tipologia](sessione, dbn, ente_id(), utente().username, parametri)
+        except ValueError as e:
+            await dbn.rollback()
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, str(e)) from e
+        except DBAPIError as e:
+            await dbn.rollback()
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database di NocoBase ha rifiutato: {messaggio_errore(e)}") from e
+        await dbn.commit()
+    risultato = await _banche.confronta(tipologia, sessione, dbn, ente_id(), parametri)
+    risultato |= esito | {"tipologia": tipologia, "applicata": dati.conferma, "esito": "OK"}
+    if dati.conferma:
+        risultato["messaggio"] = (f"{esito['inseriti']} importati, {esito['aggiornati']} aggiornati"
+                                  + (f", {esito['saltati']} saltati (manca l'ambito)" if esito["saltati"] else "")
+                                  + f". {risultato['messaggio']}")  # fmt: skip
+        riepilogo = {k: v for k, v in risultato.items() if not isinstance(v, (list, dict))}
+        sessione.add(_lavoro(TipoLavoroArchivi.POPOLA_IMPORTA, richiesta={"tipologia": tipologia},
+                             stato="COMPLETATA", risultato=riepilogo))  # fmt: skip
+        audit(sessione, utente(), "popola_banche_dati", ente_id(), tipologia, esito)
+        await sessione.commit()
+    return risultato

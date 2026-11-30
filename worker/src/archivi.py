@@ -4,7 +4,11 @@
   del CronJob notturno (normattiva-sync, copiato nell'immagine del worker in /app/normattiva_sync)
   in un processo separato: stessa logica, stesso registro (tabella normattiva_sync);
 - MEF_SCARICA: scarica dal sito del MEF il censimento dell'anno (predefinito il file degli enti del
-  Servizio sanitario), tiene le righe dell'ente (codice fiscale) e le salva in mef_immobili.
+  Servizio sanitario), tiene le righe dell'ente (codice fiscale) e le salva in mef_immobili;
+- POPOLA_SCARICA: «Popola da banche dati» (common/archivi/popola.py): scarica dalla fonte della
+  tipologia e salva le righe in popola_dati, da confrontare poi con NocoBase (anteprima nell'API):
+  COMUNI dall'elenco ISTAT, CATASTO dalle particelle di Zornade (server MCP configurato in Archivi),
+  ANAC (contratti e operatori) dai file mensili dei CIG e dagli aggiudicatari della BDNCP.
 
 Un lavoro può durare più del consumer_timeout di RabbitMQ (30 minuti): il messaggio si conferma
 subito dopo la presa in carico e il lavoro prosegue in un task; lo stato resta nel database.
@@ -24,8 +28,8 @@ import httpx
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from common.archivi import mef
-from common.archivi.modelli import FonteAggiornamento, LavoroArchivi, TipoFonte, TipoLavoroArchivi
+from common.archivi import anac, istat, mef, popola, zornade
+from common.archivi.modelli import FonteAggiornamento, LavoroArchivi, ServerMcp, TipoFonte, TipoLavoroArchivi
 from common.patrimonio import import_mef
 
 log = logging.getLogger("worker.archivi")
@@ -41,8 +45,9 @@ def _ora() -> datetime:
 
 class LavoriArchivi:
     def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], comando_normattiva: str | None = None,
-                 http: httpx.AsyncClient | None = None):
+                 http: httpx.AsyncClient | None = None, chiave_cifratura: str | None = None):
         self.sessionmaker = sessionmaker
+        self._chiave_cifratura = chiave_cifratura
         self.comando_normattiva = comando_normattiva or COMANDO_NORMATTIVA
         self.http = http
         self.nome = socket.gethostname()
@@ -93,6 +98,8 @@ class LavoriArchivi:
                 esito, risultato = await self._aggiorna_fonte(fonte_id)
             elif tipo == TipoLavoroArchivi.MEF_SCARICA:
                 esito, risultato = await self._scarica_mef(ente_id, richiesta)
+            elif tipo == TipoLavoroArchivi.POPOLA_SCARICA:
+                esito, risultato = await self._popola(lavoro_id, ente_id, richiesta)
             else:
                 esito, risultato = "ERRORE", {"messaggio": f"Tipo di lavoro sconosciuto: {tipo}"}
         except Exception as e:  # noqa: BLE001 - qualunque errore chiude il lavoro con il motivo
@@ -162,3 +169,88 @@ class LavoriArchivi:
             await db.commit()
         return "OK", {"messaggio": f"{n} righe dell'ente da {nome}", "file": nome, "righe": n,
                       "righe_file": len(righe), "anno": anno}
+
+    # --- Popola da banche dati ------------------------------------------------------------
+
+    @property
+    def chiave_cifratura(self) -> str:
+        if self._chiave_cifratura is None:
+            from common.config import get_settings
+
+            self._chiave_cifratura = get_settings().chiave_cifratura
+        return self._chiave_cifratura
+
+    async def _avanzamento(self, lavoro_id: str, testo: str) -> None:
+        """Messaggio di avanzamento visibile nella pagina mentre il lavoro è in corso."""
+        async with self.sessionmaker() as db:
+            lavoro = await db.get(LavoroArchivi, lavoro_id)
+            if lavoro is not None:
+                lavoro.risultato = {"messaggio": testo}
+                await db.commit()
+
+    async def _popola(self, lavoro_id: str, ente_id: str | None, richiesta: dict) -> tuple[str, dict]:
+        if not ente_id:
+            return "ERRORE", {"messaggio": "Ente non indicato"}
+        tipologia = richiesta.get("tipologia")
+        http = self.http or httpx.AsyncClient(timeout=httpx.Timeout(300, connect=30), follow_redirects=True)
+        try:
+            if tipologia == popola.COMUNI:
+                return await self._popola_comuni(http, lavoro_id, ente_id, richiesta)
+            if tipologia == popola.CATASTO:
+                return await self._popola_catasto(http, lavoro_id, ente_id, richiesta)
+            if tipologia in ("ANAC", popola.CONTRATTI, popola.OPERATORI):
+                return await self._popola_anac(http, lavoro_id, ente_id, richiesta)
+            return "ERRORE", {"messaggio": f"Tipologia sconosciuta: {tipologia}"}
+        finally:
+            if self.http is None:
+                await http.aclose()
+
+    async def _popola_comuni(self, http, lavoro_id: str, ente_id: str, richiesta: dict) -> tuple[str, dict]:
+        url = richiesta.get("url") or istat.URL_ISTAT
+        nome, dati = await istat.scarica(http, url)
+        righe = await asyncio.to_thread(istat.leggi_elenco, nome, dati)
+        per_chiave = {popola.norma_istat(r["codice_istat"]): r for r in righe}
+        async with self.sessionmaker() as db:
+            n = await popola.salva(db, ente_id, popola.COMUNI, per_chiave, url, lavoro_id)
+            await db.commit()
+        regioni = len({r["regione"] for r in righe})
+        return "OK", {"messaggio": f"{n} comuni di {regioni} regioni dall'elenco ISTAT", "righe": n, "file": nome}
+
+    async def _popola_catasto(self, http, lavoro_id: str, ente_id: str, richiesta: dict) -> tuple[str, dict]:
+        async with self.sessionmaker() as db:
+            server = await db.scalar(select(ServerMcp).where(ServerMcp.codice == zornade.CODICE_SERVER))
+        if server is None or not server.url:
+            return "ERRORE", {"messaggio": "Server MCP «zornade» non configurato (Archivi → Server MCP)"}
+        if not server.segreto_cifrato:
+            return "ERRORE", {"messaggio": "Manca la chiave API di Zornade (Archivi → Server MCP)"}
+        intestazioni = zornade.intestazioni(server.intestazione, server.segreto_cifrato, self.chiave_cifratura)
+        comune, comune_id = richiesta["comune"], int(richiesta["comune_id"])
+        fogli = [f.strip() for f in str(richiesta.get("foglio") or "").split(",") if f.strip()]
+        trovate: dict[str, dict] = {}
+        meta: dict = {}
+        for i, foglio in enumerate(fogli, 1):
+            await self._avanzamento(lavoro_id, f"Foglio {foglio} ({i} di {len(fogli)})")
+            particelle, meta = await zornade.cerca(server.url, intestazioni, comune, foglio, richiesta.get("particella"),
+                                                   richiesta.get("sezione"), http=http)  # fmt: skip
+            trovate |= popola.righe_catasto(particelle, comune_id, comune)
+        async with self.sessionmaker() as db:
+            n = await popola.salva(db, ente_id, popola.CATASTO, trovate, f"Zornade: {comune}, fogli {', '.join(fogli)}",
+                                   lavoro_id)  # fmt: skip
+            await db.commit()
+        return "OK", {"messaggio": f"{n} particelle di {comune} (fogli {', '.join(fogli)}) da Zornade", "righe": n,
+                      "licenze": meta.get("licenses")}  # fmt: skip
+
+    async def _popola_anac(self, http, lavoro_id: str, ente_id: str, richiesta: dict) -> tuple[str, dict]:
+        anno = int(richiesta.get("anno") or datetime.now().year - 1)
+        cf = richiesta.get("codice_fiscale") or anac.CF_AUSL_ROMAGNA
+        mesi = [int(m) for m in richiesta.get("mesi") or []] or None
+        contratti, letti = await anac.scarica_anno(http, anno, cf, mesi, lambda t: self._avanzamento(lavoro_id, t),
+                                                   cartella=os.environ.get("ARCHIVI_TMP") or None)  # fmt: skip
+        operatori = anac.operatori_da_contratti(contratti)
+        fonte = f"ANAC BDNCP {anno}, stazione appaltante {cf}"
+        async with self.sessionmaker() as db:
+            n = await popola.salva(db, ente_id, popola.CONTRATTI, contratti, fonte, lavoro_id)
+            m = await popola.salva(db, ente_id, popola.OPERATORI, operatori, fonte, lavoro_id)
+            await db.commit()
+        return "OK", {"messaggio": f"{n} CIG del {anno} della stazione appaltante {cf} e {m} aggiudicatari "
+                                   f"({len(letti)} file letti)", "righe": n, "operatori": m, "anno": anno}
