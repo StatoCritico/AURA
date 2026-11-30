@@ -1,6 +1,9 @@
 """Modulo Redazione: bozze personali di atti, compilate secondo un modello a 4 fasi.
 
-Ogni utente vede solo le proprie bozze. La bozza conserva le risposte alle domande, i
+Chi vede quali bozze lo decide l'ambito di "I miei atti" (common/atti_aura.ambito_atti, AURA):
+Admin e Amministrativi tutte quelle dell'ente, un RUP le proprie e quelle dei contratti di cui è
+RUP, gli altri solo le proprie (come in atti-pa); le aprono e le modificano allo stesso modo,
+le elimina solo l'autore o l'amministratore. La bozza conserva le risposte alle domande, i
 valori dei campi e le personalizzazioni (capoversi facoltativi tolti o aggiunti, testi
 riscritti); il testo dell'atto è composto dal modello a ogni salvataggio.
 """
@@ -14,14 +17,14 @@ from common import atti_aura as aa
 from common.dati_personali import DatiPersonaliNonDisponibili, StatoDatiPersonali
 from common.documenti import DocumentiError
 from common.llm import LlmError, espandi_appunti
-from common.models import AuditLog, Bozza, Fase, ModelloAtto
+from common.models import AuditLog, Bozza, Fase, ModelloAtto, Ruolo, User
 from common.normattiva import Urn
 from common.normattiva.citazioni import citazione_riferimento
 from common.odt import segnaposto_non_compilati
 from common.verifica import verifica_riferimenti
 from flask import Blueprint
 from pydantic import BaseModel, Field
-from sqlalchemy import DateTime, func, select
+from sqlalchemy import DateTime, func, or_, select
 
 from composizione import (
     aggiorna_bozza,
@@ -92,6 +95,9 @@ class FiltroBozze(BaseModel):
     q: str | None = None
     # AURA: id del contratto, "libero" per gli atti senza contratto
     contratto_id: str | None = None
+    # AURA: e-mail del RUP dei contratti; vuoto o "tutti" = tutti. Per un RUP il server lo
+    # ignora e usa sempre il suo (ambito_atti)
+    rup: str | None = None
 
 
 def _sintesi(b: Bozza, ctx: dict | None = None) -> dict:
@@ -118,15 +124,39 @@ def _sintesi(b: Bozza, ctx: dict | None = None) -> dict:
         "fasi_totali": len(b.modello.definizione_json.get("fasi", [])),
         "data_adozione_prevista": b.data_adozione_prevista and b.data_adozione_prevista.isoformat(),
         "updated_at": b.updated_at and b.updated_at.isoformat(),
+        # AURA: autore dell'atto (l'elenco può contenere atti di altri utenti)
+        "proprio": b.owner_id == utente().id,
+        "autore": ctx.get("autori", {}).get(b.owner_id),
     }
 
 
-async def _bozza_propria(sessione, bozza_id: str) -> Bozza:
+async def _bozza_propria(sessione, bozza_id: str, *, elimina: bool = False) -> Bozza:
+    """La bozza, se l'utente la vede nel suo ambito di "I miei atti" (AURA); per eliminarla
+    serve esserne l'autore o l'amministratore."""
     bozza = await sessione.get(Bozza, bozza_id)
-    if bozza is None or bozza.owner_id != utente().id or bozza.ente_id != ente_id():
+    if bozza is None or bozza.ente_id != ente_id() or not await _accessibile(sessione, bozza, elimina=elimina):
         # stessa risposta per inesistente e altrui: non si rivela l'esistenza di atti di altri
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Bozza non trovata")
     return bozza
+
+
+async def _accessibile(sessione, bozza: Bozza, *, elimina: bool = False) -> bool:
+    u = utente()
+    if bozza.owner_id == u.id:
+        return True
+    if elimina:
+        return u.ha_ruolo(Ruolo.ADMIN)
+    ambito = await aa.ambito_atti(sessione, db_nocobase_ente(), u)
+    if ambito.modalita == aa.AMBITO_TUTTI:
+        return True
+    if ambito.modalita == aa.AMBITO_RUP and bozza.contratto_id:
+        return bozza.contratto_id in await aa.contratti_del_rup(db_nocobase_ente(), ambito.rup_email)
+    return False
+
+
+def _profilo(bozza: Bozza) -> User | None:
+    """Profilo con cui si compone l'atto: quello dell'autore (None: lo carica valuta)."""
+    return utente() if bozza.owner_id == utente().id else None
 
 
 async def _contesto(sessione, bozze: list[Bozza]) -> dict:
@@ -136,11 +166,16 @@ async def _contesto(sessione, bozze: list[Bozza]) -> dict:
     if any(b.contratto_id for b in bozze):
         contratti = {c["id"]: c for c in await contratti_nocobase(sessione) or []}
     codici = {c["id"]: c for c in (await aa.codici(sessione, ente_id(), dbn=db_nocobase_ente()))[0]}
-    return {"fasi": fasi, "contratti": contratti, "codici": codici}
+    altri = {b.owner_id for b in bozze if b.owner_id != utente().id}
+    autori = {utente().id: utente().nome_completo or utente().username}
+    if altri:
+        for u in (await sessione.scalars(select(User).where(User.id.in_(altri)))).all():
+            autori[u.id] = u.nome_completo or u.username
+    return {"fasi": fasi, "contratti": contratti, "codici": codici, "autori": autori}
 
 
 async def _dettaglio(sessione, bozza: Bozza) -> dict:
-    valutazione = await valuta(sessione, bozza, utente())
+    valutazione = await valuta(sessione, bozza, _profilo(bozza))
     m = bozza.modello
     return {
         **_sintesi(bozza, await _contesto(sessione, [bozza])),
@@ -185,19 +220,30 @@ def _riferimenti(dati: list[RiferimentoBozza]) -> list[dict]:
 async def elenco():
     filtro = parametri(FiltroBozze)
     q = filtro.q
-    query = (
-        select(Bozza)
-        .where(Bozza.ente_id == ente_id(), Bozza.owner_id == utente().id)
-        .order_by(Bozza.updated_at.desc())
-    )
+    sessione = db()
+    dbn = db_nocobase_ente()
+    ambito = await aa.ambito_atti(sessione, dbn, utente())
+    query = select(Bozza).where(Bozza.ente_id == ente_id()).order_by(Bozza.updated_at.desc())
+    # AURA: ambito di chi guarda; il filtro per RUP lo restringe, mai lo allarga
+    rup = (filtro.rup or "").strip()
+    rup = None if rup.lower() in ("", "tutti") else rup
+    if ambito.modalita == aa.AMBITO_RUP:
+        # i propri atti e quelli dei suoi contratti; il parametro `rup` non conta
+        del_rup = sorted(await aa.contratti_del_rup(dbn, ambito.rup_email))
+        query = query.where(or_(Bozza.owner_id == utente().id, Bozza.contratto_id.in_(del_rup)))
+    else:
+        if ambito.modalita != aa.AMBITO_TUTTI:
+            query = query.where(Bozza.owner_id == utente().id)
+        if rup:
+            query = query.where(Bozza.contratto_id.in_(sorted(await aa.contratti_del_rup(dbn, rup))))
     if q:
         query = query.where(Bozza.oggetto.like(f"%{q}%"))
     if filtro.contratto_id == "libero":
         query = query.where(Bozza.contratto_id.is_(None))
     elif filtro.contratto_id:
         query = query.where(Bozza.contratto_id == filtro.contratto_id)
-    bozze = list((await db().scalars(query)).unique().all())
-    ctx = await _contesto(db(), bozze)
+    bozze = list((await sessione.scalars(query)).unique().all())
+    ctx = await _contesto(sessione, bozze)
     return [_sintesi(b, ctx) for b in bozze]
 
 
@@ -277,7 +323,7 @@ async def crea():
     await _colloca(sessione, bozza, dati, dati.data_atto or datetime.now(impostazioni().tz).date())
     contratto = await contratto_nocobase(sessione, dati.contratto_id) if dati.contratto_id else None
     _precompila(bozza, modello, await _contesto(sessione, [bozza]), contratto, dati.data_atto)
-    aggiorna_bozza(bozza, await valuta(sessione, bozza, utente()))
+    aggiorna_bozza(bozza, await valuta(sessione, bozza, _profilo(bozza)))
     sessione.add(bozza)
     await sessione.flush()
     audit(sessione, utente(), "bozza", bozza.id, "CREATA",
@@ -307,14 +353,14 @@ async def aggiorna(bozza_id: str):
     if dati.personalizzazioni is not None:
         bozza.personalizzazioni_json = dati.personalizzazioni.model_dump()
         # un capoverso riscritto ma tornato uguale al testo standard non è più personalizzato
-        valutazione = await valuta(sessione, bozza, utente())
+        valutazione = await valuta(sessione, bozza, _profilo(bozza))
         bozza.personalizzazioni_json = {
             **bozza.personalizzazioni_json,
             "testi": valutazione.testi_effettivi(),
         }
     if dati.riferimenti is not None:
         bozza.riferimenti_json = _riferimenti(dati.riferimenti)
-    aggiorna_bozza(bozza, await valuta(sessione, bozza, utente()))
+    aggiorna_bozza(bozza, await valuta(sessione, bozza, _profilo(bozza)))
     # il salvataggio è automatico mentre si scrive: nel registro al massimo una modifica
     # ogni 5 minuti per bozza
     ultima = await sessione.scalar(
@@ -352,7 +398,7 @@ async def colloca(bozza_id: str):
 @redattore
 async def elimina(bozza_id: str):
     sessione = db()
-    bozza = await _bozza_propria(sessione, bozza_id)
+    bozza = await _bozza_propria(sessione, bozza_id, elimina=True)
     await sessione.delete(bozza)
     audit(sessione, utente(), "bozza", bozza_id, "ELIMINATA")
     await sessione.commit()
@@ -365,7 +411,7 @@ async def controllo_rapido(bozza_id: str):
     """Controlli immediati, senza LLM: campi obbligatori, segnaposto, riferimenti normativi."""
     sessione = db()
     bozza = await _bozza_propria(sessione, bozza_id)
-    valutazione = await valuta(sessione, bozza, utente())
+    valutazione = await valuta(sessione, bozza, _profilo(bozza))
     testo = valutazione.testo()
     giorno = data_riferimento(bozza, datetime.now(impostazioni().tz).date())
     riepilogo = valutazione.riepilogo()
@@ -409,7 +455,7 @@ class ArchiviaIn(BaseModel):
 
 async def _documento(sessione, bozza: Bozza, formato: str, omissis: bool) -> bytes:
     """Il documento dell'atto nel formato chiesto (odt composto, gli altri convertiti)."""
-    valutazione = await valuta(sessione, bozza, utente())
+    valutazione = await valuta(sessione, bozza, _profilo(bozza))
     carta = await carta_intestata(sessione, bozza.ente_id)
     try:
         odt = (

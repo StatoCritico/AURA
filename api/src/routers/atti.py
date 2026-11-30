@@ -1,7 +1,9 @@
 """AURA - Atti: fasi del contratto e dati per "I miei atti" (progettazione/aura_atti.md).
 
 - Fasi 01-99 (sottocartelle della cartella del contratto): le vedono tutti gli utenti della
-  redazione, le modifica l'amministratore.
+  redazione, le modifica l'amministratore. Ogni fase ha il suo gruppo di primo livello
+  (`gruppo`, solo per la presentazione: GRUPPI_FASI di common/atti_aura.py, /fasi/gruppi).
+- Filtro per RUP di "I miei atti" (/atti/filtro-rup): chi lo può cambiare lo decide il server.
 - Contratti, codici dei contratti pubblici (con quello vigente in una data) e percorsi
   dell'archivio, per la scelta in "Nuovo atto" e il filtro dell'elenco.
 - Destinazione: la cartella in cui andrà il documento di un atto (contratto + fase, oppure
@@ -76,6 +78,13 @@ class FiltroFasi(BaseModel):
 async def elenco_fasi():
     tutte = parametri(FiltroFasi).tutte
     return [aa.fase_out(f) for f in await aa.fasi_ente(db(), ente_id(), anche_inattive=tutte)]
+
+
+@bp.get("/fasi/gruppi")
+@autenticato()
+async def gruppi_fasi():
+    """Gruppi di primo livello delle fasi (intervalli di codici), solo per la presentazione."""
+    return aa.gruppi_fasi_out()
 
 
 async def _fase(sessione, fase_id: str) -> Fase:
@@ -188,6 +197,14 @@ async def contratto_nocobase(sessione, contratto_id: str) -> dict | None:
     if dbn is None:
         return None
     return await aa.contratto(sessione, ente_id(), contratto_id, dbn=dbn)
+
+
+@bp.get("/atti/filtro-rup")
+@autenticato()
+async def filtro_rup():
+    """Filtro per RUP di "I miei atti" per l'utente corrente: modalità (tutti / rup / propri),
+    se è bloccato, il RUP fisso e i RUP tra cui scegliere."""
+    return (await aa.ambito_atti(db(), db_nocobase_ente(), utente())).out()
 
 
 def _oggi() -> date:

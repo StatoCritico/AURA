@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../atti/filtro_rup.dart';
 import '../comuni.dart';
 import 'bozza_editor_page.dart';
 import 'nuovo_atto.dart';
@@ -14,9 +15,13 @@ String avanzamentoBozza(Map<String, dynamic> b) {
   return '$complete fasi su $totali complete';
 }
 
-/// "I miei atti" (AURA; era "Le mie bozze"): gli atti dell'utente, filtrabili per contratto
-/// (o solo quelli liberi), con "Nuovo atto" per un contratto o libero. [contrattoId]
+/// "I miei atti" (AURA; era "Le mie bozze"): gli atti dell'utente, filtrabili per RUP e per
+/// contratto (o solo quelli liberi), con "Nuovo atto" per un contratto o libero. [contrattoId]
 /// preimposta il filtro e il contratto del nuovo atto (ingresso da Contratti).
+///
+/// Il filtro per RUP (FiltroRup) lo configura il server: Admin e Amministrativi vedono gli atti
+/// di tutti e scelgono il RUP ("Tutti" predefinito); un RUP ha il filtro bloccato su di sé;
+/// gli altri gruppi vedono solo i propri atti.
 class BozzePage extends StatefulWidget {
   const BozzePage({super.key, this.contrattoId});
 
@@ -35,12 +40,36 @@ class _BozzePageState extends State<BozzePage> {
   // filtro: null = tutti, 'libero' = senza contratto, altrimenti id del contratto
   late String? _filtroContratto = widget.contrattoId;
   List<Map<String, dynamic>> _contratti = [];
+  // filtro per RUP: configurazione del server (null finché non arriva) ed e-mail scelta (null = tutti)
+  Map<String, dynamic>? _configRup;
+  String? _filtroRup;
 
   @override
   void initState() {
     super.initState();
     _carica();
     _caricaContratti();
+    _caricaFiltroRup();
+  }
+
+  Future<void> _caricaFiltroRup() async {
+    try {
+      final r = await apiDi(context).get('/api/v1/atti/filtro-rup') as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() {
+        _configRup = r;
+        _filtroRup = FiltroRup.valoreIniziale(r);
+      });
+    } catch (_) {
+      // API precedente: niente filtro per RUP, l'elenco resta quello di sempre
+    }
+  }
+
+  /// Contratti del filtro: con un RUP scelto, solo i suoi.
+  List<Map<String, dynamic>> get _contrattiFiltrati {
+    final rup = _filtroRup?.toLowerCase();
+    if (rup == null) return _contratti;
+    return _contratti.where((c) => (c['rup_email'] as String?)?.toLowerCase() == rup).toList();
   }
 
   @override
@@ -63,6 +92,7 @@ class _BozzePageState extends State<BozzePage> {
       _bozze = apiDi(context).get('/api/v1/bozze', query: {
         'q': _cerca.text.trim(),
         'contratto_id': ?_filtroContratto,
+        'rup': ?_filtroRup,
       }).then((v) => v as List<dynamic>);
     });
   }
@@ -98,14 +128,14 @@ class _BozzePageState extends State<BozzePage> {
     final valori = <(String?, String)>[
       (null, 'Tutti gli atti'),
       ('libero', 'Atti liberi (senza contratto)'),
-      for (final c in _contratti) (c['id'] as String, c['etichetta'] as String),
+      for (final c in _contrattiFiltrati) (c['id'] as String, c['etichetta'] as String),
     ];
     // contratto preimpostato non (ancora) in elenco
     if (_filtroContratto != null && !valori.any((v) => v.$1 == _filtroContratto)) {
       valori.add((_filtroContratto, 'Contratto $_filtroContratto'));
     }
     return DropdownButtonFormField<String?>(
-      key: ValueKey('filtro-$_filtroContratto-${_contratti.length}'),
+      key: ValueKey('filtro-$_filtroContratto-${_contratti.length}-$_filtroRup'),
       initialValue: _filtroContratto,
       isExpanded: true,
       decoration: const InputDecoration(prefixIcon: Icon(Icons.handshake_outlined), labelText: 'Contratto'),
@@ -119,6 +149,29 @@ class _BozzePageState extends State<BozzePage> {
       },
     );
   }
+
+  Widget _filtroPerRup() {
+    final config = _configRup;
+    if (config == null) return const SizedBox.shrink();
+    return FiltroRup(
+      configurazione: config,
+      valore: _filtroRup,
+      onChanged: (v) {
+        _filtroRup = v;
+        // il contratto scelto non è di questo RUP: si torna a tutti i contratti
+        if (_filtroContratto != null &&
+            _filtroContratto != 'libero' &&
+            _contratti.isNotEmpty &&
+            !_contrattiFiltrati.any((c) => c['id'] == _filtroContratto)) {
+          _filtroContratto = null;
+        }
+        _carica();
+      },
+    );
+  }
+
+  /// Si può eliminare: i propri atti, o tutti per l'amministratore.
+  bool _eliminabile(Map<String, dynamic> b) => b['proprio'] != false || _configRup?['elimina_altrui'] == true;
 
   @override
   Widget build(BuildContext context) {
@@ -138,15 +191,18 @@ class _BozzePageState extends State<BozzePage> {
               onSubmitted: (_) => _carica(),
             );
             final aggiorna = IconButton(tooltip: 'Aggiorna', onPressed: _carica, icon: const Icon(Icons.refresh));
-            if (vincoli.maxWidth < 700) {
+            final conRup = _configRup != null;
+            if (vincoli.maxWidth < 900) {
               return Column(children: [
                 Row(children: [Expanded(child: cerca), aggiorna]),
+                if (conRup) ...[const SizedBox(height: 8), _filtroPerRup()],
                 const SizedBox(height: 8),
                 _filtro(),
               ]);
             }
             return Row(children: [
               Expanded(flex: 3, child: cerca),
+              if (conRup) ...[const SizedBox(width: 12), Expanded(flex: 2, child: _filtroPerRup())],
               const SizedBox(width: 12),
               Expanded(flex: 2, child: _filtro()),
               aggiorna,
@@ -176,6 +232,7 @@ class _BozzePageState extends State<BozzePage> {
                               b['contratto'] ?? (b['contratto_id'] != null ? 'contratto ${b['contratto_id']}' : 'atto libero'),
                               if (fase != null) 'fase ${fase['codice']} ${fase['nome']}',
                               if (b['codice'] != null) b['codice'],
+                              if (b['proprio'] == false && b['autore'] != null) 'di ${b['autore']}',
                             ].join(' · '),
                             [
                               b['modello'],
@@ -186,11 +243,13 @@ class _BozzePageState extends State<BozzePage> {
                             ].join(' · '),
                           ].join('\n')),
                           isThreeLine: true,
-                          trailing: IconButton(
-                            tooltip: 'Elimina',
-                            icon: const IconaElimina(),
-                            onPressed: () => _elimina(b),
-                          ),
+                          trailing: _eliminabile(b)
+                              ? IconButton(
+                                  tooltip: 'Elimina',
+                                  icon: const IconaElimina(),
+                                  onPressed: () => _elimina(b),
+                                )
+                              : null,
                           onTap: () => _apri(b['id'] as String),
                         );
                       },

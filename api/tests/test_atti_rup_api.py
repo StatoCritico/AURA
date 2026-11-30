@@ -1,0 +1,260 @@
+"""AURA - "I miei atti" con il filtro per RUP e gruppi di primo livello delle fasi, via HTTP.
+
+- Admin e Amministrativi: vedono gli atti di tutti, filtro per RUP libero (predefinito "Tutti").
+- RUP (gruppo RUP e/o e-mail nella tabella `rup` di NocoBase): filtro bloccato su di lui, il
+  server ignora il parametro `rup`; vede i propri atti e quelli dei suoi contratti.
+- Altri gruppi: solo i propri atti, come prima; il filtro restringe soltanto i propri.
+
+Database SQLite temporaneo con il pacchetto AURA e il campione di NocoBase (common/nocobase/prova.py:
+contratti 1, 2, 4 di Paolo Bianco, 5 di Luca Soprani).
+    cd api/tests && python test_atti_rup_api.py
+"""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import re
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+RADICE = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(RADICE), str(RADICE / "api" / "src")]
+
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E402
+
+from auth import password as pw  # noqa: E402
+from common import atti_aura as aa  # noqa: E402
+from common import gruppi as G  # noqa: E402
+from common.config import Settings  # noqa: E402
+from common.models import Base, Ente, EnteDominio, Modulo, Ruolo, User  # noqa: E402
+from common.nocobase import prova  # noqa: E402
+from common.pacchetti import da_cartella, importa, leggi_pacchetto  # noqa: E402
+
+PASSWORD = "Password-di-prova-1"
+PAOLO = "paolo.bianco@auslromagna.it"
+LUCA = "luca.soprani@auslromagna.it"
+
+
+class FiltroRupApi(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from main import create_app
+
+        cls.cartella = tempfile.TemporaryDirectory()
+        archivio = Path(cls.cartella.name) / "CONTRATTI"
+        archivio.mkdir()
+        os.environ["AURA_ARCHIVIO_CONTRATTI"] = str(archivio)
+        url = f"sqlite+aiosqlite:///{cls.cartella.name}/prova.db"
+
+        async def schema():
+            motore = create_async_engine(url)
+            async with motore.begin() as c:
+                await c.run_sync(Base.metadata.create_all)
+            await prova.prepara(motore)
+            async with AsyncSession(motore) as db:
+                ente = Ente(codice="ausl", nome="AUSL", moduli_json=list(Modulo.TUTTI), dati_json={})
+                db.add(ente)
+                await db.flush()
+                db.add(EnteDominio(dominio="localhost", ente_id=ente.id))
+                gruppi = await G.assicura_gruppi(db, ente.id)
+
+                def nuovo(username, gruppo, email=None, nome=None):
+                    u = User(ente_id=ente.id, username=username, origine="LOCALE", email=email,
+                             nome_completo=nome, password_hash=pw.calcola(PASSWORD))  # fmt: skip
+                    G.assegna(u, gruppi[gruppo])
+                    db.add(u)
+
+                nuovo("admin", "ADMIN")
+                nuovo("amministrativo", "AMMINISTRATIVI")
+                nuovo("tecnico", "TECNICI", nome="Tecnico di prova")
+                nuovo("paolo", "RUP", email=PAOLO.upper())  # e-mail con maiuscole diverse
+                nuovo("luca.soprani", "TECNICI")  # RUP per username = parte prima della @
+                nuovo("rupx", "RUP", email="nessuno@auslromagna.it")  # gruppo RUP, non in tabella
+                nuovo("energia", "ENERGIA")
+                await importa(db, ente.id, leggi_pacchetto(da_cartella(RADICE / "pacchetto")))
+                await importa(db, ente.id, leggi_pacchetto(da_cartella(RADICE / "pacchetto" / "aura")))
+                await db.commit()
+            await motore.dispose()
+
+        asyncio.run(schema())
+        settings = Settings(
+            _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name,
+        )  # fmt: skip
+        cls.app = create_app(settings)
+        cls._crea_atti()
+
+    @classmethod
+    def tearDownClass(cls):
+        os.environ.pop("AURA_ARCHIVIO_CONTRATTI", None)
+        cls.cartella.cleanup()
+
+    @classmethod
+    def _client_cls(cls, utente):
+        c = cls.app.test_client()
+        r = c.post("/api/v1/auth/login", json={"username": utente, "password": PASSWORD})
+        assert r.status_code == 200, r.get_data(as_text=True)
+        return c
+
+    def _client(self, utente):
+        return self._client_cls(utente)
+
+    @classmethod
+    def _crea_atti(cls):
+        """Atti di prova: id per (autore, contratto)."""
+        cls.atti = {}
+        for autore, contratti in (("tecnico", ("1", "5", None)), ("amministrativo", ("5",)),
+                                  ("paolo", ("4", "5")), ("rupx", (None,)), ("energia", ("1",))):  # fmt: skip
+            c = cls._client_cls(autore)
+            modello = next(m for m in c.get("/api/v1/modelli").get_json()
+                           if m["codice"] == "AURA_DD_AFFIDAMENTO_DIRETTO_LAVORI")  # fmt: skip
+            for contratto in contratti:
+                corpo = {"modello_id": modello["id"], "contratto_id": contratto}
+                if contratto is None:
+                    corpo["cartella"] = {"chiave": "contratti", "sottocartella": "Varie"}
+                r = c.post("/api/v1/bozze", json=corpo)
+                assert r.status_code == 201, r.get_data(as_text=True)
+                cls.atti[(autore, contratto)] = r.get_json()["id"]
+
+    def _ok(self, r, codice=200):
+        self.assertEqual(r.status_code, codice, r.get_data(as_text=True)[:800])
+        return r.get_json()
+
+    def _ids(self, c, query=""):
+        return {b["id"] for b in self._ok(c.get(f"/api/v1/bozze{query}"))}
+
+    def _di(self, *chiavi):
+        return {self.atti[k] for k in chiavi}
+
+    # --- filtro per RUP ---
+
+    def test_admin_filtro_libero(self):
+        for utente in ("admin", "amministrativo"):
+            c = self._client(utente)
+            f = self._ok(c.get("/api/v1/atti/filtro-rup"))
+            self.assertEqual(f["modalita"], "tutti", utente)
+            self.assertFalse(f["bloccato"])
+            self.assertIsNone(f["rup"])
+            self.assertEqual(f["elimina_altrui"], utente == "admin")
+            self.assertEqual({r["email"] for r in f["elenco"]}, {PAOLO, LUCA})
+            # predefinito "Tutti": gli atti di tutti gli utenti
+            self.assertEqual(self._ids(c), set(self.atti.values()))
+            self.assertEqual(self._ids(c, "?rup=tutti"), set(self.atti.values()))
+            # filtro per RUP: solo gli atti dei contratti di quel RUP (1, 2, 4 di Paolo; 5 di Luca)
+            self.assertEqual(self._ids(c, f"?rup={LUCA}"),
+                             self._di(("tecnico", "5"), ("amministrativo", "5"), ("paolo", "5")))  # fmt: skip
+            self.assertEqual(self._ids(c, f"?rup={PAOLO}"),
+                             self._di(("tecnico", "1"), ("paolo", "4"), ("energia", "1")))  # fmt: skip
+            self.assertEqual(self._ids(c, "?rup=sconosciuto@x.it"), set())
+            # filtri combinati: RUP e contratto
+            self.assertEqual(self._ids(c, f"?rup={PAOLO}&contratto_id=4"), self._di(("paolo", "4")))
+        # l'amministrativo apre e modifica l'atto di un altro, ma non lo elimina
+        c = self._client("amministrativo")
+        altrui = self.atti[("tecnico", "1")]
+        d = self._ok(c.get(f"/api/v1/bozze/{altrui}"))
+        self.assertFalse(d["proprio"])
+        self.assertEqual(d["autore"], "Tecnico di prova")
+        self._ok(c.put(f"/api/v1/bozze/{altrui}", json={"valori": {"oggetto": "modificato"}}))
+        self._ok(c.delete(f"/api/v1/bozze/{altrui}"), 404)
+
+    def test_rup_filtro_forzato(self):
+        c = self._client("paolo")
+        f = self._ok(c.get("/api/v1/atti/filtro-rup"))
+        self.assertEqual(f["modalita"], "rup")
+        self.assertTrue(f["bloccato"])
+        self.assertEqual(f["rup"]["email"], PAOLO)
+        self.assertEqual([r["email"] for r in f["elenco"]], [PAOLO])  # niente altri RUP tra cui scegliere
+        attesi = self._di(("tecnico", "1"), ("energia", "1"), ("paolo", "4"), ("paolo", "5"))
+        self.assertEqual(self._ids(c), attesi)
+        # cambiare il parametro non mostra gli atti di altri RUP
+        self.assertEqual(self._ids(c, f"?rup={LUCA}"), attesi)
+        self.assertEqual(self._ids(c, "?rup=tutti"), attesi)
+        self.assertEqual(self._ids(c, "?contratto_id=5"), self._di(("paolo", "5")))  # solo il proprio
+        # gli atti dei suoi contratti si aprono, quelli degli altri RUP no (e non si eliminano)
+        self._ok(c.get(f"/api/v1/bozze/{self.atti[('tecnico', '1')]}"))
+        self._ok(c.get(f"/api/v1/bozze/{self.atti[('tecnico', '5')]}"), 404)
+        self._ok(c.get(f"/api/v1/bozze/{self.atti[('tecnico', None)]}"), 404)
+        self._ok(c.delete(f"/api/v1/bozze/{self.atti[('energia', '1')]}"), 404)
+
+    def test_rup_per_username(self):
+        c = self._client("luca.soprani")  # gruppo Tecnici, ma è RUP nella tabella
+        f = self._ok(c.get("/api/v1/atti/filtro-rup"))
+        self.assertTrue(f["bloccato"])
+        self.assertEqual(f["rup"]["email"], LUCA)
+        self.assertEqual(self._ids(c, f"?rup={PAOLO}"),
+                         self._di(("tecnico", "5"), ("amministrativo", "5"), ("paolo", "5")))  # fmt: skip
+
+    def test_gruppo_rup_senza_tabella(self):
+        c = self._client("rupx")
+        f = self._ok(c.get("/api/v1/atti/filtro-rup"))
+        self.assertTrue(f["bloccato"])
+        self.assertIsNone(f["rup"])
+        self.assertIn("tabella dei RUP", f["messaggio"])
+        self.assertEqual(self._ids(c, f"?rup={PAOLO}"), self._di(("rupx", None)))
+
+    def test_altri_gruppi_solo_propri(self):
+        c = self._client("tecnico")
+        f = self._ok(c.get("/api/v1/atti/filtro-rup"))
+        self.assertEqual(f["modalita"], "propri")
+        self.assertFalse(f["bloccato"])
+        propri = self._di(("tecnico", "1"), ("tecnico", "5"), ("tecnico", None))
+        self.assertEqual(self._ids(c), propri)
+        self.assertEqual(self._ids(c, "?rup=tutti"), propri)
+        self.assertEqual(self._ids(c, f"?rup={PAOLO}"), self._di(("tecnico", "1")))  # restringe, non allarga
+        self._ok(c.get(f"/api/v1/bozze/{self.atti[('paolo', '4')]}"), 404)
+
+    # --- gruppi delle fasi ---
+
+    def test_gruppi_fasi_api(self):
+        c = self._client("tecnico")
+        gruppi = self._ok(c.get("/api/v1/fasi/gruppi"))
+        self.assertEqual(gruppi[0], {"codice": "amministrazione", "nome": "Amministrazione",
+                                     "descrizione": gruppi[0]["descrizione"], "da": 0, "a": 20})  # fmt: skip
+        fasi = {f["codice"]: f["gruppo"] for f in self._ok(c.get("/api/v1/fasi"))}
+        self.assertEqual(fasi["09"], "amministrazione")
+        self.assertEqual(fasi["20"], "amministrazione")
+        self.assertEqual(fasi["21"], "progettazione")
+        self.assertEqual(fasi["46"], "esecuzione")
+        self.assertEqual(fasi["59"], "esecuzione")
+        self.assertEqual(fasi["91"], "chiusura")
+        self.assertEqual(fasi["99"], "revoca_archivio")
+
+
+class GruppiFasi(unittest.TestCase):
+    def test_intervalli_coprono_00_99(self):
+        numeri = [n for da, a, *_ in aa.GRUPPI_FASI for n in range(da, a + 1)]
+        self.assertEqual(numeri, list(range(100)))  # senza buchi né sovrapposizioni, in ordine
+        self.assertEqual(len({g[2] for g in aa.GRUPPI_FASI}), len(aa.GRUPPI_FASI))
+
+    def test_ogni_fase_v04_ha_un_gruppo(self):
+        for codice, _nome, _d in aa.FASI_V04:
+            self.assertIsNotNone(aa.gruppo_fase(codice), codice)
+        self.assertIsNone(aa.gruppo_fase("xx"))
+        self.assertIsNone(aa.gruppo_fase(None))
+
+    def test_allineati_al_frontend(self):
+        dart = (RADICE / "frontend" / "src" / "lib" / "ui" / "atti" / "gruppi_fasi.dart").read_text(encoding="utf-8")
+        trovati = re.findall(r"GruppoFasi\(\s*(\d+),\s*(\d+),\s*'([^']+)',\s*'([^']+)'", dart)
+        self.assertEqual([(int(da), int(a), k, n) for da, a, k, n in trovati],
+                         [(da, a, k, n) for da, a, k, n, _d in aa.GRUPPI_FASI])  # fmt: skip
+
+
+class RupDellUtente(unittest.TestCase):
+    ELENCO = [{"email": PAOLO, "nome": "Paolo"}, {"email": LUCA, "nome": "Luca"},
+              {"email": "mario.rossi@a.it", "nome": "M1"}, {"email": "mario.rossi@b.it", "nome": "M2"}]  # fmt: skip
+
+    def test_corrispondenze(self):
+        r = aa.rup_dell_utente
+        self.assertEqual(r(" Paolo.Bianco@AuslRomagna.it ", "x", self.ELENCO)["nome"], "Paolo")
+        self.assertEqual(r(None, LUCA, self.ELENCO)["nome"], "Luca")
+        self.assertEqual(r(None, "luca.soprani", self.ELENCO)["nome"], "Luca")
+        self.assertIsNone(r(None, "mario.rossi", self.ELENCO))  # ambiguo: due e-mail
+        self.assertIsNone(r("altro@x.it", "altro", self.ELENCO))
+        self.assertIsNone(r(None, None, self.ELENCO))
+
+
+if __name__ == "__main__":
+    unittest.main()

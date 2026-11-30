@@ -27,6 +27,28 @@ di NocoBase senza "CONTRATTI\">/<NN_Fase>` (progettazione/aura_nocobase.md). Una
 elimina: si disattiva. API: `GET/POST /api/v1/fasi`, `PUT/DELETE /api/v1/fasi/<id>`,
 `POST /api/v1/fasi/conferma`.
 
+**Gruppi di primo livello (30/11/2026)**, solo per la presentazione (le cartelle restano `<NN_Fase>`):
+`GRUPPI_FASI` in `common/atti_aura.py` (intervallo di codici, chiave, nome, contenuto), uguale a
+`gruppiFasi` in `frontend/src/lib/ui/atti/gruppi_fasi.dart` (un test Python li confronta). Coprono 00-99
+senza buchi: 00-20 Amministrazione (01-20), 21-40 Progettazione (21-29), 41-60 Esecuzione (41-59),
+61-90 Altre fasi (vuoto, per fasi nuove), 91-97 Chiusura e collaudo (91, 93, 95, 97), 98-99 Revoca e
+archivio. Ogni fase dell'API ha `gruppo`; `GET /api/v1/fasi/gruppi` dà l'elenco. Pagina Fasi: un
+riquadro espandibile per gruppo; "Nuovo atto": menu della fase con le intestazioni dei gruppi.
+
+### Filtro per RUP di "I miei atti" (30/11/2026)
+`GET /api/v1/atti/filtro-rup` (deciso dal server, `ambito_atti` in `common/atti_aura.py`) e
+`GET /api/v1/bozze?rup=<e-mail>|tutti`:
+- **Admin, Amministrativi** (`tutti`): atti di tutti gli utenti dell'ente, filtro modificabile con
+  "Tutti" predefinito; aprono e modificano gli atti degli altri, li elimina solo l'Admin.
+- **RUP** (`rup`): gruppo RUP e/o e-mail dell'utente nella tabella `rup` di NocoBase (anche username uguale
+  all'e-mail o alla parte prima della @, se unica): filtro bloccato su di lui, il parametro `rup` è
+  ignorato; vede i propri atti e quelli dei contratti con `contratti.rup_email` = la sua (anche chiusi).
+  Gruppo RUP senza corrispondenza: solo i propri atti, con un avviso.
+- **Tecnici, Energia, Provveditore, Visitatori** (`propri`): come prima, solo i propri atti; il
+  filtro per RUP li restringe soltanto.
+Il legame contratto-RUP è `contratti.rup_email` (non c'è `rup_id`). Le verifiche (`routers/verifiche.py`)
+restano dell'autore dell'atto.
+
 ### Nuovo atto e salvataggio nella cartella
 "Nuovo atto" (`ui/bozze/nuovo_atto.dart`) chiede:
 - **contratto** oppure **atto libero** (se la tabella `contratti` non esiste ancora, solo libero);
