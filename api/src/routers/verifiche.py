@@ -9,6 +9,7 @@ from flask import Blueprint
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select
 
+import ambito_bozze as ab
 from composizione import aggiorna_bozza, data_riferimento, impostazioni_ente, valuta
 from common import coda
 from deps import (
@@ -111,7 +112,8 @@ async def _autorizza(sessione, verifica: Verifica, user: User) -> None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Verifica non trovata")
     if verifica.bozza_id:
         bozza = await sessione.get(Bozza, verifica.bozza_id)
-        if bozza is None or bozza.owner_id != user.id:
+        # AURA: chi vede l'atto nel suo ambito di "I miei atti" ne vede le verifiche
+        if bozza is None or bozza.ente_id != ente_id() or not await ab.accessibile(sessione, bozza):
             raise ErroreApi(HTTPStatus.NOT_FOUND, "Verifica non trovata")
     elif not user.ha_ruolo(Ruolo.CONTROLLORE, Ruolo.ADMIN):
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Verifica non trovata")
@@ -143,11 +145,12 @@ async def richiedi():
     oggi = datetime.now(impostazioni().tz).date()
     if dati.bozza_id:
         bozza = await sessione.get(Bozza, dati.bozza_id)
-        if bozza is None or bozza.owner_id != user.id or bozza.ente_id != ente_id():
+        if bozza is None or bozza.ente_id != ente_id() or not await ab.accessibile(sessione, bozza):
             raise ErroreApi(HTTPStatus.NOT_FOUND, "Bozza non trovata")
         # il testo verificato è quello composto dal modello con i dati attuali; si applicano
         # la scheda della tipologia, quella del modello e quelle delle specificità scelte
-        valutazione = await valuta(sessione, bozza, user)
+        # composto con il profilo dell'autore, anche se la verifica la chiede un altro
+        valutazione = await valuta(sessione, bozza, ab.profilo(bozza))
         aggiorna_bozza(bozza, valutazione)
         schede = await schede_applicabili(
             sessione,
@@ -206,7 +209,7 @@ async def elenco():
     )
     if filtro.bozza_id:
         bozza = await sessione.get(Bozza, filtro.bozza_id)
-        if bozza is None or bozza.owner_id != user.id or bozza.ente_id != ente_id():
+        if bozza is None or bozza.ente_id != ente_id() or not await ab.accessibile(sessione, bozza):
             raise ErroreApi(HTTPStatus.NOT_FOUND, "Bozza non trovata")
         query = query.where(Verifica.bozza_id == filtro.bozza_id)
     else:

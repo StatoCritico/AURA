@@ -26,8 +26,9 @@ from common.odt import segnaposto_non_compilati
 from common.verifica import verifica_riferimenti
 from flask import Blueprint
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, DateTime, func, or_, select
+from sqlalchemy import DateTime, func, select
 
+import ambito_bozze as ab
 from composizione import (
     aggiorna_bozza,
     carta_intestata,
@@ -142,39 +143,9 @@ async def _bozza_propria(sessione, bozza_id: str, *, elimina: bool = False) -> B
     return bozza
 
 
-async def _accessibile(sessione, bozza: Bozza, *, elimina: bool = False) -> bool:
-    u = utente()
-    ambito = await aa.ambito_atti(sessione, db_nocobase_ente(), u)
-    autore = bozza.owner_id == u.id
-    del_rup = False
-    if ambito.modalita == aa.AMBITO_RUP and bozza.contratto_id:
-        del_rup = bozza.contratto_id in await aa.contratti_del_rup(db_nocobase_ente(), ambito.rup_email)
-    if ambito.modalita == aa.AMBITO_TUTTI:
-        visibile = True
-    elif ambito.modalita == aa.AMBITO_RUP and ambito.rup_email:
-        # i contratti di cui è RUP oggi, più i propri atti senza contratto
-        visibile = del_rup or (autore and not bozza.contratto_id)
-    else:
-        visibile = autore
-    if not visibile:
-        return False
-    if elimina:
-        return aa.puo_eliminare(ambito, autore=autore, del_rup=del_rup, gruppo=await _gruppo_fase(sessione, bozza))
-    return True
-
-
-async def _gruppo_fase(sessione, bozza: Bozza) -> str | None:
-    if not bozza.fase_id:
-        return None
-    from common.models import Fase
-
-    fase = await sessione.get(Fase, bozza.fase_id)
-    return aa.gruppo_fase(fase.codice) if fase else None
-
-
-def _profilo(bozza: Bozza) -> User | None:
-    """Profilo con cui si compone l'atto: quello dell'autore (None: lo carica valuta)."""
-    return utente() if bozza.owner_id == utente().id else None
+# AURA: le regole sono in ambito_bozze, comuni a verifiche e Home
+_accessibile = ab.accessibile
+_profilo = ab.profilo
 
 
 async def _contesto(sessione, bozze: list[Bozza]) -> dict:
@@ -242,23 +213,15 @@ async def elenco():
     dbn = db_nocobase_ente()
     ambito = await aa.ambito_atti(sessione, dbn, utente())
     query = select(Bozza).where(Bozza.ente_id == ente_id()).order_by(Bozza.updated_at.desc())
-    # AURA: ambito di chi guarda; il filtro per RUP lo restringe, mai lo allarga
+    # AURA: ambito di chi guarda (ambito_bozze); il filtro per RUP lo restringe, mai lo allarga
+    condizione, del_rup_ids = await ab.filtro_visibili(sessione, ambito)
+    if condizione is not None:
+        query = query.where(condizione)
     rup = (filtro.rup or "").strip()
     rup = None if rup.lower() in ("", "tutti") else rup
-    del_rup_ids: set[str] = set()
-    if ambito.modalita == aa.AMBITO_RUP and ambito.rup_email:
-        # i contratti di cui è RUP oggi più i propri atti senza contratto; il parametro `rup` non conta
-        del_rup_ids = await aa.contratti_del_rup(dbn, ambito.rup_email)
-        query = query.where(or_(Bozza.contratto_id.in_(sorted(del_rup_ids)),
-                                and_(Bozza.owner_id == utente().id, Bozza.contratto_id.is_(None))))
-    elif ambito.modalita == aa.AMBITO_RUP:
-        # RUP non trovato nella tabella: solo i propri
-        query = query.where(Bozza.owner_id == utente().id)
-    else:
-        if ambito.modalita != aa.AMBITO_TUTTI:
-            query = query.where(Bozza.owner_id == utente().id)
-        if rup:
-            query = query.where(Bozza.contratto_id.in_(sorted(await aa.contratti_del_rup(dbn, rup))))
+    if rup and ambito.modalita != aa.AMBITO_RUP:
+        # per un RUP il parametro `rup` non conta: vede sempre i suoi contratti
+        query = query.where(Bozza.contratto_id.in_(sorted(await aa.contratti_del_rup(dbn, rup))))
     if q:
         query = query.where(Bozza.oggetto.like(f"%{q}%"))
     if filtro.contratto_id == "libero":

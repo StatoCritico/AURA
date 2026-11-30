@@ -10,6 +10,7 @@ from datetime import date
 from flask import Blueprint
 from sqlalchemy import func, select
 
+import ambito_bozze as ab
 from deps import autenticato, db, ente, ente_id, utente
 from common.models import (
     AcProposta, Bozza, Modulo, PfElemento, PfObiettivo, PfPiao, PfProposta, Ruolo, SessioneControllo, Struttura,
@@ -82,8 +83,13 @@ async def _redazione() -> list[dict | None]:
     u = utente()
     da_fare = []
     if u.ha_ruolo(Ruolo.ADMIN, Ruolo.REDATTORE):
-        n = await _conta(select(func.count()).select_from(Bozza).where(Bozza.ente_id == ente_id(), Bozza.owner_id == u.id))
-        da_fare.append(_voce("Atti", "Le mie bozze", n, "1 bozza in lavorazione", "{n} bozze in lavorazione"))
+        # AURA: gli atti visibili in "I miei atti" (stesso ambito dell'elenco, ambito_bozze)
+        q = select(func.count()).select_from(Bozza).where(Bozza.ente_id == ente_id())
+        condizione, _del_rup = await ab.filtro_visibili(db())
+        if condizione is not None:
+            q = q.where(condizione)
+        n = await _conta(q)
+        da_fare.append(_voce("Atti", "I miei atti", n, "1 atto in lavorazione", "{n} atti in lavorazione"))
     if u.ha_ruolo(Ruolo.ADMIN, Ruolo.CONTROLLORE):
         n = await _conta(select(func.count()).select_from(SessioneControllo).where(
             SessioneControllo.ente_id == ente_id(), SessioneControllo.stato == "APERTA"))  # fmt: skip
