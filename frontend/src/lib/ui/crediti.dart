@@ -35,6 +35,13 @@ const componentiEsterni = <String, ComponenteEsterno>{
       uso: 'banca dati nazionale dei contratti pubblici'),
   'openstreetmap': ComponenteEsterno('OpenStreetMap', 'contributori di OpenStreetMap', 'ODbL',
       'https://www.openstreetmap.org/copyright', uso: 'sfondo della mappa'),
+  'ortofoto-rer': ComponenteEsterno('Ortofoto RER 2023-24', 'Regione Emilia-Romagna', 'CC BY 4.0',
+      'https://geoportale.regione.emilia-romagna.it', uso: 'ortofoto della mappa (WMS rer2023_24_rgb)'),
+  'catasto-ade': ComponenteEsterno('Cartografia catastale WMS', 'Agenzia delle Entrate', 'CC BY 4.0',
+      'https://www.agenziaentrate.gov.it/portale/web/guest/schede/fabbricatiterreni/consultazione-cartografia-catastale',
+      uso: 'particelle e fabbricati sulla mappa'),
+  'latlong2': ComponenteEsterno('latlong2', 'jifalops', 'Apache-2.0', 'https://pub.dev/packages/latlong2',
+      uso: 'coordinate della mappa'),
   'flutter_map': ComponenteEsterno('flutter_map', 'fleaflet', 'BSD-3-Clause', 'https://github.com/fleaflet/flutter_map',
       uso: 'mappa del patrimonio'),
 };

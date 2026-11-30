@@ -7,6 +7,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 
 import '../comuni.dart';
+import '../crediti.dart';
 import 'api_patrimonio.dart';
 import 'scheda_sintetica.dart';
 
@@ -500,6 +501,7 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
           ),
         ]),
       ),
+      const CreditiPagina(['openstreetmap', 'ortofoto-rer', 'catasto-ade', 'flutter_map', 'latlong2']),
     ]);
   }
 }
