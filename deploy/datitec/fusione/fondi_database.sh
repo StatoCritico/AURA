@@ -20,6 +20,8 @@ ORIG=${ORIG:-nocobase}
 DEST=${DEST:-aura}
 DATA=$(date +%Y-%m-%d_%H%M)
 CARTELLA=${CARTELLA:-$HOME/fusione_aura_$DATA}
+# elenco esplicito delle tabelle dei dati (le altre sono di NocoBase e restano nell'archivio)
+ELENCO=${ELENCO:-$(dirname "$(readlink -f "$0")")/tabelle_dati.txt}
 mkdir -p "$CARTELLA"
 cd "$CARTELLA"
 
@@ -30,13 +32,19 @@ dump() {  # dump <argomenti di mysqldump>
   sudo docker exec -i "$CONT" sh -c "exec mysqldump -uroot -p\"\$MYSQL_ROOT_PASSWORD\" --default-character-set=utf8mb4 $*" 2>/dev/null
 }
 
-SISTEMA='^(users|roles|rolesUsers|uiSchemas|uiSchemaTreePath|uiSchemaServerHooks|uiRoutes|desktopRoutes|mobileRoutes|collections|fields|collectionCategories|collectionCategory|applicationPlugins|applicationVersion|attachments|systemSettings|tokenBlacklist|tokenControlConfig|issuedTokens|verifications|verificationsProviders|authenticators|usersAuthenticators|workflows|flow_nodes|executions|jobs|userWorkflowTasks|dataSources|dataSourcesCollections|dataSourcesFields|dataSourcesRoles|dataSourcesRolesResources|dataSourcesRolesResourcesActions|dataSourcesRolesResourcesScopes|rolesResources|rolesResourcesActions|rolesResourcesScopes|apiKeys|storages|customRequests|customRequestsRoles|themeConfig|iframeHtml|localizationTexts|localizationTranslations|sequences|blockTemplates|flowModels|flowModelTreePath|aiEmployees|aiConversations|aiMessages|llmServices|notification.*|async_tasks|departments.*|.*_logs?|zz_.*)$'
 
-echo "== 1. Tabelle dei dati in $ORIG"
-: > elenco_tabelle.txt
-# solo tabelle (le viste non si copiano: si ricreano dallo schema di AURA)
-echo "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA='$ORIG' AND TABLE_TYPE='BASE TABLE' ORDER BY TABLE_NAME;" \
-  | q "" | while read -r t; do [[ "$t" =~ $SISTEMA ]] || echo "$t"; done > elenco_tabelle.txt
+echo "== 1. Tabelle dei dati in $ORIG (elenco: $ELENCO)"
+echo "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA='$ORIG' AND TABLE_TYPE='BASE TABLE';" \
+  | q "" | sort > tabelle_orig_tutte.txt
+grep -v '^#' "$ELENCO" | sed '/^$/d' | sort > elenco_atteso.txt
+comm -12 elenco_atteso.txt tabelle_orig_tutte.txt > elenco_tabelle.txt
+comm -23 elenco_atteso.txt tabelle_orig_tutte.txt > mancanti.txt
+if [[ -s mancanti.txt ]]; then echo "   assenti in $ORIG (si saltano):"; sed 's/^/     /' mancanti.txt; fi
+echo "   tabelle di NocoBase che restano nell'archivio: $(comm -13 elenco_atteso.txt tabelle_orig_tutte.txt | wc -l)"
+# tabelle di collegamento create da NocoBase con nome casuale (t_xxx): a quale collezione servono
+echo "SELECT collection_name, name, JSON_UNQUOTE(JSON_EXTRACT(options,'\$.through')) FROM fields
+      WHERE JSON_EXTRACT(options,'\$.through') LIKE '\"t\\_%';" | q "$ORIG" > collegamenti_t.tsv || true
+if [[ -s collegamenti_t.tsv ]]; then echo "   tabelle di collegamento di NocoBase (da valutare):"; sed 's/^/     /' collegamenti_t.tsv; fi
 N=$(wc -l < elenco_tabelle.txt)
 echo "   $N tabelle (elenco in $CARTELLA/elenco_tabelle.txt)"
 paste -sd " " elenco_tabelle.txt | fold -s -w 110 | sed "s/^/   /"

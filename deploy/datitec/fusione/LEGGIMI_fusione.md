@@ -19,7 +19,9 @@ bash deploy/datitec/inventario_nocobase.sh
 ```bash
 bash deploy/datitec/fusione/fondi_database.sh
 ```
-**Esito giusto:** l'elenco delle tabelle dei dati (circa 30: `ambiti`, `comuni`, `sedi`, … `contratti`, `rup`, `operatori`, `codici_appalti`, `modelli`, `richieste_documenti`, `unita_operative`…), «Conflitti di nome: nessuno», righe totali e numero dei trigger (34). Mandami il `.tgz` che indica in fondo. **Non andare avanti finché non ti confermo l'elenco.**
+**Esito giusto:** «Tabelle dei dati»: **31** (elenco in `deploy/datitec/fusione/tabelle_dati.txt`, ricavato dall'inventario del 30/11: patrimonio, contratti, RUP, operatori, servizio documenti, cartelle e documenti); «tabelle di NocoBase che restano nell'archivio» circa 106 (utenti, ruoli, interfaccia, AI, flussi, registri); l'eventuale riga «tabelle di collegamento di NocoBase» (es. `t_23s7fdsl37v`, 5 righe: a quale collezione serve); «Conflitti di nome: nessuno», righe totali e trigger (34). Mandami il `.tgz` che indica in fondo. **Non andare avanti finché non ti confermo l'elenco.**
+
+Nota: i 3 file dei modelli Word del servizio documenti (`modelli_file` → allegati di NocoBase) sono nella cartella dei file di NocoBase, non nel database: restano nell'archivio di NocoBase (i modelli sono in attesa di revisione).
 
 ## Parte C – Fusione (10 minuti; NocoBase resta acceso)
 Prima avvisa i colleghi di non modificare NocoBase per mezz'ora.

@@ -1,0 +1,34 @@
+# Tabelle dei dati dell ufficio tecnico da portare da `nocobase` ad `aura` (fondi_database.sh).
+# Ricavate dall inventario del 30/11/2026: tutte le altre tabelle di `nocobase` sono di NocoBase
+# stesso (utenti, ruoli, interfaccia, flussi, AI, registri) e restano nell archivio.
+ambiti
+asset
+cartelle
+catasto
+categorie_asset
+classificazioni
+codici_appalti
+comuni
+contratti
+contratti_storico
+destinatari_modello
+destinatari_richiesta
+documenti
+interventi
+macro_categorie_asset
+modelli
+modelli_codici_appalti
+modelli_file
+operatori
+padiglioni
+richieste_documenti
+richieste_documenti_bozza
+riferimenti_normativi
+ruoli
+rup
+sedi
+segnaposti
+tipi_contratto
+tipi_documento
+tipi_ruolo
+unita_operative
