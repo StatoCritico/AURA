@@ -193,12 +193,40 @@ class PatrimonioApi(_Base):
         self._get(c2, "/sedi/9", base=ALTRO, stato=404)
         self.assertEqual(c2.patch(f"{P}/sedi/9", base_url=ALTRO, json={"denominazione": "x"}).status_code, 404)
 
-        # mappa: solo le sedi con le coordinate
-        m = self._get(c, "/mappa/sedi")["sedi"]
+        # mappa: solo le sedi con le coordinate, con il riepilogo delle altre
+        d = self._get(c, "/mappa/sedi")
+        m = d["sedi"]
         self.assertEqual(sorted((x["codice"], x["comune"]) for x in m), [("1RAV", "Ravenna (RA)"), ("1RAZ", "Ravenna (RA)")])
-        self.assertIn("catasto", [f["id"] for f in self._get(c, "/mappa/config")["fonti"]])
+        self.assertEqual({x["tipo"] for x in m}, {"edificio"})
+        totale = self._get(c, "/sedi")["totale"]
+        self.assertEqual((d["diagnosi"]["totale"], d["diagnosi"]["con_coordinate"]), (totale, 2))
+        self.assertIn(f"{totale} sedi, 2 con coordinate", d["diagnosi"]["messaggio"])
+        self.assertEqual(d["diagnosi"]["esiti"]["vuote"], totale - 2)
+        # coordinate scambiate (lon nella latitudine): corrette sulla mappa e segnalate
+        r = c.patch(P + "/sedi/9", base_url=ENTE, json={"latitudine": "12,1862", "longitudine": 44.4067})
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        rav = next(x for x in self._get(c, "/mappa/sedi")["sedi"] if x["codice"] == "1RAV")
+        self.assertEqual((rav["lat"], rav["lon"], rav["invertite"]), (44.4067, 12.1862, True))
+        self.assertEqual(c.patch(P + "/sedi/9", base_url=ENTE, json={"latitudine": 44.4067, "longitudine": 12.1862}).status_code, 200)
+        cfg = self._get(c, "/mappa/config")
+        fonti = {f["id"]: f for f in cfg["fonti"]}
+        self.assertTrue({"mappa", "ortofoto", "catasto", "fabbricati"} <= set(fonti))
+        self.assertEqual(cfg["riquadro"], [[43.70, 11.40], [44.80, 12.85]])  # tre province romagnole
+        # mappa e ortofoto dal browser (CORS aperto), il catasto solo dal server
+        self.assertEqual(fonti["mappa"]["diretta"]["url"], "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
+        self.assertEqual(fonti["ortofoto"]["diretta"]["livello"], "RER2023_24_RGB")
+        self.assertNotIn("diretta", fonti["catasto"])
+        self.assertEqual((fonti["fabbricati"]["zoom_min"], fonti["catasto"]["zoom_min"]), (16, 16))
         r = c.get(P + "/mappa/tessere/catasto/5/1/1.png", base_url=ENTE)  # fuori dagli zoom: tessera vuota
         self.assertEqual((r.status_code, r.mimetype), (200, "image/png"))
+        # fonte che non risponde: 502 con il motivo (non più una tessera trasparente muta)
+        with mock.patch("httpx.AsyncClient.get", side_effect=httpx.ConnectError("certificato non riconosciuto")):
+            r = c.get(P + "/mappa/tessere/mappa/10/545/373.png", base_url=ENTE)
+            self.assertEqual(r.status_code, 502)
+            self.assertIn("certificato non riconosciuto", r.get_data(as_text=True))
+            prova_t = self._get(c, "/mappa/prova-tessere")["fonti"]
+            self.assertFalse(prova_t["mappa"]["ok"])
+            self.assertIn("ConnectError", prova_t["mappa"]["motivo"])
 
     def test_02_esporta_importa(self):
         c = self._client()

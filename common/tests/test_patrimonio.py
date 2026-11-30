@@ -17,8 +17,54 @@ from unittest import mock
 
 import httpx
 
-from common.patrimonio import allinea, archivio_catasto, fogli, tabelle
+from common.patrimonio import allinea, archivio_catasto, fogli, mappa, tabelle
 from common.patrimonio.visura_client import ClientVisure, ErroreVisure, NonSupportato, unita_da_risposta
+
+
+class Mappa(unittest.TestCase):
+    def test_coordinate_tolleranti(self):
+        c = mappa.coordinate
+        self.assertEqual(c(Decimal("44.406700"), Decimal("12.186200")), (44.4067, 12.1862, "ok"))
+        self.assertEqual(c("44,4067", " 12,1862 "), (44.4067, 12.1862, "ok"))  # testo con la virgola
+        self.assertEqual(c(12.1862, 44.4067), (44.4067, 12.1862, "invertite"))
+        self.assertEqual(c(None, None)[2], "vuote")
+        self.assertEqual(c("", " ")[2], "vuote")
+        self.assertEqual(c(44.4, None)[2], "parziali")
+        self.assertEqual(c(0, 0)[2], "zero")
+        self.assertEqual(c("44°24'", "12°11'")[2], "non_valide")
+        self.assertEqual(c(4440670, 1218620)[2], "non_valide")  # fuori dall'Italia
+
+    def test_tipo_e_diagnosi(self):
+        self.assertEqual([mappa.tipo_sede(t) for t in ("Edificio", " TERRENO ", "Raggruppamento territoriale", "Fabbricato", None, "boh")],
+                         ["edificio", "terreno", "raggruppamento", "edificio", "altro", "altro"])  # fmt: skip
+        d = mappa.diagnosi({"vuote": 265}, 265)
+        self.assertEqual(d["con_coordinate"], 0)
+        self.assertTrue(d["messaggio"].startswith("265 sedi, 0 con coordinate (265 con latitudine e longitudine vuote)"))
+        self.assertIn("Archivi", d["messaggio"])
+        d = mappa.diagnosi({"ok": 3, "invertite": 1, "zero": 2}, 6)
+        self.assertIn("6 sedi, 4 con coordinate (2 con coordinate a zero)", d["messaggio"])
+        self.assertIn("1 con latitudine e longitudine scambiate", d["messaggio"])
+
+    def test_fonti_dal_browser_e_csp(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("PATRIMONIO_TESSERE_DAL_BROWSER", None)
+            f = {x.id: x.pubblica() for x in mappa.fonti().values()}
+            self.assertIn("diretta", f["mappa"])
+            self.assertEqual(f["ortofoto"]["diretta"]["formato"], "image/jpeg")
+            self.assertNotIn("diretta", f["catasto"])
+            self.assertEqual(f["fabbricati"]["zoom_min"], 16)
+            os.environ["PATRIMONIO_TESSERE_DAL_BROWSER"] = "0"
+            self.assertNotIn("diretta", mappa.fonti()["mappa"].pubblica())
+            os.environ.pop("PATRIMONIO_TESSERE_DAL_BROWSER")
+        # i domini chiesti dal browser sono nella CSP di nginx (img-src e connect-src)
+        radice = Path(__file__).resolve().parents[2] / "frontend"
+        for nome in ("nginx.conf", "nginx-locale.conf"):
+            testo = (radice / nome).read_text()
+            for riga in [r for r in testo.splitlines() if "Content-Security-Policy" in r and "connect-src" in r]:
+                for direttiva in ("img-src", "connect-src"):
+                    valore = riga.split(direttiva, 1)[1].split(";", 1)[0]
+                    for dominio in mappa.DOMINI_BROWSER:
+                        self.assertIn(dominio, valore, f"{nome}: {direttiva}")
 
 
 class Colonne(unittest.TestCase):

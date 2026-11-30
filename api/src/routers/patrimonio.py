@@ -23,7 +23,9 @@ from __future__ import annotations
 import base64
 import json
 import logging
+import math
 import re
+import time
 import unicodedata
 from datetime import datetime
 from functools import wraps
@@ -51,7 +53,7 @@ from common.patrimonio.visura_client import (
     unita_da_risposta,
 )
 from flask import Blueprint, current_app, request
-from sqlalchemy import func, select
+from sqlalchemy import String, func, select, type_coerce
 from sqlalchemy.exc import DBAPIError
 
 from deps import (
@@ -79,6 +81,7 @@ TABELLE = "any(" + ",".join(MODELLI) + ")"
 PER_PAGINA_MAX = 1000
 MAX_ANTEPRIMA = 500  # voci elencate nelle anteprime (i conteggi sono sempre completi)
 _copia_tessere = mappa.Copia()
+_avvisi_tessere: dict[str, float] = {}  # fonte → ultimo avviso nel log (per processo)
 _letture_visure: dict[str, allinea.FileLetto] = {}  # impronta → file già letto (per processo)
 # PNG 1×1 trasparente: tessera di una fonte che non risponde (la mappa resta usabile)
 _VUOTA = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==")
@@ -211,29 +214,70 @@ async def descrizione():
 async def mappa_config():
     return {
         "fonti": [f.pubblica() for f in mappa.fonti().values()],
-        # Romagna: tra Ravenna, Forlì, Cesena e Rimini
-        "centro": [44.18, 12.15],
+        # vista d'apertura: le tre province romagnole (Ravenna, Forlì-Cesena, Rimini)
+        "riquadro": mappa.RIQUADRO_ROMAGNA,
+        "centro": [44.25, 12.125],
         "zoom": 9,
+        "zoom_dettaglio": mappa.ZOOM_DETTAGLIO,
     }
 
 
 @bp.get("/mappa/sedi")
 @lettura
 async def mappa_sedi():
-    """Sedi con le coordinate (con i filtri della query string) per i segnaposto."""
+    """Sedi con le coordinate (con i filtri della query string) per i segnaposto, e il riepilogo
+    di quelle che non si possono mettere sulla mappa (`diagnosi`).
+
+    Le coordinate si leggono come testo (type_coerce): una colonna reale VARCHAR con la virgola
+    non deve far fallire la richiesta; mappa.coordinate() le interpreta e corregge lat/lon scambiate."""
     presenti = await _presenti("sedi")
-    q = (await _query("sedi", presenti=presenti)).where(Sede.latitudine.is_not(None), Sede.longitudine.is_not(None))
+    q = await _query("sedi", presenti=presenti)
     sedi = (await db_nocobase().scalars(q.order_by(Sede.codice))).all()
-    etichette = await _etichette("sedi", sedi, presenti)
+    grezze = {}
+    if sedi:
+        righe = await db_nocobase().execute(select(
+            Sede.id, type_coerce(Sede.latitudine, String), type_coerce(Sede.longitudine, String),
+        ).where(Sede.id.in_([s.id for s in sedi])))  # fmt: skip
+        grezze = {r[0]: (r[1], r[2]) for r in righe}
+    esiti: dict[str, int] = {}
+    tipi_ignoti = 0
+    con_coordinate = []
+    for s in sedi:
+        lat, lon, esito = mappa.coordinate(*grezze.get(s.id, (None, None)))
+        esiti[esito] = esiti.get(esito, 0) + 1
+        if lat is None:
+            continue
+        tipo = mappa.tipo_sede(s.tipo)
+        tipi_ignoti += tipo == "altro"
+        con_coordinate.append((s, lat, lon, tipo, esito))
+    etichette = await _etichette("sedi", [x[0] for x in con_coordinate], presenti)
+    diagnosi = mappa.diagnosi(esiti, len(sedi))
+    diagnosi["tipi_ignoti"] = tipi_ignoti
+    if any(e != "ok" for e in esiti) or tipi_ignoti:
+        log.info("Mappa del patrimonio: %s; tipi non riconosciuti: %d", diagnosi["messaggio"], tipi_ignoti)
     return {"sedi": [{
-        "id": s.id, "codice": s.codice, "denominazione": s.denominazione,
-        "lat": float(s.latitudine), "lon": float(s.longitudine),
-        "tipo": s.tipo, "categoria": s.categoria, "possesso": s.possesso, "dismessa": s.dismessa,
+        "id": s.id, "codice": s.codice, "denominazione": s.denominazione, "lat": lat, "lon": lon,
+        "tipo": tipo, "tipo_originale": s.tipo, "invertite": esito == "invertite",
+        "categoria": s.categoria, "possesso": s.possesso, "dismessa": bool(s.dismessa),
         # nomi della versione precedente della mappa
-        "tipologia": s.tipo, "dismesso": s.dismessa,
+        "tipologia": tipo, "dismesso": bool(s.dismessa),
         "indirizzo": " ".join(x for x in (s.indirizzo, s.localita) if x) or None,
         "comune": etichette["comune_id"].get(str(s.comune_id)), "ambito": etichette["ambito_id"].get(str(s.ambito_id)),
-    } for s in sedi]}  # fmt: skip
+    } for s, lat, lon, tipo, esito in con_coordinate], "diagnosi": diagnosi}  # fmt: skip
+
+
+async def _scarica_tessera(f: mappa.Fonte, z: int, x: int, y: int) -> tuple[bytes, str]:
+    async with httpx.AsyncClient(timeout=15, headers={"User-Agent": "AURA-patrimonio/1.0 (AUSL della Romagna)"},
+                                 follow_redirects=True) as c:  # fmt: skip
+        r = await c.get(mappa.url_tessera(f, z, x, y))
+    tipo = r.headers.get("Content-Type", "")
+    if r.status_code != 200 or not tipo.startswith("image/"):
+        raise ValueError(f"risposta {r.status_code} {tipo or 'senza tipo'}")
+    return r.content, tipo.split(";")[0]
+
+
+def _motivo(e: Exception) -> str:
+    return f"{type(e).__name__}: {e}"[:300] or type(e).__name__
 
 
 @bp.get("/mappa/tessere/<fonte>/<int:z>/<int:x>/<int:y>.png")
@@ -251,17 +295,38 @@ async def tessera(fonte: str, z: int, x: int, y: int):
     copia = _copia_tessere.get(chiave)
     if copia is None:
         try:
-            async with httpx.AsyncClient(timeout=15, headers={"User-Agent": "AURA-patrimonio/1.0"}, follow_redirects=True) as c:
-                r = await c.get(mappa.url_tessera(f, z, x, y))
-            tipo = r.headers.get("Content-Type", "")
-            if r.status_code != 200 or not tipo.startswith("image/"):
-                raise ValueError(f"{r.status_code} {tipo}")
-            copia = (r.content, tipo.split(";")[0])
+            copia = await _scarica_tessera(f, z, x, y)
             _copia_tessere.put(chiave, copia)
         except (httpx.HTTPError, ValueError) as e:
-            log.info("Tessera %s non disponibile: %s", chiave, e)
-            return current_app.response_class(_VUOTA, mimetype="image/png", headers={"Cache-Control": "no-store"})
+            # 502 e non più una tessera trasparente: la pagina se ne accorge e lo dice (sfondo grigio
+            # su datitec, 30/11/2026)
+            ora = time.monotonic()
+            if ora - _avvisi_tessere.get(fonte, -1e9) > 300:  # un avviso ogni 5 minuti per fonte
+                _avvisi_tessere[fonte] = ora
+                log.warning("Tessera %s non disponibile da %s: %s", chiave, f.url.split("?")[0], _motivo(e))
+            return current_app.response_class(
+                f"Tessera non disponibile: {_motivo(e)}", status=HTTPStatus.BAD_GATEWAY, mimetype="text/plain",
+                headers={"Cache-Control": "no-store"})  # fmt: skip
     return current_app.response_class(copia[0], mimetype=copia[1], headers=intestazioni)
+
+
+@bp.get("/mappa/prova-tessere")
+@lettura
+async def prova_tessere():
+    """Diagnosi: il server raggiunge le fonti delle tessere? Una tessera per fonte sopra Ravenna."""
+    esito = {}
+    for f in mappa.fonti().values():
+        z = max(f.zoom_min, min(f.zoom_max, 17 if f.sovrapposta else 10))
+        n = 2**z
+        lat, lon = 44.4067, 12.1862  # Ravenna
+        x = int((lon + 180) / 360 * n)
+        y = int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
+        try:
+            await _scarica_tessera(f, z, x, y)
+            esito[f.id] = {"ok": True, "nome": f.nome}
+        except (httpx.HTTPError, ValueError) as e:
+            esito[f.id] = {"ok": False, "nome": f.nome, "motivo": _motivo(e), "indirizzo": f.url.split("?")[0]}
+    return {"fonti": esito}
 
 
 # --------------------------------------------------------------------------- visure
