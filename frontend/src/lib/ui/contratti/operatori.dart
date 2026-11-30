@@ -163,7 +163,7 @@ class _OperatoriPageState extends State<OperatoriPage> {
 
   Future<void> _elimina(Map<String, dynamic> o) async {
     if (!await conferma(context, 'Chiudere l\'operatore?', '«${o['denominazione']}» non comparirà più negli elenchi: nel '
-        'database di NocoBase le righe non si cancellano, si chiude la loro validità. Un operatore con contratti non si chiude.')) {
+        'database dell\'archivio le righe non si cancellano, si chiude la loro validità. Un operatore con contratti non si chiude.')) {
       return;
     }
     try {

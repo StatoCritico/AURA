@@ -135,7 +135,7 @@ async def _salva(*sessioni) -> None:
             await s.rollback()
         testo = messaggio_errore(e)
         stato = HTTPStatus.CONFLICT if "già usato" in testo else HTTPStatus.UNPROCESSABLE_ENTITY
-        raise ErroreApi(stato, f"Il database di NocoBase ha rifiutato la modifica: {testo}") from e
+        raise ErroreApi(stato, f"Il database dell'archivio ha rifiutato la modifica: {testo}") from e
 
 
 def _intero(nome: str, *alias: str) -> int | None:
@@ -254,7 +254,7 @@ async def elenco_tabella(tabella: str):
         return {"voci": _categorie(), "sola_lettura": True}
     if tabella == "codici":
         return {"voci": [_vista_codice(x) for x in await _codici()], "sola_lettura": True,
-                "nota": "Tabella unica di NocoBase (con il servizio di documenti): si modifica in NocoBase"}
+                "nota": "Tabella unica in archivio (con il servizio di documenti): si modifica nell'archivio"}
     raise _non_trovato("Tabella")
 
 
@@ -262,9 +262,9 @@ def _solo_lettura(tabella: str) -> None:
     if tabella not in _TABELLE:
         raise _non_trovato("Tabella")
     if tabella == "codici":
-        raise ErroreApi(HTTPStatus.CONFLICT, "Codici degli appalti: tabella unica di NocoBase (con il servizio "
-                        "di documenti), si modificano in NocoBase")
-    raise ErroreApi(HTTPStatus.CONFLICT, "Vocabolario di NocoBase (e di Bitrix24): si modifica in NocoBase")
+        raise ErroreApi(HTTPStatus.CONFLICT, "Codici degli appalti: tabella unica in archivio (con il servizio "
+                        "di documenti), si modificano nell'archivio")
+    raise ErroreApi(HTTPStatus.CONFLICT, "Vocabolario in archivio (e di Bitrix24): si modifica nell'archivio")
 
 
 @bp.post("/tabelle/<tabella>")
@@ -640,7 +640,7 @@ async def _query_contratti():
     classificazione = _intero("classificazione_id")
     if classificazione is not None:
         if not await ha_colonna(s, Contratto, "classificazione_id"):
-            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La classificazione dei contratti non c'è ancora in NocoBase")
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La classificazione dei contratti non c'è ancora in archivio")
         q = q.where(Contratto.classificazione_id == classificazione)
     categoria = (request.args.get("categoria") or request.args.get("categoria_id") or "").strip().upper()
     if categoria:
@@ -706,7 +706,7 @@ async def _valida_contratto(dati: dict, attuale: Contratto | None = None) -> Non
                                 "Codice, anno, categoria, progressivo e sigla del contratto sono fissi dalla creazione")  # fmt: skip
             dati.pop(campo, None)
     if "data_avvio_procedura" in dati and not await ha_colonna(s, Contratto, "data_avvio_procedura"):
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La data di avvio della procedura non c'è in questo NocoBase")
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La data di avvio della procedura non c'è in questo archivio")
     if dati.get("tipo_contratto_id") is not None and await scrittura.leggi(s, TipoContratto, dati["tipo_contratto_id"]) is None:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Tipo di contratto inesistente")
     if dati.get("operatore_id") is not None:
@@ -944,7 +944,7 @@ async def elenco_ruoli(contratto_id: int):
         risposta["ruoli"] = await _vista_ruoli(serviti, v8)
     else:
         risposta["ruoli"] = []
-        risposta["avviso"] = "Il contratto servito dai ruoli arriva con la migrazione v8 di NocoBase"
+        risposta["avviso"] = "Il contratto servito dai ruoli arriva con la migrazione v8 dell'archivio"
     if await _macro(c) == MACRO_SERVIZIO:
         mappati = list(await s.scalars(base.where(Ruolo.contratto_id == c.id).order_by(Ruolo.id)))
         risposta["ruoli_mappati"] = await _vista_ruoli(mappati, v8)

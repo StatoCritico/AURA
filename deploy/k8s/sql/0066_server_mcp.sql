@@ -36,7 +36,7 @@ INSERT IGNORE INTO server_mcp (id, codice, nome, descrizione, url, url_alternati
  'https://github.com/zornade/zornade-mcp', 'MIT',
  'Servizio di Zornade: serve una chiave API (zrn_..., gratuita su app.zornade.com/api, 10.000 richieste/ora). Escono verso Zornade solo indirizzi, coordinate e riferimenti catastali.'),
 (UUID(), 'anac', 'Contratti pubblici (ANAC)',
- 'Banca dati nazionale dei contratti pubblici (BDNCP, open data CC-BY 4.0): ricerca contratti, dettaglio CIG, analisi di mercato (art. 14 D.Lgs. 36/2023), profilo delle stazioni appaltanti.',
+ 'Banca dati nazionale dei contratti pubblici (BDNCP, open data CC BY-SA 4.0): ricerca contratti, dettaglio CIG, analisi di mercato (art. 14 D.Lgs. 36/2023), profilo delle stazioni appaltanti.',
  NULL, NULL, NULL, TRUE,
  'https://github.com/SimonBerg255/anac-mcp', 'non dichiarata',
  'Il repository non ha una licenza: finché l''autore non la pubblica non lo includiamo nell''installazione. Indicare l''indirizzo di un''istanza esistente.');

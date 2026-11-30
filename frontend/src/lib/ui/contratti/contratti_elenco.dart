@@ -263,9 +263,9 @@ class _ElencoContrattiState extends State<ElencoContratti> {
               ),
               const TestoGuida(
                 titolo: 'Aggiungi contratto',
-                testo: 'I contratti nascono in NocoBase, che assegna il codice AAXNN: da AURA non si aggiungono.',
+                testo: 'I contratti nascono in archivio, che assegna il codice AAXNN: da AURA non si aggiungono.',
                 child: Tooltip(
-                  message: 'I contratti nascono in NocoBase (il database assegna il codice AAXNN)',
+                  message: 'I contratti nascono in archivio (il database assegna il codice AAXNN)',
                   child: OutlinedButton(onPressed: null, child: Text('Aggiungi contratto')),
                 ),
               ),

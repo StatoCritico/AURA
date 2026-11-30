@@ -48,6 +48,12 @@ configMapGenerator:
       - sql/0060_fasi.sql
       - sql/0061_atti_contratto_fase.sql
       - sql/0062_fasi_v03.sql
+      - sql/0063_fasi_v04.sql
+      - sql/0064_ordini_lavoro_stato.sql
+      - sql/0065_monitor_convenzioni.sql
+      - sql/0066_server_mcp.sql
+      - sql/0067_popola_banche_dati.sql
+      - sql/0079_server_mcp_normattiva_unico.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

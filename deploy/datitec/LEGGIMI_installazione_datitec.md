@@ -87,7 +87,7 @@ git config --global --add safe.directory /srv/aura   # la cartella è di root: g
 cd /srv/aura && git log --oneline -1 && ls deploy/datitec
 ls deploy/k8s/sql/0*.sql | wc -l
 ```
-**Esito giusto:** l'ultimo commit di `v1`; in `deploy/datitec` i file `10_migrazione_v10_immobili_reddito.sql`, `LEGGIMI_installazione_datitec.md`, `crea_database_aura.sql`, `env.datitec.esempio`, `permessi_nocobase.sql`, `registra_aura_v10.py`, `inventario_nocobase.sh` e la cartella `fusione`; il numero **`28`** (file dello schema di AURA).
+**Esito giusto:** l'ultimo commit di `v1`; in `deploy/datitec` i file `10_migrazione_v10_immobili_reddito.sql`, `LEGGIMI_installazione_datitec.md`, `crea_database_aura.sql`, `env.datitec.esempio`, `permessi_nocobase.sql`, `registra_aura_v10.py`, `inventario_nocobase.sh` e la cartella `fusione`; il numero **`30`** (file dello schema di AURA).
 
 ---
 
@@ -151,7 +151,7 @@ sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PAS
 ```
 **Esito giusto:** nessun errore; un numero intorno a **30** (righe di permessi su `nocobase`). Se un GRANT dice che una tabella non esiste (es. `codici_appalti`), mandami la riga.
 
-**E.4 Schema di AURA** (28 file, in ordine, nel database `aura`):
+**E.4 Schema di AURA** (30 file, in ordine, nel database `aura`):
 ```bash
 cd /srv/aura
 for f in deploy/k8s/sql/0*.sql; do
@@ -160,7 +160,7 @@ for f in deploy/k8s/sql/0*.sql; do
 done
 sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -e "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = '"'"'aura'"'"'"'
 ```
-**Esito giusto:** 28 righe `== deploy/k8s/sql/…` senza messaggi di errore dopo l'ultima (`0066_server_mcp.sql`) e il numero di tabelle **60**. Se si ferma con un errore, mandami le ultime righe.
+**Esito giusto:** 30 righe `== deploy/k8s/sql/…` senza messaggi di errore dopo l'ultima (`0079_server_mcp_normattiva_unico.sql`) e il numero di tabelle **61**. Se si ferma con un errore, mandami le ultime righe.
 
 ---
 
@@ -245,6 +245,7 @@ python registra_aura_v10.py --url https://ai-patrimonio.auslromagna.it --utente 
 - **Fermare** (i dati restano): `cd /srv/aura && sudo docker compose down`
 - **Riavviare:** `cd /srv/aura && sudo docker compose up -d`
 - **Aggiornare** a una nuova versione di `v1`: `cd /srv/aura && sudo git pull && sudo docker compose build && sudo docker compose up -d` (più le eventuali nuove migrazioni, che ti indico io).
+- **Aggiornamento del 30/11 sera** (menu, tabelle, guida, mappa, fasi, filtro RUP, Popola da banche dati): vedi «Aggiornare» con le due migrazioni nuove, poi le prove della parte K.
 - **Togliere del tutto:** solo dopo avermelo chiesto, perché cancella il database `aura` (non tocca `nocobase`).
 
 ---
@@ -260,3 +261,32 @@ python registra_aura_v10.py --url https://ai-patrimonio.auslromagna.it --utente 
 | F.3 | l'uscita completa della verifica dello schema |
 | H.1-H.4 | cosa vedi nelle quattro prove |
 | I (se fatta) | le righe `[OK]` dello script e la prova sull'immobile da reddito |
+
+
+## Parte K — Aggiornamento del 30/11 sera (15-20 minuti)
+
+**K.1 Codice e migrazioni nuove** (le 0064-0066 sono già fatte; si applicano solo `0067` e `0079`, rilanciabili):
+```bash
+cd /srv/aura && sudo git pull && git log --oneline -1
+for f in deploy/k8s/sql/0067_popola_banche_dati.sql deploy/k8s/sql/0079_server_mcp_normattiva_unico.sql; do
+  echo "== $f"
+  sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 aura' < "$f"
+done
+```
+**Esito giusto:** le due righe `== …` senza errori.
+
+**K.2 Immagini e riavvio** (5-15 minuti per la costruzione):
+```bash
+cd /srv/aura && sudo docker compose build frontend api worker && sudo docker compose up -d
+sudo docker compose ps --format '{{.Name}} {{.Status}}'
+```
+**Esito giusto:** tutti i contenitori `aura-…` `Up`. Nel browser ricarica la pagina con **Ctrl+F5** (altrimenti resta la versione vecchia in cache).
+
+**K.3 Prove**
+- Menu a sinistra: AURA-Home in alto (senza la «A»), Trasparenza con Verifiche ANAC / Anticorruzione / Performance, Assistente come ultima scheda di Atti, Ricerche e feedback in Strumenti.
+- Patrimonio → Sedi: una sola riga con sottomenu, filtri, «Vai a scheda» ed Elenco/Scheda singola (triangolo sotto la vista attiva); barre di scorrimento sempre visibili; selezionando una riga «Vai a scheda» la apre.
+- Un solo pulsante «Guida» per pagina, subito dopo l'ultima voce: cliccandolo il cursore diventa «?», poi un clic su una voce apre la guida.
+- Patrimonio → Mappa: ortofoto della Romagna; sotto i comandi la riga di diagnosi (quante sedi hanno le coordinate). Mandami il testo della riga.
+- Atti → Fasi raggruppate; I miei atti con il filtro RUP.
+- Archivi → Popola da banche dati → Comuni: scegli Emilia-Romagna, Anteprima (scarica l'elenco ISTAT: mandami l'esito).
+- Amministrazione → Posta in uscita: server, utente `aura@auslromagna.it`, password, Salva, email di prova.

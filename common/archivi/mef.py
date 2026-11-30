@@ -238,6 +238,6 @@ async def stato_tabelle(dbn: AsyncSession | None) -> dict[str, Any]:
             "esiste": colonne is not None,
             "colonne_usate": {k: v for k, v in campi.items() if colonne and v in colonne},
             "colonne_mancanti": [k for k, v in campi.items() if not colonne or v not in colonne],
-            "attese": [{"nome": k, "descrizione": f"→ {v} (NocoBase)", "sinonimi": [v]} for k, v in campi.items()],
+            "attese": [{"nome": k, "descrizione": f"→ {v} (in archivio)", "sinonimi": [v]} for k, v in campi.items()],
         }
     return stato

@@ -176,7 +176,7 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
             if (!_codici)
               const Text.rich(TextSpan(children: [
                 WidgetSpan(child: Icon(Icons.lock_outline, size: 16)),
-                TextSpan(text: ' Vocabolario di NocoBase: sola lettura'),
+                TextSpan(text: ' Vocabolario in archivio: sola lettura'),
               ])),
             if (!_solaLettura) ...[
               FilledButton.tonalIcon(onPressed: _nuova, icon: const Icon(Icons.add), label: const Text('Nuova voce')),

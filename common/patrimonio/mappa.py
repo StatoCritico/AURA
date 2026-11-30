@@ -255,6 +255,6 @@ def diagnosi(esiti: dict[str, int], totale: int) -> dict:
     if esiti.get("invertite"):
         messaggio += f"; {esiti['invertite']} con latitudine e longitudine scambiate (corrette sulla mappa)"
     if totale and not con:
-        messaggio += (". Le colonne latitudine e longitudine della tabella sedi di NocoBase sono da compilare:"
+        messaggio += (". Le colonne latitudine e longitudine della tabella sedi in archivio sono da compilare:"
                       " a mano nella scheda della sede o con Archivi → censimento MEF (proposte delle coordinate)")
     return {"totale": totale, "con_coordinate": con, "esiti": esiti, "messaggio": messaggio}

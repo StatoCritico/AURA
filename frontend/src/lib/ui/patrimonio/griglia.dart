@@ -226,7 +226,7 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
       return;
     }
     if (!await conferma(context, 'Chiudere ${scelte.length} righe?',
-        'Le righe del patrimonio (database NocoBase) non si cancellano mai: con «Salva» si chiude la loro '
+        'Le righe del patrimonio (in archivio) non si cancellano mai: con «Salva» si chiude la loro '
         'validità (Valido al = oggi) e non compaiono più negli elenchi.')) {
       return;
     }

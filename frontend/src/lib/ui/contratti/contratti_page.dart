@@ -51,15 +51,15 @@ class _ContrattiPageState extends State<ContrattiPage> {
     final iniziale = ContrattiPage.schede.indexOf(widget.scheda ?? 'Contratti');
     final contenuti = <(IconData, Widget)>[
       (Icons.category_outlined, TabellaRiferimento(tabella: 'tipi', titolo: 'Tipi di contratto', solaLettura: ro,
-          descrizione: 'Tabella tipi_contratto di NocoBase. AQ → Accordi quadro, CA → Contratti applicativi; gli altri '
+          descrizione: 'Tabella tipi_contratto in archivio. AQ → Accordi quadro, CA → Contratti applicativi; gli altri '
               'tipi sono Affidamenti, salvo le categorie I ed E (Servizi professionali).')),
       (Icons.gavel_outlined, TabellaRiferimento(tabella: 'codici', titolo: 'Codici', solaLettura: ro,
           descrizione: 'Le evoluzioni del codice dei contratti pubblici dal D.Lgs. 50/2016 (tabella di AURA). Il CCNN '
               'vigente alla nascita del contratto gli resta assegnato: i modelli di atto lo seguono.')),
       (Icons.badge_outlined, TabellaRiferimento(tabella: 'tipi-ruolo', titolo: 'Tipi di ruolo', solaLettura: ro,
-          descrizione: 'I tipi di ruolo dei ruoli di Bitrix24 (specchio in NocoBase, D87).')),
+          descrizione: 'I tipi di ruolo dei ruoli di Bitrix24 (specchio in archivio, D87).')),
       (Icons.label_outline, TabellaRiferimento(tabella: 'classificazioni', titolo: 'Classificazioni', solaLettura: ro,
-          descrizione: 'Tabella classificazioni di NocoBase: sui contratti la decide Bitrix24 (D98).')),
+          descrizione: 'Tabella classificazioni in archivio: sui contratti la decide Bitrix24 (D98).')),
       (Icons.view_list_outlined, TabellaRiferimento(tabella: 'categorie', titolo: 'Categorie', solaLettura: ro,
           descrizione: 'La lettera del codice AAXNN del contratto; accordi quadro AQNN e applicativi AQNNCANN (regole delle cartelle v04).')),
       // il Builder legge _riferimenti solo quando la scheda si vede: niente richiesta senza chi l'ascolta

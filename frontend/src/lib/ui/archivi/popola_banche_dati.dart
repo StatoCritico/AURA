@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../crediti.dart';
 import 'archivi_page.dart' show CensimentoMefPanel;
 
 /// Archivi → «Popola da banche dati» (api/src/routers/archivi.py, common/archivi/popola.py): una
@@ -14,7 +15,7 @@ class PopolaBancheDatiPanel extends StatelessWidget {
   const PopolaBancheDatiPanel({super.key});
 
   static const guida = Guida('Popola da banche dati', [
-    'Ogni scheda importa una tipologia di dati da una banca dati pubblica nelle tabelle di NocoBase.',
+    'Ogni scheda importa una tipologia di dati da una banca dati pubblica nelle tabelle in archivio.',
     'Prima si scaricano i dati dalla fonte (il server lavora in background: la pagina si aggiorna da sola), '
         'poi «Anteprima» mostra cosa è nuovo, cosa è già presente uguale e cosa è già presente ma diverso, '
         'con i campi che cambierebbero.',
@@ -25,11 +26,14 @@ class PopolaBancheDatiPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final schede = <(Scheda, Widget)>[
-      (const Scheda(Icon(Icons.location_city_outlined), 'Comuni'), const ComuniDaIstatPanel()),
-      (const Scheda(Icon(Icons.apartment_outlined), 'Sedi'), const _SediPanel()),
-      (const Scheda(Icon(Icons.map_outlined), 'Catasto'), const _CatastoPanel()),
-      (const Scheda(Icon(Icons.description_outlined), 'Contratti'), const _AnacPanel(nome: 'contratti')),
-      (const Scheda(Icon(Icons.business_outlined), 'Operatori'), const _AnacPanel(nome: 'operatori')),
+      (const Scheda(Icon(Icons.location_city_outlined), 'Comuni'), _conCrediti(const ComuniDaIstatPanel(), ['istat-comuni'])),
+      (const Scheda(Icon(Icons.apartment_outlined), 'Sedi'), _conCrediti(const _SediPanel(), ['mef-immobili'])),
+      (const Scheda(Icon(Icons.map_outlined), 'Catasto'),
+          _conCrediti(const _CatastoPanel(), ['zornade-mcp', 'zornade-dati', 'catasto-ade'])),
+      (const Scheda(Icon(Icons.description_outlined), 'Contratti'),
+          _conCrediti(const _AnacPanel(nome: 'contratti'), ['anac-opendata'])),
+      (const Scheda(Icon(Icons.business_outlined), 'Operatori'),
+          _conCrediti(const _AnacPanel(nome: 'operatori'), ['anac-opendata'])),
     ];
     return DefaultTabController(
       length: schede.length,
@@ -40,6 +44,12 @@ class PopolaBancheDatiPanel extends StatelessWidget {
     );
   }
 }
+
+/// Pannello con la riga dei crediti delle fonti in fondo.
+Widget _conCrediti(Widget pannello, List<String> fonti) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(child: pannello),
+      CreditiPagina(fonti),
+    ]);
 
 // --- doppio elenco delle province ------------------------------------------------------------
 
@@ -272,7 +282,7 @@ mixin _StatoPopola<T extends StatefulWidget> on State<T> {
 
   Future<void> importa() async {
     final n = sceltiNuovi.length, d = sceltiDiversi.length;
-    if (!await conferma(context, 'Importa in NocoBase',
+    if (!await conferma(context, 'Importa in archivio',
         'Si importano $n righe nuove e si aggiornano $d righe già presenti. Nessuna riga viene cancellata.')) {
       return;
     }
@@ -413,7 +423,7 @@ class RisultatoAnteprima extends StatelessWidget {
         diversi,
         sceltiDiversi,
         (v) => [
-          'in NocoBase: ${v['presente']}',
+          'in archivio: ${v['presente']}',
           for (final e in (v['differenze'] as Map).entries)
             '${e.key}: ${_valore((e.value as List).first)} → ${_valore((e.value as List).last)}',
         ].join('\n'),
@@ -509,7 +519,7 @@ class _ComuniDaIstatPanelState extends State<ComuniDaIstatPanel> with _StatoPopo
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Ambito dei comuni nuovi (obbligatorio in NocoBase): proposto quello più frequente fra i comuni già '
+        const Text('Ambito dei comuni nuovi (obbligatorio in archivio): proposto quello più frequente fra i comuni già '
             'presenti della provincia.'),
         Wrap(spacing: 16, runSpacing: 8, children: [
           for (final p in province.toList()..sort())
@@ -588,7 +598,7 @@ class _SediPanel extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Text(
             'Le sedi si popolano dal censimento «Patrimonio della PA» del MEF: confronto per particella o '
-            'indirizzo con le sedi di NocoBase, anteprima e conferma. Le sedi nuove non si creano da qui: il codice '
+            'indirizzo con le sedi in archivio, anteprima e conferma. Le sedi nuove non si creano da qui: il codice '
             'NXXX lo decide l\'ufficio.',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
@@ -819,7 +829,7 @@ class _AnacPanelState extends State<_AnacPanel> with _StatoPopola<_AnacPanel> {
         titolo: '2. Anteprima e importazione',
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(contratti
-              ? 'Confronto per CIG. I contratti nuovi nascono con il codice assegnato da NocoBase, la categoria '
+              ? 'Confronto per CIG. I contratti nuovi nascono con il codice assegnato dall\'archivio, la categoria '
                   'dall\'oggetto (lavori, forniture, servizi) e l\'importo del lotto; l\'operatore si collega se è già in '
                   'anagrafica (importare prima gli operatori). Dei contratti presenti si propongono solo i dati mancanti.'
               : 'Confronto per codice fiscale o partita IVA. Gli aggiudicatari nuovi si aggiungono agli operatori; dei '

@@ -45,8 +45,14 @@ menu utente → Informazioni e licenza, con il link al progetto originale. Compo
 | [zornade/zornade-mcp](https://github.com/zornade/zornade-mcp) | MIT | server MCP dei dati catastali e territoriali (servizio di Zornade, con chiave) |
 | [SimonBerg255/anac-mcp](https://github.com/SimonBerg255/anac-mcp) | non dichiarata | server MCP dei contratti pubblici ANAC: solo indirizzo configurabile, non incluso finché manca una licenza |
 | [Normattiva](https://www.normattiva.it) (IPZS) | CC BY 4.0 | testi delle norme (API OpenData) |
-| [Open data ANAC](https://dati.anticorruzione.it) | CC BY 4.0 | banca dati nazionale dei contratti pubblici |
+| [Open data ANAC](https://dati.anticorruzione.it/opendata) | CC BY-SA 4.0 | banca dati nazionale dei contratti pubblici |
+| [ISTAT – Elenco dei comuni italiani](https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/) | CC BY 4.0 | comuni (Archivi → Popola da banche dati) |
+| [MEF – Patrimonio della PA](https://www.de.mef.gov.it) | CC BY 4.0 | censimento immobili, proposte di sedi |
+| [Zornade](https://zornade.com/terms/) (cartografia catastale AdE) | riuso con attribuzione | particelle del catasto |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL | sfondo della mappa |
+| [Ortofoto RER 2023-24](https://geoportale.regione.emilia-romagna.it) | CC BY 4.0 | ortofoto della mappa |
+| [Cartografia catastale AdE](https://www.agenziaentrate.gov.it) (WMS INSPIRE) | CC BY 4.0 | particelle e fabbricati sulla mappa |
+| [latlong2](https://pub.dev/packages/latlong2) | Apache-2.0 | coordinate della mappa |
 | [fleaflet/flutter_map](https://github.com/fleaflet/flutter_map) | BSD-3-Clause | mappa del patrimonio |
 
 I server MCP si configurano in **Archivi → Server MCP** (una sottoscheda per server: indirizzo, chiave cifrata,

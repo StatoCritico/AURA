@@ -323,7 +323,7 @@ async def _popola(tipo: str, confronta, applica, voce: str):
         raise ErroreApi(HTTPStatus.CONFLICT, "Prima caricare o scaricare il censimento MEF")
     dbn = db_nocobase_ente()
     if dbn is None:
-        raise ErroreApi(HTTPStatus.CONFLICT, "Le sedi e il catasto di NocoBase non sono di questo ente")
+        raise ErroreApi(HTTPStatus.CONFLICT, "Le sedi e il catasto in archivio non sono di questo ente")
     risultato = await confronta(sessione, dbn, ente_id(), anno)
     risultato["esiste"] = True
     applicate = 0
@@ -333,7 +333,7 @@ async def _popola(tipo: str, confronta, applica, voce: str):
             applicate = await applica(sessione, dbn, ente_id(), anno, utente().username, scelte)
         except DBAPIError as e:
             await dbn.rollback()
-            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database di NocoBase ha rifiutato: {messaggio_errore(e)}") from e
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database dell'archivio ha rifiutato: {messaggio_errore(e)}") from e
         risultato = await confronta(sessione, dbn, ente_id(), anno) | {"esiste": True}
     risultato["applicata"] = bool(dati.conferma)
     risultato["inserite" if voce == "catasto" else "aggiornate"] = applicate
@@ -686,7 +686,7 @@ def _tipologia(nome: str) -> str:
 def _dbn_popola():
     dbn = db_nocobase_ente()
     if dbn is None:
-        raise ErroreApi(HTTPStatus.CONFLICT, "Le tabelle di NocoBase non sono di questo ente (NOCOBASE_DATABASE_URL)")
+        raise ErroreApi(HTTPStatus.CONFLICT, "Le tabelle in archivio non sono di questo ente")
     return dbn
 
 
@@ -804,7 +804,7 @@ async def popola_anteprima(nome: str):
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, str(e)) from e
         except DBAPIError as e:
             await dbn.rollback()
-            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database di NocoBase ha rifiutato: {messaggio_errore(e)}") from e
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database dell'archivio ha rifiutato: {messaggio_errore(e)}") from e
         await dbn.commit()
     risultato = await _banche.confronta(tipologia, sessione, dbn, ente_id(), parametri)
     risultato |= esito | {"tipologia": tipologia, "applicata": dati.conferma, "esito": "OK"}

@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../api/api_client.dart';
 import '../config.dart';
+import 'crediti.dart';
 import 'guida.dart';
 
 export 'guida.dart'
@@ -1082,6 +1083,8 @@ void mostraInformazioni(BuildContext context) {
       const LinkSorgente(),
       const SizedBox(height: 8),
       const CreditiAttiPa(),
+      const SizedBox(height: 12),
+      const ElencoComponentiEsterni(),
     ],
   );
 }

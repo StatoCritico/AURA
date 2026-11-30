@@ -6,6 +6,7 @@ import '../../util/scelta_file.dart';
 import '../admin/pacchetti.dart';
 import '../admin/percorsi.dart';
 import '../comuni.dart';
+import '../crediti.dart';
 import 'monitor_convenzioni.dart';
 import 'popola_banche_dati.dart';
 import 'server_mcp.dart';
@@ -23,7 +24,11 @@ class ArchiviPage extends StatelessWidget {
       (const Scheda(Icon(Icons.inventory_2_outlined), 'Pacchetti'), const PacchettiPage()),
       (const Scheda(Icon(Icons.domain_add_outlined), 'Censimento MEF'), const CensimentoMefPanel()),
       (const Scheda(Icon(Icons.cloud_sync_outlined), 'Popola da banche dati'), const PopolaBancheDatiPanel()),
-      (const Scheda(Icon(Icons.sync), 'Aggiornamenti'), const AggiornamentiPanel()),
+      (const Scheda(Icon(Icons.sync), 'Aggiornamenti'),
+          const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(child: AggiornamentiPanel()),
+            CreditiPagina(['normattiva']),
+          ])),
       (const Scheda(Icon(Icons.travel_explore), 'Monitor convenzioni'), const MonitorConvenzioniPanel()),
       (const Scheda(Icon(Icons.hub_outlined), 'Server MCP'), const ServerMcpPanel()),
       (
@@ -478,9 +483,9 @@ class _CensimentoMefPanelState extends State<CensimentoMefPanel>
             ]),
           ),
           Sezione(
-            titolo: '2. Confronta con le sedi e il catasto (NocoBase)',
+            titolo: '2. Confronta con le sedi e il catasto (in archivio)',
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Ogni sede del censimento (compendio o indirizzo) si abbina a una sede di NocoBase per particella '
+              const Text('Ogni sede del censimento (compendio o indirizzo) si abbina a una sede in archivio per particella '
                   'catastale o per indirizzo: delle abbinate si propongono solo i dati che mancano (coordinate, '
                   'superficie, comune); le altre restano da valutare, perché le sedi nuove le crea l\'ufficio con il '
                   'loro codice. Le unità catastali delle sedi abbinate che il catasto non ha si propongono come nuove. '
@@ -539,7 +544,7 @@ class _CensimentoMefPanelState extends State<CensimentoMefPanel>
       tilePadding: EdgeInsets.zero,
       title: Text(t['esiste'] == true
           ? 'Tabella «$nome»: ${usate.length} colonne riconosciute, ${mancanti.length} non presenti'
-          : 'Tabella «$nome» di NocoBase non raggiungibile (NOCOBASE_DATABASE_URL o ente)'),
+          : 'Tabella «$nome» in archivio non raggiungibile'),
       children: [
         for (final c in (t['attese'] as List).cast<Map<String, dynamic>>())
           ListTile(
@@ -612,7 +617,7 @@ class _AnteprimaMefState extends State<_AnteprimaMef> {
           if (altre.isNotEmpty) ...[
             const Divider(),
             Text(widget.cosa == 'sedi'
-                ? 'Da valutare (nessuna sede di NocoBase abbinata): ${altre.length}'
+                ? 'Da valutare (nessuna sede in archivio abbinata): ${altre.length}'
                 : 'Unità di sedi non abbinate: ${altre.length}'),
             for (final t in altre.take(50)) Text('· $t', style: Theme.of(context).textTheme.bodySmall),
           ],
