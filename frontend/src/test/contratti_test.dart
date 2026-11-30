@@ -56,7 +56,8 @@ void main() {
   };
 
   testWidgets('sottovoci, filtri e servizi professionali', (tester) async {
-    tester.view.physicalSize = const Size(1600, 1000);
+    // il carattere dei test (Ahem) è circa il doppio di Roboto: serve una finestra larga per i nomi delle voci
+    tester.view.physicalSize = const Size(2400, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final chiamate = <String>[];
@@ -91,10 +92,10 @@ void main() {
     await tester.tap(find.text('Servizi professionali').first);
     await tester.pumpAndSettle();
     expect(chiamate.any((c) => c.contains('macro=servizio_professionale')), isTrue, reason: '$chiamate');
-    // filtro rapido per categoria: solo I ed E
-    expect(find.text('I · Servizi professionali'), findsOneWidget);
-    expect(find.text('L · Lavori'), findsNothing);
-    await tester.tap(find.text('E · Servizi professionali energy'));
+    // filtro rapido per categoria: solo I ed E, la lettera con il nome al passaggio del mouse
+    expect(find.byTooltip('I · Servizi professionali'), findsOneWidget);
+    expect(find.byTooltip('L · Lavori'), findsNothing);
+    await tester.tap(find.byTooltip('E · Servizi professionali energy'));
     await tester.pumpAndSettle();
     expect(chiamate.any((c) => c.contains('categoria=E')), isTrue, reason: '$chiamate');
   });

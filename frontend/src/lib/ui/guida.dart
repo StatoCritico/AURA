@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 /// AURA — suggerimenti delle voci dei menu orizzontali e guida delle sezioni.
 ///
 /// - [suggerimentoDi]: testo che compare sotto una voce di [BarraSchede] quando il puntatore vi
 ///   indugia più di [ritardoSuggerimento] (0,2 secondi, richiesta dell'utente del 29/11/2026);
-/// - [guidaDi]: guida sintetica della sezione, aperta dal pulsante «?» in fondo a ogni barra delle
-///   schede, in una finestra flottante grande circa metà dello schermo, che si sposta trascinando la
-///   barra del titolo e si chiude con × o con Esc ([apriGuida]).
+/// - [guidaDi]: guida sintetica della sezione, in una finestra flottante grande circa metà dello
+///   schermo, che si sposta trascinando la barra del titolo e si chiude con × o con Esc ([apriGuida]);
+/// - [ModalitaGuida]: il pulsante «Guida» (uno per pagina, subito a destra dell'ultima voce della
+///   barra di primo livello) non apre più subito la guida ma la «modalità guida» (richiesta
+///   dell'utente del 30/11/2026): il puntatore diventa la freccia con il punto interrogativo e il
+///   clic successivo su una voce di menu o su un controllo apre la guida di quella voce
+///   ([TestoGuida], [MarcaGuida]) o, per i controlli senza testo proprio, quella della sezione.
 const ritardoSuggerimento = Duration(milliseconds: 200);
 
 /// Suggerimento di una voce di menu orizzontale, per etichetta (senza il numero tra parentesi).
@@ -102,15 +107,16 @@ class Guida {
 const _guide = <String, Guida>{
   'Mappa': Guida('Patrimonio', [
     'Qui si consultano e si aggiornano i dati del patrimonio: mappa, ambiti, comuni, sedi, padiglioni e catasto.',
-    'Ogni elenco ha la vista tabellare con tutte le colonne e la scheda singola (doppio clic su una riga). In alto si sceglie la categoria superiore (ambito, comune, sede).',
-    '«Vai a scheda…» porta all\'oggetto collegato in un\'altra pagina. Visure scarica le visure catastali e allinea il catasto.',
+    'Ogni elenco ha la vista tabellare con tutte le colonne e la scheda singola (doppio clic su una riga). Nella riga in alto: a sinistra le sottovoci, al centro la categoria superiore (ambito, comune, sede) e «Vai a scheda», a destra Elenco e Scheda singola.',
+    '«Vai a scheda»: con una riga selezionata (clic sulla riga o sulla casella dell\'ID) apre direttamente la sua scheda; senza, chiede l\'oggetto da aprire, anche in un\'altra pagina. Visure scarica le visure catastali e allinea il catasto.',
+    'Il pulsante «Guida» accanto all\'ultima voce: poi un clic su una voce o su un controllo ne mostra la guida (Esc annulla).',
   ]),
   'Immobili': Guida('Sedi', [
     'Le sedi divise per tipo: immobili in uso, terreni, immobili da reddito e fabbricati dismessi.',
     'Si filtra per ambito e comune; dalla sede si passa ai suoi padiglioni e al suo catasto.',
   ]),
   'Elenco': Guida('Elenco e scheda', [
-    'Elenco: tutte le colonne, scorrimento laterale, ordinamento per colonna; un clic sulla riga scelta modifica una cella.',
+    'Elenco: tutte le colonne, barre di scorrimento sempre visibili, ordinamento per colonna; un clic sulla riga scelta modifica una cella.',
     'Scheda singola: tutti i campi di una riga, con precedente e successiva. Si apre anche con un doppio clic sulla riga.',
   ]),
   'Scarica aggiornate': Guida('Visure', [
@@ -166,9 +172,10 @@ Guida guidaDi(List<String> etichette) {
 OverlayEntry? _aperta;
 
 /// Apre la guida in una finestra flottante (circa metà dello schermo), sopra la pagina.
-void apriGuida(BuildContext context, Guida guida) {
+void apriGuida(BuildContext context, Guida guida) => _apriIn(Overlay.of(context, rootOverlay: true), guida);
+
+void _apriIn(OverlayState overlay, Guida guida) {
   chiudiGuida();
-  final overlay = Overlay.of(context, rootOverlay: true);
   _aperta = OverlayEntry(builder: (_) => _FinestraGuida(guida: guida, onChiudi: chiudiGuida));
   overlay.insert(_aperta!);
 }
@@ -269,4 +276,249 @@ class _FinestraGuidaState extends State<_FinestraGuida> {
       ),
     );
   }
+}
+
+/// Guida di una voce di menu: il suo suggerimento e, sotto, la guida della [sezione].
+Guida guidaVoce(String etichetta, {Guida? sezione}) {
+  final pulita = etichetta.replaceAll(RegExp(r'\s*\(.*\)$'), '').trim();
+  return Guida(pulita, [
+    '${suggerimentoDi(pulita)}.',
+    if (sezione != null && sezione.titolo != pulita) ...['Sezione «${sezione.titolo}»:', ...sezione.paragrafi],
+  ]);
+}
+
+/// Segna una parte della pagina per la [ModalitaGuida]: un clic in modalità guida dentro
+/// [child] apre [guida] (la marca più interna vince). [sezione] true: la marca è una barra
+/// (BarraSchede, BarraSecondaria) e la sua guida vale anche per i controlli sotto di essa che non
+/// hanno una guida propria. [guida] null: il clic annulla la modalità (il pulsante «Guida»).
+///
+/// Fuori dalla modalità guida non cambia niente: né l'aspetto né i clic.
+class MarcaGuida extends SingleChildRenderObjectWidget {
+  const MarcaGuida({super.key, required this.guida, this.sezione = false, super.child});
+
+  final Guida Function()? guida;
+  final bool sezione;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderMarcaGuida(guida, sezione);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderMarcaGuida)
+      ..guida = guida
+      ..sezione = sezione;
+  }
+}
+
+/// Testo della guida di un controllo (pulsante, casella filtro…): in modalità guida un clic su
+/// [child] apre la finestra della guida con [titolo] e [testo].
+///
+/// ```dart
+/// TestoGuida(titolo: 'Vai a scheda', testo: 'Apre la scheda della riga selezionata…', child: pulsante)
+/// ```
+class TestoGuida extends StatelessWidget {
+  const TestoGuida({super.key, required this.testo, this.titolo = 'Guida', required this.child});
+
+  final String testo;
+  final String titolo;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MarcaGuida(guida: () => Guida(titolo, [testo]), child: child);
+}
+
+class _RenderMarcaGuida extends RenderProxyBox {
+  _RenderMarcaGuida(this.guida, bool sezione) : _sezione = sezione;
+
+  Guida Function()? guida;
+  bool _sezione;
+
+  /// Le barre presenti nella pagina, per la guida della sezione di un clic fuori dalle marche.
+  static final sezioni = <_RenderMarcaGuida>{};
+
+  bool get sezione => _sezione;
+  set sezione(bool valore) {
+    if (valore == _sezione) return;
+    _sezione = valore;
+    if (attached) valore ? sezioni.add(this) : sezioni.remove(this);
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    if (_sezione) sezioni.add(this);
+  }
+
+  @override
+  void detach() {
+    sezioni.remove(this);
+    super.detach();
+  }
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (!size.contains(position)) return false;
+    final colpito = hitTestChildren(result, position: position);
+    // solo nella ricerca della modalità guida: la marca entra nel percorso anche sopra uno
+    // spazio vuoto, senza cambiare chi riceve i clic
+    if (colpito || ModalitaGuida._ricerca) result.add(BoxHitTestEntry(this, position));
+    return colpito;
+  }
+}
+
+/// Modalità guida: [avvia] copre la pagina con un velo trasparente (puntatore
+/// [SystemMouseCursors.help]) che prende il clic successivo e apre la guida di ciò che c'è sotto
+/// ([MarcaGuida], [TestoGuida]; altrimenti la guida della barra più vicina sopra il punto). Esc,
+/// un nuovo clic sul pulsante «Guida» o un clic fuori dalle pagine (es. menu di sinistra)
+/// annullano; Invio apre la guida della sezione da cui è partita.
+class ModalitaGuida {
+  ModalitaGuida._();
+
+  /// true mentre la modalità è attiva (il pulsante «Guida» si colora).
+  static final attiva = ValueNotifier<bool>(false);
+
+  static OverlayEntry? _velo;
+  static OverlayState? _overlay;
+  static Guida? _sezione;
+  static bool _ricerca = false;
+
+  static void avvia(BuildContext context, {Guida? sezione}) {
+    annulla();
+    chiudiGuida();
+    _sezione = sezione;
+    _overlay = Overlay.of(context, rootOverlay: true);
+    _velo = OverlayEntry(builder: (c) => _Velo(onClic: (p) => _clic(c, p)));
+    _overlay!.insert(_velo!);
+    // i tasti valgono ovunque sia il fuoco
+    HardwareKeyboard.instance.addHandler(_tasto);
+    attiva.value = true;
+  }
+
+  static void annulla() {
+    HardwareKeyboard.instance.removeHandler(_tasto);
+    _velo?.remove();
+    _velo = null;
+    attiva.value = false;
+  }
+
+  /// Esc annulla; Invio (o spazio) apre la guida della sezione da cui è partita.
+  static bool _tasto(KeyEvent e) {
+    if (e is! KeyDownEvent || _velo == null) return false;
+    if (e.logicalKey == LogicalKeyboardKey.escape) {
+      annulla();
+      return true;
+    }
+    if (e.logicalKey == LogicalKeyboardKey.enter || e.logicalKey == LogicalKeyboardKey.space) {
+      final g = _sezione;
+      final overlay = _overlay;
+      annulla();
+      if (g != null && overlay != null && overlay.mounted) _apriIn(overlay, g);
+      return true;
+    }
+    return false;
+  }
+
+  /// Le marche sotto [posizione], dalla più interna, con il velo escluso.
+  static List<_RenderMarcaGuida> _marche(BuildContext context, Offset posizione) {
+    final risultato = HitTestResult();
+    _ricerca = true;
+    try {
+      WidgetsBinding.instance.hitTestInView(risultato, posizione, View.of(context).viewId);
+    } finally {
+      _ricerca = false;
+    }
+    return [
+      for (final e in risultato.path)
+        if (e.target is _RenderMarcaGuida) e.target as _RenderMarcaGuida,
+    ];
+  }
+
+  /// La guida per un clic in [posizione]; null: clic fuori, si annulla.
+  static Guida? guidaIn(BuildContext context, Offset posizione) {
+    final marche = _marche(context, posizione);
+    if (marche.isNotEmpty) {
+      final g = marche.first.guida;
+      return g?.call();
+    }
+    // nessuna marca: la barra visibile più vicina sopra il punto
+    _RenderMarcaGuida? migliore;
+    Rect? rettangoloMigliore;
+    for (final s in _RenderMarcaGuida.sezioni.toList()) {
+      if (!s.attached || !s.hasSize || s.guida == null) continue;
+      final r = MatrixUtils.transformRect(s.getTransformTo(null), Offset.zero & s.size);
+      if (r.bottom > posizione.dy + 1 || posizione.dx < r.left || posizione.dx > r.right) continue;
+      // visibile: non dietro un'altra pagina o fuori scena
+      if (!_marche(context, r.center).contains(s)) continue;
+      if (rettangoloMigliore == null || r.bottom > rettangoloMigliore.bottom) {
+        migliore = s;
+        rettangoloMigliore = r;
+      }
+    }
+    return migliore?.guida?.call();
+  }
+
+  static void _clic(BuildContext context, Offset posizione) {
+    final guida = guidaIn(context, posizione);
+    // il velo si toglie: prima si prende l'overlay dal suo contesto
+    final overlay = Overlay.of(context, rootOverlay: true);
+    annulla();
+    if (guida != null) _apriIn(overlay, guida);
+  }
+
+}
+
+/// Il velo della modalità guida: trasparente per la ricerca delle marche, opaco per i clic.
+class _Velo extends StatelessWidget {
+  const _Velo({required this.onClic});
+
+  final ValueChanged<Offset> onClic;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return _Trasparente(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.help,
+        child: Listener(
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: (e) => onClic(e.position),
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Semantics(
+                liveRegion: true,
+                child: Material(
+                  elevation: 6,
+                  borderRadius: BorderRadius.circular(20),
+                  color: tema.colorScheme.inverseSurface,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Text(
+                      'Guida: fai clic su una voce o su un controllo · Esc annulla · Invio: guida della sezione',
+                      style: tema.textTheme.bodyMedium?.copyWith(color: tema.colorScheme.onInverseSurface),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Fuori dalla ricerca delle marche si comporta come il figlio; durante la ricerca non c'è.
+class _Trasparente extends SingleChildRenderObjectWidget {
+  const _Trasparente({super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderTrasparente();
+}
+
+class _RenderTrasparente extends RenderProxyBox {
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      !ModalitaGuida._ricerca && super.hitTest(result, position: position);
 }

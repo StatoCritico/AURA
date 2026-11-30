@@ -19,7 +19,8 @@ import 'api_patrimonio.dart';
 /// fa l'API, che risponde con l'elenco degli errori per riga e colonna. Sì/no, scelte e
 /// riferimenti (ambito, comune, sede...) sono menu a tendina.
 class GrigliaPatrimonio extends StatefulWidget {
-  const GrigliaPatrimonio({super.key, required this.tabella, this.filtri = const {}, this.onApri, this.valoriNuove = const {}});
+  const GrigliaPatrimonio(
+      {super.key, required this.tabella, this.filtri = const {}, this.onApri, this.valoriNuove = const {}, this.onSelezione});
 
   final String tabella;
 
@@ -29,6 +30,10 @@ class GrigliaPatrimonio extends StatefulWidget {
   /// Valori iniziali delle righe nuove (es. la sede scelta in alto per i padiglioni).
   final Map<String, String> valoriNuove;
   final ValueChanged<int>? onApri;
+
+  /// Riga selezionata (casella della colonna ID, altrimenti la riga della cella attiva), o null:
+  /// per «Vai a scheda», che la apre direttamente.
+  final ValueChanged<int?>? onSelezione;
 
   @override
   State<GrigliaPatrimonio> createState() => _GrigliaPatrimonioState();
@@ -49,6 +54,17 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
   bool _carico = true;
   bool _salvo = false;
   String? _errore;
+
+  int? _selezionata;
+
+  void _segnalaSelezione() {
+    final sm = _sm;
+    final r = sm == null ? null : (sm.checkedRows.isNotEmpty ? sm.checkedRows.first : sm.currentRow);
+    final id = r == null ? null : int.tryParse('${r.cells['id']?.value}');
+    if (id == _selezionata) return;
+    _selezionata = id;
+    widget.onSelezione?.call(id);
+  }
 
   bool get _sporca => _modifiche.isNotEmpty || _nuove.isNotEmpty || _eliminate.isNotEmpty;
 
@@ -95,6 +111,10 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
         _versione++;
         _carico = false;
       });
+      if (_selezionata != null) {
+        _selezionata = null;
+        widget.onSelezione?.call(null);
+      }
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -287,12 +307,12 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
 
   @override
   Widget build(BuildContext context) {
-    final barra = Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+    final barra = Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
       SizedBox(
-        width: 240,
+        width: 220,
         child: TextField(
           controller: _cerca,
-          decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Cerca', isDense: true),
+          decoration: const InputDecoration(prefixIcon: Icon(Icons.search, size: 20), hintText: 'Cerca', isDense: true),
           onSubmitted: (_) => _carica(),
         ),
       ),
@@ -357,6 +377,12 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
           });
         },
         onChanged: _cambiata,
+        onRowChecked: (_) => _segnalaSelezione(),
+        onActiveCellChanged: (_) => _segnalaSelezione(),
+        // barre di scorrimento sempre visibili (richiesta dell'utente del 30/11/2026)
+        configuration: const TrinaGridConfiguration(
+          scrollbar: TrinaGridScrollbarConfig(isAlwaysShown: true, showTrack: true, thickness: 10),
+        ),
         onRowDoubleTap: (TrinaGridOnRowDoubleTapEvent e) {
           final id = int.tryParse('${e.row.cells['id']?.value}');
           if (id != null) widget.onApri?.call(id);
@@ -364,11 +390,12 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
         noRowsWidget: const Center(child: Text('Nessuna riga')),
       );
     }
+    // barra compatta (testo e campi come nella riga in alto), la griglia in tutto lo spazio rimasto
     return Padding(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        barra,
-        const SizedBox(height: 8),
+        Theme(data: BarraSecondaria.temaCompatto(Theme.of(context)), child: barra),
+        const SizedBox(height: 4),
         Expanded(child: corpo),
       ]),
     );

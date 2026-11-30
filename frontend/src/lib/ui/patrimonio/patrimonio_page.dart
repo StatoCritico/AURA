@@ -92,7 +92,9 @@ class SediPatrimonio extends StatefulWidget {
 }
 
 class _SediPatrimonioState extends State<SediPatrimonio> with SingleTickerProviderStateMixin {
-  late final TabController _schede = TabController(length: sottopagineSedi.length, vsync: this);
+  // la riga con le sottovoci è dentro ogni pagina: il cambio è immediato, senza scorrimento
+  late final TabController _schede =
+      TabController(length: sottopagineSedi.length, vsync: this, animationDuration: Duration.zero);
   late final NavigatorePatrimonio _nav;
 
   static const _filtri = <String, Map<String, String>>{
@@ -162,27 +164,27 @@ class _SediPatrimonioState extends State<SediPatrimonio> with SingleTickerProvid
     ];
   }
 
+  static const _voci = [
+    Scheda(Icon(Icons.apartment_outlined), 'Immobili'),
+    Scheda(Icon(Icons.grass_outlined), 'Terreni'),
+    Scheda(Icon(Icons.euro_outlined), 'Immobili da reddito'),
+    Scheda(Icon(Icons.do_not_disturb_on_outlined), 'Fabbricati dismessi'),
+  ];
+
+  /// Le sottovoci stanno a sinistra nella riga unica di ogni pagina ([BarraSecondaria]).
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      BarraSchede(controller: _schede, scorrevole: false, schede: const [
-        Scheda(Icon(Icons.apartment_outlined), 'Immobili'),
-        Scheda(Icon(Icons.grass_outlined), 'Terreni'),
-        Scheda(Icon(Icons.euro_outlined), 'Immobili da reddito'),
-        Scheda(Icon(Icons.do_not_disturb_on_outlined), 'Fabbricati dismessi'),
-      ]),
-      Expanded(
-        child: TabBarView(controller: _schede, physics: const NeverScrollableScrollPhysics(), children: [
-          for (final s in sottopagineSedi)
-            PaginaTabella(
-              tabella: 'sedi',
-              sottopagina: s,
-              filtriFissi: _filtri[s]!,
-              filtriSuperiori: _superiori,
-              azioniScheda: _azioni,
-            ),
-        ]),
-      ),
+    return TabBarView(controller: _schede, physics: const NeverScrollableScrollPhysics(), children: [
+      for (final s in sottopagineSedi)
+        PaginaTabella(
+          tabella: 'sedi',
+          sottopagina: s,
+          filtriFissi: _filtri[s]!,
+          filtriSuperiori: _superiori,
+          azioniScheda: _azioni,
+          schede: _voci,
+          controllerSchede: _schede,
+        ),
     ]);
   }
 }

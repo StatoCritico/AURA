@@ -94,7 +94,9 @@ class PulsanteCreaAtto extends StatelessWidget {
 /// Elenco dei contratti di una famiglia (sottovoce di "Contratti"), con i filtri per anno,
 /// classificazione, fase, operatore (ricerca libera con autocompletamento) e il filtro rapido per
 /// categoria (Affidamenti: lavori, servizi, forniture...; Servizi professionali: I ed E).
-/// Vista doppia Elenco/Scheda.
+/// Vista doppia Elenco/Scheda. Tutto in una riga ([BarraSecondaria] di [TabellaScheda]): le
+/// sottovoci di Contratti ([schede], [controllerSchede]), i filtri, «Crea atto» e «Aggiungi
+/// contratto», «Elenco» e «Scheda singola».
 class ElencoContratti extends StatefulWidget {
   const ElencoContratti({
     super.key,
@@ -102,6 +104,8 @@ class ElencoContratti extends StatefulWidget {
     this.macro,
     this.filtroRapido,
     this.solaLettura = false,
+    this.schede = const [],
+    this.controllerSchede,
   });
 
   final Map<String, dynamic> riferimenti;
@@ -113,6 +117,10 @@ class ElencoContratti extends StatefulWidget {
   /// 'categoria': filtro rapido a pulsanti.
   final String? filtroRapido;
   final bool solaLettura;
+
+  /// Sottovoci di Contratti, a sinistra nella riga in alto.
+  final List<Scheda> schede;
+  final TabController? controllerSchede;
 
   @override
   State<ElencoContratti> createState() => _ElencoContrattiState();
@@ -153,94 +161,116 @@ class _ElencoContrattiState extends State<ElencoContratti> {
 
   List<Map<String, dynamic>> _voci(String chiave) => (widget.riferimenti[chiave] as List? ?? const []).cast<Map<String, dynamic>>();
 
-  Widget _tendina<T>(String etichetta, T? valore, List<(T, String)> voci, ValueChanged<T?> cambia, {double larghezza = 220}) =>
-      SizedBox(
-        width: larghezza,
-        child: DropdownButtonFormField<T?>(
-          initialValue: valore,
-          isExpanded: true,
-          decoration: InputDecoration(labelText: etichetta, isDense: true),
-          items: [
-            DropdownMenuItem<T?>(value: null, child: const Text('Tutti')),
-            for (final (v, testo) in voci) DropdownMenuItem<T?>(value: v, child: Text(testo, overflow: TextOverflow.ellipsis)),
-          ],
-          onChanged: cambia,
+  Widget _tendina<T>(String etichetta, T? valore, List<(T, String)> voci, ValueChanged<T?> cambia, {double larghezza = 200}) =>
+      TestoGuida(
+        titolo: etichetta,
+        testo: 'Filtro «$etichetta»: mostra solo i contratti con il valore scelto; «Tutti» toglie il filtro.',
+        child: SizedBox(
+          width: larghezza,
+          child: DropdownButtonFormField<T?>(
+            initialValue: valore,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: etichetta, isDense: true),
+            items: [
+              DropdownMenuItem<T?>(value: null, child: const Text('Tutti')),
+              for (final (v, testo) in voci) DropdownMenuItem<T?>(value: v, child: Text(testo, overflow: TextOverflow.ellipsis)),
+            ],
+            onChanged: cambia,
+          ),
         ),
       );
 
-  Widget _filtri(List<int> anni) {
+  /// Filtro rapido per categoria: le lettere (F, L, S, U, P, O, R, A…; I ed E per i servizi
+  /// professionali), il nome al passaggio del mouse.
+  Widget _rapido() {
     final rapido = widget.filtroRapido == 'categoria' ? categorieDellaFamiglia(widget.riferimenti, widget.macro) : const <(String, String)>[];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (rapido.length > 1)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Wrap(spacing: 6, runSpacing: 4, children: [
-              ChoiceChip(
-                label: const Text('Tutte'),
-                selected: _categoria == null,
-                onSelected: (_) => _filtra(() => _categoria = null),
-              ),
-              for (final (lettera, nome) in rapido)
-                ChoiceChip(
-                  label: Text('$lettera · $nome'),
-                  selected: _categoria == lettera,
-                  onSelected: (_) => _filtra(() => _categoria = lettera),
-                ),
-            ]),
+    if (rapido.length <= 1) return const SizedBox.shrink();
+    Widget chip(String? lettera, String testo, String suggerimento) => Tooltip(
+          message: suggerimento,
+          waitDuration: ritardoSuggerimento,
+          child: ChoiceChip(
+            label: Text(testo),
+            selected: _categoria == lettera,
+            showCheckmark: false,
+            visualDensity: VisualDensity.compact,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+            onSelected: (_) => _filtra(() => _categoria = lettera),
           ),
-        Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          _tendina<int>('Anno', _anno, [for (final a in anni) (a, '$a')], (v) => _filtra(() => _anno = v), larghezza: 120),
-          _tendina<int>('Classificazione', _classificazione,
-              [for (final c in _voci('classificazioni')) (c['id'] as int, '${c['sigla']} – ${c['denominazione']}')],
-              (v) => _filtra(() => _classificazione = v)),
-          if (widget.filtroRapido != 'categoria')
-            _tendina<String>('Categoria', _categoria,
-                [for (final c in _voci('categorie')) (c['codice'] as String, '${c['codice']} – ${c['nome']}')],
-                (v) => _filtra(() => _categoria = v)),
-          _tendina<String>('Fase', _fase, [for (final f in (widget.riferimenti['fasi'] as List? ?? const [])) ('$f', '$f')],
-              (v) => _filtra(() => _fase = v), larghezza: 170),
-          CampoOperatore(onScelto: (o) => _filtra(() => _operatore = o?['id'])),
-        ]),
+        );
+    return TestoGuida(
+      titolo: 'Categoria',
+      testo: 'Filtro rapido per categoria (lettera del codice del contratto): '
+          '${[for (final (l, n) in rapido) '$l = $n'].join(', ')}. «Tutte» toglie il filtro.',
+      child: Wrap(spacing: 4, runSpacing: 4, children: [
+        chip(null, 'Tutte', 'Tutte le categorie'),
+        for (final (lettera, nome) in rapido) chip(lettera, lettera, '$lettera · $nome'),
       ]),
     );
   }
 
-  @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        FutureBuilder<List<int>>(
-          future: _anni,
-          builder: (context, snap) => _filtri(snap.data ?? const []),
+  List<Widget> _filtri(List<int> anni) => [
+        _rapido(),
+        _tendina<int>('Anno', _anno, [for (final a in anni) (a, '$a')], (v) => _filtra(() => _anno = v), larghezza: 96),
+        _tendina<int>('Classificazione', _classificazione,
+            [for (final c in _voci('classificazioni')) (c['id'] as int, '${c['sigla']} – ${c['denominazione']}')],
+            (v) => _filtra(() => _classificazione = v)),
+        if (widget.filtroRapido != 'categoria')
+          _tendina<String>('Categoria', _categoria,
+              [for (final c in _voci('categorie')) (c['codice'] as String, '${c['codice']} – ${c['nome']}')],
+              (v) => _filtra(() => _categoria = v), larghezza: 170),
+        _tendina<String>('Fase', _fase, [for (final f in (widget.riferimenti['fasi'] as List? ?? const [])) ('$f', '$f')],
+            (v) => _filtra(() => _fase = v), larghezza: 140),
+        TestoGuida(
+          titolo: 'Operatore',
+          testo: 'Scrivi almeno 2 lettere della denominazione, della partita IVA o del codice fiscale e scegli '
+              'l\'operatore: restano i suoi contratti. La × toglie il filtro.',
+          child: CampoOperatore(larghezza: 240, onScelto: (o) => _filtra(() => _operatore = o?['id'])),
         ),
-        Expanded(
-          child: Caricamento<List<Map<String, dynamic>>>(
-            future: _contratti,
+      ];
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<int>>(
+        future: _anni,
+        builder: (context, anni) => FutureBuilder<List<Map<String, dynamic>>>(
+          future: _contratti,
+          builder: (context, snap) => TabellaScheda(
+            schede: widget.schede,
+            controllerSchede: widget.controllerSchede,
+            filtri: _filtri(anni.data ?? const []),
+            caricamento: snap.connectionState != ConnectionState.done,
+            errore: snap.error,
             riprova: () => setState(_carica),
-            builder: (context, contratti) => TabellaScheda(
-              colonne: colonneContratti(widget.riferimenti, modificabili: !widget.solaLettura, macro: widget.macro),
-              righe: contratti,
-              vuota: 'Nessun contratto con questi filtri',
-              titoloScheda: (r) => [r['codice'], r['titolo']].whereType<String>().join(' – '),
-              onSelezione: (r) => setState(() => _selezionato = r),
-              onSalvaCampo: widget.solaLettura
-                  ? null
-                  : (riga, campo, valore) => _api.modificaContratto(riga['id'] as Object, {campoApiContratto(campo): valore}),
-              schedaBuilder: (context, riga, aggiorna) => SchedaContratto(
-                contratto: riga,
-                riferimenti: widget.riferimenti,
-                solaLettura: widget.solaLettura,
-                onAggiornato: aggiorna,
+            colonne: colonneContratti(widget.riferimenti, modificabili: !widget.solaLettura, macro: widget.macro),
+            righe: snap.data ?? const [],
+            vuota: 'Nessun contratto con questi filtri',
+            titoloScheda: (r) => [r['codice'], r['titolo']].whereType<String>().join(' – '),
+            onSelezione: (r) => setState(() => _selezionato = r),
+            onSalvaCampo: widget.solaLettura
+                ? null
+                : (riga, campo, valore) => _api.modificaContratto(riga['id'] as Object, {campoApiContratto(campo): valore}),
+            schedaBuilder: (context, riga, aggiorna) => SchedaContratto(
+              contratto: riga,
+              riferimenti: widget.riferimenti,
+              solaLettura: widget.solaLettura,
+              onAggiornato: aggiorna,
+            ),
+            azioni: [
+              TestoGuida(
+                titolo: 'Crea atto',
+                testo: 'Apre Atti → Crea atto con il contratto selezionato già scelto (seleziona prima una riga).',
+                child: PulsanteCreaAtto(contratto: _selezionato),
               ),
-              azioni: [
-                PulsanteCreaAtto(contratto: _selezionato),
-                const Tooltip(
+              const TestoGuida(
+                titolo: 'Aggiungi contratto',
+                testo: 'I contratti nascono in NocoBase, che assegna il codice AAXNN: da AURA non si aggiungono.',
+                child: Tooltip(
                   message: 'I contratti nascono in NocoBase (il database assegna il codice AAXNN)',
                   child: OutlinedButton(onPressed: null, child: Text('Aggiungi contratto')),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-      ]);
+      );
 }

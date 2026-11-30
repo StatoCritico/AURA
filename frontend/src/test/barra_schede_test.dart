@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import 'package:atti_pa/ui/comune/tabella_scheda.dart';
 import 'package:atti_pa/ui/comuni.dart';
+import 'package:atti_pa/ui/guida.dart' show chiudiGuida;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,13 +78,20 @@ void main() {
       expect(t, findsOneWidget, reason: n);
       expect(tester.widget<Tooltip>(t).waitDuration, const Duration(milliseconds: 200));
     }
-    // il pulsante «?» apre la guida della sezione, che si chiude
-    await tester.tap(find.byTooltip('Guida di questa sezione'));
+    // il pulsante «Guida» avvia la modalità guida: il clic su una voce apre la sua guida, che si chiude
+    await tester.tap(find.byTooltip(PulsanteGuida.suggerimento));
     await tester.pumpAndSettle();
+    expect(ModalitaGuida.attiva.value, isTrue);
+    await tester.tap(find.byType(Tab).at(1), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(ModalitaGuida.attiva.value, isFalse);
     expect(find.byTooltip('Chiudi la guida'), findsOneWidget);
+    expect(find.text('${suggerimentoDi('Accesso')}.'), findsOneWidget);
     await tester.tap(find.byTooltip('Chiudi la guida'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Chiudi la guida'), findsNothing);
+    // la voce non è cambiata: il clic era per la guida
+    expect(find.text('Contenuto di Profilo dell\'ente'), findsOneWidget);
     expect(tester.getRect(find.byType(Tab).last).right, lessThanOrEqualTo(800));
   });
 
@@ -101,4 +111,133 @@ void main() {
     expect(find.text('Contenuto di Posta in uscita'), findsOneWidget);
     expect(find.descendant(of: selettore, matching: find.text('Posta in uscita')), findsOneWidget);
   });
+
+  /// Una pagina con la barra di primo livello, una barra annidata e una tabella con la riga unica.
+  Future<void> pagina(WidgetTester tester, {int righe = 60}) async {
+    tester.view.physicalSize = const Size(1600, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(ModalitaGuida.annulla);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: DefaultTabController(
+          length: 2,
+          child: Column(children: [
+            const BarraSchede(schede: [Scheda(Icon(Icons.map_outlined), 'Mappa'), Scheda(Icon(Icons.hub_outlined), 'Ambiti')]),
+            Expanded(
+              child: TabBarView(children: [
+                DefaultTabController(
+                  length: 2,
+                  child: TabellaScheda(
+                    schede: const [Scheda(Icon(Icons.apartment_outlined), 'Immobili'), Scheda(Icon(Icons.grass_outlined), 'Terreni')],
+                    filtri: [
+                      TestoGuida(
+                        titolo: 'Anno',
+                        testo: 'Filtro per anno di prova',
+                        child: OutlinedButton(onPressed: () {}, child: const Text('Anno')),
+                      ),
+                    ],
+                    colonne: [for (var c = 0; c < 12; c++) ColonnaTabella('c$c', 'Colonna $c', larghezza: 200)],
+                    righe: [
+                      for (var r = 0; r < righe; r++) {'id': r, for (var c = 0; c < 12; c++) 'c$c': 'r$r c$c'},
+                    ],
+                  ),
+                ),
+                const Center(child: Text('Ambiti')),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }
+
+  testWidgets('un solo pulsante «Guida» per pagina, subito dopo l\'ultima voce del primo livello', (tester) async {
+    await pagina(tester);
+    expect(find.byTooltip(PulsanteGuida.suggerimento), findsOneWidget);
+    final guida = tester.getRect(find.byType(PulsanteGuida));
+    final ultima = tester.getRect(find.widgetWithText(Tab, 'Ambiti'));
+    // tra le due scritte solo i margini delle voci (16 + 16) come tra due voci qualsiasi
+    expect(guida.left - ultima.right, inInclusiveRange(0, 20), reason: 'subito a destra di «Ambiti»');
+    // stessa altezza delle voci (icona sopra, scritta sotto)
+    expect(guida.height, ultima.height);
+    expect(find.descendant(of: find.byType(PulsanteGuida), matching: find.text('Guida')), findsOneWidget);
+    // la barra annidata (riga unica) ha le sue voci ma non il pulsante
+    expect(find.byType(BarraSecondaria), findsOneWidget);
+    expect(find.widgetWithText(Tab, 'Immobili'), findsOneWidget);
+  });
+
+  testWidgets('modalità guida: puntatore con il punto interrogativo, controllo, sezione, Esc', (tester) async {
+    await pagina(tester);
+    await tester.tap(find.byType(PulsanteGuida));
+    await tester.pump();
+    expect(ModalitaGuida.attiva.value, isTrue);
+    expect(
+        find.byWidgetPredicate((w) => w is MouseRegion && w.cursor == SystemMouseCursors.help && w.child is Listener),
+        findsOneWidget);
+    // controllo con il suo testo
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Anno'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('Filtro per anno di prova'), findsOneWidget);
+    chiudiGuida();
+    await tester.pumpAndSettle();
+
+    // un punto della tabella senza testo proprio: la guida della sezione (la barra sopra)
+    await tester.tap(find.byType(PulsanteGuida));
+    await tester.pump();
+    await tester.tapAt(tester.getCenter(find.text('r3 c1')), kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Chiudi la guida'), findsOneWidget);
+    expect(find.text('Sedi'), findsOneWidget); // guida di «Immobili…»
+    chiudiGuida();
+    await tester.pumpAndSettle();
+
+    // voce del menu annidato
+    await tester.tap(find.byType(PulsanteGuida));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(Tab, 'Terreni'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.text('${suggerimentoDi('Terreni')}.'), findsOneWidget);
+    chiudiGuida();
+    await tester.pumpAndSettle();
+
+    // Esc annulla
+    await tester.tap(find.byType(PulsanteGuida));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(ModalitaGuida.attiva.value, isFalse);
+    expect(find.byTooltip('Chiudi la guida'), findsNothing);
+    // e il clic sulla voce torna a cambiare la scheda
+    await tester.tap(find.widgetWithText(Tab, 'Ambiti'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ambiti'), findsNWidgets(2));
+  });
+
+  testWidgets('tabella: barre di scorrimento sempre visibili e riga unica con Elenco / Scheda singola', (tester) async {
+    await pagina(tester);
+    final barre = tester.widgetList<Scrollbar>(find.byType(Scrollbar)).toList();
+    expect(barre.length, 2);
+    for (final b in barre) {
+      expect(b.thumbVisibility, isTrue);
+      expect(b.trackVisibility, isTrue);
+    }
+    // la verticale sta sul bordo destro dello spazio visibile, non in fondo alle colonne
+    expect(tester.getRect(find.byType(Scrollbar).first).right, 1600);
+    // la tabella arriva fino in fondo alla finestra
+    expect(tester.getRect(find.byType(ListView)).bottom, 900);
+    // Scheda singola si attiva con una riga selezionata
+    await tester.tap(find.text('Scheda singola'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Torna all\'elenco'), findsNothing);
+    await tester.tap(find.text('r2 c0'));
+    await tester.pump(const Duration(milliseconds: 400)); // il clic singolo attende il doppio clic
+    await tester.tap(find.text('Scheda singola'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Torna all\'elenco'), findsOneWidget);
+  });
 }
+
+void chiudiGuidaPerTest() => chiudiGuida();
