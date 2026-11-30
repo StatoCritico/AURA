@@ -174,92 +174,119 @@ class _OperatoriPageState extends State<OperatoriPage> {
     }
   }
 
+  // la stessa lista finché i dati non cambiano: la tabella tiene le modifiche e la selezione
+  Map<String, dynamic>? _datiRighe;
+  List<Map<String, dynamic>> _righe = const [];
+
+  List<Map<String, dynamic>> _righeDi(Map<String, dynamic>? dati) {
+    if (!identical(dati, _datiRighe)) {
+      _datiRighe = dati;
+      _righe = (dati?['operatori'] as List? ?? const []).cast<Map<String, dynamic>>();
+    }
+    return _righe;
+  }
+
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            SizedBox(
-              width: 360,
-              child: TextField(
-                controller: _ricerca,
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search),
-                  labelText: 'Cerca',
-                  hintText: 'Denominazione, partita IVA, codice fiscale, località',
-                  isDense: true,
-                ),
-                onChanged: _suRicerca,
-              ),
+  Widget build(BuildContext context) {
+    final filtri = <Widget>[
+      TestoGuida(
+        titolo: 'Cerca',
+        testo: 'Ricerca libera su denominazione, partita IVA, codice fiscale e località.',
+        child: SizedBox(
+          width: 260,
+          child: TextField(
+            controller: _ricerca,
+            decoration: const InputDecoration(
+              prefixIcon: Icon(Icons.search, size: 20),
+              labelText: 'Cerca',
+              hintText: 'Denominazione, P. IVA, C.F., località',
+              isDense: true,
             ),
-            SegmentedButton<String>(
-              segments: [
-                for (final (t, nome) in _tipi)
-                  ButtonSegment(
-                    value: t,
-                    label: Text(t.isEmpty
-                        ? '$nome (${_perTipo.values.fold(0, (a, b) => a + b)})'
-                        : '$nome (${_perTipo[t] ?? 0})'),
-                    tooltip: t.isEmpty ? 'Tutti gli operatori' : 'Solo ${nome.toLowerCase()}',
-                  ),
-              ],
-              selected: {_tipo},
-              showSelectedIcon: false,
-              onSelectionChanged: (v) {
-                _tipo = v.first;
-                _ricarica();
-              },
-            ),
-            if (!widget.solaLettura)
-              OutlinedButton.icon(onPressed: _importa, icon: const Icon(Icons.upload_file), label: const Text('Importa operatori')),
-            MenuAnchor(
-              builder: (context, menu, _) => OutlinedButton.icon(
-                onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-                icon: const Icon(Icons.download),
-                label: const Text('Scarica CSV'),
-              ),
-              menuChildren: [
-                MenuItemButton(
-                  leadingIcon: const Icon(Icons.table_view),
-                  onPressed: () => _scarica(modello: false),
-                  child: const Text('Operatori presenti'),
-                ),
-                MenuItemButton(
-                  leadingIcon: const Icon(Icons.insert_drive_file_outlined),
-                  onPressed: () => _scarica(modello: true),
-                  child: const Text('Modello vuoto da compilare'),
-                ),
-              ],
-            ),
-          ]),
-        ),
-        Expanded(
-          child: Caricamento<Map<String, dynamic>>(
-            future: _operatori,
-            riprova: _ricarica,
-            builder: (context, dati) => TabellaScheda(
-              colonne: colonneOperatori(modificabili: !widget.solaLettura),
-              righe: (dati['operatori'] as List).cast<Map<String, dynamic>>(),
-              vuota: _ricerca.text.isEmpty && _tipo.isEmpty ? 'Nessun operatore: importali da CSV' : 'Nessun operatore trovato',
-              titoloScheda: (r) => '${r['denominazione']}',
-              onSelezione: (r) => setState(() => _selezionato = r),
-              onSalvaCampo: widget.solaLettura
-                  ? null
-                  : (riga, campo, valore) => _api.modificaOperatore(riga['id'] as Object, {campo: valore}),
-              azioni: [
-                if (!widget.solaLettura) ...[
-                  FilledButton.tonalIcon(onPressed: _nuovo, icon: const Icon(Icons.add), label: const Text('Nuovo operatore')),
-                  IconButton(
-                    tooltip: 'Chiudi l\'operatore selezionato',
-                    onPressed: _selezionato == null ? null : () => _elimina(_selezionato!),
-                    icon: IconaElimina(attiva: _selezionato != null),
-                  ),
-                ],
-              ],
-            ),
+            onChanged: _suRicerca,
           ),
         ),
-      ]);
+      ),
+      TestoGuida(
+        titolo: 'Tipo di operatore',
+        testo: 'Mostra tutti gli operatori o solo imprese, professionisti o enti; tra parentesi quanti sono.',
+        child: SegmentedButton<String>(
+          style: const ButtonStyle(visualDensity: VisualDensity.compact, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+          segments: [
+            for (final (t, nome) in _tipi)
+              ButtonSegment(
+                value: t,
+                label: Text(t.isEmpty ? '$nome (${_perTipo.values.fold(0, (a, b) => a + b)})' : '$nome (${_perTipo[t] ?? 0})'),
+                tooltip: t.isEmpty ? 'Tutti gli operatori' : 'Solo ${nome.toLowerCase()}',
+              ),
+          ],
+          selected: {_tipo},
+          showSelectedIcon: false,
+          onSelectionChanged: (v) {
+            _tipo = v.first;
+            _ricarica();
+          },
+        ),
+      ),
+    ];
+    final azioni = <Widget>[
+      if (!widget.solaLettura)
+        TestoGuida(
+          titolo: 'Importa operatori',
+          testo: 'Carica un file CSV o Excel di operatori: i nuovi si aggiungono, gli esistenti (stessa partita IVA o '
+              'codice fiscale) si aggiornano; alla fine il riepilogo con gli scartati.',
+          child: OutlinedButton.icon(onPressed: _importa, icon: const Icon(Icons.upload_file), label: const Text('Importa operatori')),
+        ),
+      TestoGuida(
+        titolo: 'Scarica CSV',
+        testo: 'Scarica gli operatori presenti o il modello vuoto da compilare e reimportare.',
+        child: MenuAnchor(
+          builder: (context, menu, _) => OutlinedButton.icon(
+            onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+            icon: const Icon(Icons.download),
+            label: const Text('Scarica CSV'),
+          ),
+          menuChildren: [
+            MenuItemButton(
+              leadingIcon: const Icon(Icons.table_view),
+              onPressed: () => _scarica(modello: false),
+              child: const Text('Operatori presenti'),
+            ),
+            MenuItemButton(
+              leadingIcon: const Icon(Icons.insert_drive_file_outlined),
+              onPressed: () => _scarica(modello: true),
+              child: const Text('Modello vuoto da compilare'),
+            ),
+          ],
+        ),
+      ),
+      if (!widget.solaLettura) ...[
+        FilledButton.tonalIcon(onPressed: _nuovo, icon: const Icon(Icons.add), label: const Text('Nuovo operatore')),
+        IconButton(
+          tooltip: 'Chiudi l\'operatore selezionato',
+          onPressed: _selezionato == null ? null : () => _elimina(_selezionato!),
+          icon: IconaElimina(attiva: _selezionato != null),
+        ),
+      ],
+    ];
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _operatori,
+      builder: (context, snap) => TabellaScheda(
+        filtri: filtri,
+        azioni: azioni,
+        caricamento: snap.connectionState != ConnectionState.done,
+        errore: snap.error,
+        riprova: _ricarica,
+        colonne: colonneOperatori(modificabili: !widget.solaLettura),
+        righe: _righeDi(snap.data),
+        vuota: _ricerca.text.isEmpty && _tipo.isEmpty ? 'Nessun operatore: importali da CSV' : 'Nessun operatore trovato',
+        titoloScheda: (r) => '${r['denominazione']}',
+        onSelezione: (r) => setState(() => _selezionato = r),
+        onSalvaCampo: widget.solaLettura
+            ? null
+            : (riga, campo, valore) => _api.modificaOperatore(riga['id'] as Object, {campo: valore}),
+      ),
+    );
+  }
 }
 
 /// Campo di ricerca libera degli operatori con autocompletamento (GET /operatori/autocompleta):

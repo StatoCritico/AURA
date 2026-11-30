@@ -19,6 +19,12 @@ import '../comuni.dart';
 /// ```
 /// [schedaBuilder] sostituisce la scheda predefinita ([SchedaCampi] con tutte le colonne): per
 /// aggiungere schede annidate si usa [SchedaCampi] dentro la propria scheda.
+///
+/// In alto una sola riga compatta ([BarraSecondaria]): a sinistra le voci del menu secondario
+/// della pagina ([schede] con [controllerSchede]), al centro [filtri], il numero di righe e
+/// [azioni], a destra «Elenco» e «Scheda singola». Durante il caricamento ([caricamento],
+/// [errore]) la riga resta e la tabella mostra l'attesa o l'errore. Le barre di scorrimento,
+/// verticale e orizzontale, sono sempre visibili; la tabella occupa tutto lo spazio che ha.
 
 /// Tipo dei valori di una colonna: decide formato, allineamento e campo di modifica.
 enum TipoColonna { testo, testoLungo, intero, importo, data, booleano, scelta }
@@ -100,6 +106,14 @@ class TabellaScheda extends StatefulWidget {
     this.onSelezione,
     this.azioni = const [],
     this.altezzaRiga = 40,
+    this.schede = const [],
+    this.controllerSchede,
+    this.onTapScheda,
+    this.filtri = const [],
+    this.caricamento = false,
+    this.errore,
+    this.riprova,
+    this.guida,
   });
 
   final List<ColonnaTabella> colonne;
@@ -119,9 +133,28 @@ class TabellaScheda extends StatefulWidget {
   /// Riga selezionata (null se nessuna): per i pulsanti della pagina (es. "Crea atto").
   final ValueChanged<Map<String, dynamic>?>? onSelezione;
 
-  /// Pulsanti in più nella barra, a destra di Elenco/Scheda.
+  /// Pulsanti in più nella riga in alto, dopo i filtri e il numero di righe.
   final List<Widget> azioni;
   final double altezzaRiga;
+
+  /// Voci del menu secondario della pagina (a sinistra nella riga in alto), con il loro
+  /// controller (altrimenti il [DefaultTabController]) e [onTapScheda].
+  final List<Scheda> schede;
+  final TabController? controllerSchede;
+  final ValueChanged<int>? onTapScheda;
+
+  /// Caselle filtro della pagina, al centro della riga in alto.
+  final List<Widget> filtri;
+
+  /// Righe in caricamento: la riga in alto resta, al posto della tabella l'attesa.
+  final bool caricamento;
+
+  /// Errore del caricamento, con [riprova].
+  final Object? errore;
+  final VoidCallback? riprova;
+
+  /// Guida della sezione per la modalità guida (altrimenti quella delle voci).
+  final Guida? guida;
 
   @override
   State<TabellaScheda> createState() => _TabellaSchedaState();
@@ -210,30 +243,38 @@ class _TabellaSchedaState extends State<TabellaScheda> {
   @override
   Widget build(BuildContext context) {
     final selezionata = _riga(_selezionata);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-        child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          SegmentedButton<bool>(
-            segments: [
-              const ButtonSegment(value: false, icon: Icon(Icons.table_rows_outlined), label: Text('Elenco')),
-              ButtonSegment(
-                value: true,
-                icon: const Icon(Icons.article_outlined),
-                label: const Text('Scheda'),
-                enabled: selezionata != null,
-                tooltip: selezionata == null ? 'Seleziona una riga (o doppio clic)' : null,
-              ),
-            ],
-            selected: {_scheda && selezionata != null},
-            onSelectionChanged: (s) => setState(() => _scheda = s.first),
-          ),
-          Text('${_righe.length} ${_righe.length == 1 ? 'riga' : 'righe'}', style: Theme.of(context).textTheme.bodySmall),
-          ...widget.azioni,
+    final Widget corpo;
+    if (widget.errore != null) {
+      corpo = Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Semantics(liveRegion: true, child: Text('${widget.errore}', textAlign: TextAlign.center)),
+          if (widget.riprova != null)
+            TextButton.icon(onPressed: widget.riprova, icon: const Icon(Icons.refresh), label: const Text('Riprova')),
         ]),
+      );
+    } else if (widget.caricamento) {
+      corpo = const Center(child: CircularProgressIndicator(semanticsLabel: 'Caricamento in corso'));
+    } else {
+      corpo = _scheda && selezionata != null ? _vistaScheda(selezionata) : _griglia();
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      BarraSecondaria(
+        schede: widget.schede,
+        controller: widget.controllerSchede,
+        onTap: widget.onTapScheda,
+        guida: widget.guida,
+        centro: [
+          ...widget.filtri,
+          if (!widget.caricamento && widget.errore == null)
+            Text('${_righe.length} ${_righe.length == 1 ? 'riga' : 'righe'}', style: Theme.of(context).textTheme.bodySmall),
+          ...widget.azioni,
+        ],
+        viste: BarraSecondaria.visteElencoScheda,
+        vista: _scheda && selezionata != null ? 1 : 0,
+        visteAttive: [true, selezionata != null],
+        onVista: (i) => setState(() => _scheda = i == 1),
       ),
-      const Divider(height: 1),
-      Expanded(child: _scheda && selezionata != null ? _vistaScheda(selezionata) : _griglia()),
+      Expanded(child: corpo),
     ]);
   }
 
@@ -293,6 +334,8 @@ class _TabellaSchedaState extends State<TabellaScheda> {
 
   // --- Griglia -------------------------------------------------------------------------------
 
+  static const _spessoreBarra = 14.0;
+
   Widget _griglia() {
     final colonne = [for (final c in widget.colonne) if (c.nellElenco) c];
     final larghezza = colonne.fold(0.0, (a, c) => a + c.larghezza);
@@ -300,65 +343,79 @@ class _TabellaSchedaState extends State<TabellaScheda> {
     final tema = Theme.of(context);
     final bordo = BorderSide(color: tema.dividerColor);
     return LayoutBuilder(builder: (context, vincoli) {
-      final totale = larghezza < vincoli.maxWidth ? vincoli.maxWidth : larghezza;
-      return Scrollbar(
+      // spazio per la barra verticale, che sta sul bordo destro visibile sopra l'ultima colonna
+      final totale = larghezza + _spessoreBarra < vincoli.maxWidth ? vincoli.maxWidth : larghezza + _spessoreBarra;
+      final intestazione = Material(
+        color: tema.colorScheme.surfaceContainerHigh,
+        child: Row(children: [
+          for (final c in colonne)
+            InkWell(
+              onTap: () => setState(() {
+                if (_ordine == c) {
+                  _crescente = !_crescente;
+                } else {
+                  _ordine = c;
+                  _crescente = true;
+                }
+              }),
+              child: Container(
+                width: c.larghezza,
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                alignment: Alignment.centerLeft,
+                decoration: BoxDecoration(border: Border(right: bordo, bottom: bordo)),
+                child: Row(children: [
+                  Expanded(
+                    child: Text(c.titolo, style: tema.textTheme.labelLarge, overflow: TextOverflow.ellipsis, maxLines: 1),
+                  ),
+                  if (_ordine == c) Icon(_crescente ? Icons.arrow_upward : Icons.arrow_downward, size: 14),
+                ]),
+              ),
+            ),
+        ]),
+      );
+      final elenco = righe.isEmpty
+          ? Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: vincoli.maxWidth,
+                child: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(widget.vuota))),
+              ),
+            )
+          : ListView.builder(
+              controller: _verticale,
+              padding: const EdgeInsets.only(bottom: _spessoreBarra),
+              itemCount: righe.length,
+              itemExtent: widget.altezzaRiga,
+              itemBuilder: (context, i) => _rigaGriglia(righe[i], colonne, i, bordo),
+            );
+      // barre sempre visibili (richiesta dell'utente del 30/11/2026): l'orizzontale in basso, la
+      // verticale fuori dallo scorrimento orizzontale, così resta sul bordo destro visibile
+      Widget tabella = Scrollbar(
         controller: _orizzontale,
         thumbVisibility: true,
-        notificationPredicate: (n) => n.depth == 0,
+        trackVisibility: true,
+        notificationPredicate: (n) => n.depth == 0 && n.metrics.axis == Axis.horizontal,
         child: SingleChildScrollView(
           controller: _orizzontale,
           scrollDirection: Axis.horizontal,
           child: SizedBox(
             width: totale,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Material(
-                color: tema.colorScheme.surfaceContainerHigh,
-                child: Row(children: [
-                  for (final c in colonne)
-                    InkWell(
-                      onTap: () => setState(() {
-                        if (_ordine == c) {
-                          _crescente = !_crescente;
-                        } else {
-                          _ordine = c;
-                          _crescente = true;
-                        }
-                      }),
-                      child: Container(
-                        width: c.larghezza,
-                        height: 40,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        alignment: Alignment.centerLeft,
-                        decoration: BoxDecoration(border: Border(right: bordo, bottom: bordo)),
-                        child: Row(children: [
-                          Expanded(
-                            child: Text(c.titolo,
-                                style: tema.textTheme.labelLarge, overflow: TextOverflow.ellipsis, maxLines: 1),
-                          ),
-                          if (_ordine == c) Icon(_crescente ? Icons.arrow_upward : Icons.arrow_downward, size: 14),
-                        ]),
-                      ),
-                    ),
-                ]),
-              ),
-              Expanded(
-                child: righe.isEmpty
-                    ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(widget.vuota)))
-                    : Scrollbar(
-                        controller: _verticale,
-                        thumbVisibility: true,
-                        child: ListView.builder(
-                          controller: _verticale,
-                          itemCount: righe.length,
-                          itemExtent: widget.altezzaRiga,
-                          itemBuilder: (context, i) => _rigaGriglia(righe[i], colonne, i, bordo),
-                        ),
-                      ),
-              ),
-            ]),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [intestazione, Expanded(child: elenco)]),
           ),
         ),
       );
+      if (righe.isNotEmpty) {
+        tabella = Scrollbar(
+          controller: _verticale,
+          thumbVisibility: true,
+          trackVisibility: true,
+          notificationPredicate: (n) => n.depth == 1 && n.metrics.axis == Axis.vertical,
+          child: tabella,
+        );
+      }
+      // niente barre automatiche in più (desktop): bastano queste
+      return ScrollConfiguration(behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false), child: tabella);
     });
   }
 

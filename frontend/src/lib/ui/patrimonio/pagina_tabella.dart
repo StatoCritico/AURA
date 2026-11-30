@@ -26,10 +26,12 @@ class FiltroSuperiore {
   final String? dipendeDa;
 }
 
-/// Pagina di una tabella del Patrimonio: in alto le caselle della categoria superiore e "Vai a
-/// scheda…", sotto le schede Elenco (griglia tipo foglio di calcolo) e Scheda singola (si apre
-/// anche con il doppio clic su una riga). Ascolta il [NavigatorePatrimonio] per aprire una riga
-/// chiesta da un'altra pagina.
+/// Pagina di una tabella del Patrimonio: in alto una sola riga ([BarraSecondaria]) con le voci
+/// del menu secondario della pagina ([schede], es. le sottopagine delle Sedi), le caselle della
+/// categoria superiore, "Vai a scheda…" e le viste Elenco (griglia tipo foglio di calcolo) e
+/// Scheda singola (si apre anche con il doppio clic su una riga). Con una riga selezionata
+/// nell'elenco «Vai a scheda» apre direttamente la sua scheda; senza, chiede quale. Ascolta il
+/// [NavigatorePatrimonio] per aprire una riga chiesta da un'altra pagina.
 class PaginaTabella extends StatefulWidget {
   const PaginaTabella({
     super.key,
@@ -38,9 +40,15 @@ class PaginaTabella extends StatefulWidget {
     this.filtriSuperiori = const [],
     this.filtriFissi = const {},
     this.azioniScheda,
+    this.schede = const [],
+    this.controllerSchede,
   });
 
   final String tabella;
+
+  /// Voci del menu secondario (a sinistra nella riga in alto) e il loro controller.
+  final List<Scheda> schede;
+  final TabController? controllerSchede;
   final String? sottopagina;
   final List<FiltroSuperiore> filtriSuperiori;
 
@@ -53,12 +61,13 @@ class PaginaTabella extends StatefulWidget {
 }
 
 class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProviderStateMixin {
-  late final TabController _schede = TabController(length: 2, vsync: this);
+  late final TabController _schede = TabController(length: 2, vsync: this, animationDuration: Duration.zero);
   late final ApiPatrimonio _ap = ApiPatrimonio(apiDi(context));
   late final NavigatorePatrimonio _nav;
   final Map<String, String> _scelti = {};
   final Map<String, List<Voce>> _voci = {};
   int? _id;
+  int? _selezionata; // riga selezionata nell'elenco
   bool _costruita = false;
 
   @override
@@ -134,7 +143,15 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
     }
   }
 
+  /// Con una riga selezionata nell'elenco: la sua scheda; altrimenti si chiede quale.
+  bool get _direttaAllaScheda => _selezionata != null && _schede.index == 0;
+
   Future<void> _vaiAScheda() async {
+    if (_direttaAllaScheda) {
+      setState(() => _id = _selezionata);
+      _schede.animateTo(1);
+      return;
+    }
     final nav = _nav;
     final scelta = await showDialog<(String, int)>(
       context: context,
@@ -150,38 +167,77 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
         if ((_scelti[f.campo] ?? '').isNotEmpty)
           f.campo: _voci[f.campo]?.where((v) => '${v.id}' == _scelti[f.campo]).map((v) => v.etichetta).firstOrNull ?? '',
     };
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-        child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          for (final f in widget.filtriSuperiori)
-            DropdownMenu<String>(
-              key: ValueKey('${f.campo}-${_scelti[f.campo]}-${_voci[f.campo]?.length}'),
-              width: 300,
-              initialSelection: _scelti[f.campo] ?? '',
-              label: Text(f.etichetta),
-              enableFilter: true,
-              requestFocusOnTap: true,
-              menuHeight: 360,
-              dropdownMenuEntries: [
-                const DropdownMenuEntry(value: '', label: 'Tutti'),
-                for (final v in _voci[f.campo] ?? const <Voce>[]) DropdownMenuEntry(value: '${v.id}', label: v.etichetta),
-              ],
-              onSelected: (v) => _scegli(f, v),
+    final filtri = [
+      for (final f in widget.filtriSuperiori)
+        TestoGuida(
+          titolo: f.etichetta,
+          testo: 'Categoria superiore: «${f.etichetta}» mostra solo le righe collegate alla voce scelta; «Tutti» '
+              'toglie il filtro. Si può scrivere per cercare la voce.',
+          child: DropdownMenu<String>(
+            key: ValueKey('${f.campo}-${_scelti[f.campo]}-${_voci[f.campo]?.length}'),
+            width: 210,
+            initialSelection: _scelti[f.campo] ?? '',
+            label: Text(f.etichetta),
+            enableFilter: true,
+            requestFocusOnTap: true,
+            menuHeight: 360,
+            textStyle: const TextStyle(fontSize: 13),
+            inputDecorationTheme: const InputDecorationTheme(
+              isDense: true,
+              border: OutlineInputBorder(),
+              contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              constraints: BoxConstraints(maxHeight: 40),
             ),
-          OutlinedButton.icon(onPressed: _vaiAScheda, icon: const Icon(Icons.open_in_new), label: const Text('Vai a scheda…')),
-        ]),
+            dropdownMenuEntries: [
+              const DropdownMenuEntry(value: '', label: 'Tutti'),
+              for (final v in _voci[f.campo] ?? const <Voce>[]) DropdownMenuEntry(value: '${v.id}', label: v.etichetta),
+            ],
+            onSelected: (v) => _scegli(f, v),
+          ),
+        ),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      ListenableBuilder(
+        listenable: _schede,
+        builder: (context, _) {
+          final diretta = _direttaAllaScheda;
+          final vai = diretta
+              ? FilledButton.tonalIcon(
+                  onPressed: _vaiAScheda, icon: const Icon(Icons.open_in_new), label: const Text('Vai a scheda'))
+              : OutlinedButton.icon(
+                  onPressed: _vaiAScheda, icon: const Icon(Icons.open_in_new), label: const Text('Vai a scheda…'));
+          return BarraSecondaria(
+            schede: widget.schede,
+            controller: widget.controllerSchede,
+            centro: [
+              ...filtri,
+              TestoGuida(
+                titolo: 'Vai a scheda',
+                testo: 'Con una riga selezionata nell\'elenco (clic sulla riga o sulla casella dell\'ID) apre '
+                    'direttamente la sua scheda singola. Senza selezione chiede la pagina e l\'oggetto da aprire, '
+                    'anche tra quelli collegati alla riga aperta (es. i padiglioni di una sede).',
+                child: Tooltip(
+                  message: diretta
+                      ? 'Apre la scheda della riga selezionata (ID $_selezionata)'
+                      : 'Scegli la pagina e l\'oggetto da aprire',
+                  waitDuration: ritardoSuggerimento,
+                  child: vai,
+                ),
+              ),
+            ],
+            viste: BarraSecondaria.visteElencoScheda,
+            vista: _schede.index,
+            onVista: _schede.animateTo,
+          );
+        },
       ),
-      BarraSchede(controller: _schede, scorrevole: false, schede: const [
-        Scheda(Icon(Icons.table_rows_outlined), 'Elenco'),
-        Scheda(Icon(Icons.article_outlined), 'Scheda singola'),
-      ]),
       Expanded(
         child: TabBarView(controller: _schede, physics: const NeverScrollableScrollPhysics(), children: [
           GrigliaPatrimonio(
             tabella: widget.tabella,
             filtri: _filtri,
             valoriNuove: valoriNuove,
+            onSelezione: (id) => setState(() => _selezionata = id),
             onApri: (id) {
               setState(() => _id = id);
               _schede.animateTo(1);

@@ -142,38 +142,51 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (widget.descrizione != null)
-          Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: Text(widget.descrizione!)),
-        Expanded(
-          child: Caricamento<List<Map<String, dynamic>>>(
-            future: _voci,
-            riprova: _ricarica,
-            builder: (context, voci) => TabellaScheda(
-              colonne: _colonne,
-              righe: voci,
-              titoloScheda: (r) => _codici ? '${r['ccnn']} – ${r['denominazione']}' : '${r['denominazione'] ?? r['nome']}',
-              onSelezione: (r) => setState(() => _selezionata = r),
-              onSalvaCampo: _solaLettura
-                  ? null
-                  : (riga, campo, valore) => _api.modificaVoce(widget.tabella, riga['id'] as Object, {campo: valore}),
-              azioni: [
-                if (!_codici)
-                  const Text.rich(TextSpan(children: [
-                    WidgetSpan(child: Icon(Icons.lock_outline, size: 16)),
-                    TextSpan(text: ' Vocabolario di NocoBase: sola lettura'),
-                  ])),
-                if (!_solaLettura) ...[
-                  FilledButton.tonalIcon(onPressed: _nuova, icon: const Icon(Icons.add), label: const Text('Nuova voce')),
-                  IconButton(
-                    tooltip: 'Elimina la voce selezionata',
-                    onPressed: _selezionata == null ? null : () => _elimina(_selezionata!),
-                    icon: IconaElimina(attiva: _selezionata != null),
-                  ),
-                ],
-              ],
-            ),
-          ),
+  Widget build(BuildContext context) => FutureBuilder<List<Map<String, dynamic>>>(
+        future: _voci,
+        builder: (context, snap) => TabellaScheda(
+          caricamento: snap.connectionState != ConnectionState.done,
+          errore: snap.error,
+          riprova: _ricarica,
+          guida: widget.descrizione == null ? null : Guida(widget.titolo, [widget.descrizione!]),
+          colonne: _colonne,
+          righe: snap.data ?? const [],
+          titoloScheda: (r) => _codici ? '${r['ccnn']} – ${r['denominazione']}' : '${r['denominazione'] ?? r['nome']}',
+          onSelezione: (r) => setState(() => _selezionata = r),
+          onSalvaCampo: _solaLettura
+              ? null
+              : (riga, campo, valore) => _api.modificaVoce(widget.tabella, riga['id'] as Object, {campo: valore}),
+          // la descrizione nella riga in alto, ridotta: tutta al passaggio del mouse e nella guida
+          filtri: [
+            if (widget.descrizione != null)
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Tooltip(
+                  message: widget.descrizione!,
+                  waitDuration: ritardoSuggerimento,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.info_outline, size: 18),
+                    const SizedBox(width: 6),
+                    Flexible(child: Text(widget.descrizione!, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                  ]),
+                ),
+              ),
+          ],
+          azioni: [
+            if (!_codici)
+              const Text.rich(TextSpan(children: [
+                WidgetSpan(child: Icon(Icons.lock_outline, size: 16)),
+                TextSpan(text: ' Vocabolario di NocoBase: sola lettura'),
+              ])),
+            if (!_solaLettura) ...[
+              FilledButton.tonalIcon(onPressed: _nuova, icon: const Icon(Icons.add), label: const Text('Nuova voce')),
+              IconButton(
+                tooltip: 'Elimina la voce selezionata',
+                onPressed: _selezionata == null ? null : () => _elimina(_selezionata!),
+                icon: IconaElimina(attiva: _selezionata != null),
+              ),
+            ],
+          ],
         ),
-      ]);
+      );
 }

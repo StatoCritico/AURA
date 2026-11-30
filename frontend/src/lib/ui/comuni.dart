@@ -7,7 +7,8 @@ import '../api/api_client.dart';
 import '../config.dart';
 import 'guida.dart';
 
-export 'guida.dart' show Guida, apriGuida, guidaDi, suggerimentoDi;
+export 'guida.dart'
+    show Guida, MarcaGuida, ModalitaGuida, TestoGuida, apriGuida, guidaDi, guidaVoce, ritardoSuggerimento, suggerimentoDi;
 
 ApiClient apiDi(BuildContext context) => context.read<ApiClient>();
 
@@ -223,6 +224,21 @@ class Scheda extends StatelessWidget {
 /// Come si mostra [BarraSchede] nello spazio che ha.
 enum ModoSchede { intera, icone, selettore }
 
+/// Larghezze dei testi delle [schede] con lo stile delle Tab.
+List<double> larghezzeSchede(BuildContext context, List<Scheda> schede) {
+  final tema = Theme.of(context);
+  final stile = tema.tabBarTheme.labelStyle ?? tema.textTheme.titleSmall ?? const TextStyle(fontSize: 14);
+  final scala = MediaQuery.textScalerOf(context);
+  return [
+    for (final s in schede)
+      (TextPainter(
+        text: TextSpan(text: s.testo, style: stile),
+        textDirection: TextDirection.ltr,
+        textScaler: scala,
+      )..layout()).width,
+  ];
+}
+
 /// Barra delle schede di una pagina, al posto di [TabBar]: le schede si vedono tutte o non si
 /// vedono. Con icona e nome se ci stanno, altrimenti con le sole icone (il nome al passaggio
 /// del mouse), altrimenti un selettore con la scheda aperta che apre l'elenco di tutte le
@@ -230,12 +246,22 @@ enum ModoSchede { intera, icone, selettore }
 /// [DefaultTabController] della pagina; [onTap] come in [TabBar]; [scorrevole] false: schede
 /// di larghezza uguale (come `TabBar(isScrollable: false)`).
 ///
-/// AURA: ogni voce mostra il suo suggerimento dopo 0,2 s ([ritardoSuggerimento]); in fondo alla barra il
-/// pulsante «?» apre la guida della sezione ([guida], altrimenti [guidaDi] sulle voci) in una finestra
-/// flottante.
+/// AURA: ogni voce mostra il suo suggerimento dopo 0,2 s ([ritardoSuggerimento]). La barra di
+/// primo livello della pagina (non dentro un [TabBarView]; [aiuto] lo forza) ha subito a destra
+/// dell'ultima voce il pulsante «Guida», con icona e scritta come le voci: avvia la
+/// [ModalitaGuida], in cui un clic su una voce (di qualsiasi barra) o su un controllo apre la
+/// sua guida; la guida della sezione è [guida], altrimenti [guidaDi] sulle voci. Le barre
+/// annidate non hanno il pulsante: uno solo per pagina.
 class BarraSchede extends StatelessWidget {
-  const BarraSchede(
-      {super.key, required this.schede, this.controller, this.onTap, this.scorrevole = true, this.guida});
+  const BarraSchede({
+    super.key,
+    required this.schede,
+    this.controller,
+    this.onTap,
+    this.scorrevole = true,
+    this.guida,
+    this.aiuto,
+  });
 
   final List<Scheda> schede;
   final TabController? controller;
@@ -243,7 +269,8 @@ class BarraSchede extends StatelessWidget {
   final bool scorrevole;
   final Guida? guida;
 
-  static const _aiuto = 48.0; // spazio del pulsante «?»
+  /// Pulsante «Guida»: null = solo se la barra non è dentro un [TabBarView] (primo livello).
+  final bool? aiuto;
 
   static const _margineScheda = 32.0; // labelPadding della TabBar: 16 per lato
   static const _icona = 24.0;
@@ -251,112 +278,583 @@ class BarraSchede extends StatelessWidget {
   /// Il modo per una barra larga [larghezza], con i testi larghi [testi] (con l'icona se
   /// [conIcone]).
   static ModoSchede modo(double larghezza, List<double> testi, {required bool conIcone, required bool scorrevole}) {
-    final schede = [for (final t in testi) (conIcone && t < _icona ? _icona : t) + _margineScheda];
-    final necessaria = scorrevole
-        ? schede.fold(0.0, (a, b) => a + b)
-        : schede.fold(0.0, (a, b) => a > b ? a : b) * schede.length;
+    final necessaria = larghezzaIntera(testi, conIcone: conIcone, scorrevole: scorrevole);
     if (necessaria <= larghezza) return ModoSchede.intera;
     if (conIcone && testi.length * (_icona + _margineScheda) <= larghezza) return ModoSchede.icone;
     return ModoSchede.selettore;
   }
 
+  /// Larghezza delle schede con il nome.
+  static double larghezzaIntera(List<double> testi, {required bool conIcone, required bool scorrevole}) {
+    final schede = [for (final t in testi) (conIcone && t < _icona ? _icona : t) + _margineScheda];
+    return scorrevole ? schede.fold(0.0, (a, b) => a + b) : schede.fold(0.0, (a, b) => a > b ? a : b) * schede.length;
+  }
+
+  /// Larghezza delle schede in [modo] (non per il selettore).
+  static double larghezzaNelModo(
+    ModoSchede modo,
+    List<double> testi, {
+    required bool conIcone,
+    required bool scorrevole,
+  }) => modo == ModoSchede.icone
+      ? testi.length * (_icona + _margineScheda)
+      // un poco di margine: le misure del testo e della Tab non coincidono al pixel
+      : larghezzaIntera(testi, conIcone: conIcone, scorrevole: scorrevole) + testi.length * 2;
+
+  Guida get _guida => guida ?? guidaDi([for (final s in schede) s.testo]);
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final testi = larghezzeSchede(context, schede);
+    final conIcone = schede.every((s) => s.icona != null);
+    final conAiuto = aiuto ?? context.findAncestorWidgetOfExactType<TabBarView>() == null;
+    final larghezzaAiuto = conAiuto ? PulsanteGuida.larghezza(context) : 0.0;
+    final linea = BorderSide(color: tema.tabBarTheme.dividerColor ?? tema.colorScheme.outlineVariant);
+    return MarcaGuida(
+      sezione: true,
+      guida: () => _guida,
+      child: LayoutBuilder(
+        builder: (context, vincoli) {
+          final modo = BarraSchede.modo(
+            vincoli.maxWidth - larghezzaAiuto,
+            testi,
+            conIcone: conIcone,
+            scorrevole: scorrevole,
+          );
+          if (modo == ModoSchede.selettore) {
+            final selettore = _SelettoreSchede(
+              schede: schede,
+              controller: controller ?? DefaultTabController.of(context),
+              onTap: onTap,
+              sezione: _guida,
+            );
+            if (!conAiuto) return selettore;
+            return DecoratedBox(
+              decoration: BoxDecoration(border: Border(bottom: linea)),
+              child: Row(
+                children: [
+                  Expanded(child: selettore),
+                  PulsanteGuida(sezione: () => _guida, soloIcona: true),
+                ],
+              ),
+            );
+          }
+          final barra = TabBar(
+            controller: controller,
+            isScrollable: scorrevole,
+            tabAlignment: scorrevole ? TabAlignment.start : null,
+            onTap: onTap,
+            dividerHeight: conAiuto ? 0 : null,
+            tabs: [
+              for (final s in schede)
+                Tooltip(
+                  message: modo == ModoSchede.icone ? '${s.testo}: ${s.testoSuggerimento}' : s.testoSuggerimento,
+                  waitDuration: ritardoSuggerimento,
+                  child: MarcaGuida(
+                    guida: () => guidaVoce(s.testo, sezione: _guida),
+                    child: modo == ModoSchede.icone ? Tab(icon: s.icona) : s,
+                  ),
+                ),
+            ],
+          );
+          if (!conAiuto) return barra;
+          // il pulsante «Guida» subito dopo l'ultima voce; la linea sotto prosegue fino al bordo
+          final larghezza = BarraSchede.larghezzaNelModo(modo, testi, conIcone: conIcone, scorrevole: scorrevole);
+          return DecoratedBox(
+            decoration: BoxDecoration(border: Border(bottom: linea)),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(width: larghezza.clamp(0.0, vincoli.maxWidth - larghezzaAiuto), child: barra),
+                PulsanteGuida(
+                  sezione: () => _guida,
+                  soloIcona: modo == ModoSchede.icone || !conIcone,
+                  senzaIcona: !conIcone,
+                ),
+                const Spacer(),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Pulsante «Guida» delle barre, nello stile delle voci (icona sopra, scritta sotto): avvia la
+/// [ModalitaGuida]; un secondo clic la annulla.
+class PulsanteGuida extends StatelessWidget {
+  const PulsanteGuida({super.key, required this.sezione, this.soloIcona = false, this.senzaIcona = false});
+
+  /// Guida della sezione (Invio in modalità guida).
+  final Guida Function() sezione;
+  final bool soloIcona;
+
+  /// Barre di soli testi: solo la scritta «Guida».
+  final bool senzaIcona;
+
+  static const testo = 'Guida';
+  static const suggerimento = 'Guida: poi fai clic su una voce o su un controllo';
+
+  /// Larghezza del pulsante con la scritta.
+  static double larghezza(BuildContext context) => larghezzeSchede(context, const [Scheda.testo(testo)]).first + 32;
+
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final stile = tema.tabBarTheme.labelStyle ?? tema.textTheme.titleSmall ?? const TextStyle(fontSize: 14);
-    final scala = MediaQuery.textScalerOf(context);
-    final testi = [
-      for (final s in schede)
-        (TextPainter(text: TextSpan(text: s.testo, style: stile), textDirection: TextDirection.ltr, textScaler: scala)
-              ..layout())
-            .width,
-    ];
-    final conIcone = schede.every((s) => s.icona != null);
-    final aiuto = IconButton(
-      tooltip: 'Guida di questa sezione',
-      icon: const Icon(Icons.help_outline),
-      onPressed: () => apriGuida(context, guida ?? guidaDi([for (final s in schede) s.testo])),
-    );
-    return LayoutBuilder(builder: (context, vincoli) {
-      final larghezza = vincoli.maxWidth - _aiuto;
-      final modo = BarraSchede.modo(larghezza, testi, conIcone: conIcone, scorrevole: scorrevole);
-      final Widget barra;
-      if (modo == ModoSchede.selettore) {
-        barra = _SelettoreSchede(schede: schede, controller: controller ?? DefaultTabController.of(context), onTap: onTap);
-      } else {
-        barra = TabBar(
-          controller: controller,
-          isScrollable: scorrevole,
-          tabAlignment: scorrevole ? TabAlignment.start : null,
-          onTap: onTap,
-          tabs: [
-            for (final s in schede)
-              Tooltip(
-                message: modo == ModoSchede.icone ? '${s.testo}: ${s.testoSuggerimento}' : s.testoSuggerimento,
-                waitDuration: ritardoSuggerimento,
-                child: modo == ModoSchede.icone ? Tab(icon: s.icona) : s,
+    return ValueListenableBuilder<bool>(
+      valueListenable: ModalitaGuida.attiva,
+      builder: (context, attiva, _) {
+        final colore = attiva
+            ? tema.colorScheme.primary
+            : (tema.tabBarTheme.unselectedLabelColor ?? tema.colorScheme.onSurfaceVariant);
+        final icona = Icon(Icons.help_outline, color: colore, size: 24);
+        final scritta = Text(testo, style: stile.copyWith(color: colore));
+        return MarcaGuida(
+          guida: null, // in modalità guida un clic qui annulla
+          child: Tooltip(
+            message: suggerimento,
+            waitDuration: ritardoSuggerimento,
+            child: Semantics(
+              button: true,
+              toggled: attiva,
+              label: testo,
+              excludeSemantics: true,
+              child: InkWell(
+                mouseCursor: SystemMouseCursors.help,
+                onTap: () => attiva ? ModalitaGuida.annulla() : ModalitaGuida.avvia(context, sezione: sezione()),
+                child: SizedBox(
+                  height: senzaIcona ? 46 : (soloIcona ? 46 : 72),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (!senzaIcona) icona,
+                        // come il margine dell'icona delle Tab (Material 3: 2, Material 2: 10)
+                        if (!soloIcona || senzaIcona) ...[
+                          if (!senzaIcona) SizedBox(height: tema.useMaterial3 ? 2 : 10),
+                          scritta,
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
               ),
-          ],
+            ),
+          ),
         );
-      }
-      return Row(children: [Expanded(child: barra), SizedBox(width: _aiuto, child: aiuto)]);
-    });
+      },
+    );
+  }
+}
+
+/// Riga unica compatta delle pagine con tabella (richiesta dell'utente del 30/11/2026), al posto
+/// di sotto-menu, filtri ed «Elenco / Scheda singola» uno sotto l'altro:
+///
+/// - a sinistra le voci del menu secondario [schede] ([controller] o il [DefaultTabController];
+///   stesso stile del menu primario, icona sopra e testo sotto); la linea sotto finisce dopo
+///   l'ultima voce e risale con un tratto verticale;
+/// - al centro [centro]: caselle filtro e pulsanti (testo ridotto, campi compatti); se non ci
+///   stanno vanno a capo dentro la zona centrale;
+/// - a destra la linea riparte (tratto che scende e linea) con le [viste] (es. Elenco e Scheda
+///   singola): quella aperta ([vista]) ha sotto una freccia piena appoggiata sulla linea;
+///   [onVista] riceve la scelta, [visteAttive] disattiva quelle non disponibili.
+///
+/// ```dart
+/// BarraSecondaria(
+///   schede: const [Scheda(Icon(Icons.apartment_outlined), 'Immobili'), Scheda(Icon(Icons.grass_outlined), 'Terreni')],
+///   controller: schede,
+///   centro: [filtroAmbito, pulsanteVaiAScheda],
+///   viste: BarraSecondaria.visteElencoScheda,
+///   vista: 0,
+///   onVista: (i) => ...,
+/// )
+/// ```
+/// Le voci hanno il suggerimento dopo 0,2 s e la guida ([guida], altrimenti [guidaDi] sulle voci)
+/// per la [ModalitaGuida]. Non ha il pulsante «Guida»: è quello della barra di primo livello.
+class BarraSecondaria extends StatelessWidget {
+  const BarraSecondaria({
+    super.key,
+    this.schede = const [],
+    this.controller,
+    this.onTap,
+    this.centro = const [],
+    this.viste = const [],
+    this.vista = 0,
+    this.onVista,
+    this.visteAttive,
+    this.guida,
+  });
+
+  /// Le due viste delle tabelle.
+  static const visteElencoScheda = [
+    Scheda(Icon(Icons.table_rows_outlined), 'Elenco'),
+    Scheda(Icon(Icons.article_outlined), 'Scheda singola'),
+  ];
+
+  static const altezza = 72.0; // come una Tab con icona e testo
+  static const _rientro = 14.0; // tratti verticali: dal bordo alto della riga
+
+  final List<Scheda> schede;
+  final TabController? controller;
+  final ValueChanged<int>? onTap;
+  final List<Widget> centro;
+  final List<Scheda> viste;
+  final int vista;
+  final ValueChanged<int>? onVista;
+  final List<bool>? visteAttive;
+  final Guida? guida;
+
+  Guida get _guida =>
+      guida ??
+      guidaDi([
+        for (final s in [...schede, ...viste]) s.testo,
+      ]);
+
+  /// Tema compatto della zona centrale: testo come quello della tabella, campi bassi.
+  static ThemeData temaCompatto(ThemeData t) {
+    TextStyle? piccolo(TextStyle? s) => s?.copyWith(fontSize: 13);
+    return t.copyWith(
+      visualDensity: VisualDensity.compact,
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      textTheme: t.textTheme.copyWith(
+        bodyLarge: piccolo(t.textTheme.bodyLarge),
+        bodyMedium: piccolo(t.textTheme.bodyMedium),
+        titleMedium: piccolo(t.textTheme.titleMedium),
+        labelLarge: piccolo(t.textTheme.labelLarge),
+      ),
+      inputDecorationTheme: t.inputDecorationTheme.copyWith(
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final linea = tema.colorScheme.outlineVariant;
+    final conIcone = schede.every((s) => s.icona != null);
+    final testi = larghezzeSchede(context, schede);
+    final testiViste = larghezzeSchede(context, viste);
+    final larghezzaConTesto = testiViste.fold(0.0, (a, b) => a > b ? a : b) + 32;
+    return MarcaGuida(
+      sezione: true,
+      guida: () => _guida,
+      child: LayoutBuilder(
+        builder: (context, vincoli) {
+          final stretta = vincoli.maxWidth < 640;
+        // spazio stretto: le viste con la sola icona (il nome al passaggio del mouse)
+        final visteSoloIcona = stretta && (larghezzaConTesto * viste.length + 8) > vincoli.maxWidth / 2;
+        final larghezzaVista = visteSoloIcona ? 56.0 : larghezzaConTesto;
+        final larghezzaViste = viste.isEmpty ? 0.0 : larghezzaVista * viste.length + 8;
+          Widget? sinistra;
+          if (schede.isNotEmpty) {
+            final spazio = stretta ? vincoli.maxWidth - larghezzaViste : vincoli.maxWidth - larghezzaViste - 280;
+            final modo = BarraSchede.modo(spazio, testi, conIcone: conIcone, scorrevole: true);
+            final Widget voci;
+            final double larghezza;
+            if (modo == ModoSchede.selettore) {
+              larghezza = spazio.clamp(160.0, 260.0);
+              voci = Align(
+                alignment: Alignment.bottomCenter,
+                child: _SelettoreSchede(
+                  schede: schede,
+                  controller: controller ?? DefaultTabController.of(context),
+                  onTap: onTap,
+                  sezione: _guida,
+                ),
+              );
+            } else {
+              larghezza = BarraSchede.larghezzaNelModo(modo, testi, conIcone: conIcone, scorrevole: true) + 1;
+              voci = TabBar(
+                controller: controller,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                onTap: onTap,
+                dividerHeight: 0,
+                tabs: [
+                  for (final s in schede)
+                    Tooltip(
+                      message: modo == ModoSchede.icone ? '${s.testo}: ${s.testoSuggerimento}' : s.testoSuggerimento,
+                      waitDuration: ritardoSuggerimento,
+                      child: MarcaGuida(
+                        guida: () => guidaVoce(s.testo, sezione: _guida),
+                        child: modo == ModoSchede.icone ? Tab(icon: s.icona) : s,
+                      ),
+                    ),
+                ],
+              );
+            }
+            sinistra = CustomPaint(
+              foregroundPainter: _LineeBarra(colore: linea, chiusa: true, rientro: _rientro),
+              // tutta l'altezza della riga (voce più indicatore), le voci in basso sulla linea
+              child: SizedBox(
+                width: larghezza,
+                height: altezza + 4,
+                child: Align(alignment: Alignment.bottomLeft, child: voci),
+              ),
+            );
+          }
+          final Widget? destra = viste.isEmpty
+              ? null
+              : CustomPaint(
+                  foregroundPainter: _LineeBarra(
+                    colore: linea,
+                    chiusa: false,
+                    rientro: _rientro,
+                    freccia: 8 + larghezzaVista * (vista + .5),
+                    coloreFreccia: tema.colorScheme.primary,
+                  ),
+                  child: SizedBox(
+                    height: altezza,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final (i, v) in viste.indexed)
+                            _VoceVista(
+                              scheda: v,
+                              larghezza: larghezzaVista,
+                              soloIcona: visteSoloIcona,
+                              aperta: i == vista,
+                              attiva: visteAttive == null || (i < visteAttive!.length && visteAttive![i]),
+                              onTap: () => onVista?.call(i),
+                              sezione: _guida,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+          final zonaCentrale = Theme(
+            data: temaCompatto(tema),
+            child: Container(
+              constraints: BoxConstraints(minHeight: stretta ? 0 : altezza),
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: centro),
+            ),
+          );
+          if (stretta) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (sinistra != null) Flexible(child: sinistra),
+                    const Spacer(),
+                    ?destra,
+                  ],
+                ),
+                if (centro.isNotEmpty) zonaCentrale,
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              ?sinistra,
+              Expanded(child: zonaCentrale),
+              ?destra,
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Le linee sottili di [BarraSecondaria]: la linea in basso e un tratto verticale, a destra
+/// ([chiusa]: il menu secondario che si chiude in alto) o a sinistra (le viste); [freccia]: la
+/// x della freccia piena della vista aperta, con la punta sulla linea.
+class _LineeBarra extends CustomPainter {
+  const _LineeBarra({
+    required this.colore,
+    required this.chiusa,
+    required this.rientro,
+    this.freccia,
+    this.coloreFreccia,
+  });
+
+  final Color colore;
+  final bool chiusa;
+  final double rientro;
+  final double? freccia;
+  final Color? coloreFreccia;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = colore
+      ..strokeWidth = 1;
+    final y = size.height - .5;
+    final x = chiusa ? size.width - .5 : .5;
+    canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
+    canvas.drawLine(Offset(x, rientro), Offset(x, y), p);
+    final f = freccia;
+    if (f != null) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(f - 7, y - 7)
+          ..lineTo(f + 7, y - 7)
+          ..lineTo(f, y)
+          ..close(),
+        Paint()..color = coloreFreccia ?? colore,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LineeBarra vecchio) =>
+      vecchio.colore != colore ||
+      vecchio.chiusa != chiusa ||
+      vecchio.freccia != freccia ||
+      vecchio.coloreFreccia != coloreFreccia;
+}
+
+/// Una vista di [BarraSecondaria] (Elenco, Scheda singola): icona sopra e testo sotto.
+class _VoceVista extends StatelessWidget {
+  const _VoceVista({
+    required this.scheda,
+    required this.larghezza,
+    required this.aperta,
+    required this.attiva,
+    required this.onTap,
+    required this.sezione,
+    this.soloIcona = false,
+  });
+
+  final Scheda scheda;
+  final double larghezza;
+  final bool soloIcona;
+  final bool aperta;
+  final bool attiva;
+  final VoidCallback onTap;
+  final Guida sezione;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final stile = tema.tabBarTheme.labelStyle ?? tema.textTheme.titleSmall ?? const TextStyle(fontSize: 14);
+    final colore = !attiva
+        ? tema.disabledColor
+        : aperta
+        ? tema.colorScheme.primary
+        : (tema.tabBarTheme.unselectedLabelColor ?? tema.colorScheme.onSurfaceVariant);
+    return Tooltip(
+      message:
+          '${soloIcona ? '${scheda.testo}: ' : ''}${scheda.testoSuggerimento}${attiva ? '' : ' (seleziona prima una riga)'}',
+      waitDuration: ritardoSuggerimento,
+      child: MarcaGuida(
+        guida: () => guidaVoce(scheda.testo, sezione: sezione),
+        child: Semantics(
+          button: true,
+          selected: aperta,
+          enabled: attiva,
+          label: scheda.testo,
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: attiva && !aperta ? onTap : null,
+            child: SizedBox(
+              width: larghezza,
+              height: BarraSecondaria.altezza,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (scheda.icona != null) ...[
+                    IconTheme.merge(
+                      data: IconThemeData(color: colore, size: 24),
+                      child: scheda.icona!,
+                    ),
+                    if (!soloIcona) const SizedBox(height: 6),
+                  ],
+                  if (!soloIcona || scheda.icona == null)
+                    Text(scheda.testo, style: stile.copyWith(color: colore), maxLines: 1),
+                  const SizedBox(height: 8), // spazio per la freccia
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
 /// La scheda aperta, con la freccia: apre l'elenco di tutte le schede.
 class _SelettoreSchede extends StatelessWidget {
-  const _SelettoreSchede({required this.schede, required this.controller, this.onTap});
+  const _SelettoreSchede({required this.schede, required this.controller, this.onTap, this.sezione});
 
   final List<Scheda> schede;
   final TabController controller;
   final ValueChanged<int>? onTap;
+  final Guida? sezione;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) {
-          final aperta = schede[controller.index];
-          final colore = Theme.of(context).colorScheme.primary;
-          return Material(
-            color: Colors.transparent,
-            shape: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
-            child: PopupMenuButton<int>(
-              tooltip: 'Scegli la scheda',
-              initialValue: controller.index,
-              position: PopupMenuPosition.under,
-              onSelected: (i) {
-                controller.animateTo(i);
-                onTap?.call(i);
-              },
-              // PointerInterceptor: l'elenco può aprirsi sopra un iframe (editor della
-              // trasparenza), che altrimenti riceverebbe i clic
-              itemBuilder: (_) => [
-                for (final (i, s) in schede.indexed)
-                  PopupMenuItem(
-                    value: i,
-                    padding: EdgeInsets.zero,
-                    child: PointerInterceptor(
-                      child: ListTile(leading: s.icona, title: Text(s.testo), selected: i == controller.index),
+    listenable: controller,
+    builder: (context, _) {
+      final aperta = schede[controller.index];
+      final colore = Theme.of(context).colorScheme.primary;
+      return MarcaGuida(
+        guida: () => guidaVoce(aperta.testo, sezione: sezione),
+        child: Material(
+          color: Colors.transparent,
+          shape: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
+          child: PopupMenuButton<int>(
+            tooltip: 'Scegli la scheda',
+            initialValue: controller.index,
+            position: PopupMenuPosition.under,
+            onSelected: (i) {
+              controller.animateTo(i);
+              onTap?.call(i);
+            },
+            // PointerInterceptor: l'elenco può aprirsi sopra un iframe (editor della
+            // trasparenza), che altrimenti riceverebbe i clic
+            itemBuilder: (_) => [
+              for (final (i, s) in schede.indexed)
+                PopupMenuItem(
+                  value: i,
+                  padding: EdgeInsets.zero,
+                  child: PointerInterceptor(
+                    child: ListTile(leading: s.icona, title: Text(s.testo), selected: i == controller.index),
+                  ),
+                ),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  if (aperta.icona != null) ...[
+                    IconTheme.merge(
+                      data: IconThemeData(color: colore),
+                      child: aperta.icona!,
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  Expanded(
+                    child: Text(
+                      aperta.testo,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(color: colore),
                     ),
                   ),
-              ],
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(children: [
-                  if (aperta.icona != null) ...[IconTheme.merge(data: IconThemeData(color: colore), child: aperta.icona!), const SizedBox(width: 12)],
-                  Expanded(
-                    child: Text(aperta.testo,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(color: colore)),
-                  ),
                   Icon(Icons.arrow_drop_down, color: colore),
-                ]),
+                ],
               ),
             ),
-          );
-        },
+          ),
+        ),
       );
+    },
+  );
 }
 
 /// Icona di cancellazione: rossa in tutta l'app, grigia (dal pulsante) se non è attiva.

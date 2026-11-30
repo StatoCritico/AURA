@@ -97,32 +97,37 @@ class _ContrattiPageState extends State<ContrattiPage> {
   }
 }
 
-/// Scheda "Contratti" con le sottovoci, ciascuna già filtrata per famiglia.
+/// Scheda "Contratti" con le sottovoci, ciascuna già filtrata per famiglia. Le sottovoci stanno
+/// a sinistra nella riga unica di ogni elenco ([BarraSecondaria]), con i filtri e Elenco/Scheda.
 class _Contratti extends StatelessWidget {
   const _Contratti({required this.riferimenti, required this.solaLettura});
 
   final Map<String, dynamic> riferimenti;
   final bool solaLettura;
 
+  static const _sottovoci = [
+    ('Affidamenti', Icons.assignment_turned_in_outlined, 'affidamento', 'categoria'),
+    ('Accordi quadro', Icons.account_tree_outlined, 'accordo_quadro', null),
+    ('Contratti applicativi', Icons.subdirectory_arrow_right, 'contratto_applicativo', null),
+    ('Servizi professionali', Icons.engineering_outlined, 'servizio_professionale', 'categoria'),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final sottovoci = [
-      ('Affidamenti', Icons.assignment_turned_in_outlined,
-          ElencoContratti(riferimenti: riferimenti, macro: 'affidamento', filtroRapido: 'categoria', solaLettura: solaLettura)),
-      ('Accordi quadro', Icons.account_tree_outlined,
-          ElencoContratti(riferimenti: riferimenti, macro: 'accordo_quadro', solaLettura: solaLettura)),
-      ('Contratti applicativi', Icons.subdirectory_arrow_right,
-          ElencoContratti(riferimenti: riferimenti, macro: 'contratto_applicativo', solaLettura: solaLettura)),
-      ('Servizi professionali', Icons.engineering_outlined,
-          ElencoContratti(riferimenti: riferimenti, macro: 'servizio_professionale', filtroRapido: 'categoria', solaLettura: solaLettura)),
-    ];
+    final schede = [for (final s in _sottovoci) Scheda(Icon(s.$2), s.$1)];
     return DefaultTabController(
-      length: sottovoci.length,
-      child: Column(children: [
-        BarraSchede(schede: [for (final s in sottovoci) Scheda(Icon(s.$2), s.$1)]),
-        Expanded(
-          child: TabBarView(physics: const NeverScrollableScrollPhysics(), children: [for (final s in sottovoci) s.$3]),
-        ),
+      length: _sottovoci.length,
+      // la riga con le sottovoci è dentro ogni pagina: il cambio è immediato, senza scorrimento
+      animationDuration: Duration.zero,
+      child: TabBarView(physics: const NeverScrollableScrollPhysics(), children: [
+        for (final s in _sottovoci)
+          ElencoContratti(
+            riferimenti: riferimenti,
+            macro: s.$3,
+            filtroRapido: s.$4,
+            solaLettura: solaLettura,
+            schede: schede,
+          ),
       ]),
     );
   }

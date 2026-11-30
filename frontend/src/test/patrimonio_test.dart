@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
+import 'package:trina_grid/trina_grid.dart';
 
 /// Patrimonio: voci del menu, griglia con tutte le colonne, doppio clic → scheda singola,
 /// navigazione interna ("Vai a scheda…" / catasto della sede) con il filtro già scelto, sottomenu
@@ -36,7 +37,8 @@ void main() {
   };
 
   Future<void> apri(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1600, 1200);
+    // il carattere dei test (Ahem) è circa il doppio di Roboto: serve una finestra larga per i nomi delle voci
+    tester.view.physicalSize = const Size(2000, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     chiamate = [];
@@ -124,6 +126,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(chiamate.any((c) => c.contains('/patrimonio/sedi?') && c.contains('f.da_reddito=1')), isTrue,
         reason: '$chiamate');
+  });
+
+  testWidgets('Vai a scheda: con una riga selezionata apre direttamente la sua scheda', (tester) async {
+    await apri(tester);
+    await tester.tap(find.text('Ambiti'));
+    await tester.pumpAndSettle();
+    // barre di scorrimento della griglia sempre visibili
+    final griglia = tester.widget<TrinaGrid>(find.byType(TrinaGrid));
+    expect(griglia.configuration.scrollbar.isAlwaysShown, isTrue);
+    expect(griglia.configuration.scrollbar.showTrack, isTrue);
+    // senza selezione chiede quale
+    expect(find.text('Vai a scheda…'), findsOneWidget);
+    await tester.tap(find.text('Ravenna').first);
+    await tester.pump(const Duration(milliseconds: 400)); // il clic singolo attende il doppio clic
+    await tester.pumpAndSettle();
+    expect(find.text('Vai a scheda'), findsOneWidget);
+    await tester.tap(find.text('Vai a scheda'));
+    await tester.pumpAndSettle();
+    expect(chiamate.contains('GET /api/v1/patrimonio/ambiti/1'), isTrue, reason: '$chiamate');
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   test('sottopagina di una sede', () {
