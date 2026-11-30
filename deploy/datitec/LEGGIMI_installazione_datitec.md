@@ -71,11 +71,11 @@ for u in https://github.com https://pypi.org/simple/ https://registry-1.docker.i
 ```
 **Esito giusto:** tre codici diversi da `000` (per Docker Hub di solito `401`).
 
-**B.6 Relay di posta da datitec** (AURA manda gli avvisi con `smtp.auslromagna.it`, porta 465, SSL, senza autenticazione)
+**B.6 Relay di posta da datitec** (AURA manda gli avvisi con `smtp.auslromagna.it`, porta 465, SSL, **con autenticazione** della casella `aura@auslromagna.it`: senza, il relay risponde `554 5.7.1 Access denied`, provato il 30/11 da datitec e app-ai)
 ```bash
 echo QUIT | timeout 10 openssl s_client -connect smtp.auslromagna.it:465 -brief 2>&1 | grep -E "CONNECTION|Verification|220|error" | head -5
 ```
-**Esito giusto:** `CONNECTION ESTABLISHED`, `Verification: OK` e una riga `220 ...` del server di posta. Se la connessione non si apre, il relay non è ancora raggiungibile da datitec (punto 3 della mail all'IT); se `Verification` non è OK, mandami le righe (il certificato del relay deve essere riconosciuto dai contenitori di AURA).
+**Esito giusto:** `CONNECTION ESTABLISHED`, `Verification: OK` e una riga `220 ...` del server di posta. Se la connessione non si apre, il relay non è ancora raggiungibile da datitec (punto 3 della mail all'IT); se `Verification` non è OK, mandami le righe (il certificato del relay deve essere riconosciuto dai contenitori di AURA). Esito del 30/11: connessione e certificato OK, invio con autenticazione riuscito.
 
 ---
 
@@ -212,7 +212,7 @@ sudo docker compose exec api python enti.py elenco
    - **H.2 Contratti:** compaiono i contratti (affidamenti, servizi professionali; accordi quadro e applicativi se la v9 e l'inserimento degli AQ sono stati fatti); aprendone uno, il codice degli appalti (es. `D36C`) è quello della tabella di NocoBase.
    - **H.3 Atti → Fasi:** **39** fasi, con `10_AccessoAtti` e `46_Subaffidamenti`.
    - **H.4 Assistente:** una domanda qualsiasi («Che cos'è il RUP?»): risponde Mistral (dopo 10-30 secondi).
-   - **H.5 Posta in uscita** (solo se B.6 è riuscita): Amministrazione → Posta in uscita: server `smtp.auslromagna.it`, porta `465`, sicurezza **SSL/TLS**, utente e password **vuoti**, mittente `AURA – Ufficio tecnico <aura@auslromagna.it>`; Salva, poi «Invia un'email di prova» (vuoto = al tuo indirizzo). Senza questa configurazione AURA non manda email e non prepara avvisi.
+   - **H.5 Posta in uscita** (solo se B.6 è riuscita): Amministrazione → Posta in uscita: server `smtp.auslromagna.it`, porta `465`, sicurezza **SSL/TLS**, utente **`aura@auslromagna.it`** e la sua password (scritta solo lì: AURA la salva cifrata e non la mostra più; dopo il cambio della password provvisoria con Morigi, va riscritta anche qui), mittente `AURA – Ufficio tecnico <aura@auslromagna.it>`; Salva, poi «Invia un'email di prova» (vuoto = al tuo indirizzo). Senza questa configurazione AURA non manda email e non prepara avvisi.
 
 **Esito giusto:** le prove come descritto. Mandami cosa vedi (anche schermate) e gli eventuali messaggi di errore.
 
