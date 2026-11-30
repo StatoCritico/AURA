@@ -167,17 +167,19 @@ class FiltroRupApi(unittest.TestCase):
         self.assertTrue(f["bloccato"])
         self.assertEqual(f["rup"]["email"], PAOLO)
         self.assertEqual([r["email"] for r in f["elenco"]], [PAOLO])  # niente altri RUP tra cui scegliere
-        attesi = self._di(("tecnico", "1"), ("energia", "1"), ("paolo", "4"), ("paolo", "5"))
+        # solo i contratti di cui è RUP oggi: il suo atto sul contratto 5 (di un altro RUP) non lo vede
+        attesi = self._di(("tecnico", "1"), ("energia", "1"), ("paolo", "4"))
         self.assertEqual(self._ids(c), attesi)
         # cambiare il parametro non mostra gli atti di altri RUP
         self.assertEqual(self._ids(c, f"?rup={LUCA}"), attesi)
         self.assertEqual(self._ids(c, "?rup=tutti"), attesi)
-        self.assertEqual(self._ids(c, "?contratto_id=5"), self._di(("paolo", "5")))  # solo il proprio
-        # gli atti dei suoi contratti si aprono, quelli degli altri RUP no (e non si eliminano)
+        self.assertEqual(self._ids(c, "?contratto_id=5"), set())
+        # gli atti dei suoi contratti si aprono e (fuori dalle fasi 00-20) si eliminano; quelli degli altri RUP no
         self._ok(c.get(f"/api/v1/bozze/{self.atti[('tecnico', '1')]}"))
         self._ok(c.get(f"/api/v1/bozze/{self.atti[('tecnico', '5')]}"), 404)
         self._ok(c.get(f"/api/v1/bozze/{self.atti[('tecnico', None)]}"), 404)
-        self._ok(c.delete(f"/api/v1/bozze/{self.atti[('energia', '1')]}"), 404)
+        self._ok(c.delete(f"/api/v1/bozze/{self.atti[('tecnico', '5')]}"), 404)
+        self._ok(c.delete(f"/api/v1/bozze/{self.atti[('energia', '1')]}"), 204)
 
     def test_rup_per_username(self):
         c = self._client("luca.soprani")  # gruppo Tecnici, ma è RUP nella tabella
@@ -205,6 +207,30 @@ class FiltroRupApi(unittest.TestCase):
         self.assertEqual(self._ids(c, "?rup=tutti"), propri)
         self.assertEqual(self._ids(c, f"?rup={PAOLO}"), self._di(("tecnico", "1")))  # restringe, non allarga
         self._ok(c.get(f"/api/v1/bozze/{self.atti[('paolo', '4')]}"), 404)
+
+    # --- eliminazione (decisione del 30/11/2026) ---
+
+    def test_eliminazione_per_gruppo_di_fasi(self):
+        """Admin tutto; Amministrativi solo fasi 00-20 di qualunque contratto; RUP i suoi tranne
+        le fasi 00-20; gli altri gruppi i propri."""
+        fasi = {f["codice"]: f["id"] for f in self._ok(self._client("tecnico").get("/api/v1/fasi"))}
+        t = self._client("tecnico")
+        modello = next(m for m in t.get("/api/v1/modelli").get_json() if m["codice"] == "AURA_DD_AFFIDAMENTO_DIRETTO_LAVORI")
+
+        def atto(contratto, fase):
+            r = t.post("/api/v1/bozze", json={"modello_id": modello["id"], "contratto_id": contratto, "fase_id": fasi[fase]})
+            return self._ok(r, 201)["id"]
+
+        amm, ese = atto("1", "09"), atto("1", "43")  # contratto 1: RUP Paolo
+        p, a = self._client("paolo"), self._client("amministrativo")
+        elenco = {b["id"]: b["eliminabile"] for b in self._ok(p.get("/api/v1/bozze"))}
+        self.assertEqual((elenco[amm], elenco[ese]), (False, True))
+        self._ok(p.delete(f"/api/v1/bozze/{amm}"), 404)
+        self._ok(a.delete(f"/api/v1/bozze/{ese}"), 404)
+        self._ok(a.delete(f"/api/v1/bozze/{amm}"), 204)  # amministrativo: fase 09 di un contratto non suo
+        self._ok(p.delete(f"/api/v1/bozze/{ese}"), 204)  # RUP: fase 43 del suo contratto
+        x = atto("5", "09")
+        self._ok(self._client("admin").delete(f"/api/v1/bozze/{x}"), 204)
 
     # --- gruppi delle fasi ---
 

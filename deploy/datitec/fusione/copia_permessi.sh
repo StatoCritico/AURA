@@ -6,6 +6,7 @@
 #   CONFERMA=1 bash copia_permessi.sh # li applica
 set -euo pipefail
 CONT=${CONT:-nocobase-mysql-1}
+cd "$HOME"  # il file dei GRANT si scrive nella cartella personale (/srv/aura è di root)
 q() { sudo docker exec -i "$CONT" sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -B' 2>/dev/null; }
 
 : > permessi_aura.sql
@@ -14,7 +15,7 @@ echo "SELECT CONCAT('''',user,'''@''',host,'''') FROM mysql.user WHERE user NOT 
   echo "SHOW GRANTS FOR $u;" | q | grep -F '`nocobase`' | grep -v '^GRANT USAGE' \
     | sed 's/`nocobase`/`aura`/; s/$/;/' >> permessi_aura.sql || true
 done
-echo "== GRANT da dare su aura ($(wc -l < permessi_aura.sql)):"; cat permessi_aura.sql
+echo "== GRANT da dare su aura ($(wc -l < permessi_aura.sql), in $HOME/permessi_aura.sql):"; cat permessi_aura.sql
 if [[ "${CONFERMA:-0}" == 1 && -s permessi_aura.sql ]]; then
   q < permessi_aura.sql && echo "== applicati"
 fi

@@ -1,9 +1,11 @@
 """Modulo Redazione: bozze personali di atti, compilate secondo un modello a 4 fasi.
 
 Chi vede quali bozze lo decide l'ambito di "I miei atti" (common/atti_aura.ambito_atti, AURA):
-Admin e Amministrativi tutte quelle dell'ente, un RUP le proprie e quelle dei contratti di cui è
-RUP, gli altri solo le proprie (come in atti-pa); le aprono e le modificano allo stesso modo,
-le elimina solo l'autore o l'amministratore. La bozza conserva le risposte alle domande, i
+Admin e Amministrativi tutte quelle dell'ente, un RUP quelle dei contratti di cui è RUP oggi (se
+il RUP cambia, le vede il nuovo e non più il vecchio) più le proprie senza contratto, gli altri
+solo le proprie (come in atti-pa); le aprono e le modificano allo stesso modo. Chi elimina:
+common/atti_aura.puo_eliminare (Admin tutto; Amministrativi le fasi 00-20; RUP i suoi tranne
+le fasi 00-20; gli altri le proprie). La bozza conserva le risposte alle domande, i
 valori dei campi e le personalizzazioni (capoversi facoltativi tolti o aggiunti, testi
 riscritti); il testo dell'atto è composto dal modello a ogni salvataggio.
 """
@@ -24,7 +26,7 @@ from common.odt import segnaposto_non_compilati
 from common.verifica import verifica_riferimenti
 from flask import Blueprint
 from pydantic import BaseModel, Field
-from sqlalchemy import DateTime, func, or_, select
+from sqlalchemy import and_, DateTime, func, or_, select
 
 from composizione import (
     aggiorna_bozza,
@@ -142,16 +144,32 @@ async def _bozza_propria(sessione, bozza_id: str, *, elimina: bool = False) -> B
 
 async def _accessibile(sessione, bozza: Bozza, *, elimina: bool = False) -> bool:
     u = utente()
-    if bozza.owner_id == u.id:
-        return True
-    if elimina:
-        return u.ha_ruolo(Ruolo.ADMIN)
     ambito = await aa.ambito_atti(sessione, db_nocobase_ente(), u)
-    if ambito.modalita == aa.AMBITO_TUTTI:
-        return True
+    autore = bozza.owner_id == u.id
+    del_rup = False
     if ambito.modalita == aa.AMBITO_RUP and bozza.contratto_id:
-        return bozza.contratto_id in await aa.contratti_del_rup(db_nocobase_ente(), ambito.rup_email)
-    return False
+        del_rup = bozza.contratto_id in await aa.contratti_del_rup(db_nocobase_ente(), ambito.rup_email)
+    if ambito.modalita == aa.AMBITO_TUTTI:
+        visibile = True
+    elif ambito.modalita == aa.AMBITO_RUP and ambito.rup_email:
+        # i contratti di cui è RUP oggi, più i propri atti senza contratto
+        visibile = del_rup or (autore and not bozza.contratto_id)
+    else:
+        visibile = autore
+    if not visibile:
+        return False
+    if elimina:
+        return aa.puo_eliminare(ambito, autore=autore, del_rup=del_rup, gruppo=await _gruppo_fase(sessione, bozza))
+    return True
+
+
+async def _gruppo_fase(sessione, bozza: Bozza) -> str | None:
+    if not bozza.fase_id:
+        return None
+    from common.models import Fase
+
+    fase = await sessione.get(Fase, bozza.fase_id)
+    return aa.gruppo_fase(fase.codice) if fase else None
 
 
 def _profilo(bozza: Bozza) -> User | None:
@@ -227,10 +245,15 @@ async def elenco():
     # AURA: ambito di chi guarda; il filtro per RUP lo restringe, mai lo allarga
     rup = (filtro.rup or "").strip()
     rup = None if rup.lower() in ("", "tutti") else rup
-    if ambito.modalita == aa.AMBITO_RUP:
-        # i propri atti e quelli dei suoi contratti; il parametro `rup` non conta
-        del_rup = sorted(await aa.contratti_del_rup(dbn, ambito.rup_email))
-        query = query.where(or_(Bozza.owner_id == utente().id, Bozza.contratto_id.in_(del_rup)))
+    del_rup_ids: set[str] = set()
+    if ambito.modalita == aa.AMBITO_RUP and ambito.rup_email:
+        # i contratti di cui è RUP oggi più i propri atti senza contratto; il parametro `rup` non conta
+        del_rup_ids = await aa.contratti_del_rup(dbn, ambito.rup_email)
+        query = query.where(or_(Bozza.contratto_id.in_(sorted(del_rup_ids)),
+                                and_(Bozza.owner_id == utente().id, Bozza.contratto_id.is_(None))))
+    elif ambito.modalita == aa.AMBITO_RUP:
+        # RUP non trovato nella tabella: solo i propri
+        query = query.where(Bozza.owner_id == utente().id)
     else:
         if ambito.modalita != aa.AMBITO_TUTTI:
             query = query.where(Bozza.owner_id == utente().id)
@@ -244,7 +267,15 @@ async def elenco():
         query = query.where(Bozza.contratto_id == filtro.contratto_id)
     bozze = list((await sessione.scalars(query)).unique().all())
     ctx = await _contesto(sessione, bozze)
-    return [_sintesi(b, ctx) for b in bozze]
+    out = []
+    for b in bozze:
+        v = _sintesi(b, ctx)
+        fase = ctx["fasi"].get(b.fase_id) if b.fase_id else None
+        v["eliminabile"] = aa.puo_eliminare(ambito, autore=b.owner_id == utente().id,
+                                            del_rup=b.contratto_id in del_rup_ids,
+                                            gruppo=aa.gruppo_fase(fase.codice) if fase else None)
+        out.append(v)
+    return out
 
 
 async def _colloca(sessione, bozza: Bozza, dati: BozzaNuova | Collocazione, giorno: date) -> None:

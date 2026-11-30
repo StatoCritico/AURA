@@ -171,7 +171,8 @@ class _BozzePageState extends State<BozzePage> {
   }
 
   /// Si può eliminare: i propri atti, o tutti per l'amministratore.
-  bool _eliminabile(Map<String, dynamic> b) => b['proprio'] != false || _configRup?['elimina_altrui'] == true;
+  bool _eliminabile(Map<String, dynamic> b) =>
+      (b['eliminabile'] as bool?) ?? (b['proprio'] != false || _configRup?['elimina_altrui'] == true);
 
   @override
   Widget build(BuildContext context) {

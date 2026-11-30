@@ -635,6 +635,27 @@ async def ambito_atti(db: AsyncSession, dbn: AsyncSession | None, user) -> Ambit
     return AmbitoAtti(AMBITO_PROPRI, codice, rup=scelta)
 
 
+GRUPPO_FASI_AMMINISTRATIVE = "amministrazione"  # fasi 00-20
+
+
+def puo_eliminare(ambito: AmbitoAtti, *, autore: bool, del_rup: bool, gruppo: str | None) -> bool:
+    """Chi elimina un atto (decisione dell'utente del 30/11/2026):
+    - Admin: tutti gli atti;
+    - Amministrativi: solo gli atti delle fasi 00-20 (Amministrazione), di qualunque contratto;
+    - RUP: gli atti dei contratti di cui è RUP oggi (e i propri senza contratto), tranne quelli
+      delle fasi 00-20;
+    - gli altri gruppi: i propri atti (come in atti-pa).
+    `gruppo` è il gruppo di primo livello della fase dell'atto (gruppo_fase), None se senza fase."""
+    amministrativa = gruppo == GRUPPO_FASI_AMMINISTRATIVE
+    if ambito.admin:
+        return True
+    if ambito.modalita == AMBITO_TUTTI:
+        return amministrativa
+    if ambito.modalita == AMBITO_RUP:
+        return (del_rup or autore) and not amministrativa
+    return autore
+
+
 async def contratti_del_rup(dbn: AsyncSession | None, email: str | None) -> set[str]:
     """Id (stringa, come Bozza.contratto_id) dei contratti di NocoBase con quel RUP, anche chiusi."""
     if dbn is None or not email or not await _colonne(dbn, "contratti"):
