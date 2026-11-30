@@ -1,3 +1,5 @@
+> **30/11/2026:** il server MCP di AURA (`mcp-normattiva/`) è stato **tolto**: resta solo normattiva-mcp di adellorto (Archivi → Server MCP), più completo (atto intero, elenco degli articoli, ricerca con filtri, modifiche fino a 12 mesi). URN e citazioni restano nella libreria `common/normattiva`.
+
 # AURA – pacchetti esterni e Archivi (agente "pacchetti", ramo `aura/pacchetti`)
 
 Data: 29/11/2026. Confronto pa-common / Pseudomania in [aura_pa_common.md](aura_pa_common.md).

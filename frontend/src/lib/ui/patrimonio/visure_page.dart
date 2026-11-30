@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../crediti.dart';
 import 'api_patrimonio.dart';
 
 /// Voce "Visure": tre schede con il loro percorso guidato. "Scarica aggiornate" e "Scarica
@@ -29,6 +30,7 @@ class VisurePatrimonio extends StatelessWidget {
               _Allinea(),
             ]),
           ),
+          CreditiPagina(['visura-api']),
         ]),
       );
 }

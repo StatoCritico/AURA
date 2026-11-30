@@ -44,9 +44,17 @@ menu utente → Informazioni e licenza, con il link al progetto originale. Compo
 | [supercorp-ai/supergateway](https://github.com/supercorp-ai/supergateway) 4.3.1 | MIT | espone in HTTP il server MCP stdio di normattiva-mcp |
 | [zornade/zornade-mcp](https://github.com/zornade/zornade-mcp) | MIT | server MCP dei dati catastali e territoriali (servizio di Zornade, con chiave) |
 | [SimonBerg255/anac-mcp](https://github.com/SimonBerg255/anac-mcp) | non dichiarata | server MCP dei contratti pubblici ANAC: solo indirizzo configurabile, non incluso finché manca una licenza |
+| [Normattiva](https://www.normattiva.it) (IPZS) | CC BY 4.0 | testi delle norme (API OpenData) |
+| [Open data ANAC](https://dati.anticorruzione.it) | CC BY 4.0 | banca dati nazionale dei contratti pubblici |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL | sfondo della mappa |
+| [fleaflet/flutter_map](https://github.com/fleaflet/flutter_map) | BSD-3-Clause | mappa del patrimonio |
 
 I server MCP si configurano in **Archivi → Server MCP** (una sottoscheda per server: indirizzo, chiave cifrata,
-prova della connessione con l'elenco degli strumenti).
+prova della connessione con l'elenco degli strumenti). Il server MCP Normattiva è **normattiva-mcp** (il server
+scritto per AURA è stato tolto il 30/11/2026: URN e citazioni restano nella libreria interna `common/normattiva`).
+
+Ogni componente o fonte esterna è registrato in `frontend/src/lib/ui/crediti.dart` e citato in fondo alla pagina che
+lo usa (`CreditiPagina`) e in menu utente → Informazioni: chi aggiunge un componente aggiunge anche la voce.
 
 ---
 

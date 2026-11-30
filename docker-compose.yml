@@ -188,17 +188,6 @@ services:
       retries: 3
       start_period: 120s
 
-  # Server MCP Normattiva di AURA (facoltativo, mcp-normattiva/): Streamable HTTP su /mcp.
-  #   docker compose --profile mcp up -d mcp-normattiva
-  # Porta solo su localhost dell'host, senza autenticazione: non esporla fuori dalla rete interna
-  mcp-normattiva:
-    container_name: aura-mcp-normattiva
-    build: { context: ., dockerfile: mcp-normattiva/Dockerfile }
-    profiles: [mcp]
-    ports: ["127.0.0.1:8010:8010"]
-    environment:
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
-
   # Server MCP normattiva-mcp (adellorto, MIT; Archivi → Server MCP → Normattiva): nessuna porta
   # sull'host, lo raggiungono API e worker sulla rete interna (http://mcp-normattiva-adellorto:8000/mcp)
   #   docker compose --profile mcp up -d mcp-normattiva-adellorto

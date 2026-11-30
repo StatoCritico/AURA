@@ -39,7 +39,7 @@ jobs:
           done
           pip install aiosqlite==0.22.1  # database dei test
       - name: Sintassi di tutti i componenti
-        run: python -m compileall -q common api/src converter/src normattiva-sync/src worker/src mcp-normattiva/src deploy
+        run: python -m compileall -q common api/src converter/src normattiva-sync/src worker/src deploy
       - name: Schema del database su MySQL 8
         run: |
           for f in deploy/k8s/sql/0*.sql; do
@@ -61,11 +61,6 @@ jobs:
         run: |
           python test_trasparenza_worker.py
           python test_archivi_worker.py
-      - name: Test del server MCP Normattiva
-        working-directory: mcp-normattiva/tests
-        run: |
-          pip install -r ../requirements.txt
-          python test_mcp_normattiva.py
       - name: Test del converter (pa-common)
         working-directory: converter/tests
         run: python test_converter.py

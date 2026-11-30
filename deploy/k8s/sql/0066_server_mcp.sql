@@ -25,11 +25,6 @@ CREATE TABLE IF NOT EXISTS server_mcp (
 
 INSERT IGNORE INTO server_mcp (id, codice, nome, descrizione, url, url_alternativo, intestazione, predefinito,
                                sorgente, licenza, note) VALUES
-(UUID(), 'normattiva-aura', 'Normattiva (server di AURA)',
- 'Norme vigenti dalle API OpenData di Normattiva, con lo stesso client della libreria normativa di AURA.',
- 'http://mcp-normattiva:8010/mcp', NULL, NULL, TRUE,
- 'https://github.com/StatoCritico/AURA/tree/v1/mcp-normattiva', 'AGPL-3.0-or-later',
- 'Contenitore mcp-normattiva (docker compose --profile mcp).'),
 (UUID(), 'normattiva', 'Normattiva (normattiva-mcp)',
  'Ricerca atti, lettura di articoli e atti interi, atti modificati di recente (API OpenData di Normattiva, nessuna chiave).',
  'http://mcp-normattiva-adellorto:8000/mcp', 'https://normattiva-mcp.adellorto.com/api/mcp', NULL, TRUE,
