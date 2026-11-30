@@ -83,6 +83,7 @@ echo QUIT | timeout 10 openssl s_client -connect smtp.auslromagna.it:465 -brief 
 
 ```bash
 sudo git clone --branch v1 https://github.com/StatoCritico/AURA /srv/aura
+git config --global --add safe.directory /srv/aura   # la cartella è di root: git la legge anche col tuo utente
 cd /srv/aura && git log --oneline -1 && ls deploy/datitec
 ls deploy/k8s/sql/0*.sql | wc -l
 ```
