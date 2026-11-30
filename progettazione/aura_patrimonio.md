@@ -104,15 +104,33 @@ modo tollerante; finché manca basta l'utente autenticato (TODO). Dati sempre fi
 
 ## Mappa
 
-Portata da EuGEnio (fase5-sito: `patrimonio.html` per l'uso, `strati_gl.js` e
-`fase10-edifici3d/ortofoto/strati/catasto.toml` per le particelle) in **Flutter con flutter_map**,
-non come iframe: la pagina di EuGEnio dipende dalla sua API pubblica (Turnstile, geocodifica
-Zornade, mappa 3D SVG) e non dalle sedi del nostro DB. Le tessere passano dall'API
-(`common/patrimonio/mappa.py`) perché la CSP dell'app ha `connect-src 'self'` e il WMS catastale
-non ha CORS né EPSG:3857 (riquadro chiesto in EPSG:4258 lat,lon; sotto il pixel dallo zoom 16,
-EuGEnio invece riproietta riga per riga e ricolora le linee). Fonti cambiabili con
-`PATRIMONIO_TESSERE_MAPPA`, `PATRIMONIO_ORTOFOTO_WMS`, `PATRIMONIO_ORTOFOTO_LIVELLO`,
-`PATRIMONIO_CATASTO_WMS`.
+Dal 01/12/2026 la mappa è la pagina della mappa di EuGEnio (pagina «Modelli 3D»: `ortofoto.js`,
+`edificio3d.js`, `confini_gl.js`; stesso autore, AGPL-3.0) portata come **pagina web statica**
+`frontend/src/web/mappa3d/` (MapLibre GL 5.24 e PMTiles 4.4 inclusi, niente CDN), mostrata dalla
+pagina Flutter `mappa_page.dart` in un iframe della stessa origine (`vista_mappa_web.dart`, come
+l'editor della trasparenza) con una CSP propria (location `/mappa3d/` di `frontend/nginx.conf` e
+`nginx-locale.conf`). Flutter tiene comandi (ambito, Romagna, inquadra, 2D/3D), livelli, riepilogo
+delle coordinate e crediti, chiede `/mappa/config` e `/mappa/sedi` e li passa alla mappa con
+postMessage; la mappa rimanda lo stato (zoom, modo, avvisi sulle tessere) e il clic su una sede
+(scheda sintetica). Protocollo in `web/mappa3d/aura_mappa.js`.
+
+- Ortofoto: AGEA 2022-2024 RGB del Geoportale AGEA (tutta Italia, CC BY 4.0, note legali
+  verificate il 01/12/2026), tessere già pronte chieste dal browser (CORS aperto), un livello per
+  anno con il più recente sopra (dove un anno non ha volato la tessera è trasparente); zoom 6–18,
+  oltre si ingrandisce. Prima (fino al 30/11/2026) WMS della Regione Emilia-Romagna, nero fuori
+  regione.
+- 3D: corpi estrusi dagli archivi PMTiles di EuGEnio (`https://eugenio.statocritico.it/edifici3d/
+  archivi.json`, CORS aperto; DBTR dei comuni dove ci sono, in Romagna Cesena, Forlì, Ravenna,
+  Rimini, Riccione, Faenza, Lugo…), viste e tastiera di EuGEnio; terreno piatto (le tessere del
+  terreno e il ripiego OSM di EuGEnio non hanno CORS o chiedono la verifica anti-robot).
+- Ripiego: se le tessere non arrivano al browser la mappa passa al proxy dell'API
+  (`/mappa/tessere/<fonte>/<z>/<x>/<y>.png?anno=`), poi chiede `/mappa/prova-tessere` e lo scrive.
+  Il catasto (WMS AdE, né CORS né EPSG:3857) passa sempre dal proxy.
+
+Variabili: `PATRIMONIO_TESSERE_MAPPA`, `PATRIMONIO_ORTOFOTO_TESSERE` (con `{anno}`),
+`PATRIMONIO_ORTOFOTO_ANNI`, `PATRIMONIO_ORTOFOTO_ATTRIBUZIONE`, `PATRIMONIO_CATASTO_WMS`,
+`PATRIMONIO_EDIFICI3D`, `PATRIMONIO_TESSERE_DAL_BROWSER` (descritte in `common/patrimonio/mappa.py`).
+Cambiando i domini delle fonti va cambiata anche la CSP della location `/mappa3d/`.
 
 ## Visure
 

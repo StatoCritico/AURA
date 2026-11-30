@@ -33,3 +33,8 @@ Questa è una VERSIONE MODIFICATA di "atti-pa – Francesco Bertozzi" (fork del 
 versione originale dell'autore. Le modifiche (menu e voci per l'Ufficio tecnico, formati
 Office, installazione con MySQL esterno e le altre descritte nel README) sono distribuite con
 la stessa licenza GNU AGPL v3 o successiva e con i termini aggiuntivi sopra riportati.
+
+Codice di EuGEnio incluso: «EuGEnio © 2026 Paolo Bianco – Stato Critico –
+https://eugenio.statocritico.it» (AGPL-3.0 con i termini aggiuntivi di EuGEnio,
+https://github.com/statocritico/eugenio). In AURA: la mappa del Patrimonio
+(frontend/src/web/mappa3d, ripresa dalla pagina «Modelli 3D») e le altre parti indicate nei file.

@@ -1,0 +1,32 @@
+/* Mappa del Patrimonio di AURA (web/mappa3d). Variabili e classi riprese da EuGEnio (fase5-sito/sito/stile.css e
+   README_stile.md: --carta, --inchiostro, --primario, .avviso-mappa, .mappa3d-comandi), tema chiaro di Corallo;
+   l'app passa il tema scuro (data-theme="dark"). */
+:root {
+  --carta: #f7f6f8; --foglio: #ffffff; --rialzo: #efedf1; --bordo: #847c8e; --linea: #e1dde6;
+  --inchiostro: #1c1820; --tenue: #5f5868; --primario: #c43c12; --r: 6px;
+  font: 13px/1.35 Roboto, "Segoe UI", system-ui, sans-serif; color: var(--inchiostro);
+}
+:root[data-theme="dark"] {
+  --carta: #19171c; --foglio: #221f26; --rialzo: #2c2831; --bordo: #8a8294; --linea: #37323d;
+  --inchiostro: #f3eff4; --tenue: #b3abbb; --primario: #ff7a50;
+}
+html, body { height: 100%; margin: 0; background: var(--carta); }
+.pagina { position: relative; display: flex; flex-direction: column; height: 100%; }
+.mappa { position: relative; flex: 1 1 auto; min-height: 0; }
+.attribuzione { margin: 0; padding: 3px 8px; font-size: 11px; color: var(--tenue); background: var(--carta);
+  border-top: 1px solid var(--linea); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.attribuzione:hover { white-space: normal; }
+.avviso-mappa { position: absolute; z-index: 3; left: 10px; top: 10px; max-width: min(70%, 460px); padding: .35rem .6rem;
+  background: var(--foglio); color: var(--inchiostro); border: 1px solid var(--bordo); border-radius: var(--r);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+.avviso-mappa[hidden], .mappa3d-comandi[hidden] { display: none; }
+.mappa3d-comandi { position: absolute; z-index: 3; left: 10px; bottom: 36px; display: flex; flex-wrap: wrap; gap: 6px 12px;
+  align-items: center; max-width: calc(100% - 80px); padding: 6px 8px; background: var(--foglio);
+  border: 1px solid var(--bordo); border-radius: var(--r); box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+.mappa3d-gruppo { display: inline-flex; align-items: center; gap: 3px; }
+.mappa3d-nome { font-weight: 600; font-size: 11px; letter-spacing: .04em; color: var(--tenue); margin-right: .2rem; }
+.mappa3d-comandi button { min-width: 32px; height: 32px; padding: 0 .55rem; border: 1px solid var(--bordo); border-radius: var(--r);
+  background: var(--foglio); color: var(--inchiostro); font: inherit; cursor: pointer; }
+.mappa3d-comandi button:hover { background: var(--rialzo); border-color: var(--inchiostro); }
+.mappa3d-comandi button:focus-visible { outline: 3px solid var(--primario); outline-offset: 1px; }
+.popup-sede .maplibregl-popup-content { padding: 6px 9px; font-size: 12px; color: #1c1820; }

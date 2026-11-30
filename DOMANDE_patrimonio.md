@@ -63,8 +63,9 @@
   (`common/patrimonio/lettore_visure/`, AGPL-3.0): «EuGEnio © 2026 Paolo Bianco – Stato Critico –
   https://eugenio.statocritico.it».
 - Variabili d'ambiente nuove (API): `VISURA_API_URL`, `VISURA_API_STORICHE`, `PATRIMONIO_CF_ENTE`,
-  `AURA_CATASTO_DIR`, `PATRIMONIO_TESSERE_MAPPA(_ATTRIBUZIONE)`, `PATRIMONIO_ORTOFOTO_WMS`,
-  `PATRIMONIO_ORTOFOTO_LIVELLO`, `PATRIMONIO_ORTOFOTO_ATTRIBUZIONE`, `PATRIMONIO_CATASTO_WMS`
+  `AURA_CATASTO_DIR`, `PATRIMONIO_TESSERE_MAPPA(_ATTRIBUZIONE)`, `PATRIMONIO_ORTOFOTO_TESSERE`,
+  `PATRIMONIO_ORTOFOTO_ANNI`, `PATRIMONIO_ORTOFOTO_ATTRIBUZIONE`, `PATRIMONIO_CATASTO_WMS`, `PATRIMONIO_EDIFICI3D`
+  (dal 01/12/2026 ortofoto AGEA al posto del WMS della Regione)
   (da aggiungere a ConfigMap/compose). L'API deve poter uscire verso i server di tessere/WMS.
 - Il frontend è stato provato con Flutter 3.50 (scaricato nel container): con 3.38 verificare
   che `trina_grid 2.4` (dipende da `shadcn_ui`) risolva le dipendenze.

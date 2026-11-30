@@ -47,24 +47,52 @@ class Mappa(unittest.TestCase):
 
     def test_fonti_dal_browser_e_csp(self):
         with mock.patch.dict(os.environ, {}, clear=False):
-            os.environ.pop("PATRIMONIO_TESSERE_DAL_BROWSER", None)
+            for k in ("PATRIMONIO_TESSERE_DAL_BROWSER", "PATRIMONIO_ORTOFOTO_TESSERE", "PATRIMONIO_ORTOFOTO_ANNI",
+                      "PATRIMONIO_EDIFICI3D"):  # fmt: skip
+                os.environ.pop(k, None)
             f = {x.id: x.pubblica() for x in mappa.fonti().values()}
             self.assertIn("diretta", f["mappa"])
-            self.assertEqual(f["ortofoto"]["diretta"]["formato"], "image/jpeg")
+            # ortofoto AGEA 2022-2024 (tutta Italia): tessere già pronte, un anno per strato
+            self.assertEqual(f["ortofoto"]["anni"], [2024, 2023, 2022])
+            self.assertTrue(f["ortofoto"]["diretta"]["url"].startswith("https://geoportale.agea.gov.it/"))
+            self.assertIn("{anno}", f["ortofoto"]["diretta"]["url"])
+            self.assertEqual((f["ortofoto"]["zoom_min"], f["ortofoto"]["zoom_max"]), (6, 18))
+            self.assertIn("CC BY 4.0", f["ortofoto"]["attribuzione"])
             self.assertNotIn("diretta", f["catasto"])
             self.assertEqual(f["fabbricati"]["zoom_min"], 16)
+            fo = mappa.fonti()["ortofoto"]
+            self.assertEqual(mappa.url_tessera(fo, 12, 2185, 1490, 2023),
+                             "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2023/ImageServer/tile/12/1490/2185")
+            self.assertIn("Ortofoto_AgEA_2024", mappa.url_tessera(fo, 12, 2185, 1490, 1999))  # anno sconosciuto: il più recente
+            self.assertEqual(mappa.edifici3d(), "https://eugenio.statocritico.it")
+            os.environ["PATRIMONIO_ORTOFOTO_ANNI"] = "2022, 2023"
+            self.assertEqual(mappa.fonti()["ortofoto"].anni, (2023, 2022))
+            os.environ["PATRIMONIO_EDIFICI3D"] = ""
+            self.assertEqual(mappa.edifici3d(), "")
             os.environ["PATRIMONIO_TESSERE_DAL_BROWSER"] = "0"
             self.assertNotIn("diretta", mappa.fonti()["mappa"].pubblica())
-            os.environ.pop("PATRIMONIO_TESSERE_DAL_BROWSER")
-        # i domini chiesti dal browser sono nella CSP di nginx (img-src e connect-src)
+        # i domini chiesti dal browser sono nella CSP della location /mappa3d/ di nginx (connect-src);
+        # l'app non chiede più tessere fuori dalla stessa origine
         radice = Path(__file__).resolve().parents[2] / "frontend"
         for nome in ("nginx.conf", "nginx-locale.conf"):
             testo = (radice / nome).read_text()
-            for riga in [r for r in testo.splitlines() if "Content-Security-Policy" in r and "connect-src" in r]:
-                for direttiva in ("img-src", "connect-src"):
-                    valore = riga.split(direttiva, 1)[1].split(";", 1)[0]
-                    for dominio in mappa.DOMINI_BROWSER:
-                        self.assertIn(dominio, valore, f"{nome}: {direttiva}")
+            blocco = testo.split("location ^~ /mappa3d/", 1)[1].split("}", 1)[0]
+            riga = next(r for r in blocco.splitlines() if "Content-Security-Policy" in r)
+            valore = riga.split("connect-src", 1)[1].split(";", 1)[0]
+            for dominio in mappa.DOMINI_BROWSER:
+                self.assertIn(dominio, valore, nome)
+            self.assertIn("worker-src blob:", riga, nome)  # worker di MapLibre
+            self.assertIn("frame-ancestors 'self'", riga, nome)
+            app = next(r for r in testo.splitlines() if "Content-Security-Policy" in r and "frame-ancestors 'none'" in r)
+            self.assertNotIn("https://", app, nome)
+        # la pagina della mappa e le librerie sono nella build (web/), senza CDN
+        web = radice / "src" / "web" / "mappa3d"
+        for f in ("index.html", "aura_mappa.js", "confini_gl.js", "lib/maplibre-gl/maplibre-gl.js",
+                  "lib/maplibre-gl/LICENSE.txt", "lib/pmtiles/pmtiles.js", "lib/pmtiles/LICENSE", "dati/mappa/08.json"):  # fmt: skip
+            self.assertTrue((web / f).is_file(), f)
+        indice = (web / "index.html").read_text()
+        self.assertNotIn("<script>", indice)  # solo script in file (script-src 'self')
+        self.assertNotIn("https://", indice.split("-->", 1)[1])
 
 
 class Colonne(unittest.TestCase):

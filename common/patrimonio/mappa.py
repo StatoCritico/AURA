@@ -1,25 +1,33 @@
-"""Sfondi della mappa del Patrimonio, serviti dall'API come tessere (proxy con copia in memoria).
+"""Sfondi e dati della mappa del Patrimonio (pagina web/mappa3d mostrata dall'app in un iframe).
 
-La pagina dell'app ha la Content-Security-Policy `connect-src 'self'` e il WMS catastale
-dell'Agenzia delle Entrate non ha né EPSG:3857 né CORS: per questo, come in EuGEnio
-(fase4-server/servizio/strati.py), le tessere passano dal server. Le fonti si cambiano con
-le variabili d'ambiente (un server di tessere interno dell'AUSL, per esempio):
+Dal 01/12/2026 la mappa è la pagina statica `frontend/src/web/mappa3d/` (MapLibre GL, codice ripreso
+dalla pagina «Modelli 3D» di EuGEnio, stesso autore, AGPL-3.0): la app Flutter le passa con
+postMessage la configurazione (`/mappa/config`) e le sedi (`/mappa/sedi`), la pagina chiede le
+tessere direttamente alle fonti (CORS aperto, domini nella CSP della location /mappa3d/ di
+frontend/nginx.conf e nginx-locale.conf) e, se non arrivano, al proxy dell'API qui sotto.
+
+Fonti (variabili d'ambiente, per esempio un server di tessere interno dell'AUSL):
 
   PATRIMONIO_TESSERE_MAPPA   XYZ della mappa di base (predefinito OpenStreetMap: rispettare la
                              tile usage policy, oppure indicare un server proprio; vuoto = spenta)
-  PATRIMONIO_ORTOFOTO_WMS    WMS delle ortofoto (predefinito Regione Emilia-Romagna 2023-24)
-  PATRIMONIO_ORTOFOTO_LIVELLO
+  PATRIMONIO_ORTOFOTO_TESSERE  XYZ delle ortofoto con `{anno}` (predefinito: ortofoto RGB AGEA del
+                             Geoportale AGEA, tessere già pronte degli ImageServer AgEA/Ortofoto_AgEA_<anno>,
+                             tutta Italia, 20 cm, CC BY 4.0; vuoto = spenta)
+  PATRIMONIO_ORTOFOTO_ANNI   anni dal più recente (predefinito 2024,2023,2022): ogni anno AGEA vola un
+                             terzo d'Italia per regioni intere e dove non ha volato dà una tessera
+                             trasparente, quindi la pagina sovrappone gli anni (il più recente sopra),
+                             come il proxy di EuGEnio (fase4-server/servizio/ortofoto.py) compone le tessere
+  PATRIMONIO_ORTOFOTO_ATTRIBUZIONE
   PATRIMONIO_CATASTO_WMS     WMS INSPIRE della cartografia catastale (AdE, CC BY 4.0): particelle e
-                             contorni dei fabbricati
-  PATRIMONIO_TESSERE_DAL_BROWSER  1 (predefinito) = mappa e ortofoto si chiedono dal browser
-                             (OSM e Regione hanno il CORS aperto e sono nella CSP di nginx), con
+                             contorni dei fabbricati (né EPSG:3857 né CORS: sempre dal server)
+  PATRIMONIO_EDIFICI3D       sito con gli archivi degli edifici 3D di EuGEnio (`/edifici3d/archivi.json` e
+                             i PMTiles dei corpi, CORS aperto; predefinito https://eugenio.statocritico.it;
+                             vuoto = vista 3D senza edifici)
+  PATRIMONIO_TESSERE_DAL_BROWSER  1 (predefinito) = mappa e ortofoto si chiedono dal browser, con
                              ripiego sul server se non rispondono; 0 = sempre dal server
 
-Dal 30/11/2026 (sfondo grigio su datitec) le fonti con EPSG:3857 e CORS aperto si chiedono
-direttamente dal browser del PC dell'utente: il contenitore api può non uscire su Internet (o
-uscire attraverso un'ispezione TLS con un certificato che non riconosce), e il proxy restituiva
-una tessera trasparente senza dirlo. Ora il proxy risponde 502 con il motivo e la pagina passa
-al server solo se il browser non riceve le tessere; /mappa/prova-tessere dice cosa vede il server.
+Il contenitore api può non uscire su Internet (sfondo grigio su datitec, 30/11/2026): il proxy
+risponde 502 con il motivo e /mappa/prova-tessere dice cosa vede il server.
 
 Coordinate delle sedi: colonne `latitudine`/`longitudine` di `sedi` (NocoBase). La lettura è
 tollerante (testo con la virgola, lat/lon scambiate, zeri, valori fuori dall'Italia) e la mappa
@@ -52,12 +60,18 @@ class Fonte:
     trasparente: bool = False
     sovrapposta: bool = False  # strato sopra lo sfondo (catasto)
     browser: bool = False  # il browser può chiederla direttamente (EPSG:3857 e CORS aperto)
+    anni: tuple[int, ...] = ()  # fonti con più anni (`{anno}` nell'URL), dal più recente
+    scheda: str = ""  # pagina con la licenza della fonte
 
     def pubblica(self) -> dict:
         d = {
             "id": self.id, "nome": self.nome, "attribuzione": self.attribuzione, "zoom_min": self.zoom_min,
             "zoom_max": self.zoom_max, "sovrapposta": self.sovrapposta, "tipo": self.tipo,
         }  # fmt: skip
+        if self.anni:
+            d["anni"] = list(self.anni)
+        if self.scheda:
+            d["scheda"] = self.scheda
         if self.browser and dal_browser():
             d["diretta"] = {"url": self.url} if self.tipo == "xyz" else {
                 "url": self.url, "livello": self.livello, "formato": self.formato, "versione": "1.3.0",
@@ -70,9 +84,12 @@ def dal_browser() -> bool:
     return os.environ.get("PATRIMONIO_TESSERE_DAL_BROWSER", "1").strip().lower() not in ("0", "no", "false", "")
 
 
-# domini delle fonti predefinite chieste dal browser: devono stare in img-src e connect-src della
-# CSP di frontend/nginx.conf e nginx-locale.conf (controllato dalle prove)
-DOMINI_BROWSER = ("https://tile.openstreetmap.org", "https://servizigis.regione.emilia-romagna.it")
+# domini chiesti dal browser con le fonti predefinite: devono stare in connect-src della CSP della
+# location /mappa3d/ di frontend/nginx.conf e nginx-locale.conf (controllato dalle prove)
+DOMINI_BROWSER = ("https://tile.openstreetmap.org", "https://geoportale.agea.gov.it", "https://eugenio.statocritico.it")
+ORTOFOTO_AGEA = "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_{anno}/ImageServer/tile/{z}/{y}/{x}"
+ANNI_AGEA = (2024, 2023, 2022)
+EDIFICI3D_EUGENIO = "https://eugenio.statocritico.it"
 # vista d'apertura: le tre province romagnole (Ravenna, Forlì-Cesena, Rimini), [[sud, ovest], [nord, est]]
 RIQUADRO_ROMAGNA = [[43.70, 11.40], [44.80, 12.85]]
 ZOOM_DETTAGLIO = 16  # particelle e contorni dei fabbricati: da qui in su
@@ -84,13 +101,16 @@ def fonti() -> dict[str, Fonte]:
     if mappa:
         elenco.append(Fonte("mappa", "Mappa", "xyz", mappa, os.environ.get(
             "PATRIMONIO_TESSERE_MAPPA_ATTRIBUZIONE", "© contributori OpenStreetMap (ODbL)"), browser=True))
-    ortofoto = os.environ.get("PATRIMONIO_ORTOFOTO_WMS", "https://servizigis.regione.emilia-romagna.it/wms/rer2023_24_rgb")
+    ortofoto = os.environ.get("PATRIMONIO_ORTOFOTO_TESSERE", ORTOFOTO_AGEA)
     if ortofoto:
         elenco.append(Fonte(
-            "ortofoto", "Ortofoto", "wms", ortofoto,
-            os.environ.get("PATRIMONIO_ORTOFOTO_ATTRIBUZIONE", "Regione Emilia-Romagna – Ortofoto RER 2023-24 (CC BY 4.0)"),
-            zoom_min=8, zoom_max=19, livello=os.environ.get("PATRIMONIO_ORTOFOTO_LIVELLO", "RER2023_24_RGB"),
-            formato="image/jpeg", browser=True,
+            "ortofoto", "Ortofoto AGEA", "xyz", ortofoto,
+            os.environ.get("PATRIMONIO_ORTOFOTO_ATTRIBUZIONE",
+                           "AGEA – Agenzia per le Erogazioni in Agricoltura, ortofoto RGB {anni} (CC BY 4.0)"),
+            # sotto lo zoom 10 il servizio dà le panoramiche (PNG), dal 19 risponde 404 (e l'exportImage dà
+            # scacchiere: EuGEnio, 19/11/2026): oltre il 18 la mappa ingrandisce le tessere del 18
+            zoom_min=6, zoom_max=18, formato="image/jpeg", browser=True,
+            anni=anni_ortofoto() if "{anno}" in ortofoto else (), scheda="https://geoportale.agea.gov.it/legal-notes",
         ))  # fmt: skip
     catasto = os.environ.get("PATRIMONIO_CATASTO_WMS", "https://wms.cartografia.agenziaentrate.gov.it/inspire/wms/ows01.php")
     if catasto:
@@ -110,6 +130,18 @@ def fonti() -> dict[str, Fonte]:
     return {f.id: f for f in elenco}
 
 
+def anni_ortofoto() -> tuple[int, ...]:
+    """Anni delle ortofoto, dal più recente (PATRIMONIO_ORTOFOTO_ANNI, predefiniti quelli AGEA)."""
+    testo = os.environ.get("PATRIMONIO_ORTOFOTO_ANNI", "")
+    anni = tuple(sorted({int(a) for a in re.findall(r"\d{4}", testo)}, reverse=True))
+    return anni or ANNI_AGEA
+
+
+def edifici3d() -> str:
+    """Sito con gli archivi degli edifici 3D (EuGEnio); vuoto = vista 3D senza edifici."""
+    return os.environ.get("PATRIMONIO_EDIFICI3D", EDIFICI3D_EUGENIO).strip().rstrip("/")
+
+
 def riquadro_tessera(z: int, x: int, y: int) -> tuple[float, float, float, float]:
     """(ovest, sud, est, nord) in gradi della tessera XYZ (web mercator)."""
     n = 2**z
@@ -127,9 +159,11 @@ def riquadro_mercatore(z: int, x: int, y: int) -> tuple[float, float, float, flo
     return -r + x * lato, r - (y + 1) * lato, -r + (x + 1) * lato, r - y * lato
 
 
-def url_tessera(f: Fonte, z: int, x: int, y: int) -> str:
+def url_tessera(f: Fonte, z: int, x: int, y: int, anno: int | None = None) -> str:
     if f.tipo == "xyz":
-        return f.url.format(z=z, x=x, y=y)
+        if f.anni and anno not in f.anni:
+            anno = f.anni[0]
+        return f.url.replace("{anno}", str(anno or "")).format(z=z, x=x, y=y)
     if f.crs == "EPSG:3857":
         bbox = ",".join(f"{v:.3f}" for v in riquadro_mercatore(z, x, y))
     else:  # geografiche: nel WMS 1.3.0 EPSG:4258/4326/6706 vogliono lat,lon. Su una tessera dallo
