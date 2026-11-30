@@ -73,7 +73,13 @@ def rapporto(esito: dict, trigger: int | None, versione: str | None) -> str:
     for t, c in esito["colonne_in_piu"].items():
         righe.append(f"Colonne di {t} non note ad AURA: {', '.join(c)}")
     if trigger is not None:
-        righe.append(f"Trigger: {trigger}" + ("" if trigger >= TRIGGER_ATTESI else f" (attesi almeno {TRIGGER_ATTESI})"))
+        if trigger == 0:
+            # MySQL mostra in information_schema solo i trigger delle tabelle su cui l'utente ha il
+            # privilegio TRIGGER, che l'utente `aura` (permessi_nocobase.sql) volutamente non ha
+            righe.append("Trigger: non visibili all'utente di AURA (manca il privilegio TRIGGER, è voluto): "
+                         "contarli con root")
+        else:
+            righe.append(f"Trigger: {trigger}" + ("" if trigger >= TRIGGER_ATTESI else f" (attesi almeno {TRIGGER_ATTESI})"))
     return "\n".join(righe)
 
 
