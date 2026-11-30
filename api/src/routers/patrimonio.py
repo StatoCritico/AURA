@@ -9,8 +9,8 @@ autorevole), visure e dati di visura nel database di AURA.
 - regole di NocoBase: nessuna riga si cancella ("elimina" chiude valido_al), origine "aura",
   modificato_da = utente AURA, colonne di sistema in sola lettura, colonne facoltative (v7/v8)
   solo se presenti; i rifiuti dei trigger tornano come errori leggibili (422);
-- mappa: sedi con le coordinate e tessere degli sfondi (proxy: la CSP dell'app ammette solo la
-  stessa origine);
+- mappa: configurazione e sedi con le coordinate per la pagina web/mappa3d (MapLibre, ripresa da
+  EuGEnio) e proxy delle tessere (ripiego quando il browser non le riceve; catasto sempre);
 - visure: scaricamento con visura-api, archivio dei file nella cartella del catasto e
   allineamento della tabella `catasto` di NocoBase (con anteprima) e di catasto_visure.
 
@@ -219,6 +219,8 @@ async def mappa_config():
         "centro": [44.25, 12.125],
         "zoom": 9,
         "zoom_dettaglio": mappa.ZOOM_DETTAGLIO,
+        # archivi degli edifici 3D di EuGEnio (DBTR e altri, PMTiles con CORS aperto); "" = 3D senza edifici
+        "edifici3d": mappa.edifici3d(),
     }
 
 
@@ -266,10 +268,10 @@ async def mappa_sedi():
     } for s, lat, lon, tipo, esito in con_coordinate], "diagnosi": diagnosi}  # fmt: skip
 
 
-async def _scarica_tessera(f: mappa.Fonte, z: int, x: int, y: int) -> tuple[bytes, str]:
+async def _scarica_tessera(f: mappa.Fonte, z: int, x: int, y: int, anno: int | None = None) -> tuple[bytes, str]:
     async with httpx.AsyncClient(timeout=15, headers={"User-Agent": "AURA-patrimonio/1.0 (AUSL della Romagna)"},
                                  follow_redirects=True) as c:  # fmt: skip
-        r = await c.get(mappa.url_tessera(f, z, x, y))
+        r = await c.get(mappa.url_tessera(f, z, x, y, anno))
     tipo = r.headers.get("Content-Type", "")
     if r.status_code != 200 or not tipo.startswith("image/"):
         raise ValueError(f"risposta {r.status_code} {tipo or 'senza tipo'}")
@@ -288,14 +290,21 @@ async def tessera(fonte: str, z: int, x: int, y: int):
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Fonte sconosciuta")
     if not (0 <= x < 2**z and 0 <= y < 2**z) or z > 22:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Tessera non valida")
+    anno = request.args.get("anno", type=int)
+    if f.anni:  # fonti con più anni (ortofoto AGEA): la pagina chiede ogni anno a parte
+        if anno is not None and anno not in f.anni:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Anno non disponibile")
+        anno = anno or f.anni[0]
+    else:
+        anno = None
     intestazioni = {"Cache-Control": "private, max-age=86400"}
     if z < f.zoom_min or z > f.zoom_max:
         return current_app.response_class(_VUOTA, mimetype="image/png", headers=intestazioni)
-    chiave = f"{fonte}/{z}/{x}/{y}"
+    chiave = f"{fonte}/{anno or ''}/{z}/{x}/{y}"
     copia = _copia_tessere.get(chiave)
     if copia is None:
         try:
-            copia = await _scarica_tessera(f, z, x, y)
+            copia = await _scarica_tessera(f, z, x, y, anno)
             _copia_tessere.put(chiave, copia)
         except (httpx.HTTPError, ValueError) as e:
             # 502 e non più una tessera trasparente: la pagina se ne accorge e lo dice (sfondo grigio

@@ -49,11 +49,13 @@ menu utente → Informazioni e licenza, con il link al progetto originale. Compo
 | [ISTAT – Elenco dei comuni italiani](https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/) | CC BY 4.0 | comuni (Archivi → Popola da banche dati) |
 | [MEF – Patrimonio della PA](https://www.de.mef.gov.it) | CC BY 4.0 | censimento immobili, proposte di sedi |
 | [Zornade](https://zornade.com/terms/) (cartografia catastale AdE) | riuso con attribuzione | particelle del catasto |
+| [EuGEnio](https://github.com/statocritico/eugenio) (Paolo Bianco – Stato Critico, stesso autore) | AGPL-3.0 | mappa del patrimonio: pagina `frontend/src/web/mappa3d` ripresa da «Modelli 3D» (`confini_gl.js` copiato, parti di `ortofoto.js` ed `edificio3d.js`); edifici 3D dagli archivi PMTiles di eugenio.statocritico.it |
+| [Ortofoto RGB AGEA 2022-2024](https://geoportale.agea.gov.it/legal-notes) (Geoportale AGEA) | CC BY 4.0 | ortofoto della mappa, tutta Italia (tessere chieste dal browser) |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL | sfondo della mappa |
-| [Ortofoto RER 2023-24](https://geoportale.regione.emilia-romagna.it) | CC BY 4.0 | ortofoto della mappa |
 | [Cartografia catastale AdE](https://www.agenziaentrate.gov.it) (WMS INSPIRE) | CC BY 4.0 | particelle e fabbricati sulla mappa |
-| [latlong2](https://pub.dev/packages/latlong2) | Apache-2.0 | coordinate della mappa |
-| [fleaflet/flutter_map](https://github.com/fleaflet/flutter_map) | BSD-3-Clause | mappa del patrimonio |
+| [ISTAT – Confini delle unità amministrative](https://www.istat.it/) (generalizzati, via Gramscii) | CC BY 4.0 | confini di regioni, province e comuni sulla mappa (file di EuGEnio) |
+| [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 5.24.0 | BSD-3-Clause | mappa 2D e 3D del patrimonio (inclusa in `web/mappa3d/lib`, niente CDN) |
+| [PMTiles](https://github.com/protomaps/PMTiles) 4.4.1 | BSD-3-Clause | lettura degli archivi degli edifici 3D (inclusa in `web/mappa3d/lib`) |
 
 I server MCP si configurano in **Archivi → Server MCP** (una sottoscheda per server: indirizzo, chiave cifrata,
 prova della connessione con l'elenco degli strumenti). Il server MCP Normattiva è **normattiva-mcp** (il server

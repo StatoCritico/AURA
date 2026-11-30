@@ -214,11 +214,25 @@ class PatrimonioApi(_Base):
         self.assertEqual(cfg["riquadro"], [[43.70, 11.40], [44.80, 12.85]])  # tre province romagnole
         # mappa e ortofoto dal browser (CORS aperto), il catasto solo dal server
         self.assertEqual(fonti["mappa"]["diretta"]["url"], "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
-        self.assertEqual(fonti["ortofoto"]["diretta"]["livello"], "RER2023_24_RGB")
+        self.assertIn("Ortofoto_AgEA_{anno}", fonti["ortofoto"]["diretta"]["url"])  # AGEA, tutta Italia
+        self.assertEqual(fonti["ortofoto"]["anni"], [2024, 2023, 2022])
+        self.assertEqual(cfg["edifici3d"], "https://eugenio.statocritico.it")
         self.assertNotIn("diretta", fonti["catasto"])
         self.assertEqual((fonti["fabbricati"]["zoom_min"], fonti["catasto"]["zoom_min"]), (16, 16))
         r = c.get(P + "/mappa/tessere/catasto/5/1/1.png", base_url=ENTE)  # fuori dagli zoom: tessera vuota
         self.assertEqual((r.status_code, r.mimetype), (200, "image/png"))
+        # ortofoto dal proxy (ripiego): un anno alla volta, l'anno chiesto va nell'indirizzo della fonte
+        chieste = []
+
+        async def finta(_self, url, **_):
+            chieste.append(url)
+            return httpx.Response(200, content=b"jpeg", headers={"Content-Type": "image/jpeg"})
+
+        with mock.patch("httpx.AsyncClient.get", finta):
+            r = c.get(P + "/mappa/tessere/ortofoto/12/2185/1490.png?anno=2023", base_url=ENTE)
+            self.assertEqual((r.status_code, r.mimetype, r.data), (200, "image/jpeg", b"jpeg"))
+            self.assertEqual(chieste, ["https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2023/ImageServer/tile/12/1490/2185"])
+            self.assertEqual(c.get(P + "/mappa/tessere/ortofoto/12/2185/1490.png?anno=1999", base_url=ENTE).status_code, 422)
         # fonte che non risponde: 502 con il motivo (non più una tessera trasparente muta)
         with mock.patch("httpx.AsyncClient.get", side_effect=httpx.ConnectError("certificato non riconosciuto")):
             r = c.get(P + "/mappa/tessere/mappa/10/545/373.png", base_url=ENTE)

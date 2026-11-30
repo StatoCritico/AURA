@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURA – Mappa del Patrimonio</title>
+<!--
+  Mappa del Patrimonio di AURA, mostrata dall'app in un iframe (lib/ui/patrimonio/mappa_page.dart; protocollo in
+  aura_mappa.js). Ripresa dalla pagina «Modelli 3D» di EuGEnio (https://github.com/statocritico/eugenio,
+  fase5-sito/sito/modelli3d.html) – EuGEnio © 2026 Paolo Bianco – Stato Critico – https://eugenio.statocritico.it,
+  AGPL-3.0, stesso autore di AURA.
+  Librerie incluse (copiate dalla cartella fase5-sito/sito/lib di EuGEnio, niente CDN):
+    lib/maplibre-gl  MapLibre GL JS 5.24.0, BSD-3-Clause (LICENSE.txt)
+    lib/pmtiles      pmtiles 4.4.1, BSD-3-Clause (LICENSE)
+  Dati inclusi: dati/mappa/*.json (Italia e le 20 regioni), confini ISTAT generalizzati (CC BY 4.0, via Gramscii),
+  dai file di mappa di EuGEnio.
+  Solo script in file: la policy della location /mappa3d/ (frontend/nginx.conf) non ammette script in linea.
+-->
+<link rel="stylesheet" href="lib/maplibre-gl/maplibre-gl.css">
+<link rel="stylesheet" href="mappa.css">
+</head>
+<body>
+<main class="pagina">
+  <div class="mappa" id="mappa" role="region" aria-label="Mappa delle sedi del Patrimonio. Clic su una sede: apre la sua scheda."></div>
+  <div class="avviso-mappa" id="avviso" role="status" aria-live="polite" hidden></div>
+  <div class="mappa3d-comandi" id="comandi3d" role="toolbar" aria-label="Comandi della vista 3D" hidden></div>
+  <p class="attribuzione" id="attribuzione"></p>
+</main>
+<script src="lib/maplibre-gl/maplibre-gl.js"></script>
+<script src="lib/pmtiles/pmtiles.js"></script>
+<script src="confini_gl.js"></script>
+<script src="aura_mappa.js"></script>
+</body>
+</html>
