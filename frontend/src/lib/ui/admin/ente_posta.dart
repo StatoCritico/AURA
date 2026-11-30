@@ -57,6 +57,14 @@ class _PostaEntePageState extends State<PostaEntePage> {
   }
 
   Future<void> _salva() async {
+    final mancanti = [
+      if (_host.text.trim().isEmpty) 'Server SMTP',
+      if (_mittente.text.trim().isEmpty) 'Mittente',
+    ];
+    if (mancanti.isNotEmpty) {
+      mostraMessaggio(context, 'Da compilare: ${mancanti.join(', ')}');
+      return;
+    }
     final porta = int.tryParse(_porta.text.trim());
     if (porta == null) {
       mostraMessaggio(context, 'La porta è un numero (di solito 587 con STARTTLS, 465 con SSL)');

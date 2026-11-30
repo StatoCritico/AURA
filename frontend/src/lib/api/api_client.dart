@@ -75,9 +75,7 @@ class ApiClient {
         return dettaglio['messaggio'].toString();
       }
       if (dettaglio is List && dettaglio.isNotEmpty) {
-        return dettaglio
-            .map((e) => e is Map ? (e['msg'] ?? e.toString()) : e.toString())
-            .join('\n');
+        return dettaglio.map((e) => e is Map ? erroreValidazione(e) : e.toString()).join('\n');
       }
     } catch (_) {
       // risposta non JSON
@@ -188,4 +186,23 @@ class ApiClient {
       // il logout locale avviene comunque
     }
   }
+}
+
+/// Errore di validazione dell'API (pydantic) in italiano, con il campo: «Campo host: obbligatorio».
+String erroreValidazione(Map e) {
+  final loc = e['loc'];
+  final campo = loc is List && loc.isNotEmpty ? '${loc.last}' : null;
+  final testo = switch ('${e['type'] ?? ''}') {
+    'missing' => 'manca',
+    'string_too_short' => 'obbligatorio (o troppo corto)',
+    'string_too_long' => 'troppo lungo',
+    'string_pattern_mismatch' => 'formato non valido',
+    'int_parsing' || 'int_type' || 'float_parsing' => 'deve essere un numero',
+    'greater_than_equal' || 'less_than_equal' || 'greater_than' || 'less_than' => 'valore fuori dai limiti',
+    'literal_error' || 'enum' => 'valore non ammesso',
+    'extra_forbidden' => 'non previsto',
+    'value_error' => '${e['msg'] ?? 'valore non valido'}'.replaceFirst('Value error, ', ''),
+    _ => '${e['msg'] ?? 'valore non valido'}',
+  };
+  return campo == null ? testo : 'Campo «$campo»: $testo';
 }
