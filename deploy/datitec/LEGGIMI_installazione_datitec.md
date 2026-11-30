@@ -290,3 +290,32 @@ sudo docker compose ps --format '{{.Name}} {{.Status}}'
 - Atti → Fasi raggruppate; I miei atti con il filtro RUP.
 - Archivi → Popola da banche dati → Comuni: scegli Emilia-Romagna, Anteprima (scarica l'elenco ISTAT: mandami l'esito).
 - Amministrazione → Posta in uscita: server, utente `aura@auslromagna.it`, password, Salva, email di prova.
+
+
+## Parte L — AURA su https://aura.auslromagna.it (10 minuti)
+
+L'alias DNS `aura.auslromagna.it` → datitec l'ha creato l'IT (30/11). Finché manca il sito in Apache, il nome mostra la pagina predefinita di Apache.
+
+**L.1 Sito in Apache** (stesso certificato star dei siti `ai-`):
+```bash
+cd /srv/aura && sudo git pull
+sudo cp deploy/datitec/apache/aura.conf /etc/apache2/sites-available/aura.conf
+sudo a2ensite aura
+sudo apache2ctl configtest && sudo systemctl reload apache2
+```
+**Esito giusto:** `Syntax OK` e nessun errore.
+
+**L.2 Nome dell'ente** (AURA riconosce l'ente dal nome nella barra degli indirizzi; si tiene anche quello del tunnel):
+```bash
+sudo docker compose exec api python enti.py domini ausl ausl.localhost aura.auslromagna.it
+sudo docker compose exec api python enti.py elenco
+```
+**Esito giusto:** l'ente `ausl` con i domini `ausl.localhost, aura.auslromagna.it`.
+
+**L.3 Cookie solo su HTTPS:**
+```bash
+sudo sed -i 's/^COOKIE_SECURE=.*/COOKIE_SECURE=true/' .env && grep -n '^COOKIE_SECURE' .env
+sudo docker compose up -d api
+```
+
+**L.4 Prova:** dal PC apri **https://aura.auslromagna.it** (anche `http://` porta lì): lucchetto chiuso, pagina di accesso di AURA, accesso con il tuo utente.
