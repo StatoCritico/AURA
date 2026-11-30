@@ -41,12 +41,17 @@ x-db-esterno: &db-esterno
   EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
   EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
   EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
-  # cartella CONTRATTI: oggi è montata solo su app-ai (D111). Vuota = gli atti dei contratti non
-  # si salvano nell'archivio (si scaricano dall'app)
-  AURA_ARCHIVIO_CONTRATTI: ${AURA_ARCHIVIO_CONTRATTI:-}
+  # cartella CONTRATTI: montata dall'IT su datitec in /mnt/contratti, lettura e scrittura solo
+  # per uid/gid 10001 (= l'utente dei contenitori api e worker; 1/12/2026). Su app-ai è in sola
+  # lettura. Dentro i contenitori è /mnt/contratti (volume qui sotto)
+  AURA_ARCHIVIO_CONTRATTI: ${AURA_ARCHIVIO_CONTRATTI:-/mnt/contratti}
 
 x-host: &host
   extra_hosts: ["host.docker.internal:host-gateway"]
+
+x-contratti: &contratti
+  # condivisione CONTRATTI montata sull'host (CIFS, uid/gid 10001): stessa cartella nei contenitori
+  - ${AURA_CONTRATTI_HOST:-/mnt/contratti}:/mnt/contratti
 
 services:
   mysql:
@@ -66,6 +71,7 @@ services:
     <<: *host
     container_name: aura-api
     environment: *db-esterno
+    volumes: *contratti
     ports: !override ["127.0.0.1:18411:8000"]
     depends_on: !override
       rabbitmq: { condition: service_healthy }
@@ -75,6 +81,7 @@ services:
     <<: *host
     container_name: aura-worker
     environment: *db-esterno
+    volumes: *contratti
     depends_on: !override
       rabbitmq: { condition: service_healthy }
     mem_limit: 1536m

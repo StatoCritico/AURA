@@ -613,8 +613,19 @@ async def elenco_rup(dbn: AsyncSession | None) -> list[dict]:
     from common.nocobase import scrittura
     from common.nocobase.modelli import Rup
 
-    righe = (await dbn.scalars((await scrittura.seleziona(dbn, Rup)).order_by(Rup.nome))).all()
-    return [{"email": r.email, "nome": r.nome or r.email, "attivo": r.attivo is not False} for r in righe if r.email]
+    righe = (await dbn.scalars(await scrittura.seleziona(dbn, Rup))).all()
+    elenco = [{"email": r.email, "nome": r.nome or r.email, "attivo": r.attivo is not False} for r in righe if r.email]
+    return sorted(elenco, key=lambda r: chiave_cognome(r["nome"]))
+
+
+def chiave_cognome(nome: str | None) -> tuple[str, str]:
+    """Ordinamento per cognome dei nomi scritti «Nome Cognome» (tabella rup): l'ultima parola,
+    poi il resto («Paolo Bianco» → ("bianco", "paolo")). Senza titoli («ing.», «arch.»)."""
+    parole = [p for p in (nome or "").replace(",", " ").split()
+              if p.lower().rstrip(".") not in ("ing", "arch", "geom", "dott", "per", "ind", "dr", "avv")]  # fmt: skip
+    if not parole:
+        return ("", "")
+    return (parole[-1].lower(), " ".join(parole[:-1]).lower())
 
 
 async def ambito_atti(db: AsyncSession, dbn: AsyncSession | None, user) -> AmbitoAtti:
