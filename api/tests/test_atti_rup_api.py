@@ -232,6 +232,15 @@ class FiltroRupApi(unittest.TestCase):
         x = atto("5", "09")
         self._ok(self._client("admin").delete(f"/api/v1/bozze/{x}"), 204)
 
+    def test_logout_cancella_il_cookie(self):
+        c = self._client("tecnico")
+        r = c.post("/api/v1/auth/logout")
+        self.assertEqual(r.status_code, 204)
+        cookie = r.headers.get("Set-Cookie", "")
+        self.assertIn("Max-Age=0", cookie)
+        self.assertIn("Path=/api", cookie)
+        self.assertEqual(c.get("/api/v1/bozze").status_code, 401)
+
     # --- gruppi delle fasi ---
 
     def test_gruppi_fasi_api(self):

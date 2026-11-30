@@ -291,7 +291,10 @@ async def login():
 @bp.post("/logout")
 def logout():
     risposta = make_response(nessun_contenuto())
-    risposta.delete_cookie(COOKIE, path="/api")
+    # stessi attributi del cookie di accesso (Secure, SameSite, HttpOnly): alcuni browser non
+    # sostituiscono un cookie Secure con uno che non lo è, e l'utente resterebbe dentro
+    risposta.set_cookie(COOKIE, "", max_age=0, expires=0, path="/api", httponly=True,
+                        secure=impostazioni().cookie_secure, samesite="Strict")  # fmt: skip
     return risposta
 
 

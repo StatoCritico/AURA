@@ -153,12 +153,14 @@ class AuthState extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    await api.logout();
+    // prima si esce dall'app (subito, anche se la rete è lenta), poi si chiede al server di
+    // cancellare il cookie
     utente = null;
     logo = null;
     impostaFavicon(null);
     stato = StatoAuth.anonimo;
     notifyListeners();
+    await api.logout();
   }
 
   void _sessioneScaduta() {

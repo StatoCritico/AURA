@@ -406,11 +406,19 @@ class _HomeShellState extends State<HomeShell> {
             value: valore,
             padding: EdgeInsets.zero,
             child: PointerInterceptor(
-              child: Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                alignment: Alignment.centerLeft,
-                child: Text(testo),
+              // il clic lo gestisce direttamente la voce: sul web l'intercettore (serve sopra le
+              // mappe e i PDF) a volte assorbiva il primo clic e «Esci» andava ripetuto
+              child: Builder(
+                builder: (ctx) => GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => Navigator.of(ctx).pop(valore),
+                  child: Container(
+                    height: 48,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.centerLeft,
+                    child: Text(testo),
+                  ),
+                ),
               ),
             ),
           ),
