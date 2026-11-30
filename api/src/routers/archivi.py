@@ -118,7 +118,10 @@ def _lavoro(tipo: str, fonte_id: str | None = None, richiesta: dict | None = Non
     concluso = stato != "IN_CODA"
     return LavoroArchivi(ente_id=ente_id(), utente_id=utente().id, tipo=tipo, fonte_id=fonte_id, stato=stato,
                          richiesta=richiesta or {}, risultato=risultato, avviato_il=adesso if concluso else None,
-                         completato_il=adesso if concluso else None)
+                         completato_il=adesso if concluso else None,
+                         # impostata qui: con MySQL (senza RETURNING) il valore predefinito del server
+                         # resterebbe da rileggere e la risposta fallirebbe (errore 500 su datitec)
+                         created_at=adesso)
 
 
 # --- Aggiornamenti --------------------------------------------------------------------------

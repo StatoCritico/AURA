@@ -44,6 +44,12 @@ class FonteAggiornamento(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 
+def _adesso() -> datetime:
+    """Valore predefinito lato applicazione: con MySQL (senza RETURNING) quello del server
+    resterebbe da rileggere dopo il commit e la risposta dell'API fallirebbe."""
+    return datetime.now().replace(microsecond=0)
+
+
 class LavoroArchivi(Base):
     __tablename__ = "archivi_lavori"
 
@@ -60,7 +66,7 @@ class LavoroArchivi(Base):
     worker: Mapped[str | None] = mapped_column(String(100))
     avviato_il: Mapped[datetime | None] = mapped_column(DateTime)
     completato_il: Mapped[datetime | None] = mapped_column(DateTime)
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_adesso, server_default=func.now())
 
 
 class MefImmobile(Base):
