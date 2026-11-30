@@ -194,10 +194,10 @@ echo "esito: $?"
 
 ```bash
 cd /srv/aura
-sudo docker compose exec api python enti.py crea ausl "AUSL della Romagna" localhost
+sudo docker compose exec api python enti.py crea ausl "AUSL della Romagna" ausl.localhost
 sudo docker compose exec api python enti.py elenco
 ```
-**Esito giusto:** l'ente `ausl` con il dominio `localhost` (quello del tunnel) e tutti i moduli (redazione, trasparenza, anticorruzione, performance, assistente). Il codice **deve** essere `ausl`, come `NOCOBASE_ENTE`: solo quell'ente vede i dati di NocoBase.
+**Esito giusto:** l'ente `ausl` con il dominio `ausl.localhost` (quello del tunnel: AURA riconosce l'ente dal nome nella barra degli indirizzi, che deve contenere un punto; i browser mandano da soli `*.localhost` al PC) e tutti i moduli (redazione, trasparenza, anticorruzione, performance, assistente). Il codice **deve** essere `ausl`, come `NOCOBASE_ENTE`: solo quell'ente vede i dati di NocoBase.
 
 ---
 
@@ -207,7 +207,7 @@ sudo docker compose exec api python enti.py elenco
    ```powershell
    ssh -N -L 18410:127.0.0.1:18410 biancop@docker-app1-rn.auslromagna.it
    ```
-2. Nel browser: **`http://localhost:18410`**. Entra con `admin` e la password iniziale del passo D.1; AURA chiede subito di cambiarla (nuova password nel gestore come «AURA prova – admin»).
+2. Nel browser: **`http://ausl.localhost:18410`** (non `localhost` da solo: AURA non saprebbe di quale ente si tratta). Entra con `admin` e la password iniziale del passo D.1; AURA chiede subito di cambiarla (nuova password nel gestore come «AURA prova – admin»).
 3. Prove, guardando senza modificare:
    - **H.1 Patrimonio → Sedi:** compaiono le sedi di NocoBase (313 edifici, 47 terreni); **Immobili da reddito** è vuoto finché non si fa la v10 (parte I).
    - **H.2 Contratti:** compaiono i contratti (affidamenti, servizi professionali; accordi quadro e applicativi se la v9 e l'inserimento degli AQ sono stati fatti); aprendone uno, il codice degli appalti (es. `D36C`) è quello della tabella di NocoBase.
