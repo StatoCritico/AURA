@@ -173,9 +173,10 @@ void main() {
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
     final voci = vociDelPannello().evaluate().length;
-    // Home, Patrimonio, Contratti, Atti, Assistente, Manutenzione, Energia, Archivi, Trasparenza,
-    // Anticorruzione, Performance, Ricerche e feedback, Strumenti, Amministrazione
-    expect(voci, 14);
+    // AURA-Home, Patrimonio, Contratti, Atti (con l'Assistente), Manutenzione, Energia, Archivi,
+    // Trasparenza (Verifiche ANAC, Anticorruzione, Performance), Strumenti (con Ricerche e
+    // feedback), Amministrazione
+    expect(voci, 10);
     await tester.tap(vociDelPannello().first);
     await tester.pumpAndSettle();
     for (var v = 0; v < voci; v++) {
