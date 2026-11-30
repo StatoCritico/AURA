@@ -52,18 +52,22 @@ void main() {
     final indietro = find.byTooltip('Togli le province spuntate da «Province selezionate»');
     expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.arrow_forward)).onPressed, isNull);
 
+    // all'inizio le regioni sono compresse: le province non si vedono
+    expect(_in('province_disponibili', 'Ravenna (RA)'), findsNothing);
     // la regione spunta tutte le sue province; → le sposta a destra
-    await tester.tap(find.text('Emilia-Romagna'));
+    await tester.tap(find.text('Emilia-Romagna (3)'));
     await tester.pump();
     await tester.tap(avanti);
     await tester.pumpAndSettle();
     expect(selezionate, ['FC', 'RA', 'RN']);
     expect(_in('province_selezionate', 'Ravenna (RA)'), findsOneWidget);
     expect(_in('province_disponibili', 'Ravenna (RA)'), findsNothing);
-    expect(find.text('Emilia-Romagna'), findsNothing); // tutte spostate
+    expect(find.textContaining('Emilia-Romagna'), findsNothing); // tutte spostate
     expect(find.text('Province selezionate (3)'), findsOneWidget);
 
-    // una provincia singola dell'altra regione
+    // una provincia singola dell'altra regione (prima si espande la regione)
+    await tester.tap(find.byTooltip('Espandi le province'));
+    await tester.pump();
     await tester.tap(_in('province_disponibili', 'Pesaro e Urbino'));
     await tester.pump();
     await tester.tap(avanti);
@@ -76,8 +80,10 @@ void main() {
     await tester.tap(indietro);
     await tester.pumpAndSettle();
     expect(selezionate, ['FC', 'PU', 'RA']);
+    expect(find.text('Emilia-Romagna (1)'), findsOneWidget);
+    await tester.tap(find.byTooltip('Espandi le province').first);
+    await tester.pump();
     expect(_in('province_disponibili', 'Rimini (RN)'), findsOneWidget);
-    expect(find.text('Emilia-Romagna'), findsOneWidget);
   });
 
   testWidgets('comuni: province scelte, anteprima con ambito e importazione', (tester) async {
@@ -136,6 +142,8 @@ void main() {
     final bottoneAnteprima = find.widgetWithText(OutlinedButton, 'Anteprima');
     expect(tester.widget<OutlinedButton>(bottoneAnteprima).onPressed, isNull); // nessuna provincia
 
+    await tester.tap(find.byTooltip('Espandi le province').first);
+    await tester.pump();
     await tester.tap(_in('province_disponibili', 'Ravenna (RA)'));
     await tester.pump();
     await tester.tap(find.byTooltip('Sposta le province spuntate in «Province selezionate»'));

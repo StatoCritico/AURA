@@ -70,6 +70,7 @@ class DoppioElencoProvince extends StatefulWidget {
 class _DoppioElencoProvinceState extends State<DoppioElencoProvince> {
   final Set<String> _spuntateSinistra = {};
   final Set<String> _spuntateDestra = {};
+  final Set<String> _aperte = {}; // regioni espanse: all'inizio tutte compresse
 
   List<Map<String, dynamic>> _province(Map<String, dynamic> r) => (r['province'] as List).cast<Map<String, dynamic>>();
 
@@ -122,14 +123,23 @@ class _DoppioElencoProvinceState extends State<DoppioElencoProvince> {
       if (libere.isEmpty) continue;
       final tutte = libere.every(_spuntateSinistra.contains);
       final alcune = libere.any(_spuntateSinistra.contains);
+      final regione = r['regione'] as String;
+      final aperta = _aperte.contains(regione);
       sinistra.add(CheckboxListTile(
         dense: true,
         controlAffinity: ListTileControlAffinity.leading,
         tristate: true,
         value: tutte ? true : (alcune ? null : false),
-        title: Text(r['regione'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
+        title: Text('$regione (${libere.length})', style: const TextStyle(fontWeight: FontWeight.w600)),
+        // freccia per espandere o comprimere le province della regione
+        secondary: IconButton(
+          tooltip: aperta ? 'Comprimi' : 'Espandi le province',
+          icon: Icon(aperta ? Icons.expand_less : Icons.expand_more),
+          onPressed: () => setState(() => aperta ? _aperte.remove(regione) : _aperte.add(regione)),
+        ),
         onChanged: (_) => setState(() => tutte ? _spuntateSinistra.removeAll(libere) : _spuntateSinistra.addAll(libere)),
       ));
+      if (!aperta) continue;
       for (final s in libere) {
         sinistra.add(Padding(
           padding: const EdgeInsets.only(left: 24),
