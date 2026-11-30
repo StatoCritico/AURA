@@ -87,3 +87,28 @@ catastale, foglio, particella, subalterno), con anteprima e conferma.
   una versione solo se il testo cambia), da evitare eventualmente con un lock su `normattiva_sync`.
 
 Domande aperte: [DOMANDE_pacchetti.md](../DOMANDE_pacchetti.md).
+
+## Popola da banche dati (30/11/2026)
+
+Scheda di Archivi con sottoschede Comuni, Sedi, Catasto, Contratti, Operatori
+(`frontend/src/lib/ui/archivi/popola_banche_dati.dart`, `common/archivi/popola.py`, `istat.py`, `anac.py`,
+`zornade.py`, router `/api/v1/archivi/popola...`, lavoro `POPOLA_SCARICA` del worker, tabella di appoggio
+`popola_dati` con la migrazione `0067_popola_banche_dati.sql`). Schema del censimento MEF: il worker scarica,
+l'API confronta con NocoBase per chiave naturale normalizzata (codice ISTAT; comune|foglio|particella|subalterno;
+CIG; codice fiscale/partita IVA, righe chiuse comprese) e mostra nuovi / già presenti uguali / già presenti ma
+diversi; «Importa» scrive solo i nuovi spuntati e aggiorna solo i diversi spuntati (origine `aura`, nessuna
+cancellazione).
+
+- **Comuni**: elenco ISTAT (xlsx del collegamento permanente, `POPOLA_URL_ISTAT`), doppio elenco regioni/province
+  con frecce; l'ambito dei comuni nuovi (obbligatorio in NocoBase) si propone per provincia e si può cambiare.
+- **Sedi**: è il censimento MEF esistente (stesso pannello).
+- **Catasto**: Zornade (`zornade_parcel_search` via MCP, chiave in Archivi → Server MCP): particelle per comune e
+  fogli; le nuove si aggiungono alla sede scelta, delle presenti si propone solo la superficie se manca. Le visure
+  SISTER (`vendor/visura-api`) restano lo strumento per subalterni, categorie e intestatari (dati personali).
+- **Contratti / Operatori**: BDNCP di ANAC (CIG mensili dell'anno filtrati per `cf_amministrazione_appaltante`,
+  aggiudicatari completi + aggiornamenti mensili): un solo scaricamento per le due schede. Contratti nuovi con
+  categoria da `oggetto_principale_contratto` (L/F/S), sigla operatore `XX`, importo del lotto, codice dal trigger;
+  dei presenti si completano solo importo e operatore mancanti.
+
+Da fare: verificare dal server datitec che il portale ANAC risponda al client del worker (dal contenitore di sviluppo
+il WAF ha respinto `curl`); valutare una cache dell'archivio aggiudicatari (circa 760 MB a ogni scaricamento).

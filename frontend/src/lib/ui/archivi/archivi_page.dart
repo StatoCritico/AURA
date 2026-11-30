@@ -7,6 +7,7 @@ import '../admin/pacchetti.dart';
 import '../admin/percorsi.dart';
 import '../comuni.dart';
 import 'monitor_convenzioni.dart';
+import 'popola_banche_dati.dart';
 import 'server_mcp.dart';
 
 /// Archivi (voce di menu `archivi`, progettazione/aura_pacchetti.md): pacchetti di modelli e
@@ -21,6 +22,7 @@ class ArchiviPage extends StatelessWidget {
     final schede = <(Scheda, Widget)>[
       (const Scheda(Icon(Icons.inventory_2_outlined), 'Pacchetti'), const PacchettiPage()),
       (const Scheda(Icon(Icons.domain_add_outlined), 'Censimento MEF'), const CensimentoMefPanel()),
+      (const Scheda(Icon(Icons.cloud_sync_outlined), 'Popola da banche dati'), const PopolaBancheDatiPanel()),
       (const Scheda(Icon(Icons.sync), 'Aggiornamenti'), const AggiornamentiPanel()),
       (const Scheda(Icon(Icons.travel_explore), 'Monitor convenzioni'), const MonitorConvenzioniPanel()),
       (const Scheda(Icon(Icons.hub_outlined), 'Server MCP'), const ServerMcpPanel()),
