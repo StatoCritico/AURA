@@ -241,6 +241,43 @@ class FiltroRupApi(unittest.TestCase):
         self.assertIn("Path=/api", cookie)
         self.assertEqual(c.get("/api/v1/bozze").status_code, 401)
 
+    # --- verifiche e Home con lo stesso ambito (ambito_bozze) ---
+
+    def test_verifiche_secondo_ambito(self):
+        """Chi vede l'atto ne avvia e ne vede la verifica; gli altri ricevono 404."""
+        t = self._client("tecnico")
+        modello = next(m for m in t.get("/api/v1/modelli").get_json() if m["codice"] == "AURA_DD_AFFIDAMENTO_DIRETTO_LAVORI")
+        atto = self._ok(t.post("/api/v1/bozze", json={"modello_id": modello["id"], "contratto_id": "1"}), 201)["id"]
+        # RUP del contratto 1 (Paolo), amministrativo, admin e autore: avviano e vedono la verifica
+        per_utente = {}
+        for utente in ("paolo", "amministrativo", "admin", "tecnico"):
+            c = self._client(utente)
+            v = self._ok(c.post("/api/v1/verifiche", json={"bozza_id": atto}), 202)
+            self.assertEqual(v["bozza_id"], atto)
+            per_utente[utente] = v["id"]
+            elenco = {x["id"] for x in self._ok(c.get(f"/api/v1/verifiche?bozza_id={atto}"))}
+            self.assertIn(v["id"], elenco, utente)
+            self._ok(c.get(f"/api/v1/verifiche/{v['id']}"))
+        # chi non vede l'atto (RUP di un altro contratto, altro gruppo) non ne avvia né vede le verifiche
+        for utente in ("luca.soprani", "energia", "rupx"):
+            c = self._client(utente)
+            self._ok(c.post("/api/v1/verifiche", json={"bozza_id": atto}), 404)
+            self._ok(c.get(f"/api/v1/verifiche?bozza_id={atto}"), 404)
+            self._ok(c.get(f"/api/v1/verifiche/{per_utente['tecnico']}"), 404)
+
+    def test_home_conta_gli_atti_visibili(self):
+        """Il contatore della Home è il numero di atti di "I miei atti", non solo di quelli propri."""
+        for utente in ("admin", "amministrativo", "paolo", "luca.soprani", "rupx", "tecnico", "energia"):
+            c = self._client(utente)
+            attesi = len(self._ids(c))
+            voci = [v for v in self._ok(c.get("/api/v1/home"))["da_fare"] if v["voce"] == "Atti" and v["dove"] == "I miei atti"]
+            self.assertEqual(voci[0]["numero"] if voci else 0, attesi, utente)
+        # Paolo (RUP) conta anche gli atti degli altri sui suoi contratti
+        p = self._client("paolo")
+        n = next(v["numero"] for v in self._ok(p.get("/api/v1/home"))["da_fare"] if v["dove"] == "I miei atti")
+        propri = sum(1 for b in self._ok(p.get("/api/v1/bozze")) if b["proprio"])
+        self.assertGreater(n, propri)
+
     # --- gruppi delle fasi ---
 
     def test_gruppi_fasi_api(self):

@@ -39,6 +39,33 @@ Future<void> main() async {
   ));
 }
 
+/// Tema dell'app (AttiPaApp).
+ThemeData temaApp() {
+  final tema = ColorScheme.fromSeed(seedColor: const Color(0xFF1F4E79));
+  return ThemeData(
+    colorScheme: tema,
+    fontFamily: 'Roboto',
+    useMaterial3: true,
+    // righe degli elenchi e altre voci cliccabili: al passaggio del mouse si evidenziano
+    // con un colore pieno, che copre il logo di sfondo (il testo resta sopra)
+    hoverColor: Color.alphaBlend(tema.primary.withValues(alpha: 0.16), tema.surface),
+    inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+    cardTheme: const CardThemeData(elevation: 0.5),
+    // barre di scorrimento sempre visibili (cursore e binario), anche per le tabelle
+    // (DataTable) di Admin, Anticorruzione, Performance e Ricerche: si vede che c'è altro
+    scrollbarTheme: const ScrollbarThemeData(
+      thumbVisibility: WidgetStatePropertyAll(true),
+      trackVisibility: WidgetStatePropertyAll(true),
+    ),
+    // fondo con il logo dell'ente sotto ogni pagina (TransizioneConSfondo): gli Scaffold
+    // sono trasparenti
+    scaffoldBackgroundColor: Colors.transparent,
+    pageTransitionsTheme: PageTransitionsTheme(builders: {
+      for (final piattaforma in TargetPlatform.values) piattaforma: const TransizioneConSfondo(),
+    }),
+  );
+}
+
 class AttiPaApp extends StatelessWidget {
   const AttiPaApp({super.key, this.pubblica});
 
@@ -46,26 +73,10 @@ class AttiPaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tema = ColorScheme.fromSeed(seedColor: const Color(0xFF1F4E79));
     return MaterialApp(
       title: pubblica == null ? 'AURA' : 'Amministrazione trasparente',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: tema,
-        fontFamily: 'Roboto',
-        useMaterial3: true,
-        // righe degli elenchi e altre voci cliccabili: al passaggio del mouse si evidenziano
-        // con un colore pieno, che copre il logo di sfondo (il testo resta sopra)
-        hoverColor: Color.alphaBlend(tema.primary.withValues(alpha: 0.16), tema.surface),
-        inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
-        cardTheme: const CardThemeData(elevation: 0.5),
-        // fondo con il logo dell'ente sotto ogni pagina (TransizioneConSfondo): gli Scaffold
-        // sono trasparenti
-        scaffoldBackgroundColor: Colors.transparent,
-        pageTransitionsTheme: PageTransitionsTheme(builders: {
-          for (final piattaforma in TargetPlatform.values) piattaforma: const TransizioneConSfondo(),
-        }),
-      ),
+      theme: temaApp(),
       locale: const Locale('it'),
       supportedLocales: const [Locale('it')],
       localizationsDelegates: const [
