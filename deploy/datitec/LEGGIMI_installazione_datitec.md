@@ -87,7 +87,7 @@ git config --global --add safe.directory /srv/aura   # la cartella è di root: g
 cd /srv/aura && git log --oneline -1 && ls deploy/datitec
 ls deploy/k8s/sql/0*.sql | wc -l
 ```
-**Esito giusto:** l'ultimo commit di `v1`; in `deploy/datitec` i file `10_migrazione_v10_immobili_reddito.sql`, `LEGGIMI_installazione_datitec.md`, `crea_database_aura.sql`, `env.datitec.esempio`, `permessi_nocobase.sql`, `registra_aura_v10.py`, `inventario_nocobase.sh` e la cartella `fusione`; il numero **`30`** (file dello schema di AURA).
+**Esito giusto:** l'ultimo commit di `v1`; in `deploy/datitec` i file `10_migrazione_v10_immobili_reddito.sql`, `LEGGIMI_installazione_datitec.md`, `crea_database_aura.sql`, `env.datitec.esempio`, `permessi_nocobase.sql`, `registra_aura_v10.py`, `inventario_nocobase.sh` e la cartella `fusione`; il numero **`31`** (file dello schema di AURA).
 
 ---
 
@@ -151,7 +151,7 @@ sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PAS
 ```
 **Esito giusto:** nessun errore; un numero intorno a **30** (righe di permessi su `nocobase`). Se un GRANT dice che una tabella non esiste (es. `codici_appalti`), mandami la riga.
 
-**E.4 Schema di AURA** (30 file, in ordine, nel database `aura`):
+**E.4 Schema di AURA** (31 file, in ordine, nel database `aura`):
 ```bash
 cd /srv/aura
 for f in deploy/k8s/sql/0*.sql; do
@@ -160,7 +160,7 @@ for f in deploy/k8s/sql/0*.sql; do
 done
 sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N -e "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = '"'"'aura'"'"'"'
 ```
-**Esito giusto:** 30 righe `== deploy/k8s/sql/…` senza messaggi di errore dopo l'ultima (`0079_server_mcp_normattiva_unico.sql`) e il numero di tabelle **61**. Se si ferma con un errore, mandami le ultime righe.
+**Esito giusto:** 31 righe `== deploy/k8s/sql/…` senza messaggi di errore dopo l'ultima (`0080_gruppi_voci_secondarie.sql`) e il numero di tabelle **61**. Se si ferma con un errore, mandami le ultime righe.
 
 ---
 
@@ -319,3 +319,24 @@ sudo docker compose up -d api
 ```
 
 **L.4 Prova:** dal PC apri **https://aura.auslromagna.it** (anche `http://` porta lì): lucchetto chiuso, pagina di accesso di AURA, accesso con il tuo utente.
+
+
+## Parte M — Aggiornamento del 1/12 (gruppi, mappa, posizioni ANNCSU)
+
+**M.1 Codice e migrazione nuova** (solo la `0080`, rilanciabile):
+```bash
+cd /srv/aura && sudo git pull && git log --oneline -1
+sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 aura' < deploy/k8s/sql/0080_gruppi_voci_secondarie.sql && echo "0080 ok"
+```
+**M.2 Immagini e riavvio:**
+```bash
+sudo docker compose build frontend api worker && sudo docker compose up -d
+sudo docker compose ps --format '{{.Name}} {{.Status}}'
+```
+Poi nel browser **Ctrl+F5**.
+
+**M.3 Prove**
+- Amministrazione → Gruppi: gruppi in colonna, voci in riga, Espandi/Comprimi tutto; i permessi di prima ci sono ancora.
+- Patrimonio → Mappa: rotella e trascinamento, confini (casella «Confini amministrativi»), 3D con Ctrl+trascinamento.
+- Archivi → Popola da banche dati → Posizioni (ANNCSU): Scarica (Emilia-Romagna, circa 30 MB), poi Anteprima; mandami quante sedi sono «civico esatto», «civico vicino», «solo via», «non trovata».
+- Atti: salvataggio di un atto nella cartella CONTRATTI.
