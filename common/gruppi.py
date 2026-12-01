@@ -170,9 +170,18 @@ def ruoli_bloccati(codice: str) -> list[str] | None:
     return None
 
 
-def permesso_iniziale(codice: str) -> str:
-    """Permesso con cui nasce una voce: Admin usa, gli altri mostra (poi si personalizza)."""
-    return permesso_bloccato(codice) or MOSTRA
+# Permessi predefiniti delle voci principali per i gruppi diversi da Admin (richiesta
+# dell'utente dell'1/12/2026): Strumenti «Usa» per tutti, Visitatori compreso; Archivi e
+# Amministrazione «Inattivo»; il resto «Mostra». Valgono per tutte le schede della voce, per i
+# gruppi predefiniti di un ente nuovo e per quelli creati con «Nuovo gruppo» (poi si
+# personalizzano); per le installazioni esistenti la migrazione 0081, una volta sola.
+PREDEFINITI_VOCI: dict[str, str] = {"strumenti": USA, "archivi": INATTIVO, "amministrazione": INATTIVO}
+
+
+def permesso_iniziale(codice: str, voce: str | None = None) -> str:
+    """Permesso con cui nasce una voce (scheda o principale): Admin usa, gli altri quello di
+    [PREDEFINITI_VOCI] per la voce principale, altrimenti mostra (poi si personalizza)."""
+    return permesso_bloccato(codice) or PREDEFINITI_VOCI.get((voce or "").split(".", 1)[0], MOSTRA)
 
 
 def basta(permesso: str | None, livello: str) -> bool:
@@ -209,7 +218,7 @@ async def assicura_gruppi(sessione: AsyncSession, ente_id: str) -> dict[str, Gru
     mancanti = [
         GruppoVoce(gruppo_id=g.id, voce=voce,
                    permesso=permesso_bloccato(g.codice) or righe.get((g.id, voce_precedente(voce)))
-                   or permesso_iniziale(g.codice))
+                   or permesso_iniziale(g.codice, voce))
         for g in gruppi.values()
         for voce in FOGLIE
         if (g.id, voce) not in righe
@@ -229,7 +238,7 @@ async def voci_gruppo(sessione: AsyncSession, gruppo: Gruppo) -> dict[str, str]:
         return {voce: fisso for voce in FOGLIE}
     righe = {v.voce: v.permesso for v in (await sessione.scalars(
         select(GruppoVoce).where(GruppoVoce.gruppo_id == gruppo.id))).all()}  # fmt: skip
-    return {voce: righe.get(voce, MOSTRA) for voce in FOGLIE}
+    return {voce: righe.get(voce) or permesso_iniziale(gruppo.codice, voce) for voce in FOGLIE}
 
 
 async def gruppo_effettivo(sessione: AsyncSession, user: User) -> Gruppo:

@@ -8,6 +8,7 @@ import 'art35.dart';
 import 'catalogo.dart' show controllaSimili;
 import 'comune.dart';
 import 'importa_procedimenti.dart';
+import '../permessi.dart';
 
 const apiProcedimentiAc = '$apiAnticorruzione/procedimenti';
 
@@ -192,19 +193,19 @@ class _ElencoProcedimentiState extends State<ElencoProcedimenti> {
               ),
             ),
             if (diretta) ...[
-              FilledButton.icon(onPressed: () => _nuovo(strutture), icon: const Icon(Icons.add, size: 18), label: const Text('Nuovo procedimento')),
-              OutlinedButton.icon(
+              AzioneModifica(child: FilledButton.icon(onPressed: () => _nuovo(strutture), icon: const Icon(Icons.add, size: 18), label: const Text('Nuovo procedimento'))),
+              AzioneModifica(child: OutlinedButton.icon(
                 onPressed: () => _importa(strutture),
                 icon: const Icon(Icons.download_outlined, size: 18),
                 label: const Text('Importa dal sito o da documenti'),
-              ),
+              )),
             ],
             if (widget.gestione == GestioneProcedimenti.proposte)
-              OutlinedButton.icon(
+              AzioneModifica(child: OutlinedButton.icon(
                 onPressed: () => _nuovo(strutture),
                 icon: const Icon(Icons.outgoing_mail, size: 18),
                 label: const Text('Proponi un procedimento'),
-              ),
+              )),
             ...widget.azioni,
           ]),
           const SizedBox(height: 12),
@@ -352,18 +353,18 @@ class _ProcedimentoPageState extends State<ProcedimentoPage> {
                 titolo: '${p['codice']} - ${p['denominazione']}',
                 azioni: [
                   if (modificabile) ...[
-                    TextButton.icon(
+                    AzioneModifica(child: TextButton.icon(
                       icon: const Icon(Icons.edit_outlined, size: 18),
                       label: Text(diretta ? 'Modifica' : 'Proponi modifica'),
                       onPressed: () => _modifica(p, strutture),
-                    ),
+                    )),
                     if (attivita.isEmpty)
-                      TextButton.icon(
+                      AzioneModifica(child: TextButton.icon(
                         style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
                         icon: const Icon(Icons.delete_outline, size: 18),
                         label: Text(diretta ? 'Elimina' : 'Proponi eliminazione'),
                         onPressed: () => _elimina(p),
-                      ),
+                      )),
                   ],
                 ],
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

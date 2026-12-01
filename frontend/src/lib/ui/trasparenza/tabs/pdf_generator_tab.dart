@@ -10,6 +10,7 @@ import '../widgets/modulo.dart';
 import '../widgets/precompila_da_fonte.dart';
 import '../widgets/selettore_schema.dart';
 import '../utils/error_dialog.dart';
+import '../../permessi.dart';
 
 /// Generazione dei documenti conformi agli schemi ANAC: un form per ogni
 /// schema servito dall'API (common/trasparenza/schemi/*.yaml).
@@ -331,13 +332,13 @@ class _PdfGeneratorTabState extends State<PdfGeneratorTab>
             const SizedBox(height: 12),
             Align(
               alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
+              child: AzioneModifica(child: OutlinedButton.icon(
                 icon: const Icon(Icons.auto_fix_high),
                 label: const Text('Precompila da pagina web o documento'),
                 onPressed: _estrazioneInCorso || _isGenerating
                     ? null
                     : _precompila,
-              ),
+              )),
             ),
             if (_estrazioneInCorso) ...[
               const SizedBox(height: 12),

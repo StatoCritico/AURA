@@ -49,11 +49,14 @@ from common.norme_manuali import ricostruisci_versioni, scomponi
 
 log = logging.getLogger("atti_api.norme_manuali")
 
+from auth.gruppi import con_voce, controlla_voce  # «Mostra» = sola consultazione
+
 bp = Blueprint("norme_manuali", __name__, url_prefix="/api/v1/norme-manuali")
 
 # consultazione per tutti; inserimento e modifica per controllori e amministratori, perché
 # le norme manuali entrano nella verifica di tutti gli atti
-gestore = autenticato(Ruolo.CONTROLLORE)
+# AURA: oltre al ruolo, «Usa» sulla scheda Atti → Libreria normativa per modificare e scaricare
+gestore = con_voce(autenticato(Ruolo.CONTROLLORE), "atti.libreria")
 
 
 def _denominazioni(citazione: str, valori: list[str]) -> list[str]:
@@ -425,6 +428,7 @@ async def elimina_testo(testo_id: str):
 
 @bp.get("/testi/<testo_id>/file")
 @autenticato()
+@controlla_voce("atti.libreria", "usa")  # uno scaricamento
 async def file_testo(testo_id: str):
     testo = await _testo(sessione_db(), testo_id)
     try:

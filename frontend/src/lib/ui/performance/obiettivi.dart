@@ -6,6 +6,7 @@ import '../comuni.dart';
 import 'comune.dart';
 import 'importa_obiettivi.dart';
 import 'proposte.dart';
+import '../permessi.dart';
 
 /// Obiettivi di una struttura in un anno del PIAO, con il totale degli impegni e il
 /// completamento, e i nuovi obiettivi proposti; aprendone uno, le sue azioni e misure e lo
@@ -228,11 +229,11 @@ class _ObiettiviTabState extends State<ObiettiviTab> with AutomaticKeepAliveClie
               BarraCompletamento(elenco['completamento'] as num?),
             ]),
             if (aggiunta != null && totale < 100)
-              FilledButton.icon(
+              AzioneModifica(child: FilledButton.icon(
                 onPressed: () => _nuovo(100 - totale, diretto: aggiunta == 'DIRETTA'),
                 icon: const Icon(Icons.add),
                 label: Text(aggiunta == 'DIRETTA' ? 'Nuovo obiettivo' : 'Proponi un nuovo obiettivo'),
-              )
+              ))
             // il motivo al posto del pulsante, per non lasciarlo sparire senza spiegazione
             else if (aggiunta != null || elenco['motivo_aggiunta'] != null)
               _MotivoAggiunta(elenco['motivo_aggiunta'] as String? ??
@@ -241,11 +242,11 @@ class _ObiettiviTabState extends State<ObiettiviTab> with AutomaticKeepAliveClie
                       : 'Impegno già al 100%: per un nuovo obiettivo proponi prima di ridurre l\'impegno di un altro.')),
             // gli obiettivi del PIAO letti dal documento (approvatore, PIAO aperto)
             if (dati.approvatore && dati.piaoDi(_piaoId)?['stato'] == 'APERTO')
-              OutlinedButton.icon(
+              AzioneModifica(child: OutlinedButton.icon(
                 onPressed: () => _importa(dati),
                 icon: const Icon(Icons.auto_awesome, size: 18),
                 label: const Text('Importa dal PIAO'),
-              ),
+              )),
           ]),
           const SizedBox(height: 16),
           if (obiettivi.isEmpty && proposti.isEmpty) const Center(child: Text('Nessun obiettivo per la struttura in questo anno.')),
@@ -476,26 +477,26 @@ class _VistaObiettivoState extends State<VistaObiettivo> {
             titolo: titolo,
             azioni: [
               if (modificabile) ...[
-                TextButton.icon(icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Modifica'), onPressed: () => _modifica(o)),
-                TextButton.icon(
+                AzioneModifica(child: TextButton.icon(icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Modifica'), onPressed: () => _modifica(o))),
+                AzioneModifica(child: TextButton.icon(
                   style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
                   icon: const Icon(Icons.delete_outline, size: 18),
                   label: const Text('Elimina'),
                   onPressed: () => _elimina(o),
-                ),
+                )),
               ],
               if (o['proponibile'] == true) ...[
-                TextButton.icon(
+                AzioneModifica(child: TextButton.icon(
                   icon: const Icon(Icons.edit_note, size: 18),
                   label: const Text('Proponi modifiche'),
                   onPressed: () => _proponi(o, 'MODIFICA'),
-                ),
-                TextButton.icon(
+                )),
+                AzioneModifica(child: TextButton.icon(
                   style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
                   icon: const Icon(Icons.delete_sweep_outlined, size: 18),
                   label: const Text('Proponi eliminazione'),
                   onPressed: () => _proponi(o, 'ELIMINA'),
-                ),
+                )),
               ],
             ],
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -522,14 +523,14 @@ class _VistaObiettivoState extends State<VistaObiettivo> {
             titolo: 'Azioni e misure',
             azioni: [
               if (modificabile && impegnoElementi < 100)
-                TextButton.icon(icon: const Icon(Icons.add, size: 18), label: const Text('Azione'), onPressed: () => _nuovoElemento(o, 'AZIONE')),
+                AzioneModifica(child: TextButton.icon(icon: const Icon(Icons.add, size: 18), label: const Text('Azione'), onPressed: () => _nuovoElemento(o, 'AZIONE'))),
               // si copia con impegno 0%: anche con le azioni e misure già al 100%
               if (modificabile && dati.misureDisponibili)
-                TextButton.icon(icon: const Icon(Icons.account_tree_outlined, size: 18), label: const Text('Dalla mappatura'),
-                    onPressed: () => _copiaDallaMappatura(o)),
+                AzioneModifica(child: TextButton.icon(icon: const Icon(Icons.account_tree_outlined, size: 18), label: const Text('Dalla mappatura'),
+                    onPressed: () => _copiaDallaMappatura(o))),
               if (modificabile && impegnoElementi < 100 && dati.misureDisponibili)
-                TextButton.icon(icon: const Icon(Icons.add_moderator_outlined, size: 18), label: const Text('Misura'),
-                    onPressed: () => _nuovoElemento(o, 'MISURA')),
+                AzioneModifica(child: TextButton.icon(icon: const Icon(Icons.add_moderator_outlined, size: 18), label: const Text('Misura'),
+                    onPressed: () => _nuovoElemento(o, 'MISURA'))),
             ],
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Align(alignment: Alignment.centerLeft, child: TotaleImpegno(impegnoElementi, testo: 'Impegno delle azioni e misure')),

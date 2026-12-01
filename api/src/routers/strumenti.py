@@ -22,10 +22,14 @@ from common.models import StatoVerifica, StrumentoLavoro
 from deps import autenticato, db, ente_id, impostazioni, notifica, utente
 from web import ErroreApi, allegato, file_caricato, nessun_contenuto
 
+from auth.gruppi import con_voce, controlla_voce  # «Mostra» = sola consultazione
+
 bp = Blueprint("strumenti", __name__, url_prefix="/api/v1/strumenti")
 
 # tutti gli utenti dell'ente, qualunque modulo abbia
-utente_strumenti = autenticato(modulo=None)
+# AURA: scheda Strumenti → Da PDF a documento modificabile: elenco e stato come prima; nuova
+# conversione, eliminazione e scaricamento del file «Usa»
+utente_strumenti = con_voce(autenticato(modulo=None), "strumenti.da_pdf")
 
 MAX_IN_ATTESA = 5  # conversioni in coda o in corso per utente
 STATI = {StatoVerifica.IN_CODA: "in_coda", StatoVerifica.IN_CORSO: "in_corso",
@@ -123,6 +127,7 @@ async def stato_conversione(lavoro_id: str):
 
 @bp.get("/conversioni/<lavoro_id>/file")
 @utente_strumenti
+@controlla_voce("strumenti.da_pdf", "usa")  # uno scaricamento
 async def scarica_conversione(lavoro_id: str):
     """Il documento prodotto."""
     lavoro = await _lavoro_utente(lavoro_id)

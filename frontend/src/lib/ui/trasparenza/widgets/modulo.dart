@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
+import '../../permessi.dart';
 
 /// Elementi di impaginazione comuni alle schede di analisi e di generazione:
 /// passi numerati, pannello informativo, pulsanti con esito e conferma prima
@@ -200,7 +201,7 @@ class BarraAzioni extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: FilledButton.icon(
+              child: AzioneModifica(child: FilledButton.icon(
                 icon: Icon(icona),
                 label: Text(etichetta),
                 onPressed: inCorso ? null : onPressed,
@@ -211,7 +212,7 @@ class BarraAzioni extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-              ),
+              )),
             ),
           ],
         ),

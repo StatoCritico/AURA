@@ -23,3 +23,25 @@ async def abilita_tecnici(db, voci: tuple[str, ...]) -> None:
         if "REDATTORE" not in (u.ruoli or []):
             u.ruoli = [*(u.ruoli or []), "REDATTORE"]
     await db.commit()
+
+
+async def usa_ovunque(url: str) -> None:
+    """Per i test delle aree che non provano i permessi dei gruppi: tutti i gruppi di tutti gli
+    enti hanno «Usa» su tutte le voci (gli utenti senza gruppo sono in Visitatori), così i ruoli
+    interni di atti-pa decidono come prima. «Mostra» è la sola consultazione (1/12/2026)."""
+    from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+
+    from common.models import Ente
+
+    motore = create_async_engine(url)
+    async with AsyncSession(motore) as db:
+        for ente in (await db.execute(select(Ente))).scalars().all():
+            for gruppo in (await G.assicura_gruppi(db, ente.id)).values():
+                for voce in G.FOGLIE:
+                    gv = await db.get(GruppoVoce, (gruppo.id, voce))
+                    if gv is None:
+                        db.add(GruppoVoce(gruppo_id=gruppo.id, voce=voce, permesso=G.USA))
+                    else:
+                        gv.permesso = G.USA
+        await db.commit()
+    await motore.dispose()

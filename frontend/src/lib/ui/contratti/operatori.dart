@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../permessi.dart';
 import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comune/tabella_scheda.dart';
@@ -229,17 +230,21 @@ class _OperatoriPageState extends State<OperatoriPage> {
       ),
     ];
     final azioni = <Widget>[
-      if (!widget.solaLettura)
-        TestoGuida(
-          titolo: 'Importa operatori',
-          testo: 'Carica un file CSV o Excel di operatori: i nuovi si aggiungono, gli esistenti (stessa partita IVA o '
-              'codice fiscale) si aggiornano; alla fine il riepilogo con gli scartati.',
+      // AURA: con «Mostra» (sola consultazione) importazione, scaricamento, nuovo e chiusura
+      // restano visibili ma disattivati
+      TestoGuida(
+        titolo: 'Importa operatori',
+        testo: 'Carica un file CSV o Excel di operatori: i nuovi si aggiungono, gli esistenti (stessa partita IVA o '
+            'codice fiscale) si aggiornano; alla fine il riepilogo con gli scartati.',
+        child: AzioneModifica(
+          consultazione: widget.solaLettura,
           child: OutlinedButton.icon(onPressed: _importa, icon: const Icon(Icons.upload_file), label: const Text('Importa operatori')),
         ),
+      ),
       TestoGuida(
         titolo: 'Scarica CSV',
         testo: 'Scarica gli operatori presenti o il modello vuoto da compilare e reimportare.',
-        child: MenuAnchor(
+        child: AzioneModifica(consultazione: widget.solaLettura, child: MenuAnchor(
           builder: (context, menu, _) => OutlinedButton.icon(
             onPressed: () => menu.isOpen ? menu.close() : menu.open(),
             icon: const Icon(Icons.download),
@@ -257,16 +262,20 @@ class _OperatoriPageState extends State<OperatoriPage> {
               child: const Text('Modello vuoto da compilare'),
             ),
           ],
-        ),
+        )),
       ),
-      if (!widget.solaLettura) ...[
-        FilledButton.tonalIcon(onPressed: _nuovo, icon: const Icon(Icons.add), label: const Text('Nuovo operatore')),
-        IconButton(
+      AzioneModifica(
+        consultazione: widget.solaLettura,
+        child: FilledButton.tonalIcon(onPressed: _nuovo, icon: const Icon(Icons.add), label: const Text('Nuovo operatore')),
+      ),
+      AzioneModifica(
+        consultazione: widget.solaLettura,
+        child: IconButton(
           tooltip: 'Chiudi l\'operatore selezionato',
           onPressed: _selezionato == null ? null : () => _elimina(_selezionato!),
           icon: IconaElimina(attiva: _selezionato != null),
         ),
-      ],
+      ),
     ];
     return FutureBuilder<Map<String, dynamic>>(
       future: _operatori,

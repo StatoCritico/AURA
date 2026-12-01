@@ -18,6 +18,19 @@ permesso più ampio fra le sue schede) o una scheda (`contratti.operatori`); con
 scheda si ricava dalla richiesta (es. dalla tabella nel percorso): se la funzione restituisce
 None o una scheda che non c'è, vale la voce principale. Come `deps.autenticato`, imposta l'utente della richiesta
 (`deps.utente()`) e, se indicato, controlla il modulo di atti-pa abilitato per l'ente.
+
+«Mostra» è la sola consultazione (decisione dell'utente dell'1/12/2026, in tutte le schede):
+si legge, si filtra e si cerca, ma non si modifica né si esporta niente. Per i router che hanno
+già un loro decoratore di accesso (ruoli interni di atti-pa, moduli dell'ente) c'è
+[controlla_voce], da mettere SOTTO quel decoratore (l'utente è già impostato), o [con_voce] che
+li compone:
+
+    redattore_atti = con_voce(redattore, "atti.miei_atti")   # GET come prima, il resto `usa`
+
+    @bp.get("/<id>/documento")
+    @redattore
+    @controlla_voce("atti.miei_atti", "usa")                   # un'esportazione: `usa`
+    async def documento(id): ...
 """
 
 from __future__ import annotations
@@ -28,13 +41,86 @@ from functools import wraps
 from http import HTTPStatus
 from typing import Any
 
-from flask import g
+from flask import g, request
 
 from deps import autenticato, db
 from web import ErroreApi
 from common import gruppi as G
 
 log = logging.getLogger("atti_api.auth")
+
+
+# messaggio delle scritture e delle esportazioni rifiutate a chi ha solo «Mostra» (lo stesso
+# suggerimento dei pulsanti disattivati nell'app)
+SOLO_CONSULTAZIONE = "Solo consultazione: permesso Mostra"
+NON_DISPONIBILE = "Funzione non disponibile per il tuo gruppo"
+# metodi di sola lettura: con [controlla_voce] senza livello restano come prima
+LETTURE = ("GET", "HEAD", "OPTIONS")
+
+
+async def verifica_voce(chiavi: str | tuple[str, ...], livello: str) -> None:
+    """Errore 403 se l'utente della richiesta non ha [livello] su nessuna delle [chiavi]."""
+    chiavi = (chiavi,) if isinstance(chiavi, str) else chiavi
+    permessi = []
+    for chiave in chiavi:
+        permesso = await G.permesso_utente(db(), g.utente, chiave)
+        if G.basta(permesso, livello):
+            return
+        permessi.append(permesso)
+    log.debug("Utente %s: voci %s %s, richiesto %s", g.utente.username, chiavi, permessi, livello)
+    sola_lettura = livello == G.USA and G.MOSTRA in permessi
+    raise ErroreApi(HTTPStatus.FORBIDDEN, SOLO_CONSULTAZIONE if sola_lettura else NON_DISPONIBILE)
+
+
+def _chiavi(voce: str | tuple[str, ...], scheda, kwargs: dict[str, Any]) -> tuple[str, ...]:
+    """Le voci da controllare: [voce] (una o più alternative) o, con [scheda], la scheda della
+    richiesta (suffisso della voce, es. "operatori", o chiave intera, es. "atti.controllo")."""
+    if scheda is not None and (s := scheda(kwargs)):
+        if isinstance(s, tuple):
+            return tuple(k for k in s if k in G.VOCI) or ((voce,) if isinstance(voce, str) else voce)
+        chiave = s if "." in s else f"{voce}.{s}" if isinstance(voce, str) else s
+        if chiave in G.VOCI:
+            return (chiave,)
+    return (voce,) if isinstance(voce, str) else voce
+
+
+def controlla_voce(
+    voce: str | tuple[str, ...],
+    livello: str | None = None,
+    scheda: Callable[[dict[str, Any]], str | tuple[str, ...] | None] | None = None,
+):
+    """Controllo del permesso del gruppo su [voce] dentro una vista già autenticata (va sotto il
+    decoratore di accesso del router). [livello] None: le letture (GET) restano come prima, gli
+    altri metodi chiedono `usa`; "usa" anche per le letture che sono esportazioni o scaricamenti.
+    [voce] può essere una tupla di alternative (basta una). Il ruolo ADMIN passa sempre."""
+    for v in (voce,) if isinstance(voce, str) else voce:
+        if v not in G.VOCI:
+            raise ValueError(f"Voce del menu sconosciuta: {v}")
+    if livello not in (None, G.USA, G.MOSTRA):
+        raise ValueError("Il livello richiesto è 'usa', 'mostra' o None")
+
+    def decoratore(vista):
+        @wraps(vista)
+        async def controllata(*args, **kwargs):
+            richiesto = livello or (None if request.method in LETTURE else G.USA)
+            if richiesto is not None:
+                await verifica_voce(_chiavi(voce, scheda, kwargs), richiesto)
+            return await vista(*args, **kwargs)
+
+        return controllata
+
+    return decoratore
+
+
+def con_voce(
+    accesso: Callable,
+    voce: str | tuple[str, ...],
+    livello: str | None = None,
+    scheda: Callable[[dict[str, Any]], str | tuple[str, ...] | None] | None = None,
+):
+    """Il decoratore di accesso [accesso] (es. `deps.redattore`) seguito da [controlla_voce]."""
+    controllo = controlla_voce(voce, livello, scheda)
+    return lambda vista: accesso(controllo(vista))
 
 
 def richiede_voce(
@@ -51,13 +137,7 @@ def richiede_voce(
     def decoratore(vista):
         @wraps(vista)
         async def controllata(*args, **kwargs):
-            chiave = voce
-            if scheda is not None and (s := scheda(kwargs)) and f"{voce}.{s}" in G.VOCI:
-                chiave = f"{voce}.{s}"
-            permesso = await G.permesso_utente(db(), g.utente, chiave)
-            if not G.basta(permesso, livello):
-                log.debug("Utente %s: voce %s %s, richiesto %s", g.utente.username, chiave, permesso, livello)
-                raise ErroreApi(HTTPStatus.FORBIDDEN, "Funzione non disponibile per il tuo gruppo")
+            await verifica_voce(_chiavi(voce, scheda, kwargs), livello)
             return await vista(*args, **kwargs)
 
         return autenticato(modulo=modulo)(controllata)

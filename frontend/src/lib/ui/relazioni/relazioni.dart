@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../trasparenza/browser.dart' show scaricaBytes;
+import '../permessi.dart';
 
 const apiRelazioni = '/api/v1/relazioni';
 
@@ -184,13 +185,13 @@ class _RelazioniTabState extends State<RelazioniTab> with AutomaticKeepAliveClie
   Widget _sezione(_SezioneBozza s) => Sezione(
         titolo: s.dati['titolo'] as String,
         azioni: [
-          TextButton.icon(
+          AzioneModifica(child: TextButton.icon(
             icon: s.inCorso
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.auto_awesome_outlined, size: 18),
             label: Text(s.testo.text.trim().isEmpty ? 'Scrivi il testo' : 'Riscrivi'),
             onPressed: s.inCorso ? null : () => _scrivi(s),
-          ),
+          )),
         ],
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           TextField(
@@ -283,13 +284,13 @@ class _RelazioniTabState extends State<RelazioniTab> with AutomaticKeepAliveClie
             Text('${relazione['ente']} - ${relazione['sottotitolo']}'),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              OutlinedButton.icon(
+              AzioneModifica(child: OutlinedButton.icon(
                 icon: const Icon(Icons.auto_awesome_outlined),
                 label: const Text('Scrivi i testi mancanti'),
                 onPressed: _sezioni.any((s) => s.inCorso) ? null : _scriviTutte,
-              ),
-              OutlinedButton.icon(icon: const Icon(Icons.download), label: const Text('Scarica DOCX'), onPressed: () => _esporta('docx')),
-              OutlinedButton.icon(icon: const Icon(Icons.download), label: const Text('Scarica ODT'), onPressed: () => _esporta('odt')),
+              )),
+              AzioneModifica(child: OutlinedButton.icon(icon: const Icon(Icons.download), label: const Text('Scarica DOCX'), onPressed: () => _esporta('docx'))),
+              AzioneModifica(child: OutlinedButton.icon(icon: const Icon(Icons.download), label: const Text('Scarica ODT'), onPressed: () => _esporta('odt'))),
             ]),
             const SizedBox(height: 12),
             for (final s in _sezioni) _sezione(s),

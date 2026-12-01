@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../crediti.dart';
+import '../permessi.dart';
 import 'api_patrimonio.dart';
 
 /// Voce "Visure": tre schede con il loro percorso guidato. "Scarica aggiornate" e "Scarica
@@ -294,12 +295,18 @@ class _ScaricaState extends State<_Scarica> {
           content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // Wrap: sul telefono i due pulsanti vanno a capo invece di uscire dallo schermo
             Wrap(spacing: 12, runSpacing: 8, children: [
-              FilledButton.icon(
-                onPressed: _lavoro || _scelte.isEmpty ? null : _avvia,
-                icon: const Icon(Icons.play_arrow),
-                label: Text('Avvia ${_scelte.length} visure ${storica ? 'storiche' : 'aggiornate'}'),
+              AzioneModifica(
+                child: FilledButton.icon(
+                  onPressed: _lavoro || _scelte.isEmpty ? null : _avvia,
+                  icon: const Icon(Icons.play_arrow),
+                  label: Text('Avvia ${_scelte.length} visure ${storica ? 'storiche' : 'aggiornate'}'),
+                ),
               ),
-              OutlinedButton.icon(onPressed: _aggiorna, icon: const Icon(Icons.refresh), label: const Text('Controlla gli esiti')),
+              // registra gli esiti arrivati: anche questo è una modifica
+              AzioneModifica(
+                child: OutlinedButton.icon(
+                    onPressed: _aggiorna, icon: const Icon(Icons.refresh), label: const Text('Controlla gli esiti')),
+              ),
             ]),
             if (_avvio != null) ...[
               const SizedBox(height: 8),
@@ -402,10 +409,12 @@ class _AllineaState extends State<_Allinea> {
             const Text('Si leggono i PDF delle visure e i risultati di visura-api nella cartella del catasto '
                 '(Archivi → Percorsi). Intestatari e codici fiscali non vengono salvati.'),
             const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: _lavoro ? null : _leggi,
-              icon: _lavoro ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.search),
-              label: const Text('Leggi la cartella'),
+            AzioneModifica(
+              child: FilledButton.icon(
+                onPressed: _lavoro ? null : _leggi,
+                icon: _lavoro ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.search),
+                label: const Text('Leggi la cartella'),
+              ),
             ),
           ]),
         ),
@@ -462,10 +471,12 @@ class _AllineaState extends State<_Allinea> {
             Text('Si applicano ${_scelte['nuove']!.length} unità nuove, ${_scelte['modificate']!.length} modifiche '
                 'e ${_scelte['da_sopprimere']!.length} soppressioni.'),
             const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: _lavoro || a == null || _esito != null ? null : _conferma,
-              icon: const Icon(Icons.check),
-              label: const Text('Aggiorna il catasto'),
+            AzioneModifica(
+              child: FilledButton.icon(
+                onPressed: _lavoro || a == null || _esito != null ? null : _conferma,
+                icon: const Icon(Icons.check),
+                label: const Text('Aggiorna il catasto'),
+              ),
             ),
             if (_esito != null)
               Text('Fatto: ${(_esito!['applicate'] as Map)['nuove']} nuove, ${(_esito!['applicate'] as Map)['modificate']} '

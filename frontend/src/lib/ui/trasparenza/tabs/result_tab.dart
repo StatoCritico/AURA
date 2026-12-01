@@ -11,6 +11,7 @@ import '../result_manager.dart';
 import '../servizio.dart';
 import '../utils/html2document.dart';
 import '../widgets/editor_documento.dart';
+import '../../permessi.dart';
 
 /// Risultati ed editor: mostra l'ultimo risultato di analisi o il documento
 /// generato, permette di modificarlo, salvarlo, scaricarlo in PDF o Word e
@@ -522,6 +523,8 @@ class _ResultTabState extends State<ResultTab>
   /// Restituisce true se non resta niente da salvare.
   Future<bool> _salvaAutomatico() async {
     _timerSalvataggio?.cancel();
+    // AURA: con «Mostra» (sola consultazione) il documento si guarda, le modifiche non si salvano
+    if (mounted && soloConsultazione(context)) return true;
     while (_salvataggioInCorso) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
@@ -922,7 +925,7 @@ class _ResultTabState extends State<ResultTab>
           child: Tooltip(
             message:
                 'Unisce i documenti selezionati, nell\'ordine dell\'elenco, al verbale di validazione',
-            child: FilledButton.tonalIcon(
+            child: AzioneModifica(child: FilledButton.tonalIcon(
               icon: const Icon(Icons.assignment_outlined),
               label: Text(
                 _selezionati.isEmpty
@@ -932,7 +935,7 @@ class _ResultTabState extends State<ResultTab>
               onPressed: _selezionati.isEmpty || _operazione != null
                   ? null
                   : _creaVerbale,
-            ),
+            )),
           ),
         ),
       ],
@@ -1043,7 +1046,7 @@ class _ResultTabState extends State<ResultTab>
             ),
           ),
           onTap: _operazione == null ? () => _apriDocumento(documento) : null,
-          trailing: PopupMenuButton<String>(
+          trailing: AzioneModifica(child: PopupMenuButton<String>(
             tooltip: 'Azioni',
             enabled: _operazione == null,
             onOpened: () => _menu(true),
@@ -1070,7 +1073,7 @@ class _ResultTabState extends State<ResultTab>
                   colore: colori.error,
                 ),
             ],
-          ),
+          )),
         );
       },
     );
@@ -1212,7 +1215,7 @@ class _ResultTabState extends State<ResultTab>
         spacing: 8,
         runSpacing: 8,
         children: [
-          PopupMenuButton<String>(
+          AzioneModifica(child: PopupMenuButton<String>(
             tooltip: 'Azioni sul documento',
             enabled: libero,
             onOpened: () => _menu(true),
@@ -1275,15 +1278,15 @@ class _ResultTabState extends State<ResultTab>
                 ],
               ),
             ),
-          ),
+          )),
           // I documenti già salvati si salvano da soli: il pulsante serve
           // solo la prima volta, per scegliere il nome.
           if (_docId == null)
-            FilledButton.icon(
+            AzioneModifica(child: FilledButton.icon(
               icon: const Icon(Icons.save_outlined),
               label: const Text('Salva'),
               onPressed: libero ? _salva : null,
-            ),
+            )),
         ],
       ),
     );

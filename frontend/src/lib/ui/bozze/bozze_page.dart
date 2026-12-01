@@ -4,6 +4,7 @@ import '../atti/filtro_rup.dart';
 import '../comuni.dart';
 import 'bozza_editor_page.dart';
 import 'nuovo_atto.dart';
+import '../permessi.dart';
 
 /// Testo breve dell'avanzamento di una bozza (0 = domande iniziali, 1-4 = fasi, 5 = verifica).
 /// Avanzamento dai dati inseriti: fasi senza dati mancanti (null = domande da completare).
@@ -177,11 +178,11 @@ class _BozzePageState extends State<BozzePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: AzioneModifica(child: FloatingActionButton.extended(
         onPressed: _nuova,
         icon: const Icon(Icons.add),
         label: const Text('Nuovo atto'),
-      ),
+      )),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(children: [
@@ -245,11 +246,11 @@ class _BozzePageState extends State<BozzePage> {
                           ].join('\n')),
                           isThreeLine: true,
                           trailing: _eliminabile(b)
-                              ? IconButton(
+                              ? AzioneModifica(child: IconButton(
                                   tooltip: 'Elimina',
                                   icon: const IconaElimina(),
                                   onPressed: () => _elimina(b),
-                                )
+                                ))
                               : null,
                           onTap: () => _apri(b['id'] as String),
                         );

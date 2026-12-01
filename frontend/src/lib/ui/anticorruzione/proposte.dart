@@ -10,6 +10,7 @@ import 'art35.dart';
 import 'catalogo.dart' show VociSimiliProposta, modificaVoce;
 import 'comune.dart';
 import 'procedimenti.dart' show modificaProcedimento;
+import '../permessi.dart';
 
 const _etichetteStato = {
   'INVIATA': 'In fase di approvazione',
@@ -313,7 +314,7 @@ class _PropostaPageState extends State<PropostaPage> {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         IntestazioneProcesso(dati: d, processo: dati, azioni: [
           if (modificabile)
-            IconButton(tooltip: 'Modifica', icon: const Icon(Icons.edit_outlined), onPressed: () => _modificaDati(d)),
+            AzioneModifica(child: IconButton(tooltip: 'Modifica', icon: const Icon(Icons.edit_outlined), onPressed: () => _modificaDati(d))),
         ]),
         AlberoProcesso(dati: d, albero: albero, operazioni: modificabile ? OperazioniLocali(albero) : null, onCambiato: cambiato),
       ]);
@@ -370,15 +371,15 @@ class _PropostaPageState extends State<PropostaPage> {
           title: Text(titoloProposta(p)),
           actions: [
             if (_modificabile) ...[
-              TextButton.icon(
+              AzioneModifica(child: TextButton.icon(
                 onPressed: _occupata
                     ? null
                     : () => _esegui(_salva,
                         messaggio: p['stato'] == 'RESTITUITA' ? 'Proposta corretta e inviata di nuovo al RPCT' : 'Proposta aggiornata'),
                 icon: Icon(p['stato'] == 'RESTITUITA' ? Icons.send : Icons.save_outlined),
                 label: Text(p['stato'] == 'RESTITUITA' ? 'Salva e reinvia' : 'Salva'),
-              ),
-              IconButton(
+              )),
+              AzioneModifica(child: IconButton(
                 tooltip: 'Ritira la proposta',
                 icon: IconaElimina(attiva: !_occupata),
                 onPressed: _occupata
@@ -389,20 +390,20 @@ class _PropostaPageState extends State<PropostaPage> {
                           await _esegui(() => apiDi(context).delete(_base), chiudi: true);
                         }
                       },
-              ),
+              )),
             ],
             if (rpct && !_propria && p['stato'] == 'INVIATA') ...[
-              TextButton.icon(onPressed: _occupata ? null : _approva, icon: const Icon(Icons.check), label: const Text('Approva')),
-              TextButton.icon(
+              AzioneModifica(child: TextButton.icon(onPressed: _occupata ? null : _approva, icon: const Icon(Icons.check), label: const Text('Approva'))),
+              AzioneModifica(child: TextButton.icon(
                 onPressed: _occupata ? null : () => _decidi('restituisci', 'Restituisci al referente'),
                 icon: const Icon(Icons.undo),
                 label: const Text('Restituisci'),
-              ),
-              TextButton.icon(
+              )),
+              AzioneModifica(child: TextButton.icon(
                 onPressed: _occupata ? null : () => _decidi('respingi', 'Respingi la proposta'),
                 icon: const Icon(Icons.block),
                 label: const Text('Respingi'),
-              ),
+              )),
             ],
           ],
         ),
@@ -458,12 +459,12 @@ class _PropostaPageState extends State<PropostaPage> {
               azioni: [
                 if (modificabile) ...[
                   if (p['oggetto'] == 'RISCHIO')
-                    TextButton.icon(icon: const Icon(Icons.speed, size: 18), label: const Text('Valuta'), onPressed: () => _valutaDati(dati)),
-                  TextButton.icon(
+                    AzioneModifica(child: TextButton.icon(icon: const Icon(Icons.speed, size: 18), label: const Text('Valuta'), onPressed: () => _valutaDati(dati))),
+                  AzioneModifica(child: TextButton.icon(
                     icon: const Icon(Icons.edit_outlined, size: 18),
                     label: const Text('Modifica'),
                     onPressed: () => _modificaDati(dati),
-                  ),
+                  )),
                 ],
               ],
               child: TabellaCampi(

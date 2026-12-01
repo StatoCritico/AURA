@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../stato/auth_state.dart';
 import '../comuni.dart';
+import '../permessi.dart';
 
 /// Copia profonda di una definizione (JSON): l'editor la modifica senza toccare l'originale.
 Map<String, dynamic> copia(Map<String, dynamic> d) =>
@@ -293,17 +294,17 @@ mixin EditorConfigurazione<T extends StatefulWidget> on State<T> {
             child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
           ),
         if (inModifica)
-          TextButton.icon(
+          AzioneModifica(child: TextButton.icon(
             onPressed: salvataggio || !modificata ? null : salvaBozza,
             icon: const Icon(Icons.save_outlined),
             label: Text(modificata ? 'Salva bozza' : 'Bozza salvata'),
-          )
+          ))
         else if (stato == 'ABILITATO')
-          FilledButton.tonalIcon(
+          AzioneModifica(child: FilledButton.tonalIcon(
             onPressed: prendiInCarico,
             icon: const Icon(Icons.edit),
             label: const Text('Inizia a modificare'),
-          ),
+          )),
         PopupMenuButton<String>(
           tooltip: 'Altre azioni',
           onSelected: (a) => switch (a) {
@@ -324,7 +325,9 @@ mixin EditorConfigurazione<T extends StatefulWidget> on State<T> {
               const PopupMenuItem(value: 'standard', child: Text('Confronta con lo standard')),
             const PopupMenuItem(value: 'sorgente', child: Text('Sorgente (modalità avanzata)')),
             if (dettaglio?['pubblicata'] != null) const PopupMenuItem(value: 'storico', child: Text('Versioni')),
-            if (haBozza && (inModifica || admin)) const PopupMenuItem(value: 'scarta', child: Text('Scarta la bozza')),
+            if (haBozza && (inModifica || admin))
+              PopupMenuItem(
+                  value: 'scarta', enabled: !soloConsultazione(context), child: const Text('Scarta la bozza')),
             if (haBozza && !inModifica && admin)
               const PopupMenuItem(value: 'sblocca', child: Text('Sblocca e prendi in carico')),
             if (admin && stato == 'ABILITATO') const PopupMenuItem(value: 'disattiva', child: Text('Disattiva')),
@@ -335,11 +338,11 @@ mixin EditorConfigurazione<T extends StatefulWidget> on State<T> {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Tooltip(
             message: puoPubblicare ? '' : 'La pubblicazione spetta a un amministratore',
-            child: FilledButton.icon(
+            child: AzioneModifica(child: FilledButton.icon(
               onPressed: puoPubblicare && (haBozza || modificata) ? pubblica : null,
               icon: const Icon(Icons.publish),
               label: const Text('Pubblica'),
-            ),
+            )),
           ),
         ),
       ];
@@ -384,7 +387,7 @@ mixin EditorConfigurazione<T extends StatefulWidget> on State<T> {
           Icons.visibility_outlined,
           'Sola lettura: è la versione usata dagli atti. Per modificarla prendila in carico: '
               'gli altri non potranno modificarla finché la tua bozza non è pubblicata o scartata.',
-          TextButton(onPressed: prendiInCarico, child: const Text('Inizia a modificare')),
+          AzioneModifica(child: TextButton(onPressed: prendiInCarico, child: const Text('Inizia a modificare'))),
         ),
     };
     return Material(

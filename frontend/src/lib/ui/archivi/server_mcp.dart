@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../comuni.dart';
 import '../crediti.dart';
+import '../permessi.dart';
 
 /// Archivi → Server MCP (AURA, 29/11/2026): i server Model Context Protocol che danno ad AURA dati
 /// esterni (norme di Normattiva, dati catastali di Zornade, contratti pubblici di ANAC...). Una
@@ -150,10 +151,10 @@ class _SchedaServerState extends State<_SchedaServer> {
           azioni: [
             Tooltip(
               message: attivo ? 'Attivo: AURA lo usa' : 'Disattivato',
-              child: Switch(
+              child: AzioneModifica(child: Switch(
                 value: attivo,
                 onChanged: _occupato ? null : (v) => _esegui(() async => api.put(_base, {'attivo': v})),
-              ),
+              )),
             ),
           ],
           child: Column(
@@ -189,11 +190,11 @@ class _SchedaServerState extends State<_SchedaServer> {
         Sezione(
           titolo: 'Collegamento',
           azioni: [
-            FilledButton.tonalIcon(
+            AzioneModifica(child: FilledButton.tonalIcon(
               onPressed: _occupato ? null : _salva,
               icon: const Icon(Icons.save_outlined),
               label: const Text('Salva'),
-            ),
+            )),
           ],
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,13 +230,13 @@ class _SchedaServerState extends State<_SchedaServer> {
                     ),
                   ),
                   if (s['chiave_impostata'] == true)
-                    IconButton(
+                    AzioneModifica(child: IconButton(
                       tooltip: 'Togli la chiave',
                       onPressed: _occupato
                           ? null
                           : () => _esegui(() async => api.put(_base, {'chiave': ''}), 'Chiave tolta'),
                       icon: const IconaElimina(),
-                    ),
+                    )),
                 ],
               ),
             ],
@@ -244,7 +245,7 @@ class _SchedaServerState extends State<_SchedaServer> {
         Sezione(
           titolo: 'Prova e strumenti',
           azioni: [
-            OutlinedButton.icon(
+            AzioneModifica(child: OutlinedButton.icon(
               onPressed: _occupato || (s['url'] as String? ?? '').isEmpty
                   ? null
                   : () => _esegui(() async => api.post('$_base/prova')),
@@ -252,7 +253,7 @@ class _SchedaServerState extends State<_SchedaServer> {
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.network_check),
               label: const Text('Prova connessione'),
-            ),
+            )),
           ],
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

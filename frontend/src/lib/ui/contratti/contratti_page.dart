@@ -99,7 +99,9 @@ class _ContrattiPageState extends State<ContrattiPage> {
           Expanded(
             child: TabBarView(
               physics: const NeverScrollableScrollPhysics(),
-              children: [for (final c in contenuti) c.$3],
+              children: [
+                for (final c in contenuti) PermessoScheda(soloConsultazione: ro(c.$2), child: c.$3),
+              ],
             ),
           ),
         ]);

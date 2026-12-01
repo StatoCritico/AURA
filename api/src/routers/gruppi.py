@@ -183,7 +183,7 @@ async def crea_gruppo():
     g = Gruppo(ente_id=ente().id, codice=codice, nome=nome, ordine=ordine, ruoli=dati.ruoli, predefinito=False)
     sessione.add(g)
     await sessione.flush()
-    sessione.add_all([GruppoVoce(gruppo_id=g.id, voce=v, permesso=G.MOSTRA) for v in G.FOGLIE])
+    sessione.add_all([GruppoVoce(gruppo_id=g.id, voce=v, permesso=G.permesso_iniziale(g.codice, v)) for v in G.FOGLIE])
     await sessione.flush()
     audit(sessione, utente(), "gruppo", g.id, "CREATO", {"nome": nome, "ruoli": dati.ruoli})
     risposta = await _gruppo_out(sessione, g, 0)

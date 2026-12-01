@@ -8,7 +8,7 @@ import 'ente_accesso.dart' show etichettaRuolo;
 const permessiGruppi = {
   'usa': (Icons.check_circle, 'Usa', Color(0xFF2E7D32), 'la funzione si vede e si usa per intero'),
   'mostra': (Icons.visibility_outlined, 'Mostra', Color(0xFF1565C0),
-      'si vede in consultazione (sola lettura dove la pagina lo prevede)'),
+      'si vede in consultazione (filtri, ricerche e viste), senza modifiche né esportazioni'),
   'inattivo': (Icons.block, 'Inattivo', Color(0xFF757575), 'la voce non compare'),
 };
 
@@ -157,8 +157,8 @@ class _GruppiPageState extends State<GruppiPage> {
             if (g == null)
               const Padding(
                 padding: EdgeInsets.only(top: 12),
-                child: Text('Il gruppo nasce con tutte le voci a «Mostra» e senza ruoli interni: poi si '
-                    'personalizza nella tabella.'),
+                child: Text('Il gruppo nasce con Strumenti a «Usa», Archivi e Amministrazione a «Inattivo», '
+                    'il resto a «Mostra» e senza ruoli interni: poi si personalizza nella tabella.'),
               ),
           ]),
         ),

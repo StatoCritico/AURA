@@ -44,9 +44,13 @@ from common.trasparenza.fonti import (
 from common.trasparenza.registro import SCHEMI, get_schema, trova_prompt, valida_dati
 from common.trasparenza.sicurezza import estrai_esito, sanifica_html
 
+from auth.gruppi import con_voce  # «Mostra» = sola consultazione
+
 bp = Blueprint("trasparenza", __name__, url_prefix="/api/v1/trasparenza")
 
-operatore = autenticato(Ruolo.TRASPARENZA, modulo=Modulo.TRASPARENZA)
+# AURA: oltre al ruolo, il permesso del gruppo sulla scheda Trasparenza → Verifiche ANAC: le
+# letture come prima; analisi, estrazioni, documenti, esportazioni e procedimenti «Usa»
+operatore = con_voce(autenticato(Ruolo.TRASPARENZA, modulo=Modulo.TRASPARENZA), "trasparenza.verifiche_anac")
 
 MAX_HTML = 10 * 1024 * 1024
 MAX_DATI_SCHEMA = 2 * 1024 * 1024

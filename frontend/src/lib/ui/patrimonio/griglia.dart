@@ -185,7 +185,7 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
       title: c.obbligatoria ? '${c.etichetta} *' : (c.sistema ? '${c.etichetta} ⚙' : c.etichetta),
       field: c.campo,
       type: tipo,
-      readOnly: c.solaLettura || SolaLettura.di(context), // AURA: scheda «Mostra» del gruppo
+      readOnly: c.solaLettura || soloConsultazione(context), // AURA: scheda «Mostra» del gruppo
       width: larghezza,
       frozen: c.campo == 'id' ? TrinaColumnFrozen.start : TrinaColumnFrozen.none,
       enableRowChecked: c.campo == 'id',
@@ -308,7 +308,7 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
 
   @override
   Widget build(BuildContext context) {
-    final solaLettura = SolaLettura.di(context);
+    final solaLettura = soloConsultazione(context);
     final barra = Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
       SizedBox(
         width: 220,
@@ -324,21 +324,26 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
         onPressed: _sm == null ? null : () => _sm!.setShowColumnFilter(!_sm!.showColumnFilter),
         icon: const Icon(Icons.filter_alt_outlined),
       ),
-      // AURA: con la scheda in sola lettura per il gruppo («Mostra») niente righe nuove né modifiche
-      if (!solaLettura) ...[
-        OutlinedButton.icon(onPressed: _sm == null ? null : _aggiungi, icon: const Icon(Icons.add), label: const Text('Riga')),
-        OutlinedButton.icon(
+      // AURA: con la scheda in sola consultazione per il gruppo («Mostra») righe nuove, chiusure,
+      // salvataggio ed esportazioni restano visibili ma disattivati
+      AzioneModifica(
+        child: OutlinedButton.icon(onPressed: _sm == null ? null : _aggiungi, icon: const Icon(Icons.add), label: const Text('Riga')),
+      ),
+      AzioneModifica(
+        child: OutlinedButton.icon(
             onPressed: _sm == null ? null : _eliminaSelezionate,
             icon: const IconaElimina(),
             label: const Text('Chiudi')),
-        FilledButton.icon(
+      ),
+      AzioneModifica(
+        child: FilledButton.icon(
           onPressed: _sporca && !_salvo ? _salva : null,
           icon: const Icon(Icons.save_outlined),
           label: Text(_sporca ? 'Salva (${_modifiche.length + _nuove.length + _eliminate.length})' : 'Salva'),
         ),
-        if (_sporca) TextButton(onPressed: _carica, child: const Text('Annulla modifiche')),
-      ],
-      PopupMenuButton<String>(
+      ),
+      if (_sporca && !solaLettura) TextButton(onPressed: _carica, child: const Text('Annulla modifiche')),
+      AzioneModifica(child: PopupMenuButton<String>(
         tooltip: 'Apri in LibreOffice',
         onSelected: (v) => v == 'importa' ? _reimporta() : _esporta(v),
         itemBuilder: (_) => [
@@ -359,7 +364,7 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
             Icon(Icons.arrow_drop_down),
           ]),
         ),
-      ),
+      )),
       Text('${_righe.length} righe', style: Theme.of(context).textTheme.bodySmall),
     ]);
     Widget corpo;

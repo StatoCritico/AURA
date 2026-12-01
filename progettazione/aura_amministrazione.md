@@ -23,7 +23,26 @@ Area dell'agente *amministrazione* (branch `aura/amministrazione`). Vedi anche
    (`home`, `patrimonio`, `contratti`, `atti`, `assistente`, `manutenzione`, `energia`,
    `archivi`, `trasparenza`, `anticorruzione`, `performance`, `feedback`, `strumenti`,
    `amministrazione`) `usa` | `mostra` | `inattivo`. Admin: tutto `usa` (bloccato).
-   Visitatori: tutto `mostra` (bloccato). Altri: `mostra` di partenza, da personalizzare.
+   Visitatori e gli altri gruppi: modificabili. Permessi di partenza (1/12/2026,
+   `G.PREDEFINITI_VOCI`, anche per i gruppi creati con «Nuovo gruppo»; migrazione 0081 per
+   l'installazione esistente, applicata una volta sola): Strumenti `usa`, Archivi e
+   Amministrazione `inattivo`, il resto `mostra`.
+   **«Mostra» = sola consultazione in tutte le schede** (decisione dell'1/12/2026): si guardano
+   voci e schede, si usano filtri e ricerche, si cambia la vista (Elenco/Scheda singola,
+   ordinamento, colonne, espandi/comprimi, livelli e viste della mappa, 2D/3D), si aprono schede
+   e dettagli, si usa «Guida»; niente modifiche né esportazioni (salva, nuovo, elimina,
+   chiudi/riapri, importa, carica, scarica/esporta, crea atto, genera, avvii di Popola e MEF,
+   aggiorna/controlla ora, prove, configurazioni). Frontend (`ui/permessi.dart`):
+   `PermessoScheda` messo dalla navigazione intorno a ogni scheda (e in `home_shell.dart` alle
+   voci senza schede), `soloConsultazione(context)` (fuori dall'albero della scheda, cioè nelle
+   finestre e nelle pagine di dettaglio, vale l'ultima scheda in cui si è fatto clic) e
+   `AzioneModifica(child: pulsante)`: visibile, attenuato, senza clic né fuoco, suggerimento
+   «Solo consultazione: permesso Mostra», guida comunque raggiungibile. API
+   (`auth/gruppi.py`): `richiede_voce(..., scheda=...)`, `controlla_voce(voce, livello=None,
+   scheda=None)` sotto il decoratore di accesso del router (GET come prima, gli altri metodi
+   `usa`; `usa` esplicito per le esportazioni), `con_voce(accesso, voce)`; 403 con
+   «Solo consultazione: permesso Mostra». L'Assistente con «Mostra» (scelta prudente) mostra la
+   scheda ma non apre sessioni, non invia messaggi, non carica documenti e non avvia azioni.
 5. **Ruoli interni di atti-pa derivati dal gruppo** (`gruppi.ruoli`, ricopiati in
    `users.ruoli` a ogni assegnazione, a ogni modifica dei ruoli del gruppo e a ogni login):
    così `deps.autenticato(Ruolo.X)` e il resto del codice ereditato funzionano invariati.

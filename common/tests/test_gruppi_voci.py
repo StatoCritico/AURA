@@ -59,6 +59,25 @@ class VociMenu(unittest.TestCase):
         coppie = re.findall(r"SELECT '([a-z_.]+)'(?: AS voce)?, '([a-z_]+)'", sql)
         self.assertEqual(coppie, [(f, G.voce_precedente(f)) for f in G.FOGLIE])
 
+    def test_permessi_predefiniti(self):
+        """1/12/2026: Strumenti «Usa» per tutti, Archivi e Amministrazione «Inattivo» tranne Admin,
+        il resto «Mostra»; la migrazione 0081 tocca le stesse voci, una volta sola."""
+        for codice in ("VISITATORI", "TECNICI", "NUOVO_GRUPPO"):
+            self.assertEqual(G.permesso_iniziale(codice, "strumenti.da_pdf"), G.USA)
+            self.assertEqual(G.permesso_iniziale(codice, "strumenti.feedback"), G.USA)
+            self.assertEqual(G.permesso_iniziale(codice, "archivi.popola"), G.INATTIVO)
+            self.assertEqual(G.permesso_iniziale(codice, "amministrazione.utenti"), G.INATTIVO)
+            self.assertEqual(G.permesso_iniziale(codice, "patrimonio.sedi"), G.MOSTRA)
+            self.assertEqual(G.permesso_iniziale(codice, "home"), G.MOSTRA)
+        self.assertEqual({G.permesso_iniziale(G.ADMIN, f) for f in G.FOGLIE}, {G.USA})
+        sql = (RADICE / "deploy" / "k8s" / "sql" / "0081_gruppi_permessi_predefiniti.sql").read_text(encoding="utf-8")
+        self.assertIn("aura_migrazioni_una_volta", sql)
+        self.assertIn("'strumenti.%'", sql)
+        self.assertIn("'archivi.%'", sql)
+        self.assertIn("'amministrazione.%'", sql)
+        kustomization = (RADICE / "deploy" / "k8s" / "kustomization.yaml").read_text(encoding="utf-8")
+        self.assertIn("sql/0081_gruppi_permessi_predefiniti.sql", kustomization)
+
 
 if __name__ == "__main__":
     unittest.main()

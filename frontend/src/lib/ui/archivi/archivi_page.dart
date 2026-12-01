@@ -44,7 +44,9 @@ class ArchiviPage extends StatelessWidget {
       length: visibili.length,
       child: Column(children: [
         BarraSchede(schede: [for (final s in visibili) s.$1]),
-        Expanded(child: TabBarView(children: [for (final s in visibili) s.$2])),
+        Expanded(child: TabBarView(children: [
+          for (final s in visibili) PermessoScheda.di(context, 'archivi', s.$1.testo, child: s.$2),
+        ])),
       ]),
     );
   }
@@ -242,8 +244,8 @@ class _AggiornamentiPanelState extends State<AggiornamentiPanel>
             titolo: 'Fonti aggiornate',
             azioni: [
               IconButton(tooltip: 'Ricarica', onPressed: _carica, icon: const Icon(Icons.refresh)),
-              TextButton.icon(
-                  onPressed: () => _aggiungi(tipi), icon: const Icon(Icons.add), label: const Text('Aggiungi')),
+              AzioneModifica(child: TextButton.icon(
+                  onPressed: () => _aggiungi(tipi), icon: const Icon(Icons.add), label: const Text('Aggiungi'))),
             ],
             child: const Text('Le fonti si aggiornano da sole secondo la loro pianificazione (Normattiva ogni '
                 'notte). Con «Aggiorna ora» l\'aggiornamento parte subito, senza aspettare la notte.'),
@@ -263,17 +265,17 @@ class _AggiornamentiPanelState extends State<AggiornamentiPanel>
       titolo: '${f['nome']}${f['predefinita'] == true ? ' (predefinita)' : ''}',
       azioni: [
         if (f['aggiornabile'] == true)
-          FilledButton.icon(
+          AzioneModifica(child: FilledButton.icon(
             onPressed: !attiva || lavoro != null || _avvio.contains(f['id']) ? null : () => _aggiornaOra(f),
             icon: const Icon(Icons.play_arrow),
             label: const Text('Aggiorna ora'),
-          ),
+          )),
         Tooltip(
           message: attiva ? 'Attiva: si aggiorna' : 'Disattivata',
-          child: Switch(value: attiva, onChanged: (v) => _attiva(f, v)),
+          child: AzioneModifica(child: Switch(value: attiva, onChanged: (v) => _attiva(f, v))),
         ),
         if (f['predefinita'] != true)
-          IconButton(tooltip: 'Elimina', onPressed: () => _elimina(f), icon: const IconaElimina()),
+          AzioneModifica(child: IconButton(tooltip: 'Elimina', onPressed: () => _elimina(f), icon: const IconaElimina())),
       ],
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (f['descrizione'] != null) Text(f['descrizione'] as String),
@@ -457,16 +459,16 @@ class _CensimentoMefPanelState extends State<CensimentoMefPanel>
               ]),
               const SizedBox(height: 12),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                FilledButton.icon(
+                AzioneModifica(child: FilledButton.icon(
                   onPressed: _inCorso || scaricando ? null : _scarica,
                   icon: const Icon(Icons.cloud_download_outlined),
                   label: const Text('Scarica dal sito del MEF'),
-                ),
-                OutlinedButton.icon(
+                )),
+                AzioneModifica(child: OutlinedButton.icon(
                   onPressed: _inCorso ? null : _caricaFile,
                   icon: const Icon(Icons.upload_file),
                   label: const Text('Carica ZIP o CSV'),
-                ),
+                )),
               ]),
               if (ultimo != null) ...[
                 const SizedBox(height: 8),
@@ -496,20 +498,20 @@ class _CensimentoMefPanelState extends State<CensimentoMefPanel>
                   'Prima si vede l\'anteprima, poi si confermano le voci scelte.'),
               const SizedBox(height: 12),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                FilledButton.icon(
+                AzioneModifica(child: FilledButton.icon(
                   onPressed: _inCorso || anni.isEmpty || tabelle['sedi']?['esiste'] != true
                       ? null
                       : () => _popola('sedi', 'Sedi: proposte dal censimento'),
                   icon: const Icon(Icons.location_city),
                   label: const Text('Confronta sedi'),
-                ),
-                FilledButton.icon(
+                )),
+                AzioneModifica(child: FilledButton.icon(
                   onPressed: _inCorso || anni.isEmpty || tabelle['catasto']?['esiste'] != true
                       ? null
                       : () => _popola('catasto', 'Catasto: unità nuove dal censimento'),
                   icon: const Icon(Icons.map_outlined),
                   label: const Text('Confronta catasto'),
-                ),
+                )),
               ]),
               const SizedBox(height: 12),
               for (final e in tabelle.entries) _tabella(context, e.key, Map<String, dynamic>.from(e.value as Map)),

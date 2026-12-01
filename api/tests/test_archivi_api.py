@@ -239,7 +239,8 @@ class ArchiviApi(unittest.TestCase):
                    data={"file": (io.BytesIO(b"a;b\n1;2\n"), "x.csv")})
         self.assertEqual(r.status_code, 422)
         u = self._client("utente")
-        self.assertEqual(u.get(f"{P}/fonti", base_url=ENTE).status_code, 200)  # senza gruppo: "mostra"
+        # senza gruppo: Visitatori, con Archivi «Inattivo» di predefinito (1/12/2026)
+        self.assertEqual(u.get(f"{P}/fonti", base_url=ENTE).status_code, 403)
         self.assertEqual(u.post(f"{P}/mef/scarica", base_url=ENTE, json={}).status_code, 403)
         r = c.post(f"{P}/mef/scarica", base_url=ENTE, json={})
         self.assertEqual(r.status_code, 202)

@@ -239,8 +239,13 @@ class AuraAmministrazione(unittest.TestCase):
         gruppi = {g["codice"]: g for g in risposta["gruppi"]}
         self.assertEqual(set(gruppi["ADMIN"]["voci"]), set(G.FOGLIE))
         self.assertEqual(set(gruppi["ADMIN"]["voci"].values()), {"usa"})
-        self.assertEqual(set(gruppi["VISITATORI"]["voci"].values()), {"mostra"})
-        self.assertEqual(set(gruppi["PROVVEDITORE"]["voci"].values()), {"mostra"})
+        # predefiniti (1/12/2026): Strumenti «Usa», Archivi e Amministrazione «Inattivo», il resto «Mostra»
+        for codice in ("VISITATORI", "PROVVEDITORE"):
+            self.assertEqual(gruppi[codice]["voci"], {k: G.permesso_iniziale(codice, k) for k in G.FOGLIE})
+            self.assertEqual({gruppi[codice]["voci"][k] for k in G.FOGLIE if k.startswith("strumenti.")}, {"usa"})
+            self.assertEqual({gruppi[codice]["voci"][k] for k in G.FOGLIE if k.startswith(("archivi.", "amministrazione."))},
+                             {"inattivo"})  # fmt: skip
+            self.assertEqual(gruppi[codice]["voci"]["patrimonio.sedi"], "mostra")
         self.assertIn("ADMIN", gruppi["ADMIN"]["ruoli"])
         self.assertEqual(gruppi["VISITATORI"]["ruoli"], [])
         self.assertEqual((gruppi["ADMIN"]["eliminabile"], gruppi["VISITATORI"]["eliminabile"], gruppi["RUP"]["eliminabile"]),
@@ -274,6 +279,9 @@ class AuraAmministrazione(unittest.TestCase):
         # gruppi dell'ente aggiunti ed eliminati
         nuovo = self._ok(c.post("/api/v1/amministrazione/gruppi", base_url=A, json={"nome": "Ufficio gare"}), 201)
         self.assertEqual(set(nuovo["voci"]), set(G.FOGLIE))
+        # nasce con i permessi predefiniti: Strumenti «Usa», Archivi e Amministrazione «Inattivo», il resto «Mostra»
+        self.assertEqual((nuovo["voci"]["strumenti.da_pdf"], nuovo["voci"]["archivi.popola"], nuovo["voci"]["amministrazione.utenti"],
+                          nuovo["voci"]["contratti.operatori"]), ("usa", "inattivo", "inattivo", "mostra"))  # fmt: skip
         self.assertEqual(self._gruppi(c)["VISITATORI"]["ordine"] > nuovo["ordine"], True)
         self.assertEqual(c.post("/api/v1/amministrazione/gruppi", base_url=A, json={"nome": "ufficio gare"}).status_code, 409)
         self.assertEqual(c.delete(f"/api/v1/amministrazione/gruppi/{nuovo['id']}", base_url=A).status_code, 204)
@@ -365,7 +373,9 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertEqual(dati["utente"]["gruppo"]["codice"], "VISITATORI")
         self.assertEqual(dati["utente"]["email"], "gverdi@ausl.example.it")
         self.assertEqual(dati["utente"]["ruoli"], [])
-        self.assertEqual(set(dati["utente"]["voci"].values()), {"mostra"})
+        self.assertEqual(set(dati["utente"]["voci"].values()), {"mostra", "usa", "inattivo"})
+        self.assertEqual((dati["utente"]["voci"]["contratti"], dati["utente"]["voci"]["strumenti"],
+                          dati["utente"]["voci"]["archivi"]), ("mostra", "usa", "inattivo"))  # fmt: skip
         # richiede_voce: Visitatori leggono ma non modificano
         self.assertEqual(u.get("/api/v1/prova/contratti", base_url=A).status_code, 200)
         self.assertEqual(u.post("/api/v1/prova/contratti", base_url=A).status_code, 403)

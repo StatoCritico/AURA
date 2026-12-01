@@ -25,10 +25,15 @@ from web import ErroreApi, allegato, corpo, parametri
 from common import registro_ricerche as reg
 from common.models import RicercaFeedback, RicercaRegistrata, Ruolo
 
+from auth.gruppi import con_voce, controlla_voce  # «Mostra» = sola consultazione
+
 bp = Blueprint("ricerche", __name__, url_prefix="/api/v1/ricerche")
 
 autenticato_qualsiasi = autenticato(modulo=None)
-analista = autenticato(Ruolo.ANALISI_RICERCHE, modulo=None)
+# AURA: la gestione delle ricerche e dei feedback (scheda Strumenti → Ricerche e feedback) chiede
+# «Usa» per le modifiche e le esportazioni; registro e feedback delle ricerche (chi cerca) come prima
+analista = con_voce(autenticato(Ruolo.ANALISI_RICERCHE, modulo=None), "strumenti.feedback")
+esportazione = controlla_voce("strumenti.feedback", "usa")
 
 
 # --- registrazione (comune a interne e pubbliche) -------------------------------------------
@@ -291,6 +296,7 @@ def _csv(intestazioni: list[str], righe: list[list]) -> bytes:
 
 @bp.get("/esporta/senza-risposta")
 @analista
+@esportazione
 async def esporta_senza_risposta():
     gruppi = await _senza_risposta(parametri(Filtri))
     righe = [[g["ambito"], g["testo"], " | ".join(g["varianti"]), g["volte"], g["da_gestire"], g["pubbliche"],
@@ -301,6 +307,7 @@ async def esporta_senza_risposta():
 
 @bp.get("/esporta/feedback")
 @analista
+@esportazione
 async def esporta_feedback():
     elenco = await _elenco_feedback(parametri(FiltriFeedback))
     righe = [[x.ambito, "cittadino" if x.pubblica else "interno", x.tipo, x.testo or x.riferimento or "",

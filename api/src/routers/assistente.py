@@ -41,9 +41,14 @@ from common.rag import FORMATI_CONVERSIONE, RagClient, RagError
 FORMATI_VIA_PDF = ("pptx", "odp")
 FORMATI_DOCUMENTI = (*FORMATI_CONVERSIONE, *FORMATI_VIA_PDF)
 
+from auth.gruppi import con_voce  # «Mostra» = sola consultazione
+
 bp = Blueprint("assistente", __name__, url_prefix="/api/v1/assistente")
 
-utente_assistente = autenticato(modulo=Modulo.ASSISTENTE)
+# AURA: scheda Atti → Assistente. Con «Mostra» (sola consultazione, scelta prudente) si vede
+# la scheda ma non si apre la sessione, non si scrive, non si caricano documenti e non si
+# avviano azioni: ogni richiesta che non sia una lettura chiede «Usa»
+utente_assistente = con_voce(autenticato(modulo=Modulo.ASSISTENTE), "atti.assistente")
 
 MAX_MESSAGGI = 100
 ID_RAG = re.compile(r"^[0-9a-f]{32}$")

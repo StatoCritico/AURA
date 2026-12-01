@@ -7,6 +7,7 @@ import '../../util/appunti.dart';
 import '../../util/markdown_testo.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
+import '../permessi.dart';
 
 const _intervalloStato = Duration(seconds: 2);
 const _attesaMassima = Duration(minutes: 20); // una scansione lunga può richiedere minuti
@@ -410,7 +411,8 @@ class _AssistentePageState extends State<AssistentePage> {
 
   void _invia() {
     final testo = _testo.text.trim();
-    if (testo.isEmpty || _c.inAttesa) return;
+    // AURA: con «Mostra» (sola consultazione, scelta prudente) niente messaggi all'assistente
+    if (testo.isEmpty || _c.inAttesa || soloConsultazione(context)) return;
     _testo.clear();
     _c.invia(apiDi(context), testo);
     _focus.requestFocus();
@@ -521,11 +523,11 @@ class _AssistentePageState extends State<AssistentePage> {
           padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
           child: Row(children: [
             Expanded(child: Text('Documenti', style: testi.titleMedium)),
-            FilledButton.tonalIcon(
+            AzioneModifica(child: FilledButton.tonalIcon(
               onPressed: _c.inAttesa ? null : _carica,
               icon: const Icon(Icons.upload_file),
               label: const Text('Carica'),
-            ),
+            )),
           ]),
         ),
         if (maxToken != null && _c.documenti.isNotEmpty)
@@ -568,11 +570,11 @@ class _AssistentePageState extends State<AssistentePage> {
                       title: Text(d.nome, maxLines: 2, overflow: TextOverflow.ellipsis),
                       subtitle: Text(d.fallito ? (d.errore ?? 'non riuscito') : d.descrizioneStato,
                           style: d.fallito ? TextStyle(color: tema.error) : null),
-                      trailing: IconButton(
+                      trailing: AzioneModifica(child: IconButton(
                         tooltip: 'Togli',
                         icon: const Icon(Icons.close, size: 18),
                         onPressed: () => _c.togli(apiDi(context), d),
-                      ),
+                      )),
                       onTap: d.pronto ? () => _c.seleziona(d, !d.selezionato) : null,
                     ),
                 ]),
@@ -581,12 +583,12 @@ class _AssistentePageState extends State<AssistentePage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Wrap(spacing: 8, runSpacing: 8, children: [
-              OutlinedButton.icon(
+              AzioneModifica(child: OutlinedButton.icon(
                 onPressed: _c.inAttesa || _c.selezionati.isEmpty ? null : () => _c.azione(apiDi(context), 'riassunto'),
                 icon: const Icon(Icons.short_text),
                 label: const Text('Riassumi'),
-              ),
-              Tooltip(
+              )),
+              AzioneModifica(child: Tooltip(
                 message: 'Seleziona almeno due documenti',
                 child: OutlinedButton.icon(
                   onPressed:
@@ -594,12 +596,12 @@ class _AssistentePageState extends State<AssistentePage> {
                   icon: const Icon(Icons.compare_arrows),
                   label: const Text('Confronta'),
                 ),
-              ),
-              OutlinedButton.icon(
+              )),
+              AzioneModifica(child: OutlinedButton.icon(
                 onPressed: _c.inAttesa || _c.selezionati.isEmpty ? null : _estrai,
                 icon: const Icon(Icons.table_rows_outlined),
                 label: const Text('Estrai…'),
-              ),
+              )),
             ]),
           ),
         Padding(
@@ -698,11 +700,11 @@ class _AssistentePageState extends State<AssistentePage> {
           icon: const Icon(Icons.folder_open_outlined),
           label: Text('Documenti (${_c.documenti.length})'),
         ),
-      TextButton.icon(
+      AzioneModifica(child: TextButton.icon(
         onPressed: _c.messaggi.isEmpty && _c.documenti.isEmpty && !_c.inAttesa ? null : () => _c.nuova(apiDi(context)),
         icon: const Icon(Icons.add_comment_outlined),
         label: Text(stretto ? 'Nuova' : 'Nuova conversazione'),
-      ),
+      )),
     ];
     final chat = Column(children: [
       Padding(
@@ -758,11 +760,12 @@ class _AssistentePageState extends State<AssistentePage> {
               controller: _testo,
               focusNode: _focus,
               autofocus: true,
+              readOnly: soloConsultazione(context),
               minLines: 1,
               maxLines: 6,
               decoration: InputDecoration(
                 // sul telefono non c'è Maiusc+Invio: il suggerimento resta su una riga
-                hintText: (scelti > 0
+                hintText: soloConsultazione(context) ? suggerimentoSoloConsultazione : (scelti > 0
                         ? 'Domanda su ${scelti == 1 ? 'il documento selezionato' : 'i $scelti documenti selezionati'}'
                         : 'Scrivi un messaggio o incolla un testo') +
                     (stretto ? '' : ' (Maiusc+Invio per andare a capo)'),
@@ -771,11 +774,11 @@ class _AssistentePageState extends State<AssistentePage> {
             ),
           ),
           const SizedBox(width: 8),
-          IconButton.filled(
+          AzioneModifica(child: IconButton.filled(
             tooltip: 'Invia',
             onPressed: _c.inAttesa ? null : _invia,
             icon: const Icon(Icons.send),
-          ),
+          )),
         ]),
       ),
     ]);

@@ -8,6 +8,7 @@ import 'comuni.dart';
 import 'configurazione/configurazione_page.dart';
 import 'controllo/controlli_page.dart';
 import 'libreria/libreria_page.dart';
+import 'permessi.dart';
 
 /// Voce "Atti" del menu (modulo redazione): i miei atti, fasi, libreria normativa, controllo e
 /// modelli, una scheda per ognuna secondo i ruoli dell'utente, come le altre voci dei moduli;
@@ -54,7 +55,9 @@ class AttiPage extends StatelessWidget {
       if (conversazione case final c?) ('Assistente', Icons.chat_outlined, AssistentePage(conversazione: c)),
     ];
     if (elenco.isEmpty) return const Center(child: Text('Nessuna scheda di Atti per il tuo gruppo.'));
-    if (elenco.length == 1) return elenco.first.$3;
+    // AURA: ogni scheda con il permesso del gruppo («Mostra» = sola consultazione)
+    Widget pagina((String, IconData, Widget) s) => PermessoScheda.di(context, 'atti', s.$1, child: s.$3);
+    if (elenco.length == 1) return pagina(elenco.first);
     final iniziale = elenco.indexWhere((s) => s.$1 == scheda);
     return DefaultTabController(
       length: elenco.length,
@@ -63,7 +66,7 @@ class AttiPage extends StatelessWidget {
         BarraSchede(schede: [for (final s in elenco) Scheda(Icon(s.$2), s.$1)]),
         // senza trascinamento tra le schede: dentro ci sono tabelle, editor e altre schede
         Expanded(
-          child: TabBarView(physics: const NeverScrollableScrollPhysics(), children: [for (final s in elenco) s.$3]),
+          child: TabBarView(physics: const NeverScrollableScrollPhysics(), children: [for (final s in elenco) pagina(s)]),
         ),
       ]),
     );

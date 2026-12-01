@@ -55,7 +55,9 @@ class AdminPage extends StatelessWidget {
       length: visibili.length,
       child: Column(children: [
         BarraSchede(schede: [for (final s in visibili) s.$1]),
-        Expanded(child: TabBarView(children: [for (final s in visibili) s.$2])),
+        Expanded(child: TabBarView(children: [
+          for (final s in visibili) PermessoScheda.di(context, 'amministrazione', s.$1.testo, child: s.$2),
+        ])),
         // riconoscimento all'originale (NOTICE di atti-pa): sempre visibile in fondo
         const Divider(height: 1),
         const Padding(padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6), child: CreditiAttiPa()),

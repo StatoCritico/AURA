@@ -10,6 +10,7 @@ import '../visualizzatore_pdf.dart';
 import 'libreria_page.dart' show ConsultaArticolo;
 import '../../util/scelta_file.dart';
 import '../../util/formati.dart';
+import '../permessi.dart';
 
 const _base = '/api/v1/norme-manuali';
 
@@ -129,11 +130,11 @@ class _NormeManualiState extends State<NormeManuali> {
     final puoGestire = context.watch<AuthState>().utente!.isControllore;
     return Scaffold(
       floatingActionButton: puoGestire
-          ? FloatingActionButton.extended(
+          ? AzioneModifica(child: FloatingActionButton.extended(
               onPressed: _aggiungi,
               icon: const Icon(Icons.upload_file),
               label: const Text('Aggiungi norma'),
-            )
+            ))
           : null,
       body: Caricamento<List<dynamic>>(
         future: _lista,
@@ -198,14 +199,14 @@ class _NormeManualiState extends State<NormeManuali> {
                     icon: const Icon(Icons.fact_check_outlined),
                     onPressed: () => _rivedi(n, t),
                   ),
-                IconButton(
+                AzioneModifica(child: IconButton(
                   tooltip: 'Scarica il file originale',
                   icon: const Icon(Icons.download),
                   onPressed: () =>
                       salvaFile(api, '$_base/testi/${t['id']}/file', t['file_nome'] as String),
-                ),
+                )),
                 if (puoGestire)
-                  IconButton(
+                  AzioneModifica(child: IconButton(
                     tooltip: 'Elimina il testo',
                     icon: const IconaElimina(),
                     onPressed: () async {
@@ -215,7 +216,7 @@ class _NormeManualiState extends State<NormeManuali> {
                       }
                       await _esegui(() => api.delete('$_base/testi/${t['id']}'));
                     },
-                  ),
+                  )),
               ]),
             ),
           const SizedBox(height: 8),
@@ -231,17 +232,17 @@ class _NormeManualiState extends State<NormeManuali> {
               label: const Text('Consulta articoli'),
             ),
             if (puoGestire) ...[
-              OutlinedButton.icon(
+              AzioneModifica(child: OutlinedButton.icon(
                 onPressed: () => _nuovoTesto(n),
                 icon: const Icon(Icons.upload_file),
                 label: const Text('Nuovo testo (modifica)'),
-              ),
-              OutlinedButton.icon(
+              )),
+              AzioneModifica(child: OutlinedButton.icon(
                 onPressed: () => _modifica(n),
                 icon: const Icon(Icons.edit_outlined),
                 label: const Text('Modifica dati'),
-              ),
-              OutlinedButton.icon(
+              )),
+              AzioneModifica(child: OutlinedButton.icon(
                 onPressed: () async {
                   if (!await conferma(context, 'Eliminare la norma?',
                       '${n['citazione']} e tutti i suoi testi saranno eliminati.')) {
@@ -254,7 +255,7 @@ class _NormeManualiState extends State<NormeManuali> {
                 },
                 icon: const IconaElimina(),
                 label: const Text('Elimina norma'),
-              ),
+              )),
             ],
           ]),
         ],
@@ -963,20 +964,20 @@ class _RevisioneTestoState extends State<RevisioneTesto> with SingleTickerProvid
                               ),
                             ),
                             const SizedBox(width: 12),
-                            OutlinedButton.icon(
+                            AzioneModifica(child: OutlinedButton.icon(
                               onPressed: _modificato && !_invio ? _salvaTesto : null,
                               icon: const Icon(Icons.refresh),
                               label: Text(dati['stato'] == 'ATTIVO'
                                   ? 'Salva la correzione'
                                   : 'Salva e aggiorna l\'anteprima'),
-                            ),
+                            )),
                             if (dati['stato'] == 'DA_CONFERMARE') ...[
                               const SizedBox(width: 8),
-                              FilledButton.icon(
+                              AzioneModifica(child: FilledButton.icon(
                                 onPressed: _invio ? null : _conferma,
                                 icon: const Icon(Icons.check),
                                 label: const Text('Conferma il testo'),
-                              ),
+                              )),
                             ],
                           ]),
                         ),

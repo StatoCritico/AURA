@@ -8,6 +8,7 @@ import '../../util/download.dart';
 import '../comuni.dart';
 import '../verifica/pannello_verifica.dart';
 import 'scelta_riferimenti.dart';
+import '../permessi.dart';
 
 /// Redazione guidata da un modello di atto.
 ///
@@ -253,8 +254,13 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
           ],
       };
 
+  /// AURA: scheda in sola consultazione (permesso «Mostra» del gruppo): l'atto si guarda ma le
+  /// modifiche non si salvano, e verifiche, riscritture e documenti sono disattivati.
+  late final bool _consultazione = soloConsultazione(context);
+
   Future<bool> _salva({bool silenzioso = true}) async {
     _salvataggioDifferito?.cancel();
+    if (_consultazione) return true;
     if (_inSalvataggio) {
       // si salverà di nuovo appena finito, con i dati più recenti
       _daRisalvare = true;
@@ -322,6 +328,7 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
   }
 
   void _salvaPiuTardi() {
+    if (_consultazione) return;
     // la pagina (uscita con salvataggio) si ridisegna solo alla prima modifica
     if (!_modificata) super.setState(() => _modificata = true);
     _aggiornaStatoSalvataggio();
@@ -1186,11 +1193,11 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
         ),
       Align(
         alignment: Alignment.centerLeft,
-        child: TextButton.icon(
+        child: AzioneModifica(child: TextButton.icon(
           onPressed: _aggiungiRiferimenti,
           icon: const Icon(Icons.add),
           label: const Text('Aggiungi riferimenti dalla libreria normativa'),
-        ),
+        )),
       ),
     ]);
   }
@@ -1386,13 +1393,13 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
             ),
           ),
           if (lungo)
-            IconButton(
+            AzioneModifica(child: IconButton(
               tooltip: inRiscrittura ? 'Riscrittura in corso…' : 'Riscrivi dagli appunti (IA)',
               icon: inRiscrittura
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.auto_fix_high),
               onPressed: inRiscrittura ? null : () => _espandi(c),
-            ),
+            )),
         ]);
     }
   }
@@ -1496,12 +1503,12 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
         icon: _controlloInCorso ? _rotellina() : const Icon(Icons.rule),
         label: Text(_controlloInCorso ? 'Controllo in corso…' : 'Controllo rapido'),
       ),
-      FilledButton.icon(
+      AzioneModifica(child: FilledButton.icon(
         onPressed: _verificaInCorso ? null : _verificaCompleta,
         icon: _verificaInCorso ? _rotellina() : const Icon(Icons.fact_check),
         label: Text(_verificaInCorso ? 'Verifica in corso…' : 'Verifica con checklist'),
-      ),
-      PopupMenuButton<(String, bool)>(
+      )),
+      AzioneModifica(child: PopupMenuButton<(String, bool)>(
         tooltip: 'Scarica il documento',
         onSelected: (scelta) => _scarica(scelta.$1, omissis: scelta.$2),
         itemBuilder: (_) => [
@@ -1541,7 +1548,7 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
             Icon(Icons.arrow_drop_down, size: 18),
           ]),
         ),
-      ),
+      )),
       ValueListenableBuilder<String>(
         valueListenable: _statoSalvataggio,
         builder: (context, stato, _) => Text(stato, style: tema.textTheme.bodySmall),
@@ -1935,7 +1942,18 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
             Text(modello['titolo'] as String, style: Theme.of(context).textTheme.bodySmall),
           ]),
         ),
-        body: corpo,
+        body: _consultazione
+            ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Material(
+                  color: Theme.of(context).colorScheme.secondaryContainer,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Text('$suggerimentoSoloConsultazione: l\'atto si consulta, le modifiche non vengono salvate.'),
+                  ),
+                ),
+                Expanded(child: corpo),
+              ])
+            : corpo,
       ),
     );
   }

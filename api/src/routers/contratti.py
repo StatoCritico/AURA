@@ -407,7 +407,7 @@ async def autocompleta_operatori():
 
 
 @bp.get("/operatori/csv")
-@lettura
+@scrittura_  # un'esportazione: con «Mostra» (sola consultazione) no
 async def esporta_operatori():
     """CSV degli operatori (UTF-8 con BOM, separatore ;). Con `modello=1`, o senza operatori,
     il modello vuoto con le sole intestazioni, da compilare e importare."""

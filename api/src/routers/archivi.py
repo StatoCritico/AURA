@@ -10,8 +10,11 @@
 - la scheda **Pacchetti** usa le API esistenti (/api/v1/pacchetti); **Percorsi** sono dell'agente
   amministrazione (common/percorsi.py).
 
-Permessi: voce di menu `archivi` della matrice dei Gruppi (`richiede_voce`, agente amministrazione);
-finché non esiste vale l'amministratore dell'ente.
+Permessi: voce di menu `archivi` della matrice dei Gruppi (`richiede_voce`, agente amministrazione):
+le letture chiedono «Mostra» sulla voce, le modifiche e gli avvii (aggiorna ora, carica, scarica,
+popola, controlla ora, prova) «Usa» sulla scheda della richiesta (Aggiornamenti, Censimento MEF,
+Popola da banche dati, Monitor convenzioni, Server MCP); finché non esiste vale l'amministratore
+dell'ente.
 """
 
 from __future__ import annotations
@@ -30,7 +33,7 @@ from common.archivi.modelli import (
 from common.models import NormattivaSync
 from common.nocobase.db import messaggio_errore
 from common.patrimonio import import_mef
-from flask import Blueprint
+from flask import Blueprint, request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
@@ -51,7 +54,14 @@ from web import ErroreApi, corpo, file_caricato, modulo, nessun_contenuto, out
 try:  # matrice dei permessi per voce di menu (agente amministrazione, api/src/auth/gruppi.py)
     from auth.gruppi import richiede_voce  # type: ignore[import-not-found]
 
-    puo_usare = richiede_voce("archivi", "usa")
+    # scheda di Archivi dal primo pezzo del percorso (chiavi di common/gruppi.py VOCI_MENU)
+    _SCHEDE = {"fonti": "aggiornamenti", "lavori": "aggiornamenti", "mef": "censimento_mef",
+               "monitor": "monitor_convenzioni", "mcp": "server_mcp", "popola": "popola"}  # fmt: skip
+
+    def _scheda(_kwargs: dict) -> str | None:
+        return _SCHEDE.get(request.path.split("/api/v1/archivi/", 1)[-1].split("/")[0])
+
+    puo_usare = richiede_voce("archivi", "usa", scheda=_scheda)
     puo_vedere = richiede_voce("archivi", "mostra")
 except ImportError:  # TODO: togliere quando auth/gruppi.py è nel ramo principale
     puo_usare = puo_vedere = amministratore_ente

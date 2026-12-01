@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
 import '../../util/scelta_file.dart';
+import '../permessi.dart';
 
 /// Pacchetti di modelli, specificità e checklist: il database comanda. Si carica un
 /// pacchetto (zip), si guarda cosa cambia rispetto all'ente oggetto per oggetto, si decide
@@ -240,12 +241,12 @@ class _PacchettiPageState extends State<PacchettiPage> {
             ),
           const SizedBox(height: 12),
           Wrap(spacing: 8, children: [
-            FilledButton.icon(
+            AzioneModifica(child: FilledButton.icon(
               onPressed: _inCorso || daDecidere.isEmpty ? null : _importa,
               icon: const Icon(Icons.download_done),
               label: const Text('Importa'),
-            ),
-            OutlinedButton(onPressed: _inCorso ? null : _annulla, child: const Text('Annulla')),
+            )),
+            AzioneModifica(child: OutlinedButton(onPressed: _inCorso ? null : _annulla, child: const Text('Annulla'))),
           ]),
         ]),
       ),
@@ -278,18 +279,18 @@ class _PacchettiPageState extends State<PacchettiPage> {
       ],
       const SizedBox(height: 12),
       Wrap(spacing: 8, runSpacing: 8, children: [
-        FilledButton.icon(
+        AzioneModifica(child: FilledButton.icon(
           onPressed: _inCorso || _analisi != null ? null : _caricaPacchetto,
           icon: _inCorso
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
               : const Icon(Icons.upload_file),
           label: const Text('Carica un pacchetto (.zip)'),
-        ),
-        OutlinedButton.icon(
+        )),
+        AzioneModifica(child: OutlinedButton.icon(
           onPressed: () => salvaFile(apiDi(context), '/api/v1/pacchetti/esporta', 'configurazione.zip'),
           icon: const Icon(Icons.archive_outlined),
           label: const Text('Esporta la configurazione dell\'ente'),
-        ),
+        )),
       ]),
       const SizedBox(height: 16),
       if (_analisi != null) _tabellaAnalisi(),

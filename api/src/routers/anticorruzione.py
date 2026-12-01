@@ -42,10 +42,16 @@ from common.models import (
 from common.performance import media_pesata
 from common.trasparenza.registro import SCHEMI
 
+from auth.gruppi import con_voce, controlla_voce  # «Mostra» = sola consultazione
+
 bp = Blueprint("anticorruzione", __name__, url_prefix="/api/v1/anticorruzione")
 
-lettore = autenticato(Ruolo.ANTICORRUZIONE_REFERENTE, Ruolo.ANTICORRUZIONE_RPCT, modulo=Modulo.ANTICORRUZIONE)
-rpct = autenticato(Ruolo.ANTICORRUZIONE_RPCT, modulo=Modulo.ANTICORRUZIONE)
+# AURA: oltre ai ruoli, il permesso del gruppo sulla scheda Trasparenza → Anticorruzione: le
+# letture come prima, le modifiche (anche le proposte dei referenti) e le esportazioni «Usa»
+lettore = con_voce(autenticato(Ruolo.ANTICORRUZIONE_REFERENTE, Ruolo.ANTICORRUZIONE_RPCT, modulo=Modulo.ANTICORRUZIONE),
+                   "trasparenza.anticorruzione")  # fmt: skip
+rpct = con_voce(autenticato(Ruolo.ANTICORRUZIONE_RPCT, modulo=Modulo.ANTICORRUZIONE), "trasparenza.anticorruzione")
+esportazione = controlla_voce("trasparenza.anticorruzione", "usa")
 
 
 # --- metodologia ---------------------------------------------------------------------------
@@ -2468,6 +2474,7 @@ ETICHETTE_VERIFICA = {"DA_VERIFICARE": "Da verificare", "VERIFICATA": "Verificat
 
 @bp.get("/monitoraggio/<int:anno>/esporta")
 @lettore
+@esportazione
 async def esporta_monitoraggio(anno: int):
     """Le dichiarazioni dell'anno visibili all'utente, in Excel."""
     _anno_valido(anno)
@@ -2549,6 +2556,7 @@ async def riepilogo():
 
 @bp.get("/esporta/ptpct")
 @lettore
+@esportazione
 async def esporta_ptpct():
     """Allegati al PTPCT in Excel: "Processi, rischi, valutazione e misure" (una riga per
     misura, come Si.Ge.Ri.Co., con le colonne nuove in fondo: per l'attività che è un

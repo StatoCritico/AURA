@@ -7,6 +7,7 @@ import '../comuni.dart';
 import '../ricerca.dart';
 import 'albero.dart';
 import 'comune.dart';
+import '../permessi.dart';
 
 /// Area dei processi senza un'area di rischio.
 const _senzaArea = '';
@@ -190,11 +191,11 @@ class _MappaturaTabState extends State<MappaturaTab> with AutomaticKeepAliveClie
           ),
         ),
         if (cerca.isEmpty)
-          FilledButton.icon(
+          AzioneModifica(child: FilledButton.icon(
             onPressed: () => _modificaArea(rpct),
             icon: const Icon(Icons.add),
             label: Text(rpct ? 'Nuova area' : 'Proponi un\'area'),
-          ),
+          )),
         if (cerca.isEmpty && rpct) const PubblicazioneMappatura(),
       ]),
       NotaRicerca(_ricerca),
@@ -280,11 +281,11 @@ class _MappaturaTabState extends State<MappaturaTab> with AutomaticKeepAliveClie
             },
           ),
         ),
-        FilledButton.icon(
+        AzioneModifica(child: FilledButton.icon(
           onPressed: () => _nuovoProcesso(dati, rpct),
           icon: const Icon(Icons.add),
           label: Text(rpct ? 'Nuovo processo' : 'Proponi un processo'),
-        ),
+        )),
       ]),
       NotaRicerca(_ricercaArea),
       const SizedBox(height: 16),
@@ -449,14 +450,14 @@ class _VistaProcessoState extends State<VistaProcesso> {
         titolo: 'Attività ${a['codice']}',
         azioni: [
           if (ops != null) ...[
-            TextButton.icon(
+            AzioneModifica(child: TextButton.icon(
               icon: const Icon(Icons.edit_outlined, size: 18),
               label: Text(etichettaAzione(ops, 'Modifica')),
               onPressed: () => eseguiOperazione(context, _carica, () async {
                 await modificaAttivita(context, dati, a: a, salva: (v) => ops.modificaAttivita(a, v));
               }),
-            ),
-            TextButton.icon(
+            )),
+            AzioneModifica(child: TextButton.icon(
               style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
               icon: const Icon(Icons.delete_outline, size: 18),
               label: Text(etichettaAzione(ops, 'Elimina')),
@@ -466,7 +467,7 @@ class _VistaProcessoState extends State<VistaProcesso> {
                   if (!ops.proposta) _attivitaId = null;
                 }
               }),
-            ),
+            )),
           ],
         ],
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -486,13 +487,13 @@ class _VistaProcessoState extends State<VistaProcesso> {
         titolo: 'Rischi e misure',
         azioni: [
           if (ops != null)
-            FilledButton.icon(
+            AzioneModifica(child: FilledButton.icon(
               icon: const Icon(Icons.add_alert_outlined, size: 18),
               label: Text(etichettaAzione(ops, 'Aggiungi un rischio')),
               onPressed: () => eseguiOperazione(context, _carica, () async {
                 await modificaRischio(context, dati, salva: (v) => ops.aggiungiRischio(a, v));
               }),
-            ),
+            )),
         ],
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (rischi.isEmpty) const Text('Nessun rischio individuato.'),
@@ -512,32 +513,32 @@ class _VistaProcessoState extends State<VistaProcesso> {
         processo: processo,
         azioni: [
           if (ops != null) ...[
-            TextButton.icon(
+            AzioneModifica(child: TextButton.icon(
               icon: const Icon(Icons.edit_outlined, size: 18),
               label: Text(etichettaAzione(ops, 'Modifica')),
               onPressed: () => eseguiOperazione(context, _carica, () async {
                 await modificaProcesso(context, dati, p: processo, salva: (v) => ops.processo(v));
               }),
-            ),
-            TextButton.icon(
+            )),
+            AzioneModifica(child: TextButton.icon(
               style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
               icon: const Icon(Icons.delete_outline, size: 18),
               label: Text(etichettaAzione(ops, 'Elimina')),
               onPressed: () => _elimina(ops),
-            ),
+            )),
           ],
         ],
       ),
       Row(children: [
         Expanded(child: Text('Attività', style: Theme.of(context).textTheme.titleMedium)),
         if (ops != null)
-          FilledButton.icon(
+          AzioneModifica(child: FilledButton.icon(
             icon: const Icon(Icons.add, size: 18),
             label: Text(etichettaAzione(ops, 'Nuova attività')),
             onPressed: () => eseguiOperazione(context, _carica, () async {
               await modificaAttivita(context, dati, salva: (v) => ops.aggiungiAttivita(v));
             }),
-          ),
+          )),
       ]),
       const SizedBox(height: 12),
       if (attivita.isEmpty) const Text('Nessuna attività.'),
@@ -639,14 +640,14 @@ class _PubblicazioneMappaturaState extends State<PubblicazioneMappatura> {
   Widget _interruttore(String campo, String percorso, String cosa, String spenta, String accesa) {
     final attiva = _stato![campo] == true;
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Switch(value: attiva, onChanged: (v) => _cambia(campo, v, cosa, percorso)),
+      AzioneModifica(child: Switch(value: attiva, onChanged: (v) => _cambia(campo, v, cosa, percorso))),
       const SizedBox(width: 4),
       Text(attiva ? accesa : spenta),
       if (attiva)
         IconaAzione(Icons.link, 'Copia il link da mettere sul sito dell\'ente', () async {
           await Clipboard.setData(ClipboardData(text: _link(percorso)));
           if (mounted) mostraMessaggio(context, 'Link copiato: ${_link(percorso)}');
-        }),
+        }, consultazione: true),
     ]);
   }
 

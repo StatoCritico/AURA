@@ -123,7 +123,7 @@ class _SchedaSingolaState extends State<SchedaSingola> {
 
   Widget _campo(ColonnaPatrimonio c, Map<String, dynamic> riga, Map<String, dynamic> etichette) {
     final etichetta = c.obbligatoria ? '${c.etichetta} *' : c.etichetta;
-    if (c.solaLettura || SolaLettura.di(context)) {
+    if (c.solaLettura || soloConsultazione(context)) {
       final nomi = etichette[c.campo] as Map<String, dynamic>?;
       final Object? v = c.tipo == 'rif' ? (nomi?['${riga[c.campo]}'] ?? riga[c.campo]) : riga[c.campo];
       return InputDecorator(
@@ -201,11 +201,14 @@ class _SchedaSingolaState extends State<SchedaSingola> {
           onSelected: widget.onScegli,
         ),
         if (_dati != null && widget.azioni != null) ...widget.azioni!(context, _dati!['riga'] as Map<String, dynamic>),
-        if (_dati != null && !SolaLettura.di(context))
-          FilledButton.icon(
-            onPressed: _cambiati.isEmpty || _salvo ? null : _salva,
-            icon: const Icon(Icons.save_outlined),
-            label: const Text('Salva'),
+        // AURA: con «Mostra» (sola consultazione) visibile ma disattivato
+        if (_dati != null)
+          AzioneModifica(
+            child: FilledButton.icon(
+              onPressed: _cambiati.isEmpty || _salvo ? null : _salva,
+              icon: const Icon(Icons.save_outlined),
+              label: const Text('Salva'),
+            ),
           ),
       ]),
     );

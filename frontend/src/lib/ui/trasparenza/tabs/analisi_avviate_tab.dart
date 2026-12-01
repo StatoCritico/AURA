@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../comuni.dart';
 import '../coda_analisi.dart';
 import '../result_manager.dart';
+import '../../permessi.dart';
 
 /// Analisi avviate dall'utente negli ultimi 30 giorni: stato, report da aprire nei
 /// risultati, errori; quelle concluse (o ancora in coda) si possono togliere.
@@ -155,17 +156,17 @@ class _VoceAnalisiState extends State<_VoceAnalisi> {
               label: const Text('Apri'),
             ),
           if (stato == 'ERRORE')
-            FilledButton.tonalIcon(
+            AzioneModifica(child: FilledButton.tonalIcon(
               onPressed: _occupata ? null : _riprova,
               icon: const Icon(Icons.replay),
               label: const Text('Riprova'),
-            ),
+            )),
           if (stato != 'IN_CORSO')
-            IconButton(
+            AzioneModifica(child: IconButton(
               tooltip: stato == 'IN_CODA' ? 'Annulla' : 'Togli dall\'elenco',
               icon: stato == 'IN_CODA' ? const Icon(Icons.cancel_outlined) : IconaElimina(attiva: !_occupata),
               onPressed: _occupata ? null : _togli,
-            ),
+            )),
         ]),
       ),
     );

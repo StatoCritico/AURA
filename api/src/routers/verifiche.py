@@ -5,7 +5,7 @@ from datetime import date, datetime
 from http import HTTPStatus
 from typing import Literal
 
-from flask import Blueprint
+from flask import Blueprint, request
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select
 
@@ -39,7 +39,21 @@ from common.models import (
     Verifica,
 )
 
+from auth.gruppi import con_voce, controlla_voce  # «Mostra» = sola consultazione
+
 bp = Blueprint("verifiche", __name__, url_prefix="/api/v1/verifiche")
+
+
+def _scheda_verifica(_kwargs: dict) -> str:
+    """Una verifica si chiede dalla bozza (Atti → I miei atti) o dall'atto da controllare
+    (Atti → Controllo atti)."""
+    dati = request.get_json(silent=True) or {}
+    return "atti.controllo" if isinstance(dati, dict) and dati.get("atto_controllato_id") else "atti.miei_atti"
+
+
+# AURA: chiedere una verifica (scrive l'esito) e rivederla chiedono «Usa» sulla scheda; il verbale
+# (uno scaricamento) anche
+controllore_atti = con_voce(controllore, "atti.controllo")
 
 
 class VerificaIn(BaseModel):
@@ -138,6 +152,7 @@ async def accoda(
 
 @bp.post("")
 @autenticato()
+@controlla_voce("atti", scheda=_scheda_verifica)
 async def richiedi():
     dati = corpo(VerificaIn)
     sessione = db()
@@ -244,7 +259,7 @@ class RevisioneIn(BaseModel):
 
 
 @bp.put("/<verifica_id>/revisione")
-@controllore
+@controllore_atti
 async def revisione(verifica_id: str):
     """Esito finale del controllore: conferma o modifica la proposta automatica."""
     dati = corpo(RevisioneIn)
@@ -281,7 +296,8 @@ class VerbaleQuery(BaseModel):
 
 
 @bp.get("/<verifica_id>/verbale")
-@controllore
+@controllore_atti
+@controlla_voce("atti.controllo", "usa")  # uno scaricamento
 async def verbale(verifica_id: str):
     """Verbale del controllo di un atto: dati, esiti per scheda, riferimenti normativi,
     conclusioni. Anche prima della revisione, con gli esiti automatici dichiarati tali."""

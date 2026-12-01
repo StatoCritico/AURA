@@ -23,6 +23,8 @@ from common.normattiva import (
 from common.normattiva.citazioni import citazione_riferimento
 from common.normattiva.urn import AUTORITA_LOCALE, e_manuale
 
+from auth.gruppi import controlla_voce  # «Mostra» = sola consultazione
+
 bp = Blueprint("norme", __name__, url_prefix="/api/v1")
 
 
@@ -121,6 +123,7 @@ async def elenco_norme():
 
 @bp.post("/norme")
 @autenticato()
+@controlla_voce(("atti.libreria", "atti.miei_atti"))
 async def aggiungi_norma():
     """Aggiunge un atto alla libreria verificandone l'esistenza su Normattiva."""
     urn = corpo(NormaIn).a_urn()
@@ -300,6 +303,7 @@ async def elenco_riferimenti():
 
 @bp.post("/riferimenti")
 @autenticato()
+@controlla_voce("atti.libreria")
 async def crea_riferimento():
     dati = corpo(RiferimentoIn)
     user = utente()
@@ -349,6 +353,7 @@ async def crea_riferimento():
 
 @bp.delete("/riferimenti/<rif_id>")
 @autenticato()
+@controlla_voce("atti.libreria")
 async def elimina_riferimento(rif_id: str):
     sessione = db()
     user = utente()

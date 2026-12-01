@@ -75,10 +75,7 @@ class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProvid
         Expanded(
           child: TabBarView(controller: _schede, physics: const NeverScrollableScrollPhysics(), children: [
             for (final i in _visibili)
-              SolaLettura(
-                attiva: solaLetturaScheda(context, 'patrimonio', PatrimonioPage.voci[i].$2),
-                child: _pagine[i],
-              ),
+              PermessoScheda.di(context, 'patrimonio', PatrimonioPage.voci[i].$2, child: _pagine[i]),
           ]),
         ),
       ]),

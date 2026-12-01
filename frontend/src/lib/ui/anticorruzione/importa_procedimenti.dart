@@ -10,6 +10,7 @@ import '../comuni.dart';
 import 'art35.dart';
 import 'comune.dart';
 import '../../util/formati.dart';
+import '../permessi.dart';
 
 /// Importazione dei procedimenti (art. 35) dalla pagina "Tipologie di procedimento" del sito di
 /// Amministrazione trasparente o da documenti (Word, ODT, PDF, fogli di calcolo). La lettura la
@@ -312,11 +313,11 @@ class _ImportaProcedimentiPageState extends State<ImportaProcedimentiPage> {
             const SizedBox(height: 16),
             Align(
               alignment: Alignment.centerLeft,
-              child: FilledButton.icon(
+              child: AzioneModifica(child: FilledButton.icon(
                 icon: const Icon(Icons.play_arrow),
                 label: const Text('Leggi i procedimenti'),
                 onPressed: _files.isEmpty && !_url.text.trim().startsWith('http') ? null : _avvia,
-              ),
+              )),
             ),
           ]),
         ),
@@ -456,11 +457,11 @@ class _ImportaProcedimentiPageState extends State<ImportaProcedimentiPage> {
       const SizedBox(height: 8),
       Align(
         alignment: Alignment.centerLeft,
-        child: FilledButton.icon(
+        child: AzioneModifica(child: FilledButton.icon(
           icon: _inCorso ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.save),
           label: Text('Salva $scelti ${scelti == 1 ? 'procedimento' : 'procedimenti'}'),
           onPressed: _inCorso || scelti == 0 ? null : _applica,
-        ),
+        )),
       ),
     ]);
   }

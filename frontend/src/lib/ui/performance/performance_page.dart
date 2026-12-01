@@ -6,6 +6,7 @@ import 'comune.dart';
 import 'obiettivi.dart';
 import 'proposte.dart';
 import '../relazioni/relazioni.dart';
+import '../permessi.dart';
 
 /// Modulo performance: obiettivi annuali delle strutture nel PIAO triennale, con azioni e
 /// misure; proposte sugli obiettivi (decise dall'approvatore); riepilogo per struttura; PIAO
@@ -371,7 +372,7 @@ class _PiaoTabState extends State<PiaoTab> {
         ),
         actions: [
           TextButton(onPressed: salvataggio ? null : () => Navigator.pop(c), child: const Text('Annulla')),
-          FilledButton(
+          AzioneModifica(child: FilledButton(
             onPressed: salvataggio
                 ? null
                 : () async {
@@ -389,7 +390,7 @@ class _PiaoTabState extends State<PiaoTab> {
                     }
                   },
             child: const Text('Salva'),
-          ),
+          )),
         ],
       ))),
     );
@@ -455,7 +456,7 @@ class _PiaoTabState extends State<PiaoTab> {
     return ListView(padding: const EdgeInsets.all(16), children: [
       Align(
         alignment: Alignment.centerLeft,
-        child: FilledButton.icon(onPressed: _nuovo, icon: const Icon(Icons.add), label: const Text('Nuovo PIAO')),
+        child: AzioneModifica(child: FilledButton.icon(onPressed: _nuovo, icon: const Icon(Icons.add), label: const Text('Nuovo PIAO'))),
       ),
       const SizedBox(height: 16),
       if (dati.piao.isEmpty) const Text('Nessun PIAO.'),
@@ -470,10 +471,10 @@ class _PiaoTabState extends State<PiaoTab> {
               p['stato'] == 'APERTO' ? 'aperto' : 'chiuso: sola lettura',
             ].join(' · ')),
             trailing: Wrap(spacing: 4, children: [
-              TextButton(onPressed: () => _cambiaStato(p), child: Text(p['stato'] == 'APERTO' ? 'Chiudi' : 'Riapri')),
-              IconButton(tooltip: 'Modifica', icon: const Icon(Icons.edit_outlined), onPressed: () => _modifica(p)),
+              AzioneModifica(child: TextButton(onPressed: () => _cambiaStato(p), child: Text(p['stato'] == 'APERTO' ? 'Chiudi' : 'Riapri'))),
+              AzioneModifica(child: IconButton(tooltip: 'Modifica', icon: const Icon(Icons.edit_outlined), onPressed: () => _modifica(p))),
               IconButton(tooltip: 'Storico', icon: const Icon(Icons.history), onPressed: () => _storico(p)),
-              IconButton(tooltip: 'Elimina', icon: const IconaElimina(), onPressed: () => _elimina(p)),
+              AzioneModifica(child: IconButton(tooltip: 'Elimina', icon: const IconaElimina(), onPressed: () => _elimina(p))),
             ]),
           ),
         ),

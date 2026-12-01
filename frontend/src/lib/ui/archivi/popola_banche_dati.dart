@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../comuni.dart';
 import '../crediti.dart';
 import 'archivi_page.dart' show CensimentoMefPanel;
+import '../permessi.dart';
 
 /// Archivi → «Popola da banche dati» (api/src/routers/archivi.py, common/archivi/popola.py): una
 /// sottoscheda per tipologia importabile. Ogni tipologia segue lo schema del censimento MEF:
@@ -345,16 +346,16 @@ mixin _StatoPopola<T extends StatefulWidget> on State<T> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(spacing: 8, runSpacing: 8, children: [
-            OutlinedButton.icon(
+            AzioneModifica(child: OutlinedButton.icon(
               onPressed: occupato || righeScaricate == 0 || !pronto ? null : mostraAnteprima,
               icon: const Icon(Icons.compare_arrows),
               label: const Text('Anteprima'),
-            ),
-            FilledButton.icon(
+            )),
+            AzioneModifica(child: FilledButton.icon(
               onPressed: occupato || anteprima == null || (sceltiNuovi.isEmpty && sceltiDiversi.isEmpty) ? null : importa,
               icon: const Icon(Icons.download_done),
               label: Text('Importa (${sceltiNuovi.length + sceltiDiversi.length})'),
-            ),
+            )),
           ]),
           if (anteprima != null) ...[
             const SizedBox(height: 12),
@@ -569,11 +570,11 @@ class _ComuniDaIstatPanelState extends State<ComuniDaIstatPanel> with _StatoPopo
           const SizedBox(height: 8),
           TextField(controller: _url, decoration: const InputDecoration(labelText: 'Indirizzo del file (xlsx)')),
           const SizedBox(height: 8),
-          FilledButton.icon(
+          AzioneModifica(child: FilledButton.icon(
             onPressed: occupato || _inCorso(ultimo) ? null : () => scarica({'url': _url.text.trim()}),
             icon: const Icon(Icons.cloud_download_outlined),
             label: const Text('Scarica elenco ISTAT'),
-          ),
+          )),
           const SizedBox(height: 8),
           statoScaricamento(),
           if (attribuzione != null) Text(attribuzione, style: Theme.of(context).textTheme.bodySmall),
@@ -820,7 +821,7 @@ class _PosizioniAnncsuPanelState extends State<PosizioniAnncsuPanel> with _Stato
             ),
         ]),
         const SizedBox(height: 8),
-        FilledButton.icon(
+        AzioneModifica(child: FilledButton.icon(
           onPressed: occupato || _inCorso(ultimo) || _province.isEmpty
               ? null
               : () => scarica({
@@ -830,7 +831,7 @@ class _PosizioniAnncsuPanelState extends State<PosizioniAnncsuPanel> with _Stato
                   }),
           icon: const Icon(Icons.cloud_download_outlined),
           label: const Text('Scarica e abbina'),
-        ),
+        )),
         const SizedBox(height: 8),
         statoScaricamento(),
         Text('${(stato!['attribuzioni'] as Map?)?['POSIZIONI'] ?? ''}'
@@ -927,16 +928,16 @@ class _PosizioniAnncsuPanelState extends State<PosizioniAnncsuPanel> with _Stato
           },
         ),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          OutlinedButton.icon(
+          AzioneModifica(child: OutlinedButton.icon(
             onPressed: occupato || righeScaricate == 0 ? null : mostraAnteprima,
             icon: const Icon(Icons.compare_arrows),
             label: const Text('Anteprima'),
-          ),
-          FilledButton.icon(
+          )),
+          AzioneModifica(child: FilledButton.icon(
             onPressed: occupato || anteprima == null || _scelte.isEmpty ? null : importa,
             icon: const Icon(Icons.download_done),
             label: Text('Importa (${_scelte.length})'),
-          ),
+          )),
         ]),
         if (anteprima != null) ...[
           const SizedBox(height: 12),
@@ -1064,7 +1065,7 @@ class _CatastoPanelState extends State<_CatastoPanel> with _StatoPopola<_Catasto
                     controller: _particella, decoration: const InputDecoration(labelText: 'Particella (facoltativa)'))),
           ]),
           const SizedBox(height: 8),
-          FilledButton.icon(
+          AzioneModifica(child: FilledButton.icon(
             onPressed: occupato || _inCorso(ultimo) || _comune == null || z['chiave'] != true
                 ? null
                 : () => scarica({
@@ -1074,7 +1075,7 @@ class _CatastoPanelState extends State<_CatastoPanel> with _StatoPopola<_Catasto
                     }),
             icon: const Icon(Icons.cloud_download_outlined),
             label: const Text('Cerca su Zornade'),
-          ),
+          )),
           const SizedBox(height: 8),
           statoScaricamento(),
           Text((stato!['attribuzioni'] as Map?)?['CATASTO'] as String? ?? '', style: Theme.of(context).textTheme.bodySmall),
@@ -1175,13 +1176,13 @@ class _AnacPanelState extends State<_AnacPanel> with _StatoPopola<_AnacPanel> {
                     decoration: const InputDecoration(labelText: 'Anno'))),
           ]),
           const SizedBox(height: 8),
-          FilledButton.icon(
+          AzioneModifica(child: FilledButton.icon(
             onPressed: occupato || _inCorso(ultimo)
                 ? null
                 : () => scarica({'anno': int.tryParse(_anno.text.trim()), 'codice_fiscale': _cf.text.trim()}),
             icon: const Icon(Icons.cloud_download_outlined),
             label: const Text('Scarica da ANAC'),
-          ),
+          )),
           const SizedBox(height: 8),
           statoScaricamento(),
           Text((stato!['attribuzioni'] as Map?)?[tipologia] as String? ?? '', style: Theme.of(context).textTheme.bodySmall),

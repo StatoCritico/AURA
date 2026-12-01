@@ -26,6 +26,7 @@ sys.path[:0] = [str(RADICE), str(RADICE / "api" / "src")]
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E402
 
 from auth import password as pw  # noqa: E402
+from aiuti_gruppi import usa_ovunque  # noqa: E402
 from common import atti_aura as aa  # noqa: E402
 from common import gruppi as G  # noqa: E402
 from common.config import Settings  # noqa: E402
@@ -80,6 +81,7 @@ class FiltroRupApi(unittest.TestCase):
             await motore.dispose()
 
         asyncio.run(schema())
+        asyncio.run(usa_ovunque(url))  # «Mostra» = sola consultazione: qui «Usa» ovunque
         settings = Settings(
             _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name,

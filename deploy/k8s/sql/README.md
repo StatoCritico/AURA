@@ -28,6 +28,7 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0060_fasi.sql` | AURA: fasi del contratto 01-99 = cartelle di fase delle regole v03 (01_Istruttoria … 99_Archivio); rieseguibile |
 | `0061_atti_contratto_fase.sql` | AURA: atti (bozze) legati a contratto, fase e codice dei contratti, cartella di salvataggio; rieseguibile |
 | `0062_fasi_v03.sql` | AURA: sostituisce l'elenco provvisorio delle fasi con le cartelle v03 (installazioni che avevano la prima 0060); rieseguibile |
+| `0081_gruppi_permessi_predefiniti.sql` | AURA: permessi predefiniti dei gruppi diversi da Admin (Strumenti «Usa», Archivi e Amministrazione «Inattivo»); si applica una sola volta (registrata in `aura_migrazioni_una_volta`), rieseguibile senza effetti |
 
 **Tabelle di NocoBase.** Le tabelle autorevoli del patrimonio e dei contratti (ambiti, comuni, sedi,
 catasto, padiglioni, tipi_contratto, operatori, contratti, classificazioni, ruoli, interventi, rup…)

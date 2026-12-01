@@ -5,6 +5,7 @@ import 'anticorruzione/anticorruzione_page.dart';
 import 'comuni.dart';
 import 'lavori_in_corso.dart';
 import 'performance/performance_page.dart';
+import 'permessi.dart';
 import 'trasparenza/result_manager.dart';
 import 'trasparenza/trasparenza_page.dart';
 
@@ -96,11 +97,12 @@ class _AreaTrasparenzaPageState extends State<AreaTrasparenzaPage> with SingleTi
   Widget _pagina(SchedaTrasparenza s) {
     if (!s.attiva) return SchedaDisattivata(titolo: s.etichetta, motivo: motivoInAttesaDiVerifica);
     final sotto = s.etichetta == widget.scheda ? widget.sottoscheda : null;
-    return switch (s.chiave) {
+    // AURA: ogni scheda con il permesso del gruppo («Mostra» = sola consultazione)
+    return PermessoScheda.di(context, 'trasparenza', s.etichetta, child: switch (s.chiave) {
       'anticorruzione' => AnticorruzionePage(scheda: sotto),
       'performance' => PerformancePage(scheda: sotto),
       _ => const TrasparenzaPage(),
-    };
+    });
   }
 
   @override

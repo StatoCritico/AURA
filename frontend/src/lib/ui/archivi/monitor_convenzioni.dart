@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../permessi.dart';
 
 /// Monitor convenzioni (Archivi, AURA 29/11/2026): pagine web da sorvegliare (listini, convenzioni,
 /// indici mensili). Ogni notte AURA ne confronta il testo con quello del controllo precedente e, se
@@ -140,8 +141,8 @@ class _MonitorConvenzioniPanelState extends State<MonitorConvenzioniPanel> {
               titolo: 'Pagine sorvegliate',
               azioni: [
                 IconButton(tooltip: 'Ricarica', onPressed: _carica, icon: const Icon(Icons.refresh)),
-                FilledButton.tonalIcon(
-                    onPressed: () => _modulo(), icon: const Icon(Icons.add), label: const Text('Aggiungi pagina')),
+                AzioneModifica(child: FilledButton.tonalIcon(
+                    onPressed: () => _modulo(), icon: const Icon(Icons.add), label: const Text('Aggiungi pagina'))),
               ],
               child: Text('Ogni notte (dalle ${dati['ora_notturna'] ?? '02:00'}) AURA rilegge le pagine attive e, '
                   'se il testo è cambiato rispetto al controllo precedente (es. un listino che pubblica i nuovi '
@@ -172,21 +173,21 @@ class _MonitorConvenzioniPanelState extends State<MonitorConvenzioniPanel> {
     return Sezione(
       titolo: p['titolo'] as String,
       azioni: [
-        OutlinedButton.icon(
+        AzioneModifica(child: OutlinedButton.icon(
           onPressed: !attiva || p['da_controllare'] == true
               ? null
               : () => _esegui(() async => api.post('$_base/${p['id']}/controlla'),
                   fatto: 'Controllo in coda: esito entro un minuto'),
           icon: const Icon(Icons.manage_search),
           label: Text(p['da_controllare'] == true && attiva ? 'In coda…' : 'Controlla ora'),
-        ),
-        IconButton(tooltip: 'Modifica', onPressed: () => _modulo(p), icon: const Icon(Icons.edit_outlined)),
+        )),
+        AzioneModifica(child: IconButton(tooltip: 'Modifica', onPressed: () => _modulo(p), icon: const Icon(Icons.edit_outlined))),
         Tooltip(
           message: attiva ? 'Attiva: controllata ogni notte' : 'Sospesa',
-          child: Switch(
-              value: attiva, onChanged: (v) => _esegui(() async => api.put('$_base/${p['id']}', {'attiva': v}))),
+          child: AzioneModifica(child: Switch(
+              value: attiva, onChanged: (v) => _esegui(() async => api.put('$_base/${p['id']}', {'attiva': v})))),
         ),
-        IconButton(tooltip: 'Elimina', onPressed: () => _elimina(p), icon: const IconaElimina()),
+        AzioneModifica(child: IconButton(tooltip: 'Elimina', onPressed: () => _elimina(p), icon: const IconaElimina())),
       ],
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SelectableText(p['url'] as String),

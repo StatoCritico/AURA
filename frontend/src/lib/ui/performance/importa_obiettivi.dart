@@ -7,6 +7,7 @@ import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import 'comune.dart';
 import '../../util/formati.dart';
+import '../permessi.dart';
 
 const _estensioni = ['pdf', ...formatiUfficio, 'doc', 'xls', 'csv'];
 
@@ -201,11 +202,11 @@ class _ImportaObiettiviPageState extends State<ImportaObiettiviPage> {
           const SizedBox(height: 16),
           Align(
             alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
+            child: AzioneModifica(child: FilledButton.icon(
               icon: const Icon(Icons.auto_awesome),
               label: const Text('Leggi gli obiettivi'),
               onPressed: _files.isEmpty && !_url.text.trim().startsWith('http') ? null : _avvia,
-            ),
+            )),
           ),
         ]),
       ),
@@ -316,11 +317,11 @@ class _ImportaObiettiviPageState extends State<ImportaObiettiviPage> {
         padding: const EdgeInsets.all(12),
         child: Row(children: [
           if (_errore != null) Expanded(child: Text(_errore!, style: TextStyle(color: Theme.of(context).colorScheme.error))) else const Spacer(),
-          FilledButton.icon(
+          AzioneModifica(child: FilledButton.icon(
             icon: const Icon(Icons.save_outlined),
             label: Text(_salvataggio ? 'Salvataggio…' : 'Importa $scelti obiettivi'),
             onPressed: scelti == 0 || _salvataggio ? null : _salva,
-          ),
+          )),
         ]),
       ),
     ]);

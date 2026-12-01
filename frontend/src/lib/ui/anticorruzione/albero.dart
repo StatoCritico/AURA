@@ -4,6 +4,7 @@ import '../../api/api_client.dart';
 import '../comuni.dart';
 import 'catalogo.dart' show scegliVoce;
 import 'comune.dart';
+import '../permessi.dart';
 
 /// Albero di un processo da mostrare: {processo: {...}, attivita: [{..., rischi: [{...,
 /// valutazione: {...} | null, misure: [...]}]}]}. Il dettaglio del processo (dall'API) si porta
@@ -703,7 +704,7 @@ Widget _pannelloIa(BuildContext c, DatiAnticorruzione d, Map<String, dynamic>? i
         if (attesa)
           const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
         else if (ia == null)
-          TextButton(onPressed: chiedi, child: const Text('Parere dell\'IA')),
+          AzioneModifica(child: TextButton(onPressed: chiedi, child: const Text('Parere dell\'IA'))),
       ]),
       if (errore != null) Text(errore, style: TextStyle(color: tema.colorScheme.error)),
       if (ia != null)
@@ -781,13 +782,13 @@ class AlberoProcesso extends StatelessWidget {
       if (ops != null && aggiungiAttivita)
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton.icon(
+          child: AzioneModifica(child: TextButton.icon(
             icon: const Icon(Icons.add),
             label: const Text('Aggiungi un\'attività'),
             onPressed: () => eseguiOperazione(context, onCambiato, () async {
               await modificaAttivita(context, dati, salva: (v) => ops.aggiungiAttivita(v));
             }),
-          ),
+          )),
         ),
     ]);
   }
@@ -859,35 +860,35 @@ class SchedaRischio extends StatelessWidget {
           ),
         if (ops != null)
           Wrap(spacing: 4, children: [
-            TextButton.icon(
+            AzioneModifica(child: TextButton.icon(
               icon: const Icon(Icons.speed, size: 18),
               label: Text(etichettaAzione(ops, 'Valuta')),
               onPressed: () => esegui(() async {
                 await valutaRischio(context, dati, r, salva: (v) => ops.valuta(r, v));
               }),
-            ),
-            TextButton.icon(
+            )),
+            AzioneModifica(child: TextButton.icon(
               icon: const Icon(Icons.edit_outlined, size: 18),
               label: Text(etichettaAzione(ops, 'Modifica')),
               onPressed: () => esegui(() async {
                 await modificaRischio(context, dati, r: r, salva: (v) => ops.modificaRischio(r, v));
               }),
-            ),
-            TextButton.icon(
+            )),
+            AzioneModifica(child: TextButton.icon(
               style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
               icon: const Icon(Icons.delete_outline, size: 18),
               label: Text(etichettaAzione(ops, 'Elimina')),
               onPressed: () => esegui(() async {
                 if (await confermaEliminazione(context, 'il rischio', proposta: ops.proposta)) await ops.eliminaRischio(attivita, r);
               }),
-            ),
-            TextButton.icon(
+            )),
+            AzioneModifica(child: TextButton.icon(
               icon: const Icon(Icons.add_task, size: 18),
               label: Text(etichettaAzione(ops, 'Aggiungi una misura')),
               onPressed: () => esegui(() async {
                 await modificaMisura(context, dati, salva: (v) => ops.aggiungiMisura(r, v));
               }),
-            ),
+            )),
           ]),
         for (final m in _lista(r['misure']))
           ListTile(

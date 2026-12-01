@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../trasparenza/browser.dart' show scaricaBytes;
+import '../permessi.dart';
 
 const apiRicerche = '/api/v1/ricerche';
 
@@ -242,7 +243,7 @@ class _SenzaRispostaState extends State<_SenzaRisposta> {
         builder: (context, gruppi) => ListView(padding: const EdgeInsets.all(16), children: [
           Row(children: [
             Expanded(child: Text('${gruppi.length} domande, le più frequenti da gestire prima.')),
-            OutlinedButton.icon(icon: const Icon(Icons.download), label: const Text('CSV'), onPressed: widget.esporta),
+            AzioneModifica(child: OutlinedButton.icon(icon: const Icon(Icons.download), label: const Text('CSV'), onPressed: widget.esporta)),
           ]),
           const SizedBox(height: 8),
           if (gruppi.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Nessuna domanda senza risposta.'))),
@@ -266,7 +267,7 @@ class _SenzaRispostaState extends State<_SenzaRisposta> {
                         style: const TextStyle(fontStyle: FontStyle.italic)),
                 ]),
                 trailing: (g['da_gestire'] as int) > 0
-                    ? TextButton(onPressed: () => _gestisci(g), child: const Text('Segna gestita'))
+                    ? AzioneModifica(child: TextButton(onPressed: () => _gestisci(g), child: const Text('Segna gestita')))
                     : const Icon(Icons.check),
               ),
             ),
@@ -325,7 +326,7 @@ class _FeedbackState extends State<_Feedback> {
               onSelectionChanged: (s) => widget.cambiaUtile(s.first),
             ),
             Text('${elenco.length} feedback'),
-            OutlinedButton.icon(icon: const Icon(Icons.download), label: const Text('CSV'), onPressed: widget.esporta),
+            AzioneModifica(child: OutlinedButton.icon(icon: const Icon(Icons.download), label: const Text('CSV'), onPressed: widget.esporta)),
           ]),
           const SizedBox(height: 8),
           if (elenco.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Nessun feedback.'))),
@@ -354,7 +355,7 @@ class _FeedbackState extends State<_Feedback> {
                         style: const TextStyle(fontStyle: FontStyle.italic)),
                 ]),
                 trailing: f['gestito_il'] == null
-                    ? TextButton(onPressed: () => _gestisci(f), child: const Text('Segna gestito'))
+                    ? AzioneModifica(child: TextButton(onPressed: () => _gestisci(f), child: const Text('Segna gestito')))
                     : const Icon(Icons.check),
               ),
             ),

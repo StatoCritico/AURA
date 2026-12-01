@@ -64,7 +64,9 @@ class StrumentiPage extends StatelessWidget {
         BarraSchede(schede: [for (final s in schede) Scheda(Icon(s.$1), s.$2)]),
         // senza trascinamento tra le schede: dentro ci sono tabelle e altre schede
         Expanded(
-          child: TabBarView(physics: const NeverScrollableScrollPhysics(), children: [for (final s in schede) s.$3]),
+          child: TabBarView(physics: const NeverScrollableScrollPhysics(), children: [
+            for (final s in schede) PermessoScheda.di(context, 'strumenti', s.$2, child: s.$3),
+          ]),
         ),
       ]),
     );
@@ -204,13 +206,13 @@ class _ConvertiPdfState extends State<ConvertiPdf> {
                   onSelectionChanged: (s) => setState(() => _formato = s.first),
                 ),
               ),
-              FilledButton.icon(
+              AzioneModifica(child: FilledButton.icon(
                 onPressed: _invio ? null : _carica,
                 icon: _invio
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.upload_file),
                 label: const Text('Scegli il PDF e converti'),
-              ),
+              )),
             ]),
           ]),
         ),
@@ -259,16 +261,16 @@ class _ConvertiPdfState extends State<ConvertiPdf> {
       ),
       trailing: Wrap(spacing: 4, children: [
         if (stato == 'completata')
-          IconButton(
+          AzioneModifica(child: IconButton(
             tooltip: 'Scarica ${risultato?['nome'] ?? 'il documento'}',
             onPressed: () => _scarica(c),
             icon: const Icon(Icons.download),
-          ),
-        IconButton(
+          )),
+        AzioneModifica(child: IconButton(
           tooltip: 'Elimina la conversione di ${c['nome_file']}',
           onPressed: () => _elimina(c),
           icon: const IconaElimina(),
-        ),
+        )),
       ]),
     );
   }

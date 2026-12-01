@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../permessi.dart';
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
 import 'contratti_api.dart';
@@ -37,7 +38,7 @@ class SchedaContratto extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 8, children: [
-              PulsanteCreaAtto(contratto: contratto),
+              PulsanteCreaAtto(contratto: contratto, solaLettura: solaLettura),
               if (contratto['ccnn'] != null) Text('${contratto['ccnn']}: ${contratto['codice_appalti'] ?? ''}'),
               Text('${contratto['famiglia'] ?? ''} · fase ${contratto['stato'] ?? '—'}'),
             ]),
@@ -182,13 +183,18 @@ class _OrdiniLavoroState extends State<_OrdiniLavoro> {
         onSelezione: (r) => setState(() => _selezionato = r),
         onSalvaCampo: widget.solaLettura ? null : (riga, campo, valore) => _api.modificaOrdine(riga['id'] as String, {campo: valore}),
         azioni: [
-          if (m) ...[
-            FilledButton.tonalIcon(
+          // AURA: con «Mostra» (sola consultazione) visibili ma disattivati
+          AzioneModifica(
+            consultazione: !m,
+            child: FilledButton.tonalIcon(
               onPressed: () => _esegui(() => _api.nuovoOrdine(widget.contrattoId, {})),
               icon: const Icon(Icons.add),
               label: const Text('Nuovo ordine di lavoro'),
             ),
-            IconButton(
+          ),
+          AzioneModifica(
+            consultazione: !m,
+            child: IconButton(
               tooltip: 'Elimina l\'ordine selezionato',
               onPressed: _selezionato == null
                   ? null
@@ -200,7 +206,7 @@ class _OrdiniLavoroState extends State<_OrdiniLavoro> {
                     },
               icon: IconaElimina(attiva: _selezionato != null),
             ),
-          ],
+          ),
         ],
       )),
       ]),

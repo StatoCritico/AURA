@@ -6,6 +6,7 @@ import '../../util/download.dart';
 import '../comuni.dart';
 import 'comune.dart';
 import 'metodologia.dart';
+import '../permessi.dart';
 
 /// Riepilogo della mappatura (totali, rischi per livello, per area e per struttura),
 /// allegati al PTPCT in Excel e metodologia di valutazione.
@@ -101,11 +102,11 @@ class _RiepilogoTabState extends State<RiepilogoTab> {
           Sezione(
             titolo: 'Mappatura',
             azioni: [
-              FilledButton.icon(
+              AzioneModifica(child: FilledButton.icon(
                 onPressed: () => salvaFile(apiDi(context), '$apiAnticorruzione/esporta/ptpct', 'allegato_ptpct.xlsx'),
                 icon: const Icon(Icons.download),
                 label: const Text('Allegati al PTPCT (Excel)'),
-              ),
+              )),
             ],
             child: Text('${t['processi']} processi, ${t['attivita']} attività, ${t['rischi']} rischi '
                 '(${t['rischi_non_valutati']} non valutati), ${t['misure']} misure '
@@ -128,7 +129,7 @@ class _RiepilogoTabState extends State<RiepilogoTab> {
                     if (salvata == true) widget.onDatiCambiati();
                   },
                 ),
-              if (rpct && m['standard'] != true) TextButton(onPressed: _ripristina, child: const Text('Torna allo standard')),
+              if (rpct && m['standard'] != true) AzioneModifica(child: TextButton(onPressed: _ripristina, child: const Text('Torna allo standard'))),
             ],
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Probabilità e impatto sono la moda dei valori degli indicatori (a parità vale il più alto); il livello '

@@ -5,6 +5,7 @@ import '../comuni.dart';
 import 'editor_checklist_page.dart';
 import 'editor_comune.dart';
 import 'editor_modello_page.dart';
+import '../permessi.dart';
 
 /// Modelli di atto, specificità e checklist dell'ente: elenco con lo stato (standard,
 /// modificato, bozza in corso, proposte dei redattori) e apertura dell'editor.
@@ -97,7 +98,7 @@ class _ConfigurazionePageState extends State<ConfigurazionePage> {
           ),
           actions: [
             TextButton(onPressed: salvataggio ? null : () => Navigator.pop(c), child: const Text('Annulla')),
-            FilledButton(
+            AzioneModifica(child: FilledButton(
               onPressed: salvataggio
                   ? null
                   : () async {
@@ -114,7 +115,7 @@ class _ConfigurazionePageState extends State<ConfigurazionePage> {
                       }
                     },
               child: const Text('Crea la bozza'),
-            ),
+            )),
           ],
         ),
       )),
@@ -160,7 +161,7 @@ class _ConfigurazionePageState extends State<ConfigurazionePage> {
     final voci = [for (final o in tutte) if (_disattivati || o['stato'] != 'DISATTIVATO') o];
     final nascosti = tutte.length - voci.length;
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: AzioneModifica(child: FloatingActionButton.extended(
         heroTag: tipo,
         onPressed: () => _nuovo(tipo, voci),
         icon: const Icon(Icons.add),
@@ -169,7 +170,7 @@ class _ConfigurazionePageState extends State<ConfigurazionePage> {
           'modulo' => 'Nuova specificità',
           _ => 'Nuova checklist',
         }),
-      ),
+      )),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 88), children: [
         Row(children: [
           Expanded(

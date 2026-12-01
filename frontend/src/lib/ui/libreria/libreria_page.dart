@@ -5,6 +5,7 @@ import '../../stato/auth_state.dart';
 import '../bozze/scelta_riferimenti.dart' show tipiAtto;
 import '../comuni.dart';
 import 'norme_manuali.dart';
+import '../permessi.dart';
 
 class LibreriaPage extends StatelessWidget {
   const LibreriaPage({super.key});
@@ -87,7 +88,7 @@ class _RiferimentiState extends State<_Riferimenti> {
                           if (r['note'] != null) r['note'],
                         ].join(' · ')),
                         trailing: (r['owner_id'] == utente.id || utente.isAdmin)
-                            ? IconButton(
+                            ? AzioneModifica(child: IconButton(
                                 icon: const IconaElimina(),
                                 onPressed: () async {
                                   if (!await conferma(context, 'Eliminare il riferimento?',
@@ -102,7 +103,7 @@ class _RiferimentiState extends State<_Riferimenti> {
                                     if (context.mounted) mostraErrore(context, e);
                                   }
                                 },
-                              )
+                              ))
                             : null,
                       ),
                   ]),
@@ -178,7 +179,7 @@ class _NormeState extends State<_Norme> {
           ),
           actions: [
             TextButton(onPressed: salvataggio ? null : () => Navigator.pop(c, false), child: const Text('Annulla')),
-            FilledButton(
+            AzioneModifica(child: FilledButton(
               onPressed: salvataggio
                   ? null
                   : () async {
@@ -191,7 +192,7 @@ class _NormeState extends State<_Norme> {
                       }
                     },
               child: Text(salvataggio ? 'Verifica in corso…' : 'Verifica e aggiungi'),
-            ),
+            )),
           ],
         ),
       )),
@@ -202,11 +203,11 @@ class _NormeState extends State<_Norme> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: AzioneModifica(child: FloatingActionButton.extended(
         onPressed: _aggiungi,
         icon: const Icon(Icons.add),
         label: const Text('Aggiungi norma'),
-      ),
+      )),
       body: Caricamento<List<dynamic>>(
         future: _lista,
         riprova: _carica,
@@ -332,7 +333,7 @@ class _ConsultaArticoloState extends State<ConsultaArticolo> {
           ),
           actions: [
             TextButton(onPressed: salvataggio ? null : () => Navigator.pop(c, false), child: const Text('Annulla')),
-            FilledButton(
+            AzioneModifica(child: FilledButton(
               onPressed: salvataggio
                   ? null
                   : () async {
@@ -351,7 +352,7 @@ class _ConsultaArticoloState extends State<ConsultaArticolo> {
                       }
                     },
               child: const Text('Salva'),
-            ),
+            )),
           ],
         ),
       )),
@@ -436,11 +437,11 @@ class _ConsultaArticoloState extends State<ConsultaArticolo> {
             return Sezione(
               titolo: 'Art. ${art['articolo']} — ${art['citazione_atto']}',
               azioni: [
-                IconButton(
+                AzioneModifica(child: IconButton(
                   tooltip: 'Salva l\'intero articolo',
                   icon: const Icon(Icons.bookmark_add_outlined),
                   onPressed: () => _salvaRiferimento(art, null, null),
-                ),
+                )),
               ],
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 if (art['rubrica'] != null)
@@ -453,23 +454,23 @@ class _ConsultaArticoloState extends State<ConsultaArticolo> {
                     Expanded(
                       child: SelectableText('${c['numero']}. ${c['alinea'] ?? c['testo']}'),
                     ),
-                    IconButton(
+                    AzioneModifica(child: IconButton(
                       tooltip: 'Salva comma ${c['numero']}',
                       icon: const Icon(Icons.bookmark_add_outlined, size: 20),
                       onPressed: () => _salvaRiferimento(art, c['numero'] as String, null),
-                    ),
+                    )),
                   ]),
                   for (final l in List<Map<String, dynamic>>.from(c['lettere'] as List? ?? []))
                     Padding(
                       padding: const EdgeInsets.only(left: 24),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Expanded(child: SelectableText('${l['lettera']}) ${l['testo']}')),
-                        IconButton(
+                        AzioneModifica(child: IconButton(
                           tooltip: 'Salva lettera ${l['lettera']})',
                           icon: const Icon(Icons.bookmark_add_outlined, size: 18),
                           onPressed: () =>
                               _salvaRiferimento(art, c['numero'] as String, l['lettera'] as String),
-                        ),
+                        )),
                       ]),
                     ),
                   const SizedBox(height: 8),

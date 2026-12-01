@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../permessi.dart';
 
 /// Selezione di riferimenti dalla libreria (condivisi e personali) o inserimento manuale.
 class SceltaRiferimentiDialog extends StatefulWidget {
@@ -94,8 +95,8 @@ class _SceltaRiferimentiDialogState extends State<SceltaRiferimentiDialog> {
         ]),
       ),
       actions: [
-        TextButton.icon(
-            onPressed: _manuale, icon: const Icon(Icons.edit), label: const Text('Inserisci a mano')),
+        AzioneModifica(child: TextButton.icon(
+            onPressed: _manuale, icon: const Icon(Icons.edit), label: const Text('Inserisci a mano'))),
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annulla')),
         FutureBuilder<List<dynamic>>(
           future: _riferimenti,

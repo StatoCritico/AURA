@@ -9,6 +9,7 @@ import '../trasparenza/browser.dart' show scaricaBytes;
 import 'albero.dart' show righeAdattamento;
 import 'comune.dart';
 import 'mappatura.dart' show VistaProcesso;
+import '../permessi.dart';
 
 /// Livelli della mappatura che l'elenco mostra, uno alla volta.
 const livelliElenco = {
@@ -592,11 +593,11 @@ class _ElencoTabState extends State<ElencoTab> with AutomaticKeepAliveClientMixi
               label: Text(mostrate.length == colonne.length ? 'Colonne' : 'Colonne (${mostrate.length} di ${colonne.length})'),
             ),
             const SizedBox(width: 8),
-            OutlinedButton.icon(
+            AzioneModifica(child: OutlinedButton.icon(
               onPressed: righe.isEmpty ? null : () => _esporta(colonne, righe),
               icon: const Icon(Icons.table_view_outlined),
               label: const Text('Esporta in Excel'),
-            ),
+            )),
           ]),
           const SizedBox(height: 8),
           if (righe.isEmpty)

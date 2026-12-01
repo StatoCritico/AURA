@@ -39,6 +39,8 @@ from common.models import (
 from common.performance import TOTALE, in_ritardo, media_pesata, raggiungimento, valore_indicatore
 from common.relazioni import Sezione, Tabella, html_relazione, numeri_da_verificare, percentuale
 
+from auth.gruppi import controlla_voce  # «Mostra» = sola consultazione
+
 bp = Blueprint("relazioni", __name__, url_prefix="/api/v1/relazioni")
 
 TIPI = {
@@ -46,6 +48,9 @@ TIPI = {
     "PIAO": ("PIAO - Sottosezione Rischi corruttivi e trasparenza", Modulo.ANTICORRUZIONE, (Ruolo.ANTICORRUZIONE_RPCT,)),
     "PERFORMANCE": ("Relazione sulla performance", Modulo.PERFORMANCE, (Ruolo.PERFORMANCE_AMMINISTRATORE,)),
 }
+# AURA: le relazioni sono nelle schede Trasparenza → Anticorruzione e Performance: scrivere il
+# testo con il modello ed esportare chiedono «Usa»
+_SCHEDE = {"RPCT": "anticorruzione", "PIAO": "anticorruzione", "PERFORMANCE": "performance"}
 MIME = {"docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "odt": "application/vnd.oasis.opendocument.text"}  # fmt: skip
 
@@ -307,6 +312,7 @@ class TestoIn(Parametri):
 
 @bp.post("/<tipo>/testo")
 @autenticato(modulo=None)
+@controlla_voce("trasparenza", scheda=lambda kw: _SCHEDE.get(kw.get("tipo")))
 async def testo(tipo: str):
     """Testo di una sezione scritto dal modello dai soli dati della sezione, con i numeri che
     nei dati non compaiono (da verificare)."""
@@ -345,6 +351,7 @@ class EsportaIn(BaseModel):
 
 @bp.post("/esporta")
 @autenticato(modulo=None)
+@controlla_voce(("trasparenza.anticorruzione", "trasparenza.performance"), "usa")
 async def esporta():
     """La bozza rivista (titoli, testi, tabelle) in DOCX o ODT."""
     if not any(_ammesso(t) for t in TIPI):

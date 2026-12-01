@@ -23,6 +23,7 @@ from sqlalchemy import select, update  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E402
 
 from auth import password as pw  # noqa: E402
+from aiuti_gruppi import usa_ovunque  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.llm import LlmError, crea_llm  # noqa: E402
 from common.models import AssistenteLavoro, Base, Ente, EnteDominio, Modulo, Ruolo, User  # noqa: E402
@@ -82,6 +83,7 @@ class Installazione(unittest.TestCase):
             await motore.dispose()
 
         asyncio.run(dati())
+        asyncio.run(usa_ovunque(url))  # «Mostra» = sola consultazione: qui «Usa» ovunque
         settings = Settings(
             _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False,
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name,

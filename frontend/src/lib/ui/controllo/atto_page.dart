@@ -7,6 +7,7 @@ import '../comuni.dart';
 import '../verifica/pannello_verifica.dart';
 import '../visualizzatore_pdf.dart';
 import '../../util/formati.dart';
+import '../permessi.dart';
 const statiAtto = {
   'IN_CONVERSIONE': 'In conversione',
   'ERRORE_CONVERSIONE': 'Conversione non riuscita',
@@ -205,14 +206,14 @@ class _AttoPageState extends State<AttoPage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Nessuna analisi eseguita.'),
           const SizedBox(height: 8),
-          FilledButton(onPressed: _rianalizza, child: const Text('Avvia analisi')),
+          AzioneModifica(child: FilledButton(onPressed: _rianalizza, child: const Text('Avvia analisi'))),
         ]),
       );
     }
     if (v['stato'] != 'COMPLETATA') {
       return Column(children: [
         StatoVerificaBanner(verifica: v),
-        if (v['stato'] == 'ERRORE') FilledButton(onPressed: _rianalizza, child: const Text('Riprova')),
+        if (v['stato'] == 'ERRORE') AzioneModifica(child: FilledButton(onPressed: _rianalizza, child: const Text('Riprova'))),
       ]);
     }
     final chiuso = _atto?['stato'] == 'CHIUSO';
@@ -272,10 +273,10 @@ class _AttoPageState extends State<AttoPage> {
           const SizedBox(height: 12),
           if (!chiuso)
             Wrap(spacing: 8, children: [
-              OutlinedButton(onPressed: () => _salvaRevisione(conclusa: false), child: const Text('Salva bozza')),
-              FilledButton(onPressed: () => _salvaRevisione(conclusa: true), child: const Text('Concludi controllo')),
-              TextButton.icon(
-                  onPressed: _rianalizza, icon: const Icon(Icons.refresh), label: const Text('Rianalizza')),
+              AzioneModifica(child: OutlinedButton(onPressed: () => _salvaRevisione(conclusa: false), child: const Text('Salva bozza'))),
+              AzioneModifica(child: FilledButton(onPressed: () => _salvaRevisione(conclusa: true), child: const Text('Concludi controllo'))),
+              AzioneModifica(child: TextButton.icon(
+                  onPressed: _rianalizza, icon: const Icon(Icons.refresh), label: const Text('Rianalizza'))),
             ])
           else
             const Text('Controllo concluso.'),
@@ -304,7 +305,7 @@ class _AttoPageState extends State<AttoPage> {
           label: const Text('Testo letto dal sistema'),
           onPressed: _mostraTesto,
         ),
-        IconButton(
+        AzioneModifica(child: IconButton(
           tooltip: 'Scarica il file originale',
           icon: const Icon(Icons.download),
           onPressed: () async {
@@ -314,7 +315,7 @@ class _AttoPageState extends State<AttoPage> {
               if (context.mounted) mostraErrore(context, e);
             }
           },
-        ),
+        )),
       ]),
       const SizedBox(height: 8),
       Expanded(
@@ -338,7 +339,7 @@ class _AttoPageState extends State<AttoPage> {
             child: Chip(label: Text(statiAtto[a['stato']] ?? a['stato'].toString())),
           ),
           if (_verifica?['stato'] == 'COMPLETATA')
-            PopupMenuButton<String>(
+            AzioneModifica(child: PopupMenuButton<String>(
               tooltip: 'Esporta il verbale del controllo (riporta la revisione salvata)',
               onSelected: _esportaVerbale,
               itemBuilder: (_) => const [
@@ -355,7 +356,7 @@ class _AttoPageState extends State<AttoPage> {
                   Text('Esporta il verbale'),
                 ]),
               ),
-            ),
+            )),
         ],
       ),
       body: LayoutBuilder(builder: (context, vincoli) {

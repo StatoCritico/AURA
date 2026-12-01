@@ -90,13 +90,22 @@ PROVINCE = {"RA": "Ravenna", "FC": "Forli'-Cesena", "RN": "Rimini", "BO": "Bolog
             "PU": "Pesaro e Urbino", "AR": "Arezzo", "FI": "Firenze"}  # fmt: skip
 
 
+def _scheda_della_richiesta(kwargs: dict) -> str | None:
+    """Scheda di Patrimonio toccata dalla richiesta (chiavi di common/gruppi.py VOCI_MENU)."""
+    if tabella := kwargs.get("tabella"):
+        return {"catasto_visure": "visure"}.get(tabella, tabella)
+    return {"visure": "visure", "mappa": "mappa"}.get(request.path.split("/api/v1/patrimonio/", 1)[-1].split("/")[0])
+
+
 def _accesso(livello: str):
     base = autenticato(modulo=None)
 
     def decoratore(vista):
-        # le modifiche di una tabella chiedono `usa` sulla sua scheda (patrimonio.sedi...);
-        # le letture la voce Patrimonio (servono anche alle altre schede: selettori, mappa)
-        scheda = (lambda kw: kw.get("tabella")) if livello == "usa" else None
+        # le modifiche e le esportazioni di una tabella chiedono `usa` sulla sua scheda
+        # (patrimonio.sedi...; le visure e il loro catasto: patrimonio.visure); le letture la
+        # voce Patrimonio (servono anche alle altre schede: selettori, mappa). «Mostra» è la
+        # sola consultazione: niente modifiche, esportazioni, scarico o allineamento visure.
+        scheda = _scheda_della_richiesta if livello == "usa" else None
         interna = _richiede_voce("patrimonio", livello, scheda=scheda)(vista) if _richiede_voce is not None else vista
         return wraps(vista)(base(interna))
 
@@ -934,7 +943,7 @@ _SUFFISSO_NOME = " (nome)"
 
 
 @bp.get(f"/<{TABELLE}:tabella>/esporta")
-@lettura
+@scrittura_  # un'esportazione: con «Mostra» (sola consultazione) no
 async def esporta(tabella: str):
     """La tabella (con i filtri) in .ods (predefinito), .xlsx o .csv: si apre in LibreOffice, si
     modifica e si reimporta. Per ogni riferimento c'è anche la colonna con il nome."""

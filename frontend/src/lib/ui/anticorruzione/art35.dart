@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../admin/strutture.dart' show alberoStrutture;
+import '../permessi.dart';
 
 /// Dati del procedimento per l'art. 35 d.lgs. 33/2013 (allegato 11 alla delibera ANAC
 /// 495/2024): la scheda arriva dall'API nel formato dello schema ART_35 della trasparenza,
@@ -531,7 +532,7 @@ class SezioneArt35 extends StatelessWidget {
         titolo: 'Dati per la trasparenza (art. 35 d.lgs. 33/2013)',
         azioni: [
           if (onModifica != null)
-            TextButton.icon(icon: const Icon(Icons.edit_outlined, size: 18), label: Text(etichettaModifica), onPressed: onModifica),
+            AzioneModifica(child: TextButton.icon(icon: const Icon(Icons.edit_outlined, size: 18), label: Text(etichettaModifica), onPressed: onModifica)),
         ],
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           CompletezzaArt35(mancanti.length),

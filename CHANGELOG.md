@@ -3,6 +3,18 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
 tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 01/12/2026 – «Mostra» = sola consultazione in tutte le schede; permessi predefiniti dei gruppi
+
+- **Permesso «Mostra»** uguale in tutte le schede di tutte le voci: si guarda, si filtra, si cerca, si cambia la
+  vista e si usa «Guida»; non si modifica né si esporta niente. I pulsanti di modifica e di esportazione restano
+  visibili ma disattivati, con il suggerimento «Solo consultazione: permesso Mostra» (`ui/permessi.dart`:
+  `PermessoScheda`, `soloConsultazione`, `AzioneModifica`). L'API rifiuta con 403 le scritture e le
+  esportazioni a chi ha solo «Mostra» sulla scheda (`auth/gruppi.py`: `controlla_voce`, `con_voce`), in
+  Patrimonio, Contratti, Atti, Archivi, Trasparenza (Verifiche ANAC, Anticorruzione, Performance) e Strumenti.
+- **Permessi predefiniti dei gruppi**: Strumenti «Usa» per tutti (Visitatori compreso), Archivi e Amministrazione
+  «Inattivo» tranne Admin, il resto «Mostra»; anche per i gruppi nuovi. Migrazione
+  `0081_gruppi_permessi_predefiniti.sql` per le installazioni esistenti, applicata una volta sola.
+
 ## 01/12/2026 – Posizioni delle sedi dall'ANNCSU
 
 - **Archivi → Popola da banche dati → Posizioni (ANNCSU)**: latitudine e longitudine delle sedi già presenti dai

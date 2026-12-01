@@ -39,7 +39,12 @@ from common.models import AttoControllato, SessioneControllo, TipologiaAtto, Ver
 
 log = logging.getLogger("atti_api.controllo")
 
+from auth.gruppi import con_voce, controlla_voce  # «Mostra» = sola consultazione
+
 bp = Blueprint("controllo", __name__, url_prefix="/api/v1/controllo")
+# AURA: oltre al ruolo, «Usa» sulla scheda Atti → Controllo atti per caricare ed eliminare gli
+# atti da controllare e scaricarne il file; le letture come prima
+controllore_atti = con_voce(controllore, "atti.controllo")
 
 
 class AttoOut(Schema):
@@ -96,7 +101,7 @@ def _out(controllo: SessioneControllo, atto: AttoControllato | None) -> dict:
 
 
 @bp.get("/controlli")
-@controllore
+@controllore_atti
 async def elenco_controlli():
     db = sessione_db()
     righe = await db.execute(
@@ -109,7 +114,7 @@ async def elenco_controlli():
 
 
 @bp.post("/controlli")
-@controllore
+@controllore_atti
 async def crea_controllo():
     """Nuovo controllo: titolo e atto (PDF, ODT, DOCX o DOC).
 
@@ -172,7 +177,7 @@ async def crea_controllo():
 
 
 @bp.get("/controlli/<controllo_id>")
-@controllore
+@controllore_atti
 async def dettaglio_controllo(controllo_id: str):
     db = sessione_db()
     controllo = await db.get(SessioneControllo, controllo_id)
@@ -182,7 +187,7 @@ async def dettaglio_controllo(controllo_id: str):
 
 
 @bp.delete("/controlli/<controllo_id>")
-@controllore
+@controllore_atti
 async def elimina_controllo(controllo_id: str):
     db, user = sessione_db(), utente()
     controllo = await db.get(SessioneControllo, controllo_id)
@@ -214,13 +219,13 @@ async def _atto(db, atto_id: str) -> AttoControllato:
 
 
 @bp.get("/atti/<atto_id>")
-@controllore
+@controllore_atti
 async def dettaglio_atto(atto_id: str):
     return AttoOut.model_validate(await _atto(sessione_db(), atto_id)).model_dump(mode="json")
 
 
 @bp.get("/atti/<atto_id>/testo")
-@controllore
+@controllore_atti
 async def testo_atto(atto_id: str):
     atto = await sessione_db().scalar(
         select(AttoControllato)
@@ -233,7 +238,8 @@ async def testo_atto(atto_id: str):
 
 
 @bp.get("/atti/<atto_id>/file")
-@controllore
+@controllore_atti
+@controlla_voce("atti.controllo", "usa")  # uno scaricamento
 async def file_atto(atto_id: str):
     atto = await _atto(sessione_db(), atto_id)
     if not atto.file_percorso:
@@ -249,7 +255,7 @@ async def file_atto(atto_id: str):
 
 
 @bp.get("/atti/<atto_id>/anteprima")
-@controllore
+@controllore_atti
 async def anteprima_atto(atto_id: str):
     """L'atto originale in PDF, da mostrare nel browser.
 

@@ -57,7 +57,13 @@ from common.pacchetti import (
     versione_attiva,
 )
 
+from auth.gruppi import con_voce  # «Mostra» = sola consultazione
+
 bp = Blueprint("editor", __name__, url_prefix="/api/v1")
+# AURA: oltre ai ruoli, «Usa» sulla scheda Atti → Modelli e checklist per modificare i modelli
+# (le proposte dei redattori: Atti → I miei atti); le letture come prima
+gestore_modelli_atti = con_voce(gestore_modelli, "atti.modelli")
+redattore_atti = con_voce(redattore, "atti.miei_atti")
 
 Tipo = Literal["modello", "modulo", "checklist"]
 
@@ -137,7 +143,7 @@ async def _bozza_mia(sessione, tipo: Tipo, codice: str) -> BozzaConfigurazione:
 
 
 @bp.get("/configurazione")
-@gestore_modelli
+@gestore_modelli_atti
 async def elenco():
     """Modelli, specificità e checklist attivi, con la bozza in corso e le proposte aperte."""
     sessione = db()
@@ -273,7 +279,7 @@ async def _contesto(sessione, tipo: Tipo) -> dict:
 
 
 @bp.get("/configurazione/<tipo>/<codice>")
-@gestore_modelli
+@gestore_modelli_atti
 async def dettaglio(tipo: str, codice: str):
     """Versione pubblicata, bozza in corso, standard di riferimento e contesto dell'editor."""
     tipo = _tipo(tipo)
@@ -345,7 +351,7 @@ class NuovoIn(BaseModel):
 
 
 @bp.put("/configurazione/<tipo>/<codice>/bozza")
-@gestore_modelli
+@gestore_modelli_atti
 async def salva_bozza(tipo: str, codice: str):
     """Salva la bozza di chi ha in carico l'oggetto, anche se non è ancora valida; risponde
     con errori e avvisi."""
@@ -360,7 +366,7 @@ async def salva_bozza(tipo: str, codice: str):
 
 
 @bp.post("/configurazione/<tipo>/<codice>/prendi")
-@gestore_modelli
+@gestore_modelli_atti
 async def prendi_in_carico(tipo: str, codice: str):
     """Inizia a modificare: nasce la bozza, copia della versione pubblicata, e l'oggetto passa
     in redazione. Gli altri non possono modificarlo finché la bozza non è pubblicata o
@@ -485,7 +491,7 @@ async def riattiva(tipo: str, codice: str):
 
 
 @bp.post("/configurazione/<tipo>/nuovo")
-@gestore_modelli
+@gestore_modelli_atti
 async def nuovo(tipo: str):
     """Bozza di un oggetto nuovo: vuota o copia di uno esistente dello stesso tipo."""
     tipo = _tipo(tipo)
@@ -545,7 +551,7 @@ def _vuoto(tipo: Tipo) -> dict:
 
 
 @bp.delete("/configurazione/<tipo>/<codice>/bozza")
-@gestore_modelli
+@gestore_modelli_atti
 async def scarta_bozza(tipo: str, codice: str):
     """La bozza si butta e l'oggetto torna abilitato (un oggetto nuovo sparisce). Solo chi
     l'ha in carico o un amministratore."""
@@ -561,14 +567,14 @@ async def scarta_bozza(tipo: str, codice: str):
 
 
 @bp.post("/configurazione/<tipo>/<codice>/controlla")
-@gestore_modelli
+@gestore_modelli_atti
 async def controlla_definizione(tipo: str, codice: str):
     tipo = _tipo(tipo)
     return await controlla(db(), ente_id(), tipo, codice, corpo(DefinizioneIn).definizione)
 
 
 @bp.post("/configurazione/<tipo>/<codice>/anteprima")
-@gestore_modelli
+@gestore_modelli_atti
 async def anteprima_definizione(tipo: str, codice: str):
     tipo = _tipo(tipo)
     if tipo == "checklist":
@@ -585,7 +591,7 @@ async def anteprima_definizione(tipo: str, codice: str):
 
 
 @bp.post("/configurazione/<tipo>/<codice>/confronta")
-@gestore_modelli
+@gestore_modelli_atti
 async def confronta_definizione(tipo: str, codice: str):
     """Differenze della definizione rispetto alla versione pubblicata o allo standard."""
     tipo = _tipo(tipo)
@@ -602,7 +608,7 @@ async def confronta_definizione(tipo: str, codice: str):
 
 
 @bp.post("/configurazione/sorgente")
-@gestore_modelli
+@gestore_modelli_atti
 async def da_sorgente():
     """Scheda "Sorgente": dal testo YAML/JSON alla definizione (con gli errori)."""
     dati = corpo(SorgenteIn)
@@ -615,7 +621,7 @@ async def da_sorgente():
 
 
 @bp.post("/configurazione/<tipo>/sorgente")
-@gestore_modelli
+@gestore_modelli_atti
 async def a_sorgente(tipo: str):
     """Il sorgente YAML/JSON della definizione, anche se non è ancora valida."""
     tipo = _tipo(tipo)
@@ -678,7 +684,7 @@ class VersioneOut(BaseModel):
 
 
 @bp.get("/configurazione/<tipo>/<codice>/storico")
-@gestore_modelli
+@gestore_modelli_atti
 async def storico(tipo: str, codice: str):
     """Versioni dell'oggetto con chi le ha create (dal registro delle operazioni)."""
     tipo = _tipo(tipo)
@@ -748,7 +754,7 @@ class PropostaOut(Schema):
 
 
 @bp.post("/proposte")
-@redattore
+@redattore_atti
 async def proponi():
     """Chi scrive un atto propone la modifica di un capoverso del modello."""
     dati = corpo(PropostaIn)
@@ -766,7 +772,7 @@ async def proponi():
 
 
 @bp.get("/proposte")
-@gestore_modelli
+@gestore_modelli_atti
 async def elenco_proposte():
     filtro = parametri(FiltroProposte)
     query = (
@@ -793,7 +799,7 @@ async def elenco_proposte():
 
 
 @bp.put("/proposte/<proposta_id>")
-@gestore_modelli
+@gestore_modelli_atti
 async def gestisci_proposta(proposta_id: str):
     dati = corpo(GestioneIn)
     sessione = db()

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../api/api_client.dart';
 import '../comuni.dart';
+import '../permessi.dart';
 
 const apiAnticorruzione = '/api/v1/anticorruzione';
 
@@ -164,15 +165,21 @@ class RigaVoce extends StatelessWidget {
 
 /// Azione con la sola icona, per le righe degli elenchi.
 class IconaAzione extends StatelessWidget {
-  const IconaAzione(this.icona, this.testo, this.onPressed, {super.key});
+  const IconaAzione(this.icona, this.testo, this.onPressed, {super.key, this.consultazione = false});
 
   final IconData icona;
   final String testo;
   final VoidCallback? onPressed;
 
+  /// AURA: l'azione non modifica (es. copia un link): resta attiva anche con «Mostra». Le
+  /// altre (modifica, elimina, proponi...) con «Mostra» sono disattivate ([AzioneModifica]).
+  final bool consultazione;
+
   @override
-  Widget build(BuildContext context) =>
-      IconButton(tooltip: testo, visualDensity: VisualDensity.compact, icon: icona == Icons.delete_outline ? IconaElimina(size: 18, attiva: onPressed != null) : Icon(icona, size: 18), onPressed: onPressed);
+  Widget build(BuildContext context) {
+    final pulsante = IconButton(tooltip: testo, visualDensity: VisualDensity.compact, icon: icona == Icons.delete_outline ? IconaElimina(size: 18, attiva: onPressed != null) : Icon(icona, size: 18), onPressed: onPressed);
+    return consultazione ? pulsante : AzioneModifica(child: pulsante);
+  }
 }
 
 /// Percorso di navigazione: le voci con un'azione si possono cliccare, l'ultima è dove si è.
@@ -253,7 +260,7 @@ Widget _campoMultiplo(BuildContext context, Campo campo, List<String> scelti, vo
           deleteButtonTooltipMessage: 'Togli',
           onDeleted: () => aggiorna(() => scelti.remove(v)),
         ),
-      ActionChip(
+      AzioneModifica(child: ActionChip(
         avatar: const Icon(Icons.add, size: 18),
         label: const Text('Aggiungi'),
         onPressed: () async {
@@ -266,7 +273,7 @@ Widget _campoMultiplo(BuildContext context, Campo campo, List<String> scelti, vo
           );
           if (v != null) aggiorna(() => scelti.add(v));
         },
-      ),
+      )),
     ]),
   );
 }

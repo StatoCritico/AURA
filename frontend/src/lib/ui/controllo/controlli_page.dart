@@ -4,6 +4,7 @@ import '../comuni.dart';
 import 'atto_page.dart';
 import '../../util/scelta_file.dart';
 import '../../util/formati.dart';
+import '../permessi.dart';
 
 /// Elenco dei controlli: ogni controllo è un atto con il suo audit.
 class ControlliPage extends StatefulWidget {
@@ -276,11 +277,11 @@ class _ControlliPageState extends State<ControlliPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: AzioneModifica(child: FloatingActionButton.extended(
         onPressed: _nuovo,
         icon: const Icon(Icons.add),
         label: const Text('Nuovo controllo'),
-      ),
+      )),
       body: Caricamento<List<dynamic>>(
         future: _controlli,
         riprova: _carica,
@@ -318,11 +319,11 @@ class _ControlliPageState extends State<ControlliPage> {
           children: [
             if (stato != null) Chip(label: Text(statiAtto[stato] ?? stato)),
             if (stato != 'CHIUSO')
-              IconButton(
+              AzioneModifica(child: IconButton(
                 tooltip: 'Elimina',
                 icon: const IconaElimina(),
                 onPressed: () => _elimina(c),
-              ),
+              )),
           ],
         ),
         onTap: () => _apri(c),

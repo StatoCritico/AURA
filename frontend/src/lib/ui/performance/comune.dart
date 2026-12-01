@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../api/api_client.dart';
 import '../comuni.dart';
+import '../permessi.dart';
 
 const apiPerformance = '/api/v1/performance';
 
@@ -163,7 +164,7 @@ class _DialogoTestoState extends State<_DialogoTesto> {
         ),
         actions: [
           TextButton(onPressed: _salvataggio ? null : () => Navigator.pop(context), child: const Text('Annulla')),
-          FilledButton(
+          AzioneModifica(child: FilledButton(
             onPressed: _salvataggio
                 ? null
                 : () async {
@@ -182,7 +183,7 @@ class _DialogoTestoState extends State<_DialogoTesto> {
                     if (ok && context.mounted) Navigator.pop(context, t);
                   },
             child: const Text('Conferma'),
-          ),
+          )),
         ],
       );
 }

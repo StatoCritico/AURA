@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../permessi.dart';
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
 import '../navigazione.dart';
@@ -69,14 +70,18 @@ List<ColonnaTabella> colonneContratti(Map<String, dynamic> rif, {bool modificabi
 /// Nome del campo da inviare all'API per una colonna della griglia.
 String campoApiContratto(String campo) => campo == 'codice_appalti_aura_id' ? 'codice_appalti_id' : campo;
 
-/// Pulsante "Crea atto": Atti → Crea atto preimpostato con il contratto (NavigazioneAura).
+/// Pulsante "Crea atto": Atti → Crea atto preimpostato con il contratto (NavigazioneAura). AURA:
+/// con «Mostra» (sola consultazione) è visibile ma disattivato ([AzioneModifica]).
 class PulsanteCreaAtto extends StatelessWidget {
-  const PulsanteCreaAtto({super.key, required this.contratto});
+  const PulsanteCreaAtto({super.key, required this.contratto, this.solaLettura});
 
   final Map<String, dynamic>? contratto;
 
+  /// Sola consultazione decisa da chi chiama (null: quella della scheda corrente).
+  final bool? solaLettura;
+
   @override
-  Widget build(BuildContext context) => FilledButton.icon(
+  Widget build(BuildContext context) => AzioneModifica(consultazione: solaLettura, child: FilledButton.icon(
         onPressed: contratto == null
             ? null
             : () {
@@ -88,7 +93,7 @@ class PulsanteCreaAtto extends StatelessWidget {
               },
         icon: const Icon(Icons.note_add_outlined),
         label: const Text('Crea atto'),
-      );
+      ));
 }
 
 /// Elenco dei contratti di una famiglia (sottovoce di "Contratti"), con i filtri per anno,
@@ -259,7 +264,7 @@ class _ElencoContrattiState extends State<ElencoContratti> {
               TestoGuida(
                 titolo: 'Crea atto',
                 testo: 'Apre Atti → Crea atto con il contratto selezionato già scelto (seleziona prima una riga).',
-                child: PulsanteCreaAtto(contratto: _selezionato),
+                child: PulsanteCreaAtto(contratto: _selezionato, solaLettura: widget.solaLettura),
               ),
               const TestoGuida(
                 titolo: 'Aggiungi contratto',

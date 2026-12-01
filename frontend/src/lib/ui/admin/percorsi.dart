@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../permessi.dart';
 
 /// AURA – percorsi dell'archivio: la cartella CONTRATTI montata sul server
 /// (AURA_ARCHIVIO_CONTRATTI): i contratti stanno nella radice stessa (regole v04; accordi quadro AQNN nella radice) e catasto ed
@@ -155,16 +156,16 @@ class _PercorsiPanelState extends State<PercorsiPanel> {
                   style: TextStyle(color: colori.onSurfaceVariant)),
               const SizedBox(height: 12),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                FilledButton.icon(
+                AzioneModifica(child: FilledButton.icon(
                   onPressed: _invio ? null : _salva,
                   icon: const Icon(Icons.save),
                   label: const Text('Salva'),
-                ),
-                OutlinedButton.icon(
+                )),
+                AzioneModifica(child: OutlinedButton.icon(
                   onPressed: (_invio || !radiceEsiste) ? null : _creaCartelle,
                   icon: const Icon(Icons.create_new_folder_outlined),
                   label: const Text('Crea le cartelle mancanti'),
-                ),
+                )),
               ]),
             ],
           ]),

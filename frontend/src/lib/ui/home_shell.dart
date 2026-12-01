@@ -7,6 +7,7 @@ import 'admin/admin_page.dart';
 import 'archivi/archivi_page.dart';
 import 'contratti/contratti_page.dart';
 import 'navigazione.dart';
+import 'permessi.dart';
 import 'lavori_in_corso.dart';
 import 'patrimonio/patrimonio_page.dart';
 import 'assistente/assistente_page.dart';
@@ -115,6 +116,7 @@ class _HomeShellState extends State<HomeShell> {
     final voci = _voci;
     if (i < 0 || i >= voci.length || !voci[i].attiva) return; // voce disattivata o assente
     if (!await _puoiLasciare()) return;
+    PermessoScheda.azzera(); // la voce nuova parte dal suo permesso
     setState(() {
       _indice = i;
       _scheda = scheda;
@@ -447,7 +449,14 @@ class _HomeShellState extends State<HomeShell> {
     final contenuto = Navigator(
       key: ValueKey(_generazione),
       observers: [_pagine],
-      onGenerateRoute: (impostazioni) => MaterialPageRoute(settings: impostazioni, builder: (_) => voci[indice].pagina),
+      // AURA: le voci senza schede (Home, Manutenzione, Energia) con il permesso del gruppo sulla
+      // voce; quelle con le schede lo mettono scheda per scheda («Mostra» = sola consultazione)
+      onGenerateRoute: (impostazioni) => MaterialPageRoute(
+        settings: impostazioni,
+        builder: (context) => schedeDi(voci[indice].chiave).isEmpty
+            ? PermessoScheda.voce(context, voci[indice].chiave, child: voci[indice].pagina)
+            : voci[indice].pagina,
+      ),
     );
     // Il frame centrale: in alto la barra fissa con il nome della macrovoce (sotto, le pagine
     // mettono la loro barra delle schede, anch'essa fissa); scorre solo il contenuto

@@ -382,6 +382,10 @@ class ModalitaGuida {
   static Guida? _sezione;
   static bool _ricerca = false;
 
+  /// true durante la ricerca delle marche sotto un clic in modalità guida: i controlli
+  /// disattivati da [AzioneModifica] (permessi.dart) si lasciano trovare e aprono la loro guida.
+  static bool get inRicerca => _ricerca;
+
   static void avvia(BuildContext context, {Guida? sezione}) {
     annulla();
     chiudiGuida();

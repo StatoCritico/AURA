@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../permessi.dart';
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
 import 'contratti_api.dart';
@@ -178,12 +179,20 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
                 WidgetSpan(child: Icon(Icons.lock_outline, size: 16)),
                 TextSpan(text: ' Vocabolario in archivio: sola lettura'),
               ])),
-            if (!_solaLettura) ...[
-              FilledButton.tonalIcon(onPressed: _nuova, icon: const Icon(Icons.add), label: const Text('Nuova voce')),
-              IconButton(
-                tooltip: 'Elimina la voce selezionata',
-                onPressed: _selezionata == null ? null : () => _elimina(_selezionata!),
-                icon: IconaElimina(attiva: _selezionata != null),
+            // AURA: i vocabolari in archivio non si modificano mai; con «Mostra» (sola consultazione)
+            // i pulsanti restano visibili ma disattivati
+            if (_codici) ...[
+              AzioneModifica(
+                consultazione: _solaLettura,
+                child: FilledButton.tonalIcon(onPressed: _nuova, icon: const Icon(Icons.add), label: const Text('Nuova voce')),
+              ),
+              AzioneModifica(
+                consultazione: _solaLettura,
+                child: IconButton(
+                  tooltip: 'Elimina la voce selezionata',
+                  onPressed: _selezionata == null ? null : () => _elimina(_selezionata!),
+                  icon: IconaElimina(attiva: _selezionata != null),
+                ),
               ),
             ],
           ],

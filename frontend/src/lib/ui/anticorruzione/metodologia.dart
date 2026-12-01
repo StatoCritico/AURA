@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import 'comune.dart';
+import '../permessi.dart';
 
 /// Editor della metodologia di valutazione del rischio adottata dall'ente nel PIAO: scala dei
 /// valori, livelli di rischio (dal più basso), matrice probabilità × impatto, indicatori,
@@ -239,11 +240,11 @@ class _MetodologiaPageState extends State<MetodologiaPage> {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('Metodologia di valutazione del rischio'), actions: [
-          TextButton.icon(
+          AzioneModifica(child: TextButton.icon(
             onPressed: _salvataggio || !_modificata ? null : _salva,
             icon: const Icon(Icons.save_outlined),
             label: const Text('Salva'),
-          ),
+          )),
         ]),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           const Text('La metodologia è quella adottata dall\'ente nel PIAO. Probabilità e impatto sono la moda dei valori '

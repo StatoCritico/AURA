@@ -5,6 +5,7 @@ import '../../stato/auth_state.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
 import 'comune.dart';
+import '../permessi.dart';
 
 const _attuazione = {'ATTUATA': 'Attuata', 'PARZIALE': 'Parzialmente attuata', 'NON_ATTUATA': 'Non attuata'};
 const _coloriAttuazione = {'ATTUATA': Colors.green, 'PARZIALE': Colors.orange, 'NON_ATTUATA': Colors.red};
@@ -114,7 +115,7 @@ class _MonitoraggioTabState extends State<MonitoraggioTab> {
           ),
           actions: [
             TextButton(onPressed: salvataggio ? null : () => Navigator.pop(c, false), child: const Text('Annulla')),
-            FilledButton(
+            AzioneModifica(child: FilledButton(
               onPressed: salvataggio
                   ? null
                   : () async {
@@ -126,7 +127,7 @@ class _MonitoraggioTabState extends State<MonitoraggioTab> {
                       }
                     },
               child: const Text('Salva'),
-            ),
+            )),
           ],
         ),
       )),
@@ -158,7 +159,7 @@ class _MonitoraggioTabState extends State<MonitoraggioTab> {
           ),
           actions: [
             TextButton(onPressed: salvataggio ? null : () => Navigator.pop(c, false), child: const Text('Annulla')),
-            FilledButton(
+            AzioneModifica(child: FilledButton(
               onPressed: salvataggio
                   ? null
                   : () async {
@@ -175,7 +176,7 @@ class _MonitoraggioTabState extends State<MonitoraggioTab> {
                       }
                     },
               child: Text(verifica ? 'Verifica' : 'Contesta'),
-            ),
+            )),
           ],
         ),
       )),
@@ -229,12 +230,12 @@ class _MonitoraggioTabState extends State<MonitoraggioTab> {
                 _carica();
               },
             ),
-          TextButton.icon(
+          AzioneModifica(child: TextButton.icon(
             icon: const Icon(Icons.download),
             label: const Text('Excel'),
             onPressed: () => salvaFile(apiDi(context), '$_base/esporta', 'monitoraggio_$_anno.xlsx',
                 query: {'struttura': ?_struttura, 'stato_verifica': ?_filtroVerifica}),
-          ),
+          )),
         ]),
       ),
       Expanded(
@@ -258,8 +259,8 @@ class _MonitoraggioTabState extends State<MonitoraggioTab> {
                         _chip(_attuazione[d['stato_attuazione']]!, _coloriAttuazione[d['stato_attuazione']]!),
                         _chip(_statiVerifica[d['stato_verifica']] ?? '', Colors.blueGrey),
                         if (rpct && d['stato_verifica'] != 'VERIFICATA') ...[
-                          IconButton(tooltip: 'Verifica', icon: const Icon(Icons.verified_outlined), onPressed: () => _verifica(d, true)),
-                          IconButton(tooltip: 'Contesta', icon: const Icon(Icons.report_outlined), onPressed: () => _verifica(d, false)),
+                          AzioneModifica(child: IconButton(tooltip: 'Verifica', icon: const Icon(Icons.verified_outlined), onPressed: () => _verifica(d, true))),
+                          AzioneModifica(child: IconButton(tooltip: 'Contesta', icon: const Icon(Icons.report_outlined), onPressed: () => _verifica(d, false))),
                         ],
                       ]),
                     ),

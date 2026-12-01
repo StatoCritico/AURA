@@ -49,6 +49,8 @@ from common.performance import (
     raggiungimento, testo_indicatore, valore_indicatore,
 )  # fmt: skip
 
+from auth.gruppi import con_voce  # «Mostra» = sola consultazione
+
 bp = Blueprint("performance", __name__, url_prefix="/api/v1/performance")
 
 
@@ -69,10 +71,12 @@ def _con_strutture(controllo):
     return decoratore
 
 
-lettore = _con_strutture(autenticato(Ruolo.PERFORMANCE_RESPONSABILE, Ruolo.PERFORMANCE_APPROVATORE,
-                                     Ruolo.PERFORMANCE_AMMINISTRATORE, modulo=Modulo.PERFORMANCE))  # fmt: skip
-amministratore = _con_strutture(autenticato(Ruolo.PERFORMANCE_AMMINISTRATORE, modulo=Modulo.PERFORMANCE))
-approvatore = _con_strutture(autenticato(Ruolo.PERFORMANCE_APPROVATORE, modulo=Modulo.PERFORMANCE))
+# AURA: oltre ai ruoli, il permesso del gruppo sulla scheda Trasparenza → Performance: le
+# letture come prima, le modifiche, le proposte e le importazioni «Usa» («Mostra» = consultazione)
+lettore = _con_strutture(con_voce(autenticato(Ruolo.PERFORMANCE_RESPONSABILE, Ruolo.PERFORMANCE_APPROVATORE,
+                                              Ruolo.PERFORMANCE_AMMINISTRATORE, modulo=Modulo.PERFORMANCE), "trasparenza.performance"))  # fmt: skip
+amministratore = _con_strutture(con_voce(autenticato(Ruolo.PERFORMANCE_AMMINISTRATORE, modulo=Modulo.PERFORMANCE), "trasparenza.performance"))
+approvatore = _con_strutture(con_voce(autenticato(Ruolo.PERFORMANCE_APPROVATORE, modulo=Modulo.PERFORMANCE), "trasparenza.performance"))
 
 APERTE = ("BOZZA", "INVIATA", "RESTITUITA")  # proposte non ancora decise
 

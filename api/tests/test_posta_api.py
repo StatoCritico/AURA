@@ -20,6 +20,7 @@ from sqlalchemy import delete, select  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E402
 
 from auth import password as pw  # noqa: E402
+from aiuti_gruppi import usa_ovunque  # noqa: E402
 from common import posta  # noqa: E402
 from common.cifratura import decifra  # noqa: E402
 from common.config import Settings  # noqa: E402
@@ -70,6 +71,7 @@ class PostaApi(unittest.TestCase):
             await motore.dispose()
 
         asyncio.run(dati())
+        asyncio.run(usa_ovunque(cls.url))  # «Mostra» = sola consultazione: qui «Usa» ovunque
         settings = Settings(
             _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False,
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, chiave_cifratura=SEGRETO,

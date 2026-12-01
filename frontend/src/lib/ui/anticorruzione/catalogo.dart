@@ -9,6 +9,7 @@ import '../comuni.dart';
 import 'comune.dart';
 import 'mappatura.dart' show VistaProcesso;
 import 'procedimenti.dart';
+import '../permessi.dart';
 
 const apiCatalogo = '$apiAnticorruzione/catalogo';
 
@@ -155,11 +156,11 @@ class _CatalogoTabState extends State<CatalogoTab> with AutomaticKeepAliveClient
           ),
         ),
         if (rpct)
-          FilledButton.icon(
+          AzioneModifica(child: FilledButton.icon(
             onPressed: _nuova,
             icon: const Icon(Icons.add, size: 18),
             label: Text('Nuova voce (${_singolare[_tipo]})'),
-          ),
+          )),
       ]),
       const SizedBox(height: 12),
       Caricamento<List<Map<String, dynamic>>>(
@@ -500,20 +501,20 @@ class _SchedaVocePageState extends State<SchedaVocePage> {
               titolo: '${v['codice']} - ${v['descrizione']}',
               azioni: [
                 if (rpct) ...[
-                  TextButton.icon(icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Modifica'), onPressed: () => _modifica(v)),
-                  TextButton.icon(
+                  AzioneModifica(child: TextButton.icon(icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Modifica'), onPressed: () => _modifica(v))),
+                  AzioneModifica(child: TextButton.icon(
                     icon: Icon(v['attiva'] == true ? Icons.block : Icons.check_circle_outline, size: 18),
                     label: Text(v['attiva'] == true ? 'Disattiva' : 'Riattiva'),
                     onPressed: () => _attiva(v, v['attiva'] != true),
-                  ),
-                  TextButton.icon(icon: const Icon(Icons.merge_type, size: 18), label: const Text('Unisci'), onPressed: () => _unisci(v)),
+                  )),
+                  AzioneModifica(child: TextButton.icon(icon: const Icon(Icons.merge_type, size: 18), label: const Text('Unisci'), onPressed: () => _unisci(v))),
                   if (elementi.isEmpty && obiettivi.isEmpty)
-                    TextButton.icon(
+                    AzioneModifica(child: TextButton.icon(
                       style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
                       icon: const Icon(Icons.delete_outline, size: 18),
                       label: const Text('Elimina'),
                       onPressed: () => _elimina(v),
-                    ),
+                    )),
                 ],
               ],
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

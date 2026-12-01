@@ -46,7 +46,12 @@ from routers.atti import (
 )
 from web import ErroreApi, allegato, corpo, nessun_contenuto, parametri
 
+from auth.gruppi import con_voce, controlla_voce  # «Mostra» = sola consultazione
+
 bp = Blueprint("bozze", __name__, url_prefix="/api/v1/bozze")
+# AURA: oltre al ruolo, «Usa» sulla scheda Atti → I miei atti per creare, salvare, eliminare,
+# archiviare, espandere con l'IA e scaricare il documento; le letture come prima
+redattore_atti = con_voce(redattore, "atti.miei_atti")
 
 
 class RiferimentoBozza(BaseModel):
@@ -205,7 +210,7 @@ def _riferimenti(dati: list[RiferimentoBozza]) -> list[dict]:
 
 
 @bp.get("")
-@redattore
+@redattore_atti
 async def elenco():
     filtro = parametri(FiltroBozze)
     q = filtro.q
@@ -296,7 +301,7 @@ def _precompila(bozza: Bozza, modello: ModelloAtto, ctx: dict, contratto: dict |
 
 
 @bp.post("")
-@redattore
+@redattore_atti
 async def crea():
     dati = corpo(BozzaNuova)
     sessione = db()
@@ -328,14 +333,14 @@ async def crea():
 
 
 @bp.get("/<bozza_id>")
-@redattore
+@redattore_atti
 async def dettaglio(bozza_id: str):
     sessione = db()
     return await _dettaglio(sessione, await _bozza_propria(sessione, bozza_id))
 
 
 @bp.put("/<bozza_id>")
-@redattore
+@redattore_atti
 async def aggiorna(bozza_id: str):
     dati = corpo(BozzaModifica)
     sessione = db()
@@ -373,7 +378,7 @@ async def aggiorna(bozza_id: str):
 
 
 @bp.put("/<bozza_id>/collocazione")
-@redattore
+@redattore_atti
 async def colloca(bozza_id: str):
     """Cambia contratto, fase, codice o cartella dell'atto (i file già salvati restano)."""
     dati = corpo(Collocazione)
@@ -389,7 +394,7 @@ async def colloca(bozza_id: str):
 
 
 @bp.delete("/<bozza_id>")
-@redattore
+@redattore_atti
 async def elimina(bozza_id: str):
     sessione = db()
     bozza = await _bozza_propria(sessione, bozza_id, elimina=True)
@@ -400,7 +405,7 @@ async def elimina(bozza_id: str):
 
 
 @bp.get("/<bozza_id>/controllo-rapido")
-@redattore
+@redattore_atti
 async def controllo_rapido(bozza_id: str):
     """Controlli immediati, senza LLM: campi obbligatori, segnaposto, riferimenti normativi."""
     sessione = db()
@@ -475,7 +480,8 @@ async def _documento(sessione, bozza: Bozza, formato: str, omissis: bool) -> byt
 
 
 @bp.get("/<bozza_id>/documento")
-@redattore
+@redattore_atti
+@controlla_voce("atti.miei_atti", "usa")  # uno scaricamento
 async def documento(bozza_id: str):
     """Documento sulla carta intestata dell'ente; `omissis=true` oscura i dati personali."""
     q = parametri(DocumentoQuery)
@@ -497,7 +503,7 @@ async def documento(bozza_id: str):
 
 
 @bp.post("/<bozza_id>/archivia")
-@redattore
+@redattore_atti
 async def archivia(bozza_id: str):
     """AURA: salva il documento nella cartella dell'atto (contratto/fase o cartella scelta per
     l'atto libero) senza sovrascrivere i file già presenti."""
@@ -529,7 +535,7 @@ class EspandiIn(BaseModel):
 
 
 @bp.post("/espandi")
-@redattore
+@redattore_atti
 async def espandi():
     """Riscrive appunti sintetici in linguaggio amministrativo (LLM)."""
     dati = corpo(EspandiIn)

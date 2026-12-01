@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../anticorruzione/comune.dart' show IconaAzione, RigaVoce;
 import '../comuni.dart';
 import 'comune.dart';
+import '../permessi.dart';
 
 /// Proposte sugli obiettivi: il referente vede quelle delle sue strutture, l'approvatore
 /// tutte (partendo da quelle da decidere).
@@ -397,29 +398,29 @@ class _PropostaPfPageState extends State<PropostaPfPage> {
         title: Text('${etichettaTipoProposta(p['tipo'])}: ${p['titolo']}', overflow: TextOverflow.ellipsis),
         actions: [
           if (p['inviabile'] == true)
-            TextButton.icon(
+            AzioneModifica(child: TextButton.icon(
               onPressed: _occupata ? null : _invia,
               icon: const Icon(Icons.send),
               label: Text(p['stato'] == 'RESTITUITA' ? 'Reinvia' : 'Invia'),
-            ),
+            )),
           if (p['ritirabile'] == true)
-            TextButton.icon(onPressed: _occupata ? null : _ritira, icon: const Icon(Icons.undo), label: const Text('Ritira')),
+            AzioneModifica(child: TextButton.icon(onPressed: _occupata ? null : _ritira, icon: const Icon(Icons.undo), label: const Text('Ritira'))),
           if (p['scartabile'] == true)
-            IconButton(tooltip: 'Scarta la proposta', onPressed: _occupata ? null : _scarta, icon: IconaElimina(attiva: !_occupata)),
+            AzioneModifica(child: IconButton(tooltip: 'Scarta la proposta', onPressed: _occupata ? null : _scarta, icon: IconaElimina(attiva: !_occupata))),
           if (p['decidibile'] == true) ...[
-            TextButton.icon(onPressed: _occupata ? null : _approva, icon: const Icon(Icons.check), label: const Text('Approva')),
-            TextButton.icon(
+            AzioneModifica(child: TextButton.icon(onPressed: _occupata ? null : _approva, icon: const Icon(Icons.check), label: const Text('Approva'))),
+            AzioneModifica(child: TextButton.icon(
               onPressed: _occupata
                   ? null
                   : () => _decidi('restituisci', 'Restituisci la proposta', 'La struttura la corregge e la invia di nuovo.'),
               icon: const Icon(Icons.reply),
               label: const Text('Restituisci'),
-            ),
-            TextButton.icon(
+            )),
+            AzioneModifica(child: TextButton.icon(
               onPressed: _occupata ? null : () => _decidi('respingi', 'Respingi la proposta', 'L\'obiettivo resta com\'è.'),
               icon: const Icon(Icons.block),
               label: const Text('Respingi'),
-            ),
+            )),
           ],
         ],
       ),
@@ -469,7 +470,7 @@ class _PropostaPfPageState extends State<PropostaPfPage> {
           titolo: 'Obiettivo',
           azioni: [
             if (modificabile)
-              TextButton.icon(icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Modifica'), onPressed: _modificaObiettivo),
+              AzioneModifica(child: TextButton.icon(icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Modifica'), onPressed: _modificaObiettivo)),
           ],
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(versione['codice'] == null ? '${versione['titolo']}' : '${versione['codice']} - ${versione['titolo']}',
@@ -488,14 +489,14 @@ class _PropostaPfPageState extends State<PropostaPfPage> {
           titolo: 'Azioni e misure',
           azioni: [
             if (modificabile && impegnoElementi < 100)
-              TextButton.icon(icon: const Icon(Icons.add, size: 18), label: const Text('Azione'), onPressed: () => _nuovoElemento('AZIONE')),
+              AzioneModifica(child: TextButton.icon(icon: const Icon(Icons.add, size: 18), label: const Text('Azione'), onPressed: () => _nuovoElemento('AZIONE'))),
             // si copia con impegno 0%: anche con le azioni e misure già al 100%
             if (modificabile && dati.misureDisponibili)
-              TextButton.icon(
-                  icon: const Icon(Icons.account_tree_outlined, size: 18), label: const Text('Dalla mappatura'), onPressed: _copiaDallaMappatura),
+              AzioneModifica(child: TextButton.icon(
+                  icon: const Icon(Icons.account_tree_outlined, size: 18), label: const Text('Dalla mappatura'), onPressed: _copiaDallaMappatura)),
             if (modificabile && impegnoElementi < 100 && dati.misureDisponibili)
-              TextButton.icon(
-                  icon: const Icon(Icons.add_moderator_outlined, size: 18), label: const Text('Misura'), onPressed: () => _nuovoElemento('MISURA')),
+              AzioneModifica(child: TextButton.icon(
+                  icon: const Icon(Icons.add_moderator_outlined, size: 18), label: const Text('Misura'), onPressed: () => _nuovoElemento('MISURA'))),
           ],
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Align(alignment: Alignment.centerLeft, child: TotaleImpegno(impegnoElementi, testo: 'Impegno delle azioni e misure')),

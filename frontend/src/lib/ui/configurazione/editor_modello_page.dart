@@ -7,6 +7,7 @@ import '../comuni.dart';
 import 'condizione.dart';
 import 'editor_comune.dart';
 import 'testo_dati.dart';
+import '../permessi.dart';
 
 /// Elemento selezionato nell'albero.
 class _Sel {
@@ -751,7 +752,7 @@ class _EditorModelloPageState extends State<EditorModelloPage> with EditorConfig
             ]),
             actions: [
               TextButton(onPressed: salvataggio ? null : () => Navigator.pop(c, false), child: const Text('Annulla')),
-              FilledButton(
+              AzioneModifica(child: FilledButton(
                 onPressed: salvataggio
                     ? null
                     : () async {
@@ -763,7 +764,7 @@ class _EditorModelloPageState extends State<EditorModelloPage> with EditorConfig
                         }
                       },
                 child: const Text('Respingi'),
-              ),
+              )),
             ],
           ),
         )),
