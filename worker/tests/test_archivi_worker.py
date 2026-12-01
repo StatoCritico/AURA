@@ -1,7 +1,8 @@
 """Lavori di Archivi nel worker (worker/src/archivi.py): "Aggiorna ora" di Normattiva eseguito come
 processo separato (esito dal codice di uscita di normattiva-sync, ultime righe come messaggio,
 stato della fonte aggiornato), lavoro preso in carico una sola volta, scaricamento del censimento
-MEF dal sito (pagina e ZIP finti) con le sole righe dell'ente.
+MEF dal sito (pagina e ZIP finti) con le sole righe dell'ente, posizioni delle sedi dall'indirizzario
+ANNCSU (ZIP finto nel formato reale) con una riga per sede.
     cd worker/tests && python test_archivi_worker.py
 """
 
@@ -9,11 +10,13 @@ from __future__ import annotations
 
 import asyncio
 import io
+import os
 import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 RADICE = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(RADICE), str(RADICE / "worker" / "src")]
@@ -132,6 +135,41 @@ class ArchiviWorker(unittest.TestCase):
 
         (r,) = asyncio.run(righe())
         self.assertEqual((r.id_bene, r.comune_cod, r.anno), ("1", "D704", 2023))
+
+
+    def test_popola_posizioni_anncsu(self):
+        from common.archivi.modelli import DatoPopola
+        from common.tests.anncsu_finto import SEDI, zip_finto
+
+        chieste = []
+
+        def sito(req: httpx.Request) -> httpx.Response:
+            chieste.append(str(req.url))
+            return httpx.Response(200, content=zip_finto(),
+                                  headers={"content-disposition": 'attachment; filename="indirizzarioEmilia-romagna20261102.zip"'})
+
+        http = httpx.AsyncClient(transport=httpx.MockTransport(sito))
+        richiesta = {"tipologia": "POSIZIONI", "regione": "EMIL", "province": ["FC", "RA", "RN"], "sedi": SEDI,
+                     "url": "https://anncsu.example/getds.php?INDIR_{regione}"}
+        lid = self._lavoro(tipo="POPOLA_SCARICA", ente_id=self.ente_id, richiesta=richiesta)
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.dict(os.environ, {"ARCHIVI_TMP": tmp}):
+                self._esegui(LavoriArchivi(self.sm, http=http), lid)
+            self.assertEqual(list(Path(tmp).iterdir()), [])  # file temporanei tolti
+        lavoro = self._leggi(LavoroArchivi, lid)
+        self.assertEqual(lavoro.stato, "COMPLETATA", lavoro.errore)
+        self.assertEqual(chieste, ["https://anncsu.example/getds.php?INDIR_EMIL"])
+        self.assertEqual(lavoro.risultato["conteggi"], {"ESATTO": 3, "VICINO": 1, "VIA": 0, "NON_TROVATA": 0})
+        self.assertIn("4 sedi abbinate", lavoro.risultato["messaggio"])
+        self.assertEqual(lavoro.richiesta["sedi"], 4)  # l'elenco delle sedi non resta nel lavoro
+
+        async def righe():
+            async with self.sm() as db:
+                return {d.chiave: d.dati for d in (await db.scalars(select(DatoPopola))).all()}
+
+        dati = asyncio.run(righe())
+        self.assertEqual(set(dati), {"8", "9", "50", "100"})
+        self.assertEqual((dati["8"]["tipo"], dati["8"]["lat"], dati["8"]["lon"]), ("ESATTO", 44.414364, 12.192637))
 
 
 if __name__ == "__main__":

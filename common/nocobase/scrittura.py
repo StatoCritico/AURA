@@ -13,7 +13,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from sqlalchemy import func, insert, select
+from sqlalchemy import func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import load_only
 from sqlalchemy.sql import Select
@@ -55,6 +55,21 @@ async def inserisci(sessione: AsyncSession, modello, utente: str | None, campi: 
         valori.setdefault("modificato_da", utente_db(utente))
     risultato = await sessione.execute(insert(modello.__table__).values(**valori))
     return risultato.inserted_primary_key[0]
+
+
+async def aggiorna_campi(sessione: AsyncSession, modello, id_: int, utente: str | None, campi: dict[str, Any]) -> bool:
+    """UPDATE di alcuni campi di una riga (es. latitudine e longitudine delle sedi) senza leggerla con
+    l'ORM: solo le colonne presenti nello schema reale, più `modificato_da` (e `modificato_il`, che il
+    modello aggiorna da sé). Nessuna cancellazione; True se la riga c'era."""
+    presenti = set(await colonne_presenti(sessione, modello))
+    valori = {k: v for k, v in campi.items() if k in presenti}
+    if not valori:
+        return False
+    if "modificato_da" in presenti:
+        valori["modificato_da"] = utente_db(utente)
+    tabella = modello.__table__
+    risultato = await sessione.execute(update(tabella).where(tabella.c.id == id_).values(**valori))
+    return bool(risultato.rowcount)
 
 
 def segna_modifica(o, utente: str | None) -> None:

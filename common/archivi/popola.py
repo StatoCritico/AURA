@@ -9,7 +9,9 @@ confronta con NocoBase per chiave naturale normalizzata e mostra l'anteprima:
 - **uguali**: già presenti con gli stessi dati, non si toccano;
 - **diversi**: già presenti con campi che cambiano (prima → dopo), si aggiornano solo se scelti.
 Chiavi: codice ISTAT del comune; comune/foglio/particella/subalterno; CIG; codice fiscale o
-partita IVA. Le righe già chiuse (valido_al) contano come presenti: mai doppioni, e mai
+partita IVA. Le POSIZIONI (indirizzario ANNCSU, common/archivi/anncsu.py) sono diverse: il worker
+abbina già ogni sede al civico e salva una riga per sede (chiave: id della sede); l'anteprima la
+confronta con le coordinate attuali e l'importazione scrive solo latitudine e longitudine. Le righe già chiuse (valido_al) contano come presenti: mai doppioni, e mai
 cancellazioni; le righe nuove hanno origine "aura" (common/nocobase/scrittura.py).
 """
 
@@ -22,16 +24,18 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import String, delete, func, select, type_coerce
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from common.archivi import anncsu
 from common.archivi.anac import norma_cf
 from common.archivi.modelli import DatoPopola
 from common.nocobase import scrittura
 from common.nocobase.modelli import Ambito, Catasto, Comune, Contratto, Operatore, Sede
 
 COMUNI, CATASTO, CONTRATTI, OPERATORI = "COMUNI", "CATASTO", "CONTRATTI", "OPERATORI"
-TIPOLOGIE = (COMUNI, CATASTO, CONTRATTI, OPERATORI)
+POSIZIONI = "POSIZIONI"  # coordinate delle sedi dall'indirizzario ANNCSU (una riga per sede)
+TIPOLOGIE = (COMUNI, POSIZIONI, CATASTO, CONTRATTI, OPERATORI)
 CATEGORIA_DA_OGGETTO = {"LAVORI": "L", "FORNITURE": "F", "SERVIZI": "S"}
 
 
@@ -431,10 +435,123 @@ async def applica_contratti(db, dbn, ente_id: str, utente: str | None, parametri
     return {"inseriti": inseriti, "aggiornati": aggiornati, "saltati": 0}
 
 
+# --- posizioni delle sedi (ANNCSU) ---------------------------------------------------------------
+
+
+async def sedi_da_posizionare(dbn: AsyncSession, province: list[str] | None = None) -> list[dict[str, Any]]:
+    """Sedi valide e non dismesse con indirizzo e comune (delle province scelte), per il worker:
+    {id, codice, denominazione, indirizzo, comune, provincia, istat}."""
+    comuni = {c.id: c for c in (await dbn.scalars(await scrittura.seleziona(dbn, Comune, anche_chiusi=True))).all()}
+    scelte = {p.strip().upper() for p in province or [] if p and p.strip()}
+    q = (await scrittura.seleziona(dbn, Sede)).order_by(Sede.codice)
+    esito = []
+    for s in (await dbn.scalars(q)).all():
+        c = comuni.get(s.comune_id)
+        if not (s.indirizzo or "").strip() or c is None or s.dismessa:
+            continue
+        if scelte and (c.provincia or "").upper() not in scelte:
+            continue
+        esito.append({"id": s.id, "codice": s.codice, "denominazione": s.denominazione, "indirizzo": s.indirizzo.strip(),
+                      "comune": c.denominazione, "provincia": (c.provincia or "").upper() or None,
+                      "istat": norma_istat(c.codice_istat) or None})  # fmt: skip
+    return esito
+
+
+async def _posizioni_attuali(dbn: AsyncSession) -> dict[int, dict[str, Any]]:
+    """Sedi valide con indirizzo e coordinate attuali; le coordinate si leggono come testo (come la
+    mappa, common/patrimonio/mappa.py) e si interpretano con mappa.coordinate()."""
+    from common.patrimonio import mappa
+
+    q = select(Sede.id, Sede.codice, Sede.denominazione, Sede.indirizzo, type_coerce(Sede.latitudine, String),
+               type_coerce(Sede.longitudine, String)).where(
+        (Sede.valido_al.is_(None)) | (Sede.valido_al > date.today()))  # fmt: skip
+    esito = {}
+    for id_, codice, denominazione, indirizzo, lat, lon in (await dbn.execute(q)).all():
+        la, lo, stato = mappa.coordinate(lat, lon)
+        esito[id_] = {"codice": codice, "denominazione": denominazione, "indirizzo": indirizzo, "lat": la, "lon": lo,
+                      "ha_posizione": stato in ("ok", "invertite"), "stato_coordinate": stato}  # fmt: skip
+    return esito
+
+
+def _preselezionata(v: dict[str, Any]) -> bool:
+    """Spuntate all'inizio: solo le sedi senza posizione con civico esatto su una via abbinata per nome
+    (esatta o con le stesse parole), senza avvisi."""
+    return (v["tipo"] == anncsu.ESATTO and v.get("via") in ("esatta", "parziale") and not v.get("avviso")
+            and not v["ha_posizione"])  # fmt: skip
+
+
+async def confronta_posizioni(db: AsyncSession, dbn: AsyncSession, ente_id: str, anche_con_posizione: bool = False) -> dict:
+    """Posizioni proposte dall'ANNCSU per le sedi scaricate, con le coordinate attuali e la distanza.
+    Le sedi che hanno già una posizione si propongono solo con `anche_con_posizione`."""
+    attuali = await _posizioni_attuali(dbn)
+    voci, nascoste, sparite = [], 0, 0
+    for d in await righe(db, ente_id, POSIZIONI):
+        p = d.dati
+        s = attuali.get(int(p["id"]))
+        if s is None:
+            sparite += 1  # sede chiusa dopo lo scaricamento
+            continue
+        if s["ha_posizione"] and not anche_con_posizione:
+            nascoste += 1
+            continue
+        avvisi = [p["avviso"]] if p.get("avviso") else []
+        if norma_testo(s["indirizzo"]) != norma_testo(p.get("indirizzo")):
+            avvisi.append(f"indirizzo cambiato dopo lo scaricamento (ora «{s['indirizzo'] or ''}»): riscaricare")
+        distanza = None
+        if s["ha_posizione"] and p.get("lat") is not None:
+            distanza = round(anncsu.distanza_m(s["lat"], s["lon"], p["lat"], p["lon"]))
+        voce = {
+            "chiave": str(p["id"]), "sede_id": p["id"], "codice": s["codice"], "denominazione": s["denominazione"],
+            "indirizzo": p.get("indirizzo"), "comune": p.get("comune"), "tipo": p["tipo"],
+            "tipo_descrizione": anncsu.TIPI.get(p["tipo"], p["tipo"]), "via": p.get("via"),
+            "anncsu": " ".join(x for x in (p.get("odonimo"), p.get("civico")) if x) or None,
+            "civico_sede": p.get("civico_sede"), "differenza": p.get("differenza"), "civici_via": p.get("civici_via"),
+            "lat": p.get("lat"), "lon": p.get("lon"), "lat_attuale": s["lat"], "lon_attuale": s["lon"],
+            "ha_posizione": s["ha_posizione"], "distanza_m": distanza, "nota": p.get("nota"),
+            "avviso": "; ".join(avvisi) or None,
+        }  # fmt: skip
+        voce["preselezionata"] = _preselezionata(voce)
+        voci.append(voce)
+    ordine = {t: i for i, t in enumerate(anncsu.TIPI)}
+    voci.sort(key=lambda v: (ordine.get(v["tipo"], 9), v["codice"] or ""))
+    conteggi = anncsu.riepilogo(voci)
+    messaggio = (f"{len(voci)} sedi: {conteggi[anncsu.ESATTO]} con il civico esatto, {conteggi[anncsu.VICINO]} con un "
+                 f"civico vicino, {conteggi[anncsu.VIA]} solo con la via, {conteggi[anncsu.NON_TROVATA]} non trovate")
+    if nascoste:
+        messaggio += f"; {nascoste} sedi hanno già una posizione (non proposte)"
+    if sparite:
+        messaggio += f"; {sparite} sedi non più valide"
+    return {"voci": voci, "conteggi": conteggi, "con_posizione_nascoste": nascoste, "totale": len(voci),
+            "preselezionate": sum(v["preselezionata"] for v in voci), "anche_con_posizione": anche_con_posizione,
+            "sistema": anncsu.SISTEMA, "messaggio": messaggio,
+            # per il riepilogo generico di «Popola da banche dati»
+            "nuovi": [], "uguali": [], "diversi": []}  # fmt: skip
+
+
+async def applica_posizioni(db, dbn, ente_id: str, utente: str | None, parametri: dict[str, Any]) -> dict[str, int]:
+    """Scrive latitudine e longitudine delle sedi scelte (`aggiorna`: chiavi o "tutti"), solo dove l'ANNCSU
+    ha dato un punto; le altre colonne non si toccano e nulla si cancella."""
+    r = await confronta_posizioni(db, dbn, ente_id, bool(parametri.get("anche_con_posizione")))
+    scelte = _scelte(parametri.get("aggiorna"), r["voci"])
+    aggiornati = saltati = 0
+    for v in r["voci"]:
+        if v["chiave"] not in scelte:
+            continue
+        if v["lat"] is None or v["lon"] is None:
+            saltati += 1
+            continue
+        # già in WGS84 (anncsu.a_wgs84 nel worker), 6 decimali come NUMERIC(9,6)
+        campi = {"latitudine": Decimal(f"{v['lat']:.6f}"), "longitudine": Decimal(f"{v['lon']:.6f}")}
+        if await scrittura.aggiorna_campi(dbn, Sede, v["sede_id"], utente, campi):
+            aggiornati += 1
+    await dbn.flush()
+    return {"inseriti": 0, "aggiornati": aggiornati, "saltati": saltati}
+
+
 CONFRONTI = {COMUNI: confronta_comuni, CATASTO: confronta_catasto, CONTRATTI: confronta_contratti,
              OPERATORI: confronta_operatori}  # fmt: skip
 APPLICAZIONI = {COMUNI: applica_comuni, CATASTO: applica_catasto, CONTRATTI: applica_contratti,
-                OPERATORI: applica_operatori}  # fmt: skip
+                OPERATORI: applica_operatori, POSIZIONI: applica_posizioni}  # fmt: skip
 
 
 async def confronta(tipologia: str, db: AsyncSession, dbn: AsyncSession, ente_id: str, parametri: dict[str, Any]) -> dict:
@@ -442,4 +559,6 @@ async def confronta(tipologia: str, db: AsyncSession, dbn: AsyncSession, ente_id
         return await confronta_comuni(db, dbn, ente_id, parametri.get("province"))
     if tipologia == CATASTO:
         return await confronta_catasto(db, dbn, ente_id, parametri.get("sede_id"))
+    if tipologia == POSIZIONI:
+        return await confronta_posizioni(db, dbn, ente_id, bool(parametri.get("anche_con_posizione")))
     return await CONFRONTI[tipologia](db, dbn, ente_id)
