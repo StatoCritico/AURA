@@ -99,7 +99,7 @@ class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProvid
 /// Pagina Sedi con i sottomenu (come la libreria normativa), sulle colonne reali della tabella
 /// sedi di NocoBase: Immobili (edifici non dismessi), Terreni, Immobili da reddito (campo apposito
 /// `sedi.da_reddito`, migrazione v10 del 29/11/2026: finché manca la lista è vuota), Fabbricati
-/// dismessi; filtri per ambito e comune. I raggruppamenti territoriali (nTTT) si vedono nella Mappa e nei selettori.
+/// dismessi; filtri per ambito e comune. I raggruppamenti territoriali (nTTT) sono entità di area: si vedono nei selettori, non nella Mappa.
 class SediPatrimonio extends StatefulWidget {
   const SediPatrimonio({super.key});
 

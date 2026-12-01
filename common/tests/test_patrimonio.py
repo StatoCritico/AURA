@@ -37,6 +37,9 @@ class Mappa(unittest.TestCase):
     def test_tipo_e_diagnosi(self):
         self.assertEqual([mappa.tipo_sede(t) for t in ("Edificio", " TERRENO ", "Raggruppamento territoriale", "Fabbricato", None, "boh")],
                          ["edificio", "terreno", "raggruppamento", "edificio", "altro", "altro"])  # fmt: skip
+        # i raggruppamenti territoriali (entità di area) non vanno sulla mappa né all'ANNCSU
+        self.assertEqual([mappa.ha_posizione(t) for t in ("Edificio", "terreno", "Raggruppamento", "comprensorio", None)],
+                         [True, True, False, False, True])  # fmt: skip
         d = mappa.diagnosi({"vuote": 265}, 265)
         self.assertEqual(d["con_coordinate"], 0)
         self.assertTrue(d["messaggio"].startswith("265 sedi, 0 con coordinate (265 con latitudine e longitudine vuote)"))

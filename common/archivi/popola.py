@@ -439,15 +439,18 @@ async def applica_contratti(db, dbn, ente_id: str, utente: str | None, parametri
 
 
 async def sedi_da_posizionare(dbn: AsyncSession, province: list[str] | None = None) -> list[dict[str, Any]]:
-    """Sedi valide e non dismesse con indirizzo e comune (delle province scelte), per il worker:
+    """Sedi valide e non dismesse con indirizzo e comune (delle province scelte), per il worker; esclusi i
+    raggruppamenti territoriali, che non hanno un luogo fisico (mappa.ha_posizione):
     {id, codice, denominazione, indirizzo, comune, provincia, istat}."""
+    from common.patrimonio import mappa
+
     comuni = {c.id: c for c in (await dbn.scalars(await scrittura.seleziona(dbn, Comune, anche_chiusi=True))).all()}
     scelte = {p.strip().upper() for p in province or [] if p and p.strip()}
     q = (await scrittura.seleziona(dbn, Sede)).order_by(Sede.codice)
     esito = []
     for s in (await dbn.scalars(q)).all():
         c = comuni.get(s.comune_id)
-        if not (s.indirizzo or "").strip() or c is None or s.dismessa:
+        if not (s.indirizzo or "").strip() or c is None or s.dismessa or not mappa.ha_posizione(s.tipo):
             continue
         if scelte and (c.provincia or "").upper() not in scelte:
             continue

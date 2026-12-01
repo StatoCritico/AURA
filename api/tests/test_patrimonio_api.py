@@ -198,7 +198,12 @@ class PatrimonioApi(_Base):
         m = d["sedi"]
         self.assertEqual(sorted((x["codice"], x["comune"]) for x in m), [("1RAV", "Ravenna (RA)"), ("1RAZ", "Ravenna (RA)")])
         self.assertEqual({x["tipo"] for x in m}, {"edificio"})
-        totale = self._get(c, "/sedi")["totale"]
+        # i raggruppamenti territoriali (1TTT, entità di area) non vanno sulla mappa né nel conteggio
+        tutte = self._get(c, "/sedi", per_pagina=500)
+        ragg = sum(1 for x in tutte["righe"] if x.get("tipo") == "raggruppamento")
+        self.assertGreaterEqual(ragg, 1)
+        totale = tutte["totale"] - ragg
+        self.assertNotIn("1TTT", {x["codice"] for x in m})
         self.assertEqual((d["diagnosi"]["totale"], d["diagnosi"]["con_coordinate"]), (totale, 2))
         self.assertIn(f"{totale} sedi, 2 con coordinate", d["diagnosi"]["messaggio"])
         self.assertEqual(d["diagnosi"]["esiti"]["vuote"], totale - 2)

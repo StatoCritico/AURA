@@ -259,6 +259,16 @@ _SINONIMI_TIPO = {
 }  # fmt: skip
 
 
+#: Tipi di sede senza un luogo fisico (entità di area, come i raggruppamenti territoriali nTTT):
+#: non vanno sulla mappa né si posizionano con l'ANNCSU.
+SENZA_POSIZIONE = frozenset({"raggruppamento"})
+
+
+def ha_posizione(v) -> bool:
+    """Vero se la sede (dal suo tipo grezzo) è un luogo fisico da mettere sulla mappa."""
+    return tipo_sede(v) not in SENZA_POSIZIONE
+
+
 def tipo_sede(v) -> str:
     """Tipo della sede normalizzato (edificio, terreno, raggruppamento); "altro" se assente o ignoto."""
     t = unicodedata.normalize("NFKD", str(v or "")).encode("ascii", "ignore").decode().strip().lower()

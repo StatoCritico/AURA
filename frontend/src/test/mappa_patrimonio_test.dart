@@ -97,7 +97,8 @@ void main() {
     expect(find.text('Confini amministrativi'), findsOneWidget);
     expect(acceso(tester, 'edificio'), isTrue);
     expect(acceso(tester, 'terreno'), isTrue);
-    expect(acceso(tester, 'raggruppamento'), isTrue);
+    expect(find.byKey(const ValueKey('livello-raggruppamento')), findsNothing);
+    expect(MappaPatrimonio.livelliPredefiniti.containsKey('raggruppamento'), isFalse);
     expect(acceso(tester, 'dismesse'), isFalse);
     expect(acceso(tester, 'catasto'), isFalse);
     expect(acceso(tester, 'fabbricati'), isFalse);

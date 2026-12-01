@@ -14,7 +14,7 @@
 //    (tastiera3d), passaggio 2D ↔ 3D (esci3d);
 //  - confini_gl.js (copiato senza modifiche): confini di regioni, province e comuni (ISTAT) sopra la foto;
 //  - simboli delle sedi con le convenzioni di EuGEnio (fv_cer.js, patrimonio.js): edifici cerchi azzurri, ad anello da
-//    vicino; terreni rombi verdi; raggruppamenti quadrati viola; dismesse in grigio.
+//    vicino; terreni rombi verdi; dismesse in grigio (niente raggruppamenti: entità di area senza luogo).
 //
 // Protocollo con l'app (postMessage, solo stessa origine e solo con la finestra madre):
 //  app → pagina  { tipo: "configura", config, tessere, prova, livelli, tema }   config = GET /mappa/config
@@ -32,7 +32,7 @@
 
   // colori e forme di EuGEnio (fase5-sito/sito/fv_cer.js: COLORE_EDIFICI, COLORI_TERRENI)
   const BORDO = "#1a1a1a", GRIGIO = "#9a9a9a";
-  const STILI = { edificio: ["cerchio", "#1e88e5"], terreno: ["rombo", "#2e9d4f"], raggruppamento: ["quadrato", "#8e24aa"], altro: ["triangolo", "#f08a00"] };
+  const STILI = { edificio: ["cerchio", "#1e88e5"], terreno: ["rombo", "#2e9d4f"], altro: ["triangolo", "#f08a00"] };
   const COLORE_EDIFICI = "#b9b2a8";          // corpi 3D del DB topografico (EuGEnio: --serie-6, grigio)
   // viste come in mappa3d.js / edificio3d.js di EuGEnio
   const VISTE = { alto: { pitch: 0, bearing: 0 }, "3d": { pitch: 55, bearing: -20 }, iso: { pitch: 60, bearing: -45 } };

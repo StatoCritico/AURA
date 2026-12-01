@@ -20,8 +20,8 @@
      una colonna nuova in NocoBase o una `destinazione` "da reddito"), questa sottovoce mostra
      tutti gli edifici in proprietà. Quale criterio preferisce?
    - *Fabbricati dismessi* = `tipo = edificio` e `dismessa = 1`;
-   - i 6 raggruppamenti territoriali (`nTTT`) non sono in nessuna sottovoce: si vedono nella
-     Mappa e nei selettori.
+   - i 6 raggruppamenti territoriali (`nTTT`) non sono in nessuna sottovoce né nella Mappa (entità
+     di area, senza luogo fisico): si vedono solo nei selettori.
 4. **Più particelle per sede**: ora sono le righe della tabella `catasto` di NocoBase (una per
    unità, `principale` marca quella della sede); le visure si chiedono per ogni particella.
 5. **Visure automatiche**: EuGEnio ha lasciato visura-api *non attivo* finché l'Agenzia delle

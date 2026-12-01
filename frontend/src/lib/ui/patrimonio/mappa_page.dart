@@ -17,7 +17,8 @@ import 'vista_mappa.dart';
 /// - Sfondi: ortofoto AGEA 2022-2024 (tutta Italia, accesa) e mappa OpenStreetMap, chiesti dal
 ///   browser alle fonti; se non arrivano la mappa passa al proxy dell'API e lo dice (avvisi).
 /// - Sedi con le convenzioni grafiche di EuGEnio: edifici cerchi azzurri (ad anello dallo zoom
-///   [zoomDettaglio]), terreni rombi verdi, raggruppamenti quadrati viola, dismesse in grigio
+///   [zoomDettaglio]), terreni rombi verdi, dismesse in grigio
+///   (i raggruppamenti territoriali nTTT sono entità di area: il server non li manda)
 ///   (spente); particelle e contorni dei fabbricati del catasto (AdE) dallo zoom [zoomDettaglio],
 ///   spenti; confini di regioni, province e comuni (ISTAT, come in EuGEnio), accesi.
 ///   Predefiniti in [livelliPredefiniti].
@@ -51,7 +52,6 @@ class MappaPatrimonio extends StatefulWidget {
     'confini': true,
     'edificio': true,
     'terreno': true,
-    'raggruppamento': true,
     'altro': true,
     'dismesse': false,
     'catasto': false,
@@ -95,13 +95,11 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
   static const _stili = {
     'edificio': _Stile(_Forma.cerchio, Color(0xFF1E88E5)),
     'terreno': _Stile(_Forma.rombo, Color(0xFF2E9D4F)),
-    'raggruppamento': _Stile(_Forma.quadrato, Color(0xFF8E24AA)),
     'altro': _Stile(_Forma.triangolo, Color(0xFFF08A00)),
   };
   static const _etichette = {
     'edificio': 'Edifici',
     'terreno': 'Terreni',
-    'raggruppamento': 'Raggruppamenti',
     'altro': 'Tipo non indicato',
   };
 

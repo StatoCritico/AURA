@@ -246,7 +246,8 @@ async def mappa_sedi():
     non deve far fallire la richiesta; mappa.coordinate() le interpreta e corregge lat/lon scambiate."""
     presenti = await _presenti("sedi")
     q = await _query("sedi", presenti=presenti)
-    sedi = (await db_nocobase().scalars(q.order_by(Sede.codice))).all()
+    # i raggruppamenti territoriali sono entità di area, senza luogo fisico: fuori dalla mappa e dal conteggio
+    sedi = [s for s in (await db_nocobase().scalars(q.order_by(Sede.codice))).all() if mappa.ha_posizione(s.tipo)]
     grezze = {}
     if sedi:
         righe = await db_nocobase().execute(select(
