@@ -647,20 +647,25 @@ def _http_mcp():
 # Comuni (ISTAT), catasto (Zornade), contratti e operatori (BDNCP di ANAC): il worker scarica dalla
 # fonte nella tabella popola_dati (lavoro POPOLA_SCARICA); qui l'anteprima confronta con NocoBase
 # (nuovi, già presenti uguali, già presenti ma diversi) e la conferma importa i nuovi scelti e
-# aggiorna i diversi scelti (common/archivi/popola.py). Le sedi vengono dal censimento MEF.
+# aggiorna i diversi scelti (common/archivi/popola.py). Le sedi vengono dal censimento MEF; le loro
+# POSIZIONI (latitudine/longitudine) dall'indirizzario ANNCSU (common/archivi/anncsu.py): qui si
+# accoda lo scaricamento con l'elenco delle sedi da abbinare, il worker abbina, l'anteprima confronta
+# con le coordinate attuali e l'importazione scrive solo quelle delle sedi spuntate.
 
-from common.archivi import anac as _anac, istat as _istat, popola as _banche, zornade as _zornade  # noqa: E402
+from common.archivi import anac as _anac, anncsu as _anncsu, istat as _istat, popola as _banche, zornade as _zornade  # noqa: E402
 from common.archivi.modelli import DatoPopola  # noqa: E402
 from sqlalchemy import func as _func  # noqa: E402
 from common.nocobase import scrittura as _scrittura  # noqa: E402
 from common.nocobase.modelli import Ambito as _Ambito, Comune as _Comune, Sede as _Sede  # noqa: E402
 
-_TIPOLOGIE_URL = {"comuni": _banche.COMUNI, "catasto": _banche.CATASTO, "contratti": _banche.CONTRATTI,
+_TIPOLOGIE_URL = {"comuni": _banche.COMUNI, "posizioni": _banche.POSIZIONI, "catasto": _banche.CATASTO, "contratti": _banche.CONTRATTI,
                   "operatori": _banche.OPERATORI}  # fmt: skip
 
 
 class PopolaScaricaIn(BaseModel):
-    url: str | None = Field(None, max_length=500, pattern=r"^https?://\S+$")  # comuni: altro indirizzo ISTAT
+    url: str | None = Field(None, max_length=500, pattern=r"^https?://\S+$")  # comuni: ISTAT; posizioni: ANNCSU
+    regione: str | None = Field(None, max_length=4, pattern=r"^[A-Za-z]{3,4}$")  # posizioni: file regionale ANNCSU
+    province: list[str] | None = None  # posizioni: sigle delle province delle sedi
     comune_id: int | None = None  # catasto: comune di NocoBase
     foglio: str | None = Field(None, max_length=200, pattern=r"^[0-9A-Za-z, ]*$")  # uno o più fogli, con la virgola
     particella: str | None = Field(None, max_length=20)
@@ -678,6 +683,7 @@ class PopolaIn(BaseModel):
     ambiti: dict[str, int] | None = None  # comuni: ambito per provincia dei comuni nuovi
     sede_id: int | None = None  # catasto: sede delle particelle nuove
     anno: int | None = None
+    anche_con_posizione: bool = False  # posizioni: proporre anche le sedi che hanno già le coordinate
 
 
 def _tipologia(nome: str) -> str:
@@ -714,10 +720,15 @@ async def stato_popola():
     return {
         "tipologie": riepilogo,
         "predefiniti": {"url_istat": _istat.URL_ISTAT, "pagina_istat": _istat.PAGINA_ISTAT,
-                        "anno": datetime.now().year - 1, "codice_fiscale": _anac.CF_AUSL_ROMAGNA, "url_anac": _anac.BASE},
+                        "anno": datetime.now().year - 1, "codice_fiscale": _anac.CF_AUSL_ROMAGNA, "url_anac": _anac.BASE,
+                        "url_anncsu": _anncsu.URL_ANNCSU, "regione_anncsu": _anncsu.REGIONE_PREDEFINITA,
+                        "regioni_anncsu": [{"codice": k, "nome": v} for k, v in _anncsu.REGIONI.items()],
+                        "province_anncsu": list(_anncsu.PROVINCE_PREDEFINITE), "pagina_anncsu": _anncsu.PAGINA_ANNCSU,
+                        "sistema_anncsu": _anncsu.SISTEMA},
         "zornade": {"configurato": bool(server and server.url), "chiave": bool(server and server.segreto_cifrato),
                     "attivo": bool(server and server.attivo)},
-        "attribuzioni": {_banche.COMUNI: _istat.ATTRIBUZIONE, _banche.CATASTO: _zornade.ATTRIBUZIONE,
+        "attribuzioni": {_banche.COMUNI: _istat.ATTRIBUZIONE, _banche.POSIZIONI: _anncsu.ATTRIBUZIONE,
+                         _banche.CATASTO: _zornade.ATTRIBUZIONE,
                          _banche.CONTRATTI: _anac.ATTRIBUZIONE, _banche.OPERATORI: _anac.ATTRIBUZIONE},
     }  # fmt: skip
 
@@ -755,6 +766,18 @@ async def popola_scarica(nome: str):
     richiesta: dict = {"tipologia": tipologia}
     if tipologia == _banche.COMUNI:
         richiesta["url"] = dati.url or _istat.URL_ISTAT
+    elif tipologia == _banche.POSIZIONI:
+        regione = (dati.regione or _anncsu.REGIONE_PREDEFINITA).upper()
+        if regione not in _anncsu.REGIONI:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Regione ANNCSU non prevista: {regione}")
+        province = sorted({p.strip().upper() for p in dati.province or [] if p and p.strip()})
+        sedi = await _banche.sedi_da_posizionare(_dbn_popola(), province)
+        if not sedi:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Nessuna sede valida con indirizzo e comune"
+                            + (f" nelle province {', '.join(province)}" if province else ""))
+        # l'elenco delle sedi va al worker (che non legge NocoBase); il worker lo toglie a lavoro finito
+        richiesta |= {"url": _anncsu.url_regione(dati.url, regione), "regione": regione, "province": province,
+                      "sedi": sedi}  # fmt: skip
     elif tipologia == _banche.CATASTO:
         if not dati.comune_id or not (dati.foglio or "").strip(" ,"):
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indicare il comune e almeno un foglio")
@@ -812,9 +835,14 @@ async def popola_anteprima(nome: str):
     risultato = await _banche.confronta(tipologia, sessione, dbn, ente_id(), parametri)
     risultato |= esito | {"tipologia": tipologia, "applicata": dati.conferma, "esito": "OK"}
     if dati.conferma:
-        risultato["messaggio"] = (f"{esito['inseriti']} importati, {esito['aggiornati']} aggiornati"
-                                  + (f", {esito['saltati']} saltati (manca l'ambito)" if esito["saltati"] else "")
-                                  + f". {risultato['messaggio']}")  # fmt: skip
+        if tipologia == _banche.POSIZIONI:
+            risultato["messaggio"] = (f"Posizione scritta per {esito['aggiornati']} sedi"
+                                      + (f", {esito['saltati']} saltate (senza punto ANNCSU)" if esito["saltati"] else "")
+                                      + f". {risultato['messaggio']}")  # fmt: skip
+        else:
+            risultato["messaggio"] = (f"{esito['inseriti']} importati, {esito['aggiornati']} aggiornati"
+                                      + (f", {esito['saltati']} saltati (manca l'ambito)" if esito["saltati"] else "")
+                                      + f". {risultato['messaggio']}")  # fmt: skip
         riepilogo = {k: v for k, v in risultato.items() if not isinstance(v, (list, dict))}
         sessione.add(_lavoro(TipoLavoroArchivi.POPOLA_IMPORTA, richiesta={"tipologia": tipologia},
                              stato="COMPLETATA", risultato=riepilogo))  # fmt: skip

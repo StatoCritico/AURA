@@ -290,5 +290,8 @@ def diagnosi(esiti: dict[str, int], totale: int) -> dict:
         messaggio += f"; {esiti['invertite']} con latitudine e longitudine scambiate (corrette sulla mappa)"
     if totale and not con:
         messaggio += (". Le colonne latitudine e longitudine della tabella sedi in archivio sono da compilare:"
-                      " a mano nella scheda della sede o con Archivi → censimento MEF (proposte delle coordinate)")
+                      " a mano nella scheda della sede o con Archivi → Popola da banche dati → Posizioni (ANNCSU),"
+                      " che le ricava dall'indirizzo")
+    elif con < totale:
+        messaggio += ". Le posizioni mancanti: Archivi → Popola da banche dati → Posizioni (ANNCSU), dall'indirizzo"
     return {"totale": totale, "con_coordinate": con, "esiti": esiti, "messaggio": messaggio}

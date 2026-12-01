@@ -165,4 +165,138 @@ void main() {
     expect(ultimo['aggiorna'], <String>[]);
     expect(ultimo['ambiti'], {'RA': 1});
   });
+  testWidgets('posizioni ANNCSU: spunte predefinite, filtro per tipo, sedi con posizione e importazione', (tester) async {
+    tester.view.physicalSize = const Size(1800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final inviati = <Map<String, dynamic>>[];
+    final scaricamenti = <Map<String, dynamic>>[];
+    Map<String, dynamic> voce(String chiave, String codice, String tipo,
+            {bool presel = false, double? lat, double? lon, String? via, bool haPosizione = false, int? distanza,
+            int? differenza, String? avviso}) =>
+        {
+          'chiave': chiave, 'sede_id': int.parse(chiave), 'codice': codice, 'denominazione': 'Sede $codice',
+          'indirizzo': 'Via di $codice, 1', 'comune': 'Ravenna', 'tipo': tipo, 'via': via,
+          'anncsu': lat == null ? null : 'VIA DI $codice 1', 'lat': lat, 'lon': lon, 'lat_attuale': haPosizione ? 44.4 : null,
+          'lon_attuale': haPosizione ? 12.1 : null, 'ha_posizione': haPosizione, 'distanza_m': distanza,
+          'differenza': differenza, 'nota': tipo == 'NON_TROVATA' ? 'via non trovata nel comune' : null, 'avviso': avviso,
+          'preselezionata': presel,
+        };
+    final base = [
+      voce('8', '1RAU', 'ESATTO', presel: true, lat: 44.414364, lon: 12.192637, via: 'esatta'),
+      voce('100', '4CCE', 'ESATTO', presel: true, lat: 44.1557, lon: 12.26311, via: 'parziale'),
+      voce('50', '2FBR', 'VICINO', lat: 44.22069, lon: 11.76518, via: 'esatta', differenza: -2),
+      voce('70', '1XXX', 'NON_TROVATA'),
+    ];
+    final conPosizione = voce('9', '1RAV', 'ESATTO', lat: 44.410063, lon: 12.190553, via: 'esatta', haPosizione: true, distanza: 515);
+    final client = MockClient((r) async {
+      Object corpo;
+      if (r.url.path == '/api/v1/archivi/popola') {
+        corpo = {
+          'tipologie': {
+            'POSIZIONI': {'righe': 5, 'scaricato_il': '2026-12-01T10:00:00', 'fonte': 'ANNCSU', 'ultimo_scaricamento': null},
+          },
+          'predefiniti': {
+            'url_anncsu': 'https://anncsu.open.agenziaentrate.gov.it/age-inspire/opendata/anncsu/getds.php?INDIR_{regione}',
+            'regione_anncsu': 'EMIL',
+            'regioni_anncsu': [
+              {'codice': 'EMIL', 'nome': 'Emilia-Romagna'},
+              {'codice': 'MARC', 'nome': 'Marche'},
+            ],
+            'province_anncsu': ['FC', 'RA', 'RN'],
+            'sistema_anncsu': 'ETRF2000',
+          },
+          'attribuzioni': {'POSIZIONI': 'Fonte: ANNCSU, CC BY 4.0'},
+          'zornade': {},
+        };
+      } else if (r.url.path == '/api/v1/archivi/popola/riferimenti') {
+        corpo = {
+          'comuni': [
+            {'id': 51, 'denominazione': 'Ravenna', 'provincia': 'RA'},
+            {'id': 15, 'denominazione': 'Cesena', 'provincia': 'FC'},
+            {'id': 53, 'denominazione': 'Rimini', 'provincia': 'RN'},
+            {'id': 70, 'denominazione': 'Pesaro', 'provincia': 'PU'},
+          ],
+          'sedi': [],
+          'ambiti': [],
+        };
+      } else if (r.url.path == '/api/v1/archivi/popola/posizioni/scarica') {
+        scaricamenti.add(jsonDecode(r.body) as Map<String, dynamic>);
+        corpo = {'id': 'x', 'stato': 'IN_CODA'};
+      } else if (r.url.path == '/api/v1/archivi/popola/posizioni') {
+        final d = jsonDecode(r.body) as Map<String, dynamic>;
+        inviati.add(d);
+        final voci = [...base, if (d['anche_con_posizione'] == true) conPosizione];
+        corpo = {
+          'voci': d['conferma'] == true ? [base[3]] : voci,
+          'conteggi': {'ESATTO': d['anche_con_posizione'] == true ? 3 : 2, 'VICINO': 1, 'VIA': 0, 'NON_TROVATA': 1},
+          'messaggio': d['conferma'] == true ? 'Posizione scritta per 2 sedi.' : '4 sedi: 2 con il civico esatto',
+        };
+      } else {
+        corpo = {};
+      }
+      return http.Response(jsonEncode(corpo), 200, headers: {'content-type': 'application/json'});
+    });
+    await tester.pumpWidget(Provider<ApiClient>.value(
+      value: ApiClient('http://prova', client: client),
+      child: const MaterialApp(home: Scaffold(body: PosizioniAnncsuPanel())),
+    ));
+    await tester.pumpAndSettle();
+    // province predefinite spuntate (RA, FC, RN), PU disponibile ma non spuntata
+    expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'RA')).selected, isTrue);
+    expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'PU')).selected, isFalse);
+    expect(find.textContaining('getds.php?INDIR_{regione}'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilterChip, 'RN'));
+    await tester.pump();
+    await tester.tap(find.text('Scarica e abbina'));
+    await tester.pumpAndSettle();
+    expect(scaricamenti.single['province'], ['FC', 'RA']);
+    expect(scaricamenti.single['regione'], 'EMIL');
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Anteprima'));
+    await tester.pumpAndSettle();
+    expect(inviati.last['anche_con_posizione'], false);
+    expect(find.text('1RAU\nSede 1RAU'), findsOneWidget);
+    expect(find.text('Civico vicino · differenza -2'), findsOneWidget);
+    expect(find.text('44.414364, 12.192637'), findsOneWidget);
+    // spuntate all'inizio solo le preselezionate (civico esatto, senza posizione): Importa (2)
+    expect(find.widgetWithText(FilledButton, 'Importa (2)'), findsOneWidget);
+    Checkbox casella(String codice) => tester.widget<Checkbox>(find.byWidgetPredicate(
+        (w) => w is Checkbox && w.semanticLabel == 'Scrivi la posizione di $codice'));
+    expect(casella('2FBR').value, isFalse);
+    expect(casella('1XXX').onChanged, isNull); // non trovata: niente da scrivere
+
+    // filtro per tipo
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Civico vicino (1)'));
+    await tester.pump();
+    expect(find.text('1RAU\nSede 1RAU'), findsNothing);
+    expect(find.text('2FBR\nSede 2FBR'), findsOneWidget);
+    await tester.tap(find.text('Spunta tutte quelle mostrate'));
+    await tester.pump();
+    expect(find.widgetWithText(FilledButton, 'Importa (3)'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Tutte (4)'));
+    await tester.pump();
+
+    // anche le sedi con posizione: si vede la distanza, non spuntata
+    await tester.tap(find.text('Proponi anche per le sedi che hanno già una posizione'));
+    await tester.pumpAndSettle();
+    expect(inviati.last['anche_con_posizione'], true);
+    expect(find.text('515 m'), findsOneWidget);
+    expect(find.text('44.400000, 12.100000'), findsOneWidget);
+    expect(casella('1RAV').value, isFalse);
+    expect(find.widgetWithText(FilledButton, 'Importa (2)'), findsOneWidget); // spunte di nuovo predefinite
+    await tester.tap(find.byWidgetPredicate((w) => w is Checkbox && w.semanticLabel == 'Scrivi la posizione di 1RAV'));
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Importa (3)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 hanno già una posizione'), findsOneWidget);
+    await tester.tap(find.text('Conferma').last);
+    await tester.pumpAndSettle();
+    final ultimo = inviati.last;
+    expect(ultimo['conferma'], true);
+    expect(ultimo['anche_con_posizione'], true);
+    expect((ultimo['aggiorna'] as List).toSet(), {'8', '100', '9'});
+    expect(find.widgetWithText(FilledButton, 'Importa (0)'), findsOneWidget);
+  });
 }

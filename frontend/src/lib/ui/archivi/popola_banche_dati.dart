@@ -21,6 +21,8 @@ class PopolaBancheDatiPanel extends StatelessWidget {
         'con i campi che cambierebbero.',
     '«Importa» inserisce solo i nuovi spuntati e aggiorna solo i diversi spuntati: nessun doppione e '
         'nessuna riga cancellata. Le righe create hanno origine «aura».',
+    '«Posizioni (ANNCSU)» non aggiunge sedi: dall\'indirizzo delle sedi già presenti ricava latitudine e '
+        'longitudine (numeri civici dell\'Archivio nazionale ANNCSU) per mostrarle sulla mappa del patrimonio.',
   ]);
 
   @override
@@ -28,6 +30,8 @@ class PopolaBancheDatiPanel extends StatelessWidget {
     final schede = <(Scheda, Widget)>[
       (const Scheda(Icon(Icons.location_city_outlined), 'Comuni'), _conCrediti(const ComuniDaIstatPanel(), ['istat-comuni'])),
       (const Scheda(Icon(Icons.apartment_outlined), 'Sedi'), _conCrediti(const _SediPanel(), ['mef-immobili'])),
+      (const Scheda(Icon(Icons.place_outlined), 'Posizioni (ANNCSU)'),
+          _conCrediti(const PosizioniAnncsuPanel(), ['anncsu'])),
       (const Scheda(Icon(Icons.map_outlined), 'Catasto'),
           _conCrediti(const _CatastoPanel(), ['zornade-mcp', 'zornade-dati', 'catasto-ade'])),
       (const Scheda(Icon(Icons.description_outlined), 'Contratti'),
@@ -615,6 +619,354 @@ class _SediPanel extends StatelessWidget {
         ),
         const Expanded(child: CensimentoMefPanel()),
       ]);
+}
+
+// --- Posizioni delle sedi (ANNCSU) -----------------------------------------------------------
+
+/// Posizioni (latitudine e longitudine) delle sedi già presenti, dai numeri civici dell'indirizzario
+/// ANNCSU (Agenzia delle Entrate e ISTAT): il server scarica il file della regione e abbina l'indirizzo
+/// di ogni sede al civico dello stesso comune (civico esatto, civico più vicino, solo via, non trovata).
+/// All'inizio sono spuntate solo le sedi senza posizione con il civico esatto; le sedi che hanno già una
+/// posizione si propongono solo a richiesta, con la distanza. «Importa» scrive solo le coordinate.
+class PosizioniAnncsuPanel extends StatefulWidget {
+  const PosizioniAnncsuPanel({super.key});
+
+  @override
+  State<PosizioniAnncsuPanel> createState() => _PosizioniAnncsuPanelState();
+}
+
+const _etichetteTipo = {
+  'ESATTO': 'Civico esatto',
+  'VICINO': 'Civico vicino',
+  'VIA': 'Solo via',
+  'NON_TROVATA': 'Non trovata',
+};
+
+class _PosizioniAnncsuPanelState extends State<PosizioniAnncsuPanel> with _StatoPopola<PosizioniAnncsuPanel> {
+  @override
+  String get tipologia => 'POSIZIONI';
+  @override
+  String get nome => 'posizioni';
+
+  final _url = TextEditingController();
+  String? _regione;
+  List<String> _provinceDisponibili = [];
+  final Set<String> _province = {};
+  bool _ancheConPosizione = false;
+  String? _filtro; // null = tutte
+  final Set<String> _scelte = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _carica();
+  }
+
+  @override
+  void dispose() {
+    _url.dispose();
+    super.dispose();
+  }
+
+  Map<String, dynamic> get _predefiniti => Map<String, dynamic>.from(stato?['predefiniti'] as Map? ?? const {});
+
+  Future<void> _carica() async {
+    await caricaStato();
+    if (!mounted) return;
+    final p = _predefiniti;
+    setState(() {
+      if (_url.text.isEmpty) _url.text = p['url_anncsu'] as String? ?? '';
+      _regione ??= p['regione_anncsu'] as String?;
+    });
+    var disponibili = <String>[];
+    try {
+      final r = await apiDi(context).get('/api/v1/archivi/popola/riferimenti') as Map<String, dynamic>;
+      disponibili = {
+        for (final c in (r['comuni'] as List? ?? const []))
+          if ((c as Map)['provincia'] case final String sigla when sigla.isNotEmpty) sigla.toUpperCase(),
+      }.toList()
+        ..sort();
+    } catch (_) {
+      // senza riferimenti restano le province predefinite
+    }
+    if (!mounted) return;
+    final predefinite = [for (final x in (p['province_anncsu'] as List? ?? const ['FC', 'RA', 'RN'])) '$x'];
+    setState(() {
+      _provinceDisponibili = disponibili.isEmpty ? predefinite : disponibili;
+      _province
+        ..clear()
+        ..addAll(predefinite.where(_provinceDisponibili.contains));
+    });
+  }
+
+  List<Map<String, dynamic>> get _voci => (anteprima?['voci'] as List? ?? const []).cast<Map<String, dynamic>>();
+
+  bool _sceglibile(Map<String, dynamic> v) => v['lat'] != null && v['lon'] != null;
+
+  @override
+  Map<String, dynamic> parametriAnteprima() => {'anche_con_posizione': _ancheConPosizione};
+
+  @override
+  Future<void> mostraAnteprima() async {
+    setState(() => occupato = true);
+    try {
+      final a = await apiDi(context).post('/api/v1/archivi/popola/posizioni', parametriAnteprima()) as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() {
+        anteprima = a;
+        _scelte
+          ..clear()
+          ..addAll([for (final v in _voci) if (v['preselezionata'] == true) v['chiave'] as String]);
+      });
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    } finally {
+      if (mounted) setState(() => occupato = false);
+    }
+  }
+
+  @override
+  Future<void> importa() async {
+    final conPosizione = _voci.where((v) => _scelte.contains(v['chiave']) && v['ha_posizione'] == true).length;
+    if (!await conferma(
+        context,
+        'Scrivi le posizioni',
+        'Si scrivono latitudine e longitudine di ${_scelte.length} sedi'
+            '${conPosizione > 0 ? ' ($conPosizione hanno già una posizione, che viene sostituita)' : ''}. '
+            'Gli altri dati delle sedi non cambiano e nessuna riga viene cancellata.')) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => occupato = true);
+    try {
+      final r = await apiDi(context).post('/api/v1/archivi/popola/posizioni', {
+        ...parametriAnteprima(),
+        'conferma': true,
+        'aggiorna': _scelte.toList(),
+      }) as Map<String, dynamic>;
+      if (!mounted) return;
+      mostraMessaggio(context, r['messaggio'] as String);
+      setState(() {
+        anteprima = r;
+        _scelte.clear();
+      });
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    } finally {
+      if (mounted) setState(() => occupato = false);
+    }
+  }
+
+  static String _coordinate(Object? lat, Object? lon) =>
+      lat is num && lon is num ? '${lat.toStringAsFixed(6)}, ${lon.toStringAsFixed(6)}' : '—';
+
+  static String _distanza(Object? m) {
+    if (m is! num) return '—';
+    return m < 1000 ? '${m.round()} m' : '${(m / 1000).toStringAsFixed(1).replaceAll('.', ',')} km';
+  }
+
+  String _abbinamento(Map<String, dynamic> v) {
+    final parti = <String>[
+      _etichetteTipo[v['tipo']] ?? '${v['tipo']}',
+      if (v['tipo'] == 'VICINO' && v['differenza'] is num && v['differenza'] != 0)
+        'differenza ${(v['differenza'] as num) > 0 ? '+' : ''}${v['differenza']}',
+      if (v['via'] == 'parziale') 'via per parole',
+      if (v['via'] == 'simile') 'via simile',
+    ];
+    return parti.join(' · ');
+  }
+
+  Widget _sezioneScarica() {
+    final regioni = (_predefiniti['regioni_anncsu'] as List? ?? const []).cast<Map>();
+    return Sezione(
+      titolo: '1. Indirizzario ANNCSU',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Numeri civici con le coordinate dell\'Archivio nazionale dei numeri civici delle strade urbane '
+            '(Agenzia delle Entrate e ISTAT, aggiornato ogni mese). Il server scarica il file della regione, legge '
+            'solo i civici dei comuni delle sedi e abbina l\'indirizzo di ogni sede. L\'elenco delle sedi non cambia: '
+            'si aggiornano solo le posizioni.'),
+        const SizedBox(height: 8),
+        Wrap(spacing: 16, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.end, children: [
+          SizedBox(
+            width: 260,
+            child: DropdownButtonFormField<String>(
+              initialValue: _regione,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Regione (file ANNCSU)'),
+              items: [
+                for (final r in regioni)
+                  DropdownMenuItem(value: r['codice'] as String, child: Text('${r['nome']} (${r['codice']})')),
+              ],
+              onChanged: (v) => setState(() => _regione = v),
+            ),
+          ),
+          SizedBox(
+            width: 560,
+            child: TextField(
+              controller: _url,
+              decoration: const InputDecoration(
+                  labelText: 'Indirizzo del file', helperText: '{regione} si sostituisce con il codice della regione'),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 8),
+        Text('Province delle sedi', style: Theme.of(context).textTheme.titleSmall),
+        Wrap(spacing: 8, runSpacing: 4, children: [
+          for (final p in _provinceDisponibili)
+            FilterChip(
+              label: Text(p),
+              selected: _province.contains(p),
+              onSelected: (v) => setState(() => v ? _province.add(p) : _province.remove(p)),
+            ),
+        ]),
+        const SizedBox(height: 8),
+        FilledButton.icon(
+          onPressed: occupato || _inCorso(ultimo) || _province.isEmpty
+              ? null
+              : () => scarica({
+                    'url': _url.text.trim().isEmpty ? null : _url.text.trim(),
+                    'regione': _regione,
+                    'province': _province.toList()..sort(),
+                  }),
+          icon: const Icon(Icons.cloud_download_outlined),
+          label: const Text('Scarica e abbina'),
+        ),
+        const SizedBox(height: 8),
+        statoScaricamento(),
+        Text('${(stato!['attribuzioni'] as Map?)?['POSIZIONI'] ?? ''}'
+            '${_predefiniti['sistema_anncsu'] != null ? '. Coordinate: ${_predefiniti['sistema_anncsu']}' : ''}',
+            style: Theme.of(context).textTheme.bodySmall),
+      ]),
+    );
+  }
+
+  Widget _tabella(List<Map<String, dynamic>> voci) {
+    final visibili = voci.where(_sceglibile).map((v) => v['chiave'] as String).toList();
+    final tutte = visibili.isNotEmpty && visibili.every(_scelte.contains);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Text('${voci.length} sedi mostrate, ${_scelte.length} spuntate'),
+        const SizedBox(width: 12),
+        TextButton(
+          onPressed: visibili.isEmpty
+              ? null
+              : () => setState(() => tutte ? _scelte.removeAll(visibili) : _scelte.addAll(visibili)),
+          child: Text(tutte ? 'Togli le spunte mostrate' : 'Spunta tutte quelle mostrate'),
+        ),
+      ]),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          key: const Key('tabella_posizioni'),
+          columnSpacing: 16,
+          dataRowMaxHeight: 64,
+          columns: const [
+            DataColumn(label: Text('')),
+            DataColumn(label: Text('Sede')),
+            DataColumn(label: Text('Indirizzo della sede')),
+            DataColumn(label: Text('Indirizzo ANNCSU')),
+            DataColumn(label: Text('Abbinamento')),
+            DataColumn(label: Text('Coordinate proposte')),
+            DataColumn(label: Text('Coordinate attuali')),
+            DataColumn(label: Text('Distanza'), numeric: true),
+          ],
+          rows: [
+            for (final v in voci)
+              DataRow(cells: [
+                DataCell(Checkbox(
+                  value: _scelte.contains(v['chiave']),
+                  semanticLabel: 'Scrivi la posizione di ${v['codice']}',
+                  onChanged: _sceglibile(v)
+                      ? (s) => setState(() => s == true ? _scelte.add(v['chiave'] as String) : _scelte.remove(v['chiave']))
+                      : null,
+                )),
+                DataCell(Text('${v['codice']}\n${v['denominazione'] ?? ''}')),
+                DataCell(Text('${v['indirizzo'] ?? ''}\n${v['comune'] ?? ''}')),
+                DataCell(Tooltip(
+                  message: [v['nota'], v['avviso']].whereType<String>().join('\n'),
+                  child: Text(v['anncsu'] as String? ?? (v['nota'] as String? ?? '—')),
+                )),
+                DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (v['avviso'] != null)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: Tooltip(
+                          message: v['avviso'] as String,
+                          child: Icon(Icons.warning_amber, size: 18, color: Theme.of(context).colorScheme.error)),
+                    ),
+                  Text(_abbinamento(v)),
+                ])),
+                DataCell(Text(_coordinate(v['lat'], v['lon']))),
+                DataCell(Text(_coordinate(v['lat_attuale'], v['lon_attuale']))),
+                DataCell(Text(_distanza(v['distanza_m']))),
+              ]),
+          ],
+        ),
+      ),
+    ]);
+  }
+
+  Widget _sezioneAnteprima() {
+    final conteggi = Map<String, dynamic>.from(anteprima?['conteggi'] as Map? ?? const {});
+    final voci = [for (final v in _voci) if (_filtro == null || v['tipo'] == _filtro) v];
+    return Sezione(
+      titolo: '2. Anteprima e importazione',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('All\'inizio sono spuntate solo le sedi senza posizione con il civico esatto. Le altre si possono '
+            'spuntare dopo averle controllate. «Importa» scrive solo latitudine e longitudine delle sedi spuntate: '
+            'poi la mappa del patrimonio le mostra.'),
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          value: _ancheConPosizione,
+          title: const Text('Proponi anche per le sedi che hanno già una posizione'),
+          subtitle: const Text('Si vede la distanza fra la posizione attuale e quella dell\'ANNCSU'),
+          onChanged: (v) {
+            setState(() => _ancheConPosizione = v ?? false);
+            if (anteprima != null) mostraAnteprima();
+          },
+        ),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          OutlinedButton.icon(
+            onPressed: occupato || righeScaricate == 0 ? null : mostraAnteprima,
+            icon: const Icon(Icons.compare_arrows),
+            label: const Text('Anteprima'),
+          ),
+          FilledButton.icon(
+            onPressed: occupato || anteprima == null || _scelte.isEmpty ? null : importa,
+            icon: const Icon(Icons.download_done),
+            label: Text('Importa (${_scelte.length})'),
+          ),
+        ]),
+        if (anteprima != null) ...[
+          const SizedBox(height: 12),
+          Semantics(liveRegion: true, child: Text(anteprima!['messaggio'] as String? ?? '')),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 4, children: [
+            ChoiceChip(
+              label: Text('Tutte (${_voci.length})'),
+              selected: _filtro == null,
+              onSelected: (_) => setState(() => _filtro = null),
+            ),
+            for (final e in _etichetteTipo.entries)
+              ChoiceChip(
+                label: Text('${e.value} (${conteggi[e.key] ?? 0})'),
+                selected: _filtro == e.key,
+                onSelected: (_) => setState(() => _filtro = e.key),
+              ),
+          ]),
+          const SizedBox(height: 8),
+          _tabella(voci),
+        ],
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (stato == null) return attesa();
+    return ListView(padding: const EdgeInsets.all(16), children: [_sezioneScarica(), _sezioneAnteprima()]);
+  }
 }
 
 // --- Catasto (Zornade) --------------------------------------------------------------------

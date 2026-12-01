@@ -102,6 +102,21 @@ cancellazione).
 - **Comuni**: elenco ISTAT (xlsx del collegamento permanente, `POPOLA_URL_ISTAT`), doppio elenco regioni/province
   con frecce; l'ambito dei comuni nuovi (obbligatorio in NocoBase) si propone per provincia e si può cambiare.
 - **Sedi**: è il censimento MEF esistente (stesso pannello).
+- **Posizioni (ANNCSU)** (01/12/2026, decisione dell'utente: il MEF aggiorna l'ELENCO delle sedi, l'ANNCSU le
+  POSIZIONI): `common/archivi/anncsu.py`. L'API prepara le sedi valide non dismesse con indirizzo e comune (province
+  scelte, predefinite RA/FC/RN) e le passa al worker nella richiesta (il worker non legge NocoBase); il worker scarica
+  l'indirizzario della regione (`getds.php?INDIR_EMIL`, ZIP ~29 MB, CSV `;` con `COORD_X_COMUNE`/`COORD_Y_COMUNE` in
+  gradi ETRF2000 = WGS84 entro 1 m; `POPOLA_URL_ANNCSU` con `{regione}`, `POPOLA_ANNCSU_REGIONE`, file temporanei in
+  `ARCHIVI_TMP`), tiene i civici dei soli comuni delle sedi e salva una riga per sede in `popola_dati` (tipologia
+  `POSIZIONI`, chiave = id della sede). Abbinamento: via per chiave normalizzata (DUG per esteso, accenti, apostrofi,
+  numeri romani), poi per parole compatibili (iniziali, «Asili Baldini» = «ASILI ALESSANDRO BALDINI», una sola via
+  possibile), poi «simile» (altra DUG o errore di battitura, con avviso); civico esatto (numero ed esponente) →
+  civico più vicino (con la differenza, a pari distanza lo stesso lato) → solo via (centro dei civici) → non trovata.
+  Avviso se il punto è lontano dagli altri civici del comune (oltre il doppio del raggio del 95% dei civici, almeno
+  3 km) o se l'indirizzo della sede è cambiato dopo lo scaricamento. Anteprima con le coordinate attuali e la
+  distanza; spuntate all'inizio solo le sedi senza posizione con civico esatto (via esatta o per parole, senza
+  avvisi); le sedi con posizione solo con «Proponi anche…». «Importa» scrive solo `latitudine`/`longitudine`
+  (`scrittura.aggiorna_campi`, `modificato_da`), mai cancellazioni; la diagnosi della mappa le conta subito.
 - **Catasto**: Zornade (`zornade_parcel_search` via MCP, chiave in Archivi → Server MCP): particelle per comune e
   fogli; le nuove si aggiungono alla sede scelta, delle presenti si propone solo la superficie se manca. Le visure
   SISTER (`vendor/visura-api`) restano lo strumento per subalterni, categorie e intestatari (dati personali).

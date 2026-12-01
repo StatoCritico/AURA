@@ -48,6 +48,7 @@ menu utente → Informazioni e licenza, con il link al progetto originale. Compo
 | [Open data ANAC](https://dati.anticorruzione.it/opendata) | CC BY-SA 4.0 | banca dati nazionale dei contratti pubblici |
 | [ISTAT – Elenco dei comuni italiani](https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/) | CC BY 4.0 | comuni (Archivi → Popola da banche dati) |
 | [MEF – Patrimonio della PA](https://www.de.mef.gov.it) | CC BY 4.0 | censimento immobili, proposte di sedi |
+| [ANNCSU – Archivio Nazionale dei Numeri Civici delle Strade Urbane](https://www.anncsu.gov.it/it/consultazione-dellarchivio/open-data/) (Agenzia delle Entrate e ISTAT) | CC BY 4.0 | posizioni delle sedi dai numeri civici (indirizzari regionali, Archivi → Popola da banche dati → Posizioni) |
 | [Zornade](https://zornade.com/terms/) (cartografia catastale AdE) | riuso con attribuzione | particelle del catasto |
 | [EuGEnio](https://github.com/statocritico/eugenio) (Paolo Bianco – Stato Critico, stesso autore) | AGPL-3.0 | mappa del patrimonio: pagina `frontend/src/web/mappa3d` ripresa da «Modelli 3D» (`confini_gl.js` copiato, parti di `ortofoto.js` ed `edificio3d.js`); edifici 3D dagli archivi PMTiles di eugenio.statocritico.it |
 | [Ortofoto RGB AGEA 2022-2024](https://geoportale.agea.gov.it/legal-notes) (Geoportale AGEA) | CC BY 4.0 | ortofoto della mappa, tutta Italia (tessere chieste dal browser) |

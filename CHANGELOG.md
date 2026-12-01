@@ -3,6 +3,15 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
 tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 01/12/2026 – Posizioni delle sedi dall'ANNCSU
+
+- **Archivi → Popola da banche dati → Posizioni (ANNCSU)**: latitudine e longitudine delle sedi già presenti dai
+  numeri civici dell'Archivio nazionale ANNCSU (Agenzia delle Entrate e ISTAT, indirizzari regionali open data,
+  CC BY 4.0). Il worker scarica il file della regione e abbina l'indirizzo di ogni sede (civico esatto, civico
+  vicino, solo via, non trovata); l'anteprima mostra le coordinate proposte, quelle attuali e la distanza, con il
+  filtro per tipo; «Importa» scrive solo le coordinate delle sedi spuntate, poi la mappa le mostra. Nessuna
+  migrazione (tabella `popola_dati` della 0067).
+
 ## 29/11/2026 (sera) – riallineamento ai materiali del piano di sviluppo e installazione su datitec
 
 Allineamento a schema del database, regole delle cartelle e decisioni del piano (D107-D111) aggiornati al 27/11/2026.

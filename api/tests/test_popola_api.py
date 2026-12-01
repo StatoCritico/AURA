@@ -256,6 +256,86 @@ class PopolaApi(unittest.TestCase):
         self.assertEqual(float(self._conta("SELECT superficie_catastale_mq FROM catasto WHERE id = 2")), 1500.0)
         self.assertEqual(self._conta("SELECT COUNT(*) FROM catasto WHERE particella = '1451'"), 1)
 
+    def test_5_posizioni_anncsu(self):
+        from common.archivi import anncsu
+        from common.tests.anncsu_finto import zip_finto
+
+        c = self._client()
+        s = c.get(P, base_url=ENTE).get_json()
+        self.assertTrue(s["predefiniti"]["url_anncsu"].endswith("getds.php?INDIR_{regione}"))
+        self.assertEqual(s["predefiniti"]["province_anncsu"], ["FC", "RA", "RN"])
+        self.assertIn("CC BY 4.0", s["attribuzioni"]["POSIZIONI"])
+        self.assertIn("POSIZIONI", s["tipologie"])
+        # nessuna sede nelle province scelte, regione sconosciuta
+        self.assertEqual(c.post(f"{P}/posizioni/scarica", base_url=ENTE, json={"province": ["BO"]}).status_code, 422)
+        self.assertEqual(c.post(f"{P}/posizioni/scarica", base_url=ENTE, json={"regione": "XXXX"}).status_code, 422)
+        r = c.post(f"{P}/posizioni/scarica", base_url=ENTE, json={"province": ["ra", "FC", "RN"], "regione": "emil"})
+        self.assertEqual(r.status_code, 202, r.get_data(as_text=True))
+        richiesta = r.get_json()["richiesta"]
+        self.assertEqual((richiesta["tipologia"], richiesta["regione"], richiesta["province"]), ("POSIZIONI", "EMIL", ["FC", "RA", "RN"]))
+        self.assertTrue(richiesta["url"].endswith("getds.php?INDIR_EMIL"))
+        # sedi valide con indirizzo e comune, non dismesse (6RAB è dismessa, 5TPR senza indirizzo, 1TTT senza comune)
+        self.assertEqual([x["codice"] for x in richiesta["sedi"]], ["1RAU", "1RAV", "2FBR", "4CCE"])
+        self.assertEqual(richiesta["sedi"][0] | {}, {"id": 8, "codice": "1RAU", "denominazione": "Casa Circondariale",
+                         "indirizzo": "Via Port'Aurea, 57", "comune": "Ravenna", "provincia": "RA", "istat": "039014"})
+        self.assertEqual(c.post(f"{P}/posizioni", base_url=ENTE).status_code, 409)  # niente scaricato
+
+        # quello che fa il worker: abbinamento con l'indirizzario finto (formato reale)
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "a.zip"
+            f.write_bytes(zip_finto())
+            indice = anncsu.leggi_indice(anncsu.righe_file(f))
+        esiti = {str(x["id"]): anncsu.abbina(x, indice) for x in richiesta["sedi"]}
+        esiti["999"] = esiti["8"] | {"id": 999}  # sede che non c'è più
+        self._salva("POSIZIONI", esiti)
+
+        prima = c.get("/api/v1/patrimonio/mappa/sedi", base_url=ENTE).get_json()["diagnosi"]
+        a = c.post(f"{P}/posizioni", base_url=ENTE).get_json()
+        voci = {v["codice"]: v for v in a["voci"]}
+        self.assertEqual(list(voci), ["1RAU", "4CCE", "2FBR"])  # per tipo: esatti, poi vicini; 1RAV ha già la posizione
+        self.assertEqual(a["con_posizione_nascoste"], 1)
+        self.assertEqual(a["conteggi"], {"ESATTO": 2, "VICINO": 1, "VIA": 0, "NON_TROVATA": 0})
+        self.assertEqual({k: v["preselezionata"] for k, v in voci.items()}, {"1RAU": True, "4CCE": True, "2FBR": False})
+        v = voci["1RAU"]
+        self.assertEqual((v["anncsu"], v["tipo_descrizione"], v["lat"], v["lon"], v["lat_attuale"], v["distanza_m"]),
+                         ("VIA PORT'AUREA 57", "civico esatto", 44.414364, 12.192637, None, None))
+        self.assertEqual((voci["2FBR"]["differenza"], voci["2FBR"]["anncsu"]), (-2, "VIA FRATELLI CARDINALI CICOGNANI 74"))
+        self.assertIn("1 sedi non più valide", a["messaggio"])
+        # anche le sedi con la posizione: 1RAV con la distanza fra la posizione attuale e il civico 5
+        a = c.post(f"{P}/posizioni", base_url=ENTE, json={"anche_con_posizione": True}).get_json()
+        v = {x["codice"]: x for x in a["voci"]}["1RAV"]
+        self.assertEqual((v["ha_posizione"], v["preselezionata"], v["lat_attuale"]), (True, False, 44.4067))
+        self.assertEqual(v["distanza_m"], 509)
+        # indirizzo cambiato dopo lo scaricamento: avviso, non spuntata
+        self._db(lambda db: db.execute(text("UPDATE sedi SET indirizzo = 'Via Emilia, 1' WHERE id = 100")))
+        v = {x["codice"]: x for x in c.post(f"{P}/posizioni", base_url=ENTE).get_json()["voci"]}["4CCE"]
+        self.assertIn("indirizzo cambiato", v["avviso"])
+        self.assertFalse(v["preselezionata"])
+
+        # importazione delle spuntate: solo latitudine e longitudine, modificato_da, nessuna riga in più
+        sedi_prima = self._conta("SELECT COUNT(*) FROM sedi")
+        r = c.post(f"{P}/posizioni", base_url=ENTE, json={"conferma": True, "aggiorna": ["8", "50"]}).get_json()
+        self.assertEqual((r["aggiornati"], r["inseriti"]), (2, 0), r)
+        self.assertTrue(r["messaggio"].startswith("Posizione scritta per 2 sedi"), r["messaggio"])
+        self.assertEqual([x["codice"] for x in r["voci"]], ["4CCE"])  # le altre ora hanno la posizione
+        riga = self._db(lambda db: db.execute(text(
+            "SELECT latitudine, longitudine, modificato_da, origine, indirizzo FROM sedi WHERE id = 8")))
+        riga = riga.one()
+        self.assertEqual((float(riga[0]), float(riga[1]), riga[2], riga[3], riga[4]),
+                         (44.414364, 12.192637, "admin", "import", "Via Port'Aurea, 57"))
+        self.assertEqual(float(self._conta("SELECT longitudine FROM sedi WHERE id = 50")), 11.76518)
+        self.assertEqual(self._conta("SELECT COUNT(*) FROM sedi"), sedi_prima)
+        dopo = c.get("/api/v1/patrimonio/mappa/sedi", base_url=ENTE).get_json()["diagnosi"]
+        self.assertEqual(dopo["con_coordinate"], prima["con_coordinate"] + 2)
+        # una sede che ha già la posizione si aggiorna solo se proposta e scelta
+        r = c.post(f"{P}/posizioni", base_url=ENTE, json={"conferma": True, "aggiorna": ["9"]}).get_json()
+        self.assertEqual(r["aggiornati"], 0)
+        r = c.post(f"{P}/posizioni", base_url=ENTE, json={"conferma": True, "aggiorna": ["9"], "anche_con_posizione": True}).get_json()
+        self.assertEqual(r["aggiornati"], 1)
+        self.assertEqual(float(self._conta("SELECT latitudine FROM sedi WHERE id = 9")), 44.410063)
+        tipi = self._db(lambda db: db.scalars(select(LavoroArchivi.tipo)))
+        self.assertIn("POPOLA_IMPORTA", list(tipi))
+
     async def _aggiungi(self, db, righe):
         from common.archivi.modelli import DatoPopola
 

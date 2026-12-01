@@ -8,7 +8,9 @@
 - POPOLA_SCARICA: «Popola da banche dati» (common/archivi/popola.py): scarica dalla fonte della
   tipologia e salva le righe in popola_dati, da confrontare poi con NocoBase (anteprima nell'API):
   COMUNI dall'elenco ISTAT, CATASTO dalle particelle di Zornade (server MCP configurato in Archivi),
-  ANAC (contratti e operatori) dai file mensili dei CIG e dagli aggiudicatari della BDNCP.
+  ANAC (contratti e operatori) dai file mensili dei CIG e dagli aggiudicatari della BDNCP,
+  POSIZIONI dall'indirizzario regionale dell'ANNCSU (common/archivi/anncsu.py): abbina le sedi della
+  richiesta (preparate dall'API, il worker non legge NocoBase) ai civici e salva una riga per sede.
 
 Un lavoro può durare più del consumer_timeout di RabbitMQ (30 minuti): il messaggio si conferma
 subito dopo la presa in carico e il lavoro prosegue in un task; lo stato resta nel database.
@@ -28,7 +30,7 @@ import httpx
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from common.archivi import anac, istat, mef, popola, zornade
+from common.archivi import anac, anncsu, istat, mef, popola, zornade
 from common.archivi.modelli import FonteAggiornamento, LavoroArchivi, ServerMcp, TipoFonte, TipoLavoroArchivi
 from common.patrimonio import import_mef
 
@@ -198,6 +200,8 @@ class LavoriArchivi:
                 return await self._popola_comuni(http, lavoro_id, ente_id, richiesta)
             if tipologia == popola.CATASTO:
                 return await self._popola_catasto(http, lavoro_id, ente_id, richiesta)
+            if tipologia == popola.POSIZIONI:
+                return await self._popola_posizioni(http, lavoro_id, ente_id, richiesta)
             if tipologia in ("ANAC", popola.CONTRATTI, popola.OPERATORI):
                 return await self._popola_anac(http, lavoro_id, ente_id, richiesta)
             return "ERRORE", {"messaggio": f"Tipologia sconosciuta: {tipologia}"}
@@ -254,3 +258,26 @@ class LavoriArchivi:
             await db.commit()
         return "OK", {"messaggio": f"{n} CIG del {anno} della stazione appaltante {cf} e {m} aggiudicatari "
                                    f"({len(letti)} file letti)", "righe": n, "operatori": m, "anno": anno}
+
+    async def _popola_posizioni(self, http, lavoro_id: str, ente_id: str, richiesta: dict) -> tuple[str, dict]:
+        sedi = richiesta.get("sedi") or []
+        if not sedi:
+            return "ERRORE", {"messaggio": "Nessuna sede da abbinare nella richiesta"}
+        url = anncsu.url_regione(richiesta.get("url"), richiesta.get("regione"))
+        esiti, indice = await anncsu.scarica_e_abbina(http, url, sedi, lambda t: self._avanzamento(lavoro_id, t),
+                                                      cartella=os.environ.get("ARCHIVI_TMP") or None)  # fmt: skip
+        conta = anncsu.riepilogo(esiti.values())
+        fonte = f"ANNCSU {indice.file or url}"
+        async with self.sessionmaker() as db:
+            n = await popola.salva(db, ente_id, popola.POSIZIONI, esiti, fonte, lavoro_id)
+            lavoro = await db.get(LavoroArchivi, lavoro_id)
+            if lavoro is not None:  # l'elenco delle sedi non serve più: resta il numero
+                lavoro.richiesta = {k: v for k, v in (lavoro.richiesta or {}).items() if k != "sedi"} | {"sedi": len(sedi)}
+            await db.commit()
+        comuni = len({s.get("istat") for s in sedi if s.get("istat")})
+        return "OK", {
+            "messaggio": f"{n} sedi abbinate all'indirizzario ANNCSU ({indice.file}): {conta[anncsu.ESATTO]} con il civico "
+                         f"esatto, {conta[anncsu.VICINO]} con un civico vicino, {conta[anncsu.VIA]} solo con la via, "
+                         f"{conta[anncsu.NON_TROVATA]} non trovate; {indice.civici} civici letti di {comuni} comuni",
+            "righe": n, "conteggi": conta, "civici": indice.civici, "file": indice.file,
+        }  # fmt: skip
