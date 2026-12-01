@@ -90,6 +90,13 @@ class Mappa(unittest.TestCase):
         for f in ("index.html", "aura_mappa.js", "confini_gl.js", "lib/maplibre-gl/maplibre-gl.js",
                   "lib/maplibre-gl/LICENSE.txt", "lib/pmtiles/pmtiles.js", "lib/pmtiles/LICENSE", "dati/mappa/08.json"):  # fmt: skip
             self.assertTrue((web / f).is_file(), f)
+        # confini di EuGEnio (confini_gl.js): Italia e tutte le regioni, letti con percorsi relativi alla pagina
+        for cod in ["italia"] + [f"{i:02d}" for i in range(1, 21)]:
+            self.assertTrue((web / "dati" / "mappa" / f"{cod}.json").is_file(), cod)
+        codice = (web / "aura_mappa.js").read_text()
+        self.assertIn("scrollZoom: true, dragPan: true", codice)  # rotella e trascinamento
+        self.assertNotIn("pitchWithRotate: false", codice)  # in 3D Ctrl/tasto destro inclinano anche
+        self.assertIn('m.moveLayer("sedi")', codice)  # sedi sopra i confini
         indice = (web / "index.html").read_text()
         self.assertNotIn("<script>", indice)  # solo script in file (script-src 'self')
         self.assertNotIn("https://", indice.split("-->", 1)[1])
