@@ -89,8 +89,12 @@ void main() {
   testWidgets('livelli predefiniti, configurazione e sedi mandate alla mappa', (tester) async {
     final vista = await apri(tester);
     expect(find.byKey(const ValueKey('vista-mappa')), findsOneWidget);
+    // nessun widget Flutter sopra la mappa: rotella e trascinamento arrivano all'iframe
+    expect(find.byKey(const ValueKey('vista-mappa')).hitTestable(), findsOneWidget);
     expect(acceso(tester, 'ortofoto'), isTrue);
     expect(acceso(tester, 'mappa'), isFalse);
+    expect(acceso(tester, 'confini'), isTrue);
+    expect(find.text('Confini amministrativi'), findsOneWidget);
     expect(acceso(tester, 'edificio'), isTrue);
     expect(acceso(tester, 'terreno'), isTrue);
     expect(acceso(tester, 'raggruppamento'), isTrue);
@@ -116,6 +120,12 @@ void main() {
     expect(find.text('2 sedi sulla mappa'), findsOneWidget);
 
     // livelli: ogni cambio va alla mappa
+    await tester.tap(find.byKey(const ValueKey('livello-confini')));
+    await tester.pumpAndSettle();
+    expect((vista.ultimo('livelli')!['livelli'] as Map)['confini'], isFalse);
+    await tester.tap(find.byKey(const ValueKey('livello-confini')));
+    await tester.pumpAndSettle();
+    expect((vista.ultimo('livelli')!['livelli'] as Map)['confini'], isTrue);
     await tester.tap(find.byKey(const ValueKey('livello-dismesse')));
     await tester.pumpAndSettle();
     expect((vista.ultimo('livelli')!['livelli'] as Map)['dismesse'], isTrue);

@@ -139,7 +139,11 @@
     const origine = (u) => { try { return new URL(u, location.href).origin; } catch { return location.origin; } };
     const m = new ml.Map({
       container: "mappa", bounds: b, fitBoundsOptions: { padding: 16 }, maxZoom: 20, minZoom: 4.5, maxPitch: 80,
-      attributionControl: false, style: stile(), dragRotate: false, pitchWithRotate: false,
+      attributionControl: false, style: stile(),
+      // (02/12/2026) comandi espliciti: rotella = zoom attorno al puntatore, trascinamento = spostamento, doppio clic e
+      // tastiera; la rotazione (tasto destro o Ctrl + trascinamento, che inclina anche, come in EuGEnio) solo in 3D.
+      // Prima l'opzione pitchWithRotate spenta toglieva l'inclinazione anche nella vista 3D.
+      scrollZoom: true, dragPan: true, doubleClickZoom: true, keyboard: true, boxZoom: false, dragRotate: false,
       // tessere del proxy di AURA su un'altra origine (sviluppo): con il cookie di sessione
       transformRequest: (url) => (stato.tessere && url.startsWith(stato.tessere) && origine(stato.tessere) !== location.origin
         ? { url, credentials: "include" } : { url }),
@@ -155,7 +159,12 @@
       m.addLayer({ id: "sedi", type: "symbol", source: "sedi", layout: {
         "icon-image": icona, "icon-size": ["interpolate", ["linear"], ["zoom"], 8, 0.5, 17, 1],
         "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-sort-key": ["get", "ordine"] } });
-      if (C) { try { await C.aggiungi(m, { clic: false, prima: "sedi" }); } catch { /* confini non disponibili */ } }
+      if (C) {
+        try { await C.aggiungi(m, { clic: false, prima: "sedi" }); stato.confini = true; } catch { /* confini non disponibili */ }
+      }
+      // confini_gl.js li alza sopra a tutto (C.alza): le sedi tornano sopra i confini
+      m.moveLayer("sedi");
+      livelli({});
       filtri();
       stato.pronta = true;
       stato.coda.splice(0).forEach(esegui);
@@ -181,10 +190,35 @@
       const f = e.features && e.features[0];
       if (f) invia({ tipo: "sede", id: Number(f.properties.id) });
     });
+    // la mappa prende il fuoco quando il puntatore ci entra o la si tocca: tastiera (+, −, frecce) senza un clic in più
+    const fuoco = () => { if (document.activeElement !== m.getCanvas()) m.getCanvas().focus({ preventScroll: true }); };
+    m.getCanvas().addEventListener("pointerdown", fuoco);
+    m.getContainer().addEventListener("mouseenter", fuoco);
     m.on("moveend", () => { inviaStato(); aggiornaAvviso(); aggiornaAttribuzione(); if (stato.modo === "3d") edifici3d(); });
     m.on("error", (e) => erroreTessera(e));
     document.addEventListener("keydown", tastiera3d);
     comandi3d(m);
+  }
+
+  // ------------------------------------------------------------------ confini amministrativi (confini_gl.js di EuGEnio)
+  // Stesso disegno di EuGEnio, via via più sottili: regioni con l'alone (1,2 → 2,6 px), province da zoom 7 (0,8 → 1,8 px),
+  // comuni tratteggiati da zoom 9 (0,5 → 1,2 px). Colori: EuGEnio usa --inchiostro, chiaro nel suo tema scuro; sopra
+  // l'ortofoto le linee chiare con l'alone scuro si leggono (con l'inchiostro scuro del tema chiaro sparivano sulla foto),
+  // sopra la sola mappa OpenStreetMap linee scure con l'alone chiaro.
+  const STRATI_CONFINI = ["confini-comuni", "confini-comune-scelto", "confini-province", "confini-regioni-alone", "confini-regioni", "confini-regione-scelta"];
+  function coloriConfini() {
+    const m = stato.mappa;
+    if (!m || !m.getLayer("confini-regioni")) return;
+    const foto = stato.livelli.ortofoto !== false;
+    const linea = foto ? "#ffffff" : "#1c1820", alone = foto ? "#1c1820" : "#ffffff";
+    const imposta = (id, k, v) => { if (m.getLayer(id)) m.setPaintProperty(id, k, v); };
+    imposta("confini-regioni", "line-color", linea);
+    imposta("confini-regioni-alone", "line-color", alone);
+    imposta("confini-regioni-alone", "line-opacity", foto ? 0.55 : 0.8);
+    imposta("confini-province", "line-color", linea);
+    imposta("confini-province", "line-opacity", foto ? 0.85 : 0.7);
+    imposta("confini-comuni", "line-color", linea);
+    imposta("confini-comuni", "line-opacity", foto ? 0.7 : 0.55);
   }
 
   // ------------------------------------------------------------------ sedi e livelli
@@ -221,6 +255,8 @@
     for (const anno of anniOrtofoto()) vedi(idOrtofoto(anno), stato.livelli.ortofoto);
     vedi("catasto", stato.livelli.catasto);
     vedi("fabbricati", stato.livelli.fabbricati);
+    for (const id of STRATI_CONFINI) vedi(id, stato.livelli.confini !== false);
+    coloriConfini();
     filtri();
     aggiornaAvviso();
     aggiornaAttribuzione();

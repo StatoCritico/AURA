@@ -19,7 +19,11 @@ import 'vista_mappa.dart';
 /// - Sedi con le convenzioni grafiche di EuGEnio: edifici cerchi azzurri (ad anello dallo zoom
 ///   [zoomDettaglio]), terreni rombi verdi, raggruppamenti quadrati viola, dismesse in grigio
 ///   (spente); particelle e contorni dei fabbricati del catasto (AdE) dallo zoom [zoomDettaglio],
-///   spenti. Predefiniti in [livelliPredefiniti].
+///   spenti; confini di regioni, province e comuni (ISTAT, come in EuGEnio), accesi.
+///   Predefiniti in [livelliPredefiniti].
+/// - Rotella = zoom, trascinamento = spostamento (in 3D tasto destro o Ctrl + trascinamento ruota e
+///   inclina): li gestisce MapLibre dentro l'iframe; nessun widget Flutter sta sopra la mappa (il
+///   pannello dei livelli è a fianco), così gli eventi arrivano all'iframe.
 /// - Apertura sulle tre province romagnole ([riquadroRomagna]); filtro per ambito; 2D / 3D come in
 ///   EuGEnio (edifici estrusi dagli archivi di EuGEnio dove ci sono); clic su una sede → scheda
 ///   sintetica con la freccia verso la sede.
@@ -44,6 +48,7 @@ class MappaPatrimonio extends StatefulWidget {
   static const livelliPredefiniti = {
     'mappa': false,
     'ortofoto': true,
+    'confini': true,
     'edificio': true,
     'terreno': true,
     'raggruppamento': true,
@@ -281,6 +286,8 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
               if (_fonte('ortofoto') != null)
                 _casella('ortofoto', 'Ortofoto AGEA', nota: 'tutta Italia, voli 2022-2024 (20 cm)'),
               if (_fonte('mappa') != null) _casella('mappa', 'Mappa (OpenStreetMap)', nota: 'sotto l\'ortofoto'),
+              _casella('confini', 'Confini amministrativi',
+                  nota: 'regioni; province da zoom 7; comuni da zoom 9 (ISTAT)'),
               _titoletto('Sedi'),
               for (final t in tipi)
                 _casella(t, '${_etichette[t]} (${_conta((s) => _tipo(s) == t && !_dismessa(s))})',
