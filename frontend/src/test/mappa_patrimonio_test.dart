@@ -203,20 +203,25 @@ void main() {
     expect(inviate['inquadra'], isTrue);
   });
 
-  testWidgets('nomi e codici delle sedi: da nessuno a territorio, prima di 2D/3D', (tester) async {
+  testWidgets('nomi e codici delle sedi: da nessuno a territorio, sulla riga dei comandi', (tester) async {
     final vista = await apri(tester);
     expect(MappaPatrimonio.livelliEtichette, ['Nessuno', 'Ospedali', 'Distretto', 'Territorio (tutti)']);
     final nomi = find.byKey(const ValueKey('scelta-nomi')), codici = find.byKey(const ValueKey('scelta-codici'));
     expect(find.descendant(of: nomi, matching: find.text('Ospedali')), findsOneWidget);
     expect(find.descendant(of: codici, matching: find.text('Distretto')), findsOneWidget);
-    // le due scelte stanno prima del 2D/3D (in ordine di lettura: la barra può andare a capo)
     bool prima(Finder a, Finder b) {
       final pa = tester.getTopLeft(a), pb = tester.getTopLeft(b);
       return pa.dy < pb.dy - 1 || ((pa.dy - pb.dy).abs() <= 1 && pa.dx < pb.dx);
     }
 
+    // una riga: pulsanti, 2D/3D, conteggio, poi le tre caselle filtro a larghezza fissa
+    final ambito = find.byKey(const ValueKey('scelta-ambito'));
+    expect(prima(find.byKey(const ValueKey('modo-mappa')), ambito), isTrue);
+    expect(prima(ambito, nomi), isTrue);
     expect(prima(nomi, codici), isTrue);
-    expect(prima(codici, find.byKey(const ValueKey('modo-mappa'))), isTrue);
+    expect(tester.getSize(ambito).width, MappaPatrimonio.larghezzaAmbito);
+    expect(tester.getSize(nomi).width, MappaPatrimonio.larghezzaEtichette);
+    expect(tester.getSize(codici).width, MappaPatrimonio.larghezzaEtichette);
     await tester.tap(nomi);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Territorio (tutti)').last);

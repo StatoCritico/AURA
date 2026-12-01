@@ -8,12 +8,14 @@ tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di 
 - **Categorie delle sedi** sulla mappa (`sedi.categoria`): ospedali più grandi del 25% e più chiari, distretto come
   sono, territorio (con supporto, terreni e sedi senza categoria) più piccoli del 25% e più scuri; legenda nel
   pannello dei livelli.
-- **Nomi e codici delle sedi**: prima di 2D/3D due scelte, «Nomi delle sedi» (predefinito Ospedali) e «Codici delle
+- **Riga dei comandi unica**: Romagna, Inquadra le sedi, 2D/3D, numero delle sedi, poi le tre caselle filtro a
+  larghezza fissa (Ambito, Nomi delle sedi, Codici delle sedi): più spazio per la mappa.
+- **Nomi e codici delle sedi**: due scelte, «Nomi delle sedi» (predefinito Ospedali) e «Codici delle
   sedi» (predefinito Distretto), da Nessuno a Ospedali, Distretto, Territorio (tutti). Caratteri Noto Sans serviti
   dalla pagina della mappa (`web/mappa3d/glyphs`, SIL OFL 1.1).
 - **Nomi dei comuni**: nuovo livello acceso; da lontano i comuni sopra i 10.000 abitanti, dallo zoom 11 tutti
   (`web/mappa3d/dati/comuni_nomi.json`, generato da `deploy/manutenzione/genera_nomi_comuni.py`).
-- **Contorni delle sedi** dallo zoom 15 con un retino del colore della sede: particelle catastali dal WFS INSPIRE
+- **Contorni delle sedi** dallo zoom 15 con un retino del colore della sede (velatura uniforme semitrasparente): particelle catastali dal WFS INSPIRE
   dell'Agenzia delle Entrate (`GET /api/v1/patrimonio/mappa/contorni`, `common/patrimonio/contorni.py`; risultato
   conservato per sede nella cartella dell'archivio) e, per gli edifici dove EuGEnio ha gli archivi DBTR, i corpi di
   fabbrica delle stesse particelle (la particella resta tratteggiata). Clic sul retino: scheda della sede. Nuova

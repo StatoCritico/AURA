@@ -128,7 +128,8 @@ postMessage; la mappa rimanda lo stato (zoom, modo, avvisi sulle tessere) e il c
   (`/mappa/tessere/<fonte>/<z>/<x>/<y>.png?anno=`), poi chiede `/mappa/prova-tessere` e lo scrive.
   Il catasto (WMS AdE, né CORS né EPSG:3857) passa sempre dal proxy.
 - Categorie (01/12/2026, `sedi.categoria`): ospedali +25% e più chiari, distretto come sono,
-  territorio (con supporto, terreni e senza categoria) −25% e più scuri; prima di 2D/3D due scelte
+  territorio (con supporto, terreni e senza categoria) −25% e più scuri; sulla riga dei comandi (dopo
+  pulsanti, 2D/3D e conteggio, a larghezza fissa come la casella Ambito) due scelte
   per scrivere sulla mappa i **nomi interi** (predefinito: ospedali) e i **codici** NXXX (predefinito:
   fino al distretto) delle sedi: nessuno / ospedali / distretto / territorio (tutte). Glifi Noto Sans
   serviti dalla pagina (`web/mappa3d/glyphs`, SIL OFL).
@@ -136,7 +137,7 @@ postMessage; la mappa rimanda lo stato (zoom, modo, avvisi sulle tessere) e il c
   abitanti ISTAT 2011; `deploy/manutenzione/genera_nomi_comuni.py`): da zoom 7 quelli sopra i 10.000
   abitanti, da zoom 11 tutti.
 - Contorni delle sedi (01/12/2026, da zoom 15, livello «Contorni delle sedi»): retino del colore
-  della sede. Le particelle vengono dal **WFS INSPIRE dell'AdE** (`common/patrimonio/contorni.py`,
+  della sede, velatura uniforme semitrasparente (opacità 0,35, niente righe). Le particelle vengono dal **WFS INSPIRE dell'AdE** (`common/patrimonio/contorni.py`,
   `GET /mappa/contorni`; solo riquadro, niente filtri, 5-20 s a richiesta, risultato conservato per
   sede e ricalcolato se cambiano punto o particelle): quelle della tabella `catasto` entro 250 m dal
   punto, altrimenti quella che contiene il punto. Per gli **edifici** dentro un archivio 3D di

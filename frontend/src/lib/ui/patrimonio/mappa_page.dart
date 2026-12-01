@@ -58,6 +58,10 @@ class MappaPatrimonio extends StatefulWidget {
   /// distretto comprende gli ospedali, territorio tutte le sedi).
   static const livelliEtichette = ['Nessuno', 'Ospedali', 'Distretto', 'Territorio (tutti)'];
   static const nomiPredefiniti = 1;
+
+  /// Larghezze fisse delle caselle filtro sulla riga dei comandi.
+  static const larghezzaAmbito = 200.0;
+  static const larghezzaEtichette = 170.0;
   static const codiciPredefiniti = 2;
 
   /// Livelli accesi all'apertura.
@@ -403,7 +407,7 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
   /// Territorio). PointerInterceptor: l'elenco si apre sopra l'iframe della mappa.
   Widget _sceltaEtichette(String chiave, String titolo, String aiuto, int valore, ValueChanged<int> cambia) {
     final voci = MappaPatrimonio.livelliEtichette;
-    return PopupMenuButton<int>(
+    return _filtro(MappaPatrimonio.larghezzaEtichette, PopupMenuButton<int>(
       key: ValueKey(chiave),
       tooltip: aiuto,
       position: PopupMenuPosition.under,
@@ -418,22 +422,30 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
           ),
       ],
       child: InputDecorator(
-        decoration: InputDecoration(labelText: titolo, isDense: true, border: const OutlineInputBorder()),
-        child: SizedBox(
-          width: 140,
-          child: Row(children: [
-            Expanded(child: Text(voci[valore], overflow: TextOverflow.ellipsis)),
-            const Icon(Icons.arrow_drop_down),
-          ]),
-        ),
+        decoration: _decorazione(titolo),
+        child: Row(children: [
+          Expanded(child: Text(voci[valore], overflow: TextOverflow.ellipsis)),
+          const Icon(Icons.arrow_drop_down),
+        ]),
       ),
-    );
+    ));
   }
+
+  /// Casella filtro a larghezza fissa sulla riga dei comandi (senza: in alcuni temi si allarga a
+  /// tutta la riga e la mappa perde spazio, 1/12/2026).
+  static Widget _filtro(double larghezza, Widget figlio) => SizedBox(width: larghezza, child: figlio);
+
+  static InputDecoration _decorazione(String titolo) => InputDecoration(
+        labelText: titolo,
+        isDense: true,
+        border: const OutlineInputBorder(),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      );
 
   Widget _sceltaAmbito() {
     final scelto = _ambiti.where((a) => '${a.id}' == _ambito).firstOrNull;
     // PointerInterceptor: l'elenco si apre sopra l'iframe della mappa, che altrimenti riceverebbe i clic
-    return PopupMenuButton<String>(
+    return _filtro(MappaPatrimonio.larghezzaAmbito, PopupMenuButton<String>(
       key: const ValueKey('scelta-ambito'),
       tooltip: 'Filtra per ambito',
       position: PopupMenuPosition.under,
@@ -451,16 +463,13 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
           ),
       ],
       child: InputDecorator(
-        decoration: const InputDecoration(labelText: 'Ambito', isDense: true, border: OutlineInputBorder()),
-        child: SizedBox(
-          width: 200,
-          child: Row(children: [
-            Expanded(child: Text(scelto?.etichetta ?? 'Tutti', overflow: TextOverflow.ellipsis)),
-            const Icon(Icons.arrow_drop_down),
-          ]),
-        ),
+        decoration: _decorazione('Ambito'),
+        child: Row(children: [
+          Expanded(child: Text(scelto?.etichetta ?? 'Tutti', overflow: TextOverflow.ellipsis)),
+          const Icon(Icons.arrow_drop_down),
+        ]),
       ),
-    );
+    ));
   }
 
   @override
@@ -478,8 +487,9 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
     final visibili = _visibili;
     final conCoordinate = (_diagnosi?['con_coordinate'] as num?)?.toInt() ?? _sedi.length;
     final messaggio = _diagnosi?['messaggio'] as String?;
+    // una sola riga (va a capo solo su schermi stretti): pulsanti, 2D/3D, conteggio, poi le tre
+    // caselle filtro a larghezza fissa (1/12/2026: più spazio per la mappa)
     final strumenti = Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-      _sceltaAmbito(),
       OutlinedButton.icon(
         onPressed: () => _vista.invia({'tipo': 'romagna'}),
         icon: const Icon(Icons.map_outlined),
@@ -490,10 +500,6 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
         icon: const Icon(Icons.center_focus_strong),
         label: const Text('Inquadra le sedi'),
       ),
-      _sceltaEtichette('scelta-nomi', 'Nomi delle sedi',
-          'Nomi interi delle sedi sulla mappa fino a questa categoria', _nomi, (v) => _cambiaEtichette(nomi: v)),
-      _sceltaEtichette('scelta-codici', 'Codici delle sedi',
-          'Codici di 4 caratteri delle sedi sulla mappa fino a questa categoria', _codici, (v) => _cambiaEtichette(codici: v)),
       SegmentedButton<String>(
         key: const ValueKey('modo-mappa'),
         segments: const [
@@ -505,6 +511,11 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
         onSelectionChanged: (s) => _cambiaModo(s.first),
       ),
       Text('${visibili.length} sedi sulla mappa', style: tema.textTheme.bodySmall),
+      _sceltaAmbito(),
+      _sceltaEtichette('scelta-nomi', 'Nomi delle sedi',
+          'Nomi interi delle sedi sulla mappa fino a questa categoria', _nomi, (v) => _cambiaEtichette(nomi: v)),
+      _sceltaEtichette('scelta-codici', 'Codici delle sedi',
+          'Codici di 4 caratteri delle sedi sulla mappa fino a questa categoria', _codici, (v) => _cambiaEtichette(codici: v)),
     ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(padding: const EdgeInsets.fromLTRB(12, 12, 12, 4), child: strumenti),
@@ -544,7 +555,8 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
   }
 }
 
-/// Retino dei contorni nella legenda (righe diagonali, come retino() di aura_mappa.js).
+/// Retino dei contorni nella legenda: velatura uniforme semitrasparente del colore della sede con
+/// il bordo (come OPACITA_RETINO di aura_mappa.js).
 class _Retino extends CustomPainter {
   _Retino(this.colore);
   final Color colore;
@@ -554,12 +566,8 @@ class _Retino extends CustomPainter {
     final r = Offset.zero & size;
     canvas.save();
     canvas.clipRect(r);
-    final p = Paint()
-      ..color = colore
-      ..strokeWidth = 1.4;
-    for (var k = -size.width; k <= size.width; k += 4.5) {
-      canvas.drawLine(Offset(k, size.height), Offset(k + size.height, 0), p);
-    }
+    final p = Paint()..color = colore.withValues(alpha: 0.35);
+    canvas.drawRect(r, p);
     canvas.restore();
     canvas.drawRect(r.deflate(0.75), Paint()
       ..color = colore

@@ -22,7 +22,8 @@
 //    territorio = tutte), con le glifi Noto Sans in glyphs/ (SIL OFL 1.1, da protomaps/basemaps-assets);
 //  - nomi dei comuni (dati/comuni_nomi.json, deploy/manutenzione/genera_nomi_comuni.py): da lontano quelli sopra i
 //    10.000 abitanti, dallo zoom ZOOM_COMUNI_TUTTI tutti;
-//  - contorni delle sedi da vicino (dallo zoom ZOOM_CONTORNI) con un retino del colore della sede: particelle catastali
+//  - contorni delle sedi da vicino (dallo zoom ZOOM_CONTORNI) con un retino del colore della sede (velatura uniforme
+//    semitrasparente, OPACITA_RETINO): particelle catastali
 //    (WFS AdE, dal server: GET /mappa/contorni) e, per gli edifici dove EuGEnio ha gli archivi 3D (DBTR), i corpi di
 //    fabbrica di quelle particelle (foglio e numero dei corpi); senza archivio il retino copre la particella.
 //
@@ -50,6 +51,7 @@
   // viste come in mappa3d.js / edificio3d.js di EuGEnio
   const VISTE = { alto: { pitch: 0, bearing: 0 }, "3d": { pitch: 55, bearing: -20 }, iso: { pitch: 60, bearing: -45 } };
   const ZOOM_3D = 15;                        // da qui gli edifici 3D (i PMTiles dei corpi partono dallo zoom 13)
+  const OPACITA_RETINO = 0.35;               // velatura uniforme del colore della sede sui contorni (1/12/2026: niente righe)
   const ZOOM_CONTORNI = 15;                  // da qui i contorni delle sedi (a 15 un ospedale è largo qualche centinaio di px)
   const ZOOM_COMUNI = 7, ZOOM_COMUNI_TUTTI = 11, SOGLIA_COMUNI = 10000;
   // categorie (sedi.categoria) → livello delle etichette, scala del simbolo e schiarita (+) o scurita (−) del colore
@@ -124,16 +126,7 @@
           if (forma === "cerchio") m.addImage(`${nome}-vicino`, simbolo("anello", col), { pixelRatio: PR });
         }
       }
-      m.addImage(`retino-${tipo}`, retino(colore), { pixelRatio: PR });
     }
-  }
-  // retino dei contorni: righe diagonali del colore della sede su fondo trasparente (si ripete senza giunture)
-  function retino(colore) {
-    const n = 12 * PR, c = document.createElement("canvas"); c.width = n; c.height = n;
-    const g = c.getContext("2d");
-    g.strokeStyle = colore; g.lineWidth = 1.6 * PR; g.globalAlpha = 0.85;
-    for (const k of [-n, 0, n]) { g.beginPath(); g.moveTo(k, n); g.lineTo(k + n, 0); g.stroke(); }
-    return g.getImageData(0, 0, n, n);
   }
   const tipoDi = (s) => (STILI[String(s.tipo || "").toLowerCase()] ? String(s.tipo).toLowerCase() : "altro");
   const dismessa = (s) => s.dismessa === true || s.dismesso === true;
@@ -208,8 +201,8 @@
       const colore = ["match", ["get", "tipo"], ...Object.entries(STILI).flatMap(([t, [, c]]) => [t, c]), GRIGIO];
       m.addLayer({ id: "contorni-retino", type: "fill", source: "contorni", minzoom: ZOOM_CONTORNI - 0.5,
         filter: ["==", ["get", "retino"], true],
-        paint: { "fill-pattern": ["concat", "retino-", ["get", "tipo"]],
-          "fill-opacity": ["interpolate", ["linear"], ["zoom"], ZOOM_CONTORNI - 0.5, 0, ZOOM_CONTORNI, 0.9] } });
+        paint: { "fill-color": colore, "fill-antialias": false,
+          "fill-opacity": ["interpolate", ["linear"], ["zoom"], ZOOM_CONTORNI - 0.5, 0, ZOOM_CONTORNI, OPACITA_RETINO] } });
       // bordo pieno dove c'è il retino; tratteggiato per la particella di un edificio di cui si vedono i corpi
       const bordo = (id, retino, extra) => m.addLayer({ id, type: "line", source: "contorni", minzoom: ZOOM_CONTORNI - 0.5,
         filter: ["==", ["get", "retino"], retino],
@@ -509,7 +502,8 @@
     const src = sorgenteCorpi(k), colore = STILI.edificio[1];
     const base = { source: src, "source-layer": "corpi", minzoom: ZOOM_CONTORNI - 0.5, filter: ["==", ["get", "id"], ""] };
     m.addLayer({ id: `corpi-retino-${k}`, type: "fill", ...base,
-      paint: { "fill-pattern": "retino-edificio", "fill-opacity": ["interpolate", ["linear"], ["zoom"], ZOOM_CONTORNI - 0.5, 0, ZOOM_CONTORNI, 0.9] } }, "contorni-lotto");
+      paint: { "fill-color": colore, "fill-antialias": false,
+        "fill-opacity": ["interpolate", ["linear"], ["zoom"], ZOOM_CONTORNI - 0.5, 0, ZOOM_CONTORNI, OPACITA_RETINO] } }, "contorni-lotto");
     m.addLayer({ id: `corpi-bordo-${k}`, type: "line", ...base,
       paint: { "line-color": colore, "line-width": ["interpolate", ["linear"], ["zoom"], ZOOM_CONTORNI, 1.5, 19, 3] } }, "contorni-lotto");
   }
