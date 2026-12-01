@@ -14,7 +14,8 @@ import 'package:provider/provider.dart';
 /// Mappa del Patrimonio: la pagina tiene comandi e livelli e parla con la mappa web (web/mappa3d,
 /// MapLibre ripresa da EuGEnio) con messaggi. Livelli predefiniti (ortofoto AGEA accesa; dismesse,
 /// particelle e contorni spenti, questi ultimi solo da zoom 16), apertura sulle tre province
-/// romagnole, filtro per ambito, 2D/3D, clic su una sede → scheda, riepilogo delle coordinate.
+/// romagnole, filtro per ambito, 2D/3D, clic su una sede → scheda, riepilogo delle coordinate;
+/// categorie (legenda), nomi e codici delle sedi fino a un livello, nomi dei comuni, contorni.
 void main() {
   late List<String> chiamate;
 
@@ -30,8 +31,9 @@ void main() {
       'zoom_max': 19, 'sovrapposta': true},
   ];
   final sedi = [
-    {'id': 1, 'codice': '1RAV', 'denominazione': 'Ospedale', 'lat': 44.4067, 'lon': 12.1862, 'tipo': 'edificio', 'dismessa': false},
-    {'id': 2, 'codice': '4TER', 'denominazione': 'Terreno', 'lat': 44.14, 'lon': 12.24, 'tipo': 'terreno', 'dismessa': false},
+    {'id': 1, 'codice': '1RAV', 'denominazione': 'Ospedale', 'lat': 44.4067, 'lon': 12.1862, 'tipo': 'edificio', 'dismessa': false,
+      'categoria': 'ospedale'},
+    {'id': 2, 'codice': '4TER', 'denominazione': 'Terreno', 'lat': 44.14, 'lon': 12.24, 'tipo': 'terreno', 'dismessa': false, 'categoria': 'terreno'},
     {'id': 3, 'codice': '6VEC', 'denominazione': 'Vecchia sede', 'lat': 44.06, 'lon': 12.57, 'tipo': 'edificio', 'dismessa': true},
   ];
   final romagna = [
@@ -113,6 +115,14 @@ void main() {
     expect(conf['tessere'], endsWith('/api/v1/patrimonio/mappa/tessere'));
     expect(conf['prova'], endsWith('/api/v1/patrimonio/mappa/prova-tessere'));
     expect(conf['livelli'], MappaPatrimonio.livelliPredefiniti);
+    expect(conf['contorni'], endsWith('/api/v1/patrimonio/mappa/contorni'));
+    expect(conf['etichette'], {'nomi': 1, 'codici': 2}); // nomi degli ospedali, codici fino al distretto
+    expect(acceso(tester, 'comuni'), isTrue);
+    expect(acceso(tester, 'contorni'), isTrue);
+    expect(find.textContaining('visibile da zoom 15'), findsOneWidget);
+    expect(find.text('Ospedali: più grandi e più chiari (1)'), findsOneWidget);
+    expect(find.text('Distretto (0)'), findsOneWidget);
+    expect(find.textContaining('più piccoli e più scuri (1)'), findsOneWidget); // terreno (la dismessa non conta)
     final ortofoto = ((conf['config'] as Map)['fonti'] as List).cast<Map>().firstWhere((f) => f['id'] == 'ortofoto');
     expect((ortofoto['diretta'] as Map)['url'], contains('geoportale.agea.gov.it'));
     final inviate = vista.ultimo('sedi')!;
@@ -193,6 +203,36 @@ void main() {
     expect(inviate['inquadra'], isTrue);
   });
 
+  testWidgets('nomi e codici delle sedi: da nessuno a territorio, prima di 2D/3D', (tester) async {
+    final vista = await apri(tester);
+    expect(MappaPatrimonio.livelliEtichette, ['Nessuno', 'Ospedali', 'Distretto', 'Territorio (tutti)']);
+    final nomi = find.byKey(const ValueKey('scelta-nomi')), codici = find.byKey(const ValueKey('scelta-codici'));
+    expect(find.descendant(of: nomi, matching: find.text('Ospedali')), findsOneWidget);
+    expect(find.descendant(of: codici, matching: find.text('Distretto')), findsOneWidget);
+    // le due scelte stanno prima del 2D/3D (in ordine di lettura: la barra può andare a capo)
+    bool prima(Finder a, Finder b) {
+      final pa = tester.getTopLeft(a), pb = tester.getTopLeft(b);
+      return pa.dy < pb.dy - 1 || ((pa.dy - pb.dy).abs() <= 1 && pa.dx < pb.dx);
+    }
+
+    expect(prima(nomi, codici), isTrue);
+    expect(prima(codici, find.byKey(const ValueKey('modo-mappa'))), isTrue);
+    await tester.tap(nomi);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Territorio (tutti)').last);
+    await tester.pumpAndSettle();
+    expect(vista.inviati.last, {'tipo': 'etichette', 'nomi': 3, 'codici': 2});
+    await tester.tap(codici);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nessuno').last);
+    await tester.pumpAndSettle();
+    expect(vista.inviati.last, {'tipo': 'etichette', 'nomi': 3, 'codici': 0});
+    expect(MappaPatrimonioLivelli.categoria({'categoria': 'Ospedale'}), 1);
+    expect(MappaPatrimonioLivelli.categoria({'categoria': 'distretto'}), 2);
+    expect(MappaPatrimonioLivelli.categoria({'categoria': 'supporto'}), 3);
+    expect(MappaPatrimonioLivelli.categoria({}), 3);
+  });
+
   testWidgets('nessuna sede con coordinate: riepilogo chiaro', (tester) async {
     await apri(tester, elencoSedi: const [], diagnosi: {
       'totale': 319,
@@ -204,3 +244,4 @@ void main() {
     expect(find.text('0 sedi sulla mappa'), findsOneWidget);
   });
 }
+

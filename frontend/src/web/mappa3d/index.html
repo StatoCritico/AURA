@@ -13,7 +13,10 @@
     lib/maplibre-gl  MapLibre GL JS 5.24.0, BSD-3-Clause (LICENSE.txt)
     lib/pmtiles      pmtiles 4.4.1, BSD-3-Clause (LICENSE)
   Dati inclusi: dati/mappa/*.json (Italia e le 20 regioni), confini ISTAT generalizzati (CC BY 4.0, via Gramscii),
-  dai file di mappa di EuGEnio.
+  dai file di mappa di EuGEnio; dati/comuni_nomi.json (punti dei nomi dei comuni dagli stessi file, abitanti ISTAT
+  del censimento 2011 via github.com/matteocontrini/comuni-json; deploy/manutenzione/genera_nomi_comuni.py).
+  Caratteri delle etichette: glyphs/NotoSansRegular e glyphs/NotoSansMedium (Noto Sans, SIL OFL 1.1, glyphs/OFL.txt;
+  PBF di github.com/protomaps/basemaps-assets, intervalli 0-511 e 8192-8447).
   Solo script in file: la policy della location /mappa3d/ (frontend/nginx.conf) non ammette script in linea.
 -->
 <link rel="stylesheet" href="lib/maplibre-gl/maplibre-gl.css">

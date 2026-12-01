@@ -1,0 +1,233 @@
+"""Contorni catastali delle sedi per la mappa del Patrimonio (01/12/2026).
+
+Da vicino la mappa disegna, oltre al simbolo, il contorno della sede con un retino colorato: per i
+terreni il confine catastale delle particelle, per gli edifici il contorno dei corpi di fabbrica
+(i corpi degli archivi 3D di EuGEnio, DBTR, scelti nella pagina per foglio e numero di particella;
+dove l'archivio non c'è, il confine della particella). Le particelle vengono dal WFS INSPIRE della
+cartografia catastale dell'Agenzia delle Entrate (CC BY 4.0, senza CORS: sempre dal server):
+
+    <PATRIMONIO_CATASTO_WFS>?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=CP:CadastralParcel
+        &COUNT=…&BBOX=sud,ovest,nord,est,urn:ogc:def:crs:EPSG::6706
+
+Il servizio accetta solo il riquadro (i filtri FES rispondono 500) e risponde in 5-12 secondi: per
+ogni sede il risultato si conserva in un file (cartella dell'archivio, `mappa_contorni/<ente>/`) e
+si ricalcola solo se cambiano il punto o le particelle della tabella `catasto`.
+
+Scelta delle particelle: quelle della tabella `catasto` della sede (foglio + particella) che stanno
+nel riquadro attorno al punto (±250 m); se la sede non ne ha o nessuna è lì, la particella che
+contiene il punto. Il riferimento nazionale AdE è `CCCC S FFFF A D . particella` (Belfiore, sezione,
+foglio a 4 cifre, allegato, sviluppo).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import re
+import time
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import httpx
+
+WFS_AGE = "https://wfs.cartografia.agenziaentrate.gov.it/inspire/wfs/owfs01.php"
+CRS = "urn:ogc:def:crs:EPSG::6706"
+RAGGIO_CATASTO = 250  # metri attorno al punto in cui cercare le particelle della tabella catasto
+RAGGIO_PUNTO = 8  # metri: la particella che contiene il punto
+MASSIMO = 2000  # particelle chieste al WFS per riquadro
+VERSIONE = 1  # cambia → i risultati conservati si ricalcolano
+DURATA_OK = 180 * 86400  # secondi: contorno trovato
+DURATA_VUOTO = 86400  # nessuna particella: si riprova dopo un giorno
+ATTRIBUZIONE = "Agenzia delle Entrate – Cartografia catastale (CC BY 4.0)"
+
+_RIF = re.compile(r"^([A-Z0-9]{4})([A-Z0-9_])(\d{4})([A-Z0-9_])([A-Z0-9_])\.(.+)$")
+_GML = "{http://www.opengis.net/gml/3.2}"
+
+
+def wfs() -> str:
+    """Indirizzo del WFS delle particelle (PATRIMONIO_CATASTO_WFS; vuoto = contorni spenti)."""
+    return os.environ.get("PATRIMONIO_CATASTO_WFS", WFS_AGE).strip()
+
+
+@dataclass
+class Particella:
+    rif: str  # riferimento nazionale AdE, es. H199A012400.308
+    comune: str = ""  # codice Belfiore
+    sezione: str = ""
+    foglio: int | None = None
+    numero: str = ""
+    anelli: list[list[list[float]]] = field(default_factory=list)  # [[lon, lat], …] per anello
+
+    @property
+    def chiave(self) -> tuple[int | None, str]:
+        return self.foglio, self.numero
+
+
+def normalizza_foglio(v) -> int | None:
+    t = re.sub(r"\D", "", str(v or ""))
+    return int(t) if t else None
+
+
+def normalizza_numero(v) -> str:
+    t = str(v or "").strip().upper()
+    return (t.lstrip("0") or "0") if t.isdigit() else t
+
+
+def riferimenti(coppie) -> list[tuple[int | None, str]]:
+    """(foglio, particella) della tabella catasto, normalizzati e senza doppioni."""
+    uscita: list[tuple[int | None, str]] = []
+    for foglio, numero in coppie:
+        k = (normalizza_foglio(foglio), normalizza_numero(numero))
+        if k[0] is not None and k[1] and k not in uscita:
+            uscita.append(k)
+    return uscita
+
+
+def riquadro(lat: float, lon: float, metri: float) -> tuple[float, float, float, float]:
+    """(sud, ovest, nord, est) in gradi attorno al punto."""
+    dlat = metri / 111_320
+    dlon = metri / (111_320 * max(0.2, math.cos(math.radians(lat))))
+    return lat - dlat, lon - dlon, lat + dlat, lon + dlon
+
+
+def url(r: tuple[float, float, float, float], base: str | None = None) -> str:
+    s, o, n, e = r
+    return (f"{base or wfs()}?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=CP:CadastralParcel"
+            f"&COUNT={MASSIMO}&BBOX={s:.6f},{o:.6f},{n:.6f},{e:.6f},{CRS}")
+
+
+def _anello(testo: str) -> list[list[float]]:
+    v = [float(x) for x in testo.split()]
+    # EPSG:6706 nel WFS 2.0: lat lon
+    pt = [[round(v[i + 1], 7), round(v[i], 7)] for i in range(0, len(v) - 1, 2)]
+    if len(pt) >= 3 and pt[0] != pt[-1]:
+        pt.append(pt[0])
+    return pt if len(pt) >= 4 else []
+
+
+def leggi_gml(testo: str | bytes) -> list[Particella]:
+    """Particelle di una risposta GetFeature (GML 3.2): poligoni e multisuperfici, buchi compresi."""
+    radice = ET.fromstring(testo)
+    if radice.tag.endswith("ExceptionReport") or radice.tag.endswith("ServiceExceptionReport"):
+        raise ValueError("il WFS ha risposto con un errore: " + " ".join(radice.itertext()).strip()[:200])
+    uscita = []
+    for el in radice.iter():
+        if not el.tag.endswith("}CadastralParcel"):
+            continue
+        rif = ""
+        for figlio in el:
+            if figlio.tag.endswith("}NATIONALCADASTRALREFERENCE"):
+                rif = (figlio.text or "").strip()
+        p = Particella(rif=rif)
+        m = _RIF.match(rif)
+        if m:
+            p.comune, p.sezione = m.group(1), m.group(2).strip("_")
+            p.foglio, p.numero = int(m.group(3)), normalizza_numero(m.group(6))
+        for pos in el.iter(f"{_GML}posList"):
+            a = _anello(pos.text or "")
+            if a:
+                p.anelli.append(a)
+        if p.anelli:
+            uscita.append(p)
+    return uscita
+
+
+def _dentro(lon: float, lat: float, anello: list[list[float]]) -> bool:
+    d = False
+    j = len(anello) - 1
+    for i in range(len(anello)):
+        xi, yi = anello[i]
+        xj, yj = anello[j]
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+            d = not d
+        j = i
+    return d
+
+
+def contiene(p: Particella, lon: float, lat: float) -> bool:
+    # pari-dispari su tutti gli anelli: i buchi (anelli interni) escludono il punto
+    return sum(_dentro(lon, lat, a) for a in p.anelli) % 2 == 1
+
+
+def scegli(particelle: list[Particella], lat: float, lon: float,
+           rif: list[tuple[int | None, str]]) -> tuple[list[Particella], str]:
+    """Particelle della sede ed esito: "catasto" (dalla tabella catasto), "punto" (quella che
+    contiene il punto) o "nessuna"."""
+    nel_punto = [p for p in particelle if contiene(p, lon, lat)]
+    if rif:
+        voluti = set(rif)
+        scelte = [p for p in particelle if p.chiave in voluti]
+        # stesso foglio e numero in un comune vicino: si tengono quelle del comune del punto
+        comuni = {p.comune for p in nel_punto}
+        if comuni and any(p.comune in comuni for p in scelte):
+            scelte = [p for p in scelte if p.comune in comuni]
+        if scelte:
+            return _uniche(scelte), "catasto"
+    if nel_punto:
+        return _uniche(nel_punto[:1]), "punto"
+    return [], "nessuna"
+
+
+def _uniche(particelle: list[Particella]) -> list[Particella]:
+    viste, uscita = set(), []
+    for p in particelle:
+        if p.rif and p.rif in viste:
+            continue
+        viste.add(p.rif)
+        uscita.append(p)
+    return uscita
+
+
+def risultato(scelte: list[Particella], esito: str) -> dict:
+    """Contorno per la pagina: GeoJSON (MultiPolygon, un poligono per anello: il retino non
+    distingue i buchi, che restano disegnati dal bordo) e particelle (foglio e numero per scegliere i
+    corpi degli edifici)."""
+    return {
+        "esito": esito,
+        "geometria": {"type": "MultiPolygon", "coordinates": [[a] for p in scelte for a in p.anelli]} if scelte else None,
+        "particelle": [{"rif": p.rif, "comune": p.comune, "foglio": p.foglio, "numero": p.numero} for p in scelte],
+    }
+
+
+def chiave_cache(lat: float, lon: float, rif: list[tuple[int | None, str]]) -> str:
+    t = json.dumps([VERSIONE, round(lat, 6), round(lon, 6), sorted([f or 0, n] for f, n in rif), wfs()])
+    return hashlib.sha256(t.encode()).hexdigest()[:24]
+
+
+def leggi_cache(cartella: Path, sede_id: int, chiave: str) -> dict | None:
+    try:
+        d = json.loads((cartella / f"{int(sede_id)}.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if d.get("chiave") != chiave:
+        return None
+    durata = DURATA_OK if (d.get("risultato") or {}).get("geometria") else DURATA_VUOTO
+    return d.get("risultato") if time.time() - float(d.get("quando") or 0) < durata else None
+
+
+def scrivi_cache(cartella: Path, sede_id: int, chiave: str, ris: dict) -> None:
+    try:
+        cartella.mkdir(parents=True, exist_ok=True)
+        tmp = cartella / f".{int(sede_id)}.json.tmp"
+        tmp.write_text(json.dumps({"chiave": chiave, "quando": time.time(), "risultato": ris}), encoding="utf-8")
+        tmp.replace(cartella / f"{int(sede_id)}.json")
+    except OSError:
+        pass  # senza cartella scrivibile si ricalcola alla prossima richiesta
+
+
+async def scarica(client: httpx.AsyncClient, r: tuple[float, float, float, float]) -> list[Particella]:
+    risposta = await client.get(url(r))
+    if risposta.status_code != 200:
+        raise ValueError(f"il WFS risponde {risposta.status_code}")
+    return leggi_gml(risposta.content)
+
+
+async def contorno(client: httpx.AsyncClient, lat: float, lon: float, rif: list[tuple[int | None, str]]) -> dict:
+    """Contorno di una sede (senza cache): un riquadro largo se la sede ha particelle in catasto
+    (si cercano tra quelle vicine), altrimenti uno stretto attorno al punto."""
+    particelle = await scarica(client, riquadro(lat, lon, RAGGIO_CATASTO if rif else RAGGIO_PUNTO))
+    scelte, esito = scegli(particelle, lat, lon, rif)
+    return risultato(scelte, esito)

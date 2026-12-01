@@ -99,7 +99,21 @@ class Mappa(unittest.TestCase):
         codice = (web / "aura_mappa.js").read_text()
         self.assertIn("scrollZoom: true, dragPan: true", codice)  # rotella e trascinamento
         self.assertNotIn("pitchWithRotate: false", codice)  # in 3D Ctrl/tasto destro inclinano anche
-        self.assertIn('m.moveLayer("sedi")', codice)  # sedi sopra i confini
+        # nomi dei comuni, sedi ed etichette tornano sopra i confini (C.alza)
+        self.assertIn('for (const id of ["comuni-nomi-grandi", "comuni-nomi-piccoli", "sedi", "sedi-etichette"]) m.moveLayer(id)', codice)
+        # etichette con le glifi servite dalla pagina (CSP: nessun font esterno), nomi dei comuni e licenza dei caratteri
+        self.assertIn("glyphs/{fontstack}/{range}.pbf", codice)
+        for font in ("NotoSansRegular", "NotoSansMedium"):
+            self.assertIn(f'"{font}"', codice)
+            for intervallo in ("0-255", "256-511", "8192-8447"):
+                self.assertTrue((web / "glyphs" / font / f"{intervallo}.pbf").is_file(), (font, intervallo))
+        self.assertIn("SIL Open Font License", (web / "glyphs" / "OFL.txt").read_text())
+        comuni = json.loads((web / "dati" / "comuni_nomi.json").read_text())["comuni"]
+        self.assertGreater(len(comuni), 7800)
+        rav = next(c for c in comuni if c[2] == "Ravenna")
+        self.assertAlmostEqual(rav[0], 12.19, delta=0.05)
+        self.assertAlmostEqual(rav[1], 44.41, delta=0.05)
+        self.assertGreater(rav[3], 10000)
         indice = (web / "index.html").read_text()
         self.assertNotIn("<script>", indice)  # solo script in file (script-src 'self')
         self.assertNotIn("https://", indice.split("-->", 1)[1])

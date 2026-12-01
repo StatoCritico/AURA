@@ -30,6 +30,12 @@ import 'vista_mappa.dart';
 ///   sintetica con la freccia verso la sede.
 /// - Sotto i comandi il riepilogo dell'API (`diagnosi`): quante sedi e perché alcune non hanno
 ///   coordinate.
+/// - (01/12/2026) Categoria della sede: ospedali più grandi del 25% e più chiari, distretto come
+///   sono, territorio più piccoli del 25% e più scuri; due scelte prima di 2D/3D per scrivere sulla
+///   mappa i nomi interi e i codici delle sedi fino a un livello ([livelliEtichette], predefiniti
+///   [nomiPredefiniti] e [codiciPredefiniti]); nomi dei comuni (da lontano sopra i 10.000 abitanti,
+///   da vicino tutti); da [zoomContorni] il contorno delle sedi con un retino (particelle catastali
+///   dell'AdE, `GET /mappa/contorni`; per gli edifici i corpi di fabbrica degli archivi di EuGEnio).
 class MappaPatrimonio extends StatefulWidget {
   const MappaPatrimonio({super.key, this.controllo});
 
@@ -45,21 +51,42 @@ class MappaPatrimonio extends StatefulWidget {
   /// Da questo zoom particelle e contorni dei fabbricati (e gli edifici ad anello).
   static const zoomDettaglio = 16;
 
+  /// Da questo zoom i contorni delle sedi con il retino (ZOOM_CONTORNI in aura_mappa.js).
+  static const zoomContorni = 15;
+
+  /// Livelli delle etichette delle sedi: fino a quale categoria scrivere nomi e codici (0 = nessuno;
+  /// distretto comprende gli ospedali, territorio tutte le sedi).
+  static const livelliEtichette = ['Nessuno', 'Ospedali', 'Distretto', 'Territorio (tutti)'];
+  static const nomiPredefiniti = 1;
+  static const codiciPredefiniti = 2;
+
   /// Livelli accesi all'apertura.
   static const livelliPredefiniti = {
     'mappa': false,
     'ortofoto': true,
     'confini': true,
+    'comuni': true,
     'edificio': true,
     'terreno': true,
     'altro': true,
     'dismesse': false,
+    'contorni': true,
     'catasto': false,
     'fabbricati': false,
   };
 
   @override
   State<MappaPatrimonio> createState() => _MappaPatrimonioState();
+}
+
+/// Categorie delle sedi sulla mappa.
+abstract final class MappaPatrimonioLivelli {
+  /// Livello della categoria (come livelloCategoria di aura_mappa.js): 1 ospedale, 2 distretto, 3
+  /// territorio (anche supporto, terreni e senza categoria).
+  static int categoria(Map<String, dynamic> s) {
+    final c = '${s['categoria'] ?? ''}'.trim().toLowerCase();
+    return c.startsWith('ospedal') ? 1 : (c.startsWith('distrett') ? 2 : 3);
+  }
 }
 
 /// Forme dei segnaposto (EuGEnio: edifici cerchi/anelli, terreni rombi).
@@ -80,6 +107,8 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
   List<Voce> _ambiti = const [];
   String _ambito = '';
   final Map<String, bool> _livelli = Map.of(MappaPatrimonio.livelliPredefiniti);
+  int _nomi = MappaPatrimonio.nomiPredefiniti;
+  int _codici = MappaPatrimonio.codiciPredefiniti;
   double _zoom = 9;
   String _modo = '2d';
   List<String> _avvisi = const [];
@@ -154,6 +183,8 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
 
   bool _dismessa(Map<String, dynamic> s) => s['dismessa'] == true || s['dismesso'] == true;
 
+  static int livelloCategoria(Map<String, dynamic> s) => MappaPatrimonioLivelli.categoria(s);
+
   List<Map<String, dynamic>> get _visibili => [
         for (final s in _sedi)
           if (_livelli[_tipo(s)] == true && (!_dismessa(s) || _livelli['dismesse'] == true)) s,
@@ -201,7 +232,9 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
       'config': _config,
       'tessere': '$_baseApi$percorsoPatrimonio/mappa/tessere',
       'prova': '$_baseApi$percorsoPatrimonio/mappa/prova-tessere',
+      'contorni': '$_baseApi$percorsoPatrimonio/mappa/contorni',
       'livelli': Map.of(_livelli),
+      'etichette': {'nomi': _nomi, 'codici': _codici},
       'tema': Theme.of(context).brightness == Brightness.dark ? 'scuro' : 'chiaro',
     });
     _inviaSedi(inquadra: _ambito.isNotEmpty);
@@ -212,6 +245,14 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
   void _cambiaLivello(String id, bool acceso) {
     setState(() => _livelli[id] = acceso);
     _vista.invia({'tipo': 'livelli', 'livelli': Map.of(_livelli)});
+  }
+
+  void _cambiaEtichette({int? nomi, int? codici}) {
+    setState(() {
+      _nomi = nomi ?? _nomi;
+      _codici = codici ?? _codici;
+    });
+    _vista.invia({'tipo': 'etichette', 'nomi': _nomi, 'codici': _codici});
   }
 
   void _cambiaModo(String modo) {
@@ -286,12 +327,18 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
               if (_fonte('mappa') != null) _casella('mappa', 'Mappa (OpenStreetMap)', nota: 'sotto l\'ortofoto'),
               _casella('confini', 'Confini amministrativi',
                   nota: 'regioni; province da zoom 7; comuni da zoom 9 (ISTAT)'),
+              _casella('comuni', 'Nomi dei comuni', nota: 'sopra i 10.000 abitanti da zoom 7; tutti da zoom 11'),
               _titoletto('Sedi'),
               for (final t in tipi)
                 _casella(t, '${_etichette[t]} (${_conta((s) => _tipo(s) == t && !_dismessa(s))})',
                     simbolo: _icona(_stili[t]!.forma, _stili[t]!.colore),
                     nota: t == 'edificio' ? 'ad anello da zoom $z' : null),
               _casella('dismesse', 'Sedi dismesse (${_conta(_dismessa)})', simbolo: _icona(_Forma.cerchio, _grigio)),
+              _casella('contorni', 'Contorni delle sedi',
+                  simbolo: CustomPaint(size: const Size.square(14), painter: _Retino(_stili['edificio']!.colore)),
+                  nota: 'retino sulle particelle catastali (AdE) e sui corpi degli edifici (DBTR)',
+                  zoomMin: MappaPatrimonio.zoomContorni),
+              _legendaCategorie(),
               if (_fonte('catasto') != null || _fonte('fabbricati') != null) _titoletto('Catasto'),
               if (_fonte('catasto') != null)
                 _casella('catasto', 'Particelle catastali', zoomMin: (_fonte('catasto')!['zoom_min'] as num?)?.toInt() ?? z),
@@ -310,6 +357,76 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
           ),
         ),
       ]),
+    );
+  }
+
+  /// Grandezza e tono dei simboli per categoria (come CATEGORIE di aura_mappa.js).
+  Widget _legendaCategorie() {
+    final tema = Theme.of(context);
+    final colore = _stili['edificio']!.colore;
+    Widget riga(int livello, String testo, double scala, double luce) {
+      final n = _conta((s) => livelloCategoria(s) == livello && !_dismessa(s));
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(children: [
+          SizedBox(
+            width: 24,
+            child: Center(
+              child: CustomPaint(size: Size.square(14 * scala), painter: _Simbolo(_Forma.cerchio, _tono(colore, luce))),
+            ),
+          ),
+          const SizedBox(width: 6),
+          Expanded(child: Text('$testo ($n)', style: tema.textTheme.bodySmall)),
+        ]),
+      );
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _titoletto('Categorie'),
+      riga(1, 'Ospedali: più grandi e più chiari', 1.25, 0.38),
+      riga(2, 'Distretto', 1, 0),
+      riga(3, 'Territorio (anche supporto, terreni): più piccoli e più scuri', 0.75, -0.32),
+    ]);
+  }
+
+  /// Schiarisce (f > 0) o scurisce (f < 0) un colore, come tono() di aura_mappa.js.
+  static Color _tono(Color c, double f) {
+    int canale(double v) {
+      final x = v * 255;
+      return (f >= 0 ? x + (255 - x) * f : x * (1 + f)).round().clamp(0, 255);
+    }
+
+    return Color.fromARGB(255, canale(c.r), canale(c.g), canale(c.b));
+  }
+
+  /// Scelta del livello di nomi o codici delle sedi sulla mappa (Nessuno, Ospedali, Distretto,
+  /// Territorio). PointerInterceptor: l'elenco si apre sopra l'iframe della mappa.
+  Widget _sceltaEtichette(String chiave, String titolo, String aiuto, int valore, ValueChanged<int> cambia) {
+    final voci = MappaPatrimonio.livelliEtichette;
+    return PopupMenuButton<int>(
+      key: ValueKey(chiave),
+      tooltip: aiuto,
+      position: PopupMenuPosition.under,
+      initialValue: valore,
+      onSelected: cambia,
+      itemBuilder: (_) => [
+        for (var i = 0; i < voci.length; i++)
+          PopupMenuItem(
+            value: i,
+            padding: EdgeInsets.zero,
+            child: PointerInterceptor(child: ListTile(dense: true, title: Text(voci[i]), selected: i == valore)),
+          ),
+      ],
+      child: InputDecorator(
+        decoration: InputDecoration(labelText: titolo, isDense: true, border: const OutlineInputBorder()),
+        child: SizedBox(
+          width: 140,
+          child: Row(children: [
+            Expanded(child: Text(voci[valore], overflow: TextOverflow.ellipsis)),
+            const Icon(Icons.arrow_drop_down),
+          ]),
+        ),
+      ),
     );
   }
 
@@ -373,6 +490,10 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
         icon: const Icon(Icons.center_focus_strong),
         label: const Text('Inquadra le sedi'),
       ),
+      _sceltaEtichette('scelta-nomi', 'Nomi delle sedi',
+          'Nomi interi delle sedi sulla mappa fino a questa categoria', _nomi, (v) => _cambiaEtichette(nomi: v)),
+      _sceltaEtichette('scelta-codici', 'Codici delle sedi',
+          'Codici di 4 caratteri delle sedi sulla mappa fino a questa categoria', _codici, (v) => _cambiaEtichette(codici: v)),
       SegmentedButton<String>(
         key: const ValueKey('modo-mappa'),
         segments: const [
@@ -417,9 +538,37 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
           _pannelloLivelli(),
         ]),
       ),
-      const CreditiPagina(['eugenio', 'ortofoto-agea', 'openstreetmap', 'catasto-ade', 'confini-istat', 'maplibre', 'pmtiles']),
+      const CreditiPagina(['eugenio', 'ortofoto-agea', 'openstreetmap', 'catasto-ade', 'dbtr-er', 'confini-istat', 'comuni-json',
+          'maplibre', 'pmtiles', 'noto-sans']),
     ]);
   }
+}
+
+/// Retino dei contorni nella legenda (righe diagonali, come retino() di aura_mappa.js).
+class _Retino extends CustomPainter {
+  _Retino(this.colore);
+  final Color colore;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    canvas.save();
+    canvas.clipRect(r);
+    final p = Paint()
+      ..color = colore
+      ..strokeWidth = 1.4;
+    for (var k = -size.width; k <= size.width; k += 4.5) {
+      canvas.drawLine(Offset(k, size.height), Offset(k + size.height, 0), p);
+    }
+    canvas.restore();
+    canvas.drawRect(r.deflate(0.75), Paint()
+      ..color = colore
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5);
+  }
+
+  @override
+  bool shouldRepaint(_Retino vecchio) => vecchio.colore != colore;
 }
 
 /// Simbolo di una sede nella legenda (cerchio con bordo scuro, rombo, quadrato, triangolo); sulla

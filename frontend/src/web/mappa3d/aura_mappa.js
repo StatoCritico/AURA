@@ -15,10 +15,23 @@
 //  - confini_gl.js (copiato senza modifiche): confini di regioni, province e comuni (ISTAT) sopra la foto;
 //  - simboli delle sedi con le convenzioni di EuGEnio (fv_cer.js, patrimonio.js): edifici cerchi azzurri, ad anello da
 //    vicino; terreni rombi verdi; dismesse in grigio (niente raggruppamenti: entità di area senza luogo).
+// Aggiunte di AURA (01/12/2026):
+//  - categoria della sede (sedi.categoria): ospedali più grandi del 25% e più chiari, distretto come sono, territorio
+//    (e supporto, terreni, senza categoria) più piccoli del 25% e più scuri;
+//  - etichette delle sedi: nomi interi e codici NXXX fino al livello scelto nell'app (nessuno / ospedali / distretto /
+//    territorio = tutte), con le glifi Noto Sans in glyphs/ (SIL OFL 1.1, da protomaps/basemaps-assets);
+//  - nomi dei comuni (dati/comuni_nomi.json, deploy/manutenzione/genera_nomi_comuni.py): da lontano quelli sopra i
+//    10.000 abitanti, dallo zoom ZOOM_COMUNI_TUTTI tutti;
+//  - contorni delle sedi da vicino (dallo zoom ZOOM_CONTORNI) con un retino del colore della sede: particelle catastali
+//    (WFS AdE, dal server: GET /mappa/contorni) e, per gli edifici dove EuGEnio ha gli archivi 3D (DBTR), i corpi di
+//    fabbrica di quelle particelle (foglio e numero dei corpi); senza archivio il retino copre la particella.
 //
 // Protocollo con l'app (postMessage, solo stessa origine e solo con la finestra madre):
-//  app → pagina  { tipo: "configura", config, tessere, prova, livelli, tema }   config = GET /mappa/config
+//  app → pagina  { tipo: "configura", config, tessere, prova, contorni, livelli, etichette, tema }
+//                                                     config = GET /mappa/config, contorni = indirizzo di GET /mappa/contorni
 //                { tipo: "sedi", sedi, inquadra }                                sedi = GET /mappa/sedi (filtrate)
+//                { tipo: "etichette", nomi, codici }  livello fino a cui scrivere nomi e codici: 0 nessuno, 1 ospedali,
+//                                                     2 distretto (con gli ospedali), 3 territorio (tutte)
 //                { tipo: "livelli", livelli }   { tipo: "modo", modo: "2d"|"3d" }   { tipo: "romagna" }   { tipo: "inquadra" }
 //  pagina → app  { tipo: "pronto" } (script caricato: l'app manda «configura» e le sedi; i messaggi arrivati prima che
 //                la mappa sia pronta aspettano in coda)  { tipo: "caricata" } (mappa disegnata)
@@ -37,13 +50,28 @@
   // viste come in mappa3d.js / edificio3d.js di EuGEnio
   const VISTE = { alto: { pitch: 0, bearing: 0 }, "3d": { pitch: 55, bearing: -20 }, iso: { pitch: 60, bearing: -45 } };
   const ZOOM_3D = 15;                        // da qui gli edifici 3D (i PMTiles dei corpi partono dallo zoom 13)
+  const ZOOM_CONTORNI = 15;                  // da qui i contorni delle sedi (a 15 un ospedale è largo qualche centinaio di px)
+  const ZOOM_COMUNI = 7, ZOOM_COMUNI_TUTTI = 11, SOGLIA_COMUNI = 10000;
+  // categorie (sedi.categoria) → livello delle etichette, scala del simbolo e schiarita (+) o scurita (−) del colore
+  const CATEGORIE = { 1: { nome: "ospedale", scala: 1.25, luce: 0.38 }, 2: { nome: "distretto", scala: 1, luce: 0 },
+    3: { nome: "territorio", scala: 0.75, luce: -0.32 } };
+  const livelloCategoria = (s) => { const c = String(s.categoria || "").trim().toLowerCase();
+    return c.startsWith("ospedal") ? 1 : c.startsWith("distrett") ? 2 : 3; };
+  // schiarisce (f > 0, verso il bianco) o scurisce (f < 0, verso il nero) un colore #rrggbb
+  function tono(col, f) {
+    const n = parseInt(col.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255]
+      .map((v) => Math.round(f >= 0 ? v + (255 - v) * f : v * (1 + f)));
+    return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+  }
   // anno del volo AGEA per regione (EuGEnio, fase10-edifici3d/ortofoto/italia.toml: ogni anno un terzo d'Italia)
   const ANNO_REGIONE = { "01": 2024, "02": 2024, "03": 2024, "05": 2024, "14": 2024, "18": 2024,
     "04": 2023, "06": 2023, "08": 2023, "10": 2023, "12": 2023, "15": 2023, "17": 2023,
     "07": 2022, "09": 2022, "11": 2022, "13": 2022, "16": 2022, "19": 2022, "20": 2022 };
 
   const stato = { mappa: null, config: null, tessere: "", prova: "", livelli: {}, sedi: [], modo: "2d", pronta: false,
-    coda: [], errori: {}, dalServer: new Set(), avvisi: {}, archivi: null, aggiunti: new Set(), annoVista: null, sedeSotto: false };
+    coda: [], errori: {}, dalServer: new Set(), avvisi: {}, archivi: null, aggiunti: new Set(), annoVista: null, sedeSotto: false,
+    etichette: { nomi: 1, codici: 2 }, urlContorni: "", contorni: new Map(), contorniInCorso: new Set(), contorniErrori: new Map(),
+    corpi: new Set(), caricamentoContorni: false, senzaCorpi: new Set(), corpiVerificati: new Set() };
   const fonte = (id) => ((stato.config && stato.config.fonti) || []).find((f) => f.id === id) || null;
   const zoomDettaglio = () => (stato.config && stato.config.zoom_dettaglio) || 16;
 
@@ -64,6 +92,7 @@
       case "livelli": livelli(d.livelli || {}); break;
       case "modo": modo(d.modo === "3d" ? "3d" : "2d"); break;
       case "romagna": romagna(true); break;
+      case "etichette": etichette(d); break;
       case "inquadra": inquadra(); break;
       default: break;
     }
@@ -84,14 +113,27 @@
     g.fill(); g.stroke();
     return g.getImageData(0, 0, n, n);
   }
+  // un'immagine per tipo, categoria e dismessa (la grandezza la dà icon-size con la scala della categoria)
+  const nomeSimbolo = (tipo, cat, dism) => `sede-${tipo}-${cat}${dism ? "-dismessa" : ""}`;
   function aggiungiSimboli(m) {
     for (const [tipo, [forma, colore]] of Object.entries(STILI)) {
-      for (const dism of [false, true]) {
-        const col = dism ? GRIGIO : colore;
-        m.addImage(`sede-${tipo}${dism ? "-dismessa" : ""}`, simbolo(forma, col), { pixelRatio: PR });
-        if (forma === "cerchio") m.addImage(`sede-${tipo}${dism ? "-dismessa" : ""}-vicino`, simbolo("anello", col), { pixelRatio: PR });
+      for (const cat of [1, 2, 3]) {
+        for (const dism of [false, true]) {
+          const col = tono(dism ? GRIGIO : colore, CATEGORIE[cat].luce), nome = nomeSimbolo(tipo, cat, dism);
+          m.addImage(nome, simbolo(forma, col), { pixelRatio: PR });
+          if (forma === "cerchio") m.addImage(`${nome}-vicino`, simbolo("anello", col), { pixelRatio: PR });
+        }
       }
+      m.addImage(`retino-${tipo}`, retino(colore), { pixelRatio: PR });
     }
+  }
+  // retino dei contorni: righe diagonali del colore della sede su fondo trasparente (si ripete senza giunture)
+  function retino(colore) {
+    const n = 12 * PR, c = document.createElement("canvas"); c.width = n; c.height = n;
+    const g = c.getContext("2d");
+    g.strokeStyle = colore; g.lineWidth = 1.6 * PR; g.globalAlpha = 0.85;
+    for (const k of [-n, 0, n]) { g.beginPath(); g.moveTo(k, n); g.lineTo(k + n, 0); g.stroke(); }
+    return g.getImageData(0, 0, n, n);
   }
   const tipoDi = (s) => (STILI[String(s.tipo || "").toLowerCase()] ? String(s.tipo).toLowerCase() : "altro");
   const dismessa = (s) => s.dismessa === true || s.dismesso === true;
@@ -103,7 +145,9 @@
     stato.config = d.config || {};
     stato.tessere = String(d.tessere || "");
     stato.prova = String(d.prova || "");
+    stato.urlContorni = String(d.contorni || "");
     stato.livelli = { ...(d.livelli || {}) };
+    if (d.etichette) stato.etichette = { ...stato.etichette, ...d.etichette };
     if (d.tema === "scuro") document.documentElement.dataset.theme = "dark";
     if (!ml) { avviso("La libreria della mappa (MapLibre GL) non si è caricata."); return; }
     crea();
@@ -130,7 +174,11 @@
     if (fonte("ortofoto")) for (const anno of anniOrtofoto().reverse()) raster(idOrtofoto(anno), fonte("ortofoto"), anno);
     for (const id of ["fabbricati", "catasto"]) if (fonte(id)) raster(id, fonte(id));
     sources.sedi = { type: "geojson", data: { type: "FeatureCollection", features: [] } };
-    return { version: 8, sources, layers };
+    sources.contorni = { type: "geojson", data: { type: "FeatureCollection", features: [] } };
+    sources["comuni-nomi"] = { type: "geojson", data: { type: "FeatureCollection", features: [] } };
+    // glifi delle etichette serviti dalla pagina stessa (CSP: niente font esterni)
+    const base = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
+    return { version: 8, glyphs: `${base}glyphs/{fontstack}/{range}.pbf`, sources, layers };
   }
 
   function crea() {
@@ -156,14 +204,48 @@
     m.on("load", async () => {
       aggiungiSimboli(m);
       const icona = ["step", ["zoom"], ["get", "icona"], zoomDettaglio(), ["get", "icona_vicino"]];
+      // contorni delle sedi (particelle), sotto ai confini; i corpi degli edifici si aggiungono tra retino e bordo
+      const colore = ["match", ["get", "tipo"], ...Object.entries(STILI).flatMap(([t, [, c]]) => [t, c]), GRIGIO];
+      m.addLayer({ id: "contorni-retino", type: "fill", source: "contorni", minzoom: ZOOM_CONTORNI - 0.5,
+        filter: ["==", ["get", "retino"], true],
+        paint: { "fill-pattern": ["concat", "retino-", ["get", "tipo"]],
+          "fill-opacity": ["interpolate", ["linear"], ["zoom"], ZOOM_CONTORNI - 0.5, 0, ZOOM_CONTORNI, 0.9] } });
+      // bordo pieno dove c'è il retino; tratteggiato per la particella di un edificio di cui si vedono i corpi
+      const bordo = (id, retino, extra) => m.addLayer({ id, type: "line", source: "contorni", minzoom: ZOOM_CONTORNI - 0.5,
+        filter: ["==", ["get", "retino"], retino],
+        paint: { "line-color": colore, "line-width": ["interpolate", ["linear"], ["zoom"], ZOOM_CONTORNI, 1.5, 19, 3],
+          "line-opacity": ["interpolate", ["linear"], ["zoom"], ZOOM_CONTORNI - 0.5, 0, ZOOM_CONTORNI, 1], ...extra } });
+      bordo("contorni-lotto", false, { "line-dasharray": [3, 2] });
+      bordo("contorni-bordo", true, {});
+      // nomi dei comuni: da lontano i più popolosi, da vicino tutti (due strati: il filtro non dipende dallo zoom)
+      const testoComune = { "text-field": ["get", "nome"], "text-font": ["NotoSansRegular"], "text-letter-spacing": 0.04,
+        "text-max-width": 9, "symbol-sort-key": ["-", 0, ["get", "ab"]], "text-padding": 4 };
+      m.addLayer({ id: "comuni-nomi-grandi", type: "symbol", source: "comuni-nomi", minzoom: ZOOM_COMUNI,
+        filter: [">=", ["get", "ab"], SOGLIA_COMUNI], layout: { ...testoComune,
+          "text-size": ["interpolate", ["linear"], ["zoom"], ZOOM_COMUNI, ["case", [">=", ["get", "ab"], 100000], 13, 10.5],
+            12, ["case", [">=", ["get", "ab"], 100000], 17, 14]] } });
+      m.addLayer({ id: "comuni-nomi-piccoli", type: "symbol", source: "comuni-nomi", minzoom: ZOOM_COMUNI_TUTTI,
+        filter: ["<", ["get", "ab"], SOGLIA_COMUNI], layout: { ...testoComune,
+          "text-size": ["interpolate", ["linear"], ["zoom"], ZOOM_COMUNI_TUTTI, 10.5, 15, 13] } });
       m.addLayer({ id: "sedi", type: "symbol", source: "sedi", layout: {
-        "icon-image": icona, "icon-size": ["interpolate", ["linear"], ["zoom"], 8, 0.5, 17, 1],
+        "icon-image": icona,
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 8, ["*", 0.5, ["get", "scala"]], 17, ["*", 1, ["get", "scala"]]],
         "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-sort-key": ["get", "ordine"] } });
+      // etichette delle sedi (testo impostato da etichette()): gli ospedali hanno la precedenza sugli altri
+      m.addLayer({ id: "sedi-etichette", type: "symbol", source: "sedi", layout: {
+        "text-field": "", "text-font": ["NotoSansMedium"], "text-max-width": 14, "text-padding": 2,
+        "text-size": ["interpolate", ["linear"], ["zoom"], 8, ["match", ["get", "livello"], 1, 12, 10.5], 16,
+          ["match", ["get", "livello"], 1, 14, 12.5]],
+        "text-variable-anchor": ["top", "bottom", "right", "left"], "text-radial-offset": ["*", 0.9, ["get", "scala"]],
+        "text-justify": "auto", "symbol-sort-key": ["get", "livello"] },
+        paint: { "text-color": "#1c1820", "text-halo-color": "#ffffff", "text-halo-width": 1.6, "text-halo-blur": 0.4 } });
       if (C) {
-        try { await C.aggiungi(m, { clic: false, prima: "sedi" }); stato.confini = true; } catch { /* confini non disponibili */ }
+        try { await C.aggiungi(m, { clic: false, prima: "comuni-nomi-grandi" }); stato.confini = true; } catch { /* confini non disponibili */ }
       }
-      // confini_gl.js li alza sopra a tutto (C.alza): le sedi tornano sopra i confini
-      m.moveLayer("sedi");
+      // confini_gl.js li alza sopra a tutto (C.alza): nomi dei comuni e sedi tornano sopra i confini
+      for (const id of ["comuni-nomi-grandi", "comuni-nomi-piccoli", "sedi", "sedi-etichette"]) m.moveLayer(id);
+      caricaNomiComuni();
+      etichette({});
       livelli({});
       filtri();
       stato.pronta = true;
@@ -180,7 +262,11 @@
       m.getCanvas().style.cursor = "pointer";
       const p = f.properties, box = h("div");
       box.appendChild(h("b", null, [p.codice, p.denominazione].filter(Boolean).join(" – ")));
-      const righe = [p.indirizzo, p.comune, p.dismessa ? "dismessa" : "", p.invertite ? "latitudine e longitudine scambiate nel database" : ""].filter(Boolean);
+      const k = stato.contorni.get(Number(p.id)), part = k && k.particelle && k.particelle.length
+        ? `particell${k.particelle.length > 1 ? "e" : "a"} ${k.particelle.slice(0, 4).map((x) => `${x.foglio}/${x.numero}`).join(", ")}`
+          + `${k.particelle.length > 4 ? " …" : ""}${k.esito === "punto" ? " (quella del punto: nessuna in catasto qui)" : ""}` : "";
+      const righe = [p.indirizzo, p.comune, p.categoria ? `categoria: ${p.categoria}` : "", p.dismessa ? "dismessa" : "",
+        p.invertite ? "latitudine e longitudine scambiate nel database" : "", m.getZoom() >= ZOOM_CONTORNI ? part : ""].filter(Boolean);
       for (const t of righe) { box.appendChild(h("br")); box.append(t); }
       box.appendChild(h("br")); box.appendChild(h("i", null, "clic: apri la scheda della sede"));
       pop.setLngLat(f.geometry.coordinates).setDOMContent(box).addTo(m);
@@ -188,14 +274,24 @@
     m.on("mouseleave", "sedi", () => { m.getCanvas().style.cursor = ""; pop.remove(); });
     m.on("click", "sedi", (e) => {
       const f = e.features && e.features[0];
+      if (f) { stato.cliccata = true; invia({ tipo: "sede", id: Number(f.properties.id) }); }
+    });
+    // clic sul retino di una sede (fuori dal simbolo): stessa scheda
+    m.on("mouseenter", "contorni-retino", () => { m.getCanvas().style.cursor = "pointer"; });
+    m.on("mouseleave", "contorni-retino", () => { m.getCanvas().style.cursor = ""; });
+    m.on("click", "contorni-retino", (e) => {
+      if (stato.cliccata) { stato.cliccata = false; return; }  // clic già preso dal simbolo
+      const f = e.features && e.features[0];
       if (f) invia({ tipo: "sede", id: Number(f.properties.id) });
     });
+    m.on("click", () => { setTimeout(() => { stato.cliccata = false; }, 0); });
     // la mappa prende il fuoco quando il puntatore ci entra o la si tocca: tastiera (+, −, frecce) senza un clic in più
     const fuoco = () => { if (document.activeElement !== m.getCanvas()) m.getCanvas().focus({ preventScroll: true }); };
     m.getCanvas().addEventListener("pointerdown", fuoco);
     m.getContainer().addEventListener("mouseenter", fuoco);
-    m.on("moveend", () => { inviaStato(); aggiornaAvviso(); aggiornaAttribuzione(); if (stato.modo === "3d") edifici3d(); });
+    m.on("moveend", () => { inviaStato(); aggiornaAvviso(); aggiornaAttribuzione(); if (stato.modo === "3d") edifici3d(); contorniNellaVista(); });
     m.on("error", (e) => erroreTessera(e));
+    m.on("idle", verificaCorpi);
     document.addEventListener("keydown", tastiera3d);
     comandi3d(m);
   }
@@ -208,7 +304,7 @@
   const STRATI_CONFINI = ["confini-comuni", "confini-comune-scelto", "confini-province", "confini-regioni-alone", "confini-regioni", "confini-regione-scelta"];
   function coloriConfini() {
     const m = stato.mappa;
-    if (!m || !m.getLayer("confini-regioni")) return;
+    if (!m) return;
     const foto = stato.livelli.ortofoto !== false;
     const linea = foto ? "#ffffff" : "#1c1820", alone = foto ? "#1c1820" : "#ffffff";
     const imposta = (id, k, v) => { if (m.getLayer(id)) m.setPaintProperty(id, k, v); };
@@ -219,32 +315,74 @@
     imposta("confini-province", "line-opacity", foto ? 0.85 : 0.7);
     imposta("confini-comuni", "line-color", linea);
     imposta("confini-comuni", "line-opacity", foto ? 0.7 : 0.55);
+    for (const id of ["comuni-nomi-grandi", "comuni-nomi-piccoli"]) {
+      imposta(id, "text-color", foto ? "#ffffff" : "#3a3440");
+      imposta(id, "text-halo-color", foto ? "rgba(28,24,32,0.85)" : "rgba(255,255,255,0.9)");
+      imposta(id, "text-halo-width", 1.4);
+    }
   }
 
   // ------------------------------------------------------------------ sedi e livelli
   function sedi(elenco, inquadraDopo) {
     stato.sedi = elenco.filter((s) => Number.isFinite(numero(s.lat)) && Number.isFinite(numero(s.lon)));
     const features = stato.sedi.map((s) => {
-      const t = tipoDi(s), d = dismessa(s), base = `sede-${t}${d ? "-dismessa" : ""}`;
+      const t = tipoDi(s), d = dismessa(s), cat = livelloCategoria(s), base = nomeSimbolo(t, cat, d);
       return { type: "Feature", geometry: { type: "Point", coordinates: [numero(s.lon), numero(s.lat)] },
         properties: { id: s.id, codice: s.codice || "", denominazione: s.denominazione || "", tipo: t, dismessa: d,
           invertite: s.invertite === true, indirizzo: s.indirizzo || "", comune: s.comune || "",
-          icona: base, icona_vicino: STILI[t][0] === "cerchio" ? `${base}-vicino` : base, ordine: d ? 0 : 1 } };
+          livello: cat, categoria: CATEGORIE[cat].nome, scala: CATEGORIE[cat].scala,
+          icona: base, icona_vicino: STILI[t][0] === "cerchio" ? `${base}-vicino` : base,
+          // sopra gli ospedali, poi distretto e territorio; le dismesse sotto a tutte
+          ordine: d ? 0 : 4 - cat } };
     });
     const src = stato.mappa.getSource("sedi");
     if (src) src.setData({ type: "FeatureCollection", features });
+    disegnaContorni();
     if (inquadraDopo) inquadra();
+    else contorniNellaVista();
   }
   function visibili() {
     return stato.sedi.filter((s) => stato.livelli[tipoDi(s)] && (!dismessa(s) || stato.livelli.dismesse));
   }
-  function filtri() {
-    const m = stato.mappa;
-    if (!m || !m.getLayer("sedi")) return;
+  function filtroSedi() {
     const tipi = Object.keys(STILI).filter((t) => stato.livelli[t]);
     const f = ["all", ["in", ["get", "tipo"], ["literal", tipi]]];
     if (!stato.livelli.dismesse) f.push(["!", ["get", "dismessa"]]);
+    return f;
+  }
+  function filtri() {
+    const m = stato.mappa;
+    if (!m || !m.getLayer("sedi")) return;
+    const f = filtroSedi();
     m.setFilter("sedi", f);
+    m.setFilter("sedi-etichette", f);
+    m.setFilter("contorni-retino", ["all", f, ["==", ["get", "retino"], true]]);
+    m.setFilter("contorni-bordo", ["all", f, ["==", ["get", "retino"], true]]);
+    m.setFilter("contorni-lotto", ["all", f, ["==", ["get", "retino"], false]]);
+    filtriCorpi();
+  }
+  // testo delle etichette: nome intero fino al livello `nomi`, codice fino al livello `codici` (0 = nessuno)
+  function etichette(d) {
+    for (const k of ["nomi", "codici"]) if (d[k] !== undefined) stato.etichette[k] = Math.max(0, Math.min(3, Number(d[k]) || 0));
+    const m = stato.mappa;
+    if (!m || !m.getLayer("sedi-etichette")) return;
+    const { nomi, codici } = stato.etichette;
+    const nome = ["<=", ["get", "livello"], nomi], cod = ["<=", ["get", "livello"], codici];
+    m.setLayoutProperty("sedi-etichette", "text-field", ["case",
+      ["all", nome, cod], ["concat", ["get", "codice"], " · ", ["get", "denominazione"]],
+      nome, ["get", "denominazione"], cod, ["get", "codice"], ""]);
+    m.setLayoutProperty("sedi-etichette", "visibility", nomi || codici ? "visible" : "none");
+  }
+  // nomi dei comuni: un solo file per tutta Italia (≈ 300 kB, 100 kB compresso), caricato all'apertura
+  async function caricaNomiComuni() {
+    try {
+      const r = await fetch("dati/comuni_nomi.json");
+      if (!r.ok) throw new Error(String(r.status));
+      const d = await r.json();
+      stato.fonteComuni = d.fonte || "";
+      stato.mappa.getSource("comuni-nomi").setData({ type: "FeatureCollection", features: (d.comuni || []).map(([lon, lat, nome, ab]) => (
+        { type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: { nome, ab } })) });
+    } catch { /* senza nomi dei comuni la mappa resta usabile */ }
   }
   function livelli(l) {
     stato.livelli = { ...stato.livelli, ...l };
@@ -256,10 +394,13 @@
     vedi("catasto", stato.livelli.catasto);
     vedi("fabbricati", stato.livelli.fabbricati);
     for (const id of STRATI_CONFINI) vedi(id, stato.livelli.confini !== false);
+    for (const id of ["comuni-nomi-grandi", "comuni-nomi-piccoli"]) vedi(id, stato.livelli.comuni !== false);
+    for (const id of ["contorni-retino", "contorni-bordo", "contorni-lotto"]) vedi(id, stato.livelli.contorni !== false);
     coloriConfini();
     filtri();
     aggiornaAvviso();
     aggiornaAttribuzione();
+    if (stato.pronta) contorniNellaVista();
   }
   function romagna(anima) {
     const r = stato.config.riquadro;
@@ -275,6 +416,143 @@
     let w = 180, s = 90, e = -180, n = -90;
     for (const x of v) { const lo = numero(x.lon), la = numero(x.lat); w = Math.min(w, lo); e = Math.max(e, lo); s = Math.min(s, la); n = Math.max(n, la); }
     m.fitBounds([[w, s], [e, n]], { padding: 48, maxZoom: 17, duration: 800 });
+  }
+
+  // ------------------------------------------------------------------ contorni delle sedi (particelle e corpi)
+  // Dallo zoom ZOOM_CONTORNI: per le sedi nella vista che non li hanno ancora si chiede GET /mappa/contorni (6 alla volta,
+  // una richiesta per volta: il WFS dell'AdE risponde in 5-20 s; il server conserva i risultati). Un errore si riprova
+  // dopo 5 minuti.
+  function sediNellaVista() {
+    const m = stato.mappa, b = m.getBounds(), dentro = [];
+    for (const s of visibili()) {
+      const lo = numero(s.lon), la = numero(s.lat);
+      if (lo >= b.getWest() && lo <= b.getEast() && la >= b.getSouth() && la <= b.getNorth()) dentro.push(s);
+    }
+    return dentro;
+  }
+  async function contorniNellaVista() {
+    const m = stato.mappa;
+    if (!m || !stato.urlContorni || stato.livelli.contorni === false || m.getZoom() < ZOOM_CONTORNI - 0.5 || stato.caricamentoContorni) return;
+    const ora = Date.now();
+    const mancanti = sediNellaVista().map((s) => Number(s.id)).filter((id) => !stato.contorni.has(id)
+      && !(stato.contorniErrori.get(id) > ora - 300000));
+    if (!mancanti.length) { stato.contorniInCorso.clear(); aggiornaAvviso(); return; }
+    stato.caricamentoContorni = true;
+    stato.contorniInCorso = new Set(mancanti);
+    aggiornaAvviso();
+    const gruppo = mancanti.slice(0, 6);
+    try {
+      const r = await fetch(`${stato.urlContorni}?ids=${gruppo.join(",")}`, { credentials: "include" });
+      if (!r.ok) throw new Error(`il server risponde ${r.status}`);
+      const d = await r.json();
+      for (const id of gruppo) {
+        const k = (d.contorni || {})[String(id)];
+        if (k) stato.contorni.set(id, k);
+        else stato.contorniErrori.set(id, Date.now());
+      }
+      const errori = Object.values(d.errori || {});
+      stato.avvisi.contorni = errori.length
+        ? `Contorni catastali di ${errori.length} sed${errori.length > 1 ? "i" : "e"} non disponibili (${errori[0]}): si riprova tra qualche minuto.` : "";
+    } catch (err) {
+      for (const id of gruppo) stato.contorniErrori.set(id, Date.now());
+      stato.avvisi.contorni = `Contorni catastali non disponibili: ${err.message || err}.`;
+    }
+    stato.caricamentoContorni = false;
+    disegnaContorni();
+    inviaStato();
+    contorniNellaVista();                   // le altre sedi della vista, se ci sono
+  }
+  // archivio dei corpi 3D (EuGEnio) che copre il punto, o null
+  function archivioNelPunto(lon, lat) {
+    const i = (stato.archivi || []).findIndex((a) => lon >= a.riquadro[0] && lon <= a.riquadro[2] && lat >= a.riquadro[1] && lat <= a.riquadro[3]);
+    return i < 0 ? null : i;
+  }
+  async function disegnaContorni() {
+    const m = stato.mappa;
+    if (!m || !m.getSource("contorni")) return;
+    if (stato.contorni.size) await caricaArchivi();
+    const per = new Map(stato.sedi.map((s) => [Number(s.id), s]));
+    const features = [];
+    stato.chiaviCorpi = new Map();          // archivio → ["foglio/numero", …] dei corpi da evidenziare
+    for (const [id, k] of stato.contorni) {
+      const s = per.get(id);
+      if (!s || !k.geometria) continue;
+      const t = tipoDi(s);
+      let retino = true;
+      // edifici dentro un archivio 3D: retino sui corpi delle particelle, la particella resta tratteggiata
+      if (t === "edificio" && k.particelle && k.particelle.length && !stato.senzaCorpi.has(id)) {
+        const a = archivioNelPunto(numero(s.lon), numero(s.lat));
+        if (a !== null) {
+          retino = false;
+          const chiavi = stato.chiaviCorpi.get(a) || [];
+          for (const p of k.particelle) chiavi.push(`${p.foglio}/${p.numero}`);
+          stato.chiaviCorpi.set(a, chiavi);
+        }
+      }
+      features.push({ type: "Feature", geometry: k.geometria,
+        properties: { id, tipo: t, dismessa: dismessa(s), retino, codice: s.codice || "" } });
+    }
+    m.getSource("contorni").setData({ type: "FeatureCollection", features });
+    for (const a of stato.chiaviCorpi.keys()) corpiContorni(a);
+    filtriCorpi();
+  }
+  // sorgente PMTiles dei corpi di un archivio (la stessa per gli edifici 3D e per i contorni)
+  function sorgenteCorpi(k) {
+    const m = stato.mappa, id = `edifici3d-${k}`, a = stato.archivi[k];
+    if (!m.getSource(id)) m.addSource(id, { type: "vector", url: `pmtiles://${stato.config.edifici3d}${a.base}corpi.pmtiles`, attribution: a.attribuzione || "" });
+    return id;
+  }
+  function corpiContorni(k) {
+    const m = stato.mappa;
+    if (stato.corpi.has(k)) return;
+    stato.corpi.add(k);
+    const src = sorgenteCorpi(k), colore = STILI.edificio[1];
+    const base = { source: src, "source-layer": "corpi", minzoom: ZOOM_CONTORNI - 0.5, filter: ["==", ["get", "id"], ""] };
+    m.addLayer({ id: `corpi-retino-${k}`, type: "fill", ...base,
+      paint: { "fill-pattern": "retino-edificio", "fill-opacity": ["interpolate", ["linear"], ["zoom"], ZOOM_CONTORNI - 0.5, 0, ZOOM_CONTORNI, 0.9] } }, "contorni-lotto");
+    m.addLayer({ id: `corpi-bordo-${k}`, type: "line", ...base,
+      paint: { "line-color": colore, "line-width": ["interpolate", ["linear"], ["zoom"], ZOOM_CONTORNI, 1.5, 19, 3] } }, "contorni-lotto");
+  }
+  // A mappa ferma, per ogni edificio nella vista con la particella tratteggiata: se nelle tessere caricate dell'archivio
+  // non c'è nessun corpo con quel foglio e numero (particella senza fabbricati nel DBTR, numerazione diversa), il retino
+  // torna sulla particella. Le tessere dei corpi arrivano fino allo zoom 16: si controlla da lì in su.
+  function verificaCorpi() {
+    const m = stato.mappa;
+    if (!m || m.getZoom() < 16 || !stato.corpi.size) return;
+    let cambiato = false;
+    for (const s of sediNellaVista()) {
+      const id = Number(s.id), k = stato.contorni.get(id);
+      if (stato.corpiVerificati.has(id) || !k || !k.particelle || !k.particelle.length || tipoDi(s) !== "edificio") continue;
+      const a = archivioNelPunto(numero(s.lon), numero(s.lat));
+      if (a === null || !m.getSource(`edifici3d-${a}`) || !m.isSourceLoaded(`edifici3d-${a}`)) continue;
+      const chiavi = new Set(k.particelle.map((p) => `${p.foglio}/${p.numero}`));
+      const trovati = m.querySourceFeatures(`edifici3d-${a}`, { sourceLayer: "corpi" })
+        .some((f) => chiavi.has(`${f.properties.foglio}/${f.properties.numero}`));
+      stato.corpiVerificati.add(id);
+      if (!trovati) { stato.senzaCorpi.add(id); cambiato = true; }
+    }
+    if (cambiato) disegnaContorni();
+  }
+  // corpi da evidenziare: foglio/numero delle particelle delle sedi visibili (tipi e dismesse dal pannello)
+  function filtriCorpi() {
+    const m = stato.mappa;
+    if (!m || !stato.chiaviCorpi) return;
+    const vedi = stato.livelli.contorni !== false && stato.livelli.edificio;
+    const visibiliId = new Set(visibili().map((s) => Number(s.id)));
+    for (const k of stato.corpi) {
+      const chiavi = [];
+      for (const [id, c] of stato.contorni) {
+        const s = stato.sedi.find((x) => Number(x.id) === id);
+        if (!s || !visibiliId.has(id) || tipoDi(s) !== "edificio" || archivioNelPunto(numero(s.lon), numero(s.lat)) !== k) continue;
+        for (const p of c.particelle || []) chiavi.push(`${p.foglio}/${p.numero}`);
+      }
+      const f = ["in", ["concat", ["to-string", ["get", "foglio"]], "/", ["to-string", ["get", "numero"]]], ["literal", chiavi]];
+      for (const id of [`corpi-retino-${k}`, `corpi-bordo-${k}`]) {
+        if (!m.getLayer(id)) continue;
+        m.setFilter(id, f);
+        m.setLayoutProperty(id, "visibility", vedi ? "visible" : "none");
+      }
+    }
   }
 
   // ------------------------------------------------------------------ stato verso l'app, avviso e attribuzione
@@ -295,6 +573,10 @@
     }
     const dett = ["catasto", "fabbricati"].filter((id) => stato.livelli[id] && fonte(id) && z < (fonte(id).zoom_min || 0));
     if (dett.length) righe.push(`${dett.map((id) => fonte(id).nome).join(" e ")}: si vedono dallo zoom ${zoomDettaglio()} (ora ${z.toFixed(1)}): ingrandisci.`);
+    if (stato.caricamentoContorni && stato.contorniInCorso.size) {
+      const n = stato.contorniInCorso.size;
+      righe.push(`Contorni catastali di ${n} sed${n > 1 ? "i" : "e"} in arrivo dall'Agenzia delle Entrate (servizio lento: 5-20 secondi, poi restano in memoria).`);
+    }
     if (stato.modo === "3d") {
       if (!stato.config.edifici3d) righe.push("Vista 3D senza edifici: archivio degli edifici 3D non configurato (PATRIMONIO_EDIFICI3D).");
       else if (z < ZOOM_3D - 0.01) righe.push(`Edifici 3D dallo zoom ${ZOOM_3D}: avvicinati (ora ${z.toFixed(1)}).`);
@@ -319,12 +601,16 @@
     if (stato.livelli.ortofoto) cita("ortofoto");
     if (stato.livelli.mappa) cita("mappa");
     if ((stato.livelli.catasto || stato.livelli.fabbricati) && m.getZoom() >= zoomDettaglio()) cita("catasto");
-    if (stato.modo === "3d" && stato.aggiunti.size) {
-      const att = new Set([...stato.aggiunti].map((k) => stato.archivi[k] && stato.archivi[k].attribuzione).filter(Boolean));
-      righe.push(`Edifici 3D: ${[...att].join("; ")}, tramite EuGEnio – eugenio.statocritico.it`);
+    const contorniVisti = stato.livelli.contorni !== false && m.getZoom() >= ZOOM_CONTORNI - 0.5 && stato.contorni.size;
+    if (contorniVisti) righe.push("Contorni: Agenzia delle Entrate – Cartografia catastale (CC BY 4.0)");
+    const archivi = new Set([...(stato.modo === "3d" ? stato.aggiunti : []), ...(contorniVisti ? stato.corpi : [])]);
+    if (archivi.size) {
+      const att = new Set([...archivi].map((k) => stato.archivi[k] && stato.archivi[k].attribuzione).filter(Boolean));
+      righe.push(`${stato.modo === "3d" ? "Edifici 3D" : "Corpi degli edifici"}: ${[...att].join("; ")}, tramite EuGEnio – eugenio.statocritico.it`);
     }
+    if (stato.livelli.comuni !== false && stato.fonteComuni) righe.push(`Nomi dei comuni: ${stato.fonteComuni}`);
     if (C) righe.push(C.ATTRIBUZIONE);
-    righe.push("Mappa: MapLibre GL JS (BSD-3-Clause), codice ripreso da EuGEnio (AGPL-3.0)");
+    righe.push("Mappa: MapLibre GL JS (BSD-3-Clause), codice ripreso da EuGEnio (AGPL-3.0); caratteri Noto Sans (SIL OFL 1.1)");
     $("attribuzione").textContent = righe.join(" · ");
   }
 
@@ -405,14 +691,13 @@
     const m = stato.mappa;
     await caricaArchivi();
     if (stato.modo !== "3d" || m.getZoom() < ZOOM_3D - 2) { aggiornaAvviso(); return; }
-    for (const [a, k] of archiviNellaVista()) {
+    for (const [, k] of archiviNellaVista()) {
       if (stato.aggiunti.has(k)) continue;
       stato.aggiunti.add(k);
-      const id = `edifici3d-${k}`;
-      m.addSource(id, { type: "vector", url: `pmtiles://${stato.config.edifici3d}${a.base}corpi.pmtiles`, attribution: a.attribuzione || "" });
+      const id = sorgenteCorpi(k);
       m.addLayer({ id, type: "fill-extrusion", source: id, "source-layer": "corpi", minzoom: ZOOM_3D - 1,
         paint: { "fill-extrusion-color": COLORE_EDIFICI, "fill-extrusion-height": ["+", ["get", "altezza"], 0], "fill-extrusion-base": 0,
-          "fill-extrusion-opacity": ["interpolate", ["linear"], ["zoom"], ZOOM_3D - 1, 0, ZOOM_3D, 0.85] } }, "sedi");
+          "fill-extrusion-opacity": ["interpolate", ["linear"], ["zoom"], ZOOM_3D - 1, 0, ZOOM_3D, 0.85] } }, "comuni-nomi-grandi");
     }
     aggiornaAvviso();
     aggiornaAttribuzione();

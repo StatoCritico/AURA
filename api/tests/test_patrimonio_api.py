@@ -246,6 +246,40 @@ class PatrimonioApi(_Base):
             prova_t = self._get(c, "/mappa/prova-tessere")["fonti"]
             self.assertFalse(prova_t["mappa"]["ok"])
             self.assertIn("ConnectError", prova_t["mappa"]["motivo"])
+        # contorni catastali (WFS AdE finto): la particella della tabella catasto (120/1450) vicina al
+        # punto, poi dal file conservato senza richiamare il WFS
+        gml = """<wfs:FeatureCollection xmlns:CP="http://mapserver.gis.umn.edu/mapserver"
+          xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:wfs="http://www.opengis.net/wfs/2.0">{}</wfs:FeatureCollection>"""
+        membro = """<wfs:member><CP:CadastralParcel><CP:msGeometry><gml:Polygon><gml:exterior><gml:LinearRing>
+          <gml:posList>{}</gml:posList></gml:LinearRing></gml:exterior></gml:Polygon></CP:msGeometry>
+          <CP:NATIONALCADASTRALREFERENCE>{}</CP:NATIONALCADASTRALREFERENCE></CP:CadastralParcel></wfs:member>"""
+        dentro = "44.4060 12.1850 44.4075 12.1850 44.4075 12.1875 44.4060 12.1875 44.4060 12.1850"
+        lontana = "44.4080 12.1880 44.4090 12.1880 44.4090 12.1890 44.4080 12.1880"
+        risposta = gml.format(membro.format(dentro, "H199A011900.77") + membro.format(lontana, "H199A012000.1450"))
+        chieste.clear()
+
+        async def wfs(_self, url, **_):
+            chieste.append(url)
+            return httpx.Response(200, content=risposta.encode(), headers={"Content-Type": "text/xml"})
+
+        with mock.patch("httpx.AsyncClient.get", wfs):
+            d = self._get(c, "/mappa/contorni", ids="9,50,9")
+            self.assertEqual(len(chieste), 1)  # la sede 50 non ha coordinate
+            self.assertIn("TYPENAMES=CP:CadastralParcel", chieste[0])
+            k = d["contorni"]["9"]
+            self.assertEqual((k["esito"], [p["rif"] for p in k["particelle"]]), ("catasto", ["H199A012000.1450"]))
+            self.assertEqual(k["particelle"][0]["foglio"], 120)
+            self.assertEqual(k["geometria"]["type"], "MultiPolygon")
+            self.assertEqual(k["geometria"]["coordinates"][0][0][0], [12.188, 44.408])  # lon, lat
+            self.assertEqual(self._get(c, "/mappa/contorni", ids="9")["contorni"]["9"], k)
+            self.assertEqual(len(chieste), 1)
+        with mock.patch("httpx.AsyncClient.get", side_effect=httpx.ConnectError("rete assente")):
+            r = c.patch(P + "/sedi/9", base_url=ENTE, json={"latitudine": 44.4068, "longitudine": 12.1862})
+            self.assertEqual(r.status_code, 200)  # punto cambiato: si ricalcola, l'errore torna leggibile
+            d = self._get(c, "/mappa/contorni", ids="9")
+            self.assertEqual((d["contorni"], list(d["errori"])), ({}, ["9"]))
+            self.assertIn("rete assente", d["errori"]["9"])
+        self.assertEqual(c.patch(P + "/sedi/9", base_url=ENTE, json={"latitudine": 44.4067, "longitudine": 12.1862}).status_code, 200)
 
     def test_02_esporta_importa(self):
         c = self._client()

@@ -20,6 +20,8 @@ Fonti (variabili d'ambiente, per esempio un server di tessere interno dell'AUSL)
   PATRIMONIO_ORTOFOTO_ATTRIBUZIONE
   PATRIMONIO_CATASTO_WMS     WMS INSPIRE della cartografia catastale (AdE, CC BY 4.0): particelle e
                              contorni dei fabbricati (né EPSG:3857 né CORS: sempre dal server)
+  PATRIMONIO_CATASTO_WFS     WFS INSPIRE delle particelle (AdE, CC BY 4.0) per i contorni delle sedi
+                             (common/patrimonio/contorni.py, GET /mappa/contorni; vuoto = contorni spenti)
   PATRIMONIO_EDIFICI3D       sito con gli archivi degli edifici 3D di EuGEnio (`/edifici3d/archivi.json` e
                              i PMTiles dei corpi, CORS aperto; predefinito https://eugenio.statocritico.it;
                              vuoto = vista 3D senza edifici)

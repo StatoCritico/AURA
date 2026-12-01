@@ -95,6 +95,7 @@ Fabbricati dismessi = edifici dismessi.
 | `GET /<tabella>/esporta?formato=ods\|xlsx\|csv` | foglio con i filtri della query |
 | `POST /<tabella>/importa` | file + `conferma`; anteprima o applicazione |
 | `GET /mappa/config`, `GET /mappa/sedi`, `GET /mappa/tessere/<fonte>/<z>/<x>/<y>.png` | sfondi, segnaposto, tessere (proxy con copia in memoria; tessera vuota se la fonte non risponde) |
+| `GET /mappa/contorni?ids=1,2,…` | contorni catastali di al massimo 6 sedi (WFS AdE, conservati per sede in `<archivio>/mappa_contorni/<ente>/`) |
 | `GET /visure/stato`, `GET /visure/sedi` | visura-api e cartella; sedi con particelle e ultima visura |
 | `POST /visure/scarica`, `POST /visure/aggiorna` | accoda a visura-api; archivia i completati (JSON con richiesta e risposta) |
 | `POST /visure/allinea/anteprima`, `POST /visure/allinea/conferma` | differenze e applicazione delle voci scelte (`"tutte"` o elenco di chiavi) |
@@ -126,9 +127,25 @@ postMessage; la mappa rimanda lo stato (zoom, modo, avvisi sulle tessere) e il c
 - Ripiego: se le tessere non arrivano al browser la mappa passa al proxy dell'API
   (`/mappa/tessere/<fonte>/<z>/<x>/<y>.png?anno=`), poi chiede `/mappa/prova-tessere` e lo scrive.
   Il catasto (WMS AdE, né CORS né EPSG:3857) passa sempre dal proxy.
+- Categorie (01/12/2026, `sedi.categoria`): ospedali +25% e più chiari, distretto come sono,
+  territorio (con supporto, terreni e senza categoria) −25% e più scuri; prima di 2D/3D due scelte
+  per scrivere sulla mappa i **nomi interi** (predefinito: ospedali) e i **codici** NXXX (predefinito:
+  fino al distretto) delle sedi: nessuno / ospedali / distretto / territorio (tutte). Glifi Noto Sans
+  serviti dalla pagina (`web/mappa3d/glyphs`, SIL OFL).
+- Nomi dei comuni (01/12/2026): `web/mappa3d/dati/comuni_nomi.json` (punti dai file dei confini,
+  abitanti ISTAT 2011; `deploy/manutenzione/genera_nomi_comuni.py`): da zoom 7 quelli sopra i 10.000
+  abitanti, da zoom 11 tutti.
+- Contorni delle sedi (01/12/2026, da zoom 15, livello «Contorni delle sedi»): retino del colore
+  della sede. Le particelle vengono dal **WFS INSPIRE dell'AdE** (`common/patrimonio/contorni.py`,
+  `GET /mappa/contorni`; solo riquadro, niente filtri, 5-20 s a richiesta, risultato conservato per
+  sede e ricalcolato se cambiano punto o particelle): quelle della tabella `catasto` entro 250 m dal
+  punto, altrimenti quella che contiene il punto. Per gli **edifici** dentro un archivio 3D di
+  EuGEnio il retino va sui **corpi di fabbrica** con lo stesso foglio e numero (proprietà `foglio` e
+  `numero` dei corpi DBTR) e la particella resta tratteggiata; senza archivio, o se lì non c'è nessun
+  corpo di quella particella, il retino copre la particella.
 
 Variabili: `PATRIMONIO_TESSERE_MAPPA`, `PATRIMONIO_ORTOFOTO_TESSERE` (con `{anno}`),
-`PATRIMONIO_ORTOFOTO_ANNI`, `PATRIMONIO_ORTOFOTO_ATTRIBUZIONE`, `PATRIMONIO_CATASTO_WMS`,
+`PATRIMONIO_ORTOFOTO_ANNI`, `PATRIMONIO_ORTOFOTO_ATTRIBUZIONE`, `PATRIMONIO_CATASTO_WMS`, `PATRIMONIO_CATASTO_WFS`,
 `PATRIMONIO_EDIFICI3D`, `PATRIMONIO_TESSERE_DAL_BROWSER` (descritte in `common/patrimonio/mappa.py`).
 Cambiando i domini delle fonti va cambiata anche la CSP della location `/mappa3d/`.
 

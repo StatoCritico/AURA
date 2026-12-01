@@ -3,6 +3,22 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
 tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 01/12/2026 – Mappa: categorie delle sedi, nomi e codici, nomi dei comuni, contorni con il retino
+
+- **Categorie delle sedi** sulla mappa (`sedi.categoria`): ospedali più grandi del 25% e più chiari, distretto come
+  sono, territorio (con supporto, terreni e sedi senza categoria) più piccoli del 25% e più scuri; legenda nel
+  pannello dei livelli.
+- **Nomi e codici delle sedi**: prima di 2D/3D due scelte, «Nomi delle sedi» (predefinito Ospedali) e «Codici delle
+  sedi» (predefinito Distretto), da Nessuno a Ospedali, Distretto, Territorio (tutti). Caratteri Noto Sans serviti
+  dalla pagina della mappa (`web/mappa3d/glyphs`, SIL OFL 1.1).
+- **Nomi dei comuni**: nuovo livello acceso; da lontano i comuni sopra i 10.000 abitanti, dallo zoom 11 tutti
+  (`web/mappa3d/dati/comuni_nomi.json`, generato da `deploy/manutenzione/genera_nomi_comuni.py`).
+- **Contorni delle sedi** dallo zoom 15 con un retino del colore della sede: particelle catastali dal WFS INSPIRE
+  dell'Agenzia delle Entrate (`GET /api/v1/patrimonio/mappa/contorni`, `common/patrimonio/contorni.py`; risultato
+  conservato per sede nella cartella dell'archivio) e, per gli edifici dove EuGEnio ha gli archivi DBTR, i corpi di
+  fabbrica delle stesse particelle (la particella resta tratteggiata). Clic sul retino: scheda della sede. Nuova
+  variabile facoltativa `PATRIMONIO_CATASTO_WFS` (vuota = contorni spenti). Nessuna migrazione.
+
 ## 01/12/2026 – «Mostra» = sola consultazione in tutte le schede; permessi predefiniti dei gruppi
 
 - **Permesso «Mostra»** uguale in tutte le schede di tutte le voci: si guarda, si filtra, si cerca, si cambia la

@@ -53,7 +53,10 @@ menu utente → Informazioni e licenza, con il link al progetto originale. Compo
 | [EuGEnio](https://github.com/statocritico/eugenio) (Paolo Bianco – Stato Critico, stesso autore) | AGPL-3.0 | mappa del patrimonio: pagina `frontend/src/web/mappa3d` ripresa da «Modelli 3D» (`confini_gl.js` copiato, parti di `ortofoto.js` ed `edificio3d.js`); edifici 3D dagli archivi PMTiles di eugenio.statocritico.it |
 | [Ortofoto RGB AGEA 2022-2024](https://geoportale.agea.gov.it/legal-notes) (Geoportale AGEA) | CC BY 4.0 | ortofoto della mappa, tutta Italia (tessere chieste dal browser) |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL | sfondo della mappa |
-| [Cartografia catastale AdE](https://www.agenziaentrate.gov.it) (WMS INSPIRE) | CC BY 4.0 | particelle e fabbricati sulla mappa |
+| [Cartografia catastale AdE](https://www.agenziaentrate.gov.it) (WMS e WFS INSPIRE) | CC BY 4.0 | particelle e fabbricati sulla mappa; contorni delle sedi (WFS delle particelle, dal server) |
+| [DBTR Emilia-Romagna](https://geoportale.regione.emilia-romagna.it) (Regione Emilia-Romagna, via EuGEnio) | CC BY 4.0 | corpi degli edifici delle sedi (retino da vicino) |
+| [comuni-json](https://github.com/matteocontrini/comuni-json) (Matteo Contrini; dati ISTAT, censimento 2011) | dati ISTAT CC BY | abitanti dei comuni per lo strato «Nomi dei comuni» (`web/mappa3d/dati/comuni_nomi.json`) |
+| [Noto Sans](https://github.com/notofonts) (The Noto Project Authors), glifi di [protomaps/basemaps-assets](https://github.com/protomaps/basemaps-assets) | SIL OFL 1.1 | caratteri delle etichette della mappa (`web/mappa3d/glyphs`, con `OFL.txt`) |
 | [ISTAT – Confini delle unità amministrative](https://www.istat.it/) (generalizzati, via Gramscii) | CC BY 4.0 | confini di regioni, province e comuni sulla mappa (file di EuGEnio) |
 | [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 5.24.0 | BSD-3-Clause | mappa 2D e 3D del patrimonio (inclusa in `web/mappa3d/lib`, niente CDN) |
 | [PMTiles](https://github.com/protomaps/PMTiles) 4.4.1 | BSD-3-Clause | lettura degli archivi degli edifici 3D (inclusa in `web/mappa3d/lib`) |

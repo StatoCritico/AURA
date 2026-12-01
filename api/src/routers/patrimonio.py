@@ -20,6 +20,7 @@ Permessi: voce "patrimonio" della matrice dei gruppi (`richiede_voce`): "mostra"
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import logging
@@ -27,16 +28,18 @@ import math
 import re
 import time
 import unicodedata
+import xml.etree.ElementTree as ET
 from datetime import datetime
 from functools import wraps
 from http import HTTPStatus
+from pathlib import Path
 from typing import Any
 
 import httpx
 from common.nocobase import scrittura
 from common.nocobase.db import colonne_presenti, messaggio_errore
 from common.nocobase.modelli import Catasto, Comune, Sede
-from common.patrimonio import allinea, archivio_catasto, fogli, mappa, tabelle
+from common.patrimonio import allinea, archivio_catasto, contorni, fogli, mappa, tabelle
 from common.patrimonio.modelli import (
     MODELLI,
     TABELLE_SOLA_LETTURA,
@@ -330,6 +333,62 @@ async def tessera(fonte: str, z: int, x: int, y: int):
                 f"Tessera non disponibile: {_motivo(e)}", status=HTTPStatus.BAD_GATEWAY, mimetype="text/plain",
                 headers={"Cache-Control": "no-store"})  # fmt: skip
     return current_app.response_class(copia[0], mimetype=copia[1], headers=intestazioni)
+
+
+@bp.get("/mappa/contorni")
+@lettura
+async def mappa_contorni():
+    """Contorni catastali delle sedi `ids` (al massimo 6 per richiesta, in parallelo: il WFS dell'AdE
+    risponde in 5-20 secondi),
+    per il retino della mappa da vicino (common/patrimonio/contorni.py). Risposta:
+    {"contorni": {id: {esito, geometria, particelle}}, "errori": {id: motivo}}; i risultati si
+    conservano in un file per sede nella cartella dell'archivio."""
+    ids = list(dict.fromkeys(int(x) for x in re.findall(r"\d+", request.args.get("ids", ""))))[:6]
+    if not ids:
+        return {"contorni": {}, "errori": {}}
+    if not contorni.wfs():
+        return {"contorni": {}, "errori": {}, "spento": True}
+    richiede_ente_nocobase()
+    q = await scrittura.seleziona(db_nocobase(), Sede)
+    sedi = [s for s in (await db_nocobase().scalars(q.where(Sede.id.in_(ids)))).all() if mappa.ha_posizione(s.tipo)]
+    grezze = {r[0]: (r[1], r[2]) for r in await db_nocobase().execute(select(
+        Sede.id, type_coerce(Sede.latitudine, String), type_coerce(Sede.longitudine, String),
+    ).where(Sede.id.in_([s.id for s in sedi])))} if sedi else {}  # fmt: skip
+    unita = await _unita_valide({s.id for s in sedi}) if sedi else []
+    cartella = Path(impostazioni().archivio_dir) / "mappa_contorni" / re.sub(r"[^\w-]", "_", str(ente_id()))
+    uscita: dict[str, dict] = {}
+    errori: dict[str, str] = {}
+    da_fare = []
+    for s in sedi:
+        lat, lon, _ = mappa.coordinate(*grezze.get(s.id, (None, None)))
+        if lat is None:
+            continue
+        rif = contorni.riferimenti((u.foglio, u.particella) for u in unita if u.sede_id == s.id)
+        chiave = contorni.chiave_cache(lat, lon, rif)
+        conservato = contorni.leggi_cache(cartella, s.id, chiave)
+        if conservato is not None:
+            uscita[str(s.id)] = conservato
+        else:
+            da_fare.append((s.id, lat, lon, rif, chiave))
+    if da_fare:
+        async with httpx.AsyncClient(timeout=40, follow_redirects=True,
+                                     headers={"User-Agent": "AURA-patrimonio/1.0 (AUSL della Romagna)"}) as c:  # fmt: skip
+            limite = asyncio.Semaphore(6)
+
+            async def una(sid, lat, lon, rif, chiave):
+                async with limite:
+                    try:
+                        r = await contorni.contorno(c, lat, lon, rif)
+                    except (httpx.HTTPError, ValueError, ET.ParseError) as e:
+                        errori[str(sid)] = _motivo(e)
+                        return
+                contorni.scrivi_cache(cartella, sid, chiave, r)
+                uscita[str(sid)] = r
+
+            await asyncio.gather(*(una(*x) for x in da_fare))
+        if errori:
+            log.warning("Contorni catastali non disponibili per %d sedi: %s", len(errori), next(iter(errori.values())))
+    return {"contorni": uscita, "errori": errori, "attribuzione": contorni.ATTRIBUZIONE}
 
 
 @bp.get("/mappa/prova-tessere")
