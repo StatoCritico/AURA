@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../permessi.dart';
 import 'api_patrimonio.dart';
 import 'navigazione.dart';
 import 'scheda_sintetica.dart';
@@ -122,7 +123,7 @@ class _SchedaSingolaState extends State<SchedaSingola> {
 
   Widget _campo(ColonnaPatrimonio c, Map<String, dynamic> riga, Map<String, dynamic> etichette) {
     final etichetta = c.obbligatoria ? '${c.etichetta} *' : c.etichetta;
-    if (c.solaLettura) {
+    if (c.solaLettura || SolaLettura.di(context)) {
       final nomi = etichette[c.campo] as Map<String, dynamic>?;
       final Object? v = c.tipo == 'rif' ? (nomi?['${riga[c.campo]}'] ?? riga[c.campo]) : riga[c.campo];
       return InputDecorator(
@@ -200,7 +201,7 @@ class _SchedaSingolaState extends State<SchedaSingola> {
           onSelected: widget.onScegli,
         ),
         if (_dati != null && widget.azioni != null) ...widget.azioni!(context, _dati!['riga'] as Map<String, dynamic>),
-        if (_dati != null)
+        if (_dati != null && !SolaLettura.di(context))
           FilledButton.icon(
             onPressed: _cambiati.isEmpty || _salvo ? null : _salva,
             icon: const Icon(Icons.save_outlined),

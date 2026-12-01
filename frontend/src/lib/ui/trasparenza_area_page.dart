@@ -31,8 +31,12 @@ class AreaTrasparenzaPage extends StatefulWidget {
   /// Scheda da aprire dentro [scheda] (es. 'Proposte' dalla Home).
   final String? sottoscheda;
 
-  /// Le schede che l'utente vede, nell'ordine della barra.
-  static List<SchedaTrasparenza> schede(Utente u) => [
+  /// Le schede che l'utente vede, nell'ordine della barra: modulo dell'ente, ruoli e permesso
+  /// del gruppo sulla scheda (AURA, Amministrazione → Gruppi: «Inattivo» = non c'è).
+  static List<SchedaTrasparenza> schede(Utente u) =>
+      [for (final s in _perRuolo(u)) if (u.vedeScheda('trasparenza', s.etichetta)) s];
+
+  static List<SchedaTrasparenza> _perRuolo(Utente u) => [
         if (u.modulo('trasparenza') && u.isTrasparenza)
           (chiave: 'trasparenza', etichetta: 'Verifiche ANAC', icona: Icons.verified_outlined, attiva: true),
         if (u.modulo('anticorruzione') && u.isAnticorruzione)

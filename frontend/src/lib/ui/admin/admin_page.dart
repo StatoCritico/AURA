@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../util/download.dart';
 import '../comuni.dart';
+import '../permessi.dart';
 import 'package:provider/provider.dart';
 
 import '../../stato/auth_state.dart';
@@ -48,11 +49,13 @@ class AdminPage extends StatelessWidget {
         const (Scheda(Icon(Icons.inventory_2_outlined), 'Pacchetti'), PacchettiPage()),
       // AURA: gli aggiornamenti Normattiva sono in Archivi → Aggiornamenti (archivi/archivi_page.dart)
     ];
+    // AURA (Gruppi): come nelle altre voci (l'amministratore vede comunque tutto)
+    final visibili = schedeVisibili(context, 'amministrazione', schede, (s) => s.$1.testo);
     return DefaultTabController(
-      length: schede.length,
+      length: visibili.length,
       child: Column(children: [
-        BarraSchede(schede: [for (final s in schede) s.$1]),
-        Expanded(child: TabBarView(children: [for (final s in schede) s.$2])),
+        BarraSchede(schede: [for (final s in visibili) s.$1]),
+        Expanded(child: TabBarView(children: [for (final s in visibili) s.$2])),
         // riconoscimento all'originale (NOTICE di atti-pa): sempre visibile in fondo
         const Divider(height: 1),
         const Padding(padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6), child: CreditiAttiPa()),

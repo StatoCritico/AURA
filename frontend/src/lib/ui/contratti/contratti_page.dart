@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../permessi.dart';
 import 'contratti_api.dart';
 import 'contratti_elenco.dart';
 import 'operatori.dart';
@@ -12,7 +13,8 @@ import 'tabelle_riferimento.dart';
 /// ed E, D87), Operatori. Contratti e operatori hanno la vista doppia Elenco/Scheda.
 ///
 /// Collegamento nel menu (home_shell.dart, agente generale): `ContrattiPage(scheda: _scheda)`;
-/// [solaLettura] true per i gruppi con la voce `contratti` a "mostra".
+/// [solaLettura] true: tutta la pagina in consultazione; altrimenti ogni scheda segue il permesso
+/// del gruppo (AURA, Amministrazione → Gruppi: «Mostra» = sola lettura, «Inattivo» = non c'è).
 class ContrattiPage extends StatefulWidget {
   const ContrattiPage({super.key, this.scheda, this.solaLettura = false});
 
@@ -47,48 +49,57 @@ class _ContrattiPageState extends State<ContrattiPage> {
 
   @override
   Widget build(BuildContext context) {
-    final ro = widget.solaLettura;
-    final iniziale = ContrattiPage.schede.indexOf(widget.scheda ?? 'Contratti');
-    final contenuti = <(IconData, Widget)>[
-      (Icons.category_outlined, TabellaRiferimento(tabella: 'tipi', titolo: 'Tipi di contratto', solaLettura: ro,
+    // AURA (Gruppi): sola lettura per tutta la pagina ([ContrattiPage.solaLettura]) o per la
+    // scheda a «Mostra»; le schede «Inattivo» non ci sono
+    bool ro(String scheda) => widget.solaLettura || solaLetturaScheda(context, 'contratti', scheda);
+    final tutte = <(IconData, String, Widget)>[
+      (Icons.category_outlined, 'Tipi di contratto', TabellaRiferimento(tabella: 'tipi', titolo: 'Tipi di contratto',
+          solaLettura: ro('Tipi di contratto'),
           descrizione: 'Tabella tipi_contratto in archivio. AQ → Accordi quadro, CA → Contratti applicativi; gli altri '
               'tipi sono Affidamenti, salvo le categorie I ed E (Servizi professionali).')),
-      (Icons.gavel_outlined, TabellaRiferimento(tabella: 'codici', titolo: 'Codici', solaLettura: ro,
+      (Icons.gavel_outlined, 'Codici', TabellaRiferimento(tabella: 'codici', titolo: 'Codici', solaLettura: ro('Codici'),
           descrizione: 'Le evoluzioni del codice dei contratti pubblici dal D.Lgs. 50/2016 (tabella di AURA). Il CCNN '
               'vigente alla nascita del contratto gli resta assegnato: i modelli di atto lo seguono.')),
-      (Icons.badge_outlined, TabellaRiferimento(tabella: 'tipi-ruolo', titolo: 'Tipi di ruolo', solaLettura: ro,
+      (Icons.badge_outlined, 'Tipi di ruolo', TabellaRiferimento(tabella: 'tipi-ruolo', titolo: 'Tipi di ruolo',
+          solaLettura: ro('Tipi di ruolo'),
           descrizione: 'I tipi di ruolo dei ruoli di Bitrix24 (specchio in archivio, D87).')),
-      (Icons.label_outline, TabellaRiferimento(tabella: 'classificazioni', titolo: 'Classificazioni', solaLettura: ro,
+      (Icons.label_outline, 'Classificazioni', TabellaRiferimento(tabella: 'classificazioni', titolo: 'Classificazioni',
+          solaLettura: ro('Classificazioni'),
           descrizione: 'Tabella classificazioni in archivio: sui contratti la decide Bitrix24 (D98).')),
-      (Icons.view_list_outlined, TabellaRiferimento(tabella: 'categorie', titolo: 'Categorie', solaLettura: ro,
+      (Icons.view_list_outlined, 'Categorie', TabellaRiferimento(tabella: 'categorie', titolo: 'Categorie',
+          solaLettura: ro('Categorie'),
           descrizione: 'La lettera del codice AAXNN del contratto; accordi quadro AQNN e applicativi AQNNCANN (regole delle cartelle v04).')),
       // il Builder legge _riferimenti solo quando la scheda si vede: niente richiesta senza chi l'ascolta
-      (Icons.handshake_outlined, Builder(
+      (Icons.handshake_outlined, 'Contratti', Builder(
         builder: (context) => Caricamento<Map<String, dynamic>>(
           future: _riferimenti,
           riprova: _ricaricaRiferimenti,
-          builder: (context, rif) => _Contratti(riferimenti: rif, solaLettura: ro),
+          builder: (context, rif) => _Contratti(riferimenti: rif, solaLettura: ro('Contratti')),
         ),
       )),
-      (Icons.business_outlined, OperatoriPage(solaLettura: ro)),
+      (Icons.business_outlined, 'Operatori', OperatoriPage(solaLettura: ro('Operatori'))),
     ];
+    final contenuti = schedeVisibili(context, 'contratti', tutte, (c) => c.$2);
+    if (contenuti.isEmpty) return const Center(child: Text('Nessuna scheda di Contratti per il tuo gruppo.'));
+    final chiesta = contenuti.indexWhere((c) => c.$2 == (widget.scheda ?? 'Contratti'));
+    final predefinita = contenuti.indexWhere((c) => c.$2 == 'Contratti');
     return DefaultTabController(
       length: contenuti.length,
-      initialIndex: iniziale < 0 ? 5 : iniziale,
+      initialIndex: chiesta >= 0 ? chiesta : (predefinita >= 0 ? predefinita : 0),
       child: Builder(builder: (context) {
         final controller = DefaultTabController.of(context);
         return Column(children: [
           BarraSchede(
-            schede: [for (final (i, c) in contenuti.indexed) Scheda(Icon(c.$1), ContrattiPage.schede[i])],
+            schede: [for (final c in contenuti) Scheda(Icon(c.$1), c.$2)],
             onTap: (i) {
-              if (i == 5) _ricaricaRiferimenti();
+              if (contenuti[i].$2 == 'Contratti') _ricaricaRiferimenti();
             },
             controller: controller,
           ),
           Expanded(
             child: TabBarView(
               physics: const NeverScrollableScrollPhysics(),
-              children: [for (final c in contenuti) c.$2],
+              children: [for (final c in contenuti) c.$3],
             ),
           ),
         ]);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../comuni.dart';
+import '../permessi.dart';
 import 'api_patrimonio.dart';
 import 'mappa_page.dart';
 import 'navigazione.dart';
@@ -15,15 +16,8 @@ import 'visure_page.dart';
 class PatrimonioPage extends StatefulWidget {
   const PatrimonioPage({super.key});
 
-  @override
-  State<PatrimonioPage> createState() => _PatrimonioPageState();
-}
-
-class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProviderStateMixin {
-  final _navigatore = NavigatorePatrimonio();
-  late final TabController _schede = TabController(length: paginePatrimonio.length, vsync: this);
-
-  static const _voci = <(IconData, String)>[
+  /// Le schede, nell'ordine di [paginePatrimonio] (etichette come in common/gruppi.py).
+  static const voci = <(IconData, String)>[
     (Icons.map_outlined, 'Mappa'),
     (Icons.hub_outlined, 'Ambiti'),
     (Icons.location_city_outlined, 'Comuni'),
@@ -35,6 +29,21 @@ class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProvid
   ];
 
   @override
+  State<PatrimonioPage> createState() => _PatrimonioPageState();
+}
+
+class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProviderStateMixin {
+  final _navigatore = NavigatorePatrimonio();
+
+  /// Indici (in [paginePatrimonio]) delle schede che il gruppo dell'utente vede (AURA, Gruppi):
+  /// le schede «Inattivo» non ci sono, quelle «Mostra» sono in sola lettura.
+  late final List<int> _visibili = [
+    for (final (i, v) in PatrimonioPage.voci.indexed)
+      if (vedeScheda(context, 'patrimonio', v.$2)) i,
+  ];
+  late final TabController _schede = TabController(length: _visibili.length, vsync: this);
+
+  @override
   void initState() {
     super.initState();
     _navigatore.addListener(_vai);
@@ -43,7 +52,7 @@ class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProvid
   void _vai() {
     final r = _navigatore.richiesta;
     if (r == null) return;
-    final i = paginePatrimonio.indexOf(r.pagina);
+    final i = _visibili.indexOf(paginePatrimonio.indexOf(r.pagina)); // -1: pagina nascosta al gruppo
     if (i >= 0 && i != _schede.index) _schede.animateTo(i);
   }
 
@@ -60,24 +69,34 @@ class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProvid
     return ChangeNotifierProvider<NavigatorePatrimonio>.value(
       value: _navigatore,
       child: Column(children: [
-        BarraSchede(controller: _schede, schede: [for (final (icona, testo) in _voci) Scheda(Icon(icona), testo)]),
+        BarraSchede(controller: _schede, schede: [
+          for (final i in _visibili) Scheda(Icon(PatrimonioPage.voci[i].$1), PatrimonioPage.voci[i].$2),
+        ]),
         Expanded(
-          child: TabBarView(controller: _schede, physics: const NeverScrollableScrollPhysics(), children: const [
-            MappaPatrimonio(),
-            PaginaTabella(tabella: 'ambiti'),
-            PaginaTabella(tabella: 'comuni', filtriSuperiori: [FiltroSuperiore('ambito_id', 'ambiti', 'Ambito')]),
-            SediPatrimonio(),
-            PaginaTabella(tabella: 'padiglioni', filtriSuperiori: [
-              FiltroSuperiore('sede_id', 'sedi', 'Sede (solo divise in padiglioni)', filtriVoci: {'con_padiglioni': '1'}),
-            ]),
-            PaginaTabella(tabella: 'catasto', filtriSuperiori: [FiltroSuperiore('sede_id', 'sedi', 'Sede')]),
-            VisurePatrimonio(),
-            RendicontazioniPatrimonio(),
+          child: TabBarView(controller: _schede, physics: const NeverScrollableScrollPhysics(), children: [
+            for (final i in _visibili)
+              SolaLettura(
+                attiva: solaLetturaScheda(context, 'patrimonio', PatrimonioPage.voci[i].$2),
+                child: _pagine[i],
+              ),
           ]),
         ),
       ]),
     );
   }
+
+  static const _pagine = <Widget>[
+    MappaPatrimonio(),
+    PaginaTabella(tabella: 'ambiti'),
+    PaginaTabella(tabella: 'comuni', filtriSuperiori: [FiltroSuperiore('ambito_id', 'ambiti', 'Ambito')]),
+    SediPatrimonio(),
+    PaginaTabella(tabella: 'padiglioni', filtriSuperiori: [
+      FiltroSuperiore('sede_id', 'sedi', 'Sede (solo divise in padiglioni)', filtriVoci: {'con_padiglioni': '1'}),
+    ]),
+    PaginaTabella(tabella: 'catasto', filtriSuperiori: [FiltroSuperiore('sede_id', 'sedi', 'Sede')]),
+    VisurePatrimonio(),
+    RendicontazioniPatrimonio(),
+  ];
 }
 
 /// Pagina Sedi con i sottomenu (come la libreria normativa), sulle colonne reali della tabella

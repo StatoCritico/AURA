@@ -7,6 +7,7 @@ import '../../api/api_client.dart';
 import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
+import '../permessi.dart';
 import 'api_patrimonio.dart';
 
 /// Vista "Elenco": griglia tipo foglio di calcolo (trina_grid, licenza MIT) con tutte le colonne
@@ -184,7 +185,7 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
       title: c.obbligatoria ? '${c.etichetta} *' : (c.sistema ? '${c.etichetta} ⚙' : c.etichetta),
       field: c.campo,
       type: tipo,
-      readOnly: c.solaLettura,
+      readOnly: c.solaLettura || SolaLettura.di(context), // AURA: scheda «Mostra» del gruppo
       width: larghezza,
       frozen: c.campo == 'id' ? TrinaColumnFrozen.start : TrinaColumnFrozen.none,
       enableRowChecked: c.campo == 'id',
@@ -307,6 +308,7 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
 
   @override
   Widget build(BuildContext context) {
+    final solaLettura = SolaLettura.di(context);
     final barra = Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
       SizedBox(
         width: 220,
@@ -322,26 +324,31 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
         onPressed: _sm == null ? null : () => _sm!.setShowColumnFilter(!_sm!.showColumnFilter),
         icon: const Icon(Icons.filter_alt_outlined),
       ),
-      OutlinedButton.icon(onPressed: _sm == null ? null : _aggiungi, icon: const Icon(Icons.add), label: const Text('Riga')),
-      OutlinedButton.icon(
-          onPressed: _sm == null ? null : _eliminaSelezionate,
-          icon: const IconaElimina(),
-          label: const Text('Chiudi')),
-      FilledButton.icon(
-        onPressed: _sporca && !_salvo ? _salva : null,
-        icon: const Icon(Icons.save_outlined),
-        label: Text(_sporca ? 'Salva (${_modifiche.length + _nuove.length + _eliminate.length})' : 'Salva'),
-      ),
-      if (_sporca) TextButton(onPressed: _carica, child: const Text('Annulla modifiche')),
+      // AURA: con la scheda in sola lettura per il gruppo («Mostra») niente righe nuove né modifiche
+      if (!solaLettura) ...[
+        OutlinedButton.icon(onPressed: _sm == null ? null : _aggiungi, icon: const Icon(Icons.add), label: const Text('Riga')),
+        OutlinedButton.icon(
+            onPressed: _sm == null ? null : _eliminaSelezionate,
+            icon: const IconaElimina(),
+            label: const Text('Chiudi')),
+        FilledButton.icon(
+          onPressed: _sporca && !_salvo ? _salva : null,
+          icon: const Icon(Icons.save_outlined),
+          label: Text(_sporca ? 'Salva (${_modifiche.length + _nuove.length + _eliminate.length})' : 'Salva'),
+        ),
+        if (_sporca) TextButton(onPressed: _carica, child: const Text('Annulla modifiche')),
+      ],
       PopupMenuButton<String>(
         tooltip: 'Apri in LibreOffice',
         onSelected: (v) => v == 'importa' ? _reimporta() : _esporta(v),
-        itemBuilder: (_) => const [
-          PopupMenuItem(value: 'ods', child: Text('Apri in LibreOffice (.ods)')),
-          PopupMenuItem(value: 'xlsx', child: Text('Esporta per Excel (.xlsx)')),
-          PopupMenuItem(value: 'csv', child: Text('Esporta CSV')),
-          PopupMenuDivider(),
-          PopupMenuItem(value: 'importa', child: Text('Reimporta il foglio modificato…')),
+        itemBuilder: (_) => [
+          const PopupMenuItem(value: 'ods', child: Text('Apri in LibreOffice (.ods)')),
+          const PopupMenuItem(value: 'xlsx', child: Text('Esporta per Excel (.xlsx)')),
+          const PopupMenuItem(value: 'csv', child: Text('Esporta CSV')),
+          if (!solaLettura) ...const [
+            PopupMenuDivider(),
+            PopupMenuItem(value: 'importa', child: Text('Reimporta il foglio modificato…')),
+          ],
         ],
         child: const Padding(
           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),

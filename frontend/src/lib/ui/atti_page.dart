@@ -27,8 +27,15 @@ class AttiPage extends StatelessWidget {
   /// Scheda da aprire, per nome (es. "Controllo atti" dalla Home); altrimenti la prima.
   final String? scheda;
 
-  /// Le schede che l'utente vede: nessuna, niente voce "Atti" nel menu.
-  static List<(String, IconData, Widget)> schede(Utente u, {String? contrattoId}) => [
+  /// Le schede che l'utente vede: nessuna, niente voce "Atti" nel menu. Oltre ai ruoli conta il
+  /// permesso del gruppo sulla scheda (AURA, Amministrazione → Gruppi: «Inattivo» = non c'è).
+  static List<(String, IconData, Widget)> schede(Utente u, {String? contrattoId}) =>
+      [for (final s in _perRuolo(u, contrattoId: contrattoId)) if (u.vedeScheda('atti', s.$1)) s];
+
+  /// L'assistente (ultima scheda) per l'utente: modulo dell'ente e permesso del gruppo.
+  static bool assistente(Utente u) => u.modulo('assistente') && u.vedeScheda('atti', 'Assistente');
+
+  static List<(String, IconData, Widget)> _perRuolo(Utente u, {String? contrattoId}) => [
         if (u.isRedattore) ('I miei atti', Icons.edit_document, BozzePage(contrattoId: contrattoId)),
         // AURA: fasi del contratto (sottocartelle 01-99); le modifica l'amministratore
         if (u.isRedattore || u.isControllore || u.isGestoreModelli)
@@ -46,6 +53,7 @@ class AttiPage extends StatelessWidget {
       // AURA: l'assistente, prima voce del menu, è l'ultima scheda degli Atti
       if (conversazione case final c?) ('Assistente', Icons.chat_outlined, AssistentePage(conversazione: c)),
     ];
+    if (elenco.isEmpty) return const Center(child: Text('Nessuna scheda di Atti per il tuo gruppo.'));
     if (elenco.length == 1) return elenco.first.$3;
     final iniziale = elenco.indexWhere((s) => s.$1 == scheda);
     return DefaultTabController(

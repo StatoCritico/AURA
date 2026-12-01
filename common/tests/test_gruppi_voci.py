@@ -1,0 +1,64 @@
+"""AURA – voci del menu per i permessi dei gruppi (common/gruppi.py): struttura della tabella e
+confronto con frontend/src/lib/stato/voci_menu.dart (la stessa tabella).
+    python -m unittest common.tests.test_gruppi_voci
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+import unittest
+from pathlib import Path
+
+RADICE = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(RADICE))
+
+from common import gruppi as G
+
+
+class VociMenu(unittest.TestCase):
+    def test_principali_nell_ordine_del_menu(self):
+        self.assertEqual(list(G.PRINCIPALI), ["home", "patrimonio", "contratti", "atti", "manutenzione", "energia",
+                                              "archivi", "trasparenza", "strumenti", "amministrazione"])  # fmt: skip
+
+    def test_schede(self):
+        self.assertEqual(len(set(G.VOCI)), len(G.VOCI_MENU))  # chiavi uniche
+        for chiave, etichetta, principale in G.VOCI_MENU:
+            self.assertNotEqual(etichetta, "Guida")  # non è una funzione
+            if principale is not None:
+                self.assertIn(principale, G.PRINCIPALI)
+                self.assertTrue(chiave.startswith(principale + "."), chiave)
+            else:
+                self.assertNotIn(".", chiave)
+        # le schede della prima riga di ogni voce, nell'ordine delle barre
+        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["atti"]][-1], "Assistente")
+        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["trasparenza"]], ["Verifiche ANAC", "Anticorruzione", "Performance"])
+        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["strumenti"]][-1], "Ricerche e feedback")
+        self.assertEqual(G.SECONDARIE["home"], [])
+        # si memorizzano le schede e le principali senza schede
+        self.assertEqual(set(G.FOGLIE), {k for k, _, p in G.VOCI_MENU if p} | {"home", "manutenzione", "energia"})
+
+    def test_permessi_delle_principali_e_voci_precedenti(self):
+        foglie = {k: G.INATTIVO for k in G.FOGLIE} | {"contratti.operatori": G.MOSTRA, "atti.fasi": G.USA}
+        tutte = G.con_principali(foglie)
+        self.assertEqual((tutte["contratti"], tutte["atti"], tutte["patrimonio"]), (G.MOSTRA, G.USA, G.INATTIVO))
+        self.assertEqual(G.voce_precedente("patrimonio.sedi"), "patrimonio")
+        self.assertEqual(G.voce_precedente("trasparenza.verifiche_anac"), "trasparenza")
+        self.assertEqual(G.voce_precedente("atti.assistente"), "assistente")
+        self.assertEqual(G.voce_precedente("home"), "home")
+        self.assertEqual(G.foglie_di("energia"), ["energia"])
+        self.assertEqual(G.foglie_di("contratti"), G.SECONDARIE["contratti"])
+
+    def test_allineate_al_frontend(self):
+        dart = (RADICE / "frontend" / "src" / "lib" / "stato" / "voci_menu.dart").read_text(encoding="utf-8")
+        trovate = re.findall(r"VocePermessi\(\s*'([^']+)',\s*'((?:[^'\\]|\\.)*)',\s*(?:'([^']+)'|null)\)", dart)
+        self.assertEqual([(k, e.replace("\\'", "'"), p or None) for k, e, p in trovate], list(G.VOCI_MENU))
+
+    def test_migrazione_0080_con_le_stesse_voci(self):
+        sql = (RADICE / "deploy" / "k8s" / "sql" / "0080_gruppi_voci_secondarie.sql").read_text(encoding="utf-8")
+        coppie = re.findall(r"SELECT '([a-z_.]+)'(?: AS voce)?, '([a-z_]+)'", sql)
+        self.assertEqual(coppie, [(f, G.voce_precedente(f)) for f in G.FOGLIE])
+
+
+if __name__ == "__main__":
+    unittest.main()

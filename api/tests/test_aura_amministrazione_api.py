@@ -172,6 +172,11 @@ class AuraAmministrazione(unittest.TestCase):
         async def scrivi():
             return {"ok": True}
 
+        @prova.post("/contratti/<scheda>")
+        @richiede_voce("contratti", "usa", scheda=lambda kw: kw.get("scheda"))
+        async def scrivi_scheda(scheda):
+            return {"ok": scheda}
+
         cls.app.register_blueprint(prova)
         cls.url = url
 
@@ -214,41 +219,144 @@ class AuraAmministrazione(unittest.TestCase):
     # --- gruppi --------------------------------------------------------------------------
 
     def test_gruppi_predefiniti_e_matrice(self):
+        from common import gruppi as G
+
         c, dati = self._login(A, "admin")
         self.assertEqual(dati["utente"]["gruppo"]["codice"], "ADMIN")
         self.assertTrue(all(p == "usa" for p in dati["utente"]["voci"].values()))
         risposta = self._ok(c.get("/api/v1/amministrazione/gruppi", base_url=A))
         self.assertEqual([g["nome"] for g in risposta["gruppi"]],
                          ["Admin", "Amministrativi", "RUP", "Tecnici", "Energia", "Provveditore", "Visitatori"])
-        self.assertEqual(len(risposta["voci"]), 14)
+        voci = {v["chiave"]: v for v in risposta["voci"]}
+        self.assertEqual(len(risposta["voci"]), len(G.VOCI_MENU))
         self.assertEqual(risposta["voci"][0]["chiave"], "home")
+        self.assertEqual([k for k, v in voci.items() if v["principale"] is None],
+                         ["home", "patrimonio", "contratti", "atti", "manutenzione", "energia", "archivi",
+                          "trasparenza", "strumenti", "amministrazione"])  # fmt: skip
+        self.assertEqual((voci["patrimonio.sedi"]["principale"], voci["patrimonio.sedi"]["etichetta"]), ("patrimonio", "Sedi"))
+        self.assertFalse(any("guida" in k or v["etichetta"] == "Guida" for k, v in voci.items()))
+        self.assertTrue(voci["home"]["memorizzata"] and not voci["patrimonio"]["memorizzata"])
         gruppi = {g["codice"]: g for g in risposta["gruppi"]}
+        self.assertEqual(set(gruppi["ADMIN"]["voci"]), set(G.FOGLIE))
         self.assertEqual(set(gruppi["ADMIN"]["voci"].values()), {"usa"})
         self.assertEqual(set(gruppi["VISITATORI"]["voci"].values()), {"mostra"})
         self.assertEqual(set(gruppi["PROVVEDITORE"]["voci"].values()), {"mostra"})
         self.assertIn("ADMIN", gruppi["ADMIN"]["ruoli"])
         self.assertEqual(gruppi["VISITATORI"]["ruoli"], [])
-        # Admin e Visitatori sono bloccati
-        url = f"/api/v1/amministrazione/gruppi/{gruppi['VISITATORI']['id']}"
-        self.assertEqual(c.put(url, base_url=A, json={"voci": {"contratti": "usa"}}).status_code, 409)
+        self.assertEqual((gruppi["ADMIN"]["eliminabile"], gruppi["VISITATORI"]["eliminabile"], gruppi["RUP"]["eliminabile"]),
+                         (False, False, True))  # fmt: skip
+        # Admin: tutto «Usa», non si elimina; Visitatori: niente ruoli, non si elimina né si rinomina
         url = f"/api/v1/amministrazione/gruppi/{gruppi['ADMIN']['id']}"
         self.assertEqual(c.put(url, base_url=A, json={"voci": {"home": "inattivo"}}).status_code, 409)
+        self.assertEqual(c.put(url, base_url=A, json={"voci": {"patrimonio.sedi": "mostra"}}).status_code, 409)
         self.assertEqual(c.delete(url, base_url=A).status_code, 409)
-        # gli altri si personalizzano
+        url = f"/api/v1/amministrazione/gruppi/{gruppi['VISITATORI']['id']}"
+        self.assertEqual(c.put(url, base_url=A, json={"ruoli": ["REDATTORE"]}).status_code, 409)
+        self.assertEqual(c.put(url, base_url=A, json={"nome": "Ospiti"}).status_code, 409)
+        self.assertEqual(c.delete(url, base_url=A).status_code, 409)
+        g = self._ok(c.put(url, base_url=A, json={"voci": {"amministrazione": "inattivo"}}))
+        self.assertEqual(g["voci"]["amministrazione.gruppi"], "inattivo")
+        # gli altri si personalizzano, anche scheda per scheda
         url = f"/api/v1/amministrazione/gruppi/{gruppi['TECNICI']['id']}"
-        g = self._ok(c.put(url, base_url=A, json={"voci": {"patrimonio": "usa", "anticorruzione": "inattivo"}}))
-        self.assertEqual((g["voci"]["patrimonio"], g["voci"]["anticorruzione"], g["voci"]["home"]), ("usa", "inattivo", "mostra"))
+        g = self._ok(c.put(url, base_url=A, json={"voci": {"patrimonio": "usa", "trasparenza.anticorruzione": "inattivo"}}))
+        self.assertTrue(all(g["voci"][k] == "usa" for k in G.SECONDARIE["patrimonio"]))
+        self.assertEqual((g["voci"]["trasparenza.anticorruzione"], g["voci"]["trasparenza.verifiche_anac"], g["voci"]["home"]),
+                         ("inattivo", "mostra", "mostra"))  # fmt: skip
         self.assertEqual(c.put(url, base_url=A, json={"voci": {"patrimonio": "tutto"}}).status_code, 422)
         self.assertEqual(c.put(url, base_url=A, json={"voci": {"inesistente": "usa"}}).status_code, 422)
+        self.assertEqual(c.put(url, base_url=A, json={"voci": {"patrimonio.guida": "usa"}}).status_code, 422)
         self.assertEqual(c.put(url, base_url=A, json={"ruoli": ["ADMIN"]}).status_code, 422)
+        # principale e schede insieme: la principale vale per tutte, poi le schede indicate
+        g = self._ok(c.put(url, base_url=A, json={"voci": {"patrimonio": "inattivo", "patrimonio.mappa": "mostra"}}))
+        self.assertEqual((g["voci"]["patrimonio.mappa"], g["voci"]["patrimonio.sedi"]), ("mostra", "inattivo"))
+        # la lettura restituisce le schede salvate
+        self.assertEqual(self._gruppi(c)["TECNICI"]["voci"]["patrimonio.mappa"], "mostra")
         # gruppi dell'ente aggiunti ed eliminati
         nuovo = self._ok(c.post("/api/v1/amministrazione/gruppi", base_url=A, json={"nome": "Ufficio gare"}), 201)
+        self.assertEqual(set(nuovo["voci"]), set(G.FOGLIE))
         self.assertEqual(self._gruppi(c)["VISITATORI"]["ordine"] > nuovo["ordine"], True)
         self.assertEqual(c.post("/api/v1/amministrazione/gruppi", base_url=A, json={"nome": "ufficio gare"}).status_code, 409)
         self.assertEqual(c.delete(f"/api/v1/amministrazione/gruppi/{nuovo['id']}", base_url=A).status_code, 204)
         # solo l'amministratore
         anonimo = self.app.test_client()
         self.assertEqual(anonimo.get("/api/v1/amministrazione/gruppi", base_url=A).status_code, 401)
+
+    def test_elimina_gruppo_con_utenti(self):
+        """Un gruppo con utenti si elimina solo indicando dove spostarli (non in Admin); anche i
+        predefiniti tranne Admin e Visitatori, che non si ricreano."""
+        admin, _ = self._login(B, "admin")
+        gruppi = self._gruppi(admin, B)
+        self._ok(admin.post("/api/v1/ente/utenti", base_url=B, json={
+            "username": "energetico", "gruppo_id": gruppi["ENERGIA"]["id"], "password": PASSWORD}), 201)  # fmt: skip
+        url = f"/api/v1/amministrazione/gruppi/{gruppi['ENERGIA']['id']}"
+        r = admin.delete(url, base_url=B)
+        self.assertEqual(r.status_code, 409)
+        self.assertIn("1 utenti", r.get_json()["detail"])
+        self.assertEqual(admin.delete(f"{url}?sposta_in={gruppi['ADMIN']['id']}", base_url=B).status_code, 422)
+        self.assertEqual(admin.delete(f"{url}?sposta_in={gruppi['ENERGIA']['id']}", base_url=B).status_code, 422)
+        self.assertEqual(admin.delete(f"{url}?sposta_in={gruppi['VISITATORI']['id']}", base_url=B).status_code, 204)
+        dopo = self._gruppi(admin, B)
+        self.assertNotIn("ENERGIA", dopo)  # non si ricrea
+        energetico = self._utente(admin, "energetico", B)
+        self.assertEqual(energetico["gruppo_id"], dopo["VISITATORI"]["id"])
+        self.assertEqual(dopo["VISITATORI"]["utenti"], 1)
+        # un predefinito senza utenti si elimina subito
+        self.assertEqual(admin.delete(f"/api/v1/amministrazione/gruppi/{dopo['PROVVEDITORE']['id']}", base_url=B).status_code, 204)
+        self.assertNotIn("PROVVEDITORE", self._gruppi(admin, B))
+
+    def test_permessi_salvati_per_voce_principale(self):
+        """Compatibilità: le righe salvate per voce principale (prima delle schede) si estendono
+        alle schede e poi si tolgono."""
+        from common import gruppi as G
+        from common.models import Gruppo, GruppoVoce
+
+        admin, _ = self._login(A, "admin")
+        nuovo = self._ok(admin.post("/api/v1/amministrazione/gruppi", base_url=A, json={"nome": "Vecchio stile"}), 201)
+
+        async def vecchie():
+            motore = create_async_engine(self.url)
+            async with AsyncSession(motore) as db:
+                await db.execute(GruppoVoce.__table__.delete().where(GruppoVoce.gruppo_id == nuovo["id"]))
+                db.add_all([GruppoVoce(gruppo_id=nuovo["id"], voce=v, permesso=p) for v, p in
+                            [("home", "usa"), ("contratti", "usa"), ("anticorruzione", "inattivo"),
+                             ("feedback", "inattivo"), ("strumenti", "usa"), ("trasparenza", "inattivo")]])  # fmt: skip
+                await db.commit()
+                self.assertIsNotNone(await db.get(Gruppo, nuovo["id"]))
+            await motore.dispose()
+
+        asyncio.run(vecchie())
+        g = self._gruppi(admin)["VECCHIO_STILE"]
+        self.assertEqual(set(g["voci"]), set(G.FOGLIE))
+        self.assertTrue(all(g["voci"][k] == "usa" for k in G.SECONDARIE["contratti"]))
+        self.assertEqual((g["voci"]["home"], g["voci"]["trasparenza.anticorruzione"], g["voci"]["trasparenza.verifiche_anac"],
+                          g["voci"]["trasparenza.performance"], g["voci"]["strumenti.feedback"], g["voci"]["strumenti.da_pdf"],
+                          g["voci"]["patrimonio.sedi"]),
+                         ("usa", "inattivo", "inattivo", "mostra", "inattivo", "usa", "mostra"))  # fmt: skip
+        self.assertEqual(admin.delete(f"/api/v1/amministrazione/gruppi/{g['id']}", base_url=A).status_code, 204)
+
+    def test_permessi_per_scheda_nelle_api(self):
+        """richiede_voce: la principale vale il permesso più ampio fra le schede; con `scheda`
+        conta quella della richiesta. /auth/me dà schede e principali."""
+        admin, _ = self._login(A, "admin")
+        gruppi = self._gruppi(admin)
+        self._ok(admin.post("/api/v1/amministrazione/gruppi", base_url=A, json={"nome": "Solo operatori"}), 201)
+        gruppi = self._gruppi(admin)
+        g = gruppi["SOLO_OPERATORI"]
+        self._ok(admin.put(f"/api/v1/amministrazione/gruppi/{g['id']}", base_url=A, json={"voci": {
+            "contratti": "inattivo", "contratti.operatori": "usa", "patrimonio": "inattivo", "patrimonio.mappa": "mostra",
+            "energia": "inattivo"}}))  # fmt: skip
+        self._ok(admin.post("/api/v1/ente/utenti", base_url=A, json={
+            "username": "operatori1", "gruppo_id": g["id"], "password": PASSWORD}), 201)  # fmt: skip
+        u, _ = self._login(A, "operatori1", PASSWORD)
+        dati = self._ok(u.put("/api/v1/auth/password", base_url=A, json={"attuale": PASSWORD, "nuova": PASSWORD + "x"}))
+        voci = dati["utente"]["voci"]
+        self.assertEqual((voci["contratti"], voci["contratti.operatori"], voci["contratti.codici"]), ("usa", "usa", "inattivo"))
+        self.assertEqual((voci["patrimonio"], voci["patrimonio.sedi"], voci["energia"]), ("mostra", "inattivo", "inattivo"))
+        self.assertEqual(u.post("/api/v1/prova/contratti", base_url=A).status_code, 200)  # la principale: la più ampia
+        self.assertEqual(u.post("/api/v1/prova/contratti/codici", base_url=A).status_code, 403)
+        self.assertEqual(u.post("/api/v1/prova/contratti/operatori", base_url=A).status_code, 200)
+        self.assertEqual(admin.delete(f"/api/v1/amministrazione/gruppi/{g['id']}?sposta_in={gruppi['VISITATORI']['id']}",
+                                      base_url=A).status_code, 204)  # fmt: skip
 
     def test_active_directory_visitatori_e_frecce(self):
         """Primo accesso AD in Visitatori (con email); freccia verso RUP: ruoli e voci del gruppo."""

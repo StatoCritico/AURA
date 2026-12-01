@@ -13,7 +13,7 @@ async def abilita_tecnici(db, voci: tuple[str, ...]) -> None:
     for u in utenti:
         gruppi = await G.assicura_gruppi(db, u.ente_id)
         tecnici = gruppi["TECNICI"]
-        for voce in voci:
+        for voce in (f for v in voci for f in G.foglie_di(v)):  # una principale: tutte le schede
             gv = await db.get(GruppoVoce, (tecnici.id, voce))
             if gv is None:
                 db.add(GruppoVoce(gruppo_id=tecnici.id, voce=voce, permesso=G.USA))

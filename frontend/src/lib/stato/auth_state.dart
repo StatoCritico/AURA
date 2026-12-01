@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
 import '../util/favicon.dart';
+import 'voci_menu.dart';
+
+export 'voci_menu.dart';
 
 /// Ente su cui lavora l'utente, con i moduli abilitati e la presenza del logo.
 class EnteUtente {
@@ -46,20 +49,43 @@ class Utente {
   final bool cambioPassword; // password iniziale: va cambiata prima di usare l'app
   final String? email;
   /// AURA: gruppo dell'utente ({id, codice, nome}) e permesso di ogni voce del menu
-  /// principale (chiave canonica -> 'usa' | 'mostra' | 'inattivo'). Null con un'API
-  /// precedente ad AURA: tutte le voci valgono 'usa'.
+  /// (chiave di [vociMenu], principale o scheda come 'patrimonio.sedi' -> 'usa' | 'mostra' |
+  /// 'inattivo'). Null con un'API precedente ad AURA: tutte le voci valgono 'usa'.
   final Map<String, dynamic>? gruppo;
   final Map<String, String>? voci;
   final EnteUtente ente;
 
-  /// Permesso sulla voce del menu principale (es. 'contratti').
-  String permessoVoce(String chiave) => voci == null ? 'usa' : (voci![chiave] ?? 'inattivo');
+  /// Permesso sulla voce del menu: principale (es. 'contratti': il più ampio fra le sue schede)
+  /// o scheda (es. 'contratti.operatori'). L'amministratore ha sempre 'usa' (non si chiude
+  /// fuori); una scheda che l'API non conosce ancora ha il permesso della sua voce principale.
+  String permessoVoce(String chiave) {
+    final v = voci;
+    if (v == null || isAdmin) return 'usa';
+    if (v[chiave] case final p?) return p;
+    final schede = schedeDi(chiave);
+    if (schede.isNotEmpty && schede.any((s) => v.containsKey(s.chiave))) {
+      return piuAmpio([for (final s in schede) v[s.chiave] ?? 'inattivo']);
+    }
+    final punto = chiave.indexOf('.');
+    return punto > 0 ? (v[chiave.substring(0, punto)] ?? 'inattivo') : 'inattivo';
+  }
 
-  /// La voce compare nel menu (mostra o usa).
+  /// La voce compare nel menu (mostra o usa); per una principale con schede: almeno una scheda.
   bool vedeVoce(String chiave) => permessoVoce(chiave) != 'inattivo';
 
   /// La voce si usa per intero (non solo in consultazione).
   bool usaVoce(String chiave) => permessoVoce(chiave) == 'usa';
+
+  /// Permesso della scheda [etichetta] della voce [principale]; una scheda che non è in
+  /// [vociMenu] ha quello della voce principale.
+  String permessoScheda(String principale, String etichetta) =>
+      permessoVoce(chiaveScheda(principale, etichetta) ?? principale);
+
+  /// La scheda compare nella barra orizzontale.
+  bool vedeScheda(String principale, String etichetta) => permessoScheda(principale, etichetta) != 'inattivo';
+
+  /// La scheda è in sola lettura (permesso 'mostra').
+  bool solaLetturaScheda(String principale, String etichetta) => permessoScheda(principale, etichetta) == 'mostra';
 
   bool get locale => origine == 'LOCALE';
   bool get keycloak => origine == 'OIDC';

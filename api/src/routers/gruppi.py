@@ -13,7 +13,7 @@ import logging
 import re
 from http import HTTPStatus
 
-from flask import Blueprint
+from flask import Blueprint, request
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, func, select
 
@@ -48,7 +48,11 @@ async def _gruppo_out(sessione, g: Gruppo, utenti: int) -> dict:
     fissi = G.ruoli_bloccati(g.codice)
     return {
         "id": g.id, "codice": g.codice, "nome": g.nome, "ordine": g.ordine,
-        "predefinito": g.predefinito, "bloccato": g.codice in G.BLOCCATI,
+        "predefinito": bool(g.predefinito),
+        # bloccato: permessi fissi (Admin, tutto `usa`); ruoli_fissi: niente ruoli da scegliere,
+        # niente nome da cambiare e niente eliminazione (Admin e Visitatori)
+        "bloccato": G.permesso_bloccato(g.codice) is not None,
+        "ruoli_fissi": g.codice in G.BLOCCATI, "eliminabile": g.codice not in G.BLOCCATI,
         "ruoli": fissi if fissi is not None else list(g.ruoli or []),
         "voci": await G.voci_gruppo(sessione, g), "utenti": utenti,
     }  # fmt: skip
@@ -74,17 +78,21 @@ def _gruppo_id_effettivo(u: User, per_codice: dict[str, Gruppo]) -> str:
 @bp.get("/gruppi")
 @amministratore_ente
 async def elenco_gruppi():
-    """Gruppi (righe) e voci del menu (colonne) con il permesso di ogni cella."""
+    """Gruppi (colonne della tabella) e voci del menu (righe: le principali del menu verticale
+    con, sotto, le loro schede) con il permesso di ogni voce memorizzata: le schede e le
+    principali senza schede (`memorizzata`). La pagina calcola quello delle principali con
+    schede (uguale per tutte o «misto»)."""
     sessione = db()
     gruppi = await _gruppi_ordinati(sessione)
     conteggi = await _conteggi(sessione, gruppi)
     risposta = {
-        "voci": [{"chiave": k, "etichetta": v} for k, v in G.VOCI.items()],
+        "voci": [{"chiave": k, "etichetta": e, "principale": p, "memorizzata": k in G.FOGLIE}
+                 for k, e, p in G.VOCI_MENU],
         "permessi": list(G.PERMESSI),
         "ruoli": list(Ruolo.TUTTI),
         "gruppi": [await _gruppo_out(sessione, g, conteggi.get(g.id, 0)) for g in gruppi],
-    }
-    await sessione.commit()  # gruppi predefiniti creati alla prima lettura
+    }  # fmt: skip
+    await sessione.commit()  # gruppi predefiniti e righe nuove creati alla prima lettura
     return risposta
 
 
@@ -114,7 +122,9 @@ class GruppoIn(BaseModel):
 
     nome: str | None = Field(default=None, min_length=1, max_length=100)
     ruoli: list[str] | None = None
-    voci: dict[str, str] | None = None  # voce -> usa | mostra | inattivo (anche solo alcune)
+    # voce -> usa | mostra | inattivo (anche solo alcune). Una voce principale con schede vale
+    # per tutte le sue schede; se compaiono anche le schede, valgono queste.
+    voci: dict[str, str] | None = None
     ordine: int | None = None
 
     @field_validator("ruoli")
@@ -136,6 +146,17 @@ class GruppoIn(BaseModel):
         return v
 
 
+def _voci_memorizzate(voci: dict[str, str]) -> dict[str, str]:
+    """Le voci chieste portate alle voci memorizzate: prima le principali (su tutte le schede),
+    poi le schede indicate una per una."""
+    esito: dict[str, str] = {}
+    for voce, permesso in voci.items():
+        if voce in G.PRINCIPALI:
+            esito.update({k: permesso for k in G.foglie_di(voce)})
+    esito.update({k: p for k, p in voci.items() if k in G.FOGLIE})
+    return esito
+
+
 async def _riallinea_utenti(sessione, g: Gruppo) -> int:
     utenti = (await sessione.scalars(select(User).where(User.gruppo_id == g.id))).all()
     for u in utenti:
@@ -146,6 +167,7 @@ async def _riallinea_utenti(sessione, g: Gruppo) -> int:
 @bp.post("/gruppi")
 @amministratore_ente
 async def crea_gruppo():
+    """Nuovo gruppo (una colonna in più), prima di Visitatori; tutte le voci a `mostra`."""
     dati = corpo(GruppoNuovoIn)
     sessione = db()
     gruppi = await _gruppi_ordinati(sessione)
@@ -161,7 +183,7 @@ async def crea_gruppo():
     g = Gruppo(ente_id=ente().id, codice=codice, nome=nome, ordine=ordine, ruoli=dati.ruoli, predefinito=False)
     sessione.add(g)
     await sessione.flush()
-    sessione.add_all([GruppoVoce(gruppo_id=g.id, voce=v, permesso=G.MOSTRA) for v in G.VOCI])
+    sessione.add_all([GruppoVoce(gruppo_id=g.id, voce=v, permesso=G.MOSTRA) for v in G.FOGLIE])
     await sessione.flush()
     audit(sessione, utente(), "gruppo", g.id, "CREATO", {"nome": nome, "ruoli": dati.ruoli})
     risposta = await _gruppo_out(sessione, g, 0)
@@ -172,18 +194,20 @@ async def crea_gruppo():
 @bp.put("/gruppi/<gruppo_id>")
 @amministratore_ente
 async def aggiorna_gruppo(gruppo_id: str):
-    """Nome, ruoli interni e permessi delle voci. Admin e Visitatori hanno ruoli e permessi
-    fissi (Admin: tutto `usa`; Visitatori: tutto `mostra`)."""
+    """Nome, ruoli interni e permessi delle voci. Admin ha tutte le voci a `usa` e tutti i
+    ruoli; Visitatori non ha ruoli. Admin e Visitatori non si rinominano."""
     dati = corpo(GruppoIn)
     sessione = db()
     g = await _gruppo_dell_ente(sessione, gruppo_id)
-    bloccato = g.codice in G.BLOCCATI
-    if bloccato and (dati.ruoli is not None or dati.voci):
-        fisso = G.permesso_bloccato(g.codice)
-        if dati.ruoli is not None or any(p != fisso for p in dati.voci.values()):
-            raise ErroreApi(HTTPStatus.CONFLICT, f"Il gruppo {g.nome} ha ruoli e permessi fissi")
+    fisso = G.permesso_bloccato(g.codice)
+    if fisso and dati.voci and any(p != fisso for p in dati.voci.values()):
+        raise ErroreApi(HTTPStatus.CONFLICT, f"Il gruppo {g.nome} ha tutte le voci a «Usa»")
+    if g.codice in G.BLOCCATI and dati.ruoli is not None:
+        raise ErroreApi(HTTPStatus.CONFLICT, f"Il gruppo {g.nome} ha i ruoli interni fissi")
     if dati.nome is not None:
         nome = dati.nome.strip()
+        if g.codice in G.BLOCCATI and nome != g.nome:
+            raise ErroreApi(HTTPStatus.CONFLICT, f"Il gruppo {g.nome} non si rinomina")
         altro = await sessione.scalar(select(Gruppo).where(
             Gruppo.ente_id == g.ente_id, func.lower(Gruppo.nome) == nome.lower(), Gruppo.id != g.id))  # fmt: skip
         if altro is not None:
@@ -192,12 +216,13 @@ async def aggiorna_gruppo(gruppo_id: str):
     if dati.ordine is not None:
         g.ordine = dati.ordine
     riallineati = 0
-    if dati.ruoli is not None and not bloccato:
+    if dati.ruoli is not None:
         g.ruoli = dati.ruoli
         riallineati = await _riallinea_utenti(sessione, g)
-    if dati.voci and not bloccato:
+    voci = _voci_memorizzate(dati.voci) if dati.voci and not fisso else {}
+    if voci:
         righe = {v.voce: v for v in (await sessione.scalars(select(GruppoVoce).where(GruppoVoce.gruppo_id == g.id))).all()}
-        for voce, permesso in dati.voci.items():
+        for voce, permesso in voci.items():
             if voce in righe:
                 righe[voce].permesso = permesso
             else:
@@ -214,18 +239,32 @@ async def aggiorna_gruppo(gruppo_id: str):
 @bp.delete("/gruppi/<gruppo_id>")
 @amministratore_ente
 async def elimina_gruppo(gruppo_id: str):
-    """Solo i gruppi aggiunti dall'ente: i loro utenti tornano in Visitatori."""
+    """Elimina un gruppo (anche uno predefinito, tranne Admin e Visitatori). Se ha utenti va
+    indicato dove spostarli (`?sposta_in=<id del gruppo>`, la pagina propone Visitatori):
+    senza, 409 con il numero degli utenti. Non si spostano utenti in Admin da qui."""
     sessione = db()
     g = await _gruppo_dell_ente(sessione, gruppo_id)
-    if g.predefinito or g.codice in G.PREDEFINITI:
-        raise ErroreApi(HTTPStatus.CONFLICT, "I gruppi predefiniti non si eliminano")
-    visitatori = (await G.assicura_gruppi(sessione, ente().id))[G.VISITATORI]
-    spostati = 0
-    for u in (await sessione.scalars(select(User).where(User.gruppo_id == g.id))).all():
-        G.assegna(u, visitatori)
-        spostati += 1
+    if g.codice in G.BLOCCATI:
+        raise ErroreApi(HTTPStatus.CONFLICT, f"Il gruppo {g.nome} non si elimina")
+    utenti = (await sessione.scalars(select(User).where(User.gruppo_id == g.id))).all()
+    destinazione = None
+    if utenti:
+        sposta_in = request.args.get("sposta_in")
+        if not sposta_in:
+            raise ErroreApi(HTTPStatus.CONFLICT,
+                            f"Il gruppo {g.nome} ha {len(utenti)} utenti: indica in quale gruppo spostarli")  # fmt: skip
+        destinazione = await _gruppo_dell_ente(sessione, sposta_in)
+        if destinazione.id == g.id:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Gli utenti vanno spostati in un altro gruppo")
+        if destinazione.codice == G.ADMIN:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                            "Gli utenti non si spostano in Admin eliminando un gruppo: nominali uno per uno in Utenti")  # fmt: skip
+        for u in utenti:
+            G.assegna(u, destinazione)
     await sessione.execute(delete(GruppoVoce).where(GruppoVoce.gruppo_id == g.id))
-    audit(sessione, utente(), "gruppo", g.id, "ELIMINATO", {"nome": g.nome, "utenti_in_visitatori": spostati})
+    audit(sessione, utente(), "gruppo", g.id, "ELIMINATO",
+          {"nome": g.nome, "utenti_spostati": len(utenti), "in": destinazione.codice if destinazione else None})  # fmt: skip
+    await sessione.flush()
     await sessione.delete(g)
     await sessione.commit()
     return nessun_contenuto()

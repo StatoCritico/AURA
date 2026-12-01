@@ -6,6 +6,7 @@ import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../lavori_in_corso.dart';
+import '../permessi.dart';
 import '../ricerche/ricerche_page.dart';
 
 const apiStrumenti = '/api/v1/strumenti';
@@ -29,7 +30,8 @@ class StrumentiPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final schede = [
+    // AURA (Gruppi): le schede «Inattivo» per il gruppo dell'utente non ci sono
+    final schede = schedeVisibili(context, 'strumenti', [
       (Icons.picture_as_pdf_outlined, 'Da PDF a documento modificabile', ConvertiPdf(scegli: scegli)),
       if (ricerche)
         (
@@ -39,7 +41,8 @@ class StrumentiPage extends StatelessWidget {
               ? const RicerchePage()
               : const SchedaDisattivata(titolo: 'Ricerche e feedback', motivo: motivoInAttesaDiVerifica),
         ),
-    ];
+    ], (s) => s.$2);
+    if (schede.isEmpty) return const Center(child: Text('Nessuno strumento per il tuo gruppo.'));
     final iniziale = schede.indexWhere((s) => s.$2 == scheda);
     return DefaultTabController(
       length: schede.length,

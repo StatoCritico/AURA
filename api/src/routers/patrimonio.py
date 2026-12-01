@@ -94,7 +94,10 @@ def _accesso(livello: str):
     base = autenticato(modulo=None)
 
     def decoratore(vista):
-        interna = _richiede_voce("patrimonio", livello)(vista) if _richiede_voce is not None else vista
+        # le modifiche di una tabella chiedono `usa` sulla sua scheda (patrimonio.sedi...);
+        # le letture la voce Patrimonio (servono anche alle altre schede: selettori, mappa)
+        scheda = (lambda kw: kw.get("tabella")) if livello == "usa" else None
+        interna = _richiede_voce("patrimonio", livello, scheda=scheda)(vista) if _richiede_voce is not None else vista
         return wraps(vista)(base(interna))
 
     return decoratore

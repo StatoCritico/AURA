@@ -1,0 +1,94 @@
+/// AURA – le voci del menu per i permessi dei gruppi (Amministrazione → Gruppi).
+///
+/// Stessa tabella di VOCI_MENU in common/gruppi.py (un test Python le confronta): chiave,
+/// etichetta e voce principale. Le principali (principale null) sono le voci del menu verticale
+/// (home_shell.dart), nell'ordine del menu; le secondarie le schede della prima riga della
+/// barra orizzontale della voce, con l'etichetta della scheda (il pulsante «Guida» non è una
+/// funzione e non c'è). Una scheda nuova va aggiunta qui e in common/gruppi.py: la pagina dei
+/// Gruppi ne mostra subito la riga e il menu la filtra secondo il permesso del gruppo.
+library;
+
+class VocePermessi {
+  const VocePermessi(this.chiave, this.etichetta, this.principale);
+
+  final String chiave;
+  final String etichetta;
+
+  /// Chiave della voce del menu verticale che contiene la scheda; null: è una principale.
+  final String? principale;
+
+  bool get isPrincipale => principale == null;
+}
+
+const vociMenu = <VocePermessi>[
+  VocePermessi('home', 'AURA-Home', null),
+  VocePermessi('patrimonio', 'Patrimonio', null),
+  VocePermessi('patrimonio.mappa', 'Mappa', 'patrimonio'),
+  VocePermessi('patrimonio.ambiti', 'Ambiti', 'patrimonio'),
+  VocePermessi('patrimonio.comuni', 'Comuni', 'patrimonio'),
+  VocePermessi('patrimonio.sedi', 'Sedi', 'patrimonio'),
+  VocePermessi('patrimonio.padiglioni', 'Padiglioni', 'patrimonio'),
+  VocePermessi('patrimonio.catasto', 'Catasto', 'patrimonio'),
+  VocePermessi('patrimonio.visure', 'Visure', 'patrimonio'),
+  VocePermessi('patrimonio.rendicontazioni', 'Rendicontazioni', 'patrimonio'),
+  VocePermessi('contratti', 'Contratti', null),
+  VocePermessi('contratti.tipi', 'Tipi di contratto', 'contratti'),
+  VocePermessi('contratti.codici', 'Codici', 'contratti'),
+  VocePermessi('contratti.tipi_ruolo', 'Tipi di ruolo', 'contratti'),
+  VocePermessi('contratti.classificazioni', 'Classificazioni', 'contratti'),
+  VocePermessi('contratti.categorie', 'Categorie', 'contratti'),
+  VocePermessi('contratti.contratti', 'Contratti', 'contratti'),
+  VocePermessi('contratti.operatori', 'Operatori', 'contratti'),
+  VocePermessi('atti', 'Atti', null),
+  VocePermessi('atti.miei_atti', 'I miei atti', 'atti'),
+  VocePermessi('atti.fasi', 'Fasi', 'atti'),
+  VocePermessi('atti.libreria', 'Libreria normativa', 'atti'),
+  VocePermessi('atti.controllo', 'Controllo atti', 'atti'),
+  VocePermessi('atti.modelli', 'Modelli e checklist', 'atti'),
+  VocePermessi('atti.assistente', 'Assistente', 'atti'),
+  VocePermessi('manutenzione', 'Manutenzione', null),
+  VocePermessi('energia', 'Energia', null),
+  VocePermessi('archivi', 'Archivi', null),
+  VocePermessi('archivi.pacchetti', 'Pacchetti', 'archivi'),
+  VocePermessi('archivi.censimento_mef', 'Censimento MEF', 'archivi'),
+  VocePermessi('archivi.popola', 'Popola da banche dati', 'archivi'),
+  VocePermessi('archivi.aggiornamenti', 'Aggiornamenti', 'archivi'),
+  VocePermessi('archivi.monitor_convenzioni', 'Monitor convenzioni', 'archivi'),
+  VocePermessi('archivi.server_mcp', 'Server MCP', 'archivi'),
+  VocePermessi('archivi.percorsi', 'Percorsi', 'archivi'),
+  VocePermessi('trasparenza', 'Trasparenza', null),
+  VocePermessi('trasparenza.verifiche_anac', 'Verifiche ANAC', 'trasparenza'),
+  VocePermessi('trasparenza.anticorruzione', 'Anticorruzione', 'trasparenza'),
+  VocePermessi('trasparenza.performance', 'Performance', 'trasparenza'),
+  VocePermessi('strumenti', 'Strumenti', null),
+  VocePermessi('strumenti.da_pdf', 'Da PDF a documento modificabile', 'strumenti'),
+  VocePermessi('strumenti.feedback', 'Ricerche e feedback', 'strumenti'),
+  VocePermessi('amministrazione', 'Amministrazione', null),
+  VocePermessi('amministrazione.profilo', 'Profilo dell\'ente', 'amministrazione'),
+  VocePermessi('amministrazione.accesso', 'Accesso', 'amministrazione'),
+  VocePermessi('amministrazione.strutture', 'Strutture organizzative', 'amministrazione'),
+  VocePermessi('amministrazione.gruppi', 'Gruppi', 'amministrazione'),
+  VocePermessi('amministrazione.utenti', 'Utenti', 'amministrazione'),
+  VocePermessi('amministrazione.percorsi', 'Percorsi', 'amministrazione'),
+  VocePermessi('amministrazione.rag', 'Collegamento al RAG', 'amministrazione'),
+  VocePermessi('amministrazione.posta', 'Posta in uscita', 'amministrazione'),
+  VocePermessi('amministrazione.dati_atti', 'Dati per gli atti', 'amministrazione'),
+  VocePermessi('amministrazione.pacchetti', 'Pacchetti', 'amministrazione'),
+];
+
+/// Le schede della voce principale [chiave], nell'ordine della barra (vuoto: senza schede).
+List<VocePermessi> schedeDi(String chiave) => [for (final v in vociMenu) if (v.principale == chiave) v];
+
+/// Chiave della scheda [etichetta] della voce principale [principale]; null se non c'è.
+String? chiaveScheda(String principale, String etichetta) {
+  for (final v in vociMenu) {
+    if (v.principale == principale && v.etichetta == etichetta) return v.chiave;
+  }
+  return null;
+}
+
+const _livello = {'inattivo': 0, 'mostra': 1, 'usa': 2};
+
+/// Il permesso più ampio (usa > mostra > inattivo).
+String piuAmpio(Iterable<String> permessi) =>
+    permessi.fold('inattivo', (a, b) => (_livello[b] ?? 0) > (_livello[a] ?? 0) ? b : a);

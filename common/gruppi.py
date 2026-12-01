@@ -1,20 +1,26 @@
-"""Gruppi di utenti di AURA e permessi sulle voci del menu principale.
+"""Gruppi di utenti di AURA e permessi sulle voci del menu.
 
 Ogni utente fa parte di un solo gruppo. Il gruppo decide:
-- quali voci del menu principale l'utente vede e con che permesso (`mostra`: vede la
-  pagina in consultazione; `usa`: la usa per intero; `inattivo`: la voce non compare);
+- quali funzioni l'utente vede e con che permesso: `usa` (la usa per intero), `mostra` (la
+  vede in consultazione, sola lettura) o `inattivo` (non compare). Il permesso si memorizza
+  per voce secondaria (scheda della barra orizzontale, chiave `patrimonio.sedi`) o, per le
+  voci del menu verticale senza schede (Home, Manutenzione, Energia), per voce principale;
 - i ruoli interni di atti-pa (REDATTORE, CONTROLLORE, ADMIN...), così il codice ereditato
   continua a funzionare senza modifiche: i ruoli dell'utente si ricopiano dal gruppo.
 
-I sette gruppi predefiniti si creano da soli per ogni ente (`assicura_gruppi`), come le righe
-della matrice mancanti (voci nuove aggiunte in seguito). Admin ha sempre tutto con `usa` e
-tutti i ruoli; Visitatori ha sempre solo `mostra` e nessun ruolo: chi accede la prima volta
-(Active Directory o Keycloak) e non è ancora assegnato finisce in Visitatori.
+Il permesso di una voce principale con schede è il più ampio fra quelli delle sue schede
+(la voce compare se almeno una scheda compare). Le voci sono in [VOCI_MENU], la stessa tabella
+di frontend/src/lib/stato/voci_menu.dart (un test le confronta): una scheda nuova va aggiunta
+in entrambe, e le righe mancanti della matrice si creano da sole (`assicura_gruppi`).
+
+Admin ha sempre tutto con `usa` e tutti i ruoli e non si elimina; Visitatori non ha ruoli e non
+si elimina: chi accede la prima volta (Active Directory o Keycloak) e non è ancora assegnato
+finisce lì. I suoi permessi sulle voci si personalizzano come quelli degli altri gruppi.
 """
 
 from __future__ import annotations
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.models import Gruppo, GruppoVoce, Ruolo, User
@@ -25,30 +31,118 @@ INATTIVO = "inattivo"
 PERMESSI = (USA, MOSTRA, INATTIVO)
 _LIVELLO = {INATTIVO: 0, MOSTRA: 1, USA: 2}
 
-# Chiavi canoniche delle voci del menu principale (COORDINAMENTO_AGENTI.md), nell'ordine
-# del menu, con l'etichetta mostrata nella matrice dei permessi
-VOCI: dict[str, str] = {
-    "home": "Home",
-    "patrimonio": "Patrimonio",
-    "contratti": "Contratti",
-    "atti": "Atti",
-    "assistente": "Assistente",
-    "manutenzione": "Manutenzione",
-    "energia": "Energia",
-    "archivi": "Archivi",
-    "trasparenza": "Trasparenza",
-    "anticorruzione": "Anticorruzione",
-    "performance": "Performance",
-    "feedback": "Ricerche e feedback",
-    "strumenti": "Strumenti",
-    "amministrazione": "Amministrazione",
+# Le voci del menu: (chiave, etichetta, voce principale). Le principali (None) sono le voci del
+# menu verticale (home_shell.dart), nell'ordine del menu; le secondarie sono le schede della
+# prima riga della barra orizzontale della voce, con l'etichetta della scheda. Il pulsante
+# «Guida» delle barre non è una funzione e non c'è. Stessa tabella di voci_menu.dart.
+VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
+    ("home", "AURA-Home", None),
+    ("patrimonio", "Patrimonio", None),
+    ("patrimonio.mappa", "Mappa", "patrimonio"),
+    ("patrimonio.ambiti", "Ambiti", "patrimonio"),
+    ("patrimonio.comuni", "Comuni", "patrimonio"),
+    ("patrimonio.sedi", "Sedi", "patrimonio"),
+    ("patrimonio.padiglioni", "Padiglioni", "patrimonio"),
+    ("patrimonio.catasto", "Catasto", "patrimonio"),
+    ("patrimonio.visure", "Visure", "patrimonio"),
+    ("patrimonio.rendicontazioni", "Rendicontazioni", "patrimonio"),
+    ("contratti", "Contratti", None),
+    ("contratti.tipi", "Tipi di contratto", "contratti"),
+    ("contratti.codici", "Codici", "contratti"),
+    ("contratti.tipi_ruolo", "Tipi di ruolo", "contratti"),
+    ("contratti.classificazioni", "Classificazioni", "contratti"),
+    ("contratti.categorie", "Categorie", "contratti"),
+    ("contratti.contratti", "Contratti", "contratti"),
+    ("contratti.operatori", "Operatori", "contratti"),
+    ("atti", "Atti", None),
+    ("atti.miei_atti", "I miei atti", "atti"),
+    ("atti.fasi", "Fasi", "atti"),
+    ("atti.libreria", "Libreria normativa", "atti"),
+    ("atti.controllo", "Controllo atti", "atti"),
+    ("atti.modelli", "Modelli e checklist", "atti"),
+    ("atti.assistente", "Assistente", "atti"),
+    ("manutenzione", "Manutenzione", None),
+    ("energia", "Energia", None),
+    ("archivi", "Archivi", None),
+    ("archivi.pacchetti", "Pacchetti", "archivi"),
+    ("archivi.censimento_mef", "Censimento MEF", "archivi"),
+    ("archivi.popola", "Popola da banche dati", "archivi"),
+    ("archivi.aggiornamenti", "Aggiornamenti", "archivi"),
+    ("archivi.monitor_convenzioni", "Monitor convenzioni", "archivi"),
+    ("archivi.server_mcp", "Server MCP", "archivi"),
+    ("archivi.percorsi", "Percorsi", "archivi"),
+    ("trasparenza", "Trasparenza", None),
+    ("trasparenza.verifiche_anac", "Verifiche ANAC", "trasparenza"),
+    ("trasparenza.anticorruzione", "Anticorruzione", "trasparenza"),
+    ("trasparenza.performance", "Performance", "trasparenza"),
+    ("strumenti", "Strumenti", None),
+    ("strumenti.da_pdf", "Da PDF a documento modificabile", "strumenti"),
+    ("strumenti.feedback", "Ricerche e feedback", "strumenti"),
+    ("amministrazione", "Amministrazione", None),
+    ("amministrazione.profilo", "Profilo dell'ente", "amministrazione"),
+    ("amministrazione.accesso", "Accesso", "amministrazione"),
+    ("amministrazione.strutture", "Strutture organizzative", "amministrazione"),
+    ("amministrazione.gruppi", "Gruppi", "amministrazione"),
+    ("amministrazione.utenti", "Utenti", "amministrazione"),
+    ("amministrazione.percorsi", "Percorsi", "amministrazione"),
+    ("amministrazione.rag", "Collegamento al RAG", "amministrazione"),
+    ("amministrazione.posta", "Posta in uscita", "amministrazione"),
+    ("amministrazione.dati_atti", "Dati per gli atti", "amministrazione"),
+    ("amministrazione.pacchetti", "Pacchetti", "amministrazione"),
+)
+
+# chiave -> etichetta di tutte le voci (principali e secondarie), nell'ordine del menu
+VOCI: dict[str, str] = {k: e for k, e, _ in VOCI_MENU}
+PRINCIPALI: dict[str, str] = {k: e for k, e, p in VOCI_MENU if p is None}
+# voce principale -> chiavi delle sue schede (vuoto: la voce non ha schede)
+SECONDARIE: dict[str, list[str]] = {
+    pr: [k for k, _, p in VOCI_MENU if p == pr] for pr in PRINCIPALI
+}  # fmt: skip
+# le voci per cui si memorizza il permesso: le schede e le principali senza schede
+FOGLIE: tuple[str, ...] = tuple(k for k, _, p in VOCI_MENU if p is not None or not SECONDARIE[k])
+
+# Permessi salvati prima delle schede (una riga per voce del menu verticale del 29/11): la
+# scheda nasce con il permesso della vecchia voce che la conteneva o che è diventata lei.
+_PRECEDENTI = {
+    "atti.assistente": "assistente",
+    "trasparenza.verifiche_anac": "trasparenza",
+    "trasparenza.anticorruzione": "anticorruzione",
+    "trasparenza.performance": "performance",
+    "strumenti.feedback": "feedback",
+    "strumenti.da_pdf": "strumenti",
 }
+
+
+def voce_precedente(chiave: str) -> str:
+    """Chiave della vecchia riga della matrice da cui prendere il permesso di [chiave]."""
+    return _PRECEDENTI.get(chiave, chiave.split(".", 1)[0])
+
+
+def foglie_di(voce: str) -> list[str]:
+    """Le voci memorizzate che [voce] comprende: le schede di una principale, sé stessa
+    altrimenti."""
+    return SECONDARIE.get(voce) or [voce]
+
+
+def piu_ampio(permessi) -> str:
+    return max(permessi, key=lambda p: _LIVELLO.get(p, 0), default=INATTIVO)
+
+
+def con_principali(foglie: dict[str, str]) -> dict[str, str]:
+    """Permessi delle foglie più quelli delle voci principali con schede (il più ampio)."""
+    tutte = dict(foglie)
+    for pr, schede in SECONDARIE.items():
+        if schede:
+            tutte[pr] = piu_ampio(foglie.get(k, INATTIVO) for k in schede)
+    return {k: tutte[k] for k in VOCI if k in tutte}
+
 
 ADMIN = "ADMIN"
 VISITATORI = "VISITATORI"
 
-# codice -> (nome, ruoli interni predefiniti). Admin e Visitatori sono bloccati; i ruoli
-# degli altri sono un punto di partenza modificabile in Amministrazione -> Gruppi.
+# codice -> (nome, ruoli interni predefiniti). I ruoli degli altri sono un punto di partenza
+# modificabile in Amministrazione -> Gruppi. Si creano tutti solo la prima volta (ente senza
+# gruppi): poi Admin e Visitatori si ricreano se mancano, gli altri si possono eliminare.
 PREDEFINITI: dict[str, tuple[str, tuple[str, ...]]] = {
     ADMIN: ("Admin", Ruolo.TUTTI),
     "AMMINISTRATIVI": ("Amministrativi", (Ruolo.REDATTORE, Ruolo.TRASPARENZA, Ruolo.ANTICORRUZIONE_REFERENTE,
@@ -59,12 +153,13 @@ PREDEFINITI: dict[str, tuple[str, tuple[str, ...]]] = {
     "PROVVEDITORE": ("Provveditore", (Ruolo.REDATTORE, Ruolo.CONTROLLORE, Ruolo.GESTORE_MODELLI)),
     VISITATORI: ("Visitatori", ()),
 }  # fmt: skip
+# gruppi che non si eliminano e non si rinominano, con i ruoli interni fissi
 BLOCCATI = (ADMIN, VISITATORI)
 
 
 def permesso_bloccato(codice: str) -> str | None:
-    """Permesso fisso di tutte le voci per i gruppi bloccati (None: modificabile)."""
-    return {ADMIN: USA, VISITATORI: MOSTRA}.get(codice)
+    """Permesso fisso di tutte le voci (None: modificabile): solo Admin, tutto `usa`."""
+    return {ADMIN: USA}.get(codice)
 
 
 def ruoli_bloccati(codice: str) -> list[str] | None:
@@ -87,43 +182,54 @@ def basta(permesso: str | None, livello: str) -> bool:
 
 
 async def assicura_gruppi(sessione: AsyncSession, ente_id: str) -> dict[str, Gruppo]:
-    """Crea i gruppi predefiniti e le righe della matrice che mancano; codice -> gruppo.
-    Non fa commit: lo fa chi chiama (le modifiche restano nella sessione)."""
+    """Crea i gruppi predefiniti (tutti per un ente senza gruppi, altrimenti Admin e Visitatori
+    se mancano) e le righe della matrice che mancano; codice -> gruppo. Le righe delle voci
+    nuove prendono il permesso della vecchia voce del menu che le conteneva (permessi salvati
+    prima delle schede), altrimenti quello iniziale; le righe di voci che non esistono più si
+    tolgono. Non fa commit: lo fa chi chiama (le modifiche restano nella sessione)."""
     gruppi = {g.codice: g for g in (await sessione.scalars(select(Gruppo).where(Gruppo.ente_id == ente_id))).all()}
-    nuovi = False
-    for ordine, (codice, (nome, ruoli)) in enumerate(PREDEFINITI.items(), start=1):
-        if codice not in gruppi:
-            g = Gruppo(ente_id=ente_id, codice=codice, nome=nome, ordine=ordine, ruoli=list(ruoli), predefinito=True)
-            sessione.add(g)
-            gruppi[codice] = g
-            nuovi = True
-    if nuovi:
+    da_creare = PREDEFINITI if not gruppi else {c: PREDEFINITI[c] for c in BLOCCATI if c not in gruppi}
+    for codice, (nome, ruoli) in da_creare.items():
+        if codice == ADMIN:
+            ordine = 1
+        elif codice == VISITATORI:
+            ordine = max((g.ordine for g in gruppi.values()), default=len(PREDEFINITI) - 1) + 1
+        else:
+            ordine = list(PREDEFINITI).index(codice) + 1
+        g = Gruppo(ente_id=ente_id, codice=codice, nome=nome, ordine=ordine, ruoli=list(ruoli), predefinito=True)
+        sessione.add(g)
+        gruppi[codice] = g
+    if da_creare:
         await sessione.flush()
-    ids = {g.id: g for g in gruppi.values()}
-    presenti = {
-        (v.gruppo_id, v.voce)
-        for v in (await sessione.scalars(select(GruppoVoce).where(GruppoVoce.gruppo_id.in_(list(ids))))).all()
+    ids = [g.id for g in gruppi.values()]
+    righe: dict[tuple[str, str], str] = {
+        (v.gruppo_id, v.voce): v.permesso
+        for v in (await sessione.scalars(select(GruppoVoce).where(GruppoVoce.gruppo_id.in_(ids)))).all()
     }
     mancanti = [
-        GruppoVoce(gruppo_id=g.id, voce=voce, permesso=permesso_iniziale(g.codice))
+        GruppoVoce(gruppo_id=g.id, voce=voce,
+                   permesso=permesso_bloccato(g.codice) or righe.get((g.id, voce_precedente(voce)))
+                   or permesso_iniziale(g.codice))
         for g in gruppi.values()
-        for voce in VOCI
-        if (g.id, voce) not in presenti
-    ]
+        for voce in FOGLIE
+        if (g.id, voce) not in righe
+    ]  # fmt: skip
     if mancanti:
         sessione.add_all(mancanti)
         await sessione.flush()
+    if any(voce not in FOGLIE for _, voce in righe):
+        await sessione.execute(delete(GruppoVoce).where(GruppoVoce.gruppo_id.in_(ids), GruppoVoce.voce.not_in(FOGLIE)))
     return gruppi
 
 
 async def voci_gruppo(sessione: AsyncSession, gruppo: Gruppo) -> dict[str, str]:
-    """Permesso di ogni voce canonica per il gruppo (i bloccati hanno quello fisso)."""
+    """Permesso di ogni voce memorizzata ([FOGLIE]) per il gruppo (Admin: tutto `usa`)."""
     fisso = permesso_bloccato(gruppo.codice)
     if fisso:
-        return {voce: fisso for voce in VOCI}
+        return {voce: fisso for voce in FOGLIE}
     righe = {v.voce: v.permesso for v in (await sessione.scalars(
         select(GruppoVoce).where(GruppoVoce.gruppo_id == gruppo.id))).all()}  # fmt: skip
-    return {voce: righe.get(voce, MOSTRA) for voce in VOCI}
+    return {voce: righe.get(voce, MOSTRA) for voce in FOGLIE}
 
 
 async def gruppo_effettivo(sessione: AsyncSession, user: User) -> Gruppo:
@@ -141,11 +247,14 @@ async def gruppo_effettivo(sessione: AsyncSession, user: User) -> Gruppo:
 
 
 async def voci_utente(sessione: AsyncSession, user: User) -> tuple[Gruppo, dict[str, str]]:
+    """Gruppo dell'utente e permesso di tutte le voci, principali comprese (il più ampio
+    fra le loro schede)."""
     g = await gruppo_effettivo(sessione, user)
-    return g, await voci_gruppo(sessione, g)
+    return g, con_principali(await voci_gruppo(sessione, g))
 
 
 async def permesso_utente(sessione: AsyncSession, user: User, voce: str) -> str:
+    """Permesso dell'utente su una voce, principale o secondaria (il ruolo ADMIN: `usa`)."""
     if Ruolo.ADMIN in (user.ruoli or []):
         return USA
     _, voci = await voci_utente(sessione, user)

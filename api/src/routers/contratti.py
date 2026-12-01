@@ -88,13 +88,25 @@ bp = Blueprint("contratti", __name__, url_prefix="/api/v1/contratti")
 VOCE = "contratti"
 
 
+def _scheda_della_richiesta(kwargs: dict) -> str | None:
+    """Scheda di Contratti toccata dalla richiesta: la tabella di riferimento, gli operatori o i
+    contratti (chiavi di common/gruppi.py VOCI_MENU)."""
+    if tabella := kwargs.get("tabella"):
+        return str(tabella).replace("-", "_")
+    parti = request.path.split("/api/v1/contratti/", 1)[-1].split("/")
+    return {"operatori": "operatori", "contratti": "contratti"}.get(parti[0])
+
+
 def protetto(livello: str):
     """Utente autenticato (qualunque modulo atti-pa abbia l'ente) con la voce `contratti` al
     [livello] indicato: "mostra" per leggere, "usa" per modificare."""
 
     def decoratore(vista):
         if _richiede_voce is not None:
-            vista = _richiede_voce(VOCE, livello)(vista)
+            # le modifiche chiedono `usa` sulla scheda (contratti.operatori...); le letture la
+            # voce Contratti (riferimenti e operatori servono anche alla scheda Contratti)
+            scheda = _scheda_della_richiesta if livello == "usa" else None
+            vista = _richiede_voce(VOCE, livello, scheda=scheda)(vista)
         return autenticato(modulo=None)(vista)
 
     return decoratore

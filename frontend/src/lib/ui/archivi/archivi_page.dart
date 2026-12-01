@@ -7,6 +7,7 @@ import '../admin/pacchetti.dart';
 import '../admin/percorsi.dart';
 import '../comuni.dart';
 import '../crediti.dart';
+import '../permessi.dart';
 import 'monitor_convenzioni.dart';
 import 'popola_banche_dati.dart';
 import 'server_mcp.dart';
@@ -36,11 +37,14 @@ class ArchiviPage extends StatelessWidget {
         ListView(padding: const EdgeInsets.all(16), children: const [PercorsiPanel()]),
       ),
     ];
+    // AURA (Gruppi): le schede «Inattivo» per il gruppo dell'utente non ci sono
+    final visibili = schedeVisibili(context, 'archivi', schede, (s) => s.$1.testo);
+    if (visibili.isEmpty) return const Center(child: Text('Nessuna scheda di Archivi per il tuo gruppo.'));
     return DefaultTabController(
-      length: schede.length,
+      length: visibili.length,
       child: Column(children: [
-        BarraSchede(schede: [for (final s in schede) s.$1]),
-        Expanded(child: TabBarView(children: [for (final s in schede) s.$2])),
+        BarraSchede(schede: [for (final s in visibili) s.$1]),
+        Expanded(child: TabBarView(children: [for (final s in visibili) s.$2])),
       ]),
     );
   }

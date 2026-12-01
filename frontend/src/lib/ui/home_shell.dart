@@ -147,21 +147,27 @@ class _HomeShellState extends State<HomeShell> {
   /// (con l'Assistente come ultima scheda), Manutenzione, Energia, Archivi, Trasparenza (Verifiche
   /// ANAC, Anticorruzione, Performance), Strumenti (con Ricerche e feedback), Amministrazione.
   ///
-  /// TODO(gruppi): quando l'agente amministrazione esporrà i permessi per voce del gruppo
-  /// dell'utente (`mostra` | `usa` | `inattivo`), applicarli qui con le chiavi canoniche.
+  /// Permessi del gruppo (Amministrazione → Gruppi, chiavi di [vociMenu]): una voce compare se
+  /// il gruppo vede almeno una delle sue schede (o la voce, se non ha schede) e se moduli
+  /// dell'ente e ruoli dell'utente la permettono come prima; le pagine tolgono dalla barra le
+  /// schede «Inattivo». L'amministratore vede sempre tutto.
   List<_Voce> get _voci {
     final u = widget.utente;
     final redazione = u.modulo('redazione'); // redazione e controllo degli atti
-    final assistente = u.modulo('assistente'); // chat con l'LLM, per tutti gli utenti dell'ente
+    final assistente = AttiPage.assistente(u); // chat con l'LLM, per tutti gli utenti dell'ente
     // ricerche registrate e feedback: oggi ci sono solo quelle della mappatura e dei procedimenti
     // (questi anche con la sola trasparenza)
     final ricerche = (u.modulo('anticorruzione') || u.modulo('trasparenza')) && u.isAnalisiRicerche;
     // verifiche ANAC (trasparenza di attiPA), anticorruzione e performance, secondo moduli e ruoli
     final trasparenza = AreaTrasparenzaPage.schede(u);
+    final strumenti = u.vedeScheda('strumenti', 'Da PDF a documento modificabile') ||
+        (ricerche && u.vedeScheda('strumenti', 'Ricerche e feedback'));
     final moduli = [
-      // AURA: le voci dell'Ufficio tecnico, per tutti gli utenti (poi secondo i Gruppi)
-      const _Voce('patrimonio', 'Patrimonio', Icons.location_city_outlined, PatrimonioPage()),
-      _Voce('contratti', 'Contratti', Icons.handshake_outlined, ContrattiPage(scheda: _scheda)),
+      // AURA: le voci dell'Ufficio tecnico, per tutti gli utenti (secondo i Gruppi)
+      if (u.vedeVoce('patrimonio'))
+        const _Voce('patrimonio', 'Patrimonio', Icons.location_city_outlined, PatrimonioPage()),
+      if (u.vedeVoce('contratti'))
+        _Voce('contratti', 'Contratti', Icons.handshake_outlined, ContrattiPage(scheda: _scheda)),
       // bozze, libreria normativa, controllo e modelli e l'assistente: schede della stessa voce
       if ((redazione && AttiPage.schede(u).isNotEmpty) || assistente)
         _Voce('atti', 'Atti', Icons.description_outlined, AttiPage(
@@ -170,9 +176,11 @@ class _HomeShellState extends State<HomeShell> {
           contrattoId: _contrattoAtto,
           conversazione: assistente ? _conversazione : null,
         )),
-      const _Voce('manutenzione', 'Manutenzione', Icons.engineering_outlined, LavoriInCorsoPage(titolo: 'Manutenzione')),
-      const _Voce('energia', 'Energia', Icons.bolt_outlined, LavoriInCorsoPage(titolo: 'Energia')),
-      const _Voce('archivi', 'Archivi', Icons.folder_copy_outlined, ArchiviPage()),
+      if (u.vedeVoce('manutenzione'))
+        const _Voce('manutenzione', 'Manutenzione', Icons.engineering_outlined, LavoriInCorsoPage(titolo: 'Manutenzione')),
+      if (u.vedeVoce('energia'))
+        const _Voce('energia', 'Energia', Icons.bolt_outlined, LavoriInCorsoPage(titolo: 'Energia')),
+      if (u.vedeVoce('archivi')) const _Voce('archivi', 'Archivi', Icons.folder_copy_outlined, ArchiviPage()),
       // attiva se almeno una scheda lo è (Performance: solo per gli amministratori)
       if (trasparenza.isNotEmpty)
         _Voce('trasparenza', 'Trasparenza', Icons.visibility_outlined,
@@ -180,18 +188,21 @@ class _HomeShellState extends State<HomeShell> {
             attiva: trasparenza.any((s) => s.attiva), motivo: motivoInAttesaDiVerifica),
       // per tutti gli utenti, qualunque modulo abbia l'ente (es. da PDF a documento modificabile);
       // Ricerche e feedback disattivata per tutti tranne gli amministratori, in attesa di verifica
-      _Voce('strumenti', 'Strumenti', Icons.build_outlined,
-          StrumentiPage(ricerche: ricerche, ricercheAttive: u.isAdmin, scheda: _scheda)),
+      if (strumenti)
+        _Voce('strumenti', 'Strumenti', Icons.build_outlined,
+            StrumentiPage(ricerche: ricerche, ricercheAttive: u.isAdmin, scheda: _scheda)),
       if (u.isAdmin)
         const _Voce('amministrazione', 'Amministrazione', Icons.admin_panel_settings_outlined, AdminPage()),
     ];
-    // la pagina iniziale, aperta dopo l'accesso: da lì si va ai moduli (solo quelli attivi)
+    // la pagina iniziale, aperta dopo l'accesso: da lì si va ai moduli (solo quelli attivi);
+    // senza permesso non c'è, a meno che non resti nessun'altra voce
     return [
-      _Voce('home', 'AURA-Home', Icons.home_outlined, HomePage(
-        utente: u,
-        moduli: [for (final m in moduli) if (m.attiva) (m.etichetta, m.icona)],
-        onApri: _apri,
-      )),
+      if (u.vedeVoce('home') || moduli.isEmpty)
+        _Voce('home', 'AURA-Home', Icons.home_outlined, HomePage(
+          utente: u,
+          moduli: [for (final m in moduli) if (m.attiva) (m.etichetta, m.icona)],
+          onApri: _apri,
+        )),
       ...moduli,
     ];
   }

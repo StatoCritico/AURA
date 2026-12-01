@@ -54,6 +54,7 @@ configMapGenerator:
       - sql/0066_server_mcp.sql
       - sql/0067_popola_banche_dati.sql
       - sql/0079_server_mcp_normattiva_unico.sql
+      - sql/0080_gruppi_voci_secondarie.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

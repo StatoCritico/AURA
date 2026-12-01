@@ -1,27 +1,33 @@
 import 'package:flutter/material.dart';
 
+import '../../stato/voci_menu.dart';
 import '../comuni.dart';
 import 'ente_accesso.dart' show etichettaRuolo;
 
-/// Permesso di una voce del menu: aspetto e testo.
-const _permessi = {
-  'usa': (Icons.check_circle, 'Usa', Color(0xFF2E7D32)),
-  'mostra': (Icons.visibility_outlined, 'Mostra', Color(0xFF1565C0)),
-  'inattivo': (Icons.block, 'Inattivo', Color(0xFF757575)),
+/// Permesso di una voce del menu: icona, nome, colore e spiegazione (legenda).
+const permessiGruppi = {
+  'usa': (Icons.check_circle, 'Usa', Color(0xFF2E7D32), 'la funzione si vede e si usa per intero'),
+  'mostra': (Icons.visibility_outlined, 'Mostra', Color(0xFF1565C0),
+      'si vede in consultazione (sola lettura dove la pagina lo prevede)'),
+  'inattivo': (Icons.block, 'Inattivo', Color(0xFF757575), 'la voce non compare'),
 };
 
-/// Prossimo permesso al clic su una cella: usa → mostra → inattivo → usa.
-String _successivo(String p) => switch (p) {
-      'usa' => 'mostra',
-      'mostra' => 'inattivo',
-      _ => 'usa',
-    };
+/// Una voce principale con schede di permessi diversi.
+const _misto = (Icons.tonality, 'Misto', Color(0xFFE65100), 'le schede della voce hanno permessi diversi');
 
-/// AURA – gruppi di utenti (righe) e voci del menu principale (colonne). Ogni cella vale
-/// Usa (la funzione si usa), Mostra (si vede in consultazione) o Inattivo (la voce non
-/// compare); un clic passa al permesso successivo e si salva subito. Admin ha tutto attivo e
-/// Visitatori solo Mostra: sono bloccati. Ogni gruppo ha anche i ruoli interni di atti-pa
-/// che ne derivano (redattore, controllore...), modificabili tranne che per i bloccati.
+/// AURA – Amministrazione → Gruppi: tabella con i gruppi in colonna e le voci del menu in riga.
+/// Ogni voce del menu verticale (riga principale) si espande nelle schede della sua barra
+/// orizzontale (righe secondarie; il pulsante «Guida» non è una funzione e non c'è). Ogni cella
+/// vale Usa, Mostra o Inattivo e si cambia dal menu a tendina della cella, con salvataggio
+/// immediato; cambiando la riga principale il valore va a tutte le sue schede per quel gruppo, e
+/// se le schede hanno valori diversi la cella principale mostra «Misto». Le voci vengono
+/// dall'API (common/gruppi.py), uguali a [vociMenu].
+///
+/// Gruppi: se ne aggiungono e se ne eliminano (colonne). Admin ha sempre tutto «Usa» e non si
+/// elimina; Visitatori (il gruppo dei nuovi utenti) non si elimina; un gruppo con utenti si
+/// elimina dicendo dove spostarli (proposto Visitatori). Ogni gruppo ha anche i ruoli interni di
+/// atti-pa che ne derivano (redattore, controllore...), modificabili tranne che per Admin e
+/// Visitatori.
 class GruppiPage extends StatefulWidget {
   const GruppiPage({super.key});
 
@@ -32,6 +38,10 @@ class GruppiPage extends StatefulWidget {
 class _GruppiPageState extends State<GruppiPage> {
   late Future<Map<String, dynamic>> _dati;
   final Set<String> _inInvio = {}; // "gruppo:voce" in salvataggio
+  final Set<String> _aperte = {}; // voci principali espanse
+
+  static const _larghezzaVoce = 260.0;
+  static const _larghezzaGruppo = 140.0;
 
   @override
   void initState() {
@@ -43,22 +53,43 @@ class _GruppiPageState extends State<GruppiPage> {
         _dati = apiDi(context).get('/api/v1/amministrazione/gruppi').then((v) => v as Map<String, dynamic>);
       });
 
-  Future<void> _cambia(Map<String, dynamic> g, String voce) async {
+  /// Voci dall'API; con un'API precedente (senza `principale`) quelle di [vociMenu].
+  static List<VocePermessi> _voci(Map<String, dynamic> d) {
+    final elenco = (d['voci'] as List? ?? const []).cast<Map<String, dynamic>>();
+    if (elenco.isEmpty || !elenco.first.containsKey('principale')) return vociMenu;
+    return [
+      for (final v in elenco) VocePermessi(v['chiave'] as String, v['etichetta'] as String, v['principale'] as String?),
+    ];
+  }
+
+  /// Permesso della voce per il gruppo: per una principale con schede quello comune alle schede,
+  /// o 'misto'.
+  static String _permesso(Map<String, dynamic> g, VocePermessi voce, List<VocePermessi> schede) {
     final voci = g['voci'] as Map;
-    final prima = voci[voce] as String;
-    final dopo = _successivo(prima);
-    final chiave = '${g['id']}:$voce';
+    if (schede.isEmpty) return voci[voce.chiave] as String? ?? 'mostra';
+    final valori = {for (final s in schede) voci[s.chiave] as String? ?? 'mostra'};
+    return valori.length == 1 ? valori.single : 'misto';
+  }
+
+  Future<void> _imposta(Map<String, dynamic> g, VocePermessi voce, List<VocePermessi> schede, String valore) async {
+    final voci = g['voci'] as Map;
+    final toccate = schede.isEmpty ? [voce.chiave] : [for (final s in schede) s.chiave];
+    final prima = {for (final k in toccate) k: voci[k]};
+    final chiave = '${g['id']}:${voce.chiave}';
     setState(() {
-      voci[voce] = dopo; // subito a video; se il server rifiuta si torna indietro
+      for (final k in toccate) {
+        voci[k] = valore; // subito a video; se il server rifiuta si torna indietro
+      }
       _inInvio.add(chiave);
     });
     try {
-      await apiDi(context).put('/api/v1/amministrazione/gruppi/${g['id']}', {
-        'voci': {voce: dopo},
+      final r = await apiDi(context).put('/api/v1/amministrazione/gruppi/${g['id']}', {
+        'voci': {voce.chiave: valore},
       });
+      if (mounted && r is Map && r['voci'] is Map) setState(() => voci.addAll(r['voci'] as Map));
     } catch (e) {
       if (mounted) {
-        setState(() => voci[voce] = prima);
+        setState(() => voci.addAll(prima));
         mostraErrore(context, e);
       }
     } finally {
@@ -114,11 +145,22 @@ class _GruppiPageState extends State<GruppiPage> {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(g == null ? 'Nuovo gruppo' : 'Rinomina ${g['nome']}'),
-        content: TextField(
-          controller: nome,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Nome del gruppo'),
-          onSubmitted: (_) => Navigator.pop(c, true),
+        content: SizedBox(
+          width: 380,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            TextField(
+              controller: nome,
+              autofocus: true,
+              decoration: const InputDecoration(labelText: 'Nome del gruppo'),
+              onSubmitted: (_) => Navigator.pop(c, true),
+            ),
+            if (g == null)
+              const Padding(
+                padding: EdgeInsets.only(top: 12),
+                child: Text('Il gruppo nasce con tutte le voci a «Mostra» e senza ruoli interni: poi si '
+                    'personalizza nella tabella.'),
+              ),
+          ]),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
@@ -141,51 +183,185 @@ class _GruppiPageState extends State<GruppiPage> {
     }
   }
 
-  Future<void> _elimina(Map<String, dynamic> g) async {
-    if (!await conferma(context, 'Eliminare il gruppo ${g['nome']}?',
-        'I suoi ${g['utenti']} utenti tornano nel gruppo Visitatori.')) {
-      return;
+  /// Eliminazione: senza utenti basta la conferma; con utenti si sceglie dove spostarli
+  /// (proposto Visitatori; non Admin: gli amministratori si nominano uno per uno in Utenti).
+  Future<void> _elimina(Map<String, dynamic> g, List<Map<String, dynamic>> gruppi) async {
+    final utenti = g['utenti'] as int? ?? 0;
+    String? destinazione;
+    if (utenti == 0) {
+      if (!await conferma(context, 'Eliminare il gruppo ${g['nome']}?', 'Il gruppo non ha utenti.')) return;
+    } else {
+      final possibili = [for (final x in gruppi) if (x['id'] != g['id'] && x['codice'] != 'ADMIN') x];
+      destinazione = (possibili.where((x) => x['codice'] == 'VISITATORI').firstOrNull ?? possibili.firstOrNull)?['id']
+          as String?;
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => StatefulBuilder(
+          builder: (c, aggiorna) => AlertDialog(
+            title: Text('Eliminare il gruppo ${g['nome']}?'),
+            content: SizedBox(
+              width: 420,
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(utenti == 1
+                    ? 'Il gruppo ha un utente: scegli in quale gruppo spostarlo. Ne prenderà permessi e ruoli interni.'
+                    : 'Il gruppo ha $utenti utenti: scegli in quale gruppo spostarli. Ne prenderanno permessi e ruoli '
+                        'interni.'),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: destinazione,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Sposta gli utenti in'),
+                  items: [
+                    for (final x in possibili)
+                      DropdownMenuItem(value: x['id'] as String, child: Text(x['nome'] as String)),
+                  ],
+                  onChanged: (v) => aggiorna(() => destinazione = v),
+                ),
+              ]),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+              FilledButton(
+                onPressed: destinazione == null ? null : () => Navigator.pop(c, true),
+                child: const Text('Sposta ed elimina'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (ok != true) return;
     }
     if (!mounted) return;
     try {
-      await apiDi(context).delete('/api/v1/amministrazione/gruppi/${g['id']}');
+      final query = destinazione == null ? '' : '?sposta_in=${Uri.encodeQueryComponent(destinazione!)}';
+      await apiDi(context).delete('/api/v1/amministrazione/gruppi/${g['id']}$query');
       _carica();
     } catch (e) {
       if (mounted) mostraErrore(context, e);
     }
   }
 
-  Widget _cella(Map<String, dynamic> g, String voce) {
-    final permesso = (g['voci'] as Map)[voce] as String? ?? 'mostra';
-    final (icona, testo, colore) = _permessi[permesso] ?? _permessi['mostra']!;
+  /// Controllo compatto della cella: icona e nome del permesso; un clic apre il menu a tendina
+  /// con i tre valori.
+  Widget _cella(Map<String, dynamic> g, VocePermessi voce, List<VocePermessi> schede) {
+    final permesso = _permesso(g, voce, schede);
+    final (icona, testo, colore, _) = permessiGruppi[permesso] ?? _misto;
     final bloccato = g['bloccato'] == true;
-    final inInvio = _inInvio.contains('${g['id']}:$voce');
-    return Tooltip(
-      message: bloccato ? '$testo (fisso per ${g['nome']})' : '$testo – clic per cambiare',
-      child: InkWell(
-        onTap: (bloccato || inInvio) ? null : () => _cambia(g, voce),
+    final inInvio = _inInvio.contains('${g['id']}:${voce.chiave}');
+    final principale = voce.isPrincipale;
+    final aspetto = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: colore.withValues(alpha: bloccato ? 0.06 : (principale ? 0.16 : 0.10)),
         borderRadius: BorderRadius.circular(16),
-        child: Semantics(
-          button: !bloccato,
-          label: '${g['nome']}, $voce: $testo',
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: colore.withValues(alpha: bloccato ? 0.06 : 0.12),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: colore.withValues(alpha: 0.5)),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icona, size: 16, color: colore),
-              const SizedBox(width: 4),
-              Text(testo, style: TextStyle(fontSize: 12, color: colore)),
-              if (bloccato) ...[const SizedBox(width: 2), Icon(Icons.lock_outline, size: 12, color: colore)],
+        border: Border.all(color: colore.withValues(alpha: 0.5)),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icona, size: 16, color: colore),
+        const SizedBox(width: 4),
+        Text(testo, style: TextStyle(fontSize: 12, color: colore, fontWeight: principale ? FontWeight.w600 : null)),
+        if (bloccato)
+          Icon(Icons.lock_outline, size: 12, color: colore)
+        else if (inInvio)
+          const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.5))
+        else
+          Icon(Icons.arrow_drop_down, size: 16, color: colore),
+      ]),
+    );
+    final compatto = FittedBox(fit: BoxFit.scaleDown, child: aspetto);
+    final descrizione = '${g['nome']}, ${voce.etichetta}: $testo';
+    if (bloccato) {
+      return Tooltip(
+        message: '$testo (fisso per ${g['nome']})',
+        child: Semantics(label: descrizione, child: compatto),
+      );
+    }
+    return PopupMenuButton<String>(
+      key: Key('cella-${g['codice']}-${voce.chiave}'),
+      tooltip: principale && schede.isNotEmpty
+          ? '$descrizione – la scelta vale per tutte le schede di ${voce.etichetta}'
+          : '$descrizione – clic per cambiare',
+      enabled: !inInvio,
+      initialValue: permesso == 'misto' ? null : permesso,
+      onSelected: (v) => _imposta(g, voce, schede, v),
+      itemBuilder: (_) => [
+        for (final e in permessiGruppi.entries)
+          PopupMenuItem(
+            value: e.key,
+            child: Row(children: [
+              Icon(e.value.$1, size: 18, color: e.value.$3),
+              const SizedBox(width: 8),
+              Text(e.value.$2),
             ]),
           ),
-        ),
-      ),
+      ],
+      child: Semantics(button: true, label: descrizione, excludeSemantics: true, child: compatto),
     );
   }
+
+  Widget _intestazioneGruppo(Map<String, dynamic> g, List<Map<String, dynamic>> gruppi, List<String> ruoli) {
+    final tema = Theme.of(context);
+    final ruoliFissi = g['ruoli_fissi'] == true || (g['ruoli_fissi'] == null && g['bloccato'] == true);
+    final eliminabile = g['eliminabile'] as bool? ?? (g['predefinito'] != true && g['bloccato'] != true);
+    final ruoliGruppo = List<String>.from(g['ruoli'] as List? ?? const []);
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(
+          child: Text(g['nome'] as String,
+              key: Key('gruppo-${g['codice']}'),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        PopupMenuButton<String>(
+          key: Key('azioni-${g['codice']}'),
+          tooltip: 'Azioni sul gruppo ${g['nome']}',
+          child: const Padding(padding: EdgeInsets.all(4), child: Icon(Icons.more_vert, size: 18)),
+          onSelected: (v) => switch (v) {
+            'rinomina' => _nome(g: g),
+            'ruoli' => _ruoli(g, ruoli),
+            _ => _elimina(g, gruppi),
+          },
+          itemBuilder: (_) => [
+            PopupMenuItem(value: 'rinomina', enabled: !ruoliFissi, child: const Text('Rinomina')),
+            PopupMenuItem(value: 'ruoli', enabled: !ruoliFissi, child: const Text('Ruoli interni…')),
+            PopupMenuItem(
+              value: 'elimina',
+              enabled: eliminabile,
+              child: Text(eliminabile ? 'Elimina il gruppo…' : 'Elimina (non si può: gruppo di sistema)'),
+            ),
+          ],
+        ),
+      ]),
+      Text('${g['utenti']} utenti', style: tema.textTheme.bodySmall),
+      Tooltip(
+        message: g['codice'] == 'ADMIN'
+            ? 'Ruoli interni: tutti (amministratore dell\'ente)'
+            : ruoliGruppo.isEmpty
+                ? 'Ruoli interni: nessuno'
+                : 'Ruoli interni: ${ruoliGruppo.map(etichettaRuolo).join(', ')}',
+        child: Text(
+          g['codice'] == 'ADMIN' ? 'tutti i ruoli' : '${ruoliGruppo.length} ruoli',
+          style: tema.textTheme.bodySmall?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+        ),
+      ),
+    ]);
+  }
+
+  Widget _riga(Widget voce, List<Widget> celle, {Color? sfondo, Key? key, double altezza = 44}) => Container(
+        key: key,
+        color: sfondo,
+        child: Row(children: [
+          SizedBox(width: _larghezzaVoce, child: voce),
+          for (final c in celle)
+            SizedBox(
+              width: _larghezzaGruppo,
+              height: altezza,
+              child: Center(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: c)),
+            ),
+        ]),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -193,106 +369,110 @@ class _GruppiPageState extends State<GruppiPage> {
       future: _dati,
       riprova: _carica,
       builder: (context, d) {
-        final voci = (d['voci'] as List).cast<Map<String, dynamic>>();
+        final tema = Theme.of(context);
+        final voci = _voci(d);
+        final principali = [for (final v in voci) if (v.isPrincipale) v];
+        List<VocePermessi> schede(VocePermessi p) => [for (final v in voci) if (v.principale == p.chiave) v];
+        final conSchede = [for (final p in principali) if (schede(p).isNotEmpty) p.chiave];
         final gruppi = (d['gruppi'] as List).cast<Map<String, dynamic>>();
-        final ruoli = List<String>.from(d['ruoli'] as List);
+        final ruoli = List<String>.from(d['ruoli'] as List? ?? const []);
+        final righe = <Widget>[
+          _riga(
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Text('Voce del menu', style: tema.textTheme.titleSmall),
+            ),
+            [for (final g in gruppi) _intestazioneGruppo(g, gruppi, ruoli)],
+            altezza: 100,
+          ),
+          const Divider(height: 1),
+          for (final p in principali) ...[
+            _riga(
+              key: Key('riga-${p.chiave}'),
+              sfondo: tema.colorScheme.surfaceContainerLow,
+              InkWell(
+                onTap: schede(p).isEmpty
+                    ? null
+                    : () => setState(() => _aperte.contains(p.chiave) ? _aperte.remove(p.chiave) : _aperte.add(p.chiave)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                  child: Row(children: [
+                    if (schede(p).isEmpty)
+                      const SizedBox(width: 24)
+                    else
+                      Icon(_aperte.contains(p.chiave) ? Icons.expand_more : Icons.chevron_right, size: 20,
+                          semanticLabel: _aperte.contains(p.chiave) ? 'Comprimi' : 'Espandi'),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        schede(p).isEmpty ? p.etichetta : '${p.etichetta} (${schede(p).length})',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ]),
+                ),
+              ),
+              [for (final g in gruppi) _cella(g, p, schede(p))],
+            ),
+            if (_aperte.contains(p.chiave))
+              for (final s in schede(p))
+                _riga(
+                  key: Key('riga-${s.chiave}'),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 36, right: 8),
+                    child: Text(s.etichetta, overflow: TextOverflow.ellipsis),
+                  ),
+                  [for (final g in gruppi) _cella(g, s, const [])],
+                ),
+            const Divider(height: 1),
+          ],
+        ];
         return ListView(padding: const EdgeInsets.all(16), children: [
           Sezione(
-            titolo: 'Gruppi e voci del menu',
+            titolo: 'Gruppi e permessi sulle voci del menu',
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Ogni utente fa parte di un solo gruppo (Amministrazione → Utenti). Per ogni voce del '
-                  'menu principale scegli se il gruppo la usa, la vede soltanto o non la vede. Le modifiche '
-                  'valgono dal prossimo caricamento della pagina degli utenti.'),
+              const Text('Ogni utente fa parte di un solo gruppo (Amministrazione → Utenti). Nelle colonne i '
+                  'gruppi, nelle righe le voci del menu verticale: aprile per vedere le schede della loro '
+                  'barra. Il valore scelto su una voce vale per tutte le sue schede; «Misto» vuol dire che '
+                  'le schede hanno valori diversi. Le modifiche si salvano subito e valgono dal prossimo '
+                  'accesso (o ricaricamento della pagina) degli utenti del gruppo. Admin ha sempre tutto.'),
               const SizedBox(height: 8),
               Wrap(spacing: 16, runSpacing: 4, children: [
-                for (final e in _permessi.entries)
+                for (final (icona, nome, colore, spiegazione) in [...permessiGruppi.values, _misto])
                   Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(e.value.$1, size: 16, color: e.value.$3),
+                    Icon(icona, size: 16, color: colore),
                     const SizedBox(width: 4),
-                    Text(switch (e.key) {
-                      'usa' => 'Usa: la funzione si usa per intero',
-                      'mostra' => 'Mostra: si vede in consultazione',
-                      _ => 'Inattivo: la voce non compare',
-                    }),
+                    Text('$nome: $spiegazione'),
                   ]),
               ]),
               const SizedBox(height: 8),
-              FilledButton.icon(
-                onPressed: () => _nome(),
-                icon: const Icon(Icons.group_add_outlined),
-                label: const Text('Nuovo gruppo'),
-              ),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                FilledButton.icon(
+                  onPressed: () => _nome(),
+                  icon: const Icon(Icons.group_add_outlined),
+                  label: const Text('Nuovo gruppo'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => setState(() => _aperte.addAll(conSchede)),
+                  icon: const Icon(Icons.unfold_more),
+                  label: const Text('Espandi tutto'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => setState(_aperte.clear),
+                  icon: const Icon(Icons.unfold_less),
+                  label: const Text('Comprimi tutto'),
+                ),
+              ]),
             ]),
           ),
           Card(
             child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.all(8),
-                child: DataTable(
-                  columnSpacing: 12,
-                  headingRowHeight: 64,
-                  dataRowMinHeight: 48,
-                  dataRowMaxHeight: 64,
-                  columns: [
-                    const DataColumn(label: Text('Gruppo')),
-                    for (final v in voci)
-                      DataColumn(
-                        label: SizedBox(
-                          width: 92,
-                          child: Text(v['etichetta'] as String, textAlign: TextAlign.center, maxLines: 2, softWrap: true),
-                        ),
-                      ),
-                    const DataColumn(label: Text('Ruoli interni')),
-                  ],
-                  rows: [
-                    for (final g in gruppi)
-                      DataRow(cells: [
-                        DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
-                          Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(g['nome'] as String, style: const TextStyle(fontWeight: FontWeight.bold)),
-                            Text('${g['utenti']} utenti', style: Theme.of(context).textTheme.bodySmall),
-                          ]),
-                          if (g['bloccato'] != true) ...[
-                            IconButton(
-                              tooltip: 'Rinomina',
-                              icon: const Icon(Icons.edit_outlined, size: 18),
-                              onPressed: () => _nome(g: g),
-                            ),
-                            if (g['predefinito'] != true)
-                              IconButton(
-                                tooltip: 'Elimina il gruppo',
-                                icon: const IconaElimina(size: 18),
-                                onPressed: () => _elimina(g),
-                              ),
-                          ],
-                        ])),
-                        for (final v in voci) DataCell(Center(child: _cella(g, v['chiave'] as String))),
-                        DataCell(
-                          Row(mainAxisSize: MainAxisSize.min, children: [
-                            SizedBox(
-                              width: 200,
-                              child: Text(
-                                g['codice'] == 'ADMIN'
-                                    ? 'Tutti (amministratore dell\'ente)'
-                                    : (g['ruoli'] as List).isEmpty
-                                        ? 'Nessuno'
-                                        : (g['ruoli'] as List).map((r) => etichettaRuolo('$r')).join(', '),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ),
-                            if (g['bloccato'] != true)
-                              IconButton(
-                                tooltip: 'Modifica i ruoli interni',
-                                icon: const Icon(Icons.tune, size: 18),
-                                onPressed: () => _ruoli(g, ruoli),
-                              ),
-                          ]),
-                        ),
-                      ]),
-                  ],
-                ),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.all(8),
+              child: SizedBox(
+                width: _larghezzaVoce + _larghezzaGruppo * gruppi.length,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: righe),
+              ),
             ),
           ),
         ]);

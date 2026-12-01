@@ -22,13 +22,16 @@ per l'Ufficio tecnico dell'AUSL della Romagna. Installazione sul server **dati-t
 - **Frontend**: pagine nuove in `frontend/src/lib/ui/<area>/`. Il menu (`home_shell.dart`) è di proprietà dell'agente
   **generale**: gli altri agenti NON lo modificano; espongono una pagina radice con il nome indicato sotto, e il
   coordinatore la collega.
-- Chiavi canoniche delle voci del menu principale (usate anche nella matrice permessi Gruppi):
-  `home`, `patrimonio`, `contratti`, `atti`, `assistente`, `manutenzione`, `energia`, `archivi`,
-  `trasparenza`, `anticorruzione`, `performance`, `feedback`, `strumenti`, `amministrazione`.
+- Chiavi canoniche delle voci del menu principale (dal 30/11): `home`, `patrimonio`, `contratti`, `atti`,
+  `manutenzione`, `energia`, `archivi`, `trasparenza`, `strumenti`, `amministrazione`. Dal 01/12 la matrice dei
+  Gruppi ha i permessi per scheda della barra orizzontale (`patrimonio.sedi`, `atti.assistente`,
+  `trasparenza.anticorruzione`, `strumenti.feedback`...): tabella unica `VOCI_MENU` in `common/gruppi.py` =
+  `vociMenu` in `frontend/src/lib/stato/voci_menu.dart` (un test le confronta). **Chi aggiunge una scheda di primo
+  livello la aggiunge in entrambe** (riga nuova nella pagina Gruppi; le pagine filtrano le schede per etichetta).
   Pagine radice: `PatrimonioPage` (ui/patrimonio/patrimonio_page.dart), `ContrattiPage` (ui/contratti/contratti_page.dart),
   `ArchiviPage` (ui/archivi/archivi_page.dart), `LavoriInCorsoPage` (ui/lavori_in_corso.dart, dell'agente generale).
 - **Gruppi** (un utente = un gruppo): Admin, Amministrativi, RUP, Tecnici, Energia, Provveditore, Visitatori.
-  Permesso per voce: `mostra` | `usa` | `inattivo`. Backend: dipendenza `richiede_voce('<chiave>', 'usa'|'mostra')`
+  Permesso per voce: `mostra` | `usa` | `inattivo`. Backend: dipendenza `richiede_voce('<chiave>', 'usa'|'mostra', scheda=...)`
   fornita dall'agente amministrazione in `api/src/auth/gruppi.py`; finché non esiste, gli altri agenti la importano
   in modo tollerante o mettono un TODO.
 - **Archivio file**: cartella montata `CONTRATTI` (variabile `AURA_ARCHIVIO_CONTRATTI`) con la struttura delle regole
