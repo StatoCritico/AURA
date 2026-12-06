@@ -31,7 +31,7 @@ from deps import autenticato, db, ente, ente_id, notifica, risorse, utente
 from web import ErroreApi, corpo, file_caricato
 from common import coda
 from common.assistente_azioni import CONFRONTO, ESTRAZIONE, RIASSUNTO
-from common.llm import PROVIDER_ESTERNI, LlmError, testo_prompt
+from common.llm import PROVIDER_ESTERNI, LlmError, neutralizza_delimitatori, testo_prompt
 from common.models import AssistenteLavoro, Modulo, StatoVerifica
 from common.documenti import DocumentiError
 from common.rag import FORMATI_CONVERSIONE, RagClient, RagError
@@ -286,7 +286,9 @@ def _passaggi(passaggi: list[dict], budget: int) -> tuple[str, list[dict]]:
             break
         if len(testo) > resto:
             testo = testo[:resto] + " […]"
-        blocchi.append(f"<<< {etichetta}{' — ' + titoli if titoli else ''} >>>\n{testo}\n<<< fine >>>")
+        # il testo del documento (e il nome scelto da chi lo carica) non può chiudere il blocco
+        intestazione = neutralizza_delimitatori(f"{etichetta}{' — ' + titoli if titoli else ''}")
+        blocchi.append(f"<<< {intestazione} >>>\n{neutralizza_delimitatori(testo)}\n<<< fine >>>")
         fonti.append({"documento": p["file_name"], "parte": parte, "id": p["doc_id"]})
         usati += len(testo)
     return "\n\n".join(blocchi), fonti

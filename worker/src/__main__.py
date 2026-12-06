@@ -19,6 +19,7 @@ from common.db import crea_engine, crea_sessionmaker
 from common.llm import crea_llm
 from common.log import configura_da_ambiente
 from common.normattiva import NormattivaClient
+from common import riservatezza
 from worker import Worker
 
 
@@ -31,6 +32,8 @@ async def main() -> None:
         tentativi=settings.normattiva_tentativi,
     )
     llm = crea_llm(settings)
+    # AURA: controllo delle uscite verso l'esterno; nei lavori «chiedi» = blocca (nessuno conferma)
+    riservatezza.configura(crea_sessionmaker(engine), settings, lavoro=True)
     coda = Coda(settings.rabbitmq_url, settings.rabbitmq_prefisso)
     documenti = DocumentiClient(settings.documenti_url, timeout=settings.documenti_timeout)
     # azioni dell'assistente e pagine scansionate lette dal RAG dell'ente

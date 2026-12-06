@@ -87,6 +87,8 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("amministrazione.percorsi", "Percorsi", "amministrazione"),
     ("amministrazione.rag", "Collegamento al RAG", "amministrazione"),
     ("amministrazione.posta", "Posta in uscita", "amministrazione"),
+    ("amministrazione.stato_servizi", "Stato dei servizi", "amministrazione"),
+    ("amministrazione.riservatezza", "Riservatezza", "amministrazione"),
     ("amministrazione.dati_atti", "Dati per gli atti", "amministrazione"),
     ("amministrazione.pacchetti", "Pacchetti", "amministrazione"),
 )

@@ -12,4 +12,6 @@ Indicazioni dell'utente (aspetti da confrontare): ${istruzioni}
 
 Testo:
 
+<<<
 ${testo}
+>>>

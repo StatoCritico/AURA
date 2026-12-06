@@ -135,6 +135,10 @@ class ServerMcp(Base):
     segreto_cifrato: Mapped[str | None] = mapped_column(Text)
     attivo: Mapped[bool] = mapped_column(Boolean, default=False)
     predefinito: Mapped[bool] = mapped_column(Boolean, default=False)
+    # AURA riservatezza (0083): esterno = i dati inviati escono dall'ente e passano dal controllo
+    # delle uscite (common/riservatezza); predefinito per i server nuovi, interno per normattiva-mcp
+    # nel suo contenitore
+    esterno: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1")
     sorgente: Mapped[str | None] = mapped_column(String(300))  # repository
     licenza: Mapped[str | None] = mapped_column(String(60))
     note: Mapped[str | None] = mapped_column(Text)

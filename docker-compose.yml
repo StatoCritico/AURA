@@ -32,6 +32,14 @@ x-comune: &comune
     LLM_MODEL: ${LLM_MODEL:-}
     LLM_API_KEY: ${LLM_API_KEY:-}
     LLM_EFFORT: ${LLM_EFFORT:-medium}
+    # riservatezza (progettazione/aura_riservatezza.md): modello esterno facoltativo e controllo delle uscite
+    LLM_ESTERNO_PROVIDER: ${LLM_ESTERNO_PROVIDER:-}
+    LLM_ESTERNO_MODEL: ${LLM_ESTERNO_MODEL:-}
+    LLM_ESTERNO_BASE_URL: ${LLM_ESTERNO_BASE_URL:-}
+    LLM_ESTERNO_API_KEY: ${LLM_ESTERNO_API_KEY:-}
+    RISERVATEZZA_MODALITA: ${RISERVATEZZA_MODALITA:-bilanciata}
+    RISERVATEZZA_HOST_INTERNI: ${RISERVATEZZA_HOST_INTERNI:-}
+    RISERVATEZZA_CONSERVAZIONE_MESI: ${RISERVATEZZA_CONSERVAZIONE_MESI:-12}
     # modello di embedding per la ricerca (vuoto = solo per parole), es. vLLM sul computer:
     # EMBEDDING_BASE_URL=http://host.docker.internal:8002/v1 EMBEDDING_MODEL=BAAI/bge-m3
     EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
@@ -166,20 +174,29 @@ services:
 
   # Visure catastali da SISTER (facoltativo): vendor/visura-api (zornade, AGPL-3.0-only).
   #   cp deploy/visura/visura.env.example deploy/visura/visura.env   # e compilare sul server
+  #   chown 1000:1000 deploy/visura/visura.env && chmod 600 deploy/visura/visura.env
   #   docker compose --profile visure up -d visura
   # Nessuna porta pubblicata: lo raggiungono api e worker sulla rete interna (http://visura:8000)
+  # Credenziali SISTER (06/12/2026, progettazione/aura_sicurezza.md): il file è montato in sola
+  # lettura come /app/.env SOLO in questo contenitore (visura-api lo legge con python-dotenv) e
+  # non passa per le variabili d'ambiente: non compare in `docker inspect` né negli altri servizi.
+  # Proprietario 1000 (l'utente appuser dell'immagine), permessi 600. Se il file manca il
+  # servizio non parte (create_host_path: false, niente cartella vuota creata al suo posto).
   visura:
     container_name: aura-visura
     build: { context: ./vendor/visura-api }
     profiles: [visure]
-    env_file:
-      - path: ./deploy/visura/visura.env
-        required: false
     environment:
       PYTHONUNBUFFERED: "1"
       DISPLAY: ":99"
     volumes:
       - visura-log:/app/logs
+      - type: bind
+        source: ./deploy/visura/visura.env
+        target: /app/.env
+        read_only: true
+        bind:
+          create_host_path: false
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health',timeout=5).status==200 else 1)"]

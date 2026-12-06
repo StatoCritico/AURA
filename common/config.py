@@ -95,6 +95,33 @@ class Settings(BaseSettings):
     # chiamata per atto (più di una per gli atti oltre LLM_MAX_CARATTERI_ATTO)
     llm_dati_personali: bool = True
 
+    # AURA – modello esterno facoltativo (progettazione/aura_riservatezza.md, C3). Il modello
+    # LLM_* è INTERNO se il provider non è esterno (openai, gemini, anthropic). Con un modello
+    # esterno, a ogni richiesta si sceglie in base al livello del contenuto: RISERVATO solo al
+    # modello interno, INTERNO all'esterno solo se la modalità dell'ente lo consente, PUBBLICO
+    # all'esterno se il controllo delle uscite lo consente. Vuoto = come prima (un solo modello).
+    llm_esterno_provider: Literal["openai_compatibile", "openai", "gemini", "anthropic"] | None = None
+    llm_esterno_model: str | None = None
+    llm_esterno_base_url: str | None = None
+    llm_esterno_api_key: str = ""
+    # Controllo delle uscite verso l'esterno (C1): modalità degli enti che non l'hanno scelta in
+    # Amministrazione → Riservatezza (rigida | bilanciata | aperta)
+    riservatezza_modalita: Literal["rigida", "bilanciata", "aperta"] = "bilanciata"
+    # Host considerati interni oltre a localhost, indirizzi privati, servizi della rete Docker e
+    # gateway del modello principale interno: nomi esatti o ".dominio", separati da virgole
+    riservatezza_host_interni: str = ""
+    # Il registro delle uscite si cancella dopo questi mesi (giro di manutenzione del worker)
+    riservatezza_conservazione_mesi: int = 12
+    # Pseudonimizzazione (C4): i testi che il controllo delle uscite lascia andare al modello esterno
+    # partono con segnaposto ([PERSONA_01], [CODICE_FISCALE_01]...) al posto dei dati personali e la
+    # risposta torna con i valori veri. Predefinita per gli enti che non l'hanno scelta in
+    # Amministrazione → Riservatezza. Senza modello esterno non ha effetto.
+    riservatezza_pseudonimi: bool = True
+    # Prima di pseudonimizzare un testo di livello INTERNO chiede i nomi di persona al modello
+    # interno (common/dati_personali.py, una chiamata in più per invio); senza, solo i nomi
+    # preceduti da un titolo (sig., dott., ing....) o seguiti da «nato/a a»
+    riservatezza_pseudonimi_modello: bool = False
+
     # Modello di embedding per la ricerca in linguaggio naturale nella mappatura e nei
     # procedimenti (common/ricerca.py): API /embeddings compatibile OpenAI, es. vLLM con
     # BAAI/bge-m3. Vuoto = ricerca solo per parole (radici e sinonimi), senza modello.
@@ -210,6 +237,12 @@ class Settings(BaseSettings):
     # Un'azione in corso senza avanzamenti da questi minuti ha perso il worker: torna in coda
     assistente_minuti_senza_avanzamento: int = 10
 
+    # AURA come server MCP (POST /api/v1/mcp, progettazione/aura_mcp.md): acceso o spento, e
+    # chiamate agli strumenti al massimo per chiave in una finestra di minuti (oltre: HTTP 429)
+    mcp_server_attivo: bool = True
+    mcp_limite_chiamate: int = 300
+    mcp_finestra_minuti: int = 15
+
     # Job notturno di aggiornamento normative
     sync_giorni_iniziali: int = 7  # prima esecuzione: modifiche dell'ultima settimana
     sync_finestra_giorni: int = 7  # ampiezza di ogni interrogazione a Normattiva
@@ -225,6 +258,16 @@ class Settings(BaseSettings):
     # Lavori fermi da più di questo tempo (messaggio perso o RabbitMQ non raggiungibile
     # all'invio) vengono reinviati sulle code
     worker_reinvio_minuti: int = 10
+
+    @field_validator("llm_esterno_provider", mode="before")
+    @classmethod
+    def _vuoto_nessuno(cls, valore: object) -> object:
+        return None if isinstance(valore, str) and not valore.strip() else valore
+
+    @field_validator("riservatezza_modalita", mode="before")
+    @classmethod
+    def _minuscolo(cls, valore: object) -> object:
+        return valore.strip().lower() if isinstance(valore, str) else valore
 
     @field_validator("log_level", mode="before")
     @classmethod

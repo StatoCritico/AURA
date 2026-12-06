@@ -50,6 +50,14 @@ x-ambiente: &ambiente
   LLM_API_KEY: ${LLM_API_KEY:-}
   LLM_TIMEOUT: "180"
   LLM_TIMEOUT_REDAZIONE: "60"
+  # riservatezza (progettazione/aura_riservatezza.md): modello esterno facoltativo e controllo delle uscite
+  LLM_ESTERNO_PROVIDER: ${LLM_ESTERNO_PROVIDER:-}
+  LLM_ESTERNO_MODEL: ${LLM_ESTERNO_MODEL:-}
+  LLM_ESTERNO_BASE_URL: ${LLM_ESTERNO_BASE_URL:-}
+  LLM_ESTERNO_API_KEY: ${LLM_ESTERNO_API_KEY:-}
+  RISERVATEZZA_MODALITA: ${RISERVATEZZA_MODALITA:-bilanciata}
+  RISERVATEZZA_HOST_INTERNI: ${RISERVATEZZA_HOST_INTERNI:-}
+  RISERVATEZZA_CONSERVAZIONE_MESI: ${RISERVATEZZA_CONSERVAZIONE_MESI:-12}
   # Caratteri al massimo, secondo il contesto del modello: contenuto di un'analisi della
   # trasparenza e conversazione dell'assistente
   TRASPARENZA_MAX_CARATTERI: ${TRASPARENZA_MAX_CARATTERI:-400000}

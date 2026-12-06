@@ -261,6 +261,8 @@ python registra_aura_v10.py --url https://ai-patrimonio.auslromagna.it --utente 
 | F.3 | l'uscita completa della verifica dello schema |
 | H.1-H.4 | cosa vedi nelle quattro prove |
 | I (se fatta) | le righe `[OK]` dello script e la prova sull'immobile da reddito |
+| N.2, N.3, N.5 (aggiornamento del 6/12) | le righe `ok` delle migrazioni, lo stato dei contenitori e cosa vedi nelle prove |
+| P (prova della chiamata di funzioni) | il testo della tabella e del giudizio e il file `prova_chiamata_funzioni.json` |
 
 
 ## Parte K — Aggiornamento del 30/11 sera (15-20 minuti)
@@ -343,3 +345,221 @@ Poi nel browser **Ctrl+F5**.
 - Patrimonio → Mappa: rotella e trascinamento, confini (casella «Confini amministrativi»), 3D con Ctrl+trascinamento.
 - Archivi → Popola da banche dati → Posizioni (ANNCSU): Scarica (Emilia-Romagna, circa 30 MB), poi Anteprima; mandami quante sedi sono «civico esatto», «civico vicino», «solo via», «non trovata».
 - Atti: salvataggio di un atto nella cartella CONTRATTI.
+
+
+## Parte N — Aggiornamento del 6/12 (riservatezza, sicurezza, stato dei servizi, server MCP, monitoraggio normativo, cronologia) (30-45 minuti)
+
+**Per aggiornare segui il file dedicato `deploy/datitec/aggiornamenti/2026-12-06_aggiornamento.md`**, completo e passo per passo (PC, datitec, prove, prova della chiamata di funzioni). Qui sotto resta il riassunto.
+
+*Novità descritte nel CHANGELOG del 6/12/2026. Il file `.env` non va cambiato: le variabili nuove sono tutte facoltative e senza valore lasciano il comportamento di oggi (un solo modello, interno). Le migrazioni vanno eseguite **prima** di ricostruire le immagini: senza la `0089` normattiva-sync non riesce a salvare un articolo cambiato.*
+
+**N.1 Codice** (SSH su datitec):
+```bash
+cd /srv/aura && sudo git pull && git log --oneline -1
+```
+**Esito giusto:** l'ultima riga è il commit dell'aggiornamento del 6/12 (te lo indico io quando pubblico). **Se va male:** mandami l'uscita.
+
+**N.2 Migrazioni** (SSH su datitec, dalla cartella `/srv/aura`; sono tutte rieseguibili, quindi se una va in errore si può ripetere il passo dopo averla corretta):
+```bash
+for f in deploy/k8s/sql/0082_riservatezza.sql deploy/k8s/sql/0083_registro_uscite.sql deploy/k8s/sql/0084_server_mcp_esterno.sql deploy/k8s/sql/0087_mcp_chiavi.sql deploy/k8s/sql/0088_mcp_chiamate.sql deploy/k8s/sql/0089_avvisi_normativi.sql deploy/k8s/sql/0090_temi_sorvegliati.sql deploy/k8s/sql/0092_riservatezza_pseudonimi.sql; do
+  sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 aura' < "$f" && echo "ok $f"
+done
+```
+**Esito giusto:** otto righe `ok deploy/k8s/sql/…` (l'avviso «Using a password on the command line» si può ignorare). **Se va male:** fermati e mandami la riga dell'errore con il nome del file.
+
+**N.3 Immagini e riavvio** (SSH su datitec):
+```bash
+sudo docker compose build frontend api worker && sudo docker compose --profile job build normattiva-sync && sudo docker compose up -d
+sudo docker compose ps --format '{{.Name}} {{.Status}}'
+```
+**Esito giusto:** tutti i contenitori `Up` (api e worker `healthy` dopo un minuto). **Se va male:** `sudo docker compose logs --tail 80 api worker` e mandami l'uscita.
+
+**N.4 Browser**: apri AURA e premi **Ctrl+F5**.
+
+**N.5 Prove** (browser, come Admin; mandami cosa vedi):
+1. **Amministrazione → Stato dei servizi**: l'elenco dei servizi con lo stato. Mandami le righe che non sono «funziona» con il loro «Cosa fare».
+2. **Amministrazione → Riservatezza**: modalità «bilanciata»; modelli: interno configurato, esterno «non configurato»; pseudonimizzazione attiva (senza effetto finché non c'è un modello esterno); nella prova del riconoscitore incolla una frase inventata con un codice fiscale di prova e controlla che venga riconosciuto. Il registro delle uscite deve essere vuoto (il gateway è interno).
+3. **Archivi → Server MCP**: Normattiva risulta «Interno», gli altri «Esterno»; c'è la voce «AURA (questo server)», spenta.
+4. **Archivi → Monitor convenzioni**: prova ad aggiungere `http://127.0.0.1/` → deve comparire il messaggio rosso «Indirizzo non consentito…»; non salvarla.
+5. **Archivi → Aggiornamenti**: tre sottoschede (Fonti, Temi sorvegliati, I miei avvisi normativi).
+6. **Contratti**: apri un contratto con cartella → sottoscheda **Cronologia**; guarda se le date e i tipi degli eventi hanno senso e mandami un esempio di evento sbagliato, se c'è.
+7. **Menu utente** (in basso a sinistra): voci «Avvisi normativi» e «Chiavi per strumenti MCP».
+8. Una verifica di un atto e una domanda all'assistente funzionano come prima.
+
+**N.6 Permessi da decidere** (Amministrazione → Gruppi): con i permessi predefiniti Archivi è «Inattivo» per chi non è Admin. Per far vedere ai RUP e ai Tecnici i temi sorvegliati serve almeno «Mostra» su Archivi → Aggiornamenti: dimmi se vuoi che lo facciamo.
+
+**N.7 Fonti esterne degli strumenti MCP (facoltativo)**: verifica che datitec raggiunga EUR-Lex e OpenGA (SSH su datitec):
+```bash
+cd /srv/aura && sudo docker compose exec api python deploy/manutenzione/prova_fonti_mcp.py
+```
+**Esito giusto:** EUR-Lex e OpenGA «raggiunti» con qualche risultato. **Se va male:** mandami l'uscita (se dice «fonte non raggiunta» probabilmente datitec non esce verso quei siti: lo chiediamo all'IT).
+
+
+## Parte O — Servizio visure SISTER: credenziali e regole (facoltativa, 30 minuti più le verifiche)
+
+*Dal 6/12/2026. Serve solo se si vuole usare Patrimonio → Visure con il servizio `visura` (vendor/visura-api), che entra nel portale SISTER dell'Agenzia delle Entrate con un'utenza dell'ente e scarica le visure al posto di una persona. Regole e motivazioni: `progettazione/aura_sicurezza.md`, parte C7.*
+
+**Regole, da rispettare tutte:**
+- **utenza dedicata**: un'utenza SISTER usata solo da questo servizio, non quella che una persona usa anche a mano; chi ne è intestatario lo sa e accetta che le consultazioni di AURA risultino a suo nome;
+- **termini d'uso verificati prima**: l'accesso automatico (un programma che pilota il portale) va verificato sulla convenzione SISTER dell'ente e sulle condizioni d'uso del portale in vigore. Il README di visura-api avverte che l'automazione *potrebbe* violarle e che l'utenza è personale e non cedibile: **non è una verifica**, va fatta con chi gestisce la convenzione (ed eventualmente chiesta all'Agenzia). Finché non c'è un esito scritto, il servizio non si avvia;
+- **nessuna credenziale in chat, email, ticket o nel repository**: si scrivono solo sul server, con un editor, nel file `deploy/visura/visura.env` (escluso da git), e nel gestore delle password;
+- **rotazione**: password cambiata alla scadenza imposta dal portale, quando chi conosce la password cambia incarico e subito se si sospetta che sia stata vista (passo O.6).
+
+**O.1 Verifiche preliminari (dal PC, senza comandi)**
+1. Con chi gestisce la convenzione SISTER: c'è un'utenza utilizzabile solo per il servizio? Chi ne è intestatario? L'accesso automatico è ammesso dalla convenzione e dalle condizioni d'uso in vigore?
+2. Scrivi l'esito (chi ha verificato, quando, su quale documento) e mandamelo: lo riporto in `progettazione/aura_sicurezza.md`.
+
+**Esito giusto:** un'utenza dedicata e una risposta scritta che ammette l'accesso automatico. **Se va male** (risposta negativa o nessuna risposta): fermati qui; Patrimonio → Visure resta utilizzabile per archiviare e allineare le visure scaricate a mano (cartella del catasto).
+
+**O.2 File delle credenziali** (SSH su datitec, cartella `/srv/aura`):
+```bash
+cd /srv/aura
+sudo install -m 600 -o 1000 -g 1000 deploy/visura/visura.env.example deploy/visura/visura.env
+sudo ls -l deploy/visura/visura.env
+getent passwd 1000 || echo "nessun utente 1000 sul server"
+git check-ignore deploy/visura/visura.env
+```
+**Esito giusto:** `-rw------- 1 <utente 1000> <gruppo 1000> … deploy/visura/visura.env`; poi il nome dell'utente 1000 o «nessun utente 1000 sul server»; infine il percorso `deploy/visura/visura.env` (= escluso da git). Il proprietario 1000 è l'utente `appuser` del contenitore visura, l'unico che deve leggere il file.
+**Se va male:** se `getent` mostra l'account di una persona, quella persona può leggere il file: mandami il nome prima di proseguire (si valuta un utente diverso). Se `git check-ignore` non stampa nulla, **non** scrivere le credenziali e avvisami.
+
+**O.3 Credenziali e chiave** (le credenziali le scrivi tu nell'editor, non in un comando):
+```bash
+sudo nano deploy/visura/visura.env      # compila SISTER_USERNAME e SISTER_PASSWORD, poi Ctrl+O, Invio, Ctrl+X
+K="$(openssl rand -hex 32)"
+sudo sed -i "s|^API_KEY=.*|API_KEY=$K|" deploy/visura/visura.env
+sudo grep -q '^VISURA_API_KEY=' .env || echo 'VISURA_API_KEY=' | sudo tee -a .env >/dev/null
+sudo sed -i "s|^VISURA_API_KEY=.*|VISURA_API_KEY=$K|" .env; unset K
+sudo grep -c -E '^(SISTER_USERNAME|SISTER_PASSWORD|API_KEY)=.+' deploy/visura/visura.env
+sudo stat -c '%a %u:%g' deploy/visura/visura.env
+```
+**Esito giusto:** `3`, poi `600 1000:1000` (nano non cambia permessi e proprietario). La chiave `API_KEY` non va copiata altrove: sta solo nei due file.
+**Se va male:** un numero minore di `3` = un campo vuoto, riapri con `sudo nano`; permessi diversi: `sudo chown 1000:1000 deploy/visura/visura.env && sudo chmod 600 deploy/visura/visura.env`.
+
+**O.4 Avvio e controlli**
+```bash
+sudo docker compose --profile visure build visura && sudo docker compose --profile visure up -d visura
+sudo docker compose up -d api worker      # rileggono VISURA_API_KEY
+sudo docker exec aura-visura ls -l /app/.env
+sudo docker inspect aura-visura --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -c -E 'SISTER|API_KEY'
+sudo docker exec aura-api env | grep -c -E 'SISTER_'
+sleep 120; sudo docker exec aura-visura python -c "import urllib.request;print(urllib.request.urlopen('http://localhost:8000/health').read().decode())"
+```
+**Esito giusto:** `-rw------- 1 appuser appuser … /app/.env` (montato in sola lettura); poi `0` e `0` (le credenziali non sono nelle variabili d'ambiente di visura né dell'API); infine `{"status":"healthy","authenticated":true,…}`. In AURA, Patrimonio → Visure mostra il servizio raggiungibile e autenticato.
+**Se va male:** `error while creating mount source path` o `no such file` = il file del passo O.2 manca; `Permission denied` nei log (`sudo docker compose logs --tail 50 visura`) = proprietario sbagliato (passo O.3); `authenticated: false` dopo 5 minuti = credenziali errate o utenza bloccata: **non riprovare più volte** (il portale può bloccare l'utenza), controlla le credenziali con nano e mandami le ultime righe del log **senza** copiare valori del file.
+
+**O.5 Registro delle visure** (dopo la prima visura richiesta da AURA):
+```bash
+sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 aura' <<'SQL'
+SELECT a.created_at, u.username, a.azione, JSON_UNQUOTE(JSON_EXTRACT(a.dettaglio, '$.comune')) AS comune,
+       JSON_UNQUOTE(JSON_EXTRACT(a.dettaglio, '$.foglio')) AS foglio, JSON_UNQUOTE(JSON_EXTRACT(a.dettaglio, '$.particella')) AS particella
+FROM audit_log a LEFT JOIN users u ON u.id = a.user_id WHERE a.entita = 'visura' ORDER BY a.id DESC LIMIT 10;
+SQL
+```
+**Esito giusto:** una riga `RICHIESTA` per particella con il tuo utente, poi `COMPLETATA` o `ERRORE` dopo «Aggiorna» nella pagina; `RIFIUTATA` se il servizio non ha accettato la richiesta. Lo stesso elenco lo dà l'API `GET /api/v1/patrimonio/visure/registro` (permesso «Usa» su Patrimonio → Visure).
+**Se va male:** nessuna riga = API non aggiornata (`sudo git pull` e `sudo docker compose build api && sudo docker compose up -d api`).
+
+**O.6 Rotazione** (alla scadenza della password SISTER, quando chi la conosce cambia incarico, o subito se si sospetta che sia stata vista):
+1. Cambia la password sul portale SISTER con la procedura del portale (dal browser, a mano).
+2. Sul server:
+```bash
+cd /srv/aura
+sudo nano deploy/visura/visura.env      # nuova SISTER_PASSWORD
+K="$(openssl rand -hex 32)"             # nuova chiave tra AURA e il servizio
+sudo sed -i "s|^API_KEY=.*|API_KEY=$K|" deploy/visura/visura.env; sudo sed -i "s|^VISURA_API_KEY=.*|VISURA_API_KEY=$K|" .env; unset K
+sudo docker compose --profile visure up -d --force-recreate visura && sudo docker compose up -d api worker
+sudo stat -c '%a %u:%g' deploy/visura/visura.env
+```
+3. Aggiorna il gestore delle password.
+
+**Esito giusto:** `600 1000:1000` e, dopo due minuti, il controllo `health` del passo O.4 con `"authenticated":true`. **Se va male:** come al passo O.4.
+
+**Fermare il servizio:** `cd /srv/aura && sudo docker compose --profile visure stop visura` (le credenziali restano nel file; per toglierle: `sudo shred -u deploy/visura/visura.env`).
+## Parte P — Prova della chiamata di funzioni del modello (6/12, 20-30 minuti)
+
+Serve a decidere se l'assistente di AURA potrà usare gli strumenti MCP (Normattiva e altri): lo script fa al
+modello `risposte` del gateway LiteLLM domande preparate, con strumenti finti, e dà un giudizio: **«adatto»**,
+**«adatto con limiti»** o **«non adatto»**. Non scrive nel database, non cambia AURA, non ricostruisce immagini: lo
+script si prende da GitHub e si copia nel contenitore api già avviato (sparisce al primo riavvio del contenitore).
+La chiave LiteLLM non viene mai mostrata. Criteri e casi: `progettazione/aura_prova_strumenti.md`.
+
+Tutti i passi in SSH su datitec (`ssh biancop@docker-app1-rn.auslromagna.it`), un comando per passo.
+
+**P.1 Cartella del progetto**
+```bash
+cd /srv/aura
+```
+**Esito giusto:** nessun messaggio. Tutti i comandi seguenti vanno dati da questa cartella.
+
+**P.2 Contenitore api acceso**
+```bash
+sudo docker compose ps api --format '{{.Name}} {{.Status}}'
+```
+**Esito giusto:** `aura-api Up …`. Se non compare niente o lo stato non è `Up`: `sudo docker compose up -d api`, poi ripeti il passo.
+
+**P.3 Scarica le novità da GitHub** (aggiorna solo l'elenco dei commit: non cambia i file di `/srv/aura`)
+```bash
+sudo git fetch origin v1
+```
+**Esito giusto:** nessun errore (possono comparire righe `From https://github.com/…`). Se dà errore di rete, mandami il messaggio.
+
+**P.4 Estrai lo script in `/tmp` di datitec**
+```bash
+sudo git show origin/v1:deploy/manutenzione/prova_chiamata_funzioni.py > /tmp/prova_chiamata_funzioni.py
+```
+**Esito giusto:** nessun messaggio. Se dice `path 'deploy/manutenzione/prova_chiamata_funzioni.py' does not exist`, lo script non è ancora pubblicato in `v1`: fermati e avvisami.
+
+**P.5 Copia lo script nel contenitore api**
+```bash
+sudo docker compose cp /tmp/prova_chiamata_funzioni.py api:/tmp/prova_chiamata_funzioni.py
+```
+**Esito giusto:** nessun errore (al massimo una riga `Copying …` / `Copied`).
+
+**P.6 Controllo dello script nel contenitore**
+```bash
+sudo docker compose exec api python /tmp/prova_chiamata_funzioni.py --help
+```
+**Esito giusto:** l'aiuto che comincia con `usage: prova_chiamata_funzioni.py [-h] [--ripetizioni RIPETIZIONI]`. Se dice `No such file`, ripeti P.5.
+
+**P.7 Prova breve** (2 casi, una volta sola: 1-2 minuti)
+```bash
+sudo docker compose exec api python /tmp/prova_chiamata_funzioni.py --ripetizioni 1 --casi atto_nominato,nessuno_strumento
+```
+**Esito giusto:** `Gateway raggiungibile (risposta in … s)`, due righe `atto_nominato 1/1: …` e `nessuno_strumento 1/1: …`, la tabella e una riga `GIUDIZIO: …` (qui il giudizio non conta: sono solo due casi). **Se va male:**
+- `PROVA NON ESEGUITA: il gateway non risponde (HTTP 401)` o `403`: la chiave `aura-prova` non è accettata o non ha il modello `risposte` (parte A); mandami la riga.
+- `PROVA NON ESEGUITA: … (rete)` o `(tempo scaduto)`: il contenitore non raggiunge LiteLLM; prova `sudo docker compose exec api python -c "import os; print(os.environ['LLM_MODEL'])"` e mandami le due uscite.
+- righe con `chiamata non riuscita (HTTP 400)`: il gateway rifiuta gli strumenti: va bene lo stesso, prosegui con P.8 e P.9 (è proprio l'esito che serve).
+
+**P.8 Server MCP Normattiva acceso?** (serve solo per il caso facoltativo con gli strumenti veri)
+```bash
+sudo docker compose --profile mcp ps mcp-normattiva-adellorto --format '{{.Name}} {{.Status}}'
+```
+**Esito:** se compare `aura-mcp-normattiva-adellorto Up …` usa al passo P.9 il comando **B**, altrimenti il comando **A**. Non avviarlo apposta.
+
+**P.9 Prova completa** (10-30 minuti: circa 40 chiamate al modello, con una pausa fra l'una e l'altra per il limite di 30 al minuto; non chiudere la finestra SSH). Un solo comando, A **oppure** B:
+```bash
+# A – senza il server MCP
+sudo docker compose exec api python /tmp/prova_chiamata_funzioni.py
+# B – con il server MCP Normattiva acceso (aggiunge il caso con gli strumenti veri)
+sudo docker compose exec api python /tmp/prova_chiamata_funzioni.py --normattiva-mcp http://mcp-normattiva-adellorto:8000/mcp
+```
+**Esito giusto:** una riga per tentativo (`OK` o `NO` con il motivo), poi la tabella con una riga per caso (`Riuscite` come `3/3`), la riga `GIUDIZIO: ADATTO` / `ADATTO CON LIMITI` / `NON ADATTO` con i motivi, e infine `Dettagli in /tmp/prova_chiamata_funzioni.json`. Qualunque giudizio è un esito valido: **copia tutto il testo dalla tabella in giù** per mandarmelo. Se la connessione SSH cade a metà, ricollegati e ripeti dal passo P.1 saltando P.3-P.6 (lo script è ancora nel contenitore, a meno che sia stato riavviato).
+
+**P.10 Porta fuori dal contenitore il file dei dettagli**
+```bash
+sudo docker compose cp api:/tmp/prova_chiamata_funzioni.json /tmp/prova_chiamata_funzioni.json
+```
+**Esito giusto:** nessun errore. Se dice che il file non esiste, la prova P.9 non è arrivata in fondo: mandami le ultime righe che avevi a video.
+
+**P.11 Rendi il file leggibile per il tuo utente**
+```bash
+sudo chmod 644 /tmp/prova_chiamata_funzioni.json
+```
+**Esito giusto:** nessun messaggio. Il file non contiene la chiave né l'indirizzo del gateway.
+
+**P.12 Scarica il file sul PC** (in PowerShell sul PC, non in SSH)
+```powershell
+scp biancop@docker-app1-rn.auslromagna.it:/tmp/prova_chiamata_funzioni.json .
+```
+**Esito giusto:** il file `prova_chiamata_funzioni.json` nella cartella corrente di PowerShell. Mandamelo insieme al testo copiato al passo P.9.
+
+**Cosa mandarmi:** il testo della tabella e del giudizio (P.9) e il file `prova_chiamata_funzioni.json` (P.12); se possibile, anche quale modello c'è oggi dietro `risposte` in LiteLLM (nome e versione di Mistral).

@@ -80,7 +80,7 @@ const suggerimenti = <String, String>{
   // Archivi
   'Pacchetti': 'Pacchetti di modelli e checklist da installare o aggiornare',
   'Censimento MEF': 'Confronto con il censimento degli immobili pubblici del MEF',
-  'Aggiornamenti': 'Fonti aggiornate ogni notte (Normattiva…), con «Aggiorna ora»',
+  'Aggiornamenti': 'Fonti aggiornate ogni notte (Normattiva…), temi sorvegliati e i miei avvisi normativi',
   'Monitor convenzioni': 'Pagine di convenzioni e listini controllate ogni notte, con avviso via email',
   'Server MCP': 'Server MCP per dati esterni: Normattiva, catasto (Zornade), contratti pubblici (ANAC)',
   'Percorsi': 'Cartelle dell\'archivio (CONTRATTI e sottocartelle) usate da AURA',

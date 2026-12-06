@@ -324,8 +324,11 @@ class PatrimonioApi(_Base):
                         {"Foglio": "120", "Particella": "1450", "Sub": "2", "Categoria": "C/6", "Classe": "1",
                          "Consistenza": "20", "Rendita": "1.200,00"}]}}  # fmt: skip
         richieste = []
+        coda_piena = {"attiva": False}
 
         def gestore(req: httpx.Request) -> httpx.Response:
+            if req.url.path == "/visura" and coda_piena["attiva"]:
+                return httpx.Response(429, json={"detail": "coda piena"})
             if req.url.path == "/visura":
                 corpo = json.loads(req.content)
                 richieste.append(corpo)
@@ -356,6 +359,19 @@ class PatrimonioApi(_Base):
             self._post(c, "/visure/scarica", {"tipo": "storica", "sede_ids": [9]}, stato=501)
             a = self._post(c, "/visure/aggiorna", {})
             self.assertEqual((a["completate"], a["errori"], a["in_coda"]), (1, 1, 0))
+            coda_piena["attiva"] = True
+            e = self._post(c, "/visure/scarica", {"tipo": "attuale", "sede_ids": [9], "catasto": "F"})
+            self.assertEqual((len(e["richieste"]), len(e["errori"])), (0, 1))
+        # registro delle visure (audit_log): chi, quando, immobile, esito; anche la richiesta rifiutata
+        registro = self._get(c, "/visure/registro")["registro"]
+        self.assertEqual(sorted(r["esito"] for r in registro), ["COMPLETATA", "ERRORE", "RICHIESTA", "RICHIESTA", "RIFIUTATA"])
+        self.assertEqual(registro[0]["esito"], "RIFIUTATA")  # la più recente prima
+        self.assertEqual((registro[0]["foglio"], registro[0]["particella"], registro[0]["sede_id"]), ("120", "1450", 9))
+        self.assertIn("errore", registro[0])
+        fatta = next(r for r in registro if r["esito"] == "COMPLETATA")
+        self.assertEqual((fatta["richiesta"], fatta["comune"], fatta["unita_lette"]), ("req_F_1450", "Ravenna", 2))
+        self.assertTrue(all(r["utente"] and r["quando"] for r in registro))
+        self.assertEqual(self._get(c, "/visure/registro", dal="2100-01-01")["registro"], [])
         self.assertEqual(len(list(self.catasto.rglob("*.json"))), 1)
 
         an = self._post(c, "/visure/allinea/anteprima", {})

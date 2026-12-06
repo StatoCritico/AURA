@@ -14,6 +14,8 @@ import 'ente_posta.dart';
 import 'ente_rag.dart';
 import 'pacchetti.dart';
 import 'profilo_ente.dart';
+import 'stato_servizi.dart';
+import 'riservatezza.dart';
 import 'strutture.dart';
 import '../../util/scelta_file.dart';
 import '../../util/formati.dart';
@@ -26,7 +28,8 @@ String provenienza(Map<String, dynamic> o) => o['pacchetto'] == null
         ? 'standard (${o['pacchetto']})'
         : 'standard modificato dall\'ente';
 
-/// Amministrazione dell'ente: profilo, accesso, strutture organizzative, gruppi (AURA), utenti, percorsi (AURA) e collegamento al RAG sempre;
+/// Amministrazione dell'ente: profilo, accesso, strutture organizzative, gruppi (AURA), utenti, percorsi (AURA), collegamento al RAG,
+/// posta e stato dei servizi (AURA) sempre;
 /// dati per gli atti e pacchetti se l'ente usa la redazione degli atti (gli aggiornamenti delle norme sono in Archivi).
 class AdminPage extends StatelessWidget {
   const AdminPage({super.key});
@@ -44,6 +47,9 @@ class AdminPage extends StatelessWidget {
       const (Scheda(Icon(Icons.folder_open_outlined), 'Percorsi'), PercorsiPage()),
       const (Scheda(Icon(Icons.hub_outlined), 'Collegamento al RAG'), RagEntePage()),
       const (Scheda(Icon(Icons.outgoing_mail), 'Posta in uscita'), PostaEntePage()),
+      // AURA: verifica dei servizi da cui dipende AURA (come /doctor di BetterCallClaude)
+      const (Scheda(Icon(Icons.monitor_heart_outlined), 'Stato dei servizi'), StatoServiziPage()),
+      const (Scheda(Icon(Icons.shield_outlined), 'Riservatezza'), RiservatezzaPage()),
       if (redazione) const (Scheda(Icon(Icons.apartment), 'Dati per gli atti'), _ModelliEnte()),
       if (redazione || anticorruzione)
         const (Scheda(Icon(Icons.inventory_2_outlined), 'Pacchetti'), PacchettiPage()),

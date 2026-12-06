@@ -17,12 +17,11 @@ Per registrare una nuova ricerca basta aggiungere il suo ambito ad [AMBITI].
 
 from __future__ import annotations
 
-import re
 from datetime import datetime, timedelta
 
 from sqlalchemy import delete
 
-from common import ricerca
+from common import ricerca, riservatezza
 from common.models import Modulo, RicercaFeedback, RicercaRegistrata
 
 # ambito -> (descrizione, moduli che lo rendono disponibile: basta uno)
@@ -41,19 +40,12 @@ ESITI = (TROVATA, NESSUN_RISULTATO, RISULTATI_DEBOLI, NON_APERTI)
 SENZA_RISPOSTA = (NESSUN_RISULTATO, RISULTATI_DEBOLI, NON_APERTI)
 
 OMISSIS = "[omissis]"
-_DATI_PERSONALI = [
-    re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+"),  # email
-    re.compile(r"\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b", re.IGNORECASE),  # IBAN
-    re.compile(r"\b[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]\b", re.IGNORECASE),  # codice fiscale
-    re.compile(r"(?<![\w])\+?\d[\d .\-/]{5,}\d"),  # telefoni e altri numeri lunghi
-]
 
 
 def oscura(testo: str) -> str:
-    """Il testo con email, IBAN, codici fiscali e numeri lunghi (telefoni...) sostituiti."""
-    for r in _DATI_PERSONALI:
-        testo = r.sub(OMISSIS, testo)
-    return testo
+    """Il testo con email, IBAN, codici fiscali, telefoni e numeri lunghi sostituiti da [omissis]
+    (riconoscitore comune: common/riservatezza, qui anche i numeri lunghi per prudenza)."""
+    return riservatezza.oscura(testo, segnaposto=OMISSIS, numeri_lunghi=True)
 
 
 def chiave(testo: str) -> str:

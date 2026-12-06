@@ -495,9 +495,13 @@ def riepilogo(esiti: Iterable[dict[str, Any]]) -> dict[str, int]:
 
 async def scarica_su_file(http: httpx.AsyncClient, url: str, cartella: str,
                           avanzamento: Callable[[int], Any] | None = None) -> Path:  # fmt: skip
-    """Scarica in streaming il file (ZIP) nella cartella."""
+    """Scarica in streaming il file (ZIP) nella cartella. L'indirizzo si può cambiare nella
+    pagina: passa dalla protezione SSRF di common/rete.py (solo siti pubblici, reindirizzamenti
+    verificati uno per uno)."""
+    from common import rete
+
     percorso = Path(cartella) / "anncsu_indirizzario.zip"
-    async with http.stream("GET", url, headers=INTESTAZIONI) as r:
+    async with rete.flusso(http, url, intestazioni=INTESTAZIONI) as r:
         if r.status_code >= 400:
             raise ErroreAnncsu(f"{url}: HTTP {r.status_code}")
         letti = 0

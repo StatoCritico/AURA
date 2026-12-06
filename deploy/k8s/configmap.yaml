@@ -86,6 +86,14 @@ data:
   # quelli di common/prompt/ con lo stesso nome
   # LLM_PROMPT_DIR: "/etc/atti-pa/prompt"
   LLM_MAX_CARATTERI_ATTO: "60000"
+  # Riservatezza (progettazione/aura_riservatezza.md): modello esterno facoltativo (la chiave
+  # LLM_ESTERNO_API_KEY va nel Secret) e controllo delle uscite verso l'esterno
+  LLM_ESTERNO_PROVIDER: ""
+  LLM_ESTERNO_MODEL: ""
+  LLM_ESTERNO_BASE_URL: ""
+  RISERVATEZZA_MODALITA: "bilanciata"
+  RISERVATEZZA_HOST_INTERNI: ""
+  RISERVATEZZA_CONSERVAZIONE_MESI: "12"
 
   # Servizi interni
   DOCUMENTI_URL: "http://converter:8000"

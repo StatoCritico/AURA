@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../mcp/chiavi_mcp.dart';
 import 'tre_colonne.dart';
 
 /// AURA – utenti dell'ente in tre fasce: a sinistra gli utenti del gruppo Visitatori (chi ha
@@ -208,6 +209,12 @@ class _UtentiEntePageState extends State<UtentiEntePage> {
             icon: const Icon(Icons.key, size: 18),
             onPressed: () => _reimpostaPassword(u),
           ),
+        // AURA, server MCP: chiavi personali dell'utente per gli strumenti MCP (create dall'amministratore)
+        IconButton(
+          tooltip: 'Chiavi per strumenti MCP',
+          icon: const Icon(Icons.vpn_key_outlined, size: 18),
+          onPressed: () => mostraChiaviMcp(context, utente: u),
+        ),
       ];
 
   @override

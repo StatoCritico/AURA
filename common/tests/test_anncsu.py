@@ -11,9 +11,11 @@ import asyncio
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import httpx
 
+from common import rete
 from common.archivi import anncsu as a
 from common.tests.anncsu_finto import SEDI, csv_finto, zip_finto
 
@@ -159,7 +161,8 @@ class LetturaEAbbinamento(unittest.TestCase):
                     await a.scarica_e_abbina(http, a.url_regione(None, "LOMB"), SEDI)
             return esiti, indice, avvisi
 
-        esiti, indice, avvisi = asyncio.run(prova())
+        with mock.patch.object(rete, "_host_pubblico", return_value=True):  # sito finto: pubblico
+            esiti, indice, avvisi = asyncio.run(prova())
         self.assertEqual(indice.file, "indirizzarioEmilia-romagna20261102.zip")
         self.assertEqual(set(esiti), {"8", "9", "50", "100"})
         self.assertEqual(esiti["9"]["tipo"], "ESATTO")

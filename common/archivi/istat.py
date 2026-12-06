@@ -17,6 +17,8 @@ import re
 import unicodedata
 from typing import Any
 
+import httpx
+
 URL_ISTAT = os.environ.get("POPOLA_URL_ISTAT") or (
     "https://www.istat.it/storage/codici-unita-amministrative/Elenco-comuni-italiani.xlsx")
 PAGINA_ISTAT = "https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/"
@@ -109,13 +111,22 @@ def leggi_elenco(nome: str, dati: bytes) -> list[dict[str, Any]]:
 
 
 async def scarica(http, url: str | None = None) -> tuple[str, bytes]:
-    """Scarica l'elenco; restituisce il nome del file e il contenuto."""
+    """Scarica l'elenco; restituisce il nome del file e il contenuto. L'indirizzo si può cambiare
+    nella pagina: passa dalla protezione SSRF di common/rete.py (solo siti pubblici, anche dopo i
+    reindirizzamenti)."""
+    from common import rete
+
     url = url or URL_ISTAT
-    r = await http.get(url)
-    r.raise_for_status()
-    if len(r.content) > MAX_BYTE:
-        raise FileIstatNonValido("File troppo grande per l'elenco dei comuni")
-    return url.rsplit("/", 1)[-1] or "elenco.xlsx", r.content
+    try:
+        r = await rete.scarica(http, url, timeout=httpx.USE_CLIENT_DEFAULT, max_byte=MAX_BYTE,
+                               intestazioni={"User-Agent": "AURA open data (Archivi, Popola da banche dati)"})  # fmt: skip
+    except rete.UrlNonConsentito as e:
+        if "limite" in str(e) or "grande" in str(e):
+            raise FileIstatNonValido("File troppo grande per l'elenco dei comuni") from e
+        raise
+    if r.stato >= 400:
+        raise FileIstatNonValido(f"L'elenco dei comuni non è stato scaricato: {url} ha risposto HTTP {r.stato}")
+    return url.rsplit("/", 1)[-1] or "elenco.xlsx", r.contenuto
 
 
 def regioni_province(righe: list[dict[str, Any]]) -> list[dict[str, Any]]:

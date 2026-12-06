@@ -1,6 +1,9 @@
 """Pagina iniziale (Home) dopo l'accesso: il messaggio dell'amministratore dell'ente e le cose
 "da fare" per l'utente, secondo i suoi moduli e ruoli, ognuna con la voce del menu dove si
 fanno. Solo conteggi di dati che i moduli hanno già; quelle a zero non compaiono.
+
+AURA: gli avvisi normativi non letti (common/monitoraggio), per tutti gli utenti: si leggono in
+Archivi → Aggiornamenti; chi non vede quella scheda va ad Atti → I miei atti.
 """
 
 from __future__ import annotations
@@ -97,6 +100,21 @@ async def _redazione() -> list[dict | None]:
     return da_fare
 
 
+async def _avvisi_normativi() -> list[dict | None]:
+    from common import gruppi as G
+    from common.monitoraggio.avvisi import da_leggere
+
+    u = utente()
+    n = await da_leggere(db(), u.id)
+    if not n:
+        return []
+    if G.basta(await G.permesso_utente(db(), u, "archivi.aggiornamenti"), G.MOSTRA):
+        voce, dove = "Archivi", "Aggiornamenti"
+    else:
+        voce, dove = "Atti", "I miei atti"
+    return [_voce(voce, dove, n, "1 avviso normativo da leggere", "{n} avvisi normativi da leggere")]
+
+
 @bp.get("")
 @autenticato(modulo=None)
 async def home():
@@ -109,4 +127,5 @@ async def home():
         da_fare += await _anticorruzione()
     if e.modulo_attivo(Modulo.PERFORMANCE):
         da_fare += await _performance()
+    da_fare += await _avvisi_normativi()
     return {"benvenuto": e.benvenuto, "da_fare": [v for v in da_fare if v]}

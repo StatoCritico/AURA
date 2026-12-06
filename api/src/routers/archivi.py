@@ -19,6 +19,7 @@ dell'ente.
 
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime
 from http import HTTPStatus
 
@@ -395,6 +396,7 @@ async def popola_catasto():
 
 from common.archivi.monitor import PaginaMonitorata, destinatari as _destinatari  # noqa: E402
 from common.posta import indirizzo_valido  # noqa: E402
+from common import rete as _rete  # noqa: E402
 
 
 class PaginaIn(BaseModel):
@@ -434,6 +436,14 @@ def _controlla_destinatari(testo: str | None) -> None:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Indirizzi email non validi: {', '.join(errati)}")
 
 
+async def _controlla_indirizzo(url: str) -> None:
+    """Protezione SSRF (common/rete.py): niente indirizzi della rete interna. Il worker ripete il
+    controllo a ogni scaricamento, anche sui reindirizzamenti."""
+    motivo = await asyncio.to_thread(_rete.motivo_rifiuto, url)
+    if motivo:
+        raise ErroreApi(HTTPStatus.BAD_REQUEST, motivo)
+
+
 async def _pagina(pagina_id: str) -> PaginaMonitorata:
     p = await db().get(PaginaMonitorata, pagina_id)
     if p is None or p.ente_id != ente_id():
@@ -454,6 +464,7 @@ async def monitor_pagine():
 async def monitor_aggiungi():
     dati = corpo(PaginaIn)
     _controlla_destinatari(dati.destinatari)
+    await _controlla_indirizzo(dati.url)
     sessione = db()
     p = PaginaMonitorata(ente_id=ente_id(), creata_da=utente().id, attiva=True, da_controllare=True,
                          modifiche=0, **dati.model_dump())  # fmt: skip
@@ -471,6 +482,8 @@ async def monitor_modifica(pagina_id: str):
     dati = corpo(PaginaModifica).model_dump(exclude_unset=True)
     if "destinatari" in dati:
         _controlla_destinatari(dati["destinatari"])
+    if dati.get("url"):
+        await _controlla_indirizzo(dati["url"])
     if ("url" in dati and dati["url"] != p.url) or ("filtro" in dati and dati["filtro"] != p.filtro):
         # pagina o tratto diverso: si riparte senza avvisare
         p.impronta = p.testo = p.differenze = None
@@ -501,6 +514,7 @@ async def monitor_controlla_ora(pagina_id: str):
     p = await _pagina(pagina_id)
     if not p.attiva:
         raise ErroreApi(HTTPStatus.CONFLICT, "Il controllo della pagina è sospeso")
+    await _controlla_indirizzo(p.url)  # pagine inserite prima del controllo (06/12/2026)
     p.da_controllare = True
     await db().commit()
     return _vista_pagina(p), HTTPStatus.ACCEPTED
@@ -510,7 +524,7 @@ async def monitor_controlla_ora(pagina_id: str):
 # Server Model Context Protocol (normattiva, zornade, anac...) da configurare e provare. Comuni a
 # tutta l'installazione; la chiave API si salva cifrata e non esce mai dall'API.
 
-from common import mcp_client  # noqa: E402
+from common import mcp_client, riservatezza  # noqa: E402
 from common.archivi.modelli import ServerMcp  # noqa: E402
 from common.cifratura import ErroreCifratura, cifra as _cifra, decifra as _decifra  # noqa: E402
 
@@ -524,6 +538,7 @@ class ServerMcpIn(BaseModel):
     sorgente: str | None = Field(None, max_length=300)
     licenza: str | None = Field(None, max_length=60)
     note: str | None = None
+    esterno: bool = True  # AURA riservatezza: i nuovi server sono esterni finché non si dice altro
 
 
 class ServerMcpModifica(BaseModel):
@@ -533,6 +548,7 @@ class ServerMcpModifica(BaseModel):
     chiave: str | None = Field(None, max_length=2000)  # "" la toglie
     attivo: bool | None = None
     note: str | None = None
+    esterno: bool | None = None  # AURA riservatezza: interno = nella rete dell'ente
 
 
 def _vista_mcp(m: ServerMcp) -> dict:
@@ -540,6 +556,7 @@ def _vista_mcp(m: ServerMcp) -> dict:
         "id": m.id, "codice": m.codice, "nome": m.nome, "descrizione": m.descrizione, "url": m.url,
         "url_alternativo": m.url_alternativo, "intestazione": m.intestazione,
         "chiave_impostata": bool(m.segreto_cifrato), "attivo": m.attivo, "predefinito": m.predefinito,
+        "esterno": m.esterno is not False,
         "sorgente": m.sorgente, "licenza": m.licenza, "note": m.note,
         "ultima_prova": m.ultima_prova.isoformat() if m.ultima_prova else None, "ultimo_esito": m.ultimo_esito,
         "ultimo_messaggio": m.ultimo_messaggio, "strumenti": m.strumenti or [],
@@ -601,7 +618,7 @@ async def modifica_server_mcp(server_id: str):
             except ErroreCifratura as e:
                 raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, str(e)) from e
     for campo, valore in dati.items():
-        if campo in ("nome", "attivo") and valore is None:
+        if campo in ("nome", "attivo", "esterno") and valore is None:
             continue
         setattr(m, campo, (valore or None) if campo in ("url", "intestazione") else valore)
     if m.attivo and not m.url:
@@ -633,6 +650,16 @@ async def prova_server_mcp(server_id: str):
     if not m.url:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Manca l'indirizzo del server")
     m.ultima_prova = datetime.now().replace(microsecond=0)
+    # AURA riservatezza: la prova manda solo la stretta di mano e la richiesta degli strumenti
+    # (nessun testo dell'utente), ma un server esterno passa comunque dal controllo e dal registro
+    decisione = await riservatezza.consenti_uscita(
+        riservatezza.Destinazione(nome=f"Server MCP {m.nome}", tipo=riservatezza.MCP, url=m.url,
+                                  interna=not m.esterno),
+        "", sessione=db(), contesto=riservatezza.ContestoUscita(contesto="prova server MCP"))  # fmt: skip
+    if not decisione.consentita:
+        m.ultimo_esito, m.ultimo_messaggio = "ERRORE", decisione.motivo
+        await db().commit()
+        return _vista_mcp(m)
     try:
         esito = await mcp_client.prova(m.url, intestazioni_mcp(m, impostazioni().chiave_cifratura),
                                        http=_http_mcp())
@@ -774,6 +801,9 @@ async def popola_scarica(nome: str):
     tipologia = _tipologia(nome)
     dati = corpo(PopolaScaricaIn) if _ha_corpo() else PopolaScaricaIn()
     richiesta: dict = {"tipologia": tipologia}
+    if dati.url and tipologia in (_banche.COMUNI, _banche.POSIZIONI):
+        await _controlla_indirizzo(_anncsu.url_regione(dati.url, dati.regione) if tipologia == _banche.POSIZIONI
+                                   else dati.url)  # fmt: skip
     if tipologia == _banche.COMUNI:
         richiesta["url"] = dati.url or _istat.URL_ISTAT
     elif tipologia == _banche.POSIZIONI:

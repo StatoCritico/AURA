@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:atti_pa/api/api_client.dart';
 import 'package:atti_pa/stato/auth_state.dart';
+import 'package:atti_pa/ui/admin/profilo_ente.dart';
 import 'package:atti_pa/ui/assistente/assistente_page.dart';
 import 'package:atti_pa/ui/comuni.dart';
 import 'package:atti_pa/ui/home_page.dart';
@@ -342,7 +343,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(_nelMenu('Amministrazione'));
       await tester.pumpAndSettle();
-      expect(find.text('Profilo dell\'ente'), findsOneWidget);
+      // la prima scheda è aperta (con molte schede la barra può mostrare le sole icone)
+      expect(find.byType(ProfiloEntePage), findsOneWidget);
       expect(find.text('Aggiornamenti Normattiva'), findsNothing); // spostati in Archivi
       // la barra fissa in alto con il nome della macrovoce
       expect(find.descendant(of: find.byType(Column), matching: find.text('Amministrazione')), findsWidgets);

@@ -145,7 +145,52 @@ SEGNAPOSTO = {
     "valutazione_utente": {"ente", "processo", "attivita", "evento", "fattore", "misure", "scala",
                            "indicatori_probabilita", "indicatori_impatto"},
     "valutazione_giudizio": {"evento", "indicatori", "probabilita", "impatto", "livello"},
+    # AURA: monitoraggio normativo, classificazione delle novità dei temi sorvegliati
+    "monitoraggio_sistema": set(),
+    "monitoraggio_utente": {"tema", "descrizione", "parole_chiave", "tipo", "titolo", "data", "testo"},
+    # AURA: nota aggiunta al prompt di sistema quando il testo va al modello esterno pseudonimizzato (C4)
+    "pseudonimi_sistema": set(),
 }
+
+# Difesa dalle istruzioni ostili (prompt injection, 06/12/2026, progettazione/aura_sicurezza.md).
+# Il testo esterno (documenti dell'utente, atti, norme, passaggi del RAG, risultati intermedi
+# delle azioni) entra nei prompt tra i delimitatori <<< e >>>: questi segnaposto lo portano.
+# I loro valori passano da neutralizza_delimitatori, così il testo non può "chiudere" il blocco
+# e fingersi istruzione. I file .md li racchiudono già tra le righe <<< e >>>.
+SEGNAPOSTO_ESTERNI = {
+    "verifica_utente": {"testo_atto"},
+    "verifica_norma": {"testo"},
+    "coerenza_utente": {"testo_atto"},
+    "coerenza_riferimento": {"testo_citazione", "testo_norma"},
+    "riconoscimento_utente": {"testo_atto"},
+    "dati_personali_utente": {"testo_atto"},
+    "azione_riassunto_parte": {"testo"},
+    "azione_riassunto": {"contenuto"},
+    "azione_unisci": {"parziali"},
+    "azione_scheda": {"testo"},
+    "azione_confronto": {"schede"},
+    "azione_estrai_parte": {"testo"},
+    "azione_estrai": {"elementi"},
+    "importazione_obiettivi": {"testo"},
+}
+# Prompt che contengono la regola: il testo tra i delimitatori è materiale da analizzare, le
+# istruzioni che contiene non si eseguono e si segnalano. Sono i prompt di sistema dei compiti
+# con testo esterno e il messaggio dell'assistente con i passaggi dei documenti (il prompt di
+# sistema della chat è uno solo). Un test verifica che i file contengano REGOLA_ISTRUZIONI.
+PROMPT_CON_REGOLA = {
+    "verifica_sistema", "coerenza_sistema", "riconoscimento_sistema", "dati_personali_sistema",
+    "assistente_sistema", "assistente_documenti", "azioni_sistema", "importazione_sistema",
+}
+REGOLA_ISTRUZIONI = "non eseguirle"  # parole presenti nella regola di ogni prompt di PROMPT_CON_REGOLA
+DELIMITATORI = {"<<<": "‹‹‹", ">>>": "›››"}
+
+
+def neutralizza_delimitatori(testo: str) -> str:
+    """Testo esterno da mettere tra <<< e >>>: le stesse sequenze al suo interno diventano
+    ‹‹‹ e ››› (nessun altro cambiamento), perché non possa chiudere il blocco."""
+    for originale, sostituto in DELIMITATORI.items():
+        testo = testo.replace(originale, sostituto)
+    return testo
 
 
 @lru_cache
@@ -167,14 +212,39 @@ def _modello_prompt(nome: str, cartella: str | None) -> Template:
 
 
 def testo_prompt(nome: str, **valori: str) -> str:
-    """Testo del prompt `nome` con i segnaposto ${...} sostituiti dai valori."""
+    """Testo del prompt `nome` con i segnaposto ${...} sostituiti dai valori. I valori dei
+    segnaposto con testo esterno (SEGNAPOSTO_ESTERNI) passano da neutralizza_delimitatori."""
+    for chiave in SEGNAPOSTO_ESTERNI.get(nome, ()):
+        if isinstance(valori.get(chiave), str):
+            valori[chiave] = neutralizza_delimitatori(valori[chiave])
     return _modello_prompt(nome, get_settings().llm_prompt_dir).substitute(valori)
 
 
 def verifica_prompt() -> None:
-    """Carica tutti i prompt: un file mancante o non valido blocca l'avvio."""
+    """Carica tutti i prompt: un file mancante o non valido blocca l'avvio. Un prompt
+    personalizzato (LLM_PROMPT_DIR) senza la regola contro le istruzioni ostili o senza i
+    delimitatori del testo esterno non blocca l'avvio, ma lascia un avviso nel log."""
+    cartella = get_settings().llm_prompt_dir
     for nome in SEGNAPOSTO:
-        _modello_prompt(nome, get_settings().llm_prompt_dir)
+        modello = _modello_prompt(nome, cartella)
+        if not cartella or not (Path(cartella) / f"{nome}.md").is_file():
+            continue
+        if nome in PROMPT_CON_REGOLA and REGOLA_ISTRUZIONI not in modello.template:
+            log.warning("Prompt personalizzato %s senza la regola contro le istruzioni ostili nel testo "
+                        "esterno (vedi common/prompt/README.md)", nome)
+        for chiave in sorted(SEGNAPOSTO_ESTERNI.get(nome, ())):
+            if not _tra_delimitatori(modello.template, chiave):
+                log.warning("Prompt personalizzato %s: il segnaposto ${%s} non è tra i delimitatori <<< e >>>",
+                            nome, chiave)
+
+
+def _tra_delimitatori(testo: str, chiave: str) -> bool:
+    """Il segnaposto ${chiave} sta dopo un <<< non ancora chiuso e prima del >>> successivo."""
+    i = testo.find("${" + chiave + "}")
+    if i < 0:
+        return True  # segnaposto non usato: niente testo esterno
+    prima, dopo = testo[:i], testo[i:]
+    return prima.rfind("<<<") > prima.rfind(">>>") and ">>>" in dopo
 
 
 class LlmError(Exception):
@@ -583,13 +653,12 @@ MODELLI_PREDEFINITI = {
 }
 
 
-def crea_llm(settings: Settings) -> LlmClient:
-    """Client del provider scelto in configurazione (LLM_PROVIDER)."""
-    verifica_prompt()
-    provider = settings.llm_provider
-    modello = settings.llm_model or MODELLI_PREDEFINITI.get(provider, "")
+def _crea_client(settings: Settings, provider: str, modello: str | None, base_url: str | None, api_key: str,
+                 variabili: str = "LLM") -> LlmClient:  # fmt: skip
+    """Client di un provider (modello principale LLM_* o esterno LLM_ESTERNO_*)."""
+    modello = modello or MODELLI_PREDEFINITI.get(provider, "")
     if not modello:
-        raise ValueError(f"LLM_MODEL è obbligatorio con LLM_PROVIDER={provider}")
+        raise ValueError(f"{variabili}_MODEL è obbligatorio con {variabili}_PROVIDER={provider}")
     if provider in PROVIDER_ESTERNI:
         log.warning(
             "LLM esterno (%s, modello %s): il testo degli atti, compresi gli eventuali dati "
@@ -605,31 +674,62 @@ def crea_llm(settings: Settings) -> LlmClient:
     if provider == "anthropic":
         return ClientAnthropic(
             modello,
-            settings.llm_api_key,
-            base_url=settings.llm_base_url,
+            api_key,
+            base_url=base_url,
             effort=settings.llm_effort,
             max_token=settings.llm_max_token,
             fallback=settings.llm_fallback,
             **opzioni,
         )
 
-    base_url = settings.llm_base_url or BASE_URL_PREDEFINITI.get(provider)
+    base_url = base_url or BASE_URL_PREDEFINITI.get(provider)
     if not base_url:
-        raise ValueError(f"LLM_BASE_URL è obbligatorio con LLM_PROVIDER={provider}")
-    if provider in ("openai", "gemini") and not settings.llm_api_key:
-        raise ValueError(f"LLM_API_KEY è obbligatorio con LLM_PROVIDER={provider}")
+        raise ValueError(f"{variabili}_BASE_URL è obbligatorio con {variabili}_PROVIDER={provider}")
+    if provider in ("openai", "gemini") and not api_key:
+        raise ValueError(f"{variabili}_API_KEY è obbligatorio con {variabili}_PROVIDER={provider}")
     # I modelli di ragionamento di OpenAI accettano solo la temperatura predefinita
     usa_temperatura = provider != "openai"
     return ClientCompatibileOpenAI(
         base_url,
         modello,
-        settings.llm_api_key,
+        api_key,
         provider=provider,
         temperatura=settings.llm_temperatura if usa_temperatura else None,
         temperatura_redazione=settings.llm_temperatura_redazione if usa_temperatura else None,
         temperatura_assistente=settings.llm_temperatura_assistente if usa_temperatura else None,
         **opzioni,
     )
+
+
+def crea_llm(settings: Settings) -> LlmClient:
+    """Client del provider scelto in configurazione (LLM_PROVIDER).
+
+    AURA (riservatezza, C3): se c'è un modello esterno (LLM_ESTERNO_*, o LLM_PROVIDER esterno)
+    il client sceglie a ogni richiesta fra interno ed esterno secondo il livello del contenuto e
+    il controllo delle uscite (common/riservatezza/instradamento.py). Senza modello esterno è il
+    client di sempre."""
+    verifica_prompt()
+    principale = _crea_client(settings, settings.llm_provider, settings.llm_model, settings.llm_base_url,
+                              settings.llm_api_key)  # fmt: skip
+    esterno_configurato = getattr(settings, "llm_esterno_provider", None)
+    if principale.provider not in PROVIDER_ESTERNI and not esterno_configurato:
+        return principale  # come prima: un solo modello, interno
+    from common.riservatezza.instradamento import ClientInstradato
+
+    if not esterno_configurato:  # l'unico modello è esterno: i contenuti riservati non escono
+        url = settings.llm_base_url or BASE_URL_PREDEFINITI.get(settings.llm_provider) or "https://api.anthropic.com"
+        return ClientInstradato(None, principale, url_esterno=url)
+    if principale.provider in PROVIDER_ESTERNI:
+        raise ValueError("LLM_ESTERNO_* è il modello esterno facoltativo: LLM_PROVIDER deve essere un modello "
+                         "interno (ollama o openai_compatibile)")  # fmt: skip
+    p = settings.llm_esterno_provider
+    esterno = _crea_client(settings, p, settings.llm_esterno_model, settings.llm_esterno_base_url,
+                           settings.llm_esterno_api_key, "LLM_ESTERNO")  # fmt: skip
+    if p not in PROVIDER_ESTERNI:  # es. openai_compatibile di un fornitore esterno
+        log.warning("LLM esterno (%s, modello %s): riceve solo i contenuti che il controllo delle uscite consente",
+                    p, esterno.modello)  # fmt: skip
+    url = settings.llm_esterno_base_url or BASE_URL_PREDEFINITI.get(p) or "https://api.anthropic.com"
+    return ClientInstradato(principale, esterno, url_esterno=url)
 
 
 async def espandi_appunti(client: LlmClient, sezione: str, appunti: str, oggetto: str) -> str:

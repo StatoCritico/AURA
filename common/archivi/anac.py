@@ -114,9 +114,13 @@ async def file_aggiudicatari(http: httpx.AsyncClient, anno: int) -> list[str]:
 
 
 async def scarica_su_file(http: httpx.AsyncClient, url: str, cartella: str) -> Path | None:
-    """Scarica in streaming su un file della cartella; None se il file non esiste (404)."""
+    """Scarica in streaming su un file della cartella; None se il file non esiste (404).
+    Gli indirizzi dei file vengono dalle API del portale: passano dalla protezione SSRF di
+    common/rete.py (solo siti pubblici, reindirizzamenti verificati uno per uno)."""
+    from common import rete
+
     percorso = Path(cartella) / (url.rsplit("/", 1)[-1] or "file.zip")
-    async with http.stream("GET", url, headers=INTESTAZIONI) as r:
+    async with rete.flusso(http, url, intestazioni=INTESTAZIONI) as r:
         if r.status_code == 404:
             return None
         if r.status_code >= 400:

@@ -56,6 +56,14 @@ configMapGenerator:
       - sql/0079_server_mcp_normattiva_unico.sql
       - sql/0080_gruppi_voci_secondarie.sql
       - sql/0081_gruppi_permessi_predefiniti.sql
+      - sql/0082_riservatezza.sql
+      - sql/0083_registro_uscite.sql
+      - sql/0084_server_mcp_esterno.sql
+      - sql/0087_mcp_chiavi.sql
+      - sql/0088_mcp_chiamate.sql
+      - sql/0089_avvisi_normativi.sql
+      - sql/0090_temi_sorvegliati.sql
+      - sql/0092_riservatezza_pseudonimi.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

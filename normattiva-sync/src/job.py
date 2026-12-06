@@ -8,6 +8,9 @@
 4. Salva una nuova versione solo se il testo è cambiato (confronto hash).
 5. Registra l'esito. Un'esecuzione non "OK" non fa avanzare l'intervallo:
    il giro successivo ricontrolla lo stesso periodo.
+6. Avvisa chi cita gli articoli cambiati (common/monitoraggio/avvisi.py, `avvisi`): un avviso per
+   persona per giro; se non riesce, le modifiche restano da avvisare al giro successivo e
+   l'aggiornamento resta comunque valido.
 """
 
 from __future__ import annotations
@@ -15,6 +18,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass, field
+from collections.abc import Awaitable, Callable
 from datetime import UTC, date, datetime, timedelta
 
 from common.normattiva import (
@@ -65,6 +69,7 @@ class SyncJob:
         giorni_iniziali: int = 7,
         finestra_giorni: int = 7,
         pausa_secondi: float = 0.0,
+        avvisi: Callable[[], Awaitable[dict]] | None = None,
     ):
         self.repo = repo
         self.client = client
@@ -73,6 +78,7 @@ class SyncJob:
         self.giorni_iniziali = giorni_iniziali
         self.finestra_giorni = finestra_giorni
         self.pausa = pausa_secondi
+        self.avvisi = avvisi
 
     async def _atti_modificati(self, da: datetime, a: datetime) -> set[str]:
         urn_atti: set[str] = set()
@@ -105,7 +111,7 @@ class SyncJob:
         if corrente and corrente.hash_testo == testo.articolo.hash():
             log.debug("%s invariato", urn)
             return
-        await self.repo.salva_versione(art, testo)
+        await self.repo.salva_versione(art, testo, precedente=corrente)
         esito.articoli_aggiornati += 1
         log.info("Aggiornato %s (vigente dal %s)", urn, testo.vigenza_inizio)
 
@@ -135,10 +141,20 @@ class SyncJob:
         except NormattivaError as e:
             esito.errori.append(f"Interrogazione atti aggiornati fallita: {e}")
             await self._registra(esito, "ERRORE")
+            await self._avvisa()  # gli articoli già salvati in questo giro
             raise
 
         await self._registra(esito, esito.stato)
+        await self._avvisa()
         return esito
+
+    async def _avvisa(self) -> None:
+        if self.avvisi is None:
+            return
+        try:
+            await self.avvisi()
+        except Exception:  # noqa: BLE001 - gli avvisi non devono annullare l'aggiornamento
+            log.exception("Avvisi a chi cita gli articoli cambiati non inviati: si riprova al prossimo giro")
 
     async def _registra(self, esito: Esito, stato: str) -> None:
         await self.repo.registra_esecuzione(

@@ -45,10 +45,25 @@ class ClientEmbedding:
     async def close(self) -> None:
         await self._http.aclose()
 
+    async def _controlla_uscita(self, testi: list[str], domanda: bool) -> None:
+        """AURA riservatezza: se il servizio è esterno le domande passano dal controllo delle uscite
+        (common/riservatezza); un diniego è un EmbeddingError (la ricerca resta per parole)."""
+        from common import riservatezza
+
+        if riservatezza.destinazione_interna(self._url):
+            return
+        decisione = await riservatezza.consenti_uscita(
+            riservatezza.Destinazione(nome=f"Embedding {self.modello}", url=self._url), testi,
+            contesto=riservatezza.ContestoUscita(contesto="ricerca"))  # fmt: skip
+        if not decisione.consentita:
+            raise EmbeddingError(f"Testo non inviato al modello di embedding esterno: {decisione.motivo}")
+
     async def vettori(self, testi: list[str], *, domanda: bool = False) -> list[list[float]]:
         """Un vettore per testo, nell'ordine. Alcuni modelli (es. e5) vogliono un prefisso
         diverso per la domanda e per i documenti."""
         prefisso = self.prefisso_domanda if domanda else self.prefisso_documento
+        if domanda:  # il testo scritto dall'utente; il catalogo (processi, procedimenti) no
+            await self._controlla_uscita(testi, domanda)
         risultato: list[list[float]] = []
         for i in range(0, len(testi), LOTTO):
             lotto = [prefisso + t for t in testi[i : i + LOTTO]]

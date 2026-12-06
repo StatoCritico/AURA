@@ -5,12 +5,14 @@ import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
 import 'contratti_api.dart';
 import 'contratti_elenco.dart';
+import 'cronologia.dart';
 
 /// Scheda singola di un contratto di NocoBase: i dati (tutte le colonne) e le schede annidate
 /// secondo la famiglia (campo `schede` dell'API): accordo quadro → Contratti applicativi;
 /// affidamento e contratto applicativo → Ordini di lavoro (AURA) e Interventi (Bitrix24); tutti →
 /// Ruoli (Bitrix24, sola lettura); servizio professionale → i ruoli che il professionista copre
-/// sui contratti serviti; sempre lo Storico delle modifiche (trigger di NocoBase).
+/// sui contratti serviti; sempre la Cronologia (eventi con fonte, D2: cronologia.dart) e lo Storico
+/// delle modifiche (trigger di NocoBase).
 class SchedaContratto extends StatelessWidget {
   const SchedaContratto({
     super.key,
@@ -72,6 +74,7 @@ class SchedaContratto extends StatelessWidget {
           'ruoli_mappati' => ('Ruoli coperti', Icons.badge_outlined, _Ruoli(contrattoId: id, mappati: true)),
           _ => ('Ruoli', Icons.badge_outlined, _Ruoli(contrattoId: id)),
         },
+      ('Cronologia', Icons.timeline, CronologiaContratto(contrattoId: id, solaLettura: solaLettura)),
       ('Storico', Icons.history, _Storico(contrattoId: id)),
     ];
     return DefaultTabController(

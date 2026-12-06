@@ -60,10 +60,22 @@ menu utente → Informazioni e licenza, con il link al progetto originale. Compo
 | [ISTAT – Confini delle unità amministrative](https://www.istat.it/) (generalizzati, via Gramscii) | CC BY 4.0 | confini di regioni, province e comuni sulla mappa (file di EuGEnio) |
 | [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 5.24.0 | BSD-3-Clause | mappa 2D e 3D del patrimonio (inclusa in `web/mappa3d/lib`, niente CDN) |
 | [PMTiles](https://github.com/protomaps/PMTiles) 4.4.1 | BSD-3-Clause | lettura degli archivi degli edifici 3D (inclusa in `web/mappa3d/lib`) |
+| [BetterCallClaude Italia](https://github.com/fedec65/bettercallclaude_italia) (Federico Cesconi) | AGPL-3.0 | logica del controllo delle uscite di dati (modalità, discriminanti) ripresa da `scripts/privacy-check.js`; idee riprese senza codice per stato dei servizi, calcoli con avvertenza, monitoraggio normativo e cronologia dei contratti |
+| [EUR-Lex](https://eur-lex.europa.eu) (CELLAR, Ufficio delle pubblicazioni dell'UE) | riuso con citazione della fonte (Decisione 2011/833/UE) | strumenti MCP `eurlex_atto` ed `eurlex_cerca` |
+| [OpenGA](https://openga.giustizia-amministrativa.it) (Giustizia amministrativa) | CC BY 4.0 | metadati delle sentenze di TAR e Consiglio di Stato, strumento MCP `giustizia_amministrativa_cerca` |
 
 I server MCP si configurano in **Archivi → Server MCP** (una sottoscheda per server: indirizzo, chiave cifrata,
 prova della connessione con l'elenco degli strumenti). Il server MCP Normattiva è **normattiva-mcp** (il server
 scritto per AURA è stato tolto il 30/11/2026: URN e citazioni restano nella libreria interna `common/normattiva`).
+
+**Novità del 6/12/2026** (dettagli nel CHANGELOG e nei documenti di `progettazione/`):
+
+- **AURA come server MCP** (`POST /api/v1/mcp`): strumenti di sola lettura (norme vigenti e verifica dei riferimenti, sedi, contratti e atti, calcoli deterministici, EUR-Lex, OpenGA) con chiavi personali e gli stessi permessi dell'interfaccia; variabili `MCP_SERVER_ATTIVO`, `MCP_LIMITE_CHIAMATE`, `MCP_FINESTRA_MINUTI` (`progettazione/aura_mcp.md`).
+- **Riservatezza**: riconoscitore dei dati sensibili, modello esterno facoltativo `LLM_ESTERNO_*` accanto a quello interno, controllo e registro delle uscite verso l'esterno con la modalità dell'ente (Amministrazione → Riservatezza); variabili `RISERVATEZZA_MODALITA`, `RISERVATEZZA_HOST_INTERNI`, `RISERVATEZZA_CONSERVAZIONE_MESI`; pseudonimizzazione reversibile prima dell'invio al modello esterno (`RISERVATEZZA_PSEUDONIMI`, `RISERVATEZZA_PSEUDONIMI_MODELLO`) (`progettazione/aura_riservatezza.md`).
+- **Sicurezza**: protezione SSRF per gli indirizzi scelti dagli utenti (`common/rete.py`), regola contro le istruzioni ostili nei prompt, credenziali SISTER solo nel contenitore delle visure (`progettazione/aura_sicurezza.md`).
+- **Amministrazione → Stato dei servizi** (`GET /api/v1/stato-servizi`).
+- **Monitoraggio normativo**: avvisi a chi cita un articolo cambiato e temi sorvegliati in Archivi → Aggiornamenti; variabili facoltative `MONITORAGGIO_*` (`progettazione/aura_monitoraggio.md`).
+- **Cronologia del contratto** nella scheda del contratto; variabile facoltativa `AURA_CRONOLOGIA_SCADENZE` (`progettazione/aura_cronologia.md`).
 
 Ogni componente o fonte esterna è registrato in `frontend/src/lib/ui/crediti.dart` e citato in fondo alla pagina che
 lo usa (`CreditiPagina`) e in menu utente → Informazioni: chi aggiunge un componente aggiunge anche la voce.

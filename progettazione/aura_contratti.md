@@ -20,7 +20,8 @@ Schede: **Tipi di contratto · Codici · Tipi di ruolo · Classificazioni · Cat
     di Bitrix24 che il professionista copre sui contratti serviti, sola lettura).
   Famiglie: AQ → Accordi quadro, CA (o con `padre_id`) → Contratti applicativi, I/E → Servizi professionali,
   il resto → Affidamenti (filtro rapido per categoria: F, L, S, U, P, O, R, A). Schede annidate: Ordini di lavoro (AURA),
-  Interventi e Ruoli (Bitrix24, sola lettura), Storico (trigger di NocoBase).
+  Interventi e Ruoli (Bitrix24, sola lettura), **Cronologia** (eventi con fonte obbligatoria, conflitti, lacune,
+  scadenze indicative: progettazione/aura_cronologia.md), Storico (trigger di NocoBase).
   Filtri: anno, classificazione, categoria, operatore (campo a ricerca libera con autocompletamento).
   Pulsante **Crea atto** (riga selezionata o scheda) e **Aggiungi contratto** (disattivato).
 - **Operatori**: ricerca libera, Importa operatori (CSV/xlsx), Scarica CSV (operatori presenti o modello vuoto).
@@ -78,6 +79,8 @@ L'utente scrive "DL 50/2016": è il **D.Lgs.** 50/2016. Per CC05 si usa la data 
 `GET /contratti/anni`, `GET|PUT|DELETE /contratti/<id>`, `POST /contratti`, `GET /contratti/<id>/applicativi`,
 `GET|POST /contratti/<id>/ordini`, `PUT|DELETE /ordini/<id>`, `GET /contratti/<id>/ruoli` (sola lettura),
 `GET /contratti/<id>/interventi`, `GET /contratti/<id>/storico`, DELETE dei contratti e degli operatori = chiusura (`valido_al`),
+`GET /contratti/<id>/cronologia[?soglia_lacune=&formato=csv|docx]`, `GET /contratti/<id>/cronologia/file?percorso=`
+(cronologia del contratto, calcolo al volo: progettazione/aura_cronologia.md),
 `GET /contratti/<id>/dati-atto` (dati per preimpostare Crea atto: CCNN, oggetto, CIG, CUP, operatore, importi, ruoli,
 accordo quadro). Permessi: `richiede_voce('contratti', 'mostra'|'usa')` importato da `auth/gruppi.py` se c'è
 (TODO finché l'agente amministrazione non lo unisce: oggi basta essere autenticati). Ogni modifica va nell'audit.

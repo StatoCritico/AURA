@@ -31,6 +31,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from common.archivi import anac, anncsu, istat, mef, popola, zornade
+from common import riservatezza
 from common.archivi.modelli import FonteAggiornamento, LavoroArchivi, ServerMcp, TipoFonte, TipoLavoroArchivi
 from common.patrimonio import import_mef
 
@@ -230,6 +231,14 @@ class LavoriArchivi:
         intestazioni = zornade.intestazioni(server.intestazione, server.segreto_cifrato, self.chiave_cifratura)
         comune, comune_id = richiesta["comune"], int(richiesta["comune_id"])
         fogli = [f.strip() for f in str(richiesta.get("foglio") or "").split(",") if f.strip()]
+        # AURA riservatezza: i parametri della ricerca escono verso il server (se esterno)
+        decisione = await riservatezza.consenti_uscita(
+            riservatezza.Destinazione(nome=f"Server MCP {server.nome}", tipo=riservatezza.MCP, url=server.url,
+                                      interna=server.esterno is False),
+            {k: richiesta.get(k) for k in ("comune", "foglio", "particella", "sezione")}, ente=ente_id,
+            contesto=riservatezza.ContestoUscita(contesto="popola catasto", lavoro=True))  # fmt: skip
+        if not decisione.consentita:
+            return "ERRORE", {"messaggio": f"Richiesta a {server.nome} non inviata: {decisione.motivo}"}
         trovate: dict[str, dict] = {}
         meta: dict = {}
         for i, foglio in enumerate(fogli, 1):

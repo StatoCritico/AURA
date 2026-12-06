@@ -11,11 +11,13 @@ import '../permessi.dart';
 import 'monitor_convenzioni.dart';
 import 'popola_banche_dati.dart';
 import 'server_mcp.dart';
+import 'temi_sorvegliati.dart';
 
 /// Archivi (voce di menu `archivi`, progettazione/aura_pacchetti.md): pacchetti di modelli e
 /// checklist (la stessa pagina di Amministrazione → Pacchetti), censimento MEF da confrontare con
 /// le sedi e il catasto di NocoBase, aggiornamenti delle fonti esterne (di predefinito Normattiva) con
-/// "Aggiorna ora", percorsi delle cartelle dell'archivio.
+/// "Aggiorna ora" e monitoraggio normativo (temi sorvegliati, avvisi a chi usa la norma), percorsi
+/// delle cartelle dell'archivio.
 class ArchiviPage extends StatelessWidget {
   const ArchiviPage({super.key});
 
@@ -25,9 +27,10 @@ class ArchiviPage extends StatelessWidget {
       (const Scheda(Icon(Icons.inventory_2_outlined), 'Pacchetti'), const PacchettiPage()),
       (const Scheda(Icon(Icons.domain_add_outlined), 'Censimento MEF'), const CensimentoMefPanel()),
       (const Scheda(Icon(Icons.cloud_sync_outlined), 'Popola da banche dati'), const PopolaBancheDatiPanel()),
+      // sottoschede Fonti, Temi sorvegliati e I miei avvisi normativi (temi_sorvegliati.dart)
       (const Scheda(Icon(Icons.sync), 'Aggiornamenti'),
           const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(child: AggiornamentiPanel()),
+            Expanded(child: AggiornamentiSchede(fonti: AggiornamentiPanel())),
             CreditiPagina(['normattiva']),
           ])),
       (const Scheda(Icon(Icons.travel_explore), 'Monitor convenzioni'), const MonitorConvenzioniPanel()),

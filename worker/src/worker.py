@@ -19,6 +19,8 @@ verifica. Ogni minuto il worker:
 - reinvia sulle code i lavori fermi da più di WORKER_REINVIO_MINUTI (messaggio perso o
   RabbitMQ non raggiungibile quando l'API ha provato a inviarlo);
 - invia le email in coda (notifiche_email, common/posta.py) con l'SMTP di ogni ente;
+- fa il giro dei temi sorvegliati dovuti (common/monitoraggio/temi.py: novità da Normattiva,
+  classificazione con il modello interno, riepilogo agli iscritti);
 - cancella ricerche registrate e feedback scaduti (common/registro_ricerche.py).
 """
 
@@ -35,13 +37,15 @@ from sqlalchemy import DateTime, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import undefer
 
-from common import archivio, coda, posta, registro_ricerche, scansioni
+from common import archivio, coda, posta, registro_ricerche, riservatezza, scansioni
 from common.coda import Coda
 from common.config import Settings
 from common.documenti import PAGINE_SCANSIONATE
 from common.archivi import monitor
+from common.monitoraggio import temi as temi_sorvegliati
 from common.llm import LlmClient
 from common.models import (
+    AssistenteLavoro,
     AttoControllato,
     Bozza,
     Checklist,
@@ -49,6 +53,8 @@ from common.models import (
     NormaTestoCaricato,
     StatoTestoNorma,
     StatoVerifica,
+    StrumentoLavoro,
+    TrasparenzaLavoro,
     User,
     Verifica,
 )
@@ -223,6 +229,17 @@ class Worker:
             self._ritardati.add(task)
             task.add_done_callback(self._ritardati.discard)
 
+    async def _contesto(self, modello, lavoro_id: str, nome: str):
+        """Contesto delle uscite verso l'esterno (common/riservatezza) per il lavoro: il suo ente,
+        con la sua modalità. Se il lavoro non si legge vale la modalità predefinita."""
+        try:
+            async with self.sessionmaker() as db:
+                ente_id = await db.scalar(select(modello.ente_id).where(modello.id == lavoro_id))
+        except Exception:  # noqa: BLE001 - il contesto non deve fermare il lavoro
+            log.exception("Ente del lavoro %s non letto", lavoro_id)
+            ente_id = None
+        return riservatezza.usa_contesto(ente_id=ente_id, contesto=nome, lavoro=True)
+
     async def _ripubblica(self, verifica_id: str, attesa: int) -> None:
         await asyncio.sleep(attesa)
         await self.coda.pubblica(coda.VERIFICA, {"verifica_id": verifica_id})
@@ -235,7 +252,8 @@ class Worker:
                 return
             battito = asyncio.create_task(self._battito_continuo())
             try:
-                attesa = await self.trasparenza.elabora(lavoro_id)
+                with await self._contesto(TrasparenzaLavoro, lavoro_id, "trasparenza"):
+                    attesa = await self.trasparenza.elabora(lavoro_id)
             finally:
                 battito.cancel()
         if attesa is not None:
@@ -256,7 +274,8 @@ class Worker:
                 return
             battito = asyncio.create_task(self._battito_continuo())
             try:
-                attesa = await self.assistente.elabora(lavoro_id)
+                with await self._contesto(AssistenteLavoro, lavoro_id, "assistente"):
+                    attesa = await self.assistente.elabora(lavoro_id)
             finally:
                 battito.cancel()
         if attesa is not None:
@@ -273,7 +292,8 @@ class Worker:
                 return
             battito = asyncio.create_task(self._battito_continuo())
             try:
-                attesa = await self.strumenti.elabora(lavoro_id)
+                with await self._contesto(StrumentoLavoro, lavoro_id, "strumenti"):
+                    attesa = await self.strumenti.elabora(lavoro_id)
             finally:
                 battito.cancel()
         if attesa is not None:
@@ -342,16 +362,17 @@ class Worker:
                     for c in [await db.get(Checklist, i) for i in verifica.checklist_ids or []]
                     if c is not None
                 ]
-                risultato = await analizza(
-                    db,
-                    self.normattiva,
-                    self.llm,
-                    testo,
-                    verifica.data_riferimento,
-                    schede,
-                    self.settings,
-                    ente_id=verifica.ente_id,
-                )
+                with riservatezza.usa_contesto(ente_id=verifica.ente_id, contesto="verifica", lavoro=True):
+                    risultato = await analizza(
+                        db,
+                        self.normattiva,
+                        self.llm,
+                        testo,
+                        verifica.data_riferimento,
+                        schede,
+                        self.settings,
+                        ente_id=verifica.ente_id,
+                    )
                 verifica.esito_riferimenti = risultato.esito_riferimenti()
                 verifica.esito_automatico = risultato.checklist
                 verifica.modello_llm = risultato.modello_llm
@@ -506,6 +527,7 @@ class Worker:
         except Exception:
             log.exception("Errore nella manutenzione della coda")
         await self.controlla_monitor()
+        await self.controlla_temi()
         await self.invia_email()
         await self.pulisci_ricerche()
 
@@ -518,6 +540,18 @@ class Worker:
         except Exception:
             log.exception("Errore nel monitor delle convenzioni")
 
+    async def controlla_temi(self) -> None:
+        """Temi sorvegliati (Archivi → Aggiornamenti): giro periodico e «Controlla ora». Classifica
+        le novità solo con il modello interno (mai un provider esterno)."""
+        try:
+            esiti = await temi_sorvegliati.giro(
+                self.sessionmaker, self.normattiva, temi_sorvegliati.llm_interno(self.llm, self.settings)
+            )
+            if esiti["temi"]:
+                log.info("Temi sorvegliati: %s", ", ".join(f"{n} {k}" for k, n in esiti.items()))
+        except Exception:
+            log.exception("Errore nel giro dei temi sorvegliati")
+
     async def pulisci_ricerche(self) -> None:
         """Una volta all'ora: ricerche registrate e feedback oltre RICERCHE_CONSERVAZIONE_MESI."""
         if datetime.now() - self._ultima_pulizia_ricerche < timedelta(hours=1):
@@ -529,6 +563,13 @@ class Worker:
                     log.info("%d ricerche registrate e feedback scaduti eliminati", cancellate)
         except Exception:
             log.exception("Errore nella pulizia delle ricerche registrate")
+        # AURA: registro delle uscite verso l'esterno oltre RISERVATEZZA_CONSERVAZIONE_MESI
+        try:
+            async with self.sessionmaker() as db:
+                if cancellate := await riservatezza.pulisci(db, self.settings.riservatezza_conservazione_mesi):
+                    log.info("%d righe scadute del registro delle uscite eliminate", cancellate)
+        except Exception:
+            log.exception("Errore nella pulizia del registro delle uscite")
 
     async def invia_email(self) -> None:
         """Email in coda (notifiche_email) il cui momento è arrivato, con l'SMTP dell'ente."""

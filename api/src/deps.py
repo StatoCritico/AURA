@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from auth.ldap import LdapAuthenticator
 from auth.token import COOKIE, decodifica_token
 from web import ErroreApi
-from common import archivio
+from common import archivio, riservatezza
 from common.posta import invia as invia_email
 from common.config import Settings
 from common.models import AuditLog, Ente, EnteDominio, Modulo, Ruolo, User
@@ -200,6 +200,8 @@ async def utente_corrente() -> User:
         log.debug("%s: utente %s fuori dal dominio del suo ente", request.path, user.username)
         raise _NON_AUTENTICATO
     g.ente = ente_dominio
+    # AURA: ente e utente delle uscite verso l'esterno di questa richiesta (common/riservatezza)
+    riservatezza.imposta_contesto(ente_id=ente_dominio.id, utente=user.username)
     return user
 
 

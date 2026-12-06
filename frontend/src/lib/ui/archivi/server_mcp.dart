@@ -78,6 +78,9 @@ class _ServerMcpPanelState extends State<ServerMcpPanel> {
               'Per ogni server: l\'indirizzo, l\'eventuale chiave API (salvata cifrata, non si rilegge), '
                   'l\'interruttore Attivo e «Prova connessione», che mostra gli strumenti offerti.',
               'I server con contenitore proprio si avviano con «docker compose --profile mcp up -d».',
+              'Interno o esterno: un server esterno riceve dati che escono dall\'ente, perciò ogni richiesta passa '
+                  'dal controllo delle uscite (Amministrazione → Riservatezza) e resta nel registro. I server nuovi '
+                  'sono esterni; interno solo se gira nella rete dell\'ente.',
             ]),
           ),
           Expanded(
@@ -140,6 +143,7 @@ class _SchedaServerState extends State<_SchedaServer> {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final attivo = s['attivo'] == true;
+    final esterno = s['esterno'] != false;
     final esito = s['ultimo_esito'] as String?;
     final strumenti = (s['strumenti'] as List? ?? const []).cast<Map<String, dynamic>>();
     final api = apiDi(context);
@@ -149,6 +153,25 @@ class _SchedaServerState extends State<_SchedaServer> {
         Sezione(
           titolo: s['nome'] as String,
           azioni: [
+            // AURA riservatezza: i dati inviati a un server esterno passano dal controllo delle uscite
+            Tooltip(
+              message: esterno
+                  ? 'Esterno: i dati inviati escono dall\'ente e passano dal controllo delle uscite'
+                  : 'Interno: nella rete dell\'ente, nessun controllo delle uscite',
+              child: AzioneModifica(child: SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(value: false, label: Text('Interno'), icon: Icon(Icons.lan_outlined)),
+                  ButtonSegment(value: true, label: Text('Esterno'), icon: Icon(Icons.public)),
+                ],
+                selected: {esterno},
+                showSelectedIcon: false,
+                onSelectionChanged: _occupato
+                    ? null
+                    : (v) => _esegui(() async => api.put(_base, {'esterno': v.first}),
+                        v.first ? 'Server esterno' : 'Server interno'),
+              )),
+            ),
+            const SizedBox(width: 8),
             Tooltip(
               message: attivo ? 'Attivo: AURA lo usa' : 'Disattivato',
               child: AzioneModifica(child: Switch(

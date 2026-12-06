@@ -1,0 +1,97 @@
+{
+ "head": {
+  "link": [],
+  "vars": [
+   "work",
+   "celex",
+   "data",
+   "titolo",
+   "vigore",
+   "eli"
+  ]
+ },
+ "results": {
+  "distinct": false,
+  "ordered": true,
+  "bindings": [
+   {
+    "work": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/5e632d23-79ea-11ee-99ba-01aa75ed71a1"
+    },
+    "celex": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "32014L0024R(17)"
+    },
+    "data": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2023-11-03"
+    },
+    "titolo": {
+     "type": "literal",
+     "xml:lang": "it",
+     "value": "Rettifica della direttiva 2014/24/UE del Parlamento europeo e del Consiglio, del 26 febbraio 2014, sugli appalti pubblici e che abroga la direttiva 2004/18/CE (GU L 94 del 28.3.2014)"
+    },
+    "eli": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#anyURI",
+     "value": "http://data.europa.eu/eli/dir/2014/0024/corrigendum/2023-11-03/oj"
+    }
+   },
+   {
+    "work": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/01835583-28fb-11ed-8fa0-01aa75ed71a1"
+    },
+    "celex": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "32007L0066R(02)"
+    },
+    "data": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2022-08-31"
+    },
+    "titolo": {
+     "type": "literal",
+     "xml:lang": "it",
+     "value": "Rettifica della direttiva 2007/66/CE del Parlamento europeo e del Consiglio, dell'11 dicembre 2007, che modifica le direttive 89/665/CEE e 92/13/CEE del Consiglio per quanto riguarda il miglioramento dell'efficacia delle procedure di ricorso in materia d'aggiudicazione degli appalti pubblici (Gazzetta ufficiale dell'Unione europea L 335 del 20 dicembre 2007)"
+    },
+    "eli": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#anyURI",
+     "value": "http://data.europa.eu/eli/dir/2007/66/corrigendum/2022-08-31/oj"
+    }
+   },
+   {
+    "work": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/9c37d054-8563-11e8-ac6a-01aa75ed71a1"
+    },
+    "celex": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#string",
+     "value": "32007L0066R(01)"
+    },
+    "data": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2018-07-12"
+    },
+    "titolo": {
+     "type": "literal",
+     "xml:lang": "it",
+     "value": "Rettifica della direttiva 2007/66/CE del Parlamento europeo e del Consiglio, dell'11 dicembre 2007, che modifica le direttive 89/665/CEE e 92/13/CEE del Consiglio per quanto riguarda il miglioramento dell'efficacia delle procedure di ricorso in materia d'aggiudicazione degli appalti pubblici (GU L 335 del 20.12.2007)"
+    },
+    "eli": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#anyURI",
+     "value": "http://data.europa.eu/eli/dir/2007/66/corrigendum/2018-07-12/oj"
+    }
+   }
+  ]
+ }
+}

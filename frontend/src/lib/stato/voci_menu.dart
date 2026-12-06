@@ -72,6 +72,8 @@ const vociMenu = <VocePermessi>[
   VocePermessi('amministrazione.percorsi', 'Percorsi', 'amministrazione'),
   VocePermessi('amministrazione.rag', 'Collegamento al RAG', 'amministrazione'),
   VocePermessi('amministrazione.posta', 'Posta in uscita', 'amministrazione'),
+  VocePermessi('amministrazione.stato_servizi', 'Stato dei servizi', 'amministrazione'),
+  VocePermessi('amministrazione.riservatezza', 'Riservatezza', 'amministrazione'),
   VocePermessi('amministrazione.dati_atti', 'Dati per gli atti', 'amministrazione'),
   VocePermessi('amministrazione.pacchetti', 'Pacchetti', 'amministrazione'),
 ];

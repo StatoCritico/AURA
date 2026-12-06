@@ -1,0 +1,54 @@
+{
+ "head": {
+  "link": [],
+  "vars": [
+   "work",
+   "data",
+   "titolo",
+   "vigore",
+   "eli",
+   "tipo",
+   "fine"
+  ]
+ },
+ "results": {
+  "distinct": false,
+  "ordered": true,
+  "bindings": [
+   {
+    "work": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/cellar/3e485e15-11bd-11e6-ba9a-01aa75ed71a1"
+    },
+    "data": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "2016-04-27"
+    },
+    "titolo": {
+     "type": "literal",
+     "value": "Regolamento (UE) 2016/679 del Parlamento europeo e del Consiglio, del 27 aprile 2016, relativo alla protezione delle persone fisiche con riguardo al trattamento dei dati personali, nonché alla libera circolazione di tali dati e che abroga la direttiva 95/46/CE (regolamento generale sulla protezione dei dati) (Testo rilevante ai fini del SEE)"
+    },
+    "vigore": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#boolean",
+     "value": "1"
+    },
+    "eli": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#anyURI",
+     "value": "http://data.europa.eu/eli/reg/2016/679/oj"
+    },
+    "tipo": {
+     "type": "uri",
+     "value": "http://publications.europa.eu/resource/authority/resource-type/REG"
+    },
+    "fine": {
+     "type": "literal",
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "value": "9999-12-31"
+    }
+   }
+  ]
+ }
+}

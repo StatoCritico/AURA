@@ -2,4 +2,6 @@ Ricevi ${compito}. Conserva tutte le informazioni rilevanti e le etichette delle
 
 Indicazioni dell'utente: ${istruzioni}
 
+<<<
 ${parziali}
+>>>

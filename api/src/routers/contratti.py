@@ -18,7 +18,8 @@ lavoro.
   Regole: codice, anno, categoria, progressivo e sigla fissi dalla creazione (il codice lo
   assegna il trigger), fase e classificazione decise da Bitrix24 (sola lettura), RUP scelto
   dalla tabella rup, nessuna cancellazione (valido_al). `/contratti/<id>/dati-atto`: i dati
-  con cui Atti → Crea atto si preimposta.
+  con cui Atti → Crea atto si preimposta. `/contratti/<id>/cronologia`: la cronologia del
+  contratto con fonte per ogni evento (common/contratti/cronologia.py, progettazione/aura_cronologia.md).
 
 Permessi: voce `contratti` della matrice dei gruppi (`mostra` per leggere, `usa` per modificare).
 """
@@ -1142,3 +1143,148 @@ async def elimina_ordine(ordine_id: str):
     audit(sessione, utente(), "contratti.ordini", ordine_id, "ELIMINA")
     await sessione.commit()
     return nessun_contenuto()
+
+
+# --- Cronologia del contratto (D2, progettazione/aura_cronologia.md) ----------------------------
+
+MIME_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+async def _cartella_cronologia(c: Contratto) -> tuple[Any, dict]:
+    """Cartella del contratto nell'archivio CONTRATTI (percorso_cartella di NocoBase o quella
+    ricavata dalle regole v04) e la sua descrizione per l'app, senza il percorso del server."""
+    from common import atti_aura
+
+    dati = await atti_aura.contratto(db(), ente_id(), str(c.id), dbn=_nb())
+    relativa = (dati or {}).get("cartella")
+    info: dict[str, Any] = {"relativa": relativa, "trovata": False, "avviso": None}
+    if not relativa:
+        info["avviso"] = "Il contratto non ha una cartella nell'archivio: i documenti non sono nella cronologia"
+        return None, info
+    try:
+        cartella = await atti_aura.cartella_contratto(db(), dati, ente_id())
+    except atti_aura.CartellaNonValida:
+        cartella = None
+    if cartella is None:
+        info["avviso"] = "L'archivio CONTRATTI non è configurato: i documenti non sono nella cronologia"
+        return None, info
+    if not atti_aura.dentro(cartella, await atti_aura.radici_consentite(db(), ente_id())):
+        info["avviso"] = "La cartella del contratto è fuori dall'archivio: i documenti non sono nella cronologia"
+        return None, info
+    if not cartella.is_dir():
+        info["avviso"] = "La cartella del contratto non esiste nell'archivio"
+        return None, info
+    info["trovata"] = True
+    return cartella, info
+
+
+async def _usa_contratti() -> None:
+    """Le esportazioni e gli scaricamenti chiedono «Usa» sulla scheda Contratti (con «Mostra»,
+    sola consultazione, si guarda soltanto: regola del 01/12/2026)."""
+    try:
+        from auth.gruppi import verifica_voce
+    except ImportError:  # pragma: no cover - modulo sempre presente dopo l'unione delle aree
+        return
+    await verifica_voce(("contratti.contratti",), "usa")
+
+
+@bp.get("/contratti/<int:contratto_id>/cronologia")
+@lettura
+async def cronologia(contratto_id: int):
+    """Cronologia del contratto calcolata al volo (nessuna tabella): eventi dai dati strutturati
+    (fonte = tabella e campo) e dai documenti delle cartelle di fase (fonte = percorso del file),
+    con precisione delle date, conflitti, lacune oltre `soglia_lacune` giorni (predefinita 90) e
+    scadenze indicative. Con «Mostra» si consulta; `formato=csv|docx` (esportazione) chiede «Usa»."""
+    import asyncio
+
+    from common.contratti import cronologia as cr
+    from common.contratti.cronologia_fonti import candidati_contratto
+
+    c = await _contratto(contratto_id)
+    soglia = _intero("soglia_lacune")
+    soglia = cr.SOGLIA_LACUNE_PREDEFINITA if soglia is None else soglia
+    if not 7 <= soglia <= 3650:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La soglia delle lacune va da 7 a 3650 giorni")
+    formato = (request.args.get("formato") or "json").lower()
+    if formato not in ("json", "csv", "docx"):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Formato non ammesso: json, csv o docx")
+    if formato != "json":
+        await _usa_contratti()
+    candidati = await candidati_contratto(_nb(), db(), ente_id(), c)
+    cartella, info = await _cartella_cronologia(c)
+    avvisi = [info["avviso"]] if info["avviso"] else []
+    if cartella is not None:
+        documenti, altri = await asyncio.to_thread(cr.documenti_cartella, cartella)
+        candidati += documenti
+        avvisi += altri
+        info["documenti"] = len(documenti)
+    risultato = cr.costruisci(candidati, soglia_lacune=soglia, aperto=c.stato not in cr.FASI_CHIUSE)
+    risultato.update({
+        "contratto": {"id": c.id, "codice": c.codice, "titolo": c.titolo, "stato": c.stato},
+        "cartella": info, "avvisi": avvisi,
+    })  # fmt: skip
+    nome = f"cronologia_{c.codice or c.id}"
+    if formato == "csv":
+        return allegato(cr.csv_cronologia(risultato), "text/csv; charset=utf-8", f"{nome}.csv")
+    if formato == "docx":
+        return allegato(await _docx_cronologia(risultato), MIME_DOCX, f"{nome}.docx")
+    return risultato
+
+
+async def _docx_cronologia(cronologia: dict) -> bytes:
+    """DOCX con il convertitore (come le relazioni): tabella degli eventi con le lacune al loro
+    posto, poi conflitti e avvertenza."""
+    from common.contratti import cronologia as cr
+    from common.documenti import DocumentiError
+    from common.relazioni import html_relazione
+
+    from deps import risorse
+
+    c = cronologia["contratto"]
+    r = cronologia["riepilogo"]
+    conflitti = [[e["descrizione"], " / ".join(f"{v['data_testo']}: " + "; ".join(e["fonti"][i]["etichetta"] for i in v["fonti"])
+                                               for v in e["conflitto"])]
+                 for e in cronologia["eventi"] if e["conflitto"]]  # fmt: skip
+    sezioni = [
+        {"titolo": "Riepilogo",
+         "testo": f"Eventi: {r['eventi']} · conflitti: {r['conflitti']} · lacune oltre {cronologia['soglia_lacune']} "
+                  f"giorni: {r['lacune']} · scadenze indicative: {r['scadenze']}\n{cronologia['avvertenza']}"},
+        {"titolo": "Cronologia", "tabelle": [{"intestazioni": cr.INTESTAZIONI, "righe": cr.righe_esportazione(cronologia)}]},
+    ]  # fmt: skip
+    if conflitti:
+        sezioni.append({"titolo": "Conflitti tra le fonti", "tabelle": [{"intestazioni": ["Evento", "Date e fonti"], "righe": conflitti}]})
+    pagina = html_relazione(f"Cronologia del contratto {c['codice'] or c['id']}", c["titolo"] or "", sezioni)
+    try:
+        return await risorse().documenti.converti(pagina.encode(), "cronologia.html", "docx")
+    except DocumentiError as e:
+        raise ErroreApi(HTTPStatus.BAD_GATEWAY, str(e)) from e
+
+
+@bp.get("/contratti/<int:contratto_id>/cronologia/file")
+@lettura
+async def file_cronologia(contratto_id: int):
+    """Un documento della cartella del contratto (fonte di un evento della cronologia):
+    `percorso` relativo alla cartella; niente percorsi assoluti né «..»; il file deve stare
+    dentro la cartella del contratto. I PDF si aprono nel browser. È uno scaricamento: «Usa»."""
+    import asyncio
+    import mimetypes
+    import unicodedata
+
+    from common import atti_aura
+
+    await _usa_contratti()
+    c = await _contratto(contratto_id)
+    try:
+        relativo = atti_aura.sottocartella_sicura(request.args.get("percorso"))
+    except atti_aura.CartellaNonValida as e:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, str(e)) from e
+    cartella, _info = await _cartella_cronologia(c)
+    if cartella is None or not relativo.parts:
+        raise _non_trovato("Documento")
+    pieno = cartella / relativo
+    if not pieno.is_file() or pieno.is_symlink() or not atti_aura.dentro(pieno, [cartella]):
+        raise _non_trovato("Documento")
+    contenuto = await asyncio.to_thread(pieno.read_bytes)
+    mime = mimetypes.guess_type(pieno.name)[0] or "application/octet-stream"
+    nome = unicodedata.normalize("NFKD", pieno.name).encode("ascii", "ignore").decode().replace('"', "") or "documento"
+    return allegato(contenuto, mime, nome, in_linea=mime == "application/pdf")

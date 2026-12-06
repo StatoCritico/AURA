@@ -83,6 +83,18 @@ class ContrattiApi {
   /// Storico delle modifiche (trigger di NocoBase).
   Future<List<Map<String, dynamic>>> storico(Object id) async => _lista(await api.get('$base/contratti/$id/storico'), 'storico');
 
+  // --- Cronologia (calcolata al volo) ---
+
+  /// {eventi, lacune, tipi, riepilogo, soglia_lacune, cartella, avvisi, avvertenza}
+  Future<Map<String, dynamic>> cronologia(Object id, {int sogliaLacune = 90}) async =>
+      await api.get('$base/contratti/$id/cronologia', query: {'soglia_lacune': '$sogliaLacune'}) as Map<String, dynamic>;
+
+  /// Percorso dell'esportazione (per salvaFile, con `formato` = csv o docx).
+  String percorsoCronologia(Object id) => '$base/contratti/$id/cronologia';
+
+  /// Percorso del documento di una fonte (per salvaFile, con `percorso` relativo alla cartella).
+  String percorsoFileCronologia(Object id) => '$base/contratti/$id/cronologia/file';
+
   // --- Ordini di lavoro ---
 
   Future<Map<String, dynamic>> ordini(Object contrattoId) async =>

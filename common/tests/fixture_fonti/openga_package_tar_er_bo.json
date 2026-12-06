@@ -1,0 +1,90 @@
+{
+ "success": true,
+ "result": {
+  "id": "ae22c21d-2ac7-4fcf-acb9-d0b499a66807",
+  "name": "tar-emilia-romagna-bologna-sentenze",
+  "title": "TAR Emilia Romagna - Bologna - Sentenze",
+  "url": "https://openga.giustizia-amministrativa.it//dataset/tar-emilia-romagna-bologna-sentenze",
+  "license_id": "",
+  "license_title": "",
+  "metadata_modified": "2026-11-25T08:32:29.984139",
+  "organization": {
+   "name": "tar-emilia-romagna-bologna",
+   "title": "TAR Emilia Romagna - Bologna"
+  },
+  "resources": [
+   {
+    "id": "4896a772-1290-4108-9d6a-ecedcb697de6",
+    "name": "TAR Emilia Romagna - Bologna - Sentenze - 2025",
+    "format": "CSV",
+    "datastore_active": true,
+    "url": "https://openga.giustizia-amministrativa.it/dataset/ae22c21d-2ac7-4fcf-acb9-d0b499a66807/resource/4896a772-1290-4108-9d6a-ecedcb697de6/download/tar-emilia-romagna-bologna-sentenze-2025.csv",
+    "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40"
+   },
+   {
+    "id": "0368ee6d-1146-45be-aec2-d9880ac94733",
+    "name": "TAR Emilia Romagna - Bologna - Sentenze - 2025",
+    "format": "JSON",
+    "datastore_active": true,
+    "url": "https://openga.giustizia-amministrativa.it/dataset/ae22c21d-2ac7-4fcf-acb9-d0b499a66807/resource/0368ee6d-1146-45be-aec2-d9880ac94733/download/tar-emilia-romagna-bologna-sentenze-2025.json",
+    "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40"
+   },
+   {
+    "id": "4fd976ae-7702-40fa-af38-61fe625ae886",
+    "name": "TAR Emilia Romagna - Bologna - Sentenze - 2025",
+    "format": "ODS",
+    "datastore_active": true,
+    "url": "https://openga.giustizia-amministrativa.it/dataset/ae22c21d-2ac7-4fcf-acb9-d0b499a66807/resource/4fd976ae-7702-40fa-af38-61fe625ae886/download/tar-emilia-romagna-bologna-sentenze-2025.ods",
+    "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40"
+   },
+   {
+    "id": "6aff3bc0-c86b-4c78-9728-34538bc8868a",
+    "name": "TAR Emilia Romagna - Bologna - Sentenze - 2026",
+    "format": "CSV",
+    "datastore_active": true,
+    "url": "https://openga.giustizia-amministrativa.it/dataset/ae22c21d-2ac7-4fcf-acb9-d0b499a66807/resource/6aff3bc0-c86b-4c78-9728-34538bc8868a/download/tar-emilia-romagna-bologna-sentenze-2026.csv",
+    "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40"
+   },
+   {
+    "id": "7f577206-5a5a-4b12-a5b1-7096488df582",
+    "name": "TAR Emilia Romagna - Bologna - Sentenze - 2026",
+    "format": "JSON",
+    "datastore_active": true,
+    "url": "https://openga.giustizia-amministrativa.it/dataset/ae22c21d-2ac7-4fcf-acb9-d0b499a66807/resource/7f577206-5a5a-4b12-a5b1-7096488df582/download/tar-emilia-romagna-bologna-sentenze-2026.json",
+    "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40"
+   },
+   {
+    "id": "a5c6dfa9-b6b7-4fdd-80de-f39a1b19a3f3",
+    "name": "TAR Emilia Romagna - Bologna - Sentenze - 2026",
+    "format": "ODS",
+    "datastore_active": true,
+    "url": "https://openga.giustizia-amministrativa.it/dataset/ae22c21d-2ac7-4fcf-acb9-d0b499a66807/resource/a5c6dfa9-b6b7-4fdd-80de-f39a1b19a3f3/download/tar-emilia-romagna-bologna-sentenze-2026.ods",
+    "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40"
+   },
+   {
+    "id": "06a36984-e2ff-47f4-b432-532c570ef989",
+    "name": "TAR Emilia Romagna - Bologna - Sentenze - 2017-2024",
+    "format": "CSV",
+    "datastore_active": true,
+    "url": "https://openga.giustizia-amministrativa.it/dataset/ae22c21d-2ac7-4fcf-acb9-d0b499a66807/resource/06a36984-e2ff-47f4-b432-532c570ef989/download/tar-emilia-romagna-bologna-sentenze-2017-2024.csv",
+    "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40"
+   },
+   {
+    "id": "28f36cce-85c8-40b9-96b5-3d2d022c03dd",
+    "name": "TAR Emilia Romagna - Bologna - Sentenze - 2017-2024",
+    "format": "JSON",
+    "datastore_active": true,
+    "url": "https://openga.giustizia-amministrativa.it/dataset/ae22c21d-2ac7-4fcf-acb9-d0b499a66807/resource/28f36cce-85c8-40b9-96b5-3d2d022c03dd/download/tar-emilia-romagna-bologna-sentenze-2017-2024.json",
+    "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40"
+   },
+   {
+    "id": "5182e2a9-06cb-4a06-a329-ff223f169ba9",
+    "name": "TAR Emilia Romagna - Bologna - Sentenze - 2017-2024",
+    "format": "ODS",
+    "datastore_active": true,
+    "url": "https://openga.giustizia-amministrativa.it/dataset/ae22c21d-2ac7-4fcf-acb9-d0b499a66807/resource/5182e2a9-06cb-4a06-a329-ff223f169ba9/download/tar-emilia-romagna-bologna-sentenze-2017-2024.ods",
+    "license_type": "https://w3id.org/italia/controlled-vocabulary/licences/A21_CCBY40"
+   }
+  ]
+ }
+}

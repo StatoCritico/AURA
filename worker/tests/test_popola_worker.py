@@ -16,6 +16,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 RADICE = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(RADICE), str(RADICE / "worker" / "src")]
@@ -27,6 +28,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine  # no
 from sqlalchemy.pool import NullPool  # noqa: E402
 
 from archivi import LavoriArchivi  # noqa: E402
+from common import rete  # noqa: E402
 from common.archivi import anac, istat, zornade  # noqa: E402
 from common.archivi.modelli import DatoPopola, LavoroArchivi, ServerMcp  # noqa: E402
 from common.cifratura import cifra  # noqa: E402
@@ -111,6 +113,10 @@ def sito_anac(req: httpx.Request) -> httpx.Response:
 
 class PopolaWorker(unittest.TestCase):
     def setUp(self):
+        # siti finti (MockTransport): considerati pubblici dalla protezione SSRF (common/rete.py)
+        finto = mock.patch.object(rete, "_host_pubblico", return_value=True)
+        finto.start()
+        self.addCleanup(finto.stop)
         self.cartella = tempfile.TemporaryDirectory()
         self.motore = create_async_engine(f"sqlite+aiosqlite:///{self.cartella.name}/p.db", poolclass=NullPool)
         self.sm = async_sessionmaker(self.motore, expire_on_commit=False)
@@ -170,6 +176,22 @@ class PopolaWorker(unittest.TestCase):
         regioni = istat.regioni_province([r.dati for r in righe])
         self.assertEqual([(x["regione"], [p["sigla"] for p in x["province"]]) for x in regioni],
                          [("Piemonte", ["TO"]), ("Emilia-Romagna", ["FC", "RA"])])  # fmt: skip
+
+    def test_istat_reindirizzamento_interno(self):
+        """Indirizzo dell'elenco cambiato dall'utente: il reindirizzamento verso un indirizzo
+        interno (metadata del cloud) è bloccato prima di contattarlo."""
+        visti = []
+
+        def sito(req):
+            visti.append(str(req.url))
+            return httpx.Response(301, headers={"Location": "http://169.254.169.254/latest/meta-data"})
+
+        with mock.patch.object(rete, "_host_pubblico", side_effect=lambda h, p: h == "www.istat.it"):
+            lavoro, righe = self._esegui({"tipologia": "COMUNI", "url": "https://www.istat.it/elenco.xlsx"}, sito)
+        self.assertEqual(lavoro.stato, "ERRORE")
+        self.assertIn("169.254.169.254", lavoro.errore)
+        self.assertEqual(visti, ["https://www.istat.it/elenco.xlsx"])
+        self.assertEqual(righe, [])
 
     def test_istat_file_non_valido(self):
         lavoro, righe = self._esegui({"tipologia": "COMUNI"}, lambda r: httpx.Response(200, content=b"a;b\n1;2\n"))

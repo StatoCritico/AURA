@@ -16,6 +16,10 @@ sys.path.insert(0, str(RADICE))
 from common import gruppi as G
 
 
+# schede aggiunte dopo la migrazione 0080 (righe della matrice create da assicura_gruppi)
+SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatezza"}
+
+
 class VociMenu(unittest.TestCase):
     def test_principali_nell_ordine_del_menu(self):
         self.assertEqual(list(G.PRINCIPALI), ["home", "patrimonio", "contratti", "atti", "manutenzione", "energia",
@@ -57,7 +61,9 @@ class VociMenu(unittest.TestCase):
     def test_migrazione_0080_con_le_stesse_voci(self):
         sql = (RADICE / "deploy" / "k8s" / "sql" / "0080_gruppi_voci_secondarie.sql").read_text(encoding="utf-8")
         coppie = re.findall(r"SELECT '([a-z_.]+)'(?: AS voce)?, '([a-z_]+)'", sql)
-        self.assertEqual(coppie, [(f, G.voce_precedente(f)) for f in G.FOGLIE])
+        # le schede aggiunte dopo la 0080 non vi compaiono: le loro righe le crea l'API
+        # (assicura_gruppi) con il permesso iniziale
+        self.assertEqual(coppie, [(f, G.voce_precedente(f)) for f in G.FOGLIE if f not in SCHEDE_DOPO_0080])
 
     def test_permessi_predefiniti(self):
         """1/12/2026: Strumenti «Usa» per tutti, Archivi e Amministrazione «Inattivo» tranne Admin,

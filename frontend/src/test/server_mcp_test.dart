@@ -30,6 +30,7 @@ void main() {
         final d = jsonDecode(r.body) as Map<String, dynamic>;
         inviati.add(d);
         if (d['chiave'] != null) server[1]['chiave_impostata'] = true;
+        if (d['esterno'] != null) server[1]['esterno'] = d['esterno'];
         corpo = server[1];
       } else if (r.url.path == '/api/v1/archivi/mcp/z/prova') {
         server[1]
@@ -58,6 +59,10 @@ void main() {
     await tester.tap(find.text('Prova connessione'));
     await tester.pumpAndSettle();
     expect(find.text('zornade_parcel_search'), findsOneWidget);
+    // interno o esterno (riservatezza): i server senza indicazione sono esterni
+    await tester.tap(find.text('Interno').last);
+    await tester.pumpAndSettle();
+    expect(inviati.last, {'esterno': false});
   });
 
   testWidgets('riconoscimento ad atti-pa con il link al progetto originale', (tester) async {

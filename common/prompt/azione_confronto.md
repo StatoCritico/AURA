@@ -7,4 +7,6 @@ Scrivi:
 
 Indicazioni dell'utente: ${istruzioni}
 
+<<<
 ${schede}
+>>>

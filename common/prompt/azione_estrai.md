@@ -2,4 +2,6 @@ Ecco gli elementi estratti dai documenti, parte per parte. Uniscili in un'unica 
 
 Richiesta dell'utente: ${istruzioni}
 
+<<<
 ${elementi}
+>>>

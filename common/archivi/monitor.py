@@ -10,6 +10,10 @@ controlla al giro di manutenzione successivo (entro un minuto).
 Il primo controllo registra l'impronta senza avvisare. Se l'utente indica un `filtro` (testo),
 si confronta solo il tratto di pagina da quella parola in poi (es. "Indici mensili"), per non
 ricevere avvisi per banner e date che cambiano ogni giorno.
+
+Gli indirizzi li inserisce l'utente: lo scaricamento passa da common/rete.py (protezione SSRF,
+06/12/2026): solo http/https verso siti pubblici, reindirizzamenti seguiti a mano e verificati
+uno per uno, niente indirizzi della rete interna (servizi Docker, database, 10.x, 169.254.x...).
 """
 
 from __future__ import annotations
@@ -27,7 +31,7 @@ from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, fun
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import Mapped, mapped_column
 
-from common import posta
+from common import posta, rete
 from common.models import Base, Ente, nuovo_id
 
 log = logging.getLogger("archivi.monitor")
@@ -36,6 +40,8 @@ log = logging.getLogger("archivi.monitor")
 ORA_NOTTURNA = time(int(os.environ.get("MONITOR_ORA", "2")), 0)
 MAX_TESTO = 200_000  # caratteri di testo conservati per il confronto
 MAX_RIGHE_EMAIL = 40
+MAX_BYTE = rete.MAX_BYTE  # dimensione massima di una pagina o di un file sorvegliato
+TIMEOUT = 60
 UTENTE_AGENTE = "AURA-monitor/1.0 (+ufficio tecnico)"
 
 
@@ -141,15 +147,19 @@ def da_controllare_ora(p: PaginaMonitorata, adesso: datetime) -> bool:
 
 
 async def scarica(http: httpx.AsyncClient, url: str) -> str:
-    r = await http.get(url, headers={"User-Agent": UTENTE_AGENTE})
-    r.raise_for_status()
-    tipo = r.headers.get("content-type", "")
+    """Testo da confrontare. Solleva rete.UrlNonConsentito (ValueError) per gli indirizzi
+    interni, anche se raggiunti con un reindirizzamento, e ValueError per le risposte di errore."""
+    r = await rete.scarica(http, url, timeout=TIMEOUT, max_byte=MAX_BYTE,
+                           intestazioni={**rete.INTESTAZIONI, "User-Agent": UTENTE_AGENTE})  # fmt: skip
+    if r.stato >= 400:
+        raise ValueError(f"Il sito ha risposto con l'errore HTTP {r.stato}")
+    tipo = r.tipo
     if "html" in tipo or "xml" in tipo or not tipo:
-        return testo_visibile(r.text)
+        return testo_visibile(r.testo())
     if tipo.startswith("text/"):
-        return r.text
+        return r.testo()
     # file (PDF, XLSX...): si confronta l'impronta dei byte
-    return f"[file {tipo}, {len(r.content)} byte, sha256 {hashlib.sha256(r.content).hexdigest()}]"
+    return f"[file {tipo}, {len(r.contenuto)} byte, sha256 {hashlib.sha256(r.contenuto).hexdigest()}]"
 
 
 async def controlla(sessione: AsyncSession, p: PaginaMonitorata, http: httpx.AsyncClient,
@@ -196,7 +206,8 @@ async def controlla_dovute(sessionmaker: async_sessionmaker[AsyncSession], http:
     adesso = adesso or datetime.now().replace(microsecond=0)
     esiti: dict[str, int] = {}
     proprio = http is None
-    http = http or httpx.AsyncClient(timeout=60, follow_redirects=True)
+    # reindirizzamenti seguiti a mano da rete.scarica; nessun proxy (vedi common/rete.py)
+    http = http or httpx.AsyncClient(timeout=TIMEOUT, follow_redirects=False)
     try:
         async with sessionmaker() as s:
             pagine = (await s.scalars(select(PaginaMonitorata).where(

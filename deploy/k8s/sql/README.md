@@ -29,6 +29,14 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0061_atti_contratto_fase.sql` | AURA: atti (bozze) legati a contratto, fase e codice dei contratti, cartella di salvataggio; rieseguibile |
 | `0062_fasi_v03.sql` | AURA: sostituisce l'elenco provvisorio delle fasi con le cartelle v03 (installazioni che avevano la prima 0060); rieseguibile |
 | `0081_gruppi_permessi_predefiniti.sql` | AURA: permessi predefiniti dei gruppi diversi da Admin (Strumenti «Usa», Archivi e Amministrazione «Inattivo»); si applica una sola volta (registrata in `aura_migrazioni_una_volta`), rieseguibile senza effetti |
+| `0082_riservatezza.sql` | AURA: modalità del controllo delle uscite verso l'esterno scelta da ogni ente (rigida, bilanciata, aperta); rieseguibile |
+| `0083_registro_uscite.sql` | AURA: registro delle uscite verso destinazioni esterne, dei blocchi e delle conferme (mai il contenuto); rieseguibile |
+| `0084_server_mcp_esterno.sql` | AURA: server MCP interni o esterni (predefinito esterno; interno normattiva-mcp nel suo contenitore); rieseguibile |
+| `0087_mcp_chiavi.sql` | AURA, server MCP: chiavi personali per gli strumenti MCP (impronta SHA-256, prefisso, ultimo uso, revoca); rieseguibile |
+| `0088_mcp_chiamate.sql` | AURA, server MCP: registro delle chiamate agli strumenti (utente, strumento, esito, durata; niente contenuto) e voce «AURA (questo server)» in Archivi → Server MCP; rieseguibile |
+| `0089_avvisi_normativi.sql` | AURA, monitoraggio normativo: nuovi testi degli articoli trovati da normattiva-sync (testo precedente e nuovo), avvisi a chi cita l'articolo negli atti (autore e RUP), preferenza per utente «ricevi avvisi normativi»; rieseguibile |
+| `0090_temi_sorvegliati.sql` | AURA, monitoraggio normativo: temi sorvegliati (articoli e atti collegati per URN, parole chiave), iscritti e novità classificate «materiale»/«non materiale»; nessun tema predefinito; rieseguibile |
+| `0092_riservatezza_pseudonimi.sql` | AURA: pseudonimizzazione dei testi inviati al modello esterno attivabile per ente (`riservatezza_enti.pseudonimi`, vuoto = predefinita) e modalità facoltativa; nessuna tabella nuova; rieseguibile |
 
 **Tabelle di NocoBase.** Le tabelle autorevoli del patrimonio e dei contratti (ambiti, comuni, sedi,
 catasto, padiglioni, tipi_contratto, operatori, contratti, classificazioni, ruoli, interventi, rup…)

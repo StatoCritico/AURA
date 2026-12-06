@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../stato/auth_state.dart';
 import 'admin/admin_page.dart';
 import 'archivi/archivi_page.dart';
+import 'archivi/temi_sorvegliati.dart' show AvvisiNormativiPanel;
+import 'mcp/chiavi_mcp.dart';
 import 'contratti/contratti_page.dart';
 import 'navigazione.dart';
 import 'permessi.dart';
@@ -283,6 +285,32 @@ class _HomeShellState extends State<HomeShell> {
 
   /// Settore e decreto di incarico dell'utente (precompilano gli atti) e struttura
   /// organizzativa: questa si sceglie una sola volta, poi la cambia l'amministratore.
+  /// Menu utente → Avvisi normativi: gli avvisi personali e la preferenza «ricevi avvisi normativi»
+  /// (monitoraggio normativo, 6/12/2026), raggiungibili anche senza permessi su Archivi.
+  Future<void> _avvisiNormativi() => showDialog<void>(
+        context: context,
+        builder: (c) => PointerInterceptor(
+          child: Dialog(
+            child: SizedBox(
+              width: 900,
+              height: 640,
+              child: Column(children: [
+                ListTile(
+                  title: const Text('Avvisi normativi'),
+                  trailing: IconButton(
+                    tooltip: 'Chiudi',
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(c).pop(),
+                  ),
+                ),
+                const Divider(height: 1),
+                const Expanded(child: AvvisiNormativiPanel()),
+              ]),
+            ),
+          ),
+        ),
+      );
+
   Future<void> _profilo() async {
     final utente = context.read<AuthState>().utente ?? widget.utente;
     final ufficio = TextEditingController(text: utente.ufficio ?? '');
@@ -410,6 +438,8 @@ class _HomeShellState extends State<HomeShell> {
         ),
         for (final (valore, testo) in [
           ('profilo', 'Il mio profilo'),
+          ('avvisi', 'Avvisi normativi'),
+          ('mcp', 'Chiavi per strumenti MCP'),
           if (widget.utente.ente.assistenza != null) ('assistenza', 'Assistenza'),
           if (widget.utente.locale) ('password', 'Cambia la password'),
           ('informazioni', 'Informazioni e licenza'),
@@ -442,6 +472,8 @@ class _HomeShellState extends State<HomeShell> {
         if (v == 'assistenza') _assistenza();
         if (v == 'password') _cambiaPassword();
         if (v == 'informazioni' && context.mounted) mostraInformazioni(context);
+        if (v == 'avvisi' && context.mounted) _avvisiNormativi();
+        if (v == 'mcp' && context.mounted) mostraChiaviMcp(context);
       },
     );
 

@@ -27,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import NullPool  # noqa: E402
 
 from archivi import LavoriArchivi  # noqa: E402
+from common import rete  # noqa: E402
 from common.archivi.modelli import FonteAggiornamento, LavoroArchivi, MefImmobile  # noqa: E402
 from common.models import Base, Ente  # noqa: E402
 
@@ -137,6 +138,28 @@ class ArchiviWorker(unittest.TestCase):
         self.assertEqual((r.id_bene, r.comune_cod, r.anno), ("1", "D704", 2023))
 
 
+    def test_popola_posizioni_reindirizzamento_interno(self):
+        """Indirizzo ANNCSU cambiato dall'utente che reindirizza alla rete interna: bloccato
+        prima di contattarla (common/rete.py)."""
+        from common.tests.anncsu_finto import SEDI
+
+        chieste = []
+
+        def sito(req: httpx.Request) -> httpx.Response:
+            chieste.append(str(req.url))
+            return httpx.Response(302, headers={"Location": "http://10.0.0.5/segreto.zip"})
+
+        http = httpx.AsyncClient(transport=httpx.MockTransport(sito))
+        richiesta = {"tipologia": "POSIZIONI", "regione": "EMIL", "sedi": SEDI,
+                     "url": "https://sito-pubblico.example/indirizzario.zip"}
+        lid = self._lavoro(tipo="POPOLA_SCARICA", ente_id=self.ente_id, richiesta=richiesta)
+        with mock.patch.object(rete, "_host_pubblico", side_effect=lambda h, p: h == "sito-pubblico.example"):
+            self._esegui(LavoriArchivi(self.sm, http=http), lid)
+        lavoro = self._leggi(LavoroArchivi, lid)
+        self.assertEqual(lavoro.stato, "ERRORE")
+        self.assertIn("10.0.0.5", lavoro.errore)
+        self.assertEqual(chieste, ["https://sito-pubblico.example/indirizzario.zip"])
+
     def test_popola_posizioni_anncsu(self):
         from common.archivi.modelli import DatoPopola
         from common.tests.anncsu_finto import SEDI, zip_finto
@@ -153,7 +176,8 @@ class ArchiviWorker(unittest.TestCase):
                      "url": "https://anncsu.example/getds.php?INDIR_{regione}"}
         lid = self._lavoro(tipo="POPOLA_SCARICA", ente_id=self.ente_id, richiesta=richiesta)
         with tempfile.TemporaryDirectory() as tmp:
-            with mock.patch.dict(os.environ, {"ARCHIVI_TMP": tmp}):
+            # anncsu.example non esiste: si considera un sito pubblico (protezione SSRF, common/rete.py)
+            with mock.patch.dict(os.environ, {"ARCHIVI_TMP": tmp}), mock.patch.object(rete, "_host_pubblico", return_value=True):
                 self._esegui(LavoriArchivi(self.sm, http=http), lid)
             self.assertEqual(list(Path(tmp).iterdir()), [])  # file temporanei tolti
         lavoro = self._leggi(LavoroArchivi, lid)

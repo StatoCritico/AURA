@@ -33,6 +33,10 @@ from routers import contratti  # AURA: area contratti
 from routers import archivi  # AURA: Archivi (aggiornamenti, censimento MEF)
 from routers import atti  # AURA: fasi e I miei atti
 from routers import patrimonio  # AURA
+from routers import stato_servizi  # AURA: Amministrazione → Stato dei servizi
+from routers import mcp  # AURA: server MCP (strumenti per i client esterni)
+from routers import monitoraggio  # AURA: monitoraggio normativo (Archivi → Aggiornamenti)
+from routers import riservatezza  # AURA: Amministrazione → Riservatezza
 from web import AttiFlask, ErroreApi
 from common.config import Settings, get_settings
 from common.db import crea_engine, crea_sessionmaker
@@ -43,6 +47,7 @@ from common.llm import crea_llm
 from common.log import configura_da_ambiente
 from common.models import Ente, EnteDominio
 from common.normattiva import NormattivaClient
+from common import riservatezza as riservatezza_contenuti
 
 log = logging.getLogger("atti_api")
 
@@ -95,11 +100,14 @@ def create_app(
         tentativi=settings.normattiva_tentativi,
     )
     llm = crea_llm(settings)
+    sessionmaker = crea_sessionmaker(motore)
+    # AURA: controllo delle uscite verso l'esterno (registro, modalità degli enti, host interni)
+    riservatezza_contenuti.configura(sessionmaker, settings, lavoro=False)
     app.state = Risorse(
         settings=settings,
         authenticator=authenticator or LdapAuthenticator,
         engine=motore,
-        sessionmaker=crea_sessionmaker(motore),
+        sessionmaker=sessionmaker,
         nocobase_engine=motore_nocobase,
         nocobase_sessionmaker=crea_sessionmaker(motore_nocobase) if motore_nocobase is not None else None,
         normattiva=client_normattiva,
@@ -217,8 +225,10 @@ def create_app(
     ):  # fmt: skip
         app.register_blueprint(modulo.bp)
     app.register_blueprint(contratti.bp)  # AURA: area contratti
-    for modulo in (gruppi,):  # AURA
+    for modulo in (gruppi, stato_servizi, riservatezza):  # AURA
         app.register_blueprint(modulo.bp)
+    app.register_blueprint(mcp.bp)  # AURA: server MCP
+    app.register_blueprint(monitoraggio.bp)  # AURA: monitoraggio normativo
 
     log.info(
         "API avviata: LLM %s (%s), documenti %s, log %s",

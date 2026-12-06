@@ -134,6 +134,13 @@ class PopolaApi(unittest.TestCase):
         self.assertEqual(s["predefiniti"]["codice_fiscale"], "02483810392")
         self.assertIn("Elenco-comuni-italiani.xlsx", s["predefiniti"]["url_istat"])
         self.assertFalse(s["zornade"]["chiave"])
+        # indirizzo dell'elenco verso la rete interna: rifiutato (protezione SSRF, common/rete.py)
+        for url in ("http://127.0.0.1:5672/", "http://10.0.0.1/elenco.xlsx", "http://169.254.169.254/latest/"):
+            r = c.post(f"{P}/comuni/scarica", base_url=ENTE, json={"url": url})
+            self.assertEqual(r.status_code, 400, url)
+            self.assertIn("rete interna", r.get_json()["detail"])
+        r = c.post(f"{P}/posizioni/scarica", base_url=ENTE, json={"url": "http://localhost/INDIR_{regione}"})
+        self.assertEqual(r.status_code, 400)
         r = c.post(f"{P}/comuni/scarica", base_url=ENTE)
         self.assertEqual(r.status_code, 202, r.get_data(as_text=True))
         self.assertEqual(r.get_json()["richiesta"]["tipologia"], "COMUNI")

@@ -253,6 +253,14 @@ class ArchiviApi(unittest.TestCase):
         import httpx
         from common.models import NotificaEmail
 
+        from unittest import mock
+
+        from common import rete
+
+        # sito finto: considerato pubblico dalla protezione SSRF (common/rete.py)
+        finto = mock.patch.object(rete, "_host_pubblico", return_value=True)
+        finto.start()
+        self.addCleanup(finto.stop)
         c = self._client()
         self.assertEqual(c.post(f"{P}/monitor", base_url=ENTE, json={"titolo": "Listino", "url": "ftp://x"}).status_code, 422)
         self.assertEqual(c.post(f"{P}/monitor", base_url=ENTE, json={
@@ -312,6 +320,60 @@ class ArchiviApi(unittest.TestCase):
         self.assertFalse(c.put(f"{P}/monitor/{pid}", base_url=ENTE, json={"attiva": False}).get_json()["attiva"])
         self.assertEqual(c.post(f"{P}/monitor/{pid}/controlla", base_url=ENTE).status_code, 409)
         self.assertEqual(asyncio.run(giro(datetime(2026, 12, 2, 2, 30))), {})
+        self.assertEqual(c.delete(f"{P}/monitor/{pid}", base_url=ENTE).status_code, 204)
+
+    def test_5b_monitor_indirizzi_interni(self):
+        """Protezione SSRF del Monitor (common/rete.py): indirizzo interno rifiutato all'inserimento
+        e alla modifica (400 con messaggio chiaro); reindirizzamento verso la rete interna bloccato
+        dal worker senza contattarla; «Controlla ora» rifiutato per una pagina interna già salvata."""
+        import httpx
+        from sqlalchemy.ext.asyncio import async_sessionmaker
+        from unittest import mock
+
+        from common import rete
+
+        c = self._client()
+        for url in ("http://127.0.0.1:8000/admin", "http://10.0.0.1/", "http://169.254.169.254/latest/meta-data",
+                    "http://localhost:3306/", "http://[::1]/"):
+            r = c.post(f"{P}/monitor", base_url=ENTE, json={"titolo": "Interna", "url": url})
+            self.assertEqual(r.status_code, 400, url)
+            self.assertIn("rete interna", r.get_json()["detail"])
+        with mock.patch.object(rete, "_host_pubblico", side_effect=lambda h, p: h == "convenzioni.example.it"):
+            r = c.post(f"{P}/monitor", base_url=ENTE, json={"titolo": "Convenzioni",
+                                                           "url": "https://convenzioni.example.it/listino"})
+            self.assertEqual(r.status_code, 201, r.get_data(as_text=True))
+            pid = r.get_json()["id"]
+            self.assertEqual(c.put(f"{P}/monitor/{pid}", base_url=ENTE, json={"url": "http://10.0.0.7/x"}).status_code, 400)
+
+            chieste = []
+            for interno in ("http://127.0.0.1:15672/api/", "http://10.1.2.3/", "http://169.254.169.254/latest/meta-data"):
+                chieste.clear()
+
+                def risposta(req, interno=interno):
+                    chieste.append(str(req.url))
+                    return httpx.Response(302, headers={"Location": interno})
+
+                async def giro():
+                    motore = create_async_engine(self.url)
+                    try:
+                        async with httpx.AsyncClient(transport=httpx.MockTransport(risposta)) as http:
+                            return await monitor.controlla_dovute(async_sessionmaker(motore, expire_on_commit=False), http,
+                                                                  datetime(2026, 12, 6, 10, 0))  # fmt: skip
+                    finally:
+                        await motore.dispose()
+
+                self.assertEqual(c.post(f"{P}/monitor/{pid}/controlla", base_url=ENTE).status_code, 202)
+                self.assertEqual(asyncio.run(giro()), {"ERRORE": 1}, interno)
+                self.assertEqual(chieste, ["https://convenzioni.example.it/listino"])  # l'interno non è contattato
+                v = [x for x in c.get(f"{P}/monitor", base_url=ENTE).get_json()["pagine"] if x["id"] == pid][0]
+                self.assertIn("non consentito", v["ultimo_errore"])
+
+        # pagina interna salvata prima del controllo (06/12/2026): «Controlla ora» rifiutato
+        async def interna(db):
+            p = await db.get(monitor.PaginaMonitorata, pid)
+            p.url = "http://127.0.0.1/"
+        self._db(interna)
+        self.assertEqual(c.post(f"{P}/monitor/{pid}/controlla", base_url=ENTE).status_code, 400)
         self.assertEqual(c.delete(f"{P}/monitor/{pid}", base_url=ENTE).status_code, 204)
 
     def test_6_testo_visibile(self):

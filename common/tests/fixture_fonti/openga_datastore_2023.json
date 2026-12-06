@@ -1,0 +1,186 @@
+{
+ "help": "https://openga.giustizia-amministrativa.it/api/3/action/help_show?name=datastore_search",
+ "success": true,
+ "result": {
+  "filters": {
+   "ANNO_PUBBLICAZIONE": 2023
+  },
+  "include_total": true,
+  "limit": 3,
+  "q": "appalto manutenzione",
+  "records_format": "objects",
+  "resource_id": "06a36984-e2ff-47f4-b432-532c570ef989",
+  "total_estimation_threshold": null,
+  "records": [
+   {
+    "_id": 5607,
+    "TIPO_PROVVEDIMENTO": "SENTENZA",
+    "CODICE_SEDE": "012",
+    "NOME_SEDE": "TAR EMILIA-ROMAGNA - BOLOGNA",
+    "CODICE_SEZIONE": "1",
+    "NOME_SEZIONE": "SEZIONE PRIMA",
+    "NUMERO_PROVVEDIMENTO": 202300432,
+    "NUMERO_RICORSO": 202300082,
+    "ANNO_PUBBLICAZIONE": 2023,
+    "MESE_PUBBLICAZIONE": 202307,
+    "DATA_PUBBLICAZIONE": "2023-07-03",
+    "TIPO_UDIENZA": "UDIENZA PUBBLICA",
+    "ESITO_PROVVEDIMENTO": "PRENDE ATTO RINUNZIA",
+    "FLG_DEFINISCE": "D",
+    "DATA_DEPOSITO_RICORSO": "2023-02-08",
+    "OGGETTO_RICORSO": "AGGIUDICAZIONE APPALTO PER L'ESECUZIONE DI LAVORI DI MANUTENZIONE",
+    "TIPO_RICORSO": "RITO APPALTI (ex art. 120 ss c.p.a.)",
+    "NUM_MEMBRI_COLLEGIO": 1,
+    "rank": 0.0707595
+   }
+  ],
+  "fields": [
+   {
+    "id": "_id",
+    "type": "int"
+   },
+   {
+    "id": "TIPO_PROVVEDIMENTO",
+    "type": "text",
+    "info": {
+     "label": "Tipo Provvedimento",
+     "notes": "Il tipo di provvedimento emesso come Sentenza."
+    }
+   },
+   {
+    "id": "CODICE_SEDE",
+    "type": "text",
+    "info": {
+     "label": "Codice Sede",
+     "notes": "Il codice identificativo della sede della Giustizia Amministrativa in cui è stato emesso il provvedimento."
+    }
+   },
+   {
+    "id": "NOME_SEDE",
+    "type": "text",
+    "info": {
+     "label": "Sede",
+     "notes": "Il nome completo della sede della Giustizia Amministrativa in cui è stato emesso il provvedimento."
+    }
+   },
+   {
+    "id": "CODICE_SEZIONE",
+    "type": "text",
+    "info": {
+     "label": "Codice Sezione",
+     "notes": "Il codice identificativo della sezione della Giustizia Amministrativa in cui è stato trattato il caso."
+    }
+   },
+   {
+    "id": "NOME_SEZIONE",
+    "type": "text",
+    "info": {
+     "label": "Sezione",
+     "notes": "Il nome completo della sezione della Giustizia Amministrativa in cui è stato trattato il caso."
+    }
+   },
+   {
+    "id": "NUMERO_PROVVEDIMENTO",
+    "type": "int4",
+    "info": {
+     "label": "Numero Provvedimento",
+     "notes": "Il numero identificativo univoco assegnato al provvedimento emesso."
+    }
+   },
+   {
+    "id": "NUMERO_RICORSO",
+    "type": "int4",
+    "info": {
+     "label": "Numero Ricorso",
+     "notes": "Il numero identificativo univoco del ricorso oggetto del provvedimento."
+    }
+   },
+   {
+    "id": "ANNO_PUBBLICAZIONE",
+    "type": "int4",
+    "info": {
+     "label": "Anno pubbl. Provvedimento",
+     "notes": "L'anno di pubblicazione del provvedimento."
+    }
+   },
+   {
+    "id": "MESE_PUBBLICAZIONE",
+    "type": "int4",
+    "info": {
+     "label": "Mese pubbl. Provvedimento",
+     "notes": "Il mese di pubblicazione del provvedimento."
+    }
+   },
+   {
+    "id": "DATA_PUBBLICAZIONE",
+    "type": "date",
+    "info": {
+     "label": "Data pubbl. Provvedimento",
+     "notes": "La data di pubblicazione del provvedimento."
+    }
+   },
+   {
+    "id": "TIPO_UDIENZA",
+    "type": "text",
+    "info": {
+     "label": "Tipologia Udienza",
+     "notes": "Il tipo di udienza in cui è stato trattato il caso."
+    }
+   },
+   {
+    "id": "ESITO_PROVVEDIMENTO",
+    "type": "text",
+    "info": {
+     "label": "Esito Provvedimento",
+     "notes": "Il risultato finale del provvedimento giudiziario relativo al ricorso."
+    }
+   },
+   {
+    "id": "FLG_DEFINISCE",
+    "type": "text",
+    "info": {
+     "label": "Provvedimento che definisce",
+     "notes": "Indicazione della sentenza che eventualmente definisce il relativo ricorso."
+    }
+   },
+   {
+    "id": "DATA_DEPOSITO_RICORSO",
+    "type": "date",
+    "info": {
+     "label": "Data Deposito Ricorso",
+     "notes": "La data di deposito del ricorso presso la Giustizia Amministrativa."
+    }
+   },
+   {
+    "id": "OGGETTO_RICORSO",
+    "type": "text",
+    "info": {
+     "label": "Descrizione Ricorso",
+     "notes": "La descrizione dell'oggetto del ricorso presentato."
+    }
+   },
+   {
+    "id": "TIPO_RICORSO",
+    "type": "text",
+    "info": {
+     "label": "Tipologia Ricorso",
+     "notes": "Il tipo di ricorso presentato, come ordinario, urgente, cautelare, etc."
+    }
+   },
+   {
+    "id": "NUM_MEMBRI_COLLEGIO",
+    "type": "int4",
+    "info": {
+     "label": "Numero Membri Collegio",
+     "notes": "Il numero di membri del collegio giudicante che ha emesso il provvedimento."
+    }
+   },
+   {
+    "id": "rank",
+    "type": "float"
+   }
+  ],
+  "total": 1,
+  "total_was_estimated": false
+ }
+}

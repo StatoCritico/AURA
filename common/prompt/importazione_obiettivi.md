@@ -12,4 +12,6 @@ Ignora gli obiettivi strategici e operativi pluriennali (DUP/NADUP), le tabelle 
 Se il testo non contiene obiettivi di performance, restituisci un elenco vuoto.
 
 TESTO:
+<<<
 ${testo}
+>>>

@@ -1,0 +1,9 @@
+# Aggiornamenti di AURA su datitec
+
+Per ogni aggiornamento c'è un file dedicato con le istruzioni **passo per passo** (un comando per passo, dove
+eseguirlo, esito giusto, cosa fare se va male), dal PC fino alle prove nel browser. Il LEGGIMI di installazione
+resta il riferimento generale; per aggiornare si segue il file della data.
+
+| Data | File | Contenuto |
+|---|---|---|
+| 06/12/2026 | [2026-12-06_aggiornamento.md](2026-12-06_aggiornamento.md) | riservatezza, sicurezza, stato dei servizi, server MCP, monitoraggio normativo, cronologia, prova della chiamata di funzioni |

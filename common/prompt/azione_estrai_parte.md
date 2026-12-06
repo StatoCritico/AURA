@@ -6,4 +6,6 @@ Rispondi con un elenco puntato: un elemento per riga, con i dati essenziali (per
 
 Testo:
 
+<<<
 ${testo}
+>>>

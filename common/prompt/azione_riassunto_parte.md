@@ -4,4 +4,6 @@ Indicazioni dell'utente: ${istruzioni}
 
 Testo:
 
+<<<
 ${testo}
+>>>

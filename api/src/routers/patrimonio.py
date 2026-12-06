@@ -60,6 +60,7 @@ from sqlalchemy import String, func, select, type_coerce
 from sqlalchemy.exc import DBAPIError
 
 from deps import (
+    audit,
     autenticato,
     db,
     db_nocobase,
@@ -446,6 +447,44 @@ def _particelle(unita: list[Catasto], sede: Sede) -> list[tuple[int | None, str,
     return coppie
 
 
+# Registro delle visure (06/12/2026, progettazione/aura_sicurezza.md): ogni richiesta al servizio
+# visure (che accede a SISTER con l'utenza dell'ente) lascia una riga nel registro delle attività
+# (audit_log, entita "visura"): chi, quando, quale immobile, esito. A differenza della tabella
+# `visure`, modificabile dalla griglia, il registro non si cambia dall'applicazione.
+ENTITA_REGISTRO = "visura"
+
+
+def _registra_visura(azione: str, rif: str, v: Visura | None = None, **altro: Any) -> None:
+    """azione: RICHIESTA (accodata a visura-api), RIFIUTATA (non accodata), COMPLETATA, ERRORE."""
+    dettaglio = {k: getattr(v, k) for k in ("sede_id", "tipo", "catasto", "provincia", "comune", "sezione", "foglio",
+                                            "particella", "subalterno", "richiesta_id")} if v is not None else {}  # fmt: skip
+    dettaglio |= {k: x for k, x in altro.items() if x is not None}
+    audit(db(), utente(), ENTITA_REGISTRO, rif, azione, dettaglio)
+
+
+@bp.get("/visure/registro")
+@scrittura_
+async def visure_registro():
+    """Registro delle visure richieste (più recenti prima): chi, quando, immobile, esito.
+    Filtri: `dal` (AAAA-MM-GG), `limite` (massimo 1000)."""
+    from common.models import AuditLog, User
+
+    limite = min(max(int(request.args.get("limite") or 200), 1), 1000)
+    q = (select(AuditLog, User.username, User.nome_completo)
+         .outerjoin(User, User.id == AuditLog.user_id)
+         .where(AuditLog.ente_id == ente_id(), AuditLog.entita == ENTITA_REGISTRO))  # fmt: skip
+    if dal := request.args.get("dal"):
+        try:
+            q = q.where(AuditLog.created_at >= datetime.fromisoformat(dal))
+        except ValueError as e:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Data non valida: AAAA-MM-GG") from e
+    righe = (await db().execute(q.order_by(AuditLog.id.desc()).limit(limite))).all()
+    return {"registro": [{
+        "quando": a.created_at.isoformat(timespec="seconds") if a.created_at else None,
+        "utente": username, "nome": nome, "esito": a.azione, "richiesta": a.entita_id, **(a.dettaglio or {}),
+    } for a, username, nome in righe]}  # fmt: skip
+
+
 @bp.get("/visure/stato")
 @lettura
 async def visure_stato():
@@ -534,6 +573,9 @@ async def visure_scarica():
                     raise ErroreApi(HTTPStatus.NOT_IMPLEMENTED, str(e)) from e
                 except ErroreVisure as e:
                     errori.append(f"{nome} fg {foglio} part {particella}: {e}")
+                    _registra_visura("RIFIUTATA", f"sede:{s.id}", None, sede_id=s.id, tipo=tipo, catasto=catasto,
+                                     provincia=provincia, comune=comune.denominazione, foglio=foglio,
+                                     particella=particella, errore=str(e)[:500])  # fmt: skip
                     continue
                 for rid in richieste:
                     cat = catasto or ("T" if "_T_" in rid else "F" if "_F_" in rid else None)
@@ -543,6 +585,7 @@ async def visure_scarica():
                                extra={"comune_id": comune.id, "codice_istat": comune.codice_istat})  # fmt: skip
                     db().add(v)
                     create.append(v)
+                    _registra_visura("RICHIESTA", rid, v)
     finally:
         await client.chiudi()
     await db().commit()
@@ -582,9 +625,11 @@ async def visure_aggiorna():
                 v.stato, v.scaricata_il, v.data_visura = "scaricata", adesso, adesso.date()
                 v.unita_lette = len(unita_da_risposta(esito))
                 completate += 1
+                _registra_visura("COMPLETATA", v.richiesta_id, v, unita_lette=v.unita_lette, file=v.percorso)
             elif esito.get("status") == "error":
                 v.stato, v.errore = "errore", str(esito.get("error") or "errore di visura-api")[:2000]
                 errori += 1
+                _registra_visura("ERRORE", v.richiesta_id, v, errore=v.errore[:500])
     await db().commit()
     restano = sum(1 for v in in_coda if v.stato == "in_coda")
     return {"completate": completate, "errori": errori, "in_coda": restano, "visure": [tabelle.riga(v) for v in in_coda]}
