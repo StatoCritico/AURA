@@ -7,3 +7,4 @@ resta il riferimento generale; per aggiornare si segue il file della data.
 | Data | File | Contenuto |
 |---|---|---|
 | 06/12/2026 | [2026-12-06_aggiornamento.md](2026-12-06_aggiornamento.md) | riservatezza, sicurezza, stato dei servizi, server MCP, monitoraggio normativo, cronologia, prova della chiamata di funzioni |
+| 08/12/2026 | [2026-12-08_rup.md](2026-12-08_rup.md) | RUP: anagrafica per gli atti, importazione da Word con anteprima, migrazione 0093, permesso di scrittura sulla tabella `rup` |

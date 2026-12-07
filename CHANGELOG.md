@@ -3,6 +3,25 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
 tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 08/12/2026 – RUP: anagrafica per gli atti e importazione da Word
+
+- **Contratti → RUP** (nuova scheda `contratti.rup`): anagrafica dei RUP per gli atti con titolo, nome e cognome,
+  forma del testo (maschile/femminile), luogo e data di nascita, codice fiscale, unità operativa e i due testi
+  pronti «Il sottoscritto … codice fiscale …,» e «in servizio presso l’U.O. … individuato quale». Codice fiscale
+  e data di nascita **cifrati** nel database e visibili solo con «Usa».
+- **Importa RUP da Word**: lettura tollerante dei blocchi «Il sottoscritto / La sottoscritta … individuato/a quale»
+  (titoli, date con il mese in lettere, apostrofi tipografici, spazi e a capo irregolari), controllo del codice
+  fiscale e della coerenza con la data, anteprima con nuovi / da aggiornare (differenze campo per campo) /
+  invariati / da sistemare / **non riconosciuti con il testo originale**; si scrive solo dopo la conferma, solo i
+  campi scelti, nessun RUP si disattiva o si cancella. Il file non si salva; nessun dato va al modello linguistico.
+- **E-mail proposta**: dal modello impostato per l'ente (`{nome}.{cognome}@…`, regole per nomi e cognomi doppi),
+  confermata o corretta da Active Directory (credenziali di chi importa, non salvate), o quella del RUP già presente.
+- **Atti**: `dati-atto` del contratto e Crea atto offrono i segnaposto `rup_dichiarazione`, `rup_servizio`,
+  `rup_codice_fiscale`, `rup_data_nascita`… (elenco in `progettazione/aura_rup.md`); i modelli esistenti non cambiano.
+- Migrazione `0093_rup_anagrafica.sql` (tabelle nuove; la tabella `rup` non si altera); con il database `nocobase`
+  separato, permesso di scrittura sulla tabella `rup` (`deploy/datitec/permessi_nocobase_rup.sql`). Istruzioni:
+  `deploy/datitec/aggiornamenti/2026-12-08_rup.md`.
+
 ## 06/12/2026 – Riservatezza: dati sensibili, scelta del modello, controllo e registro delle uscite
 
 - **Riconoscitore dei dati sensibili** (`common/riservatezza`): `rileva(testo)` trova codici fiscali (con

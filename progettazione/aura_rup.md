@@ -1,0 +1,201 @@
+# AURA – Anagrafica dei RUP e importazione da Word (area «rup», 08/12/2026)
+
+Richiesta dell'utente: importare in AURA l'anagrafica completa dei RUP dell'Ufficio tecnico, per la
+preparazione degli atti. La fonte è **un solo documento Word (.docx)** con l'elenco dei RUP; per ogni RUP le
+righe che oggi si copiano a mano nei modelli di Word degli atti:
+
+```
+Il sottoscritto [Titolo] [Nome Cognome],
+nato a [luogo] il [data] codice fiscale [CF],
+in servizio presso l’U.O. [unità operativa] individuato quale
+```
+
+Il formato esatto del file reale non è noto (l'esempio è arrivato con i dati sostituiti da segnaposto): il
+lettore è tollerante e **non indovina** — ciò che non riconosce resta visibile con il testo originale.
+
+## Decisioni
+
+1. **La tabella `rup` non si altera** (deviazione motivata dal compito, che chiedeva colonne nuove in `rup`).
+   `rup` è una tabella dei dati dell'ufficio tecnico creata da NocoBase; la regola vincolante del 29/11
+   (`progettazione/aura_nocobase.md`, `deploy/k8s/sql/README.md`) dice che nessuna migrazione di AURA ne crea
+   o ne altera la struttura, e su datitec la migrazione si esegue sul database `aura`, dove `rup` (finché AURA
+   usa `NOCOBASE_DATABASE_URL`) non c'è. La 0093 crea quindi **`rup_anagrafica`** nel database di AURA,
+   collegata per `rup.id` (vale anche con il database unico dopo la fusione), più `rup_impostazioni`.
+   Il modello `Rup` resta com'è; i campi nuovi sono in `RupAnagrafica` (`common/contratti/modelli.py`).
+   Il vantaggio in più: i dati personali stanno separati dalla tabella che leggono le copie notturne.
+2. **Codice fiscale e data di nascita cifrati a riposo** con `common/cifratura.py` (CHIAVE_CIFRATURA),
+   come i segreti: `codice_fiscale_cifrato`, `data_nascita_cifrata` (data ISO cifrata, perciò TEXT e non DATE),
+   più `codice_fiscale_impronta` (HMAC-SHA256 con la stessa chiave) per riconoscere lo stesso codice senza
+   decifrare. Non rompe gli atti: l'API decifra al momento di comporre i testi. Senza CHIAVE_CIFRATURA
+   l'importazione si ferma (503) invece di salvare in chiaro. Se la chiave cambiasse, i due campi andrebbero
+   reimportati (lo dice il messaggio di errore).
+3. **Scrittura nella tabella `rup`**: nome («Nome Cognome»), e-mail, titolo, nome per i documenti
+   («Titolo Nome Cognome»), attivo; righe nuove e aggiornamenti, **mai** cancellazioni né disattivazioni.
+   Con il database `nocobase` separato serve `GRANT INSERT, UPDATE ON nocobase.rup` (file
+   `deploy/datitec/permessi_nocobase_rup.sql`, aggiunto anche a `permessi_nocobase.sql`; `rup` in
+   `TABELLE_SCRITTE`). Senza il permesso la conferma risponde 403 con un messaggio chiaro e non scrive nulla.
+4. **E-mail di un RUP esistente**: resta quella presente (i contratti la usano in `rup_email`); se Active
+   Directory ne dice un'altra, la differenza si mostra ma non è spuntata; la conferma rifiuta il cambio se ci
+   sono contratti con l'e-mail vecchia. Dalla scheda RUP l'e-mail non si modifica.
+5. **Active Directory senza account di servizio**: la configurazione dell'ente (Amministrazione → Accesso) ha
+   solo il bind con le credenziali dell'utente. Nell'anteprima chi importa può scrivere il proprio utente e la
+   propria password AD (facoltativi): bind in sola lettura, ricerca per `givenName`+`sn` e poi `displayName`
+   nei due ordini, al massimo 5 risultati per persona, tempo per ricerca = `timeout` della configurazione,
+   60 s in tutto (90 s di limite esterno); la password non si salva, non va nei log e il campo si svuota.
+6. **Permessi**: nuova scheda `contratti.rup` («RUP», in `VOCI_MENU` e `vociMenu`). «Mostra» per consultare
+   (codice fiscale e data di nascita mascherati), «Usa» per importare e modificare. Nasce con il permesso
+   iniziale (Admin «Usa», gli altri «Mostra»): chi deve importare va abilitato in Amministrazione → Gruppi.
+   In `/contratti/<id>/dati-atto` codice fiscale e data di nascita compaiono a chi ha «Usa» sulla scheda RUP
+   o su «I miei atti» (chi scrive gli atti).
+7. **Nessun dato al modello linguistico**: il flusso non chiama l'LLM. Nei log solo conteggi; nell'audit
+   (`contratti.rup`, `IMPORTA`) utente, data, nome del file e numeri di nuovi/aggiornati/invariati.
+   Nota: i valori precompilati in una bozza (es. `rup_codice_fiscale`) stanno nella bozza come gli altri
+   campi; se l'atto viene poi verificato con un modello esterno vale la pseudonimizzazione della Riservatezza.
+8. **Il file Word non si salva**: si legge in memoria nella sola richiesta di anteprima (massimo 10 MB, solo
+   `.docx`; lettura con `zipfile` + `lxml`, senza entità esterne né rete: python-docx NON è una dipendenza
+   dell'API, si usa solo nei test se installato).
+
+## Come si legge il documento (`common/contratti/rup_import.py`)
+
+Testo: tutti i paragrafi del corpo nell'ordine, anche dentro le tabelle; tabulazioni = spazio, a capo manuale
+= a capo; il testo cancellato con le revisioni non conta. Il testo si divide in blocchi a ogni «Il
+sottoscritto» / «La sottoscritta» (maiuscole indifferenti, spazi e a capo qualsiasi).
+
+| Variante | Come la tratto |
+|---|---|
+| «La sottoscritta», «nata», «individuata» | forma **femminile** presa dal testo, mai dal nome. Se nello stesso blocco le forme sono mescolate: forma vuota, avviso di errore, si sceglie nell'anteprima. Il codice fiscale di sesso diverso dà solo un avviso |
+| Titolo davanti al nome | riconosciuti (con o senza punti/spazi): Ing., Arch., Geom., Dott., Dott.ssa, D.ssa, Dr., Dr.ssa, Dott. Ing., Dott. Arch., Per. Ind., P.I., P. Ind., Perito industriale/edile, Avv., Rag., Prof., Prof.ssa, Sig., Sig.ra, Ingegnere, Architetto, Geometra, Dottore/Dottoressa; anche più titoli di fila. Si conserva **come è scritto**. Una parola breve col punto non in elenco («Ingg.») si tiene come titolo con un avviso |
+| Nome e cognome | prima con le **lettere del codice fiscale** (prova tutte le divisioni, anche «Cognome Nome»); poi le parole tutte in MAIUSCOLO = cognome (ROSSI Mario); poi le particelle (De, Del, Della, Di, Da, Dal, Dalla, Lo, La, Van, Von, San…) aprono il cognome; con tre o più parole senza altro aiuto vale la regola scelta nella pagina («l'ultima è il cognome» predefinita, oppure «la prima è il nome») **con un avviso** |
+| Tutto in maiuscolo | parole riportate con l'iniziale maiuscola (D'ANGELO → D'Angelo), con una nota |
+| Apostrofi tipografici (’ ‘ ʼ ` ´) e l'apostrofo semplice | riconosciuti ovunque; «l’» davanti all'U.O. si conserva com'è (anche «la », «il »…) per riscriverlo uguale |
+| Spazi doppi, spazi non separabili, a capo, testo spezzato in più run | normalizzati per la lettura; il **testo originale** del blocco resta per l'anteprima |
+| «nato a … il …» | luogo = testo tra «nato a/ad/in» e la data (la sigla della provincia resta: «Forlì (FC)»); «il» o «in data» facoltativi (nota se manca) |
+| Data | 01/03/1970, 1.3.1970, 1-3-70 (anno a due cifre: secolo che rende la persona maggiorenne, con avviso), 1 marzo 1970, 1° marzo 1970, mesi abbreviati (gen, feb., sett.…). Data impossibile = errore. Il **formato** si ricorda (gg/mm/aaaa, g.m.aaaa, g mese aaaa, g° mese aaaa) per riscriverla uguale |
+| Codice fiscale | dopo «codice fiscale», «cod. fisc.», «C.F.», «CF» (anche senza etichetta, con avviso); controlli: 16 caratteri, forma di persona fisica (con omocodia), carattere di controllo (`carattere_controllo_cf` di `common/riservatezza`); coerenza con la data di nascita e con la forma (avvisi). Codice non valido = errore, riga «da sistemare» |
+| «in servizio presso l’U.O. …» | U.O. = testo fino a «individuato/a quale», senza l'articolo (salvato a parte) |
+| Testo dopo «individuato/a quale» | conservato (`testo_seguente`) e mostrato come nota; le righe dopo, se contengono una nascita o un codice fiscale, diventano un blocco a parte «non riconosciuto» |
+| Testo fuori dai blocchi (titoli, intestazioni) | blocco **«non riconosciuto»** con il testo, mai scartato |
+| Blocco senza nome o senza nascita, codice fiscale e «individuato» | **«non riconosciuto»** con il testo originale |
+| Parti mancanti (luogo, data, CF, U.O.) | il RUP resta, con un avviso di errore per ogni parte: riga «da sistemare» |
+| Testo tra le parti non interpretato | avviso «testo non interpretato: «…»» |
+
+**Se il formato reale è diverso**: nulla si perde e nulla si scrive senza conferma. Un documento senza «Il
+sottoscritto/La sottoscritta» dà un solo blocco «non riconosciuto» con tutto il testo; parti scritte in
+altro modo (es. «residente», «matricola», un'altra etichetta del codice fiscale) compaiono come avvisi «testo
+non interpretato» o come dati mancanti da completare a mano nell'anteprima. In quel caso basta mandarmi un
+blocco anonimizzato del formato vero per aggiungere la variante (le regole sono tutte in `rup_import.py`).
+Un `.doc` (vecchio formato) va prima salvato come `.docx` da Word.
+
+## E-mail
+
+Ordine della proposta (`proponi_email` in `common/contratti/rup_anagrafica.py`):
+
+1. **modello** impostato dall'utente nella finestra e ricordato per l'ente (`rup_impostazioni`); **nessun
+   modello predefinito** né dominio inventato. Segnaposto: `{nome}`, `{cognome}`, `{iniziale_nome}`,
+   `{iniziale_cognome}`; ogni parte in minuscolo, senza accenti, apostrofi, spazi e segni
+   (D’Àmico → damico). Regole configurabili: nomi doppi «tutti» (mariagrazia) o «solo il primo» (maria);
+   cognomi doppi «tutti» (delucarossi) o «solo il primo» (deluca: la particella resta con il suo cognome);
+   separatore fra le parti (niente, «.», «-», «_»).
+2. **Active Directory** (se configurato e se chi importa dà le credenziali): una sola e-mail trovata la
+   conferma (`confermata_ad`) o la corregge (`corretta_ad`, avviso); più persone: si tiene il modello se è fra
+   quelle, altrimenti avviso (`ad_ambigua`); nessuna: `non_trovata_ad`.
+3. **RUP già presente** (stesso codice fiscale, poi stesso nome in un solo RUP, poi stessa e-mail): tiene la
+   sua e-mail (`esistente`).
+
+Ogni proposta ha `provenienza` (modello / ad / esistente) e `stato`; senza e-mail la riga è «da sistemare».
+
+## Flusso e API (`api/src/routers/contratti.py`)
+
+| Metodo | Percorso | Permesso | Cosa |
+|---|---|---|---|
+| GET | `/api/v1/contratti/rup` | Mostra (scheda RUP) | RUP con anagrafica; CF e data in chiaro solo con Usa |
+| PUT | `/api/v1/contratti/rup/<id>` | Usa | modifica a mano (non l'e-mail) |
+| GET/PUT | `/api/v1/contratti/rup/import/impostazioni` | Mostra / Usa | modello dell'e-mail e regole |
+| POST | `/api/v1/contratti/rup/import/anteprima` | Usa | multipart `file` (.docx) + facoltativi regole, `ad_utente`, `ad_password`; non scrive |
+| POST | `/api/v1/contratti/rup/import/conferma` | Usa | `{file, righe: [{indice, rup_id, dati, campi}]}`; tutto o niente |
+
+Azioni dell'anteprima: **nuovo**, **aggiorna** (differenze campo per campo: titolo, nome e cognome nella tabella
+RUP, nome, cognome, e-mail, forma, luogo e data di nascita, codice fiscale, unità operativa; un dato assente dal
+documento non cancella quello presente), **invariato**, **da sistemare** (errori o e-mail mancante: non
+selezionata), **non riconosciuto** (non importabile). Conferma: un RUP esistente si aggiorna solo nei campi
+spuntati; controlli ripetuti sui valori corretti a mano; e-mail o codice fiscale già di un altro RUP, righe con la
+stessa e-mail, CF non valido → 422 con l'elenco delle righe e nulla scritto.
+
+## Interfaccia (`frontend/src/lib/ui/contratti/rup.dart`)
+
+Contratti → **RUP** (nuova scheda): elenco/scheda con titolo, nome e cognome, forma, luogo, data e CF (mascherati
+senza «Usa»), U.O., attivo, nome per i documenti, i due testi composti, origine dell'importazione. Pulsante
+**«Importa RUP da Word»**: «Scegli file», modello dell'e-mail e regole, credenziali AD facoltative, «Mostra
+l'anteprima», filtri per azione, una scheda per blocco con casella per includere, campi correggibili (titolo, nome,
+cognome, forma, e-mail con il suo stato, U.O.), differenze da spuntare, avvisi, testi composti, testo originale;
+«Importa le righe selezionate» e riepilogo.
+
+## Uso negli atti
+
+`GET /contratti/<id>/dati-atto` → `rup`: `email`, `nome`, `nome_firma`, `titolo`, `dichiarazione`, `servizio`
+e `segnaposto` (tutti i valori qui sotto). In **Crea atto** (`api/src/routers/bozze.py`, `_precompila`) i campi
+del modello di atto che si chiamano come un segnaposto si precompilano con i dati del RUP del contratto. I modelli
+esistenti (YAML e Word) **non sono stati toccati**: per usarli basta aggiungere al modello un campo con uno di
+questi nomi (es. `rup_dichiarazione: {etichetta: Dichiarazione del RUP, tipo: testo_lungo}`) e scrivere
+`{{rup_dichiarazione}}` nel testo.
+
+| Segnaposto | Valore |
+|---|---|
+| `rup_dichiarazione` | «Il sottoscritto Ing. Mario Rossi, nato a Forlì il 01/03/1970 codice fiscale …,» (al femminile «La sottoscritta …, nata a …») |
+| `rup_servizio` | «in servizio presso l’U.O. … individuato quale» (al femminile «individuata quale») |
+| `rup_titolo` | titolo |
+| `rup_nome` | nome e cognome |
+| `rup_nome_completo` | titolo, nome e cognome |
+| `rup_nome_proprio` / `rup_cognome` | solo il nome / solo il cognome |
+| `rup_email` | e-mail |
+| `rup_luogo_nascita` | luogo di nascita |
+| `rup_data_nascita` | data, nel formato del documento importato |
+| `rup_codice_fiscale` | codice fiscale (vuoto per chi non può vederlo) |
+| `rup_unita_operativa` | U.O. senza l'articolo |
+| `rup_sottoscritto` / `rup_nato` / `rup_individuato` | «Il sottoscritto»/«La sottoscritta», «nato»/«nata», «individuato»/«individuata» |
+
+Forma non nota: «Il/La sottoscritto/a», «nato/a», «individuato/a» (visibile, da correggere). Parti mancanti:
+tolte dal testo, senza segnaposto vuoti.
+
+## Fatto
+
+- Migrazione `0093_rup_anagrafica.sql` (rieseguibile, si ferma sul database `nocobase`; kustomization e README
+  delle migrazioni); modelli `RupAnagrafica`, `RupImpostazioni`.
+- `common/contratti/rup_import.py` (lettore e regole) e `common/contratti/rup_anagrafica.py` (anteprima,
+  conferma, segnaposto); `LdapAuthenticator.cerca_email` in `api/src/auth/ldap.py`.
+- API, scheda RUP con importazione, `dati-atto` e precompilazione di Crea atto.
+- `deploy/datitec/permessi_nocobase_rup.sql`; istruzioni `deploy/datitec/aggiornamenti/2026-12-08_rup.md`.
+- Test: `common/tests/test_rup_import.py` (20), `api/tests/test_rup_api.py` (7, anche in CI),
+  `frontend/src/test/rup_test.dart` (2).
+
+## Resta / domande aperte
+
+- Provare con il **file vero** e mandarmi gli avvisi «non riconosciuto» / «testo non interpretato» (anonimizzati).
+- Il formato esatto delle e-mail aziendali (lo imposta l'utente nella finestra) e se nomi/cognomi doppi si scrivono
+  uniti o con il punto.
+- Se servisse un account di servizio AD in sola lettura per non chiedere la password a chi importa (oggi non
+  c'è nella configurazione dell'ente).
+- Quando i modelli di Word degli atti saranno rivisti: aggiungere i campi `rup_dichiarazione` e `rup_servizio`.
+- Pagina Crea atto: oggi non chiama `dati-atto` (la precompilazione avviene alla creazione della bozza); se si
+  vuole vedere il testo del RUP prima di creare l'atto, va aggiunto lì (agente atti).
+
+## Per il CHANGELOG (già riportato in `CHANGELOG.md`)
+
+## 08/12/2026 – RUP: anagrafica per gli atti e importazione da Word
+
+- **Contratti → RUP** (nuova scheda `contratti.rup`): anagrafica dei RUP per gli atti con titolo, nome e cognome,
+  forma del testo (maschile/femminile), luogo e data di nascita, codice fiscale, unità operativa e i due testi
+  pronti «Il sottoscritto … codice fiscale …,» e «in servizio presso l’U.O. … individuato quale». Codice fiscale
+  e data di nascita **cifrati** nel database e visibili solo con «Usa».
+- **Importa RUP da Word**: lettura tollerante dei blocchi «Il sottoscritto / La sottoscritta … individuato/a quale»
+  (titoli, date con il mese in lettere, apostrofi tipografici, spazi e a capo irregolari), controllo del codice
+  fiscale e della coerenza con la data, anteprima con nuovi / da aggiornare (differenze campo per campo) /
+  invariati / da sistemare / **non riconosciuti con il testo originale**; si scrive solo dopo la conferma, solo i
+  campi scelti, nessun RUP si disattiva o si cancella. Il file non si salva; nessun dato va al modello linguistico.
+- **E-mail proposta**: dal modello impostato per l'ente (`{nome}.{cognome}@…`, regole per nomi e cognomi doppi),
+  confermata o corretta da Active Directory (credenziali di chi importa, non salvate), o quella del RUP già presente.
+- **Atti**: `dati-atto` del contratto e Crea atto offrono i segnaposto `rup_dichiarazione`, `rup_servizio`,
+  `rup_codice_fiscale`, `rup_data_nascita`… (elenco in `progettazione/aura_rup.md`); i modelli esistenti non cambiano.
+- Migrazione `0093_rup_anagrafica.sql` (tabelle nuove; la tabella `rup` non si altera); con il database `nocobase`
+  separato, permesso di scrittura sulla tabella `rup` (`deploy/datitec/permessi_nocobase_rup.sql`). Istruzioni:
+  `deploy/datitec/aggiornamenti/2026-12-08_rup.md`.
