@@ -20,12 +20,16 @@ lavoro.
   dalla tabella rup, nessuna cancellazione (valido_al). `/contratti/<id>/dati-atto`: i dati
   con cui Atti → Crea atto si preimposta. `/contratti/<id>/cronologia`: la cronologia del
   contratto con fonte per ogni evento (common/contratti/cronologia.py, progettazione/aura_cronologia.md).
+- `/rup`: anagrafica dei RUP (tabella `rup` dell'archivio + `rup_anagrafica` di AURA, codice fiscale e
+  data di nascita cifrati e visibili solo con «Usa» sulla scheda RUP); `/rup/import/anteprima` e
+  `/rup/import/conferma`: importazione da Word in due tempi (progettazione/aura_rup.md).
 
 Permessi: voce `contratti` della matrice dei gruppi (`mostra` per leggere, `usa` per modificare).
 """
 
 from __future__ import annotations
 
+import logging
 from datetime import date
 from decimal import Decimal
 from http import HTTPStatus
@@ -45,7 +49,10 @@ from common.contratti import (
     famiglia,
 )
 from common.contratti import importazione as imp
+from common.contratti import rup_anagrafica as ra
+from common.contratti import rup_import as ri
 from common.contratti.modelli import ContrattoAura, OrdineLavoro
+from common.cifratura import ErroreCifratura
 from common.nocobase import scrittura
 from common.nocobase.db import colonne_presenti, colonne_tabella, ha_colonna, messaggio_errore
 from common.nocobase.modelli import (
@@ -73,6 +80,7 @@ from deps import (
     autenticato,
     db,
     db_nocobase,
+    ente,
     ente_id,
     richiede_ente_nocobase,
     utente,
@@ -85,6 +93,7 @@ except ImportError:  # pragma: no cover - modulo sempre presente dopo l'unione d
     _richiede_voce = None
 
 bp = Blueprint("contratti", __name__, url_prefix="/api/v1/contratti")
+log = logging.getLogger("atti_api.contratti")
 
 VOCE = "contratti"
 
@@ -95,7 +104,7 @@ def _scheda_della_richiesta(kwargs: dict) -> str | None:
     if tabella := kwargs.get("tabella"):
         return str(tabella).replace("-", "_")
     parti = request.path.split("/api/v1/contratti/", 1)[-1].split("/")
-    return {"operatori": "operatori", "contratti": "contratti"}.get(parti[0])
+    return {"operatori": "operatori", "contratti": "contratti", "rup": "rup"}.get(parti[0])
 
 
 def protetto(livello: str):
@@ -1001,12 +1010,289 @@ async def dati_atto(contratto_id: int):
         "importo_contrattuale": _num(c.importo),
         "determina_numero": c.determina_numero,
         "determina_data": _data(c.determina_data),
-        "rup": {"email": c.rup_email, "nome": vista["rup"], "nome_firma": vista["rup_nome_firma"]} if c.rup_email else None,
+        "rup": await _rup_atto(c.rup_email, vista) if c.rup_email else None,
         "percorso_cartella": c.percorso_cartella,
         "operatore": _vista_operatore(operatore) if operatore else None,
         "accordo_quadro": {"id": padre.id, "codice": padre.codice, "oggetto": padre.titolo, "cig": padre.cig} if padre else None,
         "ruoli": [{"ruolo": r.tipo_ruolo, "nome_ruolo": r.tipo_ruolo, "persona": r.collega_nome or r.titolo} for r in ruoli],
     }
+
+
+async def _rup_atto(email: str, vista: dict) -> dict:
+    """Il RUP del contratto per Crea atto: nome, titolo e i segnaposto dell'anagrafica (anche le due
+    righe composte «Il sottoscritto …» e «in servizio presso …»). Codice fiscale e data di nascita
+    solo per chi può scrivere gli atti o ha «Usa» sulla scheda RUP."""
+    out = {"email": email, "nome": vista["rup"], "nome_firma": vista["rup_nome_firma"]}
+    riservati = await _puo_vedere_riservati(("contratti.rup", "atti.miei_atti"))
+    chiave = impostazioni_cifratura() if riservati else None
+    try:
+        segnaposto = await ra.segnaposto_per_email(db(), _nb(), ente_id(), email, chiave)
+    except ErroreCifratura:
+        segnaposto = await ra.segnaposto_per_email(db(), _nb(), ente_id(), email, None)
+    out["segnaposto"] = segnaposto
+    if segnaposto:
+        out["titolo"] = segnaposto["rup_titolo"] or None
+        out["dichiarazione"] = segnaposto["rup_dichiarazione"]
+        out["servizio"] = segnaposto["rup_servizio"]
+    return out
+
+
+# --- RUP: anagrafica e importazione da Word (progettazione/aura_rup.md) -----------------------
+
+
+def impostazioni_cifratura() -> str | None:
+    from deps import risorse
+
+    return risorse().settings.chiave_cifratura or None
+
+
+def _chiave_obbligatoria() -> str:
+    chiave = impostazioni_cifratura()
+    if not chiave:
+        raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, "CHIAVE_CIFRATURA non configurata: codice fiscale e data di "
+                        "nascita dei RUP si salvano solo cifrati")  # fmt: skip
+    return chiave
+
+
+async def _puo_vedere_riservati(voci: tuple[str, ...] = ("contratti.rup",)) -> bool:
+    """«Usa» su una delle voci (Admin sempre)."""
+    try:
+        from auth.gruppi import verifica_voce
+    except ImportError:  # pragma: no cover
+        return True
+    try:
+        await verifica_voce(voci, "usa")
+    except ErroreApi:
+        return False
+    return True
+
+
+def _scheda_rup(_kwargs: dict) -> str:
+    return "rup"
+
+
+def _rup_protetto(livello: str):
+    """Scheda RUP di Contratti: «Mostra» per consultare (codice fiscale e data di nascita
+    nascosti), «Usa» per modificare e importare."""
+
+    def decoratore(vista):
+        if _richiede_voce is not None:
+            vista = _richiede_voce(VOCE, livello, scheda=_scheda_rup)(vista)
+        return autenticato(modulo=None)(vista)
+
+    return decoratore
+
+
+def _errore_righe(e: ra.ErroreRighe) -> ErroreApi:
+    righe = "\n".join(f"- riga {i}: {m}" for i, m in e.errori)
+    return ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Nessuna riga è stata scritta. Da sistemare:\n{righe}")
+
+
+@bp.get("/rup")
+@_rup_protetto("mostra")
+async def elenco_rup_anagrafica():
+    """I RUP (anche non attivi) con l'anagrafica; codice fiscale e data di nascita in chiaro solo
+    con «Usa» sulla scheda RUP."""
+    riservati = await _puo_vedere_riservati()
+    chiave = impostazioni_cifratura() if riservati else None
+    elenco = await ra.schede(db(), _nb(), ente_id())
+    try:
+        righe = [s.dati(chiave, riservati and chiave is not None) for s in elenco]
+    except ErroreCifratura as e:
+        raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, str(e)) from e
+    for r in righe:
+        r["dichiarazione"] = ra.segnaposto(r)["rup_dichiarazione"] if riservati else None
+        r["servizio"] = ra.segnaposto(r)["rup_servizio"]
+    return {"rup": righe, "riservati_visibili": riservati, "segnaposto": ra.SEGNAPOSTO}
+
+
+class RupIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    titolo: str | None = Field(None, max_length=20)
+    nome: str | None = Field(None, max_length=100)
+    cognome: str | None = Field(None, max_length=150)
+    forma: Literal["maschile", "femminile"] | None = None
+    luogo_nascita: str | None = Field(None, max_length=150)
+    data_nascita: date | None = None
+    codice_fiscale: str | None = Field(None, max_length=20)
+    unita_operativa: str | None = Field(None, max_length=255)
+    attivo: bool | None = None
+
+
+@bp.put("/rup/<int:rup_id>")
+@_rup_protetto("usa")
+async def modifica_rup(rup_id: int):
+    """Modifica a mano di un RUP. L'e-mail non si cambia qui: la usano i contratti."""
+    dati = corpo(RupIn).model_dump(exclude_unset=True)
+    if "data_nascita" in dati and dati["data_nascita"] is not None:
+        dati["data_nascita"] = dati["data_nascita"].isoformat()
+    s = _nb()
+    try:
+        await ra.modifica(db(), s, ente_id(), _chiave_obbligatoria(), _chi(), rup_id, dati)
+    except ra.ErroreRighe as e:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, e.errori[0][1]) from e
+    audit(db(), utente(), "contratti.rup", str(rup_id), "MODIFICA", {"campi": sorted(dati)})
+    await _salva(s, db())
+    trovate = await ra.schede(db(), _nb(), ente_id(), rup_id=rup_id)
+    return trovate[0].dati(impostazioni_cifratura(), True) if trovate else nessun_contenuto()
+
+
+class RegoleEmailIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    modello: str = Field("", max_length=200)
+    nomi: Literal["tutti", "primo"] = "tutti"
+    cognomi: Literal["tutti", "primo"] = "tutti"
+    separatore: Literal["", ".", "-", "_"] = ""
+    parole_multiple: Literal["nome_doppio", "cognome_doppio"] = "nome_doppio"
+
+
+def _vista_regole(r) -> dict:
+    return {"modello": r.modello, "nomi": r.nomi, "cognomi": r.cognomi, "separatore": r.separatore,
+            "parole_multiple": r.parole_multiple, "segnaposto": list(ri.SEGNAPOSTO_EMAIL)}  # fmt: skip
+
+
+@bp.get("/rup/import/impostazioni")
+@_rup_protetto("mostra")
+async def impostazioni_import_rup():
+    """Modello dell'e-mail e regole per nomi e cognomi multipli dell'ente (vuoto finché non lo
+    imposta l'utente: nessun dominio predefinito); se Active Directory è configurato."""
+    from routers.auth import config_ldap
+
+    return {**_vista_regole(await ra.regole(db(), ente_id())), "ad_configurato": config_ldap(ente()) is not None}
+
+
+@bp.put("/rup/import/impostazioni")
+@_rup_protetto("usa")
+async def salva_impostazioni_import_rup():
+    dati = corpo(RegoleEmailIn)
+    problema = ri.problema_modello(dati.modello)
+    if problema:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Modello dell'e-mail: {problema}")
+    r = ri.RegoleEmail.da_dict(dati.model_dump())
+    await ra.salva_regole(db(), ente_id(), r)
+    audit(db(), utente(), "contratti.rup", "-", "IMPOSTAZIONI_IMPORTAZIONE")
+    await db().commit()
+    return _vista_regole(r)
+
+
+async def _cerca_in_ad(candidati: list, utente_ad: str, password_ad: str) -> tuple[list | None, dict]:
+    """E-mail dei candidati in Active Directory (sola lettura, credenziali di chi importa, mai
+    salvate né scritte nei log)."""
+    import asyncio
+
+    from deps import risorse
+    from ldap3.core.exceptions import LDAPException
+    from routers.auth import config_ldap
+
+    config = config_ldap(ente())
+    if config is None:
+        return None, {"configurato": False, "consultato": False, "messaggio": "Active Directory non configurato"}
+    if not utente_ad or not password_ad:
+        return None, {"configurato": True, "consultato": False,
+                      "messaggio": "Active Directory non consultato: servono il tuo nome utente e la tua password"}
+    persone = [(c.nome, c.cognome) if c.stato == ri.RICONOSCIUTO else (None, None) for c in candidati]
+    try:
+        trovate = await asyncio.wait_for(
+            asyncio.to_thread(risorse().authenticator(config).cerca_email, utente_ad, password_ad, persone, 60.0),
+            timeout=90,
+        )
+    except PermissionError as e:
+        return None, {"configurato": True, "consultato": False, "messaggio": str(e)}
+    except (LDAPException, OSError, asyncio.TimeoutError):
+        log.warning("Active Directory non raggiungibile per la ricerca dei RUP")
+        return None, {"configurato": True, "consultato": False,
+                      "messaggio": "Active Directory non raggiungibile o troppo lento: e-mail solo dal modello"}
+    saltate = sum(1 for t, p in zip(trovate, persone) if t is None and p[0])
+    messaggio = "Active Directory consultato" + (f" ({saltate} persone non cercate: tempo scaduto)" if saltate else "")
+    return trovate, {"configurato": True, "consultato": True, "messaggio": messaggio}
+
+
+@bp.post("/rup/import/anteprima")
+@_rup_protetto("usa")
+async def anteprima_import_rup():
+    """Primo tempo: legge il .docx (campo «file», solo in memoria: nulla si salva) e restituisce
+    i candidati con l'azione proposta (nuovo, aggiorna con le differenze, invariato, da
+    sistemare, non riconosciuto). Campi facoltativi: le regole dell'e-mail (altrimenti quelle
+    salvate) e `ad_utente`/`ad_password` per la ricerca in Active Directory. Non scrive nulla."""
+    chiave = _chiave_obbligatoria()
+    file = file_caricato()
+    nome = file.filename or "rup.docx"
+    if not nome.lower().endswith(".docx"):
+        raise ErroreApi(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Serve un documento Word .docx (un .doc va prima salvato come .docx)")
+    contenuto = file.read(10 * 1024 * 1024 + 1)
+    if len(contenuto) > 10 * 1024 * 1024:
+        raise ErroreApi(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "File troppo grande (massimo 10 MB)")
+    salvate = await ra.regole(db(), ente_id())
+    campi = {k: request.form.get(k) for k in ("modello", "nomi", "cognomi", "separatore", "parole_multiple")
+             if request.form.get(k) is not None}  # fmt: skip
+    regole = ri.RegoleEmail.da_dict({**_vista_regole(salvate), **campi}) if campi else salvate
+    problema = ri.problema_modello(regole.modello)
+    if problema:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Modello dell'e-mail: {problema}")
+    try:
+        candidati = ri.analizza_docx(contenuto, regole.parole_multiple)
+    except ri.ErroreDocumento as e:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, str(e)) from e
+    finally:
+        del contenuto
+    trovate, ad = await _cerca_in_ad(candidati, request.form.get("ad_utente", ""), request.form.get("ad_password", ""))
+    try:
+        esistenti = await ra.schede(db(), _nb(), ente_id())
+        righe = ra.anteprima(candidati, esistenti, regole, chiave, trovate, ad["consultato"])
+    except ErroreCifratura as e:
+        raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, str(e)) from e
+    conteggi: dict[str, int] = {}
+    for r in righe:
+        conteggi[r["azione"]] = conteggi.get(r["azione"], 0) + 1
+    log.info("Anteprima dell'importazione dei RUP: %d blocchi %s", len(righe), conteggi)
+    return {"file": nome, "righe": righe, "conteggi": conteggi, "ad": ad, "regole": _vista_regole(regole),
+            "campi": [{"campo": k, "etichetta": e} for k, e in ra.CAMPI]}  # fmt: skip
+
+
+class RigaImportRup(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    indice: int = Field(ge=1)
+    rup_id: int | None = None
+    dati: dict[str, Any]
+    campi: list[str] = []
+
+
+class ConfermaImportRup(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    file: str = Field("", max_length=255)
+    righe: list[RigaImportRup] = Field(min_length=1, max_length=2000)
+
+
+@bp.post("/rup/import/conferma")
+@_rup_protetto("usa")
+async def conferma_import_rup():
+    """Secondo tempo: scrive le righe confermate (eventualmente corrette). Un RUP esistente si
+    aggiorna solo nei campi scelti; nessun RUP assente dal file si disattiva o si cancella.
+    Tutto o niente: se una riga non va, nulla si scrive e si dice quali righe sistemare."""
+    dati = corpo(ConfermaImportRup)
+    chiave = _chiave_obbligatoria()
+    s = _nb()
+    try:
+        esito = await ra.conferma(db(), s, ente_id(), chiave, _chi(), [r.model_dump() for r in dati.righe],
+                                  dati.file or None)  # fmt: skip
+    except ra.ErroreRighe as e:
+        raise _errore_righe(e) from e
+    except DBAPIError as e:
+        await s.rollback()
+        await db().rollback()
+        testo = messaggio_errore(e)
+        if "denied" in testo.lower() or "1142" in testo:
+            raise ErroreApi(HTTPStatus.FORBIDDEN, "Il database dell'archivio non permette ad AURA di scrivere nella tabella "
+                            "rup: serve il permesso (istruzioni dell'aggiornamento del 08/12, passo B)") from e  # fmt: skip
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato i RUP: {testo}") from e
+    # audit senza dati personali: chi (utente della richiesta), quando, quanti, il nome del file
+    audit(db(), utente(), "contratti.rup", "-", "IMPORTA",
+          {"file": dati.file or None, "nuovi": esito["nuovi"], "aggiornati": esito["aggiornati"],
+           "invariati": esito["invariati"]})  # fmt: skip
+    await _salva(s, db())
+    log.info("Importazione dei RUP: %d nuovi, %d aggiornati, %d invariati", esito["nuovi"], esito["aggiornati"],
+             esito["invariati"])  # fmt: skip
+    return esito
 
 
 # --- Ordini di lavoro (AURA) -------------------------------------------------------------------

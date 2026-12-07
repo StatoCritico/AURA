@@ -279,9 +279,11 @@ async def _colloca(sessione, bozza: Bozza, dati: BozzaNuova | Collocazione, gior
 
 
 def _precompila(bozza: Bozza, modello: ModelloAtto, ctx: dict, contratto: dict | None,
-                data_atto: date | None = None) -> None:
+                data_atto: date | None = None, rup: dict[str, str] | None = None) -> None:
     """Valori iniziali dai dati dell'atto: codice e fase nei campi indicati dalla
-    classificazione del modello, CIG e CUP dal contratto."""
+    classificazione del modello, CIG e CUP dal contratto, i segnaposto del RUP del contratto
+    (rup_dichiarazione, rup_servizio, rup_codice_fiscale... common/contratti/rup_anagrafica.py)
+    nei campi del modello che hanno quei nomi."""
     d = modello.definizione_json or {}
     campi = d.get("campi", {})
     cl = d.get("classificazione") or {}
@@ -297,7 +299,25 @@ def _precompila(bozza: Bozza, modello: ModelloAtto, ctx: dict, contratto: dict |
     for chiave in ("cig", "cup"):
         if contratto and contratto.get(chiave) and chiave in campi:
             valori.setdefault(chiave, str(contratto[chiave]))
+    for chiave, valore in (rup or {}).items():
+        if valore and chiave in campi:
+            valori.setdefault(chiave, valore)
     bozza.valori_json = valori
+
+
+async def _rup_del_contratto(sessione, modello: ModelloAtto, contratto: dict | None) -> dict[str, str] | None:
+    """I segnaposto del RUP del contratto, solo se il modello ha campi con quei nomi."""
+    from common.cifratura import ErroreCifratura
+    from common.contratti import rup_anagrafica as ra
+
+    campi = (modello.definizione_json or {}).get("campi", {})
+    if not contratto or not contratto.get("rup_email") or not set(campi) & set(ra.SEGNAPOSTO):
+        return None
+    chiave = risorse().settings.chiave_cifratura or None
+    try:
+        return await ra.segnaposto_per_email(sessione, db_nocobase_ente(), ente_id(), contratto["rup_email"], chiave)
+    except ErroreCifratura:
+        return await ra.segnaposto_per_email(sessione, db_nocobase_ente(), ente_id(), contratto["rup_email"], None)
 
 
 @bp.post("")
@@ -321,7 +341,8 @@ async def crea():
     )
     await _colloca(sessione, bozza, dati, dati.data_atto or datetime.now(impostazioni().tz).date())
     contratto = await contratto_nocobase(sessione, dati.contratto_id) if dati.contratto_id else None
-    _precompila(bozza, modello, await _contesto(sessione, [bozza]), contratto, dati.data_atto)
+    rup = await _rup_del_contratto(sessione, modello, contratto)
+    _precompila(bozza, modello, await _contesto(sessione, [bozza]), contratto, dati.data_atto, rup)
     aggiorna_bozza(bozza, await valuta(sessione, bozza, _profilo(bozza)))
     sessione.add(bozza)
     await sessione.flush()

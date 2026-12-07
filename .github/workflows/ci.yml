@@ -61,6 +61,7 @@ jobs:
           python test_monitoraggio_api.py
           python test_riservatezza_api.py
           python test_cronologia_api.py
+          python test_rup_api.py
       - name: Test del worker
         working-directory: worker/tests
         run: |

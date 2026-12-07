@@ -141,3 +141,48 @@ class LdapAuthenticator:
             )
         finally:
             conn.unbind()
+
+    def cerca_email(self, username: str, password: str, persone: list[tuple[str, str]],
+                    tempo_massimo: float = 60.0) -> list[list[str] | None]:  # fmt: skip
+        """E-mail delle persone [(nome, cognome)] in Active Directory, in sola lettura, con le
+        credenziali di chi importa (non si salvano): per ognuna l'elenco delle e-mail trovate
+        (vuoto: nessuno), None se non cercata perché è finito il [tempo_massimo] in secondi.
+        Cerca per nome e cognome (givenName e sn), poi per nome visualizzato nei due ordini.
+        Solleva LDAPException se il server non risponde; None (tutto) se le credenziali sono
+        rifiutate: lo distingue chi chiama."""
+        import time
+
+        username = (username or "").strip()
+        if not _USERNAME.match(username) or not password:
+            raise PermissionError("Credenziali di Active Directory mancanti o non valide")
+        conn = self._bind(username, password)
+        if conn is None:
+            raise PermissionError("Credenziali di Active Directory rifiutate dal server")
+        limite = time.monotonic() + tempo_massimo
+        risultati: list[list[str] | None] = []
+        try:
+            for nome, cognome in persone:
+                if time.monotonic() > limite or not nome or not cognome:
+                    risultati.append(None)
+                    continue
+                n, c = escape_filter_chars(nome.strip()), escape_filter_chars(cognome.strip())
+                filtri = (
+                    f"(&(objectCategory=person)(objectClass=user)(givenName={n})(sn={c}))",
+                    f"(&(objectCategory=person)(objectClass=user)(|(displayName={n} {c})(displayName={c} {n})))",
+                )
+                trovate: list[str] = []
+                for filtro in filtri:
+                    conn.search(self.config.base_dn, filtro, attributes=["mail"], size_limit=5,
+                                time_limit=self.config.timeout)  # fmt: skip
+                    for voce in conn.entries:
+                        mail = _primo(voce.entry_attributes_as_dict.get("mail"))
+                        if mail and mail.lower() not in trovate:
+                            trovate.append(str(mail).lower())
+                    if trovate:
+                        break
+                risultati.append(trovate)
+        finally:
+            conn.unbind()
+        log.info("Ricerca delle e-mail dei RUP in Active Directory: %d persone, %d trovate",
+                 len(persone), sum(1 for r in risultati if r))  # fmt: skip
+        return risultati
