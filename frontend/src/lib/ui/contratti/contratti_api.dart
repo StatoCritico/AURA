@@ -58,6 +58,32 @@ class ContrattiApi {
   /// Percorso del CSV (per salvaFile); [modello]: solo le intestazioni.
   String percorsoCsvOperatori() => '$base/operatori/csv';
 
+  // --- RUP (anagrafica e importazione da Word) ---
+
+  /// {rup: [...], riservati_visibili, segnaposto}; codice fiscale e data di nascita solo con «Usa».
+  Future<Map<String, dynamic>> rup() async => await api.get('$base/rup') as Map<String, dynamic>;
+
+  /// Modifica a mano di un RUP (non l'e-mail, che usano i contratti): restituisce la riga aggiornata.
+  Future<Map<String, dynamic>> modificaRup(Object id, Map<String, dynamic> dati) async =>
+      await api.put('$base/rup/$id', dati) as Map<String, dynamic>;
+
+  /// {modello, nomi, cognomi, separatore, parole_multiple, segnaposto, ad_configurato}
+  Future<Map<String, dynamic>> impostazioniImportRup() async =>
+      await api.get('$base/rup/import/impostazioni') as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> salvaImpostazioniImportRup(Map<String, dynamic> dati) async =>
+      await api.put('$base/rup/import/impostazioni', dati) as Map<String, dynamic>;
+
+  /// Primo tempo: il .docx (non si salva) e, se ci sono, le credenziali di Active Directory (non
+  /// si salvano). {file, righe, conteggi, ad, regole, campi}
+  Future<Map<String, dynamic>> anteprimaImportRup(String nome, Uint8List bytes, Map<String, String> campi) async =>
+      await api.postMultipart('$base/rup/import/anteprima', campi: campi, campoFile: 'file', bytes: bytes, nomeFile: nome)
+          as Map<String, dynamic>;
+
+  /// Secondo tempo: scrive le righe confermate. {nuovi, aggiornati, invariati, righe}
+  Future<Map<String, dynamic>> confermaImportRup(String file, List<Map<String, dynamic>> righe) async =>
+      await api.post('$base/rup/import/conferma', {'file': file, 'righe': righe}) as Map<String, dynamic>;
+
   // --- Contratti ---
 
   /// Filtri: anno, classificazione_id, categoria (lettere, anche "I|E"), operatore_id, macro,

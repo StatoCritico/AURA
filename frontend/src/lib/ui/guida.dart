@@ -48,6 +48,7 @@ const suggerimenti = <String, String>{
   'Categorie': 'Lavori, forniture, servizi, incarichi… (lettera del codice del contratto)',
   'Contratti': 'Affidamenti, accordi quadro, contratti applicativi e servizi professionali',
   'Operatori': 'Imprese, professionisti ed enti dei contratti, con filtri per tipo',
+  'RUP': 'Anagrafica dei RUP per gli atti, con l\'importazione dall\'elenco in Word',
   'Affidamenti': 'Affidamenti diretti e gare, con gli ordini di lavoro',
   'Accordi quadro': 'Accordi quadro con i loro contratti applicativi',
   'Contratti applicativi': 'Contratti applicativi degli accordi quadro, con gli ordini di lavoro',

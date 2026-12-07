@@ -5,12 +5,14 @@ import '../permessi.dart';
 import 'contratti_api.dart';
 import 'contratti_elenco.dart';
 import 'operatori.dart';
+import 'rup.dart';
 import 'tabelle_riferimento.dart';
 
 /// Voce "Contratti" del menu (chiave `contratti`), sulle tabelle reali di NocoBase: Tipi di
 /// contratto, Codici (CCNN, di AURA), Tipi di ruolo, Classificazioni, Categorie, Contratti (con le
 /// sottovoci Affidamenti, Accordi quadro, Contratti applicativi, Servizi professionali: categorie I
-/// ed E, D87), Operatori. Contratti e operatori hanno la vista doppia Elenco/Scheda.
+/// ed E, D87), Operatori, RUP (anagrafica per gli atti, importazione da Word). Contratti, operatori
+/// e RUP hanno la vista doppia Elenco/Scheda.
 ///
 /// Collegamento nel menu (home_shell.dart, agente generale): `ContrattiPage(scheda: _scheda)`;
 /// [solaLettura] true: tutta la pagina in consultazione; altrimenti ogni scheda segue il permesso
@@ -30,6 +32,7 @@ class ContrattiPage extends StatefulWidget {
     'Categorie',
     'Contratti',
     'Operatori',
+    'RUP',
   ];
 
   @override
@@ -78,6 +81,8 @@ class _ContrattiPageState extends State<ContrattiPage> {
         ),
       )),
       (Icons.business_outlined, 'Operatori', OperatoriPage(solaLettura: ro('Operatori'))),
+      // anagrafica dei RUP per gli atti e importazione da Word (progettazione/aura_rup.md)
+      (Icons.badge, 'RUP', RupPage(solaLettura: ro('RUP'))),
     ];
     final contenuti = schedeVisibili(context, 'contratti', tutte, (c) => c.$2);
     if (contenuti.isEmpty) return const Center(child: Text('Nessuna scheda di Contratti per il tuo gruppo.'));
