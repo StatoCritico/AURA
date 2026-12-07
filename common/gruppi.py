@@ -54,6 +54,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("contratti.categorie", "Categorie", "contratti"),
     ("contratti.contratti", "Contratti", "contratti"),
     ("contratti.operatori", "Operatori", "contratti"),
+    ("contratti.rup", "RUP", "contratti"),
     ("atti", "Atti", None),
     ("atti.miei_atti", "I miei atti", "atti"),
     ("atti.fasi", "Fasi", "atti"),

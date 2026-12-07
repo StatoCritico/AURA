@@ -64,6 +64,7 @@ configMapGenerator:
       - sql/0089_avvisi_normativi.sql
       - sql/0090_temi_sorvegliati.sql
       - sql/0092_riservatezza_pseudonimi.sql
+      - sql/0093_rup_anagrafica.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

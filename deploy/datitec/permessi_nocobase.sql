@@ -60,6 +60,9 @@ GRANT INSERT, UPDATE ON nocobase.catasto    TO 'aura'@'%';
 GRANT INSERT, UPDATE ON nocobase.padiglioni TO 'aura'@'%';
 GRANT INSERT, UPDATE ON nocobase.operatori  TO 'aura'@'%';
 GRANT INSERT, UPDATE ON nocobase.contratti  TO 'aura'@'%';
+-- RUP importati da Word (08/12/2026, progettazione/aura_rup.md): nuove righe e nome, e-mail,
+-- titolo, nome per i documenti, attivo; l'anagrafica (codice fiscale, nascita, U.O.) sta in AURA
+GRANT INSERT, UPDATE ON nocobase.rup        TO 'aura'@'%';
 -- lo storico dei contratti lo scrive il trigger trg_contratti_storico_upd con i diritti di chi
 -- l'ha definito (DEFINER): ad AURA non serve INSERT su contratti_storico.
 

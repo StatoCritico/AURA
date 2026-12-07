@@ -37,6 +37,7 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0089_avvisi_normativi.sql` | AURA, monitoraggio normativo: nuovi testi degli articoli trovati da normattiva-sync (testo precedente e nuovo), avvisi a chi cita l'articolo negli atti (autore e RUP), preferenza per utente «ricevi avvisi normativi»; rieseguibile |
 | `0090_temi_sorvegliati.sql` | AURA, monitoraggio normativo: temi sorvegliati (articoli e atti collegati per URN, parole chiave), iscritti e novità classificate «materiale»/«non materiale»; nessun tema predefinito; rieseguibile |
 | `0092_riservatezza_pseudonimi.sql` | AURA: pseudonimizzazione dei testi inviati al modello esterno attivabile per ente (`riservatezza_enti.pseudonimi`, vuoto = predefinita) e modalità facoltativa; nessuna tabella nuova; rieseguibile |
+| `0093_rup_anagrafica.sql` | AURA: anagrafica dei RUP per gli atti (`rup_anagrafica`, collegata a `rup.id` senza alterare la tabella `rup`: nome e cognome, forma maschile/femminile, luogo e data di nascita e codice fiscale **cifrati**, unità operativa, origine dell'importazione da Word) e impostazioni dell'importazione per ente (`rup_impostazioni`: modello dell'e-mail); rieseguibile |
 
 **Tabelle di NocoBase.** Le tabelle autorevoli del patrimonio e dei contratti (ambiti, comuni, sedi,
 catasto, padiglioni, tipi_contratto, operatori, contratti, classificazioni, ruoli, interventi, rup…)

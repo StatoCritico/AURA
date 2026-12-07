@@ -1,0 +1,587 @@
+"""Anagrafica dei RUP: lettura unita di `rup` (tabella dell'archivio) e `rup_anagrafica` (AURA),
+anteprima e conferma dell'importazione da Word, segnaposto per gli atti
+(progettazione/aura_rup.md).
+
+- La tabella `rup` non si altera: si scrivono solo righe (nome, e-mail, titolo, nome per i
+  documenti, attivo) e solo dopo la conferma; nessun RUP si disattiva o si cancella.
+- In `rup_anagrafica` codice fiscale e data di nascita sono cifrati con CHIAVE_CIFRATURA; si
+  decifrano solo per chi ha «Usa» sulla scheda RUP e per gli atti.
+- Nessun dato di questo flusso va al modello linguistico; nei log e nell'audit solo conteggi.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Any
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import load_only
+
+from common.cifratura import cifra, decifra
+from common.contratti import rup_import as ri
+from common.contratti.modelli import RupAnagrafica, RupImpostazioni
+from common.nocobase import scrittura
+from common.nocobase.db import colonne_presenti
+from common.nocobase.modelli import Contratto, Rup
+
+# campi confrontati fra il documento e i dati presenti: (chiave, etichetta)
+CAMPI = (
+    ("titolo", "Titolo"),
+    ("nome_rup", "Nome e cognome (tabella RUP)"),
+    ("nome", "Nome"),
+    ("cognome", "Cognome"),
+    ("email", "E-mail"),
+    ("forma", "Forma del testo"),
+    ("luogo_nascita", "Luogo di nascita"),
+    ("data_nascita", "Data di nascita"),
+    ("codice_fiscale", "Codice fiscale"),
+    ("unita_operativa", "Unità operativa"),
+)
+ETICHETTE = dict(CAMPI)
+# si propongono deselezionati: cambiare l'e-mail di un RUP lo scollega dai contratti
+NON_PROPOSTI = frozenset({"email"})
+
+NUOVO, AGGIORNA, INVARIATO, DA_SISTEMARE, NON_RICONOSCIUTO = (
+    "nuovo", "aggiorna", "invariato", "da_sistemare", "non_riconosciuto")  # fmt: skip
+
+# segnaposto per i modelli di atto: chiave -> descrizione (documentati in aura_rup.md)
+SEGNAPOSTO = {
+    "rup_dichiarazione": "«Il sottoscritto Ing. Mario Rossi, nato a … il … codice fiscale …,» (al femminile se la RUP lo è)",
+    "rup_servizio": "«in servizio presso l’U.O. … individuato quale»",
+    "rup_titolo": "titolo (Ing., Arch., Dott.ssa…)",
+    "rup_nome": "nome e cognome",
+    "rup_nome_completo": "titolo, nome e cognome",
+    "rup_nome_proprio": "solo il nome",
+    "rup_cognome": "solo il cognome",
+    "rup_email": "e-mail",
+    "rup_luogo_nascita": "luogo di nascita",
+    "rup_data_nascita": "data di nascita, scritta come nel documento importato",
+    "rup_codice_fiscale": "codice fiscale",
+    "rup_unita_operativa": "unità operativa (senza «l’»)",
+    "rup_sottoscritto": "«Il sottoscritto» / «La sottoscritta»",
+    "rup_nato": "«nato» / «nata»",
+    "rup_individuato": "«individuato» / «individuata»",
+}
+
+
+# --- cifratura ---------------------------------------------------------------------------------
+
+
+def impronta_cf(cf: str, chiave: str) -> str:
+    """HMAC-SHA256 del codice fiscale: riconosce lo stesso codice senza decifrare."""
+    return hmac.new(chiave.encode(), ri.pulisci_cf(cf).encode(), hashlib.sha256).hexdigest()
+
+
+def _cifra(valore: str | None, chiave: str) -> str | None:
+    return cifra(valore, chiave) if valore else None
+
+
+def _decifra(valore: str | None, chiave: str, cosa: str) -> str | None:
+    return decifra(valore, chiave, cosa) if valore else None
+
+
+# --- lettura -----------------------------------------------------------------------------------
+
+
+def chiave_nome(testo: str | None) -> str:
+    """Nome confrontabile: senza accenti, apostrofi, maiuscole e spazi doppi."""
+    return " ".join(ri.parte_email(p) for p in (testo or "").split() if ri.parte_email(p))
+
+
+@dataclass
+class Scheda:
+    """Un RUP: riga di `rup` più la sua anagrafica (vuota se non ancora importata)."""
+
+    rup: Rup
+    anagrafica: RupAnagrafica | None
+    colonne_rup: set[str]
+
+    def titolo(self) -> str | None:
+        if "titolo" in self.colonne_rup and self.rup.titolo:
+            return self.rup.titolo
+        return self.anagrafica.titolo if self.anagrafica else None
+
+    def nome_firma(self) -> str | None:
+        return self.rup.nome_firma if "nome_firma" in self.colonne_rup else None
+
+    def dati(self, chiave: str | None, riservati: bool) -> dict[str, Any]:
+        """Vista per l'API: con [riservati] codice fiscale e data di nascita in chiaro (serve
+        la [chiave]), altrimenti solo se sono presenti."""
+        a = self.anagrafica
+        d: dict[str, Any] = {
+            "id": self.rup.id, "rup_id": self.rup.id, "nome_rup": self.rup.nome, "email": self.rup.email,
+            "attivo": self.rup.attivo, "titolo": self.titolo(), "nome_firma": self.nome_firma(),
+            "nome": a.nome if a else None, "cognome": a.cognome if a else None, "forma": a.forma if a else None,
+            "luogo_nascita": a.luogo_nascita if a else None, "unita_operativa": a.unita_operativa if a else None,
+            "articolo_uo": a.articolo_uo if a else None, "testo_seguente": a.testo_seguente if a else None,
+            "data_nascita_formato": a.data_nascita_formato if a else None,
+            "fonte_import": a.fonte_import if a else None,
+            "importato_il": a.importato_il.isoformat(timespec="minutes") if a and a.importato_il else None,
+            "codice_fiscale_presente": bool(a and a.codice_fiscale_cifrato),
+            "data_nascita_presente": bool(a and a.data_nascita_cifrata),
+            "codice_fiscale": None, "data_nascita": None, "riservati_visibili": riservati,
+        }  # fmt: skip
+        if riservati and a and chiave:
+            d["codice_fiscale"] = _decifra(a.codice_fiscale_cifrato, chiave, "Il codice fiscale")
+            d["data_nascita"] = _decifra(a.data_nascita_cifrata, chiave, "La data di nascita")
+        return d
+
+
+async def colonne_rup(dbn: AsyncSession) -> set[str]:
+    return set(await colonne_presenti(dbn, Rup))
+
+
+async def schede(db: AsyncSession, dbn: AsyncSession, ente_id: str, *, rup_id: int | None = None,
+                 email: str | None = None) -> list[Scheda]:  # fmt: skip
+    """I RUP della tabella `rup` (anche non attivi) con l'anagrafica dell'ente."""
+    colonne = await colonne_rup(dbn)
+    q = select(Rup).options(load_only(*[getattr(Rup, c) for c in colonne], raiseload=True)).order_by(Rup.nome)
+    if rup_id is not None:
+        q = q.where(Rup.id == rup_id)
+    if email is not None:
+        q = q.where(func.lower(Rup.email) == email.strip().lower())
+    righe = list((await dbn.scalars(q)).all())
+    qa = select(RupAnagrafica).where(RupAnagrafica.ente_id == ente_id)
+    if righe and (rup_id is not None or email is not None):
+        qa = qa.where(RupAnagrafica.rup_id.in_([r.id for r in righe]))
+    anagrafiche = {a.rup_id: a for a in (await db.scalars(qa)).all()}
+    return [Scheda(r, anagrafiche.get(r.id), colonne) for r in righe]
+
+
+# --- impostazioni ------------------------------------------------------------------------------
+
+
+async def regole(db: AsyncSession, ente_id: str) -> ri.RegoleEmail:
+    riga = await db.get(RupImpostazioni, ente_id)
+    return ri.RegoleEmail.da_dict(riga.impostazioni_json if riga else None)
+
+
+async def salva_regole(db: AsyncSession, ente_id: str, r: ri.RegoleEmail) -> None:
+    riga = await db.get(RupImpostazioni, ente_id)
+    valori = {"modello": r.modello, "nomi": r.nomi, "cognomi": r.cognomi, "separatore": r.separatore,
+              "parole_multiple": r.parole_multiple}  # fmt: skip
+    if riga is None:
+        db.add(RupImpostazioni(ente_id=ente_id, impostazioni_json=valori))
+    else:
+        riga.impostazioni_json = valori
+
+
+# --- anteprima ---------------------------------------------------------------------------------
+
+
+def _valori_attuali(s: Scheda, chiave: str) -> dict[str, Any]:
+    d = s.dati(chiave, riservati=True)
+    return {"titolo": d["titolo"], "nome_rup": d["nome_rup"], "nome": d["nome"], "cognome": d["cognome"],
+            "email": d["email"], "forma": d["forma"], "luogo_nascita": d["luogo_nascita"],
+            "data_nascita": d["data_nascita"], "codice_fiscale": d["codice_fiscale"],
+            "unita_operativa": d["unita_operativa"]}  # fmt: skip
+
+
+def _uguali(campo: str, a: Any, b: Any) -> bool:
+    if a in (None, "") and b in (None, ""):
+        return True
+    if campo == "email":
+        return (a or "").strip().lower() == (b or "").strip().lower()
+    if campo == "codice_fiscale":
+        return ri.pulisci_cf(a) == ri.pulisci_cf(b)
+    return " ".join(str(a or "").split()) == " ".join(str(b or "").split())
+
+
+def differenze(attuali: dict[str, Any], nuovi: dict[str, Any]) -> list[dict[str, Any]]:
+    """Campo per campo, solo dove il documento ha un valore diverso da quello presente."""
+    out = []
+    for campo, etichetta in CAMPI:
+        nuovo = nuovi.get(campo)
+        if nuovo in (None, ""):
+            continue  # un dato assente dal documento non cancella quello presente
+        if not _uguali(campo, attuali.get(campo), nuovo):
+            out.append({"campo": campo, "etichetta": etichetta, "attuale": attuali.get(campo), "nuovo": nuovo,
+                        "proposta": campo not in NON_PROPOSTI})  # fmt: skip
+    return out
+
+
+def _trova(c: ri.Candidato, esistenti: list[Scheda], chiave: str | None) -> tuple[Scheda | None, str | None, list[str]]:
+    """RUP già presente: stesso codice fiscale, altrimenti stesso nome (in un solo RUP)."""
+    avvisi: list[str] = []
+    if c.codice_fiscale and chiave and not ri.problema_cf(c.codice_fiscale):
+        impronta = impronta_cf(c.codice_fiscale, chiave)
+        for s in esistenti:
+            if s.anagrafica and s.anagrafica.codice_fiscale_impronta == impronta:
+                return s, "codice_fiscale", avvisi
+    if c.nome and c.cognome:
+        cercati = {chiave_nome(f"{c.nome} {c.cognome}"), chiave_nome(f"{c.cognome} {c.nome}")}
+        stessi = [s for s in esistenti if chiave_nome(s.rup.nome) in cercati
+                  or (s.anagrafica and chiave_nome(f"{s.anagrafica.nome} {s.anagrafica.cognome}") in cercati)]  # fmt: skip
+        if len(stessi) == 1:
+            return stessi[0], "nome", avvisi
+        if len(stessi) > 1:
+            avvisi.append(f"{len(stessi)} RUP con lo stesso nome nella tabella (id {', '.join(str(s.rup.id) for s in stessi)}): "
+                          "non ne scelgo uno")
+    return None, None, avvisi
+
+
+def _per_email(email: str | None, esistenti: list[Scheda]) -> Scheda | None:
+    if not email:
+        return None
+    return next((s for s in esistenti if (s.rup.email or "").strip().lower() == email.strip().lower()), None)
+
+
+def proponi_email(c: ri.Candidato, r: ri.RegoleEmail, ad: list[str] | None, ad_consultato: bool,
+                  esistente: Scheda | None) -> dict[str, Any]:  # fmt: skip
+    """E-mail proposta e da dove viene: il modello, poi Active Directory che la conferma o la
+    corregge, poi il RUP già presente (che la tiene: i contratti la usano)."""
+    modello = ri.email_da_modello(c.nome, c.cognome, r)
+    ad = ad or []
+    e: dict[str, Any] = {"modello": modello, "ad": ad, "ad_consultato": ad_consultato and ad is not None,
+                         "proposta": None, "provenienza": None, "stato": "mancante", "avvisi": []}  # fmt: skip
+    if esistente is not None and esistente.rup.email:
+        e.update(proposta=esistente.rup.email, provenienza="esistente", stato="esistente")
+        if len(ad) == 1 and ad[0] != esistente.rup.email.lower():
+            e["avvisi"].append(f"in Active Directory l'e-mail è {ad[0]}: quella del RUP presente resta, "
+                               "salvo scelta diversa (cambiarla lo scollega dai contratti)")
+            e["alternativa"] = ad[0]
+        elif ad and esistente.rup.email.lower() in ad:
+            e["stato"] = "confermata_ad"
+        return e
+    if len(ad) == 1:
+        stato = "confermata_ad" if modello == ad[0] else ("corretta_ad" if modello else "da_ad")
+        e.update(proposta=ad[0], provenienza="ad", stato=stato)
+        if stato == "corretta_ad":
+            e["avvisi"].append(f"il modello dava {modello}, Active Directory dice {ad[0]}")
+        return e
+    if len(ad) > 1:
+        if modello and modello in ad:
+            e.update(proposta=modello, provenienza="ad", stato="confermata_ad")
+        else:
+            e.update(proposta=modello, provenienza="modello" if modello else None, stato="ad_ambigua")
+            e["avvisi"].append(f"Active Directory ha più persone con questo nome ({', '.join(ad)}): scegliere l'e-mail")
+        return e
+    if modello:
+        e.update(proposta=modello, provenienza="modello", stato="non_trovata_ad" if e["ad_consultato"] else "solo_modello")
+        if e["ad_consultato"]:
+            e["avvisi"].append("persona non trovata in Active Directory: e-mail solo dal modello, da verificare")
+        return e
+    if not r.modello:
+        e["avvisi"].append("nessun modello dell'e-mail: scriverla a mano o impostare il modello")
+    return e
+
+
+def anteprima(candidati: list[ri.Candidato], esistenti: list[Scheda], r: ri.RegoleEmail, chiave: str | None,
+              ad: list[list[str] | None] | None = None, ad_consultato: bool = False) -> list[dict[str, Any]]:  # fmt: skip
+    """Le righe dell'anteprima con l'azione proposta: nuovo, aggiorna (con le differenze),
+    invariato, da sistemare, non riconosciuto. Non scrive nulla."""
+    righe = []
+    for i, c in enumerate(candidati):
+        riga = c.out()
+        riga["avvisi"] = [{"livello": a.livello, "testo": a.testo} for a in c.avvisi]
+        if c.stato == ri.NON_RICONOSCIUTO:
+            righe.append({**riga, "azione": NON_RICONOSCIUTO, "dati": None, "email": None, "rup_id": None,
+                          "rup_esistente": None, "corrispondenza": None, "differenze": [], "testi": None,
+                          "selezionata": False})  # fmt: skip
+            continue
+        esistente, come, avvisi_trova = _trova(c, esistenti, chiave)
+        risultato_ad = ad[i] if ad is not None and i < len(ad) else None
+        email = proponi_email(c, r, risultato_ad, ad_consultato, esistente)
+        if esistente is None:
+            esistente = _per_email(email["proposta"], esistenti)
+            if esistente is not None:
+                come = "email"
+                email = proponi_email(c, r, risultato_ad, ad_consultato, esistente)
+        for a in avvisi_trova:
+            riga["avvisi"].append({"livello": ri.ATTENZIONE, "testo": a})
+        for a in email.pop("avvisi"):
+            riga["avvisi"].append({"livello": ri.ATTENZIONE, "testo": a})
+        dati = {
+            "titolo": c.titolo, "nome": c.nome, "cognome": c.cognome, "forma": c.forma,
+            "luogo_nascita": c.luogo_nascita, "data_nascita": riga["data_nascita"],
+            "data_nascita_formato": c.data_nascita_formato, "codice_fiscale": c.codice_fiscale,
+            "unita_operativa": c.unita_operativa, "articolo_uo": c.articolo_uo, "testo_seguente": c.testo_seguente,
+            "email": email["proposta"],
+        }  # fmt: skip
+        diff: list[dict[str, Any]] = []
+        if esistente is not None and chiave:
+            nuovi = {**dati, "nome_rup": c.nome_completo or None}
+            if email["provenienza"] == "esistente":
+                nuovi["email"] = email.get("alternativa")
+            diff = differenze(_valori_attuali(esistente, chiave), nuovi)
+        errori = [a for a in riga["avvisi"] if a["livello"] == ri.ERRORE]
+        if errori or not ri.email_valida(dati["email"]) or not c.nome or not c.cognome:
+            azione = DA_SISTEMARE
+            if not ri.email_valida(dati["email"]):
+                riga["avvisi"].append({"livello": ri.ERRORE, "testo": "e-mail mancante o non valida"})
+        elif esistente is None:
+            azione = NUOVO
+        else:
+            azione = AGGIORNA if diff else INVARIATO
+        riga.update(
+            azione=azione, dati=dati, email=email, rup_id=esistente.rup.id if esistente else None,
+            rup_esistente={"id": esistente.rup.id, "nome": esistente.rup.nome, "email": esistente.rup.email}
+            if esistente else None,
+            corrispondenza=come, differenze=diff, testi=ri.testi_atto({**dati, "data_nascita": c.data_nascita}),
+            selezionata=azione in (NUOVO, AGGIORNA),
+        )  # fmt: skip
+        righe.append(riga)
+    return righe
+
+
+# --- conferma ----------------------------------------------------------------------------------
+
+
+class ErroreRighe(ValueError):
+    """Righe da sistemare prima di scrivere: [(indice, motivo)]."""
+
+    def __init__(self, errori: list[tuple[int, str]]):
+        super().__init__("; ".join(f"riga {i}: {m}" for i, m in errori))
+        self.errori = errori
+
+
+_LIMITI = {"titolo": 20, "nome": 100, "cognome": 150, "luogo_nascita": 150, "unita_operativa": 255,
+           "email": 255, "testo_seguente": 500}  # fmt: skip
+
+
+def _pulito(dati: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for k in ("titolo", "nome", "cognome", "forma", "luogo_nascita", "data_nascita", "data_nascita_formato",
+              "codice_fiscale", "unita_operativa", "articolo_uo", "testo_seguente", "email"):  # fmt: skip
+        v = dati.get(k)
+        if isinstance(v, str):
+            v = " ".join(v.split()) if k not in ("articolo_uo",) else v
+            v = v or None
+        out[k] = v
+    if out["email"]:
+        out["email"] = out["email"].lower()
+    if out["codice_fiscale"]:
+        out["codice_fiscale"] = ri.pulisci_cf(out["codice_fiscale"])
+    return out
+
+
+def valida(dati: dict[str, Any], nuovo: bool) -> tuple[dict[str, Any], list[str]]:
+    """Controlli prima di scrivere (gli stessi dell'anteprima, sui valori corretti a mano)."""
+    d = _pulito(dati)
+    motivi = []
+    if nuovo and (not d["nome"] or not d["cognome"]):
+        motivi.append("mancano nome o cognome")
+    if nuovo and not ri.email_valida(d["email"]):
+        motivi.append("e-mail mancante o non valida")
+    elif d["email"] and not ri.email_valida(d["email"]):
+        motivi.append("e-mail non valida")
+    if d["codice_fiscale"] and ri.problema_cf(d["codice_fiscale"]):
+        motivi.append(ri.problema_cf(d["codice_fiscale"]))  # type: ignore[arg-type]
+    if d["forma"] not in (None, ri.MASCHILE, ri.FEMMINILE):
+        motivi.append("forma del testo: maschile o femminile")
+    if d["data_nascita"]:
+        try:
+            d["data_nascita"] = date.fromisoformat(str(d["data_nascita"]))
+        except ValueError:
+            motivi.append("data di nascita non valida")
+    if d["data_nascita_formato"] and not ri.formato_valido(d["data_nascita_formato"]):
+        d["data_nascita_formato"] = ri.NUMERICO
+    if d["articolo_uo"] is not None and len(d["articolo_uo"]) > 10:
+        motivi.append("articolo dell'unità operativa troppo lungo")
+    for k, n in _LIMITI.items():
+        if d.get(k) and len(d[k]) > n:
+            motivi.append(f"{ETICHETTE.get(k, k).lower()}: al massimo {n} caratteri")
+    return d, motivi
+
+
+def _composto(titolo: str | None, nome: str | None) -> str | None:
+    return " ".join(x for x in (titolo, nome) if x) or None
+
+
+def _scrivi_anagrafica(a: RupAnagrafica, d: dict[str, Any], campi: set[str], chiave: str) -> None:
+    for k in ("nome", "cognome", "titolo", "forma", "luogo_nascita"):
+        if k in campi:
+            setattr(a, k, d[k])
+    if "data_nascita" in campi:
+        a.data_nascita_cifrata = _cifra(d["data_nascita"].isoformat() if d["data_nascita"] else None, chiave)
+        a.data_nascita_formato = d["data_nascita_formato"] or (ri.NUMERICO if d["data_nascita"] else None)
+    if "codice_fiscale" in campi:
+        a.codice_fiscale_cifrato = _cifra(d["codice_fiscale"], chiave)
+        a.codice_fiscale_impronta = impronta_cf(d["codice_fiscale"], chiave) if d["codice_fiscale"] else None
+    if "unita_operativa" in campi:
+        a.unita_operativa = d["unita_operativa"]
+        a.articolo_uo = d["articolo_uo"]
+        a.testo_seguente = d["testo_seguente"]
+
+
+async def _contratti_con_email(dbn: AsyncSession, email: str) -> int:
+    q = select(func.count(Contratto.id)).where(func.lower(Contratto.rup_email) == email.lower())
+    return int(await dbn.scalar(q) or 0)
+
+
+async def conferma(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: str, utente: str,
+                   righe: list[dict[str, Any]], fonte: str | None) -> dict[str, Any]:  # fmt: skip
+    """Scrive le righe confermate: [{indice, rup_id (None = nuovo), dati, campi (per un RUP
+    esistente: i soli campi da aggiornare)}]. Tutto o niente: se una riga non va, ErroreRighe e
+    nessuna scrittura. Non fa commit (lo fa chi chiama, sulle due sessioni)."""
+    esistenti = {s.rup.id: s for s in await schede(db, dbn, ente_id)}
+    email_presenti = {(s.rup.email or "").lower(): s.rup.id for s in esistenti.values() if s.rup.email}
+    impronte = {s.anagrafica.codice_fiscale_impronta: s.rup.id for s in esistenti.values()
+                if s.anagrafica and s.anagrafica.codice_fiscale_impronta}  # fmt: skip
+    errori: list[tuple[int, str]] = []
+    piano: list[tuple[int, int | None, dict[str, Any], set[str]]] = []
+    email_nuove: dict[str, int] = {}
+    validi = {k for k, _ in CAMPI}
+    for n, riga in enumerate(righe, 1):
+        indice = int(riga.get("indice") or n)
+        rup_id = riga.get("rup_id")
+        nuovo = rup_id in (None, "", 0)
+        d, motivi = valida(riga.get("dati") or {}, nuovo)
+        campi = validi if nuovo else set(riga.get("campi") or []) & validi
+        if not nuovo:
+            try:
+                rup_id = int(rup_id)
+            except (TypeError, ValueError):
+                motivi.append("RUP esistente non valido")
+                rup_id = None
+            if rup_id is not None and rup_id not in esistenti:
+                motivi.append("il RUP da aggiornare non c'è più nella tabella")
+        if not nuovo and not motivi:
+            # un aggiornamento controlla solo i campi scelti
+            motivi = [m for m in motivi]
+            if "email" in campi and not ri.email_valida(d["email"]):
+                motivi.append("e-mail non valida")
+            if {"nome_rup", "nome", "cognome"} & campi and not (d["nome"] and d["cognome"]):
+                motivi.append("mancano nome o cognome")
+        if d["email"] and (nuovo or "email" in campi):
+            altro = email_presenti.get(d["email"])
+            if altro is not None and altro != rup_id:
+                motivi.append(f"l'e-mail è già di un altro RUP (id {altro})")
+            if d["email"] in email_nuove:
+                motivi.append(f"stessa e-mail della riga {email_nuove[d['email']]}")
+            email_nuove[d["email"]] = indice
+        if d["codice_fiscale"] and (nuovo or "codice_fiscale" in campi):
+            altro = impronte.get(impronta_cf(d["codice_fiscale"], chiave))
+            if altro is not None and altro != rup_id:
+                motivi.append(f"il codice fiscale è già di un altro RUP (id {altro})")
+        if not nuovo and "email" in campi and not motivi:
+            vecchia = esistenti[rup_id].rup.email
+            if vecchia and vecchia.lower() != (d["email"] or "") and await _contratti_con_email(dbn, vecchia):
+                motivi.append("l'e-mail attuale è usata da contratti: cambiarla li scollegherebbe dal RUP")
+        if motivi:
+            errori.append((indice, "; ".join(motivi)))
+        else:
+            piano.append((indice, rup_id if not nuovo else None, d, campi))
+    if errori:
+        raise ErroreRighe(errori)
+
+    adesso = datetime.now().replace(microsecond=0)
+    colonne = await colonne_rup(dbn)
+    esito: dict[str, Any] = {"nuovi": 0, "aggiornati": 0, "invariati": 0, "righe": []}
+    for indice, rup_id, d, campi in piano:
+        nome_rup = " ".join(x for x in (d["nome"], d["cognome"]) if x) or None
+        if rup_id is None:
+            valori = {"nome": nome_rup, "email": d["email"], "attivo": True, "titolo": d["titolo"],
+                      "nome_firma": _composto(d["titolo"], nome_rup), "createdAt": adesso, "updatedAt": adesso}  # fmt: skip
+            rup_id = await scrittura.inserisci(dbn, Rup, utente, valori)
+            a = RupAnagrafica(ente_id=ente_id, rup_id=rup_id)
+            db.add(a)
+            _scrivi_anagrafica(a, d, set(validi), chiave)
+            a.email, a.fonte_import, a.importato_il = d["email"], fonte, adesso
+            esito["nuovi"] += 1
+            esito["righe"].append({"indice": indice, "rup_id": rup_id, "azione": NUOVO, "campi": sorted(validi)})
+            continue
+        s = esistenti[rup_id]
+        if not campi:
+            esito["invariati"] += 1
+            esito["righe"].append({"indice": indice, "rup_id": rup_id, "azione": INVARIATO, "campi": []})
+            continue
+        aggiorna: dict[str, Any] = {}
+        if "nome_rup" in campi and nome_rup:
+            aggiorna["nome"] = nome_rup
+        if "email" in campi and d["email"]:
+            aggiorna["email"] = d["email"]
+        if "titolo" in campi:
+            aggiorna["titolo"] = d["titolo"]
+        if ("nome_rup" in campi or "titolo" in campi) and "nome_firma" in colonne:
+            # il nome per i documenti segue titolo e nome, se era vuoto o quello composto di prima
+            prima = _composto(s.titolo(), s.rup.nome)
+            if not s.nome_firma() or s.nome_firma() == prima:
+                aggiorna["nome_firma"] = _composto(aggiorna.get("titolo", s.titolo()), aggiorna.get("nome", s.rup.nome))
+        if aggiorna:
+            if "updatedAt" in colonne:
+                aggiorna["updatedAt"] = adesso
+            await scrittura.aggiorna_campi(dbn, Rup, rup_id, utente, aggiorna)
+        a = s.anagrafica
+        if a is None:
+            a = RupAnagrafica(ente_id=ente_id, rup_id=rup_id)
+            db.add(a)
+        _scrivi_anagrafica(a, d, campi, chiave)
+        a.email = aggiorna.get("email", s.rup.email)
+        a.fonte_import, a.importato_il = fonte, adesso
+        esito["aggiornati"] += 1
+        esito["righe"].append({"indice": indice, "rup_id": rup_id, "azione": AGGIORNA, "campi": sorted(campi)})
+    return esito
+
+
+# --- modifica di una scheda --------------------------------------------------------------------
+
+
+async def modifica(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: str, utente: str, rup_id: int,
+                   dati: dict[str, Any]) -> None:  # fmt: skip
+    """Modifica a mano di un RUP (scheda RUP): gli stessi controlli dell'importazione. L'e-mail non
+    si cambia qui (la usano i contratti)."""
+    campi = set(dati) & ({k for k, _ in CAMPI} - {"email", "nome_rup"} | {"attivo"})
+    if not campi:
+        return
+    s = (await schede(db, dbn, ente_id, rup_id=rup_id) or [None])[0]
+    if s is None:
+        raise ErroreRighe([(1, "RUP non trovato")])
+    attuali = _valori_attuali(s, chiave)
+    base = {**attuali, "data_nascita_formato": s.anagrafica.data_nascita_formato if s.anagrafica else None,
+            "articolo_uo": s.anagrafica.articolo_uo if s.anagrafica else None,
+            "testo_seguente": s.anagrafica.testo_seguente if s.anagrafica else None}  # fmt: skip
+    d, motivi = valida({**base, **dati}, nuovo=False)
+    if {"nome", "cognome"} & campi and not (d["nome"] and d["cognome"]):
+        motivi.append("mancano nome o cognome")
+    if motivi:
+        raise ErroreRighe([(1, "; ".join(motivi))])
+    if "attivo" in campi:
+        await scrittura.aggiorna_campi(dbn, Rup, rup_id, utente, {"attivo": bool(dati["attivo"])})
+        campi.discard("attivo")
+    if "titolo" in campi:
+        await scrittura.aggiorna_campi(dbn, Rup, rup_id, utente, {"titolo": d["titolo"]})
+    if not campi:
+        return
+    a = s.anagrafica
+    if a is None:
+        a = RupAnagrafica(ente_id=ente_id, rup_id=rup_id, email=s.rup.email)
+        db.add(a)
+    _scrivi_anagrafica(a, d, campi, chiave)
+
+
+# --- atti --------------------------------------------------------------------------------------
+
+
+def segnaposto(d: dict[str, Any]) -> dict[str, str]:
+    """I segnaposto [SEGNAPOSTO] dai dati di una scheda (Scheda.dati con i riservati); i valori
+    mancanti sono stringhe vuote."""
+    nome = " ".join(x for x in (d.get("nome"), d.get("cognome")) if x) or d.get("nome_rup") or ""
+    nascita = date.fromisoformat(d["data_nascita"]) if d.get("data_nascita") else None
+    f = ri.forme_testo(d.get("forma"))
+    testi = ri.testi_atto({**d, "nome_completo": nome, "data_nascita": nascita})
+    return {
+        "rup_dichiarazione": testi["dichiarazione"], "rup_servizio": testi["servizio"],
+        "rup_titolo": d.get("titolo") or "", "rup_nome": nome, "rup_nome_completo": _composto(d.get("titolo"), nome) or "",
+        "rup_nome_proprio": d.get("nome") or "", "rup_cognome": d.get("cognome") or "", "rup_email": d.get("email") or "",
+        "rup_luogo_nascita": d.get("luogo_nascita") or "",
+        "rup_data_nascita": ri.scrivi_data(nascita, d.get("data_nascita_formato")),
+        "rup_codice_fiscale": d.get("codice_fiscale") or "", "rup_unita_operativa": d.get("unita_operativa") or "",
+        "rup_sottoscritto": f["sottoscritto"], "rup_nato": f["nato"], "rup_individuato": f["individuato"],
+    }  # fmt: skip
+
+
+async def segnaposto_per_email(db: AsyncSession, dbn: AsyncSession | None, ente_id: str, email: str | None,
+                               chiave: str | None) -> dict[str, str] | None:  # fmt: skip
+    """I segnaposto del RUP con questa e-mail (None se non c'è); senza chiave di cifratura,
+    codice fiscale e data di nascita restano vuoti."""
+    if dbn is None or not email:
+        return None
+    trovate = await schede(db, dbn, ente_id, email=email)
+    if not trovate:
+        return None
+    return segnaposto(trovate[0].dati(chiave, riservati=bool(chiave)))

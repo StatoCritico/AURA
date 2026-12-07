@@ -17,7 +17,7 @@ from common import gruppi as G
 
 
 # schede aggiunte dopo la migrazione 0080 (righe della matrice create da assicura_gruppi)
-SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatezza"}
+SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatezza", "contratti.rup"}
 
 
 class VociMenu(unittest.TestCase):

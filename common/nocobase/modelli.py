@@ -315,7 +315,10 @@ class Operatore(_Sistema, BaseNocobase):
 class Rup(BaseNocobase):
     """Tabella `rup` creata da NocoBase (D82, 24/10/2026): RUP con e-mail aziendale. Colonne di
     sistema di NocoBase (createdAt...) e titolo/nome_firma (titolo_rup_2026-10-28.sql) facoltative.
-    Collazione utf8mb4_0900_ai_ci (le tabelle dello schema sono utf8mb4_unicode_ci)."""
+    Collazione utf8mb4_0900_ai_ci (le tabelle dello schema sono utf8mb4_unicode_ci).
+    La struttura non si altera: l'anagrafica per gli atti (nome e cognome separati, nascita,
+    codice fiscale cifrato, unità operativa) sta in `rup_anagrafica` del database di AURA
+    (common/contratti/modelli.py, RupAnagrafica, migrazione 0093)."""
 
     __tablename__ = "rup"
 
@@ -594,7 +597,8 @@ MODELLI: dict[str, type[BaseNocobase]] = {
 # tabelle che AURA modifica (permessi INSERT/UPDATE dell'utente MySQL `aura`)
 # (tipi_contratto, classificazioni, ruoli, interventi, rup, codici_appalti: sola lettura, li gestiscono NocoBase e
 # le copie notturne di Bitrix24)
-TABELLE_SCRITTE = ("ambiti", "comuni", "sedi", "catasto", "padiglioni", "operatori", "contratti")
+# rup dal 08/12/2026: righe dei RUP importati da Word (progettazione/aura_rup.md), mai la struttura
+TABELLE_SCRITTE = ("ambiti", "comuni", "sedi", "catasto", "padiglioni", "operatori", "contratti", "rup")
 
 
 def facoltativa(colonna) -> str | None:
