@@ -68,11 +68,11 @@ PARAGRAFI = [
     ["La sottoscritta ", "Dott.ssa Giulia Bianchi, nata a Ravenna il 1° gennaio 1980 C.F. ", CF_BIANCHI,
      ", in servizio presso l'U.O. Progettazione individuata quale RUP"],
     # 3: doppio nome e cognome con particella, distinti con il codice fiscale; a capo manuali
-    f"La sottoscritta Arch. Maria Grazia De Luca,\nnata a Cesena il 10 agosto 1975 codice fiscale {CF_DE_LUCA},\n"
-    "in servizio presso l’U.O. Tecnica Ravenna individuata quale",
+    (f"La sottoscritta Arch. Maria Grazia De Luca,\nnata a Cesena il 10 agosto 1975 codice fiscale {CF_DE_LUCA},\n"
+     "in servizio presso l’U.O. Tecnica Ravenna individuata quale"),
     # 4: codice fiscale con il carattere di controllo sbagliato, «Per. Ind.»
-    f"Il sottoscritto Per. Ind. Paolo Verdi nato a Rimini il 3/4/1965 codice fiscale {CF_SBAGLIATO} "
-    "in servizio presso l'U.O. Impianti individuato quale",
+    (f"Il sottoscritto Per. Ind. Paolo Verdi nato a Rimini il 3/4/1965 codice fiscale {CF_SBAGLIATO} "
+     "in servizio presso l'U.O. Impianti individuato quale"),
     # 5: malformato
     "Il sottoscritto, vedi elenco allegato",
 ]
@@ -253,7 +253,7 @@ class TestiAtto(unittest.TestCase):
     def test_date(self):
         self.assertEqual(ri.scrivi_data(date(1970, 3, 1), "g.m.aa"), "1.3.70")
         self.assertEqual(ri.scrivi_data(date(1970, 3, 5), ri.ESTESO_ORDINALE), "5 marzo 1970")
-        m, d, formato, avvisi = ri.cerca_data("il 5 sett. 1970", date(2026, 1, 1))
+        _m, d, formato, avvisi = ri.cerca_data("il 5 sett. 1970", date(2026, 1, 1))
         self.assertEqual((d, formato), (date(1970, 9, 5), ri.ESTESO))
         self.assertTrue(avvisi)
 

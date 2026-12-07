@@ -14,13 +14,20 @@ import logging
 import sys
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 RADICE = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(RADICE), str(RADICE / "api" / "src"), str(RADICE / "api" / "tests")]
 
-from test_contratti_api import ENTE, PASSWORD, P, _Base  # noqa: E402
+from test_contratti_api import ENTE, PASSWORD, P, _Base
 
-from common.tests.test_rup_import import CF_BIANCHI, CF_DE_LUCA, CF_ROSSI, CF_SBAGLIATO, docx  # noqa: E402
+from common.tests.test_rup_import import (
+    CF_BIANCHI,
+    CF_DE_LUCA,
+    CF_ROSSI,
+    CF_SBAGLIATO,
+    docx,
+)
 
 # Paolo Bianco è già nella tabella rup del campione (id 1, RUP dei contratti); persone inventate
 CF_BIANCO = __import__("common.tests.test_rup_import", fromlist=["cf"]).cf("BNCPLA72B10C573")
@@ -30,15 +37,15 @@ PARAGRAFI = [
     "Il sottoscritto Ing. Mario Rossi,",
     f"nato a Forlì (FC) il 01/03/1970 codice fiscale {CF_ROSSI},",
     "in servizio presso l’U.O. Attività tecniche Forlì-Cesena individuato quale",
-    f"La sottoscritta Dott.ssa Giulia Bianchi, nata a Ravenna il 1° gennaio 1980 codice fiscale {CF_BIANCHI}, "
-    "in servizio presso l’U.O. Progettazione individuata quale",
-    f"La sottoscritta Arch. Maria Grazia De Luca, nata a Cesena il 10 agosto 1975 codice fiscale {CF_DE_LUCA}, "
-    "in servizio presso l’U.O. Tecnica individuata quale",
+    (f"La sottoscritta Dott.ssa Giulia Bianchi, nata a Ravenna il 1° gennaio 1980 codice fiscale {CF_BIANCHI}, "
+     "in servizio presso l’U.O. Progettazione individuata quale"),
+    (f"La sottoscritta Arch. Maria Grazia De Luca, nata a Cesena il 10 agosto 1975 codice fiscale {CF_DE_LUCA}, "
+     "in servizio presso l’U.O. Tecnica individuata quale"),
     # già presente (stesso nome): si aggiorna, l'e-mail resta quella usata dai contratti
-    f"Il sottoscritto Arch. Paolo Bianco, nato a Cesena il 10/02/1972 codice fiscale {CF_BIANCO}, "
-    "in servizio presso l’U.O. Attività tecniche Forlì-Cesena individuato quale",
-    f"Il sottoscritto Geom. Paolo Verdi, nato a Rimini il 03/04/1965 codice fiscale {CF_SBAGLIATO}, "
-    "in servizio presso l’U.O. Impianti individuato quale",
+    (f"Il sottoscritto Arch. Paolo Bianco, nato a Cesena il 10/02/1972 codice fiscale {CF_BIANCO}, "
+     "in servizio presso l’U.O. Attività tecniche Forlì-Cesena individuato quale"),
+    (f"Il sottoscritto Geom. Paolo Verdi, nato a Rimini il 03/04/1965 codice fiscale {CF_SBAGLIATO}, "
+     "in servizio presso l’U.O. Impianti individuato quale"),
     "Il sottoscritto, vedi elenco allegato",
 ]
 DATI_PERSONALI = (CF_ROSSI, CF_BIANCHI, CF_DE_LUCA, CF_BIANCO, "1970-03-01", "Forlì (FC)")
@@ -48,7 +55,7 @@ class AdFinto:
     """Active Directory finto: Giulia Bianchi ha un'e-mail diversa dal modello, Maria Grazia De Luca
     non c'è, gli altri come il modello."""
 
-    chiamate: list = []
+    chiamate: ClassVar[list] = []
 
     def __init__(self, config):
         self.config = config
@@ -85,10 +92,11 @@ class RupApi(_Base):
     async def _prepara(cls):
         """Utente «lettore» con «Mostra» su Contratti."""
         from auth import password as pw
-        from common import gruppi as G
-        from common.models import Ente, GruppoVoce, Ruolo, User
         from sqlalchemy import select
         from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+
+        from common import gruppi as G
+        from common.models import Ente, GruppoVoce, Ruolo, User
 
         motore = create_async_engine(cls.url)
         async with AsyncSession(motore) as db:

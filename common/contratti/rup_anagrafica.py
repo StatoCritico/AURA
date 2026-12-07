@@ -414,7 +414,7 @@ async def _contratti_con_email(dbn: AsyncSession, email: str) -> int:
 
 
 async def conferma(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: str, utente: str,
-                   righe: list[dict[str, Any]], fonte: str | None) -> dict[str, Any]:  # fmt: skip
+                   righe: list[dict[str, Any]], fonte: str | None, adesso: datetime | None = None) -> dict[str, Any]:  # fmt: skip
     """Scrive le righe confermate: [{indice, rup_id (None = nuovo), dati, campi (per un RUP
     esistente: i soli campi da aggiornare)}]. Tutto o niente: se una riga non va, ErroreRighe e
     nessuna scrittura. Non fa commit (lo fa chi chiama, sulle due sessioni)."""
@@ -442,7 +442,6 @@ async def conferma(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: st
                 motivi.append("il RUP da aggiornare non c'è più nella tabella")
         if not nuovo and not motivi:
             # un aggiornamento controlla solo i campi scelti
-            motivi = [m for m in motivi]
             if "email" in campi and not ri.email_valida(d["email"]):
                 motivi.append("e-mail non valida")
             if {"nome_rup", "nome", "cognome"} & campi and not (d["nome"] and d["cognome"]):
@@ -469,7 +468,7 @@ async def conferma(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: st
     if errori:
         raise ErroreRighe(errori)
 
-    adesso = datetime.now().replace(microsecond=0)
+    adesso = (adesso or datetime.now()).replace(microsecond=0, tzinfo=None)  # noqa: DTZ005 (ora locale del server)
     colonne = await colonne_rup(dbn)
     esito: dict[str, Any] = {"nuovi": 0, "aggiornati": 0, "invariati": 0, "righe": []}
     for indice, rup_id, d, campi in piano:

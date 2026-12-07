@@ -170,7 +170,7 @@ def _mese(parola: str) -> int:
 
 def cerca_data(testo: str, oggi: date | None = None) -> tuple[re.Match, date | None, str, list[str]] | None:
     """La prima data del testo: (corrispondenza, data o None se impossibile, formato, avvisi)."""
-    oggi = oggi or date.today()
+    oggi = oggi or date.today()  # noqa: DTZ011 (solo per l'anno a due cifre)
     trovate = [m for m in (RE_DATA_NUMERICA.search(testo), RE_DATA_ESTESA.search(testo)) if m]
     if not trovate:
         return None
@@ -715,8 +715,7 @@ def testi_atto(d: dict[str, Any]) -> dict[str, str]:
             riga1 += f" il {scrivi_data(d['data_nascita'], d.get('data_nascita_formato'))}"
     if d.get("codice_fiscale"):
         riga1 += f" codice fiscale {d['codice_fiscale']}"
-    if riga1.endswith(","):
-        riga1 = riga1[:-1]
+    riga1 = riga1.removesuffix(",")
     riga1 += ","
     articolo = d.get("articolo_uo") if d.get("articolo_uo") is not None else "l’"
     riga2 = f"in servizio presso {articolo}{d['unita_operativa']} " if d.get("unita_operativa") else ""

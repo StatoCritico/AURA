@@ -1040,6 +1040,14 @@ async def _rup_atto(email: str, vista: dict) -> dict:
 # --- RUP: anagrafica e importazione da Word (progettazione/aura_rup.md) -----------------------
 
 
+def _adesso():
+    from datetime import datetime
+
+    from deps import impostazioni
+
+    return datetime.now(impostazioni().tz)
+
+
 def impostazioni_cifratura() -> str | None:
     from deps import risorse
 
@@ -1134,7 +1142,11 @@ async def modifica_rup(rup_id: int):
     audit(db(), utente(), "contratti.rup", str(rup_id), "MODIFICA", {"campi": sorted(dati)})
     await _salva(s, db())
     trovate = await ra.schede(db(), _nb(), ente_id(), rup_id=rup_id)
-    return trovate[0].dati(impostazioni_cifratura(), True) if trovate else nessun_contenuto()
+    if not trovate:
+        return nessun_contenuto()
+    riga = trovate[0].dati(impostazioni_cifratura(), True)
+    testi = ra.segnaposto(riga)
+    return {**riga, "dichiarazione": testi["rup_dichiarazione"], "servizio": testi["rup_servizio"]}
 
 
 class RegoleEmailIn(BaseModel):
@@ -1274,7 +1286,7 @@ async def conferma_import_rup():
     s = _nb()
     try:
         esito = await ra.conferma(db(), s, ente_id(), chiave, _chi(), [r.model_dump() for r in dati.righe],
-                                  dati.file or None)  # fmt: skip
+                                  dati.file or None, _adesso())  # fmt: skip
     except ra.ErroreRighe as e:
         raise _errore_righe(e) from e
     except DBAPIError as e:
