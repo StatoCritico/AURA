@@ -60,7 +60,7 @@ menu utente → Informazioni e licenza, con il link al progetto originale. Compo
 | [ISTAT – Confini delle unità amministrative](https://www.istat.it/) (generalizzati, via Gramscii) | CC BY 4.0 | confini di regioni, province e comuni sulla mappa (file di EuGEnio) |
 | [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 5.24.0 | BSD-3-Clause | mappa 2D e 3D del patrimonio (inclusa in `web/mappa3d/lib`, niente CDN) |
 | [PMTiles](https://github.com/protomaps/PMTiles) 4.4.1 | BSD-3-Clause | lettura degli archivi degli edifici 3D (inclusa in `web/mappa3d/lib`) |
-| [BetterCallClaude Italia](https://github.com/fedec65/bettercallclaude_italia) (Federico Cesconi) | AGPL-3.0 | logica del controllo delle uscite di dati (modalità, discriminanti) ripresa da `scripts/privacy-check.js`; idee riprese senza codice per stato dei servizi, calcoli con avvertenza, monitoraggio normativo e cronologia dei contratti |
+| [BetterCallClaude Italia](https://github.com/fedec65/bettercallclaude_italia) (Federico Cesconi, [bettercallclaude.it](https://bettercallclaude.it/)) | AGPL-3.0 | logica del controllo delle uscite di dati (modalità, discriminanti) ripresa da `scripts/privacy-check.js`; idee riprese senza codice per stato dei servizi, calcoli con avvertenza, monitoraggio normativo e cronologia dei contratti |
 | [EUR-Lex](https://eur-lex.europa.eu) (CELLAR, Ufficio delle pubblicazioni dell'UE) | riuso con citazione della fonte (Decisione 2011/833/UE) | strumenti MCP `eurlex_atto` ed `eurlex_cerca` |
 | [OpenGA](https://openga.giustizia-amministrativa.it) (Giustizia amministrativa) | CC BY 4.0 | metadati delle sentenze di TAR e Consiglio di Stato, strumento MCP `giustizia_amministrativa_cerca` |
 

@@ -1083,6 +1083,8 @@ void mostraInformazioni(BuildContext context) {
       const LinkSorgente(),
       const SizedBox(height: 8),
       const CreditiAttiPa(),
+      const SizedBox(height: 4),
+      const CreditiBetterCallClaude(),
       const SizedBox(height: 12),
       const ElencoComponentiEsterni(),
     ],
@@ -1115,6 +1117,52 @@ class CreditiAttiPa extends StatelessWidget {
                     color: Theme.of(context).colorScheme.primary, decoration: TextDecoration.underline)),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Sito e repository di BetterCallClaude Italia (Federico Cesconi, AGPL-3.0), da cui AURA riprende
+/// logica e idee di riservatezza, verifiche e servizio MCP (README, Crediti; crediti.dart).
+const urlBetterCallClaude = 'https://bettercallclaude.it/';
+const urlBetterCallClaudeGitHub = 'https://github.com/fedec65/bettercallclaude_italia';
+
+/// Link in una nuova finestra con l'indirizzo nel suggerimento, nello stile dei riconoscimenti.
+class _LinkCrediti extends StatelessWidget {
+  const _LinkCrediti(this.testo, this.url);
+
+  final String testo;
+  final String url;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: url,
+        child: InkWell(
+          onTap: () => launchUrl(Uri.parse(url), webOnlyWindowName: '_blank'),
+          child: Text(testo,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary, decoration: TextDecoration.underline)),
+        ),
+      );
+}
+
+/// Riconoscimento a BetterCallClaude Italia: una riga sotto quella di atti-pa, in fondo alla pagina
+/// Amministrazione e nelle informazioni.
+class CreditiBetterCallClaude extends StatelessWidget {
+  const CreditiBetterCallClaude({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final stile = Theme.of(context).textTheme.bodySmall;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text('Funzioni di riservatezza, verifica e servizio MCP ispirate a «BetterCallClaude Italia – Federico '
+            'Cesconi» (AGPL-3.0). ', style: stile),
+        const _LinkCrediti('bettercallclaude.it', urlBetterCallClaude),
+        Text(' · ', style: stile),
+        const _LinkCrediti('Repository su GitHub', urlBetterCallClaudeGitHub),
       ],
     );
   }
