@@ -1,5 +1,5 @@
 -- =====================================================================
--- permessi_nocobase_rup.sql - AURA scrive i RUP importati da Word (08/12/2026)
+-- permessi_nocobase_rup.sql - AURA scrive i RUP importati o aggiornati (08/12/2026)
 -- (progettazione/aura_rup.md; stesse regole di permessi_nocobase.sql)
 --
 -- Serve SOLO se AURA usa ancora il database `nocobase` separato (NOCOBASE_DATABASE_URL non vuota
@@ -15,5 +15,8 @@
 -- =====================================================================
 
 GRANT INSERT, UPDATE ON nocobase.rup TO 'aura'@'%';
+-- il cambio di e-mail di un RUP sposta anche i suoi contratti (contratti.rup_email): permesso già dato
+-- da permessi_nocobase.sql, ripetuto qui per sicurezza (GRANT non duplica)
+GRANT INSERT, UPDATE ON nocobase.contratti TO 'aura'@'%';
 
 SHOW GRANTS FOR 'aura'@'%';

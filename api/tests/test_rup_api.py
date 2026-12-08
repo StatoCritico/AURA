@@ -151,8 +151,17 @@ class RupApi(_Base):
         self.assertEqual(r.status_code, stato, r.get_data(as_text=True))
         return r.get_json()
 
-    def _conferma(self, c, righe, stato=200):
-        return self._invia(c, "post", "/rup/import/conferma", {"file": "Elenco RUP.docx", "righe": righe}, stato)
+    def _anteprima_file(self, c, contenuto: bytes, nome: str, stato=200, **campi):
+        import io
+
+        dati = {"file": (io.BytesIO(contenuto), nome), **campi}
+        r = c.post(P + "/rup/import/anteprima", base_url=ENTE, data=dati, content_type="multipart/form-data")
+        self.assertEqual(r.status_code, stato, r.get_data(as_text=True))
+        return r.get_json()
+
+    def _conferma(self, c, righe, stato=200, modalita="importazione"):
+        return self._invia(c, "post", "/rup/import/conferma",
+                           {"file": "Elenco RUP.docx", "righe": righe, "modalita": modalita}, stato)  # fmt: skip
 
     @staticmethod
     def _riga(r, **dati):
@@ -268,19 +277,9 @@ class RupApi(_Base):
         doppia = {"indice": 1, "rup_id": None, "dati": {"nome": "Paolo", "cognome": "Bianchi",
                                                         "email": "luca.soprani@auslromagna.it"}}  # fmt: skip
         self.assertIn("già di un altro RUP", self._conferma(c, [doppia], 422)["detail"])
-        # l'e-mail usata dai contratti non si cambia
-        cambia = {"indice": 1, "rup_id": 1, "dati": {"nome": "Paolo", "cognome": "Bianco", "email": "p.bianco@esempio.it"},
-                  "campi": ["email"]}  # fmt: skip
-        self.assertIn("contratti", self._conferma(c, [cambia], 422)["detail"])
-        # file non Word
-        import io
-
-        r = c.post(P + "/rup/import/anteprima", base_url=ENTE, content_type="multipart/form-data",
-                   data={"file": (io.BytesIO(b"testo"), "rup.txt")})  # fmt: skip
-        self.assertEqual(r.status_code, 415)
-        r = c.post(P + "/rup/import/anteprima", base_url=ENTE, content_type="multipart/form-data",
-                   data={"file": (io.BytesIO(b"non zip"), "rup.docx")})  # fmt: skip
-        self.assertEqual(r.status_code, 422)
+        # file che non è un elenco: PDF, archivio danneggiato
+        for contenuto, nome in ((b"%PDF-1.7 prova", "rup.pdf"), (b"PK\x03\x04 danneggiato", "rup.docx")):
+            self._anteprima_file(c, contenuto, nome, 422)
 
     def test_4_ad_credenziali_rifiutate(self):
         c = self._client()
@@ -354,6 +353,68 @@ class RupApi(_Base):
         _precompila(bozza, modello, {"codici": {}, "fasi": {}}, {"cig": "A1"}, None,
                     {"rup_dichiarazione": "Il sottoscritto …", "rup_servizio": "in servizio …"})  # fmt: skip
         self.assertEqual(bozza.valori_json, {"cig": "A1", "rup_dichiarazione": "Il sottoscritto …"})
+
+
+    def test_8_aggiornamento_da_csv(self):
+        """Aggiornamento: chiave nome+cognome dei RUP presenti, che non cambiano; gli altri campi del
+        file sovrascrivono; le righe senza corrispondenza non si aggiungono; una sola conferma."""
+        c = self._client()
+        csv = ("Cognome;Nome;Titolo;U.O.;Sesso\n"
+               "SOPRANI;luca;Geom.;U.O. Manutenzioni città;M\n"
+               "Neri;Anna;Arch.;U.O. Altro;F\n").encode("cp1252")  # fmt: skip
+        prima = self._sql("SELECT COUNT(*) FROM rup")[0][0]
+        a = self._anteprima_file(c, csv, "aggiorna.csv", modalita="aggiornamento")
+        self.assertEqual((a["modalita"], a["lettura"]["formato"]), ("aggiornamento", "csv"))
+        self.assertIn("Windows-1252", a["lettura"]["dettagli"][0])
+        self.assertEqual({x["intestazione"]: x["campo"] for x in a["lettura"]["colonne"]}["U.O."], "unita_operativa")
+        righe = {r["cognome"]: r for r in a["righe"]}
+        self.assertEqual(righe["Neri"]["azione"], "non_presente")
+        soprani = righe["Soprani"]
+        self.assertEqual((soprani["azione"], soprani["rup_id"]), ("aggiorna", 2))
+        campi = {d["campo"] for d in soprani["differenze"]}
+        self.assertNotIn("nome_rup", campi)
+        self.assertTrue({"titolo", "unita_operativa", "forma"} <= campi)
+        self.assertTrue(all(d["proposta"] for d in soprani["differenze"]))
+        self.assertIn("vuoto", a["nota"])
+        # una riga nuova in Aggiornamento si rifiuta
+        nuova = {"indice": 9, "rup_id": None, "dati": {"nome": "Anna", "cognome": "Neri", "email": "a.neri@esempio.it"}}
+        self.assertIn("non si aggiungono", self._conferma(c, [nuova], 422, "aggiornamento")["detail"])
+        # anche se il client chiede di cambiare il nome, non cambia
+        riga = self._riga(soprani)
+        riga["campi"] = [*riga["campi"], "nome_rup"]
+        esito = self._conferma(c, [riga], modalita="aggiornamento")
+        self.assertEqual((esito["nuovi"], esito["aggiornati"]), (0, 1))
+        self.assertEqual(self._sql("SELECT COUNT(*) FROM rup")[0][0], prima)
+        self.assertEqual(self._sql("SELECT nome, titolo FROM rup WHERE id = 2")[0], ("Luca Soprani", "Geom."))
+        self.assertEqual(self._sql("SELECT unita_operativa, forma, nome, cognome FROM rup_anagrafica WHERE rup_id = 2")[0],
+                         ("U.O. Manutenzioni città", "maschile", "Luca", "Soprani"))  # fmt: skip
+        # un campo vuoto non cancella: riga con la sola U.O. vuota
+        a = self._anteprima_file(c, b"Nome;Cognome;U.O.;Titolo\nLuca;Soprani;;Geom.\n", "x.csv", modalita="aggiornamento")
+        self.assertEqual(a["righe"][0]["azione"], "invariato")
+
+    def test_9_email_a_cascata_sui_contratti(self):
+        """Il cambio di e-mail di un RUP sposta sulla nuova e-mail anche i suoi contratti."""
+        c = self._client()
+        contratti = self._sql("SELECT COUNT(*) FROM contratti WHERE lower(rup_email) = 'paolo.bianco@auslromagna.it'")[0][0]
+        self.assertGreater(contratti, 0)
+        csv = b"Nome,Cognome,E-mail\nPaolo,Bianco,p.bianco@esempio.it\n"
+        a = self._anteprima_file(c, csv, "x.csv")  # Importazione: proposta da accettare
+        (bianco,) = a["righe"]
+        email = next(d for d in bianco["differenze"] if d["campo"] == "email")
+        self.assertFalse(email["proposta"])
+        self.assertEqual((email["attuale"], email["nuovo"], email["contratti"]),
+                         ("paolo.bianco@auslromagna.it", "p.bianco@esempio.it", contratti))  # fmt: skip
+        riga = self._riga(bianco, email="p.bianco@esempio.it")
+        riga["campi"] = ["email"]
+        esito = self._conferma(c, [riga])
+        self.assertEqual((esito["email_cambiate"], esito["contratti_aggiornati"]), (1, contratti))
+        self.assertEqual(self._sql("SELECT email FROM rup WHERE id = 1")[0][0], "p.bianco@esempio.it")
+        self.assertEqual(self._sql("SELECT COUNT(*) FROM contratti WHERE rup_email = 'p.bianco@esempio.it'")[0][0], contratti)
+        self.assertEqual(self._sql("SELECT COUNT(*) FROM contratti WHERE lower(rup_email) = 'paolo.bianco@auslromagna.it'")[0][0], 0)
+        dettagli = [d for (d,) in self._sql("SELECT dettaglio FROM audit_log WHERE entita = 'contratti.rup' AND azione = 'IMPORTA'")]
+        self.assertTrue(any(f'"contratti_aggiornati": {contratti}' in d for d in dettagli), dettagli)
+        # i dati per gli atti seguono la nuova e-mail
+        self.assertEqual(self._get(c, "/contratti/1/dati-atto")["rup"]["email"], "p.bianco@esempio.it")
 
 
 if __name__ == "__main__":

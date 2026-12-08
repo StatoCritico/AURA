@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import load_only
 
@@ -45,8 +45,12 @@ ETICHETTE = dict(CAMPI)
 # si propongono deselezionati: cambiare l'e-mail di un RUP lo scollega dai contratti
 NON_PROPOSTI = frozenset({"email"})
 
-NUOVO, AGGIORNA, INVARIATO, DA_SISTEMARE, NON_RICONOSCIUTO = (
-    "nuovo", "aggiorna", "invariato", "da_sistemare", "non_riconosciuto")  # fmt: skip
+NUOVO, AGGIORNA, INVARIATO, DA_SISTEMARE, NON_RICONOSCIUTO, NON_PRESENTE = (
+    "nuovo", "aggiorna", "invariato", "da_sistemare", "non_riconosciuto", "non_presente")  # fmt: skip
+# Importazione: aggiunge i nuovi e propone le modifiche dei presenti; Aggiornamento: solo i RUP
+# presenti, riconosciuti da nome e cognome (che non cambiano), tutti gli altri campi sovrascritti
+IMPORTAZIONE, AGGIORNAMENTO = "importazione", "aggiornamento"
+MODALITA = (IMPORTAZIONE, AGGIORNAMENTO)
 
 # segnaposto per i modelli di atto: chiave -> descrizione (documentati in aura_rup.md)
 SEGNAPOSTO = {
@@ -230,22 +234,41 @@ def _per_email(email: str | None, esistenti: list[Scheda]) -> Scheda | None:
     return next((s for s in esistenti if (s.rup.email or "").strip().lower() == email.strip().lower()), None)
 
 
+def _per_nome(c: ri.Candidato, esistenti: list[Scheda]) -> list[Scheda]:
+    """Aggiornamento: RUP con lo stesso nome e cognome, nell'ordine risolto dal lettore (senza
+    maiuscole, accenti e spazi doppi)."""
+    cercato = chiave_nome(f"{c.nome} {c.cognome}")
+    return [s for s in esistenti if chiave_nome(s.rup.nome) == cercato
+            or (s.anagrafica and chiave_nome(f"{s.anagrafica.nome} {s.anagrafica.cognome}") == cercato)]  # fmt: skip
+
+
 def proponi_email(c: ri.Candidato, r: ri.RegoleEmail, ad: list[str] | None, ad_consultato: bool,
                   esistente: Scheda | None) -> dict[str, Any]:  # fmt: skip
-    """E-mail proposta e da dove viene: il modello, poi Active Directory che la conferma o la
-    corregge, poi il RUP già presente (che la tiene: i contratti la usano)."""
+    """E-mail proposta e da dove viene: la colonna e-mail del file, altrimenti il modello; Active
+    Directory la conferma o la corregge; un RUP già presente tiene la sua (un'e-mail diversa
+    diventa una modifica proposta, `alternativa`)."""
     modello = ri.email_da_modello(c.nome, c.cognome, r)
     ad = ad or []
-    e: dict[str, Any] = {"modello": modello, "ad": ad, "ad_consultato": ad_consultato and ad is not None,
+    e: dict[str, Any] = {"modello": modello, "file": c.email, "ad": ad, "ad_consultato": ad_consultato and ad is not None,
                          "proposta": None, "provenienza": None, "stato": "mancante", "avvisi": []}  # fmt: skip
     if esistente is not None and esistente.rup.email:
+        attuale = esistente.rup.email.lower()
         e.update(proposta=esistente.rup.email, provenienza="esistente", stato="esistente")
-        if len(ad) == 1 and ad[0] != esistente.rup.email.lower():
-            e["avvisi"].append(f"in Active Directory l'e-mail è {ad[0]}: quella del RUP presente resta, "
-                               "salvo scelta diversa (cambiarla lo scollega dai contratti)")
+        if c.email and c.email != attuale:
+            e["alternativa"] = c.email
+            e["avvisi"].append(f"nel file l'e-mail è {c.email}: è proposta come modifica")
+        elif len(ad) == 1 and ad[0] != attuale:
             e["alternativa"] = ad[0]
-        elif ad and esistente.rup.email.lower() in ad:
+            e["avvisi"].append(f"in Active Directory l'e-mail è {ad[0]}: è proposta come modifica")
+        elif ad and attuale in ad:
             e["stato"] = "confermata_ad"
+        return e
+    if c.email:
+        e.update(proposta=c.email, provenienza="file", stato="dal_file")
+        if ad and c.email in ad:
+            e["stato"] = "confermata_ad"
+        elif len(ad) == 1:
+            e["avvisi"].append(f"nel file l'e-mail è {c.email}, Active Directory dice {ad[0]}: verificare")
         return e
     if len(ad) == 1:
         stato = "confermata_ad" if modello == ad[0] else ("corretta_ad" if modello else "da_ad")
@@ -270,10 +293,23 @@ def proponi_email(c: ri.Candidato, r: ri.RegoleEmail, ad: list[str] | None, ad_c
     return e
 
 
+def _con_contratti(diff: list[dict[str, Any]], contratti_per_email: dict[str, int]) -> None:
+    for d in diff:
+        if d["campo"] == "email":
+            d["contratti"] = contratti_per_email.get((d["attuale"] or "").lower(), 0)
+
+
 def anteprima(candidati: list[ri.Candidato], esistenti: list[Scheda], r: ri.RegoleEmail, chiave: str | None,
-              ad: list[list[str] | None] | None = None, ad_consultato: bool = False) -> list[dict[str, Any]]:  # fmt: skip
-    """Le righe dell'anteprima con l'azione proposta: nuovo, aggiorna (con le differenze),
-    invariato, da sistemare, non riconosciuto. Non scrive nulla."""
+              ad: list[list[str] | None] | None = None, ad_consultato: bool = False, *,
+              modalita: str = IMPORTAZIONE, contratti_per_email: dict[str, int] | None = None) -> list[dict[str, Any]]:  # fmt: skip
+    """Le righe dell'anteprima con l'azione proposta. Non scrive nulla.
+
+    Importazione: nuovo, aggiorna (differenze proposte campo per campo; il cambio di e-mail va
+    accettato), invariato, da sistemare, non riconosciuto.
+    Aggiornamento: la chiave è nome+cognome dei RUP presenti, che non cambiano; tutti gli altri
+    campi presenti nel file sovrascrivono (e-mail compresa); le righe senza corrispondenza sono
+    «non presenti in AURA» e non si aggiungono; due RUP con lo stesso nome: da sistemare."""
+    contratti_per_email = contratti_per_email or {}
     righe = []
     for i, c in enumerate(candidati):
         riga = c.out()
@@ -283,6 +319,60 @@ def anteprima(candidati: list[ri.Candidato], esistenti: list[Scheda], r: ri.Rego
                           "rup_esistente": None, "corrispondenza": None, "differenze": [], "testi": None,
                           "selezionata": False})  # fmt: skip
             continue
+        dati = {
+            "titolo": c.titolo, "nome": c.nome, "cognome": c.cognome, "forma": c.forma,
+            "luogo_nascita": c.luogo_nascita, "data_nascita": riga["data_nascita"],
+            "data_nascita_formato": c.data_nascita_formato, "codice_fiscale": c.codice_fiscale,
+            "unita_operativa": c.unita_operativa, "articolo_uo": c.articolo_uo, "testo_seguente": c.testo_seguente,
+            "email": None,
+        }  # fmt: skip
+        errori = [a for a in riga["avvisi"] if a["livello"] == ri.ERRORE]
+        diff: list[dict[str, Any]] = []
+        if modalita == AGGIORNAMENTO:
+            stessi = _per_nome(c, esistenti) if c.nome and c.cognome else []
+            esistente = stessi[0] if len(stessi) == 1 else None
+            come = "nome" if esistente else None
+            if esistente is None:
+                if len(stessi) > 1:
+                    riga["avvisi"].append({"livello": ri.ERRORE, "testo": f"{len(stessi)} RUP con lo stesso nome "
+                                           f"(id {', '.join(str(s.rup.id) for s in stessi)}): non ne scelgo uno"})  # fmt: skip
+                    azione = DA_SISTEMARE
+                else:
+                    azione = NON_PRESENTE
+                email = {"proposta": c.email, "provenienza": "file" if c.email else None,
+                         "stato": "dal_file" if c.email else "mancante"}  # fmt: skip
+                dati["email"] = c.email
+            else:
+                email = {"proposta": esistente.rup.email, "provenienza": "esistente", "stato": "esistente"}
+                dati["email"] = esistente.rup.email
+                if chiave:
+                    attuali = _valori_attuali(esistente, chiave)
+                    nuovi = {**dati, "email": c.email}
+                    # nome e cognome non cambiano: si completano solo i campi separati ancora vuoti,
+                    # scritti come nella tabella RUP
+                    parole = (esistente.rup.nome or "").split()
+                    n = len((c.nome or "").split())
+                    if chiave_nome(" ".join(parole)) == chiave_nome(f"{c.nome} {c.cognome}") and 0 < n < len(parole):
+                        nuovi["nome"], nuovi["cognome"] = " ".join(parole[:n]), " ".join(parole[n:])
+                    for k in ("nome", "cognome"):
+                        if attuali.get(k):
+                            nuovi[k] = None
+                    dati["nome"], dati["cognome"] = nuovi["nome"] or attuali.get("nome"), nuovi["cognome"] or attuali.get("cognome")
+                    diff = differenze(attuali, nuovi)
+                    for d in diff:
+                        d["proposta"] = True
+                    _con_contratti(diff, contratti_per_email)
+                azione = DA_SISTEMARE if errori else (AGGIORNA if diff else INVARIATO)
+            riga.update(
+                azione=azione, dati=dati, email=email, rup_id=esistente.rup.id if esistente else None,
+                rup_esistente={"id": esistente.rup.id, "nome": esistente.rup.nome, "email": esistente.rup.email}
+                if esistente else None,
+                corrispondenza=come, differenze=diff, testi=ri.testi_atto({**dati, "data_nascita": c.data_nascita}),
+                selezionata=azione == AGGIORNA,
+            )  # fmt: skip
+            righe.append(riga)
+            continue
+
         esistente, come, avvisi_trova = _trova(c, esistenti, chiave)
         risultato_ad = ad[i] if ad is not None and i < len(ad) else None
         email = proponi_email(c, r, risultato_ad, ad_consultato, esistente)
@@ -295,20 +385,13 @@ def anteprima(candidati: list[ri.Candidato], esistenti: list[Scheda], r: ri.Rego
             riga["avvisi"].append({"livello": ri.ATTENZIONE, "testo": a})
         for a in email.pop("avvisi"):
             riga["avvisi"].append({"livello": ri.ATTENZIONE, "testo": a})
-        dati = {
-            "titolo": c.titolo, "nome": c.nome, "cognome": c.cognome, "forma": c.forma,
-            "luogo_nascita": c.luogo_nascita, "data_nascita": riga["data_nascita"],
-            "data_nascita_formato": c.data_nascita_formato, "codice_fiscale": c.codice_fiscale,
-            "unita_operativa": c.unita_operativa, "articolo_uo": c.articolo_uo, "testo_seguente": c.testo_seguente,
-            "email": email["proposta"],
-        }  # fmt: skip
-        diff: list[dict[str, Any]] = []
+        dati["email"] = email["proposta"]
         if esistente is not None and chiave:
             nuovi = {**dati, "nome_rup": c.nome_completo or None}
             if email["provenienza"] == "esistente":
                 nuovi["email"] = email.get("alternativa")
             diff = differenze(_valori_attuali(esistente, chiave), nuovi)
-        errori = [a for a in riga["avvisi"] if a["livello"] == ri.ERRORE]
+            _con_contratti(diff, contratti_per_email)
         if errori or not ri.email_valida(dati["email"]) or not c.nome or not c.cognome:
             azione = DA_SISTEMARE
             if not ri.email_valida(dati["email"]):
@@ -326,6 +409,13 @@ def anteprima(candidati: list[ri.Candidato], esistenti: list[Scheda], r: ri.Rego
         )  # fmt: skip
         righe.append(riga)
     return righe
+
+
+async def contratti_per_email(dbn: AsyncSession) -> dict[str, int]:
+    """Quanti contratti (validi o chiusi) usano ciascuna e-mail di RUP."""
+    q = (select(func.lower(Contratto.rup_email), func.count(Contratto.id))
+         .where(Contratto.rup_email.is_not(None)).group_by(func.lower(Contratto.rup_email)))  # fmt: skip
+    return {e: int(n) for e, n in (await dbn.execute(q)).all() if e}
 
 
 # --- conferma ----------------------------------------------------------------------------------
@@ -414,10 +504,16 @@ async def _contratti_con_email(dbn: AsyncSession, email: str) -> int:
 
 
 async def conferma(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: str, utente: str,
-                   righe: list[dict[str, Any]], fonte: str | None, adesso: datetime | None = None) -> dict[str, Any]:  # fmt: skip
+                   righe: list[dict[str, Any]], fonte: str | None, adesso: datetime | None = None, *,
+                   modalita: str = IMPORTAZIONE, puo_modificare_contratti: bool = True) -> dict[str, Any]:  # fmt: skip
     """Scrive le righe confermate: [{indice, rup_id (None = nuovo), dati, campi (per un RUP
     esistente: i soli campi da aggiornare)}]. Tutto o niente: se una riga non va, ErroreRighe e
-    nessuna scrittura. Non fa commit (lo fa chi chiama, sulle due sessioni)."""
+    nessuna scrittura. Non fa commit (lo fa chi chiama, sulle due sessioni).
+
+    In Aggiornamento non si aggiungono RUP e nome e cognome non cambiano (si completano solo i
+    campi separati vuoti). Il cambio di e-mail di un RUP sposta sulla nuova e-mail anche i
+    contratti che usavano la vecchia (`contratti.rup_email`), nella stessa transazione: serve
+    [puo_modificare_contratti] («Usa» sulla scheda Contratti) se ce ne sono."""
     esistenti = {s.rup.id: s for s in await schede(db, dbn, ente_id)}
     email_presenti = {(s.rup.email or "").lower(): s.rup.id for s in esistenti.values() if s.rup.email}
     impronte = {s.anagrafica.codice_fiscale_impronta: s.rup.id for s in esistenti.values()
@@ -432,6 +528,15 @@ async def conferma(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: st
         nuovo = rup_id in (None, "", 0)
         d, motivi = valida(riga.get("dati") or {}, nuovo)
         campi = validi if nuovo else set(riga.get("campi") or []) & validi
+        if modalita == AGGIORNAMENTO:
+            if nuovo:
+                motivi.append("in Aggiornamento non si aggiungono RUP: usa Importazione")
+            elif rup_id in esistenti or str(rup_id).isdigit() and int(rup_id) in esistenti:
+                a = esistenti[int(rup_id)].anagrafica
+                campi.discard("nome_rup")  # nome e cognome dei RUP presenti non cambiano
+                for k in ("nome", "cognome"):
+                    if a is not None and getattr(a, k):
+                        campi.discard(k)
         if not nuovo:
             try:
                 rup_id = int(rup_id)
@@ -457,10 +562,10 @@ async def conferma(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: st
             altro = impronte.get(impronta_cf(d["codice_fiscale"], chiave))
             if altro is not None and altro != rup_id:
                 motivi.append(f"il codice fiscale è già di un altro RUP (id {altro})")
-        if not nuovo and "email" in campi and not motivi:
+        if not nuovo and "email" in campi and not motivi and not puo_modificare_contratti:
             vecchia = esistenti[rup_id].rup.email
             if vecchia and vecchia.lower() != (d["email"] or "") and await _contratti_con_email(dbn, vecchia):
-                motivi.append("l'e-mail attuale è usata da contratti: cambiarla li scollegherebbe dal RUP")
+                motivi.append("cambiare l'e-mail sposta anche i contratti del RUP: serve «Usa» su Contratti → Contratti")
         if motivi:
             errori.append((indice, "; ".join(motivi)))
         else:
@@ -470,7 +575,9 @@ async def conferma(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: st
 
     adesso = (adesso or datetime.now()).replace(microsecond=0, tzinfo=None)  # noqa: DTZ005 (ora locale del server)
     colonne = await colonne_rup(dbn)
-    esito: dict[str, Any] = {"nuovi": 0, "aggiornati": 0, "invariati": 0, "righe": []}
+    esito: dict[str, Any] = {"nuovi": 0, "aggiornati": 0, "invariati": 0, "email_cambiate": 0,
+                             "contratti_aggiornati": 0, "righe": []}  # fmt: skip
+    colonne_contratti = set(await colonne_presenti(dbn, Contratto))
     for indice, rup_id, d, campi in piano:
         nome_rup = " ".join(x for x in (d["nome"], d["cognome"]) if x) or None
         if rup_id is None:
@@ -501,10 +608,22 @@ async def conferma(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: st
             prima = _composto(s.titolo(), s.rup.nome)
             if not s.nome_firma() or s.nome_firma() == prima:
                 aggiorna["nome_firma"] = _composto(aggiorna.get("titolo", s.titolo()), aggiorna.get("nome", s.rup.nome))
+        vecchia = (s.rup.email or "").lower()
+        cambia_email = "email" in aggiorna and aggiorna["email"] != vecchia
         if aggiorna:
             if "updatedAt" in colonne:
                 aggiorna["updatedAt"] = adesso
             await scrittura.aggiorna_campi(dbn, Rup, rup_id, utente, aggiorna)
+        if cambia_email and vecchia:
+            # i contratti seguono il RUP: dopo la riga di rup (il controllo del database vuole
+            # che la nuova e-mail ci sia già), nella stessa transazione
+            valori = {"rup_email": aggiorna["email"]}
+            if "modificato_da" in colonne_contratti:
+                valori["modificato_da"] = scrittura.utente_db(utente)
+            t = Contratto.__table__
+            r = await dbn.execute(update(t).where(func.lower(t.c.rup_email) == vecchia).values(**valori))
+            esito["email_cambiate"] += 1
+            esito["contratti_aggiornati"] += int(r.rowcount or 0)
         a = s.anagrafica
         if a is None:
             a = RupAnagrafica(ente_id=ente_id, rup_id=rup_id)

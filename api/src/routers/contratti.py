@@ -1219,18 +1219,46 @@ async def _cerca_in_ad(candidati: list, utente_ad: str, password_ad: str) -> tup
     return trovate, {"configurato": True, "consultato": True, "messaggio": messaggio}
 
 
+async def _leggi_elenco_rup(contenuto: bytes, nome: str, regola: str):
+    """Il file in candidati (rup_formati): formato riconosciuto dal contenuto; .doc e .xls
+    convertiti prima con il servizio documenti (LibreOffice)."""
+    from common.contratti import rup_formati as rf
+    from common.documenti import DocumentiError
+
+    from deps import risorse
+
+    oggi = _adesso().date()
+    try:
+        return rf.leggi(contenuto, nome, regola, oggi)
+    except rf.DaConvertire as e:
+        arrivo = rf.CONVERTIRE[e.formato]
+        try:
+            convertito = await risorse().documenti.converti(contenuto, f"elenco.{e.formato}", arrivo)
+        except DocumentiError as errore:
+            raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, f"{rf.NOMI_FORMATI[e.formato]}: il servizio di conversione "
+                            "(LibreOffice) non risponde. Salva il file come .docx o .xlsx e riprova") from errore  # fmt: skip
+        lettura = rf.leggi(convertito, f"elenco.{arrivo}", regola, oggi, formato=arrivo)
+        lettura.dettagli.insert(0, f"{rf.NOMI_FORMATI[e.formato]} convertito con LibreOffice")
+        lettura.formato = e.formato
+        return lettura
+
+
 @bp.post("/rup/import/anteprima")
 @_rup_protetto("usa")
 async def anteprima_import_rup():
-    """Primo tempo: legge il .docx (campo «file», solo in memoria: nulla si salva) e restituisce
-    i candidati con l'azione proposta (nuovo, aggiorna con le differenze, invariato, da
-    sistemare, non riconosciuto). Campi facoltativi: le regole dell'e-mail (altrimenti quelle
-    salvate) e `ad_utente`/`ad_password` per la ricerca in Active Directory. Non scrive nulla."""
+    """Primo tempo: legge l'elenco (campo «file», solo in memoria: nulla si salva) in Word, Excel,
+    LibreOffice o CSV, riconosciuto dal contenuto, e restituisce i candidati con l'azione proposta
+    e, per i formati tabellari, la mappa colonne → campi. `modalita`: «importazione» (nuovo,
+    aggiorna con le differenze, invariato, da sistemare, non riconosciuto) o «aggiornamento» (solo
+    i RUP presenti, per nome e cognome; gli altri «non presenti in AURA»). Campi facoltativi: le
+    regole dell'e-mail (altrimenti quelle salvate) e `ad_utente`/`ad_password` per Active
+    Directory (solo in Importazione). Non scrive nulla."""
     chiave = _chiave_obbligatoria()
+    modalita = request.form.get("modalita") or ra.IMPORTAZIONE
+    if modalita not in ra.MODALITA:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Modalità: importazione o aggiornamento")
     file = file_caricato()
-    nome = file.filename or "rup.docx"
-    if not nome.lower().endswith(".docx"):
-        raise ErroreApi(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Serve un documento Word .docx (un .doc va prima salvato come .docx)")
+    nome = file.filename or "rup"
     contenuto = file.read(10 * 1024 * 1024 + 1)
     if len(contenuto) > 10 * 1024 * 1024:
         raise ErroreApi(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "File troppo grande (massimo 10 MB)")
@@ -1242,23 +1270,33 @@ async def anteprima_import_rup():
     if problema:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Modello dell'e-mail: {problema}")
     try:
-        candidati = ri.analizza_docx(contenuto, regole.parole_multiple)
+        lettura = await _leggi_elenco_rup(contenuto, nome, regole.parole_multiple)
     except ri.ErroreDocumento as e:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, str(e)) from e
     finally:
         del contenuto
-    trovate, ad = await _cerca_in_ad(candidati, request.form.get("ad_utente", ""), request.form.get("ad_password", ""))
+    candidati = lettura.candidati
+    if modalita == ra.IMPORTAZIONE:
+        trovate, ad = await _cerca_in_ad(candidati, request.form.get("ad_utente", ""), request.form.get("ad_password", ""))
+    else:
+        trovate, ad = None, {"configurato": None, "consultato": False,
+                             "messaggio": "Aggiornamento: Active Directory non consultato (vale l'e-mail del file)"}
     try:
-        esistenti = await ra.schede(db(), _nb(), ente_id())
-        righe = ra.anteprima(candidati, esistenti, regole, chiave, trovate, ad["consultato"])
+        s = _nb()
+        esistenti = await ra.schede(db(), s, ente_id())
+        per_email = await ra.contratti_per_email(s)
+        righe = ra.anteprima(candidati, esistenti, regole, chiave, trovate, ad["consultato"], modalita=modalita,
+                             contratti_per_email=per_email)  # fmt: skip
     except ErroreCifratura as e:
         raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, str(e)) from e
     conteggi: dict[str, int] = {}
     for r in righe:
         conteggi[r["azione"]] = conteggi.get(r["azione"], 0) + 1
-    log.info("Anteprima dell'importazione dei RUP: %d blocchi %s", len(righe), conteggi)
-    return {"file": nome, "righe": righe, "conteggi": conteggi, "ad": ad, "regole": _vista_regole(regole),
-            "campi": [{"campo": k, "etichetta": e} for k, e in ra.CAMPI]}  # fmt: skip
+    log.info("Anteprima dei RUP (%s, %s): %d blocchi %s", modalita, lettura.formato, len(righe), conteggi)
+    return {"file": nome, "modalita": modalita, "lettura": lettura.out(), "righe": righe, "conteggi": conteggi,
+            "ad": ad, "regole": _vista_regole(regole), "campi": [{"campo": k, "etichetta": e} for k, e in ra.CAMPI],
+            "nota": "Un campo vuoto nel file non cancella il dato presente in AURA; nessun RUP assente dal file "
+                    "viene disattivato o cancellato."}  # fmt: skip
 
 
 class RigaImportRup(BaseModel):
@@ -1272,6 +1310,7 @@ class RigaImportRup(BaseModel):
 class ConfermaImportRup(BaseModel):
     model_config = ConfigDict(extra="forbid")
     file: str = Field("", max_length=255)
+    modalita: Literal["importazione", "aggiornamento"] = "importazione"
     righe: list[RigaImportRup] = Field(min_length=1, max_length=2000)
 
 
@@ -1286,7 +1325,8 @@ async def conferma_import_rup():
     s = _nb()
     try:
         esito = await ra.conferma(db(), s, ente_id(), chiave, _chi(), [r.model_dump() for r in dati.righe],
-                                  dati.file or None, _adesso())  # fmt: skip
+                                  dati.file or None, _adesso(), modalita=dati.modalita,
+                                  puo_modificare_contratti=await _puo_vedere_riservati(("contratti.contratti",)))  # fmt: skip
     except ra.ErroreRighe as e:
         raise _errore_righe(e) from e
     except DBAPIError as e:
@@ -1299,11 +1339,12 @@ async def conferma_import_rup():
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato i RUP: {testo}") from e
     # audit senza dati personali: chi (utente della richiesta), quando, quanti, il nome del file
     audit(db(), utente(), "contratti.rup", "-", "IMPORTA",
-          {"file": dati.file or None, "nuovi": esito["nuovi"], "aggiornati": esito["aggiornati"],
-           "invariati": esito["invariati"]})  # fmt: skip
+          {"file": dati.file or None, "modalita": dati.modalita, "nuovi": esito["nuovi"],
+           "aggiornati": esito["aggiornati"], "invariati": esito["invariati"],
+           "email_cambiate": esito["email_cambiate"], "contratti_aggiornati": esito["contratti_aggiornati"]})  # fmt: skip
     await _salva(s, db())
-    log.info("Importazione dei RUP: %d nuovi, %d aggiornati, %d invariati", esito["nuovi"], esito["aggiornati"],
-             esito["invariati"])  # fmt: skip
+    log.info("Importazione dei RUP (%s): %d nuovi, %d aggiornati, %d invariati, %d contratti con la nuova e-mail",
+             dati.modalita, esito["nuovi"], esito["aggiornati"], esito["invariati"], esito["contratti_aggiornati"])  # fmt: skip
     return esito
 
 
