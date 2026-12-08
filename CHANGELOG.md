@@ -3,19 +3,27 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
 tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
-## 08/12/2026 – RUP: anagrafica per gli atti e importazione da Word
+## 08/12/2026 – RUP: anagrafica per gli atti, importazione e aggiornamento da Word, Excel, LibreOffice o CSV
 
 - **Contratti → RUP** (nuova scheda `contratti.rup`): anagrafica dei RUP per gli atti con titolo, nome e cognome,
   forma del testo (maschile/femminile), luogo e data di nascita, codice fiscale, unità operativa e i due testi
   pronti «Il sottoscritto … codice fiscale …,» e «in servizio presso l’U.O. … individuato quale». Codice fiscale
   e data di nascita **cifrati** nel database e visibili solo con «Usa».
-- **Importa RUP da Word**: lettura tollerante dei blocchi «Il sottoscritto / La sottoscritta … individuato/a quale»
-  (titoli, date con il mese in lettere, apostrofi tipografici, spazi e a capo irregolari), controllo del codice
-  fiscale e della coerenza con la data, anteprima con nuovi / da aggiornare (differenze campo per campo) /
-  invariati / da sistemare / **non riconosciuti con il testo originale**; si scrive solo dopo la conferma, solo i
-  campi scelti, nessun RUP si disattiva o si cancella. Il file non si salva; nessun dato va al modello linguistico.
-- **E-mail proposta**: dal modello impostato per l'ente (`{nome}.{cognome}@…`, regole per nomi e cognomi doppi),
-  confermata o corretta da Active Directory (credenziali di chi importa, non salvate), o quella del RUP già presente.
+- **Importa o aggiorna RUP**: l'elenco in Word (.docx, .doc), Writer (.odt), Excel (.xlsx, .xlsm, .xls), Calc
+  (.ods) o CSV, **riconosciuto dal contenuto** (CSV: separatore e codifica da soli); nei fogli la riga di
+  intestazione e le colonne si trovano da sole (sinonimi), con la mappa colonne → campi nell'anteprima; il testo
+  «Il sottoscritto / La sottoscritta … individuato/a quale» si legge con tolleranza (titoli, date con il mese in
+  lettere, apostrofi tipografici, spazi e a capo irregolari). Controllo del codice fiscale e della coerenza con la
+  data. Il file non si salva; nessuna macro eseguita; nessun dato va al modello linguistico.
+- **Due modalità** con anteprima: **Importazione** aggiunge i nuovi e propone le modifiche dei RUP presenti campo
+  per campo («Accetta tutte le modifiche» per riga e globale); **Aggiornamento** aggiorna solo i RUP presenti,
+  riconosciuti da nome e cognome (che non cambiano), con tutti gli altri dati del file e una sola conferma; le
+  righe senza corrispondenza restano «non presenti in AURA». Testo non riconosciuto sempre visibile con
+  l'originale; un campo vuoto non cancella; nessun RUP si disattiva o si cancella.
+- **E-mail**: dal file, dal modello impostato per l'ente (`{nome}.{cognome}@…`, regole per nomi e cognomi doppi),
+  confermata o corretta da Active Directory (credenziali di chi importa, non salvate), o quella del RUP presente.
+  Il **cambio di e-mail** di un RUP sposta anche i suoi contratti (`contratti.rup_email`) nella stessa
+  transazione, con il numero nell'anteprima e nell'audit.
 - **Atti**: `dati-atto` del contratto e Crea atto offrono i segnaposto `rup_dichiarazione`, `rup_servizio`,
   `rup_codice_fiscale`, `rup_data_nascita`… (elenco in `progettazione/aura_rup.md`); i modelli esistenti non cambiano.
 - Migrazione `0093_rup_anagrafica.sql` (tabelle nuove; la tabella `rup` non si altera); con il database `nocobase`

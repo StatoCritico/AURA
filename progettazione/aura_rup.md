@@ -1,4 +1,4 @@
-# AURA – Anagrafica dei RUP e importazione da Word (area «rup», 08/12/2026)
+# AURA – Anagrafica dei RUP: importazione e aggiornamento da Word, Excel, LibreOffice o CSV (area «rup», 08/12/2026)
 
 Richiesta dell'utente: importare in AURA l'anagrafica completa dei RUP dell'Ufficio tecnico, per la
 preparazione degli atti. La fonte è **un solo documento Word (.docx)** con l'elenco dei RUP; per ogni RUP le
@@ -12,6 +12,11 @@ in servizio presso l’U.O. [unità operativa] individuato quale
 
 Il formato esatto del file reale non è noto (l'esempio è arrivato con i dati sostituiti da segnaposto): il
 lettore è tollerante e **non indovina** — ciò che non riconosce resta visibile con il testo originale.
+
+Seconda richiesta (stesso giorno): «l'elenco deve poter essere accettato in docx, excel, libreoffice o csv (il
+codice riconosce automaticamente la forma) e deve permettere aggiornamento oltre che importazione (aggiornamento
+tiene fissi i nomi+cognomi esistenti e aggiorna il resto, importazione analizza e se ci sono cambiamenti propone
+di sovrascriverli)».
 
 ## Decisioni
 
@@ -34,9 +39,25 @@ lettore è tollerante e **non indovina** — ciò che non riconosce resta visibi
    Con il database `nocobase` separato serve `GRANT INSERT, UPDATE ON nocobase.rup` (file
    `deploy/datitec/permessi_nocobase_rup.sql`, aggiunto anche a `permessi_nocobase.sql`; `rup` in
    `TABELLE_SCRITTE`). Senza il permesso la conferma risponde 403 con un messaggio chiaro e non scrive nulla.
-4. **E-mail di un RUP esistente**: resta quella presente (i contratti la usano in `rup_email`); se Active
-   Directory ne dice un'altra, la differenza si mostra ma non è spuntata; la conferma rifiuta il cambio se ci
-   sono contratti con l'e-mail vecchia. Dalla scheda RUP l'e-mail non si modifica.
+4. **E-mail di un RUP esistente, con i contratti a cascata**: in Importazione resta quella presente e un'e-mail
+   diversa (dal file o da Active Directory) è una modifica proposta, non spuntata; in Aggiornamento si applica
+   come gli altri campi. L'anteprima dice «N contratti passeranno alla nuova e-mail»; alla conferma si
+   aggiornano `rup.email` e poi `contratti.rup_email` (con `modificato_da`) nella stessa transazione, audit con
+   i conteggi (`email_cambiate`, `contratti_aggiornati`). Se ci sono contratti serve anche «Usa» su Contratti →
+   Contratti. I permessi SQL su `contratti` (INSERT, UPDATE) e `TABELLE_SCRITTE` c'erano già. Dalla scheda RUP
+   l'e-mail non si modifica a mano. **Da verificare**: se le copie notturne da Bitrix24 riscrivono
+   `contratti.rup_email` con il valore di Bitrix24, dopo un cambio di e-mail il valore vecchio non passerebbe
+   più il controllo del database (RUP inesistente): va cambiata anche in Bitrix24.
+4bis. **Due modalità** (`modalita`): **Importazione** aggiunge i nuovi e propone le modifiche dei presenti
+   (riconosciuti da codice fiscale, nome o e-mail), con «Accetta tutte le modifiche» per riga e globale;
+   **Aggiornamento** lavora solo sui RUP presenti, riconosciuti da nome+cognome (senza maiuscole, accenti e spazi
+   doppi, nell'ordine risolto dal lettore: «Nome Cognome» di `rup.nome` o nome e cognome separati
+   dell'anagrafica), non cambia mai nome e cognome (completa solo i campi separati ancora vuoti, scritti come in
+   `rup.nome`), sovrascrive tutti gli altri campi presenti nel file con una sola conferma; le righe senza
+   corrispondenza sono «non presenti in AURA» e non si aggiungono; due RUP con lo stesso nome → «da sistemare».
+   La conferma in Aggiornamento rifiuta righe nuove e ignora una richiesta di cambiare il nome. In entrambe: un
+   campo vuoto nel file non cancella il dato in AURA (lo dice l'anteprima) e nessun RUP assente si tocca.
+   In Aggiornamento Active Directory e il modello dell'e-mail non si usano: vale l'e-mail del file, se c'è.
 5. **Active Directory senza account di servizio**: la configurazione dell'ente (Amministrazione → Accesso) ha
    solo il bind con le credenziali dell'utente. Nell'anteprima chi importa può scrivere il proprio utente e la
    propria password AD (facoltativi): bind in sola lettura, ricerca per `givenName`+`sn` e poi `displayName`
@@ -51,9 +72,9 @@ lettore è tollerante e **non indovina** — ciò che non riconosce resta visibi
    (`contratti.rup`, `IMPORTA`) utente, data, nome del file e numeri di nuovi/aggiornati/invariati.
    Nota: i valori precompilati in una bozza (es. `rup_codice_fiscale`) stanno nella bozza come gli altri
    campi; se l'atto viene poi verificato con un modello esterno vale la pseudonimizzazione della Riservatezza.
-8. **Il file Word non si salva**: si legge in memoria nella sola richiesta di anteprima (massimo 10 MB, solo
-   `.docx`; lettura con `zipfile` + `lxml`, senza entità esterne né rete: python-docx NON è una dipendenza
-   dell'API, si usa solo nei test se installato).
+8. **Il file non si salva**: si legge in memoria nella sola richiesta di anteprima (massimo 10 MB, 5000 righe,
+   60 colonne). Formati e lettura in `common/contratti/rup_formati.py` (sezione sotto). python-docx NON è una
+   dipendenza dell'API (si usa solo nei test se installato); openpyxl sì (già nei requisiti dell'API).
 
 ## Come si legge il documento (`common/contratti/rup_import.py`)
 
@@ -84,11 +105,45 @@ sottoscritto/La sottoscritta» dà un solo blocco «non riconosciuto» con tutto
 altro modo (es. «residente», «matricola», un'altra etichetta del codice fiscale) compaiono come avvisi «testo
 non interpretato» o come dati mancanti da completare a mano nell'anteprima. In quel caso basta mandarmi un
 blocco anonimizzato del formato vero per aggiungere la variante (le regole sono tutte in `rup_import.py`).
-Un `.doc` (vecchio formato) va prima salvato come `.docx` da Word.
+I vecchi `.doc` e `.xls` si convertono con LibreOffice (servizio documenti); se il servizio non risponde, il
+messaggio chiede di salvarli come `.docx` o `.xlsx`. Per i fogli: un'intestazione con nomi di colonna diversi da
+quelli previsti si vede subito nella mappa delle colonne («non riconosciuta»); basta rinominare l'intestazione.
+
+## Formati (`common/contratti/rup_formati.py`)
+
+Il formato si riconosce **dal contenuto**: archivio zip → `mimetype` OpenDocument (testo → .odt, foglio → .ods)
+o parte principale Office (`word/document.xml` → .docx, `xl/workbook.xml` → .xlsx/.xlsm); contenitore OLE dei
+vecchi Office → .doc (flusso «WordDocument») o .xls («Workbook»), convertiti con il servizio documenti
+(LibreOffice, `DocumentiClient.converti`; se non risponde: 503 «salva il file come .docx o .xlsx»); PDF → errore
+chiaro; il resto è testo: CSV se un separatore (`;`, tabulazione, `,`) dà lo stesso numero di colonne su
+almeno il 60% delle righe (e le righe sono almeno due, o la sola riga è un'intestazione), altrimenti testo
+semplice letto come il Word. Codifica: UTF-8 con o senza BOM, altrimenti Windows-1252. L'estensione serve
+solo per i vecchi .doc/.xls ambigui. Sicurezza: openpyxl con `keep_vba=False` e `data_only=True` (nessuna macro
+né formula eseguita), XML con `resolve_entities=False`, `no_network=True`; limiti di dimensione, righe,
+colonne e ripetizioni di Calc (`number-columns-repeated`, `number-rows-repeated`).
+
+- **Testo** (.docx, .odt, testo): lo stesso lettore dei blocchi «Il sottoscritto…» (sotto). Nell'.odt contano
+  `text:p` e `text:h` anche nelle tabelle, `text:s`, tabulazioni e a capo; note, commenti e revisioni no.
+- **Tabelle** (.xlsx/.xlsm, .ods, CSV): il primo foglio con dati; la **riga di intestazione** è quella, fra le prime
+  20, con più colonne riconosciute (almeno due, o una «nome e cognome»); il testo sopra resta visibile come «non
+  riconosciuto». Sinonimi (senza maiuscole, accenti e punteggiatura): titolo; nome; cognome; nome e cognome,
+  cognome e nome, nominativo, RUP, dipendente, responsabile; sesso, genere, forma; luogo di nascita, nato a,
+  comune di nascita, luogo; data di nascita, nato il, nascita, data; codice fiscale, C.F., CF, cod. fisc.;
+  unità operativa, U.O., servizio, struttura, ufficio, reparto, in servizio presso; e-mail, mail, posta,
+  posta elettronica. Le colonne non riconosciute compaiono nell'anteprima («→ non riconosciuta»), con la mappa
+  colonne → campi, il formato e (CSV) separatore e codifica. Valori: data di Excel/Calc come data, numero
+  seriale di Excel, testo italiano come nel Word; sesso M/F, maschio/femmina, maschile/femminile, uomo/donna,
+  «Il sottoscritto»/«La sottoscritta» (altro: errore); «Ing. Mario» nella cella del nome → titolo separato;
+  colonna «nome e cognome» divisa come nel Word (codice fiscale, maiuscolo, particelle, regola); «l’» davanti
+  all'U.O. separato; e-mail del file controllata. Una cella con il testo «Il sottoscritto … individuato quale»
+  passa dal lettore del testo e le altre colonne lo completano; senza intestazione ma con quel testo nelle celle
+  si legge il testo; senza intestazione e senza testo, ogni riga è «non riconosciuta». Righe vuote ignorate.
 
 ## E-mail
 
-Ordine della proposta (`proponi_email` in `common/contratti/rup_anagrafica.py`):
+Ordine della proposta (`proponi_email` in `common/contratti/rup_anagrafica.py`), in Importazione:
+
+0. **colonna e-mail del file**, se c'è (provenienza `file`, stato `dal_file`; AD la conferma o dà un avviso).
 
 1. **modello** impostato dall'utente nella finestra e ricordato per l'ente (`rup_impostazioni`); **nessun
    modello predefinito** né dominio inventato. Segnaposto: `{nome}`, `{cognome}`, `{iniziale_nome}`,
@@ -111,13 +166,14 @@ Ogni proposta ha `provenienza` (modello / ad / esistente) e `stato`; senza e-mai
 | GET | `/api/v1/contratti/rup` | Mostra (scheda RUP) | RUP con anagrafica; CF e data in chiaro solo con Usa |
 | PUT | `/api/v1/contratti/rup/<id>` | Usa | modifica a mano (non l'e-mail) |
 | GET/PUT | `/api/v1/contratti/rup/import/impostazioni` | Mostra / Usa | modello dell'e-mail e regole |
-| POST | `/api/v1/contratti/rup/import/anteprima` | Usa | multipart `file` (.docx) + facoltativi regole, `ad_utente`, `ad_password`; non scrive |
-| POST | `/api/v1/contratti/rup/import/conferma` | Usa | `{file, righe: [{indice, rup_id, dati, campi}]}`; tutto o niente |
+| POST | `/api/v1/contratti/rup/import/anteprima` | Usa | multipart `file` (qualunque formato sopra), `modalita` (importazione/aggiornamento) + facoltativi regole, `ad_utente`, `ad_password`; risposta con `lettura` (formato, colonne, intestazione, dettagli), `righe`, `conteggi`, `nota`; non scrive |
+| POST | `/api/v1/contratti/rup/import/conferma` | Usa (+ Usa su Contratti se cambia un'e-mail con contratti) | `{file, modalita, righe: [{indice, rup_id, dati, campi}]}`; tutto o niente; esito con `email_cambiate`, `contratti_aggiornati` |
 
 Azioni dell'anteprima: **nuovo**, **aggiorna** (differenze campo per campo: titolo, nome e cognome nella tabella
 RUP, nome, cognome, e-mail, forma, luogo e data di nascita, codice fiscale, unità operativa; un dato assente dal
 documento non cancella quello presente), **invariato**, **da sistemare** (errori o e-mail mancante: non
-selezionata), **non riconosciuto** (non importabile). Conferma: un RUP esistente si aggiorna solo nei campi
+selezionata), **non riconosciuto** (non importabile), **non presente in AURA** (solo Aggiornamento). Le
+differenze sull'e-mail hanno `contratti` (quanti passeranno alla nuova). Conferma: un RUP esistente si aggiorna solo nei campi
 spuntati; controlli ripetuti sui valori corretti a mano; e-mail o codice fiscale già di un altro RUP, righe con la
 stessa e-mail, CF non valido → 422 con l'elenco delle righe e nulla scritto.
 
@@ -125,10 +181,16 @@ stessa e-mail, CF non valido → 422 con l'elenco delle righe e nulla scritto.
 
 Contratti → **RUP** (nuova scheda): elenco/scheda con titolo, nome e cognome, forma, luogo, data e CF (mascherati
 senza «Usa»), U.O., attivo, nome per i documenti, i due testi composti, origine dell'importazione. Pulsante
-**«Importa RUP da Word»**: «Scegli file», modello dell'e-mail e regole, credenziali AD facoltative, «Mostra
+**«Importa o aggiorna RUP»**: scelta Importazione / Aggiornamento, «Scegli file» (Word, Excel, LibreOffice, CSV,
+anche .doc e .xls) con accanto il **«?»** che apre la guida «Come preparare il file» (`rup_guida.dart`, unica
+fonte del testo: formati, esempio del testo Word, intestazioni consigliate e sinonimi, date e CSV, Importazione e
+Aggiornamento, righe non riconosciute; la stessa guida si apre in modalità guida cliccando sulla zona del file; un
+test Python controlla che le intestazioni e i sinonimi citati siano riconosciuti dal lettore), formato riconosciuto e
+mappa delle colonne, modello dell'e-mail e regole, credenziali AD facoltative, «Mostra
 l'anteprima», filtri per azione, una scheda per blocco con casella per includere, campi correggibili (titolo, nome,
-cognome, forma, e-mail con il suo stato, U.O.), differenze da spuntare, avvisi, testi composti, testo originale;
-«Importa le righe selezionate» e riepilogo.
+cognome, forma, e-mail con il suo stato, U.O.), differenze da spuntare con «Accetta tutte le modifiche» per riga e globale, avvisi, testi composti, testo
+originale; «Importa le righe selezionate» e riepilogo. In Aggiornamento le schede sono in sola lettura, le
+modifiche si applicano tutte e il pulsante è «Aggiorna i RUP».
 
 ## Uso negli atti
 
@@ -165,8 +227,11 @@ tolte dal testo, senza segnaposto vuoti.
   conferma, segnaposto); `LdapAuthenticator.cerca_email` in `api/src/auth/ldap.py`.
 - API, scheda RUP con importazione, `dati-atto` e precompilazione di Crea atto.
 - `deploy/datitec/permessi_nocobase_rup.sql`; istruzioni `deploy/datitec/aggiornamenti/2026-12-08_rup.md`.
-- Test: `common/tests/test_rup_import.py` (20), `api/tests/test_rup_api.py` (7, anche in CI),
-  `frontend/src/test/rup_test.dart` (2).
+- `common/contratti/rup_formati.py` (riconoscimento e lettura dei formati), due modalità, e-mail a cascata sui
+  contratti.
+- Test: `common/tests/test_rup_import.py` (20), `common/tests/test_rup_formati.py` (10, compresa la coerenza con la guida: docx, odt, xlsx con
+  openpyxl, ods a mano, CSV con ; , tabulazione in UTF-8 con/senza BOM e Windows-1252, .doc/.xls riconosciuti),
+  `api/tests/test_rup_api.py` (9, anche in CI: Aggiornamento da CSV, e-mail a cascata), `frontend/src/test/rup_test.dart` (4, compreso il «?»).
 
 ## Resta / domande aperte
 
@@ -176,24 +241,34 @@ tolte dal testo, senza segnaposto vuoti.
 - Se servisse un account di servizio AD in sola lettura per non chiedere la password a chi importa (oggi non
   c'è nella configurazione dell'ente).
 - Quando i modelli di Word degli atti saranno rivisti: aggiungere i campi `rup_dichiarazione` e `rup_servizio`.
+- Copie notturne da Bitrix24: se riscrivono `contratti.rup_email`, un cambio di e-mail fatto in AURA va fatto anche
+  in Bitrix24 (vedi decisione 4).
 - Pagina Crea atto: oggi non chiama `dati-atto` (la precompilazione avviene alla creazione della bozza); se si
   vuole vedere il testo del RUP prima di creare l'atto, va aggiunto lì (agente atti).
 
 ## Per il CHANGELOG (già riportato in `CHANGELOG.md`)
 
-## 08/12/2026 – RUP: anagrafica per gli atti e importazione da Word
+## 08/12/2026 – RUP: anagrafica per gli atti, importazione e aggiornamento da Word, Excel, LibreOffice o CSV
 
 - **Contratti → RUP** (nuova scheda `contratti.rup`): anagrafica dei RUP per gli atti con titolo, nome e cognome,
   forma del testo (maschile/femminile), luogo e data di nascita, codice fiscale, unità operativa e i due testi
   pronti «Il sottoscritto … codice fiscale …,» e «in servizio presso l’U.O. … individuato quale». Codice fiscale
   e data di nascita **cifrati** nel database e visibili solo con «Usa».
-- **Importa RUP da Word**: lettura tollerante dei blocchi «Il sottoscritto / La sottoscritta … individuato/a quale»
-  (titoli, date con il mese in lettere, apostrofi tipografici, spazi e a capo irregolari), controllo del codice
-  fiscale e della coerenza con la data, anteprima con nuovi / da aggiornare (differenze campo per campo) /
-  invariati / da sistemare / **non riconosciuti con il testo originale**; si scrive solo dopo la conferma, solo i
-  campi scelti, nessun RUP si disattiva o si cancella. Il file non si salva; nessun dato va al modello linguistico.
-- **E-mail proposta**: dal modello impostato per l'ente (`{nome}.{cognome}@…`, regole per nomi e cognomi doppi),
-  confermata o corretta da Active Directory (credenziali di chi importa, non salvate), o quella del RUP già presente.
+- **Importa o aggiorna RUP**: l'elenco in Word (.docx, .doc), Writer (.odt), Excel (.xlsx, .xlsm, .xls), Calc
+  (.ods) o CSV, **riconosciuto dal contenuto** (CSV: separatore e codifica da soli); nei fogli la riga di
+  intestazione e le colonne si trovano da sole (sinonimi), con la mappa colonne → campi nell'anteprima; il testo
+  «Il sottoscritto / La sottoscritta … individuato/a quale» si legge con tolleranza (titoli, date con il mese in
+  lettere, apostrofi tipografici, spazi e a capo irregolari). Controllo del codice fiscale e della coerenza con la
+  data. Il file non si salva; nessuna macro eseguita; nessun dato va al modello linguistico.
+- **Due modalità** con anteprima: **Importazione** aggiunge i nuovi e propone le modifiche dei RUP presenti campo
+  per campo («Accetta tutte le modifiche» per riga e globale); **Aggiornamento** aggiorna solo i RUP presenti,
+  riconosciuti da nome e cognome (che non cambiano), con tutti gli altri dati del file e una sola conferma; le
+  righe senza corrispondenza restano «non presenti in AURA». Testo non riconosciuto sempre visibile con
+  l'originale; un campo vuoto non cancella; nessun RUP si disattiva o si cancella.
+- **E-mail**: dal file, dal modello impostato per l'ente (`{nome}.{cognome}@…`, regole per nomi e cognomi doppi),
+  confermata o corretta da Active Directory (credenziali di chi importa, non salvate), o quella del RUP presente.
+  Il **cambio di e-mail** di un RUP sposta anche i suoi contratti (`contratti.rup_email`) nella stessa
+  transazione, con il numero nell'anteprima e nell'audit.
 - **Atti**: `dati-atto` del contratto e Crea atto offrono i segnaposto `rup_dichiarazione`, `rup_servizio`,
   `rup_codice_fiscale`, `rup_data_nascita`… (elenco in `progettazione/aura_rup.md`); i modelli esistenti non cambiano.
 - Migrazione `0093_rup_anagrafica.sql` (tabelle nuove; la tabella `rup` non si altera); con il database `nocobase`
