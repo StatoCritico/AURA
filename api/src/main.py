@@ -37,6 +37,8 @@ from routers import stato_servizi  # AURA: Amministrazione → Stato dei servizi
 from routers import mcp  # AURA: server MCP (strumenti per i client esterni)
 from routers import monitoraggio  # AURA: monitoraggio normativo (Archivi → Aggiornamenti)
 from routers import riservatezza  # AURA: Amministrazione → Riservatezza
+from routers import configurazione  # AURA: configurazione delle voci del menu (colori e «?»)
+from routers import webhook  # AURA: Archivi → Webhook (Bitrix24)
 from web import AttiFlask, ErroreApi
 from common.config import Settings, get_settings
 from common.db import crea_engine, crea_sessionmaker
@@ -229,6 +231,8 @@ def create_app(
         app.register_blueprint(modulo.bp)
     app.register_blueprint(mcp.bp)  # AURA: server MCP
     app.register_blueprint(monitoraggio.bp)  # AURA: monitoraggio normativo
+    app.register_blueprint(configurazione.bp)  # AURA: configurazione delle voci del menu
+    app.register_blueprint(webhook.bp)  # AURA: Archivi → Webhook
 
     log.info(
         "API avviata: LLM %s (%s), documenti %s, log %s",

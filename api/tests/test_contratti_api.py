@@ -178,6 +178,9 @@ class ContrattiApi(_Base):
         self.assertEqual(self._codici(c, macro="accordo_quadro"), ["24S05"])
         self.assertEqual(self._codici(c, macro="contratto_applicativo"), ["25S11"])
         self.assertEqual(self._codici(c, macro="servizio_professionale"), ["23I34"])
+        # pagina unica: affidamenti e servizi professionali insieme; più lettere in OR
+        self.assertEqual(self._codici(c, macro="affidamento|servizio_professionale"), ["23I34", "24UBT", "25L07", "26L19"])
+        self.assertEqual(self._codici(c, macro="affidamento|servizio_professionale", categoria="L|I"), ["23I34", "25L07", "26L19"])
         self.assertEqual(self._codici(c, anno="2025"), ["25L07", "25S11"])
         self.assertEqual(self._codici(c, categoria="L"), ["25L07", "26L19"])
         self.assertEqual(self._codici(c, categoria="I|E"), ["23I34"])
@@ -187,6 +190,7 @@ class ContrattiApi(_Base):
         self.assertEqual(self._codici(c, q="caldaia"), ["23I34", "25L07"])
         self._get(c, "/contratti", atteso=422, categoria="X")
         self._get(c, "/contratti", atteso=422, macro="incarico_professionale")
+        self._get(c, "/contratti", atteso=422, macro="affidamento|incarico_professionale")
         self.assertEqual(self._get(c, "/contratti/anni")["anni"], [2026, 2025, 2024, 2023])
         v = self._get(c, "/contratti/1")
         self.assertEqual((v["codice"], v["tipo_sigla"], v["famiglia"], v["operatore"], v["rup"], v["classificazione"]),

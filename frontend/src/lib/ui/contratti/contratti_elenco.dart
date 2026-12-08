@@ -13,11 +13,22 @@ List<Map<String, dynamic>> _lista(Map<String, dynamic> rif, String chiave) =>
 
 /// Lettere delle categorie del codice AAXNN di una famiglia (filtro rapido): I ed E sono i
 /// Servizi professionali, le altre gli affidamenti e i contratti.
-List<(String, String)> categorieDellaFamiglia(Map<String, dynamic> rif, String? macro) => [
-      for (final c in _lista(rif, 'categorie'))
-        if (macro != 'servizio_professionale' || c['codice'] == 'I' || c['codice'] == 'E')
-          if (macro != 'affidamento' || (c['codice'] != 'I' && c['codice'] != 'E')) (c['codice'] as String, c['nome'] as String),
-    ];
+List<(String, String)> categorieDellaFamiglia(Map<String, dynamic> rif, String? macro) {
+  // macro può indicare più famiglie insieme ("affidamento|servizio_professionale"): si uniscono le lettere
+  final famiglie = macro?.split('|').toSet();
+  bool ammessa(String codice) {
+    if (famiglie == null || famiglie.length != 1) return true;
+    final professionale = codice == 'I' || codice == 'E';
+    if (famiglie.contains('servizio_professionale')) return professionale;
+    if (famiglie.contains('affidamento')) return !professionale;
+    return true;
+  }
+
+  return [
+    for (final c in _lista(rif, 'categorie'))
+      if (ammessa(c['codice'] as String)) (c['codice'] as String, c['nome'] as String),
+  ];
+}
 
 /// Tutte le colonne di un contratto della tabella di NocoBase. Codice, anno, categoria,
 /// progressivo e sigla sono fissi dalla creazione (il codice lo assegna il database); fase e
@@ -98,7 +109,7 @@ class PulsanteCreaAtto extends StatelessWidget {
 
 /// Elenco dei contratti di una famiglia (sottovoce di "Contratti"), con i filtri per anno,
 /// classificazione, fase, operatore (ricerca libera con autocompletamento) e il filtro rapido per
-/// categoria (Affidamenti: lavori, servizi, forniture...; Servizi professionali: I ed E).
+/// categoria (tutte le lettere insieme, interruttori in OR).
 /// Vista doppia Elenco/Scheda. Tutto in una riga ([BarraSecondaria] di [TabellaScheda]): le
 /// sottovoci di Contratti ([schede], [controllerSchede]), i filtri, «Crea atto» e «Aggiungi
 /// contratto», «Elenco» e «Scheda singola».
@@ -136,6 +147,8 @@ class _ElencoContrattiState extends State<ElencoContratti> {
   late Future<List<Map<String, dynamic>>> _contratti;
   late Future<List<int>> _anni;
   int? _anno, _classificazione;
+  /// Lettere scelte nel filtro rapido: un clic accende, un secondo clic spegne; più lettere in OR.
+  final Set<String> _lettere = {};
   String? _categoria, _fase;
   Object? _operatore;
   Map<String, dynamic>? _selezionato;
@@ -152,7 +165,10 @@ class _ElencoContrattiState extends State<ElencoContratti> {
       if (widget.macro != null) 'macro': widget.macro!,
       if (_anno != null) 'anno': '$_anno',
       if (_classificazione != null) 'classificazione_id': '$_classificazione',
-      'categoria': ?_categoria,
+      if (widget.filtroRapido == 'categoria' && _lettere.isNotEmpty)
+        'categoria': (_lettere.toList()..sort()).join('|')
+      else
+        'categoria': ?_categoria,
       'stato': ?_fase,
       if (_operatore != null) 'operatore_id': '$_operatore',
     });
@@ -185,31 +201,37 @@ class _ElencoContrattiState extends State<ElencoContratti> {
         ),
       );
 
-  /// Filtro rapido per categoria: le lettere (F, L, S, U, P, O, R, A…; I ed E per i servizi
-  /// professionali), il nome al passaggio del mouse.
+  /// Filtro rapido per categoria: tutte le lettere insieme (F, L, S, U, P, O, R, A…, I ed E), il
+  /// nome al passaggio del mouse. Ogni lettera è un interruttore (un clic accende il filtro, un
+  /// secondo clic lo spegne) e le lettere accese valgono in OR: F e S mostrano forniture e servizi.
+  /// «Tutte» spegne tutte le lettere.
   Widget _rapido() {
     final rapido = widget.filtroRapido == 'categoria' ? categorieDellaFamiglia(widget.riferimenti, widget.macro) : const <(String, String)>[];
     if (rapido.length <= 1) return const SizedBox.shrink();
-    Widget chip(String? lettera, String testo, String suggerimento) => Tooltip(
+    Widget chip(String testo, String suggerimento, bool acceso, VoidCallback premi) => Tooltip(
           message: suggerimento,
           waitDuration: ritardoSuggerimento,
-          child: ChoiceChip(
+          child: FilterChip(
             label: Text(testo),
-            selected: _categoria == lettera,
+            selected: acceso,
             showCheckmark: false,
             visualDensity: VisualDensity.compact,
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             labelPadding: const EdgeInsets.symmetric(horizontal: 2),
-            onSelected: (_) => _filtra(() => _categoria = lettera),
+            onSelected: (_) => premi(),
           ),
         );
     return TestoGuida(
       titolo: 'Categoria',
       testo: 'Filtro rapido per categoria (lettera del codice del contratto): '
-          '${[for (final (l, n) in rapido) '$l = $n'].join(', ')}. «Tutte» toglie il filtro.',
+          '${[for (final (l, n) in rapido) '$l = $n'].join(', ')}. Un clic su una lettera la accende, un secondo '
+          'clic la spegne; con più lettere accese si vedono i contratti di tutte (per esempio F e S: forniture e '
+          'servizi). «Tutte» spegne le lettere.',
       child: Wrap(spacing: 4, runSpacing: 4, children: [
-        chip(null, 'Tutte', 'Tutte le categorie'),
-        for (final (lettera, nome) in rapido) chip(lettera, lettera, '$lettera · $nome'),
+        chip('Tutte', 'Tutte le categorie', _lettere.isEmpty, () => _filtra(_lettere.clear)),
+        for (final (lettera, nome) in rapido)
+          chip(lettera, '$lettera · $nome', _lettere.contains(lettera),
+              () => _filtra(() => _lettere.contains(lettera) ? _lettere.remove(lettera) : _lettere.add(lettera))),
       ]),
     );
   }

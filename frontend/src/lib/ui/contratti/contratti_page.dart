@@ -124,10 +124,11 @@ class _Contratti extends StatelessWidget {
   final bool solaLettura;
 
   static const _sottovoci = [
-    ('Affidamenti', Icons.assignment_turned_in_outlined, 'affidamento', 'categoria'),
-    ('Accordi quadro', Icons.account_tree_outlined, 'accordo_quadro', null),
-    ('Contratti applicativi', Icons.subdirectory_arrow_right, 'contratto_applicativo', null),
-    ('Servizi professionali', Icons.engineering_outlined, 'servizio_professionale', 'categoria'),
+    // pagina unica per imprese e professionisti (utente, 8/12): affidamenti e servizi professionali
+    // insieme, filtrati con le lettere della categoria
+    ('Contratti', Icons.assignment_turned_in_outlined, 'affidamento|servizio_professionale', 'categoria'),
+    ('Accordi quadro', Icons.account_tree_outlined, 'accordo_quadro', 'categoria'),
+    ('Contratti applicativi', Icons.subdirectory_arrow_right, 'contratto_applicativo', 'categoria'),
   ];
 
   @override

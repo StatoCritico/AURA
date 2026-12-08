@@ -62,12 +62,15 @@ jobs:
           python test_riservatezza_api.py
           python test_cronologia_api.py
           python test_rup_api.py
+          python test_webhook_api.py
+          python test_configurazione_voci_api.py
       - name: Test del worker
         working-directory: worker/tests
         run: |
           python test_trasparenza_worker.py
           python test_archivi_worker.py
           python test_monitoraggio_worker.py
+          python test_webhook_worker.py
       - name: Test di normattiva-sync
         working-directory: normattiva-sync/tests
         run: python test_avvisi_sync.py

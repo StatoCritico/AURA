@@ -12,14 +12,18 @@ Schede: **Tipi di contratto · Codici · Tipi di ruolo · Classificazioni · Cat
 (si apre su Contratti; `ContrattiPage(scheda: 'Operatori')` apre un'altra scheda).
 
 - Tabelle di riferimento: griglia modificabile, nuova voce, eliminazione solo se non usata (altrimenti si disattiva).
-- **Contratti**, con le sottovoci già filtrate per famiglia del tipo:
-  - *Affidamenti* (filtro rapido per categoria: lavori, servizi, forniture…) – schede annidate Ordini di lavoro, Ruoli;
+- **Contratti**, con le sottovoci (dall'8/12 una pagina unica per imprese e professionisti, richiesta dell'utente):
+  - *Contratti*: affidamenti e servizi professionali insieme (`macro=affidamento|servizio_professionale`) – le
+    schede annidate restano quelle della famiglia del contratto (Ordini di lavoro e Ruoli per gli affidamenti;
+    Ruoli coperti per i servizi professionali, ex Incarichi, D87);
   - *Accordi quadro* – schede annidate Contratti applicativi, Ruoli;
-  - *Contratti applicativi* – Ordini di lavoro, Ruoli;
-  - *Servizi professionali* (ex Incarichi, D87: categorie I ed E, filtro rapido I/E) – scheda Ruoli coperti (i ruoli
-    di Bitrix24 che il professionista copre sui contratti serviti, sola lettura).
+  - *Contratti applicativi* – Ordini di lavoro, Ruoli.
+  **Filtro rapido per categoria** in tutte e tre: tutte le lettere insieme (F, L, S, U, P, O, R, A, I, E), il nome
+  al passaggio del mouse. Ogni lettera è un **interruttore** (un clic accende il filtro, un secondo clic lo spegne);
+  le lettere accese valgono **in OR** (`categoria=F|S`: forniture e servizi); «Tutte» le spegne. L'API accetta
+  anche più famiglie in OR (`macro=a|b`).
   Famiglie: AQ → Accordi quadro, CA (o con `padre_id`) → Contratti applicativi, I/E → Servizi professionali,
-  il resto → Affidamenti (filtro rapido per categoria: F, L, S, U, P, O, R, A). Schede annidate: Ordini di lavoro (AURA),
+  il resto → Affidamenti. Schede annidate: Ordini di lavoro (AURA),
   Interventi e Ruoli (Bitrix24, sola lettura), **Cronologia** (eventi con fonte obbligatoria, conflitti, lacune,
   scadenze indicative: progettazione/aura_cronologia.md), Storico (trigger di NocoBase).
   Filtri: anno, classificazione, categoria, operatore (campo a ricerca libera con autocompletamento).

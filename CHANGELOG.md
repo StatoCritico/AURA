@@ -3,7 +3,7 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
 tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
-## 08/12/2026 – RUP: anagrafica per gli atti, importazione e aggiornamento da Word, Excel, LibreOffice o CSV
+## 08/12/2026 – RUP: anagrafica per gli atti e importazione; colori dei menu per permesso; Archivi → Webhook (Bitrix24)
 
 - **Contratti → RUP** (nuova scheda `contratti.rup`): anagrafica dei RUP per gli atti con titolo, nome e cognome,
   forma del testo (maschile/femminile), luogo e data di nascita, codice fiscale, unità operativa e i due testi
@@ -26,9 +26,36 @@ tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di 
   transazione, con il numero nell'anteprima e nell'audit.
 - **Atti**: `dati-atto` del contratto e Crea atto offrono i segnaposto `rup_dichiarazione`, `rup_servizio`,
   `rup_codice_fiscale`, `rup_data_nascita`… (elenco in `progettazione/aura_rup.md`); i modelli esistenti non cambiano.
+- **Archivi → Webhook** (nuova scheda `archivi.webhook`): l'elenco dei RUP autorevole è quello di AURA, che
+  alimenta Bitrix24 e mai il contrario. Webhook in ingresso di Bitrix24 salvato **cifrato** e mostrato mascherato
+  (solo https), interno/esterno, prova di connessione in sola lettura (portale, utente del webhook, permessi,
+  processi, campi utente), mappatura con i valori delle copie notturne (processo 1044, campi `ufCrm13Rup` e
+  `assignedById`, dominio aziendale), **anteprima** e **applica** del RUP dei contratti con le stesse regole delle
+  copie notturne (RUP attivo, un solo utente Bitrix24 attivo con quell'e-mail, solo i campi diversi, circa 2
+  richieste al secondo, batch, un errore non ferma gli altri), **invio immediato** dei soli contratti toccati
+  dopo un'importazione/aggiornamento dei RUP che cambia e-mail o un cambio del RUP di un contratto, registro dei
+  giri e audit. Le e-mail dei RUP inviate a un portale esterno passano dal controllo delle uscite con la
+  conferma di chi avvia. Migrazione `0095_webhook.sql`; dettagli in `progettazione/aura_bitrix.md`.
 - Migrazione `0093_rup_anagrafica.sql` (tabelle nuove; la tabella `rup` non si altera); con il database `nocobase`
   separato, permesso di scrittura sulla tabella `rup` (`deploy/datitec/permessi_nocobase_rup.sql`). Istruzioni:
   `deploy/datitec/aggiornamenti/2026-12-08_rup.md`.
+- **Colori dei pulsanti dei menu** (schede delle barre e voci del menu laterale): bordo, testo e icona **blu** come
+  prima per «Usa», **verdi** (#0B7A35) per «Mostra» (sola consultazione), **arancio** (#A85200) per una funzione
+  **non ancora configurata**, prima del permesso; contrasto AA sui fondi dell'app; un puntino arancio sulla voce del
+  menu se lo è solo qualche sua scheda. Il **«?»** di ogni scheda e voce inizia con lo stato («puoi usare questa
+  funzione», «sola consultazione», «funzione non ancora configurata»); all'amministratore dice anche che cosa
+  configurare e dove (es. «Archivi → Server MCP», «Amministrazione → Posta in uscita», «file .env su datitec:
+  VISURA_API_URL»), agli altri «chiedi all'amministratore». **Amministrazione → Gruppi** usa gli stessi colori
+  (Usa blu, Mostra verde, Inattivo grigio; «Misto» ora viola) e segna in arancio le voci non configurate. Registro
+  unico dei requisiti in `common/configurazione_voci.py` (controlli locali, senza chiamate di rete) e API
+  `GET /api/v1/configurazione/voci` (dettagli solo all'amministratore, memoria di 60 secondi). Nessuna migrazione.
+  Dettagli in `progettazione/aura_colori_voci.md`.
+
+- **Contratti → Contratti, pagina unica** per imprese e professionisti: le sottovoci Affidamenti e Servizi
+  professionali diventano una sola, «Contratti» (restano Accordi quadro e Contratti applicativi). Il filtro rapido
+  mostra **tutte le lettere insieme**; ogni lettera è un interruttore (un clic accende, un secondo clic spegne) e le
+  lettere accese valgono **in OR** (F e S: forniture e servizi), anche negli accordi quadro e negli applicativi.
+  L'API `/contratti` accetta più famiglie in OR (`macro=affidamento|servizio_professionale`).
 
 ## 06/12/2026 – Riservatezza: dati sensibili, scelta del modello, controllo e registro delle uscite
 

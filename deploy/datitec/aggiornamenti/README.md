@@ -7,4 +7,4 @@ resta il riferimento generale; per aggiornare si segue il file della data.
 | Data | File | Contenuto |
 |---|---|---|
 | 06/12/2026 | [2026-12-06_aggiornamento.md](2026-12-06_aggiornamento.md) | riservatezza, sicurezza, stato dei servizi, server MCP, monitoraggio normativo, cronologia, prova della chiamata di funzioni |
-| 08/12/2026 | [2026-12-08_rup.md](2026-12-08_rup.md) | RUP: anagrafica per gli atti, importazione e aggiornamento da Word, Excel, LibreOffice o CSV con anteprima, migrazione 0093, permesso di scrittura sulla tabella `rup` |
+| 08/12/2026 | [2026-12-08_rup.md](2026-12-08_rup.md) | RUP: anagrafica per gli atti, importazione e aggiornamento da Word, Excel, LibreOffice o CSV con anteprima, migrazione 0093, permesso di scrittura sulla tabella `rup`; colori dei pulsanti dei menu per permesso e «?» con lo stato; Archivi → Webhook (Bitrix24, migrazione 0095); Contratti: pagina unica per imprese e professionisti, filtro per lettere a interruttori in OR |

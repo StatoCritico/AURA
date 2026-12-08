@@ -21,7 +21,8 @@ verifica. Ogni minuto il worker:
 - invia le email in coda (notifiche_email, common/posta.py) con l'SMTP di ogni ente;
 - fa il giro dei temi sorvegliati dovuti (common/monitoraggio/temi.py: novità da Normattiva,
   classificazione con il modello interno, riepilogo agli iscritti);
-- cancella ricerche registrate e feedback scaduti (common/registro_ricerche.py).
+- cancella ricerche registrate e feedback scaduti (common/registro_ricerche.py);
+- esegue i giri dei webhook rimasti in coda (Archivi → Webhook, webhook.py).
 """
 
 from __future__ import annotations
@@ -61,6 +62,7 @@ from common.models import (
 from common.normattiva import NormattivaClient
 from common.verifica import analizza
 from archivi import LavoriArchivi
+from webhook import LavoriWebhook
 from assistente import LavoriAssistente
 from strumenti import LavoriStrumenti
 from trasparenza import LavoriTrasparenza
@@ -108,6 +110,8 @@ class Worker:
         self._in_lavorazione_strumenti = asyncio.Lock()
         # Archivi (AURA): aggiornamento immediato delle fonti, censimento MEF
         self.archivi = LavoriArchivi(sessionmaker)
+        # Archivi → Webhook (AURA): RUP dei contratti verso Bitrix24, stessa coda «archivi»
+        self.webhook = LavoriWebhook(sessionmaker, settings)
         self._ultima_pulizia_ricerche = datetime.min
 
     def ferma(self) -> None:
@@ -409,6 +413,13 @@ class Worker:
             await db.commit()
             return attesa
 
+    async def gestisci_archivi(self, dati: dict[str, Any]) -> None:
+        """Coda «archivi»: lavori di Archivi o giri dei webhook ({"giro_webhook_id"})."""
+        if "giro_webhook_id" in dati:
+            await self.webhook.gestisci(dati)
+        else:
+            await self.archivi.gestisci(dati)
+
     # --- manutenzione ---------------------------------------------------------------------
 
     async def recupera_bloccate(self) -> int:
@@ -527,6 +538,7 @@ class Worker:
         except Exception:
             log.exception("Errore nella manutenzione della coda")
         await self.controlla_monitor()
+        await self.webhook.manutenzione()
         await self.controlla_temi()
         await self.invia_email()
         await self.pulisci_ricerche()
@@ -593,7 +605,7 @@ class Worker:
         await self.coda.consuma(coda.TRASPARENZA, self.gestisci_trasparenza)
         await self.coda.consuma(coda.ASSISTENTE, self.gestisci_assistente)
         await self.coda.consuma(coda.STRUMENTI, self.gestisci_strumento)
-        await self.coda.consuma(coda.ARCHIVI, self.archivi.gestisci)
+        await self.coda.consuma(coda.ARCHIVI, self.gestisci_archivi)
         log.info(
             "Worker %s avviato: code %s, %s, %s, %s e %s, modello %s",
             self.nome,
@@ -621,4 +633,5 @@ class Worker:
         async with self._in_lavorazione, self._in_lavorazione_assistente, self._in_lavorazione_strumenti:
             pass
         await self.archivi.attendi_tutti()
+        await self.webhook.attendi_tutti()
         log.info("Worker %s fermato", self.nome)

@@ -153,6 +153,13 @@ Da lanciare dopo ogni migrazione dell'IT e prima di ogni aggiornamento di AURA.
   sola lettura: una modifica fatta da AURA verrebbe comunque sovrascritta la notte. Le righe
   create da AURA hanno `bitrix_id` vuoto: la copia notturna crea lo specchio in Bitrix24 come per
   quelle create in NocoBase.
+- **RUP (regola dell'8/12/2026): l'anagrafica dei RUP autorevole è in AURA; AURA alimenta Bitrix24**,
+  mai il contrario. Tabella `rup` e `contratti.rup_email` si scrivono solo da AURA/NocoBase (le copie
+  notturne non scrivono mai `rup`); ogni notte le copie notturne portano il RUP dei contratti verso
+  Bitrix24 (processo 1044, campi `ufCrm13Rup` e `assignedById`, utente trovato da `rup_email`); AURA
+  fa l'invio immediato dopo un cambio e la verifica manuale con le stesse regole (Archivi → Webhook,
+  `progettazione/aura_bitrix.md`). Il RUP degli Interventi (1046) per ora resta deciso in Bitrix24;
+  passerà ad AURA con il pulsante «crea nuovo» (vedi aura_bitrix.md, «In seguito»).
 - **Servizio di documenti** (zgx): legge i contratti di NocoBase; non vede le bozze di AURA.
 - **Cartelle e documenti**: li scrive l'agente del file server; AURA salva gli atti nelle
   cartelle di fase e non scrive `cartelle`/`documenti`.

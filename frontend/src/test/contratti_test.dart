@@ -83,21 +83,47 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    for (final s in ['Affidamenti', 'Accordi quadro', 'Contratti applicativi', 'Servizi professionali']) {
+    // pagina unica: niente sottovoci separate per imprese e professionisti
+    for (final s in ['Accordi quadro', 'Contratti applicativi']) {
       expect(find.text(s), findsWidgets);
     }
+    expect(find.text('Affidamenti'), findsNothing);
+    expect(find.text('Contratti'), findsWidgets);
+    expect(find.text('Servizi professionali'), findsNothing);
     expect(find.textContaining('Incarichi'), findsNothing);
-    expect(chiamate.any((c) => c.contains('macro=affidamento')), isTrue, reason: '$chiamate');
+    expect(chiamate.any((c) => c.contains('macro=affidamento%7Cservizio_professionale') || c.contains('macro=affidamento|servizio_professionale')),
+        isTrue, reason: '$chiamate');
     expect(find.text('25L07'), findsOneWidget);
-    await tester.tap(find.text('Servizi professionali').first);
-    await tester.pumpAndSettle();
-    expect(chiamate.any((c) => c.contains('macro=servizio_professionale')), isTrue, reason: '$chiamate');
-    // filtro rapido per categoria: solo I ed E, la lettera con il nome al passaggio del mouse
+    // tutte le lettere insieme, il nome al passaggio del mouse
+    expect(find.byTooltip('L · Lavori'), findsOneWidget);
     expect(find.byTooltip('I · Servizi professionali'), findsOneWidget);
-    expect(find.byTooltip('L · Lavori'), findsNothing);
-    await tester.tap(find.byTooltip('E · Servizi professionali energy'));
+    String ultimaCategoria() {
+      final u = chiamate.lastWhere((c) => c.contains('/contratti/contratti'));
+      return Uri.parse(u).queryParameters['categoria'] ?? '';
+    }
+
+    // un clic accende la lettera
+    await tester.tap(find.byTooltip('L · Lavori'));
     await tester.pumpAndSettle();
-    expect(chiamate.any((c) => c.contains('categoria=E')), isTrue, reason: '$chiamate');
+    expect(ultimaCategoria(), 'L');
+    // una seconda lettera: OR
+    await tester.tap(find.byTooltip('I · Servizi professionali'));
+    await tester.pumpAndSettle();
+    expect(ultimaCategoria(), 'I|L');
+    // un secondo clic spegne
+    await tester.tap(find.byTooltip('L · Lavori'));
+    await tester.pumpAndSettle();
+    expect(ultimaCategoria(), 'I');
+    await tester.tap(find.byTooltip('I · Servizi professionali'));
+    await tester.pumpAndSettle();
+    expect(ultimaCategoria(), '');
+    // «Tutte» spegne tutto
+    await tester.tap(find.byTooltip('L · Lavori'));
+    await tester.tap(find.byTooltip('I · Servizi professionali'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Tutte le categorie'));
+    await tester.pumpAndSettle();
+    expect(ultimaCategoria(), '');
   });
 
   test('colonne del contratto: fissi e Bitrix24 in sola lettura', () {
@@ -110,5 +136,7 @@ void main() {
     }
     expect(campoApiContratto('codice_appalti_aura_id'), 'codice_appalti_id');
     expect(categorieDellaFamiglia(riferimenti, 'affidamento').map((c) => c.$1), ['F', 'L']);
+    expect(categorieDellaFamiglia(riferimenti, 'servizio_professionale').map((c) => c.$1), ['I', 'E']);
+    expect(categorieDellaFamiglia(riferimenti, 'affidamento|servizio_professionale').map((c) => c.$1), ['F', 'L', 'I', 'E']);
   });
 }

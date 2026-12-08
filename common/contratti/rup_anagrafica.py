@@ -624,6 +624,8 @@ async def conferma(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: st
             r = await dbn.execute(update(t).where(func.lower(t.c.rup_email) == vecchia).values(**valori))
             esito["email_cambiate"] += 1
             esito["contratti_aggiornati"] += int(r.rowcount or 0)
+            # per l'invio immediato a Bitrix24 (routers/webhook.py): chi chiama lo toglie dalla risposta
+            esito.setdefault("_email_nuove", []).append(aggiorna["email"])
         a = s.anagrafica
         if a is None:
             a = RupAnagrafica(ente_id=ente_id, rup_id=rup_id)

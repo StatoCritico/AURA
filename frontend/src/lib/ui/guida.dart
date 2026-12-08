@@ -128,9 +128,10 @@ const _guide = <String, Guida>{
     'Vocabolari dei contratti (tipi, codici, ruoli, classificazioni, categorie), i contratti e gli operatori economici.',
     'Fase e classificazione dei contratti le decide Bitrix24: qui sono in sola lettura. «Crea atto» porta in Atti con il contratto già scelto.',
   ]),
-  'Affidamenti': Guida('Contratti', [
-    'Le sottovoci sono già filtrate per famiglia: affidamenti, accordi quadro, contratti applicativi, servizi professionali.',
-    'Si filtra ancora per anno, classificazione, categoria e operatore. Doppio clic su un contratto per la sua scheda.',
+  'Contratti': Guida('Contratti', [
+    'Contratti: affidamenti e servizi professionali insieme (imprese e professionisti); Accordi quadro e Contratti applicativi a parte.',
+    'Le lettere della categoria sono interruttori: un clic accende il filtro, un secondo clic lo spegne; con più lettere accese si vedono i contratti di tutte (F e S: forniture e servizi). «Tutte» le spegne.',
+    'Si filtra ancora per anno, classificazione, fase e operatore. Doppio clic su un contratto per la sua scheda.',
     'Affidamenti e contratti applicativi hanno gli ordini di lavoro; gli accordi quadro i loro applicativi; i servizi professionali i ruoli coperti.',
   ]),
   'Dati': Guida('Scheda del contratto', [

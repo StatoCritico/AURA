@@ -45,9 +45,11 @@ di sovrascriverli)».
    aggiornano `rup.email` e poi `contratti.rup_email` (con `modificato_da`) nella stessa transazione, audit con
    i conteggi (`email_cambiate`, `contratti_aggiornati`). Se ci sono contratti serve anche «Usa» su Contratti →
    Contratti. I permessi SQL su `contratti` (INSERT, UPDATE) e `TABELLE_SCRITTE` c'erano già. Dalla scheda RUP
-   l'e-mail non si modifica a mano. **Da verificare**: se le copie notturne da Bitrix24 riscrivono
-   `contratti.rup_email` con il valore di Bitrix24, dopo un cambio di e-mail il valore vecchio non passerebbe
-   più il controllo del database (RUP inesistente): va cambiata anche in Bitrix24.
+   l'e-mail non si modifica a mano. **Regola (8/12/2026): l'anagrafica dei RUP autorevole è in AURA; AURA
+   alimenta Bitrix24**, mai il contrario: le copie notturne non scrivono né `rup` né `contratti.rup_email`, e
+   portano ogni notte il RUP dei contratti verso Bitrix24; dopo un cambio di e-mail AURA accoda subito l'invio
+   dei contratti toccati (Archivi → Webhook, `progettazione/aura_bitrix.md`), se il webhook è attivo con
+   l'invio immediato acceso.
 4bis. **Due modalità** (`modalita`): **Importazione** aggiunge i nuovi e propone le modifiche dei presenti
    (riconosciuti da codice fiscale, nome o e-mail), con «Accetta tutte le modifiche» per riga e globale;
    **Aggiornamento** lavora solo sui RUP presenti, riconosciuti da nome+cognome (senza maiuscole, accenti e spazi
@@ -241,8 +243,7 @@ tolte dal testo, senza segnaposto vuoti.
 - Se servisse un account di servizio AD in sola lettura per non chiedere la password a chi importa (oggi non
   c'è nella configurazione dell'ente).
 - Quando i modelli di Word degli atti saranno rivisti: aggiungere i campi `rup_dichiarazione` e `rup_servizio`.
-- Copie notturne da Bitrix24: se riscrivono `contratti.rup_email`, un cambio di e-mail fatto in AURA va fatto anche
-  in Bitrix24 (vedi decisione 4).
+- Bitrix24: risolto con la regola dell'8/12 (AURA alimenta Bitrix24; decisione 4 e `progettazione/aura_bitrix.md`).
 - Pagina Crea atto: oggi non chiama `dati-atto` (la precompilazione avviene alla creazione della bozza); se si
   vuole vedere il testo del RUP prima di creare l'atto, va aggiunto lì (agente atti).
 

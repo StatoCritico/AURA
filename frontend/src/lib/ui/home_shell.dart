@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:provider/provider.dart';
 
+import '../api/api_client.dart';
 import '../stato/auth_state.dart';
+import '../stato/configurazione_voci.dart';
 import 'admin/admin_page.dart';
 import 'archivi/archivi_page.dart';
 import 'archivi/temi_sorvegliati.dart' show AvvisiNormativiPanel;
@@ -14,6 +16,7 @@ import 'lavori_in_corso.dart';
 import 'patrimonio/patrimonio_page.dart';
 import 'assistente/assistente_page.dart';
 import 'atti_page.dart';
+import 'colori_voci.dart';
 import 'comuni.dart';
 import 'home_page.dart';
 import 'strumenti/strumenti_page.dart';
@@ -83,11 +86,29 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     NavigazioneAura.istanza.addListener(_suNavigazione);
+    // AURA: colori dei pulsanti dei menu secondo la configurazione delle funzioni (colori_voci.dart)
+    ConfigurazioneVoci.istanza.addListener(_suConfigurazione);
+    if (_api case final api?) ConfigurazioneVoci.istanza.carica(api);
+  }
+
+  /// L'API, se c'è (nei test delle singole pagine può mancare).
+  ApiClient? get _api {
+    try {
+      return context.read<ApiClient>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  void _suConfigurazione() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     NavigazioneAura.istanza.removeListener(_suNavigazione);
+    // la configurazione resta: la rilegge la HomeShell successiva (es. dopo un nuovo accesso)
+    ConfigurazioneVoci.istanza.removeListener(_suConfigurazione);
     _conversazione.dispose();
     super.dispose();
   }
@@ -119,6 +140,16 @@ class _HomeShellState extends State<HomeShell> {
     if (i < 0 || i >= voci.length || !voci[i].attiva) return; // voce disattivata o assente
     if (!await _puoiLasciare()) return;
     PermessoScheda.azzera(); // la voce nuova parte dal suo permesso
+    // la configurazione si cambia in Amministrazione e in Archivi: uscendo da lì si rilegge
+    // subito (anche la memoria dell'API), altrimenti se è più vecchia di un minuto
+    final precedente = _indice < voci.length ? voci[_indice].chiave : null;
+    if (_api case final api?) {
+      if (precedente == 'amministrazione' || precedente == 'archivi') {
+        ConfigurazioneVoci.istanza.carica(api, aggiorna: true);
+      } else {
+        ConfigurazioneVoci.istanza.seVecchia(api);
+      }
+    }
     setState(() {
       _indice = i;
       _scheda = scheda;
@@ -478,7 +509,7 @@ class _HomeShellState extends State<HomeShell> {
     );
 
     // Solo la pagina selezionata, con una chiave nuova a ogni selezione: niente dati vecchi
-    final contenuto = Navigator(
+    final contenuto = VoceAttiva(chiave: voci[indice].chiave, child: Navigator(
       key: ValueKey(_generazione),
       observers: [_pagine],
       // AURA: le voci senza schede (Home, Manutenzione, Energia) con il permesso del gruppo sulla
@@ -489,7 +520,7 @@ class _HomeShellState extends State<HomeShell> {
             ? PermessoScheda.voce(context, voci[indice].chiave, child: voci[indice].pagina)
             : voci[indice].pagina,
       ),
-    );
+    ));
     // Il frame centrale: in alto la barra fissa con il nome della macrovoce (sotto, le pagine
     // mettono la loro barra delle schede, anch'essa fissa); scorre solo il contenuto
     final centrale = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -508,7 +539,7 @@ class _HomeShellState extends State<HomeShell> {
             selezionata: indice,
             onSeleziona: _seleziona,
             utente: menuUtente,
-            voci: [for (final v in voci) VoceMenu(v.etichetta, v.icona, attiva: v.attiva, motivo: v.motivo)],
+            voci: [for (final v in voci) _voceMenu(v)],
           ),
           const VerticalDivider(width: 1),
           Expanded(child: centrale),
@@ -523,6 +554,22 @@ class _HomeShellState extends State<HomeShell> {
       ),
       drawer: _pannelloVoci(voci, indice),
       body: contenuto,
+    );
+  }
+
+  /// La voce del menu laterale con il colore del suo stato (colori_voci.dart: Usa blu come
+  /// sempre, Mostra verde, non configurata arancio), il puntino arancio se lo è solo qualche
+  /// scheda e la guida per la modalità guida (prima riga: lo stato).
+  VoceMenu _voceMenu(_Voce v) {
+    final u = widget.utente;
+    return VoceMenu(
+      v.etichetta,
+      v.icona,
+      attiva: v.attiva,
+      motivo: v.motivo,
+      stato: statoPrincipale(u, v.chiave),
+      segno: qualcheSchedaNonConfigurata(u, v.chiave),
+      guida: () => conStato(Guida(v.etichetta, ['${suggerimentoDi(v.etichetta)}.']), u, v.chiave, principale: true),
     );
   }
 
@@ -543,6 +590,10 @@ class _HomeShellState extends State<HomeShell> {
               const Divider(),
               for (final (i, v) in voci.indexed)
                 ListTile(
+                  // colore dello stato (colori_voci.dart); «Usa» com'è
+                  iconColor: colorePulsante(statoPrincipale(widget.utente, v.chiave)),
+                  textColor: colorePulsante(statoPrincipale(widget.utente, v.chiave)),
+                  selectedColor: colorePulsante(statoPrincipale(widget.utente, v.chiave)),
                   leading: Icon(v.icona),
                   title: Text(v.etichetta),
                   subtitle: v.attiva ? null : const Text('Disattivata'),
@@ -579,12 +630,29 @@ enum MenuPrincipale {
 
 /// Una macrovoce del [MenuLaterale].
 class VoceMenu {
-  const VoceMenu(this.etichetta, this.icona, {this.attiva = true, this.motivo});
+  const VoceMenu(
+    this.etichetta,
+    this.icona, {
+    this.attiva = true,
+    this.motivo,
+    this.stato = StatoPulsante.usa,
+    this.segno = false,
+    this.guida,
+  });
 
   final String etichetta;
   final IconData icona;
   final bool attiva;
   final String? motivo; // perché è disattivata
+
+  /// Colore di icona, nome e bordo (colori_voci.dart).
+  final StatoPulsante stato;
+
+  /// Puntino arancio: qualche scheda della voce non è configurata.
+  final bool segno;
+
+  /// Guida della voce in modalità guida (null: il clic annulla la modalità, come prima).
+  final Guida Function()? guida;
 }
 
 /// Menu principale verticale a sinistra: le macrovoci a partire dalla Home (scorrono con la
@@ -649,55 +717,92 @@ class _VoceLaterale extends StatelessWidget {
     final tema = Theme.of(context);
     final colori = tema.colorScheme;
     final attiva = onTap != null;
+    // AURA (8/12/2026): «Mostra» verde, non configurata arancio, con il bordo della pillola;
+    // «Usa» com'era (colori_voci.dart)
+    final dello = attiva ? colorePulsante(voce.stato) : null;
     final colore = !attiva
         ? colori.onSurface.withValues(alpha: 0.38)
-        : selezionata
-            ? colori.onSecondaryContainer
-            : colori.onSurfaceVariant;
-    final icona = AnimatedContainer(
+        : dello ??
+            (selezionata ? colori.onSecondaryContainer : colori.onSurfaceVariant);
+    final pillola = AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       width: 56,
       height: 32,
       decoration: BoxDecoration(
-        color: selezionata ? colori.secondaryContainer : Colors.transparent,
+        color: !selezionata
+            ? Colors.transparent
+            : dello == null
+                ? colori.secondaryContainer
+                : Color.alphaBlend(dello.withValues(alpha: 0.12), colori.surface),
         borderRadius: BorderRadius.circular(16),
+        border: dello == null ? null : Border.all(color: dello, width: 1.5),
       ),
       child: Icon(voce.icona, color: colore),
     );
-    return Semantics(
-      button: true,
-      selected: selezionata,
-      enabled: attiva,
-      label: voce.etichetta,
-      excludeSemantics: true,
-      child: Tooltip(
-        message: attiva ? voce.etichetta : '${voce.etichetta}: ${voce.motivo ?? 'voce disattivata'}',
-        waitDuration: conEtichetta ? const Duration(milliseconds: 800) : Duration.zero,
-        child: InkWell(
-          onTap: onTap,
-          mouseCursor: attiva ? SystemMouseCursors.click : SystemMouseCursors.forbidden,
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: conEtichetta ? 6 : 8, horizontal: 4),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              icona,
-              if (conEtichetta) ...[
-                const SizedBox(height: 4),
-                Text(
-                  voce.etichetta,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: tema.textTheme.labelMedium?.copyWith(
-                    color: !attiva
-                        ? colore
-                        : selezionata
-                            ? colori.onSurface
-                            : colori.onSurfaceVariant,
-                    fontWeight: selezionata ? FontWeight.w600 : null,
-                  ),
+    // il puntino arancio: qualche scheda della voce non è configurata
+    final icona = !voce.segno
+        ? pillola
+        : Stack(clipBehavior: Clip.none, children: [
+            pillola,
+            Positioned(
+              right: -2,
+              top: -2,
+              child: Container(
+                key: const ValueKey('segno-non-configurata'),
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: ColoriVoci.nonConfigurata,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: colori.surface, width: 1.5),
                 ),
-              ],
-            ]),
+              ),
+            ),
+          ]);
+    final suggerimento = !attiva
+        ? '${voce.etichetta}: ${voce.motivo ?? 'voce disattivata'}'
+        : voce.stato == StatoPulsante.nonConfigurata
+            ? '${voce.etichetta}: funzione non ancora configurata'
+            : voce.segno
+                ? '${voce.etichetta}: alcune schede non sono ancora configurate'
+                : voce.stato == StatoPulsante.mostra
+                    ? '${voce.etichetta}: sola consultazione'
+                    : voce.etichetta;
+    return MarcaGuida(
+      guida: voce.guida,
+      child: Semantics(
+        button: true,
+        selected: selezionata,
+        enabled: attiva,
+        label: suggerimento,
+        excludeSemantics: true,
+        child: Tooltip(
+          message: suggerimento,
+          waitDuration: conEtichetta ? const Duration(milliseconds: 800) : Duration.zero,
+          child: InkWell(
+            onTap: onTap,
+            mouseCursor: attiva ? SystemMouseCursors.click : SystemMouseCursors.forbidden,
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: conEtichetta ? 6 : 8, horizontal: 4),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                icona,
+                if (conEtichetta) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    voce.etichetta,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: tema.textTheme.labelMedium?.copyWith(
+                      color: !attiva
+                          ? colore
+                          : dello ?? (selezionata ? colori.onSurface : colori.onSurfaceVariant),
+                      fontWeight: selezionata ? FontWeight.w600 : null,
+                    ),
+                  ),
+                ],
+              ]),
+            ),
           ),
         ),
       ),

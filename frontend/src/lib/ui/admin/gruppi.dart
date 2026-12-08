@@ -1,19 +1,34 @@
 import 'package:flutter/material.dart';
 
+import '../../stato/configurazione_voci.dart';
 import '../../stato/voci_menu.dart';
+import '../colori_voci.dart';
 import '../comuni.dart';
 import 'ente_accesso.dart' show etichettaRuolo;
 
-/// Permesso di una voce del menu: icona, nome, colore e spiegazione (legenda).
+/// Permesso di una voce del menu: icona, nome, colore e spiegazione (legenda). I colori sono
+/// quelli dei pulsanti dei menu (colori_voci.dart, 8/12/2026): Usa blu, Mostra verde, Inattivo
+/// grigio; l'arancio è riservato alle funzioni non configurate.
 const permessiGruppi = {
-  'usa': (Icons.check_circle, 'Usa', Color(0xFF2E7D32), 'la funzione si vede e si usa per intero'),
-  'mostra': (Icons.visibility_outlined, 'Mostra', Color(0xFF1565C0),
+  'usa': (Icons.check_circle, 'Usa', ColoriVoci.usa, 'la funzione si vede e si usa per intero'),
+  'mostra': (Icons.visibility_outlined, 'Mostra', ColoriVoci.mostra,
       'si vede in consultazione (filtri, ricerche e viste), senza modifiche né esportazioni'),
-  'inattivo': (Icons.block, 'Inattivo', Color(0xFF757575), 'la voce non compare'),
+  'inattivo': (Icons.block, 'Inattivo', ColoriVoci.inattivo, 'la voce non compare'),
 };
 
-/// Una voce principale con schede di permessi diversi.
-const _misto = (Icons.tonality, 'Misto', Color(0xFFE65100), 'le schede della voce hanno permessi diversi');
+/// Una voce principale con schede di permessi diversi (viola: non è uno dei colori dei pulsanti).
+const _misto = (Icons.tonality, 'Misto', Color(0xFF6A3D9A), 'le schede della voce hanno permessi diversi');
+
+/// Segno arancio accanto al nome di una voce non configurata (colori_voci.dart), con il
+/// suggerimento che rimanda al «?» della voce.
+Widget _segnoNonConfigurata(String chiave) => Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Tooltip(
+        message: 'Funzione non ancora configurata: il «?» della voce dice che cosa configurare e dove',
+        child: Icon(Icons.build_circle_outlined, key: Key('non-configurata-$chiave'), size: 16,
+            color: ColoriVoci.nonConfigurata, semanticLabel: 'non configurata'),
+      ),
+    );
 
 /// AURA – Amministrazione → Gruppi: tabella con i gruppi in colonna e le voci del menu in riga.
 /// Ogni voce del menu verticale (riga principale) si espande nelle schede della sua barra
@@ -47,6 +62,17 @@ class _GruppiPageState extends State<GruppiPage> {
   void initState() {
     super.initState();
     _carica();
+    ConfigurazioneVoci.istanza.addListener(_suConfigurazione);
+  }
+
+  void _suConfigurazione() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    ConfigurazioneVoci.istanza.removeListener(_suConfigurazione);
+    super.dispose();
   }
 
   void _carica() => setState(() {
@@ -252,7 +278,8 @@ class _GruppiPageState extends State<GruppiPage> {
     final aspetto = Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: colore.withValues(alpha: bloccato ? 0.06 : (principale ? 0.16 : 0.10)),
+        // fondo appena tinto: il testo resta sopra 4,5:1 anche sulle righe principali (8/12/2026)
+        color: colore.withValues(alpha: bloccato ? 0.03 : 0.06),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: colore.withValues(alpha: 0.5)),
       ),
@@ -403,12 +430,16 @@ class _GruppiPageState extends State<GruppiPage> {
                       Icon(_aperte.contains(p.chiave) ? Icons.expand_more : Icons.chevron_right, size: 20,
                           semanticLabel: _aperte.contains(p.chiave) ? 'Comprimi' : 'Espandi'),
                     const SizedBox(width: 4),
-                    Expanded(
+                    Flexible(
                       child: Text(
                         schede(p).isEmpty ? p.etichetta : '${p.etichetta} (${schede(p).length})',
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
+                    // la voce o, finché le schede sono chiuse, una delle sue schede
+                    if (!ConfigurazioneVoci.istanza.configurata(p.chiave) ||
+                        schede(p).any((s) => !ConfigurazioneVoci.istanza.configurata(s.chiave)))
+                      _segnoNonConfigurata(p.chiave),
                   ]),
                 ),
               ),
@@ -420,7 +451,10 @@ class _GruppiPageState extends State<GruppiPage> {
                   key: Key('riga-${s.chiave}'),
                   Padding(
                     padding: const EdgeInsets.only(left: 36, right: 8),
-                    child: Text(s.etichetta, overflow: TextOverflow.ellipsis),
+                    child: Row(children: [
+                      Flexible(child: Text(s.etichetta, overflow: TextOverflow.ellipsis)),
+                      if (!ConfigurazioneVoci.istanza.configurata(s.chiave)) _segnoNonConfigurata(s.chiave),
+                    ]),
                   ),
                   [for (final g in gruppi) _cella(g, s, const [])],
                 ),
@@ -438,7 +472,12 @@ class _GruppiPageState extends State<GruppiPage> {
                   'accesso (o ricaricamento della pagina) degli utenti del gruppo. Admin ha sempre tutto.'),
               const SizedBox(height: 8),
               Wrap(spacing: 16, runSpacing: 4, children: [
-                for (final (icona, nome, colore, spiegazione) in [...permessiGruppi.values, _misto])
+                for (final (icona, nome, colore, spiegazione) in [
+                  ...permessiGruppi.values,
+                  _misto,
+                  (Icons.build_circle_outlined, 'Arancio', ColoriVoci.nonConfigurata,
+                      'accanto al nome: funzione non ancora configurata (vedi il «?» della voce)'),
+                ])
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(icona, size: 16, color: colore),
                     const SizedBox(width: 4),

@@ -12,6 +12,7 @@ import 'monitor_convenzioni.dart';
 import 'popola_banche_dati.dart';
 import 'server_mcp.dart';
 import 'temi_sorvegliati.dart';
+import 'webhook.dart';
 
 /// Archivi (voce di menu `archivi`, progettazione/aura_pacchetti.md): pacchetti di modelli e
 /// checklist (la stessa pagina di Amministrazione → Pacchetti), censimento MEF da confrontare con
@@ -35,6 +36,7 @@ class ArchiviPage extends StatelessWidget {
           ])),
       (const Scheda(Icon(Icons.travel_explore), 'Monitor convenzioni'), const MonitorConvenzioniPanel()),
       (const Scheda(Icon(Icons.hub_outlined), 'Server MCP'), const ServerMcpPanel()),
+      (const Scheda(Icon(Icons.webhook_outlined), 'Webhook'), const WebhookPanel()),
       (
         const Scheda(Icon(Icons.folder_open_outlined), 'Percorsi'),
         ListView(padding: const EdgeInsets.all(16), children: const [PercorsiPanel()]),

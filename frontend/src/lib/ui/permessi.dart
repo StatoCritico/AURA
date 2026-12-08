@@ -191,3 +191,22 @@ class _RenderDisattivato extends RenderProxyBox {
     return true;
   }
 }
+
+/// La voce del menu principale aperta (chiave di vociMenu, es. 'patrimonio'): la mette
+/// home_shell.dart intorno alla pagina. [BarraSchede] la legge per colorare le schede della sua
+/// barra di primo livello secondo permesso e configurazione (colori_voci.dart).
+class VoceAttiva extends InheritedWidget {
+  const VoceAttiva({super.key, required this.chiave, required super.child});
+
+  final String chiave;
+
+  /// La voce aperta; null fuori da home_shell (test delle singole pagine).
+  static String? di(BuildContext context) => context.getInheritedWidgetOfExactType<VoceAttiva>()?.chiave;
+
+  @override
+  bool updateShouldNotify(VoceAttiva oldWidget) => chiave != oldWidget.chiave;
+}
+
+/// [context] sta dentro il contenuto di una scheda ([PermessoScheda]): una barra qui è annidata,
+/// non è quella di primo livello della voce.
+bool dentroScheda(BuildContext context) => context.getInheritedWidgetOfExactType<_PermessoEreditato>() != null;

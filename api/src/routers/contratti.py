@@ -676,9 +676,11 @@ async def _query_contratti():
             q = q.where(colonna == valore)
     macro = (request.args.get("macro") or "").strip()
     if macro:
-        if macro not in MACRO_TIPI:
+        famiglie = [m.strip() for m in macro.split("|") if m.strip()]
+        if not famiglie or any(m not in MACRO_TIPI for m in famiglie):
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Famiglia non valida: {', '.join(MACRO_TIPI)}")
-        q = q.where(condizione_famiglia(macro, await _ids_tipo(SIGLA_ACCORDO_QUADRO), await _ids_tipo(SIGLA_APPLICATIVO)))
+        id_aq, id_ca = await _ids_tipo(SIGLA_ACCORDO_QUADRO), await _ids_tipo(SIGLA_APPLICATIVO)
+        q = q.where(or_(*[condizione_famiglia(m, id_aq, id_ca) for m in famiglie]))
     testo = (request.args.get("q") or "").strip().lower()
     if testo:
         simile = f"%{testo}%"
@@ -691,7 +693,7 @@ async def _query_contratti():
 @lettura
 async def elenco_contratti():
     """Contratti filtrati per `anno`, `classificazione_id`, `categoria` (lettere, anche più d'una
-    con "|"), `operatore_id`, `macro` (famiglia), `tipo_contratto_id`, `padre_id`, `stato` (fase),
+    con "|", in OR), `operatore_id`, `macro` (famiglia, anche più d'una con "|", in OR), `tipo_contratto_id`, `padre_id`, `stato` (fase),
     `rup_email`, `q` (titolo, codice, CIG, CUP, determina), `storico=1` (anche i chiusi); dal più
     recente. `limit` (massimo 5000) e `offset` per le pagine."""
     q = await _query_contratti()
@@ -842,6 +844,7 @@ async def modifica_contratto(contratto_id: int):
     c = await _contratto(contratto_id)
     dati = corpo(ContrattoIn).model_dump(exclude_unset=True)
     await _valida_contratto(dati, attuale=c)
+    rup_cambiato = "rup_email" in dati and (dati["rup_email"] or "").lower() != (c.rup_email or "").lower()
     dati_aura = {k: dati.pop(k) for k in _CAMPI_AURA if k in dati}
     for k, v in dati.items():
         setattr(c, k, v)
@@ -856,6 +859,11 @@ async def modifica_contratto(contratto_id: int):
     await _aggiorna_aura(c, dati_aura, nascita_predefinita=_nascita(c, set(await colonne_presenti(s, Contratto))))
     audit(db(), utente(), "contratti.contratti", str(c.id), "MODIFICA", {"campi": sorted([*dati, *dati_aura])})
     await _salva(s, db())
+    if rup_cambiato and dati.get("rup_email"):
+        # AURA alimenta Bitrix24: invio immediato del nuovo RUP (progettazione/aura_bitrix.md)
+        from routers.webhook import accoda_dopo_modifica
+
+        await accoda_dopo_modifica("contratto", contratti_id=[contratto_id])
     c = await _contratto(contratto_id)
     await scrittura.ricarica(s, c)
     return _vista_contratto(c, await _Nomi.carica([c]))
@@ -1342,9 +1350,15 @@ async def conferma_import_rup():
           {"file": dati.file or None, "modalita": dati.modalita, "nuovi": esito["nuovi"],
            "aggiornati": esito["aggiornati"], "invariati": esito["invariati"],
            "email_cambiate": esito["email_cambiate"], "contratti_aggiornati": esito["contratti_aggiornati"]})  # fmt: skip
+    email_nuove = esito.pop("_email_nuove", [])
     await _salva(s, db())
     log.info("Importazione dei RUP (%s): %d nuovi, %d aggiornati, %d invariati, %d contratti con la nuova e-mail",
              dati.modalita, esito["nuovi"], esito["aggiornati"], esito["invariati"], esito["contratti_aggiornati"])  # fmt: skip
+    if email_nuove and esito["contratti_aggiornati"]:
+        # AURA alimenta Bitrix24: invio immediato del RUP dei contratti toccati (progettazione/aura_bitrix.md)
+        from routers.webhook import accoda_dopo_modifica
+
+        await accoda_dopo_modifica("rup", email=email_nuove)
     return esito
 
 

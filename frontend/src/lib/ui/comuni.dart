@@ -5,8 +5,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../api/api_client.dart';
 import '../config.dart';
+import '../stato/auth_state.dart';
+import '../stato/configurazione_voci.dart';
+import 'colori_voci.dart';
 import 'crediti.dart';
 import 'guida.dart';
+import 'permessi.dart';
 
 export 'guida.dart'
     show Guida, MarcaGuida, ModalitaGuida, TestoGuida, apriGuida, guidaDi, guidaVoce, ritardoSuggerimento, suggerimentoDi;
@@ -304,8 +308,33 @@ class BarraSchede extends StatelessWidget {
 
   Guida get _guida => guida ?? guidaDi([for (final s in schede) s.testo]);
 
+  /// AURA (8/12/2026): la barra di primo livello di una voce del menu (dentro [VoceAttiva], non
+  /// dentro una scheda) colora le schede secondo permesso e configurazione (colori_voci.dart):
+  /// testo, icona e linea della scheda aperta in verde per «Mostra», in arancio se la funzione
+  /// non è configurata; «Usa» resta com'è. Il «?» di ogni scheda inizia con il suo stato.
   @override
   Widget build(BuildContext context) {
+    final voce = VoceAttiva.di(context);
+    if (voce == null || dentroScheda(context)) return _barra(context, null, const []);
+    final chiavi = [for (final s in schede) chiaveScheda(voce, s.testo)];
+    if (chiavi.every((c) => c == null)) return _barra(context, null, const []);
+    return ListenableBuilder(
+      listenable: ConfigurazioneVoci.istanza,
+      builder: (context, _) => _barra(context, utenteDi(context), chiavi),
+    );
+  }
+
+  /// La barra; [chiavi]: chiave di vociMenu di ogni scheda (null o vuota: senza colori).
+  Widget _barra(BuildContext context, Utente? utente, List<String?> chiavi) {
+    final colori = [
+      for (final (i, _) in schede.indexed)
+        i < chiavi.length && chiavi[i] != null ? colorePulsante(statoVoce(utente, chiavi[i]!)) : null,
+    ];
+    Guida guidaScheda(int i) {
+      final g = guidaVoce(schede[i].testo, sezione: _guida);
+      return i < chiavi.length && chiavi[i] != null ? conStato(g, utente, chiavi[i]!) : g;
+    }
+
     final tema = Theme.of(context);
     final testi = larghezzeSchede(context, schede);
     final conIcone = schede.every((s) => s.icona != null);
@@ -329,6 +358,8 @@ class BarraSchede extends StatelessWidget {
               controller: controller ?? DefaultTabController.of(context),
               onTap: onTap,
               sezione: _guida,
+              colori: colori,
+              guidaScheda: guidaScheda,
             );
             if (!conAiuto) return selettore;
             return DecoratedBox(
@@ -341,24 +372,35 @@ class BarraSchede extends StatelessWidget {
               ),
             );
           }
-          final barra = TabBar(
+          Widget tabBar(Color? indicatore) => TabBar(
             controller: controller,
             isScrollable: scorrevole,
             tabAlignment: scorrevole ? TabAlignment.start : null,
             onTap: onTap,
             dividerHeight: conAiuto ? 0 : null,
+            indicatorColor: indicatore,
             tabs: [
-              for (final s in schede)
+              for (final (i, s) in schede.indexed)
                 Tooltip(
                   message: modo == ModoSchede.icone ? '${s.testo}: ${s.testoSuggerimento}' : s.testoSuggerimento,
                   waitDuration: ritardoSuggerimento,
                   child: MarcaGuida(
-                    guida: () => guidaVoce(s.testo, sezione: _guida),
-                    child: modo == ModoSchede.icone ? Tab(icon: s.icona) : s,
+                    guida: () => guidaScheda(i),
+                    child: _schedaColorata(s, colori[i], soloIcona: modo == ModoSchede.icone),
                   ),
                 ),
             ],
           );
+          // la linea sotto la scheda aperta ha il colore della scheda (verde, arancio o il blu di sempre)
+          final barra = colori.every((c) => c == null)
+              ? tabBar(null)
+              : Builder(builder: (context) {
+                  final aperta = controller ?? DefaultTabController.of(context);
+                  return ListenableBuilder(
+                    listenable: aperta,
+                    builder: (context, _) => tabBar(colori[aperta.index.clamp(0, colori.length - 1)]),
+                  );
+                });
           if (!conAiuto) return barra;
           // il pulsante «Guida» subito dopo l'ultima voce; la linea sotto prosegue fino al bordo
           final larghezza = BarraSchede.larghezzaNelModo(modo, testi, conIcone: conIcone, scorrevole: scorrevole);
@@ -380,6 +422,14 @@ class BarraSchede extends StatelessWidget {
         },
       ),
     );
+  }
+
+  /// La scheda [s] con testo e icona del [colore] (null: com'è, con i colori della TabBar).
+  static Widget _schedaColorata(Scheda s, Color? colore, {required bool soloIcona}) {
+    if (colore == null) return soloIcona ? Tab(icon: s.icona) : s;
+    final icona = s.icona == null ? null : IconTheme.merge(data: IconThemeData(color: colore), child: s.icona!);
+    if (soloIcona) return Tab(icon: icona);
+    return Tab(icon: icona, child: Text(s.testo, style: TextStyle(color: colore), overflow: TextOverflow.fade, softWrap: false));
   }
 }
 
@@ -791,21 +841,35 @@ class _VoceVista extends StatelessWidget {
 
 /// La scheda aperta, con la freccia: apre l'elenco di tutte le schede.
 class _SelettoreSchede extends StatelessWidget {
-  const _SelettoreSchede({required this.schede, required this.controller, this.onTap, this.sezione});
+  const _SelettoreSchede({
+    required this.schede,
+    required this.controller,
+    this.onTap,
+    this.sezione,
+    this.colori = const [],
+    this.guidaScheda,
+  });
 
   final List<Scheda> schede;
   final TabController controller;
   final ValueChanged<int>? onTap;
   final Guida? sezione;
 
+  /// Colore di ogni scheda (colori_voci.dart; null: il blu di sempre).
+  final List<Color?> colori;
+
+  /// Guida della scheda i (con lo stato); null: [guidaVoce].
+  final Guida Function(int)? guidaScheda;
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: controller,
     builder: (context, _) {
       final aperta = schede[controller.index];
-      final colore = Theme.of(context).colorScheme.primary;
+      final indice = controller.index;
+      final colore = (indice < colori.length ? colori[indice] : null) ?? Theme.of(context).colorScheme.primary;
       return MarcaGuida(
-        guida: () => guidaVoce(aperta.testo, sezione: sezione),
+        guida: () => guidaScheda?.call(indice) ?? guidaVoce(aperta.testo, sezione: sezione),
         child: Material(
           color: Colors.transparent,
           shape: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
@@ -825,7 +889,14 @@ class _SelettoreSchede extends StatelessWidget {
                   value: i,
                   padding: EdgeInsets.zero,
                   child: PointerInterceptor(
-                    child: ListTile(leading: s.icona, title: Text(s.testo), selected: i == controller.index),
+                    child: ListTile(
+                      leading: s.icona,
+                      title: Text(s.testo),
+                      selected: i == controller.index,
+                      iconColor: i < colori.length ? colori[i] : null,
+                      textColor: i < colori.length ? colori[i] : null,
+                      selectedColor: i < colori.length ? colori[i] : null,
+                    ),
                   ),
                 ),
             ],
