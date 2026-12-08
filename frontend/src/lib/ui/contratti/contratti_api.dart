@@ -74,15 +74,19 @@ class ContrattiApi {
   Future<Map<String, dynamic>> salvaImpostazioniImportRup(Map<String, dynamic> dati) async =>
       await api.put('$base/rup/import/impostazioni', dati) as Map<String, dynamic>;
 
-  /// Primo tempo: il .docx (non si salva) e, se ci sono, le credenziali di Active Directory (non
+  /// Primo tempo: l'elenco in Word, Excel, LibreOffice o CSV (non si salva), la `modalita` e, se ci sono, le credenziali di Active Directory (non
   /// si salvano). {file, righe, conteggi, ad, regole, campi}
   Future<Map<String, dynamic>> anteprimaImportRup(String nome, Uint8List bytes, Map<String, String> campi) async =>
       await api.postMultipart('$base/rup/import/anteprima', campi: campi, campoFile: 'file', bytes: bytes, nomeFile: nome)
           as Map<String, dynamic>;
 
   /// Secondo tempo: scrive le righe confermate. {nuovi, aggiornati, invariati, righe}
-  Future<Map<String, dynamic>> confermaImportRup(String file, List<Map<String, dynamic>> righe) async =>
-      await api.post('$base/rup/import/conferma', {'file': file, 'righe': righe}) as Map<String, dynamic>;
+  /// [modalita]: «importazione» o «aggiornamento». {nuovi, aggiornati, invariati, email_cambiate,
+  /// contratti_aggiornati, righe}
+  Future<Map<String, dynamic>> confermaImportRup(String file, List<Map<String, dynamic>> righe,
+          {String modalita = 'importazione'}) async =>
+      await api.post('$base/rup/import/conferma', {'file': file, 'righe': righe, 'modalita': modalita})
+          as Map<String, dynamic>;
 
   // --- Contratti ---
 

@@ -1,5 +1,5 @@
 -- AURA - Anagrafica dei RUP per gli atti (08/12/2026, progettazione/aura_rup.md).
--- Importazione da Word (Contratti -> RUP -> «Importa RUP da Word»): per ogni RUP della tabella
+-- Importazione da Word (Contratti -> RUP -> «Importa o aggiorna RUP»): per ogni RUP della tabella
 -- `rup` dell'archivio, i dati che quella tabella non ha. La tabella `rup` NON si altera (regola
 -- del 29/11: AURA non cambia la struttura delle tabelle dei dati dell'ufficio tecnico): qui,
 -- collegati per rup.id, nome e cognome separati, forma del testo (maschile/femminile, come

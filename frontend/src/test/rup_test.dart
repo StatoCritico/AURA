@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:atti_pa/api/api_client.dart';
 import 'package:atti_pa/ui/contratti/contratti_api.dart';
 import 'package:atti_pa/ui/contratti/rup.dart';
+import 'package:atti_pa/ui/contratti/rup_guida.dart';
 import 'package:atti_pa/util/scelta_file.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,7 +40,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mario Rossi'), findsOneWidget);
     expect(find.text('•••••• (riservato)'), findsNWidgets(2));
-    expect(find.text('Importa RUP da Word'), findsOneWidget);
+    expect(find.text('Importa o aggiorna RUP'), findsOneWidget);
   });
 
   testWidgets('anteprima, correzione e conferma delle righe selezionate', (tester) async {
@@ -124,6 +125,8 @@ void main() {
     await tester.tap(find.text('Da aggiornare (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Titolo: Ing. → Arch.'), findsOneWidget);
+    await tester.ensureVisible(find.text('Titolo: Ing. → Arch.'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Titolo: Ing. → Arch.'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Importa le righe selezionate'));
@@ -133,5 +136,112 @@ void main() {
     expect((righe[0]['dati'] as Map)['email'], 'm.rossi@esempio.it');
     expect(righe[1]['campi'], ['unita_operativa']);
     expect(find.textContaining('Nuovi: 1'), findsOneWidget);
+    expect((inviati['conferma'] as Map)['modalita'], 'importazione');
+  });
+
+  testWidgets('aggiornamento da CSV: formato, colonne, e-mail a cascata e una sola conferma', (tester) async {
+    tester.view.physicalSize = const Size(2400, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final inviati = <String, Object?>{};
+    final anteprima = {
+      'file': 'aggiorna.csv',
+      'modalita': 'aggiornamento',
+      'nota': 'Un campo vuoto nel file non cancella il dato presente in AURA',
+      'lettura': {
+        'formato': 'csv', 'nome_formato': 'CSV', 'tabellare': true, 'riga_intestazione': 1,
+        'dettagli': ['separatore «punto e virgola», codifica UTF-8'],
+        'colonne': [
+          {'colonna': 1, 'intestazione': 'Cognome', 'campo': 'cognome', 'etichetta': 'cognome'},
+          {'colonna': 2, 'intestazione': 'Telefono', 'campo': null, 'etichetta': null},
+        ],
+      },
+      'conteggi': {'aggiorna': 1, 'non_presente': 1},
+      'ad': {'consultato': false, 'messaggio': ''},
+      'righe': [
+        {
+          'indice': 1, 'origine': 'riga 2', 'azione': 'aggiorna', 'testo': 'Bianco | Paolo', 'selezionata': true,
+          'nome_completo': 'Paolo Bianco', 'rup_id': 7, 'avvisi': [],
+          'dati': {'nome': 'Paolo', 'cognome': 'Bianco', 'email': 'paolo.bianco@esempio.it', 'titolo': 'Arch.'},
+          'email': {'proposta': 'paolo.bianco@esempio.it', 'provenienza': 'esistente', 'stato': 'esistente'},
+          'differenze': [
+            {'campo': 'titolo', 'etichetta': 'Titolo', 'attuale': 'Ing.', 'nuovo': 'Arch.', 'proposta': true},
+            {'campo': 'email', 'etichetta': 'E-mail', 'attuale': 'paolo.bianco@esempio.it', 'nuovo': 'p.bianco@esempio.it',
+              'proposta': true, 'contratti': 3},
+          ],
+        },
+        {
+          'indice': 2, 'origine': 'riga 3', 'azione': 'non_presente', 'testo': 'Neri | Anna', 'selezionata': false,
+          'nome_completo': 'Anna Neri', 'rup_id': null, 'avvisi': [], 'differenze': [],
+          'dati': {'nome': 'Anna', 'cognome': 'Neri'},
+          'email': {'proposta': null, 'provenienza': null, 'stato': 'mancante'},
+        },
+      ],
+    };
+    final client = MockClient((r) async {
+      final percorso = r.url.path;
+      if (percorso.endsWith('/rup/import/impostazioni') && r.method == 'GET') {
+        return json({'modello': '', 'ad_configurato': false});
+      }
+      if (percorso.endsWith('/rup/import/impostazioni')) return json(jsonDecode(r.body) as Object);
+      if (percorso.endsWith('/rup/import/anteprima')) {
+        inviati['anteprima'] = r.body;
+        return json(anteprima);
+      }
+      if (percorso.endsWith('/rup/import/conferma')) {
+        inviati['conferma'] = jsonDecode(r.body);
+        return json({'nuovi': 0, 'aggiornati': 1, 'invariati': 0, 'email_cambiate': 1, 'contratti_aggiornati': 3, 'righe': []});
+      }
+      return json({});
+    });
+    final api = ContrattiApi(ApiClient('', client: client));
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: ImportaRupDialog(api: api, file: FileScelto('aggiorna.csv', Uint8List.fromList([1])))),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Aggiornamento'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mostra l\'anteprima'));
+    await tester.pumpAndSettle();
+    expect('${inviati['anteprima']}', contains('aggiornamento'));
+    expect(find.textContaining('Formato riconosciuto: CSV'), findsOneWidget);
+    expect(find.text('Telefono → non riconosciuta'), findsOneWidget);
+    expect(find.text('Non presente in AURA (1)'), findsOneWidget);
+    expect(find.textContaining('3 contratti passeranno alla nuova e-mail'), findsOneWidget);
+    expect(find.text('Accetta tutte le modifiche'), findsNothing); // in Aggiornamento si applica tutto
+    await tester.tap(find.text('Aggiorna i RUP'));
+    await tester.pumpAndSettle();
+    final conferma = inviati['conferma'] as Map;
+    expect(conferma['modalita'], 'aggiornamento');
+    final righe = (conferma['righe'] as List).cast<Map<String, dynamic>>();
+    expect(righe.map((r) => r['indice']), [1]);
+    expect(Set.of(righe.single['campi'] as List), {'titolo', 'email'});
+    expect(find.textContaining('contratti passati alla nuova e-mail: 3'), findsOneWidget);
+  });
+
+  testWidgets('il «?» accanto alla scelta del file apre la guida per preparare il file', (tester) async {
+    tester.view.physicalSize = const Size(2400, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final client = MockClient((r) async => json({'modello': '', 'ad_configurato': false}));
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: ImportaRupDialog(api: ContrattiApi(ApiClient('', client: client)))),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Come preparare il file'));
+    await tester.pumpAndSettle();
+    expect(find.text('Come preparare il file dei RUP'), findsOneWidget);
+    for (final t in titoliGuidaRup) {
+      await tester.scrollUntilVisible(find.text('■ $t'), 200, scrollable: find.byType(Scrollable).last);
+      expect(find.text('■ $t'), findsOneWidget, reason: t);
+      if (t == titoliGuidaRup[2]) {
+        await tester.scrollUntilVisible(find.textContaining(intestazioniRup.join(' · ')), 100,
+            scrollable: find.byType(Scrollable).last);
+        expect(find.textContaining(intestazioniRup.join(' · ')), findsOneWidget);
+      }
+    }
+    await tester.tap(find.byTooltip('Chiudi la guida'));
+    await tester.pumpAndSettle();
+    expect(find.text('Come preparare il file dei RUP'), findsNothing);
   });
 }
