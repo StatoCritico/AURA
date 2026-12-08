@@ -390,6 +390,8 @@ class Candidato:
     unita_operativa: str | None = None
     articolo_uo: str | None = None  # «l’», «la »... davanti all'unità operativa, come scritto
     testo_seguente: str | None = None  # quello che segue «individuato quale»
+    email: str | None = None  # dalla colonna e-mail dei file tabellari
+    origine: str | None = None  # «riga 5» nei file tabellari
     avvisi: list[Avviso] = field(default_factory=list)
 
     def avvisa(self, livello: str, testo: str) -> None:
