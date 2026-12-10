@@ -12,7 +12,8 @@
 --   contratti.presa_in_carico «Presa in carico»: Amministrativi usa, Admin usa, altri inattivo.
 -- Le righe si aggiungono solo se mancano (le scelte fatte in Amministrazione -> Gruppi restano);
 -- l'API crea da sola le righe mancanti con gli stessi permessi (assicura_gruppi).
--- Tabella nuova: si puo' rilanciare.
+-- users.sigla_contratti: sigla dell'operatore interno per il codice e la cartella dei contratti assegnati.
+-- Tabella e colonna nuove: si puo' rilanciare.
 
 -- Sicurezza: va eseguito sul database di AURA, mai sul vecchio database `nocobase`.
 DROP PROCEDURE IF EXISTS aura_non_su_nocobase;
@@ -46,7 +47,7 @@ CREATE TABLE IF NOT EXISTS proposte_contratto (
     procedura                VARCHAR(40) NULL,
     finanziamento            VARCHAR(40) NULL,
     finanziamento_dettaglio  VARCHAR(255) NULL,
-    cup                      VARCHAR(15) NULL,
+    cup                      JSON NULL,                   -- elenco dei codici CUP (il primo e' il principale)
     cui                      VARCHAR(21) NULL,
     ambito                   VARCHAR(20) NULL,
     sedi                     JSON NULL,                   -- id delle sedi
@@ -60,6 +61,7 @@ CREATE TABLE IF NOT EXISTS proposte_contratto (
     motivo_respinta          TEXT NULL,
     inviata_il               DATETIME NULL,
     presa_da                 CHAR(36) NULL,               -- users.id dell'amministrativo
+    assegnatario_id          CHAR(36) NULL,               -- users.id dell'amministrativo a cui e' assegnato il contratto
     presa_il                 DATETIME NULL,
     contratto_id             BIGINT UNSIGNED NULL,        -- contratti.id creato dalla proposta
     creata_il                DATETIME NULL,
@@ -71,8 +73,16 @@ CREATE TABLE IF NOT EXISTS proposte_contratto (
     KEY ix_proposte_rup (ente_id, rup_utente_id),
     CONSTRAINT fk_proposte_ente FOREIGN KEY (ente_id) REFERENCES enti(id) ON DELETE CASCADE,
     CONSTRAINT fk_proposte_rup FOREIGN KEY (rup_utente_id) REFERENCES users(id) ON DELETE SET NULL,
-    CONSTRAINT fk_proposte_presa_da FOREIGN KEY (presa_da) REFERENCES users(id) ON DELETE SET NULL
+    CONSTRAINT fk_proposte_presa_da FOREIGN KEY (presa_da) REFERENCES users(id) ON DELETE SET NULL,
+    CONSTRAINT fk_proposte_assegnatario FOREIGN KEY (assegnatario_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;  -- set di caratteri del database, come 0001_schema.sql (chiavi esterne su enti e users)
+
+-- Sigla dell'operatore interno (2-4 lettere maiuscole) dell'utente AURA, usata nel codice e nella
+-- cartella dei contratti di cui e' assegnatario (decisione dell'utente del 10/12, ore 23:57)
+SET @manca := (SELECT COUNT(*) = 0 FROM information_schema.COLUMNS
+               WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'sigla_contratti');
+SET @sql := IF(@manca, 'ALTER TABLE users ADD COLUMN sigla_contratti VARCHAR(4) NULL, ADD UNIQUE KEY uq_users_sigla_contratti (sigla_contratti)', 'DO 0');
+PREPARE passo FROM @sql; EXECUTE passo; DEALLOCATE PREPARE passo;
 
 -- Permessi predefiniti delle due schede nuove, solo dove la riga manca
 INSERT IGNORE INTO gruppo_voci (gruppo_id, voce, permesso)

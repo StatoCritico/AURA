@@ -8,14 +8,21 @@
 -- percorso_cartella), continuano a funzionare. Nessuna colonna si rinomina o si toglie:
 --   oggetto_compatto = colonna esistente `oggetto_breve` (nome della cartella);
 --   `titolo` resta (AURA lo scrive uguale ai primi 255 caratteri di oggetto_esteso);
---   `cig` resta = CIG principale, `cup` resta = codice del CUP (li scrive AURA).
+--   `cig` resta = CIG principale, `cup` resta = CUP principale (li scrive AURA).
 --
 -- 1. colonne nuove di `contratti` (solo se mancano);
 -- 2. tabella `cig` (un contratto ha zero, uno o piu' CIG; un CIG appartiene a un solo contratto);
--- 3. tabella `cup` (un contratto ha un CUP o nessuno; un CUP puo' servire piu' contratti);
+-- 3. anagrafica `cup` e collegamento `contratti_cup` (decisione dell'utente del 10/12, ore 23:57: un
+--    contratto ha zero, uno o piu' CUP, al massimo uno principale; lo stesso CUP serve piu' contratti
+--    dello stesso progetto: progettazione, lavori, DL);
 -- 4. dati: una riga `cig` (tipo principale) per ogni contratti.cig non vuoto, una riga `cup` per
---    ogni contratti.cup valido, contratti.cup_id; contratti_aura.data_nascita ->
+--    ogni contratti.cup valido con il collegamento principale; contratti_aura.data_nascita ->
 --    contratti.data_avvio_procedura (solo dove e' vuota); poi la tabella contratti_aura si toglie.
+--
+-- Accordi quadro di categoria L o S (decisione del 10/12): il trigger trg_contratti_codice_ins di oggi
+-- accetterebbe solo L, ma la sua definizione esatta non e' nel repository: NON si ricrea qui. Il
+-- controllo L/S lo fa AURA (common/contratti/proposte.py); il file di aggiornamento del 11/12 stampa
+-- il trigger con SHOW CREATE TRIGGER per correggerlo dopo averlo visto (DOMANDE_contratti.md).
 --
 -- Un'installazione nuova (senza le tabelle dei dati dell'ufficio tecnico) crea solo `cig` e `cup`,
 -- senza chiavi esterne verso `contratti`: rieseguendo il file dopo la fusione si aggiungono.
@@ -70,7 +77,6 @@ CALL aura_aggiungi_colonna('contratti', 'incentivi', 'VARCHAR(12) NULL COMMENT '
 CALL aura_aggiungi_colonna('contratti', 'data_stipula', 'DATE NULL');
 CALL aura_aggiungi_colonna('contratti', 'durata_giorni', 'INT NULL');
 CALL aura_aggiungi_colonna('contratti', 'cui', 'VARCHAR(21) NULL COMMENT ''Codice unico di intervento (programmazione)''');
-CALL aura_aggiungi_colonna('contratti', 'cup_id', 'BIGINT UNSIGNED NULL COMMENT ''CUP (tabella cup); contratti.cup resta uguale a cup.codice''');
 -- c'e' gia' dove il servizio di documenti l'ha creata (D73): si aggiunge solo se manca
 CALL aura_aggiungi_colonna('contratti', 'data_avvio_procedura', 'DATE NULL COMMENT ''Avvio del procedimento (decide il codice degli appalti)''');
 
@@ -109,7 +115,7 @@ CREATE TABLE IF NOT EXISTS cig (
     KEY ix_cig_contratto (contratto_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 3. CUP: un contratto ha un CUP o nessuno, un CUP puo' servire piu' contratti
+-- 3. CUP: anagrafica (un CUP puo' servire piu' contratti) e collegamento contratti_cup
 CREATE TABLE IF NOT EXISTS cup (
     id                    BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     uuid                  CHAR(36) NOT NULL,
@@ -127,7 +133,26 @@ CREATE TABLE IF NOT EXISTS cup (
     UNIQUE KEY uq_cup_codice (codice)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- chiavi esterne verso contratti e cup, solo se le tabelle ci sono, se mancano e se i tipi
+CREATE TABLE IF NOT EXISTS contratti_cup (
+    id                    BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    uuid                  CHAR(36) NOT NULL,
+    contratto_id          BIGINT UNSIGNED NOT NULL,
+    cup_id                BIGINT UNSIGNED NOT NULL,
+    principale            TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'al massimo uno per contratto (controllo nel codice); = contratti.cup',
+    valido_dal            DATE NOT NULL,
+    valido_al             DATE NULL,
+    origine               VARCHAR(30) NOT NULL DEFAULT 'aura',
+    creato_il             DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    creato_da             VARCHAR(60) NULL,
+    modificato_il         DATETIME NULL,
+    modificato_da         VARCHAR(60) NULL,
+    note                  TEXT NULL,
+    UNIQUE KEY uq_contratti_cup (contratto_id, cup_id),
+    KEY ix_contratti_cup_cup (cup_id),
+    CONSTRAINT fk_contratti_cup_cup FOREIGN KEY (cup_id) REFERENCES cup(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- chiavi esterne verso contratti, solo se le tabelle ci sono, se mancano e se i tipi
 -- coincidono (contratti.id BIGINT UNSIGNED); altrimenti un messaggio e si va avanti
 DROP PROCEDURE IF EXISTS aura_chiavi_cig_cup;
 DELIMITER $$
@@ -137,17 +162,17 @@ BEGIN
   SELECT LOWER(COLUMN_TYPE) INTO tipo_id FROM information_schema.COLUMNS
    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'contratti' AND COLUMN_NAME = 'id' LIMIT 1;
   IF tipo_id IS NULL THEN
-    SELECT 'Tabella contratti assente (installazione nuova): cig e cup create senza chiavi esterne' AS avviso;
+    SELECT 'Tabella contratti assente (installazione nuova): cig e contratti_cup create senza chiave esterna verso contratti' AS avviso;
   ELSEIF tipo_id NOT LIKE 'bigint%unsigned' THEN
-    SELECT CONCAT('contratti.id e'' ', tipo_id, ': chiavi esterne di cig e cup non aggiunte') AS avviso;
+    SELECT CONCAT('contratti.id e'' ', tipo_id, ': chiavi esterne di cig e contratti_cup non aggiunte') AS avviso;
   ELSE
     IF NOT EXISTS (SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE()
                    AND TABLE_NAME = 'cig' AND CONSTRAINT_NAME = 'fk_cig_contratto') THEN
       ALTER TABLE cig ADD CONSTRAINT fk_cig_contratto FOREIGN KEY (contratto_id) REFERENCES contratti(id);
     END IF;
     IF NOT EXISTS (SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE()
-                   AND TABLE_NAME = 'contratti' AND CONSTRAINT_NAME = 'fk_contratti_cup') THEN
-      ALTER TABLE contratti ADD CONSTRAINT fk_contratti_cup FOREIGN KEY (cup_id) REFERENCES cup(id);
+                   AND TABLE_NAME = 'contratti_cup' AND CONSTRAINT_NAME = 'fk_contratti_cup_contratto') THEN
+      ALTER TABLE contratti_cup ADD CONSTRAINT fk_contratti_cup_contratto FOREIGN KEY (contratto_id) REFERENCES contratti(id);
     END IF;
   END IF;
 END$$
@@ -192,9 +217,12 @@ BEGIN
              WHERE UPPER(TRIM(COALESCE(cup, ''))) REGEXP '^[A-Z][0-9]{2}[A-Z][0-9]{11}$') k
      WHERE NOT EXISTS (SELECT 1 FROM cup x WHERE x.codice = k.codice COLLATE utf8mb4_unicode_ci);
 
-    UPDATE contratti c JOIN cup u ON u.codice = UPPER(TRIM(c.cup)) COLLATE utf8mb4_unicode_ci
-       SET c.cup_id = u.id
-     WHERE c.cup_id IS NULL;
+    -- collegamento principale di ogni contratto al suo CUP (contratti.cup resta il testo)
+    INSERT INTO contratti_cup (uuid, contratto_id, cup_id, principale, valido_dal, origine, creato_il, creato_da, modificato_da)
+    SELECT UUID(), c.id, u.id, 1, CURDATE(), 'aura', NOW(), 'migrazione_0098', 'migrazione_0098'
+      FROM contratti c JOIN cup u ON u.codice = UPPER(TRIM(c.cup)) COLLATE utf8mb4_unicode_ci
+     WHERE NOT EXISTS (SELECT 1 FROM contratti_cup x WHERE x.contratto_id = c.id AND x.cup_id = u.id)
+       AND NOT EXISTS (SELECT 1 FROM contratti_cup y WHERE y.contratto_id = c.id AND y.principale = 1);
 
     SELECT cup AS cup_non_valido, GROUP_CONCAT(codice ORDER BY id) AS contratti
       FROM contratti
@@ -224,14 +252,15 @@ CALL aura_dati_0098();
 DROP PROCEDURE aura_dati_0098;
 DROP PROCEDURE aura_aggiungi_colonna;
 
--- Verifica: colonne nuove di contratti (23 se la tabella c'e'), righe di cig e cup, contratti_aura tolta
+-- Verifica: colonne nuove di contratti (22 se la tabella c'e'), righe di cig e cup, contratti_aura tolta
 SELECT COUNT(*) AS colonne_nuove_contratti FROM information_schema.COLUMNS
  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'contratti'
    AND COLUMN_NAME IN ('oggetto_rup', 'oggetto_esteso', 'proposta_id', 'ambito', 'referente_amministrativo', 'dec_nome',
                        'dec_email', 'importo_base', 'importo_opzioni', 'importo_sicurezza', 'importo_incentivi',
                        'oneri_percentuale', 'procedura', 'operatori_invitati', 'provvedimento_tipo', 'finanziamento',
-                       'finanziamento_dettaglio', 'incentivi', 'data_stipula', 'durata_giorni', 'cui', 'cup_id',
+                       'finanziamento_dettaglio', 'incentivi', 'data_stipula', 'durata_giorni', 'cui',
                        'data_avvio_procedura');
 SELECT (SELECT COUNT(*) FROM cig) AS righe_cig, (SELECT COUNT(*) FROM cup) AS righe_cup,
+       (SELECT COUNT(*) FROM contratti_cup) AS righe_contratti_cup,
        (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()
          AND TABLE_NAME = 'contratti_aura') AS contratti_aura_presente;
