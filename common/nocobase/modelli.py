@@ -17,7 +17,8 @@ solo `common.nocobase.prova` su SQLite per i test (senza trigger veri né vincol
   sistema      colonna di sistema (uuid, valido_dal, creato_il, bitrix_id...): sola lettura, in fondo;
   sola_lettura non modificabile da AURA (es. codice del contratto, fase decisa da Bitrix24);
   nascosta     non mostrata (es. superficie_lorda_mq, "non usata da Aura" per decisione dell'utente);
-  facoltativa  può mancare nello schema reale: "v8", "v9", "v10" (migrazione non ancora eseguita), o
+  facoltativa  può mancare nello schema reale: "v8", "v9", "v10", "v11" (migrazione 0098 di AURA del
+               10/12/2026: colonne nuove di `contratti`) se la migrazione non è ancora eseguita, o
                il nome dello script che l'ha aggiunta; AURA la usa solo se information_schema la elenca;
   formato      espressione regolare del vincolo CHECK (controllo prima di scrivere);
   aiuto        commento della colonna in MySQL.
@@ -385,9 +386,113 @@ class Contratto(_Sistema, BaseNocobase):
         "Codice appalti", tipo="rif", rif="codici_appalti", facoltativa="servizio_documenti"))
     data_avvio_procedura: Mapped[date | None] = mapped_column(Date, info=_i(
         "Data di avvio della procedura", facoltativa="servizio_documenti"))
+    # v11 (migrazione 0098 di AURA, 10/12/2026: dal database unico AURA aggiunge colonne NULL a
+    # `contratti`). I tre oggetti: oggetto_rup (del RUP), oggetto_esteso (validato dagli
+    # amministrativi; titolo = i suoi primi 255 caratteri), oggetto_compatto = oggetto_breve (sinonimo)
+    oggetto_rup: Mapped[str | None] = mapped_column(Text, info=_i(
+        "Oggetto (RUP)", tipo="testo_lungo", facoltativa="v11", aiuto="Descrizione scritta dal RUP nel modulo"))
+    oggetto_esteso: Mapped[str | None] = mapped_column(Text, info=_i(
+        "Oggetto esteso", tipo="testo_lungo", facoltativa="v11", aiuto="Oggetto completo validato dagli amministrativi"))
+    proposta_id: Mapped[str | None] = mapped_column(String(36), info=_s(
+        "Proposta del RUP", facoltativa="v11", aiuto="Modulo RUP (proposte_contratto) da cui è nato"))
+    ambito: Mapped[str | None] = mapped_column(String(20), info=_i(
+        "Ambito", tipo="scelta", opzioni=["RA", "FC", "RN", "RA FC RN", "SSD"], facoltativa="v11"))
+    referente_amministrativo: Mapped[str | None] = mapped_column(String(255), info=_i(
+        "Referente amministrativo (e-mail)", facoltativa="v11"))
+    dec_nome: Mapped[str | None] = mapped_column(String(150), info=_i("DEC o DL", facoltativa="v11"))
+    dec_email: Mapped[str | None] = mapped_column(String(255), info=_i("E-mail del DEC", facoltativa="v11"))
+    importo_base: Mapped[Decimal | None] = mapped_column(IMPORTO, info=_i("Importo a base €", facoltativa="v11"))
+    importo_opzioni: Mapped[Decimal | None] = mapped_column(IMPORTO, info=_i("Opzioni €", facoltativa="v11"))
+    importo_sicurezza: Mapped[Decimal | None] = mapped_column(IMPORTO, info=_i("Oneri della sicurezza €", facoltativa="v11"))
+    importo_incentivi: Mapped[Decimal | None] = mapped_column(IMPORTO, info=_i("Incentivi €", facoltativa="v11"))
+    oneri_percentuale: Mapped[Decimal | None] = mapped_column(Numeric(5, 2), info=_i("Oneri %", facoltativa="v11"))
+    procedura: Mapped[str | None] = mapped_column(String(40), info=_i("Procedura", facoltativa="v11"))
+    operatori_invitati: Mapped[int | None] = mapped_column(SmallInteger, info=_i("Operatori invitati", facoltativa="v11"))
+    provvedimento_tipo: Mapped[str | None] = mapped_column(String(20), info=_i(
+        "Tipo di provvedimento", tipo="scelta", opzioni=["determina", "delibera", "scheda_istruttoria", "protocollo"],
+        facoltativa="v11"))
+    finanziamento: Mapped[str | None] = mapped_column(String(40), info=_i("Finanziamento", facoltativa="v11"))
+    finanziamento_dettaglio: Mapped[str | None] = mapped_column(String(255), info=_i(
+        "Finanziamento (dettaglio)", facoltativa="v11"))
+    incentivi: Mapped[str | None] = mapped_column(String(12), info=_i(
+        "Incentivi", tipo="scelta", opzioni=["si", "no", "non_dovuto"], facoltativa="v11"))
+    data_stipula: Mapped[date | None] = mapped_column(Date, info=_i("Data di stipula", facoltativa="v11"))
+    durata_giorni: Mapped[int | None] = mapped_column(Integer, info=_i("Durata (giorni)", facoltativa="v11"))
+    cui: Mapped[str | None] = mapped_column(String(21), info=_i("CUI (programmazione)", facoltativa="v11"))
     bitrix_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Bitrix24"))
     createdById: Mapped[int | None] = mapped_column(ID, info=_s("Creato da (utente NocoBase)"))
     updatedById: Mapped[int | None] = mapped_column(ID, info=_s("Modificato da (utente NocoBase)"))
+
+    # nelle API e nell'app si parla di oggetto_compatto: è la colonna oggetto_breve (25 caratteri usati
+    # nel nome della cartella), che non si rinomina perché la usano trigger, storico e copie notturne
+    oggetto_compatto = synonym("oggetto_breve")
+
+
+# tipi e stati di un CIG (tabella cig, migrazione 0098)
+TIPI_CIG = ("principale", "lotto", "derivato", "integrativo", "ordinativo")
+STATI_CIG = ("attivo", "concluso", "annullato")
+PIATTAFORME_CIG = ("SATER", "PCP", "MePA", "altro")
+FORMATO_CUP = r"^[A-Z][0-9]{2}[A-Z][0-9]{11}$"
+
+
+class Cig(_Sistema, BaseNocobase):
+    """CIG (codice identificativo di gara, ANAC) del database unico (migrazione 0098 di AURA, 10/12/2026):
+    un contratto ha zero, uno o più CIG; un CIG appartiene a un solo contratto (UNIQUE). Al massimo un
+    CIG `principale` per contratto (controllo nell'API); contratti.cig resta = CIG principale."""
+
+    __tablename__ = "cig"
+    __table_args__ = (UniqueConstraint("cig", name="uq_cig_cig"),)
+
+    id: Mapped[int] = _id()
+    contratto_id: Mapped[int | None] = _fk("contratti", "Contratto", aiuto="Vuoto = CIG da abbinare a un contratto")
+    cig: Mapped[str] = mapped_column(String(10), info=_i("CIG", aiuto="10 caratteri: SmartCIG (X, Y, Z), SIMOG, PCP (A, B)"))
+    tipo: Mapped[str | None] = mapped_column(String(20), info=_i("Tipo", tipo="scelta", opzioni=list(TIPI_CIG)))
+    stato: Mapped[str] = mapped_column(String(20), default="attivo", info=_i(
+        "Stato", tipo="scelta", opzioni=list(STATI_CIG)))
+    sostituito_da: Mapped[str | None] = mapped_column(String(10), info=_i("Sostituito da"))
+    sistema: Mapped[str | None] = mapped_column(String(10), info=_i(
+        "Sistema", sola_lettura=True, aiuto="smartcig, simog, pcp: calcolato dal codice"))
+    piattaforma: Mapped[str | None] = mapped_column(String(20), info=_i(
+        "Piattaforma", tipo="scelta", opzioni=list(PIATTAFORME_CIG)))
+    id_appalto: Mapped[str | None] = mapped_column(String(40), info=_i("ID appalto"))
+    scheda: Mapped[str | None] = mapped_column(String(12), info=_i("Scheda", aiuto="AD3, AD5, P1_16..."))
+    numero_gara: Mapped[str | None] = mapped_column(String(20), info=_i("Numero di gara"))
+    cig_accordo_quadro: Mapped[str | None] = mapped_column(String(10), info=_i("CIG dell'accordo quadro"))
+    cpv: Mapped[str | None] = mapped_column(String(12), info=_i("CPV"))
+    categoria_prevalente: Mapped[str | None] = mapped_column(String(10), info=_i("Categoria prevalente"))
+    oggetto: Mapped[str | None] = mapped_column(Text, info=_i("Oggetto", tipo="testo_lungo"))
+    importo: Mapped[Decimal | None] = mapped_column(IMPORTO, info=_i("Importo €"))
+    importo_sicurezza: Mapped[Decimal | None] = mapped_column(IMPORTO, info=_i("Oneri della sicurezza €"))
+    data_acquisizione: Mapped[date | None] = mapped_column(Date, info=_i("Data di acquisizione"))
+    rup_anac: Mapped[str | None] = mapped_column(String(150), info=_i("RUP presso ANAC"))
+    registro_sater: Mapped[str | None] = mapped_column(String(20), info=_i("Registro SATER"))
+
+
+class Cup(_Sistema, BaseNocobase):
+    """Anagrafica dei CUP (codice unico di progetto) del database unico (migrazione 0098): lo stesso CUP
+    serve spesso più contratti dello stesso progetto (progettazione, lavori, DL); i collegamenti sono in
+    `contratti_cup` (un contratto ha zero, uno o più CUP); contratti.cup resta il codice del principale."""
+
+    __tablename__ = "cup"
+    __table_args__ = (UniqueConstraint("codice", name="uq_cup_codice"),)
+
+    id: Mapped[int] = _id()
+    codice: Mapped[str] = mapped_column(String(15), info=_i("Codice", formato=FORMATO_CUP))
+    descrizione: Mapped[str | None] = mapped_column(Text, info=_i("Descrizione", tipo="testo_lungo"))
+    finanziamento: Mapped[str | None] = mapped_column(String(40), info=_i("Finanziamento"))
+
+
+class ContrattoCup(_Sistema, BaseNocobase):
+    """Collegamento contratto ↔ CUP (migrazione 0098, decisione dell'utente del 10/12/2026): al massimo
+    un CUP principale per contratto (controllo nell'API), che è anche contratti.cup (testo, per Bitrix24)."""
+
+    __tablename__ = "contratti_cup"
+    __table_args__ = (UniqueConstraint("contratto_id", "cup_id", name="uq_contratti_cup"),)
+
+    id: Mapped[int] = _id()
+    contratto_id: Mapped[int] = _fk("contratti", "Contratto", nullable=False)
+    cup_id: Mapped[int] = _fk("cup", "CUP", nullable=False)
+    principale: Mapped[bool] = mapped_column(Boolean, default=False, info=_i("Principale"))
 
 
 class ContrattoStorico(_Sistema, BaseNocobase):
@@ -591,14 +696,17 @@ class Documento(_Sistema, BaseNocobase):
 MODELLI: dict[str, type[BaseNocobase]] = {
     m.__tablename__: m
     for m in (Ambito, Comune, Sede, Catasto, Padiglione, MacroCategoriaAsset, CategoriaAsset, Asset,
-              TipoContratto, Operatore, Rup, CodiceAppalti, Contratto, ContrattoStorico, Classificazione, Intervento, Ruolo,
+              TipoContratto, Operatore, Rup, CodiceAppalti, Cup, Contratto, Cig, ContrattoCup, ContrattoStorico, Classificazione,
+              Intervento, Ruolo,
               TipoDocumento, Modello, RichiestaDocumento, Cartella, Documento)
 }  # fmt: skip
 # tabelle che AURA modifica (permessi INSERT/UPDATE dell'utente MySQL `aura`)
 # (tipi_contratto, classificazioni, ruoli, interventi, rup, codici_appalti: sola lettura, li gestiscono NocoBase e
 # le copie notturne di Bitrix24)
 # rup dal 08/12/2026: righe dei RUP importati da Word (progettazione/aura_rup.md), mai la struttura
-TABELLE_SCRITTE = ("ambiti", "comuni", "sedi", "catasto", "padiglioni", "operatori", "contratti", "rup")
+# cig, cup e contratti_cup dal 10/12/2026 (migrazione 0098): CIG e CUP dei contratti
+TABELLE_SCRITTE = ("ambiti", "comuni", "sedi", "catasto", "padiglioni", "operatori", "contratti", "rup", "cig", "cup",
+                   "contratti_cup")
 
 
 def facoltativa(colonna) -> str | None:

@@ -1,7 +1,10 @@
-"""Tabelle dell'area contratti che NocoBase non ha, nel database di AURA
-(deploy/k8s/sql/0050_aura_contratti_extra.sql). I contratti veri sono in NocoBase
-(common/nocobase/modelli.py: contratti, operatori, tipi_contratto, classificazioni, ruoli): qui
-li si collega per id e uuid, senza chiave esterna (altro database).
+"""Tabelle dell'area contratti che NocoBase non aveva, nel database di AURA
+(deploy/k8s/sql/0050_aura_contratti_extra.sql, 0093, 0099). I contratti veri sono le tabelle dei dati
+(common/nocobase/modelli.py: contratti, cig, cup, operatori, tipi_contratto, classificazioni, ruoli): qui
+li si collega per id e uuid, senza chiave esterna (potevano stare in un altro database).
+
+Dal 10/12/2026 (migrazione 0098) la data di nascita del contratto è contratti.data_avvio_procedura e la
+tabella `contratti_aura` non c'è più; le proposte dei RUP sono in `proposte_contratto` (0099).
 
 I codici degli appalti sono UNA sola tabella, `codici_appalti` di NocoBase (decisione dell'utente
 del 29/11/2026; modello in common/nocobase/modelli.py, importato qui per compatibilità), e il
@@ -13,30 +16,13 @@ from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import JSON, Date, DateTime, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint, func
+from sqlalchemy import JSON, BigInteger, Date, DateTime, ForeignKey, Integer, Numeric, SmallInteger, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from common.models import Base, nuovo_id
 from common.nocobase.modelli import CodiceAppalti  # noqa: F401  (compatibilità: tabella di NocoBase)
 
 Importo = Numeric(14, 2)
-
-
-class ContrattoAura(Base):
-    """Dati di AURA per un contratto di NocoBase: data di nascita (avvio del procedimento) usata per
-    scegliere il codice degli appalti, che si scrive in contratti.codice_appalti_id di NocoBase."""
-
-    __tablename__ = "contratti_aura"
-    __table_args__ = (UniqueConstraint("ente_id", "contratto_id", name="uq_contratti_aura_contratto"),)
-
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
-    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
-    contratto_id: Mapped[int] = mapped_column(Integer)  # contratti.id di NocoBase
-    contratto_uuid: Mapped[str | None] = mapped_column(String(36))  # contratti.uuid di NocoBase
-    data_nascita: Mapped[date | None] = mapped_column(Date)
-    note: Mapped[str | None] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
 
 
 class OrdineLavoro(Base):
@@ -113,4 +99,59 @@ class RupImpostazioni(Base):
 
     ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"), primary_key=True)
     impostazioni_json: Mapped[dict | None] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+# stati del modulo RUP (proposte_contratto.stato)
+BOZZA, INVIATA, PRESA_IN_CARICO, RESPINTA, CREATA = "bozza", "inviata", "presa_in_carico", "respinta", "creata"
+STATI_PROPOSTA = (BOZZA, INVIATA, PRESA_IN_CARICO, RESPINTA, CREATA)
+
+
+class PropostaContratto(Base):
+    """Modulo RUP: proposta di contratto scritta da un RUP (migrazione 0099, progettazione/aura_contratti.md).
+    Stati: bozza → inviata («Crea» con i campi obbligatori) → presa_in_carico (amministrativi) → creata
+    (riga in `contratti`, cartella e moduli RUP e DEC) oppure respinta (il RUP corregge e preme di nuovo
+    «Crea»). Regole e controlli in common/contratti/proposte.py."""
+
+    __tablename__ = "proposte_contratto"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    rup_utente_id: Mapped[str | None] = mapped_column(String(36))  # users.id
+    rup_email: Mapped[str | None] = mapped_column(String(255))
+    stato: Mapped[str] = mapped_column(String(20), default=BOZZA, server_default=BOZZA)
+    categoria: Mapped[str | None] = mapped_column(String(1))
+    tipo_contratto_id: Mapped[int | None] = mapped_column(BigInteger().with_variant(Integer(), "sqlite"))
+    padre_id: Mapped[int | None] = mapped_column(BigInteger().with_variant(Integer(), "sqlite"))
+    anno: Mapped[int | None] = mapped_column(SmallInteger)
+    oggetto_rup: Mapped[str | None] = mapped_column(Text)
+    oggetto_esteso: Mapped[str | None] = mapped_column(Text)
+    oggetto_compatto: Mapped[str | None] = mapped_column(String(25))
+    motivazione: Mapped[str | None] = mapped_column(Text)
+    importo_stimato: Mapped[Decimal | None] = mapped_column(Importo)
+    importo_opzioni: Mapped[Decimal | None] = mapped_column(Importo)
+    procedura: Mapped[str | None] = mapped_column(String(40))
+    finanziamento: Mapped[str | None] = mapped_column(String(40))
+    finanziamento_dettaglio: Mapped[str | None] = mapped_column(String(255))
+    cup: Mapped[list | None] = mapped_column(JSON)  # codici CUP, il primo è il principale
+    cui: Mapped[str | None] = mapped_column(String(21))
+    ambito: Mapped[str | None] = mapped_column(String(20))
+    sedi: Mapped[list | None] = mapped_column(JSON)
+    dec_nome: Mapped[str | None] = mapped_column(String(150))
+    dec_email: Mapped[str | None] = mapped_column(String(255))
+    durata_giorni: Mapped[int | None] = mapped_column(Integer)
+    data_avvio_prevista: Mapped[date | None] = mapped_column(Date)
+    operatore_proposto: Mapped[str | None] = mapped_column(String(255))
+    note_rup: Mapped[str | None] = mapped_column(Text)
+    note_amministrativo: Mapped[str | None] = mapped_column(Text)
+    motivo_respinta: Mapped[str | None] = mapped_column(Text)
+    inviata_il: Mapped[datetime | None] = mapped_column(DateTime)
+    presa_da: Mapped[str | None] = mapped_column(String(36))  # users.id
+    presa_il: Mapped[datetime | None] = mapped_column(DateTime)
+    assegnatario_id: Mapped[str | None] = mapped_column(String(36))  # users.id (sigla e referente)
+    contratto_id: Mapped[int | None] = mapped_column(BigInteger().with_variant(Integer(), "sqlite"))
+    creata_il: Mapped[datetime | None] = mapped_column(DateTime)
+    cartella: Mapped[str | None] = mapped_column(String(400))
+    documenti: Mapped[list | None] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())

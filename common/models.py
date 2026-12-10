@@ -212,6 +212,10 @@ class User(Base):
     # NULL = non ancora mappato: vale come Visitatori (o Admin per chi ha già il ruolo ADMIN)
     gruppo_id: Mapped[str | None] = mapped_column(ForeignKey("gruppi.id", ondelete="SET NULL"))
     attivo: Mapped[bool] = mapped_column(Boolean, default=True)
+    # AURA (migrazione 0099, 10/12/2026): sigla dell'operatore interno (2-4 lettere maiuscole) usata nel
+    # codice e nella cartella dei contratti di cui l'utente è assegnatario. Caricata solo se richiesta
+    # (deferred): l'accesso funziona anche prima della migrazione.
+    sigla_contratti: Mapped[str | None] = mapped_column(String(4), unique=True, deferred=True)
     ultimo_accesso: Mapped[datetime | None] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 

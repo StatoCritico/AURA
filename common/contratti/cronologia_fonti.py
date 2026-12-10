@@ -5,8 +5,9 @@ datati delle tabelle di NocoBase e di AURA, ciascuno con tabella, campo e riga c
   NocoBase  contratti (avvio della procedura, determina, inizio, fine), contratti_storico (cambi di
             fase, importo, chiusura), contratti applicativi di un accordo quadro, interventi e
             ruoli (specchi di Bitrix24);
-  AURA      contratti_aura (data di nascita), ordini_lavoro (emissione, avvio, fine), bozze degli
-            atti legate al contratto (data dell'atto indicata, altrimenti creazione della bozza).
+  AURA      ordini_lavoro (emissione, avvio, fine), bozze degli atti legate al contratto (data
+            dell'atto indicata, altrimenti creazione della bozza). La data di nascita che AURA teneva in
+            contratti_aura è dal 10/12/2026 contratti.data_avvio_procedura (migrazione 0098).
 
 Le colonne facoltative di NocoBase si leggono solo se ci sono (colonne_presenti).
 """
@@ -107,14 +108,10 @@ async def candidati_contratto(dbn: AsyncSession, db: AsyncSession | None, ente_i
 
 
 async def _candidati_aura(db: AsyncSession, ente_id: str, c) -> list[Candidato | None]:
-    from common.contratti.modelli import ContrattoAura, OrdineLavoro
+    from common.contratti.modelli import OrdineLavoro
     from common.models import Bozza, Fase
 
     out: list[Candidato | None] = []
-    aura = await db.scalar(select(ContrattoAura).where(ContrattoAura.ente_id == ente_id, ContrattoAura.contratto_id == c.id))
-    if aura is not None:
-        out.append(_campo("avvio_procedura", aura.data_nascita, "Avvio del procedimento (data di nascita in AURA)",
-                          "contratti_aura", "data_nascita", aura.id))  # fmt: skip
     q = select(OrdineLavoro).where(OrdineLavoro.ente_id == ente_id, OrdineLavoro.contratto_id == c.id)
     for o in await db.scalars(q.order_by(OrdineLavoro.numero)):
         nome = f"Ordine di lavoro n. {o.numero}" + (f" ({o.oggetto})" if o.oggetto else "")

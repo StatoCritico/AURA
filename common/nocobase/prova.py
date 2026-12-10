@@ -13,6 +13,9 @@ in produzione (non scrive i codici, legge quello che il database assegna):
 ruoli.collega_nome) e senza le colonne facoltative aggiunte da script successivi, come in
 produzione prima della v8.
 
+Dal 10/12/2026 (migrazione 0098, colonne "v11") ci sono anche le tabelle `cig` e `cup` e le colonne
+nuove di `contratti` (escluse con `versione="v7"`, come le altre facoltative).
+
 Il campione viene da 02_dati_iniziali.sql, 04_dati_patrimonio.sql, sedi/padiglioni_nocobase_2026-10-24.csv
 e dai contratti importati il 25/10/2026 (RUP Paolo Bianco), ridotto a poche righe.
 """
@@ -30,9 +33,12 @@ from common.nocobase.modelli import (
     Ambito,
     BaseNocobase,
     Catasto,
+    Cig,
     Classificazione,
     Comune,
     Contratto,
+    ContrattoCup,
+    Cup,
     Intervento,
     Operatore,
     Padiglione,
@@ -198,6 +204,8 @@ async def carica_campione(sessione: AsyncSession, versione: str = "v8") -> dict[
         rup |= {"titolo": "Ing.", "nome_firma": "Ing. Paolo Bianco"}
     add(_Riga(Rup)(**rup))
     add(_Riga(Rup)(id=2, nome="Luca Soprani", email="luca.soprani@auslromagna.it", attivo=True))
+    # CUP del database unico (migrazione 0098): uno per ogni contratti.cup valido
+    add(_Riga(Cup)(**s(id=1, codice="J91B25000010005", origine="aura")))
     await flush()
     contratti = [
         dict(id=1, codice="25L07", anno=2025, categoria="L", progressivo=7, sigla_operatore="DV", oggetto_breve="CaldaiaRiccione",
@@ -226,6 +234,11 @@ async def carica_campione(sessione: AsyncSession, versione: str = "v8") -> dict[
         if versione == "v8" and c["id"] == 1:
             c["classificazione_id"] = 2
         add(_Riga(Contratto)(**s(**c)))
+    await flush()
+    # CIG del database unico (migrazione 0098): il CIG di contratti.cig come principale
+    add(_Riga(Cig)(**s(id=1, contratto_id=1, cig="B123456789", tipo="principale", stato="attivo", sistema="pcp",
+                       origine="aura")))  # fmt: skip
+    add(_Riga(ContrattoCup)(**s(id=1, contratto_id=1, cup_id=1, principale=True, origine="aura")))
     await flush()
     add(_Riga(Intervento)(**s(id=1, bitrix_id=501, codice="I25-12", titolo="Caldaia Riccione: sostituzione", categoria="lavori",
                        stato="Esecuzione", contratto_id=1, sede_id=9, classificazione_id=2, importo=Decimal("38500.00"),
