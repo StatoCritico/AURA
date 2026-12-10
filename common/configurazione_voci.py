@@ -163,6 +163,10 @@ REGISTRO: dict[str, Voce] = {
     "patrimonio.mappa": Voce(limitazioni=(contorni_catastali,)),
     "patrimonio.visure": Voce(essenziali=(servizio_visure,), limitazioni=(cartella_contratti,)),
     "contratti.contratti": Voce(limitazioni=(cartella_contratti,)),  # documenti nella cronologia
+    # proposte dei RUP (10/12/2026): senza posta niente avviso agli amministrativi; senza CONTRATTI il
+    # contratto nasce lo stesso, ma senza cartella né moduli RUP e DEC
+    "contratti.proposte": Voce(limitazioni=(posta_in_uscita,)),
+    "contratti.presa_in_carico": Voce(limitazioni=(cartella_contratti, posta_in_uscita)),
     "atti.miei_atti": Voce(limitazioni=(cartella_contratti, modello_linguistico)),  # bozze anche senza CONTRATTI (utente, 8/12)
     "atti.controllo": Voce(essenziali=(modello_linguistico,)),
     "atti.assistente": Voce(essenziali=(modello_linguistico,), limitazioni=(rag,)),

@@ -53,6 +53,8 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("contratti.classificazioni", "Classificazioni", "contratti"),
     ("contratti.categorie", "Categorie", "contratti"),
     ("contratti.contratti", "Contratti", "contratti"),
+    ("contratti.proposte", "Proposte RUP", "contratti"),
+    ("contratti.presa_in_carico", "Presa in carico", "contratti"),
     ("contratti.operatori", "Operatori", "contratti"),
     ("contratti.rup", "RUP", "contratti"),
     ("atti", "Atti", None),
@@ -180,12 +182,23 @@ def ruoli_bloccati(codice: str) -> list[str] | None:
 # gruppi predefiniti di un ente nuovo e per quelli creati con «Nuovo gruppo» (poi si
 # personalizzano); per le installazioni esistenti la migrazione 0081, una volta sola.
 PREDEFINITI_VOCI: dict[str, str] = {"strumenti": USA, "archivi": INATTIVO, "amministrazione": INATTIVO}
+# Permessi predefiniti di singole schede per gruppo (10/12/2026, migrazione 0099): scheda -> {gruppo:
+# permesso}, None = tutti gli altri gruppi (Admin resta sempre «Usa»). Prevalgono su PREDEFINITI_VOCI.
+PREDEFINITI_SCHEDE: dict[str, dict[str | None, str]] = {
+    "contratti.proposte": {"RUP": USA, "AMMINISTRATIVI": MOSTRA, None: INATTIVO},
+    "contratti.presa_in_carico": {"AMMINISTRATIVI": USA, None: INATTIVO},
+}
 
 
 def permesso_iniziale(codice: str, voce: str | None = None) -> str:
-    """Permesso con cui nasce una voce (scheda o principale): Admin usa, gli altri quello di
-    [PREDEFINITI_VOCI] per la voce principale, altrimenti mostra (poi si personalizza)."""
-    return permesso_bloccato(codice) or PREDEFINITI_VOCI.get((voce or "").split(".", 1)[0], MOSTRA)
+    """Permesso con cui nasce una voce (scheda o principale): Admin usa; per le schede di
+    [PREDEFINITI_SCHEDE] quello del gruppo; gli altri quello di [PREDEFINITI_VOCI] per la voce
+    principale, altrimenti mostra (poi si personalizza)."""
+    if fisso := permesso_bloccato(codice):
+        return fisso
+    if (scheda := PREDEFINITI_SCHEDE.get(voce or "")) is not None:
+        return scheda.get(codice, scheda.get(None, MOSTRA))
+    return PREDEFINITI_VOCI.get((voce or "").split(".", 1)[0], MOSTRA)
 
 
 def basta(permesso: str | None, livello: str) -> bool:
@@ -221,7 +234,8 @@ async def assicura_gruppi(sessione: AsyncSession, ente_id: str) -> dict[str, Gru
     }
     mancanti = [
         GruppoVoce(gruppo_id=g.id, voce=voce,
-                   permesso=permesso_bloccato(g.codice) or righe.get((g.id, voce_precedente(voce)))
+                   permesso=permesso_bloccato(g.codice)
+                   or (None if voce in PREDEFINITI_SCHEDE else righe.get((g.id, voce_precedente(voce))))
                    or permesso_iniziale(g.codice, voce))
         for g in gruppi.values()
         for voce in FOGLIE
