@@ -41,16 +41,19 @@ void main() {
       expect(cigValido(c), isFalse, reason: c);
     }
     expect(sistemaCig('K123456789'), isNull);
+    expect(sistemaCig('ZG81A2B3C4'), 'smartcig'); // dal primo carattere, come il backend
     expect(messaggioCig(''), isNull);
-    expect(messaggioCig('ZC81'), contains('ne mancano 6'));
-    expect(messaggioCig('K123456789'), contains('Forma non riconosciuta'));
-    expect(messaggioCig('ZC81A2B3C5'), contains('controllo non torna'));
+    expect(messaggioCig('ZC81'), contains('qui 4'));
+    expect(messaggioCig('K123456789'), contains('non riconosciuto'));
+    expect(messaggioCig('ZC81A2B3C5'), contains('controllo del CIG non torna'));
   });
 
-  test('correzioni dei caratteri scambiati', () {
-    // la lettera O al posto dello zero
+  test('correzioni possibili (come il backend)', () {
+    // un carattere sbagliato e due caratteri vicini scambiati
     expect(correzioniPossibili('X65OF00BA1'), contains('X650F00BA1'));
-    expect(messaggioCig('X65OF00BA1'), contains('forse X650F00BA1'));
+    expect(correzioniPossibili('1234567EC7'), contains('1234567CE7'));
+    expect(correzioniPossibili('1234567CE8'), contains('1234567CE7'));
+    expect(correzioniPossibili('1234567CE8', massimo: 1).length, 1);
     expect(correzioniPossibili('X650F00BA1'), isEmpty);
   });
 }
