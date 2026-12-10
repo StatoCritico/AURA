@@ -5,14 +5,17 @@ import '../permessi.dart';
 import 'contratti_api.dart';
 import 'contratti_elenco.dart';
 import 'operatori.dart';
+import 'presa_in_carico.dart';
+import 'proposte.dart';
 import 'rup.dart';
 import 'tabelle_riferimento.dart';
 
 /// Voce "Contratti" del menu (chiave `contratti`), sulle tabelle reali di NocoBase: Tipi di
 /// contratto, Codici (CCNN, di AURA), Tipi di ruolo, Classificazioni, Categorie, Contratti (con le
 /// sottovoci Affidamenti, Accordi quadro, Contratti applicativi, Servizi professionali: categorie I
-/// ed E, D87), Operatori, RUP (anagrafica per gli atti, importazione da Word). Contratti, operatori
-/// e RUP hanno la vista doppia Elenco/Scheda.
+/// ed E, D87), Proposte RUP (moduli dei RUP), Presa in carico (ufficio amministrativo),
+/// Operatori, RUP (anagrafica per gli atti, importazione da Word). Contratti, operatori e RUP
+/// hanno la vista doppia Elenco/Scheda.
 ///
 /// Collegamento nel menu (home_shell.dart, agente generale): `ContrattiPage(scheda: _scheda)`;
 /// [solaLettura] true: tutta la pagina in consultazione; altrimenti ogni scheda segue il permesso
@@ -31,6 +34,8 @@ class ContrattiPage extends StatefulWidget {
     'Classificazioni',
     'Categorie',
     'Contratti',
+    'Proposte RUP',
+    'Presa in carico',
     'Operatori',
     'RUP',
   ];
@@ -80,6 +85,10 @@ class _ContrattiPageState extends State<ContrattiPage> {
           builder: (context, rif) => _Contratti(riferimenti: rif, solaLettura: ro('Contratti')),
         ),
       )),
+      // i contratti nascono dai moduli RUP (contratto comune del 10/12): il RUP li compila e li
+      // invia, l'ufficio amministrativo li prende in carico e crea contratto, cartella e moduli
+      (Icons.edit_note_outlined, 'Proposte RUP', ProposteRupPage(solaLettura: ro('Proposte RUP'))),
+      (Icons.inbox_outlined, 'Presa in carico', PresaInCaricoPage(solaLettura: ro('Presa in carico'))),
       (Icons.business_outlined, 'Operatori', OperatoriPage(solaLettura: ro('Operatori'))),
       // anagrafica dei RUP per gli atti e importazione da Word (progettazione/aura_rup.md)
       (Icons.badge, 'RUP', RupPage(solaLettura: ro('RUP'))),

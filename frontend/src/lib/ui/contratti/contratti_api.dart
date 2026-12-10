@@ -2,6 +2,17 @@ import 'dart:typed_data';
 
 import '../../api/api_client.dart';
 
+/// Gli errori per campo di una risposta dell'API (422 di «Crea»): `errori` nella risposta o nel
+/// suo `detail`. Vuoto se l'errore non è per campo.
+Map<String, String> erroriProposta(Object errore) {
+  if (errore is! ApiException) return const {};
+  final corpo = errore.corpo;
+  Object? errori = corpo is Map ? corpo['errori'] : null;
+  if (errori == null && corpo is Map && corpo['detail'] is Map) errori = (corpo['detail'] as Map)['errori'];
+  if (errori is! Map) return const {};
+  return {for (final e in errori.entries) '${e.key}': '${e.value}'};
+}
+
 /// Chiamate all'API dell'area contratti (`/api/v1/contratti`, api/src/routers/contratti.py): i
 /// contratti, gli operatori e i vocabolari sono le tabelle reali di NocoBase (id interi).
 class ContrattiApi {
@@ -13,6 +24,18 @@ class ContrattiApi {
 
   List<Map<String, dynamic>> _lista(dynamic v, String chiave) =>
       ((v as Map<String, dynamic>)[chiave] as List).cast<Map<String, dynamic>>();
+
+  /// Un elenco come lista o dentro la chiave [chiave] della risposta.
+  List<Map<String, dynamic>> _elenco(dynamic v, String chiave) =>
+      (v is List ? v : (v as Map)[chiave] as List? ?? const []).cast<Map<String, dynamic>>();
+
+  /// Un oggetto com'è o dentro la chiave [chiave] della risposta (con gli `errori` accanto, se ci sono).
+  Map<String, dynamic> _oggetto(dynamic v, String chiave) {
+    final m = v as Map<String, dynamic>;
+    final dentro = m[chiave];
+    if (dentro is Map<String, dynamic>) return {...dentro, if (m['errori'] != null) 'errori': m['errori']};
+    return m;
+  }
 
   // --- Tabelle di riferimento ---
 
@@ -137,6 +160,81 @@ class ContrattiApi {
       await api.put('$base/ordini/$id', dati) as Map<String, dynamic>;
 
   Future<void> eliminaOrdine(String id) => api.delete('$base/ordini/$id');
+
+  // --- CIG del contratto (tabella cig: uno a molti) e CUP (tabella cup) ---
+
+  /// I CIG del contratto (anche annullati), il principale per primo.
+  Future<List<Map<String, dynamic>>> cigContratto(Object contrattoId) async =>
+      _elenco(await api.get('$base/contratti/$contrattoId/cig'), 'cig');
+
+  /// Aggiunge un CIG al contratto (409 se è già di un altro contratto).
+  Future<Map<String, dynamic>> nuovoCig(Object contrattoId, Map<String, dynamic> dati) async =>
+      _oggetto(await api.post('$base/contratti/$contrattoId/cig', dati), 'cig');
+
+  /// Modifica un CIG; `tipo: principale` lo fa diventare il principale del contratto.
+  Future<Map<String, dynamic>> modificaCig(Object id, Map<String, dynamic> dati) async =>
+      _oggetto(await api.put('$base/cig/$id', dati), 'cig');
+
+  /// Annulla il CIG (non si cancella: stato annullato e fine validità).
+  Future<void> annullaCig(Object id) => api.delete('$base/cig/$id');
+
+  /// A quale contratto appartiene un CIG (404 se di nessuno).
+  Future<Map<String, dynamic>> cercaCig(String cig) async => await api.get('$base/cig/$cig') as Map<String, dynamic>;
+
+  /// CUP che contengono [q] nel codice o nella descrizione.
+  Future<List<Map<String, dynamic>>> cup(String q) async => _elenco(await api.get('$base/cup', query: {'q': q}), 'cup');
+
+  Future<Map<String, dynamic>> nuovoCup(Map<String, dynamic> dati) async => _oggetto(await api.post('$base/cup', dati), 'cup');
+
+  Future<Map<String, dynamic>> modificaCup(Object id, Map<String, dynamic> dati) async =>
+      _oggetto(await api.put('$base/cup/$id', dati), 'cup');
+
+  // --- Proposte di contratto dei RUP (modulo RUP) e presa in carico ---
+
+  /// I moduli del RUP collegato; [tutte] (amministrativi e Admin): di tutti i RUP.
+  Future<List<Map<String, dynamic>>> proposte({String stato = '', bool tutte = false}) async =>
+      _elenco(await api.get('$base/proposte', query: {'stato': stato, if (tutte) 'tutte': '1'}), 'proposte');
+
+  /// Nuovo modulo in bozza.
+  Future<Map<String, dynamic>> nuovaProposta([Map<String, dynamic> dati = const {}]) async =>
+      _oggetto(await api.post('$base/proposte', dati), 'proposta');
+
+  /// Il modulo con `errori` (campo → messaggio; vuoto se pronto per «Crea»).
+  Future<Map<String, dynamic>> proposta(String id) async => _oggetto(await api.get('$base/proposte/$id'), 'proposta');
+
+  /// «Salva»: accetta anche un modulo incompleto; restituisce il modulo con `errori`.
+  Future<Map<String, dynamic>> salvaProposta(String id, Map<String, dynamic> dati) async =>
+      _oggetto(await api.put('$base/proposte/$id', dati), 'proposta');
+
+  /// «Crea»: invia il modulo all'ufficio amministrativo. Se mancano dati: [ApiException] 422 con
+  /// gli `errori` per campo ([erroriProposta]).
+  Future<Map<String, dynamic>> inviaProposta(String id) async =>
+      _oggetto(await api.post('$base/proposte/$id/invia'), 'proposta');
+
+  /// Elimina un modulo in bozza.
+  Future<void> eliminaProposta(String id) => api.delete('$base/proposte/$id');
+
+  /// Proposte per gli amministrativi: [stato] inviata, presa_in_carico (predefinito), creata, respinta.
+  Future<List<Map<String, dynamic>>> presaInCarico({String stato = ''}) async =>
+      _elenco(await api.get('$base/presa-in-carico', query: {'stato': stato}), 'proposte');
+
+  Future<Map<String, dynamic>> prendiProposta(String id) async =>
+      _oggetto(await api.post('$base/proposte/$id/prendi'), 'proposta');
+
+  /// L'amministrativo valida o modifica oggetto esteso, oggetto compatto e le sue note.
+  Future<Map<String, dynamic>> oggettiProposta(String id, Map<String, dynamic> dati) async =>
+      _oggetto(await api.put('$base/proposte/$id/oggetti', dati), 'proposta');
+
+  Future<Map<String, dynamic>> respingiProposta(String id, String motivo) async =>
+      _oggetto(await api.post('$base/proposte/$id/respingi', {'motivo': motivo}), 'proposta');
+
+  /// Crea il contratto, la cartella e i moduli RUP e DEC: {contratto, cartella, documenti, avvisi}.
+  Future<Map<String, dynamic>> creaContrattoDaProposta(String id, String siglaOperatore) async =>
+      await api.post('$base/proposte/$id/crea-contratto', {'sigla_operatore': siglaOperatore}) as Map<String, dynamic>;
+
+  /// Riprova cartella e moduli se la prima volta non è riuscita: {cartella, documenti, avvisi}.
+  Future<Map<String, dynamic>> riprovaCartella(String id) async =>
+      await api.post('$base/proposte/$id/cartella') as Map<String, dynamic>;
 
   // --- Ruoli (specchio di Bitrix24, sola lettura) ---
 

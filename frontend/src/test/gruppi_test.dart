@@ -190,7 +190,9 @@ void main() {
     Map<String, String> tutte(String p) => {for (final k in _foglie) k: p};
 
     Future<void> apriShell(WidgetTester tester, Utente u) async {
-      tester.view.physicalSize = const Size(1400, 900);
+      // larga: con Proposte RUP e Presa in carico le schede di Contratti nel carattere dei test
+      // (Ahem, circa il doppio di Roboto) non ci starebbero e resterebbero le sole icone
+      tester.view.physicalSize = const Size(2400, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final api = ApiClient('http://api.test', client: MockClient((r) async => _json(const [])));

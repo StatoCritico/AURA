@@ -290,9 +290,11 @@ class _ElencoContrattiState extends State<ElencoContratti> {
               ),
               const TestoGuida(
                 titolo: 'Aggiungi contratto',
-                testo: 'I contratti nascono in archivio, che assegna il codice AAXNN: da AURA non si aggiungono.',
+                testo: 'I contratti nascono dai moduli dei RUP: il RUP compila e invia il modulo (Proposte RUP), '
+                    'l\'ufficio amministrativo lo prende in carico e crea il contratto (Presa in carico); il codice '
+                    'AAXNN lo assegna l\'archivio.',
                 child: Tooltip(
-                  message: 'I contratti nascono in archivio (il database assegna il codice AAXNN)',
+                  message: 'I contratti nascono dalle proposte dei RUP (Proposte RUP → Presa in carico)',
                   child: OutlinedButton(onPressed: null, child: Text('Aggiungi contratto')),
                 ),
               ),
