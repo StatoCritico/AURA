@@ -538,6 +538,22 @@ class EditorPropostaState extends State<EditorProposta> {
     ),
   );
 
+  /// Le categorie ammesse per accordi quadro e applicativi (da GET /riferimenti, altrimenti L e S).
+  Set<Object?> get _categorieAq {
+    final r = widget.riferimenti['categorie_accordo_quadro'];
+    return r is List && r.isNotEmpty ? r.toSet() : categorieAccordoQuadro;
+  }
+
+  /// Il finanziamento vuole il CUP (`cup_obbligatorio` di GET /riferimenti, altrimenti [finanziamentiConCup]).
+  bool _cupObbligatorio(String finanziamento) {
+    for (final f in (widget.riferimenti['finanziamenti'] as List? ?? const [])) {
+      if (f is Map && (f['codice'] ?? f['valore']) == finanziamento && f['cup_obbligatorio'] != null) {
+        return f['cup_obbligatorio'] == true;
+      }
+    }
+    return finanziamentiConCup.contains(finanziamento);
+  }
+
   /// Accordo quadro o contratto applicativo (dalla procedura o dal tipo): categoria solo L o S.
   bool get _famigliaAccordo {
     if (_scelte['procedura'] == 'contratto_applicativo' || _scelte['procedura'] == 'accordo_quadro') return true;
@@ -551,7 +567,7 @@ class EditorPropostaState extends State<EditorProposta> {
 
   List<(Object?, String)> get _categorie => [
     for (final c in (widget.riferimenti['categorie'] as List? ?? const []).cast<Map<String, dynamic>>())
-      if (!_famigliaAccordo || categorieAccordoQuadro.contains(c['codice']))
+      if (!_famigliaAccordo || _categorieAq.contains(c['codice']))
         (c['codice'] as Object?, '${c['codice']} – ${c['nome']}'),
   ];
 
@@ -768,7 +784,9 @@ class EditorPropostaState extends State<EditorProposta> {
             'oggetto_compatto',
             larghezza: 360,
             massimo: 25,
-            suggerimento: 'Es. CaldaiaRiccione',
+            suggerimento: '${widget.proposta['oggetto_compatto_proposto'] ?? ''}'.isEmpty
+                ? 'Es. CaldaiaRiccione'
+                : 'Proposto: ${widget.proposta['oggetto_compatto_proposto']}',
             aiuto:
                 'Nome della cartella: parole attaccate con l\'iniziale maiuscola, solo lettere e cifre. Se resta '
                 'vuoto lo propone AURA.',
@@ -826,7 +844,7 @@ class EditorPropostaState extends State<EditorProposta> {
         _sezione('Finanziamento', [
           _scelta('finanziamento', scelteRiferimento(rif, 'finanziamenti', etichetteFinanziamenti), larghezza: 260),
           _testo('finanziamento_dettaglio', larghezza: 380, aiuto: 'Per esempio la misura del PNRR o il conto'),
-          _campoCup(finanziamentiConCup.contains(finanziamento)),
+          _campoCup(_cupObbligatorio(finanziamento)),
           _testo('cui', larghezza: 260, aiuto: 'Codice della programmazione, se c\'è'),
         ]),
         _sezione('Luogo', [

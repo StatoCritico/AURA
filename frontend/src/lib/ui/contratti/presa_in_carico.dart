@@ -255,6 +255,10 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
         future: _assegnatari,
         builder: (context, snap) {
           final voci = snap.data ?? const <Map<String, dynamic>>[];
+          // predefinito: chi è collegato (`io` nella risposta dell'API)
+          if (!voci.any((a) => a['id'] == _assegnatario)) {
+            _assegnatario = voci.where((a) => a['io'] == true).firstOrNull?['id'] ?? _assegnatario;
+          }
           final presente = voci.any((a) => a['id'] == _assegnatario);
           return SizedBox(
             width: 300,

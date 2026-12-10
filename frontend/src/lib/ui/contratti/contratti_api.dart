@@ -246,7 +246,7 @@ class ContrattiApi {
       _oggetto(await api.post('$base/proposte/$id/respingi', {'motivo': motivo}), 'proposta');
 
   /// Gli utenti attivi del gruppo Amministrativi con la loro sigla (`sigla_contratti`), per «Assegna a».
-  Future<List<Map<String, dynamic>>> assegnatari() async => _elenco(await api.get('$base/assegnatari'), 'assegnatari');
+  Future<List<Map<String, dynamic>>> assegnatari() async => _elenco(await api.get('$base/contratti/assegnatari'), 'assegnatari');
 
   /// Crea il contratto assegnato a [assegnatarioId] (la sua sigla va nel codice e nella cartella),
   /// la cartella e i moduli RUP e DEC: {contratto, cartella, documenti, avvisi}.
