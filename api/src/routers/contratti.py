@@ -2,8 +2,9 @@
 
 I contratti, gli operatori, i tipi di contratto, le classificazioni, i ruoli e gli interventi sono
 le tabelle REALI di NocoBase (database su datitec); nel database di AURA restano i codici degli
-appalti (CCNN), il CCNN assegnato a ogni contratto alla nascita (contratti_aura) e gli ordini di
-lavoro.
+appalti (CCNN) e gli ordini di lavoro. Dal 10/12/2026 (migrazione 0098, database unico) la data di
+nascita è contratti.data_avvio_procedura (non c'è più contratti_aura) e i CIG e il CUP stanno nelle
+tabelle `cig` (più CIG per contratto) e `cup`; le proposte dei RUP sono in routers/proposte.py.
 
 - `/riferimenti`: tipi di contratto, classificazioni, categorie (lettera del codice AAXNN), fasi,
   tipi di ruolo, codici degli appalti, famiglie (per menu a tendina e filtri dell'app);
@@ -17,9 +18,14 @@ lavoro.
   interventi e ruoli (specchi di Bitrix24, sola lettura), storico (trigger di NocoBase).
   Regole: codice, anno, categoria, progressivo e sigla fissi dalla creazione (il codice lo
   assegna il trigger), fase e classificazione decise da Bitrix24 (sola lettura), RUP scelto
-  dalla tabella rup, nessuna cancellazione (valido_al). `/contratti/<id>/dati-atto`: i dati
+  dalla tabella rup, nessuna cancellazione (valido_al). I tre oggetti: `oggetto_rup`, `oggetto_esteso`
+  (titolo = i suoi primi 255 caratteri), `oggetto_compatto` (= colonna oggetto_breve).
+  `/contratti/<id>/dati-atto`: i dati
   con cui Atti → Crea atto si preimposta. `/contratti/<id>/cronologia`: la cronologia del
   contratto con fonte per ogni evento (common/contratti/cronologia.py, progettazione/aura_cronologia.md).
+- `/contratti/<id>/cig`, `/cig/<id>`, `/cig/codice/<cig>`: CIG del contratto (controllo del codice in
+  common/contratti/cig.py, un CIG in un solo contratto, un solo principale = contratti.cig); `/cup`: CUP
+  (anagrafica) e `/contratti/<id>/cup`: più CUP per contratto (contratti_cup), il principale = contratti.cup.
 - `/rup`: anagrafica dei RUP (tabella `rup` dell'archivio + `rup_anagrafica` di AURA, codice fiscale e
   data di nascita cifrati e visibili solo con «Usa» sulla scheda RUP); `/rup/import/anteprima` e
   `/rup/import/conferma`: importazione da Word in due tempi (progettazione/aura_rup.md).
@@ -30,6 +36,7 @@ Permessi: voce `contratti` della matrice dei gruppi (`mostra` per leggere, `usa`
 from __future__ import annotations
 
 import logging
+import re
 from datetime import date
 from decimal import Decimal
 from http import HTTPStatus
@@ -51,7 +58,9 @@ from common.contratti import (
 from common.contratti import importazione as imp
 from common.contratti import rup_anagrafica as ra
 from common.contratti import rup_import as ri
-from common.contratti.modelli import ContrattoAura, OrdineLavoro
+from common.contratti import cig as cig_lib
+from common.contratti import proposte as P
+from common.contratti.modelli import OrdineLavoro
 from common.cifratura import ErroreCifratura
 from common.nocobase import scrittura
 from common.nocobase.db import colonne_presenti, colonne_tabella, ha_colonna, messaggio_errore
@@ -59,10 +68,16 @@ from common.nocobase.modelli import (
     CodiceAppalti,
     CATEGORIE_CONTRATTO,
     FASI_CONTRATTO,
+    PIATTAFORME_CIG,
+    STATI_CIG,
+    TIPI_CIG,
     FASI_SERVIZI_PROFESSIONALI,
+    Cig,
     Classificazione,
     Contratto,
     ContrattoStorico,
+    ContrattoCup,
+    Cup,
     Intervento,
     Operatore,
     Ruolo,
@@ -104,7 +119,8 @@ def _scheda_della_richiesta(kwargs: dict) -> str | None:
     if tabella := kwargs.get("tabella"):
         return str(tabella).replace("-", "_")
     parti = request.path.split("/api/v1/contratti/", 1)[-1].split("/")
-    return {"operatori": "operatori", "contratti": "contratti", "rup": "rup"}.get(parti[0])
+    return {"operatori": "operatori", "contratti": "contratti", "rup": "rup", "cig": "contratti",
+            "cup": "contratti"}.get(parti[0])  # fmt: skip
 
 
 def protetto(livello: str):
@@ -527,8 +543,10 @@ _NON_MODIFICABILI = {
     "stato": "la fase la decide Bitrix24 (copie notturne, D94)",
     "classificazione_id": "la classificazione la decide Bitrix24 (D98)",
     "codice_appalti_id_nocobase": "campo del servizio di documenti di NocoBase",
+    "proposta_id": "la proposta da cui nasce il contratto la scrive la presa in carico",
 }
 _FISSI = ("anno", "categoria", "sigla_operatore")
+Importo = Decimal
 
 
 class ContrattoIn(BaseModel):
@@ -540,35 +558,62 @@ class ContrattoIn(BaseModel):
     codice: str | None = Field(None, max_length=6)  # solo utenze (AAU + MT, BT, GN, GC, AA)
     # modificabili
     oggetto_breve: str | None = Field(None, min_length=1, max_length=40)
+    oggetto_compatto: str | None = Field(None, min_length=1, max_length=25)  # = oggetto_breve (cartella)
     titolo: str | None = Field(None, min_length=1, max_length=255)
+    oggetto_rup: str | None = None
+    oggetto_esteso: str | None = None
     tipo_contratto_id: int | None = None
     padre_id: int | None = None
     operatore_id: int | None = None
-    cig: str | None = Field(None, max_length=10)
-    cup: str | None = Field(None, max_length=15)
+    cig: str | None = Field(None, max_length=12)  # CIG principale (si tiene allineata la tabella cig)
+    cup: str | None = Field(None, max_length=15)  # CUP principale: si trova o si crea in cup e si collega
     importo: Decimal | None = None
+    importo_base: Decimal | None = None
+    importo_opzioni: Decimal | None = None
+    importo_sicurezza: Decimal | None = None
+    importo_incentivi: Decimal | None = None
+    oneri_percentuale: Decimal | None = Field(None, ge=0, le=100)
     determina_numero: str | None = Field(None, max_length=30)
     determina_data: date | None = None
     data_inizio: date | None = None
     data_fine: date | None = None
+    data_stipula: date | None = None
+    durata_giorni: int | None = Field(None, ge=0)
     rup_email: str | None = Field(None, max_length=255)
+    referente_amministrativo: str | None = Field(None, max_length=255)
+    dec_nome: str | None = Field(None, max_length=150)
+    dec_email: str | None = Field(None, max_length=255)
+    ambito: str | None = Field(None, max_length=20)
+    procedura: str | None = Field(None, max_length=40)
+    operatori_invitati: int | None = Field(None, ge=0)
+    provvedimento_tipo: Literal["determina", "delibera", "scheda_istruttoria", "protocollo"] | None = None
+    finanziamento: str | None = Field(None, max_length=40)
+    finanziamento_dettaglio: str | None = Field(None, max_length=255)
+    incentivi: Literal["si", "no", "non_dovuto"] | None = None
+    cui: str | None = Field(None, max_length=21)
     percorso_cartella: str | None = Field(None, max_length=400)
     data_avvio_procedura: date | None = None
     note: str | None = None
-    # dati di AURA (contratti_aura)
+    # codice degli appalti (contratti.codice_appalti_id) e data di nascita (= data_avvio_procedura,
+    # nome della versione precedente: fino al 10/12/2026 stava in contratti_aura)
     codice_appalti_id: int | None = None
     data_nascita: date | None = None
     # campi che non si scrivono: si accettano per dare un messaggio chiaro
     stato: str | None = None
     classificazione_id: int | None = None
     progressivo: int | None = None
+    proposta_id: str | None = None
 
 
-_CAMPI_AURA = ("codice_appalti_id", "data_nascita")
+# colonne v11 (migrazione 0098) scrivibili dall'API
+_V11 = ("oggetto_rup", "oggetto_esteso", "ambito", "referente_amministrativo", "dec_nome", "dec_email", "importo_base",
+        "importo_opzioni", "importo_sicurezza", "importo_incentivi", "oneri_percentuale", "procedura",
+        "operatori_invitati", "provvedimento_tipo", "finanziamento", "finanziamento_dettaglio", "incentivi",
+        "data_stipula", "durata_giorni", "cui")  # fmt: skip
 
 
 class _Nomi:
-    """Nomi dei vocabolari, degli operatori, dei RUP e dati AURA, letti una volta per richiesta."""
+    """Nomi dei vocabolari, degli operatori, dei RUP, CIG e CUP, letti una volta per richiesta."""
 
     def __init__(self):
         self.tipi: dict[int, TipoContratto] = {}
@@ -576,9 +621,11 @@ class _Nomi:
         self.operatori: dict[int, str] = {}
         self.rup: dict[str, Rup] = {}
         self.codici: dict[int, CodiceAppalti] = {}
-        self.aura: dict[int, ContrattoAura] = {}
+        self.cig: dict[int, list[Cig]] = {}
+        self.cup: dict[int, list[tuple[ContrattoCup, Cup]]] = {}
         self.colonne: set[str] = set()
         self.colonne_rup: set[str] = set()
+        self.ha_cig = False
 
     @classmethod
     async def carica(cls, contratti: list[Contratto]) -> _Nomi:
@@ -594,11 +641,52 @@ class _Nomi:
             n.operatori = {o.id: o.denominazione for o in await s.scalars(q)}
         n.rup = {(r.email or "").lower(): r for r in await _rup(solo_attivi=False)}
         n.codici = {c.id: c for c in await _codici()}
-        if contratti:
-            q = select(ContrattoAura).where(ContrattoAura.ente_id == ente_id(),
-                                            ContrattoAura.contratto_id.in_([c.id for c in contratti]))  # fmt: skip
-            n.aura = {a.contratto_id: a for a in await db().scalars(q)}
+        n.ha_cig = await colonne_tabella(s, "cig") is not None
+        if contratti and n.ha_cig:
+            q = (await scrittura.seleziona(s, Cig)).where(Cig.contratto_id.in_([c.id for c in contratti]))
+            for x in await s.scalars(q.order_by(Cig.id)):
+                n.cig.setdefault(x.contratto_id, []).append(x)
+        if contratti and await colonne_tabella(s, "contratti_cup") is not None:
+            n.cup = await _cup_dei_contratti([c.id for c in contratti])
         return n
+
+
+async def _cup_dei_contratti(ids: list[int]) -> dict[int, list[tuple[ContrattoCup, Cup]]]:
+    """I CUP collegati (validi) di ciascun contratto, il principale per primo."""
+    s = _nb()
+    q = (await scrittura.seleziona(s, ContrattoCup)).where(ContrattoCup.contratto_id.in_(ids))
+    collegamenti = list(await s.scalars(q.order_by(ContrattoCup.principale.desc(), ContrattoCup.id)))
+    if not collegamenti:
+        return {}
+    q = (await scrittura.seleziona(s, Cup, anche_chiusi=True)).where(Cup.id.in_({x.cup_id for x in collegamenti}))
+    anagrafica = {u.id: u for u in await s.scalars(q)}
+    out: dict[int, list[tuple[ContrattoCup, Cup]]] = {}
+    for x in collegamenti:
+        if x.cup_id in anagrafica:
+            out.setdefault(x.contratto_id, []).append((x, anagrafica[x.cup_id]))
+    return out
+
+
+def _vista_cig(x: Cig) -> dict:
+    return {
+        "id": x.id, "contratto_id": x.contratto_id, "cig": x.cig, "tipo": x.tipo, "stato": x.stato,
+        "principale": x.tipo == "principale", "sostituito_da": x.sostituito_da, "sistema": x.sistema,
+        "valido": cig_lib.cig_valido(x.cig), "piattaforma": x.piattaforma, "id_appalto": x.id_appalto,
+        "scheda": x.scheda, "numero_gara": x.numero_gara, "cig_accordo_quadro": x.cig_accordo_quadro, "cpv": x.cpv,
+        "categoria_prevalente": x.categoria_prevalente, "oggetto": x.oggetto, "importo": _num(x.importo),
+        "importo_sicurezza": _num(x.importo_sicurezza), "data_acquisizione": _data(x.data_acquisizione),
+        "rup_anac": x.rup_anac, "registro_sater": x.registro_sater, "note": x.note,
+        "valido_al": _data(x.valido_al), "origine": x.origine,
+    }  # fmt: skip
+
+
+def _vista_collegamento(x: ContrattoCup, u: Cup) -> dict:
+    return {**_vista_cup(u), "cup_id": u.id, "collegamento_id": x.id, "principale": bool(x.principale)}
+
+
+def _vista_cup(x: Cup) -> dict:
+    return {"id": x.id, "codice": x.codice, "descrizione": x.descrizione, "finanziamento": x.finanziamento,
+            "valido": cig_lib.cup_valido(x.codice), "note": x.note, "valido_al": _data(x.valido_al)}  # fmt: skip
 
 
 def _vista_contratto(c: Contratto, nomi: _Nomi) -> dict:
@@ -607,11 +695,11 @@ def _vista_contratto(c: Contratto, nomi: _Nomi) -> dict:
     classificazione_id = c.classificazione_id if "classificazione_id" in nomi.colonne else None
     classificazione = nomi.classificazioni.get(classificazione_id) if classificazione_id else None
     rup = nomi.rup.get((c.rup_email or "").lower()) if c.rup_email else None
-    aura = nomi.aura.get(c.id)
     codice_id = c.codice_appalti_id if "codice_appalti_id" in nomi.colonne else None
     codice = nomi.codici.get(codice_id) if codice_id else None
     vista = {col: (_num(v) if isinstance(v := getattr(c, col), Decimal) else _data(v) if isinstance(v, date) else v)
              for col in nomi.colonne}  # fmt: skip
+    avvio = c.data_avvio_procedura if "data_avvio_procedura" in nomi.colonne else None
     vista.update({
         "tipo": tipo.denominazione if tipo else None,
         "tipo_sigla": tipo.sigla if tipo else None,
@@ -625,8 +713,16 @@ def _vista_contratto(c: Contratto, nomi: _Nomi) -> dict:
         "codice_appalti_aura_id": codice_id,  # nome tenuto per l'app: è contratti.codice_appalti_id
         "ccnn": codice.codice if codice else None,
         "codice_appalti": codice.denominazione if codice else None,
-        "data_nascita": _data(aura.data_nascita) if aura else None,
+        "data_nascita": _data(avvio),  # nome della versione precedente: è data_avvio_procedura
         "schede": list(SCHEDE_ANNIDATE.get(macro, ())),
+        # i tre oggetti (oggetto_compatto = oggetto_breve)
+        "oggetto_compatto": c.oggetto_breve,
+        "oggetto_rup": c.oggetto_rup if "oggetto_rup" in nomi.colonne else None,
+        "oggetto_esteso": (c.oggetto_esteso if "oggetto_esteso" in nomi.colonne else None) or c.titolo,
+        # CIG (principale = contratti.cig) e tutti i CIG della tabella cig; CUP
+        "cig_tutti": [_vista_cig(x) for x in nomi.cig.get(c.id, [])],
+        "cig_valido": cig_lib.cig_valido(c.cig) if c.cig else None,
+        "cup_tutti": [_vista_collegamento(x, u) for x, u in nomi.cup.get(c.id, [])],
         # nomi della versione precedente dell'app
         "oggetto": c.titolo, "parent_id": c.padre_id, "tipo_id": c.tipo_contratto_id,
         "importo_contrattuale": _num(c.importo),
@@ -684,8 +780,14 @@ async def _query_contratti():
     testo = (request.args.get("q") or "").strip().lower()
     if testo:
         simile = f"%{testo}%"
-        q = q.where(or_(*[func.lower(c).like(simile) for c in (Contratto.titolo, Contratto.oggetto_breve, Contratto.codice,
-                                                                Contratto.cig, Contratto.cup, Contratto.determina_numero)]))  # fmt: skip
+        colonne = [Contratto.titolo, Contratto.oggetto_breve, Contratto.codice, Contratto.cig, Contratto.cup,
+                   Contratto.determina_numero]  # fmt: skip
+        if await ha_colonna(s, Contratto, "oggetto_esteso"):
+            colonne.append(Contratto.oggetto_esteso)
+        condizioni = [func.lower(c).like(simile) for c in colonne]
+        if await colonne_tabella(s, "cig") is not None:  # anche i CIG non principali
+            condizioni.append(Contratto.id.in_(select(Cig.contratto_id).where(func.lower(Cig.cig).like(simile))))
+        q = q.where(or_(*condizioni))
     return q
 
 
@@ -694,8 +796,8 @@ async def _query_contratti():
 async def elenco_contratti():
     """Contratti filtrati per `anno`, `classificazione_id`, `categoria` (lettere, anche più d'una
     con "|", in OR), `operatore_id`, `macro` (famiglia, anche più d'una con "|", in OR), `tipo_contratto_id`, `padre_id`, `stato` (fase),
-    `rup_email`, `q` (titolo, codice, CIG, CUP, determina), `storico=1` (anche i chiusi); dal più
-    recente. `limit` (massimo 5000) e `offset` per le pagine."""
+    `rup_email`, `q` (titolo, oggetto esteso, codice, CIG anche non principali, CUP, determina), `storico=1`
+    (anche i chiusi); dal più recente. `limit` (massimo 5000) e `offset` per le pagine."""
     q = await _query_contratti()
     limite = min(max(_intero("limit") or 1000, 1), 5000)
     scarto = max(_intero("offset") or 0, 0)
@@ -718,7 +820,8 @@ async def anni_contratti():
 
 
 async def _valida_contratto(dati: dict, attuale: Contratto | None = None) -> None:
-    """Campi scrivibili e riferimenti esistenti (tipo, operatore, accordo quadro, RUP)."""
+    """Campi scrivibili e riferimenti esistenti (tipo, operatore, accordo quadro, RUP, CUP);
+    nomi della versione precedente (data_nascita) e sinonimi (oggetto_compatto)."""
     s = _nb()
     for campo, motivo in _NON_MODIFICABILI.items():
         if campo in dati:
@@ -729,8 +832,26 @@ async def _valida_contratto(dati: dict, attuale: Contratto | None = None) -> Non
                 raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
                                 "Codice, anno, categoria, progressivo e sigla del contratto sono fissi dalla creazione")  # fmt: skip
             dati.pop(campo, None)
+    if "oggetto_compatto" in dati:
+        compatto = dati.pop("oggetto_compatto")
+        if compatto is not None and not re.fullmatch(r"[A-Za-z0-9]{1,25}", compatto):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                            "Oggetto compatto: al massimo 25 caratteri, solo lettere e cifre senza spazi")  # fmt: skip
+        dati["oggetto_breve"] = compatto
+    if "data_nascita" in dati:  # nome della versione precedente
+        nascita = dati.pop("data_nascita")
+        dati.setdefault("data_avvio_procedura", nascita)
     if "data_avvio_procedura" in dati and not await ha_colonna(s, Contratto, "data_avvio_procedura"):
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La data di avvio della procedura non c'è in questo archivio")
+    nuovi = [k for k in _V11 if k in dati and dati[k] is not None]
+    if nuovi and not all([await ha_colonna(s, Contratto, k) for k in nuovi]):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                        "Campi nuovi del contratto non ancora nel database: eseguire la migrazione 0098")  # fmt: skip
+    if dati.get("oggetto_esteso") and "titolo" not in dati:
+        dati["titolo"] = dati["oggetto_esteso"].strip()[:255]  # Bitrix24 legge il titolo
+    for campo, ammessi in (("procedura", P.PROCEDURE), ("finanziamento", P.FINANZIAMENTI), ("ambito", P.AMBITI)):
+        if dati.get(campo) and dati[campo] not in ammessi:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Valore non ammesso per {campo}: {', '.join(ammessi)}")
     if dati.get("tipo_contratto_id") is not None and await scrittura.leggi(s, TipoContratto, dati["tipo_contratto_id"]) is None:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Tipo di contratto inesistente")
     if dati.get("operatore_id") is not None:
@@ -750,38 +871,545 @@ async def _valida_contratto(dati: dict, attuale: Contratto | None = None) -> Non
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Un contratto non può essere padre di se stesso")
     if dati.get("codice_appalti_id") is not None and await scrittura.leggi(s, CodiceAppalti, dati["codice_appalti_id"]) is None:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Codice degli appalti inesistente")
+    if "cig" in dati:
+        dati["cig"] = cig_lib.normalizza(dati["cig"]) or None
+        if dati["cig"] and (motivo := cig_lib.messaggio_cig(dati["cig"])):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, motivo)
+    await _valida_cup(dati)
 
 
-async def _aggiorna_aura(c: Contratto, dati_aura: dict, *, nascita_predefinita: date | None = None) -> None:
-    """Dati di AURA del contratto (data di nascita) e codice degli appalti in NocoBase
-    (contratti.codice_appalti_id): si assegna alla nascita e resta, salvo cambio esplicito."""
-    codice_id = dati_aura.pop("codice_appalti_id", None)
-    q = select(ContrattoAura).where(ContrattoAura.ente_id == ente_id(), ContrattoAura.contratto_id == c.id)
-    a = await db().scalar(q)
-    if a is None:
-        a = ContrattoAura(ente_id=ente_id(), contratto_id=c.id, contratto_uuid=c.uuid)
-        db().add(a)
-    for k, v in dati_aura.items():
-        setattr(a, k, v)
-    if a.data_nascita is None:
-        a.data_nascita = nascita_predefinita
+async def _valida_cup(dati: dict) -> None:
+    """`cup` (codice del CUP principale): formato controllato; il collegamento in contratti_cup lo fa
+    _allinea_cup_principale dopo il salvataggio. Vuoto toglie il principale."""
+    if "cup" not in dati:
+        return
+    codice = cig_lib.normalizza(dati.get("cup"))
+    if codice and not cig_lib.cup_valido(codice):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                        "CUP non valido: una lettera, due cifre, una lettera e undici cifre (15 caratteri)")  # fmt: skip
+    dati["cup"] = codice or None
+
+
+async def _cup_per_codice(codice: str, finanziamento: str | None = None, descrizione: str | None = None) -> int:
+    """La riga dell'anagrafica cup con questo codice (creata se manca)."""
+    s = _nb()
+    q = (await scrittura.seleziona(s, Cup, anche_chiusi=True)).where(Cup.codice == codice)
+    u = (await s.scalars(q)).first()
+    if u is not None:
+        return u.id
+    return await scrittura.inserisci(s, Cup, _chi(), {"codice": codice, "finanziamento": finanziamento,
+                                                        "descrizione": descrizione})  # fmt: skip
+
+
+async def _tabelle_cup() -> bool:
+    s = _nb()
+    return await colonne_tabella(s, "cup") is not None and await colonne_tabella(s, "contratti_cup") is not None
+
+
+async def _collegamenti_cup(contratto_id: int) -> list[ContrattoCup]:
+    s = _nb()
+    q = (await scrittura.seleziona(s, ContrattoCup)).where(ContrattoCup.contratto_id == contratto_id)
+    return list(await s.scalars(q.order_by(ContrattoCup.id)))
+
+
+async def _rendi_cup_principale(c: Contratto, collegamento: ContrattoCup | None) -> None:
+    """[collegamento] diventa il CUP principale del contratto (None: nessuno); contratti.cup = suo codice."""
+    s = _nb()
+    for x in await _collegamenti_cup(c.id):
+        voluto = collegamento is not None and x.id == collegamento.id
+        if bool(x.principale) != voluto:
+            x.principale = voluto
+            scrittura.segna_modifica(x, _chi())
+    codice = None
+    if collegamento is not None:
+        codice = (await scrittura.leggi(s, Cup, collegamento.cup_id)).codice
+    if (c.cup or None) != codice:
+        c.cup = codice
+        scrittura.segna_modifica(c, _chi())
+
+
+async def collega_cup(c: Contratto, codice: str, *, principale: bool, finanziamento: str | None = None,
+                      descrizione: str | None = None) -> ContrattoCup:  # fmt: skip
+    """Collega al contratto il CUP [codice] (creato nell'anagrafica se manca; riaperto se il collegamento
+    era chiuso); [principale] lo rende il principale (anche il primo CUP del contratto lo diventa)."""
+    s = _nb()
+    cup_id = await _cup_per_codice(codice, finanziamento, descrizione)
+    q = (await scrittura.seleziona(s, ContrattoCup, anche_chiusi=True)).where(
+        ContrattoCup.contratto_id == c.id, ContrattoCup.cup_id == cup_id)
+    x = (await s.scalars(q)).first()
+    primo = not await _collegamenti_cup(c.id)
+    if x is None:
+        nuovo = await scrittura.inserisci(s, ContrattoCup, _chi(), {"contratto_id": c.id, "cup_id": cup_id,
+                                                                      "principale": False})  # fmt: skip
+        x = await scrittura.leggi(s, ContrattoCup, nuovo)
+    elif x.valido_al is not None:
+        x.valido_al = None
+        scrittura.segna_modifica(x, _chi())
+    if principale or primo:
+        await _rendi_cup_principale(c, x)
+    return x
+
+
+async def _allinea_cup_principale(c: Contratto, codice: str | None) -> None:
+    """Dopo un PUT del contratto con `cup`: contratti_cup segue contratti.cup."""
+    if not await _tabelle_cup():
+        return
+    if not codice:
+        await _rendi_cup_principale(c, None)
+        return
+    await collega_cup(c, codice, principale=True)
+
+
+async def _assegna_codice_appalti(c: Contratto, codice_id: int | None) -> None:
+    """Codice degli appalti del contratto (contratti.codice_appalti_id): si assegna alla nascita con
+    quello vigente alla data di avvio (o, se manca, determina e inizio) e resta, salvo cambio esplicito."""
     s = _nb()
     if not await ha_colonna(s, Contratto, "codice_appalti_id"):
         return
     if codice_id is not None:
         c.codice_appalti_id = codice_id
     elif c.codice_appalti_id is None:
-        vigente = await imp.codice_alla_nascita(s, a.data_nascita)
+        vigente = await imp.codice_alla_nascita(s, _nascita(c, set(await colonne_presenti(s, Contratto))))
         if vigente is not None:
             c.codice_appalti_id = vigente.id
     await s.flush()
 
 
+async def _controlla_categoria_aq(dati: dict) -> None:
+    """Accordi quadro e contratti applicativi: solo categoria L o S (decisione dell'utente del 10/12/2026;
+    il trigger del database va adeguato, vedi DOMANDE_contratti.md); l'applicativo ha la categoria del suo AQ."""
+    sigla = None
+    if dati.get("tipo_contratto_id"):
+        t = await scrittura.leggi(_nb(), TipoContratto, dati["tipo_contratto_id"])
+        sigla = t.sigla if t else None
+    if dati.get("padre_id"):
+        padre = await scrittura.leggi(_nb(), Contratto, dati["padre_id"])
+        if padre is not None and dati.get("categoria") and dati["categoria"] != padre.categoria:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                            f"Il contratto applicativo ha la categoria del suo accordo quadro ({padre.categoria})")  # fmt: skip
+        sigla = sigla or SIGLA_APPLICATIVO
+    if sigla in (SIGLA_ACCORDO_QUADRO, SIGLA_APPLICATIVO) and dati.get("categoria") not in P.CATEGORIE_ACCORDO_QUADRO:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                        "Accordi quadro e contratti applicativi: solo categoria L (lavori) o S (servizi)")  # fmt: skip
+
+
 def _nascita(c: Contratto, colonne: set[str]) -> date | None:
-    """Data di nascita (avvio del procedimento) se AURA non ne ha una: avvio della procedura,
-    determina, inizio."""
+    """Data di nascita (avvio del procedimento): avvio della procedura, determina, inizio."""
     avvio = c.data_avvio_procedura if "data_avvio_procedura" in colonne else None
     return avvio or c.determina_data or c.data_inizio
+
+
+# --- CIG: tabella cig (migrazione 0098) -----------------------------------------------------------
+
+
+async def _tabella_cig() -> None:
+    if await colonne_tabella(_nb(), "cig") is None:
+        raise ErroreApi(HTTPStatus.CONFLICT, "La tabella dei CIG non c'è ancora: eseguire la migrazione 0098")
+
+
+async def _cig_per_codice(codice: str) -> Cig | None:
+    s = _nb()
+    q = (await scrittura.seleziona(s, Cig, anche_chiusi=True)).where(Cig.cig == codice)
+    return (await s.scalars(q)).first()
+
+
+async def _cig_del_contratto(contratto_id: int) -> list[Cig]:
+    s = _nb()
+    q = (await scrittura.seleziona(s, Cig)).where(Cig.contratto_id == contratto_id)
+    return list(await s.scalars(q.order_by(Cig.id)))
+
+
+async def _rendi_principale(c: Contratto, x: Cig | None) -> list[str]:
+    """[x] diventa il CIG principale del contratto [c] (None: nessun principale): gli altri principali
+    perdono il tipo e contratti.cig si aggiorna. Restituisce gli avvisi."""
+    avvisi = []
+    for altro in await _cig_del_contratto(c.id):
+        if altro.tipo == "principale" and (x is None or altro.id != x.id):
+            altro.tipo = None
+            scrittura.segna_modifica(altro, _chi())
+            avvisi.append(f"Il CIG {altro.cig} non è più il principale (tipo da indicare)")
+    if x is not None:
+        x.tipo = "principale"
+    nuovo = x.cig if x is not None else None
+    if (c.cig or None) != nuovo:
+        c.cig = nuovo
+        scrittura.segna_modifica(c, _chi())
+    return avvisi
+
+
+async def _allinea_cig_principale(c: Contratto, codice: str | None) -> None:
+    """Dopo un PUT del contratto con `cig`: la tabella cig segue contratti.cig."""
+    s = _nb()
+    if await colonne_tabella(s, "cig") is None:
+        return
+    if not codice:
+        await _rendi_principale(c, None)
+        return
+    x = await _cig_per_codice(codice)
+    if x is not None and x.contratto_id not in (None, c.id):
+        raise ErroreApi(HTTPStatus.CONFLICT, f"Il CIG {codice} è già di un altro contratto")
+    if x is None:
+        nuovo = await scrittura.inserisci(s, Cig, _chi(), {"contratto_id": c.id, "cig": codice, "tipo": "principale",
+                                                             "stato": "attivo", "sistema": cig_lib.sistema_cig(codice)})  # fmt: skip
+        x = await scrittura.leggi(s, Cig, nuovo)
+    else:
+        x.contratto_id = c.id
+    await _rendi_principale(c, x)
+
+
+class CigIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    cig: str | None = Field(None, min_length=10, max_length=14)
+    tipo: Literal[TIPI_CIG] | None = None  # type: ignore[valid-type]
+    stato: Literal[STATI_CIG] | None = None  # type: ignore[valid-type]
+    sostituito_da: str | None = Field(None, max_length=10)
+    piattaforma: Literal[PIATTAFORME_CIG] | None = None  # type: ignore[valid-type]
+    id_appalto: str | None = Field(None, max_length=40)
+    scheda: str | None = Field(None, max_length=12)
+    numero_gara: str | None = Field(None, max_length=20)
+    cig_accordo_quadro: str | None = Field(None, max_length=10)
+    cpv: str | None = Field(None, max_length=12)
+    categoria_prevalente: str | None = Field(None, max_length=10)
+    oggetto: str | None = None
+    importo: Decimal | None = None
+    importo_sicurezza: Decimal | None = None
+    data_acquisizione: date | None = None
+    rup_anac: str | None = Field(None, max_length=150)
+    registro_sater: str | None = Field(None, max_length=20)
+    note: str | None = None
+    contratto_id: int | None = None  # spostare un CIG «da abbinare»
+    forza: bool = False  # salva anche un CIG con il controllo che non torna (con una nota)
+
+
+@bp.get("/contratti/<int:contratto_id>/cig")
+@lettura
+async def elenco_cig(contratto_id: int):
+    """I CIG del contratto (il principale è anche contratti.cig)."""
+    c = await _contratto(contratto_id)
+    await _tabella_cig()
+    return {"cig": [_vista_cig(x) for x in await _cig_del_contratto(c.id)], "principale": c.cig,
+            "tipi": list(TIPI_CIG), "stati": list(STATI_CIG), "piattaforme": list(PIATTAFORME_CIG)}  # fmt: skip
+
+
+def _controlla_codice_cig(codice: str, forza: bool) -> None:
+    motivo = cig_lib.messaggio_cig(codice)
+    if motivo and not (forza and len(codice) == cig_lib.LUNGHEZZA):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, motivo)
+
+
+@bp.post("/contratti/<int:contratto_id>/cig")
+@scrittura_
+async def nuovo_cig(contratto_id: int):
+    """Aggiunge un CIG al contratto: controllo del codice (422 con le correzioni possibili, salvo
+    `forza`), 409 se il CIG è già di un altro contratto; `tipo=principale` (o il primo CIG del
+    contratto) aggiorna contratti.cig. Un CIG «da abbinare» (senza contratto) si abbina."""
+    c = await _contratto(contratto_id)
+    await _tabella_cig()
+    dati = corpo(CigIn).model_dump(exclude_unset=True)
+    codice = cig_lib.normalizza(dati.pop("cig", None))
+    forza = dati.pop("forza", False)
+    dati.pop("contratto_id", None)
+    if not codice:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Scrivi il CIG")
+    _controlla_codice_cig(codice, forza)
+    s = _nb()
+    esistente = await _cig_per_codice(codice)
+    if esistente is not None and esistente.contratto_id not in (None, c.id):
+        altro = await scrittura.leggi(s, Contratto, esistente.contratto_id)
+        raise ErroreApi(HTTPStatus.CONFLICT, f"Il CIG {codice} è già del contratto {altro.codice if altro else esistente.contratto_id}")
+    if esistente is not None and esistente.contratto_id == c.id:
+        raise ErroreApi(HTTPStatus.CONFLICT, f"Il CIG {codice} è già in questo contratto")
+    primo = not await _cig_del_contratto(c.id)
+    if forza and not cig_lib.cig_valido(codice):
+        dati["note"] = ((dati.get("note") or "") + " [salvato con il controllo del CIG che non torna]").strip()
+    if esistente is None:
+        nuovo = await scrittura.inserisci(s, Cig, _chi(), {**dati, "contratto_id": c.id, "cig": codice,
+                                                             "stato": dati.get("stato") or "attivo",
+                                                             "sistema": cig_lib.sistema_cig(codice)})  # fmt: skip
+        x = await scrittura.leggi(s, Cig, nuovo)
+    else:  # da abbinare
+        x = esistente
+        x.contratto_id = c.id
+        for k, v in dati.items():
+            setattr(x, k, v)
+        scrittura.segna_modifica(x, _chi())
+    avvisi = []
+    if x.tipo == "principale" or (primo and not c.cig):
+        avvisi = await _rendi_principale(c, x)
+    audit(db(), utente(), "contratti.cig", str(x.id), "CREA", {"contratto": c.codice, "cig": codice})
+    await _salva(s, db())
+    return {**_vista_cig(x), "avvisi": avvisi}, HTTPStatus.CREATED
+
+
+async def _cig(cig_id: int) -> Cig:
+    await _tabella_cig()
+    x = await scrittura.leggi(_nb(), Cig, cig_id)
+    if x is None:
+        raise _non_trovato("CIG")
+    return x
+
+
+@bp.put("/cig/<int:cig_id>")
+@scrittura_
+async def modifica_cig(cig_id: int):
+    """Modifica un CIG (anche il codice, ricontrollato); `tipo=principale` lo rende il principale del
+    contratto (gli altri perdono il tipo) e aggiorna contratti.cig."""
+    x = await _cig(cig_id)
+    dati = corpo(CigIn).model_dump(exclude_unset=True)
+    forza = dati.pop("forza", False)
+    s = _nb()
+    if "cig" in dati:
+        codice = cig_lib.normalizza(dati["cig"])
+        _controlla_codice_cig(codice, forza)
+        altro = await _cig_per_codice(codice)
+        if altro is not None and altro.id != x.id:
+            raise ErroreApi(HTTPStatus.CONFLICT, f"Il CIG {codice} c'è già (contratto {altro.contratto_id})")
+        dati["cig"], dati["sistema"] = codice, cig_lib.sistema_cig(codice)
+    if "contratto_id" in dati and dati["contratto_id"] != x.contratto_id:
+        if x.contratto_id is not None:
+            raise ErroreApi(HTTPStatus.CONFLICT, "Un CIG appartiene a un solo contratto: chiudilo e aggiungilo all'altro")
+        await _contratto(dati["contratto_id"])
+    c = await scrittura.leggi(s, Contratto, dati.get("contratto_id") or x.contratto_id) if (dati.get("contratto_id") or x.contratto_id) else None
+    era_principale = x.tipo == "principale"
+    for k, v in dati.items():
+        setattr(x, k, v)
+    scrittura.segna_modifica(x, _chi())
+    avvisi = []
+    if c is not None and x.tipo == "principale":
+        avvisi = await _rendi_principale(c, x)
+    elif c is not None and era_principale:  # non più principale
+        await _rendi_principale(c, None)
+        avvisi.append("Il contratto non ha più un CIG principale")
+    audit(db(), utente(), "contratti.cig", str(x.id), "MODIFICA", {"campi": sorted(dati)})
+    await _salva(s, db())
+    return {**_vista_cig(x), "avvisi": avvisi}
+
+
+@bp.delete("/cig/<int:cig_id>")
+@scrittura_
+async def elimina_cig(cig_id: int):
+    """Il CIG non si cancella: si chiude (valido_al) e diventa «annullato»; se era il principale,
+    contratti.cig si svuota."""
+    x = await _cig(cig_id)
+    s = _nb()
+    scrittura.chiudi(x, _chi())
+    x.stato = "annullato"
+    if x.contratto_id is not None and x.tipo == "principale":
+        c = await scrittura.leggi(s, Contratto, x.contratto_id)
+        if c is not None and c.cig == x.cig:
+            c.cig = None
+            scrittura.segna_modifica(c, _chi())
+    audit(db(), utente(), "contratti.cig", str(cig_id), "CHIUDE", {"cig": x.cig})
+    await _salva(s, db())
+    return nessun_contenuto()
+
+
+@bp.get("/cig/codice/<codice>")
+@lettura
+async def cerca_cig(codice: str):
+    """A quale contratto appartiene un CIG; con il controllo del codice e le correzioni possibili
+    (anche se il CIG non è in archivio: serve all'app mentre si scrive)."""
+    codice = cig_lib.normalizza(codice)
+    out: dict[str, Any] = {"cig": codice, "valido": cig_lib.cig_valido(codice), "sistema": cig_lib.sistema_cig(codice),
+                           "messaggio": cig_lib.messaggio_cig(codice),
+                           "correzioni": cig_lib.correzioni_possibili(codice), "trovato": None, "contratto": None}  # fmt: skip
+    if await colonne_tabella(_nb(), "cig") is None:
+        return out
+    x = await _cig_per_codice(codice)
+    if x is not None:
+        out["trovato"] = _vista_cig(x)
+        c = await scrittura.leggi(_nb(), Contratto, x.contratto_id) if x.contratto_id else None
+        if c is not None:
+            out["contratto"] = {"id": c.id, "codice": c.codice, "titolo": c.titolo}
+    return out
+
+
+# --- CUP: tabella cup (migrazione 0098) -----------------------------------------------------------
+
+
+class CupIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    codice: str | None = Field(None, min_length=15, max_length=20)
+    descrizione: str | None = None
+    finanziamento: str | None = Field(None, max_length=40)
+    note: str | None = None
+
+
+async def _tabella_cup() -> None:
+    if await colonne_tabella(_nb(), "cup") is None:
+        raise ErroreApi(HTTPStatus.CONFLICT, "La tabella dei CUP non c'è ancora: eseguire la migrazione 0098")
+
+
+@bp.get("/cup")
+@lettura
+async def elenco_cup():
+    """CUP: ricerca per codice o descrizione (`q`), con il numero dei contratti di ciascuno."""
+    await _tabella_cup()
+    s = _nb()
+    q = await scrittura.seleziona(s, Cup)
+    testo = (request.args.get("q") or "").strip().lower()
+    if testo:
+        q = q.where(or_(func.lower(Cup.codice).like(f"%{testo}%"), func.lower(Cup.descrizione).like(f"%{testo}%")))
+    righe = list(await s.scalars(q.order_by(Cup.codice).limit(200)))
+    usi: dict[int, int] = {}
+    if righe and await colonne_tabella(s, "contratti_cup") is not None:
+        conta = select(ContrattoCup.cup_id, func.count(ContrattoCup.id)).where(
+            ContrattoCup.cup_id.in_([x.id for x in righe]), ContrattoCup.valido_al.is_(None)).group_by(ContrattoCup.cup_id)
+        usi = {k: v for k, v in (await s.execute(conta)).all()}
+    return {"cup": [{**_vista_cup(x), "contratti": usi.get(x.id, 0)} for x in righe]}
+
+
+@bp.post("/cup")
+@scrittura_
+async def nuovo_cup():
+    await _tabella_cup()
+    dati = corpo(CupIn).model_dump(exclude_unset=True)
+    codice = cig_lib.normalizza(dati.pop("codice", None))
+    if not cig_lib.cup_valido(codice):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                        "CUP non valido: una lettera, due cifre, una lettera e undici cifre (15 caratteri)")  # fmt: skip
+    s = _nb()
+    if (await s.scalars((await scrittura.seleziona(s, Cup, anche_chiusi=True)).where(Cup.codice == codice))).first():
+        raise ErroreApi(HTTPStatus.CONFLICT, f"Il CUP {codice} c'è già")
+    nuovo = await scrittura.inserisci(s, Cup, _chi(), {**dati, "codice": codice})
+    audit(db(), utente(), "contratti.cup", str(nuovo), "CREA", {"codice": codice})
+    await _salva(s, db())
+    return _vista_cup(await scrittura.leggi(s, Cup, nuovo)), HTTPStatus.CREATED
+
+
+@bp.put("/cup/<int:cup_id>")
+@scrittura_
+async def modifica_cup(cup_id: int):
+    """Modifica descrizione e finanziamento del CUP; correggendo il codice, contratti.cup dei contratti
+    che lo hanno come principale si riallinea."""
+    await _tabella_cup()
+    s = _nb()
+    u = await scrittura.leggi(s, Cup, cup_id)
+    if u is None:
+        raise _non_trovato("CUP")
+    dati = corpo(CupIn).model_dump(exclude_unset=True)
+    if "codice" in dati:
+        codice = cig_lib.normalizza(dati["codice"])
+        if not cig_lib.cup_valido(codice):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "CUP non valido")
+        doppio = (await s.scalars((await scrittura.seleziona(s, Cup, anche_chiusi=True)).where(Cup.codice == codice, Cup.id != u.id))).first()
+        if doppio is not None:
+            raise ErroreApi(HTTPStatus.CONFLICT, f"Il CUP {codice} c'è già")
+        dati["codice"] = codice
+        if await colonne_tabella(s, "contratti_cup") is not None:
+            principali = select(ContrattoCup.contratto_id).where(ContrattoCup.cup_id == u.id,
+                                                                  ContrattoCup.principale.is_(True))  # fmt: skip
+            q = (await scrittura.seleziona(s, Contratto, anche_chiusi=True)).where(Contratto.id.in_(principali))
+            for c in await s.scalars(q):
+                c.cup = codice
+                scrittura.segna_modifica(c, _chi())
+    for k, v in dati.items():
+        setattr(u, k, v)
+    scrittura.segna_modifica(u, _chi())
+    audit(db(), utente(), "contratti.cup", str(cup_id), "MODIFICA", {"campi": sorted(dati)})
+    await _salva(s, db())
+    return _vista_cup(u)
+
+
+class CollegaCupIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    cup_id: int | None = None  # un CUP dell'anagrafica
+    codice: str | None = Field(None, max_length=20)  # oppure il codice (nuovo o esistente)
+    descrizione: str | None = None
+    finanziamento: str | None = Field(None, max_length=40)
+    principale: bool = False
+
+
+@bp.get("/contratti/<int:contratto_id>/cup")
+@lettura
+async def cup_del_contratto(contratto_id: int):
+    """I CUP collegati al contratto, il principale per primo (= contratti.cup)."""
+    c = await _contratto(contratto_id)
+    await _tabella_cup()
+    collegati = (await _cup_dei_contratti([c.id])).get(c.id, [])
+    return {"cup": [_vista_collegamento(x, u) for x, u in collegati], "principale": c.cup}
+
+
+@bp.post("/contratti/<int:contratto_id>/cup")
+@scrittura_
+async def collega_cup_contratto(contratto_id: int):
+    """Collega un CUP esistente (`cup_id`) o nuovo/da trovare (`codice`); `principale` lo rende il
+    principale (il primo CUP del contratto lo è comunque)."""
+    c = await _contratto(contratto_id)
+    await _tabella_cup()
+    dati = corpo(CollegaCupIn)
+    s = _nb()
+    if dati.cup_id is not None:
+        u = await scrittura.leggi(s, Cup, dati.cup_id)
+        if u is None:
+            raise _non_trovato("CUP")
+        codice = u.codice
+    else:
+        codice = cig_lib.normalizza(dati.codice)
+        if not cig_lib.cup_valido(codice):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                            "CUP non valido: una lettera, due cifre, una lettera e undici cifre (15 caratteri)")  # fmt: skip
+    collegati = (await _cup_dei_contratti([c.id])).get(c.id, [])
+    if any(u.codice == codice for _, u in collegati):
+        raise ErroreApi(HTTPStatus.CONFLICT, f"Il CUP {codice} è già collegato a questo contratto")
+    x = await collega_cup(c, codice, principale=dati.principale, finanziamento=dati.finanziamento,
+                          descrizione=dati.descrizione)  # fmt: skip
+    audit(db(), utente(), "contratti.cup", str(x.cup_id), "COLLEGA", {"contratto": c.codice, "cup": codice})
+    await _salva(s, db())
+    return _vista_collegamento(x, await scrittura.leggi(s, Cup, x.cup_id)), HTTPStatus.CREATED
+
+
+async def _collegamento(c: Contratto, cup_id: int) -> ContrattoCup:
+    await _tabella_cup()
+    x = next((x for x in await _collegamenti_cup(c.id) if x.cup_id == cup_id), None)
+    if x is None:
+        raise _non_trovato("CUP del contratto")
+    return x
+
+
+class ModificaCollegamentoIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    principale: bool | None = None
+    note: str | None = None
+
+
+@bp.put("/contratti/<int:contratto_id>/cup/<int:cup_id>")
+@scrittura_
+async def modifica_cup_contratto(contratto_id: int, cup_id: int):
+    """`principale: true` rende il CUP il principale (contratti.cup si aggiorna); `false` lo toglie."""
+    c = await _contratto(contratto_id)
+    x = await _collegamento(c, cup_id)
+    dati = corpo(ModificaCollegamentoIn).model_dump(exclude_unset=True)
+    s = _nb()
+    if "note" in dati:
+        x.note = dati["note"]
+        scrittura.segna_modifica(x, _chi())
+    if dati.get("principale") is True:
+        await _rendi_cup_principale(c, x)
+    elif dati.get("principale") is False and x.principale:
+        await _rendi_cup_principale(c, None)
+    audit(db(), utente(), "contratti.cup", str(cup_id), "MODIFICA", {"contratto": c.codice, "campi": sorted(dati)})
+    await _salva(s, db())
+    return _vista_collegamento(x, await scrittura.leggi(s, Cup, cup_id))
+
+
+@bp.delete("/contratti/<int:contratto_id>/cup/<int:cup_id>")
+@scrittura_
+async def scollega_cup_contratto(contratto_id: int, cup_id: int):
+    """Toglie il CUP dal contratto (il collegamento si chiude, l'anagrafica resta); se era il principale,
+    contratti.cup si svuota."""
+    c = await _contratto(contratto_id)
+    x = await _collegamento(c, cup_id)
+    s = _nb()
+    era_principale = bool(x.principale)
+    x.principale = False
+    scrittura.chiudi(x, _chi())
+    if era_principale:
+        c.cup = None
+        scrittura.segna_modifica(c, _chi())
+    audit(db(), utente(), "contratti.cup", str(cup_id), "SCOLLEGA", {"contratto": c.codice})
+    await _salva(s, db())
+    return nessun_contenuto()
 
 
 @bp.get("/contratti/<int:contratto_id>")
@@ -801,10 +1429,14 @@ async def leggi_contratto(contratto_id: int):
 @bp.post("/contratti")
 @scrittura_
 async def nuovo_contratto():
-    """Nuovo contratto nella tabella di NocoBase: anno, categoria, sigla, oggetto breve e titolo;
-    il codice AAXNN e il progressivo li assegna il trigger (le utenze vanno con il codice). Il
-    codice degli appalti (AURA), se non indicato, è quello vigente alla nascita."""
+    """Nuovo contratto nella tabella dei contratti: anno, categoria, sigla, oggetto breve (compatto) e
+    titolo (o oggetto esteso); il codice AAXNN e il progressivo li assegna il trigger (le utenze vanno con
+    il codice). Il codice degli appalti, se non indicato, è quello vigente alla nascita."""
     dati = corpo(ContrattoIn).model_dump(exclude_unset=True)
+    if dati.get("oggetto_compatto") and not dati.get("oggetto_breve"):
+        dati["oggetto_breve"] = dati["oggetto_compatto"]
+    if dati.get("oggetto_esteso") and not dati.get("titolo"):
+        dati["titolo"] = dati["oggetto_esteso"].strip()[:255]
     for campo in ("anno", "categoria", "oggetto_breve", "titolo"):
         if not dati.get(campo):
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Campo obbligatorio: {campo}")
@@ -817,11 +1449,16 @@ async def nuovo_contratto():
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Utenze: il codice (AAU seguito da MT, BT, GN, GC o AA) va scritto")
     codice = dati.pop("codice", None)
     await _valida_contratto(dati)
-    dati_aura = {k: dati.pop(k) for k in _CAMPI_AURA if k in dati}
+    await _controlla_categoria_aq(dati)
+    codice_appalti_id = dati.pop("codice_appalti_id", None)
+    cig = dati.get("cig")
     if codice:
         dati["codice"] = codice
     dati.setdefault("sigla_operatore", "XX")
     s = _nb()
+    if cig and await colonne_tabella(s, "cig") is not None and (x := await _cig_per_codice(cig)) is not None \
+            and x.contratto_id is not None:
+        raise ErroreApi(HTTPStatus.CONFLICT, f"Il CIG {cig} è già di un altro contratto")
     try:
         nuovo_id = await scrittura.inserisci(s, Contratto, _chi(), dati)
     except DBAPIError as e:
@@ -829,7 +1466,11 @@ async def nuovo_contratto():
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato il contratto: {messaggio_errore(e)}") from e
     c = await _contratto(nuovo_id)
     await scrittura.ricarica(s, c)
-    await _aggiorna_aura(c, dati_aura, nascita_predefinita=_nascita(c, set(await colonne_presenti(s, Contratto))))
+    await _assegna_codice_appalti(c, codice_appalti_id)
+    if cig:
+        await _allinea_cig_principale(c, cig)
+    if dati.get("cup"):
+        await _allinea_cup_principale(c, dati["cup"])
     audit(db(), utente(), "contratti.contratti", str(c.id), "CREA", {"codice": c.codice})
     await _salva(s, db())
     return _vista_contratto(c, await _Nomi.carica([c])), HTTPStatus.CREATED
@@ -838,26 +1479,33 @@ async def nuovo_contratto():
 @bp.put("/contratti/<int:contratto_id>")
 @scrittura_
 async def modifica_contratto(contratto_id: int):
-    """Modifica i campi inviati (modificato_da = utente AURA: lo storico di NocoBase lo registra).
-    Il codice degli appalti assegnato alla nascita non cambia con le date: si cambia solo
-    indicandolo (`codice_appalti_id`)."""
+    """Modifica i campi inviati (modificato_da = utente AURA: lo storico lo registra). Il codice degli
+    appalti assegnato alla nascita non cambia con le date: si cambia solo indicandolo
+    (`codice_appalti_id`). `cig` cambia il CIG principale (tabella cig allineata), `cup` o `cup_id` il CUP."""
     c = await _contratto(contratto_id)
     dati = corpo(ContrattoIn).model_dump(exclude_unset=True)
     await _valida_contratto(dati, attuale=c)
     rup_cambiato = "rup_email" in dati and (dati["rup_email"] or "").lower() != (c.rup_email or "").lower()
-    dati_aura = {k: dati.pop(k) for k in _CAMPI_AURA if k in dati}
+    codice_appalti_id = dati.pop("codice_appalti_id", None)
+    cig_cambiato = "cig" in dati and (dati["cig"] or None) != (c.cig or None)
+    cup_cambiato = "cup" in dati and (dati["cup"] or None) != (c.cup or None)
     for k, v in dati.items():
         setattr(c, k, v)
     s = _nb()
     if dati:
         scrittura.segna_modifica(c, _chi())
+    if cig_cambiato:
+        await _allinea_cig_principale(c, dati["cig"])
+    if cup_cambiato:
+        await _allinea_cup_principale(c, dati["cup"])
     try:
         await s.flush()
     except DBAPIError as e:
         await s.rollback()
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato la modifica: {messaggio_errore(e)}") from e
-    await _aggiorna_aura(c, dati_aura, nascita_predefinita=_nascita(c, set(await colonne_presenti(s, Contratto))))
-    audit(db(), utente(), "contratti.contratti", str(c.id), "MODIFICA", {"campi": sorted([*dati, *dati_aura])})
+    await _assegna_codice_appalti(c, codice_appalti_id)
+    campi = sorted([*dati, *(["codice_appalti_id"] if codice_appalti_id is not None else [])])
+    audit(db(), utente(), "contratti.contratti", str(c.id), "MODIFICA", {"campi": campi})
     await _salva(s, db())
     if rup_cambiato and dati.get("rup_email"):
         # AURA alimenta Bitrix24: invio immediato del nuovo RUP (progettazione/aura_bitrix.md)
@@ -1012,8 +1660,13 @@ async def dati_atto(contratto_id: int):
         "anno": c.anno,
         "oggetto": c.titolo,
         "oggetto_breve": c.oggetto_breve,
+        "oggetto_compatto": c.oggetto_breve,
+        "oggetto_esteso": vista["oggetto_esteso"],
+        "oggetto_rup": vista["oggetto_rup"],
         "cig": c.cig,
+        "cig_tutti": [x["cig"] for x in vista["cig_tutti"] if x["stato"] != "annullato"],
         "cup": c.cup,
+        "cup_tutti": [x["codice"] for x in vista["cup_tutti"]],
         "importo": _num(c.importo),
         "importo_contrattuale": _num(c.importo),
         "determina_numero": c.determina_numero,
