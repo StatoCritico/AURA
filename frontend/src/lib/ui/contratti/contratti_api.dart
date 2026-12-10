@@ -167,7 +167,8 @@ class ContrattiApi {
   Future<List<Map<String, dynamic>>> cigContratto(Object contrattoId) async =>
       _elenco(await api.get('$base/contratti/$contrattoId/cig'), 'cig');
 
-  /// Aggiunge un CIG al contratto (409 se è già di un altro contratto).
+  /// Aggiunge un CIG al contratto (409 se è già di un altro contratto; 422 se il controllo del codice
+  /// non torna, salvo `forza: true`).
   Future<Map<String, dynamic>> nuovoCig(Object contrattoId, Map<String, dynamic> dati) async =>
       _oggetto(await api.post('$base/contratti/$contrattoId/cig', dati), 'cig');
 
@@ -179,7 +180,7 @@ class ContrattiApi {
   Future<void> annullaCig(Object id) => api.delete('$base/cig/$id');
 
   /// A quale contratto appartiene un CIG (404 se di nessuno).
-  Future<Map<String, dynamic>> cercaCig(String cig) async => await api.get('$base/cig/$cig') as Map<String, dynamic>;
+  Future<Map<String, dynamic>> cercaCig(String cig) async => await api.get('$base/cig/codice/$cig') as Map<String, dynamic>;
 
   /// I CUP del contratto (0..n, tabella contratti_cup): {cup_id, codice, descrizione, finanziamento, principale}.
   Future<List<Map<String, dynamic>>> cupContratto(Object contrattoId) async =>

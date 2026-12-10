@@ -90,10 +90,11 @@ class _CigContrattoState extends State<CigContratto> {
   Future<void> _modifica([Map<String, dynamic>? cig]) async {
     final dati = await showDialog<Map<String, dynamic>>(context: context, builder: (_) => DialogoCig(cig: cig));
     if (dati == null) return;
-    await _esegui(
-      () async => cig == null ? await _api.nuovoCig(_id, dati) : await _api.modificaCig(cig['id'] as Object, dati),
-      contratto: true,
-    );
+    await _esegui(() async {
+      final r = cig == null ? await _api.nuovoCig(_id, dati) : await _api.modificaCig(cig['id'] as Object, dati);
+      final avvisi = (r['avvisi'] as List? ?? const []);
+      if (avvisi.isNotEmpty && mounted) mostraMessaggio(context, avvisi.join('\n'));
+    }, contratto: true);
   }
 
   Future<void> _principale(Map<String, dynamic> cig) =>
@@ -238,9 +239,11 @@ class _DialogoCigState extends State<DialogoCig> {
   Future<void> _salva() async {
     final codice = normalizzaCig(_codice.text);
     if (codice.isEmpty) return;
-    if (!cigValido(codice) &&
+    final forza = !cigValido(codice);
+    if (forza &&
         !await conferma(context, 'Il CIG non passa il controllo',
-            '${messaggioCig(codice) ?? ''}\nSalvarlo comunque? Controlla il codice sul documento di ANAC.')) {
+            '${messaggioCig(codice) ?? ''}\nSalvarlo comunque? Controlla il codice sul documento di ANAC; AURA lo '
+                'annota nelle note del CIG.')) {
       return;
     }
     if (!mounted) return;
@@ -256,6 +259,7 @@ class _DialogoCigState extends State<DialogoCig> {
           ? (_vuoto(e.value.text) == null ? null : normalizzaCig(e.value.text))
           : _vuoto(e.value.text),
       'note': _vuoto(_note.text),
+      if (forza) 'forza': true,
     });
   }
 
