@@ -38,6 +38,8 @@ const vociMenu = <VocePermessi>[
   VocePermessi('contratti.classificazioni', 'Classificazioni', 'contratti'),
   VocePermessi('contratti.categorie', 'Categorie', 'contratti'),
   VocePermessi('contratti.contratti', 'Contratti', 'contratti'),
+  VocePermessi('contratti.proposte', 'Proposte RUP', 'contratti'),
+  VocePermessi('contratti.presa_in_carico', 'Presa in carico', 'contratti'),
   VocePermessi('contratti.operatori', 'Operatori', 'contratti'),
   VocePermessi('contratti.rup', 'RUP', 'contratti'),
   VocePermessi('atti', 'Atti', null),
