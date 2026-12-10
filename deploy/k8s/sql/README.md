@@ -39,11 +39,14 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0092_riservatezza_pseudonimi.sql` | AURA: pseudonimizzazione dei testi inviati al modello esterno attivabile per ente (`riservatezza_enti.pseudonimi`, vuoto = predefinita) e modalità facoltativa; nessuna tabella nuova; rieseguibile |
 | `0093_rup_anagrafica.sql` | AURA: anagrafica dei RUP per gli atti (`rup_anagrafica`, collegata a `rup.id` senza alterare la tabella `rup`: nome e cognome, forma maschile/femminile, luogo e data di nascita e codice fiscale **cifrati**, unità operativa, origine dell'importazione da Word) e impostazioni dell'importazione per ente (`rup_impostazioni`: modello dell'e-mail); rieseguibile |
 | `0095_webhook.sql` | AURA: Archivi → Webhook (`webhook`: webhook in uscita, per ora Bitrix24, con l'indirizzo **cifrato** e mostrato mascherato, mappatura dei campi, giro automatico e notturno; `webhook_giri`: registro dei giri di sincronizzazione dei RUP da AURA a Bitrix24, anteprima o applica, con conteggi ed errori); rieseguibile |
+| `0098_contratti_cig_cup.sql` | AURA Contratti (10/12/2026, **cambio di regola**: AURA altera `contratti` aggiungendo solo colonne NULL): colonne nuove di `contratti` (oggetto RUP ed esteso, ambito, DEC, importi, procedura, finanziamento, CUI, `cup_id`, `data_avvio_procedura` se manca…), tabelle `cig` (più CIG per contratto, un CIG in un solo contratto) e `cup`, dati portati da `contratti.cig`/`contratti.cup` e da `contratti_aura.data_nascita`, poi `contratti_aura` tolta; senza la tabella `contratti` (installazione nuova) crea solo `cig` e `cup`; si ferma sul database `nocobase`; rieseguibile |
+| `0099_proposte_contratto.sql` | AURA Contratti: proposte di contratto dei RUP (`proposte_contratto`: modulo RUP, stati bozza → inviata → presa in carico → creata o respinta) e permessi predefiniti delle schede «Proposte RUP» e «Presa in carico» (solo dove mancano); rieseguibile |
 
 **Tabelle di NocoBase.** Le tabelle autorevoli del patrimonio e dei contratti (ambiti, comuni, sedi,
 catasto, padiglioni, tipi_contratto, operatori, contratti, classificazioni, ruoli, interventi, rup…)
-stanno nel database `nocobase` su datitec (MySQL 8.4, porta 3307) e **nessun file di questa cartella
-le crea o le altera**: AURA le raggiunge con `NOCOBASE_DATABASE_URL` (utente `aura`, permessi in
+stanno nel database `nocobase` su datitec (MySQL 8.4, porta 3307) e nessun file di questa cartella
+le crea; **dal 10/12/2026 (database unico `aura`) la 0098 aggiunge colonne NULL a `contratti`** (decisione
+dell'utente: trigger, storico e copie notturne continuano a funzionare): AURA le raggiunge con `NOCOBASE_DATABASE_URL` (utente `aura`, permessi in
 `deploy/datitec/permessi_nocobase.sql`). I file 0030 e 0050 si fermano se vengono eseguiti per
 errore sul database di NocoBase. Compatibilità dello schema: `deploy/manutenzione/verifica_schema_nocobase.py`.
 Le installazioni di prova che avevano eseguito le vecchie 0030-0032 e 0050-0052 (tabelle parallele

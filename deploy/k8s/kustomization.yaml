@@ -66,6 +66,8 @@ configMapGenerator:
       - sql/0092_riservatezza_pseudonimi.sql
       - sql/0093_rup_anagrafica.sql
       - sql/0095_webhook.sql
+      - sql/0098_contratti_cig_cup.sql
+      - sql/0099_proposte_contratto.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 
