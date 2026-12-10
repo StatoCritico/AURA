@@ -273,6 +273,17 @@ async def riferimenti():
         "rup": [_vista_rup(r, colonne_rup) for r in await _rup()],
         "famiglie": list(MACRO_TIPI),
         "etichette_famiglie": ETICHETTE_MACRO,
+        # proposte dei RUP (10/12/2026): elenchi chiusi e campi obbligatori di common/contratti/proposte.py
+        "procedure": [{"codice": k, "nome": v} for k, v in P.PROCEDURE.items()],
+        "finanziamenti": [{"codice": k, "nome": v, "cup_obbligatorio": k in P.CUP_OBBLIGATORIO}
+                          for k, v in P.FINANZIAMENTI.items()],
+        "ambiti": [{"codice": k, "nome": v} for k, v in P.AMBITI.items()],
+        "obbligatori": P.OBBLIGATORI,
+        "min_oggetto_rup": P.MIN_OGGETTO_RUP,
+        "max_oggetto_compatto": P.MAX_COMPATTO,
+        "categorie_accordo_quadro": list(P.CATEGORIE_ACCORDO_QUADRO),
+        "incentivi": list(P.INCENTIVI),
+        "provvedimenti": list(P.PROVVEDIMENTI),
     }
 
 

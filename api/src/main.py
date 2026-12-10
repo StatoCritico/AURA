@@ -30,6 +30,7 @@ from deps import Risorse, chiudi_db, db
 from common.documenti import DocumentiClient
 from routers import editor, pacchetti, verifiche
 from routers import contratti  # AURA: area contratti
+from routers import proposte  # AURA: proposte dei RUP e presa in carico
 from routers import archivi  # AURA: Archivi (aggiornamenti, censimento MEF)
 from routers import atti  # AURA: fasi e I miei atti
 from routers import patrimonio  # AURA
@@ -227,6 +228,7 @@ def create_app(
     ):  # fmt: skip
         app.register_blueprint(modulo.bp)
     app.register_blueprint(contratti.bp)  # AURA: area contratti
+    app.register_blueprint(proposte.bp)  # AURA: proposte dei RUP e presa in carico
     for modulo in (gruppi, stato_servizi, riservatezza):  # AURA
         app.register_blueprint(modulo.bp)
     app.register_blueprint(mcp.bp)  # AURA: server MCP
