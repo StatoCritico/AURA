@@ -51,7 +51,7 @@ const suggerimenti = <String, String>{
   'RUP': 'Anagrafica dei RUP per gli atti, con l\'importazione dall\'elenco in Word',
   'Proposte RUP': 'I moduli RUP: il RUP descrive il contratto da avviare e lo invia all\'ufficio amministrativo',
   'Presa in carico': 'Le proposte dei RUP da prendere in carico, validare e trasformare in contratti',
-  'CIG': 'I CIG del contratto (uno principale, lotti, derivati…) con il controllo del codice',
+  'CIG e CUP': 'I CIG e i CUP del contratto (uno principale ciascuno), con il controllo dei codici',
   'Affidamenti': 'Affidamenti diretti e gare, con gli ordini di lavoro',
   'Accordi quadro': 'Accordi quadro con i loro contratti applicativi',
   'Contratti applicativi': 'Contratti applicativi degli accordi quadro, con gli ordini di lavoro',

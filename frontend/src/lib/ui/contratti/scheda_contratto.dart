@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import '../permessi.dart';
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
+import 'cig_contratto.dart';
 import 'contratti_api.dart';
 import 'contratti_elenco.dart';
 import 'cronologia.dart';
 
-/// Scheda singola di un contratto di NocoBase: i dati (tutte le colonne) e le schede annidate
+/// Scheda singola di un contratto di NocoBase: i dati (tutte le colonne, con i tre oggetti: del
+/// RUP, esteso e compatto), «CIG e CUP» (cig_contratto.dart) e le schede annidate
 /// secondo la famiglia (campo `schede` dell'API): accordo quadro → Contratti applicativi;
 /// affidamento e contratto applicativo → Ordini di lavoro (AURA) e Interventi (Bitrix24); tutti →
 /// Ruoli (Bitrix24, sola lettura); servizio professionale → i ruoli che il professionista copre
@@ -63,6 +65,12 @@ class SchedaContratto extends StatelessWidget {
             ),
           ]),
         ),
+      ),
+      // CIG e CUP del contratto (0..n ciascuno, uno principale: contratto comune del 10/12)
+      (
+        'CIG e CUP',
+        Icons.qr_code_2_outlined,
+        CigContratto(contratto: contratto, riferimenti: riferimenti, solaLettura: solaLettura, onAggiornato: onAggiornato),
       ),
       for (final s in annidate)
         switch (s) {

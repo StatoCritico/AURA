@@ -181,7 +181,23 @@ class ContrattiApi {
   /// A quale contratto appartiene un CIG (404 se di nessuno).
   Future<Map<String, dynamic>> cercaCig(String cig) async => await api.get('$base/cig/$cig') as Map<String, dynamic>;
 
-  /// CUP che contengono [q] nel codice o nella descrizione.
+  /// I CUP del contratto (0..n, tabella contratti_cup): {cup_id, codice, descrizione, finanziamento, principale}.
+  Future<List<Map<String, dynamic>>> cupContratto(Object contrattoId) async =>
+      _elenco(await api.get('$base/contratti/$contrattoId/cup'), 'cup');
+
+  /// Collega al contratto un CUP esistente (`cup_id`) o nuovo (`codice`, `descrizione`, `finanziamento`),
+  /// con `principale`.
+  Future<Map<String, dynamic>> collegaCup(Object contrattoId, Map<String, dynamic> dati) async =>
+      _oggetto(await api.post('$base/contratti/$contrattoId/cup', dati), 'cup');
+
+  /// Cambia il collegamento (per esempio `principale: true`).
+  Future<Map<String, dynamic>> modificaCupContratto(Object contrattoId, Object cupId, Map<String, dynamic> dati) async =>
+      _oggetto(await api.put('$base/contratti/$contrattoId/cup/$cupId', dati), 'cup');
+
+  /// Toglie il CUP dal contratto (il CUP resta in anagrafica).
+  Future<void> togliCup(Object contrattoId, Object cupId) => api.delete('$base/contratti/$contrattoId/cup/$cupId');
+
+  /// CUP dell'anagrafica che contengono [q] nel codice o nella descrizione.
   Future<List<Map<String, dynamic>>> cup(String q) async => _elenco(await api.get('$base/cup', query: {'q': q}), 'cup');
 
   Future<Map<String, dynamic>> nuovoCup(Map<String, dynamic> dati) async => _oggetto(await api.post('$base/cup', dati), 'cup');
@@ -228,9 +244,13 @@ class ContrattiApi {
   Future<Map<String, dynamic>> respingiProposta(String id, String motivo) async =>
       _oggetto(await api.post('$base/proposte/$id/respingi', {'motivo': motivo}), 'proposta');
 
-  /// Crea il contratto, la cartella e i moduli RUP e DEC: {contratto, cartella, documenti, avvisi}.
-  Future<Map<String, dynamic>> creaContrattoDaProposta(String id, String siglaOperatore) async =>
-      await api.post('$base/proposte/$id/crea-contratto', {'sigla_operatore': siglaOperatore}) as Map<String, dynamic>;
+  /// Gli utenti attivi del gruppo Amministrativi con la loro sigla (`sigla_contratti`), per «Assegna a».
+  Future<List<Map<String, dynamic>>> assegnatari() async => _elenco(await api.get('$base/assegnatari'), 'assegnatari');
+
+  /// Crea il contratto assegnato a [assegnatarioId] (la sua sigla va nel codice e nella cartella),
+  /// la cartella e i moduli RUP e DEC: {contratto, cartella, documenti, avvisi}.
+  Future<Map<String, dynamic>> creaContrattoDaProposta(String id, Object assegnatarioId) async =>
+      await api.post('$base/proposte/$id/crea-contratto', {'assegnatario_id': assegnatarioId}) as Map<String, dynamic>;
 
   /// Riprova cartella e moduli se la prima volta non è riuscita: {cartella, documenti, avvisi}.
   Future<Map<String, dynamic>> riprovaCartella(String id) async =>

@@ -6,6 +6,7 @@ import '../comuni.dart';
 import '../navigazione.dart';
 import 'contratti_api.dart';
 import 'operatori.dart';
+import 'proposte.dart' show etichetteAmbiti, etichetteFinanziamenti, etichetteProcedure, scelteRiferimento;
 import 'scheda_contratto.dart';
 
 List<Map<String, dynamic>> _lista(Map<String, dynamic> rif, String chiave) =>
@@ -44,8 +45,14 @@ List<ColonnaTabella> colonneContratti(Map<String, dynamic> rif, {bool modificabi
     const ColonnaTabella('anno', 'Anno', tipo: TipoColonna.intero, larghezza: 70),
     ColonnaTabella('categoria', 'Categoria', tipo: TipoColonna.scelta, larghezza: 170, scelte: categorie),
     const ColonnaTabella('sigla_operatore', 'Sigla', larghezza: 70),
-    ColonnaTabella('titolo', 'Titolo (oggetto)', tipo: TipoColonna.testoLungo, larghezza: 420, modificabile: m),
-    ColonnaTabella('oggetto_breve', 'Oggetto breve (cartella)', larghezza: 190, modificabile: m),
+    // i tre oggetti (contratto comune del 10/12): quello scritto dal RUP nel modulo, l'esteso
+    // validato dagli amministrativi (titolo = i suoi primi 255 caratteri, per Bitrix24) e il
+    // compatto (25 caratteri, nome della cartella; colonna oggetto_breve dell'archivio)
+    ColonnaTabella('oggetto_esteso', 'Oggetto esteso', tipo: TipoColonna.testoLungo, larghezza: 420, modificabile: m,
+        testo: (r) => '${r['oggetto_esteso'] ?? r['titolo'] ?? ''}'),
+    ColonnaTabella('oggetto_compatto', 'Oggetto compatto (cartella)', larghezza: 200, modificabile: m,
+        testo: (r) => '${r['oggetto_compatto'] ?? r['oggetto_breve'] ?? ''}'),
+    const ColonnaTabella('oggetto_rup', 'Oggetto del RUP (modulo)', tipo: TipoColonna.testoLungo, larghezza: 360),
     ColonnaTabella('tipo_contratto_id', 'Tipo', tipo: TipoColonna.scelta, larghezza: 200, modificabile: m, scelte: tipi,
         testo: (r) => '${r['tipo'] ?? ''}'),
     ColonnaTabella('stato', 'Fase (Bitrix24)', larghezza: 130, testo: (r) => '${r['stato'] ?? ''}'),
@@ -54,21 +61,62 @@ List<ColonnaTabella> colonneContratti(Map<String, dynamic> rif, {bool modificabi
     ColonnaTabella('operatore_id', 'Operatore', larghezza: 240, testo: (r) => '${r['operatore'] ?? ''}'),
     ColonnaTabella('rup_email', 'RUP', tipo: TipoColonna.scelta, larghezza: 190, modificabile: m, scelte: rup,
         testo: (r) => '${r['rup'] ?? r['rup_email'] ?? ''}'),
-    ColonnaTabella('cig', 'CIG', larghezza: 120, modificabile: m),
-    ColonnaTabella('cup', 'CUP', larghezza: 150, modificabile: m),
-    ColonnaTabella('importo', 'Importo contrattuale', tipo: TipoColonna.importo, larghezza: 160, modificabile: m),
+    // i CIG sono nella tabella cig (uno a molti): qui il principale, si gestiscono nella scheda «CIG e CUP»
+    ColonnaTabella('cig', 'CIG principale', larghezza: 130, testo: (r) {
+      final altri = (r['cig_tutti'] as List? ?? const []).length - 1;
+      return '${r['cig'] ?? ''}${altri > 0 ? ' (+$altri)' : ''}';
+    }),
+    // anche i CUP sono 0..n (contratti_cup): qui il principale, si gestiscono nella scheda «CIG e CUP»
+    ColonnaTabella('cup', 'CUP principale', larghezza: 170, testo: (r) {
+      final altri = (r['cup_tutti'] as List? ?? const []).length - 1;
+      return '${r['cup'] ?? ''}${altri > 0 ? ' (+$altri)' : ''}';
+    }),
+    ColonnaTabella('ambito', 'Ambito', tipo: TipoColonna.scelta, larghezza: 170, modificabile: m,
+        scelte: [for (final (v, e) in scelteRiferimento(rif, 'ambiti', etichetteAmbiti)) (v, e)]),
+    ColonnaTabella('procedura', 'Procedura', tipo: TipoColonna.scelta, larghezza: 230, modificabile: m,
+        scelte: [for (final (v, e) in scelteRiferimento(rif, 'procedure', etichetteProcedure)) (v, e)]),
+    ColonnaTabella('operatori_invitati', 'Operatori invitati', tipo: TipoColonna.intero, larghezza: 120, modificabile: m),
+    ColonnaTabella('importo_base', 'Importo a base', tipo: TipoColonna.importo, larghezza: 150, modificabile: m),
+    ColonnaTabella('importo_opzioni', 'Opzioni', tipo: TipoColonna.importo, larghezza: 140, modificabile: m),
+    ColonnaTabella('importo_sicurezza', 'Oneri della sicurezza', tipo: TipoColonna.importo, larghezza: 150, modificabile: m),
+    ColonnaTabella('importo', 'Importo aggiudicato', tipo: TipoColonna.importo, larghezza: 160, modificabile: m),
+    ColonnaTabella('oneri_percentuale', 'Oneri (%)', tipo: TipoColonna.importo, larghezza: 100, modificabile: m,
+        testo: (r) => r['oneri_percentuale'] == null ? '' : '${r['oneri_percentuale']} %'),
+    ColonnaTabella('incentivi', 'Incentivi (art. 45)', tipo: TipoColonna.scelta, larghezza: 140, modificabile: m,
+        scelte: const [('si', 'Sì'), ('no', 'No'), ('non_dovuto', 'Non dovuti')]),
+    ColonnaTabella('importo_incentivi', 'Importo incentivi', tipo: TipoColonna.importo, larghezza: 150, modificabile: m),
+    ColonnaTabella('finanziamento', 'Finanziamento', tipo: TipoColonna.scelta, larghezza: 190, modificabile: m,
+        scelte: [for (final (v, e) in scelteRiferimento(rif, 'finanziamenti', etichetteFinanziamenti)) (v, e)]),
+    ColonnaTabella('finanziamento_dettaglio', 'Dettaglio del finanziamento', larghezza: 240, modificabile: m),
+    ColonnaTabella('cui', 'CUI', larghezza: 200, modificabile: m),
+    ColonnaTabella('provvedimento_tipo', 'Provvedimento', tipo: TipoColonna.scelta, larghezza: 160, modificabile: m,
+        scelte: const [
+          ('determina', 'Determina'),
+          ('delibera', 'Delibera'),
+          ('scheda_istruttoria', 'Scheda istruttoria'),
+          ('protocollo', 'Protocollo'),
+        ]),
     ColonnaTabella('determina_numero', 'Determina n.', larghezza: 110, modificabile: m),
     ColonnaTabella('determina_data', 'Determina del', tipo: TipoColonna.data, larghezza: 120, modificabile: m),
+    ColonnaTabella('data_stipula', 'Stipula', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
     ColonnaTabella('data_inizio', 'Inizio', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
     ColonnaTabella('data_fine', 'Fine', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
+    ColonnaTabella('durata_giorni', 'Durata (giorni)', tipo: TipoColonna.intero, larghezza: 110, modificabile: m),
+    ColonnaTabella('dec_nome', 'DEC o DL', larghezza: 200, modificabile: m),
+    ColonnaTabella('dec_email', 'E-mail del DEC', larghezza: 240, modificabile: m),
+    ColonnaTabella('referente_amministrativo', 'Referente amministrativo', larghezza: 240, modificabile: m),
     ColonnaTabella('codice_appalti_aura_id', 'Codice appalti', tipo: TipoColonna.scelta, larghezza: 140,
         modificabile: m,
         scelte: [for (final c in _lista(rif, 'codici')) (c['id'] as Object?, '${c['ccnn']} – ${c['denominazione']}')],
         testo: (r) => '${r['ccnn'] ?? ''}'),
-    ColonnaTabella('data_nascita', 'Nascita (avvio)', tipo: TipoColonna.data, larghezza: 120, modificabile: m),
+    // ex contratti_aura.data_nascita (tabella tolta il 10/12)
+    ColonnaTabella('data_avvio_procedura', 'Avvio della procedura', tipo: TipoColonna.data, larghezza: 140, modificabile: m),
     ColonnaTabella('padre_id', 'Accordo quadro', larghezza: 110, testo: (r) => '${r['padre']?['codice'] ?? r['padre_id'] ?? ''}'),
     ColonnaTabella('percorso_cartella', 'Cartella', larghezza: 320, modificabile: m),
     ColonnaTabella('note', 'Note', tipo: TipoColonna.testoLungo, larghezza: 300, modificabile: m),
+    const ColonnaTabella('titolo', 'Titolo (Bitrix24: primi 255 caratteri dell\'oggetto esteso)', larghezza: 300,
+        nellElenco: false),
+    const ColonnaTabella('proposta_id', 'Modulo RUP di origine', larghezza: 280, nellElenco: false),
     const ColonnaTabella('progressivo', 'Progressivo', tipo: TipoColonna.intero, larghezza: 90),
     const ColonnaTabella('origine', 'Origine', larghezza: 90),
     const ColonnaTabella('modificato_da', 'Modificato da', larghezza: 130),

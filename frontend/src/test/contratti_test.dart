@@ -128,13 +128,21 @@ void main() {
 
   test('colonne del contratto: fissi e Bitrix24 in sola lettura', () {
     final colonne = {for (final c in colonneContratti(riferimenti)) c.campo: c};
-    for (final campo in ['codice', 'anno', 'categoria', 'sigla_operatore', 'stato', 'classificazione_id', 'uuid']) {
+    // CIG e CUP (0..n) si gestiscono nella scheda «CIG e CUP»; titolo = primi 255 caratteri dell'oggetto esteso
+    for (final campo in ['codice', 'anno', 'categoria', 'sigla_operatore', 'stato', 'classificazione_id', 'uuid',
+        'cig', 'cup', 'titolo', 'oggetto_rup']) {
       expect(colonne[campo]!.modificabile, isFalse, reason: campo);
     }
-    for (final campo in ['titolo', 'rup_email', 'cig', 'importo', 'percorso_cartella', 'codice_appalti_aura_id']) {
+    for (final campo in ['oggetto_esteso', 'oggetto_compatto', 'rup_email', 'importo', 'percorso_cartella',
+        'codice_appalti_aura_id', 'procedura', 'finanziamento', 'ambito', 'data_avvio_procedura']) {
       expect(colonne[campo]!.modificabile, isTrue, reason: campo);
     }
     expect(campoApiContratto('codice_appalti_aura_id'), 'codice_appalti_id');
+    expect(colonne.containsKey('data_nascita'), isFalse); // contratti_aura non c'è più
+    // i tre oggetti: senza i campi nuovi valgono titolo e oggetto_breve
+    expect(colonne['oggetto_esteso']!.testo!({'titolo': 'Caldaia'}), 'Caldaia');
+    expect(colonne['oggetto_compatto']!.testo!({'oggetto_breve': 'CaldaiaProva'}), 'CaldaiaProva');
+    expect(colonne['cig']!.testo!({'cig': 'ZC81A2B3C4', 'cig_tutti': [{}, {}, {}]}), 'ZC81A2B3C4 (+2)');
     expect(categorieDellaFamiglia(riferimenti, 'affidamento').map((c) => c.$1), ['F', 'L']);
     expect(categorieDellaFamiglia(riferimenti, 'servizio_professionale').map((c) => c.$1), ['I', 'E']);
     expect(categorieDellaFamiglia(riferimenti, 'affidamento|servizio_professionale').map((c) => c.$1), ['F', 'L', 'I', 'E']);
