@@ -88,8 +88,8 @@ String? messaggioCig(String codice) {
 
 /// Nome del sistema per l'interfaccia.
 String etichettaSistemaCig(String? sistema) => switch (sistema) {
-      'smartcig' => 'SmartCIG',
-      'simog' => 'SIMOG',
-      'pcp' => 'PCP',
-      _ => '—',
-    };
+  'smartcig' => 'SmartCIG',
+  'simog' => 'SIMOG',
+  'pcp' => 'PCP',
+  _ => '—',
+};

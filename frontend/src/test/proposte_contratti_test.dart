@@ -30,23 +30,28 @@ void main() {
   };
 
   Map<String, dynamic> modulo(String stato) => {
-        'id': 'p1',
-        'stato': stato,
-        'anno': 2026,
-        'oggetto_rup': 'Sostituzione della caldaia della sede di prova',
-        'oggetto_compatto': 'CaldaiaProva',
-        'motivazione': null,
-        'importo_stimato': 12500,
-        'cup': ['J12B12345678901'],
-        'updated_at': '2026-12-10T10:00:00',
-        'motivo_respinta': stato == 'respinta' ? 'Manca il DEC' : null,
-        'errori': <String, String>{},
-      };
+    'id': 'p1',
+    'stato': stato,
+    'anno': 2026,
+    'oggetto_rup': 'Sostituzione della caldaia della sede di prova',
+    'oggetto_compatto': 'CaldaiaProva',
+    'motivazione': null,
+    'importo_stimato': 12500,
+    'cup': ['J12B12345678901'],
+    'updated_at': '2026-12-10T10:00:00',
+    'motivo_respinta': stato == 'respinta' ? 'Manca il DEC' : null,
+    'errori': <String, String>{},
+  };
 
   http.Response json(Object corpo, [int stato = 200]) =>
       http.Response.bytes(utf8.encode(jsonEncode(corpo)), stato, headers: {'content-type': 'application/json'});
 
-  Future<List<String>> monta(WidgetTester tester, Widget pagina, {required String stato, bool invioRifiutato = true}) async {
+  Future<List<String>> monta(
+    WidgetTester tester,
+    Widget pagina, {
+    required String stato,
+    bool invioRifiutato = true,
+  }) async {
     tester.view.physicalSize = const Size(2400, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -56,27 +61,30 @@ void main() {
       return switch ((r.method, r.url.path)) {
         (_, '/api/v1/contratti/riferimenti') => json(riferimenti),
         ('GET', '/api/v1/contratti/proposte') || ('GET', '/api/v1/contratti/presa-in-carico') => json({
-            'proposte': [modulo(stato)],
-          }),
+          'proposte': [modulo(stato)],
+        }),
         ('GET', '/api/v1/contratti/proposte/p1') => json(modulo(stato)),
         ('PUT', '/api/v1/contratti/proposte/p1') => json({
-            ...modulo(stato),
-            ...(jsonDecode(r.body) as Map<String, dynamic>),
-            'errori': {'motivazione': 'Scrivi l\'esigenza'},
-          }),
-        ('POST', '/api/v1/contratti/proposte/p1/invia') => invioRifiutato
-            ? json({
-                'errore': 'Mancano alcuni dati',
-                'errori': {'motivazione': 'Scrivi l\'esigenza', 'dec_nome': 'Indica il DEC'},
-              }, 422)
-            : json(modulo('inviata')),
+          ...modulo(stato),
+          ...(jsonDecode(r.body) as Map<String, dynamic>),
+          'errori': {'motivazione': 'Scrivi l\'esigenza'},
+        }),
+        ('POST', '/api/v1/contratti/proposte/p1/invia') =>
+          invioRifiutato
+              ? json({
+                  'errore': 'Mancano alcuni dati',
+                  'errori': {'motivazione': 'Scrivi l\'esigenza', 'dec_nome': 'Indica il DEC'},
+                }, 422)
+              : json(modulo('inviata')),
         _ => json({'contratti': <Object>[]}),
       };
     });
-    await tester.pumpWidget(Provider<ApiClient>.value(
-      value: ApiClient('', client: client),
-      child: MaterialApp(home: Scaffold(body: pagina)),
-    ));
+    await tester.pumpWidget(
+      Provider<ApiClient>.value(
+        value: ApiClient('', client: client),
+        child: MaterialApp(home: Scaffold(body: pagina)),
+      ),
+    );
     await tester.pumpAndSettle();
     return chiamate;
   }
@@ -97,8 +105,10 @@ void main() {
     await tester.tap(find.text('Crea'));
     await tester.pumpAndSettle();
     // prima Salva (PUT) poi l'invio
-    expect(chiamate.where((c) => c.startsWith('PUT ') || c.endsWith('/invia')).toList(),
-        ['PUT /api/v1/contratti/proposte/p1', 'POST /api/v1/contratti/proposte/p1/invia']);
+    expect(chiamate.where((c) => c.startsWith('PUT ') || c.endsWith('/invia')).toList(), [
+      'PUT /api/v1/contratti/proposte/p1',
+      'POST /api/v1/contratti/proposte/p1/invia',
+    ]);
     expect(find.text('Mancano alcuni dati'), findsOneWidget);
     expect(find.textContaining('Esigenza: perché serve il contratto: Scrivi l\'esigenza'), findsOneWidget);
     expect(find.textContaining('DEC o DL: nome e cognome: Indica il DEC'), findsOneWidget);
@@ -191,25 +201,38 @@ void main() {
     expect(testoDaNumero('12500.5'), '12500,50');
     expect(cupValido('J12B12345678901'), isTrue);
     expect(cupValido('J12B1234567890'), isFalse);
-    expect(etichettaAssegnatario({'id': 'u1', 'nome_completo': 'Utente di prova', 'sigla_contratti': 'UP'}),
-        'Utente di prova · UP');
+    expect(
+      etichettaAssegnatario({'id': 'u1', 'nome_completo': 'Utente di prova', 'sigla_contratti': 'UP'}),
+      'Utente di prova · UP',
+    );
     expect(siglaAssegnatario({'id': 'u2', 'nome_completo': 'Altro utente'}), isNull);
     expect(etichettaAssegnatario({'id': 'u2', 'nome_completo': 'Altro utente'}), 'Altro utente (senza sigla)');
-    expect(scelteRiferimento(const {}, 'procedure', etichetteProcedure).first, ('affidamento_diretto', 'Affidamento diretto'));
+    expect(scelteRiferimento(const {}, 'procedure', etichetteProcedure).first, (
+      'affidamento_diretto',
+      'Affidamento diretto',
+    ));
     expect(
-      scelteRiferimento(const {
-        'procedure': [
-          {'valore': 'aperta', 'etichetta': 'Aperta'},
-        ],
-      }, 'procedure', etichetteProcedure),
+      scelteRiferimento(
+        const {
+          'procedure': [
+            {'valore': 'aperta', 'etichetta': 'Aperta'},
+          ],
+        },
+        'procedure',
+        etichetteProcedure,
+      ),
       [('aperta', 'Aperta')],
     );
-    final e = ApiException(422, 'x', corpo: {
-      'detail': {
-        'messaggio': 'x',
-        'errori': {'cup': 'Formato non valido'},
+    final e = ApiException(
+      422,
+      'x',
+      corpo: {
+        'detail': {
+          'messaggio': 'x',
+          'errori': {'cup': 'Formato non valido'},
+        },
       },
-    });
+    );
     expect(erroriProposta(e), {'cup': 'Formato non valido'});
     expect(erroriProposta(Exception('altro')), isEmpty);
   });

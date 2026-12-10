@@ -117,9 +117,48 @@ final _formatoCup = RegExp(r'^[A-Z][0-9]{2}[A-Z][0-9]{11}$');
 bool cupValido(String cup) => _formatoCup.hasMatch(cup.trim().toUpperCase());
 
 const _paroleVuote = {
-  'a', 'ad', 'al', 'alla', 'alle', 'agli', 'ai', 'con', 'da', 'dal', 'dalla', 'dei', 'del', 'della', 'delle', 'degli',
-  'di', 'e', 'ed', 'gli', 'i', 'il', 'in', 'la', 'le', 'lo', 'l', 'nel', 'nella', 'nelle', 'nei', 'per', 'su', 'sul',
-  'sulla', 'un', 'una', 'uno', 'o', 'tra', 'fra', 'presso',
+  'a',
+  'ad',
+  'al',
+  'alla',
+  'alle',
+  'agli',
+  'ai',
+  'con',
+  'da',
+  'dal',
+  'dalla',
+  'dei',
+  'del',
+  'della',
+  'delle',
+  'degli',
+  'di',
+  'e',
+  'ed',
+  'gli',
+  'i',
+  'il',
+  'in',
+  'la',
+  'le',
+  'lo',
+  'l',
+  'nel',
+  'nella',
+  'nelle',
+  'nei',
+  'per',
+  'su',
+  'sul',
+  'sulla',
+  'un',
+  'una',
+  'uno',
+  'o',
+  'tra',
+  'fra',
+  'presso',
 };
 
 const _senzaAccenti = {'à': 'a', 'è': 'e', 'é': 'e', 'ì': 'i', 'ò': 'o', 'ù': 'u'};
@@ -193,35 +232,41 @@ class StatoPropostaChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: colore.withValues(alpha: 0.6)),
       ),
-      child: Text(etichetteStatiProposta[stato] ?? stato ?? '—',
-          style: TextStyle(color: colore, fontSize: 12, fontWeight: FontWeight.w600)),
+      child: Text(
+        etichetteStatiProposta[stato] ?? stato ?? '—',
+        style: TextStyle(color: colore, fontSize: 12, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }
 
 /// Il popup «Mancano alcuni dati» con l'elenco dei campi da sistemare.
 Future<void> mostraCampiDaSistemare(BuildContext context, Map<String, String> errori) => showDialog<void>(
-      context: context,
-      builder: (c) => AlertDialog(
-        icon: Icon(Icons.error_outline, color: Theme.of(c).colorScheme.error),
-        title: const Text('Mancano alcuni dati'),
-        content: SizedBox(
-          width: 520,
-          child: SingleChildScrollView(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              const Text('Per inviare il modulo sistema questi campi (nel modulo sono segnati in rosso):'),
-              const SizedBox(height: 8),
-              for (final e in errori.entries)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text('• ${etichetteCampiProposta[e.key] ?? e.key}: ${e.value}'),
-                ),
-            ]),
-          ),
+  context: context,
+  builder: (c) => AlertDialog(
+    icon: Icon(Icons.error_outline, color: Theme.of(c).colorScheme.error),
+    title: const Text('Mancano alcuni dati'),
+    content: SizedBox(
+      width: 520,
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Per inviare il modulo sistema questi campi (nel modulo sono segnati in rosso):'),
+            const SizedBox(height: 8),
+            for (final e in errori.entries)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text('• ${etichetteCampiProposta[e.key] ?? e.key}: ${e.value}'),
+              ),
+          ],
         ),
-        actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Ho capito'))],
       ),
-    );
+    ),
+    actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Ho capito'))],
+  ),
+);
 
 // --- Editor del modulo ---
 
@@ -255,18 +300,48 @@ class EditorProposta extends StatefulWidget {
 
   /// Campi di testo (anche numeri) del modulo.
   static const campiTesto = [
-    'oggetto_rup', 'oggetto_esteso', 'oggetto_compatto', 'motivazione', 'importo_stimato', 'importo_opzioni',
-    'finanziamento_dettaglio', 'cui', 'dec_nome', 'dec_email', 'durata_giorni', 'operatore_proposto',
-    'note_rup', 'note_amministrativo',
+    'oggetto_rup',
+    'oggetto_esteso',
+    'oggetto_compatto',
+    'motivazione',
+    'importo_stimato',
+    'importo_opzioni',
+    'finanziamento_dettaglio',
+    'cui',
+    'dec_nome',
+    'dec_email',
+    'durata_giorni',
+    'operatore_proposto',
+    'note_rup',
+    'note_amministrativo',
   ];
 
   static const campiScelta = ['categoria', 'tipo_contratto_id', 'padre_id', 'procedura', 'finanziamento', 'ambito'];
 
   /// Tutti i campi che il RUP compila.
   static const campiRup = {
-    'oggetto_rup', 'oggetto_esteso', 'oggetto_compatto', 'motivazione', 'categoria', 'tipo_contratto_id', 'padre_id',
-    'procedura', 'importo_stimato', 'importo_opzioni', 'finanziamento', 'finanziamento_dettaglio', 'cup', 'cui',
-    'ambito', 'sedi', 'dec_nome', 'dec_email', 'durata_giorni', 'data_avvio_prevista', 'operatore_proposto', 'note_rup',
+    'oggetto_rup',
+    'oggetto_esteso',
+    'oggetto_compatto',
+    'motivazione',
+    'categoria',
+    'tipo_contratto_id',
+    'padre_id',
+    'procedura',
+    'importo_stimato',
+    'importo_opzioni',
+    'finanziamento',
+    'finanziamento_dettaglio',
+    'cup',
+    'cui',
+    'ambito',
+    'sedi',
+    'dec_nome',
+    'dec_email',
+    'durata_giorni',
+    'data_avvio_prevista',
+    'operatore_proposto',
+    'note_rup',
   };
 
   @override
@@ -305,7 +380,9 @@ class EditorPropostaState extends State<EditorProposta> {
     _dataAvvio = p['data_avvio_prevista'] as String?;
     final cup = p['cup'];
     _cup = [
-      if (cup is List) for (final c in cup) if ('$c'.trim().isNotEmpty) '$c'.trim().toUpperCase(),
+      if (cup is List)
+        for (final c in cup)
+          if ('$c'.trim().isNotEmpty) '$c'.trim().toUpperCase(),
       if (cup is String && cup.trim().isNotEmpty) cup.trim().toUpperCase(),
     ];
     _sedi = [...(p['sedi'] as List? ?? const [])];
@@ -340,7 +417,9 @@ class EditorPropostaState extends State<EditorProposta> {
   Map<String, String> controllaTipi() {
     final errori = <String, String>{};
     for (final c in _numerici) {
-      if (_m(c) && (numeroDaTesto(_testi[c]!.text)?.isNaN ?? false)) errori[c] = 'Scrivi un numero, per esempio 12.500,00';
+      if (_m(c) && (numeroDaTesto(_testi[c]!.text)?.isNaN ?? false)) {
+        errori[c] = 'Scrivi un numero, per esempio 12.500,00';
+      }
     }
     final durata = _testi['durata_giorni']!.text.trim();
     if (_m('durata_giorni') && durata.isNotEmpty && int.tryParse(durata) == null) {
@@ -376,7 +455,8 @@ class EditorPropostaState extends State<EditorProposta> {
     return v;
   }
 
-  InputDecoration _decorazione(String campo, {String? aiuto, String? suggerimento, Widget? suffisso}) => InputDecoration(
+  InputDecoration _decorazione(String campo, {String? aiuto, String? suggerimento, Widget? suffisso}) =>
+      InputDecoration(
         labelText: etichetteCampiProposta[campo] ?? campo,
         helperText: aiuto,
         helperMaxLines: 3,
@@ -387,26 +467,34 @@ class EditorPropostaState extends State<EditorProposta> {
         suffixIcon: suffisso,
       );
 
-  Widget _testo(String campo, {double larghezza = 320, int righe = 1, String? aiuto, String? suggerimento,
-      TextInputType? tastiera, List<TextInputFormatter>? formati, int? massimo, Widget? suffisso}) =>
-      SizedBox(
-        width: larghezza,
-        child: TextField(
-          key: ValueKey('campo-$campo'),
-          controller: _testi[campo],
-          readOnly: !_m(campo),
-          minLines: righe > 1 ? 2 : 1,
-          maxLines: righe,
-          maxLength: massimo,
-          keyboardType: tastiera,
-          inputFormatters: formati,
-          decoration: _decorazione(campo, aiuto: aiuto, suggerimento: suggerimento, suffisso: suffisso),
-          onChanged: (_) {
-            _cambiato(campo);
-            if (campo == 'oggetto_compatto') setState(() {});
-          },
-        ),
-      );
+  Widget _testo(
+    String campo, {
+    double larghezza = 320,
+    int righe = 1,
+    String? aiuto,
+    String? suggerimento,
+    TextInputType? tastiera,
+    List<TextInputFormatter>? formati,
+    int? massimo,
+    Widget? suffisso,
+  }) => SizedBox(
+    width: larghezza,
+    child: TextField(
+      key: ValueKey('campo-$campo'),
+      controller: _testi[campo],
+      readOnly: !_m(campo),
+      minLines: righe > 1 ? 2 : 1,
+      maxLines: righe,
+      maxLength: massimo,
+      keyboardType: tastiera,
+      inputFormatters: formati,
+      decoration: _decorazione(campo, aiuto: aiuto, suggerimento: suggerimento, suffisso: suffisso),
+      onChanged: (_) {
+        _cambiato(campo);
+        if (campo == 'oggetto_compatto') setState(() {});
+      },
+    ),
+  );
 
   Widget _scelta(String campo, List<(Object?, String)> voci, {double larghezza = 320, String? aiuto}) {
     final valore = _scelte[campo];
@@ -420,7 +508,11 @@ class EditorPropostaState extends State<EditorProposta> {
         decoration: _decorazione(campo, aiuto: presente ? aiuto : 'Valore attuale: $valore'),
         items: [
           const DropdownMenuItem<Object?>(value: null, child: Text('—')),
-          for (final (v, e) in voci) DropdownMenuItem<Object?>(value: v, child: Text(e, overflow: TextOverflow.ellipsis)),
+          for (final (v, e) in voci)
+            DropdownMenuItem<Object?>(
+              value: v,
+              child: Text(e, overflow: TextOverflow.ellipsis),
+            ),
         ],
         onChanged: _m(campo)
             ? (v) {
@@ -436,12 +528,15 @@ class EditorPropostaState extends State<EditorProposta> {
   }
 
   Widget _sezione(String titolo, List<Widget> campi, {String? nota}) => Sezione(
-        titolo: titolo,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (nota != null) ...[Text(nota, style: Theme.of(context).textTheme.bodySmall), const SizedBox(height: 8)],
-          Wrap(spacing: 16, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.start, children: campi),
-        ]),
-      );
+    titolo: titolo,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (nota != null) ...[Text(nota, style: Theme.of(context).textTheme.bodySmall), const SizedBox(height: 8)],
+        Wrap(spacing: 16, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.start, children: campi),
+      ],
+    ),
+  );
 
   /// Accordo quadro o contratto applicativo (dalla procedura o dal tipo): categoria solo L o S.
   bool get _famigliaAccordo {
@@ -455,15 +550,15 @@ class EditorPropostaState extends State<EditorProposta> {
   }
 
   List<(Object?, String)> get _categorie => [
-        for (final c in (widget.riferimenti['categorie'] as List? ?? const []).cast<Map<String, dynamic>>())
-          if (!_famigliaAccordo || categorieAccordoQuadro.contains(c['codice']))
-            (c['codice'] as Object?, '${c['codice']} – ${c['nome']}'),
-      ];
+    for (final c in (widget.riferimenti['categorie'] as List? ?? const []).cast<Map<String, dynamic>>())
+      if (!_famigliaAccordo || categorieAccordoQuadro.contains(c['codice']))
+        (c['codice'] as Object?, '${c['codice']} – ${c['nome']}'),
+  ];
 
   List<(Object?, String)> get _tipi => [
-        for (final t in (widget.riferimenti['tipi'] as List? ?? const []).cast<Map<String, dynamic>>())
-          (t['id'] as Object?, '${t['sigla']} – ${t['denominazione']}'),
-      ];
+    for (final t in (widget.riferimenti['tipi'] as List? ?? const []).cast<Map<String, dynamic>>())
+      (t['id'] as Object?, '${t['sigla']} – ${t['denominazione']}'),
+  ];
 
   Widget _accordoQuadro() {
     _accordi ??= widget.api.contratti({'macro': 'accordo_quadro'})..ignore();
@@ -476,7 +571,9 @@ class EditorPropostaState extends State<EditorProposta> {
             (a['id'] as Object?, [a['codice'], a['titolo']].whereType<String>().join(' – ')),
         ],
         larghezza: 480,
-        aiuto: snap.hasError ? 'Accordi quadro non letti: ${snap.error}' : 'Il contratto applicativo nasce da questo accordo quadro',
+        aiuto: snap.hasError
+            ? 'Accordi quadro non letti: ${snap.error}'
+            : 'Il contratto applicativo nasce da questo accordo quadro',
       ),
     );
   }
@@ -505,21 +602,30 @@ class EditorPropostaState extends State<EditorProposta> {
           isDense: true,
           border: const OutlineInputBorder(),
         ),
-        child: Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          if (_sedi.isEmpty) const Text('Nessuna sede scelta'),
-          for (final s in _sedi)
-            InputChip(
-              label: Text(_etichetteSedi[s] ?? 'Sede $s'),
-              onDeleted: _m('sedi')
-                  ? () {
-                      setState(() => _sedi = [..._sedi]..remove(s));
-                      _cambiato('sedi');
-                    }
-                  : null,
-            ),
-          if (_m('sedi'))
-            TextButton.icon(onPressed: _scegliSedi, icon: const Icon(Icons.add_location_alt_outlined), label: const Text('Scegli le sedi')),
-        ]),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (_sedi.isEmpty) const Text('Nessuna sede scelta'),
+            for (final s in _sedi)
+              InputChip(
+                label: Text(_etichetteSedi[s] ?? 'Sede $s'),
+                onDeleted: _m('sedi')
+                    ? () {
+                        setState(() => _sedi = [..._sedi]..remove(s));
+                        _cambiato('sedi');
+                      }
+                    : null,
+              ),
+            if (_m('sedi'))
+              TextButton.icon(
+                onPressed: _scegliSedi,
+                icon: const Icon(Icons.add_location_alt_outlined),
+                label: const Text('Scegli le sedi'),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -548,85 +654,92 @@ class EditorPropostaState extends State<EditorProposta> {
           isDense: true,
           border: const OutlineInputBorder(),
         ),
-        child: Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          if (_cup.isEmpty && !_m('cup')) const Text('Nessun CUP'),
-          for (final (i, c) in _cup.indexed)
-            InputChip(
-              key: ValueKey('cup-$c'),
-              avatar: Icon(i == 0 ? Icons.star : Icons.star_outline, size: 18),
-              label: Text(c),
-              tooltip: i == 0 ? 'CUP principale' : (_m('cup') ? 'Clic: diventa il principale' : null),
-              onPressed: _m('cup') && i > 0
-                  ? () {
-                      setState(() => _cup = [c, ..._cup.where((x) => x != c)]);
-                      _cambiato('cup');
-                    }
-                  : null,
-              onDeleted: _m('cup')
-                  ? () {
-                      setState(() => _cup = [..._cup]..remove(c));
-                      _cambiato('cup');
-                    }
-                  : null,
-            ),
-          if (_m('cup'))
-            SizedBox(
-              width: 230,
-              child: TextField(
-                key: const ValueKey('campo-cup'),
-                controller: _nuovoCup,
-                maxLength: 15,
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
-                  TextInputFormatter.withFunction((_, n) => n.copyWith(text: n.text.toUpperCase())),
-                ],
-                decoration: InputDecoration(
-                  hintText: 'Aggiungi un CUP',
-                  isDense: true,
-                  counterText: '',
-                  errorText: nuovo.isNotEmpty && nuovo.length == 15 && !cupValido(nuovo) ? 'Forma non valida' : null,
-                  suffixIcon: IconButton(
-                    tooltip: 'Aggiungi il CUP',
-                    icon: const Icon(Icons.add),
-                    onPressed: cupValido(nuovo) ? _aggiungiCup : null,
-                  ),
-                ),
-                onChanged: (_) => setState(() {}),
-                onSubmitted: (_) => _aggiungiCup(),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (_cup.isEmpty && !_m('cup')) const Text('Nessun CUP'),
+            for (final (i, c) in _cup.indexed)
+              InputChip(
+                key: ValueKey('cup-$c'),
+                avatar: Icon(i == 0 ? Icons.star : Icons.star_outline, size: 18),
+                label: Text(c),
+                tooltip: i == 0 ? 'CUP principale' : (_m('cup') ? 'Clic: diventa il principale' : null),
+                onPressed: _m('cup') && i > 0
+                    ? () {
+                        setState(() => _cup = [c, ..._cup.where((x) => x != c)]);
+                        _cambiato('cup');
+                      }
+                    : null,
+                onDeleted: _m('cup')
+                    ? () {
+                        setState(() => _cup = [..._cup]..remove(c));
+                        _cambiato('cup');
+                      }
+                    : null,
               ),
-            ),
-        ]),
+            if (_m('cup'))
+              SizedBox(
+                width: 230,
+                child: TextField(
+                  key: const ValueKey('campo-cup'),
+                  controller: _nuovoCup,
+                  maxLength: 15,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
+                    TextInputFormatter.withFunction((_, n) => n.copyWith(text: n.text.toUpperCase())),
+                  ],
+                  decoration: InputDecoration(
+                    hintText: 'Aggiungi un CUP',
+                    isDense: true,
+                    counterText: '',
+                    errorText: nuovo.isNotEmpty && nuovo.length == 15 && !cupValido(nuovo) ? 'Forma non valida' : null,
+                    suffixIcon: IconButton(
+                      tooltip: 'Aggiungi il CUP',
+                      icon: const Icon(Icons.add),
+                      onPressed: cupValido(nuovo) ? _aggiungiCup : null,
+                    ),
+                  ),
+                  onChanged: (_) => setState(() {}),
+                  onSubmitted: (_) => _aggiungiCup(),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _campoData() => SizedBox(
-        width: 220,
-        child: InkWell(
-          onTap: _m('data_avvio_prevista')
-              ? () async {
-                  final d = await scegliData(context, daIso(_dataAvvio));
-                  if (d == null) return;
-                  setState(() => _dataAvvio = isoData(d));
-                  _cambiato('data_avvio_prevista');
-                }
-              : null,
-          child: InputDecorator(
-            decoration: _decorazione('data_avvio_prevista',
-                suffisso: _m('data_avvio_prevista') && _dataAvvio != null
-                    ? IconButton(
-                        tooltip: 'Togli la data',
-                        icon: const Icon(Icons.clear, size: 18),
-                        onPressed: () {
-                          setState(() => _dataAvvio = null);
-                          _cambiato('data_avvio_prevista');
-                        },
-                      )
-                    : const Icon(Icons.event_outlined)),
-            child: Text(_dataAvvio == null ? '—' : formatData(_dataAvvio)),
-          ),
+    width: 220,
+    child: InkWell(
+      onTap: _m('data_avvio_prevista')
+          ? () async {
+              final d = await scegliData(context, daIso(_dataAvvio));
+              if (d == null) return;
+              setState(() => _dataAvvio = isoData(d));
+              _cambiato('data_avvio_prevista');
+            }
+          : null,
+      child: InputDecorator(
+        decoration: _decorazione(
+          'data_avvio_prevista',
+          suffisso: _m('data_avvio_prevista') && _dataAvvio != null
+              ? IconButton(
+                  tooltip: 'Togli la data',
+                  icon: const Icon(Icons.clear, size: 18),
+                  onPressed: () {
+                    setState(() => _dataAvvio = null);
+                    _cambiato('data_avvio_prevista');
+                  },
+                )
+              : const Icon(Icons.event_outlined),
         ),
-      );
+        child: Text(_dataAvvio == null ? '—' : formatData(_dataAvvio)),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -635,81 +748,115 @@ class EditorPropostaState extends State<EditorProposta> {
     final compatto = _testi['oggetto_compatto']!;
     final applicativo = _scelte['procedura'] == 'contratto_applicativo';
     final noteAmm = widget.noteAmministrativo || '${widget.proposta['note_amministrativo'] ?? ''}'.isNotEmpty;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _sezione('Oggetto', [
-        _testo('oggetto_rup', larghezza: 660, righe: 4,
-            aiuto: 'Con parole tue: che cosa serve, dove, per quanto. Almeno 20 caratteri.'),
-        _testo('oggetto_esteso', larghezza: 660, righe: 3,
-            aiuto: 'L\'oggetto come comparirà negli atti; l\'ufficio amministrativo lo valida o lo corregge.'),
-        _testo(
-          'oggetto_compatto',
-          larghezza: 360,
-          massimo: 25,
-          suggerimento: 'Es. CaldaiaRiccione',
-          aiuto: 'Nome della cartella: parole attaccate con l\'iniziale maiuscola, solo lettere e cifre. Se resta '
-              'vuoto lo propone AURA.',
-          formati: [FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]'))],
-          suffisso: _m('oggetto_compatto')
-              ? IconButton(
-                  tooltip: 'Proponi dall\'oggetto',
-                  icon: const Icon(Icons.auto_fix_high_outlined),
-                  onPressed: () {
-                    final fonte = _testi['oggetto_esteso']!.text.trim().isNotEmpty
-                        ? _testi['oggetto_esteso']!.text
-                        : _testi['oggetto_rup']!.text;
-                    setState(() => compatto.text = proponiCompatto(fonte));
-                    _cambiato('oggetto_compatto');
-                  },
-                )
-              : null,
-        ),
-      ]),
-      _sezione('Esigenza', [
-        _testo('motivazione', larghezza: 660, righe: 4, aiuto: 'Perché serve il contratto e che cosa succede se non si fa.'),
-      ]),
-      _sezione('Classificazione', [
-        _scelta('categoria', _categorie, larghezza: 260,
-            aiuto: _famigliaAccordo ? 'Accordi quadro e contratti applicativi: solo L (lavori) o S (servizi)' : null),
-        _scelta('tipo_contratto_id', _tipi, larghezza: 300),
-        _scelta('procedura', scelteRiferimento(rif, 'procedure', etichetteProcedure), larghezza: 340),
-        if (applicativo || _scelte['padre_id'] != null) _accordoQuadro(),
-        if (widget.proposta['anno'] != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text('Anno: ${widget.proposta['anno']}'),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sezione('Oggetto', [
+          _testo(
+            'oggetto_rup',
+            larghezza: 660,
+            righe: 4,
+            aiuto: 'Con parole tue: che cosa serve, dove, per quanto. Almeno 20 caratteri.',
           ),
-      ]),
-      _sezione('Importi', [
-        _testo('importo_stimato', larghezza: 220, tastiera: const TextInputType.numberWithOptions(decimal: true),
-            aiuto: 'IVA esclusa, per esempio 12.500,00'),
-        _testo('importo_opzioni', larghezza: 220, tastiera: const TextInputType.numberWithOptions(decimal: true),
-            aiuto: 'Rinnovi, proroghe, quinto d\'obbligo'),
-      ]),
-      _sezione('Finanziamento', [
-        _scelta('finanziamento', scelteRiferimento(rif, 'finanziamenti', etichetteFinanziamenti), larghezza: 260),
-        _testo('finanziamento_dettaglio', larghezza: 380, aiuto: 'Per esempio la misura del PNRR o il conto'),
-        _campoCup(finanziamentiConCup.contains(finanziamento)),
-        _testo('cui', larghezza: 260, aiuto: 'Codice della programmazione, se c\'è'),
-      ]),
-      _sezione('Luogo', [
-        _scelta('ambito', scelteRiferimento(rif, 'ambiti', etichetteAmbiti), larghezza: 260),
-        _campoSedi(),
-      ]),
-      _sezione('DEC o direttore dei lavori', [
-        _testo('dec_nome', larghezza: 320),
-        _testo('dec_email', larghezza: 320, tastiera: TextInputType.emailAddress),
-      ]),
-      _sezione('Tempi', [
-        _testo('durata_giorni', larghezza: 180, tastiera: TextInputType.number,
-            formati: [FilteringTextInputFormatter.digitsOnly]),
-        _campoData(),
-      ]),
-      _sezione('Note', [
-        _testo('operatore_proposto', larghezza: 420, aiuto: 'Se c\'è già un operatore economico da invitare o a cui affidare'),
-        _testo('note_rup', larghezza: 660, righe: 4),
-        if (noteAmm) _testo('note_amministrativo', larghezza: 660, righe: 3),
-      ]),
-    ]);
+          _testo(
+            'oggetto_esteso',
+            larghezza: 660,
+            righe: 3,
+            aiuto: 'L\'oggetto come comparirà negli atti; l\'ufficio amministrativo lo valida o lo corregge.',
+          ),
+          _testo(
+            'oggetto_compatto',
+            larghezza: 360,
+            massimo: 25,
+            suggerimento: 'Es. CaldaiaRiccione',
+            aiuto:
+                'Nome della cartella: parole attaccate con l\'iniziale maiuscola, solo lettere e cifre. Se resta '
+                'vuoto lo propone AURA.',
+            formati: [FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]'))],
+            suffisso: _m('oggetto_compatto')
+                ? IconButton(
+                    tooltip: 'Proponi dall\'oggetto',
+                    icon: const Icon(Icons.auto_fix_high_outlined),
+                    onPressed: () {
+                      final fonte = _testi['oggetto_esteso']!.text.trim().isNotEmpty
+                          ? _testi['oggetto_esteso']!.text
+                          : _testi['oggetto_rup']!.text;
+                      setState(() => compatto.text = proponiCompatto(fonte));
+                      _cambiato('oggetto_compatto');
+                    },
+                  )
+                : null,
+          ),
+        ]),
+        _sezione('Esigenza', [
+          _testo(
+            'motivazione',
+            larghezza: 660,
+            righe: 4,
+            aiuto: 'Perché serve il contratto e che cosa succede se non si fa.',
+          ),
+        ]),
+        _sezione('Classificazione', [
+          _scelta(
+            'categoria',
+            _categorie,
+            larghezza: 260,
+            aiuto: _famigliaAccordo ? 'Accordi quadro e contratti applicativi: solo L (lavori) o S (servizi)' : null,
+          ),
+          _scelta('tipo_contratto_id', _tipi, larghezza: 300),
+          _scelta('procedura', scelteRiferimento(rif, 'procedure', etichetteProcedure), larghezza: 340),
+          if (applicativo || _scelte['padre_id'] != null) _accordoQuadro(),
+          if (widget.proposta['anno'] != null)
+            Padding(padding: const EdgeInsets.only(top: 12), child: Text('Anno: ${widget.proposta['anno']}')),
+        ]),
+        _sezione('Importi', [
+          _testo(
+            'importo_stimato',
+            larghezza: 220,
+            tastiera: const TextInputType.numberWithOptions(decimal: true),
+            aiuto: 'IVA esclusa, per esempio 12.500,00',
+          ),
+          _testo(
+            'importo_opzioni',
+            larghezza: 220,
+            tastiera: const TextInputType.numberWithOptions(decimal: true),
+            aiuto: 'Rinnovi, proroghe, quinto d\'obbligo',
+          ),
+        ]),
+        _sezione('Finanziamento', [
+          _scelta('finanziamento', scelteRiferimento(rif, 'finanziamenti', etichetteFinanziamenti), larghezza: 260),
+          _testo('finanziamento_dettaglio', larghezza: 380, aiuto: 'Per esempio la misura del PNRR o il conto'),
+          _campoCup(finanziamentiConCup.contains(finanziamento)),
+          _testo('cui', larghezza: 260, aiuto: 'Codice della programmazione, se c\'è'),
+        ]),
+        _sezione('Luogo', [
+          _scelta('ambito', scelteRiferimento(rif, 'ambiti', etichetteAmbiti), larghezza: 260),
+          _campoSedi(),
+        ]),
+        _sezione('DEC o direttore dei lavori', [
+          _testo('dec_nome', larghezza: 320),
+          _testo('dec_email', larghezza: 320, tastiera: TextInputType.emailAddress),
+        ]),
+        _sezione('Tempi', [
+          _testo(
+            'durata_giorni',
+            larghezza: 180,
+            tastiera: TextInputType.number,
+            formati: [FilteringTextInputFormatter.digitsOnly],
+          ),
+          _campoData(),
+        ]),
+        _sezione('Note', [
+          _testo(
+            'operatore_proposto',
+            larghezza: 420,
+            aiuto: 'Se c\'è già un operatore economico da invitare o a cui affidare',
+          ),
+          _testo('note_rup', larghezza: 660, righe: 4),
+          if (noteAmm) _testo('note_amministrativo', larghezza: 660, righe: 3),
+        ]),
+      ],
+    );
   }
 }
 
@@ -746,49 +893,59 @@ class _SceltaSediState extends State<_SceltaSedi> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Sedi interessate'),
-        content: SizedBox(
-          width: 560,
-          height: 480,
-          child: Column(children: [
-            TextField(
-              controller: _cerca,
-              autofocus: true,
-              decoration: const InputDecoration(labelText: 'Cerca la sede (nome, comune, codice)', prefixIcon: Icon(Icons.search)),
-              onSubmitted: (_) => setState(_carica),
-              onChanged: (t) {
-                if (t.trim().length >= 2 || t.isEmpty) setState(_carica);
-              },
+    title: const Text('Sedi interessate'),
+    content: SizedBox(
+      width: 560,
+      height: 480,
+      child: Column(
+        children: [
+          TextField(
+            controller: _cerca,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Cerca la sede (nome, comune, codice)',
+              prefixIcon: Icon(Icons.search),
             ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: FutureBuilder<List<Voce>>(
-                future: _voci,
-                builder: (context, snap) {
-                  if (snap.hasError) return Center(child: Text('Sedi non lette: ${snap.error}'));
-                  if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-                  final voci = snap.data!;
-                  if (voci.isEmpty) return const Center(child: Text('Nessuna sede trovata'));
-                  return ListView(children: [
+            onSubmitted: (_) => setState(_carica),
+            onChanged: (t) {
+              if (t.trim().length >= 2 || t.isEmpty) setState(_carica);
+            },
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: FutureBuilder<List<Voce>>(
+              future: _voci,
+              builder: (context, snap) {
+                if (snap.hasError) return Center(child: Text('Sedi non lette: ${snap.error}'));
+                if (snap.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final voci = snap.data!;
+                if (voci.isEmpty) return const Center(child: Text('Nessuna sede trovata'));
+                return ListView(
+                  children: [
                     for (final v in voci)
                       CheckboxListTile(
                         dense: true,
                         value: _scelte.containsKey(v.id),
                         title: Text(v.etichetta),
-                        onChanged: (s) => setState(() => s == true ? _scelte[v.id] = v.etichetta : _scelte.remove(v.id)),
+                        onChanged: (s) =>
+                            setState(() => s == true ? _scelte[v.id] = v.etichetta : _scelte.remove(v.id)),
                       ),
-                  ]);
-                },
-              ),
+                  ],
+                );
+              },
             ),
-            Align(alignment: Alignment.centerLeft, child: Text('Sedi scelte: ${_scelte.length}')),
-          ]),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annulla')),
-          FilledButton(onPressed: () => Navigator.pop(context, _scelte), child: const Text('Conferma')),
+          ),
+          Align(alignment: Alignment.centerLeft, child: Text('Sedi scelte: ${_scelte.length}')),
         ],
-      );
+      ),
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annulla')),
+      FilledButton(onPressed: () => Navigator.pop(context, _scelte), child: const Text('Conferma')),
+    ],
+  );
 }
 
 // --- Scheda «Proposte RUP» ---
@@ -817,11 +974,10 @@ class _ProposteRupPageState extends State<ProposteRupPage> {
   final _editor = GlobalKey<EditorPropostaState>();
 
   void _ricaricaElenco() => setState(() {
-        _elenco = _api.proposte()..ignore();
-      });
+    _elenco = _api.proposte()..ignore();
+  });
 
-  bool get _modificabile =>
-      !widget.solaLettura && _proposta != null && statiModificabili.contains(_proposta!['stato']);
+  bool get _modificabile => !widget.solaLettura && _proposta != null && statiModificabili.contains(_proposta!['stato']);
 
   Future<void> _apri(String id) async {
     setState(() => _lavoro = true);
@@ -881,9 +1037,12 @@ class _ProposteRupPageState extends State<ProposteRupPage> {
     try {
       if (await _salvaModulo() && mounted) {
         final mancano = (_proposta?['errori'] as Map? ?? const {}).length;
-        mostraMessaggio(context, mancano == 0
-            ? 'Modulo salvato: è pronto per «Crea»'
-            : 'Modulo salvato (per inviarlo mancano ancora $mancano dati)');
+        mostraMessaggio(
+          context,
+          mancano == 0
+              ? 'Modulo salvato: è pronto per «Crea»'
+              : 'Modulo salvato (per inviarlo mancano ancora $mancano dati)',
+        );
         _ricaricaElenco();
       }
     } catch (e) {
@@ -948,62 +1107,73 @@ class _ProposteRupPageState extends State<ProposteRupPage> {
     }
   }
 
-  Widget _elencoModuli(ThemeData tema) => SizedBox(
-        width: 340,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(children: [
-              Expanded(child: Text('I miei moduli RUP', style: tema.textTheme.titleMedium)),
-              TestoGuida(
-                titolo: 'Nuovo modulo',
-                testo: 'Apre un modulo RUP vuoto, in bozza: lo compili quando vuoi, lo salvi e con «Crea» lo invii '
-                    'all\'ufficio amministrativo. Un modulo per ogni contratto da avviare.',
-                child: AzioneModifica(
-                  consultazione: widget.solaLettura,
-                  child: FilledButton.tonalIcon(
-                    onPressed: _lavoro ? null : _nuovo,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Nuovo modulo'),
-                  ),
+  Widget _elencoModuli(ThemeData tema) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            Expanded(child: Text('I miei moduli RUP', style: tema.textTheme.titleMedium)),
+            TestoGuida(
+              titolo: 'Nuovo modulo',
+              testo:
+                  'Apre un modulo RUP vuoto, in bozza: lo compili quando vuoi, lo salvi e con «Crea» lo invii '
+                  'all\'ufficio amministrativo. Un modulo per ogni contratto da avviare.',
+              child: AzioneModifica(
+                consultazione: widget.solaLettura,
+                child: FilledButton.tonalIcon(
+                  onPressed: _lavoro ? null : _nuovo,
+                  icon: const Icon(Icons.add),
+                  label: const Text('Nuovo modulo'),
                 ),
               ),
-            ]),
-          ),
-          const Divider(height: 1),
-          Expanded(
-            child: Caricamento<List<Map<String, dynamic>>>(
-              future: _elenco,
-              riprova: _ricaricaElenco,
-              builder: (context, moduli) => moduli.isEmpty
-                  ? const Center(child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Text('Nessun modulo: premi «Nuovo modulo»', textAlign: TextAlign.center),
-                    ))
-                  : ListView(children: [
-                      for (final m in moduli)
-                        ListTile(
-                          key: ValueKey('proposta-${m['id']}'),
-                          selected: _proposta?['id'] == m['id'],
-                          title: Text(
-                            '${m['oggetto_compatto'] ?? ''}'.isNotEmpty
-                                ? '${m['oggetto_compatto']}'
-                                : ('${m['oggetto_rup'] ?? ''}'.isNotEmpty ? '${m['oggetto_rup']}' : 'Modulo senza oggetto'),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text([
+            ),
+          ],
+        ),
+      ),
+      const Divider(height: 1),
+      Expanded(
+        child: Caricamento<List<Map<String, dynamic>>>(
+          future: _elenco,
+          riprova: _ricaricaElenco,
+          builder: (context, moduli) => moduli.isEmpty
+              ? const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text('Nessun modulo: premi «Nuovo modulo»', textAlign: TextAlign.center),
+                  ),
+                )
+              : ListView(
+                  children: [
+                    for (final m in moduli)
+                      ListTile(
+                        key: ValueKey('proposta-${m['id']}'),
+                        selected: _proposta?['id'] == m['id'],
+                        title: Text(
+                          '${m['oggetto_compatto'] ?? ''}'.isNotEmpty
+                              ? '${m['oggetto_compatto']}'
+                              : ('${m['oggetto_rup'] ?? ''}'.isNotEmpty
+                                    ? '${m['oggetto_rup']}'
+                                    : 'Modulo senza oggetto'),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          [
                             if (codiceContrattoDi(m) != null) 'Contratto ${codiceContrattoDi(m)}',
                             'aggiornato il ${formatData(m['updated_at'] ?? m['created_at'])}',
-                          ].join(' · ')),
-                          trailing: StatoPropostaChip(m['stato'] as String?),
-                          onTap: () => _apri('${m['id']}'),
+                          ].join(' · '),
                         ),
-                    ]),
-            ),
-          ),
-        ]),
-      );
+                        trailing: StatoPropostaChip(m['stato'] as String?),
+                        onTap: () => _apri('${m['id']}'),
+                      ),
+                  ],
+                ),
+        ),
+      ),
+    ],
+  );
 
   Widget _intestazione(ThemeData tema, Map<String, dynamic> p) {
     final stato = p['stato'] as String?;
@@ -1011,74 +1181,85 @@ class _ProposteRupPageState extends State<ProposteRupPage> {
     final mancano = (p['errori'] as Map? ?? const {}).length;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          StatoPropostaChip(stato),
-          if (p['inviata_il'] != null) Text('Inviata il ${formatData(p['inviata_il'])}'),
-          if (_modificabile && mancano > 0) Text('Per inviarlo mancano $mancano dati', style: tema.textTheme.bodySmall),
-          if (_modificabile) ...[
-            TestoGuida(
-              titolo: 'Salva',
-              testo: 'Salva il modulo così com\'è, anche incompleto: lo riprendi quando vuoi.',
-              child: AzioneModifica(
-                consultazione: widget.solaLettura,
-                child: OutlinedButton.icon(
-                  onPressed: _lavoro ? null : _salva,
-                  icon: const Icon(Icons.save_outlined),
-                  label: const Text('Salva'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              StatoPropostaChip(stato),
+              if (p['inviata_il'] != null) Text('Inviata il ${formatData(p['inviata_il'])}'),
+              if (_modificabile && mancano > 0)
+                Text('Per inviarlo mancano $mancano dati', style: tema.textTheme.bodySmall),
+              if (_modificabile) ...[
+                TestoGuida(
+                  titolo: 'Salva',
+                  testo: 'Salva il modulo così com\'è, anche incompleto: lo riprendi quando vuoi.',
+                  child: AzioneModifica(
+                    consultazione: widget.solaLettura,
+                    child: OutlinedButton.icon(
+                      onPressed: _lavoro ? null : _salva,
+                      icon: const Icon(Icons.save_outlined),
+                      label: const Text('Salva'),
+                    ),
+                  ),
                 ),
-              ),
+                TestoGuida(
+                  titolo: 'Crea',
+                  testo:
+                      'Salva e controlla il modulo: se manca qualcosa i campi da sistemare diventano rossi e un '
+                      'messaggio li elenca; se è tutto a posto il modulo passa all\'ufficio amministrativo, che riceve '
+                      'un avviso per e-mail.',
+                  child: AzioneModifica(
+                    consultazione: widget.solaLettura,
+                    child: FilledButton.icon(
+                      onPressed: _lavoro ? null : _crea,
+                      icon: const Icon(Icons.send_outlined),
+                      label: const Text('Crea'),
+                    ),
+                  ),
+                ),
+                if (stato == 'bozza')
+                  AzioneModifica(
+                    consultazione: widget.solaLettura,
+                    child: IconButton(
+                      tooltip: 'Elimina il modulo',
+                      onPressed: _lavoro ? null : _elimina,
+                      icon: const IconaElimina(attiva: true),
+                    ),
+                  ),
+              ],
+            ],
+          ),
+          if (stato == 'respinta')
+            _Avviso(
+              colore: tema.colorScheme.error,
+              icona: Icons.report_outlined,
+              testo:
+                  'Respinta dall\'ufficio amministrativo: ${p['motivo_respinta'] ?? 'motivo non indicato'}.\n'
+                  'Correggi il modulo e premi di nuovo «Crea».',
             ),
-            TestoGuida(
-              titolo: 'Crea',
-              testo: 'Salva e controlla il modulo: se manca qualcosa i campi da sistemare diventano rossi e un '
-                  'messaggio li elenca; se è tutto a posto il modulo passa all\'ufficio amministrativo, che riceve '
-                  'un avviso per e-mail.',
-              child: AzioneModifica(
-                consultazione: widget.solaLettura,
-                child: FilledButton.icon(
-                  onPressed: _lavoro ? null : _crea,
-                  icon: const Icon(Icons.send_outlined),
-                  label: const Text('Crea'),
-                ),
-              ),
+          if (stato == 'inviata' || stato == 'presa_in_carico')
+            _Avviso(
+              colore: tema.colorScheme.primary,
+              icona: Icons.hourglass_top_outlined,
+              testo: stato == 'inviata'
+                  ? 'Inviata all\'ufficio amministrativo: in attesa della presa in carico. Il modulo è in sola lettura.'
+                  : 'L\'ufficio amministrativo l\'ha presa in carico e sta preparando il contratto.',
             ),
-            if (stato == 'bozza')
-              AzioneModifica(
-                consultazione: widget.solaLettura,
-                child: IconButton(
-                  tooltip: 'Elimina il modulo',
-                  onPressed: _lavoro ? null : _elimina,
-                  icon: const IconaElimina(attiva: true),
-                ),
-              ),
-          ],
-        ]),
-        if (stato == 'respinta')
-          _Avviso(
-            colore: tema.colorScheme.error,
-            icona: Icons.report_outlined,
-            testo: 'Respinta dall\'ufficio amministrativo: ${p['motivo_respinta'] ?? 'motivo non indicato'}.\n'
-                'Correggi il modulo e premi di nuovo «Crea».',
-          ),
-        if (stato == 'inviata' || stato == 'presa_in_carico')
-          _Avviso(
-            colore: tema.colorScheme.primary,
-            icona: Icons.hourglass_top_outlined,
-            testo: stato == 'inviata'
-                ? 'Inviata all\'ufficio amministrativo: in attesa della presa in carico. Il modulo è in sola lettura.'
-                : 'L\'ufficio amministrativo l\'ha presa in carico e sta preparando il contratto.',
-          ),
-        if (stato == 'creata')
-          _Avviso(
-            colore: Colors.green.shade700,
-            icona: Icons.task_alt,
-            testo: [
-              'Contratto creato${codice == null ? '' : ': $codice'}.',
-              if (p['cartella'] != null) 'Cartella: ${p['cartella']}',
-            ].join('\n'),
-          ),
-      ]),
+          if (stato == 'creata')
+            _Avviso(
+              colore: Colors.green.shade700,
+              icona: Icons.task_alt,
+              testo: [
+                'Contratto creato${codice == null ? '' : ': $codice'}.',
+                if (p['cartella'] != null) 'Cartella: ${p['cartella']}',
+              ].join('\n'),
+            ),
+        ],
+      ),
     );
   }
 
@@ -1086,20 +1267,24 @@ class _ProposteRupPageState extends State<ProposteRupPage> {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final p = _proposta;
-    return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _elencoModuli(tema),
-      const VerticalDivider(width: 1),
-      Expanded(
-        child: p == null
-            ? Center(child: _lavoro
-                ? const CircularProgressIndicator()
-                : const Text('Scegli un modulo a sinistra o premi «Nuovo modulo».'))
-            : Caricamento<Map<String, dynamic>>(
-                future: _riferimenti,
-                riprova: () => setState(() {
-                  _riferimenti = _api.riferimenti()..ignore();
-                }),
-                builder: (context, rif) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return ElencoEDettaglio(
+      elenco: _elencoModuli(tema),
+      aperto: p != null,
+      chiudi: () => setState(() => _proposta = null),
+      dettaglio: p == null
+          ? Center(
+              child: _lavoro
+                  ? const CircularProgressIndicator()
+                  : const Text('Scegli un modulo a sinistra o premi «Nuovo modulo».', textAlign: TextAlign.center),
+            )
+          : Caricamento<Map<String, dynamic>>(
+              future: _riferimenti,
+              riprova: () => setState(() {
+                _riferimenti = _api.riferimenti()..ignore();
+              }),
+              builder: (context, rif) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   _intestazione(tema, p),
                   if (_lavoro) const LinearProgressIndicator(),
                   Expanded(
@@ -1118,11 +1303,63 @@ class _ProposteRupPageState extends State<ProposteRupPage> {
                       ),
                     ),
                   ),
-                ]),
+                ],
               ),
-      ),
-    ]);
+            ),
+    );
   }
+}
+
+/// Elenco a sinistra e dettaglio a destra; su uno schermo stretto (telefono) uno alla volta:
+/// l'elenco, poi il dettaglio con «Torna all'elenco».
+class ElencoEDettaglio extends StatelessWidget {
+  const ElencoEDettaglio({
+    super.key,
+    required this.elenco,
+    required this.dettaglio,
+    required this.aperto,
+    required this.chiudi,
+    this.larghezzaElenco = 350,
+  });
+
+  final Widget elenco;
+  final Widget dettaglio;
+
+  /// C'è un elemento aperto (sullo schermo stretto si vede il dettaglio).
+  final bool aperto;
+  final VoidCallback chiudi;
+  final double larghezzaElenco;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, vincoli) {
+      if (vincoli.maxWidth >= larghezzaElenco * 2.4) {
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: larghezzaElenco, child: elenco),
+            const VerticalDivider(width: 1),
+            Expanded(child: dettaglio),
+          ],
+        );
+      }
+      if (!aperto) return elenco;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: chiudi,
+              icon: const Icon(Icons.arrow_back),
+              label: const Text('Torna all\'elenco'),
+            ),
+          ),
+          Expanded(child: dettaglio),
+        ],
+      );
+    },
+  );
 }
 
 /// Riquadro colorato con un messaggio in evidenza.
@@ -1135,22 +1372,24 @@ class _Avviso extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(top: 8),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: colore.withValues(alpha: 0.08),
-          border: Border.all(color: colore.withValues(alpha: 0.6)),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icona, color: colore),
-          const SizedBox(width: 8),
-          Expanded(child: SelectableText(testo)),
-        ]),
-      );
+    margin: const EdgeInsets.only(top: 8),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: colore.withValues(alpha: 0.08),
+      border: Border.all(color: colore.withValues(alpha: 0.6)),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icona, color: colore),
+        const SizedBox(width: 8),
+        Expanded(child: SelectableText(testo)),
+      ],
+    ),
+  );
 }
 
 /// Riquadro in evidenza (anche per la presa in carico).
 Widget avvisoProposta({required Color colore, required IconData icona, required String testo}) =>
     _Avviso(colore: colore, icona: icona, testo: testo);
-

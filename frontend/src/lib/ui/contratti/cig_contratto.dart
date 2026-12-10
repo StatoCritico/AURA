@@ -62,9 +62,9 @@ class _CigContrattoState extends State<CigContratto> {
   Map<String, dynamic>? _selezionato;
 
   void _ricarica() => setState(() {
-        _selezionato = null;
-        _cig = _api.cigContratto(_id)..ignore();
-      });
+    _selezionato = null;
+    _cig = _api.cigContratto(_id)..ignore();
+  });
 
   /// Il contratto cambiato (CIG principale, CUP): si rilegge e si passa a chi l'ha aperto.
   Future<void> _ricaricaContratto() async {
@@ -88,7 +88,10 @@ class _CigContrattoState extends State<CigContratto> {
   }
 
   Future<void> _modifica([Map<String, dynamic>? cig]) async {
-    final dati = await showDialog<Map<String, dynamic>>(context: context, builder: (_) => DialogoCig(cig: cig));
+    final dati = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (_) => DialogoCig(cig: cig),
+    );
     if (dati == null) return;
     await _esegui(() async {
       final r = cig == null ? await _api.nuovoCig(_id, dati) : await _api.modificaCig(cig['id'] as Object, dati);
@@ -101,8 +104,11 @@ class _CigContrattoState extends State<CigContratto> {
       _esegui(() => _api.modificaCig(cig['id'] as Object, {'tipo': 'principale'}), contratto: true);
 
   Future<void> _annulla(Map<String, dynamic> cig) async {
-    if (!await conferma(context, 'Annullare il CIG ${cig['cig']}?',
-        'Il CIG resta nell\'elenco come annullato (non si cancella). Se era il principale, il contratto resta senza CIG principale finché non ne scegli un altro.')) {
+    if (!await conferma(
+      context,
+      'Annullare il CIG ${cig['cig']}?',
+      'Il CIG resta nell\'elenco come annullato (non si cancella). Se era il principale, il contratto resta senza CIG principale finché non ne scegli un altro.',
+    )) {
       return;
     }
     await _esegui(() => _api.annullaCig(cig['id'] as Object), contratto: true);
@@ -112,89 +118,108 @@ class _CigContrattoState extends State<CigContratto> {
   Widget build(BuildContext context) {
     final m = !widget.solaLettura;
     final sel = _selezionato;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Expanded(
-        child: _CupContratto(
-          contrattoId: _id,
-          riferimenti: widget.riferimenti,
-          solaLettura: widget.solaLettura,
-          onCambiato: _ricaricaContratto,
-        ),
-      ),
-      const Divider(height: 1),
-      Expanded(
-        flex: 2,
-        child: FutureBuilder<List<Map<String, dynamic>>>(
-          future: _cig,
-          builder: (context, snap) => TabellaScheda(
-            caricamento: snap.connectionState != ConnectionState.done,
-            errore: snap.error,
-            riprova: _ricarica,
-            colonne: [
-              const ColonnaTabella('cig', 'CIG', larghezza: 120),
-              const ColonnaTabella('tipo', 'Tipo', tipo: TipoColonna.scelta, larghezza: 120, scelte: tipiCig),
-              const ColonnaTabella('stato', 'Stato', tipo: TipoColonna.scelta, larghezza: 110, scelte: statiCig),
-              ColonnaTabella('sistema', 'Sistema', larghezza: 100,
-                  testo: (r) => etichettaSistemaCig(r['sistema'] as String? ?? sistemaCig('${r['cig'] ?? ''}'))),
-              ColonnaTabella('valido', 'Controllo', larghezza: 100,
-                  testo: (r) => cigValido('${r['cig'] ?? ''}') ? 'valido' : 'NON valido'),
-              const ColonnaTabella('piattaforma', 'Piattaforma', tipo: TipoColonna.scelta, larghezza: 120, scelte: piattaformeCig),
-              const ColonnaTabella('oggetto', 'Oggetto', tipo: TipoColonna.testoLungo, larghezza: 320),
-              const ColonnaTabella('importo', 'Importo', tipo: TipoColonna.importo, larghezza: 140),
-              const ColonnaTabella('importo_sicurezza', 'Sicurezza', tipo: TipoColonna.importo, larghezza: 130),
-              const ColonnaTabella('data_acquisizione', 'Acquisito il', tipo: TipoColonna.data, larghezza: 120),
-              for (final (campo, etichetta, larghezza) in _campiCig) ColonnaTabella(campo, etichetta, larghezza: larghezza),
-              const ColonnaTabella('note', 'Note', tipo: TipoColonna.testoLungo, larghezza: 260),
-            ],
-            righe: snap.data ?? const [],
-            vuota: 'Nessun CIG: il contratto può non averne (premi «Aggiungi CIG» se c\'è)',
-            titoloScheda: (r) => 'CIG ${r['cig']}',
-            onSelezione: (r) => setState(() => _selezionato = r),
-            azioni: [
-              TestoGuida(
-                titolo: 'Aggiungi CIG',
-                testo: 'Aggiunge un CIG al contratto. Il codice si controlla mentre lo scrivi (carattere di '
-                    'controllo di SmartCIG, SIMOG e PCP). Un CIG appartiene a un solo contratto.',
-                child: AzioneModifica(
-                  consultazione: !m,
-                  child: FilledButton.tonalIcon(
-                    onPressed: () => _modifica(),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Aggiungi CIG'),
-                  ),
-                ),
-              ),
-              AzioneModifica(
-                consultazione: !m,
-                child: IconButton(
-                  tooltip: 'Modifica il CIG selezionato',
-                  onPressed: sel == null ? null : () => _modifica(sel),
-                  icon: const Icon(Icons.edit_outlined),
-                ),
-              ),
-              AzioneModifica(
-                consultazione: !m,
-                child: IconButton(
-                  tooltip: 'Rendi principale il CIG selezionato',
-                  onPressed: sel == null || sel['tipo'] == 'principale' || sel['stato'] == 'annullato'
-                      ? null
-                      : () => _principale(sel),
-                  icon: const Icon(Icons.star_outline),
-                ),
-              ),
-              AzioneModifica(
-                consultazione: !m,
-                child: IconButton(
-                  tooltip: 'Annulla il CIG selezionato',
-                  onPressed: sel == null || sel['stato'] == 'annullato' ? null : () => _annulla(sel),
-                  icon: IconaElimina(attiva: sel != null && sel['stato'] != 'annullato'),
-                ),
-              ),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: _CupContratto(
+            contrattoId: _id,
+            riferimenti: widget.riferimenti,
+            solaLettura: widget.solaLettura,
+            onCambiato: _ricaricaContratto,
           ),
         ),
-      ),
-    ]);
+        const Divider(height: 1),
+        Expanded(
+          flex: 2,
+          child: FutureBuilder<List<Map<String, dynamic>>>(
+            future: _cig,
+            builder: (context, snap) => TabellaScheda(
+              caricamento: snap.connectionState != ConnectionState.done,
+              errore: snap.error,
+              riprova: _ricarica,
+              colonne: [
+                const ColonnaTabella('cig', 'CIG', larghezza: 120),
+                const ColonnaTabella('tipo', 'Tipo', tipo: TipoColonna.scelta, larghezza: 120, scelte: tipiCig),
+                const ColonnaTabella('stato', 'Stato', tipo: TipoColonna.scelta, larghezza: 110, scelte: statiCig),
+                ColonnaTabella(
+                  'sistema',
+                  'Sistema',
+                  larghezza: 100,
+                  testo: (r) => etichettaSistemaCig(r['sistema'] as String? ?? sistemaCig('${r['cig'] ?? ''}')),
+                ),
+                ColonnaTabella(
+                  'valido',
+                  'Controllo',
+                  larghezza: 100,
+                  testo: (r) => cigValido('${r['cig'] ?? ''}') ? 'valido' : 'NON valido',
+                ),
+                const ColonnaTabella(
+                  'piattaforma',
+                  'Piattaforma',
+                  tipo: TipoColonna.scelta,
+                  larghezza: 120,
+                  scelte: piattaformeCig,
+                ),
+                const ColonnaTabella('oggetto', 'Oggetto', tipo: TipoColonna.testoLungo, larghezza: 320),
+                const ColonnaTabella('importo', 'Importo', tipo: TipoColonna.importo, larghezza: 140),
+                const ColonnaTabella('importo_sicurezza', 'Sicurezza', tipo: TipoColonna.importo, larghezza: 130),
+                const ColonnaTabella('data_acquisizione', 'Acquisito il', tipo: TipoColonna.data, larghezza: 120),
+                for (final (campo, etichetta, larghezza) in _campiCig)
+                  ColonnaTabella(campo, etichetta, larghezza: larghezza),
+                const ColonnaTabella('note', 'Note', tipo: TipoColonna.testoLungo, larghezza: 260),
+              ],
+              righe: snap.data ?? const [],
+              vuota: 'Nessun CIG: il contratto può non averne (premi «Aggiungi CIG» se c\'è)',
+              titoloScheda: (r) => 'CIG ${r['cig']}',
+              onSelezione: (r) => setState(() => _selezionato = r),
+              azioni: [
+                TestoGuida(
+                  titolo: 'Aggiungi CIG',
+                  testo:
+                      'Aggiunge un CIG al contratto. Il codice si controlla mentre lo scrivi (carattere di '
+                      'controllo di SmartCIG, SIMOG e PCP). Un CIG appartiene a un solo contratto.',
+                  child: AzioneModifica(
+                    consultazione: !m,
+                    child: FilledButton.tonalIcon(
+                      onPressed: () => _modifica(),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Aggiungi CIG'),
+                    ),
+                  ),
+                ),
+                AzioneModifica(
+                  consultazione: !m,
+                  child: IconButton(
+                    tooltip: 'Modifica il CIG selezionato',
+                    onPressed: sel == null ? null : () => _modifica(sel),
+                    icon: const Icon(Icons.edit_outlined),
+                  ),
+                ),
+                AzioneModifica(
+                  consultazione: !m,
+                  child: IconButton(
+                    tooltip: 'Rendi principale il CIG selezionato',
+                    onPressed: sel == null || sel['tipo'] == 'principale' || sel['stato'] == 'annullato'
+                        ? null
+                        : () => _principale(sel),
+                    icon: const Icon(Icons.star_outline),
+                  ),
+                ),
+                AzioneModifica(
+                  consultazione: !m,
+                  child: IconButton(
+                    tooltip: 'Annulla il CIG selezionato',
+                    onPressed: sel == null || sel['stato'] == 'annullato' ? null : () => _annulla(sel),
+                    icon: IconaElimina(attiva: sel != null && sel['stato'] != 'annullato'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -241,9 +266,12 @@ class _DialogoCigState extends State<DialogoCig> {
     if (codice.isEmpty) return;
     final forza = !cigValido(codice);
     if (forza &&
-        !await conferma(context, 'Il CIG non passa il controllo',
-            '${messaggioCig(codice) ?? ''}\nSalvarlo comunque? Controlla il codice sul documento di ANAC; AURA lo '
-                'annota nelle note del CIG.')) {
+        !await conferma(
+          context,
+          'Il CIG non passa il controllo',
+          '${messaggioCig(codice) ?? ''}\nSalvarlo comunque? Controlla il codice sul documento di ANAC; AURA lo '
+              'annota nelle note del CIG.',
+        )) {
       return;
     }
     if (!mounted) return;
@@ -255,9 +283,10 @@ class _DialogoCigState extends State<DialogoCig> {
       'importo': _numero(_importo.text),
       'importo_sicurezza': _numero(_sicurezza.text),
       'data_acquisizione': _data,
-      for (final e in _testi.entries) e.key: e.key == 'cig_accordo_quadro' || e.key == 'sostituito_da'
-          ? (_vuoto(e.value.text) == null ? null : normalizzaCig(e.value.text))
-          : _vuoto(e.value.text),
+      for (final e in _testi.entries)
+        e.key: e.key == 'cig_accordo_quadro' || e.key == 'sostituito_da'
+            ? (_vuoto(e.value.text) == null ? null : normalizzaCig(e.value.text))
+            : _vuoto(e.value.text),
       'note': _vuoto(_note.text),
       if (forza) 'forza': true,
     });
@@ -268,7 +297,8 @@ class _DialogoCigState extends State<DialogoCig> {
     final codice = normalizzaCig(_codice.text);
     final messaggio = messaggioCig(codice);
     final valido = codice.length == 10 && messaggio == null;
-    Widget testo(TextEditingController c, String etichetta, double larghezza, {int righe = 1, String? errore}) => SizedBox(
+    Widget testo(TextEditingController c, String etichetta, double larghezza, {int righe = 1, String? errore}) =>
+        SizedBox(
           width: larghezza,
           child: TextField(
             controller: c,
@@ -283,75 +313,91 @@ class _DialogoCigState extends State<DialogoCig> {
       content: SizedBox(
         width: 720,
         child: SingleChildScrollView(
-          child: Wrap(spacing: 16, runSpacing: 12, children: [
-            SizedBox(
-              width: 260,
-              child: TextField(
-                key: const ValueKey('codice-cig'),
-                controller: _codice,
-                autofocus: true,
-                maxLength: 10,
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
-                  TextInputFormatter.withFunction((_, n) => n.copyWith(text: n.text.toUpperCase())),
-                ],
-                decoration: InputDecoration(
-                  labelText: 'CIG',
-                  isDense: true,
-                  errorText: messaggio,
-                  errorMaxLines: 3,
-                  helperText: valido ? 'Valido · ${etichettaSistemaCig(sistemaCig(codice))}' : null,
-                  suffixIcon: valido ? const Icon(Icons.check_circle, color: Colors.green) : null,
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
-            ),
-            SizedBox(
-              width: 180,
-              child: DropdownButtonFormField<String>(
-                initialValue: _tipo,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Tipo', isDense: true, helperText: 'Uno solo principale'),
-                items: [for (final (v, e) in tipiCig) DropdownMenuItem(value: v, child: Text(e))],
-                onChanged: (v) => setState(() => _tipo = v ?? _tipo),
-              ),
-            ),
-            SizedBox(
-              width: 180,
-              child: DropdownButtonFormField<String?>(
-                initialValue: piattaformeCig.any((p) => p.$1 == _piattaforma) ? _piattaforma : null,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Piattaforma', isDense: true),
-                items: [
-                  const DropdownMenuItem<String?>(value: null, child: Text('—')),
-                  for (final (v, e) in piattaformeCig) DropdownMenuItem<String?>(value: v, child: Text(e)),
-                ],
-                onChanged: (v) => setState(() => _piattaforma = v),
-              ),
-            ),
-            testo(_oggetto, 'Oggetto del CIG', 688, righe: 3),
-            testo(_importo, 'Importo (€)', 200),
-            testo(_sicurezza, 'Importo della sicurezza (€)', 220),
-            SizedBox(
-              width: 200,
-              child: InkWell(
-                onTap: () async {
-                  final d = await scegliData(context, daIso(_data));
-                  if (d != null) setState(() => _data = isoData(d));
-                },
-                child: InputDecorator(
-                  decoration: const InputDecoration(labelText: 'Acquisito il', isDense: true, suffixIcon: Icon(Icons.event_outlined)),
-                  child: Text(_data == null ? '—' : formatData(_data)),
+          child: Wrap(
+            spacing: 16,
+            runSpacing: 12,
+            children: [
+              SizedBox(
+                width: 260,
+                child: TextField(
+                  key: const ValueKey('codice-cig'),
+                  controller: _codice,
+                  autofocus: true,
+                  maxLength: 10,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
+                    TextInputFormatter.withFunction((_, n) => n.copyWith(text: n.text.toUpperCase())),
+                  ],
+                  decoration: InputDecoration(
+                    labelText: 'CIG',
+                    isDense: true,
+                    errorText: messaggio,
+                    errorMaxLines: 3,
+                    helperText: valido ? 'Valido · ${etichettaSistemaCig(sistemaCig(codice))}' : null,
+                    suffixIcon: valido ? const Icon(Icons.check_circle, color: Colors.green) : null,
+                  ),
+                  onChanged: (_) => setState(() {}),
                 ),
               ),
-            ),
-            for (final (campo, etichetta, larghezza) in _campiCig)
-              testo(_testi[campo]!, etichetta, larghezza,
+              SizedBox(
+                width: 180,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _tipo,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Tipo',
+                    isDense: true,
+                    helperText: 'Uno solo principale',
+                  ),
+                  items: [for (final (v, e) in tipiCig) DropdownMenuItem(value: v, child: Text(e))],
+                  onChanged: (v) => setState(() => _tipo = v ?? _tipo),
+                ),
+              ),
+              SizedBox(
+                width: 180,
+                child: DropdownButtonFormField<String?>(
+                  initialValue: piattaformeCig.any((p) => p.$1 == _piattaforma) ? _piattaforma : null,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Piattaforma', isDense: true),
+                  items: [
+                    const DropdownMenuItem<String?>(value: null, child: Text('—')),
+                    for (final (v, e) in piattaformeCig) DropdownMenuItem<String?>(value: v, child: Text(e)),
+                  ],
+                  onChanged: (v) => setState(() => _piattaforma = v),
+                ),
+              ),
+              testo(_oggetto, 'Oggetto del CIG', 688, righe: 3),
+              testo(_importo, 'Importo (€)', 200),
+              testo(_sicurezza, 'Importo della sicurezza (€)', 220),
+              SizedBox(
+                width: 200,
+                child: InkWell(
+                  onTap: () async {
+                    final d = await scegliData(context, daIso(_data));
+                    if (d != null) setState(() => _data = isoData(d));
+                  },
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      labelText: 'Acquisito il',
+                      isDense: true,
+                      suffixIcon: Icon(Icons.event_outlined),
+                    ),
+                    child: Text(_data == null ? '—' : formatData(_data)),
+                  ),
+                ),
+              ),
+              for (final (campo, etichetta, larghezza) in _campiCig)
+                testo(
+                  _testi[campo]!,
+                  etichetta,
+                  larghezza,
                   errore: campo == 'cig_accordo_quadro' || campo == 'sostituito_da'
                       ? messaggioCig(_testi[campo]!.text)
-                      : null),
-            testo(_note, 'Note', 688, righe: 3),
-          ]),
+                      : null,
+                ),
+              testo(_note, 'Note', 688, righe: 3),
+            ],
+          ),
         ),
       ),
       actions: [
@@ -390,9 +436,9 @@ class _CupContrattoState extends State<_CupContratto> {
   static Object _idCup(Map<String, dynamic> r) => (r['cup_id'] ?? r['id']) as Object;
 
   void _ricarica() => setState(() {
-        _selezionato = null;
-        _cup = _api.cupContratto(widget.contrattoId)..ignore();
-      });
+    _selezionato = null;
+    _cup = _api.cupContratto(widget.contrattoId)..ignore();
+  });
 
   Future<void> _esegui(Future<void> Function() azione) async {
     try {
@@ -428,12 +474,26 @@ class _CupContrattoState extends State<_CupContratto> {
           riprova: _ricarica,
           colonne: [
             const ColonnaTabella('codice', 'CUP', larghezza: 170),
-            ColonnaTabella('principale', 'Principale', larghezza: 100, testo: (r) => r['principale'] == true || r['principale'] == 1 ? '★ principale' : ''),
-            ColonnaTabella('valido', 'Controllo', larghezza: 100,
-                testo: (r) => cupValido('${r['codice'] ?? ''}') ? 'valido' : 'NON valido'),
+            ColonnaTabella(
+              'principale',
+              'Principale',
+              larghezza: 100,
+              testo: (r) => r['principale'] == true || r['principale'] == 1 ? '★ principale' : '',
+            ),
+            ColonnaTabella(
+              'valido',
+              'Controllo',
+              larghezza: 100,
+              testo: (r) => cupValido('${r['codice'] ?? ''}') ? 'valido' : 'NON valido',
+            ),
             const ColonnaTabella('descrizione', 'Descrizione', tipo: TipoColonna.testoLungo, larghezza: 420),
-            ColonnaTabella('finanziamento', 'Finanziamento', tipo: TipoColonna.scelta, larghezza: 200,
-                scelte: scelteRiferimento(widget.riferimenti, 'finanziamenti', etichetteFinanziamenti)),
+            ColonnaTabella(
+              'finanziamento',
+              'Finanziamento',
+              tipo: TipoColonna.scelta,
+              larghezza: 200,
+              scelte: scelteRiferimento(widget.riferimenti, 'finanziamenti', etichetteFinanziamenti),
+            ),
           ],
           righe: righe,
           vuota: 'Nessun CUP: il contratto può non averne',
@@ -442,7 +502,8 @@ class _CupContrattoState extends State<_CupContratto> {
           azioni: [
             TestoGuida(
               titolo: 'Aggiungi CUP',
-              testo: 'Collega al contratto un CUP già in AURA (cercalo per codice o descrizione) o uno nuovo. Lo '
+              testo:
+                  'Collega al contratto un CUP già in AURA (cercalo per codice o descrizione) o uno nuovo. Lo '
                   'stesso CUP può servire più contratti dello stesso progetto; un contratto può averne più di uno, '
                   'uno solo principale.',
               child: AzioneModifica(
@@ -460,7 +521,9 @@ class _CupContrattoState extends State<_CupContratto> {
                 tooltip: 'Rendi principale il CUP selezionato',
                 onPressed: sel == null || sel['principale'] == true || sel['principale'] == 1
                     ? null
-                    : () => _esegui(() => _api.modificaCupContratto(widget.contrattoId, _idCup(sel), {'principale': true})),
+                    : () => _esegui(
+                        () => _api.modificaCupContratto(widget.contrattoId, _idCup(sel), {'principale': true}),
+                      ),
                 icon: const Icon(Icons.star_outline),
               ),
             ),
@@ -471,8 +534,11 @@ class _CupContrattoState extends State<_CupContratto> {
                 onPressed: sel == null
                     ? null
                     : () async {
-                        if (await conferma(context, 'Togliere il CUP ${sel['codice']}?',
-                            'Il CUP resta in archivio e negli altri contratti che lo usano.')) {
+                        if (await conferma(
+                          context,
+                          'Togliere il CUP ${sel['codice']}?',
+                          'Il CUP resta in archivio e negli altri contratti che lo usano.',
+                        )) {
                           await _esegui(() => _api.togliCup(widget.contrattoId, _idCup(sel)));
                         }
                       },
@@ -534,108 +600,118 @@ class _DialogoCupState extends State<DialogoCup> {
       title: const Text('Aggiungi CUP'),
       content: SizedBox(
         width: 560,
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Autocomplete<Map<String, dynamic>>(
-            displayStringForOption: (o) => '${o['codice']}',
-            optionsBuilder: _cerca,
-            onSelected: (o) => setState(() => _esistente = o),
-            optionsViewBuilder: (context, scegli, opzioni) => Align(
-              alignment: Alignment.topLeft,
-              child: Material(
-                elevation: 4,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 300, maxWidth: 540),
-                  child: ListView(shrinkWrap: true, padding: EdgeInsets.zero, children: [
-                    for (final o in opzioni)
-                      ListTile(
-                        dense: true,
-                        title: Text('${o['codice']}'),
-                        subtitle: o['descrizione'] == null ? null : Text('${o['descrizione']}', maxLines: 2),
-                        onTap: () => scegli(o),
-                      ),
-                  ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Autocomplete<Map<String, dynamic>>(
+              displayStringForOption: (o) => '${o['codice']}',
+              optionsBuilder: _cerca,
+              onSelected: (o) => setState(() => _esistente = o),
+              optionsViewBuilder: (context, scegli, opzioni) => Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  elevation: 4,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 300, maxWidth: 540),
+                    child: ListView(
+                      shrinkWrap: true,
+                      padding: EdgeInsets.zero,
+                      children: [
+                        for (final o in opzioni)
+                          ListTile(
+                            dense: true,
+                            title: Text('${o['codice']}'),
+                            subtitle: o['descrizione'] == null ? null : Text('${o['descrizione']}', maxLines: 2),
+                            onTap: () => scegli(o),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              fieldViewBuilder: (context, testo, fuoco, invia) => TextField(
+                controller: testo,
+                focusNode: fuoco,
+                decoration: const InputDecoration(
+                  labelText: 'Cerca un CUP già in AURA',
+                  hintText: 'Codice o descrizione (almeno 2 caratteri)',
+                  prefixIcon: Icon(Icons.search),
+                  isDense: true,
                 ),
               ),
             ),
-            fieldViewBuilder: (context, testo, fuoco, invia) => TextField(
-              controller: testo,
-              focusNode: fuoco,
-              decoration: const InputDecoration(
-                labelText: 'Cerca un CUP già in AURA',
-                hintText: 'Codice o descrizione (almeno 2 caratteri)',
-                prefixIcon: Icon(Icons.search),
-                isDense: true,
+            if (esistente != null)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.check_circle, color: Colors.green),
+                title: Text('${esistente['codice']}'),
+                subtitle: esistente['descrizione'] == null ? null : Text('${esistente['descrizione']}'),
+                trailing: IconButton(
+                  tooltip: 'Scegli un altro CUP',
+                  icon: const Icon(Icons.clear),
+                  onPressed: () => setState(() => _esistente = null),
+                ),
+              )
+            else ...[
+              const SizedBox(height: 12),
+              Text('Oppure un CUP nuovo:', style: Theme.of(context).textTheme.titleSmall),
+              TextField(
+                controller: _codice,
+                maxLength: 15,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
+                  TextInputFormatter.withFunction((_, n) => n.copyWith(text: n.text.toUpperCase())),
+                ],
+                decoration: InputDecoration(
+                  labelText: 'Codice CUP',
+                  hintText: 'Una lettera, due cifre, una lettera, undici cifre',
+                  errorText: codice.isNotEmpty && !valido
+                      ? 'Forma non valida (15 caratteri, es. J12B12345678901)'
+                      : null,
+                ),
+                onChanged: (_) => setState(() {}),
               ),
-            ),
-          ),
-          if (esistente != null)
-            ListTile(
+              TextField(
+                controller: _descrizione,
+                minLines: 2,
+                maxLines: 4,
+                decoration: const InputDecoration(labelText: 'Descrizione'),
+              ),
+              DropdownButtonFormField<String?>(
+                initialValue: _finanziamento,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Finanziamento'),
+                items: [
+                  const DropdownMenuItem<String?>(value: null, child: Text('—')),
+                  for (final (v, e) in scelteRiferimento(widget.riferimenti, 'finanziamenti', etichetteFinanziamenti))
+                    DropdownMenuItem<String?>(value: v, child: Text(e)),
+                ],
+                onChanged: (v) => setState(() => _finanziamento = v),
+              ),
+            ],
+            CheckboxListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.check_circle, color: Colors.green),
-              title: Text('${esistente['codice']}'),
-              subtitle: esistente['descrizione'] == null ? null : Text('${esistente['descrizione']}'),
-              trailing: IconButton(
-                tooltip: 'Scegli un altro CUP',
-                icon: const Icon(Icons.clear),
-                onPressed: () => setState(() => _esistente = null),
-              ),
-            )
-          else ...[
-            const SizedBox(height: 12),
-            Text('Oppure un CUP nuovo:', style: Theme.of(context).textTheme.titleSmall),
-            TextField(
-              controller: _codice,
-              maxLength: 15,
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
-                TextInputFormatter.withFunction((_, n) => n.copyWith(text: n.text.toUpperCase())),
-              ],
-              decoration: InputDecoration(
-                labelText: 'Codice CUP',
-                hintText: 'Una lettera, due cifre, una lettera, undici cifre',
-                errorText: codice.isNotEmpty && !valido ? 'Forma non valida (15 caratteri, es. J12B12345678901)' : null,
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-            TextField(
-              controller: _descrizione,
-              minLines: 2,
-              maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Descrizione'),
-            ),
-            DropdownButtonFormField<String?>(
-              initialValue: _finanziamento,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Finanziamento'),
-              items: [
-                const DropdownMenuItem<String?>(value: null, child: Text('—')),
-                for (final (v, e) in scelteRiferimento(widget.riferimenti, 'finanziamenti', etichetteFinanziamenti))
-                  DropdownMenuItem<String?>(value: v, child: Text(e)),
-              ],
-              onChanged: (v) => setState(() => _finanziamento = v),
+              value: _principale,
+              title: const Text('CUP principale del contratto'),
+              onChanged: (v) => setState(() => _principale = v ?? false),
             ),
           ],
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _principale,
-            title: const Text('CUP principale del contratto'),
-            onChanged: (v) => setState(() => _principale = v ?? false),
-          ),
-        ]),
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annulla')),
         FilledButton(
           onPressed: esistente != null || valido
               ? () => Navigator.pop(context, <String, dynamic>{
-                    if (esistente != null) 'cup_id': esistente['id'] ?? esistente['cup_id'],
-                    if (esistente == null) ...{
-                      'codice': codice,
-                      'descrizione': _descrizione.text.trim().isEmpty ? null : _descrizione.text.trim(),
-                      'finanziamento': _finanziamento,
-                    },
-                    'principale': _principale,
-                  })
+                  if (esistente != null) 'cup_id': esistente['id'] ?? esistente['cup_id'],
+                  if (esistente == null) ...{
+                    'codice': codice,
+                    'descrizione': _descrizione.text.trim().isEmpty ? null : _descrizione.text.trim(),
+                    'finanziamento': _finanziamento,
+                  },
+                  'principale': _principale,
+                })
               : null,
           child: const Text('Collega'),
         ),
