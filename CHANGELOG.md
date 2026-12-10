@@ -3,6 +3,31 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
 tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 11/12/2026 – Contratti: CIG e CUP separati, proposte dei RUP e presa in carico (ramo `aura/contratti-proposte`)
+
+- **Cambio di regola** (decisione dell'utente del 10/12): dal database unico AURA modifica la struttura di
+  `contratti`, ma solo **aggiungendo colonne vuote** (migrazione 0098): oggetto del RUP ed esteso, ambito, DEC,
+  referente amministrativo, importi (base, opzioni, sicurezza, incentivi, oneri %), procedura, operatori invitati,
+  provvedimento, finanziamento, incentivi, stipula, durata, CUI, `data_avvio_procedura` se mancava. Trigger,
+  storico e copie notturne continuano a funzionare.
+- **Tre oggetti**: `oggetto_rup`, `oggetto_esteso` (il titolo ne prende i primi 255 caratteri) e
+  `oggetto_compatto` (= `oggetto_breve`, nome della cartella).
+- **CIG**: tabella `cig`, più CIG per contratto, un CIG in un solo contratto (409 se è di un altro), un solo
+  principale (= `contratti.cig`); controllo del codice SmartCIG, SIMOG e PCP con le correzioni possibili.
+- **CUP**: anagrafica `cup` e collegamento `contratti_cup` (più CUP per contratto, lo stesso CUP su più contratti
+  del progetto), principale = `contratti.cup`.
+- **Via `contratti_aura`**: la data di nascita è `contratti.data_avvio_procedura`.
+- **Proposte RUP** (scheda `contratti.proposte`, migrazione 0099): il RUP compila uno o più moduli, **Salva** quando
+  vuole e preme **Crea**: i campi mancanti o errati tornano in rosso; se è tutto giusto il modulo passa agli
+  amministrativi, avvisati per e-mail.
+- **Presa in carico** (scheda `contratti.presa_in_carico`): gli amministrativi prendono il modulo, validano o
+  modificano oggetto esteso e compatto, lo respingono al RUP (con il motivo) o **creano il contratto** assegnandolo
+  a sé o a un collega (sigla dell'assegnatario, `users.sigla_contratti`): codice dal database, cartella sul server
+  (regole v04, anche AQ e contratti applicativi) con `01_Istruttoria` e `03_Invito`, **moduli RUP e DEC** in ODT
+  (testi in bozza, da validare), e-mail al RUP e all'assegnatario.
+- Accordi quadro e contratti applicativi solo di categoria L o S (controllo in AURA).
+- Istruzioni: `deploy/datitec/aggiornamenti/2026-12-11_contratti_proposte.md`; ipotesi in `DOMANDE_contratti.md`.
+
 ## 08/12/2026 – RUP: anagrafica per gli atti e importazione; colori dei menu per permesso; Archivi → Webhook (Bitrix24)
 
 - **Contratti → RUP** (nuova scheda `contratti.rup`): anagrafica dei RUP per gli atti con titolo, nome e cognome,

@@ -5,7 +5,16 @@ database NocoBase già in produzione su datitec (MySQL 8.4, porta 3307, database
 la fonte autorevole di sedi (366), catasto, padiglioni, contratti (140+), RUP, operatori,
 classificazioni, tipi di contratto, ruoli, interventi, modelli, cartelle e documenti. Quel database
 ha trigger e vincoli CHECK, è sincronizzato ogni notte con Bitrix24 (copie notturne) e **non va
-alterato nella struttura**. Le tabelle parallele create all'inizio dagli agenti di AURA
+alterato nella struttura**.
+
+**Cambio di regola (decisione dell'utente del 10/12/2026).** Dal database unico `aura` (fusione) AURA
+**modifica la struttura di `contratti`**, ma solo **aggiungendo colonne che possono restare vuote** (migrazione
+`0098_contratti_cig_cup.sql`, colonne facoltative «v11»), e crea le tabelle `cig`, `cup` e `contratti_cup`.
+Nessuna colonna si rinomina o si toglie: trigger, storico e copie notturne verso Bitrix24 (che leggono codice,
+anno, categoria, …, cig, cup, importo, determina_*, data_inizio, data_fine, rup_email, percorso_cartella)
+continuano a funzionare; `contratti.cig` e `contratti.cup` restano il CIG e il CUP principali, scritti da AURA. La
+migrazione si ferma se eseguita sul vecchio database `nocobase`, che resta archivio. I trigger non si ricreano
+senza la loro definizione esatta (accordi quadro di categoria S: vedi DOMANDE_contratti.md). Le tabelle parallele create all'inizio dagli agenti di AURA
 (migrazioni 0030–0032 e 0050–0052) sono state tolte.
 
 Fonti dello schema (sola lettura): `10_PORTFOLIO_BITRIX24/output/01_struttura.sql` (generato da
@@ -27,7 +36,7 @@ delle decisioni D70, D73, D82, D87, D94, D98, D107 (NocoBase si modifica solo co
            MySQL di AURA (DATABASE_URL)     MySQL di NocoBase (NOCOBASE_DATABASE_URL)
    utenti, gruppi, enti, bozze degli atti,   ambiti, comuni, sedi, catasto, padiglioni,
    fasi, percorsi, visure, catasto_visure,   tipi_contratto, operatori, contratti,
-   codici_appalti (CCNN), contratti_aura,    contratti_storico, classificazioni,
+   codici_appalti (CCNN), proposte_contr.,    contratti_storico, classificazioni,
    ordini_lavoro, mef_immobili, tabelle      interventi, ruoli, rup, tipi_documento,
    di atti-pa                                modelli, richieste_documenti, cartelle,
                                              documenti (+ tabelle di sistema di NocoBase)
@@ -47,8 +56,9 @@ delle decisioni D70, D73, D82, D87, D94, D98, D107 (NocoBase si modifica solo co
   `create_all` di AURA non li crea mai; li crea solo `common/nocobase/prova.py` su SQLite per i
   test, con un campione realistico (sedi e padiglioni dai CSV del 24/10, contratti del 25/10) e
   i trigger principali riprodotti in forma semplice.
-- Nessuna migrazione di AURA crea o altera tabelle di NocoBase: `0030_aura_patrimonio_extra.sql` e
-  `0050_aura_contratti_extra.sql` si fermano se eseguite per errore sul database `nocobase`.
+- Nessuna migrazione di AURA crea o altera tabelle del database `nocobase` (archivio): tutte si fermano se
+  eseguite per errore lì. Dal 10/12/2026 la 0098 aggiunge colonne NULL a `contratti` **del database unico**
+  `aura` e crea `cig`, `cup`, `contratti_cup` (cambio di regola sopra).
 
 ### Colonne facoltative (v7, v8, v9, v10)
 
@@ -63,7 +73,8 @@ I modelli funzionano con lo schema v7 e con le migrazioni successive. Le colonne
 | codici_appalti | `riferimento_normativo`, `urn_normattiva` | registra_aura_v10.py (via API) |
 | sedi | `superficie_scoperta_mq` | script del 28/10 |
 | contratti | `classificazione_id` | tipologia_contratti_2026-10-28 (D98) |
-| contratti | `codice_appalti_id`, `data_avvio_procedura` | campi creati dal servizio di documenti (D73) |
+| contratti | `codice_appalti_id`, `data_avvio_procedura` | campi creati dal servizio di documenti (D73); `data_avvio_procedura` aggiunta dalla 0098 se manca |
+| contratti | `oggetto_rup`, `oggetto_esteso`, `proposta_id`, `ambito`, `referente_amministrativo`, `dec_*`, `importo_base/opzioni/sicurezza/incentivi`, `oneri_percentuale`, `procedura`, `operatori_invitati`, `provvedimento_tipo`, `finanziamento*`, `incentivi`, `data_stipula`, `durata_giorni`, `cui` | «v11»: migrazione 0098 di AURA (10/12/2026) |
 | rup | `titolo`, `nome_firma`, `createdAt`, `updatedAt` | titolo_rup_2026-10-28, NocoBase |
 
 Le SELECT usano `load_only` sulle colonne presenti, le INSERT si fanno con un `INSERT` esplicito
@@ -92,7 +103,7 @@ assenti), i conteggi con `scrittura.conta`. `superficie_lorda_mq` è nascosta (d
    diversa: il confronto è senza maiuscole).
 
 Tabelle che AURA scrive (`TABELLE_SCRITTE`): ambiti, comuni, sedi, catasto, padiglioni,
-operatori, contratti. Le altre sono in sola lettura.
+operatori, contratti, rup (dall'8/12), cig, cup, contratti_cup (dal 10/12). Le altre sono in sola lettura.
 
 ## Permessi (`deploy/datitec/permessi_nocobase.sql`)
 
@@ -113,7 +124,8 @@ Da lanciare dopo ogni migrazione dell'IT e prima di ogni aggiornamento di AURA.
 | Tabella | Perché |
 |---|---|
 | `visure`, `catasto_visure` | visure e dati di visura che la tabella `catasto` non ha (F/T, classe, rendita, redditi, titolarità), per uuid dell'unità |
-| `contratti_aura` | data di nascita del contratto (decide il codice degli appalti, che dal 29/11 sta nella tabella unica `codici_appalti` di NocoBase e in `contratti.codice_appalti_id`) |
+| ~~`contratti_aura`~~ | tolta dalla 0098 (10/12/2026): la data di nascita è `contratti.data_avvio_procedura` |
+| `proposte_contratto` | proposte di contratto dei RUP (0099, 10/12/2026) |
 | `ordini_lavoro` | NocoBase ha solo `interventi.ordine_di_lavoro` (testo) |
 | `fasi` | cartelle di fase v04, 39 (NocoBase ha solo `modelli.fase_cartella`, testo) |
 | `mef_immobili` | righe del censimento MEF, confrontate con sedi e catasto |

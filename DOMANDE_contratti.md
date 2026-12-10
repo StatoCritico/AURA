@@ -70,3 +70,49 @@ tabella `contratti` di NocoBase (progettazione/aura_nocobase.md). Domande nuove:
 6. **Ordini di lavoro**: NocoBase ha solo `interventi.ordine_di_lavoro` (testo); gli ordini di
    lavoro di AURA restano nel database di AURA, collegati al contratto per id e uuid. Servono
    ancora, o bastano gli interventi di Bitrix24?
+
+
+## 10/12/2026 – proposte dei RUP
+
+Contratto comune `SPEC_proposte_contratti.md` del coordinatore, con le decisioni dell'utente del 10/12 (ore 23:41
+e 23:57). Ipotesi fatte nel codice (si cambiano in un punto solo):
+
+1. **Campi obbligatori per «Crea»** (`OBBLIGATORI` in `common/contratti/proposte.py`): categoria, oggetto del RUP
+   (almeno 20 caratteri), oggetto esteso, esigenza, importo stimato > 0, procedura, finanziamento, ambito, DEC;
+   accordo quadro se la procedura è «contratto applicativo»; almeno un CUP valido se il finanziamento è PNRR, PNC,
+   Stato/Regione, POR FESR, art. 20 o misto; e-mail del DEC valida se scritta; oggetto compatto ≤ 25 caratteri di
+   sole lettere e cifre. Le utenze (U) non nascono dalle proposte (il codice si scrive a mano). Vanno bene?
+2. **Elenchi chiusi** (procedure, finanziamenti, ambiti) e le loro etichette: da confermare, in particolare le
+   etichette «Art. 20 L. 67/1988» e «SSD – Servizi sanitari di supporto e direzione» (sigla da spiegare).
+3. **Accordi quadro solo L o S** (decisione del 10/12): il controllo è in AURA (proposte e `POST /contratti`). La
+   definizione esatta di `trg_contratti_codice_ins` **non è nel repository**, quindi la 0098 non lo ricrea: il file
+   di aggiornamento dell'11/12 fa stampare il trigger (`SHOW CREATE TRIGGER`) per correggerlo dopo averlo visto.
+   Finché non è corretto, un accordo quadro di categoria S potrebbe essere rifiutato dal database.
+4. **Data di nascita del contratto creato** = giorno in cui il RUP ha premuto «Crea» (`inviata_il`), scritta in
+   `data_avvio_procedura`: decide il codice degli appalti. In alternativa il giorno della creazione del contratto.
+5. **RUP non nella tabella `rup`**: il contratto nasce senza `rup_email` e con un avviso (il trigger rifiuterebbe
+   l'e-mail). Meglio bloccare la creazione finché il RUP non è registrato?
+6. **Importi**: l'importo stimato del RUP va in `importo_base`; `importo` resta l'aggiudicato (vuoto alla nascita).
+7. **Stato del contratto creato** = `istruttoria` (scritto alla nascita; poi lo decide Bitrix24 come sempre).
+8. **DEC o DL**: nel modulo DEC si scrive «Direttore dei lavori (DL)» per la categoria L, «DEC» per le altre.
+9. **Testi dei moduli RUP e DEC**: bozza (`common/contratti/moduli_avvio.py`, scritta «BOZZA – testo da
+   validare»): accettazione dell'incarico (art. 15 D.Lgs. 36/2023 per il RUP), assenza di conflitto di interessi
+   (art. 16 D.Lgs. 36/2023, artt. 46-47 D.P.R. 445/2000, art. 7 D.P.R. 62/2013). Il luogo resta da compilare. Il
+   codice fiscale del RUP va in chiaro nel documento (cartella del contratto sul server): va bene?
+10. **Registrazione dei moduli** in `cartelle`/`documenti`: non fatta (quelle tabelle le scrive il servizio dei
+    file, con impronte e stati suoi): i moduli sono solo su disco e nell'elenco `documenti` della proposta.
+11. **E-mail**: agli utenti attivi del gruppo Amministrativi con e-mail (non a chi invia); al RUP quando la proposta
+    è respinta o il contratto creato; all'assegnatario se è un collega. Non c'è una «copia all'indirizzo
+    dell'applicazione»: dove si configura, se serve?
+12. **Sigla dell'operatore** (decisione del 10/12): `users.sigla_contratti` (2-4 lettere, unica), assegnata
+    dall'amministratore con `PUT /api/v1/contratti/sigle/<user_id>` (la pagina Utenti di atti-pa non è stata
+    toccata). Chi crea il contratto può assegnarlo a sé o a un collega del gruppo Amministrativi; senza sigla
+    dell'assegnatario: errore. Le sigle di oggi (DV, AS, BB… in `contratti.sigla_operatore`) vanno assegnate a mano
+    agli utenti.
+13. **CIG con il controllo che non torna**: rifiutati (con le correzioni possibili); `forza: true` li salva con
+    una nota (per i casi che l'algoritmo non conosce). Lasciare la possibilità?
+14. **CIG usati da più contratti** (errore nei dati): la 0098 li elenca e mette la riga `cig` sul contratto con
+    l'id più basso; gli altri contratti conservano il testo in `contratti.cig`. Da correggere a mano.
+15. **Cambio del CIG principale**: il principale precedente resta nel contratto con il tipo vuoto (da indicare).
+16. **Installazione nuova** (senza le tabelle dei dati): la 0098 crea `cig`, `cup` e `contratti_cup` senza la
+    chiave esterna verso `contratti`; rieseguendola dopo la fusione si aggiungono.

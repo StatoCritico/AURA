@@ -234,8 +234,7 @@ async def assicura_gruppi(sessione: AsyncSession, ente_id: str) -> dict[str, Gru
     }
     mancanti = [
         GruppoVoce(gruppo_id=g.id, voce=voce,
-                   permesso=permesso_bloccato(g.codice)
-                   or (None if voce in PREDEFINITI_SCHEDE else righe.get((g.id, voce_precedente(voce))))
+                   permesso=permesso_bloccato(g.codice) or righe.get((g.id, voce_precedente(voce)))
                    or permesso_iniziale(g.codice, voce))
         for g in gruppi.values()
         for voce in FOGLIE
