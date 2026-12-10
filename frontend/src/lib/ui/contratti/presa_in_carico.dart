@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
@@ -9,10 +8,18 @@ import 'proposte.dart';
 /// Campi che l'ufficio amministrativo valida o corregge nella presa in carico.
 const campiAmministrativo = {'oggetto_esteso', 'oggetto_compatto', 'note_amministrativo'};
 
-final _formatoSigla = RegExp(r'^[A-Z]{2,4}$');
+/// Etichetta di un assegnatario nel menu «Assegna a»: nome e sigla (o «senza sigla»).
+String etichettaAssegnatario(Map<String, dynamic> a) {
+  final nome = a['nome_completo'] ?? a['nome'] ?? a['email'] ?? a['username'] ?? a['id'];
+  final sigla = a['sigla_contratti'] ?? a['sigla'];
+  return sigla == null || '$sigla'.isEmpty ? '$nome (senza sigla)' : '$nome · $sigla';
+}
 
-/// La sigla dell'operatore va bene (2-4 lettere maiuscole, fissa dalla nascita del contratto).
-bool siglaValida(String sigla) => _formatoSigla.hasMatch(sigla.trim());
+/// La sigla dell'assegnatario (va nel codice e nella cartella del contratto); null se non l'ha.
+String? siglaAssegnatario(Map<String, dynamic> a) {
+  final sigla = a['sigla_contratti'] ?? a['sigla'];
+  return sigla == null || '$sigla'.isEmpty ? null : '$sigla';
+}
 
 /// Scheda «Presa in carico» di Contratti, per l'ufficio amministrativo: le proposte dei RUP per
 /// stato (inviate, prese in carico, create, respinte). Della proposta scelta si vedono tutti i
@@ -39,14 +46,11 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
   Map<String, String> _errori = const {};
   bool _lavoro = false;
   final _editor = GlobalKey<EditorPropostaState>();
-  final _sigla = TextEditingController();
-  String? _erroreSigla;
+  /// Gli utenti del gruppo Amministrativi con la loro sigla («Assegna a»), letti alla prima apertura.
+  Future<List<Map<String, dynamic>>>? _assegnatari;
 
-  @override
-  void dispose() {
-    _sigla.dispose();
-    super.dispose();
-  }
+  /// L'assegnatario scelto (predefinito: chi è collegato).
+  Object? _assegnatario;
 
   void _ricaricaElenco() => setState(() {
         _elenco = _api.presaInCarico(stato: _stato)..ignore();
@@ -61,9 +65,7 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
   void _mostra(Map<String, dynamic> p) {
     _proposta = p;
     _errori = const {};
-    _erroreSigla = null;
-    final sigla = p['sigla_operatore'] ?? p['sigla_predefinita'];
-    _sigla.text = sigla == null ? '' : '$sigla';
+    _assegnatario = p['assegnatario_id'] ?? utenteDi(context)?.id;
   }
 
   Future<void> _apri(String id) => _esegui(() async {
@@ -121,24 +123,30 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
     });
   }
 
-  Future<void> _creaContratto() async {
-    final sigla = _sigla.text.trim().toUpperCase();
-    if (!siglaValida(sigla)) {
-      setState(() => _erroreSigla = 'Da 2 a 4 lettere maiuscole, per esempio AB');
+  Future<void> _creaContratto(List<Map<String, dynamic>> assegnatari) async {
+    final scelto = assegnatari.where((a) => a['id'] == _assegnatario).firstOrNull;
+    if (scelto == null) {
+      mostraErrore(context, 'Scegli a chi assegnare il contratto');
+      return;
+    }
+    final sigla = siglaAssegnatario(scelto);
+    if (sigla == null) {
+      mostraErrore(context, '${etichettaAssegnatario(scelto)}: manca la sigla per i contratti (la imposta l\'amministratore)');
       return;
     }
     final p = _proposta!;
     final ok = await conferma(
       context,
       'Creare il contratto?',
-      'Si crea il contratto «${p['oggetto_compatto'] ?? p['oggetto_esteso'] ?? ''}» con la sigla $sigla (fissa dalla '
-          'nascita): il codice lo assegna l\'archivio. Si crea anche la cartella sul server con i moduli RUP e DEC '
-          '(testi da validare) e il RUP riceve un avviso per e-mail.',
+      'Si crea il contratto «${p['oggetto_compatto'] ?? p['oggetto_esteso'] ?? ''}» assegnato a '
+          '${etichettaAssegnatario(scelto)}: la sigla $sigla va nel codice e nella cartella (fissa dalla nascita), il '
+          'codice lo assegna l\'archivio. Si crea anche la cartella sul server con i moduli RUP e DEC (testi da '
+          'validare); il RUP e l\'assegnatario ricevono un avviso per e-mail.',
     );
     if (!ok) return;
     await _esegui(() async {
       await _salvaOggetti(messaggio: false);
-      final esito = await _api.creaContrattoDaProposta('${p['id']}', sigla);
+      final esito = await _api.creaContrattoDaProposta('${p['id']}', scelto['id'] as Object);
       if (!mounted) return;
       final contratto = (esito['contratto'] as Map?)?.cast<String, dynamic>();
       _aggiorna({
@@ -221,6 +229,42 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
         ]),
       );
 
+  /// Menu «Assegna a»: gli Amministrativi con la sigla accanto al nome (predefinito: me).
+  Widget _assegnaA() {
+    _assegnatari ??= _api.assegnatari()..ignore();
+    return TestoGuida(
+      titolo: 'Assegna a',
+      testo: 'Chi segue il contratto (predefinito: tu). La sua sigla entra nel codice e nella cartella e non cambia '
+          'più; diventa il referente amministrativo e riceve un avviso per e-mail. La sigla la imposta '
+          'l\'amministratore nel profilo dell\'utente.',
+      child: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _assegnatari,
+        builder: (context, snap) {
+          final voci = snap.data ?? const <Map<String, dynamic>>[];
+          final presente = voci.any((a) => a['id'] == _assegnatario);
+          return SizedBox(
+            width: 300,
+            child: DropdownButtonFormField<Object?>(
+              key: ValueKey('assegna-a-${voci.length}'),
+              initialValue: presente ? _assegnatario : null,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: 'Assegna a',
+                isDense: true,
+                errorText: snap.hasError ? 'Elenco non letto: ${snap.error}' : null,
+              ),
+              items: [
+                for (final a in voci)
+                  DropdownMenuItem<Object?>(value: a['id'], child: Text(etichettaAssegnatario(a), overflow: TextOverflow.ellipsis)),
+              ],
+              onChanged: widget.solaLettura ? null : (v) => setState(() => _assegnatario = v),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _intestazione(ThemeData tema, Map<String, dynamic> p) {
     final stato = _statoProposta;
     final ro = widget.solaLettura;
@@ -277,28 +321,7 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
               ),
             ),
             if (stato == 'presa_in_carico') ...[
-              SizedBox(
-                width: 170,
-                child: TextField(
-                  key: const ValueKey('sigla-operatore'),
-                  controller: _sigla,
-                  maxLength: 4,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp('[A-Za-z]')),
-                    TextInputFormatter.withFunction((_, n) => n.copyWith(text: n.text.toUpperCase())),
-                  ],
-                  decoration: InputDecoration(
-                    labelText: 'Sigla operatore',
-                    hintText: 'Es. AB',
-                    errorText: _erroreSigla,
-                    isDense: true,
-                    counterText: '',
-                  ),
-                  onChanged: (_) {
-                    if (_erroreSigla != null) setState(() => _erroreSigla = null);
-                  },
-                ),
-              ),
+              _assegnaA(),
               TestoGuida(
                 titolo: 'Crea contratto',
                 testo: 'Crea il contratto (codice assegnato dall\'archivio, fase istruttoria), la cartella sul server '
@@ -307,7 +330,7 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
                 child: AzioneModifica(
                   consultazione: ro,
                   child: FilledButton.icon(
-                    onPressed: _lavoro ? null : _creaContratto,
+                    onPressed: _lavoro ? null : () async => _creaContratto(await _assegnatari ?? const []),
                     icon: const Icon(Icons.create_new_folder_outlined),
                     label: const Text('Crea contratto'),
                   ),

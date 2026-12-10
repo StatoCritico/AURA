@@ -17,9 +17,12 @@ void main() {
   final riferimenti = {
     'tipi': [
       {'id': 3, 'sigla': 'AD', 'denominazione': 'Affidamento diretto', 'macro': 'affidamento'},
+      {'id': 1, 'sigla': 'AQ', 'denominazione': 'Accordo quadro', 'macro': 'accordo_quadro'},
     ],
     'categorie': [
+      {'id': 'F', 'codice': 'F', 'nome': 'Forniture'},
       {'id': 'L', 'codice': 'L', 'nome': 'Lavori'},
+      {'id': 'S', 'codice': 'S', 'nome': 'Servizi'},
     ],
     'procedure': ['affidamento_diretto', 'negoziata', 'contratto_applicativo'],
     'finanziamenti': ['aziendale', 'pnrr'],
@@ -34,6 +37,7 @@ void main() {
         'oggetto_compatto': 'CaldaiaProva',
         'motivazione': null,
         'importo_stimato': 12500,
+        'cup': ['J12B12345678901'],
         'updated_at': '2026-12-10T10:00:00',
         'motivo_respinta': stato == 'respinta' ? 'Manca il DEC' : null,
         'errori': <String, String>{},
@@ -123,6 +127,32 @@ void main() {
     expect(tester.widget<TextField>(find.byKey(const ValueKey('campo-oggetto_rup'))).readOnly, isTrue);
   });
 
+  testWidgets('CUP a più valori e categorie L o S per gli accordi quadro', (tester) async {
+    await monta(tester, const ProposteRupPage(), stato: 'bozza');
+    await tester.tap(find.byKey(const ValueKey('proposta-p1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('cup-J12B12345678901')), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('campo-cup')), 'h34c98765432109');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('cup-H34C98765432109')), findsOneWidget);
+    // un clic sul secondo lo fa principale (primo dell'elenco)
+    await tester.tap(find.byKey(const ValueKey('cup-H34C98765432109')));
+    await tester.pumpAndSettle();
+    final stato = tester.state<EditorPropostaState>(find.byType(EditorProposta));
+    expect(stato.valori()['cup'], ['H34C98765432109', 'J12B12345678901']);
+    // tipo accordo quadro: nel menu della categoria restano L e S
+    await tester.tap(find.byKey(const ValueKey('campo-tipo_contratto_id-p1-bozza-true')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AQ – Accordo quadro').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('campo-categoria-p1-bozza-true')));
+    await tester.pumpAndSettle();
+    expect(find.text('L – Lavori'), findsWidgets);
+    expect(find.text('S – Servizi'), findsWidgets);
+    expect(find.text('F – Forniture'), findsNothing);
+  });
+
   testWidgets('modulo respinto: motivo in evidenza e di nuovo modificabile', (tester) async {
     await monta(tester, const ProposteRupPage(), stato: 'respinta');
     await tester.tap(find.byKey(const ValueKey('proposta-p1')));
@@ -149,7 +179,7 @@ void main() {
     expect(chiamate.any((c) => c.endsWith('/respingi')), isFalse);
   });
 
-  test('aiuti: oggetto compatto, numeri, CUP, sigla, errori del 422', () {
+  test('aiuti: oggetto compatto, numeri, CUP, assegnatari, errori del 422', () {
     expect(proponiCompatto('Sostituzione della caldaia di Riccione'), 'SostituzioneCaldaia');
     expect(proponiCompatto('Manutenzione è urgente'), 'ManutenzioneUrgente');
     expect(proponiCompatto('').isEmpty, isTrue);
@@ -161,9 +191,10 @@ void main() {
     expect(testoDaNumero('12500.5'), '12500,50');
     expect(cupValido('J12B12345678901'), isTrue);
     expect(cupValido('J12B1234567890'), isFalse);
-    expect(siglaValida('AB'), isTrue);
-    expect(siglaValida('ABCDE'), isFalse);
-    expect(siglaValida('ab'), isFalse);
+    expect(etichettaAssegnatario({'id': 'u1', 'nome_completo': 'Utente di prova', 'sigla_contratti': 'UP'}),
+        'Utente di prova · UP');
+    expect(siglaAssegnatario({'id': 'u2', 'nome_completo': 'Altro utente'}), isNull);
+    expect(etichettaAssegnatario({'id': 'u2', 'nome_completo': 'Altro utente'}), 'Altro utente (senza sigla)');
     expect(scelteRiferimento(const {}, 'procedure', etichetteProcedure).first, ('affidamento_diretto', 'Affidamento diretto'));
     expect(
       scelteRiferimento(const {

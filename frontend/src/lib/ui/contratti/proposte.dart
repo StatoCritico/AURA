@@ -39,6 +39,9 @@ const etichetteFinanziamenti = {
   'altro': 'Altro',
 };
 
+/// Categorie ammesse per accordi quadro e contratti applicativi (decisione dell'utente del 10/12).
+const categorieAccordoQuadro = {'L', 'S'};
+
 /// Finanziamenti che vogliono il CUP.
 const finanziamentiConCup = {'pnrr', 'pnc', 'stato_regione', 'por_fesr', 'art20', 'misto'};
 
@@ -253,7 +256,7 @@ class EditorProposta extends StatefulWidget {
   /// Campi di testo (anche numeri) del modulo.
   static const campiTesto = [
     'oggetto_rup', 'oggetto_esteso', 'oggetto_compatto', 'motivazione', 'importo_stimato', 'importo_opzioni',
-    'finanziamento_dettaglio', 'cup', 'cui', 'dec_nome', 'dec_email', 'durata_giorni', 'operatore_proposto',
+    'finanziamento_dettaglio', 'cui', 'dec_nome', 'dec_email', 'durata_giorni', 'operatore_proposto',
     'note_rup', 'note_amministrativo',
   ];
 
@@ -275,6 +278,10 @@ class EditorPropostaState extends State<EditorProposta> {
   final _scelte = <String, Object?>{};
   String? _dataAvvio;
   List<Object?> _sedi = const [];
+
+  /// I CUP del modulo (0..n, decisione dell'utente del 10/12): il primo è il principale.
+  List<String> _cup = const [];
+  final _nuovoCup = TextEditingController();
   final _etichetteSedi = <Object?, String>{};
   Future<List<Map<String, dynamic>>>? _accordi;
 
@@ -296,6 +303,11 @@ class EditorPropostaState extends State<EditorProposta> {
       _scelte[c] = p[c];
     }
     _dataAvvio = p['data_avvio_prevista'] as String?;
+    final cup = p['cup'];
+    _cup = [
+      if (cup is List) for (final c in cup) if ('$c'.trim().isNotEmpty) '$c'.trim().toUpperCase(),
+      if (cup is String && cup.trim().isNotEmpty) cup.trim().toUpperCase(),
+    ];
     _sedi = [...(p['sedi'] as List? ?? const [])];
     for (final s in (p['sedi_etichette'] as List? ?? const [])) {
       if (s is Map) _etichetteSedi[s['id']] = '${s['etichetta'] ?? s['nome'] ?? s['id']}';
@@ -316,6 +328,7 @@ class EditorPropostaState extends State<EditorProposta> {
     for (final c in _testi.values) {
       c.dispose();
     }
+    _nuovoCup.dispose();
     super.dispose();
   }
 
@@ -348,7 +361,7 @@ class EditorPropostaState extends State<EditorProposta> {
         v[c] = n == null || n.isNaN ? null : n;
       } else if (c == 'durata_giorni') {
         v[c] = int.tryParse(t);
-      } else if (c == 'cup' || c == 'cui') {
+      } else if (c == 'cui') {
         v[c] = t.isEmpty ? null : t.toUpperCase();
       } else {
         v[c] = t.isEmpty ? null : t;
@@ -359,6 +372,7 @@ class EditorPropostaState extends State<EditorProposta> {
     }
     if (scelti.contains('data_avvio_prevista')) v['data_avvio_prevista'] = _dataAvvio;
     if (scelti.contains('sedi')) v['sedi'] = _sedi;
+    if (scelti.contains('cup')) v['cup'] = _cup;
     return v;
   }
 
@@ -389,7 +403,7 @@ class EditorPropostaState extends State<EditorProposta> {
           decoration: _decorazione(campo, aiuto: aiuto, suggerimento: suggerimento, suffisso: suffisso),
           onChanged: (_) {
             _cambiato(campo);
-            if (campo == 'oggetto_compatto' || campo == 'cup') setState(() {});
+            if (campo == 'oggetto_compatto') setState(() {});
           },
         ),
       );
@@ -414,6 +428,7 @@ class EditorPropostaState extends State<EditorProposta> {
                 _cambiato(campo);
                 if (campo == 'finanziamento') _cambiato('cup');
                 if (campo == 'procedura') _cambiato('padre_id');
+                if (campo == 'procedura' || campo == 'tipo_contratto_id') _cambiato('categoria');
               }
             : null,
       ),
@@ -428,9 +443,21 @@ class EditorPropostaState extends State<EditorProposta> {
         ]),
       );
 
+  /// Accordo quadro o contratto applicativo (dalla procedura o dal tipo): categoria solo L o S.
+  bool get _famigliaAccordo {
+    if (_scelte['procedura'] == 'contratto_applicativo' || _scelte['procedura'] == 'accordo_quadro') return true;
+    for (final t in (widget.riferimenti['tipi'] as List? ?? const []).cast<Map<String, dynamic>>()) {
+      if (t['id'] == _scelte['tipo_contratto_id']) {
+        return t['macro'] == 'accordo_quadro' || t['macro'] == 'contratto_applicativo';
+      }
+    }
+    return false;
+  }
+
   List<(Object?, String)> get _categorie => [
         for (final c in (widget.riferimenti['categorie'] as List? ?? const []).cast<Map<String, dynamic>>())
-          (c['codice'] as Object?, '${c['codice']} – ${c['nome']}'),
+          if (!_famigliaAccordo || categorieAccordoQuadro.contains(c['codice']))
+            (c['codice'] as Object?, '${c['codice']} – ${c['nome']}'),
       ];
 
   List<(Object?, String)> get _tipi => [
@@ -497,6 +524,82 @@ class EditorPropostaState extends State<EditorProposta> {
     );
   }
 
+  void _aggiungiCup() {
+    final c = _nuovoCup.text.trim().toUpperCase();
+    if (!cupValido(c) || _cup.contains(c)) return;
+    setState(() {
+      _cup = [..._cup, c];
+      _nuovoCup.clear();
+    });
+    _cambiato('cup');
+  }
+
+  /// CUP a più valori (chip): il primo è il principale; un clic su un altro lo fa principale.
+  Widget _campoCup(bool obbligatorio) {
+    final nuovo = _nuovoCup.text.trim().toUpperCase();
+    return SizedBox(
+      width: 660,
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: 'CUP (il primo è il principale)',
+          helperText: obbligatorio ? 'Almeno uno: obbligatorio con questo finanziamento' : 'Se c\'è',
+          errorText: widget.errori['cup'],
+          errorMaxLines: 3,
+          isDense: true,
+          border: const OutlineInputBorder(),
+        ),
+        child: Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          if (_cup.isEmpty && !_m('cup')) const Text('Nessun CUP'),
+          for (final (i, c) in _cup.indexed)
+            InputChip(
+              key: ValueKey('cup-$c'),
+              avatar: Icon(i == 0 ? Icons.star : Icons.star_outline, size: 18),
+              label: Text(c),
+              tooltip: i == 0 ? 'CUP principale' : (_m('cup') ? 'Clic: diventa il principale' : null),
+              onPressed: _m('cup') && i > 0
+                  ? () {
+                      setState(() => _cup = [c, ..._cup.where((x) => x != c)]);
+                      _cambiato('cup');
+                    }
+                  : null,
+              onDeleted: _m('cup')
+                  ? () {
+                      setState(() => _cup = [..._cup]..remove(c));
+                      _cambiato('cup');
+                    }
+                  : null,
+            ),
+          if (_m('cup'))
+            SizedBox(
+              width: 230,
+              child: TextField(
+                key: const ValueKey('campo-cup'),
+                controller: _nuovoCup,
+                maxLength: 15,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')),
+                  TextInputFormatter.withFunction((_, n) => n.copyWith(text: n.text.toUpperCase())),
+                ],
+                decoration: InputDecoration(
+                  hintText: 'Aggiungi un CUP',
+                  isDense: true,
+                  counterText: '',
+                  errorText: nuovo.isNotEmpty && nuovo.length == 15 && !cupValido(nuovo) ? 'Forma non valida' : null,
+                  suffixIcon: IconButton(
+                    tooltip: 'Aggiungi il CUP',
+                    icon: const Icon(Icons.add),
+                    onPressed: cupValido(nuovo) ? _aggiungiCup : null,
+                  ),
+                ),
+                onChanged: (_) => setState(() {}),
+                onSubmitted: (_) => _aggiungiCup(),
+              ),
+            ),
+        ]),
+      ),
+    );
+  }
+
   Widget _campoData() => SizedBox(
         width: 220,
         child: InkWell(
@@ -529,7 +632,6 @@ class EditorPropostaState extends State<EditorProposta> {
   Widget build(BuildContext context) {
     final rif = widget.riferimenti;
     final finanziamento = '${_scelte['finanziamento'] ?? ''}';
-    final cupTesto = _testi['cup']!.text.trim();
     final compatto = _testi['oggetto_compatto']!;
     final applicativo = _scelte['procedura'] == 'contratto_applicativo';
     final noteAmm = widget.noteAmministrativo || '${widget.proposta['note_amministrativo'] ?? ''}'.isNotEmpty;
@@ -566,7 +668,8 @@ class EditorPropostaState extends State<EditorProposta> {
         _testo('motivazione', larghezza: 660, righe: 4, aiuto: 'Perché serve il contratto e che cosa succede se non si fa.'),
       ]),
       _sezione('Classificazione', [
-        _scelta('categoria', _categorie, larghezza: 260),
+        _scelta('categoria', _categorie, larghezza: 260,
+            aiuto: _famigliaAccordo ? 'Accordi quadro e contratti applicativi: solo L (lavori) o S (servizi)' : null),
         _scelta('tipo_contratto_id', _tipi, larghezza: 300),
         _scelta('procedura', scelteRiferimento(rif, 'procedure', etichetteProcedure), larghezza: 340),
         if (applicativo || _scelte['padre_id'] != null) _accordoQuadro(),
@@ -585,11 +688,7 @@ class EditorPropostaState extends State<EditorProposta> {
       _sezione('Finanziamento', [
         _scelta('finanziamento', scelteRiferimento(rif, 'finanziamenti', etichetteFinanziamenti), larghezza: 260),
         _testo('finanziamento_dettaglio', larghezza: 380, aiuto: 'Per esempio la misura del PNRR o il conto'),
-        _testo('cup', larghezza: 220, massimo: 15,
-            formati: [FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]'))],
-            aiuto: cupTesto.isNotEmpty && !cupValido(cupTesto)
-                ? 'Forma non valida: una lettera, due cifre, una lettera e undici cifre'
-                : (finanziamentiConCup.contains(finanziamento) ? 'Obbligatorio con questo finanziamento' : 'Se c\'è')),
+        _campoCup(finanziamentiConCup.contains(finanziamento)),
         _testo('cui', larghezza: 260, aiuto: 'Codice della programmazione, se c\'è'),
       ]),
       _sezione('Luogo', [
