@@ -13,26 +13,26 @@ import 'contratti_api.dart';
 /// RUP e DEC. Qui: gli elenchi chiusi, le etichette dei campi, l'[EditorProposta] (usato anche
 /// dalla presa in carico) e la scheda «Proposte RUP» ([ProposteRupPage]).
 
-// --- Elenchi chiusi (common/contratti/proposte.py; li manda anche GET /riferimenti) ---
+// --- Elenchi chiusi (stesse etichette di common/contratti/proposte.py; se GET /riferimenti li manda, valgono quelli) ---
 
 const etichetteProcedure = {
   'affidamento_diretto': 'Affidamento diretto',
   'negoziata': 'Procedura negoziata',
   'aperta': 'Procedura aperta',
-  'adesione_convenzione': 'Adesione a una convenzione',
-  'adesione_accordo_quadro': 'Adesione a un accordo quadro',
-  'contratto_applicativo': 'Contratto applicativo di un accordo quadro',
+  'adesione_convenzione': 'Adesione a convenzione',
+  'adesione_accordo_quadro': 'Adesione ad accordo quadro',
+  'contratto_applicativo': 'Contratto applicativo (di un accordo quadro)',
   'incarico_occasionale': 'Incarico occasionale',
   'altro': 'Altro',
 };
 
 const etichetteFinanziamenti = {
-  'aziendale': 'Fondi aziendali',
+  'aziendale': 'Bilancio aziendale',
   'pnrr': 'PNRR',
-  'pnc': 'PNC (piano complementare)',
+  'pnc': 'PNC (Piano nazionale complementare)',
   'stato_regione': 'Stato o Regione',
   'por_fesr': 'POR FESR',
-  'art20': 'Art. 20 L. 67/1988',
+  'art20': 'Art. 20 L. 67/1988 (edilizia sanitaria)',
   'donazione': 'Donazione',
   'mutuo': 'Mutuo',
   'misto': 'Misto',
@@ -49,8 +49,8 @@ const etichetteAmbiti = {
   'RA': 'RA – Ravenna',
   'FC': 'FC – Forlì-Cesena',
   'RN': 'RN – Rimini',
-  'RA FC RN': 'Più ambiti (RA FC RN)',
-  'SSD': 'SSD',
+  'RA FC RN': 'Più ambiti (Ravenna, Forlì-Cesena, Rimini)',
+  'SSD': 'SSD – Servizi sanitari di supporto e direzione',
 };
 
 const etichetteStatiProposta = {
