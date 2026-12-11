@@ -117,6 +117,7 @@ class McpApi(unittest.TestCase):
 
         asyncio.run(dati())
         settings = Settings(
+            secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
             _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=2,
             rabbitmq_url="amqp://nessuno:nessuno@127.0.0.1:1/", chiave_cifratura="chiave-di-prova-dei-segreti",

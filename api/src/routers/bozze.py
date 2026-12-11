@@ -44,6 +44,8 @@ from routers.atti import (
     contratto_nocobase,
     destinazione,
 )
+from routers.versioni import documento_cancellato, registra_documento  # R2: cronologia delle versioni
+from common.versioni import impronta  # R2
 from web import ErroreApi, allegato, corpo, nessun_contenuto, parametri
 
 from auth.gruppi import con_voce, controlla_voce  # «Mostra» = sola consultazione
@@ -420,6 +422,7 @@ async def elimina(bozza_id: str):
     sessione = db()
     bozza = await _bozza_propria(sessione, bozza_id, elimina=True)
     await sessione.delete(bozza)
+    await documento_cancellato(sessione, "bozza", bozza_id)  # R2: le versioni restano, «cancellate»
     audit(sessione, utente(), "bozza", bozza_id, "ELIMINATA")
     await sessione.commit()
     return nessun_contenuto()
@@ -511,13 +514,19 @@ async def documento(bozza_id: str):
     contenuto = await _documento(sessione, bozza, q.formato, q.omissis)
     estensione = q.formato if q.formato in ("odt", "docx") else "pdf"
     nome = f"atto{'-omissis' if q.omissis else ''}.{estensione}"
+    # R2: versione nuova solo se il contenuto (testo dell'ODT composto) è cambiato; con omissis mai
+    # (è un derivato da pubblicare): l'impronta dei byte consegnati resta nel registro attività
+    if not q.omissis:
+        sorgente = contenuto if q.formato == "odt" else await _documento(sessione, bozza, "odt", False)
+        await registra_documento(sessione, "bozza", bozza.id, contenuto, nome, formato=q.formato,
+                                 nota=f"scaricamento {q.formato.upper()}", sorgente=sorgente)  # fmt: skip
     audit(
         sessione,
         utente(),
         "bozza",
         bozza.id,
         "DOCUMENTO",
-        {"formato": q.formato, "omissis": q.omissis},
+        {"formato": q.formato, "omissis": q.omissis, "sha256": impronta(contenuto)},  # R2
     )
     await sessione.commit()
     return allegato(contenuto, MIME[q.formato], nome)
@@ -544,6 +553,10 @@ async def archivia(bozza_id: str):
     except OSError as e:
         raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, f"Salvataggio nella cartella non riuscito: {e.strerror or e}") from e
     bozza.ultimo_file = str(file)
+    # R2: il primo salvataggio è la versione 1, poi una versione nuova solo se il contenuto cambia
+    sorgente = contenuto if dati.formato == "odt" else await _documento(sessione, bozza, "odt", False)
+    await registra_documento(sessione, "bozza", bozza.id, contenuto, file.name, percorso=str(file),
+                             formato=dati.formato, sorgente=sorgente)  # fmt: skip
     audit(sessione, utente(), "bozza", bozza.id, "ARCHIVIATA", {"file": str(file), "formato": dati.formato})
     await sessione.commit()
     return {"file": str(file), "nome": file.name, "cartella": str(cartella)}

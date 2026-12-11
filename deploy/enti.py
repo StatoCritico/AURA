@@ -12,11 +12,18 @@ Uso, dalla radice del repository o nel container dell'API (python enti.py ...); 
     python deploy/enti.py disattiva CODICE              # non si raggiunge più, i dati restano
     python deploy/enti.py attiva CODICE
     python deploy/enti.py reimposta CODICE              # admin con la password iniziale
+    python deploy/enti.py azzera-secondo-fattore CODICE [UTENTE]   # (AURA) predefinito: admin
 
 Ogni ente nasce con l'utente locale admin, con la password iniziale (PASSWORD_INIZIALE) da
 cambiare al primo accesso; poi l'admin configura l'ente dall'app (Active Directory, utenti,
 dati dell'ente, modelli). "reimposta" serve se la password dell'admin è dimenticata: lo
 riporta alla password iniziale, lo riattiva e riabilita l'accesso con utenti locali.
+
+AURA: gli amministratori entrano con il secondo fattore (app di autenticazione, codici a 6
+cifre). Se l'unico amministratore perde il telefono e anche i codici di recupero,
+"azzera-secondo-fattore" cancella il suo secondo fattore e chiude le sue sessioni: al prossimo
+accesso (con la sua password, o di dominio o Keycloak) lo attiva di nuovo con un codice QR. Se
+c'è un altro amministratore, basta Amministrazione → Utenti → «Azzera secondo fattore».
 """
 
 from __future__ import annotations
@@ -41,7 +48,9 @@ from common.models import (  # noqa: E402
     EnteDominio,
     Modulo,
     OrigineUtente,
+    AuditLog,
     Ruolo,
+    SecondoFattore,
     User,
 )
 
@@ -224,6 +233,26 @@ async def reimposta(db, args) -> str:
     )
 
 
+async def azzera_secondo_fattore(db, args) -> str:
+    """AURA S1: cancella il secondo fattore dell'utente (telefono perso) e ne chiude le sessioni."""
+    ente = await _ente(db, args.codice)
+    username = args.utente.strip()
+    user = await db.scalar(select(User).where(User.ente_id == ente.id, User.username == username))
+    if user is None:
+        raise LookupError(f"Utente {username} inesistente nell'ente {ente.codice}")
+    riga = await db.get(SecondoFattore, user.id)
+    if riga is None:
+        return f"{username} dell'ente {ente.codice} non ha un secondo fattore: niente da azzerare"
+    await db.delete(riga)
+    user.token_version = (user.token_version or 0) + 1  # chiude le sessioni aperte
+    db.add(AuditLog(ente_id=ente.id, entita="utente", entita_id=user.id, azione="SECONDO_FATTORE_AZZERATO",
+                    dettaglio={"username": username, "da": "enti.py"}))  # fmt: skip
+    return (
+        f"Secondo fattore di {username} (ente {ente.codice}) azzerato: al prossimo accesso lo attiverà di nuovo "
+        "con l'app di autenticazione"
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__.splitlines()[0], formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -253,8 +282,11 @@ def main() -> int:
         ("reimposta", "riporta admin alla password iniziale"),
     ):
         comandi.add_parser(nome, help=aiuto).add_argument("codice")
+    c = comandi.add_parser("azzera-secondo-fattore", help="AURA: cancella il secondo fattore di un utente")
+    c.add_argument("codice")
+    c.add_argument("utente", nargs="?", default=UTENTE_ADMIN, help=f"nome utente (predefinito: {UTENTE_ADMIN})")
     args = parser.parse_args()
-    funzione = globals()[args.comando]
+    funzione = globals()[args.comando.replace("-", "_")]
     try:
         print(asyncio.run(_con_database(lambda db: funzione(db, args))))
         return 0

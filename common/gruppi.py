@@ -94,6 +94,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("amministrazione.posta", "Posta in uscita", "amministrazione"),
     ("amministrazione.stato_servizi", "Stato dei servizi", "amministrazione"),
     ("amministrazione.riservatezza", "Riservatezza", "amministrazione"),
+    ("amministrazione.registro_ia", "Registro IA", "amministrazione"),  # S2: solo l'amministratore (API)
     ("amministrazione.dati_atti", "Dati per gli atti", "amministrazione"),
     ("amministrazione.pacchetti", "Pacchetti", "amministrazione"),
 )

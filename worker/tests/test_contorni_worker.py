@@ -11,7 +11,7 @@ import os
 import sys
 import tempfile
 import unittest
-from datetime import datetime
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -59,15 +59,17 @@ class ContorniWorker(unittest.TestCase):
             lavori = LavoriContorni(fabbrica, SimpleNamespace(archivio_dir=cartella.name), fabbrica)
             with mock.patch.dict(os.environ, {"PATRIMONIO_CONTORNI_NOTTE": "01:30-05:30", "PATRIMONIO_CONTORNI_PAUSA": "0"}), \
                     mock.patch("httpx.AsyncClient.get", wfs):
-                self.assertFalse(lavori.controlla(datetime(2026, 12, 17, 13, 0)))  # di giorno no
-                self.assertTrue(lavori.controlla(datetime(2026, 12, 18, 2, 0)))
-                self.assertFalse(lavori.controlla(datetime(2026, 12, 18, 2, 1)))  # già in corso o fatto
+                # notti nel futuro: il giro confronta la fine della finestra con l'orologio vero
+                g = datetime.combine(date.today() + timedelta(days=30), time())
+                self.assertFalse(lavori.controlla(g - timedelta(hours=11)))  # di giorno no
+                self.assertTrue(lavori.controlla(g + timedelta(hours=2)))
+                self.assertFalse(lavori.controlla(g + timedelta(hours=2, minutes=1)))  # già in corso o fatto
                 await lavori._task
-                self.assertFalse(lavori.controlla(datetime(2026, 12, 18, 3, 0)))  # una volta per notte
+                self.assertFalse(lavori.controlla(g + timedelta(hours=3)))  # una volta per notte
                 fatte = len(chieste)
                 self.assertGreater(fatte, 0)
                 # notte dopo: i file sono freschi, nessuna richiesta
-                self.assertTrue(lavori.controlla(datetime(2026, 12, 19, 2, 0)))
+                self.assertTrue(lavori.controlla(g + timedelta(days=1, hours=2)))
                 await lavori._task
                 self.assertEqual(len(chieste), fatte)
             await motore.dispose()

@@ -170,6 +170,10 @@ class Settings(BaseSettings):
     keycloak_ca_file: str | None = None
     keycloak_timeout: float = 10.0
     login_finestra_minuti: int = 15
+    # AURA S1: secondo fattore TOTP obbligatorio per gli amministratori (ruolo ADMIN). Solo per
+    # emergenza o sviluppo si spegne con SECONDO_FATTORE_AMMINISTRATORI=false (avviso nel log
+    # all'avvio): gli amministratori entrano di nuovo con la sola password.
+    secondo_fattore_amministratori: bool = True
 
     # Nessun segreto predefinito: l'API non parte senza JWT_SECRET
     jwt_secret: str = ""

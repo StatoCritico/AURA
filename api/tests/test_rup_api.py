@@ -84,7 +84,7 @@ class RupApi(_Base):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.app.state.settings = cls.app.state.settings.model_copy(update={"chiave_cifratura": "chiave-di-prova-rup"})
+        cls.app.state.settings = cls.app.state.settings.model_copy(update={"chiave_cifratura": "chiave-di-prova-rup", "secondo_fattore_amministratori": False})
         cls.app.state.authenticator = AdFinto
         asyncio.run(cls._prepara())
 

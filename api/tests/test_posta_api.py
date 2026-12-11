@@ -73,6 +73,7 @@ class PostaApi(unittest.TestCase):
         asyncio.run(dati())
         asyncio.run(usa_ovunque(cls.url))  # «Mostra» = sola consultazione: qui «Usa» ovunque
         settings = Settings(
+            secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
             _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False,
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, chiave_cifratura=SEGRETO,
         )  # fmt: skip

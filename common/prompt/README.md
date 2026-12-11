@@ -21,7 +21,7 @@ senza toccare il codice: le modifiche valgono al riavvio di API e worker.
 | `dati_personali_sistema.md` | prompt di sistema del rilevamento dei dati personali (omissis) | — |
 | `dati_personali_utente.md` | messaggio con il testo (o una sua parte) in cui cercare i dati | `parte`, `testo_atto` |
 | `assistente_sistema.md` | prompt di sistema della chat dell'assistente | — |
-| `assistente_documenti.md` | messaggio di una domanda sui documenti caricati: passaggi trovati dal RAG, domanda e regole di risposta (citazioni) | `passaggi`, `domanda` |
+| `assistente_documenti.md` | messaggio di una domanda sui documenti caricati (passaggi trovati dal RAG) o sull'archivio dei documenti (estratti della ricerca A2, con la copertura): domanda e regole di risposta (citazioni, zero risultati non provano l'assenza) | `passaggi`, `domanda` |
 | `azioni_sistema.md` | prompt di sistema delle azioni dell'assistente sui documenti (Riassumi, Confronta, Estrai) | — |
 | `azione_riassunto_parte.md` | riassunto di un blocco di parti di un documento | `documento`, `parti`, `testo`, `istruzioni` |
 | `azione_riassunto.md` | riassunto finale di un documento dal testo o dai riassunti delle parti | `documento`, `contenuto`, `istruzioni` |

@@ -1,0 +1,124 @@
+# Configurazione di gitleaks per AURA (proposta S5, progettazione/mikeoss_segreti.md).
+#
+# La usano tre controlli: il flusso di GitHub Actions .github/workflows/segreti.yml (tutta la
+# cronologia a ogni push e pull request), l'hook pre-commit di deploy/sviluppo/hooks/ sul PC
+# (solo le modifiche in stage) e la scansione manuale della cronologia.
+#
+# Regole: quelle predefinite di gitleaks (useDefault) più le regole «aura-…» qui sotto per i
+# segreti tipici di AURA. I nomi interni dell'azienda NON stanno in questo file: arrivano da una
+# lista privata (segreto AURA_NOMI_INTERNI di GitHub o file locale) e diventano una
+# configurazione aggiuntiva generata al volo da deploy/sviluppo/hooks/nomi_interni.sh.
+#
+# Eccezioni (allowlist): come in MikeOSS, si ammettono VALORI esatti già verificati come finti
+# (espressioni ancorate ^…$ confrontate con il segreto trovato), non file o cartelle. Un segreto
+# vero aggiunto anche nei file che contengono i valori finti viene quindi segnalato lo stesso,
+# perché il suo valore non può coincidere con uno di quelli ammessi. Ogni voce ha il motivo e il
+# file dove è stata trovata; la scansione copre tutta la cronologia, quindi una voce resta finché
+# il valore esiste in qualche commit pubblicato, anche se il file poi è cambiato.
+# Per aggiungere un'eccezione: progettazione/mikeoss_segreti.md, «Falsi positivi».
+
+title = "AURA – segreti"
+
+[extend]
+useDefault = true
+
+# ---------------------------------------------------------------------------------------------
+# Regole di AURA
+# ---------------------------------------------------------------------------------------------
+
+[[rules]]
+id = "aura-variabile-segreta"
+description = "Valore assegnato a una variabile segreta di AURA (JWT_SECRET, CHIAVE_CIFRATURA, *_API_KEY, *_PASSWORD, *_SECRET…) in .env, YAML, compose o script"
+# Nome in maiuscolo come nelle variabili d'ambiente; valore di almeno 8 caratteri che non
+# cominci con $ < { % . * ( [ (riferimenti come ${JWT_SECRET}, <da definire>, {{ modello }}
+# ed espressioni regolari nei comandi sed dei documenti, come «.*|»).
+regex = '''\b[A-Z0-9_]*(?:PASSWORD|SECRET|SEGRETO|API_KEY|CHIAVE_CIFRATURA|MCP_CHIAVE)["']?[ \t]*[:=][ \t]*["']?([^\s"'#,;$<{%\\.*(\[][^\s"'#,;\\]{7,})'''
+secretGroup = 1
+entropy = 3.0
+keywords = ["password", "secret", "segreto", "api_key", "chiave_cifratura", "mcp_chiave"]
+
+[[rules]]
+id = "aura-url-con-password"
+description = "Password scritta dentro l'indirizzo di un database o di RabbitMQ (DATABASE_URL, NOCOBASE_DATABASE_URL, RABBITMQ_URL…)"
+regex = '''(?i)\b(?:mysql|mariadb|postgres(?:ql)?|amqps?|redis)(?:\+[a-z0-9]+)?://[^:/\s"'@]+:([^@\s"'/$<{]{4,})@'''
+secretGroup = 1
+keywords = ["mysql", "mariadb", "postgres", "amqp", "redis"]
+
+[[rules]]
+id = "aura-zornade"
+description = "Chiave API di Zornade (zrn_…), servizio catastale di Archivi → Server MCP"
+regex = '''\bzrn_[A-Za-z0-9_-]{16,}\b'''
+keywords = ["zrn_"]
+
+[[rules]]
+id = "aura-webhook-bitrix24"
+description = "Webhook in entrata di Bitrix24 (https://<portale>/rest/<id utente>/<codice>/): il codice dà accesso al portale"
+regex = '''(?i)https?://[a-z0-9.-]+/rest/[0-9]+/([a-z0-9]{8,})(?:/|\b)'''
+secretGroup = 1
+keywords = ["/rest/"]
+
+[[rules]]
+id = "aura-chiave-mcp"
+description = "Chiave personale MCP di AURA (aura_mcp_ + 43 caratteri, common/mcp_server/chiavi.py)"
+regex = '''\baura_mcp_[A-Za-z0-9_-]{30,}'''
+keywords = ["aura_mcp_"]
+
+# ---------------------------------------------------------------------------------------------
+# Eccezioni motivate (valori finti verificati uno per uno nella scansione dell'11/12/2026)
+# ---------------------------------------------------------------------------------------------
+
+[[allowlists]]
+description = "Segnaposti dei file di esempio e di configurazione predefinita: .env.example, deploy/k8s/secret.example.yaml, deploy/docker/.env.example, deploy/datitec/env.datitec.esempio, docker-compose.yml di sviluppo, common/config.py, converter/src/main.py (valori da sostituire, mai usati in produzione)"
+regexes = [
+    # JWT_SECRET e CHIAVE_CIFRATURA di sviluppo (.env.example, docker-compose.yml, anche come ${…:-predefinito})
+    '''^-?sviluppo-locale-non-usare-in-produzione\}?$''',
+    # deploy/k8s/secret.example.yaml (in commit precedenti anche nella forma lunga)
+    '''^CAMBIAMI(-stringa-casuale-lunga)?$''',
+    # password di sviluppo dentro DATABASE_URL / RABBITMQ_URL (.env.example, docker-compose.yml, ci.yml, common/config.py)
+    '''^password$''',
+    # deploy/docker/.env.example
+    '''^PASSWORD$''',
+    # deploy/datitec/env.datitec.esempio
+    '''^SEGRETO_MYSQL_AURA$''',
+    # utente predefinito di RabbitMQ in sviluppo (common/config.py, converter/src/main.py)
+    '''^guest$''',
+]
+
+[[allowlists]]
+description = "Valori finti dei test Python (api/tests, common/tests, worker/tests): servono a provare login, cifratura, mascheramento e webhook senza servizi veri"
+regexes = [
+    # password degli utenti creati nei test dell'API (PASSWORD = "Password-di-prova-1")
+    '''^Password-di-prova-1$''',
+    # PASSWORD_INIZIALE di api/tests/test_multi_ente_api.py
+    '''^Iniziale-di-prova-1$''',
+    # JWT dei test in api/tests/conftest.py (file tolto, resta nella cronologia)
+    '''^test-segreto-sufficientemente-lungo-per-hs256$''',
+    # CHIAVE_CIFRATURA dei test (SEGRETO = "segreto-di-prova", "chiave-di-prova-dei-segreti")
+    '''^segreto-di-prova$''',
+    '''^chiave-di-prova-dei-segreti$''',
+    # LLM_ESTERNO_API_KEY finta di api/tests/test_stato_servizi_api.py
+    '''^chiave-esterna-segreta$''',
+    # testo finto che il registro delle attività con l'IA non deve salvare (common/tests/test_registro_ia.py, ramo mikeoss/registro)
+    '''^contenuto-che-non-deve-finire-nel-registro$''',
+    # RabbitMQ irraggiungibile o finto nei test dell'API (amqp://nessuno:nessuno@…, amqp://utente:segreta@…)
+    '''^nessuno$''',
+    '''^segreta$''',
+    # codici dei webhook Bitrix24 finti (common/tests/bitrix24_finto.py, common/tests/test_webhook_bitrix.py)
+    '''^codicesegreto123$''',
+    '''^altrocodice999$''',
+]
+
+[[allowlists]]
+description = "Segnaposti del componente esterno vendor/visura-api (.env.example e README.md copiati dal progetto originale)"
+regexes = [
+    '''^la_tua_password$''',
+    '''^inserisci_una_stringa_casuale$''',
+]
+
+[[allowlists]]
+description = "Falso positivo della regola generica: indirizzo interno dell'API nel Caddyfile (ask http://api:8000/api/v1/tls/consenti), non una chiave"
+regexes = ['''^8000/api/v1/tls/consenti$''']
+
+[[allowlists]]
+description = "Falso positivo della regola generica: argomento di set_cookie (token, max_age=DURATA_MINUTI * 60) in api/src/auth/secondo_fattore.py del ramo mikeoss/accesso, codice e non chiave"
+regexes = ['''^max_age=DURATA_MINUTI$''']

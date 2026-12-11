@@ -66,11 +66,19 @@ configMapGenerator:
       - sql/0092_riservatezza_pseudonimi.sql
       - sql/0093_rup_anagrafica.sql
       - sql/0095_webhook.sql
-      - sql/0108_fasi_v06.sql
-      - sql/0109_contratti_global_gare.sql
-      - sql/0111_identifica.sql
       - sql/0096_specialistica.sql
       - sql/0097_specialistica_regioni.sql
+      - sql/0100_versioni_documento.sql
+      - sql/0101_testi_documenti.sql
+      - sql/0102_strumenti_mcp.sql
+      - sql/0103_secondo_fattore.sql
+      - sql/0104_registro_ia.sql
+      - sql/0107_contratti_accordi_quadro_v9.sql
+      - sql/0108_fasi_v06.sql
+      - sql/0109_contratti_global_gare.sql
+      - sql/0110_contratti_codice_unico.sql
+      - sql/0111_identifica.sql
+      - sql/0112_server_mcp_specialistica.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

@@ -40,6 +40,11 @@ from routers import riservatezza  # AURA: Amministrazione → Riservatezza
 from routers import configurazione  # AURA: configurazione delle voci del menu (colori e «?»)
 from routers import webhook  # AURA: Archivi → Webhook (Bitrix24)
 from routers import specialistica  # AURA: assistente specialistico per argomenti
+from routers import ricerca_documenti  # A2: ricerca nel testo dei documenti
+from routers import versioni  # R2 (MikeOSS): cronologia delle versioni dei documenti
+from routers import strumenti_mcp as strumenti_mcp_esterni  # AURA A5: strumenti MCP e approvazioni
+from routers import registro_ia  # S2: Amministrazione → Registro IA
+from routers import secondo_fattore  # AURA S1: secondo fattore degli amministratori
 from web import AttiFlask, ErroreApi
 from common.config import Settings, get_settings
 from common.db import crea_engine, crea_sessionmaker
@@ -235,6 +240,16 @@ def create_app(
     app.register_blueprint(configurazione.bp)  # AURA: configurazione delle voci del menu
     app.register_blueprint(webhook.bp)  # AURA: Archivi → Webhook
     app.register_blueprint(specialistica.bp)  # AURA: assistente specialistico per argomenti
+    app.register_blueprint(ricerca_documenti.bp)  # A2: ricerca nel testo dei documenti
+    app.register_blueprint(versioni.bp)  # R2 (MikeOSS): cronologia delle versioni
+    app.register_blueprint(strumenti_mcp_esterni.bp)  # AURA A5: strumenti MCP e approvazioni
+    app.register_blueprint(registro_ia.bp)  # S2: Amministrazione → Registro IA
+    app.register_blueprint(secondo_fattore.bp)  # AURA S1: secondo fattore degli amministratori
+    if not settings.secondo_fattore_amministratori:  # AURA S1
+        log.warning("SECONDO_FATTORE_AMMINISTRATORI=false: gli amministratori entrano senza il secondo fattore "
+                    "(solo per emergenza o sviluppo)")  # fmt: skip
+    elif not settings.chiave_cifratura:
+        log.error("Manca CHIAVE_CIFRATURA: gli amministratori non possono attivare il secondo fattore e non entrano")
 
     log.info(
         "API avviata: LLM %s (%s), documenti %s, log %s",

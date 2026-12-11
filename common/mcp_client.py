@@ -153,7 +153,10 @@ def intestazioni(intestazione: str | None, segreto_cifrato: str | None, chiave_c
 
 
 class Connessione:
-    """Connessione a un server MCP per chiamarne gli strumenti:
+    """Connessione a un server MCP per chiamarne più strumenti di fila (assistente specialistico:
+    server interno di AURA, strumenti di sola lettura). Prima di chiamare, il chiamante controlla con
+    `common.strumenti_mcp.verifica_lettura` che lo strumento non sia classificato «scrittura» o disattivato
+    (A5); per i server esterni e per le scritture l'unico punto di chiamata è `strumenti_mcp.chiama_strumento`.
 
         async with Connessione(url, intestazioni) as c:
             dati = await c.chiama("cerca_fonti", {...})
@@ -222,3 +225,90 @@ class Connessione:
             messaggio = dati.get("errore") if isinstance(dati, dict) else None
             raise ErroreMcp(f"{nome}: {messaggio or testo[:300] or 'errore dello strumento'}")
         return dati if isinstance(dati, dict) else {"risultato": dati}
+
+
+# --- A5 (ramo mikeoss/strumenti): elenco completo e chiamata, per common/strumenti_mcp.py ------------
+
+
+class EsitoIncerto(ErroreMcp):
+    """La richiesta potrebbe essere arrivata al server (risposta persa, tempo scaduto in lettura):
+    non si sa se lo strumento è stato eseguito. Non si ripete in automatico."""
+
+
+async def _apri(s: _Sessione) -> dict[str, Any]:
+    """Stretta di mano classica se il server la accetta, altrimenti nessuna sessione (come `prova`)."""
+    try:
+        init = await s.richiesta("initialize", {"protocolVersion": VERSIONE_PROTOCOLLO, "capabilities": {},
+                                                "clientInfo": CLIENT})
+        s.protocollo = init.get("protocolVersion") or VERSIONE_PROTOCOLLO
+        await s.notifica("notifications/initialized")
+        return init.get("serverInfo") or {}
+    except ErroreMcp as e:
+        if "Accesso negato" in str(e):
+            raise
+        s.sessione = s.protocollo = None
+        return {}
+
+
+async def elenco_strumenti(url: str, intestazioni: dict[str, str] | None = None, http: httpx.AsyncClient | None = None,
+                           timeout: float = 30.0) -> list[dict[str, Any]]:  # fmt: skip
+    """Gli strumenti del server così come li dà `tools/list` (name, description, inputSchema,
+    annotations), tutte le pagine. Solleva ErroreMcp se non riesce."""
+    proprio = http is None
+    http = http or httpx.AsyncClient(timeout=timeout, follow_redirects=True)
+    s = _Sessione(http, url, intestazioni)
+    strumenti: list[dict[str, Any]] = []
+    try:
+        await _apri(s)
+        cursore: str | None = None
+        for _ in range(20):  # al massimo 20 pagine
+            ris = await s.richiesta("tools/list", {"cursor": cursore} if cursore else {})
+            strumenti.extend(t for t in ris.get("tools") or [] if isinstance(t, dict) and t.get("name"))
+            cursore = ris.get("nextCursor")
+            if not cursore:
+                break
+        return strumenti
+    except httpx.HTTPError as e:
+        raise ErroreMcp(f"Server non raggiungibile: {e.__class__.__name__} {e}".strip()) from e
+    finally:
+        await s.chiudi()
+        if proprio:
+            await http.aclose()
+
+
+async def chiama(url: str, nome: str, argomenti: dict[str, Any], intestazioni: dict[str, str] | None = None,
+                 http: httpx.AsyncClient | None = None, timeout: float = 60.0) -> dict[str, Any]:  # fmt: skip
+    """`tools/call`: il risultato del server (content, isError, structuredContent). Una richiesta sola,
+    nessun nuovo tentativo. ErroreMcp se la richiesta certamente non è partita o il server ha risposto
+    con un errore; EsitoIncerto se è partita e la risposta si è persa."""
+    proprio = http is None
+    http = http or httpx.AsyncClient(timeout=timeout, follow_redirects=True)
+    s = _Sessione(http, url, intestazioni)
+    try:
+        try:
+            await _apri(s)
+        except httpx.HTTPError as e:
+            raise ErroreMcp(f"Server non raggiungibile: {e.__class__.__name__} {e}".strip()) from e
+        try:
+            return await s.richiesta("tools/call", {"name": nome, "arguments": argomenti})
+        except ErroreMcp as e:
+            # risposta arrivata ma rotta (HTTP 5xx, non JSON, senza il messaggio atteso): la richiesta
+            # era arrivata al server, l'esito non si conosce. Errore JSON-RPC o 4xx: non eseguita.
+            if str(e).startswith(("HTTP 5", "Risposta non JSON", "Il server non ha risposto")):
+                raise EsitoIncerto(f"{e}: non si sa se lo strumento è stato eseguito") from e
+            raise
+        except (httpx.ConnectError, httpx.ConnectTimeout) as e:
+            raise ErroreMcp(f"Server non raggiungibile: {e.__class__.__name__}".strip()) from e
+        except httpx.HTTPError as e:
+            raise EsitoIncerto(f"Risposta del server persa ({e.__class__.__name__}): non si sa se lo strumento "
+                               "è stato eseguito") from e
+    finally:
+        await s.chiudi()
+        if proprio:
+            await http.aclose()
+
+
+def testo_risultato(risultato: dict[str, Any]) -> str:
+    """I contenuti di tipo text del risultato, uniti (come common/archivi/zornade.py)."""
+    return "\n".join(c.get("text") or "" for c in risultato.get("content") or []
+                     if isinstance(c, dict) and c.get("type") == "text")

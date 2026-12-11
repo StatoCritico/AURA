@@ -32,6 +32,7 @@ from deps import (
 from common.documenti import DocumentiError
 from deps import db as sessione_db
 from routers.verifiche import accoda, schede_applicabili
+from routers.versioni import documento_cancellato  # R2: cronologia delle versioni
 from schemas import Schema
 from web import ErroreApi, allegato, file_caricato, modulo, nessun_contenuto
 from common import archivio, coda
@@ -197,6 +198,9 @@ async def elimina_controllo(controllo_id: str):
     if atto is not None:
         if atto.stato == "CHIUSO":
             raise ErroreApi(HTTPStatus.CONFLICT, "Un controllo concluso non si elimina")
+        # R2: le versioni dei verbali restano, «cancellate» (l'atto caricato non ha versioni)
+        for verifica_id in (await db.scalars(select(Verifica.id).where(Verifica.atto_controllato_id == atto.id))).all():
+            await documento_cancellato(db, "verbale", verifica_id)
         await db.execute(delete(Verifica).where(Verifica.atto_controllato_id == atto.id))
         await db.delete(atto)
     await db.delete(controllo)

@@ -106,7 +106,9 @@ class Utente {
   bool get isAnalisiRicerche => isAdmin || ruoli.contains('ANALISI_RICERCHE');
 }
 
-enum StatoAuth { verifica, anonimo, autenticato }
+/// secondoFattore (AURA S1): password giusta di un amministratore, manca il codice dell'app di
+/// autenticazione (o la sua attivazione); vedi [AuthState.secondoFattore].
+enum StatoAuth { verifica, anonimo, secondoFattore, autenticato }
 
 class AuthState extends ChangeNotifier {
   AuthState(this.api) {
@@ -117,6 +119,9 @@ class AuthState extends ChangeNotifier {
   StatoAuth stato = StatoAuth.verifica;
   Utente? utente;
 
+  /// AURA S1: accesso a metà di un amministratore ({attivazione: bool, username}), null altrimenti.
+  Map<String, dynamic>? secondoFattore;
+
   /// Logo dell'ente (icona dell'app, favicon e sfondo); null se non caricato.
   Uint8List? logo;
 
@@ -126,17 +131,55 @@ class AuthState extends ChangeNotifier {
       utente = Utente.daJson(await api.utenteCorrente());
       stato = StatoAuth.autenticato;
     } catch (_) {
-      stato = StatoAuth.anonimo;
+      stato = await _secondoFattoreInCorso() ? StatoAuth.secondoFattore : StatoAuth.anonimo;
     }
     notifyListeners();
     if (utente != null) await _caricaLogo();
   }
 
   Future<void> login(String username, String password, {String? modo}) async {
-    utente = Utente.daJson(await api.login(username, password, modo: modo));
+    final r = await api.login(username, password, modo: modo);
+    if (r['secondo_fattore'] is Map) {
+      secondoFattore = Map<String, dynamic>.from(r['secondo_fattore'] as Map);
+      stato = StatoAuth.secondoFattore;
+      notifyListeners();
+      return;
+    }
+    await entra(r);
+  }
+
+  /// AURA S1: dopo il ritorno da Keycloak (o ricaricando la pagina) l'accesso di un
+  /// amministratore può essere a metà: lo dice l'API dal cookie del token intermedio.
+  Future<bool> _secondoFattoreInCorso() async {
+    try {
+      final s = await api.get('/api/v1/auth/secondo-fattore/stato') as Map<String, dynamic>;
+      if (s['richiesto'] != true) return false;
+      secondoFattore = s;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Risposta dell'API con la sessione aperta (login, secondo fattore): si entra nell'app.
+  Future<void> entra(Map<String, dynamic> risposta) async {
+    utente = Utente.daJson(risposta['utente'] as Map<String, dynamic>);
+    secondoFattore = null;
     stato = StatoAuth.autenticato;
     notifyListeners();
     await _caricaLogo();
+  }
+
+  /// AURA S1: «Torna all'accesso» dalla pagina del secondo fattore.
+  Future<void> annullaSecondoFattore() async {
+    secondoFattore = null;
+    stato = StatoAuth.anonimo;
+    notifyListeners();
+    try {
+      await api.post('/api/v1/auth/secondo-fattore/annulla');
+    } catch (_) {
+      // il token intermedio scade comunque in 5 minuti
+    }
   }
 
   Future<void> _caricaLogo() async {

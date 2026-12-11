@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:atti_pa/api/api_client.dart';
 import 'package:atti_pa/ui/assistente/assistente_page.dart';
+import 'package:atti_pa/ui/assistente/citazioni.dart';
 import 'package:atti_pa/util/scelta_file.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -156,6 +157,76 @@ void main() {
     expect(richieste.last.url.path, '/api/v1/assistente/sessione');
   });
 
+  test('segnaposto delle citazioni: in ordine, una parentesi con più citazioni, marcatori assenti', () {
+    final citazioni = leggiCitazioni(jsonEncode([
+      {'indice': 0, 'marcatore': '[A.pdf, parte 1: «x»]', 'documento': 'A.pdf', 'sezione': 1, 'esito': 'verificata'},
+      {'indice': 1, 'marcatore': '[A.pdf, parte 1: «x»]', 'documento': 'A.pdf', 'sezione': 1, 'esito': 'verificata'},
+      {'indice': 2, 'marcatore': '', 'documento': 'B.pdf', 'sezione': 2, 'esito': 'non_verificata'},
+      {'indice': 3, 'marcatore': '[C.pdf, parte 9]', 'documento': 'C.pdf', 'sezione': 9, 'esito': 'non_verificata'},
+    ]));
+    final testo = testoConSegnaposto('Uno [A.pdf, parte 1: «x»] due [A.pdf, parte 1: «x»] fine', citazioni);
+    expect(testo, 'Uno \uE0000\uE001 due \uE0001,2\uE001 fine'); // C.pdf non c'è nel testo: resta com'è
+    expect(leggiCitazioni(null), isEmpty);
+    expect(leggiCitazioni('[]'), isEmpty);
+  });
+
+  testWidgets('citazioni verificate: pulsanti con l\'esito e finestra con l\'estratto evidenziato', (tester) async {
+    final id = 'd' * 32;
+    const testo = 'Il contributo è di 15.000 euro [Delibera.pdf, parte 3: «contributo di 15.000 euro»] '
+        'e scade a dicembre [Delibera.pdf, parte 4: «entro dicembre»].';
+    final api = ApiClient('http://api.test', client: MockClient((r) async {
+      switch (r.url.path) {
+        case '/api/v1/assistente':
+          return _json({'llm_esterno': false, 'formati_documenti': ['pdf']});
+        case '/api/v1/assistente/sessione':
+          return _json({'sessione': 't', 'limiti': {'max_documenti': 10, 'max_token': 500000}}, 201);
+        case '/api/v1/assistente/sessione/documenti':
+          return _json({'id': id, 'nome': 'Delibera.pdf', 'stato': 'pronto', 'token': 100, 'parti': 4}, 202);
+      }
+      return _json({
+        'testo': testo,
+        'fonti': [{'documento': 'Delibera.pdf', 'parte': 3, 'id': id}],
+        'citazioni': [
+          {'indice': 0, 'marcatore': '[Delibera.pdf, parte 3: «contributo di 15.000 euro»]', 'documento': 'Delibera.pdf',
+           'doc_id': id, 'sezione': 3, 'frase': 'contributo di 15.000 euro', 'esito': 'verificata', 'sezione_trovata': 3,
+           'estratto': 'contributo di 15.000 euro', 'prima': 'Si concede un ', 'dopo': ' al Comune.', 'motivo': ''},
+          {'indice': 1, 'marcatore': '[Delibera.pdf, parte 4: «entro dicembre»]', 'documento': 'Delibera.pdf',
+           'doc_id': id, 'sezione': 4, 'frase': 'entro dicembre', 'esito': 'non_verificata', 'sezione_trovata': null,
+           'estratto': '', 'prima': '', 'dopo': '', 'motivo': 'La frase non compare nel testo del documento'},
+        ],
+      });
+    }));
+    final c = ConversazioneAssistente();
+    await _apri(tester, api, c);
+    c.carica(api, FileScelto('Delibera.pdf', Uint8List.fromList([1])));
+    await tester.pump();
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), 'Di quanto è il contributo?');
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PulsanteCitazione), findsNWidgets(2));
+    expect(find.byIcon(Icons.verified_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.help_outline), findsOneWidget);
+    // il marcatore non resta nel testo, il resto sì
+    expect(find.textContaining('«contributo di 15.000 euro»', findRichText: true), findsNothing);
+    expect(find.textContaining('Il contributo è di 15.000 euro', findRichText: true), findsOneWidget);
+    // la risposta conservata e rimandata al modello resta quella originale
+    expect(c.messaggi.last['content'], testo);
+
+    await tester.tap(find.byIcon(Icons.verified_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Frase trovata nel documento'), findsOneWidget);
+    expect(find.textContaining('Si concede un contributo di 15.000 euro al Comune', findRichText: true), findsOneWidget);
+    await tester.tap(find.text('Chiudi'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.help_outline));
+    await tester.pumpAndSettle();
+    expect(find.text('Citazione non verificata'), findsOneWidget);
+    expect(find.text('La frase non compare nel testo del documento'), findsOneWidget);
+  });
+
   testWidgets('azione Riassumi: avanzamento, risultato nella conversazione', (tester) async {
     final richieste = <http.Request>[];
     var letture = 0;
@@ -174,7 +245,11 @@ void main() {
       }
       return _json(++letture == 1
           ? {'stato': 'in_corso', 'avanzamento': {'fatti': 3, 'totale': 9}}
-          : {'stato': 'completata', 'avanzamento': {'fatti': 9, 'totale': 9}, 'testo': 'La legge disciplina il turismo.'});
+          : {'stato': 'completata', 'avanzamento': {'fatti': 9, 'totale': 9},
+             'testo': 'La legge disciplina il turismo [Legge.pdf, parte 1: «disciplina il turismo»].',
+             'citazioni': [{'indice': 0, 'marcatore': '[Legge.pdf, parte 1: «disciplina il turismo»]',
+                            'documento': 'Legge.pdf', 'sezione': 1, 'frase': 'disciplina il turismo',
+                            'esito': 'sezione_diversa', 'sezione_trovata': 2, 'estratto': 'disciplina il turismo'}]});
     }));
     final c = ConversazioneAssistente();
     await _apri(tester, api, c);
@@ -204,6 +279,8 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     expect(find.textContaining('La legge disciplina il turismo', findRichText: true), findsOneWidget);
+    expect(find.byType(PulsanteCitazione), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsOneWidget); // giallo: trovata in un'altra parte
     expect(c.inAttesa, isFalse);
     expect(c.messaggi.first['content'], 'Riassumi: Legge.pdf');
   });

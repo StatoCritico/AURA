@@ -9,12 +9,14 @@ import 'admin/admin_page.dart';
 import 'archivi/archivi_page.dart';
 import 'archivi/temi_sorvegliati.dart' show AvvisiNormativiPanel;
 import 'mcp/chiavi_mcp.dart';
+import 'mcp/richiesta_approvazione.dart'; // A5: richieste di scrittura MCP da approvare
 import 'contratti/contratti_page.dart';
 import 'navigazione.dart';
 import 'permessi.dart';
 import 'lavori_in_corso.dart' show motivoInAttesaDiVerifica;
 import 'patrimonio/edifici_mappa_page.dart';
 import 'patrimonio/patrimonio_page.dart';
+import 'secondo_fattore.dart' show mostraSecondoFattore; // AURA S1
 import 'assistente/assistente_page.dart';
 import 'atti_page.dart';
 import 'colori_voci.dart';
@@ -473,8 +475,10 @@ class _HomeShellState extends State<HomeShell> {
           ('profilo', 'Il mio profilo'),
           ('avvisi', 'Avvisi normativi'),
           ('mcp', 'Chiavi per strumenti MCP'),
+          ('richieste_mcp', 'Richieste da approvare'), // A5 (mikeoss/strumenti)
           if (widget.utente.ente.assistenza != null) ('assistenza', 'Assistenza'),
           if (widget.utente.locale) ('password', 'Cambia la password'),
+          if (widget.utente.isAdmin) ('secondo_fattore', 'Secondo fattore'), // AURA S1
           ('informazioni', 'Informazioni e licenza'),
           ('esci', 'Esci'),
         ])
@@ -507,6 +511,8 @@ class _HomeShellState extends State<HomeShell> {
         if (v == 'informazioni' && context.mounted) mostraInformazioni(context);
         if (v == 'avvisi' && context.mounted) _avvisiNormativi();
         if (v == 'mcp' && context.mounted) mostraChiaviMcp(context);
+        if (v == 'richieste_mcp' && context.mounted) mostraRichiesteMcp(context); // A5
+        if (v == 'secondo_fattore' && context.mounted) mostraSecondoFattore(context); // AURA S1
       },
     );
 

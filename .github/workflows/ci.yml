@@ -67,6 +67,7 @@ jobs:
           python test_identifica_api.py
           python test_specialistica_api.py
           python test_specialistica_regioni_api.py
+          python test_ricerca_documenti_api.py
       - name: Test del worker
         working-directory: worker/tests
         run: |
@@ -75,6 +76,7 @@ jobs:
           python test_monitoraggio_worker.py
           python test_webhook_worker.py
           python test_contorni_worker.py
+          python test_ricerca_documenti_worker.py
       - name: Test di normattiva-sync
         working-directory: normattiva-sync/tests
         run: python test_avvisi_sync.py

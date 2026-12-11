@@ -79,12 +79,16 @@ class DocumentiClient:
         )
         return r.content
 
-    async def markdown(self, contenuto: bytes, nome_file: str, blocca_scansioni: bool = False) -> str:
+    async def markdown(self, contenuto: bytes, nome_file: str, blocca_scansioni: bool = False,
+                       pagine_separate: bool = False) -> str:  # fmt: skip
         """Testo del documento in Markdown (per l'LLM). Pagine scansionate: DocumentiError
-        con `scansionato`; con `blocca_scansioni`, con codice DOCUMENTO_SCANSIONATO."""
-        params = {"scansioni": "blocca"} if blocca_scansioni else None
+        con `scansionato`; con `blocca_scansioni`, con codice DOCUMENTO_SCANSIONATO. Con
+        `pagine_separate` (AURA, ricerca nei documenti) le pagine dei PDF sono separate da \\f."""
+        params = {"scansioni": "blocca"} if blocca_scansioni else {}
+        if pagine_separate:
+            params["pagine"] = "separate"
         try:
-            r = await self._http.post("/markdown", params=params, files={"file": (nome_file, contenuto)})
+            r = await self._http.post("/markdown", params=params or None, files={"file": (nome_file, contenuto)})
         except httpx.HTTPError as e:
             raise DocumentiError(f"Servizio documenti non raggiungibile: {e}") from e
         if r.status_code != 200:

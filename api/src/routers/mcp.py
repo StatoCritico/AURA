@@ -36,6 +36,10 @@ from common.mcp_server import chiavi as K
 from common.mcp_server import protocollo as P
 from common.mcp_server.modelli import ChiamataMcp, ChiaveMcp
 from common.models import Ente, Ruolo, User
+from common import registro_ia  # S2
+
+# S2: esiti delle chiamate MCP -> esiti del registro dell'IA
+_ESITI_IA = {"OK": registro_ia.RIUSCITO, "NEGATO": registro_ia.RIFIUTATO, "LIMITE": registro_ia.RIFIUTATO}
 
 log = logging.getLogger("atti_api.mcp")
 bp = Blueprint("mcp", __name__, url_prefix="/api/v1/mcp")
@@ -124,11 +128,16 @@ async def _ripristina(chiave: ChiaveMcp) -> None:
         await sessione.refresh(oggetto)
 
 
-async def _registra(chiave: ChiaveMcp | None, strumento: str, esito: str, durata_ms: int) -> None:
+async def _registra(chiave: ChiaveMcp | None, strumento: str, esito: str, durata_ms: int, caratteri: int = 0) -> None:
     sessione = db()
     try:
         sessione.add(ChiamataMcp(ente_id=g.ente.id, user_id=g.utente.id, chiave_id=chiave.id if chiave else None,
                                  strumento=strumento[:60], esito=esito, durata_ms=durata_ms))  # fmt: skip
+        # S2: anche nel registro dell'IA (solo metadati: caratteri del risultato inviato al client)
+        await registro_ia.registra_ia(
+            "mcp_server", strumento[:80], esito=_ESITI_IA.get(esito, registro_ia.ERRORE), ente_id=g.ente.id,
+            utente=g.utente.username, oggetto="chiave_mcp", oggetto_id=chiave.id if chiave else None,
+            caratteri_inviati=caratteri, durata_ms=durata_ms, segnalazioni={"esito_mcp": esito}, sessione=sessione)
         await sessione.commit()
     except Exception:  # noqa: BLE001 - il registro non deve far fallire la risposta
         log.exception("Registro della chiamata MCP non riuscito")
@@ -163,7 +172,8 @@ def _esegui_con(chiave: ChiaveMcp):
             esito = "ERRORE"
             risultato = P.risultato_strumento({"errore": "Errore interno del server: riprovare più tardi"},
                                               errore_=True)  # fmt: skip
-        await _registra(chiave, s.nome, esito, int((time.perf_counter() - inizio) * 1000))
+        await _registra(chiave, s.nome, esito, int((time.perf_counter() - inizio) * 1000),
+                        len(json.dumps(risultato, ensure_ascii=False, default=str)))  # S2: caratteri inviati
         log.info("MCP %s: utente %s, %s", s.nome, g.utente.username, esito)
         return risultato
 

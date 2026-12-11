@@ -19,7 +19,7 @@ from typing import Any
 import httpx
 from sqlalchemy import select
 
-from common import mcp_client, riservatezza
+from common import mcp_client, riservatezza, strumenti_mcp
 from common.archivi.modelli import ServerMcp
 from common.mcp_server.protocollo import ErroreStrumento
 from common.models import Ente
@@ -58,7 +58,7 @@ async def _server(db) -> ServerMcp | None:
         return None
 
 
-async def _via_mcp(db, server: ServerMcp, settings, ente_codice: str, chiamate: list[tuple[str, dict]],
+async def _via_mcp(db, server: ServerMcp, settings, ente_id: str, ente_codice: str, chiamate: list[tuple[str, dict]],
                    http: httpx.AsyncClient | None) -> tuple[list[dict], str]:  # fmt: skip
     intestazioni = mcp_client.intestazioni(server.intestazione, server.segreto_cifrato,
                                            getattr(settings, "chiave_cifratura", "") or "")  # fmt: skip
@@ -66,6 +66,9 @@ async def _via_mcp(db, server: ServerMcp, settings, ente_codice: str, chiamate: 
     async with mcp_client.Connessione(server.url, intestazioni, http=http, timeout=timeout) as c:
         risultati = []
         for nome, argomenti in chiamate:
+            # A5 (MikeOSS): niente strumenti classificati «scrittura» o disattivati, argomenti controllati
+            if motivo := await strumenti_mcp.verifica_lettura(db, ente_id, server, nome, argomenti):
+                raise mcp_client.ErroreMcp(motivo)
             dati = await c.chiama(nome, argomenti)
             if dati.get("ente") != ente_codice:
                 raise mcp_client.ErroreMcp(f"il server risponde per l'ente «{dati.get('ente')}», non per «{ente_codice}»")
@@ -103,7 +106,7 @@ async def recupera(db, *, ente_id: str, argomento: str, domanda: str, regione: s
             motivo = f"domanda non inviata: {decisione.motivo}"
         else:
             try:
-                risultati, esito.server = await _via_mcp(db, server, settings, ente_codice, chiamate, http or _HTTP)
+                risultati, esito.server = await _via_mcp(db, server, settings, ente_id, ente_codice, chiamate, http or _HTTP)
                 esito.via = MCP
                 esito.passaggi = list(risultati[0].get("passaggi") or [])
                 if len(risultati) > 1:

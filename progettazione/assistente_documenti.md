@@ -59,7 +59,7 @@ contesto lungo ("lost in the middle").
   *Estrai…* (scadenze, importi, obblighi, soggetti; con un campo libero per altro). Durante
   un'azione lunga si vede l'avanzamento ("sezione 12 di 40").
 - Nelle risposte le **citazioni** indicano documento e sezione, per esempio
-  "[Delibera_45.pdf, §3]". In questa prima versione non sono link.
+  "[Delibera_45.pdf, §3]". In questa prima versione non sono link. *(Dall'11/12/2026, ramo `aura/mikeoss`: la citazione porta anche una frase breve, verificata sul testo; nell'app è un pulsante con l'esito che apre l'estratto — vedi `progettazione/mikeoss_citazioni.md`.)*
 - Limiti visibili nel pannello: al massimo 10 documenti e il totale dei token della sessione
   (vedi il documento del rag).
 - Con un LLM esterno resta l'avviso di oggi, esteso ai documenti.

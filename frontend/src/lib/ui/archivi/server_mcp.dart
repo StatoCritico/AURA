@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../comuni.dart';
 import '../crediti.dart';
 import '../permessi.dart';
+import 'strumenti_server_mcp.dart'; // A5: classificazione degli strumenti (mikeoss/strumenti)
 
 /// Archivi → Server MCP (AURA, 29/11/2026): i server Model Context Protocol che danno ad AURA dati
 /// esterni (norme di Normattiva, dati catastali di Zornade, contratti pubblici di ANAC...). Una
@@ -305,6 +306,8 @@ class _SchedaServerState extends State<_SchedaServer> {
             ],
           ),
         ),
+        // A5 (mikeoss/strumenti): strumenti con classificazione lettura/scrittura, per ente
+        StrumentiServerMcp(serverId: s['id'] as String, abilitato: (s['url'] as String? ?? '').isNotEmpty),
         CreditiPagina(switch (s['codice']) {
           'normattiva' => const ['normattiva-mcp', 'supergateway', 'normattiva'],
           'zornade' => const ['zornade-mcp'],

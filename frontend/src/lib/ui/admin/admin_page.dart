@@ -15,6 +15,7 @@ import 'ente_rag.dart';
 import 'pacchetti.dart';
 import 'profilo_ente.dart';
 import 'stato_servizi.dart';
+import 'registro_ia.dart';
 import 'riservatezza.dart';
 import 'strutture.dart';
 import '../../util/scelta_file.dart';
@@ -38,6 +39,7 @@ class AdminPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final redazione = context.read<AuthState>().utente?.modulo('redazione') ?? false;
     final anticorruzione = context.read<AuthState>().utente?.modulo('anticorruzione') ?? false;
+    final amministratore = context.read<AuthState>().utente?.isAdmin ?? false; // S2: Registro IA
     final schede = <(Scheda, Widget)>[
       const (Scheda(Icon(Icons.badge_outlined), 'Profilo dell\'ente'), ProfiloEntePage()),
       const (Scheda(Icon(Icons.login), 'Accesso'), AccessoEntePage()),
@@ -50,6 +52,8 @@ class AdminPage extends StatelessWidget {
       // AURA: verifica dei servizi da cui dipende AURA (come /doctor di BetterCallClaude)
       const (Scheda(Icon(Icons.monitor_heart_outlined), 'Stato dei servizi'), StatoServiziPage()),
       const (Scheda(Icon(Icons.shield_outlined), 'Riservatezza'), RiservatezzaPage()),
+      // S2: attività svolte con l'IA, solo per l'amministratore (anche se il gruppo avesse la scheda)
+      if (amministratore) const (Scheda(Icon(Icons.fact_check_outlined), 'Registro IA'), RegistroIaPage()),
       if (redazione) const (Scheda(Icon(Icons.apartment), 'Dati per gli atti'), _ModelliEnte()),
       if (redazione || anticorruzione)
         const (Scheda(Icon(Icons.inventory_2_outlined), 'Pacchetti'), PacchettiPage()),

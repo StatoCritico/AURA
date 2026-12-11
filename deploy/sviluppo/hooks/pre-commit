@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# Controllo dei segreti prima di ogni commit (proposta S5, deploy/sviluppo/LEGGIMI_segreti.md).
+# Si attiva una volta nel clone con:   git config core.hooksPath deploy/sviluppo/hooks
+# Funziona con la bash di Git for Windows, Linux e macOS.
+#
+# 1. gitleaks con .gitleaks.toml sulle sole modifiche in stage (quelle che stanno per entrare
+#    nel commit): se trova un segreto il commit è bloccato.
+# 2. Se esiste la lista privata dei nomi interni (file indicato da AURA_NOMI_INTERNI_FILE, oppure
+#    .git/aura_nomi_interni.txt; mai nel repository), gitleaks con le regole generate da
+#    nomi_interni.sh e controllo dei nomi dei file in stage.
+# Se gitleaks non è installato il commit NON è bloccato: si vede un avviso (il controllo di
+# GitHub Actions resta comunque attivo dopo il push).
+# Per un falso positivo: eccezione motivata in .gitleaks.toml (progettazione/mikeoss_segreti.md);
+# in emergenza «git commit --no-verify» salta i controlli del PC, NON quelli di GitHub.
+set -u
+
+radice=$(git rev-parse --show-toplevel) || exit 0
+cd "$radice" || exit 0
+comune=$(git rev-parse --git-common-dir)
+cartella_hook="deploy/sviluppo/hooks"
+
+# percorso adatto a gitleaks.exe (C:/... invece di /c/...) con la bash di Git for Windows
+percorso_nativo() {
+  if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s\n' "$1"; fi
+}
+
+gl=""
+for candidato in "${GITLEAKS:-}" gitleaks gitleaks.exe; do
+  [ -n "$candidato" ] && command -v "$candidato" >/dev/null 2>&1 && { gl=$candidato; break; }
+done
+if [ -z "$gl" ]; then
+  echo "AVVISO [segreti]: gitleaks non è installato o non è nel PATH: controllo dei segreti SALTATO." >&2
+  echo "                  Istruzioni: deploy/sviluppo/LEGGIMI_segreti.md (il commit prosegue)." >&2
+  exit 0
+fi
+
+bloccato=0
+
+# 1. segreti
+if ! "$gl" git --staged --no-banner --redact -c .gitleaks.toml -v . >&2; then
+  echo >&2
+  echo "BLOCCATO [segreti]: gitleaks ha trovato un possibile segreto nelle modifiche in stage (valore mascherato qui sopra)." >&2
+  echo "  - se è un segreto vero: toglilo dal file (git restore --staged <file>, usa una variabile d'ambiente o .env) e CAMBIALO se è già uscito;" >&2
+  echo "  - se è un valore finto: aggiungi un'eccezione motivata in .gitleaks.toml (progettazione/mikeoss_segreti.md)." >&2
+  bloccato=1
+fi
+
+# 2. nomi interni (facoltativo)
+lista=${AURA_NOMI_INTERNI_FILE:-$comune/aura_nomi_interni.txt}
+if [ -n "${AURA_NOMI_INTERNI_FILE:-}" ] && [ ! -r "$lista" ]; then
+  echo "AVVISO [nomi interni]: AURA_NOMI_INTERNI_FILE indica un file che non si legge: controllo dei nomi interni SALTATO." >&2
+elif [ -r "$lista" ]; then
+  configurazione="$comune/aura_gitleaks_nomi.$$.toml"
+  espressioni="$comune/aura_nomi_espressioni.$$.txt"
+  trap 'rm -f "$configurazione" "$espressioni"' EXIT
+  if bash "$cartella_hook/nomi_interni.sh" "$lista" "$configurazione" >/dev/null; then
+    # --redact: il nome trovato non compare nemmeno sul terminale (si vedono file e riga)
+    if ! "$gl" git --staged --no-banner --redact -c "$(percorso_nativo "$configurazione")" -v . >&2; then
+      echo >&2
+      echo "BLOCCATO [nomi interni]: c'è un nome interno nelle modifiche in stage (file e riga qui sopra): sostituiscilo con un nome generico." >&2
+      bloccato=1
+    fi
+    tr -d '\r' < "$lista" | grep -vE '^[[:space:]]*(#|$)' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' > "$espressioni"
+    if git diff --cached --name-only --diff-filter=ACMR | grep -q -i -E -f "$espressioni"; then
+      echo "BLOCCATO [nomi interni]: il nome di un file in stage contiene un nome interno (git diff --cached --name-only per vederli)." >&2
+      bloccato=1
+    fi
+  fi
+fi
+
+exit "$bloccato"

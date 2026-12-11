@@ -12,6 +12,13 @@ from common.nocobase.modelli import Rup
 
 
 class ColonneDataNocobase(unittest.TestCase):
+    def setUp(self):
+        # le colonne lette sono in una copia indicizzata dall'id del motore: un motore in memoria nuovo può
+        # riprendere l'id di quello di un test precedente (con altre colonne), quindi si parte da vuoto
+        from common.nocobase import db
+
+        db._CACHE.clear()
+
     def _prova(self, ddl: str, attese: tuple[str, ...]):
         async def corpo():
             motore = create_async_engine("sqlite+aiosqlite:///:memory:")

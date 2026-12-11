@@ -149,6 +149,7 @@ class AuraAmministrazione(unittest.TestCase):
 
         asyncio.run(dati())
         settings = Settings(
+            secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
             _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False, llm_provider="ollama",
             llm_model="prova", archivio_dir=cls.cartella.name, chiave_cifratura="c" * 32,
             keycloak_issuer=ISSUER, keycloak_client_id="aura", keycloak_client_secret="segreto-ambiente",

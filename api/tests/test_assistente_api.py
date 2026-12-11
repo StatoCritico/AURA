@@ -40,12 +40,13 @@ class LlmFinto:
     def __init__(self):
         self.ricevuti: list[list[dict]] = []
         self.errore: str | None = None
+        self.risposta = " Testo rivisto \n"
 
     async def conversa(self, messaggi: list[dict]) -> str:
         if self.errore:
             raise LlmError(self.errore)
         self.ricevuti.append(messaggi)
-        return " Testo rivisto \n"
+        return self.risposta
 
     async def close(self) -> None:
         pass
@@ -85,6 +86,7 @@ class Installazione(unittest.TestCase):
         asyncio.run(dati())
         asyncio.run(usa_ovunque(url))  # «Mostra» = sola consultazione: qui «Usa» ovunque
         settings = Settings(
+            secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
             _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False,
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name,
             chiave_cifratura="segreto-di-prova", assistente_max_caratteri=1000,
@@ -137,6 +139,19 @@ class AssistenteApi(Installazione):
             self.assertEqual(self._invia(c, messaggi).status_code, 422, str(messaggi)[:60])
         self.assertEqual(self.llm.ricevuti, [])
 
+    def test_ambito_ricerca(self):
+        """A2: con `ambito_ricerca` la risposta dichiara la copertura dell'archivio, anche senza documenti
+        (test completi in test_ricerca_documenti_api.py)."""
+        c = self._client()
+        r = c.post(PERCORSO, base_url=ENTE, json={"messaggi": [{"role": "user", "content": "Ci sono penali?"}],
+                                                  "ambito_ricerca": "miei_atti"})  # fmt: skip
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        dati = r.get_json()
+        self.assertEqual((dati["copertura"]["totale"], dati["documenti_archivio"], dati["fonti"]), (0, {}, []))
+        self.assertIn("Zero risultati non provano", self.llm.ricevuti[-1][-1]["content"])
+        r = c.post(PERCORSO, base_url=ENTE, json={"messaggi": [{"role": "user", "content": "x"}], "ambito_ricerca": 3})
+        self.assertEqual(r.status_code, 422)
+
     def test_errore_del_modello(self):
         self.llm.errore = "Il modello non ha risposto entro 180 secondi"
         r = self._invia(self._client(), [{"role": "user", "content": "x"}])
@@ -170,6 +185,7 @@ class RagFinto:
             {"doc_id": "d" * 32, "file_name": "Delibera 45.pdf", "parent_index": 0, "score": 0.4,
              "content": "Premesse.", "headings": {}},
         ]  # fmt: skip
+        self.sezioni = ["Premesse.", "Il beneficiario è il Comune di Cesena.", "Il contributo è di 15.000 euro."]
 
     def __call__(self, r: httpx.Request) -> httpx.Response:
         self.richieste.append(r)
@@ -199,6 +215,10 @@ class RagFinto:
         if percorso == f"{s}/documents/{d}":
             return httpx.Response(200, json={"doc_id": d, "file_name": "Delibera 45.pdf", "status": "ready",
                                              "tokens": 1200, "sections": 3})  # fmt: skip
+        if percorso == f"{s}/documents/{d}/sections":  # lettura in ordine (azioni, verifica delle citazioni)
+            da, quante = int(r.url.params["from"]), int(r.url.params["limit"])
+            return httpx.Response(200, json={"total": len(self.sezioni), "sections": [
+                {"index": i, "content": t, "headings": {}} for i, t in enumerate(self.sezioni)][da: da + quante]})
         if percorso == f"{s}/search":
             return httpx.Response(200, json={"passages": self.passaggi, "reranker": "vllm", "not_ready": []})
         return httpx.Response(404, json={"error": "Sessione non trovata"})
@@ -391,6 +411,45 @@ class DocumentiApi(ConRag):
         self.assertLess(len(ultimo), 26_000)
 
 
+    def test_citazioni_verificate(self):
+        """A1: le citazioni con la frase si verificano sui passaggi; la parte che non c'è tra i
+        passaggi si legge dal RAG, una volta sola per documento."""
+        self._configura()
+        c = self._client()
+        h = self._sessione(c)
+        self.llm.risposta = (
+            "Il contributo è di 15.000 euro [Delibera 45.pdf, parte 3: «il contributo è di 15.000 euro»] "
+            "e va al Comune di Cesena [Delibera 45.pdf, parte 2: «Il beneficiario è il Comune di Cesena»]; "
+            "scade il 31/12 [Delibera 45.pdf, parte 3: «scade il 31 dicembre»] [Delibera 45.pdf, parte 1]."
+        )
+        r = c.post(PERCORSO, base_url=ENTE, headers=h,
+                   json={"messaggi": [{"role": "user", "content": "Chi riceve il contributo?"}], "documenti": ["d" * 32]})  # fmt: skip
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        citazioni = r.get_json()["citazioni"]
+        self.assertEqual([(x["indice"], x["sezione"], x["esito"]) for x in citazioni], [
+            (0, 3, "verificata_con_tolleranza"), (1, 2, "verificata"), (2, 3, "non_verificata"), (3, 1, "non_verificata")])  # fmt: skip
+        prima = citazioni[0]
+        self.assertEqual(prima["doc_id"], "d" * 32)
+        self.assertEqual(prima["documento"], "Delibera 45.pdf")
+        self.assertEqual(prima["estratto"], "Il contributo è di 15.000 euro")
+        self.assertEqual(prima["sezione_trovata"], 3)
+        self.assertIn(prima["marcatore"], r.get_json()["testo"])
+        letture = [q for q in self.rag.richieste if q.url.path.endswith("/sections")]
+        self.assertEqual(len(letture), 1)  # la parte 2 non era tra i passaggi: una lettura
+
+    def test_citazioni_con_documento_non_leggibile(self):
+        self._configura()
+        c = self._client()
+        h = self._sessione(c)
+        self.rag.sezioni = []  # il RAG non restituisce le parti
+        self.llm.risposta = "Va al Comune [Delibera 45.pdf, parte 2: «Il beneficiario è il Comune di Cesena»]"
+        r = c.post(PERCORSO, base_url=ENTE, headers=h,
+                   json={"messaggi": [{"role": "user", "content": "Chi riceve il contributo?"}], "documenti": ["d" * 32]})  # fmt: skip
+        self.assertEqual(r.get_json()["citazioni"][0]["esito"], "documento_non_leggibile")
+        # senza documenti nessuna verifica e nessun campo in più
+        self.assertEqual(self._invia(c, [{"role": "user", "content": "x"}]).get_json(), {"testo": self.llm.risposta.strip()})
+
+
 class AzioniApi(ConRag):
     """Riassumi, Confronta, Estrai: validazione, lavoro accodato, stato solo per chi l'ha avviata."""
 
@@ -438,13 +497,17 @@ class AzioniApi(ConRag):
             motore = create_async_engine(self.url)
             async with motore.begin() as conn:
                 await conn.execute(update(AssistenteLavoro).where(AssistenteLavoro.id == azione["id"]).values(
-                    stato="COMPLETATA", risultato="| Scadenza | Fonte |", avanzamento={"fatti": 3, "totale": 3}))
+                    stato="COMPLETATA", avanzamento={"fatti": 3, "totale": 3},
+                    risultato="| Scadenza | Fonte |\n| 31/12 | [Delibera 45.pdf, parte 3: «contributo è di 15.000»] |"))
             await motore.dispose()
 
         asyncio.run(concludi())
         stato = c.get(f"/api/v1/assistente/azioni/{azione['id']}", base_url=ENTE).get_json()
         self.assertEqual(stato["stato"], "completata")
-        self.assertEqual(stato["testo"], "| Scadenza | Fonte |")
+        self.assertTrue(stato["testo"].startswith("| Scadenza | Fonte |"))
+        # A1: la citazione del risultato si verifica sulle parti lette dal RAG
+        self.assertEqual([(x["sezione"], x["esito"], x["doc_id"]) for x in stato["citazioni"]],
+                         [(3, "verificata", "d" * 32)])  # fmt: skip
         self.assertEqual(stato["avanzamento"], {"fatti": 3, "totale": 3})
         # un altro utente non la vede né la annulla
         altro = self._client(username="admin")
@@ -457,6 +520,7 @@ class AzioniApi(ConRag):
 class Temperatura(unittest.IsolatedAsyncioTestCase):
     async def test_temperatura_propria_della_chat(self):
         settings = Settings(
+            secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
             _env_file=None, jwt_secret="x" * 40, llm_provider="ollama", llm_model="prova",
             llm_temperatura=0.0, llm_temperatura_redazione=0.2, llm_temperatura_assistente=0.7,
         )  # fmt: skip

@@ -9,3 +9,5 @@ bcrypt==5.0.0  # hash bcrypt delle password di utenti importati
 pyjwt==2.15.1
 openpyxl==3.1.5  # importazione delle strutture organizzative (e del modulo anticorruzione)
 pypdf==6.17.0  # Patrimonio: lettura delle visure catastali in PDF (common/patrimonio/lettore_visure)
+pyotp==2.12.5  # AURA S1: secondo fattore TOTP degli amministratori (common/secondo_fattore.py, MIT)
+segno==1.6.6  # AURA S1: codice QR dell'attivazione in PNG, puro Python senza Pillow (BSD)

@@ -374,6 +374,11 @@ async def _registra(sessione, **valori) -> None:
     async with _CONFIGURAZIONE.sessionmaker() as s:
         s.add(riga)
         await s.commit()
+        _ULTIMA_USCITA.set(riga.id)  # S2: collegamento dal registro dell'IA (common/registro_ia.py)
+
+
+# S2 (common/registro_ia.py): id dell'ultima riga del registro delle uscite scritta in questo task
+_ULTIMA_USCITA: contextvars.ContextVar[int | None] = contextvars.ContextVar("riservatezza_ultima_uscita", default=None)
 
 
 async def consenti_uscita(

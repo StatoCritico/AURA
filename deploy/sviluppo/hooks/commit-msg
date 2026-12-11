@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Controllo del messaggio di commit (proposta S5, deploy/sviluppo/LEGGIMI_segreti.md): il
+# messaggio resta pubblico per sempre come il codice. Si attiva insieme a pre-commit con
+#   git config core.hooksPath deploy/sviluppo/hooks
+# - segreti: gitleaks (stdin) con .gitleaks.toml, se gitleaks è installato;
+# - nomi interni: espressioni della lista privata (AURA_NOMI_INTERNI_FILE o .git/aura_nomi_interni.txt).
+# Il messaggio scritto non si perde: git lo lascia in .git/COMMIT_EDITMSG.
+set -u
+messaggio=${1:?manca il file del messaggio}
+radice=$(git rev-parse --show-toplevel) || exit 0
+comune=$(git rev-parse --git-common-dir)
+bloccato=0
+
+# righe di commento che git toglie dal messaggio
+testo=$(grep -v '^#' "$messaggio" | tr -d '\r')
+
+gl=""
+for candidato in "${GITLEAKS:-}" gitleaks gitleaks.exe; do
+  [ -n "$candidato" ] && command -v "$candidato" >/dev/null 2>&1 && { gl=$candidato; break; }
+done
+if [ -n "$gl" ]; then
+  if ! printf '%s\n' "$testo" | "$gl" stdin --no-banner --redact -c "$radice/.gitleaks.toml" -l error >&2; then
+    echo "BLOCCATO [segreti]: il messaggio di commit contiene un possibile segreto." >&2
+    bloccato=1
+  fi
+fi
+
+lista=${AURA_NOMI_INTERNI_FILE:-$comune/aura_nomi_interni.txt}
+if [ -r "$lista" ]; then
+  espressioni=$(tr -d '\r' < "$lista" | grep -vE '^[[:space:]]*(#|$)' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+  if [ -n "$espressioni" ] && printf '%s\n' "$testo" | grep -q -i -E -e "$espressioni"; then
+    echo "BLOCCATO [nomi interni]: il messaggio di commit contiene un nome interno: usa un nome generico." >&2
+    bloccato=1
+  fi
+fi
+
+[ "$bloccato" -eq 0 ] || echo "Il messaggio scritto è in .git/COMMIT_EDITMSG (git commit -e -F .git/COMMIT_EDITMSG per riprenderlo)." >&2
+exit "$bloccato"

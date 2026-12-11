@@ -1,6 +1,6 @@
 """Servizio documenti su pa-common: Markdown per la trasparenza (anche da atti firmati .p7m),
-PDF scansionati segnalati (li legge il RAG: il converter non ha un OCR), conversione con
-LibreOffice e codici d'errore HTTP.
+PDF scansionati segnalati (li legge il RAG: il converter non ha un OCR), pagine separate da \\f per
+la ricerca nei documenti (AURA), conversione con LibreOffice e codici d'errore HTTP.
     cd converter/tests && python test_converter.py
 """
 
@@ -95,6 +95,20 @@ class Converter(unittest.TestCase):
         r = self._markdown(pdf_scansionato(), "scansione.pdf", "?scansioni=blocca")
         self.assertEqual(r.status_code, 422)
         self.assertNotIn("codice", r.get_json())
+
+    def test_pagine_separate(self):
+        """AURA, ricerca nei documenti: con pagine=separate le pagine del PDF sono separate da \\f."""
+        import pymupdf
+
+        documento = pymupdf.open()
+        for testo in ("Prima pagina", "Seconda pagina: penale giornaliera", "Terza pagina con la firma"):
+            pagina = documento.new_page()  # almeno 50 caratteri per pagina, altrimenti è un'immagine
+            pagina.insert_text((50, 80), f"{testo} della determinazione del dirigente dell'Ufficio tecnico.")
+        contenuto = documento.tobytes()
+        separate = self._markdown(contenuto, "atto.pdf", "?pagine=separate").get_json()["markdown"]
+        self.assertEqual(separate.count("\f"), 2)
+        self.assertIn("penale giornaliera", separate.split("\f")[1])
+        self.assertNotIn("\f", self._markdown(contenuto, "atto.pdf").get_json()["markdown"])
 
     @unittest.skipIf(shutil.which("soffice") is None, "LibreOffice non installato")
     def test_converti_in_pdf(self):

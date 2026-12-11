@@ -15,9 +15,11 @@ from pa_common.errori import FileNonValido
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from auth.ldap import LdapAuthenticator
+from auth.secondo_fattore import sessione_senza_secondo_fattore
 from auth.token import COOKIE, decodifica_token
 from web import ErroreApi
 from common import archivio, riservatezza
+from common import registro_ia  # S2
 from common.posta import invia as invia_email
 from common.config import Settings
 from common.models import AuditLog, Ente, EnteDominio, Modulo, Ruolo, User
@@ -194,6 +196,12 @@ async def utente_corrente() -> User:
     if user is None or not user.attivo or payload.get("tv", 0) != (user.token_version or 0):
         log.debug("%s: utente %s inesistente, disattivato o sessione revocata", request.path, payload["sub"])
         raise _NON_AUTENTICATO
+    # AURA S1: un amministratore senza il secondo fattore verificato rientra (sessione aperta
+    # prima dell'aggiornamento o utente diventato amministratore nel frattempo)
+    if sessione_senza_secondo_fattore(user, payload, settings):
+        log.debug("%s: amministratore %s senza secondo fattore verificato", request.path, user.username)
+        raise _NON_AUTENTICATO
+    g.secondo_fattore = bool(payload.get("sf"))
     ente_dominio = await ente_richiesta()
     # il token vale solo sul dominio del suo ente: un Host falsificato non apre altri enti
     if ente_dominio is None or user.ente_id != ente_dominio.id or payload.get("ente") != user.ente_id:
@@ -202,6 +210,8 @@ async def utente_corrente() -> User:
     g.ente = ente_dominio
     # AURA: ente e utente delle uscite verso l'esterno di questa richiesta (common/riservatezza)
     riservatezza.imposta_contesto(ente_id=ente_dominio.id, utente=user.username)
+    # S2: rotta e oggetto della richiesta per il registro dell'IA (common/registro_ia.py)
+    registro_ia.imposta_richiesta(request.endpoint, request.view_args, user.id)
     return user
 
 

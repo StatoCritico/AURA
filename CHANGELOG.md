@@ -3,6 +3,49 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
 tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 18/12/2026, notte – Funzioni riprese da MikeOSS (preparate l'11/12 nel ramo `aura/mikeoss`)
+
+Dalla relazione «Funzioni di MikeOSS utili ad AURA – rev. 2». Idee di [MikeOSS](https://github.com/open-legal-products/mike)
+(AGPL-3.0) riscritte in Python e Dart, senza copiarne il codice. Migrazioni 0100-0104.
+
+- **Citazioni verificate (A1)**: l'assistente cita `[Documento, parte N: «frase breve»]`; la frase si cerca nel testo
+  (spazi, maiuscole, punteggiatura, parole spezzate a fine riga, ellissi) e ogni citazione è un pulsante con l'esito
+  (verificata, con tolleranza, in un'altra parte, non verificata, documento non leggibile) che apre l'estratto.
+  Anche nei risultati di Riassumi, Confronta ed Estrai. `progettazione/mikeoss_citazioni.md`.
+- **Ricerca nel testo dei documenti (A2)**: il worker legge ogni 10 minuti i testi dei file della cartella CONTRATTI
+  e degli atti (solo i nuovi o cambiati); ricerca con i permessi di «I miei atti» e indicazione della copertura
+  (indicizzati, in attesa, falliti, scansioni senza OCR); scheda **Documenti** del contratto e «Cerca anche in:»
+  nell'assistente, con estratti citabili e verificati; il modello sa che zero risultati non provano l'assenza.
+  Converter: `/markdown?pagine=separate`. Migrazione 0101. `progettazione/mikeoss_ricerca.md`.
+- **Cronologia delle versioni (R2)**: pulsante **Versioni** negli atti di «I miei atti» e nei verbali di Controllo
+  atti; una versione nasce solo se il contenuto cambia (stesso testo in ODT, DOCX, PDF, PDF/A = una versione; gli
+  scaricamenti uguali restano solo nel registro; l'atto caricato per il controllo non è una versione); impronta
+  SHA-256, copia conservata da AURA per `AURA_VERSIONI_ANNI` anni (10), verifica del file nella cartella, confronto,
+  ripristino. Migrazione 0100. `progettazione/mikeoss_versioni.md`.
+- **Approvazione delle scritture dei server MCP (A5, A6)**: strumenti classificati lettura/scrittura (Archivi → Server
+  MCP → Strumenti); una scrittura diventa una richiesta che solo chi l'ha generata approva (menu utente «Richieste
+  da approvare»), eseguita una volta, scadenza `MCP_SCADENZA_MINUTI` (30); argomenti controllati con JSON Schema
+  (`MCP_VALIDAZIONE=registra|blocca|spenta`). Migrazione 0102. `progettazione/mikeoss_strumenti.md`.
+- **Istruzioni ostili rilevate dal codice (A7)**: nei documenti caricati, nei passaggi del RAG e nei risultati degli
+  strumenti; avviso in fondo alla risposta e nel registro, senza bloccare.
+- **Secondo fattore per gli amministratori (S1)**: codice TOTP obbligatorio per chi ha il ruolo ADMIN, qualunque sia
+  l'accesso (locale, AD, Keycloak); attivazione con codice QR e 10 codici di recupero; azzeramento da Amministrazione →
+  Utenti o con `deploy/enti.py azzera-secondo-fattore`; gli altri utenti entrano come prima.
+  `SECONDO_FATTORE_AMMINISTRATORI` (true). Migrazione 0103. `progettazione/mikeoss_accesso.md`.
+- **Registro IA (S2)**: Amministrazione → **Registro IA**, solo per gli amministratori: ogni richiesta a un modello
+  (chi, quando, funzione, modello, interno/esterno, pseudonimi, esito, durata; mai i testi), collegata al registro delle
+  uscite; filtri, riepilogo, CSV; conservazione 90 giorni con pulizia giornaliera. Migrazione 0104.
+  `progettazione/mikeoss_registro.md`.
+- **Assistente specialistico** (insieme a queste funzioni): le etichette citate ([N1], [D1], [R1], [W1]) si
+  confrontano con i passaggi ricevuti (campo `etichette`; una fonte citata che non c'era diventa un avviso); il
+  rilevatore delle istruzioni ostili analizza anche i passaggi delle fonti, dei documenti, del RAG e delle pagine web;
+  le chiamate al server MCP dello specialistico passano da `strumenti_mcp.verifica_lettura` (A5). Gli `avvisi` della
+  risposta ora si vedono nell'app; con un argomento «Cerca anche in:» non compare.
+- **Segreti (S5)**: gitleaks su GitHub a ogni push (`.github/workflows/segreti.yml`, `.gitleaks.toml`, nomi interni dal
+  segreto `AURA_NOMI_INTERNI`), controllo prima del commit sul PC (`deploy/sviluppo/hooks`, istruzioni in
+  `deploy/sviluppo/LEGGIMI_segreti.md`), `SECURITY.md`, `.gitignore` più severo. Cronologia pubblicata controllata:
+  nessun segreto e nessun nome interno. `progettazione/mikeoss_segreti.md`.
+
 ## 18/12/2026 – Raccolta della normativa dai portali e archivio degli atti in file
 
 Sopra l'assistente specialistico del 18/12/2026. Nessuna migrazione. Istruzioni:
@@ -128,6 +171,105 @@ datitec. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-18_assistente_special
   con i raccoglitori `burert`, `demetra`, `arpae_normativa` (ambiente) e `fesr_er_bandi` (energia); nessun bando
   FESR aperto agli enti pubblici all'11/12/2026, quindi nessun bando negli elenchi.
 
+### Server MCP (18/12/2026)
+
+- **L'assistente specialistico è un server MCP**, usato e configurato come Normattiva: servizio `mcp-specialistica`
+  (contenitore `aura-mcp-specialistica`, profilo `mcp`, Streamable HTTP su `http://mcp-specialistica:8000/mcp`,
+  nessuna porta sull'host, stesso database dell'API, un ente per server con `SPECIALISTICA_MCP_ENTE`, chiave
+  facoltativa `SPECIALISTICA_MCP_CHIAVE`). Sei strumenti di sola lettura con nomi e descrizioni in italiano:
+  `elenca_argomenti`, `elenca_regioni`, `cerca_fonti` (passaggi con estremi, riferimento, testo, url, ambito, regione;
+  regione predefinita quella dell'ente), `fonti_argomento`, `testo_fonte` (anche un solo articolo), `bandi_aperti`.
+- **Archivi → Server MCP → «Assistente specialistico»** (migrazione 0112, attivo, interno): indirizzo, chiave,
+  attivo e «Prova connessione» come gli altri server; anche in Stato dei servizi.
+- **Assistente** (messaggi e azioni con argomento): le fonti ufficiali arrivano dal server MCP (`cerca_fonti`, e
+  `bandi_aperti` se la domanda parla di bandi, contributi o finanziamenti) con lo stesso budget e le stesse
+  `fonti_usate`; se il server è disattivato o non risponde l'assistente usa il recupero interno e lo dice negli
+  `avvisi` della risposta e nel log. Nessun cambiamento dell'API verso l'app.
+
+## 18/12/2026 – Patrimonio → Identifica, codici Belfiore dall'ISTAT, vista Modello con tetti e finestre
+
+- **Patrimonio → Identifica** (voce nuova, «Mostra / Usa / Inattivo»): per una sede si scelgono sulla mappa le particelle
+  catastali (clic, clic su un edificio, Maiusc + trascinamento) e il punto; anteprima e conferma scrivono **subito nella
+  tabella catasto** (righe nuove e chiuse, subalterni), con le visure facoltative; il contorno si ricalcola. Pulsante
+  «Correggi sulla mappa» nella scheda della sede. Migrazione **0111** (`catasto_mappa`, `tetti_scelti`).
+- **Contorni**: le particelle scelte si disegnano sempre, quelle tolte non tornano; ricerca con il **codice Belfiore** del
+  comune; esito «parziale» con le particelle mancanti.
+- **Codici Belfiore** scaricati dal worker dall'ISTAT ogni 7 giorni (copia inclusa finché non c'è).
+- **Vista «Modello»** (Mappa, Manutenzione, Energia, Identifica): edifici come nei Modelli 3D di EuGEnio, con tetti
+  (disegnato dall'utente, rilievo, LiDAR, colmo, ipotesi) e finestre indicative; pannello **Coperture** per disegnare i
+  tetti, salvati per tutti (`/mappa/tetti`, esporta/importa compatibili con EuGEnio).
+  Istruzioni: `deploy/datitec/aggiornamenti/2026-12-18_identifica.md`.
+
+## 18/12/2026 – Contratti: codice unico (migrazione 0110)
+
+- Indici unici `uq_contratti_codice` e `uq_contratti_progressivo` (anno, categoria, progressivo) sulla tabella
+  `contratti`, previsti dallo schema del piano e assenti su datitec; con doppioni la migrazione li elenca e si ferma.
+  Nessuna ricostruzione. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-18_contratti_codice_unico.md`.
+
+## 18/12/2026 – Contratti alla v9 (accordi quadro, migrazione 0107)
+
+- La tabella `contratti` di datitec era alla v8: la **0107** la porta alla v9 nel database `aura` (codice fino a 10
+  caratteri, formato con AQNN e AQNNCANN, colonna `esecutrice_id`), prima della 0109.
+  Istruzioni: `deploy/datitec/aggiornamenti/2026-12-18_contratti_v9.md`.
+
+## 18/12/2026 – Correzione delle migrazioni 0108 e 0109 (collazioni)
+
+- Su datitec il database ha collazione predefinita `utf8mb4_0900_ai_ci` e le tabelle `utf8mb4_unicode_ci`: la **0108**
+  si fermava con ERROR 1267 (tabelle di appoggio ora con la collazione di `fasi`) e il trigger delle gare della **0109**
+  non dipende più dalla collazione. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-18_correzione_collazioni.md`.
+
+## 18/12/2026, sera – Tabelle modificabili e autonomia da Bitrix24, Global service e gare, gestione delle fasi, solo cartelle v06
+
+- **AURA autonoma da NocoBase e da Bitrix24** (decisioni del 18/12): tipi di contratto, classificazioni, codici degli
+  appalti e tipi di ruolo si modificano in AURA; nei contratti fase e classificazione; nella scheda del contratto si
+  creano, modificano e chiudono interventi e ruoli. Resta non modificabile solo l'ID Bitrix24 (e ciò che calcola il
+  database). Le copie notturne vanno riscritte nella direzione AURA → Bitrix24.
+- **Codici**: global service **GSNN** (tipo «GS Global service») e gare **AAGNN** (27G01…); il tipo GL non vale più come global.
+- **Gestione delle fasi** (chi elimina gli atti): Amministrativi 00-29, 44 Ordini, 45 Fatture; mista 41-43; RUP le altre.
+- **Cartelle delle fasi**: AURA riconosce solo i nomi v06 esatti; le altre sono elencate in un avviso della cronologia.
+- Migrazione **0109**. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-18_tabelle_gestione.md`.
+
+## 18/12/2026, sera – RUP: codici fiscali con spazi, correzioni dell'amministratore, Unisci RUP; righe delle tabelle
+
+- Codici fiscali con spazi o caratteri invisibili in mezzo (lasciati da Word) accettati: AURA li toglie da sola.
+- **Contratti → RUP**: l'amministratore modifica tutti i campi, anche Nome e cognome ed E-mail (i contratti passano alla
+  nuova e-mail); **Unisci RUP…** per la stessa persona inserita due volte.
+- Tabelle: al passaggio del mouse si evidenziano tutte le righe, anche quelle grigie e quella selezionata.
+  Nessuna migrazione. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-18_rup_unisci.md`.
+
+## 18/12/2026, pomeriggio – RUP (Elimina, colonna Contratti), sottovoci di Contratti, doppio clic, tipi di ruolo, schede singole, fasi v06
+
+- **Contratti → RUP**: colonna **Contratti** con il numero dei contratti correnti del RUP; **Elimina RUP…** (solo
+  amministratore) che chiede a quale RUP attivo riversare i contratti, in un'unica transazione; in **Unisci RUP** la
+  casella «Elimina il doppione dopo l'unione».
+- **Contratti**: sottovoci **Diretti · Accordi quadro · Contratti applicativi · Gare · Global**; l'API accetta
+  `macro=diretto`, `gara`, `global` (`affidamento` e `servizio_professionale` restano validi).
+- **Doppio clic sulle righe** riconosciuto da AURA (due clic sulla stessa riga entro mezzo secondo) in tutte le tabelle;
+  nelle Sedi la ricerca resta tornando all'elenco.
+- **Contratti → Tipi di ruolo**: pulsante **Importa i tipi di ruolo…** (amministratore).
+- **Schede singole**: caselle con bordo sottile, etichette allineate a destra, modifica con un clic (Invio o uscita dal
+  campo salva, Esc annulla), errore sotto la casella; componente comune `ui/comune/campi_scheda.dart`.
+- **Fasi dei contratti v06** (52 fasi) al posto delle v04: Affidamento 00-29, Progettazione 30-39, Esecuzione 40-60,
+  Chiusura 91-98, Archivio 99; file `progettazione/fasi/fasi_contratti_v06.xlsx`; le cartelle esistenti non si
+  rinominano. Migrazione **0108**. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-18_contratti_fasi.md`.
+
+## 18/12/2026 – RUP: correzioni al volo nell'anteprima; Gruppi: pulsanti generali, Duplica, Svuota
+
+- **Contratti → RUP → Importa o aggiorna**: nell'anteprima si correggono luogo e data di nascita (anche scritta per
+  esteso) e codice fiscale, con ricontrollo automatico (data, carattere di controllo, coerenza con nome, cognome e
+  data); l'unità operativa si sceglie dalle strutture attive; i blocchi non riconosciuti si compilano a mano;
+  «Importa» si ferma sulle righe che il database rifiuterebbe (`POST /contratti/rup/import/ricontrolla`).
+- **Amministrazione → Gruppi**: pulsanti generali «Usa», «Mostra», «Inattivo» da applicare con un clic o con un
+  rettangolo trascinato su più voci e gruppi; nel menu ⋮ **Duplica…** e **Svuota…**. Nessuna migrazione.
+  Istruzioni: `deploy/datitec/aggiornamenti/2026-12-18_rup_correzioni_gruppi.md`.
+
+## 17/12/2026, notte – RUP: importazione con le colonne di data di NocoBase
+
+- **Contratti → RUP → Importa**: corretto l'errore «Field 'created_at' doesn't have a default value». Quando crea o
+  modifica una riga di una tabella di NocoBase, AURA valorizza le colonne di sistema con la data che esistono
+  (`createdAt`/`created_at` alla creazione, `updatedAt`/`updated_at` a ogni modifica). Nessuna migrazione.
+  Istruzioni: `deploy/datitec/aggiornamenti/2026-12-17_rup_created_at.md`.
+
 ## 17/12/2026, sera – Manutenzione ed Energia: edifici con la mappa 3D; rotella più lenta; X sulla scheda della sede
 
 - **Manutenzione** ed **Energia** (al posto di «lavori in corso»): elenco degli edifici a sinistra (codice, comune,
@@ -155,22 +297,6 @@ datitec. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-18_assistente_special
   nuovi, cambiati o più vecchi di 60 giorni, e si ferma se il servizio chiede di rallentare. Di giorno la mappa li
   legge già pronti (fino a 200 per richiesta). Esito in `GET /mappa/contorni/riepilogo`. I file passano in
   `<archivio>/mappa_contorni/` (i vecchi per ente sono ignorati e si rifanno la prima notte).
-
-### Server MCP (18/12/2026)
-
-- **L'assistente specialistico è un server MCP**, usato e configurato come Normattiva: servizio `mcp-specialistica`
-  (contenitore `aura-mcp-specialistica`, profilo `mcp`, Streamable HTTP su `http://mcp-specialistica:8000/mcp`,
-  nessuna porta sull'host, stesso database dell'API, un ente per server con `SPECIALISTICA_MCP_ENTE`, chiave
-  facoltativa `SPECIALISTICA_MCP_CHIAVE`). Sei strumenti di sola lettura con nomi e descrizioni in italiano:
-  `elenca_argomenti`, `elenca_regioni`, `cerca_fonti` (passaggi con estremi, riferimento, testo, url, ambito, regione;
-  regione predefinita quella dell'ente), `fonti_argomento`, `testo_fonte` (anche un solo articolo), `bandi_aperti`.
-- **Archivi → Server MCP → «Assistente specialistico»** (migrazione 0112, attivo, interno): indirizzo, chiave,
-  attivo e «Prova connessione» come gli altri server; anche in Stato dei servizi.
-- **Assistente** (messaggi e azioni con argomento): le fonti ufficiali arrivano dal server MCP (`cerca_fonti`, e
-  `bandi_aperti` se la domanda parla di bandi, contributi o finanziamenti) con lo stesso budget e le stesse
-  `fonti_usate`; se il server è disattivato o non risponde l'assistente usa il recupero interno e lo dice negli
-  `avvisi` della risposta e nel log. Nessun cambiamento dell'API verso l'app.
-
 ## 08/12/2026 – RUP: anagrafica per gli atti e importazione; colori dei menu per permesso; Archivi → Webhook (Bitrix24)
 
 - **Contratti → RUP** (nuova scheda `contratti.rup`): anagrafica dei RUP per gli atti con titolo, nome e cognome,

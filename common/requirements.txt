@@ -18,6 +18,8 @@ anthropic==1.13.0
 aio-pika==10.1.1
 # modelli di atto (pacchetto/modelli/*.yaml)
 pyyaml==6.0.3
+# validazione degli argomenti degli strumenti MCP con lo schema JSON (common/strumenti_mcp.py, A6)
+jsonschema==4.26.0
 # sanificazione dell'HTML dei documenti della trasparenza (common/trasparenza/sicurezza.py)
 nh3==0.3.7
 snowballstemmer==3.0.1  # radici delle parole italiane per la ricerca (common/ricerca.py)

@@ -79,6 +79,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('amministrazione.posta', 'Posta in uscita', 'amministrazione'),
   VocePermessi('amministrazione.stato_servizi', 'Stato dei servizi', 'amministrazione'),
   VocePermessi('amministrazione.riservatezza', 'Riservatezza', 'amministrazione'),
+  VocePermessi('amministrazione.registro_ia', 'Registro IA', 'amministrazione'), // S2: solo l'amministratore
   VocePermessi('amministrazione.dati_atti', 'Dati per gli atti', 'amministrazione'),
   VocePermessi('amministrazione.pacchetti', 'Pacchetti', 'amministrazione'),
 ];

@@ -26,6 +26,9 @@ from deps import (
 from common.documenti import DocumentiError
 from schemas import Schema
 from verbale import DatiVerbale, verbale_odt
+from routers.versioni import registra_documento  # R2: cronologia delle versioni
+from common.versioni import impronta  # R2
+from dataclasses import replace  # R2
 from web import ErroreApi, allegato, corpo, out, parametri
 from common.models import (
     AttoControllato,
@@ -313,17 +316,16 @@ async def verbale(verifica_id: str):
     revisore = await sessione.get(User, verifica.revisore_id) if verifica.revisore_id else None
     tipologia = await sessione.get(TipologiaAtto, atto.tipologia_atto) if atto.tipologia_atto else None
     ente = (await impostazioni_ente(sessione, verifica.ente_id)).dati_json or {}
-    odt = verbale_odt(
-        DatiVerbale(
-            ente=str(ente.get("ente") or ""),
-            controllo=controllo.titolo if controllo else "",
-            atto=atto,
-            verifica=verifica,
-            revisore=(revisore.nome_completo or revisore.username) if revisore else None,
-            tipologia=tipologia.descrizione if tipologia else None,
-            oggi=datetime.now(impostazioni().tz).date(),
-        )
+    dati_verbale = DatiVerbale(
+        ente=str(ente.get("ente") or ""),
+        controllo=controllo.titolo if controllo else "",
+        atto=atto,
+        verifica=verifica,
+        revisore=(revisore.nome_completo or revisore.username) if revisore else None,
+        tipologia=tipologia.descrizione if tipologia else None,
+        oggi=datetime.now(impostazioni().tz).date(),
     )
+    odt = verbale_odt(dati_verbale)
     contenuto = odt
     if q.formato != "odt":
         try:
@@ -332,6 +334,10 @@ async def verbale(verifica_id: str):
             raise ErroreApi(HTTPStatus.BAD_GATEWAY, str(e)) from e
     numero = re.sub(r"[^A-Za-z0-9_-]+", "-", atto.numero_registro or "").strip("-")
     nome = f"verbale-controllo{f'-{numero}' if numero else ''}.{'pdf' if q.formato.startswith('pdf') else q.formato}"
-    audit(sessione, utente(), "verifica", verifica.id, "VERBALE", {"formato": q.formato})
+    # R2: versione 1 alla prima produzione, poi solo se il contenuto cambia (es. un esito rivisto);
+    # il contenuto si confronta sul verbale senza la data di generazione, che cambia ogni giorno
+    await registra_documento(sessione, "verbale", verifica.id, contenuto, nome, formato=q.formato,
+                             nota="verbale del controllo", sorgente=verbale_odt(replace(dati_verbale, oggi=date(2000, 1, 1))))  # fmt: skip
+    audit(sessione, utente(), "verifica", verifica.id, "VERBALE", {"formato": q.formato, "sha256": impronta(contenuto)})
     await sessione.commit()
     return allegato(contenuto, MIME[q.formato], nome)

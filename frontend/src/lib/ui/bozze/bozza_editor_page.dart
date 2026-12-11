@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
 import '../verifica/pannello_verifica.dart';
+import '../atti/versioni_dialog.dart'; // R2: cronologia delle versioni
 import 'scelta_riferimenti.dart';
 import '../permessi.dart';
 
@@ -1549,6 +1550,13 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
           ]),
         ),
       )),
+      // R2 (MikeOSS): versioni del documento salvate o scaricate, con impronta SHA-256
+      OutlinedButton.icon(
+        onPressed: () => mostraVersioni(context, oggetto: 'bozza', oggettoId: widget.bozzaId,
+            titolo: 'Versioni del documento dell\'atto'),
+        icon: const Icon(Icons.history),
+        label: const Text('Versioni'),
+      ),
       ValueListenableBuilder<String>(
         valueListenable: _statoSalvataggio,
         builder: (context, stato, _) => Text(stato, style: tema.textTheme.bodySmall),

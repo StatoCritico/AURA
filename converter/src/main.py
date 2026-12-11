@@ -54,6 +54,8 @@ FORMATI_USCITA = ufficio.FORMATI_USCITA
 MIME = ufficio.MIME
 # testo in Markdown: quelli di pa-common più le presentazioni (passando dal PDF)
 FORMATI_MARKDOWN_UFFICIO = set(FORMATI_MARKDOWN) | ufficio.PRESENTAZIONI
+# AURA, ricerca nei documenti: separatore delle pagine con /markdown?pagine=separate
+SALTO_PAGINA = "\f"
 
 
 # .env della radice del repository (in sviluppo: converter/src/../../.env) e della cartella
@@ -142,6 +144,7 @@ def converti_in_markdown(
     settings: Settings,
     tempi: Tempi | None = None,
     blocca_scansioni: bool = False,
+    separatore_pagine: str = "\n\n",
 ) -> str:
     """Testo di un documento in Markdown (pa-common): sbusta le firme .p7m. Solleva
     `OcrNonDisponibile` se ha pagine scansionate (o è un'immagine), o con `blocca_scansioni`
@@ -159,6 +162,7 @@ def converti_in_markdown(
         max_pagine=settings.max_pagine_pdf,
         tempi=tempi,
         blocca_scansioni=blocca_scansioni,
+        separatore_pagine=separatore_pagine,
     )
 
 
@@ -275,7 +279,9 @@ def create_app(settings: Settings | None = None) -> Flask:
     @app.post("/markdown")
     def markdown_file():
         """Testo del documento in Markdown (usato dal modulo trasparenza). `scansioni=blocca`:
-        un documento scansionato non si legge (422 DOCUMENTO_SCANSIONATO)."""
+        un documento scansionato non si legge (422 DOCUMENTO_SCANSIONATO). `pagine=separate`
+        (AURA, ricerca nei documenti): le pagine dei PDF (e delle presentazioni) separate dal
+        carattere di salto pagina (\\f) invece che da una riga vuota."""
         file = request.files.get("file")
         if file is None:
             raise ErroreConversione(HTTPStatus.UNPROCESSABLE_ENTITY, "File mancante")
@@ -289,6 +295,7 @@ def create_app(settings: Settings | None = None) -> Flask:
             testo = converti_in_markdown(
                 contenuto, file.filename or "", libreoffice=libreoffice, settings=settings, tempi=tempi,
                 blocca_scansioni=request.args.get("scansioni") == "blocca",
+                separatore_pagine=SALTO_PAGINA if request.args.get("pagine") == "separate" else "\n\n",
             )  # fmt: skip
         except DocumentoScansionato as e:
             raise ErroreConversione(

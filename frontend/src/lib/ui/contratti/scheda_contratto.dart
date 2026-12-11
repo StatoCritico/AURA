@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../permessi.dart';
+import '../comune/ricerca_documenti.dart'; // A2: Cerca nei documenti
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
 import 'contratti_api.dart';
@@ -12,7 +13,8 @@ import 'tabelle_riferimento.dart';
 /// secondo la famiglia (campo `schede` dell'API): accordo quadro → Contratti applicativi;
 /// affidamento, contratto applicativo, gara e global service → Ordini di lavoro (AURA) e
 /// Interventi; tutti → Ruoli; servizio professionale → i ruoli che il professionista copre sui
-/// contratti serviti; sempre la Cronologia (eventi con fonte, D2: cronologia.dart) e lo Storico
+/// contratti serviti; sempre la Cronologia (eventi con fonte, D2: cronologia.dart), i Documenti
+/// (A2: ricerca nel testo dei file della cartella, comune/ricerca_documenti.dart) e lo Storico
 /// delle modifiche (trigger del database). Interventi e ruoli erano specchi di Bitrix24: dal
 /// 18/12/2026 si scrivono in AURA (decisione dell'utente: AURA autonoma da Bitrix24).
 class SchedaContratto extends StatelessWidget {
@@ -75,6 +77,7 @@ class SchedaContratto extends StatelessWidget {
           _ => ('Ruoli', Icons.badge_outlined, _Ruoli(contrattoId: id, riferimenti: riferimenti, solaLettura: solaLettura)),
         },
       ('Cronologia', Icons.timeline, CronologiaContratto(contrattoId: id, solaLettura: solaLettura)),
+      ('Documenti', Icons.manage_search, CercaNeiDocumenti(contrattoId: id)), // A2: ricerca nel testo dei file
       ('Storico', Icons.history, _Storico(contrattoId: id)),
     ];
     return DefaultTabController(

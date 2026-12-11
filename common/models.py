@@ -1280,3 +1280,206 @@ class Percorso(Base):
     chiave: Mapped[str] = mapped_column(String(50), primary_key=True)
     percorso: Mapped[str] = mapped_column(String(500))
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+# --- A2 (MikeOSS): testo estratto dei documenti per la ricerca (0101_testi_documenti.sql) ---------
+# Logica in common/testi_documenti.py (indicizzazione nel worker) e common/ricerca_documenti.py
+# (ricerca con i permessi, copertura). Il FULLTEXT ngram facoltativo non è nel modello (solo MySQL).
+
+
+class TestoDocumento(Base):
+    """Testo estratto di un documento dell'ente: un file della cartella CONTRATTI (origine
+    'contratti', sotto la cartella di un contratto di NocoBase, `fase` = sottocartella NN_Fase) o
+    il testo di un atto di AURA (origine 'atto', `bozza_id`). La versione è l'impronta `sha256`;
+    `sezioni` = [{"pagina", "inizio", "fine"}] in caratteri del testo."""
+
+    __tablename__ = "testi_documenti"
+    __table_args__ = (UniqueConstraint("ente_id", "chiave", name="uq_testi_documenti_chiave"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    chiave: Mapped[str] = mapped_column(String(64))  # SHA-256 di origine e percorso (o bozza)
+    origine: Mapped[str] = mapped_column(String(20))  # contratti, atto
+    contratto_id: Mapped[str | None] = mapped_column(String(36), index=True)
+    bozza_id: Mapped[str | None] = mapped_column(ForeignKey("bozze.id", ondelete="CASCADE"), index=True)
+    fase: Mapped[str | None] = mapped_column(String(200))
+    percorso: Mapped[str | None] = mapped_column(String(1024))  # relativo alla radice CONTRATTI
+    nome: Mapped[str] = mapped_column(String(255))
+    formato: Mapped[str | None] = mapped_column(String(20))
+    dimensione: Mapped[int | None] = mapped_column(BigInteger)
+    mtime: Mapped[int | None] = mapped_column(BigInteger)  # millisecondi dall'epoca
+    sha256: Mapped[str | None] = mapped_column(String(64))
+    testo: Mapped[str | None] = mapped_column(TestoLungo, deferred=True)
+    caratteri: Mapped[int | None] = mapped_column(Integer)
+    sezioni: Mapped[list[Any] | None] = mapped_column(JSON)
+    stato: Mapped[str] = mapped_column(String(20), default="in_attesa")
+    ultimo_esito: Mapped[str | None] = mapped_column(String(20))
+    errore: Mapped[str | None] = mapped_column(String(1000))
+    tentativi: Mapped[int] = mapped_column(Integer, default=0)
+    indicizzato_il: Mapped[datetime | None] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    aggiornato_il: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+# --- R2 (MikeOSS): cronologia delle versioni dei documenti con impronta SHA-256 --------------
+# deploy/k8s/sql/0100_versioni_documento.sql, common/versioni.py, progettazione/mikeoss_versioni.md
+
+
+class VersioneDocumento(Base):
+    """Versione di un documento di un atto scritta da AURA: impronta SHA-256 dei byte scritti
+    (None = «non verificabile»), file nella cartella CONTRATTI (se c'è) e copia conservata da
+    AURA. Le versioni non si cancellano: `cancellata_il` le segna come «cancellate»."""
+
+    __tablename__ = "versioni_documento"
+    __table_args__ = (
+        UniqueConstraint("ente_id", "oggetto", "oggetto_id", "numero", name="uq_versioni_documento_numero"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    oggetto: Mapped[str] = mapped_column(String(20))  # bozza, atto, verbale
+    oggetto_id: Mapped[str] = mapped_column(String(36))
+    numero: Mapped[int] = mapped_column(Integer)
+    nome_file: Mapped[str] = mapped_column(String(255))
+    percorso: Mapped[str | None] = mapped_column(String(1024))  # nella cartella CONTRATTI
+    percorso_copia: Mapped[str | None] = mapped_column(String(255))  # nella cartella delle versioni
+    sha256: Mapped[str | None] = mapped_column(String(64), index=True)
+    # impronta del contenuto (testo normalizzato): nuova versione solo se cambia (decisione 11/12)
+    impronta_contenuto: Mapped[str | None] = mapped_column(String(64))
+    dimensione: Mapped[int | None] = mapped_column(BigInteger)
+    formato: Mapped[str | None] = mapped_column(String(10))
+    formati: Mapped[list[Any] | None] = mapped_column(JSON)  # formati prodotti con questo contenuto
+    origine: Mapped[str] = mapped_column(String(20), default="utente")  # utente, ia, importazione, sistema
+    autore_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    nota: Mapped[str | None] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    cancellata_il: Mapped[datetime | None] = mapped_column(DateTime)
+    # copia conservata da AURA eliminata dopo AURA_VERSIONI_ANNI (la riga resta)
+    copia_eliminata_il: Mapped[datetime | None] = mapped_column(DateTime)
+
+# --- A5 (ramo mikeoss/strumenti): strumenti dei server MCP e richieste di scrittura da approvare ----
+# (0102_strumenti_mcp.sql, common/strumenti_mcp.py, progettazione/mikeoss_strumenti.md)
+
+
+class StrumentoMcp(Base):
+    """Strumento di un server di Archivi → Server MCP, per ente: classificazione lettura/scrittura
+    (automatica dalle annotazioni MCP, correggibile dall'amministratore) e interruttore attivo."""
+
+    __tablename__ = "strumenti_mcp"
+    __table_args__ = (UniqueConstraint("ente_id", "server_id", "nome", name="uq_strumenti_mcp_nome"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    server_id: Mapped[str] = mapped_column(String(36), index=True)  # server_mcp.id
+    nome: Mapped[str] = mapped_column(String(200))
+    descrizione: Mapped[str | None] = mapped_column(Text)
+    schema_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)  # inputSchema
+    annotazioni_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    classificazione_auto: Mapped[str] = mapped_column(String(10), default="scrittura")  # lettura | scrittura
+    classificazione_manuale: Mapped[str | None] = mapped_column(String(10))
+    attivo: Mapped[bool] = mapped_column(Boolean, default=True)
+    impronta: Mapped[str | None] = mapped_column(String(64))  # SHA-256 di descrizione, schema, annotazioni
+    aggiornato_il: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    modificato_da: Mapped[str | None] = mapped_column(String(36))
+
+    @property
+    def classificazione(self) -> str:
+        return self.classificazione_manuale or self.classificazione_auto or "scrittura"
+
+
+class RichiestaScritturaMcp(Base):
+    """Chiamata di uno strumento di scrittura in attesa dell'approvazione dell'utente che l'ha
+    generata: la esegue solo `common.strumenti_mcp.approva`, una volta sola."""
+
+    __tablename__ = "richieste_scrittura_mcp"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    utente_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    server_id: Mapped[str] = mapped_column(String(36))
+    server_nome: Mapped[str] = mapped_column(String(200))
+    strumento: Mapped[str] = mapped_column(String(200))
+    argomenti_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    motivo: Mapped[str | None] = mapped_column(Text)
+    avviso_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)  # istruzioni ostili (A7)
+    impronta: Mapped[str] = mapped_column(String(64))  # server (indirizzo, chiave) + strumento
+    stato: Mapped[str] = mapped_column(String(12), default="in_attesa")
+    esito_json: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    creata_il: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    scade_il: Mapped[datetime] = mapped_column(DateTime)
+    decisa_il: Mapped[datetime | None] = mapped_column(DateTime)
+    eseguita_il: Mapped[datetime | None] = mapped_column(DateTime)
+# --- S2: registro delle attività svolte con l'IA (mikeoss/registro, 0104_registro_ia.sql) -------------
+
+from sqlalchemy import Index as sa_Index  # noqa: E402 - qui, per non toccare gli import in cima
+
+
+def _adesso_registro() -> datetime:
+    return datetime.now().replace(microsecond=0)
+
+
+class RegistroIa(Base):
+    """Una attività svolta con l'IA (common/registro_ia.py, progettazione/mikeoss_registro.md): una
+    richiesta a un modello, una chiamata del server MCP di AURA da un client esterno, un evento di
+    sicurezza legato all'IA, la pulizia del registro stesso. SOLO metadati: mai i testi inviati o
+    ricevuti né dati personali dei documenti. La vede solo l'amministratore dell'ente; si cancella
+    dopo i giorni di conservazione dell'ente (registro_ia_enti, predefiniti 90)."""
+
+    __tablename__ = "registro_ia"
+    __table_args__ = (
+        sa_Index("ix_registro_ia_ente_data", "ente_id", "creato_il"),
+        sa_Index("ix_registro_ia_ente_utente_data", "ente_id", "utente", "creato_il"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
+    creato_il: Mapped[datetime] = mapped_column(DateTime, default=_adesso_registro, server_default=func.now())
+    ente_id: Mapped[str | None] = mapped_column(String(36))  # None: lavoro senza ente
+    utente: Mapped[str | None] = mapped_column(String(255))  # username; None nei giri automatici
+    funzione: Mapped[str] = mapped_column(String(40))  # assistente, azione, verifica, trasparenza...
+    compito: Mapped[str | None] = mapped_column(String(80))  # nome del prompt o dello strumento
+    oggetto: Mapped[str | None] = mapped_column(String(40))  # bozza, verifica, lavoro, sessione...
+    oggetto_id: Mapped[str | None] = mapped_column(String(64))
+    modello: Mapped[str | None] = mapped_column(String(120))
+    provider: Mapped[str | None] = mapped_column(String(40))
+    destinazione: Mapped[str | None] = mapped_column(String(10))  # interno, esterno
+    livello: Mapped[str | None] = mapped_column(String(20))  # PUBBLICO, INTERNO, RISERVATO
+    pseudonimizzato: Mapped[bool] = mapped_column(Boolean, default=False)
+    caratteri_inviati: Mapped[int] = mapped_column(Integer, default=0)
+    caratteri_ricevuti: Mapped[int] = mapped_column(Integer, default=0)
+    durata_ms: Mapped[int] = mapped_column(Integer, default=0)
+    esito: Mapped[str] = mapped_column(String(20))  # riuscito, errore, rifiutato, in_attesa, segnalato
+    uscita_id: Mapped[int | None] = mapped_column(BigInteger().with_variant(Integer, "sqlite"))  # riservatezza_uscite
+    segnalazioni: Mapped[dict[str, Any] | None] = mapped_column(JSON)  # solo conteggi, codici, categorie
+
+
+class RegistroIaEnte(Base):
+    """Giorni di conservazione del registro dell'IA scelti dall'amministratore dell'ente (None:
+    quelli predefiniti, 90; 0: non si cancella mai)."""
+
+    __tablename__ = "registro_ia_enti"
+
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"), primary_key=True)
+    conservazione_giorni: Mapped[int | None] = mapped_column(Integer)
+    modificata_da: Mapped[str | None] = mapped_column(String(255))
+    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+# --- S1 (ramo mikeoss/accesso): secondo fattore TOTP degli amministratori ------------------
+
+
+class SecondoFattore(Base):
+    """Secondo fattore TOTP di un utente (obbligatorio per gli amministratori, common/
+    secondo_fattore.py). `attivato_il` NULL = attivazione iniziata ma non confermata.
+    `ultimo_passo`: passo di 30 s dell'ultimo codice accettato (lo stesso codice non vale due
+    volte). `codici_recupero`: impronte SHA-256 dei codici di recupero non ancora usati."""
+
+    __tablename__ = "secondo_fattore"
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    segreto_cifrato: Mapped[str] = mapped_column(Text)  # cifrato con CHIAVE_CIFRATURA
+    attivato_il: Mapped[datetime | None] = mapped_column(DateTime)
+    ultimo_passo: Mapped[int | None] = mapped_column(BigInteger)
+    codici_recupero: Mapped[list[Any] | None] = mapped_column(JSON)
+    codici_generati_il: Mapped[datetime | None] = mapped_column(DateTime)
+    ultimo_uso: Mapped[datetime | None] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

@@ -27,6 +27,7 @@ import anthropic
 import httpx
 from pydantic import BaseModel, Field, ValidationError
 
+from common import registro_ia  # S2: registro delle attività svolte con l'IA
 from common.config import Settings, get_settings
 
 log = logging.getLogger("common.llm")
@@ -222,7 +223,9 @@ def testo_prompt(nome: str, **valori: str) -> str:
     for chiave in SEGNAPOSTO_ESTERNI.get(nome, ()):
         if isinstance(valori.get(chiave), str):
             valori[chiave] = neutralizza_delimitatori(valori[chiave])
-    return _modello_prompt(nome, get_settings().llm_prompt_dir).substitute(valori)
+    testo = _modello_prompt(nome, get_settings().llm_prompt_dir).substitute(valori)
+    registro_ia.ricorda_prompt(nome, testo)  # S2: il compito della richiesta al modello (solo l'impronta)
+    return testo
 
 
 def verifica_prompt() -> None:
@@ -336,6 +339,26 @@ class LlmClient:
         redazione: bool,
         assistente: bool = False,
     ) -> str:
+        # S2: ogni richiesta al modello passa di qui e si registra (solo metadati, common/registro_ia.py)
+        async with registro_ia.chiamata_llm(self, sistema, messaggi) as chiamata:
+            contenuto = await self._chiama_modello(sistema, messaggi, formato=formato, redazione=redazione,
+                                                   assistente=assistente)  # fmt: skip
+            chiamata.risposta = contenuto
+            return contenuto
+
+    async def _chiama_modello(
+        self,
+        sistema: str,
+        messaggi: list[dict],
+        *,
+        formato: type[BaseModel] | dict | None,
+        redazione: bool,
+        assistente: bool = False,
+    ) -> str:
+        """La richiesta vera e propria al modello di questo client (ClientInstradato la sostituisce
+        con la scelta fra modello interno ed esterno)."""
+        if (in_corso := registro_ia.chiamata_in_corso()) is not None:
+            in_corso.modello_usato(self)  # S2: il modello che risponde davvero
         log.debug(
             "Richiesta a %s (modello %s, %d messaggi, %d caratteri)",
             self.provider,

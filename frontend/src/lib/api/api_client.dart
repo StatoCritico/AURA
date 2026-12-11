@@ -167,13 +167,13 @@ class ApiClient {
       await get('/api/v1/auth/ente') as Map<String, dynamic>;
 
   /// modo: "ldap" (account di dominio) o "locale" (utente dell'app); null = predefinito.
+  /// La risposta ha `utente` oppure (AURA S1, amministratori) `secondo_fattore` da completare.
   Future<Map<String, dynamic>> login(String username, String password, {String? modo}) async {
-    final risposta = await post('/api/v1/auth/login', {
+    return await post('/api/v1/auth/login', {
       'username': username,
       'password': password,
       'modo': ?modo,
     }) as Map<String, dynamic>;
-    return risposta['utente'] as Map<String, dynamic>;
   }
 
   Future<Map<String, dynamic>> utenteCorrente() async =>

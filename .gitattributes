@@ -1,0 +1,4 @@
+# Gli hook di git e gli script bash vanno con fine riga LF anche su Windows (core.autocrlf):
+# con CRLF la bash di Git for Windows non li esegue (proposta S5).
+deploy/sviluppo/hooks/* text eol=lf
+*.sh text eol=lf

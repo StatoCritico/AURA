@@ -23,6 +23,7 @@ import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
+from common.citazioni import Fonte, citazioni_della_risposta
 from common.llm import testo_prompt
 
 log = logging.getLogger("common.assistente_azioni")
@@ -231,3 +232,11 @@ async def esegui(
     if tipo == CONFRONTO:
         return await e.confronta(letti, istruzioni)
     return await e.estrai(letti, istruzioni)
+
+
+async def citazioni_dell_azione(testo: str, documenti: list[dict], rag, sessione: str) -> list[dict]:
+    """Citazioni del risultato di un'azione verificate sulle parti dei documenti (proposta A1,
+    progettazione/mikeoss_citazioni.md): `documenti` sono quelli della richiesta (id e nome);
+    le parti si leggono dalla sessione del RAG solo per i documenti citati, una volta ciascuno."""
+    fonti = {d["id"]: Fonte(d["id"], d["nome"]) for d in documenti if d.get("id") and d.get("nome")}
+    return await citazioni_della_risposta(testo, rag=rag, sessione=sessione, altre_fonti=fonti)

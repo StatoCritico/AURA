@@ -20,6 +20,7 @@ data:
   # utenti locali sono nel database, per ente: si gestiscono dall'app o con deploy/enti.py
   LOGIN_TENTATIVI: "5"           # tentativi falliti tollerati per utente...
   LOGIN_FINESTRA_MINUTI: "15"    # ...in questa finestra
+  SECONDO_FATTORE_AMMINISTRATORI: "true"  # AURA: TOTP obbligatorio per gli amministratori
   JWT_SCADENZA_MINUTI: "480"
   COOKIE_SECURE: "true"
   CORS_ORIGINI: "[]"   # app e API sullo stesso host: CORS non serve

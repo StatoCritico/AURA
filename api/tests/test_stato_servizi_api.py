@@ -126,6 +126,7 @@ class StatoServiziApi(unittest.TestCase):
 
         asyncio.run(dati())
         settings = Settings(
+            secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
             _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False,
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, chiave_cifratura=SEGRETO,
             rabbitmq_url=f"amqp://aura:{PASSWORD_CODA}@127.0.0.1:1/", documenti_url="http://converter.prova",

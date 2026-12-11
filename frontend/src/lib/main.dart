@@ -12,6 +12,7 @@ import 'ui/logo_ente.dart';
 import 'ui/pubblico/accessibile.dart';
 import 'ui/pubblico/mappatura_pubblica.dart';
 import 'ui/pubblico/procedimenti_pubblici.dart';
+import 'ui/secondo_fattore.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -98,6 +99,7 @@ class _Radice extends StatelessWidget {
     return switch (auth.stato) {
       StatoAuth.verifica => const Scaffold(body: Center(child: CircularProgressIndicator())),
       StatoAuth.anonimo => const LoginPage(),
+      StatoAuth.secondoFattore => const SecondoFattorePage(), // AURA S1: amministratori
       StatoAuth.autenticato =>
         auth.utente!.cambioPassword ? const CambioPasswordPage() : HomeShell(utente: auth.utente!),
     };

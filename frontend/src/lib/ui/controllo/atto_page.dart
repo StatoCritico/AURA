@@ -8,6 +8,7 @@ import '../verifica/pannello_verifica.dart';
 import '../visualizzatore_pdf.dart';
 import '../../util/formati.dart';
 import '../permessi.dart';
+import '../atti/versioni_dialog.dart'; // R2: cronologia delle versioni
 const statiAtto = {
   'IN_CONVERSIONE': 'In conversione',
   'ERRORE_CONVERSIONE': 'Conversione non riuscita',
@@ -338,6 +339,15 @@ class _AttoPageState extends State<AttoPage> {
             padding: const EdgeInsets.only(right: 8),
             child: Chip(label: Text(statiAtto[a['stato']] ?? a['stato'].toString())),
           ),
+          // R2 (MikeOSS): versioni del verbale del controllo, con impronta SHA-256 (l'atto caricato
+          // non è una versione: decisione dell'11/12/2026)
+          if (_verifica?['id'] != null)
+            TextButton.icon(
+              onPressed: () => mostraVersioni(context,
+                  oggetto: 'verbale', oggettoId: '${_verifica!['id']}', titolo: 'Versioni del verbale', ripristino: false),
+              icon: const Icon(Icons.history),
+              label: const Text('Versioni del verbale'),
+            ),
           if (_verifica?['stato'] == 'COMPLETATA')
             AzioneModifica(child: PopupMenuButton<String>(
               tooltip: 'Esporta il verbale del controllo (riporta la revisione salvata)',

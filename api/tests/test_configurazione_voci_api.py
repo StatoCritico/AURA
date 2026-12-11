@@ -82,6 +82,7 @@ class ConfigurazioneVociApi(unittest.TestCase):
 
         asyncio.run(dati())
         settings = Settings(
+            secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
             _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False,
             llm_provider="openai_compatibile", llm_base_url="http://gateway.prova/v1", llm_model="modello-prova",
             llm_api_key="chiave-llm-segreta", archivio_dir=cls.cartella.name, chiave_cifratura=SEGRETO,

@@ -28,6 +28,7 @@ import jwt
 
 from auth.ldap import ConfigLdap
 from auth.oidc import ClienteOidc, ConfigOidc, ErroreOidc, nuova_richiesta, utente_da_claims
+from auth import secondo_fattore as sf
 from auth.token import ALGORITMO, COOKIE, crea_token
 from deps import (
     audit,
@@ -236,7 +237,7 @@ async def dati_utente(user: User, ente: Ente) -> dict:
 
 def _imposta_sessione(risposta, user: User, token: str | None = None) -> None:
     settings = impostazioni()
-    token = token or crea_token(user, settings)
+    token = token or crea_token(user, settings, secondo_fattore=g.get("secondo_fattore", False))
     risposta.set_cookie(
         COOKIE,
         token,
@@ -250,7 +251,7 @@ def _imposta_sessione(risposta, user: User, token: str | None = None) -> None:
 
 async def _risposta_con_sessione(user: User, ente: Ente, stato=HTTPStatus.OK):
     settings = impostazioni()
-    token = crea_token(user, settings)
+    token = crea_token(user, settings, secondo_fattore=g.get("secondo_fattore", False))
     risposta = jsonify(token=token, scadenza_minuti=settings.jwt_scadenza_minuti, utente=await dati_utente(user, ente))
     risposta.status_code = stato
     _imposta_sessione(risposta, user, token)
@@ -280,6 +281,9 @@ async def login():
     if user is None:
         await _fallito(sessione, ente, dati.username, "credenziali")
         raise ErroreApi(HTTPStatus.UNAUTHORIZED, "Credenziali non valide")
+    if sf.richiesto(user, impostazioni()):  # AURA S1: amministratore, secondo fattore
+        await sessione.commit()
+        return await sf.risposta_login(sessione, user, impostazioni(), "ldap" if usa_ldap else "locale")
     user.ultimo_accesso = datetime.now()
     await sessione.flush()
     audit(sessione, user, "utente", user.id, "LOGIN", {"modo": "ldap" if usa_ldap else "locale"})
@@ -295,6 +299,7 @@ def logout():
     # sostituiscono un cookie Secure con uno che non lo è, e l'utente resterebbe dentro
     risposta.set_cookie(COOKIE, "", max_age=0, expires=0, path="/api", httponly=True,
                         secure=impostazioni().cookie_secure, samesite="Strict")  # fmt: skip
+    sf.togli_cookie(risposta, impostazioni())  # AURA S1: anche un accesso a metà
     return risposta
 
 
@@ -378,6 +383,11 @@ async def oidc_callback():
     except ErroreApi as e:
         await sessione.rollback()
         return _torna_all_app(e.detail)
+    if sf.richiesto(user, settings):  # AURA S1: amministratore, secondo fattore nell'app
+        await sessione.commit()
+        risposta = _torna_all_app()
+        sf.imposta_cookie(risposta, sf.crea_token_intermedio(user, settings, "keycloak"), settings)
+        return risposta
     user.ultimo_accesso = datetime.now()
     await sessione.flush()
     audit(sessione, user, "utente", user.id, "LOGIN", {"modo": "keycloak"})

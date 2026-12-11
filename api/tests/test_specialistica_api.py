@@ -105,7 +105,8 @@ class SpecialisticaApi(unittest.TestCase):
             await motore.dispose()
 
         asyncio.run(visitatore_mostra())
-        settings = Settings(_env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False,
+        settings = Settings(_env_file=None, secondo_fattore_amministratori=False,  # AURA S1
+                            database_url=url, jwt_secret="x" * 40, cookie_secure=False,
                             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name,
                             chiave_cifratura="segreto-di-prova")  # fmt: skip
         cls.app = create_app(settings)

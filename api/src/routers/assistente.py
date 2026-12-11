@@ -41,6 +41,9 @@ from deps import autenticato, db, ente, ente_id, notifica, risorse, utente
 from web import ErroreApi, corpo, file_caricato
 from common import coda
 from common.assistente_azioni import CONFRONTO, ESTRAZIONE, RIASSUNTO
+from common.assistente_azioni import citazioni_dell_azione  # A1 citazioni verificate
+from common.citazioni import citazioni_della_risposta, verifica_etichette  # A1 citazioni verificate
+from common import registro_ia  # S2 registro delle attività svolte con l'IA
 from common.llm import PROVIDER_ESTERNI, LlmError, neutralizza_delimitatori, testo_prompt
 from common.models import AssistenteLavoro, Modulo, StatoVerifica
 from common.documenti import DocumentiError
@@ -55,6 +58,8 @@ FORMATI_VIA_PDF = ("pptx", "odp")
 FORMATI_DOCUMENTI = (*FORMATI_CONVERSIONE, *FORMATI_VIA_PDF)
 
 from auth.gruppi import con_voce  # «Mostra» = sola consultazione
+import istruzioni_ostili  # AURA A7: avviso sulle istruzioni per l'IA nei documenti (mikeoss/strumenti)
+import ricerca_assistente as ra  # A2: ricerca nell'archivio dei documenti (ambito_ricerca)
 
 bp = Blueprint("assistente", __name__, url_prefix="/api/v1/assistente")
 
@@ -95,6 +100,9 @@ class ConversazioneIn(BaseModel):
     fonti: FontiIn = Field(default_factory=FontiIn)
     # AURA: regione in cui si opera (null = regione dell'ente); ignorata senza argomento
     regione: str | None = Field(None, max_length=40)
+
+    # A2: cerca anche nell'archivio dei documenti: {"contratto_id": …}, "miei_atti" o "tutti"
+    ambito_ricerca: ra.AmbitoRicerca = None
 
 
 async def _regione(sessione, richiesta: str | None) -> str:
@@ -266,6 +274,7 @@ async def carica_documento():
             f"Formato non ammesso: si possono caricare {', '.join(FORMATI_DOCUMENTI)}",
         )
     contenuto = file.read()
+    avviso = await istruzioni_ostili.documento(nome, contenuto, estensione)  # AURA A7: {} o {"avviso": ...}
     if estensione in FORMATI_VIA_PDF:
         try:
             contenuto = await risorse().documenti.converti(contenuto, nome, "pdf")
@@ -276,7 +285,7 @@ async def carica_documento():
         r = await client.carica_documento(session_id, contenuto, nome)
     except RagError as e:
         raise _errore_rag(e) from e
-    return _documento(r), HTTPStatus.ACCEPTED
+    return _documento(r) | avviso, HTTPStatus.ACCEPTED
 
 
 @bp.get("/sessione/documenti/<doc_id>")
@@ -351,6 +360,7 @@ async def messaggio():
     if dati.argomento:
         return await _messaggio_specialistico(dati, messaggi)
     fonti: list[dict] = []
+    blocchi = ""  # A2
     if dati.documenti:
         if not all(ID_RAG.match(d) for d in dati.documenti):
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Documenti non validi")
@@ -368,13 +378,33 @@ async def messaggio():
             passaggi=blocchi or "(nessun passaggio pertinente trovato nei documenti selezionati)",
             domanda=dati.messaggi[-1].content,
         )
+    # --- A2: estratti dell'archivio dei documenti (ricerca_assistente.py) ---
+    archivio = await ra.aggiungi_archivio(dati.ambito_ricerca, _domanda_di_ricerca(dati.messaggi),
+                                          dati.messaggi[-1].content, messaggi, blocchi, fonti)  # fmt: skip
+    # --- A2 (fine) ---
     try:
-        testo = (await _llm().conversa(messaggi)).strip()
+        with ra.livello(archivio, messaggi):  # A2
+            testo = (await _llm().conversa(messaggi)).strip()
     except LlmError as e:
         raise ErroreApi(HTTPStatus.BAD_GATEWAY, str(e)) from e
     if not testo:
         raise ErroreApi(HTTPStatus.BAD_GATEWAY, "Il modello non ha restituito alcuna risposta")
-    return {"testo": testo, "fonti": fonti} if dati.documenti else {"testo": testo}
+    if not dati.documenti and archivio is None:
+        return {"testo": testo}
+    passaggi_rag = r.get("passages", []) if dati.documenti else []
+    # --- AURA A7 (mikeoss/strumenti): istruzioni per l'IA nei passaggi (e negli estratti A2) → avviso e registro
+    if avvisi_ostili := await istruzioni_ostili.passaggi(passaggi_rag + ra.passaggi_per_controlli(archivio)):
+        testo = istruzioni_ostili.con_avvisi(testo, avvisi_ostili)
+    # --- fine A7
+    # A1 (progettazione/mikeoss_citazioni.md): citazioni con la frase verificate sui passaggi e,
+    # se non bastano, sulle parti del documento lette dal RAG (una volta per documento);
+    # A2: anche sul testo delle pagine dell'archivio da cui vengono gli estratti
+    citazioni = await citazioni_della_risposta(
+        testo, passaggi_rag, _rag_obbligatorio() if dati.documenti else None, session_id if dati.documenti else None,
+        altre_fonti=ra.altre_fonti(archivio),
+    )  # fmt: skip
+    await registro_ia.segnala(**registro_ia.riepilogo_citazioni(citazioni), **ra.segnalazioni(archivio))  # S2: conteggi
+    return await ra.completa({"testo": testo, "fonti": fonti, "citazioni": citazioni}, archivio, fonti)  # A2
 
 
 async def _passaggi_documenti(dati: ConversazioneIn) -> list[dict]:
@@ -419,8 +449,19 @@ async def _messaggio_specialistico(dati: ConversazioneIn, messaggi: list[dict]):
         raise ErroreApi(HTTPStatus.BAD_GATEWAY, str(e)) from e
     if not testo:
         raise ErroreApi(HTTPStatus.BAD_GATEWAY, "Il modello non ha restituito alcuna risposta")
+    # --- A1 (MikeOSS): etichette citate che non erano tra i passaggi ricevuti; frasi dei documenti della sessione
+    etichette = verifica_etichette(testo, c.blocchi)
+    # --- AURA A7 (MikeOSS): istruzioni per l'IA nei passaggi (soprattutto pagine web) → avviso e registro
+    if avvisi_ostili := await istruzioni_ostili.blocchi(c.blocchi):
+        testo = istruzioni_ostili.con_avvisi(testo, avvisi_ostili)
+    avvisi = list(c.avvisi)
+    if inesistenti := [e["etichetta"] for e in etichette if e["esito"] == "inesistente"]:
+        avvisi.append("La risposta cita " + ", ".join(f"[{e}]" for e in inesistenti) + ", che non "
+                      + ("è" if len(inesistenti) == 1 else "sono") + " tra le fonti ricevute: verificare.")
+    citazioni = await citazioni_della_risposta(testo, passaggi_rag) if passaggi_rag else []
+    await registro_ia.segnala(**registro_ia.riepilogo_citazioni(citazioni), etichette_inesistenti=len(inesistenti))  # S2
     risposta = {"testo": testo, "argomento": a.codice, "regione": regione, "fonti_usate": c.fonti_usate,
-                "avvisi": c.avvisi}  # fmt: skip
+                "avvisi": avvisi, "etichette": etichette, "citazioni": citazioni}  # fmt: skip
     if dati.documenti:  # come la domanda sui documenti, per l'app che le mostra già
         risposta["fonti"] = [{"documento": p["file_name"], "parte": int(p["parent_index"]) + 1, "id": p["doc_id"]}
                              for p in passaggi_rag]  # fmt: skip
@@ -515,7 +556,12 @@ async def avvia_azione():
 @utente_assistente
 async def stato_azione(lavoro_id: str):
     """Stato e avanzamento ({fatti, totale} chiamate all'LLM); a lavoro concluso il testo."""
-    return _azione(await _lavoro_utente(lavoro_id), con_testo=True)
+    lavoro = await _lavoro_utente(lavoro_id)
+    vista = _azione(lavoro, con_testo=True)
+    if "testo" in vista:  # A1: citazioni del risultato verificate sulle parti dei documenti
+        vista["citazioni"] = await citazioni_dell_azione(
+            vista["testo"], lavoro.richiesta.get("documenti") or [], _rag(), lavoro.richiesta.get("sessione"))
+    return vista
 
 
 @bp.delete("/azioni/<lavoro_id>")

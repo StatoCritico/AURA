@@ -176,6 +176,7 @@ REGISTRO: dict[str, Voce] = {
     "strumenti.da_pdf": Voce(limitazioni=(rag,)),  # i PDF scansionati li legge il RAG
     "amministrazione.rag": Voce(essenziali=(rag,)),
     "amministrazione.posta": Voce(essenziali=(posta_in_uscita,)),
+    "amministrazione.registro_ia": Voce(limitazioni=(modello_linguistico,)),  # S2: senza modello, solo MCP
 }
 
 

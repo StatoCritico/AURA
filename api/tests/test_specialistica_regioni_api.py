@@ -41,10 +41,11 @@ class LlmFinto:
 
     def __init__(self):
         self.chiamate: list[tuple[list[dict], str | None]] = []
+        self.risposta = "Risposta finta [N1]."
 
     async def conversa(self, messaggi: list[dict], sistema: str | None = None) -> str:
         self.chiamate.append((messaggi, sistema))
-        return "Risposta finta [N1]."
+        return self.risposta
 
     async def close(self) -> None:
         pass
@@ -81,7 +82,8 @@ class RegioniApi(unittest.TestCase):
 
         asyncio.run(dati())
         asyncio.run(usa_ovunque(url))
-        settings = Settings(_env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False,
+        settings = Settings(_env_file=None, secondo_fattore_amministratori=False,  # AURA S1
+                            database_url=url, jwt_secret="x" * 40, cookie_secure=False,
                             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name,
                             chiave_cifratura="segreto-di-prova")  # fmt: skip
         cls.app = create_app(settings)
@@ -189,6 +191,22 @@ class RegioniApi(unittest.TestCase):
         r = self.c.post("/api/v1/assistente/messaggi", base_url=ENTE,
                         json={"messaggi": messaggi, "argomento": None, "regione": "atlantide"})  # fmt: skip
         self.assertEqual(set(r.get_json()), {"testo"})
+
+    def test_etichette_citate(self):
+        """A1 (MikeOSS) nello specialistico: le etichette citate si confrontano con i passaggi ricevuti;
+        una fonte citata che non c'era diventa un avviso."""
+        self.llm.risposta = "Secondo la fonte [N1] sì; vedi anche [N1] e [N77]."
+        corpo = {"messaggi": [{"role": "user", "content": "Ci sono contributi per il teleriscaldamento?"}],
+                 "argomento": "energia", "fonti": {"ufficiali": True}}  # fmt: skip
+        r = self.c.post("/api/v1/assistente/messaggi", base_url=ENTE, json=corpo)
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        risposta = r.get_json()
+        esiti = {e["etichetta"]: e["esito"] for e in risposta["etichette"]}
+        self.assertEqual(esiti, {"N1": "presente", "N77": "inesistente"})
+        self.assertTrue(next(e for e in risposta["etichette"] if e["etichetta"] == "N1")["fonte"])
+        self.assertTrue(any("[N77]" in a and "non è tra le fonti" in a for a in risposta["avvisi"]))
+        self.assertEqual(risposta["citazioni"], [])  # nessun documento della sessione
+        self.assertNotIn("---", risposta["testo"])  # A7: nessun falso allarme sulle fonti ufficiali
 
     def test_messaggi_via_server_mcp(self):
         """Fonti ufficiali dal server MCP «specialistica» (l'applicazione di mcp-specialistica in memoria);

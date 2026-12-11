@@ -24,6 +24,8 @@ class _UtentiEntePageState extends State<UtentiEntePage> {
   String? _gruppo; // gruppo selezionato al centro
   String? _membro; // utente selezionato a destra
   bool _invio = false;
+  // AURA S1: utenti con il secondo fattore attivato (id -> data di attivazione)
+  Map<String, dynamic> _secondoFattore = const {};
 
   @override
   void initState() {
@@ -44,7 +46,36 @@ class _UtentiEntePageState extends State<UtentiEntePage> {
           if (!ids.contains(_membro)) _membro = null;
           if (!_gruppi.any((g) => g['id'] == _gruppo)) _gruppo = null;
         });
+        _caricaSecondoFattore();
       });
+
+  /// AURA S1: a parte, così la pagina funziona anche se la richiesta non riesce.
+  Future<void> _caricaSecondoFattore() async {
+    try {
+      final r = await apiDi(context).get('/api/v1/amministrazione/secondo-fattore') as Map<String, dynamic>;
+      if (mounted) setState(() => _secondoFattore = Map<String, dynamic>.from(r['utenti'] as Map? ?? const {}));
+    } catch (_) {}
+  }
+
+  /// AURA S1: telefono perso o cambiato; al prossimo accesso l'utente lo attiva di nuovo.
+  Future<void> _azzeraSecondoFattore(Map<String, dynamic> u) async {
+    final ok = await conferma(
+      context,
+      'Azzera il secondo fattore',
+      'Il secondo fattore di ${u['username']} (attivo dal ${formatData(_secondoFattore[u['id']])}) e i suoi codici '
+          'di recupero non varranno più e le sue sessioni aperte si chiuderanno. Se è amministratore, al prossimo '
+          'accesso dovrà attivarlo di nuovo con l\'app di autenticazione. Continuare?',
+    );
+    if (!ok || !mounted) return;
+    try {
+      await apiDi(context).delete('/api/v1/amministrazione/secondo-fattore/${u['id']}');
+      if (!mounted) return;
+      mostraMessaggio(context, 'Secondo fattore di ${u['username']} azzerato');
+      _caricaSecondoFattore();
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    }
+  }
 
   Map<String, dynamic>? get _gruppoVisitatori {
     for (final g in _gruppi) {
@@ -215,6 +246,12 @@ class _UtentiEntePageState extends State<UtentiEntePage> {
           icon: const Icon(Icons.vpn_key_outlined, size: 18),
           onPressed: () => mostraChiaviMcp(context, utente: u),
         ),
+        if (_secondoFattore.containsKey(u['id']))
+          IconButton(
+            tooltip: 'Azzera secondo fattore',
+            icon: const Icon(Icons.phonelink_erase, size: 18),
+            onPressed: () => _azzeraSecondoFattore(u),
+          ),
       ];
 
   @override

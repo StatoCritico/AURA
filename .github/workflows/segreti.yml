@@ -1,0 +1,164 @@
+# Scansione dei segreti con gitleaks (proposta S5, progettazione/mikeoss_segreti.md), separata
+# da ci.yml: gira su ogni push e ogni pull request, di qualunque ramo, e legge TUTTA la
+# cronologia (fetch-depth: 0), perché un segreto aggiunto e poi cancellato resta pubblicato.
+#
+# Non usa gitleaks/gitleaks-action (per i repository di un'organizzazione chiede una licenza
+# GITLEAKS_LICENSE a pagamento): scarica il binario ufficiale (licenza MIT) di una versione
+# fissata e ne verifica l'impronta SHA-256 (dal file gitleaks_<versione>_checksums.txt del
+# rilascio) prima di eseguirlo. Per aggiornarlo: cambiare GITLEAKS_VERSION e GITLEAKS_SHA256
+# insieme, in entrambi i lavori, e in deploy/sviluppo/LEGGIMI_segreti.md.
+#
+# Due lavori:
+#   segreti      – regole predefinite di gitleaks + regole di AURA (.gitleaks.toml). Le
+#                  eccezioni valgono solo se scritte e motivate in .gitleaks.toml: i commenti
+#                  «gitleaks:allow» e i file .gitleaksignore sono ignorati.
+#   nomi-interni – nomi interni dell'azienda dal segreto di GitHub AURA_NOMI_INTERNI (una
+#                  espressione regolare per riga): la lista non sta nel repository e la
+#                  configurazione si genera al volo. Se il segreto non è impostato (o non è
+#                  disponibile, come nelle pull request da un fork) il controllo è saltato con un
+#                  avviso nel riepilogo, senza far fallire il resto.
+# I risultati sono sempre mascherati (--redact): nei log restano regola, file, riga e commit.
+name: Segreti
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GITLEAKS_VERSION: 8.30.1
+  # impronta di gitleaks_8.30.1_linux_x64.tar.gz (gitleaks_8.30.1_checksums.txt del rilascio)
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+
+jobs:
+  segreti:
+    name: gitleaks – segreti (tutta la cronologia)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scaricamento e verifica di gitleaks
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" version
+
+      - name: Scansione della cronologia
+        run: |
+          mkdir -p "$RUNNER_TEMP/nessuna-eccezione"
+          esito=0
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact --ignore-gitleaks-allow \
+            -i "$RUNNER_TEMP/nessuna-eccezione" -c .gitleaks.toml \
+            -f json -r "$RUNNER_TEMP/segreti.json" . || esito=$?
+          {
+            echo "## Segreti (gitleaks ${GITLEAKS_VERSION})"
+            if [ "$esito" -eq 0 ]; then
+              echo "Nessun segreto trovato."
+            else
+              echo "**Trovati $(jq length "$RUNNER_TEMP/segreti.json") possibili segreti** (valori mascherati)."
+              echo "Cosa fare: progettazione/mikeoss_segreti.md, «Quando scatta un allarme»."
+              echo
+              echo "| Regola | File | Riga | Commit |"
+              echo "|---|---|---|---|"
+              jq -r '.[] | "| \(.RuleID) | \(.File) | \(.StartLine) | \(.Commit[0:10]) |"' "$RUNNER_TEMP/segreti.json"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$esito"
+
+  nomi-interni:
+    name: gitleaks – nomi interni
+    runs-on: ubuntu-latest
+    steps:
+      - name: Presenza del segreto AURA_NOMI_INTERNI
+        id: lista
+        env:
+          AURA_NOMI_INTERNI: ${{ secrets.AURA_NOMI_INTERNI }}
+        run: |
+          if [ -z "${AURA_NOMI_INTERNI//[[:space:]]/}" ]; then
+            echo "::warning title=Nomi interni non controllati::Il segreto AURA_NOMI_INTERNI non è impostato (o non è disponibile per questo evento): controllo dei nomi interni saltato. Vedi deploy/sviluppo/LEGGIMI_segreti.md."
+            {
+              echo "## Nomi interni"
+              echo "**Controllo SALTATO**: il segreto AURA_NOMI_INTERNI non è impostato o non è disponibile"
+              echo "(pull request da un fork). Istruzioni: deploy/sviluppo/LEGGIMI_segreti.md."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "presente=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "presente=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        if: steps.lista.outputs.presente == 'si'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scaricamento e verifica di gitleaks
+        if: steps.lista.outputs.presente == 'si'
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+
+      - name: Scansione della cronologia, dei nomi dei file, dei messaggi e degli autori dei commit
+        if: steps.lista.outputs.presente == 'si'
+        env:
+          AURA_NOMI_INTERNI: ${{ secrets.AURA_NOMI_INTERNI }}
+        run: |
+          # Il repository è pubblico e anche i log e i riepiloghi delle Actions lo sono: non si
+          # stampano mai la lista, i valori trovati né i nomi dei file che contengono un nome interno.
+          umask 077
+          printf '%s\n' "$AURA_NOMI_INTERNI" > "$RUNNER_TEMP/nomi.txt"
+          trap 'rm -f "$RUNNER_TEMP/nomi.txt" "$RUNNER_TEMP/espressioni.txt" "$RUNNER_TEMP/nomi.toml"' EXIT
+          if ! n=$(bash deploy/sviluppo/hooks/nomi_interni.sh "$RUNNER_TEMP/nomi.txt" "$RUNNER_TEMP/nomi.toml"); then
+            echo "::warning title=Nomi interni non controllati::Il segreto AURA_NOMI_INTERNI non contiene espressioni valide: controllo saltato."
+            echo "## Nomi interni: controllo SALTATO (il segreto non contiene espressioni)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          grep -vE '^[[:space:]]*(#|$)' "$RUNNER_TEMP/nomi.txt" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' > "$RUNNER_TEMP/espressioni.txt"
+          mkdir -p "$RUNNER_TEMP/nessuna-eccezione"
+          esito=0
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact --ignore-gitleaks-allow \
+            -i "$RUNNER_TEMP/nessuna-eccezione" -c "$RUNNER_TEMP/nomi.toml" \
+            -f json -r "$RUNNER_TEMP/nomi.json" . || esito=$?
+          if [ "$esito" -ne 0 ] && [ "$(jq length "$RUNNER_TEMP/nomi.json" 2>/dev/null || echo 0)" = 0 ]; then
+            echo "::error::gitleaks non è riuscito a eseguire la scansione dei nomi interni (espressione non valida nel segreto?)"
+            exit "$esito"
+          fi
+          # gitleaks legge il contenuto delle modifiche, non i nomi dei file né i messaggi e gli autori
+          # dei commit: questi si controllano a parte (si stampano solo i numeri e i commit)
+          percorsi=$( (git log --format= --name-only | sort -u | grep -c -i -E -f "$RUNNER_TEMP/espressioni.txt") || true)
+          messaggi=$(git log --format='%H' -i -E --grep="$(paste -sd'|' "$RUNNER_TEMP/espressioni.txt")" | cut -c1-10 | paste -sd' ' - || true)
+          autori=$( (git log --format='%H %an %ae %cn %ce' | grep -i -E -f "$RUNNER_TEMP/espressioni.txt" || true) | cut -c1-10 | paste -sd' ' -)
+          {
+            echo "## Nomi interni ($n espressioni)"
+            if [ "$esito" -eq 0 ] && [ -z "$messaggi$autori" ] && [ "$percorsi" = 0 ]; then
+              echo "Nessun nome interno trovato."
+            else
+              echo "**Trovati nomi interni** (valori mascherati). Cosa fare: progettazione/mikeoss_segreti.md, «Quando scatta un allarme»."
+              if [ "$esito" -ne 0 ]; then
+                echo
+                echo "| Regola | File | Riga | Commit |"
+                echo "|---|---|---|---|"
+                jq -r '.[] | [.RuleID, .File, (.StartLine|tostring), .Commit[0:10]] | @tsv' "$RUNNER_TEMP/nomi.json" |
+                  while IFS=$'\t' read -r regola file riga commit; do
+                    if printf '%s\n' "$file" | grep -q -i -E -f "$RUNNER_TEMP/espressioni.txt"; then
+                      file="(nome del file mascherato: contiene un nome interno)"
+                    fi
+                    echo "| $regola | $file | $riga | $commit |"
+                  done
+              fi
+              if [ -n "$messaggi" ]; then echo "- Messaggi di commit: $messaggi"; fi
+              if [ -n "$autori" ]; then echo "- Autore o committente: $autori"; fi
+              if [ "$percorsi" != 0 ]; then echo "- Nomi di file o cartelle nella cronologia: $percorsi (elenco: git log --name-only sul proprio PC)"; fi
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$esito" -eq 0 ] && [ -z "$messaggi$autori" ] && [ "$percorsi" = 0 ]

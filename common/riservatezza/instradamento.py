@@ -121,7 +121,7 @@ class ClientInstradato(LlmClient):
             )
         raise UscitaBloccata(f"Invio al modello esterno non consentito. {decisione.motivo or ''}".strip())
 
-    async def _chiama(self, sistema, messaggi, *, formato, redazione, assistente=False) -> str:
+    async def _chiama_modello(self, sistema, messaggi, *, formato, redazione, assistente=False) -> str:
         # il prompt di sistema è un modello fisso di AURA: si guarda il contenuto dei messaggi
         testo = "\n".join(str(m.get("content") or "") for m in messaggi)
         client, liv, pseudonimizza = await self._scegli(testo)
@@ -129,6 +129,7 @@ class ClientInstradato(LlmClient):
             return await self._chiama_pseudonimizzato(sistema, messaggi, testo, liv, formato=formato,
                                                       redazione=redazione, assistente=assistente)  # fmt: skip
         _ULTIMO_MODELLO.set(client.modello)
+        _per_il_registro(client, liv, esterno=client is self.esterno, pseudonimizzato=False)
         return await client._chiama(sistema, messaggi, formato=formato, redazione=redazione, assistente=assistente)
 
     async def _nomi_dal_modello(self, testo: str, redazione: bool) -> list:
@@ -159,6 +160,7 @@ class ClientInstradato(LlmClient):
             sistema_inviato = f"{sistema_inviato}\n\n{testo_prompt('pseudonimi_sistema')}"
             log.info("Invio al modello esterno pseudonimizzato: %s", tabella.categorie())  # solo i conteggi
         _ULTIMO_MODELLO.set(self.esterno.modello)
+        _per_il_registro(self.esterno, liv, esterno=True, pseudonimizzato=True)
         risposta = await self.esterno._chiama(sistema_inviato, inviati, formato=formato, redazione=redazione,
                                               assistente=assistente)  # fmt: skip
         ripristinata, sconosciuti = P.ripristina_risposta(risposta, tabella, json_atteso=formato is not None)
@@ -170,6 +172,17 @@ class ClientInstradato(LlmClient):
             if formato is None:  # testo libero: la nota in fondo; il JSON con schema resta valido
                 ripristinata = f"{ripristinata.rstrip()}\n\n{avviso}"
         return ripristinata
+
+
+def _per_il_registro(client, liv: str, *, esterno: bool, pseudonimizzato: bool) -> None:
+    """S2: modello scelto, destinazione, livello e pseudonimizzazione della richiesta in corso nel
+    registro dell'IA (common/registro_ia.py); mai il contenuto."""
+    from common import registro_ia
+
+    if (chiamata := registro_ia.chiamata_in_corso()) is not None:
+        chiamata.modello, chiamata.provider = client.modello, client.provider
+        chiamata.destinazione = registro_ia.ESTERNO if esterno else registro_ia.INTERNO
+        chiamata.livello, chiamata.pseudonimizzato = liv, pseudonimizzato
 
 
 def _pseudonimizza_contenuto(contenuto, extra, tabella: P.Tabella):

@@ -45,3 +45,45 @@ wt/
 
 # credenziali del servizio visure (SISTER/SPID): solo sul server
 deploy/visura/visura.env
+
+# ---- Segreti, chiavi e dati locali (proposta S5, progettazione/mikeoss_segreti.md) ----
+# File di ambiente con valori veri: nel repository solo gli esempi (.env.example, *.env.example,
+# env.<server>.esempio), che contengono segnaposti.
+.env.*
+*.env
+!.env.example
+!*.env.example
+# chiavi private, certificati con chiave, archivi di chiavi e di password
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.kdbx
+id_rsa*
+id_ecdsa*
+id_ed25519*
+# lista privata dei nomi interni, configurazioni generate da essa e rapporti di gitleaks
+aura_nomi_interni*.txt
+*gitleaks_nomi*.toml
+gitleaks-rapporto*.json
+gitleaks-report*.json
+# copie dei database: le migrazioni versionate stanno in deploy/k8s/sql/ e deploy/datitec/
+*.sql.gz
+*.sql.zip
+*.sql.bz2
+*.sql.xz
+*.dump
+dump*.sql
+*_dump.sql
+backup*.sql
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+# cartelle di dati locali (esportazioni di NocoBase o Bitrix24, copie, prove con dati veri)
+/dati/
+/dati_locali/
+/esportazioni/
+/backup/

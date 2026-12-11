@@ -9,7 +9,7 @@ ALGORITMO = "HS256"
 COOKIE = "atti_pa_token"
 
 
-def crea_token(user: User, settings: Settings) -> str:
+def crea_token(user: User, settings: Settings, secondo_fattore: bool = False) -> str:
     """Token della sessione: l'ente vi è scritto, così i dati non dipendono dal dominio della
     richiesta; la versione permette di revocare le sessioni (cambio password, disattivazione)."""
     ora = datetime.now(UTC)
@@ -22,6 +22,8 @@ def crea_token(user: User, settings: Settings) -> str:
         "iat": ora,
         "exp": ora + timedelta(minutes=settings.jwt_scadenza_minuti),
     }
+    if secondo_fattore:  # AURA S1: secondo fattore verificato (auth/secondo_fattore.py)
+        payload["sf"] = True
     return jwt.encode(payload, settings.jwt_secret, algorithm=ALGORITMO)
 
 

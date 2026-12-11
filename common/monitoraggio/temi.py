@@ -236,8 +236,11 @@ async def classifica(llm, tema: TemaSorvegliato, n: Novita) -> tuple[bool | None
         titolo=_pulisci(n.titolo), data=n.data.strftime("%d/%m/%Y") if n.data else "non indicata",
         testo=_pulisci((n.dettaglio or "")[:MAX_TESTO_LLM]),
     )  # fmt: skip
+    from common import registro_ia  # S2: il giro non ha un ente nel contesto: quello del tema
+
     try:
-        dati = await llm.dati_json(testo_prompt("monitoraggio_sistema"), testo, SCHEMA_CLASSIFICAZIONE)
+        with registro_ia.contesto_ia(ente_id=tema.ente_id, oggetto="tema", oggetto_id=tema.id):
+            dati = await llm.dati_json(testo_prompt("monitoraggio_sistema"), testo, SCHEMA_CLASSIFICAZIONE)
     except LlmError as e:
         log.warning("Classificazione della novità %s non riuscita: %s", n.chiave, e)
         return None, None

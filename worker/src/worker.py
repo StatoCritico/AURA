@@ -24,9 +24,11 @@ verifica. Ogni minuto il worker:
 - cancella ricerche registrate e feedback scaduti (common/registro_ricerche.py);
 - esegue i giri dei webhook rimasti in coda (Archivi → Webhook, webhook.py);
 - di notte prepara i contorni catastali delle sedi per la mappa del Patrimonio (contorni.py);
-- ogni 7 giorni aggiorna i codici Belfiore dei comuni dall'elenco dell'ISTAT (belfiore.py).
+- ogni 7 giorni aggiorna i codici Belfiore dei comuni dall'elenco dell'ISTAT (belfiore.py);
 - avvia il giro dell'assistente specialistico (specialistica.py): quello notturno dopo
-  SPECIALISTICA_ORA_NOTTURNA e quelli chiesti con «Aggiorna ora» (anche dalla coda «archivi»).
+  SPECIALISTICA_ORA_NOTTURNA e quelli chiesti con «Aggiorna ora» (anche dalla coda «archivi»);
+- una volta al giorno elimina le copie delle versioni dei documenti più vecchie di
+  AURA_VERSIONI_ANNI anni (R2, common/versioni.pulisci_copie; mai i file della cartella CONTRATTI).
 """
 
 from __future__ import annotations
@@ -43,6 +45,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import undefer
 
 from common import archivio, coda, posta, registro_ricerche, riservatezza, scansioni
+from common import registro_ia  # S2: registro delle attività svolte con l'IA
+from common import versioni  # R2: cronologia delle versioni
 from common.coda import Coda
 from common.config import Settings
 from common.documenti import PAGINE_SCANSIONATE
@@ -74,12 +78,32 @@ from common.embedding import crea_embedding
 from assistente import LavoriAssistente
 from strumenti import LavoriStrumenti
 from trasparenza import LavoriTrasparenza
+from ricerca_documenti import LavoriRicercaDocumenti  # A2: testi dei documenti per la ricerca
 
 log = logging.getLogger("worker")
 
 
 def _ora() -> datetime:
     return datetime.now().replace(microsecond=0)
+
+
+class _Contesti:
+    """S2: più contesti (`with`) come uno solo, per `with await self._contesto(...)`."""
+
+    def __init__(self, *contesti):
+        self._contesti = contesti
+        self._pila = None
+
+    def __enter__(self):
+        from contextlib import ExitStack
+
+        self._pila = ExitStack()
+        for c in self._contesti:
+            self._pila.enter_context(c)
+        return self
+
+    def __exit__(self, *errore):
+        return self._pila.__exit__(*errore)
 
 
 class Worker:
@@ -129,7 +153,10 @@ class Worker:
         except ValueError:
             embedding = None
         self.specialistica = LavoriSpecialistica(sessionmaker, normattiva, settings, embedding)
+        # A2: testo dei file della cartella CONTRATTI e degli atti, per la ricerca nei documenti
+        self.ricerca_documenti = LavoriRicercaDocumenti(sessionmaker, settings, documenti, rag_http)
         self._ultima_pulizia_ricerche = datetime.min
+        self._ultima_pulizia_versioni = datetime.min  # R2
 
     def ferma(self) -> None:
         self._stop.set()
@@ -256,10 +283,13 @@ class Worker:
         try:
             async with self.sessionmaker() as db:
                 ente_id = await db.scalar(select(modello.ente_id).where(modello.id == lavoro_id))
+                utente_id = await db.scalar(select(modello.utente_id).where(modello.id == lavoro_id))  # S2
         except Exception:  # noqa: BLE001 - il contesto non deve fermare il lavoro
             log.exception("Ente del lavoro %s non letto", lavoro_id)
-            ente_id = None
-        return riservatezza.usa_contesto(ente_id=ente_id, contesto=nome, lavoro=True)
+            ente_id = utente_id = None
+        # S2: anche il registro dell'IA (lavoro e utente che l'ha chiesto, common/registro_ia.py)
+        return _Contesti(riservatezza.usa_contesto(ente_id=ente_id, contesto=nome, lavoro=True),
+                         registro_ia.contesto_ia(oggetto=f"lavoro_{nome}", oggetto_id=lavoro_id, utente_id=utente_id))
 
     async def _ripubblica(self, verifica_id: str, attesa: int) -> None:
         await asyncio.sleep(attesa)
@@ -383,7 +413,9 @@ class Worker:
                     for c in [await db.get(Checklist, i) for i in verifica.checklist_ids or []]
                     if c is not None
                 ]
-                with riservatezza.usa_contesto(ente_id=verifica.ente_id, contesto="verifica", lavoro=True):
+                with riservatezza.usa_contesto(ente_id=verifica.ente_id, contesto="verifica", lavoro=True), \
+                        registro_ia.contesto_ia(oggetto="verifica", oggetto_id=verifica.id,
+                                                utente_id=verifica.richiesta_da):  # S2: registro dell'IA
                     risultato = await analizza(
                         db,
                         self.normattiva,
@@ -572,6 +604,8 @@ class Worker:
         await self.controlla_temi()
         await self.invia_email()
         await self.pulisci_ricerche()
+        await self.ricerca_documenti.manutenzione()  # A2: avvia il giro periodico, non lo aspetta
+        await self.pulisci_versioni()  # R2
 
     async def controlla_monitor(self) -> None:
         """Monitor convenzioni (Archivi): pagine segnate ("Controlla ora") e controllo notturno."""
@@ -612,6 +646,40 @@ class Worker:
                     log.info("%d righe scadute del registro delle uscite eliminate", cancellate)
         except Exception:
             log.exception("Errore nella pulizia del registro delle uscite")
+        await self.pulisci_registro_ia()  # S2
+
+    _ultima_pulizia_registro_ia = datetime.min  # S2: per istanza dopo la prima pulizia
+
+    async def pulisci_registro_ia(self, adesso: datetime | None = None) -> dict | None:
+        """S2: una volta al giorno, le righe del registro dell'IA oltre i giorni di conservazione
+        di ogni ente (predefiniti 90, 0 = mai); la pulizia si registra nel registro stesso."""
+        adesso = adesso or datetime.now()
+        if adesso - self._ultima_pulizia_registro_ia < timedelta(days=1):
+            return None
+        self._ultima_pulizia_registro_ia = adesso
+        try:
+            async with self.sessionmaker() as db:
+                esiti = await registro_ia.pulisci(db, adesso)
+            if cancellate := sum(esiti.values()):
+                log.info("%d righe scadute del registro dell'IA eliminate", cancellate)
+            return esiti
+        except Exception:
+            log.exception("Errore nella pulizia del registro dell'IA")
+            return None
+
+    async def pulisci_versioni(self) -> None:
+        """R2 - Una volta al giorno: copie delle versioni dei documenti oltre AURA_VERSIONI_ANNI
+        anni (predefinito 10, 0 = per sempre), solo se nessuna versione più recente le usa."""
+        if datetime.now() - self._ultima_pulizia_versioni < timedelta(days=1):
+            return
+        self._ultima_pulizia_versioni = datetime.now()
+        try:
+            async with self.sessionmaker() as db:
+                cartella = versioni.cartella_versioni(self.settings.archivio_dir)
+                if eliminate := await versioni.pulisci_copie(db, cartella):
+                    log.info("%d copie di versioni dei documenti scadute eliminate", eliminate)
+        except Exception:
+            log.exception("Errore nella pulizia delle copie delle versioni")
 
     async def invia_email(self) -> None:
         """Email in coda (notifiche_email) il cui momento è arrivato, con l'SMTP dell'ente."""
@@ -667,4 +735,5 @@ class Worker:
         await self.contorni.ferma()
         await self.belfiore.ferma()
         await self.specialistica.attendi()
+        await self.ricerca_documenti.ferma()  # A2
         log.info("Worker %s fermato", self.nome)

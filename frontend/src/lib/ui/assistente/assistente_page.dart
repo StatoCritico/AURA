@@ -1,13 +1,16 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 import '../../api/api_client.dart';
 import '../../util/appunti.dart';
 import '../../util/markdown_testo.dart';
 import '../../util/scelta_file.dart';
+import '../comune/ricerca_documenti.dart'; // A2: «Cerca anche in:» e copertura
 import '../comuni.dart';
 import '../permessi.dart';
+import 'citazioni.dart';
 import 'specialistica.dart';
 
 const _intervalloStato = Duration(seconds: 2);
@@ -66,9 +69,21 @@ class ConversazioneAssistente extends ChangeNotifier {
   /// virgola), per le azioni `azione` (riassunto, confronto, estrazione) e `istruzioni`, e le
   /// scelte dell'assistente specialistico `argomento` (codice; assente = Generale), `rag` e
   /// `internet` ('1' se scelte) e `regione` (codice, solo con un argomento), che valgono anche per
-  /// «Riprova»; per le risposte `fonti` (righe
-  /// "documento|parte") e `fonti_usate` (JSON di [FonteUsata]).
+  /// «Riprova»; per le risposte `fonti` (righe "documento|parte"), `fonti_usate` (JSON di
+  /// [FonteUsata]), `citazioni` (JSON delle citazioni verificate, vedi citazioni.dart), `avvisi`
+  /// (righe) e, con la ricerca nell'archivio (A2), `copertura`.
   final messaggi = <Map<String, String>>[];
+
+  /// A2: «Cerca anche in:» – null, {'contratto_id': …} o 'miei_atti' (ambito_ricerca dell'API).
+  Object? ambitoRicerca;
+  String? etichettaAmbito;
+
+  void cambiaAmbito(Object? valore, String? etichetta) {
+    ambitoRicerca = valore;
+    etichettaAmbito = etichetta;
+    _aggiorna();
+  }
+
   final documenti = <DocumentoSessione>[];
   bool inAttesa = false;
   String? errore;
@@ -340,14 +355,24 @@ class ConversazioneAssistente extends ChangeNotifier {
           'messaggi': [for (final m in messaggi) {'role': m['role'], 'content': m['content']}],
           if (ids.isNotEmpty) 'documenti': ids,
           ..._richiestaSpecialistica(messaggi.last),
+          'ambito_ricerca': ?ambitoRicerca, // A2 (ignorato dal server con un argomento)
         },
         ids.isNotEmpty ? _intestazioni : null,
       ) as Map<String, dynamic>;
       if (turno != _turno || _chiusa) return;
       final fonti = [
-        for (final f in (r['fonti'] as List? ?? const []).cast<Map<String, dynamic>>()) '${f['documento']}|${f['parte']}',
+        for (final f in (r['fonti'] as List? ?? const []).cast<Map<String, dynamic>>())
+          '${f['documento']}|${f['pagina'] != null ? 'pag. ${f['pagina']}' : f['parte'] ?? '—'}',
       ];
-      messaggi.add(_risposta(r['testo'] as String, r['fonti_usate'], {if (fonti.isNotEmpty) 'fonti': fonti.join('\n')}));
+      final citazioni = r['citazioni'] as List? ?? const [];
+      final copertura = r['copertura'] as Map<String, dynamic>?; // A2
+      final avvisi = [for (final a in r['avvisi'] as List? ?? const []) if ('$a'.isNotEmpty) '$a'];
+      messaggi.add(_risposta(r['testo'] as String, r['fonti_usate'], {
+        if (fonti.isNotEmpty) 'fonti': fonti.join('\n'),
+        if (citazioni.isNotEmpty) 'citazioni': jsonEncode(citazioni),
+        if (copertura != null) 'copertura': 'Ricerca nell\'archivio: ${descriviCopertura(copertura)}. ${copertura['avviso'] ?? ''}',
+        if (avvisi.isNotEmpty) 'avvisi': avvisi.join('\n'),
+      }));
     } on ApiException catch (e) {
       if (turno != _turno || _chiusa) return;
       if (e.status == 404 && ids.isNotEmpty) _sessioneScaduta();
@@ -407,7 +432,10 @@ class ConversazioneAssistente extends ChangeNotifier {
         azioneFatti = (avanzamento['fatti'] as num?)?.toInt() ?? 0;
         azioneTotale = (avanzamento['totale'] as num?)?.toInt() ?? 0;
         if (s['stato'] == 'completata') {
-          messaggi.add(_risposta(s['testo'] as String? ?? '', s['fonti_usate']));
+          final citazioni = s['citazioni'] as List? ?? const [];
+          messaggi.add(_risposta(s['testo'] as String? ?? '', s['fonti_usate'], {
+            if (citazioni.isNotEmpty) 'citazioni': jsonEncode(citazioni),
+          }));
           break;
         }
         if (s['stato'] == 'errore') {
@@ -567,7 +595,10 @@ class _AssistentePageState extends State<AssistentePage> {
     }
     final testo = [
       for (final MapEntry(key: nome, value: parti) in perDocumento.entries)
-        '$nome (${parti.length == 1 ? 'parte' : 'parti'} ${parti.join(', ')})',
+        // le pagine dell'archivio (A2) hanno già l'etichetta «pag.»
+        parti.every((p) => int.tryParse(p) != null)
+            ? '$nome (${parti.length == 1 ? 'parte' : 'parti'} ${parti.join(', ')})'
+            : '$nome (${parti.join(', ')})',
     ].join('; ');
     return Padding(
       padding: const EdgeInsets.only(top: 8),
@@ -634,12 +665,23 @@ class _AssistentePageState extends State<AssistentePage> {
       colore: tema.surfaceContainerHighest,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         // un'unica area di selezione: con selectable ogni paragrafo si seleziona per conto suo e
-        // non se ne copia una parte che ne attraversa più d'uno. Le immagini non si caricano:
-        // l'indirizzo lo sceglie il modello
-        SelectionArea(child: MarkdownBody(data: testo, imageBuilder: (_, _, _) => const SizedBox.shrink())),
+        // non se ne copia una parte che ne attraversa più d'uno. Le citazioni verificate
+        // diventano pulsanti con l'esito (citazioni.dart); le immagini non si caricano
+        SelectionArea(child: MarkdownConCitazioni(testo: testo, citazioni: leggiCitazioni(m['citazioni']))),
         if (m['fonti'] != null) _fonti(m['fonti']!, tema),
         if (FonteUsata.decodifica(m['fonti_usate']) case final usate when usate.isNotEmpty)
           Padding(padding: const EdgeInsets.only(top: 4), child: FontiUsateRisposta(fonti: usate, regioni: _c.regioni)),
+        if (m['copertura'] != null) // A2: copertura della ricerca nell'archivio
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(m['copertura']!,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tema.onSurfaceVariant)),
+          ),
+        if (m['avvisi'] != null) // avvisi del server (fonti cercate senza il server MCP, fonti citate inesistenti)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(m['avvisi']!, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: tema.error)),
+          ),
         Align(
           alignment: Alignment.centerRight,
           child: IconButton(
@@ -921,6 +963,16 @@ class _AssistentePageState extends State<AssistentePage> {
           ],
         ),
       ),
+      // A2: «Cerca anche in:» (archivio dei documenti); con un argomento le fonti le sceglie lo specialistico
+      if (_c.argomento == null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: SelettoreCercaAncheIn(
+                valore: _c.ambitoRicerca, etichetta: _c.etichettaAmbito, onCambia: _c.cambiaAmbito),
+          ),
+        ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [

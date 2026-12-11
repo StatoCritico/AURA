@@ -62,6 +62,7 @@ class EditorApi(unittest.TestCase):
 
         asyncio.run(schema())
         settings = Settings(
+            secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
             _env_file=None,
             database_url=url,
             jwt_secret="x" * 40,
