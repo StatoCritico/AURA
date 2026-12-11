@@ -3,9 +3,12 @@
 --
 -- I contratti nascono dai RUP: ogni RUP compila uno o piu' moduli (stato bozza), li salva quando
 -- vuole e preme «Crea»; se i campi obbligatori ci sono il modulo passa agli amministrativi
--- (inviata, avviso per e-mail), che lo prendono in carico (presa_in_carico), validano o modificano
--- l'oggetto, lo respingono al RUP (respinta, con il motivo) o creano il contratto (creata): riga in
--- `contratti`, cartella sul server e moduli RUP e DEC (common/contratti/proposte.py).
+-- (inviata, avviso per e-mail), che lo prendono in carico o lo assegnano a un collega
+-- (presa_in_carico), confermano o correggono l'oggetto esteso (oggetto_confermato_il), lo respingono
+-- al RUP (respinta, con il motivo) o creano il contratto (creata): riga in `contratti`, cartella sul
+-- server e dichiarazioni di conflitto di interessi di RUP e DEC/DL (common/contratti/proposte.py).
+-- Decisioni dell'11/12/2026: le proposte le scrivono solo gli utenti presenti nella tabella `rup`;
+-- la colonna `sedi` resta ma non si usa.
 --
 -- Permessi predefiniti delle due schede nuove della matrice dei Gruppi (common/gruppi.py):
 --   contratti.proposte        «Proposte RUP»:    RUP usa, Amministrativi mostra, Admin usa, altri inattivo;
@@ -40,7 +43,8 @@ CREATE TABLE IF NOT EXISTS proposte_contratto (
     anno                     SMALLINT NULL,
     oggetto_rup              TEXT NULL,
     oggetto_esteso           TEXT NULL,
-    oggetto_compatto         VARCHAR(25) NULL,
+    oggetto_compatto         VARCHAR(25) NULL,            -- generato dall'oggetto esteso (nome della cartella)
+    oggetto_confermato_il    DATETIME NULL,               -- l'amministrativo ha confermato l'oggetto esteso
     motivazione              TEXT NULL,                   -- esigenza
     importo_stimato          DECIMAL(14,2) NULL,
     importo_opzioni          DECIMAL(14,2) NULL,
@@ -50,7 +54,7 @@ CREATE TABLE IF NOT EXISTS proposte_contratto (
     cup                      JSON NULL,                   -- elenco dei codici CUP (il primo e' il principale)
     cui                      VARCHAR(21) NULL,
     ambito                   VARCHAR(20) NULL,
-    sedi                     JSON NULL,                   -- id delle sedi
+    sedi                     JSON NULL,                   -- non piu' usata (11/12/2026)
     dec_nome                 VARCHAR(150) NULL,
     dec_email                VARCHAR(255) NULL,
     durata_giorni            INT NULL,
@@ -66,7 +70,7 @@ CREATE TABLE IF NOT EXISTS proposte_contratto (
     contratto_id             BIGINT UNSIGNED NULL,        -- contratti.id creato dalla proposta
     creata_il                DATETIME NULL,
     cartella                 VARCHAR(400) NULL,
-    documenti                JSON NULL,                   -- percorsi dei moduli creati
+    documenti                JSON NULL,                   -- percorsi delle dichiarazioni create
     created_at               TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at               TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     KEY ix_proposte_ente_stato (ente_id, stato),
@@ -76,6 +80,12 @@ CREATE TABLE IF NOT EXISTS proposte_contratto (
     CONSTRAINT fk_proposte_presa_da FOREIGN KEY (presa_da) REFERENCES users(id) ON DELETE SET NULL,
     CONSTRAINT fk_proposte_assegnatario FOREIGN KEY (assegnatario_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;  -- set di caratteri del database, come 0001_schema.sql (chiavi esterne su enti e users)
+
+-- Colonna aggiunta l'11/12 (se la tabella c'era gia' da una prova precedente)
+SET @manca := (SELECT COUNT(*) = 0 FROM information_schema.COLUMNS
+               WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'proposte_contratto' AND COLUMN_NAME = 'oggetto_confermato_il');
+SET @sql := IF(@manca, 'ALTER TABLE proposte_contratto ADD COLUMN oggetto_confermato_il DATETIME NULL AFTER oggetto_compatto', 'DO 0');
+PREPARE passo FROM @sql; EXECUTE passo; DEALLOCATE PREPARE passo;
 
 -- Sigla dell'operatore interno (2-4 lettere maiuscole) dell'utente AURA, usata nel codice e nella
 -- cartella dei contratti di cui e' assegnatario (decisione dell'utente del 10/12, ore 23:57)

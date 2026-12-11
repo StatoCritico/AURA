@@ -109,9 +109,11 @@ STATI_PROPOSTA = (BOZZA, INVIATA, PRESA_IN_CARICO, RESPINTA, CREATA)
 
 class PropostaContratto(Base):
     """Modulo RUP: proposta di contratto scritta da un RUP (migrazione 0099, progettazione/aura_contratti.md).
-    Stati: bozza → inviata («Crea» con i campi obbligatori) → presa_in_carico (amministrativi) → creata
-    (riga in `contratti`, cartella e moduli RUP e DEC) oppure respinta (il RUP corregge e preme di nuovo
-    «Crea»). Regole e controlli in common/contratti/proposte.py."""
+    Stati: bozza → inviata («Crea» con i campi obbligatori) → presa_in_carico (presa da un amministrativo
+    o assegnata a un collega: `assegnatario_id`) → creata (riga in `contratti`, cartella e dichiarazioni
+    di conflitto di interessi) oppure respinta (il RUP corregge e preme di nuovo «Crea»). L'oggetto esteso
+    lo conferma l'amministrativo (`oggetto_confermato_il`); `sedi` non si usa più (11/12/2026).
+    Regole e controlli in common/contratti/proposte.py."""
 
     __tablename__ = "proposte_contratto"
 
@@ -126,7 +128,8 @@ class PropostaContratto(Base):
     anno: Mapped[int | None] = mapped_column(SmallInteger)
     oggetto_rup: Mapped[str | None] = mapped_column(Text)
     oggetto_esteso: Mapped[str | None] = mapped_column(Text)
-    oggetto_compatto: Mapped[str | None] = mapped_column(String(25))
+    oggetto_compatto: Mapped[str | None] = mapped_column(String(25))  # generato dall'oggetto esteso
+    oggetto_confermato_il: Mapped[datetime | None] = mapped_column(DateTime)  # l'amministrativo ha confermato l'esteso
     motivazione: Mapped[str | None] = mapped_column(Text)
     importo_stimato: Mapped[Decimal | None] = mapped_column(Importo)
     importo_opzioni: Mapped[Decimal | None] = mapped_column(Importo)
@@ -136,7 +139,7 @@ class PropostaContratto(Base):
     cup: Mapped[list | None] = mapped_column(JSON)  # codici CUP, il primo è il principale
     cui: Mapped[str | None] = mapped_column(String(21))
     ambito: Mapped[str | None] = mapped_column(String(20))
-    sedi: Mapped[list | None] = mapped_column(JSON)
+    sedi: Mapped[list | None] = mapped_column(JSON)  # non più usata (decisione dell'11/12/2026)
     dec_nome: Mapped[str | None] = mapped_column(String(150))
     dec_email: Mapped[str | None] = mapped_column(String(255))
     durata_giorni: Mapped[int | None] = mapped_column(Integer)
@@ -152,6 +155,6 @@ class PropostaContratto(Base):
     contratto_id: Mapped[int | None] = mapped_column(BigInteger().with_variant(Integer(), "sqlite"))
     creata_il: Mapped[datetime | None] = mapped_column(DateTime)
     cartella: Mapped[str | None] = mapped_column(String(400))
-    documenti: Mapped[list | None] = mapped_column(JSON)
+    documenti: Mapped[list | None] = mapped_column(JSON)  # percorsi delle dichiarazioni create
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())

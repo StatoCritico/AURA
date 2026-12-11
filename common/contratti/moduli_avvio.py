@@ -1,78 +1,68 @@
-"""Moduli di avvio del contratto: modulo RUP e modulo DEC (10/12/2026, progettazione/aura_contratti.md).
+"""Documenti di avvio del contratto: dichiarazioni di assenza di conflitto di interessi del RUP e del
+DEC o DL (decisione dell'utente dell'11/12/2026, progettazione/aura_contratti.md).
 
 Quando gli amministrativi creano il contratto da una proposta, AURA scrive nella cartella
-`01_Istruttoria` del contratto due documenti ODT (common/odt.nuovo_odt):
+`01_Istruttoria` del contratto due documenti ODT:
 
-    01_ModuloRUP_<codice>.odt   accettazione dell'incarico di RUP e dichiarazione sul conflitto di interessi
-    01_ModuloDEC_<codice>.odt   accettazione dell'incarico di DEC (o DL) e dichiarazione sul conflitto di interessi
+    01_DichiarazioneConflittoRUP_<codice>.odt          del RUP
+    01_DichiarazioneConflittoDEC_<codice>.odt          del DEC (servizi, forniture...)
+    01_DichiarazioneConflittoDL_<codice>.odt           del DL (categoria L, lavori)
 
-con i dati del contratto (codice, oggetto esteso, CIG e CUP se ci sono, importo stimato, procedura,
-finanziamento) e l'anagrafica del RUP (e del DEC, se è anche lui nell'anagrafica dei RUP) presa da
-`rup_anagrafica` (common/contratti/rup_anagrafica.py, segnaposto `rup_*`).
+(Il «modulo RUP» è invece la schermata che il RUP compila in AURA, non un documento.)
 
-**I TESTI SONO UNA BOZZA DA VALIDARE**: stanno tutti qui sotto ([TESTI]), in un solo punto facile da
-sostituire, e ogni documento comincia con la scritta «BOZZA – testo da validare». I campi mancanti
-restano come righe da compilare a mano («________»). Un file che esiste già non si sovrascrive.
+**Modelli.** I modelli veri li fornisce l'ufficio: quando ci sono, si mettono nella cartella indicata
+dalla variabile d'ambiente `AURA_MODELLI_DICHIARAZIONI` con i nomi `DichiarazioneConflittoRUP.odt`,
+`DichiarazioneConflittoDEC.odt` e `DichiarazioneConflittoDL.odt` (se manca quello del DL vale quello
+del DEC) e AURA li compila con i segnaposto `{{ codice }}`, `{{ oggetto_esteso }}`, `{{ nome }}`,
+`{{ ruolo }}`, `{{ ruolo_esteso }}`, `{{ cig }}`, `{{ cup }}`, `{{ luogo }}`, `{{ data }}`
+(common/odt.compila). Senza modello si scrive il **segnaposto** qui sotto ([TESTI]), che comincia con
+«BOZZA – modello da sostituire con quello fornito dall'ufficio».
+
+**Nessun codice fiscale né data di nascita** nei file (decisione dell'11/12): solo il nome del
+dichiarante. Un file che esiste già non si sovrascrive.
 """
 
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping
 from datetime import date
-from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 from common import odt
 
-BOZZA = "BOZZA – testo da validare"
+BOZZA = "BOZZA – modello da sostituire con quello fornito dall'ufficio"
 DA_COMPILARE = "________________"
-NOME_RUP = "01_ModuloRUP_{codice}.odt"
-NOME_DEC = "01_ModuloDEC_{codice}.odt"
+AMBIENTE_MODELLI = "AURA_MODELLI_DICHIARAZIONI"
+NOME_FILE = "01_DichiarazioneConflitto{ruolo}_{codice}.odt"
+NOME_MODELLO = "DichiarazioneConflitto{ruolo}.odt"
 
-# Testi dei moduli (da validare con l'ufficio). Segnaposto fra graffe: {sottoscritto}, {nato},
-# {nome}, {luogo_nascita}, {data_nascita}, {codice_fiscale}, {unita_operativa}, {codice}, {oggetto},
-# {ruolo}, {ruolo_esteso}.
+RUOLI = {
+    "RUP": "Responsabile Unico del Progetto (RUP)",
+    "DEC": "Direttore dell'esecuzione del contratto (DEC)",
+    "DL": "Direttore dei lavori (DL)",
+}
+
+# Testo segnaposto (finché l'ufficio non fornisce i modelli). Segnaposto fra graffe: {nome}, {ruolo},
+# {ruolo_esteso}, {codice}, {oggetto}, {luogo}, {data}.
 TESTI: dict[str, Any] = {
-    "titolo_rup": "Accettazione dell'incarico di Responsabile Unico del Progetto (RUP) e dichiarazione di assenza di "
-                  "conflitto di interessi",
-    "titolo_dec": "Accettazione dell'incarico di {ruolo_esteso} e dichiarazione di assenza di conflitto di interessi",
-    "premessa": "{sottoscritto} {nome}, {nato} a {luogo_nascita} il {data_nascita}, codice fiscale {codice_fiscale}, "
-                "in servizio presso {unita_operativa},",
-    "vista": "vista la proposta di contratto {codice} «{oggetto}»,",
-    "accetta_rup": "DICHIARA di accettare l'incarico di Responsabile Unico del Progetto (art. 15 del D.Lgs. 31 marzo "
-                   "2023, n. 36) per il contratto indicato;",
-    "accetta_dec": "DICHIARA di accettare l'incarico di {ruolo_esteso} per il contratto indicato;",
-    "conflitto": [
-        "DICHIARA inoltre, ai sensi dell'art. 16 del D.Lgs. 31 marzo 2023, n. 36 e degli artt. 46 e 47 del "
-        "D.P.R. 28 dicembre 2000, n. 445, consapevole delle sanzioni penali previste dall'art. 76 del medesimo "
-        "decreto per le dichiarazioni mendaci:",
-        "– di non avere, direttamente o indirettamente, un interesse finanziario, economico o altro interesse "
-        "personale che possa essere percepito come una minaccia alla propria imparzialità e indipendenza nel "
-        "contesto della procedura;",
-        "– di non trovarsi in alcuna delle situazioni di conflitto di interessi previste dall'art. 7 del D.P.R. "
-        "16 aprile 2013, n. 62 e dal Codice di comportamento aziendale;",
-        "– di impegnarsi a comunicare tempestivamente qualsiasi situazione di conflitto di interessi che dovesse "
-        "insorgere nel corso della procedura o dell'esecuzione del contratto, astenendosi dal partecipare.",
+    "titolo": "Dichiarazione di assenza di conflitto di interessi – {ruolo_esteso}",
+    "dichiarante": "Il/La sottoscritto/a {nome}, in qualità di {ruolo_esteso} del contratto {codice} «{oggetto}»,",
+    "dichiara": [
+        "DICHIARA, ai sensi dell'art. 16 del D.Lgs. 31 marzo 2023, n. 36 e degli artt. 46 e 47 del D.P.R. "
+        "28 dicembre 2000, n. 445, di non trovarsi in alcuna situazione di conflitto di interessi in relazione "
+        "alla procedura e al contratto indicati;",
+        "e si impegna a comunicare tempestivamente ogni situazione di conflitto di interessi che dovesse "
+        "insorgere, astenendosi dal partecipare.",
     ],
-    "privacy": "Dichiara di essere informato/a che i dati personali raccolti saranno trattati, anche con strumenti "
-               "informatici, esclusivamente nell'ambito del procedimento per il quale la dichiarazione viene resa.",
     "luogo_data": "Luogo e data: {luogo}, {data}",
     "firma": "Firma ________________________________",
 }
 
-RUOLI_DEC = {"DEC": "Direttore dell'esecuzione del contratto (DEC)", "DL": "Direttore dei lavori (DL)"}
-
 
 def _testo(v: Any) -> str:
     return str(v).strip() if v not in (None, "") else DA_COMPILARE
-
-
-def _euro(v: Any) -> str:
-    if v in (None, ""):
-        return DA_COMPILARE
-    testo = f"{float(Decimal(str(v))):,.2f}".replace(",", "§").replace(".", ",").replace("§", ".")
-    return f"{testo} €"
 
 
 def _data(v: Any) -> str:
@@ -81,85 +71,81 @@ def _data(v: Any) -> str:
     return _testo(v)
 
 
-def _persona(anagrafica: Mapping[str, str] | None, nome: str | None) -> dict[str, str]:
-    """Segnaposto della persona (dai segnaposto `rup_*` di rup_anagrafica, se ci sono)."""
-    a = anagrafica or {}
+def ruolo_dec(categoria: str | None) -> str:
+    """DL per i lavori (categoria L), DEC per le altre categorie."""
+    return "DL" if (categoria or "").upper() == "L" else "DEC"
+
+
+def cartella_modelli() -> Path | None:
+    """La cartella dei modelli forniti dall'ufficio (variabile AURA_MODELLI_DICHIARAZIONI), se c'è."""
+    v = os.environ.get(AMBIENTE_MODELLI, "").strip()
+    return Path(v) if v else None
+
+
+def _valori(ruolo: str, d: Mapping[str, Any]) -> dict[str, str]:
+    """I valori del documento del [ruolo]: solo dati del contratto e nome del dichiarante."""
+    nome = d.get("rup_nome") if ruolo == "RUP" else d.get("dec_nome")
+    cig = d.get("cig")
     return {
-        "sottoscritto": a.get("rup_sottoscritto") or "Il/La sottoscritto/a",
-        "nato": a.get("rup_nato") or "nato/a",
-        "nome": a.get("rup_nome_completo") or a.get("rup_nome") or _testo(nome),
-        "luogo_nascita": _testo(a.get("rup_luogo_nascita")),
-        "data_nascita": _testo(a.get("rup_data_nascita")),
-        "codice_fiscale": _testo(a.get("rup_codice_fiscale")),
-        "unita_operativa": _testo(a.get("rup_unita_operativa")),
-    }
+        "codice": _testo(d.get("codice")), "oggetto": _testo(d.get("oggetto_esteso")),
+        "oggetto_esteso": _testo(d.get("oggetto_esteso")), "nome": _testo(nome), "ruolo": ruolo,
+        "ruolo_esteso": RUOLI[ruolo], "luogo": _testo(d.get("luogo")), "data": _data(d.get("data")),
+        "cig": ", ".join(cig) if isinstance(cig, (list, tuple)) else (cig or ""), "cup": d.get("cup") or "",
+    }  # fmt: skip
 
 
-def _dati_contratto(d: Mapping[str, Any]) -> list[str]:
-    righe = [
-        f"Contratto: {_testo(d.get('codice'))}",
-        f"Oggetto: {_testo(d.get('oggetto_esteso'))}",
-    ]
-    if d.get("cig"):
-        righe.append(f"CIG: {', '.join(d['cig']) if isinstance(d['cig'], (list, tuple)) else d['cig']}")
-    if d.get("cup"):
-        righe.append(f"CUP: {d['cup']}")
-    righe += [
-        f"Importo stimato: {_euro(d.get('importo_stimato'))}",
-        f"Procedura: {_testo(d.get('procedura'))}",
-        f"Finanziamento: {_testo(d.get('finanziamento'))}",
-        f"RUP: {_testo(d.get('rup_nome'))}",
-        f"DEC/DL: {_testo(d.get('dec_nome'))}",
-    ]
-    return righe
-
-
-def paragrafi_modulo(tipo: str, d: Mapping[str, Any]) -> list[str]:
-    """I paragrafi del modulo [tipo] ("RUP" o "DEC") con i dati [d]: codice, oggetto_esteso, cig, cup,
-    importo_stimato, procedura e finanziamento (etichette), rup_nome, dec_nome, dec_ruolo ("DEC" o "DL"),
-    anagrafica_rup e anagrafica_dec (segnaposto rup_* o None), luogo, data."""
-    ruolo = d.get("dec_ruolo") if d.get("dec_ruolo") in RUOLI_DEC else "DEC"
-    campi = {"codice": _testo(d.get("codice")), "oggetto": _testo(d.get("oggetto_esteso")), "ruolo": ruolo,
-             "ruolo_esteso": RUOLI_DEC[ruolo], "luogo": _testo(d.get("luogo")), "data": _data(d.get("data"))}  # fmt: skip
-    if tipo == "RUP":
-        campi |= _persona(d.get("anagrafica_rup"), d.get("rup_nome"))
-        titolo, accetta = TESTI["titolo_rup"], TESTI["accetta_rup"]
-    else:
-        campi |= _persona(d.get("anagrafica_dec"), d.get("dec_nome"))
-        titolo, accetta = TESTI["titolo_dec"], TESTI["accetta_dec"]
+def paragrafi_dichiarazione(ruolo: str, d: Mapping[str, Any]) -> list[str]:
+    """I paragrafi del segnaposto per [ruolo] ("RUP", "DEC" o "DL") con i dati [d]: codice,
+    oggetto_esteso, rup_nome, dec_nome, cig, cup, luogo, data."""
+    v = _valori(ruolo, d)
+    righe = [BOZZA, TESTI["titolo"].format(**v), "", f"Contratto: {v['codice']}", f"Oggetto: {v['oggetto']}"]
+    if v["cig"]:
+        righe.append(f"CIG: {v['cig']}")
+    if v["cup"]:
+        righe.append(f"CUP: {v['cup']}")
     return [
-        BOZZA,
-        titolo.format(**campi),
+        *righe,
+        f"Dichiarante: {v['nome']} – {v['ruolo_esteso']}",
         "",
-        *_dati_contratto(d),
+        TESTI["dichiarante"].format(**v),
+        *[t.format(**v) for t in TESTI["dichiara"]],
         "",
-        TESTI["premessa"].format(**campi),
-        TESTI["vista"].format(**campi),
-        accetta.format(**campi),
-        *[t.format(**campi) for t in TESTI["conflitto"]],
-        "",
-        TESTI["privacy"],
-        "",
-        TESTI["luogo_data"].format(**campi),
+        TESTI["luogo_data"].format(**v),
         TESTI["firma"],
     ]
 
 
-def scrivi_moduli(cartella_istruttoria: Path, d: Mapping[str, Any]) -> tuple[list[Path], list[str]]:
-    """Scrive i moduli RUP e DEC in [cartella_istruttoria] (che deve esistere). Restituisce i file
-    scritti o già presenti (non si sovrascrivono: avviso) e gli avvisi."""
+def _documento(ruolo: str, d: Mapping[str, Any], modelli: Path | None) -> bytes:
+    """Il modello dell'ufficio compilato, se c'è (per il DL vale anche quello del DEC); altrimenti il
+    segnaposto."""
+    if modelli is not None:
+        for r in (ruolo, "DEC") if ruolo == "DL" else (ruolo,):
+            modello = modelli / NOME_MODELLO.format(ruolo=r)
+            if modello.is_file():
+                return odt.compila(modello.read_bytes(), _valori(ruolo, d))
+    return odt.nuovo_odt(paragrafi_dichiarazione(ruolo, d))
+
+
+def scrivi_dichiarazioni(cartella_istruttoria: Path, d: Mapping[str, Any],
+                         modelli: Path | None = None) -> tuple[list[Path], list[str]]:  # fmt: skip
+    """Scrive le dichiarazioni del RUP e del DEC o DL (`dec_ruolo`, predefinito DEC) in
+    [cartella_istruttoria] (che deve esistere), dai modelli in [modelli] (predefinita la cartella di
+    AURA_MODELLI_DICHIARAZIONI) o dal segnaposto. Restituisce i file scritti o già presenti (non si
+    sovrascrivono: avviso) e gli avvisi."""
+    modelli = modelli if modelli is not None else cartella_modelli()
     scritti: list[Path] = []
     avvisi: list[str] = []
     codice = str(d.get("codice") or "senza_codice")
-    for tipo, nome in (("RUP", NOME_RUP), ("DEC", NOME_DEC)):
-        file = cartella_istruttoria / nome.format(codice=codice)
+    dec = d.get("dec_ruolo") if d.get("dec_ruolo") in ("DEC", "DL") else "DEC"
+    for ruolo in ("RUP", dec):
+        file = cartella_istruttoria / NOME_FILE.format(ruolo=ruolo, codice=codice)
         if file.exists():
-            avvisi.append(f"Il modulo {file.name} esisteva già: non è stato sovrascritto")
+            avvisi.append(f"Il documento {file.name} esisteva già: non è stato sovrascritto")
         else:
             try:
-                file.write_bytes(odt.nuovo_odt(paragrafi_modulo(tipo, d)))
-            except OSError as e:
-                avvisi.append(f"Modulo {file.name} non scritto: {e.strerror or e}")
+                file.write_bytes(_documento(ruolo, d, modelli))
+            except (OSError, odt.OdtNonValido) as e:
+                avvisi.append(f"Documento {file.name} non scritto: {getattr(e, 'strerror', None) or e}")
                 continue
         scritti.append(file)
     return scritti, avvisi

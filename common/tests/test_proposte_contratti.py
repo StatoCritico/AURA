@@ -1,6 +1,7 @@
 """Proposte di contratto dei RUP (10/12/2026): controllo dei CIG e dei CUP, campi obbligatori, oggetto
 compatto, cartella secondo le regole v04 (anche AQ e contratti applicativi) su una radice temporanea,
-codice di riserva, moduli RUP e DEC in ODT.
+codice di riserva, dichiarazioni di conflitto di interessi di RUP e DEC/DL in ODT (senza codice fiscale
+né data di nascita, anche da un modello dell'ufficio).
     python -m pytest common/tests/test_proposte_contratti.py
 """
 
@@ -71,7 +72,10 @@ class Controllo(unittest.TestCase):
     def test_regole(self):
         e = P.controlla({**COMPLETA, "oggetto_rup": "corto", "importo_stimato": 0, "dec_email": "non-email",
                          "oggetto_compatto": "Con spazi", "categoria": "U"})  # fmt: skip
-        self.assertEqual(set(e), {"oggetto_rup", "importo_stimato", "dec_email", "oggetto_compatto", "categoria"})
+        # gli oggetti esteso e compatto non sono del RUP (decisione dell'11/12): non si controllano qui
+        self.assertEqual(set(e), {"oggetto_rup", "importo_stimato", "dec_email", "categoria"})
+        self.assertNotIn("oggetto_esteso", P.OBBLIGATORI)
+        self.assertEqual(P.controlla({k: v for k, v in COMPLETA.items() if k != "oggetto_esteso"}), {})
         self.assertIn("padre_id", P.controlla({**COMPLETA, "procedura": "contratto_applicativo"}))
         # CUP: obbligatorio con il PNRR, ognuno valido, elenco (anche un solo codice come testo)
         self.assertIn("almeno un CUP", P.controlla({**COMPLETA, "finanziamento": "pnrr"})["cup"])
@@ -86,6 +90,13 @@ class Controllo(unittest.TestCase):
         self.assertIn("L (lavori) o S", P.controlla({**COMPLETA, "categoria": "F"}, tipo_sigla="AQ")["categoria"])
         e = P.controlla({**COMPLETA, "categoria": "F", "procedura": "contratto_applicativo", "padre_id": 2})
         self.assertIn("categoria", e)
+
+    def test_oggetto_esteso_dell_amministrativo(self):
+        self.assertEqual(P.controlla_oggetto_esteso("  "), {"oggetto_esteso": P.CONFERMA_OGGETTO})
+        self.assertIn("oggetto compatto", P.controlla_oggetto_esteso("di del della")["oggetto_esteso"])
+        self.assertEqual(P.controlla_oggetto_esteso(COMPLETA["oggetto_esteso"]), {})
+        # il compatto nasce dall'esteso
+        self.assertEqual(P.proponi_oggetto_compatto(COMPLETA["oggetto_esteso"]), "LavoriRifacimento")
 
     def test_oggetto_compatto(self):
         self.assertEqual(P.proponi_oggetto_compatto("Manutenzione del verde delle sedi di Ravenna"), "ManutenzioneVerdeSedi")
@@ -153,33 +164,69 @@ class Cartella(unittest.TestCase):
                                              codici_figli=["AQ03CA01", "AQ03CA04"]), ("AQ03CA05", None))  # fmt: skip
 
 
-class Moduli(unittest.TestCase):
-    def test_moduli_rup_e_dec(self):
-        anagrafica = {"rup_nome_completo": "Ing. Mario Esempio", "rup_sottoscritto": "Il sottoscritto", "rup_nato": "nato",
-                      "rup_luogo_nascita": "Città di Prova", "rup_data_nascita": "01/01/1970",
-                      "rup_codice_fiscale": "XXXYYY70A01Z000X", "rup_unita_operativa": "U.O. di prova"}  # fmt: skip
-        dati = {"codice": "26L20", "oggetto_esteso": "Rifacimento della copertura", "cig": "7873253DE6",
-                "cup": "J91B25000010005", "importo_stimato": "120000.5", "procedura": "Procedura negoziata",
-                "finanziamento": "Bilancio aziendale", "rup_nome": "Mario Esempio", "dec_nome": "Carla Esempio",
-                "dec_ruolo": "DL", "anagrafica_rup": anagrafica, "anagrafica_dec": None}  # fmt: skip
+class Dichiarazioni(unittest.TestCase):
+    DATI = {"codice": "26L20", "oggetto_esteso": "Rifacimento della copertura", "cig": "7873253DE6",
+            "cup": "J91B25000010005", "rup_nome": "Ing. Mario Esempio", "dec_nome": "Carla Esempio",
+            "dec_ruolo": "DL", "data": None,
+            # dati che NON devono finire nei file (decisione dell'11/12)
+            "rup_codice_fiscale": "XXXYYY70A01Z000X", "rup_data_nascita": "01/01/1970"}  # fmt: skip
+
+    def test_segnaposto_rup_e_dl(self):
         with tempfile.TemporaryDirectory() as t:
             cartella = Path(t)
-            file, avvisi = M.scrivi_moduli(cartella, dati)
-            self.assertEqual([f.name for f in file], ["01_ModuloRUP_26L20.odt", "01_ModuloDEC_26L20.odt"])
+            file, avvisi = M.scrivi_dichiarazioni(cartella, self.DATI, modelli=Path(t) / "nessun_modello")
+            self.assertEqual([f.name for f in file],
+                             ["01_DichiarazioneConflittoRUP_26L20.odt", "01_DichiarazioneConflittoDL_26L20.odt"])  # fmt: skip
             self.assertEqual(avvisi, [])
             rup = odt.estrai_testo(file[0].read_bytes())
             self.assertTrue(rup.startswith(M.BOZZA))
-            for atteso in ("26L20", "Rifacimento della copertura", "7873253DE6", "J91B25000010005", "120.000,50 €",
-                           "Ing. Mario Esempio", "XXXYYY70A01Z000X", "art. 16", "Responsabile Unico del Progetto"):
+            for atteso in ("26L20", "Rifacimento della copertura", "7873253DE6", "J91B25000010005",
+                           "Ing. Mario Esempio", "art. 16", "Responsabile Unico del Progetto", "Luogo e data", "Firma"):
                 self.assertIn(atteso, rup)
-            dec = odt.estrai_testo(file[1].read_bytes())
-            self.assertIn("Direttore dei lavori (DL)", dec)
-            self.assertIn("Carla Esempio", dec)
-            self.assertIn(M.DA_COMPILARE, dec)  # anagrafica del DEC assente: righe da compilare
+            dl = odt.estrai_testo(file[1].read_bytes())
+            self.assertIn("Direttore dei lavori (DL)", dl)
+            self.assertIn("Carla Esempio", dl)
+            for testo in (rup, dl):  # niente codice fiscale né data di nascita
+                self.assertNotIn("XXXYYY70A01Z000X", testo)
+                self.assertNotIn("01/01/1970", testo)
+                self.assertNotIn("codice fiscale", testo.lower())
+                self.assertNotIn("nato/a", testo)
             file[0].write_bytes(b"modificato a mano")
-            _, avvisi = M.scrivi_moduli(cartella, dati)
+            _, avvisi = M.scrivi_dichiarazioni(cartella, self.DATI)
             self.assertEqual(len(avvisi), 2)
             self.assertEqual(file[0].read_bytes(), b"modificato a mano")  # mai sovrascritto
+
+    def test_dec_per_le_altre_categorie(self):
+        self.assertEqual((M.ruolo_dec("L"), M.ruolo_dec("S"), M.ruolo_dec(None)), ("DL", "DEC", "DEC"))
+        with tempfile.TemporaryDirectory() as t:
+            file, _ = M.scrivi_dichiarazioni(Path(t), {**self.DATI, "dec_ruolo": "DEC"}, modelli=Path(t) / "no")
+            self.assertEqual(file[1].name, "01_DichiarazioneConflittoDEC_26L20.odt")
+
+    def test_modello_dell_ufficio(self):
+        with tempfile.TemporaryDirectory() as t:
+            modelli = Path(t) / "modelli"
+            modelli.mkdir()
+            (modelli / "DichiarazioneConflittoRUP.odt").write_bytes(
+                odt.nuovo_odt(["Modello RUP {{ codice }}", "Io {{ nome }}, {{ ruolo_esteso }}: {{ oggetto_esteso }}"]))
+            (modelli / "DichiarazioneConflittoDEC.odt").write_bytes(odt.nuovo_odt(["Modello DEC {{ nome }} ({{ ruolo }})"]))
+            uscita = Path(t) / "01_Istruttoria"
+            uscita.mkdir()
+            vecchia = os.environ.get(M.AMBIENTE_MODELLI)
+            os.environ[M.AMBIENTE_MODELLI] = str(modelli)
+            try:
+                file, avvisi = M.scrivi_dichiarazioni(uscita, self.DATI)
+            finally:
+                if vecchia is None:
+                    os.environ.pop(M.AMBIENTE_MODELLI)
+                else:
+                    os.environ[M.AMBIENTE_MODELLI] = vecchia
+            self.assertEqual(avvisi, [])
+            rup = odt.estrai_testo(file[0].read_bytes())
+            self.assertIn("Modello RUP 26L20", rup)
+            self.assertIn("Io Ing. Mario Esempio, Responsabile Unico del Progetto (RUP): Rifacimento", rup)
+            self.assertNotIn(M.BOZZA, rup)
+            # manca il modello del DL: vale quello del DEC
+            self.assertEqual(odt.estrai_testo(file[1].read_bytes()), "Modello DEC Carla Esempio (DL)")
 
 
 if __name__ == "__main__":

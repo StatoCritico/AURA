@@ -4,9 +4,14 @@ progettazione/aura_contratti.md, «CIG, CUP e proposte dei RUP»).
 I contratti nascono dai RUP: il RUP compila un modulo (tabella `proposte_contratto`, modello
 PropostaContratto), lo **salva** quando vuole e preme **Crea**: `controlla` restituisce il dizionario
 campo → messaggio dei campi da sistemare (vuoto = pronto) e il modulo passa agli amministrativi.
-Gli amministrativi lo prendono in carico, validano o modificano l'oggetto e creano il contratto
-(`crea_contratto`), la cartella sul server (`crea_cartella`, regole v04) e i moduli RUP e DEC
-(common/contratti/moduli_avvio.py).
+Gli amministrativi lo prendono in carico (o lo assegnano a un collega), confermano o correggono
+l'oggetto esteso (l'oggetto compatto è generato da quello: [proponi_oggetto_compatto]) e creano il
+contratto, la cartella sul server (`crea_cartella`, regole v04) e le dichiarazioni di assenza di
+conflitto di interessi del RUP e del DEC o DL (common/contratti/moduli_avvio.py).
+
+Ruoli sui campi (decisioni dell'utente dell'11/12/2026): il RUP compila tutti i campi del modulo
+tranne gli oggetti esteso e compatto (scrive solo `oggetto_rup`); l'amministrativo modifica solo
+`oggetto_esteso`. Niente sedi nel modulo.
 
 Qui stanno anche gli **elenchi chiusi** (procedure, finanziamenti, ambiti) e i **campi obbligatori**
 ([OBBLIGATORI]: un solo dizionario facile da cambiare). Ipotesi del coordinatore e domande aperte in
@@ -76,7 +81,6 @@ MAX_COMPATTO = 25
 OBBLIGATORI: dict[str, str] = {
     "categoria": "Scegli la categoria del contratto",
     "oggetto_rup": f"Descrivi l'oggetto (almeno {MIN_OGGETTO_RUP} caratteri)",
-    "oggetto_esteso": "Scrivi l'oggetto esteso",
     "motivazione": "Descrivi l'esigenza",
     "importo_stimato": "Indica l'importo stimato (maggiore di zero)",
     "procedura": "Scegli la procedura",
@@ -86,7 +90,15 @@ OBBLIGATORI: dict[str, str] = {
 }
 # le altre regole di controlla(): accordo quadro se la procedura è un contratto applicativo; categoria L o
 # S per accordi quadro e applicativi; almeno un CUP se il finanziamento lo richiede, ognuno valido; e-mail
-# del DEC valida se compilata; oggetto compatto di lettere e cifre
+# del DEC valida se compilata. Gli oggetti esteso e compatto non sono del RUP: li controlla
+# controlla_oggetto_esteso() quando l'amministrativo conferma l'oggetto.
+
+# messaggi delle regole della presa in carico (decisioni dell'utente dell'11/12/2026)
+NON_RUP = "Il tuo utente non è registrato come RUP: chiedi all'ufficio amministrativo di aggiungerti"
+PRIMA_PRENDI = "Prima prendi in carico la proposta o assegnala a un collega"
+CONFERMA_OGGETTO = "Conferma o scrivi l'oggetto esteso"
+RUP_NON_PIU = ("{email} non è più fra i RUP attivi (Contratti → RUP): aggiungilo o riattivalo prima di creare il "
+               "contratto")  # fmt: skip
 
 SOTTOCARTELLE_INIZIALI = ("01_Istruttoria", "03_Invito")
 _COMPATTO = re.compile(r"^[A-Za-z0-9]{1,25}$")
@@ -164,14 +176,21 @@ def controlla(dati: Mapping[str, Any], categorie: Mapping[str, str] | None = Non
     email = (dati.get("dec_email") or "").strip()
     if email and not _EMAIL.match(email):
         errori["dec_email"] = "Indirizzo e-mail del DEC non valido"
-    compatto = (dati.get("oggetto_compatto") or "").strip()
-    if compatto and not _COMPATTO.match(compatto):
-        errori["oggetto_compatto"] = (f"Al massimo {MAX_COMPATTO} caratteri, solo lettere e cifre senza spazi "
-                                      "(es. ManutenzioneVerdeRavenna)")  # fmt: skip
     durata = dati.get("durata_giorni")
     if durata is not None and durata != "" and (not str(durata).isdigit() or int(durata) <= 0):
         errori["durata_giorni"] = "La durata è un numero di giorni maggiore di zero"
     return errori
+
+
+def controlla_oggetto_esteso(testo: str | None) -> dict[str, str]:
+    """L'oggetto esteso confermato dall'amministrativo: non vuoto e tale che ne nasca un oggetto
+    compatto (nome della cartella). {campo: messaggio}, vuoto se va bene."""
+    testo = (testo or "").strip()
+    if not testo:
+        return {"oggetto_esteso": CONFERMA_OGGETTO}
+    if not _COMPATTO.match(proponi_oggetto_compatto(testo) or "-"):
+        return {"oggetto_esteso": "Dall'oggetto esteso non nasce un oggetto compatto: usa parole con lettere o cifre"}
+    return {}
 
 
 # --- oggetto compatto ----------------------------------------------------------------------------
