@@ -53,6 +53,8 @@ x-db-esterno: &db-esterno
   # per uid/gid 10001 (= l'utente dei contenitori api e worker; 1/12/2026). Su app-ai è in sola
   # lettura. Dentro i contenitori è /mnt/contratti (volume qui sotto)
   AURA_ARCHIVIO_CONTRATTI: ${AURA_ARCHIVIO_CONTRATTI:-/mnt/contratti}
+  # modelli ODT delle dichiarazioni di conflitto di interessi forniti dall'ufficio (vuoto = segnaposto)
+  AURA_MODELLI_DICHIARAZIONI: ${AURA_MODELLI_DICHIARAZIONI:-}
 
 x-host: &host
   extra_hosts: ["host.docker.internal:host-gateway"]
