@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../../api/api_client.dart';
 import '../permessi.dart';
 import 'contratti_api.dart';
 import 'proposte.dart';
 
-/// Campi che l'ufficio amministrativo valida o corregge nella presa in carico.
-const campiAmministrativo = {'oggetto_esteso', 'oggetto_compatto', 'note_amministrativo'};
+/// L'unico campo che l'ufficio amministrativo modifica nella presa in carico (decisione dell'11/12):
+/// l'oggetto esteso; il compatto lo genera AURA.
+const campiAmministrativo = {'oggetto_esteso'};
 
-/// Etichetta di un assegnatario nel menu «Assegna a»: nome e sigla (o «senza sigla»).
+/// Messaggio di «Crea contratto» su una proposta non presa in carico né assegnata (lo stesso dell'API).
+const messaggioPrimaPrendi = 'Prima prendi in carico la proposta o assegnala a un collega';
+
+/// Messaggio di «Crea contratto» con l'oggetto esteso non confermato (lo stesso dell'API).
+const messaggioConfermaOggetto = 'Conferma o scrivi l\'oggetto esteso';
+
+/// Etichetta di un assegnatario: nome e sigla (o «senza sigla»).
 String etichettaAssegnatario(Map<String, dynamic> a) {
   final nome = a['nome_completo'] ?? a['nome'] ?? a['email'] ?? a['username'] ?? a['id'];
   final sigla = a['sigla_contratti'] ?? a['sigla'];
@@ -21,11 +29,24 @@ String? siglaAssegnatario(Map<String, dynamic> a) {
   return sigla == null || '$sigla'.isEmpty ? null : '$sigla';
 }
 
-/// Scheda «Presa in carico» di Contratti, per l'ufficio amministrativo: le proposte dei RUP per
-/// stato (inviate, prese in carico, create, respinte). Della proposta scelta si vedono tutti i
-/// dati in sola lettura, salvo oggetto esteso, oggetto compatto e note dell'ufficio; con «Prendi
-/// in carico», «Respingi» (con il motivo, che il RUP riceve per e-mail) e «Crea contratto»
-/// (contratto con il codice dell'archivio, cartella sul server, moduli RUP e DEC da validare).
+/// Popup con un messaggio che blocca un'azione (per esempio «Crea contratto» non ancora possibile).
+Future<void> mostraBlocco(BuildContext context, String titolo, String messaggio) => showDialog<void>(
+  context: context,
+  builder: (c) => AlertDialog(
+    icon: Icon(Icons.block, color: Theme.of(c).colorScheme.error),
+    title: Text(titolo),
+    content: SizedBox(width: 480, child: Text(messaggio)),
+    actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Ho capito'))],
+  ),
+);
+
+/// Scheda «Presa in carico» di Contratti, per l'ufficio amministrativo: si apre sulle proposte da
+/// prendere in carico (inviate); con il filtro anche le prese in carico, create e respinte. La
+/// proposta scelta si evidenzia e mostra sempre tre pulsanti: «Prendi in carico» (a te), «Assegna a
+/// collega» (un amministrativo con la sigla) e «Crea contratto» (popup se la proposta non è presa in
+/// carico né assegnata, o se l'oggetto esteso non è confermato). Dei dati, tutti in sola lettura,
+/// si modifica solo l'oggetto esteso («Conferma oggetto»); l'oggetto compatto lo genera AURA, con
+/// l'anteprima. «Respingi» rimanda la proposta al RUP con il motivo.
 class PresaInCaricoPage extends StatefulWidget {
   const PresaInCaricoPage({super.key, this.solaLettura = false});
 
@@ -47,31 +68,23 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
   bool _lavoro = false;
   final _editor = GlobalKey<EditorPropostaState>();
 
-  /// Gli utenti del gruppo Amministrativi con la loro sigla («Assegna a»), letti alla prima apertura.
-  Future<List<Map<String, dynamic>>>? _assegnatari;
-
-  /// L'assegnatario scelto (predefinito: chi è collegato).
-  Object? _assegnatario;
-
   void _ricaricaElenco() => setState(() {
     _elenco = _api.presaInCarico(stato: _stato)..ignore();
   });
 
   String get _statoProposta => '${_proposta?['stato'] ?? ''}';
 
-  /// Oggetti e note si validano finché il contratto non è creato.
-  bool get _oggettiModificabili =>
-      !widget.solaLettura && (_statoProposta == 'inviata' || _statoProposta == 'presa_in_carico');
-
-  void _mostra(Map<String, dynamic> p) {
-    _proposta = p;
-    _errori = const {};
-    _assegnatario = p['assegnatario_id'] ?? utenteDi(context)?.id;
-  }
+  /// Le azioni (prendi, assegna, oggetto, respingi, crea) valgono finché il contratto non è creato.
+  bool get _gestibile => !widget.solaLettura && (_statoProposta == 'inviata' || _statoProposta == 'presa_in_carico');
 
   Future<void> _apri(String id) => _esegui(() async {
     final p = await _api.proposta(id);
-    if (mounted) setState(() => _mostra(p));
+    if (mounted) {
+      setState(() {
+        _proposta = p;
+        _errori = const {};
+      });
+    }
   });
 
   Future<void> _esegui(Future<void> Function() azione) async {
@@ -81,13 +94,15 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
     } catch (e) {
       if (!mounted) return;
       final errori = erroriProposta(e);
-      if (errori.isEmpty) {
+      setState(() {
+        _errori = errori;
+        _lavoro = false; // niente attesa animata sotto il popup
+      });
+      if (e is ApiException && e.status == 422 && errori.isEmpty) {
+        await mostraBlocco(context, 'Operazione non possibile', e.messaggio);
+      } else if (errori.isEmpty) {
         mostraErrore(context, e);
       } else {
-        setState(() {
-          _errori = errori;
-          _lavoro = false; // niente attesa animata sotto il popup
-        });
         await mostraCampiDaSistemare(context, errori);
       }
     } finally {
@@ -100,20 +115,37 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
     _ricaricaElenco();
   }
 
-  /// Salva oggetto esteso, oggetto compatto e note dell'ufficio.
-  Future<void> _salvaOggetti({bool messaggio = true}) async {
-    final editor = _editor.currentState;
-    if (editor == null || !_oggettiModificabili) return;
-    final nuovo = await _api.oggettiProposta('${_proposta!['id']}', editor.valori(campiAmministrativo));
-    _aggiorna(nuovo);
-    if (messaggio && mounted) mostraMessaggio(context, 'Oggetto e note salvati');
+  void _avvisi(Map<String, dynamic> risposta, String messaggio) {
+    final avvisi = (risposta['avvisi'] as List? ?? const []);
+    if (mounted) mostraMessaggio(context, [messaggio, ...avvisi.map((a) => '$a')].join(' · '));
   }
 
-  Future<void> _prendi() => _esegui(() async {
-    await _salvaOggetti(messaggio: false);
-    _aggiorna(await _api.prendiProposta('${_proposta!['id']}'));
-    if (mounted) mostraMessaggio(context, 'Proposta presa in carico');
+  /// «Conferma oggetto»: salva l'oggetto esteso (il compatto lo genera AURA).
+  Future<void> _confermaOggetto() => _esegui(() async {
+    final editor = _editor.currentState;
+    if (editor == null) return;
+    _aggiorna(await _api.oggettiProposta('${_proposta!['id']}', editor.oggettoEsteso));
+    if (mounted) mostraMessaggio(context, 'Oggetto esteso confermato: ${_proposta?['oggetto_compatto'] ?? ''}');
   });
+
+  Future<void> _prendi() => _esegui(() async {
+    final r = await _api.prendiProposta('${_proposta!['id']}');
+    _aggiorna(r);
+    _avvisi(r, 'Proposta presa in carico: è assegnata a te');
+  });
+
+  Future<void> _assegnaCollega() async {
+    final scelto = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (_) => _DialogoColleghi(api: _api),
+    );
+    if (scelto == null) return;
+    await _esegui(() async {
+      final r = await _api.assegnaProposta('${_proposta!['id']}', scelto['id'] as Object);
+      _aggiorna(r);
+      _avvisi(r, 'Proposta assegnata a ${etichettaAssegnatario(scelto)}: riceve un avviso per e-mail');
+    });
+  }
 
   Future<void> _respingi() async {
     final motivo = await showDialog<String>(context: context, builder: (_) => const _DialogoRespingi());
@@ -124,33 +156,34 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
     });
   }
 
-  Future<void> _creaContratto(List<Map<String, dynamic>> assegnatari) async {
-    final scelto = assegnatari.where((a) => a['id'] == _assegnatario).firstOrNull;
-    if (scelto == null) {
-      mostraErrore(context, 'Scegli a chi assegnare il contratto');
+  Future<void> _creaContratto() async {
+    final p = _proposta!;
+    // gli stessi controlli dell'API, prima della conferma (l'API li ripete: 422 → popup)
+    if (p['stato'] != 'presa_in_carico' || p['assegnatario_id'] == null) {
+      await mostraBlocco(context, 'Contratto non creato', messaggioPrimaPrendi);
       return;
     }
-    final sigla = siglaAssegnatario(scelto);
-    if (sigla == null) {
-      mostraErrore(
+    if (_editor.currentState?.oggettoDaConfermare ?? p['oggetto_confermato'] != true) {
+      setState(() => _errori = {'oggetto_esteso': messaggioConfermaOggetto});
+      await mostraBlocco(
         context,
-        '${etichettaAssegnatario(scelto)}: manca la sigla per i contratti (la imposta l\'amministratore)',
+        'Contratto non creato',
+        '$messaggioConfermaOggetto: controlla l\'oggetto esteso e premi «Conferma oggetto».',
       );
       return;
     }
-    final p = _proposta!;
+    if (!mounted) return;
     final ok = await conferma(
       context,
       'Creare il contratto?',
-      'Si crea il contratto «${p['oggetto_compatto'] ?? p['oggetto_esteso'] ?? ''}» assegnato a '
-          '${etichettaAssegnatario(scelto)}: la sigla $sigla va nel codice e nella cartella (fissa dalla nascita), il '
-          'codice lo assegna l\'archivio. Si crea anche la cartella sul server con i moduli RUP e DEC (testi da '
-          'validare); il RUP e l\'assegnatario ricevono un avviso per e-mail.',
+      'Si crea il contratto «${p['oggetto_compatto'] ?? ''}» assegnato a ${p['assegnatario_nome'] ?? '—'}: la sua '
+          'sigla va nel codice e nella cartella (fissa dalla nascita), il codice lo assegna l\'archivio. Si crea anche '
+          'la cartella sul server con le dichiarazioni di assenza di conflitto di interessi del RUP e del DEC o DL '
+          '(modelli da sostituire con quelli dell\'ufficio); il RUP e l\'assegnatario ricevono un avviso per e-mail.',
     );
     if (!ok) return;
     await _esegui(() async {
-      await _salvaOggetti(messaggio: false);
-      final esito = await _api.creaContrattoDaProposta('${p['id']}', scelto['id'] as Object);
+      final esito = await _api.creaContrattoDaProposta('${p['id']}');
       if (!mounted) return;
       final contratto = (esito['contratto'] as Map?)?.cast<String, dynamic>();
       _aggiorna({
@@ -170,7 +203,7 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
     if (!mounted) return;
     _aggiorna({'cartella': ?esito['cartella'], 'documenti': ?esito['documenti']});
     setState(() => _lavoro = false);
-    await mostraEsitoCreazione(context, esito, titolo: 'Cartella e moduli');
+    await mostraEsitoCreazione(context, esito, titolo: 'Cartella e dichiarazioni');
   });
 
   Widget _filtro() => Padding(
@@ -187,7 +220,7 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
           for (final s in PresaInCaricoPage.stati)
             ChoiceChip(
               label: Text(switch (s) {
-                'inviata' => 'Inviate',
+                'inviata' => 'Da prendere in carico',
                 'presa_in_carico' => 'Prese in carico',
                 'creata' => 'Create',
                 _ => 'Respinte',
@@ -203,7 +236,7 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
     ),
   );
 
-  Widget _elencoProposte() => Column(
+  Widget _elencoProposte(ThemeData tema) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       _filtro(),
@@ -220,6 +253,7 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
                       ListTile(
                         key: ValueKey('presa-${p['id']}'),
                         selected: _proposta?['id'] == p['id'],
+                        selectedTileColor: tema.colorScheme.primaryContainer.withValues(alpha: 0.5),
                         title: Text(
                           '${p['oggetto_esteso'] ?? p['oggetto_rup'] ?? 'Senza oggetto'}',
                           maxLines: 2,
@@ -229,6 +263,7 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
                           [
                             '${p['rup_nome'] ?? p['rup_email'] ?? ''}',
                             if (p['inviata_il'] != null) 'inviata il ${formatData(p['inviata_il'])}',
+                            if (p['assegnatario_nome'] != null) 'a ${p['assegnatario_nome']}',
                             if (codiceContrattoDi(p) != null) 'contratto ${codiceContrattoDi(p)}',
                           ].where((x) => x.isNotEmpty).join(' · '),
                         ),
@@ -242,53 +277,19 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
     ],
   );
 
-  /// Menu «Assegna a»: gli Amministrativi con la sigla accanto al nome (predefinito: me).
-  Widget _assegnaA() {
-    _assegnatari ??= _api.assegnatari()..ignore();
-    return TestoGuida(
-      titolo: 'Assegna a',
-      testo:
-          'Chi segue il contratto (predefinito: tu). La sua sigla entra nel codice e nella cartella e non cambia '
-          'più; diventa il referente amministrativo e riceve un avviso per e-mail. La sigla la imposta '
-          'l\'amministratore nel profilo dell\'utente.',
-      child: FutureBuilder<List<Map<String, dynamic>>>(
-        future: _assegnatari,
-        builder: (context, snap) {
-          final voci = snap.data ?? const <Map<String, dynamic>>[];
-          // predefinito: chi è collegato (`io` nella risposta dell'API)
-          if (!voci.any((a) => a['id'] == _assegnatario)) {
-            _assegnatario = voci.where((a) => a['io'] == true).firstOrNull?['id'] ?? _assegnatario;
-          }
-          final presente = voci.any((a) => a['id'] == _assegnatario);
-          return SizedBox(
-            width: 300,
-            child: DropdownButtonFormField<Object?>(
-              key: ValueKey('assegna-a-${voci.length}'),
-              initialValue: presente ? _assegnatario : null,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: 'Assegna a',
-                isDense: true,
-                errorText: snap.hasError ? 'Elenco non letto: ${snap.error}' : null,
-              ),
-              items: [
-                for (final a in voci)
-                  DropdownMenuItem<Object?>(
-                    value: a['id'],
-                    child: Text(etichettaAssegnatario(a), overflow: TextOverflow.ellipsis),
-                  ),
-              ],
-              onChanged: widget.solaLettura ? null : (v) => setState(() => _assegnatario = v),
-            ),
-          );
-        },
-      ),
-    );
-  }
+  /// Un pulsante con la sua guida, attivo solo se la proposta si può ancora gestire.
+  Widget _pulsante(String titolo, String guida, Widget Function(VoidCallback?) pulsante, VoidCallback azione) =>
+      TestoGuida(
+        titolo: titolo,
+        testo: guida,
+        child: AzioneModifica(
+          consultazione: widget.solaLettura,
+          child: pulsante(_lavoro || !_gestibile ? null : azione),
+        ),
+      );
 
   Widget _intestazione(ThemeData tema, Map<String, dynamic> p) {
     final stato = _statoProposta;
-    final ro = widget.solaLettura;
     final codice = codiceContrattoDi(p);
     final documenti = (p['documenti'] as List? ?? const []);
     return Padding(
@@ -304,76 +305,80 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
               StatoPropostaChip(stato),
               Text('RUP: ${p['rup_nome'] ?? p['rup_email'] ?? '—'}'),
               if (p['inviata_il'] != null) Text('inviata il ${formatData(p['inviata_il'])}'),
-              if (p['presa_il'] != null) Text('presa in carico il ${formatData(p['presa_il'])}'),
+              Text(
+                p['assegnatario_nome'] == null ? 'Non ancora assegnata' : 'Assegnata a ${p['assegnatario_nome']}',
+                key: const ValueKey('assegnatario'),
+              ),
+              if (p['presa_il'] != null)
+                Text(
+                  'da ${p['presa_da_nome'] ?? '—'} il ${formatData(p['presa_il'])}',
+                  style: tema.textTheme.bodySmall,
+                ),
             ],
           ),
           const SizedBox(height: 8),
-          if (_oggettiModificabili)
-            Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                TestoGuida(
-                  titolo: 'Salva oggetto e note',
-                  testo:
-                      'Salva l\'oggetto esteso, l\'oggetto compatto e le note dell\'ufficio senza cambiare lo stato.',
-                  child: AzioneModifica(
-                    consultazione: ro,
-                    child: OutlinedButton.icon(
-                      onPressed: _lavoro ? null : () => _esegui(_salvaOggetti),
-                      icon: const Icon(Icons.save_outlined),
-                      label: const Text('Salva oggetto e note'),
-                    ),
-                  ),
+          // i tre pulsanti della proposta scelta, sempre visibili (decisione dell'11/12)
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _pulsante(
+                'Prendi in carico',
+                'La proposta è assegnata a te: la tua sigla andrà nel codice e nella cartella del contratto.',
+                (az) => FilledButton.tonalIcon(
+                  onPressed: az,
+                  icon: const Icon(Icons.assignment_ind_outlined),
+                  label: const Text('Prendi in carico'),
                 ),
-                if (stato == 'inviata')
-                  TestoGuida(
-                    titolo: 'Prendi in carico',
-                    testo: 'La proposta passa a te: il RUP vede che è in lavorazione.',
-                    child: AzioneModifica(
-                      consultazione: ro,
-                      child: FilledButton.tonalIcon(
-                        onPressed: _lavoro ? null : _prendi,
-                        icon: const Icon(Icons.assignment_ind_outlined),
-                        label: const Text('Prendi in carico'),
-                      ),
-                    ),
-                  ),
-                TestoGuida(
-                  titolo: 'Respingi',
-                  testo:
-                      'Rimanda il modulo al RUP con il motivo (obbligatorio), che riceve per e-mail: il RUP lo corregge '
-                      'e lo invia di nuovo.',
-                  child: AzioneModifica(
-                    consultazione: ro,
-                    child: OutlinedButton.icon(
-                      onPressed: _lavoro ? null : _respingi,
-                      icon: Icon(Icons.undo, color: tema.colorScheme.error),
-                      label: Text('Respingi', style: TextStyle(color: tema.colorScheme.error)),
-                    ),
-                  ),
+                _prendi,
+              ),
+              _pulsante(
+                'Assegna a collega',
+                'Scegli un collega dell\'ufficio amministrativo (con la sigla per i contratti): la proposta è '
+                    'assegnata a lui, che riceve un avviso per e-mail. Si può riassegnare fino alla creazione.',
+                (az) => OutlinedButton.icon(
+                  onPressed: az,
+                  icon: const Icon(Icons.forward_to_inbox_outlined),
+                  label: const Text('Assegna a collega'),
                 ),
-                if (stato == 'presa_in_carico') ...[
-                  _assegnaA(),
-                  TestoGuida(
-                    titolo: 'Crea contratto',
-                    testo:
-                        'Crea il contratto (codice assegnato dall\'archivio, fase istruttoria), la cartella sul server '
-                        'con 01_Istruttoria e 03_Invito e i moduli RUP e DEC da validare. Poi mostra codice, cartella, '
-                        'documenti e avvisi.',
-                    child: AzioneModifica(
-                      consultazione: ro,
-                      child: FilledButton.icon(
-                        onPressed: _lavoro ? null : () async => _creaContratto(await _assegnatari ?? const []),
-                        icon: const Icon(Icons.create_new_folder_outlined),
-                        label: const Text('Crea contratto'),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+                _assegnaCollega,
+              ),
+              _pulsante(
+                'Crea contratto',
+                'Crea il contratto con l\'assegnatario della proposta (codice dell\'archivio, fase istruttoria), la '
+                    'cartella sul server con 01_Istruttoria e 03_Invito e le dichiarazioni di conflitto di interessi. '
+                    'Prima la proposta va presa in carico o assegnata e l\'oggetto esteso confermato.',
+                (az) => FilledButton.icon(
+                  onPressed: az,
+                  icon: const Icon(Icons.create_new_folder_outlined),
+                  label: const Text('Crea contratto'),
+                ),
+                _creaContratto,
+              ),
+              _pulsante(
+                'Conferma oggetto',
+                'Conferma l\'oggetto esteso così com\'è scritto (o corretto): l\'oggetto compatto lo genera AURA.',
+                (az) => OutlinedButton.icon(
+                  onPressed: az,
+                  icon: const Icon(Icons.check),
+                  label: const Text('Conferma oggetto'),
+                ),
+                _confermaOggetto,
+              ),
+              _pulsante(
+                'Respingi',
+                'Rimanda il modulo al RUP con il motivo (obbligatorio), che riceve per e-mail: il RUP lo corregge '
+                    'e lo invia di nuovo.',
+                (az) => OutlinedButton.icon(
+                  onPressed: az,
+                  icon: Icon(Icons.undo, color: tema.colorScheme.error),
+                  label: Text('Respingi', style: TextStyle(color: tema.colorScheme.error)),
+                ),
+                _respingi,
+              ),
+            ],
+          ),
           if (stato == 'respinta')
             avvisoProposta(
               colore: tema.colorScheme.error,
@@ -395,16 +400,16 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
             Align(
               alignment: Alignment.centerLeft,
               child: TestoGuida(
-                titolo: 'Riprova cartella e moduli',
+                titolo: 'Riprova cartella e dichiarazioni',
                 testo:
-                    'Se la prima volta la cartella o i moduli non sono stati creati (archivio non raggiungibile), '
-                    'li crea adesso. Non sovrascrive niente.',
+                    'Se la prima volta la cartella o le dichiarazioni non sono state create (archivio non '
+                    'raggiungibile), le crea adesso. Non sovrascrive niente.',
                 child: AzioneModifica(
-                  consultazione: ro,
+                  consultazione: widget.solaLettura,
                   child: OutlinedButton.icon(
                     onPressed: _lavoro ? null : _riprovaCartella,
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Riprova cartella e moduli'),
+                    label: const Text('Riprova cartella e dichiarazioni'),
                   ),
                 ),
               ),
@@ -420,7 +425,7 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
     final tema = Theme.of(context);
     final p = _proposta;
     return ElencoEDettaglio(
-      elenco: _elencoProposte(),
+      elenco: _elencoProposte(tema),
       aperto: p != null,
       chiudi: () => setState(() => _proposta = null),
       dettaglio: p == null
@@ -443,9 +448,9 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
                         api: _api,
                         proposta: p,
                         riferimenti: rif,
-                        modificabili: _oggettiModificabili ? campiAmministrativo : const {},
+                        modificabili: _gestibile ? campiAmministrativo : const {},
                         errori: _errori,
-                        noteAmministrativo: true,
+                        amministrativo: true,
                         onCampoCambiato: (c) {
                           if (_errori.containsKey(c)) setState(() => _errori = {..._errori}..remove(c));
                         },
@@ -459,7 +464,56 @@ class _PresaInCaricoPageState extends State<PresaInCaricoPage> {
   }
 }
 
-/// Riepilogo dopo «Crea contratto» (o «Riprova cartella e moduli»): codice, cartella, documenti
+/// Finestra «Assegna a collega»: gli utenti del gruppo Amministrativi (tranne te) con la sigla;
+/// chi non ha la sigla non si può scegliere (la assegna l'amministratore).
+class _DialogoColleghi extends StatefulWidget {
+  const _DialogoColleghi({required this.api});
+
+  final ContrattiApi api;
+
+  @override
+  State<_DialogoColleghi> createState() => _DialogoColleghiState();
+}
+
+class _DialogoColleghiState extends State<_DialogoColleghi> {
+  late final Future<List<Map<String, dynamic>>> _colleghi = widget.api.assegnatari();
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Assegna a un collega'),
+    content: SizedBox(
+      width: 480,
+      height: 360,
+      child: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _colleghi,
+        builder: (context, snap) {
+          if (snap.hasError) return Center(child: Text('Elenco non letto: ${snap.error}'));
+          if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+          final colleghi = snap.data!.where((a) => a['io'] != true).toList();
+          if (colleghi.isEmpty) return const Center(child: Text('Nessun collega nel gruppo Amministrativi'));
+          return ListView(
+            children: [
+              for (final a in colleghi)
+                ListTile(
+                  key: ValueKey('collega-${a['id']}'),
+                  leading: const Icon(Icons.person_outline),
+                  title: Text(etichettaAssegnatario(a)),
+                  subtitle: siglaAssegnatario(a) == null
+                      ? const Text('Senza sigla per i contratti: la assegna l\'amministratore')
+                      : Text('${a['email'] ?? ''}'),
+                  enabled: siglaAssegnatario(a) != null,
+                  onTap: () => Navigator.pop(context, a),
+                ),
+            ],
+          );
+        },
+      ),
+    ),
+    actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annulla'))],
+  );
+}
+
+/// Riepilogo dopo «Crea contratto» (o «Riprova cartella e dichiarazioni»): codice, cartella, documenti
 /// creati e avvisi.
 Future<void> mostraEsitoCreazione(
   BuildContext context,

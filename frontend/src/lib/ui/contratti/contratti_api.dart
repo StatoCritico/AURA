@@ -42,7 +42,8 @@ class ContrattiApi {
   /// tipi, classificazioni, categorie, fasi, tipi_ruolo, codici, rup, famiglie.
   Future<Map<String, dynamic>> riferimenti() async => await api.get('$base/riferimenti') as Map<String, dynamic>;
 
-  Future<List<Map<String, dynamic>>> voci(String tabella) async => _lista(await api.get('$base/tabelle/$tabella'), 'voci');
+  Future<List<Map<String, dynamic>>> voci(String tabella) async =>
+      _lista(await api.get('$base/tabelle/$tabella'), 'voci');
 
   Future<Map<String, dynamic>> nuovaVoce(String tabella, Map<String, dynamic> dati) async =>
       await api.post('$base/tabelle/$tabella', dati) as Map<String, dynamic>;
@@ -75,7 +76,13 @@ class ContrattiApi {
 
   /// {creati, aggiornati, scartati: [{riga, motivo}]}
   Future<Map<String, dynamic>> importaOperatori(String nome, Uint8List bytes) async =>
-      await api.postMultipart('$base/operatori/importa', campi: const {}, campoFile: 'file', bytes: bytes, nomeFile: nome)
+      await api.postMultipart(
+            '$base/operatori/importa',
+            campi: const {},
+            campoFile: 'file',
+            bytes: bytes,
+            nomeFile: nome,
+          )
           as Map<String, dynamic>;
 
   /// Percorso del CSV (per salvaFile); [modello]: solo le intestazioni.
@@ -100,14 +107,23 @@ class ContrattiApi {
   /// Primo tempo: l'elenco in Word, Excel, LibreOffice o CSV (non si salva), la `modalita` e, se ci sono, le credenziali di Active Directory (non
   /// si salvano). {file, righe, conteggi, ad, regole, campi}
   Future<Map<String, dynamic>> anteprimaImportRup(String nome, Uint8List bytes, Map<String, String> campi) async =>
-      await api.postMultipart('$base/rup/import/anteprima', campi: campi, campoFile: 'file', bytes: bytes, nomeFile: nome)
+      await api.postMultipart(
+            '$base/rup/import/anteprima',
+            campi: campi,
+            campoFile: 'file',
+            bytes: bytes,
+            nomeFile: nome,
+          )
           as Map<String, dynamic>;
 
   /// Secondo tempo: scrive le righe confermate. {nuovi, aggiornati, invariati, righe}
   /// [modalita]: «importazione» o «aggiornamento». {nuovi, aggiornati, invariati, email_cambiate,
   /// contratti_aggiornati, righe}
-  Future<Map<String, dynamic>> confermaImportRup(String file, List<Map<String, dynamic>> righe,
-          {String modalita = 'importazione'}) async =>
+  Future<Map<String, dynamic>> confermaImportRup(
+    String file,
+    List<Map<String, dynamic>> righe, {
+    String modalita = 'importazione',
+  }) async =>
       await api.post('$base/rup/import/conferma', {'file': file, 'righe': righe, 'modalita': modalita})
           as Map<String, dynamic>;
 
@@ -121,7 +137,8 @@ class ContrattiApi {
   Future<List<int>> anni() async =>
       ((await api.get('$base/contratti/anni') as Map<String, dynamic>)['anni'] as List).cast<int>();
 
-  Future<Map<String, dynamic>> contratto(Object id) async => await api.get('$base/contratti/$id') as Map<String, dynamic>;
+  Future<Map<String, dynamic>> contratto(Object id) async =>
+      await api.get('$base/contratti/$id') as Map<String, dynamic>;
 
   Future<Map<String, dynamic>> modificaContratto(Object id, Map<String, dynamic> dati) async =>
       await api.put('$base/contratti/$id', dati) as Map<String, dynamic>;
@@ -134,13 +151,15 @@ class ContrattiApi {
       _lista(await api.get('$base/contratti/$id/interventi'), 'interventi');
 
   /// Storico delle modifiche (trigger di NocoBase).
-  Future<List<Map<String, dynamic>>> storico(Object id) async => _lista(await api.get('$base/contratti/$id/storico'), 'storico');
+  Future<List<Map<String, dynamic>>> storico(Object id) async =>
+      _lista(await api.get('$base/contratti/$id/storico'), 'storico');
 
   // --- Cronologia (calcolata al volo) ---
 
   /// {eventi, lacune, tipi, riepilogo, soglia_lacune, cartella, avvisi, avvertenza}
   Future<Map<String, dynamic>> cronologia(Object id, {int sogliaLacune = 90}) async =>
-      await api.get('$base/contratti/$id/cronologia', query: {'soglia_lacune': '$sogliaLacune'}) as Map<String, dynamic>;
+      await api.get('$base/contratti/$id/cronologia', query: {'soglia_lacune': '$sogliaLacune'})
+          as Map<String, dynamic>;
 
   /// Percorso dell'esportazione (per salvaFile, con `formato` = csv o docx).
   String percorsoCronologia(Object id) => '$base/contratti/$id/cronologia';
@@ -180,7 +199,8 @@ class ContrattiApi {
   Future<void> annullaCig(Object id) => api.delete('$base/cig/$id');
 
   /// A quale contratto appartiene un CIG (404 se di nessuno).
-  Future<Map<String, dynamic>> cercaCig(String cig) async => await api.get('$base/cig/codice/$cig') as Map<String, dynamic>;
+  Future<Map<String, dynamic>> cercaCig(String cig) async =>
+      await api.get('$base/cig/codice/$cig') as Map<String, dynamic>;
 
   /// I CUP del contratto (0..n, tabella contratti_cup): {cup_id, codice, descrizione, finanziamento, principale}.
   Future<List<Map<String, dynamic>>> cupContratto(Object contrattoId) async =>
@@ -192,8 +212,11 @@ class ContrattiApi {
       _oggetto(await api.post('$base/contratti/$contrattoId/cup', dati), 'cup');
 
   /// Cambia il collegamento (per esempio `principale: true`).
-  Future<Map<String, dynamic>> modificaCupContratto(Object contrattoId, Object cupId, Map<String, dynamic> dati) async =>
-      _oggetto(await api.put('$base/contratti/$contrattoId/cup/$cupId', dati), 'cup');
+  Future<Map<String, dynamic>> modificaCupContratto(
+    Object contrattoId,
+    Object cupId,
+    Map<String, dynamic> dati,
+  ) async => _oggetto(await api.put('$base/contratti/$contrattoId/cup/$cupId', dati), 'cup');
 
   /// Toglie il CUP dal contratto (il CUP resta in anagrafica).
   Future<void> togliCup(Object contrattoId, Object cupId) => api.delete('$base/contratti/$contrattoId/cup/$cupId');
@@ -201,7 +224,8 @@ class ContrattiApi {
   /// CUP dell'anagrafica che contengono [q] nel codice o nella descrizione.
   Future<List<Map<String, dynamic>>> cup(String q) async => _elenco(await api.get('$base/cup', query: {'q': q}), 'cup');
 
-  Future<Map<String, dynamic>> nuovoCup(Map<String, dynamic> dati) async => _oggetto(await api.post('$base/cup', dati), 'cup');
+  Future<Map<String, dynamic>> nuovoCup(Map<String, dynamic> dati) async =>
+      _oggetto(await api.post('$base/cup', dati), 'cup');
 
   Future<Map<String, dynamic>> modificaCup(Object id, Map<String, dynamic> dati) async =>
       _oggetto(await api.put('$base/cup/$id', dati), 'cup');
@@ -210,7 +234,14 @@ class ContrattiApi {
 
   /// I moduli del RUP collegato; [tutte] (amministrativi e Admin): di tutti i RUP.
   Future<List<Map<String, dynamic>>> proposte({String stato = '', bool tutte = false}) async =>
-      _elenco(await api.get('$base/proposte', query: {'stato': stato, if (tutte) 'tutte': '1'}), 'proposte');
+      _elenco(await elencoProposte(stato: stato, tutte: tutte), 'proposte');
+
+  /// La risposta intera dell'elenco: {proposte, stati, sono_rup, messaggio}. `sono_rup` è falso se
+  /// l'utente non è nella tabella dei RUP (allora non può scrivere proposte: `messaggio` dice perché).
+  Future<Map<String, dynamic>> elencoProposte({String stato = '', bool tutte = false}) async {
+    final r = await api.get('$base/proposte', query: {'stato': stato, if (tutte) 'tutte': '1'});
+    return r is List ? {'proposte': r} : r as Map<String, dynamic>;
+  }
 
   /// Nuovo modulo in bozza.
   Future<Map<String, dynamic>> nuovaProposta([Map<String, dynamic> dati = const {}]) async =>
@@ -231,29 +262,37 @@ class ContrattiApi {
   /// Elimina un modulo in bozza.
   Future<void> eliminaProposta(String id) => api.delete('$base/proposte/$id');
 
-  /// Proposte per gli amministrativi: [stato] inviata, presa_in_carico (predefinito), creata, respinta.
+  /// Proposte per gli amministrativi: [stato] inviata (predefinito: da prendere in carico),
+  /// presa_in_carico, creata, respinta.
   Future<List<Map<String, dynamic>>> presaInCarico({String stato = ''}) async =>
       _elenco(await api.get('$base/presa-in-carico', query: {'stato': stato}), 'proposte');
 
+  /// «Prendi in carico»: l'assegnatario è chi è collegato.
   Future<Map<String, dynamic>> prendiProposta(String id) async =>
       _oggetto(await api.post('$base/proposte/$id/prendi'), 'proposta');
 
-  /// L'amministrativo valida o modifica oggetto esteso, oggetto compatto e le sue note.
-  Future<Map<String, dynamic>> oggettiProposta(String id, Map<String, dynamic> dati) async =>
-      _oggetto(await api.put('$base/proposte/$id/oggetti', dati), 'proposta');
+  /// «Assegna a collega»: la proposta passa presa in carico al collega [assegnatarioId] (e-mail al collega).
+  Future<Map<String, dynamic>> assegnaProposta(String id, Object assegnatarioId) async =>
+      _oggetto(await api.post('$base/proposte/$id/assegna', {'assegnatario_id': assegnatarioId}), 'proposta');
+
+  /// L'amministrativo conferma o corregge l'oggetto esteso (solo quello: il compatto lo genera AURA).
+  Future<Map<String, dynamic>> oggettiProposta(String id, String oggettoEsteso) async =>
+      _oggetto(await api.put('$base/proposte/$id/oggetti', {'oggetto_esteso': oggettoEsteso}), 'proposta');
 
   Future<Map<String, dynamic>> respingiProposta(String id, String motivo) async =>
       _oggetto(await api.post('$base/proposte/$id/respingi', {'motivo': motivo}), 'proposta');
 
   /// Gli utenti attivi del gruppo Amministrativi con la loro sigla (`sigla_contratti`), per «Assegna a».
-  Future<List<Map<String, dynamic>>> assegnatari() async => _elenco(await api.get('$base/contratti/assegnatari'), 'assegnatari');
+  Future<List<Map<String, dynamic>>> assegnatari() async =>
+      _elenco(await api.get('$base/contratti/assegnatari'), 'assegnatari');
 
-  /// Crea il contratto assegnato a [assegnatarioId] (la sua sigla va nel codice e nella cartella),
-  /// la cartella e i moduli RUP e DEC: {contratto, cartella, documenti, avvisi}.
-  Future<Map<String, dynamic>> creaContrattoDaProposta(String id, Object assegnatarioId) async =>
-      await api.post('$base/proposte/$id/crea-contratto', {'assegnatario_id': assegnatarioId}) as Map<String, dynamic>;
+  /// Crea il contratto con l'assegnatario registrato nella proposta (la sua sigla va nel codice e nella
+  /// cartella), la cartella e le dichiarazioni di conflitto di interessi: {contratto, cartella, documenti,
+  /// avvisi}. 422 se la proposta non è presa in carico né assegnata o l'oggetto esteso non è confermato.
+  Future<Map<String, dynamic>> creaContrattoDaProposta(String id) async =>
+      await api.post('$base/proposte/$id/crea-contratto') as Map<String, dynamic>;
 
-  /// Riprova cartella e moduli se la prima volta non è riuscita: {cartella, documenti, avvisi}.
+  /// Riprova cartella e dichiarazioni se la prima volta non è riuscita: {cartella, documenti, avvisi}.
   Future<Map<String, dynamic>> riprovaCartella(String id) async =>
       await api.post('$base/proposte/$id/cartella') as Map<String, dynamic>;
 

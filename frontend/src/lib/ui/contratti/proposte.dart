@@ -2,16 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../comuni.dart';
-import '../patrimonio/api_patrimonio.dart';
 import '../permessi.dart';
 import 'contratti_api.dart';
 
 /// Proposte di contratto dei RUP (contratto comune del 10/12/2026, SPEC_proposte_contratti.md):
 /// il RUP compila un **modulo RUP** (uno per ogni contratto da avviare), lo salva quando vuole e
 /// con «Crea» lo invia all'ufficio amministrativo, che lo prende in carico
-/// ([PresaInCaricoPage], presa_in_carico.dart) e ne fa il contratto, con la cartella e i moduli
-/// RUP e DEC. Qui: gli elenchi chiusi, le etichette dei campi, l'[EditorProposta] (usato anche
-/// dalla presa in carico) e la scheda «Proposte RUP» ([ProposteRupPage]).
+/// ([PresaInCaricoPage], presa_in_carico.dart) e ne fa il contratto, con la cartella e le
+/// dichiarazioni di conflitto di interessi di RUP e DEC/DL. Decisioni dell'11/12: il modulo lo scrive
+/// solo chi è già RUP, per sé stesso; il RUP scrive l'oggetto con parole sue (`oggetto_rup`), l'ufficio
+/// amministrativo conferma o corregge solo l'oggetto esteso e l'oggetto compatto lo genera AURA; niente
+/// sedi. Qui: gli elenchi chiusi, le etichette dei campi, l'[EditorProposta] (usato anche dalla presa in
+/// carico) e la scheda «Proposte RUP» ([ProposteRupPage]).
 
 // --- Elenchi chiusi (stesse etichette di common/contratti/proposte.py; se GET /riferimenti li manda, valgono quelli) ---
 
@@ -61,14 +63,17 @@ const etichetteStatiProposta = {
   'creata': 'Contratto creato',
 };
 
+/// Il messaggio per chi non è nella tabella dei RUP (se l'API non lo manda).
+const messaggioNonRup = 'Il tuo utente non è registrato come RUP: chiedi all\'ufficio amministrativo di aggiungerti';
+
 /// Stati in cui il RUP può ancora modificare il modulo.
 const statiModificabili = {'bozza', 'respinta'};
 
 /// Nomi dei campi in linguaggio semplice: per le etichette e per il popup «Mancano alcuni dati».
 const etichetteCampiProposta = {
   'oggetto_rup': 'Descrizione del contratto (scritta dal RUP)',
-  'oggetto_esteso': 'Oggetto completo',
-  'oggetto_compatto': 'Oggetto compatto (nome della cartella)',
+  'oggetto_esteso': 'Oggetto esteso (lo conferma l\'ufficio amministrativo)',
+  'oggetto_compatto': 'Oggetto compatto (nome della cartella, generato da AURA)',
   'motivazione': 'Esigenza: perché serve il contratto',
   'categoria': 'Categoria',
   'tipo_contratto_id': 'Tipo di contratto',
@@ -81,14 +86,12 @@ const etichetteCampiProposta = {
   'cup': 'CUP',
   'cui': 'CUI (programmazione)',
   'ambito': 'Ambito territoriale',
-  'sedi': 'Sedi interessate',
   'dec_nome': 'DEC o DL: nome e cognome',
   'dec_email': 'DEC o DL: e-mail',
   'durata_giorni': 'Durata (giorni)',
   'data_avvio_prevista': 'Avvio previsto',
   'operatore_proposto': 'Operatore economico proposto',
   'note_rup': 'Note del RUP',
-  'note_amministrativo': 'Note dell\'ufficio amministrativo',
 };
 
 /// Le voci di un elenco chiuso: quelle di GET /riferimenti se ci sono (stringhe o
@@ -116,70 +119,61 @@ final _formatoCup = RegExp(r'^[A-Z][0-9]{2}[A-Z][0-9]{11}$');
 /// Il CUP ha la forma giusta (una lettera, due cifre, una lettera, undici cifre).
 bool cupValido(String cup) => _formatoCup.hasMatch(cup.trim().toUpperCase());
 
+/// Parole che non entrano nell'oggetto compatto (le stesse di common/contratti/proposte.py).
 const _paroleVuote = {
-  'a',
-  'ad',
-  'al',
-  'alla',
-  'alle',
-  'agli',
-  'ai',
-  'con',
-  'da',
-  'dal',
-  'dalla',
-  'dei',
-  'del',
-  'della',
-  'delle',
-  'degli',
-  'di',
-  'e',
-  'ed',
-  'gli',
-  'i',
-  'il',
-  'in',
-  'la',
-  'le',
-  'lo',
-  'l',
-  'nel',
-  'nella',
-  'nelle',
-  'nei',
-  'per',
-  'su',
-  'sul',
-  'sulla',
-  'un',
-  'una',
-  'uno',
-  'o',
-  'tra',
-  'fra',
-  'presso',
+  ...['a', 'ad', 'al', 'allo', 'alla', 'ai', 'agli', 'alle', 'all', 'c', 'con', 'col', 'coi', 'd', 'da', 'dal'],
+  ...['dallo', 'dalla', 'dai', 'dagli', 'dalle', 'dall', 'de', 'dei', 'del', 'dello', 'della', 'degli', 'delle'],
+  ...['dell', 'di', 'e', 'ed', 'fra', 'gli', 'i', 'il', 'in', 'l', 'la', 'le', 'lo', 'nel', 'nello', 'nella'],
+  ...['nei', 'negli', 'nelle', 'nell', 'o', 'od', 'per', 'presso', 'su', 'sul', 'sullo', 'sulla', 'sui', 'sugli'],
+  ...['sulle', 'sull', 'tra', 'un', 'una', 'uno', 'ovvero', 'relativo', 'relativa', 'relativi', 'relative'],
 };
 
-const _senzaAccenti = {'à': 'a', 'è': 'e', 'é': 'e', 'ì': 'i', 'ò': 'o', 'ù': 'u'};
+const _senzaAccenti = {
+  'à': 'a',
+  'á': 'a',
+  'â': 'a',
+  'ä': 'a',
+  'è': 'e',
+  'é': 'e',
+  'ê': 'e',
+  'ë': 'e',
+  'ì': 'i',
+  'í': 'i',
+  'î': 'i',
+  'ï': 'i',
+  'ò': 'o',
+  'ó': 'o',
+  'ô': 'o',
+  'ö': 'o',
+  'ù': 'u',
+  'ú': 'u',
+  'û': 'u',
+  'ü': 'u',
+  'ç': 'c',
+  'ñ': 'n',
+  'À': 'A',
+  'È': 'E',
+  'É': 'E',
+  'Ì': 'I',
+  'Ò': 'O',
+  'Ù': 'U',
+};
 
-/// Oggetto compatto proposto da un testo: parole significative attaccate con l'iniziale
-/// maiuscola (CamelCase), solo lettere e cifre, al massimo 25 caratteri.
+/// Oggetto compatto generato dall'oggetto esteso, come fa AURA (proponi_oggetto_compatto di
+/// common/contratti/proposte.py): parole significative senza accenti, attaccate con l'iniziale
+/// maiuscola (CamelCase), sigle fino a 4 lettere maiuscole intere, al massimo 25 caratteri.
 String proponiCompatto(String testo) {
-  final pulito = testo.toLowerCase().split('').map((c) => _senzaAccenti[c] ?? c).join();
-  final parole = [
-    for (final p in pulito.split(RegExp(r'[^a-z0-9]+')))
-      if (p.isNotEmpty && !_paroleVuote.contains(p)) p,
-  ];
+  final pulito = testo.split('').map((c) => _senzaAccenti[c] ?? c).join();
   final b = StringBuffer();
-  for (final p in parole) {
-    final parola = p[0].toUpperCase() + p.substring(1);
-    if (b.length + parola.length > 25) break;
-    b.write(parola);
-  }
-  if (b.isEmpty && parole.isNotEmpty) {
-    final p = parole.first;
-    return (p[0].toUpperCase() + p.substring(1)).substring(0, p.length.clamp(0, 25));
+  for (final p in RegExp(r'[A-Za-z0-9]+').allMatches(pulito).map((m) => m[0]!)) {
+    if (_paroleVuote.contains(p.toLowerCase())) continue;
+    final sigla = p == p.toUpperCase() && p.length <= 4;
+    final pezzo = sigla ? p : p[0].toUpperCase() + p.substring(1).toLowerCase();
+    if (b.length + pezzo.length > 25) {
+      if (b.isEmpty) return pezzo.substring(0, 25);
+      break;
+    }
+    b.write(pezzo);
   }
   return b.toString();
 }
@@ -271,9 +265,11 @@ Future<void> mostraCampiDaSistemare(BuildContext context, Map<String, String> er
 // --- Editor del modulo ---
 
 /// Il modulo RUP diviso in sezioni: Oggetto, Esigenza, Classificazione, Importi, Finanziamento,
-/// Luogo, DEC, Tempi, Note. Si modificano solo i campi in [modificabili]; [errori] (campo →
+/// Luogo (ambito), DEC, Tempi, Note. Si modificano solo i campi in [modificabili]; [errori] (campo →
 /// messaggio) fa i campi rossi con il messaggio sotto. I valori si leggono con
-/// [EditorPropostaState.valori] (tramite una GlobalKey).
+/// [EditorPropostaState.valori] (tramite una GlobalKey). Con [amministrativo] (presa in carico) la
+/// sezione Oggetto ha anche l'oggetto esteso, precompilato con quello del RUP, e l'anteprima
+/// dell'oggetto compatto generato mentre si scrive.
 class EditorProposta extends StatefulWidget {
   const EditorProposta({
     super.key,
@@ -283,7 +279,7 @@ class EditorProposta extends StatefulWidget {
     this.modificabili = const {},
     this.errori = const {},
     this.onCampoCambiato,
-    this.noteAmministrativo = false,
+    this.amministrativo = false,
   });
 
   final ContrattiApi api;
@@ -295,14 +291,13 @@ class EditorProposta extends StatefulWidget {
   /// Un campo è cambiato (chi chiama toglie il suo errore).
   final ValueChanged<String>? onCampoCambiato;
 
-  /// Mostra le note dell'ufficio amministrativo (presa in carico, o se ci sono).
-  final bool noteAmministrativo;
+  /// Presa in carico: oggetto esteso (precompilato con l'oggetto del RUP) e anteprima del compatto.
+  final bool amministrativo;
 
   /// Campi di testo (anche numeri) del modulo.
   static const campiTesto = [
     'oggetto_rup',
     'oggetto_esteso',
-    'oggetto_compatto',
     'motivazione',
     'importo_stimato',
     'importo_opzioni',
@@ -313,16 +308,13 @@ class EditorProposta extends StatefulWidget {
     'durata_giorni',
     'operatore_proposto',
     'note_rup',
-    'note_amministrativo',
   ];
 
   static const campiScelta = ['categoria', 'tipo_contratto_id', 'padre_id', 'procedura', 'finanziamento', 'ambito'];
 
-  /// Tutti i campi che il RUP compila.
+  /// Tutti i campi che il RUP compila (non gli oggetti esteso e compatto, decisione dell'11/12).
   static const campiRup = {
     'oggetto_rup',
-    'oggetto_esteso',
-    'oggetto_compatto',
     'motivazione',
     'categoria',
     'tipo_contratto_id',
@@ -335,7 +327,6 @@ class EditorProposta extends StatefulWidget {
     'cup',
     'cui',
     'ambito',
-    'sedi',
     'dec_nome',
     'dec_email',
     'durata_giorni',
@@ -352,12 +343,10 @@ class EditorPropostaState extends State<EditorProposta> {
   final _testi = <String, TextEditingController>{};
   final _scelte = <String, Object?>{};
   String? _dataAvvio;
-  List<Object?> _sedi = const [];
 
   /// I CUP del modulo (0..n, decisione dell'utente del 10/12): il primo è il principale.
   List<String> _cup = const [];
   final _nuovoCup = TextEditingController();
-  final _etichetteSedi = <Object?, String>{};
   Future<List<Map<String, dynamic>>>? _accordi;
 
   static const _numerici = {'importo_stimato', 'importo_opzioni'};
@@ -374,6 +363,8 @@ class EditorPropostaState extends State<EditorProposta> {
       final testo = _numerici.contains(c) ? testoDaNumero(v) : (v == null ? '' : '$v');
       (_testi[c] ??= TextEditingController()).text = testo;
     }
+    // l'oggetto esteso parte da quello del RUP finché l'ufficio non l'ha confermato
+    _testi['oggetto_esteso']!.text = '${p['oggetto_esteso'] ?? p['oggetto_esteso_proposto'] ?? p['oggetto_rup'] ?? ''}';
     for (final c in EditorProposta.campiScelta) {
       _scelte[c] = p[c];
     }
@@ -385,17 +376,23 @@ class EditorPropostaState extends State<EditorProposta> {
           if ('$c'.trim().isNotEmpty) '$c'.trim().toUpperCase(),
       if (cup is String && cup.trim().isNotEmpty) cup.trim().toUpperCase(),
     ];
-    _sedi = [...(p['sedi'] as List? ?? const [])];
-    for (final s in (p['sedi_etichette'] as List? ?? const [])) {
-      if (s is Map) _etichetteSedi[s['id']] = '${s['etichetta'] ?? s['nome'] ?? s['id']}';
-    }
   }
+
+  /// L'oggetto esteso scritto nel campo (presa in carico).
+  String get oggettoEsteso => _testi['oggetto_esteso']!.text.trim();
+
+  /// L'oggetto esteso nel campo è diverso da quello confermato (o non è mai stato confermato).
+  bool get oggettoDaConfermare =>
+      widget.proposta['oggetto_confermato'] != true ||
+      oggettoEsteso != '${widget.proposta['oggetto_esteso'] ?? ''}'.trim();
 
   @override
   void didUpdateWidget(EditorProposta oldWidget) {
     super.didUpdateWidget(oldWidget);
     // un altro modulo (o lo stesso cambiato di stato): si rileggono i valori
-    if (oldWidget.proposta['id'] != widget.proposta['id'] || oldWidget.proposta['stato'] != widget.proposta['stato']) {
+    if (oldWidget.proposta['id'] != widget.proposta['id'] ||
+        oldWidget.proposta['stato'] != widget.proposta['stato'] ||
+        oldWidget.proposta['oggetto_confermato_il'] != widget.proposta['oggetto_confermato_il']) {
       _leggi(widget.proposta);
     }
   }
@@ -450,7 +447,6 @@ class EditorPropostaState extends State<EditorProposta> {
       if (scelti.contains(c)) v[c] = _scelte[c];
     }
     if (scelti.contains('data_avvio_prevista')) v['data_avvio_prevista'] = _dataAvvio;
-    if (scelti.contains('sedi')) v['sedi'] = _sedi;
     if (scelti.contains('cup')) v['cup'] = _cup;
     return v;
   }
@@ -491,7 +487,7 @@ class EditorPropostaState extends State<EditorProposta> {
       decoration: _decorazione(campo, aiuto: aiuto, suggerimento: suggerimento, suffisso: suffisso),
       onChanged: (_) {
         _cambiato(campo);
-        if (campo == 'oggetto_compatto') setState(() {});
+        if (campo == 'oggetto_esteso') setState(() {}); // anteprima del compatto
       },
     ),
   );
@@ -594,58 +590,6 @@ class EditorPropostaState extends State<EditorProposta> {
     );
   }
 
-  Future<void> _scegliSedi() async {
-    final scelte = await showDialog<Map<Object?, String>>(
-      context: context,
-      builder: (_) => _SceltaSedi(scelte: {for (final s in _sedi) s: _etichetteSedi[s] ?? '$s'}),
-    );
-    if (scelte == null) return;
-    setState(() {
-      _sedi = scelte.keys.toList();
-      _etichetteSedi.addAll(scelte);
-    });
-    _cambiato('sedi');
-  }
-
-  Widget _campoSedi() {
-    final errore = widget.errori['sedi'];
-    return SizedBox(
-      width: 660,
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: etichetteCampiProposta['sedi'],
-          errorText: errore,
-          isDense: true,
-          border: const OutlineInputBorder(),
-        ),
-        child: Wrap(
-          spacing: 6,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            if (_sedi.isEmpty) const Text('Nessuna sede scelta'),
-            for (final s in _sedi)
-              InputChip(
-                label: Text(_etichetteSedi[s] ?? 'Sede $s'),
-                onDeleted: _m('sedi')
-                    ? () {
-                        setState(() => _sedi = [..._sedi]..remove(s));
-                        _cambiato('sedi');
-                      }
-                    : null,
-              ),
-            if (_m('sedi'))
-              TextButton.icon(
-                onPressed: _scegliSedi,
-                icon: const Icon(Icons.add_location_alt_outlined),
-                label: const Text('Scegli le sedi'),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
   void _aggiungiCup() {
     final c = _nuovoCup.text.trim().toUpperCase();
     if (!cupValido(c) || _cup.contains(c)) return;
@@ -727,6 +671,33 @@ class EditorPropostaState extends State<EditorProposta> {
     );
   }
 
+  /// Un valore in sola lettura con l'etichetta del campo.
+  Widget _sola(String campo, String valore) => SizedBox(
+    width: 660,
+    child: InputDecorator(
+      decoration: InputDecoration(labelText: etichetteCampiProposta[campo] ?? campo, isDense: true),
+      child: SelectableText(valore.isEmpty ? '—' : valore),
+    ),
+  );
+
+  /// Anteprima dell'oggetto compatto generato dall'oggetto esteso (nome della cartella), aggiornata
+  /// mentre si scrive; non si modifica.
+  Widget _anteprimaCompatto(String compatto) => SizedBox(
+    width: 660,
+    child: InputDecorator(
+      decoration: InputDecoration(
+        labelText: etichetteCampiProposta['oggetto_compatto'],
+        helperText: 'Al massimo 25 caratteri: parole dell\'oggetto esteso attaccate con l\'iniziale maiuscola.',
+        isDense: true,
+      ),
+      child: Text(
+        compatto.isEmpty ? '—' : compatto,
+        key: const ValueKey('anteprima-compatto'),
+        style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w600),
+      ),
+    ),
+  );
+
   Widget _campoData() => SizedBox(
     width: 220,
     child: InkWell(
@@ -761,9 +732,8 @@ class EditorPropostaState extends State<EditorProposta> {
   Widget build(BuildContext context) {
     final rif = widget.riferimenti;
     final finanziamento = '${_scelte['finanziamento'] ?? ''}';
-    final compatto = _testi['oggetto_compatto']!;
     final applicativo = _scelte['procedura'] == 'contratto_applicativo';
-    final noteAmm = widget.noteAmministrativo || '${widget.proposta['note_amministrativo'] ?? ''}'.isNotEmpty;
+    final esteso = '${widget.proposta['oggetto_esteso'] ?? ''}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -774,37 +744,21 @@ class EditorPropostaState extends State<EditorProposta> {
             righe: 4,
             aiuto: 'Con parole tue: che cosa serve, dove, per quanto. Almeno 20 caratteri.',
           ),
-          _testo(
-            'oggetto_esteso',
-            larghezza: 660,
-            righe: 3,
-            aiuto: 'L\'oggetto come comparirà negli atti; l\'ufficio amministrativo lo valida o lo corregge.',
-          ),
-          _testo(
-            'oggetto_compatto',
-            larghezza: 360,
-            massimo: 25,
-            suggerimento: '${widget.proposta['oggetto_compatto_proposto'] ?? ''}'.isEmpty
-                ? 'Es. CaldaiaRiccione'
-                : 'Proposto: ${widget.proposta['oggetto_compatto_proposto']}',
-            aiuto:
-                'Nome della cartella: parole attaccate con l\'iniziale maiuscola, solo lettere e cifre. Se resta '
-                'vuoto lo propone AURA.',
-            formati: [FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]'))],
-            suffisso: _m('oggetto_compatto')
-                ? IconButton(
-                    tooltip: 'Proponi dall\'oggetto',
-                    icon: const Icon(Icons.auto_fix_high_outlined),
-                    onPressed: () {
-                      final fonte = _testi['oggetto_esteso']!.text.trim().isNotEmpty
-                          ? _testi['oggetto_esteso']!.text
-                          : _testi['oggetto_rup']!.text;
-                      setState(() => compatto.text = proponiCompatto(fonte));
-                      _cambiato('oggetto_compatto');
-                    },
-                  )
-                : null,
-          ),
+          if (widget.amministrativo) ...[
+            _testo(
+              'oggetto_esteso',
+              larghezza: 660,
+              righe: 3,
+              aiuto: widget.proposta['oggetto_confermato'] == true
+                  ? 'Confermato il ${formatData(widget.proposta['oggetto_confermato_il'])}. Se lo cambi, confermalo di nuovo.'
+                  : 'Parte dall\'oggetto del RUP: correggilo se serve e premi «Conferma oggetto» (obbligatorio prima di '
+                        'creare il contratto).',
+            ),
+            _anteprimaCompatto(proponiCompatto(_testi['oggetto_esteso']!.text)),
+          ] else if (esteso.isNotEmpty) ...[
+            _sola('oggetto_esteso', esteso),
+            _sola('oggetto_compatto', '${widget.proposta['oggetto_compatto'] ?? proponiCompatto(esteso)}'),
+          ],
         ]),
         _sezione('Esigenza', [
           _testo(
@@ -847,10 +801,7 @@ class EditorPropostaState extends State<EditorProposta> {
           _campoCup(_cupObbligatorio(finanziamento)),
           _testo('cui', larghezza: 260, aiuto: 'Codice della programmazione, se c\'è'),
         ]),
-        _sezione('Luogo', [
-          _scelta('ambito', scelteRiferimento(rif, 'ambiti', etichetteAmbiti), larghezza: 260),
-          _campoSedi(),
-        ]),
+        _sezione('Luogo', [_scelta('ambito', scelteRiferimento(rif, 'ambiti', etichetteAmbiti), larghezza: 260)]),
         _sezione('DEC o direttore dei lavori', [
           _testo('dec_nome', larghezza: 320),
           _testo('dec_email', larghezza: 320, tastiera: TextInputType.emailAddress),
@@ -871,99 +822,10 @@ class EditorPropostaState extends State<EditorProposta> {
             aiuto: 'Se c\'è già un operatore economico da invitare o a cui affidare',
           ),
           _testo('note_rup', larghezza: 660, righe: 4),
-          if (noteAmm) _testo('note_amministrativo', larghezza: 660, righe: 3),
         ]),
       ],
     );
   }
-}
-
-/// Finestra per scegliere le sedi (dal Patrimonio), con ricerca.
-class _SceltaSedi extends StatefulWidget {
-  const _SceltaSedi({required this.scelte});
-
-  final Map<Object?, String> scelte;
-
-  @override
-  State<_SceltaSedi> createState() => _SceltaSediState();
-}
-
-class _SceltaSediState extends State<_SceltaSedi> {
-  late final _scelte = Map<Object?, String>.of(widget.scelte);
-  final _cerca = TextEditingController();
-  Future<List<Voce>>? _voci;
-
-  @override
-  void initState() {
-    super.initState();
-    _carica();
-  }
-
-  void _carica() {
-    _voci = ApiPatrimonio(apiDi(context)).voci('sedi', q: _cerca.text.trim(), limite: 100);
-  }
-
-  @override
-  void dispose() {
-    _cerca.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Sedi interessate'),
-    content: SizedBox(
-      width: 560,
-      height: 480,
-      child: Column(
-        children: [
-          TextField(
-            controller: _cerca,
-            autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'Cerca la sede (nome, comune, codice)',
-              prefixIcon: Icon(Icons.search),
-            ),
-            onSubmitted: (_) => setState(_carica),
-            onChanged: (t) {
-              if (t.trim().length >= 2 || t.isEmpty) setState(_carica);
-            },
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: FutureBuilder<List<Voce>>(
-              future: _voci,
-              builder: (context, snap) {
-                if (snap.hasError) return Center(child: Text('Sedi non lette: ${snap.error}'));
-                if (snap.connectionState != ConnectionState.done) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final voci = snap.data!;
-                if (voci.isEmpty) return const Center(child: Text('Nessuna sede trovata'));
-                return ListView(
-                  children: [
-                    for (final v in voci)
-                      CheckboxListTile(
-                        dense: true,
-                        value: _scelte.containsKey(v.id),
-                        title: Text(v.etichetta),
-                        onChanged: (s) =>
-                            setState(() => s == true ? _scelte[v.id] = v.etichetta : _scelte.remove(v.id)),
-                      ),
-                  ],
-                );
-              },
-            ),
-          ),
-          Align(alignment: Alignment.centerLeft, child: Text('Sedi scelte: ${_scelte.length}')),
-        ],
-      ),
-    ),
-    actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annulla')),
-      FilledButton(onPressed: () => Navigator.pop(context, _scelte), child: const Text('Conferma')),
-    ],
-  );
 }
 
 // --- Scheda «Proposte RUP» ---
@@ -972,7 +834,8 @@ class _SceltaSediState extends State<_SceltaSedi> {
 /// «Nuovo modulo»; a destra il modulo scelto. In bozza e respinta si modifica: «Salva» sempre,
 /// «Crea» controlla i campi e invia all'ufficio amministrativo (popup con i campi da sistemare,
 /// segnati in rosso). Inviata, presa in carico e creata: sola lettura, con il codice del
-/// contratto e la cartella quando ci sono.
+/// contratto e la cartella quando ci sono. Chi non è nella tabella dei RUP vede il messaggio
+/// dell'API al posto di «Nuovo modulo» (decisione dell'11/12).
 class ProposteRupPage extends StatefulWidget {
   const ProposteRupPage({super.key, this.solaLettura = false});
 
@@ -985,14 +848,14 @@ class ProposteRupPage extends StatefulWidget {
 class _ProposteRupPageState extends State<ProposteRupPage> {
   late final ContrattiApi _api = ContrattiApi(apiDi(context));
   late Future<Map<String, dynamic>> _riferimenti = _api.riferimenti()..ignore();
-  late Future<List<Map<String, dynamic>>> _elenco = _api.proposte()..ignore();
+  late Future<Map<String, dynamic>> _elenco = _api.elencoProposte()..ignore();
   Map<String, dynamic>? _proposta;
   Map<String, String> _errori = const {};
   bool _lavoro = false;
   final _editor = GlobalKey<EditorPropostaState>();
 
   void _ricaricaElenco() => setState(() {
-    _elenco = _api.proposte()..ignore();
+    _elenco = _api.elencoProposte()..ignore();
   });
 
   bool get _modificabile => !widget.solaLettura && _proposta != null && statiModificabili.contains(_proposta!['stato']);
@@ -1133,61 +996,82 @@ class _ProposteRupPageState extends State<ProposteRupPage> {
         child: Row(
           children: [
             Expanded(child: Text('I miei moduli RUP', style: tema.textTheme.titleMedium)),
-            TestoGuida(
-              titolo: 'Nuovo modulo',
-              testo:
-                  'Apre un modulo RUP vuoto, in bozza: lo compili quando vuoi, lo salvi e con «Crea» lo invii '
-                  'all\'ufficio amministrativo. Un modulo per ogni contratto da avviare.',
-              child: AzioneModifica(
-                consultazione: widget.solaLettura,
-                child: FilledButton.tonalIcon(
-                  onPressed: _lavoro ? null : _nuovo,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Nuovo modulo'),
-                ),
-              ),
+            FutureBuilder<Map<String, dynamic>>(
+              future: _elenco,
+              builder: (context, snap) => snap.data?['sono_rup'] == false
+                  ? const SizedBox.shrink()
+                  : TestoGuida(
+                      titolo: 'Nuovo modulo',
+                      testo:
+                          'Apre un modulo RUP vuoto, in bozza: lo compili quando vuoi, lo salvi e con «Crea» lo '
+                          'invii all\'ufficio amministrativo. Un modulo per ogni contratto da avviare.',
+                      child: AzioneModifica(
+                        consultazione: widget.solaLettura,
+                        child: FilledButton.tonalIcon(
+                          onPressed: _lavoro ? null : _nuovo,
+                          icon: const Icon(Icons.add),
+                          label: const Text('Nuovo modulo'),
+                        ),
+                      ),
+                    ),
             ),
           ],
         ),
       ),
+      FutureBuilder<Map<String, dynamic>>(
+        future: _elenco,
+        builder: (context, snap) => snap.data?['sono_rup'] == false
+            ? Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                child: _Avviso(
+                  key: const ValueKey('non-rup'),
+                  colore: tema.colorScheme.error,
+                  icona: Icons.person_off_outlined,
+                  testo: '${snap.data?['messaggio'] ?? messaggioNonRup}',
+                ),
+              )
+            : const SizedBox.shrink(),
+      ),
       const Divider(height: 1),
       Expanded(
-        child: Caricamento<List<Map<String, dynamic>>>(
+        child: Caricamento<Map<String, dynamic>>(
           future: _elenco,
           riprova: _ricaricaElenco,
-          builder: (context, moduli) => moduli.isEmpty
-              ? const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text('Nessun modulo: premi «Nuovo modulo»', textAlign: TextAlign.center),
-                  ),
-                )
-              : ListView(
-                  children: [
-                    for (final m in moduli)
-                      ListTile(
-                        key: ValueKey('proposta-${m['id']}'),
-                        selected: _proposta?['id'] == m['id'],
-                        title: Text(
-                          '${m['oggetto_compatto'] ?? ''}'.isNotEmpty
-                              ? '${m['oggetto_compatto']}'
-                              : ('${m['oggetto_rup'] ?? ''}'.isNotEmpty
-                                    ? '${m['oggetto_rup']}'
-                                    : 'Modulo senza oggetto'),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          [
-                            if (codiceContrattoDi(m) != null) 'Contratto ${codiceContrattoDi(m)}',
-                            'aggiornato il ${formatData(m['updated_at'] ?? m['created_at'])}',
-                          ].join(' · '),
-                        ),
-                        trailing: StatoPropostaChip(m['stato'] as String?),
-                        onTap: () => _apri('${m['id']}'),
+          builder: (context, risposta) {
+            final moduli = (risposta['proposte'] as List? ?? const []).cast<Map<String, dynamic>>();
+            return moduli.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        risposta['sono_rup'] == false ? 'Nessun modulo' : 'Nessun modulo: premi «Nuovo modulo»',
+                        textAlign: TextAlign.center,
                       ),
-                  ],
-                ),
+                    ),
+                  )
+                : ListView(
+                    children: [
+                      for (final m in moduli)
+                        ListTile(
+                          key: ValueKey('proposta-${m['id']}'),
+                          selected: _proposta?['id'] == m['id'],
+                          title: Text(
+                            '${m['oggetto_rup'] ?? ''}'.isNotEmpty ? '${m['oggetto_rup']}' : 'Modulo senza oggetto',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            [
+                              if (codiceContrattoDi(m) != null) 'Contratto ${codiceContrattoDi(m)}',
+                              'aggiornato il ${formatData(m['updated_at'] ?? m['created_at'])}',
+                            ].join(' · '),
+                          ),
+                          trailing: StatoPropostaChip(m['stato'] as String?),
+                          onTap: () => _apri('${m['id']}'),
+                        ),
+                    ],
+                  );
+          },
         ),
       ),
     ],
@@ -1382,7 +1266,7 @@ class ElencoEDettaglio extends StatelessWidget {
 
 /// Riquadro colorato con un messaggio in evidenza.
 class _Avviso extends StatelessWidget {
-  const _Avviso({required this.colore, required this.icona, required this.testo});
+  const _Avviso({super.key, required this.colore, required this.icona, required this.testo});
 
   final Color colore;
   final IconData icona;
