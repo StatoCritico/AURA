@@ -27,6 +27,19 @@ tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di 
   (testi in bozza, da validare), e-mail al RUP e all'assegnatario.
 - Accordi quadro e contratti applicativi solo di categoria L o S (controllo in AURA).
 - Istruzioni: `deploy/datitec/aggiornamenti/2026-12-11_contratti_proposte.md`; ipotesi in `DOMANDE_contratti.md`.
+- **Decisioni dell'utente dell'11/12 (ore 00:39)**, che cambiano quanto sopra:
+  - le proposte le scrive **solo chi è già RUP** (tabella `rup`), per sé stesso: altrimenti 403 e un messaggio al
+    posto di «Nuovo modulo»; se alla creazione il RUP non è più attivo → errore (niente contratti senza RUP);
+  - il RUP scrive solo l'**oggetto con parole sue**; l'amministrativo modifica solo l'**oggetto esteso**
+    (precompilato con quello del RUP) e lo **conferma** prima di creare; l'**oggetto compatto è generato** da AURA,
+    con l'anteprima; niente più note dell'ufficio né **sedi** nel modulo;
+  - **Presa in carico** si apre sulle proposte da prendere in carico; la proposta scelta ha tre pulsanti:
+    **Prendi in carico**, **Assegna a collega** (e-mail al collega) e **Crea contratto**, che usa l'assegnatario già
+    scelto e, se la proposta non è presa né assegnata, lo dice in un popup senza creare nulla;
+  - al posto dei moduli RUP e DEC, le **dichiarazioni di assenza di conflitto di interessi** del RUP e del DEC (DL
+    per i lavori), segnaposto senza codice fiscale né data di nascita, pronti per i modelli dell'ufficio
+    (`AURA_MODELLI_DICHIARAZIONI`);
+  - migrazione 0099 con la colonna `oggetto_confermato_il` (rieseguibile).
 
 ## 08/12/2026 – RUP: anagrafica per gli atti e importazione; colori dei menu per permesso; Archivi → Webhook (Bitrix24)
 

@@ -90,8 +90,16 @@ accordo quadro). Permessi: `richiede_voce('contratti', 'mostra'|'usa')` importat
 
 ## CIG, CUP e proposte dei RUP (10-11/12/2026)
 
-Decisioni dell'utente del 10/12/2026 (contratto comune `SPEC_proposte_contratti.md`, ipotesi in
-`DOMANDE_contratti.md`, sezione «10/12/2026 – proposte dei RUP»). Ramo dedicato, non integrato in `v1`.
+Decisioni dell'utente del 10/12/2026 e dell'11/12/2026 ore 00:39 (contratto comune `SPEC_proposte_contratti.md`,
+sezioni 6 e 7; ipotesi in `DOMANDE_contratti.md`, sezioni «10/12/2026 – proposte dei RUP» e «11/12/2026»). Ramo
+dedicato `aura/contratti-proposte`, non integrato in `v1`.
+
+**Flusso (11/12):** il RUP (solo chi è già nella tabella `rup`, per sé stesso) compila il modulo RUP, scrive
+l'oggetto con parole sue (`oggetto_rup`), salva e preme «Crea» → l'ufficio amministrativo apre «Presa in carico»
+(predefinito: le inviate), seleziona la proposta e usa i tre pulsanti «Prendi in carico» (a sé), «Assegna a
+collega» (e-mail al collega) e «Crea contratto»; prima di creare conferma l'oggetto esteso (precompilato con
+quello del RUP, è l'unico campo che modifica); l'oggetto compatto è generato dall'esteso. Alla creazione: contratto
+con la sigla dell'assegnatario, cartella e dichiarazioni di conflitto di interessi di RUP e DEC/DL.
 
 ### Schema (migrazioni 0098 e 0099)
 
@@ -116,34 +124,45 @@ Decisioni dell'utente del 10/12/2026 (contratto comune `SPEC_proposte_contratti.
 - **Niente `contratti_aura`**: la data di nascita è `contratti.data_avvio_procedura` (la 0098 la copia dove è
   vuota e toglie la tabella). `ordini_lavoro` resta.
 - **Proposte** (`proposte_contratto`, database di AURA, con `ente_id`): modulo RUP con stato bozza → inviata →
-  presa_in_carico → creata (o respinta → di nuovo inviata), oggetti, esigenza, importi, procedura, finanziamento,
-  CUP (elenco JSON, il primo è il principale), CUI, ambito, sedi, DEC, durata, date, note, chi l'ha presa,
-  assegnatario, contratto creato, cartella e documenti.
+  presa_in_carico → creata (o respinta → di nuovo inviata), oggetti (`oggetto_confermato_il`: conferma
+  dell'oggetto esteso), esigenza, importi, procedura, finanziamento, CUP (elenco JSON, il primo è il principale),
+  CUI, ambito, DEC, durata, date, note del RUP, chi l'ha presa o assegnata, assegnatario, contratto creato,
+  cartella e documenti. `sedi` e `note_amministrativo` restano nella tabella ma non si usano (11/12).
 - **Sigla dell'operatore**: `users.sigla_contratti` (2-4 lettere maiuscole, unica), dell'assegnatario del contratto.
 
 ### Regole (`common/contratti/proposte.py`)
 
 Elenchi chiusi `PROCEDURE`, `FINANZIAMENTI` (CUP obbligatorio per pnrr, pnc, stato_regione, por_fesr, art20,
-misto), `AMBITI` (RA, FC, RN, «RA FC RN», SSD), esportati da `GET /riferimenti`; campi obbligatori `OBBLIGATORI`;
-`controlla()` → dizionario campo → messaggio; `proponi_oggetto_compatto()` (parole significative in CamelCase,
-≤ 25); accordi quadro e applicativi solo **L o S**, l'applicativo eredita la categoria del suo AQ; cartella
+misto), `AMBITI` (RA, FC, RN, «RA FC RN», SSD), esportati da `GET /riferimenti`; campi obbligatori del RUP
+`OBBLIGATORI` (senza oggetto esteso né compatto); `controlla()` → dizionario campo → messaggio;
+`controlla_oggetto_esteso()` per la conferma dell'amministrativo; `proponi_oggetto_compatto()` (parole significative
+in CamelCase, sigle fino a 4 lettere intere, ≤ 25; la stessa regola è in `proponiCompatto` del frontend per
+l'anteprima); messaggi `NON_RUP`, `PRIMA_PRENDI`, `CONFERMA_OGGETTO`, `RUP_NON_PIU`; accordi quadro e applicativi solo **L o S**, l'applicativo eredita la categoria del suo AQ; cartella
 `AA\X\AAXNN_SIGLA_Ogg`, `AQNN_Ogg` nella radice, `AQNN_…\AQNNCANN_Ogg`, con `01_Istruttoria` e `03_Invito`, mai
 sovrascritta (se c'è si usa, con un avviso), sempre dentro la radice; senza radice montata il contratto nasce lo
 stesso e `percorso_cartella` è scritto (poi «Riprova cartella»). Codice del contratto: lo assegna il trigger; se
 resta vuoto (nessun trigger) AURA lo calcola con lo stesso schema (`codice_di_riserva`).
 
-Moduli RUP e DEC (`common/contratti/moduli_avvio.py`): `01_ModuloRUP_<codice>.odt` e `01_ModuloDEC_<codice>.odt`
-in `01_Istruttoria`, con i dati del contratto, l'anagrafica del RUP (e del DEC se è nell'anagrafica dei RUP) da
-`rup_anagrafica`, accettazione dell'incarico e assenza di conflitto di interessi (art. 16 D.Lgs. 36/2023); testi in
-un solo punto con la scritta «BOZZA – testo da validare».
+Dichiarazioni di assenza di conflitto di interessi (`common/contratti/moduli_avvio.py`, decisione dell'11/12):
+`01_DichiarazioneConflittoRUP_<codice>.odt` e `01_DichiarazioneConflitto<DEC|DL>_<codice>.odt` (DL per la
+categoria L) in `01_Istruttoria`, con codice, oggetto esteso, CIG/CUP se ci sono, nome del dichiarante, luogo e
+data, firma; **nessun codice fiscale né data di nascita**. Senza modelli: segnaposto con «BOZZA – modello da
+sostituire con quello fornito dall'ufficio». Con i modelli dell'ufficio nella cartella `AURA_MODELLI_DICHIARAZIONI`
+(`DichiarazioneConflittoRUP.odt`, `…DEC.odt`, `…DL.odt`, quello del DEC vale anche per il DL) AURA li compila
+(`common/odt.compila`, segnaposto `{{ codice }}`, `{{ oggetto_esteso }}`, `{{ nome }}`, `{{ ruolo }}`,
+`{{ ruolo_esteso }}`, `{{ cig }}`, `{{ cup }}`, `{{ luogo }}`, `{{ data }}`). Un file esistente non si sovrascrive.
 
 ### API
 
 `api/src/routers/proposte.py` (prefisso `/api/v1/contratti`): `GET|POST /proposte`, `GET|PUT|DELETE
-/proposte/<id>`, `POST /proposte/<id>/invia` (Crea: 422 `{errore, errori}`), `GET /presa-in-carico?stato=`,
-`POST /proposte/<id>/prendi`, `PUT /proposte/<id>/oggetti`, `POST /proposte/<id>/respingi`,
-`POST /proposte/<id>/crea-contratto {assegnatario_id}`, `POST /proposte/<id>/cartella`, `GET /contratti/assegnatari`,
-`PUT /sigle/<user_id>` (solo amministratore). Permessi: `contratti.proposte` (RUP usa, Amministrativi mostra, Admin
+/proposte/<id>`, `POST /proposte/<id>/invia` (Crea: 422 `{errore, errori}`), `GET /presa-in-carico?stato=`
+(predefinito `inviata`), `POST /proposte/<id>/prendi` (assegnatario = chi è collegato), `POST /proposte/<id>/assegna
+{assegnatario_id}` (amministrativo attivo con sigla, e-mail al collega), `PUT /proposte/<id>/oggetti
+{oggetto_esteso}` (solo quello: conferma, compatto generato), `POST /proposte/<id>/respingi`,
+`POST /proposte/<id>/crea-contratto` (senza corpo; 422 se non presa in carico né assegnata, se l'oggetto esteso non
+è confermato o se il RUP non è più attivo in `rup`), `POST /proposte/<id>/cartella`, `GET /contratti/assegnatari`,
+`PUT /sigle/<user_id>` (solo amministratore). `POST /proposte` e `/invia` solo per chi è nella tabella `rup` (403);
+`GET /proposte` dice `sono_rup` e il `messaggio` per chi non lo è. Permessi: `contratti.proposte` (RUP usa, Amministrativi mostra, Admin
 usa, altri inattivo) e `contratti.presa_in_carico` (Amministrativi e Admin usa, altri inattivo). E-mail con
 `common/posta.accoda` (senza posta configurata: un avviso nella risposta).
 
@@ -153,9 +172,16 @@ usa, altri inattivo) e `contratti.presa_in_carico` (Amministrativi e Admin usa, 
 `PUT|DELETE /contratti/<id>/cup/<cup_id>`, `GET /cup?q=`, `POST /cup`, `PUT /cup/<id>`; `PUT /contratti/<id>` con
 `cig` o `cup` cambia il principale e allinea le tabelle. `dati-atto` ha anche `cig_tutti`, `cup_tutti` e i tre oggetti.
 
+Frontend (`frontend/src/lib/ui/contratti/`): `proposte.dart` (modulo RUP senza oggetto esteso, compatto e sedi;
+messaggio per chi non è RUP) e `presa_in_carico.dart` (proposta evidenziata, pulsanti «Prendi in carico», «Assegna
+a collega», «Crea contratto», «Conferma oggetto», «Respingi»; oggetto esteso con anteprima del compatto; popup se
+«Crea contratto» non è ancora possibile).
+
 Test: `common/tests/test_proposte_contratti.py` (CIG veri validi e non validi, correzioni, CUP, obbligatori,
-oggetto compatto, cartella su radice temporanea anche AQ/CA, codice di riserva, moduli ODT),
-`api/tests/test_proposte_api.py` (percorso completo RUP → amministrativo → contratto, permessi, CIG, CUP, L/S, sigle).
+oggetto esteso e compatto generato, cartella su radice temporanea anche AQ/CA, codice di riserva, dichiarazioni
+ODT senza codice fiscale, anche da modello), `api/tests/test_proposte_api.py` (percorso completo RUP →
+amministrativo → contratto, crea senza presa 422, oggetto non confermato 422, assegna a collega, utente non RUP 403,
+RUP tolto 422, permessi, CIG, CUP, L/S, sigle), `frontend/src/test/proposte_contratti_test.dart`.
 
 ## Crea atto
 

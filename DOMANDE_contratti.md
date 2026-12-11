@@ -77,11 +77,10 @@ tabella `contratti` di NocoBase (progettazione/aura_nocobase.md). Domande nuove:
 Contratto comune `SPEC_proposte_contratti.md` del coordinatore, con le decisioni dell'utente del 10/12 (ore 23:41
 e 23:57). Ipotesi fatte nel codice (si cambiano in un punto solo):
 
-1. **Campi obbligatori per «Crea»** (`OBBLIGATORI` in `common/contratti/proposte.py`): categoria, oggetto del RUP
-   (almeno 20 caratteri), oggetto esteso, esigenza, importo stimato > 0, procedura, finanziamento, ambito, DEC;
+1. **Campi obbligatori per «Crea»** (`OBBLIGATORI` in `common/contratti/proposte.py`; dall'11/12 senza l'oggetto
+   esteso e il compatto, che non sono del RUP): categoria, oggetto del RUP (almeno 20 caratteri), esigenza, importo stimato > 0, procedura, finanziamento, ambito, DEC;
    accordo quadro se la procedura è «contratto applicativo»; almeno un CUP valido se il finanziamento è PNRR, PNC,
-   Stato/Regione, POR FESR, art. 20 o misto; e-mail del DEC valida se scritta; oggetto compatto ≤ 25 caratteri di
-   sole lettere e cifre. Le utenze (U) non nascono dalle proposte (il codice si scrive a mano). Vanno bene?
+   Stato/Regione, POR FESR, art. 20 o misto; e-mail del DEC valida se scritta. Le utenze (U) non nascono dalle proposte (il codice si scrive a mano). Vanno bene?
 2. **Elenchi chiusi** (procedure, finanziamenti, ambiti) e le loro etichette: da confermare, in particolare le
    etichette «Art. 20 L. 67/1988» e «SSD – Servizi sanitari di supporto e direzione» (sigla da spiegare).
 3. **Accordi quadro solo L o S** (decisione del 10/12): il controllo è in AURA (proposte e `POST /contratti`). La
@@ -90,15 +89,14 @@ e 23:57). Ipotesi fatte nel codice (si cambiano in un punto solo):
    Finché non è corretto, un accordo quadro di categoria S potrebbe essere rifiutato dal database.
 4. **Data di nascita del contratto creato** = giorno in cui il RUP ha premuto «Crea» (`inviata_il`), scritta in
    `data_avvio_procedura`: decide il codice degli appalti. In alternativa il giorno della creazione del contratto.
-5. **RUP non nella tabella `rup`**: il contratto nasce senza `rup_email` e con un avviso (il trigger rifiuterebbe
-   l'e-mail). Meglio bloccare la creazione finché il RUP non è registrato?
+5. ~~**RUP non nella tabella `rup`**~~ **Chiusa l'11/12**: le proposte le scrive solo chi è già RUP (403); se alla
+   creazione il RUP non è più attivo nella tabella → 422, nessun contratto senza `rup_email`.
 6. **Importi**: l'importo stimato del RUP va in `importo_base`; `importo` resta l'aggiudicato (vuoto alla nascita).
 7. **Stato del contratto creato** = `istruttoria` (scritto alla nascita; poi lo decide Bitrix24 come sempre).
-8. **DEC o DL**: nel modulo DEC si scrive «Direttore dei lavori (DL)» per la categoria L, «DEC» per le altre.
-9. **Testi dei moduli RUP e DEC**: bozza (`common/contratti/moduli_avvio.py`, scritta «BOZZA – testo da
-   validare»): accettazione dell'incarico (art. 15 D.Lgs. 36/2023 per il RUP), assenza di conflitto di interessi
-   (art. 16 D.Lgs. 36/2023, artt. 46-47 D.P.R. 445/2000, art. 7 D.P.R. 62/2013). Il luogo resta da compilare. Il
-   codice fiscale del RUP va in chiaro nel documento (cartella del contratto sul server): va bene?
+8. **DEC o DL**: nella dichiarazione del DEC si scrive «Direttore dei lavori (DL)» per la categoria L, «DEC» per le altre.
+9. ~~**Testi dei moduli RUP e DEC**~~ **Chiusa l'11/12**: niente più «moduli RUP e DEC»; si creano le
+   dichiarazioni di assenza di conflitto di interessi di RUP e DEC/DL, segnaposto senza codice fiscale né data di
+   nascita, in attesa dei modelli dell'ufficio (vedi sotto).
 10. **Registrazione dei moduli** in `cartelle`/`documenti`: non fatta (quelle tabelle le scrive il servizio dei
     file, con impronte e stati suoi): i moduli sono solo su disco e nell'elenco `documenti` della proposta.
 11. **E-mail**: agli utenti attivi del gruppo Amministrativi con e-mail (non a chi invia); al RUP quando la proposta
@@ -106,8 +104,8 @@ e 23:57). Ipotesi fatte nel codice (si cambiano in un punto solo):
     dell'applicazione»: dove si configura, se serve?
 12. **Sigla dell'operatore** (decisione del 10/12): `users.sigla_contratti` (2-4 lettere, unica), assegnata
     dall'amministratore con `PUT /api/v1/contratti/sigle/<user_id>` (la pagina Utenti di atti-pa non è stata
-    toccata). Chi crea il contratto può assegnarlo a sé o a un collega del gruppo Amministrativi; senza sigla
-    dell'assegnatario: errore. Le sigle di oggi (DV, AS, BB… in `contratti.sigla_operatore`) vanno assegnate a mano
+    toccata). Dall'11/12 l'assegnatario si sceglie prima («Prendi in carico» o «Assegna a collega»), non alla
+    creazione; senza sigla dell'assegnatario «Crea contratto» dà errore. Le sigle di oggi (DV, AS, BB… in `contratti.sigla_operatore`) vanno assegnate a mano
     agli utenti.
 13. **CIG con il controllo che non torna**: rifiutati (con le correzioni possibili); `forza: true` li salva con
     una nota (per i casi che l'algoritmo non conosce). Lasciare la possibilità?
@@ -116,3 +114,44 @@ e 23:57). Ipotesi fatte nel codice (si cambiano in un punto solo):
 15. **Cambio del CIG principale**: il principale precedente resta nel contratto con il tipo vuoto (da indicare).
 16. **Installazione nuova** (senza le tabelle dei dati): la 0098 crea `cig`, `cup` e `contratti_cup` senza la
     chiave esterna verso `contratti`; rieseguendola dopo la fusione si aggiungono.
+
+## 11/12/2026 – risposte dell'utente (ore 00:39) e ipotesi nuove
+
+Risposte applicate (sezione 7 di `SPEC_proposte_contratti.md`):
+
+1. **Presa in carico** si apre sulle proposte da prendere in carico (inviate); anche l'API senza `stato` restituisce
+   solo le inviate.
+2. **Tre pulsanti sulla proposta selezionata** (evidenziata nell'elenco): «Prendi in carico» (assegnatario = me),
+   «Assegna a collega» (`POST /proposte/<id>/assegna`, e-mail al collega) e «Crea contratto» (senza corpo, usa
+   l'assegnatario della proposta; 422 con popup «Prima prendi in carico la proposta o assegnala a un collega»).
+   Riassegnare si può fino alla creazione. Tolto il menu «Assegna a».
+3. **Niente sede** nel modulo RUP (la colonna `sedi` resta, inutilizzata; nessun legame col Patrimonio).
+4. **Solo chi è già RUP** (e-mail nella tabella `rup`) scrive proposte, per sé stesso: 403 «Il tuo utente non è
+   registrato come RUP…», la scheda mostra lo stesso testo al posto di «Nuovo modulo». `rup_email` = e-mail
+   dell'utente, non modificabile. RUP non più attivo alla creazione → 422.
+5. **Documenti automatici** = dichiarazioni di assenza di conflitto di interessi del RUP e del DEC (DL per i
+   lavori): `01_DichiarazioneConflittoRUP_<codice>.odt`, `01_DichiarazioneConflitto<DEC|DL>_<codice>.odt`, con
+   «BOZZA – modello da sostituire con quello fornito dall'ufficio», codice, oggetto esteso, nome del dichiarante,
+   luogo e data, firma; **nessun codice fiscale né data di nascita**.
+6. **Ruoli sui campi**: il RUP scrive solo `oggetto_rup` (oltre agli altri campi del modulo); l'amministrativo
+   modifica solo `oggetto_esteso`, precompilato con l'oggetto del RUP, e lo deve **confermare** («Conferma
+   oggetto», colonna `oggetto_confermato_il`) prima di creare (422 «Conferma o scrivi l'oggetto esteso»);
+   l'oggetto compatto è generato dall'esteso, con l'anteprima. Tolte le note dell'ufficio dall'interfaccia.
+
+Ipotesi nuove (da confermare):
+
+17. **Modelli dell'ufficio**: quando arrivano, si mettono in una cartella indicata da `AURA_MODELLI_DICHIARAZIONI`
+    (per esempio `/mnt/contratti/_MODELLI`) con i nomi `DichiarazioneConflittoRUP.odt`, `DichiarazioneConflittoDEC.odt`
+    e `DichiarazioneConflittoDL.odt` (senza quello del DL vale quello del DEC), con i segnaposto `{{ codice }}`,
+    `{{ oggetto_esteso }}`, `{{ nome }}`, `{{ ruolo }}`, `{{ ruolo_esteso }}`, `{{ cig }}`, `{{ cup }}`, `{{ luogo }}`,
+    `{{ data }}`. Va bene la cartella, o meglio dentro AURA (Amministrazione)?
+18. **Nome del RUP nella dichiarazione**: `rup.nome_firma` se c'è, altrimenti `rup.nome`, altrimenti il nome
+    dell'utente. Il **luogo** resta da compilare a mano: c'è un luogo fisso (es. «Ravenna»)?
+19. **RUP «attivo»**: una riga di `rup` con `attivo` vuoto vale come attiva (righe nate in NocoBase); solo
+    `attivo = 0` blocca. Il controllo si fa al «Nuovo modulo», al «Crea» del RUP (403) e alla creazione del
+    contratto (422).
+20. **Conferma dell'oggetto e rifiuto**: se la proposta è respinta e poi rimandata, la conferma dell'oggetto esteso
+    resta valida (l'amministrativo può riconfermarlo). Serve invece chiedere di nuovo la conferma?
+21. **Prendi in carico senza sigla**: possibile, con un avviso («non ha ancora una sigla»); «Assegna a collega» invece
+    accetta solo colleghi con la sigla. «Crea contratto» senza sigla dell'assegnatario: 422.
+
