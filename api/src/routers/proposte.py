@@ -7,14 +7,19 @@ common/contratti/proposte.py):
   preme **Crea** (`POST /proposte/<id>/invia`): se mancano campi obbligatori o sono errati la risposta
   è 422 con `errori` (campo → messaggio, l'app li segna in rosso), altrimenti il modulo passa agli
   amministrativi (inviata) che sono avvisati per e-mail;
-- gli **amministrativi** (scheda «Presa in carico») prendono in carico il modulo, validano o modificano
-  l'oggetto esteso e compatto, lo **respingono** al RUP (con il motivo, e-mail al RUP, che corregge e
-  preme di nuovo Crea) o **creano il contratto**: riga in `contratti` (il codice lo assegna il trigger),
-  CUP collegati, cartella sul server (regole v04) con 01_Istruttoria e 03_Invito e i moduli RUP e DEC
+- gli **amministrativi** (scheda «Presa in carico», che si apre sulle proposte inviate) scelgono una
+  proposta e la **prendono in carico** (assegnatario = sé stessi) o la **assegnano a un collega**
+  (e-mail al collega); confermano o correggono l'**oggetto esteso** (precompilato con l'oggetto del RUP;
+  l'oggetto compatto è generato da quello), la **respingono** al RUP (con il motivo, e-mail al RUP, che
+  corregge e preme di nuovo Crea) o **creano il contratto**: riga in `contratti` (il codice lo assegna il
+  trigger), CUP collegati, cartella sul server (regole v04) con 01_Istruttoria e 03_Invito e le
+  dichiarazioni di assenza di conflitto di interessi del RUP e del DEC o DL
   (common/contratti/moduli_avvio.py), e-mail al RUP e all'assegnatario.
 
-Assegnatario (decisione dell'utente del 10/12/2026): chi crea il contratto lo assegna a sé o a un collega
-del gruppo Amministrativi; la sigla del codice e della cartella è `users.sigla_contratti` dell'assegnatario
+Decisioni dell'utente dell'11/12/2026: le proposte le scrive solo chi è già nella tabella `rup` (attivo),
+per sé stesso (403 altrimenti); «Crea contratto» usa l'assegnatario registrato nella proposta (422 se la
+proposta non è presa in carico né assegnata, se l'oggetto esteso non è stato confermato o se il RUP non è
+più fra i RUP). La sigla del codice e della cartella è `users.sigla_contratti` dell'assegnatario
 (`GET /contratti/assegnatari`, `PUT /sigle/<user_id>` per l'amministratore).
 
 Permessi (matrice dei Gruppi): `contratti.proposte` («Proposte RUP»: il RUP vede e modifica solo i suoi
@@ -39,7 +44,6 @@ from common import percorsi, posta
 from common.contratti import importazione as imp
 from common.contratti import moduli_avvio as M
 from common.contratti import proposte as P
-from common.contratti import rup_anagrafica as ra
 from common.contratti.modelli import (
     BOZZA,
     CREATA,
@@ -143,6 +147,26 @@ async def _sigle(ids: set[str]) -> dict[str, str | None]:
     return {i: s for i, s in righe.all()}
 
 
+async def _rup_attivo(email: str | None) -> Rup | None:
+    """La riga della tabella `rup` con questa e-mail (senza badare a maiuscole), se il RUP è attivo
+    (`attivo` vuoto vale come attivo, come nelle righe nate in NocoBase)."""
+    if not email or not email.strip():
+        return None
+    q = select(Rup).where(func.lower(Rup.email) == email.strip().lower())
+    for r in (await _nb().scalars(q)).all():
+        if r.attivo is not False:
+            return r
+    return None
+
+
+async def _richiede_rup() -> Rup:
+    """Le proposte le scrive solo un utente che è già RUP (tabella `rup`), per sé stesso: 403 altrimenti."""
+    r = await _rup_attivo(utente().email)
+    if r is None:
+        raise ErroreApi(HTTPStatus.FORBIDDEN, P.NON_RUP)
+    return r
+
+
 async def _tipo_sigla(p: PropostaContratto) -> str | None:
     if p.tipo_contratto_id:
         t = await scrittura.leggi(_nb(), TipoContratto, p.tipo_contratto_id)
@@ -174,10 +198,10 @@ async def _e_accordo_quadro(c: Contratto) -> bool:
     return t is not None and t.sigla == "AQ"
 
 
-_CAMPI = ("categoria", "tipo_contratto_id", "padre_id", "anno", "oggetto_rup", "oggetto_esteso", "oggetto_compatto",
-          "motivazione", "importo_stimato", "importo_opzioni", "procedura", "finanziamento", "finanziamento_dettaglio",
-          "cup", "cui", "ambito", "sedi", "dec_nome", "dec_email", "durata_giorni", "data_avvio_prevista",
-          "operatore_proposto", "note_rup")  # fmt: skip
+# i campi che compila il RUP (decisione dell'11/12/2026: niente oggetto esteso né compatto, niente sedi)
+_CAMPI = ("categoria", "tipo_contratto_id", "padre_id", "anno", "oggetto_rup", "motivazione", "importo_stimato",
+          "importo_opzioni", "procedura", "finanziamento", "finanziamento_dettaglio", "cup", "cui", "ambito",
+          "dec_nome", "dec_email", "durata_giorni", "data_avvio_prevista", "operatore_proposto", "note_rup")  # fmt: skip
 
 
 def _dati(p: PropostaContratto) -> dict[str, Any]:
@@ -196,15 +220,19 @@ async def _vista(p: PropostaContratto, *, con_errori: bool = True) -> dict[str, 
         "id": p.id, "stato": p.stato, "rup_utente_id": p.rup_utente_id, "rup_email": p.rup_email,
         "rup_nome": nome(p.rup_utente_id), **{k: getattr(p, k) for k in _CAMPI},
         "importo_stimato": _num(p.importo_stimato), "importo_opzioni": _num(p.importo_opzioni),
-        "cup": P.codici_cup(p.cup), "sedi": p.sedi or [], "data_avvio_prevista": _iso(p.data_avvio_prevista),
+        "cup": P.codici_cup(p.cup), "data_avvio_prevista": _iso(p.data_avvio_prevista),
+        "oggetto_esteso": p.oggetto_esteso, "oggetto_compatto": p.oggetto_compatto,
+        "oggetto_confermato_il": _iso(p.oggetto_confermato_il), "oggetto_confermato": p.oggetto_confermato_il is not None,
         "categoria_nome": CATEGORIE_CONTRATTO.get(p.categoria or ""),
         "procedura_nome": P.PROCEDURE.get(p.procedura or ""), "finanziamento_nome": P.FINANZIAMENTI.get(p.finanziamento or ""),
-        "note_amministrativo": p.note_amministrativo, "motivo_respinta": p.motivo_respinta,
+        "motivo_respinta": p.motivo_respinta,
         "inviata_il": _iso(p.inviata_il), "presa_da": p.presa_da, "presa_da_nome": nome(p.presa_da),
         "presa_il": _iso(p.presa_il), "assegnatario_id": p.assegnatario_id, "assegnatario_nome": nome(p.assegnatario_id),
         "contratto_id": p.contratto_id, "contratto_codice": None, "creata_il": _iso(p.creata_il),
         "cartella": p.cartella, "documenti": p.documenti or [],
-        "oggetto_compatto_proposto": p.oggetto_compatto or P.proponi_oggetto_compatto(p.oggetto_esteso or p.oggetto_rup),
+        # nella presa in carico l'oggetto esteso parte dall'oggetto del RUP; il compatto si genera dall'esteso
+        "oggetto_esteso_proposto": p.oggetto_esteso or p.oggetto_rup,
+        "oggetto_compatto_proposto": P.proponi_oggetto_compatto(p.oggetto_esteso or p.oggetto_rup),
         "modificabile": _mia(p) and p.stato in MODIFICABILI_DAL_RUP,
         "created_at": _iso(p.created_at), "updated_at": _iso(p.updated_at),
     }  # fmt: skip
@@ -267,8 +295,6 @@ class PropostaIn(BaseModel):
     padre_id: int | None = None
     anno: int | None = Field(None, ge=2000, le=2099)
     oggetto_rup: str | None = None
-    oggetto_esteso: str | None = None
-    oggetto_compatto: str | None = Field(None, max_length=P.MAX_COMPATTO)
     motivazione: str | None = None
     importo_stimato: Decimal | None = Field(None, max_digits=14, decimal_places=2)
     importo_opzioni: Decimal | None = Field(None, max_digits=14, decimal_places=2)
@@ -278,7 +304,6 @@ class PropostaIn(BaseModel):
     cup: list[str] | str | None = None  # elenco dei codici CUP (il primo è il principale)
     cui: str | None = Field(None, max_length=21)
     ambito: str | None = Field(None, max_length=20)
-    sedi: list[int] | None = None
     dec_nome: str | None = Field(None, max_length=150)
     dec_email: str | None = Field(None, max_length=255)
     durata_giorni: int | None = None
@@ -292,7 +317,7 @@ async def _applica(p: PropostaContratto, dati: dict[str, Any]) -> None:
         dati["cup"] = [x[:15] for x in P.codici_cup(dati["cup"])] or None
     if dati.get("categoria"):
         dati["categoria"] = dati["categoria"].upper()
-    for k in ("oggetto_compatto", "dec_email", "ambito", "procedura", "finanziamento", "cui"):
+    for k in ("dec_email", "ambito", "procedura", "finanziamento", "cui"):
         if isinstance(dati.get(k), str):
             dati[k] = dati[k].strip() or None
     for k, v in dati.items():
@@ -321,13 +346,17 @@ async def elenco_proposte():
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Stato non valido: {', '.join(STATI_PROPOSTA)}")
         q = q.where(PropostaContratto.stato.in_(stati))
     righe = list(await db().scalars(q.order_by(PropostaContratto.updated_at.desc(), PropostaContratto.created_at.desc())))
-    return {"proposte": [await _vista(p, con_errori=False) for p in righe], "stati": list(STATI_PROPOSTA)}
+    sono_rup = await _rup_attivo(utente().email) is not None
+    return {"proposte": [await _vista(p, con_errori=False) for p in righe], "stati": list(STATI_PROPOSTA),
+            "sono_rup": sono_rup, "messaggio": None if sono_rup else P.NON_RUP}  # fmt: skip
 
 
 @bp.post("/proposte")
 @richiede_voce(V_PROPOSTE, G.USA)
 async def nuova_proposta():
-    """Nuovo modulo in bozza (anno corrente), anche con alcuni campi già compilati."""
+    """Nuovo modulo in bozza (anno corrente), anche con alcuni campi già compilati. Solo per chi è già
+    RUP (tabella `rup`): il RUP della proposta è l'utente collegato, con la sua e-mail (non modificabile)."""
+    await _richiede_rup()
     dati = corpo(PropostaIn).model_dump(exclude_unset=True) if request.get_data() else {}
     u = utente()
     p = PropostaContratto(ente_id=ente_id(), rup_utente_id=u.id, rup_email=u.email, stato=BOZZA, anno=date.today().year)
@@ -376,12 +405,11 @@ async def invia_proposta(proposta_id: str):
     """«Crea»: con campi mancanti o errati 422 e `errori`; altrimenti il modulo passa agli
     amministrativi (inviata) e loro ricevono un'e-mail."""
     p = await _del_rup_modificabile(proposta_id)
+    await _richiede_rup()
     errori = await _errori(p)
     if errori:
         return _errore_campi("Completa o correggi i campi segnati in rosso", errori)
     reinviata = p.stato == RESPINTA
-    if not p.oggetto_compatto:
-        p.oggetto_compatto = P.proponi_oggetto_compatto(p.oggetto_esteso or p.oggetto_rup)
     p.stato, p.inviata_il = INVIATA, datetime.now().replace(microsecond=0)
     u = utente()
     chi = u.nome_completo or u.username
@@ -416,9 +444,10 @@ async def elimina_proposta(proposta_id: str):
 @bp.get("/presa-in-carico")
 @richiede_voce(V_PRESA, G.MOSTRA)
 async def elenco_presa_in_carico():
-    """Proposte per gli amministrativi: `stato` (anche più d'uno con «,»); predefiniti inviata e
-    presa_in_carico; anche creata e respinta (mai le bozze)."""
-    stati = [x.strip() for x in (request.args.get("stato") or "").split(",") if x.strip()] or [INVIATA, PRESA_IN_CARICO]
+    """Proposte per gli amministrativi: `stato` (anche più d'uno con «,»); predefinito inviata (le
+    proposte da prendere in carico, decisione dell'11/12/2026); anche presa_in_carico, creata e
+    respinta (mai le bozze)."""
+    stati = [x.strip() for x in (request.args.get("stato") or "").split(",") if x.strip()] or [INVIATA]
     if any(x not in STATI_PROPOSTA or x == BOZZA for x in stati):
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Stato non valido: inviata, presa_in_carico, creata, respinta")
     q = select(PropostaContratto).where(PropostaContratto.ente_id == ente_id(), PropostaContratto.stato.in_(stati))
@@ -439,40 +468,72 @@ async def _da_gestire(proposta_id: str, stati=DA_PRENDERE) -> PropostaContratto:
     return p
 
 
+async def _assegna(p: PropostaContratto, a: User) -> list[str]:
+    """Proposta presa in carico (anche di nuovo: riassegnare si può fino alla creazione) con
+    assegnatario [a]; `presa_da` = chi agisce. E-mail all'assegnatario se è un collega."""
+    io = utente()
+    p.stato, p.presa_da, p.presa_il = PRESA_IN_CARICO, io.id, datetime.now().replace(microsecond=0)
+    p.assegnatario_id = a.id
+    avvisi: list[str] = []
+    if not (await _sigle({a.id})).get(a.id):
+        avvisi.append(f"{a.nome_completo or a.username} non ha ancora una sigla per i contratti: la assegna "
+                      "l'amministratore, prima di «Crea contratto»")  # fmt: skip
+    if a.id != io.id:
+        testo = (f"{io.nome_completo or io.username} ti ha assegnato una proposta di contratto (Contratti → Presa "
+                 f"in carico):\n\n{_riassunto(p)}\n")  # fmt: skip
+        if (x := await _avvisa([a.email], "AURA – ti è stata assegnata una proposta di contratto", testo,
+                               f"proposta_contratto:{p.id}")):  # fmt: skip
+            avvisi.append(x)
+    return avvisi
+
+
 @bp.post("/proposte/<proposta_id>/prendi")
 @richiede_voce(V_PRESA, G.USA)
 async def prendi_proposta(proposta_id: str):
+    """«Prendi in carico»: l'assegnatario è chi è collegato."""
     p = await _da_gestire(proposta_id)
-    p.stato, p.presa_da, p.presa_il = PRESA_IN_CARICO, utente().id, datetime.now().replace(microsecond=0)
+    avvisi = await _assegna(p, utente())
     audit(db(), utente(), "contratti.proposte", p.id, "PRENDE")
     await db().commit()
-    return await _vista(p)
+    return {**await _vista(p), "avvisi": avvisi}
+
+
+class AssegnaIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    assegnatario_id: str = Field(min_length=1, max_length=36)
+
+
+@bp.post("/proposte/<proposta_id>/assegna")
+@richiede_voce(V_PRESA, G.USA)
+async def assegna_proposta(proposta_id: str):
+    """«Assegna a collega»: l'assegnatario è un utente attivo del gruppo Amministrativi con la sigla per
+    i contratti (422 altrimenti); il collega riceve un'e-mail."""
+    p = await _da_gestire(proposta_id)
+    a = await _amministrativo(corpo(AssegnaIn).assegnatario_id)
+    avvisi = await _assegna(p, a)
+    audit(db(), utente(), "contratti.proposte", p.id, "ASSEGNA", {"assegnatario": a.id})
+    await db().commit()
+    return {**await _vista(p), "avvisi": avvisi}
 
 
 class OggettiIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     oggetto_esteso: str | None = None
-    oggetto_compatto: str | None = Field(None, max_length=P.MAX_COMPATTO)
-    note_amministrativo: str | None = None
 
 
 @bp.put("/proposte/<proposta_id>/oggetti")
 @richiede_voce(V_PRESA, G.USA)
 async def oggetti_proposta(proposta_id: str):
-    """L'amministrativo valida o modifica oggetto esteso e compatto (e le sue note)."""
+    """L'amministrativo conferma o corregge l'oggetto esteso (solo quello: il compatto si genera
+    dall'esteso). Il primo salvataggio è la conferma richiesta da «Crea contratto»."""
     p = await _da_gestire(proposta_id)
-    dati = corpo(OggettiIn).model_dump(exclude_unset=True)
-    if dati.get("oggetto_compatto") is not None:
-        dati["oggetto_compatto"] = dati["oggetto_compatto"].strip() or None
-    if "oggetto_esteso" in dati and not (dati["oggetto_esteso"] or "").strip():
-        return _errore_campi("L'oggetto esteso non può essere vuoto", {"oggetto_esteso": P.OBBLIGATORI["oggetto_esteso"]})
-    for k, v in dati.items():
-        setattr(p, k, v)
-    errori = {k: v for k, v in (await _errori(p)).items() if k in ("oggetto_esteso", "oggetto_compatto")}
+    testo = (corpo(OggettiIn).oggetto_esteso or "").strip()
+    errori = P.controlla_oggetto_esteso(testo)
     if errori:
-        await db().rollback()
-        return _errore_campi("Correggi i campi segnati in rosso", errori)
-    audit(db(), utente(), "contratti.proposte", p.id, "OGGETTI", {"campi": sorted(dati)})
+        return _errore_campi(next(iter(errori.values())), errori)
+    p.oggetto_esteso, p.oggetto_compatto = testo, P.proponi_oggetto_compatto(testo)
+    p.oggetto_confermato_il = datetime.now().replace(microsecond=0)
+    audit(db(), utente(), "contratti.proposte", p.id, "OGGETTI", {"oggetto_compatto": p.oggetto_compatto})
     await db().commit()
     return await _vista(p)
 
@@ -546,27 +607,26 @@ async def imposta_sigla(user_id: str):
 # --- creazione del contratto -----------------------------------------------------------------------
 
 
-class CreaIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    assegnatario_id: str | None = None  # predefinito: chi crea
-
-
-async def _assegnatario(assegnatario_id: str | None) -> tuple[User, str]:
-    """L'assegnatario (chi crea o un collega del gruppo Amministrativi) e la sua sigla (422 se manca)."""
+async def _amministrativo(user_id: str) -> User:
+    """Un collega a cui assegnare: utente attivo del gruppo Amministrativi (o chi è collegato) con la
+    sigla per i contratti; 422 altrimenti."""
     io = utente()
-    if not assegnatario_id or assegnatario_id == io.id:
-        a = io
-    else:
-        a = next((x for x in await _amministrativi() if x.id == assegnatario_id), None)
-        if a is None:
-            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "L'assegnatario è un utente attivo del gruppo Amministrativi")
+    a = io if user_id == io.id else next((x for x in await _amministrativi() if x.id == user_id), None)
+    if a is None:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "L'assegnatario è un utente attivo del gruppo Amministrativi")
+    await _sigla(a)
+    return a
+
+
+async def _sigla(a: User) -> str:
+    """La sigla per i contratti dell'assegnatario (422 se manca)."""
     sigla = (await _sigle({a.id})).get(a.id)
     if not sigla or not P.SIGLA_OPERATORE.match(sigla):
         nome = a.nome_completo or a.username
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
                         f"{nome} non ha una sigla per i contratti: chiedi all'amministratore di assegnarla "
                         "(2-4 lettere maiuscole)")  # fmt: skip
-    return a, sigla
+    return sigla
 
 
 async def _codice_di_riserva(c: Contratto, tipo: str | None, padre: Contratto | None) -> None:
@@ -595,8 +655,9 @@ async def _cartella_relativa(c: Contratto, padre: Contratto | None) -> str | Non
 
 
 async def _cartella_e_moduli(p: PropostaContratto, c: Contratto) -> tuple[str | None, list[str], list[str]]:
-    """Crea (o riusa) la cartella del contratto e scrive i moduli RUP e DEC in 01_Istruttoria.
-    Restituisce (cartella relativa, documenti, avvisi)."""
+    """Crea (o riusa) la cartella del contratto e scrive in 01_Istruttoria le dichiarazioni di assenza
+    di conflitto di interessi del RUP e del DEC o DL (solo il nome del dichiarante: niente codice
+    fiscale né data di nascita). Restituisce (cartella relativa, documenti, avvisi)."""
     from common.atti_aura import relativa_contratti
 
     relativa = relativa_contratti(c.percorso_cartella)
@@ -606,29 +667,15 @@ async def _cartella_e_moduli(p: PropostaContratto, c: Contratto) -> tuple[str | 
     cartella, avvisi = P.crea_cartella(radice, relativa)
     if cartella is None:
         return relativa, [], avvisi
-    from routers.contratti import impostazioni_cifratura
-
-    chiave = impostazioni_cifratura()
-
-    async def anagrafica(email):
-        if not email:
-            return None
-        try:
-            return await ra.segnaposto_per_email(db(), _nb(), ente_id(), email, chiave)
-        except Exception as e:  # noqa: BLE001 - chiave sbagliata o anagrafica assente: modulo senza dati
-            log.warning("Anagrafica per i moduli non leggibile: %r", e)
-            return await ra.segnaposto_per_email(db(), _nb(), ente_id(), email, None)
-
     rup = await db().get(User, p.rup_utente_id) if p.rup_utente_id else None
+    riga_rup = await _rup_attivo(p.rup_email)
+    nome_rup = (riga_rup.nome_firma or riga_rup.nome) if riga_rup else None
     dati = {
         "codice": c.codice, "oggetto_esteso": p.oggetto_esteso, "cig": c.cig, "cup": ", ".join(P.codici_cup(p.cup)),
-        "importo_stimato": p.importo_stimato, "procedura": P.PROCEDURE.get(p.procedura or ""),
-        "finanziamento": P.FINANZIAMENTI.get(p.finanziamento or ""), "rup_nome": (rup.nome_completo if rup else None) or p.rup_email,
-        "dec_nome": p.dec_nome, "dec_ruolo": "DL" if c.categoria == "L" else "DEC",
-        "anagrafica_rup": await anagrafica(p.rup_email), "anagrafica_dec": await anagrafica(p.dec_email),
-        "data": date.today(),
+        "rup_nome": nome_rup or (rup.nome_completo if rup else None) or p.rup_email,
+        "dec_nome": p.dec_nome, "dec_ruolo": M.ruolo_dec(c.categoria), "data": date.today(),
     }  # fmt: skip
-    file, altri = M.scrivi_moduli(cartella / P.SOTTOCARTELLE_INIZIALI[0], dati)
+    file, altri = M.scrivi_dichiarazioni(cartella / P.SOTTOCARTELLE_INIZIALI[0], dati)
     documenti = [f"{relativa}/{P.SOTTOCARTELLE_INIZIALI[0]}/{f.name}" for f in file]
     return relativa, documenti, avvisi + altri
 
@@ -636,32 +683,36 @@ async def _cartella_e_moduli(p: PropostaContratto, c: Contratto) -> tuple[str | 
 @bp.post("/proposte/<proposta_id>/crea-contratto")
 @richiede_voce(V_PRESA, G.USA)
 async def crea_contratto(proposta_id: str):
-    """Crea il contratto dalla proposta: riga in `contratti` (stato istruttoria, origine aura; il codice lo
-    assegna il trigger), CUP collegati, cartella e moduli RUP e DEC; proposta «creata»; e-mail al RUP e
+    """Crea il contratto dalla proposta, senza corpo: l'assegnatario è quello registrato nella proposta
+    (presa in carico o assegnata a un collega; 422 «Prima prendi in carico…» altrimenti). Servono anche
+    l'oggetto esteso confermato (422 «Conferma o scrivi l'oggetto esteso») e il RUP ancora nella tabella
+    `rup` (422). Riga in `contratti` (stato istruttoria, origine aura; il codice lo assegna il trigger),
+    CUP collegati, cartella e dichiarazioni di conflitto di interessi; proposta «creata»; e-mail al RUP e
     all'assegnatario. Risposta: contratto, cartella, documenti, avvisi."""
     from routers import contratti as RC
 
     p = await _da_gestire(proposta_id)
-    a, sigla = await _assegnatario(corpo(CreaIn).assegnatario_id if request.get_data() else None)
+    a = await db().get(User, p.assegnatario_id) if p.assegnatario_id else None
+    if p.stato != PRESA_IN_CARICO or a is None:
+        return _errore_campi(P.PRIMA_PRENDI, {})
+    if p.oggetto_confermato_il is None or not (p.oggetto_esteso or "").strip():
+        return _errore_campi(P.CONFERMA_OGGETTO, {"oggetto_esteso": P.CONFERMA_OGGETTO})
     errori = await _errori(p)
     if errori:
         return _errore_campi("La proposta ha campi da sistemare", errori)
+    riga_rup = await _rup_attivo(p.rup_email)
+    if riga_rup is None:
+        return _errore_campi(P.RUP_NON_PIU.format(email=p.rup_email or "Il RUP della proposta"), {})
+    sigla = await _sigla(a)
     s = _nb()
     avvisi: list[str] = []
     colonne = set(await colonne_presenti(s, Contratto))
     if "oggetto_esteso" not in colonne:
         raise ErroreApi(HTTPStatus.CONFLICT, "Campi nuovi del contratto non ancora nel database: eseguire la migrazione 0098")
-    compatto = p.oggetto_compatto or P.proponi_oggetto_compatto(p.oggetto_esteso or p.oggetto_rup)
+    compatto = P.proponi_oggetto_compatto(p.oggetto_esteso)
     padre = await scrittura.leggi(s, Contratto, p.padre_id) if p.padre_id else None
     tipo_sigla = await _tipo_sigla(p)
-    rup_email = None
-    if p.rup_email:
-        trovato = (await s.scalars(select(Rup).where(func.lower(Rup.email) == p.rup_email.strip().lower()))).first()
-        if trovato is not None:
-            rup_email = trovato.email
-        else:
-            avvisi.append(f"{p.rup_email} non è nella tabella dei RUP: contratto creato senza RUP (aggiungilo in "
-                          "Contratti → RUP e poi nel contratto)")  # fmt: skip
+    rup_email = riga_rup.email
     cup = P.codici_cup(p.cup)
     dati = {
         "anno": p.anno or date.today().year, "categoria": p.categoria, "sigla_operatore": sigla,
@@ -695,12 +746,10 @@ async def crea_contratto(proposta_id: str):
         await s.rollback()
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato il contratto: {messaggio_errore(e)}") from e
     p.stato, p.contratto_id, p.creata_il = CREATA, c.id, datetime.now().replace(microsecond=0)
-    p.assegnatario_id, p.oggetto_compatto = a.id, compatto
-    if not p.presa_da:
-        p.presa_da, p.presa_il = utente().id, p.creata_il
+    p.oggetto_compatto = compatto
     audit(db(), utente(), "contratti.contratti", str(c.id), "CREA", {"codice": c.codice, "proposta": p.id})
     await RC._salva(s, db())
-    # cartella e moduli dopo il salvataggio: un problema sul disco non toglie il contratto
+    # cartella e dichiarazioni dopo il salvataggio: un problema sul disco non toglie il contratto
     p.cartella, p.documenti, altri = await _cartella_e_moduli(p, c)
     avvisi += altri
     testo = (f"Dalla proposta è nato il contratto {c.codice}.\n\n{_riassunto(p)}\nCartella: "
@@ -719,7 +768,7 @@ async def crea_contratto(proposta_id: str):
 @bp.post("/proposte/<proposta_id>/cartella")
 @richiede_voce(V_PRESA, G.USA)
 async def riprova_cartella(proposta_id: str):
-    """Riprova cartella e moduli (se la prima volta l'archivio non era montato): non sovrascrive nulla."""
+    """Riprova cartella e dichiarazioni (se la prima volta l'archivio non era montato): non sovrascrive nulla."""
     p = await _da_gestire(proposta_id, stati=(CREATA,))
     c = await scrittura.leggi(_nb(), Contratto, p.contratto_id) if p.contratto_id else None
     if c is None:

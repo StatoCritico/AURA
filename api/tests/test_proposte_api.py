@@ -1,10 +1,13 @@
 """Proposte di contratto dei RUP e presa in carico degli amministrativi via HTTP (SQLite, campione di
-common/nocobase/prova.py), CIG e CUP dei contratti (10/12/2026):
-- RUP: crea una bozza, salva un contenuto parziale, «Crea» con errori → 422 con il dizionario degli
-  errori, «Crea» giusto → inviata ed e-mail in coda agli amministrativi;
-- amministrativo: prende in carico, modifica gli oggetti, respinge (e-mail al RUP); il RUP corregge e
-  rimanda; l'amministrativo crea il contratto assegnandolo a un collega (sigla dell'assegnatario) →
-  codice, cartella con 01_Istruttoria e 03_Invito, due ODT, CUP collegati;
+common/nocobase/prova.py), CIG e CUP dei contratti (10-11/12/2026):
+- RUP (solo chi è nella tabella `rup`: altrimenti 403): crea una bozza, salva un contenuto parziale,
+  «Crea» con errori → 422 con il dizionario degli errori, «Crea» giusto → inviata ed e-mail agli
+  amministrativi; gli oggetti esteso e compatto non sono del RUP;
+- amministrativo: «Crea contratto» senza presa in carico → 422; prende in carico; senza oggetto esteso
+  confermato → 422; conferma l'oggetto esteso (compatto generato); respinge (e-mail al RUP); il RUP
+  corregge e rimanda; l'amministrativo assegna a un collega (e-mail) e crea il contratto con la sigla
+  dell'assegnatario → codice, cartella con 01_Istruttoria e 03_Invito, due dichiarazioni ODT senza
+  codice fiscale, CUP collegati; RUP tolto dalla tabella `rup` → 422;
 - permessi: un RUP non vede i moduli di un altro e non può prendere in carico;
 - CIG: aggiunta, duplicato su un altro contratto → 409, un solo principale e contratti.cig aggiornato;
 - CUP: più CUP per contratto, principale = contratti.cup; accordi quadro solo L o S.
@@ -37,11 +40,14 @@ UTENTI = {  # nome utente -> (gruppo, e-mail, sigla)
 }
 COMPLETA = {
     "categoria": "L", "oggetto_rup": "Rifacimento della copertura del padiglione principale",
-    "oggetto_esteso": "Lavori di rifacimento della copertura del padiglione principale dell'Ospedale di prova",
     "motivazione": "Infiltrazioni d'acqua nei reparti", "importo_stimato": 120000, "importo_opzioni": 10000,
     "procedura": "negoziata", "finanziamento": "pnrr", "cup": ["J91B25000010005", "A12B26000000001"],
-    "ambito": "RA", "dec_nome": "Ing. Carla Esempio", "dec_email": "carla.esempio@esempio.it", "sedi": [9],
+    "ambito": "RA", "dec_nome": "Ing. Carla Esempio", "dec_email": "carla.esempio@esempio.it",
 }  # fmt: skip
+ESTESO = "Lavori di rifacimento della copertura del padiglione principale dell'Ospedale di prova"
+PRIMA_PRENDI = "Prima prendi in carico la proposta o assegnala a un collega"
+CONFERMA = "Conferma o scrivi l'oggetto esteso"
+NON_RUP = "Il tuo utente non è registrato come RUP: chiedi all'ufficio amministrativo di aggiungerti"
 
 
 class ProposteApi(_Base):
@@ -83,7 +89,7 @@ class ProposteApi(_Base):
                          ruoli=[Ruolo.REDATTORE])  # fmt: skip
                 G.assegna(u, gruppi[gruppo])
                 db.add(u)
-            # il primo RUP è anche nella tabella rup (il secondo no: contratto senza RUP, con un avviso)
+            # il primo RUP è nella tabella rup; il secondo no: non può scrivere proposte (403)
             await db.execute(insert(Rup.__table__).values(id=50, nome="Rup Uno", email="rup.uno@esempio.it", attivo=True))
             await db.commit()
             await db.execute(text("SELECT 1"))
@@ -98,24 +104,53 @@ class ProposteApi(_Base):
     def _email(self, destinatario):
         return [r[0] for r in self._sql(f"SELECT oggetto FROM notifiche_email WHERE destinatario = '{destinatario}'")]
 
+    def _scrivi(self, sql: str):
+        from sqlalchemy import text
+        from sqlalchemy.ext.asyncio import create_async_engine
+
+        async def esegui():
+            motore = create_async_engine(self.url)
+            async with motore.begin() as c:
+                await c.execute(text(sql))
+            await motore.dispose()
+
+        asyncio.run(esegui())
+
+    def _errore(self, c, percorso, messaggio, corpo=None):
+        r = c.post(P + percorso, base_url=ENTE, json=corpo)
+        self.assertEqual(r.status_code, 422, r.get_data(as_text=True))
+        self.assertEqual(r.get_json()["errore"], messaggio)
+        return r.get_json()
+
+    def _pronta(self, rup, **altri):
+        """Una proposta completa del RUP, inviata."""
+        b = self._invia(rup, "post", "/proposte", {**COMPLETA, "finanziamento": "aziendale", "cup": None, **altri}, stato=201)
+        self.assertEqual(b["errori"], {})
+        self._invia(rup, "post", f"/proposte/{b['id']}/invia")
+        return b["id"]
+
     def test_1_percorso_completo(self):
         rup, amm, altro_rup = self._c("rup.uno"), self._c("amm.uno"), self._c("rup.due")
         # bozza e salvataggio parziale
         b = self._invia(rup, "post", "/proposte", {}, stato=201)
-        self.assertEqual((b["stato"], b["anno"], b["rup_email"]), ("bozza", 2026 if b["anno"] == 2026 else b["anno"],
-                                                                    "rup.uno@esempio.it"))  # fmt: skip
+        self.assertEqual((b["stato"], b["rup_email"]), ("bozza", "rup.uno@esempio.it"))
         self.assertIn("categoria", b["errori"])
+        self.assertNotIn("sedi", b)
         pid = b["id"]
         s = self._invia(rup, "put", f"/proposte/{pid}", {"oggetto_rup": "Tetto", "categoria": "l", "importo_stimato": 5})
         self.assertEqual((s["categoria"], s["importo_stimato"]), ("L", 5.0))
         self.assertIn("oggetto_rup", s["errori"])
-        # Crea con errori: 422 e dizionario
+        # Crea con errori: 422 e dizionario; l'oggetto esteso non è del RUP
         r = rup.post(P + f"/proposte/{pid}/invia", base_url=ENTE)
         self.assertEqual(r.status_code, 422)
         errori = r.get_json()["errori"]
-        self.assertTrue({"oggetto_rup", "oggetto_esteso", "motivazione", "procedura", "dec_nome"} <= set(errori))
+        self.assertTrue({"oggetto_rup", "motivazione", "procedura", "dec_nome"} <= set(errori))
+        self.assertNotIn("oggetto_esteso", errori)
         self.assertTrue(r.get_json()["errore"])
-        self._invia(rup, "put", f"/proposte/{pid}", {"oggetto_compatto": "x" * 26}, stato=422)  # tipo/lunghezza
+        # il RUP non scrive oggetto esteso, compatto, sedi né la propria e-mail: si ignorano
+        s = self._invia(rup, "put", f"/proposte/{pid}", {"oggetto_esteso": "x", "oggetto_compatto": "y" * 30,
+                                                          "sedi": [9], "rup_email": "altro@esempio.it"})  # fmt: skip
+        self.assertEqual((s["oggetto_esteso"], s["oggetto_compatto"], s["rup_email"]), (None, None, "rup.uno@esempio.it"))
         # gli altri non la vedono
         self._get(altro_rup, f"/proposte/{pid}", atteso=404)
         self._get(amm, f"/proposte/{pid}", atteso=404)  # bozza: non ancora agli amministrativi
@@ -123,9 +158,10 @@ class ProposteApi(_Base):
         # Crea giusto: inviata, e-mail agli amministrativi
         s = self._invia(rup, "put", f"/proposte/{pid}", {**COMPLETA, "stato": "creata", "id": "ignorato"})
         self.assertEqual((s["errori"], s["stato"], s["cup"]), ({}, "bozza", COMPLETA["cup"]))
-        self.assertEqual(s["oggetto_compatto_proposto"], "LavoriRifacimento")
+        self.assertEqual((s["oggetto_esteso_proposto"], s["oggetto_compatto_proposto"]),
+                         (COMPLETA["oggetto_rup"], "RifacimentoCopertura"))  # fmt: skip
         i = self._invia(rup, "post", f"/proposte/{pid}/invia")
-        self.assertEqual((i["stato"], i["oggetto_compatto"], i["avvisi"]), ("inviata", "LavoriRifacimento", []))
+        self.assertEqual((i["stato"], i["oggetto_compatto"], i["avvisi"]), ("inviata", None, []))
         self.assertIn("AURA – nuova proposta di contratto da Rup Uno", self._email("amm.uno@esempio.it"))
         self.assertTrue(self._email("amm.due@esempio.it"))
         self._invia(rup, "put", f"/proposte/{pid}", {"note_rup": "x"}, stato=409)  # sola lettura
@@ -133,18 +169,27 @@ class ProposteApi(_Base):
         # permessi: un RUP non prende in carico
         self._invia(rup, "post", f"/proposte/{pid}/prendi", stato=403)
         self._get(rup, "/presa-in-carico", atteso=403)
-        # amministrativo: elenco, presa, oggetti, respingi
-        elenco = self._get(amm, "/presa-in-carico")["proposte"]
-        self.assertEqual([x["id"] for x in elenco], [pid])
+        # amministrativo: la pagina parte dalle inviate
+        self.assertEqual([x["id"] for x in self._get(amm, "/presa-in-carico")["proposte"]], [pid])
         self.assertEqual(self._get(amm, "/proposte", tutte="1")["proposte"][0]["id"], pid)
         self._get(rup, "/proposte", atteso=403, tutte="1")
+        # Crea contratto senza presa in carico: 422, nulla di creato
+        self._errore(amm, f"/proposte/{pid}/crea-contratto", PRIMA_PRENDI)
+        self.assertEqual(self._get(amm, f"/proposte/{pid}")["stato"], "inviata")
         pr = self._invia(amm, "post", f"/proposte/{pid}/prendi")
-        self.assertEqual((pr["stato"], pr["presa_da_nome"]), ("presa_in_carico", "Amm Uno"))
-        r = amm.put(P + f"/proposte/{pid}/oggetti", base_url=ENTE, json={"oggetto_compatto": "Con spazi"})
-        self.assertEqual((r.status_code, list(r.get_json()["errori"])), (422, ["oggetto_compatto"]))
-        o = self._invia(amm, "put", f"/proposte/{pid}/oggetti", {"oggetto_compatto": "CoperturaPadiglione",
-                                                                   "note_amministrativo": "Oggetto verificato"})  # fmt: skip
-        self.assertEqual(o["oggetto_compatto"], "CoperturaPadiglione")
+        self.assertEqual((pr["stato"], pr["presa_da_nome"], pr["assegnatario_nome"]), ("presa_in_carico", "Amm Uno", "Amm Uno"))
+        self.assertEqual(self._get(amm, "/presa-in-carico")["proposte"], [])  # non più fra le inviate
+        self.assertEqual([x["id"] for x in self._get(amm, "/presa-in-carico", stato="presa_in_carico")["proposte"]], [pid])
+        # oggetto esteso non confermato: 422
+        e = self._errore(amm, f"/proposte/{pid}/crea-contratto", CONFERMA)
+        self.assertIn("oggetto_esteso", e["errori"])
+        # l'amministrativo modifica solo l'oggetto esteso; il compatto è generato
+        self._invia(amm, "put", f"/proposte/{pid}/oggetti", {"oggetto_esteso": ESTESO, "note_amministrativo": "x"}, stato=422)
+        self._invia(amm, "put", f"/proposte/{pid}/oggetti", {"oggetto_compatto": "Altro"}, stato=422)
+        self._invia(amm, "put", f"/proposte/{pid}/oggetti", {"oggetto_esteso": "  "}, stato=422)
+        o = self._invia(amm, "put", f"/proposte/{pid}/oggetti", {"oggetto_esteso": ESTESO})
+        self.assertEqual((o["oggetto_esteso"], o["oggetto_compatto"], o["oggetto_confermato"]),
+                         (ESTESO, "LavoriRifacimento", True))  # fmt: skip
         self._invia(amm, "post", f"/proposte/{pid}/respingi", {"motivo": ""}, stato=422)
         rs = self._invia(amm, "post", f"/proposte/{pid}/respingi", {"motivo": "Manca la durata"})
         self.assertEqual(rs["stato"], "respinta")
@@ -154,62 +199,94 @@ class ProposteApi(_Base):
         self.assertEqual((c["stato"], c["motivo_respinta"], c["modificabile"]), ("respinta", "Manca la durata", True))
         self.assertEqual(self._invia(rup, "post", f"/proposte/{pid}/invia")["stato"], "inviata")
         self.assertIn("AURA – proposta di contratto corretta da Rup Uno", self._email("amm.uno@esempio.it"))
+        self._errore(amm, f"/proposte/{pid}/crea-contratto", PRIMA_PRENDI)  # di nuovo inviata: va ripresa
         # assegnatari e sigle
         a = self._get(amm, "/contratti/assegnatari")
         self.assertEqual({x["username"]: x["sigla"] for x in a["assegnatari"]},
                          {"amm.uno": "AU", "amm.due": "AD", "amm.senza": None})  # fmt: skip
         id_due = next(x["id"] for x in a["assegnatari"] if x["username"] == "amm.due")
         id_senza = next(x["id"] for x in a["assegnatari"] if x["username"] == "amm.senza")
-        self._invia(amm, "post", f"/proposte/{pid}/crea-contratto", {"assegnatario_id": id_senza}, stato=422)
-        self._invia(amm, "post", f"/proposte/{pid}/crea-contratto", {"assegnatario_id": "nessuno"}, stato=422)
+        self._invia(amm, "post", f"/proposte/{pid}/assegna", {"assegnatario_id": id_senza}, stato=422)  # senza sigla
+        self._invia(amm, "post", f"/proposte/{pid}/assegna", {"assegnatario_id": "nessuno"}, stato=422)
+        self._invia(amm, "post", f"/proposte/{pid}/assegna", {}, stato=422)
         self._invia(amm, "put", f"/sigle/{id_senza}", {"sigla": "AS"}, stato=403)  # solo l'amministratore
-        # crea il contratto, assegnato al collega
-        cr = self._invia(amm, "post", f"/proposte/{pid}/crea-contratto", {"assegnatario_id": id_due}, stato=201)
+        # assegna a collega: presa in carico, e-mail al collega
+        ag = self._invia(amm, "post", f"/proposte/{pid}/assegna", {"assegnatario_id": id_due})
+        self.assertEqual((ag["stato"], ag["assegnatario_nome"], ag["presa_da_nome"], ag["avvisi"]),
+                         ("presa_in_carico", "Amm Due", "Amm Uno", []))  # fmt: skip
+        self.assertIn("AURA – ti è stata assegnata una proposta di contratto", self._email("amm.due@esempio.it"))
+        # crea il contratto, senza corpo: con l'assegnatario registrato (il collega)
+        cr = self._invia(amm, "post", f"/proposte/{pid}/crea-contratto", stato=201)
         k = cr["contratto"]
         self.assertEqual((k["codice"], k["sigla_operatore"], k["stato"], k["origine"]), ("26L20", "AD", "istruttoria", "aura"))
         self.assertEqual((k["oggetto_compatto"], k["oggetto_esteso"], k["oggetto_rup"]),
-                         ("CoperturaPadiglione", COMPLETA["oggetto_esteso"], COMPLETA["oggetto_rup"]))  # fmt: skip
+                         ("LavoriRifacimento", ESTESO, COMPLETA["oggetto_rup"]))  # fmt: skip
         self.assertEqual((k["titolo"], k["importo_base"], k["procedura"], k["ambito"], k["proposta_id"]),
-                         (COMPLETA["oggetto_esteso"], 120000.0, "negoziata", "RA", pid))  # fmt: skip
+                         (ESTESO, 120000.0, "negoziata", "RA", pid))  # fmt: skip
         self.assertEqual((k["rup_email"], k["referente_amministrativo"], k["dec_nome"]),
                          ("rup.uno@esempio.it", "amm.due@esempio.it", "Ing. Carla Esempio"))  # fmt: skip
         self.assertEqual((k["cup"], [x["codice"] for x in k["cup_tutti"]]), ("J91B25000010005", COMPLETA["cup"]))
-        self.assertEqual(cr["cartella"], "CONTRATTI\\26\\L\\26L20_AD_CoperturaPadiglione")
-        cartella = Path(self.archivio.name) / "26" / "L" / "26L20_AD_CoperturaPadiglione"
+        self.assertEqual(cr["cartella"], "CONTRATTI\\26\\L\\26L20_AD_LavoriRifacimento")
+        cartella = Path(self.archivio.name) / "26" / "L" / "26L20_AD_LavoriRifacimento"
         self.assertTrue((cartella / "01_Istruttoria").is_dir() and (cartella / "03_Invito").is_dir())
         self.assertEqual(sorted(p.name for p in (cartella / "01_Istruttoria").iterdir()),
-                         ["01_ModuloDEC_26L20.odt", "01_ModuloRUP_26L20.odt"])  # fmt: skip
-        testo = odt.estrai_testo((cartella / "01_Istruttoria" / "01_ModuloRUP_26L20.odt").read_bytes())
-        self.assertIn("BOZZA – testo da validare", testo)
-        self.assertIn("26L20", testo)
+                         ["01_DichiarazioneConflittoDL_26L20.odt", "01_DichiarazioneConflittoRUP_26L20.odt"])  # fmt: skip
+        for nome in ("RUP", "DL"):
+            testo = odt.estrai_testo((cartella / "01_Istruttoria" / f"01_DichiarazioneConflitto{nome}_26L20.odt").read_bytes())
+            self.assertIn("BOZZA – modello da sostituire con quello fornito dall'ufficio", testo)
+            self.assertIn("26L20", testo)
+            self.assertIn(ESTESO, testo)
+            self.assertNotIn("codice fiscale", testo.lower())
+            self.assertNotIn("nato/a", testo)
         self.assertEqual(len(cr["documenti"]), 2)
         self.assertEqual(cr["avvisi"], [])
         self.assertIn("AURA – contratto 26L20 creato dalla tua proposta", self._email("rup.uno@esempio.it"))
         self.assertIn("AURA – ti è stato assegnato il contratto 26L20", self._email("amm.due@esempio.it"))
         fin = self._get(rup, f"/proposte/{pid}")
         self.assertEqual((fin["stato"], fin["contratto_codice"], fin["assegnatario_nome"]), ("creata", "26L20", "Amm Due"))
-        self._invia(amm, "post", f"/proposte/{pid}/crea-contratto", {}, stato=409)  # già creato
+        self._invia(amm, "post", f"/proposte/{pid}/crea-contratto", stato=409)  # già creato
+        self._invia(amm, "post", f"/proposte/{pid}/assegna", {"assegnatario_id": id_due}, stato=409)
         # riprova cartella: nulla si sovrascrive
         rp = self._invia(amm, "post", f"/proposte/{pid}/cartella")
         self.assertTrue(any("esisteva già" in x for x in rp["avvisi"]))
         # il contratto si legge con i CUP e si trova nell'elenco
         self.assertEqual(self._get(amm, f"/contratti/{k['id']}")["cup_tutti"][1]["principale"], False)
 
-    def test_2_rup_non_in_tabella_e_permessi(self):
-        rup2, amm = self._c("rup.due"), self._c("amm.uno")
-        b = self._invia(rup2, "post", "/proposte", {**COMPLETA, "finanziamento": "aziendale", "cup": None,
-                                                    "oggetto_compatto": "Prova"}, stato=201)  # fmt: skip
-        self.assertEqual(b["errori"], {})
-        self._invia(self._c("rup.uno"), "put", f"/proposte/{b['id']}", {"note_rup": "x"}, stato=404)
-        self._invia(rup2, "post", f"/proposte/{b['id']}/invia")
-        cr = self._invia(amm, "post", f"/proposte/{b['id']}/crea-contratto", {}, stato=201)  # senza prendere: si prende
-        self.assertIsNone(cr["contratto"]["rup_email"])
-        self.assertTrue(any("non è nella tabella dei RUP" in x for x in cr["avvisi"]))
-        self.assertEqual(cr["contratto"]["sigla_operatore"], "AU")  # predefinito: chi crea
+    def test_2_solo_i_rup_e_rup_tolto(self):
+        rup, rup2, amm = self._c("rup.uno"), self._c("rup.due"), self._c("amm.uno")
+        # chi non è nella tabella rup non scrive proposte
+        r = rup2.post(P + "/proposte", base_url=ENTE, json={})
+        self.assertEqual((r.status_code, r.get_json()["detail"]), (403, NON_RUP))
+        e = self._get(rup2, "/proposte")
+        self.assertEqual((e["sono_rup"], e["messaggio"]), (False, NON_RUP))
+        self.assertEqual((self._get(rup, "/proposte")["sono_rup"], self._get(rup, "/proposte")["messaggio"]), (True, None))
+        # il RUP tolto dalla tabella prima della creazione: 422, nessun contratto
+        pid = self._pronta(rup)
+        pr = self._invia(amm, "post", f"/proposte/{pid}/prendi")
+        self.assertEqual(pr["avvisi"], [])
+        self._invia(amm, "put", f"/proposte/{pid}/oggetti", {"oggetto_esteso": ESTESO})
+        self._scrivi("UPDATE rup SET attivo = 0 WHERE id = 50")
+        try:
+            self._errore(amm, f"/proposte/{pid}/crea-contratto",
+                         "rup.uno@esempio.it non è più fra i RUP attivi (Contratti → RUP): aggiungilo o riattivalo "
+                         "prima di creare il contratto")  # fmt: skip
+            self.assertEqual(self._get(amm, f"/proposte/{pid}")["stato"], "presa_in_carico")
+            self._invia(rup, "post", "/proposte", {}, stato=403)
+        finally:
+            self._scrivi("UPDATE rup SET attivo = 1 WHERE id = 50")
+        cr = self._invia(amm, "post", f"/proposte/{pid}/crea-contratto", stato=201)
+        self.assertEqual((cr["contratto"]["rup_email"], cr["contratto"]["sigla_operatore"]), ("rup.uno@esempio.it", "AU"))
+        # presa in carico senza sigla: avviso; Crea contratto 422
+        senza = self._c("amm.senza")
+        pid2 = self._pronta(rup)
+        p2 = self._invia(senza, "post", f"/proposte/{pid2}/prendi")
+        self.assertTrue(any("sigla" in x for x in p2["avvisi"]))
+        self._invia(senza, "put", f"/proposte/{pid2}/oggetti", {"oggetto_esteso": ESTESO})
+        self._invia(senza, "post", f"/proposte/{pid2}/crea-contratto", stato=422)
         # bozza eliminabile solo dal suo RUP
-        d = self._invia(rup2, "post", "/proposte", {}, stato=201)
-        self._invia(self._c("rup.uno"), "delete", f"/proposte/{d['id']}", stato=404)
-        self._invia(rup2, "delete", f"/proposte/{d['id']}", stato=204)
+        d = self._invia(rup, "post", "/proposte", {}, stato=201)
+        self._invia(rup2, "delete", f"/proposte/{d['id']}", stato=404)
+        self._invia(rup, "delete", f"/proposte/{d['id']}", stato=204)
 
     def test_3_accordo_quadro_solo_l_o_s(self):
         rup = self._c("rup.uno")
