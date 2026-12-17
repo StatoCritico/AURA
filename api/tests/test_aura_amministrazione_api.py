@@ -342,6 +342,35 @@ class AuraAmministrazione(unittest.TestCase):
                          ("usa", "inattivo", "inattivo", "mostra", "inattivo", "usa", "mostra"))  # fmt: skip
         self.assertEqual(admin.delete(f"/api/v1/amministrazione/gruppi/{g['id']}", base_url=A).status_code, 204)
 
+    def test_duplica_e_svuota(self):
+        """Duplica: stessi permessi e ruoli del gruppo di partenza; Svuota: tutte le voci a «Inattivo»."""
+        from common import gruppi as G
+
+        admin, _ = self._login(A, "admin")
+        gruppi = self._gruppi(admin)
+        tecnici = gruppi["TECNICI"]
+        copia = self._ok(admin.post("/api/v1/amministrazione/gruppi", base_url=A,
+                                    json={"nome": "Copia di Tecnici", "copia_da": tecnici["id"]}), 201)  # fmt: skip
+        g = self._gruppi(admin)["COPIA_DI_TECNICI"]
+        self.assertEqual(g["voci"], tecnici["voci"])
+        self.assertEqual(sorted(g["ruoli"]), sorted(tecnici["ruoli"]))
+        # da Admin: voci a «Usa», ruoli no
+        da_admin = self._ok(admin.post("/api/v1/amministrazione/gruppi", base_url=A,
+                                       json={"nome": "Quasi admin", "copia_da": gruppi["ADMIN"]["id"]}), 201)  # fmt: skip
+        g2 = self._gruppi(admin)["QUASI_ADMIN"]
+        self.assertTrue(all(p == "usa" for p in g2["voci"].values()))
+        self.assertEqual(g2["ruoli"], [])
+        # svuota: tutte le voci principali a «Inattivo» (si estende alle schede)
+        self._ok(admin.put(f"/api/v1/amministrazione/gruppi/{copia['id']}", base_url=A,
+                           json={"voci": {p: "inattivo" for p in G.PRINCIPALI}}))  # fmt: skip
+        g = self._gruppi(admin)["COPIA_DI_TECNICI"]
+        self.assertTrue(all(p == "inattivo" for p in g["voci"].values()), g["voci"])
+        self.assertEqual(self._gruppi(admin)["TECNICI"]["voci"], tecnici["voci"])  # l'originale non cambia
+        self.assertEqual(admin.post("/api/v1/amministrazione/gruppi", base_url=A,
+                                    json={"nome": "X", "copia_da": "inesistente"}).status_code, 404)  # fmt: skip
+        for x in (copia, da_admin):
+            self.assertEqual(admin.delete(f"/api/v1/amministrazione/gruppi/{x['id']}", base_url=A).status_code, 204)
+
     def test_permessi_per_scheda_nelle_api(self):
         """richiede_voce: la principale vale il permesso più ampio fra le schede; con `scheda`
         conta quella della richiesta. /auth/me dà schede e principali."""

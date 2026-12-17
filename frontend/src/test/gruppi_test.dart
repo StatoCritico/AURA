@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+
 import 'package:atti_pa/api/api_client.dart';
 import 'package:atti_pa/stato/auth_state.dart';
 import 'package:atti_pa/ui/admin/gruppi.dart';
@@ -49,6 +52,18 @@ class _Server {
         'ruoli': ['REDATTORE', 'ADMIN'],
         'gruppi': gruppi,
       });
+    }
+    if (r.method == 'POST' && r.url.path == '/api/v1/amministrazione/gruppi') {
+      final corpo = jsonDecode(r.body) as Map<String, dynamic>;
+      corpi.add(corpo);
+      final da = gruppi.firstWhere((g) => g['id'] == corpo['copia_da'], orElse: () => gruppi.last);
+      final nuovo = _gruppo('g-nuovo', 'NUOVO', corpo['nome'] as String, 'mostra')
+        ..['predefinito'] = false
+        ..['eliminabile'] = true
+        ..['ruoli_fissi'] = false
+        ..['voci'] = Map<String, dynamic>.from(da['voci'] as Map);
+      gruppi.insert(gruppi.length - 1, nuovo);
+      return _json(nuovo, 201);
     }
     final id = r.url.pathSegments.last;
     final g = gruppi.firstWhere((g) => g['id'] == id);
@@ -290,5 +305,92 @@ void main() {
     expect({for (final v in PatrimonioPage.voci) v.$2}, {for (final s in schedeDi('patrimonio')) s.etichetta});
     expect(vociMenu.where((v) => v.etichetta == 'Guida'), isEmpty);
     expect({for (final v in vociMenu) v.chiave}.length, vociMenu.length);
+  });
+
+  testWidgets('pulsanti generali: clic e rettangolo trascinato su voci e gruppi; Esc per uscire', (tester) async {
+    final server = await _apri(tester);
+    final principali = vociMenu.where((v) => v.isPrincipale).toList();
+    final (a, b) = (principali[1].chiave, principali[2].chiave);
+    await tester.tap(find.byKey(const Key('pennello-inattivo')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Modalità «Inattivo»'), findsOneWidget);
+    // un clic su una cella
+    await tester.tap(find.byKey(Key('cella-TECNICI-$a')));
+    await tester.pumpAndSettle();
+    expect(server.corpi.last, {
+      'voci': {a: 'inattivo'},
+    });
+    expect(_testoCella(tester, 'cella-TECNICI-$a'), 'Inattivo');
+    expect(_testoCella(tester, 'cella-VISITATORI-$a'), 'Mostra');
+    // «Usa» trascinando da Admin/a a Visitatori/b: due voci per due gruppi, Admin escluso
+    await tester.tap(find.byKey(const Key('pennello-usa')));
+    await tester.pumpAndSettle();
+    server.corpi.clear();
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(find.byKey(Key('cella-ADMIN-$a'))));
+    await tester.pump();
+    await mouse.down(tester.getCenter(find.byKey(Key('cella-ADMIN-$a'))));
+    await tester.pump();
+    await mouse.moveTo(tester.getCenter(find.byKey(Key('cella-TECNICI-$b'))));
+    await tester.pump();
+    await mouse.moveTo(tester.getCenter(find.byKey(Key('cella-VISITATORI-$b'))));
+    await tester.pump();
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(server.corpi.length, 2, reason: '${server.corpi}');
+    for (final c in server.corpi) {
+      expect(c, {
+        'voci': {a: 'usa', b: 'usa'},
+      });
+    }
+    for (final g in ['TECNICI', 'VISITATORI']) {
+      for (final v in [a, b]) {
+        expect(_testoCella(tester, 'cella-$g-$v'), 'Usa', reason: '$g $v');
+      }
+    }
+    expect(server.richieste.where((r) => r.contains('g-admin') && r.startsWith('PUT')), isEmpty);
+    // Esc: di nuovo il menu a tendina
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Modalità «Usa»'), findsNothing);
+    expect(find.byKey(const Key('cella-ADMIN-patrimonio')), findsNothing); // Admin di nuovo senza menu
+  });
+
+  testWidgets('menu del gruppo: duplica e svuota (con conferma)', (tester) async {
+    final server = await _apri(tester);
+    await tester.tap(find.byKey(const Key('azioni-TECNICI')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Duplica…'));
+    await tester.pumpAndSettle();
+    expect(find.text('Duplica Tecnici'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Copia di Tecnici'), findsOneWidget);
+    await tester.tap(find.text('Salva'));
+    await tester.pumpAndSettle();
+    expect(server.corpi.last, {'nome': 'Copia di Tecnici', 'copia_da': 'g-tec'});
+    expect(find.byKey(const Key('gruppo-NUOVO')), findsOneWidget);
+    // svuota: si annulla, poi si conferma
+    await tester.tap(find.byKey(const Key('azioni-TECNICI')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Svuota…'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('passano a «Inattivo»'), findsOneWidget);
+    await tester.tap(find.text('Annulla'));
+    await tester.pumpAndSettle();
+    final prima = server.corpi.length;
+    expect(server.corpi.length, prima);
+    await tester.tap(find.byKey(const Key('azioni-TECNICI')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Svuota…'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Conferma').last);
+    await tester.pumpAndSettle();
+    final voci = (server.corpi.last['voci'] as Map).cast<String, dynamic>();
+    expect(voci.keys.toSet(), {for (final p in vociMenu.where((v) => v.isPrincipale)) p.chiave});
+    expect(voci.values.toSet(), {'inattivo'});
+    expect(_testoCella(tester, 'cella-TECNICI-patrimonio'), 'Inattivo');
+    // Admin: svuota non disponibile
+    await tester.tap(find.byKey(const Key('azioni-ADMIN')));
+    await tester.pumpAndSettle();
+    expect(find.text('Svuota (non si può: Admin ha sempre tutto)'), findsOneWidget);
   });
 }

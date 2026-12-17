@@ -194,6 +194,24 @@ cognome, forma, e-mail con il suo stato, U.O.), differenze da spuntare con «Acc
 originale; «Importa le righe selezionate» e riepilogo. In Aggiornamento le schede sono in sola lettura, le
 modifiche si applicano tutte e il pulsante è «Aggiorna i RUP».
 
+### Correzioni al volo nell'anteprima (18/12/2026)
+
+- In ogni riga sono correggibili anche **luogo di nascita**, **data di nascita** (si scrive come
+  24/05/1979 o 24 maggio 1979) e **codice fiscale**; in Aggiornamento tutto tranne nome e cognome (la chiave).
+- Ogni correzione, dopo una breve pausa di scrittura, si ricontrolla con
+  `POST /rup/import/ricontrolla` (`ra.ricontrolla`, nulla si scrive): data esistente e non futura, codice
+  fiscale (lunghezza, forma, carattere di controllo), coerenza fra codice fiscale e nome, cognome, data e
+  forma, dati mancanti. Tornano i dati normalizzati (data ISO, codice fiscale maiuscolo), gli avvisi, i
+  testi dell'atto e i **bloccanti** (i motivi per cui la conferma rifiuterebbe la riga): stato della riga e
+  conteggi si aggiornano; una riga «da sistemare» corretta si propone per l'importazione e resta visibile
+  anche sotto il filtro. «Importa» ricontrolla prima le correzioni in sospeso e si ferma se una riga scelta
+  ha ancora bloccanti, dicendo quali.
+- **Unità operativa**: si scrive o si sceglie dall'elenco delle **strutture attive** dell'ente
+  (Amministrazione → Strutture); se manca o non è fra le strutture, il campo lo dice e l'elenco si apre al
+  clic, filtrato da ciò che si scrive. Scegliendola, se il documento non aveva l'articolo, AURA propone
+  «l’» davanti a vocale e «il »/«la » per i nomi più comuni.
+- Un blocco **non riconosciuto** si può «Compilare a mano come nuovo RUP».
+
 ## Uso negli atti
 
 `GET /contratti/<id>/dati-atto` → `rup`: `email`, `nome`, `nome_firma`, `titolo`, `dichiarazione`, `servizio`

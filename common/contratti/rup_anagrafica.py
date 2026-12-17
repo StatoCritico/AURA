@@ -478,6 +478,74 @@ def valida(dati: dict[str, Any], nuovo: bool) -> tuple[dict[str, Any], list[str]
     return d, motivi
 
 
+def leggi_data_scritta(testo: str | None) -> tuple[date | None, str | None, list[str]]:
+    """Data di nascita scritta a mano nell'anteprima («24/05/1979», «24 maggio 1979»…):
+    (data, formato, problemi). Testo vuoto = nessuna data."""
+    testo = " ".join((testo or "").split())
+    if not testo:
+        return None, None, []
+    trovata = ri.cerca_data(testo)
+    if trovata is None or trovata[0].group(0).strip() != testo.strip(" .,"):
+        return None, None, [f"data di nascita non riconosciuta: «{testo}» (scrivila come 24/05/1979 o 24 maggio 1979)"]
+    _, giorno, formato, avvisi = trovata
+    if giorno is None:
+        return None, formato, [f"la data «{testo}» non esiste"]
+    if giorno > date.today():  # noqa: DTZ011
+        return None, formato, ["la data di nascita è nel futuro"]
+    return giorno, formato, [a for a in avvisi if "non esiste" not in a]
+
+
+def ricontrolla(dati: dict[str, Any], rup_id: int | None, data_scritta: str | None = None) -> dict[str, Any]:
+    """Controlli di una riga dell'anteprima corretta a mano (non scrive nulla): gli stessi della
+    lettura del documento (dati mancanti, codice fiscale, coerenza fra codice fiscale, nome,
+    cognome, data di nascita e forma) e quelli della conferma. `data_scritta`, se c'è, è la data
+    di nascita come l'ha scritta l'utente. Restituisce i dati normalizzati (data ISO), gli avvisi
+    e i `bloccanti` (i motivi per cui la conferma rifiuterebbe la riga)."""
+    nuovo = rup_id in (None, "", 0)
+    base = dict(dati or {})
+    avvisi: list[dict[str, str]] = []
+    bloccanti: list[str] = []
+    if data_scritta is not None:
+        giorno, formato, problemi = leggi_data_scritta(data_scritta)
+        base["data_nascita"] = giorno.isoformat() if giorno else None
+        if formato and not ri.formato_valido(base.get("data_nascita_formato")):
+            base["data_nascita_formato"] = formato
+        for p in problemi:
+            (bloccanti if giorno is None else []).append(p)
+            avvisi.append({"livello": ri.ERRORE if giorno is None else ri.ATTENZIONE, "testo": p})
+    d, motivi = valida(base, nuovo)
+    for m in motivi:
+        if m not in bloccanti:
+            bloccanti.append(m)
+            avvisi.append({"livello": ri.ERRORE, "testo": m})
+    # completezza dell'anagrafica per gli atti (come nella lettura del documento: da sistemare,
+    # ma la conferma la accetta)
+    for k, testo in (("luogo_nascita", "manca il luogo di nascita"), ("data_nascita", "manca la data di nascita"),
+                     ("codice_fiscale", "manca il codice fiscale"), ("unita_operativa", "manca l'unità operativa"),
+                     ("forma", "forma del testo da scegliere (maschile o femminile)")):  # fmt: skip
+        gia = k == "data_nascita" and any("data" in a["testo"] for a in avvisi)
+        if not d.get(k) and not gia:
+            if nuovo:
+                avvisi.append({"livello": ri.ERRORE, "testo": testo})
+            else:  # un campo vuoto non cancella il dato presente in AURA
+                avvisi.append({"livello": ri.INFORMAZIONE, "testo": f"{testo}: resta quello presente in AURA"})
+    cf = d.get("codice_fiscale")
+    if cf and not ri.problema_cf(cf):
+        c = ri.Candidato(indice=0, testo="", nome=d.get("nome"), cognome=d.get("cognome"), forma=d.get("forma"),
+                         codice_fiscale=cf,
+                         data_nascita=d.get("data_nascita") if isinstance(d.get("data_nascita"), date) else None)  # fmt: skip
+        ri._coerenza_cf(c)  # noqa: SLF001
+        avvisi.extend({"livello": a.livello, "testo": a.testo} for a in c.avvisi)
+        if d.get("nome") and d.get("cognome") and \
+                ri.codice_cognome(d["cognome"]) + ri.codice_nome(d["nome"]) != cf[:6]:
+            avvisi.append({"livello": ri.ATTENZIONE,
+                           "testo": "le lettere di nome e cognome non corrispondono al codice fiscale: verificare"})
+    testi = ri.testi_atto(d) if not bloccanti else None
+    out = {k: (v.isoformat() if isinstance(v, date) else v) for k, v in d.items()}
+    return {"dati": out, "avvisi": avvisi, "bloccanti": bloccanti, "testi": testi,
+            "errori": sum(1 for a in avvisi if a["livello"] == ri.ERRORE)}
+
+
 def _composto(titolo: str | None, nome: str | None) -> str | None:
     return " ".join(x for x in (titolo, nome) if x) or None
 

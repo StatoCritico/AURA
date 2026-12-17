@@ -22,7 +22,8 @@ lavoro.
   contratto con fonte per ogni evento (common/contratti/cronologia.py, progettazione/aura_cronologia.md).
 - `/rup`: anagrafica dei RUP (tabella `rup` dell'archivio + `rup_anagrafica` di AURA, codice fiscale e
   data di nascita cifrati e visibili solo con «Usa» sulla scheda RUP); `/rup/import/anteprima` e
-  `/rup/import/conferma`: importazione da Word in due tempi (progettazione/aura_rup.md).
+  `/rup/import/conferma`: importazione da Word in due tempi (progettazione/aura_rup.md);
+  `/rup/import/ricontrolla`: controlli delle righe corrette a mano nell'anteprima.
 
 Permessi: voce `contratti` della matrice dei gruppi (`mostra` per leggere, `usa` per modificare).
 """
@@ -1320,6 +1321,29 @@ class ConfermaImportRup(BaseModel):
     file: str = Field("", max_length=255)
     modalita: Literal["importazione", "aggiornamento"] = "importazione"
     righe: list[RigaImportRup] = Field(min_length=1, max_length=2000)
+
+
+class RigaRicontrollo(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    indice: int = Field(ge=1)
+    rup_id: int | None = None
+    dati: dict[str, Any]
+    data_scritta: str | None = Field(None, max_length=60)
+
+
+class RicontrollaImportRup(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    righe: list[RigaRicontrollo] = Field(min_length=1, max_length=2000)
+
+
+@bp.post("/rup/import/ricontrolla")
+@_rup_protetto("usa")
+async def ricontrolla_import_rup():
+    """Ricontrolla le righe dell'anteprima corrette a mano (data di nascita, codice fiscale,
+    nome, e-mail…): dati normalizzati, avvisi e motivi che bloccherebbero la conferma. Non scrive
+    nulla e non salva nulla; i dati non vanno nei log."""
+    dati = corpo(RicontrollaImportRup)
+    return {"righe": [{"indice": r.indice, **ra.ricontrolla(r.dati, r.rup_id, r.data_scritta)} for r in dati.righe]}
 
 
 @bp.post("/rup/import/conferma")

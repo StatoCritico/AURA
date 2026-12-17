@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../util/scelta_file.dart';
@@ -167,25 +169,47 @@ const _statiEmail = {
   'mancante': 'non trovata',
 };
 
-/// Una riga dell'anteprima con i valori correggibili.
+/// Una riga dell'anteprima con i valori correggibili. Ogni correzione si ricontrolla sul server
+/// (data di nascita, codice fiscale e sua coerenza con nome, cognome, data e forma; dati mancanti):
+/// avvisi, azione e testi dell'atto si aggiornano; i [bloccanti] impediscono l'importazione.
 class _Riga {
   _Riga(this.dati) {
-    final d = (dati['dati'] as Map?)?.cast<String, dynamic>() ?? const {};
-    for (final k in const ['titolo', 'nome', 'cognome', 'email', 'unita_operativa']) {
-      campi[k] = TextEditingController(text: '${d[k] ?? ''}');
-    }
-    forma = d['forma'] as String?;
+    _creaCampi();
     inclusa = dati['selezionata'] == true;
     for (final diff in (dati['differenze'] as List? ?? const []).cast<Map<String, dynamic>>()) {
       if (diff['proposta'] == true) scelti.add('${diff['campo']}');
     }
   }
 
+  static const campiTesto = ['titolo', 'nome', 'cognome', 'email', 'unita_operativa', 'luogo_nascita', 'codice_fiscale'];
+
+  void _creaCampi() {
+    final d = (dati['dati'] as Map?)?.cast<String, dynamic>() ?? const {};
+    for (final k in campiTesto) {
+      campi[k] ??= TextEditingController(text: '${d[k] ?? ''}');
+    }
+    dataNascita.text = d['data_nascita'] == null ? '' : formatData(d['data_nascita']);
+    forma = d['forma'] as String?;
+  }
+
   final Map<String, dynamic> dati;
   final campi = <String, TextEditingController>{};
+  final dataNascita = TextEditingController();
+  final focusUo = FocusNode();
   String? forma;
   bool inclusa = false;
   final scelti = <String>{};
+
+  /// Corretta a mano: resta visibile anche se cambia stato sotto un filtro.
+  bool toccata = false;
+
+  /// Correzioni non ancora ricontrollate.
+  bool daRicontrollare = false;
+  bool dataCambiata = false;
+  Timer? attesa;
+
+  /// Motivi per cui la conferma rifiuterebbe la riga (dall'ultimo ricontrollo).
+  List<String> bloccanti = const [];
 
   String get azione => '${dati['azione']}';
   bool get importabile => azione != 'non_riconosciuto' && azione != 'non_presente';
@@ -196,22 +220,83 @@ class _Riga {
   void accettaTutte() => scelti.addAll([for (final d in differenze) '${d['campo']}']);
   bool get esistente => dati['rup_id'] != null;
 
-  /// Corpo per la conferma: i dati letti con le correzioni dell'utente.
-  Map<String, dynamic> perConferma() {
-    final d = Map<String, dynamic>.of((dati['dati'] as Map).cast<String, dynamic>());
+  /// Un blocco non riconosciuto si può compilare a mano: diventa un RUP nuovo da sistemare.
+  void compilaAMano() {
+    dati['dati'] = <String, dynamic>{'email': null};
+    dati['azione'] = 'da_sistemare';
+    _creaCampi();
+    toccata = true;
+  }
+
+  Map<String, dynamic> _datiCorretti() {
+    final d = Map<String, dynamic>.of((dati['dati'] as Map? ?? const {}).cast<String, dynamic>());
     for (final e in campi.entries) {
       final t = e.value.text.trim();
       d[e.key] = t.isEmpty ? null : t;
     }
     d['forma'] = forma;
+    return d;
+  }
+
+  /// Corpo per il ricontrollo (la data come l'ha scritta l'utente, se l'ha cambiata).
+  Map<String, dynamic> perRicontrollo() => {
+    'indice': dati['indice'],
+    'rup_id': dati['rup_id'],
+    'dati': _datiCorretti(),
+    if (dataCambiata) 'data_scritta': dataNascita.text,
+  };
+
+  /// Esito del ricontrollo: dati normalizzati (data ISO, codice fiscale pulito), avvisi, azione.
+  void applica(Map<String, dynamic> esito) {
+    final normalizzati = (esito['dati'] as Map).cast<String, dynamic>();
+    final d = (dati['dati'] as Map? ?? <String, dynamic>{}).cast<String, dynamic>();
+    dati['dati'] = {...d, ...normalizzati};
+    dati['avvisi'] = esito['avvisi'];
+    if (esito['testi'] != null) dati['testi'] = esito['testi'];
+    bloccanti = ((esito['bloccanti'] as List?) ?? const []).cast<String>();
+    final errori = (esito['errori'] as int?) ?? 0;
+    final prima = azione;
+    dati['azione'] = errori > 0
+        ? 'da_sistemare'
+        : !esistente
+        ? 'nuovo'
+        : (scelti.isEmpty && differenze.isEmpty ? 'invariato' : 'aggiorna');
+    if (prima == 'da_sistemare' && errori == 0) inclusa = true; // sistemata: si propone di importarla
+    if (bloccanti.isNotEmpty) inclusa = false;
+    if (normalizzati['codice_fiscale'] != null && campi['codice_fiscale']!.text != normalizzati['codice_fiscale']) {
+      campi['codice_fiscale']!.text = '${normalizzati['codice_fiscale']}';
+    }
+    daRicontrollare = false;
+  }
+
+  /// Corpo per la conferma: i dati letti con le correzioni dell'utente.
+  Map<String, dynamic> perConferma() {
+    final d = _datiCorretti();
     return {'indice': dati['indice'], 'rup_id': dati['rup_id'], 'dati': d, 'campi': scelti.toList()};
   }
 
   void dispose() {
+    attesa?.cancel();
     for (final c in campi.values) {
       c.dispose();
     }
+    dataNascita.dispose();
+    focusUo.dispose();
   }
+}
+
+/// Articolo davanti all'unità operativa scelta dall'elenco delle strutture, se il documento non
+/// ne aveva uno: «l’» davanti a vocale, «il »/«la » per i nomi più comuni; altrimenti nessuno.
+String? articoloPerStruttura(String uo) {
+  final t = uo.trim();
+  if (t.isEmpty) return null;
+  if ('AEIOUaeiouÈÉèé'.contains(t[0])) return 'l’';
+  final prima = t.split(RegExp(r'[\s.]')).first.toLowerCase();
+  const femminili = {'direzione', 'struttura', 'segreteria', 'funzione', 'piattaforma', 'sezione', 'divisione'};
+  const maschili = {'servizio', 'settore', 'dipartimento', 'programma', 'presidio', 'distretto', 'staff'};
+  if (femminili.contains(prima)) return 'la ';
+  if (maschili.contains(prima)) return 'il ';
+  return null;
 }
 
 /// Finestra «Importa o aggiorna RUP»: scelta del file, modello dell'e-mail (ricordato per l'ente),
@@ -247,13 +332,77 @@ class _ImportaRupDialogState extends State<ImportaRupDialog> {
   List<_Riga> _righe = const [];
   String _filtro = '';
 
+  /// Descrizioni delle strutture attive (Amministrazione → Strutture), per l'unità operativa.
+  List<String> _strutture = const [];
+
   @override
   void initState() {
     super.initState();
     _caricaImpostazioni();
   }
 
+  Future<void> _caricaStrutture() async {
+    try {
+      final elenco = await _api.strutture();
+      if (!mounted) return;
+      setState(() {
+        _strutture = [
+          for (final x in elenco)
+            if (x['attiva'] != false && '${x['descrizione'] ?? ''}'.trim().isNotEmpty) '${x['descrizione']}'.trim(),
+        ];
+      });
+    } catch (_) {
+      // senza l'elenco l'unità operativa resta un campo di testo libero
+    }
+  }
+
+  /// Una correzione: il campo entra fra quelli da aggiornare (RUP esistente) e la riga si
+  /// ricontrolla dopo una breve pausa di scrittura.
+  void _corretto(_Riga r, String campo) {
+    setState(() {
+      r.toccata = true;
+      r.daRicontrollare = true;
+      if (campo == 'data_nascita') r.dataCambiata = true;
+      if (r.esistente) {
+        if (campo == 'nome' || campo == 'cognome') {
+          r.scelti.addAll(const ['nome', 'cognome', 'nome_rup']);
+        } else {
+          r.scelti.add(campo);
+        }
+      }
+    });
+    r.attesa?.cancel();
+    r.attesa = Timer(const Duration(milliseconds: 700), () => _ricontrolla([r]));
+  }
+
+  Future<void> _ricontrolla(List<_Riga> righe) async {
+    if (righe.isEmpty) return;
+    for (final r in righe) {
+      r.attesa?.cancel();
+    }
+    try {
+      final esiti = await _api.ricontrollaImportRup([for (final r in righe) r.perRicontrollo()]);
+      if (!mounted) return;
+      final perIndice = {for (final e in esiti) '${e['indice']}': e};
+      setState(() {
+        for (final r in righe) {
+          final e = perIndice['${r.dati['indice']}'];
+          if (e != null) r.applica(e);
+        }
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        for (final r in righe) {
+          r.daRicontrollare = false; // si riprova alla prossima correzione o all'importazione
+        }
+      });
+      mostraErrore(context, e);
+    }
+  }
+
   Future<void> _caricaImpostazioni() async {
+    unawaited(_caricaStrutture());
     try {
       final i = await _api.impostazioniImportRup();
       if (!mounted) return;
@@ -327,6 +476,32 @@ class _ImportaRupDialogState extends State<ImportaRupDialog> {
   }
 
   Future<void> _importa() async {
+    // prima di scrivere: le correzioni ancora da ricontrollare, poi i motivi che bloccano
+    await _ricontrolla([
+      for (final r in _righe)
+        if (r.daRicontrollare) r,
+    ]);
+    if (!mounted) return;
+    final bloccate = [
+      for (final r in _righe)
+        if (r.inclusa && r.importabile && r.bloccanti.isNotEmpty) r,
+    ];
+    if (bloccate.isNotEmpty) {
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Ci sono righe da correggere'),
+          content: SingleChildScrollView(
+            child: Text([
+              for (final r in bloccate)
+                '${r.dati['origine'] ?? 'Blocco ${r.dati['indice']}'} – ${r.dati['nome_completo'] ?? ''}: ${r.bloccanti.join('; ')}',
+            ].join('\n')),
+          ),
+          actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Chiudi'))],
+        ),
+      );
+      return;
+    }
     if (_aggiornamento) {
       for (final r in _righe) {
         r.accettaTutte(); // in Aggiornamento il file sovrascrive tutti i campi (non nome e cognome)
@@ -474,7 +649,10 @@ class _ImportaRupDialogState extends State<ImportaRupDialog> {
 
   Widget _riepilogo(ThemeData tema) {
     final a = _anteprima!;
-    final conteggi = (a['conteggi'] as Map? ?? const {}).cast<String, dynamic>();
+    final conteggi = <String, int>{};
+    for (final r in _righe) {
+      conteggi[r.azione] = (conteggi[r.azione] ?? 0) + 1; // aggiornati dalle correzioni
+    }
     final ad = (a['ad'] as Map? ?? const {}).cast<String, dynamic>();
     final lettura = (a['lettura'] as Map? ?? const {}).cast<String, dynamic>();
     final colonne = (lettura['colonne'] as List? ?? const []).cast<Map<String, dynamic>>();
@@ -611,6 +789,87 @@ class _ImportaRupDialogState extends State<ImportaRupDialog> {
     ],
   );
 
+  /// Unità operativa: si scrive o si sceglie dall'elenco delle strutture dell'ente; se manca o
+  /// non è fra le strutture, l'elenco si apre al clic (o scrivendo) già filtrato.
+  Widget _campoUnita(_Riga r, bool scrivibile, void Function(String) cambiato) {
+    final controller = r.campi['unita_operativa']!;
+    final testo = controller.text.trim();
+    final conosciuta = _strutture.any((x) => x.toLowerCase() == testo.toLowerCase());
+    final aiuto = _strutture.isEmpty
+        ? null
+        : testo.isEmpty
+        ? 'scegli dall\'elenco delle strutture'
+        : (conosciuta ? null : 'non è fra le strutture: sceglila dall\'elenco o lasciala così');
+    return SizedBox(
+      width: 360,
+      child: RawAutocomplete<String>(
+        textEditingController: controller,
+        focusNode: r.focusUo,
+        optionsBuilder: (v) {
+          if (!scrivibile || _strutture.isEmpty) return const [];
+          final q = v.text.trim().toLowerCase();
+          final trovate = [
+            for (final x in _strutture)
+              if (q.isEmpty || x.toLowerCase().contains(q)) x,
+          ];
+          // testo che non corrisponde a nessuna struttura: si propongono tutte
+          return trovate.isEmpty ? _strutture : trovate;
+        },
+        onSelected: (scelta) {
+          final d = (r.dati['dati'] as Map?)?.cast<String, dynamic>();
+          if (d != null && (d['articolo_uo'] == null || '${d['articolo_uo']}'.isEmpty)) {
+            d['articolo_uo'] = articoloPerStruttura(scelta);
+          }
+          cambiato('unita_operativa');
+        },
+        fieldViewBuilder: (context, c, focus, invia) => TextField(
+          controller: c,
+          focusNode: focus,
+          readOnly: !scrivibile,
+          decoration: InputDecoration(
+            labelText: 'Unità operativa',
+            isDense: true,
+            helperText: aiuto,
+            helperMaxLines: 2,
+            helperStyle: aiuto == null ? null : TextStyle(color: Colors.orange.shade800),
+            suffixIcon: _strutture.isEmpty || !scrivibile
+                ? null
+                : IconButton(
+                    tooltip: 'Elenco delle strutture',
+                    icon: const Icon(Icons.arrow_drop_down),
+                    onPressed: () {
+                      focus.requestFocus();
+                      // riapre l'elenco anche con il testo già scritto
+                      final t = c.text;
+                      c.value = TextEditingValue(text: '$t ', selection: TextSelection.collapsed(offset: t.length + 1));
+                      c.value = TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
+                    },
+                  ),
+          ),
+          onChanged: (_) => cambiato('unita_operativa'),
+          onSubmitted: (_) => invia(),
+        ),
+        optionsViewBuilder: (context, scegli, opzioni) => Align(
+          alignment: Alignment.topLeft,
+          child: Material(
+            elevation: 4,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 280, maxWidth: 480),
+              child: ListView(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                children: [
+                  for (final o in opzioni)
+                    ListTile(dense: true, title: Text(o), onTap: () => scegli(o)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _scheda(ThemeData tema, _Riga r) {
     final d = r.dati;
     final dati = (d['dati'] as Map?)?.cast<String, dynamic>();
@@ -619,23 +878,27 @@ class _ImportaRupDialogState extends State<ImportaRupDialog> {
     final testi = (d['testi'] as Map?)?.cast<String, dynamic>();
     final colore = _coloreAzione(tema, r.azione);
     final modificabile = !_aggiornamento;
-    void cambiato(String campo) {
-      if (!r.esistente) return;
-      setState(() {
-        if (campo == 'nome' || campo == 'cognome') {
-          r.scelti.addAll(const ['nome', 'cognome', 'nome_rup']);
-        } else {
-          r.scelti.add(campo);
-        }
-      });
+    // in Aggiornamento nome e cognome sono la chiave e non cambiano; il resto si corregge
+    bool scrivibile(String k) => modificabile || (k != 'nome' && k != 'cognome');
+    void cambiato(String campo) => _corretto(r, campo);
+    String? erroreDi(List<String> parole) {
+      final m = r.bloccanti.where((b) => parole.any((p) => b.contains(p))).toList();
+      return m.isEmpty ? null : m.join('; ');
     }
 
-    Widget campo(String k, String etichetta, double larghezza) => SizedBox(
+    Widget campo(String k, String etichetta, double larghezza, {String? errore, String? aiuto}) => SizedBox(
       width: larghezza,
       child: TextField(
         controller: r.campi[k],
-        readOnly: !modificabile,
-        decoration: InputDecoration(labelText: etichetta, isDense: true),
+        readOnly: !scrivibile(k),
+        decoration: InputDecoration(
+          labelText: etichetta,
+          isDense: true,
+          errorText: errore,
+          errorMaxLines: 2,
+          helperText: aiuto,
+          helperMaxLines: 2,
+        ),
         onChanged: (_) => cambiato(k),
       ),
     );
@@ -727,19 +990,41 @@ class _ImportaRupDialogState extends State<ImportaRupDialog> {
                       onChanged: (_) => cambiato('email'),
                     ),
                   ),
-                  campo('unita_operativa', 'Unità operativa', 360),
+                  _campoUnita(r, scrivibile('unita_operativa'), cambiato),
+                  campo('luogo_nascita', 'Luogo di nascita', 180),
+                  SizedBox(
+                    width: 170,
+                    child: TextField(
+                      controller: r.dataNascita,
+                      readOnly: !scrivibile('data_nascita'),
+                      decoration: InputDecoration(
+                        labelText: 'Data di nascita',
+                        hintText: 'gg/mm/aaaa',
+                        isDense: true,
+                        errorText: erroreDi(const ['data']),
+                        errorMaxLines: 3,
+                      ),
+                      onChanged: (_) => cambiato('data_nascita'),
+                    ),
+                  ),
+                  campo('codice_fiscale', 'Codice fiscale', 220, errore: erroreDi(const ['codice fiscale'])),
+                  if (r.daRicontrollare)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 6),
+                      child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                    ),
                 ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                [
-                  if (dati['luogo_nascita'] != null) 'Luogo di nascita: ${dati['luogo_nascita']}',
-                  if (dati['data_nascita'] != null) 'data: ${formatData(dati['data_nascita'])}',
-                  if (dati['codice_fiscale'] != null) 'codice fiscale: ${dati['codice_fiscale']}',
-                ].join(' · '),
-                style: tema.textTheme.bodySmall,
-              ),
             ],
+            if (dati == null && r.azione == 'non_riconosciuto' && modificabile)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => setState(r.compilaAMano),
+                  icon: const Icon(Icons.edit_note),
+                  label: const Text('Compila a mano come nuovo RUP'),
+                ),
+              ),
             if (diff.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
@@ -811,7 +1096,7 @@ class _ImportaRupDialogState extends State<ImportaRupDialog> {
     final tema = Theme.of(context);
     final visibili = [
       for (final r in _righe)
-        if (_filtro.isEmpty || r.azione == _filtro) r,
+        if (_filtro.isEmpty || r.azione == _filtro || r.toccata) r,
     ];
     final selezionate = _righe.where((r) => r.inclusa && r.importabile).length;
     return Dialog(

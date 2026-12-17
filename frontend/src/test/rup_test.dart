@@ -96,6 +96,16 @@ void main() {
         return json(jsonDecode(r.body) as Object);
       }
       if (percorso.endsWith('/rup/import/anteprima')) return json(anteprima);
+      if (percorso.endsWith('/rup/import/ricontrolla')) {
+        final corpo = jsonDecode(r.body) as Map<String, dynamic>;
+        inviati['ricontrolla'] = corpo;
+        return json({
+          'righe': [
+            for (final x in (corpo['righe'] as List).cast<Map<String, dynamic>>())
+              {'indice': x['indice'], 'dati': x['dati'], 'avvisi': <Object>[], 'bloccanti': <Object>[], 'errori': 0},
+          ],
+        });
+      }
       if (percorso.endsWith('/rup/import/conferma')) {
         inviati['conferma'] = jsonDecode(r.body);
         return json({'nuovi': 1, 'aggiornati': 1, 'invariati': 0, 'righe': []});
@@ -243,5 +253,131 @@ void main() {
     await tester.tap(find.byTooltip('Chiudi la guida'));
     await tester.pumpAndSettle();
     expect(find.text('Come preparare il file dei RUP'), findsNothing);
+  });
+
+  testWidgets('correzioni al volo: data, codice fiscale, unità operativa dalle strutture, compila a mano', (tester) async {
+    tester.view.physicalSize = const Size(2400, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final inviati = <String, Object?>{};
+    final ricontrolli = <Map<String, dynamic>>[];
+    final anteprima = {
+      'file': 'Elenco RUP.docx',
+      'ad': {'consultato': false, 'messaggio': ''},
+      'righe': [
+        {
+          'indice': 1, 'azione': 'da_sistemare', 'testo': 'La sottoscritta Anna Verdi, nata a Cesena il 3l/02/1980 …',
+          'selezionata': false, 'nome_completo': 'Anna Verdi', 'rup_id': null, 'differenze': [],
+          'avvisi': [
+            {'livello': 'errore', 'testo': 'data di nascita non riconosciuta in «Cesena il 3l/02/1980»'},
+            {'livello': 'errore', 'testo': 'codice fiscale non valido: il codice fiscale ha 15 caratteri invece di 16'},
+          ],
+          'dati': {'nome': 'Anna', 'cognome': 'Verdi', 'forma': 'femminile', 'email': 'anna.verdi@esempio.it',
+            'luogo_nascita': 'Cesena', 'data_nascita': null, 'codice_fiscale': 'VRDNNA80B43C57', 'unita_operativa': null},
+          'email': {'proposta': 'anna.verdi@esempio.it', 'provenienza': 'modello', 'stato': 'solo_modello'},
+        },
+        {
+          'indice': 2, 'azione': 'non_riconosciuto', 'testo': 'Il sottoscritto, vedi allegato', 'selezionata': false,
+          'avvisi': <Object>[], 'differenze': <Object>[], 'rup_id': null,
+        },
+      ],
+    };
+    final client = MockClient((r) async {
+      final percorso = r.url.path;
+      if (percorso.endsWith('/ente/strutture')) {
+        return json([
+          {'id': 1, 'codice': 'UOR', 'descrizione': 'U.O. Attività Tecniche di Rimini', 'attiva': true},
+          {'id': 2, 'codice': 'UOC', 'descrizione': 'U.O. Attività Tecniche di Cesena', 'attiva': true},
+          {'id': 3, 'codice': 'OLD', 'descrizione': 'U.O. Soppressa', 'attiva': false},
+        ]);
+      }
+      if (percorso.endsWith('/rup/import/impostazioni') && r.method == 'GET') {
+        return json({'modello': '', 'ad_configurato': false});
+      }
+      if (percorso.endsWith('/rup/import/impostazioni')) return json(jsonDecode(r.body) as Object);
+      if (percorso.endsWith('/rup/import/anteprima')) return json(anteprima);
+      if (percorso.endsWith('/rup/import/ricontrolla')) {
+        final corpo = jsonDecode(r.body) as Map<String, dynamic>;
+        final righe = <Map<String, dynamic>>[];
+        for (final x in (corpo['righe'] as List).cast<Map<String, dynamic>>()) {
+          ricontrolli.add(x);
+          final d = Map<String, dynamic>.of(x['dati'] as Map<String, dynamic>);
+          final bloccanti = <String>[];
+          final data = x['data_scritta'] as String?;
+          if (data == '31/02/1980') {
+            bloccanti.add('la data «31/02/1980» non esiste');
+          } else if (data == '13/02/1980') {
+            d['data_nascita'] = '1980-02-13';
+          }
+          final cf = '${d['codice_fiscale'] ?? ''}'.toUpperCase();
+          if (cf.length != 16) bloccanti.add('il codice fiscale ha ${cf.length} caratteri invece di 16');
+          d['codice_fiscale'] = cf;
+          final avvisi = [for (final b in bloccanti) {'livello': 'errore', 'testo': b}];
+          if (d['unita_operativa'] == null) avvisi.add({'livello': 'errore', 'testo': "manca l'unità operativa"});
+          righe.add({'indice': x['indice'], 'dati': d, 'avvisi': avvisi, 'bloccanti': bloccanti, 'errori': avvisi.length});
+        }
+        return json({'righe': righe});
+      }
+      if (percorso.endsWith('/rup/import/conferma')) {
+        inviati['conferma'] = jsonDecode(r.body);
+        return json({'nuovi': 1, 'aggiornati': 0, 'invariati': 0, 'righe': []});
+      }
+      return json({});
+    });
+    final api = ContrattiApi(ApiClient('', client: client));
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: ImportaRupDialog(api: api, file: FileScelto('Elenco RUP.docx', Uint8List.fromList([1])))),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mostra l\'anteprima'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Da sistemare (1)'));
+    await tester.pumpAndSettle();
+    // campi correggibili: luogo, data, codice fiscale
+    final data = find.widgetWithText(TextField, 'Data di nascita');
+    final cf = find.widgetWithText(TextField, 'Codice fiscale');
+    expect(find.widgetWithText(TextField, 'Luogo di nascita'), findsOneWidget);
+    expect(find.text('VRDNNA80B43C57'), findsOneWidget);
+    // data impossibile: errore sotto il campo e importazione bloccata
+    await tester.enterText(data, '31/02/1980');
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pumpAndSettle();
+    expect(ricontrolli.last['data_scritta'], '31/02/1980');
+    expect(find.text('la data «31/02/1980» non esiste'), findsWidgets);
+    // la riga sistemata resta visibile anche se cambia stato sotto il filtro
+    await tester.enterText(data, '13/02/1980');
+    await tester.enterText(cf, 'vrdnna80b53c573x');
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pumpAndSettle();
+    expect(find.text('VRDNNA80B53C573X'), findsOneWidget); // codice fiscale normalizzato dal server
+    // unità operativa mancante: elenco delle strutture attive (non quella soppressa)
+    expect(find.text('scegli dall\'elenco delle strutture'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextField, 'Unità operativa'));
+    await tester.pumpAndSettle();
+    expect(find.text('U.O. Attività Tecniche di Rimini'), findsOneWidget);
+    expect(find.text('U.O. Soppressa'), findsNothing);
+    await tester.enterText(find.widgetWithText(TextField, 'Unità operativa'), 'cesena');
+    await tester.pumpAndSettle();
+    expect(find.text('U.O. Attività Tecniche di Rimini'), findsNothing);
+    await tester.tap(find.text('U.O. Attività Tecniche di Cesena'));
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pumpAndSettle();
+    expect(find.text('Righe selezionate: 1'), findsOneWidget); // sistemata: proposta per l'importazione
+    // blocco non riconosciuto: si può compilare a mano
+    await tester.tap(find.text('Tutti (2)'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Compila a mano come nuovo RUP'));
+    await tester.tap(find.text('Compila a mano come nuovo RUP'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'Nome'), findsNWidgets(2));
+    await tester.tap(find.text('Importa le righe selezionate'));
+    await tester.pumpAndSettle();
+    final righe = ((inviati['conferma'] as Map)['righe'] as List).cast<Map<String, dynamic>>();
+    expect(righe.single['indice'], 1);
+    final d = righe.single['dati'] as Map;
+    expect(d['data_nascita'], '1980-02-13');
+    expect(d['codice_fiscale'], 'VRDNNA80B53C573X');
+    expect(d['unita_operativa'], 'U.O. Attività Tecniche di Cesena');
+    expect(d['articolo_uo'], 'l’');
   });
 }

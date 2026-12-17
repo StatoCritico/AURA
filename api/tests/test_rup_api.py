@@ -417,6 +417,32 @@ class RupApi(_Base):
         self.assertEqual(self._get(c, "/contratti/1/dati-atto")["rup"]["email"], "p.bianco@esempio.it")
 
 
+    def test_10_ricontrolla_righe_corrette(self):
+        """Correzioni al volo nell'anteprima: data scritta a mano, codice fiscale, coerenza; nulla si scrive."""
+        c = self._client()
+        prima = self._sql("SELECT COUNT(*) FROM rup")[0][0]
+        dati = {"nome": "Roberta", "cognome": "Vandi", "forma": "femminile", "luogo_nascita": "Rimini",
+                "codice_fiscale": "vndrrt79e64h294y", "unita_operativa": "U.O. Prova", "email": "r.vandi@esempio.it"}  # fmt: skip
+        r = self._invia(c, "post", "/rup/import/ricontrolla", {"righe": [
+            {"indice": 1, "rup_id": None, "dati": dati, "data_scritta": "24/05/1979"},
+            {"indice": 2, "rup_id": None, "dati": {**dati, "codice_fiscale": "VNDRRT79E64H29"}, "data_scritta": "31/02/1979"},
+            {"indice": 3, "rup_id": None, "dati": dati, "data_scritta": "25 maggio 1979"},
+        ]}, 200)["righe"]  # fmt: skip
+        self.assertEqual(r[0]["bloccanti"], [])
+        self.assertEqual(r[0]["errori"], 0)
+        self.assertEqual(r[0]["dati"]["data_nascita"], "1979-05-24")
+        self.assertEqual(r[0]["dati"]["codice_fiscale"], "VNDRRT79E64H294Y")
+        self.assertIn("La sottoscritta Roberta Vandi", r[0]["testi"]["dichiarazione"])
+        self.assertTrue(any("non esiste" in b for b in r[1]["bloccanti"]), r[1])
+        self.assertTrue(any("14 caratteri" in b for b in r[1]["bloccanti"]), r[1])
+        self.assertTrue(any("non corrisponde" in a["testo"] for a in r[2]["avvisi"]), r[2])
+        self.assertEqual(r[2]["bloccanti"], [])
+        self.assertEqual(self._sql("SELECT COUNT(*) FROM rup")[0][0], prima)
+        # «Mostra» non basta
+        lettore = self._client_di("lettore")
+        risposta = lettore.post(P + "/rup/import/ricontrolla", base_url=ENTE, json={"righe": [{"indice": 1, "dati": dati}]})
+        self.assertEqual(risposta.status_code, 403)
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.WARNING)
     unittest.main()

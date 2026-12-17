@@ -88,6 +88,16 @@ class ContrattiApi {
       await api.post('$base/rup/import/conferma', {'file': file, 'righe': righe, 'modalita': modalita})
           as Map<String, dynamic>;
 
+  /// Ricontrolla le righe dell'anteprima corrette a mano (non scrive nulla):
+  /// [{indice, rup_id, dati, data_scritta}] -> {righe: [{indice, dati, avvisi, bloccanti, errori, testi}]}
+  Future<List<Map<String, dynamic>>> ricontrollaImportRup(List<Map<String, dynamic>> righe) async =>
+      (((await api.post('$base/rup/import/ricontrolla', {'righe': righe})) as Map)['righe'] as List)
+          .cast<Map<String, dynamic>>();
+
+  /// Strutture dell'ente (Amministrazione → Strutture), per scegliere l'unità operativa.
+  Future<List<Map<String, dynamic>>> strutture() async =>
+      ((await api.get('/api/v1/ente/strutture')) as List).cast<Map<String, dynamic>>();
+
   // --- Contratti ---
 
   /// Filtri: anno, classificazione_id, categoria (lettere, anche "I|E"), operatore_id, macro,

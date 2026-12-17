@@ -110,6 +110,8 @@ def _ruoli_validi(v: list[str] | None) -> list[str] | None:
 class GruppoNuovoIn(BaseModel):
     nome: str = Field(min_length=1, max_length=100)
     ruoli: list[str] = Field(default_factory=list)
+    # «Duplica»: il nuovo gruppo copia permessi delle voci e ruoli interni di questo gruppo
+    copia_da: str | None = Field(None, max_length=36)
 
     @field_validator("ruoli")
     @classmethod
@@ -167,9 +169,12 @@ async def _riallinea_utenti(sessione, g: Gruppo) -> int:
 @bp.post("/gruppi")
 @amministratore_ente
 async def crea_gruppo():
-    """Nuovo gruppo (una colonna in più), prima di Visitatori; tutte le voci a `mostra`."""
+    """Nuovo gruppo (una colonna in più), prima di Visitatori, con i permessi iniziali; con
+    `copia_da` («Duplica») copia permessi delle voci e ruoli interni di quel gruppo (di Admin si
+    copiano le voci a «Usa» ma non i ruoli, che sono di Admin soltanto)."""
     dati = corpo(GruppoNuovoIn)
     sessione = db()
+    modello = await _gruppo_dell_ente(sessione, dati.copia_da) if dati.copia_da else None
     gruppi = await _gruppi_ordinati(sessione)
     nome = dati.nome.strip()
     codice = re.sub(r"[^A-Z0-9]+", "_", nome.upper()).strip("_")[:50] or "GRUPPO"
@@ -180,12 +185,22 @@ async def crea_gruppo():
     for g in gruppi:
         if g.codice == G.VISITATORI and g.ordine <= ordine:
             g.ordine = ordine + 1
-    g = Gruppo(ente_id=ente().id, codice=codice, nome=nome, ordine=ordine, ruoli=dati.ruoli, predefinito=False)
+    ruoli = dati.ruoli
+    copiati: dict[str, str] = {}
+    if modello is not None:
+        if not ruoli and modello.codice not in G.BLOCCATI:
+            ruoli = list(modello.ruoli or [])
+        fisso = G.permesso_bloccato(modello.codice)
+        righe = (await sessione.scalars(select(GruppoVoce).where(GruppoVoce.gruppo_id == modello.id))).all()
+        copiati = {v: fisso for v in G.FOGLIE} if fisso else {r.voce: r.permesso for r in righe}
+    g = Gruppo(ente_id=ente().id, codice=codice, nome=nome, ordine=ordine, ruoli=ruoli, predefinito=False)
     sessione.add(g)
     await sessione.flush()
-    sessione.add_all([GruppoVoce(gruppo_id=g.id, voce=v, permesso=G.permesso_iniziale(g.codice, v)) for v in G.FOGLIE])
+    sessione.add_all([GruppoVoce(gruppo_id=g.id, voce=v, permesso=copiati.get(v) or G.permesso_iniziale(g.codice, v))
+                      for v in G.FOGLIE])  # fmt: skip
     await sessione.flush()
-    audit(sessione, utente(), "gruppo", g.id, "CREATO", {"nome": nome, "ruoli": dati.ruoli})
+    audit(sessione, utente(), "gruppo", g.id, "CREATO",
+          {"nome": nome, "ruoli": ruoli, "copia_da": modello.nome if modello else None})  # fmt: skip
     risposta = await _gruppo_out(sessione, g, 0)
     await sessione.commit()
     return risposta, HTTPStatus.CREATED

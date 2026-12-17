@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../stato/configurazione_voci.dart';
 import '../../stato/voci_menu.dart';
@@ -43,6 +44,12 @@ Widget _segnoNonConfigurata(String chiave) => Padding(
 /// elimina dicendo dove spostarli (proposto Visitatori). Ogni gruppo ha anche i ruoli interni di
 /// atti-pa che ne derivano (redattore, controllore...), modificabili tranne che per Admin e
 /// Visitatori.
+///
+/// Pulsanti generali «Usa», «Mostra», «Inattivo» (18/12/2026): il cursore diventa una croce e il
+/// valore si applica con un clic su una cella o trascinando un rettangolo che comprende più voci
+/// (righe) e più gruppi (colonne); un secondo clic sul pulsante o Esc tornano al menu a tendina.
+/// Nel menu ⋮ del gruppo anche «Duplica…» (nuovo gruppo con gli stessi permessi e ruoli) e
+/// «Svuota…» (tutte le voci a «Inattivo», con conferma).
 class GruppiPage extends StatefulWidget {
   const GruppiPage({super.key});
 
@@ -54,6 +61,16 @@ class _GruppiPageState extends State<GruppiPage> {
   late Future<Map<String, dynamic>> _dati;
   final Set<String> _inInvio = {}; // "gruppo:voce" in salvataggio
   final Set<String> _aperte = {}; // voci principali espanse
+
+  /// Valore dei pulsanti generali attivo (usa, mostra, inattivo) o null: menu a tendina.
+  String? _pennello;
+
+  /// Selezione trascinata: cella di partenza e cella sotto il puntatore (riga, colonna).
+  (int, int)? _inizio, _corrente;
+
+  /// Righe visibili nell'ordine della tabella: (voce, sue schede se è una principale).
+  List<(VocePermessi, List<VocePermessi>)> _righeVisibili = const [];
+  List<Map<String, dynamic>> _gruppiVisibili = const [];
 
   static const _larghezzaVoce = 260.0;
   static const _larghezzaGruppo = 140.0;
@@ -123,6 +140,89 @@ class _GruppiPageState extends State<GruppiPage> {
     }
   }
 
+  bool _nelRettangolo(int r, int c) {
+    final a = _inizio, b = _corrente;
+    if (a == null || b == null) return false;
+    return r >= (a.$1 < b.$1 ? a.$1 : b.$1) &&
+        r <= (a.$1 > b.$1 ? a.$1 : b.$1) &&
+        c >= (a.$2 < b.$2 ? a.$2 : b.$2) &&
+        c <= (a.$2 > b.$2 ? a.$2 : b.$2);
+  }
+
+  /// Fine del clic o del trascinamento: il valore del pulsante generale va a tutte le celle del
+  /// rettangolo (una richiesta per gruppo; i gruppi fissi restano come sono).
+  Future<void> _applicaSelezione() async {
+    final valore = _pennello, a = _inizio, b = _corrente;
+    setState(() => _inizio = _corrente = null);
+    if (valore == null || a == null || b == null) return;
+    final righe = [
+      for (var r = 0; r < _righeVisibili.length; r++)
+        if (r >= (a.$1 < b.$1 ? a.$1 : b.$1) && r <= (a.$1 > b.$1 ? a.$1 : b.$1)) _righeVisibili[r],
+    ];
+    final gruppi = [
+      for (var c = 0; c < _gruppiVisibili.length; c++)
+        if (c >= (a.$2 < b.$2 ? a.$2 : b.$2) && c <= (a.$2 > b.$2 ? a.$2 : b.$2) && _gruppiVisibili[c]['bloccato'] != true)
+          _gruppiVisibili[c],
+    ];
+    await Future.wait([for (final g in gruppi) _impostaMolte(g, righe, valore)]);
+  }
+
+  Future<void> _impostaMolte(Map<String, dynamic> g, List<(VocePermessi, List<VocePermessi>)> righe, String valore) async {
+    final voci = g['voci'] as Map;
+    final toccate = <String>{
+      for (final (v, schede) in righe) ...(schede.isEmpty ? [v.chiave] : [for (final s in schede) s.chiave]),
+    };
+    if (toccate.every((k) => voci[k] == valore)) return;
+    final prima = {for (final k in toccate) k: voci[k]};
+    final chiavi = [for (final (v, _) in righe) '${g['id']}:${v.chiave}'];
+    setState(() {
+      for (final k in toccate) {
+        voci[k] = valore;
+      }
+      _inInvio.addAll(chiavi);
+    });
+    try {
+      final r = await apiDi(context).put('/api/v1/amministrazione/gruppi/${g['id']}', {
+        'voci': {for (final (v, _) in righe) v.chiave: valore},
+      });
+      if (mounted && r is Map && r['voci'] is Map) setState(() => voci.addAll(r['voci'] as Map));
+    } catch (e) {
+      if (mounted) {
+        setState(() => voci.addAll(prima));
+        mostraErrore(context, e);
+      }
+    } finally {
+      if (mounted) setState(() => _inInvio.removeAll(chiavi));
+    }
+  }
+
+  void _scegliPennello(String valore) => setState(() {
+        _pennello = _pennello == valore ? null : valore;
+        _inizio = _corrente = null;
+      });
+
+  /// Svuota: tutte le voci del gruppo a «Inattivo», dopo la conferma.
+  Future<void> _svuota(Map<String, dynamic> g, List<VocePermessi> principali) async {
+    if (!await conferma(
+      context,
+      'Svuotare il gruppo ${g['nome']}?',
+      'Tutte le voci del menu e tutte le schede passano a «Inattivo»: gli utenti del gruppo '
+          '(${g['utenti']}) non vedranno più nessuna funzione dal prossimo accesso. Nome, utenti e ruoli interni '
+          'restano. Poi si riattivano le voci che servono.',
+    )) {
+      return;
+    }
+    if (!mounted) return;
+    try {
+      final r = await apiDi(context).put('/api/v1/amministrazione/gruppi/${g['id']}', {
+        'voci': {for (final p in principali) p.chiave: 'inattivo'},
+      });
+      if (mounted && r is Map && r['voci'] is Map) setState(() => (g['voci'] as Map).addAll(r['voci'] as Map));
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    }
+  }
+
   Future<void> _ruoli(Map<String, dynamic> g, List<String> tutti) async {
     final scelti = <String>{...List<String>.from(g['ruoli'] as List)};
     final ok = await showDialog<bool>(
@@ -165,12 +265,12 @@ class _GruppiPageState extends State<GruppiPage> {
     }
   }
 
-  Future<void> _nome({Map<String, dynamic>? g}) async {
-    final nome = TextEditingController(text: g?['nome'] as String? ?? '');
+  Future<void> _nome({Map<String, dynamic>? g, Map<String, dynamic>? copia}) async {
+    final nome = TextEditingController(text: copia != null ? 'Copia di ${copia['nome']}' : g?['nome'] as String? ?? '');
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(g == null ? 'Nuovo gruppo' : 'Rinomina ${g['nome']}'),
+        title: Text(copia != null ? 'Duplica ${copia['nome']}' : g == null ? 'Nuovo gruppo' : 'Rinomina ${g['nome']}'),
         content: SizedBox(
           width: 380,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -180,7 +280,13 @@ class _GruppiPageState extends State<GruppiPage> {
               decoration: const InputDecoration(labelText: 'Nome del gruppo'),
               onSubmitted: (_) => Navigator.pop(c, true),
             ),
-            if (g == null)
+            if (copia != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text('Il nuovo gruppo nasce con gli stessi permessi delle voci e gli stessi ruoli interni di '
+                    '${copia['nome']}, senza utenti.'),
+              )
+            else if (g == null)
               const Padding(
                 padding: EdgeInsets.only(top: 12),
                 child: Text('Il gruppo nasce con Strumenti a «Usa», Archivi e Amministrazione a «Inattivo», '
@@ -195,11 +301,14 @@ class _GruppiPageState extends State<GruppiPage> {
       ),
     );
     final testo = nome.text.trim();
-    nome.dispose();
+    // niente dispose qui: il campo resta in uso finché la finestra non ha finito di chiudersi
     if (ok != true || testo.isEmpty || !mounted) return;
     try {
       if (g == null) {
-        await apiDi(context).post('/api/v1/amministrazione/gruppi', {'nome': testo});
+        await apiDi(context).post('/api/v1/amministrazione/gruppi', {
+          'nome': testo,
+          if (copia != null) 'copia_da': copia['id'],
+        });
       } else {
         await apiDi(context).put('/api/v1/amministrazione/gruppi/${g['id']}', {'nome': testo});
       }
@@ -269,7 +378,7 @@ class _GruppiPageState extends State<GruppiPage> {
 
   /// Controllo compatto della cella: icona e nome del permesso; un clic apre il menu a tendina
   /// con i tre valori.
-  Widget _cella(Map<String, dynamic> g, VocePermessi voce, List<VocePermessi> schede) {
+  Widget _cella(Map<String, dynamic> g, VocePermessi voce, List<VocePermessi> schede, int riga, int colonna) {
     final permesso = _permesso(g, voce, schede);
     final (icona, testo, colore, _) = permessiGruppi[permesso] ?? _misto;
     final bloccato = g['bloccato'] == true;
@@ -279,9 +388,16 @@ class _GruppiPageState extends State<GruppiPage> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         // fondo appena tinto: il testo resta sopra 4,5:1 anche sulle righe principali (8/12/2026)
-        color: colore.withValues(alpha: bloccato ? 0.03 : 0.06),
+        color: _nelRettangolo(riga, colonna) && !bloccato
+            ? (permessiGruppi[_pennello]?.$3 ?? colore).withValues(alpha: 0.22)
+            : colore.withValues(alpha: bloccato ? 0.03 : 0.06),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colore.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: _nelRettangolo(riga, colonna) && !bloccato
+              ? (permessiGruppi[_pennello]?.$3 ?? colore)
+              : colore.withValues(alpha: 0.5),
+          width: _nelRettangolo(riga, colonna) && !bloccato ? 2 : 1,
+        ),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icona, size: 16, color: colore),
@@ -291,12 +407,32 @@ class _GruppiPageState extends State<GruppiPage> {
           Icon(Icons.lock_outline, size: 12, color: colore)
         else if (inInvio)
           const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.5))
-        else
+        else if (_pennello == null)
           Icon(Icons.arrow_drop_down, size: 16, color: colore),
       ]),
     );
     final compatto = FittedBox(fit: BoxFit.scaleDown, child: aspetto);
     final descrizione = '${g['nome']}, ${voce.etichetta}: $testo';
+    if (_pennello != null) {
+      // pulsante generale attivo: la pressione inizia la selezione, il passaggio la allarga
+      return MouseRegion(
+        key: Key('cella-${g['codice']}-${voce.chiave}'),
+        cursor: bloccato ? SystemMouseCursors.forbidden : SystemMouseCursors.precise,
+        onEnter: (_) {
+          if (_inizio != null) setState(() => _corrente = (riga, colonna));
+        },
+        child: Listener(
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: (_) => setState(() => _inizio = _corrente = (riga, colonna)),
+          child: Semantics(
+            button: true,
+            label: '$descrizione – applica ${permessiGruppi[_pennello]!.$2}',
+            excludeSemantics: true,
+            child: SizedBox(width: _larghezzaGruppo - 8, height: 40, child: Center(child: compatto)),
+          ),
+        ),
+      );
+    }
     if (bloccato) {
       return Tooltip(
         message: '$testo (fisso per ${g['nome']})',
@@ -326,7 +462,8 @@ class _GruppiPageState extends State<GruppiPage> {
     );
   }
 
-  Widget _intestazioneGruppo(Map<String, dynamic> g, List<Map<String, dynamic>> gruppi, List<String> ruoli) {
+  Widget _intestazioneGruppo(
+      Map<String, dynamic> g, List<Map<String, dynamic>> gruppi, List<String> ruoli, List<VocePermessi> principali) {
     final tema = Theme.of(context);
     final ruoliFissi = g['ruoli_fissi'] == true || (g['ruoli_fissi'] == null && g['bloccato'] == true);
     final eliminabile = g['eliminabile'] as bool? ?? (g['predefinito'] != true && g['bloccato'] != true);
@@ -348,11 +485,19 @@ class _GruppiPageState extends State<GruppiPage> {
           onSelected: (v) => switch (v) {
             'rinomina' => _nome(g: g),
             'ruoli' => _ruoli(g, ruoli),
+            'duplica' => _nome(copia: g),
+            'svuota' => _svuota(g, principali),
             _ => _elimina(g, gruppi),
           },
           itemBuilder: (_) => [
             PopupMenuItem(value: 'rinomina', enabled: !ruoliFissi, child: const Text('Rinomina')),
             PopupMenuItem(value: 'ruoli', enabled: !ruoliFissi, child: const Text('Ruoli interni…')),
+            const PopupMenuItem(value: 'duplica', child: Text('Duplica…')),
+            PopupMenuItem(
+              value: 'svuota',
+              enabled: g['bloccato'] != true,
+              child: Text(g['bloccato'] == true ? 'Svuota (non si può: Admin ha sempre tutto)' : 'Svuota…'),
+            ),
             PopupMenuItem(
               value: 'elimina',
               enabled: eliminabile,
@@ -403,13 +548,28 @@ class _GruppiPageState extends State<GruppiPage> {
         final conSchede = [for (final p in principali) if (schede(p).isNotEmpty) p.chiave];
         final gruppi = (d['gruppi'] as List).cast<Map<String, dynamic>>();
         final ruoli = List<String>.from(d['ruoli'] as List? ?? const []);
+        _gruppiVisibili = gruppi;
+        _righeVisibili = [
+          for (final p in principali) ...[
+            (p, schede(p)),
+            if (_aperte.contains(p.chiave))
+              for (final s in schede(p)) (s, const <VocePermessi>[]),
+          ],
+        ];
+        var indice = -1;
+        List<Widget> celle(VocePermessi v, List<VocePermessi> sch) {
+          indice++;
+          final r = indice;
+          return [for (var c = 0; c < gruppi.length; c++) _cella(gruppi[c], v, sch, r, c)];
+        }
+
         final righe = <Widget>[
           _riga(
             Padding(
               padding: const EdgeInsets.all(8),
               child: Text('Voce del menu', style: tema.textTheme.titleSmall),
             ),
-            [for (final g in gruppi) _intestazioneGruppo(g, gruppi, ruoli)],
+            [for (final g in gruppi) _intestazioneGruppo(g, gruppi, ruoli, principali)],
             altezza: 100,
           ),
           const Divider(height: 1),
@@ -443,7 +603,7 @@ class _GruppiPageState extends State<GruppiPage> {
                   ]),
                 ),
               ),
-              [for (final g in gruppi) _cella(g, p, schede(p))],
+              celle(p, schede(p)),
             ),
             if (_aperte.contains(p.chiave))
               for (final s in schede(p))
@@ -456,12 +616,12 @@ class _GruppiPageState extends State<GruppiPage> {
                       if (!ConfigurazioneVoci.istanza.configurata(s.chiave)) _segnoNonConfigurata(s.chiave),
                     ]),
                   ),
-                  [for (final g in gruppi) _cella(g, s, const [])],
+                  celle(s, const []),
                 ),
             const Divider(height: 1),
           ],
         ];
-        return ListView(padding: const EdgeInsets.all(16), children: [
+        final elenco = ListView(padding: const EdgeInsets.all(16), children: [
           Sezione(
             titolo: 'Gruppi e permessi sulle voci del menu',
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -501,7 +661,36 @@ class _GruppiPageState extends State<GruppiPage> {
                   icon: const Icon(Icons.unfold_less),
                   label: const Text('Comprimi tutto'),
                 ),
+                const SizedBox(width: 16),
+                // pulsanti generali: applicano il valore con un clic o un rettangolo trascinato
+                for (final e in permessiGruppi.entries)
+                  Tooltip(
+                    message: _pennello == e.key
+                        ? 'Clic di nuovo (o Esc) per tornare al menu a tendina delle celle'
+                        : 'Applica «${e.value.$2}»: clic su una cella o trascina un rettangolo su più voci e gruppi',
+                    child: OutlinedButton.icon(
+                      key: Key('pennello-${e.key}'),
+                      onPressed: () => _scegliPennello(e.key),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: _pennello == e.key ? Colors.white : e.value.$3,
+                        backgroundColor: _pennello == e.key ? e.value.$3 : null,
+                        side: BorderSide(color: e.value.$3, width: _pennello == e.key ? 2 : 1),
+                      ),
+                      icon: Icon(e.value.$1, size: 18),
+                      label: Text(e.value.$2),
+                    ),
+                  ),
               ]),
+              if (_pennello != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    'Modalità «${permessiGruppi[_pennello]!.$2}»: clic su una cella, o tieni premuto e trascina per '
+                    'scegliere un rettangolo di voci e gruppi; al rilascio il valore si salva. Una voce principale '
+                    'vale per tutte le sue schede; Admin non cambia. Esc o un nuovo clic sul pulsante per uscire.',
+                    style: tema.textTheme.bodySmall?.copyWith(color: permessiGruppi[_pennello]!.$3),
+                  ),
+                ),
             ]),
           ),
           Card(
@@ -515,6 +704,24 @@ class _GruppiPageState extends State<GruppiPage> {
             ),
           ),
         ]);
+        return CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): () {
+              if (_pennello != null) setState(() => _pennello = _inizio = _corrente = null);
+            },
+          },
+          child: Focus(
+            autofocus: true,
+            child: Listener(
+              // rilascio ovunque: fine del clic o del trascinamento
+              onPointerUp: (_) {
+                if (_inizio != null) _applicaSelezione();
+              },
+              onPointerCancel: (_) => setState(() => _inizio = _corrente = null),
+              child: elenco,
+            ),
+          ),
+        );
       },
     );
   }
