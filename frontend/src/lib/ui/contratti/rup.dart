@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../stato/auth_state.dart';
 import '../../util/scelta_file.dart';
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
@@ -11,16 +13,18 @@ import 'rup_guida.dart';
 
 /// Colonne dell'anagrafica dei RUP (tabella `rup` dell'archivio più `rup_anagrafica` di AURA).
 /// Codice fiscale e data di nascita: modificabili e in chiaro solo con «Usa» sulla scheda RUP,
-/// altrimenti mascherati. L'e-mail non si cambia da qui: la usano i contratti.
-List<ColonnaTabella> colonneRup({required bool modificabili, required bool riservati}) {
+/// altrimenti mascherati. «Nome e cognome» (tabella RUP) ed e-mail li cambia solo
+/// l'amministratore: l'e-mail nuova vale anche per i contratti del RUP.
+List<ColonnaTabella> colonneRup({required bool modificabili, required bool riservati, bool amministratore = false}) {
   final m = modificabili;
+  final a = m && amministratore;
   String mascherato(Map<String, dynamic> r, String campo, String presente) => riservati
       ? (r[campo] == null ? '' : (campo == 'data_nascita' ? formatData(r[campo]) : '${r[campo]}'))
       : (r[presente] == true ? '•••••• (riservato)' : '');
   return [
-    const ColonnaTabella('nome_rup', 'Nome e cognome', larghezza: 220),
+    ColonnaTabella('nome_rup', 'Nome e cognome', larghezza: 220, modificabile: a),
     ColonnaTabella('titolo', 'Titolo', larghezza: 90, modificabile: m),
-    const ColonnaTabella('email', 'E-mail', larghezza: 260),
+    ColonnaTabella('email', 'E-mail', larghezza: 260, modificabile: a),
     ColonnaTabella('attivo', 'Attivo', tipo: TipoColonna.booleano, larghezza: 80, modificabile: m),
     ColonnaTabella('nome', 'Nome', larghezza: 140, modificabile: m),
     ColonnaTabella('cognome', 'Cognome', larghezza: 140, modificabile: m),
@@ -86,6 +90,26 @@ class _RupPageState extends State<RupPage> {
   late Future<Map<String, dynamic>> _dati = _api.rup();
   Map<String, dynamic>? _datiRighe;
   List<Map<String, dynamic>> _righe = const [];
+  Map<String, dynamic>? _selezionato;
+
+  bool get _amministratore {
+    try {
+      return context.read<AuthState>().utente?.isAdmin ?? false;
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
+
+  /// «Unisci RUP» (amministratore): la riga selezionata resta, si sceglie il doppione.
+  Future<void> _unisci() async {
+    final sel = _selezionato;
+    if (sel == null) return;
+    final fatto = await showDialog<bool>(
+      context: context,
+      builder: (_) => UnisciRupDialog(api: _api, tieni: sel, tutti: _righe),
+    );
+    if (fatto == true) _ricarica();
+  }
 
   void _ricarica() => setState(() => _dati = _api.rup());
 
@@ -125,6 +149,19 @@ class _RupPageState extends State<RupPage> {
           ),
         ),
       ),
+      if (_amministratore && !widget.solaLettura)
+        TestoGuida(
+          titolo: 'Unisci RUP',
+          testo:
+              'Per la stessa persona inserita due volte (per esempio con più nomi): seleziona la riga che deve '
+              'restare, poi scegli l\'altra e, campo per campo, quale valore tenere. I contratti dell\'altra passano '
+              'a quella che resta; l\'altra non si cancella: diventa non attiva. Solo l\'amministratore.',
+          child: OutlinedButton.icon(
+            onPressed: _selezionato == null ? null : _unisci,
+            icon: const Icon(Icons.merge_type),
+            label: const Text('Unisci RUP…'),
+          ),
+        ),
     ];
     return FutureBuilder<Map<String, dynamic>>(
       future: _dati,
@@ -135,7 +172,8 @@ class _RupPageState extends State<RupPage> {
           caricamento: snap.connectionState != ConnectionState.done,
           errore: snap.error,
           riprova: _ricarica,
-          colonne: colonneRup(modificabili: !widget.solaLettura, riservati: riservati),
+          colonne: colonneRup(modificabili: !widget.solaLettura, riservati: riservati, amministratore: _amministratore),
+          onSelezione: (r) => setState(() => _selezionato = r),
           righe: _righeDi(snap.data),
           vuota: 'Nessun RUP: importali da Word',
           titoloScheda: (r) => '${r['nome_rup'] ?? ''}',
@@ -1198,6 +1236,201 @@ class _ImportaRupDialogState extends State<ImportaRupDialog> {
                 ),
         ),
       ),
+    );
+  }
+}
+
+/// Finestra «Unisci RUP»: [tieni] resta (con la sua e-mail), si sceglie il doppione fra gli altri
+/// RUP (proposti prima quelli con lo stesso cognome), poi campo per campo quale valore tenere.
+class UnisciRupDialog extends StatefulWidget {
+  const UnisciRupDialog({super.key, required this.api, required this.tieni, required this.tutti});
+
+  final ContrattiApi api;
+  final Map<String, dynamic> tieni;
+  final List<Map<String, dynamic>> tutti;
+
+  @override
+  State<UnisciRupDialog> createState() => _UnisciRupDialogState();
+}
+
+class _UnisciRupDialogState extends State<UnisciRupDialog> {
+  late Map<String, dynamic> _tieni = widget.tieni;
+  Map<String, dynamic>? _doppione;
+  Map<String, dynamic>? _anteprima;
+  final _scelte = <String, String>{};
+  bool _lavoro = false;
+
+  String _etichetta(Map<String, dynamic> r) =>
+      '${r['nome_rup'] ?? ''} – ${r['email'] ?? 'senza e-mail'} (id ${r['id']})${r['attivo'] == false ? ' · non attivo' : ''}';
+
+  List<Map<String, dynamic>> get _candidati {
+    String cognome(Map<String, dynamic> r) =>
+        '${r['cognome'] ?? '${r['nome_rup'] ?? ''}'.split(' ').last}'.toLowerCase();
+    final mio = cognome(_tieni);
+    final altri = [
+      for (final r in widget.tutti)
+        if (r['id'] != _tieni['id']) r,
+    ];
+    altri.sort((a, b) {
+      final pa = cognome(a) == mio ? 0 : 1, pb = cognome(b) == mio ? 0 : 1;
+      return pa != pb ? pa - pb : '${a['nome_rup']}'.compareTo('${b['nome_rup']}');
+    });
+    return altri;
+  }
+
+  Future<void> _carica() async {
+    final d = _doppione;
+    if (d == null) return;
+    setState(() => _lavoro = true);
+    try {
+      final a = await widget.api.anteprimaUnioneRup(_tieni['id'] as Object, d['id'] as Object);
+      if (!mounted) return;
+      final t = (a['tieni'] as Map).cast<String, dynamic>(), x = (a['doppione'] as Map).cast<String, dynamic>();
+      setState(() {
+        _anteprima = a;
+        _scelte.clear();
+        for (final c in (a['campi'] as List).cast<Map<String, dynamic>>()) {
+          final k = '${c['campo']}';
+          final vuoto = t[k] == null || '${t[k]}'.isEmpty;
+          _scelte[k] = vuoto && x[k] != null && '${x[k]}'.isNotEmpty ? 'doppione' : 'tieni';
+        }
+      });
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    } finally {
+      if (mounted) setState(() => _lavoro = false);
+    }
+  }
+
+  Future<void> _conferma() async {
+    final d = _doppione;
+    if (d == null) return;
+    setState(() => _lavoro = true);
+    try {
+      final esito = await widget.api.unisciRup(_tieni['id'] as Object, d['id'] as Object, _scelte);
+      if (!mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+        content: Text('RUP uniti: resta l\'id ${_tieni['id']}; contratti spostati: ${esito['contratti_spostati']}.'),
+      ));
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _lavoro = false);
+        mostraErrore(context, e);
+      }
+    }
+  }
+
+  String _valore(Map<String, dynamic> r, String k) {
+    final v = r[k];
+    if (v == null || '$v'.isEmpty) return '—';
+    return k == 'data_nascita' ? formatData(v) : '$v';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final a = _anteprima;
+    final t = (a?['tieni'] as Map?)?.cast<String, dynamic>();
+    final x = (a?['doppione'] as Map?)?.cast<String, dynamic>();
+    return AlertDialog(
+      title: const Text('Unisci RUP'),
+      content: SizedBox(
+        width: 820,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Resta: ${_etichetta(_tieni)}', style: tema.textTheme.titleSmall),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<Object>(
+                key: const Key('unisci-doppione'),
+                initialValue: _doppione?['id'] as Object?,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Doppione da unire (stessa persona)', isDense: true),
+                items: [
+                  for (final r in _candidati)
+                    DropdownMenuItem(value: r['id'] as Object, child: Text(_etichetta(r), overflow: TextOverflow.ellipsis)),
+                ],
+                onChanged: _lavoro
+                    ? null
+                    : (id) {
+                        setState(() => _doppione = _candidati.firstWhere((r) => r['id'] == id));
+                        _carica();
+                      },
+              ),
+              if (_lavoro) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
+              if (t != null && x != null) ...[
+                const SizedBox(height: 12),
+                Row(children: [
+                  Expanded(
+                    child: Text(
+                      'Contratti: id ${t['id']} → ${t['contratti']}, id ${x['id']} → ${x['contratti']}. Dopo l\'unione i '
+                      '${x['contratti']} contratti dell\'id ${x['id']} passano all\'e-mail ${t['email']}; l\'id ${x['id']} '
+                      'resta nella tabella, non attivo. Per tenere l\'e-mail dell\'altro, scambia chi resta.',
+                      style: tema.textTheme.bodySmall,
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _lavoro
+                        ? null
+                        : () {
+                            setState(() {
+                              final vecchio = _tieni;
+                              _tieni = _doppione!;
+                              _doppione = vecchio;
+                            });
+                            _carica();
+                          },
+                    icon: const Icon(Icons.swap_horiz),
+                    label: const Text('Scambia chi resta'),
+                  ),
+                ]),
+                const SizedBox(height: 8),
+                Table(
+                  columnWidths: const {0: FixedColumnWidth(190)},
+                  defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                  children: [
+                    TableRow(children: [
+                      const SizedBox(),
+                      Text('Resta (id ${t['id']})', style: tema.textTheme.labelLarge),
+                      Text('Doppione (id ${x['id']})', style: tema.textTheme.labelLarge),
+                    ]),
+                    for (final c in (a!['campi'] as List).cast<Map<String, dynamic>>())
+                      TableRow(children: [
+                        Text('${c['etichetta']}'),
+                        for (final (lato, r) in [('tieni', t), ('doppione', x)])
+                          RadioListTile<String>(
+                            key: Key('unisci-${c['campo']}-$lato'),
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            value: lato,
+                            groupValue: _scelte['${c['campo']}'],
+                            onChanged: (v) => setState(() => _scelte['${c['campo']}'] = v!),
+                            title: Text(_valore(r, '${c['campo']}')),
+                          ),
+                      ]),
+                    TableRow(children: [
+                      const Text('E-mail'),
+                      Text('${t['email'] ?? '—'} (resta)'),
+                      Text('${x['email'] ?? '—'}', style: TextStyle(color: tema.colorScheme.outline)),
+                    ]),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _lavoro ? null : () => Navigator.pop(context, false), child: const Text('Annulla')),
+        FilledButton.icon(
+          onPressed: _lavoro || t == null ? null : _conferma,
+          icon: const Icon(Icons.merge_type),
+          label: const Text('Unisci'),
+        ),
+      ],
     );
   }
 }

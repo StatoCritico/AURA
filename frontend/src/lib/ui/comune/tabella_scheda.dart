@@ -425,8 +425,11 @@ class _TabellaSchedaState extends State<TabellaScheda> {
     final colore = selezionata
         ? tema.colorScheme.primaryContainer
         : (i.isOdd ? tema.colorScheme.surfaceContainerLowest : null);
-    return Container(
-        color: colore,
+    // Material e non Container colorato: l'evidenziazione al passaggio del mouse (InkWell) si
+    // disegna sul Material, e un Container colorato la nascondeva nelle righe a fondo alterno e
+    // in quella selezionata (18/12/2026: «alcune celle si evidenziano, altre no»)
+    return Material(
+        color: colore ?? Colors.transparent,
         child: Row(children: [
           for (final c in colonne)
             Container(

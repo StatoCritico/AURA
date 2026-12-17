@@ -212,6 +212,25 @@ modifiche si applicano tutte e il pulsante è «Aggiorna i RUP».
   «l’» davanti a vocale e «il »/«la » per i nomi più comuni.
 - Un blocco **non riconosciuto** si può «Compilare a mano come nuovo RUP».
 
+### Correzioni a mano e unione dei doppioni (18/12/2026, sera)
+
+- **Codice fiscale con caratteri in mezzo**: `pulisci_cf` tiene solo lettere e cifre (spazi, punti, trattini,
+  spazi unificatori, trattini morbidi e spazi a larghezza zero che Word lascia nei documenti); i blocchi del
+  documento si leggono senza i caratteri invisibili. Un codice giusto ma scritto con spazi resta valido (solo
+  un avviso informativo).
+- **Scheda RUP**: con «Usa» si cambiano titolo, nome, cognome (che aggiornano anche il nome della tabella RUP
+  e il nome per i documenti), forma, luogo e data di nascita, codice fiscale, unità operativa, attivo;
+  **l'amministratore** cambia anche «Nome e cognome» della tabella RUP (testo libero) e l'**e-mail**, che
+  sposta sulla nuova i contratti del RUP nella stessa transazione e li invia subito a Bitrix24 se il webhook
+  è attivo. Un'e-mail o un codice fiscale già di un altro RUP si rifiutano, con il suggerimento di unirli.
+- **Unisci RUP** (amministratore; `GET /rup/unione?tieni=&doppione=`, `POST /rup/<id>/unisci`): la stessa
+  persona inserita due volte. Resta la riga selezionata, con la sua e-mail («Scambia chi resta» per tenere
+  l'altra); campo per campo si sceglie quale valore tenere (proposto quello di chi resta, o dell'altra se il
+  primo è vuoto). I contratti con l'e-mail del doppione passano a chi resta; il doppione non si cancella:
+  diventa non attivo, senza codice fiscale e data di nascita, con «unito nel RUP id …» in «Importato da».
+- **Tabelle**: l'evidenziazione al passaggio del mouse si vede su tutte le righe (riga su `Material`, non su
+  un `Container` colorato che la nascondeva nelle righe a fondo alterno).
+
 ## Uso negli atti
 
 `GET /contratti/<id>/dati-atto` → `rup`: `email`, `nome`, `nome_firma`, `titolo`, `dichiarazione`, `servizio`

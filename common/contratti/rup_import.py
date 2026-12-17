@@ -91,7 +91,10 @@ _MESI_CF = "ABCDEHLMPRST"
 
 
 def pulisci_cf(cf: str | None) -> str:
-    return re.sub(r"[\s.\-]", "", cf or "").upper()
+    """Codice fiscale senza spazi, punti, trattini e caratteri invisibili (spazi unificatori,
+    trattini morbidi, spazi a larghezza zero che Word lascia nei documenti): solo lettere e cifre,
+    in maiuscolo (18/12/2026: «MNTLSN61P57C574X» con un carattere invisibile risultava sbagliato)."""
+    return re.sub(r"[^A-Z0-9]", "", (cf or "").upper())
 
 
 def problema_cf(cf: str | None) -> str | None:
@@ -417,9 +420,13 @@ def _avanzo(testo: str) -> str:
     return _pulisci(testo)
 
 
+# caratteri invisibili che Word lascia nel testo (trattino morbido, spazi a larghezza zero, BOM)
+_INVISIBILI = re.compile("[\u00ad\u200b\u200c\u200d\u2060\ufeff]")
+
+
 def analizza_blocco(indice: int, originale: str, regola: str = NOME_DOPPIO, oggi: date | None = None) -> Candidato:
     """Un blocco che comincia con «Il sottoscritto» / «La sottoscritta»."""
-    t = re.sub(r"\s+", " ", originale.replace(" ", " ")).strip()
+    t = re.sub(r"\s+", " ", _INVISIBILI.sub("", originale).replace("\u00a0", " ")).strip()
     c = Candidato(indice=indice, testo=originale.strip())
     inizio = _RE_INIZIO.match(t)
     if not inizio:
@@ -494,7 +501,12 @@ def analizza_blocco(indice: int, originale: str, regola: str = NOME_DOPPIO, oggi
         fine = min((x.start() for x in (_RE_SERVIZIO.search(dopo), _RE_INDIVIDUATO.search(dopo)) if x), default=len(dopo))
         scritto = _pulisci(dopo[:fine].split(",")[0])
         c.codice_fiscale = pulisci_cf(scritto) or None
-        c.avvisa(ERRORE, f"codice fiscale non valido: «{scritto}»" if scritto else "codice fiscale mancante")
+        if c.codice_fiscale and not problema_cf(c.codice_fiscale):
+            # giusto, ma scritto con spazi o caratteri in mezzo (anche invisibili): si tiene ripulito
+            c.avvisa(INFORMAZIONE, f"codice fiscale scritto con spazi o altri caratteri in mezzo: «{scritto}», "
+                                   f"letto come {c.codice_fiscale}")
+        else:
+            c.avvisa(ERRORE, f"codice fiscale non valido: «{scritto}»" if scritto else "codice fiscale mancante")
         pos = max(pos, cf_etichetta.end() + len(dopo[:fine].split(",")[0]))
     else:
         c.avvisa(ERRORE, "codice fiscale mancante")

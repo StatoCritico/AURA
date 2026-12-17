@@ -113,6 +113,10 @@ class RupApi(_Base):
                      ruoli=[Ruolo.REDATTORE])  # fmt: skip
             G.assegna(u, visitatori)
             db.add(u)
+            capo = User(ente_id=ente.id, username="capo", origine="LOCALE", password_hash=pw.calcola(PASSWORD),
+                        ruoli=[Ruolo.ADMIN])  # fmt: skip
+            G.assegna(capo, gruppi["ADMIN"])
+            db.add(capo)
             await db.commit()
         await motore.dispose()
 
@@ -133,6 +137,18 @@ class RupApi(_Base):
             motore = create_async_engine(self.url)
             async with motore.begin() as c:
                 await c.execute(text("UPDATE enti SET ldap_json = :v WHERE codice = 'ausl'"), {"v": valore})
+            await motore.dispose()
+
+        asyncio.run(scrivi())
+
+    def _sql_scrivi(self, sql: str):
+        from sqlalchemy import text
+        from sqlalchemy.ext.asyncio import create_async_engine
+
+        async def scrivi():
+            motore = create_async_engine(self.url)
+            async with motore.begin() as c:
+                await c.execute(text(sql))
             await motore.dispose()
 
         asyncio.run(scrivi())
@@ -442,6 +458,59 @@ class RupApi(_Base):
         lettore = self._client_di("lettore")
         risposta = lettore.post(P + "/rup/import/ricontrolla", base_url=ENTE, json={"righe": [{"indice": 1, "dati": dati}]})
         self.assertEqual(risposta.status_code, 403)
+
+    def test_x1_amministratore_corregge_nome_ed_email(self):
+        """Solo l'amministratore cambia «Nome e cognome» e l'e-mail; i contratti seguono l'e-mail."""
+        tecnico, capo = self._client(), self._client_di("capo")
+        csv = b"Nome,Cognome,E-mail\nGiulia,Neri,giulia.neri@esempio.it\n"
+        a = self._anteprima_file(tecnico, csv, "n.csv")
+        self._conferma(tecnico, [self._riga(a["righe"][0])])
+        rid = self._sql("SELECT id FROM rup WHERE email = 'giulia.neri@esempio.it'")[0][0]
+        self._sql_scrivi(f"UPDATE contratti SET rup_email = 'giulia.neri@esempio.it' WHERE id = 2")
+        r = tecnico.put(P + f"/rup/{rid}", base_url=ENTE, json={"email": "g.neri@esempio.it"})
+        self.assertEqual(r.status_code, 422, r.get_data(as_text=True))
+        self.assertIn("amministratore", r.get_data(as_text=True))
+        # nome e cognome separati (Usa): cambia anche il nome della tabella RUP
+        self._invia(tecnico, "put", f"/rup/{rid}", {"nome": "Giulia Maria"})
+        self.assertEqual(self._sql(f"SELECT nome FROM rup WHERE id = {rid}")[0][0], "Giulia Maria Neri")
+        self._invia(capo, "put", f"/rup/{rid}", {"nome_rup": "Giulia M. Neri"})
+        self.assertEqual(self._sql(f"SELECT nome FROM rup WHERE id = {rid}")[0][0], "Giulia M. Neri")
+        self._invia(capo, "put", f"/rup/{rid}", {"email": "G.Neri@esempio.it"})
+        self.assertEqual(self._sql(f"SELECT email FROM rup WHERE id = {rid}")[0][0], "g.neri@esempio.it")
+        self.assertEqual(self._sql("SELECT rup_email FROM contratti WHERE id = 2")[0][0], "g.neri@esempio.it")
+        # e-mail di un altro RUP: rifiutata, con il suggerimento di unirli
+        altra = self._sql("SELECT email FROM rup WHERE id = 1")[0][0]
+        r = capo.put(P + f"/rup/{rid}", base_url=ENTE, json={"email": altra})
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("Unisci RUP", r.get_data(as_text=True))
+
+    def test_x2_unisci_due_rup(self):
+        """Stessa persona inserita due volte: resta uno, i contratti dell'altro passano a lui."""
+        tecnico, capo = self._client(), self._client_di("capo")
+        csv = (b"Nome,Cognome,E-mail,Codice fiscale,Luogo di nascita\n"
+               b"Anna,Verdi,anna.verdi@esempio.it,,\n"
+               b"Anna Maria,Verdi,annamaria.verdi@esempio.it,VRDNMR80A41C573F,Cesena\n")  # fmt: skip
+        a = self._anteprima_file(tecnico, csv, "d.csv")
+        self._conferma(tecnico, [self._riga(r) for r in a["righe"] if r["azione"] == "nuovo"])
+        tieni = self._sql("SELECT id FROM rup WHERE email = 'anna.verdi@esempio.it'")[0][0]
+        doppione = self._sql("SELECT id FROM rup WHERE email = 'annamaria.verdi@esempio.it'")[0][0]
+        self._sql_scrivi("UPDATE contratti SET rup_email = 'annamaria.verdi@esempio.it' WHERE id = 3")
+        self.assertEqual(tecnico.get(P + f"/rup/unione?tieni={tieni}&doppione={doppione}", base_url=ENTE).status_code, 403)
+        v = self._get(capo, "/rup/unione", tieni=tieni, doppione=doppione)
+        self.assertEqual((v["doppione"]["contratti"], v["doppione"]["codice_fiscale"]), (1, "VRDNMR80A41C573F"))
+        esito = self._invia(capo, "post", f"/rup/{tieni}/unisci",
+                            {"doppione_id": doppione, "scelte": {"nome": "doppione", "nome_rup": "doppione"}})  # fmt: skip
+        self.assertEqual(esito["contratti_spostati"], 1)
+        self.assertEqual(self._sql("SELECT rup_email FROM contratti WHERE id = 3")[0][0], "anna.verdi@esempio.it")
+        self.assertEqual(self._sql(f"SELECT nome, attivo FROM rup WHERE id = {tieni}")[0], ("Anna Maria Verdi", 1))
+        self.assertEqual(self._sql(f"SELECT attivo FROM rup WHERE id = {doppione}")[0][0], 0)
+        elenco = {r["id"]: r for r in self._get(capo, "/rup")["rup"]}
+        self.assertEqual((elenco[tieni]["codice_fiscale"], elenco[tieni]["luogo_nascita"], elenco[tieni]["nome"]),
+                         ("VRDNMR80A41C573F", "Cesena", "Anna Maria"))  # fmt: skip
+        self.assertIsNone(elenco[doppione]["codice_fiscale"])
+        self.assertEqual(elenco[doppione]["fonte_import"], f"unito nel RUP id {tieni}")
+        r = capo.post(P + f"/rup/{tieni}/unisci", base_url=ENTE, json={"doppione_id": tieni})
+        self.assertEqual(r.status_code, 422)
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.WARNING)

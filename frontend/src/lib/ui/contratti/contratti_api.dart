@@ -67,6 +67,15 @@ class ContrattiApi {
   Future<Map<String, dynamic>> modificaRup(Object id, Map<String, dynamic> dati) async =>
       await api.put('$base/rup/$id', dati) as Map<String, dynamic>;
 
+  /// Le due righe da unire, con i contratti di ciascuna (solo amministratore):
+  /// {tieni, doppione, campi: [{campo, etichetta}]}
+  Future<Map<String, dynamic>> anteprimaUnioneRup(Object tieni, Object doppione) async =>
+      await api.get('$base/rup/unione?tieni=$tieni&doppione=$doppione') as Map<String, dynamic>;
+
+  /// Unisce [doppione] in [tieni]; [scelte]: campo -> «tieni» o «doppione». {contratti_spostati}
+  Future<Map<String, dynamic>> unisciRup(Object tieni, Object doppione, Map<String, String> scelte) async =>
+      await api.post('$base/rup/$tieni/unisci', {'doppione_id': doppione, 'scelte': scelte}) as Map<String, dynamic>;
+
   /// {modello, nomi, cognomi, separatore, parole_multiple, segnaposto, ad_configurato}
   Future<Map<String, dynamic>> impostazioniImportRup() async =>
       await api.get('$base/rup/import/impostazioni') as Map<String, dynamic>;

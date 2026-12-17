@@ -380,4 +380,77 @@ void main() {
     expect(d['unita_operativa'], 'U.O. Attività Tecniche di Cesena');
     expect(d['articolo_uo'], 'l’');
   });
+
+  test('colonne: nome e cognome ed e-mail modificabili solo dall\'amministratore', () {
+    Map<String, bool> mod(bool admin) => {
+      for (final c in colonneRup(modificabili: true, riservati: true, amministratore: admin)) c.campo: c.modificabile,
+    };
+    expect((mod(false)['nome_rup'], mod(false)['email'], mod(false)['nome']), (false, false, true));
+    expect((mod(true)['nome_rup'], mod(true)['email'], mod(true)['codice_fiscale']), (true, true, true));
+  });
+
+  testWidgets('unisci RUP: doppione proposto per cognome, scelte campo per campo, scambio', (tester) async {
+    tester.view.physicalSize = const Size(2000, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final inviati = <String, Object?>{};
+    final righe = [
+      {'id': 7, 'nome_rup': 'Grazia Rossi', 'cognome': 'Rossi', 'email': 'grazia.rossi@esempio.it', 'attivo': true},
+      {'id': 30, 'nome_rup': 'Aldo Bianchi', 'cognome': 'Bianchi', 'email': 'a.bianchi@esempio.it', 'attivo': true},
+      {'id': 59, 'nome_rup': 'Maria Grazia Rossi', 'cognome': 'Rossi', 'email': 'mariagrazia.rossi@esempio.it', 'attivo': true},
+    ];
+    Map<String, dynamic> dati(int id) => {
+      ...righe.firstWhere((r) => r['id'] == id),
+      'nome': id == 7 ? 'Grazia' : 'Maria Grazia',
+      'codice_fiscale': id == 7 ? null : 'RSSMGR70A41C573X',
+      'luogo_nascita': 'Cesena',
+      'contratti': id == 7 ? 4 : 1,
+    };
+    final client = MockClient((r) async {
+      if (r.url.path.endsWith('/rup/unione')) {
+        final q = r.url.queryParameters;
+        inviati['unione'] = q;
+        return json({
+          'tieni': dati(int.parse(q['tieni']!)),
+          'doppione': dati(int.parse(q['doppione']!)),
+          'campi': [
+            {'campo': 'nome_rup', 'etichetta': 'Nome e cognome (tabella RUP)'},
+            {'campo': 'nome', 'etichetta': 'Nome'},
+            {'campo': 'codice_fiscale', 'etichetta': 'Codice fiscale'},
+            {'campo': 'luogo_nascita', 'etichetta': 'Luogo di nascita'},
+          ],
+        });
+      }
+      if (r.url.path.endsWith('/unisci')) {
+        inviati['unisci'] = {'percorso': r.url.path, ...jsonDecode(r.body) as Map<String, dynamic>};
+        return json({'contratti_spostati': 1});
+      }
+      return json({});
+    });
+    final api = ContrattiApi(ApiClient('', client: client));
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: UnisciRupDialog(api: api, tieni: righe[0], tutti: righe)),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('unisci-doppione')));
+    await tester.pumpAndSettle();
+    // stesso cognome per primo
+    final voci = tester.widgetList<Text>(find.textContaining('(id ')).map((t) => t.data!).toList();
+    expect(voci.indexWhere((v) => v.contains('id 59')) < voci.indexWhere((v) => v.contains('id 30')), isTrue, reason: '$voci');
+    await tester.tap(find.textContaining('Maria Grazia Rossi').last);
+    await tester.pumpAndSettle();
+    expect(inviati['unione'], {'tieni': '7', 'doppione': '59'});
+    // codice fiscale vuoto in chi resta: proposto quello del doppione
+    expect(tester.widget<RadioListTile<String>>(find.byKey(const Key('unisci-codice_fiscale-doppione'))).checked, isTrue);
+    expect(tester.widget<RadioListTile<String>>(find.byKey(const Key('unisci-nome-tieni'))).checked, isTrue);
+    await tester.tap(find.byKey(const Key('unisci-nome-doppione')));
+    await tester.tap(find.byKey(const Key('unisci-nome_rup-doppione')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unisci'));
+    await tester.pumpAndSettle();
+    final u = inviati['unisci']! as Map;
+    expect(u['percorso'], '/api/v1/contratti/rup/7/unisci');
+    expect(u['doppione_id'], 59);
+    expect(u['scelte'], {'nome_rup': 'doppione', 'nome': 'doppione', 'codice_fiscale': 'doppione', 'luogo_nascita': 'tieni'});
+  });
 }

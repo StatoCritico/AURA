@@ -1134,28 +1134,107 @@ class RupIn(BaseModel):
     codice_fiscale: str | None = Field(None, max_length=20)
     unita_operativa: str | None = Field(None, max_length=255)
     attivo: bool | None = None
+    # solo l'amministratore (errori da correggere a mano, 18/12/2026)
+    nome_rup: str | None = Field(None, max_length=255)
+    email: str | None = Field(None, max_length=255)
+
+
+def _e_amministratore() -> bool:
+    return utente().ha_ruolo("ADMIN")
 
 
 @bp.put("/rup/<int:rup_id>")
 @_rup_protetto("usa")
 async def modifica_rup(rup_id: int):
-    """Modifica a mano di un RUP. L'e-mail non si cambia qui: la usano i contratti."""
+    """Modifica a mano di un RUP. Nome e cognome della tabella RUP ed e-mail solo per
+    l'amministratore: il cambio di e-mail sposta anche i contratti del RUP sulla nuova."""
     dati = corpo(RupIn).model_dump(exclude_unset=True)
     if "data_nascita" in dati and dati["data_nascita"] is not None:
         dati["data_nascita"] = dati["data_nascita"].isoformat()
     s = _nb()
     try:
-        await ra.modifica(db(), s, ente_id(), _chiave_obbligatoria(), _chi(), rup_id, dati)
+        esito = await ra.modifica(db(), s, ente_id(), _chiave_obbligatoria(), _chi(), rup_id, dati,
+                                  amministratore=_e_amministratore())  # fmt: skip
     except ra.ErroreRighe as e:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, e.errori[0][1]) from e
-    audit(db(), utente(), "contratti.rup", str(rup_id), "MODIFICA", {"campi": sorted(dati)})
+    except DBAPIError as e:
+        await s.rollback()
+        await db().rollback()
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato la modifica: {messaggio_errore(e)}") from e
+    audit(db(), utente(), "contratti.rup", str(rup_id), "MODIFICA",
+          {"campi": sorted(dati), "contratti_aggiornati": esito.get("contratti_aggiornati", 0)})  # fmt: skip
     await _salva(s, db())
+    if esito.get("_email_nuove") and esito.get("contratti_aggiornati"):
+        from routers.webhook import accoda_dopo_modifica
+
+        await accoda_dopo_modifica("rup", email=esito["_email_nuove"])
     trovate = await ra.schede(db(), _nb(), ente_id(), rup_id=rup_id)
     if not trovate:
         return nessun_contenuto()
     riga = trovate[0].dati(impostazioni_cifratura(), True)
     testi = ra.segnaposto(riga)
     return {**riga, "dichiarazione": testi["rup_dichiarazione"], "servizio": testi["rup_servizio"]}
+
+
+@bp.get("/rup/unione")
+@_rup_protetto("usa")
+async def anteprima_unione_rup():
+    """Le due righe da unire (`tieni`, `doppione`), con i dati riservati e i contratti di ciascuna:
+    per la finestra «Unisci RUP» dell'amministratore. Non scrive nulla."""
+    if not _e_amministratore():
+        raise ErroreApi(HTTPStatus.FORBIDDEN, "Unire due RUP è riservato all'amministratore")
+    try:
+        tieni, doppione = int(request.args.get("tieni", "")), int(request.args.get("doppione", ""))
+    except ValueError as e:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indica tieni e doppione (id dei RUP)") from e
+    chiave = _chiave_obbligatoria()
+    s = _nb()
+    trovate = {x.rup.id: x for x in await ra.schede(db(), s, ente_id()) if x.rup.id in (tieni, doppione)}
+    if tieni not in trovate or doppione not in trovate or tieni == doppione:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "RUP non trovati (servono due RUP diversi)")
+    out = {}
+    for nome, i in (("tieni", tieni), ("doppione", doppione)):
+        d = trovate[i].dati(chiave, True)
+        d["contratti"] = await ra.contratti_di(s, d["email"])
+        out[nome] = d
+    return {**out, "campi": [{"campo": k, "etichetta": ra.ETICHETTE.get(k, "Nome e cognome (tabella RUP)")}
+                             for k in ra.CAMPI_UNIONE]}  # fmt: skip
+
+
+class UnioneRupIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    doppione_id: int
+    scelte: dict[str, Literal["tieni", "doppione"]] = {}
+
+
+@bp.post("/rup/<int:rup_id>/unisci")
+@_rup_protetto("usa")
+async def unisci_rup(rup_id: int):
+    """Unisce il RUP `doppione_id` in `rup_id` (stessa persona inserita due volte): resta
+    `rup_id` con la sua e-mail e i valori scelti campo per campo; i contratti del doppione passano
+    a lui; il doppione resta, non attivo. Solo l'amministratore."""
+    if not _e_amministratore():
+        raise ErroreApi(HTTPStatus.FORBIDDEN, "Unire due RUP è riservato all'amministratore")
+    dati = corpo(UnioneRupIn)
+    s = _nb()
+    try:
+        esito = await ra.unisci(db(), s, ente_id(), _chiave_obbligatoria(), _chi(), rup_id, dati.doppione_id,
+                                dict(dati.scelte))  # fmt: skip
+    except ra.ErroreRighe as e:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, e.errori[0][1]) from e
+    except DBAPIError as e:
+        await s.rollback()
+        await db().rollback()
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato l'unione: {messaggio_errore(e)}") from e
+    audit(db(), utente(), "contratti.rup", str(rup_id), "UNISCI",
+          {"doppione": dati.doppione_id, "contratti_spostati": esito["contratti_spostati"]})  # fmt: skip
+    email_nuove = esito.pop("_email_nuove", [])
+    await _salva(s, db())
+    if email_nuove:
+        from routers.webhook import accoda_dopo_modifica
+
+        await accoda_dopo_modifica("rup", email=email_nuove)
+    return esito
 
 
 class RegoleEmailIn(BaseModel):

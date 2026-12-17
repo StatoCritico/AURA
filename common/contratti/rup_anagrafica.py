@@ -710,12 +710,23 @@ async def conferma(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: st
 
 
 async def modifica(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: str, utente: str, rup_id: int,
-                   dati: dict[str, Any]) -> None:  # fmt: skip
-    """Modifica a mano di un RUP (scheda RUP): gli stessi controlli dell'importazione. L'e-mail non
-    si cambia qui (la usano i contratti)."""
-    campi = set(dati) & ({k for k, _ in CAMPI} - {"email", "nome_rup"} | {"attivo"})
+                   dati: dict[str, Any], *, amministratore: bool = False) -> dict[str, Any]:  # fmt: skip
+    """Modifica a mano di un RUP (scheda RUP): gli stessi controlli dell'importazione.
+
+    Nome e cognome cambiano anche il nome della tabella RUP (e il nome per i documenti, se era
+    quello composto). Solo l'amministratore cambia anche «Nome e cognome» della tabella RUP
+    (`nome_rup`, testo libero) e l'e-mail (18/12/2026: errori da correggere a mano): il cambio di
+    e-mail sposta i contratti del RUP sulla nuova, nella stessa transazione, come l'importazione.
+    Restituisce {email_cambiata, contratti_aggiornati, _email_nuove}."""
+    esito: dict[str, Any] = {"email_cambiata": False, "contratti_aggiornati": 0}
+    ammessi = ({k for k, _ in CAMPI} - {"email", "nome_rup"}) | {"attivo"}
+    if amministratore:
+        ammessi |= {"email", "nome_rup"}
+    elif {"email", "nome_rup"} & set(dati):
+        raise ErroreRighe([(1, "e-mail e «Nome e cognome» della tabella RUP li cambia solo l'amministratore")])
+    campi = set(dati) & ammessi
     if not campi:
-        return
+        return esito
     s = (await schede(db, dbn, ente_id, rup_id=rup_id) or [None])[0]
     if s is None:
         raise ErroreRighe([(1, "RUP non trovato")])
@@ -723,23 +734,148 @@ async def modifica(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: st
     base = {**attuali, "data_nascita_formato": s.anagrafica.data_nascita_formato if s.anagrafica else None,
             "articolo_uo": s.anagrafica.articolo_uo if s.anagrafica else None,
             "testo_seguente": s.anagrafica.testo_seguente if s.anagrafica else None}  # fmt: skip
-    d, motivi = valida({**base, **dati}, nuovo=False)
+    d, motivi = valida({**base, **{k: v for k, v in dati.items() if k != "nome_rup"}}, nuovo=False)
     if {"nome", "cognome"} & campi and not (d["nome"] and d["cognome"]):
         motivi.append("mancano nome o cognome")
+    nome_rup = " ".join(str(dati.get("nome_rup") or "").split()) or None
+    if "nome_rup" in campi and not nome_rup:
+        motivi.append("«Nome e cognome» non può restare vuoto")
+    if "email" in campi:
+        if not ri.email_valida(d["email"]):
+            motivi.append("e-mail mancante o non valida")
+        else:
+            altro = next((x.rup.id for x in await schede(db, dbn, ente_id)
+                          if x.rup.id != rup_id and (x.rup.email or "").lower() == d["email"]), None)  # fmt: skip
+            if altro is not None:
+                motivi.append(f"l'e-mail è già di un altro RUP (id {altro}): per unirli usa «Unisci RUP»")
+    if d.get("codice_fiscale") and "codice_fiscale" in campi:
+        impronta = impronta_cf(d["codice_fiscale"], chiave)
+        altro = next((x.rup.id for x in await schede(db, dbn, ente_id) if x.rup.id != rup_id and x.anagrafica
+                      and x.anagrafica.codice_fiscale_impronta == impronta), None)  # fmt: skip
+        if altro is not None:
+            motivi.append(f"il codice fiscale è già di un altro RUP (id {altro}): per unirli usa «Unisci RUP»")
     if motivi:
         raise ErroreRighe([(1, "; ".join(motivi))])
+    tabella: dict[str, Any] = {}
     if "attivo" in campi:
-        await scrittura.aggiorna_campi(dbn, Rup, rup_id, utente, {"attivo": bool(dati["attivo"])})
-        campi.discard("attivo")
+        tabella["attivo"] = bool(dati["attivo"])
     if "titolo" in campi:
-        await scrittura.aggiorna_campi(dbn, Rup, rup_id, utente, {"titolo": d["titolo"]})
-    if not campi:
-        return
+        tabella["titolo"] = d["titolo"]
+    nuovo_nome = nome_rup if "nome_rup" in campi else (
+        " ".join(x for x in (d["nome"], d["cognome"]) if x) if {"nome", "cognome"} & campi else None)
+    if nuovo_nome and nuovo_nome != s.rup.nome:
+        tabella["nome"] = nuovo_nome
+    if "titolo" in tabella or "nome" in tabella:
+        prima = _composto(s.titolo(), s.rup.nome)
+        if not s.nome_firma() or s.nome_firma() == prima:
+            tabella["nome_firma"] = _composto(tabella.get("titolo", s.titolo()), tabella.get("nome", s.rup.nome))
+    vecchia = (s.rup.email or "").lower()
+    if "email" in campi and d["email"] != vecchia:
+        tabella["email"] = d["email"]
+    if tabella:
+        await scrittura.aggiorna_campi(dbn, Rup, rup_id, utente, tabella)
+    if "email" in tabella and vecchia:
+        # i contratti seguono il RUP, nella stessa transazione (come nell'importazione)
+        colonne_contratti = set(await colonne_presenti(dbn, Contratto))
+        valori: dict[str, Any] = {"rup_email": d["email"]}
+        if "modificato_da" in colonne_contratti:
+            valori["modificato_da"] = scrittura.utente_db(utente)
+        t = Contratto.__table__
+        r = await dbn.execute(update(t).where(func.lower(t.c.rup_email) == vecchia).values(**valori))
+        esito.update(email_cambiata=True, contratti_aggiornati=int(r.rowcount or 0), _email_nuove=[d["email"]])
+    campi -= {"attivo", "titolo", "email", "nome_rup"}
     a = s.anagrafica
+    if campi or "email" in tabella:
+        if a is None:
+            a = RupAnagrafica(ente_id=ente_id, rup_id=rup_id, email=s.rup.email)
+            db.add(a)
+        _scrivi_anagrafica(a, d, campi, chiave)
+        if "email" in tabella:
+            a.email = d["email"]
+    return esito
+
+
+CAMPI_UNIONE = ("titolo", "nome_rup", "nome", "cognome", "forma", "luogo_nascita", "data_nascita", "codice_fiscale",
+                "unita_operativa")  # fmt: skip
+
+
+async def contratti_di(dbn: AsyncSession, email: str | None) -> int:
+    return await _contratti_con_email(dbn, email) if email else 0
+
+
+async def unisci(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: str, utente: str, tieni_id: int,
+                 doppione_id: int, scelte: dict[str, str] | None = None) -> dict[str, Any]:  # fmt: skip
+    """Unisce due righe della tabella RUP che sono la stessa persona (18/12/2026: persone con più
+    nomi inserite due volte). Resta [tieni_id] con la sua e-mail; per ogni campo di
+    [CAMPI_UNIONE] `scelte[campo]` = «tieni» o «doppione» dice da quale riga prendere il valore
+    (predefinito: quello di chi resta, o quello dell'altro se il primo è vuoto). I contratti con
+    l'e-mail del doppione passano a quella di chi resta (nella stessa transazione); il doppione
+    non si cancella (regola dell'archivio): diventa non attivo, senza codice fiscale e data di
+    nascita (che passano a chi resta), con la nota «unito nel RUP id …». Nessun commit."""
+    if tieni_id == doppione_id:
+        raise ErroreRighe([(1, "scegli due RUP diversi")])
+    trovate = {x.rup.id: x for x in await schede(db, dbn, ente_id) if x.rup.id in (tieni_id, doppione_id)}
+    if tieni_id not in trovate or doppione_id not in trovate:
+        raise ErroreRighe([(1, "RUP non trovato")])
+    t, dop = trovate[tieni_id], trovate[doppione_id]
+    vt, vd = _valori_attuali(t, chiave), _valori_attuali(dop, chiave)
+    scelte = scelte or {}
+    finali: dict[str, Any] = {}
+    for k in CAMPI_UNIONE:
+        da = scelte.get(k)
+        if da not in (None, "tieni", "doppione"):
+            raise ErroreRighe([(1, f"{k}: scegli «tieni» o «doppione»")])
+        if da == "doppione" or (da is None and vt.get(k) in (None, "") and vd.get(k) not in (None, "")):
+            finali[k] = vd.get(k)
+        else:
+            finali[k] = vt.get(k)
+    base = {**finali, "email": vt["email"],
+            "data_nascita_formato": (dop if scelte.get("data_nascita") == "doppione" else t).anagrafica.data_nascita_formato
+            if (dop if scelte.get("data_nascita") == "doppione" else t).anagrafica else None,
+            "articolo_uo": (dop if scelte.get("unita_operativa") == "doppione" else t).anagrafica.articolo_uo
+            if (dop if scelte.get("unita_operativa") == "doppione" else t).anagrafica else None,
+            "testo_seguente": t.anagrafica.testo_seguente if t.anagrafica else None}  # fmt: skip
+    d, motivi = valida(base, nuovo=False)
+    if not ri.email_valida(vt["email"]):
+        motivi.append("il RUP che resta non ha un'e-mail valida: tieni l'altro o correggi prima l'e-mail")
+    if motivi:
+        raise ErroreRighe([(1, "; ".join(motivi))])
+    esito: dict[str, Any] = {"tieni": tieni_id, "doppione": doppione_id, "contratti_spostati": 0}
+    # 1. chi resta: nome della tabella, titolo, nome per i documenti, attivo
+    nome = " ".join(str(finali.get("nome_rup") or "").split()) or " ".join(
+        x for x in (d["nome"], d["cognome"]) if x) or t.rup.nome  # fmt: skip
+    tabella: dict[str, Any] = {"nome": nome, "attivo": True, "titolo": d["titolo"]}
+    prima = _composto(t.titolo(), t.rup.nome)
+    if not t.nome_firma() or t.nome_firma() == prima:
+        tabella["nome_firma"] = _composto(d["titolo"], nome)
+    await scrittura.aggiorna_campi(dbn, Rup, tieni_id, utente, tabella)
+    # 2. i contratti del doppione passano a chi resta
+    vecchia = (dop.rup.email or "").lower()
+    if vecchia and vecchia != (vt["email"] or "").lower():
+        colonne_contratti = set(await colonne_presenti(dbn, Contratto))
+        valori: dict[str, Any] = {"rup_email": vt["email"]}
+        if "modificato_da" in colonne_contratti:
+            valori["modificato_da"] = scrittura.utente_db(utente)
+        tc = Contratto.__table__
+        r = await dbn.execute(update(tc).where(func.lower(tc.c.rup_email) == vecchia).values(**valori))
+        esito["contratti_spostati"] = int(r.rowcount or 0)
+        if esito["contratti_spostati"]:
+            esito["_email_nuove"] = [vt["email"]]
+    # 3. il doppione: non attivo, senza i dati riservati, con la nota
+    await scrittura.aggiorna_campi(dbn, Rup, doppione_id, utente, {"attivo": False})
+    a = t.anagrafica
     if a is None:
-        a = RupAnagrafica(ente_id=ente_id, rup_id=rup_id, email=s.rup.email)
+        a = RupAnagrafica(ente_id=ente_id, rup_id=tieni_id, email=t.rup.email)
         db.add(a)
-    _scrivi_anagrafica(a, d, campi, chiave)
+    _scrivi_anagrafica(a, d, {k for k, _ in CAMPI} - {"email", "nome_rup"}, chiave)
+    a.email = t.rup.email
+    b = dop.anagrafica
+    if b is None:
+        b = RupAnagrafica(ente_id=ente_id, rup_id=doppione_id, email=dop.rup.email)
+        db.add(b)
+    b.codice_fiscale_cifrato = b.codice_fiscale_impronta = b.data_nascita_cifrata = None
+    b.fonte_import = f"unito nel RUP id {tieni_id}"[:255]
+    return esito
 
 
 # --- atti --------------------------------------------------------------------------------------
