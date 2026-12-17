@@ -331,6 +331,11 @@ class Rup(BaseNocobase):
         "Nome per i documenti", facoltativa="titolo_rup_2026-10-28"))
     createdAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Creato il (NocoBase)", facoltativa="nocobase"))
     updatedAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Modificato il (NocoBase)", facoltativa="nocobase"))
+    # NocoBase con «underscored»: created_at e updated_at, spesso NOT NULL senza valore predefinito
+    # (8/12: «Field 'created_at' doesn't have a default value» importando i RUP). AURA li valorizza
+    # in scrittura.inserisci / aggiorna_campi quando esistono.
+    created_at: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Creato il (NocoBase)", facoltativa="nocobase"))
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Modificato il (NocoBase)", facoltativa="nocobase"))
 
 
 class Contratto(_Sistema, BaseNocobase):
@@ -425,6 +430,11 @@ class CodiceAppalti(BaseNocobase):
         "URN Normattiva", facoltativa="codici_appalti_unificati"))
     createdAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Creato il (NocoBase)", facoltativa="nocobase"))
     updatedAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Modificato il (NocoBase)", facoltativa="nocobase"))
+    # NocoBase con «underscored»: created_at e updated_at, spesso NOT NULL senza valore predefinito
+    # (8/12: «Field 'created_at' doesn't have a default value» importando i RUP). AURA li valorizza
+    # in scrittura.inserisci / aggiorna_campi quando esistono.
+    created_at: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Creato il (NocoBase)", facoltativa="nocobase"))
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Modificato il (NocoBase)", facoltativa="nocobase"))
 
     ccnn = synonym("codice")
     vigenza_inizio = synonym("vigente_dal")

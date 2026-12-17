@@ -5,12 +5,16 @@
   (il trigger dello storico dei contratti usa `modificato_da` quando non c'è l'utente NocoBase);
 - AURA non scrive mai i codici assegnati dai trigger (codice e progressivo dei contratti), né le
   colonne di sistema (uuid, valido_dal, creato_il, bitrix_id...): li lascia al database;
-- le colonne facoltative si leggono e si scrivono solo se esistono nello schema reale.
+- le colonne facoltative si leggono e si scrivono solo se esistono nello schema reale;
+- le colonne di sistema di NocoBase con la data (createdAt/updatedAt o created_at/updated_at),
+  quando esistono, le valorizza AURA: NocoBase le riempie dal suo codice, non dal database, e
+  possono essere NOT NULL senza valore predefinito.
 """
+
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import func, insert, select, update
@@ -20,6 +24,9 @@ from sqlalchemy.sql import Select
 
 from common.nocobase.db import colonne_presenti
 from common.nocobase.modelli import ORIGINE_AURA
+
+COLONNE_CREAZIONE_NOCOBASE = ("createdAt", "created_at")
+COLONNE_MODIFICA_NOCOBASE = ("updatedAt", "updated_at")
 
 
 def utente_db(username: str | None) -> str:
@@ -49,6 +56,10 @@ async def inserisci(sessione: AsyncSession, modello, utente: str | None, campi: 
     valori predefiniti dei modelli; codice e progressivo dei contratti li assegna il trigger."""
     presenti = set(await colonne_presenti(sessione, modello))
     valori = {k: v for k, v in campi.items() if k in presenti}
+    adesso = datetime.now().replace(microsecond=0)
+    for c in COLONNE_CREAZIONE_NOCOBASE + COLONNE_MODIFICA_NOCOBASE:
+        if c in presenti:
+            valori.setdefault(c, adesso)
     if hasattr(modello, "origine") and origine is not None:
         valori.setdefault("origine", origine)
         valori.setdefault("creato_da", utente_db(utente))
@@ -67,6 +78,9 @@ async def aggiorna_campi(sessione: AsyncSession, modello, id_: int, utente: str 
         return False
     if "modificato_da" in presenti:
         valori["modificato_da"] = utente_db(utente)
+    for c in COLONNE_MODIFICA_NOCOBASE:
+        if c in presenti:
+            valori.setdefault(c, datetime.now().replace(microsecond=0))
     tabella = modello.__table__
     risultato = await sessione.execute(update(tabella).where(tabella.c.id == id_).values(**valori))
     return bool(risultato.rowcount)
