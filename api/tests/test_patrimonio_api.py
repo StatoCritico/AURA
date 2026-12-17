@@ -273,6 +273,10 @@ class PatrimonioApi(_Base):
             self.assertEqual(k["geometria"]["coordinates"][0][0][0], [12.188, 44.408])  # lon, lat
             self.assertEqual(self._get(c, "/mappa/contorni", ids="9")["contorni"]["9"], k)
             self.assertEqual(len(chieste), 1)
+            self.assertEqual(d["in_attesa"], [])
+            # riepilogo del giro notturno (nessun giro ancora): file pronti e finestra predefinita
+            rie = self._get(c, "/mappa/contorni/riepilogo")
+            self.assertEqual((rie["ultimo_giro"], rie["file_pronti"], rie["finestra"]), (None, 1, "01:30-05:30"))
         with mock.patch("httpx.AsyncClient.get", side_effect=httpx.ConnectError("rete assente")):
             r = c.patch(P + "/sedi/9", base_url=ENTE, json={"latitudine": 44.4068, "longitudine": 12.1862})
             self.assertEqual(r.status_code, 200)  # punto cambiato: si ricalcola, l'errore torna leggibile

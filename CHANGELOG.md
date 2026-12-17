@@ -3,6 +3,19 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
 tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 17/12/2026 – Mappa: doppio clic sulla particella, rotella veloce, contorni preparati di notte
+
+- **Doppio clic** sulla mappa del Patrimonio: inquadra i confini della **particella catastale** della sede il cui
+  contorno contiene il punto o, se non ce n'è, della sede visibile più vicina al punto cliccato (anche partendo
+  dalla Romagna intera); Maiusc + doppio clic allontana. Il clic singolo su una sede apre la scheda come prima.
+- **Rotella più veloce**: circa mezzo livello di zoom per scatto (prima 0,15): una ventina di scatti portano dalla
+  Romagna intera al singolo edificio.
+- **Contorni preparati di notte**: il worker scarica, una richiesta alla volta con una pausa, i contorni catastali di
+  tutte le sedi dal WFS dell'Agenzia delle Entrate tra le 01:30 e le 05:30 (`PATRIMONIO_CONTORNI_NOTTE`), solo quelli
+  nuovi, cambiati o più vecchi di 60 giorni, e si ferma se il servizio chiede di rallentare. Di giorno la mappa li
+  legge già pronti (fino a 200 per richiesta). Esito in `GET /mappa/contorni/riepilogo`. I file passano in
+  `<archivio>/mappa_contorni/` (i vecchi per ente sono ignorati e si rifanno la prima notte).
+
 ## 08/12/2026 – RUP: anagrafica per gli atti e importazione; colori dei menu per permesso; Archivi → Webhook (Bitrix24)
 
 - **Contratti → RUP** (nuova scheda `contratti.rup`): anagrafica dei RUP per gli atti con titolo, nome e cognome,

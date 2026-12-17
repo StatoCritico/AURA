@@ -53,6 +53,10 @@
   const ZOOM_3D = 15;                        // da qui gli edifici 3D (i PMTiles dei corpi partono dallo zoom 13)
   const OPACITA_RETINO = 0.35;               // velatura uniforme del colore della sede sui contorni (1/12/2026: niente righe)
   const ZOOM_CONTORNI = 15;                  // da qui i contorni delle sedi (a 15 un ospedale è largo qualche centinaio di px)
+  // (17/12/2026) rotella più veloce: uno scatto ≈ mezzo livello di zoom (MapLibre di serie 1/450 ≈ 0,15), così con una
+  // ventina di scatti (un paio di giri) si passa dalla Romagna intera (zoom 9) al singolo edificio (zoom 18-19)
+  const ROTELLA = 1 / 130, TOUCHPAD = 1 / 50;
+  const ZOOM_PARTICELLA_MAX = 19.5;          // doppio clic: inquadratura della particella, mai più vicino di così
   const ZOOM_COMUNI = 7, ZOOM_COMUNI_TUTTI = 11, SOGLIA_COMUNI = 10000;
   // categorie (sedi.categoria) → livello delle etichette, scala del simbolo e schiarita (+) o scurita (−) del colore
   const CATEGORIE = { 1: { nome: "ospedale", scala: 1.25, luce: 0.38 }, 2: { nome: "distretto", scala: 1, luce: 0 },
@@ -184,13 +188,17 @@
       // (02/12/2026) comandi espliciti: rotella = zoom attorno al puntatore, trascinamento = spostamento, doppio clic e
       // tastiera; la rotazione (tasto destro o Ctrl + trascinamento, che inclina anche, come in EuGEnio) solo in 3D.
       // Prima l'opzione pitchWithRotate spenta toglieva l'inclinazione anche nella vista 3D.
-      scrollZoom: true, dragPan: true, doubleClickZoom: true, keyboard: true, boxZoom: false, dragRotate: false,
+      // (17/12/2026) doppio clic = inquadra la particella catastale della sede più vicina (zoomParticella), non +1 di zoom;
+      // Maiusc + doppio clic allontana
+      scrollZoom: true, dragPan: true, doubleClickZoom: false, keyboard: true, boxZoom: false, dragRotate: false,
       // tessere del proxy di AURA su un'altra origine (sviluppo): con il cookie di sessione
       transformRequest: (url) => (stato.tessere && url.startsWith(stato.tessere) && origine(stato.tessere) !== location.origin
         ? { url, credentials: "include" } : { url }),
     });
     stato.mappa = m;
     m.touchZoomRotate.disableRotation();
+    m.scrollZoom.setWheelZoomRate(ROTELLA);
+    m.scrollZoom.setZoomRate(TOUCHPAD);
     m.addControl(new ml.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
     m.addControl(new ml.ScaleControl({ unit: "metric" }), "bottom-left");
     if (window.pmtiles) { const p = new window.pmtiles.Protocol(); ml.addProtocol("pmtiles", p.tile); }
@@ -267,7 +275,7 @@
     m.on("mouseleave", "sedi", () => { m.getCanvas().style.cursor = ""; pop.remove(); });
     m.on("click", "sedi", (e) => {
       const f = e.features && e.features[0];
-      if (f) { stato.cliccata = true; invia({ tipo: "sede", id: Number(f.properties.id) }); }
+      if (f) { stato.cliccata = true; apriScheda(Number(f.properties.id)); }
     });
     // clic sul retino di una sede (fuori dal simbolo): stessa scheda
     m.on("mouseenter", "contorni-retino", () => { m.getCanvas().style.cursor = "pointer"; });
@@ -275,9 +283,16 @@
     m.on("click", "contorni-retino", (e) => {
       if (stato.cliccata) { stato.cliccata = false; return; }  // clic già preso dal simbolo
       const f = e.features && e.features[0];
-      if (f) invia({ tipo: "sede", id: Number(f.properties.id) });
+      if (f) apriScheda(Number(f.properties.id));
     });
     m.on("click", () => { setTimeout(() => { stato.cliccata = false; }, 0); });
+    m.on("dblclick", (e) => {
+      e.preventDefault();
+      clearTimeout(stato.clicInAttesa);     // il doppio clic su una sede non apre la scheda
+      // il movimento parte dopo l'evento: dentro il gestore MapLibre lo fermerebbe subito (fine del gesto del mouse)
+      const indietro = e.originalEvent && e.originalEvent.shiftKey, dove = { point: e.point, lngLat: e.lngLat };
+      setTimeout(() => (indietro ? m.easeTo({ zoom: m.getZoom() - 1, around: dove.lngLat, duration: 300 }) : zoomParticella(dove)), 0);
+    });
     // la mappa prende il fuoco quando il puntatore ci entra o la si tocca: tastiera (+, −, frecce) senza un clic in più
     const fuoco = () => { if (document.activeElement !== m.getCanvas()) m.getCanvas().focus({ preventScroll: true }); };
     m.getCanvas().addEventListener("pointerdown", fuoco);
@@ -412,9 +427,10 @@
   }
 
   // ------------------------------------------------------------------ contorni delle sedi (particelle e corpi)
-  // Dallo zoom ZOOM_CONTORNI: per le sedi nella vista che non li hanno ancora si chiede GET /mappa/contorni (6 alla volta,
-  // una richiesta per volta: il WFS dell'AdE risponde in 5-20 s; il server conserva i risultati). Un errore si riprova
-  // dopo 5 minuti.
+  // Dallo zoom ZOOM_CONTORNI: per le sedi nella vista che non li hanno ancora si chiede GET /mappa/contorni (fino a 200
+  // alla volta, una richiesta per volta). Il server risponde subito con quelli già pronti (giro notturno del worker) e ne
+  // calcola al più 6 dal WFS dell'AdE (5-20 s ciascuno); gli altri tornano «in_attesa» e si chiedono di nuovo. Un errore
+  // si riprova dopo 5 minuti.
   function sediNellaVista() {
     const m = stato.mappa, b = m.getBounds(), dentro = [];
     for (const s of visibili()) {
@@ -433,15 +449,15 @@
     stato.caricamentoContorni = true;
     stato.contorniInCorso = new Set(mancanti);
     aggiornaAvviso();
-    const gruppo = mancanti.slice(0, 6);
+    const gruppo = mancanti.slice(0, 200);
     try {
       const r = await fetch(`${stato.urlContorni}?ids=${gruppo.join(",")}`, { credentials: "include" });
       if (!r.ok) throw new Error(`il server risponde ${r.status}`);
-      const d = await r.json();
+      const d = await r.json(), attesa = new Set((d.in_attesa || []).map(Number));
       for (const id of gruppo) {
         const k = (d.contorni || {})[String(id)];
         if (k) stato.contorni.set(id, k);
-        else stato.contorniErrori.set(id, Date.now());
+        else if (!attesa.has(id)) stato.contorniErrori.set(id, Date.now());
       }
       const errori = Object.values(d.errori || {});
       stato.avvisi.contorni = errori.length
@@ -454,6 +470,78 @@
     disegnaContorni();
     inviaStato();
     contorniNellaVista();                   // le altre sedi della vista, se ci sono
+  }
+  // ------------------------------------------------------------------ doppio clic: particella della sede più vicina
+  // (17/12/2026) Doppio clic in un punto qualsiasi: si sceglie la sede il cui contorno contiene il punto o, se non ce n'è,
+  // la sede visibile (filtri e livelli accesi) più vicina al punto; la mappa va subito sulla sede e poi inquadra i
+  // confini della sua particella catastale (o delle particelle, se la sede ne ha più d'una). Il contorno si prende da
+  // quelli già caricati o si chiede al server (che di solito lo ha già pronto dal giro notturno del worker).
+  // il clic singolo su una sede apre la scheda poco dopo, se non arriva il secondo clic del doppio clic
+  function apriScheda(id) {
+    clearTimeout(stato.clicInAttesa);
+    stato.clicInAttesa = setTimeout(() => invia({ tipo: "sede", id }), 280);
+  }
+  function distanzaMetri(lon1, lat1, lon2, lat2) {
+    const k = Math.PI / 180, x = (lon2 - lon1) * k * Math.cos(((lat1 + lat2) / 2) * k), y = (lat2 - lat1) * k;
+    return Math.sqrt(x * x + y * y) * 6371000;
+  }
+  function sedeDelPunto(e) {
+    const m = stato.mappa, strati = ["sedi", "contorni-retino", "contorni-bordo", "contorni-lotto"].filter((id) => m.getLayer(id));
+    const sotto = strati.length ? m.queryRenderedFeatures(e.point, { layers: strati }) : [];
+    const visibiliId = new Set(visibili().map((s) => Number(s.id)));
+    for (const f of sotto) {
+      const id = Number(f.properties && f.properties.id);
+      if (visibiliId.has(id)) return stato.sedi.find((s) => Number(s.id) === id);
+    }
+    let migliore = null, d = Infinity;
+    for (const s of visibili()) {
+      const x = distanzaMetri(e.lngLat.lng, e.lngLat.lat, numero(s.lon), numero(s.lat));
+      if (x < d) { d = x; migliore = s; }
+    }
+    return migliore;
+  }
+  function riquadroGeometria(g) {
+    let w = 180, s = 90, e = -180, n = -90;
+    const giro = (c) => { if (typeof c[0] === "number") { w = Math.min(w, c[0]); e = Math.max(e, c[0]); s = Math.min(s, c[1]); n = Math.max(n, c[1]); } else c.forEach(giro); };
+    if (g && g.coordinates) giro(g.coordinates);
+    return w <= e && s <= n ? [[w, s], [e, n]] : null;
+  }
+  async function contornoDi(id) {
+    if (stato.contorni.has(id)) return stato.contorni.get(id);
+    if (!stato.urlContorni) return null;
+    const r = await fetch(`${stato.urlContorni}?ids=${id}`, { credentials: "include" });
+    if (!r.ok) throw new Error(`il server risponde ${r.status}`);
+    const d = await r.json(), k = (d.contorni || {})[String(id)];
+    if (!k) throw new Error(Object.values(d.errori || {})[0] || "contorno non ancora pronto");
+    stato.contorni.set(id, k);
+    stato.contorniErrori.delete(id);
+    disegnaContorni();
+    return k;
+  }
+  async function zoomParticella(e) {
+    const m = stato.mappa, s = sedeDelPunto(e);
+    if (!s) { m.easeTo({ zoom: m.getZoom() + 1, around: e.lngLat, duration: 300 }); return; }
+    const id = Number(s.id), punto = [numero(s.lon), numero(s.lat)], nome = [s.codice, s.denominazione].filter(Boolean).join(" – ");
+    stato.mirata = id;
+    const vai = (k) => {
+      const b = k && riquadroGeometria(k.geometria);
+      if (b) m.fitBounds(b, { padding: 60, maxZoom: ZOOM_PARTICELLA_MAX, duration: 900 });
+      else m.flyTo({ center: punto, zoom: Math.max(m.getZoom(), 18), duration: 900 });
+    };
+    if (stato.contorni.has(id)) { vai(stato.contorni.get(id)); return; }
+    // contorno da chiedere: intanto la mappa va sulla sede
+    m.flyTo({ center: punto, zoom: Math.max(m.getZoom(), 17), duration: 700 });
+    stato.avvisi.particella = `Ricerca della particella di ${nome}…`;
+    inviaStato();
+    try {
+      const k = await contornoDi(id);
+      stato.avvisi.particella = k && k.geometria ? "" : `${nome}: particella catastale non trovata, la mappa resta sulla sede.`;
+      if (stato.mirata === id) vai(k);
+    } catch (err) {
+      stato.avvisi.particella = `${nome}: particella catastale non disponibile (${err.message || err}).`;
+    }
+    inviaStato();
+    if (stato.avvisi.particella) setTimeout(() => { if (stato.mirata === id) { stato.avvisi.particella = ""; inviaStato(); } }, 8000);
   }
   // archivio dei corpi 3D (EuGEnio) che copre il punto, o null
   function archivioNelPunto(lon, lat) {

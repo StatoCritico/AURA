@@ -10,8 +10,11 @@ cartografia catastale dell'Agenzia delle Entrate (CC BY 4.0, senza CORS: sempre 
         &COUNT=…&BBOX=sud,ovest,nord,est,urn:ogc:def:crs:EPSG::6706
 
 Il servizio accetta solo il riquadro (i filtri FES rispondono 500) e risponde in 5-12 secondi: per
-ogni sede il risultato si conserva in un file (cartella dell'archivio, `mappa_contorni/<ente>/`) e
-si ricalcola solo se cambiano il punto o le particelle della tabella `catasto`.
+ogni sede il risultato si conserva in un file (cartella dell'archivio, `mappa_contorni/<id>.json`:
+i dati di NocoBase sono di un solo ente) e si ricalcola solo se cambiano il punto o le particelle
+della tabella `catasto`. Dal 17/12/2026 i file li prepara di notte il worker per tutte le sedi
+(contorni_notte.py), con una richiesta alla volta e una pausa tra l'una e l'altra; la pagina li legge
+già pronti e il server chiede al WFS solo quelli che mancano ancora.
 
 Scelta delle particelle: quelle della tabella `catasto` della sede (foglio + particella) che stanno
 nel riquadro attorno al punto (±250 m); se la sede non ne ha o nessuna è lì, la particella che
@@ -38,9 +41,10 @@ CRS = "urn:ogc:def:crs:EPSG::6706"
 RAGGIO_CATASTO = 250  # metri attorno al punto in cui cercare le particelle della tabella catasto
 RAGGIO_PUNTO = 8  # metri: la particella che contiene il punto
 MASSIMO = 2000  # particelle chieste al WFS per riquadro
-VERSIONE = 1  # cambia → i risultati conservati si ricalcolano
+VERSIONE = 2  # cambia → i risultati conservati si ricalcolano (2: cartella unica, giro notturno)
 DURATA_OK = 180 * 86400  # secondi: contorno trovato
 DURATA_VUOTO = 86400  # nessuna particella: si riprova dopo un giorno
+CARTELLA = "mappa_contorni"  # nella cartella dell'archivio (ARCHIVIO_DIR), condivisa da API e worker
 ATTRIBUZIONE = "Agenzia delle Entrate – Cartografia catastale (CC BY 4.0)"
 
 _RIF = re.compile(r"^([A-Z0-9]{4})([A-Z0-9_])(\d{4})([A-Z0-9_])([A-Z0-9_])\.(.+)$")
@@ -197,12 +201,22 @@ def chiave_cache(lat: float, lon: float, rif: list[tuple[int | None, str]]) -> s
     return hashlib.sha256(t.encode()).hexdigest()[:24]
 
 
-def leggi_cache(cartella: Path, sede_id: int, chiave: str) -> dict | None:
+def cartella(archivio_dir: str | Path) -> Path:
+    return Path(archivio_dir) / CARTELLA
+
+
+def leggi_file(cartella: Path, sede_id: int) -> dict | None:
+    """Contenuto grezzo del file di una sede ({chiave, quando, risultato}) o None."""
     try:
         d = json.loads((cartella / f"{int(sede_id)}.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    if d.get("chiave") != chiave:
+    return d if isinstance(d, dict) else None
+
+
+def leggi_cache(cartella: Path, sede_id: int, chiave: str) -> dict | None:
+    d = leggi_file(cartella, sede_id)
+    if d is None or d.get("chiave") != chiave:
         return None
     durata = DURATA_OK if (d.get("risultato") or {}).get("geometria") else DURATA_VUOTO
     return d.get("risultato") if time.time() - float(d.get("quando") or 0) < durata else None

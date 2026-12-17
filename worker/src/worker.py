@@ -22,7 +22,8 @@ verifica. Ogni minuto il worker:
 - fa il giro dei temi sorvegliati dovuti (common/monitoraggio/temi.py: novità da Normattiva,
   classificazione con il modello interno, riepilogo agli iscritti);
 - cancella ricerche registrate e feedback scaduti (common/registro_ricerche.py);
-- esegue i giri dei webhook rimasti in coda (Archivi → Webhook, webhook.py).
+- esegue i giri dei webhook rimasti in coda (Archivi → Webhook, webhook.py);
+- di notte prepara i contorni catastali delle sedi per la mappa del Patrimonio (contorni.py).
 """
 
 from __future__ import annotations
@@ -63,6 +64,7 @@ from common.normattiva import NormattivaClient
 from common.verifica import analizza
 from archivi import LavoriArchivi
 from webhook import LavoriWebhook
+from contorni import LavoriContorni
 from assistente import LavoriAssistente
 from strumenti import LavoriStrumenti
 from trasparenza import LavoriTrasparenza
@@ -112,6 +114,7 @@ class Worker:
         self.archivi = LavoriArchivi(sessionmaker)
         # Archivi → Webhook (AURA): RUP dei contratti verso Bitrix24, stessa coda «archivi»
         self.webhook = LavoriWebhook(sessionmaker, settings)
+        self.contorni = LavoriContorni(sessionmaker, settings, getattr(self.webhook, "sessionmaker_nocobase", None))
         self._ultima_pulizia_ricerche = datetime.min
 
     def ferma(self) -> None:
@@ -539,6 +542,11 @@ class Worker:
             log.exception("Errore nella manutenzione della coda")
         await self.controlla_monitor()
         await self.webhook.manutenzione()
+        try:
+            if self.contorni.controlla():
+                log.info("Contorni catastali: avviato il giro notturno")
+        except Exception:
+            log.exception("Errore nell'avvio del giro notturno dei contorni")
         await self.controlla_temi()
         await self.invia_email()
         await self.pulisci_ricerche()
@@ -634,4 +642,5 @@ class Worker:
             pass
         await self.archivi.attendi_tutti()
         await self.webhook.attendi_tutti()
+        await self.contorni.ferma()
         log.info("Worker %s fermato", self.nome)

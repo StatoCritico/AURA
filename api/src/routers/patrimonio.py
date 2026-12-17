@@ -48,6 +48,7 @@ from common.patrimonio.modelli import (
     di_nocobase,
 )
 from common.patrimonio.tabelle import ValoreNonValido
+from common.patrimonio import contorni_notte  # 17/12/2026: giro notturno dei contorni (riepilogo)
 from common.patrimonio.visura_client import (
     ClientVisure,
     ErroreVisure,
@@ -339,12 +340,13 @@ async def tessera(fonte: str, z: int, x: int, y: int):
 @bp.get("/mappa/contorni")
 @lettura
 async def mappa_contorni():
-    """Contorni catastali delle sedi `ids` (al massimo 6 per richiesta, in parallelo: il WFS dell'AdE
-    risponde in 5-20 secondi),
-    per il retino della mappa da vicino (common/patrimonio/contorni.py). Risposta:
-    {"contorni": {id: {esito, geometria, particelle}}, "errori": {id: motivo}}; i risultati si
-    conservano in un file per sede nella cartella dell'archivio."""
-    ids = list(dict.fromkeys(int(x) for x in re.findall(r"\d+", request.args.get("ids", ""))))[:6]
+    """Contorni catastali delle sedi `ids` (fino a 200) per il retino della mappa da vicino e per il
+    doppio clic (common/patrimonio/contorni.py). Quelli già pronti (giro notturno del worker,
+    contorni_notte.py, o richieste precedenti) si leggono dai file; di quelli che mancano se ne
+    chiedono al WFS dell'AdE al più 6 per richiesta, in parallelo (5-20 secondi), gli altri tornano in
+    `in_attesa` e la pagina li richiede. Risposta: {"contorni": {id: {esito, geometria, particelle}},
+    "errori": {id: motivo}, "in_attesa": [id]}."""
+    ids = list(dict.fromkeys(int(x) for x in re.findall(r"\d+", request.args.get("ids", ""))))[:200]
     if not ids:
         return {"contorni": {}, "errori": {}}
     if not contorni.wfs():
@@ -356,10 +358,11 @@ async def mappa_contorni():
         Sede.id, type_coerce(Sede.latitudine, String), type_coerce(Sede.longitudine, String),
     ).where(Sede.id.in_([s.id for s in sedi])))} if sedi else {}  # fmt: skip
     unita = await _unita_valide({s.id for s in sedi}) if sedi else []
-    cartella = Path(impostazioni().archivio_dir) / "mappa_contorni" / re.sub(r"[^\w-]", "_", str(ente_id()))
+    cartella = contorni.cartella(impostazioni().archivio_dir)
     uscita: dict[str, dict] = {}
     errori: dict[str, str] = {}
     da_fare = []
+    in_attesa: list[int] = []
     for s in sedi:
         lat, lon, _ = mappa.coordinate(*grezze.get(s.id, (None, None)))
         if lat is None:
@@ -371,6 +374,8 @@ async def mappa_contorni():
             uscita[str(s.id)] = conservato
         else:
             da_fare.append((s.id, lat, lon, rif, chiave))
+    in_attesa = [x[0] for x in da_fare[6:]]
+    da_fare = da_fare[:6]
     if da_fare:
         async with httpx.AsyncClient(timeout=40, follow_redirects=True,
                                      headers={"User-Agent": "AURA-patrimonio/1.0 (AUSL della Romagna)"}) as c:  # fmt: skip
@@ -389,7 +394,24 @@ async def mappa_contorni():
             await asyncio.gather(*(una(*x) for x in da_fare))
         if errori:
             log.warning("Contorni catastali non disponibili per %d sedi: %s", len(errori), next(iter(errori.values())))
-    return {"contorni": uscita, "errori": errori, "attribuzione": contorni.ATTRIBUZIONE}
+    return {"contorni": uscita, "errori": errori, "in_attesa": in_attesa, "attribuzione": contorni.ATTRIBUZIONE}
+
+
+@bp.get("/mappa/contorni/riepilogo")
+@lettura
+async def mappa_contorni_riepilogo():
+    """Esito dell'ultimo giro notturno dei contorni (common/patrimonio/contorni_notte.py), la
+    finestra impostata e il numero di file pronti."""
+    richiede_ente_nocobase()
+    cartella = contorni.cartella(impostazioni().archivio_dir)
+    f = contorni_notte.finestra()
+    try:
+        pronti = sum(1 for p in cartella.glob("*.json") if p.stem.isdigit())
+    except OSError:
+        pronti = 0
+    return {"ultimo_giro": contorni_notte.riepilogo(cartella) or None, "file_pronti": pronti,
+            "finestra": f"{f[0]:%H:%M}-{f[1]:%H:%M}" if f else None,
+            "errori": contorni_notte._leggi_json(cartella / "errori.json")}
 
 
 @bp.get("/mappa/prova-tessere")

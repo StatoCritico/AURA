@@ -144,10 +144,33 @@ postMessage; la mappa rimanda lo stato (zoom, modo, avvisi sulle tessere) e il c
   EuGEnio il retino va sui **corpi di fabbrica** con lo stesso foglio e numero (proprietà `foglio` e
   `numero` dei corpi DBTR) e la particella resta tratteggiata; senza archivio, o se lì non c'è nessun
   corpo di quella particella, il retino copre la particella.
+- Doppio clic e rotella (17/12/2026): il **doppio clic** inquadra i confini della particella catastale (o delle
+  particelle) della sede il cui contorno contiene il punto o, se non ce n'è, della sede visibile più vicina al punto
+  (`zoomParticella` in `aura_mappa.js`; la mappa va subito sulla sede e poi sulla particella, al più zoom 19,5; senza
+  particella resta sulla sede a zoom 18); Maiusc + doppio clic allontana; il clic singolo su una sede apre la scheda
+  dopo 280 ms, così il doppio clic sul simbolo non la apre. **Rotella** a mezzo livello di zoom per scatto
+  (`setWheelZoomRate(1/130)`, touchpad 1/50; MapLibre di serie 1/450): una ventina di scatti dalla Romagna (zoom 8-9)
+  al singolo edificio (17-18).
+- Contorni preparati di notte (17/12/2026, `common/patrimonio/contorni_notte.py`, `worker/src/contorni.py`): il
+  worker scarica i contorni di **tutte le sedi** con le coordinate nella finestra `PATRIMONIO_CONTORNI_NOTTE`
+  (predefinita `01:30-05:30`; vuota o `spento` = giro spento), **una richiesta alla volta** con
+  `PATRIMONIO_CONTORNI_PAUSA` secondi tra l'una e l'altra (3) e al più `PATRIMONIO_CONTORNI_MASSIMO` richieste a notte
+  (1500); prima le sedi senza file o cambiate (punto o particelle della tabella `catasto`), poi quelle più vecchie di
+  60 giorni; al primo 403, 429 o 503 il giro si ferma fino alla notte dopo. File in `<archivio>/mappa_contorni/`
+  (`<id>.json`, `riepilogo.json`, `errori.json`; i vecchi file in `mappa_contorni/<ente>/` sono ignorati, VERSIONE 2).
+  `GET /mappa/contorni` accetta ora fino a 200 id: restituisce quelli pronti, ne chiede al WFS al più 6 nuovi e
+  mette gli altri in `in_attesa` (la pagina li richiede); `GET /mappa/contorni/riepilogo` dà l'esito dell'ultimo
+  giro, la finestra, i file pronti e le sedi non riuscite (la riga della tabella delle rotte qui sopra va letta così).
+  Il servizio WFS è CC BY 4.0 senza limiti dichiarati: le regole servono a non pesare su un servizio pubblico unico.
+  I **corpi degli edifici** non passano dal server: vengono dagli archivi PMTiles di EuGEnio (sito dello stesso autore,
+  nessun limite di terzi) e li conserva la cache del browser. Possibile evoluzione: importare due volte l'anno il
+  **download massivo** della cartografia catastale AdE (GML per regione, `GetDataset.php`) invece delle richieste al WFS.
 
 Variabili: `PATRIMONIO_TESSERE_MAPPA`, `PATRIMONIO_ORTOFOTO_TESSERE` (con `{anno}`),
 `PATRIMONIO_ORTOFOTO_ANNI`, `PATRIMONIO_ORTOFOTO_ATTRIBUZIONE`, `PATRIMONIO_CATASTO_WMS`, `PATRIMONIO_CATASTO_WFS`,
-`PATRIMONIO_EDIFICI3D`, `PATRIMONIO_TESSERE_DAL_BROWSER` (descritte in `common/patrimonio/mappa.py`).
+`PATRIMONIO_EDIFICI3D`, `PATRIMONIO_TESSERE_DAL_BROWSER` (descritte in `common/patrimonio/mappa.py`);
+`PATRIMONIO_CONTORNI_NOTTE`, `PATRIMONIO_CONTORNI_PAUSA`, `PATRIMONIO_CONTORNI_MASSIMO` (giro notturno dei contorni,
+`common/patrimonio/contorni_notte.py`).
 Cambiando i domini delle fonti va cambiata anche la CSP della location `/mappa3d/`.
 
 ## Visure

@@ -71,6 +71,7 @@ jobs:
           python test_archivi_worker.py
           python test_monitoraggio_worker.py
           python test_webhook_worker.py
+          python test_contorni_worker.py
       - name: Test di normattiva-sync
         working-directory: normattiva-sync/tests
         run: python test_avvisi_sync.py
