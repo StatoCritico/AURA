@@ -7,6 +7,7 @@ import '../comuni.dart';
 import '../crediti.dart';
 import 'api_patrimonio.dart';
 import 'scheda_sintetica.dart';
+import 'modo_mappa.dart';
 import 'vista_mappa.dart';
 
 /// Voce "Mappa": le sedi sulla mappa, con la pagina web della mappa di EuGEnio (pagina «Modelli
@@ -36,6 +37,7 @@ import 'vista_mappa.dart';
 ///   [nomiPredefiniti] e [codiciPredefiniti]); nomi dei comuni (da lontano sopra i 10.000 abitanti,
 ///   da vicino tutti); da [zoomContorni] il contorno delle sedi con un retino (particelle catastali
 ///   dell'AdE, `GET /mappa/contorni`; per gli edifici i corpi di fabbrica degli archivi di EuGEnio).
+/// - (11/12/2026) Viste 2D, 3D e Modello (in preparazione) ([SceltaModoMappa], [VistaMappaModo]).
 class MappaPatrimonio extends StatefulWidget {
   const MappaPatrimonio({super.key, this.controllo});
 
@@ -102,9 +104,12 @@ class _Stile {
   final Color colore;
 }
 
-class _MappaPatrimonioState extends State<MappaPatrimonio> {
+class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<MappaPatrimonio> {
   late final ControlloVistaMappa _vista = widget.controllo ?? ControlloVistaMappa();
   late final ApiPatrimonio _ap = ApiPatrimonio(apiDi(context));
+
+  @override
+  ControlloVistaMappa get vistaMappa => _vista;
   Map<String, dynamic>? _config;
   List<Map<String, dynamic>> _sedi = const [];
   Map<String, dynamic>? _diagnosi;
@@ -114,7 +119,6 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
   int _nomi = MappaPatrimonio.nomiPredefiniti;
   int _codici = MappaPatrimonio.codiciPredefiniti;
   double _zoom = 9;
-  String _modo = '2d';
   List<String> _avvisi = const [];
   bool _pannello = true;
   bool _vistaPronta = false;
@@ -220,7 +224,7 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
       case 'stato':
         setState(() {
           _zoom = (m['zoom'] as num?)?.toDouble() ?? _zoom;
-          _modo = m['modo'] == '3d' ? '3d' : '2d';
+          messaggioVistaMappa(m);
           _avvisi = [for (final a in (m['avvisi'] as List?) ?? const []) '$a'];
         });
       case 'sede':
@@ -257,11 +261,6 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
       _codici = codici ?? _codici;
     });
     _vista.invia({'tipo': 'etichette', 'nomi': _nomi, 'codici': _codici});
-  }
-
-  void _cambiaModo(String modo) {
-    setState(() => _modo = modo);
-    _vista.invia({'tipo': 'modo', 'modo': modo});
   }
 
   // ------------------------------------------------------------------ pannello dei livelli
@@ -354,7 +353,8 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
                 (_config?['edifici3d'] as String? ?? '').isEmpty
                     ? 'Archivio degli edifici 3D non configurato: la vista 3D inclina solo l\'ortofoto.'
                     : 'Con «3D» gli edifici si alzano dallo zoom 15 dove EuGEnio ha gli archivi (DB topografici '
-                        'regionali, in Romagna il DBTR dei comuni principali). Ctrl + trascinamento ruota e inclina.',
+                        'regionali, in Romagna il DBTR dei comuni principali). Ctrl + trascinamento ruota e inclina. '
+                        '«Modello» è in preparazione.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ]),
@@ -500,16 +500,7 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> {
         icon: const Icon(Icons.center_focus_strong),
         label: const Text('Inquadra le sedi'),
       ),
-      SegmentedButton<String>(
-        key: const ValueKey('modo-mappa'),
-        segments: const [
-          ButtonSegment(value: '2d', label: Text('2D'), tooltip: 'Mappa dall\'alto'),
-          ButtonSegment(value: '3d', label: Text('3D'), tooltip: 'Vista 3D con gli edifici (da zoom 15)'),
-        ],
-        selected: {_modo},
-        showSelectedIcon: false,
-        onSelectionChanged: (s) => _cambiaModo(s.first),
-      ),
+      SceltaModoMappa(modo: modoMappa, onCambia: scegliModoMappa),
       Text('${visibili.length} sedi sulla mappa', style: tema.textTheme.bodySmall),
       _sceltaAmbito(),
       _sceltaEtichette('scelta-nomi', 'Nomi delle sedi',

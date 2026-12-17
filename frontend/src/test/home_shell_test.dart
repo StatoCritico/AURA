@@ -9,6 +9,7 @@ import 'package:atti_pa/ui/comuni.dart';
 import 'package:atti_pa/ui/home_page.dart';
 import 'package:atti_pa/ui/home_shell.dart';
 import 'package:atti_pa/ui/lavori_in_corso.dart';
+import 'package:atti_pa/ui/patrimonio/edifici_mappa_page.dart';
 import 'package:atti_pa/ui/logo_ente.dart';
 import 'package:atti_pa/ui/navigazione.dart';
 import 'package:atti_pa/ui/performance/performance_page.dart';
@@ -306,6 +307,16 @@ void main() {
                     ],
                     'tipi': {'NORMATTIVA': 'Normattiva'},
                   }
+                : r.url.path.endsWith('/patrimonio/mappa/config')
+                ? {'fonti': <Object>[], 'riquadro': [[43.7, 11.4], [44.8, 12.85]], 'zoom_dettaglio': 16, 'edifici3d': ''}
+                : r.url.path.endsWith('/patrimonio/mappa/sedi')
+                ? {
+                    'sedi': [
+                      {'id': 7, 'codice': '4BUF', 'denominazione': 'Ospedale Bufalini', 'tipo': 'edificio', 'lat': 44.14,
+                        'lon': 12.24, 'comune': 'Cesena', 'indirizzo': 'Viale Ghirotti 286', 'ambito': 'Cesena'},
+                    ],
+                    'diagnosi': {'totale': 1, 'con_coordinate': 1, 'messaggio': ''},
+                  }
                 : []),
             200,
             headers: {'content-type': 'application/json'})),
@@ -350,15 +361,17 @@ void main() {
       expect(find.descendant(of: find.byType(Column), matching: find.text('Amministrazione')), findsWidgets);
     });
 
-    testWidgets('Manutenzione ed Energia: lavori in corso; Archivi con gli aggiornamenti Normattiva', (tester) async {
+    testWidgets('Manutenzione ed Energia: elenco degli edifici con la mappa; Archivi con gli aggiornamenti Normattiva', (tester) async {
       await apri(tester, const Size(1400, 1000));
       final elenco = find.descendant(of: find.byType(MenuLaterale), matching: find.byType(Scrollable));
       for (final voce in ['Manutenzione', 'Energia']) {
         await tester.scrollUntilVisible(_nelMenu(voce), 40, scrollable: elenco);
         await tester.tap(_nelMenu(voce));
         await tester.pumpAndSettle();
-        expect(find.byType(SegnaleLavoriInCorso), findsOneWidget);
-        expect(find.text('$voce sarà disponibile successivamente.'), findsOneWidget);
+        // (11/12/2026) elenco degli edifici a sinistra, mappa a destra (non più «lavori in corso»)
+        expect(find.byType(EdificiMappaPage), findsOneWidget);
+        expect(find.byType(SegnaleLavoriInCorso), findsNothing);
+        expect(find.byKey(const ValueKey('edificio-7')), findsOneWidget);
       }
       await tester.scrollUntilVisible(_nelMenu('Archivi'), 40, scrollable: elenco);
       await tester.tap(_nelMenu('Archivi'));

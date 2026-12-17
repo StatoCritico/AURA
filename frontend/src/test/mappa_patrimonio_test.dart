@@ -189,6 +189,11 @@ void main() {
     expect(chiamate.any((c) => c.startsWith('/api/v1/patrimonio/sedi/2')), isTrue, reason: '$chiamate');
     expect(find.byType(Dialog), findsOneWidget);
     expect(find.text('4TER – Terreno'), findsOneWidget);
+    // la X chiude la scheda (sopra la mappa il clic fuori dalla finestra va all'iframe)
+    expect(find.byTooltip('Apri la scheda della sede'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('chiudi-scheda-sintetica')));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
   });
 
   testWidgets('filtro per ambito: sedi ricaricate e inquadrate', (tester) async {

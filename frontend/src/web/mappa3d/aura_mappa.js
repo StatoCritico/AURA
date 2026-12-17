@@ -26,6 +26,9 @@
 //    semitrasparente, OPACITA_RETINO): particelle catastali
 //    (WFS AdE, dal server: GET /mappa/contorni) e, per gli edifici dove EuGEnio ha gli archivi 3D (DBTR), i corpi di
 //    fabbrica di quelle particelle (foglio e numero dei corpi); senza archivio il retino copre la particella.
+// Aggiunte dell'11/12/2026 (la vista «3D Tiles» di Google tramite Cesium ion è stata tolta il 17/12/2026):
+//  - «vai» a una sede (elenco degli edifici di Manutenzione ed Energia): volo sulla sede, nella vista scelta, con un anello
+//    sulla sede scelta.
 //
 // Protocollo con l'app (postMessage, solo stessa origine e solo con la finestra madre):
 //  app → pagina  { tipo: "configura", config, tessere, prova, contorni, livelli, etichette, tema }
@@ -34,6 +37,7 @@
 //                { tipo: "etichette", nomi, codici }  livello fino a cui scrivere nomi e codici: 0 nessuno, 1 ospedali,
 //                                                     2 distretto (con gli ospedali), 3 territorio (tutte)
 //                { tipo: "livelli", livelli }   { tipo: "modo", modo: "2d"|"3d" }   { tipo: "romagna" }   { tipo: "inquadra" }
+//                { tipo: "vai", id, zoom }           vola sulla sede id (zoom predefinito 17,5) e la segna con un anello
 //  pagina → app  { tipo: "pronto" } (script caricato: l'app manda «configura» e le sedi; i messaggi arrivati prima che
 //                la mappa sia pronta aspettano in coda)  { tipo: "caricata" } (mappa disegnata)
 //                { tipo: "stato", zoom, modo, avvisi: [testo] }  { tipo: "sede", id } (clic su una sede: l'app apre la scheda)
@@ -53,9 +57,10 @@
   const ZOOM_3D = 15;                        // da qui gli edifici 3D (i PMTiles dei corpi partono dallo zoom 13)
   const OPACITA_RETINO = 0.35;               // velatura uniforme del colore della sede sui contorni (1/12/2026: niente righe)
   const ZOOM_CONTORNI = 15;                  // da qui i contorni delle sedi (a 15 un ospedale è largo qualche centinaio di px)
-  // (17/12/2026) rotella più veloce: uno scatto ≈ mezzo livello di zoom (MapLibre di serie 1/450 ≈ 0,15), così con una
-  // ventina di scatti (un paio di giri) si passa dalla Romagna intera (zoom 9) al singolo edificio (zoom 18-19)
-  const ROTELLA = 1 / 130, TOUCHPAD = 1 / 50;
+  // (17/12/2026) rotella più veloce di quella di serie di MapLibre (1/450): uno scatto ≈ 0,4 livelli di zoom, così con
+  // due-tre giri si passa dalla Romagna intera (zoom 9) al singolo edificio (zoom 18-19). Prima versione 1/130 e 1/50,
+  // giudicata un po' troppo veloce dall'utente: ridotta del 20% (17/12 pomeriggio)
+  const ROTELLA = 1 / 162.5, TOUCHPAD = 1 / 62.5;
   const ZOOM_PARTICELLA_MAX = 19.5;          // doppio clic: inquadratura della particella, mai più vicino di così
   const ZOOM_COMUNI = 7, ZOOM_COMUNI_TUTTI = 11, SOGLIA_COMUNI = 10000;
   // categorie (sedi.categoria) → livello delle etichette, scala del simbolo e schiarita (+) o scurita (−) del colore
@@ -77,7 +82,9 @@
   const stato = { mappa: null, config: null, tessere: "", prova: "", livelli: {}, sedi: [], modo: "2d", pronta: false,
     coda: [], errori: {}, dalServer: new Set(), avvisi: {}, archivi: null, aggiunti: new Set(), annoVista: null, sedeSotto: false,
     etichette: { nomi: 1, codici: 2 }, urlContorni: "", contorni: new Map(), contorniInCorso: new Set(), contorniErrori: new Map(),
-    corpi: new Set(), caricamentoContorni: false, senzaCorpi: new Set(), corpiVerificati: new Set() };
+    corpi: new Set(), caricamentoContorni: false, senzaCorpi: new Set(), corpiVerificati: new Set(), scelta: null };
+  const MODI = ["2d", "3d"];
+  const inclinata = () => stato.modo === "3d";
   const fonte = (id) => ((stato.config && stato.config.fonti) || []).find((f) => f.id === id) || null;
   const zoomDettaglio = () => (stato.config && stato.config.zoom_dettaglio) || 16;
 
@@ -96,7 +103,8 @@
     switch (d.tipo) {
       case "sedi": sedi(d.sedi || [], d.inquadra === true); break;
       case "livelli": livelli(d.livelli || {}); break;
-      case "modo": modo(d.modo === "3d" ? "3d" : "2d"); break;
+      case "modo": modo(MODI.includes(d.modo) ? d.modo : "2d"); break;
+      case "vai": vai(d); break;
       case "romagna": romagna(true); break;
       case "etichette": etichette(d); break;
       case "inquadra": inquadra(); break;
@@ -173,6 +181,7 @@
     sources.sedi = { type: "geojson", data: { type: "FeatureCollection", features: [] } };
     sources.contorni = { type: "geojson", data: { type: "FeatureCollection", features: [] } };
     sources["comuni-nomi"] = { type: "geojson", data: { type: "FeatureCollection", features: [] } };
+    sources.scelta = { type: "geojson", data: { type: "FeatureCollection", features: [] } };
     // glifi delle etichette serviti dalla pagina stessa (CSP: niente font esterni)
     const base = location.href.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
     return { version: 8, glyphs: `${base}glyphs/{fontstack}/{range}.pbf`, sources, layers };
@@ -228,6 +237,10 @@
       m.addLayer({ id: "comuni-nomi-piccoli", type: "symbol", source: "comuni-nomi", minzoom: ZOOM_COMUNI_TUTTI,
         filter: ["<", ["get", "ab"], SOGLIA_COMUNI], layout: { ...testoComune,
           "text-size": ["interpolate", ["linear"], ["zoom"], ZOOM_COMUNI_TUTTI, 10.5, 15, 13] } });
+      // anello sulla sede scelta nell'elenco (Manutenzione, Energia): sotto al simbolo
+      m.addLayer({ id: "scelta", type: "circle", source: "scelta", paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 11, 17, 22], "circle-color": "rgba(0,0,0,0)",
+        "circle-stroke-color": "#ff3d00", "circle-stroke-width": 4, "circle-pitch-alignment": "map" } });
       m.addLayer({ id: "sedi", type: "symbol", source: "sedi", layout: {
         "icon-image": icona,
         "icon-size": ["interpolate", ["linear"], ["zoom"], 8, ["*", 0.5, ["get", "scala"]], 17, ["*", 1, ["get", "scala"]]],
@@ -245,6 +258,7 @@
       }
       // confini_gl.js li alza sopra a tutto (C.alza): nomi dei comuni e sedi tornano sopra i confini
       for (const id of ["comuni-nomi-grandi", "comuni-nomi-piccoli", "sedi", "sedi-etichette"]) m.moveLayer(id);
+      m.moveLayer("scelta", "sedi");
       caricaNomiComuni();
       etichette({});
       livelli({});
@@ -413,7 +427,7 @@
   function romagna(anima) {
     const r = stato.config.riquadro;
     if (!Array.isArray(r) || r.length !== 2) return;
-    if (stato.modo === "3d") modo("2d", false);
+    if (stato.modo !== "2d") modo("2d", false);
     stato.mappa.fitBounds([[r[0][1], r[0][0]], [r[1][1], r[1][0]]], { padding: 16, duration: anima ? 700 : 0, pitch: 0, bearing: 0 });
   }
   function inquadra() {
@@ -424,6 +438,19 @@
     let w = 180, s = 90, e = -180, n = -90;
     for (const x of v) { const lo = numero(x.lon), la = numero(x.lat); w = Math.min(w, lo); e = Math.max(e, lo); s = Math.min(s, la); n = Math.max(n, la); }
     m.fitBounds([[w, s], [e, n]], { padding: 48, maxZoom: 17, duration: 800 });
+  }
+  // vola sulla sede scelta nell'elenco (Manutenzione, Energia) e la segna con un anello; nelle viste inclinate la guarda
+  // di sbieco, come la vista 3D predefinita
+  function vai(d) {
+    const m = stato.mappa, id = Number(d.id), s = stato.sedi.find((x) => Number(x.id) === id);
+    stato.scelta = s ? id : null;
+    const src = m.getSource("scelta");
+    if (src) src.setData({ type: "FeatureCollection", features: s ? [{ type: "Feature", properties: { id },
+      geometry: { type: "Point", coordinates: [numero(s.lon), numero(s.lat)] } }] : [] });
+    if (!s) return;
+    const z = Number(d.zoom) || 17.5, v = inclinata() ? VISTE["3d"] : VISTE.alto;
+    m.flyTo({ center: [numero(s.lon), numero(s.lat)], zoom: z, pitch: v.pitch, bearing: inclinata() ? m.getBearing() || v.bearing : 0,
+      duration: 1200, essential: true });
   }
 
   // ------------------------------------------------------------------ contorni delle sedi (particelle e corpi)
@@ -787,18 +814,19 @@
   function modo(nuovo, anima = true) {
     const m = stato.mappa;
     if (!m || nuovo === stato.modo) return;
+    const primaInclinata = inclinata();
     stato.modo = nuovo;
-    const tre = nuovo === "3d";
-    for (const k of stato.aggiunti) { const id = `edifici3d-${k}`; if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", tre ? "visible" : "none"); }
+    const tre = inclinata(), estrusi = nuovo === "3d";
+    for (const k of stato.aggiunti) { const id = `edifici3d-${k}`; if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", estrusi ? "visible" : "none"); }
     if (tre) { m.dragRotate.enable(); m.touchPitch.enable(); m.touchZoomRotate.enableRotation(); }
     else { m.dragRotate.disable(); m.touchPitch.disable(); m.touchZoomRotate.disableRotation(); if (typeof m.setVerticalFieldOfView === "function") m.setVerticalFieldOfView(36.87); }
     $("comandi3d").hidden = !tre;
     document.body.classList.toggle("in3d", tre);
     if (anima) {
-      if (tre) vistaNominata("3d");
-      else m.easeTo({ pitch: 0, bearing: 0, roll: 0, duration: 600 });
+      if (tre && !primaInclinata) vistaNominata("3d");
+      else if (!tre) m.easeTo({ pitch: 0, bearing: 0, roll: 0, duration: 600 });
     } else if (!tre) m.jumpTo({ pitch: 0, bearing: 0, roll: 0 });
-    if (tre) edifici3d();
+    if (estrusi) edifici3d();
     aggiornaAvviso(); aggiornaAttribuzione(); inviaStato();
   }
   // viste come in mappa3d.js: dall'alto, 3D (inclinazione 55°, imbardata −20°), isometrica (60°, −45°, prospettiva quasi
@@ -837,7 +865,7 @@
   // Ctrl+Maiuscolo+frecce = rollio, + e − = zoom, 0 = dall'alto, 3 = vista 3D, I = isometrica
   function tastiera3d(e) {
     const m = stato.mappa;
-    if (stato.modo !== "3d" || !m || /^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || "")) return;
+    if (!inclinata() || !m || /^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || "")) return;
     const frecce = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     if (frecce[e.key]) {
       const [dx, dy] = frecce[e.key], ruota = e.ctrlKey || e.metaKey;

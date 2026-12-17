@@ -3,6 +3,21 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
 tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 17/12/2026, sera – Manutenzione ed Energia: edifici con la mappa 3D; rotella più lenta; X sulla scheda della sede
+
+- **Manutenzione** ed **Energia** (al posto di «lavori in corso»): elenco degli edifici a sinistra (codice, comune,
+  indirizzo, denominazione; ricerca su tutti e quattro, filtro per ambito, ordinamento, dismessi a richiesta; quelli
+  senza coordinate segnati) e a destra la mappa del Patrimonio che vola sull'edificio scelto in 3D (ruota, inclina,
+  ingrandisce; ortofoto, confini, contorni), con un anello sull'edificio; un clic su una sede della mappa sceglie la
+  riga. Le rotte della mappa si aprono anche con le sole voci Manutenzione o Energia (`GET /mappa/sedi` con
+  `anche_senza_posizione=1` per l'elenco).
+- **Viste della mappa**: 2D, 3D e **Modello** (visibile, in preparazione). La vista «3D Tiles» di Google tramite
+  Cesium ion, preparata l'11/12 e mai installata, **è stata tolta** (decisione dell'utente: per l'uso in un ente
+  pubblico Cesium chiede un piano a pagamento). Nessuna migrazione.
+- **Rotella** più lenta del 20% (`1/162.5`, touchpad `1/62.5`): circa 0,4 livelli di zoom per scatto.
+- **Scheda sintetica della sede** (clic su una sede nella mappa): oltre alla freccia che apre la scheda intera c'è la
+  **X** per chiuderla (sopra la mappa il clic fuori dalla finestra lo prende l'iframe e non la chiudeva).
+
 ## 17/12/2026 – Mappa: doppio clic sulla particella, rotella veloce, contorni preparati di notte
 
 - **Doppio clic** sulla mappa del Patrimonio: inquadra i confini della **particella catastale** della sede il cui

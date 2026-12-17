@@ -1,0 +1,449 @@
+import 'package:flutter/material.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
+
+import '../comuni.dart';
+import '../crediti.dart';
+import 'api_patrimonio.dart';
+import 'modo_mappa.dart';
+import 'vista_mappa.dart';
+
+/// Manutenzione ed Energia (11/12/2026): elenco degli edifici a sinistra (codice, comune,
+/// indirizzo, denominazione; ricerca su questi campi, filtro per ambito, ordinamento) e a destra
+/// la mappa del Patrimonio (web/mappa3d, la stessa di Patrimonio → Mappa) che vola sull'edificio
+/// scelto: vista 3D ruotabile e zoomabile, ortofoto, confini, contorni delle sedi, e le viste 2D,
+/// Modello (in preparazione).
+///
+/// Dati: `GET /patrimonio/mappa/sedi?anche_senza_posizione=1` (si apre anche con le sole voci
+/// Manutenzione o Energia); un clic su un edificio della mappa lo sceglie nell'elenco. Gli edifici
+/// senza coordinate restano nell'elenco, segnati, ma non hanno un posto sulla mappa.
+class EdificiMappaPage extends StatefulWidget {
+  const EdificiMappaPage({super.key, required this.titolo, this.controllo});
+
+  /// Nome della voce (Manutenzione, Energia).
+  final String titolo;
+
+  /// Per le prove: collegamento con la mappa (messaggi mandati e ricevuti).
+  final ControlloVistaMappa? controllo;
+
+  /// Larghezza dell'elenco a sinistra.
+  static const larghezzaElenco = 600.0;
+
+  /// Altezza di una riga dell'elenco (per portare in vista la riga scelta dalla mappa).
+  static const altezzaRiga = 40.0;
+
+  /// Livelli della mappa all'apertura: ortofoto, confini, nomi dei comuni, edifici e contorni.
+  static const livelli = {
+    'mappa': false,
+    'ortofoto': true,
+    'confini': true,
+    'comuni': true,
+    'edificio': true,
+    'terreno': false,
+    'altro': false,
+    'dismesse': false,
+    'contorni': true,
+    'catasto': false,
+    'fabbricati': false,
+  };
+
+  @override
+  State<EdificiMappaPage> createState() => _EdificiMappaPageState();
+}
+
+/// Colonne dell'elenco: chiave, titolo, larghezza fissa (null = si allarga, con il peso).
+typedef _Colonna = (String, String, double?, int);
+const _colonne = <_Colonna>[
+  ('codice', 'Codice', 72, 0),
+  ('comune', 'Comune', 130, 0),
+  ('indirizzo', 'Indirizzo', null, 3),
+  ('denominazione', 'Denominazione', null, 4),
+];
+
+class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo<EdificiMappaPage> {
+  late final ControlloVistaMappa _vista = widget.controllo ?? ControlloVistaMappa();
+  late final ApiPatrimonio _ap = ApiPatrimonio(apiDi(context));
+  final _ricerca = TextEditingController();
+  final _scorrimento = ScrollController();
+
+  @override
+  ControlloVistaMappa get vistaMappa => _vista;
+
+  Map<String, dynamic>? _config;
+  List<Map<String, dynamic>> _sedi = const [];
+  String _ambito = '';
+  bool _dismessi = false;
+  String _ordine = 'codice';
+  bool _crescente = true;
+  int? _scelta;
+  bool _vistaPronta = false;
+  List<String> _avvisi = const [];
+  String? _errore;
+
+  @override
+  void initState() {
+    super.initState();
+    modoMappa = ModiMappa.tre;
+    _vista.suMessaggio = _messaggio;
+    _ricerca.addListener(() => setState(() {}));
+    _carica();
+  }
+
+  @override
+  void dispose() {
+    if (_vista.suMessaggio == _messaggio) _vista.suMessaggio = null;
+    _ricerca.dispose();
+    _scorrimento.dispose();
+    super.dispose();
+  }
+
+  Future<void> _carica() async {
+    try {
+      final api = _ap.api;
+      _config ??= await api.get('$percorsoPatrimonio/mappa/config') as Map<String, dynamic>;
+      final r = await api.get('$percorsoPatrimonio/mappa/sedi', query: const {'anche_senza_posizione': '1'})
+          as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() {
+        _sedi = [
+          for (final s in (r['sedi'] as List).cast<Map<String, dynamic>>())
+            if ('${s['tipo']}' == 'edificio') s,
+        ];
+        _errore = null;
+      });
+      if (_vistaPronta) _inviaTutto();
+    } catch (e) {
+      if (mounted) setState(() => _errore = '$e');
+    }
+  }
+
+  static double? _numero(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}'.replaceAll(',', '.'));
+
+  static bool _conPosizione(Map<String, dynamic> s) => _numero(s['lat']) != null && _numero(s['lon']) != null;
+
+  static bool _dismesso(Map<String, dynamic> s) => s['dismessa'] == true || s['dismesso'] == true;
+
+  static String _testo(Map<String, dynamic> s, String campo) => '${s[campo] ?? ''}'.trim();
+
+  /// Senza accenti e maiuscole, per la ricerca.
+  static String _piano(String t) {
+    const da = 'àáâäèéêëìíîïòóôöùúûüç';
+    const a = 'aaaaeeeeiiiioooouuuuc';
+    final b = StringBuffer();
+    for (final c in t.toLowerCase().split('')) {
+      final i = da.indexOf(c);
+      b.write(i < 0 ? c : a[i]);
+    }
+    return b.toString();
+  }
+
+  List<String> get _ambiti {
+    final a = {for (final s in _sedi) if (_testo(s, 'ambito').isNotEmpty) _testo(s, 'ambito')}.toList()..sort();
+    return a;
+  }
+
+  List<Map<String, dynamic>> get _filtrati {
+    final parole = _piano(_ricerca.text).split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    final elenco = [
+      for (final s in _sedi)
+        if ((_dismessi || !_dismesso(s)) &&
+            (_ambito.isEmpty || _testo(s, 'ambito') == _ambito) &&
+            parole.every((p) => _piano([for (final c in _colonne) _testo(s, c.$1)].join(' ')).contains(p)))
+          s,
+    ];
+    elenco.sort((x, y) {
+      final c = _piano(_testo(x, _ordine)).compareTo(_piano(_testo(y, _ordine)));
+      return _crescente ? c : -c;
+    });
+    return elenco;
+  }
+
+  // ------------------------------------------------------------------ messaggi con la mappa
+
+  String get _baseApi {
+    final pagina = Uri.base;
+    return _ap.api.baseUrl.isNotEmpty
+        ? _ap.api.baseUrl
+        : (pagina.isScheme('http') || pagina.isScheme('https') ? pagina.origin : '');
+  }
+
+  void _messaggio(Map<String, Object?> m) {
+    if (!mounted) return;
+    switch (m['tipo']) {
+      case 'pronto':
+        _vistaPronta = true;
+        if (_config != null) _inviaTutto();
+      case 'stato':
+        setState(() {
+          messaggioVistaMappa(m);
+          _avvisi = [for (final a in (m['avvisi'] as List?) ?? const []) '$a'];
+        });
+      case 'sede':
+        final id = (m['id'] as num?)?.toInt();
+        if (id != null) _scegli(id, dallaMappa: true);
+    }
+  }
+
+  void _inviaTutto() {
+    _vista.invia({
+      'tipo': 'configura',
+      'config': _config,
+      'tessere': '$_baseApi$percorsoPatrimonio/mappa/tessere',
+      'prova': '$_baseApi$percorsoPatrimonio/mappa/prova-tessere',
+      'contorni': '$_baseApi$percorsoPatrimonio/mappa/contorni',
+      'livelli': {...EdificiMappaPage.livelli, 'dismesse': _dismessi},
+      'etichette': {'nomi': 0, 'codici': 3},
+      'tema': Theme.of(context).brightness == Brightness.dark ? 'scuro' : 'chiaro',
+    });
+    _vista.invia({'tipo': 'sedi', 'sedi': [for (final s in _sedi) if (_conPosizione(s)) s], 'inquadra': false});
+    if (modoMappa != ModiMappa.due) _vista.invia({'tipo': 'modo', 'modo': modoMappa});
+    if (_scelta != null) _vista.invia({'tipo': 'vai', 'id': _scelta});
+  }
+
+  void _scegli(int id, {bool dallaMappa = false}) {
+    final s = _sedi.where((x) => x['id'] == id).firstOrNull;
+    if (s == null) return;
+    setState(() => _scelta = id);
+    if (dallaMappa) {
+      // la riga scelta sulla mappa torna in vista nell'elenco (se i filtri la mostrano)
+      final i = _filtrati.indexWhere((x) => x['id'] == id);
+      if (i >= 0 && _scorrimento.hasClients) {
+        _scorrimento.animateTo(
+          (i * EdificiMappaPage.altezzaRiga).clamp(0, _scorrimento.position.maxScrollExtent),
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+      return;
+    }
+    if (_conPosizione(s)) {
+      _vista.invia({'tipo': 'vai', 'id': id});
+    } else {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+          content: Text('${_testo(s, 'codice')}: senza coordinate, non è sulla mappa (Patrimonio → Sedi o Popola → Posizioni).')));
+    }
+  }
+
+  void _cambiaDismessi(bool v) {
+    setState(() => _dismessi = v);
+    _vista.invia({'tipo': 'livelli', 'livelli': {...EdificiMappaPage.livelli, 'dismesse': v}});
+  }
+
+  // ------------------------------------------------------------------ elenco
+
+  Widget _sceltaAmbito() {
+    final voci = [('', 'Tutti'), for (final a in _ambiti) (a, a)];
+    return SizedBox(
+      width: 200,
+      child: PopupMenuButton<String>(
+        key: const ValueKey('edifici-ambito'),
+        tooltip: 'Filtra per ambito',
+        position: PopupMenuPosition.under,
+        initialValue: _ambito,
+        onSelected: (v) => setState(() => _ambito = v),
+        itemBuilder: (_) => [
+          for (final (valore, testo) in voci)
+            PopupMenuItem(
+              value: valore,
+              padding: EdgeInsets.zero,
+              child: PointerInterceptor(child: ListTile(dense: true, title: Text(testo), selected: valore == _ambito)),
+            ),
+        ],
+        child: InputDecorator(
+          decoration: const InputDecoration(
+            labelText: 'Ambito',
+            isDense: true,
+            border: OutlineInputBorder(),
+            contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          ),
+          child: Row(children: [
+            Expanded(child: Text(_ambito.isEmpty ? 'Tutti' : _ambito, overflow: TextOverflow.ellipsis)),
+            const Icon(Icons.arrow_drop_down),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _cella(_Colonna c, Widget figlio) =>
+      c.$3 != null ? SizedBox(width: c.$3, child: figlio) : Expanded(flex: c.$4, child: figlio);
+
+  Widget _intestazione() {
+    final stile = Theme.of(context).textTheme.labelLarge;
+    return Container(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      child: Row(children: [
+        const SizedBox(width: 22),
+        for (final c in _colonne)
+          _cella(
+            c,
+            InkWell(
+              key: ValueKey('ordina-${c.$1}'),
+              onTap: () => setState(() {
+                if (_ordine == c.$1) {
+                  _crescente = !_crescente;
+                } else {
+                  _ordine = c.$1;
+                  _crescente = true;
+                }
+              }),
+              child: Row(children: [
+                Flexible(child: Text(c.$2, style: stile, overflow: TextOverflow.ellipsis)),
+                if (_ordine == c.$1) Icon(_crescente ? Icons.arrow_upward : Icons.arrow_downward, size: 14),
+              ]),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  Widget _riga(Map<String, dynamic> s) {
+    final tema = Theme.of(context);
+    final id = s['id'] as int;
+    final scelta = id == _scelta;
+    final posizione = _conPosizione(s);
+    final stile = tema.textTheme.bodyMedium?.copyWith(
+      color: _dismesso(s) ? tema.colorScheme.outline : null,
+      fontWeight: scelta ? FontWeight.w600 : null,
+    );
+    return Material(
+      color: scelta ? tema.colorScheme.primaryContainer : Colors.transparent,
+      child: InkWell(
+        key: ValueKey('edificio-$id'),
+        onTap: () => _scegli(id),
+        child: SizedBox(
+          height: EdificiMappaPage.altezzaRiga,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(children: [
+              SizedBox(
+                width: 22,
+                child: posizione
+                    ? null
+                    : Tooltip(
+                        message: 'Senza coordinate: non è sulla mappa',
+                        child: Icon(Icons.location_off_outlined, size: 16, color: tema.colorScheme.outline),
+                      ),
+              ),
+              for (final c in _colonne)
+                _cella(
+                  c,
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Text(_testo(s, c.$1), style: stile, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _elenco() {
+    final tema = Theme.of(context);
+    final righe = _filtrati;
+    final senza = righe.where((s) => !_conPosizione(s)).length;
+    return SizedBox(
+      width: EdificiMappaPage.larghezzaElenco,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+          child: TextField(
+            key: const ValueKey('edifici-ricerca'),
+            controller: _ricerca,
+            decoration: InputDecoration(
+              labelText: 'Cerca per codice, comune, indirizzo o denominazione',
+              isDense: true,
+              border: const OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _ricerca.text.isEmpty
+                  ? null
+                  : IconButton(tooltip: 'Svuota', icon: const Icon(Icons.clear), onPressed: _ricerca.clear),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+          child: Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            _sceltaAmbito(),
+            FilterChip(
+              key: const ValueKey('edifici-dismessi'),
+              label: const Text('Anche dismessi'),
+              selected: _dismessi,
+              onSelected: _cambiaDismessi,
+            ),
+            Text(
+              '${righe.length} edific${righe.length == 1 ? 'io' : 'i'}${senza > 0 ? ' ($senza senza coordinate)' : ''}',
+              key: const ValueKey('edifici-conteggio'),
+              style: tema.textTheme.bodySmall,
+            ),
+          ]),
+        ),
+        _intestazione(),
+        Expanded(
+          child: righe.isEmpty
+              ? Center(child: Text(_sedi.isEmpty ? 'Nessun edificio nell\'archivio.' : 'Nessun edificio con questi filtri.'))
+              : ListView.builder(
+                  controller: _scorrimento,
+                  itemExtent: EdificiMappaPage.altezzaRiga,
+                  itemCount: righe.length,
+                  itemBuilder: (_, i) => _riga(righe[i]),
+                ),
+        ),
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_errore != null) {
+      return Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(_errore!),
+          TextButton.icon(onPressed: _carica, icon: const Icon(Icons.refresh), label: const Text('Riprova')),
+        ]),
+      );
+    }
+    if (_config == null) return const Center(child: CircularProgressIndicator(semanticsLabel: 'Caricamento in corso'));
+    final tema = Theme.of(context);
+    final scelta = _sedi.where((x) => x['id'] == _scelta).firstOrNull;
+    final comandi = Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      SceltaModoMappa(modo: modoMappa, onCambia: scegliModoMappa),
+      OutlinedButton.icon(
+        key: const ValueKey('torna-edificio'),
+        onPressed: scelta == null || !_conPosizione(scelta) ? null : () => _vista.invia({'tipo': 'vai', 'id': _scelta}),
+        icon: const Icon(Icons.center_focus_strong),
+        label: const Text('Torna all\'edificio'),
+      ),
+      if (scelta != null)
+        Text('${_testo(scelta, 'codice')} · ${_testo(scelta, 'denominazione')}',
+            key: const ValueKey('edificio-scelto'), style: tema.textTheme.bodyMedium),
+    ]);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _elenco(),
+          const VerticalDivider(width: 1),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(padding: const EdgeInsets.fromLTRB(12, 12, 12, 6), child: comandi),
+                      for (final a in _avvisi)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                  child: Row(children: [
+                    Icon(Icons.cloud_off, size: 16, color: tema.colorScheme.error),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(a, style: tema.textTheme.bodySmall)),
+                  ]),
+                ),
+              Expanded(child: VistaMappa(controllo: _vista)),
+            ]),
+          ),
+        ]),
+      ),
+      const CreditiPagina(['eugenio', 'ortofoto-agea', 'catasto-ade', 'dbtr-er', 'confini-istat', 'maplibre', 'pmtiles',
+          'noto-sans']),
+    ]);
+  }
+}

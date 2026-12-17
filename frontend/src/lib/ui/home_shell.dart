@@ -12,7 +12,8 @@ import 'mcp/chiavi_mcp.dart';
 import 'contratti/contratti_page.dart';
 import 'navigazione.dart';
 import 'permessi.dart';
-import 'lavori_in_corso.dart';
+import 'lavori_in_corso.dart' show motivoInAttesaDiVerifica;
+import 'patrimonio/edifici_mappa_page.dart';
 import 'patrimonio/patrimonio_page.dart';
 import 'assistente/assistente_page.dart';
 import 'atti_page.dart';
@@ -211,10 +212,11 @@ class _HomeShellState extends State<HomeShell> {
           contrattoId: _contrattoAtto,
           conversazione: assistente ? _conversazione : null,
         )),
+      // Manutenzione ed Energia (11/12/2026): per ora l'elenco degli edifici con la mappa 3D
       if (u.vedeVoce('manutenzione'))
-        const _Voce('manutenzione', 'Manutenzione', Icons.engineering_outlined, LavoriInCorsoPage(titolo: 'Manutenzione')),
+        const _Voce('manutenzione', 'Manutenzione', Icons.engineering_outlined, EdificiMappaPage(titolo: 'Manutenzione')),
       if (u.vedeVoce('energia'))
-        const _Voce('energia', 'Energia', Icons.bolt_outlined, LavoriInCorsoPage(titolo: 'Energia')),
+        const _Voce('energia', 'Energia', Icons.bolt_outlined, EdificiMappaPage(titolo: 'Energia')),
       if (u.vedeVoce('archivi')) const _Voce('archivi', 'Archivi', Icons.folder_copy_outlined, ArchiviPage()),
       // attiva se almeno una scheda lo è (Performance: solo per gli amministratori)
       if (trasparenza.isNotEmpty)

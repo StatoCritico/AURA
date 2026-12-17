@@ -105,6 +105,12 @@ modo tollerante; finché manca basta l'utente autenticato (TODO). Dati sempre fi
 
 ## Mappa
 
+(17/12/2026) Viste **2D / 3D / Modello (in preparazione)** (`frontend/src/lib/ui/patrimonio/modo_mappa.dart`) e
+elenco degli edifici di **Manutenzione** ed **Energia** con la stessa mappa (`edifici_mappa_page.dart`: messaggio
+`vai` alla pagina della mappa, anello sulla sede scelta; rotte `/mappa/...` aperte anche con le voci Manutenzione o
+Energia). La vista «3D Tiles» (Google tramite Cesium ion), preparata l'11/12, è stata tolta prima dell'installazione:
+per un ente pubblico Cesium chiede un piano a pagamento, e le regole di Google vietano copie dei tile sul server.
+
 Dal 01/12/2026 la mappa è la pagina della mappa di EuGEnio (pagina «Modelli 3D»: `ortofoto.js`,
 `edificio3d.js`, `confini_gl.js`; stesso autore, AGPL-3.0) portata come **pagina web statica**
 `frontend/src/web/mappa3d/` (MapLibre GL 5.24 e PMTiles 4.4 inclusi, niente CDN), mostrata dalla
@@ -148,9 +154,11 @@ postMessage; la mappa rimanda lo stato (zoom, modo, avvisi sulle tessere) e il c
   particelle) della sede il cui contorno contiene il punto o, se non ce n'è, della sede visibile più vicina al punto
   (`zoomParticella` in `aura_mappa.js`; la mappa va subito sulla sede e poi sulla particella, al più zoom 19,5; senza
   particella resta sulla sede a zoom 18); Maiusc + doppio clic allontana; il clic singolo su una sede apre la scheda
-  dopo 280 ms, così il doppio clic sul simbolo non la apre. **Rotella** a mezzo livello di zoom per scatto
-  (`setWheelZoomRate(1/130)`, touchpad 1/50; MapLibre di serie 1/450): una ventina di scatti dalla Romagna (zoom 8-9)
-  al singolo edificio (17-18).
+  dopo 280 ms, così il doppio clic sul simbolo non la apre. **Rotella** a circa 0,4 livelli di zoom per scatto
+  (`setWheelZoomRate(1/162.5)`, touchpad 1/62.5; MapLibre di serie 1/450; la prima versione 1/130 e 1/50 era un po'
+  troppo veloce, ridotta del 20% il 17/12): una venticinquina di scatti dalla Romagna (zoom 8-9) al singolo edificio
+  (17-18). La **scheda sintetica** della sede (clic sul simbolo) ha la freccia per la scheda intera e la **X** per
+  chiuderla: sopra la mappa il clic fuori dalla finestra lo riceve l'iframe e non la chiude.
 - Contorni preparati di notte (17/12/2026, `common/patrimonio/contorni_notte.py`, `worker/src/contorni.py`): il
   worker scarica i contorni di **tutte le sedi** con le coordinate nella finestra `PATRIMONIO_CONTORNI_NOTTE`
   (predefinita `01:30-05:30`; vuota o `spento` = giro spento), **una richiesta alla volta** con

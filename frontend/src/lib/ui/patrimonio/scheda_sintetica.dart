@@ -6,7 +6,8 @@ import 'api_patrimonio.dart';
 import 'navigazione.dart';
 
 /// Scheda sintetica di una sede (clic su una sede nella mappa o negli elenchi collegati), con
-/// la freccia che apre la pagina Sedi con la scheda singola di quella sede.
+/// la freccia che apre la pagina Sedi con la scheda singola di quella sede e la X che la chiude
+/// (17/12/2026: sopra la mappa il clic fuori dalla finestra lo prende l'iframe, non la chiude).
 Future<void> mostraSchedaSintetica(BuildContext context, int sedeId) async {
   // il navigatore si prende qui: la finestra non sta sotto la pagina Patrimonio
   final navigatore = navigatoreDi(context);
@@ -24,12 +25,26 @@ Future<void> mostraSchedaSintetica(BuildContext context, int sedeId) async {
                 return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
               }
               if (snap.hasError) {
-                return Padding(padding: const EdgeInsets.all(24), child: Text('${snap.error}'));
+                return Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(child: Padding(padding: const EdgeInsets.all(12), child: Text('${snap.error}'))),
+                    IconButton(
+                        key: const ValueKey('chiudi-scheda-sintetica'),
+                        tooltip: 'Chiudi',
+                        onPressed: () => Navigator.pop(c),
+                        icon: const Icon(Icons.close)),
+                  ]),
+                );
               }
-              return _Sintesi(dati: snap.data!, apri: () {
-                Navigator.pop(c);
-                navigatore.vai('sedi', id: sedeId);
-              });
+              return _Sintesi(
+                dati: snap.data!,
+                apri: () {
+                  Navigator.pop(c);
+                  navigatore.vai('sedi', id: sedeId);
+                },
+                chiudi: () => Navigator.pop(c),
+              );
             },
           ),
         ),
@@ -39,10 +54,11 @@ Future<void> mostraSchedaSintetica(BuildContext context, int sedeId) async {
 }
 
 class _Sintesi extends StatelessWidget {
-  const _Sintesi({required this.dati, required this.apri});
+  const _Sintesi({required this.dati, required this.apri, required this.chiudi});
 
   final Map<String, dynamic> dati;
   final VoidCallback apri;
+  final VoidCallback chiudi;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +90,13 @@ class _Sintesi extends StatelessWidget {
             tooltip: 'Apri la scheda della sede',
             onPressed: apri,
             icon: const Icon(Icons.arrow_forward),
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            key: const ValueKey('chiudi-scheda-sintetica'),
+            tooltip: 'Chiudi',
+            onPressed: chiudi,
+            icon: const Icon(Icons.close),
           ),
         ]),
         const SizedBox(height: 12),

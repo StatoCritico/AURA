@@ -15,7 +15,8 @@ autorevole), visure e dati di visura nel database di AURA.
   allineamento della tabella `catasto` di NocoBase (con anteprima) e di catasto_visure.
 
 Permessi: voce "patrimonio" della matrice dei gruppi (`richiede_voce`): "mostra" per leggere,
-"usa" per modificare. I dati di NocoBase sono dell'ente NOCOBASE_ENTE (se indicato).
+"usa" per modificare. Le rotte della mappa (`/mappa/...`) si aprono anche con le voci Manutenzione
+ed Energia (elenco degli edifici con la mappa 3D, 11/12/2026). I dati di NocoBase sono dell'ente NOCOBASE_ENTE (se indicato).
 """
 
 from __future__ import annotations
@@ -74,10 +75,13 @@ from web import ErroreApi, allegato, nessun_contenuto
 
 try:  # matrice dei permessi per gruppo (agente amministrazione)
     from auth.gruppi import (
+        controlla_voce as _controlla_voce,  # type: ignore[import-not-found]
+    )
+    from auth.gruppi import (
         richiede_voce as _richiede_voce,  # type: ignore[import-not-found]
     )
 except ImportError:  # pragma: no cover - modulo sempre presente dopo l'unione delle aree
-    _richiede_voce = None
+    _richiede_voce = _controlla_voce = None
 
 log = logging.getLogger("atti_api.patrimonio")
 bp = Blueprint("patrimonio", __name__, url_prefix="/api/v1/patrimonio")
@@ -119,6 +123,15 @@ def _accesso(livello: str):
 
 lettura = _accesso("mostra")
 scrittura_ = _accesso("usa")
+
+# La mappa serve anche a Manutenzione ed Energia (elenco degli edifici con la mappa 3D, 11/12/2026):
+# basta «Mostra» su una delle tre voci.
+VOCI_MAPPA = ("patrimonio", "manutenzione", "energia")
+
+
+def lettura_mappa(vista):
+    interna = _controlla_voce(VOCI_MAPPA, "mostra")(vista) if _controlla_voce is not None else vista
+    return wraps(vista)(autenticato(modulo=None)(interna))
 
 
 def _errore_valore(e: Exception) -> ErroreApi:
@@ -227,7 +240,7 @@ async def descrizione():
 # --------------------------------------------------------------------------- mappa
 
 @bp.get("/mappa/config")
-@lettura
+@lettura_mappa
 async def mappa_config():
     return {
         "fonti": [f.pubblica() for f in mappa.fonti().values()],
@@ -242,13 +255,17 @@ async def mappa_config():
 
 
 @bp.get("/mappa/sedi")
-@lettura
+@lettura_mappa
 async def mappa_sedi():
     """Sedi con le coordinate (con i filtri della query string) per i segnaposto, e il riepilogo
     di quelle che non si possono mettere sulla mappa (`diagnosi`).
 
     Le coordinate si leggono come testo (type_coerce): una colonna reale VARCHAR con la virgola
-    non deve far fallire la richiesta; mappa.coordinate() le interpreta e corregge lat/lon scambiate."""
+    non deve far fallire la richiesta; mappa.coordinate() le interpreta e corregge lat/lon scambiate.
+
+    Con `anche_senza_posizione=1` (elenco degli edifici di Manutenzione ed Energia) ci sono anche le
+    sedi senza coordinate utilizzabili, con lat e lon nulli (la mappa le salta)."""
+    tutte = (request.args.get("anche_senza_posizione") or "").lower() in ("1", "true", "si", "sì")
     presenti = await _presenti("sedi")
     q = await _query("sedi", presenti=presenti)
     # i raggruppamenti territoriali sono entità di area, senza luogo fisico: fuori dalla mappa e dal conteggio
@@ -265,7 +282,7 @@ async def mappa_sedi():
     for s in sedi:
         lat, lon, esito = mappa.coordinate(*grezze.get(s.id, (None, None)))
         esiti[esito] = esiti.get(esito, 0) + 1
-        if lat is None:
+        if lat is None and not tutte:
             continue
         tipo = mappa.tipo_sede(s.tipo)
         tipi_ignoti += tipo == "altro"
@@ -301,7 +318,7 @@ def _motivo(e: Exception) -> str:
 
 
 @bp.get("/mappa/tessere/<fonte>/<int:z>/<int:x>/<int:y>.png")
-@lettura
+@lettura_mappa
 async def tessera(fonte: str, z: int, x: int, y: int):
     f = mappa.fonti().get(fonte)
     if f is None:
@@ -338,7 +355,7 @@ async def tessera(fonte: str, z: int, x: int, y: int):
 
 
 @bp.get("/mappa/contorni")
-@lettura
+@lettura_mappa
 async def mappa_contorni():
     """Contorni catastali delle sedi `ids` (fino a 200) per il retino della mappa da vicino e per il
     doppio clic (common/patrimonio/contorni.py). Quelli già pronti (giro notturno del worker,
@@ -415,7 +432,7 @@ async def mappa_contorni_riepilogo():
 
 
 @bp.get("/mappa/prova-tessere")
-@lettura
+@lettura_mappa
 async def prova_tessere():
     """Diagnosi: il server raggiunge le fonti delle tessere? Una tessera per fonte sopra Ravenna."""
     esito = {}
