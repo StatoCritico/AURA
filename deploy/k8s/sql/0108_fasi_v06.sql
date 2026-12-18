@@ -39,6 +39,8 @@ SET @sql := IF(@manca, 'ALTER TABLE fasi ADD COLUMN bitrix_servizi VARCHAR(60) N
 PREPARE passo FROM @sql; EXECUTE passo; DEALLOCATE PREPARE passo;
 
 -- tabelle di appoggio (cancellate in fondo)
+SET @coll_fasi := (SELECT COLLATION_NAME FROM information_schema.COLUMNS
+                   WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'fasi' AND COLUMN_NAME = 'nome_sottocartella');
 DROP TABLE IF EXISTS tmp_fasi_v06;
 CREATE TABLE tmp_fasi_v06 (
     codice         CHAR(2) PRIMARY KEY,
@@ -50,6 +52,10 @@ CREATE TABLE tmp_fasi_v06 (
     bitrix_lavori  VARCHAR(60),
     bitrix_servizi VARCHAR(60)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- stessa collazione della tabella fasi (su datitec fasi è utf8mb4_unicode_ci e il database ha utf8mb4_0900_ai_ci)
+SET @sql := CONCAT('ALTER TABLE tmp_fasi_v06 CONVERT TO CHARACTER SET utf8mb4 COLLATE ', @coll_fasi);
+PREPARE passo FROM @sql; EXECUTE passo; DEALLOCATE PREPARE passo;
 
 INSERT INTO tmp_fasi_v06 (codice, nome, cartella, ordine, descrizione, parole_chiave, bitrix_lavori, bitrix_servizi)
               SELECT '00' AS codice, 'Corrisp' AS nome, '00_Corrisp' AS cartella, 0 AS ordine,
@@ -218,6 +224,10 @@ CREATE TABLE tmp_fasi_v04_v06 (
     provvisorio  CHAR(2) NOT NULL   -- codice provvisorio durante lo scambio: 09 -> A9, 45 -> E5
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- stessa collazione della tabella fasi (su datitec fasi è utf8mb4_unicode_ci e il database ha utf8mb4_0900_ai_ci)
+SET @sql := CONCAT('ALTER TABLE tmp_fasi_v04_v06 CONVERT TO CHARACTER SET utf8mb4 COLLATE ', @coll_fasi);
+PREPARE passo FROM @sql; EXECUTE passo; DEALLOCATE PREPARE passo;
+
 INSERT INTO tmp_fasi_v04_v06 (cartella_v04, cartella_v06, codice_v04, codice_v06, provvisorio)
 SELECT c.cartella_v04, c.cartella_v06, LEFT(c.cartella_v04, 2), LEFT(c.cartella_v06, 2),
        CONCAT(ELT(LEFT(c.cartella_v04, 1) + 1, 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'), SUBSTRING(c.cartella_v04, 2, 1))
@@ -274,6 +284,9 @@ UPDATE fasi f JOIN tmp_fasi_v04_v06 c ON f.nome_sottocartella = c.cartella_v04
 -- enti con fasi v04 ancora da convertire (i passi 3 e 4 agiscono solo per loro)
 DROP TABLE IF EXISTS tmp_enti_v04;
 CREATE TABLE tmp_enti_v04 (ente_id CHAR(36) PRIMARY KEY) ENGINE=InnoDB;
+-- stessa collazione della tabella fasi
+SET @sql := CONCAT('ALTER TABLE tmp_enti_v04 CONVERT TO CHARACTER SET utf8mb4 COLLATE ', @coll_fasi);
+PREPARE passo FROM @sql; EXECUTE passo; DEALLOCATE PREPARE passo;
 INSERT INTO tmp_enti_v04 (ente_id)
 SELECT DISTINCT f.ente_id FROM fasi f JOIN tmp_fasi_v04_v06 c ON f.nome_sottocartella = c.cartella_v04;
 
@@ -298,9 +311,10 @@ DELETE f4 FROM fasi f4
 -- 4. modelli di atto: classificazione.fasi dai codici v04 ai v06 (gli altri codici restano)
 UPDATE modelli_atto m
    SET m.definizione_json = JSON_SET(m.definizione_json, '$.classificazione.fasi', (
-         SELECT JSON_ARRAYAGG(COALESCE(c.codice_v06, j.codice))
+         -- collazione esplicita: la colonna di JSON_TABLE prende quella del database, che può essere diversa
+         SELECT JSON_ARRAYAGG(COALESCE(c.codice_v06 COLLATE utf8mb4_bin, j.codice COLLATE utf8mb4_bin))
            FROM JSON_TABLE(m.definizione_json, '$.classificazione.fasi[*]' COLUMNS (codice VARCHAR(10) PATH '$')) j
-           LEFT JOIN tmp_fasi_v04_v06 c ON c.codice_v04 = j.codice))
+           LEFT JOIN tmp_fasi_v04_v06 c ON c.codice_v04 COLLATE utf8mb4_bin = j.codice COLLATE utf8mb4_bin))
  WHERE m.ente_id IN (SELECT ente_id FROM tmp_enti_v04)
    AND JSON_LENGTH(m.definizione_json, '$.classificazione.fasi') > 0;
 -- la riga «fasi: [...]» della classificazione nel sorgente YAML riprende l'elenco dalla definizione già

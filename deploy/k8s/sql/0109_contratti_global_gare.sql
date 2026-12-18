@@ -223,16 +223,18 @@ BEGIN
     END IF;
     SET NEW.anno = COALESCE(NEW.anno, YEAR(CURRENT_DATE));
     SET NEW.progressivo = NULL;
+    -- l'anno a due cifre si confronta con un'espressione e non con v_aa: una variabile senza collazione
+    -- prende quella del database, diversa da quella di contratti su datitec (errore 1267)
     SET v_aa = LPAD(MOD(NEW.anno, 100), 2, '0');
     IF NEW.codice IS NULL THEN
       SELECT COALESCE(MAX(CAST(SUBSTRING(codice, 4) AS UNSIGNED)), 0) + 1 INTO v_n
-        FROM contratti WHERE codice REGEXP CONCAT('^', v_aa, 'G[0-9]{2,3}$');
+        FROM contratti WHERE codice REGEXP '^[0-9]{2}G[0-9]{2,3}$' AND LEFT(codice, 2) = LPAD(MOD(NEW.anno, 100), 2, '0');
       IF v_n > 999 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Numerazione delle gare dell anno esaurita (AAG999)';
       END IF;
       -- due inserimenti simultanei con lo stesso numero sono respinti da uq_contratti_codice
       SET NEW.codice = CONCAT(v_aa, 'G', LPAD(v_n, IF(v_n > 99, 3, 2), '0'));
-    ELSEIF LEFT(NEW.codice, 2) <> v_aa THEN
+    ELSEIF LEFT(NEW.codice, 2) <> LPAD(MOD(NEW.anno, 100), 2, '0') THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Codice di gara incoerente con l anno: AAGNN (es. 27G01)';
     END IF;
   ELSE
