@@ -23,7 +23,8 @@ verifica. Ogni minuto il worker:
   classificazione con il modello interno, riepilogo agli iscritti);
 - cancella ricerche registrate e feedback scaduti (common/registro_ricerche.py);
 - esegue i giri dei webhook rimasti in coda (Archivi → Webhook, webhook.py);
-- di notte prepara i contorni catastali delle sedi per la mappa del Patrimonio (contorni.py).
+- di notte prepara i contorni catastali delle sedi per la mappa del Patrimonio (contorni.py);
+- ogni 7 giorni aggiorna i codici Belfiore dei comuni dall'elenco dell'ISTAT (belfiore.py).
 """
 
 from __future__ import annotations
@@ -64,6 +65,7 @@ from common.normattiva import NormattivaClient
 from common.verifica import analizza
 from archivi import LavoriArchivi
 from webhook import LavoriWebhook
+from belfiore import LavoriBelfiore
 from contorni import LavoriContorni
 from assistente import LavoriAssistente
 from strumenti import LavoriStrumenti
@@ -115,6 +117,8 @@ class Worker:
         # Archivi → Webhook (AURA): RUP dei contratti verso Bitrix24, stessa coda «archivi»
         self.webhook = LavoriWebhook(sessionmaker, settings)
         self.contorni = LavoriContorni(sessionmaker, settings, getattr(self.webhook, "sessionmaker_nocobase", None))
+        # Patrimonio → Identifica (18/12/2026): codici Belfiore dei comuni dall'elenco dell'ISTAT, ogni 7 giorni
+        self.belfiore = LavoriBelfiore(settings)
         self._ultima_pulizia_ricerche = datetime.min
 
     def ferma(self) -> None:
@@ -547,6 +551,11 @@ class Worker:
                 log.info("Contorni catastali: avviato il giro notturno")
         except Exception:
             log.exception("Errore nell'avvio del giro notturno dei contorni")
+        try:
+            if self.belfiore.controlla():
+                log.info("Codici Belfiore dei comuni: avviato l'aggiornamento dall'ISTAT")
+        except Exception:
+            log.exception("Errore nell'avvio dell'aggiornamento dei codici Belfiore")
         await self.controlla_temi()
         await self.invia_email()
         await self.pulisci_ricerche()
@@ -643,4 +652,5 @@ class Worker:
         await self.archivi.attendi_tutti()
         await self.webhook.attendi_tutti()
         await self.contorni.ferma()
+        await self.belfiore.ferma()
         log.info("Worker %s fermato", self.nome)

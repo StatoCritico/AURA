@@ -39,6 +39,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("home", "AURA-Home", None),
     ("patrimonio", "Patrimonio", None),
     ("patrimonio.mappa", "Mappa", "patrimonio"),
+    ("patrimonio.identifica", "Identifica", "patrimonio"),
     ("patrimonio.ambiti", "Ambiti", "patrimonio"),
     ("patrimonio.comuni", "Comuni", "patrimonio"),
     ("patrimonio.sedi", "Sedi", "patrimonio"),

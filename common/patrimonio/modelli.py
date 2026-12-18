@@ -119,6 +119,62 @@ class CatastoVisura(Base):
                                                         onupdate=datetime.now, info=_i("Modificato il", **_SISTEMA))  # fmt: skip
 
 
+STATI_MAPPA = ("inclusa", "esclusa")
+
+
+class CatastoMappa(Base):
+    """Particella catastale scelta (o tolta) sulla mappa per una sede, Patrimonio → Identifica
+    (18/12/2026, migrazione 0111): riferimento nazionale AdE con il codice Belfiore, geometria letta
+    dal WFS, stato inclusa/esclusa, righe della tabella `catasto` create (uuid). Il contorno della
+    sede sulla mappa si disegna da qui (contorni.py)."""
+
+    __tablename__ = "catasto_mappa"
+    __table_args__ = (UniqueConstraint("ente_id", "sede_id", "rif", name="uq_catasto_mappa"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    sede_id: Mapped[int] = mapped_column(Integer)
+    rif: Mapped[str] = mapped_column(String(40))
+    belfiore: Mapped[str] = mapped_column(String(4))
+    sezione: Mapped[str | None] = mapped_column(String(2))
+    foglio: Mapped[int] = mapped_column(Integer)
+    numero: Mapped[str] = mapped_column(String(10))
+    stato: Mapped[str] = mapped_column(String(10), default="inclusa")
+    geometria: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    geometria_il: Mapped[datetime | None] = mapped_column(DateTime)
+    catasto_uuid: Mapped[list[str] | None] = mapped_column(JSON)
+    utente_id: Mapped[str | None] = mapped_column(String(36))
+    utente: Mapped[str | None] = mapped_column(String(100))
+    note: Mapped[str | None] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, server_default=func.now())
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, default=datetime.now, server_default=func.now(),
+                                                        onupdate=datetime.now)  # fmt: skip
+
+
+FORME_TETTO = ("auto", "capanna", "padiglione", "monofalda", "piano")
+
+
+class TettoScelto(Base):
+    """Tetto disegnato da un utente nella vista «Modello» della mappa (18/12/2026, migrazione 0111): corpo di un archivio
+    3D di EuGEnio (archivio come nella chiave di EuGEnio, es. «cc-by/er/cesena», e id del corpo), forma e inclinazione.
+    Vale per tutti gli utenti dell'ente e prevale sulle stime."""
+
+    __tablename__ = "tetti_scelti"
+    __table_args__ = (UniqueConstraint("ente_id", "archivio", "corpo_id", name="uq_tetti_scelti"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    archivio: Mapped[str] = mapped_column(String(200))
+    corpo_id: Mapped[str] = mapped_column(String(80))
+    forma: Mapped[str] = mapped_column(String(12), default="auto")
+    inclinazione: Mapped[float | None] = mapped_column(Double)
+    utente_id: Mapped[str | None] = mapped_column(String(36))
+    utente: Mapped[str | None] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, server_default=func.now())
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, default=datetime.now, server_default=func.now(),
+                                                        onupdate=datetime.now)  # fmt: skip
+
+
 # Tabelle della voce Patrimonio: nome nell'API -> modello. Le prime cinque sono di NocoBase.
 MODELLI: dict[str, type] = {
     "ambiti": nb.Ambito,

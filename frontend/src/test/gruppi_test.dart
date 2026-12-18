@@ -139,7 +139,7 @@ void main() {
     expect(find.byKey(const Key('riga-patrimonio.sedi')), findsNothing);
 
     // una voce sola si apre con un clic sulla riga
-    await tester.tap(find.text('Patrimonio (8)'));
+    await tester.tap(find.text('Patrimonio (9)'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('riga-patrimonio.sedi')), findsOneWidget);
     expect(find.byKey(const Key('riga-contratti.operatori')), findsNothing);

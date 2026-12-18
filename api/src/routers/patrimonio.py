@@ -40,11 +40,14 @@ import httpx
 from common.nocobase import scrittura
 from common.nocobase.db import colonne_presenti, messaggio_errore
 from common.nocobase.modelli import Catasto, Comune, Sede
-from common.patrimonio import allinea, archivio_catasto, contorni, fogli, mappa, tabelle
+from common.patrimonio import allinea, archivio_catasto, belfiore, contorni, fogli, identifica, mappa, tabelle
 from common.patrimonio.modelli import (
     MODELLI,
     TABELLE_SOLA_LETTURA,
+    FORME_TETTO,
+    CatastoMappa,
     CatastoVisura,
+    TettoScelto,
     Visura,
     di_nocobase,
 )
@@ -371,26 +374,23 @@ async def mappa_contorni():
     richiede_ente_nocobase()
     q = await scrittura.seleziona(db_nocobase(), Sede)
     sedi = [s for s in (await db_nocobase().scalars(q.where(Sede.id.in_(ids)))).all() if mappa.ha_posizione(s.tipo)]
-    grezze = {r[0]: (r[1], r[2]) for r in await db_nocobase().execute(select(
-        Sede.id, type_coerce(Sede.latitudine, String), type_coerce(Sede.longitudine, String),
-    ).where(Sede.id.in_([s.id for s in sedi])))} if sedi else {}  # fmt: skip
-    unita = await _unita_valide({s.id for s in sedi}) if sedi else []
+    dati = await identifica.ingressi(db_nocobase(), await _sessione_identifica(), [s.id for s in sedi],
+                                     impostazioni().archivio_dir, ente_id(), sedi) if sedi else {}  # fmt: skip
     cartella = contorni.cartella(impostazioni().archivio_dir)
     uscita: dict[str, dict] = {}
     errori: dict[str, str] = {}
     da_fare = []
     in_attesa: list[int] = []
     for s in sedi:
-        lat, lon, _ = mappa.coordinate(*grezze.get(s.id, (None, None)))
-        if lat is None:
+        x = dati.get(s.id)
+        if x is None or x.lat is None:
             continue
-        rif = contorni.riferimenti((u.foglio, u.particella) for u in unita if u.sede_id == s.id)
-        chiave = contorni.chiave_cache(lat, lon, rif)
+        chiave = x.chiave
         conservato = contorni.leggi_cache(cartella, s.id, chiave)
         if conservato is not None:
             uscita[str(s.id)] = conservato
         else:
-            da_fare.append((s.id, lat, lon, rif, chiave))
+            da_fare.append((s.id, x.lat, x.lon, x.rif, chiave, x.identificate))
     in_attesa = [x[0] for x in da_fare[6:]]
     da_fare = da_fare[:6]
     if da_fare:
@@ -398,10 +398,10 @@ async def mappa_contorni():
                                      headers={"User-Agent": "AURA-patrimonio/1.0 (AUSL della Romagna)"}) as c:  # fmt: skip
             limite = asyncio.Semaphore(6)
 
-            async def una(sid, lat, lon, rif, chiave):
+            async def una(sid, lat, lon, rif, chiave, identificate):
                 async with limite:
                     try:
-                        r = await contorni.contorno(c, lat, lon, rif)
+                        r = await contorni.contorno(c, lat, lon, rif, identificate)
                     except (httpx.HTTPError, ValueError, ET.ParseError) as e:
                         errori[str(sid)] = _motivo(e)
                         return
@@ -448,6 +448,495 @@ async def prova_tessere():
         except (httpx.HTTPError, ValueError) as e:
             esito[f.id] = {"ok": False, "nome": f.nome, "motivo": _motivo(e), "indirizzo": f.url.split("?")[0]}
     return {"fonti": esito}
+
+
+# --------------------------------------------------------------------------- tetti scelti (18/12/2026 sera)
+# Vista «Modello» della mappa (web/mappa3d/aura_modello.js): con la tegola l'utente dà a un corpo degli archivi di EuGEnio
+# un tetto a falde (forma e inclinazione) o lo riporta piano; AURA lo ricorda per tutti gli utenti dell'ente (tabella
+# tetti_scelti, migrazione 0111). Leggere: chi apre la mappa; scrivere: «Usa» su Mappa, Identifica, Manutenzione o Energia.
+VOCI_TETTI = ("patrimonio.mappa", "patrimonio.identifica", "manutenzione", "energia")
+_CHIAVE_TETTO = re.compile(r"^([A-Za-z0-9_./-]{1,200})\|([A-Za-z0-9_.:-]{1,80})$")
+
+
+def scrittura_tetti(vista):
+    interna = _controlla_voce(VOCI_TETTI, "usa")(vista) if _controlla_voce is not None else vista
+    return wraps(vista)(autenticato(modulo=None)(interna))
+
+
+def _tetto_valido(chiave: Any, forma: Any, inclinazione: Any) -> tuple[str, str, str, float | None]:
+    """(archivio, corpo, forma, inclinazione) controllati; ValueError con il motivo."""
+    m = _CHIAVE_TETTO.match(str(chiave or ""))
+    if not m or ".." in m.group(1):
+        raise ValueError(f"corpo non valido: {chiave}")
+    f = str(forma or "auto").lower()
+    if f not in FORME_TETTO:
+        raise ValueError(f"forma del tetto non valida: {forma} (auto, capanna, padiglione, monofalda, piano)")
+    i = None
+    if f != "piano":
+        try:
+            i = round(min(60.0, max(5.0, float(inclinazione if inclinazione not in (None, "") else 22))), 1)
+        except (TypeError, ValueError) as e:
+            raise ValueError(f"inclinazione non valida: {inclinazione}") from e
+    return m.group(1), m.group(2), f, i
+
+
+async def _sessione_tetti():
+    s = await _sessione_identifica()
+    if s is None:
+        raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, "Tetti scelti non ancora installati: manca la migrazione 0111")
+    return s
+
+
+def _tetto_json(t: TettoScelto) -> dict:
+    return {"f": t.forma, "i": t.inclinazione, "u": t.utente,
+            "t": (t.updated_at or t.created_at).isoformat(timespec="seconds") if (t.updated_at or t.created_at) else None}
+
+
+@bp.get("/mappa/tetti")
+@lettura_mappa
+async def mappa_tetti():
+    """Tetti scelti dagli utenti dell'ente: {"tetti": {"archivio|corpo": {f, i, u, t}}, "modificabile": bool}."""
+    s = await _sessione_identifica()
+    tetti = {}
+    if s is not None:
+        for t in (await s.scalars(select(TettoScelto).where(TettoScelto.ente_id == ente_id()))).all():
+            tetti[f"{t.archivio}|{t.corpo_id}"] = _tetto_json(t)
+    modificabile = False
+    if _controlla_voce is not None and s is not None:
+        from auth.gruppi import verifica_voce
+
+        try:
+            await verifica_voce(VOCI_TETTI, "usa")
+            modificabile = True
+        except ErroreApi:
+            modificabile = False
+    elif s is not None:
+        modificabile = True
+    return {"tetti": tetti, "modificabile": modificabile, "installata": s is not None}
+
+
+async def _salva_tetto(s, archivio: str, corpo: str, forma: str, inclinazione: float | None) -> TettoScelto:
+    t = (await s.scalars(select(TettoScelto).where(TettoScelto.ente_id == ente_id(), TettoScelto.archivio == archivio,
+                                                   TettoScelto.corpo_id == corpo))).first()  # fmt: skip
+    if t is None:
+        t = TettoScelto(ente_id=ente_id(), archivio=archivio, corpo_id=corpo)
+        s.add(t)
+    t.forma, t.inclinazione, t.utente_id, t.utente = forma, inclinazione, utente().id, utente().username
+    return t
+
+
+@bp.put("/mappa/tetti")
+@scrittura_tetti
+async def mappa_tetti_salva():
+    """Un tetto: {chiave: "archivio|corpo", forma, inclinazione}."""
+    s = await _sessione_tetti()
+    corpo = request.get_json(silent=True) or {}
+    try:
+        archivio, cid, forma, incl = _tetto_valido(corpo.get("chiave"), corpo.get("forma"), corpo.get("inclinazione"))
+    except ValueError as e:
+        raise _errore_valore(e) from e
+    t = await _salva_tetto(s, archivio, cid, forma, incl)
+    audit(db(), utente(), "tetto", f"{archivio}|{cid}", "SCELTO", {"forma": forma, "inclinazione": incl})
+    await _commit(s)
+    return {"chiave": f"{archivio}|{cid}", "tetto": _tetto_json(t)}
+
+
+@bp.delete("/mappa/tetti")
+@scrittura_tetti
+async def mappa_tetti_togli():
+    """Toglie la scelta di un tetto (?chiave=archivio|corpo): il corpo torna alla stima."""
+    s = await _sessione_tetti()
+    try:
+        archivio, cid, _f, _i = _tetto_valido(request.args.get("chiave"), "auto", 22)
+    except ValueError as e:
+        raise _errore_valore(e) from e
+    t = (await s.scalars(select(TettoScelto).where(TettoScelto.ente_id == ente_id(), TettoScelto.archivio == archivio,
+                                                   TettoScelto.corpo_id == cid))).first()  # fmt: skip
+    if t is not None:
+        await s.delete(t)
+        audit(db(), utente(), "tetto", f"{archivio}|{cid}", "TOLTO", {})
+        await _commit(s)
+    return nessun_contenuto()
+
+
+@bp.post("/mappa/tetti/importa")
+@scrittura_tetti
+async def mappa_tetti_importa():
+    """Tetti da un file esportato da AURA o da EuGEnio («eugenio-tetti»: {tetti: {archivio|corpo: {i} | {f, i}}}), al più
+    20.000; uniti a quelli che ci sono (stessa chiave: vince il file)."""
+    s = await _sessione_tetti()
+    tetti = (request.get_json(silent=True) or {}).get("tetti")
+    if not isinstance(tetti, dict) or not tetti:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Nessun tetto nel file")
+    if len(tetti) > 20000:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Al più 20.000 tetti per file")
+    fatti, scartati = 0, []
+    for k, v in tetti.items():
+        v = v if isinstance(v, dict) else {"i": v}
+        try:
+            archivio, cid, forma, incl = _tetto_valido(k, v.get("f") or "auto", v.get("i"))
+        except ValueError as e:
+            scartati.append(str(e))
+            continue
+        await _salva_tetto(s, archivio, cid, forma, incl)
+        fatti += 1
+    audit(db(), utente(), "tetto", "importa", "IMPORTATI", {"tetti": fatti, "scartati": len(scartati)})
+    await _commit(s)
+    return {"importati": fatti, "scartati": scartati[:20], "n_scartati": len(scartati)}
+
+
+# --------------------------------------------------------------------------- Identifica (18/12/2026)
+# Patrimonio → Identifica (common/patrimonio/identifica.py): particelle della sede scelte sulla mappa,
+# scritte nella tabella catasto e in catasto_mappa. Voce del menu propria, `patrimonio.identifica`:
+# «Mostra» per vedere sede, particelle e anteprima, «Usa» per confermare.
+
+def _voce_identifica(livello: str):
+    def decoratore(vista):
+        interna = _controlla_voce("patrimonio.identifica", livello)(vista) if _controlla_voce is not None else vista
+        return wraps(vista)(autenticato(modulo=None)(interna))
+
+    return decoratore
+
+
+identifica_mostra = _voce_identifica("mostra")
+identifica_usa = _voce_identifica("usa")
+_tabella_identifica: dict[str, float] = {}  # "si"/"no" → quando si è controllato (per processo)
+
+
+async def _sessione_identifica():
+    """Sessione del database di AURA se ha la tabella catasto_mappa (migrazione 0111), altrimenti None:
+    senza la migrazione la mappa funziona come prima."""
+    adesso = time.monotonic()
+    if _tabella_identifica.get("si"):
+        return db()
+    if adesso - _tabella_identifica.get("no", -1e9) < 60:
+        return None
+    from sqlalchemy import inspect
+
+    try:
+        c = await db().connection()
+        ha = await c.run_sync(lambda x: inspect(x).has_table(CatastoMappa.__tablename__))
+    except DBAPIError:
+        ha = False
+    _tabella_identifica["si" if ha else "no"] = adesso
+    return db() if ha else None
+
+
+async def _sessione_identifica_obbligatoria():
+    s = await _sessione_identifica()
+    if s is None:
+        raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE,
+                        "Identifica non è ancora installata: manca la migrazione 0111 (tabella catasto_mappa)")
+    return s
+
+
+async def _sede_identifica(sede_id) -> Sede:
+    richiede_ente_nocobase()
+    try:
+        sid = int(sede_id)
+    except (TypeError, ValueError) as e:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indicare la sede") from e
+    s = await scrittura.leggi(db_nocobase(), Sede, sid, anche_chiusi=False)
+    if s is None:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Sede non trovata")
+    return s
+
+
+def _testo_particella(bel: str, foglio, numero, tab: belfiore.Tabella) -> str:
+    return f"{tab.nome(bel) or bel or 'comune ?'} fg {foglio} part {numero}"
+
+
+async def _proprietari(tab: belfiore.Tabella, comuni: dict[int, Comune]) -> dict[tuple, list[dict]]:
+    """(belfiore, foglio, numero) → sedi che hanno la particella (tabella catasto o Identifica)."""
+    unita = await _unita_valide()
+    sedi = {x.id: x for x in await _per_id("sedi", {u.sede_id for u in unita})}
+    uscita: dict[tuple, list[dict]] = {}
+
+    def aggiungi(k, sid):
+        s = sedi.get(sid)
+        if s is not None and all(x["id"] != sid for x in uscita.setdefault(k, [])):
+            uscita[k].append({"id": sid, "codice": s.codice, "denominazione": s.denominazione})
+
+    for u in unita:
+        s = sedi.get(u.sede_id)
+        c = comuni.get(u.comune_catastale_id or (s.comune_id if s else None) or 0)
+        aggiungi(identifica.chiave_particella((tab.belfiore(c.codice_istat) if c else "") or "", u.foglio, u.particella), u.sede_id)
+    if (sa := await _sessione_identifica()) is not None:
+        righe = (await sa.scalars(select(CatastoMappa).where(CatastoMappa.ente_id == ente_id(),
+                                                             CatastoMappa.stato == "inclusa"))).all()  # fmt: skip
+        mancanti = {r.sede_id for r in righe} - set(sedi)
+        sedi |= {x.id: x for x in await _per_id("sedi", mancanti)}
+        for r in righe:
+            aggiungi(identifica.chiave_particella(r.belfiore, r.foglio, r.numero), r.sede_id)
+    return uscita
+
+
+@bp.get("/identifica/stato")
+@identifica_mostra
+async def identifica_stato():
+    """Sede da correggere: punto, righe della tabella catasto raggruppate per particella (con il codice
+    Belfiore del comune catastale), particelle di Identifica, contorno attuale e codici dei comuni."""
+    s = await _sede_identifica(request.args.get("sede_id"))
+    comuni = await identifica.comuni_istat(db_nocobase())
+    tab = belfiore.tabella(impostazioni().archivio_dir)
+    grezze = (await db_nocobase().execute(select(type_coerce(Sede.latitudine, String), type_coerce(Sede.longitudine, String))
+                                          .where(Sede.id == s.id))).first() or (None, None)  # fmt: skip
+    lat, lon, esito_punto = mappa.coordinate(*grezze)
+    unita = await _unita_valide({s.id})
+    particelle: dict[tuple, dict] = {}
+    for u in unita:
+        c = comuni.get(u.comune_catastale_id or s.comune_id or 0)
+        bel = (tab.belfiore(c.codice_istat) if c else "") or ""
+        k = identifica.chiave_particella(bel, u.foglio, u.particella)
+        p = particelle.setdefault(k, {"belfiore": bel, "comune": c.denominazione if c else None, "foglio": k[1],
+                                      "numero": k[2], "righe": [], "subalterni": []})  # fmt: skip
+        p["righe"].append({"id": u.id, "subalterno": u.subalterno, "categoria": u.categoria, "principale": bool(u.principale)})
+        if u.subalterno:
+            p["subalterni"].append(u.subalterno)
+    identificate = []
+    if (sa := await _sessione_identifica()) is not None:
+        identificate = [identifica.riga_mappa(r) for r in (await sa.scalars(select(CatastoMappa).where(
+            CatastoMappa.ente_id == ente_id(), CatastoMappa.sede_id == s.id).order_by(CatastoMappa.id))).all()]  # fmt: skip
+    for d in identificate:
+        k = identifica.chiave_particella(d["belfiore"], d["foglio"], d["numero"])
+        if k in particelle:
+            particelle[k]["identifica"] = {"stato": d["stato"], "rif": d["rif"]}
+    contorno = None
+    if lat is not None:
+        dati = await identifica.ingressi(db_nocobase(), await _sessione_identifica(), [s.id], impostazioni().archivio_dir,
+                                         ente_id(), [s])  # fmt: skip
+        contorno = contorni.leggi_cache(contorni.cartella(impostazioni().archivio_dir), s.id, dati[s.id].chiave)
+    comune = comuni.get(s.comune_id or 0)
+    return {
+        "sede": {"id": s.id, "codice": s.codice, "denominazione": s.denominazione, "tipo": mappa.tipo_sede(s.tipo),
+                 "categoria": s.categoria, "lat": lat, "lon": lon, "esito_punto": esito_punto,
+                 "indirizzo": " ".join(x for x in (s.indirizzo, s.localita) if x) or None,
+                 "comune": comune.denominazione if comune else None,
+                 "belfiore": (tab.belfiore(comune.codice_istat) if comune else None)},
+        "particelle": [p | {"testo": _testo_particella(p["belfiore"], p["foglio"], p["numero"], tab)} for p in particelle.values()],
+        "identificate": [{k: v for k, v in d.items() if k != "geometria"} for d in identificate],
+        "contorno": contorno,
+        "codici_comuni": tab.info(),
+        "installata": await _sessione_identifica() is not None,
+    }  # fmt: skip
+
+
+@bp.get("/identifica/particelle")
+@identifica_mostra
+async def identifica_particelle():
+    """Particelle del WFS dell'AdE attorno a un punto (lat, lon, raggio in metri fino a 600) come
+    FeatureCollection, con le sedi che già le hanno (tabella catasto o Identifica)."""
+    richiede_ente_nocobase()
+    try:
+        lat, lon = float(request.args["lat"]), float(request.args["lon"])
+        raggio = float(request.args.get("raggio") or identifica.RAGGIO_PREDEFINITO)
+    except (KeyError, ValueError) as e:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indicare lat, lon e raggio") from e
+    if not (35 <= lat <= 48 and 6 <= lon <= 19):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Punto fuori dall'Italia")
+    if not contorni.wfs():
+        raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, "WFS delle particelle spento (PATRIMONIO_CATASTO_WFS vuota)")
+    tab = belfiore.tabella(impostazioni().archivio_dir)
+    async with httpx.AsyncClient(timeout=60, follow_redirects=True,
+                                 headers={"User-Agent": "AURA-patrimonio/1.0 (AUSL della Romagna; Identifica)"}) as c:  # fmt: skip
+        try:
+            particelle = await identifica.particelle_attorno(c, lat, lon, raggio)
+        except (httpx.HTTPError, ValueError, ET.ParseError) as e:
+            raise ErroreApi(HTTPStatus.BAD_GATEWAY, f"Particelle non disponibili dal WFS dell'AdE: {_motivo(e)}") from e
+    proprietari = await _proprietari(tab, await identifica.comuni_istat(db_nocobase()))
+    features = []
+    for p in particelle:
+        f = identifica.feature(p, tab)
+        f["properties"]["sedi"] = proprietari.get(identifica.chiave_particella(p.comune, p.foglio, p.numero), [])
+        features.append(f)
+    return {"type": "FeatureCollection", "features": features, "centro": [lon, lat],
+            "raggio": max(20.0, min(raggio, identifica.RAGGIO_MASSIMO)), "attribuzione": contorni.ATTRIBUZIONE}
+
+
+async def _operazioni_identifica(corpo: dict) -> tuple[Sede, list[dict], list[str]]:
+    """Operazioni proposte dalle scelte della pagina: {sede_id, aggiungi: [{rif, geometria, subalterni}],
+    togli: [{rif} | {belfiore, foglio, numero}], punto: {lat, lon} | null}. Ogni operazione ha un id
+    stabile (le caselle dell'anteprima) e i dati per eseguirla."""
+    s = await _sede_identifica(corpo.get("sede_id"))
+    comuni = await identifica.comuni_istat(db_nocobase())
+    tab = belfiore.tabella(impostazioni().archivio_dir)
+    unita = await _unita_valide({s.id})
+    proprietari = await _proprietari(tab, comuni)
+    ops: list[dict] = []
+    avvisi: list[str] = []
+    aggiungi = corpo.get("aggiungi") or []
+    togli = corpo.get("togli") or []
+    if len(aggiungi) + len(togli) > 300:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Al più 300 particelle per volta")
+    for voce in aggiungi:
+        try:
+            bel, sez, fg, num = identifica.valida_rif(voce.get("rif"))
+            subs = identifica.subalterni(voce.get("subalterni"))
+            geo = identifica.geometria_valida(voce.get("geometria"))
+        except (ValueError, TypeError, IndexError) as e:
+            avvisi.append(f"{voce.get('rif')}: {e}")
+            continue
+        testo = _testo_particella(bel, fg, num, tab)
+        comune = identifica.comune_da_belfiore(bel, comuni, tab)
+        if comune is None:
+            avvisi.append(f"{testo}: il comune {bel} non è nella tabella comuni (Patrimonio → Comuni): aggiungilo prima")
+            continue
+        altre = [x for x in proprietari.get(identifica.chiave_particella(bel, fg, num), []) if x["id"] != s.id]
+        if altre:
+            avvisi.append(f"{testo} è anche di: " + ", ".join(f"{x['codice']} {x['denominazione']}" for x in altre))
+        esistenti = identifica.righe_della_particella(unita, s, comuni, tab, bel, fg, num)
+        gia = {(u.subalterno or "").lstrip("0").upper() for u in esistenti}
+        nuovi = [x for x in subs if x not in gia] if subs else ([] if esistenti else [None])
+        rif = voce["rif"].strip()
+        if nuovi:
+            ops.append({"id": f"catasto+{rif}", "tipo": "aggiungi_catasto", "rif": rif, "belfiore": bel, "comune_id": comune.id,
+                        "foglio": str(fg), "particella": num, "subalterni": nuovi,
+                        "testo": f"Catasto: nuov{'a riga' if len(nuovi) == 1 else 'e righe'} {testo}"
+                                 + (f" sub {', '.join(nuovi)}" if nuovi != [None] else " (senza subalterno)")})  # fmt: skip
+        elif esistenti:
+            avvisi.append(f"{testo}: già nella tabella catasto della sede")
+        if geo is None:
+            avvisi.append(f"{testo}: geometria mancante, la particella non si disegna finché il giro notturno non la legge")
+        ops.append({"id": f"mappa+{rif}", "tipo": "includi", "rif": rif, "belfiore": bel, "sezione": sez, "foglio": fg,
+                    "numero": num, "geometria": geo, "testo": f"Mappa: {testo} nel contorno della sede"})  # fmt: skip
+    for voce in togli:
+        try:
+            if voce.get("rif"):
+                bel, sez, fg, num = identifica.valida_rif(voce["rif"])
+                rif = voce["rif"].strip()
+            else:
+                bel = str(voce.get("belfiore") or "").upper()
+                fg, num, sez = contorni.normalizza_foglio(voce.get("foglio")), contorni.normalizza_numero(voce.get("numero")), ""
+                if fg is None or not num:
+                    raise ValueError("foglio e numero mancanti")
+                rif = f"{bel}_{fg:04d}__.{num}" if len(bel) == 4 else ""
+        except (ValueError, TypeError) as e:
+            avvisi.append(f"{voce}: {e}")
+            continue
+        testo = _testo_particella(bel, fg, num, tab)
+        righe = identifica.righe_della_particella(unita, s, comuni, tab, bel, fg, num)
+        if righe:
+            subs = ", ".join(sorted({u.subalterno for u in righe if u.subalterno})) or "senza subalterno"
+            ops.append({"id": f"chiudi-{rif or f'{fg}/{num}'}", "tipo": "chiudi_catasto", "righe": [u.id for u in righe],
+                        "testo": f"Catasto: chiudi {len(righe)} {'riga' if len(righe) == 1 else 'righe'} di {testo} ({subs})"})  # fmt: skip
+        if rif:
+            ops.append({"id": f"mappa-{rif}", "tipo": "escludi", "rif": rif, "belfiore": bel, "sezione": sez, "foglio": fg,
+                        "numero": num, "testo": f"Mappa: {testo} fuori dal contorno della sede"})  # fmt: skip
+    p = corpo.get("punto")
+    if isinstance(p, dict) and p.get("lat") is not None:
+        try:
+            plat, plon = round(float(p["lat"]), 6), round(float(p["lon"]), 6)
+            if not (35 <= plat <= 48 and 6 <= plon <= 19):
+                raise ValueError("punto fuori dall'Italia")
+            ops.append({"id": "punto", "tipo": "punto", "lat": plat, "lon": plon,
+                        "testo": f"Sede: punto spostato a {plat:.6f}, {plon:.6f}"})
+        except (ValueError, TypeError, KeyError) as e:
+            avvisi.append(f"Punto della sede: {e}")
+    return s, ops, avvisi
+
+
+def _pubblica_operazione(o: dict) -> dict:
+    return {k: v for k, v in o.items() if k in ("id", "tipo", "testo")}
+
+
+@bp.post("/identifica/anteprima")
+@identifica_mostra
+async def identifica_anteprima():
+    """Operazioni che la conferma farebbe (con le caselle) e avvisi; non scrive nulla."""
+    s, ops, avvisi = await _operazioni_identifica(request.get_json(silent=True) or {})
+    return {"sede": {"id": s.id, "codice": s.codice, "denominazione": s.denominazione},
+            "operazioni": [_pubblica_operazione(o) for o in ops], "avvisi": avvisi}
+
+
+@bp.post("/identifica/conferma")
+@identifica_usa
+async def identifica_conferma():
+    """Esegue le operazioni scelte nell'anteprima (`scelte`: id; senza: tutte), con le visure delle
+    particelle aggiunte se `visure` è vero, e ricalcola subito il contorno della sede."""
+    corpo = request.get_json(silent=True) or {}
+    sa = await _sessione_identifica_obbligatoria()
+    s, ops, avvisi = await _operazioni_identifica(corpo)
+    scelte = corpo.get("scelte")
+    if scelte is not None:
+        ops = [o for o in ops if o["id"] in set(scelte)]
+    if not ops:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Nessuna operazione scelta")
+    chi = utente().username
+    fatto = {"righe_create": 0, "righe_chiuse": 0, "incluse": 0, "escluse": 0, "punto": False}
+    uuid_per_rif: dict[str, list[str]] = {}
+    aggiunte: list[tuple[int, str, str]] = []  # (comune_id, foglio, particella) per le visure
+    adesso = datetime.now().replace(microsecond=0)
+    for o in ops:
+        if o["tipo"] == "aggiungi_catasto":
+            for sub in o["subalterni"]:
+                nuovo = await scrittura.inserisci(db_nocobase(), Catasto, chi, {
+                    "sede_id": s.id, "comune_catastale_id": o["comune_id"], "foglio": o["foglio"],
+                    "particella": o["particella"], "subalterno": sub, "principale": False})  # fmt: skip
+                u = await scrittura.leggi(db_nocobase(), Catasto, nuovo)
+                if u is not None and getattr(u, "uuid", None):
+                    uuid_per_rif.setdefault(o["rif"], []).append(u.uuid)
+                fatto["righe_create"] += 1
+            aggiunte.append((o["comune_id"], o["foglio"], o["particella"]))
+        elif o["tipo"] == "chiudi_catasto":
+            for u in await _per_id("catasto", set(o["righe"])):
+                if u.sede_id == s.id and u.valido_al is None:
+                    scrittura.chiudi(u, chi)
+                    fatto["righe_chiuse"] += 1
+        elif o["tipo"] == "punto":
+            await scrittura.aggiorna_campi(db_nocobase(), Sede, s.id, chi, {"latitudine": o["lat"], "longitudine": o["lon"]})
+            fatto["punto"] = True
+    for o in ops:
+        if o["tipo"] not in ("includi", "escludi"):
+            continue
+        r = (await sa.scalars(select(CatastoMappa).where(CatastoMappa.ente_id == ente_id(), CatastoMappa.sede_id == s.id,
+                                                         CatastoMappa.rif == o["rif"]))).first()  # fmt: skip
+        if r is None:
+            r = CatastoMappa(ente_id=ente_id(), sede_id=s.id, rif=o["rif"])
+            sa.add(r)
+        r.belfiore, r.sezione, r.foglio, r.numero = o["belfiore"], o.get("sezione") or None, int(o["foglio"]), str(o["numero"])
+        r.stato = "inclusa" if o["tipo"] == "includi" else "esclusa"
+        if o["tipo"] == "includi" and o.get("geometria"):
+            r.geometria, r.geometria_il = o["geometria"], adesso
+        if o["rif"] in uuid_per_rif:
+            r.catasto_uuid = list(dict.fromkeys((r.catasto_uuid or []) + uuid_per_rif[o["rif"]]))
+        r.utente_id, r.utente = utente().id, chi
+        fatto["incluse" if o["tipo"] == "includi" else "escluse"] += 1
+    audit(db(), utente(), "identifica", f"sede:{s.id}", "CONFERMA",
+          {"sede": s.codice, "operazioni": [o["id"] for o in ops], **fatto})  # fmt: skip
+    await _commit(db_nocobase(), sa)
+    # visure delle particelle aggiunte (con il permesso «Usa» su Visure)
+    visure: dict[str, Any] = {"richieste": 0, "errori": []}
+    if corpo.get("visure") and aggiunte:
+        try:
+            from auth.gruppi import verifica_voce
+
+            await verifica_voce("patrimonio.visure", "usa")
+            client = _client_visure()
+        except ErroreApi as e:
+            visure["errori"].append(f"Visure non richieste: {e.detail}")
+        else:
+            create: list = []
+            comuni = await _comuni_per_id()
+            try:
+                for cid, fg, pt in dict.fromkeys(aggiunte):
+                    await _accoda_visura(client, s, comuni.get(cid), fg, pt, "attuale", None, create, visure["errori"])
+            finally:
+                await client.chiudi()
+            await db().commit()
+            visure["richieste"] = len(create)
+    # contorno ricalcolato subito (niente attesa del giro notturno)
+    contorno, errore_contorno = None, None
+    dati = await identifica.ingressi(db_nocobase(), sa, [s.id], impostazioni().archivio_dir, ente_id())
+    x = dati.get(s.id)
+    if x is not None and x.lat is not None and contorni.wfs():
+        try:
+            async with httpx.AsyncClient(timeout=40, follow_redirects=True,
+                                         headers={"User-Agent": "AURA-patrimonio/1.0 (AUSL della Romagna)"}) as c:  # fmt: skip
+                contorno = await contorni.contorno(c, x.lat, x.lon, x.rif, x.identificate)
+            contorni.scrivi_cache(contorni.cartella(impostazioni().archivio_dir), s.id, x.chiave, contorno)
+        except (httpx.HTTPError, ValueError, ET.ParseError) as e:
+            errore_contorno = _motivo(e)
+    return {"fatto": fatto, "visure": visure, "avvisi": avvisi, "contorno": contorno, "errore_contorno": errore_contorno}
 
 
 # --------------------------------------------------------------------------- visure
@@ -597,38 +1086,44 @@ async def visure_scarica():
                 errori.append(f"{nome}: nessuna unità catastale (foglio e particella) nella tabella catasto")
                 continue
             for comune_id, foglio, particella in particelle:
-                comune = comuni.get(comune_id)
-                provincia = PROVINCE.get((comune.provincia or "").upper()) if comune else None
-                if comune is None or not provincia:
-                    errori.append(f"{nome} fg {foglio} part {particella}: manca il comune catastale o la sua provincia")
-                    continue
-                try:
-                    richieste = await client.richiedi(
-                        provincia=provincia, comune=comune.denominazione, foglio=foglio, particella=particella,
-                        sezione=None, tipo_catasto=catasto or ("T" if s.tipo == "terreno" else None),
-                        storica=tipo == "storica",
-                    )  # fmt: skip
-                except NonSupportato as e:
-                    raise ErroreApi(HTTPStatus.NOT_IMPLEMENTED, str(e)) from e
-                except ErroreVisure as e:
-                    errori.append(f"{nome} fg {foglio} part {particella}: {e}")
-                    _registra_visura("RIFIUTATA", f"sede:{s.id}", None, sede_id=s.id, tipo=tipo, catasto=catasto,
-                                     provincia=provincia, comune=comune.denominazione, foglio=foglio,
-                                     particella=particella, errore=str(e)[:500])  # fmt: skip
-                    continue
-                for rid in richieste:
-                    cat = catasto or ("T" if "_T_" in rid else "F" if "_F_" in rid else None)
-                    v = Visura(ente_id=ente_id(), sede_id=s.id, tipo=tipo, catasto=cat, provincia=provincia,
-                               comune=comune.denominazione, foglio=foglio, particella=particella,
-                               stato="in_coda", richiesta_id=rid, utente_id=utente().id,
-                               extra={"comune_id": comune.id, "codice_istat": comune.codice_istat})  # fmt: skip
-                    db().add(v)
-                    create.append(v)
-                    _registra_visura("RICHIESTA", rid, v)
+                await _accoda_visura(client, s, comuni.get(comune_id), foglio, particella, tipo, catasto, create, errori)
     finally:
         await client.chiudi()
     await db().commit()
     return {"richieste": [tabelle.riga(v) for v in create], "errori": errori}
+
+
+async def _accoda_visura(client: ClientVisure, s: Sede, comune: Comune | None, foglio: str, particella: str, tipo: str,
+                         catasto: str | None, create: list, errori: list) -> None:
+    """Una particella a visura-api (una richiesta per catasto), con la riga in `visure` e il registro."""
+    nome = tabelle.etichetta("sedi", s)
+    provincia = PROVINCE.get((comune.provincia or "").upper()) if comune else None
+    if comune is None or not provincia:
+        errori.append(f"{nome} fg {foglio} part {particella}: manca il comune catastale o la sua provincia")
+        return
+    try:
+        richieste = await client.richiedi(
+            provincia=provincia, comune=comune.denominazione, foglio=foglio, particella=particella,
+            sezione=None, tipo_catasto=catasto or ("T" if s.tipo == "terreno" else None),
+            storica=tipo == "storica",
+        )  # fmt: skip
+    except NonSupportato as e:
+        raise ErroreApi(HTTPStatus.NOT_IMPLEMENTED, str(e)) from e
+    except ErroreVisure as e:
+        errori.append(f"{nome} fg {foglio} part {particella}: {e}")
+        _registra_visura("RIFIUTATA", f"sede:{s.id}", None, sede_id=s.id, tipo=tipo, catasto=catasto,
+                         provincia=provincia, comune=comune.denominazione, foglio=foglio,
+                         particella=particella, errore=str(e)[:500])  # fmt: skip
+        return
+    for rid in richieste:
+        cat = catasto or ("T" if "_T_" in rid else "F" if "_F_" in rid else None)
+        v = Visura(ente_id=ente_id(), sede_id=s.id, tipo=tipo, catasto=cat, provincia=provincia,
+                   comune=comune.denominazione, foglio=foglio, particella=particella,
+                   stato="in_coda", richiesta_id=rid, utente_id=utente().id,
+                   extra={"comune_id": comune.id, "codice_istat": comune.codice_istat})  # fmt: skip
+        db().add(v)
+        create.append(v)
+        _registra_visura("RICHIESTA", rid, v)
 
 
 @bp.post("/visure/aggiorna")

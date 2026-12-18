@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 /// Pagine del menu Patrimonio, nell'ordine delle schede di [PatrimonioPage].
 const paginePatrimonio = <String>[
   'mappa',
+  'identifica',
   'ambiti',
   'comuni',
   'sedi',

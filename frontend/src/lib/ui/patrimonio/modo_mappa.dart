@@ -3,15 +3,16 @@ import 'package:flutter/material.dart';
 import 'vista_mappa.dart';
 
 /// Viste della mappa, come in EuGEnio: 2D, 3D (edifici estrusi degli archivi di EuGEnio) e Modello
-/// (modello 3D degli edifici con tetti e finestre: in preparazione). La vista «3D Tiles» di Google
+/// (18/12/2026: da vicino gli edifici disegnati con three.js come nei «Modelli 3D» di EuGEnio, con i tetti a falde
+/// stimati e le finestre ipotetiche a 1/8 della superficie in pianta per piano; web/mappa3d/aura_modello.js). La vista «3D Tiles» di Google
 /// tramite Cesium ion è stata tolta il 17/12/2026 (decisione dell'utente: piano a pagamento).
 abstract final class ModiMappa {
   static const due = '2d';
   static const tre = '3d';
   static const modello = 'modello';
 
-  /// Viste che la mappa sa già mostrare (Modello arriva con un aggiornamento successivo).
-  static const disponibili = {due, tre};
+  /// Viste che la mappa sa mostrare.
+  static const disponibili = {due, tre, modello};
 }
 
 /// Scelta della vista sulla riga dei comandi della mappa.
@@ -30,8 +31,8 @@ class SceltaModoMappa extends StatelessWidget {
           ButtonSegment(
             value: ModiMappa.modello,
             label: Text('Modello'),
-            enabled: false,
-            tooltip: 'Modello 3D degli edifici come in EuGEnio (tetti, finestre, ombre): in preparazione',
+            tooltip: 'Modello 3D degli edifici come in EuGEnio (da zoom 15): tetti stimati, finestre indicative '
+                '(1/8 della superficie per piano), ombre',
           ),
         ],
         selected: {modo},

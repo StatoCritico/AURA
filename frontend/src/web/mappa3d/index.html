@@ -12,6 +12,10 @@
   Librerie incluse (copiate dalla cartella fase5-sito/sito/lib di EuGEnio, niente CDN):
     lib/maplibre-gl  MapLibre GL JS 5.24.0, BSD-3-Clause (LICENSE.txt)
     lib/pmtiles      pmtiles 4.4.1, BSD-3-Clause (LICENSE)
+    lib/three        three.js r186, MIT (LICENSE): vista «Modello» (18/12/2026), caricato solo alla prima apertura
+  Codice di EuGEnio copiato senza modifiche (18/12/2026, versione del sito del 10/12/2026): eugenio/vista3d.js (vista
+  three.js con tetti e finestre ipotetiche) ed eugenio/edifici_calcoli.js (calcoli degli edifici: tetti, piani, sole),
+  collegati alla mappa da aura_modello.js; Identifica (correzione delle particelle delle sedi): aura_identifica.js.
   Dati inclusi: dati/mappa/*.json (Italia e le 20 regioni), confini ISTAT generalizzati (CC BY 4.0, via Gramscii),
   dai file di mappa di EuGEnio; dati/comuni_nomi.json (punti dei nomi dei comuni dagli stessi file, abitanti ISTAT
   del censimento 2011 via github.com/matteocontrini/comuni-json; deploy/manutenzione/genera_nomi_comuni.py).
@@ -33,5 +37,9 @@
 <script src="lib/pmtiles/pmtiles.js"></script>
 <script src="confini_gl.js"></script>
 <script src="aura_mappa.js"></script>
+<script src="eugenio/edifici_calcoli.js"></script>
+<script src="eugenio/vista3d.js"></script>
+<script src="aura_identifica.js"></script>
+<script src="aura_modello.js"></script>
 </body>
 </html>

@@ -30,17 +30,17 @@ import logging
 import os
 import time
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, time as ora_del_giorno
 from pathlib import Path
 
 import httpx
-from sqlalchemy import String, select, type_coerce
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from common.nocobase import scrittura
-from common.nocobase.modelli import Catasto, Sede
-from common.patrimonio import contorni, mappa
+from common.nocobase.modelli import Sede
+from common.patrimonio import contorni, identifica, mappa
+from common.patrimonio.modelli import CatastoMappa
 
 log = logging.getLogger("patrimonio.contorni_notte")
 
@@ -60,6 +60,7 @@ class Voce:
     rif: list
     chiave: str
     eta: float  # secondi dall'ultimo scaricamento (inf = mai)
+    identificate: list = field(default_factory=list)  # particelle di Identifica (catasto_mappa)
 
 
 def finestra(testo: str | None = None) -> tuple[ora_del_giorno, ora_del_giorno] | None:
@@ -105,31 +106,41 @@ def _scrivi_json(p: Path, d: dict) -> None:
         log.warning("Contorni: impossibile scrivere %s", p)
 
 
+async def _con_identifica(sessione: AsyncSession) -> AsyncSession | None:
+    """La sessione se il database ha la tabella catasto_mappa (migrazione 0111), altrimenti None."""
+    from sqlalchemy import inspect
+
+    try:
+        c = await sessione.connection()
+        ha = await c.run_sync(lambda x: inspect(x).has_table(CatastoMappa.__tablename__))
+    except Exception:  # noqa: BLE001 - senza tabella si va avanti senza Identifica
+        return None
+    return sessione if ha else None
+
+
 def riepilogo(cartella: Path) -> dict:
     return _leggi_json(cartella / "riepilogo.json")
 
 
-async def elenco(sessione: AsyncSession, cartella: Path, adesso: float | None = None) -> list[Voce]:
+async def elenco(sessione: AsyncSession, cartella: Path, adesso: float | None = None,
+                 sessione_aura: AsyncSession | None = None, ente_id: str | None = None,
+                 archivio_dir: str | Path | None = None) -> list[Voce]:
     """Sedi da scaricare: senza file o con la chiave cambiata prima (età infinita), poi quelle più
-    vecchie di RINNOVO, dalle più vecchie."""
+    vecchie di RINNOVO, dalle più vecchie. Con `sessione_aura` anche le particelle scelte con Identifica
+    (catasto_mappa, 18/12/2026): le sedi coperte del tutto da Identifica non chiedono il WFS."""
     adesso = time.time() if adesso is None else adesso
     q = await scrittura.seleziona(sessione, Sede)
     sedi = [s for s in (await sessione.scalars(q)).all() if mappa.ha_posizione(s.tipo)]
     if not sedi:
         return []
-    ids = [s.id for s in sedi]
-    grezze = {r[0]: (r[1], r[2]) for r in await sessione.execute(select(
-        Sede.id, type_coerce(Sede.latitudine, String), type_coerce(Sede.longitudine, String),
-    ).where(Sede.id.in_(ids)))}  # fmt: skip
-    qc = (await scrittura.seleziona(sessione, Catasto)).where(Catasto.sede_id.in_(ids))
-    unita = list((await sessione.scalars(qc)).all())
+    dati = await identifica.ingressi(sessione, sessione_aura, [s.id for s in sedi],
+                                     archivio_dir if archivio_dir is not None else cartella.parent, ente_id, sedi)  # fmt: skip
     uscita: list[Voce] = []
     for s in sedi:
-        lat, lon, _ = mappa.coordinate(*grezze.get(s.id, (None, None)))
-        if lat is None:
+        x = dati.get(s.id)
+        if x is None or x.lat is None:
             continue
-        rif = contorni.riferimenti((u.foglio, u.particella) for u in unita if u.sede_id == s.id)
-        chiave = contorni.chiave_cache(lat, lon, rif)
+        chiave = x.chiave
         d = contorni.leggi_file(cartella, s.id)
         if d is None or d.get("chiave") != chiave:
             eta = float("inf")
@@ -138,16 +149,18 @@ async def elenco(sessione: AsyncSession, cartella: Path, adesso: float | None = 
             durata = RINNOVO if (d.get("risultato") or {}).get("geometria") else contorni.DURATA_VUOTO
             if eta < durata:
                 continue
-        uscita.append(Voce(s.id, lat, lon, rif, chiave, eta))
+        uscita.append(Voce(s.id, x.lat, x.lon, x.rif, chiave, eta, x.identificate))
     uscita.sort(key=lambda v: -v.eta)
     return uscita
 
 
 async def giro(sessionmaker: async_sessionmaker[AsyncSession], archivio_dir: str | Path, *,
                fine: datetime | None = None, http: httpx.AsyncClient | None = None,
-               pausa: float | None = None, massimo: int | None = None) -> dict:
+               pausa: float | None = None, massimo: int | None = None,
+               sessionmaker_aura: async_sessionmaker[AsyncSession] | None = None, ente_id: str | None = None) -> dict:
     """Un giro: scarica i contorni dovuti fino a `fine` (ora di chiusura della finestra) o a `massimo`
-    richieste. Restituisce e scrive il riepilogo."""
+    richieste. Restituisce e scrive il riepilogo. Con `sessionmaker_aura` (database di AURA) anche le
+    particelle di Identifica; se è lo stesso database delle tabelle dei dati basta `sessionmaker`."""
     cartella = contorni.cartella(archivio_dir)
     pausa = _numero_env("PATRIMONIO_CONTORNI_PAUSA", PAUSA) if pausa is None else pausa
     massimo = int(_numero_env("PATRIMONIO_CONTORNI_MASSIMO", MASSIMO)) if massimo is None else massimo
@@ -158,7 +171,13 @@ async def giro(sessionmaker: async_sessionmaker[AsyncSession], archivio_dir: str
         esito["fermato"] = "PATRIMONIO_CATASTO_WFS vuota: contorni spenti"
         return esito
     async with sessionmaker() as sessione:
-        voci = await elenco(sessione, cartella)
+        if sessionmaker_aura is None or sessionmaker_aura is sessionmaker:
+            voci = await elenco(sessione, cartella, sessione_aura=await _con_identifica(sessione), ente_id=ente_id,
+                                archivio_dir=archivio_dir)  # fmt: skip
+        else:
+            async with sessionmaker_aura() as sa:
+                voci = await elenco(sessione, cartella, sessione_aura=await _con_identifica(sa), ente_id=ente_id,
+                                    archivio_dir=archivio_dir)  # fmt: skip
     esito["sedi_da_scaricare"] = len(voci)
     errori = _leggi_json(cartella / "errori.json")
     proprio = http is None
@@ -174,7 +193,7 @@ async def giro(sessionmaker: async_sessionmaker[AsyncSession], archivio_dir: str
             if n:
                 await asyncio.sleep(pausa)
             try:
-                r = await contorni.contorno(client, v.lat, v.lon, v.rif)
+                r = await contorni.contorno(client, v.lat, v.lon, v.rif, v.identificate)
             except ValueError as e:
                 codice = next((c for c in FERMA if f"risponde {c}" in str(e)), None)
                 errori[str(v.sede_id)] = {"motivo": str(e)[:300], "quando": datetime.now().isoformat(timespec="seconds")}
@@ -192,6 +211,8 @@ async def giro(sessionmaker: async_sessionmaker[AsyncSession], archivio_dir: str
             errori.pop(str(v.sede_id), None)
             esito["scaricate"] += 1
             esito["trovate" if r.get("geometria") else "senza_particella"] += 1
+            if r.get("esito") == "parziale":
+                esito["parziali"] = esito.get("parziali", 0) + 1
     finally:
         if proprio:
             await client.aclose()

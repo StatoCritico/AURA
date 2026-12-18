@@ -64,6 +64,7 @@ jobs:
           python test_rup_api.py
           python test_webhook_api.py
           python test_configurazione_voci_api.py
+          python test_identifica_api.py
       - name: Test del worker
         working-directory: worker/tests
         run: |

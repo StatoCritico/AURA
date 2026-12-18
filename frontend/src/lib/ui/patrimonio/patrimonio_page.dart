@@ -4,13 +4,14 @@ import 'package:provider/provider.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import 'api_patrimonio.dart';
+import 'identifica_page.dart';
 import 'mappa_page.dart';
 import 'navigazione.dart';
 import 'pagina_tabella.dart';
 import 'visure_page.dart';
 
 /// Voce "Patrimonio" del menu (chiave `patrimonio`, progettazione/aura_patrimonio.md): Mappa,
-/// Ambiti, Comuni, Sedi, Padiglioni, Catasto, Visure, Rendicontazioni. Il
+/// Identifica (18/12/2026: particelle delle sedi scelte sulla mappa), Ambiti, Comuni, Sedi, Padiglioni, Catasto, Visure, Rendicontazioni. Il
 /// [NavigatorePatrimonio] fornito qui porta da una pagina all'altra con la riga già aperta
 /// ("Vai a scheda…", freccia della scheda sintetica, "Catasto della sede").
 class PatrimonioPage extends StatefulWidget {
@@ -19,6 +20,7 @@ class PatrimonioPage extends StatefulWidget {
   /// Le schede, nell'ordine di [paginePatrimonio] (etichette come in common/gruppi.py).
   static const voci = <(IconData, String)>[
     (Icons.map_outlined, 'Mappa'),
+    (Icons.edit_location_alt_outlined, 'Identifica'),
     (Icons.hub_outlined, 'Ambiti'),
     (Icons.location_city_outlined, 'Comuni'),
     (Icons.apartment_outlined, 'Sedi'),
@@ -84,6 +86,7 @@ class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProvid
 
   static const _pagine = <Widget>[
     MappaPatrimonio(),
+    IdentificaPatrimonio(),
     PaginaTabella(tabella: 'ambiti'),
     PaginaTabella(tabella: 'comuni', filtriSuperiori: [FiltroSuperiore('ambito_id', 'ambiti', 'Ambito')]),
     SediPatrimonio(),
@@ -177,6 +180,13 @@ class _SediPatrimonioState extends State<SediPatrimonio> with SingleTickerProvid
         icon: const Icon(Icons.domain_outlined),
         label: const Text('Padiglioni'),
       ),
+      // (18/12/2026) Identifica: particelle della sede scelte sulla mappa
+      if (vedeScheda(context, 'patrimonio', 'Identifica'))
+        OutlinedButton.icon(
+          onPressed: () => nav.vai('identifica', id: riga['id'] as int?),
+          icon: const Icon(Icons.edit_location_alt_outlined),
+          label: const Text('Correggi sulla mappa'),
+        ),
     ];
   }
 

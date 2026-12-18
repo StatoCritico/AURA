@@ -23,6 +23,7 @@ log = logging.getLogger("worker.contorni")
 class LavoriContorni:
     def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], settings, sessionmaker_nocobase=None):
         self.settings = settings
+        self.sessionmaker = sessionmaker  # database di AURA: particelle di Identifica (catasto_mappa)
         if sessionmaker_nocobase is None:
             motore = crea_engine_nocobase(getattr(settings, "nocobase_database_url", ""))
             sessionmaker_nocobase = crea_sessionmaker(motore) if motore is not None else sessionmaker
@@ -55,7 +56,8 @@ class LavoriContorni:
 
     async def _esegui(self, fine: datetime) -> None:
         try:
-            esito = await contorni_notte.giro(self.sessionmaker_nocobase, self.settings.archivio_dir, fine=fine)
+            esito = await contorni_notte.giro(self.sessionmaker_nocobase, self.settings.archivio_dir, fine=fine,
+                                              sessionmaker_aura=self.sessionmaker)  # fmt: skip
             log.info("Contorni catastali: %d sedi da scaricare, %d scaricate (%d con particella), %d errori%s",
                      esito["sedi_da_scaricare"], esito["scaricate"], esito["trovate"], esito["errori"],
                      f"; {esito['fermato']}" if esito["fermato"] else "")  # fmt: skip

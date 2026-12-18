@@ -36,7 +36,7 @@
 //                { tipo: "sedi", sedi, inquadra }                                sedi = GET /mappa/sedi (filtrate)
 //                { tipo: "etichette", nomi, codici }  livello fino a cui scrivere nomi e codici: 0 nessuno, 1 ospedali,
 //                                                     2 distretto (con gli ospedali), 3 territorio (tutte)
-//                { tipo: "livelli", livelli }   { tipo: "modo", modo: "2d"|"3d" }   { tipo: "romagna" }   { tipo: "inquadra" }
+//                { tipo: "livelli", livelli }   { tipo: "modo", modo: "2d"|"3d"|"modello" }   { tipo: "romagna" }   { tipo: "inquadra" }
 //                { tipo: "vai", id, zoom }           vola sulla sede id (zoom predefinito 17,5) e la segna con un anello
 //  pagina → app  { tipo: "pronto" } (script caricato: l'app manda «configura» e le sedi; i messaggi arrivati prima che
 //                la mappa sia pronta aspettano in coda)  { tipo: "caricata" } (mappa disegnata)
@@ -83,8 +83,10 @@
     coda: [], errori: {}, dalServer: new Set(), avvisi: {}, archivi: null, aggiunti: new Set(), annoVista: null, sedeSotto: false,
     etichette: { nomi: 1, codici: 2 }, urlContorni: "", contorni: new Map(), contorniInCorso: new Set(), contorniErrori: new Map(),
     corpi: new Set(), caricamentoContorni: false, senzaCorpi: new Set(), corpiVerificati: new Set(), scelta: null };
-  const MODI = ["2d", "3d"];
-  const inclinata = () => stato.modo === "3d";
+  // (18/12/2026) «modello»: come il 3D, e da vicino i corpi disegnati con three.js con tetti e finestre (aura_modello.js)
+  const MODI = ["2d", "3d", "modello"];
+  const inclinata = () => stato.modo !== "2d";
+  const estrusa = () => stato.modo !== "2d";
   const fonte = (id) => ((stato.config && stato.config.fonti) || []).find((f) => f.id === id) || null;
   const zoomDettaglio = () => (stato.config && stato.config.zoom_dettaglio) || 16;
 
@@ -108,7 +110,10 @@
       case "romagna": romagna(true); break;
       case "etichette": etichette(d); break;
       case "inquadra": inquadra(); break;
-      default: break;
+      // (18/12/2026) contorno appena ricalcolato di una sede (Identifica, dopo la conferma)
+      case "contorno": if (d.contorno) { stato.contorni.set(Number(d.id), d.contorno); stato.contorniErrori.delete(Number(d.id)); disegnaContorni(); } break;
+      // (18/12/2026) modalità Identifica (aura_identifica.js)
+      default: if (window.AURA_IDENTIFICA) window.AURA_IDENTIFICA.messaggio(d); break;
     }
   }
 
@@ -288,6 +293,7 @@
     });
     m.on("mouseleave", "sedi", () => { m.getCanvas().style.cursor = ""; pop.remove(); });
     m.on("click", "sedi", (e) => {
+      if (stato.identifica || stato.tegola) return;   // (18/12/2026) Identifica: il clic sceglie le particelle; tegola: il tetto
       const f = e.features && e.features[0];
       if (f) { stato.cliccata = true; apriScheda(Number(f.properties.id)); }
     });
@@ -295,6 +301,7 @@
     m.on("mouseenter", "contorni-retino", () => { m.getCanvas().style.cursor = "pointer"; });
     m.on("mouseleave", "contorni-retino", () => { m.getCanvas().style.cursor = ""; });
     m.on("click", "contorni-retino", (e) => {
+      if (stato.identifica || stato.tegola) return;
       if (stato.cliccata) { stato.cliccata = false; return; }  // clic già preso dal simbolo
       const f = e.features && e.features[0];
       if (f) apriScheda(Number(f.properties.id));
@@ -311,7 +318,8 @@
     const fuoco = () => { if (document.activeElement !== m.getCanvas()) m.getCanvas().focus({ preventScroll: true }); };
     m.getCanvas().addEventListener("pointerdown", fuoco);
     m.getContainer().addEventListener("mouseenter", fuoco);
-    m.on("moveend", () => { inviaStato(); aggiornaAvviso(); aggiornaAttribuzione(); if (stato.modo === "3d") edifici3d(); contorniNellaVista(); });
+    m.on("moveend", () => { inviaStato(); aggiornaAvviso(); aggiornaAttribuzione(); if (estrusa()) edifici3d(); contorniNellaVista();
+      if (window.AURA_MODELLO) window.AURA_MODELLO.spostata(); });
     m.on("error", (e) => erroreTessera(e));
     m.on("idle", verificaCorpi);
     document.addEventListener("keydown", tastiera3d);
@@ -686,7 +694,7 @@
       const n = stato.contorniInCorso.size;
       righe.push(`Contorni catastali di ${n} sed${n > 1 ? "i" : "e"} in arrivo dall'Agenzia delle Entrate (servizio lento: 5-20 secondi, poi restano in memoria).`);
     }
-    if (stato.modo === "3d") {
+    if (estrusa()) {
       if (!stato.config.edifici3d) righe.push("Vista 3D senza edifici: archivio degli edifici 3D non configurato (PATRIMONIO_EDIFICI3D).");
       else if (z < ZOOM_3D - 0.01) righe.push(`Edifici 3D dallo zoom ${ZOOM_3D}: avvicinati (ora ${z.toFixed(1)}).`);
       else if (stato.archivi && !archiviNellaVista().length) righe.push("Qui EuGEnio non ha ancora gli edifici 3D: resta l'ortofoto inclinata.");
@@ -712,10 +720,11 @@
     if ((stato.livelli.catasto || stato.livelli.fabbricati) && m.getZoom() >= zoomDettaglio()) cita("catasto");
     const contorniVisti = stato.livelli.contorni !== false && m.getZoom() >= ZOOM_CONTORNI - 0.5 && stato.contorni.size;
     if (contorniVisti) righe.push("Contorni: Agenzia delle Entrate – Cartografia catastale (CC BY 4.0)");
-    const archivi = new Set([...(stato.modo === "3d" ? stato.aggiunti : []), ...(contorniVisti ? stato.corpi : [])]);
+    const archivi = new Set([...(estrusa() ? stato.aggiunti : []), ...(contorniVisti ? stato.corpi : [])]);
     if (archivi.size) {
       const att = new Set([...archivi].map((k) => stato.archivi[k] && stato.archivi[k].attribuzione).filter(Boolean));
-      righe.push(`${stato.modo === "3d" ? "Edifici 3D" : "Corpi degli edifici"}: ${[...att].join("; ")}, tramite EuGEnio – eugenio.statocritico.it`);
+      righe.push(`${estrusa() ? "Edifici 3D" : "Corpi degli edifici"}: ${[...att].join("; ")}, tramite EuGEnio – eugenio.statocritico.it`);
+      if (stato.modo === "modello") righe.push("Modello: tetti e finestre come in EuGEnio (finestre indicative, 1/8 della superficie in pianta per piano), three.js (MIT)");
     }
     if (stato.livelli.comuni !== false && stato.fonteComuni) righe.push(`Nomi dei comuni: ${stato.fonteComuni}`);
     if (C) righe.push(C.ATTRIBUZIONE);
@@ -799,7 +808,7 @@
   async function edifici3d() {
     const m = stato.mappa;
     await caricaArchivi();
-    if (stato.modo !== "3d" || m.getZoom() < ZOOM_3D - 2) { aggiornaAvviso(); return; }
+    if (!estrusa() || m.getZoom() < ZOOM_3D - 2) { aggiornaAvviso(); return; }
     for (const [, k] of archiviNellaVista()) {
       if (stato.aggiunti.has(k)) continue;
       stato.aggiunti.add(k);
@@ -808,6 +817,7 @@
         paint: { "fill-extrusion-color": COLORE_EDIFICI, "fill-extrusion-height": ["+", ["get", "altezza"], 0], "fill-extrusion-base": 0,
           "fill-extrusion-opacity": ["interpolate", ["linear"], ["zoom"], ZOOM_3D - 1, 0, ZOOM_3D, 0.85] } }, "comuni-nomi-grandi");
     }
+    if (window.AURA_MODELLO) window.AURA_MODELLO.filtri();   // (18/12/2026) i corpi disegnati da three.js non si estrudono
     aggiornaAvviso();
     aggiornaAttribuzione();
   }
@@ -816,7 +826,7 @@
     if (!m || nuovo === stato.modo) return;
     const primaInclinata = inclinata();
     stato.modo = nuovo;
-    const tre = inclinata(), estrusi = nuovo === "3d";
+    const tre = inclinata(), estrusi = estrusa();
     for (const k of stato.aggiunti) { const id = `edifici3d-${k}`; if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", estrusi ? "visible" : "none"); }
     if (tre) { m.dragRotate.enable(); m.touchPitch.enable(); m.touchZoomRotate.enableRotation(); }
     else { m.dragRotate.disable(); m.touchPitch.disable(); m.touchZoomRotate.disableRotation(); if (typeof m.setVerticalFieldOfView === "function") m.setVerticalFieldOfView(36.87); }
@@ -827,6 +837,7 @@
       else if (!tre) m.easeTo({ pitch: 0, bearing: 0, roll: 0, duration: 600 });
     } else if (!tre) m.jumpTo({ pitch: 0, bearing: 0, roll: 0 });
     if (estrusi) edifici3d();
+    if (window.AURA_MODELLO) window.AURA_MODELLO.modo(nuovo);
     aggiornaAvviso(); aggiornaAttribuzione(); inviaStato();
   }
   // viste come in mappa3d.js: dall'alto, 3D (inclinazione 55°, imbardata −20°), isometrica (60°, −45°, prospettiva quasi
@@ -881,6 +892,9 @@
     e.preventDefault();
   }
 
-  window.AURA_MAPPA = { stato };          // per le prove nel browser (come EUGENIO_ORTOFOTO in ortofoto.js)
+  // per le prove nel browser (come EUGENIO_ORTOFOTO in ortofoto.js) e per i moduli aggiuntivi (aura_identifica.js,
+  // aura_modello.js, 18/12/2026)
+  window.AURA_MAPPA = { stato, invia, caricaArchivi, archiviNellaVista, sorgenteCorpi, disegnaContorni, inviaStato, numero,
+    sediNellaVista, archivioNelPunto };
   invia({ tipo: "pronto" });
 })();

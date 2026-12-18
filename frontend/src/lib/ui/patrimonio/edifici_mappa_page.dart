@@ -11,7 +11,7 @@ import 'vista_mappa.dart';
 /// indirizzo, denominazione; ricerca su questi campi, filtro per ambito, ordinamento) e a destra
 /// la mappa del Patrimonio (web/mappa3d, la stessa di Patrimonio → Mappa) che vola sull'edificio
 /// scelto: vista 3D ruotabile e zoomabile, ortofoto, confini, contorni delle sedi, e le viste 2D,
-/// Modello (in preparazione).
+/// Modello (tetti e finestre, 18/12/2026).
 ///
 /// Dati: `GET /patrimonio/mappa/sedi?anche_senza_posizione=1` (si apre anche con le sole voci
 /// Manutenzione o Energia); un clic su un edificio della mappa lo sceglie nell'elenco. Gli edifici

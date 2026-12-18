@@ -35,7 +35,8 @@ class Contorni(unittest.TestCase):
         self.assertFalse(c.contiene(p[0], 12.005, 44.005))  # nel buco
         # senza catasto: la particella del punto; con il catasto: quelle elencate (foglio e numero normalizzati)
         self.assertEqual(c.scegli(p, 44.002, 12.002, [])[1], "punto")
-        scelte, esito = c.scegli(p, 44.002, 12.002, c.riferimenti([("15", "a12"), ("0124", "0308"), ("124", "308"), ("", "1")]))
+        scelte, esito, mancanti = c.scegli(p, 44.002, 12.002, c.riferimenti([("15", "a12"), ("0124", "0308"), ("124", "308"), ("", "1")]))
+        self.assertEqual(mancanti, [])
         self.assertEqual(esito, "catasto")
         self.assertEqual([x.rif for x in scelte], ["H199A012400.00308"])  # stesso comune del punto
         self.assertEqual(c.scegli(p, 44.025, 12.028, c.riferimenti([("15", "A12")]))[1], "catasto")
@@ -44,6 +45,7 @@ class Contorni(unittest.TestCase):
         r = c.risultato(*c.scegli(p, 44.002, 12.002, []))
         self.assertEqual(len(r["geometria"]["coordinates"]), 2)
         self.assertEqual(r["particelle"], [{"rif": "H199A012400.00308", "comune": "H199", "foglio": 124, "numero": "308"}])
+        self.assertEqual(r["mancanti"], [])
         with self.assertRaises(ValueError):
             c.leggi_gml('<ServiceExceptionReport><ServiceException>Richiesta non valida</ServiceException></ServiceExceptionReport>')
 

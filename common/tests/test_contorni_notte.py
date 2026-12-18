@@ -15,6 +15,7 @@ from unittest import mock
 import httpx
 
 from common.patrimonio import contorni as c
+from common.patrimonio import identifica
 from common.patrimonio import contorni_notte as n
 
 GML = """<wfs:FeatureCollection xmlns:CP="http://mapserver.gis.umn.edu/mapserver" xmlns:gml="http://www.opengis.net/gml/3.2"
@@ -107,11 +108,10 @@ class Elenco(unittest.TestCase):
             p.write_text(json.dumps(dati))
             sede = lambda i: mock.Mock(id=i, tipo="Edificio")  # noqa: E731
             sessione = mock.Mock()
-            sessione.scalars = mock.AsyncMock(side_effect=[mock.Mock(all=lambda: [sede(1), sede(2), sede(3)]),
-                                                           mock.Mock(all=lambda: [])])
-            sessione.execute = mock.AsyncMock(return_value=[(1, "44.0", "12.0"), (2, "44.0", "12.0"), (3, "44.0", "12.0")])
+            sessione.scalars = mock.AsyncMock(return_value=mock.Mock(all=lambda: [sede(1), sede(2), sede(3)]))
+            ingressi = {i: identifica.Ingresso(i, 44.0, 12.0, [], []) for i in (1, 2, 3)}
             with mock.patch.object(n.scrittura, "seleziona", mock.AsyncMock(return_value=mock.MagicMock())), \
-                    mock.patch.object(n, "select", mock.MagicMock()):
+                    mock.patch.object(n.identifica, "ingressi", mock.AsyncMock(return_value=ingressi)):
                 voci = asyncio.run(n.elenco(sessione, cartella))
             self.assertEqual([v.sede_id for v in voci], [1, 3])
 

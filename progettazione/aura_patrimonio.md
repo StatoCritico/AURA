@@ -9,6 +9,7 @@ dell'agente generale). Ipotesi e domande aperte: [`DOMANDE_patrimonio.md`](../DO
 | Voce | Contenuto |
 |---|---|
 | **Mappa** | sedi con coordinate su mappa: apertura sulle tre province romagnole; pannello dei livelli (caselle) con sfondi Mappa OSM e Ortofoto RER (accesa), edifici (cerchi azzurri, anelli da zoom 16), terreni (rombi verdi), sedi dismesse (spente); i raggruppamenti territoriali nTTT non ci sono (entità di area senza luogo fisico, esclusi anche dalle posizioni ANNCSU); particelle catastali e contorni dei fabbricati AdE (spenti, visibili da zoom 16) come in EuGEnio; tessere di mappa e ortofoto dal browser con ripiego sul proxy dell'API (`/mappa/prova-tessere` per la diagnosi); riepilogo delle sedi senza coordinate (`diagnosi`); filtro per ambito; clic → scheda sintetica con la freccia che apre la scheda singola della sede in Sedi |
+| **Identifica** (18/12/2026) | correzione delle particelle catastali di una sede scegliendole sulla mappa: sede (anche senza punto), particelle del WFS AdE attorno caricate e colorate (della sede, da aggiungere, da togliere, di un'altra sede), clic su particelle ed edifici, rettangolo con Maiusc, punto trascinabile, subalterni, anteprima con caselle e conferma che scrive la tabella `catasto` e `catasto_mappa` (sezione «Identifica» qui sotto) |
 | **Ambiti**, **Comuni**, **Sedi**, **Padiglioni**, **Catasto** | in alto le caselle della categoria superiore (comuni: ambito; sedi: ambito e comune; padiglioni: sede, solo quelle divise in padiglioni; catasto: sede) e "Vai a scheda…"; sotto le schede **Elenco** (griglia tipo foglio di calcolo con tutte le colonne, scorrimento orizzontale) e **Scheda singola** (anche con doppio clic su una riga), con gli elementi collegati |
 | Sedi – sottomenu | Immobili · Terreni · Immobili da reddito · Fabbricati dismessi (come le schede della libreria normativa); nella scheda della sede i pulsanti "Catasto della sede" e "Padiglioni" aprono quelle pagine con la sede già scelta |
 | **Visure** | **Scarica aggiornate** e **Scarica storiche** (percorso guidato: filtri ambito/comune/in uso–dismesse → scelta delle sedi → catasto F/T → avvio con visura-api, esiti ogni 15 s, file nella cartella del catasto); **Allinea dati** (legge la cartella, anteprima di nuove/modificate/da sopprimere con caselle, conferma) |
@@ -174,11 +175,61 @@ postMessage; la mappa rimanda lo stato (zoom, modo, avvisi sulle tessere) e il c
   nessun limite di terzi) e li conserva la cache del browser. Possibile evoluzione: importare due volte l'anno il
   **download massivo** della cartografia catastale AdE (GML per regione, `GetDataset.php`) invece delle richieste al WFS.
 
+- Vista **Modello** (18/12/2026, richiesta dell'utente: «preleva da EuGEnio le funzionalità per il disegno dei tetti e
+  delle finestre a 1/8 della superficie»): `web/mappa3d/aura_modello.js` collega alla mappa la vista three.js dei
+  «Modelli 3D» di EuGEnio (`web/mappa3d/eugenio/vista3d.js` ed `edifici_calcoli.js`, copiati senza modifiche, versione
+  del 10/12/2026; three.js r186 in `web/mappa3d/lib/three`, MIT, caricato alla prima apertura). Inclinata come il 3D;
+  dallo zoom 15 i corpi entro 300 m dal centro (celle `contesto/` degli archivi di EuGEnio, ricaricate quando il centro
+  si sposta di 120 m) con muri, tetti, volumi tecnici, ombre del sole dell'ora attuale e finestre. **Tetti**, in
+  ordine: (0) **scelto da un utente** con la tegola (sotto); (1) falde misurate dal DSM date dall'archivio (oggetto
+  `tetto` del corpo); (2) falde o tetto piano misurati dal **LiDAR** pubblicati da EuGEnio (`<lidar>lidar/falde/`,
+  `lidar` in `archivi.json`: al 18/12 il DSM della costa 2019, da Cesenatico a Cattolica; sospesi nelle pagine di
+  EuGEnio); (3) falde dal colmo del DB topografico; (4) **tetto ipotizzato** di EuGEnio (22° in pianura, 32° in
+  montagna; piani capannoni, corpi oltre 1.500 m² o con lato corto oltre 25 m, gronda sotto 3 m, cortili, piante poco
+  rettangolari). Pulsante «Tetti»: scelti e stimati / solo scelti / tutti piani. Le forme dei tetti misurate dal server
+  di EuGEnio per i DBSN (`/api/edifici/osm`) non si usano: la rotta è protetta dalla verifica anti-robot del sito.
+  **Finestre** ipotetiche (casella «Finestre»): per ogni piano superficie finestrata = superficie in pianta ÷ 8 (DM
+  5/7/1975), finestre 1,20 × 1,50 m sui lati esposti; piani stimati dalla gronda (`pianiCorpo`). Con le visure in XML i
+  piani reali andranno in `pianiDaVisure()` di `aura_modello.js` (`pianiDato` del corpo). I corpi delle sedi nella vista
+  (foglio e numero delle particelle del contorno) in azzurro.
+- **Coperture: tetti disegnati dagli utenti** (18/12/2026 sera, richiesta dell'utente: «attivare le funzioni, in EuGEnio
+  disattivate, perché sia l'utente stesso a disegnare le falde, e AURA le memorizzi e le ricordi»): pannello in alto a
+  destra nella vista Modello con la **tegola** della sezione «Coperture» delle pagine Edificio di EuGEnio (spenta nei
+  Modelli 3D): forma (automatica = `E.tettoScelto`, capanna sul lato lungo o padiglione, anche con i cortili; capanna;
+  padiglione; una falda; piano) e inclinazione (5-60°, 22° all'inizio); clic su un edificio = gli dà quel tetto, un
+  secondo clic con la stessa scelta lo riporta alla stima; Esc spegne la tegola. Le scelte si salvano nel database di
+  AURA (tabella `tetti_scelti`, migrazione 0111; `GET/PUT/DELETE /mappa/tetti`, `POST /mappa/tetti/importa`; registro
+  delle attività, entità `tetto`) e valgono per tutti gli utenti dell'ente in tutte le mappe (Mappa, Identifica,
+  Manutenzione, Energia); chiave «archivio|id del corpo» come in EuGEnio: **Esporta** scarica un file «eugenio-tetti»
+  (con anche la forma) e **Importa** accetta i file esportati da AURA o da EuGEnio. Leggere: chi apre la mappa;
+  disegnare: «Usa» su Mappa, Identifica, Manutenzione o Energia (altrimenti la tegola è spenta).
+- **Identifica** (18/12/2026, `common/patrimonio/identifica.py`, rotte `/identifica/...`, migrazione 0111,
+  `frontend/.../identifica_page.dart`, `web/mappa3d/aura_identifica.js`): voce del menu propria
+  (`patrimonio.identifica`, «Mostra» per guardare e fare l'anteprima, «Usa» per confermare). Rotte:
+  `GET /identifica/stato?sede_id` (sede, righe del catasto raggruppate per particella con il codice Belfiore, particelle
+  di Identifica, contorno, codici dei comuni), `GET /identifica/particelle?lat&lon&raggio` (FeatureCollection del WFS
+  AdE fino a ±600 m con le sedi che hanno già ogni particella), `POST /identifica/anteprima` e `POST
+  /identifica/conferma` ({sede_id, aggiungi: [{rif, geometria, subalterni}], togli: [{rif} | {belfiore, foglio,
+  numero}], punto, scelte, visure}). La conferma: righe nuove della tabella `catasto` (origine «aura», comune catastale
+  dal Belfiore, subalterno vuoto o una riga per subalterno), righe chiuse (valido_al), `catasto_mappa` (stato
+  inclusa/esclusa, geometria, uuid delle righe), punto della sede, visure facoltative (con «Usa» su Visure) e contorno
+  ricalcolato subito; registro delle attività (entità `identifica`). Il contorno (`contorni.py`, VERSIONE 3) usa le
+  geometrie di `catasto_mappa` senza limite di distanza e senza WFS se coprono tutte le particelle, non disegna mai le
+  escluse, cerca le particelle della tabella catasto con il **codice Belfiore** del comune catastale e dà l'esito
+  «parziale» con l'elenco `mancanti` quando alcune non sono entro 250 m dal punto.
+- **Codici Belfiore** (18/12/2026, `common/patrimonio/belfiore.py`, decisione dell'utente: dall'ISTAT, aggiornati dal
+  worker): elenco dei comuni italiani dell'ISTAT (`PATRIMONIO_ISTAT_COMUNI_URL`), riscaricato dal worker ogni
+  `PATRIMONIO_ISTAT_GIORNI` giorni (7; 0 = spento; dopo un errore si riprova dopo 6 ore) in
+  `<archivio>/istat/comuni_belfiore.json` (esito in `istat/stato.json`); finché manca vale la copia inclusa
+  `common/patrimonio/dati/comuni_belfiore.json` (7.896 comuni al 18/12/2026). I PC non c'entrano: lo scarica il worker,
+  che deve raggiungere `www.istat.it`.
+
 Variabili: `PATRIMONIO_TESSERE_MAPPA`, `PATRIMONIO_ORTOFOTO_TESSERE` (con `{anno}`),
 `PATRIMONIO_ORTOFOTO_ANNI`, `PATRIMONIO_ORTOFOTO_ATTRIBUZIONE`, `PATRIMONIO_CATASTO_WMS`, `PATRIMONIO_CATASTO_WFS`,
 `PATRIMONIO_EDIFICI3D`, `PATRIMONIO_TESSERE_DAL_BROWSER` (descritte in `common/patrimonio/mappa.py`);
 `PATRIMONIO_CONTORNI_NOTTE`, `PATRIMONIO_CONTORNI_PAUSA`, `PATRIMONIO_CONTORNI_MASSIMO` (giro notturno dei contorni,
-`common/patrimonio/contorni_notte.py`).
+`common/patrimonio/contorni_notte.py`); `PATRIMONIO_ISTAT_COMUNI_URL`, `PATRIMONIO_ISTAT_GIORNI` (codici Belfiore,
+`common/patrimonio/belfiore.py`).
 Cambiando i domini delle fonti va cambiata anche la CSP della location `/mappa3d/`.
 
 ## Visure

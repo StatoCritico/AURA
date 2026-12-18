@@ -14,7 +14,7 @@ import 'package:provider/provider.dart';
 
 /// Manutenzione ed Energia (11/12/2026): elenco degli edifici (ricerca su codice, comune,
 /// indirizzo e denominazione, filtro per ambito, ordinamento) con la mappa 3D che vola
-/// sull'edificio scelto; viste 2D / 3D / Modello (in preparazione). La vista 3D Tiles (Cesium ion)
+/// sull'edificio scelto; viste 2D / 3D / Modello (tetti e finestre dal 18/12/2026). La vista 3D Tiles (Cesium ion)
 /// è stata tolta il 17/12/2026.
 void main() {
   late List<String> chiamate;
@@ -145,12 +145,15 @@ void main() {
     final vista = await apri(tester);
     final segmenti = tester.widget<SegmentedButton<String>>(find.byKey(const ValueKey('modo-mappa'))).segments;
     expect(segmenti.map((s) => s.value), ['2d', '3d', 'modello']);
-    expect(segmenti.firstWhere((s) => s.value == 'modello').enabled, isFalse); // in preparazione
+    expect(segmenti.firstWhere((s) => s.value == 'modello').enabled, isTrue); // tetti e finestre (18/12/2026)
     expect(find.text('3D Tiles'), findsNothing);
     expect(find.byIcon(Icons.key_outlined), findsNothing);
     await tester.tap(find.text('3D'));
     await tester.pump();
     expect(vista.inviati.last, {'tipo': 'modo', 'modo': '3d'});
+    await tester.tap(find.text('Modello'));
+    await tester.pump();
+    expect(vista.inviati.last, {'tipo': 'modo', 'modo': 'modello'});
     await tester.tap(find.text('2D'));
     await tester.pump();
     expect(vista.inviati.last, {'tipo': 'modo', 'modo': '2d'});

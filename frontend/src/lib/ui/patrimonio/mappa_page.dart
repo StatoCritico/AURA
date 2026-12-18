@@ -37,7 +37,7 @@ import 'vista_mappa.dart';
 ///   [nomiPredefiniti] e [codiciPredefiniti]); nomi dei comuni (da lontano sopra i 10.000 abitanti,
 ///   da vicino tutti); da [zoomContorni] il contorno delle sedi con un retino (particelle catastali
 ///   dell'AdE, `GET /mappa/contorni`; per gli edifici i corpi di fabbrica degli archivi di EuGEnio).
-/// - (11/12/2026) Viste 2D, 3D e Modello (in preparazione) ([SceltaModoMappa], [VistaMappaModo]).
+/// - (11/12/2026) Viste 2D, 3D e Modello ([SceltaModoMappa], [VistaMappaModo]); Modello dal 18/12/2026 (tetti e finestre).
 class MappaPatrimonio extends StatefulWidget {
   const MappaPatrimonio({super.key, this.controllo});
 
@@ -354,7 +354,9 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
                     ? 'Archivio degli edifici 3D non configurato: la vista 3D inclina solo l\'ortofoto.'
                     : 'Con «3D» gli edifici si alzano dallo zoom 15 dove EuGEnio ha gli archivi (DB topografici '
                         'regionali, in Romagna il DBTR dei comuni principali). Ctrl + trascinamento ruota e inclina. '
-                        '«Modello» è in preparazione.',
+                        '«Modello»: da vicino gli edifici con i tetti (disegnati dagli utenti con la tegola del riquadro '
+                        '«Coperture», salvati in AURA, o stimati da EuGEnio) e le finestre indicative (1/8 della '
+                        'superficie in pianta per piano), come i «Modelli 3D» di EuGEnio.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ]),

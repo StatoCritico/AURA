@@ -24,6 +24,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('home', 'AURA-Home', null),
   VocePermessi('patrimonio', 'Patrimonio', null),
   VocePermessi('patrimonio.mappa', 'Mappa', 'patrimonio'),
+  VocePermessi('patrimonio.identifica', 'Identifica', 'patrimonio'),
   VocePermessi('patrimonio.ambiti', 'Ambiti', 'patrimonio'),
   VocePermessi('patrimonio.comuni', 'Comuni', 'patrimonio'),
   VocePermessi('patrimonio.sedi', 'Sedi', 'patrimonio'),

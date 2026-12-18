@@ -20,6 +20,16 @@ Scelta delle particelle: quelle della tabella `catasto` della sede (foglio + par
 nel riquadro attorno al punto (±250 m); se la sede non ne ha o nessuna è lì, la particella che
 contiene il punto. Il riferimento nazionale AdE è `CCCC S FFFF A D . particella` (Belfiore, sezione,
 foglio a 4 cifre, allegato, sviluppo).
+
+Dal 18/12/2026 (Patrimonio → Identifica, VERSIONE 3):
+- il comune delle particelle della tabella `catasto` è il **codice Belfiore** del comune catastale della
+  riga (o, se manca, del comune della sede), dal codice ISTAT con l'elenco dei comuni (belfiore.py): una
+  particella con lo stesso foglio e numero in un altro comune non si prende più;
+- le particelle **scelte sulla mappa** (tabella `catasto_mappa`, identifica.py) hanno la geometria salvata:
+  si disegnano sempre, anche lontane dal punto, senza chiedere il WFS; quelle **escluse** non si
+  disegnano mai (neanche come particella del punto);
+- l'esito «parziale» dice che alcune particelle della tabella catasto non si sono trovate entro 250 m
+  dal punto (elenco in `mancanti`): sono quelle da sistemare con Identifica.
 """
 
 from __future__ import annotations
@@ -41,7 +51,7 @@ CRS = "urn:ogc:def:crs:EPSG::6706"
 RAGGIO_CATASTO = 250  # metri attorno al punto in cui cercare le particelle della tabella catasto
 RAGGIO_PUNTO = 8  # metri: la particella che contiene il punto
 MASSIMO = 2000  # particelle chieste al WFS per riquadro
-VERSIONE = 2  # cambia → i risultati conservati si ricalcolano (2: cartella unica, giro notturno)
+VERSIONE = 3  # cambia → i risultati conservati si ricalcolano (2: cartella unica, giro notturno; 3: Belfiore e Identifica)
 DURATA_OK = 180 * 86400  # secondi: contorno trovato
 DURATA_VUOTO = 86400  # nessuna particella: si riprova dopo un giorno
 CARTELLA = "mappa_contorni"  # nella cartella dell'archivio (ARCHIVIO_DIR), condivisa da API e worker
@@ -80,14 +90,21 @@ def normalizza_numero(v) -> str:
     return (t.lstrip("0") or "0") if t.isdigit() else t
 
 
-def riferimenti(coppie) -> list[tuple[int | None, str]]:
-    """(foglio, particella) della tabella catasto, normalizzati e senza doppioni."""
-    uscita: list[tuple[int | None, str]] = []
-    for foglio, numero in coppie:
-        k = (normalizza_foglio(foglio), normalizza_numero(numero))
+def riferimenti(coppie) -> list[tuple]:
+    """(foglio, particella[, belfiore]) della tabella catasto, normalizzati e senza doppioni:
+    tuple (foglio, numero, belfiore) con belfiore "" se il comune catastale non è noto."""
+    uscita: list[tuple] = []
+    for c in coppie:
+        foglio, numero = c[0], c[1]
+        bel = str(c[2] or "").strip().upper() if len(c) > 2 else ""
+        k = (normalizza_foglio(foglio), normalizza_numero(numero), bel)
         if k[0] is not None and k[1] and k not in uscita:
             uscita.append(k)
     return uscita
+
+
+def _chiave_rif(r) -> tuple:
+    return (r[0], r[1], (r[2] if len(r) > 2 else "") or "")
 
 
 def riquadro(lat: float, lon: float, metri: float) -> tuple[float, float, float, float]:
@@ -156,23 +173,81 @@ def contiene(p: Particella, lon: float, lat: float) -> bool:
     return sum(_dentro(lon, lat, a) for a in p.anelli) % 2 == 1
 
 
-def scegli(particelle: list[Particella], lat: float, lon: float,
-           rif: list[tuple[int | None, str]]) -> tuple[list[Particella], str]:
-    """Particelle della sede ed esito: "catasto" (dalla tabella catasto), "punto" (quella che
-    contiene il punto) o "nessuna"."""
-    nel_punto = [p for p in particelle if contiene(p, lon, lat)]
+def da_geometria(rif: str, geometria: dict | None) -> Particella | None:
+    """Particella da una geometria GeoJSON salvata (Polygon o MultiPolygon, lon/lat)."""
+    if not geometria:
+        return None
+    coord = geometria.get("coordinates") or []
+    poligoni = [coord] if geometria.get("type") == "Polygon" else coord
+    p = Particella(rif=rif)
+    m = _RIF.match(rif or "")
+    if m:
+        p.comune, p.sezione = m.group(1), m.group(2).strip("_")
+        p.foglio, p.numero = int(m.group(3)), normalizza_numero(m.group(6))
+    for poli in poligoni:
+        for anello in poli or []:
+            pt = [[float(x), float(y)] for x, y, *_ in anello]
+            if len(pt) >= 4:
+                p.anelli.append(pt)
+    return p if p.anelli else None
+
+
+def scegli(particelle: list[Particella], lat: float, lon: float, rif: list[tuple],
+           identificate: list[dict] | None = None) -> tuple[list[Particella], str, list[str]]:
+    """Particelle della sede, esito e particelle della tabella catasto non trovate.
+
+    Esiti: "catasto" (tutte quelle della tabella catasto e di Identifica), "parziale" (alcune della
+    tabella catasto non trovate: `mancanti`, «fg 12 part 34»), "punto" (nessuna in tabella: quella che
+    contiene il punto), "nessuna". `identificate`: righe di catasto_mappa della sede ({rif, stato,
+    geometria, belfiore, foglio, numero}): le incluse con la geometria si prendono così come sono, le
+    escluse non si prendono mai."""
+    identificate = identificate or []
+    esclusi = {d["rif"] for d in identificate if d.get("stato") == "esclusa"}
+    chiave_esclusa = {(normalizza_foglio(d.get("foglio")), normalizza_numero(d.get("numero")), str(d.get("belfiore") or "").upper())
+                      for d in identificate if d.get("stato") == "esclusa"}  # fmt: skip
+    scelte: list[Particella] = []
+    coperte: set[tuple] = set()  # (foglio, numero, belfiore) già prese da Identifica
+    for d in identificate:
+        if d.get("stato") != "inclusa":
+            continue
+        p = da_geometria(d["rif"], d.get("geometria"))
+        if p is None:
+            continue
+        p.foglio = p.foglio if p.foglio is not None else normalizza_foglio(d.get("foglio"))
+        p.numero = p.numero or normalizza_numero(d.get("numero"))
+        p.comune = p.comune or str(d.get("belfiore") or "").upper()
+        scelte.append(p)
+        coperte.add((p.foglio, p.numero, p.comune))
+    candidate = [p for p in particelle if p.rif not in esclusi]
+    nel_punto = [p for p in candidate if contiene(p, lon, lat)]
+    mancanti: list[str] = []
     if rif:
-        voluti = set(rif)
-        scelte = [p for p in particelle if p.chiave in voluti]
-        # stesso foglio e numero in un comune vicino: si tengono quelle del comune del punto
-        comuni = {p.comune for p in nel_punto}
-        if comuni and any(p.comune in comuni for p in scelte):
-            scelte = [p for p in scelte if p.comune in comuni]
+        comuni_punto = {p.comune for p in nel_punto}
+        senza_comune: list[Particella] = []
+        for r in rif:
+            foglio, numero, bel = _chiave_rif(r)
+            if (foglio, numero, bel) in chiave_esclusa:
+                continue
+            if any(k[0] == foglio and k[1] == numero and (not bel or k[2] == bel) for k in coperte):
+                continue
+            trovate = [p for p in candidate if p.chiave == (foglio, numero) and (not bel or p.comune == bel)]
+            if trovate:
+                (scelte if bel else senza_comune).extend(trovate)
+            else:
+                mancanti.append(f"fg {foglio} part {numero}" + (f" ({bel})" if bel else ""))
+        # comune catastale non noto: stesso foglio e numero in un comune vicino, si tengono quelle del comune del punto
+        if comuni_punto and any(p.comune in comuni_punto for p in senza_comune):
+            senza_comune = [p for p in senza_comune if p.comune in comuni_punto]
+        scelte.extend(senza_comune)
         if scelte:
-            return _uniche(scelte), "catasto"
+            return _uniche(scelte), ("parziale" if mancanti else "catasto"), mancanti
+        if mancanti and not nel_punto:
+            return [], "nessuna", mancanti
+    elif scelte:
+        return _uniche(scelte), "catasto", []
     if nel_punto:
-        return _uniche(nel_punto[:1]), "punto"
-    return [], "nessuna"
+        return _uniche(nel_punto[:1]), "punto", mancanti
+    return [], "nessuna", mancanti
 
 
 def _uniche(particelle: list[Particella]) -> list[Particella]:
@@ -185,19 +260,26 @@ def _uniche(particelle: list[Particella]) -> list[Particella]:
     return uscita
 
 
-def risultato(scelte: list[Particella], esito: str) -> dict:
+def risultato(scelte: list[Particella], esito: str, mancanti: list[str] | tuple = ()) -> dict:
     """Contorno per la pagina: GeoJSON (MultiPolygon, un poligono per anello: il retino non
-    distingue i buchi, che restano disegnati dal bordo) e particelle (foglio e numero per scegliere i
-    corpi degli edifici)."""
+    distingue i buchi, che restano disegnati dal bordo), particelle (foglio e numero per scegliere i
+    corpi degli edifici) e particelle della tabella catasto non trovate."""
     return {
         "esito": esito,
         "geometria": {"type": "MultiPolygon", "coordinates": [[a] for p in scelte for a in p.anelli]} if scelte else None,
         "particelle": [{"rif": p.rif, "comune": p.comune, "foglio": p.foglio, "numero": p.numero} for p in scelte],
+        "mancanti": list(mancanti),
     }
 
 
-def chiave_cache(lat: float, lon: float, rif: list[tuple[int | None, str]]) -> str:
-    t = json.dumps([VERSIONE, round(lat, 6), round(lon, 6), sorted([f or 0, n] for f, n in rif), wfs()])
+def firma_identificate(identificate: list[dict] | None) -> list:
+    """Parte della chiave dei file: cambia se si sceglie, toglie o rinnova una particella."""
+    return sorted([str(d.get("rif")), str(d.get("stato")), str(d.get("geometria_il") or "")] for d in identificate or [])
+
+
+def chiave_cache(lat: float, lon: float, rif: list[tuple], identificate: list[dict] | None = None) -> str:
+    t = json.dumps([VERSIONE, round(lat, 6), round(lon, 6), sorted([str(x) for x in _chiave_rif(r)] for r in rif),
+                    firma_identificate(identificate), wfs()])  # fmt: skip
     return hashlib.sha256(t.encode()).hexdigest()[:24]
 
 
@@ -239,9 +321,26 @@ async def scarica(client: httpx.AsyncClient, r: tuple[float, float, float, float
     return leggi_gml(risposta.content)
 
 
-async def contorno(client: httpx.AsyncClient, lat: float, lon: float, rif: list[tuple[int | None, str]]) -> dict:
+def basta_identifica(rif: list[tuple], identificate: list[dict] | None) -> bool:
+    """Vero se Identifica copre tutte le particelle della sede: niente richiesta al WFS."""
+    incluse = [d for d in identificate or [] if d.get("stato") == "inclusa" and d.get("geometria")]
+    if not incluse:
+        return False
+    prese = {(normalizza_foglio(d.get("foglio")), normalizza_numero(d.get("numero")), str(d.get("belfiore") or "").upper())
+             for d in identificate or []}  # fmt: skip
+    for r in rif:
+        f, n, b = _chiave_rif(r)
+        if not any(k[0] == f and k[1] == n and (not b or k[2] == b) for k in prese):
+            return False
+    return True
+
+
+async def contorno(client: httpx.AsyncClient, lat: float, lon: float, rif: list[tuple],
+                   identificate: list[dict] | None = None) -> dict:
     """Contorno di una sede (senza cache): un riquadro largo se la sede ha particelle in catasto
-    (si cercano tra quelle vicine), altrimenti uno stretto attorno al punto."""
+    (si cercano tra quelle vicine), altrimenti uno stretto attorno al punto; nessuna richiesta se le
+    particelle scelte con Identifica coprono tutto."""
+    if basta_identifica(rif, identificate):
+        return risultato(*scegli([], lat, lon, rif, identificate))
     particelle = await scarica(client, riquadro(lat, lon, RAGGIO_CATASTO if rif else RAGGIO_PUNTO))
-    scelte, esito = scegli(particelle, lat, lon, rif)
-    return risultato(scelte, esito)
+    return risultato(*scegli(particelle, lat, lon, rif, identificate))
