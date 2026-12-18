@@ -195,3 +195,17 @@ cd frontend/src && flutter test test/assistente_test.dart
   aggiornare all'integrazione (lo fa il coordinatore, se vuole).
 - Ricerca (A2): quando i suoi risultati entreranno nell'assistente, passarli come `altre_fonti`
   a `citazioni_della_risposta` (`Fonte.da_testo` o con le parti) — nessuna modifica al modulo.
+
+## Assistente specialistico (18-19/12/2026)
+
+Le risposte con un argomento non usano il formato `[Documento, parte N: «frase»]` ma le etichette dei passaggi
+ricevuti (`[N1]` norma, `[D1]` documento ufficiale, `[R1]` RAG, `[W1]` web; `common/specialistica/contesto.py`).
+Non c'è una frase da cercare: si controlla che l'etichetta citata fosse tra i passaggi.
+
+- `verifica_etichette(testo, blocchi)` → campo `etichette` (una voce per etichetta: presente / inesistente).
+- `citazioni_delle_etichette(testo, blocchi, citazioni)` → campo `citazioni` con una voce per ogni etichetta scritta
+  (esiti `fonte_presente` / `fonte_inesistente`, estremi in `documento`, inizio del passaggio in `dopo`), unite alle
+  citazioni dei documenti della sessione nell'ordine del testo: l'app le mostra come pulsanti (verde / rosso).
+- `con_fonti_ufficiali(blocchi)`: senza nessun passaggio [N…]/[D…] la risposta riceve l'avviso che le norme
+  eventualmente citate non sono verificate sulle fonti.
+- Le etichette si cercano nel testo del modello, prima degli avvisi A7 aggiunti in fondo.

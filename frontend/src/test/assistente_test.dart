@@ -479,4 +479,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.regione, 'emilia_romagna');
   });
+
+  testWidgets('specialistico: pulsante della fonte [N1] (presente, verde) e [N9] (non ricevuta)', (tester) async {
+    final presente = CitazioneVerificata.daJson({
+      'indice': 0, 'marcatore': '[N1]', 'documento': 'D.Lgs. 19 agosto 2005, n. 192, art. 6',
+      'esito': 'fonte_presente', 'dopo': 'Testo dell\'articolo 6.', 'motivo': 'Passaggio ricevuto dall\'assistente',
+    });
+    final inventata = CitazioneVerificata.daJson({'indice': 1, 'marcatore': '[N9]', 'documento': 'Fonte [N9]',
+        'esito': 'fonte_inesistente'});
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: Row(children: [
+        PulsanteCitazione(citazione: presente),
+        PulsanteCitazione(citazione: inventata),
+      ])),
+    ));
+    expect(presente.diFonte, isTrue);
+    expect(presente.colore(ThemeData().colorScheme), Colors.green.shade700);
+    expect(inventata.colore(ThemeData().colorScheme), ThemeData().colorScheme.error);
+    expect(find.text('[N1] D.Lgs. 19 agosto 2005, n. 192, art. 6'), findsOneWidget);
+    await tester.tap(find.byType(PulsanteCitazione).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Citata come [N1]'), findsOneWidget);
+    expect(find.text('Passaggio ricevuto'), findsOneWidget);
+    expect(find.text('Fonte tra quelle ricevute dall\'assistente'), findsOneWidget);
+  });
 }

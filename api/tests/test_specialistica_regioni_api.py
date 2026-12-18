@@ -13,6 +13,7 @@ import asyncio
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 RADICE = Path(__file__).resolve().parents[2]
@@ -205,8 +206,31 @@ class RegioniApi(unittest.TestCase):
         self.assertEqual(esiti, {"N1": "presente", "N77": "inesistente"})
         self.assertTrue(next(e for e in risposta["etichette"] if e["etichetta"] == "N1")["fonte"])
         self.assertTrue(any("[N77]" in a and "non è tra le fonti" in a for a in risposta["avvisi"]))
-        self.assertEqual(risposta["citazioni"], [])  # nessun documento della sessione
+        # pulsanti nell'app: una voce per ogni etichetta scritta, nell'ordine del testo
+        self.assertEqual([(c["marcatore"], c["esito"], c["indice"]) for c in risposta["citazioni"]],
+                         [("[N1]", "fonte_presente", 0), ("[N1]", "fonte_presente", 1), ("[N77]", "fonte_inesistente", 2)])
+        self.assertTrue(risposta["citazioni"][0]["dopo"])  # inizio del passaggio ricevuto
+        self.assertFalse(any("nessun passaggio delle fonti ufficiali" in a for a in risposta["avvisi"]))
         self.assertNotIn("---", risposta["testo"])  # A7: nessun falso allarme sulle fonti ufficiali
+
+    def test_senza_fonti_ufficiali_trovate(self):
+        """Nessun passaggio [N…]/[D…] per la domanda: avviso che le norme citate non sono verificate."""
+        from common.specialistica import contesto
+
+        self.llm.risposta = "Vale il D.Lgs. 192/2005."
+        corpo = {"messaggi": [{"role": "user", "content": "Domanda senza fonti"}], "argomento": "energia",
+                 "fonti": {"ufficiali": True}}  # fmt: skip
+        originale = contesto.costruisci
+
+        async def senza_passaggi(*a, **k):
+            c = await originale(*a, **k)
+            c.blocchi = [b for b in c.blocchi if not b.startswith(("<<< [N", "<<< [D"))]
+            return c
+
+        with mock.patch.object(contesto, "costruisci", senza_passaggi):
+            r = self.c.post("/api/v1/assistente/messaggi", base_url=ENTE, json=corpo)
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        self.assertTrue(any("nessun passaggio delle fonti ufficiali" in a for a in r.get_json()["avvisi"]))
 
     def test_messaggi_via_server_mcp(self):
         """Fonti ufficiali dal server MCP «specialistica» (l'applicazione di mcp-specialistica in memoria);

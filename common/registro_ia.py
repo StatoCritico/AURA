@@ -410,7 +410,8 @@ def riepilogo_citazioni(citazioni: list[dict] | None) -> dict[str, Any]:
     for c in citazioni:
         esito = str((c or {}).get("esito") or "sconosciuto")[:40]
         esiti[esito] = esiti.get(esito, 0) + 1
-    non_verificate = sum(n for e, n in esiti.items() if e not in ("verificata", "verificata_con_tolleranza"))
+    verificate = ("verificata", "verificata_con_tolleranza", "fonte_presente")  # fonte_presente: specialistico
+    non_verificate = sum(n for e, n in esiti.items() if e not in verificate)
     return {"citazioni": len(citazioni), "citazioni_esiti": esiti, "citazioni_non_verificate": non_verificate}
 
 

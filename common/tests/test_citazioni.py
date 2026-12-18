@@ -379,3 +379,17 @@ class EtichetteSpecialistico(unittest.TestCase):
                          [("N1", "presente"), ("W1", "presente"), ("D4", "inesistente")])
         self.assertEqual(verifica_etichette("Nessuna etichetta [Delibera, parte 2].", self.BLOCCHI), [])
 
+    def test_pulsanti_delle_etichette_e_fonti_ufficiali(self):
+        from common.citazioni import citazioni_delle_etichette, con_fonti_ufficiali
+
+        self.assertTrue(con_fonti_ufficiali(self.BLOCCHI))
+        self.assertFalse(con_fonti_ufficiali([self.BLOCCHI[1]]))  # solo web
+        testo = "Prima [Delibera.pdf, parte 2: «uno»] poi [N1], [W9] e ancora [N1]."
+        doc = [{"indice": 0, "marcatore": "[Delibera.pdf, parte 2: «uno»]", "esito": "verificata"}]
+        voci = citazioni_delle_etichette(testo, self.BLOCCHI, doc)
+        self.assertEqual([(v["marcatore"], v["esito"], v["indice"]) for v in voci],
+                         [("[Delibera.pdf, parte 2: «uno»]", "verificata", 0), ("[N1]", "fonte_presente", 1),
+                          ("[W9]", "fonte_inesistente", 2), ("[N1]", "fonte_presente", 3)])
+        self.assertEqual(voci[1]["documento"], "D.Lgs. 19 agosto 2005, n. 192, art. 3")
+        self.assertEqual(voci[1]["dopo"], "Testo della norma.")
+

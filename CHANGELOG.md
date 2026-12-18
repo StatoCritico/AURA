@@ -3,6 +3,19 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 20/12/2026 – Assistente specialistico: fonti citate come pulsanti, avviso senza fonti ufficiali
+
+- Nelle risposte con un argomento le etichette [N1], [D1], [R1], [W1] diventano pulsanti nel campo `citazioni`
+  (esiti `fonte_presente`, verde, con estremi e inizio del passaggio; `fonte_inesistente`, rosso), come le citazioni
+  dei documenti (`common/citazioni.citazioni_delle_etichette`).
+- Avviso quando per la domanda non c'è nessun passaggio di norme o documenti ufficiali (`con_fonti_ufficiali`): le
+  norme eventualmente citate non sono verificate. Registro IA: `fonte_presente` conta come verificata.
+- **Controllo dei segreti** (`.gitleaks.toml`): eccezioni motivate per i falsi allarmi arrivati con visure, SearXNG e sito
+  (valori finti dei test delle visure, segnaposto predefinito di SearXNG, un commento del compose, cache del sito):
+  il controllo «Segreti» di GitHub torna verde.
+- Nessuna migrazione. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_specialistico_fonti.md` (con le note su
+  «Aggiorna ora» della Libreria normativa e sui server MCP che danno errore).
+
 ## 20/12/2026 – Archivio della normativa: documenti dell'ente per il RAG e giro dell'assistente con il battito
 
 Nessuna migrazione per questa parte. Istruzioni (insieme a SearXNG qui sotto): `deploy/datitec/aggiornamenti/2026-12-20_normativa_rag_searxng.md`.

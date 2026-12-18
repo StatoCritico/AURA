@@ -38,24 +38,32 @@ class CitazioneVerificata {
 
   String get parte => sezioneFine != null ? 'parti $sezione-$sezioneFine' : 'parte $sezione';
 
+  /// Etichetta di una fonte dell'assistente specialistico ([N1] norma, [D1] documento, [R1] RAG,
+  /// [W1] web): non c'è una frase da cercare, si dice se la fonte era tra quelle ricevute.
+  bool get diFonte => esito.startsWith('fonte_');
+
   String get descrizioneEsito => switch (esito) {
         'verificata' => 'Frase trovata nel documento',
         'verificata_con_tolleranza' => 'Frase trovata con piccole differenze',
         'sezione_diversa' => 'Frase trovata in un\'altra parte del documento',
         'documento_non_leggibile' => 'Documento non leggibile: citazione non verificata',
+        'fonte_presente' => 'Fonte tra quelle ricevute dall\'assistente',
+        'fonte_inesistente' => 'Fonte non tra quelle ricevute: potrebbe essere inventata',
         _ => 'Citazione non verificata',
       };
 
   /// Verde verificata, giallo con tolleranza o in un'altra parte, grigio non verificata.
   Color colore(ColorScheme tema) => switch (esito) {
-        'verificata' => Colors.green.shade700,
+        'verificata' || 'fonte_presente' => Colors.green.shade700,
         'verificata_con_tolleranza' || 'sezione_diversa' => Colors.amber.shade800,
+        'fonte_inesistente' => tema.error,
         _ => tema.outline,
       };
 
   IconData get icona => switch (esito) {
         'verificata' => Icons.verified_outlined,
-        'verificata_con_tolleranza' || 'sezione_diversa' => Icons.error_outline,
+        'fonte_presente' => Icons.menu_book_outlined,
+        'verificata_con_tolleranza' || 'sezione_diversa' || 'fonte_inesistente' => Icons.error_outline,
         _ => Icons.help_outline,
       };
 }
@@ -176,7 +184,9 @@ class PulsanteCitazione extends StatelessWidget {
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 220),
                   child: Text(
-                    '${citazione.documento}, ${citazione.parte}',
+                    citazione.diFonte
+                        ? '${citazione.marcatore} ${citazione.documento}'
+                        : '${citazione.documento}, ${citazione.parte}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(color: tema.onSurface),
@@ -207,7 +217,9 @@ Future<void> mostraCitazione(BuildContext context, CitazioneVerificata c) {
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(
-              'Citata: ${c.parte}${trovata != null && trovata != c.sezione ? ' · trovata nella parte $trovata' : ''}',
+              c.diFonte
+                  ? 'Citata come ${c.marcatore}'
+                  : 'Citata: ${c.parte}${trovata != null && trovata != c.sezione ? ' · trovata nella parte $trovata' : ''}',
               style: testi.bodyMedium,
             ),
             const SizedBox(height: 8),
@@ -229,7 +241,8 @@ Future<void> mostraCitazione(BuildContext context, CitazioneVerificata c) {
             ],
             if (c.estratto.isNotEmpty || c.dopo.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text(c.estratto.isNotEmpty ? 'Nel documento' : 'Inizio della parte citata', style: testi.labelMedium),
+              Text(c.estratto.isNotEmpty ? 'Nel documento' : (c.diFonte ? 'Passaggio ricevuto' : 'Inizio della parte citata'),
+                  style: testi.labelMedium),
               const SizedBox(height: 4),
               Container(
                 width: double.infinity,

@@ -103,6 +103,9 @@ regexes = [
     # RabbitMQ irraggiungibile o finto nei test dell'API (amqp://nessuno:nessuno@…, amqp://utente:segreta@…)
     '''^nessuno$''',
     '''^segreta$''',
+    # password e chiave finte dei test delle visure (api/tests/test_visure_sister_api.py)
+    '''^PasswordSegreta\-SPID\-123$''',
+    '''^chiave\-servizio$''',
     # codici dei webhook Bitrix24 finti (common/tests/bitrix24_finto.py, common/tests/test_webhook_bitrix.py)
     '''^codicesegreto123$''',
     '''^altrocodice999$''',
@@ -122,3 +125,15 @@ regexes = ['''^8000/api/v1/tls/consenti$''']
 [[allowlists]]
 description = "Falso positivo della regola generica: argomento di set_cookie (token, max_age=DURATA_MINUTI * 60) in api/src/auth/secondo_fattore.py del ramo mikeoss/accesso, codice e non chiave"
 regexes = ['''^max_age=DURATA_MINUTI$''']
+
+[[allowlists]]
+description = "Segnaposto della chiave di SearXNG (${SEARXNG_SECRET:-…} nei compose): è il valore predefinito di SearXNG, che con quello non parte; la chiave vera è SEARXNG_SECRET nel .env (openssl rand -hex 32)"
+regexes = ['''^\-ultrasecretkey\}$''']
+
+[[allowlists]]
+description = "Falso positivo della regola delle variabili segrete: commento di docker-compose.yml che nomina la variabile della chiave del servizio visure (nessun valore)"
+regexes = ['''^VISURA_API_KEY$''']
+
+[[allowlists]]
+description = "Cache di costruzione del sito di documentazione (sito/_build/scene/.cache.json): impronte del contenuto delle scene, rigenerate a ogni costruzione, non chiavi"
+paths = ['''^sito/_build/scene/\.cache\.json$''']

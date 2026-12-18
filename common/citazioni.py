@@ -578,15 +578,29 @@ async def citazioni_della_risposta(testo: str, passaggi: Iterable[dict] = (), ra
 
 _ETICHETTA_BLOCCO = re.compile(r"^<<< \[([NDRW]\d{1,3})\] (.*?) >>>$", re.MULTILINE)
 _ETICHETTA_RISPOSTA = re.compile(r"\[([NDRW]\d{1,3})\]")
+UFFICIALI = ("N", "D")  # norme e documenti ufficiali (sentenze, pareri, regole tecniche); R = RAG, W = web
+MAX_ESTRATTO_FONTE = 600
+
+
+def _passaggi_dei_blocchi(blocchi: Iterable[str]) -> dict[str, tuple[str, str]]:
+    """{etichetta: (intestazione, testo)} dei passaggi dati al modello (common/specialistica/contesto.py)."""
+    trovate: dict[str, tuple[str, str]] = {}
+    for b in blocchi or []:
+        m = _ETICHETTA_BLOCCO.match(b or "")
+        if m and m.group(1) not in trovate:
+            corpo = (b[m.end():]).strip().removesuffix("<<< fine >>>").strip()
+            trovate[m.group(1)] = (m.group(2).strip(), corpo)
+    return trovate
 
 
 def etichette_dei_blocchi(blocchi: Iterable[str]) -> dict[str, str]:
-    """{etichetta: intestazione} dei passaggi dati al modello (common/specialistica/contesto.py)."""
-    trovate: dict[str, str] = {}
-    for b in blocchi or []:
-        for m in _ETICHETTA_BLOCCO.finditer(b or ""):
-            trovate.setdefault(m.group(1), m.group(2).strip())
-    return trovate
+    """{etichetta: intestazione} dei passaggi dati al modello."""
+    return {e: v[0] for e, v in _passaggi_dei_blocchi(blocchi).items()}
+
+
+def con_fonti_ufficiali(blocchi: Iterable[str]) -> bool:
+    """True se tra i passaggi c'è almeno una norma o un documento ufficiale ([N…] o [D…])."""
+    return any(e.startswith(UFFICIALI) for e in etichette_dei_blocchi(blocchi))
 
 
 def verifica_etichette(testo: str, blocchi: Iterable[str]) -> list[dict]:
@@ -602,3 +616,39 @@ def verifica_etichette(testo: str, blocchi: Iterable[str]) -> list[dict]:
         viste.append({"etichetta": e, "esito": "presente" if e in note else "inesistente", "fonte": note.get(e)})
     return viste
 
+
+def citazioni_delle_etichette(testo: str, blocchi: Iterable[str], citazioni: list[dict] | None = None) -> list[dict]:
+    """Le citazioni da mostrare come pulsanti nell'app (campo `citazioni`): quelle dei documenti della
+    sessione (`citazioni`, A1) più una per ogni etichetta [N1]… scritta nella risposta, con esito
+    «fonte_presente» (estremi e inizio del passaggio ricevuto) o «fonte_inesistente», nell'ordine del
+    testo e con indici progressivi (l'app sostituisce i marcatori uno dopo l'altro)."""
+    passaggi = _passaggi_dei_blocchi(blocchi)
+    voci: list[tuple[float, dict]] = []
+    da = 0
+    ultima = -1.0
+    for c in citazioni or []:  # già nell'ordine del testo; senza marcatore = stessa parentesi della precedente
+        if c.get("marcatore"):
+            i = (testo or "").find(c["marcatore"], da)
+            if i >= 0:
+                da = i + len(c["marcatore"])
+                ultima = float(i)
+        voci.append((ultima + 0.001 * (len(voci) + 1) if not c.get("marcatore") else ultima, dict(c)))
+    for m in _ETICHETTA_RISPOSTA.finditer(testo or ""):
+        e = m.group(1)
+        intestazione, corpo = passaggi.get(e, ("", ""))
+        presente = e in passaggi
+        voci.append((float(m.start()), {
+            "marcatore": m.group(0), "etichetta": e, "documento": intestazione or f"Fonte {m.group(0)}",
+            "sezione": 0, "sezione_fine": None, "frase": "",
+            "esito": "fonte_presente" if presente else "fonte_inesistente",
+            "sezione_trovata": None,
+            "estratto": "", "prima": "", "dopo": corpo[:MAX_ESTRATTO_FONTE],
+            "motivo": ("Passaggio ricevuto dall'assistente insieme alla domanda" if presente else
+                       "Questa etichetta non era tra le fonti ricevute: la fonte potrebbe essere inventata"),
+        }))
+    voci.sort(key=lambda v: v[0])
+    risultato = []
+    for n, (_pos, c) in enumerate(voci):
+        c["indice"] = n
+        risultato.append(c)
+    return risultato

@@ -42,7 +42,8 @@ from web import ErroreApi, corpo, file_caricato
 from common import coda
 from common.assistente_azioni import CONFRONTO, ESTRAZIONE, RIASSUNTO
 from common.assistente_azioni import citazioni_dell_azione  # A1 citazioni verificate
-from common.citazioni import citazioni_della_risposta, verifica_etichette  # A1 citazioni verificate
+from common.citazioni import (citazioni_della_risposta, citazioni_delle_etichette, con_fonti_ufficiali,  # A1
+                              verifica_etichette)
 from common import registro_ia  # S2 registro delle attività svolte con l'IA
 from common.llm import PROVIDER_ESTERNI, LlmError, neutralizza_delimitatori, testo_prompt
 from common.models import AssistenteLavoro, Modulo, StatoVerifica
@@ -451,14 +452,19 @@ async def _messaggio_specialistico(dati: ConversazioneIn, messaggi: list[dict]):
         raise ErroreApi(HTTPStatus.BAD_GATEWAY, "Il modello non ha restituito alcuna risposta")
     # --- A1 (MikeOSS): etichette citate che non erano tra i passaggi ricevuti; frasi dei documenti della sessione
     etichette = verifica_etichette(testo, c.blocchi)
+    testo_del_modello = testo  # prima degli avvisi A7: i pulsanti si cercano nel testo del modello
     # --- AURA A7 (MikeOSS): istruzioni per l'IA nei passaggi (soprattutto pagine web) → avviso e registro
     if avvisi_ostili := await istruzioni_ostili.blocchi(c.blocchi):
         testo = istruzioni_ostili.con_avvisi(testo, avvisi_ostili)
     avvisi = list(c.avvisi)
+    if fonti.ufficiali and not con_fonti_ufficiali(c.blocchi):
+        avvisi.append("Per questa domanda non è stato trovato nessun passaggio delle fonti ufficiali: le norme "
+                      "eventualmente citate nella risposta non sono verificate sulle fonti.")
     if inesistenti := [e["etichetta"] for e in etichette if e["esito"] == "inesistente"]:
         avvisi.append("La risposta cita " + ", ".join(f"[{e}]" for e in inesistenti) + ", che non "
                       + ("è" if len(inesistenti) == 1 else "sono") + " tra le fonti ricevute: verificare.")
-    citazioni = await citazioni_della_risposta(testo, passaggi_rag) if passaggi_rag else []
+    citazioni = await citazioni_della_risposta(testo_del_modello, passaggi_rag) if passaggi_rag else []
+    citazioni = citazioni_delle_etichette(testo_del_modello, c.blocchi, citazioni)  # pulsanti anche per [N1]…
     await registro_ia.segnala(**registro_ia.riepilogo_citazioni(citazioni), etichette_inesistenti=len(inesistenti))  # S2
     risposta = {"testo": testo, "argomento": a.codice, "regione": regione, "fonti_usate": c.fonti_usate,
                 "avvisi": avvisi, "etichette": etichette, "citazioni": citazioni}  # fmt: skip
