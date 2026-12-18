@@ -3,6 +3,26 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
 tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 18/12/2026 – Raccolta della normativa dai portali e archivio degli atti in file
+
+Sopra l'assistente specialistico del 18/12/2026. Nessuna migrazione. Istruzioni:
+`deploy/datitec/aggiornamenti/2026-12-18_normativa_portali_archivio.md`.
+
+- **Raccoglitore `portali`**: dalle pagine elenco dei portali tematici (Vigili del fuoco, MASE, MIMIT, Ministero del
+  lavoro, DG ABAP del Ministero della cultura, AgID, Servizio contratti pubblici, Regione Emilia-Romagna: Ambiente,
+  Territorio, Salute, Intercent-ER) AURA ricava **solo gli estremi** degli atti (`common/specialistica/estremi.py`),
+  li risolve su **Normattiva** (URN) o **EUR-Lex** (CELEX) o li collega alla pagina del portale, e li mette negli
+  elenchi degli argomenti che sorvegliano la pagina, **già confermati**; nessun doppione (stessa URN); al più 100 atti
+  nuovi a notte. Pagine HTML, feed RSS e siti Plone 6 Volto (API `++api++`).
+- **Archivio in file**: copia leggibile degli atti nella cartella **«Normativa»** di Amministrazione → Percorsi
+  (predefinita `CONTRATTI\NORMATIVA`): `NN_Argomento\Livello\AAAA-MM-GG_SIGLA_NUMERO_Titolo.md` (testo vigente),
+  `.pdf` (originale delle fonti senza testo su Normattiva), `.json` (scheda), `INDICE.csv` per argomento, `_storico`
+  e `_abrogate`; si riscrive solo quando il testo cambia. Passo nuovo del giro notturno e di «Aggiorna ora».
+- Elenchi **2026.12.4**: pagine dei portali per argomento (nazionali e dell'Emilia-Romagna); argomento «Sicurezza»
+  rinominato **«Sicurezza sul lavoro»** (nome e descrizione degli argomenti seguono il pacchetto).
+- `deploy/manutenzione/inventario_technodb.py`: inventario in sola lettura di una raccolta di normativa in cartelle
+  (TechnoDB), con gli estremi riconosciuti e le URN proposte.
+
 ## 18/12/2026 – Assistente specialistico per argomenti e normativa regionale
 
 Preparato il 10-11/12/2026 e riallineato il 18/12/2026 sopra la v1 (contratti, fasi v06, Identifica, migrazioni

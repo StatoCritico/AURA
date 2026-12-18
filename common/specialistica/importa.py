@@ -314,6 +314,12 @@ async def _argomento_per(db: AsyncSession, ente_id: str, ps: PacchettoSpecialist
                                attivo=True)  # fmt: skip
         db.add(riga)
         await db.flush()
+    else:
+        # nome e descrizione seguono il pacchetto (non si cambiano altrove; es. «Sicurezza» →
+        # «Sicurezza sul lavoro» nella 2026.12.4)
+        a = ps.argomento(codice)
+        if a is not None and (riga.nome, riga.descrizione) != (a.nome, a.descrizione):
+            riga.nome, riga.descrizione = a.nome, a.descrizione
     return riga
 
 

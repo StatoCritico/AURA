@@ -3,7 +3,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quella vigente;
 # 'da_verificare' = estremi o vigenza da confermare da parte dell'amministratore.
 argomento: sicurezza
-versione: "2026.12.2"
+versione: "2026.12.4"
 norme:
 - chiave: dlgs-2008-81
   tipo: decreto_legislativo
@@ -1019,4 +1019,7 @@ norme:
   - linee_vita
   tecnodb: []
 documenti: []
-fonti_aggiornamento: []
+fonti_aggiornamento:
+- raccoglitore: portali
+  pagine:
+  - https://www.lavoro.gov.it/documenti-e-norme/normative/Pagine/Normativa?at=152

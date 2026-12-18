@@ -45,7 +45,7 @@ FILE_REGIONI = f"{CARTELLA}/regioni.yaml"
 CARTELLA_REGIONI = f"{CARTELLA}/regioni"
 
 TIPI_NORMA = (
-    "legge", "decreto_legge", "decreto_legislativo", "dpr", "dpcm", "dm", "di", "regolamento_ue",
+    "legge", "decreto_legge", "decreto_legislativo", "dpr", "dpcm", "dm", "di", "regio_decreto", "regolamento_ue",
     "direttiva_ue", "decisione_ue", "legge_regionale", "regolamento_regionale", "dgr", "circolare",
     "linee_guida", "norma_tecnica", "delibera_assemblea_legislativa", "determinazione_regionale",
     "piano_regionale",
@@ -64,7 +64,7 @@ FONTI = ("normattiva", "eurlex", "regione_er", "gu", "vvf", "mase", "mit", "gse"
          "burert", "demetra", "arpae", "fesr_er")  # fmt: skip
 STATI = ("vigente", "abrogato", "da_verificare")
 RACCOGLITORI = ("corte_conti", "mit_pareri", "gse_regole_tecniche", "cassazione_ambiente",
-                "burert", "demetra", "fesr_er_bandi", "arpae_normativa", "vvf_prevenzione")  # fmt: skip
+                "burert", "demetra", "fesr_er_bandi", "arpae_normativa", "vvf_prevenzione", "portali")  # fmt: skip
 # ambito delle fonti: nazionale (Stato, norme tecniche, documenti), ue, regionale
 AMBITI = ("nazionale", "ue", "regionale")
 # bandi

@@ -2,7 +2,7 @@
 # Ogni argomento ha il proprio elenco in specialistica/<codice>.yaml (norme, documenti, fonti da sorvegliare).
 # Si distribuisce come i pacchetti di modelli; a ogni rilascio che cambia i contenuti si aumenta la versione.
 
-versione: "2026.12.3"
+versione: "2026.12.4"
 argomenti:
   - codice: ambiente
     nome: Ambiente
@@ -39,7 +39,7 @@ argomenti:
       (Conto Termico, certificati bianchi), diagnosi ed esercizio degli impianti termici. Con le regole
       tecniche del GSE.
   - codice: sicurezza
-    nome: Sicurezza
+    nome: Sicurezza sul lavoro
     ordine: 60
     descrizione: >-
       Sicurezza sul lavoro e nei cantieri, macchine, attrezzature a pressione, verifiche periodiche, amianto,

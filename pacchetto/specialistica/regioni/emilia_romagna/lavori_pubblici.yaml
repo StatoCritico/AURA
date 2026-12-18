@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: lavori_pubblici
-versione: "2026.12.2"
+versione: "2026.12.4"
 norme:
 - chiave: lr-er-2016-18
   tipo: legge_regionale
@@ -113,6 +113,9 @@ documenti:
   - sitar
   - emilia_romagna
 fonti_aggiornamento:
+- raccoglitore: portali
+  pagine:
+  - https://intercenter.regione.emilia-romagna.it/help/risorse-utili/normativa/regionale
 - raccoglitore: burert
   parole_chiave:
   - elenco regionale dei prezzi

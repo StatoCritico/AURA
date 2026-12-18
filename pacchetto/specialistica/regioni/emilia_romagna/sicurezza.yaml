@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: sicurezza
-versione: "2026.12.2"
+versione: "2026.12.4"
 norme:
 - chiave: lr-er-2009-2
   tipo: legge_regionale
@@ -123,6 +123,9 @@ documenti:
   - cantieri
   - emilia_romagna
 fonti_aggiornamento:
+- raccoglitore: portali
+  pagine:
+  - https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sicurezza-cantieri
 - raccoglitore: burert
   parole_chiave:
   - sicurezza nei cantieri

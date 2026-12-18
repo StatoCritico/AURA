@@ -3,7 +3,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quella vigente;
 # 'da_verificare' = estremi o vigenza da confermare da parte dell'amministratore.
 argomento: lavori_pubblici
-versione: "2026.12.2"
+versione: "2026.12.4"
 norme:
 - chiave: dlgs-2023-36
   tipo: decreto_legislativo
@@ -1070,6 +1070,10 @@ documenti:
   - modifiche_contrattuali
   - affidamenti_diretti
 fonti_aggiornamento:
+- raccoglitore: portali
+  pagine:
+  - https://www.serviziocontrattipubblici.it/it/documentazione-e-linee-guida/regole-tecniche-e-procurement/
+  - https://www.agid.gov.it/it/ambiti-intervento/e-procurement
 - raccoglitore: corte_conti
   parole_chiave:
   - incentivi per funzioni tecniche

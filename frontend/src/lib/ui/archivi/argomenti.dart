@@ -40,7 +40,9 @@ const guidaArgomenti = Guida('Argomenti dell\'assistente', [
   'Le norme abrogate restano nell\'elenco per riconoscere le citazioni vecchie e rimandare alla norma che le '
       'sostituisce, ma l\'assistente non le usa come fonte.',
   'Aggiornamento e distribuzione: ogni notte AURA riscarica i testi vigenti da Normattiva, aggiorna lo stato '
-      'vigente/abrogato, cerca le novità e controlla il server di distribuzione. «Aggiorna ora» avvia subito il giro.',
+      'vigente/abrogato, cerca le novità (anche gli atti citati nelle pagine dei portali, già confermati), copia gli '
+      'atti nella cartella «Normativa» di Amministrazione → Percorsi e controlla il server di distribuzione. '
+      '«Aggiorna ora» avvia subito il giro.',
   'Server di distribuzione: se ha una versione degli elenchi più recente di quella installata, AURA la propone; '
       'si applica solo con «Applica aggiornamento», mai da sola.',
   'Regione dell\'ente (in Aggiornamento e distribuzione): la regione in cui opera l\'ente, predefinita '

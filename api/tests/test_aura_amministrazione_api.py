@@ -583,7 +583,8 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertTrue(p["radice_esiste"])
         voci = {x["chiave"]: x for x in p["percorsi"]}
         # contratti: la radice stessa (regole v03: AA\\X\\AAXNN_SIGLA_Oggetto sotto CONTRATTI)
-        self.assertEqual(list(voci), ["contratti", "catasto", "energia"])
+        self.assertEqual(list(voci), ["contratti", "catasto", "energia", "normativa"])
+        self.assertEqual(voci["normativa"]["sottocartella"], "NORMATIVA")  # archivio dell'assistente specialistico
         self.assertEqual((voci["contratti"]["sottocartella"], voci["contratti"]["percorso"]), (".", str(self.archivio)))
         self.assertTrue(voci["contratti"]["esiste"])
         self.assertEqual(voci["energia"]["sottocartella"], "ENERGIA")
@@ -599,7 +600,7 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertEqual(admin.put("/api/v1/amministrazione/percorsi", base_url=A,
                                    json={"sottocartelle": {"altro": "X"}}).status_code, 422)  # fmt: skip
         r = self._ok(admin.post("/api/v1/amministrazione/percorsi/crea-cartelle", base_url=A))
-        self.assertEqual(len(r["create"]), 2)
+        self.assertEqual(len(r["create"]), 3)
         self.assertTrue((self.archivio / "Energia" / "2026").is_dir())
         self.assertTrue(all(x["esiste"] for x in r["percorsi"]))
         p = self._ok(admin.put("/api/v1/amministrazione/percorsi", base_url=A, json={"sottocartelle": {"catasto": ""}}))

@@ -32,6 +32,6 @@ ARGOMENTI = (
     ("lavori_pubblici", "Lavori pubblici", 30),
     ("antincendio", "Antincendio", 40),
     ("energia", "Energia", 50),
-    ("sicurezza", "Sicurezza", 60),
+    ("sicurezza", "Sicurezza sul lavoro", 60),
     ("impianti", "Impianti", 70),
 )

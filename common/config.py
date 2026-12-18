@@ -250,6 +250,10 @@ class Settings(BaseSettings):
     specialistica_pausa_secondi: float = 0.3
     # Ricerca web (Archivi → Ricerca web): attesa massima del motore di ricerca
     specialistica_ricerca_web_timeout: float = 15.0
+    # archivio degli atti in file (cartella «normativa» di Amministrazione → Percorsi, 18/12/2026);
+    # con _ORIGINALI anche il documento originale (PDF...) delle fonti senza testo su Normattiva/EUR-Lex
+    specialistica_archivio: bool = True
+    specialistica_archivio_originali: bool = True
     # Raccoglitori notturni (best effort, si possono spegnere: elenco separato da virgole, vuoto = tutti)
     specialistica_raccoglitori: str = ""
     # Pareri del MIT: numero da cui partire se nessun parere è ancora noto (0 = non cercare finché

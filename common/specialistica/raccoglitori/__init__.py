@@ -15,7 +15,11 @@ entrano in spec_fonti come documenti con origine `notturno`, stato `da_verificar
   perché presi dalla pagina ufficiale e scadono), `arpae_normativa` (pagine di normativa e
   «Legislazione news» di Arpae);
 - `vvf_prevenzione` (18/12/2026): decreti, RTV, testi coordinati, circolari e chiarimenti nuovi nelle
-  pagine della prevenzione incendi del sito dei Vigili del fuoco (vigilfuoco.it).
+  pagine della prevenzione incendi del sito dei Vigili del fuoco (vigilfuoco.it);
+- `portali` (18/12/2026): estremi degli atti citati nelle pagine elenco dei portali tematici
+  (ministeri, VVF, ENEA, Regione, Gazzetta Ufficiale...), risolti su Normattiva (URN) o EUR-Lex
+  (CELEX) o collegati alla pagina del portale; le novità vanno solo negli elenchi che dichiarano la
+  pagina ed entrano già confermate (raccoglitori/portali.py).
 
 Se un sito cambia o non risponde il raccoglitore solleva un'eccezione: il giro la registra e
 prosegue con gli altri. Lo stato tra un giro e l'altro (ultimo parere visto, documenti già visti)
@@ -64,9 +68,16 @@ class Novita:
     stato_bando: str | None = None
     programma: str | None = None
     dotazione: str | None = None
+    # portali (18/12/2026): estremi risolti e pagina da cui viene la novità
+    urn: str | None = None
+    celex: str | None = None
+    pagina: str | None = None  # la novità va solo negli elenchi che sorvegliano questa pagina
+    codice: str | None = None  # chiave della fonte fissata dal raccoglitore (es. dagli estremi)
 
     @property
     def chiave(self) -> str:
+        if self.codice:
+            return self.codice
         return f"nott-{self.raccoglitore.replace('_', '-')}-{hashlib.sha256(self.url.encode()).hexdigest()[:12]}"
 
 
@@ -131,6 +142,7 @@ def registro():
         fesr_er_bandi,
         gse_regole_tecniche,
         mit_pareri,
+        portali,
         vvf_prevenzione,
     )
 
@@ -144,6 +156,7 @@ def registro():
         "fesr_er_bandi": fesr_er_bandi.raccogli,
         "arpae_normativa": arpae_normativa.raccogli,
         "vvf_prevenzione": vvf_prevenzione.raccogli,
+        "portali": portali.raccogli,
     }
 
 

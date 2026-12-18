@@ -12,7 +12,9 @@ a) **testi**: per ogni fonte valida, testo vigente e passaggi (indicizza.py): st
 b) **novità**: i raccoglitori indicati negli elenchi (fonti_aggiornamento) con le parole chiave di
    tutti gli argomenti; ogni novità va negli argomenti di cui contiene le parole, come documento
    `notturno`, `da_verificare`, non confermato;
-c) **server di distribuzione**: legge indice.json e annota la versione disponibile (mai applicata).
+c) **archivio** (18/12/2026): copia leggibile degli atti nella cartella «normativa» di Amministrazione →
+   Percorsi (archivio.py): file riscritti solo se il testo è cambiato, versioni superate in _storico;
+d) **server di distribuzione**: legge indice.json e annota la versione disponibile (mai applicata).
 
 Normativa regionale (11/12/2026): prima di tutto i **bandi** si riclassificano (scadenza passata →
 `chiuso`; in arrivo con l'apertura raggiunta → `aperto`); i raccoglitori si chiamano anche per le
@@ -43,7 +45,8 @@ from common.specialistica.indicizza import Indicizzatore, fonti_da_indicizzare
 
 log = logging.getLogger("common.specialistica.giro")
 
-DURATA_MASSIMA = timedelta(hours=8)  # un giro IN_CORSO oltre questo tempo si è interrotto
+DURATA_MASSIMA = timedelta(hours=8)
+REGIONALI = ("legge_regionale", "regolamento_regionale", "dgr")  # un giro IN_CORSO oltre questo tempo si è interrotto
 MAX_ERRORI = 100
 
 
@@ -60,6 +63,37 @@ def _giorno(v: str | None) -> date | None:
 
 def esito_di(dettagli: dict) -> str:
     return "PARZIALE" if dettagli.get("errori") else "OK"
+
+
+def identita_urn(urn: str | None) -> tuple | None:
+    """Identità di un atto dalla URN, che non cambia tra «legge:1991;10» e «legge:1991-01-09;10»:
+    (autorità, denominazione, anno, numero), o la data completa per gli atti senza numero."""
+    if not urn:
+        return None
+    try:
+        from common.normattiva import Urn
+
+        u = Urn.parse(urn)
+    except ValueError:
+        return None
+    return (u.autorita, u.denominazione, u.data[:4], u.numero) if u.numero else (u.autorita, u.denominazione, u.data, None)
+
+
+async def gia_nell_elenco(db: AsyncSession, argomento_id: str, regione: str, urn: str | None,
+                          celex: str | None) -> M.SpecFonte | None:  # fmt: skip
+    """Fonte valida dello stesso elenco con lo stesso atto (stessa URN, anche scritta diversamente, o CELEX)."""
+    q = select(M.SpecFonte).where(M.SpecFonte.argomento_id == argomento_id, M.SpecFonte.regione == regione,
+                                  M.SpecFonte.valido_al.is_(None))  # fmt: skip
+    if celex:
+        if (f := await db.scalar(q.where(M.SpecFonte.celex == celex).limit(1))) is not None:
+            return f
+    identita = identita_urn(urn)
+    if identita is None:
+        return None
+    for f in (await db.scalars(q.where(M.SpecFonte.urn.is_not(None)))).all():
+        if identita_urn(f.urn) == identita:
+            return f
+    return None
 
 
 async def accoda(db: AsyncSession, ente_id: str, origine: str, utente: str | None = None,
@@ -147,7 +181,8 @@ class Giro:
         async with self.sessionmaker() as db:
             riga = await db.get(M.SpecAggiornamento, giro_id)
             ente_id = riga.ente_id
-        dettagli: dict[str, Any] = {"argomenti": {}, "raccoglitori": {}, "server": None, "bandi": None, "errori": []}
+        dettagli: dict[str, Any] = {"argomenti": {}, "raccoglitori": {}, "server": None, "bandi": None,
+                                    "archivio": None, "errori": []}  # fmt: skip
         proprio = self.http is None
         # reindirizzamenti seguiti a mano da common/rete.py; nessun proxy
         http = self.http or httpx.AsyncClient(timeout=30, follow_redirects=False)
@@ -157,6 +192,7 @@ class Giro:
                 await self._bandi(ente_id, dettagli)
                 await self._testi(ente_id, http, dettagli)
                 await self._novita(ente_id, http, dettagli)
+                await self._archivio(ente_id, http, dettagli)
                 await self._server(ente_id, http, dettagli)
             esito = esito_di(dettagli)
         except Exception as e:  # noqa: BLE001 - il giro si chiude con l'errore
@@ -239,6 +275,10 @@ class Giro:
             # raccoglitore -> {(argomento_id, regione): parole chiave}; regione '' = elenco nazionale
             richieste: dict[str, dict[tuple[str, str], list[str]]] = {}
             pagine: dict[str, list[str]] = {}  # raccoglitore -> pagine da sorvegliare
+            # raccoglitore -> pagina -> elenchi che la sorvegliano, con le parole chiave della voce che
+            # la indica (le novità dei portali vanno solo lì; un elenco può avere più voci dei portali,
+            # es. pagine di settore senza parole chiave e la Gazzetta Ufficiale con le parole chiave)
+            per_pagina: dict[str, dict[str, dict[tuple[str, str], list[str]]]] = {}
             elenchi = [(a.id, M.NESSUNA_REGIONE, a.sorveglianza) for a in argomenti]
             regionali = (await db.scalars(select(M.SpecElencoRegionale).where(
                 M.SpecElencoRegionale.ente_id == ente_id, M.SpecElencoRegionale.attivo.is_(True),
@@ -252,6 +292,8 @@ class Giro:
                         for pagina in s.get("pagine") or []:
                             if pagina not in pagine.setdefault(nome, []):
                                 pagine[nome].append(pagina)
+                            per_pagina.setdefault(nome, {}).setdefault(pagina, {})[(argomento_id, regione)] = \
+                                list(s.get("parole_chiave") or [])
             if not richieste:
                 return
             url_noti = set((await db.scalars(select(M.SpecFonte.url).where(
@@ -283,15 +325,25 @@ class Giro:
             stati[nome] = ctx.stato
             async with self.sessionmaker() as db:
                 for n in novita:
+                    elenchi_pagina = per_pagina.get(nome, {}).get(n.pagina) if n.pagina else None
                     for (argomento_id, regione), parole_arg in per_elenco.items():
                         if n.regione and regione and n.regione != regione:
                             continue  # novità di un'altra regione
+                        if elenchi_pagina is not None:
+                            if (argomento_id, regione) not in elenchi_pagina:
+                                continue  # pagina sorvegliata da altri elenchi (portali)
+                            parole_arg = elenchi_pagina[(argomento_id, regione)]
+                        if n.tipo in REGIONALI and not regione:
+                            continue  # leggi regionali e delibere solo negli elenchi regionali
                         # una novità già nota (es. bando da aggiornare) si aggiorna anche senza parole
                         corrisponde = not parole_arg or ctx.corrisponde_a(parole_arg, n)
                         if not corrisponde and n.url not in url_noti:
                             continue
+                        destinazione = n.regione or regione
+                        if n.pagina and regione and n.tipo not in REGIONALI:
+                            destinazione = M.NESSUNA_REGIONE  # atto dello Stato o UE da una pagina regionale: elenco nazionale
                         esito = await self._aggiungi(db, ente_id, argomento_id, n, indicizzatore,
-                                                     n.regione or regione, solo_aggiorna=not corrisponde)  # fmt: skip
+                                                     destinazione, solo_aggiorna=not corrisponde)  # fmt: skip
                         if esito == "nuova":
                             voce["novita"] += 1
                         elif esito == "aggiornata":
@@ -331,6 +383,8 @@ class Giro:
         gia = await db.scalar(select(M.SpecFonte).where(
             M.SpecFonte.argomento_id == argomento_id, M.SpecFonte.regione == regione,
             or_(M.SpecFonte.url == n.url, M.SpecFonte.chiave == n.chiave)).limit(1))  # fmt: skip
+        if gia is None and (n.urn or n.celex):
+            gia = await gia_nell_elenco(db, argomento_id, regione, n.urn, n.celex)
         if gia is not None:
             if gia.bando and gia.origine == M.NOTTURNO and n.tipo == M.BANDO:
                 nuovi = (_giorno(n.scadenza), _giorno(n.apertura), n.stato_bando, list(n.destinatari))
@@ -346,6 +400,7 @@ class Giro:
         confermata = bool(n.confermata)
         f = M.SpecFonte(ente_id=ente_id, argomento_id=argomento_id, categoria=n.categoria, chiave=n.chiave, tipo=n.tipo,
                         estremi=n.estremi[:500], titolo=n.titolo, url=n.url[:1000], data=n.data,
+                        urn=n.urn, celex=n.celex,
                         fonte=n.fonte or {"corte_conti": "corteconti", "mit_pareri": "mit", "gse_regole_tecniche": "gse",
                                           "cassazione_ambiente": "cassazione"}.get(n.raccoglitore, "altra"),
                         stato=M.VIGENTE if confermata else M.DA_VERIFICARE,
@@ -363,6 +418,26 @@ class Giro:
         except Exception as e:  # noqa: BLE001
             f.errore = str(e)[:2000]
         return "nuova"
+
+    async def _archivio(self, ente_id: str, http, dettagli: dict) -> None:
+        """Copia degli atti nella cartella dell'archivio (archivio.py); un errore non ferma il giro."""
+        if not getattr(self.settings, "specialistica_archivio", True):
+            return
+        from common.specialistica.archivio import Archivio
+
+        archivio = Archivio(http, oggi=self.oggi or date.today(),
+                            scarica_originali=getattr(self.settings, "specialistica_archivio_originali", True))  # fmt: skip
+        async with self.sessionmaker() as db:
+            try:
+                esito = await archivio.aggiorna(db, ente_id)
+                await db.commit()
+            except Exception as e:  # noqa: BLE001 - es. cartella di rete non scrivibile
+                await db.rollback()
+                log.exception("Archivio della normativa non aggiornato")
+                dettagli["errori"].append(f"archivio: {e or type(e).__name__}")
+                return
+        dettagli["archivio"] = {k: v for k, v in esito.items() if k != "errori_dettaglio"}
+        dettagli["errori"] += [f"archivio {x}" for x in esito.get("errori_dettaglio") or []]
 
     async def _server(self, ente_id: str, http, dettagli: dict) -> None:
         async with self.sessionmaker() as db:

@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: edilizia
-versione: "2026.12.2"
+versione: "2026.12.4"
 norme:
 - chiave: lr-er-2013-15
   tipo: legge_regionale
@@ -587,6 +587,11 @@ documenti:
   - sismica
   - emilia_romagna
 fonti_aggiornamento:
+- raccoglitore: portali
+  pagine:
+  - https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/edilizia
+  - https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sismica
+  - https://salute.regione.emilia-romagna.it/normativa-e-documentazione/leggi-atti/regionali/delibere/edilizia-sanitaria-e-socio-sanitaria-atti-adottati
 - raccoglitore: burert
   parole_chiave:
   - disciplina edilizia

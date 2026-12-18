@@ -11,7 +11,8 @@ CONTRATTI montata nel container). I contratti seguono la struttura delle regole 
     CONTRATTI \ AA \ G \ AAGNN_SIGLA_OggettoBreve \ NN_Fase          (gara, come gli AAXNN: 0109)
 
 e la cartella di ciascuno è `contratti.percorso_cartella` di NocoBase: la chiave "contratti" è
-quindi la radice stessa (sottocartella "."). Catasto (visure) ed energia hanno una sottocartella
+quindi la radice stessa (sottocartella "."). Catasto (visure), energia e normativa (archivio degli
+atti dell'assistente specialistico) hanno una sottocartella
 configurabile per ente in Amministrazione -> Percorsi (tabella `percorsi`); senza configurazione
 valgono le variabili `AURA_SOTTOCARTELLA_<CHIAVE>` e poi i nomi predefiniti.
 
@@ -38,6 +39,8 @@ SOTTOCARTELLE: dict[str, tuple[str, str]] = {
     "contratti": ("Contratti (anno\\categoria\\AAXNN_SIGLA_Oggetto, AQ e GS nella radice, regole v04)", RADICE_STESSA),
     "catasto": ("Catasto (visure)", "CATASTO"),
     "energia": ("Energia", "ENERGIA"),
+    # archivio degli atti dell'assistente specialistico (common/specialistica/archivio.py, 18/12/2026)
+    "normativa": ("Normativa (archivio degli atti dell'assistente specialistico, per argomento)", "NORMATIVA"),
 }
 
 # segmenti ammessi: lettere, cifre, spazio, punto, trattino, trattino basso (niente "..")

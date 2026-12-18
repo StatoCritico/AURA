@@ -7,7 +7,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quella vigente;
 # 'da_verificare' = estremi o vigenza da confermare da parte dell'amministratore.
 argomento: antincendio
-versione: "2026.12.3"
+versione: "2026.12.4"
 norme:
 - chiave: dpr-2011-151
   tipo: dpr
@@ -2024,6 +2024,11 @@ documenti:
   etichette:
   - raccolta
 fonti_aggiornamento:
+- raccoglitore: portali
+  pagine:
+  - https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi/norme-di-prevenzione-incendi
+  - https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi/testi-coordinati-di-prevenzione/testi-coordinati-di-prevenzione-regole-tecniche-suddivise-per-attivita
+  - https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi/testi-coordinati-di-prevenzione/testi-coordinati-di-prevenzione-incendi-disposizioni-generali
 - raccoglitore: vvf_prevenzione
   parole_chiave:
   - prevenzione incendi

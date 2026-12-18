@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: ambiente
-versione: "2026.12.2"
+versione: "2026.12.4"
 norme:
 - chiave: lr-er-2015-13
   tipo: legge_regionale
@@ -519,6 +519,12 @@ documenti:
   - arpae
   - emilia_romagna
 fonti_aggiornamento:
+- raccoglitore: portali
+  pagine:
+  - https://ambiente.regione.emilia-romagna.it/it/valutazioni-ambientali-e-autorizzazioni/normativa-e-modulistica/normativa
+  - https://ambiente.regione.emilia-romagna.it/it/aria/normativa
+  - https://ambiente.regione.emilia-romagna.it/it/acque/consultazione/norme
+  - https://ambiente.regione.emilia-romagna.it/it/luce-rumore-elettrosmog/normativa
 - raccoglitore: burert
   parole_chiave:
   - scarichi

@@ -422,6 +422,93 @@ bandi aggiunti, chiave dalla configurazione, ripieghi: muto, HTTP 500, altro ent
 muto: stesse `fonti_usate`, avvisi). Prova reale: uvicorn con MySQL 8.0.46 e tutte le migrazioni, `curl` di
 `tools/list` e `tools/call`.
 
+## Raccolta dai portali e archivio in file (18/12/2026)
+
+Richiesta dell'utente del 18/12/2026: dalle pagine elenco dei portali tematici (ministeri, Vigili del fuoco,
+Regione...) AURA ricava **solo gli estremi** degli atti (decreto tal dei tali del giorno tale), li cerca su
+**Normattiva** e li classifica negli argomenti dei pulsanti dell'assistente; gli atti si **salvano in cartelle**
+gestite da AURA, per funzionare anche con i siti offline, aprirli a mano e applicarci il RAG. Decisioni: atti non
+presenti su Normattiva collegati alla pagina del portale; novità **confermate subito**; scansione da datitec;
+argomento «Sicurezza» rinominato **«Sicurezza sul lavoro»**. Mappa delle 190 pagine dei 28 enti (nazionali, UE,
+Emilia-Romagna) nella Sheet «AURA - Fonti normative ufficiali» del progetto.
+
+### Estremi (`common/specialistica/estremi.py`)
+
+Riconoscimento deterministico (espressioni regolari, nessun modello) di tipo, data, numero e anno da un titolo:
+legge, D.Lgs., D.L., D.P.R., D.P.C.M., D.M., D.I., R.D., legge e regolamento regionale, D.G.R., circolare e lettera
+circolare, decreto direttoriale, direttiva e regolamento UE, norma tecnica (UNI/CEI, poi scartata). Date in lettere,
+numeriche e ISO (anche prima del tipo), «n. 81», «81/2008», «81-08», «152 del 2006», trattini bassi come spazi.
+Dagli atti dello Stato la **URN NIR** (`Urn.per_tipo`; i D.M. senza numero `urn:nir:stato:decreto:AAAA-MM-GG`, che
+il client cerca per data); dagli atti UE il **CELEX** (3AAAAL/RNNNN; dal 2015 anno/numero, prima per i regolamenti
+numero/anno). Un collegamento a Normattiva (URN) o a EUR-Lex (CELEX) vale più del titolo. La stessa logica, autonoma,
+è in `deploy/manutenzione/inventario_technodb.py`.
+
+### Raccoglitore `portali` (`raccoglitori/portali.py`)
+
+- Pagine dagli elenchi: `fonti_aggiornamento` con `raccoglitore: portali` e `pagine` (più voci per elenco, ciascuna
+  con le sue `parole_chiave`: pagine di settore senza parole, pagine generiche con le parole).
+- Lettura: HTML (collegamenti con il testo della voce, esclusi `nav`, `header`, `footer`, script e i collegamenti
+  alla home), feed RSS/Atom (titolo, collegamento, descrizione) e siti **Plone 6 Volto** (Regione ER: ambiente,
+  territorio, Intercent-ER), che mandano HTML vuoto: se l'HTML non ha atti si legge `/++api++/<percorso>` (elementi e
+  collegamenti slate dei blocchi) e, se la pagina è un indice, fino a 8 sottopagine (prima quelle di normativa).
+- Per ogni collegamento: estremi dal collegamento, dal suo testo o dalla voce (tutta se ≤ 300 caratteri, cioè una
+  riga di un elenco; altrimenti solo i primi 100: in un paragrafo l'atto citato più avanti non è il documento
+  collegato). Una novità per atto (chiave: URN, CELEX o tipo+data+numero), con `urn`/`celex`, l'indirizzo del
+  documento sul portale (che l'indicizzatore usa se Normattiva non ha l'atto), `pagina` e chiave fonte
+  `port-<estremi>`; già **confermata**.
+- Anche la **prima lettura** dà novità (lo scopo è popolare gli elenchi); al più **100 atti nuovi a notte**
+  (`MAX_PER_GIRO`: ognuno si indicizza subito), gli altri le notti seguenti (si segnano come visti solo quelli passati
+  al giro). Stato in `spec_impostazioni.raccoglitori.portali.pagine`; errori delle singole pagine in `ultimi_errori`
+  (errore del raccoglitore solo se nessuna pagina risponde).
+- Prova del 18/12/2026 sulle 27 pagine degli elenchi, scaricate dalla rete italiana (dal cloud molte sono bloccate):
+  tutte raggiungibili, **161 atti** riconosciuti (VVF 11, MASE CAM 29 e circolari 14, MIMIT 25, DG ABAP 25,
+  Ministero del lavoro 6, AgID 6, Territorio ER 9, Ambiente ER e Intercent-ER via `++api++`...). Tolte perché senza
+  atti nell'elenco: CSLP «normative tecniche» (solo sottosezioni), MASE «decreti direttoriali» (archiviazioni),
+  ENEA (pagina di banner). **Gazzetta Ufficiale** (`/rss/SG`) tolta: i titoli del feed hanno solo emettitore e data
+  («MINISTERO … – DECRETO 11 novembre 2026»), quindi classificazione per argomento e ricerca su Normattiva
+  inaffidabili; si può aggiungere a mano in Archivi → Argomenti con parole chiave strette.
+- `lavoro.gov.it` dichiara in robots.txt `Content-Signal: ai-train=no, use=reference` e blocca i crawler di IA per
+  nome: AURA si presenta come `AURA-assistente-specialistico/1.0` e usa le pagine solo come riferimento (nessun
+  addestramento); da rivedere se l'ente preferisce escluderla.
+
+### Giro (`giro.py`)
+
+- Le novità con `pagina` vanno **solo negli elenchi che dichiarano quella pagina**, filtrate con le parole chiave
+  della voce che la dichiara (`per_pagina`).
+- Leggi e regolamenti regionali e D.G.R. solo negli elenchi regionali; gli atti dello Stato e UE trovati in una
+  pagina regionale vanno nell'elenco **nazionale** dello stesso argomento.
+- Nessun doppione: oltre a indirizzo e chiave si confronta l'atto (`gia_nell_elenco`: stesso CELEX o stessa
+  identità della URN, che non cambia tra `legge:1991;10` e `legge:1991-01-09;10`).
+- Nuovo passo **archivio** dopo le novità (sotto).
+
+### Archivio (`archivio.py`)
+
+- Cartella: chiave **`normativa`** di `common/percorsi.py` (Amministrazione → Percorsi, predefinita `NORMATIVA` sotto
+  `AURA_ARCHIVIO_CONTRATTI`); se la cartella montata non c'è il passo si salta. `SPECIALISTICA_ARCHIVIO=false` lo
+  spegne, `SPECIALISTICA_ARCHIVIO_ORIGINALI=false` non scarica i PDF originali.
+- Nomenclatura: `NN_Argomento\Livello\AAAA-MM-GG_SIGLA_NUMERO_Titolo_breve.{md,pdf,json}` (NN = ordine/10; livelli
+  1_UE, 2_Nazionale, 3_Regionale_<Regione>, 4_Prassi, 5_Giurisprudenza_e_pareri, 6_Bandi); `_abrogate` e `_storico`
+  in ogni livello; `INDICE.csv` per argomento (anche le fonti senza file: norme tecniche, atti senza testo);
+  `LEGGIMI.txt` nella radice. Nomi sicuri per le condivisioni Windows (niente caratteri di controllo né `<>:"/\|?*`).
+- `.md` dai passaggi dell'indice (articoli vigenti, con estremi, stato, collegamenti, date e attribuzione
+  Normattiva); `.pdf` (o altro originale) solo per le fonti senza testo da Normattiva; `.json` scheda.
+- Aggiornamento: si riscrive solo se cambia l'impronta del testo (`spec_fonti.impronta_testo`) o il posto (nome,
+  livello, stato); la versione precedente va in `_storico\<nome>_fino_al_AAAA-MM-GG`; atto tolto dagli elenchi,
+  non confermato o argomento spento → `_storico`; atto che non ha più testo vigente e risulta abrogato → l'ultima
+  versione in `_abrogate`. Stato in `spec_fonti.dettagli.archivio` (nessuna migrazione). Scritture atomiche.
+- Argomento rinominato: la cartella con lo stesso numero si rinomina (es. `06_Sicurezza` → `06_Sicurezza_sul_lavoro`);
+  nome e descrizione degli argomenti seguono ora il pacchetto anche quando l'argomento esiste già (`importa.py`).
+- Il RAG sulla cartella non è ancora collegato: i `.md` sono pronti per un topic del RAG esterno.
+
+### Test
+
+`common/tests/test_specialistica_portali.py`: estremi (casi reali di titoli e collegamenti), pagine HTML, feed,
+sito Volto con indice e sottopagine, paragrafi non attribuiti, limite per notte, pagine guaste; giro con pagine per
+elenco, parole chiave per pagina, doppioni per URN, leggi regionali escluse dal nazionale, DM senza testo su
+Normattiva preso dal portale; archivio (nomi e livelli, `.md` `.json` `.pdf`, indice con norme tecniche e abrogate
+senza file, notte senza cambiamenti, testo cambiato → storico, atto tolto → storico, atto abrogato → `_abrogate`,
+cartella montata assente, argomento rinominato).
+
 ## Cosa resta
 
 - Provare i quattro raccoglitori su datitec (rete reale) e correggere indirizzi e letture se servono.

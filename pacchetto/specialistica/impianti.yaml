@@ -2,7 +2,7 @@
 # Generato dall'agente elenchi_a il 10/12/2026 a partire dai nomi dei file di tecnodb e da verifiche
 # su Normattiva, EUR-Lex, Demetra, GSE, ARERA. Le norme abrogate restano per riconoscere le citazioni.
 argomento: impianti
-versione: "2026.12.2"
+versione: "2026.12.4"
 norme:
 - chiave: dm-2008-37
   tipo: dm
@@ -1243,4 +1243,22 @@ documenti:
   url: https://www.arera.it/atti-e-provvedimenti/dettaglio/04/040-04
   stato: abrogato
   etichette: [arera, gas]
-fonti_aggiornamento: []
+fonti_aggiornamento:
+- raccoglitore: portali
+  pagine:
+  - https://www.mimit.gov.it/it/mercato-e-consumatori/normativa-tecnica/disciplina-comunitaria-e-nazionale
+- raccoglitore: portali
+  parole_chiave:
+  - impianti
+  - impianto
+  - 37/2008
+  - ascensor
+  - attrezzature a pressione
+  - apparecchi a pressione
+  - gas combustibil
+  - installazione
+  - metrologia
+  - strumenti di misura
+  pagine:
+  - https://www.mimit.gov.it/it/normativa/circolari-note-direttive-e-atti-di-indirizzo?format=feed&type=rss
+  - https://www.mimit.gov.it/it/normativa/decreti-ministeriali?format=feed&type=rss

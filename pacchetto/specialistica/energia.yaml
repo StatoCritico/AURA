@@ -2,7 +2,7 @@
 # Generato dall'agente elenchi_a il 10/12/2026 a partire dai nomi dei file di tecnodb e da verifiche
 # su Normattiva, EUR-Lex, Demetra, GSE, ARERA. Le norme abrogate restano per riconoscere le citazioni.
 argomento: energia
-versione: "2026.12.2"
+versione: "2026.12.4"
 norme:
 - chiave: l-1991-10
   tipo: legge
@@ -1396,5 +1396,23 @@ documenti:
   stato: vigente
   etichette: [arera, conto_termico]
 fonti_aggiornamento:
+- raccoglitore: portali
+  pagine:
+  - https://www.mase.gov.it/portale/efficienza-energetica
+- raccoglitore: portali
+  parole_chiave:
+  - energia
+  - energetic
+  - efficienza
+  - rinnovabil
+  - fotovoltaic
+  - comunità energetiche
+  - conto termico
+  - certificati bianchi
+  - cogenerazione
+  - teleriscaldamento
+  pagine:
+  - https://www.mimit.gov.it/it/normativa/decreti-ministeriali?format=feed&type=rss
+  - https://www.mimit.gov.it/it/normativa/decreti-interministeriali?format=feed&type=rss
 - raccoglitore: gse_regole_tecniche
   parole_chiave: [conto termico, regole applicative, regole operative, comunità energetiche, autoconsumo diffuso, CACER, TIAD, certificati bianchi, guida operativa, ritiro dedicato, scambio sul posto, SEU, sistemi semplici di produzione e consumo, sistemi di accumulo, FER X, cogenerazione ad alto rendimento]
