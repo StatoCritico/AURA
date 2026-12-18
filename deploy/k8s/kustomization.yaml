@@ -67,6 +67,7 @@ configMapGenerator:
       - sql/0093_rup_anagrafica.sql
       - sql/0095_webhook.sql
       - sql/0108_fasi_v06.sql
+      - sql/0109_contratti_global_gare.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

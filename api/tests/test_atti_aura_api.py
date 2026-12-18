@@ -121,7 +121,7 @@ class AttiAuraApi(unittest.TestCase):
         self.assertEqual(self._fase(tecnico, "23")["nome_sottocartella"], "23_Aggiudicazione")
         busta = self._fase(tecnico, "12")
         self.assertEqual((busta["nome"], busta["nome_sottocartella"]), ("Busta Amm", "12_Busta_Amm"))
-        self.assertIn("DGUE", busta["parole_chiave"])
+        self.assertNotIn("parole_chiave", busta)  # dal 18/12/2026 le parole chiave non si usano più
         self.assertEqual(self._fase(tecnico, "47")["bitrix_lavori"], "Consegna lavori")
         self.assertEqual(self._fase(tecnico, "99")["nome_sottocartella"], "99_Archivio")
         # sola lettura per chi non è amministratore

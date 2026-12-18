@@ -1,5 +1,5 @@
 r"""AURA - Fasi dei contratti v06 (18/12/2026): le cartelle di fase dentro la cartella di ogni contratto
-dell'archivio CONTRATTI, i gruppi di primo livello e il riconoscimento delle cartelle già sul disco.
+dell'archivio CONTRATTI, i gruppi di primo livello e il riconoscimento delle cartelle sul disco.
 
 Fonte: progettazione/fasi/fasi_contratti_v06.xlsx (fogli «Fasi_v06» e «Corrispondenza»), l'elenco di
 lavoro che modificano l'Ufficio tecnico e i RUP (vedi progettazione/fasi/LEGGIMI.md). La migrazione
@@ -8,15 +8,21 @@ verifica che file, migrazione e questo elenco coincidano.
 
 Le v06 sostituiscono le v04 (regole del 9/11/2026, D108, migrazione 0063); la v05 dell'11/12/2026 non è
 mai stata applicata in AURA (rispetto alla v05 la v06 rinumera la progettazione 30-39, con DOCFAP e DIP
-prima del PFTE, e l'esecuzione 40-60). Le cartelle sul disco NON si rinominano: AURA crea d'ora in poi le cartelle v06 e riconosce
-quelle esistenti con `riconosci_cartella`: nome v06, v05 o v04 esatto, poi parole chiave (colonna
-«Parole chiave riconosciute nei nomi attuali»).
+prima del PFTE, e l'esecuzione 40-60). AURA crea e riconosce SOLO le cartelle con i nomi v06
+(`fase_da_cartella`, decisione dell'utente del 18/12/2026: in fase di sviluppo le versioni vecchie si
+abbandonano); la migrazione delle cartelle v04/v05 la fa l'ufficio fuori da AURA (foglio «Corrispondenza»).
+`CORRISPONDENZA` resta nel codice solo per la migrazione 0108 degli atti già classificati e per il test.
+Le parole chiave (colonna tolta dal file; la colonna `fasi.parole_chiave` di 0108 resta nel database ma
+non si usa più) non servono più.
+
+Colonna «Gestione» (18/12/2026, campo `gestione`): chi gestisce ed elimina gli atti della fase
+(Amministrativi, RUP o Mista), indipendente dal gruppo; la usa common/atti_aura.puo_eliminare. Sta solo
+nel codice (non nella tabella `fasi`): una modifica della colonna vale con una nuova versione di questo file.
 """
 
 from __future__ import annotations
 
 import re
-import unicodedata
 from typing import NamedTuple
 
 
@@ -24,11 +30,11 @@ class FaseV06(NamedTuple):
     codice: str  # "00"-"99"
     cartella: str  # nome della cartella, es. "12_Busta_Amm"
     contenuto: str  # colonna «Contenuto» (descrizione della fase)
-    parole: str | None  # parole chiave per riconoscere i nomi attuali, separate da virgole
     bitrix_lavori: str | None  # fase di Bitrix24 corrispondente (pipeline Lavori)
     bitrix_servizi: str | None  # fase di Bitrix24 corrispondente (pipeline Servizi)
     codice_v04: str | None  # colonna «Codice v04» ("01 (parte)" = parte del contenuto della v04)
     codice_v05: str | None  # colonna «Codice v05»
+    gestione: str  # colonna «Gestione»: chi elimina gli atti della fase (AMM, RUP o MISTA, vedi sotto)
 
     @property
     def nome(self) -> str:
@@ -44,112 +50,119 @@ class FaseV06(NamedTuple):
         return int(self.codice) * 10
 
 
+# Colonna «Gestione» (18/12/2026): chi gestisce, e quindi elimina, gli atti della fase, indipendente dal
+# gruppo. L'amministratore elimina sempre tutto (common/atti_aura.puo_eliminare).
+AMM = "Amministrativi"  # gli Amministrativi, di qualunque contratto
+RUP = "RUP"  # il RUP del contratto (e l'autore, per gli atti propri)
+MISTA = "Mista"  # sia gli Amministrativi sia il RUP del contratto (es. 41 Modifiche, 42 Opzioni, 43 Varianti)
+GESTIONI = (AMM, RUP, MISTA)
+
 # Fasi v06: i codici «(libero)» del file NON sono fasi (restano liberi per fasi future).
 FASI_V06: list[FaseV06] = [
     FaseV06("00", "00_Corrisp", "corrispondenza con operatori economici, uffici ed enti non legata a una fase precisa; può servire in qualsiasi momento",
-            "CORRISP, PEC, NOTA, COMUNICAZION", None, None, None, "00"),
+            None, None, None, "00", AMM),
     FaseV06("01", "01_Istruttoria", "modulo rup, dichiarazioni RUP/DEC (conflitto d'interessi), preventivo",
-            "ISTRUTT, SCHEDA, DICHIARAZ, DICH RUP, CONFLITT, DICASS, PARCELL", "Attivazione", "Pianificazione", "01", "01"),
+            "Attivazione", "Pianificazione", "01", "01", AMM),
     FaseV06("02", "02_Normativa", "normativa, circolari, esempi di atti riferiti al contratto (in futuro passerà all'assistente di AURA)",
-            None, None, None, "02", "02"),
+            None, None, "02", "02", AMM),
     FaseV06("03", "03_Allegati", "CSA, disciplinare, elaborati progettuali e documenti posti a base dell'affidamento",
-            "CSA, DISCIPLINARE, ELABORATI, CAPITOLATO, RELAZION, PROGETTO, DUVRI, PSC, CME", "Attivazione", "Pianificazione", "01 (parte)", "03"),
+            "Attivazione", "Pianificazione", "01 (parte)", "03", AMM),
     FaseV06("05", "05_Indizione", "determina/decisione a contrarre, atto di indizione della procedura",
-            "INDIZIONE, A CONTRARRE", None, None, None, "05"),
+            None, None, None, "05", AMM),
     FaseV06("06", "06_Pubblicazioni", "bandi, avvisi, avviso esplorativo/indagine di mercato, esiti pubblicati",
-            "BANDO, AVVISO, AVVISO ESPLORATIVO, INDAGINE DI MERCATO, PUBBLICAZ, ESITO", None, None, None, "06"),
+            None, None, None, "06", AMM),
     FaseV06("08", "08_Invito", "lettera/mail d'invito, richiesta di preventivo, disponibilità",
-            "INVITO, DISPONIBILIT, MAIL, RICHIESTA, TRATTATIVA, GARA", None, "Offerta", "03", "08"),
+            None, "Offerta", "03", "08", AMM),
     FaseV06("09", "09_CIG_CUP", "acquisizione di CIG e CUP, schede ANAC",
-            "CIG, CUP, AVCP, SIMOG", "Attivazione", "Pianificazione", "01 (parte)", "09"),
+            "Attivazione", "Pianificazione", "01 (parte)", "09", AMM),
     FaseV06("10", "10_Quesiti", "chiarimenti richiesti dagli operatori e risposte",
-            "QUESIT, CHIARIMENT", None, None, None, "10"),
+            None, None, None, "10", AMM),
     FaseV06("12", "12_Busta_Amm", "busta amministrativa dell'operatore: DGUE, dichiarazioni, patto di integrità, tracciabilità",
-            "BUSTA AMM, BS AMM, DGUE, PATTO, TRACCIABILIT", None, "Offerta", "03 (parte)", "12"),
+            None, "Offerta", "03 (parte)", "12", AMM),
     FaseV06("13", "13_Busta_Tec", "offerta tecnica; se più d'una, una sottocartella per offerente",
-            "BUSTA TEC, BS TEC, OFFERTA TECNICA", None, "Offerta", "05 (parte)", "13"),
+            None, "Offerta", "05 (parte)", "13", AMM),
     FaseV06("14", "14_Busta_Eco", "offerta economica, preventivi ricevuti; se più d'una, una sottocartella per offerente. Se c'è una sola fase di offerta si usa solo questa",
-            "OFFERT, PREVENTIV, BS ECON, OFFERTA ECONOMICA, CONFRONTO", None, "Offerta", "05", "14"),
+            None, "Offerta", "05", "14", AMM),
     FaseV06("16", "16_Commissione", "nomina della commissione giudicatrice, dichiarazioni e curricula dei commissari",
-            "COMMISSION, COMMISSARI", None, None, None, "16"),
+            None, None, None, "16", AMM),
     FaseV06("17", "17_Seggio_Gara", "nomina del seggio di gara e dichiarazioni dei componenti",
-            "SEGGIO", None, None, None, "17"),
+            None, None, None, "17", AMM),
     FaseV06("18", "18_Verbali", "verbali di gara (sedute pubbliche e riservate); sostituisce 18_Moduli",
-            "VERBAL", None, None, "18", "18"),
+            None, None, "18", "18", AMM),
     FaseV06("20", "20_Controlli", "controlli dei requisiti presso altri enti: casellario, DURC, Agenzia delle Entrate, casse previdenziali, ANAC, visura camerale",
-            "CONTROLL, DURC, ANAC, REQUISITI, VERIFICH, CASELLARIO", None, None, "07", "20"),
+            None, None, "07", "20", AMM),
     FaseV06("21", "21_Soccorso", "soccorso istruttorio: richieste di integrazione e risposte",
-            "SOCCORSO, INTEGRAZION", None, None, None, "21"),
+            None, None, None, "21", AMM),
     FaseV06("23", "23_Aggiudicazione", "atto di aggiudicazione/affidamento: determina, provvedimento, delibera, decreto",
-            "AGGIUDICAZ, DETERMINA, PROVVEDIMENTO, AFFIDAMENTO, DELIBERA, DECRETO, ADESIONE", None, "Affidamento", "09", "23"),
+            None, "Affidamento", "09", "23", AMM),
     FaseV06("25", "25_Deroghe", "richieste e autorizzazioni di deroga",
-            None, None, None, "04", "25"),
+            None, None, "04", "25", AMM),
     FaseV06("26", "26_Accesso_Atti", "richieste di accesso agli atti e relativi riscontri; solo se c'è una richiesta, in qualsiasi momento",
-            "ACCESSO, ACCESSO AGLI ATTI", None, None, "10", "26"),
+            None, None, "10", "26", AMM),
     FaseV06("29", "29_Contratto", "contratto/lettera contratto, cauzione, polizze",
-            "CONTRATTO, CAUZ, POLIZZ, SCONTO, STIPULA, GARANZIA", None, "Affidamento", "11", "29"),
+            None, "Affidamento", "11", "29", AMM),
     FaseV06("31", "31_DOCFAP", "documento di fattibilità delle alternative progettuali (D.Lgs. 36/2023, allegato I.7)",
-            "DOCFAP, ALTERNATIVE PROGETTUALI", None, None, None, None),
+            None, None, None, None, RUP),
     FaseV06("32", "32_DIP", "documento di indirizzo alla progettazione (D.Lgs. 36/2023, allegato I.7)",
-            "DIP, INDIRIZZO ALLA PROGETTAZIONE, DPP", None, None, None, None),
+            None, None, None, None, RUP),
     FaseV06("33", "33_PFTE", "progetto di fattibilità tecnico-economica (anche preliminare e definitivo dei codici precedenti)",
-            "PFTE, FATTIBILIT, PRELIMINARE, DEFINITIVO", None, None, "21", "39"),
+            None, None, "21", "39", RUP),
     FaseV06("34", "34_Esecutivo", "progetto esecutivo",
-            "ESECUTIVO", None, None, "23", "40"),
+            None, None, "23", "40", RUP),
     FaseV06("35", "35_Verifica", "verifica del progetto (rapporti di verifica, controdeduzioni)",
-            "VERIFICA PROGETTO, RAPPORTO DI VERIFICA", None, None, "25", "41"),
+            None, None, "25", "41", RUP),
     FaseV06("36", "36_Validazione", "validazione del progetto (verbale di validazione)",
-            "VALIDAZIONE", None, None, "27", "42"),
+            None, None, "27", "42", RUP),
     FaseV06("37", "37_Pareri", "pareri di enti",
-            "PARER", None, None, "29", "43"),
+            None, None, "29", "43", RUP),
     FaseV06("40", "40_Professionisti", "riferimenti a progettista, CSE, DL, collaudatore ecc. (solo lavori)",
-            "PROFESSIONIST, PROGETTIST, CSE, CSP, DL, DIREZIONE, COORDINATORE", None, None, "13", "31"),
+            None, None, "13", "31", RUP),
     FaseV06("41", "41_Modifiche", "modifiche contrattuali",
-            "MODIFIC", None, None, "15", "32"),
+            None, None, "15", "32", MISTA),
     FaseV06("42", "42_Opzioni", "attivazione di opzioni e integrazioni previste dal contratto",
-            None, None, None, "16", "33"),
+            None, None, "16", "33", MISTA),
     FaseV06("43", "43_Varianti", "varianti",
-            "VARIANT", None, None, "17", "34"),
+            None, None, "17", "34", MISTA),
     FaseV06("44", "44_Ordini", "ordinativi aggiuntivi (es. ordini integrativi sotto una convenzione); diversi dagli ordini di servizio all'affidatario, che stanno in 48_Esecuzione",
-            "ORDINATIVO, ORDINE INTEGRATIVO, ORDINI INTEGRATIVI, ORD INTEGR", None, None, "19", "36"),
+            None, None, "19", "36", AMM),
     FaseV06("45", "45_Fatture", "fatture e pagamenti del contratto (per i lavori la contabilità resta in 49_Contab)",
-            None, None, None, "20", "37"),
+            None, None, "20", "37", AMM),
     FaseV06("47", "47_Consegna", "verbale di consegna lavori / avvio",
-            "CONSEGNA, AVVIO", "Consegna lavori", None, "41", "45"),
+            "Consegna lavori", None, "41", "45", RUP),
     FaseV06("48", "48_Esecuzione", "ordini di servizio, corrispondenza, verbali, documenti di esecuzione",
-            "ESECUZ, CORRISPONDENZA, ORDIN", "Esecuzione", "Esecuzione", "43", "46"),
+            "Esecuzione", "Esecuzione", "43", "46", RUP),
     FaseV06("49", "49_Contab", "contabilità: certificati di pagamento, SAL, fatture",
-            "CONTAB, SAL, FATTUR, CP, PAGAMENT, LIQUIDAZ, STATO AVANZAMENTO", None, None, "45", "47"),
+            None, None, "45", "47", RUP),
     FaseV06("50", "50_Subaffidamenti", "subaffidamenti (comunicati)",
-            "SUBAFF", None, None, "46", "49"),
+            None, None, "46", "49", RUP),
     FaseV06("51", "51_Subappalti", "subappalti (verificati)",
-            "SUBAPP", None, None, "47", "50"),
+            None, None, "47", "50", RUP),
     FaseV06("52", "52_Proroghe", "proroghe dei termini",
-            None, None, None, "48", "52"),
+            None, None, "48", "52", RUP),
     FaseV06("53", "53_Sospensioni", "verbali di sospensione e ripresa",
-            "SOSPENS", "Sospensione", None, "49", "53"),
+            "Sospensione", None, "49", "53", RUP),
     FaseV06("54", "54_Ultimazione", "certificato di ultimazione",
-            "ULTIMAZ", "Ultimazione", None, "51", "54"),
+            "Ultimazione", None, "51", "54", RUP),
     FaseV06("56", "56_Allacci", "richieste e pratiche di allaccio",
-            "ALLACC", None, None, "53", "56"),
+            None, None, "53", "56", RUP),
     FaseV06("57", "57_Scia_VVF", "SCIA e pratiche Vigili del Fuoco",
-            "SCIA, VVF, VIGILI", None, None, "55", "57"),
+            None, None, "55", "57", RUP),
     FaseV06("58", "58_Doc_Tecnica", "solo documentazione tecnica: DiCo, as-built",
-            "DICO, ASBUILT, AS BUILT, CONFORMIT, DOCUMENTAZIONE TECN", "Documentazione", None, "57", "58"),
+            "Documentazione", None, "57", "58", RUP),
     FaseV06("59", "59_Prove_Verifiche", "prove, controlli in corso di esecuzione e verifiche manuali (es. fatture da liquidare); 20_Controlli resta per i requisiti dell'affidamento",
-            "CONTROLLI MANUALI, FATTURE DA LIQUIDARE", None, None, "59", "59"),
+            None, None, "59", "59", RUP),
     FaseV06("91", "91_CRE", "certificato di regolare esecuzione",
-            "CRE, REGOLARE ESEC, CERTIFICATO", None, None, "91", "91"),
+            None, None, "91", "91", RUP),
     FaseV06("93", "93_Reg_Esec", "regolare esecuzione in chiusura: atti e documenti collegati",
-            "REGOLARE ESECUZIONE", None, None, "93", "93"),
+            None, None, "93", "93", RUP),
     FaseV06("95", "95_Collaudo", "collaudo / verifica di conformità, svincolo cauzione",
-            "COLLAUD, VERIFICA CONFORM", "Collaudo", "Verifica conformità", "95", "95"),
+            "Collaudo", "Verifica conformità", "95", "95", RUP),
     FaseV06("97", "97_Consegna_Finale", "consegna finale all'impresa di manutenzione: verbale, istruzioni, schede e documenti per la manutenzione",
-            "CONSEGNA FINALE, CONSEGNA IMPRESA MANUTENZIONE, PASSAGGIO MANUTENZIONE", "Consegna finale", None, "97", "97"),
+            "Consegna finale", None, "97", "97", RUP),
     FaseV06("98", "98_Revoca", "revoca o annullamento della procedura",
-            None, None, None, "98", "98"),
+            None, None, "98", "98", RUP),
     FaseV06("99", "99_Archivio", "versioni superate, materiale obsoleto",
-            "ARCHIVIO, OBSOLET, VECCHI, SUPERATO, BOZZE (il prefisso Z_ viene ignorato)", None, None, "99", "99"),
+            None, None, "99", "99", RUP),
 ]  # fmt: skip
 
 # Foglio «Corrispondenza»: cartella v04 -> cartella v05 -> cartella v06 (39 fasi v04, tutte con corrispondente).
@@ -219,75 +232,51 @@ def gruppo(codice: str | None) -> str | None:
 
 
 PER_CODICE: dict[str, FaseV06] = {f.codice: f for f in FASI_V06}
-# nome di cartella (minuscolo) -> codice v06, per versione
+
+
+def gestione(codice: str | None) -> str | None:
+    """Gestione della fase con quel codice (colonna «Gestione»): quella dell'elenco v06; per un codice
+    che non è una fase v06 (fasi aggiunte dall'amministratore su codici liberi) quella del gruppo, cioè
+    Amministrativi per l'Affidamento 00-29 e RUP per le altre; None se il codice non è 00-99 (fasi
+    spostate dalla migrazione 0108 su codici provvisori come "N5") o manca."""
+    if codice in PER_CODICE:
+        return PER_CODICE[codice].gestione
+    g = gruppo(codice)
+    if g is None:
+        return None
+    return AMM if g == "affidamento" else RUP
+
+# nome di cartella (minuscolo) -> codice v06: SOLO i nomi v06 esatti (decisione del 18/12/2026)
 _V06: dict[str, str] = {f.cartella.lower(): f.codice for f in FASI_V06}
-_V05: dict[str, str] = {v05.lower(): v06[:2] for _v04, v05, v06 in CORRISPONDENZA}
-_V05.update({f"{f.codice_v05}_{f.cartella[3:]}".lower(): f.codice for f in FASI_V06 if f.codice_v05})
-_V04: dict[str, str] = {v04.lower(): v06[:2] for v04, _v05, v06 in CORRISPONDENZA}
 
 # cartella di lavoro temporanea per le bozze (_Lavoro, _Lavoro2, Z_LAVORO...): non è una fase
 CARTELLA_LAVORO = "_Lavoro"
 _LAVORO = re.compile(r"^(z_|_)?lavoro\d*$", re.I)
 # cartelle dei contratti dentro un'altra cartella (applicativi dentro l'accordo quadro): non sono fasi
 _CONTRATTO = re.compile(r"^(AQ\d{2}(CA\d{2})?|\d{2}[A-Z]\d{2})(_|$)", re.I)
-_NUMERO = re.compile(r"^\d{2}[ _.\-]+")
-_PREFISSO_Z = re.compile(r"^z_", re.I)
 
 
 def e_cartella_lavoro(nome: str) -> bool:
     return bool(_LAVORO.match(nome.strip()))
 
 
-def _normalizza(testo: str) -> str:
-    """Maiuscolo, separatori come spazi, senza accenti: "Contabilità_SAL" -> "CONTABILITA SAL"."""
-    testo = unicodedata.normalize("NFKD", testo).encode("ascii", "ignore").decode()
-    return " ".join(re.sub(r"[_\-.,;()]+", " ", testo.upper()).split())
+def fase_da_cartella(nome: str) -> str | None:
+    """Codice della fase v06 di una cartella dentro la cartella del contratto, None se il nome non è
+    esattamente quello di una fase v06 (maiuscole e minuscole indifferenti): "23_Aggiudicazione" ->
+    "23"; "09_Atto" (v04), "39_PFTE" (v05), "Contabilità", "Z_23_Aggiudicazione" -> None.
+    Dal 18/12/2026 AURA riconosce solo la versione attuale delle fasi (in fase di sviluppo le versioni
+    vecchie si abbandonano): niente nomi v04/v05, prefisso Z_ o parole chiave."""
+    return _V06.get(nome.strip().lower())
 
 
-def parole_chiave(fase: FaseV06) -> list[str]:
-    """Parole chiave della fase, senza le note tra parentesi ("BOZZE (il prefisso Z_ ...)")."""
-    testo = re.sub(r"\([^)]*\)", "", fase.parole or "")
-    return [p for p in (_normalizza(x) for x in testo.split(",")) if p]
-
-
-def _cerca(parola: str, testo: str) -> bool:
-    """Parola chiave nel nome: le corte (fino a 4 lettere: CIG, SAL, DL, PEC...) solo come parola
-    intera, le altre all'inizio di una parola ("CONTROLL" trova "CONTROLLI" e "CONTROLLO")."""
-    fine = r"(?![A-Z0-9])" if len(parola) <= 4 else ""
-    return re.search(r"(?<![A-Z0-9])" + re.escape(parola) + fine, testo) is not None
-
-
-class Riconoscimento(NamedTuple):
-    codice: str  # codice v06
-    modo: str  # "v06", "v05", "v04" (nome esatto di quella versione) o "parole" (parola chiave)
-    parola: str | None = None  # la parola chiave trovata (modo "parole")
-
-
-def riconosci_cartella(nome: str) -> Riconoscimento | None:
-    """Fase v06 di una cartella dentro la cartella del contratto, o None (non è una fase, è la
-    cartella di lavoro o un contratto applicativo). Il solo numero non basta: "09_Atto" (v04) è
-    23_Aggiudicazione, "09_CIG_CUP" (v06) è 09, "45_Contab" (v04) è 49_Contab."""
+def cartella_fuori_elenco(nome: str) -> bool:
+    """La cartella dentro la cartella del contratto non è nell'elenco delle fasi v06 e non è una di
+    quelle che si ignorano senza dirlo (nascoste, la cartella di lavoro, i contratti applicativi
+    dentro l'accordo quadro): es. "09_Atto", "Contabilità"."""
     nome = nome.strip()
     if not nome or nome.startswith(".") or e_cartella_lavoro(nome) or _CONTRATTO.match(nome):
-        return None
-    for candidato in (nome, _PREFISSO_Z.sub("", nome)):
-        chiave = candidato.lower()
-        for modo, tabella in (("v06", _V06), ("v05", _V05), ("v04", _V04)):
-            if chiave in tabella:
-                return Riconoscimento(tabella[chiave], modo)
-    testo = _normalizza(_NUMERO.sub("", _PREFISSO_Z.sub("", nome)))
-    migliore: tuple[int, str, str] | None = None  # (lunghezza, codice, parola): vince la più lunga
-    for f in FASI_V06:
-        for p in parole_chiave(f):
-            if _cerca(p, testo) and (migliore is None or len(p) > migliore[0]):
-                migliore = (len(p), f.codice, p)
-    return Riconoscimento(migliore[1], "parole", migliore[2]) if migliore else None
-
-
-def fase_da_cartella(nome: str) -> str | None:
-    """Codice v06 della cartella (vedi riconosci_cartella), None se non è una fase."""
-    r = riconosci_cartella(nome)
-    return r.codice if r else None
+        return False
+    return fase_da_cartella(nome) is None
 
 
 def codice_da_v04(codice_v04: str) -> str | None:

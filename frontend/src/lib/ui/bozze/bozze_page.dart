@@ -171,7 +171,8 @@ class _BozzePageState extends State<BozzePage> {
     );
   }
 
-  /// Si può eliminare: i propri atti, o tutti per l'amministratore.
+  /// Si può eliminare: lo dice il server (`eliminabile`, secondo la gestione della fase:
+  /// Amministrativi, RUP o mista); con un'API precedente, i propri atti o tutti per l'amministratore.
   bool _eliminabile(Map<String, dynamic> b) =>
       (b['eliminabile'] as bool?) ?? (b['proprio'] != false || _configRup?['elimina_altrui'] == true);
 

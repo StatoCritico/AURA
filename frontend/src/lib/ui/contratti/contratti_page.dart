@@ -8,7 +8,8 @@ import 'operatori.dart';
 import 'rup.dart';
 import 'tabelle_riferimento.dart';
 
-/// Voce "Contratti" del menu (chiave `contratti`), sulle tabelle reali di NocoBase: Tipi di
+/// Voce "Contratti" del menu (chiave `contratti`), sulle tabelle dell'archivio, tutte modificabili in
+/// AURA dal 18/12/2026 (tranne le categorie, fissate dal database): Tipi di
 /// contratto, Codici (CCNN, di AURA), Tipi di ruolo, Classificazioni, Categorie, Contratti (con le
 /// sottovoci Diretti, Accordi quadro, Contratti applicativi, Gare, Global: common/contratti),
 /// Operatori, RUP (anagrafica per gli atti, importazione da Word). Contratti, operatori e RUP hanno
@@ -58,20 +59,25 @@ class _ContrattiPageState extends State<ContrattiPage> {
     final tutte = <(IconData, String, Widget)>[
       (Icons.category_outlined, 'Tipi di contratto', TabellaRiferimento(tabella: 'tipi', titolo: 'Tipi di contratto',
           solaLettura: ro('Tipi di contratto'),
-          descrizione: 'Tabella tipi_contratto in archivio. AQ → Accordi quadro, CA → Contratti applicativi, BG → Gare, '
-              'GS o GL (global service) → Global; gli altri tipi, e i contratti senza tipo, sono Diretti.')),
+          descrizione: 'Tipi di contratto. AQ → Accordi quadro, CA → Contratti applicativi, BG → Gare (codice AAGNN), '
+              'GS → Global (codice GSNN); gli altri tipi, e i contratti senza tipo, sono Diretti. Le sigle AQ, CA, BG e GS '
+              'decidono il codice: non si cambiano né si chiudono.')),
       (Icons.gavel_outlined, 'Codici', TabellaRiferimento(tabella: 'codici', titolo: 'Codici', solaLettura: ro('Codici'),
-          descrizione: 'Le evoluzioni del codice dei contratti pubblici dal D.Lgs. 50/2016 (tabella di AURA). Il CCNN '
-              'vigente alla nascita del contratto gli resta assegnato: i modelli di atto lo seguono.')),
+          descrizione: 'Le evoluzioni del codice dei contratti pubblici dal D.Lgs. 50/2016 (tabella unica, usata anche dal '
+              'servizio di documenti). Il codice vigente alla nascita del contratto gli resta assegnato: i modelli di atto '
+              'lo seguono. Un codice assegnato a contratti non si elimina.')),
       (Icons.badge_outlined, 'Tipi di ruolo', TabellaRiferimento(tabella: 'tipi-ruolo', titolo: 'Tipi di ruolo',
           solaLettura: ro('Tipi di ruolo'),
-          descrizione: 'I tipi di ruolo dei ruoli di Bitrix24 (specchio in archivio, D87).')),
+          descrizione: 'I tipi di ruolo dei ruoli dei contratti (D87): tabella dell\'archivio, tipi usati nei ruoli ed '
+              'elenco di riferimento. «Nomi in Bitrix24»: altri nomi con cui il tipo è riconosciuto.')),
       (Icons.label_outline, 'Classificazioni', TabellaRiferimento(tabella: 'classificazioni', titolo: 'Classificazioni',
           solaLettura: ro('Classificazioni'),
-          descrizione: 'Tabella classificazioni in archivio: sui contratti la decide Bitrix24 (D98).')),
+          descrizione: 'Classificazioni funzionali di contratti e interventi (D98): dal 18/12/2026 si decidono in AURA. '
+              'La sigla di una classificazione in uso non si cambia.')),
       (Icons.view_list_outlined, 'Categorie', TabellaRiferimento(tabella: 'categorie', titolo: 'Categorie',
           solaLettura: ro('Categorie'),
-          descrizione: 'La lettera del codice AAXNN del contratto; accordi quadro AQNN e applicativi AQNNCANN (regole delle cartelle v04).')),
+          descrizione: 'La lettera del codice AAXNN del contratto (valori fissi del database); accordi quadro AQNN, '
+              'applicativi AQNNCANN, global service GSNN, gare AAGNN (la G è solo nel codice: la gara ha la sua categoria).')),
       // il Builder legge _riferimenti solo quando la scheda si vede: niente richiesta senza chi l'ascolta
       (Icons.handshake_outlined, 'Contratti', Builder(
         builder: (context) => Caricamento<Map<String, dynamic>>(
@@ -132,12 +138,12 @@ class _Contratti extends StatelessWidget {
     ('Accordi quadro', Icons.account_tree_outlined, 'accordo_quadro', 'categoria', 'Nessun contratto con questi filtri'),
     ('Contratti applicativi', Icons.subdirectory_arrow_right, 'contratto_applicativo', 'categoria',
         'Nessun contratto con questi filtri'),
-    // tipo BG in NocoBase
-    ('Gare', Icons.campaign_outlined, 'gara', 'categoria', 'Nessuna gara con questi filtri (tipo di contratto BG)'),
-    // tipo con sigla GS o GL: NocoBase oggi non l'ha e AURA non lo crea; finché manca la sottovoce è vuota
+    // tipo BG o codice AAGNN (es. 27G01: anno, G, progressivo tra le gare dell'anno; migrazione 0109)
+    ('Gare', Icons.campaign_outlined, 'gara', 'categoria',
+        'Nessuna gara con questi filtri (tipo di contratto BG, codice AAGNN come 27G01)'),
+    // tipo GS (creato dalla migrazione 0109) o codice GSNN (GS01, GS02… numerati come gli AQ)
     ('Global', Icons.all_inclusive, 'global', 'categoria',
-        'Nessun global service. Compaiono qui i contratti di tipo GS o GL: il tipo si crea in archivio (NocoBase), '
-            'in AURA i tipi di contratto sono in sola lettura.'),
+        'Nessun global service con questi filtri. Compaiono qui i contratti di tipo GS (codice GSNN, es. GS04).'),
   ];
 
   @override

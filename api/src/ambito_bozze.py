@@ -57,15 +57,16 @@ async def accessibile(sessione, bozza: Bozza, *, elimina: bool = False) -> bool:
     if not visibile:
         return False
     if elimina:
-        return aa.puo_eliminare(amb, autore=autore, del_rup=del_rup, gruppo=await gruppo_fase(sessione, bozza))
+        return aa.puo_eliminare(amb, autore=autore, del_rup=del_rup, gestione=await gestione_fase(sessione, bozza))
     return True
 
 
-async def gruppo_fase(sessione, bozza: Bozza) -> str | None:
+async def gestione_fase(sessione, bozza: Bozza) -> str | None:
+    """Colonna «Gestione» della fase dell'atto (Amministrativi, RUP, Mista), None se senza fase."""
     if not bozza.fase_id:
         return None
     fase = await sessione.get(Fase, bozza.fase_id)
-    return aa.gruppo_fase(fase.codice) if fase else None
+    return aa.gestione_fase(fase.codice) if fase else None
 
 
 def profilo(bozza: Bozza) -> User | None:

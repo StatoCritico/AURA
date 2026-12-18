@@ -822,7 +822,7 @@ async def _correnti_con_email(dbn: AsyncSession, email: str) -> int:
 
 
 async def _interventi_con_nome(dbn: AsyncSession, nome: str | None) -> int:
-    """Interventi di Bitrix24 (copia notturna, sola lettura) che riportano il RUP per nome."""
+    """Interventi che riportano il RUP per nome (interventi.rup_nome, modificabile in AURA dal 18/12/2026)."""
     if not (nome or "").strip():
         return 0
     try:

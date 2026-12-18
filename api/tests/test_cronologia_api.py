@@ -22,11 +22,11 @@ from test_contratti_api import ALTRO, _Base  # noqa: E402
 
 CARTELLA = "25/L/25L07_DV_CaldaiaRiccione"  # percorso_cartella del contratto 1 del campione
 DOCUMENTI = {
-    "41_Consegna/2025-04-10 Verbale di consegna.pdf": b"%PDF-1.4 prova",
-    "09_Atto/Determina di affidamento 14-03-2025.pdf": b"x",
-    "45_Contab/SAL 1 luglio 2025.pdf": b"x",
-    "51_Ultimazione/2026-02-20 Certificato di ultimazione.pdf": b"x",
-    "02_Normative/2019-01-01 Circolare.pdf": b"x",
+    "47_Consegna/2025-04-10 Verbale di consegna.pdf": b"%PDF-1.4 prova",
+    "23_Aggiudicazione/Determina di affidamento 14-03-2025.pdf": b"x",
+    "49_Contab/SAL 1 luglio 2025.pdf": b"x",
+    "54_Ultimazione/2026-02-20 Certificato di ultimazione.pdf": b"x",
+    "02_Normativa/2019-01-01 Circolare.pdf": b"x",
 }
 
 
@@ -87,7 +87,7 @@ class CronologiaApi(_Base):
         self._invia(c, "put", "/contratti/1", {"importo": 39000})  # storico (trigger) sull'importo
         r = self._get(c, "/contratti/1/cronologia")
         self.assertTrue(r["cartella"]["trovata"], r["cartella"])
-        self.assertEqual(r["cartella"]["documenti"], 4)  # 02_Normative esclusa
+        self.assertEqual(r["cartella"]["documenti"], 4)  # 02_Normativa esclusa (cartelle v06)
         eventi = r["eventi"]
         # nessun evento senza fonte, e ogni fonte dice dove guardare
         for e in eventi:
@@ -130,11 +130,11 @@ class CronologiaApi(_Base):
     def test_documento_della_fonte(self):
         c = self._client()
         r = c.get("/api/v1/contratti/contratti/1/cronologia/file", base_url="http://aura.example.it",
-                  query_string={"percorso": "41_Consegna/2025-04-10 Verbale di consegna.pdf"})  # fmt: skip
+                  query_string={"percorso": "47_Consegna/2025-04-10 Verbale di consegna.pdf"})  # fmt: skip
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.data, b"%PDF-1.4 prova")
         self.assertIn("inline", r.headers["Content-Disposition"])
-        for cattivo in ("../../../../segreto.txt", "/etc/passwd", "41_Consegna/manca.pdf", ""):
+        for cattivo in ("../../../../segreto.txt", "/etc/passwd", "47_Consegna/manca.pdf", ""):
             r = c.get("/api/v1/contratti/contratti/1/cronologia/file", base_url="http://aura.example.it",
                       query_string={"percorso": cattivo})  # fmt: skip
             self.assertIn(r.status_code, (404, 422), cattivo)
@@ -182,7 +182,7 @@ class CronologiaApi(_Base):
         self.assertTrue(self._get(c, "/contratti/1/cronologia")["eventi"])
         self._get(c, "/contratti/1/cronologia", 403, formato="csv")
         r = c.get("/api/v1/contratti/contratti/1/cronologia/file", base_url="http://aura.example.it",
-                  query_string={"percorso": "41_Consegna/2025-04-10 Verbale di consegna.pdf"})  # fmt: skip
+                  query_string={"percorso": "47_Consegna/2025-04-10 Verbale di consegna.pdf"})  # fmt: skip
         self.assertEqual(r.status_code, 403)
         self.assertIn("Mostra", r.get_json()["errore"] if "errore" in (r.get_json() or {}) else r.get_data(as_text=True))
 

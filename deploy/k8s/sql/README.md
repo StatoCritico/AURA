@@ -40,8 +40,12 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0093_rup_anagrafica.sql` | AURA: anagrafica dei RUP per gli atti (`rup_anagrafica`, collegata a `rup.id` senza alterare la tabella `rup`: nome e cognome, forma maschile/femminile, luogo e data di nascita e codice fiscale **cifrati**, unità operativa, origine dell'importazione da Word) e impostazioni dell'importazione per ente (`rup_impostazioni`: modello dell'e-mail); rieseguibile |
 | `0095_webhook.sql` | AURA: Archivi → Webhook (`webhook`: webhook in uscita, per ora Bitrix24, con l'indirizzo **cifrato** e mostrato mascherato, mappatura dei campi, giro automatico e notturno; `webhook_giri`: registro dei giri di sincronizzazione dei RUP da AURA a Bitrix24, anteprima o applica, con conteggi ed errori); rieseguibile |
 | `0108_fasi_v06.sql` | AURA, Atti: fasi dei contratti v06 (`progettazione/fasi/fasi_contratti_v06.xlsx`) al posto delle v04: le 39 righe v04 diventano le v06 corrispondenti sulla stessa riga (gli atti seguono), 13 fasi nuove (52 in tutto), colonne `parole_chiave`, `bitrix_lavori`, `bitrix_servizi`; righe estranee su un codice v06 spostate a un codice K0-T9 e disattivate; modelli di atto con `classificazione.fasi` convertiti; rieseguibile |
+| `0109_contratti_global_gare.sql` | AURA, Contratti (decisione dell'utente del 18/12/2026: AURA unica interfaccia dell'archivio, le sue migrazioni possono cambiare vincoli, trigger e righe delle tabelle dei dati): tipo di contratto **GS «Global service»** se manca; formato del codice con **GSNN** (global service, numerati come gli AQ) e **AAGNN** (gare, es. 27G01, progressivo per anno tra le gare); `trg_contratti_codice_ins` e `trg_contratti_codice_upd` aggiornati (struttura della v9); senza la tabella `contratti` (CI, installazione nuova) i trigger si provano su una tabella provvisoria poi cancellata; rieseguibile |
 
-**Tabelle di NocoBase.** Le tabelle autorevoli del patrimonio e dei contratti (ambiti, comuni, sedi,
+**Tabelle di NocoBase.** *Dal 18/12/2026 (decisione dell'utente) NocoBase non si usa più come interfaccia:
+le tabelle sono nel database di AURA (fusione del 29/11) e le migrazioni di AURA possono cambiarne vincoli,
+trigger e righe, in modo prudente e rieseguibile (prima: 0109). Il resto di questo paragrafo descrive la
+situazione precedente.* Le tabelle autorevoli del patrimonio e dei contratti (ambiti, comuni, sedi,
 catasto, padiglioni, tipi_contratto, operatori, contratti, classificazioni, ruoli, interventi, rup…)
 stanno nel database `nocobase` su datitec (MySQL 8.4, porta 3307) e **nessun file di questa cartella
 le crea o le altera**: AURA le raggiunge con `NOCOBASE_DATABASE_URL` (utente `aura`, permessi in

@@ -15,7 +15,8 @@
   **modifica con un clic dentro la casella** (Invio o clic fuori salva, Esc annulla).
 - **Fasi v06** al posto delle v04: **Affidamento 00-29** (era «Amministrazione»), **Progettazione 30-39** (31 DOCFAP,
   32 DIP, 33 PFTE … 37 Pareri), **Esecuzione 40-60**, Chiusura 91-98, Archivio 99. Gli atti già classificati passano
-  alla fase nuova; le cartelle esistenti non si rinominano e vengono riconosciute anche con i nomi vecchi. L'elenco di
+  alla fase nuova; le cartelle esistenti non si rinominano (la migrazione delle cartelle si fa fuori da AURA; dalla
+  patch successiva AURA riconosce solo i nomi v06). L'elenco di
   lavoro è nel repository: `progettazione/fasi/fasi_contratti_v06.xlsx` (vedi `progettazione/fasi/LEGGIMI.md`).
 
 Una migrazione (**0108**). Cambiano le immagini di **frontend** e **api**. Nessun cambio al file `.env`.
@@ -288,9 +289,11 @@ Apri AURA e premi **Ctrl+F5**.
 - **Nuovo atto** con un contratto: il menu «Fase» ha le intestazioni dei gruppi; con «23 Aggiudicazione» la destinazione
   finisce con `…\23_Aggiudicazione`.
 
-**C.19 Cronologia del contratto**
-- Contratti → scheda di un contratto con cartelle v04 (es. `45_Contab`) → **Cronologia**: i documenti compaiono come
-  prima.
+**C.19 Cronologia del contratto** (aggiornato dopo la decisione delle 11:26: solo nomi v06)
+- Contratti → scheda di un contratto → **Cronologia**: i documenti nelle cartelle con i nomi v06 compaiono; le
+  cartelle con altri nomi (v04 come `45_Contab`, o nomi liberi) sono elencate in un avviso «Cartelle non nell'elenco
+  delle fasi, non lette». Con l'aggiornamento della patch successiva (tabelle e gestione) è così; con la sola patch del
+  mattino le cartelle v04 vengono ancora lette.
 
 **C.20 Eliminazione da Amministrativo** (facoltativo, con un utente del gruppo Amministrativi)
 - **Esito giusto:** un atto in fase 23 ha il cestino; uno in fase 48 no (lo elimina il RUP).

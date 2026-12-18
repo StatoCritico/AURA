@@ -2,6 +2,13 @@
 
 ## Regola
 
+> **18/12/2026 (decisione dell'utente):** le copie notturne non hanno portato dati da Bitrix24, quindi **il flusso
+> si inverte per tutti i dati**: AURA è l'unica fonte autorevole (fase e classificazione dei contratti, interventi,
+> ruoli, tipi di ruolo, classificazioni compresi) e un'eventuale sincronizzazione va solo AURA → Bitrix24. In AURA
+> resta solo l'invio dei RUP descritto qui; il resto spetta alle copie notturne, da riscrivere da parte dell'utente
+> (elenco in `progettazione/aura_contratti.md`, «Da fare nelle copie notturne – flusso invertito»). Anche il RUP degli
+> Interventi (`interventi.rup_nome`) si scrive ora in AURA.
+
 **L'anagrafica dei RUP autorevole è in AURA; AURA alimenta Bitrix24, mai il contrario** (decisione
 dell'utente dell'8/12/2026). La tabella `rup` e `contratti.rup_email` dell'archivio (NocoBase) si scrivono
 solo da AURA/NocoBase; per i RUP che sono utenti di Bitrix24, il campo RUP degli elementi dei contratti in

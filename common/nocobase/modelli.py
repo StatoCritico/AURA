@@ -15,7 +15,7 @@ solo `common.nocobase.prova` su SQLite per i test (senza trigger veri né vincol
   etichetta    titolo della colonna;
   tipo         "scelta" (con `opzioni`), "rif" (chiave esterna, `rif` = tabella), "testo_lungo";
   sistema      colonna di sistema (uuid, valido_dal, creato_il, bitrix_id...): sola lettura, in fondo;
-  sola_lettura non modificabile da AURA (es. codice del contratto, fase decisa da Bitrix24);
+  sola_lettura non modificabile da AURA (es. codice del contratto, assegnato dal trigger);
   nascosta     non mostrata (es. superficie_lorda_mq, "non usata da Aura" per decisione dell'utente);
   facoltativa  può mancare nello schema reale: "v8", "v9", "v10" (migrazione non ancora eseguita), o
                il nome dello script che l'ha aggiunta; AURA la usa solo se information_schema la elenca;
@@ -25,6 +25,7 @@ solo `common.nocobase.prova` su SQLite per i test (senza trigger veri né vincol
 
 from __future__ import annotations
 
+import re
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
@@ -266,15 +267,25 @@ FASI_CONTRATTO = ("pianificazione", "istruttoria", "gara", "affidamento", "esecu
                   "collaudo", "verifica", "consegna", "chiusura", "revoca")  # fmt: skip
 FASI_SERVIZI_PROFESSIONALI = ("affidamento", "esecuzione", "consegna", "verifica", "chiusura", "revoca")
 TIPI_OPERATORE = ("impresa", "professionista", "ente")
-# vincolo ck_contratti_codice_formato della v9 (D108)
-FORMATO_CODICE_CONTRATTO = r"^([0-9]{2}([FLISEPORA][0-9]{2,3}|U(MT|BT|GN|GC|AA))|AQ[0-9]{2}(CA[0-9]{2})?)$"
-# accordo quadro e contratto applicativo (tipi_contratto.sigla)
-SIGLA_AQ, SIGLA_CA = "AQ", "CA"
+# vincolo ck_contratti_codice_formato della v9 (D108) con i global service GSNN e le gare AAGNN
+# (migrazione 0109 del 18/12/2026)
+FORMATO_CODICE_CONTRATTO = (r"^([0-9]{2}([FLISEPORA][0-9]{2,3}|G[0-9]{2,3}|U(MT|BT|GN|GC|AA))"
+                            r"|AQ[0-9]{2}(CA[0-9]{2})?|GS[0-9]{2})$")
+# accordo quadro, contratto applicativo, global service e bando di gara (tipi_contratto.sigla)
+SIGLA_AQ, SIGLA_CA, SIGLA_GS, SIGLA_BG = "AQ", "CA", "GS", "BG"
+CODICE_GLOBAL = re.compile(r"^GS[0-9]{2}$")
+CODICE_GARA = re.compile(r"^[0-9]{2}G[0-9]{2,3}$")
 
 
 def tipo_da_codice(codice: str | None) -> str | None:
-    """"AQ" per AQNN, "CA" per AQNNCANN, None per gli altri codici."""
-    if not codice or not codice.startswith("AQ"):
+    """"AQ" per AQNN, "CA" per AQNNCANN, "GS" per GSNN, "BG" per AAGNN (gara), None per gli altri
+    codici (AAXNN e utenze)."""
+    codice = (codice or "").strip().upper()
+    if CODICE_GLOBAL.match(codice):
+        return SIGLA_GS
+    if CODICE_GARA.match(codice):
+        return SIGLA_BG
+    if not codice.startswith("AQ"):
         return None
     return SIGLA_CA if "CA" in codice[4:] else SIGLA_AQ
 
@@ -351,7 +362,7 @@ class Contratto(_Sistema, BaseNocobase):
     # v9 (D108): fino a 10 caratteri; AAXNN, utenze AAU.., accordo quadro AQNN, applicativo AQNNCANN
     codice: Mapped[str | None] = mapped_column(String(10), info=_i(
         "Codice", sola_lettura=True, formato=FORMATO_CODICE_CONTRATTO,
-        aiuto="AAXNN, AQNN o AQNNCANN assegnato dal trigger alla creazione; non si cambia"))
+        aiuto="AAXNN, AQNN, AQNNCANN, GSNN (global service) o AAGNN (gara) assegnato dal trigger alla creazione; non si cambia"))
     anno: Mapped[int] = mapped_column(SmallInteger, info=_i("Anno", fisso=True, minimo=2000, massimo=2099))
     categoria: Mapped[str] = mapped_column(String(1), info=_i(
         "Categoria", tipo="scelta", opzioni=list(CATEGORIE_CONTRATTO), fisso=True))
@@ -362,12 +373,12 @@ class Contratto(_Sistema, BaseNocobase):
     titolo: Mapped[str] = mapped_column(String(255), info=_i("Titolo (oggetto)"))
     tipo_contratto_id: Mapped[int | None] = _fk("tipi_contratto", "Tipo di contratto")
     classificazione_id: Mapped[int | None] = mapped_column(ID, ForeignKey("classificazioni.id"), info=_i(
-        "Classificazione", tipo="rif", rif="classificazioni", sola_lettura=True,
-        facoltativa="tipologia_contratti_2026-10-28", aiuto="La decide Bitrix24 (copie notturne)"))
+        "Classificazione", tipo="rif", rif="classificazioni",
+        facoltativa="tipologia_contratti_2026-10-28", aiuto="Dal 18/12/2026 si decide in AURA (prima Bitrix24, D98)"))
     padre_id: Mapped[int | None] = _fk("contratti", "Accordo quadro")
     stato: Mapped[str] = mapped_column(String(20), default="pianificazione", info=_i(
-        "Fase", tipo="scelta", opzioni=list(FASI_CONTRATTO), sola_lettura=True,
-        aiuto="Fase del contratto (D82): dal 27/10/2026 la decide Bitrix24 (copie notturne)"))
+        "Fase", tipo="scelta", opzioni=list(FASI_CONTRATTO),
+        aiuto="Fase del contratto (D82): dal 18/12/2026 si decide in AURA (dal 27/10 la decideva Bitrix24)"))
     operatore_id: Mapped[int | None] = _fk("operatori", "Operatore economico")
     esecutrice_id: Mapped[int | None] = mapped_column(ID, ForeignKey("operatori.id"), info=_i(
         "Consorziata esecutrice", tipo="rif", rif="operatori", facoltativa="v9",
@@ -460,17 +471,19 @@ CATEGORIE_INTERVENTO = ("lavori", "servizi", "forniture")
 
 
 class Intervento(_Sistema, BaseNocobase):
-    """Specchio in sola lettura degli Interventi di Bitrix24 (copie notturne)."""
+    """Interventi (lavori, servizi, forniture): prima specchio in sola lettura degli Interventi di Bitrix24
+    (copie notturne); dal 18/12/2026 (decisione dell'utente: AURA autonoma da Bitrix24) si scrivono
+    anche in AURA. bitrix_id vuoto per le righe create da AURA (migrazione 0109)."""
 
     __tablename__ = "interventi"
 
     id: Mapped[int] = _id()
-    bitrix_id: Mapped[int] = mapped_column(Integer, unique=True, info=_s("ID Bitrix24"))
+    bitrix_id: Mapped[int | None] = mapped_column(Integer, unique=True, info=_s("ID Bitrix24"))
     codice: Mapped[str | None] = mapped_column(String(20), info=_i("Codice"))
     titolo: Mapped[str] = mapped_column(String(255), info=_i("Titolo"))
     categoria: Mapped[str] = mapped_column(String(10), info=_i(
         "Categoria", tipo="scelta", opzioni=list(CATEGORIE_INTERVENTO)))
-    stato: Mapped[str | None] = mapped_column(String(60), info=_i("Fase (Bitrix24)"))
+    stato: Mapped[str | None] = mapped_column(String(60), info=_i("Fase", tipo="scelta", opzioni=list(FASI_CONTRATTO)))
     contratto_id: Mapped[int | None] = _fk("contratti", "Contratto")
     sede_id: Mapped[int | None] = _fk("sedi", "Sede")
     classificazione_id: Mapped[int | None] = _fk("classificazioni", "Classificazione")
@@ -483,13 +496,14 @@ class Intervento(_Sistema, BaseNocobase):
 
 
 class Ruolo(_Sistema, BaseNocobase):
-    """Specchio in sola lettura dei Ruoli di Bitrix24 (D87): ruolo nel contratto del
-    professionista (contratto_id) o di un collega, con il contratto servito (v8)."""
+    """Ruoli (D87): ruolo nel contratto del professionista (contratto_id) o di un collega, con il
+    contratto servito (v8). Prima specchio in sola lettura dei Ruoli di Bitrix24; dal 18/12/2026 si
+    scrivono anche in AURA (bitrix_id vuoto per le righe create da AURA, migrazione 0109)."""
 
     __tablename__ = "ruoli"
 
     id: Mapped[int] = _id()
-    bitrix_id: Mapped[int] = mapped_column(Integer, unique=True, info=_s("ID Bitrix24"))
+    bitrix_id: Mapped[int | None] = mapped_column(Integer, unique=True, info=_s("ID Bitrix24"))
     titolo: Mapped[str] = mapped_column(String(255), info=_i("Titolo"))
     tipo_ruolo: Mapped[str | None] = mapped_column(String(100), info=_i("Tipo di ruolo"))
     contratto_id: Mapped[int | None] = _fk("contratti", "Contratto del professionista")
@@ -497,7 +511,7 @@ class Ruolo(_Sistema, BaseNocobase):
     contratto_servito_id: Mapped[int | None] = mapped_column(ID, ForeignKey("contratti.id"), info=_i(
         "Contratto servito", tipo="rif", rif="contratti", facoltativa="v8"))
     collega_nome: Mapped[str | None] = mapped_column(String(100), info=_i("Collega", facoltativa="v8"))
-    stato: Mapped[str | None] = mapped_column(String(60), info=_i("Fase (Bitrix24)"))
+    stato: Mapped[str | None] = mapped_column(String(60), info=_i("Fase", tipo="scelta", opzioni=list(FASI_CONTRATTO)))
     data_inizio: Mapped[date | None] = mapped_column(Date, info=_i("Inizio"))
     data_fine: Mapped[date | None] = mapped_column(Date, info=_i("Fine"))
     compenso: Mapped[Decimal | None] = mapped_column(IMPORTO, info=_i("Compenso €"))
@@ -605,10 +619,11 @@ MODELLI: dict[str, type[BaseNocobase]] = {
               TipoDocumento, Modello, RichiestaDocumento, Cartella, Documento)
 }  # fmt: skip
 # tabelle che AURA modifica (permessi INSERT/UPDATE dell'utente MySQL `aura`)
-# (tipi_contratto, classificazioni, ruoli, interventi, rup, codici_appalti: sola lettura, li gestiscono NocoBase e
-# le copie notturne di Bitrix24)
+# dal 18/12/2026 (decisioni dell'utente: NocoBase fuori, AURA autonoma da Bitrix24) anche i vocabolari, gli
+# interventi e i ruoli (common/contratti/vocabolari.py, api/src/routers/contratti.py)
 # rup dal 08/12/2026: righe dei RUP importati da Word (progettazione/aura_rup.md), mai la struttura
-TABELLE_SCRITTE = ("ambiti", "comuni", "sedi", "catasto", "padiglioni", "operatori", "contratti", "rup")
+TABELLE_SCRITTE = ("ambiti", "comuni", "sedi", "catasto", "padiglioni", "operatori", "contratti", "rup",
+                   "tipi_contratto", "classificazioni", "codici_appalti", "tipi_ruolo", "interventi", "ruoli")
 
 
 def facoltativa(colonna) -> str | None:

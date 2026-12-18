@@ -3,7 +3,8 @@
 Le tabelle si creano dai modelli (common/nocobase/modelli.py) senza i vincoli CHECK; alcuni
 trigger del database reale sono riprodotti in forma semplice, perché AURA deve comportarsi come
 in produzione (non scrive i codici, legge quello che il database assegna):
-  - codice AAXNN e progressivo dei contratti (trg_contratti_codice_ins), utenze senza codice
+  - codice AAXNN e progressivo dei contratti (trg_contratti_codice_ins), GSNN dei global service e AAGNN
+    delle gare (0109), utenze senza codice
     rifiutate, codice/anno/categoria/progressivo/sigla fissi (trg_contratti_codice_upd);
   - e-mail del RUP che deve essere nella tabella rup;
   - storico dei contratti per alcune colonne (trg_contratti_storico_upd);
@@ -51,7 +52,29 @@ _TRIGGER_SQLITE = [
     """CREATE TRIGGER trg_contratti_rup_ins BEFORE INSERT ON contratti
        WHEN NEW.rup_email IS NOT NULL AND NOT EXISTS (SELECT 1 FROM rup WHERE lower(rup.email) = lower(NEW.rup_email))
        BEGIN SELECT RAISE(ABORT, 'RUP non presente nella tabella RUP: sceglierlo dall elenco (rup_email)'); END""",
+    # global service GSNN e gare AAGNN (migrazione 0109): numerazione propria, progressivo vuoto
+    """CREATE TRIGGER trg_contratti_codice_gs AFTER INSERT ON contratti
+       WHEN (SELECT sigla FROM tipi_contratto WHERE id = NEW.tipo_contratto_id) = 'GS'
+       BEGIN
+         UPDATE contratti SET progressivo = NULL, codice = COALESCE(NEW.codice, 'GS' || printf('%02d',
+             (SELECT COALESCE(MAX(CAST(substr(codice, 3) AS INTEGER)), 0) + 1 FROM contratti
+               WHERE codice GLOB 'GS[0-9][0-9]' AND id <> NEW.id)))
+          WHERE id = NEW.id;
+       END""",
+    """CREATE TRIGGER trg_contratti_codice_gara AFTER INSERT ON contratti
+       WHEN (SELECT sigla FROM tipi_contratto WHERE id = NEW.tipo_contratto_id) = 'BG'
+            AND (NEW.codice IS NULL OR substr(NEW.codice, 3, 1) = 'G')
+       BEGIN
+         UPDATE contratti SET progressivo = NULL, codice = COALESCE(NEW.codice,
+             printf('%02d', NEW.anno % 100) || 'G' || printf('%02d',
+             (SELECT COALESCE(MAX(CAST(substr(codice, 4) AS INTEGER)), 0) + 1 FROM contratti
+               WHERE codice GLOB printf('%02d', NEW.anno % 100) || 'G[0-9][0-9]*' AND id <> NEW.id)))
+          WHERE id = NEW.id;
+       END""",
     """CREATE TRIGGER trg_contratti_codice_ins AFTER INSERT ON contratti WHEN NEW.categoria <> 'U'
+       AND COALESCE((SELECT sigla FROM tipi_contratto WHERE id = NEW.tipo_contratto_id), '') <> 'GS'
+       AND NOT (COALESCE((SELECT sigla FROM tipi_contratto WHERE id = NEW.tipo_contratto_id), '') = 'BG'
+                AND (NEW.codice IS NULL OR substr(NEW.codice, 3, 1) = 'G'))
        BEGIN
          UPDATE contratti SET progressivo = COALESCE(NEW.progressivo,
              CASE WHEN NEW.codice IS NOT NULL THEN CAST(substr(NEW.codice, 4) AS INTEGER) END,

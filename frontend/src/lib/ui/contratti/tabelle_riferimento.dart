@@ -20,10 +20,71 @@ const etichetteFamiglie = {
   'global': 'Global',
 };
 
-/// Una tabella di riferimento dell'area contratti. I tipi di contratto, le classificazioni, le
-/// categorie (lettera del codice AAXNN) e i tipi di ruolo sono vocabolari di NocoBase e di
-/// Bitrix24: qui si vedono soltanto. I codici degli appalti (CCNN) sono di AURA: elenco
-/// modificabile in griglia, scheda, nuova voce, eliminazione (solo se non assegnata a contratti).
+/// Un campo del dialogo «Nuova voce» ([chiediNuovaRiga]): chiave inviata all'API, etichetta, se è
+/// obbligatorio, scelte facoltative (valore, etichetta) e suggerimento.
+typedef CampoNuovo = ({String campo, String etichetta, bool obbligatorio, List<(Object?, String)>? scelte, String? aiuto});
+
+CampoNuovo campoNuovo(String campo, String etichetta,
+        {bool obbligatorio = false, List<(Object?, String)>? scelte, String? aiuto}) =>
+    (campo: campo, etichetta: etichetta, obbligatorio: obbligatorio, scelte: scelte, aiuto: aiuto);
+
+/// Dialogo «Nuova voce» con i [campi]: restituisce i valori scritti (testi vuoti esclusi) o null se
+/// annullato. I campi obbligatori hanno l'asterisco; il controllo vero lo fa l'API.
+Future<Map<String, dynamic>?> chiediNuovaRiga(BuildContext context, String titolo, List<CampoNuovo> campi) async {
+  final testi = [for (final _ in campi) TextEditingController()];
+  final scelte = <String, Object?>{};
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => LiberaAllaFine(
+      testi,
+      child: StatefulBuilder(
+        builder: (c, aggiorna) => AlertDialog(
+          title: Text(titolo),
+          content: SizedBox(
+            width: 460,
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                for (final (i, f) in campi.indexed)
+                  if (f.scelte != null)
+                    DropdownButtonFormField<Object?>(
+                      initialValue: scelte[f.campo],
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: '${f.etichetta}${f.obbligatorio ? ' *' : ''}', helperText: f.aiuto),
+                      items: [for (final s in f.scelte!) DropdownMenuItem(value: s.$1, child: Text(s.$2, overflow: TextOverflow.ellipsis))],
+                      onChanged: (v) => aggiorna(() => scelte[f.campo] = v),
+                    )
+                  else
+                    TextField(
+                      controller: testi[i],
+                      autofocus: i == 0,
+                      decoration: InputDecoration(labelText: '${f.etichetta}${f.obbligatorio ? ' *' : ''}', helperText: f.aiuto),
+                    ),
+              ]),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Crea')),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (ok != true) return null;
+  return {
+    for (final (i, f) in campi.indexed)
+      if (f.scelte != null && scelte[f.campo] != null)
+        f.campo: scelte[f.campo]
+      else if (f.scelte == null && testi[i].text.trim().isNotEmpty)
+        f.campo: testi[i].text.trim(),
+  };
+}
+
+/// Una tabella di riferimento dell'area contratti. Dal 18/12/2026 (decisioni dell'utente: NocoBase
+/// fuori, AURA autonoma da Bitrix24) tipi di contratto, codici degli appalti, classificazioni e tipi
+/// di ruolo si modificano in AURA (griglia e scheda, «Nuova voce», «Elimina»: i tipi e le
+/// classificazioni si chiudono, i codici e i tipi di ruolo si cancellano solo se non usati). Le
+/// categorie (lettera del codice AAXNN) restano fisse: sono il vincolo del database.
 class TabellaRiferimento extends StatefulWidget {
   const TabellaRiferimento({super.key, required this.tabella, required this.titolo, this.solaLettura = false, this.descrizione});
 
@@ -36,6 +97,12 @@ class TabellaRiferimento extends StatefulWidget {
   @override
   State<TabellaRiferimento> createState() => _TabellaRiferimentoState();
 }
+
+/// Tabelle di riferimento che si modificano in AURA (tutte tranne le categorie).
+const tabelleModificabili = {'tipi', 'codici', 'tipi-ruolo', 'classificazioni'};
+
+/// Sigle dei tipi di contratto usate dai trigger del codice e dalle sottovoci: fisse.
+const sigleDiSistema = {'AQ', 'CA', 'GS', 'BG'};
 
 class _TabellaRiferimentoState extends State<TabellaRiferimento> {
   late final ContrattiApi _api = ContrattiApi(apiDi(context));
@@ -64,8 +131,10 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
     if (fatto == true) _ricarica();
   }
 
-  /// Solo i codici degli appalti si modificano da AURA.
-  bool get _solaLettura => widget.solaLettura || !_codici;
+  /// Le categorie non si modificano mai; le altre tabelle con «Usa» sulla scheda.
+  bool get _fissa => !tabelleModificabili.contains(widget.tabella);
+
+  bool get _solaLettura => widget.solaLettura || _fissa;
 
   @override
   void initState() {
@@ -93,69 +162,69 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
     }
     return switch (widget.tabella) {
       'tipi' => [
-          const ColonnaTabella('sigla', 'Sigla', larghezza: 90),
-          const ColonnaTabella('denominazione', 'Denominazione', larghezza: 320),
+          ColonnaTabella('sigla', 'Sigla', larghezza: 90, modificabile: m),
+          ColonnaTabella('denominazione', 'Denominazione', larghezza: 320, modificabile: m),
+          // calcolata dalla sigla (common/contratti): non si scrive
           ColonnaTabella('macro', 'Sottovoce di Contratti',
               tipo: TipoColonna.scelta, larghezza: 220, scelte: [for (final e in etichetteFamiglie.entries) (e.key, e.value)]),
-          const ColonnaTabella('attivo', 'Valido', tipo: TipoColonna.booleano, larghezza: 80),
+          ColonnaTabella('attivo', 'Valido', tipo: TipoColonna.booleano, larghezza: 80, modificabile: m),
+          ColonnaTabella('note', 'Note', tipo: TipoColonna.testoLungo, larghezza: 320, modificabile: m),
         ],
-      'classificazioni' => const [
-          ColonnaTabella('sigla', 'Sigla', larghezza: 90),
-          ColonnaTabella('denominazione', 'Denominazione', larghezza: 260),
-          ColonnaTabella('criterio', 'Criterio', tipo: TipoColonna.testoLungo, larghezza: 420),
-          ColonnaTabella('ordine', 'Ordine', tipo: TipoColonna.intero, larghezza: 80),
-          ColonnaTabella('attivo', 'Valida', tipo: TipoColonna.booleano, larghezza: 80),
+      'classificazioni' => [
+          ColonnaTabella('sigla', 'Sigla', larghezza: 90, modificabile: m),
+          ColonnaTabella('denominazione', 'Denominazione', larghezza: 260, modificabile: m),
+          ColonnaTabella('criterio', 'Criterio', tipo: TipoColonna.testoLungo, larghezza: 420, modificabile: m),
+          ColonnaTabella('ordine', 'Ordine', tipo: TipoColonna.intero, larghezza: 80, modificabile: m),
+          ColonnaTabella('attivo', 'Valida', tipo: TipoColonna.booleano, larghezza: 80, modificabile: m),
+          ColonnaTabella('note', 'Note', tipo: TipoColonna.testoLungo, larghezza: 300, modificabile: m),
+          // id tecnico dell'elemento in Bitrix24: visibile, non si scrive
+          const ColonnaTabella('bitrix_id', 'ID Bitrix24', tipo: TipoColonna.intero, larghezza: 100),
         ],
       'categorie' => const [
           ColonnaTabella('codice', 'Lettera', larghezza: 90),
           ColonnaTabella('nome', 'Categoria', larghezza: 320),
         ],
-      // tabella tipi_ruolo dell'archivio + tipi usati nei ruoli di Bitrix24 + elenco di riferimento
-      _ => const [
-          ColonnaTabella('codice', 'Codice', larghezza: 90),
-          ColonnaTabella('nome', 'Tipo di ruolo', larghezza: 340),
-          ColonnaTabella('nomi_bitrix', 'Nomi in Bitrix24', larghezza: 280),
-          ColonnaTabella('ruoli', 'Ruoli', tipo: TipoColonna.intero, larghezza: 80),
-          ColonnaTabella('stato', 'Dove', larghezza: 260),
-          ColonnaTabella('fonte', 'Fonte', larghezza: 380),
+      // tabella tipi_ruolo dell'archivio + tipi usati nei ruoli + elenco di riferimento: si modificano
+      // le voci della tabella (le altre si aggiungono con «Nuova voce» o «Importa»)
+      _ => [
+          ColonnaTabella('codice', 'Codice', larghezza: 90, modificabile: m),
+          ColonnaTabella('nome', 'Tipo di ruolo', larghezza: 340, modificabile: m),
+          ColonnaTabella('nomi_bitrix', 'Nomi in Bitrix24', larghezza: 280, modificabile: m),
+          const ColonnaTabella('ruoli', 'Ruoli', tipo: TipoColonna.intero, larghezza: 80),
+          const ColonnaTabella('stato', 'Dove', larghezza: 260),
+          ColonnaTabella('fonte', 'Fonte', larghezza: 380, modificabile: m),
         ],
     };
   }
 
+  /// Campi del dialogo «Nuova voce» di ogni tabella.
+  List<CampoNuovo> get _campiNuovi => switch (widget.tabella) {
+        'codici' => [
+            campoNuovo('ccnn', 'Codice', obbligatorio: true, aiuto: 'es. D36C'),
+            campoNuovo('denominazione', 'Denominazione'),
+            campoNuovo('vigenza_inizio', 'Vigente dal', aiuto: 'gg/mm/aaaa'),
+            campoNuovo('riferimento_normativo', 'Riferimento normativo'),
+          ],
+        'tipi' => [
+            campoNuovo('sigla', 'Sigla', obbligatorio: true, aiuto: 'maiuscole e cifre, al massimo 10 (AQ, CA, GS, BG sono riservate)'),
+            campoNuovo('denominazione', 'Denominazione', obbligatorio: true),
+          ],
+        'classificazioni' => [
+            campoNuovo('sigla', 'Sigla', obbligatorio: true, aiuto: 'maiuscole e cifre, al massimo 10'),
+            campoNuovo('denominazione', 'Denominazione', obbligatorio: true),
+            campoNuovo('criterio', 'Criterio'),
+            campoNuovo('ordine', 'Ordine'),
+          ],
+        _ => [
+            campoNuovo('nome', 'Tipo di ruolo', obbligatorio: true),
+            campoNuovo('codice', 'Codice', aiuto: 'vuoto: le iniziali del nome'),
+            campoNuovo('nomi_bitrix', 'Nomi in Bitrix24', aiuto: 'separati da virgole'),
+          ],
+      };
+
   Future<void> _nuova() async {
-    final primo = TextEditingController(), secondo = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => LiberaAllaFine(
-        [primo, secondo],
-        child: Builder(
-          builder: (c) => AlertDialog(
-            title: Text('Nuova voce: ${widget.titolo.toLowerCase()}'),
-            content: SizedBox(
-              width: 440,
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                TextField(
-                  controller: primo,
-                  autofocus: true,
-                  decoration: const InputDecoration(labelText: 'Codice * (es. D36C)'),
-                ),
-                TextField(
-                  controller: secondo,
-                  decoration: const InputDecoration(labelText: 'Denominazione *'),
-                ),
-              ]),
-            ),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-              FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Crea')),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (ok != true) return;
-    final a = primo.text.trim(), b = secondo.text.trim();
-    final dati = {'ccnn': a, 'denominazione': b};
+    final dati = await chiediNuovaRiga(context, 'Nuova voce: ${widget.titolo.toLowerCase()}', _campiNuovi);
+    if (dati == null) return;
     try {
       await _api.nuovaVoce(widget.tabella, dati);
       _ricarica();
@@ -164,11 +233,25 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
     }
   }
 
-  Future<void> _elimina(Map<String, dynamic> voce) async {
-    final nome = voce['nome'] ?? voce['ccnn'];
-    if (!await conferma(context, 'Eliminare la voce?', '«$nome» sarà eliminata. Un codice già assegnato a dei contratti non si elimina.')) {
-      return;
+  /// Le voci dei tipi di ruolo che non sono nella tabella (dai ruoli o dall'elenco di riferimento) non
+  /// si modificano: prima si aggiungono.
+  Future<Map<String, dynamic>?> _salva(Map<String, dynamic> riga, String campo, Object? valore) async {
+    if (_tipiRuolo && riga['in_archivio'] != true) {
+      throw Exception('Voce non ancora nella tabella: aggiungila con «Nuova voce» o «Importa i tipi di ruolo…»');
     }
+    final nuova = await _api.modificaVoce(widget.tabella, riga['id'] as Object, {campo: valore});
+    return nuova;
+  }
+
+  Future<void> _elimina(Map<String, dynamic> voce) async {
+    final nome = voce['denominazione'] ?? voce['nome'] ?? voce['ccnn'];
+    final (titolo, testo) = switch (widget.tabella) {
+      'tipi' || 'classificazioni' => ('Chiudere la voce?',
+          '«$nome» non sarà più proposta nei menu; resta sui contratti che la usano (si riapre con «Valido»).'),
+      'codici' => ('Eliminare il codice?', '«$nome» sarà eliminato. Un codice assegnato a dei contratti non si elimina.'),
+      _ => ('Eliminare il tipo di ruolo?', '«$nome» sarà eliminato (o chiuso). Un tipo usato nei ruoli non si elimina.'),
+    };
+    if (!await conferma(context, titolo, testo)) return;
     try {
       await _api.eliminaVoce(widget.tabella, voce['id'] as Object);
       _ricarica();
@@ -189,9 +272,7 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
           righe: snap.data ?? const [],
           titoloScheda: (r) => _codici ? '${r['ccnn']} – ${r['denominazione']}' : '${r['denominazione'] ?? r['nome']}',
           onSelezione: (r) => setState(() => _selezionata = r),
-          onSalvaCampo: _solaLettura
-              ? null
-              : (riga, campo, valore) => _api.modificaVoce(widget.tabella, riga['id'] as Object, {campo: valore}),
+          onSalvaCampo: _solaLettura ? null : _salva,
           // la descrizione nella riga in alto, ridotta: tutta al passaggio del mouse e nella guida
           filtri: [
             if (widget.descrizione != null)
@@ -209,11 +290,15 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
               ),
           ],
           azioni: [
-            if (!_codici)
-              const Text.rich(TextSpan(children: [
-                WidgetSpan(child: Icon(Icons.lock_outline, size: 16)),
-                TextSpan(text: ' Vocabolario in archivio: sola lettura'),
-              ])),
+            if (_fissa)
+              const Tooltip(
+                message: 'Le categorie sono la lettera del codice AAXNN: le fissano il vincolo e i trigger del database',
+                waitDuration: ritardoSuggerimento,
+                child: Text.rich(TextSpan(children: [
+                  WidgetSpan(child: Icon(Icons.lock_outline, size: 16)),
+                  TextSpan(text: ' Valori fissi del database'),
+                ])),
+              ),
             if (_tipiRuolo && _amministratore && !widget.solaLettura)
               Tooltip(
                 message: 'Aggiunge alla tabella dell\'archivio i tipi di ruolo che mancano (usati nei ruoli o '
@@ -225,9 +310,8 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
                   label: const Text('Importa i tipi di ruolo…'),
                 ),
               ),
-            // AURA: i vocabolari in archivio non si modificano mai; con «Mostra» (sola consultazione)
-            // i pulsanti restano visibili ma disattivati
-            if (_codici) ...[
+            // con «Mostra» (sola consultazione) i pulsanti restano visibili ma disattivati
+            if (!_fissa) ...[
               AzioneModifica(
                 consultazione: _solaLettura,
                 child: FilledButton.tonalIcon(onPressed: _nuova, icon: const Icon(Icons.add), label: const Text('Nuova voce')),
@@ -235,8 +319,12 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
               AzioneModifica(
                 consultazione: _solaLettura,
                 child: IconButton(
-                  tooltip: 'Elimina la voce selezionata',
-                  onPressed: _selezionata == null ? null : () => _elimina(_selezionata!),
+                  tooltip: widget.tabella == 'tipi' || widget.tabella == 'classificazioni'
+                      ? 'Chiude la voce selezionata (non si cancella)'
+                      : 'Elimina la voce selezionata',
+                  onPressed: _selezionata == null || (_tipiRuolo && _selezionata!['in_archivio'] != true)
+                      ? null
+                      : () => _elimina(_selezionata!),
                   icon: IconaElimina(attiva: _selezionata != null),
                 ),
               ),

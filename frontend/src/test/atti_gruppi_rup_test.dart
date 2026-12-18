@@ -53,6 +53,13 @@ void main() {
       expect(gruppoDellaFase(fase('xx', 'Strana')), isNull);
     });
 
+    test('gestione della fase (chi elimina gli atti)', () {
+      expect(testoGestione({...fase('23', 'Aggiudicazione'), 'gestione': 'Amministrativi'}), contains('Amministrativi'));
+      expect(testoGestione({...fase('48', 'Esecuzione'), 'gestione': 'RUP'}), contains('RUP del contratto'));
+      expect(testoGestione({...fase('41', 'Modifiche'), 'gestione': 'Mista'}), contains('sia gli Amministrativi sia il RUP'));
+      expect(testoGestione(fase('41', 'Modifiche')), isNull); // API precedente
+    });
+
     test('fasi divise per gruppo, senza gruppi vuoti', () {
       final divise = fasiPerGruppo([
         fase('01', 'Istruttoria'),

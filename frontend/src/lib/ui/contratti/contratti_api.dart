@@ -3,7 +3,8 @@ import 'dart:typed_data';
 import '../../api/api_client.dart';
 
 /// Chiamate all'API dell'area contratti (`/api/v1/contratti`, api/src/routers/contratti.py): i
-/// contratti, gli operatori e i vocabolari sono le tabelle reali di NocoBase (id interi).
+/// contratti, gli operatori e i vocabolari sono le tabelle dell'archivio (id interi), tutte modificabili
+/// in AURA dal 18/12/2026.
 class ContrattiApi {
   ContrattiApi(this.api);
 
@@ -142,11 +143,20 @@ class ContrattiApi {
   Future<List<Map<String, dynamic>>> applicativi(Object id) async =>
       _lista(await api.get('$base/contratti/$id/applicativi'), 'contratti');
 
-  /// Interventi di Bitrix24 collegati al contratto (sola lettura).
+  /// Interventi collegati al contratto (dal 18/12/2026 si scrivono in AURA).
   Future<List<Map<String, dynamic>>> interventi(Object id) async =>
       _lista(await api.get('$base/contratti/$id/interventi'), 'interventi');
 
-  /// Storico delle modifiche (trigger di NocoBase).
+  Future<Map<String, dynamic>> nuovoIntervento(Object contrattoId, Map<String, dynamic> dati) async =>
+      await api.post('$base/contratti/$contrattoId/interventi', dati) as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> modificaIntervento(Object id, Map<String, dynamic> dati) async =>
+      await api.put('$base/interventi/$id', dati) as Map<String, dynamic>;
+
+  /// Chiude l'intervento (valido_al): non si cancella.
+  Future<void> eliminaIntervento(Object id) => api.delete('$base/interventi/$id');
+
+  /// Storico delle modifiche (trigger del database).
   Future<List<Map<String, dynamic>>> storico(Object id) async => _lista(await api.get('$base/contratti/$id/storico'), 'storico');
 
   // --- Cronologia (calcolata al volo) ---
@@ -174,9 +184,20 @@ class ContrattiApi {
 
   Future<void> eliminaOrdine(String id) => api.delete('$base/ordini/$id');
 
-  // --- Ruoli (specchio di Bitrix24, sola lettura) ---
+  // --- Ruoli (dal 18/12/2026 modificabili in AURA) ---
 
   /// {ruoli (chi serve il contratto, dalla v8), ruoli_mappati (servizi professionali), v8, avviso}
   Future<Map<String, dynamic>> ruoli(Object contrattoId) async =>
       await api.get('$base/contratti/$contrattoId/ruoli') as Map<String, dynamic>;
+
+  /// Nuovo ruolo che serve il contratto; con [mappato] il ruolo coperto dal professionista di questo
+  /// servizio professionale (indicare il `contratto_servito_id`).
+  Future<Map<String, dynamic>> nuovoRuolo(Object contrattoId, Map<String, dynamic> dati, {bool mappato = false}) async =>
+      await api.post('$base/contratti/$contrattoId/ruoli${mappato ? '?mappato=1' : ''}', dati) as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> modificaRuolo(Object id, Map<String, dynamic> dati) async =>
+      await api.put('$base/ruoli/$id', dati) as Map<String, dynamic>;
+
+  /// Chiude il ruolo (valido_al): non si cancella.
+  Future<void> eliminaRuolo(Object id) => api.delete('$base/ruoli/$id');
 }

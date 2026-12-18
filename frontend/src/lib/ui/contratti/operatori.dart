@@ -9,8 +9,8 @@ import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
 import 'contratti_api.dart';
 
-/// Colonne della tabella operatori di NocoBase (tutte; gli id di Bitrix24 li scrivono le copie
-/// notturne: sola lettura).
+/// Colonne della tabella operatori (tutte; gli id di Bitrix24 sono tecnici, come bitrix_id: si vedono,
+/// non si scrivono a mano).
 List<ColonnaTabella> colonneOperatori({bool modificabili = true}) {
   final m = modificabili;
   return [

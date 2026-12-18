@@ -1,10 +1,11 @@
 """Area contratti via HTTP sulle tabelle REALI di NocoBase (campione su SQLite,
-common/nocobase/prova.py): vocabolari (sola lettura) e codici degli appalti (AURA), operatori
+common/nocobase/prova.py): tabelle di riferimento modificabili (18/12/2026), operatori
 (ricerca, autocompletamento, importazione ed esportazione CSV, chiusura invece della
 cancellazione), contratti con i filtri e le famiglie (Affidamenti, Accordi quadro, Contratti
-applicativi, Servizi professionali), codice AAXNN assegnato dal trigger, campi fissi e fase decisa
-da Bitrix24, RUP dalla tabella rup, storico, CCNN alla nascita, applicativi, ordini di lavoro,
-interventi e ruoli (specchi di Bitrix24, v7 e v8), dati per Crea atto; ente di NocoBase.
+applicativi, Servizi professionali, Gare, Global), codice assegnato dal trigger (anche GSNN e AAGNN),
+campi fissi, fase e classificazione modificabili in AURA, RUP dalla tabella rup, storico, CCNN alla
+nascita, applicativi, ordini di lavoro, interventi e ruoli scritti anche da AURA (v7 e v8), dati per
+Crea atto; ente di NocoBase.
     cd api/tests && python test_contratti_api.py
 """
 
@@ -111,6 +112,15 @@ class _Base(unittest.TestCase):
 
         return asyncio.run(leggi())
 
+    def _sql_scrivi(self, sql: str):
+        async def scrivi():
+            motore = create_async_engine(self.url)
+            async with motore.begin() as c:
+                await c.execute(text(sql))
+            await motore.dispose()
+
+        asyncio.run(scrivi())
+
     def _codici(self, c, **filtri):
         return sorted(x["codice"] for x in self._get(c, "/contratti", **filtri)["contratti"])
 
@@ -135,13 +145,11 @@ class ContrattiApi(_Base):
         self.assertEqual({x["email"] for x in r["rup"]}, {"paolo.bianco@auslromagna.it", "luca.soprani@auslromagna.it"})
         self.assertEqual(r["etichette_famiglie"]["servizio_professionale"], "Servizi professionali")
         self.assertEqual([x["ccnn"] for x in r["codici"]], ["D50", "D36", "D36C"])
-        self.assertTrue(self._get(c, "/tabelle/tipi")["sola_lettura"])
-        self._invia(c, "post", "/tabelle/tipi", {"nome": "X"}, stato=409)  # vocabolario di NocoBase
-        # codici degli appalti: tabella unica di NocoBase (29/11/2026), sola lettura in AURA
-        self.assertTrue(self._get(c, "/tabelle/codici")["sola_lettura"])
-        self._invia(c, "post", "/tabelle/codici", {"ccnn": "D99", "denominazione": "Prova"}, stato=409)
-        self._invia(c, "put", "/tabelle/codici/5", {"note": "da verificare"}, stato=409)
-        self._invia(c, "delete", "/tabelle/codici/5", stato=409)
+        # 18/12/2026: tabelle modificabili in AURA (TabelleModificabili); le categorie restano fisse
+        self.assertFalse(self._get(c, "/tabelle/tipi")["sola_lettura"])
+        self.assertTrue(self._get(c, "/tabelle/categorie")["sola_lettura"])
+        self._invia(c, "post", "/tabelle/categorie", {"codice": "Z"}, stato=409)
+        self._invia(c, "post", "/tabelle/inesistente", {"codice": "Z"}, stato=404)
 
     def test_2_operatori(self):
         c = self._client()
@@ -215,7 +223,7 @@ class ContrattiApi(_Base):
         self.assertEqual((n["codice"], n["progressivo"], n["origine"], n["creato_da"]), ("26L20", 20, "aura", "tecnico"))
         self.assertEqual((n["ccnn"], n["rup_email"], n["stato"]), ("D36C", "paolo.bianco@auslromagna.it", "pianificazione"))
         self._invia(c, "post", "/contratti", {"anno": 2026, "categoria": "L", "oggetto_breve": "X", "titolo": "X",
-                                              "stato": "esecuzione"}, stato=422)  # fmt: skip
+                                              "stato": "boh"}, stato=422)  # fase fuori dal vincolo  # fmt: skip
         self._invia(c, "post", "/contratti", {"anno": 2026, "categoria": "L", "oggetto_breve": "X", "titolo": "X",
                                               "codice": "26L99"}, stato=422)  # fmt: skip
         self._invia(c, "post", "/contratti", {"anno": 2026, "categoria": "U", "oggetto_breve": "X", "titolo": "X"}, stato=422)
@@ -229,8 +237,9 @@ class ContrattiApi(_Base):
         storico = self._get(c, f"/contratti/{n['id']}/storico")["storico"]
         self.assertEqual((storico[0]["campo"], storico[0]["utente"]), ("titolo", "tecnico"))
         self._invia(c, "put", f"/contratti/{n['id']}", {"anno": 2025}, stato=422)
-        self._invia(c, "put", f"/contratti/{n['id']}", {"stato": "esecuzione"}, stato=422)
-        self._invia(c, "put", f"/contratti/{n['id']}", {"classificazione_id": 1}, stato=422)
+        # fase e classificazione: dal 18/12/2026 si decidono in AURA
+        self.assertEqual(self._invia(c, "put", f"/contratti/{n['id']}", {"stato": "esecuzione"})["stato"], "esecuzione")
+        self._invia(c, "put", f"/contratti/{n['id']}", {"classificazione_id": 999}, stato=422)
         self._invia(c, "delete", "/contratti/2", stato=409)  # accordo quadro con applicativi
         self._invia(c, "delete", f"/contratti/{n['id']}", stato=204)
         self.assertNotIn("26L20", self._codici(c))
@@ -333,6 +342,24 @@ class TipiRuolo(_Base):
         self.assertEqual(self._invia(c, "post", "/tabelle/tipi-ruolo/importa", {})["voci"], [])
         self.assertEqual(self._sql("SELECT azione FROM audit_log WHERE entita = 'contratti.tipi_ruolo'")[0][0], "IMPORTA")
 
+    def test_modifica(self):
+        """Tipi di ruolo modificabili dalla scheda (18/12/2026): nuova voce, nome, codice, nomi in Bitrix24;
+        «Elimina» cancella solo una voce che nessun ruolo usa (la tabella non ha valido_al)."""
+        c = self._client()  # tecnico con «Usa»
+        n = self._invia(c, "post", "/tabelle/tipi-ruolo", {"nome": "supporto al rup", "nomi_bitrix": "Supporto RUP; SRUP"}, stato=201)
+        self.assertEqual((n["nome"], n["codice"], n["nomi_bitrix"], n["dove"]), ("Supporto al rup", "SR", "Supporto RUP, SRUP", "archivio"))
+        self._invia(c, "post", "/tabelle/tipi-ruolo", {"nome": "Supporto al RUP"}, stato=409)  # doppione
+        self._invia(c, "post", "/tabelle/tipi-ruolo", {"codice": "X"}, stato=422)  # nome obbligatorio
+        m = self._invia(c, "put", f"/tabelle/tipi-ruolo/{n['id']}", {"nome": "Supporto al RUP", "codice": "srup"})
+        self.assertEqual((m["nome"], m["codice"]), ("Supporto al RUP", "SRUP"))
+        self._invia(c, "put", f"/tabelle/tipi-ruolo/{n['id']}", {"codice": "CSE"}, stato=409)  # già usato
+        self._invia(c, "put", "/tabelle/tipi-ruolo/-3", {"nome": "X"}, stato=404)  # voce non in tabella
+        self._invia(c, "put", f"/tabelle/tipi-ruolo/{n['id']}", {"ruoli": 3}, stato=422)
+        self._invia(c, "delete", "/tabelle/tipi-ruolo/1", stato=409)  # CSE usato da un ruolo
+        self._invia(c, "delete", f"/tabelle/tipi-ruolo/{n['id']}", stato=204)
+        self.assertEqual(self._sql(f"SELECT COUNT(*) FROM tipi_ruolo WHERE id = {n['id']}")[0][0], 0)
+        self.assertEqual(self._sql("SELECT updated_at IS NOT NULL FROM tipi_ruolo WHERE id = 1")[0][0], 1)
+
 
 class ContrattiV7(_Base):
     """Produzione prima della migrazione 08: niente contratto servito nei ruoli né classificazione."""
@@ -401,14 +428,147 @@ class FamiglieContratti(_Base):
         self._invia(c, "post", f"/contratti/{glob['id']}/ordini", {"progetto": "Canone"}, stato=201)
         self._get(c, "/contratti", atteso=422, macro="diretti")
 
-    def _sql_scrivi(self, sql: str):
-        async def scrivi():
-            motore = create_async_engine(self.url)
-            async with motore.begin() as c:
-                await c.execute(text(sql))
-            await motore.dispose()
 
-        asyncio.run(scrivi())
+
+class TabelleModificabili(_Base):
+    """18/12/2026: «nocobase va lasciato fuori, quindi le tabelle devono essere tutte modificabili in
+    AURA» e «aura deve essere autonoma anche da bitrix24»: vocabolari, fase e classificazione dei
+    contratti, interventi e ruoli si scrivono con «Usa» sulla scheda; con «Mostra» no."""
+
+    def test_tipi_di_contratto(self):
+        c = self._client()
+        t = self._invia(c, "post", "/tabelle/tipi", {"sigla": "pn", "denominazione": "Procedura negoziata"}, stato=201)
+        self.assertEqual((t["sigla"], t["macro"], t["attivo"]), ("PN", "affidamento", True))
+        self._invia(c, "post", "/tabelle/tipi", {"sigla": "PN", "denominazione": "Doppione"}, stato=409)
+        self._invia(c, "post", "/tabelle/tipi", {"sigla": "P N", "denominazione": "Spazio"}, stato=422)
+        self._invia(c, "post", "/tabelle/tipi", {"sigla": "XY"}, stato=422)  # denominazione obbligatoria
+        m = self._invia(c, "put", f"/tabelle/tipi/{t['id']}", {"denominazione": "Negoziata", "sigla": "NEG"})
+        self.assertEqual((m["sigla"], m["denominazione"]), ("NEG", "Negoziata"))
+        self._invia(c, "put", f"/tabelle/tipi/{t['id']}", {"sigla": "GS"}, stato=409)  # riservata
+        self._invia(c, "put", "/tabelle/tipi/3", {"sigla": "ADX"}, stato=409)  # AD usato da contratti
+        self._invia(c, "put", "/tabelle/tipi/1", {"sigla": "AQX"}, stato=409)  # di sistema
+        self._invia(c, "delete", "/tabelle/tipi/4", stato=409)  # BG serve ai trigger
+        self._invia(c, "put", "/tabelle/tipi/3", {"note": "Art. 50 D.Lgs. 36/2023"})
+        self._invia(c, "delete", f"/tabelle/tipi/{t['id']}", stato=204)
+        chiuso = next(x for x in self._get(c, "/tabelle/tipi")["voci"] if x["id"] == t["id"])
+        self.assertFalse(chiuso["attivo"])  # chiuso, non cancellato
+        self.assertNotIn("NEG", [x["sigla"] for x in self._get(c, "/riferimenti")["tipi"]])
+        self.assertEqual(self._sql(f"SELECT origine, creato_da, modificato_da FROM tipi_contratto WHERE id = {t['id']}")[0],
+                         ("aura", "tecnico", "tecnico"))
+        self._invia(c, "put", f"/tabelle/tipi/{t['id']}", {"attivo": True})
+        self._invia(c, "put", "/tabelle/tipi/3", {"macro": "gara"})  # colonna calcolata: ignorata
+        self._invia(c, "put", "/tabelle/tipi/3", {"uuid": "x"}, stato=422)
+
+    def test_classificazioni_e_codici(self):
+        c = self._client()
+        n = self._invia(c, "post", "/tabelle/classificazioni", {"sigla": "ENE", "denominazione": "Energia", "ordine": 70}, stato=201)
+        self.assertEqual((n["sigla"], n["ordine"], n["bitrix_id"]), ("ENE", 70, None))
+        self._invia(c, "put", "/tabelle/classificazioni/2", {"sigla": "MS"}, stato=409)  # usata dal contratto 1
+        self._invia(c, "put", f"/tabelle/classificazioni/{n['id']}", {"ordine": "x"}, stato=422)
+        self.assertEqual(self._invia(c, "put", f"/tabelle/classificazioni/{n['id']}", {"criterio": "Impianti"})["criterio"], "Impianti")
+        self._invia(c, "delete", f"/tabelle/classificazioni/{n['id']}", stato=204)
+        # codici degli appalti: nessun valido_al, si cancellano solo se non usati
+        self.assertFalse(self._get(c, "/tabelle/codici")["sola_lettura"])
+        x = self._invia(c, "post", "/tabelle/codici", {"ccnn": "D99", "denominazione": "Prova",
+                                                       "vigenza_inizio": "01/01/2027"}, stato=201)  # fmt: skip
+        self.assertEqual((x["ccnn"], x["vigenza_inizio"]), ("D99", "2027-01-01"))
+        self._invia(c, "post", "/tabelle/codici", {"ccnn": "d99"}, stato=409)
+        self._invia(c, "put", f"/tabelle/codici/{x['id']}", {"vigenza_fine": "2026-01-01"}, stato=422)  # prima dell'inizio
+        self.assertEqual(self._invia(c, "put", f"/tabelle/codici/{x['id']}", {"note": "da verificare"})["note"], "da verificare")
+        self._invia(c, "delete", f"/tabelle/codici/{x['id']}", stato=204)
+        self.assertEqual(self._sql(f"SELECT COUNT(*) FROM codici_appalti WHERE id = {x['id']}")[0][0], 0)
+        self._invia(c, "put", "/contratti/1", {"codice_appalti_id": 5})
+        self._invia(c, "delete", "/tabelle/codici/5", stato=409)  # assegnato a un contratto
+
+    def test_fase_classificazione_interventi_ruoli(self):
+        c = self._client()
+        v = self._invia(c, "put", "/contratti/5", {"stato": "Esecuzione", "classificazione_id": 5})
+        self.assertEqual((v["stato"], v["classificazione"]), ("esecuzione", "Prevenzione incendi"))
+        self._invia(c, "put", "/contratti/5", {"classificazione_id": 99}, stato=422)
+        self._invia(c, "put", "/contratti/4", {"stato": "collaudo"}, stato=422)  # servizio professionale
+        self._invia(c, "put", "/contratti/4", {"stato": "consegna"})
+        self._invia(c, "put", "/contratti/5", {"progressivo": 3}, stato=422)  # resta del trigger
+        self.assertIn("stato", [x["campo"] for x in self._get(c, "/contratti/5/storico")["storico"]])
+        # interventi
+        i = self._invia(c, "post", "/contratti/1/interventi", {"titolo": "Verifica fumi", "categoria": "Servizi",
+                                                               "sede_id": 9, "importo": 1200}, stato=201)  # fmt: skip
+        self.assertEqual((i["categoria"], i["contratto_id"], i["bitrix_id"], i["origine"]), ("servizi", 1, None, "aura"))
+        self._invia(c, "post", "/contratti/1/interventi", {"titolo": "X", "categoria": "altro"}, stato=422)
+        self._invia(c, "post", "/contratti/1/interventi", {"titolo": "X", "categoria": "lavori", "sede_id": 999}, stato=422)
+        # fase: lo stesso elenco dei contratti (18/12, 12:35); vuota ammessa
+        self.assertEqual(self._invia(c, "put", f"/interventi/{i['id']}", {"stato": "Esecuzione"})["stato"], "esecuzione")
+        self._invia(c, "put", f"/interventi/{i['id']}", {"stato": "Chiuso"}, stato=422)
+        self.assertIsNone(self._invia(c, "put", f"/interventi/{i['id']}", {"stato": ""})["stato"])
+        self._invia(c, "put", f"/interventi/{i['id']}", {"bitrix_id": 5}, stato=422)  # tecnico
+        self._invia(c, "put", f"/interventi/{i['id']}", {"data_inizio": "2026-05-01", "data_fine": "2026-04-01"}, stato=422)
+        self.assertEqual(len(self._get(c, "/contratti/1/interventi")["interventi"]), 2)
+        self._invia(c, "delete", f"/interventi/{i['id']}", stato=204)
+        self.assertEqual(len(self._get(c, "/contratti/1/interventi")["interventi"]), 1)
+        # ruoli (v8): chi serve il contratto 1; il ruolo coperto dal professionista del 23I34
+        r = self._invia(c, "post", "/contratti/1/ruoli", {"titolo": "Collaudo caldaia", "tipo_ruolo": "Collaudatore",
+                                                          "collega": "Anna Neri"}, stato=201)  # fmt: skip
+        self.assertEqual((r["contratto_servito_id"], r["collega"], r["bitrix_id"]), (1, "Anna Neri", None))
+        m = self._invia(c, "post", "/contratti/4/ruoli?mappato=1", {"titolo": "DL bis", "tipo_ruolo": "Direttore dei lavori",
+                                                                    "contratto_servito_id": 5}, stato=201)  # fmt: skip
+        self.assertEqual((m["contratto_id"], m["contratto_servito_id"]), (4, 5))
+        self._invia(c, "post", "/contratti/1/ruoli", {"tipo_ruolo": "X"}, stato=422)  # titolo obbligatorio
+        self.assertEqual(self._invia(c, "put", f"/ruoli/{r['id']}", {"compenso": 900})["compenso"], 900)
+        self.assertEqual(self._invia(c, "put", f"/ruoli/{r['id']}", {"stato": "collaudo"})["stato"], "collaudo")
+        self._invia(c, "put", f"/ruoli/{r['id']}", {"stato": "In corso"}, stato=422)
+        self.assertIn(r["id"], [x["id"] for x in self._get(c, "/contratti/1/ruoli")["ruoli"]])
+        self._invia(c, "delete", f"/ruoli/{r['id']}", stato=204)
+        self.assertNotIn(r["id"], [x["id"] for x in self._get(c, "/contratti/1/ruoli")["ruoli"]])
+
+    def test_z_mostra(self):
+        """Con «Mostra» sulla scheda la tabella si legge ma non si scrive (permessi dei gruppi)."""
+        self._sql_scrivi("UPDATE gruppo_voci SET permesso = 'mostra' WHERE voce IN ('contratti.tipi', 'contratti.classificazioni')")
+        try:
+            c = self._client()
+            self._get(c, "/tabelle/tipi")
+            self._invia(c, "post", "/tabelle/tipi", {"sigla": "ZZ", "denominazione": "No"}, stato=403)
+            self._invia(c, "put", "/tabelle/classificazioni/1", {"criterio": "No"}, stato=403)
+            self._invia(c, "delete", "/tabelle/classificazioni/1", stato=403)
+            self._invia(c, "put", "/tabelle/codici/6", {"note": "sì"})  # Codici resta a «Usa»
+        finally:
+            self._sql_scrivi("UPDATE gruppo_voci SET permesso = 'usa' WHERE voce IN ('contratti.tipi', 'contratti.classificazioni')")
+
+
+class CodiciGlobalGare(_Base):
+    def test_codici_gs_e_gare(self):
+        """Migrazione 0109: codici GSNN (global service, numerati come gli AQ) e AAGNN (gare, per anno);
+        famiglie riconosciute anche dal solo codice; un GS già esistente (GS04) si registra con il codice."""
+        c = self._client()
+        self._sql_scrivi("INSERT INTO tipi_contratto (id, sigla, denominazione, origine, uuid, valido_dal, creato_il) "
+                         "VALUES (19, 'GS', 'Global service', 'aura', '00000000-0000-4000-8000-999999999919', '2026-01-01', "
+                         "'2026-01-01 00:00:00')")
+        base = {"categoria": "L", "oggetto_breve": "Prova", "titolo": "Prova"}
+        g1 = self._invia(c, "post", "/contratti", {**base, "anno": 2027, "tipo_contratto_id": 4}, stato=201)
+        g2 = self._invia(c, "post", "/contratti", {**base, "anno": 2027, "categoria": "S", "tipo_contratto_id": 4}, stato=201)
+        self.assertEqual((g1["codice"], g1["progressivo"], g1["categoria"]), ("27G01", None, "L"))
+        self.assertEqual((g2["codice"], g2["categoria"], g2["macro"]), ("27G02", "S", "gara"))
+        # i lavori del 2027 non perdono numeri per le gare
+        self.assertEqual(self._invia(c, "post", "/contratti", {**base, "anno": 2027, "tipo_contratto_id": 3}, stato=201)["codice"], "27L01")
+        # il GS04 che esiste già si scrive a mano; il successivo è GS05
+        gs4 = self._invia(c, "post", "/contratti", {**base, "anno": 2024, "categoria": "S", "codice": "GS04",
+                                                    "tipo_contratto_id": 19}, stato=201)  # fmt: skip
+        gs5 = self._invia(c, "post", "/contratti", {**base, "anno": 2027, "categoria": "S", "tipo_contratto_id": 19}, stato=201)
+        self.assertEqual((gs4["codice"], gs4["macro"], gs5["codice"]), ("GS04", "global", "GS05"))
+        # il codice a mano resta vietato per gli altri tipi
+        self._invia(c, "post", "/contratti", {**base, "anno": 2027, "codice": "27G09", "tipo_contratto_id": 4}, stato=422)
+        # famiglia dal solo codice (righe senza tipo, come potrebbero arrivare da altre fonti; il progressivo
+        # è indicato solo perché la simulazione SQLite dei trigger lo ricava dal codice)
+        self._sql_scrivi("INSERT INTO contratti (id, codice, anno, categoria, progressivo, sigla_operatore, oggetto_breve, titolo, "
+                         "stato, uuid, valido_dal, origine, creato_il) VALUES (90, 'GS02', 2023, 'F', 2, 'XX', 'x', 'x', "
+                         "'esecuzione', '00000000-0000-4000-8000-000000000090', '2023-01-01', 'import', '2023-01-01 00:00:00'), "
+                         "(91, '23G05', 2023, 'F', 5, 'XX', 'y', 'y', 'gara', '00000000-0000-4000-8000-000000000091', "
+                         "'2023-01-01', 'import', '2023-01-01 00:00:00')")
+        self.assertEqual(self._get(c, "/contratti/90")["macro"], "global")
+        self.assertEqual(self._get(c, "/contratti/91")["macro"], "gara")
+        self.assertIn("GS02", self._codici(c, macro="global"))
+        self.assertIn("23G05", self._codici(c, macro="gara"))
+        self.assertNotIn("GS02", self._codici(c, macro="diretto"))
+        self.assertNotIn("23G05", self._codici(c, macro="diretto"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,18 @@
 # AURA e il database NocoBase di datitec
 
+> **Aggiornamento del 18/12/2026 (decisioni dell'utente, vincolanti).** «nocobase va lasciato fuori, quindi le
+> tabelle devono essere tutte modificabili in AURA»; «aura deve essere autonoma anche da bitrix24»; le copie notturne
+> non hanno portato dati, quindi **il flusso si inverte** (solo AURA → Bitrix24, se servirà). Conseguenze:
+> - AURA è l'unica interfaccia e l'unica fonte autorevole delle tabelle (nel database `aura` dopo la fusione del
+>   29/11). La regola «le migrazioni di AURA non creano né alterano le tabelle di NocoBase» è **superata**: le
+>   migrazioni di AURA possono cambiare vincoli, trigger e righe di queste tabelle, in modo prudente e rieseguibile
+>   (prima: `0109_contratti_global_gare.sql`). Valgono ancora: nessuna cancellazione dove c'è `valido_al` (si chiude),
+>   `origine`, `creato_da`/`modificato_da`, audit.
+> - Nessun campo è più «deciso da Bitrix24» in sola lettura (fase e classificazione dei contratti, interventi, ruoli,
+>   vocabolari): resta tecnico solo `bitrix_id`. Tabelle e regole: `progettazione/aura_contratti.md`, «Tabelle
+>   modificabili, Global e Gare – 18/12/2026», con l'elenco «Da fare nelle copie notturne».
+> - Il resto di questo documento descrive la situazione dal 29/11 al 18/12 e vale dove non contraddice questo riquadro.
+
 **Decisione dell'utente (29/11/2026, vincolante).** AURA lavora **direttamente** sulle tabelle del
 database NocoBase già in produzione su datitec (MySQL 8.4, porta 3307, database `nocobase`), che è
 la fonte autorevole di sedi (366), catasto, padiglioni, contratti (140+), RUP, operatori,

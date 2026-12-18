@@ -93,6 +93,12 @@ def gruppo_fase(codice: str | None) -> str | None:
     return FC.gruppo(codice)
 
 
+def gestione_fase(codice: str | None) -> str | None:
+    """Chi gestisce ed elimina gli atti della fase dal suo codice ("41" -> "Mista"), colonna «Gestione»
+    del file delle fasi (common/fasi_contratti.gestione)."""
+    return FC.gestione(codice)
+
+
 def gruppi_fasi_out() -> list[dict]:
     return [{"codice": chiave, "nome": nome, "descrizione": descr, "da": da, "a": a}
             for da, a, chiave, nome, descr in GRUPPI_FASI]  # fmt: skip
@@ -116,7 +122,7 @@ async def fasi_ente(db: AsyncSession, ente_id: str, *, anche_inattive: bool = Fa
     if not tutte:
         for f in FASI_V06:
             db.add(Fase(ente_id=ente_id, codice=f.codice, nome=f.nome, nome_sottocartella=f.cartella,
-                        descrizione=f.descrizione, parole_chiave=f.parole, bitrix_lavori=f.bitrix_lavori,
+                        descrizione=f.descrizione, bitrix_lavori=f.bitrix_lavori,
                         bitrix_servizi=f.bitrix_servizi, ordine=f.ordine, attiva=True, provvisoria=False))  # fmt: skip
         await db.commit()
         return await fasi_ente(db, ente_id, anche_inattive=anche_inattive)
@@ -134,7 +140,7 @@ def fase_out(f: Fase) -> dict:
         "attiva": f.attiva,
         "provvisoria": f.provvisoria,
         "gruppo": gruppo_fase(f.codice),
-        "parole_chiave": f.parole_chiave,
+        "gestione": gestione_fase(f.codice),
         "bitrix_lavori": f.bitrix_lavori,
         "bitrix_servizi": f.bitrix_servizi,
     }
@@ -238,10 +244,10 @@ def cartella_derivata(codice: str | None, sigla: str | None, oggetto_breve: str 
     contratto applicativo dentro il suo AQ, <cartella dell'AQ>/AQNNCANN_OggettoBreve, senza sigla."""
     if not codice or len(codice) < 3 or not oggetto_breve:
         return None
-    from common.nocobase.modelli import SIGLA_AQ, SIGLA_CA, tipo_da_codice
+    from common.nocobase.modelli import SIGLA_AQ, SIGLA_CA, SIGLA_GS, tipo_da_codice
 
     tipo = tipo_da_codice(codice)
-    if tipo == SIGLA_AQ:
+    if tipo in (SIGLA_AQ, SIGLA_GS):  # global service GSNN nella radice come gli AQ (0109); gare AAGNN come AAXNN
         return f"{codice}_{oggetto_breve}"
     if tipo == SIGLA_CA:
         return f"{cartella_padre}/{codice}_{oggetto_breve}" if cartella_padre else None
@@ -640,24 +646,22 @@ async def ambito_atti(db: AsyncSession, dbn: AsyncSession | None, user) -> Ambit
     return AmbitoAtti(AMBITO_PROPRI, codice, rup=scelta)
 
 
-GRUPPO_FASI_AMMINISTRATIVE = "affidamento"  # gruppo Affidamento, fasi v06 00-29 (era «amministrazione» 00-20)
-
-
-def puo_eliminare(ambito: AmbitoAtti, *, autore: bool, del_rup: bool, gruppo: str | None) -> bool:
-    """Chi elimina un atto (decisione dell'utente del 30/11/2026):
+def puo_eliminare(ambito: AmbitoAtti, *, autore: bool, del_rup: bool, gestione: str | None) -> bool:
+    """Chi elimina un atto (decisione dell'utente del 30/11/2026, per fase dal 18/12/2026):
     - Admin: tutti gli atti;
-    - Amministrativi: solo gli atti delle fasi del gruppo Affidamento (00-29), di qualunque contratto;
-    - RUP: gli atti dei contratti di cui è RUP oggi (e i propri senza contratto), tranne quelli
-      del gruppo Affidamento (dal 18/12/2026 le fasi 00-29 v06; prima «Amministrazione» 00-20);
+    - Amministrativi: gli atti delle fasi con gestione «Amministrativi» (Affidamento 00-29, 44 Ordini,
+      45 Fatture) o «Mista» (41 Modifiche, 42 Opzioni, 43 Varianti), di qualunque contratto;
+    - RUP: gli atti dei contratti di cui è RUP oggi (e i propri senza contratto) nelle fasi con
+      gestione «RUP» o «Mista» e negli atti senza fase;
     - gli altri gruppi: i propri atti (come in atti-pa).
-    `gruppo` è il gruppo di primo livello della fase dell'atto (gruppo_fase), None se senza fase."""
-    amministrativa = gruppo == GRUPPO_FASI_AMMINISTRATIVE
+    `gestione` è la colonna «Gestione» della fase dell'atto (gestione_fase), None se senza fase.
+    Prima del 18/12/2026 la regola andava per gruppo: Amministrativi = gruppo Affidamento, RUP = il resto."""
     if ambito.admin:
         return True
     if ambito.modalita == AMBITO_TUTTI:
-        return amministrativa
+        return gestione in (FC.AMM, FC.MISTA)
     if ambito.modalita == AMBITO_RUP:
-        return (del_rup or autore) and not amministrativa
+        return (del_rup or autore) and gestione != FC.AMM
     return autore
 
 

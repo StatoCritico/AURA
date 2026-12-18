@@ -4,8 +4,8 @@ Chi vede quali bozze lo decide l'ambito di "I miei atti" (common/atti_aura.ambit
 Admin e Amministrativi tutte quelle dell'ente, un RUP quelle dei contratti di cui è RUP oggi (se
 il RUP cambia, le vede il nuovo e non più il vecchio) più le proprie senza contratto, gli altri
 solo le proprie (come in atti-pa); le aprono e le modificano allo stesso modo. Chi elimina:
-common/atti_aura.puo_eliminare (Admin tutto; Amministrativi le fasi del gruppo Affidamento,
-00-29; RUP i suoi tranne quelle; gli altri le proprie). La bozza conserva le risposte alle domande, i
+common/atti_aura.puo_eliminare, per fase secondo la colonna «Gestione» (Admin tutto; Amministrativi
+le fasi «Amministrativi» e «Mista»; RUP i suoi nelle fasi «RUP» e «Mista»; gli altri le proprie). La bozza conserva le risposte alle domande, i
 valori dei campi e le personalizzazioni (capoversi facoltativi tolti o aggiunti, testi
 riscritti); il testo dell'atto è composto dal modello a ogni salvataggio.
 """
@@ -241,7 +241,7 @@ async def elenco():
         fase = ctx["fasi"].get(b.fase_id) if b.fase_id else None
         v["eliminabile"] = aa.puo_eliminare(ambito, autore=b.owner_id == utente().id,
                                             del_rup=b.contratto_id in del_rup_ids,
-                                            gruppo=aa.gruppo_fase(fase.codice) if fase else None)
+                                            gestione=aa.gestione_fase(fase.codice) if fase else None)
         out.append(v)
     return out
 

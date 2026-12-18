@@ -79,6 +79,7 @@ class _FasiPageState extends State<FasiPage> {
           if ((f['descrizione'] as String?)?.isNotEmpty ?? false) f['descrizione'],
           if ((f['bitrix_lavori'] ?? f['bitrix_servizi']) != null)
             'Bitrix24: ${[if (f['bitrix_lavori'] != null) 'Lavori «${f['bitrix_lavori']}»', if (f['bitrix_servizi'] != null) 'Servizi «${f['bitrix_servizi']}»'].join(', ')}',
+          ?testoGestione(f),
           if (f['attiva'] != true) 'non attiva',
           if (f['provvisoria'] == true) 'provvisoria',
         ].join('\n')),
@@ -107,7 +108,8 @@ class _FasiPageState extends State<FasiPage> {
             Text(
               'Ogni contratto ha nell\'archivio una cartella con una sottocartella per fase: gli atti '
               'creati per un contratto si salvano nella sottocartella della fase scelta. I gruppi '
-              'servono solo a orientarsi: le cartelle restano quelle delle fasi.',
+              'servono solo a orientarsi: le cartelle restano quelle delle fasi. Chi elimina gli atti '
+              'lo dice la gestione di ogni fase (Amministrativi, RUP del contratto o mista).',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             if (provvisorie)

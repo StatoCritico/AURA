@@ -499,7 +499,7 @@ class Fase(Base):
     nome: Mapped[str] = mapped_column(String(150))
     nome_sottocartella: Mapped[str] = mapped_column(String(200))
     descrizione: Mapped[str | None] = mapped_column(Text)
-    parole_chiave: Mapped[str | None] = mapped_column(Text)  # 0108: per riconoscere le cartelle
+    parole_chiave: Mapped[str | None] = mapped_column(Text)  # 0108; non più usata dal 18/12/2026 (solo nomi v06)
     bitrix_lavori: Mapped[str | None] = mapped_column(String(60))  # 0108: fase Bitrix24 (Lavori)
     bitrix_servizi: Mapped[str | None] = mapped_column(String(60))  # 0108: fase Bitrix24 (Servizi)
     ordine: Mapped[int] = mapped_column(Integer, default=0)

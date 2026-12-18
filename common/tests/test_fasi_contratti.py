@@ -2,8 +2,11 @@
 - il file di lavoro progettazione/fasi/fasi_contratti_v06.xlsx, l'elenco FASI_V06 e la migrazione
   deploy/k8s/sql/0108_fasi_v06.sql coincidono (se si cambia il file senza una nuova migrazione, il test
   lo segnala); senza openpyxl il confronto con il file si salta;
-- corrispondenza v04 -> v06, gruppi (Affidamento 00-29, Progettazione 30-39, Esecuzione 40-60...),
-  riconoscimento delle cartelle con i nomi v04, v05, v06 e con le parole chiave;
+- la colonna «Gestione» del file coincide con FaseV06.gestione; regole di eliminazione per fase
+  (Amministrativi, RUP, Mista);
+- corrispondenza v04 -> v06 (solo per la migrazione 0108 degli atti), gruppi (Affidamento 00-29,
+  Progettazione 30-39, Esecuzione 40-60...), riconoscimento delle cartelle solo con i nomi v06 esatti;
+- le parole chiave (colonna H del file, valori in 0108 già consegnata) il codice non le usa più: il test le salta;
 - facoltativo: la migrazione su un MySQL vero, se AURA_TEST_MYSQL indica il comando del client
   (es. "mysql -h 127.0.0.1 -uroot -proot"): crea un database di prova, lo riempie con le fasi v04,
   esegue 0108 due volte e controlla atti, modelli e conteggi.
@@ -56,22 +59,39 @@ class FileExcel(unittest.TestCase):
         cls.intestazione = next(libro["Fasi_v06"].iter_rows(max_row=1, values_only=True))
 
     def test_colonne(self):
-        self.assertEqual(list(self.intestazione[:9]), [
+        self.assertEqual(list(self.intestazione[:10]), [
             "Codice", "Nome cartella", "Blocco", "Contenuto", "Codice v04", "Fase Bitrix (Lavori)",
-            "Fase Bitrix (Servizi)", "Parole chiave riconosciute nei nomi attuali", "Codice v05"])  # fmt: skip
+            "Fase Bitrix (Servizi)", "Parole chiave riconosciute nei nomi attuali", "Codice v05", "Gestione"])  # fmt: skip
 
     def test_fasi_come_nel_file(self):
         dal_file = []
-        for codice, cartella, blocco, contenuto, v04, lavori, servizi, parole, v05, *_ in self.righe:
+        # la colonna H (parole chiave) resta nel file come promemoria ma AURA non la usa (18/12/2026): non si confronta
+        for codice, cartella, blocco, contenuto, v04, lavori, servizi, _parole, v05, gestione, *_ in self.righe:
             if not str(codice).isdigit() or cartella == "(libero)":
                 continue  # note in fondo, _Lavoro (LV) e codici liberi: non sono fasi
             codice = str(codice).zfill(2)
-            dal_file.append(F.FaseV06(codice, cartella, contenuto, parole, lavori, servizi,
-                                      None if v04 in (None, "—") else v04, None if v05 in (None, "—") else v05))
+            dal_file.append(F.FaseV06(codice, cartella, contenuto, lavori, servizi,
+                                      None if v04 in (None, "—") else v04, None if v05 in (None, "—") else v05,
+                                      gestione))
             # il blocco del file è il gruppo del codice
             self.assertEqual(blocco.split()[0].lower(), F.gruppo(codice), codice)
             self.assertTrue(cartella.startswith(codice + "_"), cartella)
         self.assertEqual(dal_file, F.FASI_V06)
+
+    def test_gestione_nel_file(self):
+        """Colonna Gestione: un valore ammesso per ogni fase, vuota per codici liberi e _Lavoro, con
+        la convalida a elenco (Amministrativi, RUP, Mista)."""
+        for r in self.righe:
+            if not str(r[0]).isdigit() and r[0] != "LV":
+                continue
+            if r[1] == "(libero)" or r[0] == "LV":
+                self.assertIsNone(r[9], r[0])
+            else:
+                self.assertIn(r[9], F.GESTIONI, r[0])
+        libro = openpyxl.load_workbook(FILE)  # le convalide non ci sono in sola lettura
+        convalide = [v for v in libro["Fasi_v06"].data_validations.dataValidation if "J2" in str(v.sqref)]
+        self.assertEqual(len(convalide), 1)
+        self.assertEqual(convalide[0].formula1, '"Amministrativi,RUP,Mista"')
 
     def test_codici_liberi_e_lavoro(self):
         liberi = {str(r[0]).zfill(2) for r in self.righe if r[1] == "(libero)"}
@@ -127,58 +147,73 @@ class Gruppi(unittest.TestCase):
             (0, 29, "affidamento"), (30, 39, "progettazione"), (40, 60, "esecuzione"),
             (61, 90, "altre"), (91, 98, "chiusura"), (99, 99, "archivio")])  # fmt: skip
 
+
+
+class Gestione(unittest.TestCase):
+    """Chi elimina gli atti, per fase (colonna «Gestione», 18/12/2026)."""
+
+    def test_valori(self):
+        attese = {c: F.AMM for c in (f.codice for f in F.FASI_V06) if int(c) <= 29}
+        attese.update({"41": F.MISTA, "42": F.MISTA, "43": F.MISTA, "44": F.AMM, "45": F.AMM})
+        for f in F.FASI_V06:
+            self.assertEqual(f.gestione, attese.get(f.codice, F.RUP), f.codice)
+        conteggi = {g: sum(f.gestione == g for f in F.FASI_V06) for g in F.GESTIONI}
+        self.assertEqual(conteggi, {F.AMM: 23, F.RUP: 26, F.MISTA: 3})
+
+    def test_codici_senza_fase(self):
+        self.assertEqual(F.gestione("41"), F.MISTA)
+        self.assertEqual(F.gestione("27"), F.AMM)  # libero nell'Affidamento: come il gruppo
+        self.assertEqual(F.gestione("70"), F.RUP)  # fase aggiunta dall'amministratore
+        self.assertEqual(F.gestione("60"), F.RUP)
+        self.assertIsNone(F.gestione("N5"))  # fase spostata dalla 0108 su un codice provvisorio
+        self.assertIsNone(F.gestione(None))
+        self.assertEqual(aa.gestione_fase("44"), F.AMM)
+
     def test_regole_di_eliminazione(self):
+        admin = aa.AmbitoAtti(aa.AMBITO_TUTTI, "ADMIN", admin=True)
         amm = aa.AmbitoAtti(aa.AMBITO_TUTTI, "AMMINISTRATIVI")
         rup = aa.AmbitoAtti(aa.AMBITO_RUP, "RUP", rup_email="r@x.it")
-        for codice, affidamento in (("00", True), ("23", True), ("29", True), ("31", False), ("33", False),
-                                    ("40", False), ("48", False), ("91", False), ("99", False)):  # fmt: skip
-            g = aa.gruppo_fase(codice)
-            self.assertEqual(aa.puo_eliminare(amm, autore=False, del_rup=False, gruppo=g), affidamento, codice)
-            self.assertEqual(aa.puo_eliminare(rup, autore=False, del_rup=True, gruppo=g), not affidamento, codice)
+        altro = aa.AmbitoAtti(aa.AMBITO_PROPRI, "TECNICI")
+        # codice: (Amministrativi, RUP del contratto)
+        casi = {"00": (True, False), "23": (True, False), "29": (True, False), "31": (False, True),
+                "33": (False, True), "40": (False, True), "41": (True, True), "42": (True, True),
+                "43": (True, True), "44": (True, False), "45": (True, False), "48": (False, True),
+                "59": (False, True), "91": (False, True), "98": (False, True), "99": (False, True),
+                "70": (False, True), None: (False, True)}  # fmt: skip
+        for codice, (per_amm, per_rup) in casi.items():
+            g = aa.gestione_fase(codice)
+            self.assertTrue(aa.puo_eliminare(admin, autore=False, del_rup=False, gestione=g), codice)
+            self.assertEqual(aa.puo_eliminare(amm, autore=False, del_rup=False, gestione=g), per_amm, codice)
+            self.assertEqual(aa.puo_eliminare(rup, autore=False, del_rup=True, gestione=g), per_rup, codice)
+            # un RUP non elimina gli atti dei contratti di altri, nemmeno nelle fasi miste
+            self.assertFalse(aa.puo_eliminare(rup, autore=False, del_rup=False, gestione=g), codice)
+            self.assertFalse(aa.puo_eliminare(altro, autore=False, del_rup=False, gestione=g), codice)
+            self.assertTrue(aa.puo_eliminare(altro, autore=True, del_rup=False, gestione=g), codice)
 
 
 class Riconoscimento(unittest.TestCase):
-    def test_nomi_v04(self):
-        for v04, _v05, v06 in F.CORRISPONDENZA:
-            self.assertEqual(F.fase_da_cartella(v04), v06[:2], v04)
-        self.assertEqual(F.riconosci_cartella("09_Atto"), F.Riconoscimento("23", "v04"))
-        self.assertEqual(F.fase_da_cartella("10_AccessoAtti"), "26")
-        self.assertEqual(F.fase_da_cartella("45_contab"), "49")  # maiuscole indifferenti
+    """Dal 18/12/2026 solo i nomi v06 esatti (maiuscole indifferenti): niente v04/v05, Z_, parole chiave."""
 
-    def test_nomi_v05_e_v06(self):
+    def test_nomi_v06(self):
         for f in F.FASI_V06:
-            self.assertEqual(F.riconosci_cartella(f.cartella), F.Riconoscimento(f.codice, "v06"))
-        self.assertEqual(F.riconosci_cartella("39_PFTE"), F.Riconoscimento("33", "v05"))
-        self.assertEqual(F.fase_da_cartella("31_Professionisti"), "40")  # v05; 31 v06 è DOCFAP
-        self.assertEqual(F.fase_da_cartella("47_Contab"), "49")  # v05; 47 v06 è Consegna
+            self.assertEqual(F.fase_da_cartella(f.cartella), f.codice)
+            self.assertEqual(F.fase_da_cartella(f.cartella.upper()), f.codice)
+        self.assertEqual(F.fase_da_cartella(" 49_contab "), "49")
 
-    def test_nessun_nome_ambiguo(self):
-        """Un nome di cartella di una versione non è anche il nome di un'altra fase in un'altra versione."""
-        visti: dict[str, str] = {}
-        for tabella in (F._V06, F._V05, F._V04):
-            for nome, codice in tabella.items():
-                self.assertEqual(visti.setdefault(nome, codice), codice, nome)
+    def test_nomi_vecchi_e_liberi_non_sono_fasi(self):
+        for nome in ("09_Atto", "45_Contab", "39_PFTE", "31_Professionisti", "Z_23_Aggiudicazione", "Contabilità",
+                     "SAL 3", "DURC", "Z_ARCHIVIO", "23 Aggiudicazione", "23_Aggiudicazione_vecchia"):  # fmt: skip
+            self.assertIsNone(F.fase_da_cartella(nome), nome)
+            self.assertTrue(F.cartella_fuori_elenco(nome), nome)
+        # i nomi v04 restano nella corrispondenza solo per la migrazione 0108 degli atti
+        self.assertEqual(F.codice_da_v04("09"), "23")
 
-    def test_parole_chiave(self):
-        casi = {
-            "Contabilità": "49", "SAL 3": "49", "Offerta tecnica": "13", "Offerte": "14", "DURC": "20",
-            "Determina a contrarre": "05", "Determina di affidamento": "23", "Verbali di gara": "18",
-            "Busta amm.": "12", "Z_ARCHIVIO": "99", "Consegna finale": "97", "Consegna lavori": "47",
-            "DOCFAP": "31", "DIP": "32", "Pratica VVF": "57", "CIG e CUP": "09",
-        }  # fmt: skip
-        for nome, codice in casi.items():
-            r = F.riconosci_cartella(nome)
-            self.assertIsNotNone(r, nome)
-            self.assertEqual((r.codice, r.modo), (codice, "parole"), nome)
-
-    def test_parole_corte_solo_intere(self):
-        self.assertNotEqual(F.fase_da_cartella("SALDO"), "49")  # SAL solo come parola intera
-        self.assertIsNone(F.fase_da_cartella("Varie"))
-
-    def test_non_fasi(self):
+    def test_non_fasi_ignorate(self):
         for nome in ("_Lavoro", "_Lavoro2", "Z_LAVORO", "lavoro", "AQ03CA08_Blocco4Aule", "25L07_DV_Caldaia",
                      ".nascosta", ""):  # fmt: skip
-            self.assertIsNone(F.riconosci_cartella(nome), nome)
+            self.assertIsNone(F.fase_da_cartella(nome), nome)
+            self.assertFalse(F.cartella_fuori_elenco(nome), nome)
+        self.assertFalse(F.cartella_fuori_elenco("23_Aggiudicazione"))
 
 
 class Migrazione(unittest.TestCase):
@@ -192,10 +227,10 @@ class Migrazione(unittest.TestCase):
         righe = re.findall(r"SELECT ('\d\d')(?: AS codice)?, ('(?:[^'\\]|\\.)*')(?: AS nome)?, "
                            r"('(?:[^'\\]|\\.)*')(?: AS cartella)?, (\d+)(?: AS ordine)?,\s*"
                            r"('(?:[^'\\]|\\.)*')(?: AS descrizione)?,\s*"
-                           r"(NULL|'(?:[^'\\]|\\.)*')(?: AS parole_chiave)?, (NULL|'(?:[^'\\]|\\.)*')(?: AS bitrix_lavori)?, "
+                           r"(?:NULL|'(?:[^'\\]|\\.)*')(?: AS parole_chiave)?, (NULL|'(?:[^'\\]|\\.)*')(?: AS bitrix_lavori)?, "
                            r"(NULL|'(?:[^'\\]|\\.)*')", self.sql)  # fmt: skip
         attese = [(_sql_stringa(f.codice), _sql_stringa(f.nome), _sql_stringa(f.cartella), str(f.ordine),
-                   _sql_stringa(f.descrizione), _sql_stringa(f.parole), _sql_stringa(f.bitrix_lavori),
+                   _sql_stringa(f.descrizione), _sql_stringa(f.bitrix_lavori),
                    _sql_stringa(f.bitrix_servizi)) for f in F.FASI_V06]  # fmt: skip
         self.assertEqual(righe, attese)
 

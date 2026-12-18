@@ -94,17 +94,40 @@ class Famiglie(unittest.TestCase):
         self.assertEqual(famiglia("L", "BG", None), "gara")
         self.assertEqual(famiglia("I", "BG", None), "gara")
         self.assertEqual(famiglia("S", "GS", None), "global")
-        self.assertEqual(famiglia("S", " gl ", None), "global")
+        self.assertEqual(famiglia("S", " gs ", None), "global")
+        self.assertEqual(famiglia("S", "GL", None), "affidamento")  # GL tolto il 18/12
         self.assertEqual(famiglia("S", "BG", 2), "contratto_applicativo")  # con l'accordo quadro
         self.assertEqual(famiglia("S", "GSX", None), "affidamento")
+        # 0109: famiglia anche dal codice (GSNN global service, AAGNN gara); il tipo vale per primo
+        self.assertEqual(famiglia("S", None, None, "GS04"), "global")
+        self.assertEqual(famiglia("L", "AD", None, "27G01"), "gara")
+        self.assertEqual(famiglia("S", "BG", None, "GS04"), "gara")
+        self.assertEqual(famiglia("L", None, None, "27L01"), "affidamento")
+        self.assertEqual(famiglia("L", "AQ", None, "AQ03"), "accordo_quadro")
+
+    def test_codici(self):
+        from common.nocobase.modelli import FORMATO_CODICE_CONTRATTO, tipo_da_codice
+        import re
+
+        for codice, tipo in (("GS04", "GS"), ("27G01", "BG"), ("27G101", "BG"), ("AQ03", "AQ"), ("AQ03CA08", "CA"),
+                             ("25L07", None), ("24UBT", None), ("GSX1", None)):  # fmt: skip
+            self.assertEqual(tipo_da_codice(codice), tipo, codice)
+        for codice in ("GS04", "27G01", "27G101", "AQ03", "AQ03CA08", "25L07", "24UBT"):
+            self.assertRegex(codice, FORMATO_CODICE_CONTRATTO)
+        for codice in ("GS4", "GS004", "G01", "27G1", "gs04", "27g01"):
+            self.assertIsNone(re.match(FORMATO_CODICE_CONTRATTO, codice), codice)
+        from common.atti_aura import cartella_derivata
+
+        self.assertEqual(cartella_derivata("GS04", "XX", "Manutenzione"), "GS04_Manutenzione")
+        self.assertEqual(cartella_derivata("27G01", "GA", "Pronto"), "27/G/27G01_GA_Pronto")
 
     def test_sottovoci_e_schede(self):
         self.assertEqual(SOTTOVOCI_CONTRATTI, ("diretto", "accordo_quadro", "contratto_applicativo", "gara", "global"))
         self.assertEqual(famiglie_del_filtro("diretto"), {"affidamento", "servizio_professionale"})
         self.assertEqual(famiglie_del_filtro("gara"), {"gara"})
-        tipi = [SimpleNamespace(id=i, sigla=s) for i, s in ((1, "AQ"), (2, "CA"), (3, "AD"), (4, "BG"), (5, "gs"), (6, "GL"))]
+        tipi = [SimpleNamespace(id=i, sigla=s) for i, s in ((1, "AQ"), (2, "CA"), (3, "AD"), (4, "BG"), (5, "gs"), (6, "GL"))]  # GL non è global
         self.assertEqual(ids_tipi_per_famiglia(tipi), {"accordo_quadro": [1], "contratto_applicativo": [2], "gara": [4],
-                                                       "global": [5, 6]})  # fmt: skip
+                                                       "global": [5]})  # fmt: skip
         self.assertEqual(schede_annidate("gara", "L"), ("ordini_lavoro", "interventi", "ruoli"))
         self.assertEqual(schede_annidate("global", "S"), ("ordini_lavoro", "interventi", "ruoli"))
         self.assertEqual(schede_annidate("gara", "I"), ("ruoli_mappati",))  # gara di servizi professionali

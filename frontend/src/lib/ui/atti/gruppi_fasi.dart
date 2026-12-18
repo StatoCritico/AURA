@@ -48,6 +48,16 @@ GruppoFasi? gruppoDellaFase(Map<String, dynamic> fase) {
   return null;
 }
 
+/// Chi gestisce ed elimina gli atti della fase (campo `gestione` dell'API, colonna «Gestione» del
+/// file delle fasi v06): testo per la pagina Fasi, null se l'API non lo indica. L'amministratore
+/// elimina sempre tutto.
+String? testoGestione(Map<String, dynamic> fase) => switch (fase['gestione']) {
+  'Amministrativi' => 'Gestione: Amministrativi (eliminano gli atti)',
+  'RUP' => 'Gestione: RUP del contratto (elimina gli atti)',
+  'Mista' => 'Gestione: mista (eliminano gli atti sia gli Amministrativi sia il RUP del contratto)',
+  _ => null,
+};
+
 /// Le fasi divise per gruppo, nell'ordine dei gruppi e, dentro, in quello ricevuto; i gruppi
 /// senza fasi non compaiono. Le fasi senza gruppo (codice non numerico) vanno in fondo.
 List<(GruppoFasi?, List<Map<String, dynamic>>)> fasiPerGruppo(List<Map<String, dynamic>> fasi) {

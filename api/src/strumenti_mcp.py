@@ -435,13 +435,13 @@ STRUMENTI: list[Strumento] = [
         sede, voci=("patrimonio.sedi",)),
     Strumento(
         "contratto", "Scheda del contratto",
-        "Scheda di un contratto per codice AAXNN (es. 25L07): titolo, fase, operatore, importo, CIG, CUP, RUP, "
+        "Scheda di un contratto per codice (AAXNN es. 25L07, AQNN, AQNNCANN, GSNN, gara AAGNN es. 27G01): titolo, fase, operatore, importo, CIG, CUP, RUP, "
         "date, codice degli appalti.",
         _schema({"codice": {"type": "string", "maxLength": 10}}, ("codice",)),
         contratto, voci=("contratti.contratti",)),
     Strumento(
         "atti_del_contratto", "Atti del contratto",
-        "Atti (bozze di «I miei atti») collegati a un contratto per codice AAXNN, con le stesse regole di "
+        "Atti (bozze di «I miei atti») collegati a un contratto per codice (AAXNN, AQNN, GSNN, AAGNN...), con le stesse regole di "
         "visibilità dell'interfaccia (Admin e Amministrativi tutti, il RUP quelli dei suoi contratti, gli altri i "
         "propri).",
         _schema({"codice": {"type": "string", "maxLength": 10}}, ("codice",)),

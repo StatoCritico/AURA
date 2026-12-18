@@ -59,7 +59,7 @@ class _ImportaTipiRuoloDialogState extends State<ImportaTipiRuoloDialog> {
                       : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(
                             'Si aggiungono alla tabella tipi_ruolo dell\'archivio i tipi che mancano: quelli usati nei '
-                            'ruoli di Bitrix24 e quelli dell\'elenco di riferimento (la fonte è accanto a ciascuno). '
+                            'ruoli dei contratti e quelli dell\'elenco di riferimento (la fonte è accanto a ciascuno). '
                             'Le voci già presenti (${a?['gia_presenti'] ?? 0}) non cambiano.',
                           ),
                           if (colonne != null)

@@ -31,10 +31,10 @@ List<(String, String)> categorieDellaFamiglia(Map<String, dynamic> rif, String? 
   ];
 }
 
-/// Tutte le colonne di un contratto della tabella di NocoBase. Codice, anno, categoria,
-/// progressivo e sigla sono fissi dalla creazione (il codice lo assegna il database); fase e
-/// classificazione le decide Bitrix24: in sola lettura. Il RUP si sceglie dalla tabella rup, il
-/// codice degli appalti (CCNN) tra quelli di AURA.
+/// Tutte le colonne di un contratto. Codice, anno, categoria, progressivo e sigla sono fissi dalla
+/// creazione (il codice lo assegna il database); fase e classificazione si scelgono in AURA (dal
+/// 18/12/2026; prima le decideva Bitrix24). Il RUP si sceglie dalla tabella rup, il codice degli
+/// appalti tra quelli della tabella dei codici. L'ID Bitrix24 è tecnico: si vede, non si scrive.
 List<ColonnaTabella> colonneContratti(Map<String, dynamic> rif, {bool modificabili = true, String? macro}) {
   final m = modificabili;
   final tipi = [for (final t in _lista(rif, 'tipi')) (t['id'] as Object?, '${t['sigla']} – ${t['denominazione']}')];
@@ -49,8 +49,11 @@ List<ColonnaTabella> colonneContratti(Map<String, dynamic> rif, {bool modificabi
     ColonnaTabella('oggetto_breve', 'Oggetto breve (cartella)', larghezza: 190, modificabile: m),
     ColonnaTabella('tipo_contratto_id', 'Tipo', tipo: TipoColonna.scelta, larghezza: 200, modificabile: m, scelte: tipi,
         testo: (r) => '${r['tipo'] ?? ''}'),
-    ColonnaTabella('stato', 'Fase (Bitrix24)', larghezza: 130, testo: (r) => '${r['stato'] ?? ''}'),
-    ColonnaTabella('classificazione_id', 'Classificazione (Bitrix24)', larghezza: 200,
+    ColonnaTabella('stato', 'Fase', tipo: TipoColonna.scelta, larghezza: 130, modificabile: m,
+        scelte: [for (final f in (rif['fasi'] as List? ?? const [])) (f as Object?, '$f')],
+        testo: (r) => '${r['stato'] ?? ''}'),
+    ColonnaTabella('classificazione_id', 'Classificazione', tipo: TipoColonna.scelta, larghezza: 200, modificabile: m,
+        scelte: [for (final c in _lista(rif, 'classificazioni')) (c['id'] as Object?, '${c['sigla']} – ${c['denominazione']}')],
         testo: (r) => '${r['classificazione'] ?? ''}'),
     ColonnaTabella('operatore_id', 'Operatore', larghezza: 240, testo: (r) => '${r['operatore'] ?? ''}'),
     ColonnaTabella('rup_email', 'RUP', tipo: TipoColonna.scelta, larghezza: 190, modificabile: m, scelte: rup,

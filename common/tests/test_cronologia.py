@@ -1,7 +1,7 @@
 """Cronologia del contratto (common/contratti/cronologia.py): date parziali e loro precisione,
 date nei nomi dei file, nessun evento senza fonte, conflitti tra fonti affidabili (e nessun
 conflitto dalle date di modifica dei file), lacune oltre la soglia, scadenze indicative
-deterministiche, documenti delle cartelle di fase (cartella temporanea), esportazione CSV.
+deterministiche, documenti delle cartelle di fase v06 (cartella temporanea; le altre con un avviso), esportazione CSV.
     python -m unittest common.tests.test_cronologia
 """
 
@@ -173,19 +173,21 @@ class CartellaDocumenti(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             radice = Path(t)
             file = {
-                "41_Consegna/2025-04-10 Verbale di consegna.pdf": None,
-                "41_Consegna/Corrispondenza.pdf": datetime(2025, 4, 12, 9, 0),
-                "49_Sospensioni/2025-06-01 Verbale di sospensione.pdf": None,
-                "49_Sospensioni/2025-07-15 Verbale di ripresa.pdf": None,
-                "45_Contab/SAL/SAL maggio 2025.pdf": None,  # sottocartella della fase
-                "02_Normative/2020-01-01 Circolare.pdf": None,  # fase esclusa
+                "47_Consegna/2025-04-10 Verbale di consegna.pdf": None,
+                "47_Consegna/Corrispondenza.pdf": datetime(2025, 4, 12, 9, 0),
+                "53_Sospensioni/2025-06-01 Verbale di sospensione.pdf": None,
+                "53_Sospensioni/2025-07-15 Verbale di ripresa.pdf": None,
+                "49_contab/SAL/SAL maggio 2025.pdf": None,  # sottocartella della fase; maiuscole indifferenti
+                "02_Normativa/2020-01-01 Circolare.pdf": None,  # fase esclusa
                 "99_Archivio/2019-01-01 vecchio.pdf": None,  # fase esclusa
-                "25L08_XX_Altro/2025-01-01 non mio.pdf": None,  # non è una fase
+                "25L08_XX_Altro/2025-01-01 non mio.pdf": None,  # contratto applicativo: ignorato senza avviso
                 "Nota 2025.txt": None,  # nella cartella del contratto
-                "41_Consegna/~$Verbale.docx": None,  # file temporaneo di Office
-                "48_Esecuzione/2025-05-02 Ordine di servizio.pdf": None,  # nome v06
-                "_Lavoro/2025-05-03 bozza.docx": None,  # cartella di lavoro: non è una fase
-                "Z_ARCHIVIO/2018-01-01 superato.pdf": None,  # archivio riconosciuto dalle parole chiave
+                "47_Consegna/~$Verbale.docx": None,  # file temporaneo di Office
+                "48_Esecuzione/2025-05-02 Ordine di servizio.pdf": None,
+                "_Lavoro/2025-05-03 bozza.docx": None,  # cartella di lavoro: ignorata senza avviso
+                "41_Consegna/2025-04-11 Verbale v04.pdf": None,  # nome v04: non più riconosciuto
+                "Contabilità/2025-05-01 SAL 1.pdf": None,  # nome libero: non riconosciuto
+                "Z_ARCHIVIO/2018-01-01 superato.pdf": None,
             }
             for nome, mtime in file.items():
                 p = radice / nome
@@ -196,25 +198,26 @@ class CartellaDocumenti(unittest.TestCase):
             candidati, avvisi = cr.documenti_cartella(radice)
             per_percorso = {c.fonte.percorso: c for c in candidati}
             self.assertEqual(sorted(per_percorso), sorted([
-                "41_Consegna/2025-04-10 Verbale di consegna.pdf", "41_Consegna/Corrispondenza.pdf",
-                "49_Sospensioni/2025-06-01 Verbale di sospensione.pdf", "49_Sospensioni/2025-07-15 Verbale di ripresa.pdf",
-                "45_Contab/SAL/SAL maggio 2025.pdf", "Nota 2025.txt",
+                "47_Consegna/2025-04-10 Verbale di consegna.pdf", "47_Consegna/Corrispondenza.pdf",
+                "53_Sospensioni/2025-06-01 Verbale di sospensione.pdf", "53_Sospensioni/2025-07-15 Verbale di ripresa.pdf",
+                "49_contab/SAL/SAL maggio 2025.pdf", "Nota 2025.txt",
                 "48_Esecuzione/2025-05-02 Ordine di servizio.pdf"]))  # fmt: skip
-            self.assertEqual(avvisi, [])
-            consegna = per_percorso["41_Consegna/2025-04-10 Verbale di consegna.pdf"]
-            self.assertEqual((consegna.tipo, consegna.fase, consegna.fonte.affidabilita), ("inizio", "47", "media"))  # 41_Consegna (v04) = 47_Consegna (v06)
-            corr = per_percorso["41_Consegna/Corrispondenza.pdf"]
+            self.assertEqual(avvisi, ["Cartelle non nell'elenco delle fasi, non lette: 41_Consegna, Contabilità, Z_ARCHIVIO"])
+            consegna = per_percorso["47_Consegna/2025-04-10 Verbale di consegna.pdf"]
+            self.assertEqual((consegna.tipo, consegna.fase, consegna.fonte.affidabilita), ("inizio", "47", "media"))
+            corr = per_percorso["47_Consegna/Corrispondenza.pdf"]
             self.assertEqual((corr.tipo, corr.fonte.affidabilita, corr.data.inizio), ("documento", "bassa", date(2025, 4, 12)))
             self.assertIn("modifica", corr.fonte.nota)
-            self.assertEqual(per_percorso["49_Sospensioni/2025-07-15 Verbale di ripresa.pdf"].tipo, "ripresa")
-            self.assertEqual(per_percorso["49_Sospensioni/2025-06-01 Verbale di sospensione.pdf"].tipo, "sospensione")
-            sal = per_percorso["45_Contab/SAL/SAL maggio 2025.pdf"]
+            self.assertEqual(per_percorso["53_Sospensioni/2025-07-15 Verbale di ripresa.pdf"].tipo, "ripresa")
+            self.assertEqual(per_percorso["53_Sospensioni/2025-06-01 Verbale di sospensione.pdf"].tipo, "sospensione")
+            sal = per_percorso["49_contab/SAL/SAL maggio 2025.pdf"]
             self.assertEqual((sal.tipo, sal.data.precisione, sal.fase), ("sal", "mese", "49"))
             self.assertEqual(per_percorso["48_Esecuzione/2025-05-02 Ordine di servizio.pdf"].fase, "48")
             self.assertEqual(per_percorso["Nota 2025.txt"].data.precisione, "anno")
             # limite dei file
             pochi, avvisi = cr.documenti_cartella(radice, limite=2)
-            self.assertEqual((len(pochi), len(avvisi)), (2, 1))
+            self.assertEqual((len(pochi), len(avvisi)), (2, 2))
+            self.assertTrue(avvisi[1].startswith("La cartella ha più di 2 documenti"))
             self.assertEqual(cr.documenti_cartella(radice / "manca"), ([], []))
 
     def test_tipi_da_file(self):

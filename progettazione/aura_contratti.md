@@ -20,12 +20,12 @@ Schede: **Tipi di contratto · Codici · Tipi di ruolo · Classificazioni · Cat
   - *Accordi quadro* – schede annidate Contratti applicativi, Ruoli;
   - *Contratti applicativi* – Ordini di lavoro, Ruoli;
   - *Gare* (tipo BG) – Ordini di lavoro, Interventi, Ruoli (Ruoli coperti se di categoria I o E);
-  - *Global* (global service, tipo GS o GL) – come le gare; **vuota** finché il tipo non c'è in archivio.
+  - *Global* (global service, tipo GS) – come le gare; **vuota** finché il tipo non c'è in archivio.
   **Filtro rapido per categoria** in tutte: tutte le lettere insieme (F, L, S, U, P, O, R, A, I, E), il nome
   al passaggio del mouse. Ogni lettera è un **interruttore** (un clic accende il filtro, un secondo clic lo spegne);
   le lettere accese valgono **in OR** (`categoria=F|S`: forniture e servizi); «Tutte» le spegne. L'API accetta
   anche più famiglie in OR (`macro=a|b`).
-  Famiglie: AQ → Accordi quadro, CA (o con `padre_id`) → Contratti applicativi, BG → Gare, GS/GL → Global,
+  Famiglie: AQ → Accordi quadro, CA (o con `padre_id`) → Contratti applicativi, BG → Gare, GS → Global,
   I/E → Servizi professionali, il resto → Affidamenti. Schede annidate: Ordini di lavoro (AURA),
   Interventi e Ruoli (Bitrix24, sola lettura), **Cronologia** (eventi con fonte obbligatoria, conflitti, lacune,
   scadenze indicative: progettazione/aura_cronologia.md), Storico (trigger di NocoBase).
@@ -49,7 +49,7 @@ prima che si applica:
 | `accordo_quadro` | tipo con sigla AQ | Accordi quadro |
 | `contratto_applicativo` | tipo CA, oppure con l'accordo quadro (`padre_id`) | Contratti applicativi |
 | `gara` | tipo BG (Bando di gara) | Gare |
-| `global` | tipo con sigla **GS o GL** (maiuscole o minuscole, spazi ignorati) | Global |
+| `global` | tipo con sigla **GS** (maiuscole o minuscole, spazi ignorati) | Global |
 | `servizio_professionale` | categoria I o E | Diretti |
 | `affidamento` | tutto il resto: AD, altri tipi, senza tipo | Diretti |
 
@@ -69,7 +69,7 @@ prima che si applica:
   affidamenti (nessun modello già classificato sparisce).
 - `/riferimenti`: `famiglie` (le famiglie di un contratto, come prima, più `gara` e `global`), `sottovoci` (ordine del
   menu), `etichette_famiglie` (anche «Diretti»). Il campo `macro` dei tipi di contratto vale `gara` o `global`
-  per BG e GS/GL; nella tabella Tipi di contratto la colonna «Sottovoce di Contratti» mostra Diretti, Gare, Global.
+  per BG e GS; nella tabella Tipi di contratto la colonna «Sottovoce di Contratti» mostra Diretti, Gare, Global.
 - Contratti senza categoria: prima il filtro `affidamento` li escludeva (in SQL `NULL IN (...)` è sconosciuto); ora
   la categoria vuota vale come «non I/E».
 
@@ -325,3 +325,267 @@ sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PAS
 - **Se va male:** un testo rosso nella finestra (es. «colonne obbligatorie che AURA non sa riempire: …» o «non c'è la
   tabella tipi_ruolo») oppure un errore dopo «Aggiungi»: non riprovare, mandami il testo e l'uscita del passo B.x.
 - Un utente non amministratore vede l'elenco ma non il pulsante.
+
+## Tabelle modificabili, Global e Gare – 18/12/2026
+
+### Decisioni dell'utente (18/12/2026)
+
+- 11:09 – «nocobase va lasciato fuori, quindi le tabelle devono essere tutte modificabili in AURA. i GS li numeriamo
+  come gli AQ (GS01 ecc. quello attuale è il GS04). le gare le numeriamo come gli affidamenti, con la lettera G
+  (27G01 e così via).»
+- 11:17 – «aura deve essere autonoma anche da bitrix24 quindi anche le tabelle indicate come derivate da bitrix vanno
+  trasferite e rese modificabili dentro aura».
+- 11:26 – le copie notturne finora non hanno portato dati da Bitrix24 (tabelle vuote o senza valori da impostare):
+  **il flusso si inverte**. AURA è l'unica fonte autorevole per tutto; se ci sarà sincronizzazione sarà solo
+  AURA → Bitrix24 (copie notturne dell'utente, da riscrivere da parte sua). In AURA non si costruisce altra
+  sincronizzazione oltre a quella dei RUP già esistente (Archivi → Webhook).
+
+Conseguenze: la regola storica «le migrazioni di AURA non alterano le tabelle di NocoBase» è superata (vedi
+`progettazione/aura_nocobase.md` e `COORDINAMENTO_AGENTI.md`): le migrazioni possono cambiare vincoli, trigger e righe,
+in modo prudente e rieseguibile. Restano: nessuna cancellazione di righe dove c'è `valido_al` (si chiude la riga),
+`origine = 'aura'`, `creato_da`/`modificato_da`, audit di ogni scrittura, permessi «Usa»/«Mostra» per scheda.
+Nessun campo è più «di Bitrix24, in sola lettura»: resta tecnico solo `bitrix_id` (e gli id Bitrix24 degli
+operatori), visibile ma non scrivibile a mano.
+
+### Cosa era in sola lettura e cosa è cambiato
+
+| Dove | Prima | Ora |
+|---|---|---|
+| Contratti → **Tipi di contratto** (`tipi_contratto`) | elenco; inserimento/modifica/eliminazione 409 | griglia e scheda modificabili (sigla, denominazione, note, valido), «Nuova voce», «Elimina» = chiude (`valido_al`). Sigle **AQ, CA, BG, GS** fisse (non si rinominano, non si chiudono, nessun altro tipo le prende): decidono il codice nei trigger e la sottovoce; la sigla di un tipo usato da contratti non si cambia (cambierebbe la loro sottovoce). Sigla: maiuscole e cifre, max 10, unica anche tra i chiusi |
+| Contratti → **Codici** (`codici_appalti`) | sembrava modificabile ma l'API rispondeva 409 | modificabili (codice, denominazione, vigente dal/al, riferimento normativo e URN se le colonne ci sono, note), «Nuova voce»; la tabella non ha `valido_al`: «Elimina» cancella **solo** se nessun contratto usa il codice (altrimenti si chiude con «Vigente fino al»); un altro collegamento del database (servizio di documenti) che impedisce la cancellazione torna come 409 |
+| Contratti → **Tipi di ruolo** (`tipi_ruolo`) | elenco e «Importa» (amministratore) | in più: «Nuova voce» (nome, codice – vuoto: le iniziali –, nomi in Bitrix24), modifica di nome, codice, nomi in Bitrix24, fonte delle voci della tabella; le righe «Da importare»/«Solo nei ruoli» si aggiungono prima; «Elimina»: chiude se la tabella ha `valido_al`, altrimenti cancella solo se nessun ruolo usa quel tipo (nome, codice o nomi in Bitrix24). Doppioni di nome o codice: 409 |
+| Contratti → **Classificazioni** (`classificazioni`) | elenco | modificabili (sigla, denominazione, criterio, ordine, note, valida), «Nuova voce», «Elimina» = chiude; sigla fissa se usata da contratti o interventi; `bitrix_id` visibile, tecnico |
+| Contratti → **Categorie** | elenco | **resta in sola lettura**: non è una tabella ma il vincolo `ck_contratti_categoria` e la lettera del codice AAXNN nei trigger; una lettera nuova richiede una migrazione (vincolo, trigger, cartelle) |
+| Contratti, campo **Fase** (`stato`) | «Fase (Bitrix24)», sola lettura | modificabile in griglia e scheda (menu con i valori del vincolo `ck_contratti_stato`; per i servizi professionali, categorie I ed E, solo affidamento, esecuzione, consegna, verifica, chiusura, revoca); va nello storico |
+| Contratti, campo **Classificazione** | «Classificazione (Bitrix24)», sola lettura | modificabile (menu delle classificazioni valide) |
+| Scheda del contratto → **Interventi** | specchio di Bitrix24 in sola lettura | «Nuovo intervento» (titolo, categoria lavori/servizi/forniture, codice, classificazione), modifica di tutti i campi (codice, titolo, categoria, fase, classificazione, ordine di lavoro, importo, date, RUP, note), «Elimina» = chiude. `bitrix_id` vuoto per le righe di AURA |
+| Scheda del contratto → **Ruoli** e **Ruoli coperti** | specchio di Bitrix24 in sola lettura («si modificano in Bitrix24») | «Nuovo ruolo» (ruolo dai tipi di ruolo, titolo, collega; nei ruoli coperti il contratto servito), modifica di ruolo, titolo, collega, fase, date, compenso, note; «Elimina» = chiude |
+| Operatori | già modificabili | invariato; `bitrix_company_id`/`bitrix_contact_id` restano tecnici (come `bitrix_id`) |
+| Patrimonio: ambiti, comuni, sedi, padiglioni, catasto, visure | già modificabili | invariato |
+| Patrimonio → dati di visura (`catasto_visure`) | sola lettura | **resta in sola lettura**: è calcolata dall'allineamento delle visure (Visure → Allinea dati) e un valore scritto a mano sarebbe sovrascritto alla prossima visura; le correzioni si fanno nella tabella `catasto` |
+| Contratti: codice, progressivo, anno, categoria, sigla | fissi | **restano fissi**: li assegna e li controlla il trigger (`trg_contratti_codice_ins`/`_upd`); id, uuid, date di sistema, `origine` sono di sistema |
+| «Aggiungi contratto» | disattivato | **resta disattivato** (non va attivato ora); l'API `POST /contratti` c'è e accetta anche il codice di un global service esistente (GSNN) |
+
+API (`api/src/routers/contratti.py`, logica in `common/contratti/vocabolari.py` e `common/contratti/tipi_ruolo.py`):
+`POST/PUT/DELETE /tabelle/<tipi|classificazioni|codici|tipi-ruolo>`, `POST /contratti/<id>/interventi`,
+`PUT/DELETE /interventi/<id>`, `POST /contratti/<id>/ruoli` (`?mappato=1` per i ruoli coperti),
+`PUT/DELETE /ruoli/<id>`; `stato` e `classificazione_id` accettati in `PUT /contratti/<id>`. Scritture con «Usa» sulla
+scheda (`contratti.tipi`, `contratti.codici`, `contratti.tipi_ruolo`, `contratti.classificazioni`; interventi e ruoli
+con `contratti.contratti`), audit (`contratti.<tabella>`, CREA/MODIFICA/CHIUDE/ELIMINA), `origine='aura'`,
+`creato_da`/`modificato_da`; errori dei vincoli come 422, doppioni e voci in uso come 409.
+
+### Codici dei global service e delle gare (migrazione 0109)
+
+- **Global service: `GSNN`** (GS01, GS02…): numero successivo tra i codici GS, **non si azzera ogni anno** (come gli
+  AQ); tipo di contratto **GS «Global service»** (la 0109 lo crea se manca). Senza padre, categoria a scelta (non U,
+  fissa dalla creazione), progressivo vuoto; l'anno si può correggere (non è nel codice). Un GSNN si può anche
+  scrivere a mano, per registrare un global service che esiste già.
+- **Il GS04 che esiste oggi**: va registrato **prima** di creare altri GS, con il codice scritto, così il successivo
+  sarà GS05 (se si crea prima un GS senza codice, prende GS01). Oggi «Aggiungi contratto» è disattivato: si inserisce
+  con una riga SQL (passo B facoltativo qui sotto) o, quando il pulsante sarà attivo, scrivendo il codice GS04 con il
+  tipo GS. Con l'API: `POST /api/v1/contratti/contratti` con `{"codice": "GS04", "tipo_contratto_id": <id del GS>,
+  "anno": …, "categoria": "S", "oggetto_breve": …, "titolo": …}`.
+- **Gare: `AAGNN`** (27G01 = prima gara del 2027): anno a 2 cifre, lettera **G**, progressivo **per anno tra le gare**
+  (2 cifre, 3 oltre 99), tipo **BG** «Bando di gara». **Decisione**: la G sta **solo nel codice**; la categoria del
+  contratto resta quella vera (L, S, F, I, E…, non U), scelta alla creazione e fissa, così le lettere dei filtri e i
+  servizi professionali (ruoli coperti per le gare I ed E) continuano a funzionare; il progressivo resta **vuoto**
+  (le gare non consumano i numeri AAXNN: dopo 27G01 il primo lavoro del 2027 è ancora 27L01). Anno fisso (è nel codice).
+- I codici GS.. e AAG.. sono riservati ai tipi GS e BG (il trigger rifiuta un AD con 27G05). Per GS e gare AAGNN il
+  tipo di contratto e il padre sono fissi dalla creazione (il codice dipende dal tipo).
+- **I BG già registrati** con un codice AAXNN restano come sono; un BG inserito con un codice AAXNN scritto a mano
+  segue ancora le regole di prima (compatibilità); un BG senza codice prende AAGNN.
+- Vincolo `ck_contratti_codice_formato`: `^([0-9]{2}([FLISEPORA][0-9]{2,3}|G[0-9]{2,3}|U(MT|BT|GN|GC|AA))|AQ[0-9]{2}(CA[0-9]{2})?|GS[0-9]{2})$`
+  (stesso valore in `FORMATO_CODICE_CONTRATTO`, `common/nocobase/modelli.py`).
+
+### Famiglie (`common/contratti/__init__.py`)
+
+- **global** = tipo GS **oppure** codice che comincia con `GS`; **gara** = tipo BG **oppure** codice AAGNN
+  (terzo carattere `G`, che non esiste negli altri codici). Il tipo vale per primo (un BG con codice GS è una gara).
+  Stesse regole in `famiglia(…, codice)` e in `condizione_famiglia` (SQL). `tipo_da_codice` riconosce anche GS e BG.
+- Testi: la sottovoce Global non dice più «il tipo si crea in NocoBase»; guida e descrizioni delle tabelle aggiornate.
+- **Cartelle CONTRATTI** (`common/atti_aura.py`, `cartella_derivata`, solo quando `percorso_cartella` è vuoto): i GS
+  stanno **nella radice come gli AQ** (`GS04_Oggetto\NN_Fase`); le gare come gli affidamenti (`27\G\27G01_SIGLA_Oggetto`).
+  Da confermare (domande aperte). `common/fasi_contratti.py` (dell'altro agente) riconosce già `27G01_…` come cartella
+  di contratto; i GS stanno nella radice e non dentro un altro contratto.
+- MCP: le descrizioni degli strumenti `contratto` e `atti_del_contratto` citano anche GSNN e AAGNN (la ricerca è per
+  codice esatto, già compatibile). Cronologia: nessun uso del formato del codice.
+
+### Migrazione 0109 (`deploy/k8s/sql/0109_contratti_global_gare.sql`)
+
+Rieseguibile, MySQL 8 (provata su MySQL 8.0.46 con lo schema 01_struttura + v9 dell'archivio, due volte di seguito, e
+su un database vuoto come nella CI, con tutte le migrazioni 0001-0109 in ordine):
+1. tipo GS «Global service» (origine `aura`, con `createdAt`/`created_at`… se la tabella li ha) se manca;
+2. nuovo `ck_contratti_codice_formato` (solo se non contiene già GS);
+3. `trg_contratti_codice_ins` e `trg_contratti_codice_upd` ricreati (stessa struttura della v9, con i rami GS e BG);
+4. `interventi.bitrix_id` e `ruoli.bitrix_id` facoltativi (NULL) per le righe create da AURA (restano unici);
+5. controlli finali: tipi GS e BG con il numero di contratti, codici GS e di gara, formato, `bitrix_id` facoltativo,
+   trigger «OK 0109».
+
+Prerequisito: tabelle alla v9 (si ferma con un messaggio se il codice è più corto di 10 caratteri o il formato non ha
+gli AQ). Senza la tabella `contratti` (CI, installazione nuova) crea una tabella provvisoria con le sole colonne usate
+dai trigger, vi crea i trigger (così la CI ne controlla la sintassi) e la cancella. Lo storico non cambia; il numero
+dei trigger resta 29. Prove fatte sul MySQL 8 (esiti attesi tutti verificati): GS automatico, GS04 a mano e poi GS05;
+GS con codice errato, senza tipo, utenza, con padre: rifiutati; 27G01, 27G02 (categoria S), 26G01; 27L01 dopo le
+gare; gara con anno incoerente e 27G11 con tipo AD rifiutati; BG con codice AAXNN a mano accettato come prima; AQ01
+automatico; utenza; correzione dell'anno del GS sì, della gara no; cambio di tipo di GS, gara e AD→GS rifiutati;
+modifica del titolo della gara con storico.
+
+### Test
+
+- `common/tests/test_contratti.py`: famiglie anche dal codice, `tipo_da_codice`, formato del codice, cartelle GS/gare.
+- `api/tests/test_contratti_api.py`: `TabelleModificabili` (tipi: nuova, doppione, sigla non valida, sigle di sistema,
+  sigla in uso, chiusura e riapertura, origine/creato_da; classificazioni; codici: nuovo, doppione, date, cancellazione,
+  codice in uso 409; fase e classificazione del contratto, fasi dei servizi professionali, storico; interventi e ruoli:
+  nuovo, controlli, modifica, `bitrix_id` non scrivibile, chiusura; «Mostra» → 403), `TipiRuolo.test_modifica`,
+  `CodiciGlobalGare` (27G01, 27G02, 27L01, GS04 a mano e GS05, codice a mano vietato per le gare, famiglie dal solo
+  codice). Simulazione SQLite dei trigger GS/gara in `common/nocobase/prova.py`.
+- Flutter: `test/tabelle_modificabili_test.dart` (colonne modificabili, «Nuova voce» con POST, categorie fisse,
+  «Mostra»), `test/contratti_test.dart` (fase e classificazione modificabili con le scelte).
+
+### Da fare nelle copie notturne (piano di sviluppo) – flusso invertito
+
+Le copie notturne (servizio esterno dell'utente) **non devono più scrivere da Bitrix24 verso AURA**. Se servirà,
+sincronizzano solo **AURA → Bitrix24**. Campi e tabelle che oggi (secondo `aura_nocobase.md` e `aura_bitrix.md`) vanno
+da Bitrix24 all'archivio e che d'ora in poi sono autorevoli in AURA:
+
+| Tabella.campo | Prima (Bitrix24 → archivio) | Da fare (AURA → Bitrix24) |
+|---|---|---|
+| `contratti.stato` (fase) | dal 27/10 (D94) | scrivere la fase del contratto (1044) da AURA |
+| `contratti.classificazione_id` | dalla 1.2 (D98) | scrivere la classificazione da AURA |
+| `interventi` (tutta: codice, titolo, categoria, stato, contratto, sede, classificazione, date, importo, ordine di lavoro, `rup_nome` da `ufCrm15Rup`) | specchio dell'entità 1046 | creare/aggiornare gli Interventi (1046) dalle righe di AURA; per le righe con `bitrix_id` vuoto creare l'elemento e scrivere **solo** `bitrix_id` nell'archivio |
+| `ruoli` (titolo, tipo di ruolo, contratto del professionista, contratto servito, collega, stato, date, compenso) | specchio dei Ruoli (D87) | come sopra, dal processo dei Ruoli |
+| `ruoli.tipo_ruolo` e tabella `tipi_ruolo` (anche `nomi_bitrix`) | nomi dal processo «Tipi di ruolo» 1042 | elenco dei tipi da AURA verso 1042 |
+| `classificazioni` (voci) | specchio (con `bitrix_id`) | elenco da AURA |
+| `bitrix_id` di tutte le tabelle, `operatori.bitrix_company_id`/`bitrix_contact_id` | scritti dalle copie | **unico ritorno ammesso**: l'id dell'elemento creato in Bitrix24 |
+| `contratti.rup_email` → `ufCrm13Rup` + `assignedById` | già AURA → Bitrix24 | invariato (stesse regole di Archivi → Webhook) |
+
+Regole dei codici per Bitrix24 (titoli, cartelle): **GSNN** numerati come gli AQ (non si azzerano), il GS04 esistente
+da registrare prima; **AAGNN** per anno tra le gare (lettera G solo nel codice, categoria vera del contratto); i codici
+li assegna solo il database di AURA, le copie non devono generarli. Lo storico (`contratti_storico`) registra le
+modifiche fatte da AURA con l'utente AURA; quelle delle copie notturne (utente MySQL `flussi_patrimonio`) come
+«copie_notturne»: dopo l'inversione non dovrebbero più comparire.
+
+### Cosa manca ad AURA per gestire tutto da sola (da verificare, niente strutture inventate)
+
+- **Fasi di interventi e ruoli** (`interventi.stato`, `ruoli.stato`, VARCHAR(60)): sono i nomi delle fasi delle
+  pipeline di Bitrix24 (Interventi 1046, Ruoli) e in AURA non c'è un vocabolario: oggi si scrivono come testo libero.
+  Serve l'elenco delle fasi (da Bitrix24, `b24_read_pipelines`) per farne un menu.
+- **Codice degli interventi** (`I<AA>-<progressivo>`, commento di `interventi.codice`): lo assegnava Bitrix24; in AURA
+  non c'è una regola né un trigger. Va decisa la numerazione (come per i contratti?) o resta testo libero.
+- **RUP degli interventi**: `interventi.rup_nome` è solo un nome (nessuna e-mail né collegamento a `rup`): si scrive a
+  mano; per collegarlo alla tabella `rup` servirebbe una colonna nuova (`rup_email`), da decidere.
+- **`ruoli.tipo_ruolo`** è testo, non un collegamento a `tipi_ruolo`: AURA propone i nomi della tabella, ma non c'è un
+  vincolo.
+- **Campi dei processi Bitrix24 che l'archivio non ha**: non ho l'elenco dei campi delle entità 1044, 1046 e Ruoli (si
+  leggono con `b24_crm_fields`); quelli senza colonna nell'archivio oggi non sono in AURA. Da confrontare prima di
+  spegnere Bitrix24 come fonte.
+- `ruoli.intervento_id` non è più usato (D87) e resta vuoto.
+
+### Domande aperte
+
+1. **Cartelle dei GS**: nella radice di CONTRATTI come gli AQ (`GS04_Oggetto`)? E le gare in `27\G\27G01_SIGLA_Oggetto`
+   come gli affidamenti, o anche loro nella radice?
+2. **Categoria dei GS**: libera (non U) come ho fatto, o sempre S (servizi)?
+3. **Fasi di interventi e ruoli**: mi mandi le fasi delle pipeline (o le leggo da Bitrix24) per farne un menu?
+4. **Codice degli interventi** creati in AURA: numerazione automatica `I<AA>-<n>` o testo libero?
+5. **Tipo GL**: AURA lo tratta ancora come sinonimo di GS (Global); se non serve lo togliamo.
+
+**Risposte dell'utente (18/12, 12:35)**: 1 «stanno come adesso»; 2 categoria libera («di fatto sono appalti misti di
+servizi e lavori con prevalenza di servizi»); 3 «l'elenco di fasi è quello dei contratti, per tutti» → la fase di
+interventi e ruoli si sceglie dallo stesso elenco dei contratti (`FASI_CONTRATTO`; vuota ammessa; i valori arrivati da
+Bitrix24 fuori elenco restano visibili finché non si cambiano); 4 da spiegare meglio (vedi sotto); 5 GL tolto: solo GS.
+Per la 4: la tabella `interventi` (scheda del contratto → Interventi) era lo specchio degli Interventi di Bitrix24; il
+piano prevedeva il codice `I<AA>-<progressivo>`. Per ora il codice resta libero.
+
+### Per il CHANGELOG
+
+## 18/12/2026 – Tabelle tutte modificabili in AURA, codici dei global service (GSNN) e delle gare (AAGNN)
+- Decisioni dell'utente: NocoBase non è più l'interfaccia e AURA è autonoma da Bitrix24 (flusso invertito: solo AURA →
+  Bitrix24). Le migrazioni di AURA possono cambiare vincoli, trigger e righe delle tabelle dei dati.
+- Contratti → Tipi di contratto, Codici, Tipi di ruolo, Classificazioni: si modificano in AURA (griglia, scheda,
+  «Nuova voce», «Elimina»: tipi e classificazioni si chiudono, codici e tipi di ruolo si cancellano solo se non usati).
+  Le sigle AQ, CA, BG e GS sono fisse. Le categorie restano fisse (vincolo del database).
+- Contratti: fase e classificazione modificabili; interventi e ruoli si aggiungono, si modificano e si chiudono dalla
+  scheda del contratto. Nessun campo «di Bitrix24» in sola lettura: resta tecnico solo l'ID Bitrix24.
+- Codici nuovi: global service **GSNN** (GS01, GS02…, numerati come gli accordi quadro; tipo GS «Global service»
+  creato dalla migrazione) e gare **AAGNN** (27G01: anno, G, progressivo tra le gare dell'anno; la categoria resta
+  quella del contratto). Sottovoci Global e Gare anche dal codice. Cartelle dei GS nella radice come gli AQ.
+- Migrazione 0109 (vincolo del codice, trigger del codice, tipo GS, `bitrix_id` facoltativo in interventi e ruoli).
+
+### Per il file di aggiornamento
+
+Una migrazione (**0109**). Cambiano le immagini di **api** e **frontend**. Nessun cambio al file `.env`.
+
+**B.a Copia di sicurezza delle tabelle toccate** (prima della migrazione)
+```bash
+sudo docker exec nocobase-mysql-1 sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --triggers aura contratti tipi_contratto interventi ruoli' > ~/aura_prima_0109.sql && ls -lh ~/aura_prima_0109.sql
+```
+- **Esito giusto:** l'avviso sulla password (da ignorare) e un file di qualche centinaio di kB.
+- **Se va male:** file vuoto o errore: fermati e mandami il messaggio.
+
+**B.b Controllo prima** (sola lettura: i trigger devono essere quelli della v9)
+```bash
+echo "SELECT TRIGGER_NAME, IF(ACTION_STATEMENT LIKE '%''AQ''%', IF(ACTION_STATEMENT LIKE '%''GS''%', 'gia 0109', 'v9'), 'ALTRO') AS versione FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = 'aura' AND TRIGGER_NAME LIKE 'trg_contratti_codice%'; SELECT sigla, denominazione FROM tipi_contratto ORDER BY sigla;" | sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 -t aura'
+```
+- **Esito giusto:** `trg_contratti_codice_ins v9` e `trg_contratti_codice_upd v9` (o `gia 0109` se la rilanci); i tipi AD, AQ, BG, CA (e altri se
+  ci sono). Se c'è già un tipo **GL** dimmelo.
+- **Se va male:** una riga `ALTRO` o nessuna riga: fermati e mandami l'uscita (i trigger non sono quelli attesi).
+
+**B.c Applica la migrazione 0109**
+```bash
+sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 aura' < deploy/k8s/sql/0109_contratti_global_gare.sql && echo "ok 0109"
+```
+- **Esito giusto:** `tabelle dell archivio`; una tabella con **BG** e **GS** (GS «Global service», valido, 0 contratti);
+  i conteggi dei codici (0 GS e 0 gare la prima volta); `formato_codice_con_GS_e_G OK`; `interventi YES`, `ruoli YES`;
+  i due trigger `OK 0109`; poi `ok 0109`.
+- **Se va male:** «Tabella contratti non alla v9…» o un altro errore: fermati e mandami il messaggio (la migrazione si
+  può rieseguire; la copia di B.a permette di tornare indietro).
+
+**B.d (facoltativo) Registra il GS04 che esiste già** – solo se non è già nella tabella e prima di crearne altri.
+Sostituisci anno, categoria, oggetto breve (max 40 caratteri, senza spazi) e titolo con quelli veri; RUP facoltativo
+(un'e-mail della tabella RUP):
+```bash
+echo "INSERT INTO contratti (codice, anno, categoria, oggetto_breve, titolo, tipo_contratto_id, origine, creato_da, modificato_da) SELECT 'GS04', 2024, 'S', 'OggettoBreve', 'Titolo del global service', id, 'aura', 'migrazione 0109', 'migrazione 0109' FROM tipi_contratto WHERE sigla = 'GS'; SELECT id, codice, anno, categoria, titolo FROM contratti WHERE codice LIKE 'GS%';" | sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 -t aura'
+```
+- **Esito giusto:** una riga `GS04` con i dati scritti.
+- **Se va male:** `Duplicate entry 'GS04'`: c'è già, va bene così; un altro messaggio: mandamelo.
+
+**B.e** Ricostruisci e riavvia come gli altri aggiornamenti: `sudo docker compose build frontend api`,
+`sudo docker compose up -d`, dopo due minuti `sudo docker compose ps` (tutti `Up`, api `healthy`) e `ready` = `200`.
+
+**Parte C – nel browser** (Ctrl+F5; come utente con «Usa» su Contratti)
+
+**C.1 Tipi di contratto**
+- Contratti → Tipi di contratto: c'è **GS – Global service** con sottovoce «Global». Pulsanti **Nuova voce** ed
+  **Elimina**. Prova: Nuova voce `PROVA` / «Prova», poi clic sulla denominazione e cambiala, poi **Elimina** →
+  «Valido» spento (chiusa, non cancellata).
+- Su AQ, CA, BG o GS: cambiare la sigla o eliminare dà un messaggio («…non si cambia» / «…non si chiude»).
+- **Se va male:** mandami il messaggio.
+
+**C.2 Classificazioni, Codici, Tipi di ruolo**
+- Le celle si modificano con un clic (Invio salva); **Nuova voce** crea; **Elimina** sul codice D36C (usato dai
+  contratti) dà «Codice assegnato a N contratti: non si elimina».
+- Tipi di ruolo: una riga «Da importare» non si modifica (messaggio «aggiungila con Nuova voce o Importa»).
+- Categorie: lucchetto «Valori fissi del database», nessun pulsante.
+
+**C.3 Fase e classificazione dei contratti**
+- Contratti → Diretti: le colonne si chiamano **Fase** e **Classificazione** e si cambiano dal menu; il cambio compare
+  nella scheda → Storico.
+
+**C.4 Interventi e ruoli**
+- Scheda di un contratto → Interventi: **Nuovo intervento** (titolo, categoria) → la riga compare con «ID Bitrix24»
+  vuoto; si modifica con un clic; **Elimina** la toglie dall'elenco.
+- Ruoli: **Nuovo ruolo** (ruolo, titolo, collega) → compare; Elimina lo toglie.
+
+**C.5 Global e Gare**
+- Contratti → Global: vuota (o con il GS04 se hai fatto B.d) con il testo «Nessun global service con questi filtri…».
+- Contratti → Gare: le gare di tipo BG di prima, con il loro codice di prima.
+
+**C.6 Utente con «Mostra»** (facoltativo): tabelle e schede visibili, nessuna modifica (caselle grigie, pulsanti spenti).
+
+| Passo | Cosa mandarmi |
+|---|---|
+| B.b | l'uscita (trigger e tipi) |
+| B.c | le tabelle di controllo |
+| B.d | la riga del GS04 (se l'hai fatto) |
+| C.1-C.6 | solo ciò che non va come descritto |

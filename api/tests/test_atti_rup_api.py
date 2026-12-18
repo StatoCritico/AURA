@@ -212,9 +212,10 @@ class FiltroRupApi(unittest.TestCase):
 
     # --- eliminazione (decisione del 30/11/2026) ---
 
-    def test_eliminazione_per_gruppo_di_fasi(self):
-        """Admin tutto; Amministrativi solo le fasi del gruppo Affidamento (00-29) di qualunque
-        contratto; RUP i suoi tranne quelle; gli altri gruppi i propri."""
+    def test_eliminazione_per_gestione_della_fase(self):
+        """Admin tutto; Amministrativi le fasi con gestione «Amministrativi» (Affidamento 00-29, 44,
+        45) o «Mista» (41-43) di qualunque contratto; RUP i suoi nelle fasi «RUP» e «Mista»; gli
+        altri gruppi i propri."""
         fasi = {f["codice"]: f["id"] for f in self._ok(self._client("tecnico").get("/api/v1/fasi"))}
         t = self._client("tecnico")
         modello = next(m for m in t.get("/api/v1/modelli").get_json() if m["codice"] == "AURA_DD_AFFIDAMENTO_DIRETTO_LAVORI")
@@ -238,6 +239,19 @@ class FiltroRupApi(unittest.TestCase):
         self._ok(a.delete(f"/api/v1/bozze/{pfte}"), 404)
         self._ok(a.delete(f"/api/v1/bozze/{con}"), 204)
         self._ok(p.delete(f"/api/v1/bozze/{pfte}"), 204)
+        # 41-43 (Mista): li eliminano entrambi; 44 Ordini e 45 Fatture: solo gli Amministrativi
+        mod1, mod2, ordini, fatture = atto("1", "41"), atto("1", "43"), atto("1", "44"), atto("1", "45")
+        elenco = {b["id"]: b["eliminabile"] for b in self._ok(p.get("/api/v1/bozze"))}
+        self.assertEqual([elenco[x] for x in (mod1, mod2, ordini, fatture)], [True, True, False, False])
+        elenco = {b["id"]: b["eliminabile"] for b in self._ok(a.get("/api/v1/bozze"))}
+        self.assertEqual([elenco[x] for x in (mod1, mod2, ordini, fatture)], [True, True, True, True])
+        self._ok(p.delete(f"/api/v1/bozze/{ordini}"), 404)
+        self._ok(p.delete(f"/api/v1/bozze/{mod1}"), 204)
+        self._ok(a.delete(f"/api/v1/bozze/{mod2}"), 204)
+        self._ok(a.delete(f"/api/v1/bozze/{fatture}"), 204)
+        # un altro RUP non elimina le fasi miste di un contratto non suo (non le vede nemmeno)
+        self._ok(self._client("luca.soprani").delete(f"/api/v1/bozze/{ordini}"), 404)
+        self._ok(a.delete(f"/api/v1/bozze/{ordini}"), 204)  # gli altri test contano gli atti
         x = atto("5", "23")
         self._ok(self._client("admin").delete(f"/api/v1/bozze/{x}"), 204)
 
@@ -307,6 +321,9 @@ class FiltroRupApi(unittest.TestCase):
         self.assertEqual(fasi["59"], "esecuzione")
         self.assertEqual(fasi["98"], "chiusura")
         self.assertEqual(fasi["99"], "archivio")
+        gestione = {f["codice"]: f["gestione"] for f in self._ok(c.get("/api/v1/fasi"))}
+        self.assertEqual([gestione[x] for x in ("23", "33", "40", "41", "43", "44", "45", "48", "95")],
+                         ["Amministrativi", "RUP", "RUP", "Mista", "Mista", "Amministrativi", "Amministrativi", "RUP", "RUP"])
 
 
 class GruppiFasi(unittest.TestCase):

@@ -7,6 +7,8 @@ CONTRATTI montata nel container). I contratti seguono la struttura delle regole 
     CONTRATTI \ AA \ X \ AAXNN_SIGLA_OggettoBreve \ NN_Fase
     CONTRATTI \ AQNN_OggettoBreve \ NN_Fase                            (accordo quadro)
     CONTRATTI \ AQNN_OggettoBreve \ AQNNCANN_OggettoBreve \ NN_Fase   (contratto applicativo)
+    CONTRATTI \ GSNN_OggettoBreve \ NN_Fase                            (global service, come gli AQ: 0109)
+    CONTRATTI \ AA \ G \ AAGNN_SIGLA_OggettoBreve \ NN_Fase          (gara, come gli AAXNN: 0109)
 
 e la cartella di ciascuno è `contratti.percorso_cartella` di NocoBase: la chiave "contratti" è
 quindi la radice stessa (sottocartella "."). Catasto (visure) ed energia hanno una sottocartella
@@ -33,7 +35,7 @@ RADICE_PREDEFINITA = "/mnt/CONTRATTI"
 # "." = la radice stessa (i contratti: AA\X\AAXNN_SIGLA_OggettoBreve sotto CONTRATTI)
 RADICE_STESSA = "."
 SOTTOCARTELLE: dict[str, tuple[str, str]] = {
-    "contratti": ("Contratti (anno\\categoria\\AAXNN_SIGLA_Oggetto, AQ nella radice, regole v04)", RADICE_STESSA),
+    "contratti": ("Contratti (anno\\categoria\\AAXNN_SIGLA_Oggetto, AQ e GS nella radice, regole v04)", RADICE_STESSA),
     "catasto": ("Catasto (visure)", "CATASTO"),
     "energia": ("Energia", "ENERGIA"),
 }

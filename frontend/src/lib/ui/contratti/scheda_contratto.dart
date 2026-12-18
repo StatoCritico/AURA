@@ -6,14 +6,15 @@ import '../comuni.dart';
 import 'contratti_api.dart';
 import 'contratti_elenco.dart';
 import 'cronologia.dart';
+import 'tabelle_riferimento.dart';
 
-/// Scheda singola di un contratto di NocoBase: i dati (tutte le colonne) e le schede annidate
+/// Scheda singola di un contratto: i dati (tutte le colonne) e le schede annidate
 /// secondo la famiglia (campo `schede` dell'API): accordo quadro → Contratti applicativi;
 /// affidamento, contratto applicativo, gara e global service → Ordini di lavoro (AURA) e
-/// Interventi (Bitrix24); tutti →
-/// Ruoli (Bitrix24, sola lettura); servizio professionale → i ruoli che il professionista copre
-/// sui contratti serviti; sempre la Cronologia (eventi con fonte, D2: cronologia.dart) e lo Storico
-/// delle modifiche (trigger di NocoBase).
+/// Interventi; tutti → Ruoli; servizio professionale → i ruoli che il professionista copre sui
+/// contratti serviti; sempre la Cronologia (eventi con fonte, D2: cronologia.dart) e lo Storico
+/// delle modifiche (trigger del database). Interventi e ruoli erano specchi di Bitrix24: dal
+/// 18/12/2026 si scrivono in AURA (decisione dell'utente: AURA autonoma da Bitrix24).
 class SchedaContratto extends StatelessWidget {
   const SchedaContratto({
     super.key,
@@ -67,9 +68,11 @@ class SchedaContratto extends StatelessWidget {
               _Applicativi(contrattoId: id, riferimenti: riferimenti)),
           'ordini_lavoro' => ('Ordini di lavoro', Icons.assignment_outlined,
               _OrdiniLavoro(contrattoId: id, solaLettura: solaLettura)),
-          'interventi' => ('Interventi', Icons.construction_outlined, _Interventi(contrattoId: id)),
-          'ruoli_mappati' => ('Ruoli coperti', Icons.badge_outlined, _Ruoli(contrattoId: id, mappati: true)),
-          _ => ('Ruoli', Icons.badge_outlined, _Ruoli(contrattoId: id)),
+          'interventi' => ('Interventi', Icons.construction_outlined,
+              _Interventi(contrattoId: id, riferimenti: riferimenti, solaLettura: solaLettura)),
+          'ruoli_mappati' => ('Ruoli coperti', Icons.badge_outlined,
+              _Ruoli(contrattoId: id, riferimenti: riferimenti, mappati: true, solaLettura: solaLettura)),
+          _ => ('Ruoli', Icons.badge_outlined, _Ruoli(contrattoId: id, riferimenti: riferimenti, solaLettura: solaLettura)),
         },
       ('Cronologia', Icons.timeline, CronologiaContratto(contrattoId: id, solaLettura: solaLettura)),
       ('Storico', Icons.history, _Storico(contrattoId: id)),
@@ -250,15 +253,43 @@ class _RiepilogoOrdini extends StatelessWidget {
   }
 }
 
-/// Ruoli del contratto (specchio dei Ruoli di Bitrix24, D87, sola lettura): chi serve il contratto
-/// (DL, CSE, DEC... dal contratto del professionista o da un collega). Con [mappati] (servizio
-/// professionale): i ruoli che il professionista copre con questo contratto, ciascuno sul
-/// contratto servito.
+/// Pulsanti «Nuovo» ed «Elimina» (chiude: valido_al) delle schede annidate scritte da AURA.
+List<Widget> _azioniRiga({
+  required bool solaLettura,
+  required String nuovo,
+  required VoidCallback onNuovo,
+  required Map<String, dynamic>? selezionata,
+  required VoidCallback onElimina,
+}) =>
+    [
+      // con «Mostra» (sola consultazione) visibili ma disattivati
+      AzioneModifica(
+        consultazione: solaLettura,
+        child: FilledButton.tonalIcon(onPressed: onNuovo, icon: const Icon(Icons.add), label: Text(nuovo)),
+      ),
+      AzioneModifica(
+        consultazione: solaLettura,
+        child: IconButton(
+          tooltip: 'Elimina la riga selezionata (resta nello storico come chiusa)',
+          onPressed: selezionata == null ? null : onElimina,
+          icon: IconaElimina(attiva: selezionata != null),
+        ),
+      ),
+    ];
+
+List<String> _tipiRuolo(Map<String, dynamic> rif) => [for (final t in (rif['tipi_ruolo'] as List? ?? const [])) '$t'];
+
+/// Ruoli del contratto (D87): chi serve il contratto (DL, CSE, DEC... dal contratto del
+/// professionista o da un collega). Con [mappati] (servizio professionale): i ruoli che il
+/// professionista copre con questo contratto, ciascuno sul contratto servito. Dal 18/12/2026 si
+/// scrivono in AURA (prima specchio dei Ruoli di Bitrix24).
 class _Ruoli extends StatefulWidget {
-  const _Ruoli({required this.contrattoId, this.mappati = false});
+  const _Ruoli({required this.contrattoId, required this.riferimenti, this.mappati = false, this.solaLettura = false});
 
   final Object contrattoId;
+  final Map<String, dynamic> riferimenti;
   final bool mappati;
+  final bool solaLettura;
 
   @override
   State<_Ruoli> createState() => _RuoliState();
@@ -267,9 +298,11 @@ class _Ruoli extends StatefulWidget {
 class _RuoliState extends State<_Ruoli> {
   late final ContrattiApi _api = ContrattiApi(apiDi(context));
   late Future<Map<String, dynamic>> _ruoli = _api.ruoli(widget.contrattoId);
+  Map<String, dynamic>? _selezionato;
 
   void _ricarica() {
     setState(() {
+      _selezionato = null;
       _ruoli = _api.ruoli(widget.contrattoId);
     });
   }
@@ -277,71 +310,185 @@ class _RuoliState extends State<_Ruoli> {
   static String _breve(Object? c) =>
       c is Map ? [c['codice'], c['titolo']].whereType<String>().join(' – ') : '';
 
-  @override
-  Widget build(BuildContext context) => Caricamento<Map<String, dynamic>>(
-        future: _ruoli,
-        riprova: _ricarica,
-        builder: (context, dati) {
-          final righe = ((widget.mappati ? dati['ruoli_mappati'] : dati['ruoli']) as List? ?? const []).cast<Map<String, dynamic>>();
-          return TabellaScheda(
-            colonne: [
-              const ColonnaTabella('tipo_ruolo', 'Ruolo', larghezza: 260),
-              const ColonnaTabella('titolo', 'Titolo', larghezza: 260),
-              const ColonnaTabella('collega', 'Collega', larghezza: 180),
-              if (widget.mappati)
-                ColonnaTabella('contratto_servito_id', 'Contratto servito', larghezza: 360,
-                    testo: (r) => _breve(r['contratto_servito']))
-              else
-                ColonnaTabella('contratto_id', 'Con il contratto del professionista', larghezza: 360,
-                    testo: (r) => _breve(r['contratto'])),
-              const ColonnaTabella('stato', 'Fase (Bitrix24)', larghezza: 130),
-              const ColonnaTabella('data_inizio', 'Dal', tipo: TipoColonna.data, larghezza: 110),
-              const ColonnaTabella('data_fine', 'Al', tipo: TipoColonna.data, larghezza: 110),
-              const ColonnaTabella('compenso', 'Compenso', tipo: TipoColonna.importo, larghezza: 130),
-            ],
-            righe: righe,
-            vuota: dati['avviso'] as String? ?? 'Nessun ruolo',
-            titoloScheda: (r) => '${r['tipo_ruolo'] ?? ''} – ${r['titolo'] ?? ''}',
-            azioni: const [
-              Text.rich(TextSpan(children: [
-                WidgetSpan(child: Icon(Icons.lock_outline, size: 16)),
-                TextSpan(text: ' Ruoli di Bitrix24: si modificano in Bitrix24'),
-              ])),
-            ],
-          );
-        },
-      );
-}
+  Future<void> _nuovo() async {
+    final dati = await chiediNuovaRiga(context, widget.mappati ? 'Nuovo ruolo coperto' : 'Nuovo ruolo', [
+      campoNuovo('tipo_ruolo', 'Ruolo', scelte: [for (final t in _tipiRuolo(widget.riferimenti)) (t, t)]),
+      campoNuovo('titolo', 'Titolo', obbligatorio: true),
+      if (widget.mappati)
+        campoNuovo('contratto_servito_id', 'Contratto servito (id)', obbligatorio: true, aiuto: 'id del contratto servito')
+      else
+        campoNuovo('collega', 'Collega', aiuto: 'nome del collega interno, se il ruolo non è di un professionista'),
+    ]);
+    if (dati == null) return;
+    if (dati['contratto_servito_id'] is String) {
+      dati['contratto_servito_id'] = int.tryParse(dati['contratto_servito_id'] as String) ?? dati['contratto_servito_id'];
+    }
+    try {
+      await _api.nuovoRuolo(widget.contrattoId, dati, mappato: widget.mappati);
+      _ricarica();
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    }
+  }
 
-/// Interventi di Bitrix24 collegati al contratto (specchio in NocoBase, sola lettura).
-class _Interventi extends StatelessWidget {
-  const _Interventi({required this.contrattoId});
-
-  final Object contrattoId;
+  Future<void> _elimina() async {
+    final r = _selezionato!;
+    if (!await conferma(context, 'Eliminare il ruolo?', '«${r['titolo'] ?? ''}» sarà chiuso (non si cancella).')) return;
+    try {
+      await _api.eliminaRuolo(r['id'] as Object);
+      _ricarica();
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    }
+  }
 
   @override
-  Widget build(BuildContext context) => Caricamento<List<Map<String, dynamic>>>(
-        future: ContrattiApi(apiDi(context)).interventi(contrattoId),
-        builder: (context, righe) => TabellaScheda(
-          colonne: const [
-            ColonnaTabella('codice', 'Codice', larghezza: 100),
-            ColonnaTabella('titolo', 'Titolo', tipo: TipoColonna.testoLungo, larghezza: 360),
-            ColonnaTabella('categoria', 'Categoria', larghezza: 100),
-            ColonnaTabella('stato', 'Fase (Bitrix24)', larghezza: 140),
-            ColonnaTabella('ordine_di_lavoro', 'Ordine di lavoro', larghezza: 130),
-            ColonnaTabella('importo', 'Importo', tipo: TipoColonna.importo, larghezza: 130),
-            ColonnaTabella('data_inizio', 'Inizio', tipo: TipoColonna.data, larghezza: 110),
-            ColonnaTabella('data_fine', 'Fine', tipo: TipoColonna.data, larghezza: 110),
-            ColonnaTabella('rup_nome', 'RUP', larghezza: 160),
+  Widget build(BuildContext context) {
+    final m = !widget.solaLettura;
+    return Caricamento<Map<String, dynamic>>(
+      future: _ruoli,
+      riprova: _ricarica,
+      builder: (context, dati) {
+        final righe = ((widget.mappati ? dati['ruoli_mappati'] : dati['ruoli']) as List? ?? const []).cast<Map<String, dynamic>>();
+        return TabellaScheda(
+          colonne: [
+            ColonnaTabella('tipo_ruolo', 'Ruolo', tipo: TipoColonna.scelta, larghezza: 260, modificabile: m,
+                scelte: [for (final t in _tipiRuolo(widget.riferimenti)) (t, t)]),
+            ColonnaTabella('titolo', 'Titolo', larghezza: 260, modificabile: m),
+            ColonnaTabella('collega', 'Collega', larghezza: 180, modificabile: m),
+            if (widget.mappati)
+              ColonnaTabella('contratto_servito_id', 'Contratto servito', larghezza: 360,
+                  testo: (r) => _breve(r['contratto_servito']))
+            else
+              ColonnaTabella('contratto_id', 'Con il contratto del professionista', larghezza: 360,
+                  testo: (r) => _breve(r['contratto'])),
+            ColonnaTabella('stato', 'Fase', tipo: TipoColonna.scelta, larghezza: 130, modificabile: m,
+                scelte: _fasi(widget.riferimenti)),
+            ColonnaTabella('data_inizio', 'Dal', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
+            ColonnaTabella('data_fine', 'Al', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
+            ColonnaTabella('compenso', 'Compenso', tipo: TipoColonna.importo, larghezza: 130, modificabile: m),
+            ColonnaTabella('note', 'Note', tipo: TipoColonna.testoLungo, larghezza: 260, modificabile: m),
+            const ColonnaTabella('bitrix_id', 'ID Bitrix24', tipo: TipoColonna.intero, larghezza: 100),
           ],
           righe: righe,
-          vuota: 'Nessun intervento collegato',
-          titoloScheda: (r) => '${r['codice'] ?? ''} ${r['titolo'] ?? ''}',
-        ),
-      );
+          vuota: dati['avviso'] as String? ?? 'Nessun ruolo',
+          titoloScheda: (r) => '${r['tipo_ruolo'] ?? ''} – ${r['titolo'] ?? ''}',
+          onSelezione: (r) => setState(() => _selezionato = r),
+          onSalvaCampo: widget.solaLettura ? null : (riga, campo, valore) => _api.modificaRuolo(riga['id'] as Object, {campo: valore}),
+          azioni: _azioniRiga(
+            solaLettura: widget.solaLettura,
+            nuovo: 'Nuovo ruolo',
+            onNuovo: _nuovo,
+            selezionata: _selezionato,
+            onElimina: _elimina,
+          ),
+        );
+      },
+    );
+  }
 }
 
-/// Storico delle modifiche del contratto (scritto dal trigger di NocoBase, anche per le modifiche
+/// Categorie degli interventi (vincolo ck_interventi_categoria).
+const categorieInterventi = ['lavori', 'servizi', 'forniture'];
+
+/// Interventi collegati al contratto. Dal 18/12/2026 si scrivono in AURA (prima specchio degli
+/// Interventi di Bitrix24); l'ID Bitrix24 è tecnico.
+class _Interventi extends StatefulWidget {
+  const _Interventi({required this.contrattoId, required this.riferimenti, this.solaLettura = false});
+
+  final Object contrattoId;
+  final Map<String, dynamic> riferimenti;
+  final bool solaLettura;
+
+  @override
+  State<_Interventi> createState() => _InterventiState();
+}
+
+class _InterventiState extends State<_Interventi> {
+  late final ContrattiApi _api = ContrattiApi(apiDi(context));
+  late Future<List<Map<String, dynamic>>> _righe = _api.interventi(widget.contrattoId);
+  Map<String, dynamic>? _selezionato;
+
+  void _ricarica() => setState(() {
+        _selezionato = null;
+        _righe = _api.interventi(widget.contrattoId);
+      });
+
+  List<(Object?, String)> get _classificazioni => [
+        for (final c in (widget.riferimenti['classificazioni'] as List? ?? const []).cast<Map<String, dynamic>>())
+          (c['id'] as Object?, '${c['sigla']} – ${c['denominazione']}'),
+      ];
+
+  Future<void> _nuovo() async {
+    final dati = await chiediNuovaRiga(context, 'Nuovo intervento', [
+      campoNuovo('titolo', 'Titolo', obbligatorio: true),
+      campoNuovo('categoria', 'Categoria', obbligatorio: true, scelte: [for (final c in categorieInterventi) (c, c)]),
+      campoNuovo('codice', 'Codice'),
+      campoNuovo('classificazione_id', 'Classificazione', scelte: _classificazioni),
+    ]);
+    if (dati == null) return;
+    try {
+      await _api.nuovoIntervento(widget.contrattoId, dati);
+      _ricarica();
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    }
+  }
+
+  Future<void> _elimina() async {
+    final r = _selezionato!;
+    if (!await conferma(context, 'Eliminare l\'intervento?', '«${r['titolo'] ?? ''}» sarà chiuso (non si cancella).')) return;
+    try {
+      await _api.eliminaIntervento(r['id'] as Object);
+      _ricarica();
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = !widget.solaLettura;
+    return Caricamento<List<Map<String, dynamic>>>(
+      future: _righe,
+      riprova: _ricarica,
+      builder: (context, righe) => TabellaScheda(
+        colonne: [
+          ColonnaTabella('codice', 'Codice', larghezza: 100, modificabile: m),
+          ColonnaTabella('titolo', 'Titolo', tipo: TipoColonna.testoLungo, larghezza: 360, modificabile: m),
+          ColonnaTabella('categoria', 'Categoria', tipo: TipoColonna.scelta, larghezza: 110, modificabile: m,
+              scelte: [for (final c in categorieInterventi) (c, c)]),
+          ColonnaTabella('stato', 'Fase', tipo: TipoColonna.scelta, larghezza: 140, modificabile: m,
+              scelte: _fasi(widget.riferimenti)),
+          ColonnaTabella('classificazione_id', 'Classificazione', tipo: TipoColonna.scelta, larghezza: 200, modificabile: m,
+              scelte: _classificazioni),
+          ColonnaTabella('ordine_di_lavoro', 'Ordine di lavoro', larghezza: 130, modificabile: m),
+          ColonnaTabella('importo', 'Importo', tipo: TipoColonna.importo, larghezza: 130, modificabile: m),
+          ColonnaTabella('data_inizio', 'Inizio', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
+          ColonnaTabella('data_fine', 'Fine', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
+          ColonnaTabella('rup_nome', 'RUP', larghezza: 160, modificabile: m),
+          ColonnaTabella('note', 'Note', tipo: TipoColonna.testoLungo, larghezza: 260, modificabile: m),
+          const ColonnaTabella('bitrix_id', 'ID Bitrix24', tipo: TipoColonna.intero, larghezza: 100),
+        ],
+        righe: righe,
+        vuota: 'Nessun intervento collegato',
+        titoloScheda: (r) => '${r['codice'] ?? ''} ${r['titolo'] ?? ''}',
+        onSelezione: (r) => setState(() => _selezionato = r),
+        onSalvaCampo:
+            widget.solaLettura ? null : (riga, campo, valore) => _api.modificaIntervento(riga['id'] as Object, {campo: valore}),
+        azioni: _azioniRiga(
+          solaLettura: widget.solaLettura,
+          nuovo: 'Nuovo intervento',
+          onNuovo: _nuovo,
+          selezionata: _selezionato,
+          onElimina: _elimina,
+        ),
+      ),
+    );
+  }
+}
+
+/// Storico delle modifiche del contratto (scritto dal trigger del database, anche per le modifiche
 /// fatte da AURA e dalle copie notturne).
 class _Storico extends StatelessWidget {
   const _Storico({required this.contrattoId});
@@ -365,3 +512,7 @@ class _Storico extends StatelessWidget {
         ),
       );
 }
+
+/// Fasi di interventi e ruoli: lo stesso elenco dei contratti (riferimenti['fasi']).
+List<(Object?, String)> _fasi(Map<String, dynamic> riferimenti) =>
+    [for (final f in (riferimenti['fasi'] as List? ?? const [])) (f as Object?, '$f')];

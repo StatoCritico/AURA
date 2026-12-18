@@ -11,8 +11,8 @@ import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
 /// Contratti sulle tabelle reali di NocoBase: sottovoci (Servizi professionali al posto degli
-/// incarichi, D87), filtri per famiglia e categoria, colonne fisse e decise da Bitrix24 in sola
-/// lettura, vocabolari di NocoBase non modificabili.
+/// incarichi, D87), filtri per famiglia e categoria, colonne fisse in sola lettura, fase e
+/// classificazione modificabili in AURA (18/12/2026).
 void main() {
   final riferimenti = {
     'tipi': [
@@ -147,12 +147,16 @@ void main() {
     expect(find.byTooltip('I · Servizi professionali'), findsOneWidget);
   });
 
-  test('colonne del contratto: fissi e Bitrix24 in sola lettura', () {
+  test('colonne del contratto: fissi in sola lettura, fase e classificazione modificabili (18/12/2026)', () {
     final colonne = {for (final c in colonneContratti(riferimenti)) c.campo: c};
-    for (final campo in ['codice', 'anno', 'categoria', 'sigla_operatore', 'stato', 'classificazione_id', 'uuid']) {
+    for (final campo in ['codice', 'anno', 'categoria', 'sigla_operatore', 'uuid', 'bitrix_id', 'progressivo']) {
       expect(colonne[campo]!.modificabile, isFalse, reason: campo);
     }
-    for (final campo in ['titolo', 'rup_email', 'cig', 'importo', 'percorso_cartella', 'codice_appalti_aura_id']) {
+    expect(colonne['stato']!.scelte!.map((s) => s.$1), ['istruttoria', 'esecuzione']);
+    expect(colonne['classificazione_id']!.scelte!.single.$2, 'MSTR – Manutenzione straordinaria');
+    expect(colonne['stato']!.titolo, 'Fase');
+    for (final campo in ['titolo', 'rup_email', 'cig', 'importo', 'percorso_cartella', 'codice_appalti_aura_id',
+        'stato', 'classificazione_id']) {
       expect(colonne[campo]!.modificabile, isTrue, reason: campo);
     }
     expect(campoApiContratto('codice_appalti_aura_id'), 'codice_appalti_id');

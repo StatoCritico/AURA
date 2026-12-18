@@ -39,7 +39,13 @@ per l'Ufficio tecnico dell'AUSL della Romagna. Installazione sul server **dati-t
   `AQNN_Oggetto\AQNNCANN_Oggetto`, D108): la chiave `contratti` è la radice stessa e la cartella di ogni
   contratto è `contratti.percorso_cartella` di NocoBase; catasto (visure) ed energia hanno una sottocartella
   configurabile in Archivi → Percorsi. Leggerle con `common/percorsi.py` – chiave → percorso.
-- **Database NocoBase (29/11/2026, decisione dell'utente)**: patrimonio e contratti sono le tabelle REALI del database
+- **AURA unica interfaccia e autonoma da Bitrix24 (18/12/2026, decisioni dell'utente)**: NocoBase non si usa più;
+  tutte le tabelle dei dati si modificano in AURA (tranne ciò che è calcolato o di sistema: codici assegnati dai
+  trigger, id, date, `bitrix_id`); le migrazioni di AURA **possono** cambiare vincoli, trigger e righe di quelle
+  tabelle, prudenti e rieseguibili (con una tabella provvisoria se servono trigger e la tabella manca, come la 0109,
+  perché la CI esegue le migrazioni su un database senza le tabelle dei dati). Flusso invertito: nessun dato da
+  Bitrix24 verso AURA. Dettagli: `progettazione/aura_nocobase.md` (riquadro iniziale), `progettazione/aura_contratti.md`.
+- **Database NocoBase (29/11/2026, decisione dell'utente; superata in parte il 18/12, punto sopra)**: patrimonio e contratti sono le tabelle REALI del database
   `nocobase` su datitec (MySQL 8.4, porta 3307), fonte autorevole con trigger, CHECK e copie notturne di Bitrix24:
   AURA le legge e le scrive (`NOCOBASE_DATABASE_URL`, `common/nocobase/`, `db_nocobase()` in `api/src/deps.py`) senza
   mai alterarne la struttura né cancellare righe (`valido_al`), con `origine='aura'` e `modificato_da` = utente AURA.

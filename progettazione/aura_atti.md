@@ -207,13 +207,15 @@ Le fasi v04 senza corrispondente: nessuna (tutte le 39 sono nel foglio «Corrisp
 52 attive (21/7/18/5/1), più le eventuali fasi a mano su codici liberi; disattivate = le eventuali righe spostate al passo 3.
 Il pacchetto `pacchetto/aura` passa alla versione 2026.12-1 con le fasi v06 nei modelli (23, 36, 49, 01).
 
-**Permessi** (`puo_eliminare`, invariata la regola del 30/11): gli Amministrativi eliminano gli atti del gruppo
+**Permessi** (`puo_eliminare`; dal pomeriggio del 18/12 per fase con la colonna «Gestione», vedi «Gestione delle
+fasi e cartelle v06»; quella che segue è la regola per gruppo della mattina): gli Amministrativi eliminano gli atti del gruppo
 **Affidamento 00-29** (prima «Amministrazione» 00-20), i RUP quelli dei loro contratti nelle altre fasi. Effetti del
 nuovo elenco: le fasi che erano 13-20 v04 (Professionisti, Modifiche, Opzioni, Varianti, Ordini, Fatture) ora sono in
 Esecuzione 40-45: **i loro atti li elimina il RUP, non più l'Amministrativo**; 18_Verbali e 25_Deroghe, 26_Accesso_Atti,
 29_Contratto restano Affidamento.
 
-**Riconoscimento delle cartelle** (`riconosci_cartella` / `fase_da_cartella`): nome v06 esatto, poi v05, poi v04
+**Riconoscimento delle cartelle** (superato nel pomeriggio del 18/12: ora solo nomi v06, vedi «Solo cartelle v06»
+più sotto; quella che segue è la versione della mattina) (`riconosci_cartella` / `fase_da_cartella`): nome v06 esatto, poi v05, poi v04
 (senza badare alle maiuscole, anche con il prefisso `Z_`), poi parole chiave (colonna H: le corte fino a 4 lettere solo
 come parola intera, le altre all'inizio di una parola; vince la più lunga). Il solo numero non basta (09_Atto v04 ≠
 09_CIG_CUP v06). Non sono fasi: `_Lavoro`, `_Lavoro2`, `Z_LAVORO`, le cartelle dei contratti applicativi (`AQ03CA08_…`).
@@ -242,7 +244,7 @@ es. `AURA_TEST_MYSQL="mysql -h 127.0.0.1 -uroot -proot"`), `common/tests/test_cr
 ## 18/12/2026 – Atti: fasi dei contratti v06, gruppo «Affidamento»
 - Fasi dei contratti v06 (52 fasi) al posto delle v04: Affidamento 00-29 (era «Amministrazione» 00-20), Progettazione 30-39 (con DOCFAP e DIP prima del PFTE), Esecuzione 40-60, Chiusura 91-98, Archivio 99; migrazione 0108 (rieseguibile): le fasi v04 diventano le v06 sulla stessa riga e gli atti le seguono, modelli di atto convertiti.
 - Il file di lavoro delle fasi è nel repository: progettazione/fasi/fasi_contratti_v06.xlsx (con LEGGIMI.md); un test verifica che file, codice e migrazione coincidano.
-- Le cartelle esistenti non si rinominano: AURA crea le cartelle v06 e riconosce quelle con i nomi v04, v05 e v06 e con le parole chiave (cronologia del contratto).
+- Le cartelle esistenti non si rinominano (la migrazione delle cartelle la fa l'utente fuori da AURA): AURA crea le cartelle v06 e riconosce solo i nomi v06 esatti (decisione dell'utente del 18/12, 11:26).
 - Eliminazione degli atti: gli Amministrativi eliminano quelli del gruppo Affidamento (00-29), i RUP quelli delle altre fasi dei loro contratti.
 - Atti → Fasi: fase di Bitrix24 corrispondente; codice 00 ammesso; pacchetto AURA 2026.12-1 con le fasi v06.
 ```
@@ -284,3 +286,107 @@ SQL
   come prima (es. SAL dalla contabilità).
 - (con un utente Amministrativo) un atto in fase 23 ha il cestino; uno in fase 48 no.
 
+
+## Gestione delle fasi e cartelle v06 – 18/12/2026
+
+Risposte dell'utente (18/12, 11:09, 11:17 e 11:26) alle domande aperte delle fasi v06:
+1. cartelle doppie: «la migrazione la faccio fuori da aura» e poi «aura riconosce solo la versione attuale delle
+   cartelle delle fasi, siamo in fase di sviluppo, le vecchie versioni vanno abbandonate finchè non stabilizziamo» →
+   AURA non copia né sposta cartelle e riconosce **solo i nomi v06** (sotto);
+2. eliminazione: Modifiche/Opzioni/Varianti a gestione mista, Ordini e Fatture agli Amministrativi (sotto);
+3. 40_Professionisti resta in Esecuzione;
+4. parole chiave: superate dal punto 1; tolte le funzioni da AURA, la colonna resta nel file («per il momento lasciale
+   nel file excel, togli solo le funzioni da aura»). Alla domanda «aura gestisce cartelle non inserite
+   nel suo elenco delle fasi?» la risposta ora è **no** (sotto).
+
+### Solo cartelle v06
+- `common/fasi_contratti.fase_da_cartella(nome)`: codice della fase solo se il nome è **esattamente** quello di una fase
+  v06 (maiuscole/minuscole e spazi ai lati indifferenti). Niente nomi v04/v05, niente prefisso `Z_`, niente parole
+  chiave: `09_Atto`, `39_PFTE`, `Contabilità`, `Z_23_Aggiudicazione` non sono fasi. Tolti `riconosci_cartella`,
+  `Riconoscimento`, le tabelle dei nomi v04/v05 e le funzioni delle parole chiave.
+- **Cartelle con altri nomi** (scelta più sobria): non si leggono e non si spostano; la **cronologia del contratto**
+  (`common/contratti/cronologia.documenti_cartella`) le elenca in un avviso «Cartelle non nell'elenco delle fasi, non
+  lette: 09_Atto, Contabilità…», così l'utente sa che esistono senza che AURA ne inventi la fase. Senza avviso restano
+  ignorate, come prima, le cartelle nascoste, `_Lavoro`/`_LavoroN`/`Z_LAVORO` e i contratti applicativi dentro l'accordo
+  quadro (`fasi_contratti.cartella_fuori_elenco`). I file sciolti nella cartella del contratto si leggono come prima
+  (senza fase). I tipi di documento della cronologia usano solo le fasi v06 (`REGOLE_FASI`, già per codice v06).
+- Nuovi atti: come prima, solo nella cartella v06 della fase scelta (`<cartella del contratto>/<NN_Fase>`).
+- **Parole chiave**: per decisione dell'utente (11:30) la colonna H «Parole chiave riconosciute nei nomi attuali»
+  **resta nel file** come promemoria (stesso contenuto e posizione; nota in fondo al foglio: AURA per ora non le usa).
+  In AURA sono tolte le funzioni: il campo `parole` non c'è più in `FaseV06` (soluzione più semplice: un dato non
+  usato non si tiene nel codice), il test di coerenza file ↔ codice salta la colonna H, la creazione delle fasi al
+  primo uso non la scrive e `/api/v1/fasi` non la restituisce più. La migrazione **0108 non è cambiata**: aggiunge
+  ancora la colonna `fasi.parole_chiave` e la riempie, ma il codice non la legge (resta nel database, innocua; il test
+  di 0108 salta quel valore).
+- Il foglio **«Corrispondenza»** resta come documentazione per la migrazione delle cartelle che l'utente fa fuori da
+  AURA; `CORRISPONDENZA` nel codice serve solo alla migrazione 0108 degli atti già classificati e ai test.
+
+### Gestione per fase (colonna «Gestione»)
+Chi gestisce, e quindi elimina, gli atti di una fase non dipende più dal gruppo ma dalla nuova colonna J
+**«Gestione»** del foglio «Fasi_v06» (`progettazione/fasi/fasi_contratti_v06.xlsx`, convalida a elenco
+`Amministrativi` / `RUP` / `Mista`, vuota per i codici liberi e `_Lavoro`, nota in fondo al foglio) e dal campo
+`gestione` di `FASI_V06` (`common/fasi_contratti.py`, costanti `AMM`, `RUP`, `MISTA`):
+
+| Gestione | Fasi | Chi elimina |
+|---|---|---|
+| Amministrativi | Affidamento 00-29 (21 fasi), 44 Ordini, 45 Fatture | gli Amministrativi, di qualunque contratto |
+| Mista | 41 Modifiche, 42 Opzioni, 43 Varianti | gli Amministrativi e il RUP del contratto |
+| RUP | Progettazione 31-37, 40 Professionisti, 47-59, Chiusura 91-98, Archivio 99 (26 fasi) | il RUP del contratto |
+
+L'amministratore elimina tutto; gli altri gruppi i propri atti (come prima). Chiusura e Archivio restano al RUP come
+nella regola precedente. Fasi non v06: un codice libero aggiunto dall'amministratore prende la gestione del suo
+gruppo (Affidamento → Amministrativi, altrimenti RUP); gli atti senza fase o in una fase spostata dalla 0108 su un
+codice provvisorio (es. `N5`) restano al RUP del contratto / all'autore, come prima.
+
+**Dove**: `common/fasi_contratti.gestione(codice)`, `common/atti_aura.gestione_fase` e `puo_eliminare(…, gestione=…)`
+(prima `gruppo=`), `api/src/ambito_bozze.py` (eliminazione) e `api/src/routers/bozze.py` (campo `eliminabile`
+dell'elenco, quindi il cestino di «I miei atti»); `/api/v1/fasi` restituisce anche `gestione`. Frontend: riga
+«Gestione: …» sotto ogni fase in **Atti → Fasi** e frase nell'introduzione (`testoGestione` in `gruppi_fasi.dart`),
+guida di «I miei atti».
+
+**Nessuna migrazione (0110 non usata)**: la regola sta solo nel codice, come i gruppi. Motivi: dipende dal codice
+della fase, che è già nel database; la fonte resta una sola (file Excel → `FASI_V06`, confrontati dal test); una
+colonna nel database andrebbe tenuta allineata con un'altra migrazione a ogni modifica e mostrata/modificata nella
+pagina Fasi senza che l'utente l'abbia chiesto. Conseguenza (scritta nel LEGGIMI): se i colleghi cambiano la colonna
+«Gestione», la modifica vale con una **nuova versione del codice** (immagine api), senza migrazione.
+
+### Test
+- `python -m unittest common.tests.test_fasi_contratti`: colonna Gestione nel file (intestazione, valori ammessi, vuota
+  per liberi e `_Lavoro`, convalida a elenco) e in `FASI_V06`; conteggi 23 Amministrativi / 26 RUP / 3 Mista; codici
+  senza fase; regole di eliminazione per Admin, Amministrativi, RUP del contratto, RUP di altri contratti, altri gruppi.
+- `api/tests`: `python -m unittest test_atti_rup_api test_atti_aura_api` (eliminazione 41-45 da RUP e Amministrativo,
+  campo `gestione` di `/api/v1/fasi`).
+- `python -m unittest common.tests.test_fasi_contratti common.tests.test_cronologia`: solo nomi v06 (anche in
+  maiuscolo), nomi v04/v05/liberi non riconosciuti e segnalati, `_Lavoro` e applicativi ignorati senza avviso; file
+  Excel con le 10 colonne (H, parole chiave, non confrontata), Gestione in J con la convalida; cronologia con l'avviso
+  delle cartelle fuori elenco.
+- Flutter: `atti_gruppi_rup_test.dart` (testoGestione), tutta la suite e `flutter analyze` senza errori né avvisi nuovi.
+
+### Per il CHANGELOG
+```
+## 18/12/2026 – Atti: gestione delle fasi (chi elimina gli atti)
+- Fasi v06: nuova colonna «Gestione» nel file delle fasi (Amministrativi, RUP, Mista). Gli Amministrativi eliminano gli atti dell'Affidamento (00-29), di 44 Ordini e 45 Fatture; il RUP del contratto quelli di Progettazione, Esecuzione, Chiusura e Archivio; 41 Modifiche, 42 Opzioni e 43 Varianti li eliminano entrambi. L'amministratore tutto.
+- Atti → Fasi: sotto ogni fase si legge la sua gestione.
+- Cartelle delle fasi: AURA riconosce solo i nomi v06 esatti (niente più nomi v04/v05 né parole chiave; queste restano nel file delle fasi come promemoria); la cronologia del contratto elenca in un avviso le cartelle con altri nomi, che non legge. La migrazione delle cartelle vecchie la fa l'ufficio fuori da AURA.
+```
+
+### Per il file di aggiornamento
+Cambiano le immagini di **api** e **frontend**; **nessuna migrazione** (0110 non usata); nessun cambio al file `.env`.
+
+**B.x** Nessun passo in più: dopo `git pull`, ricostruisci e riavvia **api** e **frontend** come al solito.
+
+**C.x Atti → Fasi** (Ctrl+F5)
+- **Esito giusto:** sotto 23 Aggiudicazione si legge «Gestione: Amministrativi (eliminano gli atti)»; sotto 41 Modifiche,
+  42 Opzioni, 43 Varianti «Gestione: mista (…)»; sotto 44 Ordini e 45 Fatture «Gestione: Amministrativi…»; sotto 48
+  Esecuzione «Gestione: RUP del contratto…».
+
+**C.y Cestino da Amministrativo** (con un utente del gruppo Amministrativi, **Atti → I miei atti**)
+- **Esito giusto:** hanno il cestino gli atti nelle fasi 00-29 e 41, 42, 43, 44, 45; **non** ce l'hanno quelli in 33, 48, 49, 95.
+
+**C.z Cestino da RUP** (con un RUP, su un suo contratto)
+- **Esito giusto:** hanno il cestino gli atti nelle fasi 41, 42, 43 e 48; **non** ce l'hanno quelli in 23, 44, 45.
+- **Se va male:** mandami fase e utente.
+
+**C.w Cronologia di un contratto con cartelle vecchie** (es. con `45_Contab` o `09_Atto`)
+- **Esito giusto:** in alto l'avviso «Cartelle non nell'elenco delle fasi, non lette: …» con i nomi delle cartelle
+  vecchie; i documenti delle cartelle v06 (es. `49_Contab`) compaiono come prima, quelli delle cartelle vecchie no.

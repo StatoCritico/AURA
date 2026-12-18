@@ -4,7 +4,7 @@ datati delle tabelle di NocoBase e di AURA, ciascuno con tabella, campo e riga c
 
   NocoBase  contratti (avvio della procedura, determina, inizio, fine), contratti_storico (cambi di
             fase, importo, chiusura), contratti applicativi di un accordo quadro, interventi e
-            ruoli (specchi di Bitrix24);
+            ruoli (prima specchi di Bitrix24, dal 18/12/2026 scritti in AURA);
   AURA      contratti_aura (data di nascita), ordini_lavoro (emissione, avvio, fine), bozze degli
             atti legate al contratto (data dell'atto indicata, altrimenti creazione della bozza).
 
@@ -86,7 +86,7 @@ async def candidati_contratto(dbn: AsyncSession, db: AsyncSession | None, ente_i
         out.append(_campo("applicativo", a.data_inizio, f"{nome} (inizio)", t, "data_inizio", a.id))
         out.append(_campo("applicativo", a.data_fine, f"{nome} (fine prevista)", t, "data_fine", a.id))
 
-    # interventi e ruoli (Bitrix24)
+    # interventi e ruoli
     q = (await scrittura.seleziona(dbn, Intervento)).where(Intervento.contratto_id == c.id)
     for i in await dbn.scalars(q.order_by(Intervento.id)):
         nome = f"Intervento {i.codice or i.id}: {i.titolo}"

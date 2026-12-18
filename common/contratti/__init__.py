@@ -8,9 +8,9 @@ ordini di lavoro (common/contratti/modelli.py, migrazione 0050_aura_contratti_ex
 Famiglie dei contratti, ricavate da tipo di contratto e categoria (in quest'ordine: vale la prima):
   Accordi quadro          tipo AQ;
   Contratti applicativi   tipo CA, oppure con l'accordo quadro (padre_id);
-  Gare                    tipo BG (bando di gara);
-  Global                  tipo global service: sigla GS o GL (NocoBase oggi non l'ha: la famiglia resta
-                          vuota finché non si crea il tipo in Contratti → Tipi di contratto);
+  Gare                    tipo BG (bando di gara), oppure codice AAGNN (es. 27G01, migrazione 0109);
+  Global                  tipo global service (sigla GS, creato dalla migrazione 0109), oppure
+                          codice GSNN (es. GS04);
   Servizi professionali   categorie I ed E (D87: la parola «incarichi» non si usa più);
   Affidamenti             tutti gli altri (affidamenti diretti, altri tipi, senza tipo).
 
@@ -47,9 +47,10 @@ ETICHETTE_MACRO = {
 SIGLA_ACCORDO_QUADRO = "AQ"
 SIGLA_APPLICATIVO = "CA"
 SIGLA_GARA = "BG"
-# global service: nessun tipo in NocoBase al 18/12/2026; AURA non lo crea (la struttura e i
-# vocabolari di NocoBase non si toccano). Si riconosce dalla sigla, maiuscole o minuscole.
-SIGLE_GLOBAL = ("GS", "GL")
+# global service: tipo GS «Global service» creato dalla migrazione 0109 (18/12/2026, decisione
+# dell'utente: AURA unica interfaccia dell'archivio). Si riconosce dalla sigla, maiuscole o minuscole,
+# o dal codice GSNN. GL non è più un sinonimo (decisione dell'utente del 18/12, 12:35).
+SIGLE_GLOBAL = ("GS",)
 
 
 def macro_tipo(sigla: str | None) -> str | None:
@@ -96,8 +97,16 @@ def schede_annidate(macro: str, categoria: str | None) -> tuple[str, ...]:
     return SCHEDE_ANNIDATE.get(macro, ())
 
 
-def famiglia(categoria: str | None, sigla_tipo: str | None, padre_id: int | None) -> str:
-    """Famiglia di un contratto (una di MACRO_TIPI; mai «diretto», che le unisce)."""
+def macro_codice(codice: str | None) -> str | None:
+    """Famiglia decisa dal solo codice: gara (AAGNN) o global (GSNN), altrimenti None."""
+    from common.nocobase.modelli import SIGLA_BG, SIGLA_GS, tipo_da_codice
+
+    return {SIGLA_BG: MACRO_GARA, SIGLA_GS: MACRO_GLOBAL}.get(tipo_da_codice(codice) or "")
+
+
+def famiglia(categoria: str | None, sigla_tipo: str | None, padre_id: int | None, codice: str | None = None) -> str:
+    """Famiglia di un contratto (una di MACRO_TIPI; mai «diretto», che le unisce). Gare e global
+    anche dal codice (AAGNN, GSNN)."""
     dal_tipo = macro_tipo(sigla_tipo)
     if dal_tipo == MACRO_ACCORDO_QUADRO:
         return MACRO_ACCORDO_QUADRO
@@ -105,6 +114,8 @@ def famiglia(categoria: str | None, sigla_tipo: str | None, padre_id: int | None
         return MACRO_APPLICATIVO
     if dal_tipo is not None:
         return dal_tipo
+    if (dal_codice := macro_codice(codice)) is not None:
+        return dal_codice
     from common.nocobase.modelli import CATEGORIE_SERVIZI_PROFESSIONALI
 
     if categoria in CATEGORIE_SERVIZI_PROFESSIONALI:
@@ -141,10 +152,16 @@ def condizione_famiglia(macro: str, ids: dict[str, list[int]]):
 
     e_aq = del_tipo(MACRO_ACCORDO_QUADRO)
     e_ca = and_(not_(e_aq), or_(del_tipo(MACRO_APPLICATIVO), Contratto.padre_id.is_not(None)))
-    e_gara = and_(not_(e_aq), not_(e_ca), del_tipo(MACRO_GARA))
-    e_global = and_(not_(e_aq), not_(e_ca), del_tipo(MACRO_GLOBAL))
+    # dal codice (0109): gara AAGNN (la G in terza posizione c'è solo nei codici delle gare), global GSNN
+    codice = func.coalesce(Contratto.codice, "")
+    codice_gara = func.substr(codice, 3, 1) == "G"
+    codice_global = codice.like("GS%")
+    gara = or_(del_tipo(MACRO_GARA), and_(codice_gara, not_(del_tipo(MACRO_GLOBAL))))
+    glob = or_(del_tipo(MACRO_GLOBAL), and_(codice_global, not_(del_tipo(MACRO_GARA))))
+    e_gara = and_(not_(e_aq), not_(e_ca), gara)
+    e_global = and_(not_(e_aq), not_(e_ca), not_(gara), glob)
     # diretti: tutto il resto (anche senza tipo o con un tipo diverso)
-    diretto = and_(not_(e_aq), not_(e_ca), not_(del_tipo(MACRO_GARA)), not_(del_tipo(MACRO_GLOBAL)))
+    diretto = and_(not_(e_aq), not_(e_ca), not_(gara), not_(glob))
     # categoria vuota: come il tipo, per non escludere il contratto da tutte e due le famiglie
     servizio = func.coalesce(Contratto.categoria, "").in_(CATEGORIE_SERVIZI_PROFESSIONALI)
     return {
