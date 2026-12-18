@@ -234,6 +234,16 @@ Cambiando i domini delle fonti va cambiata anche la CSP della location `/mappa3d
 
 ## Visure
 
+**Dal 19/12/2026: visure da SISTER e dalla Consultazione personale** con accesso assistito SPID/CIE e
+servizio `visure-sister`: contratto e stato in `progettazione/aura_visure_sister.md`. Lato API: cartella
+`visure` (Amministrazione → Percorsi, predefinita `VISURE`, `common/patrimonio/cartelle_visure.py`, per ambito
+`<n>_<Ambito>` e sede `<CODICE>_<Denominazione>` con `aggiornata`, `storica`, `mappe` e `indice.json`; `_prove\<utente>`
+per il canale personale), client `common/patrimonio/visure_sister.py`, rotte in `api/src/routers/patrimonio_visure.py`
+(`/visure/servizio`, `/visure/accesso[/schermo|/input|/esci]`, `/visure/lavori[/personale|/<id>]`, `/visure/archivio[/file]`),
+tabelle `visure_lavori` e `visure_documenti` (migrazione 0113), permessi della scheda «visure» (Mostra = stato,
+lavori e archivio; Usa = accesso e lavori). Quanto segue descrive il percorso precedente con visura-api, che resta
+per «Allinea dati» e per le rotte `/visure/scarica` e `/visure/aggiorna`.
+
 - Client minimale di visura-api in `common/patrimonio/visura_client.py` (`VISURA_API_URL`):
   `POST /visura` per particella e catasto, `GET /visura/{id}` per l'esito. visura-api restituisce
   JSON (immobili; intestati per i terreni), non il PDF, e non offre le visure storiche: "Scarica

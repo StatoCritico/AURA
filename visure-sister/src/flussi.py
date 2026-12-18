@@ -1,0 +1,819 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 zornade (https://zornade.com) – visura-api
+# Copyright (C) 2026 AUSL della Romagna – AURA, versione modificata
+#
+# Derivato da visura-api di zornade (https://github.com/zornade/visura-api), AGPL-3.0-only:
+# navigazione di SISTER (scelta della provincia, ricerca per immobile, conferma dell'assenza del
+# subalterno, tabella listaIsp4) e corrispondenza tollerante delle voci dei menu (province,
+# comuni per codice Belfiore o per nome, sezioni).
+# Modifiche: scarico dei documenti (visure PDF/XML, planimetrie, mappe) guidato dalle ricette di
+# portale.py e Consultazione personale.
+# AGPL §13: chi offre in rete una versione modificata deve renderne disponibile il sorgente.
+"""Flussi sul portale: qui c'è la logica, in portale.py i selettori."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import logging
+import re
+import unicodedata
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Awaitable, Callable
+
+from . import portale
+from .province import ALIAS, nome_provincia
+
+log = logging.getLogger("visure.flussi")
+
+ATTESA_ELEMENTO_MS = 15000
+ATTESA_NAVIGAZIONE_MS = 30000
+
+
+class NonDisponibile(Exception):
+    """Il canale non offre il documento (non è un errore)."""
+
+
+class ErroreFlusso(Exception):
+    """Errore nel percorso sul portale (immobile non trovato, pagina inattesa...)."""
+
+
+@dataclass
+class FileScaricato:
+    nome: str
+    percorso: Path
+    byte: int
+    sha256: str
+    tipo_mime: str
+    estensione: str
+
+    def descrivi(self) -> dict:
+        return {
+            "nome": self.nome,
+            "byte": self.byte,
+            "sha256": self.sha256,
+            "tipo_mime": self.tipo_mime,
+            "estensione": self.estensione,
+        }
+
+
+Diario = Callable[[object, str], Awaitable[None]]
+
+
+async def _niente(_pagina, _etichetta):  # diario predefinito: non salva nulla
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Corrispondenza tollerante delle voci (da visura-api)
+# ---------------------------------------------------------------------------
+
+
+def normalizza(valore: str | None) -> str:
+    """Toglie accenti, apostrofi, separatori, «Territorio» e spazi doppi; minuscolo."""
+    if not valore:
+        return ""
+    nfkd = unicodedata.normalize("NFKD", valore)
+    s = "".join(c for c in nfkd if not unicodedata.combining(c))
+    s = s.replace("’", "'").replace("`", "'")
+    s = re.sub(r"[-_/'.,]+", " ", s).lower()
+    s = re.sub(r"\bterritorio\b", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def migliore_opzione(opzioni: list[tuple[str, str]], cercato: str) -> str | None:
+    """Valore dell'opzione che corrisponde meglio a `cercato` (valore esatto → testo esatto →
+    inizia con → contiene → alias catastale), come find_best_option_match di visura-api."""
+    if not cercato:
+        return None
+    norm = normalizza(cercato)
+    alias = ALIAS.get(norm)
+    migliore, punteggio = None, 0.0
+    for valore, testo in opzioni:
+        if not valore or not testo:
+            continue
+        tn, vn = normalizza(testo), normalizza(valore)
+        if norm == vn or cercato.upper() == valore.upper():
+            return valore
+        if norm == tn:
+            return valore
+        if tn.startswith(norm):
+            p = len(norm) / max(len(tn), 1)
+        elif vn.startswith(norm):
+            p = len(norm) / max(len(vn), 1) * 0.9
+        elif norm and norm in tn:
+            p = len(norm) / max(len(tn), 1) * 0.6
+        elif alias and (tn == alias or tn.startswith(alias) or alias in tn):
+            p = len(alias) / max(len(tn), 1) * 0.5
+        else:
+            continue
+        if p > punteggio:
+            migliore, punteggio = valore, p
+    return migliore
+
+
+def opzione_per_belfiore(opzioni: list[tuple[str, str]], belfiore: str | None) -> str | None:
+    """Le voci dei comuni di SISTER valgono «BELFIORE#NOME#0#0» (da visura-api)."""
+    if not belfiore:
+        return None
+    prefisso = belfiore.strip().upper() + "#"
+    for valore, _testo in opzioni:
+        if valore and valore.upper().startswith(prefisso):
+            return valore
+    return None
+
+
+async def _opzioni(pagina, selettore: str) -> list[tuple[str, str]]:
+    return await pagina.eval_on_selector(
+        selettore,
+        "s => Array.from(s.options).map(o => [o.value, (o.textContent || '').trim()])",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Passi elementari
+# ---------------------------------------------------------------------------
+
+
+async def _carica(pagina) -> None:
+    try:
+        await pagina.wait_for_load_state("domcontentloaded", timeout=ATTESA_NAVIGAZIONE_MS)
+    except Exception:
+        pass
+
+
+async def _c_e(pagina_o_riga, selettore: str) -> bool:
+    try:
+        return await pagina_o_riga.locator(selettore).count() > 0
+    except Exception:
+        return False
+
+
+async def _primo(pagina, selettori) -> str | None:
+    for sel in (selettori if isinstance(selettori, (tuple, list)) else (selettori,)):
+        if await _c_e(pagina, sel):
+            return sel
+    return None
+
+
+async def _clic(pagina, selettore: str) -> None:
+    await pagina.locator(selettore).first.click(timeout=ATTESA_ELEMENTO_MS)
+    await _carica(pagina)
+
+
+async def _aspetta(pagina, selettore: str, cosa: str) -> None:
+    try:
+        await pagina.locator(selettore).first.wait_for(state="attached", timeout=ATTESA_ELEMENTO_MS)
+    except Exception:
+        raise ErroreFlusso(f"pagina inattesa: manca {cosa}") from None
+
+
+async def apri_servizio(pagina, url: str) -> None:
+    await pagina.goto(url, wait_until="domcontentloaded", timeout=60000)
+    # informativa da confermare una volta per sessione (da visura-api)
+    if await _c_e(pagina, portale.SEL_CONFERMA_LETTURA):
+        await _clic(pagina, portale.SEL_CONFERMA_LETTURA)
+        await pagina.goto(url, wait_until="domcontentloaded", timeout=60000)
+
+
+# ---------------------------------------------------------------------------
+# SISTER: ricerca per immobile (da visura-api, run_visura)
+# ---------------------------------------------------------------------------
+
+
+async def compila_ricerca(pagina, el: dict, diario: Diario = _niente) -> None:
+    await _aspetta(pagina, portale.SEL_PROVINCIA, "la scelta della provincia")
+    opzioni = await _opzioni(pagina, portale.SEL_PROVINCIA)
+    valore = migliore_opzione(opzioni, nome_provincia(el.get("provincia")) or "")
+    if not valore:
+        raise ErroreFlusso(f"provincia «{el.get('provincia')}» non trovata in SISTER")
+    await pagina.locator(portale.SEL_PROVINCIA).select_option(valore)
+    await _clic(pagina, portale.SEL_APPLICA_PROVINCIA)
+    if await _c_e(pagina, portale.SEL_LINK_IMMOBILE):
+        await _clic(pagina, portale.SEL_LINK_IMMOBILE)
+    await _aspetta(pagina, portale.SEL_COMUNE, "la scelta del comune")
+    if await _c_e(pagina, portale.SEL_TIPO_CATASTO):
+        await pagina.locator(portale.SEL_TIPO_CATASTO).select_option(el["catasto"])
+    opzioni = await _opzioni(pagina, portale.SEL_COMUNE)
+    comune = opzione_per_belfiore(opzioni, el.get("belfiore")) or migliore_opzione(opzioni, el.get("comune") or "")
+    if not comune:
+        raise ErroreFlusso(f"comune «{el.get('comune') or el.get('belfiore')}» non trovato in SISTER")
+    await pagina.locator(portale.SEL_COMUNE).select_option(comune)
+    if el.get("sezione"):
+        if await _c_e(pagina, portale.SEL_APRI_SEZIONE):
+            await _clic(pagina, portale.SEL_APRI_SEZIONE)
+        await _aspetta(pagina, portale.SEL_SEZIONE, "la scelta della sezione")
+        sezione = migliore_opzione(await _opzioni(pagina, portale.SEL_SEZIONE), el["sezione"])
+        if not sezione:
+            raise ErroreFlusso(f"sezione «{el['sezione']}» non trovata")
+        await pagina.locator(portale.SEL_SEZIONE).select_option(sezione)
+    await pagina.locator(portale.SEL_FOGLIO).fill(str(el["foglio"]))
+    await pagina.locator(portale.SEL_PARTICELLA).fill(str(el["particella"]))
+    if el.get("subalterno") and await _c_e(pagina, portale.SEL_SUBALTERNO):
+        await pagina.locator(portale.SEL_SUBALTERNO).fill(str(el["subalterno"]))
+    await diario(pagina, "ricerca_compilata")
+    await _clic(pagina, portale.SEL_RICERCA)
+    if await _c_e(pagina, portale.SEL_CONFERMA_ASSENZA_SUB):
+        await _clic(pagina, portale.SEL_CONFERMA_ASSENZA_SUB)
+    await diario(pagina, "risultati_ricerca")
+    testo = await pagina.inner_text("body")
+    if portale.TESTO_NESSUNA_CORRISPONDENZA.lower() in testo.lower():
+        raise ErroreFlusso("nessuna corrispondenza trovata in SISTER per l'immobile")
+
+
+async def leggi_tabella(pagina, sel_righe: str) -> tuple[list[str], list[list[str]]]:
+    """Intestazioni (dalla tabella che contiene le righe) e celle di ogni riga."""
+    return await pagina.evaluate(
+        """sel => {
+            const righe = Array.from(document.querySelectorAll(sel));
+            if (!righe.length) return [[], []];
+            const tab = righe[0].closest('table');
+            let th = Array.from(tab.querySelectorAll('th')).map(c => c.innerText.trim());
+            const celle = righe.map(r => Array.from(r.querySelectorAll('td')).map(c => c.innerText.trim()));
+            return [th, celle];
+        }""",
+        sel_righe,
+    )
+
+
+def _colonna(intestazioni: list[str], nomi: tuple) -> int | None:
+    norm = [normalizza(h) for h in intestazioni]
+    for nome in nomi:
+        n = normalizza(nome)
+        for i, h in enumerate(norm):
+            if h == n:
+                return i
+    for nome in nomi:
+        n = normalizza(nome)
+        for i, h in enumerate(norm):
+            if h.startswith(n):
+                return i
+    return None
+
+
+def _num(v) -> str:
+    s = str(v or "").strip().upper()
+    return s.lstrip("0") or ("0" if s else "")
+
+
+def righe_come_immobili(intestazioni, celle, colonne: dict) -> list[dict]:
+    indici = {k: _colonna(intestazioni, nomi) for k, nomi in colonne.items()}
+    immobili = []
+    for riga in celle:
+        imm = {}
+        for k, i in indici.items():
+            imm[k] = riga[i].strip() if i is not None and i < len(riga) else None
+        immobili.append(imm)
+    return immobili
+
+
+def trova_riga(immobili: list[dict], el: dict) -> tuple[int | None, str]:
+    """Indice della riga che corrisponde all'elemento (Belfiore, foglio, particella, subalterno).
+    Un campo si confronta solo se la riga lo riporta e l'elemento lo indica."""
+    if not immobili:
+        return None, ""
+    candidati = []
+    for i, imm in enumerate(immobili):
+        ok = True
+        for k in ("belfiore", "foglio", "particella", "subalterno"):
+            if imm.get(k) is None or not el.get(k):
+                continue
+            if _num(imm[k]) != _num(el[k]):
+                ok = False
+        if ok:
+            candidati.append(i)
+    if not candidati:
+        return None, ""
+    nota = f"{len(candidati)} immobili corrispondenti: usato il primo" if len(candidati) > 1 else ""
+    return candidati[0], nota
+
+
+async def scegli_riga_sister(pagina, el: dict) -> str:
+    """Seleziona nella tabella dei risultati la riga dell'immobile; restituisce una nota."""
+    if not await _c_e(pagina, portale.SEL_RIGHE_IMMOBILI):
+        return ""  # nessuna tabella: il portale ha già aperto l'immobile
+    intest, celle = await leggi_tabella(pagina, portale.SEL_RIGHE_IMMOBILI)
+    immobili = righe_come_immobili(intest, celle, portale.COLONNE_IMMOBILI)
+    indice, nota = trova_riga(immobili, el)
+    if indice is None:
+        raise ErroreFlusso("l'immobile non compare tra i risultati della ricerca")
+    riga = pagina.locator(portale.SEL_RIGHE_IMMOBILI).nth(indice)
+    scelta = riga.locator(portale.SEL_SCELTA_RIGA).first
+    if await scelta.count() > 0:
+        await scelta.check(timeout=ATTESA_ELEMENTO_MS)
+    return nota
+
+
+# ---------------------------------------------------------------------------
+# Cattura dei documenti
+# ---------------------------------------------------------------------------
+
+_MIME = {
+    "pdf": "application/pdf",
+    "xml": "application/xml",
+    "zip": "application/zip",
+    "cxf": "text/plain",
+    "dxf": "image/vnd.dxf",
+    "tif": "image/tiff",
+    "tiff": "image/tiff",
+}
+
+
+def tipo_file(dati: bytes, nome_suggerito: str | None, tipo_dichiarato: str | None) -> tuple[str, str]:
+    """(estensione, tipo MIME) dai primi byte, dal nome suggerito o dal tipo dichiarato."""
+    testa = dati[:512].lstrip(b"\xef\xbb\xbf \t\r\n")
+    if testa.startswith(b"%PDF"):
+        return "pdf", _MIME["pdf"]
+    if testa.startswith(b"PK\x03\x04"):
+        return "zip", _MIME["zip"]
+    minuscolo = testa.lower()
+    if minuscolo.startswith(b"<!doctype html") or minuscolo.startswith(b"<html"):
+        raise ErroreFlusso("il portale ha restituito una pagina invece del documento")
+    if testa.startswith(b"<?xml") or testa.startswith(b"<"):
+        return "xml", _MIME["xml"]
+    if nome_suggerito and "." in nome_suggerito:
+        est = nome_suggerito.rsplit(".", 1)[1].lower()
+        if est in _MIME:
+            return est, _MIME[est]
+    if tipo_dichiarato:
+        for est, mime in _MIME.items():
+            if tipo_dichiarato.startswith(mime):
+                return est, mime
+    return "bin", "application/octet-stream"
+
+
+def salva(cartella: Path, nome_base: str, dati: bytes, nome_suggerito: str | None, tipo: str | None) -> FileScaricato:
+    if not dati:
+        raise ErroreFlusso("documento vuoto")
+    est, mime = tipo_file(dati, nome_suggerito, tipo)
+    nome = f"{nome_base}.{est}"
+    percorso = cartella / nome
+    percorso.write_bytes(dati)
+    return FileScaricato(nome, percorso, len(dati), hashlib.sha256(dati).hexdigest(), mime, est)
+
+
+Ripiego = Callable[[object], Awaitable[None]]
+Controllo = Callable[[], Awaitable["FileScaricato | None"]]
+
+
+async def cattura(
+    pagina,
+    azione: Callable[[], Awaitable],
+    cartella: Path,
+    nome_base: str,
+    attesa_s: float,
+    ripiego: Ripiego | None = None,
+    ripiego_dopo_s: float = 3,
+    controllo: Controllo | None = None,
+) -> FileScaricato:
+    """Esegue `azione` (un clic) e cattura il documento che ne segue, nel primo modo che arriva:
+    - download di Playwright (anche da una scheda nuova);
+    - risposta con un tipo da documento (PDF/XML/ZIP...) o con Content-Disposition attachment;
+    - `controllo()`: verifica propria del flusso (es. pagina CheckRichiesta del canale personale);
+    - `ripiego(pagina)`, una volta, dopo `ripiego_dopo_s` secondi (es. «Apri», «Documenti richiesti»)."""
+    contesto = pagina.context
+    scaricamenti: list = []
+    risposte: list = []
+    nuove: list = []
+
+    def su_download(d):
+        scaricamenti.append(d)
+
+    def su_pagina(p):
+        nuove.append(p)
+        p.on("download", su_download)
+
+    def su_risposta(r):
+        try:
+            tipo = (r.headers.get("content-type") or "").split(";")[0].strip().lower()
+            disp = (r.headers.get("content-disposition") or "").lower()
+            if (tipo in portale.TIPI_DOCUMENTO) or "attachment" in disp:
+                risposte.append(r)
+        except Exception:
+            pass
+
+    pagina.on("download", su_download)
+    contesto.on("page", su_pagina)
+    contesto.on("response", su_risposta)
+    ciclo = asyncio.get_running_loop()
+    try:
+        await azione()
+        inizio = ciclo.time()
+        prima_risposta = None
+        ripiego_fatto = ripiego is None
+        ultimo_controllo = 0.0
+        while ciclo.time() - inizio < attesa_s:
+            if scaricamenti:
+                d = scaricamenti.pop(0)
+                temporaneo = cartella / f"{nome_base}.part"
+                await d.save_as(temporaneo)
+                dati = temporaneo.read_bytes()
+                temporaneo.unlink(missing_ok=True)
+                return salva(cartella, nome_base, dati, d.suggested_filename, None)
+            if risposte:
+                if prima_risposta is None:
+                    prima_risposta = ciclo.time()
+                elif ciclo.time() - prima_risposta > 1.0:
+                    r = risposte.pop(0)
+                    prima_risposta = None
+                    try:
+                        dati = await r.body()
+                    except Exception:
+                        dati = None  # corpo non leggibile (era un download): si aspetta il download
+                    if dati:
+                        return salva(cartella, nome_base, dati, _nome_da_disposizione(r), r.headers.get("content-type"))
+            if controllo is not None and ciclo.time() - ultimo_controllo >= 0.5:
+                ultimo_controllo = ciclo.time()
+                trovato = await controllo()
+                if trovato is not None:
+                    return trovato
+            if not ripiego_fatto and ciclo.time() - inizio > ripiego_dopo_s:
+                ripiego_fatto = True
+                try:
+                    await ripiego(pagina)
+                except Exception as e:
+                    log.info("Ripiego non riuscito (%s)", type(e).__name__)
+            await asyncio.sleep(0.1)
+        raise ErroreFlusso(f"nessun documento ricevuto entro {int(attesa_s)} s")
+    finally:
+        pagina.remove_listener("download", su_download)
+        contesto.remove_listener("page", su_pagina)
+        contesto.remove_listener("response", su_risposta)
+        for p in nuove:
+            try:
+                if not p.is_closed():
+                    await p.close()
+            except Exception:
+                pass
+
+
+def _nome_da_disposizione(r) -> str | None:
+    disp = r.headers.get("content-disposition") or ""
+    m = re.search(r"filename\*?=(?:UTF-8'')?\"?([^\";]+)\"?", disp, re.I)
+    return m.group(1) if m else None
+
+
+async def _apri_documento_sister(pagina) -> None:
+    """Ripiego SISTER: il documento non parte da sé ma c'è un collegamento «Apri»/«Salva»."""
+    sel = await _primo(pagina, portale.SEL_APRI_DOCUMENTO)
+    if sel:
+        await pagina.locator(sel).first.click(timeout=ATTESA_ELEMENTO_MS)
+
+
+# ---------------------------------------------------------------------------
+# Esecuzione delle ricette
+# ---------------------------------------------------------------------------
+
+
+async def _abilitato(loc) -> bool:
+    try:
+        return await loc.is_enabled()
+    except Exception:
+        return False
+
+
+async def esegui_passi(pagina, passi, cartella: Path, nome_base: str, attesa_s: float,
+                       variante: str = "analitica", diario: Diario = _niente) -> list[FileScaricato]:
+    file: list[FileScaricato] = []
+    for passo in passi:
+        tipo, sel = passo[0], passo[1]
+        if isinstance(sel, dict):
+            sel = sel.get(variante) or next(iter(sel.values()))
+        if tipo == "clic":
+            if not await _c_e(pagina, sel) or not await _abilitato(pagina.locator(sel).first):
+                raise NonDisponibile(f"il portale non offre il comando ({sel})")
+            await _clic(pagina, sel)
+            await _fine_attesa(pagina)
+        elif tipo == "clic_se_c_e":
+            if await _c_e(pagina, sel):
+                await _clic(pagina, sel)
+        elif tipo == "spunta_se_c_e":
+            if await _c_e(pagina, sel):
+                await pagina.locator(sel).first.check(timeout=ATTESA_ELEMENTO_MS)
+        elif tipo == "seleziona":
+            valore = passo[2]
+            if not await _c_e(pagina, sel):
+                raise NonDisponibile(f"il portale non offre la scelta ({sel})")
+            opzioni = await _opzioni(pagina, sel)
+            scelto = next((v for v, t in opzioni if v.upper() == valore.upper() or t.upper() == valore.upper()), None)
+            if scelto is None:
+                raise NonDisponibile(f"il portale non offre il formato {valore}")
+            await pagina.locator(sel).select_option(scelto)
+        elif tipo == "scarica":
+            if not await _c_e(pagina, sel):
+                raise NonDisponibile(f"il portale non offre il documento ({sel})")
+            n = await pagina.locator(sel).count()
+            for k in range(n):
+                await diario(pagina, f"prima_di_scaricare_{k + 1}")
+                nome = nome_base if n == 1 else f"{nome_base}_{k + 1}"
+                bersaglio = pagina.locator(sel).nth(k)
+                file.append(await cattura(
+                    pagina, lambda b=bersaglio: b.click(timeout=ATTESA_ELEMENTO_MS), cartella, nome, attesa_s,
+                    ripiego=_apri_documento_sister, ripiego_dopo_s=3,
+                ))
+                if k + 1 < n and await pagina.locator(sel).count() <= k + 1:
+                    break  # la pagina è cambiata: niente altri collegamenti
+        elif tipo == "richiesta":
+            bersaglio = pagina.locator(sel).first
+            if not await _c_e(pagina, sel) or not await _abilitato(bersaglio):
+                raise NonDisponibile(f"il portale non offre il documento ({sel})")
+            await diario(pagina, "prima_della_richiesta")
+            file.append(await richiesta_personale(pagina, bersaglio, cartella, nome_base, attesa_s, diario))
+        else:
+            raise ValueError(f"passo sconosciuto: {tipo}")
+    return file
+
+
+def ricetta(canale: str, documento: str, catasto: str) -> portale.Ricetta:
+    r = portale.RICETTE.get(canale, {}).get(documento)
+    if r is None:
+        raise NonDisponibile(
+            "la Consultazione personale non offre questo documento" if canale == "personale"
+            else "documento non offerto da questo canale"
+        )
+    if catasto not in r.catasti:
+        raise NonDisponibile(r.nota_non_disponibile or "documento non previsto per questo catasto")
+    return r
+
+
+async def scarica_sister(pagina, el: dict, documento: str, cartella: Path, nome_base: str, attesa_s: float,
+                         diario: Diario = _niente, variante: str = "analitica") -> tuple[list[FileScaricato], str]:
+    r = ricetta("sister", documento, el["catasto"])
+    await apri_servizio(pagina, r.url)
+    nota = ""
+    if r.ricerca:
+        await compila_ricerca(pagina, el, diario)
+        nota = await scegli_riga_sister(pagina, el)
+    file = await esegui_passi(pagina, r.passi, cartella, nome_base, attesa_s, variante, diario)
+    return file, nota
+
+
+# ---------------------------------------------------------------------------
+# Consultazione personale (ricognizione del 19/12/2026)
+# ---------------------------------------------------------------------------
+
+
+async def _fine_attesa(pagina) -> None:
+    """Aspetta che lo spinner della Consultazione personale sparisca (se c'è)."""
+    try:
+        if await pagina.locator(portale.SEL_PERSONALE_ATTESA).count() > 0:
+            await pagina.locator(portale.SEL_PERSONALE_ATTESA).first.wait_for(state="hidden", timeout=60000)
+    except Exception:
+        pass
+
+
+def immobile_da_onclick(onclick: str | None) -> dict | None:
+    """setHiddenFields("id#id#cat#foglio#particella#belfiore#sezione#sub#?#comune","F") → dati."""
+    m = re.search(portale.RE_PERSONALE_IMMOBILE, onclick or "")
+    if not m:
+        return None
+    parti = m.group(1).split("#")
+    parti += [""] * (len(portale.CAMPI_PERSONALE_IMMOBILE) - len(parti))
+    d = {k: parti[i].strip() for i, k in enumerate(portale.CAMPI_PERSONALE_IMMOBILE)}
+    return {
+        "id_immobile": d["id_immobile"],
+        "valore": m.group(1),
+        "catasto": (d["catasto"] or m.group(2)).upper(),
+        "foglio": d["foglio"],
+        "particella": d["particella"],
+        "belfiore": d["belfiore"].upper() or None,
+        "sezione": d["sezione"] or None,
+        "subalterno": d["subalterno"] or None,
+        "comune": d["comune"] or None,
+    }
+
+
+async def _vai_alle_province(pagina, diario: Diario = _niente) -> None:
+    await pagina.goto(portale.URL_PERSONALE, wait_until="domcontentloaded", timeout=60000)
+    if await _c_e(pagina, portale.SEL_PERSONALE_CONFERMA_LETTURA):
+        await _clic(pagina, portale.SEL_PERSONALE_CONFERMA_LETTURA)
+    if await _c_e(pagina, portale.SEL_PERSONALE_RICERCA_PROVINCE):
+        radio = pagina.locator(portale.SEL_PERSONALE_OMONIMO)
+        if await radio.count() > 0 and not await pagina.locator(portale.SEL_PERSONALE_OMONIMO + ":checked").count():
+            await radio.first.check(timeout=ATTESA_ELEMENTO_MS)
+        await _clic(pagina, portale.SEL_PERSONALE_RICERCA_PROVINCE)
+    await _fine_attesa(pagina)
+    await diario(pagina, "province")
+    if not await _c_e(pagina, portale.SEL_PERSONALE_IMMOBILI_PROVINCIA):
+        raise ErroreFlusso("elenco delle province della Consultazione personale non trovato")
+
+
+async def _nomi_province(pagina) -> list[str]:
+    return await pagina.eval_on_selector_all(
+        portale.SEL_PERSONALE_IMMOBILI_PROVINCIA,
+        """(bottoni, selRiga) => bottoni.map(b => {
+            const r = b.closest(selRiga); const c = r ? r.querySelector('td') : null;
+            return c ? c.innerText.trim() : '';
+        })""",
+        portale.SEL_PERSONALE_RIGA_PROVINCIA,
+    )
+
+
+async def _immobili_in_pagina(pagina) -> list[dict | None]:
+    valori = await pagina.eval_on_selector_all(
+        portale.SEL_PERSONALE_SELEZIONA, "els => els.map(e => e.getAttribute('onclick') || '')"
+    )
+    return [immobile_da_onclick(v) for v in valori]
+
+
+async def _apri_provincia(pagina, k: int, diario: Diario = _niente) -> list[dict | None]:
+    await pagina.locator(portale.SEL_PERSONALE_IMMOBILI_PROVINCIA).nth(k).click(timeout=ATTESA_ELEMENTO_MS)
+    await _carica(pagina)
+    await _fine_attesa(pagina)
+    await diario(pagina, f"immobili_provincia_{k + 1}")
+    return await _immobili_in_pagina(pagina)
+
+
+def _elemento(imm: dict, provincia: str | None) -> dict:
+    el = {
+        "catasto": imm["catasto"] if imm["catasto"] in ("F", "T") else "F",
+        "provincia": provincia or None,
+        "comune": imm.get("comune"),
+        "belfiore": imm.get("belfiore"),
+        "sezione": imm.get("sezione"),
+        "foglio": imm["foglio"],
+        "particella": imm["particella"],
+        "subalterno": imm.get("subalterno"),
+    }
+    el["chiave"] = "-".join(str(el[k] or "") for k in ("catasto", "belfiore", "sezione", "foglio", "particella", "subalterno"))
+    return el
+
+
+async def elenca_personale(pagina, diario: Diario = _niente) -> list[dict]:
+    """Tutti gli immobili dell'utente (tutte le province) come elementi del lavoro."""
+    await _vai_alle_province(pagina, diario)
+    province = await _nomi_province(pagina)
+    elementi, visti = [], set()
+    for k, provincia in enumerate(province):
+        if k > 0:
+            await _vai_alle_province(pagina, diario)
+        for imm in await _apri_provincia(pagina, k, diario):
+            if not imm or not imm["foglio"] or not imm["particella"]:
+                continue
+            el = _elemento(imm, provincia)
+            if el["chiave"] in visti:
+                continue
+            visti.add(el["chiave"])
+            elementi.append(el)
+    return elementi
+
+
+async def _seleziona_in_pagina(pagina, el: dict) -> tuple[bool, str]:
+    immobili = await _immobili_in_pagina(pagina)
+    confronto = [imm if imm else {"foglio": "\0"} for imm in immobili]
+    # nell'elenco personale si confronta anche il catasto
+    for i, imm in enumerate(confronto):
+        if imm.get("catasto") and el.get("catasto") and imm["catasto"] != el["catasto"]:
+            confronto[i] = {"foglio": "\0"}
+    indice, nota = trova_riga(confronto, el)
+    if indice is None:
+        return False, ""
+    await pagina.locator(portale.SEL_PERSONALE_SELEZIONA).nth(indice).click(timeout=ATTESA_ELEMENTO_MS)
+    try:
+        await pagina.locator(portale.SEL_PERSONALE_MODALE).first.wait_for(state="visible", timeout=ATTESA_ELEMENTO_MS)
+    except Exception:
+        raise ErroreFlusso("la finestra dell'immobile (#modal_vis) non si è aperta") from None
+    return True, nota
+
+
+async def apri_immobile_personale(pagina, el: dict, diario: Diario = _niente) -> str:
+    """Porta la pagina alla modale #modal_vis dell'immobile. Se siamo già nell'elenco degli
+    immobili (dopo «Indietro») e l'immobile c'è, non rifà il percorso."""
+    if await _c_e(pagina, portale.SEL_PERSONALE_SELEZIONA):
+        trovato, nota = await _seleziona_in_pagina(pagina, el)
+        if trovato:
+            return nota
+    await _vai_alle_province(pagina, diario)
+    province = await _nomi_province(pagina)
+    cercata = normalizza(el.get("provincia") or "")
+    ordine = sorted(range(len(province)), key=lambda k: 0 if cercata and cercata in normalizza(province[k]) else 1)
+    for n, k in enumerate(ordine):
+        if n > 0:
+            await _vai_alle_province(pagina, diario)
+        await _apri_provincia(pagina, k, diario)
+        trovato, nota = await _seleziona_in_pagina(pagina, el)
+        if trovato:
+            await diario(pagina, "modale_immobile")
+            return nota
+    raise ErroreFlusso("l'immobile non compare nella Consultazione personale")
+
+
+_JS_SALVA = """async ([selForm, azione, campo, metodo]) => {
+    const f = document.querySelector(selForm);
+    if (!f) return null;
+    const dati = new URLSearchParams(new FormData(f));
+    dati.set(campo, metodo);
+    const r = await fetch(new URL(azione, location.href).href, {
+        method: 'POST', body: dati, credentials: 'include',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
+    const b = new Uint8Array(await r.arrayBuffer());
+    let s = '';
+    for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return {stato: r.status, tipo: r.headers.get('content-type') || '',
+            disp: r.headers.get('content-disposition') || '', dati: btoa(s)};
+}"""
+
+
+async def _salva_richiesta(pagina, cartella: Path, nome_base: str) -> FileScaricato:
+    """Pagina CheckRichiesta pronta: POST del form con metodo=Salva dentro la pagina (stessi
+    cookie) e controllo che sia un PDF; ripiego: clic su «Salva» con il download di Playwright."""
+    import base64
+
+    try:
+        esito = await pagina.evaluate(
+            _JS_SALVA,
+            [portale.SEL_PERSONALE_FORM_RICHIESTE, portale.PERSONALE_AZIONE_SALVA,
+             portale.PERSONALE_CAMPO_METODO, portale.PERSONALE_METODO_SALVA],
+        )
+    except Exception as e:
+        log.info("Salva con fetch non riuscito (%s): provo il download", type(e).__name__)
+        esito = None
+    if esito and esito.get("stato") == 200:
+        dati = base64.b64decode(esito.get("dati") or "")
+        if dati.lstrip()[:4] == b"%PDF":
+            m = re.search(r"filename\*?=(?:UTF-8'')?\"?([^\";]+)\"?", esito.get("disp") or "", re.I)
+            return salva(cartella, nome_base, dati, m.group(1) if m else None, esito.get("tipo"))
+        log.info("Salva con fetch: la risposta non è un PDF, provo il download")
+    if not await _c_e(pagina, portale.SEL_PERSONALE_SALVA):
+        raise ErroreFlusso("pulsante «Salva» non trovato nella pagina della richiesta")
+    return await cattura(
+        pagina, lambda: pagina.locator(portale.SEL_PERSONALE_SALVA).first.click(timeout=ATTESA_ELEMENTO_MS),
+        cartella, nome_base, 60,
+    )
+
+
+async def _documenti_richiesti(pagina) -> None:
+    """Ripiego: apre «Documenti richiesti» e il documento più recente (prima riga)."""
+    if await _c_e(pagina, portale.SEL_PERSONALE_DOCUMENTI_RICHIESTI):
+        await _clic(pagina, portale.SEL_PERSONALE_DOCUMENTI_RICHIESTI)
+        sel = await _primo(pagina, portale.SEL_PERSONALE_DOCUMENTO_RECENTE)
+        if sel:
+            await pagina.locator(sel).first.click(timeout=ATTESA_ELEMENTO_MS)
+
+
+async def richiesta_personale(pagina, bersaglio, cartella: Path, nome_base: str, attesa_s: float,
+                              diario: Diario = _niente) -> FileScaricato:
+    """Clic sul pulsante del documento; poi, nel primo modo che arriva: pagina CheckRichiesta
+    (pronta → Salva; in elaborazione → ricarica; errore → esito errore), download diretto,
+    risposta PDF in una scheda nuova, «Documenti richiesti» come ultimo ripiego."""
+    stato = {"ultima_ricarica": 0.0, "registrata": False}
+    ciclo = asyncio.get_running_loop()
+
+    async def controllo():
+        if not re.search(portale.RE_PERSONALE_CHECK_RICHIESTA, pagina.url or ""):
+            return None
+        try:
+            testo = await pagina.inner_text("body", timeout=5000)
+        except Exception:
+            return None
+        if not stato["registrata"]:
+            stato["registrata"] = True
+            await diario(pagina, "check_richiesta")
+        if portale.TESTO_RICHIESTA_PRONTA.lower() in testo.lower():
+            file = await _salva_richiesta(pagina, cartella, nome_base)
+            await _indietro_richiesta(pagina)
+            return file
+        minuscolo = testo.lower()
+        if any(t in minuscolo for t in portale.TESTI_RICHIESTA_ERRORE):
+            riga = next((r.strip() for r in testo.splitlines() if any(t in r.lower() for t in portale.TESTI_RICHIESTA_ERRORE)), "")
+            raise ErroreFlusso(f"il portale segnala: {riga[:200]}")
+        # in elaborazione: ricarica ogni tanto
+        if ciclo.time() - stato["ultima_ricarica"] >= portale.RICARICA_RICHIESTA_S:
+            stato["ultima_ricarica"] = ciclo.time()
+            if stato["ultima_ricarica"] and stato.get("vista"):
+                try:
+                    await pagina.reload(wait_until="domcontentloaded", timeout=30000)
+                except Exception:
+                    pass
+            stato["vista"] = True
+        return None
+
+    return await cattura(
+        pagina, lambda: bersaglio.click(timeout=ATTESA_ELEMENTO_MS), cartella, nome_base, attesa_s,
+        ripiego=_documenti_richiesti, ripiego_dopo_s=portale.ATTESA_PRIMA_DEL_RIPIEGO_S, controllo=controllo,
+    )
+
+
+async def _indietro_richiesta(pagina) -> None:
+    """«Indietro» dalla pagina della richiesta: torna all'elenco degli immobili."""
+    try:
+        if await _c_e(pagina, portale.SEL_PERSONALE_INDIETRO_RICHIESTA):
+            await _clic(pagina, portale.SEL_PERSONALE_INDIETRO_RICHIESTA)
+    except Exception:
+        pass
+
+
+async def scarica_personale(pagina, el: dict, documento: str, cartella: Path, nome_base: str, attesa_s: float,
+                            diario: Diario = _niente, variante: str = "analitica") -> tuple[list[FileScaricato], str]:
+    r = ricetta("personale", documento, el["catasto"])
+    nota = await apri_immobile_personale(pagina, el, diario)
+    file = await esegui_passi(pagina, r.passi, cartella, nome_base, attesa_s, variante, diario)
+    return file, nota
+
+
+async def scarica(pagina, canale: str, el: dict, documento: str, cartella: Path, nome_base: str, attesa_s: float,
+                  diario: Diario = _niente, variante: str = "analitica"):
+    if canale == "sister":
+        return await scarica_sister(pagina, el, documento, cartella, nome_base, attesa_s, diario, variante)
+    return await scarica_personale(pagina, el, documento, cartella, nome_base, attesa_s, diario, variante)

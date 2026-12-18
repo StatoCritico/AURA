@@ -3,7 +3,8 @@
 Le tabelle autorevoli (ambiti, comuni, sedi, padiglioni, catasto) sono quelle di NocoBase
 (common/nocobase/modelli.py): AURA le legge e le scrive direttamente, con le regole di
 common/nocobase/scrittura.py. Qui restano solo le tabelle che NocoBase non ha, nel database di
-AURA (migrazione deploy/k8s/sql/0030_aura_patrimonio_extra.sql):
+AURA (migrazione deploy/k8s/sql/0030_aura_patrimonio_extra.sql; 0111 Identifica; 0113 lavori e documenti
+delle visure da SISTER, `visure_lavori` e `visure_documenti`):
 
 - `visure`: visure richieste a visura-api o archiviate nella cartella del catasto;
 - `catasto_visure`: dati dell'ultima visura di un'unità della tabella `catasto` di NocoBase che
@@ -17,7 +18,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, Double, ForeignKey, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import JSON, BigInteger, Boolean, Date, DateTime, Double, ForeignKey, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from common.models import Base
@@ -149,6 +150,62 @@ class CatastoMappa(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, server_default=func.now())
     updated_at: Mapped[datetime | None] = mapped_column(DateTime, default=datetime.now, server_default=func.now(),
                                                         onupdate=datetime.now)  # fmt: skip
+
+
+CANALI_VISURE = ("sister", "personale")
+STATI_LAVORO_VISURE = ("in_coda", "in_corso", "completato", "fermato", "errore")
+ESITI_DOCUMENTO = ("ok", "non_disponibile", "errore")
+
+
+class VisuraLavoro(Base):
+    """Lavoro di scarico di visure e mappe con il servizio visure-sister (19/12/2026, migrazione 0113,
+    progettazione/aura_visure_sister.md): utente, canale, sessione e lavoro del servizio, stato e contatori;
+    `richiesta` tiene documenti, catasto, sedi ed elementi (con sede e riga catasto di ogni chiave)."""
+
+    __tablename__ = "visure_lavori"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    utente_id: Mapped[str | None] = mapped_column(String(36))
+    utente: Mapped[str | None] = mapped_column(String(100))
+    canale: Mapped[str] = mapped_column(String(10))
+    sessione_servizio: Mapped[str | None] = mapped_column(String(100))
+    lavoro_servizio: Mapped[str | None] = mapped_column(String(100))
+    stato: Mapped[str] = mapped_column(String(12), default="in_coda")
+    messaggio: Mapped[str | None] = mapped_column(String(500))
+    richiesta: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    totale: Mapped[int] = mapped_column(Integer, default=0)
+    fatti: Mapped[int] = mapped_column(Integer, default=0)
+    ok: Mapped[int] = mapped_column(Integer, default=0)
+    non_disponibili: Mapped[int] = mapped_column(Integer, default=0)
+    errori: Mapped[int] = mapped_column(Integer, default=0)
+    creato_il: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, server_default=func.now())
+    aggiornato_il: Mapped[datetime | None] = mapped_column(DateTime, default=datetime.now, server_default=func.now(),
+                                                           onupdate=datetime.now)  # fmt: skip
+    concluso_il: Mapped[datetime | None] = mapped_column(DateTime)
+
+
+class VisuraDocumento(Base):
+    """Esito di un documento di un elemento di un lavoro (migrazione 0113): file archiviato nella cartella
+    `visure` (percorso relativo, unico per ente) o esito `non_disponibile` / `errore` senza file."""
+
+    __tablename__ = "visure_documenti"
+    __table_args__ = (UniqueConstraint("ente_id", "percorso", name="uq_visure_documenti_percorso"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    lavoro_id: Mapped[int | None] = mapped_column(ForeignKey("visure_lavori.id", ondelete="SET NULL"))
+    sede_id: Mapped[int | None] = mapped_column(Integer)
+    catasto_id: Mapped[int | None] = mapped_column(Integer)
+    chiave: Mapped[str | None] = mapped_column(String(100))
+    documento: Mapped[str] = mapped_column(String(20))
+    formato: Mapped[str | None] = mapped_column(String(5))
+    percorso: Mapped[str | None] = mapped_column(String(500))
+    sha256: Mapped[str | None] = mapped_column(String(64))
+    byte: Mapped[int | None] = mapped_column(BigInteger)
+    esito: Mapped[str] = mapped_column(String(16), default="ok")
+    messaggio: Mapped[str | None] = mapped_column(String(500))
+    scaricato_il: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, server_default=func.now())
 
 
 FORME_TETTO = ("auto", "capanna", "padiglione", "monofalda", "piano")

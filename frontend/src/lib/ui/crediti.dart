@@ -19,7 +19,7 @@ const componentiEsterni = <String, ComponenteEsterno>{
   'pa-common': ComponenteEsterno('pa-common', 'Francesco Bertozzi', 'AGPL-3.0', 'https://github.com/francesco74/pa-common',
       uso: 'conversione dei documenti, OCR, funzioni comuni'),
   'visura-api': ComponenteEsterno('visura-api', 'Zornade', 'AGPL-3.0', 'https://github.com/zornade/visura-api',
-      uso: 'visure catastali da SISTER'),
+      uso: 'visure catastali da SISTER e dalla Consultazione personale (servizio visure-sister derivato)'),
   'normattiva-mcp': ComponenteEsterno('normattiva-mcp', 'adellorto', 'MIT', 'https://github.com/adellorto/normattiva-mcp',
       uso: 'server MCP delle norme di Normattiva'),
   'supergateway': ComponenteEsterno('supergateway', 'Supercorp', 'MIT', 'https://github.com/supercorp-ai/supergateway',

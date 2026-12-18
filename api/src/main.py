@@ -33,6 +33,7 @@ from routers import contratti  # AURA: area contratti
 from routers import archivi  # AURA: Archivi (aggiornamenti, censimento MEF)
 from routers import atti  # AURA: fasi e I miei atti
 from routers import patrimonio  # AURA
+from routers import patrimonio_visure  # AURA: Patrimonio → Visure da SISTER (accesso SPID/CIE, scarico)
 from routers import stato_servizi  # AURA: Amministrazione → Stato dei servizi
 from routers import mcp  # AURA: server MCP (strumenti per i client esterni)
 from routers import monitoraggio  # AURA: monitoraggio normativo (Archivi → Aggiornamenti)
@@ -245,6 +246,7 @@ def create_app(
     app.register_blueprint(strumenti_mcp_esterni.bp)  # AURA A5: strumenti MCP e approvazioni
     app.register_blueprint(registro_ia.bp)  # S2: Amministrazione → Registro IA
     app.register_blueprint(secondo_fattore.bp)  # AURA S1: secondo fattore degli amministratori
+    app.register_blueprint(patrimonio_visure.bp)  # AURA: Patrimonio → Visure da SISTER
     if not settings.secondo_fattore_amministratori:  # AURA S1
         log.warning("SECONDO_FATTORE_AMMINISTRATORI=false: gli amministratori entrano senza il secondo fattore "
                     "(solo per emergenza o sviluppo)")  # fmt: skip

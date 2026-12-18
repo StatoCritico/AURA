@@ -151,6 +151,15 @@ class ApiClient {
     return _byte(r);
   }
 
+  /// GET di un file con lo stato e le intestazioni della risposta (es. la schermata delle visure,
+  /// con `X-Schermo-N`, o 204 se non c'è niente di nuovo). Errori come [getBytes].
+  Future<({int stato, Uint8List byte, Map<String, String> intestazioni})> getRisposta(String percorso,
+      {Map<String, String>? query}) async {
+    final r = await _http.get(uri(percorso, query), headers: _intestazioni(json: false));
+    final byte = _byte(r);
+    return (stato: r.statusCode, byte: byte, intestazioni: r.headers);
+  }
+
   Uint8List _byte(http.Response r) {
     _registra(r);
     if (r.statusCode >= 400) {

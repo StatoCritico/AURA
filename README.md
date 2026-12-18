@@ -39,7 +39,7 @@ menu utente → Informazioni e licenza, con il link al progetto originale. Compo
 
 | Componente | Licenza | Uso in AURA |
 |---|---|---|
-| [zornade/visura-api](https://github.com/zornade/visura-api) | AGPL-3.0-only | visure catastali da SISTER (`vendor/visura-api`, profilo `visure`) |
+| [zornade/visura-api](https://github.com/zornade/visura-api) | AGPL-3.0-only | visure catastali da SISTER e dalla Consultazione personale: servizio `visure-sister` derivato da visura-api (accesso assistito SPID/CIE, scarico PDF/XML; originale in `vendor/visura-api`), profilo `visure` |
 | [adellorto/normattiva-mcp](https://github.com/adellorto/normattiva-mcp) 0.1.4 | MIT | server MCP Normattiva (contenitore `mcp-normattiva-adellorto`, scaricato da npm) |
 | [supercorp-ai/supergateway](https://github.com/supercorp-ai/supergateway) 4.3.1 | MIT | espone in HTTP il server MCP stdio di normattiva-mcp |
 | [zornade/zornade-mcp](https://github.com/zornade/zornade-mcp) | MIT | server MCP dei dati catastali e territoriali (servizio di Zornade, con chiave) |

@@ -49,6 +49,7 @@ from common.patrimonio.modelli import (
     CatastoVisura,
     TettoScelto,
     Visura,
+    VisuraDocumento,
     di_nocobase,
 )
 from common.patrimonio.tabelle import ValoreNonValido
@@ -1039,20 +1040,35 @@ async def visure_stato():
 @lettura
 async def visure_sedi():
     """Sedi da visurare (filtri: f.ambito_id, f.comune_id, f.dismessa, f.tipo), con le particelle
-    della tabella catasto e la data dell'ultima visura scaricata."""
+    della tabella catasto e la data dell'ultima visura scaricata; dal 19/12/2026 (visure da SISTER,
+    aura_visure_sister.md) anche ambito (id e numero), righe catasto valide e data dell'ultimo file
+    archiviato per tipo di documento (`visure_documenti`)."""
+    from routers.patrimonio_visure import ultimi_documenti
+
     presenti = await _presenti("sedi")
     sedi = (await db_nocobase().scalars((await _query("sedi", presenti=presenti)).order_by(Sede.codice))).all()
     etichette = await _etichette("sedi", sedi, presenti)
     unita = await _unita_valide({s.id for s in sedi})
+    ambiti = {a.id: a for a in await _per_id("ambiti", {s.ambito_id for s in sedi})}
     ultime = dict((await db().execute(
         select(Visura.sede_id, func.max(Visura.scaricata_il)).where(Visura.ente_id == ente_id(), Visura.sede_id.is_not(None))
         .group_by(Visura.sede_id))).all())  # fmt: skip
+    documenti = ultimi_documenti((await db().execute(
+        select(VisuraDocumento.sede_id, VisuraDocumento.documento, func.max(VisuraDocumento.scaricato_il))
+        .where(VisuraDocumento.ente_id == ente_id(), VisuraDocumento.sede_id.is_not(None), VisuraDocumento.esito == "ok")
+        .group_by(VisuraDocumento.sede_id, VisuraDocumento.documento))).all())  # fmt: skip
+    righe: dict[int, int] = {}
+    for u in unita:
+        righe[u.sede_id] = righe.get(u.sede_id, 0) + 1
     return {"sedi": [{
-        "id": s.id, "etichetta": tabelle.etichetta("sedi", s), "dismessa": s.dismessa, "dismesso": s.dismessa,
-        "tipo": s.tipo, "tipologia": s.tipo,
+        "id": s.id, "codice": s.codice, "etichetta": tabelle.etichetta("sedi", s), "dismessa": s.dismessa,
+        "dismesso": s.dismessa, "tipo": s.tipo, "tipologia": s.tipo,
         "comune": etichette["comune_id"].get(str(s.comune_id)), "ambito": etichette["ambito_id"].get(str(s.ambito_id)),
+        "ambito_id": s.ambito_id, "ambito_numero": ambiti[s.ambito_id].numero if s.ambito_id in ambiti else None,
         "particelle": [f"{fg}/{pt}" for _c, fg, pt in _particelle(unita, s)],
+        "righe_catasto": righe.get(s.id, 0),
         "ultima_visura": tabelle.serializza(ultime.get(s.id)),
+        "ultimi_documenti": documenti.get(s.id, {}),
     } for s in sedi]}  # fmt: skip
 
 

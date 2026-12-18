@@ -44,6 +44,14 @@ class ColonnaPatrimonio {
   final String? rif;
 }
 
+/// Una schermata della pagina remota delle visure: [numero] crescente (`X-Schermo-N`) e i byte JPEG.
+class SchermataVisure {
+  const SchermataVisure(this.numero, this.byte);
+
+  final int numero;
+  final Uint8List byte;
+}
+
 class Voce {
   const Voce(this.id, this.etichetta);
 
@@ -124,6 +132,84 @@ class ApiPatrimonio {
           List<int> elimina = const []}) async =>
       await api.post('$percorsoPatrimonio/$tabella/blocco', {'modifiche': modifiche, 'nuove': nuove, 'elimina': elimina})
           as Map<String, dynamic>;
+
+  // --- Visure da SISTER e dalla Consultazione personale (progettazione/aura_visure_sister.md, sezione 4)
+
+  /// Salute del servizio delle visure, cartella `visure` e se è scrivibile.
+  Future<Map<String, dynamic>> visureServizio() async =>
+      await api.get('$percorsoPatrimonio/visure/servizio') as Map<String, dynamic>;
+
+  /// La sessione dell'utente corrente nel servizio (null: nessuna).
+  Future<Map<String, dynamic>?> visureAccesso() async =>
+      _sessione(await api.get('$percorsoPatrimonio/visure/accesso'));
+
+  /// Apre la sessione sul [canale] (`sister` o `personale`) e la restituisce.
+  Future<Map<String, dynamic>?> apriAccessoVisure(String canale) async =>
+      _sessione(await api.post('$percorsoPatrimonio/visure/accesso', {'canale': canale}));
+
+  /// L'API risponde `{"sessione": {...} | null}` o direttamente lo stato della sessione.
+  static Map<String, dynamic>? _sessione(Object? r) {
+    if (r is! Map<String, dynamic>) return null;
+    if (r.containsKey('sessione')) return r['sessione'] as Map<String, dynamic>?;
+    return r.containsKey('stato') ? r : null;
+  }
+
+  /// La schermata della pagina remota più nuova di [dopo] (null: nessuna novità, 204).
+  Future<SchermataVisure?> schermoVisure({int dopo = 0}) async {
+    final r = await api.getRisposta('$percorsoPatrimonio/visure/accesso/schermo', query: {'dopo': '$dopo'});
+    if (r.stato == 204 || r.byte.isEmpty) return null;
+    final n = int.tryParse(r.intestazioni['x-schermo-n'] ?? r.intestazioni['X-Schermo-N'] ?? '') ?? dopo + 1;
+    return SchermataVisure(n, r.byte);
+  }
+
+  /// Un clic, un tasto, un testo... verso la pagina remota. Il corpo non si registra da nessuna parte.
+  Future<void> inputVisure(Map<String, Object?> evento) async =>
+      await api.post('$percorsoPatrimonio/visure/accesso/input', evento);
+
+  /// Esce dall'Agenzia e chiude la sessione.
+  Future<Map<String, dynamic>?> esciVisure() async {
+    final r = await api.post('$percorsoPatrimonio/visure/accesso/esci');
+    return r is Map<String, dynamic> ? r : null;
+  }
+
+  /// Sedi da visurare (filtri: ambito_id, comune_id, dismessa), con ambito, righe del catasto e
+  /// ultimi documenti per tipo.
+  Future<List<Map<String, dynamic>>> visureSedi(Map<String, String> filtri) async {
+    final r = await api.get('$percorsoPatrimonio/visure/sedi', query: query(filtri)) as Map<String, dynamic>;
+    return (r['sedi'] as List).cast<Map<String, dynamic>>();
+  }
+
+  /// Avvia lo scarico dei [documenti] delle sedi scelte; [catasto] '' (entrambi), 'F' o 'T'.
+  Future<Map<String, dynamic>> avviaLavoroVisure(
+          {required List<int> sedeIds, required List<String> documenti, String catasto = ''}) async =>
+      await api.post('$percorsoPatrimonio/visure/lavori', {'sede_ids': sedeIds, 'documenti': documenti, 'catasto': catasto})
+          as Map<String, dynamic>;
+
+  /// Canale personale: tutti gli immobili dell'utente (cartella `_prove`).
+  Future<Map<String, dynamic>> avviaLavoroPersonale(List<String> documenti) async =>
+      await api.post('$percorsoPatrimonio/visure/lavori/personale', {'documenti': documenti}) as Map<String, dynamic>;
+
+  /// Ultimi lavori dell'ente.
+  Future<List<Map<String, dynamic>>> lavoriVisure() async {
+    final r = await api.get('$percorsoPatrimonio/visure/lavori');
+    final elenco = r is Map<String, dynamic> ? r['lavori'] : r;
+    return [for (final l in (elenco as List? ?? const [])) l as Map<String, dynamic>];
+  }
+
+  /// Avanzamento di un lavoro (l'API intanto archivia i file pronti).
+  Future<Map<String, dynamic>> lavoroVisure(Object id) async =>
+      await api.get('$percorsoPatrimonio/visure/lavori/$id') as Map<String, dynamic>;
+
+  Future<void> fermaLavoroVisure(Object id) => api.delete('$percorsoPatrimonio/visure/lavori/$id');
+
+  /// File della cartella della sede (aggiornata, storica, mappe).
+  /// [sedeId] = [ArchivioVisure.prove] (-1) per la cartella `_prove` dell'utente corrente (canale personale).
+  Future<Map<String, dynamic>> archivioVisure(int sedeId) async => await api.get('$percorsoPatrimonio/visure/archivio',
+      query: sedeId < 0 ? {'prove': '1'} : {'sede_id': '$sedeId'}) as Map<String, dynamic>;
+
+  /// I byte di un file dell'archivio ([percorso] relativo alla cartella `visure`).
+  Future<Uint8List> fileArchivioVisure(String percorso) =>
+      api.getBytes('$percorsoPatrimonio/visure/archivio/file', query: {'percorso': percorso});
 
   Future<Map<String, dynamic>> importa(String tabella, String nome, Uint8List bytes, {required bool conferma}) async =>
       await api.postMultipart('$percorsoPatrimonio/$tabella/importa',

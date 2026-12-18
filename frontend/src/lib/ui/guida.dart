@@ -37,8 +37,9 @@ const suggerimenti = <String, String>{
   'Fabbricati dismessi': 'Edifici non più in uso',
   'Elenco': 'Vista tabellare con tutte le colonne, modificabile cella per cella',
   'Scheda singola': 'Tutti i dati di una riga, con precedente e successiva',
-  'Scarica aggiornate': 'Visure attuali delle sedi scelte, con procedura guidata',
-  'Scarica storiche': 'Visure storiche delle sedi scelte, con procedura guidata',
+  'Accedi': 'Accesso all\'area riservata dell\'Agenzia delle Entrate con il tuo SPID o la tua CIE',
+  'Scarica': 'Visure aggiornate e storiche, planimetrie e mappe delle sedi scelte',
+  'Archivio': 'Documenti archiviati di una sede: visura aggiornata, storica, mappe',
   'Allinea dati': 'Confronta le visure con il catasto e propone le correzioni',
   // Contratti
   'Tipi di contratto': 'Affidamento diretto, accordo quadro, contratto applicativo, gara…',
@@ -132,8 +133,10 @@ const _guide = <String, Guida>{
     'Scheda singola: tutti i campi di una riga, con precedente e successiva. Si apre anche con un doppio clic sulla riga.',
     'Nella scheda si modifica con un clic nella casella: Invio o il passaggio a un altro campo salvano, Esc annulla. Le caselle grigie sono in sola lettura.',
   ]),
-  'Scarica aggiornate': Guida('Visure', [
-    'Scarica aggiornate e Scarica storiche: si scelgono le sedi (filtri per ambito, comune, dismesse) e si avvia lo scarico con visura-api.',
+  'Accedi': Guida('Visure', [
+    'Accedi: scegli il canale (SISTER dell\'ente o Consultazione personale) e apri l\'accesso; nel riquadro c\'è la pagina dell\'Agenzia: entra con il tuo SPID o la tua CIE come sul sito. AURA non salva le credenziali.',
+    'Fai clic nel riquadro per usare mouse e tastiera; Indietro, Ricarica ed Esci agiscono sulla pagina dell\'Agenzia. La barra sotto le schede mostra lo stato della sessione e la scadenza.',
+    'Scarica: con la sessione pronta scegli sedi, documenti e catasto; i file vanno nella cartella delle visure, per ambito e sede (aggiornata, storica, mappe). Archivio: i file di una sede.',
     'Allinea dati: confronta le visure archiviate con il catasto e propone le correzioni, che si applicano solo dopo l\'anteprima.',
   ]),
   'Tipi di contratto': Guida('Contratti', [

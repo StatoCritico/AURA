@@ -1,326 +1,77 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../comuni.dart';
 import '../crediti.dart';
 import '../permessi.dart';
 import 'api_patrimonio.dart';
+import 'visure_accesso.dart';
+import 'visure_archivio.dart';
+import 'visure_scarica.dart';
+import 'visure_sessione.dart';
 
-/// Voce "Visure": tre schede con il loro percorso guidato. "Scarica aggiornate" e "Scarica
-/// storiche" chiedono le visure a visura-api per le sedi scelte (filtri per ambito, comune,
-/// dismesse) e le archiviano nella cartella del catasto (Archivi → Percorsi); "Allinea dati"
-/// legge le visure della cartella (anche i PDF messi a mano) e aggiorna le unità catastali
-/// dopo l'anteprima delle differenze.
-class VisurePatrimonio extends StatelessWidget {
+/// Voce "Visure" (19/12/2026, progettazione/aura_visure_sister.md): quattro schede.
+/// - Accedi: accesso assistito all'area riservata dell'Agenzia con il proprio SPID o la propria CIE
+///   (canale SISTER dell'ente o Consultazione personale), nella pagina del browser del servizio;
+/// - Scarica: visure aggiornate e storiche (PDF e XML), planimetrie, elaborato, mappe delle sedi scelte,
+///   archiviate nella cartella `visure` per ambito e sede;
+/// - Archivio: i file archiviati di una sede;
+/// - Allinea dati: legge le visure della cartella del catasto e aggiorna le unità catastali dopo
+///   l'anteprima delle differenze (invariata).
+/// Sopra le schede, sempre visibile, lo stato della sessione ([BarraSessioneVisure]).
+class VisurePatrimonio extends StatefulWidget {
   const VisurePatrimonio({super.key});
 
   @override
-  Widget build(BuildContext context) => const DefaultTabController(
-        length: 3,
-        child: Column(children: [
-          BarraSchede(scorrevole: false, schede: [
-            Scheda(Icon(Icons.cloud_download_outlined), 'Scarica aggiornate'),
-            Scheda(Icon(Icons.history), 'Scarica storiche'),
-            Scheda(Icon(Icons.sync_alt), 'Allinea dati'),
-          ]),
-          Expanded(
-            child: TabBarView(physics: NeverScrollableScrollPhysics(), children: [
-              _Scarica(tipo: 'attuale'),
-              _Scarica(tipo: 'storica'),
-              _Allinea(),
-            ]),
-          ),
-          CreditiPagina(['visura-api']),
-        ]),
-      );
+  State<VisurePatrimonio> createState() => _VisurePatrimonioState();
 }
 
-class _Scarica extends StatefulWidget {
-  const _Scarica({required this.tipo});
-
-  final String tipo;
-
-  @override
-  State<_Scarica> createState() => _ScaricaState();
-}
-
-class _ScaricaState extends State<_Scarica> {
-  late final ApiPatrimonio _ap = ApiPatrimonio(apiDi(context));
-  int _passo = 0;
-  List<Voce> _ambiti = const [];
-  List<Voce> _comuni = const [];
-  String _ambito = '';
-  String _comune = '';
-  String _dismesso = '0';
-  List<Map<String, dynamic>> _sedi = const [];
-  final Set<int> _scelte = {};
-  String _catasto = '';
-  Map<String, dynamic>? _stato;
-  Map<String, dynamic>? _avvio;
-  Map<String, dynamic>? _aggiornamento;
-  bool _lavoro = false;
-  Timer? _timer;
+class _VisurePatrimonioState extends State<VisurePatrimonio> {
+  late final SessioneVisure _sessione =
+      SessioneVisure(ApiPatrimonio(apiDi(context)), puoUsare: !soloConsultazione(context));
+  late final AppLifecycleListener _ciclo;
 
   @override
   void initState() {
     super.initState();
-    _iniziale();
+    // pagina nascosta (altra scheda del browser, finestra ridotta): niente interrogazioni
+    _ciclo = AppLifecycleListener(onStateChange: (s) => _sessione.impostaVisibile(s == AppLifecycleState.resumed));
+    _sessione.aggiorna();
+    _sessione.riprendi();
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _ciclo.dispose();
+    _sessione.dispose();
     super.dispose();
   }
 
-  Future<void> _iniziale() async {
-    try {
-      final ambiti = await _ap.voci('ambiti');
-      final stato = await _ap.api.get('$percorsoPatrimonio/visure/stato') as Map<String, dynamic>;
-      if (!mounted) return;
-      setState(() {
-        _ambiti = ambiti;
-        _stato = stato;
-      });
-      await _caricaComuni();
-      await _cercaSedi();
-    } catch (e) {
-      if (mounted) mostraErrore(context, e);
-    }
-  }
-
-  Future<void> _caricaComuni() async {
-    final comuni = await _ap.voci('comuni', filtri: {'ambito_id': _ambito});
-    if (mounted) setState(() => _comuni = comuni);
-  }
-
-  Future<void> _cercaSedi() async {
-    try {
-      final r = await _ap.api.get('$percorsoPatrimonio/visure/sedi',
-          query: ApiPatrimonio.query({'ambito_id': _ambito, 'comune_id': _comune, 'dismessa': _dismesso})) as Map<String, dynamic>;
-      if (!mounted) return;
-      setState(() {
-        _sedi = (r['sedi'] as List).cast<Map<String, dynamic>>();
-        _scelte.retainAll(_sedi.map((s) => s['id'] as int));
-      });
-    } catch (e) {
-      if (mounted) mostraErrore(context, e);
-    }
-  }
-
-  Future<void> _avvia() async {
-    setState(() => _lavoro = true);
-    try {
-      final r = await _ap.api.post('$percorsoPatrimonio/visure/scarica', {
-        'tipo': widget.tipo,
-        'sede_ids': _scelte.toList(),
-        'catasto': _catasto.isEmpty ? null : _catasto,
-      }) as Map<String, dynamic>;
-      if (!mounted) return;
-      setState(() => _avvio = r);
-      _timer?.cancel();
-      _timer = Timer.periodic(const Duration(seconds: 15), (_) => _aggiorna());
-    } catch (e) {
-      if (mounted) mostraErrore(context, e);
-    } finally {
-      if (mounted) setState(() => _lavoro = false);
-    }
-  }
-
-  Future<void> _aggiorna() async {
-    try {
-      final r = await _ap.api.post('$percorsoPatrimonio/visure/aggiorna', {}) as Map<String, dynamic>;
-      if (!mounted) return;
-      setState(() => _aggiornamento = r);
-      if ((r['in_coda'] as int? ?? 0) == 0) _timer?.cancel();
-    } catch (e) {
-      _timer?.cancel();
-      if (mounted) mostraErrore(context, e);
-    }
-  }
-
-  Widget _filtri() => Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        DropdownMenu<String>(
-          key: ValueKey('a$_ambito${_ambiti.length}'),
-          width: 220,
-          initialSelection: _ambito,
-          label: const Text('Ambito'),
-          dropdownMenuEntries: [
-            const DropdownMenuEntry(value: '', label: 'Tutti'),
-            for (final a in _ambiti) DropdownMenuEntry(value: '${a.id}', label: a.etichetta),
-          ],
-          onSelected: (v) async {
-            setState(() {
-              _ambito = v ?? '';
-              _comune = '';
-            });
-            await _caricaComuni();
-            await _cercaSedi();
-          },
-        ),
-        DropdownMenu<String>(
-          key: ValueKey('c$_ambito$_comune${_comuni.length}'),
-          width: 240,
-          initialSelection: _comune,
-          label: const Text('Comune'),
-          enableFilter: true,
-          requestFocusOnTap: true,
-          dropdownMenuEntries: [
-            const DropdownMenuEntry(value: '', label: 'Tutti'),
-            for (final c in _comuni) DropdownMenuEntry(value: '${c.id}', label: c.etichetta),
-          ],
-          onSelected: (v) {
-            setState(() => _comune = v ?? '');
-            _cercaSedi();
-          },
-        ),
-        SegmentedButton<String>(
-          segments: const [
-            ButtonSegment(value: '0', label: Text('In uso')),
-            ButtonSegment(value: '1', label: Text('Dismesse')),
-            ButtonSegment(value: '', label: Text('Tutte')),
-          ],
-          selected: {_dismesso},
-          onSelectionChanged: (s) {
-            setState(() => _dismesso = s.first);
-            _cercaSedi();
-          },
-        ),
-      ]);
-
-  Widget _elencoSedi() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text('${_scelte.length} di ${_sedi.length} sedi scelte')),
-          TextButton(
-            onPressed: () => setState(() => _scelte.length == _sedi.length
-                ? _scelte.clear()
-                : _scelte.addAll(_sedi.map((s) => s['id'] as int))),
-            child: Text(_scelte.length == _sedi.length && _sedi.isNotEmpty ? 'Nessuna' : 'Tutte'),
-          ),
-        ]),
-        SizedBox(
-          height: 340,
-          child: ListView(children: [
-            for (final s in _sedi)
-              CheckboxListTile(
-                dense: true,
-                value: _scelte.contains(s['id']),
-                title: Text(s['etichetta'].toString()),
-                subtitle: Text([
-                  s['comune'] ?? 'comune mancante',
-                  (s['particelle'] as List).isEmpty ? 'senza foglio/particella' : 'particelle ${(s['particelle'] as List).join(', ')}',
-                  if (s['ultima_visura'] != null) 'ultima visura ${formatData(s['ultima_visura'])}',
-                  if (s['dismessa'] == true) 'dismessa',
-                ].join(' · ')),
-                onChanged: (v) => setState(() => v == true ? _scelte.add(s['id'] as int) : _scelte.remove(s['id'])),
-              ),
-          ]),
-        ),
-      ]);
-
-  Widget _statoServizio() {
-    final v = (_stato?['visura_api'] as Map<String, dynamic>?) ?? const {};
-    final String testo;
-    if (v['configurato'] != true) {
-      testo = 'visura-api non configurato (VISURA_API_URL): chiedi all\'amministratore di sistema.';
-    } else if (v['raggiungibile'] != true) {
-      testo = 'visura-api non risponde: ${v['errore'] ?? ''}';
-    } else {
-      testo = 'visura-api raggiungibile, ${v['autenticato'] == true ? 'autenticato su SISTER' : 'NON autenticato (approva lo SPID)'}'
-          ', ${v['coda'] ?? 0} richieste in coda.';
-    }
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(testo),
-      if (_stato?['cartella'] != null) Text('Le visure si archiviano in: ${_stato!['cartella']}'),
-      if (_stato?['errore_cartella'] != null)
-        Text('${_stato!['errore_cartella']}', style: TextStyle(color: Theme.of(context).colorScheme.error)),
-    ]);
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final storica = widget.tipo == 'storica';
-    return Stepper(
-      currentStep: _passo,
-      onStepTapped: (i) => setState(() => _passo = i),
-      onStepContinue: _passo < 2 && (_passo != 0 || _scelte.isNotEmpty) ? () => setState(() => _passo++) : null,
-      onStepCancel: _passo > 0 ? () => setState(() => _passo--) : null,
-      controlsBuilder: (c, d) => _passo == 2
-          ? const SizedBox()
-          : Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Row(children: [
-                FilledButton(onPressed: d.onStepContinue, child: const Text('Avanti')),
-                if (d.onStepCancel != null) TextButton(onPressed: d.onStepCancel, child: const Text('Indietro')),
+  Widget build(BuildContext context) => ChangeNotifierProvider<SessioneVisure>.value(
+        value: _sessione,
+        child: DefaultTabController(
+          length: 4,
+          child: Column(children: [
+            const BarraSchede(scorrevole: false, schede: [
+              Scheda(Icon(Icons.login), 'Accedi'),
+              Scheda(Icon(Icons.cloud_download_outlined), 'Scarica'),
+              Scheda(Icon(Icons.folder_open_outlined), 'Archivio'),
+              Scheda(Icon(Icons.sync_alt), 'Allinea dati'),
+            ]),
+            Consumer<SessioneVisure>(builder: (context, s, _) => BarraSessioneVisure(sessione: s)),
+            const Expanded(
+              child: TabBarView(physics: NeverScrollableScrollPhysics(), children: [
+                AccessoVisure(),
+                ScaricaVisure(),
+                ArchivioVisure(),
+                _Allinea(),
               ]),
             ),
-      steps: [
-        Step(
-          title: const Text('Scegli le sedi'),
-          isActive: _passo >= 0,
-          content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _filtri(),
-            const SizedBox(height: 8),
-            _elencoSedi(),
+            const CreditiPagina(['visura-api']),
           ]),
         ),
-        Step(
-          title: const Text('Opzioni e servizio'),
-          isActive: _passo >= 1,
-          content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: '', label: Text('Fabbricati e terreni')),
-                ButtonSegment(value: 'F', label: Text('Fabbricati')),
-                ButtonSegment(value: 'T', label: Text('Terreni')),
-              ],
-              selected: {_catasto},
-              onSelectionChanged: (s) => setState(() => _catasto = s.first),
-            ),
-            const SizedBox(height: 12),
-            _statoServizio(),
-            if (storica)
-              const Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Text('Le visure storiche servono a ricostruire le variazioni (frazionamenti, '
-                    'soppressioni). visura-api oggi non le offre: se il servizio non le supporta, scaricale da SISTER '
-                    'in PDF nella cartella del catasto e usa «Allinea dati».'),
-              ),
-          ]),
-        ),
-        Step(
-          title: const Text('Avvio e esiti'),
-          isActive: _passo >= 2,
-          content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            // Wrap: sul telefono i due pulsanti vanno a capo invece di uscire dallo schermo
-            Wrap(spacing: 12, runSpacing: 8, children: [
-              AzioneModifica(
-                child: FilledButton.icon(
-                  onPressed: _lavoro || _scelte.isEmpty ? null : _avvia,
-                  icon: const Icon(Icons.play_arrow),
-                  label: Text('Avvia ${_scelte.length} visure ${storica ? 'storiche' : 'aggiornate'}'),
-                ),
-              ),
-              // registra gli esiti arrivati: anche questo è una modifica
-              AzioneModifica(
-                child: OutlinedButton.icon(
-                    onPressed: _aggiorna, icon: const Icon(Icons.refresh), label: const Text('Controlla gli esiti')),
-              ),
-            ]),
-            if (_avvio != null) ...[
-              const SizedBox(height: 8),
-              Text('${(_avvio!['richieste'] as List).length} richieste accodate a visura-api.'),
-              for (final e in (_avvio!['errori'] as List)) Text('• $e', style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            ],
-            if (_aggiornamento != null)
-              Text('Archiviate ${_aggiornamento!['completate']}, errori ${_aggiornamento!['errori']}, '
-                  'ancora in coda ${_aggiornamento!['in_coda']}. Poi: scheda «Allinea dati».'),
-          ]),
-        ),
-      ],
-    );
-  }
+      );
 }
 
 class _Allinea extends StatefulWidget {

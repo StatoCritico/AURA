@@ -24,11 +24,16 @@
      di area, senza luogo fisico): si vedono solo nei selettori.
 4. **Più particelle per sede**: ora sono le righe della tabella `catasto` di NocoBase (una per
    unità, `principale` marca quella della sede); le visure si chiedono per ogni particella.
-5. **Visure automatiche**: EuGEnio ha lasciato visura-api *non attivo* finché l'Agenzia delle
-   Entrate non chiarisce i termini d'uso dell'automazione di SISTER (richiesta del 16/11/2026).
-   Va bene attivarlo per l'AUSL, con quale utenza SISTER/SPID e chi approva le notifiche?
-6. **Visure storiche**: visura-api non le offre. Si scaricano a mano da SISTER in PDF nella
-   cartella del catasto (il lettore le legge) o si estende il servizio?
+5. **Visure automatiche** – *nuovo stato (19/12/2026)*: niente utenza SISTER automatica. Decisione dell'utente:
+   **accesso assistito** con lo SPID o la CIE di chi usa AURA (Patrimonio → Visure → Accedi; il servizio
+   `visure-sister` mostra la pagina dell'Agenzia, AURA non vede né conserva le credenziali), canali `sister`
+   (convenzione dell'ente) e `personale` (Consultazione personale, per le prove). Resta aperto: **come è
+   convenzionata l'AUSL con SISTER** (profilo, chi è abilitato) e la conferma dei termini d'uso dell'Agenzia
+   (richiesta del 16/11/2026). Contratto: `progettazione/aura_visure_sister.md`.
+6. **Visure storiche** – *nuovo stato (19/12/2026)*: si scaricano con il servizio `visure-sister`
+   (documenti `storica_pdf` / `storica_xml`) nella cartella `visure\<ambito>\<sede>\storica`; dove il canale
+   non le offre (XML nella Consultazione personale) l'esito è «non disponibile», non un errore. Il percorso
+   con visura-api (501 senza `VISURA_API_STORICHE=1`) resta solo per le rotte precedenti.
 7. **Codice fiscale dell'ente** per riconoscere le unità intestate all'AUSL
    (`PATRIMONIO_CF_ENTE`, es. 02483810392): confermare.
 8. **Mappa di base**: le tessere OpenStreetMap pubbliche hanno una policy d'uso; l'AUSL ha un

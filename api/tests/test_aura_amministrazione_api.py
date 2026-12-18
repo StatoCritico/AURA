@@ -584,15 +584,18 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertTrue(p["radice_esiste"])
         voci = {x["chiave"]: x for x in p["percorsi"]}
         # contratti: la radice stessa (regole v03: AA\\X\\AAXNN_SIGLA_Oggetto sotto CONTRATTI)
-        self.assertEqual(list(voci), ["contratti", "catasto", "energia", "normativa"])
+        self.assertEqual(list(voci), ["contratti", "catasto", "energia", "normativa", "visure"])
         self.assertEqual(voci["normativa"]["sottocartella"], "NORMATIVA")  # archivio dell'assistente specialistico
+        # visure da SISTER per ambito e sede (progettazione/aura_visure_sister.md, 19/12/2026)
+        self.assertEqual((voci["visure"]["sottocartella"], voci["visure"]["esiste"]), ("VISURE", False))
+        self.assertIn("ambito e sede", voci["visure"]["etichetta"])
         self.assertEqual((voci["contratti"]["sottocartella"], voci["contratti"]["percorso"]), (".", str(self.archivio)))
         self.assertTrue(voci["contratti"]["esiste"])
         self.assertEqual(voci["energia"]["sottocartella"], "ENERGIA")
         self.assertFalse(voci["energia"]["esiste"])
         # personalizzazione, validazione, ritorno al predefinito
         p = self._ok(admin.put("/api/v1/amministrazione/percorsi", base_url=A,
-                               json={"sottocartelle": {"energia": "Energia\\2026", "catasto": "VISURE"}}))  # fmt: skip
+                               json={"sottocartelle": {"energia": "Energia\\2026", "catasto": "Catasto"}}))  # fmt: skip
         voci = {x["chiave"]: x for x in p["percorsi"]}
         self.assertEqual((voci["energia"]["sottocartella"], voci["energia"]["personalizzata"]), ("Energia/2026", True))
         for errato in ("../fuori", "/assoluto/..", "a/../../b", "x" * 101):
@@ -601,7 +604,7 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertEqual(admin.put("/api/v1/amministrazione/percorsi", base_url=A,
                                    json={"sottocartelle": {"altro": "X"}}).status_code, 422)  # fmt: skip
         r = self._ok(admin.post("/api/v1/amministrazione/percorsi/crea-cartelle", base_url=A))
-        self.assertEqual(len(r["create"]), 3)
+        self.assertEqual(len(r["create"]), 4)  # energia, catasto, normativa, visure
         self.assertTrue((self.archivio / "Energia" / "2026").is_dir())
         self.assertTrue(all(x["esiste"] for x in r["percorsi"]))
         p = self._ok(admin.put("/api/v1/amministrazione/percorsi", base_url=A, json={"sottocartelle": {"catasto": ""}}))
