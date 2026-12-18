@@ -34,12 +34,12 @@ jobs:
           cache-dependency-path: "**/requirements.txt"
       - name: Installazione
         run: |
-          for c in api converter normattiva-sync worker; do
+          for c in api converter normattiva-sync worker mcp-specialistica; do
             pip install -r $c/requirements.txt || exit 1
           done
           pip install aiosqlite==0.22.1  # database dei test
       - name: Sintassi di tutti i componenti
-        run: python -m compileall -q common api/src converter/src normattiva-sync/src worker/src deploy
+        run: python -m compileall -q common api/src converter/src normattiva-sync/src worker/src mcp-specialistica/src deploy
       - name: Schema del database su MySQL 8
         run: |
           for f in deploy/k8s/sql/0*.sql; do
@@ -65,6 +65,8 @@ jobs:
           python test_webhook_api.py
           python test_configurazione_voci_api.py
           python test_identifica_api.py
+          python test_specialistica_api.py
+          python test_specialistica_regioni_api.py
       - name: Test del worker
         working-directory: worker/tests
         run: |
@@ -76,6 +78,9 @@ jobs:
       - name: Test di normattiva-sync
         working-directory: normattiva-sync/tests
         run: python test_avvisi_sync.py
+      - name: Test di mcp-specialistica (server MCP dell'assistente specialistico)
+        working-directory: mcp-specialistica/tests
+        run: python test_servizio.py
       - name: Test del converter (pa-common)
         working-directory: converter/tests
         run: python test_converter.py
@@ -112,7 +117,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        componente: [api, converter, normattiva-sync, worker, frontend]
+        componente: [api, converter, normattiva-sync, worker, mcp-specialistica, frontend]
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3

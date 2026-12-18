@@ -1,0 +1,175 @@
+# Regioni e province autonome dell'assistente specialistico di AURA (normativa regionale, 11/12/2026).
+#
+# codice   codice della regione (lo usano gli elenchi regionali in specialistica/regioni/<codice>/ e
+#          l'impostazione «regione» dell'ente)
+# elenchi  true se esistono gli elenchi regionali degli argomenti (per ora solo l'Emilia-Romagna)
+# fonti    siti ufficiali della regione: li leggono i raccoglitori notturni indicati e la ricerca web li
+#          mette in testa ai domini preferiti quando si opera nella regione.
+#
+# Indirizzi verificati l'11/12/2026: quelli dell'Emilia-Romagna aperti dal container (risposta 200 e
+# contenuto esaminato); i portali delle altre regioni aperti dal container o, dove il container non li
+# raggiungeva (Abruzzo, Basilicata, Friuli Venezia Giulia, Molise, Puglia, Umbria), riscontrati con la
+# ricerca sul web come sito istituzionale della regione. Le altre fonti delle regioni si aggiungono con
+# i loro elenchi.
+
+versione: "2026.12.2"
+regioni:
+  - codice: abruzzo
+    nome: Abruzzo
+    ordine: 10
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione Abruzzo
+        url: https://www.regione.abruzzo.it/
+  - codice: basilicata
+    nome: Basilicata
+    ordine: 20
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione Basilicata
+        url: https://www.regione.basilicata.it/
+  - codice: calabria
+    nome: Calabria
+    ordine: 30
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione Calabria
+        url: https://www.regione.calabria.it/
+  - codice: campania
+    nome: Campania
+    ordine: 40
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione Campania
+        url: https://www.regione.campania.it/
+  - codice: emilia_romagna
+    nome: Emilia-Romagna
+    ordine: 50
+    elenchi: true
+    fonti:
+      - nome: BURERT – Bollettino ufficiale della Regione Emilia-Romagna
+        url: https://bur.regione.emilia-romagna.it/
+        raccoglitore: burert
+      - nome: Demetra – Normativa, atti e sedute dell'Assemblea legislativa (leggi e regolamenti regionali)
+        url: https://demetra.regione.emilia-romagna.it/al/
+        raccoglitore: demetra
+      - nome: PR FESR Emilia-Romagna 2021-2027 – Bandi
+        url: https://fesr.regione.emilia-romagna.it/opportunita/opportunita-di-finanziamento/bandi-21-27
+        raccoglitore: fesr_er_bandi
+      - nome: Arpae Emilia-Romagna – Agenzia regionale per la prevenzione, l'ambiente e l'energia
+        url: https://www.arpae.it/it
+        raccoglitore: arpae_normativa
+      - nome: Portale istituzionale della Regione Emilia-Romagna
+        url: https://www.regione.emilia-romagna.it/
+  - codice: friuli_venezia_giulia
+    nome: Friuli Venezia Giulia
+    ordine: 60
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione autonoma Friuli Venezia Giulia
+        url: https://www.regione.fvg.it/
+  - codice: lazio
+    nome: Lazio
+    ordine: 70
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione Lazio
+        url: https://www.regione.lazio.it/
+  - codice: liguria
+    nome: Liguria
+    ordine: 80
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione Liguria
+        url: https://www.regione.liguria.it/
+  - codice: lombardia
+    nome: Lombardia
+    ordine: 90
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione Lombardia
+        url: https://www.regione.lombardia.it/
+  - codice: marche
+    nome: Marche
+    ordine: 100
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione Marche
+        url: https://www.regione.marche.it/
+  - codice: molise
+    nome: Molise
+    ordine: 110
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione Molise
+        url: https://www.regione.molise.it/
+  - codice: piemonte
+    nome: Piemonte
+    ordine: 120
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione Piemonte
+        url: https://www.regione.piemonte.it/
+  - codice: puglia
+    nome: Puglia
+    ordine: 130
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione Puglia
+        url: https://www.regione.puglia.it/
+  - codice: sardegna
+    nome: Sardegna
+    ordine: 140
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione autonoma della Sardegna
+        url: https://www.regione.sardegna.it/
+  - codice: sicilia
+    nome: Sicilia
+    ordine: 150
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione Siciliana
+        url: https://www.regione.sicilia.it/
+  - codice: toscana
+    nome: Toscana
+    ordine: 160
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione Toscana
+        url: https://www.regione.toscana.it/
+  - codice: trentino_bolzano
+    nome: Provincia autonoma di Bolzano
+    ordine: 170
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Provincia autonoma di Bolzano
+        url: https://www.provincia.bz.it/
+  - codice: trentino_trento
+    nome: Provincia autonoma di Trento
+    ordine: 180
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Provincia autonoma di Trento
+        url: https://www.provincia.tn.it/
+  - codice: umbria
+    nome: Umbria
+    ordine: 190
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione Umbria
+        url: https://www.regione.umbria.it/
+  - codice: valle_d_aosta
+    nome: Valle d'Aosta
+    ordine: 200
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione autonoma Valle d'Aosta
+        url: https://www.regione.vda.it/
+  - codice: veneto
+    nome: Veneto
+    ordine: 210
+    elenchi: false
+    fonti:
+      - nome: Portale istituzionale della Regione del Veneto
+        url: https://www.regione.veneto.it/

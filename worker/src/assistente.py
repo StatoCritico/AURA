@@ -22,7 +22,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from common import assistente_azioni as azioni
 from common.config import Settings
 from common.models import AssistenteLavoro, Ente, StatoVerifica
+from common.llm import testo_prompt
 from common.rag import RagClient, RagError
+from common.specialistica import contesto as spec_contesto
 
 log = logging.getLogger("worker.assistente")
 
@@ -87,7 +89,11 @@ class LavoriAssistente:
             r = dict(lavoro.richiesta)
             tipo = lavoro.tipo
         risultato, errore, temporaneo = None, None, False
+        fonti_usate: list[dict] | None = None
         try:
+            sistema_aggiunto = None
+            if r.get("argomento"):  # AURA: assistente specialistico
+                sistema_aggiunto, fonti_usate = await self._fonti_argomento(lavoro_id, ente.id, r)
             rag = RagClient.dell_ente(self.rag_http, ente.rag_json, self.settings.chiave_cifratura)
             if rag is None:
                 raise azioni.AzioneNonEseguibile("Il collegamento al RAG non è configurato")
@@ -97,6 +103,7 @@ class LavoriAssistente:
                 caratteri_blocco=self.settings.assistente_caratteri_blocco,
                 caratteri_unione=self.settings.assistente_caratteri_passaggi,
                 max_blocchi=self.settings.assistente_max_blocchi,
+                sistema_aggiunto=sistema_aggiunto,
             )  # fmt: skip
             log.info("Azione %s (%s) completata", lavoro_id, tipo)
         except azioni.AzioneInterrotta:
@@ -125,6 +132,8 @@ class LavoriAssistente:
                 lavoro.stato, lavoro.errore = StatoVerifica.COMPLETATA, None
                 lavoro.risultato = risultato
                 lavoro.modello_llm = self.llm.modello
+                if fonti_usate is not None:
+                    lavoro.richiesta = {**(lavoro.richiesta or {}), "fonti_usate": fonti_usate}
             elif temporaneo and lavoro.tentativi < self.settings.worker_max_tentativi:
                 lavoro.stato, lavoro.errore = StatoVerifica.IN_CODA, errore[:2000]
                 attesa = 30 * lavoro.tentativi
@@ -134,6 +143,30 @@ class LavoriAssistente:
                 lavoro.completato_il = _ora()
             await db.commit()
         return attesa
+
+    async def _fonti_argomento(self, lavoro_id: str, ente_id: str, r: dict) -> tuple[str | None, list[dict]]:
+        """Fonti ufficiali dell'argomento (e web se richiesto) trovate per le istruzioni e i nomi dei
+        documenti: l'aggiunta al prompt di sistema e le fonti usate. Il RAG sono i documenti stessi."""
+        f = r.get("fonti") or {}
+        domanda = " ".join([r.get("istruzioni") or "", *(d.get("nome", "") for d in r.get("documenti", []))]).strip()
+        async with self.sessionmaker() as db:
+            async with httpx.AsyncClient(timeout=self.settings.specialistica_ricerca_web_timeout) as http:
+                c = await spec_contesto.costruisci(
+                    db, ente_id=ente_id, argomento=r["argomento"], domanda=domanda or r["argomento"],
+                    fonti=spec_contesto.Fonti(True, False, bool(f.get("internet"))),
+                    budget=self.settings.assistente_caratteri_passaggi // 2, settings=self.settings, http=http,
+                    regione=r.get("regione"))  # fmt: skip
+            await db.commit()
+        if c is None:
+            raise azioni.AzioneNonEseguibile("Argomento non trovato o disattivato")
+        aggiunta = testo_prompt("specialistica_azioni", argomento=c.argomento.nome.lower(),
+                                descrizione=c.argomento.descrizione or c.argomento.nome, regione=c.nota_regione(),
+                                fonti=c.testo or "(nessuna fonte pertinente trovata)")  # fmt: skip
+        # fonti ufficiali dal server MCP dell'assistente specialistico o, se non risponde, dal recupero
+        # interno (common/specialistica/sorgente.py: l'avviso è già nel log)
+        log.info("Azione %s con l'argomento %s: %d fonti (%s)", lavoro_id, r["argomento"], len(c.fonti_usate),
+                 "server MCP" if c.via == "mcp" else "recupero interno")  # fmt: skip
+        return aggiunta, c.fonti_usate
 
     # --- manutenzione ---------------------------------------------------------------------
 

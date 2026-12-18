@@ -25,6 +25,8 @@ verifica. Ogni minuto il worker:
 - esegue i giri dei webhook rimasti in coda (Archivi → Webhook, webhook.py);
 - di notte prepara i contorni catastali delle sedi per la mappa del Patrimonio (contorni.py);
 - ogni 7 giorni aggiorna i codici Belfiore dei comuni dall'elenco dell'ISTAT (belfiore.py).
+- avvia il giro dell'assistente specialistico (specialistica.py): quello notturno dopo
+  SPECIALISTICA_ORA_NOTTURNA e quelli chiesti con «Aggiorna ora» (anche dalla coda «archivi»).
 """
 
 from __future__ import annotations
@@ -67,6 +69,8 @@ from archivi import LavoriArchivi
 from webhook import LavoriWebhook
 from belfiore import LavoriBelfiore
 from contorni import LavoriContorni
+from specialistica import LavoriSpecialistica
+from common.embedding import crea_embedding
 from assistente import LavoriAssistente
 from strumenti import LavoriStrumenti
 from trasparenza import LavoriTrasparenza
@@ -119,6 +123,12 @@ class Worker:
         self.contorni = LavoriContorni(sessionmaker, settings, getattr(self.webhook, "sessionmaker_nocobase", None))
         # Patrimonio → Identifica (18/12/2026): codici Belfiore dei comuni dall'elenco dell'ISTAT, ogni 7 giorni
         self.belfiore = LavoriBelfiore(settings)
+        # Assistente specialistico (AURA): giro notturno e «Aggiorna ora»
+        try:
+            embedding = crea_embedding(settings)
+        except ValueError:
+            embedding = None
+        self.specialistica = LavoriSpecialistica(sessionmaker, normattiva, settings, embedding)
         self._ultima_pulizia_ricerche = datetime.min
 
     def ferma(self) -> None:
@@ -424,6 +434,8 @@ class Worker:
         """Coda «archivi»: lavori di Archivi o giri dei webhook ({"giro_webhook_id"})."""
         if "giro_webhook_id" in dati:
             await self.webhook.gestisci(dati)
+        elif "giro_specialistica_id" in dati:
+            await self.specialistica.gestisci(dati)
         else:
             await self.archivi.gestisci(dati)
 
@@ -556,6 +568,7 @@ class Worker:
                 log.info("Codici Belfiore dei comuni: avviato l'aggiornamento dall'ISTAT")
         except Exception:
             log.exception("Errore nell'avvio dell'aggiornamento dei codici Belfiore")
+        await self.specialistica.manutenzione()
         await self.controlla_temi()
         await self.invia_email()
         await self.pulisci_ricerche()
@@ -653,4 +666,5 @@ class Worker:
         await self.webhook.attendi_tutti()
         await self.contorni.ferma()
         await self.belfiore.ferma()
+        await self.specialistica.attendi()
         log.info("Worker %s fermato", self.nome)

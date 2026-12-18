@@ -10,6 +10,11 @@ standard forniti dall'azienda arrivano come pacchetti: una cartella o uno zip co
     checklist/*.json        schede di controllo
     anticorruzione/...      metodologia, aree di rischio, catalogo, procedimenti e processi
                             standard (modulo anticorruzione: common/anticorruzione/pacchetto.py)
+    specialistica/*.yaml    AURA: argomenti ed elenchi di fonti dell'assistente specialistico
+                            (common/specialistica/), anche regioni.yaml e gli elenchi regionali
+                            specialistica/regioni/<regione>/*.yaml; un pacchetto con `tipo:
+                            specialistica` nel manifesto contiene solo questi (server di
+                            distribuzione degli elenchi)
 
 Il sistema parte vuoto: il pacchetto standard (sorgenti in pacchetto/, zip creato con
 deploy/pacchetto.py crea) si carica da Amministrazione come tutti i successivi. Nessun file
@@ -73,6 +78,11 @@ from common.models import (
     ModuloDiRegole,
     TipologiaAtto,
 )
+from common.specialistica import formato as spec_formato
+from common.specialistica import importa as spec_importa
+
+# AURA: tipi delle voci degli elenchi dell'assistente specialistico nell'analisi
+SPEC_TIPI = (spec_importa.TIPO_VOCE, spec_importa.TIPO_REGIONALE, spec_importa.TIPO_REGIONI)
 from common.modelli import (
     Modello,
     ModelloNonValido,
@@ -88,7 +98,7 @@ MANIFESTO = "pacchetto.yaml"
 MAX_FILE_ZIP = 500  # file in un pacchetto
 MAX_BYTE_ZIP = 20 * 1024 * 1024  # contenuto decompresso
 
-Tipo = Literal["modulo", "modello", "checklist", "metodologia", "processo"]
+Tipo = Literal["modulo", "modello", "checklist", "metodologia", "processo", "argomento", "elenco_regionale", "regioni"]
 ORDINE_TIPI: tuple[Tipo, ...] = ("modulo", "modello", "checklist", "metodologia", "processo")
 TIPI_ANTICORRUZIONE = ("metodologia", "processo")
 
@@ -113,6 +123,8 @@ class Manifesto(BaseModel):
     versione: str = Field(min_length=1, max_length=50)
     descrizione: str | None = None
     tipologie: list[TipologiaIn] = []
+    # AURA: "specialistica" = solo gli elenchi dell'assistente specialistico (specialistica/*.yaml)
+    tipo: Literal["standard", "specialistica"] = "standard"
 
     @property
     def etichetta(self) -> str:
@@ -143,6 +155,8 @@ class Pacchetto:
     aree: list[ac.AreaStd] = field(default_factory=list)  # aree di rischio (anticorruzione)
     catalogo: ac_catalogo.CatalogoStd | None = None  # voci standard della mappatura (anticorruzione)
     procedimenti: list[ac.ProcedimentoStd] = field(default_factory=list)  # procedimenti standard
+    # AURA: elenchi dell'assistente specialistico (specialistica/*.yaml)
+    specialistica: spec_formato.PacchettoSpecialistica | None = None
 
     def di_tipo(self, tipo: Tipo) -> list[Oggetto]:
         return [o for o in self.oggetti if o.tipo == tipo]
@@ -177,9 +191,19 @@ def leggi_pacchetto(file: dict[str, str]) -> Pacchetto:
     aree: list[ac.AreaStd] = []
     catalogo: ac_catalogo.CatalogoStd | None = None
     procedimenti: list[ac.ProcedimentoStd] = []
+    specialistica = None
+    try:
+        specialistica = spec_formato.leggi(file)
+    except spec_formato.SpecialisticaNonValida as e:
+        errori += e.errori
+    if manifesto.tipo == "specialistica" and specialistica is None and not errori:
+        errori.append("il pacchetto è di tipo specialistica ma non ha la cartella specialistica/")
     for percorso in sorted(file):
         p = PurePosixPath(percorso)
         sorgente = file[percorso]
+        if manifesto.tipo == "specialistica" and percorso != MANIFESTO and not spec_formato.file_specialistica(percorso):
+            errori.append(f"{percorso}: un pacchetto di tipo specialistica contiene solo specialistica/*.yaml")
+            continue
         try:
             if p.parent == PurePosixPath("modelli/regole") and p.suffix == ".yaml":
                 d = leggi_modulo(sorgente)
@@ -249,7 +273,7 @@ def leggi_pacchetto(file: dict[str, str]) -> Pacchetto:
                         errori.append(f"{o.percorso}: {a.codice} indica il procedimento {a.procedimento}, che non è in {ac.FILE_PROCEDIMENTI}")
     if errori:
         raise PacchettoNonValido(errori)
-    return Pacchetto(manifesto, oggetti, aree, catalogo, procedimenti)
+    return Pacchetto(manifesto, oggetti, aree, catalogo, procedimenti, specialistica)
 
 
 def da_cartella(cartella: Path) -> dict[str, str]:
@@ -265,6 +289,8 @@ def da_cartella(cartella: Path) -> dict[str, str]:
         cartella / ac_catalogo.FILE_CATALOGO,
         cartella / ac.FILE_PROCEDIMENTI,
         *sorted((cartella / ac.CARTELLA_PROCESSI).glob("*.yaml")),
+        *sorted((cartella / spec_formato.CARTELLA).glob("*.yaml")),
+        *sorted((cartella / spec_formato.CARTELLA_REGIONI).glob("*/*.yaml")),  # AURA: elenchi regionali
     ]
     for f in candidati:
         if f.is_file():
@@ -298,9 +324,9 @@ def da_zip(dati: bytes) -> dict[str, str]:
         if ".." in p.parts or p.is_absolute():
             continue
         if relativo in (MANIFESTO, ac.FILE_METODOLOGIA, ac.FILE_AREE, ac_catalogo.FILE_CATALOGO, ac.FILE_PROCEDIMENTI) or (
-            str(p.parent) in ("modelli", "modelli/regole", "checklist", ac.CARTELLA_PROCESSI)
+            str(p.parent) in ("modelli", "modelli/regole", "checklist", ac.CARTELLA_PROCESSI, spec_formato.CARTELLA)
             and p.suffix in (".yaml", ".json")
-        ):
+        ) or spec_formato.file_specialistica(relativo):  # AURA: anche specialistica/regioni/<regione>/*.yaml
             try:
                 file[relativo] = archivio.read(info).decode("utf-8")
             except UnicodeDecodeError as e:
@@ -649,7 +675,15 @@ async def analizza(db: AsyncSession, ente_id: str, pacchetto: Pacchetto) -> list
                 voci.append(
                     _voce(fittizio, "RIMOSSO", "mantieni", ["mantieni", "disattiva"], r.versione)
                 )
+    if pacchetto.specialistica is not None:  # AURA: argomenti dell'assistente specialistico
+        voci += [_voce_argomento(v) for v in await spec_importa.analizza(db, ente_id, pacchetto.specialistica)]
     return voci
+
+
+def _voce_argomento(v: spec_importa.VoceArgomento) -> Voce:
+    """Voce dell'analisi per un argomento dell'assistente specialistico, con le differenze nella nota."""
+    return Voce(chiave=v.chiave, tipo=v.tipo, codice=v.codice, titolo=v.nome, stato=v.stato,
+                azione=v.azione, azioni=list(v.azioni), nota=v.nota())  # fmt: skip
 
 
 async def _analizza_anticorruzione(db: AsyncSession, ente_id: str, pacchetto: Pacchetto, tipo: Tipo) -> list[Voce]:
@@ -747,6 +781,34 @@ async def importa(
     oggetti = {o.chiave: o for o in pacchetto.oggetti}
     for voce in await analizza(db, ente_id, pacchetto):
         azione = decisioni.get(voce.chiave, voce.azione)
+        if voce.tipo in SPEC_TIPI:  # AURA: elenchi dell'assistente specialistico (anche regionali e regioni)
+            if azione not in voce.azioni:
+                r.errori.append(f"{voce.chiave}: azione {azione!r} non ammessa ({voce.stato})")
+            elif azione == "applica":
+                etichetta = pacchetto.manifesto.etichetta
+                async with db.begin_nested():
+                    if voce.tipo == spec_importa.TIPO_REGIONI:
+                        await spec_importa.applica_regioni(db, ente_id, pacchetto.specialistica, etichetta)
+                        d = spec_importa.Differenze()
+                    elif voce.tipo == spec_importa.TIPO_REGIONALE:
+                        regione, codice = voce.codice.split("/", 1)
+                        d = await spec_importa.applica_regionale(db, ente_id, pacchetto.specialistica, regione, codice,
+                                                                 etichetta, utente_id)  # fmt: skip
+                    else:
+                        d = await spec_importa.applica(db, ente_id, pacchetto.specialistica, voce.codice, etichetta,
+                                                       utente_id)  # fmt: skip
+                r.applicati.append(voce.chiave)
+                r.avvisi += [f"{voce.chiave}: chiave {c} di una fonte aggiunta a mano, voce del pacchetto non importata"
+                             for c in d.saltate]  # fmt: skip
+            elif azione == "disattiva":
+                if voce.tipo == spec_importa.TIPO_REGIONALE:
+                    await spec_importa.disattiva_regionale(db, ente_id, *voce.codice.split("/", 1))
+                else:
+                    await spec_importa.disattiva(db, ente_id, voce.codice)
+                r.disattivati.append(voce.chiave)
+            else:
+                r.mantenuti.append(voce.chiave)
+            continue
         if voce.chiave not in decisioni and ambito and voce.ambito not in (None, ambito) and voce.stato == "NUOVO":
             azione = "mantieni"  # processo dell'altro tipo di ente
         if azione not in voce.azioni:
@@ -798,10 +860,17 @@ async def importa(
             attivo = await versione_attiva(db, ente_id, voce.tipo, voce.codice)
             attivo.pacchetto, attivo.impronta_base = base.pacchetto, base.impronta
             attivo.base_sorgente = base.sorgente
+    if pacchetto.specialistica is not None and any(c.split(":", 1)[0] in SPEC_TIPI for c in r.applicati):
+        # gli avvisi degli elenchi (campi ignorati, norme senza URN...) li mostra la prova del pacchetto
+        # versione degli elenchi: del manifesto per i pacchetti di soli elenchi (quella di indice.json
+        # del server di distribuzione), di argomenti.yaml dentro il pacchetto standard
+        versione = (pacchetto.manifesto.versione if pacchetto.manifesto.tipo == "specialistica"
+                    else pacchetto.specialistica.versione)  # fmt: skip
+        await spec_importa.segna_versione(db, ente_id, versione)
     if any(c.startswith("modulo:") for c in r.applicati + r.disattivati):
         r.errori += await ricomponi_modelli(db, ente_id, utente_id)
     await db.flush()
-    r.avvisi = await controlla_coerenza(db, ente_id)
+    r.avvisi = [*r.avvisi, *await controlla_coerenza(db, ente_id)]
     return r
 
 

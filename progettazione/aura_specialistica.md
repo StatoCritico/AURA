@@ -1,0 +1,437 @@
+# AURA – Assistente specialistico per argomenti (backend)
+
+Stato al 11/12/2026, ramo `spec/backend`. Contratto comune: `SPEC_specialistica.md` del coordinatore.
+L'interfaccia (Atti → Assistente, Archivi → Argomenti, Archivi → Ricerca web) è del frontend.
+
+## Che cosa fa
+
+L'Assistente può rispondere da **esperto di un argomento** (ambiente, edilizia, lavori pubblici,
+antincendio, energia, sicurezza, impianti). Con un argomento:
+
+1. cerca nell'**indice locale delle fonti ufficiali vigenti** dell'argomento (norme per articolo e comma,
+   sentenze, pareri, regole tecniche) i passaggi pertinenti alla domanda; le norme abrogate e le novità
+   notturne non confermate restano fuori;
+2. se richiesto, aggiunge i passaggi del **RAG** (i documenti selezionati nella sessione) e i risultati di
+   una **ricerca web** (motore configurabile, domanda pseudonimizzata e registrata);
+3. scrive la risposta con il prompt dell'esperto (`common/prompt/specialistica_sistema.md`), che obbliga a
+   citare gli estremi (atto, articolo, comma / estremi della sentenza o del parere) con l'etichetta del
+   passaggio, e restituisce `fonti_usate`.
+
+Senza argomento il comportamento è identico a prima (stessa risposta `{"testo"}` o `{"testo", "fonti"}`).
+
+## Moduli
+
+| File | Contenuto |
+|---|---|
+| `common/specialistica/modelli.py` | tabelle `spec_*` (ORM) |
+| `common/specialistica/formato.py` | lettura e controllo di `pacchetto/specialistica/*.yaml` (errori e avvisi) |
+| `common/specialistica/importa.py` | analisi per argomento e importazione (con `common/pacchetti.py`) |
+| `common/specialistica/testo.py` | passaggi per articolo e comma o per paragrafo; HTML e PDF in testo |
+| `common/specialistica/indicizza.py` | testo vigente (Normattiva con la libreria normativa, EUR-Lex, indirizzi) e indice |
+| `common/specialistica/recupero.py` | BM25 sulle radici + semantica (embedding), filtri |
+| `common/specialistica/ricerca_web.py` | Brave, Tavily, web_search di Anthropic, nessuno |
+| `common/specialistica/server.py` | server di distribuzione degli elenchi |
+| `common/specialistica/raccoglitori/` | novità notturne best effort (4 siti nazionali, 4 dell'Emilia-Romagna) |
+| `common/specialistica/regioni.py` | regioni dell'ente, regione dell'ente, domini dei siti regionali |
+| `common/specialistica/giro.py` | giro notturno e «Aggiorna ora» |
+| `common/specialistica/contesto.py` | contesto dell'assistente con il budget ripartito |
+| `common/specialistica/strumenti.py` | strumenti MCP (anche recupero interno di ripiego) |
+| `common/specialistica/sorgente.py` | fonti dal server MCP o, se non risponde, dal recupero interno |
+| `mcp-specialistica/src/servizio.py` | server MCP dell'assistente specialistico (servizio Docker) |
+| `api/src/routers/specialistica.py` | API `/api/v1/specialistica` |
+| `api/src/routers/assistente.py` | `argomento` e `fonti` nei messaggi e nelle azioni |
+| `worker/src/specialistica.py`, `worker/src/assistente.py` | giro nel worker; azioni con argomento |
+| `common/prompt/specialistica_*.md` | prompt dell'esperto, della domanda e delle azioni |
+
+## Tabelle (migrazione `deploy/k8s/sql/0096_specialistica.sql`)
+
+- `spec_argomenti` (per ente): codice, nome, descrizione, ordine, attivo, versione e pacchetto dell'elenco,
+  `impronta` dell'elenco importato, `sorveglianza` (le `fonti_aggiornamento` dell'elenco), aggiornato_il.
+- `spec_fonti`: categoria `norma`/`documento`, chiave (unica nell'argomento), tipo, estremi, titolo, breve,
+  urn, celex, url, fonte, data, stato (`vigente|abrogato|da_verificare`), sostituito_da, etichette,
+  tecnodb, **origine** `pacchetto|manuale|notturno`, `confermata`, raccoglitore, `urn_atto` (collegamento
+  a `norme_atti` senza chiave esterna), `impronta_pacchetto`, `impronta_testo`, testo_aggiornato_il,
+  ultimo_controllo, errore, dettagli (articoli indicizzati, stato su Normattiva/EUR-Lex), **`valido_al`**
+  (cancellazione logica: nessuna fonte si cancella).
+- `spec_passaggi`: fonte, argomento, ordine, riferimento («art. 3, comma 1», «paragrafo 2», «scheda»),
+  testo, `termini` (radici per BM25), impronta, vettore facoltativo (float32 normalizzato) e modello.
+- `spec_aggiornamenti`: giri (origine notturno/manuale, stato `IN_CODA|IN_CORSO|COMPLETATO|ERRORE`, inizio,
+  fine, esito `OK|PARZIALE|ERRORE`, dettagli per argomento, raccoglitore, server, errori).
+- `spec_impostazioni` (per ente): server di distribuzione (url, ultimo controllo, versione disponibile,
+  zip, sha256, note, errore, versione installata), ricerca web (provider, **chiave cifrata** con
+  CHIAVE_CIFRATURA, domini preferiti, risultati massimi), stato dei raccoglitori.
+- Permessi: righe `archivi.argomenti` e `archivi.ricerca_web` in `gruppo_voci` (Admin «Usa», gli altri
+  «Inattivo»; INSERT IGNORE). Le voci sono in `VOCI_MENU` (`common/gruppi.py`) e in `voci_menu.dart`.
+
+Una tabella di impostazioni propria (e non `server_mcp`) perché gli elenchi e la ricerca web sono per
+ente, mentre i server MCP sono dell'installazione; la chiave si tratta come quelle dei server MCP
+(cifrata, mai restituita, `chiave: ""` la toglie, chiave assente la lascia).
+
+## Elenchi e pacchetti
+
+Formato dei file: quello del contratto (`specialistica/argomenti.yaml` e `specialistica/<codice>.yaml`).
+In questo ramo `pacchetto/specialistica/argomenti.yaml` è la copia di quello del coordinatore; gli elenchi
+veri li scrivono gli agenti «elenchi».
+
+- Il **pacchetto standard** (`pacchetto/`) contiene anche `specialistica/`; un pacchetto con
+  `tipo: specialistica` nel manifesto contiene **solo** `specialistica/*.yaml` (server di distribuzione).
+  `python deploy/pacchetto.py crea --specialistica` crea quello zip; `prova` e `crea` mostrano conteggi e
+  avvisi degli elenchi.
+- L'**analisi** di Amministrazione/Archivi → Pacchetti ha una voce `argomento:<codice>` per argomento:
+  NUOVO, AGGIORNABILE (con fonti nuove, modificate, tolte, invariate, aggiunte a mano), INVARIATO, RIMOSSO;
+  azioni applica/mantieni (disattiva per i rimossi).
+- **Regole**: solo le fonti con origine `pacchetto` seguono il pacchetto; le **manuali non si toccano
+  mai** (se il pacchetto usa la stessa chiave la voce si salta con un avviso); le notturne con la stessa
+  chiave diventano del pacchetto; le fonti tolte dal pacchetto ricevono `valido_al` (e tornano valide se
+  ricompaiono); se cambiano URN, CELEX o indirizzo l'indice della fonte si toglie e si rifà al giro.
+- Modificare dall'API il contenuto di una fonte del pacchetto la rende `manuale` (la scelta
+  dell'amministratore prevale sui pacchetti successivi).
+- Versione installata: quella del manifesto per i pacchetti `tipo: specialistica`, di `argomenti.yaml`
+  dentro il pacchetto standard.
+
+## Indicizzazione
+
+- **Norme con URN (Normattiva)**: le API danno un articolo alla volta. Alla prima indicizzazione, e poi ogni
+  30 giorni (articoli inseriti), si scorrono gli articoli 1, 2, 3… con i -bis…-decies, fino a 4 mancanti di
+  fila (al massimo `SPECIALISTICA_MAX_ARTICOLI`). Ogni articolo va nella **libreria normativa**
+  (`norme_atti`, `norme_articoli_versioni`, `common/libreria.py`): da lì lo tiene aggiornato ogni notte
+  **normattiva-sync** e le notti successive il giro lo rilegge senza chiamare Normattiva. Un passaggio per
+  comma (i commi lunghi si dividono). Se nessun articolo è vigente oggi la norma passa ad `abrogato`.
+- **Norme UE (CELEX)**: in vigore o no dai metadati di CELLAR (`common/fonti_esterne/eurlex.py`); testo
+  dalla pagina HTML di EUR-Lex, a paragrafi/articoli.
+- **Altre fonti con indirizzo** (BURERT, VVF, MASE, GSE, sentenze, pareri): scaricamento con la protezione
+  SSRF di `common/rete.py`, HTML o PDF (pypdf) in testo. Le scansioni non si leggono (errore registrato).
+- Ogni fonte ha il passaggio **«scheda»** (estremi, titolo, breve, etichette): anche le norme tecniche
+  UNI/CEI (solo riferimento) si trovano e si citano.
+- Vettori: se `EMBEDDING_BASE_URL` è configurato si calcolano con i passaggi (worker).
+
+### Decreti ministeriali e URN senza numero (11/12/2026)
+
+`common/normattiva/urn.py` legge anche la forma NIR dei decreti ministeriali e interministeriali, con
+l'autorità del ministero (`urn:nir:ministero.<nome>:decreto:<data>[;<numero>]`, anche più ministeri
+uniti da `+`, e `presidenza.consiglio.ministri.dipartimento.*`, `agenzia.*`, `commissario.*`) e le forme
+`urn:nir:stato:decreto.ministeriale|decreto.interministeriale:...`: tutte diventano
+`urn:nir:stato:decreto:<data>;<numero>`, **l'unica che le API di Normattiva accettano** (prove dell'11/12:
+la forma ministeriale risponde HTTP 400 «urn assente o non valido», `decreto.ministeriale` 404). L'autorità
+originale resta in `Urn.emettitore` (`Urn.nir` riscrive la URN com'era); negli elenchi la URN si conserva
+com'è scritta. Citazione: «D.M. 22 gennaio 2008, n. 37». `Urn.da_metadati` riconosce ora «DECRETO», quindi
+normattiva-sync segue anche i DM in libreria.
+
+Il numero è facoltativo (`...:decreto:2015-08-03`): il client cerca allora per data un solo atto dello
+stesso tipo senza numero e lo legge con `dettaglio-atto`. Normattiva OpenData però **pubblica solo gli atti
+numerati** (la ricerca avanzata per data non trova le NTC 2018 né il D.M. 3 agosto 2015): questi atti
+risultano «non presenti» e, se la fonte ha un `url`, l'indicizzazione usa l'indirizzo. Il formato avvisa
+delle URN senza numero.
+
+## Recupero
+
+BM25 sulle radici italiane di `common/ricerca.py` (stessi sinonimi) con le radici di estremi, titolo e
+breve della fonte; semantica con il coseno se ci sono i vettori; fusione per rango. Filtri: argomento, fonti
+valide e confermate, «solo vigenti» (esclude le abrogate), etichette; al più 3 passaggi per fonte. Indice
+lessicale in memoria finché l'argomento non cambia.
+
+## Contesto e budget
+
+Budget = `ASSISTENTE_CARATTERI_PASSAGGI`. Solo fonti ufficiali: tutto a loro. Con RAG o web:
+`SPECIALISTICA_QUOTA_UFFICIALI` (0,6) alle ufficiali, il resto a RAG e web (metà ciascuno se ci sono
+entrambi); la quota non usata passa alle ufficiali. Etichette: [N] norme, [D] documenti, [R] RAG, [W] web.
+Il RAG sono i documenti selezionati nella sessione (anche senza il flag); la ricerca nei topic della chiave
+non c'è perché `common/rag.py` non la offre: punto di estensione `contesto.passaggi_rag_topic`.
+
+## Ricerca web
+
+Provider `brave` (Brave Search API), `tavily`, `anthropic` (strumento `web_search_20250305` della Messages
+API, solo con `LLM_PROVIDER=anthropic`; chiave propria o `LLM_API_KEY`/`ANTHROPIC_API_KEY`), `nessuno`.
+La domanda (al più 400 caratteri) passa da `common/riservatezza.pseudonimizza` e poi da `consenti_uscita`
+(registro delle uscite, contesto «assistente specialistico» o «prova della ricerca web»); se il controllo
+non la lascia uscire la ricerca non si fa e la risposta lo dice (`avvisi`). Domini preferiti in cima ai
+risultati (Tavily: prima solo lì, poi ovunque; Anthropic: indicati nel testo, non vincolanti).
+Risultati `{titolo, url, estratto}`; `POST /ricerca-web/prova` risponde `{risultati, domanda_inviata}`.
+
+## Giro notturno (worker)
+
+Scelta: **worker**, non normattiva-sync. Serve la coda per «Aggiorna ora», il giro è lungo e usa anche
+servizi diversi da Normattiva (siti ufficiali, server di distribuzione, embedding); normattiva-sync resta il
+CronJob della libreria e tiene aggiornati anche gli articoli messi in libreria dal giro.
+
+- Ogni minuto la manutenzione del worker chiude i giri interrotti (oltre 8 ore), accoda un giro notturno per
+  ogni ente con argomenti attivi passata `SPECIALISTICA_ORA_NOTTURNA` (uno al giorno) e ne avvia uno alla
+  volta in un task. `POST /aggiorna` accoda un giro manuale (uno solo in coda o in corso per ente) e manda
+  `{"giro_specialistica_id"}` sulla coda «archivi».
+- Fasi: (a) testi e vigenza di tutte le fonti valide; (b) raccoglitori indicati negli elenchi
+  (`fonti_aggiornamento`), una volta per raccoglitore con le parole chiave di tutti gli argomenti; ogni
+  novità va negli argomenti di cui contiene le parole come documento `notturno`, `da_verificare`,
+  `confermata = false` (indicizzato, per poterlo valutare); (c) server di distribuzione.
+- Ogni errore si registra nei dettagli e il giro prosegue: esito OK / PARZIALE / ERRORE.
+
+## Raccoglitori (best effort)
+
+| Nome | Cosa legge | Limiti noti (prove del 10/12/2026 dal container) |
+|---|---|---|
+| `mit_pareri` | pareri del Servizio supporto giuridico MIT: `https://www.serviziocontrattipubblici.com/Supportogiuridico/Home/QuestionDetail/<n>`, numeri successivi all'ultimo visto (o al più alto negli elenchi, o `SPECIALISTICA_MIT_PARERE_INIZIALE`), fino a 3 mancanti di fila | senza un parere di partenza il raccoglitore è «saltato»; il certificato TLS del sito risultava scaduto |
+| `corte_conti` | sentenze dalla ricerca dei Documenti di corteconti.it (`POST /DesktopModules/CdcWebApi/API/document/Search`, con i campi nascosti della pagina e il filtro «Sentenze»), per parola chiave dalla data dell'ultimo giro | ricerca dietro protezione anti-automazione (403 a curl); AURA si presenta col proprio User-Agent e non aggira la protezione; formato della risposta non documentato (lettura tollerante) |
+| `gse_regole_tecniche` | collegamenti a documenti (`/documenti_site/...`, PDF) nelle pagine dei servizi del GSE (conto termico, CER, certificati bianchi, ritiro dedicato; `SPECIALISTICA_GSE_PAGINE`); la prima lettura fa da riferimento | il sito rifiuta spesso le richieste automatiche (403); pagine predefinite da verificare |
+| `cassazione_ambiente` | sentenze penali della Terza sezione su SentenzeWeb (indice Solr di italgiure), dall'ultima data di deposito vista | indirizzo e campi dell'indice ricavati dall'applicazione, non documentati; sito non raggiungibile dal container: **da provare su datitec** |
+| `vvf_prevenzione` (18/12/2026) | pagine della prevenzione incendi di vigilfuoco.it indicate in `fonti_aggiornamento[].pagine` dell'elenco `antincendio` (norme di prevenzione incendi, Codice, testi coordinati per attività, disposizioni generali, procedure, elenco degli atti amministrativi generali): collegamenti nuovi a file (`/sites/default/files/...`) e a pagine di dettaglio della sezione; la prima lettura fa da riferimento; decreti → norme `dm`/`dpr`/`di` con gli estremi dal titolo, circolari/note/chiarimenti → `circolare_vvf`, testi coordinati e guide → `prassi` | il sito rifiuta le connessioni dal container (reset TLS) e dal recupero web: struttura delle pagine ricavata dall'indice dei motori di ricerca; **da provare su datitec** |
+
+## Server di distribuzione (da creare)
+
+AURA legge `GET <url>/indice.json` (o l'URL stesso se finisce in `.json`):
+
+```json
+{"versione": "2026.12.1", "zip": "aura-specialistica-2026.12.1.zip", "sha256": "<sha256 dello zip>", "note": "..."}
+```
+
+- `versione`: confronto numerico per parti (2026.12.10 > 2026.12.9); deve coincidere con la versione del
+  manifesto dello zip;
+- `zip`: indirizzo assoluto o relativo all'indice; `sha256` facoltativo ma consigliato (se non coincide lo
+  zip non si applica); `note` mostrate all'amministratore.
+- Lo zip: `pacchetto.yaml` con `tipo: specialistica` e `specialistica/argomenti.yaml` +
+  `specialistica/<codice>.yaml` (anche dentro una cartella iniziale). Si crea con
+  `python deploy/pacchetto.py crea --specialistica`.
+- Ogni notte e con «Controlla» AURA aggiorna la versione disponibile; **mai applicata da sola**: con
+  «Applica» (`POST /server/applica`) lo zip si scarica, si controlla e si importa con le azioni proposte
+  (il pacchetto resta nello storico di Pacchetti). Un server statico (nginx, GitHub Pages interno) basta.
+
+## API (`/api/v1/specialistica`)
+
+| Metodo e percorso | Permesso | Note |
+|---|---|---|
+| `GET /argomenti` | `atti.assistente` o `archivi.argomenti` mostra | con `conteggi {norme, vigenti, abrogate, documenti, da_verificare, passaggi}` |
+| `GET /argomenti/{codice}/fonti?tipo=&stato=&q=` | come sopra | `stato=da_verificare` comprende le non confermate |
+| `POST /argomenti/{codice}/fonti` | `archivi.argomenti` usa | `chiave` facoltativa (generata dagli estremi, unica); origine manuale |
+| `PUT /fonti/{id}` | `archivi.argomenti` usa | anche `{confermata: true, stato: "vigente"}` |
+| `DELETE /fonti/{id}` | `archivi.argomenti` usa | logica (`valido_al`) |
+| `GET /stato` | argomenti, ricerca web o assistente mostra | `ultimo_giro {inizio, fine, esito, dettagli}` (in corso = fine null), `server`, `ricerca_web` |
+| `POST /aggiorna` | `archivi.argomenti` usa | 202 con il giro |
+| `GET/PUT /server`, `POST /server/controlla`, `POST /server/applica` | `archivi.argomenti` | |
+| `GET/PUT /ricerca-web`, `POST /ricerca-web/prova` | `archivi.ricerca_web` | |
+
+Assistente: `GET /api/v1/assistente` (e l'alias `/api/v1/assistente/informazioni`) aggiunge `argomenti`
+(senza conteggi) e `ricerca_web_disponibile`; `POST /messaggi` e `POST /azioni` accettano `argomento` e
+`fonti {ufficiali, rag, internet}`; la risposta dei messaggi aggiunge `argomento`, `fonti_usate`
+(`{tipo: norma|documento|rag|web, estremi, titolo, riferimento, url}`) e `avvisi`; lo stato delle azioni con
+argomento aggiunge `argomento` e `fonti_usate` (salvate nella richiesta del lavoro). Nelle azioni le fonti
+ufficiali (e il web, se chiesto) si cercano con le istruzioni e i nomi dei documenti e vanno nel prompt di
+sistema (`specialistica_azioni.md`).
+
+## Configurazione
+
+Variabili nuove (tutte facoltative, in `.env.example` e `deploy/datitec/env.datitec.esempio`):
+`SPECIALISTICA_ORA_NOTTURNA`, `SPECIALISTICA_PASSAGGI`, `SPECIALISTICA_QUOTA_UFFICIALI`,
+`SPECIALISTICA_MAX_ARTICOLI`, `SPECIALISTICA_PAUSA_SECONDI`, `SPECIALISTICA_RICERCA_WEB_TIMEOUT`,
+`SPECIALISTICA_RACCOGLITORI`, `SPECIALISTICA_MIT_PARERE_INIZIALE`, `SPECIALISTICA_GSE_PAGINE`,
+`SPECIALISTICA_CASSAZIONE_URL`. Il worker ha in più `pypdf` (requirements). Su datitec: migrazione 0096,
+poi importare il pacchetto con gli elenchi e lanciare «Aggiorna ora» (la prima indicizzazione scarica da
+Normattiva tutti gli articoli delle norme: può durare a lungo).
+
+## Normativa regionale (11/12/2026)
+
+Richiesta: l'assistente sa **in quale regione** opera l'ente e recupera anche la **normativa regionale**
+applicabile. Predefinita l'Emilia-Romagna; per ora ci sono i link nazionali e quelli dell'Emilia-Romagna.
+Contratto comune: `SPEC_regioni.md` del coordinatore.
+
+### Pacchetto
+
+- `specialistica/regioni.yaml`: `versione` e `regioni` (19 regioni e 2 province autonome: `codice`, `nome`,
+  `ordine`, `elenchi` = esistono gli elenchi regionali, `fonti` = siti ufficiali `{nome, url, raccoglitore}`).
+  `elenchi: true` solo per `emilia_romagna`, con BURERT, Demetra, bandi PR FESR, Arpae e il portale della Regione
+  (indirizzi aperti dal container l'11/12/2026); per le altre regioni il portale istituzionale (sei non
+  raggiungibili dal container, riscontrati con la ricerca sul web: Abruzzo, Basilicata, Friuli Venezia Giulia,
+  Molise, Puglia, Umbria).
+- `specialistica/regioni/<regione>/<argomento>.yaml`: stesso formato degli elenchi nazionali con in più
+  `regione:` (uguale alla cartella; la regione deve essere in `regioni.yaml`). Le norme regionali
+  (`legge_regionale`, `regolamento_regionale`, `dgr`, `delibera_assemblea_legislativa`,
+  `determinazione_regionale`, `piano_regionale`, circolari e linee guida regionali) stanno **solo** lì: negli
+  elenchi nazionali un tipo regionale dà un avviso («va spostata»), come una norma statale o UE in un elenco
+  regionale. Un elenco di una regione con `elenchi: false` si importa con un avviso.
+- Fonti nuove: `burert`, `demetra`, `arpae`, `fesr_er` (le delibere di Giunta dalla banca dati regionale
+  usano `regione_er`); raccoglitori nuovi in `fonti_aggiornamento`: `burert`, `demetra`, `fesr_er_bandi`,
+  `arpae_normativa`. `fonti_aggiornamento[].pagine` (indirizzi) indica le pagine da sorvegliare: il giro le
+  passa al raccoglitore (`Contesto.pagine`, unione di tutti gli elenchi); le legge `arpae_normativa`, mentre
+  `fesr_er_bandi` prende i dati dall'API (le pagine dei bandi e del calendario restano di riferimento).
+- **Bandi**: documenti con `tipo: bando`, `url` obbligatorio e in più `scadenza` e `apertura` ("AAAA-MM-GG";
+  scadenza null = a sportello senza data), `destinatari` (lista: `enti_pubblici`, `imprese`, `cittadini`,
+  `terzo_settore`, `universita_ricerca`, `scuole`, `professionisti`, `altri`), `stato_bando` (`aperto` |
+  `chiuso` | `in_arrivo`, predefinito `aperto`), `programma`, `dotazione` (testo). Su altri documenti questi
+  campi sono un errore; un bando senza destinatari dà un avviso.
+- Importazione (`common/specialistica/importa.py`): `regioni.yaml` è la voce `regioni:elenco` (le righe di
+  `spec_regioni` si aggiornano, nessuna si cancella); ogni elenco regionale è la voce
+  `elenco_regionale:<regione>/<argomento>` (NUOVO, AGGIORNABILE, INVARIATO, RIMOSSO → disattiva: le sue fonti
+  del pacchetto ricevono `valido_al`), con le stesse regole delle fonti degli elenchi nazionali (manuali mai
+  toccate, fonti tolte con `valido_al`). Se l'argomento non c'è ancora nasce senza fonti nazionali. Le voci
+  hanno i tipi `regioni` ed `elenco_regionale` nell'analisi di Amministrazione → Pacchetti.
+- Zip: `da_zip` e `da_cartella` accettano `specialistica/regioni/<regione>/*.yaml`;
+  `deploy/pacchetto.py crea --specialistica` li mette nello zip del server con `regioni.yaml`, e `prova`/`crea`
+  stampano regioni ed elenchi regionali.
+
+### Database (migrazione 0097, rieseguibile)
+
+- `spec_fonti` + `ambito` (`nazionale` | `ue` | `regionale`), `regione` (codice; **''** per le fonti non
+  regionali perché in MySQL un indice unico non vale con NULL: l'API la restituisce `null`), `scadenza`,
+  `apertura` (DATE), `destinatari` (JSON), `stato_bando`, `programma`, `dotazione`. Unicità
+  `uq_spec_fonti_regione (argomento_id, regione, chiave)` al posto di `uq_spec_fonti (argomento_id, chiave)`:
+  la stessa chiave può stare nell'elenco nazionale e in uno regionale (provato su MySQL 8.0). Le fonti già
+  importate diventano `ue` se hanno il CELEX o sono atti UE, le altre `nazionale`.
+- `spec_regioni` (per ente: codice, nome, ordine, elenchi, fonti JSON, versione, pacchetto, impronta).
+- `spec_elenchi_regionali` (argomento, regione, attivo, versione, pacchetto, impronta, sorveglianza).
+- `spec_impostazioni.regione` VARCHAR(40) DEFAULT `'emilia_romagna'`.
+
+Prima dell'importazione del pacchetto con `regioni.yaml` valgono le 21 regioni di
+`common/specialistica/regioni.py` (senza fonti). `elenchi` nell'API è vero se il pacchetto lo dichiara o se
+l'ente ha elenchi regionali importati e attivi della regione.
+
+### Recupero e assistente
+
+- `recupero.cerca(..., regione=)`: fonti nazionali e UE (`regione = ''`) più quelle della regione scelta;
+  senza regione solo le nazionali e UE. I bandi entrano solo se `stato_bando` è `aperto` o `in_arrivo`,
+  `enti_pubblici` è tra i destinatari e la scadenza non è passata (`SpecFonte.bando_usabile`).
+- Contesto: le intestazioni dei passaggi dicono «norma regionale – Emilia-Romagna» e, per i bandi, stato e
+  scadenza; `fonti_usate[]` ha sempre `ambito`, `regione` (codice o null) e `scadenza` (bandi; null per gli
+  altri). Se la regione non ha l'elenco dell'argomento (né fonti regionali aggiunte a mano) l'avviso lo dice
+  e il prompt chiede di dichiararlo e di usare solo le fonti nazionali (più il web se attivo); con la ricerca web
+  i domini dei siti ufficiali della regione vanno in testa ai domini preferiti.
+- Prompt: `specialistica_sistema.md` e `specialistica_azioni.md` hanno il segnaposto `${regione}` (la frase
+  sulla regione in cui si opera) e le regole su norme regionali e bandi.
+- API: `GET /api/v1/assistente` aggiunge `regioni [{codice, nome, elenchi}]` e `regione_ente`; `POST /messaggi`
+  e `POST /azioni` accettano `regione` (null = quella dell'ente; codice sconosciuto → 422; senza argomento si
+  ignora); la risposta dei messaggi e lo stato delle azioni aggiungono `regione`.
+- `/api/v1/specialistica`: `GET /regioni` → `[{codice, nome, elenchi, fonti: [{nome, url}]}]`;
+  `GET/PUT /impostazioni` `{regione}` (PUT con `archivi.argomenti` usa); `GET /argomenti?regione=` (predefinita
+  quella dell'ente): i conteggi valgono per le fonti nazionali e UE più quelle della regione, con in più
+  `regionali` e `bandi_aperti`; `GET /argomenti/{codice}/fonti?ambito=&regione=` (regione = fonti di quella
+  regione); ogni fonte ha `ambito`, `regione`, `scadenza`, `apertura`, `destinatari`, `stato_bando`, `programma`,
+  `dotazione`. `POST` e `PUT` delle fonti accettano gli stessi campi: `ambito: regionale` richiede una regione
+  esistente; la chiave è unica nell'elenco (nazionale o della regione); cambiare la regione di una fonte del
+  pacchetto la rende manuale; cambiando tipo i campi del bando si tolgono.
+
+### Giro notturno
+
+- Prima di tutto i **bandi**: scadenza passata → `chiuso`; `in_arrivo` con l'apertura raggiunta → `aperto`
+  (dettagli `bandi: {chiusi, aperti}`).
+- I raccoglitori si chiamano anche per le `fonti_aggiornamento` degli elenchi regionali attivi. Le novità
+  hanno `regione` (quelle dei raccoglitori dell'Emilia-Romagna: `emilia_romagna`) e vanno nell'elenco di quella
+  regione (`ambito = regionale`); una novità di un'altra regione non entra in un elenco regionale diverso.
+- Le novità possono essere **norme** (`categoria` norma: leggi e regolamenti da Demetra, atti dal BURERT) e
+  **bandi**: quelli FESR per gli enti pubblici entrano già confermati (`origine: notturno`, `vigente`); un bando
+  notturno già presente si aggiorna (stato, scadenza, apertura, destinatari), un bando chiuso non noto non entra.
+- **Vigenza**: Demetra riporta le fonti regionali abrogate (`ctx.vigenza`); il giro le segna `abrogato` con
+  «abrogata da» in `sostituito_da` (se vuoto) e nei dettagli della fonte.
+
+### Raccoglitori dell'Emilia-Romagna (best effort; siti esaminati dal container l'11/12/2026)
+
+Prova sulla rete reale dell'11/12/2026 (dal container, ammettendo il proxy locale): `fesr_er_bandi` 142 bandi
+letti, nessuno aperto agli enti pubblici; `demetra` ultime leggi lette e L.R. 20/2000 riconosciuta abrogata
+dall'art. 79 della L.R. 24/2017; `burert` D.G.R. 23 novembre 2026, n. 2050 riconosciuta dall'intestazione;
+`arpae_normativa` contenuti di normativa recenti e rubrica «Legislazione news» letti.
+
+| Nome | Cosa legge | Limiti |
+|---|---|---|
+| `fesr_er_bandi` | API REST del sito (Plone 6/Volto): `GET https://fesr.regione.emilia-romagna.it/++api++/@search?portal_type=Bando&metadata_fields=_all&sort_on=scadenza_bando&sort_order=descending&b_size=200` (Accept: application/json; tutti i 142 bandi all'esame). Campi: `title`, `description`, `getURL`, `apertura_bando`, `scadenza_bando`, `destinatari_bando` («Enti pubblici», «Piccole imprese»...), `bando_state` (`open` → aperto, `scheduled` → in_arrivo, `inProgress`/`closed` → chiuso), `Subject` (programma, temi). Solo bandi con gli enti pubblici; parole chiave in titolo, descrizione e Subject | all'esame 142 bandi, 28 per gli enti pubblici, nessuno aperto; la dotazione non è nei metadati (resta vuota); ci si appoggia ai nomi dei campi di design.plone.contenttypes |
+| `demetra` | pagina iniziale `https://demetra.regione.emilia-romagna.it/al/` («Ultime pubblicazioni»: `articolo?urn=er:assemblealegislativa:legge:<anno>;<n>` e `regolamento:`), pagina dell'atto (intestazione «LEGGE REGIONALE 04 dicembre 2026 , n. 21», titolo, «Documento vigente» / «Documento abrogato» con «Legge abrogata da: …»). Novità: atti non ancora visti (la prima lettura fa da riferimento); vigenza: fino a 40 fonti regionali con indirizzo di Demetra per notte, a rotazione | le ultime pubblicazioni sono poche (si vedono solo gli atti degli ultimi giorni: un giro saltato a lungo può perderne); lettura dell'HTML, non di un'API |
+| `burert` | ricerca `POST https://bur.regione.emilia-romagna.it/risultati` (`key`, `dal`, `al` gg/mm/aaaa, `titolo=Cerca nel Titolo`) per parola chiave dall'ultimo giro (la prima volta 30 giorni); risultati `div.risultati` (Parte prima e seconda); pagina `dettaglio-inserzione?i=…` con l'intestazione dell'atto (legge, regolamento, DGR, delibera dell'Assemblea, determinazione) | solo gli atti della Regione riconosciuti dall'intestazione nei primi 400 caratteri; avvisi e istanze di enti e privati esclusi; al più 40 pagine di dettaglio per notte |
+| `arpae_normativa` | API REST di Plone sotto `/it`: `GET https://www.arpae.it/it/temi-ambientali/@search?sort_on=modified…` (contenuti con «/normativa» nel percorso modificati dall'ultimo giro) e `GET https://www.arpae.it/it/ecoscienza/@search?SearchableText=legislazione…` (PDF della rubrica «Legislazione news», parole chiave cercate nel testo con pypdf; la prima lettura fa da riferimento); in più le `pagine` degli elenchi: collegamenti fuori da arpae.it, a documenti o a pagine di normativa (menu esclusi), la prima lettura fa da riferimento | le pagine di normativa di Arpae cambiano di rado; la rubrica esce con la rivista (alcuni numeri l'anno) |
+
+## Server MCP (18/12/2026)
+
+Richiesta: l'assistente specialistico (argomenti, regioni, fonti ufficiali, bandi) costruito **come un server MCP,
+come quello di Normattiva**, usato e configurato nello stesso modo (Archivi → Server MCP).
+
+### Servizio `mcp-specialistica`
+
+- Cartella `mcp-specialistica/` (Dockerfile, requirements, `src/servizio.py`, `tests/test_servizio.py`): applicazione
+  ASGI minima servita da uvicorn, **senza SDK e senza framework**; il protocollo è quello già scritto per AURA
+  (`common/mcp_server/protocollo.py`: `initialize`, notifiche con HTTP 202, `ping`, `tools/list`, `tools/call`,
+  array di messaggi, errori degli strumenti come risultato con `isError`). Trasporto Streamable HTTP con risposte
+  JSON su `POST /mcp`, senza sessione (`GET`/`DELETE` 405); `GET /healthz` (controllo di Docker) e `GET /ready`
+  (database ed ente: 200 o 503).
+- Docker Compose: servizio `mcp-specialistica` (contenitore `aura-mcp-specialistica`, profilo `mcp`, nessuna porta
+  sull'host), raggiunto da API e worker sulla rete interna come `http://mcp-specialistica:8000/mcp`. Riceve solo le
+  variabili del database e della ricerca (`DATABASE_URL`, `NOCOBASE_ENTE`, `EMBEDDING_*`, `RISERVATEZZA_*`,
+  `LOG_LEVEL`): niente `JWT_SECRET` né `CHIAVE_CIFRATURA`. Su datitec `deploy/docker/compose.datitec.yml` gli dà il
+  `DATABASE_URL` del database `aura` (MySQL di NocoBase), come all'API.
+- **Un server per ente**: `SPECIALISTICA_MCP_ENTE` (codice; vuoto = `NOCOBASE_ENTE` o l'unico ente attivo; con più
+  enti e nessun codice gli strumenti rispondono con l'errore). Ogni risultato porta `ente`: l'assistente lo
+  confronta con l'ente della domanda.
+- **Chiave facoltativa**: con `SPECIALISTICA_MCP_CHIAVE` ogni richiesta a `/mcp` deve portarla nell'intestazione
+  `SPECIALISTICA_MCP_INTESTAZIONE` (predefinita `Authorization`, «Bearer» facoltativo), altrimenti 401: è la chiave
+  che l'amministratore incolla nella scheda di Archivi. Senza chiave il server è raggiungibile solo dalla rete
+  interna di Docker. Un'intestazione `Origin` (richiesta da un browser) è rifiutata con 403.
+- Log: strumento, esito e durata di ogni chiamata (`tools/call cerca_fonti OK 50 ms`), mai argomenti né risultati.
+- Ricerca semantica se il servizio ha `EMBEDDING_BASE_URL`/`EMBEDDING_MODEL` (altrimenti BM25, come l'assistente).
+
+### Strumenti (`common/specialistica/strumenti.py`)
+
+Sola lettura (`readOnlyHint`), schema JSON degli argomenti validato (parametri sconosciuti rifiutati). Ogni
+risultato ha `ente`, `fonte` e `data_ora`. `regione`: codice; se manca vale quella dell'ente (Archivi → Argomenti),
+`"nessuna"` = solo fonti nazionali ed europee; una regione sconosciuta è un errore.
+
+| Strumento | Argomenti | Risultato |
+|---|---|---|
+| `elenca_argomenti` | `regione?` | argomenti attivi con versione, aggiornamento, conteggio delle fonti usabili (norme, documenti, regionali, bandi aperti) e `regione_con_elenchi` |
+| `elenca_regioni` | – | `regione_ente`, regioni e province autonome con `elenchi` e siti ufficiali |
+| `cerca_fonti` | `domanda`, `argomento`, `regione?`, `solo_vigenti?` (sì), `tipi?`, `etichette?`, `quanti?` (8, max 30) | `passaggi` [{chiave, estremi, titolo, tipo, categoria, stato, riferimento, testo, url, ambito, regione, scadenza, stato_bando, punteggio}] nell'ordine di pertinenza (al più 3 per fonte), `regione_nome`, `regione_con_elenchi`, `avvisi` |
+| `fonti_argomento` | `argomento`, `regione?`, `ambito?`, `tipi?`, `testo?`, `solo_vigenti?` (no), `limite?` (100) | `totale`, `fonti` [scheda: chiave, estremi, titolo, stato, sostituito_da, ambito, regione, url, etichette; per i bandi scadenza, apertura, stato, destinatari, programma, dotazione] |
+| `testo_fonte` | `argomento`, `fonte` (chiave o estremi esatti), `articolo?` («3», «2-bis»), `regione?` | `fonte_scheda`, `passaggi` [{riferimento, testo}] nell'ordine, `troncato` oltre 30.000 caratteri, `avvisi` (abrogata, articolo assente) |
+| `bandi_aperti` | `argomento?` (tutti), `regione?`, `destinatari?` (enti_pubblici) | `bandi` aperti o in arrivo con la scadenza non passata, con gli argomenti in cui compaiono, dalla scadenza più vicina |
+
+`cerca_fonti` è `recupero.cerca` (stessi filtri: fonti valide e confermate, abrogate escluse, bandi solo se usabili
+dagli enti pubblici); `recupero.cerca` e `fonti_ammesse` hanno il filtro nuovo `tipi` (tipo o categoria).
+
+### Configurazione (Archivi → Server MCP)
+
+Migrazione **0112** (rieseguibile, solo `INSERT IGNORE`): voce `specialistica` «Assistente specialistico»,
+indirizzo `http://mcp-specialistica:8000/mcp`, intestazione `Authorization`, **attiva**, predefinita, **interna**
+(la domanda non esce dall'ente). I server MCP sono dell'installazione (`server_mcp` non ha `ente_id`): l'ente lo
+sceglie il servizio. La scheda (icona del cappello) permette, come per Normattiva, indirizzo, chiave, attivo e
+«Prova connessione» (`tools/list`: i sei strumenti); il server compare anche in Stato dei servizi.
+
+### Assistente (`common/specialistica/sorgente.py`, `contesto.py`)
+
+- Con un argomento, `contesto.costruisci` prende i passaggi da `sorgente.recupera`: se la voce `specialistica` è
+  attiva, con l'indirizzo, chiama `cerca_fonti` (con `regione` = quella della conversazione o `"nessuna"`, `quanti` =
+  `SPECIALISTICA_PASSAGGI`) e, se la domanda parla di bandi, contributi, finanziamenti, incentivi, PNRR o FESR, anche
+  `bandi_aperti`: i bandi che `cerca_fonti` non ha trovato entrano con la loro scheda (programma, dotazione,
+  apertura, destinatari). Stesso budget, stesse etichette [N]/[D], stesse `fonti_usate`.
+- **Ripiego**: voce assente (0112 non eseguita), disattivata o senza indirizzo, server che non risponde entro
+  `SPECIALISTICA_MCP_TIMEOUT` (20 s), errore HTTP o dello strumento, chiave rifiutata, risposta per un altro ente,
+  controllo delle uscite che blocca (server segnato esterno) → stesse funzioni chiamate dentro AURA
+  (`strumenti.esegui`: risultato identico) e un avviso in `avvisi` della risposta («Server MCP dell'assistente
+  specialistico … : fonti ufficiali cercate con il recupero interno.») e nel log (WARNING `common.specialistica`).
+- **Azioni nel worker**: stesso percorso (`contesto.costruisci`); l'avviso va nel log del worker e la riga
+  «Azione … : N fonti (server MCP | recupero interno)» dice da dove sono venute. Lo stato delle azioni non cambia.
+- La chiave si legge dalla voce di Archivi (cifrata con `CHIAVE_CIFRATURA`, `mcp_client.intestazioni`); il client è
+  `mcp_client.Connessione` (stretta di mano una volta, poi i `tools/call`). Nessun cambiamento dell'API verso l'app.
+
+### Uso da altri client MCP
+
+Come normattiva-mcp il servizio **non è esposto** fuori dalla rete Docker (nessuna porta, nessuna voce in Caddy o
+Apache). Per Claude Desktop degli uffici o LibreChat servirebbe pubblicarlo (es. una regola del proxy verso
+`mcp-specialistica:8000/mcp`) **con** `SPECIALISTICA_MCP_CHIAVE`; poi, come per il server di AURA
+(progettazione/aura_mcp.md): `claude mcp add --transport http aura-specialistica https://<dominio>/<percorso>/mcp
+--header "Authorization: Bearer <chiave>"`, o in Claude Desktop il ponte `npx mcp-remote <indirizzo> --header
+"Authorization: Bearer <chiave>"` (i connettori remoti personalizzati chiedono OAuth). Da decidere: oggi lo usa solo
+AURA. Gli strumenti di sola lettura dell'API (`/api/v1/mcp`) restano quelli di aura_mcp.md.
+
+### Test
+
+`mcp-specialistica/tests/test_servizio.py` (8: protocollo, chiave, ente, i sei strumenti su SQLite con il pacchetto
+finto, client di AURA); `common/tests/test_specialistica_mcp.py` (6: contesto via MCP uguale al recupero interno,
+bandi aggiunti, chiave dalla configurazione, ripieghi: muto, HTTP 500, altro ente, non configurato);
+`api/tests/test_specialistica_regioni_api.py::test_messaggi_via_server_mcp` (messaggio via server, disattivato,
+muto: stesse `fonti_usate`, avvisi). Prova reale: uvicorn con MySQL 8.0.46 e tutte le migrazioni, `curl` di
+`tools/list` e `tools/call`.
+
+## Cosa resta
+
+- Provare i quattro raccoglitori su datitec (rete reale) e correggere indirizzi e letture se servono.
+- Ricerca nei topic del RAG esterno quando l'API la offrirà (`passaggi_rag_topic`).
+- Registro dei requisiti di `common/configurazione_voci.py` per le due schede nuove (es. «Ricerca web» non
+  configurata in arancio).
+- Normattiva non offre l'indice degli articoli di un atto: l'enumerazione può fermarsi prima di articoli
+  isolati dopo lunghe lacune (più di 4 numeri mancanti di fila) e gli allegati senza articoli non si leggono.
+- Testo delle regioni (BURERT) e dei siti che pubblicano solo PDF scansionati: senza OCR resta la scheda.
+- Server di distribuzione da creare secondo il formato sopra.
+- Normativa regionale: elenchi regionali veri dell'Emilia-Romagna (agente degli elenchi) e spostamento delle
+  norme regionali dagli elenchi nazionali (coordinatore); provare i quattro raccoglitori regionali su datitec;
+  elenchi e fonti delle altre regioni; la regione nel registro dei requisiti di Archivi.

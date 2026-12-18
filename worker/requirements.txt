@@ -3,3 +3,4 @@
 # Il codice viene da worker/src e common/src (vedi worker/Dockerfile).
 -r ../common/requirements.txt
 playwright==1.64.1
+pypdf==6.17.0  # AURA, assistente specialistico: testo dei documenti PDF delle fonti (common/specialistica/testo.py)

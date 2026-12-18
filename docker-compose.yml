@@ -214,6 +214,35 @@ services:
     profiles: [mcp]
     restart: unless-stopped
 
+  # Server MCP dell'assistente specialistico (AURA, mcp-specialistica/; Archivi → Server MCP →
+  # «Assistente specialistico»): fonti ufficiali per argomento, regioni, bandi dal database di AURA.
+  # Nessuna porta sull'host: lo raggiungono API e worker sulla rete interna (http://mcp-specialistica:8000/mcp).
+  # Solo le variabili del database e della ricerca (niente JWT_SECRET né CHIAVE_CIFRATURA).
+  #   docker compose --profile mcp build mcp-specialistica && docker compose --profile mcp up -d mcp-specialistica
+  mcp-specialistica:
+    container_name: aura-mcp-specialistica
+    build: { context: ., dockerfile: mcp-specialistica/Dockerfile }
+    profiles: [mcp]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      RISERVATEZZA_MODALITA: ${RISERVATEZZA_MODALITA:-bilanciata}
+      RISERVATEZZA_HOST_INTERNI: ${RISERVATEZZA_HOST_INTERNI:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # codice dell'ente servito (vuoto = NOCOBASE_ENTE o l'unico ente attivo); chiave facoltativa,
+      # da scrivere anche in Archivi → Server MCP (intestazione Authorization)
+      SPECIALISTICA_MCP_ENTE: ${SPECIALISTICA_MCP_ENTE:-}
+      SPECIALISTICA_MCP_CHIAVE: ${SPECIALISTICA_MCP_CHIAVE:-}
+      SPECIALISTICA_MCP_INTESTAZIONE: ${SPECIALISTICA_MCP_INTESTAZIONE:-Authorization}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      mysql: { condition: service_healthy }
+
 volumes:
   visura-log:  # log del servizio visure (con LOG_PAGES=1 anche le pagine di SISTER: dati personali)
   mysql:

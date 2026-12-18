@@ -1,0 +1,565 @@
+# Elenco normativo regionale – Emilia-Romagna, argomento «ambiente» (AURA, assistente specialistico)
+# Generato dall'agente link_er l'11/12/2026. Leggi e regolamenti: estremi e vigenza da Demetra
+# (demetra.regione.emilia-romagna.it); delibere di Giunta: estremi e oggetto dalla banca dati regionale degli atti
+# amministrativi (servizissiir.regione.emilia-romagna.it, testo dell'atto) o dal BURERT; delibere dell'Assemblea e
+# piani: BURERT e pagine ufficiali della Regione. Ogni indirizzo è stato verificato.
+# Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
+regione: emilia_romagna
+argomento: ambiente
+versione: "2026.12.2"
+norme:
+- chiave: lr-er-2015-13
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 30 luglio 2015, n. 13
+  titolo: Riforma del sistema di governo regionale e locale e disposizioni su Città metropolitana di Bologna, Province, Comuni
+    e loro Unioni
+  breve: 'Riordino delle funzioni: autorizzazioni e concessioni ambientali ad Arpae (AUA, AIA, scarichi, emissioni, rifiuti)'
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2015;13
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - arpae
+  - autorizzazioni_ambientali
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2018-4
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 20 aprile 2018, n. 4
+  titolo: Disciplina della valutazione dell'impatto ambientale dei progetti
+  breve: VIA e verifica di assoggettabilità (screening)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2018;4
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-1999-9
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 18 maggio 1999, n. 9
+  titolo: Disciplina della procedura di valutazione dell'impatto ambientale
+  breve: Vecchia legge regionale sulla VIA (abrogata)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1999;9
+  fonte: demetra
+  stato: abrogato
+  sostituito_da: lr-er-2018-4 (abrogata dall'art. 32 della L.R. 20 aprile 2018, n. 4)
+  etichette:
+  - via_vas
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2007-4
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 6 marzo 2007, n. 4
+  titolo: Adeguamenti normativi in materia ambientale. Modifiche a leggi regionali
+  breve: Adeguamenti della normativa ambientale regionale (anche VIA, poi disciplinata dalla L.R. 4/2018)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2007;4
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2004-21
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 11 ottobre 2004, n. 21
+  titolo: Disciplina della prevenzione e riduzione integrate dell'inquinamento
+  breve: AIA (IPPC)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;21
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aia
+  - emissioni
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/inquinamento/atmosferico/Legge regionale emr 11 10 04 n 21 inquinam.doc
+- chiave: lr-er-2004-7
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 14 aprile 2004, n. 7
+  titolo: Disposizioni in materia ambientale. Modifiche ed integrazioni a leggi regionali
+  breve: Disposizioni ambientali
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;7
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ambiente
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/inquinamento/leggi/LR 14 04 04 n 7 dispos amb.doc
+- chiave: lr-er-2015-16
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 5 ottobre 2015, n. 16
+  titolo: Disposizioni a sostegno dell'economia circolare, della riduzione della produzione dei rifiuti urbani, del riuso
+    dei beni a fine vita, della raccolta differenziata e modifiche alla legge regionale 19 agosto 1996, n. 31 (Disciplina
+    del tributo speciale per il deposito in discarica dei rifiuti solidi)
+  breve: Economia circolare e rifiuti urbani
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2015;16
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - economia_circolare
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2011-23
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 23 dicembre 2011, n. 23
+  titolo: Norme di organizzazione territoriale delle funzioni relative ai servizi pubblici locali dell'ambiente
+  breve: Servizio idrico integrato e gestione rifiuti urbani (ATERSIR)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2011;23
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - servizio_idrico
+  - rifiuti
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2000-30
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 31 ottobre 2000, n. 30
+  titolo: Norme per la tutela della salute e la salvaguardia dell'ambiente dall'inquinamento elettromagnetico
+  breve: Inquinamento elettromagnetico
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2000;30
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/inquinamento/elettrosmog/LR 30 2002 testo coord Inquinam elettromagnetico.htm
+- chiave: lr-er-2001-15
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 9 maggio 2001, n. 15
+  titolo: Disposizioni in materia di inquinamento acustico
+  breve: Inquinamento acustico (classificazione acustica, documentazione previsionale)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2001;15
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/acustica/leggi/Lreg emr 15_01 inquinam acustico.pdf
+- chiave: dgr-er-2004-673
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 14 aprile 2004, n. 673
+  titolo: Criteri tecnici per la redazione della documentazione di previsione di impatto acustico e della valutazione del
+    clima acustico ai sensi della L.R. 9 maggio 2001, n. 15 recante "Disposizioni in materia di inquinamento acustico"
+  breve: Documentazione previsionale di impatto e clima acustico
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=AMB/04/24465&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/acustica/leggi/DGR673_04 crit redaz docum acustica.pdf
+- chiave: lr-er-2003-19
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 29 settembre 2003, n. 19
+  titolo: Norme in materia di riduzione dell'inquinamento luminoso e di risparmio energetico
+  breve: Inquinamento luminoso e illuminazione esterna
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2003;19
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/inquinamento/luminoso/lr er 19 03.pdf
+  - Ambiente/inquinamento/luminoso/LR19_2003 inquinam luminoso e risp energ.doc
+- chiave: dgr-er-2015-1732
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 12 novembre 2015, n. 1732
+  titolo: 'Terza direttiva per l''applicazione dell''art. 2 della legge regionale 29 settembre 2003, n. 19 recante: "Norme
+    in materia di riduzione dell''inquinamento luminoso e di risparmio energetico"'
+  breve: Direttiva applicativa sull'inquinamento luminoso (illuminazione esterna)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/1862&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/inquinamento/leggi/DGR 1732 2015 emr inquinam lumin illum esterna.pdf
+- chiave: dgr-er-2013-1688
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 18 novembre 2013, n. 1688
+  titolo: 'Nuova direttiva per l''applicazione dell''art. 2 della legge regionale 29 settembre 2003, n. 19 recante: "Norme
+    in materia di riduzione dell''inquinamento luminoso e di risparmio energetico"'
+  breve: Direttiva inquinamento luminoso 2013 (verificare se superata dalla terza direttiva, DGR 1732/2015)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2013/1805&ENTE=1
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+  - emilia_romagna
+  tecnodb:
+  - Energia/efficienza/leggi/allegato-alla-dgr-1688-del-18-11-2013 inquinam lum.pdf
+- chiave: lr-er-2009-28
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 29 dicembre 2009, n. 28
+  titolo: Introduzione di criteri di sostenibilità ambientale negli acquisti della pubblica amministrazione
+  breve: Acquisti verdi della PA (GPP)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2009;28
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - gpp
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/acquisti verdi/leggi/EMR LR 28 2009 crit sost amb.pdf
+  - Ambiente/acquisti verdi/leggi/L 28 09 emr GPP.pdf
+- chiave: rr-er-2001-41
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Emilia-Romagna 20 novembre 2001, n. 41
+  titolo: Regolamento per la disciplina del procedimento di concessione di acqua pubblica
+  breve: Concessioni di derivazione di acqua pubblica (pozzi, prelievi)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2001;41
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - concessioni
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/acque/leggi/Emilia-Rom_Reg_20-nov-2001-n.41 acque.pdf
+  - Impianti idrici/scarichi/leggi/REG EMR 20 11 01 n 41 concessioni acque.pdf
+- chiave: lr-er-1983-7
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 29 gennaio 1983, n. 7
+  titolo: Disciplina degli scarichi delle pubbliche fognature e degli insediamenti civili che non recapitano in pubbliche
+    fognature. Disciplina del trasporto di liquami e acque reflue di insediamenti civili e produttivi
+  breve: Vecchia legge regionale sugli scarichi (abrogata)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1983;7
+  fonte: demetra
+  stato: abrogato
+  sostituito_da: abrogata dall'art. 2 della L.R. 16 luglio 2015, n. 10
+  etichette:
+  - scarichi
+  - emilia_romagna
+  tecnodb:
+  - Impianti idrici/fognature/leggi/LR emr 29 01 83 n 7 scarichi.pdf
+- chiave: dgr-er-2003-1053
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 9 giugno 2003, n. 1053
+  titolo: Direttiva concernente indirizzi per l'applicazione del D.Lgs. 11 maggio 1999, n. 152 come modificato dal D.Lgs.
+    18 agosto 2000, n. 258 recante disposizioni in materia di tutela delle acque dall'inquinamento
+  breve: Scarichi di acque reflue (domestiche e assimilate, trattamenti appropriati)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=SSR/03/16528&ENTE=1
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/acque/depurazione/200X/delibera emr 1053 2003 acque reflue e rifiuti.pdf
+  - Impianti idrici/fognature/leggi/Delib EMR 09 06 03 n 1053 scarichi acque.pdf
+  - Impianti idrici/scarichi/leggi/DGR EMR 09 06 03 n 1053 tutela acque.doc
+- chiave: dgr-er-2005-286
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 14 febbraio 2005, n. 286
+  titolo: Direttiva concernente indirizzi per la gestione delle acque di prima pioggia e di lavaggio da aree esterne (art.
+    39 D.Lgs. 11 maggio 1999, n. 152)
+  breve: Acque di prima pioggia e di lavaggio da aree esterne
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=SSR/05/10895&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque_meteoriche
+  - scarichi
+  - fondamentale
+  - emilia_romagna
+  tecnodb:
+  - Impianti idrici/scarichi/leggi/DGR EMR 06 03 05 n 286 acque prima pioggia.doc
+- chiave: dgr-er-2006-1860
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 18 dicembre 2006, n. 1860
+  titolo: Linee guida di indirizzo per gestione acque meteoriche di dilavamento e acque di prima pioggia in attuazione della
+    deliberazione G.R. n. 286 del 14/02/2005
+  breve: Linee guida acque meteoriche di dilavamento e prima pioggia
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=SSR/06/1069410&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque_meteoriche
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/acque/meteoriche/DGR_1860_06 acque dilavam prima pioggia.pdf
+- chiave: dgr-er-2009-1155
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 27 luglio 2009, n. 1155
+  titolo: Approvazione delle "Linee guida per la gestione dei rifiuti e degli scarichi idrici nelle aziende sanitarie dell'Emilia-Romagna"
+  breve: Rifiuti e scarichi idrici delle aziende sanitarie
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/1334&ENTE=1
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rifiuti_sanitari
+  - scarichi
+  - sanita
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/inquinamento/rifiuti/leggi/DGR EMR 1155 09 lg rif e scarichi sanitari.pdf
+  - Impianti idrici/scarichi/leggi/DGR EMR 1155 09 lg rif e scarichi sanitari.pdf
+  - Ambiente/inquinamento/leggi/DGR 1155 09 lg gest rif san.pdf
+  - Ambiente/acque/leggi/delib EMR 27 07 09 gest rif e scar sanit.pdf
+- chiave: dgr-er-2017-1016
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 10 luglio 2017, n. 1016
+  titolo: Approvazione delle norme tecniche per l'attività di auto-smaltimento di determinate tipologie di rifiuti sanitari
+    non pericolosi effettuata dalle strutture sanitarie, socio-sanitarie e socio-assistenziali della Regione Emilia-Romagna
+  breve: Auto-smaltimento di rifiuti sanitari non pericolosi (es. trituratori/tritapadelle)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/972&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti_sanitari
+  - sanita
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/ospedali/leggi/DGR 10 07 17 n 1016 tritapadelle.pdf
+- chiave: dgr-er-2009-2236
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 28 dicembre 2009, n. 2236
+  titolo: 'Autorizzazioni alle emissioni in atmosfera: interventi di semplificazione e omogeneizzazione delle procedure e
+    determinazione delle prescrizioni delle autorizzazioni di carattere generale per le attività in deroga ai sensi dell''art.
+    272, commi 1, 2 e 3 del D.Lgs. n. 152 del 3 aprile 2006 "Norme in materia ambientale"'
+  breve: 'Emissioni in atmosfera: autorizzazioni di carattere generale (attività in deroga)'
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/2491&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2012-855
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 25 giugno 2012, n. 855
+  titolo: Approvazione degli allegati relativi all'autorizzazione di carattere generale per impianti termici civili e industriali
+    alimentati a biomasse solide con potenzialità termica nominale complessiva inferiore a 10 MWt, ai sensi degli articoli
+    271 comma 3 e 272 comma 2 del D.Lgs. 152/2006 "Norme in materia ambientale" - integrazioni e modifiche alla D.G.R. 2236/2009
+  breve: 'Impianti termici a biomasse < 10 MWt: autorizzazione generale alle emissioni'
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2012/875&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - biomasse
+  - emilia_romagna
+  tecnodb:
+  - Energia/rinnovabili/leggi/DGR EMR 855 2012 req emiss CT biomasse 10 MW.pdf
+- chiave: dgr-er-2017-828
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 12 giugno 2017, n. 828
+  titolo: Approvazione delle linee guida regionali per la sorveglianza e il controllo della legionellosi
+  breve: Linee guida regionali legionella (valutazione del rischio, strutture sanitarie)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/746&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - sanita
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/legionella/leggi/DGR 12 06 17 n 828 all 1 nuove Lg legionellosi rer.pdf
+- chiave: dgr-er-2008-1115
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 21 luglio 2008, n. 1115
+  titolo: Approvazione linee guida regionali per la sorveglianza e il controllo della legionellosi
+  breve: Linee guida legionella 2008 (sostituite)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=PRC/08/124530&ENTE=1
+  fonte: regione_er
+  stato: abrogato
+  sostituito_da: dgr-er-2017-828 (D.G.R. 12 giugno 2017, n. 828)
+  etichette:
+  - legionella
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/legionella/leggi/DGR 21 07 08 n 1115 legionella EMR.pdf
+  - Ambiente/legionella/leggi/delib EMR 21 07 08 n 1115 LG legionella.pdf
+- chiave: dgr-er-2017-1945
+  tipo: piano_regionale
+  estremi: D.G.R. Emilia-Romagna 4 dicembre 2017, n. 1945
+  titolo: Approvazione del Piano amianto della Regione Emilia-Romagna
+  breve: Piano regionale amianto
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/1845&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - emilia_romagna
+  tecnodb: []
+- chiave: dal-er-2024-152
+  tipo: piano_regionale
+  estremi: Delib. Assemblea legislativa Emilia-Romagna 30 gennaio 2024, n. 152
+  titolo: Piano Aria Integrato Regionale (PAIR 2030)
+  breve: 'Piano aria regionale (PAIR 2030): misure per la qualità dell''aria, in vigore dal 6 febbraio 2024'
+  urn: null
+  celex: null
+  url: https://ambiente.regione.emilia-romagna.it/it/aria/temi/pair-2030
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+  - emissioni
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: dal-er-2022-87
+  tipo: piano_regionale
+  estremi: Delib. Assemblea legislativa Emilia-Romagna 12 luglio 2022, n. 87
+  titolo: Decisione sulle osservazioni pervenute e approvazione del Piano Regionale di gestione dei Rifiuti e per la Bonifica
+    delle aree inquinate 2022-2027 (PRRB)
+  breve: Piano regionale rifiuti e bonifiche 2022-2027 (PRRB)
+  urn: null
+  celex: null
+  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-244-del-05-08-2022-parte-seconda.2022-08-05.7683362742/bollettino_view/++widget++form.widgets.pdf_firmato/@@download
+  fonte: burert
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - bonifiche
+  - emilia_romagna
+  tecnodb: []
+documenti:
+- chiave: arpae-lg28-dt-acque-meteoriche
+  tipo: prassi
+  estremi: Arpa Emilia-Romagna – Linee guida della Direzione tecnica LG28/DT, revisione 0 del 14/04/2008
+  titolo: Criteri di applicazione DGR 286/05 e 1860/06 – acque meteoriche e di dilavamento
+  data: '2008-04-14'
+  url: https://arpae.it/it/documenti/altri-documenti/criteri-di-applicazione-dgr-286-05-e-1860-06-acque-meteoriche-e-di-dilavamento
+  stato: vigente
+  etichette:
+  - acque_meteoriche
+  - arpae
+  - emilia_romagna
+fonti_aggiornamento:
+- raccoglitore: burert
+  parole_chiave:
+  - scarichi
+  - acque reflue
+  - acque meteoriche
+  - prima pioggia
+  - emissioni in atmosfera
+  - autorizzazione unica ambientale
+  - rifiuti
+  - rifiuti sanitari
+  - bonifica
+  - qualità dell'aria
+  - PAIR
+  - inquinamento acustico
+  - inquinamento luminoso
+  - valutazione di impatto ambientale
+  - legionellosi
+  - amianto
+- raccoglitore: demetra
+  parole_chiave:
+  - ambiente
+  - rifiuti
+  - acque
+  - impatto ambientale
+  - inquinamento
+  - Arpae
+- raccoglitore: arpae_normativa
+  parole_chiave:
+  - normativa
+  - aria
+  - acqua
+  - rifiuti
+  - scarichi
+  - emissioni
+  - campi elettromagnetici
+  - amianto
+  pagine:
+  - https://www.arpae.it/it/temi-ambientali/aria/scopri-di-piu/normativa/normativa
+  - https://www.arpae.it/it/temi-ambientali/acqua/scopri-di-piu/normativa
+  - https://www.arpae.it/it/temi-ambientali/rifiuti/normativa/normativa
+  - https://www.arpae.it/it/temi-ambientali/campi-elettromagnetici/scopri-di-piu/normativa
+  - https://www.arpae.it/it/temi-ambientali/amianto-polveri-fibre-e-microplastiche/scopri-di-piu/normativa
+  - https://www.arpae.it/it/temi-ambientali/energia/scopri-di-piu/normativa
+  - https://www.arpae.it/it/temi-ambientali/sostenibilita/strumenti-di-sostenibilita/altri-strumenti/acquisti-verdi-gpp/normativa

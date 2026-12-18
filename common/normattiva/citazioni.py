@@ -27,6 +27,7 @@ DENOMINAZIONI: dict[tuple[str, str], tuple[str, str]] = {
     ),
     ("stato", "regio.decreto"): ("regio decreto", "R.D."),
     ("stato", "costituzione"): ("Costituzione", "Cost."),
+    ("stato", "decreto"): ("decreto ministeriale", "D.M."),  # AURA: decreti ministeriali e interministeriali
 }
 
 # Formula di ripiego per le norme manuali: di solito si usa la citazione inserita
@@ -50,6 +51,8 @@ def citazione_atto(urn: Urn | str, abbreviata: bool = True) -> str:
         (autorita, u.denominazione), (u.denominazione.replace(".", " "), u.denominazione)
     )
     nome = breve if abbreviata else estesa
+    if not u.numero:  # AURA: atti senza numero (es. decreti ministeriali)
+        return f"{nome} {data_estesa(date.fromisoformat(u.data))}"
     if len(u.data) == 10:
         return f"{nome} {data_estesa(date.fromisoformat(u.data))}, n. {u.numero}"
     return f"{nome} n. {u.numero}/{u.data}"

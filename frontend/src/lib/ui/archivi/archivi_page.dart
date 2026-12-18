@@ -8,8 +8,10 @@ import '../admin/percorsi.dart';
 import '../comuni.dart';
 import '../crediti.dart';
 import '../permessi.dart';
+import 'argomenti.dart';
 import 'monitor_convenzioni.dart';
 import 'popola_banche_dati.dart';
+import 'ricerca_web.dart';
 import 'server_mcp.dart';
 import 'temi_sorvegliati.dart';
 import 'webhook.dart';
@@ -18,7 +20,8 @@ import 'webhook.dart';
 /// checklist (la stessa pagina di Amministrazione → Pacchetti), censimento MEF da confrontare con
 /// le sedi e il catasto di NocoBase, aggiornamenti delle fonti esterne (di predefinito Normattiva) con
 /// "Aggiorna ora" e monitoraggio normativo (temi sorvegliati, avvisi a chi usa la norma), percorsi
-/// delle cartelle dell'archivio.
+/// delle cartelle dell'archivio; per l'assistente specialistico gli elenchi delle fonti per
+/// argomento (argomenti.dart) e il motore di ricerca su internet (ricerca_web.dart).
 class ArchiviPage extends StatelessWidget {
   const ArchiviPage({super.key});
 
@@ -36,6 +39,9 @@ class ArchiviPage extends StatelessWidget {
           ])),
       (const Scheda(Icon(Icons.travel_explore), 'Monitor convenzioni'), const MonitorConvenzioniPanel()),
       (const Scheda(Icon(Icons.hub_outlined), 'Server MCP'), const ServerMcpPanel()),
+      // AURA – assistente specialistico (10/12/2026): elenchi per argomento e motore di ricerca web
+      (const Scheda(Icon(Icons.topic_outlined), 'Argomenti'), const ArgomentiPanel()),
+      (const Scheda(Icon(Icons.manage_search), 'Ricerca web'), const RicercaWebPanel()),
       (const Scheda(Icon(Icons.webhook_outlined), 'Webhook'), const WebhookPanel()),
       (
         const Scheda(Icon(Icons.folder_open_outlined), 'Percorsi'),

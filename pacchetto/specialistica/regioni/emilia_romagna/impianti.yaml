@@ -1,0 +1,239 @@
+# Elenco normativo regionale – Emilia-Romagna, argomento «impianti» (AURA, assistente specialistico)
+# Generato dall'agente link_er l'11/12/2026. Leggi e regolamenti: estremi e vigenza da Demetra
+# (demetra.regione.emilia-romagna.it); delibere di Giunta: estremi e oggetto dalla banca dati regionale degli atti
+# amministrativi (servizissiir.regione.emilia-romagna.it, testo dell'atto) o dal BURERT; delibere dell'Assemblea e
+# piani: BURERT e pagine ufficiali della Regione. Ogni indirizzo è stato verificato.
+# Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
+regione: emilia_romagna
+argomento: impianti
+versione: "2026.12.2"
+norme:
+- chiave: rr-er-2017-1
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Emilia-Romagna 3 aprile 2017, n. 1
+  titolo: Regolamento regionale di attuazione delle disposizioni in materia di esercizio, conduzione, controllo, manutenzione
+    e ispezione degli impianti termici per la climatizzazione invernale ed estiva degli edifici e per la preparazione dell'acqua
+    calda per usi igienici sanitari, a norma dell'articolo 25-quater della L.R. 23 dicembre 2004, n. 26
+  breve: 'Impianti termici: esercizio, manutenzione, controlli, ispezioni, catasto CRITER'
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2017;1
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - criter
+  - emilia_romagna
+  tecnodb:
+  - Impianti termici/generatori/centrali/BURERT n.90 del 03.04.2017 regolam imp term rer.pdf
+- chiave: rr-er-2018-2
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Emilia-Romagna 30 luglio 2018, n. 2
+  titolo: Approvazione della modifica del Regolamento regionale 3 aprile 2017, n. 1 di attuazione delle disposizioni di cui
+    all'articolo 25-quater della L.R. 23 dicembre 2004, n. 26 in materia di esercizio, conduzione, controllo, manutenzione
+    e ispezione degli impianti termici per la climatizzazione invernale ed estiva degli edifici e per la preparazione dell'acqua
+    calda per usi igienici sanitari
+  breve: Modifica del regolamento impianti termici (R.R. 1/2017)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2018;2
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - criter
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2004-26
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 23 dicembre 2004, n. 26
+  titolo: Disciplina della programmazione energetica territoriale ed altre disposizioni in materia di energia
+  breve: 'Legge regionale sull''energia (requisiti di prestazione energetica, APE, impianti termici: artt. 25-25-quater)'
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;26
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edifici
+  - prestazione_energetica
+  - impianti_termici
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/acustica/leggi/Legge Regionale Emilia Romagna n. 26-2004.pdf
+- chiave: dgr-er-2014-1578
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 13 ottobre 2014, n. 1578
+  titolo: Definizione dei nuovi modelli di libretto di impianto e di rapporto di controllo di efficienza energetica e abrogazione
+    degli allegati 10 e 11 della delibera dell'Assemblea legislativa del 4 marzo 2008 n. 156 e s.m.
+  breve: Libretto di impianto e rapporti di controllo di efficienza energetica (verificare il coordinamento con il R.R. 1/2017)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2014/1651&ENTE=1
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - libretto
+  - emilia_romagna
+  tecnodb:
+  - Impianti termici/gas/moduli/libretto/delib emr 1578 2014 libretti.pdf
+- chiave: dgr-er-2017-828
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 12 giugno 2017, n. 828
+  titolo: Approvazione delle linee guida regionali per la sorveglianza e il controllo della legionellosi
+  breve: Linee guida regionali legionella (valutazione del rischio, strutture sanitarie)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/746&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - sanita
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/legionella/leggi/DGR 12 06 17 n 828 all 1 nuove Lg legionellosi rer.pdf
+- chiave: dgr-er-2008-1115
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 21 luglio 2008, n. 1115
+  titolo: Approvazione linee guida regionali per la sorveglianza e il controllo della legionellosi
+  breve: Linee guida legionella 2008 (sostituite)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=PRC/08/124530&ENTE=1
+  fonte: regione_er
+  stato: abrogato
+  sostituito_da: dgr-er-2017-828 (D.G.R. 12 giugno 2017, n. 828)
+  etichette:
+  - legionella
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/legionella/leggi/DGR 21 07 08 n 1115 legionella EMR.pdf
+  - Ambiente/legionella/leggi/delib EMR 21 07 08 n 1115 LG legionella.pdf
+- chiave: dgr-er-2009-1155
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 27 luglio 2009, n. 1155
+  titolo: Approvazione delle "Linee guida per la gestione dei rifiuti e degli scarichi idrici nelle aziende sanitarie dell'Emilia-Romagna"
+  breve: Rifiuti e scarichi idrici delle aziende sanitarie
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/1334&ENTE=1
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rifiuti_sanitari
+  - scarichi
+  - sanita
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/inquinamento/rifiuti/leggi/DGR EMR 1155 09 lg rif e scarichi sanitari.pdf
+  - Impianti idrici/scarichi/leggi/DGR EMR 1155 09 lg rif e scarichi sanitari.pdf
+  - Ambiente/inquinamento/leggi/DGR 1155 09 lg gest rif san.pdf
+  - Ambiente/acque/leggi/delib EMR 27 07 09 gest rif e scar sanit.pdf
+- chiave: dgr-er-2017-1016
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 10 luglio 2017, n. 1016
+  titolo: Approvazione delle norme tecniche per l'attività di auto-smaltimento di determinate tipologie di rifiuti sanitari
+    non pericolosi effettuata dalle strutture sanitarie, socio-sanitarie e socio-assistenziali della Regione Emilia-Romagna
+  breve: Auto-smaltimento di rifiuti sanitari non pericolosi (es. trituratori/tritapadelle)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/972&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti_sanitari
+  - sanita
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/ospedali/leggi/DGR 10 07 17 n 1016 tritapadelle.pdf
+- chiave: lr-er-2003-19
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 29 settembre 2003, n. 19
+  titolo: Norme in materia di riduzione dell'inquinamento luminoso e di risparmio energetico
+  breve: Inquinamento luminoso e illuminazione esterna
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2003;19
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/inquinamento/luminoso/lr er 19 03.pdf
+  - Ambiente/inquinamento/luminoso/LR19_2003 inquinam luminoso e risp energ.doc
+- chiave: dgr-er-2015-1732
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 12 novembre 2015, n. 1732
+  titolo: 'Terza direttiva per l''applicazione dell''art. 2 della legge regionale 29 settembre 2003, n. 19 recante: "Norme
+    in materia di riduzione dell''inquinamento luminoso e di risparmio energetico"'
+  breve: Direttiva applicativa sull'inquinamento luminoso (illuminazione esterna)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/1862&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/inquinamento/leggi/DGR 1732 2015 emr inquinam lumin illum esterna.pdf
+- chiave: dgr-er-2012-855
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 25 giugno 2012, n. 855
+  titolo: Approvazione degli allegati relativi all'autorizzazione di carattere generale per impianti termici civili e industriali
+    alimentati a biomasse solide con potenzialità termica nominale complessiva inferiore a 10 MWt, ai sensi degli articoli
+    271 comma 3 e 272 comma 2 del D.Lgs. 152/2006 "Norme in materia ambientale" - integrazioni e modifiche alla D.G.R. 2236/2009
+  breve: 'Impianti termici a biomasse < 10 MWt: autorizzazione generale alle emissioni'
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2012/875&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - biomasse
+  - emilia_romagna
+  tecnodb:
+  - Energia/rinnovabili/leggi/DGR EMR 855 2012 req emiss CT biomasse 10 MW.pdf
+documenti:
+- chiave: er-criter-normativa
+  tipo: prassi
+  estremi: 'Regione Emilia-Romagna – Catasto regionale impianti termici (CRITER): normativa regionale'
+  titolo: Normativa regionale sugli impianti termici e sul catasto CRITER
+  data: null
+  url: https://energia.regione.emilia-romagna.it/criter/normativa/normativa-regionale
+  stato: vigente
+  etichette:
+  - impianti_termici
+  - criter
+  - emilia_romagna
+fonti_aggiornamento:
+- raccoglitore: burert
+  parole_chiave:
+  - impianti termici
+  - libretto di impianto
+  - CRITER
+  - legionellosi
+  - illuminazione
+  - inquinamento luminoso
+  - rifiuti sanitari
+- raccoglitore: demetra
+  parole_chiave:
+  - impianti termici
+  - inquinamento luminoso
+  - energia

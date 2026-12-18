@@ -12,6 +12,14 @@ Azioni (Riassumi, Confronta, Estrai): leggono i documenti per intero, a blocchi,
 chiamate all'LLM; le esegue il worker (coda "assistente", tabella assistente_lavori) e l'app
 ne segue l'avanzamento. Il risultato diventa un messaggio dell'assistente nella conversazione.
 
+AURA, assistente specialistico (progettazione/aura_specialistica.md): messaggi e azioni accettano
+`argomento` (ambiente, edilizia...; null = l'assistente di sempre) e `fonti` ({ufficiali, rag,
+internet}). Con un argomento la risposta viene da un esperto della materia che parte dalle fonti
+ufficiali vigenti dell'argomento (common/specialistica/contesto.py), con i passaggi del RAG (i
+documenti selezionati) e del web se richiesti, cita gli estremi e restituisce `fonti_usate`.
+Normativa regionale (11/12/2026): `regione` (codice; null = la regione dell'ente, Archivi →
+Argomenti) aggiunge le fonti della regione a quelle nazionali e UE; senza argomento si ignora.
+
 La sessione non ha tabelle: l'app riceve un token (id della sessione del RAG con una firma
 che lo lega a ente e utente) e lo rimanda nell'intestazione X-Assistente-Sessione. La sessione
 si perde ricaricando la pagina o con "Nuova conversazione", e nel RAG scade da sola.
@@ -20,6 +28,8 @@ si perde ricaricando la pagina o con "Nuova conversazione", e nel RAG scade da s
 import hashlib
 import hmac
 import re
+
+import httpx
 from http import HTTPStatus
 from typing import Literal
 
@@ -35,6 +45,9 @@ from common.llm import PROVIDER_ESTERNI, LlmError, neutralizza_delimitatori, tes
 from common.models import AssistenteLavoro, Modulo, StatoVerifica
 from common.documenti import DocumentiError
 from common.rag import FORMATI_CONVERSIONE, RagClient, RagError
+from common.specialistica import contesto as spec_contesto
+from common.specialistica import regioni as spec_regioni
+from common.specialistica.recupero import argomento as argomento_attivo
 
 # AURA: le presentazioni (pptx, odp) il RAG non le converte: le trasforma in PDF il converter
 # prima di mandarle al RAG (formati comuni in common/formati.py)
@@ -65,10 +78,32 @@ class Messaggio(BaseModel):
     content: str = Field(min_length=1)
 
 
+class FontiIn(BaseModel):
+    """AURA, assistente specialistico: fonti da usare con un argomento (le ufficiali sempre)."""
+
+    ufficiali: bool = True
+    rag: bool = False
+    internet: bool = False
+
+
 class ConversazioneIn(BaseModel):
     messaggi: list[Messaggio] = Field(min_length=1)
     # Documenti della sessione su cui rispondere; vuoto = conversazione libera
     documenti: list[str] = Field(default_factory=list, max_length=20)
+    # AURA: argomento dell'assistente specialistico (null = comportamento di sempre) e fonti
+    argomento: str | None = Field(None, max_length=40)
+    fonti: FontiIn = Field(default_factory=FontiIn)
+    # AURA: regione in cui si opera (null = regione dell'ente); ignorata senza argomento
+    regione: str | None = Field(None, max_length=40)
+
+
+async def _regione(sessione, richiesta: str | None) -> str:
+    """La regione della conversazione: quella indicata (se esiste) o quella dell'ente."""
+    if not richiesta:
+        return await spec_regioni.regione_ente(sessione, ente_id())
+    if richiesta not in await spec_regioni.codici(sessione, ente_id()):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Regione sconosciuta: {richiesta}")
+    return richiesta
 
 
 def _llm():
@@ -154,15 +189,23 @@ def _limiti(limits: dict) -> dict:
 
 
 @bp.get("")
+@bp.get("/informazioni", endpoint="informazioni_alias")
 @utente_assistente
 async def informazioni():
     """Se il modello è esterno (l'app apre la chat con un avviso sui dati personali) e i formati
-    dei documenti che si possono caricare (nessuno senza collegamento al RAG)."""
+    dei documenti che si possono caricare (nessuno senza collegamento al RAG). AURA: gli
+    argomenti dell'assistente specialistico (senza conteggi) e se la ricerca web è disponibile."""
+    from routers.specialistica import elenco_argomenti, ricerca_web_disponibile
+
     return {
         "llm_esterno": _llm().provider in PROVIDER_ESTERNI,
         "formati_documenti": list(FORMATI_DOCUMENTI) if _rag() else [],
         "max_mb_documento": risorse().settings.upload_max_mb,
         "max_caratteri": _max_caratteri(),
+        "argomenti": await elenco_argomenti(db(), ente_id(), con_conteggi=False),
+        "ricerca_web_disponibile": await ricerca_web_disponibile(db(), ente_id()),
+        "regioni": await spec_regioni.elenco(db(), ente_id(), con_fonti=False),
+        "regione_ente": await spec_regioni.regione_ente(db(), ente_id()),
     }
 
 
@@ -305,6 +348,8 @@ async def messaggio():
     if len(dati.messaggi) > MAX_MESSAGGI or sum(len(m.content) for m in dati.messaggi) > _max_caratteri():
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Conversazione troppo lunga: iniziane una nuova")
     messaggi = [m.model_dump() for m in dati.messaggi]
+    if dati.argomento:
+        return await _messaggio_specialistico(dati, messaggi)
     fonti: list[dict] = []
     if dati.documenti:
         if not all(ID_RAG.match(d) for d in dati.documenti):
@@ -332,6 +377,56 @@ async def messaggio():
     return {"testo": testo, "fonti": fonti} if dati.documenti else {"testo": testo}
 
 
+async def _passaggi_documenti(dati: ConversazioneIn) -> list[dict]:
+    """Passaggi dei documenti selezionati trovati dal RAG (come nella domanda sui documenti)."""
+    if not all(ID_RAG.match(d) for d in dati.documenti):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Documenti non validi")
+    session_id = _sessione()
+    try:
+        r = await _rag_obbligatorio().cerca(session_id, _domanda_di_ricerca(dati.messaggi), dati.documenti,
+                                            risorse().settings.assistente_passaggi)  # fmt: skip
+    except RagError as e:
+        raise _errore_rag(e) from e
+    return r.get("passages", [])
+
+
+async def _messaggio_specialistico(dati: ConversazioneIn, messaggi: list[dict]):
+    """Risposta dell'esperto dell'argomento: fonti ufficiali (sempre), RAG e web se richiesti."""
+    settings = risorse().settings
+    sessione = db()
+    a = await argomento_attivo(sessione, ente_id(), dati.argomento)
+    if a is None:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Argomento non trovato")
+    regione = await _regione(sessione, dati.regione)
+    domanda = _domanda_di_ricerca(dati.messaggi)
+    # i documenti selezionati nella sessione sono il RAG della conversazione
+    passaggi_rag = await _passaggi_documenti(dati) if dati.documenti else []
+    fonti = spec_contesto.Fonti(ufficiali=True, rag=dati.fonti.rag or bool(dati.documenti), internet=dati.fonti.internet)
+    async with httpx.AsyncClient(timeout=settings.specialistica_ricerca_web_timeout) as http:
+        c = await spec_contesto.costruisci(
+            sessione, ente_id=ente_id(), argomento=a.codice, domanda=domanda, fonti=fonti,
+            budget=settings.assistente_caratteri_passaggi, settings=settings, embedding=risorse().embedding,
+            passaggi_rag=passaggi_rag, http=http, utente=utente().username, regione=regione)  # fmt: skip
+    await sessione.commit()  # registro delle uscite della ricerca web
+    sistema = testo_prompt("specialistica_sistema", argomento=a.nome.lower(), descrizione=a.descrizione or a.nome,
+                           regione=c.nota_regione())  # fmt: skip
+    messaggi[-1]["content"] = testo_prompt(
+        "specialistica_domanda", domanda=dati.messaggi[-1].content,
+        fonti=c.testo or "(nessun passaggio pertinente trovato nelle fonti dell'argomento)")  # fmt: skip
+    try:
+        testo = (await _llm().conversa(messaggi, sistema=sistema)).strip()
+    except LlmError as e:
+        raise ErroreApi(HTTPStatus.BAD_GATEWAY, str(e)) from e
+    if not testo:
+        raise ErroreApi(HTTPStatus.BAD_GATEWAY, "Il modello non ha restituito alcuna risposta")
+    risposta = {"testo": testo, "argomento": a.codice, "regione": regione, "fonti_usate": c.fonti_usate,
+                "avvisi": c.avvisi}  # fmt: skip
+    if dati.documenti:  # come la domanda sui documenti, per l'app che le mostra già
+        risposta["fonti"] = [{"documento": p["file_name"], "parte": int(p["parent_index"]) + 1, "id": p["doc_id"]}
+                             for p in passaggi_rag]  # fmt: skip
+    return risposta
+
+
 # --- Azioni sui documenti -------------------------------------------------------------------
 
 TIPI_AZIONE = {"riassunto": RIASSUNTO, "confronto": CONFRONTO, "estrazione": ESTRAZIONE}
@@ -344,6 +439,10 @@ class AzioneIn(BaseModel):
     documenti: list[str] = Field(min_length=1, max_length=20)
     # riassunto e confronto: indicazioni facoltative; estrazione: cosa estrarre
     istruzioni: str = Field(default="", max_length=2000)
+    # AURA: argomento dell'assistente specialistico e fonti (null = come sempre)
+    argomento: str | None = Field(None, max_length=40)
+    fonti: FontiIn = Field(default_factory=FontiIn)
+    regione: str | None = Field(None, max_length=40)
 
 
 def _azione(lavoro: AssistenteLavoro, con_testo: bool = False) -> dict:
@@ -357,6 +456,11 @@ def _azione(lavoro: AssistenteLavoro, con_testo: bool = False) -> dict:
         vista["errore"] = lavoro.errore or "Azione non riuscita"
     if con_testo and lavoro.stato == StatoVerifica.COMPLETATA:
         vista["testo"] = lavoro.risultato or ""
+    richiesta = lavoro.richiesta or {}
+    if richiesta.get("argomento"):  # AURA: assistente specialistico
+        vista["argomento"] = richiesta["argomento"]
+        vista["regione"] = richiesta.get("regione")
+        vista["fonti_usate"] = richiesta.get("fonti_usate") or []
     return vista
 
 
@@ -389,10 +493,15 @@ async def avvia_azione():
             raise ErroreApi(HTTPStatus.NOT_FOUND, "Documento non trovato nella sessione")
         if documenti[d].get("status") != "ready":
             raise ErroreApi(HTTPStatus.CONFLICT, f"Il documento {documenti[d]['file_name']} non è ancora pronto")
+    richiesta = {"sessione": session_id, "istruzioni": dati.istruzioni.strip(),
+                 "documenti": [{"id": d, "nome": documenti[d]["file_name"]} for d in dati.documenti]}
+    if dati.argomento:  # AURA: le fonti ufficiali dell'argomento fanno da base all'azione (worker)
+        if await argomento_attivo(db(), ente_id(), dati.argomento) is None:
+            raise ErroreApi(HTTPStatus.NOT_FOUND, "Argomento non trovato")
+        richiesta |= {"argomento": dati.argomento, "fonti": dati.fonti.model_dump(),
+                      "regione": await _regione(db(), dati.regione)}  # fmt: skip
     lavoro = AssistenteLavoro(
-        ente_id=ente_id(), utente_id=utente().id, tipo=TIPI_AZIONE[dati.tipo],
-        richiesta={"sessione": session_id, "istruzioni": dati.istruzioni.strip(),
-                   "documenti": [{"id": d, "nome": documenti[d]["file_name"]} for d in dati.documenti]},
+        ente_id=ente_id(), utente_id=utente().id, tipo=TIPI_AZIONE[dati.tipo], richiesta=richiesta,
     )  # fmt: skip
     sessione = db()
     sessione.add(lavoro)

@@ -72,7 +72,9 @@ const suggerimenti = <String, String>{
   'Norme (Normattiva)': 'Norme scaricate da Normattiva, aggiornate ogni notte',
   'Regolamenti e altre norme': 'Regolamenti interni e norme caricate a mano',
   'Consulta articolo': 'Cerca e leggi un articolo di legge',
-  'Assistente': 'Chat con l\'assistente: scrive e rivede testi, riassume e risponde sui documenti che carichi',
+  'Assistente': 'Chat con l\'assistente: scrive e rivede testi, riassume e risponde sui documenti che carichi; '
+      'per argomento (ambiente, edilizia, lavori pubblici, antincendio, energia, sicurezza, impianti) risponde sulle '
+      'norme ufficiali vigenti citandone gli estremi',
   // Menu principale e Trasparenza
   'AURA-Home': 'Pagina iniziale: cose da fare e moduli a cui hai accesso',
   'Verifiche ANAC': 'Verifica dei dati pubblicati in Amministrazione Trasparente secondo gli schemi ANAC',
@@ -87,6 +89,12 @@ const suggerimenti = <String, String>{
   'Aggiornamenti': 'Fonti aggiornate ogni notte (Normattiva…), temi sorvegliati e i miei avvisi normativi',
   'Monitor convenzioni': 'Pagine di convenzioni e listini controllate ogni notte, con avviso via email',
   'Server MCP': 'Server MCP per dati esterni: Normattiva, catasto (Zornade), contratti pubblici (ANAC)',
+  'Argomenti': 'Norme e documenti di ogni argomento dell\'assistente specialistico, aggiornamento notturno e '
+      'server di distribuzione degli elenchi',
+  'Fonti per argomento': 'Norme, sentenze, pareri e regole tecniche dell\'argomento: filtri, aggiunta, modifica, '
+      'conferma delle novità',
+  'Aggiornamento e distribuzione': 'Ultimo giro notturno, «Aggiorna ora» e server di distribuzione degli elenchi',
+  'Ricerca web': 'Motore di ricerca su internet dell\'assistente (Brave, Tavily, Anthropic), chiave e domini preferiti',
   'Percorsi': 'Cartelle dell\'archivio (CONTRATTI e sottocartelle) usate da AURA',
   // Amministrazione
   'Profilo dell\'ente': 'Nome, logo e dati dell\'ente',
@@ -148,11 +156,14 @@ const _guide = <String, Guida>{
   'I miei atti': Guida('Atti', [
     'I miei atti: gli atti che stai scrivendo, filtrabili per contratto; un atto nuovo si salva nella cartella del contratto e della fase.',
     'Fasi: le sottocartelle 00-99 dei contratti (v06), in gruppi: Affidamento 00-29, Progettazione 30-39, Esecuzione 40-60, Chiusura 91-98, Archivio 99. Chi elimina gli atti dipende dalla gestione della fase: gli Amministrativi quelle di Affidamento, 44 Ordini e 45 Fatture; i RUP le altre dei loro contratti; 41 Modifiche, 42 Opzioni e 43 Varianti entrambi. AURA riconosce solo le cartelle con il nome esatto della fase v06 e crea solo quelle; le cartelle con altri nomi (anche v04 o v05) non sono fasi e la cronologia del contratto le elenca come non lette. Libreria normativa: riferimenti e norme. Modelli e checklist: per chi gestisce i modelli.',
+    'Assistente: chat che scrive, riassume e risponde sui documenti caricati; scegliendo un argomento (Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza, Impianti) risponde sulle norme ufficiali vigenti e sui documenti dell\'argomento, con gli estremi e l\'elenco delle fonti usate. Nella pagina, in modalità guida, ogni pulsante e casella ha la sua spiegazione.',
   ]),
   'Pacchetti': Guida('Archivi', [
     'Pacchetti di modelli e checklist; censimento MEF per popolare e confrontare sedi e catasto; aggiornamenti delle fonti esterne.',
     'Monitor convenzioni: le pagine di convenzioni e listini che l\'ufficio tiene d\'occhio. Ogni notte AURA le ricontrolla e avvisa via email chi le segue quando cambiano.',
     'Server MCP: i servizi che danno ad AURA dati esterni aggiornati (norme di Normattiva, dati catastali, contratti pubblici di ANAC). Una sottoscheda per server, con indirizzo, chiave e prova della connessione.',
+    'Argomenti: gli elenchi di norme e documenti (sentenze, pareri, regole tecniche) di ogni argomento dell\'assistente specialistico, la conferma delle novità trovate dal giro notturno e il server di distribuzione degli elenchi.',
+    'Ricerca web: il motore di ricerca su internet dell\'assistente (Brave, Tavily o Anthropic), con chiave cifrata e domini preferiti; le domande escono pseudonimizzate.',
     'Percorsi: le cartelle dell\'archivio usate da AURA.',
   ]),
   'Profilo dell\'ente': Guida('Amministrazione', [

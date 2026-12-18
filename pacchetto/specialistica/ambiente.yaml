@@ -1,0 +1,1483 @@
+# Elenco normativo di base – argomento «ambiente» (AURA, assistente specialistico)
+# Generato dall'agente elenchi_a il 10/12/2026 a partire dai nomi dei file di tecnodb e da verifiche
+# su Normattiva, EUR-Lex, Demetra, GSE, ARERA. Le norme abrogate restano per riconoscere le citazioni.
+argomento: ambiente
+versione: "2026.12.2"
+norme:
+- chiave: dlgs-2006-152
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 3 aprile 2006, n. 152
+  titolo: Norme in materia ambientale
+  breve: Testo unico ambientale (VIA/VAS, acque, rifiuti, bonifiche, emissioni, danno ambientale)
+  urn: urn:nir:stato:decreto.legislativo:2006-04-03;152
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [testo_unico, rifiuti, scarichi, emissioni, bonifiche, via_vas]
+  tecnodb: [Ambiente/DLGS 152 06 agg 2010.pdf, Ambiente/inquinamento/leggi/DLGS 152 06 allegati.pdf, Ambiente/inquinamento/leggi/dlgs 152 06 attuaz riutilizzo delle acque reflue.pdf, Ambiente/inquinamento/leggi/DLGS 152 06 codice amb agg 09 2010.pdf, Ambiente/inquinamento/leggi/decretoambientale152 3 aprile 2006.pdf]
+- chiave: dlgs-2010-128
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 29 giugno 2010, n. 128
+  titolo: Modifiche ed integrazioni al decreto legislativo 3 aprile 2006, n. 152, recante norme in materia ambientale, a norma dell'articolo 12 della legge 18 giugno 2009, n. 69
+  breve: Correttivo del TUA (parti II e V)
+  urn: urn:nir:stato:decreto.legislativo:2010-06-29;128
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [modifica_tua, emissioni, via_vas]
+  tecnodb: [Ambiente/inquinamento/leggi/DLGS 29 06 10 n 128 agg codice amb.pdf]
+- chiave: dlgs-2010-205
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 3 dicembre 2010, n. 205
+  titolo: Disposizioni di attuazione della direttiva 2008/98/CE del Parlamento europeo e del Consiglio del 19 novembre 2008 relativa ai rifiuti e che abroga alcune direttive
+  breve: Riforma della parte IV del TUA (gerarchia rifiuti, sottoprodotti, EoW)
+  urn: urn:nir:stato:decreto.legislativo:2010-12-03;205
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, modifica_tua]
+  tecnodb: [Energia/certificazione/diagnosi/DLGS 03 12 10 n 205 recepim dirett rifiuti e css.pdf]
+- chiave: dlgs-2020-116
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 3 settembre 2020, n. 116
+  titolo: Attuazione della direttiva (UE) 2018/851 che modifica la direttiva 2008/98/CE relativa ai rifiuti e attuazione della direttiva (UE) 2018/852 che modifica la direttiva 1994/62/CE sugli imballaggi e i rifiuti di imballaggio
+  breve: Nuove definizioni di rifiuti urbani, registri e tracciabilità
+  urn: urn:nir:stato:decreto.legislativo:2020-09-03;116
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, imballaggi, modifica_tua]
+  tecnodb: []
+- chiave: dlgs-2020-118
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 3 settembre 2020, n. 118
+  titolo: Attuazione degli articoli 2 e 3 della direttiva (UE) 2018/849, che modificano le direttive 2006/66/CE relative a pile e accumulatori e ai rifiuti di pile e accumulatori e 2012/19/UE sui rifiuti di apparecchiature elettriche ed elettroniche
+  breve: Modifiche alle discipline pile/accumulatori e RAEE
+  urn: urn:nir:stato:decreto.legislativo:2020-09-03;118
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, raee, batterie]
+  tecnodb: []
+- chiave: dlgs-2020-121
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 3 settembre 2020, n. 121
+  titolo: Attuazione della direttiva (UE) 2018/850, che modifica la direttiva 1999/31/CE relativa alle discariche di rifiuti
+  breve: Discariche di rifiuti
+  urn: urn:nir:stato:decreto.legislativo:2020-09-03;121
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, discariche]
+  tecnodb: []
+- chiave: dlgs-2003-36
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 13 gennaio 2003, n. 36
+  titolo: Attuazione della direttiva 1999/31/CE relativa alle discariche di rifiuti
+  breve: Discariche di rifiuti
+  urn: urn:nir:stato:decreto.legislativo:2003-01-13;36
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, discariche]
+  tecnodb: []
+- chiave: l-2015-68
+  tipo: legge
+  estremi: L. 22 maggio 2015, n. 68
+  titolo: Disposizioni in materia di delitti contro l'ambiente
+  breve: Ecoreati (titolo VI-bis c.p., prescrizioni asseverate parte VI-bis TUA)
+  urn: urn:nir:stato:legge:2015-05-22;68
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [ecoreati, sanzioni]
+  tecnodb: []
+- chiave: dlgs-2026-81
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 21 aprile 2026, n. 81
+  titolo: Attuazione della direttiva (UE) 2024/1203 del Parlamento europeo e del Consiglio dell'11 aprile 2024 sulla tutela penale dell'ambiente che sostituisce le direttive 2008/99/CE e 2009/123/CE
+  breve: Nuova tutela penale dell'ambiente
+  urn: urn:nir:stato:decreto.legislativo:2026-04-21;81
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [ecoreati, sanzioni]
+  tecnodb: []
+- chiave: l-2015-221
+  tipo: legge
+  estremi: L. 28 dicembre 2015, n. 221
+  titolo: Disposizioni in materia ambientale per promuovere misure di green economy e per il contenimento dell'uso eccessivo di risorse naturali
+  breve: Collegato ambientale (CAM obbligatori, GPP, economia circolare)
+  urn: urn:nir:stato:legge:2015-12-28;221
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [economia_circolare, gpp]
+  tecnodb: [Ambiente/L 221 2015 COLLEGATO AMBIENTALE.doc]
+- chiave: dpr-2013-59
+  tipo: dpr
+  estremi: D.P.R. 13 marzo 2013, n. 59
+  titolo: Regolamento recante la disciplina dell'autorizzazione unica ambientale e la semplificazione di adempimenti amministrativi in materia ambientale gravanti sulle piccole e medie imprese e sugli impianti non soggetti ad autorizzazione integrata ambientale, a norma dell'articolo 23 del decreto-legge 9 febbraio 2012, n. 5, convertito, con modificazioni, dalla legge 4 aprile 2012, n. 35
+  breve: 'AUA: scarichi, emissioni, acustica in un unico titolo'
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2013-03-13;59
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [aua, scarichi, emissioni, autorizzazioni]
+  tecnodb: [Ambiente/DPR_59_2013 AUA e att in deroga.pdf, Ambiente/DPR_59_2013_Regolamento_AUA.pdf]
+- chiave: dpr-2011-227
+  tipo: dpr
+  estremi: D.P.R. 19 ottobre 2011, n. 227
+  titolo: Regolamento per la semplificazione di adempimenti amministrativi in materia ambientale gravanti sulle imprese, a norma dell'articolo 49, comma 4-quater, del decreto-legge 31 maggio 2010, n. 78, convertito, con modificazioni, dalla legge 30 luglio 2010, n. 122
+  breve: Scarichi assimilati ai domestici, documentazione di impatto acustico
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2011-10-19;227
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [scarichi, acustica, semplificazione]
+  tecnodb: [Impianti termici/gruppi frigo/refrigeranti/dpr227_191011.pdf]
+- chiave: dpr-2017-120
+  tipo: dpr
+  estremi: D.P.R. 13 giugno 2017, n. 120
+  titolo: Regolamento recante la disciplina semplificata della gestione delle terre e rocce da scavo, ai sensi dell'articolo 8 del decreto-legge 12 settembre 2014, n. 133, convertito, con modificazioni, dalla legge 11 novembre 2014, n. 164
+  breve: Terre e rocce da scavo (sottoprodotti, piano di utilizzo, deposito intermedio)
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2017-06-13;120
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [terre_rocce, rifiuti, cantieri]
+  tecnodb: []
+- chiave: dpr-2003-254
+  tipo: dpr
+  estremi: D.P.R. 15 luglio 2003, n. 254
+  titolo: Regolamento recante disciplina della gestione dei rifiuti sanitari a norma dell'articolo 24 della legge 31 luglio 2002, n. 179
+  breve: Rifiuti sanitari (strutture sanitarie)
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2003-07-15;254
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, rifiuti_sanitari, sanita]
+  tecnodb: [Ambiente/inquinamento/leggi/DPR 254 03 rifiuti sanitari.pdf]
+- chiave: dm-2023-59-rentri
+  tipo: dm
+  estremi: D.M. 4 aprile 2023, n. 59
+  titolo: 'Regolamento recante: «Disciplina del sistema di tracciabilità dei rifiuti e del registro elettronico nazionale per la tracciabilità dei rifiuti ai sensi dell''articolo 188-bis del decreto legislativo 3 aprile 2006, n. 152»'
+  breve: 'RENTRI: registri e formulari digitali'
+  urn: urn:nir:ministero.ambiente.e.sicurezza.energetica:decreto:2023-04-04;59
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, tracciabilita, rentri]
+  tecnodb: []
+- chiave: dm-2011-52-sistri
+  tipo: dm
+  estremi: D.M. 18 febbraio 2011, n. 52
+  titolo: Regolamento recante istituzione del sistema di controllo della tracciabilità dei rifiuti, ai sensi dell'articolo 189 del decreto legislativo 3 aprile 2006, n. 152 e dell'articolo 14-bis del decreto-legge 1° luglio 2009, n. 78, convertito, con modificazioni, dalla legge 3 agosto 2009, n. 102
+  breve: SISTRI (soppresso)
+  urn: urn:nir:ministero.ambiente.e.tutela.del.territorio.e.del.mare:decreto:2011-02-18;52
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dm-2023-59-rentri (D.M. 4 aprile 2023, n. 59)
+  etichette: [rifiuti, tracciabilita]
+  tecnodb: [Ambiente/inquinamento/rifiuti/leggi/DM 18 02 11 n 52 sistri abrogato.pdf]
+- chiave: dm-1998-02-05
+  tipo: dm
+  estremi: D.M. 5 febbraio 1998
+  titolo: Individuazione dei rifiuti non pericolosi sottoposti alle procedure semplificate di recupero
+  breve: Recupero agevolato rifiuti non pericolosi
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1998/04/16/098A3052/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, recupero]
+  tecnodb: []
+- chiave: dm-2024-127-eow-inerti
+  tipo: dm
+  estremi: D.M. 28 giugno 2024, n. 127
+  titolo: Regolamento recante disciplina della cessazione della qualifica di rifiuto dei rifiuti inerti da costruzione e demolizione, altri rifiuti inerti di origine minerale, ai sensi dell'articolo 184-ter, comma 2, del decreto legislativo 3 aprile 2006, n. 152/2006
+  breve: End of Waste inerti C&D
+  urn: urn:nir:ministero.ambiente.e.sicurezza.energetica:decreto:2024-06-28;127
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, end_of_waste, cantieri]
+  tecnodb: []
+- chiave: dm-2022-152-eow-inerti
+  tipo: dm
+  estremi: D.M. 27 settembre 2022, n. 152
+  titolo: Regolamento che disciplina la cessazione della qualifica di rifiuto dei rifiuti inerti da costruzione e demolizione e di altri rifiuti inerti di origine minerale, ai sensi dell'articolo 184-ter, comma 2, del decreto legislativo 3 aprile 2006, n. 152
+  breve: End of Waste inerti C&D (superato)
+  urn: urn:nir:ministero.della.transizione.ecologica:decreto:2022-09-27;152
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dm-2024-127-eow-inerti (D.M. 28 giugno 2024, n. 127)
+  etichette: [rifiuti, end_of_waste]
+  tecnodb: []
+- chiave: dlgs-2014-49
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 14 marzo 2014, n. 49
+  titolo: Attuazione della direttiva 2012/19/UE sui rifiuti di apparecchiature elettriche ed elettroniche (RAEE)
+  breve: RAEE
+  urn: urn:nir:stato:decreto.legislativo:2014-03-14;49
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, raee]
+  tecnodb: [Energia/efficienza/leggi/V2013-RAEE2011.pdf]
+- chiave: dlgs-2026-2
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 7 gennaio 2026, n. 2
+  titolo: Attuazione della direttiva (UE) 2024/884 del Parlamento europeo e del Consiglio, del 13 marzo 2024, che modifica la direttiva 2012/19/UE sui rifiuti di apparecchiature elettriche ed elettroniche - RAEE
+  breve: Modifiche alla disciplina RAEE
+  urn: urn:nir:stato:decreto.legislativo:2026-01-07;2
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, raee]
+  tecnodb: []
+- chiave: dlgs-2026-29
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 10 febbraio 2026, n. 29
+  titolo: Disposizioni per l'adeguamento della normativa nazionale al regolamento (UE) 2023/1542 del Parlamento europeo e del Consiglio, del 12 luglio 2023, relativo alle batterie e ai rifiuti di batterie, che modifica la direttiva 2008/98/CE e il regolamento (UE) 2019/1020 e abroga la direttiva 2006/66/CE
+  breve: Batterie e rifiuti di batterie
+  urn: urn:nir:stato:decreto.legislativo:2026-02-10;29
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, batterie]
+  tecnodb: []
+- chiave: dlgs-2021-196
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 8 novembre 2021, n. 196
+  titolo: Attuazione della direttiva (UE) 2019/904, del Parlamento europeo e del Consiglio del 5 giugno 2019 sulla riduzione dell'incidenza di determinati prodotti di plastica sull'ambiente
+  breve: Plastica monouso (SUP)
+  urn: urn:nir:stato:decreto.legislativo:2021-11-08;196
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, plastica_monouso]
+  tecnodb: [Ambiente/inquinamento/rifiuti/2019_10_10_rpa_bffp_sup_guide guida direttiva monouso.pdf]
+- chiave: dlgs-1999-209
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 22 maggio 1999, n. 209
+  titolo: Attuazione della direttiva 96/59/CE relativa allo smaltimento dei policlorodifenili e dei policlorotrifenili
+  breve: PCB/PCT (trasformatori)
+  urn: urn:nir:stato:decreto.legislativo:1999-05-22;209
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, pcb, trasformatori]
+  tecnodb: [Ambiente/inquinamento/PCB/leggi/DLgs 22 05 99 n 209 smaltim PCB e PCT.pdf]
+- chiave: dlgs-1999-152
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 11 maggio 1999, n. 152
+  titolo: Disposizioni sulla tutela delle acque dall'inquinamento e recepimento della direttiva 91/271/CEE concernente il trattamento delle acque reflue urbane e della direttiva 91/676/CEE relativa alla protezione delle acque dall'inquinamento provocato dai nitrati provenienti da fonti agricole
+  breve: Tutela delle acque (previgente)
+  urn: urn:nir:stato:decreto.legislativo:1999-05-11;152
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2006-152 (parte III)
+  etichette: [acque, scarichi]
+  tecnodb: [Ambiente/inquinamento/leggi/DLGS 11 05 99 n 152 e smi trattam acque reflue.doc, Ambiente/inquinamento/leggi/DLGS 152 1999 coord.doc, Ambiente/inquinamento/leggi/DLGS 152 99 coord allegati.pdf, Ambiente/acque/leggi/dl 11 05 99 n 152-tutela acque aggiornato.doc]
+- chiave: dlgs-2000-258
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 18 agosto 2000, n. 258
+  titolo: Disposizioni correttive e integrative del decreto legislativo 11 maggio 1999, n. 152, in materia di tutela delle acque dall'inquinamento, a norma dell'articolo 1, comma 4, della legge 24 aprile 1998, n. 128
+  breve: Correttivo D.Lgs. 152/1999 (previgente)
+  urn: urn:nir:stato:decreto.legislativo:2000-08-18;258
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2006-152 (parte III)
+  etichette: [acque, scarichi]
+  tecnodb: [Ambiente/acque/leggi/dl 18 08 00 n 258 - allegati.pdf, Ambiente/acque/leggi/dl 18 08 00 n258 tutela acque.doc]
+- chiave: dlgs-2023-18
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 23 febbraio 2023, n. 18
+  titolo: Attuazione della direttiva (UE) 2020/2184 del Parlamento europeo e del Consiglio, del 16 dicembre 2020, concernente la qualità delle acque destinate al consumo umano
+  breve: Acque potabili (piani di sicurezza dell'acqua, GIRAS, legionella)
+  urn: urn:nir:stato:decreto.legislativo:2023-02-23;18
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [acque, acqua_potabile, legionella]
+  tecnodb: []
+- chiave: dlgs-2001-31
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 2 febbraio 2001, n. 31
+  titolo: Attuazione della direttiva 98/83/CE relativa alla qualità delle acque destinate al consumo umano
+  breve: Acque potabili (previgente)
+  urn: urn:nir:stato:decreto.legislativo:2001-02-02;31
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2023-18 (D.Lgs. 23 febbraio 2023, n. 18)
+  etichette: [acque, acqua_potabile]
+  tecnodb: [Ambiente/acque/leggi/Dlgs31_2001.pdf, Ambiente/acque/potabili/gestione dlgs 31 01.pdf, Ambiente/acque/potabili/sintesi dlgs 31 01 98-83-CE-mod.pdf, Ambiente/acque/leggi/DLGS 02 02 01 n 31 allegati.pdf]
+- chiave: dlgs-2002-27
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 2 febbraio 2002, n. 27
+  titolo: Modifiche ed integrazioni al decreto legislativo 2 febbraio 2001, n. 31, recante attuazione della direttiva 98/83/CE relativa alla qualità delle acque destinate al consumo umano
+  breve: Correttivo D.Lgs. 31/2001 (previgente)
+  urn: urn:nir:stato:decreto.legislativo:2002-02-02;27
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2023-18 (D.Lgs. 23 febbraio 2023, n. 18)
+  etichette: [acque, acqua_potabile]
+  tecnodb: [Ambiente/acque/leggi/DLGS 02 02 02 n 27 modifiche al dlgs 31 del 2001.doc]
+- chiave: dm-2003-185
+  tipo: dm
+  estremi: D.M. 12 giugno 2003, n. 185
+  titolo: Regolamento recante norme tecniche per il riutilizzo delle acque reflue in attuazione dell'articolo 26, comma 2, del decreto legislativo 11 maggio 1999, n. 152
+  breve: Riutilizzo acque reflue
+  urn: urn:nir:ministero.ambiente.e.tutela.del.territorio.e.del.mare:decreto:2003-06-12;185
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [acque, riuso_acque]
+  tecnodb: [Energia/efficienza/acqua/leggi/DM 12 06 03 n 185 riuso acque reflue.pdf, Impianti idrici/scarichi/leggi/DM 12 06 03 n 185 riuso acque reflue.pdf]
+- chiave: dm-2012-25
+  tipo: dm
+  estremi: D.M. 7 febbraio 2012, n. 25
+  titolo: Disposizioni tecniche concernenti apparecchiature finalizzate al trattamento dell'acqua destinata al consumo umano
+  breve: Apparecchiature di trattamento acqua potabile
+  urn: urn:nir:ministero.della.salute:decreto:2012-02-07;25
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [acque, acqua_potabile, trattamento_acqua]
+  tecnodb: [Impianti idrici/idrico/leggi/DM 07 02 12 n 25 appar acque consumo umano.pdf]
+- chiave: dm-1990-443
+  tipo: dm
+  estremi: D.M. 21 dicembre 1990, n. 443
+  titolo: Regolamento recante disposizioni tecniche concernenti apparecchiature per il trattamento domestico di acque potabili
+  breve: Apparecchi trattamento acqua (previgente)
+  urn: urn:nir:ministero.della.sanita:decreto:1990-12-21;443
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dm-2012-25 (D.M. 7 febbraio 2012, n. 25)
+  etichette: [acque, trattamento_acqua]
+  tecnodb: [Ambiente/acque/leggi/dm 21 12 90 n 443 apparecchi acqua.doc, Impianti idrici/idrico/leggi/21 12 90 DM 443 appar trattam acque.pdf]
+- chiave: dm-1973-03-21
+  tipo: dm
+  estremi: D.M. 21 marzo 1973
+  titolo: Disciplina igienica degli imballaggi, recipienti, utensili destinati a venire in contatto con le sostanze alimentari
+  breve: Materiali a contatto con alimenti/acqua
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [materiali_contatto, acqua_potabile]
+  tecnodb: [Ambiente/acque/leggi/Dm 21 03 73 allegati.pdf, Ambiente/acque/leggi/Dm 21 03 73 contatto alimenti testo coord.doc, Ambiente/acque/leggi/DM 21 03 73 vigente.pdf]
+- chiave: rd-1904-523
+  tipo: legge
+  estremi: R.D. 25 luglio 1904, n. 523
+  titolo: Che approva e contiene il testo unico delle disposizioni di legge intorno alle opere idrauliche delle diverse categorie
+  breve: Polizia idraulica, fasce di rispetto corsi d'acqua
+  urn: urn:nir:stato:regio.decreto:1904-07-25;523
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [acque, polizia_idraulica]
+  tecnodb: [Ambiente/acque/idraulica/200X/rd 523 1904 tu opere idrauliche full.doc, Ambiente/acque/idraulica/200X/rd 523 1904 tu opere idrauliche selez.doc, Ambiente/acque/idraulica/leggi/RD 523_1904 TU opere idrauliche.pdf]
+- chiave: rd-1933-1775
+  tipo: legge
+  estremi: R.D. 11 dicembre 1933, n. 1775
+  titolo: Approvazione del testo unico delle disposizioni di legge sulle acque e sugli impianti elettrici
+  breve: Derivazioni e concessioni di acque pubbliche (pozzi)
+  urn: urn:nir:stato:regio.decreto:1933-12-11;1775
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [acque, concessioni]
+  tecnodb: [Impianti idrici/scarichi/leggi/RD 11 12 33 n 1775 tu acque.pdf]
+- chiave: dlgs-2010-155
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 13 agosto 2010, n. 155
+  titolo: Attuazione della direttiva 2008/50/CE relativa alla qualità dell'aria ambiente e per un'aria più pulita in Europa
+  breve: Qualità dell'aria ambiente
+  urn: urn:nir:stato:decreto.legislativo:2010-08-13;155
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [aria, qualita_aria]
+  tecnodb: []
+- chiave: dlgs-1999-351
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 4 agosto 1999, n. 351
+  titolo: Attuazione della direttiva 96/62/CE in materia di valutazione e di gestione della qualità dell'aria ambiente
+  breve: Qualità dell'aria (previgente)
+  urn: urn:nir:stato:decreto.legislativo:1999-08-04;351
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2010-155 (D.Lgs. 13 agosto 2010, n. 155)
+  etichette: [aria, qualita_aria]
+  tecnodb: [Ambiente/inquinamento/atmosferico/leggi/DLGS 04 08 99 n 351 qualità aria.pdf]
+- chiave: dm-2002-60
+  tipo: dm
+  estremi: D.M. 2 aprile 2002, n. 60
+  titolo: Recepimento della direttiva 1999/30/CE del Consiglio del 22 aprile 1999 concernente i valori limite di qualità dell'aria ambiente per il biossido di zolfo, il biossido di azoto, gli ossidi di azoto, le particelle e il piombo e della direttiva 2000/69/CE relativa ai valori limite di qualità dell'aria ambiente per il benzene ed il monossido di carbonio
+  breve: Valori limite qualità aria (previgente)
+  urn: urn:nir:ministero.ambiente.e.tutela.del.territorio.e.del.mare:decreto:2002-04-02;60
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2010-155 (D.Lgs. 13 agosto 2010, n. 155)
+  etichette: [aria, qualita_aria]
+  tecnodb: [Ambiente/inquinamento/atmosferico/leggi/DM 02 04 02 n 60 val lim qualità aria.pdf]
+- chiave: l-1966-615
+  tipo: legge
+  estremi: L. 13 luglio 1966, n. 615
+  titolo: Provvedimenti contro l'inquinamento atmosferico
+  breve: Legge antismog (previgente)
+  urn: urn:nir:stato:legge:1966-07-13;615
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2006-152 (parte V)
+  etichette: [aria, emissioni, impianti_termici]
+  tecnodb: ['Ambiente/inquinamento/atmosferico/L. 13 luglio 1966, n. 615 inquinam atm.doc']
+- chiave: dpr-1970-1391
+  tipo: dpr
+  estremi: D.P.R. 22 dicembre 1970, n. 1391
+  titolo: Regolamento per l'esecuzione della legge 13 luglio 1966, n. 615, recante provvedimenti contro l'inquinamento atmosferico, limitatamente al settore degli impianti termici
+  breve: Impianti termici e inquinamento (previgente)
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:1970-12-22;1391
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2006-152 (parte V, titolo II)
+  etichette: [aria, impianti_termici]
+  tecnodb: ['Ambiente/inquinamento/atmosferico/D.P.R. 22 dicembre 1970, n. 1391 inquinam imp term.doc', Ambiente/inquinamento/atmosferico/dpr22-12-70-n1391.pdf]
+- chiave: dpcm-2002-03-08
+  tipo: dpcm
+  estremi: D.P.C.M. 8 marzo 2002
+  titolo: Disciplina delle caratteristiche merceologiche dei combustibili aventi rilevanza ai fini dell'inquinamento atmosferico
+  breve: Combustibili ammessi (previgente)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dlgs-2006-152 (parte V, titolo III e allegato X)
+  etichette: [aria, combustibili]
+  tecnodb: [Ambiente/inquinamento/atmosferico/leggi/DPCM 08 03 02 caratt combust e imp.pdf, Impianti termici/generatori/leggi/dpcm 08-03-02 requisiti combustibili.pdf]
+- chiave: dlgs-2017-183
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 15 novembre 2017, n. 183
+  titolo: Attuazione della direttiva (UE) 2015/2193 del Parlamento europeo e del Consiglio, del 25 novembre 2015, relativa alla limitazione delle emissioni nell'atmosfera di taluni inquinanti originati da impianti di combustione medi, nonchè per il riordino del quadro normativo degli stabilimenti che producono emissioni nell'atmosfera, ai sensi dell'articolo 17 della legge 12 agosto 2016, n. 170
+  breve: Medi impianti di combustione (MCP), modifiche alla parte V TUA
+  urn: urn:nir:stato:decreto.legislativo:2017-11-15;183
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [emissioni, impianti_combustione, centrali_termiche]
+  tecnodb: []
+- chiave: dlgs-2014-46
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 4 marzo 2014, n. 46
+  titolo: Attuazione della direttiva 2010/75/UE relativa alle emissioni industriali (prevenzione e riduzione integrate dell'inquinamento)
+  breve: 'IED: AIA e prevenzione integrata dell''inquinamento'
+  urn: urn:nir:stato:decreto.legislativo:2014-03-04;46
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [emissioni, aia]
+  tecnodb: []
+- chiave: dlgs-2015-105
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 26 giugno 2015, n. 105
+  titolo: Attuazione della direttiva 2012/18/UE relativa al controllo del pericolo di incidenti rilevanti connessi con sostanze pericolose
+  breve: Seveso III
+  urn: urn:nir:stato:decreto.legislativo:2015-06-26;105
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rischio_industriale, sostanze_pericolose]
+  tecnodb: []
+- chiave: dlgs-2020-47
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 9 giugno 2020, n. 47
+  titolo: Attuazione delle direttive (UE) 2018/410, (UE) 2023/958 e (UE) 2023/959, del Parlamento europeo e del Consiglio, del 10 maggio 2023, che modificano la direttiva 2003/87/CE che istituisce un sistema per lo scambio di quote di emissioni dei gas a effetto serra nell'Unione, nonché adeguamento della normativa nazionale alle disposizioni del regolamento (UE) 2017/2392 relativo alle attività di trasporto aereo e alla decisione (UE) 2015/1814 relativa all'istituzione e al funzionamento di una riserva stabilizzatrice del mercato nel sistema dell'Unione per lo scambio di quote di emissione dei gas a effetto serra
+  breve: Emission trading (ETS)
+  urn: urn:nir:stato:decreto.legislativo:2020-06-09;47
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [clima, ets]
+  tecnodb: []
+- chiave: dlgs-2013-30
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 13 marzo 2013, n. 30
+  titolo: Attuazione della direttiva 2009/29/CE che modifica la direttiva 2003/87/CE al fine di perfezionare ed estendere il sistema comunitario per lo scambio di quote di emissione di gas a effetto serra
+  breve: ETS 2013-2020 (previgente)
+  urn: urn:nir:stato:decreto.legislativo:2013-03-13;30
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2020-47 (D.Lgs. 9 giugno 2020, n. 47)
+  etichette: [clima, ets]
+  tecnodb: [Ambiente/inquinamento/gas serra/leggi/Dlgs 13 marzo 2013_n.30 aggiornam sist ETS.pdf, Ambiente/inquinamento/gas serra/leggi/DLGS+ETS_N.30_REC.DIR.29-2009.pdf]
+- chiave: dlgs-2006-216
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 4 aprile 2006, n. 216
+  titolo: Attuazione delle direttive 2003/87 e 2004/101/CE in materia di scambio di quote di emissioni dei gas a effetto serra nella Comunità, con riferimento ai meccanismi di progetto del Protocollo di Kyoto
+  breve: ETS 2005-2012 (previgente)
+  urn: urn:nir:stato:decreto.legislativo:2006-04-04;216
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2013-30, poi dlgs-2020-47
+  etichette: [clima, ets]
+  tecnodb: [Energia/efficienza/certificazioni/kyoto/leggi/Dlgs_216-06.pdf]
+- chiave: l-1993-549
+  tipo: legge
+  estremi: L. 28 dicembre 1993, n. 549
+  titolo: Misure a tutela dell'ozono stratosferico e dell'ambiente
+  breve: Sostanze lesive dell'ozono (halon, HCFC)
+  urn: urn:nir:stato:legge:1993-12-28;549
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [ozono, gas_refrigeranti]
+  tecnodb: [Ambiente/inquinamento/gas serra/leggi/L 28 12 93 n 549 tutela ozono.pdf, Ambiente/inquinamento/gas serra/leggi/L 16 06 97 n 179 tutela ozono modif 549.pdf]
+- chiave: dpr-2018-146
+  tipo: dpr
+  estremi: D.P.R. 16 novembre 2018, n. 146
+  titolo: Regolamento di esecuzione del regolamento (UE) n. 517/2014 sui gas fluorurati a effetto serra e che abroga il regolamento (CE) n. 842/2006
+  breve: 'F-gas: certificazione persone/imprese, Banca dati F-gas'
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2018-11-16;146
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [f_gas, gas_refrigeranti]
+  tecnodb: []
+- chiave: dpr-2012-43
+  tipo: dpr
+  estremi: D.P.R. 27 gennaio 2012, n. 43
+  titolo: Regolamento recante attuazione del regolamento (CE) n. 842/2006 su taluni gas fluorurati ad effetto serra
+  breve: F-gas (previgente)
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2012-01-27;43
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dpr-2018-146 (D.P.R. 16 novembre 2018, n. 146)
+  etichette: [f_gas]
+  tecnodb: [Impianti termici/gruppi frigo/refrigeranti/dpr_27_01_2012_43 gas fluor.pdf]
+- chiave: dpr-2006-147
+  tipo: dpr
+  estremi: D.P.R. 15 febbraio 2006, n. 147
+  titolo: Regolamento concernente modalità per il controllo ed il recupero delle fughe di sostanze lesive della fascia di ozono stratosferico da apparecchiature di refrigerazione e di condizionamento d'aria e pompe di calore, di cui al regolamento (CE) n. 2037/2000
+  breve: Controllo fughe HCFC (R22)
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2006-02-15;147
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [ozono, gas_refrigeranti]
+  tecnodb: [Ambiente/inquinamento/gas serra/leggi/DPR 15 02 06 n 147 recupero r22 cdz.pdf, Impianti termici/gas/verifiche/leggi/DPR 15 02 06 n 147 controllo fughe gas.doc]
+- chiave: l-1995-447
+  tipo: legge
+  estremi: L. 26 ottobre 1995, n. 447
+  titolo: Legge quadro sull'inquinamento acustico
+  breve: Inquinamento acustico
+  urn: urn:nir:stato:legge:1995-10-26;447
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [acustica]
+  tecnodb: []
+- chiave: dpcm-1997-11-14
+  tipo: dpcm
+  estremi: D.P.C.M. 14 novembre 1997
+  titolo: Determinazione dei valori limite delle sorgenti sonore
+  breve: Limiti di emissione/immissione acustica
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1997/12/01/097A9602/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [acustica]
+  tecnodb: []
+- chiave: dpcm-1997-12-05
+  tipo: dpcm
+  estremi: D.P.C.M. 5 dicembre 1997
+  titolo: Determinazione dei requisiti acustici passivi degli edifici
+  breve: Requisiti acustici passivi
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1997/12/22/97A10190/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [acustica, edifici]
+  tecnodb: []
+- chiave: dm-1998-03-16
+  tipo: dm
+  estremi: D.M. 16 marzo 1998
+  titolo: Tecniche di rilevamento e di misurazione dell'inquinamento acustico
+  breve: Misure fonometriche
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1998/04/01/098A2679/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [acustica]
+  tecnodb: []
+- chiave: dpcm-1997-09-18
+  tipo: dpcm
+  estremi: D.P.C.M. 18 settembre 1997
+  titolo: Determinazione dei requisiti delle sorgenti sonore nei luoghi di intrattenimento danzante
+  breve: Locali di intrattenimento danzante (previgente)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: D.P.C.M. 16 aprile 1999, n. 215
+  etichette: [acustica]
+  tecnodb: [Ambiente/acque/leggi/dpcm 18_09_97 req acus ballo.pdf, Edilizia/acustica/leggi/dpcm 18_09_97 req acus ballo.pdf]
+- chiave: dpcm-1998-03-31
+  tipo: dpcm
+  estremi: D.P.C.M. 31 marzo 1998
+  titolo: Criteri generali per l'esercizio dell'attività del tecnico competente in acustica
+  breve: Tecnico competente in acustica (previgente)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dlgs-2017-42 (D.Lgs. 17 febbraio 2017, n. 42)
+  etichette: [acustica]
+  tecnodb: [Ambiente/acque/leggi/DPCM 31 03 98 tecnico compet.pdf]
+- chiave: dlgs-2017-42
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 17 febbraio 2017, n. 42
+  titolo: Disposizioni in materia di armonizzazione della normativa nazionale in materia di inquinamento acustico, a norma dell'articolo 19, comma 2, lettere a), b), c), d), e), f) e h) della legge 30 ottobre 2014, n. 161
+  breve: Tecnico competente in acustica, modifiche L. 447/1995
+  urn: urn:nir:stato:decreto.legislativo:2017-02-17;42
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [acustica]
+  tecnodb: []
+- chiave: dlgs-2005-194
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 19 agosto 2005, n. 194
+  titolo: Attuazione della direttiva 2002/49/CE relativa alla determinazione e alla gestione del rumore ambientale
+  breve: Rumore ambientale (mappature, piani d'azione)
+  urn: urn:nir:stato:decreto.legislativo:2005-08-19;194
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [acustica]
+  tecnodb: []
+- chiave: l-2001-36
+  tipo: legge
+  estremi: L. 22 febbraio 2001, n. 36
+  titolo: Legge quadro sulla protezione dalle esposizioni a campi elettrici, magnetici ed elettromagnetici
+  breve: Elettrosmog
+  urn: urn:nir:stato:legge:2001-02-22;36
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [campi_elettromagnetici]
+  tecnodb: [Ambiente/inquinamento/elettrosmog/L 22 02 01 elettrosmog.doc, Ambiente/inquinamento/elettrosmog/L 22 02 01 n 36 inquin elmagn.pdf]
+- chiave: dpcm-2003-07-08-elf
+  tipo: dpcm
+  estremi: D.P.C.M. 8 luglio 2003 (50 Hz)
+  titolo: Limiti di esposizione, valori di attenzione e obiettivi di qualità per la protezione dai campi elettrici e magnetici alla frequenza di rete (50 Hz) generati dagli elettrodotti
+  breve: Campi a 50 Hz (cabine, elettrodotti)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2003/08/29/03A09749/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [campi_elettromagnetici, cabine_elettriche]
+  tecnodb: [Ambiente/inquinamento/elettrosmog/dpcm 08_07_03 lim esposiz elmagn.pdf, Ambiente/inquinamento/elettrosmog/DPCM 08 07 03 limiti elettrosmog.doc]
+- chiave: dpcm-2003-07-08-rf
+  tipo: dpcm
+  estremi: D.P.C.M. 8 luglio 2003 (100 kHz - 300 GHz)
+  titolo: Limiti di esposizione, valori di attenzione e obiettivi di qualità per la protezione dalle esposizioni a campi elettrici, magnetici ed elettromagnetici generati a frequenze comprese tra 100 kHz e 300 GHz
+  breve: Radiofrequenze (antenne)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2003/08/28/03A09711/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [campi_elettromagnetici]
+  tecnodb: []
+- chiave: dlgs-2007-257
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 19 novembre 2007, n. 257
+  titolo: Attuazione della direttiva 2004/40/CE sulle prescrizioni minime di sicurezza e di salute relative all'esposizione dei lavoratori ai rischi derivanti dagli agenti fisici (campi elettromagnetici)
+  breve: CEM lavoratori (previgente)
+  urn: urn:nir:stato:decreto.legislativo:2007-11-19;257
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: D.Lgs. 9 aprile 2008, n. 81, titolo VIII capo IV (come modificato dal D.Lgs. 1 agosto 2016, n. 159)
+  etichette: [campi_elettromagnetici, sicurezza_lavoro]
+  tecnodb: [Ambiente/inquinamento/elettrosmog/campi elmagn dlgs 257 07.pdf, Ambiente/inquinamento/leggi/DLGS 19 11 07 n 257 ce campi elmagn.doc, Sicurezza/amianto/leggi/L 27 03 92 n 257 cessaz amianto.pdf]
+- chiave: dlgs-2020-101
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 31 luglio 2020, n. 101
+  titolo: Attuazione della direttiva 2013/59/Euratom, che stabilisce norme fondamentali di sicurezza relative alla protezione contro i pericoli derivanti dall'esposizione alle radiazioni ionizzanti, e che abroga le direttive 89/618/Euratom, 90/641/Euratom, 96/29/Euratom, 97/43/Euratom e 2003/122/Euratom e riordino della normativa di settore in attuazione dell'articolo 20, comma 1, lettera a), della legge 4 ottobre 2019, n. 117
+  breve: Radiazioni ionizzanti e radon
+  urn: urn:nir:stato:decreto.legislativo:2020-07-31;101
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [radiazioni, radon, sanita]
+  tecnodb: []
+- chiave: dlgs-1995-230
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 17 marzo 1995, n. 230
+  titolo: Attuazione delle direttive 89/618/Euratom, 90/641/Euratom, 96/29/Euratom, 2006/117/Euratom in materia di radiazioni ionizzanti, 2009/71/Euratom in materia di sicurezza nucleare degli impianti nucleari e 2011/70/Euratom in materia di gestione sicura del combustibile esaurito e dei rifiuti radioattivi derivanti da attività civili
+  breve: Radiazioni ionizzanti (previgente)
+  urn: urn:nir:stato:decreto.legislativo:1995-03-17;230
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2020-101 (D.Lgs. 31 luglio 2020, n. 101)
+  etichette: [radiazioni]
+  tecnodb: [Ambiente/inquinamento/leggi/DLgs_230 1995_modificato radiaz.pdf]
+- chiave: l-1992-257
+  tipo: legge
+  estremi: L. 27 marzo 1992, n. 257
+  titolo: Norme relative alla cessazione dell'impiego dell'amianto
+  breve: Amianto
+  urn: urn:nir:stato:legge:1992-03-27;257
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [amianto]
+  tecnodb: []
+- chiave: dm-1994-09-06
+  tipo: dm
+  estremi: D.M. 6 settembre 1994
+  titolo: Normative e metodologie tecniche di applicazione della L. 257/1992 (valutazione del rischio, controllo, manutenzione e bonifica dei materiali contenenti amianto nelle strutture edilizie)
+  breve: Amianto negli edifici (censimento, custodia, bonifica)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1994/09/20/094A5917/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [amianto, edifici, bonifiche]
+  tecnodb: []
+- chiave: reg-ce-2006-1907
+  tipo: regolamento_ue
+  estremi: Reg. (CE) n. 1907/2006
+  titolo: Registrazione, valutazione, autorizzazione e restrizione delle sostanze chimiche (REACH)
+  breve: REACH
+  urn: null
+  celex: 32006R1907
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [sostanze_chimiche]
+  tecnodb: []
+- chiave: reg-ce-2008-1272
+  tipo: regolamento_ue
+  estremi: Reg. (CE) n. 1272/2008
+  titolo: Classificazione, etichettatura e imballaggio delle sostanze e delle miscele (CLP)
+  breve: CLP
+  urn: null
+  celex: 32008R1272
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [sostanze_chimiche, rifiuti_pericolosi]
+  tecnodb: []
+- chiave: reg-ue-2019-1021
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2019/1021
+  titolo: Inquinanti organici persistenti (POP)
+  breve: POP
+  urn: null
+  celex: 32019R1021
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [sostanze_chimiche, rifiuti]
+  tecnodb: []
+- chiave: dlgs-2023-36-art57
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 31 marzo 2023, n. 36 (art. 57)
+  titolo: Codice dei contratti pubblici in attuazione dell'articolo 1 della legge 21 giugno 2022, n. 78, recante delega al Governo in materia di contratti pubblici
+  breve: Obbligo di applicazione dei CAM negli appalti
+  urn: urn:nir:stato:decreto.legislativo:2023-03-31;36
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [cam, gpp, appalti]
+  tecnodb: []
+- chiave: dm-2025-11-24-cam-edilizia
+  tipo: dm
+  estremi: D.M. 24 novembre 2025
+  titolo: Adozione dei criteri ambientali minimi per l'affidamento di servizi di progettazione e affidamento di lavori per interventi edilizi
+  breve: CAM Edilizia 2025 (in vigore dal 2 febbraio 2026)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/12/03/25A06516/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [cam, edilizia, gpp]
+  tecnodb: []
+- chiave: dm-2022-256-cam-edilizia
+  tipo: dm
+  estremi: D.M. 23 giugno 2022, n. 256
+  titolo: Criteri ambientali minimi per l'affidamento di progettazione e lavori per interventi edilizi
+  breve: CAM Edilizia 2022 (sostituiti)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2025-11-24-cam-edilizia (D.M. 24 novembre 2025)
+  etichette: [cam, edilizia]
+  tecnodb: []
+- chiave: dm-2017-10-11-cam-edilizia
+  tipo: dm
+  estremi: D.M. 11 ottobre 2017
+  titolo: Criteri ambientali minimi per l'affidamento di servizi di progettazione e lavori per la nuova costruzione, ristrutturazione e manutenzione di edifici pubblici
+  breve: CAM Edilizia 2017 (sostituiti)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2022-256-cam-edilizia, poi dm-2025-11-24-cam-edilizia
+  etichette: [cam, edilizia]
+  tecnodb: [Ambiente/acquisti verdi/leggi/DM 11 10 17 nuovi CAM edilizia e servizi prog.doc, Ambiente/acquisti verdi/leggi/DM 11 10 17 nuovi CAM edilizia e servizi prog.pdf]
+- chiave: dm-2017-01-11-cam
+  tipo: dm
+  estremi: D.M. 11 gennaio 2017
+  titolo: Adozione dei criteri ambientali minimi per arredi per interni, edilizia e prodotti tessili
+  breve: CAM arredi/edilizia/tessili 2017 (superati)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: 'CAM successivi (edilizia: dm-2025-11-24-cam-edilizia)'
+  etichette: [cam]
+  tecnodb: [Ambiente/acquisti verdi/leggi/DM 11 01 17 A1 CAM arredi.pdf, Ambiente/acquisti verdi/leggi/DM 11 01 17 A2 CAM edilizia agg DL 50.pdf, Ambiente/acquisti verdi/leggi/DM 11 01 17 A3 CAM tessili.pdf, Ambiente/acquisti verdi/leggi/DM 11 01 17 nuovi CAM.pdf]
+- chiave: dm-2008-04-11-pan-gpp
+  tipo: di
+  estremi: D.I. 11 aprile 2008
+  titolo: Piano d'azione per la sostenibilità ambientale dei consumi nel settore della pubblica amministrazione (PAN GPP)
+  breve: PAN GPP 2008 (superato)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: PAN GPP aggiornato (D.I. 10 aprile 2013, poi D.I. 3 agosto 2023)
+  etichette: [gpp]
+  tecnodb: [Ambiente/acquisti verdi/leggi/DM 11 04 08 n 135 piano sostenib consumi PA.pdf, Ambiente/acquisti verdi/leggi/DM 11 04 08 PAN gpp.tif, Ambiente/acquisti verdi/leggi/PAN GPP definitivo 21_12_2007.pdf]
+- chiave: dm-2013-04-10-pan-gpp
+  tipo: di
+  estremi: D.I. 10 aprile 2013
+  titolo: Revisione del Piano d'azione per la sostenibilità ambientale dei consumi nel settore della pubblica amministrazione
+  breve: PAN GPP 2013 (superato)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: PAN GPP 2023 (D.I. 3 agosto 2023)
+  etichette: [gpp]
+  tecnodb: [Ambiente/acquisti verdi/leggi/DM 10 04 13 PAN GPP revisione.pdf]
+- chiave: dm-2023-08-03-pan-gpp
+  tipo: di
+  estremi: D.I. 3 agosto 2023
+  titolo: Piano d'azione nazionale per la sostenibilità ambientale dei consumi nel settore della pubblica amministrazione (PAN GPP)
+  breve: PAN GPP vigente
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/08/19/23A04670/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [gpp]
+  tecnodb: []
+- chiave: dm-2017-09-27-cam-ip
+  tipo: dm
+  estremi: D.M. 27 settembre 2017
+  titolo: Criteri ambientali minimi per l'acquisizione di sorgenti luminose per illuminazione pubblica, di apparecchi di illuminazione e per la progettazione di impianti di illuminazione pubblica
+  breve: CAM illuminazione pubblica
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2017/10/18/17A06845/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [cam, illuminazione]
+  tecnodb: []
+- chiave: dm-2012-03-07-cam-energia
+  tipo: dm
+  estremi: D.M. 7 marzo 2012
+  titolo: Criteri ambientali minimi per l'affidamento di servizi energetici per gli edifici (illuminazione, climatizzazione)
+  breve: CAM servizi energetici
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2012/03/28/12A03470/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: [cam, servizi_energetici]
+  tecnodb: [Ambiente/acquisti verdi/leggi/DM 07 03 12 crit amb min serv en.pdf]
+- chiave: lg-legionella-2015
+  tipo: linee_guida
+  estremi: Accordo Conferenza Stato-Regioni 7 maggio 2015 (Rep. atti n. 79/CSR)
+  titolo: Linee guida per la prevenzione e il controllo della legionellosi
+  breve: Linee guida nazionali legionellosi
+  urn: null
+  celex: null
+  url: http://www.salute.gov.it/imgs/C_17_pubblicazioni_2362_allegato.pdf
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: [legionella, impianti_idrici, sanita]
+  tecnodb: [Ambiente/legionella/leggi/linee_guida_legionella.pdf]
+- chiave: dir-2008-98
+  tipo: direttiva_ue
+  estremi: Direttiva 2008/98/CE
+  titolo: Direttiva quadro sui rifiuti
+  breve: Rifiuti (quadro UE)
+  urn: null
+  celex: 32008L0098
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti]
+  tecnodb: []
+- chiave: dir-2000-60
+  tipo: direttiva_ue
+  estremi: Direttiva 2000/60/CE
+  titolo: Quadro per l'azione comunitaria in materia di acque
+  breve: Direttiva quadro acque
+  urn: null
+  celex: 32000L0060
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [acque]
+  tecnodb: []
+- chiave: dir-2024-3019
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2024/3019
+  titolo: Trattamento delle acque reflue urbane (rifusione)
+  breve: Acque reflue urbane
+  urn: null
+  celex: 32024L3019
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [acque, scarichi]
+  tecnodb: []
+- chiave: dir-2020-2184
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2020/2184
+  titolo: Qualità delle acque destinate al consumo umano (rifusione)
+  breve: Acque potabili UE
+  urn: null
+  celex: 32020L2184
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [acqua_potabile]
+  tecnodb: []
+- chiave: reg-ue-2020-741
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2020/741
+  titolo: Prescrizioni minime per il riutilizzo dell'acqua
+  breve: Riutilizzo acque reflue (irriguo)
+  urn: null
+  celex: 32020R0741
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [riuso_acque]
+  tecnodb: []
+- chiave: dec-2014-955
+  tipo: decisione_ue
+  estremi: Decisione 2014/955/UE
+  titolo: Elenco europeo dei rifiuti (codici EER)
+  breve: Codici EER
+  urn: null
+  celex: 32014D0955
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, classificazione]
+  tecnodb: []
+- chiave: reg-ue-2014-1357
+  tipo: regolamento_ue
+  estremi: Reg. (UE) n. 1357/2014
+  titolo: Caratteristiche di pericolo dei rifiuti (HP)
+  breve: Classificazione rifiuti pericolosi
+  urn: null
+  celex: 32014R1357
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [rifiuti, classificazione]
+  tecnodb: []
+- chiave: reg-ue-2023-1542
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2023/1542
+  titolo: Batterie e rifiuti di batterie
+  breve: Batterie
+  urn: null
+  celex: 32023R1542
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [batterie, rifiuti]
+  tecnodb: []
+- chiave: dir-2012-19
+  tipo: direttiva_ue
+  estremi: Direttiva 2012/19/UE
+  titolo: Rifiuti di apparecchiature elettriche ed elettroniche (RAEE)
+  breve: RAEE UE
+  urn: null
+  celex: 32012L0019
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [raee]
+  tecnodb: []
+- chiave: dir-2019-904
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2019/904
+  titolo: Riduzione dell'incidenza di determinati prodotti di plastica sull'ambiente
+  breve: SUP UE
+  urn: null
+  celex: 32019L0904
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [plastica_monouso]
+  tecnodb: []
+- chiave: dir-2010-75
+  tipo: direttiva_ue
+  estremi: Direttiva 2010/75/UE
+  titolo: Emissioni industriali (prevenzione e riduzione integrate dell'inquinamento)
+  breve: IED
+  urn: null
+  celex: 32010L0075
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [emissioni, aia]
+  tecnodb: []
+- chiave: dir-2024-1785
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2024/1785
+  titolo: Modifica della direttiva 2010/75/UE sulle emissioni industriali e della direttiva 1999/31/CE sulle discariche
+  breve: Revisione IED
+  urn: null
+  celex: 32024L1785
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [emissioni, aia, discariche]
+  tecnodb: []
+- chiave: dir-2015-2193
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2015/2193
+  titolo: Limitazione delle emissioni di inquinanti originati da impianti di combustione medi
+  breve: MCP
+  urn: null
+  celex: 32015L2193
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [emissioni, impianti_combustione]
+  tecnodb: []
+- chiave: dir-2024-2881
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2024/2881
+  titolo: Qualità dell'aria ambiente e aria più pulita in Europa (rifusione)
+  breve: Qualità aria UE
+  urn: null
+  celex: 32024L2881
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [qualita_aria]
+  tecnodb: []
+- chiave: dir-2003-87
+  tipo: direttiva_ue
+  estremi: Direttiva 2003/87/CE
+  titolo: Sistema per lo scambio di quote di emissioni dei gas a effetto serra (EU ETS)
+  breve: ETS UE
+  urn: null
+  celex: 32003L0087
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [clima, ets]
+  tecnodb: [Energia/efficienza/certificazioni/kyoto/leggi/dir 87_2003_CE quote kyoto.pdf]
+- chiave: reg-ue-2024-573
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2024/573
+  titolo: Gas fluorurati a effetto serra
+  breve: F-gas
+  urn: null
+  celex: 32024R0573
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [f_gas, gas_refrigeranti]
+  tecnodb: []
+- chiave: reg-ue-2014-517
+  tipo: regolamento_ue
+  estremi: Reg. (UE) n. 517/2014
+  titolo: Gas fluorurati a effetto serra
+  breve: F-gas (previgente)
+  urn: null
+  celex: 32014R0517
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: reg-ue-2024-573 (Reg. (UE) 2024/573)
+  etichette: [f_gas]
+  tecnodb: []
+- chiave: reg-ce-2006-842
+  tipo: regolamento_ue
+  estremi: Reg. (CE) n. 842/2006
+  titolo: Taluni gas fluorurati ad effetto serra
+  breve: F-gas (previgente)
+  urn: null
+  celex: 32006R0842
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: reg-ue-2014-517, poi reg-ue-2024-573
+  etichette: [f_gas]
+  tecnodb: [Ambiente/inquinamento/gas serra/leggi/Reg CE 842 06 sostanze effetto serra.pdf]
+- chiave: reg-ue-2024-590
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2024/590
+  titolo: Sostanze che riducono lo strato di ozono
+  breve: Ozono
+  urn: null
+  celex: 32024R0590
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [ozono]
+  tecnodb: []
+- chiave: reg-ce-2009-1005
+  tipo: regolamento_ue
+  estremi: Reg. (CE) n. 1005/2009
+  titolo: Sostanze che riducono lo strato di ozono
+  breve: Ozono (previgente)
+  urn: null
+  celex: 32009R1005
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: reg-ue-2024-590 (Reg. (UE) 2024/590)
+  etichette: [ozono]
+  tecnodb: []
+- chiave: reg-ce-2000-2037
+  tipo: regolamento_ue
+  estremi: Reg. (CE) n. 2037/2000
+  titolo: Sostanze che riducono lo strato di ozono
+  breve: Ozono (previgente)
+  urn: null
+  celex: 32000R2037
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: reg-ce-2009-1005, poi reg-ue-2024-590
+  etichette: [ozono]
+  tecnodb: [Ambiente/inquinamento/gas serra/leggi/Reg CE 2037 00 ozono.pdf]
+- chiave: dir-2002-49
+  tipo: direttiva_ue
+  estremi: Direttiva 2002/49/CE
+  titolo: Determinazione e gestione del rumore ambientale
+  breve: Rumore ambientale UE
+  urn: null
+  celex: 32002L0049
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [acustica]
+  tecnodb: []
+- chiave: reg-ce-2009-1221
+  tipo: regolamento_ue
+  estremi: Reg. (CE) n. 1221/2009
+  titolo: Adesione volontaria a un sistema comunitario di ecogestione e audit (EMAS)
+  breve: EMAS
+  urn: null
+  celex: 32009R1221
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [sistemi_gestione]
+  tecnodb: []
+- chiave: dir-2024-1203
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2024/1203
+  titolo: Tutela penale dell'ambiente
+  breve: Reati ambientali UE
+  urn: null
+  celex: 32024L1203
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [ecoreati]
+  tecnodb: []
+- chiave: uni-en-iso-14001
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 14001
+  titolo: Sistemi di gestione ambientale – Requisiti e guida per l'uso
+  breve: Sistema di gestione ambientale
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [sistemi_gestione]
+  tecnodb: [Ambiente/03_seminario 25-06-2015__Maurizio Meschini agg iso 14001.pdf, Varie/professione/qualità/UNI/ambiente/UNI EN ISO 14001 1996 gest amb.pdf]
+- chiave: uni-en-1717
+  tipo: norma_tecnica
+  estremi: UNI EN 1717
+  titolo: Protezione dall'inquinamento dell'acqua potabile negli impianti idraulici e requisiti generali dei dispositivi atti a prevenire l'inquinamento da riflusso
+  breve: Antiriflusso acqua potabile
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [acqua_potabile, impianti_idrici]
+  tecnodb: [Ambiente/acque/UNI/UNI EN 1717 2002 protez inquinam acqua potab.pdf, Impianti idrici/idrico/UNI/UNI EN 1717 2002 protez inquin idro.pdf]
+- chiave: uni-en-12255
+  tipo: norma_tecnica
+  estremi: UNI EN 12255 (serie)
+  titolo: Impianti di trattamento delle acque reflue
+  breve: Depuratori
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [scarichi, depurazione]
+  tecnodb: [Ambiente/acque/reflue/UNI/UNI EN 12255-1 2002 IT.pdf, Ambiente/acque/reflue/UNI/UNI EN 12255-10 2001 IT.pdf, Ambiente/acque/reflue/UNI/UNI EN 12255-11 2002 IT.pdf, Ambiente/acque/reflue/UNI/UNI EN 12255-12 2004 EN.pdf, Ambiente/acque/reflue/UNI/UNI EN 12255-14 2004 EN.pdf]
+- chiave: uni-10819
+  tipo: norma_tecnica
+  estremi: UNI 10819
+  titolo: Luce e illuminazione – Impianti di illuminazione esterna – Requisiti per la limitazione della dispersione verso l'alto del flusso luminoso
+  breve: Inquinamento luminoso (norma tecnica)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [inquinamento_luminoso]
+  tecnodb: [Ambiente/inquinamento/luminoso/req inq lum da UNI 10819.pdf]
+documenti:
+- chiave: cass-pen-iii-2018-8026
+  tipo: sentenza_cassazione
+  estremi: Cass. pen., Sez. III, 20 febbraio 2018 (ud. 27 settembre 2017), n. 8026
+  titolo: 'Terre e rocce da scavo: la gestione come rifiuto resta penalmente rilevante anche dopo il D.P.R. 120/2017; onere della prova dei requisiti del sottoprodotto a carico di chi li invoca'
+  data: '2018-02-20'
+  url: https://brocardi.it/massimario/65744.html
+  stato: vigente
+  etichette: [terre_rocce, rifiuti, sottoprodotti]
+- chiave: cass-pen-iii-2017-34545
+  tipo: sentenza_cassazione
+  estremi: Cass. pen., Sez. III, 14 luglio 2017 (ud. 1 giugno 2017), n. 34545
+  titolo: 'Deposito temporaneo di rifiuti: requisiti (raggruppamento per categorie omogenee) e onere della prova a carico di chi invoca la disciplina'
+  data: '2017-07-14'
+  url: https://ance.it/wp-content/uploads/archive/29429-Corte%20di%20Cass.%20Pen.%20se.%20III%20n%2034545%20del%2014_07_2017.pdf
+  stato: vigente
+  etichette: [rifiuti, deposito_temporaneo]
+- chiave: cass-pen-iii-2025-41677
+  tipo: sentenza_cassazione
+  estremi: "Cass. pen., Sez. III, 30 dicembre 2025 (ud. 26 novembre 2025), n. 41677"
+  titolo: 'AUA: lo scarico di acque reflue industriali senza autorizzazione da parte di gestore soggetto ad AUA è punito dall''art. 137, comma 1, D.Lgs. 152/2006'
+  data: '2025-12-30'
+  url: "https://www.cortedicassazione.it/resources/cms/documents/Rassegna_mensile_DICEMBRE_2025__Settore_penale.pdf"
+  stato: vigente
+  etichette: [aua, scarichi]
+- chiave: cass-pen-iii-2025-33646
+  tipo: sentenza_cassazione
+  estremi: Cass. pen., Sez. III, 13 ottobre 2025, n. 33646
+  titolo: 'Acque meteoriche venute a contatto con sostanze inquinanti: l''immissione senza autorizzazione integra lo scarico non autorizzato di reflui industriali (art. 137 TUA)'
+  data: '2025-10-13'
+  url: https://certifico.com/ambiente/giurisprudenza-ambiente/corte-di-cassazione-penale-sez-3-del-13-ottobre-2025-sentenza-n-33646
+  stato: vigente
+  etichette: [scarichi, acque_meteoriche]
+- chiave: cass-pen-iii-2023-43815
+  tipo: sentenza_cassazione
+  estremi: Cass. pen., Sez. III, 31 ottobre 2023 (ud. 11 ottobre 2023), n. 43815
+  titolo: Campionamento dei reflui industriali ai fini dell'accertamento del superamento dei limiti allo scarico (commento Arpae, Osservatorio ecoreati)
+  data: '2023-10-31'
+  url: https://www.arpae.it/it/ecoscienza/numeri-ecoscienza/anno-2023/numero-5-anno-2023/rubriche/oss_ecoreati_es2023_5.pdf
+  stato: vigente
+  etichette: [scarichi, controlli]
+- chiave: cass-pen-iii-2025-38440
+  tipo: sentenza_cassazione
+  estremi: Cass. pen., Sez. III, 27 novembre 2025 (ud. 13 novembre 2025), n. 38440
+  titolo: Decorrenza del termine di prescrizione nei reati ambientali (commento Arpae, Osservatorio ecoreati)
+  data: '2025-11-27'
+  url: https://www.arpae.it/it/ecoscienza/numeri-ecoscienza/anno-2025/numero-4-anno-2025/rubriche/osservatorio_ecoreati_es2025_4.pdf
+  stato: vigente
+  etichette: [ecoreati, prescrizione]
+- chiave: cass-pen-iii-2026-18634
+  tipo: sentenza_cassazione
+  estremi: Cass. pen., Sez. III, 22 maggio 2026 (ud. 5 maggio 2026), n. 18634
+  titolo: Accertamento della responsabilità per il delitto di attività organizzate per il traffico illecito di rifiuti (commento Arpae, Osservatorio ecoreati)
+  data: '2026-05-22'
+  url: https://aggiornati.arpae.it/it/ecoscienza/numeri-ecoscienza/anno-2026/numero-3-anno-2026/rubriche/osservatorio_ecoreati_es2026_3.pdf
+  stato: vigente
+  etichette: [rifiuti, traffico_illecito]
+fonti_aggiornamento:
+- raccoglitore: cassazione_ambiente
+  parole_chiave: [rifiuti, deposito temporaneo, terre e rocce da scavo, sottoprodotto, end of waste, scarichi, acque reflue industriali, acque meteoriche, autorizzazione unica ambientale, AUA, emissioni in atmosfera, inquinamento ambientale, traffico illecito di rifiuti, bonifica, rifiuti sanitari, D.Lgs. 152/2006]

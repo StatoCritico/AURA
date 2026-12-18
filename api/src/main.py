@@ -39,6 +39,7 @@ from routers import monitoraggio  # AURA: monitoraggio normativo (Archivi → Ag
 from routers import riservatezza  # AURA: Amministrazione → Riservatezza
 from routers import configurazione  # AURA: configurazione delle voci del menu (colori e «?»)
 from routers import webhook  # AURA: Archivi → Webhook (Bitrix24)
+from routers import specialistica  # AURA: assistente specialistico per argomenti
 from web import AttiFlask, ErroreApi
 from common.config import Settings, get_settings
 from common.db import crea_engine, crea_sessionmaker
@@ -233,6 +234,7 @@ def create_app(
     app.register_blueprint(monitoraggio.bp)  # AURA: monitoraggio normativo
     app.register_blueprint(configurazione.bp)  # AURA: configurazione delle voci del menu
     app.register_blueprint(webhook.bp)  # AURA: Archivi → Webhook
+    app.register_blueprint(specialistica.bp)  # AURA: assistente specialistico per argomenti
 
     log.info(
         "API avviata: LLM %s (%s), documenti %s, log %s",

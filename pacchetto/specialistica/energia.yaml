@@ -1,0 +1,1400 @@
+# Elenco normativo di base – argomento «energia» (AURA, assistente specialistico)
+# Generato dall'agente elenchi_a il 10/12/2026 a partire dai nomi dei file di tecnodb e da verifiche
+# su Normattiva, EUR-Lex, Demetra, GSE, ARERA. Le norme abrogate restano per riconoscere le citazioni.
+argomento: energia
+versione: "2026.12.2"
+norme:
+- chiave: l-1991-10
+  tipo: legge
+  estremi: L. 9 gennaio 1991, n. 10
+  titolo: Norme per l'attuazione del Piano energetico nazionale in materia di uso razionale dell'energia, di risparmio energetico e di sviluppo delle fonti rinnovabili di energia
+  breve: 'Legge 10: relazione tecnica, energy manager (art. 19)'
+  urn: urn:nir:stato:legge:1991-01-09;10
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [edifici, energy_manager, relazione_tecnica]
+  tecnodb: [Energia/certificazione/leggi/LEGGE 9 gennaio1991 n. 10.pdf, 'Energia/efficienza/leggi/L.9 gennaio 1991, n. 10.doc', Energia/cogenerazione/leggi/Legge 9 01 91 n 10 uso raz energ FULL.doc]
+- chiave: dpr-1993-412
+  tipo: dpr
+  estremi: D.P.R. 26 agosto 1993, n. 412
+  titolo: Regolamento recante norme per la progettazione, l'installazione, l'esercizio e la manutenzione degli impianti termici degli edifici ai fini del contenimento dei consumi di energia, in attuazione dell'art. 4, comma 4, della legge 9 gennaio 1991, n. 10
+  breve: Zone climatiche e gradi giorno (art. 2 e all. A), periodi di accensione (art. 9); il resto in gran parte abrogato
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:1993-08-26;412
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: dpr-2013-74 (D.P.R. 16 aprile 2013, n. 74) per esercizio, manutenzione e controllo
+  etichette: [impianti_termici, zone_climatiche, abrogato_in_parte]
+  tecnodb: [Edilizia/strutture/leggi/dpr412.pdf, Energia/efficienza/leggi/dpr412_93_tabella_all_a.pdf, Energia/legge 10/200X/dpr 412 tabella obblighi.pdf, Energia/legge 10/200X/FAQ DPR 412 93.doc, Energia/legge 10/200X/guida dpr 412.pdf]
+- chiave: dpr-1999-551
+  tipo: dpr
+  estremi: D.P.R. 21 dicembre 1999, n. 551
+  titolo: Regolamento recante modifiche al decreto del Presidente della Repubblica 26 agosto 1993, n. 412, in materia di progettazione, installazione, esercizio e manutenzione degli impianti termici degli edifici, ai fini del contenimento dei consumi di energia
+  breve: Modifiche al D.P.R. 412/1993 (in gran parte superato dal D.P.R. 74/2013)
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:1999-12-21;551
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: dpr-2013-74 (in parte)
+  etichette: [impianti_termici, abrogato_in_parte]
+  tecnodb: [Energia/efficienza/leggi/DPR 551 99 modif reg legge 10.doc, Energia/legge 10/leggi/10 91/dpr 551 99 allegato h.pdf]
+- chiave: dpr-1996-660
+  tipo: dpr
+  estremi: D.P.R. 15 novembre 1996, n. 660
+  titolo: Regolamento per l'attuazione della direttiva 92/42/CEE concernente i requisiti di rendimento delle nuove caldaie ad acqua calda, alimentate con combustibili liquidi o gassosi
+  breve: Rendimento caldaie
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:1996-11-15;660
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [caldaie, ecodesign]
+  tecnodb: [Energia/certificazione/leggi/dpr 15 11 96 n 660 req rendim gas.pdf, Energia/efficienza/leggi/dpr 15 11 96 n 660 req rendim gas.pdf, Energia/legge 10/leggi/dpr 15 11 96 n 660 req rendim gas.pdf]
+- chiave: dlgs-2005-192
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 19 agosto 2005, n. 192
+  titolo: Attuazione della direttiva (UE) 2018/844, che modifica la direttiva 2010/31/UE sulla prestazione energetica nell'edilizia e la direttiva 2012/27/UE sull'efficienza energetica, della direttiva 2010/31/UE, sulla prestazione energetica nell'edilizia, e della direttiva 2002/91/CE relativa al rendimento energetico nell'edilizia
+  breve: Prestazione energetica degli edifici, APE, requisiti minimi, controlli impianti
+  urn: urn:nir:stato:decreto.legislativo:2005-08-19;192
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [edifici, prestazione_energetica, ape]
+  tecnodb: [Energia/certificazione/leggi/dlgs_19_08_2005_192.pdf, 'Energia/efficienza/leggi/Dlgs 192 agosto 2005, n.192.pdf', Energia/legge 10/leggi/311 06/DLGS 192 05 TC 12 10.pdf, Energia/legge 10/leggi/311 06/testo coord dlgs 192 05 e 311 06.pdf]
+- chiave: dlgs-2006-311
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 29 dicembre 2006, n. 311
+  titolo: Disposizioni correttive ed integrative al decreto legislativo 19 agosto 2005, n. 192, recante attuazione della direttiva 2002/91/CE, relativa al rendimento energetico nell'edilizia
+  breve: Correttivo del D.Lgs. 192/2005
+  urn: urn:nir:stato:decreto.legislativo:2006-12-29;311
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [edifici, modifica]
+  tecnodb: [Energia/certificazione/leggi/DLGS 29 12 06 n 311 modif dlgs 192.pdf, Energia/efficienza/leggi/DLGS 29 12 06 n 311 modif dlgs 192.pdf, Energia/legge 10/leggi/311 06/DLGS 29 12 06 n 311 modif dlgs 192.pdf]
+- chiave: dl-2013-63
+  tipo: decreto_legge
+  estremi: D.L. 4 giugno 2013, n. 63 (conv. L. 3 agosto 2013, n. 90)
+  titolo: Disposizioni urgenti per il recepimento della Direttiva 2010/31/UE del Parlamento europeo e del Consiglio del 19 maggio 2010, sulla prestazione energetica nell'edilizia per la definizione delle procedure d'infrazione avviate dalla Commissione europea, nonchè altre disposizioni in materia di coesione sociale
+  breve: Recepimento EPBD 2010 (modifiche al D.Lgs. 192/2005, nZEB)
+  urn: urn:nir:stato:decreto.legge:2013-06-04;63
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [edifici, nzeb]
+  tecnodb: [Energia/legge 10/leggi/311 06/DLGS 63 13 direttiva eff en edil tcoord.doc]
+- chiave: dlgs-2020-48
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 10 giugno 2020, n. 48
+  titolo: Attuazione della direttiva (UE) 2018/844 del Parlamento europeo e del Consiglio, del 30 maggio 2018, che modifica la direttiva 2010/31/UE sulla prestazione energetica nell'edilizia e la direttiva 2012/27/UE sull'efficienza energetica
+  breve: Recepimento EPBD 2018 (BACS, ricarica veicoli, ispezioni)
+  urn: urn:nir:stato:decreto.legislativo:2020-06-10;48
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [edifici, bacs, ricarica_veicoli]
+  tecnodb: []
+- chiave: dpr-2009-59
+  tipo: dpr
+  estremi: D.P.R. 2 aprile 2009, n. 59
+  titolo: Regolamento di attuazione dell'articolo 4, comma 1, lettere a) e b), del decreto legislativo 19 agosto 2005, n. 192, concernente attuazione della direttiva 2002/91/CE sul rendimento energetico in edilizia
+  breve: Requisiti minimi 2009 (previgente)
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2009-04-02;59
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dm-2015-06-26-requisiti (D.M. 26 giugno 2015 requisiti minimi)
+  etichette: [edifici, requisiti_minimi]
+  tecnodb: [Energia/certificazione/leggi/DPR 02 04 09 n 59 attuaz 192.pdf, Energia/legge 10/leggi/311 06/DPR 02 04 09 n 59 attuaz 192.pdf, Energia/legge 10/200X/Tavola_Sinottica_DPR_59_09_E4R6.pdf]
+- chiave: dm-2009-06-26-lg-certificazione
+  tipo: dm
+  estremi: D.M. 26 giugno 2009
+  titolo: Linee guida nazionali per la certificazione energetica degli edifici
+  breve: Linee guida certificazione 2009 (previgente)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2015-06-26-ape (D.M. 26 giugno 2015 linee guida APE)
+  etichette: [ape]
+  tecnodb: [Energia/certificazione/leggi/DM 26 06 09 lg naz certif energ.PDF, Energia/legge 10/leggi/311 06/DM 26 06 09 lg naz certif energ.PDF]
+- chiave: dm-2015-06-26-requisiti
+  tipo: di
+  estremi: D.M. 26 giugno 2015 (requisiti minimi)
+  titolo: Applicazione delle metodologie di calcolo delle prestazioni energetiche e definizione delle prescrizioni e dei requisiti minimi degli edifici
+  breve: Requisiti minimi (aggiornato dal D.M. 28 ottobre 2025)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2015/07/15/15A05198/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [edifici, requisiti_minimi, nzeb]
+  tecnodb: [Energia/rinnovabili/leggi/DM 26 06 15 req min prestaz en edif.pdf]
+- chiave: dm-2025-10-28-requisiti
+  tipo: dm
+  estremi: D.M. 28 ottobre 2025
+  titolo: Aggiornamento del decreto 26 giugno 2015, recante «Applicazione delle metodologie di calcolo delle prestazioni energetiche e definizione delle prescrizioni e dei requisiti minimi degli edifici»
+  breve: Nuovi requisiti minimi (operativi dal 3 giugno 2026)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/12/05/25A06487/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [edifici, requisiti_minimi, bacs, ricarica_veicoli]
+  tecnodb: []
+- chiave: dm-2015-06-26-ape
+  tipo: di
+  estremi: D.M. 26 giugno 2015 (linee guida APE)
+  titolo: Adeguamento del decreto 26 giugno 2009 – Linee guida nazionali per la certificazione energetica degli edifici
+  breve: Linee guida APE 2015
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2015/07/15/15A05200/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [ape, certificazione_energetica]
+  tecnodb: [Energia/certificazione/leggi/DM 26 06 15 lg redaz ape.pdf]
+- chiave: dm-2015-06-26-relazione
+  tipo: di
+  estremi: D.M. 26 giugno 2015 (relazione tecnica)
+  titolo: Schemi e modalità di riferimento per la compilazione della relazione tecnica di progetto ai fini dell'applicazione delle prescrizioni e dei requisiti minimi di prestazione energetica negli edifici
+  breve: Relazione tecnica ex L. 10/1991
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2015/07/15/15A05199/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [relazione_tecnica]
+  tecnodb: [Energia/efficienza/leggi/DM 26 06 15 relaz tecniche prog energ.pdf]
+- chiave: dpr-2013-74
+  tipo: dpr
+  estremi: D.P.R. 16 aprile 2013, n. 74
+  titolo: Regolamento recante definizione dei criteri generali in materia di esercizio, conduzione, controllo, manutenzione e ispezione degli impianti termici per la climatizzazione invernale ed estiva degli edifici e per la preparazione dell'acqua calda per usi igienici sanitari, a norma dell'articolo 4, comma 1, lettere a) e c), del decreto legislativo 19 agosto 2005, n. 192
+  breve: Esercizio, manutenzione, controllo efficienza energetica impianti termici
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2013-04-16;74
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_termici, manutenzione, controlli]
+  tecnodb: [Impianti termici/generatori/leggi/DPR 74 13 controlli prev imp term.doc, Impianti termici/gas/moduli/libretto/Linee_guida_ispezioni_impianti_termici_DPR_74_2013.pdf, Impianti termici/generatori/leggi/FAQ mise DPR 74.doc]
+- chiave: dpr-2013-75
+  tipo: dpr
+  estremi: D.P.R. 16 aprile 2013, n. 75
+  titolo: Regolamento recante disciplina dei criteri di accreditamento per assicurare la qualificazione e l'indipendenza degli esperti e degli organismi a cui affidare la certificazione energetica degli edifici, a norma dell'articolo 4, comma 1, lettera c), del decreto legislativo 19 agosto 2005, n. 192
+  breve: Certificatori energetici
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2013-04-16;75
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [ape, certificatori]
+  tecnodb: [Energia/certificazione/leggi/DPR 75 13 req cert energ.doc]
+- chiave: dm-2014-02-10-libretto
+  tipo: dm
+  estremi: D.M. 10 febbraio 2014
+  titolo: Modelli di libretto di impianto per la climatizzazione e di rapporto di efficienza energetica di cui al D.P.R. 74/2013
+  breve: Libretto di impianto e rapporti di efficienza energetica
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2014/03/07/14A01710/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_termici, libretto]
+  tecnodb: [Impianti termici/generatori/leggi/DM 10 02 14 modelli libretto impianto.doc]
+- chiave: dm-2003-03-17-libretti
+  tipo: dm
+  estremi: D.M. 17 marzo 2003
+  titolo: Aggiornamenti agli allegati F e G del D.P.R. 412/1993 (libretti di impianto e di centrale)
+  breve: Libretti di impianto/centrale (previgente)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2014-02-10-libretto (D.M. 10 febbraio 2014)
+  etichette: [libretto]
+  tecnodb: [Impianti termici/generatori/leggi/DM 17 03 03 agg libretti allegato 1.pdf, Impianti termici/generatori/leggi/DM 17 03 03 agg libretti allegato 2.pdf, Impianti termici/generatori/leggi/DM 17 03 03 agg libretti.doc, Ambiente/inquinamento/atmosferico/leggi/dm 17 03 03 libretti imp e ct.pdf, Impianti termici/generatori/centrali/libretti/Guida alla compilazione libretto di impianto DM 17 3 2003.pdf]
+- chiave: dlgs-2014-102
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 4 luglio 2014, n. 102
+  titolo: Attuazione della direttiva 2012/27/UE sull'efficienza energetica, che modifica le direttive 2009/125/CE e 2010/30/UE e abroga le direttive 2004/8/CE e 2006/32/CE
+  breve: Diagnosi energetiche, contabilizzazione calore, PA (art. 5), EGE/ESCo
+  urn: urn:nir:stato:decreto.legislativo:2014-07-04;102
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [efficienza, diagnosi_energetica, contabilizzazione]
+  tecnodb: [Energia/efficienza/leggi/DLGS 04 07 14 efficienza en agg 26 07 16.pdf, Energia/efficienza/leggi/DLGS 04 07 14 n 102 attuaz dirett eff en.doc, Energia/efficienza/leggi/Allegati DLGS 102-2014 coord 141.pdf, Energia/efficienza/leggi/ASSOIMMOBILIARE LG Diagnosi Dlgs 102-2014_OK.pdf, Energia/efficienza/leggi/DLgs 102-2014 aggiornato al DLgs 141-2016.pdf]
+- chiave: dlgs-2016-141
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 18 luglio 2016, n. 141
+  titolo: Disposizioni integrative al decreto legislativo 4 luglio 2014, n. 102, di attuazione della direttiva 2012/27/UE sull'efficienza energetica, che modifica le direttive 2009/125/CE e 2010/30/UE e abroga le direttive 2004/8/CE e 2006/32/CE
+  breve: Correttivo D.Lgs. 102/2014
+  urn: urn:nir:stato:decreto.legislativo:2016-07-18;141
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [efficienza, modifica]
+  tecnodb: [Energia/efficienza/leggi/Allegati DLGS 102-2014 coord 141.pdf, Energia/efficienza/leggi/DLgs 102-2014 aggiornato al DLgs 141-2016.pdf]
+- chiave: dlgs-2020-73
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 14 luglio 2020, n. 73
+  titolo: Attuazione della direttiva (UE) 2018/2002 che modifica la direttiva 2012/27/UE sull'efficienza energetica
+  breve: Correttivo D.Lgs. 102/2014 (contabilizzazione, obbligo risparmio)
+  urn: urn:nir:stato:decreto.legislativo:2020-07-14;73
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [efficienza, contabilizzazione]
+  tecnodb: []
+- chiave: dlgs-2008-115
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 30 maggio 2008, n. 115
+  titolo: Attuazione della direttiva 2006/32/CE relativa all'efficienza degli usi finali dell'energia e i servizi energetici e abrogazione della direttiva 93/76/CEE
+  breve: Servizio energia, contratti EPC, ESCo, SEU (in parte vigente)
+  urn: urn:nir:stato:decreto.legislativo:2008-05-30;115
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [efficienza, servizio_energia, epc]
+  tecnodb: [Energia/certificazione/leggi/DLGS 30 05 08 n 115 efficienza usi energia.doc, Energia/efficienza/leggi/DLGS 30 05 08 n 115 efficienza usi energia.doc]
+- chiave: dlgs-2010-56
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 29 marzo 2010, n. 56
+  titolo: Modifiche ed integrazioni al decreto 30 maggio 2008, n. 115, recante attuazione della direttiva 2006/32/CE, concernente l'efficienza degli usi finali dell'energia e i servizi energetici e recante abrogazioni della direttiva 93/76/CEE
+  breve: Correttivo D.Lgs. 115/2008
+  urn: urn:nir:stato:decreto.legislativo:2010-03-29;56
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [efficienza, modifica]
+  tecnodb: [Energia/efficienza/leggi/DLGS 29 03 10 n 56 modif al 115 08 en.pdf]
+- chiave: dm-2016-09-16-prepac
+  tipo: dm
+  estremi: D.M. 16 settembre 2016
+  titolo: Modalità di attuazione del programma di interventi per il miglioramento della prestazione energetica degli immobili della pubblica amministrazione centrale (PREPAC)
+  breve: PREPAC
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2016/11/09/16A07878/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [efficienza, pa]
+  tecnodb: []
+- chiave: dm-2025-08-07-ct3
+  tipo: dm
+  estremi: D.M. 7 agosto 2025
+  titolo: Incentivazione di interventi di piccole dimensioni per l'incremento dell'efficienza energetica e per la produzione di energia termica da fonti rinnovabili
+  breve: Conto Termico 3.0 (in vigore dal 25 dicembre 2025)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/09/26/25A05263/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [conto_termico, incentivi, pa]
+  tecnodb: []
+- chiave: dm-2016-02-16-ct2
+  tipo: dm
+  estremi: D.M. 16 febbraio 2016
+  titolo: Aggiornamento della disciplina per l'incentivazione di interventi di piccole dimensioni per l'incremento dell'efficienza energetica e per la produzione di energia termica da fonti rinnovabili
+  breve: Conto Termico 2.0 (superato)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2025-08-07-ct3 (D.M. 7 agosto 2025)
+  etichette: [conto_termico]
+  tecnodb: [Energia/efficienza/incentivi/leggi/DM 16 02 16 nuovo CET.pdf]
+- chiave: dm-2012-12-28-ct1
+  tipo: dm
+  estremi: D.M. 28 dicembre 2012 (conto termico)
+  titolo: Incentivazione della produzione di energia termica da fonti rinnovabili ed interventi di efficienza energetica di piccole dimensioni
+  breve: Conto Termico 1.0 (superato)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2016-02-16-ct2, poi dm-2025-08-07-ct3
+  etichette: [conto_termico]
+  tecnodb: [Energia/efficienza/incentivi/CET/DM 28 12 12 CE termico.pdf]
+- chiave: dm-2025-07-21-tee
+  tipo: dm
+  estremi: D.M. 21 luglio 2025
+  titolo: 'Certificati bianchi: obiettivi quantitativi nazionali di risparmio energetico e disciplina del meccanismo'
+  breve: Certificati bianchi (TEE) 2025-2030
+  urn: null
+  celex: null
+  url: https://www.gse.it/documenti_site/Documenti%20GSE/Servizi%20per%20te/CERTIFICATI%20BIANCHI/NORMATIVA/Decreto%20MASE%2021%20luglio%202025%20Certificati%20Bianchi.pdf
+  fonte: gse
+  stato: vigente
+  sostituito_da: null
+  etichette: [certificati_bianchi, incentivi]
+  tecnodb: []
+- chiave: dm-2017-01-11-tee
+  tipo: di
+  estremi: D.M. 11 gennaio 2017
+  titolo: Determinazione degli obiettivi quantitativi nazionali di risparmio energetico per gli anni 2017-2020 e nuove linee guida per i certificati bianchi
+  breve: Certificati bianchi 2017-2020
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2017/04/03/17A02375/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: [certificati_bianchi]
+  tecnodb: [Energia/efficienza/incentivi/leggi/DM 11 01 17 nuove LG TEE.pdf]
+- chiave: dm-2018-05-10-tee
+  tipo: dm
+  estremi: D.M. 10 maggio 2018
+  titolo: Modifica e aggiornamento del D.M. 11 gennaio 2017 sui certificati bianchi
+  breve: Revisione certificati bianchi 2018
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/07/10/18A04609/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: [certificati_bianchi]
+  tecnodb: [Energia/efficienza/incentivi/leggi/DM 10 05 18 rev TEE all 1.pdf, Energia/efficienza/incentivi/leggi/DM 10 05 18 rev TEE all 2.pdf, Energia/efficienza/incentivi/leggi/DM 10 05 18 rev TEE.pdf]
+- chiave: dm-2012-12-28-tee
+  tipo: dm
+  estremi: D.M. 28 dicembre 2012 (certificati bianchi)
+  titolo: Determinazione degli obiettivi quantitativi nazionali di risparmio energetico per gli anni 2013-2016 (certificati bianchi)
+  breve: Certificati bianchi 2013-2016 (superato)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2017-01-11-tee, poi dm-2025-07-21-tee
+  etichette: [certificati_bianchi]
+  tecnodb: [Energia/efficienza/incentivi/leggi/DM 28 12 12 riordino TEE 2013-16.pdf]
+- chiave: dm-2004-07-20-elettrico
+  tipo: dm
+  estremi: D.M. 20 luglio 2004 (energia elettrica)
+  titolo: Nuova individuazione degli obiettivi quantitativi per l'incremento dell'efficienza energetica negli usi finali di energia (distributori di energia elettrica)
+  breve: Primi certificati bianchi (superato)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2012-12-28-tee e successivi
+  etichette: [certificati_bianchi]
+  tecnodb: [Energia/efficienza/leggi/Decreto Efficienza Energetica 2004 Elettrico.pdf, Energia/rinnovabili/leggi/DM 20 07 04 elet.pdf]
+- chiave: dm-2004-07-20-gas
+  tipo: dm
+  estremi: D.M. 20 luglio 2004 (gas)
+  titolo: Nuova individuazione degli obiettivi quantitativi nazionali di risparmio energetico e sviluppo delle fonti rinnovabili (distributori di gas naturale)
+  breve: Primi certificati bianchi gas (superato)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2012-12-28-tee e successivi
+  etichette: [certificati_bianchi]
+  tecnodb: [Energia/efficienza/leggi/Decreto Efficienza Energetica 2004 GAS.pdf]
+- chiave: dm-2020-08-06-requisiti-detrazioni
+  tipo: dm
+  estremi: D.M. 6 agosto 2020
+  titolo: Requisiti tecnici per l'accesso alle detrazioni fiscali per la riqualificazione energetica degli edifici (ecobonus)
+  breve: Requisiti tecnici ecobonus/superbonus
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2020/10/05/20A05394/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [detrazioni, ecobonus]
+  tecnodb: []
+- chiave: dm-2008-03-11-detrazioni
+  tipo: dm
+  estremi: D.M. 11 marzo 2008
+  titolo: Valori limite di fabbisogno di energia primaria e di trasmittanza termica ai fini delle detrazioni 55%
+  breve: Limiti trasmittanza detrazioni 55% (previgente)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2020-08-06-requisiti-detrazioni (D.M. 6 agosto 2020)
+  etichette: [detrazioni]
+  tecnodb: [Energia/certificazione/leggi/DM 11 03 08 coord 26 01 10 detr 55.pdf, Energia/certificazione/leggi/DM 11 03 08 lim trasm term 55.pdf, Energia/efficienza/leggi/dm_11-03-08.pdf]
+- chiave: dm-2007-02-19-detrazioni
+  tipo: dm
+  estremi: D.M. 19 febbraio 2007 (detrazioni 55%)
+  titolo: Disposizioni in materia di detrazioni per le spese di riqualificazione energetica del patrimonio edilizio esistente
+  breve: Detrazioni 55% (previgente)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2020-08-06-requisiti-detrazioni (D.M. 6 agosto 2020)
+  etichette: [detrazioni]
+  tecnodb: [Energia/certificazione/leggi/dm 19 02 07 coord con 07 04 08 detraz 55.pdf, Energia/legge 10/leggi/311 06/dm 19 02 07 coord con 07 04 08 detraz 55.pdf, Energia/certificazione/leggi/DM 19 02 07 incentivi risparmio.pdf, Energia/legge 10/leggi/311 06/DM 19 02 07 incentivi risparmio.pdf]
+- chiave: dlgs-2011-28
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 3 marzo 2011, n. 28
+  titolo: Attuazione della direttiva 2009/28/CE sulla promozione dell'uso dell'energia da fonti rinnovabili, recante modifica e successiva abrogazione delle direttive 2001/77/CE e 2003/30/CE
+  breve: Rinnovabili 2011 (in parte abrogato dai D.Lgs. 199/2021 e 190/2024)
+  urn: urn:nir:stato:decreto.legislativo:2011-03-03;28
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rinnovabili, abrogato_in_parte]
+  tecnodb: [Energia/rinnovabili/leggi/DLGS 03 03 11 n 28 fonti rinnovabili.pdf]
+- chiave: dlgs-2021-199
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 8 novembre 2021, n. 199
+  titolo: Attuazione della direttiva (UE) 2018/2001 del Parlamento europeo e del Consiglio, dell'11 dicembre 2018, sulla promozione dell'uso dell'energia da fonti rinnovabili, come modificata dalla direttiva (UE) 2023/2413 del Parlamento europeo e del Consiglio, del 18 ottobre 2023, che modifica la direttiva (UE) 2018/2001, il regolamento (UE) 2018/1999 e la direttiva n. 98/70/CE per quanto riguarda la promozione dell'energia da fonti rinnovabili e che abroga la direttiva (UE) 2015/652 del Consiglio
+  breve: 'RED II: obbligo FER negli edifici (all. III), CER e autoconsumo'
+  urn: urn:nir:stato:decreto.legislativo:2021-11-08;199
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rinnovabili, cer, autoconsumo, obbligo_fer]
+  tecnodb: []
+- chiave: dlgs-2026-5
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 9 gennaio 2026, n. 5
+  titolo: Attuazione della direttiva (UE) 2023/2413 del Parlamento europeo e del Consiglio, del 18 ottobre 2023, che modifica la direttiva (UE) 2018/2001, il regolamento (UE) 2018/1999 e la direttiva n. 98/70/CE per quanto riguarda la promozione dell'energia da fonti rinnovabili e che abroga la direttiva (UE) 2015/652 del Consiglio
+  breve: RED III
+  urn: urn:nir:stato:decreto.legislativo:2026-01-09;5
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rinnovabili, obbligo_fer]
+  tecnodb: []
+- chiave: dlgs-2024-190
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 25 novembre 2024, n. 190
+  titolo: Disciplina dei regimi amministrativi per la produzione di energia da fonti rinnovabili, in attuazione dell'articolo 26, commi 4 e 5, lettera b) e d), della legge 5 agosto 2022, n. 118
+  breve: 'Testo unico FER: attività libera, PAS, autorizzazione unica'
+  urn: urn:nir:stato:decreto.legislativo:2024-11-25;190
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rinnovabili, autorizzazioni]
+  tecnodb: []
+- chiave: dlgs-2025-178
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 26 novembre 2025, n. 178
+  titolo: Disposizioni integrative e correttive al decreto legislativo 25 novembre 2024, n. 190, recante disciplina dei regimi amministrativi per la produzione di energia da fonti rinnovabili, in attuazione dell'articolo 26, commi 4 e 5, lettere b) e d), della legge 5 agosto 2022, n. 118
+  breve: Correttivo testo unico FER
+  urn: urn:nir:stato:decreto.legislativo:2025-11-26;178
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rinnovabili, autorizzazioni, modifica]
+  tecnodb: []
+- chiave: dlgs-2003-387
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 29 dicembre 2003, n. 387
+  titolo: Attuazione della direttiva 2001/77/CE relativa alla promozione dell'energia elettrica prodotta da fonti energetiche rinnovabili nel mercato interno dell'elettricità
+  breve: FER elettriche 2003 (autorizzazione unica art. 12 superata dal D.Lgs. 190/2024)
+  urn: urn:nir:stato:decreto.legislativo:2003-12-29;387
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [rinnovabili]
+  tecnodb: [Energia/rinnovabili/leggi/DLGS 29 12 03 n 387 fonti rinnovab.doc]
+- chiave: dm-2023-414-cacer
+  tipo: dm
+  estremi: D.M. 7 dicembre 2023, n. 414
+  titolo: Incentivi alle configurazioni di autoconsumo per la condivisione dell'energia rinnovabile (CER, gruppi di autoconsumatori, autoconsumatori a distanza) e contributo PNRR
+  breve: Decreto CACER (comunità energetiche)
+  urn: null
+  celex: null
+  url: "https://www.mase.gov.it/sites/default/files/Decreto%20CER.pdf"
+  fonte: mase
+  stato: vigente
+  sostituito_da: null
+  etichette: [cer, autoconsumo, incentivi]
+  tecnodb: []
+- chiave: dm-2025-05-16-cacer
+  tipo: dm
+  estremi: D.M. 16 maggio 2025
+  titolo: Modifiche al D.M. 7 dicembre 2023, n. 414 (configurazioni di autoconsumo per la condivisione dell'energia rinnovabile)
+  breve: Modifiche al decreto CACER
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [cer, autoconsumo]
+  tecnodb: []
+- chiave: dm-2019-07-04-fer1
+  tipo: dm
+  estremi: D.M. 4 luglio 2019
+  titolo: Incentivazione dell'energia elettrica prodotta dagli impianti eolici on shore, solari fotovoltaici, idroelettrici e a gas residuati dei processi di depurazione (FER 1)
+  breve: FER 1 (regime chiuso)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/08/09/19A05099/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [rinnovabili, incentivi, regime_chiuso]
+  tecnodb: [Energia/fotovoltaico/leggi/DM 04 07 19 incentivi fer1.pdf]
+- chiave: dm-2024-457-ferx
+  tipo: dm
+  estremi: D.M. 30 dicembre 2024, n. 457
+  titolo: Meccanismo transitorio di supporto per impianti a fonti rinnovabili con costi di generazione vicini alla competitività di mercato (FER X transitorio)
+  breve: FER X transitorio
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [rinnovabili, incentivi]
+  tecnodb: []
+- chiave: dm-2012-07-06-fer
+  tipo: dm
+  estremi: D.M. 6 luglio 2012
+  titolo: Incentivazione della produzione di energia elettrica da impianti a fonti rinnovabili diversi dai fotovoltaici
+  breve: FER elettriche 2012 (regime chiuso)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2012/07/10/12A07628/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [rinnovabili, incentivi, regime_chiuso]
+  tecnodb: [Energia/rinnovabili/leggi/DM 06 07 12 incentivi FER elettriche.pdf]
+- chiave: dm-2012-07-05-v-conto-energia
+  tipo: dm
+  estremi: D.M. 5 luglio 2012
+  titolo: Attuazione dell'art. 25 del D.Lgs. 28/2011 – incentivazione della produzione di energia elettrica da impianti solari fotovoltaici (Quinto Conto Energia)
+  breve: V Conto Energia (regime chiuso)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2012/07/10/12A07629/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [fotovoltaico, conto_energia, regime_chiuso]
+  tecnodb: [Energia/fotovoltaico/leggi/DM 05 07 12 V CE fotovoltaico.pdf]
+- chiave: dm-2011-05-05-iv-conto-energia
+  tipo: dm
+  estremi: D.M. 5 maggio 2011
+  titolo: Incentivazione della produzione di energia elettrica da impianti solari fotovoltaici (Quarto Conto Energia)
+  breve: IV Conto Energia (regime chiuso)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2011/05/12/11A06083/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [fotovoltaico, conto_energia, regime_chiuso]
+  tecnodb: [Energia/fotovoltaico/leggi/DM 05 05 11 4o conto en fv.pdf]
+- chiave: dm-2010-08-06-iii-conto-energia
+  tipo: dm
+  estremi: D.M. 6 agosto 2010
+  titolo: Incentivazione della produzione di energia elettrica mediante conversione fotovoltaica della fonte solare (Terzo Conto Energia)
+  breve: III Conto Energia (regime chiuso)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2010/08/24/10A10236/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [fotovoltaico, conto_energia, regime_chiuso]
+  tecnodb: [Energia/fotovoltaico/leggi/DM 06 08 10 conto energia 2011.pdf]
+- chiave: dm-2007-02-19-conto-energia
+  tipo: dm
+  estremi: D.M. 19 febbraio 2007 (conto energia)
+  titolo: Criteri e modalità per incentivare la produzione di energia elettrica mediante conversione fotovoltaica della fonte solare (Secondo Conto Energia)
+  breve: II Conto Energia (regime chiuso)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2007/02/23/07A01710/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [fotovoltaico, conto_energia, regime_chiuso]
+  tecnodb: [Energia/fotovoltaico/leggi/DM 19 02 07 FV conto energia.pdf, Energia/certificazione/leggi/dm 19 02 07 incentivi FV.pdf]
+- chiave: dlgs-2007-20
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 8 febbraio 2007, n. 20
+  titolo: Attuazione della direttiva 2004/8/CE sulla promozione della cogenerazione basata su una domanda di calore utile nel mercato interno dell'energia, nonchè modifica alla direttiva 92/42/CEE
+  breve: Cogenerazione
+  urn: urn:nir:stato:decreto.legislativo:2007-02-08;20
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [cogenerazione]
+  tecnodb: [Energia/cogenerazione/leggi/DLGS 08 02 07 n 20 promoz cogeneraz.doc]
+- chiave: dm-2011-08-04-car
+  tipo: dm
+  estremi: D.M. 4 agosto 2011
+  titolo: Integrazioni al D.Lgs. 20/2007 sulla cogenerazione ad alto rendimento (metodo di calcolo CAR)
+  breve: Cogenerazione ad alto rendimento (CAR)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2011/09/19/11A12046/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [cogenerazione, car]
+  tecnodb: [Energia/cogenerazione/leggi/DM 04 08 11 cogen alto rend.pdf]
+- chiave: dm-2011-09-05-car
+  tipo: dm
+  estremi: D.M. 5 settembre 2011
+  titolo: Definizione del nuovo regime di sostegno per la cogenerazione ad alto rendimento
+  breve: Incentivi CAR (certificati bianchi)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2011/09/19/11A12047/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [cogenerazione, car, certificati_bianchi]
+  tecnodb: [Energia/cogenerazione/leggi/dm 05 09 11 incentivi cogen.pdf, Energia/cogenerazione/leggi/linee guida CAR - DM 05 settembre 2011.pdf]
+- chiave: dlgs-1995-504
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 26 ottobre 1995, n. 504
+  titolo: Testo unico delle disposizioni legislative concernenti le imposte sulla produzione e sui consumi e relative sanzioni penali e amministrative
+  breve: Testo unico accise (energia elettrica, gas)
+  urn: urn:nir:stato:decreto.legislativo:1995-10-26;504
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [accise, fiscale]
+  tecnodb: [Energia/cogenerazione/leggi/DLGS 26 10 95 n 504 TU accise.pdf, Energia/efficienza/leggi/DLGS 26 10 95 n 504 TU accise.pdf, Energia/efficienza/incentivi/accise/DLGS 504 95 TUA tcoord 07 13.pdf]
+- chiave: l-2004-239
+  tipo: legge
+  estremi: L. 23 agosto 2004, n. 239
+  titolo: Riordino del settore energetico, nonchè delega al Governo per il riassetto delle disposizioni vigenti in materia di energia
+  breve: Riordino settore energetico
+  urn: urn:nir:stato:legge:2004-08-23;239
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [mercato_energia]
+  tecnodb: [Energia/efficienza/leggi/L 23 08 04 n 239 riordino sett energia.pdf, Energia/efficienza/leggi/legge_23%20agosto_2004.pdf]
+- chiave: l-2009-99
+  tipo: legge
+  estremi: L. 23 luglio 2009, n. 99
+  titolo: Disposizioni per lo sviluppo e l'internazionalizzazione delle imprese, nonchè in materia di energia
+  breve: Legge sviluppo (energia)
+  urn: urn:nir:stato:legge:2009-07-23;99
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [mercato_energia]
+  tecnodb: [Ambiente/inquinamento/leggi/L 23 07 09 n 99 sviluppo imprese e energia.doc, Energia/certificazione/leggi/L 23 07 09 n 99 svil e energia no ace per caldaie.pdf, Energia/certificazione/leggi/L 23 07 09 n 99 sviluppo imprese e energia.doc, Energia/fotovoltaico/leggi/L 23 07 09 n 99 sviluppo imprese e energia.doc]
+- chiave: dlgs-2021-210
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 8 novembre 2021, n. 210
+  titolo: Attuazione della direttiva UE 2019/944, del Parlamento europeo e del Consiglio, del 5 giugno 2019, relativa a norme comuni per il mercato interno dell'energia elettrica e che modifica la direttiva 2012/27/UE, nonchè recante disposizioni per l'adeguamento della normativa nazionale alle disposizioni del regolamento UE 943/2019 sul mercato interno dell'energia elettrica e del regolamento UE 941/2019 sulla preparazione ai rischi nel settore dell'energia elettrica e che abroga la direttiva 2005/89/CE
+  breve: Mercato elettrico, clienti attivi, comunità energetiche dei cittadini
+  urn: urn:nir:stato:decreto.legislativo:2021-11-08;210
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [mercato_energia, autoconsumo]
+  tecnodb: []
+- chiave: dlgs-2026-3
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 7 gennaio 2026, n. 3
+  titolo: Attuazione della direttiva (UE) 2024/1711 del Parlamento europeo e del Consiglio, del 13 giugno 2024, che modifica le direttive (UE) 2018/2001 e (UE) 2019/944 per quanto riguarda il miglioramento dell'assetto del mercato dell'energia elettrica dell'Unione
+  breve: Mercato elettrico 2026
+  urn: urn:nir:stato:decreto.legislativo:2026-01-07;3
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [mercato_energia]
+  tecnodb: []
+- chiave: reg-ue-2024-573
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2024/573
+  titolo: Gas fluorurati a effetto serra
+  breve: 'F-gas: divieti, controlli perdite, certificazioni'
+  urn: null
+  celex: 32024R0573
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [f_gas, pompe_di_calore, climatizzazione]
+  tecnodb: []
+- chiave: dpr-2018-146
+  tipo: dpr
+  estremi: D.P.R. 16 novembre 2018, n. 146
+  titolo: Regolamento di esecuzione del regolamento (UE) n. 517/2014 sui gas fluorurati a effetto serra e che abroga il regolamento (CE) n. 842/2006
+  breve: 'F-gas: certificazioni e Banca dati'
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2018-11-16;146
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [f_gas]
+  tecnodb: []
+- chiave: dir-2024-1275
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2024/1275
+  titolo: Prestazione energetica nell'edilizia (rifusione) – EPBD IV
+  breve: EPBD 2024 (edifici a emissioni zero)
+  urn: null
+  celex: 32024L1275
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [edifici, zeb]
+  tecnodb: []
+- chiave: dir-2010-31
+  tipo: direttiva_ue
+  estremi: Direttiva 2010/31/UE
+  titolo: Prestazione energetica nell'edilizia (rifusione)
+  breve: EPBD 2010 (abrogata dal 30 maggio 2026)
+  urn: null
+  celex: 32010L0031
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: dir-2024-1275 (Direttiva (UE) 2024/1275)
+  etichette: [edifici]
+  tecnodb: []
+- chiave: dir-2002-91
+  tipo: direttiva_ue
+  estremi: Direttiva 2002/91/CE
+  titolo: Rendimento energetico nell'edilizia
+  breve: EPBD 2002 (previgente)
+  urn: null
+  celex: 32002L0091
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: dir-2010-31, poi dir-2024-1275
+  etichette: [edifici]
+  tecnodb: [Energia/certificazione/leggi/DIRETTIVA 2002-91-CE rendim energetico.pdf, Energia/efficienza/leggi/Direttiva Efficienza Energetica Edicici_2002_91_CE.pdf]
+- chiave: dir-2023-1791
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2023/1791
+  titolo: Efficienza energetica (rifusione) – EED
+  breve: EED 2023 (ruolo esemplare della PA, art. 6)
+  urn: null
+  celex: 32023L1791
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [efficienza, pa]
+  tecnodb: []
+- chiave: dir-2012-27
+  tipo: direttiva_ue
+  estremi: Direttiva 2012/27/UE
+  titolo: Efficienza energetica
+  breve: EED 2012 (previgente)
+  urn: null
+  celex: 32012L0027
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: dir-2023-1791 (Direttiva (UE) 2023/1791)
+  etichette: [efficienza]
+  tecnodb: []
+- chiave: dir-2004-8
+  tipo: direttiva_ue
+  estremi: Direttiva 2004/8/CE
+  titolo: Promozione della cogenerazione basata su una domanda di calore utile
+  breve: Cogenerazione UE (previgente)
+  urn: null
+  celex: 32004L0008
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: dir-2012-27, poi dir-2023-1791
+  etichette: [cogenerazione]
+  tecnodb: [Energia/cogenerazione/leggi/ce direttiva 2004-8 ce cogenerazione.pdf]
+- chiave: dir-2018-2001
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2018/2001
+  titolo: Promozione dell'uso dell'energia da fonti rinnovabili (rifusione) – RED II
+  breve: RED II
+  urn: null
+  celex: 32018L2001
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [rinnovabili]
+  tecnodb: []
+- chiave: dir-2023-2413
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2023/2413
+  titolo: Modifica della direttiva (UE) 2018/2001 (RED III)
+  breve: RED III
+  urn: null
+  celex: 32023L2413
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [rinnovabili]
+  tecnodb: []
+- chiave: dir-2009-28
+  tipo: direttiva_ue
+  estremi: Direttiva 2009/28/CE
+  titolo: Promozione dell'uso dell'energia da fonti rinnovabili
+  breve: RED I (previgente)
+  urn: null
+  celex: 32009L0028
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: dir-2018-2001
+  etichette: [rinnovabili]
+  tecnodb: []
+- chiave: dir-2019-944
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2019/944
+  titolo: Norme comuni per il mercato interno dell'energia elettrica
+  breve: Mercato elettrico UE
+  urn: null
+  celex: 32019L0944
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [mercato_energia]
+  tecnodb: []
+- chiave: reg-ue-2024-1781
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2024/1781
+  titolo: Quadro per la definizione dei requisiti di progettazione ecocompatibile dei prodotti sostenibili (ESPR)
+  breve: Ecodesign prodotti sostenibili
+  urn: null
+  celex: 32024R1781
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [ecodesign]
+  tecnodb: []
+- chiave: dir-2009-125
+  tipo: direttiva_ue
+  estremi: Direttiva 2009/125/CE
+  titolo: Progettazione ecocompatibile dei prodotti connessi all'energia
+  breve: Ecodesign ErP (abrogata dall'ESPR, salvo misure transitorie)
+  urn: null
+  celex: 32009L0125
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: reg-ue-2024-1781 (Reg. (UE) 2024/1781)
+  etichette: [ecodesign]
+  tecnodb: []
+- chiave: reg-ue-2017-1369
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2017/1369
+  titolo: Quadro per l'etichettatura energetica
+  breve: Etichettatura energetica
+  urn: null
+  celex: 32017R1369
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [etichettatura]
+  tecnodb: []
+- chiave: reg-ue-2013-813
+  tipo: regolamento_ue
+  estremi: Reg. (UE) n. 813/2013
+  titolo: Specifiche per la progettazione ecocompatibile degli apparecchi per il riscaldamento d'ambiente e combinati
+  breve: Ecodesign caldaie e pompe di calore
+  urn: null
+  celex: 32013R0813
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [ecodesign, caldaie, pompe_di_calore]
+  tecnodb: []
+- chiave: reg-ue-2013-814
+  tipo: regolamento_ue
+  estremi: Reg. (UE) n. 814/2013
+  titolo: Specifiche per la progettazione ecocompatibile degli scaldacqua e dei serbatoi per l'acqua calda
+  breve: Ecodesign scaldacqua
+  urn: null
+  celex: 32013R0814
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [ecodesign, acqua_calda_sanitaria]
+  tecnodb: []
+- chiave: reg-ue-2019-1781
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2019/1781
+  titolo: Specifiche per la progettazione ecocompatibile dei motori elettrici e dei variatori di velocità
+  breve: Ecodesign motori elettrici (IE3/IE4)
+  urn: null
+  celex: 32019R1781
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [ecodesign, motori]
+  tecnodb: []
+- chiave: reg-ue-2019-2020
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2019/2020
+  titolo: Specifiche per la progettazione ecocompatibile delle sorgenti luminose e delle unità di alimentazione separate
+  breve: Ecodesign illuminazione
+  urn: null
+  celex: 32019R2020
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [ecodesign, illuminazione]
+  tecnodb: []
+- chiave: reg-ue-2016-2281
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2016/2281
+  titolo: Specifiche per la progettazione ecocompatibile dei prodotti di riscaldamento dell'aria, raffreddamento, refrigeratori di processo ad alta temperatura e ventilconvettori
+  breve: Ecodesign chiller e climatizzazione
+  urn: null
+  celex: 32016R2281
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [ecodesign, climatizzazione]
+  tecnodb: []
+- chiave: uni-ts-11300
+  tipo: norma_tecnica
+  estremi: UNI/TS 11300 (parti 1-6)
+  titolo: Prestazioni energetiche degli edifici – fabbisogno per climatizzazione, ACS, ventilazione, illuminazione, trasporto
+  breve: Calcolo prestazione energetica (metodo nazionale)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [calcolo_energetico, ape]
+  tecnodb: [Energia/certificazione/200X/cti cdz fabbis raffr uni ts 11300-3.pdf, Energia/certificazione/200X/norme uni ts 11300.pdf, Energia/certificazione/UNI/E02019984 bozza UNI TS 11300-4.pdf, Energia/certificazione/UNI/UNI TS 11300 parte 2 EC.pdf, Energia/certificazione/UNI/UNI TS 11300-1 2008 prestaz energ edifici.pdf]
+- chiave: uni-en-iso-52016-1
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 52016-1
+  titolo: Prestazione energetica degli edifici – Fabbisogni energetici per riscaldamento e raffrescamento, temperature interne e carichi termici
+  breve: Calcolo orario EPB
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [calcolo_energetico]
+  tecnodb: []
+- chiave: uni-10349
+  tipo: norma_tecnica
+  estremi: UNI 10349 (serie)
+  titolo: Riscaldamento e raffrescamento degli edifici – Dati climatici
+  breve: Dati climatici di progetto
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [dati_climatici]
+  tecnodb: [Energia/legge 10/dati climatici/UNI/UNI 10349 1994 IT dati clim.pdf, Energia/legge 10/UNI/10 91/UNI 10349 1994 ita dati climatici.pdf]
+- chiave: uni-en-iso-52120-1
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 52120-1
+  titolo: Prestazione energetica degli edifici – Contributo dell'automazione, del controllo e della gestione tecnica degli edifici (BACS)
+  breve: Classi BACS (ex UNI EN 15232)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [bacs]
+  tecnodb: []
+- chiave: uni-en-15232
+  tipo: norma_tecnica
+  estremi: UNI EN 15232
+  titolo: Prestazione energetica degli edifici – Incidenza dell'automazione, della regolazione e della gestione tecnica degli edifici
+  breve: BACS (sostituita dalla UNI EN ISO 52120-1)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: abrogato
+  sostituito_da: uni-en-iso-52120-1
+  etichette: [bacs]
+  tecnodb: [Energia/efficienza/industria/Schneider-Electric-Guida-EN15232.pdf, Impianti termici/climatizzazione/Guida Schneider all’utilizzo della norma UNI EN15232.pdf]
+- chiave: uni-cei-en-iso-50001
+  tipo: norma_tecnica
+  estremi: UNI CEI EN ISO 50001
+  titolo: Sistemi di gestione dell'energia – Requisiti e linee guida per l'uso
+  breve: Sistema di gestione dell'energia
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [sistemi_gestione, energy_manager]
+  tecnodb: [Energia/certificazione/diagnosi/UNI/UNI EN ISO 50001 2011 gest energ.pdf, Energia/efficienza/certificazioni/ISO/iso 50001 hera.pdf, Energia/efficienza/certificazioni/Seminario UNI EN ISO 50001.2011 - Massimo CERRI - Rev.03.pdf, Energia/efficienza/energy manager/piani energetici/4013 guida iso 50001.pdf, Energia/efficienza/industria/010-Energy-Media-Event_Morandini iso 50001.pdf]
+- chiave: uni-en-16001
+  tipo: norma_tecnica
+  estremi: UNI CEI EN 16001
+  titolo: Sistemi di gestione dell'energia – Requisiti e linee guida per l'uso
+  breve: SGE (sostituita dalla ISO 50001)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: abrogato
+  sostituito_da: uni-cei-en-iso-50001
+  etichette: [sistemi_gestione]
+  tecnodb: [Energia/efficienza/energy manager/201X/certif en 16001.pdf, Energia/efficienza/energy manager/201X/locati en 16001.pdf, Energia/efficienza/energy manager/UNI/UNI EN 16001 2009 eng sist gest energia.pdf, Energia/efficienza/UNI/UNI EN 16001 2009 sist gest energ.pdf]
+- chiave: uni-cei-en-16247
+  tipo: norma_tecnica
+  estremi: UNI CEI EN 16247 (parti 1-5)
+  titolo: Diagnosi energetiche
+  breve: Diagnosi energetiche (edifici, processi, trasporti, auditor)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [diagnosi_energetica]
+  tecnodb: [Energia/certificazione/diagnosi/UNI/UNI CEI EN 16247-1 2014 diagnosi gen.pdf, Energia/certificazione/diagnosi/UNI/UNI CEI EN 16247-2 2014 diagnosi edif.pdf, Energia/certificazione/diagnosi/UNI/UNI CEI EN 16247-3 2014 diagnosi proc.pdf, Energia/certificazione/diagnosi/UNI/UNI CEI EN 16247-4 2014 diagnosi trasporti.pdf, Energia/efficienza/energy manager/CEI 16247-1.pdf]
+- chiave: uni-cei-11339
+  tipo: norma_tecnica
+  estremi: UNI CEI 11339
+  titolo: 'Gestione dell''energia – Esperti in gestione dell''energia (EGE): requisiti generali per la qualificazione'
+  breve: Esperto in gestione dell'energia
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [energy_manager]
+  tecnodb: [Energia/certificazione/diagnosi/UNI/UNI CEI 11339 2009 ege.pdf, Energia/efficienza/energy manager/CEI 11339.pdf, Energia/efficienza/energy manager/DD 12 05 15 all schema_certificazione_EGE_UNI_11339.pdf]
+- chiave: uni-cei-11352
+  tipo: norma_tecnica
+  estremi: UNI CEI 11352
+  titolo: 'Gestione dell''energia – Società che forniscono servizi energetici (ESCo): requisiti generali'
+  breve: ESCo
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [esco, epc]
+  tecnodb: []
+- chiave: uni-en-15459
+  tipo: norma_tecnica
+  estremi: UNI EN 15459
+  titolo: Prestazione energetica degli edifici – Procedura di valutazione economica dei sistemi energetici degli edifici
+  breve: Valutazione economica (costo globale)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [valutazione_economica]
+  tecnodb: [Energia/certificazione/diagnosi/UNI/UNI EN 15459 2008 indicat econ investim energ.pdf, Energia/certificazione/UNI/UNI EN 15459 2008 calc econ sist en edif.pdf, Energia/efficienza/UNI/UNI EN 15459 2008 eng val econ sist energ edif.pdf]
+- chiave: uni-en-15316
+  tipo: norma_tecnica
+  estremi: UNI EN 15316 (serie)
+  titolo: Prestazione energetica degli edifici – Metodo per il calcolo dei requisiti energetici e dei rendimenti dell'impianto
+  breve: Rendimenti di impianto
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [calcolo_energetico]
+  tecnodb: [Energia/legge 10/UNI/311 06/UNI EN 15316-4-1 2008 eng calc rendim gen cal.pdf, Energia/legge 10/UNI/rendim/UNI EN 15316-1 2008 eng calc rendim imp.pdf, Energia/legge 10/UNI/rendim/UNI EN 15316-2-1 2008 eng calc rend emiss amb.pdf, Energia/legge 10/UNI/rendim/UNI EN 15316-2-3 2008 eng calc rend sist distrib.pdf, Energia/legge 10/UNI/rendim/UNI EN 15316-3-1 2008 eng calc rend prod acs.pdf]
+- chiave: uni-en-iso-52000-1
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 52000-1
+  titolo: 'Prestazione energetica degli edifici – Valutazione globale EPB – Parte 1: Quadro generale e procedure'
+  breve: Quadro EPB (sostituisce UNI EN 15603)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [calcolo_energetico]
+  tecnodb: []
+- chiave: cei-0-21
+  tipo: norma_tecnica
+  estremi: CEI 0-21
+  titolo: Regola tecnica di riferimento per la connessione di utenti attivi e passivi alle reti BT delle imprese distributrici di energia elettrica
+  breve: Connessione BT (fotovoltaico, accumuli)
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [connessione, fotovoltaico]
+  tecnodb: [Energia/efficienza/CEI 0-21_2019.pdf, Impianti elettrici/distribuzione/CEI/CEI 0-21 2a ed 06 12 conness bT imp prod.pdf, Impianti elettrici/distribuzione/CEI/CEI 0-21 allacciam BT.pdf]
+- chiave: cei-0-16
+  tipo: norma_tecnica
+  estremi: CEI 0-16
+  titolo: Regola tecnica di riferimento per la connessione di utenti attivi e passivi alle reti AT ed MT delle imprese distributrici di energia elettrica
+  breve: Connessione MT/AT (cabine di ricevimento)
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [connessione, cabine_elettriche]
+  tecnodb: [Impianti elettrici/MT/Allegato CEI 0-16_2019.7z, Impianti elettrici/MT/CEI/CEI 0-16 v3 conness MT.pdf, Impianti elettrici/MT/CEI/CEI 0-16_2019.pdf, Impianti elettrici/MT/anie NORME CEI 016 3a ed.PDF, Impianti elettrici/MT/CEI/CEI 016 conness MT.pdf]
+documenti:
+- chiave: gse-regole-ct3
+  tipo: regola_tecnica_gse
+  estremi: GSE – Regole applicative del D.M. 7 agosto 2025 (Conto Termico 3.0)
+  titolo: Regole applicative per l'incentivazione di interventi di piccole dimensioni per l'efficienza energetica e la produzione di energia termica da fonti rinnovabili (approvate dal MASE il 19 dicembre 2025)
+  data: '2025-12-19'
+  url: https://www.gse.it/documenti_site/Documenti%20GSE/Servizi%20per%20te/BIOMETANO/Regole%20e%20procedure/Regole_Applicative_CT_3_0.pdf
+  stato: vigente
+  etichette: [conto_termico, pa]
+- chiave: gse-guida-portale-ct3
+  tipo: regola_tecnica_gse
+  estremi: 'GSE – Conto Termico 3.0: guida all''utilizzo del portale CT 3.0 (gennaio 2026)'
+  titolo: Guida operativa alla presentazione delle richieste sul Portaltermico 3.0
+  data: 2026-01
+  url: https://www.gse.it/documenti_site/Documenti%20GSE/Servizi%20per%20te/CONTO%20TERMICO%203/Guida%20all%20utilizzo%20del%20Portale%20CT%203.pdf
+  stato: vigente
+  etichette: [conto_termico]
+- chiave: gse-regole-operative-cacer
+  tipo: regola_tecnica_gse
+  estremi: 'GSE – Decreto CACER e TIAD: Regole operative per l''accesso al servizio per l''autoconsumo diffuso e al contributo PNRR (Allegato 1, versione 16 luglio 2025)'
+  titolo: Regole operative CER, gruppi di autoconsumatori, autoconsumatori a distanza (D.M. 414/2023 e TIAD)
+  data: '2025-07-16'
+  url: https://www.gse.it/documenti_site/Documenti%20GSE/Servizi%20per%20te/AUTOCONSUMO/Gruppi%20di%20autoconsumatori%20e%20comunita%20di%20energia%20rinnovabile/Regole%20e%20procedure/ALLEGATO%201%20Regole%20Operative%20CACER.pdf
+  stato: vigente
+  etichette: [cer, autoconsumo]
+- chiave: gse-istruzioni-rendicontazione-pnrr-cer
+  tipo: regola_tecnica_gse
+  estremi: GSE – Istruzioni operative per la rendicontazione delle spese e la richiesta di erogazione del contributo PNRR (Titolo III D.M. 414/2023), versione 30 luglio 2026
+  titolo: Contributo in conto capitale PNRR per CER e gruppi di autoconsumatori nei comuni sotto 50.000 abitanti
+  data: '2026-07-30'
+  url: https://www.gse.it/documenti_site/Documenti%20GSE/Servizi%20per%20te/AUTOCONSUMO/Gruppi%20di%20autoconsumatori%20e%20comunita%20di%20energia%20rinnovabile/Guide/Istruzioni%20operative%20rendicontazione%20PNRR_versione%2030%20luglio%202026.pdf
+  stato: vigente
+  etichette: [cer, pnrr]
+- chiave: gse-guida-operativa-tee-2026-all1
+  tipo: regola_tecnica_gse
+  estremi: 'GSE – Certificati Bianchi: Guida operativa 2026, Allegato 1 – Chiarimenti operativi per la presentazione dei progetti'
+  titolo: Guida operativa approvata con decreto direttoriale MASE n. 203 del 28 luglio 2026 (D.M. 21 luglio 2025)
+  data: '2026-07-28'
+  url: https://www.gse.it/documenti_site/Documenti%20GSE/Servizi%20per%20te/CERTIFICATI%20BIANCHI/DOCUMENTI/Guida_operativa_2026_Allegato%201_Chiarimenti_operativi_per_la_presentazione_dei_progetti.pdf
+  stato: vigente
+  etichette: [certificati_bianchi]
+- chiave: gse-news-guida-operativa-tee-2026
+  tipo: regola_tecnica_gse
+  estremi: GSE – Certificati Bianchi, pubblicata la nuova Guida operativa (D.D. MASE n. 203 del 28 luglio 2026)
+  titolo: Pagina GSE di pubblicazione della Guida operativa e delle guide settoriali
+  data: '2026-07-28'
+  url: https://www.gse.it/servizi-per-te/news/certificati-bianchi-pubblicata-la-nuova-guida-operativa-(2)
+  stato: vigente
+  etichette: [certificati_bianchi]
+- chiave: gse-regole-sspc
+  tipo: regola_tecnica_gse
+  estremi: GSE – Regole applicative per il riconoscimento di Sistema Semplice di Produzione e Consumo (SSPC)
+  titolo: Qualifica SEU/SEESEU e altri SSPC ai sensi del TISSPC
+  data: null
+  url: https://www.gse.it/documenti_site/Documenti%20GSE/Servizi%20per%20te/SISTEMI%20SEMPLICI%20DI%20PRODUZIONE%20E%20CONSUMO/Regole%20e%20procedure/Regole%20Applicative%20per%20il%20riconoscimento%20di%20SSPC.PDF
+  stato: vigente
+  etichette: [seu, autoconsumo]
+- chiave: gse-regole-seu-regime
+  tipo: regola_tecnica_gse
+  estremi: GSE – Regole applicative per la richiesta e il conseguimento della qualifica di SEU e SEESEU per i sistemi entrati in esercizio dopo il 31/12/2014
+  titolo: Qualifica SEU (art. 24.2 TISSPC, delibera 72/2016/R/eel)
+  data: null
+  url: https://www.gse.it/documenti_site/Documenti%20GSE/Servizi%20per%20te/SISTEMI%20SEMPLICI%20DI%20PRODUZIONE%20E%20CONSUMO/Regole%20e%20procedure/REGOLE_APPLICATIVE_REGIME_POST_DELIBERA+72.PDF
+  stato: vigente
+  etichette: [seu, autoconsumo]
+- chiave: gse-regole-accumuli
+  tipo: regola_tecnica_gse
+  estremi: GSE – Regole tecniche per l'attuazione delle disposizioni relative all'integrazione di sistemi di accumulo di energia elettrica nel sistema elettrico nazionale
+  titolo: Sistemi di accumulo presso impianti incentivati, ritiro dedicato, scambio sul posto (delibera 574/2014/R/eel)
+  data: null
+  url: https://www.gse.it/documenti_site/Documenti%20GSE/Servizi%20per%20te/SISTEMI%20DI%20ACCUMULO/regole%20e%20procedure/REGOLE%20TECNICHE%20SISTEMI%20ACCUMULO.pdf
+  stato: vigente
+  etichette: [accumuli, fotovoltaico]
+- chiave: gse-ritiro-dedicato-documenti
+  tipo: regola_tecnica_gse
+  estremi: 'GSE – Ritiro dedicato: documenti, regole e procedure'
+  titolo: Pagina documentale del ritiro dedicato (prezzi minimi garantiti, modello unico, regole)
+  data: null
+  url: https://www.gse.it/servizi-per-te/fotovoltaico/ritiro-dedicato/documenti
+  stato: vigente
+  etichette: [ritiro_dedicato]
+- chiave: gse-prezzi-minimi-garantiti-2026
+  tipo: regola_tecnica_gse
+  estremi: GSE – Prezzi minimi garantiti per l'anno 2026 (ritiro dedicato, delibera ARERA 280/07)
+  titolo: Valori dei prezzi minimi garantiti 2026
+  data: '2026-01-29'
+  url: https://www.gse.it/documenti_site/Documenti%20GSE/Servizi%20per%20te/RITIRO%20DEDICATO/Altri%20contenuti/Prezzi%20minimi%20garantiti%202026.pdf
+  stato: vigente
+  etichette: [ritiro_dedicato]
+- chiave: gse-certificati-bianchi-documenti
+  tipo: regola_tecnica_gse
+  estremi: 'GSE – Certificati Bianchi: documenti (normativa, guide operative, manuali)'
+  titolo: Pagina documentale dei certificati bianchi
+  data: null
+  url: https://www.gse.it/servizi-per-te/efficienza-energetica/certificati-bianchi/documenti
+  stato: vigente
+  etichette: [certificati_bianchi]
+- chiave: gse-cacer-documenti
+  tipo: regola_tecnica_gse
+  estremi: 'GSE – Configurazioni per l''autoconsumo diffuso: documenti'
+  titolo: Pagina documentale CER e autoconsumo diffuso
+  data: null
+  url: https://www.gse.it/servizi-per-te/autoconsumo/gruppi-di-autoconsumatori-e-comunita-di-energia-rinnovabile/documenti
+  stato: vigente
+  etichette: [cer, autoconsumo]
+- chiave: arera-727-2022-tiad
+  tipo: prassi
+  estremi: Deliberazione ARERA 727/2022/R/eel – TIAD
+  titolo: Definizione della regolazione dell'autoconsumo diffuso. Approvazione del Testo Integrato Autoconsumo Diffuso
+  data: null
+  url: https://www.arera.it/atti-e-provvedimenti/dettaglio/22/727-22
+  stato: vigente
+  etichette: [arera, cer, autoconsumo]
+- chiave: arera-280-2007-rid
+  tipo: prassi
+  estremi: Deliberazione AEEG n. 280/07 – Ritiro dedicato
+  titolo: Modalità e condizioni tecnico-economiche per il ritiro dell'energia elettrica (art. 13 D.Lgs. 387/2003, L. 239/2004)
+  data: null
+  url: https://www.arera.it/atti-e-provvedimenti/dettaglio/07/280-07
+  stato: vigente
+  etichette: [arera, ritiro_dedicato]
+- chiave: arera-570-2012-tisp
+  tipo: prassi
+  estremi: Deliberazione AEEG 570/2012/R/efr – TISP
+  titolo: Testo integrato delle modalità e delle condizioni tecnico-economiche per l'erogazione del servizio di scambio sul posto
+  data: null
+  url: https://www.arera.it/atti-e-provvedimenti/dettaglio/12/570-12
+  stato: vigente
+  etichette: [arera, scambio_sul_posto]
+- chiave: arera-74-2008-tisp
+  tipo: prassi
+  estremi: Deliberazione AEEG ARG/elt 74/08 – TISP (prima versione)
+  titolo: Testo integrato delle modalità e delle condizioni tecnico-economiche per lo scambio sul posto
+  data: null
+  url: https://www.arera.it/atti-e-provvedimenti/dettaglio/08/074-08arg
+  stato: abrogato
+  etichette: [arera, scambio_sul_posto]
+- chiave: arera-578-2013-tisspc
+  tipo: prassi
+  estremi: Deliberazione AEEGSI 578/2013/R/eel – TISSPC
+  titolo: Regolazione dei servizi di connessione, misura, trasmissione, distribuzione, dispacciamento e vendita nel caso di sistemi semplici di produzione e consumo
+  data: null
+  url: https://www.arera.it/atti-e-provvedimenti/dettaglio/13/578-13
+  stato: vigente
+  etichette: [arera, seu]
+- chiave: arera-574-2014-accumuli
+  tipo: prassi
+  estremi: Deliberazione AEEGSI 574/2014/R/eel – Sistemi di accumulo
+  titolo: Disposizioni relative all'integrazione dei sistemi di accumulo di energia elettrica nel sistema elettrico nazionale
+  data: null
+  url: https://www.arera.it/atti-e-provvedimenti/dettaglio/14/574-14
+  stato: vigente
+  etichette: [arera, accumuli]
+- chiave: arera-99-2008-tica
+  tipo: prassi
+  estremi: Deliberazione AEEG ARG/elt 99/08 – TICA
+  titolo: Testo integrato delle connessioni attive
+  data: null
+  url: https://www.arera.it/atti-e-provvedimenti/dettaglio/08/099-08arg
+  stato: vigente
+  etichette: [arera, connessione]
+- chiave: arera-567-2025-contratto-ct3
+  tipo: prassi
+  estremi: Deliberazione ARERA 23 dicembre 2025, 567/2025/R/efr
+  titolo: Contratto-tipo ai fini dell'erogazione degli incentivi del D.M. 7 agosto 2025 (Conto Termico 3.0)
+  data: '2025-12-23'
+  url: https://www.arera.it/atti-e-provvedimenti/dettaglio/25/567-25
+  stato: vigente
+  etichette: [arera, conto_termico]
+fonti_aggiornamento:
+- raccoglitore: gse_regole_tecniche
+  parole_chiave: [conto termico, regole applicative, regole operative, comunità energetiche, autoconsumo diffuso, CACER, TIAD, certificati bianchi, guida operativa, ritiro dedicato, scambio sul posto, SEU, sistemi semplici di produzione e consumo, sistemi di accumulo, FER X, cogenerazione ad alto rendimento]

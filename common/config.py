@@ -237,6 +237,37 @@ class Settings(BaseSettings):
     # Un'azione in corso senza avanzamenti da questi minuti ha perso il worker: torna in coda
     assistente_minuti_senza_avanzamento: int = 10
 
+    # AURA – assistente specialistico per argomenti (common/specialistica/, progettazione/aura_specialistica.md).
+    # Ora dopo la quale parte il giro notturno (testi da Normattiva, novità dai siti ufficiali,
+    # controllo del server di distribuzione degli elenchi), una volta al giorno per ente
+    specialistica_ora_notturna: int = 3
+    # Passaggi delle fonti ufficiali cercati per domanda e quota del budget di caratteri dei passaggi
+    # (ASSISTENTE_CARATTERI_PASSAGGI) riservata alle fonti ufficiali; il resto va a RAG e web
+    specialistica_passaggi: int = 10
+    specialistica_quota_ufficiali: float = 0.6
+    # Articoli al massimo per norma e pausa tra le chiamate a Normattiva nel giro notturno
+    specialistica_max_articoli: int = 600
+    specialistica_pausa_secondi: float = 0.3
+    # Ricerca web (Archivi → Ricerca web): attesa massima del motore di ricerca
+    specialistica_ricerca_web_timeout: float = 15.0
+    # Raccoglitori notturni (best effort, si possono spegnere: elenco separato da virgole, vuoto = tutti)
+    specialistica_raccoglitori: str = ""
+    # Pareri del MIT: numero da cui partire se nessun parere è ancora noto (0 = non cercare finché
+    # non c'è un parere MIT negli elenchi)
+    specialistica_mit_parere_iniziale: int = 0
+    # Pagine del GSE da sorvegliare (separate da virgole; vuoto = quelle predefinite)
+    specialistica_gse_pagine: str = ""
+    # Indirizzo di ricerca di SentenzeWeb (Cassazione), se cambia
+    specialistica_cassazione_url: str = ""
+    # Server MCP dell'assistente specialistico (servizio mcp-specialistica, Archivi → Server MCP →
+    # «Assistente specialistico»). Nell'API e nel worker: attesa massima di una chiamata (oltre: recupero
+    # interno con un avviso). Nel servizio: codice dell'ente servito (vuoto = NOCOBASE_ENTE o l'unico ente
+    # attivo), chiave d'accesso facoltativa e intestazione che la porta (come la chiave in Archivi)
+    specialistica_mcp_timeout: float = 20.0
+    specialistica_mcp_ente: str = ""
+    specialistica_mcp_chiave: str = ""
+    specialistica_mcp_intestazione: str = "Authorization"
+
     # AURA come server MCP (POST /api/v1/mcp, progettazione/aura_mcp.md): acceso o spento, e
     # chiamate agli strumenti al massimo per chiave in una finestra di minuti (oltre: HTTP 429)
     mcp_server_attivo: bool = True

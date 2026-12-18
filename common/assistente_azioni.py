@@ -106,13 +106,15 @@ async def leggi_blocchi(rag, sessione: str, documento: Documento, max_caratteri:
 class Esecuzione:
     """Una azione: conta le chiamate all'LLM e segnala l'avanzamento dopo ognuna."""
 
-    def __init__(self, llm, avanza: Avanzamento, max_caratteri_unione: int):
+    def __init__(self, llm, avanza: Avanzamento, max_caratteri_unione: int, sistema_aggiunto: str | None = None):
         self.llm = llm
         self.avanza = avanza
         self.max_unione = max_caratteri_unione
         self.fatti = 0
         self.totale = 0
         self.sistema = testo_prompt("azioni_sistema")
+        if sistema_aggiunto:  # AURA: argomento dell'assistente specialistico e sue fonti ufficiali
+            self.sistema = f"{self.sistema}\n\n{sistema_aggiunto}"
 
     async def _chiama(self, nome: str, **valori: str) -> str:
         risposta = (await self.llm.elabora(self.sistema, testo_prompt(nome, **valori))).strip()
@@ -204,6 +206,7 @@ async def esegui(
     caratteri_blocco: int,
     caratteri_unione: int,
     max_blocchi: int,
+    sistema_aggiunto: str | None = None,
 ) -> str:
     """Esegue l'azione e restituisce il risultato in Markdown."""
     if tipo not in TIPI:
@@ -215,7 +218,7 @@ async def esegui(
             f"I documenti selezionati sono troppo lunghi per questa azione ({n_blocchi} blocchi, al massimo "
             f"{max_blocchi}): selezionane meno"
         )
-    e = Esecuzione(llm, avanza, caratteri_unione)
+    e = Esecuzione(llm, avanza, caratteri_unione, sistema_aggiunto)
     if tipo == RIASSUNTO:
         e.totale = sum(len(b) if len(b) > 1 else 0 for _, b in letti) + len(letti)
     else:

@@ -1,0 +1,1098 @@
+# Elenco normativo di base per l'argomento «lavori_pubblici» (Assistente specialistico AURA).
+# Formato: progettazione/aura_specialistica.md e contratto comune degli elenchi.
+# Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quella vigente;
+# 'da_verificare' = estremi o vigenza da confermare da parte dell'amministratore.
+argomento: lavori_pubblici
+versione: "2026.12.2"
+norme:
+- chiave: dlgs-2023-36
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 31 marzo 2023, n. 36
+  titolo: Codice dei contratti pubblici in attuazione dell'articolo 1 della legge 21 giugno 2022, n. 78, recante
+    delega al Governo in materia di contratti pubblici
+  breve: Codice dei contratti pubblici con i relativi allegati (I.1–V.3)
+  urn: "urn:nir:stato:decreto.legislativo:2023-03-31;36"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_contratti
+  - fondamentale
+  - affidamenti
+  - esecuzione
+  - incentivi_funzioni_tecniche
+  tecnodb: []
+- chiave: dlgs-2024-209
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 31 dicembre 2024, n. 209
+  titolo: Disposizioni integrative e correttive al codice dei contratti pubblici, di cui al decreto legislativo
+    31 marzo 2023, n. 36
+  breve: Correttivo al Codice dei contratti pubblici
+  urn: "urn:nir:stato:decreto.legislativo:2024-12-31;209"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_contratti
+  - fondamentale
+  - correttivo
+  tecnodb: []
+- chiave: l-2022-78
+  tipo: legge
+  estremi: L. 21 giugno 2022, n. 78
+  titolo: Delega al Governo in materia di contratti pubblici
+  breve: Legge delega per il nuovo Codice
+  urn: "urn:nir:stato:legge:2022-06-21;78"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_contratti
+  tecnodb: []
+- chiave: dlgs-2016-50
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 18 aprile 2016, n. 50
+  titolo: Codice dei contratti pubblici
+  breve: Codice dei contratti 2016 (abrogato dal 1° luglio 2023, ultrattivo per le procedure avviate prima)
+  urn: "urn:nir:stato:decreto.legislativo:2016-04-18;50"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - codice_contratti
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/Codice-appalti-dlgs-18-aprile-2016-n.50-aggiornato-alla-legge-n.157-2019-Fisco.pdf
+  - Edilizia/lavori pubblici/leggi/DLGS 18 04 16 n 50 Nuovo Codice Appalti.pdf
+  - Edilizia/ospedali/leggi/DL 50 16 coord con correttivo 17 a fronte.pdf
+- chiave: dlgs-2006-163
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 12 aprile 2006, n. 163
+  titolo: Codice dei contratti pubblici relativi a lavori, servizi e forniture in attuazione delle direttive 2004/17/CE
+    e 2004/18/CE
+  breve: Codice dei contratti 2006 (abrogato)
+  urn: "urn:nir:stato:decreto.legislativo:2006-04-12;163"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - codice_contratti
+  tecnodb:
+  - Edilizia/lavori pubblici/codice appalti/CODICEDEICONTRATTIPUBBLICI.pdf
+  - Edilizia/lavori pubblici/codice appalti/DLGS 163 06 codice contratti agg 12 12.pdf
+  - Edilizia/lavori pubblici/codice appalti/dlgs 163 2006 tu appalti pubblici.doc
+  - Edilizia/lavori pubblici/leggi/Codice Appalti Pubblici 23 marzo 2006.pdf
+  - Edilizia/lavori pubblici/leggi/DLGS 163 06 agg 05 10 codice contratti.pdf
+- chiave: dpr-2010-207
+  tipo: dpr
+  estremi: D.P.R. 5 ottobre 2010, n. 207
+  titolo: Regolamento di esecuzione ed attuazione del decreto legislativo 12 aprile 2006, n. 163, recante «Codice
+    dei contratti pubblici relativi a lavori, servizi e forniture in attuazione delle direttive 2004/17/CE e 2004/18/CE»
+  breve: Regolamento di attuazione del Codice 2006 (sostituito dagli allegati del D.Lgs. 36/2023)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2010-10-05;207"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - regolamento_contratti
+  tecnodb:
+  - Edilizia/lavori pubblici/codice appalti/DPR 207 10 reg codice app agg Dic2012.pdf
+  - Edilizia/lavori pubblici/direzione lavori/avcp focus dpr 207.pdf
+  - Edilizia/lavori pubblici/leggi/DPR 05 10 10  n 207 reg attuaz codice contratti.pdf
+- chiave: dpr-1999-554
+  tipo: dpr
+  estremi: D.P.R. 21 dicembre 1999, n. 554
+  titolo: Regolamento di attuazione della legge quadro in materia di lavori pubblici 11 febbraio 1994, n. 109, e
+    successive modificazioni
+  breve: Regolamento della legge Merloni (abrogato)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1999-12-21;554"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - regolamento_contratti
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/DPR 554-1999.doc
+  - Edilizia/strutture/leggi/dpr554.pdf
+- chiave: l-1994-109
+  tipo: legge
+  estremi: L. 11 febbraio 1994, n. 109
+  titolo: Legge quadro in materia di lavori pubblici
+  breve: Legge Merloni (abrogata)
+  urn: "urn:nir:stato:legge:1994-02-11;109"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - codice_contratti
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/Legge 109-1994.doc
+  - Edilizia/lavori pubblici/leggi/Legge merloni 4 aggiornata agosto 2002.doc
+  - Edilizia/strutture/leggi/l109.PDF
+- chiave: dpr-2000-34
+  tipo: dpr
+  estremi: D.P.R. 25 gennaio 2000, n. 34
+  titolo: Regolamento recante istituzione del sistema di qualificazione per gli esecutori di lavori pubblici, ai
+    sensi dell'articolo 8 della legge 11 febbraio 1994, n. 109, e successive modificazioni
+  breve: Qualificazione SOA 2000 (abrogato)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2000-01-25;34"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - qualificazione
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/DPR 34-2000 qualificaz.doc
+- chiave: dm-2000-04-19-145
+  tipo: dm
+  estremi: D.M. Lavori pubblici 19 aprile 2000, n. 145
+  titolo: Regolamento recante il capitolato generale d'appalto dei lavori pubblici, ai sensi dell'articolo 3, comma
+    5, della legge 11 febbraio 1994, n. 109, e successive modificazioni
+  breve: Capitolato generale d'appalto dei lavori pubblici
+  urn: "urn:nir:stato:decreto:2000-04-19;145"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - capitolato
+  - esecuzione
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/DM 19 04 00 n 145 cap gen llpp.doc
+  - Edilizia/lavori pubblici/leggi/DM LLPP 145-2000 cap gen.doc
+- chiave: dpr-2001-384
+  tipo: dpr
+  estremi: D.P.R. 20 agosto 2001, n. 384
+  titolo: Regolamento di semplificazione dei procedimenti di spese in economia
+  breve: Spese in economia (abrogato)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2001-08-20;384"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - affidamenti
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/dpr 384 2001 spese in economia.pdf
+- chiave: dm-2018-03-07-49
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 7 marzo 2018, n. 49
+  titolo: "Regolamento recante: «Approvazione delle linee guida sulle modalità di svolgimento delle funzioni del\
+    \ direttore dei lavori e del direttore dell'esecuzione»"
+  breve: Funzioni del direttore dei lavori e del DEC (superato dall'allegato II.14 del D.Lgs. 36/2023)
+  urn: "urn:nir:stato:decreto:2018-03-07;49"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2023-36 (allegato II.14)
+  etichette:
+  - direzione_lavori
+  - esecuzione
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/DM 07 03 18 n 49 LG DLL e dir esec.pdf
+- chiave: dm-2017-12-01-560
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 1 dicembre 2017, n. 560
+  titolo: Modalità e tempi di progressiva introduzione dei metodi e degli strumenti elettronici di modellazione
+    per l'edilizia e le infrastrutture
+  breve: BIM negli appalti (superato dall'allegato I.9 del D.Lgs. 36/2023)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dlgs-2023-36 (allegato I.9)
+  etichette:
+  - bim
+  - progettazione
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/DM 01 12 17 n 560 BIM negli appalti pubblici.pdf
+- chiave: dpcm-2018-76
+  tipo: dpcm
+  estremi: D.P.C.M. 10 maggio 2018, n. 76
+  titolo: Regolamento recante modalità di svolgimento, tipologie e soglie dimensionali delle opere sottoposte a
+    dibattito pubblico
+  breve: Dibattito pubblico (superato dall'allegato I.6 del D.Lgs. 36/2023)
+  urn: "urn:nir:stato:decreto.del.presidente.del.consiglio.dei.ministri:2018-05-10;76"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2023-36 (allegato I.6)
+  etichette:
+  - dibattito_pubblico
+  - programmazione
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/DPR 10 05 18 n 76 dibattito pubblico oopp.pdf
+- chiave: dm-2016-06-17
+  tipo: dm
+  estremi: D.M. Giustizia 17 giugno 2016
+  titolo: Approvazione delle tabelle dei corrispettivi commisurati al livello qualitativo delle prestazioni di progettazione
+    adottato ai sensi dell'art. 24, comma 8, del decreto legislativo n. 50 del 2016
+  breve: Parametri per i corrispettivi dei servizi di ingegneria e architettura (ora allegato I.13)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2016/07/27/16A05398/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: dlgs-2023-36 (allegato I.13)
+  etichette:
+  - servizi_ingegneria
+  - corrispettivi
+  tecnodb:
+  - Varie/professione/tariffe/leggi/DM 17 06 16 param incarichi prof pa.pdf
+- chiave: dm-2013-10-31-143
+  tipo: dm
+  estremi: D.M. Giustizia 31 ottobre 2013, n. 143
+  titolo: Regolamento recante determinazione dei corrispettivi da porre a base di gara nelle procedure di affidamento
+    di contratti pubblici dei servizi relativi all'architettura ed all'ingegneria
+  breve: Vecchi parametri per i corrispettivi dei servizi tecnici
+  urn: "urn:nir:stato:decreto:2013-10-31;143"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2023-36 (allegato I.13)
+  etichette:
+  - servizi_ingegneria
+  - corrispettivi
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/DM 31 10 13 n 143 parametri gare prof.pdf
+- chiave: dm-2016-12-02-263
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 2 dicembre 2016, n. 263
+  titolo: Regolamento recante definizione dei requisiti che devono possedere gli operatori economici per l'affidamento
+    dei servizi di architettura e ingegneria e individuazione dei criteri per garantire la presenza di giovani professionisti,
+    in forma singola o associata, nei gruppi concorrenti ai bandi relativi a incarichi di progettazione, concorsi
+    di progettazione e di idee, ai sensi dell'articolo 24, commi 2 e 5 del decreto legislativo 18 aprile 2016, n.
+    50
+  breve: Requisiti degli operatori per i servizi di ingegneria (ora allegato II.12)
+  urn: "urn:nir:stato:decreto:2016-12-02;263"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: dlgs-2023-36 (allegato II.12)
+  etichette:
+  - servizi_ingegneria
+  - requisiti
+  tecnodb:
+  - Varie/professione/tariffe/leggi/DM 2 12 16 n 263 req affidam incarichi prof.pdf
+- chiave: dm-2011-11-11-programma
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 11 novembre 2011
+  titolo: Procedura e schemi-tipo per la redazione e la pubblicazione del programma triennale, dei suoi aggiornamenti
+    annuali e dell'elenco annuale dei lavori pubblici
+  breve: Schemi del programma triennale dei lavori (superato dall'allegato I.5)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dlgs-2023-36 (allegato I.5)
+  etichette:
+  - programmazione
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/DM 11 11 11 progr triennale.pdf
+- chiave: anac-lg-1
+  tipo: linee_guida
+  estremi: Linee guida ANAC n. 1 (delibera 14 settembre 2016, n. 973)
+  titolo: Indirizzi generali sull'affidamento dei servizi attinenti all'architettura e all'ingegneria
+  breve: Affidamento dei servizi di ingegneria e architettura (Codice 2016)
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: abrogato
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - anac
+  - servizi_ingegneria
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/Linea guida n.1 aggiornate al dlgs 56_2017_sito.pdf
+- chiave: anac-lg-2
+  tipo: linee_guida
+  estremi: Linee guida ANAC n. 2 (delibera 21 settembre 2016, n. 1005)
+  titolo: Offerta economicamente più vantaggiosa
+  breve: Criteri OEPV (Codice 2016)
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: abrogato
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - anac
+  - criteri_aggiudicazione
+  tecnodb:
+  - Edilizia/lavori pubblici/codice appalti/Anac_LineeGuida_OEPV_n.2_definitive.pdf
+  - Edilizia/lavori pubblici/codice appalti/LineeGuida.n.2.OEPV.aggiornate.correttivo.pdf
+- chiave: anac-lg-4
+  tipo: linee_guida
+  estremi: Linee guida ANAC n. 4 (delibera 26 ottobre 2016, n. 1097)
+  titolo: Procedure per l'affidamento dei contratti pubblici di importo inferiore alle soglie di rilevanza comunitaria,
+    indagini di mercato e formazione e gestione degli elenchi di operatori economici
+  breve: Affidamenti sotto soglia e rotazione (Codice 2016)
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: abrogato
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - anac
+  - sotto_soglia
+  - rotazione
+  tecnodb: []
+- chiave: anac-lg-9
+  tipo: linee_guida
+  estremi: Linee guida ANAC n. 9 (delibera 28 marzo 2018, n. 318)
+  titolo: Monitoraggio delle amministrazioni aggiudicatrici sull'attività dell'operatore economico nei contratti
+    di partenariato pubblico privato
+  breve: Monitoraggio dei contratti di PPP (Codice 2016)
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: abrogato
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - anac
+  - ppp
+  tecnodb:
+  - Edilizia/lavori pubblici/codice appalti/LINEE GUIDA_n_9_Del-318_018 anac PPP.pdf
+  - Edilizia/lavori pubblici/ppp/LINEE GUIDA_n_9_Del-318_018 monitor ppp.pdf
+  - Edilizia/lavori pubblici/ppp/LINEE GUIDA_n_9_Del-318_018 PPP.pdf
+- chiave: anac-lg-11
+  tipo: linee_guida
+  estremi: Linee guida ANAC n. 11 (delibera 26 giugno 2019, n. 570)
+  titolo: Indicazioni per la verifica del rispetto del limite di cui all'articolo 177, comma 1, del codice, da parte
+    dei soggetti pubblici o privati titolari di concessioni di lavori, servizi pubblici o forniture già in essere
+    alla data di entrata in vigore del codice non affidate con la formula della finanza di progetto ovvero con procedure
+    di gara ad evidenza pubblica secondo il diritto dell'Unione europea
+  breve: Affidamenti dei concessionari (Codice 2016)
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: abrogato
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - anac
+  - concessioni
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/Anac-del.570.2019.LineeGuida.11 affidam conc agg dl 32.pdf
+- chiave: anac-pna-2022
+  tipo: linee_guida
+  estremi: ANAC – Piano nazionale anticorruzione 2022 (delibera 17 gennaio 2023, n. 7)
+  titolo: Piano nazionale anticorruzione 2022
+  breve: PNA 2022 (parte speciale sui contratti pubblici)
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/8406f509-5acc-d5eb-1bcb-a780980a988a"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anac
+  - anticorruzione
+  tecnodb: []
+- chiave: l-1990-241
+  tipo: legge
+  estremi: L. 7 agosto 1990, n. 241
+  titolo: Nuove norme in materia di procedimento amministrativo e di diritto di accesso ai documenti amministrativi
+  breve: Procedimento amministrativo, conferenza di servizi, accesso
+  urn: "urn:nir:stato:legge:1990-08-07;241"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimento
+  - conferenza_servizi
+  - fondamentale
+  tecnodb: []
+- chiave: dlgs-2013-33
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 14 marzo 2013, n. 33
+  titolo: Riordino della disciplina riguardante il diritto di accesso civico e gli obblighi di pubblicità, trasparenza
+    e diffusione di informazioni da parte delle pubbliche amministrazioni
+  breve: Trasparenza amministrativa (amministrazione trasparente, bandi e contratti)
+  urn: "urn:nir:stato:decreto.legislativo:2013-03-14;33"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasparenza
+  - fondamentale
+  tecnodb:
+  - Edilizia/lavori pubblici/Decreto_Trasparenza_PA_2013.pdf
+- chiave: l-2012-190
+  tipo: legge
+  estremi: L. 6 novembre 2012, n. 190
+  titolo: Disposizioni per la prevenzione e la repressione della corruzione e dell'illegalità nella pubblica amministrazione
+  breve: Legge anticorruzione
+  urn: "urn:nir:stato:legge:2012-11-06;190"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anticorruzione
+  - fondamentale
+  tecnodb: []
+- chiave: dpr-2013-62
+  tipo: dpr
+  estremi: D.P.R. 16 aprile 2013, n. 62
+  titolo: Regolamento recante codice di comportamento dei dipendenti pubblici, a norma dell'articolo 54 del decreto
+    legislativo 30 marzo 2001, n. 165
+  breve: Codice di comportamento dei dipendenti pubblici
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2013-04-16;62"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anticorruzione
+  - conflitto_interessi
+  tecnodb:
+  - Varie/professione/DPR 62 13 codice comportam dip pubbl.doc
+- chiave: dlgs-2001-165
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 30 marzo 2001, n. 165
+  titolo: Norme generali sull'ordinamento del lavoro alle dipendenze delle amministrazioni pubbliche
+  breve: Testo unico del pubblico impiego (incarichi, art. 53)
+  urn: "urn:nir:stato:decreto.legislativo:2001-03-30;165"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pubblico_impiego
+  tecnodb:
+  - Varie/professione/DLGS 165 01 conferim incarichi.doc
+  - Varie/professione/leggi/dl 30 03 01 n 165 ordinamento del lavoro dipendenti pubblici.doc
+- chiave: dlgs-2005-82
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 7 marzo 2005, n. 82
+  titolo: Codice dell'amministrazione digitale
+  breve: Codice dell'amministrazione digitale
+  urn: "urn:nir:stato:decreto.legislativo:2005-03-07;82"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - digitalizzazione
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/DLGS 82 05 nuovo cod amm dig.pdf
+- chiave: l-2010-136
+  tipo: legge
+  estremi: L. 13 agosto 2010, n. 136
+  titolo: Piano straordinario contro le mafie, nonché delega al Governo in materia di normativa antimafia
+  breve: Tracciabilità dei flussi finanziari (art. 3)
+  urn: "urn:nir:stato:legge:2010-08-13;136"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - tracciabilita
+  - antimafia
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/DLGS 136 10 e DL 187 10 sicur e tracciab pagam.doc
+- chiave: dlgs-2011-159
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 6 settembre 2011, n. 159
+  titolo: Codice delle leggi antimafia e delle misure di prevenzione, nonché nuove disposizioni in materia di documentazione
+    antimafia, a norma degli articoli 1 e 2 della legge 13 agosto 2010, n. 136
+  breve: Codice antimafia (documentazione antimafia)
+  urn: "urn:nir:stato:decreto.legislativo:2011-09-06;159"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antimafia
+  - controlli
+  tecnodb: []
+- chiave: dlgs-2002-231
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 9 ottobre 2002, n. 231
+  titolo: Attuazione della direttiva 2000/35/CE relativa alla lotta contro i ritardi di pagamento nelle transazioni
+    commerciali
+  breve: Ritardi di pagamento nelle transazioni commerciali
+  urn: "urn:nir:stato:decreto.legislativo:2002-10-09;231"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pagamenti
+  - esecuzione
+  tecnodb: []
+- chiave: dlgs-2012-192
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 9 novembre 2012, n. 192
+  titolo: Modifiche al decreto legislativo 9 ottobre 2002, n. 231, per l'integrale recepimento della direttiva 2011/7/UE
+    relativa alla lotta contro i ritardi di pagamento nelle transazioni commerciali, a norma dell'articolo 10, comma
+    1, della legge 11 novembre 2011, n. 180
+  breve: Termini di pagamento (recepimento direttiva 2011/7/UE)
+  urn: "urn:nir:stato:decreto.legislativo:2012-11-09;192"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pagamenti
+  tecnodb:
+  - Edilizia/lavori pubblici/DLGS 09 11 12 n 192 ritardo pagam.pdf
+- chiave: dl-2012-95
+  tipo: decreto_legge
+  estremi: D.L. 6 luglio 2012, n. 95
+  titolo: Disposizioni urgenti per la revisione della spesa pubblica con invarianza dei servizi ai cittadini nonché
+    misure di rafforzamento patrimoniale delle imprese del settore bancario
+  breve: Spending review (obblighi Consip e centrali di committenza, art. 1)
+  urn: "urn:nir:stato:decreto.legge:2012-07-06;95"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - centrali_committenza
+  - spending_review
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/DLGS 95 12 spending review.pdf
+- chiave: l-1994-20
+  tipo: legge
+  estremi: L. 14 gennaio 1994, n. 20
+  titolo: Disposizioni in materia di giurisdizione e controllo della Corte dei conti
+  breve: Giurisdizione e controllo della Corte dei conti (responsabilità erariale)
+  urn: "urn:nir:stato:legge:1994-01-14;20"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - corte_conti
+  - responsabilita_erariale
+  tecnodb: []
+- chiave: l-2026-1
+  tipo: legge
+  estremi: L. 7 gennaio 2026, n. 1
+  titolo: Modifiche alla legge 14 gennaio 1994, n. 20, e altre disposizioni, nonché delega al Governo in materia
+    di funzioni della Corte dei conti e di responsabilità amministrativa e per danno erariale
+  breve: Riforma della Corte dei conti e della responsabilità erariale
+  urn: "urn:nir:stato:legge:2026-01-07;1"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - corte_conti
+  - responsabilita_erariale
+  tecnodb: []
+- chiave: dpr-2001-327
+  tipo: dpr
+  estremi: D.P.R. 8 giugno 2001, n. 327
+  titolo: Testo unico delle disposizioni legislative e regolamentari in materia di espropriazione per pubblica utilità
+  breve: Testo unico espropri
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2001-06-08;327"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - espropri
+  tecnodb:
+  - Edilizia/lavori pubblici/merloni/testo unico espropri.pdf
+  - Edilizia/strutture/leggi/dpr327.pdf
+- chiave: l-1988-67
+  tipo: legge
+  estremi: L. 11 marzo 1988, n. 67
+  titolo: Disposizioni per la formazione del bilancio annuale e pluriennale dello Stato (legge finanziaria 1988)
+  breve: "Art. 20: programma straordinario di investimenti in edilizia sanitaria"
+  urn: "urn:nir:stato:legge:1988-03-11;67"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+  - finanziamenti
+  tecnodb: []
+- chiave: dl-2021-77
+  tipo: decreto_legge
+  estremi: D.L. 31 maggio 2021, n. 77
+  titolo: Governance del Piano nazionale di ripresa e resilienza e prime misure di rafforzamento delle strutture
+    amministrative e di accelerazione e snellimento delle procedure
+  breve: Governance PNRR e procedure accelerate per gli interventi PNRR/PNC
+  urn: "urn:nir:stato:decreto.legge:2021-05-31;77"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pnrr
+  tecnodb: []
+- chiave: dl-2020-76
+  tipo: decreto_legge
+  estremi: D.L. 16 luglio 2020, n. 76
+  titolo: Misure urgenti per la semplificazione e l'innovazione digitale
+  breve: Decreto semplificazioni 2020 (regimi transitori degli affidamenti)
+  urn: "urn:nir:stato:decreto.legge:2020-07-16;76"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - semplificazioni
+  tecnodb: []
+- chiave: dl-2019-32
+  tipo: decreto_legge
+  estremi: D.L. 18 aprile 2019, n. 32
+  titolo: Disposizioni urgenti per il rilancio del settore dei contratti pubblici, per l'accelerazione degli interventi
+    infrastrutturali, di rigenerazione urbana e di ricostruzione a seguito di eventi sismici
+  breve: Sblocca cantieri (modifiche al Codice 2016)
+  urn: "urn:nir:stato:decreto.legge:2019-04-18;32"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_contratti
+  tecnodb:
+  - Sicurezza/cantieri 494/leggi/DL 32 2019 Sblocca-cantieri con note.pdf
+- chiave: dl-2022-50
+  tipo: decreto_legge
+  estremi: D.L. 17 maggio 2022, n. 50
+  titolo: Misure urgenti in materia di politiche energetiche nazionali, produttività delle imprese e attrazione
+    degli investimenti, nonché in materia di politiche sociali e di crisi ucraina
+  breve: "Art. 26: adeguamento straordinario dei prezzi dei lavori (caro materiali)"
+  urn: "urn:nir:stato:decreto.legge:2022-05-17;50"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - revisione_prezzi
+  tecnodb: []
+- chiave: dl-2021-73
+  tipo: decreto_legge
+  estremi: D.L. 25 maggio 2021, n. 73
+  titolo: Misure urgenti connesse all'emergenza da COVID-19, per le imprese, il lavoro, i giovani, la salute e i
+    servizi territoriali
+  breve: "Art. 1-septies: compensazioni per i prezzi dei materiali da costruzione"
+  urn: "urn:nir:stato:decreto.legge:2021-05-25;73"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - revisione_prezzi
+  tecnodb: []
+- chiave: dir-2014-24
+  tipo: direttiva_ue
+  estremi: Direttiva 2014/24/UE
+  titolo: Direttiva sugli appalti pubblici e che abroga la direttiva 2004/18/CE
+  breve: Direttiva appalti pubblici
+  urn: null
+  celex: 32014L0024
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ue
+  - appalti
+  tecnodb: []
+- chiave: dir-2014-23
+  tipo: direttiva_ue
+  estremi: Direttiva 2014/23/UE
+  titolo: Direttiva sull'aggiudicazione dei contratti di concessione
+  breve: Direttiva concessioni
+  urn: null
+  celex: 32014L0023
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ue
+  - concessioni
+  tecnodb: []
+- chiave: dir-2014-25
+  tipo: direttiva_ue
+  estremi: Direttiva 2014/25/UE
+  titolo: Direttiva sulle procedure d'appalto degli enti erogatori nei settori dell'acqua, dell'energia, dei trasporti
+    e dei servizi postali e che abroga la direttiva 2004/17/CE
+  breve: Direttiva settori speciali
+  urn: null
+  celex: 32014L0025
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ue
+  - settori_speciali
+  tecnodb: []
+- chiave: dir-2004-18
+  tipo: direttiva_ue
+  estremi: Direttiva 2004/18/CE
+  titolo: Direttiva relativa al coordinamento delle procedure di aggiudicazione degli appalti pubblici di lavori,
+    di forniture e di servizi
+  breve: Vecchia direttiva appalti (abrogata)
+  urn: null
+  celex: 32004L0018
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: dir-2014-24
+  etichette:
+  - ue
+  - appalti
+  tecnodb: []
+- chiave: reg-ue-2016-7
+  tipo: regolamento_ue
+  estremi: Regolamento di esecuzione (UE) 2016/7
+  titolo: Regolamento che stabilisce il modello di formulario per il documento di gara unico europeo
+  breve: Documento di gara unico europeo (DGUE)
+  urn: null
+  celex: 32016R0007
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ue
+  - dgue
+  tecnodb:
+  - Edilizia/lavori pubblici/codice appalti/linee-guida-dgue-27-07-2016.pdf
+- chiave: dm-2022-06-23-256
+  tipo: dm
+  estremi: D.M. Transizione ecologica 23 giugno 2022, n. 256
+  titolo: Criteri ambientali minimi per l'affidamento del servizio di progettazione di interventi edilizi, per l'affidamento
+    dei lavori per interventi edilizi e per l'affidamento congiunto di progettazione e lavori per interventi edilizi
+  breve: CAM edilizia (obbligatori ex art. 57 D.Lgs. 36/2023)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/08/06/22A04307/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cam
+  - sostenibilita
+  - fondamentale
+  tecnodb: []
+- chiave: dm-2017-10-11-cam
+  tipo: dm
+  estremi: D.M. Ambiente 11 ottobre 2017
+  titolo: Criteri ambientali minimi per l'affidamento di servizi di progettazione e lavori per la nuova costruzione,
+    ristrutturazione e manutenzione di edifici pubblici
+  breve: CAM edilizia 2017 (sostituiti)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2022-06-23-256
+  etichette:
+  - cam
+  tecnodb:
+  - Ambiente/acquisti verdi/leggi/DM 11 10 17 nuovi CAM edilizia e servizi prog.doc
+  - Ambiente/acquisti verdi/leggi/DM 11 10 17 nuovi CAM edilizia e servizi prog.pdf
+- chiave: dm-2017-01-11-cam
+  tipo: dm
+  estremi: D.M. Ambiente 11 gennaio 2017
+  titolo: Adozione dei criteri ambientali minimi per gli arredi per interni, per l'edilizia e per i prodotti tessili
+  breve: CAM edilizia gennaio 2017 (sostituiti)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2022-06-23-256
+  etichette:
+  - cam
+  tecnodb:
+  - Ambiente/acquisti verdi/leggi/DM 11 01 17 A2 CAM edilizia agg DL 50.pdf
+- chiave: dm-2015-12-24-cam
+  tipo: dm
+  estremi: D.M. Ambiente 24 dicembre 2015
+  titolo: Adozione dei criteri ambientali minimi per l'affidamento di servizi di progettazione e lavori per la nuova
+    costruzione, ristrutturazione e manutenzione di edifici per la gestione dei cantieri della pubblica amministrazione
+    e criteri ambientali minimi per le forniture di ausili per l'incontinenza
+  breve: CAM edilizia 2015 (sostituiti)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2022-06-23-256
+  etichette:
+  - cam
+  tecnodb:
+  - Sicurezza/cantieri 494/leggi/DM 24 12 15 CAM servizi progettaz e lavori costr ristr.pdf
+- chiave: dlgs-2008-81
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 9 aprile 2008, n. 81
+  titolo: Attuazione dell'articolo 1 della legge 3 agosto 2007, n. 123, in materia di tutela della salute e della
+    sicurezza nei luoghi di lavoro
+  breve: Testo unico sicurezza – Titolo IV cantieri (PSC, costi della sicurezza, CSP/CSE)
+  urn: "urn:nir:stato:decreto.legislativo:2008-04-09;81"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sicurezza_cantieri
+  - costi_sicurezza
+  tecnodb: []
+- chiave: uni-11337
+  tipo: norma_tecnica
+  estremi: UNI 11337 (serie)
+  titolo: Edilizia e opere di ingegneria civile - Gestione digitale dei processi informativi delle costruzioni
+  breve: Gestione informativa digitale (BIM)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bim
+  - progettazione
+  tecnodb: []
+documenti:
+- chiave: cdc-ssrr-2026-14-qmig
+  tipo: sentenza_corte_conti
+  estremi: Corte dei conti, Sezioni riunite in sede di controllo, deliberazione n. 14/SSRRCO/QMIG/2026 del 29 maggio
+    2026
+  titolo: Questioni interpretative sull'applicazione dell'art. 45 del D.Lgs. 36/2023 in materia di incentivi per
+    funzioni tecniche (pronuncia di orientamento generale su richiesta della Sezione Lazio)
+  data: "2026-05-29"
+  url: "https://www.corteconti.it/Download?id=d4213bad-2db9-4fa3-8dc5-f1d2b3371372"
+  stato: vigente
+  etichette:
+  - incentivi_funzioni_tecniche
+  - art_45
+- chiave: cdc-sezaut-2021-16-qmig
+  tipo: sentenza_corte_conti
+  estremi: Corte dei conti, Sezione delle autonomie, deliberazione n. 16/SEZAUT/2021/QMIG del 26 ottobre 2021
+  titolo: Adozione del regolamento funzionale alla distribuzione degli incentivi per la progettazione (art. 113,
+    c. 3, D.Lgs. 50/2016)
+  data: "2021-10-26"
+  url: "https://www.corteconti.it/Download?id=f2fd0442-9b9c-482f-9751-80dbfd430d9f"
+  stato: vigente
+  etichette:
+  - incentivi_funzioni_tecniche
+- chiave: cdc-sezaut-2019-26-qmig
+  tipo: sentenza_corte_conti
+  estremi: Corte dei conti, Sezione delle autonomie, deliberazione n. 26/SEZAUT/2019/QMIG del 30 ottobre 2019
+  titolo: Incentivi tecnici (art. 113, c. 2, D.Lgs. 50/2016) e tetto dei trattamenti accessori
+  data: "2019-10-30"
+  url: "https://www.corteconti.it/Download?id=f35f0d8b-fd81-4d88-ad93-feb4a945af8f"
+  stato: vigente
+  etichette:
+  - incentivi_funzioni_tecniche
+- chiave: cdc-sezaut-2019-15-qmig
+  tipo: sentenza_corte_conti
+  estremi: Corte dei conti, Sezione delle autonomie, deliberazione n. 15/SEZAUT/2019/QMIG del 25 giugno 2019
+  titolo: Incentivi al personale dipendente (art. 113 D.Lgs. 50/2016)
+  data: "2019-06-25"
+  url: "https://www.corteconti.it/Download?id=03b2a090-136d-4304-871a-30e2aaf5797e"
+  stato: vigente
+  etichette:
+  - incentivi_funzioni_tecniche
+- chiave: cdc-sezaut-2019-2-qmig
+  tipo: sentenza_corte_conti
+  estremi: Corte dei conti, Sezione delle autonomie, deliberazione n. 2/SEZAUT/2019/QMIG del 9 gennaio 2019
+  titolo: Possibilità di riconoscere gli incentivi dell'art. 113 D.Lgs. 50/2016 anche per gli affidamenti senza
+    gara
+  data: "2019-01-09"
+  url: "https://www.corteconti.it/Download?id=d899b3ab-11ca-4061-aa9b-73d79ca501e9"
+  stato: vigente
+  etichette:
+  - incentivi_funzioni_tecniche
+  - affidamenti_diretti
+- chiave: cdc-sezaut-2018-6-qmig
+  tipo: sentenza_corte_conti
+  estremi: Corte dei conti, Sezione delle autonomie, deliberazione n. 6/SEZAUT/2018/QMIG del 26 aprile 2018
+  titolo: Incentivi per funzioni tecniche e trattamento economico accessorio (art. 113 D.Lgs. 50/2016 – art. 1,
+    c. 526, L. 205/2017)
+  data: "2018-04-26"
+  url: "https://www.corteconti.it/Download?id=f04d37ca-2dcd-434f-86e5-fe8f9b10975b"
+  stato: vigente
+  etichette:
+  - incentivi_funzioni_tecniche
+- chiave: cdc-ssrr-2016-12-qmig
+  tipo: sentenza_corte_conti
+  estremi: Corte dei conti, Sezioni riunite in sede di controllo, deliberazione n. 12/2016/SSRRCO/QMIG del 26 luglio
+    2016
+  titolo: Deroga all'obbligo di approvvigionarsi tramite le convenzioni Consip o le centrali di committenza
+  data: "2016-07-26"
+  url: "https://www.corteconti.it/Download?id=dd684054-0ee7-46a2-a711-5a0203bbd1ba"
+  stato: vigente
+  etichette:
+  - centrali_committenza
+  - consip
+- chiave: mit-parere-2190
+  tipo: parere_mit
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 2190 del 07/04/2025
+  titolo: Art. 45, comma 1, D.Lgs. 36/2023 – Incentivi per funzioni tecniche negli affidamenti diretti
+  data: "2025-04-07"
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/2190"
+  stato: vigente
+  etichette:
+  - incentivi_funzioni_tecniche
+  - affidamenti_diretti
+- chiave: mit-parere-3233
+  tipo: parere_mit
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3233 del 27/02/2025
+  titolo: Incentivi per funzioni tecniche – attività incentivabili (allegato I.10)
+  data: "2025-02-27"
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3233"
+  stato: vigente
+  etichette:
+  - incentivi_funzioni_tecniche
+- chiave: mit-parere-3373
+  tipo: parere_mit
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3373 del 03/04/2025
+  titolo: Riconoscimento degli incentivi tecnici per procedure di gara gestite da SUA o CUC
+  data: "2025-04-03"
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3373"
+  stato: vigente
+  etichette:
+  - incentivi_funzioni_tecniche
+  - centrali_committenza
+- chiave: mit-parere-2141
+  tipo: parere_mit
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 2141 del 03/06/2024
+  titolo: "Art. 49, comma 2, D.Lgs. 36/2023 – Principio di rotazione: corretta applicazione"
+  data: "2024-06-03"
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/2141"
+  stato: vigente
+  etichette:
+  - rotazione
+  - affidamenti_diretti
+- chiave: mit-parere-2145
+  tipo: parere_mit
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 2145 del 07/04/2025
+  titolo: Art. 49, comma 6, D.Lgs. 36/2023 – Deroga al principio di rotazione per gli affidamenti sotto 5.000 euro
+  data: "2025-04-07"
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/2145"
+  stato: vigente
+  etichette:
+  - rotazione
+  - affidamenti_diretti
+- chiave: mit-parere-3635
+  tipo: parere_mit
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3635 del 23/06/2025
+  titolo: Art. 49 D.Lgs. 36/2023 – La rotazione si applica con riferimento alla decisione a contrarre o alla stipula?
+  data: "2025-06-23"
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3635"
+  stato: vigente
+  etichette:
+  - rotazione
+- chiave: mit-parere-3854
+  tipo: parere_mit
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3854 del 11/12/2025
+  titolo: Revisione prezzi – normativa applicabile per appalti banditi prima del 30/06/2023 con offerte in scadenza
+    dopo
+  data: "2025-12-11"
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3854"
+  stato: vigente
+  etichette:
+  - revisione_prezzi
+- chiave: mit-parere-3396
+  tipo: parere_mit
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3396 del 19/11/2025
+  titolo: Applicazione della revisione prezzi dopo l'approvazione del certificato di regolare esecuzione
+  data: "2025-11-19"
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3396"
+  stato: vigente
+  etichette:
+  - revisione_prezzi
+  - collaudo
+- chiave: mit-parere-4126
+  tipo: parere_mit
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4126 del 02/03/2026
+  titolo: Varianti, modifiche contrattuali e importo massimo degli affidamenti diretti
+  data: "2026-03-02"
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4126"
+  stato: vigente
+  etichette:
+  - varianti
+  - modifiche_contrattuali
+  - affidamenti_diretti
+fonti_aggiornamento:
+- raccoglitore: corte_conti
+  parole_chiave:
+  - incentivi per funzioni tecniche
+  - articolo 45 decreto legislativo 36/2023
+  - affidamento diretto
+  - principio di rotazione
+  - revisione prezzi
+  - danno erariale
+  - varianti in corso d'opera
+  - ritardo nell'esecuzione
+  - frazionamento artificioso
+  - centrali di committenza
+  - azienda sanitaria
+- raccoglitore: mit_pareri
+  parole_chiave:
+  - incentivi per funzioni tecniche
+  - affidamento diretto
+  - rotazione
+  - revisione prezzi
+  - adeguamento prezzi
+  - modifiche contrattuali
+  - varianti
+  - RUP
+  - sotto-soglia
+  - collaudo
+  - prezzari

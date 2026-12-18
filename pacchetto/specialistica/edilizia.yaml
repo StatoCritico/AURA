@@ -1,0 +1,1507 @@
+# Elenco normativo di base per l'argomento «edilizia» (Assistente specialistico AURA).
+# Formato: progettazione/aura_specialistica.md e contratto comune degli elenchi.
+# Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quella vigente;
+# 'da_verificare' = estremi o vigenza da confermare da parte dell'amministratore.
+argomento: edilizia
+versione: "2026.12.2"
+norme:
+- chiave: dpr-2001-380
+  tipo: dpr
+  estremi: D.P.R. 6 giugno 2001, n. 380
+  titolo: Testo unico delle disposizioni legislative e regolamentari in materia edilizia
+  breve: Testo unico dell'edilizia (titoli abilitativi, agibilità, norme strutturali e sismiche)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2001-06-06;380"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_abilitativi
+  - testo_unico
+  - fondamentale
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/dpr380_01 testo unicoedilizia.pdf
+  - Edilizia/strutture/leggi/dpr3301n380.pdf
+  - Edilizia/urbanistica/DIA/leggi/dpr 380 01 allegato 1 tavola corrisp.pdf
+  - Edilizia/urbanistica/DIA/leggi/dpr 380 01 TU edilizia.doc
+  - Edilizia/urbanistica/DIA/leggi/DPR380-2001.pdf
+- chiave: l-1942-1150
+  tipo: legge
+  estremi: L. 17 agosto 1942, n. 1150
+  titolo: Legge urbanistica
+  breve: Legge urbanistica statale
+  urn: "urn:nir:stato:legge:1942-08-17;1150"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - urbanistica
+  tecnodb:
+  - Edilizia/urbanistica/leggi/legge 1942 n 1150 modifiche success.doc
+  - Edilizia/urbanistica/leggi/legge 1942 n 1150 urban statale.pdf
+- chiave: dm-1968-04-02-1444
+  tipo: dm
+  estremi: D.M. 2 aprile 1968, n. 1444
+  titolo: Limiti inderogabili di densità edilizia, di altezza, di distanza fra i fabbricati e rapporti massimi tra
+    spazi destinati agli insediamenti residenziali e produttivi e spazi pubblici o riservati alle attività collettive,
+    a verde pubblico o a parcheggi, da osservare ai fini della formazione dei nuovi strumenti urbanistici o della
+    revisione di quelli esistenti, ai sensi dell'art. 17 della legge 6 agosto 1967, n. 765
+  breve: Standard urbanistici e distanze tra fabbricati
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1968/04/16/1288Q004/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - urbanistica
+  - distanze
+  - fondamentale
+  tecnodb:
+  - Edilizia/urbanistica/leggi/DM 1444 1968 standard minimi urbanistici.doc
+- chiave: dm-1975-07-05
+  tipo: dm
+  estremi: D.M. Sanità 5 luglio 1975
+  titolo: Modificazioni alle istruzioni ministeriali 20 giugno 1896 relativamente all'altezza minima ed ai requisiti
+    igienico-sanitari principali dei locali d'abitazione
+  breve: Requisiti igienico-sanitari dei locali di abitazione
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - igiene_edilizia
+  tecnodb:
+  - Edilizia/urbanistica/igiene/leggi/DM 05 07 1975 req igienico sanitari minimi dei locali.doc
+  - Edilizia/urbanistica/leggi/dm 5 7 1975 req igiene abitaz.doc
+- chiave: l-1989-122
+  tipo: legge
+  estremi: L. 24 marzo 1989, n. 122
+  titolo: Disposizioni in materia di parcheggi, programma triennale per le aree urbane maggiormente popolate, nonché
+    modificazioni di alcune norme del testo unico sulla disciplina della circolazione stradale, approvato con decreto
+    del Presidente della Repubblica 15 giugno 1959, n. 393
+  breve: Legge Tognoli sui parcheggi pertinenziali
+  urn: "urn:nir:stato:legge:1989-03-24;122"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - parcheggi
+  tecnodb:
+  - Edilizia/urbanistica/leggi/L 24 03 89 n 122 parcheggi.doc
+  - Edilizia/urbanistica/strade/leggi/L 25 03 89 n 122 parcheggi tognoli.doc
+- chiave: dlgs-2016-222
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 25 novembre 2016, n. 222
+  titolo: Individuazione di procedimenti oggetto di autorizzazione, segnalazione certificata di inizio di attività
+    (SCIA), silenzio assenso e comunicazione e di definizione dei regimi amministrativi applicabili a determinate
+    attività e procedimenti, ai sensi dell'articolo 5 della legge 7 agosto 2015, n. 124
+  breve: SCIA 2 – Tabella A dei regimi amministrativi edilizi
+  urn: "urn:nir:stato:decreto.legislativo:2016-11-25;222"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_abilitativi
+  - scia
+  tecnodb:
+  - Edilizia/urbanistica/DIA/leggi/Decreto-legislativo-Scia2_Gazzetta-Ufficiale.pdf
+  - Edilizia/urbanistica/DIA/leggi/Decreto-Scia2_allegato-tabellaA.pdf
+- chiave: dlgs-2016-126
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 30 giugno 2016, n. 126
+  titolo: Attuazione della delega in materia di segnalazione certificata di inizio attività (SCIA), a norma dell'articolo
+    5 della legge 7 agosto 2015, n. 124
+  breve: SCIA 1 – disciplina generale della SCIA
+  urn: "urn:nir:stato:decreto.legislativo:2016-06-30;126"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_abilitativi
+  - scia
+  tecnodb: []
+- chiave: dm-2018-03-02
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 2 marzo 2018
+  titolo: Approvazione del glossario contenente l'elenco non esaustivo delle principali opere edilizie realizzabili
+    in regime di attività edilizia libera, ai sensi dell'articolo 1, comma 2, del decreto legislativo 25 novembre
+    2016, n. 222
+  breve: Glossario dell'edilizia libera
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/04/07/18A02406/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_abilitativi
+  - edilizia_libera
+  tecnodb:
+  - Edilizia/urbanistica/DIA/leggi/DM 02 03 18 glossario edilizia libera.pdf
+- chiave: intesa-2016-10-20-ret
+  tipo: linee_guida
+  estremi: Intesa Governo-Regioni-Comuni 20 ottobre 2016
+  titolo: Intesa concernente l'adozione del regolamento edilizio-tipo di cui all'articolo 4, comma 1-sexies, del
+    decreto del Presidente della Repubblica 6 giugno 2001, n. 380
+  breve: Regolamento edilizio tipo (RET) e definizioni tecniche uniformi
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2016/11/16/16A08003/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - regolamento_edilizio
+  tecnodb: []
+- chiave: l-1989-13
+  tipo: legge
+  estremi: L. 9 gennaio 1989, n. 13
+  titolo: Disposizioni per favorire il superamento e l'eliminazione delle barriere architettoniche negli edifici
+    privati
+  breve: Barriere architettoniche negli edifici privati
+  urn: "urn:nir:stato:legge:1989-01-09;13"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - fondamentale
+  tecnodb:
+  - Edilizia/handicap/leggi/Legge 13 1989 superam barriere archit.doc
+  - Edilizia/urbanistica/leggi/legge 13 1989 domanda barr archit.pdf
+- chiave: dm-1989-06-14-236
+  tipo: dm
+  estremi: D.M. Lavori pubblici 14 giugno 1989, n. 236
+  titolo: Prescrizioni tecniche necessarie a garantire l'accessibilità, l'adattabilità e la visitabilità degli edifici
+    privati e di edilizia residenziale pubblica sovvenzionata e agevolata, ai fini del superamento e dell'eliminazione
+    delle barriere architettoniche
+  breve: Prescrizioni tecniche su accessibilità, adattabilità e visitabilità
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1989/06/23/089G0298/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - fondamentale
+  tecnodb:
+  - Edilizia/handicap/leggi/dm 236 - 89 barriere arch.doc
+  - Edilizia/handicap/leggi/dm 236 89 prescriz tecniche barriere archit.doc
+  - Edilizia/piscine/leggi/dm 236 - 89 barriere arch.doc
+- chiave: circ-1989-06-22-1669
+  tipo: circolare
+  estremi: Circolare Min. Lavori pubblici 22 giugno 1989, n. 1669/U.L.
+  titolo: Circolare esplicativa della legge 9 gennaio 1989, n. 13
+  breve: Chiarimenti sulla L. 13/1989
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  tecnodb:
+  - Edilizia/handicap/leggi/Circolare 1669 89 esplicativa legge 13 1989.doc
+- chiave: dpr-1996-503
+  tipo: dpr
+  estremi: D.P.R. 24 luglio 1996, n. 503
+  titolo: Regolamento recante norme per l'eliminazione delle barriere architettoniche negli edifici, spazi e servizi
+    pubblici
+  breve: Barriere architettoniche negli edifici e spazi pubblici
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1996-07-24;503"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - edifici_pubblici
+  - fondamentale
+  tecnodb:
+  - Edilizia/handicap/leggi/DPR 24 07 96 n 503 elim barr archit pubblici.doc
+  - Edilizia/handicap/leggi/DPR 503 1996 barriere archit edif pubblici.doc
+  - Edilizia/handicap/leggi/Dpr 503 96 barriere arch.doc
+  - Edilizia/piscine/leggi/Dpr 503 96 barriere arch.doc
+- chiave: l-1992-104
+  tipo: legge
+  estremi: L. 5 febbraio 1992, n. 104
+  titolo: Legge-quadro per l'assistenza, l'integrazione sociale e i diritti delle persone handicappate
+  breve: Legge-quadro sulla disabilità (art. 24 barriere architettoniche)
+  urn: "urn:nir:stato:legge:1992-02-05;104"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  tecnodb:
+  - Edilizia/handicap/leggi/L 05 02 92 n.104 assistenza handicap.doc
+- chiave: l-1995-447
+  tipo: legge
+  estremi: L. 26 ottobre 1995, n. 447
+  titolo: Legge quadro sull'inquinamento acustico
+  breve: Legge quadro sull'inquinamento acustico
+  urn: "urn:nir:stato:legge:1995-10-26;447"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  tecnodb:
+  - Edilizia/acustica/impianti/leggi/Legge_447_95.pdf
+  - Edilizia/acustica/leggi/legge 26 10 95 n 447 acustica.pdf
+  - Sicurezza/lavoro 626/rumore/leggi/legge quadro inq acustico 447.pdf
+- chiave: dpcm-1997-12-05
+  tipo: dpcm
+  estremi: D.P.C.M. 5 dicembre 1997
+  titolo: Determinazione dei requisiti acustici passivi degli edifici
+  breve: Requisiti acustici passivi degli edifici
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1997/12/22/97A10190/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - requisiti_acustici
+  - fondamentale
+  tecnodb:
+  - Edilizia/acustica/edifici/OPUSCOLO dpcm 5-12-1997.pdf
+  - Edilizia/acustica/impianti/leggi/DPCM 5 dicembre 1997.pdf
+  - Edilizia/acustica/leggi/decreto 5 12 97 acustica.pdf
+  - Edilizia/acustica/leggi/DPCM 5 dicembre 1997.pdf
+- chiave: dpcm-1997-11-14
+  tipo: dpcm
+  estremi: D.P.C.M. 14 novembre 1997
+  titolo: Determinazione dei valori limite delle sorgenti sonore
+  breve: Valori limite delle sorgenti sonore
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1997/12/01/097A9602/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  tecnodb:
+  - Edilizia/acustica/impianti/leggi/DPCM_14_11_97.pdf
+  - Edilizia/acustica/leggi/DPCM 14 novembre 1997.pdf
+- chiave: dpcm-1991-03-01
+  tipo: dpcm
+  estremi: D.P.C.M. 1 marzo 1991
+  titolo: Limiti massimi di esposizione al rumore negli ambienti abitativi e nell'ambiente esterno
+  breve: Limiti di esposizione al rumore (regime transitorio)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1991/03/08/091A1149/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  tecnodb:
+  - Edilizia/acustica/leggi/Dpcm 01 03 91 testo coord.pdf
+- chiave: dm-1998-03-16
+  tipo: dm
+  estremi: D.M. Ambiente 16 marzo 1998
+  titolo: Tecniche di rilevamento e di misurazione dell'inquinamento acustico
+  breve: Tecniche di misura dell'inquinamento acustico
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1998/04/01/098A2679/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - misure
+  tecnodb:
+  - Edilizia/acustica/leggi/DM 16 03 98 misura rumore.pdf
+- chiave: dm-1996-12-11
+  tipo: dm
+  estremi: D.M. Ambiente 11 dicembre 1996
+  titolo: Applicazione del criterio differenziale per gli impianti a ciclo produttivo continuo
+  breve: Criterio differenziale per impianti a ciclo continuo
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1997/03/04/097A1597/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  tecnodb:
+  - Edilizia/acustica/leggi/dm 11_12_96 rum crit diff.pdf
+- chiave: dlgs-2017-42
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 17 febbraio 2017, n. 42
+  titolo: Disposizioni in materia di armonizzazione della normativa nazionale in materia di inquinamento acustico,
+    a norma dell'articolo 19, comma 2, lettere a), b), c), d), e), f) e h) della legge 30 ottobre 2014, n. 161
+  breve: Armonizzazione della normativa sull'inquinamento acustico (tecnico competente)
+  urn: "urn:nir:stato:decreto.legislativo:2017-02-17;42"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  tecnodb: []
+- chiave: uni-11367
+  tipo: norma_tecnica
+  estremi: UNI 11367
+  titolo: Acustica in edilizia - Classificazione acustica delle unità immobiliari - Procedura di valutazione e verifica
+    in opera
+  breve: Classificazione acustica delle unità immobiliari
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - requisiti_acustici
+  tecnodb:
+  - Edilizia/acustica/UNI/UNI 11367 2010 classif acust immob.pdf
+- chiave: uni-en-iso-12354
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 12354 (serie)
+  titolo: Acustica in edilizia - Valutazione delle prestazioni acustiche di edifici a partire dalle prestazioni
+    di prodotti
+  breve: Calcolo previsionale dei requisiti acustici degli edifici
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - requisiti_acustici
+  tecnodb:
+  - Edilizia/acustica/impianti/UNI/UNI EN 12354-5 2009 liv sono imp tecn.pdf
+  - Edilizia/acustica/impianti/UNI/UNI EN 12354-5 EC1 2010 liv sono imp tecn.pdf
+  - Edilizia/acustica/UNI/UNI EN 12354-1 2002 IT rum aerea.pdf
+  - Edilizia/acustica/UNI/UNI EN 12354-2 2002 IT rum calpest.pdf
+  - Edilizia/acustica/UNI/UNI EN 12354-3 2002 isolam acust rum est.pdf
+- chiave: uni-en-iso-717
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 717-1 e 717-2
+  titolo: Acustica - Valutazione dell'isolamento acustico in edifici e di elementi di edificio
+  breve: Indici di valutazione dell'isolamento acustico (via aerea e calpestio)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  tecnodb:
+  - Edilizia/acustica/UNI/UNI 717-1 2007 ita val isolam acust.pdf
+  - Edilizia/acustica/UNI/UNI 717-2 2007 ita val calpestio.pdf
+  - Edilizia/acustica/UNI/UNI EN ISO 717-1 1997 IT isolam acustico via aerea.pdf
+  - Edilizia/acustica/UNI/UNI EN ISO 717-2 1997 IT calpestio.pdf
+- chiave: dm-2018-01-17-ntc
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 17 gennaio 2018
+  titolo: Aggiornamento delle «Norme tecniche per le costruzioni»
+  breve: Norme tecniche per le costruzioni (NTC 2018)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/02/20/18A00716/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - sismica
+  - ntc
+  - fondamentale
+  tecnodb:
+  - Sicurezza/antisisma/DM 17 01 18 NTC18_Completo_GURI.pdf
+  - Sicurezza/antisisma/estratto dm 17 01 18 classif interv ntc .pdf
+  - Sicurezza/antisisma/NTC-2018 - dm 17 gennaio 2018.pdf
+- chiave: circ-2019-01-21-7
+  tipo: circolare
+  estremi: Circolare Min. Infrastrutture e trasporti 21 gennaio 2019, n. 7 C.S.LL.PP.
+  titolo: Istruzioni per l'applicazione dell'«Aggiornamento delle "Norme tecniche per le costruzioni"» di cui al
+    decreto ministeriale 17 gennaio 2018
+  breve: Circolare applicativa delle NTC 2018
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/02/11/19A00855/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - sismica
+  - ntc
+  - fondamentale
+  tecnodb:
+  - Sicurezza/antisisma/Circolare-21-gennaio-2019-n.-7 applic NTC 2018.pdf
+  - Sicurezza/antisisma/estratto circ 07 01 19 classif interv ntc.pdf
+- chiave: dm-2008-01-14-ntc
+  tipo: dm
+  estremi: D.M. Infrastrutture 14 gennaio 2008
+  titolo: Approvazione delle nuove norme tecniche per le costruzioni
+  breve: NTC 2008 (superate dalle NTC 2018)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2018-01-17-ntc
+  etichette:
+  - strutture
+  - ntc
+  tecnodb: []
+- chiave: circ-2009-02-02-617
+  tipo: circolare
+  estremi: Circolare Min. Infrastrutture e trasporti 2 febbraio 2009, n. 617 C.S.LL.PP.
+  titolo: Istruzioni per l'applicazione delle «Nuove norme tecniche per le costruzioni» di cui al decreto ministeriale
+    14 gennaio 2008
+  breve: Circolare applicativa delle NTC 2008
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: circ-2019-01-21-7
+  etichette:
+  - strutture
+  - ntc
+  tecnodb:
+  - Edilizia/strutture/leggi/circolare NTC_2009_2.pdf
+- chiave: dm-2005-09-14-ntc
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 14 settembre 2005
+  titolo: Norme tecniche per le costruzioni
+  breve: NTC 2005 (superate)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2018-01-17-ntc
+  etichette:
+  - strutture
+  - ntc
+  tecnodb: []
+- chiave: dm-1996-01-09
+  tipo: dm
+  estremi: D.M. Lavori pubblici 9 gennaio 1996
+  titolo: Norme tecniche per il calcolo, l'esecuzione ed il collaudo delle strutture in cemento armato, normale
+    e precompresso e per le strutture metalliche
+  breve: Norme tecniche c.a. e acciaio 1996 (superate)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2018-01-17-ntc
+  etichette:
+  - strutture
+  tecnodb:
+  - Edilizia/strutture/leggi/dm96.pdf
+  - Edilizia/strutture/leggi/dm96_1.pdf
+  - Edilizia/strutture/leggi/dm96_2.pdf
+- chiave: dm-1996-01-16-carichi
+  tipo: dm
+  estremi: D.M. Lavori pubblici 16 gennaio 1996
+  titolo: Norme tecniche relative ai «Criteri generali per la verifica di sicurezza delle costruzioni e dei carichi
+    e sovraccarichi»
+  breve: Carichi e sovraccarichi 1996 (superato)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2018-01-17-ntc
+  etichette:
+  - strutture
+  tecnodb:
+  - Edilizia/strutture/leggi/dm96caric.pdf
+- chiave: dm-1987-11-20
+  tipo: dm
+  estremi: D.M. Lavori pubblici 20 novembre 1987
+  titolo: Norme tecniche per la progettazione, esecuzione e collaudo degli edifici in muratura e per il loro consolidamento
+  breve: Edifici in muratura 1987 (superato)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2018-01-17-ntc
+  etichette:
+  - strutture
+  - muratura
+  tecnodb:
+  - Edilizia/strutture/leggi/dm201187.pdf
+- chiave: dm-1988-03-11
+  tipo: dm
+  estremi: D.M. Lavori pubblici 11 marzo 1988
+  titolo: Norme tecniche riguardanti le indagini sui terreni e sulle rocce, la stabilità dei pendii naturali e delle
+    scarpate, i criteri generali e le prescrizioni per la progettazione, l'esecuzione e il collaudo delle opere
+    di sostegno delle terre e delle opere di fondazione
+  breve: Geotecnica e fondazioni 1988 (superato)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2018-01-17-ntc
+  etichette:
+  - strutture
+  - geotecnica
+  tecnodb:
+  - Edilizia/strutture/leggi/dm110388.pdf
+- chiave: l-1971-1086
+  tipo: legge
+  estremi: L. 5 novembre 1971, n. 1086
+  titolo: Norme per la disciplina delle opere di conglomerato cementizio armato, normale e precompresso ed a struttura
+    metallica
+  breve: Opere in c.a. e a struttura metallica (in gran parte trasfusa nel D.P.R. 380/2001)
+  urn: "urn:nir:stato:legge:1971-11-05;1086"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: dpr-2001-380
+  etichette:
+  - strutture
+  tecnodb:
+  - Edilizia/strutture/leggi/l1086.pdf
+  - Edilizia/strutture/leggi/LEGGE 5 NOVEMBRE 1971 ( 5-11-1971 ), N_ 1086 (G_U_ 21-12-1971, n_ 321).mht
+- chiave: l-1974-64
+  tipo: legge
+  estremi: L. 2 febbraio 1974, n. 64
+  titolo: Provvedimenti per le costruzioni con particolari prescrizioni per le zone sismiche
+  breve: Costruzioni in zona sismica (in gran parte trasfusa nel D.P.R. 380/2001)
+  urn: "urn:nir:stato:legge:1974-02-02;64"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: dpr-2001-380
+  etichette:
+  - strutture
+  - sismica
+  tecnodb:
+  - Edilizia/strutture/leggi/l64.pdf
+  - Edilizia/strutture/leggi/L_64_2_2_1974.pdf
+- chiave: opcm-2003-03-20-3274
+  tipo: dpcm
+  estremi: Ordinanza P.C.M. 20 marzo 2003, n. 3274
+  titolo: Primi elementi in materia di criteri generali per la classificazione sismica del territorio nazionale
+    e di normative tecniche per le costruzioni in zona sismica
+  breve: Classificazione sismica del territorio (parti tecniche superate dalle NTC)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2003/05/08/03A04408/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - sismica
+  tecnodb:
+  - Edilizia/strutture/leggi/nota ordinanza 3274.pdf
+  - Edilizia/strutture/leggi/ordinanza.pdf
+- chiave: opcm-2003-10-02-3316
+  tipo: dpcm
+  estremi: Ordinanza P.C.M. 2 ottobre 2003, n. 3316
+  titolo: Modifiche ed integrazioni all'ordinanza del Presidente del Consiglio dei Ministri n. 3274 del 20 marzo
+    2003
+  breve: Modifiche all'OPCM 3274/2003
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2003/10/10/03A11117/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - sismica
+  tecnodb:
+  - Edilizia/strutture/leggi/Ord3316.pdf
+  - Edilizia/strutture/leggi/ordinanza_3316_modifiche_alla_3274.pdf
+- chiave: dpc-2003-10-21
+  tipo: dm
+  estremi: Decreto Capo Dipartimento Protezione civile 21 ottobre 2003
+  titolo: Disposizioni attuative dell'art. 2, commi 2, 3 e 4, dell'ordinanza del Presidente del Consiglio dei Ministri
+    n. 3274 del 20 marzo 2003
+  breve: "Edifici strategici e rilevanti: elenchi e verifiche sismiche"
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2003/10/29/03A11625/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - edifici_strategici
+  - ospedali
+  tecnodb:
+  - Edilizia/strutture/leggi/Decreto 21 10 2003 (DM 21-10-2003).mht
+  - Edilizia/strutture/leggi/dm_21_10_2003.doc
+- chiave: dm-2017-02-28-58
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 28 febbraio 2017, n. 58
+  titolo: Sisma Bonus - Linee guida per la classificazione del rischio sismico delle costruzioni nonché le modalità
+    per l'attestazione, da parte di professionisti abilitati, dell'efficacia degli interventi effettuati
+  breve: Linee guida per la classificazione del rischio sismico
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/normativa/decreto-ministeriale-numero-58-del-28022017"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_rischio
+  tecnodb:
+  - Sicurezza/antisisma/DM 07 03 17 n 65 All A LG classif sism.pdf
+  - Sicurezza/antisisma/DM 07 03 17 n 65 All B assever class sism.doc
+  - Sicurezza/antisisma/DM 28 02 17 coord con DM 07 03 17 n 65 classif sism.pdf
+  - Sicurezza/antisisma/DM 28 02 17 n 58 classif sism Tcoord DM 01 01 20 n 24.pdf
+- chiave: dm-2012-07-31-eurocodici
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 31 luglio 2012
+  titolo: Approvazione delle Appendici nazionali recanti i parametri tecnici per l'applicazione degli Eurocodici
+  breve: Appendici nazionali agli Eurocodici
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2013/03/27/13A02562/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - eurocodici
+  tecnodb: []
+- chiave: uni-en-1990
+  tipo: norma_tecnica
+  estremi: UNI EN 1990
+  titolo: Eurocodice - Criteri generali di progettazione strutturale
+  breve: Eurocodice 0
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - eurocodici
+  tecnodb:
+  - Edilizia/strutture/costruzioni/UNI/UNI EN 1990 2006 EN crit gen.pdf
+- chiave: uni-en-1991
+  tipo: norma_tecnica
+  estremi: UNI EN 1991 (serie)
+  titolo: Eurocodice 1 - Azioni sulle strutture
+  breve: Eurocodice 1 – azioni (neve, vento, incendio, ...)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - eurocodici
+  tecnodb:
+  - Edilizia/strutture/costruzioni/UNI/UNI EN 1991-1-2 2004 IT fuoco.pdf
+  - Edilizia/strutture/costruzioni/UNI/UNI EN 1991-1-3 2004 EI neve.pdf
+  - Edilizia/strutture/costruzioni/UNI/UNI EN 1991-1-4 2005 EN vento.pdf
+  - Edilizia/strutture/costruzioni/UNI/UNI EN 1991-1-5 2004 EI termiche.pdf
+  - Edilizia/strutture/costruzioni/UNI/UNI EN 1991-1-6 2005 EN costruz.pdf
+- chiave: uni-en-1992
+  tipo: norma_tecnica
+  estremi: UNI EN 1992 (serie)
+  titolo: Eurocodice 2 - Progettazione delle strutture di calcestruzzo
+  breve: Eurocodice 2 – calcestruzzo
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - eurocodici
+  tecnodb:
+  - Edilizia/strutture/cemento armato/UNI/UNI EN 1992-1-1 2005 IT prog cls gen.pdf
+  - Edilizia/strutture/cemento armato/UNI/UNI EN 1992-1-2 2005 EN prog cls aic.pdf
+  - Edilizia/strutture/cemento armato/UNI/UNI EN 1992-2 2006 EN prog ponti cls.pdf
+  - Edilizia/strutture/cemento armato/UNI/UNI ENV 1992-4 2001 IT contenim liq.pdf
+- chiave: uni-en-1993
+  tipo: norma_tecnica
+  estremi: UNI EN 1993 (serie)
+  titolo: Eurocodice 3 - Progettazione delle strutture di acciaio
+  breve: Eurocodice 3 – acciaio
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - eurocodici
+  tecnodb:
+  - Edilizia/strutture/acciaio/UNI/UNI EN 1993-1-1 2005 EN prog acciaio gen.pdf
+  - Edilizia/strutture/acciaio/UNI/UNI EN 1993-1-10 2005 EN propr acciaio.pdf
+  - Edilizia/strutture/acciaio/UNI/UNI EN 1993-1-2 2005 EN prog acciaio aic.pdf
+  - Edilizia/strutture/acciaio/UNI/UNI EN 1993-1-8 2005 EN prog collegam.pdf
+  - Edilizia/strutture/acciaio/UNI/UNI EN 1993-1-9 2005 EN fatica.pdf
+- chiave: uni-en-1995
+  tipo: norma_tecnica
+  estremi: UNI EN 1995 (serie)
+  titolo: Eurocodice 5 - Progettazione delle strutture di legno
+  breve: Eurocodice 5 – legno
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - eurocodici
+  tecnodb:
+  - Edilizia/strutture/legno/UNI/UNI EN 1995-2 2005 EN ponti legno.pdf
+- chiave: uni-en-1996
+  tipo: norma_tecnica
+  estremi: UNI EN 1996 (serie)
+  titolo: Eurocodice 6 - Progettazione delle strutture di muratura
+  breve: Eurocodice 6 – muratura
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - eurocodici
+  tecnodb:
+  - Edilizia/strutture/muratura/UNI/UNI EN 1996-1-1 2006 EN gen muro.pdf
+  - Edilizia/strutture/muratura/UNI/UNI EN 1996-1-2 2005 EN prog muro aic.pdf
+  - Edilizia/strutture/muratura/UNI/UNI EN 1996-2 2006 EN prog esec muro.pdf
+  - Edilizia/strutture/muratura/UNI/UNI EN 1996-3 2006 EN calc sempl muro non arm.pdf
+- chiave: uni-en-1997
+  tipo: norma_tecnica
+  estremi: UNI EN 1997 (serie)
+  titolo: Eurocodice 7 - Progettazione geotecnica
+  breve: Eurocodice 7 – geotecnica
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - eurocodici
+  - geotecnica
+  tecnodb:
+  - Edilizia/geotecnica/UNI/UNI ENV 1997-2 2002 IT geot prove lab.pdf
+  - Edilizia/geotecnica/UNI/UNI ENV 1997-3 2002 IT geot prove in sito.pdf
+- chiave: uni-en-1998
+  tipo: norma_tecnica
+  estremi: UNI EN 1998 (serie)
+  titolo: Eurocodice 8 - Progettazione delle strutture per la resistenza sismica
+  breve: Eurocodice 8 – sismica
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - eurocodici
+  - sismica
+  tecnodb: []
+- chiave: reg-ue-2011-305
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) n. 305/2011
+  titolo: Regolamento che fissa condizioni armonizzate per la commercializzazione dei prodotti da costruzione e
+    che abroga la direttiva 89/106/CEE del Consiglio
+  breve: Prodotti da costruzione (CPR) – marcatura CE
+  urn: null
+  celex: 32011R0305
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  tecnodb: []
+- chiave: reg-ue-2024-3110
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) 2024/3110
+  titolo: Regolamento che fissa norme armonizzate per la commercializzazione dei prodotti da costruzione e abroga
+    il regolamento (UE) n. 305/2011
+  breve: Nuovo regolamento prodotti da costruzione (applicazione graduale)
+  urn: null
+  celex: 32024R3110
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  tecnodb: []
+- chiave: dlgs-2017-106
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 16 giugno 2017, n. 106
+  titolo: Adeguamento della normativa nazionale alle disposizioni del regolamento (UE) n. 305/2011, che fissa condizioni
+    armonizzate per la commercializzazione dei prodotti da costruzione e che abroga la direttiva 89/106/CEE
+  breve: Attuazione nazionale del regolamento prodotti da costruzione
+  urn: "urn:nir:stato:decreto.legislativo:2017-06-16;106"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  tecnodb: []
+- chiave: dir-1989-106
+  tipo: direttiva_ue
+  estremi: Direttiva 89/106/CEE
+  titolo: Direttiva relativa al ravvicinamento delle disposizioni legislative, regolamentari e amministrative degli
+    Stati Membri concernenti i prodotti da costruzione
+  breve: Direttiva prodotti da costruzione (CPD)
+  urn: null
+  celex: 31989L0106
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: reg-ue-2011-305
+  etichette:
+  - prodotti_da_costruzione
+  tecnodb:
+  - Antincendio/protez passiva/reazione/leggi/DPC_89_106.pdf
+- chiave: dpr-1993-246
+  tipo: dpr
+  estremi: D.P.R. 21 aprile 1993, n. 246
+  titolo: Regolamento di attuazione della direttiva 89/106/CEE relativa ai prodotti da costruzione
+  breve: Recepimento CPD (sostituito)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1993-04-21;246"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2017-106
+  etichette:
+  - prodotti_da_costruzione
+  tecnodb:
+  - Antincendio/protez passiva/reazione/leggi/D.P.R. 21 aprile 1993 n.246.pdf
+- chiave: dlgs-2004-42
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 22 gennaio 2004, n. 42
+  titolo: Codice dei beni culturali e del paesaggio, ai sensi dell'articolo 10 della legge 6 luglio 2002, n. 137
+  breve: Codice dei beni culturali e del paesaggio (vincoli, autorizzazioni)
+  urn: "urn:nir:stato:decreto.legislativo:2004-01-22;42"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vincoli
+  - beni_culturali
+  - paesaggio
+  - fondamentale
+  tecnodb: []
+- chiave: dpr-2017-31
+  tipo: dpr
+  estremi: D.P.R. 13 febbraio 2017, n. 31
+  titolo: Regolamento recante individuazione degli interventi esclusi dall'autorizzazione paesaggistica o sottoposti
+    a procedura autorizzatoria semplificata
+  breve: Autorizzazione paesaggistica semplificata
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2017-02-13;31"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  - vincoli
+  tecnodb:
+  - Edilizia/urbanistica/leggi/DPR 13 02 17 n 31 all C.pdf
+  - Edilizia/urbanistica/leggi/DPR 13 02 17 n 31 all D.pdf
+  - Edilizia/urbanistica/leggi/DPR 13 02 17 n 31 semplif autorizzaz paesaggistica.pdf
+- chiave: dpcm-2005-12-12
+  tipo: dpcm
+  estremi: D.P.C.M. 12 dicembre 2005
+  titolo: Individuazione della documentazione necessaria alla verifica della compatibilità paesaggistica degli interventi
+    proposti, ai sensi dell'articolo 146, comma 3, del Codice dei beni culturali e del paesaggio di cui al decreto
+    legislativo 22 gennaio 2004, n. 42
+  breve: Relazione paesaggistica
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2006/01/31/06A00800/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  tecnodb: []
+- chiave: l-1939-1089
+  tipo: legge
+  estremi: L. 1 giugno 1939, n. 1089
+  titolo: Tutela delle cose d'interesse artistico e storico
+  breve: Vecchia legge di tutela (sostituita dal Codice dei beni culturali)
+  urn: "urn:nir:stato:legge:1939-06-01;1089"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2004-42
+  etichette:
+  - beni_culturali
+  tecnodb:
+  - Antincendio/attività/storici/leggi/L 1 06 39 n 1089 tutela beni artistici.doc
+- chiave: dlgs-1999-490
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 29 ottobre 1999, n. 490
+  titolo: Testo unico delle disposizioni legislative in materia di beni culturali e ambientali, a norma dell'articolo
+    1 della legge 8 ottobre 1997, n. 352
+  breve: Testo unico beni culturali 1999 (sostituito)
+  urn: "urn:nir:stato:decreto.legislativo:1999-10-29;490"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2004-42
+  etichette:
+  - beni_culturali
+  tecnodb:
+  - Edilizia/strutture/leggi/dlgs291099n490.pdf
+- chiave: l-1949-717
+  tipo: legge
+  estremi: L. 29 luglio 1949, n. 717
+  titolo: Norme per l'arte negli edifici pubblici
+  breve: Opere d'arte negli edifici pubblici (2%)
+  urn: "urn:nir:stato:legge:1949-07-29;717"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edifici_pubblici
+  tecnodb: []
+- chiave: dm-2017-05-15-arte
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 15 maggio 2017
+  titolo: Linee guida per l'applicazione della legge 29 luglio 1949, n. 717, recante norme per l'arte negli edifici
+    pubblici
+  breve: Linee guida sull'arte negli edifici pubblici
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2017/07/17/17A04869/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edifici_pubblici
+  tecnodb:
+  - Edilizia/DM 15 05 17 lg arte edif pubbl - allegato.pdf
+  - Edilizia/lavori pubblici/DM 15 05 17 lg arte edif pubbl.pdf
+- chiave: dlgs-1992-502
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 30 dicembre 1992, n. 502
+  titolo: Riordino della disciplina in materia sanitaria, a norma dell'articolo 1 della legge 23 ottobre 1992, n.
+    421
+  breve: Riordino del SSN (autorizzazione e accreditamento, artt. 8-bis ss.)
+  urn: "urn:nir:stato:decreto.legislativo:1992-12-30;502"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - accreditamento
+  tecnodb:
+  - Edilizia/lavori pubblici/ppp/dlgs 502 92 testo aggiornato.pdf
+- chiave: dpr-1997-01-14
+  tipo: dpr
+  estremi: D.P.R. 14 gennaio 1997
+  titolo: Approvazione dell'atto di indirizzo e coordinamento alle regioni e alle province autonome di Trento e
+    di Bolzano, in materia di requisiti strutturali, tecnologici ed organizzativi minimi per l'esercizio delle attività
+    sanitarie da parte delle strutture pubbliche e private
+  breve: Requisiti minimi strutturali, tecnologici e organizzativi delle strutture sanitarie
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1997/02/20/097A1165/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - requisiti_minimi
+  - fondamentale
+  tecnodb:
+  - Edilizia/ospedali/leggi/dpr14_01_97 autor strutt sanit.pdf
+- chiave: dm-2015-04-02-70
+  tipo: dm
+  estremi: D.M. Salute 2 aprile 2015, n. 70
+  titolo: Regolamento recante definizione degli standard qualitativi, strutturali, tecnologici e quantitativi relativi
+    all'assistenza ospedaliera
+  breve: Standard dell'assistenza ospedaliera
+  urn: "urn:nir:stato:decreto:2015-04-02;70"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - ospedali
+  tecnodb: []
+- chiave: dm-2022-05-23-77
+  tipo: dm
+  estremi: D.M. Salute 23 maggio 2022, n. 77
+  titolo: Regolamento recante la definizione di modelli e standard per lo sviluppo dell'assistenza territoriale
+    nel Servizio sanitario nazionale
+  breve: Standard dell'assistenza territoriale (Case e Ospedali di comunità)
+  urn: "urn:nir:stato:decreto:2022-05-23;77"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - assistenza_territoriale
+  tecnodb: []
+- chiave: circ-1974-11-22-13011
+  tipo: circolare
+  estremi: Circolare Min. Lavori pubblici 22 novembre 1974, n. 13011
+  titolo: Requisiti fisico-tecnici per le costruzioni edilizie ospedaliere. Proprietà termiche, igrometriche, di
+    ventilazione e di illuminazione
+  breve: Requisiti fisico-tecnici degli ospedali
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - ospedali
+  tecnodb:
+  - Edilizia/ospedali/leggi/circ LLPP 22 11 74 n 13011 req fis tecn osped.doc
+- chiave: circ-1967-05-22-3151
+  tipo: circolare
+  estremi: Circolare Min. Lavori pubblici 22 maggio 1967, n. 3151
+  titolo: Criteri di valutazione delle grandezze atte a rappresentare le proprietà termiche, igrometriche, di ventilazione
+    e di illuminazione nelle costruzioni edilizie
+  breve: Grandezze termoigrometriche e di illuminazione degli edifici
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - igiene_edilizia
+  tecnodb:
+  - Edilizia/acustica/leggi/circ LLPP 22 05 67 n 3151.pdf
+  - Edilizia/ospedali/leggi/circ LLPP 22 05 67 n 3151 valutaz grandezze igrom.pdf
+- chiave: linee-guida-ispesl-2009-sale-operatorie
+  tipo: linee_guida
+  estremi: ISPESL – Linee guida dicembre 2009
+  titolo: Linee guida sugli standard di sicurezza e di igiene del lavoro nel reparto operatorio
+  breve: Standard di sicurezza e igiene del reparto operatorio
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ospedali
+  - sale_operatorie
+  tecnodb:
+  - Edilizia/ospedali/sale operatorie/201X/ISPESL-LG-SaleOperatorie v2009.pdf
+- chiave: uni-11425
+  tipo: norma_tecnica
+  estremi: UNI 11425
+  titolo: Impianto di ventilazione e condizionamento a contaminazione controllata (VCCC) per il blocco operatorio
+  breve: Impianti VCCC del blocco operatorio
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ospedali
+  - sale_operatorie
+  tecnodb:
+  - Edilizia/ospedali/sale operatorie/UNI/UNI 11425 2011 VCCC blocco operatorio.pdf
+- chiave: dpr-1990-285
+  tipo: dpr
+  estremi: D.P.R. 10 settembre 1990, n. 285
+  titolo: Approvazione del regolamento di polizia mortuaria
+  breve: Regolamento di polizia mortuaria (camere mortuarie, sale autoptiche)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1990-09-10;285"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ospedali
+  - polizia_mortuaria
+  tecnodb:
+  - Edilizia/ospedali/leggi/DPR 10 09 90 n 285 reg pol mortuaria.doc
+  - Edilizia/urbanistica/leggi/dpr_285_1990 reg pol mortuaria.pdf
+- chiave: dm-2021-01-14-rm
+  tipo: dm
+  estremi: D.M. Salute 14 gennaio 2021
+  titolo: Determinazione degli standard di sicurezza e impiego per le apparecchiature a risonanza magnetica e individuazione
+    di altre tipologie di apparecchiature a risonanza magnetica settoriali non soggette ad autorizzazione
+  breve: Standard di sicurezza dei siti di risonanza magnetica
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/03/16/21A01353/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ospedali
+  - risonanza_magnetica
+  tecnodb: []
+- chiave: dm-1991-08-02-rm
+  tipo: dm
+  estremi: D.M. Sanità 2 agosto 1991
+  titolo: Autorizzazione alla installazione ed uso di apparecchiature diagnostiche a risonanza magnetica
+  breve: Vecchi standard per la risonanza magnetica
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1991/08/20/091A3652/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: dm-2021-01-14-rm
+  etichette:
+  - ospedali
+  - risonanza_magnetica
+  tecnodb:
+  - Edilizia/ospedali/leggi/DM 1991 08 02 req sic rmn.pdf
+- chiave: dm-1993-08-03-rm
+  tipo: dm
+  estremi: D.M. Sanità 3 agosto 1993
+  titolo: Aggiornamento di alcune norme concernenti l'autorizzazione all'installazione ed all'uso di apparecchiature
+    diagnostiche a risonanza magnetica
+  breve: Aggiornamento dei vecchi standard RM
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1993/08/11/093A4418/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: dm-2021-01-14-rm
+  etichette:
+  - ospedali
+  - risonanza_magnetica
+  tecnodb:
+  - Edilizia/ospedali/leggi/DM 03 08 93 agg sic rmn.doc
+- chiave: dm-1975-12-18
+  tipo: dm
+  estremi: D.M. Lavori pubblici 18 dicembre 1975
+  titolo: Norme tecniche aggiornate relative all'edilizia scolastica, ivi compresi gli indici di funzionalità didattica,
+    edilizia ed urbanistica, da osservarsi nella esecuzione di opere di edilizia scolastica
+  breve: Norme tecniche per l'edilizia scolastica
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_scolastica
+  tecnodb:
+  - Edilizia/scuole/leggi/DM18 12 1975 norme tec scuole.txt
+- chiave: accordo-2003-01-16-piscine
+  tipo: linee_guida
+  estremi: Accordo Stato-Regioni 16 gennaio 2003
+  titolo: Accordo tra il Ministro della salute, le Regioni e le Province autonome di Trento e di Bolzano sugli aspetti
+    igienico-sanitari per la costruzione, la manutenzione e la vigilanza delle piscine a uso natatorio
+  breve: Requisiti igienico-sanitari delle piscine
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2003/03/03/03A02358/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piscine
+  tecnodb:
+  - Edilizia/piscine/leggi/030116 Conf stato regioni _n1605_Piscine.pdf
+  - Edilizia/piscine/leggi/atto d intesa stato regioni 2003.doc
+- chiave: uni-10637
+  tipo: norma_tecnica
+  estremi: UNI 10637
+  titolo: Piscine - Requisiti degli impianti di circolazione, filtrazione, disinfezione e trattamento dell'acqua
+    di piscina
+  breve: Impianti di trattamento acqua delle piscine
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piscine
+  tecnodb:
+  - Edilizia/piscine/UNI/UNI 10637 2006 IT piscine.pdf
+  - Edilizia/piscine/UNI/UNI 10637.doc
+- chiave: uni-11257
+  tipo: norma_tecnica
+  estremi: UNI 11257
+  titolo: Manutenzione dei patrimoni immobiliari - Criteri per la stesura del piano e del programma di manutenzione
+    dei beni edilizi - Linee guida
+  breve: Piano e programma di manutenzione degli edifici
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - manutenzione
+  tecnodb:
+  - Sicurezza/manutenzione/UNI/UNI 11257 2007 criteri stesura piano manut ediliz.pdf
+  - Sicurezza/manutenzione/UNI/UNI 11257 2007 ita LG piano e progr manut.pdf
+- chiave: uni-10604
+  tipo: norma_tecnica
+  estremi: UNI 10604
+  titolo: Manutenzione - Criteri di progettazione, gestione e controllo dei servizi di manutenzione di immobili
+  breve: Servizi di manutenzione degli immobili
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - manutenzione
+  tecnodb:
+  - Sicurezza/manutenzione/UNI/UNI 10604 1997 IT prog manut immob.pdf
+- chiave: uni-en-13306
+  tipo: norma_tecnica
+  estremi: UNI EN 13306
+  titolo: Manutenzione - Terminologia di manutenzione
+  breve: Terminologia della manutenzione
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - manutenzione
+  tecnodb:
+  - Sicurezza/manutenzione/UNI/UNI EN 13306 2003 IT terminol.pdf
+  - Sicurezza/manutenzione/UNI/UNI EN 13306 2010 termini manut.pdf
+- chiave: uni-en-13460
+  tipo: norma_tecnica
+  estremi: UNI EN 13460
+  titolo: Manutenzione - Documentazione per la manutenzione
+  breve: Documentazione per la manutenzione
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - manutenzione
+  tecnodb:
+  - Sicurezza/manutenzione/UNI/UNI EN 13460 2003 IT doc manut.pdf
+  - Sicurezza/manutenzione/UNI/UNI EN 13460 2009 docum per manut.pdf
+- chiave: uni-en-15331
+  tipo: norma_tecnica
+  estremi: UNI EN 15331
+  titolo: Criteri di progettazione, gestione e controllo dei servizi di manutenzione di immobili
+  breve: Gestione dei servizi di manutenzione degli immobili
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - manutenzione
+  tecnodb:
+  - Sicurezza/manutenzione/UNI/UNI CEN TS 15331 2006 eng prog serv manut .pdf
+  - Sicurezza/manutenzione/UNI/UNI EN 15331 2006 eng servizi manut edifici.pdf
+  - Sicurezza/manutenzione/UNI/UNI EN 15331 2011 prog gest e ctrl servizi manut.pdf
+- chiave: uni-11136
+  tipo: norma_tecnica
+  estremi: UNI 11136
+  titolo: Global service per la manutenzione dei patrimoni immobiliari - Linee guida
+  breve: Global service di manutenzione immobiliare
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - manutenzione
+  - global_service
+  tecnodb:
+  - Sicurezza/manutenzione/UNI/UNI 11136 2004 IT global x imm.pdf
+documenti:
+- chiave: cdc-2021-2-g
+  tipo: sentenza_corte_conti
+  estremi: Corte dei conti, Sezione centrale di controllo sulla gestione delle Amministrazioni dello Stato, deliberazione
+    12 gennaio 2021, n. 2/2021/G
+  titolo: Interventi di riorganizzazione e riqualificazione dell'assistenza sanitaria nei grandi centri urbani (stato
+    di attuazione degli interventi di edilizia sanitaria ex art. 71 L. 448/1998 e art. 20 L. 67/1988)
+  data: "2021-01-12"
+  url: "https://www.corteconti.it/Download?id=afd39512-7c60-47f4-a71e-5b7132017e26"
+  stato: vigente
+  etichette:
+  - edilizia_sanitaria
+  - investimenti
+- chiave: cdc-2023-ssrr-audizione-edilizia-sanitaria
+  tipo: prassi
+  estremi: Corte dei conti, Sezioni riunite in sede di controllo – Audizione al Senato (10ª Commissione), maggio
+    2023
+  titolo: Audizione nell'ambito dell'indagine conoscitiva sulla ristrutturazione edilizia e l'ammodernamento tecnologico
+    del patrimonio sanitario pubblico nel quadro della Missione 6 del PNRR
+  data: "2023-05"
+  url: "https://www.corteconti.it/Download?id=189533d3-bf8c-4e7b-8fca-d1b3dffc61d6"
+  stato: vigente
+  etichette:
+  - edilizia_sanitaria
+  - investimenti
+  - pnrr
+- chiave: cdc-er-2025-71-prss
+  tipo: sentenza_corte_conti
+  estremi: Corte dei conti, Sezione regionale di controllo per l'Emilia-Romagna, deliberazione n. 71/2025/PRSS (adunanza
+    15 maggio 2025)
+  titolo: Azienda USL della Romagna – Bilancio di esercizio 2023 (controllo ex art. 1, c. 170, L. 266/2005; investimenti
+    ed edilizia sanitaria)
+  data: "2025-05-15"
+  url: "https://www.corteconti.it/Download?id=d6625bd5-3c83-43f0-beab-3f73016dc803"
+  stato: vigente
+  etichette:
+  - ausl_romagna
+  - investimenti
+  - edilizia_sanitaria
+- chiave: cdc-er-2024-143-prss
+  tipo: sentenza_corte_conti
+  estremi: Corte dei conti, Sezione regionale di controllo per l'Emilia-Romagna, deliberazione n. 143/2024/PRSS
+    (adunanza 11 dicembre 2024)
+  titolo: Azienda USL di Bologna – controllo sul bilancio di esercizio (interventi di edilizia sanitaria ex art.
+    20 L. 67/1988 e PNRR)
+  data: "2024-12-11"
+  url: "https://www.corteconti.it/Download?id=6a7390b7-2b69-4330-87b8-23bd5c488ec1"
+  stato: vigente
+  etichette:
+  - edilizia_sanitaria
+  - investimenti
+  - pnrr
+- chiave: mit-parere-3892
+  tipo: parere_mit
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3892 del 11/12/2025
+  titolo: Redazione perizie di variante (soggetto competente)
+  data: "2025-12-11"
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3892"
+  stato: vigente
+  etichette:
+  - varianti
+  - direzione_lavori
+- chiave: mit-parere-3896
+  tipo: parere_mit
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3896 del 11/12/2025
+  titolo: Applicabilità art. 120, c. 15-bis, su errori o omissioni progettuali
+  data: "2025-12-11"
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3896"
+  stato: vigente
+  etichette:
+  - varianti
+  - progettazione
+- chiave: mit-parere-3515
+  tipo: parere_mit
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3515 del 03/06/2025
+  titolo: Verifica della progettazione (art. 34 dell'allegato I.7 del D.Lgs. 36/2023)
+  data: "2025-06-03"
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3515"
+  stato: vigente
+  etichette:
+  - progettazione
+  - verifica_progetto
+- chiave: mit-parere-3741
+  tipo: parere_mit
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3741 del 19/11/2025
+  titolo: Incompatibilità del RUP per la redazione del certificato di regolare esecuzione
+  data: "2025-11-19"
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3741"
+  stato: vigente
+  etichette:
+  - collaudo
+  - rup
+- chiave: mit-parere-2549
+  tipo: parere_mit
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 2549 del 18/07/2024
+  titolo: Art. 50, c. 7, e allegato II.14, art. 28, cc. 3 e 4, D.Lgs. 36/2023 – Il CRE può non essere controfirmato
+    dalla ditta?
+  data: "2024-07-18"
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/2549"
+  stato: vigente
+  etichette:
+  - collaudo
+  - certificato_regolare_esecuzione
+fonti_aggiornamento:
+- raccoglitore: corte_conti
+  parole_chiave:
+  - edilizia sanitaria
+  - articolo 20 legge 67/1988
+  - azienda sanitaria investimenti
+  - danno erariale varianti
+  - ritardo esecuzione lavori
+  - manutenzione straordinaria immobili
+  - abuso edilizio
+  - agibilità
+- raccoglitore: mit_pareri
+  parole_chiave:
+  - progettazione
+  - verifica della progettazione
+  - varianti
+  - perizia di variante
+  - collaudo
+  - certificato di regolare esecuzione
+  - direzione lavori
+  - BIM

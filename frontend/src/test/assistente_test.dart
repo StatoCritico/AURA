@@ -190,7 +190,15 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     expect(find.text('Riassunto in corso: passo 3 di 9'), findsOneWidget);
     final avvio = richieste.firstWhere((r) => r.url.path == '/api/v1/assistente/azioni');
-    expect(jsonDecode(avvio.body), {'tipo': 'riassunto', 'documenti': [id], 'istruzioni': ''});
+    expect(jsonDecode(avvio.body), {
+      'tipo': 'riassunto',
+      'documenti': [id],
+      'istruzioni': '',
+      // assistente specialistico: «Generale», nessuna integrazione
+      'argomento': null,
+      'regione': null,
+      'fonti': {'ufficiali': false, 'rag': false, 'internet': false},
+    });
     expect(avvio.headers['X-Assistente-Sessione'], 't');
 
     await tester.pump(const Duration(seconds: 3));
@@ -226,5 +234,172 @@ void main() {
     await _apri(tester, api, ConversazioneAssistente());
     expect(find.text('Carica'), findsNothing);
     expect(find.textContaining('Documenti'), findsNothing);
+  });
+
+  testWidgets('assistente specialistico: argomento, caselle, invio di argomento e fonti, fonti usate', (tester) async {
+    final inviati = <Map<String, dynamic>>[];
+    final api = ApiClient('http://api.test', client: MockClient((r) async {
+      switch (r.url.path) {
+        case '/api/v1/assistente':
+          return _json({
+            'llm_esterno': false,
+            'formati_documenti': ['pdf'],
+            'argomenti': [
+              {'codice': 'energia', 'nome': 'Energia', 'ordine': 5},
+              {'codice': 'ambiente', 'nome': 'Ambiente', 'ordine': 1},
+            ],
+            'ricerca_web_disponibile': false,
+          });
+        case '/api/v1/specialistica/argomenti':
+          return _json([
+            {'codice': 'energia', 'nome': 'Energia', 'conteggi': {'norme': 44, 'vigenti': 42, 'abrogate': 2, 'documenti': 7, 'da_verificare': 0, 'passaggi': 1234}},
+          ]);
+        case '/api/v1/assistente/messaggi':
+          inviati.add(jsonDecode(r.body) as Map<String, dynamic>);
+          return _json({
+            'testo': 'Si applica il D.Lgs. 192/2005, art. 4.',
+            'fonti_usate': [
+              {'tipo': 'norma', 'estremi': 'D.Lgs. 19 agosto 2005, n. 192', 'riferimento': 'art. 4, comma 1', 'titolo': 'Rendimento energetico', 'url': 'https://www.normattiva.it/'},
+              {'tipo': 'web', 'titolo': 'Pagina del GSE', 'url': 'https://www.gse.it/'},
+            ],
+          });
+      }
+      return _json({});
+    }));
+    final c = ConversazioneAssistente();
+    await _apri(tester, api, c);
+    // Generale e gli argomenti nell'ordine dell'API; la casella delle fonti ufficiali è spenta
+    expect(find.text('Generale'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Ambiente')).dx, lessThan(tester.getTopLeft(find.text('Energia')).dx));
+    Checkbox casella(String testo) => tester.widget<Checkbox>(
+        find.descendant(of: find.ancestor(of: find.text(testo), matching: find.byType(Row)).first, matching: find.byType(Checkbox)));
+    expect(casella('Solo fonti normative ufficiali vigenti').value, isFalse);
+    expect(casella('Integra con ricerche su internet').onChanged, isNull); // nessun motore configurato
+
+    await tester.tap(find.text('Energia'));
+    await tester.pumpAndSettle();
+    expect(c.argomento, 'energia');
+    expect(casella('Solo fonti normative ufficiali vigenti').value, isTrue);
+    expect(casella('Solo fonti normative ufficiali vigenti').onChanged, isNull); // non si toglie
+    expect(find.textContaining('42 norme vigenti e 7 documenti'), findsOneWidget);
+    await tester.tap(find.text('Integra con il RAG'));
+    await tester.pumpAndSettle();
+    expect(c.integraRag, isTrue);
+
+    await tester.enterText(find.byType(TextField), 'Quali obblighi?');
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pumpAndSettle();
+    expect(inviati.single['argomento'], 'energia');
+    expect(inviati.single['fonti'], {'ufficiali': true, 'rag': true, 'internet': false});
+    expect(find.textContaining('Fonti usate (2)'), findsOneWidget);
+    await tester.tap(find.textContaining('Fonti usate (2)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('art. 4, comma 1', findRichText: true), findsOneWidget);
+    expect(find.byIcon(Icons.public), findsOneWidget);
+
+    // le scelte restano con una nuova conversazione
+    await tester.tap(find.text('Nuova conversazione'));
+    await tester.pumpAndSettle();
+    expect(c.argomento, 'energia');
+    expect(c.integraRag, isTrue);
+  });
+
+  testWidgets('normativa regionale: menu Regione, conteggi regionali, regione nei messaggi, fonti regionali e bandi',
+      (tester) async {
+    final richieste = <http.Request>[];
+    final api = ApiClient('http://api.test', client: MockClient((r) async {
+      richieste.add(r);
+      switch (r.url.path) {
+        case '/api/v1/assistente':
+          return _json({
+            'llm_esterno': false,
+            'formati_documenti': ['pdf'],
+            'argomenti': [{'codice': 'energia', 'nome': 'Energia', 'ordine': 5}],
+            'ricerca_web_disponibile': false,
+            'regioni': [
+              {'codice': 'emilia_romagna', 'nome': 'Emilia-Romagna', 'elenchi': true},
+              {'codice': 'lombardia', 'nome': 'Lombardia', 'elenchi': false},
+            ],
+            'regione_ente': 'emilia_romagna',
+          });
+        case '/api/v1/specialistica/argomenti':
+          final er = r.url.queryParameters['regione'] == 'emilia_romagna';
+          return _json([
+            {'codice': 'energia', 'nome': 'Energia', 'conteggi': {
+              'vigenti': 42, 'documenti': 7, 'regionali': er ? 12 : 0, 'bandi_aperti': er ? 2 : 0}},
+          ]);
+        case '/api/v1/assistente/messaggi':
+          return _json({
+            'testo': 'Si applica la L.R. 26/2004.',
+            'fonti_usate': [
+              {'tipo': 'norma', 'estremi': 'L.R. 23 dicembre 2004, n. 26', 'ambito': 'regionale', 'regione': 'emilia_romagna',
+               'url': 'https://demetra.regione.emilia-romagna.it/'},
+              {'tipo': 'documento', 'estremi': 'Bando FESR per gli enti pubblici', 'ambito': 'regionale',
+               'regione': 'emilia_romagna', 'scadenza': '2027-03-31', 'url': 'https://fesr.regione.emilia-romagna.it/'},
+              {'tipo': 'norma', 'estremi': 'D.Lgs. 19 agosto 2005, n. 192', 'ambito': 'nazionale'},
+            ],
+          });
+      }
+      return _json({});
+    }));
+    final c = ConversazioneAssistente();
+    await _apri(tester, api, c);
+    expect(c.regione, 'emilia_romagna');
+    expect(richieste.any((r) => r.url.queryParameters['regione'] == 'emilia_romagna'), isTrue);
+    // con «Generale» il menu non c'è
+    expect(find.byKey(const ValueKey('regione-assistente')), findsNothing);
+
+    await tester.tap(find.text('Energia'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('regione-assistente')), findsOneWidget);
+    expect(find.textContaining('12 norme regionali (Emilia-Romagna) e 7 documenti'), findsOneWidget);
+    expect(find.textContaining('2 bandi aperti agli enti pubblici'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Quali obblighi?');
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pumpAndSettle();
+    final domanda = richieste.lastWhere((r) => r.url.path.endsWith('/messaggi'));
+    expect(jsonDecode(domanda.body)['regione'], 'emilia_romagna');
+    expect(c.messaggi.first['regione'], 'emilia_romagna');
+    expect(find.text('Energia · Emilia-Romagna'), findsOneWidget);
+    expect(find.textContaining('Fonti usate (3)'), findsOneWidget);
+    expect(find.textContaining('(2 regionali)'), findsOneWidget);
+    await tester.tap(find.textContaining('Fonti usate (3)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('regionale (Emilia-Romagna)', findRichText: true), findsNWidgets(2));
+    expect(find.textContaining('scadenza 31/03/2027', findRichText: true), findsOneWidget);
+
+    // un'altra regione per la conversazione: senza elenchi, solo norme nazionali
+    await tester.tap(find.byKey(const ValueKey('regione-assistente')));
+    await tester.pumpAndSettle();
+    expect(find.text('Lombardia (solo norme nazionali)'), findsWidgets);
+    await tester.tap(find.text('Lombardia (solo norme nazionali)').last);
+    await tester.pumpAndSettle();
+    expect(c.regione, 'lombardia');
+    expect(richieste.last.url.queryParameters['regione'], 'lombardia');
+    expect(find.textContaining('Lombardia: nessun elenco regionale, solo norme nazionali'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'E in Lombardia?');
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pumpAndSettle();
+    final seconda = richieste.lastWhere((r) => r.url.path.endsWith('/messaggi'));
+    expect(jsonDecode(seconda.body)['regione'], 'lombardia');
+    expect(find.text('Energia · Lombardia'), findsOneWidget);
+    // la prima domanda resta con la sua regione
+    expect(find.text('Energia · Emilia-Romagna'), findsOneWidget);
+
+    // «Generale»: la regione non si invia
+    await tester.tap(find.text('Generale'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Scrivi una email');
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pumpAndSettle();
+    final generale = richieste.lastWhere((r) => r.url.path.endsWith('/messaggi'));
+    expect(jsonDecode(generale.body)['regione'], isNull);
+    expect(c.messaggi[c.messaggi.length - 2].containsKey('regione'), isFalse);
+
+    // nuova conversazione: si torna alla regione dell'ente
+    await tester.tap(find.text('Nuova conversazione'));
+    await tester.pumpAndSettle();
+    expect(c.regione, 'emilia_romagna');
   });
 }

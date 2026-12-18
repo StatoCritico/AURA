@@ -132,6 +132,89 @@ class LavoriWorker(unittest.TestCase):
         self.assertEqual(lavoro.modello_llm, "finto")
         self.assertIsNotNone(lavoro.completato_il)
 
+    def test_azione_con_argomento(self):
+        """AURA, assistente specialistico: le fonti ufficiali dell'argomento entrano nel prompt di
+        sistema delle azioni e le fonti usate restano nella richiesta del lavoro."""
+        from common.pacchetti import importa, leggi_pacchetto
+        from common.specialistica import modelli as M
+        from common.specialistica.indicizza import Indicizzatore
+        from common.tests.specialistica_finti import NormattivaFinta, file_pacchetto
+        from sqlalchemy import select
+
+        sistemi = []
+        originale = self.llm.elabora
+
+        async def elabora(sistema, testo):
+            sistemi.append(sistema)
+            return await originale(sistema, testo)
+
+        self.llm.elabora = elabora
+
+        async def prepara():
+            async with self.sessioni() as db:
+                await importa(db, self.ente_id, leggi_pacchetto(file_pacchetto()))
+                await db.commit()
+                ind = Indicizzatore(NormattivaFinta())
+                for f in (await db.scalars(select(M.SpecFonte))).all():
+                    await ind.indicizza(db, f)
+                lavoro = AssistenteLavoro(ente_id=self.ente_id, utente_id=self.utente_id, tipo="RIASSUNTO", richiesta={
+                    "sessione": "a" * 32, "istruzioni": "requisiti degli edifici a energia quasi zero",
+                    "documenti": [{"id": "d" * 32, "nome": "d.pdf"}], "argomento": "energia",
+                    "fonti": {"ufficiali": True, "rag": False, "internet": False}})  # fmt: skip
+                db.add(lavoro)
+                await db.commit()
+                return lavoro.id
+
+        lavoro_id = asyncio.run(prepara())
+        self.assertIsNone(self._esegui(lavoro_id))
+        lavoro = self._leggi(lavoro_id)
+        self.assertEqual(lavoro.stato, StatoVerifica.COMPLETATA)
+        self.assertIn("materia di energia", sistemi[0])
+        self.assertIn("D.Lgs. 19 agosto 2005, n. 192, art. 2-bis", sistemi[0])
+        self.assertEqual(lavoro.richiesta["fonti_usate"][0]["tipo"], "norma")
+
+    def test_azione_con_argomento_e_regione(self):
+        """Normativa regionale: la regione della richiesta aggiunge le fonti della regione (dati finti)
+        e il prompt dice in quale regione si opera."""
+        from common.pacchetti import importa, leggi_pacchetto
+        from common.specialistica import modelli as M
+        from common.specialistica.indicizza import Indicizzatore
+        from common.tests.specialistica_finti import NormattivaFinta, file_pacchetto_regioni
+        from sqlalchemy import select
+
+        sistemi = []
+        originale = self.llm.elabora
+
+        async def elabora(sistema, testo):
+            sistemi.append(sistema)
+            return await originale(sistema, testo)
+
+        self.llm.elabora = elabora
+
+        async def prepara():
+            async with self.sessioni() as db:
+                await importa(db, self.ente_id, leggi_pacchetto(file_pacchetto_regioni()))
+                await db.commit()
+                ind = Indicizzatore(NormattivaFinta())
+                for f in (await db.scalars(select(M.SpecFonte))).all():
+                    await ind.indicizza(db, f)
+                lavoro = AssistenteLavoro(ente_id=self.ente_id, utente_id=self.utente_id, tipo="RIASSUNTO", richiesta={
+                    "sessione": "a" * 32, "istruzioni": "teleriscaldamento regionale",
+                    "documenti": [{"id": "d" * 32, "nome": "d.pdf"}], "argomento": "energia",
+                    "fonti": {"ufficiali": True, "rag": False, "internet": False}, "regione": "emilia_romagna"})  # fmt: skip
+                db.add(lavoro)
+                await db.commit()
+                return lavoro.id
+
+        lavoro_id = asyncio.run(prepara())
+        self.assertIsNone(self._esegui(lavoro_id))
+        lavoro = self._leggi(lavoro_id)
+        self.assertEqual(lavoro.stato, StatoVerifica.COMPLETATA)
+        self.assertIn("regione Emilia-Romagna", sistemi[0])
+        self.assertIn("L.R. finta 1 gennaio 2099, n. 1", sistemi[0])
+        regionali = [f for f in lavoro.richiesta["fonti_usate"] if f["regione"] == "emilia_romagna"]
+        self.assertTrue(regionali and all(f["ambito"] == "regionale" for f in regionali))
+
     def test_sessione_scaduta_senza_nuovi_tentativi(self):
         self.rag.scaduta = True
         lavoro_id = self._lavoro()

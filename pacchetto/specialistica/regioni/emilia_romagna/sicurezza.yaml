@@ -1,0 +1,136 @@
+# Elenco normativo regionale – Emilia-Romagna, argomento «sicurezza» (AURA, assistente specialistico)
+# Generato dall'agente link_er l'11/12/2026. Leggi e regolamenti: estremi e vigenza da Demetra
+# (demetra.regione.emilia-romagna.it); delibere di Giunta: estremi e oggetto dalla banca dati regionale degli atti
+# amministrativi (servizissiir.regione.emilia-romagna.it, testo dell'atto) o dal BURERT; delibere dell'Assemblea e
+# piani: BURERT e pagine ufficiali della Regione. Ogni indirizzo è stato verificato.
+# Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
+regione: emilia_romagna
+argomento: sicurezza
+versione: "2026.12.2"
+norme:
+- chiave: lr-er-2009-2
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 2 marzo 2009, n. 2
+  titolo: Tutela e sicurezza del lavoro nei cantieri edili e di ingegneria civile
+  breve: Sicurezza nei cantieri (disciplina regionale)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2009;2
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cantieri
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2015-699
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 15 giugno 2015, n. 699
+  titolo: Approvazione nuovo "Atto di indirizzo e coordinamento per la prevenzione delle cadute dall'alto nei lavori in quota
+    nei cantieri edili e di ingegneria civile, ai sensi dell'art. 6 della L.R. 2 marzo 2009, n. 2; dell'articolo 16 della
+    legge regionale 24 marzo 2000 n. 20"
+  breve: Linee vita e misure contro le cadute dall'alto sulle coperture
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/844&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori_in_quota
+  - linee_vita
+  - cantieri
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: dal-er-2013-149
+  tipo: delibera_assemblea_legislativa
+  estremi: Delib. Assemblea legislativa Emilia-Romagna 17 dicembre 2013, n. 149
+  titolo: Atto di indirizzo e coordinamento per la prevenzione delle cadute dall'alto nei lavori in quota nei cantieri edili
+    e di ingegneria civile, ai sensi dell'art. 6 della L.R. 2 marzo 2009, n. 2; dell'articolo 16 della legge regionale 24
+    marzo 2000, n. 20
+  breve: Primo atto regionale sulle linee vita (sostituito)
+  urn: null
+  celex: null
+  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-pubblicati/2014/gennaio-periodico-parte-seconda-1a-quindicina-ii-fascicolo.2014-01-14.3223582229/bollettino_view/++widget++form.widgets.pdf_firmato/@@download
+  fonte: burert
+  stato: abrogato
+  sostituito_da: dgr-er-2015-699
+  etichette:
+  - lavori_in_quota
+  - linee_vita
+  - emilia_romagna
+  tecnodb:
+  - Sicurezza/cantieri 494/leggi/delib EMR 149 2013 sist caduta alto.pdf
+- chiave: dgr-er-2017-1945
+  tipo: piano_regionale
+  estremi: D.G.R. Emilia-Romagna 4 dicembre 2017, n. 1945
+  titolo: Approvazione del Piano amianto della Regione Emilia-Romagna
+  breve: Piano regionale amianto
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/1845&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2017-828
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 12 giugno 2017, n. 828
+  titolo: Approvazione delle linee guida regionali per la sorveglianza e il controllo della legionellosi
+  breve: Linee guida regionali legionella (valutazione del rischio, strutture sanitarie)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/746&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - sanita
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/legionella/leggi/DGR 12 06 17 n 828 all 1 nuove Lg legionellosi rer.pdf
+- chiave: lr-er-2008-19
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 30 ottobre 2008, n. 19
+  titolo: Norme per la riduzione del rischio sismico
+  breve: Legge regionale sismica (autorizzazione e deposito dei progetti strutturali)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2008;19
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - fondamentale
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/strutture/leggi/LR 30 10 08 n 19 TC con LR 6 09 sismica.pdf
+documenti:
+- chiave: er-sicurezza-cantieri-sico
+  tipo: prassi
+  estremi: 'Regione Emilia-Romagna – Codice del governo del territorio: sicurezza nei cantieri e progetto SI.CO'
+  titolo: Sicurezza nei cantieri (L.R. 2/2009) e sistema SI.CO
+  data: null
+  url: https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sicurezza-cantieri
+  stato: vigente
+  etichette:
+  - cantieri
+  - emilia_romagna
+fonti_aggiornamento:
+- raccoglitore: burert
+  parole_chiave:
+  - sicurezza nei cantieri
+  - cadute dall'alto
+  - lavori in quota
+  - amianto
+  - salute e sicurezza sul lavoro
+- raccoglitore: demetra
+  parole_chiave:
+  - sicurezza del lavoro
+  - cantieri

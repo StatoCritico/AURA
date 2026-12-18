@@ -57,6 +57,8 @@ const vociMenu = <VocePermessi>[
   VocePermessi('archivi.aggiornamenti', 'Aggiornamenti', 'archivi'),
   VocePermessi('archivi.monitor_convenzioni', 'Monitor convenzioni', 'archivi'),
   VocePermessi('archivi.server_mcp', 'Server MCP', 'archivi'),
+  VocePermessi('archivi.argomenti', 'Argomenti', 'archivi'),
+  VocePermessi('archivi.ricerca_web', 'Ricerca web', 'archivi'),
   VocePermessi('archivi.webhook', 'Webhook', 'archivi'),
   VocePermessi('archivi.percorsi', 'Percorsi', 'archivi'),
   VocePermessi('trasparenza', 'Trasparenza', null),

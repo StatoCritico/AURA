@@ -1,0 +1,1246 @@
+# Elenco normativo di base – argomento «impianti» (AURA, assistente specialistico)
+# Generato dall'agente elenchi_a il 10/12/2026 a partire dai nomi dei file di tecnodb e da verifiche
+# su Normattiva, EUR-Lex, Demetra, GSE, ARERA. Le norme abrogate restano per riconoscere le citazioni.
+argomento: impianti
+versione: "2026.12.2"
+norme:
+- chiave: dm-2008-37
+  tipo: dm
+  estremi: D.M. 22 gennaio 2008, n. 37
+  titolo: Regolamento concernente l'attuazione dell'articolo 11-quaterdecies, comma 13, lettera a), del decreto-legge 30 settembre 2005, n. 203, convertito, con modificazioni, dalla legge 2 dicembre 2005, n. 248, recante riordino delle disposizioni in materia di attività di installazione degli impianti all'interno degli edifici
+  breve: 'Impianti negli edifici: imprese abilitate, progetto, dichiarazione di conformità'
+  urn: urn:nir:ministero.sviluppo.economico:decreto:2008-01-22;37
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [generale, dichiarazione_conformita, progetto_impianti]
+  tecnodb: [Sicurezza/conformità 46 90/leggi/DM 22 01 08 n 37 nuova 46 90 allegati.pdf, Sicurezza/conformità 46 90/leggi/DM 22 01 08 n 37 nuova 46 90.pdf, Impianti termici/canne fumarie/camini dm 37 08.pdf, Sicurezza/conformità 46 90/leggi/dm 37 08 capo V allegato.pdf, Sicurezza/conformità 46 90/leggi/parere MSE aprile 08 dm 37 08.pdf]
+- chiave: l-1990-46
+  tipo: legge
+  estremi: L. 5 marzo 1990, n. 46
+  titolo: Norme per la sicurezza degli impianti
+  breve: Sicurezza impianti (previgente)
+  urn: urn:nir:stato:legge:1990-03-05;46
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dm-2008-37 (D.M. 22 gennaio 2008, n. 37)
+  etichette: [generale, dichiarazione_conformita]
+  tecnodb: ['Sicurezza/conformità 46 90/leggi/L. 5 marzo 1990, n 46.doc', Sicurezza/conformità 46 90/leggi/Legge del 5 marzo 1990 n. 46.pdf, Sicurezza/conformità 46 90/guida LEGGE 5.3.1990 n 46 e regolam di attuaz.pdf]
+- chiave: dpr-1991-447
+  tipo: dpr
+  estremi: D.P.R. 6 dicembre 1991, n. 447
+  titolo: Regolamento di attuazione della legge 5 marzo 1990, n. 46, in materia di sicurezza degli impianti
+  breve: Regolamento L. 46/1990 (previgente)
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:1991-12-06;447
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dm-2008-37 (D.M. 22 gennaio 2008, n. 37)
+  etichette: [generale]
+  tecnodb: [Sicurezza/conformità 46 90/leggi/D.P.R. 6 dicembre 1991 n. 447.pdf, Sicurezza/conformità 46 90/leggi/DPR 447 1991 regolam attuaz 46-90.doc, Sicurezza/conformità 46 90/leggi/dpr6-12-91-n447.pdf]
+- chiave: dpr-1998-218
+  tipo: dpr
+  estremi: D.P.R. 13 maggio 1998, n. 218
+  titolo: Regolamento recante disposizioni in materia di sicurezza degli impianti alimentati a gas combustibile per uso domestico
+  breve: Sicurezza impianti a gas domestici
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:1998-05-13;218
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [gas]
+  tecnodb: [Sicurezza/conformità 46 90/leggi/D.P.R. 13 maggio 1998 n. 218.pdf, 'Sicurezza/conformità 46 90/leggi/DPR 13 maggio 1998, n. 218.pdf', Impianti termici/gas/leggi/13 05 98 DPR 218 sicur appa gas.pdf]
+- chiave: l-1971-1083
+  tipo: legge
+  estremi: L. 6 dicembre 1971, n. 1083
+  titolo: Norme per la sicurezza dell'impiego del gas combustibile
+  breve: Sicurezza gas combustibile (regola dell'arte UNI-CIG)
+  urn: urn:nir:stato:legge:1971-12-06;1083
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [gas, regola_arte]
+  tecnodb: [Ambiente/acque/corrosione/UNI/UNI 10835 1999 anodi e disp prot catod.pdf, Impianti termici/gas/leggi/LEGGE 6 dicembre 1971 N. 1083.pdf, Impianti termici/gas/leggi/legge-6-12-71-n1083.pdf, 'Impianti termici/gas/verifiche/leggi/L. 6 dicembre 1971, n. 1083 gas combustibile.doc', Impianti termici/GPL/UNI/UNI 10832 1999 IT serbat tumul gpl.pdf]
+- chiave: l-1968-186
+  tipo: legge
+  estremi: L. 1 marzo 1968, n. 186
+  titolo: Disposizioni concernenti la produzione di materiali, apparecchiature, macchinari, installazioni e impianti elettrici ed elettronici
+  breve: Regola dell'arte impianti elettrici (norme CEI)
+  urn: urn:nir:stato:legge:1968-03-01;186
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, regola_arte]
+  tecnodb: []
+- chiave: dlgs-2008-81
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 9 aprile 2008, n. 81
+  titolo: Attuazione dell'articolo 1 della legge 3 agosto 2007, n. 123, in materia di tutela della salute e della sicurezza nei luoghi di lavoro
+  breve: 'TU sicurezza: titolo III (attrezzature, impianti elettrici artt. 80-87), allegato VII verifiche, titolo XI ATEX'
+  urn: urn:nir:stato:decreto.legislativo:2008-04-09;81
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [sicurezza_lavoro, impianti_elettrici, attrezzature, atex]
+  tecnodb: []
+- chiave: dm-2011-04-11
+  tipo: dm
+  estremi: D.M. 11 aprile 2011
+  titolo: Disciplina delle modalità di effettuazione delle verifiche periodiche di cui all'allegato VII del D.Lgs. 81/2008
+  breve: Verifiche periodiche attrezzature (apparecchi di sollevamento, attrezzature a pressione, generatori di calore)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2011/04/29/11A05462/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [verifiche_periodiche, attrezzature, pressione]
+  tecnodb: []
+- chiave: dpr-1997-01-14
+  tipo: dpr
+  estremi: D.P.R. 14 gennaio 1997
+  titolo: Atto di indirizzo e coordinamento alle regioni in materia di requisiti strutturali, tecnologici ed organizzativi minimi per l'esercizio delle attività sanitarie da parte delle strutture pubbliche e private
+  breve: Requisiti minimi impiantistici delle strutture sanitarie
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1997/02/20/097A1165/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [sanita, requisiti_strutture]
+  tecnodb: []
+- chiave: circ-llpp-1974-13011
+  tipo: circolare
+  estremi: Circolare Min. LL.PP. 22 novembre 1974, n. 13011
+  titolo: Requisiti fisico-tecnici per le costruzioni edilizie ospedaliere. Proprietà termiche, igrometriche, di ventilazione e di illuminazione
+  breve: Requisiti fisico-tecnici ospedali (riferimento storico)
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: [sanita, climatizzazione]
+  tecnodb: [Edilizia/ospedali/leggi/circ LLPP 22 11 74 n 13011 req fis tecn osped.doc, Edilizia/ospedali/leggi/~$rc LLPP 22 11 74 n 13011 req fis tecn osped.doc, Impianti termici/canalizzazioni/leggi/circ LLPP 22 11 74 n 13011 req fis tecn osped.doc]
+- chiave: dpr-2001-462
+  tipo: dpr
+  estremi: D.P.R. 22 ottobre 2001, n. 462
+  titolo: Regolamento di semplificazione del procedimento per la denuncia di installazioni e dispositivi di protezione contro le scariche atmosferiche, di dispositivi di messa a terra di impianti elettrici e di impianti elettrici pericolosi
+  breve: Verifiche impianti di terra, scariche atmosferiche, luoghi con pericolo di esplosione
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2001-10-22;462
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, verifiche_periodiche, messa_a_terra, scariche_atmosferiche]
+  tecnodb: [Impianti elettrici/verifiche/DPR 462 2001 verif per imp ele.pdf, Impianti elettrici/verifiche/Guida al DPR 462 2001.doc, Impianti elettrici/verifiche/leggi/af_DPR462_2001.pdf, Impianti elettrici/verifiche/speciale dpr 462 2001 verif periodiche.doc, Sicurezza/manutenzione/imp elettrici/speciale dpr 462 2001 verif periodiche.doc]
+- chiave: dlgs-2016-86
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 19 maggio 2016, n. 86
+  titolo: Attuazione della direttiva 2014/35/UE concernente l'armonizzazione delle legislazioni degli Stati membri relative alla messa a disposizione sul mercato del materiale elettrico destinato ad essere adoperato entro taluni limiti di tensione
+  breve: Bassa tensione (marcatura CE materiale elettrico)
+  urn: urn:nir:stato:decreto.legislativo:2016-05-19;86
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, prodotti, marcatura_ce]
+  tecnodb: []
+- chiave: l-1977-791
+  tipo: legge
+  estremi: L. 18 ottobre 1977, n. 791
+  titolo: Attuazione della direttiva del consiglio delle Comunità europee (n. 72/23/CEE) relativa alle garanzie di sicurezza che devono possedere il materiale elettrico destinato ad essere utilizzato entro alcuni limiti di tensione
+  breve: Bassa tensione (previgente)
+  urn: urn:nir:stato:legge:1977-10-18;791
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2016-86 (D.Lgs. 19 maggio 2016, n. 86)
+  etichette: [impianti_elettrici, prodotti]
+  tecnodb: [Impianti elettrici/distribuzione/leggi/direttiva bassa tensione - attuazione.PDF, Impianti elettrici/distribuzione/leggi/direttiva bassa tensione.PDF]
+- chiave: dlgs-2007-194
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 6 novembre 2007, n. 194
+  titolo: Attuazione della direttiva 2004/108/CE relativa alla compatibilità elettromagnetica, e della direttiva 2014/30/UE del 26 febbraio 2014, concernente l'armonizzazione delle legislazioni degli Stati membri relative alla compatibilità elettromagnetica (rifusione) che ne dispone l'abrogazione
+  breve: Compatibilità elettromagnetica (modificato dal D.Lgs. 80/2016)
+  urn: urn:nir:stato:decreto.legislativo:2007-11-06;194
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, emc]
+  tecnodb: [Impianti elettrici/distribuzione/leggi/direttiva Compat Elmagn - attuazione.PDF, Impianti elettrici/distribuzione/leggi/direttiva Compat Elmagn.PDF]
+- chiave: dlgs-2016-85
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 19 maggio 2016, n. 85
+  titolo: Attuazione della direttiva 2014/34/UE concernente l'armonizzazione delle legislazioni degli Stati membri relative agli apparecchi e sistemi di protezione destinati ad essere utilizzati in atmosfera potenzialmente esplosiva
+  breve: ATEX prodotti
+  urn: urn:nir:stato:decreto.legislativo:2016-05-19;85
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [atex, prodotti]
+  tecnodb: []
+- chiave: dpr-1998-126
+  tipo: dpr
+  estremi: D.P.R. 23 marzo 1998, n. 126
+  titolo: Regolamento recante norme per l'attuazione della direttiva 94/9/CE in materia di apparecchi e sistemi di protezione destinati ad essere utilizzati in atmosfera potenzialmente esplosiva
+  breve: ATEX prodotti (previgente)
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:1998-03-23;126
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2016-85 (D.Lgs. 19 maggio 2016, n. 85)
+  etichette: [atex]
+  tecnodb: [Impianti elettrici/AtEx/leggi/DPR 126 1998 recepim dir atex.pdf]
+- chiave: dlgs-2003-233
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 12 giugno 2003, n. 233
+  titolo: Attuazione della direttiva 1999/92/CE relativa alle prescrizioni minime per il miglioramento della tutela della sicurezza e della salute dei lavoratori esposti al rischio di atmosfere esplosive
+  breve: ATEX luoghi di lavoro (previgente)
+  urn: urn:nir:stato:decreto.legislativo:2003-06-12;233
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81 (titolo XI)
+  etichette: [atex, sicurezza_lavoro]
+  tecnodb: [Impianti elettrici/AtEx/leggi/dlgs 12 06 03 n 233 atex.doc, Impianti elettrici/AtEx/leggi/DLGS 12 06 03 n 233 attuaz atex.pdf]
+- chiave: dlgs-2007-22-mid
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 2 febbraio 2007, n. 22
+  titolo: Attuazione della direttiva 2004/22/CE relativa agli strumenti di misura, e della direttiva 2014/32/UE del 26 febbraio 2014, come modificata dalla direttiva delegata (UE) 2015/13 del 31 ottobre 2014, concernente l'armonizzazione delle legislazioni degli Stati membri relative alla messa a disposizione sul mercato di strumenti di misura (rifusione), che ne dispone l'abrogazione
+  breve: Strumenti di misura (contatori acqua, gas, energia elettrica e termica)
+  urn: urn:nir:stato:decreto.legislativo:2007-02-02;22
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [contatori, metrologia]
+  tecnodb: [Energia/cogenerazione/teleriscaldamento/MID/direttiva mid e strum misura.pdf, Energia/cogenerazione/teleriscaldamento/MID/direttiva MID.pdf]
+- chiave: dm-2017-93
+  tipo: dm
+  estremi: D.M. 21 aprile 2017, n. 93
+  titolo: Regolamento recante la disciplina attuativa della normativa sui controlli degli strumenti di misura in servizio e sulla vigilanza sugli strumenti di misura conformi alla normativa nazionale e europea
+  breve: Verificazione periodica contatori
+  urn: urn:nir:ministero.sviluppo.economico:decreto:2017-04-21;93
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [contatori, metrologia, verifiche_periodiche]
+  tecnodb: []
+- chiave: dm-2013-155
+  tipo: dm
+  estremi: D.M. 30 ottobre 2013, n. 155
+  titolo: Regolamento recante criteri per l'esecuzione dei controlli metrologici successivi sui contatori dell'acqua e sui contatori di calore, ai sensi del decreto legislativo 2 febbraio 2007, n. 22, attuativo della direttiva 2004/22/CE (MID)
+  breve: Controlli contatori acqua e calore (previgente)
+  urn: urn:nir:ministero.sviluppo.economico:decreto:2013-10-30;155
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dm-2017-93 (D.M. 21 aprile 2017, n. 93)
+  etichette: [contatori]
+  tecnodb: [Ambiente/acque/leggi/DM 155 2013 controlli acqua e calore.pdf, Ambiente/acque/leggi/DM 30 10 13 n 155 verif contat acqua e calore mid.pdf]
+- chiave: dm-2012-75
+  tipo: dm
+  estremi: D.M. 16 aprile 2012, n. 75
+  titolo: Regolamento concernente i criteri per l'esecuzione dei controlli metrologici successivi sui contatori del Gas e i dispositivi di conversione del volume, ai sensi del decreto legislativo 2 febbraio 2007, n. 22, attuativo della direttiva 2004/22/CE (MID)
+  breve: Controlli contatori gas (previgente)
+  urn: urn:nir:ministero.sviluppo.economico:decreto:2012-04-16;75
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dm-2017-93 (D.M. 21 aprile 2017, n. 93)
+  etichette: [contatori, gas]
+  tecnodb: [Impianti termici/gas/leggi/DM 16 04 12 n 75 verif contat gas mid.pdf]
+- chiave: dpr-2013-74
+  tipo: dpr
+  estremi: D.P.R. 16 aprile 2013, n. 74
+  titolo: Regolamento recante definizione dei criteri generali in materia di esercizio, conduzione, controllo, manutenzione e ispezione degli impianti termici per la climatizzazione invernale ed estiva degli edifici e per la preparazione dell'acqua calda per usi igienici sanitari, a norma dell'articolo 4, comma 1, lettere a) e c), del decreto legislativo 19 agosto 2005, n. 192
+  breve: Esercizio e manutenzione impianti termici
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2013-04-16;74
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_termici, manutenzione]
+  tecnodb: [Impianti termici/generatori/leggi/DPR 74 13 controlli prev imp term.doc, Impianti termici/gas/moduli/libretto/Linee_guida_ispezioni_impianti_termici_DPR_74_2013.pdf]
+- chiave: dm-2014-02-10-libretto
+  tipo: dm
+  estremi: D.M. 10 febbraio 2014
+  titolo: Modelli di libretto di impianto per la climatizzazione e di rapporto di efficienza energetica di cui al D.P.R. 74/2013
+  breve: Libretto di impianto
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2014/03/07/14A01710/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_termici, libretto]
+  tecnodb: [Impianti termici/generatori/leggi/DM 10 02 14 modelli libretto impianto.doc]
+- chiave: dpr-1993-412
+  tipo: dpr
+  estremi: D.P.R. 26 agosto 1993, n. 412
+  titolo: Regolamento recante norme per la progettazione, l'installazione, l'esercizio e la manutenzione degli impianti termici degli edifici ai fini del contenimento dei consumi di energia, in attuazione dell'art. 4, comma 4, della legge 9 gennaio 1991, n. 10
+  breve: Zone climatiche e periodi di accensione (resto in gran parte abrogato)
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:1993-08-26;412
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: dpr-2013-74 (in parte)
+  etichette: [impianti_termici, abrogato_in_parte]
+  tecnodb: [Energia/efficienza/leggi/dpr412_93_tabella_all_a.pdf, Energia/legge 10/leggi/10 91/dpr412_93_aggiornato_.pdf, Energia/legge 10/leggi/10 91/dpr412_93_tabella_all._a_.pdf, Impianti termici/canalizzazioni/leggi/dpr412_93_aggiornato_.pdf, Impianti termici/generatori/moduli/Modulo_Allegato_H dpr 412 minore 35 kW.pdf]
+- chiave: dm-2019-11-08-gas
+  tipo: dm
+  estremi: D.M. 8 novembre 2019
+  titolo: Approvazione della regola tecnica di prevenzione incendi per la progettazione, la realizzazione e l'esercizio degli impianti per la produzione di calore alimentati da combustibili gassosi
+  breve: Centrali termiche a gas (RTV antincendio)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/11/21/19A07240/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [centrali_termiche, gas, antincendio]
+  tecnodb: [Impianti termici/generatori/leggi/DM 08 11 19 RT verticale centrali termiche.pdf]
+- chiave: dm-1996-04-12-gas
+  tipo: dm
+  estremi: D.M. 12 aprile 1996
+  titolo: Regola tecnica di prevenzione incendi per la progettazione, la costruzione e l'esercizio degli impianti termici alimentati da combustibili gassosi
+  breve: Centrali termiche a gas (previgente)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2019-11-08-gas (D.M. 8 novembre 2019)
+  etichette: [centrali_termiche, gas, antincendio]
+  tecnodb: [Impianti termici/gas/leggi/dm 12 4 96 testo coord.doc, Impianti termici/generatori/centrali/guida_DM_12_aprile_1996.pdf, Impianti termici/generatori/guida_DM_12_aprile_1996.pdf, Impianti termici/generatori/leggi/guida_DM_12_aprile_1996.pdf]
+- chiave: dm-2004-05-14-gpl
+  tipo: dm
+  estremi: D.M. 14 maggio 2004
+  titolo: Regola tecnica di prevenzione incendi per l'installazione e l'esercizio dei depositi di gas di petrolio liquefatto con capacità complessiva non superiore a 13 m³
+  breve: Depositi GPL fino a 13 m³
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2004/05/24/04A05338/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [gpl, antincendio]
+  tecnodb: [Impianti termici/GPL/leggi/dm 140504 depositi gpl 13 m3 testo integrato 2005.doc, Impianti termici/GPL/leggi/decreto_min_14_05_04.pdf]
+- chiave: dlgs-2000-93
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 25 febbraio 2000, n. 93
+  titolo: Attuazione della direttiva 97/23/CE in materia di attrezzature a pressione e della direttiva 2014/68/UE concernente l'armonizzazione delle legislazioni degli Stati membri relative alla messa a disposizione sul mercato di attrezzature a pressione (rifusione), che ne dispone l'abrogazione
+  breve: Attrezzature a pressione (come modificato dal D.Lgs. 26/2016)
+  urn: urn:nir:stato:decreto.legislativo:2000-02-25;93
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [pressione, ped, prodotti]
+  tecnodb: []
+- chiave: dlgs-2016-26
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 15 febbraio 2016, n. 26
+  titolo: Attuazione della direttiva 2014/68/UE del Parlamento europeo e del Consiglio, del 15 maggio 2014, concernente l'armonizzazione delle legislazioni degli Stati membri relativa alla messa a disposizione sul mercato di attrezzature a pressione (rifusione)
+  breve: PED 2014 (modifica del D.Lgs. 93/2000)
+  urn: urn:nir:stato:decreto.legislativo:2016-02-15;26
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [pressione, ped]
+  tecnodb: []
+- chiave: dm-2004-329
+  tipo: dm
+  estremi: D.M. 1 dicembre 2004, n. 329
+  titolo: Regolamento recante norme per la messa in servizio ed utilizzazione delle attrezzature a pressione e degli insiemi di cui all'articolo 19 del decreto legislativo 25 febbraio 2000, n. 93
+  breve: Messa in servizio e riqualificazione periodica attrezzature a pressione
+  urn: urn:nir:ministero.attivita.produttive:decreto:2004-12-01;329
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [pressione, verifiche_periodiche]
+  tecnodb: [Antincendio/protez attiva/ped/leggi/dm 329 2004 all A.pdf, Antincendio/protez attiva/ped/leggi/dm 329 2004 all B1.pdf, Antincendio/protez attiva/ped/leggi/dm 329 2004 all B2.pdf]
+- chiave: dm-1975-12-01
+  tipo: dm
+  estremi: D.M. 1 dicembre 1975
+  titolo: Norme di sicurezza per apparecchi contenenti liquidi caldi sotto pressione
+  breve: 'Impianti di riscaldamento ad acqua calda > 35 kW: sicurezza (Raccolta R INAIL)'
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_termici, pressione, raccolta_r]
+  tecnodb: [Impianti/serbatoi/leggi/D.M. 1 dicembre 1975 liq caldi sotto pressione.doc]
+- chiave: rd-1927-824
+  tipo: legge
+  estremi: R.D. 12 maggio 1927, n. 824
+  titolo: Approvazione del regolamento per l'esecuzione del R. decreto-legge 9 luglio 1926, n. 1331, che costituisce l'Associazione nazionale per il controllo sulla combustione
+  breve: Generatori di vapore e apparecchi a pressione (in gran parte superato)
+  urn: urn:nir:stato:regio.decreto:1927-05-12;824
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [pressione, vapore]
+  tecnodb: [Impianti termici/generatori/RD_824_1927.pdf, Impianti termici/generatori/leggi/DM 20 5 1974 modif RD 824 vap.pdf]
+- chiave: reg-ue-2016-426
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2016/426
+  titolo: Apparecchi che bruciano carburanti gassosi
+  breve: Apparecchi a gas (GAR)
+  urn: null
+  celex: 32016R0426
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [gas, prodotti]
+  tecnodb: [Impianti elettrici/regolamento UE 2016_426 appar a gas.pdf]
+- chiave: dir-2009-142
+  tipo: direttiva_ue
+  estremi: Direttiva 2009/142/CE
+  titolo: Apparecchi a gas
+  breve: Apparecchi a gas (previgente)
+  urn: null
+  celex: 32009L0142
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: reg-ue-2016-426 (Reg. (UE) 2016/426)
+  etichette: [gas, prodotti]
+  tecnodb: []
+- chiave: dir-2014-68
+  tipo: direttiva_ue
+  estremi: Direttiva 2014/68/UE
+  titolo: Attrezzature a pressione (rifusione)
+  breve: PED
+  urn: null
+  celex: 32014L0068
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [pressione, ped]
+  tecnodb: []
+- chiave: reg-ue-2024-573
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2024/573
+  titolo: Gas fluorurati a effetto serra
+  breve: F-gas (impianti frigoriferi, pompe di calore, antincendio)
+  urn: null
+  celex: 32024R0573
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [f_gas, refrigerazione]
+  tecnodb: []
+- chiave: dpr-2018-146
+  tipo: dpr
+  estremi: D.P.R. 16 novembre 2018, n. 146
+  titolo: Regolamento di esecuzione del regolamento (UE) n. 517/2014 sui gas fluorurati a effetto serra e che abroga il regolamento (CE) n. 842/2006
+  breve: 'F-gas: imprese e persone certificate, Banca dati'
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2018-11-16;146
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [f_gas, refrigerazione]
+  tecnodb: []
+- chiave: dpr-1999-162
+  tipo: dpr
+  estremi: D.P.R. 30 aprile 1999, n. 162
+  titolo: Regolamento recante norme per l'attuazione della direttiva 2014/33/UE, relativa agli ascensori ed ai componenti di sicurezza degli ascensori, nonchè per l'esercizio degli ascensori
+  breve: 'Ascensori: messa in esercizio, manutenzione, verifiche periodiche'
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:1999-04-30;162
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [ascensori, verifiche_periodiche]
+  tecnodb: [Impianti/ascensori/leggi/DPR 30 04 99 n 162 ascensori.doc, Impianti/ascensori/leggi/DPR 162 99 TC con DPR 214 10 ascens.pdf, Impianti/ascensori/leggi/DPR_162 _99 manut ascens.pdf]
+- chiave: dpr-2017-23
+  tipo: dpr
+  estremi: D.P.R. 10 gennaio 2017, n. 23
+  titolo: Regolamento concernente modifiche al decreto del Presidente della Repubblica 30 aprile 1999, n. 162, per l'attuazione della direttiva 2014/33/UE relativa agli ascensori ed ai componenti di sicurezza degli ascensori nonchè per l'esercizio degli ascensori
+  breve: Recepimento direttiva ascensori 2014/33/UE
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2017-01-10;23
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [ascensori]
+  tecnodb: []
+- chiave: dpr-2010-214
+  tipo: dpr
+  estremi: D.P.R. 5 ottobre 2010, n. 214
+  titolo: Regolamento recante modifiche al decreto del Presidente della Repubblica 30 aprile 1999, n. 162, per la parziale attuazione della Direttiva 2006/42/CE relativa alle macchine e che modifica la Direttiva 95/16/CE relativa agli ascensori
+  breve: Modifica D.P.R. 162/1999
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2010-10-05;214
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [ascensori]
+  tecnodb: [Impianti/ascensori/leggi/DPR 162 99 TC con DPR 214 10 ascens.pdf]
+- chiave: dpr-1963-1497
+  tipo: dpr
+  estremi: D.P.R. 29 maggio 1963, n. 1497
+  titolo: Approvazione del regolamento per gli ascensori ed i montacarichi in servizio privato
+  breve: Ascensori (previgente)
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:1963-05-29;1497
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dpr-1999-162 (D.P.R. 30 aprile 1999, n. 162)
+  etichette: [ascensori]
+  tecnodb: [Antincendio/attività/ascensori/leggi/D.P.R. 1497-63 Montacarichi.doc, Antincendio/protez attiva/imp spegnimento/water mist/UNI/UNI CEN TS 14972 2008 eng water mist.pdf, 'Impianti/ascensori/leggi/D.P.R. 29 maggio 1963, n. 1497.pdf']
+- chiave: dir-2014-33
+  tipo: direttiva_ue
+  estremi: Direttiva 2014/33/UE
+  titolo: Ascensori e componenti di sicurezza per ascensori
+  breve: Direttiva ascensori
+  urn: null
+  celex: 32014L0033
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: [ascensori]
+  tecnodb: []
+- chiave: dir-1995-16
+  tipo: direttiva_ue
+  estremi: Direttiva 95/16/CE
+  titolo: Ascensori
+  breve: Direttiva ascensori (previgente)
+  urn: null
+  celex: 31995L0016
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: dir-2014-33 (Direttiva 2014/33/UE)
+  etichette: [ascensori]
+  tecnodb: [Impianti/ascensori/leggi/testo direttiva 95-16.doc]
+- chiave: dm-2005-09-15-ascensori
+  tipo: dm
+  estremi: D.M. 15 settembre 2005
+  titolo: Approvazione della regola tecnica di prevenzione incendi per i vani degli impianti di sollevamento ubicati nelle attività soggette ai controlli di prevenzione incendi
+  breve: Ascensori antincendio e di soccorso
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/10/05/05A09386/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [ascensori, antincendio]
+  tecnodb: [Impianti/ascensori/leggi/dm 15 09 05 prev incendi ascensori.doc]
+- chiave: dm-2009-07-23-ascensori
+  tipo: dm
+  estremi: D.M. 23 luglio 2009
+  titolo: Miglioramento della sicurezza degli impianti ascensoristici anteriori alla direttiva 95/16/CE
+  breve: Adeguamento ascensori esistenti
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2009/08/17/09A09824/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette: [ascensori]
+  tecnodb: [Impianti/ascensori/leggi/DM 23 07 09 miglioram sicur ascens.pdf]
+- chiave: dlgs-2023-18
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 23 febbraio 2023, n. 18
+  titolo: Attuazione della direttiva (UE) 2020/2184 del Parlamento europeo e del Consiglio, del 16 dicembre 2020, concernente la qualità delle acque destinate al consumo umano
+  breve: 'Acqua potabile: valutazione del rischio dei sistemi di distribuzione interni (GIDI), legionella'
+  urn: urn:nir:stato:decreto.legislativo:2023-02-23;18
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_idrici, acqua_potabile, legionella]
+  tecnodb: []
+- chiave: dm-2012-25
+  tipo: dm
+  estremi: D.M. 7 febbraio 2012, n. 25
+  titolo: Disposizioni tecniche concernenti apparecchiature finalizzate al trattamento dell'acqua destinata al consumo umano
+  breve: Addolcitori, filtri e trattamenti dell'acqua potabile
+  urn: urn:nir:ministero.della.salute:decreto:2012-02-07;25
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_idrici, trattamento_acqua]
+  tecnodb: [Impianti idrici/idrico/leggi/DM 07 02 12 n 25 appar acque consumo umano.pdf]
+- chiave: lg-legionella-2015
+  tipo: linee_guida
+  estremi: Accordo Conferenza Stato-Regioni 7 maggio 2015 (Rep. atti n. 79/CSR)
+  titolo: Linee guida per la prevenzione e il controllo della legionellosi
+  breve: 'Legionella: valutazione del rischio, gestione impianti idrici e aeraulici'
+  urn: null
+  celex: null
+  url: http://www.salute.gov.it/imgs/C_17_pubblicazioni_2362_allegato.pdf
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: [legionella, impianti_idrici, climatizzazione, sanita]
+  tecnodb: []
+- chiave: lg-manutenzione-climatizzazione-2006
+  tipo: linee_guida
+  estremi: Accordo Conferenza Stato-Regioni 5 ottobre 2006
+  titolo: Linee guida per la definizione di protocolli tecnici di manutenzione predittiva sugli impianti di climatizzazione
+  breve: Manutenzione e igiene impianti di climatizzazione
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2006/11/03/06A09629/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: [climatizzazione, manutenzione, iaq]
+  tecnodb: [Impianti termici/canalizzazioni/pulizia/leggi/Manutenzione_Climatizzazione LG 06.pdf]
+- chiave: lg-iaq-2001
+  tipo: linee_guida
+  estremi: Accordo Conferenza Stato-Regioni 27 settembre 2001
+  titolo: Linee guida per la tutela e la promozione della salute negli ambienti confinati
+  breve: Qualità dell'aria indoor
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2001/11/27/01A11196/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: [iaq, climatizzazione]
+  tecnodb: [Impianti termici/canalizzazioni/pulizia/leggi/Linee guida IAQ 2001.pdf, Ambiente/aria/leggi/linee guida salute amb confinati.pdf]
+- chiave: cei-64-8
+  tipo: norma_tecnica
+  estremi: CEI 64-8
+  titolo: Impianti elettrici utilizzatori a tensione nominale non superiore a 1000 V in c.a. e a 1500 V in c.c.
+  breve: 'Impianti elettrici BT (parte 7 sez. 710: locali medici)'
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, locali_medici]
+  tecnodb: [Impianti elettrici/distribuzione/CEI/CEI 64-8 2003 imp ele bt.pdf, Impianti elettrici/distribuzione/CEI/Cei64-8-1 Impianti elettrici utilizzatri non sup 1000V.pdf, Impianti elettrici/distribuzione/CEI/Cei64-8-2 Impianti elettrici utilizzatri non sup 1000V-definizioni.pdf, Impianti elettrici/distribuzione/CEI/Cei64-8-3 Impianti elettrici utilizzatri non sup 1000V-caratteristiche generali.pdf, Impianti elettrici/distribuzione/CEI/Cei64-8-4 Impianti elettrici utilizzatri non sup 1000V-prescrizioni per la sicurezza.pdf]
+- chiave: cei-0-16
+  tipo: norma_tecnica
+  estremi: CEI 0-16
+  titolo: Regola tecnica di riferimento per la connessione di utenti attivi e passivi alle reti AT ed MT delle imprese distributrici di energia elettrica
+  breve: Cabine di consegna MT
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, cabine_elettriche, connessione]
+  tecnodb: [Impianti elettrici/MT/Allegato CEI 0-16_2019.7z, Impianti elettrici/MT/CEI/CEI 0-16 v3 conness MT.pdf, Impianti elettrici/MT/CEI/CEI 0-16_2019.pdf]
+- chiave: cei-0-21
+  tipo: norma_tecnica
+  estremi: CEI 0-21
+  titolo: Regola tecnica di riferimento per la connessione di utenti attivi e passivi alle reti BT delle imprese distributrici di energia elettrica
+  breve: Connessione BT
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, connessione]
+  tecnodb: [Energia/efficienza/CEI 0-21_2019.pdf, Impianti elettrici/distribuzione/CEI/CEI 0-21 2a ed 06 12 conness bT imp prod.pdf, Impianti elettrici/distribuzione/CEI/CEI 0-21 allacciam BT.pdf]
+- chiave: cei-en-62305
+  tipo: norma_tecnica
+  estremi: CEI EN 62305 (CEI 81-10)
+  titolo: Protezione contro i fulmini
+  breve: Protezione contro le scariche atmosferiche (valutazione del rischio)
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, scariche_atmosferiche]
+  tecnodb: []
+- chiave: cei-81-8
+  tipo: norma_tecnica
+  estremi: CEI 81-8
+  titolo: Guida d'applicazione all'utilizzo di limitatori di sovratensioni sugli impianti elettrici utilizzatori di bassa tensione
+  breve: SPD
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, scariche_atmosferiche]
+  tecnodb: [Impianti elettrici/scaricatori/fulmini/CEI/CEI 81-8 2002 limitatori sovratens.pdf, Impianti elettrici/scaricatori/fulmini/punti_salienti cei 81-8.pdf, Impianti elettrici/scaricatori/Memoria di approfondimento sull´utilizzo degli SPD in applicazione alla guida CEI 81-8 (parte 1^).pdf, Impianti elettrici/scaricatori/Memoria di approfondimento sull´utilizzo degli SPD in applicazione alla Guida CEI 81-8 (parte 2^).pdf]
+- chiave: cei-en-50110-1
+  tipo: norma_tecnica
+  estremi: CEI EN 50110-1 (CEI 11-48) e CEI 11-27
+  titolo: Esercizio degli impianti elettrici – lavori su impianti elettrici
+  breve: Lavori elettrici (PES/PAV/PEI)
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, sicurezza_lavoro]
+  tecnodb: []
+- chiave: cei-en-61936-1
+  tipo: norma_tecnica
+  estremi: CEI EN 61936-1 (CEI 99-2) e CEI EN 50522 (CEI 99-3)
+  titolo: Impianti elettrici con tensione superiore a 1 kV in c.a. – prescrizioni comuni e messa a terra
+  breve: Impianti MT e cabine (ex CEI 11-1)
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, cabine_elettriche, messa_a_terra]
+  tecnodb: []
+- chiave: cei-11-1
+  tipo: norma_tecnica
+  estremi: CEI 11-1
+  titolo: Impianti elettrici con tensione superiore a 1 kV in corrente alternata
+  breve: Impianti MT (sostituita dalle CEI EN 61936-1 e 50522)
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: abrogato
+  sostituito_da: cei-en-61936-1
+  etichette: [impianti_elettrici, cabine_elettriche]
+  tecnodb: [Impianti elettrici/MT/CEI/CEI 11-1 1999 imp ele tens oltre 1000 V.pdf, Impianti elettrici/MT/Estratto interpretativo della norma CEI 11-1 9° edizione con riferimento al dimensionamento di un impian.pdf]
+- chiave: cei-en-61439
+  tipo: norma_tecnica
+  estremi: CEI EN 61439 (serie)
+  titolo: Apparecchiature assiemate di protezione e di manovra per bassa tensione (quadri BT)
+  breve: Quadri elettrici BT
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, quadri]
+  tecnodb: []
+- chiave: cei-17-13
+  tipo: norma_tecnica
+  estremi: CEI 17-13 (CEI EN 60439)
+  titolo: Apparecchiature assiemate di protezione e di manovra per bassa tensione (quadri BT)
+  breve: Quadri BT (sostituita dalla serie CEI EN 61439)
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: abrogato
+  sostituito_da: cei-en-61439
+  etichette: [impianti_elettrici, quadri]
+  tecnodb: [Impianti elettrici/quadri elettrici/CEI/CEI 17-13 2000 sic quadri bt as e ans.pdf, Impianti elettrici/quadri elettrici/Quadri elettrici secondo Norme CEI 17-13_1 17-13_3.pdf]
+- chiave: cei-0-10
+  tipo: norma_tecnica
+  estremi: CEI 0-10
+  titolo: Guida alla manutenzione degli impianti elettrici
+  breve: Manutenzione impianti elettrici
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, manutenzione]
+  tecnodb: []
+- chiave: cei-64-14
+  tipo: norma_tecnica
+  estremi: CEI 64-14
+  titolo: Guida alle verifiche degli impianti elettrici utilizzatori
+  breve: Verifiche impianti elettrici
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, verifiche_periodiche]
+  tecnodb: [Impianti elettrici/verifiche/CEI/CEI 64-14 1996 guida alle verif.pdf]
+- chiave: cei-0-2
+  tipo: norma_tecnica
+  estremi: CEI 0-2
+  titolo: Guida per la definizione della documentazione di progetto degli impianti elettrici
+  breve: Documentazione di progetto impianti elettrici
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, progetto_impianti]
+  tecnodb: []
+- chiave: cei-en-60079-10
+  tipo: norma_tecnica
+  estremi: CEI EN 60079-10-1 / 10-2
+  titolo: Atmosfere esplosive – Classificazione dei luoghi (gas; polveri)
+  breve: Classificazione zone ATEX
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [atex]
+  tecnodb: [Impianti elettrici/AtEx/CEI/CEI 31-30 1996 atex classif peric.pdf, Impianti elettrici/AtEx/CEI/CEI 31-35 2001 atex guida appl 31-30.pdf]
+- chiave: cei-en-62040
+  tipo: norma_tecnica
+  estremi: CEI EN 62040 (serie)
+  titolo: Sistemi statici di continuità (UPS)
+  breve: UPS
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, ups]
+  tecnodb: []
+- chiave: cei-en-50171
+  tipo: norma_tecnica
+  estremi: CEI EN 50171
+  titolo: Sistemi di alimentazione centralizzata
+  breve: Soccorritori per illuminazione di sicurezza
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_elettrici, illuminazione_sicurezza]
+  tecnodb: []
+- chiave: uni-en-1838
+  tipo: norma_tecnica
+  estremi: UNI EN 1838
+  titolo: Applicazione dell'illuminotecnica – Illuminazione di emergenza
+  breve: Illuminazione di emergenza
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [illuminazione_sicurezza]
+  tecnodb: []
+- chiave: uni-11222
+  tipo: norma_tecnica
+  estremi: UNI 11222
+  titolo: Impianti di illuminazione di sicurezza negli edifici – Procedure per la verifica e la manutenzione periodica
+  breve: Verifica illuminazione di sicurezza
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [illuminazione_sicurezza, manutenzione]
+  tecnodb: []
+- chiave: uni-en-12464-1
+  tipo: norma_tecnica
+  estremi: UNI EN 12464-1
+  titolo: 'Luce e illuminazione – Illuminazione dei posti di lavoro – Parte 1: Posti di lavoro in interni'
+  breve: Illuminazione interni
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [illuminazione]
+  tecnodb: [Impianti elettrici/illuminazione/UNI/UNI EN 12464-1 2004 ita illum amb lav interni.pdf, Impianti elettrici/illuminazione/UNI/UNI EN 12464-2 2008 eng illum amb lav esterni.pdf]
+- chiave: uni-en-12831-1
+  tipo: norma_tecnica
+  estremi: UNI EN 12831-1
+  titolo: Prestazione energetica degli edifici – Metodo per il calcolo del carico termico di progetto
+  breve: Carico termico di progetto
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_termici, progetto_impianti]
+  tecnodb: [Energia/legge 10/UNI/311 06/UNI EN 12831 2006 ita calcolo car term di progetto.pdf]
+- chiave: uni-10339
+  tipo: norma_tecnica
+  estremi: UNI 10339
+  titolo: Impianti aeraulici al fini di benessere – Generalità, classificazione e requisiti
+  breve: 'Ventilazione e portate d''aria (in revisione: UNI EN 16798)'
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [climatizzazione, ventilazione]
+  tecnodb: [Impianti termici/ventilazione/UNI/UNI 10339 1995 IT imp aeraul.pdf]
+- chiave: uni-en-16798
+  tipo: norma_tecnica
+  estremi: UNI EN 16798 (parti 1 e 3)
+  titolo: 'Prestazione energetica degli edifici – Ventilazione per gli edifici: parametri dell''ambiente interno e sistemi di ventilazione e condizionamento'
+  breve: Ventilazione e IEQ (ex UNI EN 15251 e UNI EN 13779)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [climatizzazione, ventilazione, iaq]
+  tecnodb: []
+- chiave: uni-en-13779
+  tipo: norma_tecnica
+  estremi: UNI EN 13779
+  titolo: Ventilazione degli edifici non residenziali – Requisiti di prestazione per i sistemi di ventilazione e di condizionamento
+  breve: Ventilazione (sostituita dalla UNI EN 16798-3)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: abrogato
+  sostituito_da: uni-en-16798
+  etichette: [ventilazione]
+  tecnodb: [Impianti termici/ventilazione/UNI/UNI EN 13779 2005 EN  vent edif non res RIT.pdf, Impianti termici/ventilazione/UNI/UNI EN 13779 2008 eng prestaz ventil e climat.pdf]
+- chiave: uni-en-15251
+  tipo: norma_tecnica
+  estremi: UNI EN 15251
+  titolo: Criteri per la progettazione dell'ambiente interno e per la valutazione della prestazione energetica degli edifici
+  breve: IEQ (sostituita dalla UNI EN 16798-1)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: abrogato
+  sostituito_da: uni-en-16798
+  etichette: [iaq]
+  tecnodb: [Energia/certificazione/diagnosi/UNI/UNI EN 15251 2008 crit prog energetica.pdf, Energia/certificazione/UNI/UNI EN 15251 2008 eng val prestaz energ edif.pdf]
+- chiave: uni-11425
+  tipo: norma_tecnica
+  estremi: UNI 11425
+  titolo: Impianto di ventilazione e condizionamento a contaminazione controllata (VCCC) per il blocco operatorio – Progettazione, installazione, messa in marcia, qualifica, gestione e manutenzione
+  breve: Sale operatorie (VCCC)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [climatizzazione, sanita, sale_operatorie]
+  tecnodb: []
+- chiave: uni-en-iso-14644
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 14644 (serie)
+  titolo: Camere bianche ed ambienti associati controllati
+  breve: Classificazione pulizia dell'aria (camere bianche)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [climatizzazione, sanita, camere_bianche]
+  tecnodb: [Ambiente/aria/filtrazione aria/UNI/UNI EN ISO 14644-1 2001 classif pul aria vccc.pdf, Ambiente/aria/IAQ/ascca/norme/Teoria e pratica della misura del Recovery Test secondo ISO 14644.doc, Edilizia/ospedali/sale operatorie/200X/classi filtrazione iso 14644.doc, Edilizia/ospedali/sale operatorie/ISO/ISO 14644-1 1999 clean rooms classif.pdf, Edilizia/ospedali/sale operatorie/ISO/ISO 14644-2 2000 testing and monitor.pdf]
+- chiave: uni-en-15780
+  tipo: norma_tecnica
+  estremi: UNI EN 15780
+  titolo: Ventilazione degli edifici – Condotte – Pulizia dei sistemi di ventilazione
+  breve: Pulizia condotte aerauliche
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [ventilazione, manutenzione, iaq]
+  tecnodb: []
+- chiave: uni-en-378
+  tipo: norma_tecnica
+  estremi: UNI EN 378 (parti 1-4)
+  titolo: Impianti di refrigerazione e pompe di calore – Requisiti di sicurezza e ambientali
+  breve: Sicurezza impianti frigoriferi e pompe di calore
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [refrigerazione, pompe_di_calore]
+  tecnodb: [Impianti termici/generatori/pompa di calore/UNI/UNI EN 378-3 2012 installaz sicur pdc.pdf, Impianti termici/generatori/pompa di calore/UNI/UNI EN 378-4 2012 eserc e manut pdc.pdf, Impianti termici/gruppi frigo/refrigeranti/UNI/UNI EN 378-2 2002 prove refrig.pdf, Impianti termici/gruppi frigo/refrigeranti/UNI/UNI EN 378-3 2002 IT sicur refrig.pdf, Impianti termici/gruppi frigo/UNI/UNI EN 378-1 1996 req sic pmp cal.pdf]
+- chiave: uni-7129
+  tipo: norma_tecnica
+  estremi: UNI 7129 (parti 1-5)
+  titolo: Impianti a gas per uso domestico e similare alimentati da rete di distribuzione – Progettazione, installazione e messa in servizio
+  breve: Impianti gas fino a 35 kW
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [gas]
+  tecnodb: [Impianti termici/gas/7129/UNI/imp gas con uni 7129 92.pdf, Impianti termici/gas/7129/UNI/UNI 7129 2001 IT gas min 35 kW.pdf, Impianti termici/gas/7129/UNI/UNI 7129 2008 imp gas uso dom.pdf, Impianti termici/gas/7129/UNI/uni 7129 fa1 1995.pdf, Impianti termici/gas/7129/UNI/uni 7129 fa2 1997.pdf]
+- chiave: uni-11528
+  tipo: norma_tecnica
+  estremi: UNI 11528
+  titolo: Impianti a gas di portata termica maggiore di 35 kW – Progettazione, installazione e messa in servizio
+  breve: Impianti gas oltre 35 kW
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [gas, centrali_termiche]
+  tecnodb: [Impianti termici/generatori/UNI/UNI 11528 prog imp gas oltre 35 kWt.pdf]
+- chiave: uni-7131
+  tipo: norma_tecnica
+  estremi: UNI 7131
+  titolo: Impianti a GPL per uso domestico e similare non alimentati da rete di distribuzione
+  breve: Impianti GPL
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [gpl]
+  tecnodb: [Impianti termici/GPL/prog gpl con uni 7131 72.pdf, Impianti termici/GPL/UNI/UNI 7131 1972 imp gpl.pdf, Impianti termici/GPL/UNI/UNI 7131 1999 imp gpl.pdf, Impianti termici/GPL/UNI/UNI 7131 fa 1996 imp gpl.pdf]
+- chiave: uni-10412-1
+  tipo: norma_tecnica
+  estremi: UNI 10412-1
+  titolo: 'Impianti di riscaldamento ad acqua calda – Requisiti di sicurezza – Parte 1: requisiti specifici per impianti con generatori di calore alimentati da combustibili liquidi, gassosi, solidi polverizzati o con generatori di calore elettrici'
+  breve: Sicurezza impianti ad acqua calda
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_termici, pressione]
+  tecnodb: [Impianti termici/generatori/UNI/UNI 10412-1 2006 req sic gen cal.pdf, Impianti termici/generatori/UNI/UNI 10412-2 2006 req sic gen cal fino a 35 kw.pdf, Impianti termici/generatori/UNI/UNI 10412-2 2009 imp risc comb solidi .pdf]
+- chiave: uni-8065
+  tipo: norma_tecnica
+  estremi: UNI 8065
+  titolo: Trattamento dell'acqua negli impianti per la climatizzazione invernale ed estiva, per la produzione di acqua calda sanitaria e negli impianti solari termici
+  breve: Trattamento acqua impianti termici
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_termici, trattamento_acqua]
+  tecnodb: [Ambiente/acque/trattamento/boiling/200X/trattam acqua imp term uni 8065.pdf, Ambiente/acque/UNI/UNI 8065 1989 ita trattam acqua imp term civ.pdf]
+- chiave: uni-10200
+  tipo: norma_tecnica
+  estremi: UNI 10200
+  titolo: Impianti termici centralizzati di climatizzazione invernale, estiva e produzione di acqua calda sanitaria – Criteri di ripartizione delle spese
+  breve: Contabilizzazione e ripartizione calore
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [contabilizzazione, impianti_termici]
+  tecnodb: [Energia/certificazione/diagnosi/UNI/UNI 10200 2013 contabil e ripartiz risc.pdf, Impianti termici/riscaldamento/impianti/UNI 10200 2005 IT ripartiz spese centralizz.pdf]
+- chiave: uni-en-1264
+  tipo: norma_tecnica
+  estremi: UNI EN 1264 (serie)
+  titolo: Sistemi radianti alimentati ad acqua per il riscaldamento e il raffrescamento integrati nelle strutture
+  breve: Pannelli radianti
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_termici, terminali]
+  tecnodb: [Impianti termici/terminali - pannelli/UNI/UNI EN 1264-1 1999 IT risc pav.pdf, Impianti termici/terminali - pannelli/UNI/UNI EN 1264-2 1999 IT risc pav.pdf, Impianti termici/terminali - pannelli/UNI/UNI EN 1264-2 2009 eng det pot term risc pav .pdf, Impianti termici/terminali - pannelli/UNI/UNI EN 1264-3 1999 IT risc pav.pdf, Impianti termici/terminali - pannelli/UNI/UNI EN 1264-3 2009 eng dim sist rad pav .pdf]
+- chiave: uni-en-iso-7396-1
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 7396-1
+  titolo: 'Impianti di distribuzione dei gas medicali – Parte 1: Impianti di distribuzione dei gas medicali compressi e per vuoto'
+  breve: Gas medicali
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [gas_medicali, sanita]
+  tecnodb: []
+- chiave: uni-9182
+  tipo: norma_tecnica
+  estremi: UNI 9182
+  titolo: Impianti di alimentazione e distribuzione d'acqua fredda e calda – Progettazione, installazione e collaudo
+  breve: Impianti idrico-sanitari
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_idrici]
+  tecnodb: [Ambiente/acque/trattamento/sanitaria/alim acqua calda e fredda uni 9182.pdf, Impianti idrici/idrico/UNI/UNI 9182 1987 ita distrib acqua calda e fredda RIT.pdf, Impianti idrici/idrico/UNI/UNI 9182 1993 IT imp distrib acqua RIT.pdf, Impianti idrici/idrico/UNI/UNI 9182 2008 IT imp distrib acqua calda e fredda.pdf, Impianti idrici/idrico/UNI/UNI 9182 2010 imp idrico san.pdf]
+- chiave: uni-en-806
+  tipo: norma_tecnica
+  estremi: UNI EN 806 (parti 1-5)
+  titolo: Specifiche relative agli impianti all'interno di edifici per il convogliamento di acque destinate al consumo umano
+  breve: Impianti acqua potabile negli edifici
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_idrici, acqua_potabile]
+  tecnodb: [Impianti idrici/idrico/UNI/UNI EN 806-1 2008 gen acque uso umano .pdf, Impianti idrici/idrico/UNI/UNI EN 806-2 2008 IT prog imp distrib acqua.pdf, Impianti idrici/idrico/UNI/UNI EN 806-3 2008 dim tubaz.pdf, Impianti idrici/idrico/UNI/UNI EN 806-4 2010 imp idro installaz.pdf]
+- chiave: uni-en-1717
+  tipo: norma_tecnica
+  estremi: UNI EN 1717
+  titolo: Protezione dall'inquinamento dell'acqua potabile negli impianti idraulici e requisiti generali dei dispositivi atti a prevenire l'inquinamento da riflusso
+  breve: Antiriflusso
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_idrici, acqua_potabile]
+  tecnodb: [Ambiente/acque/UNI/UNI EN 1717 2002 protez inquinam acqua potab.pdf, Impianti idrici/idrico/UNI/UNI EN 1717 2002 protez inquin idro.pdf]
+- chiave: uni-en-12056
+  tipo: norma_tecnica
+  estremi: UNI EN 12056 (parti 1-5)
+  titolo: Sistemi di scarico funzionanti a gravità all'interno degli edifici
+  breve: Scarichi interni e acque meteoriche
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_idrici, scarichi]
+  tecnodb: [Impianti idrici/scarichi/UNI/UNI EN 12056-1 2001 IT scar def.pdf, Impianti idrici/scarichi/UNI/UNI EN 12056-2 2001 IT scar prog.pdf, Impianti idrici/scarichi/UNI/UNI EN 12056-3 2001 IT scar meteo.pdf, Impianti idrici/scarichi/UNI/UNI EN 12056-4 2001 IT scar pomp.pdf, Impianti idrici/scarichi/UNI/UNI EN 12056-5 2001 IT scar manut.pdf]
+- chiave: uni-en-752
+  tipo: norma_tecnica
+  estremi: UNI EN 752
+  titolo: Connessioni di scarico e collettori di fognatura all'esterno degli edifici
+  breve: Fognature esterne
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [impianti_idrici, fognature]
+  tecnodb: []
+- chiave: uni-en-81-20-50
+  tipo: norma_tecnica
+  estremi: UNI EN 81-20 e UNI EN 81-50
+  titolo: Regole di sicurezza per la costruzione e l'installazione degli ascensori
+  breve: Ascensori nuovi
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [ascensori]
+  tecnodb: []
+- chiave: uni-en-81-80
+  tipo: norma_tecnica
+  estremi: UNI EN 81-80
+  titolo: Regole per il miglioramento della sicurezza degli ascensori esistenti
+  breve: Ascensori esistenti
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [ascensori]
+  tecnodb: [Impianti/ascensori/UNI/uni en 81-80 ascensori.pdf]
+- chiave: uni-en-81-70
+  tipo: norma_tecnica
+  estremi: UNI EN 81-70
+  titolo: Accessibilità agli ascensori delle persone, compresi i disabili
+  breve: Ascensori accessibili
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette: [ascensori, accessibilita]
+  tecnodb: []
+documenti:
+- chiave: arera-40-2014-gas
+  tipo: prassi
+  estremi: Deliberazione AEEGSI 40/2014/R/gas
+  titolo: Disposizioni in materia di accertamenti della sicurezza degli impianti di utenza a gas
+  data: null
+  url: https://www.arera.it/atti-e-provvedimenti/dettaglio/14/040-14
+  stato: vigente
+  etichette: [arera, gas]
+- chiave: arera-40-2004-gas
+  tipo: prassi
+  estremi: Deliberazione AEEG 40/04
+  titolo: Adozione del regolamento delle attività di accertamento della sicurezza degli impianti di utenza a gas (sostituita dalla 40/2014/R/gas)
+  data: null
+  url: https://www.arera.it/atti-e-provvedimenti/dettaglio/04/040-04
+  stato: abrogato
+  etichette: [arera, gas]
+fonti_aggiornamento: []

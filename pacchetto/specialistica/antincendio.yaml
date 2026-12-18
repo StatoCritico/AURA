@@ -1,0 +1,2055 @@
+# Elenco normativo di base per l'argomento «antincendio» – pulsante «Prevenzione incendi» (Assistente
+# specialistico AURA). Formato: progettazione/aura_specialistica.md e contratto comune degli elenchi.
+# Codice di prevenzione incendi (D.M. 3/8/2015) con tutte le regole tecniche verticali V.1-V.15 (etichette
+# rtv_v1 ... rtv_v15 sul decreto che ha introdotto o sostituito ciascun capitolo), regole tecniche tradizionali
+# ancora vigenti, procedimenti, luoghi di lavoro e controlli; documenti dei Vigili del fuoco (vigilfuoco.it:
+# testi coordinati, note e chiarimenti). Le novità si sorvegliano ogni notte con il raccoglitore vvf_prevenzione.
+# Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quella vigente;
+# 'da_verificare' = estremi o vigenza da confermare da parte dell'amministratore.
+argomento: antincendio
+versione: "2026.12.3"
+norme:
+- chiave: dpr-2011-151
+  tipo: dpr
+  estremi: D.P.R. 1 agosto 2011, n. 151
+  titolo: Regolamento recante semplificazione della disciplina dei procedimenti relativi alla prevenzione degli
+    incendi, a norma dell'articolo 49, comma 4-quater, del decreto-legge 31 maggio 2010, n. 78, convertito, con
+    modificazioni, dalla legge 30 luglio 2010, n. 122
+  breve: "Regolamento di prevenzione incendi: attività soggette (all. I), SCIA, valutazione progetti"
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2011-08-01;151"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimenti
+  - attivita_soggette
+  - fondamentale
+  tecnodb:
+  - Antincendio/attività/DPR 01 08 11 n 151 semplif procedim prev inc.pdf
+  - Antincendio/generale/leggi/DPR 01 08 11 n 151 semplif procedim prev inc.pdf
+  - Antincendio/generale/leggi/DPR 151 2011 agg 2013 Nuovo Regolamento Prevenzione Incendi.pdf
+  - Antincendio/generale/leggi/LC_DPR_n_151_del _1_agosto_2011.pdf
+- chiave: dlgs-2006-139
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 8 marzo 2006, n. 139
+  titolo: Riassetto delle disposizioni relative alle funzioni ed ai compiti del Corpo nazionale dei vigili del fuoco,
+    a norma dell'articolo 11 della legge 29 luglio 2003, n. 229
+  breve: Funzioni del Corpo nazionale VVF e base delle regole tecniche (art. 15)
+  urn: "urn:nir:stato:decreto.legislativo:2006-03-08;139"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimenti
+  - fondamentale
+  tecnodb:
+  - Antincendio/generale/leggi/DLGS 08 03 06 n 139 funzioni VVF.pdf
+- chiave: dm-2012-08-07
+  tipo: dm
+  estremi: D.M. Interno 7 agosto 2012
+  titolo: Disposizioni relative alle modalità di presentazione delle istanze concernenti i procedimenti di prevenzione
+    incendi e alla documentazione da allegare, ai sensi dell'articolo 2, comma 7, del decreto del Presidente della
+    Repubblica 1° agosto 2011, n. 151
+  breve: Modalità di presentazione delle istanze e documentazione (SCIA, asseverazioni)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2012/08/29/12A09459/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimenti
+  - fondamentale
+  tecnodb:
+  - Antincendio/generale/DecretoMinisteriale_7agosto2012.pdf
+  - Antincendio/generale/leggi/DM 07 08 12 modal presentaz istanze prev inc vvf.pdf
+  - Antincendio/generale/leggi/DM+2012.8.7.pdf
+- chiave: dlgs-2008-81
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 9 aprile 2008, n. 81
+  titolo: Attuazione dell'articolo 1 della legge 3 agosto 2007, n. 123, in materia di tutela della salute e della
+    sicurezza nei luoghi di lavoro
+  breve: Testo unico sicurezza – art. 46 prevenzione incendi nei luoghi di lavoro
+  urn: "urn:nir:stato:decreto.legislativo:2008-04-09;81"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - luoghi_di_lavoro
+  tecnodb: []
+- chiave: dm-2015-08-03
+  tipo: dm
+  estremi: D.M. Interno 3 agosto 2015
+  titolo: Approvazione di norme tecniche di prevenzione incendi, ai sensi dell'articolo 15 del decreto legislativo
+    8 marzo 2006, n. 139
+  breve: "Codice di prevenzione incendi: RTO (sezioni G, S, M) e regole tecniche verticali V.1-V.15; testo coordinato\
+    \ VVF (agg. 27/12/2022)"
+  urn: null
+  celex: null
+  url: "https://www.vigilfuoco.it/sites/default/files/2023-05/COORD_DM_03_08_2015_Codice_Prevenzione_Incendi.pdf"
+  fonte: vvf
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - fondamentale
+  - codice
+  - rtv
+  - rtv_v1
+  - rtv_v2
+  - rtv_v3
+  tecnodb:
+  - Antincendio/generale/leggi/DM 03 08 15 nuovo codice prev incendi.pdf
+- chiave: dm-2019-10-18
+  tipo: dm
+  estremi: D.M. Interno 18 ottobre 2019
+  titolo: Modifiche all'allegato 1 al decreto del Ministro dell'interno 3 agosto 2015, recante «Approvazione di
+    norme tecniche di prevenzione incendi, ai sensi dell'articolo 15 del decreto legislativo 8 marzo 2006, n. 139»
+  breve: Nuova versione dell'allegato 1 del Codice (tutti i capitoli tranne V.4-V.8; V.1 aree a rischio specifico,
+    V.2 atmosfere esplosive, V.3 vani degli ascensori)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/10/31/19A06608/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - codice
+  - rtv
+  - rtv_v1
+  - rtv_v2
+  - rtv_v3
+  tecnodb:
+  - Antincendio/generale/leggi/DM 18 10 19 agg codice prev incendi.pdf
+- chiave: dm-2019-04-12
+  tipo: dm
+  estremi: D.M. Interno 12 aprile 2019
+  titolo: Modifiche al decreto 3 agosto 2015, recante l'approvazione di norme tecniche di prevenzione incendi, ai
+    sensi dell'articolo 15 del decreto legislativo 8 marzo 2006, n. 139
+  breve: Obbligatorietà del Codice per le attività senza regola tecnica
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/04/23/19A02595/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - codice
+  tecnodb:
+  - Antincendio/generale/leggi/DM 12 04 19 obbligo nuovo codice att prev inc.pdf
+- chiave: dm-2020-02-14
+  tipo: dm
+  estremi: D.M. Interno 14 febbraio 2020
+  titolo: Aggiornamento della sezione V dell'allegato 1 al decreto 3 agosto 2015, concernente l'approvazione di
+    norme tecniche di prevenzione incendi
+  breve: Nuovo testo delle RTV V.4 uffici, V.5 alberghi, V.6 autorimesse, V.7 scuole, V.8 attività commerciali
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2020/03/06/20A01155/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - codice
+  - rtv
+  - rtv_v4
+  - rtv_v5
+  - rtv_v6
+  - rtv_v7
+  - rtv_v8
+  tecnodb: []
+- chiave: dm-2021-11-24
+  tipo: dm
+  estremi: D.M. Interno 24 novembre 2021
+  titolo: Modifiche all'allegato 1 del decreto del Ministro dell'interno del 3 agosto 2015, concernente l'approvazione
+    di norme tecniche di prevenzione incendi
+  breve: Errata corrige del Codice e integrazioni per i locali molto affollati (in vigore dal 2/1/2022)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/12/02/21A07025/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - codice
+  tecnodb: []
+- chiave: dm-2022-10-14
+  tipo: dm
+  estremi: D.M. Interno 14 ottobre 2022
+  titolo: Modifiche al decreto 26 giugno 1984, concernente «Classificazione di reazione al fuoco ed omologazione
+    dei materiali ai fini della prevenzione incendi», al decreto del 10 marzo 2005, concernente «Classi di reazione
+    al fuoco per i prodotti da costruzione da impiegarsi nelle opere per le quali è prescritto il requisito della
+    sicurezza in caso d'incendio» e al decreto 3 agosto 2015 recante «Approvazione di norme tecniche di prevenzione
+    incendi, ai sensi dell'articolo 15 del decreto legislativo 8 marzo 2006, n. 139»
+  breve: "Reazione al fuoco: aggiorna i DD.MM. 26/6/1984 e 10/3/2005 e le tabelle S.1-6, S.1-7, S.1-8 del Codice"
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/10/26/22A06030/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - codice
+  - reazione_fuoco
+  tecnodb: []
+- chiave: dm-2016-06-08-uffici
+  tipo: dm
+  estremi: D.M. Interno 8 giugno 2016
+  titolo: Approvazione di norme tecniche di prevenzione incendi per le attività di ufficio, ai sensi dell'articolo
+    15 del decreto legislativo 8 marzo 2006, n. 139
+  breve: RTV V.4 Uffici (capitolo sostituito dal D.M. 14/2/2020)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2016/06/23/16A04716/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - rtv
+  - uffici
+  - codice
+  - rtv_v4
+  tecnodb: []
+- chiave: dm-2016-08-09-alberghi
+  tipo: dm
+  estremi: D.M. Interno 9 agosto 2016
+  titolo: Approvazione di norme tecniche di prevenzione incendi per le attività ricettive turistico-alberghiere,
+    ai sensi dell'articolo 15 del decreto legislativo 8 marzo 2006, n. 139
+  breve: RTV V.5 Attività ricettive turistico-alberghiere (capitolo sostituito dal D.M. 14/2/2020)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2016/08/23/16A06252/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - rtv
+  - alberghi
+  - codice
+  - rtv_v5
+  tecnodb:
+  - Antincendio/attività/alberghi/leggi/DM 09 08 16 approvaz RTV alberghi.pdf
+- chiave: dm-2017-02-21-autorimesse
+  tipo: dm
+  estremi: D.M. Interno 21 febbraio 2017
+  titolo: Approvazione di norme tecniche di prevenzione incendi per le attività di autorimessa, ai sensi dell'articolo
+    15 del decreto legislativo 8 marzo 2006, n. 139
+  breve: RTV V.6 Autorimesse, prima versione (sostituita dal D.M. 15/5/2020)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2017/03/03/17A01579/sg"
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2020-05-15-autorimesse
+  etichette:
+  - codice_prevenzione_incendi
+  - rtv
+  - autorimesse
+  - codice
+  - rtv_v6
+  tecnodb:
+  - Antincendio/attività/autorimesse/leggi/DM 21 02 17 allegato RTV autorimesse.pdf
+- chiave: dm-2020-05-15-autorimesse
+  tipo: dm
+  estremi: D.M. Interno 15 maggio 2020
+  titolo: Approvazione di norme tecniche di prevenzione incendi per le attività di autorimessa, ai sensi dell'articolo
+    15 del decreto legislativo 8 marzo 2006, n. 139
+  breve: RTV V.6 Autorimesse (sostituisce il capitolo; abroga i DD.MM. 1/2/1986 e 22/11/2002)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2020/05/23/20A02776/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - rtv
+  - autorimesse
+  - codice
+  - rtv_v6
+  tecnodb: []
+- chiave: dm-2017-08-07-scuole
+  tipo: dm
+  estremi: D.M. Interno 7 agosto 2017
+  titolo: Approvazione di norme tecniche di prevenzione incendi per le attività scolastiche, ai sensi dell'articolo
+    15 del decreto legislativo 8 marzo 2006, n. 139
+  breve: RTV V.7 Attività scolastiche (capitolo sostituito dal D.M. 14/2/2020)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2017/08/24/17A05836/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - rtv
+  - scuole
+  - codice
+  - rtv_v7
+  tecnodb:
+  - Antincendio/attività/altro/DM 07 08 17 Allegato RTV attivita-scolastiche.pdf
+- chiave: dm-2018-11-23-commerciali
+  tipo: dm
+  estremi: D.M. Interno 23 novembre 2018
+  titolo: Approvazione di norme tecniche di prevenzione incendi per le attività commerciali, ai sensi dell'articolo
+    15 del decreto legislativo 8 marzo 2006, n. 139
+  breve: RTV V.8 Attività commerciali (capitolo sostituito dal D.M. 14/2/2020)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/12/03/18A07690/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - rtv
+  - attivita_commerciali
+  - codice
+  - rtv_v8
+  tecnodb:
+  - Antincendio/attività/commercio/leggi/DM 23 11 18 allegato RTV att comm.pdf
+- chiave: dm-2020-04-06-asili
+  tipo: dm
+  estremi: D.M. Interno 6 aprile 2020
+  titolo: Approvazione di norme tecniche di prevenzione incendi per gli asili nido, ai sensi dell'articolo 15 del
+    decreto legislativo 8 marzo 2006, n. 139
+  breve: RTV V.9 Asili nido
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2020/04/14/20A02116/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - rtv
+  - asili_nido
+  - codice
+  - rtv_v9
+  tecnodb: []
+- chiave: dm-2020-07-10-musei
+  tipo: dm
+  estremi: D.M. Interno 10 luglio 2020
+  titolo: Approvazione di norme tecniche di prevenzione incendi per i musei, gallerie, esposizioni, mostre, biblioteche
+    e archivi, ubicati in edifici sottoposti a tutela, ai sensi dell'articolo 15 del decreto legislativo 8 marzo
+    2006, n. 139
+  breve: RTV V.10 Musei, gallerie, esposizioni, mostre, biblioteche e archivi in edifici tutelati
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2020/07/22/20A03826/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - rtv
+  - edifici_tutelati
+  - codice
+  - rtv_v10
+  tecnodb: []
+- chiave: dm-2021-03-29-sanitarie
+  tipo: dm
+  estremi: D.M. Interno 29 marzo 2021
+  titolo: Approvazione di norme tecniche di prevenzione incendi per le strutture sanitarie
+  breve: RTV V.11 Strutture sanitarie (alternativa al D.M. 18/9/2002)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/04/09/21A02099/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - rtv
+  - strutture_sanitarie
+  - fondamentale
+  - codice
+  - rtv_v11
+  tecnodb: []
+- chiave: dm-2021-10-14-tutelati
+  tipo: di
+  estremi: D.I. 14 ottobre 2021
+  titolo: Approvazione di norme tecniche di prevenzione incendi per gli edifici sottoposti a tutela ai sensi del
+    decreto legislativo 22 gennaio 2004, n. 42, aperti al pubblico, ai sensi dell'articolo 15 del decreto legislativo
+    8 marzo 2006, n. 139
+  breve: RTV V.12 Altre attività in edifici tutelati
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/10/25/21A06278/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - rtv
+  - edifici_tutelati
+  - codice
+  - rtv_v12
+  tecnodb: []
+- chiave: dm-2022-03-30-chiusure
+  tipo: dm
+  estremi: D.M. Interno 30 marzo 2022
+  titolo: Approvazione di norme tecniche di prevenzione incendi per le chiusure d'ambito degli edifici civili, ai
+    sensi dell'articolo 15 del decreto legislativo 8 marzo 2006, n. 139
+  breve: RTV V.13 Chiusure d'ambito (facciate) degli edifici civili
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/04/08/22A02207/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - rtv
+  - facciate
+  - codice
+  - rtv_v13
+  tecnodb: []
+- chiave: dm-2022-05-19-civili
+  tipo: dm
+  estremi: D.M. Interno 19 maggio 2022
+  titolo: Approvazione di norme tecniche di prevenzione incendi per gli edifici di civile abitazione, ai sensi dell'articolo
+    15 del decreto legislativo 8 marzo 2006, n. 139
+  breve: RTV V.14 Edifici di civile abitazione
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/05/30/22A03207/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - rtv
+  - civile_abitazione
+  - codice
+  - rtv_v14
+  tecnodb: []
+- chiave: dm-2022-11-22-spettacolo
+  tipo: dm
+  estremi: D.M. Interno 22 novembre 2022
+  titolo: Approvazione di norme tecniche di prevenzione incendi per le attività di intrattenimento e di spettacolo
+    a carattere pubblico
+  breve: RTV V.15 Attività di intrattenimento e di spettacolo a carattere pubblico (in vigore dal 1/1/2023; alternativa
+    al D.M. 19/8/1996)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/12/02/22A06808/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - codice
+  - rtv
+  - rtv_v15
+  - pubblico_spettacolo
+  tecnodb: []
+- chiave: dm-2021-09-01
+  tipo: dm
+  estremi: D.M. Interno 1 settembre 2021
+  titolo: Criteri generali per il controllo e la manutenzione degli impianti, attrezzature ed altri sistemi di sicurezza
+    antincendio, ai sensi dell'articolo 46, comma 3, lettera a), punto 3, del decreto legislativo 9 aprile 2008,
+    n. 81
+  breve: "Decreto «controlli»: manutenzione dei presidi antincendio e qualifica dei tecnici manutentori"
+  urn: null
+  celex: null
+  url: "https://www.vigilfuoco.it/sites/default/files/2024-02/DM_01_02_03_settembre_2021.pdf.pdf"
+  fonte: vvf
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - luoghi_di_lavoro
+  - manutenzione
+  - fondamentale
+  - controlli
+  tecnodb: []
+- chiave: dm-2021-09-02
+  tipo: dm
+  estremi: D.M. Interno 2 settembre 2021
+  titolo: Criteri per la gestione dei luoghi di lavoro in esercizio ed in emergenza e caratteristiche dello specifico
+    servizio di prevenzione e protezione antincendio, ai sensi dell'articolo 46, comma 3, lettera a), punto 4 e
+    lettera b) del decreto legislativo 9 aprile 2008, n. 81
+  breve: "Decreto «GSA»: gestione dell'emergenza, piano di emergenza, formazione addetti antincendio"
+  urn: null
+  celex: null
+  url: "https://www.vigilfuoco.it/sites/default/files/2024-02/DM_01_02_03_settembre_2021.pdf.pdf"
+  fonte: vvf
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - luoghi_di_lavoro
+  - gestione_emergenza
+  - formazione
+  - fondamentale
+  - gsa
+  tecnodb: []
+- chiave: dm-2021-09-03
+  tipo: di
+  estremi: D.I. 3 settembre 2021 (Interno – Lavoro)
+  titolo: Criteri generali di progettazione, realizzazione ed esercizio della sicurezza antincendio per luoghi di
+    lavoro, ai sensi dell'articolo 46, comma 3, lettera a), punti 1 e 2, del decreto legislativo 9 aprile 2008,
+    n. 81
+  breve: "Decreto «minicodice»: valutazione del rischio incendio nei luoghi di lavoro a basso rischio"
+  urn: null
+  celex: null
+  url: "https://www.vigilfuoco.it/sites/default/files/2024-02/DM_01_02_03_settembre_2021.pdf.pdf"
+  fonte: vvf
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - luoghi_di_lavoro
+  - valutazione_rischio
+  - fondamentale
+  tecnodb: []
+- chiave: dm-2022-09-15
+  tipo: dm
+  estremi: D.M. Interno 15 settembre 2022
+  titolo: "Modifiche al decreto 1° settembre 2021, recante: «Criteri generali per il controllo e la manutenzione\
+    \ degli impianti, attrezzature ed altri sistemi di sicurezza antincendio, ai sensi dell'art. 46, comma 3, lettera\
+    \ a), punto 3, del decreto legislativo 9 aprile 2008, n. 81»"
+  breve: Modifiche al decreto «controlli» (D.M. 1/9/2021)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/09/24/22A05437/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - luoghi_di_lavoro
+  - manutenzione
+  - controlli
+  tecnodb: []
+- chiave: dm-2025-07-15
+  tipo: dm
+  estremi: D.M. Interno 15 luglio 2025
+  titolo: Modifica al decreto 1° settembre 2021, recante «Criteri generali per il controllo e la manutenzione degli
+    impianti, attrezzature ed altri sistemi di sicurezza antincendio, ai sensi dell'art. 46, comma 3, lettera a),
+    punto 3, del decreto legislativo 9 aprile 2008, n. 81»
+  breve: Modifica al decreto «controlli» (D.M. 1/9/2021)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/08/18/25A04576/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - luoghi_di_lavoro
+  - manutenzione
+  - controlli
+  tecnodb: []
+- chiave: dm-2026-09-22
+  tipo: dm
+  estremi: D.M. Interno 22 settembre 2026
+  titolo: "Modifiche al decreto 1° settembre 2021, recante: «Criteri generali per il controllo e la manutenzione\
+    \ degli impianti, attrezzature ed altri sistemi di sicurezza antincendio, ai sensi dell'art. 46, comma 3, lettera\
+    \ a), punto 3, del decreto legislativo 9 aprile 2008, n. 81»"
+  breve: "Decreto «controlli»: art. 6-bis, regime transitorio per i tecnici manutentori (fino al 31/3/2027)"
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/09/24/26A05078/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - luoghi_di_lavoro
+  - manutenzione
+  - controlli
+  - qualifica_manutentori
+  tecnodb: []
+- chiave: dm-1998-03-10
+  tipo: dm
+  estremi: D.M. Interno 10 marzo 1998
+  titolo: Criteri generali di sicurezza antincendio e per la gestione dell'emergenza nei luoghi di lavoro
+  breve: Vecchi criteri antincendio nei luoghi di lavoro (sostituiti dai DD.MM. 1-2-3 settembre 2021)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2021-09-03
+  etichette:
+  - luoghi_di_lavoro
+  tecnodb:
+  - Antincendio/attività/DM 10 03 1998 sicurezza antincendio nei luoghi di lavoro.doc
+  - Antincendio/generale/leggi/D.M. 10 marzo 1998.pdf
+  - Antincendio/generale/procedure/leggi/DM 10-03-98 sic antinc.pdf
+  - Antincendio/gestione/leggi/dm 10 03 98 req min prev inc.doc
+- chiave: dm-2002-09-18
+  tipo: dm
+  estremi: D.M. Interno 18 settembre 2002
+  titolo: Approvazione della regola tecnica di prevenzione incendi per la progettazione, la costruzione e l'esercizio
+    delle strutture sanitarie pubbliche e private
+  breve: Regola tecnica tradizionale delle strutture sanitarie
+  urn: null
+  celex: null
+  url: "https://www.vigilfuoco.it/sites/default/files/2026-09/COORD_DM_18_09_2002.pdf"
+  fonte: vvf
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - fondamentale
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/attività/ospedali/200X/dm 180902 approvaz prev_inc_osp.pdf
+  - Antincendio/attività/ospedali/leggi/dm 18 09 02 - prev incendi ospedali.doc
+  - Antincendio/attività/ospedali/leggi/DM 18 09 2002 ospedali testo coord.pdf
+  - Edilizia/ospedali/leggi/DM 18 09 2002 ospedali testo coord.pdf
+  - Edilizia/ospedali/leggi/dm_18_09_02 strutt sanitarie.pdf
+- chiave: dm-2015-03-19
+  tipo: dm
+  estremi: D.M. Interno 19 marzo 2015
+  titolo: Aggiornamento della regola tecnica di prevenzione incendi per la progettazione, la costruzione e l'esercizio
+    delle strutture sanitarie pubbliche e private di cui al decreto 18 settembre 2002
+  breve: Adeguamento per fasi delle strutture sanitarie esistenti e SGSA
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2015/03/25/15A02307/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - fondamentale
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/attività/ospedali/leggi/DM 19 03 15 agg prev inc strutt san.pdf
+- chiave: dm-2020-02-20
+  tipo: dm
+  estremi: D.M. Interno 20 febbraio 2020
+  titolo: Proroga delle scadenze in materia di prevenzione incendi per le strutture sanitarie, previste dal decreto
+    del Ministro dell'interno del 19 marzo 2015
+  breve: Proroga delle scadenze del D.M. 19/3/2015
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2020/02/28/20A01267/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  tecnodb: []
+- chiave: dm-2007-10-26-238
+  tipo: dm
+  estremi: D.M. Interno 26 ottobre 2007, n. 238
+  titolo: Regolamento recante norme per la sicurezza antincendio negli eliporti ed elisuperfici
+  breve: Antincendio di eliporti ed elisuperfici (anche ospedaliere)
+  urn: "urn:nir:stato:decreto:2007-10-26;238"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elisuperfici
+  - strutture_sanitarie
+  tecnodb:
+  - Antincendio/attività/altro/DM 26 10 07 n 238 sic aic eliporti.doc
+- chiave: dm-2007-03-09
+  tipo: dm
+  estremi: D.M. Interno 9 marzo 2007
+  titolo: Prestazioni di resistenza al fuoco delle costruzioni nelle attività soggette al controllo del Corpo nazionale
+    dei vigili del fuoco
+  breve: Prestazioni di resistenza al fuoco e carico d'incendio
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2007/03/29/07A02568/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - resistenza_fuoco
+  - fondamentale
+  tecnodb:
+  - Antincendio/generale/carico/leggi/DM 09 03 07 res fuoco.pdf
+  - Antincendio/generale/carico/leggi/DM 09 03 07 zAllegato da pag. 28 a pag. 34 del S.O..pdf
+- chiave: dm-2007-02-16
+  tipo: dm
+  estremi: D.M. Interno 16 febbraio 2007
+  titolo: Classificazione di resistenza al fuoco di prodotti ed elementi costruttivi di opere da costruzione
+  breve: Classificazione di resistenza al fuoco (REI) e metodi di verifica
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2007/03/29/07A02567/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - resistenza_fuoco
+  - fondamentale
+  tecnodb:
+  - Antincendio/protez passiva/resistenza/leggi/DM 16 02 07 classif resist fuoco cpd.pdf
+  - Antincendio/protez passiva/resistenza/leggi/DM 16 02 07 zAllegati da pag. 9 a pag. 25 del S.O..pdf
+  - Antincendio/protez passiva/resistenza/leggi/DM 16 febbraio 2007_Mauro Caciolai.pdf
+- chiave: dm-2007-05-09
+  tipo: dm
+  estremi: D.M. Interno 9 maggio 2007
+  titolo: Direttive per l'attuazione dell'approccio ingegneristico alla sicurezza antincendio
+  breve: Approccio ingegneristico (FSE)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2007/05/22/07A04360/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fire_safety_engineering
+  tecnodb:
+  - Antincendio/protez passiva/fire engineering/leggi/dM 09 05 07 approccio ing sic aic.doc
+  - Antincendio/protez passiva/fire engineering/leggi/DM 09 05 07 ing sic aic.doc
+- chiave: dm-2005-03-15
+  tipo: dm
+  estremi: D.M. Interno 15 marzo 2005
+  titolo: Requisiti di reazione al fuoco dei prodotti da costruzione installati in attività disciplinate da specifiche
+    disposizioni tecniche di prevenzione incendi in base al sistema di classificazione europeo
+  breve: Reazione al fuoco dei prodotti da costruzione (classi europee)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/03/30/05A02843/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reazione_fuoco
+  tecnodb:
+  - Antincendio/protez passiva/reazione/leggi/dm 15 03 05 reaz al fuoco.pdf
+  - Antincendio/protez passiva/reazione/leggi/dm 15 03 05 req reaz fuoco.pdf
+  - Antincendio/protez passiva/reazione/leggi/dm 15 03 05 tab allegata.pdf
+  - Antincendio/protez passiva/reazione/leggi/DM 15 03 05 Tcoord con DM 16 02 09 classi reaz fuoco.pdf
+- chiave: dm-2009-02-16
+  tipo: dm
+  estremi: D.M. Interno 16 febbraio 2009
+  titolo: Modifiche ed integrazioni al decreto 15 marzo 2005 recante i requisiti di reazione al fuoco dei prodotti
+    da costruzione installati in attività disciplinate da specifiche disposizioni tecniche di prevenzione incendi
+    in base al sistema di classificazione europeo
+  breve: Modifiche ai requisiti di reazione al fuoco
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2009/02/27/09A01934/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reazione_fuoco
+  tecnodb:
+  - Antincendio/protez passiva/reazione/leggi/DM 15 03 05 Tcoord con DM 16 02 09 classi reaz fuoco.pdf
+  - Antincendio/protez passiva/reazione/leggi/DM 16 02 09 integraz reaz fuoco.pdf
+- chiave: dm-2005-03-10
+  tipo: dm
+  estremi: D.M. Interno 10 marzo 2005
+  titolo: Classi di reazione al fuoco per i prodotti da costruzione da impiegarsi nelle opere per le quali è prescritto
+    il requisito della sicurezza in caso d'incendio
+  breve: Classi europee di reazione al fuoco
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/03/30/05A02842/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reazione_fuoco
+  tecnodb:
+  - Antincendio/protez passiva/reazione/leggi/DM 10 03 2005 reaz fuoco e allegati.pdf
+- chiave: dm-2007-10-25
+  tipo: dm
+  estremi: D.M. Interno 25 ottobre 2007
+  titolo: Modifiche al decreto 10 marzo 2005, concernente «Classi di reazione al fuoco per i prodotti da costruzione
+    da impiegarsi nelle opere per le quali è prescritto il requisito della sicurezza in caso d'incendio»
+  breve: Modifiche alle classi di reazione al fuoco
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2007/11/05/07A09290/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reazione_fuoco
+  tecnodb:
+  - Antincendio/protez passiva/reazione/leggi/DM 25 10 07 ClassiReazioneFuoco.pdf
+- chiave: dm-1984-06-26
+  tipo: dm
+  estremi: D.M. Interno 26 giugno 1984
+  titolo: Classificazione di reazione al fuoco ed omologazione dei materiali ai fini della prevenzione incendi
+  breve: Classificazione italiana di reazione al fuoco e omologazione
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reazione_fuoco
+  tecnodb:
+  - Antincendio/protez passiva/reazione/leggi/DM 26 06 84 omologaz reaz fuoco.doc
+  - Antincendio/protez passiva/reazione/leggi/DM 26 06 84 smi decr e circ reaz fuoco.doc
+- chiave: dm-2001-09-03
+  tipo: dm
+  estremi: D.M. Interno 3 settembre 2001
+  titolo: Modifiche ed integrazioni al decreto 26 giugno 1984 concernente classificazione di reazione al fuoco ed
+    omologazione dei materiali ai fini della prevenzione incendi
+  breve: Modifiche al D.M. 26/6/1984
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2001/10/17/01A11160/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reazione_fuoco
+  tecnodb:
+  - Antincendio/protez passiva/reazione/leggi/DM 03 09 01 agg req reaz fuoco.pdf
+  - Antincendio/protez passiva/reazione/leggi/DM 03 09 01 modif reaz fuoco.pdf
+- chiave: dm-2003-03-31
+  tipo: dm
+  estremi: D.M. Interno 31 marzo 2003
+  titolo: Requisiti di reazione al fuoco dei materiali costituenti le condotte di distribuzione e ripresa dell'aria
+    degli impianti di condizionamento e ventilazione
+  breve: Reazione al fuoco delle condotte aerauliche
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2003/04/12/03A04686/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reazione_fuoco
+  - impianti_aeraulici
+  tecnodb:
+  - Antincendio/protez attiva/imp climatizzazione/leggi/DM 31 03 2003 req reaz fuoco condotte.doc
+  - Antincendio/protez passiva/reazione/leggi/DM 31 03 03 reaz fuoco condotte.doc
+  - Antincendio/protez passiva/reazione/UNI/DM 31 03 2003 req reaz fuoco condotte.doc
+- chiave: reg-ue-2024-3110
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) 2024/3110
+  titolo: Regolamento (UE) 2024/3110 del Parlamento europeo e del Consiglio, del 27 novembre 2024, che fissa norme
+    armonizzate per la commercializzazione dei prodotti da costruzione e abroga il regolamento (UE) n. 305/2011
+  breve: "Nuovo regolamento prodotti da costruzione (CPR): marcatura CE, prestazioni di reazione e resistenza al\
+    \ fuoco"
+  urn: null
+  celex: 32024R3110
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_fuoco
+  - resistenza_fuoco
+  tecnodb: []
+- chiave: dm-1992-03-06-vernici
+  tipo: dm
+  estremi: D.M. Interno 6 marzo 1992
+  titolo: Norme tecniche e procedurali per la classificazione di reazione al fuoco e l'omologazione dei prodotti
+    vernicianti ignifughi applicati su materiali legnosi
+  breve: Vernici ignifughe su materiali legnosi
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1992/03/19/092A1241/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reazione_fuoco
+  tecnodb:
+  - Antincendio/protez passiva/reazione/leggi/DM 6 3 92 vern ignif legnosi.doc
+  - Antincendio/protez passiva/ripristino/leggi/DM 06 03 92 reaz prodotti vernic ignifughi.doc
+- chiave: dm-2004-06-21
+  tipo: dm
+  estremi: D.M. Interno 21 giugno 2004
+  titolo: Norme tecniche e procedurali per la classificazione di resistenza al fuoco ed omologazione di porte ed
+    altri elementi di chiusura
+  breve: Omologazione delle porte resistenti al fuoco
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2004/07/05/04A06768/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - porte_tagliafuoco
+  tecnodb:
+  - Antincendio/protez passiva/porte/leggi/dm 21 06 04 classif porte res fuoco.doc
+- chiave: dm-2004-11-03
+  tipo: dm
+  estremi: D.M. Interno 3 novembre 2004
+  titolo: Disposizioni relative all'installazione ed alla manutenzione dei dispositivi per l'apertura delle porte
+    installate lungo le vie di esodo, relativamente alla sicurezza in caso d'incendio
+  breve: Maniglioni antipanico e dispositivi di apertura delle porte
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2004/11/18/04A11117/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - porte_tagliafuoco
+  - esodo
+  tecnodb:
+  - Antincendio/protez passiva/porte/leggi/dm 03 11 04 manut porte aic.pdf
+- chiave: dm-2012-12-20
+  tipo: dm
+  estremi: D.M. Interno 20 dicembre 2012
+  titolo: Regola tecnica di prevenzione incendi per gli impianti di protezione attiva contro l'incendio installati
+    nelle attività soggette ai controlli di prevenzione incendi
+  breve: Impianti di protezione attiva (idranti, sprinkler, rivelazione)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2013/01/04/12A13668/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - protezione_attiva
+  - fondamentale
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/generale/leggi/DM+2012.12.20.pdf
+- chiave: dm-2005-01-07
+  tipo: dm
+  estremi: D.M. Interno 7 gennaio 2005
+  titolo: Norme tecniche e procedurali per la classificazione ed omologazione di estintori portatili d'incendio
+  breve: Estintori portatili
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/02/04/05A00631/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - estintori
+  tecnodb:
+  - Antincendio/protez attiva/estintori/leggi/DM 07 01 05 estintori + dossier completo.doc
+  - Antincendio/protez attiva/estintori/leggi/DM_n_7_1_2005 estintori.pdf
+- chiave: dm-1992-03-06-carrellati
+  tipo: dm
+  estremi: D.M. Interno 6 marzo 1992
+  titolo: Norme tecniche e procedurali per la classificazione della capacità estinguente e per l'omologazione degli
+    estintori carrellati di incendio
+  breve: Estintori carrellati
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1992/03/19/092A1242/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - estintori
+  tecnodb:
+  - Antincendio/protez attiva/estintori/leggi/DM 06 03 92 estint carrellati.doc
+- chiave: dm-1983-11-30
+  tipo: dm
+  estremi: D.M. Interno 30 novembre 1983
+  titolo: Termini, definizioni generali e simboli grafici di prevenzione incendi
+  breve: Termini e definizioni di prevenzione incendi (regole tecniche tradizionali)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - definizioni
+  tecnodb:
+  - Antincendio/generale/leggi/DM 30 11 1983 def e simb prev inc.doc
+- chiave: dm-1992-08-26
+  tipo: dm
+  estremi: D.M. Interno 26 agosto 1992
+  titolo: Norme di prevenzione incendi per l'edilizia scolastica
+  breve: Edilizia scolastica (regola tradizionale)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1992/09/16/092A4166/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scuole
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/attività/scuole/leggi/D.M. 26 agosto 1992.pdf
+- chiave: dm-2026-03-31
+  tipo: dm
+  estremi: D.M. Interno 31 marzo 2026
+  titolo: Prescrizioni per l'attuazione, con scadenze differenziate, delle vigenti normative in materia di prevenzione
+    degli incendi per gli edifici scolastici ed i locali adibiti a scuola
+  breve: "Scuole: adeguamento antincendio per fasi, con scadenze differenziate"
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/04/08/26A01708/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scuole
+  - adeguamento
+  tecnodb: []
+- chiave: dm-2006-02-22
+  tipo: dm
+  estremi: D.M. Interno 22 febbraio 2006
+  titolo: Approvazione della regola tecnica di prevenzione incendi per la progettazione, la costruzione e l'esercizio
+    di edifici e/o locali destinati ad uffici
+  breve: Uffici (regola tradizionale)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2006/03/02/06A02026/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - uffici
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/attività/uffici/leggi/DM 22 02 06 reg prev inc uffici.doc
+  - Antincendio/generale/leggi/DM 22 06 06 Tcoord uffici.pdf
+- chiave: dm-1994-04-09
+  tipo: dm
+  estremi: D.M. Interno 9 aprile 1994
+  titolo: Approvazione della regola tecnica di prevenzione incendi per la costruzione e l'esercizio delle attività
+    ricettive turistico-alberghiere
+  breve: Alberghi (regola tradizionale)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1994/05/20/094A3301/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - alberghi
+  - regola_tradizionale
+  tecnodb:
+  - Edilizia/alberghi/leggi/DM 9 04 94 alberghi coord con DM 6 10 03.pdf
+- chiave: dm-1986-02-01
+  tipo: dm
+  estremi: D.M. Interno 1 febbraio 1986
+  titolo: Norme di sicurezza antincendi per la costruzione e l'esercizio di autorimesse e simili
+  breve: Autorimesse (regola tradizionale) – abrogato dal D.M. 15/5/2020 (RTV V.6) dal 19/11/2020
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1986/02/15/086A0875/sg"
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2020-05-15-autorimesse
+  etichette:
+  - autorimesse
+  tecnodb:
+  - Antincendio/attività/autorimesse/leggi/D.M. 1 febbraio 1986.pdf
+  - Antincendio/attività/autorimesse/leggi/DM 01 02 1986 sicurezza antincendio autorimesse.doc
+- chiave: dm-1987-05-16-246
+  tipo: dm
+  estremi: D.M. Interno 16 maggio 1987, n. 246
+  titolo: Norme di sicurezza antincendi per gli edifici di civile abitazione
+  breve: Edifici di civile abitazione (regola tradizionale)
+  urn: "urn:nir:stato:decreto:1987-05-16;246"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - civile_abitazione
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/attività/civili/leggi/D.M. del 16 maggio 1987.pdf
+  - Antincendio/attività/civili/leggi/DM 16-5-87 n 246 prev inc civile abitaz.pdf
+  - Antincendio/generale/leggi/DM 246 1987 Edifici civile abitazione-testo coordinato.v3.pdf
+- chiave: dm-2019-01-25
+  tipo: dm
+  estremi: D.M. Interno 25 gennaio 2019
+  titolo: Modifiche ed integrazioni all'allegato del decreto 16 maggio 1987, n. 246 concernente norme di sicurezza
+    antincendi per gli edifici di civile abitazione
+  breve: Facciate degli edifici di civile abitazione
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/02/05/19A00734/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - civile_abitazione
+  - facciate
+  tecnodb:
+  - Antincendio/attività/civili/leggi/DM 25 01 19 agg DM 246 87 RT civile abitazione.pdf
+- chiave: dm-2010-07-27
+  tipo: dm
+  estremi: D.M. Interno 27 luglio 2010
+  titolo: Approvazione della regola tecnica di prevenzione incendi per la progettazione, costruzione ed esercizio
+    delle attività commerciali con superficie superiore a 400 mq
+  breve: Attività commerciali (regola tradizionale)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2010/08/12/10A09806/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - attivita_commerciali
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/attività/commercio/leggi/DM 27 07 10 RT commercio.pdf
+- chiave: dm-1996-03-18
+  tipo: dm
+  estremi: D.M. Interno 18 marzo 1996
+  titolo: Norme di sicurezza per la costruzione e l'esercizio degli impianti sportivi
+  breve: Impianti sportivi
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1996/04/11/096A2342/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_sportivi
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/attività/spettacolo/leggi/DM 18 03 96 aic imp sport coord 05.pdf
+  - Antincendio/attività/sport/leggi/DECRETO 18 marzo 1996.pdf
+  - Antincendio/attività/sport/leggi/dm180396 aggiornam.doc
+- chiave: dm-1996-08-19
+  tipo: dm
+  estremi: D.M. Interno 19 agosto 1996
+  titolo: Approvazione della regola tecnica di prevenzione incendi per la progettazione, costruzione ed esercizio
+    dei locali di intrattenimento e di pubblico spettacolo
+  breve: Locali di pubblico spettacolo
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1996/09/12/096A5657/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pubblico_spettacolo
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/attività/spettacolo/leggi/DECRETO 19 agosto 1996.pdf
+  - Antincendio/attività/spettacolo/leggi/dm 19 08 96 pubbl spett.pdf
+- chiave: dm-1992-05-20-569
+  tipo: dm
+  estremi: D.M. Beni culturali 20 maggio 1992, n. 569
+  titolo: Regolamento contenente norme di sicurezza antincendio per gli edifici storici e artistici destinati a
+    musei, gallerie, esposizioni e mostre
+  breve: Edifici storici destinati a musei
+  urn: "urn:nir:stato:decreto:1992-05-20;569"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edifici_tutelati
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/attività/storici/leggi/DECRETO 20 maggio 1992 n. 569.pdf
+- chiave: dpr-1995-418
+  tipo: dpr
+  estremi: D.P.R. 30 giugno 1995, n. 418
+  titolo: Regolamento concernente norme di sicurezza antincendio per gli edifici di interesse storico-artistico
+    destinati a biblioteche ed archivi
+  breve: Edifici storici destinati a biblioteche e archivi
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1995-06-30;418"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edifici_tutelati
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/attività/storici/leggi/D.P.R. 30 giugno 1995, n. 418.pdf
+- chiave: dm-2005-09-15
+  tipo: dm
+  estremi: D.M. Interno 15 settembre 2005
+  titolo: Approvazione della regola tecnica di prevenzione incendi per i vani degli impianti di sollevamento ubicati
+    nelle attività soggette ai controlli di prevenzione incendi
+  breve: Vani ascensore
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/10/05/05A09386/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ascensori
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/attività/ascensori/leggi/DM 15 09 05 prev inc ascens soggetti.doc
+  - Antincendio/attività/ascensori/leggi/DM 15_09_05 prev incendi ascens.doc
+  - Impianti/ascensori/leggi/dm 15 09 05 prev incendi ascensori.doc
+- chiave: dm-1996-04-12
+  tipo: dm
+  estremi: D.M. Interno 12 aprile 1996
+  titolo: Approvazione della regola tecnica di prevenzione incendi per la progettazione, la costruzione e l'esercizio
+    degli impianti termici alimentati da combustibili gassosi
+  breve: Centrali termiche a gas (regola del 1996, abrogata dal 21/12/2019 dal D.M. 8/11/2019)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1996/05/04/096A2689/sg"
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2019-11-08
+  etichette:
+  - impianti_termici
+  tecnodb:
+  - Antincendio/combustibili/centrali gas/leggi/dm12-04-96 regola_prev._incendi_gas.pdf
+  - Antincendio/combustibili/dm 12 04 96 smi e chiarim.doc
+- chiave: dm-2019-11-08
+  tipo: dm
+  estremi: D.M. Interno 8 novembre 2019
+  titolo: Approvazione della regola tecnica di prevenzione incendi per la progettazione, la realizzazione e l'esercizio
+    degli impianti per la produzione di calore alimentati da combustibili gassosi
+  breve: Centrali termiche a gas oltre 35 kW (sostituisce il D.M. 12/4/1996 dal 21/12/2019)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/11/21/19A07240/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - regola_tradizionale
+  - fondamentale
+  tecnodb: []
+- chiave: dm-2005-04-28
+  tipo: dm
+  estremi: D.M. Interno 28 aprile 2005
+  titolo: Approvazione della regola tecnica di prevenzione incendi per la progettazione, la costruzione e l'esercizio
+    degli impianti termici alimentati da combustibili liquidi
+  breve: Centrali termiche a combustibile liquido
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/05/20/05A04776/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/combustibili/centrali liquido/leggi/DM 28 04 05 prev incendi combustibili liquidi.doc
+- chiave: dm-2011-07-13
+  tipo: dm
+  estremi: D.M. Interno 13 luglio 2011
+  titolo: Approvazione della regola tecnica di prevenzione incendi per la installazione di motori a combustione
+    interna accoppiati a macchina generatrice elettrica o a macchina operatrice e di unità di cogenerazione a servizio
+    di attività civili, industriali, agricole, artigianali, commerciali e di servizi
+  breve: Gruppi elettrogeni e cogeneratori
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2011/07/22/11A09949/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - gruppi_elettrogeni
+  - cogenerazione
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/attività/gruppi elgen/leggi/DM 13 07 11 RT cogen.doc
+- chiave: dm-2007-10-22
+  tipo: dm
+  estremi: D.M. Interno 22 ottobre 2007
+  titolo: Approvazione della regola tecnica di prevenzione incendi per la installazione di motori a combustione
+    interna accoppiati a macchina generatrice elettrica o a macchina operatrice a servizio di attività civili, industriali,
+    agricole, artigianali, commerciali e di servizi
+  breve: Gruppi elettrogeni 2007 (sostituito)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2011-07-13
+  etichette:
+  - gruppi_elettrogeni
+  tecnodb:
+  - Antincendio/attività/gruppi elgen/leggi/DM 22 10 07 rt gruppi elgen.doc
+  - Antincendio/attività/gruppi elgen/leggi/DM 22 10 07 RT gruppi elgen.pdf
+- chiave: circ-1978-08-31-31
+  tipo: circolare
+  estremi: Circolare Min. Interno 31 agosto 1978, n. 31 MI.SA.
+  titolo: Norme di sicurezza per l'installazione di motori a combustione interna accoppiati a macchina generatrice
+    elettrica o a macchina operatrice
+  breve: Vecchia regola sui gruppi elettrogeni
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2011-07-13
+  etichette:
+  - gruppi_elettrogeni
+  tecnodb:
+  - Antincendio/attività/gruppi elgen/leggi/circ 31 08 78 gruppi elgen coord con circ 12 08 07 03.pdf
+  - Antincendio/attività/gruppi elgen/leggi/circ 31 1978 prev inc gruppi elgen.doc
+  - Antincendio/attività/gruppi elgen/leggi/Circolare n. 31 MI.SA 78 Il del 31 agosto 1978.pdf
+- chiave: circ-1971-07-29-73
+  tipo: circolare
+  estremi: Circolare Min. Interno 29 luglio 1971, n. 73
+  titolo: Impianti termici ad olio combustibile o a gasolio. Istruzioni per l'applicazione delle norme contro l'inquinamento
+    atmosferico; disposizioni ai fini della prevenzione incendi
+  breve: Vecchia regola sulle centrali termiche a gasolio
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2005-04-28
+  etichette:
+  - impianti_termici
+  tecnodb:
+  - Antincendio/combustibili/centrali liquido/leggi/circ 73 1971 prev inc cald comb liq.doc
+  - Antincendio/combustibili/centrali liquido/leggi/Circolare n. 73 del 29 luglio 1971.pdf
+- chiave: dm-2002-11-22
+  tipo: dm
+  estremi: D.M. Interno 22 novembre 2002
+  titolo: Disposizioni in materia di parcamento di autoveicoli alimentati a gas di petrolio liquefatto all'interno
+    di autorimesse in relazione al sistema di sicurezza dell'impianto
+  breve: Parcheggio di veicoli a GPL in autorimessa – abrogato dal D.M. 15/5/2020 (RTV V.6) dal 19/11/2020
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2002/12/03/02A13602/sg"
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2020-05-15-autorimesse
+  etichette:
+  - autorimesse
+  - gpl
+  tecnodb:
+  - Antincendio/attività/autorimesse/leggi/DECRETO 22 novembre 2002 parcamento di autoveicoli a gpl.pdf
+  - Antincendio/combustibili/GPL/leggi/DM 22 11 02 autov a gpl.doc
+- chiave: dm-2004-05-14
+  tipo: dm
+  estremi: D.M. Interno 14 maggio 2004
+  titolo: Approvazione della regola tecnica di prevenzione incendi per l'installazione e l'esercizio dei depositi
+    di gas di petrolio liquefatto con capacità complessiva non superiore a 13 m3
+  breve: Depositi di GPL fino a 13 m³
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2004/05/24/04A05338/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - gpl
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/combustibili/GPL/leggi/dm 14 05 04 dep gpl fino a 13 m3.pdf
+- chiave: dm-2020-03-10-clima
+  tipo: dm
+  estremi: D.M. Interno 10 marzo 2020
+  titolo: Disposizioni di prevenzione incendi per gli impianti di climatizzazione inseriti nelle attività soggette
+    ai controlli di prevenzione incendi
+  breve: Impianti di climatizzazione con refrigeranti infiammabili (A2L)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2020/03/20/20A01669/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_aeraulici
+  tecnodb:
+  - Antincendio/generale/leggi/DM 10 03 20 aic imp clim A1 A2L.pdf
+- chiave: dm-2025-06-20
+  tipo: dm
+  estremi: D.M. Interno 20 giugno 2025
+  titolo: Regola tecnica di prevenzione incendi per la progettazione, la costruzione e l'esercizio delle gallerie
+    stradali non appartenenti alla rete stradale transeuropea
+  breve: Gallerie stradali fuori dalla rete transeuropea (testo coordinato VVF; GU n. 156 dell'8/7/2025)
+  urn: null
+  celex: null
+  url: "https://www.vigilfuoco.it/sites/default/files/2025-08/COORD_DM_20_06_2025.pdf"
+  fonte: vvf
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - gallerie
+  - regola_tradizionale
+  tecnodb: []
+- chiave: dm-1982-02-16
+  tipo: dm
+  estremi: D.M. Interno 16 febbraio 1982
+  titolo: Modificazioni del D.M. 27 settembre 1965, concernente la determinazione delle attività soggette alle visite
+    di prevenzione incendi
+  breve: Vecchio elenco delle attività soggette
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dpr-2011-151
+  etichette:
+  - attivita_soggette
+  tecnodb:
+  - Antincendio/attività/decretoministeriale16febbraio1982.pdf
+  - Antincendio/attività/DM 16 02 82 attività soggette.pdf
+- chiave: dpr-1959-689
+  tipo: dpr
+  estremi: D.P.R. 26 maggio 1959, n. 689
+  titolo: Determinazione delle aziende e lavorazioni soggette, ai fini della prevenzione degli incendi, al controllo
+    del Comando del Corpo dei vigili del fuoco
+  breve: Vecchio elenco delle aziende soggette
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1959-05-26;689"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dpr-2011-151
+  etichette:
+  - attivita_soggette
+  tecnodb:
+  - Antincendio/attività/DPR 26 05 59 n 689 aziende sogg aic.doc
+- chiave: dpr-1998-37
+  tipo: dpr
+  estremi: D.P.R. 12 gennaio 1998, n. 37
+  titolo: Regolamento recante disciplina dei procedimenti relativi alla prevenzione incendi, a norma dell'articolo
+    20, comma 8, della legge 15 marzo 1997, n. 59
+  breve: Vecchio regolamento dei procedimenti (CPI)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1998-01-12;37"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dpr-2011-151
+  etichette:
+  - procedimenti
+  tecnodb:
+  - Antincendio/generale/leggi/Decreto del Presidente della Repubblica 12 gennaio 1998, n. 37.pdf
+  - Antincendio/generale/procedure/leggi/dpr 37 1998 procedim prev inc.doc
+- chiave: dm-1998-05-04
+  tipo: dm
+  estremi: D.M. Interno 4 maggio 1998
+  titolo: Disposizioni relative alle modalità di presentazione ed al contenuto delle domande per l'avvio dei procedimenti
+    di prevenzione incendi, nonché all'uniformità dei connessi servizi resi dai Comandi provinciali dei vigili del
+    fuoco
+  breve: Vecchie modalità delle domande di prevenzione incendi
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: dm-2012-08-07
+  etichette:
+  - procedimenti
+  tecnodb:
+  - Antincendio/generale/leggi/Decreto 4 maggio 1998.pdf
+  - Antincendio/generale/procedure/leggi/DM 4 5 98 contenuto domande CPI.doc
+- chiave: l-1984-818
+  tipo: legge
+  estremi: L. 7 dicembre 1984, n. 818
+  titolo: Nulla osta provvisorio per le attività soggette ai controlli di prevenzione incendi, modifica degli articoli
+    2 e 3 della legge 4 marzo 1982, n. 66, e norme integrative dell'ordinamento del Corpo nazionale dei vigili del
+    fuoco
+  breve: Nulla osta provvisorio ed elenco professionisti antincendio
+  urn: "urn:nir:stato:legge:1984-12-07;818"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimenti
+  - professionisti
+  tecnodb:
+  - Antincendio/generale/tariffe/leggi/Legge_n.818_ 7.12.1984.doc
+  - Antincendio/generale/tariffe/leggi/norme_antincendio VVF 818.pdf
+- chiave: uni-10779
+  tipo: norma_tecnica
+  estremi: UNI 10779
+  titolo: Impianti di estinzione incendi - Reti di idranti - Progettazione, installazione ed esercizio
+  breve: Reti di idranti
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - protezione_attiva
+  - idranti
+  tecnodb:
+  - Antincendio/protez attiva/imp spegnimento/idranti/nuova uni 10779 reti di idranti - guida.mht
+  - Antincendio/protez attiva/imp spegnimento/idranti/nuova uni 10779 reti di idranti.mht
+  - Antincendio/protez attiva/imp spegnimento/idranti/UNI/UNI 10779 2002 ita reti idranti RIT.pdf
+  - Antincendio/protez attiva/imp spegnimento/idranti/UNI/UNI 10779 2007 C1_2009 idranti .pdf
+  - Antincendio/protez attiva/imp spegnimento/idranti/UNI/UNI 10779 2007 ita reti idranti.pdf
+- chiave: uni-en-12845
+  tipo: norma_tecnica
+  estremi: UNI EN 12845
+  titolo: Installazioni fisse antincendio - Sistemi automatici a sprinkler - Progettazione, installazione e manutenzione
+  breve: Impianti sprinkler
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - protezione_attiva
+  - sprinkler
+  tecnodb:
+  - Antincendio/protez attiva/imp spegnimento/alimentazione/UNI/UNI EN 12845 2005 ita sprinkler.pdf
+  - Antincendio/protez attiva/imp spegnimento/sprinkler/UNI/UNI EN 12845 2005 ita sprinkler.pdf
+  - Antincendio/protez attiva/imp spegnimento/sprinkler/UNI/UNI EN 12845 2009 sprinkler.pdf
+  - Antincendio/protez attiva/imp spegnimento/sprinkler/UNI/UNI TR 11365 2010 chiarim applic 12845.pdf
+- chiave: uni-9795
+  tipo: norma_tecnica
+  estremi: UNI 9795
+  titolo: Sistemi fissi automatici di rivelazione e di segnalazione allarme d'incendio - Progettazione, installazione
+    ed esercizio
+  breve: Impianti di rivelazione e allarme incendio
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - protezione_attiva
+  - rivelazione
+  tecnodb:
+  - Antincendio/protez attiva/rivelazione incendi/rivel ottici lin uni 9795.pdf
+  - Antincendio/protez attiva/rivelazione incendi/UNI/UNI 9795 2005 ita rivelaz inc.pdf
+  - Antincendio/protez attiva/rivelazione incendi/UNI/UNI 9795 2010 sist rivelaz inc.pdf
+  - Antincendio/protez attiva/rivelazione incendi/UNI/uni 9795 2013 estratto riv inc.pdf
+- chiave: uni-11224
+  tipo: norma_tecnica
+  estremi: UNI 11224
+  titolo: Controllo iniziale e manutenzione dei sistemi di rivelazione incendi
+  breve: Manutenzione dei sistemi di rivelazione
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - manutenzione
+  - rivelazione
+  tecnodb:
+  - Antincendio/protez attiva/rivelazione incendi/UNI/UNI 11224 2007 ita verif e manut imp rivel.pdf
+- chiave: uni-en-54
+  tipo: norma_tecnica
+  estremi: UNI EN 54 (serie)
+  titolo: Sistemi di rivelazione e di segnalazione d'incendio
+  breve: Componenti dei sistemi di rivelazione incendio
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rivelazione
+  tecnodb:
+  - Antincendio/protez attiva/rivelazione incendi/UNI/UNI EN 54-1 1998 IT introd.pdf
+  - Antincendio/protez attiva/rivelazione incendi/UNI/UNI EN 54-10 2003 IT riv fiamma.pdf
+  - Antincendio/protez attiva/rivelazione incendi/UNI/UNI EN 54-11 2003 IT pti all manuali.pdf
+  - Antincendio/protez attiva/rivelazione incendi/UNI/UNI EN 54-12 2003 IT riv lin fumo ott.pdf
+  - Antincendio/protez attiva/rivelazione incendi/UNI/UNI EN 54-13 2005 EN val compatib.pdf
+- chiave: uni-9994-1
+  tipo: norma_tecnica
+  estremi: UNI 9994-1
+  titolo: "Apparecchiature per estinzione incendi - Estintori di incendio - Parte 1: Controllo iniziale e manutenzione"
+  breve: Manutenzione degli estintori
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - manutenzione
+  - estintori
+  tecnodb:
+  - Antincendio/protez attiva/estintori/UNI/UNI 9994 1992 manut estint.pdf
+- chiave: uni-en-671-3
+  tipo: norma_tecnica
+  estremi: UNI EN 671-3
+  titolo: "Sistemi fissi di estinzione incendi - Sistemi equipaggiati con tubazioni - Parte 3: Manutenzione dei\
+    \ naspi antincendio con tubazioni semirigide ed idranti a muro con tubazioni flessibili"
+  breve: Manutenzione di naspi e idranti a muro
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - manutenzione
+  - idranti
+  tecnodb:
+  - Antincendio/protez attiva/imp spegnimento/idranti/UNI/UNI EN 671-3 2001 IT manut.pdf
+  - Antincendio/protez attiva/imp spegnimento/idranti/UNI/UNI EN 671-3 2009 manut naspi e idr .pdf
+- chiave: uni-9494
+  tipo: norma_tecnica
+  estremi: UNI 9494-1, 9494-2 e 9494-3
+  titolo: Sistemi per il controllo di fumo e calore
+  breve: Evacuatori di fumo e calore (progettazione e manutenzione)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - protezione_attiva
+  - efc
+  tecnodb:
+  - Antincendio/protez attiva/EFC/UNI/UNI 9494-1 2012 SENFC prog e inst.pdf
+  - Antincendio/protez attiva/EFC/UNI/UNI 9494-2 2012 SEFFC progettaz e inst.pdf
+  - Antincendio/protez attiva/EFC/UNI/UNI 9494-3 2014 sist EFC ctrl e manut.pdf
+- chiave: uni-en-12101
+  tipo: norma_tecnica
+  estremi: UNI EN 12101 (serie)
+  titolo: Sistemi per il controllo di fumo e calore
+  breve: Componenti per il controllo di fumo e calore
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - efc
+  tecnodb:
+  - Antincendio/protez attiva/EFC/UNI/UNI EN 12101-1 2006 eng barriere al fumo.pdf
+  - Antincendio/protez attiva/EFC/UNI/UNI EN 12101-10 2006 eng appar alim efc.pdf
+  - Antincendio/protez attiva/EFC/UNI/UNI EN 12101-2 2004 ita EFC naturali.pdf
+  - Antincendio/protez attiva/EFC/UNI/UNI EN 12101-3 2004 ita EFC forzati.pdf
+  - Antincendio/protez attiva/EFC/UNI/UNI EN 12101-6 2005 eng sist evac a differ press.pdf
+- chiave: uni-11292
+  tipo: norma_tecnica
+  estremi: UNI 11292
+  titolo: Locali destinati ad ospitare gruppi di pompaggio per impianti antincendio - Caratteristiche costruttive
+    e funzionali
+  breve: Locali dei gruppi di pompaggio antincendio
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - protezione_attiva
+  tecnodb:
+  - Antincendio/protez attiva/imp spegnimento/alimentazione/presentaz uni 11292.pdf
+  - Antincendio/protez attiva/imp spegnimento/alimentazione/UNI/UNI 11292 2008 loc gruppi pomp aic.pdf
+- chiave: uni-11280
+  tipo: norma_tecnica
+  estremi: UNI 11280
+  titolo: Controllo iniziale e manutenzione dei sistemi di estinzione incendi ad estinguenti gassosi
+  breve: Manutenzione degli impianti di spegnimento a gas
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - manutenzione
+  - spegnimento_gas
+  tecnodb:
+  - Antincendio/protez attiva/imp spegnimento/gas inerti/UNI/UNI 11280 2008 IT manut imp spegn a gas.pdf
+- chiave: uni-en-15004
+  tipo: norma_tecnica
+  estremi: UNI EN 15004 (serie)
+  titolo: Installazioni fisse antincendio - Sistemi a estinguenti gassosi
+  breve: Impianti di spegnimento a gas
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - spegnimento_gas
+  tecnodb:
+  - Antincendio/protez attiva/imp spegnimento/gas inerti/UNI/UNI EN 15004-1 2008 eng imp spegn gas.pdf
+  - Antincendio/protez attiva/imp spegnimento/gas inerti/UNI/UNI EN 15004-10 2008 eng imp spegn gas IG541 .pdf
+  - Antincendio/protez attiva/imp spegnimento/gas inerti/UNI/UNI EN 15004-2 2008 eng imp spegn gas FK5-1-12.pdf
+  - Antincendio/protez attiva/imp spegnimento/gas inerti/UNI/UNI EN 15004-3 2008 eng imp spegn gas HFC miscela A.pdf
+  - Antincendio/protez attiva/imp spegnimento/gas inerti/UNI/UNI EN 15004-4 2008 eng imp spegn gas HFC 125.pdf
+- chiave: uni-iso-7240-19
+  tipo: norma_tecnica
+  estremi: UNI ISO 7240-19
+  titolo: Sistemi fissi di rivelazione e di segnalazione allarme d'incendio - Progettazione, installazione, messa
+    in servizio, manutenzione ed esercizio dei sistemi di allarme vocale per scopi d'emergenza
+  breve: Sistemi di allarme vocale (EVAC)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rivelazione
+  - evac
+  tecnodb:
+  - Antincendio/protez attiva/rivelazione incendi/UNI/UNI ISO 7240-19 2010 sist diff sono emerg eng.pdf
+- chiave: uni-11473
+  tipo: norma_tecnica
+  estremi: UNI 11473 (serie)
+  titolo: Porte e finestre apribili resistenti al fuoco e/o per il controllo della dispersione di fumo - Requisiti
+    per l'erogazione del servizio di posa in opera e manutenzione
+  breve: Posa e manutenzione delle porte tagliafuoco
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - porte_tagliafuoco
+  - manutenzione
+  tecnodb: []
+- chiave: uni-en-13501
+  tipo: norma_tecnica
+  estremi: UNI EN 13501 (serie)
+  titolo: Classificazione al fuoco dei prodotti e degli elementi da costruzione
+  breve: Classificazione europea di reazione e resistenza al fuoco
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reazione_fuoco
+  - resistenza_fuoco
+  tecnodb:
+  - Antincendio/protez passiva/reazione/UNI/UNI EN 13501-1 2005 classif prove reaz fuoco RIT.pdf
+  - Antincendio/protez passiva/reazione/UNI/UNI EN 13501-1 2007 eng classif reaz fuoco prove.pdf
+  - Antincendio/protez passiva/reazione/UNI/UNI EN 13501-4 2009 eng classif reaz fuoco fumi .pdf
+  - Antincendio/protez passiva/reazione/UNI/UNI EN 13501-5 2006 classif tetti reaz fuoco.pdf
+  - Antincendio/protez passiva/resistenza/UNI/prove/UNI EN 13501-1 2009 eng classif prove res fuoco .pdf
+- chiave: uni-en-1363
+  tipo: norma_tecnica
+  estremi: UNI EN 1363-1
+  titolo: Prove di resistenza al fuoco - Requisiti generali
+  breve: Prove di resistenza al fuoco
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - resistenza_fuoco
+  tecnodb:
+  - Antincendio/protez passiva/resistenza/UNI/prove/UNI EN 1363-1 2001 ita res fuoco req gen.pdf
+  - Antincendio/protez passiva/resistenza/UNI/prove/UNI EN 1363-2 2001 ita res fuoco alternative.pdf
+- chiave: uni-en-1634-1
+  tipo: norma_tecnica
+  estremi: UNI EN 1634-1
+  titolo: Prove di resistenza al fuoco e di controllo della dispersione del fumo per porte e sistemi di chiusura,
+    finestre apribili e loro componenti costruttivi
+  breve: Prove sulle porte resistenti al fuoco
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - resistenza_fuoco
+  - porte_tagliafuoco
+  tecnodb:
+  - Antincendio/protez passiva/porte/UNI/UNI EN 1634-1 2001 ita porte res fuoco.pdf
+  - Antincendio/protez passiva/porte/UNI/UNI EN 1634-3 2005 prove res fuoco chiusure.pdf
+  - Antincendio/protez passiva/resistenza/UNI/prove/UNI EN 1634-1 2009 eng prove res fuoco infissi .pdf
+  - Antincendio/protez passiva/resistenza/UNI/prove/UNI EN 1634-1 2009 prove res chiusure.pdf
+- chiave: uni-en-1991-1-2
+  tipo: norma_tecnica
+  estremi: UNI EN 1991-1-2
+  titolo: "Eurocodice 1 - Azioni sulle strutture - Parte 1-2: Azioni in generale - Azioni sulle strutture esposte\
+    \ al fuoco"
+  breve: Azioni sulle strutture esposte al fuoco
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - resistenza_fuoco
+  - eurocodici
+  tecnodb:
+  - Antincendio/generale/carico/UNI/UNI EN 1991-1-2 2004 IT fuoco.pdf
+  - Antincendio/protez passiva/resistenza/UNI/UNI EN 1991-1-2 2004 IT fuoco.pdf
+- chiave: uni-9502
+  tipo: norma_tecnica
+  estremi: UNI 9502
+  titolo: Procedimento analitico per valutare la resistenza al fuoco degli elementi costruttivi di conglomerato
+    cementizio armato, normale e precompresso
+  breve: Calcolo REI c.a. (ritirata)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: abrogato
+  sostituito_da: UNI EN 1992-1-2
+  etichette:
+  - resistenza_fuoco
+  tecnodb:
+  - Antincendio/protez passiva/resistenza/UNI/UNI 9502 2001 IT rei cls.pdf
+- chiave: uni-9503
+  tipo: norma_tecnica
+  estremi: UNI 9503
+  titolo: Procedimento analitico per valutare la resistenza al fuoco degli elementi costruttivi di acciaio
+  breve: Calcolo REI acciaio (ritirata)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: abrogato
+  sostituito_da: UNI EN 1993-1-2
+  etichette:
+  - resistenza_fuoco
+  tecnodb:
+  - Antincendio/protez passiva/resistenza/UNI/UNI 9503 1989 IT rei acciaio.pdf
+- chiave: uni-9504
+  tipo: norma_tecnica
+  estremi: UNI 9504
+  titolo: Procedimento analitico per valutare la resistenza al fuoco degli elementi costruttivi di legno
+  breve: Calcolo REI legno (ritirata)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: abrogato
+  sostituito_da: UNI EN 1995-1-2
+  etichette:
+  - resistenza_fuoco
+  tecnodb:
+  - Antincendio/protez passiva/resistenza/UNI/UNI 9504 1989 IT rei legno.pdf
+- chiave: uni-9489-9490
+  tipo: norma_tecnica
+  estremi: UNI 9489 e UNI 9490
+  titolo: Impianti fissi di estinzione automatici a pioggia (sprinkler) e alimentazioni idriche per impianti antincendio
+  breve: Vecchie norme sprinkler (ritirate)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: abrogato
+  sostituito_da: uni-en-12845
+  etichette:
+  - sprinkler
+  tecnodb:
+  - Antincendio/protez attiva/imp spegnimento/alimentazione/UNI/UNI 9490 1989 IT alim idrica RIT.pdf
+documenti:
+- chiave: vvf-circ-2021-14804
+  tipo: circolare_vvf
+  estremi: Circolare DCPREV prot. n. 14804 del 6 ottobre 2021
+  titolo: D.M. 1° settembre 2021 (controllo e manutenzione di impianti, attrezzature e sistemi di sicurezza antincendio)
+    – Primi chiarimenti
+  data: "2021-10-06"
+  url: "https://www.vigilfuoco.it/sites/default/files/2025-06/Circolare%20DCPREV%20prot.%20n.%2014804%20del%206-10-2021.pdf"
+  stato: vigente
+  etichette:
+  - manutenzione
+  - luoghi_di_lavoro
+- chiave: vvf-circ-2023-3747
+  tipo: circolare_vvf
+  estremi: Circolare DCPREV prot. n. 3747 del 13 marzo 2023
+  titolo: Decreto del Ministro dell'interno 1° settembre 2021 – Ulteriori indicazioni (qualificazione dei tecnici
+    manutentori)
+  data: "2023-03-13"
+  url: "https://www.vigilfuoco.it/sites/default/files/rules-docs/2023-03-13_Circ_DCPREV_3747_DM_1_set_2021_Ulteriori_Indicazioni.pdf"
+  stato: vigente
+  etichette:
+  - manutenzione
+  - qualifica_manutentori
+- chiave: vvf-circ-2026-20188
+  tipo: circolare_vvf
+  estremi: Circolare DCPREV prot. n. 20188 del 24 settembre 2026
+  titolo: Decreto «controlli» (D.M. 1° settembre 2021 e s.m.i.) – Indicazioni operative per la presentazione delle
+    istanze entro il 25 settembre 2026
+  data: "2026-09-24"
+  url: "https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/formazione-abilitazione-e-aggiornamento-addetti-antincendio-e-docentiformatori/dm-settembre-2021-e-decreto-controlli"
+  stato: vigente
+  etichette:
+  - manutenzione
+  - qualifica_manutentori
+- chiave: vvf-coord-dm-2002-09-18
+  tipo: prassi
+  estremi: VVF – Testo coordinato del D.M. 18 settembre 2002 (agosto 2026)
+  titolo: Regola tecnica di prevenzione incendi delle strutture sanitarie coordinata con il D.M. 19 marzo 2015 e
+    chiarimenti
+  data: "2026-08"
+  url: "https://www.vigilfuoco.it/sites/default/files/2026-09/COORD_DM_18_09_2002.pdf"
+  stato: vigente
+  etichette:
+  - strutture_sanitarie
+- chiave: vvf-coord-dm-2021
+  tipo: prassi
+  estremi: VVF – Testo coordinato sulla sicurezza antincendio nei luoghi di lavoro (DD.MM. 1, 2 e 3 settembre 2021)
+  titolo: Testo coordinato dei decreti 1°, 2 e 3 settembre 2021 con le note di chiarimento
+  data: null
+  url: "https://www.vigilfuoco.it/sites/default/files/2024-02/DM_01_02_03_settembre_2021.pdf.pdf"
+  stato: vigente
+  etichette:
+  - luoghi_di_lavoro
+- chiave: vvf-coord-codice
+  tipo: prassi
+  estremi: "VVF – Codice di prevenzione incendi: articolato, testo coordinato, note e chiarimenti"
+  titolo: "Pagina del Codice di prevenzione incendi sul sito dei Vigili del fuoco: articoli del D.M. 3 agosto 2015,\
+    \ testo coordinato dell'allegato 1 con tutte le RTV, note e chiarimenti, versione inglese"
+  data: null
+  url: "https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi/testi-coordinati-di-prevenzione/codice-prevenzione-incendi"
+  stato: vigente
+  etichette:
+  - codice_prevenzione_incendi
+  - codice
+  - rtv
+- chiave: vvf-note-chiarimenti-codice
+  tipo: circolare_vvf
+  estremi: VVF – Note e chiarimenti al D.M. 3 agosto 2015 (agosto 2026)
+  titolo: Note e chiarimenti della Direzione centrale per la prevenzione e la sicurezza tecnica ai capitoli del
+    Codice di prevenzione incendi
+  data: "2026-08"
+  url: "https://www.vigilfuoco.it/sites/default/files/2026-09/NOTE_E_CHIARIMENTI_AL_DM_03_08_2015%20agosto%202026.pdf"
+  stato: vigente
+  etichette:
+  - codice_prevenzione_incendi
+  - codice
+  - chiarimenti
+- chiave: vvf-norme-prevenzione-incendi
+  tipo: prassi
+  estremi: VVF – Norme di prevenzione incendi (raccolta di decreti, circolari e note)
+  titolo: Elenco dei principali testi normativi di prevenzione incendi e sicurezza sul lavoro pubblicati dai Vigili
+    del fuoco, dal più recente
+  data: null
+  url: "https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi/norme-di-prevenzione-incendi"
+  stato: vigente
+  etichette:
+  - raccolta
+  - circolari
+- chiave: vvf-testi-coordinati
+  tipo: prassi
+  estremi: VVF – Testi di prevenzione incendi coordinati con circolari e chiarimenti esplicativi
+  titolo: Testi coordinati della normativa vigente di prevenzione incendi curati dal gruppo di lavoro del CNVVF
+  data: null
+  url: "https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi/testi-coordinati-di-prevenzione"
+  stato: vigente
+  etichette:
+  - testi_coordinati
+- chiave: vvf-coord-regole-tecniche-attivita
+  tipo: prassi
+  estremi: "VVF – Testi coordinati: regole tecniche suddivise per attività (D.P.R. 151/2011, all. I)"
+  titolo: "Per ogni attività soggetta: condizioni di assoggettabilità, stato normativo, regola tecnica coordinata\
+    \ con circolari e chiarimenti (regole tradizionali e Codice con le RTV)"
+  data: null
+  url: "https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi/testi-coordinati-di-prevenzione/testi-coordinati-di-prevenzione-regole-tecniche-suddivise-per-attivita"
+  stato: vigente
+  etichette:
+  - testi_coordinati
+  - regola_tradizionale
+  - attivita_soggette
+- chiave: vvf-coord-disposizioni-generali
+  tipo: prassi
+  estremi: "VVF – Testi coordinati: disposizioni generali"
+  titolo: Sicurezza antincendio nei luoghi di lavoro (DD.MM. 1-2-3 settembre 2021, agg. 09/2026), regolamento prodotti
+    da costruzione, linee guida impianti fotovoltaici, termini e definizioni (D.M. 30/11/1983) e altre disposizioni
+    generali
+  data: null
+  url: "https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi/testi-coordinati-di-prevenzione/testi-coordinati-di-prevenzione-incendi-disposizioni-generali"
+  stato: vigente
+  etichette:
+  - testi_coordinati
+  - luoghi_di_lavoro
+- chiave: vvf-coord-procedure
+  tipo: prassi
+  estremi: VVF – Procedure di prevenzione incendi (D.P.R. 151/2011 e D.M. 7/8/2012 coordinati, tariffe)
+  titolo: Procedure generali di prevenzione incendi e riferimenti normativi coordinati con circolari e chiarimenti;
+    elenco delle attività soggette con le note di assoggettabilità; tariffe dei servizi
+  data: null
+  url: "https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi/testi-coordinati-di-prevenzione-incendi-procedure"
+  stato: vigente
+  etichette:
+  - procedimenti
+  - testi_coordinati
+- chiave: vvf-linee-guida-fv-2025
+  tipo: circolare_vvf
+  estremi: Nota DCPREV prot. n. 14030 del 1° settembre 2025 (testo coordinato VVF)
+  titolo: Linea guida di prevenzione incendi per la progettazione, installazione, esercizio, manutenzione di impianti
+    fotovoltaici (aggiornamento della nota prot. n. 1324 del 7/2/2012)
+  data: "2025-09-01"
+  url: "https://www.vigilfuoco.it/sites/default/files/2025-09/COORD_NOTA_01_09_2025_n_14030_linee_guida_FV.pdf"
+  stato: vigente
+  etichette:
+  - fotovoltaico
+  - guida_tecnica
+- chiave: vvf-coord-cpr
+  tipo: prassi
+  estremi: VVF – Testo coordinato del Regolamento (UE) 2024/3110 e del Regolamento (UE) 305/2011 (gennaio 2026)
+  titolo: "Regolamento prodotti da costruzione: testo coordinato con le indicazioni per la prevenzione incendi"
+  data: "2026-01"
+  url: "https://www.vigilfuoco.it/sites/default/files/2026-01/COORD_Regolam_%28UE%29_n_3110-2024%2BRegolam_350-2011_%28CPR_2024-3110%2BCPR_305-2011%29.pdf"
+  stato: vigente
+  etichette:
+  - prodotti_da_costruzione
+- chiave: vvf-coord-dm-1992-05-20-569
+  tipo: prassi
+  estremi: VVF – Testo coordinato del D.M. 20 maggio 1992, n. 569 (gennaio 2026)
+  titolo: "Edifici storici e artistici destinati a musei, gallerie, esposizioni e mostre: testo coordinato con note\
+    \ (alternativo alla RTV V.10)"
+  data: "2026-01"
+  url: "https://www.vigilfuoco.it/sites/default/files/2026-01/COORD_DM_20_05_1992_n_569.pdf"
+  stato: vigente
+  etichette:
+  - edifici_tutelati
+  - regola_tradizionale
+- chiave: vvf-atti-amministrativi-generali
+  tipo: prassi
+  estremi: VVF – Elenco atti amministrativi generali (decreti del Ministro dell'interno)
+  titolo: Decreti e circolari del Dipartimento dei Vigili del fuoco pubblicati di recente, con il riferimento alla
+    Gazzetta Ufficiale
+  data: null
+  url: "https://www.vigilfuoco.it/disposizioni-generali/atti-generali/atti-amministrativi-generali/elenco-atti-amministrativi-generali"
+  stato: vigente
+  etichette:
+  - raccolta
+fonti_aggiornamento:
+- raccoglitore: vvf_prevenzione
+  parole_chiave:
+  - prevenzione incendi
+  - antincendio
+  - incendi
+  - regola tecnica
+  - RTV
+  - codice di prevenzione
+  - decreto
+  - D.M.
+  - circolare
+  - nota
+  - chiariment
+  - testo coordinato
+  - linea guida
+  - linee guida
+  - manutenzione
+  - manutentori
+  - luoghi di lavoro
+  - strutture sanitarie
+  - reazione al fuoco
+  - resistenza al fuoco
+  pagine:
+  - "https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi/norme-di-prevenzione-incendi"
+  - "https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi/testi-coordinati-di-prevenzione/codice-prevenzione-incendi"
+  - "https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi/testi-coordinati-di-prevenzione/testi-coordinati-di-prevenzione-regole-tecniche-suddivise-per-attivita"
+  - "https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi/testi-coordinati-di-prevenzione/testi-coordinati-di-prevenzione-incendi-disposizioni-generali"
+  - "https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi/testi-coordinati-di-prevenzione-incendi-procedure"
+  - "https://www.vigilfuoco.it/disposizioni-generali/atti-generali/atti-amministrativi-generali/elenco-atti-amministrativi-generali"

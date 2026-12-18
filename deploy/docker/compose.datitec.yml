@@ -117,3 +117,17 @@ services:
 
   phpmyadmin:
     profiles: [mai]  # sul MySQL di NocoBase non serve: si usa il client mysql del contenitore
+
+  # Server MCP dell'assistente specialistico (profilo mcp): database `aura` come l'API, nessuna porta
+  #   docker compose --profile mcp build mcp-specialistica && docker compose --profile mcp up -d mcp-specialistica
+  mcp-specialistica:
+    <<: *host
+    container_name: aura-mcp-specialistica
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+    depends_on: !reset []
+    mem_limit: 512m

@@ -3,6 +3,111 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
 tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 18/12/2026 – Assistente specialistico per argomenti e normativa regionale
+
+Preparato il 10-11/12/2026 e riallineato il 18/12/2026 sopra la v1 (contratti, fasi v06, Identifica, migrazioni
+0107-0111). Migrazioni **0096** e **0097** con il set di caratteri del database (come 0095 e 0111: chiave esterna su
+`enti`), provate su MySQL 8.0 con database `utf8mb4_0900_ai_ci` e tabelle ex NocoBase `utf8mb4_unicode_ci`, come su
+datitec. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-18_assistente_specialistico.md`.
+
+### Interfaccia
+
+- **Atti → Assistente**: in alto i pulsanti dell'argomento (Generale, Ambiente, Edilizia, Lavori pubblici,
+  Prevenzione incendi, Energia, Sicurezza, Impianti) e le caselle «Solo fonti normative ufficiali vigenti» (sempre attiva con
+  un argomento), «Integra con il RAG» e «Integra con ricerche su internet» (disattivata senza motore configurato); le
+  scelte restano per la sessione e valgono per domande, «Riprova» e azioni (`argomento` e `fonti` nelle richieste).
+  Testo con il numero di norme vigenti e documenti dell'argomento; sotto ogni risposta l'elenco comprimibile delle
+  **fonti usate** (norma, documento, RAG, internet) con estremi e collegamento. Guida «?» aggiornata.
+- **Atti → Assistente, regione**: con un argomento, menu a tendina **«Regione»** accanto ai pulsanti degli
+  argomenti, all'inizio la regione dell'ente (`regione_ente`), voci da `regioni` (quelle senza elenchi «solo norme
+  nazionali»); la scelta vale per la conversazione (torna alla regione dell'ente con «Nuova conversazione»), si salva
+  in ogni messaggio (etichetta «Energia · Emilia-Romagna · RAG») e si invia come `regione` in messaggi, «Riprova» e
+  azioni (null con «Generale»). Il testo dei conteggi aggiunge le norme regionali e i bandi aperti agli enti
+  pubblici (`GET /specialistica/argomenti?regione=`); nelle fonti usate l'indicazione «regionale» con la regione e
+  la scadenza dei bandi. Guida «?» aggiornata.
+- **Archivi → Argomenti** (`archivi.argomenti`): argomenti con i conteggi, tabella delle fonti con filtri per tipo,
+  stato e testo, aggiunta manuale, modifica, conferma delle novità del giro notturno ed eliminazione; ultimo giro
+  notturno con «Aggiorna ora»; server di distribuzione degli elenchi (indirizzo, versione installata e disponibile,
+  «Controlla», «Applica aggiornamento» con conferma).
+- **Archivi → Argomenti, normativa regionale**: «Regione dell'ente» in Aggiornamento e distribuzione
+  (`GET/PUT /specialistica/impostazioni`); nella tabella delle fonti filtri per ambito (nazionale, UE, regionale) e
+  regione, colonne ambito, regione, scadenza, stato del bando e destinatari (programma, dotazione e apertura nella
+  scheda); nel modulo i campi ambito e regione e, per il tipo «Bando», scadenza, apertura, stato, destinatari,
+  programma e dotazione; nuovi tipi (delibera dell'Assemblea legislativa, determinazione regionale, piano regionale,
+  bando) e fonti (BURERT, Demetra, Arpae, FESR Emilia-Romagna). Guida «?» aggiornata.
+- **Archivi → Ricerca web** (`archivi.ricerca_web`): motore (nessuno, Brave, Tavily, Anthropic), chiave cifrata in
+  sola scrittura, domini preferiti (con i consigliati), numero massimo di risultati, «Prova» con la domanda
+  pseudonimizzata e i risultati.
+
+### Funzioni
+
+- **Assistente da esperto** (progettazione/aura_specialistica.md): l'Assistente risponde da esperto di un argomento
+  (ambiente, edilizia, lavori pubblici, antincendio, energia, sicurezza, impianti) partendo dall'indice locale
+  delle fonti ufficiali vigenti (norme per articolo e comma da Normattiva tramite la libreria normativa,
+  EUR-Lex, documenti dagli indirizzi ufficiali), con RAG e ricerca web facoltativi; cita sempre gli estremi e
+  restituisce `fonti_usate`. Vale anche per le azioni. Senza argomento nulla cambia.
+- **Elenchi come i pacchetti**: elenchi per argomento in `pacchetto/specialistica/` importati come i pacchetti
+  (analisi per argomento, fonti manuali mai toccate, fonti tolte con `valido_al`); `deploy/pacchetto.py crea
+  --specialistica` per lo zip del server di distribuzione, controllato ogni notte e mai applicato da solo.
+- **Giro notturno** nel worker (e «Aggiorna ora»): testi e vigenza, novità best effort da Corte dei conti, pareri
+  MIT, GSE e Cassazione (origine notturno, da verificare), controllo del server. API `/api/v1/specialistica`,
+  schede Archivi → Argomenti e Ricerca web (Brave, Tavily, Anthropic; domanda pseudonimizzata e registrata,
+  chiave cifrata). Migrazione **0096**.
+- **URN dei decreti ministeriali**: la forma NIR con l'autorità del ministero
+  (`urn:nir:ministero.interno:decreto:...`) e le URN senza numero si leggono; verso Normattiva diventano
+  `urn:nir:stato:decreto:<data>;<numero>`, l'unica accettata dalle API; i DM senza numero non sono su
+  Normattiva e si leggono dall'indirizzo della fonte.
+
+### Prevenzione incendi
+
+- L'argomento `antincendio` si chiama **«Prevenzione incendi»** (pulsante, guida, Archivi → Argomenti); il codice
+  resta `antincendio`. Pacchetto della specialistica **2026.12.3**.
+- **Elenco** (`pacchetto/specialistica/antincendio.yaml`, 92 → 103 norme, 6 → 16 documenti): Codice di prevenzione
+  incendi (testo coordinato VVF) con **tutte le RTV V.1-V.15**, ciascuna con il suo decreto (etichette `rtv_v1` …
+  `rtv_v15`): aggiunti D.M. 14/2/2020 (nuove V.4-V.8), D.M. 24/11/2021, D.M. 14/10/2022 (reazione al fuoco, tabelle
+  S.1), D.M. 22/11/2022 (V.15 intrattenimento e spettacolo), D.M. 8/11/2019 (centrali termiche a gas), D.M.
+  20/6/2025 (gallerie), modifiche al decreto «controlli» (DD.MM. 15/9/2022, 15/7/2025, 22/9/2026), D.M. 31/3/2026
+  (scuole, scadenze), Regolamento (UE) 2024/3110 (CPR). Abrogati con il rimando alla norma vigente: D.M. 1/2/1986 e
+  D.M. 22/11/2002 (→ RTV V.6, D.M. 15/5/2020), D.M. 12/4/1996 (→ D.M. 8/11/2019). Documenti VVF: note e chiarimenti
+  al Codice (agosto 2026), linee guida fotovoltaico (nota 14030/2025), testi coordinati (Codice, regole per attività,
+  disposizioni generali, procedure, CPR, D.M. 569/1992), elenco degli atti amministrativi generali.
+- **Raccoglitore notturno `vvf_prevenzione`**: legge le pagine della prevenzione incendi di vigilfuoco.it e propone
+  come `da_verificare` decreti, RTV, testi coordinati aggiornati, circolari e chiarimenti nuovi. Nessuna migrazione.
+
+### Normativa regionale
+
+- **Regione** in cui opera l'ente (`spec_impostazioni.regione`, predefinita Emilia-Romagna; `GET/PUT
+  /api/v1/specialistica/impostazioni`) e regioni dal pacchetto (`pacchetto/specialistica/regioni.yaml`: 19 regioni e
+  2 province autonome, `elenchi: true` solo per l'Emilia-Romagna, siti ufficiali verificati; `GET /specialistica/regioni`).
+- **Elenchi regionali** `specialistica/regioni/<regione>/<argomento>.yaml` (norme regionali, bandi) importati come
+  voci separate dei pacchetti (anche zip del server e `deploy/pacchetto.py crea --specialistica`); fonti con
+  `ambito` (nazionale, ue, regionale) e `regione`, chiave unica per argomento e regione. Nuovi tipi
+  `delibera_assemblea_legislativa`, `determinazione_regionale`, `piano_regionale`, `bando`; fonti `burert`,
+  `demetra`, `arpae`, `fesr_er`; avviso per le norme regionali rimaste negli elenchi nazionali.
+- **Bandi** con scadenza, apertura, destinatari, stato, programma e dotazione: l'assistente usa solo quelli aperti o
+  in arrivo per gli enti pubblici e non scaduti; il giro notturno chiude quelli scaduti.
+- **Assistente**: `regione` nei messaggi e nelle azioni (null = quella dell'ente), recupero nazionale + regionale,
+  prompt con la regione (e la dichiarazione quando la regione non ha elenchi), domini della regione in testa alla
+  ricerca web; `fonti_usate` con `ambito`, `regione` e `scadenza`; `regioni` e `regione_ente` nelle informazioni;
+  conteggi `regionali` e `bandi_aperti`, filtri `ambito` e `regione` delle fonti.
+- **Raccoglitori notturni** best effort: `burert` (atti della Regione nel Bollettino), `demetra` (leggi e regolamenti
+  nuovi, vigenza delle norme regionali), `fesr_er_bandi` (bandi PR FESR per gli enti pubblici dall'API del sito,
+  entrano confermati), `arpae_normativa` (pagine di normativa e «Legislazione news»). Migrazione **0097**.
+
+### Elenchi
+
+- **Link nazionali degli elenchi**: 70 voci di norme statali senza indirizzo ora hanno il link ELI della Gazzetta
+  Ufficiale (codice redazionale cercato nei sommari della GU e verificato) o il testo ufficiale di MASE, MIT,
+  ANAC; vigenza da Normattiva per 12 norme «da verificare»; CELEX tutti confermati su CELLAR; Cass. 41677/2025
+  con la data di deposito (30/12/2025) e la Rassegna mensile ufficiale della Corte.
+- **Elenchi dell'Emilia-Romagna** in `pacchetto/specialistica/regioni/emilia_romagna/<argomento>.yaml` (versione
+  2026.12.2) per i sette argomenti: leggi e regolamenti regionali da Demetra (estremi e vigenza), delibere di Giunta
+  con estremi e oggetto della banca dati regionale degli atti e collegamento al testo dell'atto o al BURERT, delibere
+  dell'Assemblea e piani (PAIR 2030, PRRB 2022-2027, PER 2030, contributo di costruzione) da BURERT e pagine ufficiali.
+  Comprese le voci regionali prima negli elenchi nazionali (stessa chiave, estremi completati). `fonti_aggiornamento`
+  con i raccoglitori `burert`, `demetra`, `arpae_normativa` (ambiente) e `fesr_er_bandi` (energia); nessun bando
+  FESR aperto agli enti pubblici all'11/12/2026, quindi nessun bando negli elenchi.
+
 ## 17/12/2026, sera – Manutenzione ed Energia: edifici con la mappa 3D; rotella più lenta; X sulla scheda della sede
 
 - **Manutenzione** ed **Energia** (al posto di «lavori in corso»): elenco degli edifici a sinistra (codice, comune,
@@ -30,6 +135,21 @@ tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di 
   nuovi, cambiati o più vecchi di 60 giorni, e si ferma se il servizio chiede di rallentare. Di giorno la mappa li
   legge già pronti (fino a 200 per richiesta). Esito in `GET /mappa/contorni/riepilogo`. I file passano in
   `<archivio>/mappa_contorni/` (i vecchi per ente sono ignorati e si rifanno la prima notte).
+
+### Server MCP (18/12/2026)
+
+- **L'assistente specialistico è un server MCP**, usato e configurato come Normattiva: servizio `mcp-specialistica`
+  (contenitore `aura-mcp-specialistica`, profilo `mcp`, Streamable HTTP su `http://mcp-specialistica:8000/mcp`,
+  nessuna porta sull'host, stesso database dell'API, un ente per server con `SPECIALISTICA_MCP_ENTE`, chiave
+  facoltativa `SPECIALISTICA_MCP_CHIAVE`). Sei strumenti di sola lettura con nomi e descrizioni in italiano:
+  `elenca_argomenti`, `elenca_regioni`, `cerca_fonti` (passaggi con estremi, riferimento, testo, url, ambito, regione;
+  regione predefinita quella dell'ente), `fonti_argomento`, `testo_fonte` (anche un solo articolo), `bandi_aperti`.
+- **Archivi → Server MCP → «Assistente specialistico»** (migrazione 0112, attivo, interno): indirizzo, chiave,
+  attivo e «Prova connessione» come gli altri server; anche in Stato dei servizi.
+- **Assistente** (messaggi e azioni con argomento): le fonti ufficiali arrivano dal server MCP (`cerca_fonti`, e
+  `bandi_aperti` se la domanda parla di bandi, contributi o finanziamenti) con lo stesso budget e le stesse
+  `fonti_usate`; se il server è disattivato o non risponde l'assistente usa il recupero interno e lo dice negli
+  `avvisi` della risposta e nel log. Nessun cambiamento dell'API verso l'app.
 
 ## 08/12/2026 – RUP: anagrafica per gli atti e importazione; colori dei menu per permesso; Archivi → Webhook (Bitrix24)
 

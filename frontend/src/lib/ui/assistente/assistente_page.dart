@@ -8,6 +8,7 @@ import '../../util/markdown_testo.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import 'specialistica.dart';
 
 const _intervalloStato = Duration(seconds: 2);
 const _attesaMassima = Duration(minutes: 20); // una scansione lunga può richiedere minuti
@@ -62,8 +63,11 @@ class DocumentoSessione {
 class ConversazioneAssistente extends ChangeNotifier {
   /// role e content (inviati al modello). Per i messaggi dell'utente anche `documenti` (nomi
   /// dei documenti su cui si chiede, separati da a capo) e `ids` (i loro id, separati da
-  /// virgola), e per le azioni `azione` (riassunto, confronto, estrazione) e `istruzioni`;
-  /// per le risposte `fonti` (righe "documento|parte").
+  /// virgola), per le azioni `azione` (riassunto, confronto, estrazione) e `istruzioni`, e le
+  /// scelte dell'assistente specialistico `argomento` (codice; assente = Generale), `rag` e
+  /// `internet` ('1' se scelte) e `regione` (codice, solo con un argomento), che valgono anche per
+  /// «Riprova»; per le risposte `fonti` (righe
+  /// "documento|parte") e `fonti_usate` (JSON di [FonteUsata]).
   final messaggi = <Map<String, String>>[];
   final documenti = <DocumentoSessione>[];
   bool inAttesa = false;
@@ -82,6 +86,24 @@ class ConversazioneAssistente extends ChangeNotifier {
   int maxMbDocumento = 20;
   int? maxDocumenti;
   int? maxToken;
+
+  /// AURA – assistente specialistico: argomenti offerti (vuoto: solo «Generale») e se c'è un
+  /// motore di ricerca su internet configurato (Archivi → Ricerca web).
+  List<ArgomentoAssistente> argomenti = const [];
+  bool ricercaWebDisponibile = false;
+
+  /// Scelte dell'utente, ricordate per tutta la sessione (anche con «Nuova conversazione»):
+  /// argomento (null = Generale) e integrazioni con il RAG e con internet.
+  String? argomento;
+  bool integraRag = false;
+  bool integraInternet = false;
+
+  /// Normativa regionale (11/12/2026): regioni offerte (vuoto: API senza normativa regionale, il
+  /// menu non c'è), regione dell'ente e regione scelta per la conversazione (all'inizio quella
+  /// dell'ente; torna a quella con «Nuova conversazione»).
+  List<RegioneAssistente> regioni = const [];
+  String? regioneEnte;
+  String? regione;
 
   String? _sessione;
   Future<String>? _creazione;
@@ -108,10 +130,95 @@ class ConversazioneAssistente extends ChangeNotifier {
       llmEsterno = info['llm_esterno'] == true;
       formati = List<String>.from(info['formati_documenti'] as List? ?? const []);
       maxMbDocumento = (info['max_mb_documento'] as num?)?.toInt() ?? maxMbDocumento;
+      await _caricaSpecialistica(api, info);
     } catch (_) {
       llmEsterno = true; // nel dubbio l'avviso resta
     }
     _aggiorna();
+  }
+
+  /// Argomenti e ricerca web dalle informazioni dell'assistente (`GET /api/v1/assistente`, la
+  /// rotta `informazioni` del router), poi i conteggi delle fonti di ogni argomento. Senza
+  /// argomenti (API senza assistente specialistico) resta solo «Generale».
+  Future<void> _caricaSpecialistica(ApiClient api, Map<String, dynamic> info) async {
+    argomenti = ArgomentoAssistente.elenco(info['argomenti']);
+    ricercaWebDisponibile = info['ricerca_web_disponibile'] == true;
+    if (argomento != null && !argomenti.any((a) => a.codice == argomento)) argomento = null;
+    regioni = RegioneAssistente.elenco(info['regioni']);
+    final ente = info['regione_ente'];
+    regioneEnte = ente is String && regioni.any((r) => r.codice == ente) ? ente : null;
+    if (regione == null || !regioni.any((r) => r.codice == regione)) regione = regioneEnte;
+    if (argomenti.isEmpty) return;
+    await _caricaConteggi(api);
+  }
+
+  /// Conteggi delle fonti di ogni argomento, con le norme regionali e i bandi aperti della
+  /// regione scelta.
+  Future<void> _caricaConteggi(ApiClient api) async {
+    final perRegione = regione;
+    try {
+      final conteggi = {
+        for (final a in ArgomentoAssistente.elenco(
+          await api.get('/api/v1/specialistica/argomenti', query: {'regione': ?perRegione}),
+        ))
+          a.codice: a.conteggi,
+      };
+      if (perRegione != regione) return; // nel frattempo è stata scelta un'altra regione
+      argomenti = [for (final a in argomenti) a.conConteggi(conteggi[a.codice])];
+    } catch (_) {
+      // conteggi non disponibili: si mostrano gli argomenti senza
+    }
+  }
+
+  void scegliArgomento(String? codice) {
+    argomento = codice;
+    _aggiorna();
+  }
+
+  /// Cambia la regione della conversazione e rilegge i conteggi (norme regionali, bandi).
+  Future<void> scegliRegione(ApiClient api, String codice) async {
+    if (codice == regione) return;
+    regione = codice;
+    _aggiorna();
+    await _caricaConteggi(api);
+    _aggiorna();
+  }
+
+  void scegliRag(bool valore) {
+    integraRag = valore;
+    _aggiorna();
+  }
+
+  void scegliInternet(bool valore) {
+    integraInternet = valore;
+    _aggiorna();
+  }
+
+  /// Le scelte correnti da salvare nel messaggio dell'utente.
+  Map<String, String> get _scelte => {
+        'argomento': ?argomento,
+        if (argomento != null) 'regione': ?regione,
+        if (integraRag && formati.isNotEmpty) 'rag': '1',
+        if (integraInternet && ricercaWebDisponibile) 'internet': '1',
+      };
+
+  /// `argomento` e `fonti` della richiesta all'API, dalle scelte salvate nel messaggio [m].
+  static Map<String, Object?> _richiestaSpecialistica(Map<String, String> m) => {
+        'argomento': m['argomento'],
+        // null: la regione dell'ente (e con «Generale» non serve)
+        'regione': m['argomento'] != null ? m['regione'] : null,
+        'fonti': fontiRichiesta(argomento: m['argomento'], rag: m['rag'] == '1', internet: m['internet'] == '1'),
+      };
+
+  /// La risposta dell'assistente con le fonti usate (`fonti_usate`), se ci sono.
+  static Map<String, String> _risposta(String testo, Object? fontiUsate, [Map<String, String> altro = const {}]) {
+    final usate = FonteUsata.elenco(fontiUsate);
+    return {
+      'role': 'assistant',
+      'content': testo,
+      ...altro,
+      if (usate.isNotEmpty) 'fonti_usate': FonteUsata.codifica(usate),
+    };
   }
 
   /// Token della sessione, creata al primo documento.
@@ -214,6 +321,7 @@ class ConversazioneAssistente extends ChangeNotifier {
       'content': testo,
       if (scelti.isNotEmpty) 'documenti': scelti.map((d) => d.nome).join('\n'),
       if (scelti.isNotEmpty) 'ids': scelti.map((d) => d.id!).join(','),
+      ..._scelte,
     });
     await riprova(api);
   }
@@ -231,6 +339,7 @@ class ConversazioneAssistente extends ChangeNotifier {
         {
           'messaggi': [for (final m in messaggi) {'role': m['role'], 'content': m['content']}],
           if (ids.isNotEmpty) 'documenti': ids,
+          ..._richiestaSpecialistica(messaggi.last),
         },
         ids.isNotEmpty ? _intestazioni : null,
       ) as Map<String, dynamic>;
@@ -238,7 +347,7 @@ class ConversazioneAssistente extends ChangeNotifier {
       final fonti = [
         for (final f in (r['fonti'] as List? ?? const []).cast<Map<String, dynamic>>()) '${f['documento']}|${f['parte']}',
       ];
-      messaggi.add({'role': 'assistant', 'content': r['testo'] as String, if (fonti.isNotEmpty) 'fonti': fonti.join('\n')});
+      messaggi.add(_risposta(r['testo'] as String, r['fonti_usate'], {if (fonti.isNotEmpty) 'fonti': fonti.join('\n')}));
     } on ApiException catch (e) {
       if (turno != _turno || _chiusa) return;
       if (e.status == 404 && ids.isNotEmpty) _sessioneScaduta();
@@ -266,6 +375,7 @@ class ConversazioneAssistente extends ChangeNotifier {
       'ids': scelti.map((d) => d.id!).join(','),
       'azione': tipo,
       'istruzioni': istruzioni,
+      ..._scelte,
     });
     await _eseguiAzione(api);
   }
@@ -283,6 +393,7 @@ class ConversazioneAssistente extends ChangeNotifier {
         'tipo': m['azione'],
         'documenti': m['ids']!.split(','),
         'istruzioni': m['istruzioni'] ?? '',
+        ..._richiestaSpecialistica(m),
       }, _intestazioni) as Map<String, dynamic>;
       if (!attivo()) return;
       azioneId = r['id'] as String;
@@ -296,7 +407,7 @@ class ConversazioneAssistente extends ChangeNotifier {
         azioneFatti = (avanzamento['fatti'] as num?)?.toInt() ?? 0;
         azioneTotale = (avanzamento['totale'] as num?)?.toInt() ?? 0;
         if (s['stato'] == 'completata') {
-          messaggi.add({'role': 'assistant', 'content': s['testo'] as String? ?? ''});
+          messaggi.add(_risposta(s['testo'] as String? ?? '', s['fonti_usate']));
           break;
         }
         if (s['stato'] == 'errore') {
@@ -346,6 +457,10 @@ class ConversazioneAssistente extends ChangeNotifier {
     documenti.clear();
     inAttesa = false;
     errore = null;
+    if (regione != regioneEnte && regioneEnte != null) {
+      regione = regioneEnte; // la regione scelta vale per la conversazione
+      _caricaConteggi(api).then((_) => _aggiorna());
+    }
     notifyListeners();
   }
 
@@ -461,14 +576,43 @@ class _AssistentePageState extends State<AssistentePage> {
     );
   }
 
+  /// «Energia · Emilia-Romagna · RAG · internet»: le scelte con cui è stata fatta la domanda; null per una
+  /// domanda «Generale» senza integrazioni.
+  String? _descrizioneScelte(Map<String, String> m) {
+    final codice = m['argomento'];
+    String? nome;
+    if (codice != null) {
+      nome = codice;
+      for (final a in _c.argomenti) {
+        if (a.codice == codice) nome = a.nome;
+      }
+    }
+    final regione = nome != null ? RegioneAssistente.nomeDi(_c.regioni, m['regione']) : null;
+    final parti = [?nome, ?regione, if (m['rag'] == '1') 'RAG', if (m['internet'] == '1') 'internet'];
+    return parti.isEmpty ? null : parti.join(' · ');
+  }
+
   Widget _messaggio(Map<String, String> m, ColorScheme tema) {
     if (m['role'] == 'user') {
       // nelle azioni i nomi dei documenti sono già nel testo del messaggio
       final documenti = m['azione'] != null ? const <String>[] : m['documenti']?.split('\n') ?? const <String>[];
+      final specialistica = _descrizioneScelte(m);
       return _riquadro(
         aDestra: true,
         colore: tema.primaryContainer,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          if (specialistica != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.school_outlined, size: 16),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(specialistica,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
+                ),
+              ]),
+            ),
           if (documenti.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
@@ -494,6 +638,8 @@ class _AssistentePageState extends State<AssistentePage> {
         // l'indirizzo lo sceglie il modello
         SelectionArea(child: MarkdownBody(data: testo, imageBuilder: (_, _, _) => const SizedBox.shrink())),
         if (m['fonti'] != null) _fonti(m['fonti']!, tema),
+        if (FonteUsata.decodifica(m['fonti_usate']) case final usate when usate.isNotEmpty)
+          Padding(padding: const EdgeInsets.only(top: 4), child: FontiUsateRisposta(fonti: usate, regioni: _c.regioni)),
         Align(
           alignment: Alignment.centerRight,
           child: IconButton(
@@ -689,8 +835,11 @@ class _AssistentePageState extends State<AssistentePage> {
     // telefono: la descrizione su una riga a sé, i pulsanti sotto con le etichette corte
     final stretto = spazioStretto(context, MediaQuery.sizeOf(context).width);
     final descrizione = Text(
-      'Scrive e rivede testi, riassume, risponde sui documenti che carichi. Non legge gli '
-      'atti dell\'ente: verifica sempre ciò che propone.',
+      _c.argomento != null
+          ? 'Assistente specialistico: risponde sulle norme ufficiali vigenti e sui documenti dell\'argomento '
+              'scelto, citando gli estremi. Verifica sempre ciò che propone.'
+          : 'Scrive e rivede testi, riassume, risponde sui documenti che carichi. Non legge gli '
+              'atti dell\'ente: verifica sempre ciò che propone.',
       style: Theme.of(context).textTheme.bodySmall,
     );
     final pulsanti = [
@@ -716,6 +865,26 @@ class _AssistentePageState extends State<AssistentePage> {
               ])
             : Row(children: [Expanded(child: descrizione), ...pulsanti]),
       ),
+      // AURA: assistente specialistico (argomento e fonti), se l'API offre gli argomenti
+      if (_c.argomenti.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: OpzioniAssistente(
+            argomenti: _c.argomenti,
+            argomento: _c.argomento,
+            rag: _c.integraRag,
+            internet: _c.integraInternet,
+            ragDisponibile: conDocumenti,
+            internetDisponibile: _c.ricercaWebDisponibile,
+            attivo: !_c.inAttesa,
+            onArgomento: _c.scegliArgomento,
+            onRag: _c.scegliRag,
+            onInternet: _c.scegliInternet,
+            regioni: _c.regioni,
+            regione: _c.regione,
+            onRegione: (codice) => _c.scegliRegione(apiDi(context), codice),
+          ),
+        ),
       Expanded(
         child: ListView(
           controller: _scorrimento,

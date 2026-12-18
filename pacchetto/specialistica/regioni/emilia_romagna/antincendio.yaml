@@ -1,0 +1,39 @@
+# Elenco normativo regionale – Emilia-Romagna, argomento «antincendio» (AURA, assistente specialistico)
+# Generato dall'agente link_er l'11/12/2026. Leggi e regolamenti: estremi e vigenza da Demetra
+# (demetra.regione.emilia-romagna.it); delibere di Giunta: estremi e oggetto dalla banca dati regionale degli atti
+# amministrativi (servizissiir.regione.emilia-romagna.it, testo dell'atto) o dal BURERT; delibere dell'Assemblea e
+# piani: BURERT e pagine ufficiali della Regione. Ogni indirizzo è stato verificato.
+# Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
+regione: emilia_romagna
+argomento: antincendio
+versione: "2026.12.2"
+norme:
+- chiave: dal-er-2016-73
+  tipo: delibera_assemblea_legislativa
+  estremi: Delib. Assemblea legislativa Emilia-Romagna 25 maggio 2016, n. 73
+  titolo: Programma di adeguamento alla normativa antincendio delle strutture sanitarie (D.M. 19 marzo 2015). (Proposta della
+    Giunta regionale in data 28 aprile 2016, n. 599)
+  breve: Programma regionale di adeguamento antincendio delle strutture sanitarie (D.M. 19 marzo 2015)
+  urn: null
+  celex: null
+  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/giugno-periodico-parte-seconda-1a-quindicina-secondo-fascicolo.2016-06-14.7115841170/programma-di-adeguamento-alla-normativa-antincendio-delle-strutture-sanitarie-d-m-19-marzo-2015-proposta-della-giunta-regionale-in-data-28-aprile-2016-n-599
+  fonte: burert
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - adeguamento_antincendio
+  - emilia_romagna
+  tecnodb: []
+documenti: []
+fonti_aggiornamento:
+- raccoglitore: burert
+  parole_chiave:
+  - prevenzione incendi
+  - antincendio
+  - strutture sanitarie
+  - D.M. 19 marzo 2015
+- raccoglitore: demetra
+  parole_chiave:
+  - prevenzione incendi
+  - protezione civile

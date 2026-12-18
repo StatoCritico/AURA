@@ -149,6 +149,7 @@ class Server:
     versione: str
     strumenti: list[Strumento]
     istruzioni: str = ""
+    titolo: str = "AURA – Ufficio tecnico"
 
     def versione_protocollo(self, chiesta: Any) -> str:
         return chiesta if chiesta in VERSIONI else VERSIONE_PREDEFINITA
@@ -180,7 +181,7 @@ class Server:
             return _risposta(id_, {
                 "protocolVersion": self.versione_protocollo(parametri.get("protocolVersion")),
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": self.nome, "title": "AURA – Ufficio tecnico", "version": self.versione},
+                "serverInfo": {"name": self.nome, "title": self.titolo, "version": self.versione},
                 "instructions": self.istruzioni,
             })  # fmt: skip
         if metodo == "ping":

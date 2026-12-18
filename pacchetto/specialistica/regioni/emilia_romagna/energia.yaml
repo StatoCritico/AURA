@@ -1,0 +1,406 @@
+# Elenco normativo regionale – Emilia-Romagna, argomento «energia» (AURA, assistente specialistico)
+# Generato dall'agente link_er l'11/12/2026. Leggi e regolamenti: estremi e vigenza da Demetra
+# (demetra.regione.emilia-romagna.it); delibere di Giunta: estremi e oggetto dalla banca dati regionale degli atti
+# amministrativi (servizissiir.regione.emilia-romagna.it, testo dell'atto) o dal BURERT; delibere dell'Assemblea e
+# piani: BURERT e pagine ufficiali della Regione. Ogni indirizzo è stato verificato.
+# Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
+regione: emilia_romagna
+argomento: energia
+versione: "2026.12.2"
+norme:
+- chiave: lr-er-2004-26
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 23 dicembre 2004, n. 26
+  titolo: Disciplina della programmazione energetica territoriale ed altre disposizioni in materia di energia
+  breve: 'Legge regionale sull''energia (requisiti di prestazione energetica, APE, impianti termici: artt. 25-25-quater)'
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;26
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edifici
+  - prestazione_energetica
+  - impianti_termici
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/acustica/leggi/Legge Regionale Emilia Romagna n. 26-2004.pdf
+- chiave: lr-er-2022-5
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 27 maggio 2022, n. 5
+  titolo: Promozione e sostegno delle comunità energetiche rinnovabili e degli autoconsumatori di energia rinnovabile che
+    agiscono collettivamente
+  breve: Comunità energetiche rinnovabili (CER)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2022;5
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cer
+  - rinnovabili
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2026-5
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 29 maggio 2026, n. 5
+  titolo: Individuazione delle aree idonee e disciplina dell'installazione degli impianti alimentati a fonti rinnovabili nel
+    territorio regionale
+  breve: Aree idonee per gli impianti a fonti rinnovabili
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2026;5
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rinnovabili
+  - aree_idonee
+  - emilia_romagna
+  tecnodb: []
+- chiave: rr-er-2017-1
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Emilia-Romagna 3 aprile 2017, n. 1
+  titolo: Regolamento regionale di attuazione delle disposizioni in materia di esercizio, conduzione, controllo, manutenzione
+    e ispezione degli impianti termici per la climatizzazione invernale ed estiva degli edifici e per la preparazione dell'acqua
+    calda per usi igienici sanitari, a norma dell'articolo 25-quater della L.R. 23 dicembre 2004, n. 26
+  breve: 'Impianti termici: esercizio, manutenzione, controlli, ispezioni, catasto CRITER'
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2017;1
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - criter
+  - emilia_romagna
+  tecnodb:
+  - Impianti termici/generatori/centrali/BURERT n.90 del 03.04.2017 regolam imp term rer.pdf
+- chiave: rr-er-2018-2
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Emilia-Romagna 30 luglio 2018, n. 2
+  titolo: Approvazione della modifica del Regolamento regionale 3 aprile 2017, n. 1 di attuazione delle disposizioni di cui
+    all'articolo 25-quater della L.R. 23 dicembre 2004, n. 26 in materia di esercizio, conduzione, controllo, manutenzione
+    e ispezione degli impianti termici per la climatizzazione invernale ed estiva degli edifici e per la preparazione dell'acqua
+    calda per usi igienici sanitari
+  breve: Modifica del regolamento impianti termici (R.R. 1/2017)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2018;2
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - criter
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2015-967
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 20 luglio 2015, n. 967
+  titolo: Approvazione dell'atto di coordinamento tecnico regionale per la definizione dei requisiti minimi di prestazione
+    energetica degli edifici (artt. 25 e 25-bis L.R. 26/2004 e s.m.)
+  breve: Requisiti minimi di prestazione energetica (testo base, modificato fino alla DGR 792/2026)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/928&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - fondamentale
+  - emilia_romagna
+  tecnodb:
+  - Energia/efficienza/leggi/DGR 967 2015 requisiti prestaz en edifici.pdf
+  - Energia/efficienza/leggi/delib EMR 20 07 15 n 967 coordinam prest energ.pdf
+- chiave: dgr-er-2016-1715
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 24 ottobre 2016, n. 1715
+  titolo: Modifiche all'"Atto di coordinamento tecnico regionale per la definizione dei requisiti minimi di prestazione energetica
+    degli edifici" di cui alla deliberazione di Giunta regionale n. 967 del 20 luglio 2015
+  breve: Modifica dei requisiti minimi regionali
+  urn: null
+  celex: null
+  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-329-del-03-11-2016-parte-seconda.2016-11-02.9602108121/bollettino_view/++widget++form.widgets.pdf_firmato/@@download
+  fonte: burert
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - emilia_romagna
+  tecnodb:
+  - Energia/efficienza/leggi/DGR 1715 2016 EMR aggiornam req prestaz en edifici.pdf
+- chiave: dgr-er-2020-1383
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 19 ottobre 2020, n. 1383
+  titolo: Modifiche all'atto di coordinamento tecnico regionale per la definizione dei requisiti minimi di prestazione energetica
+    degli edifici di cui alle deliberazioni di Giunta regionale n. 967 del 20 luglio 2015 e 1715 del 24 ottobre 2016
+  breve: Modifica dei requisiti minimi regionali
+  urn: null
+  celex: null
+  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-418-del-03-12-2020-parte-seconda.2020-12-02.3990421164/bollettino_view/++widget++form.widgets.pdf_firmato/@@download/
+  fonte: burert
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2022-1261
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 25 luglio 2022, n. 1261
+  titolo: Approvazione delle modifiche all'"Atto di coordinamento tecnico regionale per la definizione dei requisiti minimi
+    di prestazione energetica degli edifici" di cui alla propria deliberazione n. 967/2015 e s.m.i.
+  breve: Modifica dei requisiti minimi regionali (obbligo FER, D.Lgs. 199/2021)
+  urn: null
+  celex: null
+  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-231-del-28-07-2022-parte-seconda.2022-07-28.1876915776/bollettino_view/++widget++form.widgets.pdf_firmato/@@download
+  fonte: burert
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - obbligo_fer
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2026-792
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 25 maggio 2026, n. 792
+  titolo: Approvazione delle modifiche all'"Atto di coordinamento tecnico regionale per la definizione dei requisiti minimi
+    di prestazione energetica degli edifici" di cui alla propria deliberazione n. 967/2015 e s.m.i.
+  breve: Requisiti minimi regionali 2026 (allineamento al D.M. 28 ottobre 2025 e al D.Lgs. 5/2026)
+  urn: null
+  celex: null
+  url: https://bur.regione.emilia-romagna.it/area-bollettini/n-145-del-05-06-2026-parte-seconda/bollettino_view/++widget++form.widgets.pdf_firmato/@@download
+  fonte: burert
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - obbligo_fer
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2015-1275
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 7 settembre 2015, n. 1275
+  titolo: Approvazione delle disposizioni regionali in materia di attestazione della prestazione energetica degli edifici
+    (certificazione energetica) (art. 25-ter L.R. 26/2004 e s.m.)
+  breve: Attestato di prestazione energetica (APE) e sistema regionale di certificazione
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/1446&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ape
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2016-304
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 7 marzo 2016, n. 304
+  titolo: 'Sistema di certificazione energetica degli edifici: determinazione dell''entità del contributo richiesto ai soggetti
+    certificatori ai sensi del comma 7 dell''art. 25-ter della L.R. n. 26 del 2004 e s.m.i. e modifiche agli allegati della
+    deliberazione di Giunta regionale n. 1275/2015'
+  breve: 'Certificazione energetica: contributo dei certificatori e modifiche alla DGR 1275/2015'
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2016/244&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ape
+  - emilia_romagna
+  tecnodb:
+  - Energia/certificazione/leggi/DGR 304_2016 aggiornam sist APE EMR.pdf
+- chiave: dgr-er-2014-1578
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 13 ottobre 2014, n. 1578
+  titolo: Definizione dei nuovi modelli di libretto di impianto e di rapporto di controllo di efficienza energetica e abrogazione
+    degli allegati 10 e 11 della delibera dell'Assemblea legislativa del 4 marzo 2008 n. 156 e s.m.
+  breve: Libretto di impianto e rapporti di controllo di efficienza energetica (verificare il coordinamento con il R.R. 1/2017)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2014/1651&ENTE=1
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - libretto
+  - emilia_romagna
+  tecnodb:
+  - Impianti termici/gas/moduli/libretto/delib emr 1578 2014 libretti.pdf
+- chiave: dal-er-2017-111
+  tipo: piano_regionale
+  estremi: Delib. Assemblea legislativa Emilia-Romagna 1 marzo 2017, n. 111
+  titolo: Piano Energetico Regionale 2030 e Piano Triennale di Attuazione 2017-2019
+  breve: Piano energetico regionale (PER 2030), attuato con piani triennali
+  urn: null
+  celex: null
+  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-71-del-20-03-2017-parte-seconda.2017-03-17.2911140187/bollettino_view/++widget++form.widgets.pdf_firmato/@@download
+  fonte: burert
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione_energetica
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: dal-er-2008-156
+  tipo: delibera_assemblea_legislativa
+  estremi: Delib. Assemblea legislativa Emilia-Romagna 4 marzo 2008, n. 156
+  titolo: Atto di indirizzo e coordinamento sui requisiti di rendimento energetico e sulle procedure di certificazione energetica
+    degli edifici
+  breve: Atto di indirizzo 2008 su requisiti e certificazione energetica (superato)
+  urn: null
+  celex: null
+  url: null
+  fonte: regione_er
+  stato: abrogato
+  sostituito_da: dgr-er-2015-967 e dgr-er-2015-1275
+  etichette:
+  - ape
+  - requisiti_minimi
+  - emilia_romagna
+  tecnodb:
+  - Energia/certificazione/leggi/dgr 1366 11 modif alleg 156 08.pdf
+- chiave: dgr-er-2011-1366
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 26 settembre 2011, n. 1366
+  titolo: Proposta di modifica della parte seconda - allegati - della delibera dell'Assemblea legislativa n. 156/2008
+  breve: Modifica dell'atto di indirizzo 2008 (superato)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/1451&ENTE=1
+  fonte: regione_er
+  stato: abrogato
+  sostituito_da: dgr-er-2015-967
+  etichette:
+  - ape
+  - emilia_romagna
+  tecnodb:
+  - Energia/certificazione/leggi/dgr 1366 11 modif alleg 156 08.pdf
+  - Energia/certificazione/leggi/LineeGuida-FER-DGR1366_150521.pdf
+- chiave: dgr-er-2008-1050
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 7 luglio 2008, n. 1050
+  titolo: Sistema di accreditamento dei soggetti preposti alla certificazione energetica degli edifici
+  breve: Accreditamento dei certificatori energetici 2008 (verificare se superata dalla DGR 1275/2015)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=ENE/08/164201&ENTE=1
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - ape
+  - emilia_romagna
+  tecnodb:
+  - Energia/certificazione/leggi/delib EMR 07 07 08 n 1050 accreditam certificatori energ.PDF
+  - Energia/certificazione/leggi/delib emr 21 07 08 n 1050 sist accreditam certif en.pdf
+- chiave: dgr-er-2007-1730
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 16 novembre 2007, n. 1730
+  titolo: Approvazione atto di indirizzo e coordinamento sui requisiti di rendimento energetico e sulle procedure di certificazione
+    energetica degli edifici
+  breve: 'Atto di indirizzo 2007 su requisiti e certificazione energetica (verificare: materia oggi nelle DGR 967/2015 e 1275/2015)'
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=ENE/07/242540&ENTE=1
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - ape
+  - requisiti_minimi
+  - emilia_romagna
+  tecnodb:
+  - Energia/certificazione/leggi/delib emr 1730 07 atto indir e coord certif energ.pdf
+  - Energia/certificazione/200X/delib emr 1730 07 atto indir e coord certif energ.pdf
+  - Energia/legge 10/leggi/311 06/delib emr 1730 07 atto indir e coord certif energ.pdf
+- chiave: dgr-er-2012-362
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 26 marzo 2012, n. 362
+  titolo: Attuazione della D.A.L. 51 del 26 luglio 2011 - Approvazione dei criteri per l'elaborazione del computo emissivo
+    per gli impianti di produzione di energia a biomasse
+  breve: Computo emissivo degli impianti a biomasse
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/2281&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biomasse
+  - emissioni
+  - emilia_romagna
+  tecnodb:
+  - Energia/rinnovabili/leggi/dgr EMR 20 03 12 n 362 crit autor imp biomasse.pdf
+- chiave: lr-er-2003-19
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 29 settembre 2003, n. 19
+  titolo: Norme in materia di riduzione dell'inquinamento luminoso e di risparmio energetico
+  breve: Inquinamento luminoso e illuminazione esterna
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2003;19
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/inquinamento/luminoso/lr er 19 03.pdf
+  - Ambiente/inquinamento/luminoso/LR19_2003 inquinam luminoso e risp energ.doc
+documenti:
+- chiave: er-criter-normativa
+  tipo: prassi
+  estremi: 'Regione Emilia-Romagna – Catasto regionale impianti termici (CRITER): normativa regionale'
+  titolo: Normativa regionale sugli impianti termici e sul catasto CRITER
+  data: null
+  url: https://energia.regione.emilia-romagna.it/criter/normativa/normativa-regionale
+  stato: vigente
+  etichette:
+  - impianti_termici
+  - criter
+  - emilia_romagna
+fonti_aggiornamento:
+- raccoglitore: fesr_er_bandi
+  parole_chiave:
+  - energia
+  - efficientamento energetico
+  - riqualificazione energetica
+  - edifici pubblici
+  - comunità energetiche
+  - rinnovabili
+  - fotovoltaico
+  - decarbonizzazione
+  - Priorità 2
+  pagine:
+  - https://fesr.regione.emilia-romagna.it/opportunita/opportunita-di-finanziamento/bandi-21-27
+  - https://fesr.regione.emilia-romagna.it/programmi-e-strategie/2021-2027/calendario-inviti-a-presentare-proposte
+- raccoglitore: burert
+  parole_chiave:
+  - prestazione energetica
+  - requisiti minimi
+  - attestato di prestazione energetica
+  - impianti termici
+  - CRITER
+  - comunità energetiche
+  - aree idonee
+  - piano energetico regionale
+- raccoglitore: demetra
+  parole_chiave:
+  - energia
+  - impianti termici
+  - fonti rinnovabili
+  - comunità energetiche

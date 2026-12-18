@@ -1,0 +1,4 @@
+# Dipendenze dell'immagine mcp-specialistica (server MCP dell'assistente specialistico), con le
+# versioni testate. Il codice viene da mcp-specialistica/src e common (vedi mcp-specialistica/Dockerfile).
+-r ../common/requirements.txt
+uvicorn==0.58.0  # server ASGI dell'applicazione minima (src/servizio.py), nessun framework

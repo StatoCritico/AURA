@@ -72,6 +72,8 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("archivi.aggiornamenti", "Aggiornamenti", "archivi"),
     ("archivi.monitor_convenzioni", "Monitor convenzioni", "archivi"),
     ("archivi.server_mcp", "Server MCP", "archivi"),
+    ("archivi.argomenti", "Argomenti", "archivi"),
+    ("archivi.ricerca_web", "Ricerca web", "archivi"),
     ("archivi.webhook", "Webhook", "archivi"),
     ("archivi.percorsi", "Percorsi", "archivi"),
     ("trasparenza", "Trasparenza", None),

@@ -1,0 +1,52 @@
+# Argomenti dell'assistente specialistico di AURA.
+# Ogni argomento ha il proprio elenco in specialistica/<codice>.yaml (norme, documenti, fonti da sorvegliare).
+# Si distribuisce come i pacchetti di modelli; a ogni rilascio che cambia i contenuti si aumenta la versione.
+
+versione: "2026.12.3"
+argomenti:
+  - codice: ambiente
+    nome: Ambiente
+    ordine: 10
+    descrizione: >-
+      Acque e scarichi, rifiuti, emissioni in atmosfera, AUA, terre e rocce da scavo, bonifiche, rumore,
+      acquisti verdi e CAM. Con le sentenze della Corte di cassazione in materia ambientale.
+  - codice: edilizia
+    nome: Edilizia
+    ordine: 20
+    descrizione: >-
+      Titoli edilizi, norme tecniche per le costruzioni, barriere architettoniche, acustica, requisiti
+      delle strutture sanitarie, vincoli. Con le sentenze della Corte dei conti e i pareri del MIT.
+  - codice: lavori_pubblici
+    nome: Lavori pubblici
+    ordine: 30
+    descrizione: >-
+      Codice dei contratti pubblici e allegati, progettazione, affidamenti, esecuzione, contabilità dei
+      lavori, collaudo, trasparenza e anticorruzione. Con le sentenze della Corte dei conti e i pareri del MIT.
+  - codice: antincendio
+    nome: Prevenzione incendi
+    ordine: 40
+    descrizione: >-
+      Codice di prevenzione incendi (D.M. 3/8/2015) con tutte le regole tecniche verticali (V.1-V.15), regole
+      tecniche tradizionali ancora vigenti (strutture sanitarie, uffici, scuole, alberghi, centrali termiche...),
+      attività soggette e procedimenti (D.P.R. 151/2011, D.M. 7/8/2012), sicurezza antincendio nei luoghi di
+      lavoro (DD.MM. 1-2-3 settembre 2021), controlli e manutenzione, reazione e resistenza al fuoco, protezione
+      attiva. Con i testi coordinati, le circolari e i chiarimenti dei Vigili del fuoco.
+  - codice: energia
+    nome: Energia
+    ordine: 50
+    descrizione: >-
+      Prestazione energetica degli edifici, efficienza, fonti rinnovabili, comunità energetiche, incentivi
+      (Conto Termico, certificati bianchi), diagnosi ed esercizio degli impianti termici. Con le regole
+      tecniche del GSE.
+  - codice: sicurezza
+    nome: Sicurezza
+    ordine: 60
+    descrizione: >-
+      Sicurezza sul lavoro e nei cantieri, macchine, attrezzature a pressione, verifiche periodiche, amianto,
+      antisismica.
+  - codice: impianti
+    nome: Impianti
+    ordine: 70
+    descrizione: >-
+      Impianti elettrici, termici e meccanici, idrici e sanitari, gas, ascensori: progettazione, installazione,
+      dichiarazioni di conformità, verifiche e manutenzione.

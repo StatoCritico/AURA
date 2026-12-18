@@ -37,6 +37,9 @@ const _tipi = {
   'checklist': 'Checklist',
   'metodologia': 'Anticorruzione',
   'processo': 'Processo',
+  'argomento': 'Argomento',
+  'elenco_regionale': 'Elenco regionale',
+  'regioni': 'Regioni',
 };
 
 class _PacchettiPageState extends State<PacchettiPage> {

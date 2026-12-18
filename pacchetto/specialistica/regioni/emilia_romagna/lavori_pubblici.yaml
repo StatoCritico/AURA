@@ -1,0 +1,130 @@
+# Elenco normativo regionale – Emilia-Romagna, argomento «lavori_pubblici» (AURA, assistente specialistico)
+# Generato dall'agente link_er l'11/12/2026. Leggi e regolamenti: estremi e vigenza da Demetra
+# (demetra.regione.emilia-romagna.it); delibere di Giunta: estremi e oggetto dalla banca dati regionale degli atti
+# amministrativi (servizissiir.regione.emilia-romagna.it, testo dell'atto) o dal BURERT; delibere dell'Assemblea e
+# piani: BURERT e pagine ufficiali della Regione. Ogni indirizzo è stato verificato.
+# Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
+regione: emilia_romagna
+argomento: lavori_pubblici
+versione: "2026.12.2"
+norme:
+- chiave: lr-er-2016-18
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 28 ottobre 2016, n. 18
+  titolo: Testo unico per la promozione della legalità e per la valorizzazione della cittadinanza e dell'economia responsabili
+  breve: Legalità negli appalti, elenco regionale dei prezzi (art. 33), osservatorio dei contratti pubblici
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2016;18
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legalita
+  - prezzari
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2010-11
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 26 novembre 2010, n. 11
+  titolo: Disposizioni per la promozione della legalità e della semplificazione nel settore edile e delle costruzioni a committenza
+    pubblica e privata
+  breve: Vecchia legge regionale sulla legalità nell'edilizia (abrogata)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2010;11
+  fonte: demetra
+  stato: abrogato
+  sostituito_da: lr-er-2016-18 (abrogata dall'art. 49 della L.R. 28 ottobre 2016, n. 18)
+  etichette:
+  - legalita
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2002-37
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 19 dicembre 2002, n. 37
+  titolo: Disposizioni regionali in materia di espropri
+  breve: Espropri – disciplina regionale
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2002;37
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - espropri
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2007-28
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 21 dicembre 2007, n. 28
+  titolo: Disposizioni per l'acquisizione di beni e servizi
+  breve: Acquisizione di beni e servizi della Regione e delle aziende sanitarie
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2007;28
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - forniture_servizi
+  - emilia_romagna
+  tecnodb: []
+- chiave: prezzario-er-opere-pubbliche
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 22 dicembre 2025, n. 2231
+  titolo: Approvazione dell'elenco regionale dei prezzi delle opere pubbliche della Regione Emilia-Romagna, annualità 2026
+  breve: 'Prezzario regionale 2026 (art. 41, c. 13, D.Lgs. 36/2023): valido fino al 31/12/2026, utilizzabile in via transitoria
+    fino al 30/06/2027; aggiornato ogni anno con delibera di Giunta'
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2025/2302&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzari
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+documenti:
+- chiave: er-elenco-regionale-prezzi
+  tipo: prassi
+  estremi: 'Regione Emilia-Romagna – Osservatorio regionale dei contratti pubblici: elenco regionale dei prezzi delle opere
+    pubbliche'
+  titolo: 'Elenco regionale prezzi: prezzario dell''anno (pdf, xls, xml), correzioni e aggiornamenti'
+  data: null
+  url: https://territorio.regione.emilia-romagna.it/osservatorio/elenco_regionale_prezzi
+  stato: vigente
+  etichette:
+  - prezzari
+  - emilia_romagna
+- chiave: er-sitar
+  tipo: prassi
+  estremi: Regione Emilia-Romagna – SITAR, Sistema informativo telematico appalti regionale (Osservatorio regionale dei contratti
+    pubblici)
+  titolo: 'SITAR: comunicazioni all''Osservatorio regionale dei contratti pubblici'
+  data: null
+  url: https://territorio.regione.emilia-romagna.it/sitar
+  stato: vigente
+  etichette:
+  - osservatorio
+  - sitar
+  - emilia_romagna
+fonti_aggiornamento:
+- raccoglitore: burert
+  parole_chiave:
+  - elenco regionale dei prezzi
+  - prezzario
+  - opere pubbliche
+  - contratti pubblici
+  - osservatorio
+  - legalità
+  - espropri
+- raccoglitore: demetra
+  parole_chiave:
+  - contratti pubblici
+  - legalità
+  - espropri
+  - opere pubbliche

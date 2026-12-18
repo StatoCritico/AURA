@@ -1,0 +1,1022 @@
+# Elenco normativo di base per l'argomento «sicurezza» (Assistente specialistico AURA).
+# Formato: progettazione/aura_specialistica.md e contratto comune degli elenchi.
+# Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quella vigente;
+# 'da_verificare' = estremi o vigenza da confermare da parte dell'amministratore.
+argomento: sicurezza
+versione: "2026.12.2"
+norme:
+- chiave: dlgs-2008-81
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 9 aprile 2008, n. 81
+  titolo: Attuazione dell'articolo 1 della legge 3 agosto 2007, n. 123, in materia di tutela della salute e della
+    sicurezza nei luoghi di lavoro
+  breve: Testo unico salute e sicurezza sul lavoro (con allegati; Titolo IV cantieri)
+  urn: "urn:nir:stato:decreto.legislativo:2008-04-09;81"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - testo_unico
+  - fondamentale
+  - cantieri
+  - valutazione_rischi
+  tecnodb:
+  - Sicurezza/lavoro 626/leggi/DLGS 01 04 08 n 81 testounico SICUR.pdf
+  - Sicurezza/lavoro 626/leggi/DLGS 08 n 81 agg 10 09 n 106 TUS commentato.pdf
+  - Sicurezza/lavoro 626/leggi/DLGS 81 08 con allegati infotel.doc
+  - Sicurezza/lavoro 626/leggi/DLGS 81 08 coord con 106 09 TUS allegati.pdf
+  - Sicurezza/lavoro 626/leggi/DLGS 81 08 coord con 106 09 TUS.pdf
+- chiave: dlgs-2009-106
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 3 agosto 2009, n. 106
+  titolo: Disposizioni integrative e correttive del decreto legislativo 9 aprile 2008, n. 81, in materia di tutela
+    della salute e della sicurezza nei luoghi di lavoro
+  breve: Correttivo al Testo unico sicurezza
+  urn: "urn:nir:stato:decreto.legislativo:2009-08-03;106"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - testo_unico
+  tecnodb:
+  - Sicurezza/lavoro 626/leggi/DLGS 08 n 81 agg 10 09 n 106 TUS commentato.pdf
+  - Sicurezza/lavoro 626/leggi/dlgs106-09.pdf
+- chiave: l-2007-123
+  tipo: legge
+  estremi: L. 3 agosto 2007, n. 123
+  titolo: Misure in tema di tutela della salute e della sicurezza sul lavoro e delega al Governo per il riassetto
+    e la riforma della normativa in materia
+  breve: Legge delega del Testo unico (in parte abrogata)
+  urn: "urn:nir:stato:legge:2007-08-03;123"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - testo_unico
+  tecnodb:
+  - Edilizia/lavori pubblici/leggi/L 06 08 07 n 123 sicur appalti.pdf
+  - Sicurezza/cantieri 494/leggi/L 06 08 07 n 123 sicur appalti.pdf
+  - Sicurezza/lavoro 626/leggi/L 06 08 07 n 123 sicur appalti.pdf
+- chiave: dlgs-2014-19
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 19 febbraio 2014, n. 19
+  titolo: Attuazione della direttiva 2010/32/UE che attua l'accordo quadro, concluso da HOSPEEM e FSESP, in materia
+    di prevenzione delle ferite da taglio o da punta nel settore ospedaliero e sanitario
+  breve: Prevenzione delle ferite da taglio e da punta in sanità (Titolo X-bis)
+  urn: "urn:nir:stato:decreto.legislativo:2014-02-19;19"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanita
+  - rischio_biologico
+  tecnodb:
+  - Sicurezza/lavoro 626/leggi/DLGS 19 02 14 n 19 rischi taglio puntura.doc
+- chiave: dlgs-2020-101
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 31 luglio 2020, n. 101
+  titolo: Attuazione della direttiva 2013/59/Euratom, che stabilisce norme fondamentali di sicurezza relative alla
+    protezione contro i pericoli derivanti dall'esposizione alle radiazioni ionizzanti, e che abroga le direttive
+    89/618/Euratom, 90/641/Euratom, 96/29/Euratom, 97/43/Euratom e 2003/122/Euratom e riordino della normativa di
+    settore in attuazione dell'articolo 20, comma 1, lettera a), della legge 4 ottobre 2019, n. 117
+  breve: Radioprotezione (radiazioni ionizzanti, radon)
+  urn: "urn:nir:stato:decreto.legislativo:2020-07-31;101"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radioprotezione
+  - sanita
+  tecnodb: []
+- chiave: dpr-2011-177
+  tipo: dpr
+  estremi: D.P.R. 14 settembre 2011, n. 177
+  titolo: Regolamento recante norme per la qualificazione delle imprese e dei lavoratori autonomi operanti in ambienti
+    sospetti di inquinamento o confinanti, a norma dell'articolo 6, comma 8, lettera g), del decreto legislativo
+    9 aprile 2008, n. 81
+  breve: Lavori in ambienti confinati o sospetti di inquinamento
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2011-09-14;177"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ambienti_confinati
+  - appalti_interni
+  tecnodb: []
+- chiave: dm-2003-07-15-388
+  tipo: dm
+  estremi: D.M. Salute 15 luglio 2003, n. 388
+  titolo: Regolamento recante disposizioni sul pronto soccorso aziendale, in attuazione dell'articolo 15, comma
+    3, del decreto legislativo 19 settembre 1994, n. 626, e successive modificazioni
+  breve: Primo soccorso aziendale
+  urn: "urn:nir:stato:decreto:2003-07-15;388"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - primo_soccorso
+  tecnodb: []
+- chiave: di-2011-04-11
+  tipo: di
+  estremi: D.I. Lavoro-Salute-Sviluppo economico 11 aprile 2011
+  titolo: Disciplina delle modalità di effettuazione delle verifiche periodiche di cui all'All. VII del decreto
+    legislativo 9 aprile 2008, n. 81, nonché i criteri per l'abilitazione dei soggetti di cui all'articolo 71, comma
+    13, del medesimo decreto legislativo
+  breve: Verifiche periodiche delle attrezzature di lavoro (apparecchi di sollevamento, recipienti a pressione)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2011/04/29/11A05462/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - attrezzature
+  - verifiche_periodiche
+  - fondamentale
+  tecnodb:
+  - Sicurezza/lavoro 626/leggi/DM 11 04 11 n 54 verifiche periodiche art 71 DLgs 81.pdf
+- chiave: dpr-2001-462
+  tipo: dpr
+  estremi: D.P.R. 22 ottobre 2001, n. 462
+  titolo: Regolamento di semplificazione del procedimento per la denuncia di installazioni e dispositivi di protezione
+    contro le scariche atmosferiche, di dispositivi di messa a terra di impianti elettrici e di impianti elettrici
+    pericolosi
+  breve: Verifiche degli impianti di terra e di protezione dalle scariche atmosferiche
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2001-10-22;462"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_elettrici
+  - verifiche_periodiche
+  tecnodb:
+  - Sicurezza/manutenzione/imp elettrici/speciale dpr 462 2001 verif periodiche.doc
+  - Sicurezza/manutenzione/leggi/DPR 462 2001 verif per imp ele.pdf
+- chiave: di-2019-01-22
+  tipo: di
+  estremi: D.I. Lavoro-Salute 22 gennaio 2019
+  titolo: Individuazione delle procedure di revisione, integrazione e apposizione della segnaletica stradale destinate
+    alle attività lavorative che si svolgono in presenza di traffico veicolare
+  breve: Segnaletica e sicurezza dei cantieri stradali
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/02/13/19A00867/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cantieri
+  tecnodb: []
+- chiave: dm-2001-05-02-dpi
+  tipo: dm
+  estremi: D.M. Lavoro 2 maggio 2001
+  titolo: Criteri per l'individuazione e l'uso dei dispositivi di protezione individuale (DPI)
+  breve: Criteri d'uso dei DPI
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2001/09/08/001A8827/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - dpi
+  tecnodb:
+  - Sicurezza/lavoro 626/rischio/DPI/dm lav 2 5 01 - DPI.doc
+- chiave: dm-2000-10-02-vdt
+  tipo: dm
+  estremi: D.M. Lavoro 2 ottobre 2000
+  titolo: Linee guida d'uso dei videoterminali
+  breve: Linee guida sui videoterminali
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2000/10/18/00A13190/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - videoterminali
+  tecnodb:
+  - Sicurezza/lavoro 626/leggi/DM lav 2ott2000 videoterm.pdf
+- chiave: reg-ue-2016-425
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) 2016/425
+  titolo: Regolamento sui dispositivi di protezione individuale e che abroga la direttiva 89/686/CEE del Consiglio
+  breve: Dispositivi di protezione individuale (marcatura CE)
+  urn: null
+  celex: 32016R0425
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - dpi
+  tecnodb: []
+- chiave: accordo-2025-04-17-59
+  tipo: linee_guida
+  estremi: Accordo Stato-Regioni 17 aprile 2025 (Rep. atti n. 59/CSR)
+  titolo: Accordo, ai sensi dell'articolo 37, comma 2, del decreto legislativo 9 aprile 2008, n. 81, in materia
+    di formazione per la salute e sicurezza sul lavoro
+  breve: Formazione unificata di lavoratori, preposti, dirigenti, datori di lavoro, RSPP/ASPP e attrezzature
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/05/24/25A03080/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - formazione
+  - fondamentale
+  tecnodb: []
+- chiave: accordo-2011-12-21-221
+  tipo: linee_guida
+  estremi: Accordo Stato-Regioni 21 dicembre 2011 (Rep. atti n. 221/CSR)
+  titolo: Accordo per la formazione dei lavoratori, ai sensi dell'articolo 37, comma 2, del decreto legislativo
+    9 aprile 2008, n. 81
+  breve: Formazione di lavoratori, preposti e dirigenti (sostituito)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: accordo-2025-04-17-59
+  etichette:
+  - formazione
+  tecnodb: []
+- chiave: accordo-2011-12-21-223
+  tipo: linee_guida
+  estremi: Accordo Stato-Regioni 21 dicembre 2011 (Rep. atti n. 223/CSR)
+  titolo: Accordo per i corsi di formazione per lo svolgimento diretto da parte del datore di lavoro dei compiti
+    di prevenzione e protezione dai rischi, ai sensi dell'articolo 34, commi 2 e 3, del decreto legislativo 9 aprile
+    2008, n. 81
+  breve: Formazione del datore di lavoro RSPP (sostituito)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: accordo-2025-04-17-59
+  etichette:
+  - formazione
+  tecnodb: []
+- chiave: accordo-2012-02-22-53
+  tipo: linee_guida
+  estremi: Accordo Stato-Regioni 22 febbraio 2012 (Rep. atti n. 53/CSR)
+  titolo: Accordo concernente l'individuazione delle attrezzature di lavoro per le quali è richiesta una specifica
+    abilitazione degli operatori, ai sensi dell'articolo 73, comma 5, del decreto legislativo 9 aprile 2008, n.
+    81
+  breve: Abilitazione degli operatori di attrezzature (sostituito)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: accordo-2025-04-17-59
+  etichette:
+  - formazione
+  - attrezzature
+  tecnodb: []
+- chiave: accordo-2016-07-07-128
+  tipo: linee_guida
+  estremi: Accordo Stato-Regioni 7 luglio 2016 (Rep. atti n. 128/CSR)
+  titolo: Accordo finalizzato alla individuazione della durata e dei contenuti minimi dei percorsi formativi per
+    i responsabili e gli addetti dei servizi di prevenzione e protezione, ai sensi dell'articolo 32 del decreto
+    legislativo 9 aprile 2008, n. 81
+  breve: Formazione di RSPP e ASPP (sostituito)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: accordo-2025-04-17-59
+  etichette:
+  - formazione
+  tecnodb: []
+- chiave: intesa-2006-01-26-rspp
+  tipo: linee_guida
+  estremi: Accordo Stato-Regioni 26 gennaio 2006
+  titolo: Accordo attuativo dell'articolo 2, commi 2, 3, 4 e 5, del decreto legislativo 23 giugno 2003, n. 195,
+    che integra il decreto legislativo 19 settembre 1994, n. 626, in materia di prevenzione e protezione dei lavoratori
+    sui luoghi di lavoro
+  breve: Vecchia formazione RSPP/ASPP (sostituita)
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: abrogato
+  sostituito_da: accordo-2025-04-17-59
+  etichette:
+  - formazione
+  tecnodb:
+  - Sicurezza/lavoro 626/leggi/Decreto-RSPP-Intesa-Conferenza-26-1-2006-Corsi-Formazione.pdf
+- chiave: dlgs-1994-626
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 19 settembre 1994, n. 626
+  titolo: Attuazione delle direttive CEE riguardanti il miglioramento della sicurezza e della salute dei lavoratori
+    sul luogo di lavoro
+  breve: Vecchia legge quadro sulla sicurezza del lavoro (abrogata)
+  urn: "urn:nir:stato:decreto.legislativo:1994-09-19;626"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - testo_unico
+  tecnodb:
+  - Sicurezza/lavoro 626/leggi/D.Lgs. 19 settembre 1994, n. 626.doc
+  - Sicurezza/lavoro 626/leggi/decreto 626 aggiornato 05-05.doc
+  - Sicurezza/lavoro 626/leggi/DLGS 626 testo coord agg 060614.doc
+  - Sicurezza/lavoro 626/leggi/DLgs 626-1994 sicur.pdf
+- chiave: dlgs-1996-494
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 14 agosto 1996, n. 494
+  titolo: Attuazione della direttiva 92/57/CEE concernente le prescrizioni minime di sicurezza e di salute da attuare
+    nei cantieri temporanei o mobili
+  breve: Vecchia disciplina dei cantieri (abrogata, ora Titolo IV)
+  urn: "urn:nir:stato:decreto.legislativo:1996-08-14;494"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - cantieri
+  tecnodb:
+  - Antincendio/attività/cantieri/leggi/DLgs 494-96 cantieri.pdf
+  - Edilizia/strutture/leggi/dl494.pdf
+  - Sicurezza/cantieri 494/leggi/D.Lgs. 14 agosto 1996, n 494.doc
+- chiave: dlgs-1999-528
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 19 novembre 1999, n. 528
+  titolo: Modifiche ed integrazioni al decreto legislativo 14 agosto 1996, n. 494, recante attuazione della direttiva
+    92/57/CEE in materia di prescrizioni minime di sicurezza e di salute da osservare nei cantieri temporanei o
+    mobili
+  breve: Modifiche al D.Lgs. 494/1996 (abrogato)
+  urn: "urn:nir:stato:decreto.legislativo:1999-11-19;528"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - cantieri
+  tecnodb:
+  - Edilizia/strutture/leggi/dlgs191199n528.pdf
+- chiave: dpr-2003-222
+  tipo: dpr
+  estremi: D.P.R. 3 luglio 2003, n. 222
+  titolo: Regolamento sui contenuti minimi dei piani di sicurezza nei cantieri temporanei o mobili, in attuazione
+    dell'articolo 31, comma 1, della legge 11 febbraio 1994, n. 109
+  breve: Contenuti minimi dei piani di sicurezza (ora allegato XV)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2003-07-03;222"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - cantieri
+  - psc
+  tecnodb:
+  - Sicurezza/cantieri 494/leggi/Regolamento sui piani di sicurezza - dpr 222 del 3 luglio 2003 - aedilweb.mht
+  - Sicurezza/cantieri 494/PSC/Linee guida DPR 222 2003 minimo piano sic.pdf
+- chiave: dpr-1955-547
+  tipo: dpr
+  estremi: D.P.R. 27 aprile 1955, n. 547
+  titolo: Norme per la prevenzione degli infortuni sul lavoro
+  breve: Prevenzione infortuni (abrogato)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1955-04-27;547"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - testo_unico
+  tecnodb:
+  - Sicurezza/lavoro 626/leggi/DPR 27 04 55 n 547 infortuni lavoro agg.pdf
+- chiave: dpr-1956-164
+  tipo: dpr
+  estremi: D.P.R. 7 gennaio 1956, n. 164
+  titolo: Norme per la prevenzione degli infortuni sul lavoro nelle costruzioni
+  breve: Prevenzione infortuni nelle costruzioni (abrogato)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1956-01-07;164"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - cantieri
+  tecnodb: []
+- chiave: dpr-1956-303
+  tipo: dpr
+  estremi: D.P.R. 19 marzo 1956, n. 303
+  titolo: Norme generali per l'igiene del lavoro
+  breve: Igiene del lavoro (abrogato, salvo art. 64)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1956-03-19;303"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - igiene_lavoro
+  tecnodb:
+  - Edilizia/urbanistica/igiene/leggi/DPR 303 1956 igiene del lavoro.doc
+- chiave: dlgs-1991-277
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 15 agosto 1991, n. 277
+  titolo: Attuazione delle direttive n. 80/1107/CEE, n. 82/605/CEE, n. 83/477/CEE, n. 86/188/CEE e n. 88/642/CEE,
+    in materia di protezione dei lavoratori contro i rischi derivanti da esposizione ad agenti chimici, fisici e
+    biologici durante il lavoro, a norma dell'art. 7 della legge 30 luglio 1990, n. 212
+  breve: Agenti chimici, fisici e biologici (abrogato)
+  urn: "urn:nir:stato:decreto.legislativo:1991-08-15;277"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - agenti_fisici
+  - agenti_chimici
+  tecnodb:
+  - Sicurezza/lavoro 626/leggi/DLgs 277-91 ag biol.pdf
+  - Sicurezza/lavoro 626/rumore/leggi/DL 277 150891 rischi lavoratori.doc
+- chiave: dlgs-2002-25
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 2 febbraio 2002, n. 25
+  titolo: Attuazione della direttiva 98/24/CE sulla protezione della salute e della sicurezza dei lavoratori contro
+    i rischi derivanti da agenti chimici durante il lavoro
+  breve: Agenti chimici (abrogato, ora Titolo IX)
+  urn: "urn:nir:stato:decreto.legislativo:2002-02-02;25"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - agenti_chimici
+  tecnodb:
+  - Edilizia/piscine/leggi/DL 25 02 - agenti chimici.doc
+  - Sicurezza/lavoro 626/leggi/DLgs 25-2002 ag chim.pdf
+- chiave: dlgs-2003-235
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 8 luglio 2003, n. 235
+  titolo: Attuazione della direttiva 2001/45/CE relativa ai requisiti minimi di sicurezza e di salute per l'uso
+    delle attrezzature di lavoro da parte dei lavoratori
+  breve: Lavori in quota (abrogato, ora Titolo IV capo II)
+  urn: "urn:nir:stato:decreto.legislativo:2003-07-08;235"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - lavori_in_quota
+  tecnodb:
+  - Sicurezza/cantieri 494/lavori in quota/D.Lgs 235 03 lavori in quota edilio.pdf
+  - Sicurezza/lavoro 626/leggi/DLgs 235-03 lav in quota.pdf
+- chiave: dlgs-2005-187
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 19 agosto 2005, n. 187
+  titolo: Attuazione della direttiva 2002/44/CE sulle prescrizioni minime di sicurezza e di salute relative all'esposizione
+    dei lavoratori ai rischi derivanti da vibrazioni meccaniche
+  breve: Vibrazioni meccaniche (abrogato, ora Titolo VIII)
+  urn: "urn:nir:stato:decreto.legislativo:2005-08-19;187"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - agenti_fisici
+  - vibrazioni
+  tecnodb:
+  - Sicurezza/lavoro 626/leggi/DLgs 187-2005 vibr mecc.pdf
+- chiave: dlgs-2006-195
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 10 aprile 2006, n. 195
+  titolo: Attuazione della direttiva 2003/10/CE relativa all'esposizione dei lavoratori ai rischi derivanti dagli
+    agenti fisici (rumore)
+  breve: Rumore negli ambienti di lavoro (abrogato, ora Titolo VIII)
+  urn: "urn:nir:stato:decreto.legislativo:2006-04-10;195"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - agenti_fisici
+  - rumore
+  tecnodb:
+  - Sicurezza/lavoro 626/rumore/leggi/D.Lgs 10 04 06 n 195 rumore.pdf
+- chiave: dlgs-2006-257
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 25 luglio 2006, n. 257
+  titolo: Attuazione della direttiva 2003/18/CE relativa alla protezione dei lavoratori dai rischi derivanti dall'esposizione
+    all'amianto durante il lavoro
+  breve: Amianto nei luoghi di lavoro (abrogato, ora Titolo IX capo III)
+  urn: "urn:nir:stato:decreto.legislativo:2006-07-25;257"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - amianto
+  tecnodb:
+  - Sicurezza/amianto/leggi/DLGS 25 07 06 n 257 attuaz ce amianto.pdf
+- chiave: dlgs-1996-493
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 14 agosto 1996, n. 493
+  titolo: Attuazione della direttiva 92/58/CEE concernente le prescrizioni minime per la segnaletica di sicurezza
+    e/o di salute sul luogo di lavoro
+  breve: Segnaletica di sicurezza (abrogato, ora Titolo V)
+  urn: "urn:nir:stato:decreto.legislativo:1996-08-14;493"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2008-81
+  etichette:
+  - segnaletica
+  tecnodb:
+  - Antincendio/gestione/segnaletica/dlgs 493 96 segnaletica completo.doc
+  - Antincendio/gestione/segnaletica/DLgs 493-96 segnal sic.pdf
+  - Sicurezza/cantieri 494/leggi/dlgs 493 14 08 96 segnaletica con allegati.doc
+- chiave: dm-2008-01-22-37
+  tipo: dm
+  estremi: D.M. Sviluppo economico 22 gennaio 2008, n. 37
+  titolo: Regolamento concernente l'attuazione dell'articolo 11-quaterdecies, comma 13, lettera a) della legge n.
+    248 del 2 dicembre 2005, recante riordino delle disposizioni in materia di attività di installazione degli impianti
+    all'interno degli edifici
+  breve: Installazione degli impianti negli edifici e dichiarazione di conformità
+  urn: "urn:nir:stato:decreto:2008-01-22;37"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti
+  - fondamentale
+  tecnodb:
+  - Sicurezza/conformità 46 90/leggi/DM 22 01 08 n 37 nuova 46 90 allegati.pdf
+  - Sicurezza/conformità 46 90/leggi/DM 22 01 08 n 37 nuova 46 90.pdf
+  - Sicurezza/conformità 46 90/leggi/dm 37 08 capo V allegato.pdf
+  - Sicurezza/conformità 46 90/leggi/dm_37-08_pareri_del_ministero.pdf
+  - Sicurezza/conformità 46 90/leggi/parere MSE aprile 08 dm 37 08.pdf
+- chiave: l-1990-46
+  tipo: legge
+  estremi: L. 5 marzo 1990, n. 46
+  titolo: Norme per la sicurezza degli impianti
+  breve: Vecchia legge sulla sicurezza degli impianti (abrogata salvo artt. 8, 14 e 16)
+  urn: "urn:nir:stato:legge:1990-03-05;46"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dm-2008-01-22-37
+  etichette:
+  - impianti
+  tecnodb:
+  - Sicurezza/conformità 46 90/guida LEGGE 5.3.1990 n 46 e regolam di attuaz.pdf
+  - Sicurezza/conformità 46 90/leggi/L. 5 marzo 1990, n 46.doc
+  - Sicurezza/conformità 46 90/leggi/Legge del 5 marzo 1990 n. 46.pdf
+  - Sicurezza/conformità 46 90/leggi/TESTO COORDINATO DELLA LEGGE 46 90 con  decreti applicativi.pdf
+- chiave: dpr-1991-447
+  tipo: dpr
+  estremi: D.P.R. 6 dicembre 1991, n. 447
+  titolo: Regolamento di attuazione della legge 5 marzo 1990, n. 46, in materia di sicurezza degli impianti
+  breve: Regolamento della L. 46/1990 (abrogato)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1991-12-06;447"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dm-2008-01-22-37
+  etichette:
+  - impianti
+  tecnodb:
+  - Sicurezza/conformità 46 90/leggi/D.P.R. 6 dicembre 1991 n. 447.pdf
+  - Sicurezza/conformità 46 90/leggi/DPR 447 1991 regolam attuaz 46-90.doc
+  - Sicurezza/conformità 46 90/leggi/dpr6-12-91-n447.pdf
+- chiave: dlgs-2010-17
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 27 gennaio 2010, n. 17
+  titolo: Attuazione della direttiva 2006/42/CE, relativa alle macchine e che modifica la direttiva 95/16/CE relativa
+    agli ascensori
+  breve: Direttiva macchine (recepimento; fino all'applicazione del Reg. UE 2023/1230)
+  urn: "urn:nir:stato:decreto.legislativo:2010-01-27;17"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - macchine
+  tecnodb: []
+- chiave: dir-2006-42
+  tipo: direttiva_ue
+  estremi: Direttiva 2006/42/CE
+  titolo: Direttiva relativa alle macchine e che modifica la direttiva 95/16/CE (rifusione)
+  breve: Direttiva macchine (abrogata dal Reg. UE 2023/1230 dal 20/1/2027)
+  urn: null
+  celex: 32006L0042
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - macchine
+  tecnodb:
+  - Sicurezza/macchine/leggi/direttiva macchine.PDF
+- chiave: reg-ue-2023-1230
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) 2023/1230
+  titolo: Regolamento relativo alle macchine e che abroga la direttiva 2006/42/CE del Parlamento europeo e del Consiglio
+    e la direttiva 73/361/CEE del Consiglio
+  breve: Nuovo regolamento macchine (applicabile dal 20 gennaio 2027)
+  urn: null
+  celex: 32023R1230
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - macchine
+  tecnodb: []
+- chiave: dpr-1996-459
+  tipo: dpr
+  estremi: D.P.R. 24 luglio 1996, n. 459
+  titolo: Regolamento per l'attuazione delle direttive 89/392/CEE, 91/368/CEE, 93/44/CEE e 93/68/CEE concernenti
+    il riavvicinamento delle legislazioni degli Stati membri relative alle macchine
+  breve: Vecchio recepimento della direttiva macchine (abrogato)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1996-07-24;459"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2010-17
+  etichette:
+  - macchine
+  tecnodb:
+  - Sicurezza/lavoro 626/leggi/DPR 459-96 macchine.pdf
+  - Sicurezza/macchine/leggi/DPR 24 07 96 n 459 macchine CE.doc
+  - Sicurezza/macchine/leggi/dpr 459 96 dir macch.pdf
+- chiave: uni-en-iso-12100
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 12100
+  titolo: Sicurezza del macchinario - Principi generali di progettazione - Valutazione del rischio e riduzione del
+    rischio
+  breve: Valutazione del rischio delle macchine
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - macchine
+  tecnodb: []
+- chiave: uni-en-1050
+  tipo: norma_tecnica
+  estremi: UNI EN 1050
+  titolo: Sicurezza del macchinario - Principi per la valutazione del rischio
+  breve: Valutazione del rischio delle macchine (ritirata)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: abrogato
+  sostituito_da: uni-en-iso-12100
+  etichette:
+  - macchine
+  tecnodb:
+  - Sicurezza/macchine/UNI/UNI EN 1050 1998 vdr sic macchine.pdf
+- chiave: dlgs-2000-93
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 25 febbraio 2000, n. 93
+  titolo: Attuazione della direttiva 97/23/CE in materia di attrezzature a pressione
+  breve: Attrezzature a pressione (PED) – testo vigente modificato dal D.Lgs. 26/2016
+  urn: "urn:nir:stato:decreto.legislativo:2000-02-25;93"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - attrezzature_pressione
+  - ped
+  tecnodb:
+  - Antincendio/protez attiva/ped/leggi/Dlgs 25 2 2000 93 PED.pdf
+  - Sicurezza/PED/leggi/Decreto 93 2000 Coordinato 2016 nuova Direttiva PED 2014 68 UE Giugno 2016.pdf
+  - Sicurezza/PED/leggi/dlgs 25 02 00 n 93 attuaz PED.doc
+  - Sicurezza/PED/leggi/dlgs 25 02 00 n 93 recepim ped.pdf
+- chiave: dlgs-2016-26
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 15 febbraio 2016, n. 26
+  titolo: Attuazione della direttiva 2014/68/UE del Parlamento europeo e del Consiglio, del 15 maggio 2014, concernente
+    l'armonizzazione delle legislazioni degli Stati membri relative alla messa a disposizione sul mercato di attrezzature
+    a pressione (rifusione)
+  breve: Recepimento della nuova direttiva PED
+  urn: "urn:nir:stato:decreto.legislativo:2016-02-15;26"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - attrezzature_pressione
+  - ped
+  tecnodb:
+  - Sicurezza/PED/leggi/DLGS 15 02 16 n 26 attrezzature in pressione.pdf
+- chiave: dir-2014-68
+  tipo: direttiva_ue
+  estremi: Direttiva 2014/68/UE
+  titolo: Direttiva concernente l'armonizzazione delle legislazioni degli Stati membri relative alla messa a disposizione
+    sul mercato di attrezzature a pressione (rifusione)
+  breve: Direttiva PED
+  urn: null
+  celex: 32014L0068
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - attrezzature_pressione
+  - ped
+  tecnodb: []
+- chiave: dir-1997-23
+  tipo: direttiva_ue
+  estremi: Direttiva 97/23/CE
+  titolo: Direttiva per il ravvicinamento delle legislazioni degli Stati membri in materia di attrezzature a pressione
+  breve: Vecchia direttiva PED (abrogata)
+  urn: null
+  celex: 31997L0023
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: dir-2014-68
+  etichette:
+  - attrezzature_pressione
+  - ped
+  tecnodb:
+  - Antincendio/protez attiva/ped/leggi/Direttiva 97 23 CE ped appl antinc.pdf
+- chiave: dm-2004-12-01-329
+  tipo: dm
+  estremi: D.M. Attività produttive 1 dicembre 2004, n. 329
+  titolo: Regolamento recante norme per la messa in servizio ed utilizzazione delle attrezzature a pressione e degli
+    insiemi di cui all'articolo 19 del decreto legislativo 25 febbraio 2000, n. 93
+  breve: Messa in servizio e verifiche delle attrezzature a pressione
+  urn: "urn:nir:stato:decreto:2004-12-01;329"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - attrezzature_pressione
+  - verifiche_periodiche
+  tecnodb:
+  - Antincendio/protez attiva/ped/leggi/dm 01 12 04 n 329 messa in servizio PED.doc
+  - Antincendio/protez attiva/ped/leggi/dm 329 2004 all A.pdf
+  - Antincendio/protez attiva/ped/leggi/dm 329 2004 all B1.pdf
+  - Antincendio/protez attiva/ped/leggi/dm 329 2004 all B2.pdf
+  - Sicurezza/PED/guida uso dm 329 04.pdf
+- chiave: dlgs-1991-311
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 27 settembre 1991, n. 311
+  titolo: Attuazione delle direttive n. 87/404/CEE e n. 90/488/CEE in materia di recipienti semplici a pressione,
+    a norma dell'art. 56 della legge 29 dicembre 1990, n. 428
+  breve: Recipienti semplici a pressione
+  urn: "urn:nir:stato:decreto.legislativo:1991-09-27;311"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - attrezzature_pressione
+  tecnodb:
+  - Antincendio/protez attiva/ped/leggi/dlgs 311 91 recip semplici ped.doc
+  - Sicurezza/PED/leggi/dlgs 27 09 91 n 311 recip sempl in press.doc
+- chiave: l-1992-257
+  tipo: legge
+  estremi: L. 27 marzo 1992, n. 257
+  titolo: Norme relative alla cessazione dell'impiego dell'amianto
+  breve: Cessazione dell'impiego dell'amianto
+  urn: "urn:nir:stato:legge:1992-03-27;257"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - fondamentale
+  tecnodb:
+  - Sicurezza/amianto/leggi/L 27 03 92 n 257 cessaz amianto.pdf
+- chiave: dm-1994-09-06
+  tipo: dm
+  estremi: D.M. Sanità 6 settembre 1994
+  titolo: Normative e metodologie tecniche di applicazione dell'art. 6, comma 3, e dell'art. 12, comma 2, della
+    legge 27 marzo 1992, n. 257, relativa alla cessazione dell'impiego dell'amianto
+  breve: Valutazione del rischio, custodia e bonifica dei materiali contenenti amianto negli edifici
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1994/09/20/094A5917/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - fondamentale
+  tecnodb: []
+- chiave: dpr-1994-08-08-amianto
+  tipo: dpr
+  estremi: D.P.R. 8 agosto 1994
+  titolo: Atto di indirizzo e coordinamento alle regioni ed alle province autonome di Trento e di Bolzano per l'adozione
+    di piani di protezione, di decontaminazione, di smaltimento e di bonifica dell'ambiente, ai fini della difesa
+    dai pericoli derivanti dall'amianto
+  breve: Piani regionali amianto
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1994/10/26/094A6792/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  tecnodb:
+  - Sicurezza/amianto/leggi/DPR 08 08 94 censim amianto.doc
+- chiave: dm-2018-01-17-ntc
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 17 gennaio 2018
+  titolo: Aggiornamento delle «Norme tecniche per le costruzioni»
+  breve: Norme tecniche per le costruzioni (NTC 2018) – verifiche e adeguamento sismico
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/02/20/18A00716/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antisismica
+  - ntc
+  tecnodb:
+  - Sicurezza/antisisma/DM 17 01 18 NTC18_Completo_GURI.pdf
+  - Sicurezza/antisisma/estratto dm 17 01 18 classif interv ntc .pdf
+  - Sicurezza/antisisma/NTC-2018 - dm 17 gennaio 2018.pdf
+- chiave: circ-2019-01-21-7
+  tipo: circolare
+  estremi: Circolare Min. Infrastrutture e trasporti 21 gennaio 2019, n. 7 C.S.LL.PP.
+  titolo: Istruzioni per l'applicazione dell'«Aggiornamento delle "Norme tecniche per le costruzioni"» di cui al
+    decreto ministeriale 17 gennaio 2018
+  breve: Circolare applicativa delle NTC 2018
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/02/11/19A00855/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antisismica
+  - ntc
+  tecnodb:
+  - Sicurezza/antisisma/Circolare-21-gennaio-2019-n.-7 applic NTC 2018.pdf
+  - Sicurezza/antisisma/estratto circ 07 01 19 classif interv ntc.pdf
+- chiave: dm-2017-02-28-58
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 28 febbraio 2017, n. 58
+  titolo: Sisma Bonus - Linee guida per la classificazione del rischio sismico delle costruzioni nonché le modalità
+    per l'attestazione, da parte di professionisti abilitati, dell'efficacia degli interventi effettuati
+  breve: Classificazione del rischio sismico delle costruzioni
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/normativa/decreto-ministeriale-numero-58-del-28022017"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antisismica
+  - classificazione_rischio
+  tecnodb:
+  - Sicurezza/antisisma/DM 07 03 17 n 65 All A LG classif sism.pdf
+  - Sicurezza/antisisma/DM 07 03 17 n 65 All B assever class sism.doc
+  - Sicurezza/antisisma/DM 28 02 17 coord con DM 07 03 17 n 65 classif sism.pdf
+  - Sicurezza/antisisma/DM 28 02 17 n 58 classif sism Tcoord DM 01 01 20 n 24.pdf
+- chiave: dir-1989-391
+  tipo: direttiva_ue
+  estremi: Direttiva 89/391/CEE
+  titolo: Direttiva concernente l'attuazione di misure volte a promuovere il miglioramento della sicurezza e della
+    salute dei lavoratori durante il lavoro
+  breve: Direttiva quadro sulla sicurezza del lavoro
+  urn: null
+  celex: 31989L0391
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ue
+  tecnodb: []
+- chiave: dir-2003-10
+  tipo: direttiva_ue
+  estremi: Direttiva 2003/10/CE
+  titolo: Direttiva sulle prescrizioni minime di sicurezza e di salute relative all'esposizione dei lavoratori ai
+    rischi derivanti dagli agenti fisici (rumore)
+  breve: Direttiva rumore
+  urn: null
+  celex: 32003L0010
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ue
+  - rumore
+  tecnodb:
+  - Sicurezza/lavoro 626/rumore/leggi/ce direttiva 2003-10-CE minime protez da rumore.pdf
+- chiave: dir-2002-44
+  tipo: direttiva_ue
+  estremi: Direttiva 2002/44/CE
+  titolo: Direttiva sulle prescrizioni minime di sicurezza e di salute relative all'esposizione dei lavoratori ai
+    rischi derivanti dagli agenti fisici (vibrazioni)
+  breve: Direttiva vibrazioni
+  urn: null
+  celex: 32002L0044
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ue
+  - vibrazioni
+  tecnodb:
+  - Sicurezza/lavoro 626/leggi/direttiva 2002 44 ce ag fis.pdf
+- chiave: cei-11-27
+  tipo: norma_tecnica
+  estremi: CEI 11-27
+  titolo: Lavori su impianti elettrici
+  breve: Lavori elettrici (PES, PAV, PEI)
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_elettrici
+  - lavori_elettrici
+  tecnodb: []
+- chiave: cei-en-50110-1
+  tipo: norma_tecnica
+  estremi: CEI EN 50110-1
+  titolo: Esercizio degli impianti elettrici
+  breve: Esercizio degli impianti elettrici
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_elettrici
+  - lavori_elettrici
+  tecnodb:
+  - Sicurezza/manutenzione/imp elettrici/Seconda edizione della norma CEI EN 50110.doc
+- chiave: uni-en-795
+  tipo: norma_tecnica
+  estremi: UNI EN 795
+  titolo: Dispositivi di protezione individuale contro le cadute - Dispositivi di ancoraggio
+  breve: Dispositivi di ancoraggio (linee vita)
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori_in_quota
+  - linee_vita
+  tecnodb: []
+documenti: []
+fonti_aggiornamento: []

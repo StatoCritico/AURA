@@ -61,6 +61,10 @@ def _descrivi_errore_rete(e: httpx.TransportError) -> str:
     return f"{type(e).__name__}: {e}" if str(e) else type(e).__name__
 
 
+# denominazione URN -> denominazioneAtto della ricerca avanzata (atti senza numero)
+_DENOMINAZIONI_RICERCA = {"decreto": "decreto", "decreto.legge": "decreto-legge"}
+
+
 class NormattivaError(Exception):
     pass
 
@@ -219,6 +223,10 @@ class NormattivaClient:
             u = await self.con_data_completa(u)
         if vigenza:
             u = u.alla_data(vigenza)
+        if not u.numero:
+            # AURA: atto senza numero (es. decreto ministeriale): le API vogliono il numero nella
+            # URN; si cerca il testo per data e tipo (Normattiva pubblica di norma solo atti numerati)
+            return await self._articolo_da_testo_principale(u, vigenza or date.today())
 
         try:
             risposta = await self._post("/atto/dettaglio-atto-urn", {"urn": str(u)})
@@ -276,23 +284,29 @@ class NormattivaClient:
         """
         chiave = u.atto
         if chiave not in self._testi_principali:
-            risposta = await self._post(
-                "/ricerca/avanzata",
-                {
-                    "dataInizioEmanazione": u.data,
-                    "dataFineEmanazione": u.data,
-                    "numeroProvvedimento": u.numero,
-                    "orderType": "vecchio",
-                    "paginazione": {"paginaCorrente": 1, "numeroElementiPerPagina": 10},
-                },
-            )
+            richiesta = {
+                "dataInizioEmanazione": u.data,
+                "dataFineEmanazione": u.data,
+                "orderType": "vecchio",
+                "paginazione": {"paginaCorrente": 1, "numeroElementiPerPagina": 10 if u.numero else 100},
+            }
+            if u.numero:
+                richiesta["numeroProvvedimento"] = u.numero
+            risposta = await self._post("/ricerca/avanzata", richiesta)
             atti = [
                 a
                 for a in (risposta or {}).get("listaAtti") or []
                 if a.get("codiceRedazionale") and a.get("dataGU")
             ]
+            if not u.numero:  # AURA: atto senza numero: stesso tipo, nessun numero, uno solo
+                tipo = _DENOMINAZIONI_RICERCA.get(u.denominazione, u.denominazione.replace(".", " ")).upper()
+                atti = [a for a in atti if str(a.get("denominazioneAtto") or "").upper() == tipo
+                        and str(a.get("numeroProvvedimento") or "0") in ("", "0")]  # fmt: skip
+                if len(atti) > 1:
+                    raise AttoNonTrovato(f"{chiave}: {len(atti)} atti senza numero con la stessa data, serve il numero")
             if not atti:
-                raise AttoNonTrovato(chiave)
+                raise AttoNonTrovato(chiave if u.numero else
+                                     f"{chiave}: atto senza numero non presente su Normattiva (OpenData)")
             self._testi_principali[chiave] = (atti[0]["codiceRedazionale"], atti[0]["dataGU"])
         return self._testi_principali[chiave]
 

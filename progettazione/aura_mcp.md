@@ -270,6 +270,18 @@ premendo «Prova connessione», `common/mcp_client.prova` si collega e mostra gl
 usare. Serve da prova end-to-end e, più avanti, all'assistente di AURA. Attenzione: gli strumenti visti sono
 quelli dell'utente della chiave incollata. (La pagina di Archivi mostra l'icona generica per questa voce.)
 
+## Altri server MCP di AURA: assistente specialistico (18/12/2026)
+
+Oltre all'endpoint dentro l'API, AURA ha un **server MCP separato** per le fonti ufficiali dell'assistente
+specialistico: servizio `mcp-specialistica` (contenitore proprio, profilo `mcp`, come normattiva-mcp), stesso
+protocollo (`common/mcp_server/protocollo.py`), indirizzo interno `http://mcp-specialistica:8000/mcp`, voce
+«Assistente specialistico» in Archivi → Server MCP (migrazione 0112). Strumenti: `elenca_argomenti`,
+`elenca_regioni`, `cerca_fonti`, `fonti_argomento`, `testo_fonte`, `bandi_aperti`. Differenze dall'endpoint
+dell'API: un ente per server (`SPECIALISTICA_MCP_ENTE`), nessuna chiave personale né permessi dei gruppi (dati di
+sola lettura non personali; chiave unica facoltativa `SPECIALISTICA_MCP_CHIAVE`), nessun registro `mcp_chiamate`
+(solo il log del servizio), non esposto fuori dalla rete Docker. L'assistente di AURA lo usa per le fonti ufficiali,
+con il recupero interno di ripiego. Dettagli: progettazione/aura_specialistica.md, sezione «Server MCP».
+
 ## Prove su datitec, passo per passo
 
 1. Aggiornare le immagini e applicare le migrazioni **0087** e **0088** sul database di AURA (non su quello di

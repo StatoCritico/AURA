@@ -4,6 +4,9 @@ Serve a provare la connessione a un server MCP configurato e a elencarne gli str
 (`tools/list`), senza dipendere dall'SDK: una POST JSON-RPC per messaggio, risposta in JSON
 o in Server-Sent Events (`data: {...}`), intestazione `Mcp-Session-Id` se il server la dà.
 
+`Connessione` (stretta di mano una volta, poi più `tools/call`) e `intestazioni` servono a chi usa
+gli strumenti di un server configurato (es. l'assistente specialistico con mcp-specialistica).
+
 Compatibilità: prima la stretta di mano classica (`initialize` + `notifications/initialized`);
 se il server la rifiuta (es. server di epoca 2026-07-28 come zornade, che accetta le richieste
 senza sessione) si chiede `tools/list` direttamente.
@@ -134,3 +137,88 @@ async def prova(url: str, intestazioni: dict[str, str] | None = None, http: http
         await s.chiudi()
         if proprio:
             await http.aclose()
+
+
+def intestazioni(intestazione: str | None, segreto_cifrato: str | None, chiave_cifratura: str) -> dict[str, str]:
+    """Intestazione di autenticazione di un server di Archivi → Server MCP (chiave cifrata con
+    CHIAVE_CIFRATURA; «Bearer» aggiunto con Authorization se manca)."""
+    if not (segreto_cifrato and intestazione):
+        return {}
+    from common.cifratura import decifra
+
+    chiave = decifra(segreto_cifrato, chiave_cifratura, "La chiave del server MCP")
+    if intestazione.lower() == "authorization" and not chiave.lower().startswith(("bearer ", "basic ")):
+        chiave = f"Bearer {chiave}"
+    return {intestazione: chiave}
+
+
+class Connessione:
+    """Connessione a un server MCP per chiamarne gli strumenti:
+
+        async with Connessione(url, intestazioni) as c:
+            dati = await c.chiama("cerca_fonti", {...})
+
+    `chiama` restituisce il risultato strutturato (`structuredContent`, o il JSON del testo) e solleva
+    ErroreMcp se lo strumento risponde con un errore (`isError`) o il server non è raggiungibile."""
+
+    def __init__(self, url: str, intestazioni_http: dict[str, str] | None = None, http: httpx.AsyncClient | None = None,
+                 timeout: float = 30.0):  # fmt: skip
+        self.url, self.intestazioni_http, self.timeout = url, intestazioni_http, timeout
+        self._proprio = http is None
+        self._http = http
+        self._s: _Sessione | None = None
+        self.server: dict[str, Any] = {}
+
+    async def __aenter__(self) -> Connessione:
+        if self._http is None:
+            self._http = httpx.AsyncClient(timeout=self.timeout, follow_redirects=True)
+        self._s = _Sessione(self._http, self.url, self.intestazioni_http)
+        try:
+            try:
+                init = await self._s.richiesta("initialize", {"protocolVersion": VERSIONE_PROTOCOLLO, "capabilities": {},
+                                                              "clientInfo": CLIENT})  # fmt: skip
+                self.server = init.get("serverInfo") or {}
+                self._s.protocollo = init.get("protocolVersion") or VERSIONE_PROTOCOLLO
+                await self._s.notifica("notifications/initialized")
+            except ErroreMcp as e:
+                if "Accesso negato" in str(e):
+                    raise
+                self._s.sessione = self._s.protocollo = None  # server senza stretta di mano classica
+        except httpx.HTTPError as e:
+            await self._chiudi()
+            raise ErroreMcp(f"Server non raggiungibile: {e.__class__.__name__} {e}".strip()) from e
+        except BaseException:
+            await self._chiudi()
+            raise
+        return self
+
+    async def __aexit__(self, *_exc) -> None:
+        await self._chiudi()
+
+    async def _chiudi(self) -> None:
+        if self._s is not None:
+            try:
+                await self._s.chiudi()
+            except Exception:  # noqa: BLE001 - la chiusura non deve coprire l'errore vero
+                pass
+        if self._proprio and self._http is not None:
+            await self._http.aclose()
+            self._http = None
+
+    async def chiama(self, nome: str, argomenti: dict[str, Any]) -> dict[str, Any]:
+        assert self._s is not None, "usare Connessione con async with"
+        try:
+            ris = await self._s.richiesta("tools/call", {"name": nome, "arguments": argomenti})
+        except httpx.HTTPError as e:
+            raise ErroreMcp(f"Server non raggiungibile: {e.__class__.__name__} {e}".strip()) from e
+        testo = "\n".join(c.get("text") or "" for c in ris.get("content") or [] if c.get("type") == "text")
+        dati = ris.get("structuredContent")
+        if not isinstance(dati, dict):
+            try:
+                dati = json.loads(testo) if testo else {}
+            except ValueError:
+                dati = {"testo": testo}
+        if ris.get("isError"):
+            messaggio = dati.get("errore") if isinstance(dati, dict) else None
+            raise ErroreMcp(f"{nome}: {messaggio or testo[:300] or 'errore dello strumento'}")
+        return dati if isinstance(dati, dict) else {"risultato": dati}

@@ -22,6 +22,9 @@ void main() {
        'strumenti': []},
       {'id': 'z', 'codice': 'zornade', 'nome': 'Dati catastali (Zornade)', 'url': 'https://mcp.zornade.com/mcp',
        'intestazione': 'x-api-key', 'licenza': 'MIT', 'attivo': false, 'chiave_impostata': false, 'strumenti': []},
+      {'id': 's', 'codice': 'specialistica', 'nome': 'Assistente specialistico', 'url': 'http://mcp-specialistica:8000/mcp',
+       'intestazione': 'Authorization', 'licenza': 'AGPL-3.0', 'attivo': true, 'esterno': false, 'chiave_impostata': false,
+       'strumenti': []},
     ];
     final inviati = <Map<String, dynamic>>[];
     final client = MockClient((r) async {
@@ -48,6 +51,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.text('Licenza: MIT'), findsOneWidget);
+    expect(find.byIcon(Icons.school_outlined), findsOneWidget); // assistente specialistico (0112)
     await tester.tap(find.text('Dati catastali (Zornade)').first);
     await tester.pumpAndSettle();
     expect(find.text('Nessuna chiave salvata'), findsOneWidget);

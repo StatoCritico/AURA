@@ -1,0 +1,607 @@
+# Elenco normativo regionale – Emilia-Romagna, argomento «edilizia» (AURA, assistente specialistico)
+# Generato dall'agente link_er l'11/12/2026. Leggi e regolamenti: estremi e vigenza da Demetra
+# (demetra.regione.emilia-romagna.it); delibere di Giunta: estremi e oggetto dalla banca dati regionale degli atti
+# amministrativi (servizissiir.regione.emilia-romagna.it, testo dell'atto) o dal BURERT; delibere dell'Assemblea e
+# piani: BURERT e pagine ufficiali della Regione. Ogni indirizzo è stato verificato.
+# Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
+regione: emilia_romagna
+argomento: edilizia
+versione: "2026.12.2"
+norme:
+- chiave: lr-er-2013-15
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 30 luglio 2013, n. 15
+  titolo: Semplificazione della disciplina edilizia
+  breve: Disciplina regionale dell'edilizia (titoli abilitativi, agibilità, controlli)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2013;15
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_abilitativi
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2017-24
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 21 dicembre 2017, n. 24
+  titolo: Disciplina regionale sulla tutela e l'uso del territorio
+  breve: Legge urbanistica regionale (PUG, consumo di suolo, procedimento unico art. 53)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2017;24
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - urbanistica
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2004-23
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 21 ottobre 2004, n. 23
+  titolo: Vigilanza e controllo dell'attività edilizia ed applicazione della normativa statale di cui all'articolo 32 del
+    D.L. 30 settembre 2003, n. 269, convertito con modifiche dalla legge 24 novembre 2003, n. 326
+  breve: Vigilanza sull'attività edilizia e sanzioni
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;23
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vigilanza_edilizia
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2008-19
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 30 ottobre 2008, n. 19
+  titolo: Norme per la riduzione del rischio sismico
+  breve: Legge regionale sismica (autorizzazione e deposito dei progetti strutturali)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2008;19
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - fondamentale
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/strutture/leggi/LR 30 10 08 n 19 TC con LR 6 09 sismica.pdf
+- chiave: lr-er-2009-6
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 6 luglio 2009, n. 6
+  titolo: Governo e riqualificazione solidale del territorio
+  breve: Riqualificazione del territorio ("piano casa")
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2009;6
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - urbanistica
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/urbanistica/ristrutturazione 36/legge EMR 06 07 09 n 6 piano casa.pdf
+- chiave: lr-er-2020-14
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 29 dicembre 2020, n. 14
+  titolo: Misure urgenti per promuovere la rigenerazione urbana dei centri storici, favorire gli interventi di qualificazione
+    edilizia che beneficiano delle agevolazioni fiscali di cui all'articolo 119 del decreto-legge 19 maggio 2020, n. 34 e
+    recepire le norme di semplificazione in materia di governo del territorio di cui al decreto-legge 16 luglio 2020, n. 76
+  breve: Rigenerazione urbana dei centri storici e interventi con agevolazioni fiscali
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2020;14
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - urbanistica
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2002-31
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 25 novembre 2002, n. 31
+  titolo: Disciplina generale dell'edilizia
+  breve: Vecchia disciplina regionale dell'edilizia (abrogata)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2002;31
+  fonte: demetra
+  stato: abrogato
+  sostituito_da: lr-er-2013-15 (abrogata dalla L.R. 22 ottobre 2018, n. 14, all. 1)
+  etichette:
+  - titoli_abilitativi
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/isolamento/leggi/LR-ER-2002-31.pdf
+  - Edilizia/urbanistica/DIA/leggi/LR 25_11_2002 n 31 disciplina edilizia testo coord.pdf
+  - Edilizia/urbanistica/igiene/leggi/LR 25_11_2002 n 31 disciplina edilizia.doc
+  - Edilizia/urbanistica/leggi/LR 25_11_2002 n 31 disciplina edilizia.doc
+- chiave: lr-er-2000-20
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 24 marzo 2000, n. 20
+  titolo: Disciplina generale sulla tutela e l'uso del territorio
+  breve: Vecchia legge urbanistica regionale (abrogata)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2000;20
+  fonte: demetra
+  stato: abrogato
+  sostituito_da: lr-er-2017-24 (abrogata dall'art. 79 della L.R. 21 dicembre 2017, n. 24)
+  etichette:
+  - urbanistica
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2019-22
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 6 novembre 2019, n. 22
+  titolo: Nuove norme in materia di autorizzazione ed accreditamento delle strutture sanitarie pubbliche e private. Abrogazione
+    della legge regionale n. 34 del 1998 e modifiche alle leggi regionali n. 2 del 2003, n. 29 del 2004 e n. 4 del 2008
+  breve: Autorizzazione e accreditamento delle strutture sanitarie
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2019;22
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - accreditamento
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-1998-34
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 12 ottobre 1998, n. 34
+  titolo: Norme in materia di autorizzazione e accreditamento delle strutture sanitarie pubbliche e private in attuazione
+    del D.P.R. 14 gennaio 1997
+  breve: Vecchia legge regionale su autorizzazione e accreditamento (abrogata)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1998;34
+  fonte: demetra
+  stato: abrogato
+  sostituito_da: lr-er-2019-22
+  etichette:
+  - strutture_sanitarie
+  - accreditamento
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/ospedali/emilia romagna/accreditamento/legge regionale 0034 emilia.doc
+  - Edilizia/ospedali/emilia romagna/autorizzazione/legge regionale 0034 emilia.doc
+- chiave: lr-er-2004-29
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 23 dicembre 2004, n. 29
+  titolo: Norme generali sull'organizzazione ed il funzionamento del Servizio sanitario regionale
+  breve: Organizzazione del Servizio sanitario regionale
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;29
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/lavori pubblici/ppp/L EMR 29 04 serv san reg.pdf
+- chiave: lr-er-2001-15
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 9 maggio 2001, n. 15
+  titolo: Disposizioni in materia di inquinamento acustico
+  breve: Inquinamento acustico (classificazione acustica, documentazione previsionale)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2001;15
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/acustica/leggi/Lreg emr 15_01 inquinam acustico.pdf
+- chiave: dgr-er-2004-673
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 14 aprile 2004, n. 673
+  titolo: Criteri tecnici per la redazione della documentazione di previsione di impatto acustico e della valutazione del
+    clima acustico ai sensi della L.R. 9 maggio 2001, n. 15 recante "Disposizioni in materia di inquinamento acustico"
+  breve: Documentazione previsionale di impatto e clima acustico
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=AMB/04/24465&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/acustica/leggi/DGR673_04 crit redaz docum acustica.pdf
+- chiave: dgr-er-2017-922
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 28 giugno 2017, n. 922
+  titolo: Approvazione dell'atto regionale di coordinamento tecnico per la semplificazione e l'uniformazione in materia edilizia,
+    ai sensi degli articoli 2-bis e 12 della legge regionale n. 15/2013
+  breve: 'Atto di coordinamento: regolamento edilizio tipo, definizioni tecniche uniformi, modulistica unificata'
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/958&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_abilitativi
+  - definizioni_tecniche
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2018-1136
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 16 luglio 2018, n. 1136
+  titolo: Disciplina del contributo di costruzione ai sensi del titolo III della legge regionale 30 luglio 2013, n. 15 e ss.mm.ii.
+    in attuazione degli articoli 16 e 19 del D.P.R. 6 giugno 2001, n. 380 e modifiche alla deliberazione della Giunta regionale
+    28 giugno 2017, n. 922
+  breve: Proposta della disciplina del contributo di costruzione (poi DAL 186/2018) e modifiche alla DGR 922/2017
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2018/1216&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contributo_costruzione
+  - definizioni_tecniche
+  - emilia_romagna
+  tecnodb: []
+- chiave: dal-er-2018-186
+  tipo: delibera_assemblea_legislativa
+  estremi: Delib. Assemblea legislativa Emilia-Romagna 20 dicembre 2018, n. 186
+  titolo: Disciplina del contributo di costruzione ai sensi del titolo III della legge regionale 30 luglio 2013, n. 15 "Semplificazione
+    della disciplina edilizia", in attuazione degli articoli 16 e 19 del D.P.R. 6 giugno 2001, n. 380
+  breve: Contributo di costruzione (oneri di urbanizzazione, costo di costruzione)
+  urn: null
+  celex: null
+  url: https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/edilizia/norme-attuative-sul-contributo-di-costruzione
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contributo_costruzione
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2019-624
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 29 aprile 2019, n. 624
+  titolo: Atto di coordinamento tecnico in merito allo schema di delibera comunale di recepimento della delibera dell'Assemblea
+    legislativa n. 186/2018 in materia di disciplina del contributo di costruzione
+  breve: Schema di recepimento comunale della DAL 186/2018
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/678&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contributo_costruzione
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2016-2272
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 21 dicembre 2016, n. 2272
+  titolo: Atto di indirizzo recante l'individuazione degli interventi privi di rilevanza per la pubblica incolumità ai fini
+    sismici e delle varianti in corso d'opera, riguardanti parti strutturali, che non rivestono carattere sostanziale, ai
+    sensi dell'articolo 9, comma 4, della L.R. n. 19 del 2008
+  breve: Interventi privi di rilevanza ai fini sismici (IPRIPI) e varianti non sostanziali
+  urn: null
+  celex: null
+  url: https://territorio.regione.emilia-romagna.it/codice-territorio/sismica/atti-di-indirizzo-e-coordinamento/DGR2272_2016IPRIPI.pdf
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - emilia_romagna
+  tecnodb:
+  - Sicurezza/antisisma/DGR 2272_2016_Atto di indirizzo IPRIPI.pdf
+- chiave: dgr-er-2011-687
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 23 maggio 2011, n. 687
+  titolo: Atto di indirizzo recante l'individuazione degli interventi privi di rilevanza per la pubblica incolumità ai fini
+    sismici e delle varianti in corso d'opera, riguardanti parti strutturali, che non rivestono carattere sostanziale, ai
+    sensi dell'articolo 9, comma 4 della L.R. n. 19 del 2008
+  breve: Precedente atto di indirizzo IPRIPI (sostituito)
+  urn: null
+  celex: null
+  url: https://territorio.regione.emilia-romagna.it/codice-territorio/sismica/atti-di-indirizzo-e-coordinamento/DELIBERA_68720011.pdf
+  fonte: regione_er
+  stato: abrogato
+  sostituito_da: dgr-er-2016-2272
+  etichette:
+  - sismica
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/strutture/leggi/2011-05-23 L.R. - Delibera 687-2011 - Individuazione inerventi NO SISMICI.pdf
+- chiave: dgr-er-2010-121
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 1 febbraio 2010, n. 121
+  titolo: Atto di indirizzo recante individuazione degli interventi privi di rilevanza per la pubblica incolumità ai fini
+    sismici e delle varianti, riguardanti parti strutturali, che non rivestono carattere sostanziale e definizione della documentazione
+    attinente alla riduzione del rischio sismico necessaria per il rilascio del permesso di costruire e per la denuncia di
+    inizio attività, ai sensi degli articoli 9, comma 4, e 10, comma 3, della L.R. n. 19 del 2008
+  breve: 'Primo atto di indirizzo IPRIPI del 2010 (verificare: la materia è oggi regolata dalla DGR 2272/2016)'
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2010/195&ENTE=1
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - sismica
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/strutture/leggi/EMR Dgr 121 2010 interv sism privi di rilev.pdf
+- chiave: dgr-er-2019-828
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 31 maggio 2019, n. 828
+  titolo: Conferma dell'individuazione degli interventi privi di rilevanza per la pubblica incolumità a fini sismici e delle
+    varianti non sostanziali, nonché degli edifici di interesse strategico e delle opere infrastrutturali la cui funzionalità
+    assume rilievo per le finalità di protezione civile e rilevanza in relazione alle conseguenze di un eventuale collasso,
+    ai sensi dell'art. 94-bis, comma 2, secondo periodo, del decreto del Presidente della Repubblica 6 giugno 2001, n. 380
+  breve: Conferma IPRIPI ed elenco degli edifici strategici e rilevanti (dopo le NTC 2018)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/795&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - edifici_strategici
+  - emilia_romagna
+  tecnodb:
+  - Sicurezza/antisisma/DGR 184 2019 conferma ipripi emr.pdf
+- chiave: dgr-er-2019-924
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 5 giugno 2019, n. 924
+  titolo: Integrazione alla propria deliberazione di Giunta regionale n. 828 del 31 maggio 2019
+  breve: Integrazione alla DGR 828/2019
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/957&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - emilia_romagna
+  tecnodb:
+  - Sicurezza/antisisma/DGR 186 2019 integrazioni ipripi ntc.pdf
+- chiave: dgr-er-2020-1814
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 7 dicembre 2020, n. 1814
+  titolo: Atto di indirizzo recante l'individuazione degli interventi strutturali in zone sismiche, di cui all'articolo 94-bis
+    del decreto del Presidente della Repubblica 6 giugno 2001, n. 380, in adeguamento alle linee guida approvate con il decreto
+    del Ministero delle infrastrutture e dei trasporti 30 aprile 2020
+  breve: Interventi rilevanti, di minore rilevanza e privi di rilevanza (art. 94-bis D.P.R. 380/2001)
+  urn: null
+  celex: null
+  url: https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sismica/atti-di-indirizzo-e-coordinamento/delibera-di-giunta-regionale-n-1814_2020.pdf/@@download/file
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2009-1661
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 2 novembre 2009, n. 1661
+  titolo: Approvazione elenco categorie di edifici di interesse strategico e opere infrastrutturali la cui funzionalità durante
+    gli eventi sismici assume rilievo fondamentale per le finalità di protezione civile ed elenco categorie di edifici e opere
+    infrastrutturali che possono assumere rilevanza in relazione alle conseguenze di un eventuale collasso
+  breve: Edifici strategici e rilevanti ai fini sismici (ospedali); confermato dalla DGR 828/2019
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/1885&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - edifici_strategici
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2011-1373
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 26 settembre 2011, n. 1373
+  titolo: Atto di indirizzo recante l'individuazione della documentazione attinente alla riduzione del rischio sismico necessaria
+    per il rilascio del permesso di costruire e per gli altri titoli edilizi, alla individuazione degli elaborati costitutivi
+    e dei contenuti del progetto esecutivo riguardante le strutture e alla definizione delle modalità di controllo degli stessi,
+    ai sensi dell'art. 12, comma 1, e dell'art. 4, comma 1, della L.R. n. 19 del 2008
+  breve: Documentazione sismica per i titoli edilizi e contenuti del progetto strutturale
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/1474&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/strutture/leggi/DGR 1373 2011 rischio sismico.pdf
+- chiave: dgr-er-2011-1878
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 19 dicembre 2011, n. 1878
+  titolo: Approvazione dell'atto di indirizzo recante la "Modulistica unificata regionale relativa ai procedimenti in materia
+    sismica (MUR)"
+  breve: Modulistica unificata regionale per i procedimenti sismici (MUR)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/2170&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - modulistica
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2011-1879
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 19 dicembre 2011, n. 1879
+  titolo: Approvazione dell'atto di indirizzo in merito alla definizione degli interventi di sopraelevazione, ampliamento
+    e delle strutture compenetranti, ai fini dell'applicazione del paragrafo 8.4.1 delle NTC-2008 e della L.R. n. 19 del 2008
+  breve: Sopraelevazioni, ampliamenti e strutture compenetranti
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/2171&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/strutture/leggi/2722_dgr_er_1879_2011_120302 ampliam strutture.pdf
+- chiave: dgr-er-2018-1934
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 19 novembre 2018, n. 1934
+  titolo: Approvazione di atto di indirizzo recante "Standard minimi per l'esercizio delle funzioni in materia sismica e definizione
+    del rimborso forfettario per le spese istruttorie relative alle autorizzazioni sismiche e ai depositi dei progetti strutturali,
+    ai sensi della L.R. n. 19 del 2008"
+  breve: Rimborso forfettario per autorizzazioni e depositi sismici
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2018/1636&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2004-327
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 23 febbraio 2004, n. 327
+  titolo: Applicazione della L.R. n. 34/98 in materia di autorizzazione e di accreditamento istituzionale delle strutture
+    sanitarie e dei professionisti alla luce dell'evoluzione del quadro normativo nazionale. Revoca di precedenti provvedimenti
+  breve: Requisiti generali e specifici di autorizzazione e accreditamento delle strutture sanitarie (e s.m.)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=PRC/04/5183&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - accreditamento
+  - requisiti_strutturali
+  - fondamentale
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/ospedali/emilia romagna/direttiva EMR 327-2004.doc
+  - Edilizia/ospedali/emilia romagna/zzz legge reg 327 - 2004 req auth e accreditam.htm
+- chiave: dgr-er-2017-1943
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 4 dicembre 2017, n. 1943
+  titolo: Approvazione requisiti generali e procedure per il rinnovo dell'accreditamento delle strutture sanitarie
+  breve: Nuovi requisiti generali di accreditamento delle strutture sanitarie
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/1861&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - accreditamento
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2000-564
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 1 marzo 2000, n. 564
+  titolo: Direttiva regionale per l'autorizzazione al funzionamento delle strutture residenziali e semiresidenziali per minori,
+    portatori di handicap, anziani e malati di AIDS, in attuazione della L.R. 12/10/1998, n. 34
+  breve: Autorizzazione al funzionamento delle strutture socio-assistenziali
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=DPS/00/7086&ENTE=1
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - strutture_socio_sanitarie
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/ospedali/emilia romagna/autorizzazione/Delibera di Giunta 2000-564 emilia.doc
+  - Edilizia/ospedali/leggi/delib EMR 564 2000 strutt assist sociali.pdf
+- chiave: dgr-er-2005-1092
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 18 luglio 2005, n. 1092
+  titolo: 'Disciplina regionale: aspetti igienico sanitari per la costruzione, la manutenzione e la vigilanza delle piscine
+    ad uso natatorio'
+  breve: Disciplina regionale delle piscine
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=PRC/05/23585&ENTE=1
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - piscine
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/piscine/leggi/delib EMR 1092 05 piscine.PDF
+documenti:
+- chiave: er-atti-coordinamento-tecnico-edilizia
+  tipo: prassi
+  estremi: 'Regione Emilia-Romagna – Codice del governo del territorio: atti di coordinamento tecnico regionale in materia
+    edilizia'
+  titolo: Atti di coordinamento tecnico regionale (regolamento edilizio tipo, definizioni tecniche uniformi, modulistica)
+  data: null
+  url: https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/edilizia/atti-di-coordinamento-tecnico-regionale
+  stato: vigente
+  etichette:
+  - titoli_abilitativi
+  - definizioni_tecniche
+  - emilia_romagna
+- chiave: er-atti-indirizzo-sismica
+  tipo: prassi
+  estremi: 'Regione Emilia-Romagna – Codice del governo del territorio: atti di indirizzo e coordinamento in materia sismica'
+  titolo: Atti di indirizzo e coordinamento in materia sismica (L.R. 19/2008)
+  data: null
+  url: https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sismica/atti-di-indirizzo-e-coordinamento
+  stato: vigente
+  etichette:
+  - sismica
+  - emilia_romagna
+fonti_aggiornamento:
+- raccoglitore: burert
+  parole_chiave:
+  - disciplina edilizia
+  - atto di coordinamento tecnico
+  - rischio sismico
+  - interventi privi di rilevanza
+  - contributo di costruzione
+  - modulistica edilizia unificata
+  - accreditamento delle strutture sanitarie
+  - requisiti di autorizzazione
+  - impatto acustico
+- raccoglitore: demetra
+  parole_chiave:
+  - edilizia
+  - territorio
+  - rischio sismico
+  - strutture sanitarie
+  - accreditamento

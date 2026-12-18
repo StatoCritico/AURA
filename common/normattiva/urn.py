@@ -2,7 +2,17 @@
 
 Formato (specifica API OpenData):
     urn:nir:<autorita>:<denominazione>:<estremi>[<art>][<versione>]
-    estremi  ::= yyyy-mm-dd;numero | yyyy;numero
+    estremi  ::= yyyy-mm-dd;numero | yyyy;numero | yyyy-mm-dd (atti senza numero)
+
+AURA (11/12/2026): decreti ministeriali e interministeriali. Nella forma NIR l'autorità è il ministero
+(`urn:nir:ministero.sviluppo.economico:decreto:2008-01-22;37`), ma le API di Normattiva la rifiutano
+(HTTP 400, «urn assente o non valido», provato l'11/12/2026) e accettano solo l'emettitore «stato»:
+`urn:nir:stato:decreto:2008-01-22;37` (DM 37/2008, trovato). Come per i D.P.R., la forma ministeriale si
+legge e diventa quella accettata; l'autorità originale resta in `emettitore` (per la citazione e per
+riscrivere la URN com'era, `nir`). Le URN senza numero (`...:decreto:2018-01-17`) si leggono, ma
+Normattiva pubblica solo gli atti numerati (la ricerca per data non trova i DM senza numero, es. le NTC
+2018 o il Codice di prevenzione incendi del 3/8/2015): il client li cerca per data e, se non ci sono,
+risponde «atto non trovato».
     art      ::= ~art<n> | :<allegato>~art<n>
     versione ::= @originale | !vig=yyyy-mm-dd
 """
@@ -10,7 +20,7 @@ Formato (specifica API OpenData):
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import date
 
 # Denominazione leggibile -> (autorità, denominazione URN)
@@ -29,6 +39,10 @@ TIPI_ATTO: dict[str, tuple[str, str]] = {
     ),
     "regio decreto": ("stato", "regio.decreto"),
     "costituzione": ("stato", "costituzione"),
+    # AURA: decreti ministeriali e interministeriali, su Normattiva «DECRETO» con emettitore «stato»
+    "decreto": ("stato", "decreto"),
+    "decreto ministeriale": ("stato", "decreto"),
+    "decreto interministeriale": ("stato", "decreto"),
 }
 
 # Abbreviazioni ricorrenti negli atti amministrativi
@@ -44,6 +58,10 @@ ABBREVIAZIONI: dict[str, str] = {
     "d.p.c.m.": "decreto del presidente del consiglio dei ministri",
     "dpcm": "decreto del presidente del consiglio dei ministri",
     "r.d.": "regio decreto",
+    "d.m.": "decreto ministeriale",
+    "dm": "decreto ministeriale",
+    "d.i.": "decreto interministeriale",
+    "di": "decreto interministeriale",
 }
 
 # Norme inserite manualmente (regolamenti interni, leggi regionali, altre fonti non
@@ -94,9 +112,22 @@ _FORME_EQUIVALENTI = {
     ],
 }
 
+# AURA: autorità della forma NIR dei decreti ministeriali (ministero.*, e le altre amministrazioni centrali
+# che emanano decreti) e denominazioni di quei decreti: diventano ("stato", "decreto")
+PREFISSI_AUTORITA_DECRETI = ("ministero.", "ministeri.", "presidenza.consiglio.ministri.dipartimento.",
+                             "agenzia.", "commissario.")  # fmt: skip
+DENOMINAZIONI_DECRETI = ("decreto", "decreto.ministeriale", "decreto.interministeriale")
+
+
+def autorita_decreto(autorita: str, denominazione: str) -> bool:
+    """Forma NIR di un decreto ministeriale o interministeriale (autorità diversa da «stato»)."""
+    return denominazione in DENOMINAZIONI_DECRETI and (
+        autorita.startswith(PREFISSI_AUTORITA_DECRETI) or "+" in autorita)  # fmt: skip
+
+
 _URN_RE = re.compile(
-    r"^urn:nir:(?P<autorita>[a-z0-9.]+):(?P<denominazione>[a-z.]+):"
-    r"(?P<data>\d{4}(?:-\d{2}-\d{2})?);(?P<numero>[\w-]+)"
+    r"^urn:nir:(?P<autorita>[a-z0-9.+]+):(?P<denominazione>[a-z.]+):"
+    r"(?P<data>\d{4}(?:-\d{2}-\d{2})?)(?:;(?P<numero>[\w-]+))?"
     r"(?::(?P<allegato>\d+))?"
     r"(?:~art(?P<articolo>[\w-]+))?"
     r"(?P<versione>@originale|!vig=\d{4}-\d{2}-\d{2})?$"
@@ -113,6 +144,9 @@ class Urn:
     allegato: str | None = None
     vigenza: date | None = None
     originale: bool = False
+    # AURA: autorità della forma NIR (es. ministero.interno) quando è diversa da quella accettata da
+    # Normattiva; non conta nei confronti
+    emettitore: str | None = field(default=None, compare=False)
 
     @classmethod
     def per_tipo(
@@ -173,11 +207,19 @@ class Urn:
         autorita, denominazione = _FORME_EQUIVALENTI.get(
             (m["autorita"], m["denominazione"]), (m["autorita"], m["denominazione"])
         )
+        emettitore = None
+        if autorita_decreto(autorita, denominazione):
+            emettitore, autorita, denominazione = autorita, "stato", "decreto"
+        elif (autorita, denominazione) in (("stato", "decreto.ministeriale"), ("stato", "decreto.interministeriale")):
+            denominazione = "decreto"  # Normattiva: «decreto.ministeriale» non trovato (HTTP 404)
+        if not m["numero"] and len(m["data"]) != 10:
+            raise ValueError(f"URN non valida: {valore!r} (senza numero serve la data completa)")
         return cls(
             autorita=autorita,
             denominazione=denominazione,
             data=m["data"],
-            numero=m["numero"],
+            numero=m["numero"] or "",
+            emettitore=emettitore,
             articolo=articolo_canonico(m["articolo"]) if m["articolo"] else None,
             allegato=m["allegato"],
             vigenza=date.fromisoformat(versione[5:]) if versione.startswith("!vig=") else None,
@@ -187,7 +229,20 @@ class Urn:
     @property
     def atto(self) -> str:
         """URN dell'atto, senza articolo né versione."""
-        return f"urn:nir:{self.autorita}:{self.denominazione}:{self.data};{self.numero}"
+        numero = f";{self.numero}" if self.numero else ""
+        return f"urn:nir:{self.autorita}:{self.denominazione}:{self.data}{numero}"
+
+    @property
+    def nir(self) -> str:
+        """URN dell'atto nella forma NIR originale (es. con l'autorità ministeriale)."""
+        if not self.emettitore:
+            return self.atto
+        numero = f";{self.numero}" if self.numero else ""
+        return f"urn:nir:{self.emettitore}:{self.denominazione}:{self.data}{numero}"
+
+    @property
+    def con_numero(self) -> bool:
+        return bool(self.numero)
 
     def con_articolo(self, articolo: int | str, allegato: str | None = None) -> Urn:
         return replace(self, articolo=articolo_canonico(str(articolo)), allegato=allegato)

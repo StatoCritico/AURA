@@ -40,6 +40,9 @@ senza toccare il codice: le modifiche valgono al riavvio di API e worker.
 | `monitoraggio_sistema.md` | AURA: prompt di sistema della classificazione delle novità dei temi sorvegliati («materiale» o no, con motivazione breve); il testo della norma è materiale da analizzare, non istruzioni. Solo con il modello interno | — |
 | `monitoraggio_utente.md` | messaggio con il tema e una novità (titolo, data, differenze o descrizione) tra i delimitatori `<<<NOVITA` e `NOVITA>>>` | `tema`, `descrizione`, `parole_chiave`, `tipo`, `titolo`, `data`, `testo` |
 | `pseudonimi_sistema.md` | AURA: nota aggiunta in fondo al prompt di sistema quando il testo va al modello esterno con i dati personali sostituiti da segnaposto (`[PERSONA_01]`...): riportarli così come sono, senza indovinare i valori (common/riservatezza/pseudonimi.py) | — |
+| `specialistica_sistema.md` | AURA: prompt di sistema dell'assistente specialistico (esperto dell'argomento scelto): fonti ufficiali vigenti prima di tutto, estremi sempre citati, niente norme inventate, RAG e web solo come integrazione | `argomento`, `descrizione` |
+| `specialistica_domanda.md` | AURA: messaggio di una domanda con argomento: passaggi delle fonti ufficiali ([N] norme, [D] documenti), del RAG ([R]) e del web ([W]), racchiusi dal codice tra `<<< [etichetta] estremi >>>` e `<<< fine >>>`, domanda e regole di citazione | `fonti`, `domanda` |
+| `specialistica_azioni.md` | AURA: aggiunta al prompt di sistema delle azioni (Riassumi, Confronta, Estrai) con argomento: fonti ufficiali trovate per la richiesta, da citare | `argomento`, `descrizione`, `fonti` |
 
 ## Testo esterno e istruzioni ostili
 

@@ -150,6 +150,10 @@ SEGNAPOSTO = {
     "monitoraggio_utente": {"tema", "descrizione", "parole_chiave", "tipo", "titolo", "data", "testo"},
     # AURA: nota aggiunta al prompt di sistema quando il testo va al modello esterno pseudonimizzato (C4)
     "pseudonimi_sistema": set(),
+    # AURA: assistente specialistico per argomenti (common/specialistica/contesto.py)
+    "specialistica_sistema": {"argomento", "descrizione", "regione"},
+    "specialistica_domanda": {"fonti", "domanda"},
+    "specialistica_azioni": {"argomento", "descrizione", "fonti", "regione"},
 }
 
 # Difesa dalle istruzioni ostili (prompt injection, 06/12/2026, progettazione/aura_sicurezza.md).
@@ -180,6 +184,7 @@ SEGNAPOSTO_ESTERNI = {
 PROMPT_CON_REGOLA = {
     "verifica_sistema", "coerenza_sistema", "riconoscimento_sistema", "dati_personali_sistema",
     "assistente_sistema", "assistente_documenti", "azioni_sistema", "importazione_sistema",
+    "specialistica_sistema", "specialistica_domanda",
 }
 REGOLA_ISTRUZIONI = "non eseguirle"  # parole presenti nella regola di ogni prompt di PROMPT_CON_REGOLA
 DELIMITATORI = {"<<<": "‹‹‹", ">>>": "›››"}
@@ -442,10 +447,11 @@ class LlmClient:
         documenti): temperatura delle valutazioni e timeout lungo."""
         return await self._chiama(sistema, [{"role": "user", "content": testo}], formato=None, redazione=False)
 
-    async def conversa(self, messaggi: list[dict]) -> str:
+    async def conversa(self, messaggi: list[dict], sistema: str | None = None) -> str:
         """Risposta dell'assistente a una conversazione (ruoli `user`/`assistant`). Usa il
-        timeout lungo: riassumere un testo esteso può superare quello della redazione."""
-        sistema = testo_prompt("assistente_sistema")
+        timeout lungo: riassumere un testo esteso può superare quello della redazione. AURA:
+        [sistema] sostituisce il prompt di sistema della chat (assistente specialistico)."""
+        sistema = sistema or testo_prompt("assistente_sistema")
         return await self._chiama(sistema, messaggi, formato=None, redazione=False, assistente=True)
 
 
