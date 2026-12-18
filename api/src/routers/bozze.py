@@ -4,8 +4,8 @@ Chi vede quali bozze lo decide l'ambito di "I miei atti" (common/atti_aura.ambit
 Admin e Amministrativi tutte quelle dell'ente, un RUP quelle dei contratti di cui è RUP oggi (se
 il RUP cambia, le vede il nuovo e non più il vecchio) più le proprie senza contratto, gli altri
 solo le proprie (come in atti-pa); le aprono e le modificano allo stesso modo. Chi elimina:
-common/atti_aura.puo_eliminare (Admin tutto; Amministrativi le fasi 00-20; RUP i suoi tranne
-le fasi 00-20; gli altri le proprie). La bozza conserva le risposte alle domande, i
+common/atti_aura.puo_eliminare (Admin tutto; Amministrativi le fasi del gruppo Affidamento,
+00-29; RUP i suoi tranne quelle; gli altri le proprie). La bozza conserva le risposte alle domande, i
 valori dei campi e le personalizzazioni (capoversi facoltativi tolti o aggiunti, testi
 riscritti); il testo dell'atto è composto dal modello a ogni salvataggio.
 """

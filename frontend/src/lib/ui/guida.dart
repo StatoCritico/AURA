@@ -46,12 +46,15 @@ const suggerimenti = <String, String>{
   'Tipi di ruolo': 'Ruoli nei contratti (DL, CSE, collaudatore…)',
   'Classificazioni': 'Classificazioni funzionali dei contratti e degli interventi',
   'Categorie': 'Lavori, forniture, servizi, incarichi… (lettera del codice del contratto)',
-  'Contratti': 'Affidamenti, accordi quadro, contratti applicativi e servizi professionali',
+  'Contratti': 'Diretti, accordi quadro, contratti applicativi, gare e global service',
   'Operatori': 'Imprese, professionisti ed enti dei contratti, con filtri per tipo',
   'RUP': 'Anagrafica dei RUP per gli atti, con l\'importazione dall\'elenco in Word',
-  'Affidamenti': 'Affidamenti diretti e gare, con gli ordini di lavoro',
+  'Diretti': 'Affidamenti diretti e servizi professionali (imprese e professionisti), anche senza tipo',
+  'Affidamenti': 'Affidamenti diretti, con gli ordini di lavoro',
   'Accordi quadro': 'Accordi quadro con i loro contratti applicativi',
   'Contratti applicativi': 'Contratti applicativi degli accordi quadro, con gli ordini di lavoro',
+  'Gare': 'Contratti nati da un bando di gara (tipo BG), con gli ordini di lavoro',
+  'Global': 'Global service (tipo GS o GL): vuota finché il tipo non c\'è in archivio',
   'Servizi professionali': 'Incarichi a professionisti (categorie I ed E), con i ruoli coperti',
   'Dati': 'Tutti i dati del contratto',
   'Ordini di lavoro': 'Ordini di lavoro emessi nel contratto: progetto, avvio, importo, ordinato e residuo',
@@ -61,7 +64,7 @@ const suggerimenti = <String, String>{
   'Storico': 'Tutte le modifiche del contratto, campo per campo',
   // Atti
   'I miei atti': 'I tuoi atti, filtrabili per contratto; crea un atto nuovo',
-  'Fasi': 'Fasi 01-99 dei contratti, cioè le sottocartelle dell\'archivio',
+  'Fasi': 'Fasi 00-99 dei contratti (v06), cioè le sottocartelle dell\'archivio: Affidamento 00-29, Progettazione 30-39, Esecuzione 40-60, Chiusura 91-98, Archivio 99',
   'Libreria normativa': 'Riferimenti, norme di Normattiva e regolamenti',
   'Controllo atti': 'Controllo successivo degli atti',
   'Modelli e checklist': 'Modelli degli atti e checklist di controllo',
@@ -119,6 +122,7 @@ const _guide = <String, Guida>{
   'Elenco': Guida('Elenco e scheda', [
     'Elenco: tutte le colonne, barre di scorrimento sempre visibili, ordinamento per colonna; un clic sulla riga scelta modifica una cella.',
     'Scheda singola: tutti i campi di una riga, con precedente e successiva. Si apre anche con un doppio clic sulla riga.',
+    'Nella scheda si modifica con un clic nella casella: Invio o il passaggio a un altro campo salvano, Esc annulla. Le caselle grigie sono in sola lettura.',
   ]),
   'Scarica aggiornate': Guida('Visure', [
     'Scarica aggiornate e Scarica storiche: si scelgono le sedi (filtri per ambito, comune, dismesse) e si avvia lo scarico con visura-api.',
@@ -128,11 +132,11 @@ const _guide = <String, Guida>{
     'Vocabolari dei contratti (tipi, codici, ruoli, classificazioni, categorie), i contratti e gli operatori economici.',
     'Fase e classificazione dei contratti le decide Bitrix24: qui sono in sola lettura. «Crea atto» porta in Atti con il contratto già scelto.',
   ]),
-  'Contratti': Guida('Contratti', [
-    'Contratti: affidamenti e servizi professionali insieme (imprese e professionisti); Accordi quadro e Contratti applicativi a parte.',
+  'Diretti': Guida('Contratti', [
+    'Sottovoci: Diretti (affidamenti diretti e servizi professionali, imprese e professionisti, e i contratti senza tipo), Accordi quadro, Contratti applicativi, Gare (tipo BG) e Global (global service, tipo GS o GL: vuota finché il tipo non c\'è in archivio).',
     'Le lettere della categoria sono interruttori: un clic accende il filtro, un secondo clic lo spegne; con più lettere accese si vedono i contratti di tutte (F e S: forniture e servizi). «Tutte» le spegne.',
-    'Si filtra ancora per anno, classificazione, fase e operatore. Doppio clic su un contratto per la sua scheda.',
-    'Affidamenti e contratti applicativi hanno gli ordini di lavoro; gli accordi quadro i loro applicativi; i servizi professionali i ruoli coperti.',
+    'Si filtra ancora per anno, classificazione, fase e operatore. Doppio clic su un contratto per la sua scheda (due clic entro mezzo secondo); un clic seleziona la riga, un clic sulla riga selezionata modifica la cella.',
+    'Affidamenti, contratti applicativi, gare e global service hanno gli ordini di lavoro; gli accordi quadro i loro applicativi; i servizi professionali (anche le gare di categoria I ed E) i ruoli coperti.',
   ]),
   'Dati': Guida('Scheda del contratto', [
     'Dati: tutti i campi del contratto, modificabili salvo fase e classificazione (le decide Bitrix24).',
@@ -141,7 +145,7 @@ const _guide = <String, Guida>{
   ]),
   'I miei atti': Guida('Atti', [
     'I miei atti: gli atti che stai scrivendo, filtrabili per contratto; un atto nuovo si salva nella cartella del contratto e della fase.',
-    'Fasi: le sottocartelle 01-99 dei contratti. Libreria normativa: riferimenti e norme. Modelli e checklist: per chi gestisce i modelli.',
+    'Fasi: le sottocartelle 00-99 dei contratti (v06), in gruppi: Affidamento 00-29, Progettazione 30-39, Esecuzione 40-60, Chiusura 91-98, Archivio 99. Gli Amministrativi eliminano gli atti delle fasi di Affidamento, i RUP quelli delle altre fasi dei loro contratti. Le cartelle con i nomi vecchi (v04) restano e vengono riconosciute; i nuovi atti vanno nelle cartelle v06. Libreria normativa: riferimenti e norme. Modelli e checklist: per chi gestisce i modelli.',
   ]),
   'Pacchetti': Guida('Archivi', [
     'Pacchetti di modelli e checklist; censimento MEF per popolare e confrontare sedi e catasto; aggiornamenti delle fonti esterne.',

@@ -38,7 +38,7 @@ class AttiPage extends StatelessWidget {
 
   static List<(String, IconData, Widget)> _perRuolo(Utente u, {String? contrattoId}) => [
         if (u.isRedattore) ('I miei atti', Icons.edit_document, BozzePage(contrattoId: contrattoId)),
-        // AURA: fasi del contratto (sottocartelle 01-99); le modifica l'amministratore
+        // AURA: fasi del contratto (sottocartelle 00-99, v06); le modifica l'amministratore
         if (u.isRedattore || u.isControllore || u.isGestoreModelli)
           ('Fasi', Icons.account_tree_outlined, FasiPage(utente: u)),
         if (u.isRedattore || u.isControllore || u.isGestoreModelli)

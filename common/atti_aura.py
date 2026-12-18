@@ -9,7 +9,7 @@ Un atto (bozza) nasce per un contratto oppure "libero". Il documento prodotto si
 I contratti sono la tabella `contratti` di NocoBase (common/nocobase, sessione `dbn`): la cartella
 è `percorso_cartella` (CONTRATTI\AA\X\AAXNN_SIGLA_OggettoBreve, regole v04) relativa alla
 radice montata AURA_ARCHIVIO_CONTRATTI (chiave "contratti" di common/percorsi.py); le fasi sono le
-cartelle di fase delle regole v04 (01_Istruttoria ... 99_Archivio). I codici dei contratti
+cartelle di fase v06 (00_Corrisp ... 99_Archivio, common/fasi_contratti.py). I codici dei contratti
 pubblici sono la tabella unica `codici_appalti` di NocoBase e il codice di ciascun contratto è
 contratti.codice_appalti_id (decisione del 29/11/2026).
 """
@@ -27,14 +27,17 @@ from typing import Any
 from sqlalchemy import func, inspect, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from common import fasi_contratti as FC
 from common.models import Fase
 
 # --- fasi -----------------------------------------------------------------------------------
 
-# Fasi delle cartelle CONTRATTI, regole v04 (12_CONTRATTI/regole_cartelle_contratti_v04.md, D108,
-# 9/11/2026; v03 del 18/10, D74): codice, nome, contenuto. Numeri dispari per blocchi (01-19
-# amministrativi, 21-39 progettazione, 41-59 esecuzione, 91-98 collaudo, 99 archivio); le fasi pari
-# aggiunte il 24/10 e il 9/11 (10_AccessoAtti, 46_Subaffidamenti). Uguale a deploy/k8s/sql/0063_fasi_v04.sql.
+# Fasi delle cartelle CONTRATTI: dal 18/12/2026 le v06 (common/fasi_contratti.py, file
+# progettazione/fasi/fasi_contratti_v06.xlsx, migrazione 0108). Le v04 qui sotto restano solo come
+# storia: la migrazione 0108 le converte e common/fasi_contratti riconosce le loro cartelle sul disco.
+FASI_V06 = FC.FASI_V06
+
+# Fasi v04 (12_CONTRATTI/regole_cartelle_contratti_v04.md, D108, 9/11/2026; migrazione 0063).
 FASI_V04: list[tuple[str, str, str]] = [
     ("01", "Istruttoria", "Scheda istruttoria, dichiarazioni RUP/DEC (conflitto d'interessi), CSA, disciplinare, elaborati progettuali posti a base dell'affidamento"),
     ("02", "Normative", "Normativa, circolari, esempi di atti riferiti al contratto"),
@@ -76,32 +79,18 @@ FASI_V04: list[tuple[str, str, str]] = [
     ("98", "Revoca", "Revoca o annullamento della procedura"),
     ("99", "Archivio", "Versioni superate, materiale obsoleto"),
 ]  # fmt: skip
-# nomi precedenti, usati da chi importava gli elenchi precedenti
 FASI_V03 = [f for f in FASI_V04 if f[0] not in ("10", "46")]
-FASI_PROVVISORIE = FASI_V04
 
 
-# Gruppi di primo livello delle fasi, SOLO per la presentazione (le cartelle restano
-# <NN_Fase>): intervallo di codici (estremi compresi), chiave, nome e contenuto. Coprono
-# 00-99 senza buchi, così anche una fase nuova dell'amministratore ha il suo gruppo; la
-# stessa tabella è GRUPPI_FASI in frontend/src/lib/ui/atti/gruppi_fasi.dart (un test le confronta).
-GRUPPI_FASI: list[tuple[int, int, str, str, str]] = [
-    (0, 20, "amministrazione", "Amministrazione", "Affidamento, contratto e gestione amministrativa: istruttoria, offerte, controlli, atto, contratto, modifiche, ordini, fatture"),
-    (21, 40, "progettazione", "Progettazione", "Livelli di progetto, verifica, validazione e pareri"),
-    (41, 60, "esecuzione", "Esecuzione", "Consegna, esecuzione, contabilità, subappalti, proroghe e sospensioni, ultimazione, pratiche e controlli"),
-    (61, 90, "altre", "Altre fasi", "Codici liberi per fasi aggiunte dall'amministratore"),
-    (91, 97, "chiusura", "Chiusura e collaudo", "CRE, regolare esecuzione, collaudo e consegna finale"),
-    (98, 99, "revoca_archivio", "Revoca e archivio", "Revoca o annullamento della procedura, versioni superate"),
-]  # fmt: skip
+# Gruppi di primo livello delle fasi (common/fasi_contratti.GRUPPI): da, a, chiave, nome, contenuto.
+# Dal 18/12/2026: 00-29 Affidamento (era «Amministrazione» 00-20), 30-39 Progettazione, 40-60
+# Esecuzione, 61-90 Altre fasi, 91-98 Chiusura, 99 Archivio.
+GRUPPI_FASI = FC.GRUPPI
 
 
 def gruppo_fase(codice: str | None) -> str | None:
-    """Chiave del gruppo di primo livello della fase dal suo codice ("09" -> "amministrazione")."""
-    try:
-        numero = int(str(codice))
-    except (TypeError, ValueError):
-        return None
-    return next((chiave for da, a, chiave, _n, _d in GRUPPI_FASI if da <= numero <= a), None)
+    """Chiave del gruppo di primo livello della fase dal suo codice ("23" -> "affidamento")."""
+    return FC.gruppo(codice)
 
 
 def gruppi_fasi_out() -> list[dict]:
@@ -110,23 +99,25 @@ def gruppi_fasi_out() -> list[dict]:
 
 
 def sottocartella_fase(codice: str, nome: str) -> str:
-    """Nome della cartella di fase delle regole v04: "09_Atto"."""
-    return f"{codice}_{nome}"
+    """Nome della cartella di fase: "23_Aggiudicazione", "12_Busta_Amm" (trattino basso nei nomi
+    composti, regole v06)."""
+    return f"{codice}_{'_'.join(nome.split())}"
 
 
-CODICE_FASE = re.compile(r"^(0[1-9]|[1-9]\d)$")
+CODICE_FASE = re.compile(r"^\d\d$")  # 00-99 (00_Corrisp dalla v06)
 
 
 async def fasi_ente(db: AsyncSession, ente_id: str, *, anche_inattive: bool = False) -> list[Fase]:
-    """Le fasi dell'ente in ordine; al primo uso, se non ce n'è nessuna, le cartelle di fase
-    delle regole v04 (la migrazione 0060 le inserisce per gli enti già presenti)."""
+    """Le fasi dell'ente in ordine; al primo uso, se non ce n'è nessuna, le fasi v06 (la
+    migrazione 0108 le porta negli enti già presenti)."""
     tutte = list(
         (await db.scalars(select(Fase).where(Fase.ente_id == ente_id).order_by(Fase.ordine, Fase.codice))).all()
     )
     if not tutte:
-        for codice, nome, descrizione in FASI_V04:
-            db.add(Fase(ente_id=ente_id, codice=codice, nome=nome, nome_sottocartella=sottocartella_fase(codice, nome),
-                        descrizione=descrizione, ordine=int(codice) * 10, attiva=True, provvisoria=False))  # fmt: skip
+        for f in FASI_V06:
+            db.add(Fase(ente_id=ente_id, codice=f.codice, nome=f.nome, nome_sottocartella=f.cartella,
+                        descrizione=f.descrizione, parole_chiave=f.parole, bitrix_lavori=f.bitrix_lavori,
+                        bitrix_servizi=f.bitrix_servizi, ordine=f.ordine, attiva=True, provvisoria=False))  # fmt: skip
         await db.commit()
         return await fasi_ente(db, ente_id, anche_inattive=anche_inattive)
     return tutte if anche_inattive else [f for f in tutte if f.attiva]
@@ -143,6 +134,9 @@ def fase_out(f: Fase) -> dict:
         "attiva": f.attiva,
         "provvisoria": f.provvisoria,
         "gruppo": gruppo_fase(f.codice),
+        "parole_chiave": f.parole_chiave,
+        "bitrix_lavori": f.bitrix_lavori,
+        "bitrix_servizi": f.bitrix_servizi,
     }
 
 
@@ -646,15 +640,15 @@ async def ambito_atti(db: AsyncSession, dbn: AsyncSession | None, user) -> Ambit
     return AmbitoAtti(AMBITO_PROPRI, codice, rup=scelta)
 
 
-GRUPPO_FASI_AMMINISTRATIVE = "amministrazione"  # fasi 00-20
+GRUPPO_FASI_AMMINISTRATIVE = "affidamento"  # gruppo Affidamento, fasi v06 00-29 (era «amministrazione» 00-20)
 
 
 def puo_eliminare(ambito: AmbitoAtti, *, autore: bool, del_rup: bool, gruppo: str | None) -> bool:
     """Chi elimina un atto (decisione dell'utente del 30/11/2026):
     - Admin: tutti gli atti;
-    - Amministrativi: solo gli atti delle fasi 00-20 (Amministrazione), di qualunque contratto;
+    - Amministrativi: solo gli atti delle fasi del gruppo Affidamento (00-29), di qualunque contratto;
     - RUP: gli atti dei contratti di cui è RUP oggi (e i propri senza contratto), tranne quelli
-      delle fasi 00-20;
+      del gruppo Affidamento (dal 18/12/2026 le fasi 00-29 v06; prima «Amministrazione» 00-20);
     - gli altri gruppi: i propri atti (come in atti-pa).
     `gruppo` è il gruppo di primo livello della fase dell'atto (gruppo_fase), None se senza fase."""
     amministrativa = gruppo == GRUPPO_FASI_AMMINISTRATIVE

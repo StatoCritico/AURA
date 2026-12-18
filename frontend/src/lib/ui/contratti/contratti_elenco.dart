@@ -12,7 +12,8 @@ List<Map<String, dynamic>> _lista(Map<String, dynamic> rif, String chiave) =>
     (rif[chiave] as List? ?? const []).cast<Map<String, dynamic>>();
 
 /// Lettere delle categorie del codice AAXNN di una famiglia (filtro rapido): I ed E sono i
-/// Servizi professionali, le altre gli affidamenti e i contratti.
+/// Servizi professionali, le altre gli affidamenti; Diretti, Accordi quadro, Contratti
+/// applicativi, Gare e Global le hanno tutte.
 List<(String, String)> categorieDellaFamiglia(Map<String, dynamic> rif, String? macro) {
   // macro può indicare più famiglie insieme ("affidamento|servizio_professionale"): si uniscono le lettere
   final famiglie = macro?.split('|').toSet();
@@ -119,6 +120,7 @@ class ElencoContratti extends StatefulWidget {
     required this.riferimenti,
     this.macro,
     this.filtroRapido,
+    this.vuota = 'Nessun contratto con questi filtri',
     this.solaLettura = false,
     this.schede = const [],
     this.controllerSchede,
@@ -126,12 +128,16 @@ class ElencoContratti extends StatefulWidget {
 
   final Map<String, dynamic> riferimenti;
 
-  /// Famiglia (affidamento, accordo_quadro, contratto_applicativo, servizio_professionale);
-  /// null: tutti i contratti.
+  /// Famiglia: diretto (affidamenti e servizi professionali), accordo_quadro,
+  /// contratto_applicativo, gara, global (o affidamento, servizio_professionale; più d'una con
+  /// "|"); null: tutti i contratti.
   final String? macro;
 
   /// 'categoria': filtro rapido a pulsanti.
   final String? filtroRapido;
+
+  /// Testo dell'elenco vuoto.
+  final String vuota;
   final bool solaLettura;
 
   /// Sottovoci di Contratti, a sinistra nella riga in alto.
@@ -270,7 +276,7 @@ class _ElencoContrattiState extends State<ElencoContratti> {
             riprova: () => setState(_carica),
             colonne: colonneContratti(widget.riferimenti, modificabili: !widget.solaLettura, macro: widget.macro),
             righe: snap.data ?? const [],
-            vuota: 'Nessun contratto con questi filtri',
+            vuota: widget.vuota,
             titoloScheda: (r) => [r['codice'], r['titolo']].whereType<String>().join(' – '),
             onSelezione: (r) => setState(() => _selezionato = r),
             onSalvaCampo: widget.solaLettura

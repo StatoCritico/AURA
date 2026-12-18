@@ -27,6 +27,9 @@ dependencies:
   # AURA Patrimonio: griglia tipo foglio di calcolo (MIT); la mappa delle sedi è la pagina web
   # web/mappa3d (MapLibre GL, ripresa da EuGEnio) in un iframe
   trina_grid: ^2.4.0
+  # ora del doppio clic sulle righe degli elenchi (comune/doppio_clic.dart): nei test è quella finta
+  # di flutter_test (già usato da flutter_test e da intl)
+  clock: ^1.1.1
 
 dev_dependencies:
   flutter_test:

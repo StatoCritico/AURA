@@ -68,6 +68,7 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
   final Map<String, List<Voce>> _voci = {};
   int? _id;
   int? _selezionata; // riga selezionata nell'elenco
+  String _ricerca = ''; // casella «Cerca» dell'elenco: resta tornando dalla scheda singola
   bool _costruita = false;
 
   @override
@@ -238,6 +239,8 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
             filtri: _filtri,
             valoriNuove: valoriNuove,
             onSelezione: (id) => setState(() => _selezionata = id),
+            ricerca: _ricerca,
+            onRicerca: (testo) => _ricerca = testo,
             onApri: (id) {
               setState(() => _id = id);
               _schede.animateTo(1);

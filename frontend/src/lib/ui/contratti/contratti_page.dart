@@ -10,9 +10,9 @@ import 'tabelle_riferimento.dart';
 
 /// Voce "Contratti" del menu (chiave `contratti`), sulle tabelle reali di NocoBase: Tipi di
 /// contratto, Codici (CCNN, di AURA), Tipi di ruolo, Classificazioni, Categorie, Contratti (con le
-/// sottovoci Affidamenti, Accordi quadro, Contratti applicativi, Servizi professionali: categorie I
-/// ed E, D87), Operatori, RUP (anagrafica per gli atti, importazione da Word). Contratti, operatori
-/// e RUP hanno la vista doppia Elenco/Scheda.
+/// sottovoci Diretti, Accordi quadro, Contratti applicativi, Gare, Global: common/contratti),
+/// Operatori, RUP (anagrafica per gli atti, importazione da Word). Contratti, operatori e RUP hanno
+/// la vista doppia Elenco/Scheda.
 ///
 /// Collegamento nel menu (home_shell.dart, agente generale): `ContrattiPage(scheda: _scheda)`;
 /// [solaLettura] true: tutta la pagina in consultazione; altrimenti ogni scheda segue il permesso
@@ -58,8 +58,8 @@ class _ContrattiPageState extends State<ContrattiPage> {
     final tutte = <(IconData, String, Widget)>[
       (Icons.category_outlined, 'Tipi di contratto', TabellaRiferimento(tabella: 'tipi', titolo: 'Tipi di contratto',
           solaLettura: ro('Tipi di contratto'),
-          descrizione: 'Tabella tipi_contratto in archivio. AQ → Accordi quadro, CA → Contratti applicativi; gli altri '
-              'tipi sono Affidamenti, salvo le categorie I ed E (Servizi professionali).')),
+          descrizione: 'Tabella tipi_contratto in archivio. AQ → Accordi quadro, CA → Contratti applicativi, BG → Gare, '
+              'GS o GL (global service) → Global; gli altri tipi, e i contratti senza tipo, sono Diretti.')),
       (Icons.gavel_outlined, 'Codici', TabellaRiferimento(tabella: 'codici', titolo: 'Codici', solaLettura: ro('Codici'),
           descrizione: 'Le evoluzioni del codice dei contratti pubblici dal D.Lgs. 50/2016 (tabella di AURA). Il CCNN '
               'vigente alla nascita del contratto gli resta assegnato: i modelli di atto lo seguono.')),
@@ -123,12 +123,21 @@ class _Contratti extends StatelessWidget {
   final Map<String, dynamic> riferimenti;
   final bool solaLettura;
 
+  /// Sottovoci: etichetta, icona, famiglia (`macro` dell'API), filtro rapido, testo dell'elenco vuoto.
   static const _sottovoci = [
-    // pagina unica per imprese e professionisti (utente, 8/12): affidamenti e servizi professionali
-    // insieme, filtrati con le lettere della categoria
-    ('Contratti', Icons.assignment_turned_in_outlined, 'affidamento|servizio_professionale', 'categoria'),
-    ('Accordi quadro', Icons.account_tree_outlined, 'accordo_quadro', 'categoria'),
-    ('Contratti applicativi', Icons.subdirectory_arrow_right, 'contratto_applicativo', 'categoria'),
+    // Diretti (utente, 18/12/2026; prima «Contratti», pagina unica per imprese e professionisti
+    // dell'8/12): affidamenti diretti, servizi professionali e i contratti senza tipo, cioè tutto
+    // tranne accordi quadro, applicativi, gare e global service; filtrati con le lettere della categoria
+    ('Diretti', Icons.assignment_turned_in_outlined, 'diretto', 'categoria', 'Nessun contratto con questi filtri'),
+    ('Accordi quadro', Icons.account_tree_outlined, 'accordo_quadro', 'categoria', 'Nessun contratto con questi filtri'),
+    ('Contratti applicativi', Icons.subdirectory_arrow_right, 'contratto_applicativo', 'categoria',
+        'Nessun contratto con questi filtri'),
+    // tipo BG in NocoBase
+    ('Gare', Icons.campaign_outlined, 'gara', 'categoria', 'Nessuna gara con questi filtri (tipo di contratto BG)'),
+    // tipo con sigla GS o GL: NocoBase oggi non l'ha e AURA non lo crea; finché manca la sottovoce è vuota
+    ('Global', Icons.all_inclusive, 'global', 'categoria',
+        'Nessun global service. Compaiono qui i contratti di tipo GS o GL: il tipo si crea in archivio (NocoBase), '
+            'in AURA i tipi di contratto sono in sola lettura.'),
   ];
 
   @override
@@ -144,6 +153,7 @@ class _Contratti extends StatelessWidget {
             riferimenti: riferimenti,
             macro: s.$3,
             filtroRapido: s.$4,
+            vuota: s.$5,
             solaLettura: solaLettura,
             schede: schede,
           ),

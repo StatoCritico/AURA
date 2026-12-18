@@ -8,11 +8,14 @@ lavoro.
 - `/riferimenti`: tipi di contratto, classificazioni, categorie (lettera del codice AAXNN), fasi,
   tipi di ruolo, codici degli appalti, famiglie (per menu a tendina e filtri dell'app);
   `/tabelle/<tabella>`: elenco; si modificano solo i codici degli appalti (gli altri vocabolari
-  sono di NocoBase e di Bitrix24).
+  sono di NocoBase e di Bitrix24). Tipi di ruolo: tabella `tipi_ruolo` dell'archivio + tipi usati
+  nei ruoli + elenco di riferimento; `/tabelle/tipi-ruolo/importa` (amministratore) aggiunge alla
+  tabella quelli che mancano, con anteprima (common/contratti/tipi_ruolo.py).
 - `/operatori`: tabella operatori di NocoBase, ricerca libera, autocompletamento, importazione da
   CSV ed esportazione (anche il modello vuoto). Nessun operatore si cancella: si chiude.
-- `/contratti`: filtri anno, classificazione, categoria, operatore, famiglia (Affidamenti,
-  Accordi quadro, Contratti applicativi, Servizi professionali), tipo, accordo quadro, fase, RUP;
+- `/contratti`: filtri anno, classificazione, categoria, operatore, famiglia (Diretti = Affidamenti
+  e Servizi professionali, Accordi quadro, Contratti applicativi, Gare, Global), tipo, accordo
+  quadro, fase, RUP;
   scheda con le schede annidate: applicativi di un accordo quadro, ordini di lavoro (AURA),
   interventi e ruoli (specchi di Bitrix24, sola lettura), storico (trigger di NocoBase).
   Regole: codice, anno, categoria, progressivo e sigla fissi dalla creazione (il codice lo
@@ -23,7 +26,8 @@ lavoro.
 - `/rup`: anagrafica dei RUP (tabella `rup` dell'archivio + `rup_anagrafica` di AURA, codice fiscale e
   data di nascita cifrati e visibili solo con «Usa» sulla scheda RUP); `/rup/import/anteprima` e
   `/rup/import/conferma`: importazione da Word in due tempi (progettazione/aura_rup.md);
-  `/rup/import/ricontrolla`: controlli delle righe corrette a mano nell'anteprima.
+  `/rup/import/ricontrolla`: controlli delle righe corrette a mano nell'anteprima; `/rup/unione`,
+  `/rup/<id>/unisci`, `/rup/<id>/eliminazione` e DELETE `/rup/<id>`: doppioni (solo amministratore).
 
 Permessi: voce `contratti` della matrice dei gruppi (`mostra` per leggere, `usa` per modificare).
 """
@@ -40,18 +44,21 @@ from common.contratti import (
     ETICHETTE_MACRO,
     MACRO_ACCORDO_QUADRO,
     MACRO_AFFIDAMENTO,
-    MACRO_APPLICATIVO,
-    MACRO_SERVIZIO,
+    MACRO_CON_ORDINI,
+    MACRO_FILTRI,
     MACRO_TIPI,
-    SCHEDE_ANNIDATE,
-    SIGLA_ACCORDO_QUADRO,
-    SIGLA_APPLICATIVO,
+    SOTTOVOCI_CONTRATTI,
     condizione_famiglia,
     famiglia,
+    ids_tipi_per_famiglia,
+    macro_tipo,
+    schede_annidate,
+    servizio_professionale,
 )
 from common.contratti import importazione as imp
 from common.contratti import rup_anagrafica as ra
 from common.contratti import rup_import as ri
+from common.contratti import tipi_ruolo as tr
 from common.contratti.modelli import ContrattoAura, OrdineLavoro
 from common.cifratura import ErroreCifratura
 from common.nocobase import scrittura
@@ -187,7 +194,7 @@ def _vista_codice(x: CodiceAppalti) -> dict:
 
 
 def _vista_tipo(t: TipoContratto) -> dict:
-    macro = {SIGLA_ACCORDO_QUADRO: MACRO_ACCORDO_QUADRO, SIGLA_APPLICATIVO: MACRO_APPLICATIVO}.get(t.sigla, MACRO_AFFIDAMENTO)
+    macro = macro_tipo(t.sigla) or MACRO_AFFIDAMENTO
     return {"id": t.id, "sigla": t.sigla, "denominazione": t.denominazione, "codice": t.sigla, "nome": t.denominazione,
             "macro": macro, "attivo": t.valido_al is None}  # fmt: skip
 
@@ -214,9 +221,10 @@ async def _classificazioni(anche_chiusi: bool = False) -> list[Classificazione]:
 
 
 async def _tipi_ruolo() -> list[str]:
-    s = _nb()
-    righe = await s.scalars(select(Ruolo.tipo_ruolo).distinct().where(Ruolo.tipo_ruolo.is_not(None)).order_by(Ruolo.tipo_ruolo))
-    return [r for r in righe if r]
+    """Nomi dei tipi di ruolo: tabella `tipi_ruolo` dell'archivio, valori di `ruoli.tipo_ruolo` ed
+    elenco di riferimento (common/contratti/tipi_ruolo.py)."""
+    voci, _ = await tr.elenco(_nb())
+    return tr.nomi(voci)
 
 
 async def _codici() -> list[CodiceAppalti]:
@@ -257,6 +265,8 @@ async def riferimenti():
         "codici": [_vista_codice(x) for x in await _codici()],
         "rup": [_vista_rup(r, colonne_rup) for r in await _rup()],
         "famiglie": list(MACRO_TIPI),
+        # sottovoci di Contratti nell'ordine del menu (Diretti = affidamenti e servizi professionali)
+        "sottovoci": list(SOTTOVOCI_CONTRATTI),
         "etichette_famiglie": ETICHETTE_MACRO,
     }
 
@@ -272,13 +282,62 @@ async def elenco_tabella(tabella: str):
     if tabella == "classificazioni":
         return {"voci": [_vista_classificazione(x) for x in await _classificazioni(anche_chiusi=True)], "sola_lettura": True}
     if tabella == "tipi-ruolo":
-        return {"voci": [{"id": i, "nome": t} for i, t in enumerate(await _tipi_ruolo(), 1)], "sola_lettura": True}
+        voci, sch = await tr.elenco(_nb())
+        return {"voci": [v.vista(-i) for i, v in enumerate(voci, 1)], "sola_lettura": True,
+                "tabella_presente": sch is not None,
+                "da_importare": sum(1 for v in voci if v.dove != "archivio")}  # fmt: skip
     if tabella == "categorie":
         return {"voci": _categorie(), "sola_lettura": True}
     if tabella == "codici":
         return {"voci": [_vista_codice(x) for x in await _codici()], "sola_lettura": True,
                 "nota": "Tabella unica in archivio (con il servizio di documenti): si modifica nell'archivio"}
     raise _non_trovato("Tabella")
+
+
+class ImportaTipiRuoloIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    conferma: bool = False
+    # nomi delle voci da aggiungere (dall'anteprima); vuoto con la conferma = tutte
+    nomi: list[str] | None = None
+
+
+@bp.post("/tabelle/<tabella>/importa")
+@scrittura_
+async def importa_tipi_ruolo(tabella: str):
+    """«Importa i tipi di ruolo» (solo amministratore): senza `conferma` l'anteprima (colonne trovate
+    nella tabella `tipi_ruolo` dell'archivio e voci che mancano: tipi usati nei ruoli ed elenco di
+    riferimento); con `conferma` aggiunge le voci (solo righe nuove: niente si modifica o si cancella)."""
+    if tabella != "tipi-ruolo":
+        raise _non_trovato("Tabella")
+    if not _e_amministratore():
+        raise ErroreApi(HTTPStatus.FORBIDDEN, "Importare i tipi di ruolo è riservato all'amministratore")
+    dati = corpo(ImportaTipiRuoloIn)
+    s = _nb()
+    voci, sch = await tr.elenco(s)
+    nuove = tr.da_importare(voci)
+    try:
+        tr.controlla(sch)
+    except tr.ErroreImportazione as e:
+        if dati.conferma:
+            raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
+        return {"importabile": False, "motivo": str(e), "colonne": sch.descrivi() if sch else None,
+                "voci": [v.vista(-i) for i, v in enumerate(nuove, 1)], "gia_presenti": 0}  # fmt: skip
+    gia = sum(1 for v in voci if v.dove == "archivio")
+    if not dati.conferma:
+        return {"importabile": True, "motivo": None, "colonne": sch.descrivi(),
+                "voci": [v.vista(-i) for i, v in enumerate(nuove, 1)], "gia_presenti": gia}  # fmt: skip
+    if dati.nomi is not None:
+        scelti = {tr.chiave(n) for n in dati.nomi}
+        nuove = [v for v in nuove if tr.chiave(v.nome) in scelti]
+    try:
+        aggiunti = await tr.importa(s, sch, nuove, _chi())
+    except DBAPIError as e:
+        await s.rollback()
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                        f"Il database dell'archivio ha rifiutato i tipi di ruolo: {messaggio_errore(e)}") from e
+    audit(db(), utente(), "contratti.tipi_ruolo", "", "IMPORTA", {"aggiunti": aggiunti})
+    await _salva(s, db())
+    return {"aggiunti": aggiunti, "nomi": [v.nome for v in nuove], "gia_presenti": gia}
 
 
 def _solo_lettura(tabella: str) -> None:
@@ -627,7 +686,7 @@ def _vista_contratto(c: Contratto, nomi: _Nomi) -> dict:
         "ccnn": codice.codice if codice else None,
         "codice_appalti": codice.denominazione if codice else None,
         "data_nascita": _data(aura.data_nascita) if aura else None,
-        "schede": list(SCHEDE_ANNIDATE.get(macro, ())),
+        "schede": list(schede_annidate(macro, c.categoria)),
         # nomi della versione precedente dell'app
         "oggetto": c.titolo, "parent_id": c.padre_id, "tipo_id": c.tipo_contratto_id,
         "importo_contrattuale": _num(c.importo),
@@ -647,8 +706,9 @@ async def _macro(c: Contratto) -> str:
     return famiglia(c.categoria, tipo.sigla if tipo else None, c.padre_id)
 
 
-async def _ids_tipo(sigla: str) -> list[int]:
-    return [t.id for t in await _tipi(anche_chiusi=True) if t.sigla == sigla]
+async def _ids_tipi() -> dict[str, list[int]]:
+    """Tipi di contratto di accordi quadro, applicativi, gare e global service (anche chiusi)."""
+    return ids_tipi_per_famiglia(await _tipi(anche_chiusi=True))
 
 
 async def _query_contratti():
@@ -678,10 +738,10 @@ async def _query_contratti():
     macro = (request.args.get("macro") or "").strip()
     if macro:
         famiglie = [m.strip() for m in macro.split("|") if m.strip()]
-        if not famiglie or any(m not in MACRO_TIPI for m in famiglie):
-            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Famiglia non valida: {', '.join(MACRO_TIPI)}")
-        id_aq, id_ca = await _ids_tipo(SIGLA_ACCORDO_QUADRO), await _ids_tipo(SIGLA_APPLICATIVO)
-        q = q.where(or_(*[condizione_famiglia(m, id_aq, id_ca) for m in famiglie]))
+        if not famiglie or any(m not in MACRO_FILTRI for m in famiglie):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Famiglia non valida: {', '.join(MACRO_FILTRI)}")
+        ids = await _ids_tipi()
+        q = q.where(or_(*[condizione_famiglia(m, ids) for m in famiglie]))
     testo = (request.args.get("q") or "").strip().lower()
     if testo:
         simile = f"%{testo}%"
@@ -694,7 +754,8 @@ async def _query_contratti():
 @lettura
 async def elenco_contratti():
     """Contratti filtrati per `anno`, `classificazione_id`, `categoria` (lettere, anche più d'una
-    con "|", in OR), `operatore_id`, `macro` (famiglia, anche più d'una con "|", in OR), `tipo_contratto_id`, `padre_id`, `stato` (fase),
+    con "|", in OR), `operatore_id`, `macro` (famiglia, anche più d'una con "|", in OR; `diretto` =
+    affidamenti e servizi professionali, poi `gara`, `global`), `tipo_contratto_id`, `padre_id`, `stato` (fase),
     `rup_email`, `q` (titolo, codice, CIG, CUP, determina), `storico=1` (anche i chiusi); dal più
     recente. `limit` (massimo 5000) e `offset` per le pagine."""
     q = await _query_contratti()
@@ -976,7 +1037,7 @@ async def elenco_ruoli(contratto_id: int):
     else:
         risposta["ruoli"] = []
         risposta["avviso"] = "Il contratto servito dai ruoli arriva con la migrazione v8 dell'archivio"
-    if await _macro(c) == MACRO_SERVIZIO:
+    if servizio_professionale(await _macro(c), c.categoria):
         mappati = list(await s.scalars(base.where(Ruolo.contratto_id == c.id).order_by(Ruolo.id)))
         risposta["ruoli_mappati"] = await _vista_ruoli(mappati, v8)
     return risposta
@@ -1117,9 +1178,12 @@ async def elenco_rup_anagrafica():
         righe = [s.dati(chiave, riservati and chiave is not None) for s in elenco]
     except ErroreCifratura as e:
         raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, str(e)) from e
+    # colonna «Contratti»: contratti correnti con l'e-mail del RUP, tutti i tipi (una sola query)
+    conteggi = await ra.contratti_per_email(_nb(), solo_correnti=True)
     for r in righe:
         r["dichiarazione"] = ra.segnaposto(r)["rup_dichiarazione"] if riservati else None
         r["servizio"] = ra.segnaposto(r)["rup_servizio"]
+        r["contratti"] = conteggi.get((r["email"] or "").strip().lower(), 0)
     return {"rup": righe, "riservati_visibili": riservati, "segnaposto": ra.SEGNAPOSTO}
 
 
@@ -1205,6 +1269,8 @@ class UnioneRupIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     doppione_id: int
     scelte: dict[str, Literal["tieni", "doppione"]] = {}
+    # casella «Elimina il doppione dopo l'unione» (18/12/2026); senza: il doppione resta non attivo
+    elimina_doppione: bool = False
 
 
 @bp.post("/rup/<int:rup_id>/unisci")
@@ -1212,22 +1278,82 @@ class UnioneRupIn(BaseModel):
 async def unisci_rup(rup_id: int):
     """Unisce il RUP `doppione_id` in `rup_id` (stessa persona inserita due volte): resta
     `rup_id` con la sua e-mail e i valori scelti campo per campo; i contratti del doppione passano
-    a lui; il doppione resta, non attivo. Solo l'amministratore."""
+    a lui; il doppione resta, non attivo, o si elimina con `elimina_doppione`. Solo l'amministratore."""
     if not _e_amministratore():
         raise ErroreApi(HTTPStatus.FORBIDDEN, "Unire due RUP è riservato all'amministratore")
     dati = corpo(UnioneRupIn)
     s = _nb()
     try:
         esito = await ra.unisci(db(), s, ente_id(), _chiave_obbligatoria(), _chi(), rup_id, dati.doppione_id,
-                                dict(dati.scelte))  # fmt: skip
+                                dict(dati.scelte), elimina_doppione=dati.elimina_doppione)  # fmt: skip
     except ra.ErroreRighe as e:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, e.errori[0][1]) from e
     except DBAPIError as e:
         await s.rollback()
         await db().rollback()
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato l'unione: {messaggio_errore(e)}") from e
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                        f"Il database ha rifiutato l'unione, nulla è cambiato: {_motivo_rifiuto(e)}") from e  # fmt: skip
     audit(db(), utente(), "contratti.rup", str(rup_id), "UNISCI",
-          {"doppione": dati.doppione_id, "contratti_spostati": esito["contratti_spostati"]})  # fmt: skip
+          {"doppione": dati.doppione_id, "contratti_spostati": esito["contratti_spostati"],
+           "doppione_eliminato": esito.get("doppione_eliminato", False)})  # fmt: skip
+    email_nuove = esito.pop("_email_nuove", [])
+    await _salva(s, db())
+    if email_nuove:
+        from routers.webhook import accoda_dopo_modifica
+
+        await accoda_dopo_modifica("rup", email=email_nuove)
+    return esito
+
+
+def _motivo_rifiuto(e: DBAPIError) -> str:
+    testo = messaggio_errore(e)
+    if "denied" in testo.lower() or "negat" in testo.lower():
+        testo += (" (all'utente del database di AURA manca il permesso DELETE sulla tabella rup: "
+                  "va eseguito deploy/datitec/permessi_nocobase_rup.sql)")  # fmt: skip
+    return testo
+
+
+@bp.get("/rup/<int:rup_id>/eliminazione")
+@_rup_protetto("usa")
+async def anteprima_eliminazione_rup(rup_id: int):
+    """Per la finestra «Elimina RUP…»: contratti del RUP (correnti e chiusi) da riversare e altri
+    riferimenti. Solo l'amministratore; non scrive nulla."""
+    if not _e_amministratore():
+        raise ErroreApi(HTTPStatus.FORBIDDEN, "Eliminare un RUP è riservato all'amministratore")
+    try:
+        return await ra.anteprima_eliminazione(db(), _nb(), ente_id(), rup_id)
+    except ra.ErroreRighe as e:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, e.errori[0][1]) from e
+
+
+@bp.delete("/rup/<int:rup_id>")
+@_rup_protetto("usa")
+async def elimina_rup(rup_id: int):
+    """Elimina un RUP (doppioni): se ha contratti, `riversa_a` (id di un altro RUP, nella query o
+    nel corpo JSON) è obbligatorio e i contratti passano a lui nella stessa transazione; poi si
+    cancellano la riga di `rup` e la sua anagrafica. Solo l'amministratore."""
+    if not _e_amministratore():
+        raise ErroreApi(HTTPStatus.FORBIDDEN, "Eliminare un RUP è riservato all'amministratore")
+    valore = request.args.get("riversa_a")
+    if valore is None:
+        valore = (request.get_json(silent=True) or {}).get("riversa_a")
+    try:
+        riversa_a = int(valore) if valore not in (None, "") else None
+    except (TypeError, ValueError) as e:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "riversa_a: indica l'id di un RUP") from e
+    s = _nb()
+    try:
+        esito = await ra.elimina(db(), s, ente_id(), _chi(), rup_id, riversa_a)
+    except ra.ErroreRighe as e:
+        stato = HTTPStatus.NOT_FOUND if e.errori[0][1] == "RUP non trovato" else HTTPStatus.UNPROCESSABLE_ENTITY
+        raise ErroreApi(stato, e.errori[0][1]) from e
+    except DBAPIError as e:
+        await s.rollback()
+        await db().rollback()
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                        f"Il database ha rifiutato l'eliminazione, nulla è cambiato: {_motivo_rifiuto(e)}") from e  # fmt: skip
+    audit(db(), utente(), "contratti.rup", str(rup_id), "ELIMINA",
+          {"riversati_a": esito["riversati_a"], "contratti_spostati": esito["contratti_spostati"]})  # fmt: skip
     email_nuove = esito.pop("_email_nuove", [])
     await _salva(s, db())
     if email_nuove:
@@ -1552,8 +1678,8 @@ async def _sedi_scelta() -> list[dict]:
 async def nuovo_ordine(contratto_id: int):
     """Nuovo ordine di lavoro; senza numero, il successivo all'ultimo del contratto."""
     c = await _contratto(contratto_id)
-    if await _macro(c) not in (MACRO_AFFIDAMENTO, MACRO_APPLICATIVO):
-        raise ErroreApi(HTTPStatus.CONFLICT, "Gli ordini di lavoro sono di affidamenti e contratti applicativi")
+    if await _macro(c) not in MACRO_CON_ORDINI:
+        raise ErroreApi(HTTPStatus.CONFLICT, "Gli ordini di lavoro sono di affidamenti, contratti applicativi, gare e global service")
     dati = corpo(OrdineIn).model_dump(exclude_unset=True)
     if dati.get("stato") is None:
         dati.pop("stato", None)

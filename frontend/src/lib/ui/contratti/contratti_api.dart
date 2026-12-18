@@ -29,6 +29,11 @@ class ContrattiApi {
 
   Future<void> eliminaVoce(String tabella, Object id) => api.delete('$base/tabelle/$tabella/$id');
 
+  /// «Importa i tipi di ruolo» (amministratore). Senza [conferma] l'anteprima: {importabile, motivo,
+  /// colonne, voci, gia_presenti}; con [conferma] aggiunge le voci [nomi] (null: tutte): {aggiunti, nomi}.
+  Future<Map<String, dynamic>> importaTipiRuolo({bool conferma = false, List<String>? nomi}) async =>
+      await api.post('$base/tabelle/tipi-ruolo/importa', {'conferma': conferma, 'nomi': ?nomi}) as Map<String, dynamic>;
+
   // --- Operatori ---
 
   Future<List<Map<String, dynamic>>> operatori({String q = '', String tipo = ''}) async =>
@@ -72,9 +77,21 @@ class ContrattiApi {
   Future<Map<String, dynamic>> anteprimaUnioneRup(Object tieni, Object doppione) async =>
       await api.get('$base/rup/unione?tieni=$tieni&doppione=$doppione') as Map<String, dynamic>;
 
-  /// Unisce [doppione] in [tieni]; [scelte]: campo -> «tieni» o «doppione». {contratti_spostati}
-  Future<Map<String, dynamic>> unisciRup(Object tieni, Object doppione, Map<String, String> scelte) async =>
-      await api.post('$base/rup/$tieni/unisci', {'doppione_id': doppione, 'scelte': scelte}) as Map<String, dynamic>;
+  /// Unisce [doppione] in [tieni]; [scelte]: campo -> «tieni» o «doppione»; con [eliminaDoppione]
+  /// il doppione (rimasto senza contratti) si elimina. {contratti_spostati, doppione_eliminato}
+  Future<Map<String, dynamic>> unisciRup(Object tieni, Object doppione, Map<String, String> scelte,
+          {bool eliminaDoppione = false}) async =>
+      await api.post('$base/rup/$tieni/unisci',
+          {'doppione_id': doppione, 'scelte': scelte, 'elimina_doppione': eliminaDoppione}) as Map<String, dynamic>;
+
+  /// Cosa comporta eliminare un RUP (solo amministratore): {id, nome_rup, email, contratti,
+  /// contratti_chiusi, da_riversare, altri_riferimenti}
+  Future<Map<String, dynamic>> anteprimaEliminazioneRup(Object id) async =>
+      await api.get('$base/rup/$id/eliminazione') as Map<String, dynamic>;
+
+  /// Elimina un RUP; se ha contratti passano a [riversaA] (id di un altro RUP), obbligatorio.
+  Future<void> eliminaRup(Object id, {Object? riversaA}) =>
+      api.delete('$base/rup/$id${riversaA == null ? '' : '?riversa_a=$riversaA'}');
 
   /// {modello, nomi, cognomi, separatore, parole_multiple, segnaposto, ad_configurato}
   Future<Map<String, dynamic>> impostazioniImportRup() async =>

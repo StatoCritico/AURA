@@ -9,7 +9,8 @@ import 'cronologia.dart';
 
 /// Scheda singola di un contratto di NocoBase: i dati (tutte le colonne) e le schede annidate
 /// secondo la famiglia (campo `schede` dell'API): accordo quadro → Contratti applicativi;
-/// affidamento e contratto applicativo → Ordini di lavoro (AURA) e Interventi (Bitrix24); tutti →
+/// affidamento, contratto applicativo, gara e global service → Ordini di lavoro (AURA) e
+/// Interventi (Bitrix24); tutti →
 /// Ruoli (Bitrix24, sola lettura); servizio professionale → i ruoli che il professionista copre
 /// sui contratti serviti; sempre la Cronologia (eventi con fonte, D2: cronologia.dart) e lo Storico
 /// delle modifiche (trigger di NocoBase).
@@ -50,15 +51,11 @@ class SchedaContratto extends StatelessWidget {
               riga: contratto,
               onSalvaCampo: solaLettura
                   ? null
+                  // un errore resta alla casella, che lo mostra sotto di sé e torna al valore di prima
                   : (riga, campo, valore) async {
-                      try {
-                        final nuovo = await api.modificaContratto(id, {campoApiContratto(campo): valore});
-                        onAggiornato(nuovo);
-                        return nuovo;
-                      } catch (e) {
-                        if (context.mounted) mostraErrore(context, e);
-                        return null;
-                      }
+                      final nuovo = await api.modificaContratto(id, {campoApiContratto(campo): valore});
+                      onAggiornato(nuovo);
+                      return nuovo;
                     },
             ),
           ]),

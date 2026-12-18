@@ -1,6 +1,8 @@
 # Domande aperte – area Atti (AURA)
 
-1. **Fasi** (risolto il 29/11; regole v04 dal 29/11 sera: 39 fasi, `0063_fasi_v04.sql`): erano le 37 cartelle di fase delle regole v03
+1. **Fasi** (risolto il 29/11; regole v04 dal 29/11 sera: 39 fasi, `0063_fasi_v04.sql`; **dal 18/12 le 52 fasi v06**,
+   `0108_fasi_v06.sql`, file `progettazione/fasi/fasi_contratti_v06.xlsx`; domande aperte in `progettazione/aura_atti.md`,
+   «Fasi v06 – 18/12/2026»): erano le 37 cartelle di fase delle regole v03
    (`01_Istruttoria` … `99_Archivio`, confermate dall'utente), in `0060_fasi.sql` e, per chi
    aveva l'elenco provvisorio, `0062_fasi_v03.sql`. Le sottocartelle si creano al primo
    salvataggio se mancano: va bene, o le crea solo l'agente del file server?

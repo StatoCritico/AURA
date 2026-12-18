@@ -5,11 +5,18 @@ REALI di NocoBase (common/nocobase/modelli.py). Nel database di AURA restano sol
 appalti (CCNN), i dati di AURA per contratto (codice degli appalti assegnato alla nascita) e gli
 ordini di lavoro (common/contratti/modelli.py, migrazione 0050_aura_contratti_extra.sql).
 
-Sottovoci di «Contratti» (famiglie), ricavate da tipo di contratto e categoria:
+Famiglie dei contratti, ricavate da tipo di contratto e categoria (in quest'ordine: vale la prima):
   Accordi quadro          tipo AQ;
   Contratti applicativi   tipo CA, oppure con l'accordo quadro (padre_id);
+  Gare                    tipo BG (bando di gara);
+  Global                  tipo global service: sigla GS o GL (NocoBase oggi non l'ha: la famiglia resta
+                          vuota finché non si crea il tipo in Contratti → Tipi di contratto);
   Servizi professionali   categorie I ed E (D87: la parola «incarichi» non si usa più);
-  Affidamenti             tutti gli altri (affidamenti diretti, bandi di gara, senza tipo).
+  Affidamenti             tutti gli altri (affidamenti diretti, altri tipi, senza tipo).
+
+Sottovoci di Contratti nel menu (18/12/2026), nell'ordine: Diretti (= Affidamenti + Servizi
+professionali, `macro=diretto`), Accordi quadro, Contratti applicativi, Gare, Global. I nomi
+`affidamento` e `servizio_professionale` restano validi nei filtri e nelle classificazioni dei modelli.
 """
 
 from __future__ import annotations
@@ -22,29 +29,82 @@ MACRO_AFFIDAMENTO = "affidamento"
 MACRO_ACCORDO_QUADRO = "accordo_quadro"
 MACRO_APPLICATIVO = "contratto_applicativo"
 MACRO_SERVIZIO = "servizio_professionale"
-MACRO_TIPI = (MACRO_AFFIDAMENTO, MACRO_ACCORDO_QUADRO, MACRO_APPLICATIVO, MACRO_SERVIZIO)
+MACRO_GARA = "gara"
+MACRO_GLOBAL = "global"
+# famiglia del menu che unisce affidamenti e servizi professionali (sottovoce «Diretti»)
+MACRO_DIRETTO = "diretto"
+FAMIGLIE_DIRETTE = (MACRO_AFFIDAMENTO, MACRO_SERVIZIO)
+# famiglie di un singolo contratto (risultato di `famiglia`)
+MACRO_TIPI = (MACRO_AFFIDAMENTO, MACRO_ACCORDO_QUADRO, MACRO_APPLICATIVO, MACRO_SERVIZIO, MACRO_GARA, MACRO_GLOBAL)
+# valori ammessi nel filtro `macro` (anche più d'uno, in OR) e sottovoci del menu, nell'ordine
+MACRO_FILTRI = (MACRO_DIRETTO, *MACRO_TIPI)
+SOTTOVOCI_CONTRATTI = (MACRO_DIRETTO, MACRO_ACCORDO_QUADRO, MACRO_APPLICATIVO, MACRO_GARA, MACRO_GLOBAL)
 ETICHETTE_MACRO = {
     MACRO_AFFIDAMENTO: "Affidamenti", MACRO_ACCORDO_QUADRO: "Accordi quadro",
     MACRO_APPLICATIVO: "Contratti applicativi", MACRO_SERVIZIO: "Servizi professionali",
+    MACRO_GARA: "Gare", MACRO_GLOBAL: "Global", MACRO_DIRETTO: "Diretti",
 }  # fmt: skip
 SIGLA_ACCORDO_QUADRO = "AQ"
 SIGLA_APPLICATIVO = "CA"
+SIGLA_GARA = "BG"
+# global service: nessun tipo in NocoBase al 18/12/2026; AURA non lo crea (la struttura e i
+# vocabolari di NocoBase non si toccano). Si riconosce dalla sigla, maiuscole o minuscole.
+SIGLE_GLOBAL = ("GS", "GL")
 
-# schede annidate della scheda singola, per famiglia
+
+def macro_tipo(sigla: str | None) -> str | None:
+    """Famiglia decisa dal solo tipo di contratto (AQ, CA, gara, global), o None."""
+    s = (sigla or "").strip().upper()
+    if s == SIGLA_ACCORDO_QUADRO:
+        return MACRO_ACCORDO_QUADRO
+    if s == SIGLA_APPLICATIVO:
+        return MACRO_APPLICATIVO
+    if s == SIGLA_GARA:
+        return MACRO_GARA
+    if s in SIGLE_GLOBAL:
+        return MACRO_GLOBAL
+    return None
+
+
+# schede annidate della scheda singola, per famiglia. Gare e global service si eseguono come gli
+# affidamenti (ordini di lavoro, interventi, ruoli); se sono di servizi professionali (categorie I
+# ed E) hanno i ruoli mappati come quelli: vedi `schede_annidate`.
 SCHEDE_ANNIDATE = {
     MACRO_AFFIDAMENTO: ("ordini_lavoro", "interventi", "ruoli"),
     MACRO_ACCORDO_QUADRO: ("applicativi", "ruoli"),
     MACRO_APPLICATIVO: ("ordini_lavoro", "interventi", "ruoli"),
     MACRO_SERVIZIO: ("ruoli_mappati",),
+    MACRO_GARA: ("ordini_lavoro", "interventi", "ruoli"),
+    MACRO_GLOBAL: ("ordini_lavoro", "interventi", "ruoli"),
 }
+# famiglie con gli ordini di lavoro
+MACRO_CON_ORDINI = (MACRO_AFFIDAMENTO, MACRO_APPLICATIVO, MACRO_GARA, MACRO_GLOBAL)
+
+
+def servizio_professionale(macro: str, categoria: str | None) -> bool:
+    """Contratto di servizi professionali (ruoli mappati): la famiglia, o una gara o un global
+    service di categoria I o E."""
+    from common.nocobase.modelli import CATEGORIE_SERVIZI_PROFESSIONALI
+
+    return macro == MACRO_SERVIZIO or (macro in (MACRO_GARA, MACRO_GLOBAL) and categoria in CATEGORIE_SERVIZI_PROFESSIONALI)
+
+
+def schede_annidate(macro: str, categoria: str | None) -> tuple[str, ...]:
+    """Schede annidate della scheda singola di un contratto."""
+    if servizio_professionale(macro, categoria):
+        return SCHEDE_ANNIDATE[MACRO_SERVIZIO]
+    return SCHEDE_ANNIDATE.get(macro, ())
 
 
 def famiglia(categoria: str | None, sigla_tipo: str | None, padre_id: int | None) -> str:
-    """Famiglia (sottovoce) di un contratto."""
-    if sigla_tipo == SIGLA_ACCORDO_QUADRO:
+    """Famiglia di un contratto (una di MACRO_TIPI; mai «diretto», che le unisce)."""
+    dal_tipo = macro_tipo(sigla_tipo)
+    if dal_tipo == MACRO_ACCORDO_QUADRO:
         return MACRO_ACCORDO_QUADRO
-    if sigla_tipo == SIGLA_APPLICATIVO or padre_id is not None:
+    if dal_tipo == MACRO_APPLICATIVO or padre_id is not None:
         return MACRO_APPLICATIVO
+    if dal_tipo is not None:
+        return dal_tipo
     from common.nocobase.modelli import CATEGORIE_SERVIZI_PROFESSIONALI
 
     if categoria in CATEGORIE_SERVIZI_PROFESSIONALI:
@@ -52,23 +112,45 @@ def famiglia(categoria: str | None, sigla_tipo: str | None, padre_id: int | None
     return MACRO_AFFIDAMENTO
 
 
-def condizione_famiglia(macro: str, id_aq: list[int], id_ca: list[int]):
-    """Condizione SQL sui contratti di NocoBase per la famiglia (stesse regole di `famiglia`)."""
+def famiglie_del_filtro(macro: str) -> set[str]:
+    """Famiglie di un contratto comprese nel valore [macro] del filtro («diretto» = affidamenti e
+    servizi professionali)."""
+    return set(FAMIGLIE_DIRETTE) if macro == MACRO_DIRETTO else {macro}
+
+
+def ids_tipi_per_famiglia(tipi) -> dict[str, list[int]]:
+    """Identificativi dei tipi di contratto (oggetti con id e sigla) di AQ, CA, gara e global."""
+    ids: dict[str, list[int]] = {MACRO_ACCORDO_QUADRO: [], MACRO_APPLICATIVO: [], MACRO_GARA: [], MACRO_GLOBAL: []}
+    for t in tipi:
+        m = macro_tipo(t.sigla)
+        if m is not None:
+            ids[m].append(t.id)
+    return ids
+
+
+def condizione_famiglia(macro: str, ids: dict[str, list[int]]):
+    """Condizione SQL sui contratti di NocoBase per la famiglia [macro] (anche «diretto»), con
+    gli identificativi dei tipi di `ids_tipi_per_famiglia`: stesse regole di `famiglia`."""
     from common.nocobase.modelli import CATEGORIE_SERVIZI_PROFESSIONALI, Contratto
 
-    tipo = Contratto.tipo_contratto_id
     # tipo vuoto: in SQL "NULL IN (...)" è sconosciuto, quindi si confronta con un valore che non c'è
-    tipo_noto = func.coalesce(tipo, 0)
-    e_aq = tipo_noto.in_(id_aq) if id_aq else false()
-    e_ca = or_(tipo_noto.in_(id_ca) if id_ca else false(), Contratto.padre_id.is_not(None))
-    servizio = Contratto.categoria.in_(CATEGORIE_SERVIZI_PROFESSIONALI)
-    if macro == MACRO_ACCORDO_QUADRO:
-        return e_aq
-    if macro == MACRO_APPLICATIVO:
-        return and_(not_(e_aq), e_ca)
-    if macro == MACRO_SERVIZIO:
-        return and_(servizio, not_(e_aq), not_(e_ca))
-    return and_(not_(servizio), not_(e_aq), not_(e_ca))
+    tipo_noto = func.coalesce(Contratto.tipo_contratto_id, 0)
+
+    def del_tipo(m: str):
+        return tipo_noto.in_(ids[m]) if ids.get(m) else false()
+
+    e_aq = del_tipo(MACRO_ACCORDO_QUADRO)
+    e_ca = and_(not_(e_aq), or_(del_tipo(MACRO_APPLICATIVO), Contratto.padre_id.is_not(None)))
+    e_gara = and_(not_(e_aq), not_(e_ca), del_tipo(MACRO_GARA))
+    e_global = and_(not_(e_aq), not_(e_ca), del_tipo(MACRO_GLOBAL))
+    # diretti: tutto il resto (anche senza tipo o con un tipo diverso)
+    diretto = and_(not_(e_aq), not_(e_ca), not_(del_tipo(MACRO_GARA)), not_(del_tipo(MACRO_GLOBAL)))
+    # categoria vuota: come il tipo, per non escludere il contratto da tutte e due le famiglie
+    servizio = func.coalesce(Contratto.categoria, "").in_(CATEGORIE_SERVIZI_PROFESSIONALI)
+    return {
+        MACRO_ACCORDO_QUADRO: e_aq, MACRO_APPLICATIVO: e_ca, MACRO_GARA: e_gara, MACRO_GLOBAL: e_global,
+        MACRO_DIRETTO: diretto, MACRO_SERVIZIO: and_(diretto, servizio), MACRO_AFFIDAMENTO: and_(diretto, not_(servizio)),
+    }[macro]  # fmt: skip
 
 
 def codice_vigente(codici, giorno: date | None):

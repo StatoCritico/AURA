@@ -176,7 +176,7 @@ class FiltroRupApi(unittest.TestCase):
         self.assertEqual(self._ids(c, f"?rup={LUCA}"), attesi)
         self.assertEqual(self._ids(c, "?rup=tutti"), attesi)
         self.assertEqual(self._ids(c, "?contratto_id=5"), set())
-        # gli atti dei suoi contratti si aprono e (fuori dalle fasi 00-20) si eliminano; quelli degli altri RUP no
+        # gli atti dei suoi contratti si aprono e (fuori dalle fasi 00-29 Affidamento) si eliminano; quelli degli altri RUP no
         self._ok(c.get(f"/api/v1/bozze/{self.atti[('tecnico', '1')]}"))
         self._ok(c.get(f"/api/v1/bozze/{self.atti[('tecnico', '5')]}"), 404)
         self._ok(c.get(f"/api/v1/bozze/{self.atti[('tecnico', None)]}"), 404)
@@ -213,8 +213,8 @@ class FiltroRupApi(unittest.TestCase):
     # --- eliminazione (decisione del 30/11/2026) ---
 
     def test_eliminazione_per_gruppo_di_fasi(self):
-        """Admin tutto; Amministrativi solo fasi 00-20 di qualunque contratto; RUP i suoi tranne
-        le fasi 00-20; gli altri gruppi i propri."""
+        """Admin tutto; Amministrativi solo le fasi del gruppo Affidamento (00-29) di qualunque
+        contratto; RUP i suoi tranne quelle; gli altri gruppi i propri."""
         fasi = {f["codice"]: f["id"] for f in self._ok(self._client("tecnico").get("/api/v1/fasi"))}
         t = self._client("tecnico")
         modello = next(m for m in t.get("/api/v1/modelli").get_json() if m["codice"] == "AURA_DD_AFFIDAMENTO_DIRETTO_LAVORI")
@@ -223,15 +223,22 @@ class FiltroRupApi(unittest.TestCase):
             r = t.post("/api/v1/bozze", json={"modello_id": modello["id"], "contratto_id": contratto, "fase_id": fasi[fase]})
             return self._ok(r, 201)["id"]
 
-        amm, ese = atto("1", "09"), atto("1", "43")  # contratto 1: RUP Paolo
+        amm, ese = atto("1", "23"), atto("1", "48")  # contratto 1: RUP Paolo
         p, a = self._client("paolo"), self._client("amministrativo")
         elenco = {b["id"]: b["eliminabile"] for b in self._ok(p.get("/api/v1/bozze"))}
         self.assertEqual((elenco[amm], elenco[ese]), (False, True))
         self._ok(p.delete(f"/api/v1/bozze/{amm}"), 404)
         self._ok(a.delete(f"/api/v1/bozze/{ese}"), 404)
-        self._ok(a.delete(f"/api/v1/bozze/{amm}"), 204)  # amministrativo: fase 09 di un contratto non suo
-        self._ok(p.delete(f"/api/v1/bozze/{ese}"), 204)  # RUP: fase 43 del suo contratto
-        x = atto("5", "09")
+        self._ok(a.delete(f"/api/v1/bozze/{amm}"), 204)  # amministrativo: fase 23 di un contratto non suo
+        self._ok(p.delete(f"/api/v1/bozze/{ese}"), 204)  # RUP: fase 48 del suo contratto
+        # 29_Contratto (era 11) resta nel gruppo Affidamento, 33_PFTE (era 21) no
+        con, pfte = atto("1", "29"), atto("1", "33")
+        elenco = {b["id"]: b["eliminabile"] for b in self._ok(p.get("/api/v1/bozze"))}
+        self.assertEqual((elenco[con], elenco[pfte]), (False, True))
+        self._ok(a.delete(f"/api/v1/bozze/{pfte}"), 404)
+        self._ok(a.delete(f"/api/v1/bozze/{con}"), 204)
+        self._ok(p.delete(f"/api/v1/bozze/{pfte}"), 204)
+        x = atto("5", "23")
         self._ok(self._client("admin").delete(f"/api/v1/bozze/{x}"), 204)
 
     def test_logout_cancella_il_cookie(self):
@@ -285,16 +292,21 @@ class FiltroRupApi(unittest.TestCase):
     def test_gruppi_fasi_api(self):
         c = self._client("tecnico")
         gruppi = self._ok(c.get("/api/v1/fasi/gruppi"))
-        self.assertEqual(gruppi[0], {"codice": "amministrazione", "nome": "Amministrazione",
-                                     "descrizione": gruppi[0]["descrizione"], "da": 0, "a": 20})  # fmt: skip
+        self.assertEqual(gruppi[0], {"codice": "affidamento", "nome": "Affidamento",
+                                     "descrizione": gruppi[0]["descrizione"], "da": 0, "a": 29})  # fmt: skip
+        self.assertEqual([(g["codice"], g["da"], g["a"]) for g in gruppi],
+                         [("affidamento", 0, 29), ("progettazione", 30, 39), ("esecuzione", 40, 60),
+                          ("altre", 61, 90), ("chiusura", 91, 98), ("archivio", 99, 99)])  # fmt: skip
         fasi = {f["codice"]: f["gruppo"] for f in self._ok(c.get("/api/v1/fasi"))}
-        self.assertEqual(fasi["09"], "amministrazione")
-        self.assertEqual(fasi["20"], "amministrazione")
-        self.assertEqual(fasi["21"], "progettazione")
-        self.assertEqual(fasi["46"], "esecuzione")
+        self.assertEqual(fasi["00"], "affidamento")
+        self.assertEqual(fasi["23"], "affidamento")
+        self.assertEqual(fasi["29"], "affidamento")
+        self.assertEqual(fasi["31"], "progettazione")  # DOCFAP
+        self.assertEqual(fasi["37"], "progettazione")  # Pareri
+        self.assertEqual(fasi["40"], "esecuzione")  # Professionisti
         self.assertEqual(fasi["59"], "esecuzione")
-        self.assertEqual(fasi["91"], "chiusura")
-        self.assertEqual(fasi["99"], "revoca_archivio")
+        self.assertEqual(fasi["98"], "chiusura")
+        self.assertEqual(fasi["99"], "archivio")
 
 
 class GruppiFasi(unittest.TestCase):
@@ -303,9 +315,9 @@ class GruppiFasi(unittest.TestCase):
         self.assertEqual(numeri, list(range(100)))  # senza buchi né sovrapposizioni, in ordine
         self.assertEqual(len({g[2] for g in aa.GRUPPI_FASI}), len(aa.GRUPPI_FASI))
 
-    def test_ogni_fase_v04_ha_un_gruppo(self):
-        for codice, _nome, _d in aa.FASI_V04:
-            self.assertIsNotNone(aa.gruppo_fase(codice), codice)
+    def test_ogni_fase_v06_ha_un_gruppo(self):
+        for f in aa.FASI_V06:
+            self.assertIsNotNone(aa.gruppo_fase(f.codice), f.codice)
         self.assertIsNone(aa.gruppo_fase("xx"))
         self.assertIsNone(aa.gruppo_fase(None))
 

@@ -17,7 +17,15 @@ from types import SimpleNamespace
 
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
-from common.contratti import codice_vigente, famiglia
+from common.contratti import (
+    SOTTOVOCI_CONTRATTI,
+    codice_vigente,
+    famiglia,
+    famiglie_del_filtro,
+    ids_tipi_per_famiglia,
+    schede_annidate,
+    servizio_professionale,
+)
 from common.contratti import importazione as imp
 
 RADICE = Path(__file__).resolve().parents[2]
@@ -82,6 +90,27 @@ class Famiglie(unittest.TestCase):
         self.assertEqual(famiglia("E", "AD", None), "servizio_professionale")
         self.assertEqual(famiglia("L", "AD", None), "affidamento")
         self.assertEqual(famiglia("U", None, None), "affidamento")
+        # 18/12/2026: gare (BG) e global service (GS o GL, anche minuscole) hanno la loro famiglia
+        self.assertEqual(famiglia("L", "BG", None), "gara")
+        self.assertEqual(famiglia("I", "BG", None), "gara")
+        self.assertEqual(famiglia("S", "GS", None), "global")
+        self.assertEqual(famiglia("S", " gl ", None), "global")
+        self.assertEqual(famiglia("S", "BG", 2), "contratto_applicativo")  # con l'accordo quadro
+        self.assertEqual(famiglia("S", "GSX", None), "affidamento")
+
+    def test_sottovoci_e_schede(self):
+        self.assertEqual(SOTTOVOCI_CONTRATTI, ("diretto", "accordo_quadro", "contratto_applicativo", "gara", "global"))
+        self.assertEqual(famiglie_del_filtro("diretto"), {"affidamento", "servizio_professionale"})
+        self.assertEqual(famiglie_del_filtro("gara"), {"gara"})
+        tipi = [SimpleNamespace(id=i, sigla=s) for i, s in ((1, "AQ"), (2, "CA"), (3, "AD"), (4, "BG"), (5, "gs"), (6, "GL"))]
+        self.assertEqual(ids_tipi_per_famiglia(tipi), {"accordo_quadro": [1], "contratto_applicativo": [2], "gara": [4],
+                                                       "global": [5, 6]})  # fmt: skip
+        self.assertEqual(schede_annidate("gara", "L"), ("ordini_lavoro", "interventi", "ruoli"))
+        self.assertEqual(schede_annidate("global", "S"), ("ordini_lavoro", "interventi", "ruoli"))
+        self.assertEqual(schede_annidate("gara", "I"), ("ruoli_mappati",))  # gara di servizi professionali
+        self.assertEqual(schede_annidate("accordo_quadro", "I"), ("applicativi", "ruoli"))
+        self.assertTrue(servizio_professionale("servizio_professionale", "E"))
+        self.assertFalse(servizio_professionale("affidamento", "I"))  # non succede: I ed E sono servizi
 
 
 class Valori(unittest.TestCase):

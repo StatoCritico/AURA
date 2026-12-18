@@ -19,7 +19,7 @@ adattate ai contratti dell'Ufficio tecnico:
 
 Fonti, dalla più affidabile:
   1. dati strutturati (NocoBase e AURA): fonte = tabella e campo, affidabilità «alta»;
-  2. documenti nelle cartelle delle fasi v04 (`NN_Fase`): fonte = percorso del file; la data
+  2. documenti nelle cartelle delle fasi (`NN_Fase`, v06; riconosciute anche con i nomi v04 e v05): fonte = percorso del file; la data
      scritta nel nome ha affidabilità «media», la data di modifica del file (ripiego dichiarato)
      «bassa» e non crea conflitti;
   3. (passo successivo) date trovate nel testo dei documenti dal modello linguistico interno,
@@ -39,6 +39,8 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
+
+from common.fasi_contratti import fase_da_cartella
 
 log = logging.getLogger("common.contratti.cronologia")
 
@@ -295,7 +297,7 @@ class Candidato:
     data: DataParziale
     descrizione: str
     fonte: Fonte
-    fase: str | None = None  # codice della fase v04 (cartella NN_Fase), se viene da un file
+    fase: str | None = None  # codice della fase v06 (cartella NN_Fase riconosciuta), se viene da un file
 
     def __post_init__(self):
         if self.tipo not in TIPI_EVENTO:
@@ -515,34 +517,37 @@ def scadenze(eventi: list[Evento], regole: tuple[RegolaScadenza, ...] | None = N
 
 # --- documenti nelle cartelle delle fasi ------------------------------------------------------
 
-# Fasi v04 (common/atti_aura.FASI_V04) -> (tipo predefinito, [(parole nel nome, tipo)]): le
+# Fasi v06 (common/fasi_contratti.FASI_V06) -> (tipo predefinito, [(parole nel nome, tipo)]): le
 # parole si cercano nel nome del file in minuscolo, con "_" e "-" come spazi; la prima che
 # corrisponde decide. Gli eventi unici (stipula, consegna, ultimazione...) nascono solo dal
-# documento che li nomina, non da ogni file della fase (polizze, corrispondenza...).
+# documento che li nomina, non da ogni file della fase (polizze, corrispondenza...). Le cartelle con
+# i nomi v04 o v05 si riconoscono con common/fasi_contratti.riconosci_cartella (09_Atto -> 23).
 REGOLE_FASI: dict[str, tuple[str, list[tuple[str, str]]]] = {
     "01": ("documento", []),
-    "03": ("invito", []),
-    "04": ("documento", []),
-    "05": ("offerta", []),
-    "07": ("controlli", []),
-    "09": ("atto", [(r"affidament|aggiudicaz", "affidamento")]),
-    "10": ("accesso_atti", []),
-    "11": ("documento", [(r"\bcontratt|stipul|scrittura privata|lettera contratto", "stipula")]),
-    "13": ("documento", []),
-    "15": ("modifica", []),
-    "16": ("modifica", []),
-    "17": ("variante", []),
-    "18": ("documento", []),
-    "19": ("ordine", []),
-    "20": ("pagamento", []),
-    "41": ("documento", [(r"consegn|avvio|inizio lavori", "inizio")]),
-    "43": ("documento", [(r"ripres", "ripresa"), (r"sospens", "sospensione")]),
-    "45": ("sal", [(r"fattur|mandat|liquidaz", "pagamento")]),
-    "46": ("subappalto", []),
-    "47": ("subappalto", []),
-    "48": ("proroga", []),
-    "49": ("sospensione", [(r"ripres", "ripresa")]),
-    "51": ("documento", [(r"ultimaz|fine (dei )?lavori", "ultimazione")]),
+    "05": ("avvio_procedura", []),
+    "08": ("invito", []),
+    "12": ("offerta", []),
+    "13": ("offerta", []),
+    "14": ("offerta", []),
+    "20": ("controlli", []),
+    "23": ("atto", [(r"affidament|aggiudicaz", "affidamento")]),
+    "25": ("documento", []),
+    "26": ("accesso_atti", []),
+    "29": ("documento", [(r"\bcontratt|stipul|scrittura privata|lettera contratto", "stipula")]),
+    "40": ("documento", []),
+    "41": ("modifica", []),
+    "42": ("modifica", []),
+    "43": ("variante", []),
+    "44": ("ordine", []),
+    "45": ("pagamento", []),
+    "47": ("documento", [(r"consegn|avvio|inizio lavori", "inizio")]),
+    "48": ("documento", [(r"ripres", "ripresa"), (r"sospens", "sospensione")]),
+    "49": ("sal", [(r"fattur|mandat|liquidaz", "pagamento")]),
+    "50": ("subappalto", []),
+    "51": ("subappalto", []),
+    "52": ("proroga", []),
+    "53": ("sospensione", [(r"ripres", "ripresa")]),
+    "54": ("documento", [(r"ultimaz|fine (dei )?lavori", "ultimazione")]),
     "59": ("controlli", []),
     "91": ("documento", [(r"\bcre\b|regolare esecuzione", "cre")]),
     "93": ("documento", []),
@@ -551,7 +556,6 @@ REGOLE_FASI: dict[str, tuple[str, list[tuple[str, str]]]] = {
 }  # fmt: skip
 # fasi che non raccontano la storia del contratto: normativa e versioni superate
 FASI_ESCLUSE = frozenset({"02", "99"})
-CARTELLA_FASE = re.compile(r"^(\d{2})_(.+)$")
 _FILE_IGNORATI = re.compile(r"^(\.|~\$)|^(thumbs\.db|desktop\.ini)$", re.I)
 LIMITE_FILE = 2000
 
@@ -567,8 +571,9 @@ def tipo_da_file(fase: str | None, nome: str) -> str:
 
 def documenti_cartella(cartella: Path, *, limite: int = LIMITE_FILE) -> tuple[list[Candidato], list[str]]:
     """Candidati dai file della cartella del contratto: quelli nella cartella stessa e quelli
-    (anche nelle sottocartelle) delle cartelle di fase NN_Fase, tranne 02_Normative e
-    99_Archivio; le altre sottocartelle (es. i contratti applicativi dentro l'accordo quadro) no.
+    (anche nelle sottocartelle) delle cartelle di fase riconosciute (nomi v06, v05, v04 o parole
+    chiave: common/fasi_contratti.riconosci_cartella), tranne normativa (02) e archivio (99); le
+    altre sottocartelle (la cartella _Lavoro, i contratti applicativi dentro l'accordo quadro) no.
     Data: quella scritta nel nome (affidabilità media) o, in mancanza, la data di modifica del file
     (ripiego dichiarato, affidabilità bassa). Restituisce anche gli avvisi (file oltre il limite)."""
     candidati: list[Candidato] = []
@@ -579,10 +584,10 @@ def documenti_cartella(cartella: Path, *, limite: int = LIMITE_FILE) -> tuple[li
     for voce in sorted(cartella.iterdir(), key=lambda p: p.name.lower()):
         if voce.is_file():
             da_leggere.append((voce, None))
-        elif voce.is_dir() and (m := CARTELLA_FASE.match(voce.name)) and m.group(1) not in FASI_ESCLUSE:
+        elif voce.is_dir() and (fase := fase_da_cartella(voce.name)) and fase not in FASI_ESCLUSE:
             for radice, cartelle, file in os.walk(voce):
                 cartelle[:] = sorted(c for c in cartelle if not c.startswith("."))
-                da_leggere.extend((Path(radice) / f, m.group(1)) for f in sorted(file))
+                da_leggere.extend((Path(radice) / f, fase) for f in sorted(file))
     for percorso, fase in da_leggere:
         if _FILE_IGNORATI.search(percorso.name) or percorso.is_symlink():
             continue

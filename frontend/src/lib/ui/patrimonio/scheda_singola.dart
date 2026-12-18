@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../comune/campi_scheda.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import 'api_patrimonio.dart';
 import 'navigazione.dart';
 import 'scheda_sintetica.dart';
 
-/// Vista "Scheda singola": tutti i campi di una riga, modificabili, e gli elementi collegati
+/// Vista "Scheda singola": tutti i campi di una riga, ciascuno nella sua casella e modificabile
+/// con un clic (si salva da solo: Invio o uscita dal campo; Esc annulla), e gli elementi collegati
 /// (comuni e sedi di un ambito, padiglioni, unità catastali e visure di una sede...). In alto
 /// si sceglie la riga ([onScegli]); [azioni] aggiunge pulsanti propri della pagina (per la sede:
 /// "Apri catasto").
@@ -37,11 +39,9 @@ class _SchedaSingolaState extends State<SchedaSingola> {
   List<ColonnaPatrimonio> _colonne = const [];
   List<Voce> _scelta = const [];
   final Map<String, List<Voce>> _vociRif = {};
+  final Map<String, String> _erroriRif = {};
   Map<String, dynamic>? _dati;
-  final Map<String, TextEditingController> _testi = {};
-  final Map<String, Object?> _cambiati = {};
   bool _carico = true;
-  bool _salvo = false;
   String? _errore;
 
   @override
@@ -58,14 +58,6 @@ class _SchedaSingolaState extends State<SchedaSingola> {
     }
   }
 
-  @override
-  void dispose() {
-    for (final c in _testi.values) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
   Future<void> _carica() async {
     setState(() {
       _carico = true;
@@ -79,15 +71,11 @@ class _SchedaSingolaState extends State<SchedaSingola> {
       }
       final dati = widget.id == null ? null : await _ap.scheda(widget.tabella, widget.id!);
       if (!mounted) return;
-      final riga = (dati?['riga'] as Map<String, dynamic>?) ?? const {};
-      for (final c in colonne) {
-        (_testi[c.campo] ??= TextEditingController()).text = _testo(c, riga[c.campo]);
-      }
       setState(() {
         _colonne = colonne;
         _scelta = scelta;
         _dati = dati;
-        _cambiati.clear();
+        _erroriRif.clear();
         _carico = false;
       });
     } catch (e) {
@@ -104,76 +92,107 @@ class _SchedaSingolaState extends State<SchedaSingola> {
     if (v == null) return '';
     if (c.tipo == 'numero' && v is num) return v.toString().replaceAll('.', ',');
     if (c.tipo == 'booleano') return v == true ? 'sì' : 'no';
+    if (c.tipo == 'data') return formatData(v);
     return v.toString();
   }
 
-  Future<void> _salva() async {
-    setState(() => _salvo = true);
-    try {
-      await _ap.modifica(widget.tabella, widget.id!, Map.of(_cambiati));
-      if (!mounted) return;
-      mostraMessaggio(context, 'Scheda salvata');
-      await _carica();
-    } catch (e) {
-      if (mounted) mostraErrore(context, e);
-    } finally {
-      if (mounted) setState(() => _salvo = false);
-    }
+  /// Salva un solo campo (la stessa chiamata e gli stessi controlli del server di prima) e
+  /// aggiorna la riga senza ricaricare la scheda: posizione e scorrimento restano. Un errore
+  /// torna alla casella, che lo mostra sotto di sé.
+  Future<void> _salvaCampo(String campo, Object? valore) async {
+    final nuova = await _ap.modifica(widget.tabella, widget.id!, {campo: valore});
+    if (!mounted || _dati == null) return;
+    setState(() => _dati = {
+          ..._dati!,
+          'riga': {...(_dati!['riga'] as Map<String, dynamic>), ...nuova},
+        });
   }
 
   Widget _campo(ColonnaPatrimonio c, Map<String, dynamic> riga, Map<String, dynamic> etichette) {
     final etichetta = c.obbligatoria ? '${c.etichetta} *' : c.etichetta;
+    final Widget casella;
     if (c.solaLettura || soloConsultazione(context)) {
       final nomi = etichette[c.campo] as Map<String, dynamic>?;
       final Object? v = c.tipo == 'rif' ? (nomi?['${riga[c.campo]}'] ?? riga[c.campo]) : riga[c.campo];
-      return InputDecorator(
-        decoration: InputDecoration(labelText: etichetta, border: InputBorder.none),
-        child: Text(v == null ? '—' : _testo(c, v)),
-      );
+      casella = CasellaScheda(etichetta: etichetta, testo: _testo(c, v), multiriga: c.tipo == 'testo_lungo');
+    } else {
+      switch (c.tipo) {
+        case 'booleano':
+          casella = SceltaScheda(
+            etichetta: etichetta,
+            valore: riga[c.campo] as bool?,
+            scelte: const [(true, 'sì'), (false, 'no')],
+            onSalva: (v) => _salvaCampo(c.campo, v),
+          );
+        case 'scelta':
+          casella = SceltaScheda(
+            etichetta: etichetta,
+            valore: riga[c.campo],
+            scelte: [for (final o in c.opzioni) (o, o)],
+            onSalva: (v) => _salvaCampo(c.campo, v),
+          );
+        case 'rif':
+          final voci = _vociRif[c.campo] ?? const <Voce>[];
+          final schema = Theme.of(context).colorScheme;
+          OutlineInputBorder bordo(Color colore, [double spessore = 1]) => OutlineInputBorder(
+                borderRadius: BorderRadius.circular(4),
+                borderSide: BorderSide(color: colore, width: spessore),
+              );
+          casella = Semantics(
+            container: true,
+            label: etichetta,
+            child: DropdownMenu<int?>(
+              // ricreato quando il valore cambia (salvato o tornato com'era)
+              key: ValueKey('${c.campo}-${riga[c.campo]}-${_erroriRif[c.campo]}'),
+              initialSelection: riga[c.campo] as int?,
+              expandedInsets: EdgeInsets.zero,
+              enableFilter: true,
+              requestFocusOnTap: true,
+              menuHeight: 320,
+              errorText: _erroriRif[c.campo],
+              inputDecorationTheme: InputDecorationTheme(
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                border: bordo(schema.outline),
+                enabledBorder: bordo(schema.outline),
+                focusedBorder: bordo(schema.primary, 2),
+                errorBorder: bordo(schema.error),
+                errorMaxLines: 4,
+              ),
+              dropdownMenuEntries: [
+                const DropdownMenuEntry<int?>(value: null, label: '—'),
+                for (final v in voci) DropdownMenuEntry<int?>(value: v.id, label: v.etichetta),
+              ],
+              onSelected: (v) async {
+                if (v == riga[c.campo]) return;
+                setState(() => _erroriRif.remove(c.campo));
+                try {
+                  await _salvaCampo(c.campo, v);
+                } catch (e) {
+                  if (mounted) setState(() => _erroriRif[c.campo] = testoErroreCampo(e));
+                }
+              },
+            ),
+          );
+        default:
+          casella = CasellaScheda(
+            etichetta: etichetta,
+            testo: _testo(c, riga[c.campo]),
+            multiriga: c.tipo == 'testo_lungo',
+            destra: c.tipo == 'intero' || c.tipo == 'numero',
+            suggerimento: c.tipo == 'data' ? 'gg/mm/aaaa' : null,
+            // il testo va al server come prima: è lui a controllarlo e convertirlo
+            onSalva: (t) => _salvaCampo(c.campo, t),
+            scegli: c.tipo == 'data'
+                ? (context) async {
+                    final d = await scegliData(context, daIso(riga[c.campo] as String?));
+                    return d == null ? null : formatData(isoData(d));
+                  }
+                : null,
+          );
+      }
     }
-    switch (c.tipo) {
-      case 'booleano':
-      case 'scelta':
-        final opzioni = c.tipo == 'booleano' ? const ['sì', 'no'] : c.opzioni;
-        final attuale = _cambiati.containsKey(c.campo)
-            ? (_cambiati[c.campo] is bool ? (_cambiati[c.campo] == true ? 'sì' : 'no') : _cambiati[c.campo] as String?)
-            : (_testo(c, riga[c.campo]).isEmpty ? null : _testo(c, riga[c.campo]));
-        return DropdownButtonFormField<String>(
-          key: ValueKey('${c.campo}-${widget.id}-${identityHashCode(_dati)}'),
-          initialValue: opzioni.contains(attuale) ? attuale : null,
-          decoration: InputDecoration(labelText: etichetta),
-          items: [
-            const DropdownMenuItem<String>(value: null, child: Text('—')),
-            for (final o in opzioni) DropdownMenuItem(value: o, child: Text(o)),
-          ],
-          onChanged: (v) => setState(() => _cambiati[c.campo] = c.tipo == 'booleano' ? (v == null ? null : v == 'sì') : v),
-        );
-      case 'rif':
-        final voci = _vociRif[c.campo] ?? const <Voce>[];
-        final attuale = _cambiati.containsKey(c.campo) ? _cambiati[c.campo] as int? : riga[c.campo] as int?;
-        return DropdownMenu<int?>(
-          key: ValueKey('${c.campo}-${widget.id}-${identityHashCode(_dati)}'),
-          initialSelection: attuale,
-          label: Text(etichetta),
-          expandedInsets: EdgeInsets.zero,
-          enableFilter: true,
-          requestFocusOnTap: true,
-          menuHeight: 320,
-          dropdownMenuEntries: [
-            const DropdownMenuEntry<int?>(value: null, label: '—'),
-            for (final v in voci) DropdownMenuEntry<int?>(value: v.id, label: v.etichetta),
-          ],
-          onSelected: (v) => setState(() => _cambiati[c.campo] = v),
-        );
-      default:
-        return TextField(
-          controller: _testi[c.campo],
-          maxLines: c.tipo == 'testo_lungo' ? 3 : 1,
-          decoration: InputDecoration(
-              labelText: etichetta, helperText: c.tipo == 'data' ? 'gg/mm/aaaa' : null),
-          onChanged: (v) => setState(() => _cambiati[c.campo] = v),
-        );
-    }
+    return RigaCampoScheda(etichetta: etichetta, aiuto: c.aiuto, child: casella);
   }
 
   void _apriCollegato(String tabella, int id) {
@@ -201,15 +220,6 @@ class _SchedaSingolaState extends State<SchedaSingola> {
           onSelected: widget.onScegli,
         ),
         if (_dati != null && widget.azioni != null) ...widget.azioni!(context, _dati!['riga'] as Map<String, dynamic>),
-        // AURA: con «Mostra» (sola consultazione) visibile ma disattivato
-        if (_dati != null)
-          AzioneModifica(
-            child: FilledButton.icon(
-              onPressed: _cambiati.isEmpty || _salvo ? null : _salva,
-              icon: const Icon(Icons.save_outlined),
-              label: const Text('Salva'),
-            ),
-          ),
       ]),
     );
     Widget corpo;
@@ -226,10 +236,19 @@ class _SchedaSingolaState extends State<SchedaSingola> {
       corpo = ListView(padding: const EdgeInsets.all(16), children: [
         Text(_dati!['etichetta'].toString(), style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
-        Wrap(spacing: 16, runSpacing: 12, children: [
-          for (final c in _colonne.where((c) => c.tipo != 'json'))
-            SizedBox(width: c.tipo == 'testo_lungo' ? 576 : 280, child: _campo(c, riga, etichette)),
-        ]),
+        // un campo per riga, a due colonne se c'è spazio; la chiave ricrea le caselle cambiando riga
+        LayoutBuilder(
+          key: ValueKey(widget.id),
+          builder: (context, vincoli) {
+            final larghezza = vincoli.maxWidth > 1000 ? (vincoli.maxWidth - 24) / 2 : vincoli.maxWidth;
+            return FocusTraversalGroup(
+              child: Wrap(spacing: 24, runSpacing: 8, children: [
+                for (final c in _colonne.where((c) => c.tipo != 'json'))
+                  SizedBox(width: larghezza, child: _campo(c, riga, etichette)),
+              ]),
+            );
+          },
+        ),
         for (final e in collegati.entries) ...[
           const SizedBox(height: 20),
           Text('${titoliTabelle[e.key]?.$2 ?? e.key} (${(e.value as List).length})',

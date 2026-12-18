@@ -12,7 +12,7 @@
 # A ogni rilascio che cambia i contenuti si aumenta la versione.
 
 nome: Modelli AURA Ufficio tecnico AUSL
-versione: "2026.11-1"
+versione: "2026.12-1"  # 18/12/2026: fasi v06 nella classificazione dei modelli
 descrizione: >-
   Modelli di partenza per l'Ufficio tecnico di un'Azienda USL secondo il D.Lgs. 36/2023
   (testo vigente dopo il correttivo D.Lgs. 209/2024): determinazione a contrarre e

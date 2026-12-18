@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:atti_pa/api/api_client.dart';
+import 'package:atti_pa/ui/bozze/nuovo_atto.dart';
 import 'package:atti_pa/ui/contratti/contratti_elenco.dart';
 import 'package:atti_pa/ui/contratti/contratti_page.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ void main() {
     'tipi': [
       {'id': 1, 'sigla': 'AQ', 'denominazione': 'Accordo quadro', 'macro': 'accordo_quadro'},
       {'id': 3, 'sigla': 'AD', 'denominazione': 'Affidamento diretto', 'macro': 'affidamento'},
+      {'id': 4, 'sigla': 'BG', 'denominazione': 'Bando di gara', 'macro': 'gara'},
     ],
     'classificazioni': [
       {'id': 2, 'sigla': 'MSTR', 'denominazione': 'Manutenzione straordinaria'},
@@ -38,7 +40,8 @@ void main() {
     'rup': [
       {'id': 1, 'nome': 'Paolo Bianco', 'email': 'paolo.bianco@auslromagna.it'},
     ],
-    'famiglie': ['affidamento', 'accordo_quadro', 'contratto_applicativo', 'servizio_professionale'],
+    'famiglie': ['affidamento', 'accordo_quadro', 'contratto_applicativo', 'servizio_professionale', 'gara', 'global'],
+    'sottovoci': ['diretto', 'accordo_quadro', 'contratto_applicativo', 'gara', 'global'],
   };
   final contratto = {
     'id': 1,
@@ -68,10 +71,13 @@ void main() {
         '/api/v1/contratti/contratti/anni' => {
           'anni': [2025],
         },
-        '/api/v1/contratti/contratti' => {
-          'contratti': [contratto],
-          'totale': 1,
-        },
+        // la sottovoce Global è vuota: nessun tipo global service in archivio
+        '/api/v1/contratti/contratti' => r.url.queryParameters['macro'] == 'global'
+            ? {'contratti': <Object>[], 'totale': 0}
+            : {
+                'contratti': [contratto],
+                'totale': 1,
+              },
         _ => {'voci': <Object>[], 'operatori': <Object>[]},
       };
       return http.Response.bytes(utf8.encode(jsonEncode(corpo)), 200, headers: {'content-type': 'application/json'});
@@ -83,16 +89,17 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // pagina unica: niente sottovoci separate per imprese e professionisti
-    for (final s in ['Accordi quadro', 'Contratti applicativi']) {
-      expect(find.text(s), findsWidgets);
+    // sottovoci del 18/12/2026, nell'ordine: Diretti (imprese e professionisti insieme), Accordi
+    // quadro, Contratti applicativi, Gare, Global
+    final ordine = ['Diretti', 'Accordi quadro', 'Contratti applicativi', 'Gare', 'Global'];
+    final x = [for (final s in ordine) tester.getTopLeft(find.text(s).first).dx];
+    for (var i = 1; i < x.length; i++) {
+      expect(x[i], greaterThan(x[i - 1]), reason: '${ordine[i]} dopo ${ordine[i - 1]}');
     }
     expect(find.text('Affidamenti'), findsNothing);
-    expect(find.text('Contratti'), findsWidgets);
     expect(find.text('Servizi professionali'), findsNothing);
     expect(find.textContaining('Incarichi'), findsNothing);
-    expect(chiamate.any((c) => c.contains('macro=affidamento%7Cservizio_professionale') || c.contains('macro=affidamento|servizio_professionale')),
-        isTrue, reason: '$chiamate');
+    expect(chiamate.any((c) => c.contains('macro=diretto')), isTrue, reason: '$chiamate');
     expect(find.text('25L07'), findsOneWidget);
     // tutte le lettere insieme, il nome al passaggio del mouse
     expect(find.byTooltip('L · Lavori'), findsOneWidget);
@@ -124,6 +131,20 @@ void main() {
     await tester.tap(find.byTooltip('Tutte le categorie'));
     await tester.pumpAndSettle();
     expect(ultimaCategoria(), '');
+
+    // Gare: famiglia gara, filtro rapido per lettera anche qui
+    await tester.tap(find.text('Gare').first);
+    await tester.pumpAndSettle();
+    expect(chiamate.last, contains('macro=gara'));
+    await tester.tap(find.byTooltip('L · Lavori'));
+    await tester.pumpAndSettle();
+    expect(chiamate.last, allOf(contains('macro=gara'), contains('categoria=L')));
+    // Global: vuota, con la spiegazione
+    await tester.tap(find.text('Global').first);
+    await tester.pumpAndSettle();
+    expect(chiamate.last, contains('macro=global'));
+    expect(find.textContaining('Nessun global service'), findsOneWidget);
+    expect(find.byTooltip('I · Servizi professionali'), findsOneWidget);
   });
 
   test('colonne del contratto: fissi e Bitrix24 in sola lettura', () {
@@ -138,5 +159,19 @@ void main() {
     expect(categorieDellaFamiglia(riferimenti, 'affidamento').map((c) => c.$1), ['F', 'L']);
     expect(categorieDellaFamiglia(riferimenti, 'servizio_professionale').map((c) => c.$1), ['I', 'E']);
     expect(categorieDellaFamiglia(riferimenti, 'affidamento|servizio_professionale').map((c) => c.$1), ['F', 'L', 'I', 'E']);
+    for (final m in ['diretto', 'gara', 'global']) {
+      expect(categorieDellaFamiglia(riferimenti, m).map((c) => c.$1), ['F', 'L', 'I', 'E'], reason: m);
+    }
+  });
+
+  test('modelli di atto adatti alla famiglia del contratto', () {
+    expect(tipoContrattoAdatto(['affidamento'], 'affidamento'), isTrue);
+    expect(tipoContrattoAdatto(['diretto'], 'servizio_professionale'), isTrue);
+    expect(tipoContrattoAdatto(['diretto'], 'gara'), isFalse);
+    expect(tipoContrattoAdatto(['gara'], 'gara'), isTrue);
+    // gare e global service erano affidamenti: i modelli per gli affidamenti restano proposti
+    expect(tipoContrattoAdatto(['affidamento'], 'gara'), isTrue);
+    expect(tipoContrattoAdatto(['affidamento'], 'global'), isTrue);
+    expect(tipoContrattoAdatto(['accordo_quadro'], 'global'), isFalse);
   });
 }

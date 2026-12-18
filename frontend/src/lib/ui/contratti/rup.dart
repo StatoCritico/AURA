@@ -26,6 +26,8 @@ List<ColonnaTabella> colonneRup({required bool modificabili, required bool riser
     ColonnaTabella('titolo', 'Titolo', larghezza: 90, modificabile: m),
     ColonnaTabella('email', 'E-mail', larghezza: 260, modificabile: a),
     ColonnaTabella('attivo', 'Attivo', tipo: TipoColonna.booleano, larghezza: 80, modificabile: m),
+    // contratti correnti con l'e-mail del RUP, di tutti i tipi (calcolata dal server)
+    const ColonnaTabella('contratti', 'Contratti', tipo: TipoColonna.intero, larghezza: 90),
     ColonnaTabella('nome', 'Nome', larghezza: 140, modificabile: m),
     ColonnaTabella('cognome', 'Cognome', larghezza: 140, modificabile: m),
     ColonnaTabella(
@@ -75,7 +77,8 @@ List<ColonnaTabella> colonneRup({required bool modificabili, required bool riser
 }
 
 /// Scheda «RUP» di Contratti: l'anagrafica dei RUP per gli atti, con «Importa o aggiorna RUP».
-/// Nessun RUP si cancella; si disattiva togliendo «Attivo».
+/// Un RUP si disattiva togliendo «Attivo»; solo l'amministratore unisce i doppioni ed elimina un
+/// RUP (dopo averne riversato i contratti su un altro).
 class RupPage extends StatefulWidget {
   const RupPage({super.key, this.solaLettura = false});
 
@@ -109,6 +112,20 @@ class _RupPageState extends State<RupPage> {
       builder: (_) => UnisciRupDialog(api: _api, tieni: sel, tutti: _righe),
     );
     if (fatto == true) _ricarica();
+  }
+
+  /// «Elimina RUP» (amministratore): la riga selezionata; i suoi contratti vanno riversati su un altro.
+  Future<void> _elimina() async {
+    final sel = _selezionato;
+    if (sel == null) return;
+    final fatto = await showDialog<bool>(
+      context: context,
+      builder: (_) => EliminaRupDialog(api: _api, rup: sel, tutti: _righe),
+    );
+    if (fatto == true) {
+      setState(() => _selezionato = null);
+      _ricarica();
+    }
   }
 
   void _ricarica() => setState(() => _dati = _api.rup());
@@ -155,11 +172,24 @@ class _RupPageState extends State<RupPage> {
           testo:
               'Per la stessa persona inserita due volte (per esempio con più nomi): seleziona la riga che deve '
               'restare, poi scegli l\'altra e, campo per campo, quale valore tenere. I contratti dell\'altra passano '
-              'a quella che resta; l\'altra non si cancella: diventa non attiva. Solo l\'amministratore.',
+              'a quella che resta; l\'altra si elimina (casella «Elimina il doppione dopo l\'unione») o resta non '
+              'attiva. Solo l\'amministratore.',
           child: OutlinedButton.icon(
             onPressed: _selezionato == null ? null : _unisci,
             icon: const Icon(Icons.merge_type),
             label: const Text('Unisci RUP…'),
+          ),
+        ),
+      if (_amministratore && !widget.solaLettura)
+        TestoGuida(
+          titolo: 'Elimina RUP',
+          testo:
+              'Elimina il RUP selezionato (per esempio un doppione rimasto dopo un\'unione). Se ha dei contratti, '
+              'prima si sceglie a quale altro RUP riversarli. Non si può annullare. Solo l\'amministratore.',
+          child: OutlinedButton.icon(
+            onPressed: _selezionato == null ? null : _elimina,
+            icon: const Icon(Icons.delete_outline),
+            label: const Text('Elimina RUP…'),
           ),
         ),
     ];
@@ -1240,6 +1270,25 @@ class _ImportaRupDialogState extends State<ImportaRupDialog> {
   }
 }
 
+/// Gli altri RUP di [tutti] (escluso [rif]), prima quelli con lo stesso cognome, poi per nome.
+List<Map<String, dynamic>> altriRupPerCognome(Map<String, dynamic> rif, List<Map<String, dynamic>> tutti) {
+  String cognome(Map<String, dynamic> r) =>
+      '${r['cognome'] ?? '${r['nome_rup'] ?? ''}'.split(' ').last}'.toLowerCase();
+  final mio = cognome(rif);
+  final altri = [
+    for (final r in tutti)
+      if (r['id'] != rif['id']) r,
+  ];
+  altri.sort((a, b) {
+    final pa = cognome(a) == mio ? 0 : 1, pb = cognome(b) == mio ? 0 : 1;
+    return pa != pb ? pa - pb : '${a['nome_rup']}'.compareTo('${b['nome_rup']}');
+  });
+  return altri;
+}
+
+String _etichettaRup(Map<String, dynamic> r) =>
+    '${r['nome_rup'] ?? ''} – ${r['email'] ?? 'senza e-mail'} (id ${r['id']})${r['attivo'] == false ? ' · non attivo' : ''}';
+
 /// Finestra «Unisci RUP»: [tieni] resta (con la sua e-mail), si sceglie il doppione fra gli altri
 /// RUP (proposti prima quelli con lo stesso cognome), poi campo per campo quale valore tenere.
 class UnisciRupDialog extends StatefulWidget {
@@ -1260,23 +1309,11 @@ class _UnisciRupDialogState extends State<UnisciRupDialog> {
   final _scelte = <String, String>{};
   bool _lavoro = false;
 
-  String _etichetta(Map<String, dynamic> r) =>
-      '${r['nome_rup'] ?? ''} – ${r['email'] ?? 'senza e-mail'} (id ${r['id']})${r['attivo'] == false ? ' · non attivo' : ''}';
+  bool _eliminaDoppione = true;
 
-  List<Map<String, dynamic>> get _candidati {
-    String cognome(Map<String, dynamic> r) =>
-        '${r['cognome'] ?? '${r['nome_rup'] ?? ''}'.split(' ').last}'.toLowerCase();
-    final mio = cognome(_tieni);
-    final altri = [
-      for (final r in widget.tutti)
-        if (r['id'] != _tieni['id']) r,
-    ];
-    altri.sort((a, b) {
-      final pa = cognome(a) == mio ? 0 : 1, pb = cognome(b) == mio ? 0 : 1;
-      return pa != pb ? pa - pb : '${a['nome_rup']}'.compareTo('${b['nome_rup']}');
-    });
-    return altri;
-  }
+  String _etichetta(Map<String, dynamic> r) => _etichettaRup(r);
+
+  List<Map<String, dynamic>> get _candidati => altriRupPerCognome(_tieni, widget.tutti);
 
   Future<void> _carica() async {
     final d = _doppione;
@@ -1307,10 +1344,12 @@ class _UnisciRupDialogState extends State<UnisciRupDialog> {
     if (d == null) return;
     setState(() => _lavoro = true);
     try {
-      final esito = await widget.api.unisciRup(_tieni['id'] as Object, d['id'] as Object, _scelte);
+      final esito = await widget.api
+          .unisciRup(_tieni['id'] as Object, d['id'] as Object, _scelte, eliminaDoppione: _eliminaDoppione);
       if (!mounted) return;
+      final tolto = esito['doppione_eliminato'] == true ? ' L\'id ${d['id']} è stato eliminato.' : '';
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-        content: Text('RUP uniti: resta l\'id ${_tieni['id']}; contratti spostati: ${esito['contratti_spostati']}.'),
+        content: Text('RUP uniti: resta l\'id ${_tieni['id']}; contratti spostati: ${esito['contratti_spostati']}.$tolto'),
       ));
       Navigator.pop(context, true);
     } catch (e) {
@@ -1368,7 +1407,8 @@ class _UnisciRupDialogState extends State<UnisciRupDialog> {
                     child: Text(
                       'Contratti: id ${t['id']} → ${t['contratti']}, id ${x['id']} → ${x['contratti']}. Dopo l\'unione i '
                       '${x['contratti']} contratti dell\'id ${x['id']} passano all\'e-mail ${t['email']}; l\'id ${x['id']} '
-                      'resta nella tabella, non attivo. Per tenere l\'e-mail dell\'altro, scambia chi resta.',
+                      '${_eliminaDoppione ? 'si elimina' : 'resta nella tabella, non attivo'}. Per tenere l\'e-mail '
+                      'dell\'altro, scambia chi resta.',
                       style: tema.textTheme.bodySmall,
                     ),
                   ),
@@ -1418,6 +1458,15 @@ class _UnisciRupDialogState extends State<UnisciRupDialog> {
                     ]),
                   ],
                 ),
+                CheckboxListTile(
+                  key: const Key('unisci-elimina-doppione'),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _eliminaDoppione,
+                  onChanged: _lavoro ? null : (v) => setState(() => _eliminaDoppione = v ?? false),
+                  title: const Text('Elimina il doppione dopo l\'unione'),
+                  subtitle: const Text('Senza spunta il doppione resta nella tabella, non attivo.'),
+                ),
               ],
             ],
           ),
@@ -1429,6 +1478,142 @@ class _UnisciRupDialogState extends State<UnisciRupDialog> {
           onPressed: _lavoro || t == null ? null : _conferma,
           icon: const Icon(Icons.merge_type),
           label: const Text('Unisci'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Finestra «Elimina RUP» (amministratore): quanti contratti ha [rup]; se ne ha (anche chiusi)
+/// si sceglie a quale altro RUP attivo con e-mail riversarli (prima quelli con lo stesso
+/// cognome) e senza scelta non si conferma; senza contratti basta la conferma.
+class EliminaRupDialog extends StatefulWidget {
+  const EliminaRupDialog({super.key, required this.api, required this.rup, required this.tutti});
+
+  final ContrattiApi api;
+  final Map<String, dynamic> rup;
+  final List<Map<String, dynamic>> tutti;
+
+  @override
+  State<EliminaRupDialog> createState() => _EliminaRupDialogState();
+}
+
+class _EliminaRupDialogState extends State<EliminaRupDialog> {
+  Map<String, dynamic>? _anteprima;
+  Object? _errore;
+  Object? _destinazione;
+  bool _lavoro = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _carica();
+  }
+
+  Future<void> _carica() async {
+    try {
+      final a = await widget.api.anteprimaEliminazioneRup(widget.rup['id'] as Object);
+      if (mounted) setState(() => _anteprima = a);
+    } catch (e) {
+      if (mounted) setState(() => _errore = e);
+    } finally {
+      if (mounted) setState(() => _lavoro = false);
+    }
+  }
+
+  List<Map<String, dynamic>> get _candidati => [
+        for (final r in altriRupPerCognome(widget.rup, widget.tutti))
+          if (r['attivo'] != false && '${r['email'] ?? ''}'.contains('@')) r,
+      ];
+
+  int get _daRiversare => (_anteprima?['da_riversare'] as num?)?.toInt() ?? 0;
+
+  Future<void> _conferma() async {
+    setState(() => _lavoro = true);
+    try {
+      await widget.api.eliminaRup(widget.rup['id'] as Object, riversaA: _daRiversare > 0 ? _destinazione : null);
+      if (!mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+        content: Text('RUP id ${widget.rup['id']} eliminato'
+            '${_daRiversare > 0 ? '; $_daRiversare contratti riversati sull\'id $_destinazione' : ''}.'),
+      ));
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _lavoro = false);
+        mostraErrore(context, e);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final a = _anteprima;
+    final n = _daRiversare;
+    final chiusi = (a?['contratti_chiusi'] as num?)?.toInt() ?? 0;
+    final altri = (a?['altri_riferimenti'] as List? ?? const []).cast<Object>();
+    final pronto = a != null && !_lavoro && (n == 0 || _destinazione != null);
+    return AlertDialog(
+      title: const Text('Elimina RUP'),
+      content: SizedBox(
+        width: 640,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(_etichettaRup(widget.rup), style: tema.textTheme.titleSmall),
+              const SizedBox(height: 8),
+              if (_errore != null) Text('$_errore', style: TextStyle(color: tema.colorScheme.error)),
+              if (a == null && _errore == null) const LinearProgressIndicator(),
+              if (a != null) ...[
+                Text(
+                  n == 0
+                      ? 'Non ha contratti: si può eliminare. La riga e la sua anagrafica si cancellano e non si '
+                          'possono recuperare.'
+                      : 'Ha ${a['contratti']} contratti${chiusi > 0 ? ' (più $chiusi chiusi)' : ''}: prima di '
+                          'eliminarlo scegli a quale RUP riversarli. Poi la riga e la sua anagrafica si cancellano e '
+                          'non si possono recuperare.',
+                  key: const Key('elimina-conteggio'),
+                ),
+                for (final r in altri)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text('$r', style: tema.textTheme.bodySmall),
+                  ),
+                if (n > 0) ...[
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<Object>(
+                    key: const Key('elimina-riversa'),
+                    initialValue: _destinazione,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Riversa i contratti su', isDense: true),
+                    items: [
+                      for (final r in _candidati)
+                        DropdownMenuItem(
+                          value: r['id'] as Object,
+                          child: Text(_etichettaRup(r), overflow: TextOverflow.ellipsis),
+                        ),
+                    ],
+                    onChanged: _lavoro ? null : (id) => setState(() => _destinazione = id),
+                  ),
+                ],
+              ],
+              if (_lavoro && a != null)
+                const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: _lavoro && a != null ? null : () => Navigator.pop(context, false), child: const Text('Annulla')),
+        FilledButton.icon(
+          key: const Key('elimina-conferma'),
+          style: FilledButton.styleFrom(backgroundColor: tema.colorScheme.error),
+          onPressed: pronto ? _conferma : null,
+          icon: const Icon(Icons.delete_outline),
+          label: Text(n > 0 ? 'Riversa ed elimina' : 'Elimina'),
         ),
       ],
     );

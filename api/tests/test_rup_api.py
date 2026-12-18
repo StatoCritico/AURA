@@ -512,6 +512,72 @@ class RupApi(_Base):
         r = capo.post(P + f"/rup/{tieni}/unisci", base_url=ENTE, json={"doppione_id": tieni})
         self.assertEqual(r.status_code, 422)
 
+    def _nuovi_rup(self, c, csv: bytes) -> dict[str, int]:
+        a = self._anteprima_file(c, csv, "e.csv")
+        self._conferma(c, [self._riga(r) for r in a["righe"] if r["azione"] == "nuovo"])
+        return {e: i for i, e in self._sql("SELECT id, email FROM rup")}
+
+    def test_x3_colonna_contratti(self):
+        """Colonna «Contratti»: contratti correnti con l'e-mail del RUP, tutti i tipi insieme."""
+        tecnico = self._client()
+        ids = self._nuovi_rup(tecnico, b"Nome,Cognome,E-mail\nCarlo,Gialli,carlo.gialli@esempio.it\n")
+        self._sql_scrivi("UPDATE contratti SET rup_email = 'Carlo.Gialli@esempio.it' WHERE id IN (5, 6)")
+        self._sql_scrivi("UPDATE contratti SET valido_al = '2020-01-01' WHERE id = 6")  # chiuso: non si conta
+        elenco = {r["id"]: r for r in self._get(tecnico, "/rup")["rup"]}
+        self.assertEqual(elenco[ids["carlo.gialli@esempio.it"]]["contratti"], 1)
+        attesi = dict(self._sql("SELECT lower(rup_email), COUNT(*) FROM contratti WHERE valido_al IS NULL "
+                                "AND rup_email IS NOT NULL GROUP BY lower(rup_email)"))  # fmt: skip
+        for r in elenco.values():
+            self.assertEqual(r["contratti"], attesi.get((r["email"] or "").lower(), 0), r["email"])
+        self.assertTrue(all("contratti" in r for r in self._get(self._client_di("lettore"), "/rup")["rup"]))
+
+    def test_x4_elimina_rup(self):
+        """Elimina RUP: solo l'amministratore; con contratti serve il RUP a cui riversarli."""
+        tecnico, capo = self._client(), self._client_di("capo")
+        ids = self._nuovi_rup(tecnico, b"Nome,Cognome,E-mail\nDario,Blu,dario.blu@esempio.it\n"
+                                       b"Elena,Rosa,elena.rosa@esempio.it\n")  # fmt: skip
+        gialli, blu, rosa = ids["carlo.gialli@esempio.it"], ids["dario.blu@esempio.it"], ids["elena.rosa@esempio.it"]
+        # non amministratore: 403, anche per l'anteprima
+        self.assertEqual(tecnico.get(P + f"/rup/{blu}/eliminazione", base_url=ENTE).status_code, 403)
+        self.assertEqual(tecnico.delete(P + f"/rup/{blu}", base_url=ENTE).status_code, 403)
+        self.assertEqual(self._get(capo, f"/rup/{blu}/eliminazione")["da_riversare"], 0)
+        # 0 contratti: basta la conferma
+        self.assertEqual(self._invia(capo, "delete", f"/rup/{blu}")["contratti_spostati"], 0)
+        self.assertEqual(self._sql(f"SELECT COUNT(*) FROM rup WHERE id = {blu}")[0][0], 0)
+        self.assertEqual(self._sql(f"SELECT COUNT(*) FROM rup_anagrafica WHERE rup_id = {blu}")[0][0], 0)
+        self._invia(capo, "delete", f"/rup/{blu}", stato=404)
+        # con contratti (uno corrente, uno chiuso: test_x3)
+        v = self._get(capo, f"/rup/{gialli}/eliminazione")
+        self.assertEqual((v["contratti"], v["contratti_chiusi"], v["da_riversare"]), (1, 1, 2))
+        r = self._invia(capo, "delete", f"/rup/{gialli}", stato=422)
+        self.assertIn("riversarli", str(r))
+        self._invia(capo, "delete", f"/rup/{gialli}?riversa_a={gialli}", stato=422)
+        self._invia(capo, "delete", f"/rup/{gialli}?riversa_a=99999", stato=422)
+        self.assertEqual(self._sql(f"SELECT COUNT(*) FROM rup WHERE id = {gialli}")[0][0], 1)
+        esito = self._invia(capo, "delete", f"/rup/{gialli}", {"riversa_a": rosa})
+        self.assertEqual((esito["contratti_spostati"], esito["riversati_a"]), (2, rosa))
+        self.assertEqual(self._sql("SELECT rup_email FROM contratti WHERE id IN (5, 6) ORDER BY id"),
+                         [("elena.rosa@esempio.it",), ("elena.rosa@esempio.it",)])  # fmt: skip
+        self.assertEqual(self._sql(f"SELECT COUNT(*) FROM rup WHERE id = {gialli}")[0][0], 0)
+        self.assertEqual(self._sql(f"SELECT COUNT(*) FROM rup_anagrafica WHERE rup_id = {gialli}")[0][0], 0)
+        dettagli = [d for (d,) in self._sql("SELECT dettaglio FROM audit_log WHERE entita = 'contratti.rup' AND azione = 'ELIMINA'")]
+        self.assertTrue(any('"contratti_spostati": 2' in d for d in dettagli), dettagli)
+        self.assertFalse(any("@" in d for d in dettagli), dettagli)
+
+    def test_x5_unisci_ed_elimina_il_doppione(self):
+        """Casella «Elimina il doppione dopo l'unione»: il doppione non resta."""
+        tecnico, capo = self._client(), self._client_di("capo")
+        ids = self._nuovi_rup(tecnico, b"Nome,Cognome,E-mail\nFranco,Viola,franco.viola@esempio.it\n"
+                                       b"Franco Maria,Viola,francomaria.viola@esempio.it\n")  # fmt: skip
+        tieni, doppione = ids["franco.viola@esempio.it"], ids["francomaria.viola@esempio.it"]
+        self._sql_scrivi("UPDATE contratti SET rup_email = 'francomaria.viola@esempio.it' WHERE id = 4")
+        esito = self._invia(capo, "post", f"/rup/{tieni}/unisci", {"doppione_id": doppione, "elimina_doppione": True})
+        self.assertEqual((esito["contratti_spostati"], esito["doppione_eliminato"]), (1, True))
+        self.assertEqual(self._sql("SELECT rup_email FROM contratti WHERE id = 4")[0][0], "franco.viola@esempio.it")
+        self.assertEqual(self._sql(f"SELECT COUNT(*) FROM rup WHERE id = {doppione}")[0][0], 0)
+        self.assertEqual(self._sql(f"SELECT COUNT(*) FROM rup_anagrafica WHERE rup_id = {doppione}")[0][0], 0)
+        self.assertEqual(self._sql(f"SELECT attivo FROM rup WHERE id = {tieni}")[0][0], 1)
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.WARNING)
     unittest.main()

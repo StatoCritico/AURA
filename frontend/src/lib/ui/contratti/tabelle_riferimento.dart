@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../stato/auth_state.dart';
 
 import '../permessi.dart';
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
 import 'contratti_api.dart';
+import 'tipi_ruolo_importa.dart';
 
-/// Etichette delle famiglie dei contratti (common/contratti MACRO_TIPI): le sottovoci di Contratti.
+/// Etichette delle famiglie dei contratti (common/contratti MACRO_TIPI), con la sottovoce di
+/// Contratti in cui compaiono: affidamenti e servizi professionali stanno in «Diretti».
 const etichetteFamiglie = {
-  'affidamento': 'Affidamenti',
+  'affidamento': 'Diretti',
+  'servizio_professionale': 'Diretti (servizi professionali)',
   'accordo_quadro': 'Accordi quadro',
   'contratto_applicativo': 'Contratti applicativi',
-  'servizio_professionale': 'Servizi professionali',
+  'gara': 'Gare',
+  'global': 'Global',
 };
 
 /// Una tabella di riferimento dell'area contratti. I tipi di contratto, le classificazioni, le
@@ -36,6 +43,26 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
   Map<String, dynamic>? _selezionata;
 
   bool get _codici => widget.tabella == 'codici';
+
+  bool get _tipiRuolo => widget.tabella == 'tipi-ruolo';
+
+  bool get _amministratore {
+    try {
+      return context.read<AuthState>().utente?.isAdmin ?? false;
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
+
+  /// «Importa i tipi di ruolo» (amministratore): anteprima, scelta e conferma.
+  Future<void> _importaTipiRuolo() async {
+    final fatto = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => ImportaTipiRuoloDialog(api: _api),
+    );
+    if (fatto == true) _ricarica();
+  }
 
   /// Solo i codici degli appalti si modificano da AURA.
   bool get _solaLettura => widget.solaLettura || !_codici;
@@ -83,7 +110,15 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
           ColonnaTabella('codice', 'Lettera', larghezza: 90),
           ColonnaTabella('nome', 'Categoria', larghezza: 320),
         ],
-      _ => const [ColonnaTabella('nome', 'Tipo di ruolo (dai ruoli di Bitrix24)', larghezza: 420)],
+      // tabella tipi_ruolo dell'archivio + tipi usati nei ruoli di Bitrix24 + elenco di riferimento
+      _ => const [
+          ColonnaTabella('codice', 'Codice', larghezza: 90),
+          ColonnaTabella('nome', 'Tipo di ruolo', larghezza: 340),
+          ColonnaTabella('nomi_bitrix', 'Nomi in Bitrix24', larghezza: 280),
+          ColonnaTabella('ruoli', 'Ruoli', tipo: TipoColonna.intero, larghezza: 80),
+          ColonnaTabella('stato', 'Dove', larghezza: 260),
+          ColonnaTabella('fonte', 'Fonte', larghezza: 380),
+        ],
     };
   }
 
@@ -179,6 +214,17 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
                 WidgetSpan(child: Icon(Icons.lock_outline, size: 16)),
                 TextSpan(text: ' Vocabolario in archivio: sola lettura'),
               ])),
+            if (_tipiRuolo && _amministratore && !widget.solaLettura)
+              Tooltip(
+                message: 'Aggiunge alla tabella dell\'archivio i tipi di ruolo che mancano (usati nei ruoli o '
+                    'dell\'elenco di riferimento), dopo un\'anteprima. Solo l\'amministratore.',
+                waitDuration: ritardoSuggerimento,
+                child: FilledButton.tonalIcon(
+                  onPressed: _importaTipiRuolo,
+                  icon: const Icon(Icons.playlist_add),
+                  label: const Text('Importa i tipi di ruolo…'),
+                ),
+              ),
             // AURA: i vocabolari in archivio non si modificano mai; con «Mostra» (sola consultazione)
             // i pulsanti restano visibili ma disattivati
             if (_codici) ...[

@@ -309,9 +309,11 @@ class Scenario(_Base):
 
 class Classificazione(_Base):
     """AURA: dove si usa il modello. Serve a proporre il modello giusto in "Nuovo atto" e a
-    filtrare l'elenco: le fasi del contratto (codici 01-99 della tabella fasi, cartelle di fase
-    delle regole v03), i tipi di contratto (famiglie dell'area Contratti: affidamento,
-    accordo_quadro, contratto_applicativo, servizio_professionale)
+    filtrare l'elenco: le fasi del contratto (codici 00-99 della tabella fasi, cartelle di fase
+    v06, common/fasi_contratti.py), i tipi di contratto (famiglie dell'area Contratti: affidamento,
+    accordo_quadro, contratto_applicativo, servizio_professionale, gara, global; «diretto» vale
+    per affidamento e servizio_professionale insieme; dal 18/12/2026 gare e global service hanno
+    la loro famiglia e un modello per «affidamento» resta proposto anche per loro, come prima)
     e i codici dei contratti pubblici a cui il testo è conforme (es. "D.Lgs. 36/2023"). Liste
     vuote: nessuna restrizione. `campo_codice` e `campo_fase` sono i campi del modello che
     ricevono il codice e la fase scelti nell'atto (compilati alla creazione)."""
@@ -549,8 +551,8 @@ def _controlla(m: ModelloCompilato) -> list[str]:
     if d.classificazione is not None:
         cl = d.classificazione
         for codice in cl.fasi:
-            if not re.fullmatch(r"\d\d", codice) or codice == "00":
-                errori.append(f"classificazione: fase {codice!r} non è un codice da 01 a 99")
+            if not re.fullmatch(r"\d\d", codice):
+                errori.append(f"classificazione: fase {codice!r} non è un codice da 00 a 99")
         for chiave in ("campo_codice", "campo_fase"):
             nome = getattr(cl, chiave)
             if nome and nome not in d.campi:

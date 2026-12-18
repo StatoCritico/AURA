@@ -29,7 +29,7 @@ organo: Direttore di U.O.
 formula_dispositivo: DETERMINA
 
 classificazione:
-  fasi: ["45"]                 # 45_Contab (regole v03)
+  fasi: ["49"]                 # 49_Contab (fasi v06)
   tipi_contratto: []
   codici: [D.Lgs. 36/2023]
   campo_codice: codice_contratti

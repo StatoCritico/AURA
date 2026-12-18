@@ -452,5 +452,128 @@ void main() {
     expect(u['percorso'], '/api/v1/contratti/rup/7/unisci');
     expect(u['doppione_id'], 59);
     expect(u['scelte'], {'nome_rup': 'doppione', 'nome': 'doppione', 'codice_fiscale': 'doppione', 'luogo_nascita': 'tieni'});
+    // casella «Elimina il doppione dopo l'unione» spuntata per impostazione
+    expect(u['elimina_doppione'], isTrue);
+  });
+
+  testWidgets('unisci RUP: senza la casella il doppione resta', (tester) async {
+    tester.view.physicalSize = const Size(2000, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Map<String, dynamic>? inviato;
+    final righe = [
+      {'id': 7, 'nome_rup': 'Grazia Rossi', 'cognome': 'Rossi', 'email': 'grazia.rossi@esempio.it', 'attivo': true},
+      {'id': 59, 'nome_rup': 'Maria Grazia Rossi', 'cognome': 'Rossi', 'email': 'mg.rossi@esempio.it', 'attivo': true},
+    ];
+    final client = MockClient((r) async {
+      if (r.url.path.endsWith('/rup/unione')) {
+        return json({
+          'tieni': {...righe[0], 'contratti': 2},
+          'doppione': {...righe[1], 'contratti': 1},
+          'campi': [
+            {'campo': 'nome', 'etichetta': 'Nome'},
+          ],
+        });
+      }
+      inviato = jsonDecode(r.body) as Map<String, dynamic>;
+      return json({'contratti_spostati': 1, 'doppione_eliminato': false});
+    });
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: UnisciRupDialog(api: ContrattiApi(ApiClient('', client: client)), tieni: righe[0], tutti: righe)),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('unisci-doppione')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Maria Grazia Rossi').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('si elimina'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('unisci-elimina-doppione')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('59 resta nella tabella, non attivo'), findsOneWidget);
+    await tester.tap(find.text('Unisci'));
+    await tester.pumpAndSettle();
+    expect(inviato!['elimina_doppione'], isFalse);
+  });
+
+  test('colonna Contratti subito dopo Attivo, non modificabile', () {
+    final colonne = colonneRup(modificabili: true, riservati: true, amministratore: true);
+    final campi = colonne.map((c) => c.campo).toList();
+    expect(campi.indexOf('contratti'), campi.indexOf('attivo') + 1);
+    final c = colonne.firstWhere((c) => c.campo == 'contratti');
+    expect((c.titolo, c.modificabile), ('Contratti', false));
+  });
+
+  final righeElimina = [
+    {'id': 7, 'nome_rup': 'Grazia Rossi', 'cognome': 'Rossi', 'email': 'grazia.rossi@esempio.it', 'attivo': true},
+    {'id': 30, 'nome_rup': 'Aldo Bianchi', 'cognome': 'Bianchi', 'email': 'a.bianchi@esempio.it', 'attivo': true},
+    {'id': 41, 'nome_rup': 'Carla Neri', 'cognome': 'Neri', 'email': 'c.neri@esempio.it', 'attivo': false},
+    {'id': 59, 'nome_rup': 'Maria Grazia Rossi', 'cognome': 'Rossi', 'email': 'mariagrazia.rossi@esempio.it', 'attivo': false},
+  ];
+
+  Future<List<http.Request>> apriElimina(WidgetTester tester, Map<String, dynamic> anteprima, int id) async {
+    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final richieste = <http.Request>[];
+    final client = MockClient((r) async {
+      richieste.add(r);
+      if (r.method == 'GET') return json(anteprima);
+      return http.Response('', 204);
+    });
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: EliminaRupDialog(
+          api: ContrattiApi(ApiClient('', client: client)),
+          rup: righeElimina.firstWhere((r) => r['id'] == id),
+          tutti: righeElimina,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    return richieste;
+  }
+
+  bool confermaAttiva(WidgetTester tester) =>
+      tester.widget<ButtonStyleButton>(find.byKey(const Key('elimina-conferma'))).onPressed != null;
+
+  testWidgets('elimina RUP senza contratti: basta la conferma', (tester) async {
+    final richieste = await apriElimina(
+        tester, {'id': 59, 'contratti': 0, 'contratti_chiusi': 0, 'da_riversare': 0, 'altri_riferimenti': []}, 59);
+    expect(richieste.single.url.path, '/api/v1/contratti/rup/59/eliminazione');
+    expect(find.textContaining('Non ha contratti'), findsOneWidget);
+    expect(find.byKey(const Key('elimina-riversa')), findsNothing);
+    expect(confermaAttiva(tester), isTrue);
+    await tester.tap(find.byKey(const Key('elimina-conferma')));
+    await tester.pumpAndSettle();
+    expect(richieste.last.method, 'DELETE');
+    expect(richieste.last.url.toString(), '/api/v1/contratti/rup/59');
+  });
+
+  testWidgets('elimina RUP con contratti: scelta obbligatoria, stesso cognome in cima, solo attivi', (tester) async {
+    final richieste = await apriElimina(
+        tester,
+        {'id': 30, 'contratti': 3, 'contratti_chiusi': 1, 'da_riversare': 4, 'altri_riferimenti': ['2 interventi di Bitrix24']},
+        7);
+    expect(find.textContaining('Ha 3 contratti (più 1 chiusi)'), findsOneWidget);
+    expect(find.text('2 interventi di Bitrix24'), findsOneWidget);
+    expect(confermaAttiva(tester), isFalse);
+    await tester.tap(find.byKey(const Key('elimina-riversa')));
+    await tester.pumpAndSettle();
+    final voci = tester.widgetList<Text>(find.textContaining('(id ')).map((t) => t.data!).toList();
+    expect(voci.any((v) => v.contains('id 41')), isFalse, reason: 'non attivo: $voci');
+    expect(voci.any((v) => v.contains('id 59')), isFalse, reason: 'non attivo: $voci');
+    await tester.tap(find.textContaining('Aldo Bianchi').last);
+    await tester.pumpAndSettle();
+    expect(confermaAttiva(tester), isTrue);
+    await tester.tap(find.byKey(const Key('elimina-conferma')));
+    await tester.pumpAndSettle();
+    expect(richieste.last.method, 'DELETE');
+    expect(richieste.last.url.path, '/api/v1/contratti/rup/7');
+    expect(richieste.last.url.queryParameters, {'riversa_a': '30'});
+  });
+
+  test('altri RUP: prima lo stesso cognome', () {
+    final altri = altriRupPerCognome(righeElimina[0], righeElimina).map((r) => r['id']).toList();
+    expect(altri, [59, 30, 41]);
   });
 }

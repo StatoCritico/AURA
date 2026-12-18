@@ -35,8 +35,9 @@ di sovrascriverli)».
    l'importazione si ferma (503) invece di salvare in chiaro. Se la chiave cambiasse, i due campi andrebbero
    reimportati (lo dice il messaggio di errore).
 3. **Scrittura nella tabella `rup`**: nome («Nome Cognome»), e-mail, titolo, nome per i documenti
-   («Titolo Nome Cognome»), attivo; righe nuove e aggiornamenti, **mai** cancellazioni né disattivazioni.
-   Con il database `nocobase` separato serve `GRANT INSERT, UPDATE ON nocobase.rup` (file
+   («Titolo Nome Cognome»), attivo; righe nuove e aggiornamenti, **mai** cancellazioni né disattivazioni
+   dall'importazione (dal 18/12/2026 solo l'amministratore elimina un RUP, con «Elimina RUP…»: vedi sotto).
+   Con il database `nocobase` separato serve `GRANT INSERT, UPDATE ON nocobase.rup` (DELETE per «Elimina RUP»; file
    `deploy/datitec/permessi_nocobase_rup.sql`, aggiunto anche a `permessi_nocobase.sql`; `rup` in
    `TABELLE_SCRITTE`). Senza il permesso la conferma risponde 403 con un messaggio chiaro e non scrive nulla.
 4. **E-mail di un RUP esistente, con i contratti a cascata**: in Importazione resta quella presente e un'e-mail
@@ -231,6 +232,51 @@ modifiche si applicano tutte e il pulsante è «Aggiorna i RUP».
 - **Tabelle**: l'evidenziazione al passaggio del mouse si vede su tutte le righe (riga su `Material`, non su
   un `Container` colorato che la nascondeva nelle righe a fondo alterno).
 
+### Colonna «Contratti», Elimina RUP ed eliminazione del doppione (18/12/2026, notte)
+
+Richiesta: «i rup li ha uniti ma non ha cancellato quello doppio, va aggiunta anche una funzione elimina rup
+(che verifica quanti contratti ha collegati e chiede a chi "riversarli"); il numero dei contratti associati va
+mostrato nella tabella rup in una colonna Contratti a destra di Attivo».
+
+- **Colonna «Contratti»** (subito dopo «Attivo», sola lettura): `GET /rup` aggiunge `contratti` a ogni riga,
+  calcolato con **una sola query raggruppata** (`ra.contratti_per_email(..., solo_correnti=True)`: `GROUP BY
+  lower(rup_email)`). Tutti i tipi insieme (affidamenti diretti, accordi quadro, contratti applicativi, bandi
+  di gara, servizi professionali, utenze: ognuno vale 1), confronto dell'e-mail in minuscolo.
+  **Scelta: si contano solo le righe correnti** (`valido_al` vuoto o futuro), come gli elenchi dei contratti
+  (`scrittura.seleziona`: le righe chiuse si vedono solo con «storico»). Le righe chiuse non sono versioni (lo
+  storico delle modifiche è in `contratti_storico`) ma contratti «tolti»: non si mostrano nella colonna, però
+  contano per l'eliminazione (sotto).
+- **Elimina RUP…** (solo amministratore, come Unisci; pulsante accanto a «Unisci RUP…», sulla riga
+  selezionata). Eccezione voluta alla regola «non si cancella mai una riga», chiesta dall'utente per i doppioni.
+  - `GET /rup/<id>/eliminazione` (`ra.anteprima_eliminazione`, non scrive): `contratti` (correnti),
+    `contratti_chiusi`, `da_riversare` (tutti), `altri_riferimenti`.
+  - `DELETE /rup/<id>?riversa_a=<id>` (anche nel corpo JSON): se il RUP ha contratti, **anche chiusi**,
+    `riversa_a` è obbligatorio (422 senza): `contratti.rup_email` deve sempre essere un RUP della tabella (il
+    trigger dell'archivio lo controlla a ogni modifica, e un contratto chiuso con un RUP inesistente
+    bloccherebbe una sua futura correzione). Non si riversa sullo stesso RUP né su un RUP inesistente o senza
+    e-mail valida (422). I contratti passano all'e-mail del RUP scelto, poi si cancellano la riga di `rup` e
+    le sue righe di `rup_anagrafica`, tutto nella stessa transazione (`_salva` dopo; se il database rifiuta,
+    rollback delle due sessioni e messaggio «nulla è cambiato»; se manca il permesso DELETE, il messaggio
+    indica `deploy/datitec/permessi_nocobase_rup.sql`). Audit `ELIMINA` con soli id e conteggi; invio a
+    Bitrix24 dei contratti spostati se il webhook è attivo (`accoda_dopo_modifica`, come in Unisci).
+  - Finestra (`EliminaRupDialog`): dice quanti contratti ha (e quanti chiusi); se ne ha, l'elenco «Riversa i
+    contratti su» con gli **altri RUP attivi con e-mail**, quelli con lo stesso cognome in cima
+    (`altriRupPerCognome`, la stessa regola di Unisci); «Riversa ed elimina» resta spento finché non si
+    sceglie. Senza contratti basta «Elimina».
+  - **Altri riferimenti al RUP** (controllati in `common/nocobase/modelli.py` e nelle migrazioni): per id o
+    e-mail solo `contratti.rup_email` (riversati) e `rup_anagrafica.rup_id` (cancellata). Gli **interventi**
+    di Bitrix24 riportano il RUP solo per **nome** (`interventi.rup_nome`, copia notturna in sola lettura):
+    AURA non li tocca; la finestra dice quanti sono, se ce ne sono. I **ruoli** (`ruoli.collega_nome`) e lo
+    storico dei giri del webhook (e-mail scritte come registro) non sono riferimenti da aggiornare. Gli
+    utenti di AURA con la stessa e-mail del RUP vedono gli atti dei contratti di cui sono RUP: dopo il
+    riversamento seguono la nuova e-mail, come in Unisci.
+- **Unisci RUP**: casella **«Elimina il doppione dopo l'unione»**, spuntata per impostazione
+  (`elimina_doppione` in `POST /rup/<id>/unisci`): dopo l'unione il doppione, rimasto senza contratti, si
+  elimina nella stessa transazione (`ra.elimina` con `riversa_a` = chi resta, che copre anche il caso di due
+  righe con la stessa e-mail). Senza spunta resta com'era: non attivo, con «unito nel RUP id …».
+- **Il caso 7 e 59**: l'unione fatta prima di questa versione ha lasciato la 59 non attiva, senza contratti.
+  Per toglierla: seleziona la riga **59** → **Elimina RUP…** → «Non ha contratti» → **Elimina**.
+
 ## Uso negli atti
 
 `GET /contratti/<id>/dati-atto` → `rup`: `email`, `nome`, `nome_firma`, `titolo`, `dichiarazione`, `servizio`
@@ -283,6 +329,82 @@ tolte dal testo, senza segnaposto vuoti.
 - Bitrix24: risolto con la regola dell'8/12 (AURA alimenta Bitrix24; decisione 4 e `progettazione/aura_bitrix.md`).
 - Pagina Crea atto: oggi non chiama `dati-atto` (la precompilazione avviene alla creazione della bozza); se si
   vuole vedere il testo del RUP prima di creare l'atto, va aggiunto lì (agente atti).
+
+## Per il file di aggiornamento (18/12/2026, notte: colonna Contratti ed Elimina RUP)
+
+Testo da inserire nella **Parte C – Nel browser (come amministratore)** del file di aggiornamento in
+`deploy/datitec/aggiornamenti/` (Parti A e B come in `2026-12-18_rup_unisci.md`: patch, `git am`, `git push`;
+`git pull`, `sudo docker compose build frontend api`, `up -d`, verifica). Nessuna migrazione, nessun cambio al
+`.env`. Cambiano le immagini di **frontend** e **api**.
+
+**Prima, solo se AURA usa ancora il database `nocobase` separato** (`NOCOBASE_DATABASE_URL` non vuota nel `.env`):
+dare all'utente `aura` il permesso di cancellare righe della tabella `rup`.
+
+**B.x Permesso DELETE sulla tabella rup** (SSH su datitec, cartella `/srv/aura`, dopo `git pull`)
+```bash
+sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 -t' < deploy/datitec/permessi_nocobase_rup.sql
+```
+- **Esito giusto:** la tabella `SHOW GRANTS` con la riga `GRANT INSERT, UPDATE, DELETE ON nocobase.rup TO 'aura'@'%'`.
+- **Se va male:** mandami il messaggio. Con il database unico (fusione) questo passo non serve.
+
+Apri AURA e premi **Ctrl+F5**.
+
+**C.1 Colonna Contratti**
+- **Dove:** Contratti → RUP.
+- **Azione:** guarda la colonna **Contratti**, subito a destra di **Attivo**.
+- **Esito giusto:** per ogni RUP un numero (0 se non ne ha). Per un RUP che conosci, il numero è quello dei suoi
+  contratti in Contratti (tutti i tipi insieme: diretti, accordi quadro, applicativi, gare; i contratti chiusi
+  non si contano).
+- **Se va male:** colonna vuota o numeri sbagliati: mandami il nome del RUP e i due numeri (colonna e quelli che vedi
+  in Contratti filtrando per RUP).
+
+**C.2 Elimina la 59 (doppione rimasto dall'unione con la 7)**
+- **Dove:** Contratti → RUP.
+- **Azione:** seleziona con un clic la riga con ID **59** (non attiva), premi **Elimina RUP…**.
+- **Esito giusto:** la finestra «Elimina RUP» dice «Non ha contratti: si può eliminare…». Premi **Elimina**: il
+  messaggio «RUP id 59 eliminato.»; la riga 59 non c'è più nell'elenco; la 7 è al suo posto con i suoi contratti.
+- **Se va male:** se la finestra dice che ha dei contratti, non confermare: premi Annulla e mandami il numero. Se
+  il messaggio dice «Il database ha rifiutato l'eliminazione, nulla è cambiato…» mandami il testo (se parla di
+  permesso DELETE, fai prima il passo B.x).
+
+**C.3 Elimina un RUP con contratti (solo se serve davvero, oppure con un RUP di prova)**
+- **Azione:** seleziona il RUP, **Elimina RUP…**.
+- **Esito giusto:** «Ha N contratti…: prima di eliminarlo scegli a quale RUP riversarli»; il pulsante **Riversa ed
+  elimina** è spento finché non scegli un RUP in «Riversa i contratti su» (in cima quelli con lo stesso cognome;
+  ci sono solo RUP attivi). Dopo la conferma: «RUP id … eliminato; N contratti riversati sull'id …»; nella colonna
+  Contratti il RUP scelto ha N in più.
+- **Se va male:** mandami il messaggio.
+
+**C.4 Unisci con eliminazione del doppione**
+- **Azione:** Unisci RUP… su due RUP di prova (o su un vero doppione): sotto la tabella dei campi c'è la casella
+  **«Elimina il doppione dopo l'unione»**, già spuntata.
+- **Esito giusto:** con la spunta, dopo **Unisci** il messaggio finisce con «L'id … è stato eliminato.» e il doppione
+  sparisce dall'elenco; togliendo la spunta il doppione resta, non attivo (come prima).
+
+**C.5 Utente non amministratore** (facoltativo)
+- **Esito giusto:** non ci sono i pulsanti «Unisci RUP…» ed «Elimina RUP…»; la colonna Contratti c'è.
+
+| Passo | Cosa mandarmi |
+|---|---|
+| B.x | solo se va male |
+| C.2 | il messaggio dopo «Elimina» o l'errore |
+| C.1-C.5 | solo ciò che non va come descritto |
+
+## Per il CHANGELOG (18/12/2026, notte)
+
+## 18/12/2026 – RUP: colonna Contratti, Elimina RUP, Unisci con eliminazione del doppione
+
+- **Contratti → RUP**: nuova colonna **Contratti** a destra di «Attivo» con il numero dei contratti correnti del
+  RUP, di tutti i tipi (affidamenti diretti, accordi quadro, contratti applicativi, bandi di gara, servizi
+  professionali: ognuno vale uno); i contratti chiusi non si contano.
+- **Elimina RUP…** (solo amministratore): dice quanti contratti ha il RUP selezionato e, se ne ha (anche chiusi),
+  chiede a quale altro RUP attivo **riversarli** (prima quelli con lo stesso cognome); senza scelta non si conferma.
+  Contratti spostati e RUP cancellato (con la sua anagrafica) in un'unica transazione; i contratti spostati vanno
+  subito a Bitrix24 se il webhook è attivo; audit senza dati personali.
+- **Unisci RUP**: casella **«Elimina il doppione dopo l'unione»** (spuntata): il doppione non resta più nella tabella.
+  I doppioni rimasti dalle unioni di prima (es. id 59) si tolgono con «Elimina RUP…».
+- Database `nocobase` separato: `deploy/datitec/permessi_nocobase_rup.sql` dà anche il permesso DELETE sulla
+  tabella `rup`.
 
 ## Per il CHANGELOG (già riportato in `CHANGELOG.md`)
 

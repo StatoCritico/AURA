@@ -23,6 +23,11 @@ const luca = {'email': 'luca.soprani@auslromagna.it', 'nome': 'Luca Soprani'};
 
 void main() {
   group('gruppi delle fasi', () {
+    test('intervallo leggibile', () {
+      expect(gruppiFasi.first.intervallo, '00-29');
+      expect(gruppiFasi.last.intervallo, '99');
+    });
+
     test('intervalli contigui da 00 a 99', () {
       var atteso = 0;
       for (final g in gruppiFasi) {
@@ -34,31 +39,34 @@ void main() {
     });
 
     test('gruppo dal campo dell\'API o, in mancanza, dal codice', () {
-      expect(gruppoDellaFase(fase('09', 'Atto'))!.codice, 'amministrazione');
-      expect(gruppoDellaFase(fase('20', 'Fatture'))!.codice, 'amministrazione');
-      expect(gruppoDellaFase(fase('21', 'PFTE'))!.codice, 'progettazione');
-      expect(gruppoDellaFase(fase('46', 'Subaffidamenti'))!.codice, 'esecuzione');
+      expect(gruppoDellaFase(fase('00', 'Corrisp'))!.codice, 'affidamento');
+      expect(gruppoDellaFase(fase('23', 'Aggiudicazione'))!.codice, 'affidamento');
+      expect(gruppoDellaFase(fase('29', 'Contratto'))!.codice, 'affidamento');
+      expect(gruppoDellaFase(fase('31', 'DOCFAP'))!.codice, 'progettazione');
+      expect(gruppoDellaFase(fase('37', 'Pareri'))!.codice, 'progettazione');
+      expect(gruppoDellaFase(fase('40', 'Professionisti'))!.codice, 'esecuzione');
       expect(gruppoDellaFase(fase('95', 'Collaudo'))!.codice, 'chiusura');
-      expect(gruppoDellaFase(fase('99', 'Archivio'))!.codice, 'revoca_archivio');
+      expect(gruppoDellaFase(fase('98', 'Revoca'))!.codice, 'chiusura');
+      expect(gruppoDellaFase(fase('99', 'Archivio'))!.codice, 'archivio');
       // vale la chiave mandata dal server
-      expect(gruppoDellaFase(fase('09', 'Atto', gruppo: 'esecuzione'))!.codice, 'esecuzione');
+      expect(gruppoDellaFase(fase('23', 'Aggiudicazione', gruppo: 'esecuzione'))!.codice, 'esecuzione');
       expect(gruppoDellaFase(fase('xx', 'Strana')), isNull);
     });
 
     test('fasi divise per gruppo, senza gruppi vuoti', () {
       final divise = fasiPerGruppo([
         fase('01', 'Istruttoria'),
-        fase('43', 'Esecuzione'),
-        fase('09', 'Atto'),
+        fase('48', 'Esecuzione'),
+        fase('23', 'Aggiudicazione'),
         fase('99', 'Archivio'),
         fase('xx', 'Strana'),
       ]);
-      expect([for (final (g, _) in divise) g?.codice], ['amministrazione', 'esecuzione', 'revoca_archivio', null]);
-      expect([for (final f in divise.first.$2) f['codice']], ['01', '09']);
+      expect([for (final (g, _) in divise) g?.codice], ['affidamento', 'esecuzione', 'archivio', null]);
+      expect([for (final f in divise.first.$2) f['codice']], ['01', '23']);
     });
 
     testWidgets('intestazione espandibile con le fasi sotto', (tester) async {
-      final elenco = [fase('01', 'Istruttoria'), fase('09', 'Atto')];
+      final elenco = [fase('01', 'Istruttoria'), fase('23', 'Aggiudicazione')];
       await tester.pumpWidget(
         pagina(
           ListView(
@@ -72,15 +80,15 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Amministrazione'), findsOneWidget);
-      expect(find.text('Fasi 00-20 · 2 fasi'), findsOneWidget);
-      expect(find.text('09 Atto'), findsOneWidget);
-      await tester.tap(find.text('Amministrazione'));
+      expect(find.text('Affidamento'), findsOneWidget);
+      expect(find.text('Fasi 00-29 · 2 fasi'), findsOneWidget);
+      expect(find.text('23 Aggiudicazione'), findsOneWidget);
+      await tester.tap(find.text('Affidamento'));
       await tester.pumpAndSettle();
-      expect(find.text('09 Atto'), findsNothing); // chiuso
-      await tester.tap(find.text('Amministrazione'));
+      expect(find.text('23 Aggiudicazione'), findsNothing); // chiuso
+      await tester.tap(find.text('Affidamento'));
       await tester.pumpAndSettle();
-      expect(find.text('09 Atto'), findsOneWidget);
+      expect(find.text('23 Aggiudicazione'), findsOneWidget);
     });
 
     testWidgets('menu delle fasi: intestazioni di gruppo non selezionabili', (tester) async {
@@ -91,8 +99,8 @@ void main() {
             builder: (context) {
               voci = vociFasiRaggruppate(context, [
                 fase('01', 'Istruttoria'),
-                fase('21', 'PFTE'),
-                fase('23', 'Esecutivo'),
+                fase('33', 'PFTE'),
+                fase('34', 'Esecutivo'),
               ]);
               return const SizedBox();
             },
@@ -100,7 +108,7 @@ void main() {
         ),
       );
       expect(voci.map((v) => v.enabled).toList(), [false, true, false, true, true]);
-      expect(voci.where((v) => v.enabled).map((v) => v.value), ['f01', 'f21', 'f23']);
+      expect(voci.where((v) => v.enabled).map((v) => v.value), ['f01', 'f33', 'f34']);
     });
   });
 

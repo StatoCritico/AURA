@@ -4,7 +4,7 @@ import '../../stato/auth_state.dart';
 import '../comuni.dart';
 import 'gruppi_fasi.dart';
 
-/// Scheda "Fasi" della voce Atti (AURA): le fasi del contratto 01-99, che corrispondono alle
+/// Scheda "Fasi" della voce Atti (AURA): le fasi del contratto 00-99 (v06), che corrispondono alle
 /// sottocartelle della cartella di ogni contratto nell'archivio (es. "01 Programmazione").
 /// L'amministratore le aggiunge, modifica, disattiva ed elimina; gli altri le consultano.
 /// Le fasi sono divise in gruppi di primo livello espandibili per intervallo di codice
@@ -77,6 +77,8 @@ class _FasiPageState extends State<FasiPage> {
         subtitle: Text([
           'Sottocartella: ${f['nome_sottocartella']}',
           if ((f['descrizione'] as String?)?.isNotEmpty ?? false) f['descrizione'],
+          if ((f['bitrix_lavori'] ?? f['bitrix_servizi']) != null)
+            'Bitrix24: ${[if (f['bitrix_lavori'] != null) 'Lavori «${f['bitrix_lavori']}»', if (f['bitrix_servizi'] != null) 'Servizi «${f['bitrix_servizi']}»'].join(', ')}',
           if (f['attiva'] != true) 'non attiva',
           if (f['provvisoria'] == true) 'provvisoria',
         ].join('\n')),
@@ -187,7 +189,7 @@ class _FinestraFaseState extends State<_FinestraFase> {
               TextField(
                 controller: _codice,
                 maxLength: 2,
-                decoration: const InputDecoration(labelText: 'Codice (01-99)'),
+                decoration: const InputDecoration(labelText: 'Codice (00-99)'),
                 keyboardType: TextInputType.number,
               ),
               TextField(controller: _nome, decoration: const InputDecoration(labelText: 'Nome')),

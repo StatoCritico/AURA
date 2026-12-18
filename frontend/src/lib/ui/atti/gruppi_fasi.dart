@@ -13,19 +13,22 @@ class GruppoFasi {
 
   bool contiene(int numero) => numero >= da && numero <= a;
 
-  /// "01-20": intervallo leggibile.
-  String get intervallo => '${da.toString().padLeft(2, '0')}-${a.toString().padLeft(2, '0')}';
+  /// "00-29": intervallo leggibile ("99" se il gruppo ha un solo codice).
+  String get intervallo =>
+      da == a ? da.toString().padLeft(2, '0') : '${da.toString().padLeft(2, '0')}-${a.toString().padLeft(2, '0')}';
 }
 
 /// Stessa tabella di GRUPPI_FASI in common/atti_aura.py (un test Python le confronta); l'API la
 /// restituisce in /api/v1/fasi/gruppi e ogni fase ha la chiave del suo gruppo in `gruppo`.
+/// Fasi v06 (18/12/2026): Affidamento 00-29 (era «Amministrazione» 00-20), Progettazione 30-39,
+/// Esecuzione 40-60, Chiusura 91-98, Archivio 99.
 const gruppiFasi = <GruppoFasi>[
-  GruppoFasi(0, 20, 'amministrazione', 'Amministrazione', Icons.gavel_outlined),
-  GruppoFasi(21, 40, 'progettazione', 'Progettazione', Icons.architecture_outlined),
-  GruppoFasi(41, 60, 'esecuzione', 'Esecuzione', Icons.engineering_outlined),
+  GruppoFasi(0, 29, 'affidamento', 'Affidamento', Icons.gavel_outlined),
+  GruppoFasi(30, 39, 'progettazione', 'Progettazione', Icons.architecture_outlined),
+  GruppoFasi(40, 60, 'esecuzione', 'Esecuzione', Icons.engineering_outlined),
   GruppoFasi(61, 90, 'altre', 'Altre fasi', Icons.more_horiz),
-  GruppoFasi(91, 97, 'chiusura', 'Chiusura e collaudo', Icons.verified_outlined),
-  GruppoFasi(98, 99, 'revoca_archivio', 'Revoca e archivio', Icons.inventory_2_outlined),
+  GruppoFasi(91, 98, 'chiusura', 'Chiusura', Icons.verified_outlined),
+  GruppoFasi(99, 99, 'archivio', 'Archivio', Icons.inventory_2_outlined),
 ];
 
 /// Gruppo della fase: quello indicato dall'API (`gruppo`) o, con un'API precedente, quello

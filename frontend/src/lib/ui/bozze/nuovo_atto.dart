@@ -17,6 +17,15 @@ Future<Map<String, dynamic>?> creaNuovoAtto(BuildContext context, {String? contr
       builder: (_) => NuovoAttoDialog(contrattoId: contrattoId),
     );
 
+/// Il modello classificato per i tipi di contratto [tipi] (famiglie: common/contratti) va bene
+/// per un contratto della famiglia [tipo]. «diretto» vale per affidamenti e servizi
+/// professionali; gare e global service fino al 18/12/2026 erano affidamenti, quindi i modelli
+/// per «affidamento» restano proposti anche per loro.
+bool tipoContrattoAdatto(List<String> tipi, String tipo) =>
+    tipi.contains(tipo) ||
+    (tipi.contains('diretto') && (tipo == 'affidamento' || tipo == 'servizio_professionale')) ||
+    ((tipo == 'gara' || tipo == 'global') && tipi.contains('affidamento'));
+
 class NuovoAttoDialog extends StatefulWidget {
   const NuovoAttoDialog({super.key, this.contrattoId});
 
@@ -134,7 +143,7 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
       final fasi = (cl['fasi'] as List?)?.cast<String>() ?? const [];
       final tipi = (cl['tipi_contratto'] as List?)?.cast<String>() ?? const [];
       if (codiceFase != null && fasi.isNotEmpty && !fasi.contains(codiceFase)) return false;
-      if (tipo != null && tipi.isNotEmpty && !tipi.contains(tipo)) return false;
+      if (tipo != null && tipi.isNotEmpty && !tipoContrattoAdatto(tipi, tipo)) return false;
       return true;
     }).toList();
   }

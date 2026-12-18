@@ -35,7 +35,7 @@ organo: Direttore di U.O.
 formula_dispositivo: DETERMINA
 
 classificazione:
-  fasi: ["09"]                 # cartella di fase 09_Atto (regole v03)
+  fasi: ["23"]                 # cartella di fase 23_Aggiudicazione (fasi v06)
   tipi_contratto: [affidamento]  # famiglia del contratto (Affidamenti)
   codici: [D.Lgs. 36/2023]
   campo_codice: codice_contratti

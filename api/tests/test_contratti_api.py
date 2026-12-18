@@ -124,6 +124,13 @@ class ContrattiApi(_Base):
         self.assertEqual(next(x["nome"] for x in r["categorie"] if x["codice"] == "I"), "Servizi professionali")
         self.assertEqual(len(r["fasi"]), 11)
         self.assertIn("Direttore dei lavori", r["tipi_ruolo"])
+        # tipi di ruolo senza la tabella tipi_ruolo: valori dei ruoli ed elenco di riferimento
+        tipi = self._get(c, "/tabelle/tipi-ruolo")
+        self.assertFalse(tipi["tabella_presente"])
+        dl = next(v for v in tipi["voci"] if v["codice"] == "DLL")
+        self.assertEqual((dl["nome"], dl["ruoli"], dl["dove"]), ("Direttore dei lavori", 1, "riferimento"))
+        self.assertIn("Responsabile unico del progetto", r["tipi_ruolo"])
+        self._invia(c, "post", "/tabelle/tipi-ruolo/importa", {}, stato=403)  # solo l'amministratore
         self.assertEqual([x["nome_firma"] for x in r["rup"]], [None, "Ing. Paolo Bianco"])  # Soprani senza titolo
         self.assertEqual({x["email"] for x in r["rup"]}, {"paolo.bianco@auslromagna.it", "luca.soprani@auslromagna.it"})
         self.assertEqual(r["etichette_famiglie"]["servizio_professionale"], "Servizi professionali")
@@ -273,6 +280,60 @@ class ContrattiApi(_Base):
         self._get(c, "/operatori", atteso=404, base=ALTRO)
 
 
+class TipiRuolo(_Base):
+    """«Importa i tipi di ruolo» dell'amministratore nella tabella tipi_ruolo dell'archivio (creata da
+    NocoBase: created_at NOT NULL senza valore predefinito, nomi_bitrix)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+
+        async def dati():
+            motore = create_async_engine(cls.url)
+            async with motore.begin() as c:
+                await c.execute(text("CREATE TABLE tipi_ruolo (id INTEGER PRIMARY KEY AUTOINCREMENT, codice VARCHAR(20), "
+                                     "denominazione VARCHAR(255), nomi_bitrix TEXT, created_at DATETIME NOT NULL, "
+                                     "updated_at DATETIME NOT NULL)"))
+                await c.execute(text("INSERT INTO tipi_ruolo (codice, denominazione, nomi_bitrix, created_at, updated_at) "
+                                     "VALUES ('CSE', 'Coordinatore sicurezza esecuzione', "
+                                     "'Coordinatore per la sicurezza in esecuzione', '2026-10-18', '2026-10-18')"))
+            async with AsyncSession(motore) as db:
+                ente = (await db.execute(text("SELECT id FROM enti WHERE codice = 'ausl'"))).scalar_one()
+                db.add(User(ente_id=ente, username="admin", origine="LOCALE", password_hash=pw.calcola(PASSWORD),
+                            ruoli=[Ruolo.ADMIN]))  # fmt: skip
+                await db.commit()
+            await motore.dispose()
+
+        asyncio.run(dati())
+
+    def test_importa(self):
+        c = self.app.test_client()
+        r = c.post("/api/v1/auth/login", base_url=ENTE, json={"username": "admin", "password": PASSWORD})
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        tipi = self._get(c, "/tabelle/tipi-ruolo")
+        self.assertTrue(tipi["tabella_presente"])
+        cse = next(v for v in tipi["voci"] if v["in_archivio"])
+        self.assertEqual((cse["codice"], cse["ruoli"], cse["id"]), ("CSE", 1, 1))
+        anteprima = self._invia(c, "post", "/tabelle/tipi-ruolo/importa", {})
+        self.assertTrue(anteprima["importabile"])
+        self.assertEqual(anteprima["colonne"]["nome"], "denominazione")
+        self.assertEqual(anteprima["gia_presenti"], 1)
+        nomi = [v["nome"] for v in anteprima["voci"]]
+        self.assertIn("Direttore dei lavori", nomi)
+        self.assertNotIn("Coordinatore per la sicurezza in esecuzione", nomi)
+        self.assertEqual(len(self._sql("SELECT id FROM tipi_ruolo")), 1, "l'anteprima non scrive")
+        esito = self._invia(c, "post", "/tabelle/tipi-ruolo/importa",
+                            {"conferma": True, "nomi": ["Direttore dei lavori", "Progettista"]})
+        self.assertEqual(esito["aggiunti"], 2)
+        righe = self._sql("SELECT codice, denominazione, created_at FROM tipi_ruolo ORDER BY id")
+        self.assertEqual([r[0] for r in righe], ["CSE", "DLL", "PROG"])
+        self.assertTrue(all(r[2] is not None for r in righe))
+        esito = self._invia(c, "post", "/tabelle/tipi-ruolo/importa", {"conferma": True})
+        self.assertEqual(esito["aggiunti"], len(anteprima["voci"]) - 2)
+        self.assertEqual(self._invia(c, "post", "/tabelle/tipi-ruolo/importa", {})["voci"], [])
+        self.assertEqual(self._sql("SELECT azione FROM audit_log WHERE entita = 'contratti.tipi_ruolo'")[0][0], "IMPORTA")
+
+
 class ContrattiV7(_Base):
     """Produzione prima della migrazione 08: niente contratto servito nei ruoli né classificazione."""
 
@@ -293,6 +354,61 @@ class ContrattiV7(_Base):
         self.assertEqual(n["codice"], "26S01")
         self.assertEqual(self._get(c, "/riferimenti")["rup"][0]["nome_firma"], None)
 
+
+
+class FamiglieContratti(_Base):
+    """Sottovoci di Contratti del 18/12/2026: Diretti (affidamenti e servizi professionali), Accordi
+    quadro, Contratti applicativi, Gare (tipo BG) e Global (tipo GS o GL, che NocoBase oggi non ha:
+    vuota finché non c'è), con i nomi di prima ancora validi."""
+
+    def test_famiglie_del_menu(self):
+        c = self._client()
+        r = self._get(c, "/riferimenti")
+        self.assertEqual(r["sottovoci"], ["diretto", "accordo_quadro", "contratto_applicativo", "gara", "global"])
+        self.assertEqual(r["etichette_famiglie"]["diretto"], "Diretti")
+        # senza il tipo global service la sottovoce Global è vuota (e valida)
+        self.assertEqual(self._codici(c, macro="global"), [])
+        self.assertEqual(self._codici(c, macro="gara"), [])
+        diretti = ["23I34", "24UBT", "25L07", "26L19"]
+        self.assertEqual(self._codici(c, macro="diretto"), diretti)
+        self.assertEqual(self._codici(c, macro="affidamento|servizio_professionale"), diretti)
+        # una gara (anche di servizi professionali) e, creato il tipo GS in NocoBase, un global service
+        gara = self._invia(c, "post", "/contratti", {"anno": 2026, "categoria": "L", "sigla_operatore": "GA",
+                                                     "oggetto_breve": "Pronto", "titolo": "Nuovo pronto soccorso",
+                                                     "tipo_contratto_id": 4}, stato=201)  # fmt: skip
+        gara_i = self._invia(c, "post", "/contratti", {"anno": 2026, "categoria": "I", "sigla_operatore": "PR",
+                                                       "oggetto_breve": "Progetto", "titolo": "Progettazione pronto soccorso",
+                                                       "tipo_contratto_id": 4}, stato=201)  # fmt: skip
+        self._sql_scrivi("INSERT INTO tipi_contratto (id, sigla, denominazione, origine, uuid, valido_dal, creato_il) "
+                         "VALUES (9, 'GS', 'Global service', 'manuale', '00000000-0000-4000-8000-999999999999', '2026-01-01', "
+                         "'2026-01-01 00:00:00')")
+        glob = self._invia(c, "post", "/contratti", {"anno": 2026, "categoria": "S", "sigla_operatore": "GS",
+                                                     "oggetto_breve": "Manutenzione", "titolo": "Global service manutenzione",
+                                                     "tipo_contratto_id": 9}, stato=201)  # fmt: skip
+        self.assertEqual((gara["macro"], gara["famiglia"], gara["schede"]), ("gara", "Gare", ["ordini_lavoro", "interventi", "ruoli"]))
+        self.assertEqual((gara_i["macro"], gara_i["schede"]), ("gara", ["ruoli_mappati"]))
+        self.assertEqual((glob["macro"], glob["famiglia"]), ("global", "Global"))
+        self.assertEqual(self._codici(c, macro="gara"), sorted([gara["codice"], gara_i["codice"]]))
+        self.assertEqual(self._codici(c, macro="global"), [glob["codice"]])
+        self.assertEqual(self._codici(c, macro="diretto"), diretti)  # gare e global non sono diretti
+        self.assertEqual(self._codici(c, macro="servizio_professionale"), ["23I34"])
+        self.assertEqual(self._codici(c, macro="gara", categoria="I"), [gara_i["codice"]])
+        self.assertEqual(self._codici(c, macro="gara|global"), sorted([gara["codice"], gara_i["codice"], glob["codice"]]))
+        self.assertEqual(self._codici(c, macro="diretto|accordo_quadro"), sorted([*diretti, "24S05"]))
+        self.assertEqual([t["macro"] for t in r["tipi"]], ["affidamento", "accordo_quadro", "gara", "contratto_applicativo"])
+        # ordini di lavoro anche per gare e global service
+        self._invia(c, "post", f"/contratti/{gara['id']}/ordini", {"progetto": "Lotto 1"}, stato=201)
+        self._invia(c, "post", f"/contratti/{glob['id']}/ordini", {"progetto": "Canone"}, stato=201)
+        self._get(c, "/contratti", atteso=422, macro="diretti")
+
+    def _sql_scrivi(self, sql: str):
+        async def scrivi():
+            motore = create_async_engine(self.url)
+            async with motore.begin() as c:
+                await c.execute(text(sql))
+            await motore.dispose()
+
+        asyncio.run(scrivi())
 
 if __name__ == "__main__":
     unittest.main()

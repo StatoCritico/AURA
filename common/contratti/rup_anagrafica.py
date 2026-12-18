@@ -3,7 +3,9 @@ anteprima e conferma dell'importazione da Word, segnaposto per gli atti
 (progettazione/aura_rup.md).
 
 - La tabella `rup` non si altera: si scrivono solo righe (nome, e-mail, titolo, nome per i
-  documenti, attivo) e solo dopo la conferma; nessun RUP si disattiva o si cancella.
+  documenti, attivo) e solo dopo la conferma; l'importazione non disattiva né cancella nessun RUP.
+  Solo l'amministratore elimina un RUP (doppioni, 18/12/2026: `elimina`), dopo averne riversato
+  i contratti su un altro.
 - In `rup_anagrafica` codice fiscale e data di nascita sono cifrati con CHIAVE_CIFRATURA; si
   decifrano solo per chi ha «Usa» sulla scheda RUP e per gli atti.
 - Nessun dato di questo flusso va al modello linguistico; nei log e nell'audit solo conteggi.
@@ -17,7 +19,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import load_only
 
@@ -26,7 +28,7 @@ from common.contratti import rup_import as ri
 from common.contratti.modelli import RupAnagrafica, RupImpostazioni
 from common.nocobase import scrittura
 from common.nocobase.db import colonne_presenti
-from common.nocobase.modelli import Contratto, Rup
+from common.nocobase.modelli import Contratto, Intervento, Rup
 
 # campi confrontati fra il documento e i dati presenti: (chiave, etichetta)
 CAMPI = (
@@ -411,10 +413,21 @@ def anteprima(candidati: list[ri.Candidato], esistenti: list[Scheda], r: ri.Rego
     return righe
 
 
-async def contratti_per_email(dbn: AsyncSession) -> dict[str, int]:
-    """Quanti contratti (validi o chiusi) usano ciascuna e-mail di RUP."""
-    q = (select(func.lower(Contratto.rup_email), func.count(Contratto.id))
-         .where(Contratto.rup_email.is_not(None)).group_by(func.lower(Contratto.rup_email)))  # fmt: skip
+def _contratto_corrente():
+    """Riga di contratto valida (valido_al vuoto o futuro): come negli elenchi dei contratti
+    (scrittura.seleziona), dove le righe chiuse si vedono solo con «storico»."""
+    return Contratto.valido_al.is_(None) | (Contratto.valido_al > date.today())
+
+
+async def contratti_per_email(dbn: AsyncSession, *, solo_correnti: bool = False) -> dict[str, int]:
+    """Quanti contratti usano ciascuna e-mail di RUP (e-mail in minuscolo), con un'unica query
+    raggruppata: tutti i tipi insieme (affidamenti diretti, accordi quadro, contratti applicativi,
+    bandi di gara, servizi professionali: ognuno vale 1). Con [solo_correnti] solo le righe valide
+    (colonna «Contratti» della tabella RUP), altrimenti anche le chiuse."""
+    q = select(func.lower(Contratto.rup_email), func.count(Contratto.id)).where(Contratto.rup_email.is_not(None))
+    if solo_correnti:
+        q = q.where(_contratto_corrente())
+    q = q.group_by(func.lower(Contratto.rup_email))
     return {e: int(n) for e, n in (await dbn.execute(q)).all() if e}
 
 
@@ -803,15 +816,99 @@ async def contratti_di(dbn: AsyncSession, email: str | None) -> int:
     return await _contratti_con_email(dbn, email) if email else 0
 
 
+async def _correnti_con_email(dbn: AsyncSession, email: str) -> int:
+    q = select(func.count(Contratto.id)).where(func.lower(Contratto.rup_email) == email.lower(), _contratto_corrente())
+    return int(await dbn.scalar(q) or 0)
+
+
+async def _interventi_con_nome(dbn: AsyncSession, nome: str | None) -> int:
+    """Interventi di Bitrix24 (copia notturna, sola lettura) che riportano il RUP per nome."""
+    if not (nome or "").strip():
+        return 0
+    try:
+        q = select(func.count(Intervento.id)).where(func.lower(Intervento.rup_nome) == nome.strip().lower())
+        return int(await dbn.scalar(q) or 0)
+    except Exception:  # noqa: BLE001 - tabella assente in qualche archivio: è solo un'informazione
+        return 0
+
+
+async def anteprima_eliminazione(db: AsyncSession, dbn: AsyncSession, ente_id: str, rup_id: int) -> dict[str, Any]:
+    """Cosa comporta eliminare un RUP (finestra «Elimina RUP…»): quanti contratti ha (correnti e
+    chiusi: anche i chiusi vanno riversati, perché `contratti.rup_email` deve restare un RUP della
+    tabella) e gli altri riferimenti. Nessun'altra tabella si riferisce al RUP per id o e-mail oltre
+    a `contratti.rup_email` e a `rup_anagrafica` (che si cancella con lui); gli interventi di
+    Bitrix24 riportano il RUP solo per nome (`interventi.rup_nome`, copia notturna in sola
+    lettura): AURA non li tocca e lo dice. Non scrive nulla."""
+    s = (await schede(db, dbn, ente_id, rup_id=rup_id) or [None])[0]
+    if s is None:
+        raise ErroreRighe([(1, "RUP non trovato")])
+    email = (s.rup.email or "").strip()
+    tutti = await _contratti_con_email(dbn, email) if email else 0
+    correnti = await _correnti_con_email(dbn, email) if email else 0
+    interventi = await _interventi_con_nome(dbn, s.rup.nome)
+    altri = []
+    if interventi:
+        altri.append(f"{interventi} interventi di Bitrix24 riportano il nome «{s.rup.nome}»: sono una copia di "
+                     "Bitrix24 (si aggiorna di notte), AURA non li cambia")  # fmt: skip
+    return {"id": s.rup.id, "nome_rup": s.rup.nome, "email": s.rup.email, "attivo": s.rup.attivo,
+            "contratti": correnti, "contratti_chiusi": tutti - correnti, "da_riversare": tutti,
+            "anagrafica": s.anagrafica is not None, "altri_riferimenti": altri}  # fmt: skip
+
+
+async def elimina(db: AsyncSession, dbn: AsyncSession, ente_id: str, utente: str, rup_id: int,
+                  riversa_a: int | None = None) -> dict[str, Any]:  # fmt: skip
+    """Elimina davvero un RUP (18/12/2026: doppioni rimasti dopo «Unisci RUP»): eccezione voluta
+    alla regola «non si cancella mai una riga», solo per l'amministratore. Se il RUP ha contratti
+    (anche chiusi) [riversa_a] è obbligatorio: i contratti passano all'e-mail di quel RUP (diverso
+    da lui e con un'e-mail valida), poi si cancellano la riga di `rup` e la sua `rup_anagrafica`.
+    Tutto nelle sessioni date, senza commit: se il database rifiuta qualcosa non resta nulla a
+    metà. Restituisce {eliminato, riversati_a, contratti_spostati, _email_nuove}."""
+    trovate = {x.rup.id: x for x in await schede(db, dbn, ente_id)}
+    s = trovate.get(rup_id)
+    if s is None:
+        raise ErroreRighe([(1, "RUP non trovato")])
+    if riversa_a is not None and riversa_a == rup_id:
+        raise ErroreRighe([(1, "non si riversano i contratti sullo stesso RUP che si elimina: scegline un altro")])
+    email = (s.rup.email or "").strip().lower()
+    n = await _contratti_con_email(dbn, email) if email else 0
+    esito: dict[str, Any] = {"eliminato": rup_id, "riversati_a": None, "contratti_spostati": 0}
+    if n:
+        if riversa_a is None:
+            raise ErroreRighe([(1, f"il RUP ha {n} contratti: scegli a quale RUP riversarli prima di eliminarlo")])
+        dest = trovate.get(riversa_a)
+        if dest is None:
+            raise ErroreRighe([(1, "il RUP a cui riversare i contratti non esiste")])
+        if not ri.email_valida((dest.rup.email or "").strip().lower()):
+            raise ErroreRighe([(1, "il RUP scelto non ha un'e-mail valida: correggila prima o scegline un altro")])
+        nuova = dest.rup.email.strip()
+        esito["riversati_a"] = riversa_a
+        if nuova.lower() != email:
+            colonne_contratti = set(await colonne_presenti(dbn, Contratto))
+            valori: dict[str, Any] = {"rup_email": nuova}
+            if "modificato_da" in colonne_contratti:
+                valori["modificato_da"] = scrittura.utente_db(utente)
+            tc = Contratto.__table__
+            r = await dbn.execute(update(tc).where(func.lower(tc.c.rup_email) == email).values(**valori))
+            esito["contratti_spostati"] = int(r.rowcount or 0)
+            esito["_email_nuove"] = [nuova]
+    tr = Rup.__table__
+    await dbn.execute(delete(tr).where(tr.c.id == rup_id))
+    await db.execute(delete(RupAnagrafica).where(RupAnagrafica.rup_id == rup_id))
+    return esito
+
+
 async def unisci(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: str, utente: str, tieni_id: int,
-                 doppione_id: int, scelte: dict[str, str] | None = None) -> dict[str, Any]:  # fmt: skip
+                 doppione_id: int, scelte: dict[str, str] | None = None, *,
+                 elimina_doppione: bool = False) -> dict[str, Any]:  # fmt: skip
     """Unisce due righe della tabella RUP che sono la stessa persona (18/12/2026: persone con più
     nomi inserite due volte). Resta [tieni_id] con la sua e-mail; per ogni campo di
     [CAMPI_UNIONE] `scelte[campo]` = «tieni» o «doppione» dice da quale riga prendere il valore
     (predefinito: quello di chi resta, o quello dell'altro se il primo è vuoto). I contratti con
     l'e-mail del doppione passano a quella di chi resta (nella stessa transazione); il doppione
     non si cancella (regola dell'archivio): diventa non attivo, senza codice fiscale e data di
-    nascita (che passano a chi resta), con la nota «unito nel RUP id …». Nessun commit."""
+    nascita (che passano a chi resta), con la nota «unito nel RUP id …». Con [elimina_doppione]
+    (casella della finestra, 18/12/2026) il doppione, rimasto senza contratti, si cancella
+    (vedi [elimina]). Nessun commit."""
     if tieni_id == doppione_id:
         raise ErroreRighe([(1, "scegli due RUP diversi")])
     trovate = {x.rup.id: x for x in await schede(db, dbn, ente_id) if x.rup.id in (tieni_id, doppione_id)}
@@ -861,14 +958,24 @@ async def unisci(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: str,
         esito["contratti_spostati"] = int(r.rowcount or 0)
         if esito["contratti_spostati"]:
             esito["_email_nuove"] = [vt["email"]]
-    # 3. il doppione: non attivo, senza i dati riservati, con la nota
-    await scrittura.aggiorna_campi(dbn, Rup, doppione_id, utente, {"attivo": False})
+    # 3. il doppione: non attivo, senza i dati riservati, con la nota (o eliminato, sotto)
+    if not elimina_doppione:
+        await scrittura.aggiorna_campi(dbn, Rup, doppione_id, utente, {"attivo": False})
     a = t.anagrafica
     if a is None:
         a = RupAnagrafica(ente_id=ente_id, rup_id=tieni_id, email=t.rup.email)
         db.add(a)
     _scrivi_anagrafica(a, d, {k for k, _ in CAMPI} - {"email", "nome_rup"}, chiave)
     a.email = t.rup.email
+    if elimina_doppione:
+        # stessa e-mail dei due (caso limite): i contratti restano a chi resta
+        tolto = await elimina(db, dbn, ente_id, utente, doppione_id, riversa_a=tieni_id)
+        esito["doppione_eliminato"] = True
+        esito["contratti_spostati"] += tolto["contratti_spostati"]
+        if tolto.get("_email_nuove"):
+            esito["_email_nuove"] = tolto["_email_nuove"]
+        return esito
+    esito["doppione_eliminato"] = False
     b = dop.anagrafica
     if b is None:
         b = RupAnagrafica(ente_id=ente_id, rup_id=doppione_id, email=dop.rup.email)

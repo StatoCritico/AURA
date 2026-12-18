@@ -486,8 +486,9 @@ class PacchettoImportato(Base):
 
 
 class Fase(Base):
-    """AURA (0060): fase del contratto 01-99, che corrisponde a una sottocartella della
-    cartella del contratto nell'archivio (es. "01 Programmazione")."""
+    """AURA (0060, v06 da 0108): fase del contratto 00-99, che corrisponde a una sottocartella
+    della cartella del contratto nell'archivio (es. "23_Aggiudicazione"); il gruppo dipende dal
+    codice (common/fasi_contratti.GRUPPI)."""
 
     __tablename__ = "fasi"
     __table_args__ = (UniqueConstraint("ente_id", "codice", name="uq_fasi_codice"),)
@@ -498,6 +499,9 @@ class Fase(Base):
     nome: Mapped[str] = mapped_column(String(150))
     nome_sottocartella: Mapped[str] = mapped_column(String(200))
     descrizione: Mapped[str | None] = mapped_column(Text)
+    parole_chiave: Mapped[str | None] = mapped_column(Text)  # 0108: per riconoscere le cartelle
+    bitrix_lavori: Mapped[str | None] = mapped_column(String(60))  # 0108: fase Bitrix24 (Lavori)
+    bitrix_servizi: Mapped[str | None] = mapped_column(String(60))  # 0108: fase Bitrix24 (Servizi)
     ordine: Mapped[int] = mapped_column(Integer, default=0)
     attiva: Mapped[bool] = mapped_column(Boolean, default=True)
     provvisoria: Mapped[bool] = mapped_column(Boolean, default=False)

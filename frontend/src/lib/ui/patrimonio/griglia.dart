@@ -6,6 +6,7 @@ import 'package:trina_grid/trina_grid.dart';
 import '../../api/api_client.dart';
 import '../../util/download.dart';
 import '../../util/scelta_file.dart';
+import '../comune/doppio_clic.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import 'api_patrimonio.dart';
@@ -13,7 +14,8 @@ import 'api_patrimonio.dart';
 /// Vista "Elenco": griglia tipo foglio di calcolo (trina_grid, licenza MIT) con tutte le colonne
 /// della tabella, scorrimento orizzontale, prima colonna fissa, filtri per colonna, copia e
 /// incolla di celle, modifica di più celle e righe salvate insieme (POST /blocco, tutto o
-/// niente). Doppio clic su una riga: [onApri] (la scheda singola). "Apri in LibreOffice"
+/// niente). Doppio clic su una riga: [onApri] (la scheda singola), riconosciuto da AURA
+/// ([DoppioClic]) e non dalla griglia. "Apri in LibreOffice"
 /// esporta il foglio (.ods/.xlsx/.csv) e lo reimporta con l'anteprima delle differenze.
 ///
 /// Le celle sono testi (anche i numeri, scritti all'italiana): la conversione e i controlli li
@@ -21,7 +23,14 @@ import 'api_patrimonio.dart';
 /// riferimenti (ambito, comune, sede...) sono menu a tendina.
 class GrigliaPatrimonio extends StatefulWidget {
   const GrigliaPatrimonio(
-      {super.key, required this.tabella, this.filtri = const {}, this.onApri, this.valoriNuove = const {}, this.onSelezione});
+      {super.key,
+      required this.tabella,
+      this.filtri = const {},
+      this.onApri,
+      this.valoriNuove = const {},
+      this.onSelezione,
+      this.ricerca = '',
+      this.onRicerca});
 
   final String tabella;
 
@@ -36,13 +45,19 @@ class GrigliaPatrimonio extends StatefulWidget {
   /// per «Vai a scheda», che la apre direttamente.
   final ValueChanged<int?>? onSelezione;
 
+  /// Testo della casella «Cerca» all'apertura e chi lo conserva: la griglia si ricrea tornando
+  /// dalla scheda singola all'elenco, e la ricerca resta.
+  final String ricerca;
+  final ValueChanged<String>? onRicerca;
+
   @override
   State<GrigliaPatrimonio> createState() => _GrigliaPatrimonioState();
 }
 
 class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
   late final ApiPatrimonio _ap = ApiPatrimonio(apiDi(context));
-  final _cerca = TextEditingController();
+  late final _cerca = TextEditingController(text: widget.ricerca);
+  final _doppioClic = DoppioClic();
   List<ColonnaPatrimonio> _colonne = const [];
   List<Map<String, dynamic>> _righe = const [];
   Map<String, Map<String, String>> _etichette = const {};
@@ -97,11 +112,13 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
     });
     try {
       final colonne = await _ap.colonne(widget.tabella);
+      widget.onRicerca?.call(_cerca.text.trim());
       final dati = await _ap.tutte(widget.tabella, widget.filtri, q: _cerca.text.trim());
       for (final c in colonne.where((c) => c.tipo == 'rif')) {
         _vociRif[c.campo] = await _ap.voci(c.rif!);
       }
       if (!mounted) return;
+      _doppioClic.azzera();
       setState(() {
         _colonne = colonne;
         _righe = dati.righe;
@@ -124,6 +141,28 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
         });
       }
     }
+  }
+
+  /// Riga della griglia sotto il punto [globale] (null fuori dalle righe: intestazione, filtri,
+  /// spazio vuoto), con i filtri e l'ordinamento della griglia e lo scorrimento.
+  TrinaRow? _rigaAl(Offset globale) {
+    final sm = _sm;
+    if (sm == null || sm.gridGlobalOffset == null) return null;
+    final idx = sm.getRowIdxByOffset(globale.dy);
+    return idx == null ? null : sm.getRowByIdx(idx);
+  }
+
+  /// Rilascio del clic sulla griglia: il secondo clic sulla stessa riga entro mezzo secondo apre
+  /// la sua scheda ([onApri]), anche se il primo ha aperto la modifica della cella.
+  void _rilascio(PointerUpEvent e) {
+    TrinaRow? riga;
+    final doppio = _doppioClic.rilascio(e, () {
+      riga = _rigaAl(e.position);
+      return riga == null ? null : '${riga!.cells['id']?.value ?? identityHashCode(riga)}';
+    });
+    if (doppio != true) return;
+    final id = int.tryParse('${riga?.cells['id']?.value}');
+    if (id != null) widget.onApri?.call(id);
   }
 
   // --- valori: dal JSON alla cella e ritorno ---------------------------------------------
@@ -378,28 +417,31 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
         ]),
       );
     } else {
-      corpo = TrinaGrid(
-        key: ValueKey(_versione),
-        columns: [for (final c in _colonne) _colonna(c)],
-        rows: [for (final r in _righe) _riga(r)],
-        onLoaded: (TrinaGridOnLoadedEvent e) {
-          _sm = e.stateManager;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) setState(() {});
-          });
-        },
-        onChanged: _cambiata,
-        onRowChecked: (_) => _segnalaSelezione(),
-        onActiveCellChanged: (_) => _segnalaSelezione(),
-        // barre di scorrimento sempre visibili (richiesta dell'utente del 30/11/2026)
-        configuration: const TrinaGridConfiguration(
-          scrollbar: TrinaGridScrollbarConfig(isAlwaysShown: true, showTrack: true, thickness: 10),
+      // doppio clic riconosciuto qui ([DoppioClic]): quello della griglia (300 ms con l'orologio,
+      // stessa cella) si perdeva con i doppi clic lenti o sulla cella già attiva, che il primo
+      // clic apre in modifica
+      corpo = Listener(
+        onPointerDown: _doppioClic.pressione,
+        onPointerUp: _rilascio,
+        child: TrinaGrid(
+          key: ValueKey(_versione),
+          columns: [for (final c in _colonne) _colonna(c)],
+          rows: [for (final r in _righe) _riga(r)],
+          onLoaded: (TrinaGridOnLoadedEvent e) {
+            _sm = e.stateManager;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) setState(() {});
+            });
+          },
+          onChanged: _cambiata,
+          onRowChecked: (_) => _segnalaSelezione(),
+          onActiveCellChanged: (_) => _segnalaSelezione(),
+          // barre di scorrimento sempre visibili (richiesta dell'utente del 30/11/2026)
+          configuration: const TrinaGridConfiguration(
+            scrollbar: TrinaGridScrollbarConfig(isAlwaysShown: true, showTrack: true, thickness: 10),
+          ),
+          noRowsWidget: const Center(child: Text('Nessuna riga')),
         ),
-        onRowDoubleTap: (TrinaGridOnRowDoubleTapEvent e) {
-          final id = int.tryParse('${e.row.cells['id']?.value}');
-          if (id != null) widget.onApri?.call(id);
-        },
-        noRowsWidget: const Center(child: Text('Nessuna riga')),
       );
     }
     // barra compatta (testo e campi come nella riga in alto), la griglia in tutto lo spazio rimasto

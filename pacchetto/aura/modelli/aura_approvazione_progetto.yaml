@@ -29,7 +29,7 @@ organo: Direttore di U.O.
 formula_dispositivo: DETERMINA
 
 classificazione:
-  fasi: ["27"]                 # 27_Validazione (regole v03)
+  fasi: ["36"]                 # 36_Validazione (fasi v06)
   tipi_contratto: []
   codici: [D.Lgs. 36/2023]
   campo_codice: codice_contratti

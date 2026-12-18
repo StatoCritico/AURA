@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../comuni.dart';
+import 'doppio_clic.dart';
+import 'campi_scheda.dart';
+
+export 'campi_scheda.dart' show SchedaCampi;
 
 /// Vista doppia comune di AURA: **Elenco** (griglia con tutte le colonne, scorrimento
 /// orizzontale, celle modificabili) e **Scheda** singola (doppio clic su una riga, o il
@@ -25,6 +31,11 @@ import '../comuni.dart';
 /// [azioni], a destra «Elenco» e «Scheda singola». Durante il caricamento ([caricamento],
 /// [errore]) la riga resta e la tabella mostra l'attesa o l'errore. Le barre di scorrimento,
 /// verticale e orizzontale, sono sempre visibili; la tabella occupa tutto lo spazio che ha.
+///
+/// Clic e doppio clic ([DoppioClic]): il primo clic seleziona subito la riga; un secondo clic
+/// sulla stessa riga entro mezzo secondo apre la scheda, in qualunque cella (anche vuota o
+/// modificabile). Un clic su una cella modificabile della riga già selezionata apre la modifica
+/// dopo mezzo secondo, se nel frattempo non arriva il secondo clic del doppio clic.
 
 /// Tipo dei valori di una colonna: decide formato, allineamento e campo di modifica.
 enum TipoColonna { testo, testoLungo, intero, importo, data, booleano, scelta }
@@ -168,6 +179,8 @@ class _TabellaSchedaState extends State<TabellaScheda> {
   bool _crescente = true;
   final _orizzontale = ScrollController();
   final _verticale = ScrollController();
+  final _doppioClic = DoppioClic();
+  Timer? _modificaRinviata; // modifica della cella dopo un clic singolo sulla riga selezionata
 
   @override
   void initState() {
@@ -189,6 +202,7 @@ class _TabellaSchedaState extends State<TabellaScheda> {
 
   @override
   void dispose() {
+    _modificaRinviata?.cancel();
     _orizzontale.dispose();
     _verticale.dispose();
     super.dispose();
@@ -216,6 +230,23 @@ class _TabellaSchedaState extends State<TabellaScheda> {
       if (r == null) _scheda = false;
     });
     widget.onSelezione?.call(r);
+  }
+
+  /// Rilascio del clic su una cella di [riga]: doppio clic → scheda; clic su una riga non
+  /// selezionata → selezione; clic sulla riga selezionata → [modifica] della cella (se c'è),
+  /// rinviata finché non è escluso il doppio clic.
+  void _rilascio(Map<String, dynamic> riga, PointerUpEvent e, VoidCallback? modifica) {
+    final doppio = _doppioClic.rilascio(e, () => riga[widget.chiave]);
+    if (doppio == null) return;
+    _modificaRinviata?.cancel();
+    _modificaRinviata = null;
+    if (doppio) {
+      _seleziona(riga, apri: true);
+    } else if (riga[widget.chiave] != _selezionata) {
+      _seleziona(riga);
+    } else if (modifica != null) {
+      _modificaRinviata = Timer(DoppioClic.intervallo, modifica);
+    }
   }
 
   void _aggiorna(Map<String, dynamic> nuova) {
@@ -319,11 +350,13 @@ class _TabellaSchedaState extends State<TabellaScheda> {
                 child: SchedaCampi(
                   colonne: widget.colonne,
                   riga: riga,
+                  // l'errore torna alla casella, che lo mostra sotto di sé
                   onSalvaCampo: widget.onSalvaCampo == null
                       ? null
                       : (r, c, v) async {
-                          await _salva(r, c, v);
-                          return null;
+                          final nuova = await widget.onSalvaCampo!(r, c, v);
+                          _aggiorna(nuova ?? {widget.chiave: r[widget.chiave], c: v});
+                          return nuova;
                         },
                 ),
               ),
@@ -442,8 +475,12 @@ class _TabellaSchedaState extends State<TabellaScheda> {
                 riga: riga,
                 selezionata: selezionata,
                 modificabile: c.modificabile && widget.onSalvaCampo != null,
-                onTap: () => _seleziona(riga),
-                onDoubleTap: () => _seleziona(riga, apri: true),
+                onPressione: _doppioClic.pressione,
+                onRilascio: (e, modifica) => _rilascio(riga, e, modifica),
+                // da tastiera (Invio sulla cella): selezione della riga
+                onTap: () {
+                  if (riga[widget.chiave] != _selezionata) _seleziona(riga);
+                },
                 onSalva: (v) => _salva(riga, c.campo, v),
               ),
             ),
@@ -453,7 +490,9 @@ class _TabellaSchedaState extends State<TabellaScheda> {
 }
 
 /// Cella della griglia: testo; nella riga selezionata, se modificabile, un clic la apre in
-/// modifica (Invio o uscita dal campo salvano, Esc annulla).
+/// modifica (Invio o uscita dal campo salvano, Esc annulla). Clic e doppio clic li decide la
+/// tabella ([_TabellaSchedaState._rilascio]): la cella le passa pressione e rilascio del
+/// puntatore, su tutta la sua area.
 class _CellaGriglia extends StatefulWidget {
   const _CellaGriglia({
     super.key,
@@ -461,8 +500,9 @@ class _CellaGriglia extends StatefulWidget {
     required this.riga,
     required this.selezionata,
     required this.modificabile,
+    required this.onPressione,
+    required this.onRilascio,
     required this.onTap,
-    required this.onDoubleTap,
     required this.onSalva,
   });
 
@@ -470,8 +510,13 @@ class _CellaGriglia extends StatefulWidget {
   final Map<String, dynamic> riga;
   final bool selezionata;
   final bool modificabile;
+  final ValueChanged<PointerDownEvent> onPressione;
+
+  /// Rilascio del clic, con la modifica della cella se la riga è selezionata e la cella è modificabile.
+  final void Function(PointerUpEvent e, VoidCallback? modifica) onRilascio;
+
+  /// Attivazione da tastiera.
   final VoidCallback onTap;
-  final VoidCallback onDoubleTap;
   final Future<bool> Function(Object? valore) onSalva;
 
   @override
@@ -482,6 +527,7 @@ class _CellaGrigliaState extends State<_CellaGriglia> {
   bool _modifica = false;
 
   Future<void> _apri() async {
+    if (!mounted || _modifica) return;
     final c = widget.colonna;
     final valore = widget.riga[c.campo];
     switch (c.tipo) {
@@ -514,24 +560,24 @@ class _CellaGrigliaState extends State<_CellaGriglia> {
     }
     final destra = c.tipo == TipoColonna.importo || c.tipo == TipoColonna.intero;
     final testo = testoCella(c, widget.riga);
-    return InkWell(
-      onTap: () {
-        if (widget.selezionata && widget.modificabile) {
-          _apri();
-        } else {
-          widget.onTap();
-        }
-      },
-      // sull'InkWell e non su un GestureDetector esterno: il clic singolo vincerebbe sempre
-      onDoubleTap: widget.onDoubleTap,
-      mouseCursor: widget.selezionata && widget.modificabile ? SystemMouseCursors.text : SystemMouseCursors.basic,
-      child: Tooltip(
-        message: testo.length > 30 ? testo : '',
-        waitDuration: const Duration(milliseconds: 600),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          alignment: destra ? Alignment.centerRight : Alignment.centerLeft,
-          child: Text(testo, maxLines: 1, overflow: TextOverflow.ellipsis),
+    // Listener e non onTap/onDoubleTap dell'InkWell: il riconoscitore del doppio clic di Flutter
+    // (300 ms) perdeva i doppi clic lenti del mouse e faceva aprire la modifica al primo clic
+    // ([DoppioClic]). L'InkWell resta per l'evidenziazione e per la tastiera.
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: widget.onPressione,
+      onPointerUp: (e) => widget.onRilascio(e, widget.selezionata && widget.modificabile ? _apri : null),
+      child: InkWell(
+        onTap: widget.onTap,
+        mouseCursor: widget.selezionata && widget.modificabile ? SystemMouseCursors.text : SystemMouseCursors.basic,
+        child: Tooltip(
+          message: testo.length > 30 ? testo : '',
+          waitDuration: const Duration(milliseconds: 600),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            alignment: destra ? Alignment.centerRight : Alignment.centerLeft,
+            child: Text(testo, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
         ),
       ),
     );
@@ -695,66 +741,4 @@ Future<(Object?,)?> modificaValore(BuildContext context, ColonnaTabella c, Objec
       ),
     ),
   );
-}
-
-/// Scheda predefinita: tutte le colonne (con [ColonnaTabella.nellaScheda]) come etichetta e
-/// valore, a due colonne se c'è spazio; quelle modificabili hanno la matita.
-class SchedaCampi extends StatelessWidget {
-  const SchedaCampi({super.key, required this.colonne, required this.riga, this.onSalvaCampo});
-
-  final List<ColonnaTabella> colonne;
-  final Map<String, dynamic> riga;
-  final SalvaCampo? onSalvaCampo;
-
-  Future<void> _modifica(BuildContext context, ColonnaTabella c) async {
-    Object? nuovo;
-    switch (c.tipo) {
-      case TipoColonna.booleano:
-        nuovo = !(riga[c.campo] == true);
-      case TipoColonna.data:
-        final scelta = await scegliData(context, daIso(riga[c.campo] as String?));
-        if (scelta == null) return;
-        nuovo = isoData(scelta);
-      default:
-        if (!context.mounted) return;
-        final r = await modificaValore(context, c, riga[c.campo]);
-        if (r == null) return;
-        nuovo = r.$1;
-    }
-    await onSalvaCampo!(riga, c.campo, nuovo);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    final voci = [for (final c in colonne) if (c.nellaScheda) c];
-    return LayoutBuilder(builder: (context, vincoli) {
-      final dueColonne = vincoli.maxWidth > 900;
-      final larghezza = dueColonne ? (vincoli.maxWidth - 24) / 2 : vincoli.maxWidth;
-      return Wrap(spacing: 24, runSpacing: 4, children: [
-        for (final c in voci)
-          SizedBox(
-            width: larghezza,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SizedBox(
-                  width: 200,
-                  child: Text(c.titolo, style: tema.textTheme.labelLarge?.copyWith(color: tema.colorScheme.onSurfaceVariant)),
-                ),
-                Expanded(child: SelectableText(testoCella(c, riga).isEmpty ? '—' : testoCella(c, riga))),
-                if (c.modificabile && onSalvaCampo != null)
-                  IconButton(
-                    tooltip: 'Modifica ${c.titolo.toLowerCase()}',
-                    visualDensity: VisualDensity.compact,
-                    iconSize: 18,
-                    icon: const Icon(Icons.edit_outlined),
-                    onPressed: () => _modifica(context, c),
-                  ),
-              ]),
-            ),
-          ),
-      ]);
-    });
-  }
 }

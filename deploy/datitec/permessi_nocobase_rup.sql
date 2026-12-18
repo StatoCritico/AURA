@@ -8,13 +8,14 @@
 -- Da eseguire come root dal contenitore MySQL di datitec, dalla cartella /srv/aura:
 --   sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 -t' < deploy/datitec/permessi_nocobase_rup.sql
 --
--- Solo INSERT e UPDATE sulla tabella rup: nessun DELETE (i RUP non si cancellano: si
--- disattivano a mano con «attivo»), nessun ALTER (la struttura della tabella non cambia: i dati
+-- INSERT e UPDATE sulla tabella rup; DELETE dal 18/12/2026 solo per «Elimina RUP…»
+-- dell'amministratore (doppioni: prima i contratti si riversano su un altro RUP; gli altri RUP
+-- si disattivano a mano con «attivo»); nessun ALTER (la struttura della tabella non cambia: i dati
 -- anagrafici stanno nel database di AURA, tabella rup_anagrafica, migrazione 0093).
 -- Si può rieseguire (GRANT non duplica).
 -- =====================================================================
 
-GRANT INSERT, UPDATE ON nocobase.rup TO 'aura'@'%';
+GRANT INSERT, UPDATE, DELETE ON nocobase.rup TO 'aura'@'%';
 -- il cambio di e-mail di un RUP sposta anche i suoi contratti (contratti.rup_email): permesso già dato
 -- da permessi_nocobase.sql, ripetuto qui per sicurezza (GRANT non duplica)
 GRANT INSERT, UPDATE ON nocobase.contratti TO 'aura'@'%';

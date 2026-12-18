@@ -111,14 +111,18 @@ class AttiAuraApi(unittest.TestCase):
 
     # --- fasi ---
 
-    def test_fasi_v03_e_permessi(self):
+    def test_fasi_v06_e_permessi(self):
         tecnico = self._client("tecnico")
         fasi = self._ok(tecnico.get("/api/v1/fasi"))
-        self.assertEqual([f["codice"] for f in fasi][:3], ["01", "02", "03"])
-        self.assertEqual(len(fasi), 39)
+        self.assertEqual([f["codice"] for f in fasi][:3], ["00", "01", "02"])
+        self.assertEqual(len(fasi), 52)
         self.assertFalse(any(f["provvisoria"] for f in fasi))
-        self.assertEqual(fasi[0]["nome_sottocartella"], "01_Istruttoria")
-        self.assertEqual(self._fase(tecnico, "09")["nome_sottocartella"], "09_Atto")
+        self.assertEqual(fasi[0]["nome_sottocartella"], "00_Corrisp")
+        self.assertEqual(self._fase(tecnico, "23")["nome_sottocartella"], "23_Aggiudicazione")
+        busta = self._fase(tecnico, "12")
+        self.assertEqual((busta["nome"], busta["nome_sottocartella"]), ("Busta Amm", "12_Busta_Amm"))
+        self.assertIn("DGUE", busta["parole_chiave"])
+        self.assertEqual(self._fase(tecnico, "47")["bitrix_lavori"], "Consegna lavori")
         self.assertEqual(self._fase(tecnico, "99")["nome_sottocartella"], "99_Archivio")
         # sola lettura per chi non è amministratore
         self.assertEqual(tecnico.post("/api/v1/fasi", json={"codice": "50", "nome": "X"}).status_code, 403)
@@ -126,18 +130,19 @@ class AttiAuraApi(unittest.TestCase):
 
     def test_fasi_crud_admin(self):
         c = self._client()
-        nuova = self._ok(c.post("/api/v1/fasi", json={"codice": "7", "nome": "Prova"}), 409)  # 07 esiste
-        self.assertIn("07", nuova["detail"])
-        nuova = self._ok(c.post("/api/v1/fasi", json={"codice": "56", "nome": "Prova"}), 201)
-        self.assertEqual(nuova["nome_sottocartella"], "56_Prova")
+        nuova = self._ok(c.post("/api/v1/fasi", json={"codice": "8", "nome": "Prova"}), 409)  # 08 esiste
+        self.assertIn("08", nuova["detail"])
+        nuova = self._ok(c.post("/api/v1/fasi", json={"codice": "55", "nome": "Prova nuova"}), 201)  # 55 libero
+        self.assertEqual(nuova["nome_sottocartella"], "55_Prova_nuova")  # trattino basso nei nomi composti
+        self.assertEqual(nuova["gruppo"], "esecuzione")
         self.assertFalse(nuova["provvisoria"])
-        self._ok(c.post("/api/v1/fasi", json={"codice": "00", "nome": "No"}), 422)
+        self._ok(c.post("/api/v1/fasi", json={"codice": "100", "nome": "No"}), 422)
         self._ok(c.post("/api/v1/fasi", json={"codice": "58", "nome": "No", "nome_sottocartella": "a/b"}), 422)
-        mod = self._ok(c.put(f"/api/v1/fasi/{nuova['id']}", json={"codice": "56", "nome": "Prova 2",
-                                                                    "nome_sottocartella": "56 - Prova", "attiva": False}))  # fmt: skip
-        self.assertEqual(mod["nome_sottocartella"], "56 - Prova")
-        self.assertNotIn("56", [f["codice"] for f in self._ok(c.get("/api/v1/fasi"))])
-        self.assertIn("56", [f["codice"] for f in self._ok(c.get("/api/v1/fasi?tutte=true"))])
+        mod = self._ok(c.put(f"/api/v1/fasi/{nuova['id']}", json={"codice": "55", "nome": "Prova 2",
+                                                                    "nome_sottocartella": "55 - Prova", "attiva": False}))  # fmt: skip
+        self.assertEqual(mod["nome_sottocartella"], "55 - Prova")
+        self.assertNotIn("55", [f["codice"] for f in self._ok(c.get("/api/v1/fasi"))])
+        self.assertIn("55", [f["codice"] for f in self._ok(c.get("/api/v1/fasi?tutte=true"))])
         self._ok(c.delete(f"/api/v1/fasi/{nuova['id']}"), 204)
 
     # --- contratti e codici ---
@@ -162,11 +167,11 @@ class AttiAuraApi(unittest.TestCase):
         percorsi = {p["chiave"]: p for p in self._ok(c.get("/api/v1/atti/percorsi"))}
         self.assertEqual(percorsi["contratti"]["percorso"], str(self.archivio))
         self.assertTrue(percorsi["contratti"]["esiste"])
-        fase = self._fase(c, "09")
+        fase = self._fase(c, "23")
         d = self._ok(c.get(f"/api/v1/atti/destinazione?contratto_id=1&fase_id={fase['id']}"))
-        self.assertEqual(d["percorso"], str(self.cartella_25l07 / "09_Atto"))
+        self.assertEqual(d["percorso"], str(self.cartella_25l07 / "23_Aggiudicazione"))
         d = self._ok(c.get(f"/api/v1/atti/destinazione?contratto_id=5&fase_id={fase['id']}"))  # cartella ricavata
-        self.assertEqual(d["percorso"], str(self.archivio / "26" / "L" / "26L19_XX_Antincendio" / "09_Atto"))
+        self.assertEqual(d["percorso"], str(self.archivio / "26" / "L" / "26L19_XX_Antincendio" / "23_Aggiudicazione"))
         d = self._ok(c.get("/api/v1/atti/destinazione?contratto_id=1"))
         self.assertIsNone(d["percorso"])
         self.assertIn("fase", d["motivo"])
@@ -177,16 +182,16 @@ class AttiAuraApi(unittest.TestCase):
     def test_atto_per_contratto_e_salvataggio(self):
         c = self._client("tecnico")
         modello = self._modello(c)
-        self.assertIn("09", modello["classificazione"]["fasi"])
+        self.assertIn("23", modello["classificazione"]["fasi"])
         self.assertEqual(modello["classificazione"]["tipi_contratto"], ["affidamento"])
-        fase = self._fase(c, "09")
+        fase = self._fase(c, "23")
         b = self._ok(c.post("/api/v1/bozze", json={"modello_id": modello["id"], "contratto_id": "1",
                                                    "fase_id": fase["id"]}), 201)  # fmt: skip
         self.assertEqual(b["contratto_id"], "1")
         self.assertEqual(b["codice_id"], "36")  # vigente oggi (il contratto non ha un CCNN in AURA)
         self.assertEqual(b["codice"], "D.Lgs. 36/2023")
-        self.assertEqual(b["fase"]["codice"], "09")
-        self.assertTrue(b["percorso_salvataggio"].endswith("25L07_DV_CaldaiaRiccione/09_Atto"))
+        self.assertEqual(b["fase"]["codice"], "23")
+        self.assertTrue(b["percorso_salvataggio"].endswith("25L07_DV_CaldaiaRiccione/23_Aggiudicazione"))
         self.assertEqual(b["valori"].get("cig"), "B123456789")  # dal contratto
         self.assertEqual(b["valori"].get("codice_contratti"), "D.Lgs. 36/2023")  # campo_codice
         # filtro per contratto
@@ -197,7 +202,7 @@ class AttiAuraApi(unittest.TestCase):
         r2 = self._ok(c.post(f"/api/v1/bozze/{b['id']}/archivia", json={"formato": "odt"}))
         self.assertTrue(Path(r1["file"]).is_file())
         self.assertNotEqual(r1["file"], r2["file"])
-        self.assertEqual(Path(r1["file"]).parent, self.cartella_25l07 / "09_Atto")
+        self.assertEqual(Path(r1["file"]).parent, self.cartella_25l07 / "23_Aggiudicazione")
         self.assertEqual(self._ok(c.get(f"/api/v1/bozze/{b['id']}"))["ultimo_file"], r2["file"])
         # contratto con il CCNN assegnato alla nascita: vale quello, non il vigente oggi
         b4 = self._ok(c.post("/api/v1/bozze", json={"modello_id": modello["id"], "contratto_id": "4",
@@ -254,6 +259,10 @@ class FunzioniAtti(unittest.TestCase):
         for codice, nome, descrizione in aa.FASI_V04:
             self.assertIn(f"'{nome}'", sql)
             self.assertIn(descrizione.replace("'", "\\'"), sql)
+        # le fasi v06 (common/tests/test_fasi_contratti.py confronta anche il file Excel)
+        sql = (RADICE / "deploy" / "k8s" / "sql" / "0108_fasi_v06.sql").read_text(encoding="utf-8")
+        for f in aa.FASI_V06:
+            self.assertIn(f"'{f.cartella}'", sql)
 
     def test_cartelle_regole_v04(self):
         self.assertEqual(aa.cartella_derivata("25L07", "DV", "CaldaiaRiccione"), "25/L/25L07_DV_CaldaiaRiccione")

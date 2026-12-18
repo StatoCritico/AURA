@@ -1,6 +1,6 @@
 """AURA - Atti: fasi del contratto e dati per "I miei atti" (progettazione/aura_atti.md).
 
-- Fasi 01-99 (sottocartelle della cartella del contratto): le vedono tutti gli utenti della
+- Fasi 00-99 v06 (sottocartelle della cartella del contratto, common/fasi_contratti.py): le vedono tutti gli utenti della
   redazione, le modifica l'amministratore. Ogni fase ha il suo gruppo di primo livello
   (`gruppo`, solo per la presentazione: GRUPPI_FASI di common/atti_aura.py, /fasi/gruppi).
 - Filtro per RUP di "I miei atti" (/atti/filtro-rup): chi lo può cambiare lo decide il server.
@@ -56,7 +56,7 @@ class FaseIn(BaseModel):
     def _codice(cls, v: str) -> str:
         v = v.strip().zfill(2)
         if not aa.CODICE_FASE.match(v):
-            raise ValueError("il codice della fase va da 01 a 99")
+            raise ValueError("il codice della fase va da 00 a 99")
         return v
 
     @field_validator("nome_sottocartella")

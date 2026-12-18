@@ -13,27 +13,30 @@ Voce **Atti** del menu (`AttiPage`, `frontend/src/lib/ui/atti_page.dart`), sched
 | Libreria normativa, Controllo atti, Modelli e checklist | invariate | |
 
 ### Fasi
-Tabella `fasi` (migrazione `0060_fasi.sql`): `codice` (01-99), `nome`, `nome_sottocartella`
-(es. "09_Atto"), `descrizione`, `ordine`, `attiva`, `provvisoria`, per ente.
-**Dal 29/11/2026 le fasi sono le 39 cartelle di fase delle regole v04** (`0063_fasi_v04.sql`: alle 37 della v03 si
+Tabella `fasi` (migrazione `0060_fasi.sql`): `codice` (00-99), `nome`, `nome_sottocartella`
+(es. "23_Aggiudicazione"), `descrizione`, `parole_chiave`, `bitrix_lavori`, `bitrix_servizi` (0108), `ordine`,
+`attiva`, `provvisoria`, per ente.
+**Dal 18/12/2026 le fasi sono le 52 fasi v06** (`progettazione/fasi/fasi_contratti_v06.xlsx`, elenco
+`FASI_V06` in `common/fasi_contratti.py`, migrazione `0108_fasi_v06.sql`; vedi «Fasi v06 – 18/12/2026» in fondo).
+Prima (29/11): le 39 fasi v04 (`0063_fasi_v04.sql`: alle 37 della v03 si
 aggiungono `10_AccessoAtti` e `46_Subaffidamenti`, D108; `47_Subappalti` ora solo subappalti). Prima: le 37 della v03
 (`12_CONTRATTI/regole_cartelle_contratti_v03.md`, D74 e fasi aggiunte il 24/10: 01_Istruttoria,
 02_Normative, 03_Invito … 09_Atto, 11_Contratto … 43_Esecuzione, 45_Contab … 95_Collaudo,
 97_ConsegnaFinale, 98_Revoca, 99_Archivio), confermate dall'utente: non sono provvisorie.
 `0062_fasi_v03.sql` sostituisce l'elenco provvisorio nelle installazioni che l'avevano. Se un ente
-non ha fasi, l'API inserisce le fasi v03 al primo uso (le stesse della migrazione: un test
+non ha fasi, l'API inserisce le fasi v06 al primo uso (le stesse della migrazione: un test
 verifica che coincidano). Cartella del contratto: `<AURA_ARCHIVIO_CONTRATTI>/<percorso_cartella
 di NocoBase senza "CONTRATTI\">/<NN_Fase>` (progettazione/aura_nocobase.md). Una fase usata da atti non si
 elimina: si disattiva. API: `GET/POST /api/v1/fasi`, `PUT/DELETE /api/v1/fasi/<id>`,
 `POST /api/v1/fasi/conferma`.
 
-**Gruppi di primo livello (30/11/2026)**, solo per la presentazione (le cartelle restano `<NN_Fase>`):
-`GRUPPI_FASI` in `common/atti_aura.py` (intervallo di codici, chiave, nome, contenuto), uguale a
-`gruppiFasi` in `frontend/src/lib/ui/atti/gruppi_fasi.dart` (un test Python li confronta). Coprono 00-99
-senza buchi: 00-20 Amministrazione (01-20), 21-40 Progettazione (21-29), 41-60 Esecuzione (41-59),
-61-90 Altre fasi (vuoto, per fasi nuove), 91-97 Chiusura e collaudo (91, 93, 95, 97), 98-99 Revoca e
-archivio. Ogni fase dell'API ha `gruppo`; `GET /api/v1/fasi/gruppi` dà l'elenco. Pagina Fasi: un
-riquadro espandibile per gruppo; "Nuovo atto": menu della fase con le intestazioni dei gruppi.
+**Gruppi di primo livello** (dal 30/11/2026; intervalli v06 dal 18/12/2026), per la presentazione e per le
+regole di eliminazione (le cartelle restano `<NN_Fase>`): `GRUPPI` in `common/fasi_contratti.py` (= `GRUPPI_FASI` di
+`common/atti_aura.py`), uguale a `gruppiFasi` in `frontend/src/lib/ui/atti/gruppi_fasi.dart` (un test Python li
+confronta). Coprono 00-99 senza buchi: **00-29 Affidamento** (era «Amministrazione» 00-20), **30-39 Progettazione**,
+**40-60 Esecuzione**, 61-90 Altre fasi (vuoto, per fasi nuove), **91-98 Chiusura**, **99 Archivio**. Ogni fase
+dell'API ha `gruppo`; `GET /api/v1/fasi/gruppi` dà l'elenco. Pagina Fasi: un riquadro espandibile per gruppo;
+"Nuovo atto": menu della fase con le intestazioni dei gruppi.
 
 ### Filtro per RUP di "I miei atti" (30/11/2026)
 `GET /api/v1/atti/filtro-rup` (deciso dal server, `ambito_atti` in `common/atti_aura.py`) e
@@ -172,3 +175,112 @@ Si crea lo zip con `python deploy/pacchetto.py crea --cartella pacchetto/aura` e
 - Volume CONTRATTI in scrittura per l'API; `navigatorKey` in main.dart.
 - Checklist di controllo per i modelli AURA (non create).
 - Compilazione completa del frontend (`flutter build web`) non eseguita: solo `flutter analyze`.
+
+## Fasi v06 – 18/12/2026
+
+Richiesta dell'utente (11/12 e 18/12): applicare le fasi riviste del gruppo amministrazione, rinominare
+«Amministrazione» in «Affidamento», salvare il file Excel in AURA (lo modificheranno anche i RUP); poi (18/12)
+«rinumera la progettazione da 30 a 39 e l'esecuzione da 40 in poi» e «prima di PFTE ci vanno DOCFAP e DIP».
+
+**File di lavoro**: `progettazione/fasi/fasi_contratti_v06.xlsx` (fogli «Fasi_v06» e «Corrispondenza»), con
+`progettazione/fasi/LEGGIMI.md` (a cosa serve, chi lo modifica, come una modifica arriva in AURA, colonne).
+
+**Elenco**: 52 fasi (`FASI_V06`, `common/fasi_contratti.py`): Affidamento 21 (00_Corrisp … 29_Contratto), Progettazione 7
+(31_DOCFAP, 32_DIP, 33_PFTE, 34_Esecutivo, 35_Verifica, 36_Validazione, 37_Pareri), Esecuzione 18 (40_Professionisti …
+59_Prove_Verifiche), Chiusura 5 (91, 93, 95, 97, 98), Archivio 1 (99). I codici «(libero)» non sono fasi; `_Lavoro` non è
+una fase. Nome in AURA = cartella senza numero con gli spazi («Busta Amm»); cartella = nome esatto del file
+(`sottocartella_fase` mette il trattino basso nei nomi composti anche per le fasi nuove dell'amministratore). Il codice
+00 ora è ammesso (API, classificazione dei modelli).
+
+**Migrazione `0108_fasi_v06.sql`** (rieseguibile, provata su MySQL 8.0.46 con dati v04, due esecuzioni):
+1. colonne nuove di `fasi`: `parole_chiave`, `bitrix_lavori`, `bitrix_servizi` (fasi di Bitrix24 delle colonne F-G,
+   mostrate nella pagina Fasi; nessun collegamento automatico con Bitrix24);
+2. le 39 fasi v04 diventano le v06 corrispondenti **sulla stessa riga** (stesso id): gli atti (`bozze.fase_id`)
+   seguono senza essere toccati; i codici si scambiano (09_Atto → 23, 23_Esecutivo → 34…) passando per un codice
+   provvisorio A0-J9; le cinque con lo stesso nome (01, 91, 95, 98, 99) restano dove sono;
+3. altre righe su un codice v06 (fasi provvisorie v03 disattivate, fasi aggiunte a mano) → codice K0-T9
+   (es. 35 → N5) e **disattivate** (non cancellate); le fasi a mano su codici liberi restano come sono;
+4. modelli di atto: `classificazione.fasi` dai codici v04 ai v06 nella definizione e nella riga `fasi: [...]` del
+   sorgente YAML (solo forma su una riga);
+5. inserite le 13 fasi nuove (00, 03, 05, 06, 09, 10, 12, 13, 16, 17, 21, 31, 32) e aggiornate tutte le 52.
+Le fasi v04 senza corrispondente: nessuna (tutte le 39 sono nel foglio «Corrispondenza»). Conteggi attesi per ente:
+52 attive (21/7/18/5/1), più le eventuali fasi a mano su codici liberi; disattivate = le eventuali righe spostate al passo 3.
+Il pacchetto `pacchetto/aura` passa alla versione 2026.12-1 con le fasi v06 nei modelli (23, 36, 49, 01).
+
+**Permessi** (`puo_eliminare`, invariata la regola del 30/11): gli Amministrativi eliminano gli atti del gruppo
+**Affidamento 00-29** (prima «Amministrazione» 00-20), i RUP quelli dei loro contratti nelle altre fasi. Effetti del
+nuovo elenco: le fasi che erano 13-20 v04 (Professionisti, Modifiche, Opzioni, Varianti, Ordini, Fatture) ora sono in
+Esecuzione 40-45: **i loro atti li elimina il RUP, non più l'Amministrativo**; 18_Verbali e 25_Deroghe, 26_Accesso_Atti,
+29_Contratto restano Affidamento.
+
+**Riconoscimento delle cartelle** (`riconosci_cartella` / `fase_da_cartella`): nome v06 esatto, poi v05, poi v04
+(senza badare alle maiuscole, anche con il prefisso `Z_`), poi parole chiave (colonna H: le corte fino a 4 lettere solo
+come parola intera, le altre all'inizio di una parola; vince la più lunga). Il solo numero non basta (09_Atto v04 ≠
+09_CIG_CUP v06). Non sono fasi: `_Lavoro`, `_Lavoro2`, `Z_LAVORO`, le cartelle dei contratti applicativi (`AQ03CA08_…`).
+Lo usa la **cronologia del contratto** (`common/contratti/cronologia.py`, regole per tipo ora con i codici v06): i
+documenti delle cartelle v04 esistenti vengono letti con la fase v06 giusta. AURA crea d'ora in poi solo cartelle v06
+(un contratto con atti già salvati in `09_Atto` avrà i nuovi in `23_Aggiudicazione`).
+
+**Test**: `common/tests/test_fasi_contratti.py` (file Excel ↔ `FASI_V06` ↔ migrazione, saltato senza openpyxl;
+corrispondenza, gruppi, permessi, riconoscimento; migrazione su MySQL vero se `AURA_TEST_MYSQL` indica il client,
+es. `AURA_TEST_MYSQL="mysql -h 127.0.0.1 -uroot -proot"`), `common/tests/test_cronologia.py`,
+`api/tests/test_atti_aura_api.py`, `api/tests/test_atti_rup_api.py`, `frontend/src/test/atti_gruppi_rup_test.dart`.
+
+### Domande aperte (fasi v06)
+1. **Cartelle doppie**: un contratto con la cartella v04 `09_Atto` riceverà i nuovi atti in `23_Aggiudicazione`.
+   Va bene così (le vecchie restano finché non si riordinano a mano) o AURA deve salvare nella cartella v04 esistente
+   della stessa fase, se c'è?
+2. **Eliminazione degli atti**: Modifiche, Opzioni, Varianti, Ordini e Fatture passano da «Amministrazione» a
+   «Esecuzione» (le elimina il RUP, non più l'Amministrativo). Confermare.
+3. **Progettazione ed esecuzione** le rivedranno i colleghi RUP: 40_Professionisti (progettista, CSE, DL) va in
+   Esecuzione o in Progettazione? Le fasi di Bitrix24 (colonne F-G) sono solo informative: servono collegamenti?
+4. Le parole chiave molto generiche (`MAIL`, `RICHIESTA`, `NOTA`, `CERTIFICATO`, `PROGETTO`) possono far riconoscere
+   come fase una cartella che non lo è: da restringere?
+
+### Per il CHANGELOG
+```
+## 18/12/2026 – Atti: fasi dei contratti v06, gruppo «Affidamento»
+- Fasi dei contratti v06 (52 fasi) al posto delle v04: Affidamento 00-29 (era «Amministrazione» 00-20), Progettazione 30-39 (con DOCFAP e DIP prima del PFTE), Esecuzione 40-60, Chiusura 91-98, Archivio 99; migrazione 0108 (rieseguibile): le fasi v04 diventano le v06 sulla stessa riga e gli atti le seguono, modelli di atto convertiti.
+- Il file di lavoro delle fasi è nel repository: progettazione/fasi/fasi_contratti_v06.xlsx (con LEGGIMI.md); un test verifica che file, codice e migrazione coincidano.
+- Le cartelle esistenti non si rinominano: AURA crea le cartelle v06 e riconosce quelle con i nomi v04, v05 e v06 e con le parole chiave (cronologia del contratto).
+- Eliminazione degli atti: gli Amministrativi eliminano quelli del gruppo Affidamento (00-29), i RUP quelli delle altre fasi dei loro contratti.
+- Atti → Fasi: fase di Bitrix24 corrispondente; codice 00 ammesso; pacchetto AURA 2026.12-1 con le fasi v06.
+```
+
+### Per il file di aggiornamento
+Cambiano le immagini di **api** e **frontend**; migrazione **0108**; nessun cambio al file `.env`.
+
+**B.x Applica la migrazione delle fasi** (dopo `git pull`, prima di ricostruire le immagini)
+```bash
+sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 aura' < deploy/k8s/sql/0108_fasi_v06.sql && echo "ok 0108"
+```
+- **Esito giusto:** una tabella con una riga per ente: `affidamento 21`, `progettazione 7`, `esecuzione 18`, `altre 0`,
+  `chiusura 5`, `archivio 1`, `attive 52`, `disattivate 0` (se c'erano fasi aggiunte a mano o provvisorie vecchie
+  possono esserci qualche attiva in più o qualche disattivata), poi `ok 0108`.
+- **Se va male:** mandami il messaggio. La migrazione si può rieseguire.
+
+**B.y Controllo (solo lettura)**: fasi attive per gruppo e atti per fase
+```bash
+sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 aura' <<'SQL'
+SELECT CASE WHEN codice BETWEEN '00' AND '29' THEN 'Affidamento' WHEN codice BETWEEN '30' AND '39' THEN 'Progettazione'
+            WHEN codice BETWEEN '40' AND '60' THEN 'Esecuzione' WHEN codice BETWEEN '91' AND '98' THEN 'Chiusura'
+            WHEN codice = '99' THEN 'Archivio' ELSE 'Altro' END AS gruppo, COUNT(*) AS fasi
+  FROM fasi WHERE attiva = 1 GROUP BY gruppo;
+SELECT f.nome_sottocartella AS fase, f.attiva, COUNT(b.id) AS atti
+  FROM fasi f JOIN bozze b ON b.fase_id = f.id GROUP BY f.id, f.nome_sottocartella, f.attiva ORDER BY f.codice;
+SQL
+```
+- **Esito giusto:** Affidamento 21, Progettazione 7, Esecuzione 18, Chiusura 5, Archivio 1; nel secondo elenco gli atti
+  stanno nelle fasi v06 (es. `23_Aggiudicazione`, `49_Contab`), nessuno in nomi v04 come `09_Atto`.
+
+**C.x Fasi nel browser** (Ctrl+F5)
+- **Atti → Fasi**: i riquadri sono **Affidamento (00-29)**, **Progettazione (30-39)**, **Esecuzione (40-60)**, **Chiusura**,
+  **Archivio**; non c'è più «Amministrazione». In Progettazione: 31 DOCFAP, 32 DIP, 33 PFTE … 37 Pareri; sotto 47 Consegna si
+  legge «Bitrix24: Lavori «Consegna lavori»».
+- **Atti → I miei atti**: un atto che prima era nella fase «09 Atto» ora mostra «23 Aggiudicazione».
+- **Nuovo atto** con un contratto: il menu «Fase» ha le intestazioni dei gruppi; scegliendo «23 Aggiudicazione» la
+  destinazione finisce con `…\23_Aggiudicazione`.
+- **Contratti → scheda di un contratto → Cronologia** (uno con cartelle v04 come `45_Contab`): i documenti compaiono
+  come prima (es. SAL dalla contabilità).
+- (con un utente Amministrativo) un atto in fase 23 ha il cestino; uno in fase 48 no.
+
