@@ -53,10 +53,10 @@ COLORE_TEMA = "#35618E"  # primary del tema M3 di AURA (vedi assets/style.css)
 NAV = [
     ("index", "Presentazione", "index.html", "home"),
     ("avvio-rapido", "Avvio rapido", "avvio-rapido.html", "rocket_launch"),
+    ("assistente-ai", "Assistente AI", "assistente-ai.html", "smart_toy"),
     ("manuale", "Manuale", "manuale/index.html", "menu_book"),
     ("per", "AURA per…", "per/index.html", "groups"),
     ("guida", "Guida", "guida/index.html", "info"),
-    ("assistente-ai", "Assistente AI", "assistente-ai.html", "smart_toy"),
     ("formazione", "Formazione", "formazione.html", "school"),
     ("per-gli-llm", "Per gli LLM", "per-gli-llm.html", "memory"),
     ("installazione", "Installazione", "installazione.html", "download"),

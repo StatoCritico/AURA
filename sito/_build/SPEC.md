@@ -38,7 +38,7 @@ repository `StatoCritico/AURA` (ramo `v1`), pubblicata con Cloudflare Pages come
 - Nessuna risorsa esterna, nessun tracciamento; CSP restrittiva come Pseudomania (no script/stili in linea).
 
 ## Architettura delle pagine (navigazione superiore, come la barra di EuGEnio)
-`Presentazione · Avvio rapido · Manuale · AURA per… · Guida · Assistente AI · Formazione · Per gli LLM · Installazione · Link · Contatti` (+ `Novità`
+`Presentazione · Avvio rapido · Assistente AI · Manuale · AURA per… · Guida · Formazione · Per gli LLM · Installazione · Link · Contatti` (+ `Novità`
 nel piè di pagina, generata da `CHANGELOG.md`; + `Licenza` nel piè di pagina).
 
 1. **`index.html` — Presentazione (landing/home)**: hero breve (cos'è AURA, open source, per chi) con
