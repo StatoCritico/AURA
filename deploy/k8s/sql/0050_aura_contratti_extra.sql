@@ -1,6 +1,6 @@
 -- AURA Contratti, tabelle che NocoBase non ha (progettazione/aura_nocobase.md).
 -- Contratti, operatori, tipi di contratto, classificazioni, ruoli e interventi sono le tabelle
--- REALI del database NocoBase su datitec (NOCOBASE_DATABASE_URL). Qui restano:
+-- REALI del database NocoBase in produzione (NOCOBASE_DATABASE_URL). Qui restano:
 --   contratti_aura  dati di AURA per contratto di NocoBase (contratto_id e uuid): data di nascita;
 --   ordini_lavoro   ordini di lavoro di affidamenti e contratti applicativi di NocoBase.
 -- Le categorie (lettera del codice AAXNN), i tipi di ruolo (ruoli.tipo_ruolo), le
@@ -11,7 +11,7 @@
 -- Sostituisce 0050_contratti_riferimenti, 0051_contratti_operatori e 0052_contratti_cartella
 -- (tabelle parallele a quelle di NocoBase, tolte). Tabelle nuove: si può rilanciare.
 
--- Sicurezza: questo file va eseguito sul database di AURA, MAI sul database `nocobase` di datitec
+-- Sicurezza: questo file va eseguito sul database di AURA, MAI sul database `nocobase` di produzione
 -- (AURA non crea né altera le tabelle di NocoBase): si ferma se trova le tabelle di NocoBase.
 DROP PROCEDURE IF EXISTS aura_non_su_nocobase;
 DELIMITER $$

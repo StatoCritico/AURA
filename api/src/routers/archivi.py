@@ -33,7 +33,7 @@ from common.archivi.modelli import (
 )
 from common.models import NormattivaSync
 from common.nocobase.db import messaggio_errore
-from common.patrimonio import import_mef
+from common.patrimonio import allinea, import_mef
 from flask import Blueprint, request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -44,6 +44,7 @@ from deps import (
     audit,
     db,
     db_nocobase_ente,
+    ente,
     ente_id,
     impostazioni,
     notifica,
@@ -113,8 +114,17 @@ class MefCaricaIn(BaseModel):
 
 class MefScaricaIn(BaseModel):
     anno: int = Field(import_mef.ANNO_PREDEFINITO, ge=2015, le=2100)
-    codice_fiscale: str = import_mef.CF_AUSL_ROMAGNA
+    codice_fiscale: str | None = Field(None, max_length=16, pattern=r"^[0-9A-Za-z]*$")  # vuoto = quello dell'ente
     file: str | None = Field(None, max_length=200, pattern=r"^[\w.{}-]+\.zip$")
+
+
+def _cf_ente(obbligatorio: bool = False) -> str:
+    """Codice fiscale dell'ente proposto negli import (Profilo dell'ente o PATRIMONIO_CF_ENTE)."""
+    cf = allinea.cf_predefinito(ente())
+    if not cf and obbligatorio:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indicare il codice fiscale dell'ente (oppure impostarlo in "
+                        "Amministrazione → Profilo dell'ente)")
+    return cf
 
 
 class MefPopolaIn(BaseModel):
@@ -131,7 +141,7 @@ def _lavoro(tipo: str, fonte_id: str | None = None, richiesta: dict | None = Non
                          richiesta=richiesta or {}, risultato=risultato, avviato_il=adesso if concluso else None,
                          completato_il=adesso if concluso else None,
                          # impostata qui: con MySQL (senza RETURNING) il valore predefinito del server
-                         # resterebbe da rileggere e la risposta fallirebbe (errore 500 su datitec)
+                         # resterebbe da rileggere e la risposta fallirebbe (errore 500 in produzione)
                          created_at=adesso)
 
 
@@ -275,7 +285,7 @@ async def stato_mef():
         .order_by(LavoroArchivi.created_at.desc()).limit(1))
     return (await mef.riepilogo(sessione, ente_id())) | {
         "tabelle": await mef.stato_tabelle(db_nocobase_ente()),
-        "predefiniti": {"anno": import_mef.ANNO_PREDEFINITO, "codice_fiscale": import_mef.CF_AUSL_ROMAGNA,
+        "predefiniti": {"anno": import_mef.ANNO_PREDEFINITO, "codice_fiscale": _cf_ente(),
                         "file": import_mef.FILE_SANITA.format(anno=import_mef.ANNO_PREDEFINITO),
                         "pagina": import_mef.MEF_PAGINA.format(anno=import_mef.ANNO_PREDEFINITO)},
         "ultimo_scaricamento": out(LavoroOut, ultimo) if ultimo else None,
@@ -295,7 +305,7 @@ async def carica_mef():
         raise ErroreApi(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "File troppo grande: caricare lo ZIP del MEF")
     try:
         righe = import_mef.leggi_file(file.filename or "mef.csv", contenuto)
-        cf = parametri.codice_fiscale if parametri.codice_fiscale or parametri.nome_ente else import_mef.CF_AUSL_ROMAGNA
+        cf = parametri.codice_fiscale if parametri.codice_fiscale or parametri.nome_ente else _cf_ente(obbligatorio=True)
         dell_ente = import_mef.filtra_ente(righe, cf=cf, nome=parametri.nome_ente)
     except (import_mef.FileMefNonValido, ValueError) as e:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, str(e)) from e
@@ -319,6 +329,7 @@ async def carica_mef():
 async def scarica_mef():
     """Accoda lo scaricamento dal sito del MEF (worker): pochi secondi per il file della sanità."""
     dati = corpo(MefScaricaIn)
+    dati.codice_fiscale = (dati.codice_fiscale or _cf_ente(obbligatorio=True)).upper()
     sessione = db()
     lavoro = _lavoro(TipoLavoroArchivi.MEF_SCARICA, richiesta=dati.model_dump())
     sessione.add(lavoro)
@@ -757,7 +768,7 @@ async def stato_popola():
     return {
         "tipologie": riepilogo,
         "predefiniti": {"url_istat": _istat.URL_ISTAT, "pagina_istat": _istat.PAGINA_ISTAT,
-                        "anno": datetime.now().year - 1, "codice_fiscale": _anac.CF_AUSL_ROMAGNA, "url_anac": _anac.BASE,
+                        "anno": datetime.now().year - 1, "codice_fiscale": _cf_ente(), "url_anac": _anac.BASE,
                         "url_anncsu": _anncsu.URL_ANNCSU, "regione_anncsu": _anncsu.REGIONE_PREDEFINITA,
                         "regioni_anncsu": [{"codice": k, "nome": v} for k, v in _anncsu.REGIONI.items()],
                         "province_anncsu": list(_anncsu.PROVINCE_PREDEFINITE), "pagina_anncsu": _anncsu.PAGINA_ANNCSU,
@@ -808,6 +819,8 @@ async def popola_scarica(nome: str):
         richiesta["url"] = dati.url or _istat.URL_ISTAT
     elif tipologia == _banche.POSIZIONI:
         regione = (dati.regione or _anncsu.REGIONE_PREDEFINITA).upper()
+        if not regione:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Scegliere la regione dell'ANNCSU")
         if regione not in _anncsu.REGIONI:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Regione ANNCSU non prevista: {regione}")
         province = sorted({p.strip().upper() for p in dati.province or [] if p and p.strip()})
@@ -833,7 +846,7 @@ async def popola_scarica(nome: str):
     else:
         mesi = sorted({m for m in dati.mesi or [] if 1 <= m <= 12})
         richiesta = {"tipologia": "ANAC", "anno": dati.anno or datetime.now().year - 1,
-                     "codice_fiscale": (dati.codice_fiscale or _anac.CF_AUSL_ROMAGNA).upper(), "mesi": mesi}  # fmt: skip
+                     "codice_fiscale": (dati.codice_fiscale or _cf_ente(obbligatorio=True)).upper(), "mesi": mesi}  # fmt: skip
     sessione = db()
     in_corso = await _ultimo_scaricamento(tipologia)
     if in_corso is not None and in_corso.stato in ("IN_CODA", "IN_CORSO"):

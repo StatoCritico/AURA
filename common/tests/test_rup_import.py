@@ -260,20 +260,20 @@ class TestiAtto(unittest.TestCase):
 
 
 class CodiceFiscaleConCaratteriInMezzo(unittest.TestCase):
-    """18/12/2026: «MNTLSN61P57C574X» giusto ma con un carattere invisibile o spazi in mezzo."""
+    """18/12/2026: «VRDLRA61P57C574V» giusto ma con un carattere invisibile o spazi in mezzo."""
 
     def test_pulisci_cf(self):
-        for x in ("MNTLSN61P57C574X", "MNT LSN 61P57 C574X", "mntlsn61p57\u200bc574x", "MNTLSN61P57\u00adC574X",
-                  "MNTLSN61P57\u2011C574X", "MNTLSN61P57\u00a0C574X"):
-            self.assertEqual(ri.pulisci_cf(x), "MNTLSN61P57C574X", repr(x))
+        for x in ("VRDLRA61P57C574V", "VRD LRA 61P57 C574V", "vrdlra61p57\u200bc574v", "VRDLRA61P57\u00adC574V",
+                  "VRDLRA61P57\u2011C574V", "VRDLRA61P57\u00a0C574V"):
+            self.assertEqual(ri.pulisci_cf(x), "VRDLRA61P57C574V", repr(x))
             self.assertIsNone(ri.problema_cf(x), repr(x))
 
     def test_blocco(self):
-        for cf in ("MNTLSN61P57\u200bC574X", "MNT LSN 61 P57 C574 X"):
+        for cf in ("VRDLRA61P57\u200bC574V", "VRD LRA 61 P57 C574 V"):
             t = (f"La sottoscritta Alessandra Mantani, nata a Cesena il 17/09/1961 codice fiscale {cf}, "
                  "in servizio presso l\u2019U.O. Prova individuata quale")
             c = ri.analizza_blocco(1, t)
-            self.assertEqual(c.codice_fiscale, "MNTLSN61P57C574X")
+            self.assertEqual(c.codice_fiscale, "VRDLRA61P57C574V")
             self.assertFalse([a for a in c.avvisi if a.livello == ri.ERRORE], c.avvisi)
 
 if __name__ == "__main__":

@@ -86,7 +86,7 @@ class ArchiviApi(unittest.TestCase):
                                                               "indirizzo": "Via Matteini, 6"})
                 await db.commit()
             async with AsyncSession(motore) as db:
-                ente = Ente(codice="ausl", nome="AUSL", dati_json={}, moduli_json=[])
+                ente = Ente(codice="ausl", nome="AUSL", dati_json={}, moduli_json=[], codice_fiscale="02483810392")
                 db.add(ente)
                 await db.flush()
                 cls.ente_id = ente.id

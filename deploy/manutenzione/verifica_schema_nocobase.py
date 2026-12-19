@@ -1,12 +1,12 @@
 """Verifica di compatibilità fra i modelli di AURA (common/nocobase/modelli.py) e lo schema reale
-del database NocoBase su datitec: confronta le colonne attese con information_schema.
+del database NocoBase in produzione: confronta le colonne attese con information_schema.
 
 Sola lettura (basta SELECT su information_schema, che ogni utente ha per le tabelle su cui ha
 permessi): non crea né altera nulla. Da lanciare dopo ogni migrazione dell'IT (v8, script del
 servizio di documenti, nuove colonne) e prima di aggiornare AURA.
 
     python deploy/manutenzione/verifica_schema_nocobase.py            # NOCOBASE_DATABASE_URL dall'ambiente
-    python deploy/manutenzione/verifica_schema_nocobase.py --url mysql+aiomysql://aura:...@datitec:3307/nocobase
+    python deploy/manutenzione/verifica_schema_nocobase.py --url mysql+aiomysql://aura:...@server:3307/nocobase
     python deploy/manutenzione/verifica_schema_nocobase.py --json     # esito in JSON
 
 Dalla fusione del 29/11/2026 le tabelle stanno nel database di AURA: --url con quello (anche

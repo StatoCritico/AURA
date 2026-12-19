@@ -21,8 +21,8 @@ from common.webhook import modelli as M
 from common.webhook import rup as R
 from common.webhook.bitrix24 import ClientBitrix24, ErroreBitrix, prova as prova_bitrix, query
 
-PAOLO = {"ID": "11", "EMAIL": "Paolo.Bianco@auslromagna.it", "ACTIVE": True, "NAME": "Paolo", "LAST_NAME": "Bianco"}
-LUCA = {"ID": "12", "EMAIL": "luca.soprani@auslromagna.it", "ACTIVE": True, "NAME": "Luca", "LAST_NAME": "Soprani"}
+PAOLO = {"ID": "11", "EMAIL": "Paolo.Bianco@ausl.example.it", "ACTIVE": True, "NAME": "Paolo", "LAST_NAME": "Bianco"}
+LUCA = {"ID": "12", "EMAIL": "luca.verdi@ausl.example.it", "ACTIVE": True, "NAME": "Luca", "LAST_NAME": "Verdi"}
 
 
 class Orologio:
@@ -54,6 +54,10 @@ class Decisione:
         self.consentita, self.motivo = consentita, motivo
 
 
+# dominio delle e-mail dei RUP dell'ente di prova (nella mappatura salvata del webhook)
+DOMINIO = {"dominio": "ausl.example.it"}
+
+
 class Bitrix24Test(unittest.TestCase):
     def test_indirizzo_mascherato_e_solo_https(self):
         self.assertIsNone(M.problema_url(URL))
@@ -66,6 +70,7 @@ class Bitrix24Test(unittest.TestCase):
 
     def test_mappatura_predefinita_delle_copie_notturne(self):
         m = M.mappatura(None)
+        self.assertEqual(m["dominio"], "")  # nessun dominio predefinito: lo imposta ogni ente
         self.assertEqual(m["entity_type_id"], 1044)
         self.assertEqual(M.campi_attivi(m), ["ufCrm13Rup", "assignedById"])
         self.assertTrue(M.mappatura_completa(m))
@@ -122,9 +127,9 @@ class Bitrix24Test(unittest.TestCase):
         self.assertFalse(finto.metodi("crm.item.update"))
 
     def _scenario(self):
-        disattivato = {"ID": "20", "EMAIL": "mario.rossi@auslromagna.it", "ACTIVE": False}
-        doppio = [{"ID": "30", "EMAIL": "anna.neri@auslromagna.it", "ACTIVE": True},
-                  {"ID": "31", "EMAIL": "anna.neri@auslromagna.it", "ACTIVE": True}]  # fmt: skip
+        disattivato = {"ID": "20", "EMAIL": "mario.rossi@ausl.example.it", "ACTIVE": False}
+        doppio = [{"ID": "30", "EMAIL": "anna.neri@ausl.example.it", "ACTIVE": True},
+                  {"ID": "31", "EMAIL": "anna.neri@ausl.example.it", "ACTIVE": True}]  # fmt: skip
         finto = Bitrix24Finto(utenti=[PAOLO, LUCA, disattivato, *doppio], elementi={
             101: {"id": 101, "title": "25L07", "ufCrm13Rup": 99, "assignedById": 99},  # da aggiornare
             102: {"id": 102, "title": "24S05", "ufCrm13Rup": 11, "assignedById": 11},  # allineato
@@ -132,23 +137,23 @@ class Bitrix24Test(unittest.TestCase):
             104: {"id": 104, "title": "23I34", "ufCrm13Rup": 1, "assignedById": 1},  # errore in scrittura
         })
         contratti = [
-            contratto(1, "paolo.bianco@auslromagna.it", 101),
-            contratto(2, "paolo.bianco@auslromagna.it", 102),
-            contratto(5, "luca.soprani@auslromagna.it", 103),
-            contratto(4, "paolo.bianco@auslromagna.it", 104),
-            contratto(6, "paolo.bianco@auslromagna.it", 999),  # elemento inesistente
-            contratto(7, "mario.rossi@auslromagna.it", 105),  # utente disattivato
-            contratto(8, "anna.neri@auslromagna.it", 106),  # due utenti attivi
-            contratto(9, "paolo.bianco@auslromagna.it", None),  # senza bitrix_id
+            contratto(1, "paolo.bianco@ausl.example.it", 101),
+            contratto(2, "paolo.bianco@ausl.example.it", 102),
+            contratto(5, "luca.verdi@ausl.example.it", 103),
+            contratto(4, "paolo.bianco@ausl.example.it", 104),
+            contratto(6, "paolo.bianco@ausl.example.it", 999),  # elemento inesistente
+            contratto(7, "mario.rossi@ausl.example.it", 105),  # utente disattivato
+            contratto(8, "anna.neri@ausl.example.it", 106),  # due utenti attivi
+            contratto(9, "paolo.bianco@ausl.example.it", None),  # senza bitrix_id
             contratto(10, "paolo@altrodominio.it", 107),  # dominio diverso
-            contratto(11, "ex.rup@auslromagna.it", 108, attivo=False),  # RUP non attivo
+            contratto(11, "ex.rup@ausl.example.it", 108, attivo=False),  # RUP non attivo
         ]
         return finto, contratti
 
     def test_anteprima_e_applica(self):
         finto, contratti = self._scenario()
         o = Orologio()
-        a = asyncio.run(R.esegui(client(finto, o), None, contratti, applica=False))
+        a = asyncio.run(R.esegui(client(finto, o), DOMINIO, contratti, applica=False))
         c = a["conteggi"]
         self.assertEqual((c[R.DA_AGGIORNARE], c[R.ALLINEATO], c[R.NON_IN_BITRIX], c[R.AMBIGUO], c[R.SENZA_ID],
                           c[R.RUP_NON_VALIDO], c[R.ERRORE]), (3, 1, 1, 1, 1, 2, 1))  # fmt: skip
@@ -161,7 +166,7 @@ class Bitrix24Test(unittest.TestCase):
         self.assertNotIn("anna.neri", str(finto.metodi("crm.item.get")))
 
         finto.errori_update.add(104)
-        p = asyncio.run(R.esegui(client(finto, o), None, contratti, applica=True))
+        p = asyncio.run(R.esegui(client(finto, o), DOMINIO, contratti, applica=True))
         c = p["conteggi"]
         self.assertEqual((c[R.AGGIORNATO], c[R.ERRORE]), (2, 2))  # l'errore su 104 non ferma gli altri
         self.assertEqual(finto.elementi[101]["ufCrm13Rup"], 11)
@@ -175,13 +180,13 @@ class Bitrix24Test(unittest.TestCase):
         # nessuna attesa vera, ma il limite è rispettato fra tutte le richieste
         self.assertTrue(all(x <= 0.5 for x in o.attese))
         # giro successivo: tutto allineato tranne l'errore
-        q = asyncio.run(R.esegui(client(finto), None, contratti, applica=False))
+        q = asyncio.run(R.esegui(client(finto), DOMINIO, contratti, applica=False))
         self.assertEqual(q["conteggi"][R.DA_AGGIORNARE], 1)
 
     def test_campo_disattivato_e_multiplo(self):
         finto = Bitrix24Finto(utenti=[PAOLO], elementi={101: {"id": 101, "ufCrm13Rup": [], "assignedById": 5}})
         m = {"campi_rup": {"ufCrm13Rup": True, "assignedById": False}, "multipli": ["ufCrm13Rup"]}
-        asyncio.run(R.esegui(client(finto), m, [contratto(1, "paolo.bianco@auslromagna.it", 101)], applica=True))
+        asyncio.run(R.esegui(client(finto), m, [contratto(1, "paolo.bianco@ausl.example.it", 101)], applica=True))
         self.assertEqual(finto.elementi[101], {"id": 101, "ufCrm13Rup": [11], "assignedById": 5})
 
     def test_controllo_delle_uscite(self):
@@ -194,12 +199,12 @@ class Bitrix24Test(unittest.TestCase):
 
         # manuale: errore chiaro, nessuna e-mail inviata
         with self.assertRaises(R.UscitaNonConsentita):
-            asyncio.run(R.esegui(client(finto), None, contratti, applica=False, controlla=nega_email))
+            asyncio.run(R.esegui(client(finto), DOMINIO, contratti, applica=False, controlla=nega_email))
         self.assertFalse(finto.metodi("user.get"))
-        self.assertIn("paolo.bianco@auslromagna.it", visti[0][1])
+        self.assertIn("paolo.bianco@ausl.example.it", visti[0][1])
         # automatico: le e-mail note si usano senza inviarle, le altre restano da confermare
-        r = asyncio.run(R.esegui(client(finto), None, contratti, applica=True, controlla=nega_email,
-                                 utenti_noti={"paolo.bianco@auslromagna.it": 11}, usa_noti=True))
+        r = asyncio.run(R.esegui(client(finto), DOMINIO, contratti, applica=True, controlla=nega_email,
+                                 utenti_noti={"paolo.bianco@ausl.example.it": 11}, usa_noti=True))
         self.assertFalse(finto.metodi("user.get"))
         self.assertEqual(r["conteggi"][R.DA_CONFERMARE], 3)  # luca, mario, anna
         self.assertEqual(finto.elementi[101]["ufCrm13Rup"], 11)
@@ -218,7 +223,7 @@ class LetturaContrattiTest(unittest.TestCase):
                 await s.execute(update(Rup).where(Rup.id == 2).values(attivo=False))
                 await s.commit()
                 tutti = await R.leggi_contratti(s)
-                solo = await R.leggi_contratti(s, email=["LUCA.SOPRANI@auslromagna.it"])
+                solo = await R.leggi_contratti(s, email=["LUCA.VERDI@ausl.example.it"])
                 per_id = await R.leggi_contratti(s, contratti_id=[1])
             await motore.dispose()
             return tutti, solo, per_id

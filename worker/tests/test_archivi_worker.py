@@ -124,7 +124,12 @@ class ArchiviWorker(unittest.TestCase):
 
     def test_scarica_mef(self):
         http = httpx.AsyncClient(transport=httpx.MockTransport(sito_mef), follow_redirects=True)
-        lid = self._lavoro(tipo="MEF_SCARICA", ente_id=self.ente_id, richiesta={"anno": 2023})
+        # senza codice fiscale (l'API lo mette sempre, dal profilo dell'ente): errore
+        senza = self._lavoro(tipo="MEF_SCARICA", ente_id=self.ente_id, richiesta={"anno": 2023})
+        self._esegui(LavoriArchivi(self.sm, http=http), senza)
+        self.assertIn("Codice fiscale dell'ente non indicato", self._leggi(LavoroArchivi, senza).errore or "")
+        lid = self._lavoro(tipo="MEF_SCARICA", ente_id=self.ente_id,
+                           richiesta={"anno": 2023, "codice_fiscale": "02483810392"})
         self._esegui(LavoriArchivi(self.sm, http=http), lid)
         lavoro = self._leggi(LavoroArchivi, lid)
         self.assertEqual(lavoro.stato, "COMPLETATA", lavoro.errore)

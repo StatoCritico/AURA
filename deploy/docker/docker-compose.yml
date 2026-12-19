@@ -1,20 +1,44 @@
-# Installazione di produzione su un server con solo Docker (senza Kubernetes).
+# Installazione di produzione di AURA su un server con solo Docker (senza Kubernetes).
 # Guida: manuale/installazione_docker.md
 #
-#   cp .env.example .env    # poi compilare i valori
+#   cp .env.example .env    # poi compilare i valori (permessi 600)
+#   docker compose build    # finché non c'è una release: immagini costruite dal clone
 #   docker compose up -d
 #
-# Immagini da Docker Hub (francesco74/atti-pa-*), pubblicate con
-#   REGISTRY=francesco74 PREFISSO=atti-pa- deploy/immagini.sh VERSIONE
-# Aggiornamento: VERSIONE nel .env, poi docker compose pull && docker compose up -d
+# Immagini: ${AURA_REGISTRY}/aura-<componente>:${AURA_VERSIONE}, predefinite
+# ghcr.io/statocritico/aura-*:latest, pubblicate su GitHub Container Registry dal workflow
+# .github/workflows/immagini.yml a ogni tag v* (oppure, a mano, con
+#   REGISTRY=ghcr.io/statocritico PREFISSO=aura- deploy/immagini.sh VERSIONE).
+# Ogni servizio ha anche la sezione build: `docker compose build` costruisce le stesse immagini
+# dal clone del repository, senza registro (conviene AURA_VERSIONE=locale, un tag mai pubblicato,
+# così `docker compose pull` non le sostituisce con quelle del registro).
+# Aggiornamento con le immagini pubblicate: AURA_VERSIONE nel .env, poi
+#   docker compose pull && docker compose up -d
 #
 # Caddy espone 80 e 443 e fa da Ingress (/api all'API, il resto all'app) e
 # ottiene i certificati Let's Encrypt per i domini degli enti (Caddyfile).
-# phpMyAdmin solo quando serve, sulla porta 8081 del server (senza Caddy):
-#   docker compose --profile strumenti up -d phpmyadmin
-#   docker compose stop phpmyadmin
+#
+# Servizi facoltativi (profili), nessuno con porte pubblicate: li raggiungono api e worker sulla
+# rete interna del progetto.
+#   --profile visure     visure catastali assistite (visure-sister), http://visure:8000
+#   --profile mcp        server MCP: mcp-specialistica (http://mcp-specialistica:8000/mcp) e
+#                        mcp-normattiva-adellorto (http://mcp-normattiva-adellorto:8000/mcp)
+#   --profile strumenti  phpMyAdmin solo quando serve, sulla porta 8081 del server (senza Caddy):
+#                          docker compose --profile strumenti up -d phpmyadmin
+#                          docker compose stop phpmyadmin
+# Il RAG si collega con il file docker-compose.rag.yml (COMPOSE_FILE nel .env).
+#
+# Cartelle dei file (variabili del .env, percorsi relativi a questa cartella):
+#   AURA_CONTRATTI_HOST   cartella CONTRATTI sull'host (condivisione di rete montata o cartella
+#                         locale), predefinita ./archivio/CONTRATTI; dentro api e worker è
+#                         AURA_ARCHIVIO_CONTRATTI (predefinita /mnt/CONTRATTI). Contiene i contratti
+#                         e le sottocartelle di Amministrazione → Percorsi: CATASTO, ENERGIA,
+#                         NORMATIVA, VISURE. Leggibile e scrivibile da uid/gid 10001.
+#   AURA_ARCHIVIO_APP     archivio interno dell'app (ARCHIVIO_DIR: originali degli atti, file della
+#                         trasparenza, versioni, contorni della mappa, codici ISTAT): predefinito il
+#                         volume Docker "archivio"; un percorso (es. ./archivio/app) = cartella dell'host.
 
-name: atti-pa
+name: aura
 
 x-log: &log
   logging:
@@ -27,14 +51,21 @@ x-ambiente: &ambiente
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
   LOG_SQL: "false"
   DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
+  # database NocoBase (facoltativo, progettazione/aura_nocobase.md): vuoto = tabelle nel database di AURA
+  NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}
+  NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
   RABBITMQ_URL: amqp://atti_pa:${RABBITMQ_PASSWORD:?manca RABBITMQ_PASSWORD}@rabbitmq:5672/
   RABBITMQ_PREFISSO: atti-pa
   JWT_SECRET: ${JWT_SECRET:?manca JWT_SECRET}
   CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:?manca CHIAVE_CIFRATURA}
-  # AURA: Keycloak dell'installazione (facoltativo) e cartella CONTRATTI montata
+  # secondo fattore obbligatorio per gli amministratori (false solo per emergenza)
+  SECONDO_FATTORE_AMMINISTRATORI: ${SECONDO_FATTORE_AMMINISTRATORI:-true}
+  # AURA: Keycloak dell'installazione (facoltativo)
   KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-}
   KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-}
   KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:-}
+  KEYCLOAK_SCOPE: ${KEYCLOAK_SCOPE:-openid profile email}
+  # cartella CONTRATTI montata (volume qui sotto, stesso percorso): radice di Amministrazione → Percorsi
   AURA_ARCHIVIO_CONTRATTI: ${AURA_ARCHIVIO_CONTRATTI:-/mnt/CONTRATTI}
   PASSWORD_INIZIALE: ${PASSWORD_INIZIALE:?manca PASSWORD_INIZIALE}
   JWT_SCADENZA_MINUTI: "480"
@@ -74,6 +105,16 @@ x-ambiente: &ambiente
   DOCUMENTI_TIMEOUT: "150"
   ARCHIVIO_DIR: /var/lib/atti-pa/archivio
   UPLOAD_MAX_MB: "20"
+  # visure catastali (profilo visure): stessa chiave nel servizio visure
+  VISURA_URL: ${VISURA_URL:-http://visure:8000}
+  VISURA_API_KEY: ${VISURA_API_KEY:-}
+  # dati dell'ente e territorio (valori predefiniti generici; vedi .env.example)
+  PATRIMONIO_CF_ENTE: ${PATRIMONIO_CF_ENTE:-}
+  PATRIMONIO_NOME_GESTIONALE: ${PATRIMONIO_NOME_GESTIONALE:-}
+  OPENGA_SEDI_PREDEFINITE: ${OPENGA_SEDI_PREDEFINITE:-}
+  POPOLA_ANNCSU_REGIONE: ${POPOLA_ANNCSU_REGIONE:-}
+  POPOLA_ANNCSU_PROVINCE: ${POPOLA_ANNCSU_PROVINCE:-}
+  CONTRATTI_CATEGORIE_ETICHETTE: ${CONTRATTI_CATEGORIE_ETICHETTE:-}
   # Worker
   WORKER_HEARTBEAT: /tmp/heartbeat
   WORKER_TIMEOUT_MINUTI: "60"
@@ -83,13 +124,19 @@ x-ambiente: &ambiente
 x-converter: &converter
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
 
-# Container delle immagini di atti-pa: utente 10001, file system in sola lettura tranne /tmp
+# Container delle immagini di AURA: utente 10001, file system in sola lettura tranne /tmp
 x-sicuro: &sicuro
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
   restart: unless-stopped
+
+# Cartelle dei file di API e worker: archivio dell'app e cartella CONTRATTI (stesso percorso
+# interno di AURA_ARCHIVIO_CONTRATTI)
+x-cartelle: &cartelle
+  - ${AURA_ARCHIVIO_APP:-archivio}:/var/lib/atti-pa/archivio
+  - ${AURA_CONTRATTI_HOST:-./archivio/CONTRATTI}:${AURA_ARCHIVIO_CONTRATTI:-/mnt/CONTRATTI}
 
 services:
   caddy:
@@ -146,11 +193,11 @@ services:
       retries: 30
 
   api:
-    image: francesco74/atti-pa-api:${VERSIONE:?manca VERSIONE}
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-api:${AURA_VERSIONE:-latest}
+    build: { context: ../.., dockerfile: api/Dockerfile }
     <<: [*log, *sicuro]
     environment: *ambiente
-    volumes:
-      - archivio:/var/lib/atti-pa/archivio
+    volumes: *cartelle
     mem_limit: 768m
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=5)"]
@@ -162,11 +209,11 @@ services:
       rabbitmq: { condition: service_healthy }
 
   worker:
-    image: francesco74/atti-pa-worker:${VERSIONE}
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-worker:${AURA_VERSIONE:-latest}
+    build: { context: ../.., dockerfile: worker/Dockerfile }
     <<: [*log, *sicuro]
     environment: *ambiente
-    volumes:
-      - archivio:/var/lib/atti-pa/archivio
+    volumes: *cartelle
     mem_limit: 1536m  # Chromium (Playwright) per le pagine della trasparenza
     shm_size: 256m
     healthcheck:
@@ -180,7 +227,8 @@ services:
 
   # Conversione dei documenti (PDF/PDF-A delle bozze)
   converter:
-    image: francesco74/atti-pa-converter:${VERSIONE}
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-converter:${AURA_VERSIONE:-latest}
+    build: { context: ../.., dockerfile: converter/Dockerfile }
     <<: [*log, *sicuro]
     environment:
       <<: *converter
@@ -195,7 +243,8 @@ services:
 
   # Conversione in Markdown degli atti caricati (coda "conversione"): stessa immagine
   converter-consumatore:
-    image: francesco74/atti-pa-converter:${VERSIONE}
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-converter:${AURA_VERSIONE:-latest}
+    build: { context: ../.., dockerfile: converter/Dockerfile }
     <<: [*log, *sicuro]
     command: ["python", "consumatore.py"]
     environment:
@@ -205,13 +254,14 @@ services:
       ARCHIVIO_DIR: /var/lib/atti-pa/archivio
       CONVERSIONE_TIMEOUT: "120"
     volumes:
-      - archivio:/var/lib/atti-pa/archivio:ro
+      - ${AURA_ARCHIVIO_APP:-archivio}:/var/lib/atti-pa/archivio:ro
     mem_limit: 1536m
     depends_on:
       rabbitmq: { condition: service_healthy }
 
   frontend:
-    image: francesco74/atti-pa-frontend:${VERSIONE}
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-frontend:${AURA_VERSIONE:-latest}
+    build: { context: ../.., dockerfile: frontend/Dockerfile }
     <<: [*log, *sicuro]
     environment:
       API_URL: ""  # stessa origine: /api passa da Caddy
@@ -228,7 +278,8 @@ services:
 
   # Aggiornamento delle norme da Normattiva ogni notte alle 03:30 (il CronJob del cluster)
   normattiva-sync:
-    image: francesco74/atti-pa-normattiva-sync:${VERSIONE}
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-normattiva-sync:${AURA_VERSIONE:-latest}
+    build: { context: ../.., dockerfile: normattiva-sync/Dockerfile }
     <<: [*log, *sicuro]
     environment: *ambiente
     command: ["python", "/pianifica.py", "03:30", "python", "/app"]
@@ -236,6 +287,88 @@ services:
       - ./pianifica.py:/pianifica.py:ro
     depends_on:
       mysql: { condition: service_healthy }
+
+  # Visure catastali (facoltativo, progettazione/aura_visure_sister.md): servizio visure-sister,
+  # derivato da visura-api di zornade (AGPL-3.0-only). Accesso ASSISTITO: ogni utente entra con il
+  # proprio SPID o la propria CIE guardando il browser del server dentro AURA (Patrimonio → Visure →
+  # Accedi); il servizio non conosce né conserva credenziali. L'unica chiave è VISURA_API_KEY del .env
+  # (API_KEY del servizio), che api e worker mandano in X-API-Key; vuota = il servizio non parte.
+  #   docker compose --profile visure up -d visure && docker compose up -d api worker
+  # Deve uscire verso *.agenziaentrate.gov.it e i siti dei gestori SPID e della CIE. Utente 1000,
+  # Chromium di Playwright: niente file system in sola lettura.
+  visure:
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-visure-sister:${AURA_VERSIONE:-latest}
+    build: { context: ../../visure-sister }
+    <<: *log
+    profiles: [visure]
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      API_KEY: ${VISURA_API_KEY:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # pagine HTML del portale salvate in /dati/log/pages SOLO con 1 (contengono dati personali)
+      LOG_PAGES: ${VISURE_LOG_PAGES:-0}
+      SESSIONI_MASSIME: ${VISURE_SESSIONI_MASSIME:-4}
+      INATTIVITA_MINUTI: ${VISURE_INATTIVITA_MINUTI:-30}
+      CONSERVA_ORE: ${VISURE_CONSERVA_ORE:-24}
+      PAUSA_SECONDI: ${VISURE_PAUSA_SECONDI:-3}
+    volumes:
+      - visure-dati:/dati
+    shm_size: 1gb
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 30s
+      start_period: 30s
+      retries: 3
+
+  # Server MCP dell'assistente specialistico (AURA, mcp-specialistica/; Archivi → Server MCP →
+  # «Assistente specialistico»): fonti ufficiali per argomento, regioni, bandi dal database di AURA.
+  # Solo le variabili del database e della ricerca (niente JWT_SECRET né CHIAVE_CIFRATURA).
+  #   docker compose --profile mcp up -d mcp-specialistica
+  mcp-specialistica:
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-mcp-specialistica:${AURA_VERSIONE:-latest}
+    build: { context: ../.., dockerfile: mcp-specialistica/Dockerfile }
+    <<: [*log, *sicuro]
+    profiles: [mcp]
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      RISERVATEZZA_MODALITA: ${RISERVATEZZA_MODALITA:-bilanciata}
+      RISERVATEZZA_HOST_INTERNI: ${RISERVATEZZA_HOST_INTERNI:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # codice dell'ente servito (vuoto = NOCOBASE_ENTE o l'unico ente attivo); chiave facoltativa,
+      # da scrivere anche in Archivi → Server MCP (intestazione Authorization)
+      SPECIALISTICA_MCP_ENTE: ${SPECIALISTICA_MCP_ENTE:-}
+      SPECIALISTICA_MCP_CHIAVE: ${SPECIALISTICA_MCP_CHIAVE:-}
+      SPECIALISTICA_MCP_INTESTAZIONE: ${SPECIALISTICA_MCP_INTESTAZIONE:-Authorization}
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+      interval: 60s
+      retries: 3
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  # Server MCP normattiva-mcp (adellorto, MIT, scaricato da npm alla costruzione; Archivi → Server
+  # MCP → Normattiva): http://mcp-normattiva-adellorto:8000/mcp
+  #   docker compose --profile mcp up -d mcp-normattiva-adellorto
+  mcp-normattiva-adellorto:
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-mcp-normattiva-adellorto:${AURA_VERSIONE:-latest}
+    build: { context: ../mcp/normattiva-mcp }
+    <<: *log
+    profiles: [mcp]
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 60s
+      retries: 3
 
   # Consultazione del database, solo su richiesta: http://server:8081, indipendente da Caddy.
   # Esposto su internet in chiaro (HTTP) mentre è avviato: fermarlo quando non serve.
@@ -254,6 +387,7 @@ services:
 volumes:
   mysql:
   rabbitmq:
-  archivio:     # file originali degli atti e caricati per la trasparenza
+  archivio:     # archivio dell'app (ARCHIVIO_DIR), se AURA_ARCHIVIO_APP non indica una cartella
+  visure-dati:  # file temporanei dei lavori del servizio visure (cancellati dopo la copia in VISURE)
   caddy_data:
   caddy_config:

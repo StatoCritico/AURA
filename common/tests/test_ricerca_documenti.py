@@ -1,7 +1,7 @@
 """A2 - ricerca nel testo dei documenti accessibili (common/testi_documenti.py, common/ricerca_documenti.py).
 
 Cartella CONTRATTI temporanea con i contratti del campione di NocoBase (common/nocobase/prova.py:
-1, 2, 4 di Paolo Bianco, 5 di Luca Soprani), converter finto: indicizzazione (file temporanei e di
+1, 2, 4 di Paolo Bianco, 5 di Luca Verdi), converter finto: indicizzazione (file temporanei e di
 sistema esclusi, pagine, scansioni = ocr_incompleto, formati non leggibili, errori definitivi e
 temporanei), file cambiati, tolti e toccati senza cambiare contenuto, atti di AURA, permessi per
 gruppo, copertura, caratteri speciali, ambiti, paginazione, estratti per l'assistente.
@@ -27,7 +27,7 @@ from common.documenti import PAGINE_SCANSIONATE, DocumentiError
 from common.models import Base, Bozza, Ente, Fase, TestoDocumento, User
 from common.nocobase import prova
 
-PAOLO = "paolo.bianco@auslromagna.it"
+PAOLO = "paolo.bianco@ausl.example.it"
 C1 = "25/L/25L07_DV_CaldaiaRiccione"  # contratto 1, RUP Paolo
 C4 = "23/I/23I34_BB_DLCaldaia"  # contratto 4, RUP Paolo
 C5 = "26/L/26L19_XX_Antincendio"  # contratto 5, RUP Luca (cartella ricavata: percorso_cartella vuoto)
@@ -102,8 +102,8 @@ class Ambiente(unittest.IsolatedAsyncioTestCase):
             gruppi = await G.assicura_gruppi(db, ente.id)
             self.utenti = {}
             for username, gruppo, email in (("admin", "ADMIN", None), ("amministrativo", "AMMINISTRATIVI", None),
-                                            ("paolo", "RUP", PAOLO.upper()), ("luca.soprani", "TECNICI", None),
-                                            ("tecnico", "TECNICI", None), ("rupx", "RUP", "nessuno@auslromagna.it")):  # fmt: skip
+                                            ("paolo", "RUP", PAOLO.upper()), ("luca.verdi", "TECNICI", None),
+                                            ("tecnico", "TECNICI", None), ("rupx", "RUP", "nessuno@ausl.example.it")):  # fmt: skip
                 u = User(ente_id=ente.id, username=username, origine="LOCALE", email=email)
                 G.assegna(u, gruppi[gruppo])
                 db.add(u)
@@ -301,7 +301,7 @@ class Ricerca(Ambiente):
         self.assertEqual(self.nomi(await self.cerca("paolo", "penal")),
                          {"Determina a contrarre.pdf", "leggimi.md", "relazione.txt", "Libero di Paolo"})
         # RUP per username (Tecnici): il contratto 5, compreso l'atto di Paolo
-        self.assertEqual(self.nomi(await self.cerca("luca.soprani", "penal")), {"bando.txt", "Atto di Paolo"})
+        self.assertEqual(self.nomi(await self.cerca("luca.verdi", "penal")), {"bando.txt", "Atto di Paolo"})
         # altri gruppi e RUP non in tabella: solo i propri atti
         self.assertEqual(self.nomi(await self.cerca("tecnico", "penal")), {"Atto libero"})
         self.assertEqual(self.nomi(await self.cerca("rupx", "penal")), set())

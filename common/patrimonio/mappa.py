@@ -6,7 +6,7 @@ postMessage la configurazione (`/mappa/config`) e le sedi (`/mappa/sedi`), la pa
 tessere direttamente alle fonti (CORS aperto, domini nella CSP della location /mappa3d/ di
 frontend/nginx.conf e nginx-locale.conf) e, se non arrivano, al proxy dell'API qui sotto.
 
-Fonti (variabili d'ambiente, per esempio un server di tessere interno dell'AUSL):
+Fonti (variabili d'ambiente, per esempio un server di tessere interno dell'ente):
 
   PATRIMONIO_TESSERE_MAPPA   XYZ della mappa di base (predefinito OpenStreetMap: rispettare la
                              tile usage policy, oppure indicare un server proprio; vuoto = spenta)
@@ -28,7 +28,7 @@ Fonti (variabili d'ambiente, per esempio un server di tessere interno dell'AUSL)
   PATRIMONIO_TESSERE_DAL_BROWSER  1 (predefinito) = mappa e ortofoto si chiedono dal browser, con
                              ripiego sul server se non rispondono; 0 = sempre dal server
 
-Il contenitore api può non uscire su Internet (sfondo grigio su datitec, 30/11/2026): il proxy
+Il contenitore api può non uscire su Internet (sfondo grigio in produzione, 30/11/2026): il proxy
 risponde 502 con il motivo e /mappa/prova-tessere dice cosa vede il server.
 
 Coordinate delle sedi: colonne `latitudine`/`longitudine` di `sedi` (NocoBase). La lettura è
@@ -45,6 +45,7 @@ import unicodedata
 from decimal import Decimal, InvalidOperation
 from collections import OrderedDict
 from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -92,8 +93,29 @@ DOMINI_BROWSER = ("https://tile.openstreetmap.org", "https://geoportale.agea.gov
 ORTOFOTO_AGEA = "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_{anno}/ImageServer/tile/{z}/{y}/{x}"
 ANNI_AGEA = (2024, 2023, 2022)
 EDIFICI3D_EUGENIO = "https://eugenio.statocritico.it"
-# vista d'apertura: le tre province romagnole (Ravenna, Forlì-Cesena, Rimini), [[sud, ovest], [nord, est]]
-RIQUADRO_ROMAGNA = [[43.70, 11.40], [44.80, 12.85]]
+# vista d'apertura predefinita, [[sud, ovest], [nord, est]]: l'Italia intera. Ogni ente imposta la
+# propria in Amministrazione → Profilo dell'ente (enti.mappa_riquadro_json, migrazione 0118)
+RIQUADRO_ITALIA = [[36.6, 6.6], [47.1, 18.6]]
+TERRITORIO_PREDEFINITO = "Territorio"
+# User-Agent delle richieste alle fonti esterne (tessere, WFS, Nominatim...): nome del programma e
+# indirizzo del progetto, come chiedono le policy d'uso
+AGENTE = "AURA-patrimonio/1.0 (+https://github.com/StatoCritico/AURA)"  # pulsante che torna alla vista d'apertura (enti.territorio)
+
+
+def riquadro_ente(e: Any) -> list[list[float]]:
+    """Vista d'apertura della mappa dell'ente (profilo dell'ente), altrimenti l'Italia."""
+    r = getattr(e, "mappa_riquadro_json", None)
+    try:
+        if isinstance(r, list) and len(r) == 2 and all(len(p) == 2 for p in r):
+            return [[float(r[0][0]), float(r[0][1])], [float(r[1][0]), float(r[1][1])]]
+    except (TypeError, ValueError):
+        pass
+    return RIQUADRO_ITALIA
+
+
+def territorio_ente(e: Any) -> str:
+    """Nome breve del territorio dell'ente (profilo dell'ente), altrimenti «Territorio»."""
+    return (getattr(e, "territorio", None) or "").strip() or TERRITORIO_PREDEFINITO
 ZOOM_DETTAGLIO = 16  # particelle e contorni dei fabbricati: da qui in su
 
 

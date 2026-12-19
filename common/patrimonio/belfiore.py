@@ -1,7 +1,7 @@
 """Codici Belfiore (codici catastali) dei comuni, dall'elenco ufficiale dei comuni dell'ISTAT (18/12/2026).
 
 Il catasto e il WFS delle particelle dell'Agenzia delle Entrate indicano il comune con il **codice
-Belfiore** (una lettera e tre cifre, es. H199 = Ravenna, lo stesso del codice fiscale), la tabella
+Belfiore** (una lettera e tre cifre, es. H501 = Roma, lo stesso del codice fiscale), la tabella
 `comuni` di NocoBase con il **codice ISTAT** (sei cifre). I due codici sono diversi: l'ISTAT cambia
 quando un comune passa a un'altra provincia (Novafeltria nel 2009), il Belfiore no; una fusione di
 comuni dà un Belfiore nuovo. L'elenco dei comuni italiani dell'ISTAT li ha entrambi, riga per riga
@@ -43,7 +43,7 @@ INCLUSO = Path(__file__).with_name("dati") / FILE
 GIORNI = 7  # ogni quanti giorni il worker riscarica l'elenco
 RIPROVA = 6 * 3600  # secondi: dopo un errore si riprova
 MINIMO = 7000  # comuni attesi almeno (7.896 al 2026): un elenco più corto è un errore del sito
-AGENTE = "AURA-patrimonio/1.0 (AUSL della Romagna; codici catastali dei comuni)"
+AGENTE = "AURA-patrimonio/1.0 (+https://github.com/StatoCritico/AURA; codici catastali dei comuni)"
 VERSIONE = 1
 
 

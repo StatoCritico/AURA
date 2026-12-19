@@ -424,13 +424,13 @@ STRUMENTI: list[Strumento] = [
         verifica_riferimento, voci=VOCI_LIBRERIA, modulo=Modulo.REDAZIONE),
     Strumento(
         "cerca_sedi", "Cerca sedi",
-        "Sedi del patrimonio dell'Azienda (codice NXXX, denominazione, indirizzo, comune) che contengono il testo "
-        "nel codice, nel nome, nell'indirizzo o nella località; facoltativo il comune.",
+        "Sedi del patrimonio dell'ente (codice, es. 1OSP, denominazione, indirizzo, comune) che contengono il testo "
+        "nel codice, nel nome, nell'indirizzo o nella località; comune facoltativo.",
         _schema({"testo": {"type": "string", "maxLength": 100}, "comune": {"type": "string", "maxLength": 100}}),
         cerca_sedi, voci=("patrimonio.sedi",)),
     Strumento(
         "sede", "Scheda della sede",
-        "Scheda di una sede del patrimonio per codice (es. 1RAV): dati, comune e padiglioni.",
+        "Scheda di una sede del patrimonio per codice (es. 1OSP): dati, comune e padiglioni.",
         _schema({"codice": {"type": "string", "maxLength": 10}}, ("codice",)),
         sede, voci=("patrimonio.sedi",)),
     Strumento(
@@ -515,8 +515,9 @@ STRUMENTI: list[Strumento] = [
     Strumento(
         "giustizia_amministrativa_cerca", "Giustizia amministrativa: sentenze (OpenGA)",
         "Sentenze di TAR e Consiglio di Stato dagli open data OpenGA (CC BY 4.0): ricerca nei METADATI (oggetto del "
-        "ricorso, esito, numeri, date), non nel testo delle sentenze. Sede: codice o parte del nome (es. «bologna», "
-        "«cds»); senza sede TAR Emilia-Romagna Bologna e Consiglio di Stato. Anno facoltativo.",
+        "ricorso, esito, numeri, date), non nel testo delle sentenze. Sede: codice o parte del nome (es. «tar-lazio-roma», "
+        "«cds»); senza sede quelle predefinite dell'installazione (il TAR della regione dell'ente e il Consiglio di "
+        "Stato, oppure solo il Consiglio di Stato). Anno facoltativo.",
         _schema({"testo": {"type": "string", "maxLength": 200}, "anno": {"type": "integer", "minimum": 2000,
                                                                           "maximum": 2100},
                  "sede": {"type": "string", "maxLength": 60},
@@ -525,7 +526,7 @@ STRUMENTI: list[Strumento] = [
 ]
 
 ISTRUZIONI = (
-    "Strumenti di sola lettura dell'Ufficio tecnico dell'AUSL (AURA). Ogni risultato riporta la fonte e la data/ora: "
+    "Strumenti di sola lettura dell'ufficio tecnico dell'ente (AURA). Ogni risultato riporta la fonte e la data/ora: "
     "citale. I calcoli sono di supporto e vanno verificati. Se una fonte esterna non risponde lo strumento lo dice: "
     "non inventare il risultato. Gli strumenti disponibili dipendono dal gruppo dell'utente della chiave."
 )

@@ -15,7 +15,7 @@ from common.trasparenza import rete
 
 log = logging.getLogger("common.fonti_esterne")
 
-TIMEOUT = 8.0  # secondi per tentativo: la fonte può non essere raggiungibile da datitec
+TIMEOUT = 8.0  # secondi per tentativo: la fonte può non essere raggiungibile dal server
 PAUSA = 0.5  # secondi prima del nuovo tentativo
 MAX_BYTE = 5 * 1024 * 1024
 

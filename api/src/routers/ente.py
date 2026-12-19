@@ -50,11 +50,30 @@ class ProfiloIn(BaseModel):
     assistenza: str | None = Field(default=None, max_length=2_000)
     benvenuto: str | None = Field(default=None, max_length=2_000)  # messaggio nella pagina iniziale
     dichiarazione_accessibilita: str | None = Field(default=None, max_length=500, pattern=r"^(https?://\S+)?$")
+    # territorio (migrazione 0118): codice fiscale o partita IVA dell'ente (11 cifre o 16 caratteri),
+    # nome breve del territorio e riquadro d'apertura della mappa [[sud, ovest], [nord, est]]
+    codice_fiscale: str | None = Field(default=None, max_length=16, pattern=r"^\s*([0-9]{11}|[A-Za-z0-9]{16})?\s*$")
+    territorio: str | None = Field(default=None, max_length=100)
+    mappa_riquadro: list[list[float]] | None = None
+
+    @field_validator("mappa_riquadro")
+    @classmethod
+    def _riquadro(cls, v: list[list[float]] | None) -> list[list[float]] | None:
+        if not v:
+            return None
+        if len(v) != 2 or any(len(p) != 2 for p in v):
+            raise ValueError("Il riquadro è [[sud, ovest], [nord, est]]")
+        (s, o), (n, e) = v
+        if not (-90 <= s < n <= 90 and -180 <= o < e <= 180):
+            raise ValueError("Riquadro non valido: sud < nord e ovest < est, in gradi decimali")
+        return [[s, o], [n, e]]
 
 
 def _profilo(e: Ente) -> dict:
     return {"nome": e.nome, "caratteristiche": e.caratteristiche, "assistenza": e.assistenza, "benvenuto": e.benvenuto,
-            "dichiarazione_accessibilita": e.dichiarazione_accessibilita, "logo": e.logo_mime is not None}  # fmt: skip
+            "dichiarazione_accessibilita": e.dichiarazione_accessibilita, "logo": e.logo_mime is not None,
+            "codice_fiscale": e.codice_fiscale, "territorio": e.territorio,
+            "mappa_riquadro": e.mappa_riquadro_json}  # fmt: skip
 
 
 @bp.get("/profilo")
@@ -71,7 +90,12 @@ async def aggiorna_profilo():
     sessione = db()
     e = await sessione.get(Ente, ente().id)
     for campo in dati.model_fields_set:
-        setattr(e, campo, (getattr(dati, campo) or "").strip() or None)
+        if campo == "mappa_riquadro":
+            e.mappa_riquadro_json = dati.mappa_riquadro
+        elif campo == "codice_fiscale":
+            e.codice_fiscale = (dati.codice_fiscale or "").strip().upper() or None
+        else:
+            setattr(e, campo, (getattr(dati, campo) or "").strip() or None)
     audit(sessione, utente(), "ente", e.id, "PROFILO", {"campi": sorted(dati.model_fields_set)})
     await sessione.commit()
     return _profilo(e)

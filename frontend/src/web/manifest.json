@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#f5f6f8",
     "theme_color": "#1F4E79",
-    "description": "AURA – Ufficio tecnico dell'AUSL della Romagna (fork di atti-pa)",
+    "description": "AURA – Automazione del lavoro dell'ufficio tecnico (fork di atti-pa)",
     "lang": "it",
     "prefer_related_applications": false,
     "icons": [

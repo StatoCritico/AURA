@@ -29,7 +29,7 @@
 -- Prerequisito: tabelle dell'archivio alla v9 (accordi quadro, codice fino a 10 caratteri).
 -- Su un database senza la tabella contratti (installazione nuova, CI) i trigger si provano su una
 -- tabella provvisoria che poi si cancella: non resta nulla.
--- Si può rilanciare. Esecuzione su datitec (vedi deploy/datitec/aggiornamenti):
+-- Si può rilanciare. Esecuzione in produzione (vedi deploy/datitec/aggiornamenti):
 --   sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 aura' < deploy/k8s/sql/0109_contratti_global_gare.sql
 SET NAMES utf8mb4;
 
@@ -224,7 +224,7 @@ BEGIN
     SET NEW.anno = COALESCE(NEW.anno, YEAR(CURRENT_DATE));
     SET NEW.progressivo = NULL;
     -- l'anno a due cifre si confronta con un'espressione e non con v_aa: una variabile senza collazione
-    -- prende quella del database, diversa da quella di contratti su datitec (errore 1267)
+    -- prende quella del database, diversa da quella di contratti in produzione (errore 1267)
     SET v_aa = LPAD(MOD(NEW.anno, 100), 2, '0');
     IF NEW.codice IS NULL THEN
       SELECT COALESCE(MAX(CAST(SUBSTRING(codice, 4) AS UNSIGNED)), 0) + 1 INTO v_n

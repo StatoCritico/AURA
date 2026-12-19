@@ -1,6 +1,6 @@
 -- AURA - Contratti: struttura della v9 dell'archivio (accordi quadro e contratti applicativi, D108 del 9/11/2026)
 -- nel database di AURA. La v9 del piano di sviluppo (09_migrazione_v9.sql) era scritta per il database
--- «nocobase» e su datitec non era mai stata eseguita (18/12/2026: codice di 6 caratteri, formato senza AQ).
+-- «nocobase» e in produzione non era mai stata eseguita (18/12/2026: codice di 6 caratteri, formato senza AQ).
 -- Dal 18/12/2026 (decisione dell'utente, D114) le tabelle dei dati sono di AURA: la v9 entra qui.
 --
 -- Cosa fa (solo se c'è la tabella contratti; senza, come nella CI, non fa nulla):

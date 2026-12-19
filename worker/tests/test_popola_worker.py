@@ -255,9 +255,12 @@ class PopolaWorker(unittest.TestCase):
         self.assertIn("2 CIG del 2025", lavoro.risultato["messaggio"])
 
     def test_anac_senza_file(self):
-        lavoro, _ = self._esegui({"tipologia": "ANAC", "anno": 2031}, lambda r: httpx.Response(404))
+        lavoro, _ = self._esegui({"tipologia": "ANAC", "anno": 2031, "codice_fiscale": "02483810392"},
+                                 lambda r: httpx.Response(404))
         self.assertEqual(lavoro.stato, "ERRORE")
         self.assertIn("Nessun file dei CIG", lavoro.errore)
+        lavoro, _ = self._esegui({"tipologia": "ANAC", "anno": 2031}, lambda r: httpx.Response(404))
+        self.assertIn("Codice fiscale dell'ente non indicato", lavoro.errore)
 
     def test_norma_cf_e_zornade(self):
         self.assertEqual(anac.norma_cf(" it 01234567890 "), "01234567890")

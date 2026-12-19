@@ -24,6 +24,10 @@ class _ProfiloEntePageState extends State<ProfiloEntePage> {
   final _assistenza = TextEditingController();
   final _benvenuto = TextEditingController();
   final _dichiarazione = TextEditingController();
+  // territorio (migrazione 0118): codice fiscale, nome breve e vista d'apertura della mappa
+  final _codiceFiscale = TextEditingController();
+  final _territorio = TextEditingController();
+  final _riquadro = [for (var i = 0; i < 4; i++) TextEditingController()]; // sud, ovest, nord, est
   bool _salvataggio = false;
 
   @override
@@ -38,6 +42,11 @@ class _ProfiloEntePageState extends State<ProfiloEntePage> {
     _assistenza.dispose();
     _benvenuto.dispose();
     _dichiarazione.dispose();
+    _codiceFiscale.dispose();
+    _territorio.dispose();
+    for (final c in _riquadro) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -50,14 +59,48 @@ class _ProfiloEntePageState extends State<ProfiloEntePage> {
         _assistenza.text = p['assistenza'] as String? ?? '';
         _benvenuto.text = p['benvenuto'] as String? ?? '';
         _dichiarazione.text = p['dichiarazione_accessibilita'] as String? ?? '';
+        _codiceFiscale.text = p['codice_fiscale'] as String? ?? '';
+        _territorio.text = p['territorio'] as String? ?? '';
+        final r = p['mappa_riquadro'];
+        final valori = r is List && r.length == 2 ? [...(r[0] as List), ...(r[1] as List)] : const [];
+        for (var i = 0; i < 4; i++) {
+          _riquadro[i].text = i < valori.length ? '${valori[i]}' : '';
+        }
         _logo = p['logo'] == true ? api.getBytes('/api/v1/ente/logo') : null;
         return p;
       });
     });
   }
 
+  /// Riquadro della mappa dai quattro campi: null se sono tutti vuoti, eccezione se incompleto.
+  static List<List<double>>? riquadroDaTesti(List<String> testi) {
+    final t = [for (final x in testi) x.trim().replaceAll(',', '.')];
+    if (t.every((x) => x.isEmpty)) return null;
+    final n = [for (final x in t) double.tryParse(x)];
+    if (n.any((x) => x == null)) throw const FormatException('Indica sud, ovest, nord ed est in gradi decimali');
+    return [
+      [n[0]!, n[1]!],
+      [n[2]!, n[3]!],
+    ];
+  }
+
+  Future<void> _salvaTerritorio() async {
+    List<List<double>>? riquadro;
+    try {
+      riquadro = riquadroDaTesti([for (final c in _riquadro) c.text]);
+    } on FormatException catch (e) {
+      mostraErrore(context, e.message);
+      return;
+    }
+    await _salva({
+      'codice_fiscale': _codiceFiscale.text.trim(),
+      'territorio': _territorio.text.trim(),
+      'mappa_riquadro': riquadro,
+    });
+  }
+
   /// Salva solo i campi indicati (gli altri restano come sono).
-  Future<void> _salva(Map<String, String> campi) async {
+  Future<void> _salva(Map<String, Object?> campi) async {
     setState(() => _salvataggio = true);
     try {
       await apiDi(context).put('/api/v1/ente/profilo', campi);
@@ -204,6 +247,46 @@ class _ProfiloEntePageState extends State<ProfiloEntePage> {
               alignment: Alignment.centerLeft,
               child: FilledButton.icon(
                 onPressed: _salvataggio ? null : () => _salva({'benvenuto': _benvenuto.text}),
+                icon: const Icon(Icons.save),
+                label: const Text('Salva'),
+              ),
+            ),
+          ]),
+        ),
+        Sezione(
+          titolo: 'Territorio',
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Text('Codice fiscale dell\'ente (proposto negli import del censimento MEF e dei contratti ANAC in '
+                'Archivi), nome breve del territorio (pulsante della mappa del Patrimonio che torna alla vista '
+                'd\'insieme) e vista d\'apertura della mappa in gradi decimali. Vuoti: «Territorio» e l\'Italia intera.'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _codiceFiscale,
+              maxLength: 16,
+              decoration: const InputDecoration(labelText: 'Codice fiscale dell\'ente', hintText: 'es. 01234567890'),
+            ),
+            TextField(
+              controller: _territorio,
+              maxLength: 100,
+              decoration: const InputDecoration(labelText: 'Nome breve del territorio', hintText: 'es. Provincia'),
+            ),
+            Wrap(spacing: 12, runSpacing: 8, children: [
+              for (final (i, etichetta) in const [(0, 'Sud'), (1, 'Ovest'), (2, 'Nord'), (3, 'Est')])
+                SizedBox(
+                  width: 140,
+                  child: TextField(
+                    key: ValueKey('riquadro-$i'),
+                    controller: _riquadro[i],
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+                    decoration: InputDecoration(labelText: etichetta, hintText: 'gradi'),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton.icon(
+                onPressed: _salvataggio ? null : _salvaTerritorio,
                 icon: const Icon(Icons.save),
                 label: const Text('Salva'),
               ),

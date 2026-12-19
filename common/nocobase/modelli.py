@@ -1,7 +1,7 @@
-"""Modelli ORM delle tabelle di NocoBase (database `nocobase` su datitec, MySQL 8.4).
+"""Modelli ORM delle tabelle di NocoBase (database `nocobase` in produzione, MySQL 8.4).
 
 Riflettono le colonne reali di 10_PORTFOLIO_BITRIX24/output/01_struttura.sql (schema generato da
-schema.py) con 07_migrazione_v7.sql (eseguita il 26/10/2026), 08_migrazione_v8.sql (eseguita su datitec
+schema.py) con 07_migrazione_v7.sql (eseguita il 26/10/2026), 08_migrazione_v8.sql (eseguita in produzione
 il 6/11/2026, D107) e 09_migrazione_v9.sql (accordi quadro AQNN e contratti applicativi AQNNCANN,
 consorziata esecutrice, D108: pronta il 9/11/2026, da verificare se eseguita), più le colonne aggiunte
 dagli script successivi
@@ -9,7 +9,7 @@ dagli script successivi
 e quelle create dalle API di NocoBase (tabella `rup`, campi del servizio di documenti).
 
 Base SEPARATA da common.models.Base: `Base.metadata.create_all` di AURA non le crea mai. Su MySQL le crea
-la migrazione deploy/k8s/sql/0029_tabelle_dati_base.sql nelle installazioni nuove (su datitec ci sono già,
+la migrazione deploy/k8s/sql/0029_tabelle_dati_base.sql nelle installazioni nuove (in produzione ci sono già,
 dalla fusione del 29/11/2026); su SQLite, per i test, `common.nocobase.prova` (senza trigger veri né
 vincoli CHECK). common/tests/test_tabelle_dati_base.py controlla che la 0029 abbia le colonne di questi modelli.
 
@@ -27,6 +27,7 @@ vincoli CHECK). common/tests/test_tabelle_dati_base.py controlla che la 0029 abb
 
 from __future__ import annotations
 
+import os
 import re
 from datetime import date, datetime
 from decimal import Decimal
@@ -106,8 +107,12 @@ CATEGORIE_SEDE = ("ospedale", "distretto", "supporto", "territorio", "terreno", 
 POSSESSI = ("indisponibile", "proprieta", "locazione", "comodato", "concessione")
 
 
+_NOME_GESTIONALE = os.environ.get("PATRIMONIO_NOME_GESTIONALE", "").strip()[:60]
+_ETICHETTA_GESTIONALE = f"Censito in {_NOME_GESTIONALE}" if _NOME_GESTIONALE else "Censito nel gestionale tecnico"
+
+
 class Ambito(_Sistema, BaseNocobase):
-    """I sei ambiti territoriali (Ravenna, Faenza, Lugo, Cesena, Forli, Rimini)."""
+    """Ambiti territoriali dell'ente (numero 1-9 = primo carattere del codice delle sedi)."""
 
     __tablename__ = "ambiti"
     __table_args__ = (UniqueConstraint("numero", name="uq_ambiti_numero"),)
@@ -172,7 +177,9 @@ class Sede(_Sistema, BaseNocobase):
         aiuto="Coperture calpestabili (ne interne ne esterne)"))
     superficie_lorda_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i(
         "Superficie lorda m²", nascosta=True, aiuto="NON USATA (28/10/2026): nascosta e non usata da Aura"))
-    censito_infocad: Mapped[bool | None] = mapped_column(Boolean, info=_i("Censito in Infocad"))
+    # colonna storica censito_infocad: «censita nel gestionale tecnico dell'ente» (nome del prodotto
+    # in PATRIMONIO_NOME_GESTIONALE, es. il software di facility management usato dall'ufficio)
+    censito_infocad: Mapped[bool | None] = mapped_column(Boolean, info=_i(_ETICHETTA_GESTIONALE))
     planimetrie: Mapped[bool | None] = mapped_column(Boolean, info=_i("Planimetrie disponibili"))
     latitudine: Mapped[Decimal | None] = mapped_column(Numeric(9, 6), info=_i("Latitudine"))
     longitudine: Mapped[Decimal | None] = mapped_column(Numeric(9, 6), info=_i("Longitudine"))
@@ -261,8 +268,23 @@ class Asset(_Sistema, BaseNocobase):
 CATEGORIE_CONTRATTO: dict[str, str] = {
     "F": "Forniture", "L": "Lavori", "I": "Servizi professionali", "S": "Servizi",
     "E": "Servizi professionali energy", "U": "Utenze", "P": "Patrimonio", "O": "Occasionali",
-    "R": "PNRR", "A": "Alluvione",
+    "R": "PNRR", "A": "Emergenze e calamità",
 }  # fmt: skip
+
+
+def _etichette_categorie(valore: str) -> dict[str, str]:
+    """CONTRATTI_CATEGORIE_ETICHETTE, es. «A=Alluvione;R=PNRR»: nomi propri dell'ente per le lettere
+    esistenti (le lettere stesse sono fissate dal vincolo del codice e non si aggiungono)."""
+    out = {}
+    for pezzo in valore.split(";"):
+        lettera, _, nome = pezzo.partition("=")
+        lettera, nome = lettera.strip().upper(), nome.strip()[:60]
+        if lettera in CATEGORIE_CONTRATTO and nome:
+            out[lettera] = nome
+    return out
+
+
+CATEGORIE_CONTRATTO.update(_etichette_categorie(os.environ.get("CONTRATTI_CATEGORIE_ETICHETTE", "")))
 CATEGORIE_SERVIZI_PROFESSIONALI = ("I", "E")
 # Fase del contratto (D82): valori del vincolo ck_contratti_stato (v7)
 FASI_CONTRATTO = ("pianificazione", "istruttoria", "gara", "affidamento", "esecuzione", "sospensione",

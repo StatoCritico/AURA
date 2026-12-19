@@ -66,11 +66,11 @@ class Registro(unittest.TestCase):
                        "archivi.popola", "strumenti.da_pdf"):
             self.assertTrue(stati[chiave].configurata, chiave)
         # limitazioni: la funzione va, una parte no
-        self.assertEqual([r.dove for r in stati["patrimonio.mappa"].limitazioni], ["file .env su datitec: PATRIMONIO_CATASTO_WFS"])
+        self.assertEqual([r.dove for r in stati["patrimonio.mappa"].limitazioni], ["file .env del server: PATRIMONIO_CATASTO_WFS"])
         self.assertIn("Archivi → Server MCP: Zornade", [r.dove for r in stati["archivi.popola"].limitazioni])
         self.assertIn("Amministrazione → Collegamento al RAG", [r.dove for r in stati["atti.assistente"].limitazioni])
         # cosa e dove, per l'assistente: il modello sul server
-        self.assertEqual(stati["atti.assistente"].mancanti[0].dove, "file .env su datitec: LLM_PROVIDER, LLM_BASE_URL, LLM_MODEL")
+        self.assertEqual(stati["atti.assistente"].mancanti[0].dove, "file .env del server: LLM_PROVIDER, LLM_BASE_URL, LLM_MODEL")
         self.assertEqual(stati["archivi.server_mcp"].mancanti[0].dove, "Archivi → Server MCP: aggiungi e attiva un server")
 
     def test_casi_singoli(self):

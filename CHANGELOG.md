@@ -1,7 +1,51 @@
 # Novità di AURA
 
-AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
-tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
+AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
+tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
+
+## 19/12/2026 – Versione generale: territorio dell'ente, niente riferimenti al primo ente nel codice
+
+I valori del primo ente scritti nel codice diventano impostazioni. Istruzioni (insieme al compose qui sotto):
+`deploy/datitec/aggiornamenti/2026-12-19_versione_generale.md`.
+
+- **Profilo dell'ente → Territorio** (migrazione **0118**, colonne nuove di `enti`): codice fiscale dell'ente
+  (predefinito negli import del censimento MEF e dei contratti ANAC; senza, l'API chiede il codice: 422), nome breve
+  del territorio (etichetta del pulsante della mappa, predefinita «Territorio»), vista d'apertura della mappa
+  (predefinita l'Italia intera); `/mappa/config` e `/ente/profilo` li leggono e li validano.
+- **Variabili nuove** (vuote = generiche): `OPENGA_SEDI_PREDEFINITE`, `POPOLA_ANNCSU_PROVINCE`
+  (`POPOLA_ANNCSU_REGIONE` senza predefinita), `CONTRATTI_CATEGORIE_ETICHETTE` (categoria A predefinita «Emergenze e
+  calamità»), `PATRIMONIO_NOME_GESTIONALE` (etichetta «Censito nel gestionale tecnico» o «Censito in <nome>»), passate
+  ad api e worker da tutti i compose e dalla ConfigMap.
+- **Province** di visura-api: tutte quelle italiane (`common/patrimonio/province.py`), non più solo otto.
+- **Strumenti del server MCP di AURA**, esempi di Keycloak, webhook, app web e modelli 2026.12-2 (sezione del TAR e
+  norma sul collegio sindacale dai dati dell'ente): senza riferimenti a un ente specifico. Host, indirizzi interni,
+  account e dati personali reali tolti da esempi, test e documentazione d'installazione.
+- **Guardia**: `common/tests/test_niente_riferimenti_ente.py` fallisce se i riferimenti al primo ente rientrano fuori
+  dalle cartelle ammesse (installazione del primo ente, diario di progetto, normativa regionale, crediti).
+
+## 19/12/2026 – Compose di produzione generico: immagini di AURA, cartella CONTRATTI, servizi facoltativi
+
+Il compose di produzione `deploy/docker/docker-compose.yml` non era distribuibile: usava le immagini del progetto
+originale su Docker Hub, non montava la cartella CONTRATTI e non aveva i servizi facoltativi. Su datitec non cambia
+nulla oltre alle sei variabili della voce precedente (usa il compose della radice con `compose.datitec.yml`).
+Istruzioni: `deploy/datitec/aggiornamenti/2026-12-19_versione_generale.md`.
+
+- **Immagini**: `${AURA_REGISTRY:-ghcr.io/statocritico}/aura-<componente>:${AURA_VERSIONE:-latest}` (al posto di
+  `VERSIONE`), con la sezione `build` in ogni servizio: `docker compose build` le costruisce dal clone senza registro
+  (`AURA_VERSIONE=locale`). Progetto Docker `aura` (chi aveva il vecchio compose: `COMPOSE_PROJECT_NAME=atti-pa`).
+- **Pubblicazione**: nuovo workflow `.github/workflows/immagini.yml`, a ogni tag `v*` costruisce e pubblica su
+  `ghcr.io/statocritico` le otto immagini (tag `X.Y.Z`, `X.Y`, `latest`); `deploy/immagini.sh` costruisce anche
+  mcp-specialistica, visure-sister e mcp-normattiva-adellorto (`COMPONENTI=` per sceglierne alcuni). Etichetta
+  `org.opencontainers.image.source` dei `Dockerfile` verso il repository di AURA.
+- **Cartelle**: CONTRATTI montata in api e worker (`AURA_CONTRATTI_HOST`, predefinita `./archivio/CONTRATTI`, allo
+  stesso percorso interno di `AURA_ARCHIVIO_CONTRATTI`, `/mnt/CONTRATTI`): contratti e sottocartelle di
+  Amministrazione → Percorsi (CATASTO, ENERGIA, NORMATIVA, VISURE); archivio dell'app nel volume `archivio` o in una
+  cartella dell'host (`AURA_ARCHIVIO_APP`).
+- **Servizi facoltativi** a profili, senza porte pubblicate e con i controlli di salute: `visure` (visure-sister),
+  `mcp` (mcp-specialistica, mcp-normattiva-adellorto), `strumenti` (phpMyAdmin). Nell'ambiente di api e worker anche
+  `VISURA_URL`/`VISURA_API_KEY`, `NOCOBASE_*`, `SECONDO_FATTORE_AMMINISTRATORI`, `KEYCLOAK_SCOPE`.
+- Documentazione: `manuale/installazione_docker.md` (sezioni Immagini, Cartelle dei file, Servizi facoltativi,
+  rilascio con i tag), `deploy/docker/.env.example`, README, `manuale/comandi.md`.
 
 ## 19/12/2026 – Installazione nuova: tabelle dei dati dell'ufficio tecnico (migrazione 0029)
 

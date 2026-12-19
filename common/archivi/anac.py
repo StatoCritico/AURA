@@ -32,7 +32,6 @@ from typing import Any
 import httpx
 
 BASE = os.environ.get("POPOLA_URL_ANAC") or "https://dati.anticorruzione.it/opendata"
-CF_AUSL_ROMAGNA = "02483810392"
 ATTRIBUZIONE = "Fonte: ANAC, Banca Dati Nazionale dei Contratti Pubblici (open data), CC BY-SA 4.0"
 INTESTAZIONI = {"User-Agent": "AURA open data (Archivi, Popola da banche dati)"}
 csv.field_size_limit(10 * 1024 * 1024)
@@ -223,7 +222,7 @@ def operatori_da_contratti(contratti: dict[str, dict[str, Any]]) -> dict[str, di
     return operatori
 
 
-async def scarica_anno(http: httpx.AsyncClient, anno: int, cf: str = CF_AUSL_ROMAGNA, mesi: list[int] | None = None,
+async def scarica_anno(http: httpx.AsyncClient, anno: int, cf: str, mesi: list[int] | None = None,
                        avanzamento: Callable[[str], Any] | None = None, cartella: str | None = None,
                        ) -> tuple[dict[str, dict[str, Any]], list[str]]:  # fmt: skip
     """CIG dell'anno della stazione appaltante con i loro aggiudicatari; restituisce anche i file letti."""

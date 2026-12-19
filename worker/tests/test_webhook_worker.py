@@ -36,7 +36,7 @@ class WebhookWorker(unittest.TestCase):
     def test_giri(self):
         cartella = tempfile.TemporaryDirectory()
         self.addCleanup(cartella.cleanup)
-        finto = Bitrix24Finto(utenti=[{"ID": "11", "EMAIL": "paolo.bianco@auslromagna.it", "ACTIVE": True}],
+        finto = Bitrix24Finto(utenti=[{"ID": "11", "EMAIL": "paolo.bianco@ausl.example.it", "ACTIVE": True}],
                               elementi={101: {"id": 101, "ufCrm13Rup": 1, "assignedById": 1}})  # fmt: skip
 
         async def prova_():
@@ -56,7 +56,7 @@ class WebhookWorker(unittest.TestCase):
                 db.add(w)
                 vecchio = datetime.now() - timedelta(minutes=10)
                 perso = M.GiroWebhook(id="perso", webhook_id=w.id, ente_id=ente.id, modalita=M.APPLICA, origine=M.DA_RUP,
-                                      stato=M.IN_CODA, richiesta={"email": ["paolo.bianco@auslromagna.it"]},
+                                      stato=M.IN_CODA, richiesta={"email": ["paolo.bianco@ausl.example.it"]},
                                       created_at=vecchio)  # fmt: skip
                 fermo = M.GiroWebhook(id="fermo", webhook_id=w.id, ente_id=ente.id, modalita=M.APPLICA, origine=M.MANUALE,
                                       stato=M.IN_CORSO, avviato_il=vecchio - timedelta(hours=2), created_at=vecchio)  # fmt: skip

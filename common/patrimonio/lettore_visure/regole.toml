@@ -20,7 +20,7 @@ data = ['data:?\s*(\d{1,2}/\d{1,2}/\d{4})', 'situazione\s+degli\s+atti\s+informa
 riconoscimento = ['catasto\s+(?:dei\s+)?fabbricati', 'catasto\s+(?:dei\s+)?terreni', 'visura', 'dati\s+(?:di\s+)?classamento']
 
 [comune]
-# «Comune di RAVENNA (H199)», «Comune di RAVENNA ( Codice: H199)», «Comune di RAVENNA(Codice H199)»
+# «Comune di ROMA (H501)», «Comune di ROMA ( Codice: H501)», «Comune di ROMA(Codice H501)»
 nome_codice = ['''comune\s+di\s+([A-ZÀ-Ý'’. -]+?)\s*\(\s*(?:codice:?\s*)?([A-Z]\d{3})\s*\)''', '''comune:?\s+([A-ZÀ-Ý'’. -]+?)\s*[-–(]\s*(?:codice:?\s*)?([A-Z]\d{3})\b''']
 
 [blocchi]

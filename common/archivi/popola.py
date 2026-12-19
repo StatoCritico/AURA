@@ -361,7 +361,7 @@ async def applica_operatori(db, dbn, ente_id: str, utente: str | None, parametri
 
 
 def oggetto_breve(testo: str) -> str:
-    """Oggetto breve per la cartella (es. "Manutenzione del verde Ravenna" -> "ManutenzioneVerdeRavenna"),
+    """Oggetto breve per la cartella (es. "Manutenzione del verde Ospedale" -> "ManutenzioneVerdeOspedale"),
     al massimo 40 caratteri, senza parole vuote."""
     vuote = {"DI", "DEL", "DELLA", "DELLE", "DEI", "DEGLI", "E", "PER", "IL", "LA", "LE", "LO", "GLI", "I", "A", "AL",
              "ALLA", "AI", "DA", "IN", "CON", "SU", "UN", "UNA", "NEL", "NELLA", "AFFIDAMENTO", "SERVIZIO", "FORNITURA"}

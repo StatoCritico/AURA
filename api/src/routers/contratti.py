@@ -1,7 +1,7 @@
 """Area contratti di AURA (progettazione/aura_contratti.md e aura_nocobase.md).
 
 I contratti, gli operatori, i tipi di contratto, le classificazioni, i ruoli e gli interventi sono
-le tabelle REALI di NocoBase (database su datitec); nel database di AURA restano i codici degli
+le tabelle REALI di NocoBase (database in produzione); nel database di AURA restano i codici degli
 appalti (CCNN), il CCNN assegnato a ogni contratto alla nascita (contratti_aura) e gli ordini di
 lavoro.
 

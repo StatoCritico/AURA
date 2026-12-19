@@ -35,6 +35,13 @@ x-comune: &comune
     LLM_API_KEY: ${LLM_API_KEY:-}
     LLM_EFFORT: ${LLM_EFFORT:-medium}
     # riservatezza (progettazione/aura_riservatezza.md): modello esterno facoltativo e controllo delle uscite
+    # AURA: valori propri dell'ente (vuoti = generici; vedi .env.example)
+    PATRIMONIO_CF_ENTE: ${PATRIMONIO_CF_ENTE:-}
+    PATRIMONIO_NOME_GESTIONALE: ${PATRIMONIO_NOME_GESTIONALE:-}
+    OPENGA_SEDI_PREDEFINITE: ${OPENGA_SEDI_PREDEFINITE:-}
+    POPOLA_ANNCSU_REGIONE: ${POPOLA_ANNCSU_REGIONE:-}
+    POPOLA_ANNCSU_PROVINCE: ${POPOLA_ANNCSU_PROVINCE:-}
+    CONTRATTI_CATEGORIE_ETICHETTE: ${CONTRATTI_CATEGORIE_ETICHETTE:-}
     LLM_ESTERNO_PROVIDER: ${LLM_ESTERNO_PROVIDER:-}
     LLM_ESTERNO_MODEL: ${LLM_ESTERNO_MODEL:-}
     LLM_ESTERNO_BASE_URL: ${LLM_ESTERNO_BASE_URL:-}

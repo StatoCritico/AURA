@@ -1,6 +1,6 @@
 # AURA – installazione di prova su datitec
 
-*29 novembre 2026. Codice: https://github.com/StatoCritico/AURA, ramo `v1` (AGPL-3.0, fork di atti-pa della Provincia di Lucca). Server: datitec (docker-app1-rn, 10.2.5.1).*
+*29 novembre 2026. Codice: https://github.com/StatoCritico/AURA, ramo `v1` (AGPL-3.0, fork di atti-pa della Provincia di Lucca). Server: datitec (<server>, <IP del server>).*
 
 Scopo: **vedere AURA funzionare sui dati veri di NocoBase** (patrimonio, contratti, codici degli appalti) con l'accesso degli utenti locali. Non è ancora l'uso vero: niente Active Directory né Keycloak, nessun indirizzo `ai-` (si apre dal PC con un tunnel SSH).
 
@@ -23,7 +23,7 @@ Tempo: circa 1 ora e mezza (la costruzione delle immagini da sola richiede 20-40
 
 ## Parte A — Chiave LiteLLM (browser, 5 minuti)
 
-1. Apri `https://ai-gateway.auslromagna.it/ui` ed entra con utente e password di amministrazione (OpenBao, `stack-pa/litellm`, campi `ui_username` e `ui_password`).
+1. Apri `https://ai-gateway.ente.example/ui` ed entra con utente e password di amministrazione (OpenBao, `stack-pa/litellm`, campi `ui_username` e `ui_password`).
 2. **Virtual Keys** → **+ Create New Key**: Key Name `aura-prova`; Models `risposte` **e** `embedding`; Rate limits **RPM 30**.
 3. **Create Key**. Copia la chiave (`sk-…`) nel gestore delle password come «LiteLLM – aura-prova».
 
@@ -33,7 +33,7 @@ Tempo: circa 1 ora e mezza (la costruzione delle immagini da sola richiede 20-40
 
 ## Parte B — Controlli su datitec (10 minuti)
 
-Collegati: `ssh biancop@docker-app1-rn.auslromagna.it`, poi un blocco alla volta.
+Collegati: `ssh <utente>@<server>`, poi un blocco alla volta.
 
 **B.1 Memoria e disco**
 ```bash
@@ -59,8 +59,8 @@ sudo docker compose version
 **B.4 LiteLLM da datitec** (la chiave non compare mentre la incolli)
 ```bash
 read -rs -p "Chiave LiteLLM aura-prova: " K; echo
-curl -s -o /dev/null -w 'ai-gateway: %{http_code}\n' -H "Authorization: Bearer $K" https://ai-gateway.auslromagna.it/v1/models
-curl -s -o /dev/null -w 'porta 4000: %{http_code}\n' -H "Authorization: Bearer $K" --max-time 5 http://10.2.5.2:4000/v1/models
+curl -s -o /dev/null -w 'ai-gateway: %{http_code}\n' -H "Authorization: Bearer $K" https://ai-gateway.ente.example/v1/models
+curl -s -o /dev/null -w 'porta 4000: %{http_code}\n' -H "Authorization: Bearer $K" --max-time 5 http://<IP del gateway IA>:4000/v1/models
 unset K
 ```
 **Esito giusto:** almeno uno dei due dà **`200`**. Annota quale: è il `LLM_BASE_URL` del passo D.2. Se entrambi danno `000` o `403`, fermati e mandami le due righe (va aperto l'accesso a LiteLLM da datitec).
@@ -71,9 +71,9 @@ for u in https://github.com https://pypi.org/simple/ https://registry-1.docker.i
 ```
 **Esito giusto:** tre codici diversi da `000` (per Docker Hub di solito `401`).
 
-**B.6 Relay di posta da datitec** (AURA manda gli avvisi con `smtp.auslromagna.it`, porta 465, SSL, **con autenticazione** della casella `aura@auslromagna.it`: senza, il relay risponde `554 5.7.1 Access denied`, provato il 30/11 da datitec e app-ai)
+**B.6 Relay di posta da datitec** (AURA manda gli avvisi con `smtp.ente.example`, porta 465, SSL, **con autenticazione** della casella `aura@ente.example`: senza, il relay risponde `554 5.7.1 Access denied`, provato il 30/11 da datitec e app-ai)
 ```bash
-echo QUIT | timeout 10 openssl s_client -connect smtp.auslromagna.it:465 -brief 2>&1 | grep -E "CONNECTION|Verification|220|error" | head -5
+echo QUIT | timeout 10 openssl s_client -connect smtp.ente.example:465 -brief 2>&1 | grep -E "CONNECTION|Verification|220|error" | head -5
 ```
 **Esito giusto:** `CONNECTION ESTABLISHED`, `Verification: OK` e una riga `220 ...` del server di posta. Se la connessione non si apre, il relay non è ancora raggiungibile da datitec (punto 3 della mail all'IT); se `Verification` non è OK, mandami le righe (il certificato del relay deve essere riconosciuto dai contenitori di AURA). Esito del 30/11: connessione e certificato OK, invio con autenticazione riuscito.
 
@@ -111,7 +111,7 @@ echo "Password iniziale di admin: $PI"; echo "Password MySQL di aura: $PM"; unse
 read -rs -p "Chiave LiteLLM aura-prova: " K; echo
 sudo sed -i "s|^LLM_API_KEY=.*|LLM_API_KEY=$K|; s|^EMBEDDING_API_KEY=.*|EMBEDDING_API_KEY=$K|" .env; unset K
 # solo se al passo B.4 ha risposto la porta 4000:
-# sudo sed -i "s|https://ai-gateway.auslromagna.it/v1|http://10.2.5.2:4000/v1|g" .env
+# sudo sed -i "s|https://ai-gateway.ente.example/v1|http://<IP del gateway IA>:4000/v1|g" .env
 sudo grep -c -E '^(JWT_SECRET|CHIAVE_CIFRATURA|RABBITMQ_PASSWORD|RABBITMQ_COOKIE|PASSWORD_INIZIALE|LLM_API_KEY|EMBEDDING_API_KEY)=.+' .env
 sudo grep -E '^(COMPOSE_FILE|COMPOSE_PROJECT_NAME|NOCOBASE_ENTE|LLM_BASE_URL|LLM_MODEL|EMBEDDING_MODEL|COOKIE_SECURE)=' .env
 ```
@@ -205,7 +205,7 @@ sudo docker compose exec api python enti.py elenco
 
 1. Sul PC, in PowerShell (la finestra resta aperta finché usi AURA):
    ```powershell
-   ssh -N -L 18410:127.0.0.1:18410 biancop@docker-app1-rn.auslromagna.it
+   ssh -N -L 18410:127.0.0.1:18410 <utente>@<server>
    ```
 2. Nel browser: **`http://ausl.localhost:18410`** (non `localhost` da solo: AURA non saprebbe di quale ente si tratta). Entra con `admin` e la password iniziale del passo D.1; AURA chiede subito di cambiarla (nuova password nel gestore come «AURA prova – admin»).
 3. Prove, guardando senza modificare:
@@ -213,7 +213,7 @@ sudo docker compose exec api python enti.py elenco
    - **H.2 Contratti:** compaiono i contratti (affidamenti, servizi professionali; accordi quadro e applicativi se la v9 e l'inserimento degli AQ sono stati fatti); aprendone uno, il codice degli appalti (es. `D36C`) è quello della tabella di NocoBase.
    - **H.3 Atti → Fasi:** **39** fasi, con `10_AccessoAtti` e `46_Subaffidamenti`.
    - **H.4 Assistente:** una domanda qualsiasi («Che cos'è il RUP?»): risponde Mistral (dopo 10-30 secondi).
-   - **H.5 Posta in uscita** (solo se B.6 è riuscita): Amministrazione → Posta in uscita: server `smtp.auslromagna.it`, porta `465`, sicurezza **SSL/TLS**, utente **`aura@auslromagna.it`** e la sua password (scritta solo lì: AURA la salva cifrata e non la mostra più; dopo il cambio della password provvisoria con Morigi, va riscritta anche qui), mittente `AURA – Ufficio tecnico <aura@auslromagna.it>`; Salva, poi «Invia un'email di prova» (vuoto = al tuo indirizzo). Senza questa configurazione AURA non manda email e non prepara avvisi.
+   - **H.5 Posta in uscita** (solo se B.6 è riuscita): Amministrazione → Posta in uscita: server `smtp.ente.example`, porta `465`, sicurezza **SSL/TLS**, utente **`aura@ente.example`** e la sua password (scritta solo lì: AURA la salva cifrata e non la mostra più; dopo il cambio della password provvisoria con Morigi, va riscritta anche qui), mittente `AURA – Ufficio tecnico <aura@ente.example>`; Salva, poi «Invia un'email di prova» (vuoto = al tuo indirizzo). Senza questa configurazione AURA non manda email e non prepara avvisi.
 
 **Esito giusto:** le prove come descritto. Mandami cosa vedi (anche schermate) e gli eventuali messaggi di errore.
 
@@ -233,8 +233,8 @@ sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PAS
 **I.2 Registrazione in NocoBase** (dal PC, rete aziendale o VPN; lo script è nella cartella `AURA\deploy\datitec` del PC):
 ```powershell
 cd "C:\Users\ingpa\Documents\claude\pj\AURA\deploy\datitec"
-python registra_aura_v10.py --url https://ai-patrimonio.auslromagna.it --utente admin@nocobase.com --prova
-python registra_aura_v10.py --url https://ai-patrimonio.auslromagna.it --utente admin@nocobase.com
+python registra_aura_v10.py --url https://ai-patrimonio.ente.example --utente admin@nocobase.com --prova
+python registra_aura_v10.py --url https://ai-patrimonio.ente.example --utente admin@nocobase.com
 ```
 **Esito giusto:** nella prova le righe `[PROVA]` per il campo `da_reddito`, i due campi dei codici e le cinque voci D163-D36C; poi le stesse con `[OK]`. Infine in AURA: Patrimonio → Sedi → una sede → spunta «Immobile da reddito» (in NocoBase) → compare in **Immobili da reddito**.
 
@@ -291,12 +291,12 @@ sudo docker compose ps --format '{{.Name}} {{.Status}}'
 - Patrimonio → Mappa: ortofoto della Romagna; sotto i comandi la riga di diagnosi (quante sedi hanno le coordinate). Mandami il testo della riga.
 - Atti → Fasi raggruppate; I miei atti con il filtro RUP.
 - Archivi → Popola da banche dati → Comuni: scegli Emilia-Romagna, Anteprima (scarica l'elenco ISTAT: mandami l'esito).
-- Amministrazione → Posta in uscita: server, utente `aura@auslromagna.it`, password, Salva, email di prova.
+- Amministrazione → Posta in uscita: server, utente `aura@ente.example`, password, Salva, email di prova.
 
 
-## Parte L — AURA su https://aura.auslromagna.it (10 minuti)
+## Parte L — AURA su https://aura.ente.example (10 minuti)
 
-L'alias DNS `aura.auslromagna.it` → datitec l'ha creato l'IT (30/11). Finché manca il sito in Apache, il nome mostra la pagina predefinita di Apache.
+L'alias DNS `aura.ente.example` → datitec l'ha creato l'IT (30/11). Finché manca il sito in Apache, il nome mostra la pagina predefinita di Apache.
 
 **L.1 Sito in Apache** (stesso certificato star dei siti `ai-`):
 ```bash
@@ -309,10 +309,10 @@ sudo apache2ctl configtest && sudo systemctl reload apache2
 
 **L.2 Nome dell'ente** (AURA riconosce l'ente dal nome nella barra degli indirizzi; si tiene anche quello del tunnel):
 ```bash
-sudo docker compose exec api python enti.py domini ausl ausl.localhost aura.auslromagna.it
+sudo docker compose exec api python enti.py domini ausl ausl.localhost aura.ente.example
 sudo docker compose exec api python enti.py elenco
 ```
-**Esito giusto:** l'ente `ausl` con i domini `ausl.localhost, aura.auslromagna.it`.
+**Esito giusto:** l'ente `ausl` con i domini `ausl.localhost, aura.ente.example`.
 
 **L.3 Cookie solo su HTTPS:**
 ```bash
@@ -320,7 +320,7 @@ sudo sed -i 's/^COOKIE_SECURE=.*/COOKIE_SECURE=true/' .env && grep -n '^COOKIE_S
 sudo docker compose up -d api
 ```
 
-**L.4 Prova:** dal PC apri **https://aura.auslromagna.it** (anche `http://` porta lì): lucchetto chiuso, pagina di accesso di AURA, accesso con il tuo utente.
+**L.4 Prova:** dal PC apri **https://aura.ente.example** (anche `http://` porta lì): lucchetto chiuso, pagina di accesso di AURA, accesso con il tuo utente.
 
 
 ## Parte M — Aggiornamento del 1/12 (gruppi, mappa, posizioni ANNCSU)
@@ -482,7 +482,7 @@ modello `risposte` del gateway LiteLLM domande preparate, con strumenti finti, e
 script si prende da GitHub e si copia nel contenitore api già avviato (sparisce al primo riavvio del contenitore).
 La chiave LiteLLM non viene mai mostrata. Criteri e casi: `progettazione/aura_prova_strumenti.md`.
 
-Tutti i passi in SSH su datitec (`ssh biancop@docker-app1-rn.auslromagna.it`), un comando per passo.
+Tutti i passi in SSH su datitec (`ssh <utente>@<server>`), un comando per passo.
 
 **P.1 Cartella del progetto**
 ```bash
@@ -558,7 +558,7 @@ sudo chmod 644 /tmp/prova_chiamata_funzioni.json
 
 **P.12 Scarica il file sul PC** (in PowerShell sul PC, non in SSH)
 ```powershell
-scp biancop@docker-app1-rn.auslromagna.it:/tmp/prova_chiamata_funzioni.json .
+scp <utente>@<server>:/tmp/prova_chiamata_funzioni.json .
 ```
 **Esito giusto:** il file `prova_chiamata_funzioni.json` nella cartella corrente di PowerShell. Mandamelo insieme al testo copiato al passo P.9.
 

@@ -17,7 +17,7 @@
 # codice D.Lgs. 36/2023.
 
 codice: AURA_APPROVAZIONE_PROGETTO
-versione: 1
+versione: 2
 titolo: Approvazione del progetto e del quadro economico (AUSL)
 descrizione: >-
   Approvazione del progetto di fattibilità tecnico-economica o esecutivo di un intervento di
@@ -69,6 +69,11 @@ campi:
   delibera_assetto: {etichetta: Deliberazione del Direttore Generale sull'assetto organizzativo (numero e data), tipo: testo, fonte: ente}
   delibera_incarico: {etichetta: Deliberazione di conferimento dell'incarico di direzione della U.O. (numero e data), tipo: testo, fonte: profilo}
   delibera_atti: {etichetta: Deliberazione sulle tipologie di atti e sulle competenze dei dirigenti (numero e data), tipo: testo, fonte: ente}
+  norma_collegio_sindacale:
+    etichetta: Norma regionale sulla trasmissione degli atti al Collegio Sindacale
+    tipo: testo
+    fonte: ente
+    aiuto: "Es. dell'art. 18, comma 4, della L.R. Emilia-Romagna 1° giugno 2018, n. 9. Se la regione non la prevede, togliere il capoverso."
   descrizione_intervento: {etichetta: Descrizione dell'intervento, tipo: testo}
   presidio: {etichetta: Presidio o struttura, tipo: testo}
   cup: {etichetta: CUP, tipo: cup}
@@ -215,7 +220,9 @@ fasi:
             norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art28"]
             testo: di disporre la pubblicazione del presente atto all'Albo on line aziendale e nella sezione Amministrazione trasparente, ai sensi dell'art. 28 del D.Lgs. 36/2023 e del D.Lgs. 33/2013;
           - id: d_collegio
-            testo: di trasmettere il presente atto al Collegio Sindacale ai sensi dell'art. 18, comma 4, della L.R. Emilia-Romagna 1° giugno 2018, n. 9.
+            facoltativo: true
+            incluso: true
+            testo: di trasmettere il presente atto al Collegio Sindacale ai sensi {{norma_collegio_sindacale}}.
 
   - numero: 4
     titolo: Sottoscrizione

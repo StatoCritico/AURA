@@ -156,7 +156,9 @@ class LavoriArchivi:
         if not ente_id:
             return "ERRORE", {"messaggio": "Ente non indicato"}
         anno = int(richiesta.get("anno") or import_mef.ANNO_PREDEFINITO)
-        cf = richiesta.get("codice_fiscale") or import_mef.CF_AUSL_ROMAGNA
+        cf = richiesta.get("codice_fiscale")
+        if not cf:
+            return "ERRORE", {"messaggio": "Codice fiscale dell'ente non indicato"}
         http = self.http or httpx.AsyncClient(timeout=300, follow_redirects=True)
         try:
             nome, dati = await import_mef.scarica(http, anno, richiesta.get("file"))
@@ -255,7 +257,9 @@ class LavoriArchivi:
 
     async def _popola_anac(self, http, lavoro_id: str, ente_id: str, richiesta: dict) -> tuple[str, dict]:
         anno = int(richiesta.get("anno") or datetime.now().year - 1)
-        cf = richiesta.get("codice_fiscale") or anac.CF_AUSL_ROMAGNA
+        cf = richiesta.get("codice_fiscale")
+        if not cf:
+            return "ERRORE", {"messaggio": "Codice fiscale dell'ente non indicato"}
         mesi = [int(m) for m in richiesta.get("mesi") or []] or None
         contratti, letti = await anac.scarica_anno(http, anno, cf, mesi, lambda t: self._avanzamento(lavoro_id, t),
                                                    cartella=os.environ.get("ARCHIVI_TMP") or None)  # fmt: skip

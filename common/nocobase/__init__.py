@@ -1,4 +1,4 @@
-"""Tabelle del database NocoBase in produzione su datitec (fonte autorevole di patrimonio e
+"""Tabelle del database NocoBase in produzione in produzione (fonte autorevole di patrimonio e
 contratti, progettazione/aura_nocobase.md).
 
 - `db.py`: seconda sorgente dati (NOCOBASE_DATABASE_URL) e colonne presenti nello schema reale

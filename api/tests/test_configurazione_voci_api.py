@@ -120,7 +120,7 @@ class ConfigurazioneVociApi(unittest.TestCase):
         self.assertFalse(v["patrimonio.visure"]["configurata"])
         self.assertEqual(v["patrimonio.visure"]["mancanti"],
                          [{"cosa": "Servizio delle visure catastali (visura-api)",
-                           "dove": "file .env su datitec: VISURA_API_URL"}])  # fmt: skip
+                           "dove": "file .env del server: VISURA_API_URL"}])  # fmt: skip
         self.assertTrue(v["atti.miei_atti"]["configurata"])  # le bozze si scrivono anche senza CONTRATTI
         self.assertTrue(v["atti.miei_atti"]["limitata"])  # cartella CONTRATTI assente: solo segnalata
         self.assertIn("CONTRATTI", json.dumps(v["atti.miei_atti"]["limitazioni"]))

@@ -677,7 +677,8 @@ class _PosizioniAnncsuPanelState extends State<PosizioniAnncsuPanel> with _Stato
     final p = _predefiniti;
     setState(() {
       if (_url.text.isEmpty) _url.text = p['url_anncsu'] as String? ?? '';
-      _regione ??= p['regione_anncsu'] as String?;
+      final regione = p['regione_anncsu'] as String?;
+      _regione ??= regione == null || regione.isEmpty ? null : regione;
     });
     var disponibili = <String>[];
     try {
@@ -691,7 +692,7 @@ class _PosizioniAnncsuPanelState extends State<PosizioniAnncsuPanel> with _Stato
       // senza riferimenti restano le province predefinite
     }
     if (!mounted) return;
-    final predefinite = [for (final x in (p['province_anncsu'] as List? ?? const ['FC', 'RA', 'RN'])) '$x'];
+    final predefinite = [for (final x in (p['province_anncsu'] as List? ?? const [])) '$x'];
     setState(() {
       _provinceDisponibili = disponibili.isEmpty ? predefinite : disponibili;
       _province

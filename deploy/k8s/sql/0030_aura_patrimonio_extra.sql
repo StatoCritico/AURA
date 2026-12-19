@@ -1,6 +1,6 @@
 -- AURA Patrimonio, tabelle che NocoBase non ha (progettazione/aura_nocobase.md).
--- Ambiti, comuni, sedi, padiglioni e catasto sono le tabelle REALI del database NocoBase su
--- datitec (NOCOBASE_DATABASE_URL), lette e scritte direttamente da AURA: qui restano solo
+-- Ambiti, comuni, sedi, padiglioni e catasto sono le tabelle REALI del database NocoBase
+-- (NOCOBASE_DATABASE_URL), lette e scritte direttamente da AURA: qui restano solo
 --   visure          visure richieste a visura-api o archiviate nella cartella del catasto
 --                   (Archivi → Percorsi, chiave "catasto"); sede_id = sedi.id di NocoBase;
 --   catasto_visure  dati dell'ultima visura di un'unità della tabella catasto di NocoBase che la
@@ -10,7 +10,7 @@
 -- Sostituisce 0030_patrimonio, 0031_catasto_visure e 0032_patrimonio_codice_mef (tabelle
 -- parallele a quelle di NocoBase, tolte). Tabelle nuove: si può rilanciare.
 
--- Sicurezza: questo file va eseguito sul database di AURA, MAI sul database `nocobase` di datitec
+-- Sicurezza: questo file va eseguito sul database di AURA, MAI sul database `nocobase` di produzione
 -- (AURA non crea né altera le tabelle di NocoBase): si ferma se trova le tabelle di NocoBase.
 DROP PROCEDURE IF EXISTS aura_non_su_nocobase;
 DELIMITER $$

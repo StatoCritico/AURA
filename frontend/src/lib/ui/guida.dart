@@ -24,7 +24,7 @@ String suggerimentoDi(String etichetta) {
 const suggerimenti = <String, String>{
   // Patrimonio
   'Mappa': 'Mappa delle sedi con ortofoto, confini, particelle ed edifici',
-  'Ambiti': 'I sei ambiti territoriali e i loro dati',
+  'Ambiti': 'Gli ambiti territoriali dell\'ente e i loro dati',
   'Comuni': 'Comuni con il loro ambito e il codice ISTAT',
   'Sedi': 'Edifici, terreni e raggruppamenti: elenco e scheda di ogni sede',
   'Padiglioni': 'Padiglioni e blocchi delle sedi divise in più edifici',

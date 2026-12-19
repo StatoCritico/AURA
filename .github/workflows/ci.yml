@@ -1,7 +1,7 @@
 # Controlli automatici di GitHub Actions a ogni push e pull request: test Python, schema
 # del database, pacchetto standard, app Flutter e costruzione delle immagini Docker (senza
-# pubblicarle: il registry interno non è raggiungibile da GitHub, le immagini si pubblicano
-# con deploy/immagini.sh). Il pacchetto standard (atti-pa-modelli-<versione>.zip) resta
+# pubblicarle: le pubblica su ghcr.io il workflow immagini.yml ai tag v*, oppure
+# deploy/immagini.sh in un registry interno). Il pacchetto standard (atti-pa-modelli-<versione>.zip) resta
 # scaricabile tra gli artefatti dell'esecuzione.
 name: CI
 

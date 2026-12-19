@@ -1,5 +1,5 @@
 """Prova delle fonti esterne degli strumenti MCP di AURA (EUR-Lex, OpenGA) e, con una chiave, del server MCP
-stesso (progettazione/aura_mcp.md, «Prove su datitec»). Sola lettura: nessuna scrittura nel database.
+stesso (progettazione/aura_mcp.md, sezione delle prove in produzione). Sola lettura: nessuna scrittura nel database.
 
 Va lanciata DENTRO il contenitore dell'API, per provare la stessa rete e la stessa protezione SSRF degli
 strumenti:
@@ -54,7 +54,7 @@ async def principale(url: str | None, chiave: str | None) -> int:
             return ", ".join(a["celex"] for a in r["atti"]) or "nessun risultato"
 
         async def ga():
-            r = await openga.cerca(c, "appalto", 2025, "tar-emilia-romagna-bologna", 3)
+            r = await openga.cerca(c, "appalto", 2025, "cds", 3)
             return f"{len(r['provvedimenti'])} provvedimenti; non raggiunte: {r['non_raggiunte'] or 'nessuna'}"
 
         risultati = [

@@ -1,9 +1,9 @@
 # AURA – Azienda USL Risorse e Automazione
 
-## AURA – fork di attiPA per AUSL Romagna
+## AURA – fork di atti-pa per gli uffici tecnici delle aziende sanitarie
 
 **AURA** è l'interfaccia web, con integrazione di modelli di intelligenza artificiale, per
-l'automazione del lavoro dell'**Ufficio tecnico dell'AUSL della Romagna**. È una **versione
+l'automazione del lavoro degli **uffici tecnici delle aziende sanitarie e degli enti pubblici** (nata nell'ufficio tecnico di un'azienda USL, che ne è il primo ente utilizzatore). È una **versione
 modificata** di [atti-pa](https://github.com/francesco74/atti-pa) – Francesco Bertozzi: non è
 la versione originale dell'autore. Ne conserva l'architettura (API Flask, worker, converter
 LibreOffice, Flutter Web, MySQL 8, RabbitMQ) e tutte le funzioni descritte più sotto, e aggiunge:
@@ -20,7 +20,7 @@ LibreOffice, Flutter Web, MySQL 8, RabbitMQ) e tutte le funzioni descritte più 
   `frontend/src/lib/util/formati.dart`; il converter gestisce Calc e Impress,
   `converter/src/ufficio.py`);
 - gli aggiornamenti Normattiva in **Archivi → Aggiornamenti**;
-- l'installazione sul server **dati-tec** con il **MySQL già presente**
+- l'installazione su un server con il **MySQL già presente**
   (`deploy/docker/compose.datitec.yml`, nessun container MySQL).
 
 Coordinamento dello sviluppo: [COORDINAMENTO_AGENTI.md](COORDINAMENTO_AGENTI.md); decisioni
@@ -581,10 +581,24 @@ Se qualcosa va storto si ripristina il backup
 
 ## Installazione su un server Docker
 
-Per un server con solo Docker c'è `deploy/docker/`: compose di produzione con le immagini di
-Docker Hub (`francesco74/atti-pa-*`), Caddy al posto dell'Ingress con i certificati Let's
-Encrypt per i domini degli enti, aggiornamento notturno delle norme e backup. Guida:
-`manuale/installazione_docker.md`.
+Per un server con solo Docker c'è `deploy/docker/`: compose di produzione con Caddy al posto
+dell'Ingress (certificati Let's Encrypt per i domini degli enti), aggiornamento notturno delle
+norme, backup, la cartella CONTRATTI montata in api e worker (`AURA_CONTRATTI_HOST`) e i servizi
+facoltativi a profili (`visure`, `mcp`, `strumenti`). Immagini
+`${AURA_REGISTRY:-ghcr.io/statocritico}/aura-<componente>:${AURA_VERSIONE:-latest}`, pubblicate su
+GitHub Container Registry dal workflow `.github/workflows/immagini.yml` ai tag `v*`; finché non c'è
+una release si costruiscono dal clone:
+
+```bash
+cd deploy/docker
+cp .env.example .env && chmod 600 .env      # compilare; AURA_VERSIONE=locale
+mkdir -p archivio/CONTRATTI && sudo chown -R 10001:10001 archivio
+docker compose build && docker compose up -d
+```
+
+Guida: `manuale/installazione_docker.md`. L'installazione su datitec usa invece il
+`docker-compose.yml` della radice con `deploy/docker/compose.datitec.yml` (immagini costruite sul
+server, MySQL di NocoBase già presente).
 
 ## Fonte dei dati normativi
 

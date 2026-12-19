@@ -1,4 +1,4 @@
-# AURA – installazione sul server datitec (docker-app1-rn, 10.2.5.1) dell'AUSL della Romagna,
+# AURA – sovrapposizione per un'installazione con il MySQL GIÀ PRESENTE (server «datitec» del primo ente),
 # con il MySQL GIÀ PRESENTE: quello di NocoBase (contenitore nocobase-mysql-1, MySQL 8.4,
 # porta 3307), che ospita il database `nocobase` e, accanto, il database `aura`
 # (deploy/datitec/crea_database_aura.sql). Nessun container MySQL.
@@ -8,6 +8,10 @@
 #   COMPOSE_FILE=docker-compose.yml:deploy/docker/compose.datitec.yml
 #   COMPOSE_PROJECT_NAME=aura
 #   docker compose build && docker compose up -d
+#
+# Va sopra il docker-compose.yml della RADICE (immagini costruite sul server dal clone), non sopra
+# deploy/docker/docker-compose.yml, che è il compose di produzione generico (Caddy sulle porte 80 e
+# 443, MySQL proprio, immagini ghcr.io/statocritico/aura-*).
 #
 # Cosa cambia rispetto a docker-compose.yml (ambiente locale di sviluppo):
 # - il servizio mysql non si avvia (profilo "mai") e nessuno lo aspetta;

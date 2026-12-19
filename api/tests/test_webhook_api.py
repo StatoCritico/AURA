@@ -88,7 +88,7 @@ class WebhookApi(unittest.TestCase):
         )  # fmt: skip
         cls.app = create_app(settings)
         cls.finto = Bitrix24Finto(
-            utenti=[{"ID": "11", "EMAIL": "paolo.bianco@auslromagna.it", "ACTIVE": True, "NAME": "Paolo", "LAST_NAME": "Bianco"}],
+            utenti=[{"ID": "11", "EMAIL": "paolo.bianco@ausl.example.it", "ACTIVE": True, "NAME": "Paolo", "LAST_NAME": "Bianco"}],
             elementi={101: {"id": 101, "title": "25L07", "ufCrm13Rup": 99, "assignedById": 99},
                       102: {"id": 102, "title": "24S05", "ufCrm13Rup": 11, "assignedById": 11},
                       105: {"id": 105, "title": "26L19", "ufCrm13Rup": 3, "assignedById": 3}})  # fmt: skip
@@ -207,7 +207,7 @@ class WebhookApi(unittest.TestCase):
         # cambio del RUP di un contratto da AURA: invio immediato del solo contratto, senza
         # conferma (giro automatico) ma con l'e-mail già nota, quindi senza inviarla
         self.assertEqual(c.put("/api/v1/contratti/contratti/5", base_url=ENTE,
-                               json={"rup_email": "paolo.bianco@auslromagna.it"}).status_code, 200)
+                               json={"rup_email": "paolo.bianco@ausl.example.it"}).status_code, 200)
         automatici = self._db(lambda db: db.scalars(select(GiroWebhook).where(GiroWebhook.origine == "contratto")))
         automatici = list(automatici)
         self.assertEqual(len(automatici), 1)

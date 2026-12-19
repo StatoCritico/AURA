@@ -222,7 +222,7 @@ class RupApi(_Base):
         self.assertEqual(bianchi["testi"]["servizio"], "in servizio presso l’U.O. Progettazione individuata quale")
         bianco = righe["Bianco"]
         self.assertEqual((bianco["azione"], bianco["rup_id"], bianco["corrispondenza"]), ("aggiorna", 1, "nome"))
-        self.assertEqual(bianco["email"]["proposta"], "paolo.bianco@auslromagna.it")  # quella dei contratti
+        self.assertEqual(bianco["email"]["proposta"], "paolo.bianco@ausl.example.it")  # quella dei contratti
         campi = {d["campo"]: d for d in bianco["differenze"]}
         self.assertEqual(campi["titolo"]["attuale"], "Ing.")
         self.assertEqual(campi["titolo"]["nuovo"], "Arch.")
@@ -248,7 +248,7 @@ class RupApi(_Base):
             self.assertNotIn(dato, "\n".join(registro.output))
         self.assertEqual(self._sql("SELECT COUNT(*) FROM rup")[0][0], prima + 3)
         self.assertEqual(self._sql("SELECT titolo, email, attivo FROM rup WHERE id = 1")[0],
-                         ("Arch.", "paolo.bianco@auslromagna.it", 1))  # fmt: skip
+                         ("Arch.", "paolo.bianco@ausl.example.it", 1))  # fmt: skip
         nuovo = self._sql("SELECT nome, email, titolo, nome_firma, attivo FROM rup WHERE email = 'mario.rossi@esempio.it'")[0]
         self.assertEqual(nuovo, ("Mario Rossi", "mario.rossi@esempio.it", "Ing.", "Ing. Mario Rossi", 1))
         # cifrati a riposo: né il codice fiscale né la data in chiaro nel database
@@ -291,7 +291,7 @@ class RupApi(_Base):
         self.assertEqual(self._sql("SELECT COUNT(*) FROM rup")[0][0], prima)  # nulla scritto
         # e-mail di un altro RUP
         doppia = {"indice": 1, "rup_id": None, "dati": {"nome": "Paolo", "cognome": "Bianchi",
-                                                        "email": "luca.soprani@auslromagna.it"}}  # fmt: skip
+                                                        "email": "luca.verdi@ausl.example.it"}}  # fmt: skip
         self.assertIn("già di un altro RUP", self._conferma(c, [doppia], 422)["detail"])
         # file che non è un elenco: PDF, archivio danneggiato
         for contenuto, nome in ((b"%PDF-1.7 prova", "rup.pdf"), (b"PK\x03\x04 danneggiato", "rup.docx")):
@@ -347,7 +347,7 @@ class RupApi(_Base):
                                 "unita_operativa", "nome", "cognome", "titolo"})  # fmt: skip
         self._conferma(c, [riga])
         rup = self._get(c, "/contratti/1/dati-atto")["rup"]
-        self.assertEqual(rup["email"], "paolo.bianco@auslromagna.it")
+        self.assertEqual(rup["email"], "paolo.bianco@ausl.example.it")
         self.assertEqual(rup["dichiarazione"],
                          f"Il sottoscritto Arch. Paolo Bianco, nato a Cesena il 10/02/1972 codice fiscale {CF_BIANCO},")
         self.assertEqual(rup["servizio"], "in servizio presso l’U.O. Attività tecniche Forlì-Cesena individuato quale")
@@ -376,7 +376,7 @@ class RupApi(_Base):
         file sovrascrivono; le righe senza corrispondenza non si aggiungono; una sola conferma."""
         c = self._client()
         csv = ("Cognome;Nome;Titolo;U.O.;Sesso\n"
-               "SOPRANI;luca;Geom.;U.O. Manutenzioni città;M\n"
+               "VERDI;luca;Geom.;U.O. Manutenzioni città;M\n"
                "Neri;Anna;Arch.;U.O. Altro;F\n").encode("cp1252")  # fmt: skip
         prima = self._sql("SELECT COUNT(*) FROM rup")[0][0]
         a = self._anteprima_file(c, csv, "aggiorna.csv", modalita="aggiornamento")
@@ -385,33 +385,33 @@ class RupApi(_Base):
         self.assertEqual({x["intestazione"]: x["campo"] for x in a["lettura"]["colonne"]}["U.O."], "unita_operativa")
         righe = {r["cognome"]: r for r in a["righe"]}
         self.assertEqual(righe["Neri"]["azione"], "non_presente")
-        soprani = righe["Soprani"]
-        self.assertEqual((soprani["azione"], soprani["rup_id"]), ("aggiorna", 2))
-        campi = {d["campo"] for d in soprani["differenze"]}
+        verdi = righe["Verdi"]
+        self.assertEqual((verdi["azione"], verdi["rup_id"]), ("aggiorna", 2))
+        campi = {d["campo"] for d in verdi["differenze"]}
         self.assertNotIn("nome_rup", campi)
         self.assertTrue({"titolo", "unita_operativa", "forma"} <= campi)
-        self.assertTrue(all(d["proposta"] for d in soprani["differenze"]))
+        self.assertTrue(all(d["proposta"] for d in verdi["differenze"]))
         self.assertIn("vuoto", a["nota"])
         # una riga nuova in Aggiornamento si rifiuta
         nuova = {"indice": 9, "rup_id": None, "dati": {"nome": "Anna", "cognome": "Neri", "email": "a.neri@esempio.it"}}
         self.assertIn("non si aggiungono", self._conferma(c, [nuova], 422, "aggiornamento")["detail"])
         # anche se il client chiede di cambiare il nome, non cambia
-        riga = self._riga(soprani)
+        riga = self._riga(verdi)
         riga["campi"] = [*riga["campi"], "nome_rup"]
         esito = self._conferma(c, [riga], modalita="aggiornamento")
         self.assertEqual((esito["nuovi"], esito["aggiornati"]), (0, 1))
         self.assertEqual(self._sql("SELECT COUNT(*) FROM rup")[0][0], prima)
-        self.assertEqual(self._sql("SELECT nome, titolo FROM rup WHERE id = 2")[0], ("Luca Soprani", "Geom."))
+        self.assertEqual(self._sql("SELECT nome, titolo FROM rup WHERE id = 2")[0], ("Luca Verdi", "Geom."))
         self.assertEqual(self._sql("SELECT unita_operativa, forma, nome, cognome FROM rup_anagrafica WHERE rup_id = 2")[0],
-                         ("U.O. Manutenzioni città", "maschile", "Luca", "Soprani"))  # fmt: skip
+                         ("U.O. Manutenzioni città", "maschile", "Luca", "Verdi"))  # fmt: skip
         # un campo vuoto non cancella: riga con la sola U.O. vuota
-        a = self._anteprima_file(c, b"Nome;Cognome;U.O.;Titolo\nLuca;Soprani;;Geom.\n", "x.csv", modalita="aggiornamento")
+        a = self._anteprima_file(c, b"Nome;Cognome;U.O.;Titolo\nLuca;Verdi;;Geom.\n", "x.csv", modalita="aggiornamento")
         self.assertEqual(a["righe"][0]["azione"], "invariato")
 
     def test_9_email_a_cascata_sui_contratti(self):
         """Il cambio di e-mail di un RUP sposta sulla nuova e-mail anche i suoi contratti."""
         c = self._client()
-        contratti = self._sql("SELECT COUNT(*) FROM contratti WHERE lower(rup_email) = 'paolo.bianco@auslromagna.it'")[0][0]
+        contratti = self._sql("SELECT COUNT(*) FROM contratti WHERE lower(rup_email) = 'paolo.bianco@ausl.example.it'")[0][0]
         self.assertGreater(contratti, 0)
         csv = b"Nome,Cognome,E-mail\nPaolo,Bianco,p.bianco@esempio.it\n"
         a = self._anteprima_file(c, csv, "x.csv")  # Importazione: proposta da accettare
@@ -419,14 +419,14 @@ class RupApi(_Base):
         email = next(d for d in bianco["differenze"] if d["campo"] == "email")
         self.assertFalse(email["proposta"])
         self.assertEqual((email["attuale"], email["nuovo"], email["contratti"]),
-                         ("paolo.bianco@auslromagna.it", "p.bianco@esempio.it", contratti))  # fmt: skip
+                         ("paolo.bianco@ausl.example.it", "p.bianco@esempio.it", contratti))  # fmt: skip
         riga = self._riga(bianco, email="p.bianco@esempio.it")
         riga["campi"] = ["email"]
         esito = self._conferma(c, [riga])
         self.assertEqual((esito["email_cambiate"], esito["contratti_aggiornati"]), (1, contratti))
         self.assertEqual(self._sql("SELECT email FROM rup WHERE id = 1")[0][0], "p.bianco@esempio.it")
         self.assertEqual(self._sql("SELECT COUNT(*) FROM contratti WHERE rup_email = 'p.bianco@esempio.it'")[0][0], contratti)
-        self.assertEqual(self._sql("SELECT COUNT(*) FROM contratti WHERE lower(rup_email) = 'paolo.bianco@auslromagna.it'")[0][0], 0)
+        self.assertEqual(self._sql("SELECT COUNT(*) FROM contratti WHERE lower(rup_email) = 'paolo.bianco@ausl.example.it'")[0][0], 0)
         dettagli = [d for (d,) in self._sql("SELECT dettaglio FROM audit_log WHERE entita = 'contratti.rup' AND azione = 'IMPORTA'")]
         self.assertTrue(any(f'"contratti_aggiornati": {contratti}' in d for d in dettagli), dettagli)
         # i dati per gli atti seguono la nuova e-mail
@@ -437,18 +437,18 @@ class RupApi(_Base):
         """Correzioni al volo nell'anteprima: data scritta a mano, codice fiscale, coerenza; nulla si scrive."""
         c = self._client()
         prima = self._sql("SELECT COUNT(*) FROM rup")[0][0]
-        dati = {"nome": "Roberta", "cognome": "Vandi", "forma": "femminile", "luogo_nascita": "Rimini",
-                "codice_fiscale": "vndrrt79e64h294y", "unita_operativa": "U.O. Prova", "email": "r.vandi@esempio.it"}  # fmt: skip
+        dati = {"nome": "Roberta", "cognome": "Gialli", "forma": "femminile", "luogo_nascita": "Rimini",
+                "codice_fiscale": "gllrrt79e64h294y", "unita_operativa": "U.O. Prova", "email": "r.gialli@esempio.it"}  # fmt: skip
         r = self._invia(c, "post", "/rup/import/ricontrolla", {"righe": [
             {"indice": 1, "rup_id": None, "dati": dati, "data_scritta": "24/05/1979"},
-            {"indice": 2, "rup_id": None, "dati": {**dati, "codice_fiscale": "VNDRRT79E64H29"}, "data_scritta": "31/02/1979"},
+            {"indice": 2, "rup_id": None, "dati": {**dati, "codice_fiscale": "GLLRRT79E64H29"}, "data_scritta": "31/02/1979"},
             {"indice": 3, "rup_id": None, "dati": dati, "data_scritta": "25 maggio 1979"},
         ]}, 200)["righe"]  # fmt: skip
         self.assertEqual(r[0]["bloccanti"], [])
         self.assertEqual(r[0]["errori"], 0)
         self.assertEqual(r[0]["dati"]["data_nascita"], "1979-05-24")
-        self.assertEqual(r[0]["dati"]["codice_fiscale"], "VNDRRT79E64H294Y")
-        self.assertIn("La sottoscritta Roberta Vandi", r[0]["testi"]["dichiarazione"])
+        self.assertEqual(r[0]["dati"]["codice_fiscale"], "GLLRRT79E64H294Y")
+        self.assertIn("La sottoscritta Roberta Gialli", r[0]["testi"]["dichiarazione"])
         self.assertTrue(any("non esiste" in b for b in r[1]["bloccanti"]), r[1])
         self.assertTrue(any("14 caratteri" in b for b in r[1]["bloccanti"]), r[1])
         self.assertTrue(any("non corrisponde" in a["testo"] for a in r[2]["avvisi"]), r[2])

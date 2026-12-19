@@ -25,7 +25,7 @@
 -- tipi di ruolo di riferimento (common/contratti/tipi_ruolo.py, RIFERIMENTO).
 -- Ambiti, comuni, sedi, operatori, RUP e contratti si inseriscono da AURA (o con le importazioni).
 --
--- Su un database che ha già le tabelle (datitec, archivio fuso il 29/11/2026) non cambia nulla: CREATE TABLE
+-- Su un database che ha già le tabelle (installazione di produzione, archivio fuso il 29/11/2026) non cambia nulla: CREATE TABLE
 -- IF NOT EXISTS, CREATE TRIGGER IF NOT EXISTS (MySQL 8.0.29 o successivo) e dati solo nelle tabelle nate qui.
 -- Si può rilanciare. Si ferma sul vecchio database `nocobase`.
 SET NAMES utf8mb4;
@@ -42,7 +42,7 @@ DELIMITER ;
 CALL aura_0029_controllo();
 DROP PROCEDURE aura_0029_controllo;
 
--- tabelle già presenti prima di questo file (23 su datitec, 0 in un'installazione nuova)
+-- tabelle già presenti prima di questo file (23 nell'installazione di produzione, 0 in un'installazione nuova)
 SELECT COUNT(*) INTO @aura_0029_prima FROM information_schema.TABLES
  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('ambiti', 'comuni', 'sedi', 'catasto', 'padiglioni',
    'macro_categorie_asset', 'categorie_asset', 'asset', 'tipi_contratto', 'operatori', 'rup', 'codici_appalti',
@@ -122,7 +122,7 @@ CREATE TABLE IF NOT EXISTS sedi (
   superficie_verde_mq DECIMAL(10,2) NULL COMMENT 'Metri quadri di aree verdi',
   superficie_scoperta_mq DECIMAL(10,2) NULL COMMENT 'Metri quadri di coperture calpestabili (ne interne ne esterne)',
   superficie_lorda_mq DECIMAL(10,2) NULL COMMENT 'NON USATA (28/10/2026): probabile doppione della interna, nascosta e da analizzare; copiata nella interna dove questa era vuota',
-  censito_infocad TINYINT(1) NULL COMMENT 'Vero se la sede e'' censita in Infocad',
+  censito_infocad TINYINT(1) NULL COMMENT 'Vero se la sede e'' censita nel gestionale tecnico dell''ente',
   planimetrie TINYINT(1) NULL COMMENT 'Vero se le planimetrie sono disponibili',
   latitudine DECIMAL(9,6) NULL,
   longitudine DECIMAL(9,6) NULL,
@@ -414,7 +414,7 @@ CREATE TABLE IF NOT EXISTS contratti (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   codice VARCHAR(6) NULL COMMENT 'AAXNN: anno, categoria, progressivo (2 cifre, 3 oltre 99) assegnato dal trigger alla creazione; utenze AAU + MT, BT, GN, GC o AA, scritto a mano. Facoltativo solo per NocoBase; non si cambia',
   anno SMALLINT NOT NULL COMMENT 'Anno a 4 cifre; per le utenze l''anno N del contratto attivo dall''anno N+1',
-  categoria CHAR(1) NOT NULL COMMENT 'F forniture, L lavori, I incarichi, S servizi, E incarichi energy, U utenze, P patrimonio, O occasionali, R PNRR, A alluvione',
+  categoria CHAR(1) NOT NULL COMMENT 'F forniture, L lavori, I incarichi, S servizi, E incarichi energy, U utenze, P patrimonio, O occasionali, R PNRR, A emergenze e calamità',
   progressivo SMALLINT NULL COMMENT 'Per anno e categoria, mai riusato; vuoto per le utenze',
   sigla_operatore VARCHAR(4) NOT NULL DEFAULT 'XX' COMMENT 'Iniziali dell''operatore interno, fisse dalla creazione; XX = non assegnato',
   oggetto_breve VARCHAR(40) NOT NULL COMMENT 'Parte finale del nome della cartella (AAXNN_SIGLA_OggettoBreve)',
@@ -1135,7 +1135,7 @@ DELIMITER ;
 
 -- ---------------------------------------------------------------- dati iniziali
 -- Solo nelle tabelle create da questo file ([AURA 0029] nel commento della tabella) e ancora vuote:
--- su datitec (tabelle dell'archivio) non si inserisce nulla.
+-- in produzione (tabelle dell'archivio) non si inserisce nulla.
 DROP PROCEDURE IF EXISTS aura_0029_dati_iniziali;
 DELIMITER $$
 CREATE PROCEDURE aura_0029_dati_iniziali()
@@ -1208,7 +1208,7 @@ CALL aura_0029_dati_iniziali();
 DROP PROCEDURE aura_0029_dati_iniziali;
 
 -- controlli (attesi in un'installazione nuova: prima 0, tabelle 23, trigger 29 o più, tipi 4, classificazioni 8,
--- codici 5, tipi di ruolo 11; su datitec: prima 23, tabelle 23, il resto come prima di questo file)
+-- codici 5, tipi di ruolo 11; in produzione: prima 23, tabelle 23, il resto come prima di questo file)
 SELECT @aura_0029_prima AS tabelle_prima,
        (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('ambiti', 'comuni',
           'sedi', 'catasto', 'padiglioni', 'macro_categorie_asset', 'categorie_asset', 'asset', 'tipi_contratto', 'operatori',

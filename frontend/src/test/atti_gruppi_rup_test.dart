@@ -18,8 +18,8 @@ Widget pagina(Widget figlio) => MaterialApp(
   ),
 );
 
-const paolo = {'email': 'paolo.bianco@auslromagna.it', 'nome': 'Paolo Bianco'};
-const luca = {'email': 'luca.soprani@auslromagna.it', 'nome': 'Luca Soprani'};
+const paolo = {'email': 'paolo.bianco@ausl.example.it', 'nome': 'Paolo Bianco'};
+const luca = {'email': 'luca.verdi@ausl.example.it', 'nome': 'Luca Verdi'};
 
 void main() {
   group('gruppi delle fasi', () {
@@ -141,10 +141,10 @@ void main() {
       expect(find.byIcon(Icons.lock_outline), findsNothing);
       await tester.tap(find.text('Tutti'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Luca Soprani').last);
+      await tester.tap(find.text('Luca Verdi').last);
       await tester.pumpAndSettle();
-      expect(scelto, 'luca.soprani@auslromagna.it');
-      expect(find.text('Luca Soprani'), findsOneWidget);
+      expect(scelto, 'luca.verdi@ausl.example.it');
+      expect(find.text('Luca Verdi'), findsOneWidget);
     });
 
     testWidgets('RUP: preimpostato su di lui e bloccato', (tester) async {
@@ -155,7 +155,7 @@ void main() {
         'elenco': [paolo],
       };
       final scelto = FiltroRup.valoreIniziale(config);
-      expect(scelto, 'paolo.bianco@auslromagna.it');
+      expect(scelto, 'paolo.bianco@ausl.example.it');
       var cambiato = false;
       await tester.pumpWidget(
         pagina(FiltroRup(configurazione: config, valore: scelto, onChanged: (_) => cambiato = true)),
@@ -167,7 +167,7 @@ void main() {
       expect(campo.onChanged, isNull); // disabilitato
       await tester.tap(find.text('Paolo Bianco'));
       await tester.pumpAndSettle();
-      expect(find.text('Luca Soprani'), findsNothing);
+      expect(find.text('Luca Verdi'), findsNothing);
       expect(cambiato, isFalse);
     });
 

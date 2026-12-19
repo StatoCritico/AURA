@@ -36,7 +36,7 @@ void main() {
     {'id': 2, 'codice': '4TER', 'denominazione': 'Terreno', 'lat': 44.14, 'lon': 12.24, 'tipo': 'terreno', 'dismessa': false, 'categoria': 'terreno'},
     {'id': 3, 'codice': '6VEC', 'denominazione': 'Vecchia sede', 'lat': 44.06, 'lon': 12.57, 'tipo': 'edificio', 'dismessa': true},
   ];
-  final romagna = [
+  final riquadroEnte = [
     [43.70, 11.40],
     [44.80, 12.85],
   ];
@@ -51,7 +51,8 @@ void main() {
       final p = r.url.path;
       Object corpo;
       if (p.endsWith('/mappa/config')) {
-        corpo = {'fonti': fonti, 'riquadro': romagna, 'centro': [44.25, 12.125], 'zoom': 9, 'zoom_dettaglio': 16,
+        corpo = {'fonti': fonti, 'riquadro': riquadroEnte, 'territorio': 'Provincia', 'centro': [44.25, 12.125], 'zoom': 9,
+          'zoom_dettaglio': 16,
           'edifici3d': 'https://eugenio.statocritico.it'};
       } else if (p.endsWith('/mappa/sedi')) {
         final ambito = r.url.queryParameters['f.ambito_id'];
@@ -106,11 +107,14 @@ void main() {
     expect(acceso(tester, 'fabbricati'), isFalse);
     expect(find.text('visibile da zoom 16'), findsNWidgets(2));
     expect(MappaPatrimonio.livelliPredefiniti['ortofoto'], isTrue);
-    expect(MappaPatrimonio.riquadroRomagna, romagna);
+    expect(MappaPatrimonio.riquadroItalia, [
+      [36.6, 6.6],
+      [47.1, 18.6],
+    ]);
 
-    // la mappa, pronta, riceve la configurazione (fonti AGEA, Romagna, archivi 3D), i livelli e le sedi
+    // la mappa, pronta, riceve la configurazione (fonti AGEA, territorio dell'ente, archivi 3D), i livelli e le sedi
     final conf = vista.ultimo('configura')!;
-    expect((conf['config'] as Map)['riquadro'], romagna);
+    expect((conf['config'] as Map)['riquadro'], riquadroEnte);
     expect((conf['config'] as Map)['edifici3d'], 'https://eugenio.statocritico.it');
     expect(conf['tessere'], endsWith('/api/v1/patrimonio/mappa/tessere'));
     expect(conf['prova'], endsWith('/api/v1/patrimonio/mappa/prova-tessere'));
@@ -127,7 +131,7 @@ void main() {
     expect((ortofoto['diretta'] as Map)['url'], contains('geoportale.agea.gov.it'));
     final inviate = vista.ultimo('sedi')!;
     expect((inviate['sedi'] as List).length, 3);
-    expect(inviate['inquadra'], isFalse); // senza ambito resta la Romagna
+    expect(inviate['inquadra'], isFalse); // senza ambito resta il territorio dell'ente
     expect(find.text('2 sedi sulla mappa'), findsOneWidget);
 
     // livelli: ogni cambio va alla mappa
@@ -156,15 +160,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('(ora'), findsNothing);
 
-    // Romagna, inquadra, 2D/3D
-    await tester.tap(find.text('Romagna'));
-    expect(vista.inviati.last, {'tipo': 'romagna'});
+    // territorio dell'ente (nome dal profilo), inquadra, 2D/3D
+    await tester.tap(find.text('Provincia'));
+    expect(vista.inviati.last, {'tipo': 'territorio'});
     await tester.tap(find.text('Inquadra le sedi'));
     expect(vista.inviati.last, {'tipo': 'inquadra'});
     await tester.tap(find.text('3D'));
     await tester.pumpAndSettle();
     expect(vista.inviati.last, {'tipo': 'modo', 'modo': '3d'});
-    // la mappa torna al 2D da sola (Romagna): il pulsante la segue
+    // la mappa torna al 2D da sola (vista d'apertura): il pulsante la segue
     vista.ricevi({'tipo': 'stato', 'zoom': 9.0, 'modo': '2d', 'avvisi': <Object>[]});
     await tester.pumpAndSettle();
     expect(tester.widget<SegmentedButton<String>>(find.byKey(const ValueKey('modo-mappa'))).selected, {'2d'});

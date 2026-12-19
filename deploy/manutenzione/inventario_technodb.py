@@ -15,7 +15,7 @@ Uso (Windows, dal Prompt dei comandi o da PowerShell):
     py inventario_technodb.py "C:\Users\nome\Documents\claude\TechnoDB"
     py inventario_technodb.py "C:\...\TechnoDB" --uscita "C:\temp\inventario" --impronte
 
-Uso (Linux, es. su datitec):
+Uso (Linux, es. in produzione):
     python3 inventario_technodb.py /mnt/contratti/TechnoDB
 
 Opzioni:

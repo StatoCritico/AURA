@@ -6,7 +6,7 @@
 - Altri gruppi: solo i propri atti, come prima; il filtro restringe soltanto i propri.
 
 Database SQLite temporaneo con il pacchetto AURA e il campione di NocoBase (common/nocobase/prova.py:
-contratti 1, 2, 4 di Paolo Bianco, 5 di Luca Soprani).
+contratti 1, 2, 4 di Paolo Bianco, 5 di Luca Verdi).
     cd api/tests && python test_atti_rup_api.py
 """
 
@@ -35,8 +35,8 @@ from common.nocobase import prova  # noqa: E402
 from common.pacchetti import da_cartella, importa, leggi_pacchetto  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
-PAOLO = "paolo.bianco@auslromagna.it"
-LUCA = "luca.soprani@auslromagna.it"
+PAOLO = "paolo.bianco@ausl.example.it"
+LUCA = "luca.verdi@ausl.example.it"
 
 
 class FiltroRupApi(unittest.TestCase):
@@ -72,8 +72,8 @@ class FiltroRupApi(unittest.TestCase):
                 nuovo("amministrativo", "AMMINISTRATIVI")
                 nuovo("tecnico", "TECNICI", nome="Tecnico di prova")
                 nuovo("paolo", "RUP", email=PAOLO.upper())  # e-mail con maiuscole diverse
-                nuovo("luca.soprani", "TECNICI")  # RUP per username = parte prima della @
-                nuovo("rupx", "RUP", email="nessuno@auslromagna.it")  # gruppo RUP, non in tabella
+                nuovo("luca.verdi", "TECNICI")  # RUP per username = parte prima della @
+                nuovo("rupx", "RUP", email="nessuno@ausl.example.it")  # gruppo RUP, non in tabella
                 nuovo("energia", "ENERGIA")
                 await importa(db, ente.id, leggi_pacchetto(da_cartella(RADICE / "pacchetto")))
                 await importa(db, ente.id, leggi_pacchetto(da_cartella(RADICE / "pacchetto" / "aura")))
@@ -185,7 +185,7 @@ class FiltroRupApi(unittest.TestCase):
         self._ok(c.delete(f"/api/v1/bozze/{self.atti[('energia', '1')]}"), 204)
 
     def test_rup_per_username(self):
-        c = self._client("luca.soprani")  # gruppo Tecnici, ma è RUP nella tabella
+        c = self._client("luca.verdi")  # gruppo Tecnici, ma è RUP nella tabella
         f = self._ok(c.get("/api/v1/atti/filtro-rup"))
         self.assertTrue(f["bloccato"])
         self.assertEqual(f["rup"]["email"], LUCA)
@@ -251,7 +251,7 @@ class FiltroRupApi(unittest.TestCase):
         self._ok(a.delete(f"/api/v1/bozze/{mod2}"), 204)
         self._ok(a.delete(f"/api/v1/bozze/{fatture}"), 204)
         # un altro RUP non elimina le fasi miste di un contratto non suo (non le vede nemmeno)
-        self._ok(self._client("luca.soprani").delete(f"/api/v1/bozze/{ordini}"), 404)
+        self._ok(self._client("luca.verdi").delete(f"/api/v1/bozze/{ordini}"), 404)
         self._ok(a.delete(f"/api/v1/bozze/{ordini}"), 204)  # gli altri test contano gli atti
         x = atto("5", "23")
         self._ok(self._client("admin").delete(f"/api/v1/bozze/{x}"), 204)
@@ -283,7 +283,7 @@ class FiltroRupApi(unittest.TestCase):
             self.assertIn(v["id"], elenco, utente)
             self._ok(c.get(f"/api/v1/verifiche/{v['id']}"))
         # chi non vede l'atto (RUP di un altro contratto, altro gruppo) non ne avvia né vede le verifiche
-        for utente in ("luca.soprani", "energia", "rupx"):
+        for utente in ("luca.verdi", "energia", "rupx"):
             c = self._client(utente)
             self._ok(c.post("/api/v1/verifiche", json={"bozza_id": atto}), 404)
             self._ok(c.get(f"/api/v1/verifiche?bozza_id={atto}"), 404)
@@ -291,7 +291,7 @@ class FiltroRupApi(unittest.TestCase):
 
     def test_home_conta_gli_atti_visibili(self):
         """Il contatore della Home è il numero di atti di "I miei atti", non solo di quelli propri."""
-        for utente in ("admin", "amministrativo", "paolo", "luca.soprani", "rupx", "tecnico", "energia"):
+        for utente in ("admin", "amministrativo", "paolo", "luca.verdi", "rupx", "tecnico", "energia"):
             c = self._client(utente)
             attesi = len(self._ids(c))
             voci = [v for v in self._ok(c.get("/api/v1/home"))["da_fare"] if v["voce"] == "Atti" and v["dove"] == "I miei atti"]
@@ -352,9 +352,9 @@ class RupDellUtente(unittest.TestCase):
 
     def test_corrispondenze(self):
         r = aa.rup_dell_utente
-        self.assertEqual(r(" Paolo.Bianco@AuslRomagna.it ", "x", self.ELENCO)["nome"], "Paolo")
+        self.assertEqual(r(" Paolo.Bianco@Ausl.Example.it ", "x", self.ELENCO)["nome"], "Paolo")
         self.assertEqual(r(None, LUCA, self.ELENCO)["nome"], "Luca")
-        self.assertEqual(r(None, "luca.soprani", self.ELENCO)["nome"], "Luca")
+        self.assertEqual(r(None, "luca.verdi", self.ELENCO)["nome"], "Luca")
         self.assertIsNone(r(None, "mario.rossi", self.ELENCO))  # ambiguo: due e-mail
         self.assertIsNone(r("altro@x.it", "altro", self.ELENCO))
         self.assertIsNone(r(None, None, self.ELENCO))

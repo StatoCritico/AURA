@@ -46,8 +46,19 @@ MAX_FILE = 5000
 
 
 def cf_ente() -> set[str]:
-    """Codici fiscali / partite IVA dell'ente (es. AUSL della Romagna), separati da virgole."""
+    """Codici fiscali / partite IVA dell'ente (PATRIMONIO_CF_ENTE, separati da virgole)."""
     return {x.strip().upper() for x in os.environ.get("PATRIMONIO_CF_ENTE", "").split(",") if x.strip()}
+
+
+def cf_predefinito(e: object | None = None) -> str:
+    """Codice fiscale proposto negli import (censimento MEF, contratti ANAC): quello del profilo
+    dell'ente (enti.codice_fiscale, migrazione 0118), altrimenti il primo di PATRIMONIO_CF_ENTE,
+    altrimenti vuoto (va indicato a ogni import)."""
+    cf = (getattr(e, "codice_fiscale", None) or "").strip().upper()
+    if cf:
+        return cf
+    primi = [x.strip().upper() for x in os.environ.get("PATRIMONIO_CF_ENTE", "").split(",") if x.strip()]
+    return primi[0] if primi else ""
 
 
 @dataclass

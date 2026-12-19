@@ -292,6 +292,26 @@ class MultiEnte(unittest.TestCase):
         self.assertEqual(r["dichiarazione_accessibilita"], url)
         self.assertEqual(c.put("/api/v1/ente/profilo", base_url=A, json={"dichiarazione_accessibilita": "ftp://x"}).status_code, 422)
 
+    def test_territorio_dell_ente(self):
+        """Codice fiscale, nome breve del territorio e vista della mappa (migrazione 0118)."""
+        c, _ = self._login(A, "admin")
+        r = c.get("/api/v1/ente/profilo", base_url=A).get_json()
+        self.assertEqual((r["codice_fiscale"], r["territorio"], r["mappa_riquadro"]), (None, None, None))
+        r = c.put("/api/v1/ente/profilo", base_url=A, json={
+            "codice_fiscale": " 01234567890 ", "territorio": " Provincia ",
+            "mappa_riquadro": [[43.5, 10.0], [44.3, 10.9]]}).get_json()  # fmt: skip
+        self.assertEqual((r["codice_fiscale"], r["territorio"], r["mappa_riquadro"]),
+                         ("01234567890", "Provincia", [[43.5, 10.0], [44.3, 10.9]]))
+        self.assertEqual(c.put("/api/v1/ente/profilo", base_url=A, json={"codice_fiscale": "rssmra80a01h501u"})
+                         .get_json()["codice_fiscale"], "RSSMRA80A01H501U")
+        for sbagliato in ({"codice_fiscale": "123"}, {"mappa_riquadro": [[44.3, 10.0], [43.5, 10.9]]},
+                          {"mappa_riquadro": [[43.5, 10.0]]}, {"mappa_riquadro": [[43.5, 200], [44.3, 10.9]]}):
+            self.assertEqual(c.put("/api/v1/ente/profilo", base_url=A, json=sbagliato).status_code, 422, sbagliato)
+        # vuoti: si torna ai valori generici
+        r = c.put("/api/v1/ente/profilo", base_url=A, json={"codice_fiscale": "", "territorio": "",
+                                                              "mappa_riquadro": None}).get_json()  # fmt: skip
+        self.assertEqual((r["codice_fiscale"], r["territorio"], r["mappa_riquadro"]), (None, None, None))
+
     def test_utenti_locali_dell_ente(self):
         c, _ = self._login(A, "admin")
         r = c.post("/api/v1/ente/utenti", base_url=A, json={

@@ -1,4 +1,4 @@
-"""Seconda sorgente dati: il database NocoBase su datitec (NOCOBASE_DATABASE_URL).
+"""Seconda sorgente dati: il database NocoBase in produzione (NOCOBASE_DATABASE_URL).
 
 - `crea_engine_nocobase(settings)`: motore dedicato, oppure None se la variabile manca (sviluppo e
   test: le tabelle di NocoBase si cercano nel database di AURA e si usa la stessa sessione);

@@ -1,5 +1,5 @@
 """Patrimonio (AURA, progettazione/aura_patrimonio.md e aura_nocobase.md): ambiti, comuni, sedi,
-padiglioni e unità catastali delle tabelle REALI di NocoBase (database su datitec, fonte
+padiglioni e unità catastali delle tabelle REALI di NocoBase (database in produzione, fonte
 autorevole), visure e dati di visura nel database di AURA.
 
 - CRUD generico per tabella (`/api/v1/patrimonio/<tabella>`), con paginazione, filtri
@@ -41,6 +41,7 @@ from common.nocobase import scrittura
 from common.nocobase.db import colonne_presenti, messaggio_errore
 from common.nocobase.modelli import Catasto, Comune, Sede
 from common.patrimonio import allinea, archivio_catasto, belfiore, contorni, fogli, identifica, mappa, tabelle
+from common.patrimonio import province as _province
 from common.patrimonio.modelli import (
     MODELLI,
     TABELLE_SOLA_LETTURA,
@@ -70,6 +71,7 @@ from deps import (
     autenticato,
     db,
     db_nocobase,
+    ente,
     ente_id,
     impostazioni,
     richiede_ente_nocobase,
@@ -98,9 +100,8 @@ _avvisi_tessere: dict[str, float] = {}  # fonte → ultimo avviso nel log (per p
 _letture_visure: dict[str, allinea.FileLetto] = {}  # impronta → file già letto (per processo)
 # PNG 1×1 trasparente: tessera di una fonte che non risponde (la mappa resta usabile)
 _VUOTA = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==")
-# sigla della provincia (comuni.provincia) -> nome per visura-api
-PROVINCE = {"RA": "Ravenna", "FC": "Forli'-Cesena", "RN": "Rimini", "BO": "Bologna", "FE": "Ferrara",
-            "PU": "Pesaro e Urbino", "AR": "Arezzo", "FI": "Firenze"}  # fmt: skip
+# sigla della provincia (comuni.provincia) -> nome per visura-api: tutte le province italiane
+PROVINCE = _province.PROVINCE
 
 
 def _scheda_della_richiesta(kwargs: dict) -> str | None:
@@ -246,12 +247,15 @@ async def descrizione():
 @bp.get("/mappa/config")
 @lettura_mappa
 async def mappa_config():
+    # vista d'apertura e nome del territorio dal profilo dell'ente (migrazione 0118), altrimenti l'Italia
+    e = ente()
+    r = mappa.riquadro_ente(e)
     return {
         "fonti": [f.pubblica() for f in mappa.fonti().values()],
-        # vista d'apertura: le tre province romagnole (Ravenna, Forlì-Cesena, Rimini)
-        "riquadro": mappa.RIQUADRO_ROMAGNA,
-        "centro": [44.25, 12.125],
-        "zoom": 9,
+        "riquadro": r,
+        "territorio": mappa.territorio_ente(e),
+        "centro": [round((r[0][0] + r[1][0]) / 2, 5), round((r[0][1] + r[1][1]) / 2, 5)],
+        "zoom": 5 if r == mappa.RIQUADRO_ITALIA else 9,
         "zoom_dettaglio": mappa.ZOOM_DETTAGLIO,
         # archivi degli edifici 3D di EuGEnio (DBTR e altri, PMTiles con CORS aperto); "" = 3D senza edifici
         "edifici3d": mappa.edifici3d(),
@@ -308,7 +312,7 @@ async def mappa_sedi():
 
 
 async def _scarica_tessera(f: mappa.Fonte, z: int, x: int, y: int, anno: int | None = None) -> tuple[bytes, str]:
-    async with httpx.AsyncClient(timeout=15, headers={"User-Agent": "AURA-patrimonio/1.0 (AUSL della Romagna)"},
+    async with httpx.AsyncClient(timeout=15, headers={"User-Agent": mappa.AGENTE},
                                  follow_redirects=True) as c:  # fmt: skip
         r = await c.get(mappa.url_tessera(f, z, x, y, anno))
     tipo = r.headers.get("Content-Type", "")
@@ -347,7 +351,7 @@ async def tessera(fonte: str, z: int, x: int, y: int):
             _copia_tessere.put(chiave, copia)
         except (httpx.HTTPError, ValueError) as e:
             # 502 e non più una tessera trasparente: la pagina se ne accorge e lo dice (sfondo grigio
-            # su datitec, 30/11/2026)
+            # in produzione, 30/11/2026)
             ora = time.monotonic()
             if ora - _avvisi_tessere.get(fonte, -1e9) > 300:  # un avviso ogni 5 minuti per fonte
                 _avvisi_tessere[fonte] = ora
@@ -396,7 +400,7 @@ async def mappa_contorni():
     da_fare = da_fare[:6]
     if da_fare:
         async with httpx.AsyncClient(timeout=40, follow_redirects=True,
-                                     headers={"User-Agent": "AURA-patrimonio/1.0 (AUSL della Romagna)"}) as c:  # fmt: skip
+                                     headers={"User-Agent": mappa.AGENTE}) as c:  # fmt: skip
             limite = asyncio.Semaphore(6)
 
             async def una(sid, lat, lon, rif, chiave, identificate):
@@ -435,12 +439,15 @@ async def mappa_contorni_riepilogo():
 @bp.get("/mappa/prova-tessere")
 @lettura_mappa
 async def prova_tessere():
-    """Diagnosi: il server raggiunge le fonti delle tessere? Una tessera per fonte sopra Ravenna."""
+    """Diagnosi: il server raggiunge le fonti delle tessere? Una tessera per fonte al centro della vista
+    d'apertura dell'ente."""
     esito = {}
+    r = mappa.riquadro_ente(ente())
+    centro = ((r[0][0] + r[1][0]) / 2, (r[0][1] + r[1][1]) / 2)
     for f in mappa.fonti().values():
         z = max(f.zoom_min, min(f.zoom_max, 17 if f.sovrapposta else 10))
         n = 2**z
-        lat, lon = 44.4067, 12.1862  # Ravenna
+        lat, lon = centro
         x = int((lon + 180) / 360 * n)
         y = int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
         try:
@@ -739,7 +746,7 @@ async def identifica_particelle():
         raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, "WFS delle particelle spento (PATRIMONIO_CATASTO_WFS vuota)")
     tab = belfiore.tabella(impostazioni().archivio_dir)
     async with httpx.AsyncClient(timeout=60, follow_redirects=True,
-                                 headers={"User-Agent": "AURA-patrimonio/1.0 (AUSL della Romagna; Identifica)"}) as c:  # fmt: skip
+                                 headers={"User-Agent": f"{mappa.AGENTE} Identifica"}) as c:  # fmt: skip
         try:
             particelle = await identifica.particelle_attorno(c, lat, lon, raggio)
         except (httpx.HTTPError, ValueError, ET.ParseError) as e:
@@ -932,7 +939,7 @@ async def identifica_conferma():
     if x is not None and x.lat is not None and contorni.wfs():
         try:
             async with httpx.AsyncClient(timeout=40, follow_redirects=True,
-                                         headers={"User-Agent": "AURA-patrimonio/1.0 (AUSL della Romagna)"}) as c:  # fmt: skip
+                                         headers={"User-Agent": mappa.AGENTE}) as c:  # fmt: skip
                 contorno = await contorni.contorno(c, x.lat, x.lon, x.rif, x.identificate)
             contorni.scrivi_cache(contorni.cartella(impostazioni().archivio_dir), s.id, x.chiave, contorno)
         except (httpx.HTTPError, ValueError, ET.ParseError) as e:

@@ -96,7 +96,7 @@ class EsitoVisura:
 @dataclass
 class Particella:
     """Identificativo catastale per le richieste. `comune` e `provincia` con i nomi di SISTER
-    (es. "CESENA", "Forli'-Cesena"); con `codice_belfiore` (es. "C573") il comune si trova anche
+    (es. "ROMA", "Roma"); con `codice_belfiore` (es. "H501") il comune si trova anche
     quando i nomi ISTAT e SISTER differiscono."""
 
     provincia: str

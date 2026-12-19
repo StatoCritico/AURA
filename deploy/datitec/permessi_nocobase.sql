@@ -15,7 +15,7 @@
 --
 -- Password: generarla (openssl rand -base64 24), metterla al posto del segnaposto e poi in
 -- OpenBao (stack-pa/aura) e in NOCOBASE_DATABASE_URL di AURA. Non scriverla in questo file.
--- L'host '%' si può restringere all'indirizzo del server di AURA (es. 'aura'@'10.2.5.1').
+-- L'host '%' si può restringere all'indirizzo del server di AURA (es. 'aura'@'<IP del server>').
 -- =====================================================================
 
 USE nocobase;

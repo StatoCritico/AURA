@@ -10,7 +10,7 @@ dell'argomento, dalle più recenti:
 e compone il collegamento al PDF del provvedimento. Limiti: indirizzo e nomi dei campi dell'indice
 (kind, szdec, numdec, anno, datdep, filename, ocr) non sono documentati pubblicamente e sono stati
 ricavati dall'applicazione; dal container di sviluppo il sito non era raggiungibile (10/12/2026),
-quindi il raccoglitore va provato su datitec. Ogni errore si registra e il giro prosegue.
+quindi il raccoglitore va provato in produzione. Ogni errore si registra e il giro prosegue.
 """
 
 from __future__ import annotations

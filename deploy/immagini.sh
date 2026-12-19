@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Costruisce le immagini di atti-pa e le pubblica nel registry interno.
+# Costruisce le immagini di AURA e le pubblica in un registry.
 #
 #   deploy/immagini.sh 0.1.0              # costruisce e pubblica la versione 0.1.0
 #   deploy/immagini.sh 0.1.0 --solo-build # costruisce soltanto
 #   REGISTRY=altro.registry/progetto deploy/immagini.sh 0.1.0
-#   REGISTRY=francesco74 PREFISSO=atti-pa- deploy/immagini.sh 0.1.0   # Docker Hub:
-#       francesco74/atti-pa-api, francesco74/atti-pa-worker... (installazione deploy/docker)
+#   REGISTRY=ghcr.io/statocritico PREFISSO=aura- deploy/immagini.sh 0.1.0   # GitHub Container
+#       Registry: ghcr.io/statocritico/aura-api, aura-worker... (installazione deploy/docker,
+#       AURA_REGISTRY e AURA_VERSIONE nel .env). Di norma le pubblica il workflow
+#       .github/workflows/immagini.yml ai tag v*; questo script serve per un registry interno.
+#   COMPONENTI="api worker" deploy/immagini.sh 0.1.0   # solo alcuni componenti
 #
 # Da eseguire su una macchina della rete interna, dopo `docker login` sul registry; la
 # macchina deve poter scaricare le immagini di base (Python, Flutter, nginx). Dopo la
@@ -13,8 +16,14 @@
 set -euo pipefail
 
 REGISTRY="${REGISTRY:-registry.intranet.provincia.lucca/atti.pa}"
-PREFISSO="${PREFISSO:-}"  # davanti al nome del componente, es. atti-pa-
-COMPONENTI=(api converter worker normattiva-sync frontend)
+PREFISSO="${PREFISSO:-}"  # davanti al nome del componente, es. aura-
+# componente -> contesto di build (i facoltativi, profili visure e mcp, hanno un contesto proprio)
+declare -A CONTESTO=(
+    [api]=. [converter]=. [worker]=. [normattiva-sync]=. [frontend]=. [mcp-specialistica]=.
+    [visure-sister]=visure-sister [mcp-normattiva-adellorto]=deploy/mcp/normattiva-mcp
+)
+# predefiniti: i 5 componenti del cluster (deploy/k8s) e i servizi facoltativi del compose
+read -r -a COMPONENTI <<< "${COMPONENTI:-api converter worker normattiva-sync frontend mcp-specialistica visure-sister mcp-normattiva-adellorto}"
 
 versione="${1:-}"
 if [[ -z "$versione" || "$versione" == -* ]]; then
@@ -29,8 +38,17 @@ cd "$(dirname "$0")/.."
 
 for c in "${COMPONENTI[@]}"; do
     immagine="$REGISTRY/$PREFISSO$c:$versione"
+    contesto="${CONTESTO[$c]:-}"
+    if [[ -z "$contesto" ]]; then
+        echo "Componente sconosciuto: $c" >&2
+        exit 2
+    fi
     echo "==> $immagine"
-    docker build -f "$c/Dockerfile" -t "$immagine" .
+    if [[ "$contesto" == "." ]]; then
+        docker build -f "$c/Dockerfile" -t "$immagine" .
+    else
+        docker build -f "$contesto/Dockerfile" -t "$immagine" "$contesto"
+    fi
 done
 
 if $pubblica; then
@@ -39,5 +57,6 @@ if $pubblica; then
     done
     echo "Pubblicate in $REGISTRY con la versione $versione."
     echo "Kubernetes: aggiorna newTag in deploy/k8s/kustomization.yaml, poi: kubectl apply -k deploy/k8s"
-    echo "Docker: VERSIONE=$versione nel .env del server, poi: docker compose pull && docker compose up -d"
+    echo "Docker: AURA_VERSIONE=$versione (e AURA_REGISTRY=$REGISTRY se diverso da ghcr.io/statocritico,"
+    echo "        con PREFISSO=aura-) nel .env del server, poi: docker compose pull && docker compose up -d"
 fi

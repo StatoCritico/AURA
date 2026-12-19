@@ -20,7 +20,7 @@ void main() {
       'id': 'w1', 'tipo': 'BITRIX24', 'nome': 'Portale Bitrix24', 'url_mascherato': 'https://portale.example.it/rest/7/••••••/',
       'url_impostato': true, 'portale': 'portale.example.it', 'attivo': false, 'esterno': true, 'automatica': false,
       'mappatura': {'entity_type_id': 1044, 'campi_rup': {'ufCrm13Rup': true, 'assignedById': true}, 'multipli': [],
-                    'dominio': 'auslromagna.it'},
+                    'dominio': 'ausl.example.it'},
       'mappatura_problema': null, 'ultima_prova': null, 'prova': null,
     };
     final inviati = <String, Object?>{};
@@ -56,7 +56,7 @@ void main() {
           'conteggi': {'da_aggiornare': 1, 'allineato': 1, 'rup_non_in_bitrix': 1},
           'righe': [
             {'contratto_id': 1, 'codice': '25L07', 'elemento_id': 101, 'titolo_bitrix': '25L07', 'stato': 'da_aggiornare',
-             'rup_email': 'paolo.bianco@auslromagna.it', 'utente_nome': 'Paolo Bianco', 'campi': ['ufCrm13Rup']},
+             'rup_email': 'paolo.bianco@ausl.example.it', 'utente_nome': 'Paolo Bianco', 'campi': ['ufCrm13Rup']},
           ],
         };
       }

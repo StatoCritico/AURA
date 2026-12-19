@@ -5,7 +5,7 @@
 # AURA, 29/11/2026. Non legge i dati delle tabelle (solo struttura, conteggi, trigger, utenti e permessi),
 # non scrive nulla nel database, non stampa password.
 #
-# Uso su datitec (ssh biancop@docker-app1-rn.auslromagna.it):
+# Uso su datitec (ssh <utente>@<server>):
 #   bash inventario_nocobase.sh
 # Produce in ~/inventario_aura_<data>/:
 #   01_tabelle.tsv        tabella, righe (stima InnoDB e conteggio esatto per le tabelle di dominio), motore, collazione
@@ -16,7 +16,7 @@
 #   06_utenti_mysql.txt   utenti MySQL e permessi sul database nocobase (solo nomi e GRANT, mai password)
 #   07_contenitori.txt    contenitori Docker e immagini di NocoBase e del servizio documenti
 # e l'archivio ~/inventario_aura_<data>.tgz da copiare sul PC:
-#   scp biancop@docker-app1-rn.auslromagna.it:inventario_aura_<data>.tgz .
+#   scp <utente>@<server>:inventario_aura_<data>.tgz .
 # =====================================================================================================
 set -euo pipefail
 OGGI=$(date +%F)
@@ -82,4 +82,4 @@ tar -czf "$DIR.tgz" -C "$HOME" "$(basename "$DIR")"
 echo
 echo "Fatto: $DIR.tgz"
 echo "Tabelle: $(($(wc -l < "$DIR/01_tabelle.tsv") - 1)) · tabelle di dominio contate: $(($(wc -l < "$DIR/01_conteggi_dominio.tsv") - 1)) · trigger: $(($(wc -l < "$DIR/03_trigger.tsv") - 1))"
-echo "Copialo sul PC con: scp biancop@docker-app1-rn.auslromagna.it:$(basename "$DIR").tgz ."
+echo "Copialo sul PC con: scp <utente>@<server>:$(basename "$DIR").tgz ."

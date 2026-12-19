@@ -10,8 +10,8 @@
 #     conto del bilancio economico preventivo o al piano degli investimenti, non a capitoli e
 #     impegni ex art. 183 TUEL; niente visto di regolarità contabile del TUEL;
 #   - piattaforma regionale SATER (Intercent-ER) o MePA;
-#   - trasmissione al Collegio Sindacale (L.R. Emilia-Romagna 9/2018, art. 18, come negli atti
-#     dell'AUSL della Romagna: da confermare dall'ufficio).
+#   - trasmissione al Collegio Sindacale secondo la legge regionale (dato dell'ente
+#     norma_collegio_sindacale, es. per l'Emilia-Romagna l'art. 18, comma 4, della L.R. 9/2018).
 # Riferimenti verificati sul testo vigente del D.Lgs. 36/2023 dopo il correttivo (D.Lgs.
 # 209/2024): art. 50, comma 1, lett. a) (lavori sotto 150.000 euro, anche senza consultare più
 # operatori, con esperienze pregresse idonee); art. 49, comma 6 (deroga alla rotazione sotto
@@ -23,7 +23,7 @@
 # diretto, codice D.Lgs. 36/2023; il campo codice_contratti riceve il codice scelto nell'atto.
 
 codice: AURA_DD_AFFIDAMENTO_DIRETTO_LAVORI
-versione: 1
+versione: 2
 titolo: Determinazione a contrarre e affidamento diretto di lavori (AUSL)
 descrizione: >-
   Provvedimento unico (art. 17, comma 2, D.Lgs. 36/2023) per lavori sotto i 150.000 euro
@@ -98,7 +98,7 @@ derivati:
 
 campi:
   ente: {etichetta: Azienda, tipo: testo, fonte: ente}
-  unita_operativa: {etichetta: Unità operativa, tipo: testo, fonte: profilo, aiuto: "Es. Attività Tecniche Rimini."}
+  unita_operativa: {etichetta: Unità operativa, tipo: testo, fonte: profilo, aiuto: "Es. Attività Tecniche."}
   numero_atto: {etichetta: Numero della determinazione, tipo: testo, fonte: sistema, obbligatorio: false}
   data_atto: {etichetta: Data della determinazione, tipo: data, fonte: sistema, obbligatorio: false}
   codice_contratti: {etichetta: Codice dei contratti pubblici applicato, tipo: testo, predefinito: "D.Lgs. 36/2023",
@@ -125,7 +125,7 @@ campi:
   cup: {etichetta: CUP, tipo: cup}
   descrizione_lavori: {etichetta: Descrizione dei lavori, tipo: testo,
                        aiuto: "Es. rifacimento dell'impermeabilizzazione della copertura del padiglione A."}
-  presidio: {etichetta: Presidio o struttura, tipo: testo, aiuto: "Es. Ospedale Infermi di Rimini."}
+  presidio: {etichetta: Presidio o struttura, tipo: testo, aiuto: "Es. Ospedale civile, padiglione B."}
   esigenza: {etichetta: Perché i lavori sono necessari, tipo: testo_lungo,
              aiuto: "Presupposto di fatto (stato dei luoghi, sicurezza, continuità dei servizi sanitari, adeguamento normativo)."}
   progetto_estremi: {etichetta: Progetto o perizia dei lavori (redattore ed estremi di approvazione), tipo: testo}
@@ -154,7 +154,12 @@ campi:
   contributo_anac_importo: {etichetta: "Contributo ANAC (euro)", tipo: importo}
   strutture_esecuzione: {etichetta: Strutture a cui si trasmette l'atto per l'esecuzione, tipo: testo, obbligatorio: false,
                          aiuto: "Es. U.O. Bilancio e Flussi Finanziari; S.S.D. Gestione Amministrativa Attività Tecniche."}
-  sezione_tar: {etichetta: Sezione del TAR competente, tipo: testo, fonte: ente, predefinito: "Emilia-Romagna - Bologna"}
+  sezione_tar: {etichetta: Sezione del TAR competente, tipo: testo, fonte: ente, aiuto: "Es. Lazio - Roma."}
+  norma_collegio_sindacale:
+    etichetta: Norma regionale sulla trasmissione degli atti al Collegio Sindacale
+    tipo: testo
+    fonte: ente
+    aiuto: "Es. dell'art. 18, comma 4, della L.R. Emilia-Romagna 1° giugno 2018, n. 9. Se la regione non la prevede, togliere il capoverso."
   data_adozione: {etichetta: Data di adozione, tipo: data}
   responsabile_procedimento: {etichetta: Responsabile del procedimento, tipo: testo, fonte: profilo}
   firmatario: {etichetta: Direttore della U.O. (o dirigente delegato), tipo: testo, fonte: profilo}
@@ -355,7 +360,9 @@ fasi:
             norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art28"]
             testo: di disporre la pubblicazione del presente atto all'Albo on line aziendale e nella sezione Amministrazione trasparente, ai sensi dell'art. 28 del D.Lgs. 36/2023 e del D.Lgs. 33/2013;
           - id: d_collegio
-            testo: di trasmettere il presente atto al Collegio Sindacale ai sensi dell'art. 18, comma 4, della L.R. Emilia-Romagna 1° giugno 2018, n. 9;
+            facoltativo: true
+            incluso: true
+            testo: di trasmettere il presente atto al Collegio Sindacale ai sensi {{norma_collegio_sindacale}};
           - id: d_trasmissione
             facoltativo: true
             testo: di trasmettere il presente atto, per l'esecuzione, a {{strutture_esecuzione}};

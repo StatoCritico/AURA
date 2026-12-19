@@ -239,7 +239,7 @@ def _contratto_out(c: dict) -> dict:
 def cartella_derivata(codice: str | None, sigla: str | None, oggetto_breve: str | None,
                       cartella_padre: str | None = None) -> str | None:
     """Cartella ricavata dal contratto quando percorso_cartella è vuoto (regole v04):
-    AA/X/AAXNN_SIGLA_OggettoBreve (es. 25/L/25L07_DV_CaldaiaRiccione); accordo quadro nella radice,
+    AA/X/AAXNN_SIGLA_OggettoBreve (es. 25/L/25L07_DV_CaldaiaOspedale); accordo quadro nella radice,
     AQNN_OggettoBreve (o AQNN_Aggiudicatario dopo l'aggiudicazione: vale percorso_cartella);
     contratto applicativo dentro il suo AQ, <cartella dell'AQ>/AQNNCANN_OggettoBreve, senza sigla."""
     if not codice or len(codice) < 3 or not oggetto_breve:

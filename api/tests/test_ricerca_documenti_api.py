@@ -2,7 +2,7 @@
 (ambito_ricerca in POST /api/v1/assistente/messaggi, ricerca_assistente.py).
 
 Cartella CONTRATTI temporanea e converter finti di common/tests/test_ricerca_documenti.py, campione di
-NocoBase (contratti 1, 2, 4 di Paolo Bianco, 5 di Luca Soprani), testi indicizzati prima delle prove.
+NocoBase (contratti 1, 2, 4 di Paolo Bianco, 5 di Luca Verdi), testi indicizzati prima delle prove.
     cd api/tests && python test_ricerca_documenti_api.py
 """
 
@@ -32,7 +32,7 @@ from common.nocobase import prova  # noqa: E402
 from common.tests.test_ricerca_documenti import C1, C5, ConverterFinto, crea_archivio, scrivi  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
-PAOLO = "paolo.bianco@auslromagna.it"
+PAOLO = "paolo.bianco@ausl.example.it"
 CERCA = "/api/v1/documenti/cerca"
 
 

@@ -121,3 +121,12 @@ data:
   # App web: indirizzo dell'API (vuoto = stessa origine, Ingress con /api).
   # Con un'origine diversa va aggiunta a connect-src nella CSP di frontend/nginx.conf.
   API_URL: ""
+
+  # AURA – valori propri dell'ente (vuoti = generici; .env.example della radice). Codice fiscale,
+  # territorio e vista della mappa stanno invece in Amministrazione → Profilo dell'ente.
+  PATRIMONIO_CF_ENTE: ""
+  PATRIMONIO_NOME_GESTIONALE: ""
+  OPENGA_SEDI_PREDEFINITE: ""
+  POPOLA_ANNCSU_REGIONE: ""
+  POPOLA_ANNCSU_PROVINCE: ""
+  CONTRATTI_CATEGORIE_ETICHETTE: ""

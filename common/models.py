@@ -121,6 +121,12 @@ class Ente(Base):
     # indirizzo della dichiarazione di accessibilità dell'ente (AgID, form.agid.gov.it),
     # linkata in fondo alle pagine pubbliche
     dichiarazione_accessibilita: Mapped[str | None] = mapped_column(String(500))
+    # territorio dell'ente (migrazione 0118): codice fiscale (predefinito negli import MEF e ANAC),
+    # nome breve del territorio (pulsante della mappa del Patrimonio, es. «Provincia») e riquadro
+    # d'apertura della mappa [[sud, ovest], [nord, est]]; vuoti = valori generici
+    codice_fiscale: Mapped[str | None] = mapped_column(String(16))
+    territorio: Mapped[str | None] = mapped_column(String(100))
+    mappa_riquadro_json: Mapped[list[Any] | None] = mapped_column(JSON)
     # accesso: utenti locali e/o Active Directory (url, dominio, base_dn, ca_pem,
     # verifica_certificato, timeout, gruppi {ruolo: gruppo})
     accesso_locale: Mapped[bool] = mapped_column(Boolean, default=True)

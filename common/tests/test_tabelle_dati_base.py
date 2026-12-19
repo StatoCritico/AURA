@@ -10,7 +10,7 @@
 - viene prima di ogni migrazione che usa queste tabelle ed è in kustomization.yaml;
 - facoltativo, con AURA_TEST_MYSQL (comando del client, es. "mysql -h 127.0.0.1 -uroot -proot"): tutte le
   migrazioni in ordine su un database vuoto, 0029 rieseguita senza cambiare nulla, e 0029 su un database
-  che ha già le tabelle (come datitec) senza cambiare nulla.
+  che ha già le tabelle (come l'installazione di produzione) senza cambiare nulla.
 
     python -m unittest common.tests.test_tabelle_dati_base
 """
@@ -174,7 +174,7 @@ class MigrazioneMySql(unittest.TestCase):
         self.assertEqual(self._schema(self.db), prima)
 
     def test_database_esistente(self):
-        # come datitec: tabelle dei dati già presenti (qui tipi_contratto con una riga e tipi_ruolo vuota e
+        # come l'installazione di produzione: tabelle dei dati già presenti (qui tipi_contratto con una riga e tipi_ruolo vuota e
         # con altre colonne): la 0029 non le cambia e non vi inserisce nulla
         tipi = re.search(r"CREATE TABLE IF NOT EXISTS tipi_contratto .*?;", SQL.read_text(encoding="utf-8"), re.S).group(0)
         self._sql(tipi.replace(" [AURA 0029]", "") + "INSERT INTO tipi_contratto (sigla, denominazione) VALUES ('AQ', 'Accordo quadro');"

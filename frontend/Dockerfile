@@ -17,9 +17,9 @@ RUN flutter analyze --no-fatal-infos --no-fatal-warnings \
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 
 # Licenza (AGPL-3.0-or-later): etichette OCI e testo nell'immagine
-LABEL org.opencontainers.image.title="atti-pa-frontend" \
+LABEL org.opencontainers.image.title="aura-frontend" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later" \
-      org.opencontainers.image.source="https://github.com/francesco74/atti-pa"
+      org.opencontainers.image.source="https://github.com/StatoCritico/AURA"
 COPY LICENSE NOTICE /usr/share/licenses/atti-pa/
 
 # ImageMagick: icone generate all'avvio dal logo dell'installazione (config-app.sh)

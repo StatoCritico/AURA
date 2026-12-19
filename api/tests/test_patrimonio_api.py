@@ -48,6 +48,8 @@ def prepara_db(url: str, versione: str = "v8") -> None:
         async with AsyncSession(motore) as db:
             for codice, dominio in (("ausl", "aura.example.it"), ("altro", "altro.example.it")):
                 ente = Ente(codice=codice, nome=codice, dati_json={}, moduli_json=[])
+                if codice == "ausl":  # territorio dal profilo dell'ente (migrazione 0118)
+                    ente.territorio, ente.mappa_riquadro_json = "Provincia", [[43.70, 11.40], [44.80, 12.85]]
                 db.add(ente)
                 await db.flush()
                 db.add(EnteDominio(dominio=dominio, ente_id=ente.id))
@@ -216,7 +218,9 @@ class PatrimonioApi(_Base):
         cfg = self._get(c, "/mappa/config")
         fonti = {f["id"]: f for f in cfg["fonti"]}
         self.assertTrue({"mappa", "ortofoto", "catasto", "fabbricati"} <= set(fonti))
-        self.assertEqual(cfg["riquadro"], [[43.70, 11.40], [44.80, 12.85]])  # tre province romagnole
+        # vista d'apertura e nome del territorio dal profilo dell'ente
+        self.assertEqual((cfg["riquadro"], cfg["territorio"]), ([[43.70, 11.40], [44.80, 12.85]], "Provincia"))
+        self.assertEqual((cfg["centro"], cfg["zoom"]), ([44.25, 12.125], 9))
         # mappa e ortofoto dal browser (CORS aperto), il catasto solo dal server
         self.assertEqual(fonti["mappa"]["diretta"]["url"], "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
         self.assertIn("Ortofoto_AgEA_{anno}", fonti["ortofoto"]["diretta"]["url"])  # AGEA, tutta Italia

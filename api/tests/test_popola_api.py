@@ -9,9 +9,11 @@ secondo giro, nessuna riga cancellata, origine "aura".
 from __future__ import annotations
 
 import asyncio
+import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 RADICE = Path(__file__).resolve().parents[2]
@@ -131,6 +133,15 @@ class PopolaApi(unittest.TestCase):
 
     def test_1_stato_e_scaricamenti_accodati(self):
         c = self._client()
+        # senza codice fiscale nel profilo dell'ente né in PATRIMONIO_CF_ENTE: va indicato a ogni import
+        with mock.patch.dict(os.environ, {"PATRIMONIO_CF_ENTE": ""}):
+            self.assertEqual(c.get(P, base_url=ENTE).get_json()["predefiniti"]["codice_fiscale"], "")
+            r = c.post(f"{P}/operatori/scarica", base_url=ENTE, json={"anno": 2025})
+            self.assertEqual(r.status_code, 422)
+            self.assertIn("Profilo dell'ente", r.get_json()["detail"])
+        variabile = mock.patch.dict(os.environ, {"PATRIMONIO_CF_ENTE": "02483810392, 01234567890"})
+        variabile.start()
+        self.addCleanup(variabile.stop)
         s = c.get(P, base_url=ENTE).get_json()
         self.assertEqual(s["predefiniti"]["codice_fiscale"], "02483810392")
         self.assertIn("Elenco-comuni-italiani.xlsx", s["predefiniti"]["url_istat"])
@@ -271,7 +282,12 @@ class PopolaApi(unittest.TestCase):
         c = self._client()
         s = c.get(P, base_url=ENTE).get_json()
         self.assertTrue(s["predefiniti"]["url_anncsu"].endswith("getds.php?INDIR_{regione}"))
-        self.assertEqual(s["predefiniti"]["province_anncsu"], ["FC", "RA", "RN"])
+        self.assertEqual(s["predefiniti"]["province_anncsu"], [])  # POPOLA_ANNCSU_PROVINCE non impostata
+        self.assertEqual(s["predefiniti"]["regione_anncsu"], "")
+        # senza regione (né POPOLA_ANNCSU_REGIONE): va scelta
+        r = c.post(f"{P}/posizioni/scarica", base_url=ENTE, json={"province": ["RA"]})
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("regione", r.get_json()["detail"])
         self.assertIn("CC BY 4.0", s["attribuzioni"]["POSIZIONI"])
         self.assertIn("POSIZIONI", s["tipologie"])
         # nessuna sede nelle province scelte, regione sconosciuta

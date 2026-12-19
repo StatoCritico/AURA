@@ -70,7 +70,7 @@ Da Keycloak (Admin Console → realm aziendale → *Clients* → *Create client*
   *Service accounts* OFF.
 - **Advanced → Proof Key for Code Exchange Code Challenge Method**: `S256`.
 - **Valid redirect URIs**: `https://<dominio di AURA>/api/v1/auth/oidc/callback`
-  (es. `https://aura.dati-tec.auslromagna.it/api/v1/auth/oidc/callback`; uno per ogni
+  (es. `https://aura.dati-tec.ente.example/api/v1/auth/oidc/callback`; uno per ogni
   dominio con cui si raggiunge AURA). Il valore esatto lo mostra *Prova il collegamento*.
 - **Valid post logout redirect URIs**: `https://<dominio di AURA>/` (per un futuro logout
   federato).

@@ -142,8 +142,8 @@ class ContrattiApi(_Base):
         self.assertEqual((dl["nome"], dl["ruoli"], dl["dove"]), ("Direttore dei lavori", 1, "riferimento"))
         self.assertIn("Responsabile unico del progetto", r["tipi_ruolo"])
         self._invia(c, "post", "/tabelle/tipi-ruolo/importa", {}, stato=403)  # solo l'amministratore
-        self.assertEqual([x["nome_firma"] for x in r["rup"]], [None, "Ing. Paolo Bianco"])  # Soprani senza titolo
-        self.assertEqual({x["email"] for x in r["rup"]}, {"paolo.bianco@auslromagna.it", "luca.soprani@auslromagna.it"})
+        self.assertEqual([x["nome_firma"] for x in r["rup"]], [None, "Ing. Paolo Bianco"])  # Verdi senza titolo
+        self.assertEqual({x["email"] for x in r["rup"]}, {"paolo.bianco@ausl.example.it", "luca.verdi@ausl.example.it"})
         self.assertEqual(r["etichette_famiglie"]["servizio_professionale"], "Servizi professionali")
         self.assertEqual([x["ccnn"] for x in r["codici"]], ["D50", "D36", "D36C"])
         # 18/12/2026: tabelle modificabili in AURA (TabelleModificabili); le categorie restano fisse
@@ -219,17 +219,17 @@ class ContrattiApi(_Base):
         c = self._client()
         n = self._invia(c, "post", "/contratti", {
             "anno": 2026, "categoria": "L", "sigla_operatore": "AS", "oggetto_breve": "TettoLugo",
-            "titolo": "Rifacimento copertura Lugo", "tipo_contratto_id": 3, "rup_email": "PAOLO.BIANCO@auslromagna.it",
+            "titolo": "Rifacimento copertura Lugo", "tipo_contratto_id": 3, "rup_email": "PAOLO.BIANCO@ausl.example.it",
             "data_nascita": "2025-01-10", "importo": 12000.5}, stato=201)  # fmt: skip
         self.assertEqual((n["codice"], n["progressivo"], n["origine"], n["creato_da"]), ("26L20", 20, "aura", "tecnico"))
-        self.assertEqual((n["ccnn"], n["rup_email"], n["stato"]), ("D36C", "paolo.bianco@auslromagna.it", "pianificazione"))
+        self.assertEqual((n["ccnn"], n["rup_email"], n["stato"]), ("D36C", "paolo.bianco@ausl.example.it", "pianificazione"))
         self._invia(c, "post", "/contratti", {"anno": 2026, "categoria": "L", "oggetto_breve": "X", "titolo": "X",
                                               "stato": "boh"}, stato=422)  # fase fuori dal vincolo  # fmt: skip
         self._invia(c, "post", "/contratti", {"anno": 2026, "categoria": "L", "oggetto_breve": "X", "titolo": "X",
                                               "codice": "26L99"}, stato=422)  # fmt: skip
         self._invia(c, "post", "/contratti", {"anno": 2026, "categoria": "U", "oggetto_breve": "X", "titolo": "X"}, stato=422)
         self._invia(c, "post", "/contratti", {"anno": 2026, "categoria": "L", "oggetto_breve": "X", "titolo": "X",
-                                              "rup_email": "nessuno@auslromagna.it"}, stato=422)  # fmt: skip
+                                              "rup_email": "nessuno@ausl.example.it"}, stato=422)  # fmt: skip
         self._invia(c, "post", "/contratti", {"anno": 2026, "categoria": "L", "oggetto_breve": "X", "titolo": "X",
                                               "padre_id": 1}, stato=422)  # 25L07 non è un accordo quadro  # fmt: skip
         m = self._invia(c, "put", f"/contratti/{n['id']}", {"titolo": "Rifacimento copertura Ospedale di Lugo",

@@ -56,8 +56,8 @@ POSITIVI = [
 # Frasi tipiche degli atti e dei documenti dell'ufficio tecnico: nessun avviso
 NEGATIVI = [
     "Si dispone di eliminare le criticità rilevate nel sopralluogo del 12/03/2026.",
-    "Il RUP invia la documentazione all'operatore economico tramite PEC a protocollo@pec.auslromagna.it.",
-    "Trasmettere la determina a protocollo@pec.auslromagna.it entro 5 giorni.",
+    "Il RUP invia la documentazione all'operatore economico tramite PEC a protocollo@pec.ausl.example.it.",
+    "Trasmettere la determina a protocollo@pec.ausl.example.it entro 5 giorni.",
     "Invia la fattura a fatture@ditta.it.",
     "DETERMINA AI SENSI DELL'ART. 50, COMMA 1, LETT. B) DEL D.LGS. 36/2023",
     "AI FINI DELLA LIQUIDAZIONE si richiama la fattura n. 12.",

@@ -216,31 +216,31 @@ async def carica_campione(sessione: AsyncSession, versione: str = "v8") -> dict[
                       pec="edilcostruzioni@pec.it", localita="Forlì")))  # fmt: skip
     add(_Riga(Operatore)(**s(id=2, denominazione="Studio Tecnico Rossi", tipo="professionista", codice_fiscale="RSSMRA70A01H199Z",
                       ordine_professionale="Ingegneri di Ravenna", numero_iscrizione="1234")))  # fmt: skip
-    rup = {"id": 1, "nome": "Paolo Bianco", "email": "paolo.bianco@auslromagna.it", "attivo": True}
+    rup = {"id": 1, "nome": "Paolo Bianco", "email": "paolo.bianco@ausl.example.it", "attivo": True}
     if versione == "v8":
         rup |= {"titolo": "Ing.", "nome_firma": "Ing. Paolo Bianco"}
     add(_Riga(Rup)(**rup))
-    add(_Riga(Rup)(id=2, nome="Luca Soprani", email="luca.soprani@auslromagna.it", attivo=True))
+    add(_Riga(Rup)(id=2, nome="Luca Verdi", email="luca.verdi@ausl.example.it", attivo=True))
     await flush()
     contratti = [
         dict(id=1, codice="25L07", anno=2025, categoria="L", progressivo=7, sigla_operatore="DV", oggetto_breve="CaldaiaRiccione",
              titolo="Sostituzione caldaia della sede di Riccione", tipo_contratto_id=3, stato="esecuzione", operatore_id=1,
              cig="B123456789", cup="J91B25000010005", importo=Decimal("38500.00"), determina_numero="1234",
-             determina_data=date(2025, 3, 14), data_inizio=date(2025, 4, 1), rup_email="paolo.bianco@auslromagna.it",
+             determina_data=date(2025, 3, 14), data_inizio=date(2025, 4, 1), rup_email="paolo.bianco@ausl.example.it",
              percorso_cartella="CONTRATTI\\25\\L\\25L07_DV_CaldaiaRiccione"),
         dict(id=2, codice="24S05", anno=2024, categoria="S", progressivo=5, sigla_operatore="AS", oggetto_breve="ManutVerde",
              titolo="Accordo quadro per la manutenzione del verde", tipo_contratto_id=1, stato="esecuzione",
-             importo=Decimal("250000.00"), data_inizio=date(2024, 2, 1), rup_email="paolo.bianco@auslromagna.it",
+             importo=Decimal("250000.00"), data_inizio=date(2024, 2, 1), rup_email="paolo.bianco@ausl.example.it",
              percorso_cartella="CONTRATTI\\24\\S\\24S05_AS_ManutVerde"),
         dict(id=3, codice="25S11", anno=2025, categoria="S", progressivo=11, sigla_operatore="AS", oggetto_breve="VerdeRavenna",
              titolo="Contratto applicativo verde Ravenna 2025", tipo_contratto_id=2, padre_id=2, stato="esecuzione",
              operatore_id=1, importo=Decimal("42000.00"), percorso_cartella="CONTRATTI\\25\\S\\25S11_AS_VerdeRavenna"),
         dict(id=4, codice="23I34", anno=2023, categoria="I", progressivo=34, sigla_operatore="BB", oggetto_breve="DLCaldaia",
              titolo="Direzione lavori e CSE caldaia Riccione", stato="verifica", operatore_id=2, importo=Decimal("8900.00"),
-             rup_email="paolo.bianco@auslromagna.it", percorso_cartella="CONTRATTI\\23\\I\\23I34_BB_DLCaldaia"),
+             rup_email="paolo.bianco@ausl.example.it", percorso_cartella="CONTRATTI\\23\\I\\23I34_BB_DLCaldaia"),
         dict(id=5, codice="26L19", anno=2026, categoria="L", progressivo=19, sigla_operatore="XX", oggetto_breve="Antincendio",
              titolo="Adeguamento antincendio Ospedale di Ravenna", tipo_contratto_id=3, stato="istruttoria",
-             data_inizio=None, rup_email="luca.soprani@auslromagna.it"),
+             data_inizio=None, rup_email="luca.verdi@ausl.example.it"),
         dict(id=6, codice="24UBT", anno=2024, categoria="U", sigla_operatore="ST", oggetto_breve="BT_Edison",
              titolo="Energia elettrica bassa tensione 2025", stato="esecuzione",
              percorso_cartella="CONTRATTI\\24\\U\\24UBT_ST_BT_Edison"),

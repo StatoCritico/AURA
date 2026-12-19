@@ -116,8 +116,9 @@ senza pubblicarle.
 
 ## 3. Immagini (rilascio di una versione)
 
-Lo script `deploy/immagini.sh` costruisce le immagini dei 5 componenti (api, converter, worker,
-normattiva-sync, frontend) e le pubblica. **La destinazione dipende dal nome**: `REGISTRY` e
+Lo script `deploy/immagini.sh` costruisce le immagini dei componenti (api, converter, worker,
+normattiva-sync, frontend e i facoltativi mcp-specialistica, visure-sister,
+mcp-normattiva-adellorto; `COMPONENTI="api worker"` per sceglierne alcuni) e le pubblica. **La destinazione dipende dal nome**: `REGISTRY` e
 `PREFISSO` lo compongono come `REGISTRY/PREFISSO` + componente + `:versione`.
 
 Registry privato, per il cluster (`registry.intranet.provincia.lucca/atti.pa/api:0.2.0`...):
@@ -126,10 +127,12 @@ docker login registry.intranet.provincia.lucca
 deploy/immagini.sh 0.2.0
 ```
 
-Docker Hub, per il server Docker (`francesco74/atti-pa-api:0.2.0`...):
+GitHub Container Registry, per il server Docker (`ghcr.io/statocritico/aura-api:0.2.0`...). Di
+norma le pubblica il workflow `.github/workflows/immagini.yml` quando si crea un tag `v0.2.0`;
+a mano (con un token GitHub con il permesso `write:packages`):
 ```bash
-docker login
-REGISTRY=francesco74 PREFISSO=atti-pa- deploy/immagini.sh 0.2.0
+docker login ghcr.io
+REGISTRY=ghcr.io/statocritico PREFISSO=aura- deploy/immagini.sh 0.2.0
 ```
 
 Solo costruzione, senza pubblicare (per provare):

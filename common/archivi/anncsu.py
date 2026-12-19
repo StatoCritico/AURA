@@ -44,8 +44,11 @@ import httpx
 
 URL_ANNCSU = os.environ.get("POPOLA_URL_ANNCSU") or (
     "https://anncsu.open.agenziaentrate.gov.it/age-inspire/opendata/anncsu/getds.php?INDIR_{regione}")
-REGIONE_PREDEFINITA = os.environ.get("POPOLA_ANNCSU_REGIONE") or "EMIL"
-PROVINCE_PREDEFINITE = ("FC", "RA", "RN")
+# regione e province dell'ente proposte nella pagina (es. POPOLA_ANNCSU_REGIONE=LAZI,
+# POPOLA_ANNCSU_PROVINCE=RM,LT); vuote = da scegliere
+REGIONE_PREDEFINITA = (os.environ.get("POPOLA_ANNCSU_REGIONE") or "").strip().upper()
+PROVINCE_PREDEFINITE = tuple(p.strip().upper() for p in os.environ.get("POPOLA_ANNCSU_PROVINCE", "").split(",")
+                             if p.strip())
 PAGINA_ANNCSU = "https://www.anncsu.gov.it/it/consultazione-dellarchivio/open-data/"
 ATTRIBUZIONE = ("Fonte: ANNCSU – Archivio Nazionale dei Numeri Civici delle Strade Urbane (Agenzia delle Entrate e "
                 "ISTAT), indirizzario open data, CC BY 4.0")

@@ -81,7 +81,7 @@ class McpApi(unittest.TestCase):
                 gruppi = await G.assicura_gruppi(db, ente.id)
                 await db.flush()
                 utenti = {}
-                for nome, gruppo, email in (("admin", "ADMIN", None), ("rup", "RUP", "paolo.bianco@auslromagna.it"),
+                for nome, gruppo, email in (("admin", "ADMIN", None), ("rup", "RUP", "paolo.bianco@ausl.example.it"),
                                             ("tecnico", "TECNICI", None), ("ospite", "VISITATORI", None)):
                     u = User(ente_id=ente.id, username=nome, origine="LOCALE", email=email,
                              password_hash=pw.calcola(PASSWORD), ruoli=[])

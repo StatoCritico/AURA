@@ -127,7 +127,8 @@ TRATTATIVE = 2  # entityTypeId delle trattative (deal) nelle API crm.item.*
 ENTITA_CONTRATTI = 1044  # processo intelligente «Contratti» delle copie notturne
 CAMPO_RUP = "ufCrm13Rup"  # campo utente RUP dell'elemento
 CAMPO_RESPONSABILE = "assignedById"  # Responsabile = RUP (D86)
-DOMINIO_EMAIL = "auslromagna.it"  # dominio obbligatorio delle e-mail dei RUP (come le copie notturne)
+# dominio obbligatorio delle e-mail dei RUP (es. «ente.it», come le copie notturne); vuoto = nessun controllo
+DOMINIO_EMAIL = ""
 
 
 def mappatura_predefinita() -> dict[str, Any]:

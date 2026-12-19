@@ -48,7 +48,7 @@ FINESTRA = "01:30-05:30"
 PAUSA = 3.0  # secondi tra due richieste al WFS
 MASSIMO = 1500  # richieste per notte
 RINNOVO = 60 * 86400  # secondi: un contorno trovato si riscarica dopo 60 giorni
-AGENTE = "AURA-patrimonio/1.0 (AUSL della Romagna; giro notturno dei contorni, una richiesta alla volta)"
+AGENTE = "AURA-patrimonio/1.0 (+https://github.com/StatoCritico/AURA; giro notturno dei contorni)"
 FERMA = {403, 429, 503}
 
 

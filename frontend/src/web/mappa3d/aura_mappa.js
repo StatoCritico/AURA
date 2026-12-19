@@ -36,7 +36,7 @@
 //                { tipo: "sedi", sedi, inquadra }                                sedi = GET /mappa/sedi (filtrate)
 //                { tipo: "etichette", nomi, codici }  livello fino a cui scrivere nomi e codici: 0 nessuno, 1 ospedali,
 //                                                     2 distretto (con gli ospedali), 3 territorio (tutte)
-//                { tipo: "livelli", livelli }   { tipo: "modo", modo: "2d"|"3d"|"modello" }   { tipo: "romagna" }   { tipo: "inquadra" }
+//                { tipo: "livelli", livelli }   { tipo: "modo", modo: "2d"|"3d"|"modello" }   { tipo: "territorio" }   { tipo: "inquadra" }
 //                { tipo: "vai", id, zoom }           vola sulla sede id (zoom predefinito 17,5) e la segna con un anello
 //  pagina → app  { tipo: "pronto" } (script caricato: l'app manda «configura» e le sedi; i messaggi arrivati prima che
 //                la mappa sia pronta aspettano in coda)  { tipo: "caricata" } (mappa disegnata)
@@ -58,7 +58,7 @@
   const OPACITA_RETINO = 0.35;               // velatura uniforme del colore della sede sui contorni (1/12/2026: niente righe)
   const ZOOM_CONTORNI = 15;                  // da qui i contorni delle sedi (a 15 un ospedale è largo qualche centinaio di px)
   // (17/12/2026) rotella più veloce di quella di serie di MapLibre (1/450): uno scatto ≈ 0,4 livelli di zoom, così con
-  // due-tre giri si passa dalla Romagna intera (zoom 9) al singolo edificio (zoom 18-19). Prima versione 1/130 e 1/50,
+  // due-tre giri si passa dal territorio dell'ente (zoom 9) al singolo edificio (zoom 18-19). Prima versione 1/130 e 1/50,
   // giudicata un po' troppo veloce dall'utente: ridotta del 20% (17/12 pomeriggio)
   const ROTELLA = 1 / 162.5, TOUCHPAD = 1 / 62.5;
   const ZOOM_PARTICELLA_MAX = 19.5;          // doppio clic: inquadratura della particella, mai più vicino di così
@@ -107,7 +107,7 @@
       case "livelli": livelli(d.livelli || {}); break;
       case "modo": modo(MODI.includes(d.modo) ? d.modo : "2d"); break;
       case "vai": vai(d); break;
-      case "romagna": romagna(true); break;
+      case "territorio": territorio(true); break;
       case "etichette": etichette(d); break;
       case "inquadra": inquadra(); break;
       // (18/12/2026) contorno appena ricalcolato di una sede (Identifica, dopo la conferma)
@@ -194,7 +194,7 @@
 
   function crea() {
     const r = stato.config.riquadro;          // [[sud, ovest], [nord, est]]
-    const b = Array.isArray(r) && r.length === 2 ? [[r[0][1], r[0][0]], [r[1][1], r[1][0]]] : [[11.40, 43.70], [12.85, 44.80]];
+    const b = Array.isArray(r) && r.length === 2 ? [[r[0][1], r[0][0]], [r[1][1], r[1][0]]] : [[6.6, 36.6], [18.6, 47.1]];
     const origine = (u) => { try { return new URL(u, location.href).origin; } catch { return location.origin; } };
     const m = new ml.Map({
       container: "mappa", bounds: b, fitBoundsOptions: { padding: 16 }, maxZoom: 20, minZoom: 4.5, maxPitch: 80,
@@ -432,7 +432,7 @@
     aggiornaAttribuzione();
     if (stato.pronta) contorniNellaVista();
   }
-  function romagna(anima) {
+  function territorio(anima) {   // vista d'apertura dell'ente (config.riquadro, profilo dell'ente)
     const r = stato.config.riquadro;
     if (!Array.isArray(r) || r.length !== 2) return;
     if (stato.modo !== "2d") modo("2d", false);

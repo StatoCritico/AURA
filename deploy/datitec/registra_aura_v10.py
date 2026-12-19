@@ -14,8 +14,8 @@ si modifica solo con script). Dipartimento Tecnico AUSL Romagna.
 Non cancella nulla. Si puo' rilanciare: quello che e' gia' a posto non viene toccato. --prova mostra e non scrive.
 
 Uso (dal PC, rete aziendale o VPN; PowerShell nella cartella dello script):
-  python registra_aura_v10.py --url https://ai-patrimonio.auslromagna.it --utente admin@nocobase.com --prova
-  python registra_aura_v10.py --url https://ai-patrimonio.auslromagna.it --utente admin@nocobase.com
+  python registra_aura_v10.py --url https://ai-patrimonio.ente.example --utente admin@nocobase.com --prova
+  python registra_aura_v10.py --url https://ai-patrimonio.ente.example --utente admin@nocobase.com
 La password si chiede a schermo (o variabile NB_PASSWORD). Solo librerie standard di Python 3.
 """
 import argparse, getpass, json, os, urllib.error, urllib.parse, urllib.request

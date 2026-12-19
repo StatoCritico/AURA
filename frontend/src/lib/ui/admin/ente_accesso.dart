@@ -314,7 +314,7 @@ class _AccessoEntePageState extends State<AccessoEntePage> {
                     ),
                   if (!_kcDaAmbiente) ...[
                     _campo('Issuer (indirizzo del realm)', _kcIssuer,
-                        aiuto: 'Es. https://sso.auslromagna.it/realms/aziendale'),
+                        aiuto: 'Es. https://sso.ente.it/realms/ente'),
                     _campo('Client ID', _kcClient, aiuto: 'Client "confidential" creato nel realm per AURA'),
                     _campo('Client secret', _kcSecret,
                         aiuto: _kcSegreto

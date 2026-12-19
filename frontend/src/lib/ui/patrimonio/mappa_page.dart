@@ -26,7 +26,8 @@ import 'vista_mappa.dart';
 /// - Rotella = zoom, trascinamento = spostamento (in 3D tasto destro o Ctrl + trascinamento ruota e
 ///   inclina): li gestisce MapLibre dentro l'iframe; nessun widget Flutter sta sopra la mappa (il
 ///   pannello dei livelli è a fianco), così gli eventi arrivano all'iframe.
-/// - Apertura sulle tre province romagnole ([riquadroRomagna]); filtro per ambito; 2D / 3D come in
+/// - Apertura sul territorio dell'ente (`riquadro` di /mappa/config, profilo dell'ente; [riquadroItalia] se
+///   manca); filtro per ambito; 2D / 3D come in
 ///   EuGEnio (edifici estrusi dagli archivi di EuGEnio dove ci sono); clic su una sede → scheda
 ///   sintetica con la freccia verso la sede.
 /// - Sotto i comandi il riepilogo dell'API (`diagnosi`): quante sedi e perché alcune non hanno
@@ -44,11 +45,15 @@ class MappaPatrimonio extends StatefulWidget {
   /// Per le prove: collegamento con la mappa (messaggi mandati e ricevuti).
   final ControlloVistaMappa? controllo;
 
-  /// Vista d'apertura: Ravenna, Forlì-Cesena e Rimini ([[sud, ovest], [nord, est]]).
-  static const riquadroRomagna = [
-    [43.70, 11.40],
-    [44.80, 12.85],
+  /// Vista d'apertura predefinita ([[sud, ovest], [nord, est]]): l'Italia; quella dell'ente arriva da
+  /// /mappa/config (Amministrazione → Profilo dell'ente).
+  static const riquadroItalia = [
+    [36.6, 6.6],
+    [47.1, 18.6],
   ];
+
+  /// Etichetta del pulsante che torna alla vista d'apertura, se il profilo dell'ente non ha il territorio.
+  static const territorioPredefinito = 'Territorio';
 
   /// Da questo zoom particelle e contorni dei fabbricati (e gli edifici ad anello).
   static const zoomDettaglio = 16;
@@ -171,7 +176,7 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
         if (_fonte('ortofoto') == null && _fonte('mappa') != null) _livelli['mappa'] = true;
         _errore = null;
       });
-      // con un ambito scelto si inquadrano le sue sedi; senza, resta la Romagna
+      // con un ambito scelto si inquadrano le sue sedi; senza, resta il territorio dell'ente
       if (_vistaPronta && _configurata) {
         _inviaSedi(inquadra: _ambito.isNotEmpty);
       } else if (_vistaPronta) {
@@ -199,6 +204,12 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
       ];
 
   int _conta(bool Function(Map<String, dynamic>) prova) => _sedi.where(prova).length;
+
+  /// Nome breve del territorio dell'ente (profilo dell'ente), etichetta del pulsante della vista d'apertura.
+  String get _territorio {
+    final t = '${_config?['territorio'] ?? ''}'.trim();
+    return t.isEmpty ? MappaPatrimonio.territorioPredefinito : t;
+  }
 
   int get _zoomDettaglio => (_config?['zoom_dettaglio'] as num?)?.toInt() ?? MappaPatrimonio.zoomDettaglio;
 
@@ -353,7 +364,7 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
                 (_config?['edifici3d'] as String? ?? '').isEmpty
                     ? 'Archivio degli edifici 3D non configurato: la vista 3D inclina solo l\'ortofoto.'
                     : 'Con «3D» gli edifici si alzano dallo zoom 15 dove EuGEnio ha gli archivi (DB topografici '
-                        'regionali, in Romagna il DBTR dei comuni principali). Ctrl + trascinamento ruota e inclina. '
+                        'regionali, per esempio il DBTR dell\'Emilia-Romagna). Ctrl + trascinamento ruota e inclina. '
                         '«Modello»: da vicino gli edifici con i tetti (disegnati dagli utenti con la tegola del riquadro '
                         '«Coperture», salvati in AURA, o stimati da EuGEnio) e le finestre indicative (1/8 della '
                         'superficie in pianta per piano), come i «Modelli 3D» di EuGEnio.',
@@ -493,9 +504,9 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
     // caselle filtro a larghezza fissa (1/12/2026: più spazio per la mappa)
     final strumenti = Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
       OutlinedButton.icon(
-        onPressed: () => _vista.invia({'tipo': 'romagna'}),
+        onPressed: () => _vista.invia({'tipo': 'territorio'}),
         icon: const Icon(Icons.map_outlined),
-        label: const Text('Romagna'),
+        label: Text(_territorio),
       ),
       OutlinedButton.icon(
         onPressed: visibili.isEmpty ? null : () => _vista.invia({'tipo': 'inquadra'}),

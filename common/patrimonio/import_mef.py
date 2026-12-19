@@ -2,15 +2,15 @@
 
 Riprende la lettura del censimento di EuGEnio (StatoCritico/eugenio, fase7-territorio/territorio/
 immobili_pa.py: nomi brevi delle colonne, formato dell'identificativo catastale) senza pandas,
-perché all'API servono solo le righe di un ente (per l'AUSL della Romagna 898 righe su 43.217
-del file degli enti del Servizio sanitario nazionale).
+perché all'API servono solo le righe di un ente (per una grande azienda sanitaria circa 900 righe
+su 43.217 del file degli enti del Servizio sanitario nazionale).
 
 Fonte: MEF – Dipartimento dell'Economia, progetto «Patrimonio della PA» (art. 2, c. 222,
 L. 191/2009), beni immobili al 31/12/2023, licenza CC BY 4.0. Pagina dell'anno:
 https://www.de.mef.gov.it/it/attivita_istituzionali/patrimonio_pubblico/censimento_immobili_pubblici/open_data_immobili/dati_immobili_2023.html
 Uno ZIP per tipologia di amministrazione (le aziende sanitarie in
 `Imm_Enti_Locali_del_Servizio_Sanitario_Nazionale_2023.zip`, ~1,8 MB) con un CSV: `;`, virgolette,
-Windows-1252, virgola decimale, codice fiscale dell'ente tra parentesi quadre (`[02483810392]`).
+Windows-1252, virgola decimale, codice fiscale dell'ente tra parentesi quadre (`[01234567890]`).
 
 Identificativo catastale (più identificativi separati da `;` per le unità graffate):
 - terreni:    `comune:sezione:foglio:particella:denominatore:tipo:subalterno`  (es. `H199:A:101:35:::`)
@@ -41,7 +41,6 @@ MEF_PAGINA = (MEF_BASE + "/it/attivita_istituzionali/patrimonio_pubblico/censime
               "open_data_immobili/dati_immobili_{anno}.html")
 # file degli enti del Servizio sanitario nazionale (ASL, AO, IRCCS pubblici)
 FILE_SANITA = "Imm_Enti_Locali_del_Servizio_Sanitario_Nazionale_{anno}.zip"
-CF_AUSL_ROMAGNA = "02483810392"
 ATTRIBUZIONE = ("Fonte: MEF – Dipartimento dell'Economia, «Patrimonio della PA», dati beni immobili al 31/12/{anno} "
                 "(CC BY 4.0). Lettura del censimento ripresa da EuGEnio – eugenio.statocritico.it")
 MAX_BYTE = 200 * 1024 * 1024  # un CSV MEF nazionale dei Comuni di una regione resta sotto i 150 MB
@@ -277,7 +276,7 @@ def _indirizzo(r: dict[str, Any]) -> str:
 
 
 def sedi_da_mef(righe: list[dict[str, Any]], anno: int = ANNO_PREDEFINITO) -> list[dict[str, Any]]:
-    """Una sede per compendio MEF (es. «Ospedale "Maurizio Bufalini" di Cesena»); i beni senza
+    """Una sede per compendio MEF (es. «Ospedale "San Luca" di Esempio»); i beni senza
     compendio si raggruppano per comune, indirizzo e civico."""
     gruppi: dict[str, list[dict]] = defaultdict(list)
     for r in righe:

@@ -16,6 +16,7 @@ indicato») e nelle risorse (`license_type` = A21_CCBY40 del vocabolario DCAT-AP
 from __future__ import annotations
 
 import json
+import os
 import re
 import unicodedata
 from typing import Any
@@ -37,8 +38,17 @@ SEDI = (
     "tar-puglia-lecce", "tar-sardegna", "tar-sicilia-catania", "tar-sicilia-palermo", "tar-toscana", "tar-umbria",
     "tar-valle-d-aosta", "tar-veneto", "trga-bolzano", "trga-trento",
 )  # fmt: skip
-# senza sede: il TAR competente per la Romagna e il Consiglio di Stato
-SEDI_PREDEFINITE = ("tar-emilia-romagna-bologna", "cds")
+# senza sede: il Consiglio di Stato e le sedi di OPENGA_SEDI_PREDEFINITE (codici separati da virgole,
+# es. il TAR competente per il territorio dell'ente: «tar-toscana,cds»)
+SEDI_PREDEFINITE = ("cds",)
+
+
+def sedi_predefinite() -> list[str]:
+    """Sedi interrogate quando la richiesta non ne indica una: OPENGA_SEDI_PREDEFINITE (solo i
+    codici del catalogo) oppure il Consiglio di Stato."""
+    scelte = [x.strip().lower() for x in os.environ.get("OPENGA_SEDI_PREDEFINITE", "").split(",") if x.strip()]
+    valide = [x for x in dict.fromkeys(scelte) if x in SEDI]
+    return valide or list(SEDI_PREDEFINITE)
 _SINONIMI = {"consiglio di stato": "cds", "consiglio-di-stato": "cds", "cga": "cga-sicilia"}
 MAX_RISORSE = 3  # periodi letti per sede senza anno (i più recenti)
 MAX_RISULTATI = 25
@@ -54,7 +64,7 @@ def risolvi_sede(sede: str | None) -> list[str]:
     """Organizzazioni da interrogare: quella indicata (codice o parte del nome, es. «Bologna»,
     «Consiglio di Stato») o le predefinite. ValueError se non si trova o è ambigua."""
     if not sede or not sede.strip():
-        return list(SEDI_PREDEFINITE)
+        return sedi_predefinite()
     s = _SINONIMI.get(sede.strip().lower()) or _semplice(sede)
     if s in SEDI:
         return [s]
@@ -62,7 +72,7 @@ def risolvi_sede(sede: str | None) -> list[str]:
     if len(trovate) == 1:
         return trovate
     if not trovate:
-        raise ValueError(f"Sede non trovata nel catalogo OpenGA: «{sede}» (es. cds, tar-emilia-romagna-bologna)")
+        raise ValueError(f"Sede non trovata nel catalogo OpenGA: «{sede}» (es. cds, tar-lazio-roma)")
     raise ValueError(f"Sede ambigua: «{sede}» può essere {', '.join(trovate)}")
 
 

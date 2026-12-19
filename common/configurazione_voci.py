@@ -41,7 +41,7 @@ log = logging.getLogger("aura.configurazione_voci")
 # Tempo massimo per guardare la cartella CONTRATTI (una condivisione di rete può non rispondere)
 TEMPO_CARTELLA = 2.0
 
-ENV = "file .env su datitec"  # dove si configura ciò che sta solo sul server
+ENV = "file .env del server"  # dove si configura ciò che sta solo sul server
 
 
 @dataclass(frozen=True)

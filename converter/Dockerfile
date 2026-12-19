@@ -8,9 +8,9 @@
 FROM python:3.12-slim
 
 # Licenza (AGPL-3.0-or-later): etichette OCI e testo nell'immagine
-LABEL org.opencontainers.image.title="atti-pa-converter" \
+LABEL org.opencontainers.image.title="aura-converter" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later" \
-      org.opencontainers.image.source="https://github.com/francesco74/atti-pa"
+      org.opencontainers.image.source="https://github.com/StatoCritico/AURA"
 COPY LICENSE NOTICE /usr/share/licenses/atti-pa/
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

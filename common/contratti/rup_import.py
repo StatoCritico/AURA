@@ -93,7 +93,7 @@ _MESI_CF = "ABCDEHLMPRST"
 def pulisci_cf(cf: str | None) -> str:
     """Codice fiscale senza spazi, punti, trattini e caratteri invisibili (spazi unificatori,
     trattini morbidi, spazi a larghezza zero che Word lascia nei documenti): solo lettere e cifre,
-    in maiuscolo (18/12/2026: «MNTLSN61P57C574X» con un carattere invisibile risultava sbagliato)."""
+    in maiuscolo (18/12/2026: «VRDLRA61P57C574V» con un carattere invisibile risultava sbagliato)."""
     return re.sub(r"[^A-Z0-9]", "", (cf or "").upper())
 
 

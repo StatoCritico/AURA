@@ -1,4 +1,4 @@
--- AURA - Contratti: codice unico (18/12/2026). Su datitec la tabella contratti non aveva gli indici unici
+-- AURA - Contratti: codice unico (18/12/2026). In produzione la tabella contratti non aveva gli indici unici
 -- previsti dallo schema del piano (uq_contratti_codice, uq_contratti_progressivo): un GS04 scritto a mano è
 -- stato inserito due volte, e due contratti creati nello stesso momento potrebbero prendere lo stesso numero.
 --

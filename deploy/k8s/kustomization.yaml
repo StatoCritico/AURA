@@ -81,6 +81,7 @@ configMapGenerator:
       - sql/0111_identifica.sql
       - sql/0112_server_mcp_specialistica.sql
       - sql/0113_visure_sister.sql
+      - sql/0118_ente_territorio.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

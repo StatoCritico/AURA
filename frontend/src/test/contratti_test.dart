@@ -38,7 +38,7 @@ void main() {
       {'id': 6, 'ccnn': 'CC06', 'denominazione': 'Correttivo'},
     ],
     'rup': [
-      {'id': 1, 'nome': 'Paolo Bianco', 'email': 'paolo.bianco@auslromagna.it'},
+      {'id': 1, 'nome': 'Paolo Bianco', 'email': 'paolo.bianco@ausl.example.it'},
     ],
     'famiglie': ['affidamento', 'accordo_quadro', 'contratto_applicativo', 'servizio_professionale', 'gara', 'global'],
     'sottovoci': ['diretto', 'accordo_quadro', 'contratto_applicativo', 'gara', 'global'],

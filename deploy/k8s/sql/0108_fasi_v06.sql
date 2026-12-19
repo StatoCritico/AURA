@@ -53,7 +53,7 @@ CREATE TABLE tmp_fasi_v06 (
     bitrix_servizi VARCHAR(60)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- stessa collazione della tabella fasi (su datitec fasi è utf8mb4_unicode_ci e il database ha utf8mb4_0900_ai_ci)
+-- stessa collazione della tabella fasi (in produzione fasi è utf8mb4_unicode_ci e il database ha utf8mb4_0900_ai_ci)
 SET @sql := CONCAT('ALTER TABLE tmp_fasi_v06 CONVERT TO CHARACTER SET utf8mb4 COLLATE ', @coll_fasi);
 PREPARE passo FROM @sql; EXECUTE passo; DEALLOCATE PREPARE passo;
 
@@ -224,7 +224,7 @@ CREATE TABLE tmp_fasi_v04_v06 (
     provvisorio  CHAR(2) NOT NULL   -- codice provvisorio durante lo scambio: 09 -> A9, 45 -> E5
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- stessa collazione della tabella fasi (su datitec fasi è utf8mb4_unicode_ci e il database ha utf8mb4_0900_ai_ci)
+-- stessa collazione della tabella fasi (in produzione fasi è utf8mb4_unicode_ci e il database ha utf8mb4_0900_ai_ci)
 SET @sql := CONCAT('ALTER TABLE tmp_fasi_v04_v06 CONVERT TO CHARACTER SET utf8mb4 COLLATE ', @coll_fasi);
 PREPARE passo FROM @sql; EXECUTE passo; DEALLOCATE PREPARE passo;
 

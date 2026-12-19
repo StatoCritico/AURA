@@ -43,9 +43,9 @@ class Settings(BaseSettings):
 
     # Database (valore per lo sviluppo locale, come in .env.example)
     database_url: str = "mysql+aiomysql://atti_pa:password@localhost:3306/atti_pa"
-    # AURA: database NocoBase già in produzione su datitec (MySQL 8.4, porta 3307), fonte
+    # AURA: database NocoBase già in produzione in produzione (MySQL 8.4, porta 3307), fonte
     # autorevole di sedi, catasto, padiglioni, contratti, operatori... (progettazione/aura_nocobase.md).
-    # Es. mysql+aiomysql://aura:<password>@datitec:3307/nocobase. Vuota (sviluppo, test): le tabelle
+    # Es. mysql+aiomysql://aura:<password>@server:3307/nocobase. Vuota (sviluppo, test): le tabelle
     # di NocoBase si cercano nello stesso database di AURA, con la stessa sessione.
     nocobase_database_url: str = ""
     # Codice dell'ente AURA a cui appartengono i dati di NocoBase (le tabelle di NocoBase non hanno
@@ -160,7 +160,7 @@ class Settings(BaseSettings):
     login_tentativi: int = 5
     # AURA: accesso con Keycloak (OpenID Connect, authorization code + PKCE). Valgono per gli
     # enti che non hanno una configurazione propria (Amministrazione -> Accesso). L'issuer è
-    # l'indirizzo del realm, es. https://sso.auslromagna.it/realms/aziendale; il segreto del
+    # l'indirizzo del realm, es. https://sso.ente.it/realms/ente; il segreto del
     # client va nel Secret. Vuoti = accesso con Keycloak non disponibile.
     keycloak_issuer: str = ""
     keycloak_client_id: str = ""

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -125,7 +126,11 @@ class OpenGA(_ConRete):
     def test_sede_e_periodo(self):
         self.assertEqual(openga.risolvi_sede("Bologna"), ["tar-emilia-romagna-bologna"])
         self.assertEqual(openga.risolvi_sede("Consiglio di Stato"), ["cds"])
-        self.assertEqual(openga.risolvi_sede(None), list(openga.SEDI_PREDEFINITE))
+        with mock.patch.dict(os.environ, {"OPENGA_SEDI_PREDEFINITE": ""}):
+            self.assertEqual(openga.risolvi_sede(None), ["cds"])
+        # sedi predefinite dell'ente (es. il TAR del suo territorio); i codici sconosciuti si ignorano
+        with mock.patch.dict(os.environ, {"OPENGA_SEDI_PREDEFINITE": "TAR-Toscana, cds, atlantide"}):
+            self.assertEqual(openga.risolvi_sede(None), ["tar-toscana", "cds"])
         with self.assertRaises(ValueError):
             openga.risolvi_sede("emilia")  # Bologna o Parma
         with self.assertRaises(ValueError):
