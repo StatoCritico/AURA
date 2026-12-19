@@ -1,0 +1,92 @@
+import 'dart:typed_data';
+
+import '../../api/api_client.dart';
+
+/// Client delle API del modulo RUP e dell'attivazione (`/api/v1/contratti/proposte`, api/src/routers/proposte.py).
+class AffidamentiApi {
+  AffidamentiApi(this.api);
+
+  final ApiClient api;
+  static const base = '/api/v1/contratti/proposte';
+
+  Map<String, dynamic> _m(Object? r) => (r as Map).cast<String, dynamic>();
+
+  /// Regole del modulo, chi è l'utente (`sono_rup`, `amministrativo`) e le assistenze installate.
+  Future<Map<String, dynamic>> riferimenti() async => _m(await api.get('$base/riferimenti'));
+
+  /// I moduli del RUP collegato o, con [amministrativi], quelli inviati di tutti (con `conteggi`).
+  Future<Map<String, dynamic>> elenco({bool amministrativi = false, String stato = ''}) async => _m(await api.get(base,
+      query: {if (amministrativi) 'vista': 'amministrativi', if (stato.isNotEmpty) 'stato': stato}));
+
+  Future<Map<String, dynamic>> nuova([Map<String, dynamic> dati = const {}]) async => _m(await api.post(base, dati));
+
+  Future<Map<String, dynamic>> leggi(String id) async => _m(await api.get('$base/$id'));
+
+  /// «Salva»: anche incompleto; il modulo torna con `errori` e `avvisi`.
+  Future<Map<String, dynamic>> salva(String id, Map<String, dynamic> dati) async => _m(await api.put('$base/$id', dati));
+
+  /// «Invia»: 422 con `errori` se mancano dati o un controllo non è superato.
+  Future<Map<String, dynamic>> invia(String id) async => _m(await api.post('$base/$id/invia'));
+
+  Future<void> elimina(String id) => api.delete('$base/$id');
+
+  /// Allega uno o più file (PDF o immagini) al modulo: {allegati, proposta}.
+  Future<Map<String, dynamic>> allega(String id, List<(String, Uint8List)> file, {String tipo = 'preventivo'}) async =>
+      _m(await api.postMultipartFiles('$base/$id/allegati', campi: {'tipo': tipo}, campoFile: 'file', files: file));
+
+  Future<void> togliAllegato(String id, String allegatoId) => api.delete('$base/$id/allegati/$allegatoId');
+
+  Future<Uint8List> scaricaAllegato(String id, String allegatoId) => api.getBytes('$base/$id/allegati/$allegatoId');
+
+  /// Controllo assistito degli importi modulo ↔ preventivo (solo avvisi).
+  Future<Map<String, dynamic>> controlloImporti(String id) async => _m(await api.post('$base/$id/controllo-importi'));
+
+  Future<List<Map<String, dynamic>>> operatori(String q) async {
+    final r = _m(await api.get('$base/operatori', query: {'q': q}));
+    return (r['operatori'] as List? ?? const []).cast<Map<String, dynamic>>();
+  }
+
+  /// Autocompletamento di DL (`dl`) e CSE (`cse`): affidatari di incarichi professionali con il ruolo attivo
+  /// ({nome, contratti, ruoli}); la casella resta libera.
+  Future<List<Map<String, dynamic>>> persone(String ruolo, {String q = ''}) async {
+    final r = _m(await api.get('$base/persone', query: {'ruolo': ruolo, if (q.isNotEmpty) 'q': q}));
+    return (r['persone'] as List? ?? const []).cast<Map<String, dynamic>>();
+  }
+
+  Future<List<Map<String, dynamic>>> _suggerimenti(String id, String cosa, String? testo) async {
+    final r = _m(await api.post('$base/$id/$cosa/suggerisci', {if (testo != null && testo.isNotEmpty) 'testo': testo}));
+    return (r['suggerimenti'] as List? ?? const []).cast<Map<String, dynamic>>();
+  }
+
+  /// Le proposte di CPV di AURA per l'affidamento (common.cpv).
+  Future<List<Map<String, dynamic>>> suggerisciCpv(String id, {String? testo}) => _suggerimenti(id, 'cpv', testo);
+
+  /// Le proposte di CCNL di AURA per l'affidamento (common.ccnl).
+  Future<List<Map<String, dynamic>>> suggerisciCcnl(String id, {String? testo}) => _suggerimenti(id, 'ccnl', testo);
+
+  /// Titoli simili a [titolo] fra contratti e affidamenti: {titolo, soglia, simili}.
+  Future<Map<String, dynamic>> titoliSimili(String id, String titolo) async =>
+      _m(await api.get('$base/$id/titoli-simili', query: {'titolo': titolo}));
+
+  Future<Map<String, dynamic>> prendi(String id) async => _m(await api.post('$base/$id/prendi'));
+
+  Future<Map<String, dynamic>> assegna(String id, String assegnatarioId) async =>
+      _m(await api.post('$base/$id/assegna', {'assegnatario_id': assegnatarioId}));
+
+  /// Titolo (con `conferma_titolo`), CPV, CCNL e note dell'attivatore; risponde anche con i `simili`.
+  Future<Map<String, dynamic>> amministrativo(String id, Map<String, dynamic> dati) async =>
+      _m(await api.put('$base/$id/amministrativo', dati));
+
+  Future<Map<String, dynamic>> respingi(String id, String motivo) async =>
+      _m(await api.post('$base/$id/respingi', {'motivo': motivo}));
+
+  Future<List<Map<String, dynamic>>> assegnatari() async {
+    final r = _m(await api.get('$base/assegnatari'));
+    return (r['assegnatari'] as List? ?? const []).cast<Map<String, dynamic>>();
+  }
+
+  /// Crea il contratto: {contratto, cartella, documenti, avvisi}; 422 con `errori` se manca qualcosa.
+  Future<Map<String, dynamic>> creaContratto(String id) async => _m(await api.post('$base/$id/crea-contratto'));
+
+  Future<Map<String, dynamic>> riprovaCartella(String id) async => _m(await api.post('$base/$id/cartella'));
+}

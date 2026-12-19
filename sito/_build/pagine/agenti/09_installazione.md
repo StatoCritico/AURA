@@ -46,6 +46,10 @@ delle unità catastali e codice proposto negli import se il profilo non ne ha), 
 «Censito in <nome>» della sede; vuota: «Censito nel gestionale tecnico»), `OPENGA_SEDI_PREDEFINITE` (sedi della
 giustizia amministrativa senza sede indicata; vuota: Consiglio di Stato), `POPOLA_ANNCSU_REGIONE` e
 `POPOLA_ANNCSU_PROVINCE` (proposte in Archivi → Popola → Posizioni), `CONTRATTI_CATEGORIE_ETICHETTE` (es.
-`A=Sisma 2016`; predefinita A = «Emergenze e calamità»). Rete in uscita: AURA oggi **non supporta un proxy HTTP in
+`A=Sisma 2016`; predefinita A = «Emergenze e calamità»). Vocabolari dei contratti (@/installazione.html#env-contratti):
+`CPV_AGGIORNA_GIORNI` (30; 0 = mai), `CPV_REPOSITORY_URL` (vuota = repository pubblico di AURA su
+raw.githubusercontent.com), `CCNL_AGGIORNA_GIORNI` (7; 0 = mai);
+`AURA_MODELLI_DICHIARAZIONI` (modelli ODT delle dichiarazioni di conflitto di interessi). Il worker esce verso
+`raw.githubusercontent.com` e `www.cnel.it`. Migrazioni dei Nuovi affidamenti: 0120, 0121, 0122, 0125, 0130. Rete in uscita: AURA oggi **non supporta un proxy HTTP in
 uscita** (la protezione contro gli indirizzi interni rifiuterebbe le richieste): le uscite si consentono dal
 firewall. @/installazione.html#rete-uscita

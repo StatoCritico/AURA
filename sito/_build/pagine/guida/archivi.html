@@ -53,6 +53,28 @@ lead: Le fonti esterne e le banche dati da cui AURA prende norme, sedi, catasto 
 <!-- figura: guida-b/archivi-aggiornamenti.webp | Aggiornamenti: fonti aggiornate ogni notte e temi sorvegliati | Fonti aggiornate ogni notte e temi sorvegliati -->
 <h3 id="aggiornamenti-fonti">Fonti</h3>
 <p>Ogni fonte ha la sua pianificazione e lo stato dell'ultimo avvio. <strong>Normattiva</strong> aggiorna ogni notte i testi vigenti delle norme della libreria; altre fonti (codici ISTAT dei comuni, codici catastali) hanno cadenze più lunghe. <span class="tasto">Aggiorna ora</span> avvia subito l'aggiornamento di una fonte; <span class="tasto">Nuova fonte</span> ne aggiunge una (nome, tipo, indirizzo del sito, quando si aggiorna).</p>
+<p>In fondo all'elenco ci sono due riquadri per i vocabolari dei contratti.</p>
+<h4 id="aggiornamenti-fonti-ccnl">Contratti collettivi (CNEL)</h4>
+<p>L'elenco dei contratti collettivi nazionali dell'<strong>Archivio del CNEL</strong>, usato per proporre il CCNL
+degli <a href="@/guida/contratti.html#nuovi-affidamenti-ccnl">affidamenti</a>: codice alfanumerico unico, titolo,
+stato (vigente, confluito, cessato), firmatari, scadenza e attività ATECO collegate dal CNEL per le stazioni
+appaltanti. Il riquadro mostra versione, numero di CCNL validi e di settore, collegamenti ATECO e gli ultimi
+aggiornamenti. Il worker scarica i file pubblici del CNEL <strong>ogni settimana</strong> (subito, se l'elenco è
+vuoto); <span class="tasto">Aggiorna ora</span> lo fa subito. Se il server non raggiunge il sito del CNEL,
+<span class="tasto">Carica file del CNEL</span> accetta i file Excel scaricati a mano dalla pagina indicata nel
+riquadro (uno, due o tre insieme). Prima del primo scarico le proposte usano un piccolo elenco di CCNL di settore
+incluso in AURA. I codici tolti dal CNEL restano, segnati non validi.</p>
+<!-- figura: affidamenti/aff-fonte-ccnl.webp | Riquadro Contratti collettivi (CNEL) con Carica file del CNEL e Aggiorna ora | Contratti collettivi (CNEL) -->
+<h4 id="aggiornamenti-fonti-cpv">Vocabolario CPV</h4>
+<p>I codici del vocabolario comune per gli appalti (<strong>CPV 2008</strong>), con versione, data, codici validi e
+selezionabili e lo storico. Il vocabolario è incluso in AURA e si carica da solo alla prima installazione.
+<strong>Ogni mese</strong> AURA controlla se nel <strong>repository di AURA su GitHub</strong> è pubblicata una
+versione più nuova del vocabolario e, se c'è, la scarica, ne verifica l'impronta e il numero di codici e la
+importa; <span class="tasto">Controlla ora</span> fa il controllo subito. Quando non c'è niente di nuovo l'esito è
+«Nessuna versione nuova nel repository di AURA». <span class="tasto">Carica il file di TED</span> importa il file
+ufficiale scaricato da TED (XML, Excel, CSV o ZIP), per avere anche le altre lingue. I codici tolti da una versione
+nuova restano, segnati non validi, perché possono essere già usati nei contratti.</p>
+<!-- figura: affidamenti/aff-fonte-cpv.webp | Riquadro Vocabolario CPV con Carica il file di TED e Controlla ora | Vocabolario CPV -->
 <h3 id="aggiornamenti-temi">Temi sorvegliati</h3>
 <p>Un tema è un argomento normativo che l'ufficio vuole seguire (es. «Revisione prezzi»). <span class="tasto">Nuovo tema</span>: nome, descrizione, parole chiave (una ricerca per riga), articoli e atti collegati (URN, uno per riga), ogni quanti giorni controllare (da 1 a 90). AURA cerca su Normattiva gli atti pubblicati dopo l'ultimo giro e registra le novità. <span class="tasto">Controlla ora</span> mette il tema in coda per un controllo immediato. Ogni novità si classifica con <span class="tasto">È materiale</span> o <span class="tasto">Non è materiale</span>; <span class="tasto">Correggi la classificazione</span> rimedia a un errore.</p>
 <h3 id="aggiornamenti-avvisi">I miei avvisi normativi</h3>

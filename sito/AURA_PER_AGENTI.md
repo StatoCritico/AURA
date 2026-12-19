@@ -321,7 +321,7 @@ Le sedi dell'ente su mappa e in tabella, la correzione delle particelle, ambiti,
 Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service) con ordini di lavoro, ruoli, cronologia e documenti; vocabolari, operatori economici, RUP e assistenti al RUP.
 
 - Guida: https://aura.statocritico.it/guida/contratti.html
-- Schede (9): Contratti, Tipi di contratto, Codici, Tipi di ruolo, Classificazioni, Categorie, Operatori, RUP, Assistenti
+- Schede (10): Contratti, Nuovi affidamenti, Tipi di contratto, Codici, Tipi di ruolo, Classificazioni, Categorie, Operatori, RUP, Assistenti
 
 #### Contratti → Contratti
 
@@ -337,6 +337,7 @@ Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service)
   - **Global**: Global service (codice GSNN, es. GS04), con gli ordini di lavoro. → https://aura.statocritico.it/guida/contratti.html#contratti-global
   - **Scheda del contratto**: Si apre con un doppio clic: schede annidate secondo la famiglia del contratto. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto
     - **Dati**: Tutti i campi del contratto, modificabili tranne codice, anno, categoria, progressivo e sigla (fissi dalla creazione); pulsante «Crea atto». → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-dati
+    - **CIG e CUP**: I CIG e i CUP del contratto, uno principale ciascuno, con il controllo dei codici. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-cig-cup
     - **Ordini di lavoro**: Ordini di lavoro (OdL) del contratto, ciascuno con progetto, avvio, importo, ordinato e residuo; nome come «AQ03CA04 OdL 02» o «26L05 OdL 01». Sostituiscono gli interventi (tutti i contratti tranne accordi quadro e servizi professionali). → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-ordini-lavoro
     - **Contratti applicativi**: Solo negli accordi quadro: i contratti applicativi con numero di OdL, ordinato e residuo. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-applicativi
     - **Ruoli**: Persone che ricoprono i ruoli del contratto (DL, CSE, collaudatore…). → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-ruoli
@@ -344,6 +345,17 @@ Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service)
     - **Cronologia**: Eventi del contratto dai dati e dai documenti delle cartelle di fase, per anno, con la fonte, i conflitti e le lacune; esportazione CSV e DOCX. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-cronologia
     - **Documenti**: Ricerca nel testo dei documenti della cartella del contratto, con estratti citabili. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-documenti
     - **Storico**: Tutte le modifiche del contratto, campo per campo, con chi le ha fatte. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-storico
+
+#### Contratti → Nuovi affidamenti
+
+- A cosa serve: Il modulo RUP degli affidamenti diretti: il RUP lo prepara e lo invia, l'ufficio amministrativo conferma il titolo, sceglie CPV e CCNL e crea il contratto.
+- Permesso: `contratti.proposte`
+- Guida: https://aura.statocritico.it/guida/contratti.html#nuovi-affidamenti
+- Sotto-schede:
+  - **Modulo del RUP**: Più affidamenti in parallelo; la scheda mostra solo i campi della natura della prestazione e calcola gli importi; Salva e Invia all'ufficio. → https://aura.statocritico.it/guida/contratti.html#nuovi-affidamenti-modulo
+  - **Da attivare**: Per gli attivatori (permesso Presa in carico): prendi in carico, assegna, respingi, titolo, CPV, CCNL e Crea contratto. → https://aura.statocritico.it/guida/contratti.html#nuovi-affidamenti-da-attivare
+  - **Scelta del CPV**: Finestra Proposte di AURA, Cerca e Albero, con i codici non selezionabili in grigio. → https://aura.statocritico.it/guida/contratti.html#nuovi-affidamenti-cpv
+  - **Scelta del CCNL**: Finestra Proposte di AURA, Cerca e Per settore sull'Archivio dei contratti collettivi del CNEL. → https://aura.statocritico.it/guida/contratti.html#nuovi-affidamenti-ccnl
 
 #### Contratti → Tipi di contratto
 
@@ -548,6 +560,8 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
 - Guida: https://aura.statocritico.it/guida/archivi.html#aggiornamenti
 - Sotto-schede:
   - **Fonti**: Stato dell'ultimo aggiornamento delle fonti esterne e «Aggiorna ora». → https://aura.statocritico.it/guida/archivi.html#aggiornamenti-fonti
+    - **Contratti collettivi (CNEL)**: Elenco dei CCNL dall'Archivio del CNEL: scarico settimanale, Aggiorna ora, Carica file del CNEL. → https://aura.statocritico.it/guida/archivi.html#aggiornamenti-fonti-ccnl
+    - **Vocabolario CPV**: Codici CPV 2008: controllo mensile della versione pubblicata nel repository di AURA, Controlla ora, Carica il file di TED. → https://aura.statocritico.it/guida/archivi.html#aggiornamenti-fonti-cpv
   - **Temi sorvegliati**: Temi normativi seguiti: novità registrate, «È materiale» / «Non è materiale». → https://aura.statocritico.it/guida/archivi.html#aggiornamenti-temi
   - **I miei avvisi normativi**: Avvisi quando cambia un articolo citato in un atto in lavorazione. → https://aura.statocritico.it/guida/archivi.html#aggiornamenti-avvisi
 
@@ -727,6 +741,8 @@ Configurazione dell'ente: profilo, accesso, strutture, gruppi e utenti, percorsi
 - Chi la vede: Amministratori.
 - Comandi: Nuovo gruppo · menu a tendina della cella (Usa / Mostra / Inattivo / Misto)
 - Guida: https://aura.statocritico.it/guida/amministrazione.html#gruppi
+- Sotto-schede:
+  - **Destinatari delle e-mail**: Per ogni tipo di e-mail di AURA gli utenti che la ricevono (primo tipo: Attivatori), con la sigla per i contratti. → https://aura.statocritico.it/guida/amministrazione.html#gruppi-destinatari-email
 
 #### Amministrazione → Utenti
 
@@ -842,10 +858,54 @@ sigla sono **fissi dalla creazione**. Dettagli: https://aura.statocritico.it/gui
   seguono.
 - **Fase del contratto** (campo «Fase», dice a che punto è): pianificazione, istruttoria, gara, affidamento,
   esecuzione, sospensione, collaudo, verifica, consegna, chiusura, revoca. **Non confonderla** con le fasi
-  00-99, che sono le sottocartelle dei documenti.
+  00-99, che sono le sottocartelle dei documenti. I contratti creati dai Nuovi affidamenti nascono sempre in
+  **istruttoria**, anche gli incarichi professionali (I, E).
 - Nell'elenco i filtri per categoria sono interruttori (più lettere = tutte quelle categorie); poi anno,
-  classificazione, fase, operatore. «Crea atto» apre Atti → Nuovo atto con il contratto già scelto. I
-  contratti nascono nell'archivio dell'ente, che assegna il codice («Aggiungi contratto» oggi è disattivato).
+  classificazione, fase, operatore. «Crea atto» apre Atti → Nuovo atto con il contratto già scelto. Gli
+  affidamenti diretti nascono dal modulo del RUP (Contratti → Nuovi affidamenti, sotto); il codice lo assegna
+  l'archivio e «Aggiungi contratto» dell'elenco resta disattivato. Un contratto può avere più CIG e più CUP, uno
+  principale ciascuno (scheda «CIG e CUP»); l'elenco ha l'oggetto esteso (titolo), l'oggetto compatto (nome della
+  cartella) e l'oggetto scritto dal RUP.
+
+### Nuovi affidamenti: modulo del RUP e attivazione
+
+Flusso degli affidamenti diretti (https://aura.statocritico.it/guida/contratti.html#nuovi-affidamenti, https://aura.statocritico.it/manuale/contratto.html#nascita):
+1. **Il RUP** (solo chi è nell'anagrafica dei RUP) compila il modulo in Contratti → Nuovi affidamenti, anche più
+   bozze insieme. La **categoria** decide la **natura**: L lavori, S servizi, I/E/O servizi di natura intellettuale
+   (incarichi a professionisti), F chiede «con posa?» (fornitura mera o con posa), R/A/P chiedono la natura;
+   **U (utenze) non passa dal modulo**. Lavori: **DL e CSE** (CSE facoltativo con avviso), categorie **OG/OS**
+   multiple (OG1, OG11, OS28, OS30 in cima), tipo di intervento, IVA; altre nature: **DEC**. DL/CSE/DEC sono testo
+   libero; DL e CSE suggeriscono i professionisti con un incarico in corso da DL o CSE. Motivazione al massimo 1000
+   caratteri; finanziamento Stato/Regione/Azienda (predefinito Azienda; CUP obbligatorio solo con Stato o Regione);
+   due date: fine dell'affidamento e, con le opzioni, una data successiva per attivarle; documento sulla sicurezza
+   tra le scelte ammesse per la natura.
+2. **Importi**: valore complessivo = base + oneri della sicurezza + opzioni; **soglia 150.000 €, opzioni
+   comprese** (dal valore uguale o superiore l'invio è rifiutato); sconto ed eventuale manodopera in € o %;
+   importo contrattuale = base − sconto + oneri (senza opzioni). Preventivi allegati (PDF o immagini) con il
+   controllo degli importi: solo avvisi.
+3. **Invia all'ufficio**: tutto controllato (schermata «Da completare»), e-mail agli **Attivatori** (scelti in
+   Amministrazione → Gruppi → Destinatari delle e-mail; se nessuno, il gruppo Amministrativi).
+4. **L'attivatore** (permesso «Presa in carico», senza scheda propria) prende in carico o assegna, respinge con il
+   motivo, conferma il **titolo** (con i titoli simili), sceglie **CPV** (principale e secondari) e **CCNL**. **Il
+   RUP non sceglie né CPV né CCNL.**
+5. **Crea contratto**: tipo AD, fase istruttoria, sigla dell'attivatore, cartella con la fase **01_Istruttoria**
+   (riepilogo del modulo, dichiarazioni di conflitto di interessi di RUP e DEC/DL, preventivi).
+
+### CPV e CCNL
+
+- **CPV** (vocabolario CPV 2008, https://aura.statocritico.it/guida/contratti.html#nuovi-affidamenti-cpv): selezionabili solo categorie e
+  sottocategorie (comunicato ANAC del 9/5/2023), più gruppi e classi senza codici più precisi sotto; **mai i codici
+  con cifra di controllo «-0»** (non accettati da alcune piattaforme regionali di e-procurement). Divisioni per
+  natura: forniture 03-44 e 48, lavori 45, servizi 50-98; un codice di altra natura chiede conferma (es. i servizi
+  di installazione di una fornitura con posa vanno come CPV secondario). Finestra: Proposte di AURA · Cerca ·
+  Albero; riaperta, riparte dall'ultimo codice scelto. Aggiornamento: ogni mese dal repository di AURA, oppure
+  file di TED caricato a mano (Archivi → Aggiornamenti → Fonti).
+- **CCNL** (https://aura.statocritico.it/guida/contratti.html#nuovi-affidamenti-ccnl): codice dell'Archivio nazionale dei contratti
+  collettivi del **CNEL** (4 caratteri, lo stesso di UniEmens), o `NA` «Non applicabile» (solo pulsante, mai
+  proposto da AURA). Proposte: prima il CCNL indicato nel preventivo; per gli **incarichi professionali** per primo
+  il CCNL degli **studi professionali** (H442); poi i CCNL che coprono le attività ATECO dell'appalto, firmati da
+  CGIL, CISL e UIL, di settore. Il CCNL deve riguardare l'attività svolta nell'appalto (art. 11 d.lgs. 36/2023).
+  Elenco aggiornato ogni settimana dal CNEL (Archivi → Aggiornamenti → Fonti).
 
 ### Scheda del contratto
 
@@ -1088,6 +1148,9 @@ Riassumi, Confronta, Estrai. https://aura.statocritico.it/assistente-ai.html#cit
 - **Registro IA** (solo amministratori): ogni richiesta a un modello (chi, quando, funzione, modello, interno
   o esterno, pseudonimi, esito, durata; mai i testi); conservazione predefinita 90 giorni.
   https://aura.statocritico.it/guida/amministrazione.html#registro-ia
+- **Modello negli affidamenti** (facoltativo): riordina le proposte di CPV («Assistenza nella scelta del CPV») e
+  di CCNL («Proposte di CCNL (affidamenti)») scegliendo solo fra i candidati trovati da AURA, e legge gli importi
+  dei preventivi; stesse regole di riservatezza. https://aura.statocritico.it/assistente-ai.html#contratti
 
 ### IA interna ed esterna
 
@@ -1210,7 +1273,11 @@ delle unità catastali e codice proposto negli import se il profilo non ne ha), 
 «Censito in <nome>» della sede; vuota: «Censito nel gestionale tecnico»), `OPENGA_SEDI_PREDEFINITE` (sedi della
 giustizia amministrativa senza sede indicata; vuota: Consiglio di Stato), `POPOLA_ANNCSU_REGIONE` e
 `POPOLA_ANNCSU_PROVINCE` (proposte in Archivi → Popola → Posizioni), `CONTRATTI_CATEGORIE_ETICHETTE` (es.
-`A=Sisma 2016`; predefinita A = «Emergenze e calamità»). Rete in uscita: AURA oggi **non supporta un proxy HTTP in
+`A=Sisma 2016`; predefinita A = «Emergenze e calamità»). Vocabolari dei contratti (https://aura.statocritico.it/installazione.html#env-contratti):
+`CPV_AGGIORNA_GIORNI` (30; 0 = mai), `CPV_REPOSITORY_URL` (vuota = repository pubblico di AURA su
+raw.githubusercontent.com), `CCNL_AGGIORNA_GIORNI` (7; 0 = mai);
+`AURA_MODELLI_DICHIARAZIONI` (modelli ODT delle dichiarazioni di conflitto di interessi). Il worker esce verso
+`raw.githubusercontent.com` e `www.cnel.it`. Migrazioni dei Nuovi affidamenti: 0120, 0121, 0122, 0125, 0130. Rete in uscita: AURA oggi **non supporta un proxy HTTP in
 uscita** (la protezione contro gli indirizzi interni rifiuterebbe le richieste): le uscite si consentono dal
 firewall. https://aura.statocritico.it/installazione.html#rete-uscita
 
@@ -1234,7 +1301,8 @@ firewall. https://aura.statocritico.it/installazione.html#rete-uscita
 - Senza **RAG** l'assistente non legge documenti caricati (resta la chat e lo specialistico sulle fonti
   ufficiali). Senza **embedding** la ricerca è solo per parole. Senza **posta in uscita** AURA non manda email né
   avvisi. Senza **motore di ricerca** configurato non c'è l'integrazione con internet.
-- «Aggiungi contratto» oggi è disattivato: i contratti nascono nell'archivio dell'ente.
+- «Aggiungi contratto» resta disattivato: gli affidamenti diretti nascono dal modulo del RUP (Contratti → Nuovi
+  affidamenti). Le utenze (categoria U) non passano dal modulo.
 - **Proxy HTTP in uscita** non supportato: le uscite si consentono dal firewall.
 - **Visure**: verificare la convenzione SISTER dell'ente prima di attivare il servizio automatico.
 - Le **superfici delle sedi** oggi sono interna, pavimentata, verde, scoperta, catastale.
@@ -1264,6 +1332,10 @@ firewall. https://aura.statocritico.it/installazione.html#rete-uscita
 | SISTER | servizio dell'Agenzia delle Entrate per le visure catastali; in AURA con SPID o CIE dell'utente |
 | RUP | responsabile unico del progetto (D.Lgs. 36/2023) |
 | Assistente al RUP | collega associato a un contratto con gli stessi poteri del RUP su quel contratto |
+| Nuovi affidamenti | scheda di Contratti con il modulo del RUP degli affidamenti diretti e la loro attivazione |
+| Attivatore | addetto dell'ufficio amministrativo che prende in carico un affidamento, sceglie CPV e CCNL e crea il contratto (permesso «Presa in carico») |
+| CPV | vocabolario comune per gli appalti (codice a 8 cifre + cifra di controllo) |
+| CCNL | contratto collettivo nazionale di lavoro, con il codice dell'Archivio del CNEL |
 | AQ, CA, BG, GS | accordo quadro, contratto applicativo, gara, global service (tipi di contratto con codice proprio) |
 | OdL | ordine di lavoro: sostituisce gli interventi; nome `<codice contratto> OdL NN` |
 | Ordinato, residuo | somma degli OdL validi e differenza rispetto all'importo del contratto |
@@ -1313,7 +1385,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Sezioni: 1. Prerequisiti hardware e software `#avvio-prerequisiti` · 2. Installare `#avvio-installare` · 3. Configurare per sommi capi `#avvio-configurare` · 4. Attivare l'Assistente `#avvio-assistente` · 5. Attivare la Mappa `#avvio-mappa` · 6. Generare il primo atto `#avvio-primo-atto` · E ora… `#avvio-e-ora`
 - **Assistente AI** — https://aura.statocritico.it/assistente-ai.html  
   Come funziona l'assistente AI di AURA: chat, documenti, assistente specialistico sulle norme vigenti, citazioni verificate, riservatezza, IA interna ed esterna, MCP.
-  Sezioni: Come funziona `#come-funziona` · Chat: scrivere e rivedere testi `#chat` · Documenti caricati `#documenti` · Argomenti e assistente specialistico `#argomenti-specialistico` · Citazioni verificate `#citazioni` · Sicurezza e riservatezza `#sicurezza` · IA interna ed esterna `#ia-interna-esterna` · RAG dell'ente `#rag` · AURA e il protocollo MCP `#mcp` · Configurazione `#configurazione`
+  Sezioni: Come funziona `#come-funziona` · Il modello negli affidamenti: CPV, CCNL e importi `#contratti` · Chat: scrivere e rivedere testi `#chat` · Documenti caricati `#documenti` · Argomenti e assistente specialistico `#argomenti-specialistico` · Citazioni verificate `#citazioni` · Sicurezza e riservatezza `#sicurezza` · IA interna ed esterna `#ia-interna-esterna` · RAG dell'ente `#rag` · AURA e il protocollo MCP `#mcp` · Configurazione `#configurazione`
 - **Formazione** — https://aura.statocritico.it/formazione.html  
   Deck di slide in PDF per imparare AURA: guide di riferimento sulle funzioni e guide all'uso sui percorsi di lavoro, da proiettare o stampare.
   Sezioni: Guide di riferimento `#riferimento` · Guide all'uso `#uso`
@@ -1336,8 +1408,8 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Il manuale utente di AURA per flussi di lavoro: contratti, assistente, patrimonio di sedi, atti da modello, visure e catasto.
   Sezioni: Come leggere il manuale `#come-leggere` · Cerchi il percorso del tuo ruolo? `#per-ruolo` · Le pagine `#pagine`
 - **Creare e gestire un contratto** — https://aura.statocritico.it/manuale/contratto.html  
-  Codice, dati, RUP e assistente al RUP, ruoli, ordini di lavoro, fasi e cartelle, atti dal contratto e storico.
-  Sezioni: Creare e gestire un contratto: i passi `#manuale-contratto` · Prima di iniziare `#prima-di-iniziare` · I passi `#passi` · Consigli `#consigli` · Errori frequenti `#errori-frequenti` · Vedi anche nella Guida `#vedi-anche`
+  Dal modulo del RUP al contratto: codice, dati, RUP e assistente al RUP, ruoli, ordini di lavoro, fasi e cartelle, atti dal contratto e storico.
+  Sezioni: Come nasce un affidamento diretto `#nascita` · La nascita di un affidamento diretto: i passi `#manuale-contratto-affidamento` · Creare e gestire un contratto: i passi `#manuale-contratto` · Prima di iniziare `#prima-di-iniziare` · I passi `#passi` · Consigli `#consigli` · Errori frequenti `#errori-frequenti` · Vedi anche nella Guida `#vedi-anche`
 - **Fare una ricerca con l'assistente** — https://aura.statocritico.it/manuale/ricerca-assistente.html  
   Argomenti e assistente specialistico, fonti vigenti, RAG e internet, citazioni verificate, documenti caricati e riservatezza.
   Sezioni: Fare una ricerca con l'assistente: i passi `#manuale-ricerca-assistente` · Prima di iniziare `#prima-di-iniziare` · I passi `#passi` · Riservatezza `#riservatezza` · Consigli `#consigli` · Errori frequenti `#errori-frequenti` · Vedi anche nella Guida `#vedi-anche`
@@ -1357,14 +1429,14 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   AURA spiegata per ruolo: RUP, patrimonio, amministrativi, manutenzione ed energia, direzione, trasparenza, servizi IT.
   Sezioni: Le pagine `#pagine`
 - **AURA per il RUP** — https://aura.statocritico.it/per/rup.html  
-  Contratti, ordini di lavoro, assistenti al RUP, atti e norme: la giornata del responsabile unico del progetto in AURA.
-  Sezioni: In breve `#in-breve` · Il mattino: che cosa c'è da fare `#per-rup-mattino` · I tuoi contratti `#per-rup-contratti` · L'assistente al RUP `#per-rup-assistente` · Gli atti del contratto `#per-rup-atti` · Quando serve una norma `#per-rup-ricerca` · Vedi anche `#vedi-anche`
+  Affidamenti diretti con il modulo del RUP, contratti, ordini di lavoro, assistenti al RUP, atti e norme: la giornata del RUP in AURA.
+  Sezioni: In breve `#in-breve` · Il mattino: che cosa c'è da fare `#per-rup-mattino` · Prepara un affidamento diretto `#per-rup-affidamenti` · I tuoi contratti `#per-rup-contratti` · L'assistente al RUP `#per-rup-assistente` · Gli atti del contratto `#per-rup-atti` · Quando serve una norma `#per-rup-ricerca` · Vedi anche `#vedi-anche`
 - **AURA per il patrimonio** — https://aura.statocritico.it/per/patrimonio.html  
   Mappa, sedi, padiglioni, particelle catastali, visure e banche dati pubbliche: il lavoro di chi cura il patrimonio immobiliare.
   Sezioni: In breve `#in-breve` · Trovare e capire una sede `#per-patrimonio-sede` · Particelle e catasto `#per-patrimonio-catasto` · Visure `#per-patrimonio-visure` · Dati dalle banche dati pubbliche `#per-patrimonio-banche-dati` · Vedi anche `#vedi-anche`
 - **AURA per il personale amministrativo** — https://aura.statocritico.it/per/amministrativi.html  
-  Gare, operatori, RUP, fasi di affidamento, ordini e fatture, atti dai modelli e trasparenza: il lavoro del personale amministrativo.
-  Sezioni: In breve `#in-breve` · Contratti e anagrafiche `#per-amministrativi-anagrafiche` · Le fasi amministrative `#per-amministrativi-fasi` · Norme e documenti `#per-amministrativi-norme` · Trasparenza `#per-amministrativi-trasparenza` · Vedi anche `#vedi-anche`
+  Attivazione degli affidamenti con CPV e CCNL, gare, operatori, RUP, fasi di affidamento, ordini e fatture, atti dai modelli e trasparenza: il lavoro del personale amministrativo.
+  Sezioni: In breve `#in-breve` · Attiva gli affidamenti dei RUP `#per-amministrativi-attivazione` · Contratti e anagrafiche `#per-amministrativi-anagrafiche` · Le fasi amministrative `#per-amministrativi-fasi` · Norme e documenti `#per-amministrativi-norme` · Trasparenza `#per-amministrativi-trasparenza` · Vedi anche `#vedi-anche`
 - **AURA per la manutenzione e l'energia** — https://aura.statocritico.it/per/manutenzione-energia.html  
   Edifici con la mappa 3D, padiglioni e superfici, global service e ordini di lavoro, listini e norme tecniche.
   Sezioni: In breve `#in-breve` · Gli edifici `#per-manutenzione-energia-edifici` · I dati dell'edificio `#per-manutenzione-energia-dati` · Contratti di manutenzione `#per-manutenzione-energia-contratti` · Norme tecniche `#per-manutenzione-energia-norme` · Vedi anche `#vedi-anche`
@@ -1390,7 +1462,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Guida di Patrimonio: mappa, sedi e superfici, Identifica, ambiti, comuni, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Vedi anche `#vedi-anche`
 - **Contratti** — https://aura.statocritico.it/guida/contratti.html  
-  Guida di Contratti: codici dei contratti, famiglie, scheda del contratto, ordini di lavoro (OdL), ruoli, cronologia, operatori, RUP e assistenti al RUP.
+  Guida di Contratti: nuovi affidamenti dal modulo del RUP, CPV e CCNL, codici, famiglie, scheda del contratto, ordini di lavoro, ruoli, operatori, RUP.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più I codici dei contratti `#codici-contratto` · Vedi anche `#vedi-anche`
 - **Atti** — https://aura.statocritico.it/guida/atti.html  
   Guida di Atti: i miei atti, nuovo atto, redazione e versioni, assistente con citazioni verificate, fasi 00-99, libreria normativa, controllo atti, modelli e checklist.
@@ -1417,7 +1489,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 ### Altre pagine (piè di pagina)
 
 - **Novità** — https://aura.statocritico.it/novita.html  
-  Le novità di AURA mese per mese: assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
+  Le novità di AURA mese per mese: nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
   Sezioni: Dicembre 2026 `#2026-12` · Novembre 2026 `#2026-11`
 - **Licenza** — https://aura.statocritico.it/licenza.html  
   AURA è software libero con licenza GNU AGPL v3 o successiva, con i termini aggiuntivi di attribuzione di atti-pa.
@@ -1433,7 +1505,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 10 voci, 52 schede, 86 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- `sito/_build/dati/menu.json`: 10 voci, 53 schede, 94 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
 - le 36 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;

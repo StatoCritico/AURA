@@ -1,0 +1,321 @@
+import 'dart:convert';
+
+import 'package:atti_pa/api/api_client.dart';
+import 'package:atti_pa/ui/admin/destinatari_email.dart';
+import 'package:atti_pa/ui/contratti/affidamenti_comune.dart';
+import 'package:atti_pa/ui/contratti/nuovi_affidamenti.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:provider/provider.dart';
+
+/// Contratti → Nuovi affidamenti (modulo RUP, 20/12/2026): la scheda mostra solo i campi della natura
+/// (lavori: DL, CSE, OG/OS, IVA, manodopera; servizi intellettuali: niente oneri), la fornitura chiede la
+/// posa, gli importi si calcolano mentre si scrive con l'avviso della soglia, «Invia» con una risposta 422
+/// segna i campi in rosso e apre la schermata «Da completare»; l'attivatore vede la sezione con titolo, CPV
+/// e CCNL e «Crea contratto» elenca quello che manca; DL e CSE con l'autocompletamento dei professionisti con
+/// il ruolo attivo; CPV secondari aggiunti uno alla volta. Dati inventati.
+void main() {
+  final regole = {
+    'categorie': [
+      {'codice': 'L', 'nome': 'Lavori', 'nature': ['lavori']},
+      {'codice': 'F', 'nome': 'Forniture', 'nature': ['fornitura', 'fornitura_posa']},
+      {'codice': 'I', 'nome': 'Servizi professionali', 'nature': ['servizi_intellettuali']},
+      {'codice': 'R', 'nome': 'PNRR', 'nature': ['lavori', 'servizi', 'servizi_intellettuali', 'fornitura', 'fornitura_posa']},
+    ],
+    'nature': [
+      {'codice': 'lavori', 'nome': 'Lavori', 'campi': ['dec_nome', 'cse_nome', 'soa_categorie', 'iva_percentuale',
+          'oneri_sicurezza', 'manodopera_euro', 'tipo_intervento']}, // fmt: skip
+      {'codice': 'servizi_intellettuali', 'nome': 'Servizi intellettuali', 'campi': ['dec_nome']},
+      {'codice': 'fornitura', 'nome': 'Fornitura', 'campi': ['dec_nome', 'oneri_sicurezza']},
+      {'codice': 'fornitura_posa', 'nome': 'Fornitura con posa', 'campi': ['dec_nome', 'oneri_sicurezza', 'manodopera_euro']},
+    ],
+    'sicurezza': [
+      {'codice': 'psc_specifico', 'nome': 'PSC specifico', 'nature': ['lavori'], 'avviso': null},
+      {'codice': 'duvri_specifico', 'nome': 'DUVRI specifico', 'nature': ['lavori', 'fornitura_posa'],
+          'avviso': 'Va chiesto con anticipo al Servizio di prevenzione e protezione'}, // fmt: skip
+      {'codice': 'informativa_intellettuali', 'nome': 'Informativa per servizi intellettuali',
+          'nature': ['servizi_intellettuali'], 'avviso': null}, // fmt: skip
+    ],
+    'soa': [
+      {'codice': 'OG1', 'nome': 'Edifici civili e industriali'},
+      {'codice': 'OS28', 'nome': 'Impianti termici'},
+    ],
+    'soa_frequenti': ['OG1', 'OS28'],
+    'tipi_intervento': [{'codice': 'restauro', 'nome': 'Restauro'}],
+    'finanziamenti': [
+      {'codice': 'stato', 'nome': 'Stato'},
+      {'codice': 'regione', 'nome': 'Regione'},
+      {'codice': 'aziendale', 'nome': 'Azienda'},
+    ],
+    'finanziamento_predefinito': 'aziendale',
+    'soglia': 150000,
+    'max_motivazione': 1000,
+    'cpv_disponibile': false,
+    'ccnl_disponibile': false,
+  };
+
+  Map<String, dynamic> modulo(String stato, [Map<String, dynamic> altri = const {}]) => {
+        'id': 'p1',
+        'stato': stato,
+        'modificabile': stato == 'bozza' || stato == 'respinta',
+        'categoria': 'L',
+        'natura': 'lavori',
+        'oggetto_rup': 'Rifacimento della copertura del padiglione di prova',
+        'finanziamento': 'aziendale',
+        'allegati': <Object>[],
+        'errori': <String, String>{},
+        'rup_nome': 'Rup di prova',
+        ...altri,
+      };
+
+  http.Response json(Object corpo, [int stato = 200]) =>
+      http.Response.bytes(utf8.encode(jsonEncode(corpo)), stato, headers: {'content-type': 'application/json'});
+
+  Future<List<String>> monta(WidgetTester tester,
+      {String stato = 'bozza', bool sonoRup = true, bool amministrativo = false, Map<String, dynamic> altri = const {},
+       Map<String, Object?>? corpi}) async { // fmt: skip
+    tester.view.physicalSize = const Size(2400, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final chiamate = <String>[];
+    final client = MockClient((r) async {
+      chiamate.add('${r.method} ${r.url.path}${r.url.query.isEmpty ? '' : '?${r.url.query}'}');
+      corpi?['${r.method} ${r.url.path}'] = r.body.isEmpty ? null : jsonDecode(r.body);
+      return switch ((r.method, r.url.path)) {
+        ('GET', '/api/v1/contratti/proposte/riferimenti') =>
+          json({...regole, 'sono_rup': sonoRup, 'amministrativo': amministrativo, 'messaggio': sonoRup ? null : messaggioNonRup}),
+        ('GET', '/api/v1/contratti/proposte') => json({
+          'proposte': [modulo(stato, altri)],
+          'conteggi': amministrativo ? {'inviata': 1} : null,
+        }),
+        ('GET', '/api/v1/contratti/proposte/p1') => json(modulo(stato, altri)),
+        ('PUT', '/api/v1/contratti/proposte/p1') => json({...modulo(stato, altri), ...(jsonDecode(r.body) as Map<String, dynamic>)}),
+        ('POST', '/api/v1/contratti/proposte/p1/invia') => json({
+          'errore': 'Completa o correggi i campi segnati in rosso',
+          'errori': {'dec_nome': 'Indica il DEC (o il DL per i lavori)', 'allegati': 'Allega il preventivo'},
+        }, 422),
+        ('POST', '/api/v1/contratti/proposte/p1/crea-contratto') => json({
+          'errore': 'Prima di creare il contratto sistema questi punti',
+          'errori': {'cpv': 'Scegli il codice CPV', 'ccnl': 'Scegli il CCNL'},
+        }, 422),
+        ('GET', '/api/v1/cpv/albero') => json({
+          'padre': {'codice': '45330000-9', 'descrizione': 'Lavori di idraulica', 'proponibile': false},
+          'figli': [
+            for (final (c, d) in [('45331000-6', 'Impianti di riscaldamento'), ('45332000-3', 'Lavori di posa di tubature')])
+              {'codice': c, 'descrizione': d, 'proponibile': true, 'figli': 0, 'coerente': true, 'livello_nome': 'categoria'},
+          ],
+        }),
+        ('GET', final p) when p.startsWith('/api/v1/cpv/') => json({
+          'codice': p.substring(12), 'descrizione': 'Codice di prova', 'proponibile': true,
+          'percorso': [
+            {'codice': '45000000-7', 'descrizione': 'Lavori di costruzione'},
+            {'codice': '45300000-0', 'descrizione': 'Lavori di installazione'},
+            {'codice': '45330000-9', 'descrizione': 'Lavori di idraulica'},
+            {'codice': p.substring(12), 'descrizione': 'Codice di prova'},
+          ],
+        }),
+        ('GET', '/api/v1/contratti/proposte/persone') => json({
+          'persone': [
+            {'nome': 'Studio Tecnico di Prova', 'contratti': ['23I34'], 'ruoli': ['Direttore dei lavori']},
+            {'nome': 'Ing. Esempio Associati', 'contratti': ['24E02'], 'ruoli': ['DL']},
+          ],
+        }),
+        ('GET', '/api/v1/contratti/proposte/p1/titoli-simili') => json({
+          'simili': [{'tipo': 'contratto', 'codice': '25L07', 'titolo': 'Rifacimento copertura padiglione', 'punteggio': 0.82}],
+        }),
+        _ => json(<String, Object>{}),
+      };
+    });
+    await tester.pumpWidget(Provider<ApiClient>.value(
+      value: ApiClient('', client: client),
+      child: const MaterialApp(home: Scaffold(body: NuoviAffidamentiPage())),
+    ));
+    await tester.pumpAndSettle();
+    return chiamate;
+  }
+
+  String? erroreDi(WidgetTester tester, String campo) =>
+      tester.widget<TextField>(find.byKey(ValueKey('campo-$campo'))).decoration?.errorText;
+
+  test('importi calcolati come common/contratti/proposte.calcola', () {
+    final d = {'importo_base': 100000, 'oneri_sicurezza': 5000, 'opzione': true, 'importo_opzioni': 10000,
+        'sconto_tipo': 'percentuale', 'sconto_percentuale': 10, 'manodopera_tipo': 'euro', 'manodopera_euro': 42000}; // fmt: skip
+    final v = calcolaImporti(d, oneri: true, manodopera: true);
+    expect(v['valore_complessivo'], 115000);
+    expect(v['sconto_euro'], 10000);
+    expect(v['importo_contrattuale'], 95000);
+    expect(v['manodopera_percentuale'], 40);
+    final senza = calcolaImporti({...d, 'opzione': false}, oneri: false, manodopera: false);
+    expect((senza['valore_complessivo'], senza['importo_contrattuale'], senza['manodopera_euro']), (100000, 90000, null));
+    expect(euro(1234567.5), '1.234.567,50 €');
+    expect(proponiCompatto('Rifacimento della copertura'), 'RifacimentoCopertura');
+    expect(numeroDaTesto('100.000'), 100000);
+    expect(numeroDaTesto('12.500,50'), 12500.5);
+  });
+
+  testWidgets('lavori: DL, CSE, OG/OS e IVA; Invia con 422 segna i campi e apre «Da completare»', (tester) async {
+    final chiamate = await monta(tester);
+    await tester.tap(find.byKey(const Key('voce-p1')));
+    await tester.pumpAndSettle();
+    expect(find.text('DL – direttore dei lavori'), findsOneWidget);
+    expect(find.byKey(const Key('campo-cse_nome')), findsOneWidget);
+    expect(find.byKey(const Key('scelta-soa')), findsOneWidget);
+    expect(find.byKey(const Key('campo-iva_percentuale')), findsOneWidget);
+    expect(find.byKey(const Key('campo-cpv')), findsNothing); // CPV e CCNL non sono del RUP
+    // importi: valore complessivo e importo contrattuale mentre si scrive
+    await tester.enterText(find.byKey(const Key('campo-importo_base')), '100.000');
+    await tester.enterText(find.byKey(const Key('campo-oneri_sicurezza')), '5000');
+    await tester.pump();
+    expect(find.textContaining('105.000,00 €'), findsWidgets);
+    await tester.enterText(find.byKey(const Key('campo-importo_base')), '160000');
+    await tester.pump();
+    expect(find.textContaining('oltre la soglia'), findsOneWidget);
+    // Invia: salva, poi 422 → rosso e schermata
+    await tester.tap(find.byKey(const Key('invia')));
+    await tester.pumpAndSettle();
+    expect(chiamate, containsAll(['PUT /api/v1/contratti/proposte/p1', 'POST /api/v1/contratti/proposte/p1/invia']));
+    expect(find.text('Da completare prima dell\'invio'), findsOneWidget);
+    expect(find.text('Allega il preventivo'), findsWidgets);
+    await tester.tap(find.text('Ho capito'));
+    await tester.pumpAndSettle();
+    expect(erroreDi(tester, 'dec_nome'), 'Indica il DEC (o il DL per i lavori)');
+  });
+
+  testWidgets('lavori: DL e CSE con l\'autocompletamento, la casella resta libera', (tester) async {
+    final corpi = <String, Object?>{};
+    final chiamate = await monta(tester, corpi: corpi);
+    await tester.tap(find.byKey(const Key('voce-p1')));
+    await tester.pumpAndSettle();
+    expect(chiamate, containsAll(['GET /api/v1/contratti/proposte/persone?ruolo=dl',
+        'GET /api/v1/contratti/proposte/persone?ruolo=cse'])); // fmt: skip
+    await tester.enterText(find.byKey(const Key('campo-dec_nome')), 'prova');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('persona-Studio Tecnico di Prova')), findsOneWidget);
+    expect(find.byKey(const Key('persona-Ing. Esempio Associati')), findsNothing);
+    expect(find.textContaining('incarico 23I34'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('persona-Studio Tecnico di Prova')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byKey(const ValueKey('campo-dec_nome'))).controller!.text, 'Studio Tecnico di Prova');
+    // testo libero: un nome che non è nell'elenco resta
+    await tester.enterText(find.byKey(const Key('campo-cse_nome')), 'Geom. Libero Nome');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('persona-Studio Tecnico di Prova')), findsNothing);
+    await tester.tap(find.byKey(const Key('salva')));
+    await tester.pumpAndSettle();
+    final salvato = corpi['PUT /api/v1/contratti/proposte/p1'] as Map;
+    expect((salvato['dec_nome'], salvato['cse_nome']), ('Studio Tecnico di Prova', 'Geom. Libero Nome'));
+  });
+
+  testWidgets('fornitura: la categoria F chiede la posa; i servizi intellettuali non hanno oneri', (tester) async {
+    await monta(tester, altri: {'categoria': 'F', 'natura': null});
+    await tester.tap(find.byKey(const Key('voce-p1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('scelta-posa')), findsOneWidget);
+    expect(find.text('DEC – direttore dell\'esecuzione'), findsOneWidget);
+    expect(find.byKey(const Key('campo-cse_nome')), findsNothing);
+    await tester.tap(find.text('Sì, con posa'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tipo-manodopera')), findsOneWidget);
+    expect(find.byKey(const Key('campo-oneri_sicurezza')), findsOneWidget);
+  });
+
+  testWidgets('servizi intellettuali: niente oneri né manodopera', (tester) async {
+    await monta(tester, altri: {'categoria': 'I', 'natura': 'servizi_intellettuali'});
+    await tester.tap(find.byKey(const Key('voce-p1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('campo-oneri_sicurezza')), findsNothing);
+    expect(find.byKey(const Key('tipo-manodopera')), findsNothing);
+    expect(find.byKey(const Key('scelta-posa')), findsNothing);
+  });
+
+  testWidgets('chi non è RUP vede il messaggio al posto di «Nuovo affidamento»', (tester) async {
+    await monta(tester, sonoRup: false);
+    expect(find.byKey(const Key('nuovo')), findsNothing);
+    expect(find.text(messaggioNonRup), findsOneWidget);
+  });
+
+  testWidgets('attivatore: titolo con titoli simili, Crea contratto elenca quello che manca', (tester) async {
+    final corpi = <String, Object?>{};
+    final chiamate = await monta(tester, stato: 'presa_in_carico', sonoRup: false, amministrativo: true, corpi: corpi);
+    expect(chiamate, contains('GET /api/v1/contratti/proposte?vista=amministrativi&stato=inviata%2Cpresa_in_carico'));
+    await tester.tap(find.byKey(const Key('voce-p1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Attivazione (ufficio amministrativo)'), findsOneWidget);
+    // i campi del RUP in sola lettura
+    expect(tester.widget<TextField>(find.byKey(const ValueKey('campo-oggetto_rup'))).enabled, isFalse);
+    await tester.tap(find.text('Titoli simili'));
+    await tester.pumpAndSettle();
+    expect(find.text('82%'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('crea-contratto')));
+    await tester.pumpAndSettle();
+    expect(find.text('Scegli il codice CPV'), findsWidgets); // nella schermata e sopra il campo
+    expect(find.text('Scegli il CCNL'), findsWidgets);
+  });
+
+  testWidgets('attivatore: CPV secondari uno alla volta, il dialogo riparte dall\'ultimo scelto', (tester) async {
+    final corpi = <String, Object?>{};
+    final chiamate = await monta(tester, stato: 'presa_in_carico', sonoRup: false, amministrativo: true, corpi: corpi,
+        altri: {'cpv': '45331000-6', 'cpv_secondari': <String>[]}); // fmt: skip
+    await tester.tap(find.byKey(const Key('voce-p1')));
+    await tester.pumpAndSettle();
+    expect(find.text('nessuno'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('aggiungi-cpv-secondario')));
+    await tester.pumpAndSettle();
+    // l'albero riparte dal CPV principale: ramo aperto e voce evidenziata
+    expect(chiamate, contains('GET /api/v1/cpv/45331000-6'));
+    expect(chiamate.last, contains('padre=45330000-9'));
+    final principale = find.ancestor(of: find.textContaining('45331000-6  Impianti'), matching: find.byType(ListTile));
+    expect(tester.widget<ListTile>(principale).selected, isTrue);
+    final tubature = find.ancestor(of: find.textContaining('45332000-3  Lavori di posa'), matching: find.byType(ListTile));
+    await tester.tap(find.descendant(of: tubature, matching: find.widgetWithText(TextButton, 'Scegli')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cpv-secondario-45332000-3')), findsOneWidget);
+    // riaperto: posizionato sull'ultimo scelto (il secondario)
+    await tester.tap(find.byKey(const Key('aggiungi-cpv-secondario')));
+    await tester.pumpAndSettle();
+    expect(chiamate, contains('GET /api/v1/cpv/45332000-3'));
+    final ultimo = find.ancestor(of: find.textContaining('45332000-3  Lavori di posa'), matching: find.byType(ListTile));
+    expect(tester.widget<ListTile>(ultimo).selected, isTrue);
+    await tester.tap(find.text('Annulla'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Salva'));
+    await tester.pumpAndSettle();
+    expect((corpi['PUT /api/v1/contratti/proposte/p1/amministrativo'] as Map)['cpv_secondari'], ['45332000-3']);
+  });
+
+  testWidgets('Gruppi → Destinatari delle e-mail: Attivatori scelti fra gli utenti', (tester) async {
+    tester.view.physicalSize = const Size(1600, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Object? salvato;
+    final client = MockClient((r) async {
+      if (r.method == 'PUT') salvato = jsonDecode(r.body);
+      return switch (r.url.path) {
+        '/api/v1/amministrazione/email-destinatari' || '/api/v1/amministrazione/email-destinatari/attivatori' => json({
+          'tipi': [
+            {'codice': 'attivatori', 'nome': 'Attivatori', 'descrizione': 'Ricevono l\'avviso', 'ripiego': 'AMMINISTRATIVI',
+                'utenti': <Object>[], 'effettivi': [{'id': 'u1'}]}, // fmt: skip
+          ],
+        }),
+        '/api/v1/amministrazione/utenti' => json([
+          {'id': 'u1', 'nome_completo': 'Utente di prova', 'email': 'u1@esempio.it', 'attivo': true},
+          {'id': 'u2', 'nome_completo': 'Collega di prova', 'email': 'u2@esempio.it', 'attivo': true},
+        ]),
+        _ => json(<String, Object>{}),
+      };
+    });
+    await tester.pumpWidget(Provider<ApiClient>.value(
+      value: ApiClient('', client: client),
+      child: const MaterialApp(home: Scaffold(body: DestinatariEmailDialog())),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nessuno scelto'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('destinatario-attivatori-u2')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('salva-destinatari-attivatori')));
+    await tester.pumpAndSettle();
+    expect(salvato, {'utenti': ['u2']});
+  });
+}

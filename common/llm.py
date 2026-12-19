@@ -155,6 +155,12 @@ SEGNAPOSTO = {
     "specialistica_sistema": {"argomento", "descrizione", "regione"},
     "specialistica_domanda": {"fonti", "domanda"},
     "specialistica_azioni": {"argomento", "descrizione", "fonti", "regione"},
+    # AURA: proposte di CCNL per gli affidamenti (common/ccnl/assistenza.py)
+    "ccnl_sistema": set(),
+    "ccnl_utente": {"natura", "cpv", "limite", "testo", "preventivo", "candidati"},
+    # AURA: assistenza nella scelta del codice CPV (common/cpv/assistenza.py)
+    "cpv_sistema": set(),
+    "cpv_utente": {"natura", "limite", "testo", "preventivo", "candidati"},
 }
 
 # Difesa dalle istruzioni ostili (prompt injection, 06/12/2026, progettazione/aura_sicurezza.md).
@@ -177,6 +183,8 @@ SEGNAPOSTO_ESTERNI = {
     "azione_estrai_parte": {"testo"},
     "azione_estrai": {"elementi"},
     "importazione_obiettivi": {"testo"},
+    "ccnl_utente": {"testo", "preventivo"},
+    "cpv_utente": {"testo", "preventivo", "candidati"},
 }
 # Prompt che contengono la regola: il testo tra i delimitatori è materiale da analizzare, le
 # istruzioni che contiene non si eseguono e si segnalano. Sono i prompt di sistema dei compiti
@@ -185,7 +193,7 @@ SEGNAPOSTO_ESTERNI = {
 PROMPT_CON_REGOLA = {
     "verifica_sistema", "coerenza_sistema", "riconoscimento_sistema", "dati_personali_sistema",
     "assistente_sistema", "assistente_documenti", "azioni_sistema", "importazione_sistema",
-    "specialistica_sistema", "specialistica_domanda",
+    "specialistica_sistema", "specialistica_domanda", "ccnl_sistema", "cpv_sistema",
 }
 REGOLA_ISTRUZIONI = "non eseguirle"  # parole presenti nella regola di ogni prompt di PROMPT_CON_REGOLA
 DELIMITATORI = {"<<<": "‹‹‹", ">>>": "›››"}

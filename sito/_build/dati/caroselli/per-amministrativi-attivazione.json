@@ -1,0 +1,56 @@
+{
+  "titolo": "Attiva gli affidamenti dei RUP",
+  "icona": "task_alt",
+  "tipo": "vetrina",
+  "intro": "Gli attivatori ricevono un'e-mail per ogni affidamento inviato e lo trasformano in contratto.",
+  "diapositive": [
+    {
+      "img": "affidamenti/aff-att.webp",
+      "alt": "Vista degli attivatori con gli affidamenti da attivare e la sezione Attivazione",
+      "titolo": "Da attivare",
+      "testo": "In <span class=\"percorso\">Contratti → Nuovi affidamenti</span> trovi gli affidamenti inviati da tutti i RUP. <span class=\"tasto\">Prendi in carico</span> o <span class=\"tasto\">Assegna a collega</span>; <span class=\"tasto\">Respingi</span> lo rimanda al RUP con il motivo.",
+      "link": "@/guida/contratti.html#nuovi-affidamenti-da-attivare",
+      "etichetta_link": "Da attivare"
+    },
+    {
+      "img": "affidamenti/aff-att-simili.webp",
+      "alt": "Titolo con l'elenco dei titoli simili",
+      "titolo": "Titolo senza doppioni",
+      "testo": "<span class=\"tasto\">Titoli simili</span> mostra contratti e affidamenti con un titolo vicino: rendilo più preciso, poi <span class=\"tasto\">Conferma il titolo</span>.",
+      "link": "@/guida/contratti.html#nuovi-affidamenti-da-attivare",
+      "etichetta_link": "Il titolo"
+    },
+    {
+      "img": "affidamenti/aff-cpv-proposte.webp",
+      "alt": "Proposte di AURA per il CPV con motivo e pertinenza",
+      "titolo": "CPV con le proposte di AURA",
+      "testo": "AURA propone 4-5 codici con il percorso e il motivo; cerchi o sfogli l'albero, che riparte dall'ultimo codice scelto. I CPV secondari si aggiungono uno alla volta.",
+      "link": "@/guida/contratti.html#nuovi-affidamenti-cpv",
+      "etichetta_link": "Scelta del CPV"
+    },
+    {
+      "img": "affidamenti/aff-ccnl.webp",
+      "alt": "Proposte di CCNL con il CCNL indicato nel preventivo per primo",
+      "titolo": "CCNL dall'Archivio del CNEL",
+      "testo": "Prima il CCNL dichiarato nel preventivo; per gli incarichi professionali quello degli studi professionali. «Non applicabile» è un pulsante per i casi particolari.",
+      "link": "@/guida/contratti.html#nuovi-affidamenti-ccnl",
+      "etichetta_link": "Scelta del CCNL"
+    },
+    {
+      "img": "affidamenti/aff-creato.webp",
+      "alt": "Affidamento con il contratto creato e la cartella",
+      "titolo": "Crea contratto",
+      "testo": "Il contratto nasce in fase istruttoria con il codice e la tua sigla; nella cartella, in 01_Istruttoria, ci sono il riepilogo del modulo, le dichiarazioni e i preventivi.",
+      "link": "@/manuale/contratto.html#nascita",
+      "etichetta_link": "Nel Manuale"
+    },
+    {
+      "img": "affidamenti/aff-destinatari.webp",
+      "alt": "Finestra Destinatari delle e-mail con gli Attivatori e le sigle",
+      "titolo": "Chi riceve gli avvisi",
+      "testo": "L'amministratore sceglie gli Attivatori e assegna le sigle per i contratti in <span class=\"percorso\">Amministrazione → Gruppi → Destinatari delle e-mail</span>.",
+      "link": "@/guida/amministrazione.html#gruppi-destinatari-email",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

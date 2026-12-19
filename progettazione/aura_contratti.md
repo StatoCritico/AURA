@@ -134,9 +134,8 @@ L'utente scrive "DL 50/2016": è il **D.Lgs.** 50/2016. Per CC05 si usa la data 
   Bitrix24, operatore, CIG, CUP, importo, determina, date, `rup_email`, `percorso_cartella`), `operatori`,
   `tipi_contratto`, `classificazioni`, `ruoli` (D87, `contratto_servito_id` dalla v8), `interventi`, `rup`,
   `contratti_storico`.
-- Database di AURA, `0050_aura_contratti_extra.sql` (`common/contratti/modelli.py`): `contratti_aura` (data di nascita
-  per contratto di NocoBase, per id e uuid; il codice degli appalti sta in `contratti.codice_appalti_id` di NocoBase),
-  `ordini_lavoro` (per id e uuid del contratto). Tolte `tipi_ruolo`, `classificazioni_intervento`,
+- Database di AURA, `0050_aura_contratti_extra.sql` (`common/contratti/modelli.py`): `ordini_lavoro`
+  (`contratti_aura` tolta dalla 0098 del 10/12/2026: la data di nascita è `contratti.data_avvio_procedura`) (per id e uuid del contratto). Tolte `tipi_ruolo`, `classificazioni_intervento`,
   `categorie_contratto`, `operatori_economici`, `contratti`, `contratto_ruoli` e la colonna `cartella` (0052).
 
 ## API (`api/src/routers/contratti.py`, prefisso `/api/v1/contratti`)
@@ -153,6 +152,101 @@ L'utente scrive "DL 50/2016": è il **D.Lgs.** 50/2016. Per CC05 si usa la data 
 `GET /contratti/<id>/dati-atto` (dati per preimpostare Crea atto: CCNN, oggetto, CIG, CUP, operatore, importi, ruoli,
 accordo quadro). Permessi: `richiede_voce('contratti', 'mostra'|'usa')` importato da `auth/gruppi.py` se c'è
 (TODO finché l'agente amministrazione non lo unisce: oggi basta essere autenticati). Ogni modifica va nell'audit.
+
+## CIG, CUP e proposte dei RUP (10-11/12/2026)
+
+Decisioni dell'utente del 10/12/2026 e dell'11/12/2026 ore 00:39 (contratto comune `SPEC_proposte_contratti.md`,
+sezioni 6 e 7; ipotesi in `DOMANDE_contratti.md`, sezioni «10/12/2026 – proposte dei RUP» e «11/12/2026»). Ramo
+dedicato `aura/contratti-proposte`, non integrato in `v1`.
+
+**Flusso (11/12):** il RUP (solo chi è già nella tabella `rup`, per sé stesso) compila il modulo RUP, scrive
+l'oggetto con parole sue (`oggetto_rup`), salva e preme «Crea» → l'ufficio amministrativo apre «Presa in carico»
+(predefinito: le inviate), seleziona la proposta e usa i tre pulsanti «Prendi in carico» (a sé), «Assegna a
+collega» (e-mail al collega) e «Crea contratto»; prima di creare conferma l'oggetto esteso (precompilato con
+quello del RUP, è l'unico campo che modifica); l'oggetto compatto è generato dall'esteso. Alla creazione: contratto
+con la sigla dell'assegnatario, cartella e dichiarazioni di conflitto di interessi di RUP e DEC/DL.
+
+### Schema (migrazioni 0098 e 0099)
+
+- **Una sola tabella dei contratti**: `contratti` del database unico. AURA vi **aggiunge solo colonne NULL**
+  (cambio di regola, `aura_nocobase.md`): `oggetto_rup`, `oggetto_esteso`, `proposta_id`, `ambito`,
+  `referente_amministrativo`, `dec_nome`, `dec_email`, `importo_base` (l'`importo` esistente è l'aggiudicato),
+  `importo_opzioni`, `importo_sicurezza`, `importo_incentivi`, `oneri_percentuale`, `procedura`,
+  `operatori_invitati`, `provvedimento_tipo`, `finanziamento`, `finanziamento_dettaglio`, `incentivi`,
+  `data_stipula`, `durata_giorni`, `cui`, `data_avvio_procedura` (se mancava). Nell'ORM sono facoltative «v11».
+- **Tre oggetti**: `oggetto_rup` (del RUP), `oggetto_esteso` (validato dagli amministrativi; `titolo` = i suoi
+  primi 255 caratteri, letto da Bitrix24), `oggetto_compatto` = colonna `oggetto_breve` (sinonimo nell'ORM, 25
+  caratteri, nome della cartella; non si rinomina perché la usano trigger, storico e copie notturne).
+- **CIG** (`cig`): un contratto ha zero, uno o più CIG; un CIG appartiene a un solo contratto (UNIQUE; 409 se è di
+  un altro); al massimo un `principale` (controllo nell'API), che è anche `contratti.cig`. Colonne: tipo
+  (principale, lotto, derivato, integrativo, ordinativo), stato (attivo, concluso, annullato), sistema (calcolato),
+  piattaforma, id appalto, scheda, numero di gara, CIG dell'accordo quadro, CPV, categoria prevalente, oggetto,
+  importi, data di acquisizione, RUP ANAC, registro SATER. Controllo del codice in `common/contratti/cig.py`
+  (SmartCIG X/Y/Z, SIMOG numerici, PCP serie A e B, verificato su 1.237 CIG reali) con le correzioni possibili.
+- **CUP**: anagrafica `cup` (codice UNIQUE, descrizione, finanziamento) e collegamento `contratti_cup`
+  (contratto, CUP, `principale`): un contratto ha più CUP, lo stesso CUP serve più contratti dello stesso
+  progetto; il principale è anche `contratti.cup` (testo). Niente `contratti.cup_id`.
+- **Niente `contratti_aura`**: la data di nascita è `contratti.data_avvio_procedura` (la 0098 la copia dove è
+  vuota e toglie la tabella). `ordini_lavoro` resta.
+- **Proposte** (`proposte_contratto`, database di AURA, con `ente_id`): modulo RUP con stato bozza → inviata →
+  presa_in_carico → creata (o respinta → di nuovo inviata), oggetti (`oggetto_confermato_il`: conferma
+  dell'oggetto esteso), esigenza, importi, procedura, finanziamento, CUP (elenco JSON, il primo è il principale),
+  CUI, ambito, DEC, durata, date, note del RUP, chi l'ha presa o assegnata, assegnatario, contratto creato,
+  cartella e documenti. `sedi` e `note_amministrativo` restano nella tabella ma non si usano (11/12).
+- **Sigla dell'operatore**: `users.sigla_contratti` (2-4 lettere maiuscole, unica), dell'assegnatario del contratto.
+
+### Regole (`common/contratti/proposte.py`)
+
+Elenchi chiusi `PROCEDURE`, `FINANZIAMENTI` (CUP obbligatorio per pnrr, pnc, stato_regione, por_fesr, art20,
+misto), `AMBITI` (RA, FC, RN, «RA FC RN», SSD), esportati da `GET /riferimenti`; campi obbligatori del RUP
+`OBBLIGATORI` (senza oggetto esteso né compatto); `controlla()` → dizionario campo → messaggio;
+`controlla_oggetto_esteso()` per la conferma dell'amministrativo; `proponi_oggetto_compatto()` (parole significative
+in CamelCase, sigle fino a 4 lettere intere, ≤ 25; la stessa regola è in `proponiCompatto` del frontend per
+l'anteprima); messaggi `NON_RUP`, `PRIMA_PRENDI`, `CONFERMA_OGGETTO`, `RUP_NON_PIU`; accordi quadro e applicativi solo **L o S**, l'applicativo eredita la categoria del suo AQ; cartella
+`AA\X\AAXNN_SIGLA_Ogg`, `AQNN_Ogg` nella radice, `AQNN_…\AQNNCANN_Ogg`, con `01_Istruttoria` e `03_Invito`, mai
+sovrascritta (se c'è si usa, con un avviso), sempre dentro la radice; senza radice montata il contratto nasce lo
+stesso e `percorso_cartella` è scritto (poi «Riprova cartella»). Codice del contratto: lo assegna il trigger; se
+resta vuoto (nessun trigger) AURA lo calcola con lo stesso schema (`codice_di_riserva`).
+
+Dichiarazioni di assenza di conflitto di interessi (`common/contratti/moduli_avvio.py`, decisione dell'11/12):
+`01_DichiarazioneConflittoRUP_<codice>.odt` e `01_DichiarazioneConflitto<DEC|DL>_<codice>.odt` (DL per la
+categoria L) in `01_Istruttoria`, con codice, oggetto esteso, CIG/CUP se ci sono, nome del dichiarante, luogo e
+data, firma; **nessun codice fiscale né data di nascita**. Senza modelli: segnaposto con «BOZZA – modello da
+sostituire con quello fornito dall'ufficio». Con i modelli dell'ufficio nella cartella `AURA_MODELLI_DICHIARAZIONI`
+(`DichiarazioneConflittoRUP.odt`, `…DEC.odt`, `…DL.odt`, quello del DEC vale anche per il DL) AURA li compila
+(`common/odt.compila`, segnaposto `{{ codice }}`, `{{ oggetto_esteso }}`, `{{ nome }}`, `{{ ruolo }}`,
+`{{ ruolo_esteso }}`, `{{ cig }}`, `{{ cup }}`, `{{ luogo }}`, `{{ data }}`). Un file esistente non si sovrascrive.
+
+### API
+
+`api/src/routers/proposte.py` (prefisso `/api/v1/contratti`): `GET|POST /proposte`, `GET|PUT|DELETE
+/proposte/<id>`, `POST /proposte/<id>/invia` (Crea: 422 `{errore, errori}`), `GET /presa-in-carico?stato=`
+(predefinito `inviata`), `POST /proposte/<id>/prendi` (assegnatario = chi è collegato), `POST /proposte/<id>/assegna
+{assegnatario_id}` (amministrativo attivo con sigla, e-mail al collega), `PUT /proposte/<id>/oggetti
+{oggetto_esteso}` (solo quello: conferma, compatto generato), `POST /proposte/<id>/respingi`,
+`POST /proposte/<id>/crea-contratto` (senza corpo; 422 se non presa in carico né assegnata, se l'oggetto esteso non
+è confermato o se il RUP non è più attivo in `rup`), `POST /proposte/<id>/cartella`, `GET /contratti/assegnatari`,
+`PUT /sigle/<user_id>` (solo amministratore). `POST /proposte` e `/invia` solo per chi è nella tabella `rup` (403);
+`GET /proposte` dice `sono_rup` e il `messaggio` per chi non lo è. Permessi: `contratti.proposte` (RUP usa, Amministrativi mostra, Admin
+usa, altri inattivo) e `contratti.presa_in_carico` (Amministrativi e Admin usa, altri inattivo). E-mail con
+`common/posta.accoda` (senza posta configurata: un avviso nella risposta).
+
+`api/src/routers/contratti.py`: campi nuovi in `GET|PUT|POST /contratti` (anche `oggetto_compatto`, `cig_tutti`,
+`cup_tutti`, `data_nascita` = `data_avvio_procedura`); `GET|POST /contratti/<id>/cig`, `PUT|DELETE /cig/<id>`
+(chiusura e «annullato»), `GET /cig/codice/<cig>` (contratto, controllo e correzioni); `GET|POST /contratti/<id>/cup`,
+`PUT|DELETE /contratti/<id>/cup/<cup_id>`, `GET /cup?q=`, `POST /cup`, `PUT /cup/<id>`; `PUT /contratti/<id>` con
+`cig` o `cup` cambia il principale e allinea le tabelle. `dati-atto` ha anche `cig_tutti`, `cup_tutti` e i tre oggetti.
+
+Frontend (`frontend/src/lib/ui/contratti/`): `proposte.dart` (modulo RUP senza oggetto esteso, compatto e sedi;
+messaggio per chi non è RUP) e `presa_in_carico.dart` (proposta evidenziata, pulsanti «Prendi in carico», «Assegna
+a collega», «Crea contratto», «Conferma oggetto», «Respingi»; oggetto esteso con anteprima del compatto; popup se
+«Crea contratto» non è ancora possibile).
+
+Test: `common/tests/test_proposte_contratti.py` (CIG veri validi e non validi, correzioni, CUP, obbligatori,
+oggetto esteso e compatto generato, cartella su radice temporanea anche AQ/CA, codice di riserva, dichiarazioni
+ODT senza codice fiscale, anche da modello), `api/tests/test_proposte_api.py` (percorso completo RUP →
+amministrativo → contratto, crea senza presa 422, oggetto non confermato 422, assegna a collega, utente non RUP 403,
+RUP tolto 422, permessi, CIG, CUP, L/S, sigle), `frontend/src/test/proposte_contratti_test.dart`.
 
 ## Crea atto
 
@@ -654,3 +748,35 @@ echo "INSERT INTO contratti (codice, anno, categoria, oggetto_breve, titolo, tip
 3. Un intervento convertito senza un OdL corrispondente prende il successivo numero libero, anche se il suo testo
    «ordine di lavoro» indicava un altro numero (es. «AQ03CA04-OdL02» → OdL 01 se il CA non aveva OdL): così ha detto
    «solo i nuovi»; se si preferisce conservare il numero scritto quando è libero, si cambia la 0115.
+
+## Modulo RUP e «Nuovi affidamenti» (20/12/2026)
+
+Il flusso delle proposte del 10-11/12 (ramo `aura/contratti-proposte`, mai installato) è ripreso e rifatto sul modulo
+Word dell'ufficio: una sola scheda **Contratti → Nuovi affidamenti** (`frontend/src/lib/ui/contratti/nuovi_affidamenti.dart`)
+per il RUP (modulo, più bozze in parallelo, Salva/Invia) e per gli attivatori (titolo con i simili, CPV, CCNL,
+presa in carico, crea contratto). Regole in `common/contratti/proposte.py` (nature e campi per natura, sicurezza,
+importi calcolati, soglia di 150.000 €, controllo degli importi con il preventivo, titoli simili), API in
+`api/src/routers/proposte.py` (`/api/v1/contratti/proposte`: `/api/v1/proposte` è già delle proposte degli atti),
+migrazioni 0120-0122, destinatari delle e-mail per tipo in `common/destinatari_email.py` (primo tipo «Attivatori»).
+CPV e CCNL li sceglie solo l'attivatore con le proposte dei pacchetti `common.cpv` e `common.ccnl` (lavori paralleli,
+import protetto). Decisioni e domande aperte: note di lavoro dell'agente RUP.
+
+**Rifiniture del 19/12/2026 sera** (decisioni dell'utente):
+- categoria **U (utenze) fuori dal modulo** (`CATEGORIE_ESCLUSE`): non si sceglie nei Nuovi affidamenti, «Invia» e
+  «Crea contratto» la rifiutano; le utenze esistenti non cambiano (il codice AAU… si scrive a mano da Contratti);
+- **DL e CSE con l'autocompletamento** (`GET /api/v1/contratti/proposte/persone?ruolo=dl|cse`): denominazione
+  dell'operatore del contratto dell'incarico (`ruoli.contratto_id` → `contratti.operatore_id` → `operatori`) per i
+  ruoli il cui `tipo_ruolo` corrisponde a DLL o CSE (nome, sigla e alias dell'elenco di riferimento e della tabella
+  `tipi_ruolo`, `common/contratti/tipi_ruolo.chiavi_tipo`); «attivi» = ruolo con stato non di chiusura e data di fine
+  non passata, contratto dell'incarico valido e non in chiusura/revoca, categoria I/E o operatore «professionista».
+  La casella resta testo libero; CSE facoltativo con avviso, DEC senza autocompletamento;
+- **fase iniziale sempre istruttoria**, anche per gli incarichi I/E: `istruttoria` aggiunta a
+  `FASI_SERVIZI_PROFESSIONALI` (il commento della colonna in 0029 non è stato toccato);
+- **CPV secondari** uno alla volta con lo stesso dialogo, che si riapre sull'albero posizionato sull'ultimo codice
+  scelto (principale o secondario); il CPV dal **repository di AURA** (controllo mensile di
+  `common/cpv/dati/versione.json`, `CPV_REPOSITORY_URL`), lo SPARQL solo per chi mantiene il repository;
+- **CCNL**: per gli incarichi professionali per primo H442 (studi professionali); «Non applicabile» mai proposto
+  (solo il pulsante del dialogo); «principale» = firmato da CGIL-CISL-UIL, la firma datoriale non conta.
+- **Da verificare in futuro – codice ATECO**: l'all. I.01 art. 2 del d.lgs. 36/2023 chiede di indicare nei bandi
+  anche il codice ATECO dell'attività; per ora **non si salva** (AURA conosce le attività ATECO collegate al CCNL
+  scelto, `ccnl_ateco`: si potrà proporre accanto al CCNL e salvarlo nel contratto se servirà).

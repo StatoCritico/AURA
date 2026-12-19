@@ -1,0 +1,82 @@
+"""AURA – destinatari delle e-mail per tipo (Amministrazione → Gruppi → «Destinatari delle e-mail»,
+20/12/2026, migrazione 0122).
+
+Alcuni avvisi che AURA manda per e-mail non vanno a un gruppo intero ma a utenti scelti
+dall'amministratore, tipo per tipo (tabella `email_destinatari`: ente, tipo, utente). Il primo tipo è
+**«Attivatori»**: chi riceve l'avviso che un affidamento del modulo RUP è pronto e lo attiva come contratto
+(Contratti → Nuovi affidamenti). Per aggiungere un tipo basta una voce in [TIPI_EMAIL].
+
+Finché per un tipo non è scelto nessuno, vale il [ripiego] del tipo (per gli Attivatori: gli utenti attivi del
+gruppo Amministrativi), così un'installazione nuova non perde gli avvisi.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from sqlalchemy import Column, DateTime, String, Table, delete, func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from common.models import Base, Gruppo, User, nuovo_id
+
+
+@dataclass(frozen=True)
+class TipoEmail:
+    codice: str
+    nome: str
+    descrizione: str
+    ripiego_gruppo: str | None = None  # codice del gruppo che riceve se non è scelto nessuno
+
+
+ATTIVATORI = "attivatori"
+TIPI_EMAIL: dict[str, TipoEmail] = {
+    ATTIVATORI: TipoEmail(
+        ATTIVATORI, "Attivatori",
+        "Ricevono l'avviso che un affidamento preparato da un RUP (Contratti → Nuovi affidamenti) è completo e lo "
+        "attivano come contratto: titolo, CPV, CCNL, creazione.",
+        ripiego_gruppo="AMMINISTRATIVI"),
+}  # fmt: skip
+
+
+# tabella senza modello ORM proprio (Core): poche righe, si legge e si riscrive per tipo
+_TABELLA = Table(
+    "email_destinatari", Base.metadata,
+    Column("id", String(36), primary_key=True),
+    Column("ente_id", String(36), nullable=False),
+    Column("tipo", String(40), nullable=False),
+    Column("user_id", String(36), nullable=False),
+    Column("created_at", DateTime, server_default=func.now()),
+)  # fmt: skip
+
+
+async def scelti(sessione: AsyncSession, ente_id: str, tipo: str) -> list[str]:
+    """Gli id degli utenti scelti per il tipo (vuoto se nessuno: vale il ripiego)."""
+    q = select(_TABELLA.c.user_id).where(_TABELLA.c.ente_id == ente_id, _TABELLA.c.tipo == tipo)
+    return list(await sessione.scalars(q))
+
+
+async def imposta(sessione: AsyncSession, ente_id: str, tipo: str, utenti: list[str]) -> None:
+    """Sostituisce gli utenti scelti per il tipo."""
+    if tipo not in TIPI_EMAIL:
+        raise ValueError(f"Tipo di e-mail sconosciuto: {tipo}")
+    await sessione.execute(delete(_TABELLA).where(_TABELLA.c.ente_id == ente_id, _TABELLA.c.tipo == tipo))
+    for u in dict.fromkeys(utenti):
+        await sessione.execute(_TABELLA.insert().values(id=nuovo_id(), ente_id=ente_id, tipo=tipo, user_id=u))
+
+
+async def destinatari(sessione: AsyncSession, ente_id: str, tipo: str) -> list[User]:
+    """Gli utenti attivi che ricevono le e-mail del tipo: quelli scelti o, se non ce ne sono, quelli del
+    gruppo di ripiego."""
+    ids = await scelti(sessione, ente_id, tipo)
+    q = select(User).where(User.ente_id == ente_id, User.attivo.is_(True))
+    if ids:
+        q = q.where(User.id.in_(ids))
+    else:
+        t = TIPI_EMAIL.get(tipo)
+        if t is None or t.ripiego_gruppo is None:
+            return []
+        g = await sessione.scalar(select(Gruppo).where(Gruppo.ente_id == ente_id, Gruppo.codice == t.ripiego_gruppo))
+        if g is None:
+            return []
+        q = q.where(User.gruppo_id == g.id)
+    return list(await sessione.scalars(q.order_by(User.nome_completo, User.username)))

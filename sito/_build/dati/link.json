@@ -343,6 +343,27 @@
      "fonte": "common/trasparenza/schemi; progettazione/trasparenza.md"
     },
     {
+     "nome": "ANAC – Comunicato del 9 maggio 2023 sui codici CPV",
+     "url": "https://www.anticorruzione.it/-/individuare-i-codici-d-appalto-giusti-negli-affidamenti",
+     "descrizione": "Indicazioni sulla corretta individuazione dei codici CPV: la regola dei codici selezionabili di AURA.",
+     "usato_in": "Contratti → Nuovi affidamenti (CPV)",
+     "verificato": "2026-12-19"
+    },
+    {
+     "nome": "CPV – Vocabolario comune per gli appalti (TED)",
+     "url": "https://ted.europa.eu/it/simap/cpv",
+     "descrizione": "Il vocabolario CPV 2008 ufficiale, in XML ed Excel per tutte le lingue: il file da caricare in Archivi → Aggiornamenti.",
+     "usato_in": "Archivi → Aggiornamenti → Fonti (Vocabolario CPV)",
+     "verificato": "2026-12-19"
+    },
+    {
+     "nome": "CNEL – Archivio dei contratti collettivi: informazioni per le stazioni appaltanti",
+     "url": "https://www.cnel.it/archivio-contratti/informazioni-per-le-stazioni-appaltanti",
+     "descrizione": "Elenchi dei CCNL di settore vigenti con le attività ATECO, per individuare il contratto collettivo da applicare (art. 11 d.lgs. 36/2023).",
+     "usato_in": "Contratti → Nuovi affidamenti (CCNL), Archivi → Aggiornamenti → Fonti",
+     "verificato": "2026-12-19"
+    },
+    {
      "nome": "Open data ANAC",
      "url": "https://dati.anticorruzione.it/opendata",
      "descrizione": "Dati aperti della BDNCP (CC BY-SA 4.0): contratti per CIG e aggiudicatari.",

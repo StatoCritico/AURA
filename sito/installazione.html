@@ -124,6 +124,8 @@ cd /opt/aura &amp;&amp; git checkout v1</code></pre>
 <tr><td><code>api.normattiva.it</code>, <code>www.normattiva.it</code></td><td>Libreria normativa, aggiornamento notturno, assistente specialistico</td></tr>
 <tr><td><code>eur-lex.europa.eu</code>, <code>publications.europa.eu</code>, <code>openga.giustizia-amministrativa.it</code></td><td>Norme europee e sentenze amministrative (strumenti MCP)</td></tr>
 <tr><td>Portali delle fonti (Gazzetta Ufficiale, Vigili del fuoco, ministeri, Corte dei conti, GSE, portali regionali…)</td><td>Raccolta notturna dell'assistente specialistico</td></tr>
+<tr><td><code>raw.githubusercontent.com</code></td><td>Controllo mensile e «Controlla ora» del vocabolario CPV (Archivi → Aggiornamenti → Fonti), dal worker; o l'indirizzo scelto con <code>CPV_REPOSITORY_URL</code></td></tr>
+<tr><td><code>www.cnel.it</code></td><td>Scarico settimanale dei contratti collettivi (CCNL) dall'Archivio del CNEL, dal worker</td></tr>
 <tr><td><code>dati.anticorruzione.it</code>, <code>www.istat.it</code>, <code>www.de.mef.gov.it</code>, ANNCSU</td><td>Archivi → Popola da banche dati, Censimento MEF</td></tr>
 <tr><td><code>wms.cartografia.agenziaentrate.gov.it</code>, <code>wfs.cartografia.agenziaentrate.gov.it</code></td><td>Cartografia catastale e contorni delle sedi</td></tr>
 <tr><td><code>*.agenziaentrate.gov.it</code> e i siti dei gestori SPID e della CIE</td><td>Servizio delle visure (profilo <code>visure</code>)</td></tr>
@@ -231,6 +233,7 @@ Gli altri comandi (<code>mostra</code>, <code>domini</code>, <code>disattiva</co
 <tbody>
 <tr><td><code>AURA_CONTRATTI_HOST</code></td><td>La cartella CONTRATTI sul server (condivisione di rete montata o cartella locale), predefinita <code>./archivio/CONTRATTI</code>. È montata in API e worker ed è la radice di <a href="guida/amministrazione.html#percorsi">Amministrazione → Percorsi</a>: i contratti e le sottocartelle per catasto, energia, normativa e visure. Deve essere scrivibile da uid e gid 10001.</td></tr>
 <tr><td><code>AURA_ARCHIVIO_CONTRATTI</code></td><td>Percorso della stessa cartella dentro i contenitori (predefinito <code>/mnt/CONTRATTI</code>, di norma da non cambiare).</td></tr>
+<tr><td><code>AURA_MODELLI_DICHIARAZIONI</code></td><td>Cartella con i modelli ODT dell'ufficio per le dichiarazioni di conflitto di interessi che AURA scrive nella cartella dei contratti creati dai Nuovi affidamenti (<code>DichiarazioneConflittoRUP.odt</code>, <code>DichiarazioneConflittoDEC.odt</code>, <code>DichiarazioneConflittoDL.odt</code>). Vuota: AURA scrive una bozza segnata «BOZZA».</td></tr>
 <tr><td><code>AURA_ARCHIVIO_APP</code></td><td>Archivio interno dell'app: originali degli atti, file della trasparenza, versioni, contorni della mappa, codici ISTAT. Predefinito il volume Docker <code>archivio</code>; un percorso (es. <code>./archivio/app</code>) lo mette in una cartella del server (stesso <code>chown</code> 10001; il contenuto del volume va copiato a mano).</td></tr>
 </tbody>
 </table></div>
@@ -290,6 +293,17 @@ Gli altri comandi (<code>mostra</code>, <code>domini</code>, <code>disattiva</co
 <tr><td><code>NORMATTIVA_BASE_URL</code></td><td>Indirizzo delle API di Normattiva (c'è anche quello di prova).</td></tr>
 </tbody>
 </table></div>
+<h3 id="env-contratti">Vocabolari dei contratti (CPV e CCNL)</h3>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Variabile</th><th>A cosa serve</th></tr></thead>
+<tbody>
+<tr><td><code>CPV_AGGIORNA_GIORNI</code></td><td>Ogni quanti giorni il worker controlla se nel repository di AURA è pubblicata una versione più nuova del vocabolario CPV e la importa (predefinito 30; 0 = mai: il vocabolario resta quello incluso, o quello del file di TED caricato a mano).</td></tr>
+<tr><td><code>CPV_REPOSITORY_URL</code></td><td>Cartella da cui leggere la versione pubblicata del vocabolario (file <code>versione.json</code> e il seme). Vuota = il ramo principale del repository pubblico di AURA su <code>raw.githubusercontent.com</code>; un mirror interno, se il server non esce su GitHub.</td></tr>
+<tr><td><code>CCNL_AGGIORNA_GIORNI</code></td><td>Ogni quanti giorni il worker scarica i contratti collettivi dal CNEL (predefinito 7; 0 = mai: si caricano i file a mano).</td></tr>
+</tbody>
+</table></div>
+<p>Il vocabolario CPV e un piccolo elenco di CCNL di settore sono inclusi in AURA: le proposte funzionano anche se il server non esce su Internet. Per chi mantiene il repository, <code>python -m common.cpv.aggiornamento --sparql</code> rigenera il vocabolario e il file di versione dalla fonte dell'Ufficio delle pubblicazioni dell'UE; <code>--repository</code> fa a mano il controllo del repository, <code>--file</code> importa un file di TED. Per i CCNL: <code>python -m common.ccnl.aggiornamento --cnel</code> o <code>--file</code>.</p>
+
 <h3 id="env-ente">Dati dell'ente e territorio</h3>
 <p>Valori propri dell'ente che servono a qualche funzione. Sono tutti facoltativi: vuoti, AURA usa valori generici. Il codice fiscale, il nome breve del territorio e la vista d'apertura della mappa si impostano invece nell'app, in <a href="guida/amministrazione.html#profilo-territorio">Amministrazione → Profilo dell'ente → Territorio</a>.</p>
 <div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
@@ -383,7 +397,7 @@ docker compose logs -f api</code></pre>
 </ul>
 <pre class="cmd"><code>cd /opt/aura &amp;&amp; git pull
 cd deploy/docker &amp;&amp; docker compose build</code></pre></li>
-<li>Applica, in ordine, i file SQL nuovi di <code>deploy/k8s/sql/</code> (lo schema si crea automaticamente soltanto alla prima installazione; i file sono rieseguibili):
+<li>Applica, in ordine, i file SQL nuovi di <code>deploy/k8s/sql/</code> (lo schema si crea automaticamente soltanto alla prima installazione; i file sono rieseguibili). Per esempio i Nuovi affidamenti di dicembre 2026 portano <code>0120</code> (CIG e CUP, colonne nuove dei contratti), <code>0121</code> (modulo del RUP e permessi), <code>0122</code> (destinatari delle e-mail), <code>0125</code> (vocabolario CPV) e <code>0130</code> (contratti collettivi):
 <pre class="cmd"><code>docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" atti_pa' &lt; ../k8s/sql/NNNN_nome.sql</code></pre></li>
 <li>Riavvia con la nuova versione:
 <pre class="cmd"><code>docker compose up -d

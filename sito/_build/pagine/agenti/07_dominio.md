@@ -24,10 +24,54 @@ sigla sono **fissi dalla creazione**. Dettagli: @/guida/contratti.html#codici-co
   seguono.
 - **Fase del contratto** (campo «Fase», dice a che punto è): pianificazione, istruttoria, gara, affidamento,
   esecuzione, sospensione, collaudo, verifica, consegna, chiusura, revoca. **Non confonderla** con le fasi
-  00-99, che sono le sottocartelle dei documenti.
+  00-99, che sono le sottocartelle dei documenti. I contratti creati dai Nuovi affidamenti nascono sempre in
+  **istruttoria**, anche gli incarichi professionali (I, E).
 - Nell'elenco i filtri per categoria sono interruttori (più lettere = tutte quelle categorie); poi anno,
-  classificazione, fase, operatore. «Crea atto» apre Atti → Nuovo atto con il contratto già scelto. I
-  contratti nascono nell'archivio dell'ente, che assegna il codice («Aggiungi contratto» oggi è disattivato).
+  classificazione, fase, operatore. «Crea atto» apre Atti → Nuovo atto con il contratto già scelto. Gli
+  affidamenti diretti nascono dal modulo del RUP (Contratti → Nuovi affidamenti, sotto); il codice lo assegna
+  l'archivio e «Aggiungi contratto» dell'elenco resta disattivato. Un contratto può avere più CIG e più CUP, uno
+  principale ciascuno (scheda «CIG e CUP»); l'elenco ha l'oggetto esteso (titolo), l'oggetto compatto (nome della
+  cartella) e l'oggetto scritto dal RUP.
+
+### Nuovi affidamenti: modulo del RUP e attivazione
+
+Flusso degli affidamenti diretti (@/guida/contratti.html#nuovi-affidamenti, @/manuale/contratto.html#nascita):
+1. **Il RUP** (solo chi è nell'anagrafica dei RUP) compila il modulo in Contratti → Nuovi affidamenti, anche più
+   bozze insieme. La **categoria** decide la **natura**: L lavori, S servizi, I/E/O servizi di natura intellettuale
+   (incarichi a professionisti), F chiede «con posa?» (fornitura mera o con posa), R/A/P chiedono la natura;
+   **U (utenze) non passa dal modulo**. Lavori: **DL e CSE** (CSE facoltativo con avviso), categorie **OG/OS**
+   multiple (OG1, OG11, OS28, OS30 in cima), tipo di intervento, IVA; altre nature: **DEC**. DL/CSE/DEC sono testo
+   libero; DL e CSE suggeriscono i professionisti con un incarico in corso da DL o CSE. Motivazione al massimo 1000
+   caratteri; finanziamento Stato/Regione/Azienda (predefinito Azienda; CUP obbligatorio solo con Stato o Regione);
+   due date: fine dell'affidamento e, con le opzioni, una data successiva per attivarle; documento sulla sicurezza
+   tra le scelte ammesse per la natura.
+2. **Importi**: valore complessivo = base + oneri della sicurezza + opzioni; **soglia 150.000 €, opzioni
+   comprese** (dal valore uguale o superiore l'invio è rifiutato); sconto ed eventuale manodopera in € o %;
+   importo contrattuale = base − sconto + oneri (senza opzioni). Preventivi allegati (PDF o immagini) con il
+   controllo degli importi: solo avvisi.
+3. **Invia all'ufficio**: tutto controllato (schermata «Da completare»), e-mail agli **Attivatori** (scelti in
+   Amministrazione → Gruppi → Destinatari delle e-mail; se nessuno, il gruppo Amministrativi).
+4. **L'attivatore** (permesso «Presa in carico», senza scheda propria) prende in carico o assegna, respinge con il
+   motivo, conferma il **titolo** (con i titoli simili), sceglie **CPV** (principale e secondari) e **CCNL**. **Il
+   RUP non sceglie né CPV né CCNL.**
+5. **Crea contratto**: tipo AD, fase istruttoria, sigla dell'attivatore, cartella con la fase **01_Istruttoria**
+   (riepilogo del modulo, dichiarazioni di conflitto di interessi di RUP e DEC/DL, preventivi).
+
+### CPV e CCNL
+
+- **CPV** (vocabolario CPV 2008, @/guida/contratti.html#nuovi-affidamenti-cpv): selezionabili solo categorie e
+  sottocategorie (comunicato ANAC del 9/5/2023), più gruppi e classi senza codici più precisi sotto; **mai i codici
+  con cifra di controllo «-0»** (non accettati da alcune piattaforme regionali di e-procurement). Divisioni per
+  natura: forniture 03-44 e 48, lavori 45, servizi 50-98; un codice di altra natura chiede conferma (es. i servizi
+  di installazione di una fornitura con posa vanno come CPV secondario). Finestra: Proposte di AURA · Cerca ·
+  Albero; riaperta, riparte dall'ultimo codice scelto. Aggiornamento: ogni mese dal repository di AURA, oppure
+  file di TED caricato a mano (Archivi → Aggiornamenti → Fonti).
+- **CCNL** (@/guida/contratti.html#nuovi-affidamenti-ccnl): codice dell'Archivio nazionale dei contratti
+  collettivi del **CNEL** (4 caratteri, lo stesso di UniEmens), o `NA` «Non applicabile» (solo pulsante, mai
+  proposto da AURA). Proposte: prima il CCNL indicato nel preventivo; per gli **incarichi professionali** per primo
+  il CCNL degli **studi professionali** (H442); poi i CCNL che coprono le attività ATECO dell'appalto, firmati da
+  CGIL, CISL e UIL, di settore. Il CCNL deve riguardare l'attività svolta nell'appalto (art. 11 d.lgs. 36/2023).
+  Elenco aggiornato ogni settimana dal CNEL (Archivi → Aggiornamenti → Fonti).
 
 ### Scheda del contratto
 

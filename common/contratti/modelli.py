@@ -1,7 +1,10 @@
-"""Tabelle dell'area contratti che NocoBase non ha, nel database di AURA
-(deploy/k8s/sql/0050_aura_contratti_extra.sql). I contratti veri sono in NocoBase
-(common/nocobase/modelli.py: contratti, operatori, tipi_contratto, classificazioni, ruoli): qui
-li si collega per id e uuid, senza chiave esterna (altro database).
+"""Tabelle dell'area contratti che NocoBase non aveva, nel database di AURA
+(deploy/k8s/sql/0050_aura_contratti_extra.sql, 0093, 0121). I contratti veri sono le tabelle dei dati
+(common/nocobase/modelli.py: contratti, cig, cup, operatori, tipi_contratto, classificazioni, ruoli): qui
+li si collega per id e uuid, senza chiave esterna (potevano stare in un altro database).
+
+Dal 10/12/2026 (migrazione 0120) la data di nascita del contratto è contratti.data_avvio_procedura e la
+tabella `contratti_aura` non c'è più; le proposte dei RUP sono in `proposte_contratto` (0121).
 
 I codici degli appalti sono UNA sola tabella, `codici_appalti` di NocoBase (decisione dell'utente
 del 29/11/2026; modello in common/nocobase/modelli.py, importato qui per compatibilità), e il
@@ -13,30 +16,13 @@ from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import JSON, Date, DateTime, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint, func
+from sqlalchemy import JSON, BigInteger, Boolean, Date, DateTime, ForeignKey, Integer, Numeric, SmallInteger, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from common.models import Base, nuovo_id
 from common.nocobase.modelli import CodiceAppalti  # noqa: F401  (compatibilità: tabella di NocoBase)
 
 Importo = Numeric(14, 2)
-
-
-class ContrattoAura(Base):
-    """Dati di AURA per un contratto di NocoBase: data di nascita (avvio del procedimento) usata per
-    scegliere il codice degli appalti, che si scrive in contratti.codice_appalti_id di NocoBase."""
-
-    __tablename__ = "contratti_aura"
-    __table_args__ = (UniqueConstraint("ente_id", "contratto_id", name="uq_contratti_aura_contratto"),)
-
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
-    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
-    contratto_id: Mapped[int] = mapped_column(Integer)  # contratti.id di NocoBase
-    contratto_uuid: Mapped[str | None] = mapped_column(String(36))  # contratti.uuid di NocoBase
-    data_nascita: Mapped[date | None] = mapped_column(Date)
-    note: Mapped[str | None] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
 
 
 class OrdineLavoro(Base):
@@ -130,3 +116,108 @@ class RupImpostazioni(Base):
     ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"), primary_key=True)
     impostazioni_json: Mapped[dict | None] = mapped_column(JSON)
     updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+# stati del modulo RUP (proposte_contratto.stato)
+BOZZA, INVIATA, PRESA_IN_CARICO, RESPINTA, CREATA = "bozza", "inviata", "presa_in_carico", "respinta", "creata"
+STATI_PROPOSTA = (BOZZA, INVIATA, PRESA_IN_CARICO, RESPINTA, CREATA)
+
+
+class PropostaContratto(Base):
+    """Modulo RUP («Contratti → Nuovi affidamenti», migrazione 0121): un affidamento diretto preparato da un
+    RUP. Stati: bozza (anche incompleta, più d'una in parallelo) → inviata («Invia» con il modulo completo
+    per la sua natura) → presa_in_carico (presa da un amministrativo o assegnata a un collega:
+    `assegnatario_id`) → creata (riga in `contratti`, cartella, dichiarazioni, preventivi spostati) oppure
+    respinta (il RUP corregge e invia di nuovo). Il titolo (`oggetto_esteso`) lo conferma l'amministrativo
+    (`oggetto_confermato_il`), che imposta anche CPV e CCNL. Regole in common/contratti/proposte.py."""
+
+    __tablename__ = "proposte_contratto"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    rup_utente_id: Mapped[str | None] = mapped_column(String(36))  # users.id
+    rup_email: Mapped[str | None] = mapped_column(String(255))
+    stato: Mapped[str] = mapped_column(String(20), default=BOZZA, server_default=BOZZA)
+    procedura: Mapped[str | None] = mapped_column(String(40), default="affidamento_diretto")
+    tipo_contratto_id: Mapped[int | None] = mapped_column(BigInteger().with_variant(Integer(), "sqlite"))
+    anno: Mapped[int | None] = mapped_column(SmallInteger)
+    categoria: Mapped[str | None] = mapped_column(String(1))
+    natura: Mapped[str | None] = mapped_column(String(30))
+    dec_nome: Mapped[str | None] = mapped_column(String(150))
+    dec_email: Mapped[str | None] = mapped_column(String(255))
+    cse_nome: Mapped[str | None] = mapped_column(String(150))
+    cse_email: Mapped[str | None] = mapped_column(String(255))
+    soa_categorie: Mapped[list | None] = mapped_column(JSON)  # OG/OS, una o più
+    tipo_intervento: Mapped[str | None] = mapped_column(String(40))
+    oggetto_rup: Mapped[str | None] = mapped_column(Text)
+    oggetto_esteso: Mapped[str | None] = mapped_column(Text)
+    oggetto_compatto: Mapped[str | None] = mapped_column(String(25))  # generato dall'oggetto esteso
+    oggetto_confermato_il: Mapped[datetime | None] = mapped_column(DateTime)
+    motivazione: Mapped[str | None] = mapped_column(Text)
+    cup: Mapped[list | None] = mapped_column(JSON)  # codici CUP, il primo è il principale
+    cpv: Mapped[str | None] = mapped_column(String(12))
+    cpv_secondari: Mapped[list | None] = mapped_column(JSON)
+    finanziamento: Mapped[str | None] = mapped_column(String(40))  # stato, regione, aziendale (con virgole)
+    finanziamento_dettaglio: Mapped[str | None] = mapped_column(String(255))
+    opzione: Mapped[bool | None] = mapped_column(Boolean)
+    importo_opzioni: Mapped[Decimal | None] = mapped_column(Importo)
+    data_opzione: Mapped[date | None] = mapped_column(Date)
+    sicurezza: Mapped[str | None] = mapped_column(String(40))
+    importo_base: Mapped[Decimal | None] = mapped_column(Importo)
+    oneri_sicurezza: Mapped[Decimal | None] = mapped_column(Importo)
+    sconto_tipo: Mapped[str | None] = mapped_column(String(12))
+    sconto_euro: Mapped[Decimal | None] = mapped_column(Importo)
+    sconto_percentuale: Mapped[Decimal | None] = mapped_column(Numeric(7, 4))
+    valore_complessivo: Mapped[Decimal | None] = mapped_column(Importo)
+    importo_contrattuale: Mapped[Decimal | None] = mapped_column(Importo)
+    manodopera_tipo: Mapped[str | None] = mapped_column(String(12))
+    manodopera_euro: Mapped[Decimal | None] = mapped_column(Importo)
+    manodopera_percentuale: Mapped[Decimal | None] = mapped_column(Numeric(7, 4))
+    iva_percentuale: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    piu_preventivi: Mapped[bool | None] = mapped_column(Boolean)
+    numero_preventivi: Mapped[int | None] = mapped_column(SmallInteger)
+    ccnl: Mapped[str | None] = mapped_column(String(255))
+    data_completamento: Mapped[date | None] = mapped_column(Date)
+    operatore_id: Mapped[int | None] = mapped_column(BigInteger().with_variant(Integer(), "sqlite"))
+    operatore_nome: Mapped[str | None] = mapped_column(String(255))
+    operatore_piva: Mapped[str | None] = mapped_column(String(16))
+    operatore_cf: Mapped[str | None] = mapped_column(String(16))
+    importo_preventivo: Mapped[Decimal | None] = mapped_column(Importo)
+    dichiara_esperienze: Mapped[bool | None] = mapped_column(Boolean)
+    dichiara_congruita: Mapped[bool | None] = mapped_column(Boolean)
+    controllo_importi: Mapped[dict | None] = mapped_column(JSON)
+    note_rup: Mapped[str | None] = mapped_column(Text)
+    note_amministrativo: Mapped[str | None] = mapped_column(Text)
+    motivo_respinta: Mapped[str | None] = mapped_column(Text)
+    inviata_il: Mapped[datetime | None] = mapped_column(DateTime)
+    presa_da: Mapped[str | None] = mapped_column(String(36))  # users.id
+    presa_il: Mapped[datetime | None] = mapped_column(DateTime)
+    assegnatario_id: Mapped[str | None] = mapped_column(String(36))  # users.id (sigla e referente)
+    contratto_id: Mapped[int | None] = mapped_column(BigInteger().with_variant(Integer(), "sqlite"))
+    creata_il: Mapped[datetime | None] = mapped_column(DateTime)
+    cartella: Mapped[str | None] = mapped_column(String(400))
+    documenti: Mapped[list | None] = mapped_column(JSON)  # documenti scritti nella cartella del contratto
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+class AllegatoProposta(Base):
+    """Preventivo o altro file allegato al modulo RUP (migrazione 0121): nell'archivio dell'app
+    (ARCHIVIO_DIR, `percorso`) finché il contratto non esiste, poi spostato nella sua cartella
+    (`spostato_in`, fase 01_Istruttoria) e tolto dall'archivio."""
+
+    __tablename__ = "proposte_allegati"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    proposta_id: Mapped[str] = mapped_column(ForeignKey("proposte_contratto.id", ondelete="CASCADE"))
+    tipo: Mapped[str] = mapped_column(String(20), default="preventivo", server_default="preventivo")
+    nome_file: Mapped[str] = mapped_column(String(255))
+    mime: Mapped[str | None] = mapped_column(String(100))
+    percorso: Mapped[str | None] = mapped_column(String(400))
+    sha256: Mapped[str | None] = mapped_column(String(64))
+    dimensione: Mapped[int | None] = mapped_column(BigInteger().with_variant(Integer(), "sqlite"))
+    testo: Mapped[str | None] = mapped_column(Text().with_variant(Text(), "sqlite"))
+    spostato_in: Mapped[str | None] = mapped_column(String(400))
+    caricato_da: Mapped[str | None] = mapped_column(String(36))
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

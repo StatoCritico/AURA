@@ -33,7 +33,9 @@ from common.nocobase.modelli import MODELLI, facoltativa  # noqa: E402
 
 CARTELLA = RADICE / "deploy" / "k8s" / "sql"
 SQL = CARTELLA / "0029_tabelle_dati_base.sql"
-TABELLE = (*MODELLI, "tipi_ruolo")
+# cig, cup e contratti_cup le crea la 0120 (modulo RUP), come le colonne «v11» di contratti
+TABELLE_DOPO = {"cig", "cup", "contratti_cup"}
+TABELLE = tuple(t for t in (*MODELLI, "tipi_ruolo") if t not in TABELLE_DOPO)
 # facoltative che la 0029 non crea: la v9 la aggiunge la 0107; i nomi camelCase di NocoBase sono
 # sostituiti da created_at/updated_at
 NON_CREATE = {("contratti", "esecutrice_id"), ("rup", "createdAt"), ("rup", "updatedAt"),
@@ -63,8 +65,10 @@ class FileSql(unittest.TestCase):
     def test_tabelle_e_colonne_dei_modelli(self):
         self.assertEqual(set(self.colonne), set(TABELLE))
         for tabella, modello in MODELLI.items():
+            if tabella in TABELLE_DOPO:
+                continue
             for c in modello.__table__.columns:
-                if (tabella, c.name) in NON_CREATE:
+                if (tabella, c.name) in NON_CREATE or facoltativa(c) == "v11":
                     self.assertNotIn(c.name, self.colonne[tabella])
                     continue
                 self.assertIn(c.name, self.colonne[tabella], f"{tabella}.{c.name} ({facoltativa(c) or 'obbligatoria'})")

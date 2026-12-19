@@ -7,8 +7,8 @@ repository `StatoCritico/AURA` (ramo `v1`), pubblicata con Cloudflare Pages come
 
 ## Regole di contenuto (vincolanti)
 - AURA = **«Azienda USL Risorse e Automazione»**. Il sito presenta la **versione generale e open source**
-  (AGPL, riuso per qualsiasi azienda sanitaria/ente), **non** la versione dell'AUSL della Romagna: nessun
-  riferimento all'AUSL della Romagna, ai suoi server (datitec), alle sue sedi, persone, contratti o codici
+  (AGPL, riuso per qualsiasi azienda sanitaria/ente), **non** la versione del primo ente che la usa: nessun
+  riferimento a quell'ente, ai suoi server (datitec), alle sue sedi, persone, contratti o codici
   reali. Si parla di «l'ente», «l'azienda sanitaria», «il tuo ente».
 - **Dati degli screenshot tutti fittizi** (ente «Azienda USL di Esempio», persone, imprese, CF, sedi, contratti
   inventati ma plausibili). Nessun dato personale reale, nessun segreto, nessun URL interno.

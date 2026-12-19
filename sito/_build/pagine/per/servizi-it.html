@@ -76,6 +76,7 @@ breve: Sicurezza, Keycloak e Active Directory, rete locale, server e sito dell'e
 <tr><td>Norme e libreria</td><td><code>normattiva.it</code>, <code>api.normattiva.it</code>, <code>eur-lex.europa.eu</code>, <code>publications.europa.eu</code>, <code>openga.giustizia-amministrativa.it</code></td></tr>
 <tr><td>Assistente specialistico (raccolta notturna)</td><td>portali delle fonti: <code>corteconti.it</code>, <code>italgiure.giustizia.it</code>, <code>vigilfuoco.it</code>, <code>gse.it</code>, portali ministeriali e regionali</td></tr>
 <tr><td>Contratti pubblici</td><td><code>dati.anticorruzione.it</code></td></tr>
+<tr><td>Vocabolari dei contratti (dal worker)</td><td><code>raw.githubusercontent.com</code> (controllo mensile del vocabolario CPV nel repository di AURA, o l'indirizzo di <code>CPV_REPOSITORY_URL</code>) e <code>www.cnel.it</code> (contratti collettivi, ogni settimana). Senza queste uscite le proposte usano i vocabolari inclusi e i file si caricano a mano in Archivi → Aggiornamenti → Fonti.</td></tr>
 <tr><td>Patrimonio e catasto</td><td><code>www.istat.it</code>, <code>anncsu.open.agenziaentrate.gov.it</code>, <code>wms.cartografia.agenziaentrate.gov.it</code>, <code>wfs.cartografia.agenziaentrate.gov.it</code>, <code>www.de.mef.gov.it</code>, <code>mcp.zornade.com</code></td></tr>
 <tr><td>Visure</td><td><code>*.agenziaentrate.gov.it</code> e le pagine dei gestori SPID e della CIE</td></tr>
 <tr><td>Dati ospedalieri SISEPS</td><td>il portale regionale dei dati (ReportER: <code>reporter.regione.emilia-romagna.it</code>)</td></tr>
@@ -89,7 +90,7 @@ breve: Sicurezza, Keycloak e Active Directory, rete locale, server e sito dell'e
 <h3 id="cartelle-condivise">Cartelle condivise</h3>
 <p>La cartella dei contratti dell'ente (di solito una condivisione CIFS/SMB) si monta sul server di AURA con proprietario uid e gid 10001 e si indica nel <code>.env</code> con <code>AURA_CONTRATTI_HOST</code>: il file di Compose la monta in API e worker (vedi <a href="@/installazione.html#env-cartelle">Cartelle dei file</a>). Non è nelle copie di sicurezza di AURA: segue quelle del server di file. Dentro, ogni contratto ha la sua cartella con le sottocartelle di fase. Le sottocartelle per catasto, visure, energia e normativa si impostano in <a href="@/guida/amministrazione.html#percorsi">Amministrazione → Percorsi</a>. AURA indicizza il testo dei documenti ogni 10 minuti per la ricerca.</p>
 <h3 id="posta">Posta</h3>
-<p>AURA manda e-mail (avvisi normativi, monitor delle convenzioni, notifiche) tramite il server SMTP dell'ente, configurato in <a href="@/guida/amministrazione.html#posta">Amministrazione → Posta in uscita</a> con un'e-mail di prova. Senza posta, AURA non invia avvisi.</p>
+<p>AURA manda e-mail (avvisi normativi, monitor delle convenzioni, affidamenti inviati dai RUP e respinti, notifiche) tramite il server SMTP dell'ente, configurato in <a href="@/guida/amministrazione.html#posta">Amministrazione → Posta in uscita</a> con un'e-mail di prova. Senza posta, AURA non invia avvisi. Chi riceve gli avvisi degli affidamenti si sceglie in <a href="@/guida/amministrazione.html#gruppi-destinatari-email">Amministrazione → Gruppi → Destinatari delle e-mail</a>.</p>
 <h3 id="sito-ente">Pagine pubbliche sul sito dell'ente</h3>
 <p>AURA pubblica due pagine senza accesso, da collegare con un link dal sito istituzionale:</p>
 <ul>

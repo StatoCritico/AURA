@@ -465,3 +465,54 @@ async def crea_cartelle():
     audit(sessione, utente(), "ente", ente().id, "PERCORSI_CREATI", {"cartelle": create})
     await sessione.commit()
     return {**await _percorsi_out(sessione), "create": create}
+
+
+# --- destinatari delle e-mail per tipo (20/12/2026, migrazione 0122) -------------------------------
+
+
+@bp.get("/email-destinatari")
+@amministratore_ente
+async def email_destinatari():
+    """Per ogni tipo di e-mail di AURA (common/destinatari_email.py, primo tipo «Attivatori») gli utenti
+    scelti e chi la riceve davvero (senza scelte: il gruppo di ripiego)."""
+    from common import destinatari_email as DE
+
+    sessione = db()
+    tipi = []
+    for t in DE.TIPI_EMAIL.values():
+        scelti = await DE.scelti(sessione, ente().id, t.codice)
+        effettivi = await DE.destinatari(sessione, ente().id, t.codice)
+        tipi.append({"codice": t.codice, "nome": t.nome, "descrizione": t.descrizione, "ripiego": t.ripiego_gruppo,
+                     "utenti": scelti, "effettivi": [{"id": u.id, "nome": u.nome_completo or u.username,
+                                                      "email": u.email} for u in effettivi]})  # fmt: skip
+    try:  # sigle per i contratti degli utenti (migrazione 0121): per gli Attivatori
+        righe = await sessione.execute(select(User.id, User.sigla_contratti).where(User.ente_id == ente().id))
+        sigle = {i: x for i, x in righe.all() if x}
+    except Exception:  # noqa: BLE001 - colonna non ancora creata
+        await sessione.rollback()
+        sigle = {}
+    return {"tipi": tipi, "sigle": sigle}
+
+
+class DestinatariIn(BaseModel):
+    utenti: list[str] = Field(default_factory=list, max_length=500)
+
+
+@bp.put("/email-destinatari/<tipo>")
+@amministratore_ente
+async def imposta_email_destinatari(tipo: str):
+    """Sostituisce gli utenti che ricevono le e-mail del tipo (vuoto: torna il gruppo di ripiego)."""
+    from common import destinatari_email as DE
+
+    if tipo not in DE.TIPI_EMAIL:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Tipo di e-mail sconosciuto")
+    sessione = db()
+    ids = list(dict.fromkeys(corpo(DestinatariIn).utenti))
+    if ids:
+        validi = set(await sessione.scalars(select(User.id).where(User.ente_id == ente().id, User.id.in_(ids))))
+        if len(validi) != len(ids):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Utente non trovato")
+    await DE.imposta(sessione, ente().id, tipo, ids)
+    audit(sessione, utente(), "email_destinatari", tipo, "MODIFICA", {"utenti": len(ids)})
+    await sessione.commit()
+    return await email_destinatari()

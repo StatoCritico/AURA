@@ -19,7 +19,7 @@ Regole:
 - Fotografa con `python3 sito/_build/screenshot.py --file sito/_build/scene/<tua-area>.json` (lanciato da
   `/home/claude/aura`), poi `python3 sito/_build/genera.py --bozza` e verifica che le tue pagine non abbiano
   avvisi; guarda le tue pagine con Playwright a 1280 e 375 px.
-- Contenuti: versione generale (nessun riferimento all'AUSL della Romagna, a Bitrix24 come prodotto dell'ente,
+- Contenuti: versione generale (nessun riferimento al primo ente che usa AURA, a Bitrix24 come prodotto dell'ente,
   a datitec); nomi di pulsanti e schede ESATTI come nel mockup/codice; frasi brevi; italiano corretto.
   Il progetto è work in progress: se una funzione è incerta, descrivi solo ciò che è sicuro.
 - Riepilogo finale breve: file scritti, numero di scene, modifiche al mockup, dubbi.

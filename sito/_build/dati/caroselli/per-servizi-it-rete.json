@@ -51,6 +51,14 @@
       "testo": "AURA scrive verso un gestionale esterno (oggi Bitrix24) il RUP dei contratti, mai il contrario.",
       "link": "@/guida/archivi.html#webhook",
       "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "affidamenti/aff-fonte-cpv.webp",
+      "alt": "Riquadro Vocabolario CPV con l'ultimo controllo del repository di AURA e Controlla ora",
+      "titolo": "Vocabolari dei contratti",
+      "testo": "Il worker controlla ogni mese il vocabolario CPV nel repository di AURA (<code>raw.githubusercontent.com</code>) e scarica ogni settimana i CCNL dal CNEL (<code>www.cnel.it</code>). Senza uscita si caricano i file a mano.",
+      "link": "@/per/servizi-it.html#uscite",
+      "etichetta_link": "Domini in uscita"
     }
   ]
 }

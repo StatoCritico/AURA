@@ -1,14 +1,24 @@
 <!--meta
 titolo: Creare e gestire un contratto
-descrizione: Codice, dati, RUP e assistente al RUP, ruoli, ordini di lavoro, fasi e cartelle, atti dal contratto e storico.
-breve: Codice, dati, RUP e assistente al RUP, ruoli, ordini di lavoro, fasi e cartelle, atti e storico.
-lead: Dall'elenco dei contratti alla scheda completa: tutto quello che serve per seguire un contratto dalla nascita alla chiusura.
+descrizione: Dal modulo del RUP al contratto: codice, dati, RUP e assistente al RUP, ruoli, ordini di lavoro, fasi e cartelle, atti dal contratto e storico.
+breve: Modulo del RUP e attivazione, codice, dati, RUP e assistente al RUP, ruoli, ordini di lavoro, fasi e cartelle, atti e storico.
+lead: Dal modulo del RUP che fa nascere l'affidamento diretto alla scheda completa del contratto: tutto quello che serve dalla nascita alla chiusura.
 -->
+<h2 id="nascita">Come nasce un affidamento diretto</h2>
+<p>Gli affidamenti diretti partono dal <strong>modulo del RUP</strong> in <span class="percorso">Contratti → Nuovi affidamenti</span> e diventano contratti quando l'ufficio amministrativo li attiva.</p>
+<!-- carosello: manuale-contratto-affidamento -->
+<ol class="passi">
+<li><strong>Il RUP prepara il modulo.</strong> <span class="tasto">Nuovo affidamento</span>, poi la categoria: AURA ricava la natura della prestazione e mostra solo i campi che servono (per i lavori DL, CSE, categorie OG/OS, tipo di intervento e IVA; per il resto il DEC). Oggetto, motivazione, finanziamento, opzioni e date, sicurezza, importi (calcolati, con la soglia di 150.000 € opzioni comprese), preventivi, operatore economico e dichiarazioni. <span class="tasto">Salva</span> quando vuoi.</li>
+<li><strong>Il RUP invia.</strong> <span class="tasto">Invia all'ufficio</span> controlla tutto: se manca qualcosa compare la schermata «Da completare». Se è completo, gli attivatori ricevono un'e-mail. CPV e CCNL non li sceglie il RUP.</li>
+<li><strong>L'attivatore prende in carico.</strong> Con <span class="tasto">Prendi in carico</span> (o <span class="tasto">Assegna a collega</span>); se il modulo non va, <span class="tasto">Respingi</span> con il motivo e il RUP lo corregge.</li>
+<li><strong>Titolo, CPV e CCNL.</strong> L'attivatore controlla i <span class="tasto">Titoli simili</span>, conferma il titolo, sceglie il CPV principale e i secondari e il CCNL partendo dalle proposte di AURA.</li>
+<li><strong>Crea contratto.</strong> Il contratto nasce in fase <strong>istruttoria</strong>, con il codice <code>AAXNN</code> assegnato dall'archivio e la cartella con la fase <strong>01_Istruttoria</strong>: riepilogo del modulo, dichiarazioni di conflitto di interessi e preventivi. Da qui si prosegue con i passi sotto.</li>
+</ol>
 <!-- carosello: manuale-contratto -->
 <h2 id="prima-di-iniziare">Prima di iniziare</h2>
 <ul>
 <li>Ti serve <span class="perm usa">Usa</span> su <span class="percorso">Contratti → Contratti</span> per modificare; con <span class="perm mostra">Mostra</span> consulti soltanto.</li>
-<li><strong>Il contratto nasce nell'archivio dell'ente</strong>, che gli assegna il codice: il pulsante <span class="tasto">Aggiungi contratto</span> oggi è disattivato. I contratti si possono anche importare dalle banche dati di ANAC in <a href="@/guida/archivi.html#popola">Archivi → Popola da banche dati</a>.</li>
+<li><strong>Gli affidamenti diretti nascono dal modulo del RUP</strong> (<a href="#nascita">sopra</a>); il codice lo assegna l'archivio e il pulsante <span class="tasto">Aggiungi contratto</span> dell'elenco resta disattivato. Gli altri contratti (accordi quadro, gare, global service) li crea l'amministratore; si possono anche importare dalle banche dati di ANAC in <a href="@/guida/archivi.html#popola">Archivi → Popola da banche dati</a>.</li>
 <li>Il RUP deve essere nell'anagrafica dei RUP (<a href="@/guida/contratti.html#rup">Contratti → RUP</a>).</li>
 </ul>
 <h3 id="il-codice">Come si legge il codice</h3>
@@ -27,7 +37,7 @@ lead: Dall'elenco dei contratti alla scheda completa: tutto quello che serve per
 <ol class="passi">
 <li><strong>Trova il contratto.</strong> Apri <span class="percorso">Contratti → Contratti</span> e scegli la famiglia: <span class="tasto">Diretti</span>, <span class="tasto">Accordi quadro</span>, <span class="tasto">Contratti applicativi</span>, <span class="tasto">Gare</span> o <span class="tasto">Global</span>. Restringi con le lettere della categoria, <span class="tasto">Anno</span>, <span class="tasto">Classificazione</span>, <span class="tasto">Fase</span> e <span class="tasto">Operatore</span>.</li>
 <li><strong>Apri la scheda.</strong> Doppio clic sulla riga, oppure selezionala e premi <span class="tasto">Scheda singola</span>. La scheda ha le sotto-schede <span class="tasto">Dati</span>, <span class="tasto">Ordini di lavoro</span> (negli accordi quadro: <span class="tasto">Contratti applicativi</span>), <span class="tasto">Ruoli</span>, <span class="tasto">Cronologia</span>, <span class="tasto">Documenti</span>, <span class="tasto">Storico</span>.</li>
-<li><strong>Completa i dati.</strong> In <span class="tasto">Dati</span> aggiorna Tipo, <span class="tasto">Fase</span>, Classificazione, <span class="tasto">RUP</span>, CIG, CUP, importo e date. Invio o il passaggio a un altro campo salvano, Esc annulla. Codice, anno, categoria e sigla sono in grigio: non si cambiano.</li>
+<li><strong>Completa i dati.</strong> In <span class="tasto">Dati</span> aggiorna Tipo, <span class="tasto">Fase</span>, Classificazione, <span class="tasto">RUP</span>, importi e date; CIG e CUP (anche più d'uno) nella scheda <span class="tasto">CIG e CUP</span>. Invio o il passaggio a un altro campo salvano, Esc annulla. Codice, anno, categoria e sigla sono in grigio: non si cambiano.</li>
 <li><strong>Associa l'assistente al RUP.</strong> In <span class="percorso">Contratti → Assistenti</span> scegli il contratto e l'assistente (tra i RUP attivi, diverso dal RUP del contratto) e conferma. Lo fanno il RUP per i suoi contratti e l'amministratore per tutti.</li>
 <li><strong>Registra i ruoli.</strong> In <span class="tasto">Ruoli</span> premi <span class="tasto">Nuovo ruolo</span>: tipo di ruolo, titolo, collega, fase, date e compenso.</li>
 <li><strong>Emetti gli ordini di lavoro.</strong> In <span class="tasto">Ordini di lavoro</span> premi <span class="tasto">Nuovo ordine di lavoro</span>. L'OdL prende il nome dal contratto («AQ03CA04 OdL 02»); in alto vedi ordini validi, ordinato, importo del contratto e residuo. Stati: emesso, in corso, sospeso, concluso, annullato.</li>
@@ -46,6 +56,10 @@ lead: Dall'elenco dei contratti alla scheda completa: tutto quello che serve per
 </ul>
 <h2 id="errori-frequenti">Errori frequenti</h2>
 <ul>
+<li><strong>«Il tuo utente non è registrato come RUP».</strong> Per scrivere un modulo bisogna essere nell'anagrafica dei RUP (<a href="@/guida/contratti.html#rup">Contratti → RUP</a>): chiedilo all'ufficio amministrativo.</li>
+<li><strong>Nel modulo non c'è la categoria U.</strong> È voluto: le utenze non passano dal modulo del RUP.</li>
+<li><strong>Invia non parte e il valore complessivo è rosso.</strong> Il valore complessivo, opzioni comprese, raggiunge la soglia di 150.000 €: non è un affidamento diretto.</li>
+<li><strong>Crea contratto si ferma.</strong> Leggi l'elenco: di solito manca la conferma del titolo, il CPV, il CCNL o la sigla per i contratti di chi lo ha in carico (la assegna l'amministratore in Gruppi → Destinatari delle e-mail).</li>
 <li><strong>«Non riesco a cambiare il codice o la categoria».</strong> È voluto: sono fissi dalla nascita del contratto. Se sono sbagliati, va corretto nell'archivio dell'ente.</li>
 <li><strong>Il campo non si modifica.</strong> Hai il permesso <span class="perm mostra">Mostra</span>, oppure è una casella grigia in sola lettura.</li>
 <li><strong>Confondere le due «fasi».</strong> La <em>fase del contratto</em> (istruttoria, esecuzione, collaudo…) è un dato della scheda; le <em>fasi 00-99</em> sono le sottocartelle dove vanno gli atti.</li>
@@ -53,6 +67,7 @@ lead: Dall'elenco dei contratti alla scheda completa: tutto quello che serve per
 </ul>
 <h2 id="vedi-anche">Vedi anche nella Guida</h2>
 <ul>
+<li><a href="@/guida/contratti.html#nuovi-affidamenti">Contratti → Nuovi affidamenti</a>: <a href="@/guida/contratti.html#nuovi-affidamenti-modulo">modulo del RUP</a>, <a href="@/guida/contratti.html#nuovi-affidamenti-da-attivare">Da attivare</a>, <a href="@/guida/contratti.html#nuovi-affidamenti-cpv">CPV</a>, <a href="@/guida/contratti.html#nuovi-affidamenti-ccnl">CCNL</a></li>
 <li><a href="@/guida/contratti.html#contratti">Contratti → Contratti</a> e la <a href="@/guida/contratti.html#contratti-scheda-contratto">scheda del contratto</a>: <a href="@/guida/contratti.html#contratti-scheda-contratto-dati">Dati</a>, <a href="@/guida/contratti.html#contratti-scheda-contratto-ordini-lavoro">Ordini di lavoro</a>, <a href="@/guida/contratti.html#contratti-scheda-contratto-ruoli">Ruoli</a>, <a href="@/guida/contratti.html#contratti-scheda-contratto-cronologia">Cronologia</a>, <a href="@/guida/contratti.html#contratti-scheda-contratto-documenti">Documenti</a>, <a href="@/guida/contratti.html#contratti-scheda-contratto-storico">Storico</a></li>
 <li><a href="@/guida/contratti.html#assistenti">Assistenti</a>, <a href="@/guida/contratti.html#rup">RUP</a>, <a href="@/guida/contratti.html#operatori">Operatori</a></li>
 <li><a href="@/guida/contratti.html#tipi">Tipi di contratto</a>, <a href="@/guida/contratti.html#codici">Codici</a>, <a href="@/guida/contratti.html#categorie">Categorie</a></li>

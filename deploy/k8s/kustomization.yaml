@@ -87,6 +87,11 @@ configMapGenerator:
       - sql/0117_siseps.sql
       - sql/0118_ente_territorio.sql
       - sql/0119_ricerca_searxng.sql
+      - sql/0120_contratti_cig_cup.sql
+      - sql/0121_proposte_contratto.sql
+      - sql/0122_email_destinatari.sql
+      - sql/0125_cpv.sql
+      - sql/0130_ccnl.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

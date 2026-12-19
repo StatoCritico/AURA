@@ -28,7 +28,7 @@ https://aura.statocritico.it/AURA_PER_AGENTI.md (generato il 20/12/2026).
 ## Manuale
 
 - [Manuale](https://aura.statocritico.it/manuale/index.html): Il manuale utente di AURA per flussi di lavoro: contratti, assistente, patrimonio di sedi, atti da modello, visure e catasto.
-- [Creare e gestire un contratto](https://aura.statocritico.it/manuale/contratto.html): Codice, dati, RUP e assistente al RUP, ruoli, ordini di lavoro, fasi e cartelle, atti dal contratto e storico.
+- [Creare e gestire un contratto](https://aura.statocritico.it/manuale/contratto.html): Dal modulo del RUP al contratto: codice, dati, RUP e assistente al RUP, ruoli, ordini di lavoro, fasi e cartelle, atti dal contratto e storico.
 - [Fare una ricerca con l'assistente](https://aura.statocritico.it/manuale/ricerca-assistente.html): Argomenti e assistente specialistico, fonti vigenti, RAG e internet, citazioni verificate, documenti caricati e riservatezza.
 - [Gestire il patrimonio di sedi](https://aura.statocritico.it/manuale/patrimonio-sedi.html): Mappa, sedi, scheda della sede, superfici, padiglioni, identificazione delle particelle e catasto.
 - [Redigere un atto da modello](https://aura.statocritico.it/manuale/atto-da-modello.html): Dal contratto o da I miei atti: modello, domande iniziali, dati, segnaposto, checklist, versioni e controllo.
@@ -37,9 +37,9 @@ https://aura.statocritico.it/AURA_PER_AGENTI.md (generato il 20/12/2026).
 ## AURA per…
 
 - [AURA per…](https://aura.statocritico.it/per/index.html): AURA spiegata per ruolo: RUP, patrimonio, amministrativi, manutenzione ed energia, direzione, trasparenza, servizi IT.
-- [AURA per il RUP](https://aura.statocritico.it/per/rup.html): Contratti, ordini di lavoro, assistenti al RUP, atti e norme: la giornata del responsabile unico del progetto in AURA.
+- [AURA per il RUP](https://aura.statocritico.it/per/rup.html): Affidamenti diretti con il modulo del RUP, contratti, ordini di lavoro, assistenti al RUP, atti e norme: la giornata del RUP in AURA.
 - [AURA per il patrimonio](https://aura.statocritico.it/per/patrimonio.html): Mappa, sedi, padiglioni, particelle catastali, visure e banche dati pubbliche: il lavoro di chi cura il patrimonio immobiliare.
-- [AURA per il personale amministrativo](https://aura.statocritico.it/per/amministrativi.html): Gare, operatori, RUP, fasi di affidamento, ordini e fatture, atti dai modelli e trasparenza: il lavoro del personale amministrativo.
+- [AURA per il personale amministrativo](https://aura.statocritico.it/per/amministrativi.html): Attivazione degli affidamenti con CPV e CCNL, gare, operatori, RUP, fasi di affidamento, ordini e fatture, atti dai modelli e trasparenza: il lavoro del personale amministrativo.
 - [AURA per la manutenzione e l'energia](https://aura.statocritico.it/per/manutenzione-energia.html): Edifici con la mappa 3D, padiglioni e superfici, global service e ordini di lavoro, listini e norme tecniche.
 - [AURA per la direzione](https://aura.statocritico.it/per/direzione.html): Contratti per fase, ordinato e residuo, patrimonio sulla mappa, performance, anticorruzione, registro IA e stato dei servizi.
 - [AURA per la trasparenza e l'anticorruzione](https://aura.statocritico.it/per/ente-trasparenza.html): Verifiche ANAC, procedimenti dell'art. 35, mappatura dei rischi, pagine pubbliche accessibili e performance.
@@ -50,7 +50,7 @@ https://aura.statocritico.it/AURA_PER_AGENTI.md (generato il 20/12/2026).
 - [Guida](https://aura.statocritico.it/guida/index.html): La guida di riferimento di AURA: tutte le voci del menu, le schede e le sotto-schede, i permessi Usa, Mostra e Inattivo, la modalità guida e la ricerca.
 - [AURA-Home](https://aura.statocritico.it/guida/home.html): Guida di AURA-Home: cose da fare, messaggio dell'ente, moduli, menu dell'utente, accesso, permessi Usa e Mostra, guida in linea.
 - [Patrimonio](https://aura.statocritico.it/guida/patrimonio.html): Guida di Patrimonio: mappa, sedi e superfici, Identifica, ambiti, comuni, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
-- [Contratti](https://aura.statocritico.it/guida/contratti.html): Guida di Contratti: codici dei contratti, famiglie, scheda del contratto, ordini di lavoro (OdL), ruoli, cronologia, operatori, RUP e assistenti al RUP.
+- [Contratti](https://aura.statocritico.it/guida/contratti.html): Guida di Contratti: nuovi affidamenti dal modulo del RUP, CPV e CCNL, codici, famiglie, scheda del contratto, ordini di lavoro, ruoli, operatori, RUP.
 - [Atti](https://aura.statocritico.it/guida/atti.html): Guida di Atti: i miei atti, nuovo atto, redazione e versioni, assistente con citazioni verificate, fasi 00-99, libreria normativa, controllo atti, modelli e checklist.
 - [Manutenzione](https://aura.statocritico.it/guida/manutenzione.html): Guida di Manutenzione: elenco degli edifici con ricerca e filtri, mappa 2D, 3D e Modello che vola sull'edificio scelto.
 - [Energia](https://aura.statocritico.it/guida/energia.html): Guida di Energia: elenco degli edifici con la mappa 2D, 3D e Modello per il lavoro sull'energia degli edifici.
@@ -61,6 +61,6 @@ https://aura.statocritico.it/AURA_PER_AGENTI.md (generato il 20/12/2026).
 
 ## Optional
 
-- [Novità](https://aura.statocritico.it/novita.html): Le novità di AURA mese per mese: assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
+- [Novità](https://aura.statocritico.it/novita.html): Le novità di AURA mese per mese: nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
 - [Licenza](https://aura.statocritico.it/licenza.html): AURA è software libero con licenza GNU AGPL v3 o successiva, con i termini aggiuntivi di attribuzione di atti-pa.
 - [Privacy](https://aura.statocritico.it/privacy.html): Informativa privacy del sito di AURA: nessun cookie, nessun tracciamento.

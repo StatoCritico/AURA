@@ -1,0 +1,55 @@
+# Casi di prova delle proposte di CCNL sul seme incluso in AURA (common/tests/test_ccnl.py): per ogni
+# affidamento i codici attesi fra le prime `tra` proposte (oggetti inventati, nessun riferimento reale).
+- testo: Manutenzione straordinaria impianto elettrico, rifacimento quadri elettrici di piano
+  natura: lavori
+  cpv: [45311000-0]
+  attesi: [C011, C018]
+  tra: 3
+- testo: Rifacimento copertura e impermeabilizzazione, opere edili
+  natura: lavori
+  cpv: [45261000-4]
+  attesi: [F012, F015, F018]
+  tra: 3
+- testo: Lavori di adeguamento categoria OG 1 e OS 28
+  natura: lavori
+  attesi: [F012]
+  tra: 3
+- testo: Servizio di pulizia e sanificazione straordinaria dei locali
+  natura: servizi
+  cpv: [90911200-8]
+  attesi: [K511, K521]
+  tra: 3
+- testo: Servizio di vigilanza armata e portierato
+  natura: servizi
+  attesi: [HV17]
+  tra: 2
+- testo: Manutenzione ascensori e montalettighe
+  natura: servizi
+  cpv: [50750000-7]
+  attesi: [C011]
+  tra: 2
+- testo: Fornitura e posa di condizionatori
+  natura: fornitura_posa
+  attesi: [C011]
+  tra: 3
+- testo: Servizio mensa e ristorazione per il personale
+  natura: servizi
+  attesi: [H05Y]
+  tra: 2
+- testo: Raccolta e smaltimento rifiuti sanitari
+  natura: servizi
+  attesi: [K540]
+  tra: 2
+- testo: Trasloco arredi e facchinaggio
+  natura: servizi
+  attesi: [I100]
+  tra: 2
+- testo: Noleggio biancheria e lavanolo divise
+  natura: servizi
+  attesi: [D0L1]
+  tra: 2
+- testo: Progettazione esecutiva e direzione lavori
+  natura: servizi_intellettuali
+  cpv: [71221000-3]
+  attesi: [H442]
+  tra: 1

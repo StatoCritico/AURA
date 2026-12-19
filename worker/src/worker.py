@@ -27,6 +27,9 @@ verifica. Ogni minuto il worker:
 - ogni 7 giorni aggiorna i codici Belfiore dei comuni dall'elenco dell'ISTAT (belfiore.py);
 - ogni notte controlla se i dati SISEPS (posti letto, degenze) sono variati e li scarica se variati e
   almeno ogni settimana (siseps.py, server MCP mcp-siseps);
+- scarica i CCNL dall'Archivio del CNEL (ccnl.py): ogni CCNL_AGGIORNA_GIORNI giorni e con «Aggiorna ora»;
+- vocabolario CPV: carica il seme se la tabella è vuota, esegue «Controlla ora» e il controllo mensile
+  della versione pubblicata nel repository di AURA (cpv.py, common/cpv/aggiornamento.py);
 - avvia il giro dell'assistente specialistico (specialistica.py): quello notturno dopo
   SPECIALISTICA_ORA_NOTTURNA e quelli chiesti con «Aggiorna ora» (anche dalla coda «archivi»);
 - una volta al giorno elimina le copie delle versioni dei documenti più vecchie di
@@ -75,6 +78,8 @@ from archivi import LavoriArchivi
 from webhook import LavoriWebhook
 from belfiore import LavoriBelfiore
 from siseps import LavoriSiseps
+from ccnl import LavoriCcnl
+from cpv import LavoriCpv
 from contorni import LavoriContorni
 from specialistica import LavoriSpecialistica
 from common.embedding import crea_embedding
@@ -152,6 +157,10 @@ class Worker:
         self.belfiore = LavoriBelfiore(settings)
         # SISEPS (19/12/2026): controllo notturno e copia di posti letto e degenze per il server MCP mcp-siseps
         self.siseps = LavoriSiseps(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
+        # Contratti → affidamenti (20/12/2026): CCNL dall'Archivio del CNEL
+        self.ccnl = LavoriCcnl(sessionmaker)
+        # vocabolario CPV (20/12/2026): seme, «Aggiorna ora», controllo mensile dall'Ufficio delle pubblicazioni UE
+        self.cpv = LavoriCpv(sessionmaker)
         # Assistente specialistico (AURA): giro notturno e «Aggiorna ora»
         try:
             embedding = crea_embedding(settings)
@@ -609,6 +618,16 @@ class Worker:
             self.siseps.controlla()
         except Exception:
             log.exception("Errore nell'avvio del giro dei dati SISEPS")
+        try:
+            if await self.ccnl.manutenzione():
+                log.info("CCNL: avviato l'aggiornamento dall'Archivio del CNEL")
+        except Exception:
+            log.exception("Errore nell'avvio dell'aggiornamento dei CCNL")
+        try:
+            if await self.cpv.controlla():
+                log.info("Vocabolario CPV: avviato un aggiornamento")
+        except Exception:
+            log.exception("Errore nell'avvio dell'aggiornamento del vocabolario CPV")
         await self.specialistica.manutenzione()
         await self.controlla_temi()
         await self.invia_email()
@@ -744,6 +763,8 @@ class Worker:
         await self.contorni.ferma()
         await self.belfiore.ferma()
         await self.siseps.ferma()
+        await self.ccnl.ferma()
+        await self.cpv.ferma()
         await self.specialistica.attendi()
         await self.ricerca_documenti.ferma()  # A2
         log.info("Worker %s fermato", self.nome)

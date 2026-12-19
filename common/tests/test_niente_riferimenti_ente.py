@@ -50,6 +50,7 @@ AMMESSI_ENTE = (
     "NOTICE",  # provenienza e crediti
     "visure-sister/",  # intestazioni di copyright e elenco delle province
     "common/tests/test_niente_riferimenti_ente.py", "common/tests/test_tabelle_dati_base.py",  # elenchi di parole vietate
+    "sito/_build/genera_agenti.py",  # elenco delle parole vietate nel file per gli LLM
 )
 CARTELLE_TEST = ("/tests/", "frontend/src/test/", "common/nocobase/prova.py")
 ECCEZIONI_DATI_INTERNI = (

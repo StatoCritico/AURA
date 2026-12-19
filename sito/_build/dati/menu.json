@@ -306,6 +306,11 @@
          "descrizione": "Tutti i campi del contratto, modificabili tranne codice, anno, categoria, progressivo e sigla (fissi dalla creazione); pulsante «Crea atto»."
         },
         {
+         "chiave": "cig-cup",
+         "etichetta": "CIG e CUP",
+         "descrizione": "I CIG e i CUP del contratto, uno principale ciascuno, con il controllo dei codici."
+        },
+        {
          "chiave": "ordini-lavoro",
          "etichetta": "Ordini di lavoro",
          "descrizione": "Ordini di lavoro (OdL) del contratto, ciascuno con progetto, avvio, importo, ordinato e residuo; nome come «AQ03CA04 OdL 02» o «26L05 OdL 01». Sostituiscono gli interventi (tutti i contratti tranne accordi quadro e servizi professionali)."
@@ -341,6 +346,35 @@
          "descrizione": "Tutte le modifiche del contratto, campo per campo, con chi le ha fatte."
         }
        ]
+      }
+     ]
+    },
+    {
+     "chiave": "nuovi-affidamenti",
+     "etichetta": "Nuovi affidamenti",
+     "permesso": "contratti.proposte",
+     "icona_material": "edit_note_outlined",
+     "descrizione": "Il modulo RUP degli affidamenti diretti: il RUP lo prepara e lo invia, l'ufficio amministrativo conferma il titolo, sceglie CPV e CCNL e crea il contratto.",
+     "sottoschede": [
+      {
+       "chiave": "modulo",
+       "etichetta": "Modulo del RUP",
+       "descrizione": "Più affidamenti in parallelo; la scheda mostra solo i campi della natura della prestazione e calcola gli importi; Salva e Invia all'ufficio."
+      },
+      {
+       "chiave": "da-attivare",
+       "etichetta": "Da attivare",
+       "descrizione": "Per gli attivatori (permesso Presa in carico): prendi in carico, assegna, respingi, titolo, CPV, CCNL e Crea contratto."
+      },
+      {
+       "chiave": "cpv",
+       "etichetta": "Scelta del CPV",
+       "descrizione": "Finestra Proposte di AURA, Cerca e Albero, con i codici non selezionabili in grigio."
+      },
+      {
+       "chiave": "ccnl",
+       "etichetta": "Scelta del CCNL",
+       "descrizione": "Finestra Proposte di AURA, Cerca e Per settore sull'Archivio dei contratti collettivi del CNEL."
       }
      ]
     },
@@ -834,7 +868,19 @@
       {
        "chiave": "fonti",
        "etichetta": "Fonti",
-       "descrizione": "Stato dell'ultimo aggiornamento delle fonti esterne e «Aggiorna ora»."
+       "descrizione": "Stato dell'ultimo aggiornamento delle fonti esterne e «Aggiorna ora».",
+       "sottoschede": [
+        {
+         "chiave": "ccnl",
+         "etichetta": "Contratti collettivi (CNEL)",
+         "descrizione": "Elenco dei CCNL dall'Archivio del CNEL: scarico settimanale, Aggiorna ora, Carica file del CNEL."
+        },
+        {
+         "chiave": "cpv",
+         "etichetta": "Vocabolario CPV",
+         "descrizione": "Codici CPV 2008: controllo mensile della versione pubblicata nel repository di AURA, Controlla ora, Carica il file di TED."
+        }
+       ]
       },
       {
        "chiave": "temi",
@@ -1275,7 +1321,13 @@
      ],
      "stato": "attiva",
      "in_arrivo": false,
-     "sottoschede": []
+     "sottoschede": [
+      {
+       "chiave": "destinatari-email",
+       "etichetta": "Destinatari delle e-mail",
+       "descrizione": "Per ogni tipo di e-mail di AURA gli utenti che la ricevono (primo tipo: Attivatori), con la sigla per i contratti."
+      }
+     ]
     },
     {
      "chiave": "utenti",

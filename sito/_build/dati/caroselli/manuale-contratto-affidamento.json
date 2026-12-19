@@ -1,0 +1,48 @@
+{
+  "titolo": "La nascita di un affidamento diretto: i passi",
+  "icona": "handshake",
+  "tipo": "passi",
+  "intro": "Dal modulo del RUP al contratto con la sua cartella.",
+  "diapositive": [
+    {
+      "img": "affidamenti/aff-rup.webp",
+      "alt": "Vista del RUP con Nuovo affidamento evidenziato",
+      "titolo": "Il RUP apre un nuovo affidamento",
+      "testo": "<span class=\"percorso\">Contratti → Nuovi affidamenti</span> → <span class=\"tasto\">Nuovo affidamento</span>. Prima la categoria: la scheda mostra solo i campi della natura della prestazione.",
+      "link": "@/guida/contratti.html#nuovi-affidamenti-modulo",
+      "etichetta_link": "Modulo del RUP"
+    },
+    {
+      "img": "affidamenti/aff-rup-importi.webp",
+      "alt": "Importi calcolati",
+      "titolo": "Compila importi, date e sicurezza",
+      "testo": "Base, oneri e opzioni; AURA calcola il resto e controlla la soglia di 150.000 €, opzioni comprese.",
+      "link": "@/guida/contratti.html#nuovi-affidamenti-modulo",
+      "etichetta_link": "Gli importi"
+    },
+    {
+      "img": "affidamenti/aff-rup-da-completare.webp",
+      "alt": "Schermata Da completare",
+      "titolo": "Allega il preventivo e invia",
+      "testo": "<span class=\"tasto\">Salva</span> quando vuoi; <span class=\"tasto\">Invia all'ufficio</span> controlla tutto e avvisa gli attivatori per e-mail.",
+      "link": "@/guida/contratti.html#nuovi-affidamenti-modulo",
+      "etichetta_link": "Salva e invia"
+    },
+    {
+      "img": "affidamenti/aff-att-cpv-ccnl.webp",
+      "alt": "Campi Codice CPV, CPV secondari e CCNL applicato",
+      "titolo": "L'ufficio sceglie titolo, CPV e CCNL",
+      "testo": "L'attivatore prende in carico, conferma il titolo e sceglie CPV (principale e secondari) e CCNL partendo dalle proposte di AURA.",
+      "link": "@/guida/contratti.html#nuovi-affidamenti-da-attivare",
+      "etichetta_link": "Da attivare"
+    },
+    {
+      "img": "affidamenti/aff-creato.webp",
+      "alt": "Contratto creato con la cartella",
+      "titolo": "Crea contratto",
+      "testo": "Nasce il contratto in fase istruttoria, con la cartella e la fase 01_Istruttoria già pronta. Da qui si segue come tutti gli altri contratti.",
+      "link": "@/guida/contratti.html#contratti-scheda-contratto",
+      "etichetta_link": "Scheda del contratto"
+    }
+  ]
+}

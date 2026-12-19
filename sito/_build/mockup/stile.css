@@ -386,3 +386,8 @@ a { color: var(--primary); }
 .trina .tabella tr:hover td { background: #F3F6FA !important; }
 .trina .tabella td:first-child { border-right: 1px solid #DDE2EB; }
 .trina .tabella td:first-child .check { margin: 0 8px 0 2px; width: 16px; height: 16px; vertical-align: middle; }
+/* Nuovi affidamenti: campi in errore, collegamenti nelle briciole */
+.campo.errore { border-color: var(--error); }
+.campo.errore .lab, .campo.errore .val.var { color: var(--error); }
+.helper.err { color: var(--error); }
+.link { color: var(--primary); cursor: pointer; }

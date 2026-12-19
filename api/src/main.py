@@ -31,6 +31,7 @@ from common.documenti import DocumentiClient
 from routers import editor, pacchetti, verifiche
 from routers import contratti  # AURA: area contratti
 from routers import assistenti_rup  # AURA: Contratti → Assistenti (assistenti al RUP, 19/12/2026)
+from routers import proposte  # AURA: proposte dei RUP e presa in carico
 from routers import archivi  # AURA: Archivi (aggiornamenti, censimento MEF)
 from routers import atti  # AURA: fasi e I miei atti
 from routers import patrimonio  # AURA
@@ -46,8 +47,10 @@ from routers import ricerca_documenti  # A2: ricerca nel testo dei documenti
 from routers import versioni  # R2 (MikeOSS): cronologia delle versioni dei documenti
 from routers import strumenti_mcp as strumenti_mcp_esterni  # AURA A5: strumenti MCP e approvazioni
 from routers import registro_ia  # S2: Amministrazione → Registro IA
+from routers import ccnl  # AURA: CCNL dell'Archivio del CNEL e proposte per gli affidamenti
 from routers import secondo_fattore  # AURA S1: secondo fattore degli amministratori
 from routers import siseps  # AURA: dati ospedalieri SISEPS (server MCP mcp-siseps)
+from routers import cpv  # AURA: vocabolario CPV e assistenza nella scelta del codice
 from web import AttiFlask, ErroreApi
 from common.config import Settings, get_settings
 from common.db import crea_engine, crea_sessionmaker
@@ -237,6 +240,7 @@ def create_app(
         app.register_blueprint(modulo.bp)
     app.register_blueprint(contratti.bp)  # AURA: area contratti
     app.register_blueprint(assistenti_rup.bp)  # AURA: Contratti → Assistenti
+    app.register_blueprint(proposte.bp)  # AURA: proposte dei RUP e presa in carico
     for modulo in (gruppi, stato_servizi, riservatezza):  # AURA
         app.register_blueprint(modulo.bp)
     app.register_blueprint(mcp.bp)  # AURA: server MCP
@@ -248,8 +252,10 @@ def create_app(
     app.register_blueprint(versioni.bp)  # R2 (MikeOSS): cronologia delle versioni
     app.register_blueprint(strumenti_mcp_esterni.bp)  # AURA A5: strumenti MCP e approvazioni
     app.register_blueprint(registro_ia.bp)  # S2: Amministrazione → Registro IA
+    app.register_blueprint(ccnl.bp)  # AURA: CCNL (Archivio del CNEL) e proposte per gli affidamenti
     app.register_blueprint(secondo_fattore.bp)  # AURA S1: secondo fattore degli amministratori
     app.register_blueprint(patrimonio_visure.bp)  # AURA: Patrimonio → Visure da SISTER
+    app.register_blueprint(cpv.bp)  # AURA: vocabolario CPV (common/cpv/)
     if not settings.secondo_fattore_amministratori:  # AURA S1
         log.warning("SECONDO_FATTORE_AMMINISTRATORI=false: gli amministratori entrano senza il secondo fattore "
                     "(solo per emergenza o sviluppo)")  # fmt: skip

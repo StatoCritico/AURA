@@ -151,7 +151,7 @@ Quattro schede e, sopra, la barra di stato della sessione (stato, scadenza) (ui/
 
 ## 3. Contratti (ui/contratti/)
 
-Ordine delle schede (19/12/2026): Contratti (prima scheda), Tipi di contratto, Codici, Tipi di ruolo,
+Ordine delle schede (19/12/2026): Contratti (prima scheda), Nuovi affidamenti, Tipi di contratto, Codici, Tipi di ruolo,
 Classificazioni, Categorie, Operatori, RUP, Assistenti (ui/contratti/contratti_page.dart `schede`).
 
 ### 3.1 Codici dei contratti (common/nocobase/modelli.py `FORMATO_CODICE_CONTRATTO`, `CATEGORIE_CONTRATTO`; progettazione/aura_contratti.md)

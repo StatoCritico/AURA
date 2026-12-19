@@ -28,25 +28,26 @@ function filtriContratti(sotto, p) {
     campo('Operatore', '', { compatto: true, larghezza: 240, hint: 'Operatore', prefisso: 'search', ui: 'filtro-operatore' });
 }
 
-const COLONNE_CONTRATTI = [{ t: 'Codice', w: 92 }, { t: 'Anno', w: 70, num: 1 }, { t: 'Categoria', w: 170 }, { t: 'Sigla', w: 70 }, { t: 'Titolo (oggetto)', w: 420 },
-  { t: 'Oggetto breve (cartella)', w: 190 }, { t: 'Tipo', w: 200 }, { t: 'Fase', w: 130 }, { t: 'Classificazione', w: 200 }, { t: 'Operatore', w: 240 }, { t: 'RUP', w: 190 },
-  { t: 'CIG', w: 120 }, { t: 'CUP', w: 150 }, { t: 'Importo contrattuale', w: 160, num: 1 }];
-const rigaContratto = c => [c.codice, String(c.anno), catEtichetta(c.categoria), c.sigla, c.titolo, c.breve, tipoEtichetta(c.tipo), c.fase, classifEtichetta(c.classif),
-  c.operatore, D.nomeRup(c.rupEmail), c.cig, c.cup, euro(c.importo)];
+const COLONNE_CONTRATTI = [{ t: 'Codice', w: 92 }, { t: 'Anno', w: 70, num: 1 }, { t: 'Categoria', w: 170 }, { t: 'Sigla', w: 70 }, { t: 'Oggetto esteso', w: 420 },
+  { t: 'Oggetto compatto (cartella)', w: 200 }, { t: 'Oggetto del RUP (modulo)', w: 360 }, { t: 'Tipo', w: 200 }, { t: 'Fase', w: 130 }, { t: 'Classificazione', w: 200 }, { t: 'Operatore', w: 240 }, { t: 'RUP', w: 190 },
+  { t: 'CIG principale', w: 130 }, { t: 'CUP principale', w: 170 }, { t: 'Natura', w: 190 }, { t: 'CPV', w: 120 }, { t: 'CCNL', w: 220 }, { t: 'Importo aggiudicato', w: 160, num: 1 }];
+const NATURA_CAT = { L: 'Lavori', S: 'Servizi', I: 'Servizi di natura intellettuale (incarichi a professionisti)', E: 'Servizi di natura intellettuale (incarichi a professionisti)', F: 'Fornitura (mera)' };
+const rigaContratto = c => [c.codice, String(c.anno), catEtichetta(c.categoria), c.sigla, c.titolo, c.breve, '', tipoEtichetta(c.tipo), c.fase, classifEtichetta(c.classif),
+  c.operatore, D.nomeRup(c.rupEmail), c.cig, c.cup, NATURA_CAT[c.categoria] || '', '', '', euro(c.importo)];
 
 function campiContratto(c) {
   return [['Codice', c.codice, { ro: 1 }], ['Anno', String(c.anno), { ro: 1, destra: 1 }], ['Categoria', catEtichetta(c.categoria), { ro: 1 }], ['Sigla', c.sigla, { ro: 1 }],
-    ['Titolo (oggetto)', c.titolo, { multi: 1 }], ['Oggetto breve (cartella)', c.breve], ['Tipo', tipoEtichetta(c.tipo), { scelta: 1 }], ['Fase', c.fase, { scelta: 1, ui: 'campo-fase' }],
+    ['Oggetto esteso', c.titolo, { multi: 1 }], ['Oggetto compatto (cartella)', c.breve], ['Oggetto del RUP (modulo)', '', { ro: 1, multi: 1 }], ['Tipo', tipoEtichetta(c.tipo), { scelta: 1 }], ['Fase', c.fase, { scelta: 1, ui: 'campo-fase' }],
     ['Classificazione', classifEtichetta(c.classif), { scelta: 1 }], ['Operatore', c.operatore || '—', { ro: 1 }], ['RUP', D.nomeRup(c.rupEmail), { scelta: 1, ui: 'campo-rup' }],
-    ['CIG', c.cig], ['CUP', c.cup], ['Importo contrattuale', euro(c.importo), { destra: 1 }], ['Determina n.', c.detn], ['Determina del', data(c.detd), { data: 1 }],
+    ['CIG principale', c.cig, { ro: 1 }], ['CUP principale', c.cup, { ro: 1 }], ['Natura', NATURA_CAT[c.categoria] || '', { scelta: 1 }], ['CPV', ''], ['CCNL', ''], ['Importo aggiudicato', euro(c.importo), { destra: 1 }], ['Determina n.', c.detn], ['Determina del', data(c.detd), { data: 1 }],
     ['Inizio', data(c.inizio), { data: 1 }], ['Fine', data(c.fine), { data: 1 }], ['Codice appalti', c.ccnn === 'CC03' ? 'CC03 – D.Lgs. 36/2023 con il correttivo (D.Lgs. 209/2024)' : 'CC02 – D.Lgs. 36/2023', { scelta: 1 }],
-    ['Nascita (avvio)', data(c.detd || c.inizio), { data: 1 }], ['Accordo quadro', c.padre, { ro: 1 }], ['Cartella', c.cartella], ['Note', '', { multi: 1 }],
+    ['Avvio della procedura', data(c.detd || c.inizio), { data: 1 }], ['Accordo quadro', c.padre, { ro: 1 }], ['Cartella', c.cartella], ['Note', '', { multi: 1 }],
     ['Progressivo', c.codice.replace(/\D/g, '').slice(-2), { ro: 1, destra: 1 }], ['Origine', 'AURA', { ro: 1 }], ['Modificato da', 'g.bianchi', { ro: 1 }], ['Modificato il', '18/12/2026 10:42', { ro: 1 }]];
 }
 
 function schedaContratto(c, tab, p) {
   const ca = c.famiglia === 'contratto_applicativo' || c.famiglia === 'diretto' || c.famiglia === 'gara' || c.famiglia === 'global';
-  const schede = [{ chiave: 'dati', icona: 'article_outlined', testo: 'Dati' },
+  const schede = [{ chiave: 'dati', icona: 'article_outlined', testo: 'Dati' }, { chiave: 'cig', icona: 'qr_code_2_outlined', testo: 'CIG e CUP' },
     ...(c.famiglia === 'accordo_quadro' ? [{ chiave: 'applicativi', icona: 'account_tree_outlined', testo: 'Contratti applicativi' }] : []),
     ...(ca ? [{ chiave: 'ordini', icona: 'assignment_outlined', testo: 'Ordini di lavoro' }] : []),
     { chiave: 'ruoli', icona: 'badge_outlined', testo: 'Ruoli' }, { chiave: 'cronologia', icona: 'timeline', testo: 'Cronologia' },
@@ -67,6 +68,12 @@ function schedaContratto(c, tab, p) {
     const cols = [{ t: 'Ruolo', w: 260 }, { t: 'Titolo', w: 220 }, { t: 'Collega', w: 180 }, { t: 'Fase', w: 130 }, { t: 'Dal', w: 110 }, { t: 'Al', w: 110 }, { t: 'Compenso', w: 130, num: 1 }, { t: 'Note', w: 200 }];
     corpo = barraSecondaria([], null, centroTabella('', D.ruoli.length, btn('tonal', 'Nuovo ruolo', { icona: 'add' }) + iconBtn('delete_outline', 'Elimina il ruolo selezionato')), {}) +
       tabella(cols, D.ruoli.map(r => [r[0], r[1], r[2], r[3], data(r[4]), data(r[5]), r[6] ? euro(r[6]) : '', '']), { ui: 'tabella-ruoli' });
+  } else if (tab === 'cig') {
+    corpo = `<div class="scorre">` + barraSecondaria([], null, centroTabella('<span class="t-ts">CUP</span>', c.cup ? 1 : 0, btn('tonal', 'Aggiungi CUP', { icona: 'add' })), { viste: false }) +
+      tabella([{ t: 'CUP', w: 170 }, { t: 'Principale', w: 100 }, { t: 'Descrizione', w: 420 }], c.cup ? [[c.cup, 'Sì', c.titolo]] : [], { ui: 'tabella-cup' }) +
+      barraSecondaria([], null, centroTabella('<span class="t-ts">CIG</span>', 1, btn('tonal', 'Aggiungi CIG', { icona: 'add' })), { viste: false }) +
+      tabella([{ t: 'CIG', w: 120 }, { t: 'Tipo', w: 120 }, { t: 'Stato', w: 110 }, { t: 'Oggetto', w: 320 }, { t: 'Importo', w: 140, num: 1 }, { t: 'Sicurezza', w: 130, num: 1 }, { t: 'Acquisito il', w: 120 }],
+        [[c.cig, 'Principale', 'Attivo', c.titolo, euro(c.importo), '', data(c.detd)]], { ui: 'tabella-cig' }) + '</div>';
   } else if (tab === 'storico') {
     const cols = [{ t: 'Quando', w: 160 }, { t: 'Colonna', w: 160 }, { t: 'Prima', w: 280 }, { t: 'Dopo', w: 280 }, { t: 'Utente', w: 160 }];
     corpo = barraSecondaria([], null, centroTabella('', D.storico.length, ''), {}) + tabella(cols, D.storico, { ui: 'tabella-storico' });
@@ -106,7 +113,7 @@ function paginaContratti(st) {
   const scheda = st.p.stato === 'scheda' || st.p.vista === 'scheda';
   const sel = st.p.riga ? righe.findIndex(c => c.codice === st.p.riga) : (st.p.sel !== undefined ? Number(st.p.sel) : -1);
   const azioni = btn('filled', 'Crea atto', { icona: 'note_add_outlined', dis: sel < 0, ui: 'crea-atto', tip: 'Apre Atti → Crea atto con il contratto selezionato già scelto' }) +
-    btn('outlined', 'Aggiungi contratto', { dis: true, tip: 'I contratti nascono in archivio (il database assegna il codice AAXNN)' });
+    btn('outlined', 'Aggiungi contratto', { dis: true, tip: 'Gli affidamenti diretti nascono dal modulo RUP (Contratti → Nuovi affidamenti)' });
   const barra = barraSecondaria(SOTTO_CONTRATTI, sotto, centroTabella(filtriContratti(sotto, st.p), righe.length, azioni), { base: 'contratti/contratti/', vista: scheda ? 1 : 0, schedaAttiva: sel >= 0 });
   const sopra = [];
   if (st.p.stato === 'menu_fase') {
@@ -208,10 +215,11 @@ PAGINE.contratti = st => {
   const barra = barraSchede(schedeDi('contratti'), scheda, { base: 'contratti/' });
   let r;
   if (scheda === 'contratti') r = paginaContratti(st);
+  else if (scheda === 'proposte') r = paginaAffidamenti(st);
   else if (scheda === 'operatori') r = paginaOperatori(st);
   else if (scheda === 'rup') r = paginaRup(st);
   else if (scheda === 'assistenti') r = paginaAssistenti(st);
   else r = tabellaRiferimento(scheda, st);
   const o = typeof r === 'string' ? { html: r } : r;
-  return { ...o, html: barra + o.html, guida: window.GUIDE[scheda === 'contratti' ? 'Diretti' : 'Tipi di contratto'] };
+  return { ...o, html: barra + (scheda === 'proposte' ? `<div class="pagina">${o.html}</div>` : o.html), guida: window.GUIDE[scheda === 'contratti' ? 'Diretti' : 'Tipi di contratto'] };
 };

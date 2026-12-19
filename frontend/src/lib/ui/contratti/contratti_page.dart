@@ -6,15 +6,16 @@ import 'assistenti.dart';
 import 'contratti_api.dart';
 import 'contratti_elenco.dart';
 import 'operatori.dart';
+import 'nuovi_affidamenti.dart';
 import 'rup.dart';
 import 'tabelle_riferimento.dart';
 
 /// Voce "Contratti" del menu (chiave `contratti`), sulle tabelle dell'archivio, tutte modificabili in
 /// AURA dal 18/12/2026 (tranne le categorie, fissate dal database): Tipi di
 /// contratto, Codici (CCNN, di AURA), Tipi di ruolo, Classificazioni, Categorie, Contratti (con le
-/// sottovoci Diretti, Accordi quadro, Contratti applicativi, Gare, Global: common/contratti),
-/// Operatori, RUP (anagrafica per gli atti, importazione da Word), Assistenti (assistenti al RUP dei
-/// contratti, 19/12/2026). Contratti, operatori e RUP hanno
+/// sottovoci Diretti, Accordi quadro, Contratti applicativi, Gare, Global: common/contratti), Nuovi
+/// affidamenti (modulo RUP e attivazione, nuovi_affidamenti.dart), Operatori, RUP (anagrafica per gli
+/// atti, importazione da Word), Assistenti (assistenti al RUP dei contratti, 19/12/2026). Contratti, operatori e RUP hanno
 /// la vista doppia Elenco/Scheda.
 ///
 /// Collegamento nel menu (home_shell.dart, agente generale): `ContrattiPage(scheda: _scheda)`;
@@ -29,6 +30,7 @@ class ContrattiPage extends StatefulWidget {
 
   static const schede = [
     'Contratti',
+    'Nuovi affidamenti',
     'Tipi di contratto',
     'Codici',
     'Tipi di ruolo',
@@ -68,6 +70,8 @@ class _ContrattiPageState extends State<ContrattiPage> {
           builder: (context, rif) => _Contratti(riferimenti: rif, solaLettura: ro('Contratti')),
         ),
       )),
+      // modulo RUP e attivazione degli affidamenti diretti (20/12/2026); «Presa in carico» è solo un permesso
+      (Icons.edit_note_outlined, 'Nuovi affidamenti', NuoviAffidamentiPage(solaLettura: ro('Nuovi affidamenti'))),
       (Icons.category_outlined, 'Tipi di contratto', TabellaRiferimento(tabella: 'tipi', titolo: 'Tipi di contratto',
           solaLettura: ro('Tipi di contratto'),
           descrizione: 'Tipi di contratto. AQ → Accordi quadro, CA → Contratti applicativi, BG → Gare (codice AAGNN), '

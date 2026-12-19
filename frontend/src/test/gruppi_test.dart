@@ -205,8 +205,9 @@ void main() {
     Map<String, String> tutte(String p) => {for (final k in _foglie) k: p};
 
     Future<void> apriShell(WidgetTester tester, Utente u) async {
-      // 1600 dal 19/12/2026: con la scheda Assistenti la barra di Contratti a 1400 passa alle sole icone
-      tester.view.physicalSize = const Size(1600, 900);
+      // larga: con Nuovi affidamenti e Assistenti le schede di Contratti nel carattere dei test
+      // (Ahem, circa il doppio di Roboto) non ci starebbero e resterebbero le sole icone
+      tester.view.physicalSize = const Size(2600, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final api = ApiClient('http://api.test', client: MockClient((r) async => _json(const [])));
@@ -301,7 +302,7 @@ void main() {
   });
 
   test('le schede delle pagine sono tutte in vociMenu (una scheda nuova vuole la sua riga)', () {
-    final contratti = {for (final s in schedeDi('contratti')) s.etichetta};
+    final contratti = {for (final s in schedeDi('contratti')) if (!vociSoloPermesso.contains(s.chiave)) s.etichetta};
     expect(ContrattiPage.schede.toSet(), contratti);
     expect({for (final v in PatrimonioPage.voci) v.$2}, {for (final s in schedeDi('patrimonio')) s.etichetta});
     expect(vociMenu.where((v) => v.etichetta == 'Guida'), isEmpty);

@@ -5,10 +5,11 @@ datati delle tabelle di NocoBase e di AURA, ciascuno con tabella, campo e riga c
   NocoBase  contratti (avvio della procedura, determina, inizio, fine), contratti_storico (cambi di
             fase, importo, chiusura), contratti applicativi di un accordo quadro, ruoli (prima
             specchio di Bitrix24, dal 18/12/2026 scritti in AURA);
-  AURA      contratti_aura (data di nascita), ordini_lavoro (emissione, avvio, fine; dal 19/12/2026
-            anche gli interventi convertiti dalla migrazione 0115: la tabella interventi non si legge
-            più, per non avere ogni evento due volte), bozze degli atti legate al contratto (data
-            dell'atto indicata, altrimenti creazione della bozza; con l'OdL se collegate).
+  AURA      ordini_lavoro (emissione, avvio, fine; dal 19/12/2026 anche gli interventi convertiti dalla
+            migrazione 0115: la tabella interventi non si legge più, per non avere ogni evento due volte),
+            bozze degli atti legate al contratto (data dell'atto indicata, altrimenti creazione della bozza;
+            con l'OdL se collegate). La data di nascita che AURA teneva in contratti_aura è dalla migrazione
+            0120 contratti.data_avvio_procedura.
 
 Le colonne facoltative di NocoBase si leggono solo se ci sono (colonne_presenti).
 """
@@ -104,15 +105,11 @@ async def candidati_contratto(dbn: AsyncSession, db: AsyncSession | None, ente_i
 
 
 async def _candidati_aura(db: AsyncSession, ente_id: str, c) -> list[Candidato | None]:
-    from common.contratti.modelli import ContrattoAura, OrdineLavoro
+    from common.contratti.modelli import OrdineLavoro
     from common.contratti.odl import nome_odl
     from common.models import Bozza, Fase
 
     out: list[Candidato | None] = []
-    aura = await db.scalar(select(ContrattoAura).where(ContrattoAura.ente_id == ente_id, ContrattoAura.contratto_id == c.id))
-    if aura is not None:
-        out.append(_campo("avvio_procedura", aura.data_nascita, "Avvio del procedimento (data di nascita in AURA)",
-                          "contratti_aura", "data_nascita", aura.id))  # fmt: skip
     q = select(OrdineLavoro).where(OrdineLavoro.ente_id == ente_id, OrdineLavoro.contratto_id == c.id)
     nomi_odl: dict[str, str] = {}
     for o in await db.scalars(q.order_by(OrdineLavoro.numero)):

@@ -21,9 +21,9 @@ const SCHEDE = {
   patrimonio: [['mappa', 'map_outlined', 'Mappa'], ['sedi', 'apartment_outlined', 'Sedi'], ['identifica', 'edit_location_alt_outlined', 'Identifica'],
     ['ambiti', 'hub_outlined', 'Ambiti'], ['comuni', 'location_city_outlined', 'Comuni'], ['padiglioni', 'domain_outlined', 'Padiglioni'],
     ['catasto', 'grid_on_outlined', 'Catasto'], ['visure', 'description_outlined', 'Visure'], ['rendicontazioni', 'request_quote_outlined', 'Rendicontazioni', 'nc']],
-  contratti: [['contratti', 'handshake_outlined', 'Contratti'], ['tipi', 'category_outlined', 'Tipi di contratto'], ['codici', 'gavel_outlined', 'Codici'],
+  contratti: [['contratti', 'handshake_outlined', 'Contratti'], ['proposte', 'edit_note_outlined', 'Nuovi affidamenti'], ['tipi', 'category_outlined', 'Tipi di contratto'], ['codici', 'gavel_outlined', 'Codici'],
     ['tipi_ruolo', 'badge_outlined', 'Tipi di ruolo'], ['classificazioni', 'label_outline', 'Classificazioni'], ['categorie', 'view_list_outlined', 'Categorie'],
-    ['operatori', 'business_outlined', 'Operatori'], ['rup', 'badge', 'RUP'], ['assistenti', 'assignment_ind_outlined', 'Assistenti']],
+    ['operatori', 'business_outlined', 'Operatori'], ['rup', 'badge', 'RUP'], ['assistenti', 'supervisor_account_outlined', 'Assistenti']],
   atti: [['miei_atti', 'edit_document', 'I miei atti'], ['assistente', 'chat_outlined', 'Assistente'], ['fasi', 'account_tree_outlined', 'Fasi'],
     ['libreria', 'menu_book', 'Libreria normativa'], ['controllo', 'fact_check', 'Controllo atti'], ['modelli', 'architecture', 'Modelli e checklist']],
   archivi: [['pacchetti', 'inventory_2_outlined', 'Pacchetti'], ['censimento_mef', 'domain_add_outlined', 'Censimento MEF'], ['popola', 'cloud_sync_outlined', 'Popola da banche dati'],
@@ -37,6 +37,8 @@ const SCHEDE = {
     ['registro_ia', 'fact_check_outlined', 'Registro IA'], ['dati_atti', 'apartment', 'Dati per gli atti'], ['pacchetti', 'inventory_2_outlined', 'Pacchetti']],
 };
 Object.assign(window.SUGGERIMENTI, {
+  'Nuovi affidamenti': 'Il modulo RUP: il RUP prepara gli affidamenti diretti e li invia all\'ufficio amministrativo, che conferma il titolo, imposta CPV e CCNL e crea il contratto',
+  'CIG e CUP': 'I CIG e i CUP del contratto (uno principale ciascuno), con il controllo dei codici',
   'Identifica': 'Particelle catastali delle sedi scelte e corrette sulla mappa',
   'Assistenti': 'Assistenti al RUP: collaboratori che seguono i contratti con il RUP',
   'Ordini di lavoro': 'Ordini di lavoro emessi nel contratto: progetto, avvio, importo, ordinato e residuo',

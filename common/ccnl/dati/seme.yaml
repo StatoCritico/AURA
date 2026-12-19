@@ -1,0 +1,188 @@
+# Seme minimo dei CCNL per l'assistenza di AURA (common/ccnl/elenco.py), usato finché la tabella
+# `ccnl_contratti` è vuota (prima del primo scaricamento dal CNEL o caricamento del file).
+# Fonte: CNEL, Archivio nazionale dei contratti collettivi di lavoro (art. 17 l. 936/1986), file «CCNL di
+# settore vigenti e ultrattivi - info per stazioni appaltanti», aggiornamento al 30/11/2026
+# (https://www.cnel.it/archivio-contratti/informazioni-per-le-stazioni-appaltanti). Solo dati
+# identificativi di alcuni CCNL di settore usati negli appalti di un ufficio tecnico: codice alfanumerico
+# unico, titolo, divisioni ATECO 2025 del campo di applicazione, firma delle confederazioni maggiori
+# (CGIL, CISL e UIL), dipendenti 2025 (INPS) arrotondati.
+# L'elenco completo e aggiornato si scarica dal CNEL (worker) o si carica da Archivi → Aggiornamenti.
+versione: "CNEL 2026-11-30 (seme)"
+contratti:
+  - codice: F012
+    titolo: CCNL per i lavoratori dipendenti delle imprese edili ed affini e delle Cooperative
+    divisioni: ['41', '42', '43', '72', '91']
+    principale: true
+    dipendenti: 445000
+  - codice: F015
+    titolo: CCNL per i lavoratori dipendenti delle imprese artigiane e delle piccole e medie imprese industriali dell'edilizia e affini
+    divisioni: ['41', '42', '43', '72', '91']
+    principale: true
+    dipendenti: 179000
+  - codice: F018
+    titolo: CCNL per gli addetti delle piccole e medie industrie edili ed affini
+    divisioni: ['41', '42', '43', '72', '91']
+    principale: true
+    dipendenti: 71000
+  - codice: B012
+    titolo: Coibentazioni Termiche Acustiche
+    divisioni: ['43']
+    principale: true
+    dipendenti: 2000
+  - codice: C011
+    titolo: CCNL per i dipendenti dalle aziende metalmeccaniche e della installazione di impianti
+    divisioni: ['24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '35', '36', '37', '38', '43', '62', '74', '81', '82', '95']
+    principale: true
+    dipendenti: 1744000
+  - codice: C016
+    titolo: CCNL per i lavoratori addetti alle aziende cooperative metalmeccaniche
+    divisioni: ['24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '81', '95']
+    principale: true
+    dipendenti: 13000
+  - codice: C018
+    titolo: CCNL per i lavoratori addetti alla piccola e media industria metalmeccanica ed alla installazione di impianti Confapi
+    divisioni: ['24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '43', '62', '81', '95']
+    principale: true
+    dipendenti: 395000
+  - codice: C030
+    titolo: CCNL Area Meccanica
+    divisioni: ['24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '43', '52', '62', '71', '91', '95']
+    principale: true
+    dipendenti: 503000
+  - codice: K511
+    titolo: CCNL per il personale dipendente da imprese esercenti servizi di pulizia e servizi integrati/multiservizi
+    divisioni: ['81']
+    principale: true
+    dipendenti: 403000
+  - codice: K512
+    titolo: imprese di pulizia, di disinfestazione e servizi integrati / multiservizi
+    divisioni: ['81']
+    principale: true
+    dipendenti: 3000
+  - codice: K521
+    titolo: CCNL per i dipendenti delle imprese artigiane esercenti servizi di pulizia, disinfezione, disinfestazione, derattizzazione e sanificazione
+    divisioni: ['81']
+    principale: true
+    dipendenti: 76000
+  - codice: HV17
+    titolo: CCNL vigilanza privata e servizi di sicurezza
+    divisioni: ['80']
+    principale: true
+    dipendenti: 97000
+  - codice: HV19
+    titolo: CCNL per i dipendenti da Istituti e Imprese di vigilanza privata e servizi fiduciari
+    divisioni: ['80']
+    principale: true
+    dipendenti: 17000
+  - codice: H011
+    titolo: CCNL per i dipendenti da aziende del Terziario della Distribuzione e dei Servizi
+    divisioni: ['46', '47', '52', '62', '64', '68', '69', '70', '73', '74', '77', '78', '80', '82', '85', '90', '94', '95', '96']
+    principale: true
+    dipendenti: 2556000
+  - codice: H012
+    titolo: CCNL per i dipendenti da aziende del terziario della distribuzione e dei servizi
+    divisioni: ['46', '47', '52', '62', '64', '68', '69', '73', '74', '77', '78', '80', '82', '85', '95', '96']
+    principale: true
+    dipendenti: 81000
+  - codice: H05Y
+    titolo: CCNL per i dipendenti da aziende dei settori Pubblici Esercizi, Ristorazione Collettiva e Commerciale e Turismo
+    divisioni: ['55', '56', '92', '93']
+    principale: true
+    dipendenti: 805000
+  - codice: D0L1
+    titolo: CCNL lavanderie industriali e centrali di sterilizzazione ed imprese del sistema industriale integrato di beni e servizi tessili e medici affini
+    divisioni: ['81', '96']
+    principale: true
+    dipendenti: 17000
+  - codice: K540
+    titolo: CCNL dei Servizi Ambientali
+    divisioni: ['38', '39']
+    principale: true
+    dipendenti: 126000
+  - codice: T151
+    titolo: CCNL Cooperative Sociali
+    divisioni: ['38', '56', '81', '82', '87', '88']
+    principale: true
+    dipendenti: 437000
+  - codice: I100
+    titolo: CCNL logistica, trasporto merci e spedizione (personale non dirigente)
+    divisioni: ['49', '52']
+    principale: true
+    dipendenti: 577000
+  - codice: IC35
+    titolo: CCNL per i dipendenti da imprese esercenti autorimesse, noleggio auto con autista, locazione automezzi, noleggio motoscafi, posteggio e custodia autovettura su suolo pubblico e/o privato, lavaggio
+      automatico e non automatico, attività di soccorso stradale …
+    divisioni: ['49', '52', '77', '86', '95']
+    principale: true
+    dipendenti: 41000
+  - codice: H442
+    titolo: CCNL per i dipendenti degli studi e delle attività professionali
+    divisioni: ['18', '26', '32', '35', '41', '43', '46', '47', '52', '53', '55', '56', '58', '60', '61', '62', '63', '64', '65', '66', '68', '69', '70', '71', '72', '73', '74', '75', '77', '78', '79', '80',
+      '81', '82', '85', '86', '87', '88', '90', '91', '93', '94', '96']
+    principale: true
+    dipendenti: 341000
+  - codice: G016
+    titolo: CCNL Area Comunicazione
+    divisioni: ['17', '18', '58', '60', '61', '62', '63', '64', '65', '66', '68', '69', '70', '71', '73', '74', '82', '85', '86', '87', '93', '94', '95', '96']
+    principale: true
+    dipendenti: 31000
+  - codice: G011
+    titolo: CCNL Grafici Editori
+    divisioni: ['18', '58', '73', '74']
+    principale: true
+    dipendenti: 64000
+  - codice: T011
+    titolo: CCNL per il personale non medico dipendente degli IRCCS e delle strutture sanitarie ospedaliere iscritte ad Aiop e Aris
+    divisioni: ['86']
+    principale: true
+    dipendenti: 147000
+  - codice: H401
+    titolo: CCNL dipendenti da proprietari di fabbricati
+    divisioni: ['80', '81']
+    principale: true
+    dipendenti: 36000
+  - codice: K411
+    titolo: CCNL per il personale dipendente da imprese esercenti servizi di telecomunicazione
+    divisioni: ['60', '61', '62', '63', '82']
+    principale: true
+    dipendenti: 118000
+  - codice: K051
+    titolo: CCNL per i lavoratori addetti al settore elettrico
+    divisioni: ['35']
+    principale: true
+    dipendenti: 63000
+  - codice: K321
+    titolo: CCNL per il settore GAS-ACQUA
+    divisioni: ['35', '36', '37']
+    principale: true
+    dipendenti: 58000
+  - codice: F060
+    titolo: CCNL Area Legno-Lapidei
+    divisioni: [08, '16', '23', '30', '31', '32', '81', '95', '96']
+    principale: true
+    dipendenti: 74000
+  - codice: A011
+    titolo: CCNL per gli operai agricoli e florovivaisti
+    divisioni: ['01', '02']
+    principale: true
+    dipendenti: 5000
+  - codice: A016
+    titolo: CCNL per i dipendenti di cooperative e consorzi agricoli
+    divisioni: ['01', '02']
+    principale: true
+    dipendenti: 11000
+  - codice: H008
+    titolo: CCNL della Distribuzione Moderna Organizzata (DMO)
+    divisioni: ['46', '47']
+    principale: true
+    dipendenti: 189000
+  - codice: B254
+    titolo: CCNL Energia e Petrolio
+    divisioni: ['06', 09, '19', '24', '35', '46', '49', '52']
+    principale: true
+    dipendenti: 38000
+  - codice: T711
+    titolo: CCNL per i dipendenti dei servizi della cultura, del turismo, dello sport e del tempo libero
+    divisioni: ['18', '47', '52', '58', '59', '60', '62', '63', '70', '71', '72', '73', '74', '79', '80', '81', '82', '85', '86', '88', '90', '91', '93', '96']
+    principale: true
+    dipendenti: 7000

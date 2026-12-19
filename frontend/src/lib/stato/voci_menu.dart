@@ -20,6 +20,10 @@ class VocePermessi {
   bool get isPrincipale => principale == null;
 }
 
+/// Voci che sono solo un permesso, senza una scheda propria (20/12/2026): «Presa in carico» abilita
+/// nella scheda «Nuovi affidamenti» la sezione degli amministrativi (attivazione dei contratti).
+const vociSoloPermesso = {'contratti.presa_in_carico'};
+
 const vociMenu = <VocePermessi>[
   VocePermessi('home', 'AURA-Home', null),
   VocePermessi('patrimonio', 'Patrimonio', null),
@@ -34,6 +38,8 @@ const vociMenu = <VocePermessi>[
   VocePermessi('patrimonio.rendicontazioni', 'Rendicontazioni', 'patrimonio'),
   VocePermessi('contratti', 'Contratti', null),
   VocePermessi('contratti.contratti', 'Contratti', 'contratti'),
+  VocePermessi('contratti.proposte', 'Nuovi affidamenti', 'contratti'),
+  VocePermessi('contratti.presa_in_carico', 'Presa in carico', 'contratti'),
   VocePermessi('contratti.tipi', 'Tipi di contratto', 'contratti'),
   VocePermessi('contratti.codici', 'Codici', 'contratti'),
   VocePermessi('contratti.tipi_ruolo', 'Tipi di ruolo', 'contratti'),

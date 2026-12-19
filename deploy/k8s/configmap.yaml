@@ -129,4 +129,10 @@ data:
   OPENGA_SEDI_PREDEFINITE: ""
   POPOLA_ANNCSU_REGIONE: ""
   POPOLA_ANNCSU_PROVINCE: ""
+  # vocabolario CPV: ogni quanti giorni il worker controlla la versione pubblicata nel repository di AURA (0 = mai)
+  CPV_AGGIORNA_GIORNI: "30"
+  # cartella del seme CPV (vuoto = https://raw.githubusercontent.com/StatoCritico/AURA/v1/common/cpv/dati/)
+  CPV_REPOSITORY_URL: ""
+  # CCNL: ogni quanti giorni il worker scarica l'elenco dal CNEL (0 = mai)
+  CCNL_AGGIORNA_GIORNI: "7"
   CONTRATTI_CATEGORIE_ETICHETTE: ""

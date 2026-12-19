@@ -3,6 +3,117 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 20/12/2026 – Contratti → Nuovi affidamenti: modulo RUP e attivazione dei contratti
+
+La gestione dei contratti parte dal modulo RUP degli affidamenti diretti (finora un Word dell'ufficio). Riprende il ramo
+`aura/contratti-proposte` del 10-11/12 (mai installato) sopra la versione attuale. Istruzioni:
+`deploy/datitec/aggiornamenti/2026-12-20_nuovi_affidamenti.md`.
+
+- **Contratti → Nuovi affidamenti** (`nuovi_affidamenti.dart`, API `/api/v1/contratti/proposte`, regole in
+  `common/contratti/proposte.py`): il RUP (solo chi è nella tabella `rup`) tiene più affidamenti in parallelo; la scheda
+  mostra solo i campi della natura della prestazione, ricavata dalla categoria (L lavori, S servizi, I/E/O incarichi
+  professionali, F «con posa?», R/A/P natura a scelta; le **utenze (U) non passano dal modulo**: non si possono
+  scegliere, quelle esistenti non cambiano): DL e CSE per i lavori, con l'**autocompletamento** dei professionisti che
+  hanno un incarico in corso da DL o CSE (affidatari di contratti I/E o operatori «professionista» con il ruolo attivo
+  in `ruoli`; `GET /proposte/persone?ruolo=dl|cse`; la casella resta testo libero), DEC per il resto,
+  categorie OG/OS a scelta multipla (OG1, OG11, OS28, OS30 in cima), tipo di intervento, oggetto, CUP, motivazione (al
+  massimo 1000 caratteri), finanziamento Stato/Regione/Azienda (predefinito Azienda), opzioni con la data di fine
+  dell'affidamento e quella, successiva, per attivarle; sicurezza con le scelte ammesse per natura e i loro avvisi;
+  importi calcolati (valore complessivo, sconto in € o %, importo contrattuale, manodopera in € o %, IVA per i lavori)
+  e **soglia di 150.000 €** opzioni comprese; più preventivi; operatore economico e dichiarazioni del RUP. **Salva**
+  sempre; **Invia** solo se completo (campi in rosso e schermata «Da completare»), con e-mail agli Attivatori.
+- **Preventivi allegati** (PDF o immagini, anche più d'uno): nell'archivio dell'app finché il contratto non esiste, poi
+  nella fase 01_Istruttoria della sua cartella. **Controllo assistito degli importi** modulo ↔ preventivo (testo del PDF,
+  e il modello linguistico se configurato): solo avvisi.
+- **Attivatori** (permesso «Presa in carico», senza scheda propria): nella stessa pagina gli affidamenti inviati; prendi
+  in carico, assegna a collega, respingi con il motivo, **titolo** con l'avviso dei titoli simili (contratti e
+  affidamenti, con il punteggio), **CPV** principale e **secondari** (aggiunti uno alla volta con lo stesso dialogo,
+  che si riapre sull'albero posizionato sull'ultimo codice scelto) e **CCNL** (li sceglie solo l'attivatore, con le
+  proposte di AURA), **Crea contratto** (tipo AD, **fase sempre istruttoria**, anche per gli incarichi I/E, che ora
+  ammettono la fase istruttoria; sigla dell'assegnatario, CUP collegati, dati del modulo nel contratto, cartella con
+  riepilogo del modulo, dichiarazioni di conflitto di interessi e preventivi; elenco di quello che manca se non si
+  può).
+- **Amministrazione → Gruppi → Destinatari delle e-mail** (`common/destinatari_email.py`): per ogni tipo di e-mail di
+  AURA gli utenti che la ricevono; primo tipo «Attivatori» (senza scelte, il gruppo Amministrativi), con la sigla per i
+  contratti di ciascuno.
+- **CIG e CUP** del contratto in tabelle proprie (più CIG e più CUP per contratto, uno principale), scheda «CIG e CUP»,
+  ricerca anche sui CIG non principali; colonne nuove del contratto (natura, CPV, CCNL, CSE, sicurezza, manodopera, IVA,
+  data delle opzioni, oggetto del RUP ed esteso…).
+- **Migrazioni 0120** (colonne di `contratti`, `cig`, `cup`, `contratti_cup`, via `contratti_aura`), **0121**
+  (`proposte_contratto`, `proposte_allegati`, `users.sigla_contratti`, permessi) e **0122** (`email_destinatari`).
+## 20/12/2026 – Contratti: CCNL dall'Archivio del CNEL e proposte di AURA per gli affidamenti
+
+Il CCNL degli affidamenti diretti lo sceglie l'**attivatore** (ufficio amministrativo) sulle proposte di AURA, come il
+CPV. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_nuovi_affidamenti.md`. Migrazione **0130**.
+
+- **Fonte ufficiale**: Archivio nazionale dei contratti collettivi del **CNEL** (art. 17 l. 936/1986), codice
+  alfanumerico unico (art. 16-quater d.l. 76/2020, lo stesso di UniEmens). Tre file Excel pubblici, aggiornati ogni
+  mese: riepilogo di tutti i codici (stato vigente/confluito/cessato, firmatari, confederazioni), CCNL di settore
+  vigenti o ultrattivi (scadenze, datori e dipendenti INPS), informazioni per le stazioni appaltanti (CCNL ↔
+  attività ATECO 2025, all. I.01 d.lgs. 36/2023). Tabelle `ccnl_contratti`, `ccnl_ateco`, `ccnl_aggiornamenti`
+  (`common/ccnl/modelli.py`); i codici tolti dal CNEL restano con `valido = 0`.
+- **Aggiornamento**: il worker scarica i file (nessun controllo anti-robot) subito se l'elenco è vuoto e poi ogni
+  `CCNL_AGGIORNA_GIORNI` giorni (7; 0 = spento), dopo un errore riprova fra 12 ore (`worker/src/ccnl.py`);
+  **Archivi → Aggiornamenti → Fonti**, riquadro «Contratti collettivi (CNEL)» con «Aggiorna ora» e «Carica file del
+  CNEL» (uno, due o tre file, riconosciuti dalle schede); a mano `python -m common.ccnl.aggiornamento --cnel | --file`.
+  Le note legali del CNEL ammettono la riproduzione non commerciale con la fonte: i file non sono nel repository,
+  solo un **seme** di 35 CCNL di settore (`common/ccnl/dati/seme.yaml`) usato finché la tabella è vuota.
+- **Proposte** (`common/ccnl`, `suggerisci(testo, natura, cpv=None, limite=5, sessione=None, *, contesto=None,
+  llm=None)`): 1) il CCNL indicato nel preventivo (codice CNEL vicino a «CCNL»/«contratto», o nome dopo «CCNL» con
+  le varianti artigianato/PMI/cooperative) per primo; 2) attività dell'appalto → divisioni ATECO dalla natura, dai
+  CPV, dalle parole e dalle categorie SOA (`common/ccnl/regole.yaml`) e dalla ricerca nelle descrizioni delle attività
+  ATECO collegate dal CNEL; 3) CCNL leader: firmati da CGIL-CISL-UIL (la firma datoriale non conta), «di
+  settore», più diffusi, più specifici; 4) per gli **incarichi professionali** (servizi di natura intellettuale) per
+  primo il CCNL degli **studi professionali (H442)**, perché gli studi possono avere dipendenti. «Non applicabile»
+  (`NA`) non è mai tra le proposte: resta il pulsante del dialogo per i casi particolari. Riordino facoltativo con il modello di AURA
+  (sceglie solo fra i candidati; riservatezza, Registro IA funzione «ccnl», prompt `ccnl_sistema`/`ccnl_utente`).
+- **API** `/api/v1/ccnl`: `settori`, `elenco`, `cerca`, `/<codice>`, `suggerisci` (voce Contratti, «Mostra»);
+  `stato`, `aggiorna`, `importa` (Archivi → Aggiornamenti).
+- **Interfaccia**: widget `CampoCcnl` (`ui/contratti/ccnl_scelta.dart`, stesso schema di `CampoCpv`: `valore` =
+  codice CNEL o `NA`, `natura`, `onChanged`, `suggerimenti`) con il dialogo Proposte di AURA · Cerca · Per settore;
+  client `ui/contratti/ccnl_api.dart`; riquadro `ui/archivi/ccnl_fonte.dart`.
+- Test: `common/tests/test_ccnl.py` (con file del CNEL finti, `ccnl_casi.yaml`), `api/tests/test_ccnl_api.py`,
+  `worker/tests/test_ccnl_worker.py`, `frontend/src/test/ccnl_scelta_test.dart`; `openpyxl` anche nell'immagine del
+  worker; provato su MySQL 8 con i file veri
+  del CNEL (1.667 codici, 4.987 collegamenti ATECO, seconda importazione senza modifiche).
+## 20/12/2026 – Vocabolario CPV e assistenza di AURA nella scelta del codice
+
+Base per l'impostazione dei contratti dal modulo RUP (gli affidamenti diretti): il codice CPV lo sceglie
+l'attivatore (amministrativo) partendo dalle proposte di AURA. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_nuovi_affidamenti.md`.
+
+- **Vocabolario** (migrazione **0125**, tabelle nuove `cpv_codici` e `cpv_aggiornamenti`, comuni a tutti gli enti):
+  9454 codici del CPV 2008 con cifra di controllo, livello (divisione … sottocategoria), padre, natura della divisione
+  (forniture 03-44 e 48, lavori 45, servizi 50-98), descrizioni in tutte le lingue. Seme incluso in AURA
+  (`common/cpv/dati/cpv_2008_it.tsv.gz`, elenco pubblico UE in italiano): il worker lo carica da solo se la tabella è
+  vuota. I codici tolti da una versione nuova restano, marcati non validi (possono essere già usati).
+- **Codici selezionabili** (regola unica in `common/cpv/codici.py`): almeno la categoria (comunicato ANAC del
+  9/5/2023), **mai i codici con cifra di controllo «-0»** (non accettati da alcune piattaforme regionali di e-procurement); anche i
+  gruppi e le classi senza codici più precisi sotto (es. 50750000-7 manutenzione di ascensori).
+- **Aggiornamento dal repository di AURA**: ogni `CPV_AGGIORNA_GIORNI` giorni (30; 0 = spento) e con «Controlla
+  ora» (Archivi → Aggiornamenti → Fonti, riquadro «Vocabolario CPV») il worker legge
+  `common/cpv/dati/versione.json` dal repository pubblico (`CPV_REPOSITORY_URL`, predefinito il ramo `v1` su
+  raw.githubusercontent.com: versione, data, sha256 e numero di codici del seme) e, se il seme pubblicato è più
+  nuovo di quello caricato, lo scarica, controlla sha256 e numero di codici e lo importa (colonna `sha256` di
+  `cpv_aggiornamenti`). Niente più controllo diretto sull'Ufficio delle pubblicazioni UE: lo SPARQL resta solo per
+  chi mantiene il repository (`python -m common.cpv.aggiornamento --sparql` rigenera seme e `versione.json`, senza
+  toccare il database). Resta il caricamento del file di TED (XML, Excel, CSV o ZIP) per le altre lingue.
+  Verificata la cifra di controllo: pesi 3-7-1 modulo 10, vale per 8922 codici su 9454 (gli altri sono rami
+  rinumerati nel 2008): prevale sempre quella della fonte, quella calcolata solo per i codici nuovi.
+- **Proposte di AURA** (`common/cpv`: `suggerisci(testo, natura, …)`): 4-5 codici con percorso nell'albero, punteggio,
+  motivo e parole trovate. Ricerca lessicale per l'italiano (radici, sinonimi e sigle del settore tecnico sanitario ed
+  edile in `common/cpv/sinonimi.yaml`: UTA, DL, CSE, REI, serramenti…), BM25 sulle descrizioni e sui percorsi,
+  filtro per natura (i servizi intellettuali privilegiano 71/72/73/79/85), diversificazione nell'albero; con il
+  modello di AURA configurato riordino di 30 candidati con il motivo (prompt `cpv_sistema`/`cpv_utente`,
+  instradamento della riservatezza, Registro IA funzione «cpv»); senza modello funziona lo stesso. Misura su 45
+  oggetti tipici (`common/tests/cpv_casi.yaml`): codice giusto fra i primi 5 in 44 casi su 44 (escluso uno difficile),
+  al primo posto in 36.
+- **API** `/api/v1/cpv`: `albero`, `cerca`, `/<codice>`, `suggerisci` (Mostra su Contratti o Archivi), `stato`,
+  `aggiorna`, `importa` (Usa su Archivi → Aggiornamenti).
+- **Interfaccia**: campo `CampoCpv` (`ui/contratti/cpv_scelta.dart`) con il dialogo a tre schede (Proposte di AURA,
+  Cerca, Albero), percorso sempre visibile, codici non selezionabili in grigio con il motivo, avviso ANAC se la
+  divisione non è della natura della prestazione; riaperto, il dialogo parte dall'albero posizionato sull'ultimo
+  codice scelto (ramo aperto, voce evidenziata e visibile); collegato alle proposte di affidamento del modulo RUP.
+
 ## 20/12/2026 – Ordini di lavoro al posto degli interventi, assistenti al RUP, Sanità, dati ospedalieri SISEPS
 
 Migrazioni 0114-0117. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_odl_assistenti_sanita_siseps.md`.

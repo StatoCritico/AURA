@@ -499,3 +499,38 @@ async def elimina(sessione: AsyncSession, sch: Schema | None, id_: int, utente: 
 
     await sessione.execute(delete(t).where(pk == id_))
     return "eliminata"
+
+
+# --- persone con un ruolo attivo (autocompletamento di DL e CSE nei Nuovi affidamenti) -----------
+
+# valori di `ruoli.stato` (testo libero da Bitrix24 o fase) che dicono che il ruolo non è più in corso
+STATI_RUOLO_CHIUSI = {"chiusura", "chiuso", "chiusa", "revoca", "revocato", "concluso", "conclusa", "terminato",
+                      "cessato", "annullato", "inattivo", "non attivo"}  # fmt: skip
+# fasi del contratto del professionista che chiudono l'incarico
+FASI_CONTRATTO_CHIUSE = ("chiusura", "revoca")
+
+
+async def chiavi_tipo(sessione: AsyncSession, codice: str) -> set[str]:
+    """Le chiavi di confronto (`chiave()`) con cui un tipo di ruolo compare in `ruoli.tipo_ruolo`: nome,
+    sigla e alias dell'elenco di riferimento (es. DLL: «Direttore dei lavori», «DL», «Direzione lavori»)
+    più nome, codice e nomi Bitrix24 delle voci della tabella `tipi_ruolo` che vi corrispondono."""
+    rif = next((r for r in RIFERIMENTO if r.codice == codice), None)
+    if rif is None:
+        return set()
+    chiavi = Voce(rif.nome, rif.codice, list(rif.alias)).chiavi()
+    try:
+        archivio = await voci_archivio(sessione, await schema(sessione))
+    except Exception:  # noqa: BLE001 - tabella dell'archivio illeggibile: basta il riferimento
+        archivio = []
+    for v in archivio:
+        if v.chiavi() & chiavi:
+            chiavi |= v.chiavi()
+    return chiavi
+
+
+def ruolo_attivo(stato: Any, data_fine: date | None, oggi: date | None = None) -> bool:
+    """Ruolo in corso: stato non di chiusura e data di fine non passata."""
+    oggi = oggi or date.today()
+    if chiave(stato) in STATI_RUOLO_CHIUSI:
+        return False
+    return data_fine is None or data_fine >= oggi

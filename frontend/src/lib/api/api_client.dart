@@ -7,10 +7,13 @@ import '../log.dart';
 import 'http_client.dart';
 
 class ApiException implements Exception {
-  ApiException(this.status, this.messaggio);
+  ApiException(this.status, this.messaggio, {this.corpo});
 
   final int status;
   final String messaggio;
+
+  /// La risposta JSON dell'errore, se c'era (es. `errori` per campo di un 422).
+  final Object? corpo;
 
   @override
   String toString() => messaggio;
@@ -60,10 +63,18 @@ class ApiClient {
       suNonAutenticato?.call();
     }
     if (r.statusCode >= 400) {
-      throw ApiException(r.statusCode, _messaggioErrore(r));
+      throw ApiException(r.statusCode, _messaggioErrore(r), corpo: _corpoErrore(r));
     }
     if (r.statusCode == 204 || r.bodyBytes.isEmpty) return null;
     return jsonDecode(utf8.decode(r.bodyBytes));
+  }
+
+  Object? _corpoErrore(http.Response r) {
+    try {
+      return jsonDecode(utf8.decode(r.bodyBytes));
+    } catch (_) {
+      return null;
+    }
   }
 
   String _messaggioErrore(http.Response r) {
@@ -71,6 +82,7 @@ class ApiClient {
       final corpo = jsonDecode(utf8.decode(r.bodyBytes));
       final dettaglio = corpo is Map ? corpo['detail'] : null;
       if (dettaglio is String) return dettaglio;
+      if (dettaglio == null && corpo is Map && corpo['errore'] is String) return corpo['errore'] as String;
       if (dettaglio is Map && dettaglio['messaggio'] != null) {
         return dettaglio['messaggio'].toString();
       }

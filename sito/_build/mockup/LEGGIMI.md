@@ -20,7 +20,7 @@ risorsa esterna: la mappa (ortofoto, strade, particelle, edifici, vista 3D) è d
 | `stile.css` | Material 3 da `ColorScheme.fromSeed(0xFF1F4E79)` (palette tonale calcolata, tema chiaro), Roboto, componenti |
 | `app.js` | guscio (menu laterale, barra della voce, menu utente, cassetto sul telefono), voci e schede, router, suggerimenti |
 | `componenti.js` | componenti: pulsanti, campi, chip, segmenti, barre di schede, tabelle, scheda singola, dialoghi, menu |
-| `pag_*.js` | pagine: `home` (anche accesso e secondo fattore), `patrimonio`, `contratti`, `atti`, `altre` (manutenzione, energia, archivi, trasparenza, strumenti), `amministrazione` |
+| `pag_*.js` | pagine: `home` (anche accesso e secondo fattore), `patrimonio`, `contratti`, `affidamenti` (Nuovi affidamenti, dialoghi CPV e CCNL, Destinatari delle e-mail, riquadri CNEL e CPV di Archivi), `atti`, `altre` (manutenzione, energia, archivi, trasparenza, strumenti), `amministrazione` |
 | `mappa.js` | mappa disegnata: territorio, sede (ortofoto, particelle, contorni), 3D e «Modello» |
 | `guida.js` | suggerimenti e guide delle sezioni estratti da `ui/guida.dart` |
 | `icone.js` | icone Material di Google (Apache 2.0), generate da `genera_icone.py` |
@@ -70,7 +70,8 @@ le icone, a 1440 px anche i nomi.
 | `patrimonio/rendicontazioni` | funzione in arrivo (scheda arancio: non configurata) |
 | `contratti/<tipi\|codici\|tipi_ruolo\|classificazioni\|categorie>` | tabelle di riferimento |
 | `contratti/contratti/<diretti\|accordi_quadro\|contratti_applicativi\|gare\|global>` | elenco dei contratti con filtri; `?sel=<riga>`, `?fase=esecuzione`, `?lettere=L,S`, `?stato=menu_fase` |
-| `…?stato=scheda&riga=<codice>&tab=<dati\|ordini\|ruoli\|cronologia\|documenti\|storico\|applicativi>` | scheda del contratto (es. `contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=ordini`; `applicativi` per gli accordi quadro come `AQ03`) |
+| `…?stato=scheda&riga=<codice>&tab=<dati\|cig\|ordini\|ruoli\|cronologia\|documenti\|storico\|applicativi>` | scheda del contratto (es. `contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=ordini`; `applicativi` per gli accordi quadro come `AQ03`) |
+| `contratti/proposte` | Nuovi affidamenti, vista del RUP (`pag_affidamenti.js`); `?cat=F\|R\|I` (altra categoria), `?stato=dl` (suggerimenti di DL e CSE), `?stato=soa`, `?stato=da_completare`; `?vista=attivatori` (Da attivare) con `&stato=simili`, `&stato=cpv` (`&tab=albero\|cerca`), `&stato=ccnl`, `&stato=creato` |
 | `contratti/operatori`, `contratti/rup` | operatori economici; anagrafica dei RUP |
 | `contratti/assistenti` | Assistenti al RUP come nella versione consegnata: caselle Contratto e Assistente al RUP, «Conferma», «Cambia», «Togli», associazioni (`?sel=3`: una «da confermare») e contratti di cui sei assistente; `?vecchia=1` vecchia vista a elenco, `?stato=scheda` (scheda dell'assistente, non corrisponde al codice consegnato) |
 | `atti/miei_atti` | i miei atti; `?stato=nuovo` (dialogo Nuovo atto, `&contratto=26L03`, `&odl=1` con il menu «Ordine di lavoro»), `?stato=editor` (editor della bozza, `&esiti=1` con gli esiti dei controlli) |
@@ -87,7 +88,7 @@ le icone, a 1440 px anche i nomi.
 | `trasparenza/anticorruzione/elenco` | elenco dei procedimenti; `?stato=art35` (dati per la trasparenza dell'art. 35) |
 | `trasparenza/performance` | obiettivi del PIAO |
 | `strumenti/da_pdf`, `strumenti/feedback` | strumenti |
-| `amministrazione/gruppi` | matrice dei permessi Usa/Mostra/Inattivo/Misto; `?aperte=patrimonio,atti`, `?pennello=usa\|mostra\|inattivo`, `?stato=menu_cella` |
+| `amministrazione/gruppi` | matrice dei permessi Usa/Mostra/Inattivo/Misto; `?stato=destinatari` (Destinatari delle e-mail), `?aperte=patrimonio,atti`, `?pennello=usa\|mostra\|inattivo`, `?stato=menu_cella` |
 | `amministrazione/accesso` | modi di accesso, Keycloak, Active Directory |
 | `amministrazione/stato_servizi`, `riservatezza`, `registro_ia`, `utenti` | stato dei servizi, controllo delle uscite, registro IA, utenti |
 | `amministrazione/profilo` | Profilo dell'ente con le sezioni del codice: Logo, Caratteristiche dell'amministrazione, Assistenza agli utenti, Messaggio nella pagina iniziale, Territorio (`ui:sezione-territorio`), Dichiarazione di accessibilità |
@@ -103,6 +104,7 @@ Nelle scene si scrivono `ui:<nome>` (vedi `../screenshot.py`).
 - Home: `home`, `messaggio-benvenuto`, `da-fare`, `moduli`, `modulo-<voce>`, `dialogo-profilo`, `dialogo-richieste-mcp`.
 - Accesso: `pagina-accesso`, `accedi-keycloak`, `modo-accesso`, `campo-utente`, `campo-password`, `accedi`, `campo-codice`, `verifica-codice`.
 - Patrimonio: `strumenti-mappa`, `mappa`, `modo-mappa`, `scelta-ambito`, `menu-ambito`, `scelta-nomi`, `scelta-codici`, `pannello-livelli`, `riquadro-sede`, `mappa-identifica`, `sede-da-correggere`, `carica-particelle`, `pannello-identifica`, `anteprima-conferma`, `dialogo-anteprima`, `conferma-identifica`, `barra-sessione-visure`, `canale-visure`, `apri-accesso`, `schermata-remota`, `elenco-sedi-visure`, `documenti-visure`, `avvia-scarico`.
+- Nuovi affidamenti: `elenco-affidamenti`, `nuovo-affidamento`, `scheda-affidamento`, `sez-prestazione`, `sez-oggetto`, `sez-date`, `sez-sicurezza`, `sez-importi`, `sez-preventivi`, `sez-operatore`, `scelta-categoria`, `scelta-posa`, `scelta-natura`, `campo-dl`, `campo-cse`, `menu-persone`, `scelta-soa`, `dialogo-soa`, `controllo-importi`, `dialogo-da-completare`, `salva-affidamento`, `invia-affidamento`, `sez-attivazione`, `titolo-affidamento`, `titoli-simili`, `conferma-titolo`, `campo-cpv`, `scegli-cpv`, `cpv-secondari`, `aggiungi-cpv-secondario`, `campo-ccnl`, `crea-contratto`, `dialogo-cpv`, `cpv-evidenziato`, `cpv-non-selezionabile`, `dialogo-ccnl`, `ccnl-non-applicabile`, `destinatari-email`, `dialogo-destinatari`, `riquadro-ccnl`, `riquadro-cpv`, `controlla-cpv`.
 - Contratti: `filtro-categoria`, `filtro-anno`, `filtro-fase`, `menu-fase`, `filtro-operatore`, `crea-atto`, `campo-fase`, `campo-rup`, `riepilogo-ordini`, `nuovo-ordine`.
 - Atti: `cerca-atti`, `filtro-contratto`, `elenco-atti`, `nuovo-atto` (pulsante), `dialogo-nuovo-atto`, `tipo-atto`, `scelta-contratto`, `scelta-fase`, `scelta-modello`, `crea`, `barra-editor`, `pannello-compila`, `pannello-atto`, `comandi-atto`, `verifica-checklist`, `scarica-atto`, `foglio-atto`, `campo-operatore`, `fasi`.
 - Assistente: `chat`, `opzioni-assistente`, `argomenti-assistente`, `argomento-generale`, `argomento-<codice>` (`ambiente`, `edilizia`, `lavori_pubblici`, `antincendio`, `energia`, `sicurezza`, `impianti`, `sanita`), `regione-assistente`, `integra-rag`, `integra-internet`, `domanda`, `risposta`, `citazione`, `fonti-usate`, `campo-messaggio`, `invia`, `pannello-documenti`, `carica-documenti`, `dialogo-citazione`.

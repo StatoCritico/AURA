@@ -84,10 +84,13 @@ FUNZIONI: dict[str, str] = {
     "performance": "Performance",
     "relazione": "Relazioni",
     "monitoraggio": "Monitoraggio normativo",
+    "ccnl": "Proposte di CCNL (affidamenti)",
     "stato_servizi": "Prova del modello (Stato dei servizi)",
     "mcp_server": "Server MCP di AURA (client esterni)",
     "strumento_mcp": "Strumenti dei server MCP esterni",
     "sicurezza": "Sicurezza (istruzioni ostili)",
+    "cpv": "Assistenza nella scelta del CPV",
+    "affidamenti": "Nuovi affidamenti (controllo degli importi del preventivo)",
     "pulizia": "Pulizia del registro",
     "altro": "Altro",
 }
@@ -105,6 +108,8 @@ FUNZIONE_DEL_PROMPT: dict[str, str] = {
     "importazione_sistema": "performance",
     "valutazione_sistema": "anticorruzione",
     "monitoraggio_sistema": "monitoraggio",
+    "ccnl_sistema": "ccnl",
+    "cpv_sistema": "cpv",
 }
 # Prompt che non portano il compito: la correzione dopo una risposta non valida è un nuovo
 # tentativo del compito precedente, la nota della pseudonimizzazione si aggiunge al sistema.
@@ -115,7 +120,7 @@ FUNZIONE_DELLA_ROTTA: dict[str, str] = {
     "assistente": "assistente", "bozze": "redazione", "verifiche": "verifica", "controllo": "verifica",
     "trasparenza": "trasparenza", "anticorruzione": "anticorruzione", "performance": "performance",
     "relazioni": "relazione", "stato_servizi": "stato_servizi", "mcp": "mcp_server",
-    "monitoraggio": "monitoraggio",
+    "monitoraggio": "monitoraggio", "cpv": "cpv", "contratti_proposte": "affidamenti",
 }  # fmt: skip
 
 MAX_SEGNALAZIONI = 30  # chiavi

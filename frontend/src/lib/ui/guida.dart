@@ -53,6 +53,9 @@ const suggerimenti = <String, String>{
   'Assistenti': 'Assistenti al RUP: ogni RUP associa ai suoi contratti un assistente con i suoi stessi poteri',
   'Diretti': 'Affidamenti diretti e servizi professionali (imprese e professionisti), anche senza tipo',
   'Affidamenti': 'Affidamenti diretti, con gli ordini di lavoro',
+  'Nuovi affidamenti': 'Il modulo RUP: il RUP prepara gli affidamenti diretti e li invia all\'ufficio amministrativo, '
+      'che conferma il titolo, imposta CPV e CCNL e crea il contratto',
+  'CIG e CUP': 'I CIG e i CUP del contratto (uno principale ciascuno), con il controllo dei codici',
   'Accordi quadro': 'Accordi quadro con i loro contratti applicativi',
   'Contratti applicativi': 'Contratti applicativi degli accordi quadro, con gli ordini di lavoro',
   'Gare': 'Gare (tipo BG, codice AAGNN come 27G01), con gli ordini di lavoro',

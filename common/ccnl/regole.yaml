@@ -1,0 +1,311 @@
+# Regole dell'assistenza nella scelta del CCNL (common/ccnl/assistenza.py). Si possono modificare:
+# valgono al riavvio di API e worker. Le divisioni sono quelle dell'ATECO 2025 (due cifre), con cui il
+# CNEL classifica il campo di applicazione dei CCNL (file «info per stazioni appaltanti»); il peso va da
+# 0 a 1. Le parole si confrontano per radice (impianto = impianti), senza accenti.
+#
+# Il CCNL da indicare è quello «il cui ambito di applicazione sia strettamente connesso con l'oggetto
+# dell'appalto», stipulato dalle organizzazioni comparativamente più rappresentative (art. 11 d.lgs.
+# 36/2023; all. I.01 art. 2: attività individuate con i codici ATECO, sottosettori del CNEL).
+
+# Natura della prestazione (modulo RUP) -> divisioni ATECO di partenza (pesano meno delle parole e del CPV)
+natura:
+  lavori: {"41": 1.0, "42": 0.6, "43": 1.0}
+  servizi: {}
+  servizi_intellettuali: {"71": 1.0, "74": 0.6, "69": 0.5, "70": 0.5, "72": 0.4}
+  fornitura: {"46": 1.0, "47": 0.6}
+  fornitura_posa: {"46": 0.8, "43": 1.0, "33": 0.8}
+
+# CPV (prefisso del codice, il più lungo vince) -> divisioni ATECO dell'attività
+cpv:
+  "03": {"01": 1.0, "02": 0.8, "03": 0.6}
+  "09": {"35": 1.0, "19": 0.7, "46": 0.6}
+  "14": {"08": 1.0, "46": 0.5}
+  "15": {"10": 1.0, "11": 0.6, "46": 0.7}
+  "16": {"28": 1.0, "46": 0.6}
+  "18": {"14": 1.0, "46": 0.7}
+  "19": {"13": 1.0, "15": 0.8, "46": 0.6}
+  "22": {"18": 1.0, "58": 0.8}
+  "24": {"20": 1.0, "46": 0.6}
+  "30": {"26": 1.0, "28": 0.6, "46": 0.7}
+  "31": {"27": 1.0, "46": 0.6}
+  "32": {"26": 1.0, "61": 0.5, "46": 0.6}
+  "33": {"32": 1.0, "21": 0.8, "46": 0.8}
+  "34": {"29": 1.0, "30": 0.8, "46": 0.6}
+  "35": {"25": 0.8, "30": 0.6, "32": 0.6}
+  "37": {"32": 1.0, "46": 0.6}
+  "38": {"26": 1.0, "46": 0.6}
+  "39": {"31": 1.0, "46": 0.7}
+  "3983": {"20": 1.0, "46": 0.7}
+  "41": {"36": 1.0}
+  "42": {"28": 1.0, "46": 0.6}
+  "43": {"28": 1.0, "46": 0.6}
+  "44": {"25": 1.0, "23": 0.8, "22": 0.6, "16": 0.5, "46": 0.6}
+  "4411": {"23": 1.0, "16": 0.6, "46": 0.6}
+  "45": {"41": 1.0, "42": 0.7, "43": 1.0}
+  "451": {"43": 1.0, "42": 0.5}
+  "452": {"41": 1.0, "42": 0.8}
+  "4521": {"41": 1.0}
+  "4522": {"42": 1.0}
+  "4523": {"42": 1.0}
+  "4524": {"42": 1.0}
+  "4525": {"42": 1.0, "41": 0.5}
+  "453": {"43": 1.0}
+  "454": {"43": 1.0}
+  "48": {"62": 1.0, "58": 0.8}
+  "50": {"33": 1.0, "43": 0.6, "95": 0.6}
+  "501": {"95": 1.0}
+  "503": {"33": 1.0, "95": 0.8}
+  "5032": {"95": 1.0, "33": 0.5}
+  "507": {"43": 1.0, "33": 0.8}
+  "5073": {"33": 1.0, "43": 0.7}
+  "51": {"33": 1.0, "43": 0.8}
+  "55": {"56": 1.0, "55": 0.7}
+  "555": {"56": 1.0}
+  "60": {"49": 1.0}
+  "63": {"52": 1.0}
+  "64": {"53": 1.0, "61": 1.0}
+  "641": {"53": 1.0}
+  "642": {"61": 1.0}
+  "65": {"35": 1.0, "36": 0.8}
+  "66": {"64": 1.0, "65": 1.0, "66": 0.7}
+  "70": {"68": 1.0}
+  "71": {"71": 1.0}
+  "72": {"62": 1.0, "63": 0.8}
+  "73": {"72": 1.0}
+  "75": {"84": 1.0}
+  "76": {"09": 1.0}
+  "77": {"81": 1.0, "01": 0.5, "02": 0.5}
+  "79": {"82": 1.0, "70": 0.7, "69": 0.7, "73": 0.6, "78": 0.6}
+  "791": {"69": 1.0}
+  "792": {"69": 1.0}
+  "794": {"70": 1.0}
+  "795": {"82": 1.0}
+  "796": {"78": 1.0}
+  "797": {"80": 1.0}
+  "7993": {"74": 1.0}
+  "80": {"85": 1.0}
+  "85": {"86": 1.0, "87": 0.8, "88": 0.8}
+  "853": {"87": 1.0, "88": 1.0}
+  "90": {"38": 1.0, "39": 0.8, "37": 0.6, "81": 0.5}
+  "904": {"37": 1.0}
+  "905": {"38": 1.0}
+  "906": {"81": 0.8, "38": 0.8}
+  "907": {"39": 1.0, "74": 0.5}
+  "909": {"81": 1.0}
+  "92": {"90": 1.0, "91": 1.0, "93": 0.8}
+  "98": {"96": 1.0, "94": 0.5}
+  "9831": {"96": 1.0, "81": 0.6}
+
+# Parole dell'oggetto, della motivazione o del preventivo -> divisioni ATECO e CCNL tipici (codici CNEL).
+# `professionale: true` = prestazione d'opera intellettuale: in un incarico professionale le parole delle
+# altre regole (l'opera: impianti, edilizia) pesano meno. «Non applicabile» non è mai proposto da AURA.
+parole:
+  - nome: edilizia
+    parole: [edile, edili, edilizia, edilizio, muratura, murature, muratore, ristrutturazione, demolizione,
+             demolizioni, intonaco, intonaci, pavimentazione, pavimenti, massetto, cappotto, tetto, tetti,
+             copertura, coperture, carpenteria, calcestruzzo, cartongesso, controsoffitto, controsoffitti,
+             tinteggiatura, tinteggiature, imbiancatura, impermeabilizzazione, scavo, scavi, ponteggio,
+             ponteggi, rivestimenti, risanamento, consolidamento, opere murarie, opere edili, bagni]
+    divisioni: {"41": 1.0, "43": 1.0}
+    ccnl: [F012, F015, F018]
+  - nome: opere stradali e reti
+    parole: [stradale, strade, asfaltatura, asfalto, marciapiede, marciapiedi, fognatura, fognature,
+             acquedotto, rete idrica, sottoservizi, parcheggio, piazzale]
+    divisioni: {"42": 1.0}
+    ccnl: [F012, F015, F018]
+  - nome: impianti elettrici e speciali
+    parole: [elettrico, elettrici, elettrica, elettriche, illuminazione, illuminotecnico, quadro elettrico,
+             quadri elettrici, cablaggio, cabina, trasformatore, fotovoltaico, gruppo elettrogeno,
+             rilevazione fumi, antintrusione, videosorveglianza, rete dati, cablaggio strutturato, fibra,
+             chiamata infermiere, impianti speciali, ups, cabina elettrica, media tensione]
+    divisioni: {"43": 1.0, "33": 0.5}
+    ccnl: [C011, C018, C030]
+  - nome: impianti meccanici
+    parole: [termoidraulico, termoidraulici, idraulico, idraulici, idrico, idrosanitario, riscaldamento,
+             climatizzazione, condizionamento, condizionatore, condizionatori, caldaia, caldaie,
+             centrale termica, pompa di calore, ventilazione, uta, trattamento aria, canalizzazioni,
+             gas medicali, antincendio, sprinkler, idranti, estintori, gruppo frigo, chiller, termico,
+             impianti meccanici, valvole, tubazioni]
+    divisioni: {"43": 1.0, "33": 0.7}
+    ccnl: [C011, C018, C030]
+  - nome: ascensori
+    parole: [ascensore, ascensori, montacarichi, elevatore, elevatori, piattaforma elevatrice, montalettighe]
+    divisioni: {"43": 1.0, "33": 1.0}
+    ccnl: [C011, C018]
+  - nome: manutenzione di apparecchiature e macchine
+    parole: [elettromedicali, elettromedicale, apparecchiature, apparecchiatura, macchinari, macchine,
+             attrezzature, sterilizzatrici, autoclave, autoclavi, frigoriferi, celle frigorifere, porte automatiche,
+             cancelli automatici, automazione]
+    divisioni: {"33": 1.0, "43": 0.4}
+    ccnl: [C011, C018, C030]
+  - nome: serramenti e opere da fabbro
+    parole: [serramenti, serramento, infissi, infisso, porte, porta, finestre, finestra, cancello, cancelli,
+             recinzione, recinzioni, fabbro, ringhiere, inferriate, tende, tapparelle, frangisole, vetri,
+             vetrate, maniglioni]
+    divisioni: {"43": 1.0, "25": 0.6, "16": 0.4}
+    ccnl: [C011, C030, F015, F060]
+  - nome: coibentazioni
+    parole: [coibentazione, coibentazioni, isolamento termico, isolamento acustico, isolamenti]
+    divisioni: {"43": 1.0}
+    ccnl: [B012, F012, F015]
+  - nome: pulizie e multiservizi
+    parole: [pulizia, pulizie, sanificazione, sanificazioni, igienizzazione, disinfezione, disinfestazione,
+             derattizzazione, multiservizi, servizi integrati, lavaggio vetri, ausiliariato, spazzamento,
+             sgombero, sgomberi]
+    divisioni: {"81": 1.0}
+    ccnl: [K511, K521, K512]
+  - nome: vigilanza e portierato
+    parole: [vigilanza, guardiania, sorveglianza armata, piantonamento, portierato, portineria, reception,
+             servizi fiduciari, custodia, guardia giurata, guardie giurate, controllo accessi]
+    divisioni: {"80": 1.0}
+    ccnl: [HV17, HV19]
+  - nome: verde
+    parole: [verde, giardinaggio, giardino, giardini, potatura, potature, sfalcio, sfalci, alberature,
+             alberi, siepi, diserbo, aree verdi, tappeto erboso, irrigazione]
+    divisioni: {"81": 1.0, "01": 0.5}
+    ccnl: [A011, A016, K511]
+  - nome: ristorazione
+    parole: [mensa, mense, ristorazione, pasti, catering, bar, distributori automatici, vending, cucina,
+             somministrazione]
+    divisioni: {"56": 1.0}
+    ccnl: [H05Y, T151]
+  - nome: lavanderia e sterilizzazione
+    parole: [lavanderia, lavanolo, biancheria, noleggio biancheria, divise, materasseria,
+             centrale di sterilizzazione, sterilizzazione dello strumentario, strumentario chirurgico]
+    divisioni: {"96": 1.0, "81": 0.8}
+    ccnl: [D0L1]
+  - nome: rifiuti e bonifiche
+    parole: [rifiuti, rifiuto, smaltimento, raccolta differenziata, rifiuti sanitari, spurgo, spurghi,
+             bonifica, bonifiche, amianto, trasporto rifiuti]
+    divisioni: {"38": 1.0, "39": 0.8}
+    ccnl: [K540]
+  - nome: traslochi, facchinaggio e trasporti
+    parole: [trasloco, traslochi, facchinaggio, movimentazione, magazzino, logistica, trasporto, trasporti,
+             spedizione, spedizioni, corriere, archivio cartaceo]
+    divisioni: {"52": 1.0, "49": 1.0}
+    ccnl: [I100]
+  - nome: informatica
+    parole: [software, informatico, informatica, informatici, applicativo, applicativi, licenze, cloud,
+             hosting, assistenza informatica, sviluppo software, gestionale, piattaforma informatica, server]
+    divisioni: {"62": 1.0, "63": 0.8}
+    ccnl: [H011, C011, K411]
+  - nome: telecomunicazioni
+    parole: [telefonia, telefonico, centralino, telecomunicazioni, connettivita, rete telefonica]
+    divisioni: {"61": 1.0}
+    ccnl: [K411]
+  - nome: noleggio di mezzi e attrezzature
+    parole: [noleggio, autonoleggio, automezzi, autovetture, veicoli, piattaforma aerea, autogru, gru,
+             bagni chimici, moduli prefabbricati, container]
+    divisioni: {"77": 1.0}
+    ccnl: [H011, IC35]
+  - nome: stampa e segnaletica
+    parole: [stampa, stampati, tipografia, tipografico, segnaletica, cartellonistica, targhe, grafica, insegne]
+    divisioni: {"18": 1.0, "74": 0.5}
+    ccnl: [G016, G011]
+  - nome: assistenza sanitaria e sociale
+    parole: [infermieristico, infermieri, assistenza sanitaria, oss, socio sanitario, sociosanitario,
+             assistenza domiciliare, assistenza residenziale]
+    divisioni: {"86": 1.0, "87": 1.0, "88": 0.8}
+    ccnl: [T151, T011]
+  - nome: gestione e conduzione di impianti
+    parole: [gestione calore, servizio energia, conduzione impianti, conduzione e manutenzione,
+             terzo responsabile, global service, facility management]
+    divisioni: {"43": 1.0, "33": 0.7, "81": 0.7, "35": 0.5}
+    ccnl: [C011, C018, K511]
+  - nome: arredi
+    parole: [arredi, arredo, arredamento, mobili, mobilio, sedie, scrivanie, armadi, scaffalature]
+    divisioni: {"31": 1.0, "46": 0.7}
+    ccnl: [F060, H011]
+  - nome: prestazioni tecniche professionali
+    professionale: true
+    parole: [progettazione, progetto, progettista, direzione lavori, direttore dei lavori, coordinamento
+             della sicurezza, coordinatore della sicurezza, cse, csp, collaudo, collaudatore, verifica
+             della progettazione, validazione, perizia, rilievo, rilievi, relazione geologica, geologo,
+             frazionamento, accatastamento, catastale, attestato di prestazione energetica, ape,
+             diagnosi energetica, prevenzione incendi, scia antincendio, pratica, pratiche, consulenza,
+             ingegneria, architettura, geometra, ingegnere, architetto, perito, parcella, onorario,
+             calcoli strutturali, vulnerabilita sismica, docfa, due diligence]
+    divisioni: {"71": 1.0}
+    ccnl: [H442]
+  - nome: analisi e prove
+    parole: [analisi, campionamento, campionamenti, legionella, monitoraggio ambientale, prove sui materiali,
+             indagini, laboratorio, carotaggi, misure, misurazioni, verifiche periodiche, verifica impianti
+             di terra, messa a terra]
+    divisioni: {"71": 1.0, "74": 0.6}
+    ccnl: [H442]
+  - nome: formazione
+    parole: [formazione, corso, corsi, addestramento, docenza]
+    divisioni: {"85": 1.0}
+    ccnl: []
+  # categorie SOA (all. II.12 d.lgs. 36/2023) scritte nel modulo del RUP
+  - nome: categorie SOA edili
+    parole: [og1, og2, og3, og4, og5, og6, og7, og8, og12, og13, os1, os7, os8, os12, os21, os23, os26]
+    divisioni: {"41": 1.0, "42": 0.6, "43": 1.0}
+    ccnl: [F012, F015, F018]
+  - nome: categorie SOA impiantistiche
+    parole: [og9, og10, og11, os3, os5, os9, os14, os16, os17, os19, os22, os27, os28, os29, os30]
+    divisioni: {"43": 1.0}
+    ccnl: [C011, C018, C030, F012, F015]
+  - nome: categoria SOA ascensori
+    parole: [os4]
+    divisioni: {"43": 1.0, "33": 1.0}
+    ccnl: [C011, C018]
+  - nome: categorie SOA serramenti e strutture metalliche
+    parole: [os6, os18]
+    divisioni: {"43": 1.0, "25": 0.6}
+    ccnl: [C011, C030, F015]
+  - nome: categoria SOA verde
+    parole: [os24]
+    divisioni: {"81": 1.0, "42": 0.5}
+    ccnl: [A011, F012, F015]
+
+# Riconoscimento del CCNL dichiarato dall'impresa nel preventivo («CCNL Edilizia Industria», «C.C.N.L.
+# Metalmeccanico PMI», «codice CNEL F012»): parole che seguono «CCNL» o «contratto collettivo» ->
+# codice CNEL. Si confrontano le radici (inizio della parola); una frase di più parole vale se le parole
+# sono vicine. `varianti`: una parola in più che indica un altro CCNL della stessa famiglia (la prima che
+# compare vince). La prima voce che corrisponde vince: le più specifiche stanno prima.
+riconoscimento:
+  - {nome: area meccanica, frasi: [area meccanica], ccnl: C030}
+  - nome: metalmeccanici
+    frasi: [metalmeccanico, metalmeccanica, metalmeccanici, metalmeccaniche, installazione di impianti]
+    ccnl: C011
+    varianti: [[artigiano, C030], [artigiane, C030], [artigianato, C030], [confartigianato, C030], [pmi, C018],
+               [piccola, C018], [confapi, C018], [unionmeccanica, C018], [cooperative, C016]]
+  - nome: edilizia
+    frasi: [edile, edili, edilizia]
+    ccnl: F012
+    varianti: [[artigiano, F015], [artigiane, F015], [artigianato, F015], [cna, F015], [confartigianato, F015],
+               [pmi, F018], [piccole, F018], [confapi, F018], [aniem, F018]]
+  - nome: pulizie e multiservizi
+    frasi: [multiservizi, pulizia, pulizie, servizi integrati]
+    ccnl: K511
+    varianti: [[artigiano, K521], [artigiane, K521], [artigianato, K521], [fnip, K512], [confcommercio, K512]]
+  - nome: vigilanza
+    frasi: [vigilanza, servizi fiduciari]
+    ccnl: HV17
+    varianti: [[confesercenti, HV19], [assicurezza, HV19]]
+  - {nome: studi professionali, frasi: [studi professionali, attivita professionali], ccnl: H442}
+  - {nome: cooperative sociali, frasi: [cooperative sociali, cooperativa sociale], ccnl: T151}
+  - nome: terziario e commercio
+    frasi: [terziario, commercio, distribuzione e servizi]
+    ccnl: H011
+    varianti: [[confesercenti, H012]]
+  - {nome: pubblici esercizi e ristorazione, frasi: [pubblici esercizi, ristorazione collettiva, turismo], ccnl: H05Y}
+  - {nome: logistica, frasi: [logistica, trasporto merci, spedizione], ccnl: I100}
+  - {nome: servizi ambientali, frasi: [servizi ambientali, igiene ambientale], ccnl: K540}
+  - {nome: lavanderie industriali, frasi: [lavanderie, lavanderia, centrali di sterilizzazione], ccnl: D0L1}
+  - {nome: legno e lapidei, frasi: [legno, lapidei], ccnl: F060}
+  - {nome: telecomunicazioni, frasi: [telecomunicazioni], ccnl: K411}
+  - nome: grafici
+    frasi: [grafici, grafica, editoria]
+    ccnl: G011
+    varianti: [[artigiano, G016], [artigiane, G016], [comunicazione, G016]]
+  - {nome: area comunicazione, frasi: [area comunicazione], ccnl: G016}
+  - {nome: settore elettrico, frasi: [settore elettrico, elettrici], ccnl: K051}
+  - {nome: gas e acqua, frasi: [gas acqua, gas-acqua], ccnl: K321}
+  - {nome: energia e petrolio, frasi: [energia e petrolio], ccnl: B254}
+  - {nome: agricoli, frasi: [operai agricoli, florovivaisti], ccnl: A011}
+  - {nome: sanita privata, frasi: [aiop, aris], ccnl: T011}
+  - {nome: autorimesse e noleggio, frasi: [autorimesse], ccnl: IC35}
+  - {nome: proprietari di fabbricati, frasi: [proprietari di fabbricati, portieri], ccnl: H401}
+  - {nome: coibentazioni, frasi: [coibentazioni], ccnl: B012}

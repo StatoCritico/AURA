@@ -16,7 +16,8 @@
 - Senza **RAG** l'assistente non legge documenti caricati (resta la chat e lo specialistico sulle fonti
   ufficiali). Senza **embedding** la ricerca è solo per parole. Senza **posta in uscita** AURA non manda email né
   avvisi. Senza **motore di ricerca** configurato non c'è l'integrazione con internet.
-- «Aggiungi contratto» oggi è disattivato: i contratti nascono nell'archivio dell'ente.
+- «Aggiungi contratto» resta disattivato: gli affidamenti diretti nascono dal modulo del RUP (Contratti → Nuovi
+  affidamenti). Le utenze (categoria U) non passano dal modulo.
 - **Proxy HTTP in uscita** non supportato: le uscite si consentono dal firewall.
 - **Visure**: verificare la convenzione SISTER dell'ente prima di attivare il servizio automatico.
 - Le **superfici delle sedi** oggi sono interna, pavimentata, verde, scoperta, catastale.

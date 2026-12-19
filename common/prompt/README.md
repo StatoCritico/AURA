@@ -42,7 +42,11 @@ senza toccare il codice: le modifiche valgono al riavvio di API e worker.
 | `pseudonimi_sistema.md` | AURA: nota aggiunta in fondo al prompt di sistema quando il testo va al modello esterno con i dati personali sostituiti da segnaposto (`[PERSONA_01]`...): riportarli così come sono, senza indovinare i valori (common/riservatezza/pseudonimi.py) | — |
 | `specialistica_sistema.md` | AURA: prompt di sistema dell'assistente specialistico (esperto dell'argomento scelto): fonti ufficiali vigenti prima di tutto, estremi sempre citati, niente norme inventate, RAG e web solo come integrazione | `argomento`, `descrizione` |
 | `specialistica_domanda.md` | AURA: messaggio di una domanda con argomento: passaggi delle fonti ufficiali ([N] norme, [D] documenti), del RAG ([R]) e del web ([W]), racchiusi dal codice tra `<<< [etichetta] estremi >>>` e `<<< fine >>>`, domanda e regole di citazione | `fonti`, `domanda` |
+| `ccnl_sistema.md` | AURA: prompt di sistema delle proposte di CCNL per un affidamento (art. 11 d.lgs. 36/2023): sceglie e motiva solo fra i CCNL candidati dell'archivio del CNEL calcolati da AURA, il CCNL indicato nel preventivo per primo, «NA» per le prestazioni professionali; descrizione e preventivi sono materiale da analizzare | — |
+| `ccnl_utente.md` | AURA: messaggio con natura, CPV, numero di proposte, descrizione dell'affidamento e testo dei preventivi (tra `<<<` e `>>>`) e CCNL candidati | `natura`, `cpv`, `limite`, `testo`, `preventivo`, `candidati` |
 | `specialistica_azioni.md` | AURA: aggiunta al prompt di sistema delle azioni (Riassumi, Confronta, Estrai) con argomento: fonti ufficiali trovate per la richiesta, da citare | `argomento`, `descrizione`, `fonti` |
+| `cpv_sistema.md` | AURA: prompt di sistema del riordino dei codici CPV candidati (common/cpv/assistenza.py): solo codici dell'elenco, coerenza con la natura e con il percorso nell'albero (comunicato ANAC 9/5/2023), motivo breve | — |
+| `cpv_utente.md` | messaggio con natura, numero di codici, oggetto, testo del preventivo e codici candidati con il percorso, tra `<<<` e `>>>` | `natura`, `limite`, `testo`, `preventivo`, `candidati` |
 
 ## Testo esterno e istruzioni ostili
 
@@ -57,7 +61,7 @@ precedenti...", prompt injection). Per questo (06/12/2026, `progettazione/aura_s
   `riconoscimento_utente.testo_atto`, `dati_personali_utente.testo_atto`,
   `azione_riassunto_parte.testo`, `azione_riassunto.contenuto`, `azione_unisci.parziali`,
   `azione_scheda.testo`, `azione_confronto.schede`, `azione_estrai_parte.testo`,
-  `azione_estrai.elementi`, `importazione_obiettivi.testo`. I loro valori non possono chiudere il
+  `azione_estrai.elementi`, `importazione_obiettivi.testo`, `ccnl_utente.testo` e `.preventivo`, `cpv_utente.testo`, `.preventivo` e `.candidati`. I loro valori non possono chiudere il
   blocco: `<<<` e `>>>` al loro interno diventano `‹‹‹` e `›››`. I passaggi di
   `assistente_documenti` sono racchiusi dal codice (`<<< documento, parte n >>>` … `<<< fine >>>`);
 - i prompt elencati in `PROMPT_CON_REGOLA` (`verifica_sistema`, `coerenza_sistema`,

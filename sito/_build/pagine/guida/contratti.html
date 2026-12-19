@@ -1,7 +1,7 @@
 <!--meta
 titolo: Contratti
-descrizione: Guida di Contratti: codici dei contratti, famiglie, scheda del contratto, ordini di lavoro (OdL), ruoli, cronologia, operatori, RUP e assistenti al RUP.
-lead: I contratti dell'ente divisi per famiglia, con ordini di lavoro, ruoli, cronologia e documenti; i vocabolari, gli operatori economici, i RUP e gli assistenti al RUP.
+descrizione: Guida di Contratti: nuovi affidamenti dal modulo del RUP, CPV e CCNL, codici, famiglie, scheda del contratto, ordini di lavoro, ruoli, operatori, RUP.
+lead: Gli affidamenti diretti preparati dal RUP e attivati dall'ufficio amministrativo; i contratti dell'ente divisi per famiglia, con ordini di lavoro, ruoli, cronologia e documenti; i vocabolari, gli operatori economici, i RUP e gli assistenti al RUP.
 -->
 <p>Contratti tiene insieme tutto quello che serve per seguire un contratto: i dati, il codice, il RUP e il suo
 assistente, gli <strong>ordini di lavoro (OdL)</strong> con ordinato e residuo, i ruoli (direttore dei lavori,
@@ -15,6 +15,7 @@ sua cartella. Da ogni contratto si crea un atto con <span class="tasto">Crea att
 <thead><tr><th>Scheda</th><th>A cosa serve</th></tr></thead>
 <tbody>
 <tr><td><a href="#contratti">Contratti</a></td><td>i contratti per famiglia, con filtri e la scheda di ogni contratto</td></tr>
+<tr><td><a href="#nuovi-affidamenti">Nuovi affidamenti</a></td><td>il modulo del RUP per gli affidamenti diretti e la loro attivazione come contratti (CPV e CCNL)</td></tr>
 <tr><td><a href="#tipi">Tipi di contratto</a></td><td>affidamento diretto, accordo quadro, contratto applicativo, gara, global service…</td></tr>
 <tr><td><a href="#codici">Codici</a></td><td>le versioni del codice dei contratti pubblici</td></tr>
 <tr><td><a href="#tipi-ruolo">Tipi di ruolo</a></td><td>DL, CSE, collaudatore…, con i nomi alternativi</td></tr>
@@ -46,16 +47,22 @@ progressivo e la sigla sono <strong>fissi dalla creazione</strong>: non si cambi
 <strong>F</strong> Forniture, <strong>S</strong> Servizi, <strong>I</strong> Servizi professionali,
 <strong>E</strong> Servizi professionali per l'energia (elenco completo in <a href="#categorie">Categorie</a>).</p>
 <p>Il campo <strong>Fase</strong> del contratto dice a che punto è: pianificazione, istruttoria, gara,
-affidamento, esecuzione, sospensione, collaudo, verifica, consegna, chiusura, revoca. Non va confuso con le
+affidamento, esecuzione, sospensione, collaudo, verifica, consegna, chiusura, revoca. I contratti creati dai
+<a href="#nuovi-affidamenti">Nuovi affidamenti</a> nascono sempre in <strong>istruttoria</strong>, anche gli
+incarichi professionali. Non va confuso con le
 <a href="@/guida/atti.html#fasi">fasi 00-99</a>, che sono le sottocartelle dei documenti.</p>
 
 <!-- ============================================================== CONTRATTI -->
 <h2 id="contratti">Contratti</h2>
 <p class="chi">Permesso <code>contratti.contratti</code>. Con <span class="perm mostra">Mostra</span> si
 consultano elenco e schede; per modificare dati, OdL e ruoli serve <span class="perm usa">Usa</span>.</p>
-<p>Tutti i contratti dell'ente, divisi per famiglia nella seconda riga. Colonne: codice, anno, categoria,
-(accordo quadro), sigla, titolo (oggetto), oggetto breve (il nome della cartella), tipo, fase, classificazione,
-operatore, RUP, assistente al RUP (sola lettura), CIG, CUP, importo contrattuale.</p>
+<p>Tutti i contratti dell'ente, divisi per famiglia nella seconda riga. Colonne principali: codice, anno,
+categoria, (accordo quadro), sigla, <strong>oggetto esteso</strong> (il titolo confermato dall'ufficio
+amministrativo), <strong>oggetto compatto</strong> (il nome della cartella), <strong>oggetto del RUP</strong>
+(quello scritto nel modulo), tipo, fase, classificazione, operatore, RUP, <strong>CIG principale</strong> e
+<strong>CUP principale</strong> (con «+N» se ce ne sono altri), natura della prestazione, CPV, CCNL, procedura,
+importi (a base, opzioni, oneri della sicurezza, aggiudicato), finanziamento, determina, date, DEC o DL e
+referente amministrativo.</p>
 <!-- figura: guida-a/ga-con-diretti.webp | Elenco dei contratti diretti con la prima riga selezionata, i filtri e Crea atto | Contratti, Diretti -->
 <p><strong>Filtri</strong></p>
 <ul>
@@ -65,8 +72,10 @@ categorie; <strong>Tutte</strong> le spegne.</li>
 (con completamento automatico).</li>
 </ul>
 <p><strong>Comandi</strong>: <span class="tasto">Crea atto</span> apre <a href="@/guida/atti.html#miei-atti-nuovo-atto">Atti →
-Nuovo atto</a> con il contratto selezionato già scelto. <span class="tasto">Aggiungi contratto</span> oggi è
-disattivato: i contratti nascono nell'archivio dell'ente, che assegna il codice.</p>
+Nuovo atto</a> con il contratto selezionato già scelto. <span class="tasto">Aggiungi contratto</span> resta
+disattivato: gli affidamenti diretti nascono dal modulo del RUP in <a href="#nuovi-affidamenti">Nuovi
+affidamenti</a>, dove l'ufficio amministrativo crea il contratto; il codice <code>AAXNN</code> lo assegna
+l'archivio.</p>
 <!-- figura: guida-a/ga-con-filtri.webp | Filtri con le lettere L e S accese, anno, classificazione, fase, operatore e il pulsante Crea atto, entrambi evidenziati | Filtri e Crea atto -->
 <!-- figura: guida-a/ga-con-menu-fase.webp | Menu del filtro Fase aperto con le fasi da pianificazione a revoca | Il filtro Fase -->
 
@@ -95,7 +104,7 @@ famiglia:</p>
 <table class="tabella">
 <thead><tr><th>Scheda</th><th>Diretti</th><th>Servizi professionali</th><th>Accordi quadro</th><th>Applicativi, gare, global</th></tr></thead>
 <tbody>
-<tr><td><a href="#contratti-scheda-contratto-dati">Dati</a></td><td>sì</td><td>sì</td><td>sì</td><td>sì</td></tr>
+<tr><td><a href="#contratti-scheda-contratto-dati">Dati</a>, <a href="#contratti-scheda-contratto-cig-cup">CIG e CUP</a></td><td>sì</td><td>sì</td><td>sì</td><td>sì</td></tr>
 <tr><td><a href="#contratti-scheda-contratto-ordini-lavoro">Ordini di lavoro</a></td><td>sì</td><td>—</td><td>—</td><td>sì</td></tr>
 <tr><td><a href="#contratti-scheda-contratto-applicativi">Contratti applicativi</a></td><td>—</td><td>—</td><td>sì</td><td>—</td></tr>
 <tr><td><a href="#contratti-scheda-contratto-ruoli">Ruoli</a></td><td>sì</td><td>sì</td><td>sì</td><td>sì</td></tr>
@@ -106,11 +115,20 @@ famiglia:</p>
 
 <h4 id="contratti-scheda-contratto-dati">Dati</h4>
 <p>Tutti i campi del contratto. In alto <span class="tasto">Crea atto</span>,
-il codice dei contratti pubblici del contratto, la famiglia e la fase. Sono modificabili (con «Usa») titolo,
-oggetto breve, tipo, fase, classificazione, RUP, CIG, CUP, importo, determina, date, codice appalti, cartella e
-note; codice, anno, categoria, progressivo e sigla sono in grigio, fissi dalla creazione. In fondo chi ha fatto
+il codice dei contratti pubblici del contratto, la famiglia e la fase. Sono modificabili (con «Usa») oggetto
+esteso e compatto, tipo, fase, classificazione, RUP, natura, CPV, CCNL, importi, finanziamento, determina, date,
+DEC o DL, codice appalti, cartella e note (CIG e CUP si gestiscono nella scheda CIG e CUP); l'oggetto del RUP è in
+sola lettura; codice, anno, categoria, progressivo e sigla sono in grigio, fissi dalla creazione. In fondo chi ha fatto
 l'ultima modifica e quando.</p>
 <!-- figura: guida-a/ga-con-scheda-dati.webp | Scheda del contratto 26L03 sulla scheda Dati con il pulsante Crea atto evidenziato e i campi | La scheda Dati -->
+
+<h4 id="contratti-scheda-contratto-cig-cup">CIG e CUP</h4>
+<p>Un contratto può avere <strong>più CIG</strong> (principale, lotti, derivati, integrativi, ordinativi) e
+<strong>più CUP</strong>, uno principale ciascuno. La scheda ha due tabelle: i CUP, con
+<span class="tasto">Aggiungi CUP</span> (un CUP già usato da altri contratti o uno nuovo), e i CIG, con
+<span class="tasto">Aggiungi CIG</span>: tipo, stato (attivo, concluso, annullato), oggetto, importo, sicurezza,
+data di acquisizione e i dati della piattaforma. Il codice si controlla mentre si scrive. Il CIG e il CUP
+principali sono quelli delle colonne dell'elenco; la ricerca trova un contratto anche dai CIG non principali.</p>
 
 <h4 id="contratti-scheda-contratto-ordini-lavoro">Ordini di lavoro</h4>
 <div>
@@ -175,6 +193,164 @@ valore prima, valore dopo e utente che l'ha fatta.</p>
 <!-- figura: guida-a/ga-con-scheda-storico.webp | Storico delle modifiche con data, colonna, valore prima e dopo e utente | La scheda Storico -->
 
 <!-- ============================================================== VOCABOLARI -->
+<h2 id="nuovi-affidamenti">Nuovi affidamenti</h2>
+<p class="chi">Permesso <code>contratti.proposte</code>: <span class="perm usa">Usa</span> per RUP, Amministrativi e
+Admin, <span class="perm inattivo">Inattivo</span> per gli altri gruppi. Scrive un modulo solo chi è nell'anagrafica
+dei <a href="#rup">RUP</a> (gli altri vedono «Il tuo utente non è registrato come RUP»). La parte degli attivatori
+si apre con il permesso <code>contratti.presa_in_carico</code> («Presa in carico»): è solo un permesso, senza una
+scheda propria, e all'inizio ce l'hanno Amministrativi e Admin.</p>
+<p>Gli affidamenti diretti partono da qui. Il <strong>RUP</strong> compila il <strong>modulo</strong> (dati della
+prestazione, persone, importi, preventivo, dichiarazioni) e lo invia; l'<strong>ufficio amministrativo</strong> (gli
+<em>attivatori</em>) lo prende in carico, conferma il titolo, sceglie <strong>CPV</strong> e <strong>CCNL</strong>
+partendo dalle proposte di AURA e crea il contratto con la sua cartella. Il RUP non sceglie né CPV né CCNL.</p>
+<!-- figura: affidamenti/aff-rup.webp | Nuovi affidamenti, vista del RUP: elenco degli affidamenti a sinistra e scheda di un affidamento di lavori a destra | La vista del RUP -->
+<table class="tabella">
+<thead><tr><th>Stato</th><th>Che cosa vuol dire</th></tr></thead>
+<tbody>
+<tr><td>Bozza</td><td>il RUP lo sta compilando; si salva quante volte serve</td></tr>
+<tr><td>Inviata</td><td>completo e inviato: gli attivatori hanno ricevuto l'e-mail</td></tr>
+<tr><td>Presa in carico</td><td>un attivatore lo sta lavorando (lo ha preso o gli è stato assegnato)</td></tr>
+<tr><td>Respinta</td><td>tornato al RUP con il motivo: si corregge e si invia di nuovo</td></tr>
+<tr><td>Contratto creato</td><td>il contratto esiste: codice, cartella e documenti sono pronti</td></tr>
+</tbody>
+</table>
+
+<h3 id="nuovi-affidamenti-modulo">Modulo del RUP</h3>
+<p>A sinistra l'elenco dei tuoi affidamenti, anche più bozze insieme: se uno urgente passa avanti, gli altri non
+si perdono. <span class="tasto">Nuovo affidamento</span> ne apre uno. A destra la scheda, che mostra
+<strong>solo i campi della natura della prestazione</strong> e calcola gli importi mentre scrivi.</p>
+<p><strong>Categoria e natura.</strong> La prima casella è la categoria del contratto; la natura viene da lì:</p>
+<table class="tabella">
+<thead><tr><th>Categoria</th><th>Natura della prestazione</th></tr></thead>
+<tbody>
+<tr><td>L</td><td>Lavori</td></tr>
+<tr><td>S</td><td>Servizi</td></tr>
+<tr><td>I, E, O</td><td>Servizi di natura intellettuale (incarichi a professionisti)</td></tr>
+<tr><td>F</td><td>una seconda domanda: <strong>Fornitura con posa?</strong> (sì, con posa / no, mera fornitura)</td></tr>
+<tr><td>R, A, P</td><td>una seconda casella, <strong>Natura della prestazione</strong>, con tutte le nature</td></tr>
+<tr><td>U (utenze)</td><td>non c'è: le utenze non passano dal modulo e si registrano in <a href="#contratti">Contratti</a> come prima</td></tr>
+</tbody>
+</table>
+<!-- figura: affidamenti/aff-rup-posa.webp | Categoria F con la domanda Fornitura con posa? | Forniture: con posa o mera fornitura -->
+<p><strong>Persone.</strong> Per i lavori <strong>DL</strong> (direttore dei lavori) e <strong>CSE</strong>
+(coordinatore per la sicurezza, facoltativo con un avviso); per tutte le altre nature il <strong>DEC</strong>
+(direttore dell'esecuzione), con le loro e-mail. Sono caselle di testo libero: possono essere anche persone che non
+usano AURA. Nei campi DL e CSE, al clic o mentre scrivi, AURA propone i <strong>professionisti che hanno un incarico
+in corso da DL o da CSE</strong> (affidatari di incarichi professionali con quel ruolo attivo in
+<a href="#contratti-scheda-contratto-ruoli">Ruoli</a>); si può comunque scrivere qualunque nome.</p>
+<!-- figura: affidamenti/aff-rup-dl.webp | Campo DL con i professionisti che hanno un incarico in corso | Suggerimenti per DL e CSE -->
+<p><strong>Solo per i lavori</strong>: <strong>Categorie OG/OS</strong>, a scelta multipla, con le più frequenti
+(OG1, OG11, OS28, OS30) in cima e poi l'elenco completo; <strong>Tipo di intervento</strong>; <strong>IVA
+applicata</strong>.</p>
+<!-- figura: affidamenti/aff-rup-soa.webp | Finestra Categorie OG/OS con le più frequenti in cima | Categorie OG/OS -->
+<p><strong>Oggetto e motivazione</strong>: oggetto, CUP (uno o più; obbligatorio solo con finanziamento Stato o
+Regione), motivazione (al massimo 1000 caratteri: perché si affida e, se non è solo il prezzo, il criterio di scelta
+del preventivo), <strong>Finanziamento</strong> Stato / Regione / Azienda (predefinito Azienda).</p>
+<p><strong>Opzioni e date</strong>: se sono previste opzioni (parti dell'affidamento attivate in seguito su
+richiesta), la <strong>fine dell'affidamento diretto</strong> e, con le opzioni, una seconda data
+<strong>successiva</strong> entro cui attivarle.</p>
+<p><strong>Sicurezza</strong>: il documento sulla sicurezza, con le sole scelte ammesse per la natura e i loro
+avvisi (PSC per i lavori, DUVRI specifico o semplificato, informative per forniture e servizi intellettuali,
+dichiarazione di esclusione).</p>
+<p><strong>Importi</strong>: base d'asta (ribassabile, oneri esclusi), oneri della sicurezza (non per i servizi
+intellettuali), importo delle opzioni; AURA calcola il <strong>valore complessivo</strong>, lo sconto (in euro o in
+percentuale), l'<strong>importo contrattuale</strong> e il costo della manodopera (in euro o in percentuale, per
+lavori, servizi e forniture con posa). La <strong>soglia di 150.000 €</strong> vale sul valore complessivo,
+<strong>opzioni comprese</strong> (base + oneri + opzioni): oltre la soglia l'importo diventa rosso e l'invio è
+bloccato.</p>
+<!-- figura: affidamenti/aff-rup-importi.webp | Sezione Importi con i valori calcolati | Gli importi calcolati -->
+<p><strong>Preventivi</strong>: <span class="tasto">Allega il preventivo</span> e <span class="tasto">Altri
+preventivi</span> (PDF o immagini, anche più d'uno). Restano nell'archivio di AURA finché il contratto non esiste,
+poi passano nella sua cartella. AURA confronta gli importi del modulo con quelli letti nel preventivo e con
+<span class="tasto">Controlla gli importi con AURA</span> usa anche il modello di IA, se configurato: sono solo
+avvisi, mai blocchi. Le scansioni senza testo vanno controllate a mano.</p>
+<!-- figura: affidamenti/aff-rup-preventivi.webp | Sezione Preventivi con il preventivo allegato e Controlla gli importi con AURA | Preventivi e controllo degli importi -->
+<p><strong>Operatore economico e dichiarazioni</strong>: ragione sociale, partita IVA e codice fiscale facoltativi,
+importo del preventivo, le due dichiarazioni del RUP (esperienze pregresse dell'operatore, congruità del
+preventivo) e le note per l'ufficio.</p>
+<p><strong>Comandi</strong>: <span class="tasto">Salva</span> funziona sempre. <span class="tasto">Invia
+all'ufficio</span> controlla tutto: i campi mancanti diventano rossi e si apre la schermata
+<strong>«Da completare prima dell'invio»</strong> con l'elenco di quello che manca e dei controlli non superati. Se
+è tutto a posto parte l'e-mail agli attivatori. <span class="tasto">Elimina la bozza</span> toglie una bozza con i
+suoi allegati.</p>
+<!-- figura: affidamenti/aff-rup-da-completare.webp | Schermata Da completare prima dell'invio | Da completare -->
+
+<h3 id="nuovi-affidamenti-da-attivare">Da attivare</h3>
+<p>Per chi ha il permesso «Presa in carico». Nella stessa scheda l'elenco mostra gli affidamenti inviati da tutti i
+RUP, con il filtro <strong>Da attivare</strong>, <strong>Contratti creati</strong> e <strong>Respinti</strong>; chi
+è anche RUP passa da <span class="tasto">I miei</span> a <span class="tasto">Da attivare</span>. I campi del RUP si
+vedono in sola lettura; sopra c'è la sezione <strong>Attivazione (ufficio amministrativo)</strong>.</p>
+<!-- figura: affidamenti/aff-att.webp | Vista degli attivatori con la sezione Attivazione e i pulsanti | La vista degli attivatori -->
+<ol>
+<li><span class="tasto">Prendi in carico</span>, oppure <span class="tasto">Assegna a collega</span> (fra gli
+attivatori e gli amministrativi che hanno una sigla per i contratti).</li>
+<li><strong>Titolo (oggetto esteso)</strong>: si parte dall'oggetto del RUP; sotto c'è il nome della cartella che
+ne verrà. <span class="tasto">Titoli simili</span> cerca fra contratti e affidamenti quelli con un titolo vicino,
+con il punteggio: se ce ne sono, rendi il titolo più preciso. Poi <span class="tasto">Conferma il titolo</span>.</li>
+<li><strong>Codice CPV</strong> principale con <span class="tasto">Scegli</span> e i <strong>CPV secondari</strong>
+con <span class="tasto">Aggiungi CPV secondario</span>, uno alla volta (vedi <a href="#nuovi-affidamenti-cpv">Scelta del
+CPV</a>).</li>
+<li><strong>CCNL applicato</strong> (vedi <a href="#nuovi-affidamenti-ccnl">Scelta del CCNL</a>).</li>
+<li><span class="tasto">Crea contratto</span>: tipo affidamento diretto, <strong>fase istruttoria</strong> (sempre,
+anche per gli incarichi), codice <code>AAXNN</code> con la sigla di chi lo ha in carico, CUP collegati e i dati del
+modulo nel contratto. Nella cartella del contratto AURA crea la fase <strong>01_Istruttoria</strong> con il
+riepilogo del modulo del RUP, le dichiarazioni di conflitto di interessi di RUP e DEC o DL e i preventivi. Se
+manca qualcosa (titolo non confermato, CPV, CCNL, sigla) compare l'elenco di quello che manca.</li>
+</ol>
+<p><span class="tasto">Respingi</span> rimanda l'affidamento al RUP con il motivo (il RUP riceve un'e-mail e lo
+ritrova modificabile). <span class="tasto">Salva</span> tiene titolo, CPV e CCNL senza creare il contratto.</p>
+<!-- figura: affidamenti/aff-att-simili.webp | Titolo con l'elenco dei titoli simili e il punteggio | Titoli simili -->
+<!-- figura: affidamenti/aff-creato.webp | Affidamento con il contratto 26L11 creato | Il contratto creato -->
+
+<h3 id="nuovi-affidamenti-cpv">Scelta del CPV</h3>
+<p>Il campo <strong>Codice CPV</strong> mostra il codice con il suo percorso nell'albero del vocabolario. Con
+<span class="tasto">Scegli</span> si apre la finestra con tre schede:</p>
+<ul>
+<li><strong>Proposte di AURA</strong>: 4-5 codici calcolati dall'oggetto, dalla motivazione, dalle categorie OG/OS,
+dalla natura e dal testo dei preventivi, ognuno con il percorso, il motivo, le parole trovate e la pertinenza.
+<span class="tasto">Ricalcola</span> le ricalcola dopo aver cambiato il titolo.</li>
+<li><strong>Cerca</strong>: per parole o per codice (meglio più parole), anche solo fra i codici della natura.</li>
+<li><strong>Albero</strong>: divisione, gruppo, classe, categoria, sottocategoria.</li>
+</ul>
+<p>Riaperta, la finestra riparte dall'<strong>Albero</strong> posizionato sull'<strong>ultimo codice scelto</strong>
+(principale o secondario): il ramo è aperto e la voce evidenziata. Proposte e Cerca sono a un clic.</p>
+<!-- figura: affidamenti/aff-cpv-proposte.webp | Proposte di AURA con percorso, motivo, parole trovate e pertinenza | Le proposte di AURA -->
+<!-- figura: affidamenti/aff-cpv-albero.webp | Albero aperto sul ramo dell'ultimo codice scelto | L'albero riparte dall'ultimo codice scelto -->
+<p><strong>Codici non selezionabili</strong> (in grigio, con il motivo):</p>
+<ul>
+<li>i livelli sopra la <strong>categoria</strong> (divisioni, gruppi, classi), come chiede ANAC; fanno eccezione i
+gruppi e le classi che non hanno codici più precisi sotto, che sono il codice più preciso esistente (per esempio
+la manutenzione di ascensori);</li>
+<li>i codici con cifra di controllo <strong>-0</strong>, non accettati da alcune piattaforme regionali di
+e-procurement;</li>
+<li>i codici tolti da una versione più nuova del vocabolario.</li>
+</ul>
+<p>Se la divisione del codice non è della natura della prestazione (forniture 03-44 e 48, lavori 45, servizi 50-98)
+compare un avviso e serve una conferma: per una fornitura con posa, per esempio, i servizi di installazione vanno
+come CPV secondario. AURA propone, decide l'attivatore.</p>
+<!-- figura: affidamenti/aff-cpv-cerca.webp | Ricerca con un codice -0 in grigio | Un codice non selezionabile -->
+
+<h3 id="nuovi-affidamenti-ccnl">Scelta del CCNL</h3>
+<p>Il campo <strong>CCNL applicato</strong> contiene il codice del CNEL (quattro caratteri, lo stesso del flusso
+UniEmens dell'INPS) o «Non applicabile». La finestra <strong>Contratto collettivo (CCNL)</strong> ha tre schede:</p>
+<ul>
+<li><strong>Proposte di AURA</strong>: per prima il CCNL <strong>indicato nel preventivo</strong>, se l'impresa lo
+dichiara; per gli <strong>incarichi professionali</strong> per primo il CCNL degli <strong>studi
+professionali</strong> (per gli eventuali dipendenti dello studio); poi i CCNL che coprono l'attività
+dell'appalto (dalla natura, dai CPV, dalle categorie OG/OS e dalle parole dell'oggetto). Ogni proposta ha il
+motivo e i segni <em>Indicato nel preventivo</em>, <em>CGIL, CISL, UIL</em> (firmato dai tre sindacati
+confederali), <em>Di settore</em>, <em>Scaduto, si applica fino al rinnovo</em>.</li>
+<li><strong>Cerca</strong>: per codice o parole del titolo, anche fra i CCNL non vigenti e dei dirigenti.</li>
+<li><strong>Per settore</strong>: i macrosettori del CNEL.</li>
+</ul>
+<p><span class="tasto">Non applicabile</span> è un pulsante in fondo alla finestra per i casi particolari: AURA non
+lo propone mai. Se il preventivo non dice il CCNL, si può verificare con l'impresa.</p>
+<!-- figura: affidamenti/aff-ccnl.webp | Proposte di CCNL con il CCNL indicato nel preventivo per primo e il pulsante Non applicabile | Le proposte di CCNL -->
+<div class="nota"><p><strong>Nota.</strong> L'elenco dei CPV e quello dei CCNL si aggiornano da soli: vedi
+<a href="@/guida/archivi.html#aggiornamenti-fonti">Archivi → Aggiornamenti → Fonti</a>. Chi riceve l'e-mail degli
+affidamenti inviati si sceglie in <a href="@/guida/amministrazione.html#gruppi-destinatari-email">Amministrazione →
+Gruppi → Destinatari delle e-mail</a>.</p></div>
+
 <h2 id="tipi">Tipi di contratto</h2>
 <p class="chi">Permesso <code>contratti.tipi</code>.</p>
 <p>I tipi con sigla, denominazione, sottovoce di Contratti in cui finiscono, validità e note. Le sigle
@@ -221,6 +397,7 @@ Categorie e come nome della categoria dei contratti.</p>
 <!-- figura: guida-a/ga-con-categorie.webp | Elenco delle lettere di categoria con la nota Valori fissi del database | La scheda Categorie -->
 
 <!-- ============================================================== OPERATORI, RUP, ASSISTENTI -->
+<!-- ============================================================== NUOVI AFFIDAMENTI -->
 <h2 id="operatori">Operatori</h2>
 <p class="chi">Permesso <code>contratti.operatori</code>.</p>
 <p>Imprese, professionisti ed enti dei contratti: denominazione, tipo, partita IVA, codice fiscale, PEC,

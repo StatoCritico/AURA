@@ -149,19 +149,25 @@ void main() {
 
   test('colonne del contratto: fissi in sola lettura, fase e classificazione modificabili (18/12/2026)', () {
     final colonne = {for (final c in colonneContratti(riferimenti)) c.campo: c};
-    // l'assistente al RUP si sceglie in Contratti → Assistenti (19/12/2026): qui sola lettura
+    // CIG e CUP (0..n) si gestiscono nella scheda «CIG e CUP»; titolo = primi 255 caratteri dell'oggetto esteso;
+    // l'assistente al RUP si sceglie in Contratti → Assistenti (19/12/2026)
     for (final campo in ['codice', 'anno', 'categoria', 'sigla_operatore', 'uuid', 'bitrix_id', 'progressivo',
-        'assistente_rup_email']) {
+        'cig', 'cup', 'titolo', 'oggetto_rup', 'assistente_rup_email']) {
       expect(colonne[campo]!.modificabile, isFalse, reason: campo);
     }
     expect(colonne['stato']!.scelte!.map((s) => s.$1), ['istruttoria', 'esecuzione']);
     expect(colonne['classificazione_id']!.scelte!.single.$2, 'MSTR – Manutenzione straordinaria');
     expect(colonne['stato']!.titolo, 'Fase');
-    for (final campo in ['titolo', 'rup_email', 'cig', 'importo', 'percorso_cartella', 'codice_appalti_aura_id',
-        'stato', 'classificazione_id']) {
+    for (final campo in ['oggetto_esteso', 'oggetto_compatto', 'rup_email', 'importo', 'percorso_cartella',
+        'codice_appalti_aura_id', 'stato', 'classificazione_id', 'procedura', 'finanziamento', 'data_avvio_procedura']) {
       expect(colonne[campo]!.modificabile, isTrue, reason: campo);
     }
     expect(campoApiContratto('codice_appalti_aura_id'), 'codice_appalti_id');
+    expect(colonne.containsKey('data_nascita'), isFalse); // contratti_aura non c'è più
+    // i tre oggetti: senza i campi nuovi valgono titolo e oggetto_breve
+    expect(colonne['oggetto_esteso']!.testo!({'titolo': 'Caldaia'}), 'Caldaia');
+    expect(colonne['oggetto_compatto']!.testo!({'oggetto_breve': 'CaldaiaProva'}), 'CaldaiaProva');
+    expect(colonne['cig']!.testo!({'cig': 'ZC81A2B3C4', 'cig_tutti': [{}, {}, {}]}), 'ZC81A2B3C4 (+2)');
     expect(categorieDellaFamiglia(riferimenti, 'affidamento').map((c) => c.$1), ['F', 'L']);
     expect(categorieDellaFamiglia(riferimenti, 'servizio_professionale').map((c) => c.$1), ['I', 'E']);
     expect(categorieDellaFamiglia(riferimenti, 'affidamento|servizio_professionale').map((c) => c.$1), ['F', 'L', 'I', 'E']);

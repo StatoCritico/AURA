@@ -1,0 +1,56 @@
+{
+  "titolo": "Prepara un affidamento diretto",
+  "icona": "handshake",
+  "tipo": "vetrina",
+  "intro": "Il modulo del RUP sostituisce il Word dell'ufficio: compili, salvi quando vuoi, invii quando è completo.",
+  "diapositive": [
+    {
+      "img": "affidamenti/aff-rup.webp",
+      "alt": "Elenco dei propri affidamenti a sinistra e scheda di un affidamento a destra",
+      "titolo": "Più affidamenti insieme",
+      "testo": "In <span class=\"percorso\">Contratti → Nuovi affidamenti</span> premi <span class=\"tasto\">Nuovo affidamento</span>. Le bozze restano nell'elenco: se ne arriva uno urgente, gli altri non si perdono.",
+      "link": "@/guida/contratti.html#nuovi-affidamenti-modulo",
+      "etichetta_link": "Modulo del RUP"
+    },
+    {
+      "img": "affidamenti/aff-rup-posa.webp",
+      "alt": "Categoria F con la domanda Fornitura con posa?",
+      "titolo": "Solo i campi che servono",
+      "testo": "Dalla categoria AURA ricava la natura della prestazione (per F chiede se c'è la posa, per R, A, P chiede la natura) e mostra solo i campi di quella natura. Le utenze non passano dal modulo.",
+      "link": "@/guida/contratti.html#nuovi-affidamenti-modulo",
+      "etichetta_link": "Categoria e natura"
+    },
+    {
+      "img": "affidamenti/aff-rup-dl.webp",
+      "alt": "Campo DL con i professionisti che hanno un incarico in corso",
+      "titolo": "DL, CSE o DEC",
+      "testo": "Per i lavori DL e CSE, con i suggerimenti dei professionisti che hanno già un incarico in corso da DL o CSE; per il resto il DEC. Puoi sempre scrivere un nome nuovo.",
+      "link": "@/guida/contratti.html#nuovi-affidamenti-modulo",
+      "etichetta_link": "Le persone"
+    },
+    {
+      "img": "affidamenti/aff-rup-importi.webp",
+      "alt": "Sezione Importi con valore complessivo, sconto, importo contrattuale e manodopera calcolati",
+      "titolo": "Importi calcolati e soglia",
+      "testo": "AURA calcola valore complessivo, sconto, importo contrattuale e manodopera. Oltre 150.000 €, opzioni comprese, l'invio è bloccato.",
+      "link": "@/guida/contratti.html#nuovi-affidamenti-modulo",
+      "etichetta_link": "Gli importi"
+    },
+    {
+      "img": "affidamenti/aff-rup-preventivi.webp",
+      "alt": "Preventivo allegato e Controlla gli importi con AURA",
+      "titolo": "Allega il preventivo",
+      "testo": "Uno o più preventivi in PDF o immagine; AURA confronta gli importi con il modulo. Se nel preventivo l'impresa indica il CCNL che applica, l'ufficio lo trova già proposto.",
+      "link": "@/guida/contratti.html#nuovi-affidamenti-modulo",
+      "etichetta_link": "Preventivi"
+    },
+    {
+      "img": "affidamenti/aff-rup-da-completare.webp",
+      "alt": "Schermata Da completare prima dell'invio",
+      "titolo": "Invia all'ufficio",
+      "testo": "<span class=\"tasto\">Invia all'ufficio</span> controlla tutto: se manca qualcosa i campi diventano rossi e la schermata «Da completare» elenca cosa fare. CPV e CCNL li sceglie l'ufficio amministrativo.",
+      "link": "@/manuale/contratto.html#nascita",
+      "etichetta_link": "Nel Manuale"
+    }
+  ]
+}

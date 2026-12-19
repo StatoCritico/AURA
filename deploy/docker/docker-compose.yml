@@ -70,6 +70,7 @@ x-ambiente: &ambiente
   KEYCLOAK_SCOPE: ${KEYCLOAK_SCOPE:-openid profile email}
   # cartella CONTRATTI montata (volume qui sotto, stesso percorso): radice di Amministrazione → Percorsi
   AURA_ARCHIVIO_CONTRATTI: ${AURA_ARCHIVIO_CONTRATTI:-/mnt/CONTRATTI}
+  AURA_MODELLI_DICHIARAZIONI: ${AURA_MODELLI_DICHIARAZIONI:-}
   PASSWORD_INIZIALE: ${PASSWORD_INIZIALE:?manca PASSWORD_INIZIALE}
   JWT_SCADENZA_MINUTI: "480"
   LOGIN_TENTATIVI: "5"
@@ -117,6 +118,9 @@ x-ambiente: &ambiente
   OPENGA_SEDI_PREDEFINITE: ${OPENGA_SEDI_PREDEFINITE:-}
   POPOLA_ANNCSU_REGIONE: ${POPOLA_ANNCSU_REGIONE:-}
   POPOLA_ANNCSU_PROVINCE: ${POPOLA_ANNCSU_PROVINCE:-}
+  CPV_AGGIORNA_GIORNI: ${CPV_AGGIORNA_GIORNI:-30}  # vocabolario CPV: controllo della versione nel repository di AURA (0 = mai)
+  CCNL_AGGIORNA_GIORNI: ${CCNL_AGGIORNA_GIORNI:-7}  # CCNL dal CNEL: giorni tra due scaricamenti (0 = mai)
+  CPV_REPOSITORY_URL: ${CPV_REPOSITORY_URL:-}  # vuoto = https://raw.githubusercontent.com/StatoCritico/AURA/v1/common/cpv/dati/
   CONTRATTI_CATEGORIE_ETICHETTE: ${CONTRATTI_CATEGORIE_ETICHETTE:-}
   # dati ospedalieri SISEPS (solo enti dell'Emilia-Romagna): copia almeno ogni N giorni, 0 = spenta
   SISEPS_GIORNI: ${SISEPS_GIORNI:-0}

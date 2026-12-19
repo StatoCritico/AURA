@@ -16,7 +16,9 @@ per l'Ufficio tecnico dell'AUSL della Romagna. Installazione sul server **dati-t
   contratti 0050–0059 · atti 0060–0069. Dal 29/11: 0030_aura_patrimonio_extra (visure, catasto_visure),
   0050_aura_contratti_extra (contratti_aura, ordini_lavoro; codici_appalti tolta il 29/11 sera: tabella unica di NocoBase),
   0062_fasi_v03, 0063_fasi_v04 (fasi 10 e 46, D108), 0108_fasi_v06 (18/12: fasi v06, file progettazione/fasi); le 0030–0032 e 0050–0052
-  parallele a NocoBase sono state tolte.
+  parallele a NocoBase sono state tolte. Dal 20/12/2026: **0120-0122** modulo RUP (ramo `aura/modulo-rup`: 0120 colonne
+  nuove di `contratti`, `cig`, `cup`, `contratti_cup`, via `contratti_aura`; 0121 `proposte_contratto`, `proposte_allegati`,
+  `users.sigla_contratti`, permessi; 0122 `email_destinatari`), 0125-0129 CPV, 0130-0134 CCNL.
 - **Router API**: un file per area in `api/src/routers/` (`patrimonio.py`, `contratti.py`, `archivi.py`, `gruppi.py`…),
   registrato in `api/src/main.py` con una sola riga (conflitto di merge banale).
 - **Frontend**: pagine nuove in `frontend/src/lib/ui/<area>/`. Il menu (`home_shell.dart`) è di proprietà dell'agente

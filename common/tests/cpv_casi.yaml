@@ -1,0 +1,142 @@
+# Casi di prova dell'assistenza nella scelta del CPV (common/tests/test_cpv.py): oggetti tipici di un
+# ufficio tecnico di un'azienda sanitaria, inventati (nessun contratto reale), con la natura della
+# prestazione e i codici ritenuti corretti (8 cifre; più di uno quando la scelta è legittimamente
+# aperta). La misura: almeno uno dei codici attesi fra le prime 5 proposte (fase lessicale).
+# «difficile: true» = caso noto come ambiguo, fuori dalla soglia minima ma misurato.
+
+- testo: Lavori di manutenzione straordinaria dell'impianto elettrico del padiglione B
+  natura: lavori
+  attesi: ["45310000", "45311000", "45315000", "45317000", "45311200"]
+- testo: Servizio di manutenzione ordinaria degli impianti elettrici dei presidi ospedalieri
+  natura: servizi
+  attesi: ["50711000", "50710000"]
+- testo: Fornitura di arredi per uffici amministrativi (scrivanie, sedute, armadi)
+  natura: fornitura
+  attesi: ["39130000", "39121000", "39121100", "39112000", "39122000", "39122100"]
+- testo: Fornitura di letti elettrici per degenza e comodini
+  natura: fornitura
+  attesi: ["33192100", "33192000", "33192120"]
+- testo: Progettazione esecutiva degli impianti meccanici ed elettrici per la nuova sala operatoria
+  natura: servizi_intellettuali
+  attesi: ["71321000", "71321200", "71321300", "71321400", "71323000"]
+- testo: Incarico di direzione lavori e coordinamento della sicurezza in fase di esecuzione
+  natura: servizi_intellettuali
+  attesi: ["71247000", "71521000", "71520000", "71317210", "71317200"]
+- testo: Servizio di pulizia dei locali della sede amministrativa
+  natura: servizi
+  attesi: ["90911200", "90919200", "90911000", "90919000"]
+- testo: Verifica periodica biennale degli ascensori e montacarichi ai sensi del DPR 162/1999
+  natura: servizi
+  attesi: ["71631000", "71631100", "71632000", "71356100", "71631300", "50750000"]
+- testo: Lavori di ristrutturazione del reparto di degenza di medicina al terzo piano
+  natura: lavori
+  attesi: ["45454000", "45453000", "45215140", "45454100", "45262690"]
+- testo: Servizio di assistenza e manutenzione del software gestionale della manutenzione
+  natura: servizi
+  attesi: ["72267000", "72261000", "72267100", "72250000", "72253000"]
+- testo: Fornitura delle licenze del software di gestione documentale
+  natura: fornitura
+  attesi: ["48311000", "48311100", "48310000", "48000000", "48900000", "48218000", "48300000"]
+- testo: Servizio di manutenzione degli impianti antincendio, estintori e idranti
+  natura: servizi
+  attesi: ["50413200", "50413000"]
+- testo: Manutenzione delle UTA e degli impianti di climatizzazione
+  natura: servizi
+  attesi: ["50712000", "50730000", "50720000", "50710000", "50531200"]
+- testo: Lavori di installazione di nuova UTA a servizio del blocco operatorio
+  natura: lavori
+  attesi: ["45331000", "45331200", "45331220", "45331210", "45331100"]
+- testo: Fornitura di estintori portatili a polvere
+  natura: fornitura
+  attesi: ["35111300", "35111320", "35111000"]
+- testo: Lavori di tinteggiatura delle pareti interne dei corridoi
+  natura: lavori
+  attesi: ["45442100", "45442110", "45442000", "45442120"]
+- testo: Servizio di vigilanza armata e portierato
+  natura: servizi
+  attesi: ["79713000", "79714000", "79714100", "79710000", "79715000", "98341140", "98341130"]
+- testo: Servizio di manutenzione del verde, sfalcio dei prati e potatura delle alberature
+  natura: servizi
+  attesi: ["77310000", "77311000", "77314000", "77314100", "77340000", "77341000", "77313000", "77312000"]
+- testo: Raccolta, trasporto e smaltimento dei rifiuti sanitari pericolosi a rischio infettivo
+  natura: servizi
+  attesi: ["90524400", "90524200", "90524100", "90524000", "90524300"]
+- testo: Fornitura di un gruppo elettrogeno da 500 kVA
+  natura: fornitura
+  attesi: ["31122000", "31120000", "31121000", "31124000", "31126000"]
+- testo: Rifacimento della copertura e impermeabilizzazione del tetto del padiglione
+  natura: lavori
+  attesi: ["45261210", "45261420", "45261900", "45261910", "45261000", "45261200", "45261400"]
+- testo: Collaudo statico delle strutture in cemento armato
+  natura: servizi_intellettuali
+  attesi: ["71315400", "71632000", "71312000", "71631300", "71631400", "71630000"]
+- testo: Indagini geologiche e relazione geologica per l'ampliamento della casa della comunità
+  natura: servizi_intellettuali
+  attesi: ["71351220", "71351200", "71351000", "71351730", "71351500"]
+- testo: Rilievo topografico e restituzione grafica dell'area esterna
+  natura: servizi_intellettuali
+  attesi: ["71351810", "71355000", "71355200", "71250000", "71251000", "71354000", "71354300"]
+- testo: Fornitura e posa in opera di serramenti in alluminio con vetrocamera
+  natura: fornitura_posa
+  attesi: ["44221000", "44221100", "44221110", "44221111", "44221200", "44221300"]
+- testo: Lavori di rifacimento dell'impianto idrico sanitario dei servizi igienici
+  natura: lavori
+  attesi: ["45330000", "45332000", "45332200", "45332400", "45332300", "45232430"]
+- testo: Lavori di rimozione e smaltimento delle lastre in cemento amianto
+  natura: lavori
+  attesi: ["45262660"]
+- testo: Servizio di disinfestazione e derattizzazione delle aree esterne
+  natura: servizi
+  attesi: ["90923000", "90921000", "90922000", "90670000", "90900000"]
+- testo: Servizio di trasloco e facchinaggio di arredi e archivi
+  natura: servizi
+  attesi: ["98392000", "63100000", "60000000", "79613000", "63110000"]
+- testo: Fornitura di apparecchi di illuminazione a LED per i corridoi
+  natura: fornitura
+  attesi: ["31527000", "31520000", "31500000", "31527200", "31524000", "31524100", "31527260", "31527270"]
+- testo: Manutenzione degli impianti di rivelazione incendi e degli allarmi
+  natura: servizi
+  attesi: ["50413200", "50610000", "50413000", "50343000"]
+- testo: Lavori di realizzazione della rete di cablaggio strutturato per la trasmissione dati
+  natura: lavori
+  attesi: ["45314300", "45314310", "45314320", "45232332", "45311000"]
+- testo: Servizio di manutenzione degli ascensori e dei montalettighe
+  natura: servizi
+  attesi: ["50750000"]
+- testo: Lavori di adeguamento antincendio delle compartimentazioni con porte REI
+  natura: lavori
+  attesi: ["45343000", "45343100", "45343200", "45421100", "45421130", "45343220", "45343230", "45312100"]
+- testo: Diagnosi energetica e attestato di prestazione energetica dell'edificio
+  natura: servizi_intellettuali
+  attesi: ["71314300", "71314000", "71314200", "71314100", "79400000", "71621000", "90712100"]
+- testo: Fornitura di pompe di calore per la centrale termica
+  natura: fornitura
+  attesi: ["42511110", "42511100", "42510000", "42515000", "39715000", "42160000"]
+- testo: Lavori di installazione dell'impianto fotovoltaico sulla copertura
+  natura: lavori
+  attesi: ["45261215", "45315000", "45311000", "45310000", "45317000", "45331100", "45261210"]
+- testo: Servizio di sviluppo software personalizzato per la gestione delle sedi
+  natura: servizi_intellettuali
+  attesi: ["72230000", "72262000", "72232000", "72212000", "72200000", "72210000"]
+- testo: Noleggio di bagni chimici e servizio di pulizia per il cantiere
+  natura: servizi
+  attesi: ["90911000", "90910000", "90911200", "45111300", "44411000", "39831000", "90919000"]
+  difficile: true
+- testo: Servizio di sgombero neve e spargimento sale dai piazzali
+  natura: servizi
+  attesi: ["90620000", "90630000"]
+- testo: Fornitura di sedie e poltrone per le sale d'attesa
+  natura: fornitura
+  attesi: ["39110000", "39111000", "39112000", "39113000", "39111100", "39113100", "39150000"]
+- testo: Lavori di demolizione del vecchio fabbricato ex magazzino
+  natura: lavori
+  attesi: ["45111100", "45110000", "45111000"]
+- testo: Servizio di lavanolo della biancheria piana e delle divise
+  natura: servizi
+  attesi: ["98311000", "98310000", "98315000", "98311100", "98311200", "98312000", "98395000"]
+- testo: Fornitura di elettromedicali per la radiologia
+  natura: fornitura
+  attesi: ["33111000", "33110000", "33100000", "33150000", "33120000"]
+- testo: Lavori di realizzazione del controsoffitto e del pavimento in PVC
+  natura: lavori
+  attesi: ["45421146", "45432110", "45432111", "45432100", "45432000", "45421140", "45432130", "45432112"]

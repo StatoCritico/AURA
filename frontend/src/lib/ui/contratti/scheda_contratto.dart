@@ -4,12 +4,14 @@ import '../permessi.dart';
 import '../comune/ricerca_documenti.dart'; // A2: Cerca nei documenti
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
+import 'cig_contratto.dart';
 import 'contratti_api.dart';
 import 'contratti_elenco.dart';
 import 'cronologia.dart';
 import 'tabelle_riferimento.dart';
 
-/// Scheda singola di un contratto: i dati (tutte le colonne) e le schede annidate
+/// Scheda singola di un contratto: i dati (tutte le colonne, con i tre oggetti: del RUP, esteso e
+/// compatto), «CIG e CUP» (cig_contratto.dart) e le schede annidate
 /// secondo la famiglia (campo `schede` dell'API): accordo quadro → Contratti applicativi;
 /// tutte le altre famiglie → Ordini di lavoro (dal 19/12/2026 unico oggetto al posto degli
 /// Interventi, decisione dell'utente: «gli interventi sono superati, diventano OdL per tutti»);
@@ -64,6 +66,12 @@ class SchedaContratto extends StatelessWidget {
             ),
           ]),
         ),
+      ),
+      // CIG e CUP del contratto (0..n ciascuno, uno principale: contratto comune del 10/12)
+      (
+        'CIG e CUP',
+        Icons.qr_code_2_outlined,
+        CigContratto(contratto: contratto, riferimenti: riferimenti, solaLettura: solaLettura, onAggiornato: onAggiornato),
       ),
       for (final s in annidate)
         switch (s) {

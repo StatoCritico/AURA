@@ -9,6 +9,8 @@ import '../comuni.dart';
 import '../crediti.dart';
 import '../permessi.dart';
 import 'argomenti.dart';
+import 'ccnl_fonte.dart';
+import 'cpv_vocabolario.dart';
 import 'monitor_convenzioni.dart';
 import 'popola_banche_dati.dart';
 import 'ricerca_web.dart';
@@ -262,6 +264,8 @@ class _AggiornamentiPanelState extends State<AggiornamentiPanel>
                 'notte). Con «Aggiorna ora» l\'aggiornamento parte subito, senza aspettare la notte.'),
           ),
           for (final f in fonti) _fonte(context, f),
+          const RiquadroCcnl(), // CCNL dell'Archivio del CNEL (20/12/2026)
+          const VocabolarioCpvPanel(), // vocabolario CPV (cpv_vocabolario.dart)
         ]);
       },
     );

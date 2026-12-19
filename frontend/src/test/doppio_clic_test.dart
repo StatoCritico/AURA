@@ -187,7 +187,8 @@ void main() {
 
     testWidgets('doppio clic con il filtro per lettera: riga nuova, selezionata, lento, rapidissimo, cella vuota',
         (tester) async {
-      tester.view.physicalSize = const Size(2400, 1000);
+      // 3000: con la colonna «Assistente al RUP» (19/12) e quelle del modulo RUP (20/12) il CIG resta visibile
+      tester.view.physicalSize = const Size(3000, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final client = MockClient((r) async => json(switch (r.url.path) {
@@ -243,7 +244,7 @@ void main() {
       await torna();
 
       // cella vuota (CIG di una riga dispari)
-      await doppioClicIn(tester, cella(tester, 'CIG', 'Oggetto 19'));
+      await doppioClicIn(tester, cella(tester, 'CIG principale', 'Oggetto 19'));
       expect(aperta('25L19'), isTrue, reason: 'cella vuota');
       await torna();
 

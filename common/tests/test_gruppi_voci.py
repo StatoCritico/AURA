@@ -20,7 +20,7 @@ from common import gruppi as G
 SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatezza", "contratti.rup",
                     "archivi.webhook", "patrimonio.identifica", "archivi.argomenti", "archivi.ricerca_web",
                     "amministrazione.registro_ia",  # S2
-                    "contratti.assistenti"}
+                    "contratti.assistenti", "contratti.proposte", "contratti.presa_in_carico"}
 
 
 class VociMenu(unittest.TestCase):
