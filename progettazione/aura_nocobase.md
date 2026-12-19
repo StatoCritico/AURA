@@ -62,6 +62,8 @@ delle decisioni D70, D73, D82, D87, D94, D98, D107 (NocoBase si modifica solo co
   i trigger principali riprodotti in forma semplice.
 - Nessuna migrazione di AURA crea o altera tabelle di NocoBase: `0030_aura_patrimonio_extra.sql` e
   `0050_aura_contratti_extra.sql` si fermano se eseguite per errore sul database `nocobase`.
+  *Superato dal 18/12/2026 (AURA unica interfaccia: 0107, 0109, 0110 le modificano) e dal 19/12/2026:
+  `0029_tabelle_dati_base.sql` le crea nelle installazioni nuove (su datitec non cambia nulla).*
 
 ### Colonne facoltative (v7, v8, v9, v10)
 

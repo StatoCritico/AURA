@@ -21,6 +21,7 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0015_strumenti_lavori.sql` | lavori degli strumenti (conversione di un PDF in documento modificabile) eseguiti dal worker; rieseguibile |
 | `0020_gruppi_aura.sql` | AURA: gruppi di utenti (uno per utente), permessi sulle voci del menu, `users.gruppo_id`, `enti.oidc_json` (Keycloak); utenti esistenti in Admin o Visitatori; rieseguibile |
 | `0021_percorsi_aura.sql` | AURA: sottocartelle dell'archivio CONTRATTI per funzione; rieseguibile |
+| `0029_tabelle_dati_base.sql` | AURA: tabelle dei dati dell'ufficio tecnico per le **installazioni nuove** (ambiti, comuni, sedi, catasto, padiglioni, asset e vocabolari, tipi_contratto, operatori, rup, codici_appalti, classificazioni, contratti, contratti_storico, interventi, ruoli, tipi_ruolo, tabelle del vecchio servizio di documenti), come l'archivio in produzione prima della 0107 (schema del piano v8 + superficie scoperta, `sedi.da_reddito`, `contratti.classificazione_id`, `codice_appalti_id`, `data_avvio_procedura`; `rup`, `codici_appalti`, `tipi_ruolo` nate da NocoBase), con i 29 trigger della v8 (lo storico senza la tabella `users` di NocoBase); dati iniziali generici solo nelle tabelle create qui e vuote: tipi AQ, CA, AD, BG, 8 classificazioni, codici degli appalti D163-D36C, 11 tipi di ruolo; su un database che ha già le tabelle (datitec) non cambia nulla; MySQL 8.0.29 o successivo; rieseguibile |
 | `0030_aura_patrimonio_extra.sql` | AURA Patrimonio: visure e dati di visura delle unità catastali (catasto_visure); sedi, padiglioni, catasto, ambiti e comuni sono le tabelle di NocoBase; rieseguibile |
 | `0040_archivi_aggiornamenti.sql` | AURA, Archivi: fonti da aggiornare (predefinita Normattiva) e lavori di Archivi eseguiti dal worker; rieseguibile |
 | `0041_censimento_mef.sql` | AURA, Archivi: righe del censimento MEF dell'ente, da confrontare con sedi e catasto di NocoBase; rieseguibile |
@@ -54,22 +55,26 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0104_registro_ia.sql` | AURA S2 (MikeOSS): registro delle attività svolte con l'IA (`registro_ia`, solo metadati, mai i testi; `registro_ia_enti`: giorni di conservazione, predefiniti 90); rieseguibile |
 | `0112_server_mcp_specialistica.sql` | AURA: voce «Assistente specialistico» in Archivi → Server MCP per il servizio `mcp-specialistica` (interno; chiave facoltativa); solo INSERT IGNORE, rieseguibile |
 
-**Tabelle di NocoBase.** *Dal 18/12/2026 (decisione dell'utente) NocoBase non si usa più come interfaccia:
-le tabelle sono nel database di AURA (fusione del 29/11) e le migrazioni di AURA possono cambiarne vincoli,
-trigger e righe, in modo prudente e rieseguibile (prima: 0109). Il resto di questo paragrafo descrive la
-situazione precedente.* Le tabelle autorevoli del patrimonio e dei contratti (ambiti, comuni, sedi,
-catasto, padiglioni, tipi_contratto, operatori, contratti, classificazioni, ruoli, interventi, rup…)
-stanno nel database `nocobase` su datitec (MySQL 8.4, porta 3307) e **nessun file di questa cartella
-le crea o le altera**: AURA le raggiunge con `NOCOBASE_DATABASE_URL` (utente `aura`, permessi in
-`deploy/datitec/permessi_nocobase.sql`). I file 0030 e 0050 si fermano se vengono eseguiti per
-errore sul database di NocoBase. Compatibilità dello schema: `deploy/manutenzione/verifica_schema_nocobase.py`.
-Le installazioni di prova che avevano eseguito le vecchie 0030-0032 e 0050-0052 (tabelle parallele
-nel database di AURA, ora tolte) devono cancellare a mano quelle tabelle del **database di AURA**
-prima di eseguire le nuove (progettazione/aura_nocobase.md, "Passaggio").
+**Tabelle dei dati dell'ufficio tecnico (già «tabelle di NocoBase»).** Ambiti, comuni, sedi, catasto,
+padiglioni, tipi_contratto, operatori, contratti, classificazioni, ruoli, interventi, rup, codici_appalti,
+tipi_ruolo… Fino al 29/11/2026 stavano nel database `nocobase` di datitec, create dallo «schema del piano»
+(`01_struttura.sql` e migrazioni v6-v8, fuori da questa cartella); con la fusione del 29/11 sono passate nel
+database di AURA (`deploy/datitec/fusione`). Dal 18/12/2026 (decisione dell'utente) NocoBase non si usa più e AURA è
+l'unica interfaccia del suo database: le migrazioni di AURA possono crearle e cambiarne vincoli, trigger e righe, in
+modo prudente e rieseguibile. **`0029_tabelle_dati_base.sql` le crea nelle installazioni nuove** (struttura
+dell'archivio prima della 0107; poi 0107, 0109 e 0110 fanno il resto come in produzione); su datitec, dove ci sono
+già, non cambia nulla. Le migrazioni si fermano se vengono eseguite per errore sul vecchio database `nocobase`.
+Compatibilità dello schema con i modelli (`common/nocobase/modelli.py`):
+`deploy/manutenzione/verifica_schema_nocobase.py --url <database di AURA>`. Le installazioni di prova che
+avevano eseguito le vecchie 0030-0032 e 0050-0052 (tabelle parallele con altre colonne, ora tolte) devono
+cancellarle a mano prima delle nuove (progettazione/aura_nocobase.md, "Passaggio").
 
-Nuova installazione: MySQL li esegue da solo, in ordine, al primo avvio con il volume vuoto
-(in Kubernetes: ConfigMap `mysql-schema` generata in `kustomization.yaml` e montata in
-`mysql.yaml`; in docker compose: la cartella montata). Ogni nuovo file va aggiunto anche a
+Nuova installazione: MySQL (8.0.29 o successivo: `mysql:8.0` va bene) li esegue da solo, in ordine
+alfabetico, al primo avvio con il volume vuoto (in Kubernetes: ConfigMap `mysql-schema` generata in
+`kustomization.yaml` e montata in `mysql.yaml`; in docker compose: la cartella montata in
+`/docker-entrypoint-initdb.d`). Così nascono anche le tabelle dei dati dell'ufficio tecnico (0029), vuote
+tranne i vocabolari generici; poi si crea l'ente con `python deploy/enti.py crea ...` e si inseriscono
+ambiti, comuni e sedi da Patrimonio (o con le importazioni). Ogni nuovo file va aggiunto anche a
 `configMapGenerator` in `kustomization.yaml`. Aggiornamento: eseguire solo quelli non ancora applicati. Le modifiche
 allo schema vanno in nuovi file (`0002_...sql`), riportate nei modelli ORM
 (`common/models.py`); i file già distribuiti non vanno modificati né cancellati.

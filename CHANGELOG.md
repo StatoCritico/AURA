@@ -3,6 +3,26 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per l'Ufficio
 tecnico dell'AUSL della Romagna (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 19/12/2026 – Installazione nuova: tabelle dei dati dell'ufficio tecnico (migrazione 0029)
+
+Un'installazione nuova di AURA non funzionava: nessuna migrazione creava le tabelle dei dati (ambiti, comuni, sedi,
+catasto, padiglioni, tipi di contratto, operatori, RUP, codici degli appalti, classificazioni, contratti, storico,
+interventi, ruoli, tipi di ruolo e le tabelle del vecchio servizio di documenti), che stavano nel database di NocoBase.
+Istruzioni: `deploy/datitec/aggiornamenti/2026-12-19_tabelle_base.md`.
+
+- **Migrazione 0029** (`deploy/k8s/sql/0029_tabelle_dati_base.sql`): crea le 23 tabelle come sono su datitec prima
+  della 0107 (schema del piano v8, superficie scoperta, `sedi.da_reddito`, `contratti.classificazione_id`,
+  `codice_appalti_id`, `data_avvio_procedura`; `rup`, `codici_appalti`, `tipi_ruolo` come le aveva create NocoBase,
+  con `created_at`/`updated_at` che hanno un valore predefinito) e i 29 trigger della v8; poi 0107, 0109 e 0110 fanno
+  il resto come su datitec. Lo storico dei contratti prende l'utente da `modificato_da` (non legge più la tabella
+  `users` di NocoBase). Vocabolari generici solo nelle tabelle create qui: tipi AQ, CA, AD, BG, 8 classificazioni,
+  codici degli appalti D163-D36C con la vigenza, 11 tipi di ruolo; nessun dato di un ente. Su un database che ha già
+  le tabelle (datitec) non cambia nulla. Richiede MySQL 8.0.29 o successivo (`mysql:8.0` va bene).
+- **Prove**: `common/tests/test_tabelle_dati_base.py` (colonne dei modelli, nessuna modifica a tabelle esistenti,
+  nessun dato di un ente, ordine e `kustomization.yaml`; con `AURA_TEST_MYSQL` anche su MySQL vero: installazione
+  nuova, rieseguibile, database esistente).
+- README delle migrazioni: paragrafi «Tabelle dei dati dell'ufficio tecnico» e «Nuova installazione» aggiornati.
+
 ## 18/12/2026, notte – Funzioni riprese da MikeOSS (preparate l'11/12 nel ramo `aura/mikeoss`)
 
 Dalla relazione «Funzioni di MikeOSS utili ad AURA – rev. 2». Idee di [MikeOSS](https://github.com/open-legal-products/mike)

@@ -9,6 +9,9 @@ servizio di documenti, nuove colonne) e prima di aggiornare AURA.
     python deploy/manutenzione/verifica_schema_nocobase.py --url mysql+aiomysql://aura:...@datitec:3307/nocobase
     python deploy/manutenzione/verifica_schema_nocobase.py --json     # esito in JSON
 
+Dalla fusione del 29/11/2026 le tabelle stanno nel database di AURA: --url con quello (anche
+un'installazione nuova, dove le crea la migrazione 0029_tabelle_dati_base.sql: esito atteso 0).
+
 Esito: 0 se compatibile (tutte le tabelle e le colonne obbligatorie ci sono; le facoltative, come
 quelle della v8, possono mancare), 1 se mancano tabelle o colonne, 2 se il database non risponde.
 Elenca anche le colonne reali che AURA non conosce (nuovi campi creati in NocoBase): non sono un

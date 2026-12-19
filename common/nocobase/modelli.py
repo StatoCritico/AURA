@@ -8,8 +8,10 @@ dagli script successivi
 (superficie_scoperta_2026-10-28.sql, tipologia_contratti_2026-10-28.sql, titolo_rup_2026-10-28.sql)
 e quelle create dalle API di NocoBase (tabella `rup`, campi del servizio di documenti).
 
-Base SEPARATA da common.models.Base: `Base.metadata.create_all` di AURA non le crea mai. Le crea
-solo `common.nocobase.prova` su SQLite per i test (senza trigger veri né vincoli CHECK).
+Base SEPARATA da common.models.Base: `Base.metadata.create_all` di AURA non le crea mai. Su MySQL le crea
+la migrazione deploy/k8s/sql/0029_tabelle_dati_base.sql nelle installazioni nuove (su datitec ci sono già,
+dalla fusione del 29/11/2026); su SQLite, per i test, `common.nocobase.prova` (senza trigger veri né
+vincoli CHECK). common/tests/test_tabelle_dati_base.py controlla che la 0029 abbia le colonne di questi modelli.
 
 `info` di ogni colonna (letto dalla vista tabellare generica, common/patrimonio/tabelle.py):
   etichetta    titolo della colonna;
