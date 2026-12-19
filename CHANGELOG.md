@@ -3,6 +3,40 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 20/12/2026 – RAG degli archivi come server MCP collegabile
+
+«Integra con il RAG» cerca anche negli **archivi permanenti** dell'ente (atti, contratti, normativa, documentazione
+tecnica), non solo nei documenti caricati nella conversazione. AURA non lega l'assistente alle API di un RAG: lo
+collega con un **contratto di strumenti MCP** di sola lettura, così si può usare il RAG di francesco74 o un RAG di
+terze parti. Progetto: `progettazione/aura_rag_mcp.md`. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_rag_mcp.md`.
+
+- **Contratto** (`common/rag_archivi/contratto.py`, versione 1): `descrivi`, `elenca_archivi`, `cerca_passaggi`,
+  `elenca_documenti`, `testo_documento`; passaggi con archivio, documento, sezione, testo, punteggio e dati di
+  catalogo; il RAG cerca, non genera.
+- **Servizio `mcp-rag`** (profilo `mcp`, `http://mcp-rag:8000/mcp`, nessuna porta sull'host): ponte tra il contratto e
+  il RAG, con gli adattatori `francesco74` (API `/external/v1` del RAG) e `memoria` (prova). Indirizzo e chiave del
+  RAG da **Amministrazione → Collegamento al RAG** (riletti ogni minuto) o da `RAG_MCP_URL`/`RAG_MCP_CHIAVE_RAG`;
+  archivi ammessi con `RAG_MCP_ARCHIVI`; chiave d'accesso facoltativa `RAG_MCP_CHIAVE`. Immagine
+  `aura-mcp-rag` nei compose (radice, produzione, datitec, rete del RAG), nel workflow delle immagini e nella CI.
+- **Archivi → Server MCP → «RAG degli archivi»** (migrazione **0105**, codice `rag`, interno, nasce disattivata).
+  Altri RAG con lo stesso contratto: codice `rag-<nome>`, «esterno» se fuori dall'ente.
+- **Assistente**: con «Integra con il RAG» i passaggi degli archivi entrano dopo quelli dei documenti caricati, con
+  l'etichetta [R] nello specialistico (`contesto.passaggi_rag_topic`) e con `origine: "archivio"` nelle fonti
+  dell'assistente generale; citazioni verificate sui passaggi; controllo delle uscite e strumenti di sola lettura
+  (A5) come per gli altri server; un server che non risponde o serve un altro ente dà un avviso. `GET
+  /api/v1/assistente` dice `rag_archivi`; l'app abilita la casella anche senza documenti caricabili. Impostazioni
+  `RAG_MCP_TIMEOUT` e `RAG_MCP_PASSAGGI`.
+- **Limite**: il RAG di francesco74 (v4.1) non ha ancora la ricerca nei topic per i sistemi esterni; finché non c'è,
+  l'assistente lo dice nella risposta. L'API da proporre al progetto RAG è in `progettazione/rag_proposta_api.md`
+  (ricerca nei topic, `/info`, poi caricamento e filtri per utente).
+- **Nuovi affidamenti, destinatari delle e-mail:** gli **Attivatori** (Amministrazione → Gruppi → Destinatari delle
+  e-mail) si scelgono **solo fra gli utenti attivi del gruppo Amministrativi** (l'elenco mostrava tutti gli utenti):
+  `TipoEmail.solo_gruppo`, l'API dà i `candidati` e rifiuta gli altri (422); una scelta di prima fuori dal gruppo non
+  riceve più (se non resta nessuno, ricevono tutti gli Amministrativi). Istruzioni dei Nuovi affidamenti: B.17 con
+  httpx e lo User-Agent di AURA (con urllib il CNEL risponde 403).
+- App: «Integra con il RAG» manda la richiesta anche quando ci sono solo i documenti della cartella NORMATIVA
+  dell'argomento (prima la casella si spuntava ma la scelta non partiva senza il Collegamento al RAG).
+
 ## 20/12/2026 – Contratti → Nuovi affidamenti: modulo RUP e attivazione dei contratti
 
 La gestione dei contratti parte dal modulo RUP degli affidamenti diretti (finora un Word dell'ufficio). Riprende il ramo

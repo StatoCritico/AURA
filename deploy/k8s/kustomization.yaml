@@ -74,6 +74,7 @@ configMapGenerator:
       - sql/0102_strumenti_mcp.sql
       - sql/0103_secondo_fattore.sql
       - sql/0104_registro_ia.sql
+      - sql/0105_server_mcp_rag.sql
       - sql/0107_contratti_accordi_quadro_v9.sql
       - sql/0108_fasi_v06.sql
       - sql/0109_contratti_global_gare.sql

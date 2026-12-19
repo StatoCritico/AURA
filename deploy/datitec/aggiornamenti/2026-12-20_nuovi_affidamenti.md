@@ -208,8 +208,10 @@ sudo docker compose exec worker sh -c 'env | grep -E "^(CPV_|CCNL_|AURA_MODELLI)
 
 **B.17 Il worker raggiunge il CNEL**
 ```bash
-sudo docker compose exec worker python -c "import urllib.request;print(urllib.request.urlopen('https://www.cnel.it/media/docs/default-source/archivio-contratti---cartelle-excel/documento-riepilogativo-testi-depositati.xlsx',timeout=30).status)"
+sudo docker compose exec worker python -c "import httpx;from common.ccnl.aggiornamento import AGENTE;print(httpx.get('https://www.cnel.it/media/docs/default-source/archivio-contratti---cartelle-excel/documento-riepilogativo-testi-depositati.xlsx',headers={'User-Agent':AGENTE},timeout=30,follow_redirects=True).status_code)"
 ```
+(Con `urllib` il CNEL risponde `403`: respinge lo User-Agent «Python-urllib»; il comando usa httpx con lo User-Agent
+di AURA, come il worker.)
 - **Esito giusto:** `200`.
 - **Se va male:** un errore di rete o di nome: il worker non esce verso `www.cnel.it`. Non è bloccante: salta B.20 e
   carica i file a mano (C.12); lo segnali all'IT.

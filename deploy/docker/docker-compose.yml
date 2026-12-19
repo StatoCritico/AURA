@@ -22,7 +22,8 @@
 # rete interna del progetto.
 #   --profile visure     visure catastali assistite (visure-sister), http://visure:8000
 #   --profile mcp        server MCP: mcp-specialistica (http://mcp-specialistica:8000/mcp),
-#                        mcp-siseps (http://mcp-siseps:8000/mcp, dati ospedalieri dell'Emilia-Romagna) e
+#                        mcp-siseps (http://mcp-siseps:8000/mcp, dati ospedalieri dell'Emilia-Romagna),
+#                        mcp-rag (http://mcp-rag:8000/mcp, RAG degli archivi) e
 #                        mcp-normattiva-adellorto (http://mcp-normattiva-adellorto:8000/mcp)
 #   --profile ricerca    motore di ricerca SearXNG per la ricerca web dell'assistente, gratuito
 #                        (Archivi → Ricerca web → SearXNG), http://searxng:8080; serve SEARXNG_SECRET
@@ -379,6 +380,35 @@ services:
       SISEPS_MCP_ENTE: ${SISEPS_MCP_ENTE:-}
       SISEPS_MCP_CHIAVE: ${SISEPS_MCP_CHIAVE:-}
       SISEPS_MCP_INTESTAZIONE: ${SISEPS_MCP_INTESTAZIONE:-Authorization}
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+      interval: 60s
+      retries: 3
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  # Server MCP del RAG degli archivi (AURA, mcp-rag/; Archivi → Server MCP → «RAG degli archivi»): ponte
+  # verso il RAG dell'ente. Indirizzo e chiave del RAG da Amministrazione → Collegamento al RAG (servono
+  # database e CHIAVE_CIFRATURA) oppure da RAG_MCP_URL e RAG_MCP_CHIAVE_RAG. http://mcp-rag:8000/mcp
+  #   docker compose --profile mcp up -d mcp-rag
+  mcp-rag:
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-mcp-rag:${AURA_VERSIONE:-latest}
+    build: { context: ../.., dockerfile: mcp-rag/Dockerfile }
+    <<: [*log, *sicuro]
+    profiles: [mcp]
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:?manca CHIAVE_CIFRATURA}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      RAG_MCP_ADATTATORE: ${RAG_MCP_ADATTATORE:-francesco74}
+      RAG_MCP_URL: ${RAG_MCP_URL:-}
+      RAG_MCP_CHIAVE_RAG: ${RAG_MCP_CHIAVE_RAG:-}
+      RAG_MCP_ARCHIVI: ${RAG_MCP_ARCHIVI:-}
+      RAG_MCP_ENTE: ${RAG_MCP_ENTE:-}
+      RAG_MCP_CHIAVE: ${RAG_MCP_CHIAVE:-}
+      RAG_MCP_INTESTAZIONE: ${RAG_MCP_INTESTAZIONE:-Authorization}
     mem_limit: 256m
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]

@@ -49,6 +49,7 @@ from common.llm import PROVIDER_ESTERNI, LlmError, neutralizza_delimitatori, tes
 from common.models import AssistenteLavoro, Modulo, StatoVerifica
 from common.documenti import DocumentiError
 from common.rag import FORMATI_CONVERSIONE, RagClient, RagError
+from common.rag_archivi import sorgente as rag_archivi  # RAG degli archivi come server MCP
 from common.specialistica import contesto as spec_contesto
 from common.specialistica import regioni as spec_regioni
 from common.specialistica.recupero import argomento as argomento_attivo
@@ -209,6 +210,8 @@ async def informazioni():
     return {
         "llm_esterno": _llm().provider in PROVIDER_ESTERNI,
         "formati_documenti": list(FORMATI_DOCUMENTI) if _rag() else [],
+        # RAG degli archivi (server MCP attivo in Archivi → Server MCP): «Integra con il RAG» anche senza documenti
+        "rag_archivi": await rag_archivi.disponibile(db()),
         "max_mb_documento": risorse().settings.upload_max_mb,
         "max_caratteri": _max_caratteri(),
         "argomenti": await elenco_argomenti(db(), ente_id(), con_conteggi=False),
@@ -342,7 +345,10 @@ def _passaggi(passaggi: list[dict], budget: int) -> tuple[str, list[dict]]:
         # il testo del documento (e il nome scelto da chi lo carica) non può chiudere il blocco
         intestazione = neutralizza_delimitatori(f"{etichetta}{' — ' + titoli if titoli else ''}")
         blocchi.append(f"<<< {intestazione} >>>\n{neutralizza_delimitatori(testo)}\n<<< fine >>>")
-        fonti.append({"documento": p["file_name"], "parte": parte, "id": p["doc_id"]})
+        fonte = {"documento": p["file_name"], "parte": parte, "id": p["doc_id"]}
+        if p.get("origine") == rag_archivi.ORIGINE:  # archivio dell'ente nel RAG (server MCP)
+            fonte.update(origine=rag_archivi.ORIGINE, archivio=p.get("archivio"))
+        fonti.append(fonte)
         usati += len(testo)
     return "\n\n".join(blocchi), fonti
 
@@ -362,18 +368,22 @@ async def messaggio():
         return await _messaggio_specialistico(dati, messaggi)
     fonti: list[dict] = []
     blocchi = ""  # A2
+    settings = risorse().settings
     if dati.documenti:
         if not all(ID_RAG.match(d) for d in dati.documenti):
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Documenti non validi")
         session_id = _sessione()
-        settings = risorse().settings
         try:
             r = await _rag_obbligatorio().cerca(
                 session_id, _domanda_di_ricerca(dati.messaggi), dati.documenti, settings.assistente_passaggi
             )
         except RagError as e:
             raise _errore_rag(e) from e
-        blocchi, fonti = _passaggi(r.get("passages", []), settings.assistente_caratteri_passaggi)
+    # RAG degli archivi (server MCP, «Integra con il RAG»): passaggi dopo quelli dei documenti della sessione
+    archivi_rag, avvisi_rag = await _passaggi_archivi(dati) if dati.fonti.rag else ([], [])
+    passaggi_sessione = r.get("passages", []) if dati.documenti else []
+    if dati.documenti or archivi_rag:
+        blocchi, fonti = _passaggi(passaggi_sessione + archivi_rag, settings.assistente_caratteri_passaggi)
         messaggi[-1]["content"] = testo_prompt(
             "assistente_documenti",
             passaggi=blocchi or "(nessun passaggio pertinente trovato nei documenti selezionati)",
@@ -390,9 +400,9 @@ async def messaggio():
         raise ErroreApi(HTTPStatus.BAD_GATEWAY, str(e)) from e
     if not testo:
         raise ErroreApi(HTTPStatus.BAD_GATEWAY, "Il modello non ha restituito alcuna risposta")
-    if not dati.documenti and archivio is None:
-        return {"testo": testo}
-    passaggi_rag = r.get("passages", []) if dati.documenti else []
+    if not dati.documenti and archivio is None and not archivi_rag:
+        return {"testo": testo, "avvisi": avvisi_rag} if avvisi_rag else {"testo": testo}
+    passaggi_rag = passaggi_sessione + archivi_rag
     # --- AURA A7 (mikeoss/strumenti): istruzioni per l'IA nei passaggi (e negli estratti A2) → avviso e registro
     if avvisi_ostili := await istruzioni_ostili.passaggi(passaggi_rag + ra.passaggi_per_controlli(archivio)):
         testo = istruzioni_ostili.con_avvisi(testo, avvisi_ostili)
@@ -401,11 +411,25 @@ async def messaggio():
     # se non bastano, sulle parti del documento lette dal RAG (una volta per documento);
     # A2: anche sul testo delle pagine dell'archivio da cui vengono gli estratti
     citazioni = await citazioni_della_risposta(
-        testo, passaggi_rag, _rag_obbligatorio() if dati.documenti else None, session_id if dati.documenti else None,
-        altre_fonti=ra.altre_fonti(archivio),
+        testo, passaggi_sessione, _rag_obbligatorio() if dati.documenti else None, session_id if dati.documenti else None,
+        altre_fonti={**ra.altre_fonti(archivio), **rag_archivi.fonti_citabili(archivi_rag)},
     )  # fmt: skip
     await registro_ia.segnala(**registro_ia.riepilogo_citazioni(citazioni), **ra.segnalazioni(archivio))  # S2: conteggi
-    return await ra.completa({"testo": testo, "fonti": fonti, "citazioni": citazioni}, archivio, fonti)  # A2
+    risposta = {"testo": testo, "fonti": fonti, "citazioni": citazioni}
+    if avvisi_rag:
+        risposta["avvisi"] = avvisi_rag
+    return await ra.completa(risposta, archivio, fonti)  # A2
+
+
+async def _passaggi_archivi(dati: ConversazioneIn) -> tuple[list[dict], list[str]]:
+    """Passaggi degli archivi dell'ente dai server MCP del RAG (forma dei passaggi della sessione) e gli
+    avvisi dei server che non hanno risposto; nessun server configurato: nessun passaggio e nessun avviso."""
+    sessione = db()
+    esito = await rag_archivi.cerca(sessione, ente_id=ente_id(), domanda=_domanda_di_ricerca(dati.messaggi),
+                                    quanti=risorse().settings.rag_mcp_passaggi, settings=risorse().settings,
+                                    utente=utente().username)  # fmt: skip
+    await sessione.commit()  # registro delle uscite
+    return [rag_archivi.forma_sessione(p) for p in esito.passaggi], esito.avvisi
 
 
 async def _passaggi_documenti(dati: ConversazioneIn) -> list[dict]:

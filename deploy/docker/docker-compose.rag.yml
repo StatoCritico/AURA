@@ -4,10 +4,13 @@
 #   COMPOSE_FILE=docker-compose.yml:docker-compose.rag.yml
 # e il rag avviato prima (altrimenti la rete non esiste e AURA non parte). In AURA,
 # Amministrazione -> Collegamento al RAG: indirizzo http://rag-gateway:8080/api
+# Anche mcp-rag (profilo mcp, RAG degli archivi come server MCP) usa quell'indirizzo: sta sulla stessa rete.
 services:
   api:
     networks: [default, rag]
   worker:
+    networks: [default, rag]
+  mcp-rag:
     networks: [default, rag]
 
 networks:

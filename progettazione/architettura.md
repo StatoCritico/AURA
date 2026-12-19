@@ -205,3 +205,8 @@ non si configurano qui: dipendono dalle credenziali.
   atti-pa. L'API di atti-pa fa da tramite (la chiave resta sul server) e lega la sessione a ente
   e utente con un token firmato, senza tabelle. I documenti restano nel RAG fino alla chiusura o
   alla scadenza della sessione (2 ore dall'ultimo uso, 12 al massimo).
+- **RAG degli archivi come server MCP** (AURA, 19/12/2026, `progettazione/aura_rag_mcp.md`): la ricerca negli
+  archivi permanenti dell'ente passa da un contratto di strumenti MCP di sola lettura (`common/rag_archivi`), non
+  dalle API di un RAG preciso. Il servizio `mcp-rag` fa da ponte verso il RAG (adattatore `francesco74`, stessa
+  configurazione del Collegamento al RAG); altri RAG, anche di terze parti, si registrano in Archivi → Server MCP con
+  il codice `rag-<nome>`. La ricerca nei topic richiede l'API proposta in `progettazione/rag_proposta_api.md`.

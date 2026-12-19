@@ -482,9 +482,15 @@ async def email_destinatari():
     for t in DE.TIPI_EMAIL.values():
         scelti = await DE.scelti(sessione, ente().id, t.codice)
         effettivi = await DE.destinatari(sessione, ente().id, t.codice)
+        candidati = await DE.candidati(sessione, ente().id, t.codice)
         tipi.append({"codice": t.codice, "nome": t.nome, "descrizione": t.descrizione, "ripiego": t.ripiego_gruppo,
                      "utenti": scelti, "effettivi": [{"id": u.id, "nome": u.nome_completo or u.username,
-                                                      "email": u.email} for u in effettivi]})  # fmt: skip
+                                                      "email": u.email} for u in effettivi],
+                     # utenti fra cui scegliere (None: tutti gli utenti dell'ente); per gli Attivatori gli Amministrativi
+                     "solo_gruppo": await DE.nome_gruppo(sessione, ente().id, t.solo_gruppo),
+                     "candidati": None if candidati is None else [
+                         {"id": u.id, "username": u.username, "nome_completo": u.nome_completo, "email": u.email}
+                         for u in candidati]})  # fmt: skip
     try:  # sigle per i contratti degli utenti (migrazione 0121): per gli Attivatori
         righe = await sessione.execute(select(User.id, User.sigla_contratti).where(User.ente_id == ente().id))
         sigle = {i: x for i, x in righe.all() if x}
@@ -512,6 +518,12 @@ async def imposta_email_destinatari(tipo: str):
         validi = set(await sessione.scalars(select(User.id).where(User.ente_id == ente().id, User.id.in_(ids))))
         if len(validi) != len(ids):
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Utente non trovato")
+        candidati = await DE.candidati(sessione, ente().id, tipo)
+        if candidati is not None and not set(ids) <= {u.id for u in candidati}:
+            gruppo = await DE.nome_gruppo(sessione, ente().id, DE.TIPI_EMAIL[tipo].solo_gruppo)
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                            f"I destinatari «{DE.TIPI_EMAIL[tipo].nome}» si scelgono solo fra gli utenti attivi del "
+                            f"gruppo {gruppo}")  # fmt: skip
     await DE.imposta(sessione, ente().id, tipo, ids)
     audit(sessione, utente(), "email_destinatari", tipo, "MODIFICA", {"utenti": len(ids)})
     await sessione.commit()

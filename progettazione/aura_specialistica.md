@@ -135,8 +135,9 @@ lessicale in memoria finché l'argomento non cambia.
 Budget = `ASSISTENTE_CARATTERI_PASSAGGI`. Solo fonti ufficiali: tutto a loro. Con RAG o web:
 `SPECIALISTICA_QUOTA_UFFICIALI` (0,6) alle ufficiali, il resto a RAG e web (metà ciascuno se ci sono
 entrambi); la quota non usata passa alle ufficiali. Etichette: [N] norme, [D] documenti, [R] RAG, [W] web.
-Il RAG sono i documenti selezionati nella sessione (anche senza il flag); la ricerca nei topic della chiave
-non c'è perché `common/rag.py` non la offre: punto di estensione `contesto.passaggi_rag_topic`.
+Il RAG sono i documenti selezionati nella sessione (anche senza il flag) e, con il flag, gli archivi permanenti
+dell'ente dai server MCP del RAG (codice `rag` o `rag-…` in Archivi → Server MCP; `contesto.passaggi_rag_topic`,
+19/12/2026): vedi `progettazione/aura_rag_mcp.md`.
 
 ## Ricerca web
 
@@ -510,7 +511,8 @@ numero/anno). Un collegamento a Normattiva (URN) o a EUR-Lex (CELEX) vale più d
   versione in `_abrogate`. Stato in `spec_fonti.dettagli.archivio` (nessuna migrazione). Scritture atomiche.
 - Argomento rinominato: la cartella con lo stesso numero si rinomina (es. `06_Sicurezza` → `06_Sicurezza_sul_lavoro`);
   nome e descrizione degli argomenti seguono ora il pacchetto anche quando l'argomento esiste già (`importa.py`).
-- Il RAG sulla cartella non è ancora collegato: i `.md` sono pronti per un topic del RAG esterno.
+- Il RAG sulla cartella non è ancora collegato: i `.md` sono pronti per un topic del RAG esterno (il RAG la legge come
+  cartella condivisa; AURA la consulta con il server MCP del RAG, `progettazione/aura_rag_mcp.md`).
 
 ### Test
 
@@ -584,7 +586,8 @@ pacchetto (`argomenti.yaml`), il pulsante dell'assistente e Archivi → Argoment
 ## Cosa resta
 
 - Provare i quattro raccoglitori su datitec (rete reale) e correggere indirizzi e letture se servono.
-- Ricerca nei topic del RAG esterno quando l'API la offrirà (`passaggi_rag_topic`).
+- Ricerca nei topic del RAG esterno: lato AURA fatta (server MCP del RAG, 19/12/2026); manca l'API del RAG
+  (`progettazione/rag_proposta_api.md`).
 - Registro dei requisiti di `common/configurazione_voci.py` per le due schede nuove (es. «Ricerca web» non
   configurata in arancio).
 - Normattiva non offre l'indice degli articoli di un atto: l'enumerazione può fermarsi prima di articoli

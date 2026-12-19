@@ -1,0 +1,4 @@
+# Dipendenze dell'immagine mcp-rag (server MCP del RAG degli archivi), con le versioni testate.
+# Il codice viene da mcp-rag/src e common (vedi mcp-rag/Dockerfile).
+-r ../common/requirements.txt
+uvicorn==0.58.0  # server ASGI dell'applicazione minima (common/mcp_server/asgi.py), nessun framework

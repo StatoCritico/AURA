@@ -445,8 +445,9 @@ class OpzioniAssistente extends StatelessWidget {
                 onChanged: attivo && ragDisponibile ? onRag : null,
                 suggerimento: ragDisponibile
                     ? 'Aggiunge i passaggi dell\'archivio documentale dell\'ente e dei documenti caricati'
-                    : 'Nessun RAG: l\'ente non è collegato al RAG (Amministrazione → Collegamento al RAG) e la '
-                        'cartella NORMATIVA dell\'argomento non ha documenti dell\'ente',
+                    : 'Nessun RAG: l\'ente non è collegato al RAG (Amministrazione → Collegamento al RAG o Archivi → '
+                        'Server MCP → «RAG degli archivi») e la cartella NORMATIVA dell\'argomento non ha documenti '
+                        'dell\'ente',
                 guida:
                     'Aggiunge alla risposta i passaggi del RAG dell\'ente (gli argomenti della chiave e i documenti '
                     'caricati nella conversazione) e dei documenti dell\'ufficio nella cartella dell\'argomento '

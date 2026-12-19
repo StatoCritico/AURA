@@ -98,6 +98,20 @@ class ConversazioneAssistente extends ChangeNotifier {
 
   /// Formati dei documenti: nessuno se l'ente non è collegato al RAG.
   List<String> formati = const [];
+
+  /// RAG degli archivi come server MCP (Archivi → Server MCP, codice «rag»): «Integra con il RAG»
+  /// cerca anche negli archivi dell'ente, pure senza documenti caricati.
+  bool ragArchivi = false;
+
+  /// Documenti dell'ente nella cartella NORMATIVA dell'argomento scelto (conteggio documenti_ente): RAG anche
+  /// senza collegamento al RAG esterno.
+  int get documentiEnte => argomenti
+      .where((a) => a.codice == argomento)
+      .fold<int>(0, (n, a) => n + (a.conteggi?['documenti_ente'] ?? 0));
+
+  /// «Integra con il RAG» si può spuntare: documenti caricabili, archivi dell'ente nel RAG (server MCP) o
+  /// documenti dell'ente nella cartella NORMATIVA dell'argomento.
+  bool get ragDisponibile => formati.isNotEmpty || ragArchivi || documentiEnte > 0;
   int maxMbDocumento = 20;
   int? maxDocumenti;
   int? maxToken;
@@ -144,6 +158,7 @@ class ConversazioneAssistente extends ChangeNotifier {
       final info = await api.get('/api/v1/assistente') as Map<String, dynamic>;
       llmEsterno = info['llm_esterno'] == true;
       formati = List<String>.from(info['formati_documenti'] as List? ?? const []);
+      ragArchivi = info['rag_archivi'] == true;
       maxMbDocumento = (info['max_mb_documento'] as num?)?.toInt() ?? maxMbDocumento;
       await _caricaSpecialistica(api, info);
     } catch (_) {
@@ -213,7 +228,7 @@ class ConversazioneAssistente extends ChangeNotifier {
   Map<String, String> get _scelte => {
         'argomento': ?argomento,
         if (argomento != null) 'regione': ?regione,
-        if (integraRag && formati.isNotEmpty) 'rag': '1',
+        if (integraRag && ragDisponibile) 'rag': '1',
         if (integraInternet && ricercaWebDisponibile) 'internet': '1',
       };
 
@@ -872,11 +887,6 @@ class _AssistentePageState extends State<AssistentePage> {
   Widget build(BuildContext context) {
     final tema = Theme.of(context).colorScheme;
     final conDocumenti = _c.formati.isNotEmpty;
-    // documenti dell'ente nella cartella NORMATIVA dell'argomento (conteggio documenti_ente): RAG anche senza
-    // collegamento al RAG esterno
-    final documentiEnte = _c.argomenti
-        .where((a) => a.codice == _c.argomento)
-        .fold<int>(0, (n, a) => n + (a.conteggi?['documenti_ente'] ?? 0));
     final largo = MediaQuery.of(context).size.width >= 1000;
     final scelti = _c.selezionati.length;
     // telefono: la descrizione su una riga a sé, i pulsanti sotto con le etichette corte
@@ -921,7 +931,7 @@ class _AssistentePageState extends State<AssistentePage> {
             argomento: _c.argomento,
             rag: _c.integraRag,
             internet: _c.integraInternet,
-            ragDisponibile: conDocumenti || documentiEnte > 0,
+            ragDisponibile: _c.ragDisponibile,
             internetDisponibile: _c.ricercaWebDisponibile,
             attivo: !_c.inAttesa,
             onArgomento: _c.scegliArgomento,

@@ -20,8 +20,10 @@ dell'argomento, con l'obbligo di citarne gli estremi. Moduli:
 - `giro`: il giro notturno (nel worker) e «Aggiorna ora»;
 - `contesto`: il contesto dell'assistente (fonti ufficiali, RAG, web) con il budget di caratteri.
 
-Punto di estensione: se il RAG esterno (common/rag.py) offrirà il caricamento permanente nei topic,
-le fonti ufficiali si potranno caricare anche lì (vedi `contesto.passaggi_rag_topic`).
+RAG degli archivi (19/12/2026): con «Integra con il RAG» il contesto aggiunge anche i passaggi degli
+archivi permanenti dell'ente, dai server MCP del RAG (common/rag_archivi, `contesto.passaggi_rag_topic`).
+Le fonti ufficiali restano nell'indice di AURA (vigenza, estremi, URN); la cartella NORMATIVA può essere
+anche un archivio del RAG.
 """
 
 # Argomenti previsti dal contratto comune (codice, nome, ordine); l'elenco vero sta in

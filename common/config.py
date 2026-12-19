@@ -294,6 +294,23 @@ class Settings(BaseSettings):
     siseps_mcp_ente: str = ""
     siseps_mcp_chiave: str = ""
     siseps_mcp_intestazione: str = "Authorization"
+    # RAG degli archivi come server MCP (progettazione/aura_rag_mcp.md; Archivi → Server MCP, codice «rag» o
+    # «rag-…»). Nell'API: attesa massima di una chiamata e passaggi chiesti per domanda.
+    rag_mcp_timeout: float = 20.0
+    rag_mcp_passaggi: int = 8
+    # Nel servizio mcp-rag: ente servito (vuoto = NOCOBASE_ENTE o l'unico ente attivo), chiave d'accesso
+    # facoltativa al server e intestazione che la porta (come la chiave in Archivi → Server MCP),
+    # adattatore del RAG collegato (francesco74, memoria), indirizzo e chiave del RAG (vuoti = quelli di
+    # Amministrazione → Collegamento al RAG dell'ente, decifrati con CHIAVE_CIFRATURA), archivi ammessi
+    # (codici separati da virgole; vuoto = tutti quelli della chiave) e file dell'adattatore «memoria»
+    rag_mcp_ente: str = ""
+    rag_mcp_chiave: str = ""
+    rag_mcp_intestazione: str = "Authorization"
+    rag_mcp_adattatore: str = "francesco74"
+    rag_mcp_url: str = ""
+    rag_mcp_chiave_rag: str = ""
+    rag_mcp_archivi: str = ""
+    rag_mcp_file_memoria: str = ""
 
     # AURA come server MCP (POST /api/v1/mcp, progettazione/aura_mcp.md): acceso o spento, e
     # chiamate agli strumenti al massimo per chiave in una finestra di minuti (oltre: HTTP 429)

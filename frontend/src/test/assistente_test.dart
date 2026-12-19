@@ -313,6 +313,43 @@ void main() {
     expect(find.textContaining('Documenti'), findsNothing);
   });
 
+  testWidgets('RAG degli archivi (server MCP): «Integra con il RAG» senza documenti caricabili', (tester) async {
+    final inviati = <Map<String, dynamic>>[];
+    final api = ApiClient('http://api.test', client: MockClient((r) async {
+      switch (r.url.path) {
+        case '/api/v1/assistente':
+          return _json({
+            'llm_esterno': false,
+            'formati_documenti': [],
+            'rag_archivi': true,
+            'argomenti': [
+              {'codice': 'energia', 'nome': 'Energia', 'ordine': 5},
+            ],
+            'ricerca_web_disponibile': false,
+          });
+        case '/api/v1/assistente/messaggi':
+          inviati.add(jsonDecode(r.body) as Map<String, dynamic>);
+          return _json({'testo': 'Risposta dagli archivi.'});
+      }
+      return _json({});
+    }));
+    final c = ConversazioneAssistente();
+    await _apri(tester, api, c);
+    expect(c.ragArchivi, isTrue);
+    expect(c.ragDisponibile, isTrue);
+    expect(find.text('Carica'), findsNothing); // niente documenti da caricare
+    Checkbox casella(String testo) => tester.widget<Checkbox>(
+        find.descendant(of: find.ancestor(of: find.text(testo), matching: find.byType(Row)).first, matching: find.byType(Checkbox)));
+    expect(casella('Integra con il RAG').onChanged, isNotNull);
+    await tester.tap(find.text('Integra con il RAG'));
+    await tester.pumpAndSettle();
+    expect(c.integraRag, isTrue);
+    await tester.enterText(find.byType(TextField), 'Quanto costa la manutenzione?');
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pumpAndSettle();
+    expect(inviati.single['fonti'], {'ufficiali': false, 'rag': true, 'internet': false});
+  });
+
   testWidgets('assistente specialistico: argomento, caselle, invio di argomento e fonti, fonti usate', (tester) async {
     final inviati = <Map<String, dynamic>>[];
     final api = ApiClient('http://api.test', client: MockClient((r) async {

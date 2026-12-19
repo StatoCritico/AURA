@@ -8,6 +8,10 @@ dall'amministratore, tipo per tipo (tabella `email_destinatari`: ente, tipo, ute
 
 Finché per un tipo non è scelto nessuno, vale il [ripiego] del tipo (per gli Attivatori: gli utenti attivi del
 gruppo Amministrativi), così un'installazione nuova non perde gli avvisi.
+
+Un tipo può limitare la scelta a un gruppo (`solo_gruppo`, 20/12/2026: gli Attivatori si scelgono solo fra gli
+Amministrativi): l'elenco della scheda mostra solo quel gruppo, il salvataggio rifiuta gli altri e chi ha cambiato
+gruppo dopo la scelta non riceve più (se non resta nessuno, vale il ripiego).
 """
 
 from __future__ import annotations
@@ -26,6 +30,7 @@ class TipoEmail:
     nome: str
     descrizione: str
     ripiego_gruppo: str | None = None  # codice del gruppo che riceve se non è scelto nessuno
+    solo_gruppo: str | None = None  # codice del gruppo fra i cui utenti si sceglie (None: tutti gli utenti)
 
 
 ATTIVATORI = "attivatori"
@@ -34,7 +39,7 @@ TIPI_EMAIL: dict[str, TipoEmail] = {
         ATTIVATORI, "Attivatori",
         "Ricevono l'avviso che un affidamento preparato da un RUP (Contratti → Nuovi affidamenti) è completo e lo "
         "attivano come contratto: titolo, CPV, CCNL, creazione.",
-        ripiego_gruppo="AMMINISTRATIVI"),
+        ripiego_gruppo="AMMINISTRATIVI", solo_gruppo="AMMINISTRATIVI"),
 }  # fmt: skip
 
 
@@ -64,19 +69,52 @@ async def imposta(sessione: AsyncSession, ente_id: str, tipo: str, utenti: list[
         await sessione.execute(_TABELLA.insert().values(id=nuovo_id(), ente_id=ente_id, tipo=tipo, user_id=u))
 
 
+async def _gruppo_id(sessione: AsyncSession, ente_id: str, codice: str | None) -> str | None:
+    if codice is None:
+        return None
+    return await sessione.scalar(select(Gruppo.id).where(Gruppo.ente_id == ente_id, Gruppo.codice == codice))
+
+
+async def nome_gruppo(sessione: AsyncSession, ente_id: str, codice: str | None) -> str | None:
+    """Nome del gruppo `codice` dell'ente (il codice se il gruppo non c'è)."""
+    if codice is None:
+        return None
+    nome = await sessione.scalar(select(Gruppo.nome).where(Gruppo.ente_id == ente_id, Gruppo.codice == codice))
+    return nome or codice
+
+
+async def candidati(sessione: AsyncSession, ente_id: str, tipo: str) -> list[User] | None:
+    """Gli utenti attivi fra cui si scelgono i destinatari del tipo; None se il tipo non limita la scelta
+    (tutti gli utenti dell'ente). Vuoto se il gruppo del tipo non c'è."""
+    t = TIPI_EMAIL.get(tipo)
+    if t is None or t.solo_gruppo is None:
+        return None
+    gid = await _gruppo_id(sessione, ente_id, t.solo_gruppo)
+    if gid is None:
+        return []
+    q = select(User).where(User.ente_id == ente_id, User.attivo.is_(True), User.gruppo_id == gid)
+    return list(await sessione.scalars(q.order_by(User.nome_completo, User.username)))
+
+
 async def destinatari(sessione: AsyncSession, ente_id: str, tipo: str) -> list[User]:
-    """Gli utenti attivi che ricevono le e-mail del tipo: quelli scelti o, se non ce ne sono, quelli del
-    gruppo di ripiego."""
+    """Gli utenti attivi che ricevono le e-mail del tipo: quelli scelti (del gruppo del tipo, se lo limita) o,
+    se non ce ne sono, quelli del gruppo di ripiego."""
+    t = TIPI_EMAIL.get(tipo)
     ids = await scelti(sessione, ente_id, tipo)
-    q = select(User).where(User.ente_id == ente_id, User.attivo.is_(True))
+    base = select(User).where(User.ente_id == ente_id, User.attivo.is_(True))
     if ids:
-        q = q.where(User.id.in_(ids))
-    else:
-        t = TIPI_EMAIL.get(tipo)
-        if t is None or t.ripiego_gruppo is None:
-            return []
-        g = await sessione.scalar(select(Gruppo).where(Gruppo.ente_id == ente_id, Gruppo.codice == t.ripiego_gruppo))
-        if g is None:
-            return []
-        q = q.where(User.gruppo_id == g.id)
+        q = base.where(User.id.in_(ids))
+        if t is not None and t.solo_gruppo is not None:
+            gid = await _gruppo_id(sessione, ente_id, t.solo_gruppo)
+            q = q.where(User.gruppo_id == gid) if gid is not None else None
+        if q is not None:
+            trovati = list(await sessione.scalars(q.order_by(User.nome_completo, User.username)))
+            if trovati:
+                return trovati
+    if t is None or t.ripiego_gruppo is None:
+        return []
+    gid = await _gruppo_id(sessione, ente_id, t.ripiego_gruppo)
+    if gid is None:
+        return []
+    q = base.where(User.gruppo_id == gid)
     return list(await sessione.scalars(q.order_by(User.nome_completo, User.username)))

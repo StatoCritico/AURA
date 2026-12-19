@@ -757,7 +757,8 @@ per il RUP (modulo, più bozze in parallelo, Salva/Invia) e per gli attivatori (
 presa in carico, crea contratto). Regole in `common/contratti/proposte.py` (nature e campi per natura, sicurezza,
 importi calcolati, soglia di 150.000 €, controllo degli importi con il preventivo, titoli simili), API in
 `api/src/routers/proposte.py` (`/api/v1/contratti/proposte`: `/api/v1/proposte` è già delle proposte degli atti),
-migrazioni 0120-0122, destinatari delle e-mail per tipo in `common/destinatari_email.py` (primo tipo «Attivatori»).
+migrazioni 0120-0122, destinatari delle e-mail per tipo in `common/destinatari_email.py` (primo tipo «Attivatori»,
+scelti solo fra gli utenti attivi del gruppo Amministrativi: `solo_gruppo`, 20/12/2026).
 CPV e CCNL li sceglie solo l'attivatore con le proposte dei pacchetti `common.cpv` e `common.ccnl` (lavori paralleli,
 import protetto). Decisioni e domande aperte: note di lavoro dell'agente RUP.
 

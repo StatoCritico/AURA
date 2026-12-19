@@ -148,3 +148,16 @@ services:
       NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
     depends_on: !reset []
     mem_limit: 256m
+
+  # Server MCP del RAG degli archivi (profilo mcp): database `aura` come l'API (Collegamento al RAG
+  # dell'ente, chiave decifrata con la stessa CHIAVE_CIFRATURA), nessuna porta
+  #   docker compose --profile mcp build mcp-rag && docker compose --profile mcp up -d mcp-rag
+  mcp-rag:
+    <<: *host
+    container_name: aura-mcp-rag
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:?manca CHIAVE_CIFRATURA}
+    depends_on: !reset []
+    mem_limit: 256m

@@ -15,7 +15,7 @@ c'è una release** (o per installare il codice del proprio clone) si costruiscon
 | mysql, rabbitmq | database e code, solo all'interno |
 | normattiva-sync | aggiornamento delle norme ogni notte alle 03:30 |
 | visure | facoltativo (profilo `visure`): visure catastali assistite con SPID o CIE (visure-sister) |
-| mcp-specialistica, mcp-normattiva-adellorto | facoltativi (profilo `mcp`): server MCP dell'assistente |
+| mcp-specialistica, mcp-rag, mcp-normattiva-adellorto | facoltativi (profilo `mcp`): server MCP dell'assistente (fonti ufficiali, archivi del RAG, Normattiva) |
 | phpmyadmin | solo su richiesta (profilo `strumenti`), sulla porta 8081 del server |
 
 I servizi facoltativi non pubblicano porte: li raggiungono API e worker sulla rete interna del
@@ -166,7 +166,8 @@ CIE. Le visure scaricate finiscono nella sottocartella `VISURE` della cartella C
 **Server MCP** (profilo `mcp`): `docker compose --profile mcp up -d` avvia `mcp-specialistica`
 (fonti ufficiali dell'assistente specialistico, dal database di AURA) e
 `mcp-normattiva-adellorto`; si registrano in Archivi → Server MCP con gli indirizzi
-`http://mcp-specialistica:8000/mcp` e `http://mcp-normattiva-adellorto:8000/mcp`.
+`http://mcp-specialistica:8000/mcp` e `http://mcp-normattiva-adellorto:8000/mcp`. Avvia anche `mcp-rag`
+(archivi del RAG, voce «RAG degli archivi», vedi sotto).
 
 Con un profilo attivo sempre, conviene scriverlo nel `.env`: `COMPOSE_PROFILES=visure,mcp`.
 
@@ -191,6 +192,13 @@ parte. Per tornare senza rag basta rimettere il commento e rifare `docker compos
 
 **Rag su un altro server.** Non serve `COMPOSE_FILE`: in AURA si indica l'indirizzo del gateway
 del rag, raggiungibile dal server di AURA (vedi la guida del rag, `RAG_INDIRIZZO`).
+
+**Archivi del rag** (`progettazione/aura_rag_mcp.md`). Con «Integra con il RAG» l'assistente cerca anche
+negli archivi permanenti del rag tramite il server MCP `mcp-rag` (profilo `mcp`), che usa lo stesso
+Collegamento al RAG: `docker compose --profile mcp up -d mcp-rag`, poi Archivi → Server MCP → «RAG degli
+archivi» → Prova e Attiva. Un altro RAG che espone lo stesso contratto MCP si aggiunge lì con il codice
+`rag-<nome>`. La ricerca negli archivi richiede che il rag offra l'API di ricerca nei topic
+(`progettazione/rag_proposta_api.md`).
 
 ## Logo dell'installazione
 

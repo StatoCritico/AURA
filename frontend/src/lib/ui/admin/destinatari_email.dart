@@ -5,7 +5,8 @@ import '../comuni.dart';
 /// AURA – Amministrazione → Gruppi → «Destinatari delle e-mail» (20/12/2026): per ogni tipo di e-mail
 /// che AURA manda (common/destinatari_email.py; il primo è «Attivatori»: chi riceve l'avviso che un
 /// affidamento del modulo RUP è pronto) gli utenti che la ricevono. Senza nessuno scelto vale il gruppo
-/// di ripiego del tipo (per gli Attivatori il gruppo Amministrativi).
+/// di ripiego del tipo (per gli Attivatori il gruppo Amministrativi). Un tipo può limitare la scelta a un gruppo
+/// (`candidati` dell'API): gli Attivatori si scelgono solo fra gli Amministrativi.
 Future<void> apriDestinatariEmail(BuildContext context) => showDialog<void>(
       context: context,
       builder: (_) => const DestinatariEmailDialog(),
@@ -45,7 +46,12 @@ class _DestinatariEmailDialogState extends State<DestinatariEmailDialog> {
         _sigle = (risposta['sigle'] as Map? ?? const {}).cast<String, dynamic>();
         _utenti = [for (final u in utenti) if (u['attivo'] != false) u];
         for (final t in tipi) {
-          _scelti['${t['codice']}'] = {...(t['utenti'] as List).map((x) => '$x')};
+          // scelti di prima fuori dal gruppo del tipo (es. Attivatori non più Amministrativi): non si ripropongono
+          final ammessi = t['candidati'] is List ? {for (final c in t['candidati'] as List) '${c['id']}'} : null;
+          _scelti['${t['codice']}'] = {
+            for (final x in t['utenti'] as List)
+              if (ammessi == null || ammessi.contains('$x')) '$x',
+          };
         }
       });
     } catch (e) {
@@ -93,6 +99,12 @@ class _DestinatariEmailDialogState extends State<DestinatariEmailDialog> {
     }
   }
 
+  /// Gli utenti fra cui si scelgono i destinatari del tipo [t]: quelli del suo gruppo (`candidati`, per gli
+  /// Attivatori gli Amministrativi) o, se il tipo non limita la scelta, tutti gli utenti attivi.
+  List<Map<String, dynamic>> _sceglibili(Map<String, dynamic> t) => t['candidati'] is List
+      ? (t['candidati'] as List).cast<Map<String, dynamic>>()
+      : _utenti;
+
   @override
   Widget build(BuildContext context) {
     final tipi = _tipi;
@@ -115,11 +127,15 @@ class _DestinatariEmailDialogState extends State<DestinatariEmailDialog> {
                           (_scelti['${t['codice']}'] ?? const {}).isEmpty
                               ? 'Nessuno scelto: ricevono gli utenti del gruppo ${t['ripiego'] ?? '—'} '
                                   '(${(t['effettivi'] as List).length})'
-                              : 'Ricevono ${(_scelti['${t['codice']}'] ?? const {}).length} utenti scelti',
+                              : 'Ricevono ${(_scelti['${t['codice']}'] ?? const {}).length} utenti scelti'
+                                  '${t['solo_gruppo'] != null ? ' (solo del gruppo ${t['solo_gruppo']})' : ''}',
                           style: const TextStyle(fontStyle: FontStyle.italic),
                         ),
                       ),
-                      for (final u in _utenti)
+                      if (t['candidati'] is List && (t['candidati'] as List).isEmpty)
+                        Text('Nessun utente attivo nel gruppo ${t['solo_gruppo'] ?? ''}',
+                            style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                      for (final u in _sceglibili(t))
                         CheckboxListTile(
                           key: Key('destinatario-${t['codice']}-${u['id']}'),
                           dense: true,

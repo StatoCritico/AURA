@@ -21,8 +21,10 @@ specialistico (`cerca_fonti`, e `bandi_aperti` se la domanda parla di bandi), co
 Server MCP; se è disattivato o non risponde, dal recupero interno con un avviso (common/specialistica/
 sorgente.py). Budget, etichette e `fonti_usate` non cambiano.
 
-Punto di estensione: oggi il RAG esterno cerca solo nei documenti della sessione (common/rag.py non
-offre la ricerca nei topic della chiave); quando l'offrirà, `passaggi_rag_topic` la aggiungerà qui.
+RAG degli archivi (19/12/2026, progettazione/aura_rag_mcp.md): con `fonti.rag` ai documenti della
+sessione si aggiungono i passaggi degli archivi permanenti dell'ente, dai server MCP del RAG di Archivi →
+Server MCP (codice «rag» o «rag-…», common/rag_archivi/sorgente.py, `passaggi_rag_topic`). Stessa quota
+e stessa etichetta [R], prima i documenti della sessione; un RAG che non risponde dà un avviso.
 """
 
 from __future__ import annotations
@@ -37,6 +39,7 @@ from common.specialistica import recupero
 from common.specialistica import regioni as RG
 from common.specialistica import ricerca_web as W
 from common.specialistica import sorgente as S
+from common.rag_archivi import sorgente as RA
 
 log = logging.getLogger("common.specialistica")
 
@@ -170,10 +173,14 @@ def rag(c: Contesto, passaggi: list[dict], budget: int) -> int:
         parte = int(p.get("parent_index", 0)) + 1
         testo = _taglia(str(p.get("content") or ""), resto)
         nome = str(p.get("file_name") or "documento")
-        c.blocchi.append(_blocco(f"R{i}", f"{nome}, parte {parte} (RAG dell'ente)", testo))
+        if p.get("origine") == RA.ORIGINE:  # archivio permanente dell'ente (server MCP del RAG)
+            dove = f"archivio «{p['archivio']}» del RAG dell'ente" if p.get("archivio") else "archivio del RAG dell'ente"
+        else:
+            dove = "RAG dell'ente"
+        c.blocchi.append(_blocco(f"R{i}", f"{nome}, parte {parte} ({dove})", testo))
         usati += len(testo)
-        c.aggiungi_fonte({"tipo": "rag", "estremi": nome, "titolo": None, "riferimento": f"parte {parte}", "url": None,
-                          "ambito": None, "regione": None, "scadenza": None})  # fmt: skip
+        c.aggiungi_fonte({"tipo": "rag", "estremi": nome, "titolo": None, "riferimento": f"parte {parte}",
+                          "url": p.get("url"), "ambito": p.get("archivio"), "regione": None, "scadenza": None})  # fmt: skip
     return usati
 
 
@@ -236,10 +243,13 @@ async def costruisci(db, *, ente_id: str, argomento: str, domanda: str, fonti: F
     usati_rag = 0
     blocchi_rag: list[str] = []
     if fonti.rag:
-        # documenti dell'ente nella cartella NORMATIVA dell'argomento (cartella.py), dopo quelli della conversazione
+        # documenti dell'ente nella cartella NORMATIVA dell'argomento (cartella.py), dopo quelli della conversazione,
+        # poi gli archivi dell'ente dai server MCP del RAG (common/rag_archivi)
         passaggi_rag = list(passaggi_rag or []) + await passaggi_archivio(
             db, ente_id, argomento, domanda, quanti=getattr(settings, "specialistica_passaggi_archivio", 6),
             embedding=embedding)  # fmt: skip
+        passaggi_rag += await passaggi_rag_topic(db, ente_id=ente_id, domanda=domanda, settings=settings, utente=utente,
+                                                 avvisi=c.avvisi)  # fmt: skip
     if fonti.rag and passaggi_rag:
         tmp = Contesto(a, regione=c.regione, regione_nome=c.regione_nome)
         usati_rag = rag(tmp, passaggi_rag, q["rag"])
@@ -280,6 +290,12 @@ async def passaggi_archivio(db, ente_id: str, argomento: str, domanda: str, *, q
     return uscita
 
 
-async def passaggi_rag_topic(*_args, **_kwargs) -> list[dict]:
-    """Punto di estensione: ricerca nei topic del RAG esterno, quando common/rag.py la offrirà."""
-    return []
+async def passaggi_rag_topic(db, *, ente_id: str, domanda: str, settings, utente: str | None = None, http=None,
+                            avvisi: list[str] | None = None) -> list[dict]:  # fmt: skip
+    """Passaggi degli archivi dell'ente dai server MCP del RAG (forma dei passaggi della sessione, con
+    `origine` «archivio»); gli avvisi dei server che non rispondono vanno in `avvisi`."""
+    esito = await RA.cerca(db, ente_id=ente_id, domanda=domanda, quanti=getattr(settings, "rag_mcp_passaggi", 8),
+                           settings=settings, utente=utente, http=http or RA._HTTP)  # fmt: skip
+    if avvisi is not None:
+        avvisi += esito.avvisi
+    return [RA.forma_sessione(p) for p in esito.passaggi]

@@ -117,7 +117,7 @@ senza pubblicarle.
 ## 3. Immagini (rilascio di una versione)
 
 Lo script `deploy/immagini.sh` costruisce le immagini dei componenti (api, converter, worker,
-normattiva-sync, frontend e i facoltativi mcp-specialistica, visure-sister,
+normattiva-sync, frontend e i facoltativi mcp-specialistica, mcp-rag, visure-sister,
 mcp-normattiva-adellorto; `COMPONENTI="api worker"` per sceglierne alcuni) e le pubblica. **La destinazione dipende dal nome**: `REGISTRY` e
 `PREFISSO` lo compongono come `REGISTRY/PREFISSO` + componente + `:versione`.
 

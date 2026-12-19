@@ -567,6 +567,51 @@ class ProposteApi(_Base):
         self._invia(c, "post", "/cup", {"codice": "B12C26000000001"}, stato=201)
         self._invia(c, "post", "/cup", {"codice": "B12C26000000001"}, stato=409)
 
+    def _admin(self):
+        """Il client di «tecnico» nel gruppo ADMIN."""
+        async def admin():
+            from sqlalchemy import select
+            from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+
+            from common import gruppi as G
+            from common.models import User
+
+            motore = create_async_engine(self.url)
+            async with AsyncSession(motore) as db:
+                for u in (await db.scalars(select(User).where(User.username == "tecnico"))).all():
+                    G.assegna(u, (await G.assicura_gruppi(db, u.ente_id))["ADMIN"])
+                await db.commit()
+            await motore.dispose()
+
+        asyncio.run(admin())
+        return self._client()
+
+    def test_7_attivatori_solo_amministrativi(self):
+        """Gli Attivatori si scelgono solo fra gli Amministrativi (20/12/2026)."""
+        c = self._admin()
+        uid = {n: self._sql(f"SELECT id FROM users WHERE username = '{n}'")[0][0] for n in ("amm.due", "rup.uno")}
+        r = c.get("/api/v1/amministrazione/email-destinatari", base_url=ENTE)
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        att = next(t for t in r.get_json()["tipi"] if t["codice"] == "attivatori")
+        self.assertEqual({u["username"] for u in att["candidati"]}, {"amm.uno", "amm.due", "amm.senza"})
+        self.assertEqual(att["solo_gruppo"], "Amministrativi")
+        url = "/api/v1/amministrazione/email-destinatari/attivatori"
+        r = c.put(url, base_url=ENTE, json={"utenti": [uid["amm.due"], uid["rup.uno"]]})
+        self.assertEqual(r.status_code, 422)
+        self.assertIn("solo fra gli utenti attivi del gruppo Amministrativi", r.get_data(as_text=True))
+        r = c.put(url, base_url=ENTE, json={"utenti": [uid["amm.due"]]})
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        att = next(t for t in r.get_json()["tipi"] if t["codice"] == "attivatori")
+        self.assertEqual([e["email"] for e in att["effettivi"]], ["amm.due@esempio.it"])
+        # una scelta di prima fuori dal gruppo (es. utente spostato) non riceve: vale il ripiego (Amministrativi)
+        self._scrivi(f"UPDATE email_destinatari SET user_id = '{uid['rup.uno']}'")
+        att = next(t for t in c.get("/api/v1/amministrazione/email-destinatari", base_url=ENTE).get_json()["tipi"]
+                   if t["codice"] == "attivatori")  # fmt: skip
+        self.assertEqual({e["email"] for e in att["effettivi"]},
+                         {"amm.uno@esempio.it", "amm.due@esempio.it", "amm.senza@esempio.it"})  # fmt: skip
+        uno = self._sql("SELECT id FROM users WHERE username = 'amm.uno'")[0][0]
+        self.assertEqual(c.put(url, base_url=ENTE, json={"utenti": [uno]}).status_code, 200)  # come all'inizio
+
 
 class SigleAdmin(_Base):
     """La sigla la assegna l'amministratore (ruolo ADMIN), unica."""

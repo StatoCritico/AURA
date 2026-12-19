@@ -298,6 +298,36 @@ services:
     depends_on:
       mysql: { condition: service_healthy }
 
+  # Server MCP del RAG degli archivi (AURA, mcp-rag/; Archivi → Server MCP → «RAG degli archivi», codice rag):
+  # ponte tra il contratto MCP del RAG (common/rag_archivi) e il RAG dell'ente. Indirizzo e chiave del RAG:
+  # quelli di Amministrazione → Collegamento al RAG (per questo servono il database e CHIAVE_CIFRATURA, la
+  # stessa dell'API) oppure RAG_MCP_URL e RAG_MCP_CHIAVE_RAG. Nessuna porta sull'host (http://mcp-rag:8000/mcp).
+  #   docker compose --profile mcp build mcp-rag && docker compose --profile mcp up -d mcp-rag
+  mcp-rag:
+    container_name: aura-mcp-rag
+    build: { context: ., dockerfile: mcp-rag/Dockerfile }
+    profiles: [mcp]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # adattatore (francesco74 = github.com/francesco74/rag, memoria = prova); indirizzo e chiave del RAG
+      # (vuoti = Collegamento al RAG dell'ente); archivi ammessi (vuoto = tutti quelli della chiave)
+      RAG_MCP_ADATTATORE: ${RAG_MCP_ADATTATORE:-francesco74}
+      RAG_MCP_URL: ${RAG_MCP_URL:-}
+      RAG_MCP_CHIAVE_RAG: ${RAG_MCP_CHIAVE_RAG:-}
+      RAG_MCP_ARCHIVI: ${RAG_MCP_ARCHIVI:-}
+      RAG_MCP_ENTE: ${RAG_MCP_ENTE:-}
+      # chiave facoltativa d'accesso al server, da scrivere anche in Archivi → Server MCP
+      RAG_MCP_CHIAVE: ${RAG_MCP_CHIAVE:-}
+      RAG_MCP_INTESTAZIONE: ${RAG_MCP_INTESTAZIONE:-Authorization}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      mysql: { condition: service_healthy }
+
 volumes:
   visure-dati:  # file temporanei dei lavori del servizio visure (cancellati dopo la copia in VISURE)
   mysql:

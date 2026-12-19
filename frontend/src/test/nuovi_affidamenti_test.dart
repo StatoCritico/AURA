@@ -285,7 +285,7 @@ void main() {
     expect((corpi['PUT /api/v1/contratti/proposte/p1/amministrativo'] as Map)['cpv_secondari'], ['45332000-3']);
   });
 
-  testWidgets('Gruppi → Destinatari delle e-mail: Attivatori scelti fra gli utenti', (tester) async {
+  testWidgets('Gruppi → Destinatari delle e-mail: Attivatori scelti solo fra gli Amministrativi', (tester) async {
     tester.view.physicalSize = const Size(1600, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -296,12 +296,17 @@ void main() {
         '/api/v1/amministrazione/email-destinatari' || '/api/v1/amministrazione/email-destinatari/attivatori' => json({
           'tipi': [
             {'codice': 'attivatori', 'nome': 'Attivatori', 'descrizione': 'Ricevono l\'avviso', 'ripiego': 'AMMINISTRATIVI',
-                'utenti': <Object>[], 'effettivi': [{'id': 'u1'}]}, // fmt: skip
+                'utenti': ['u3'], 'effettivi': [{'id': 'u1'}], 'solo_gruppo': 'Amministrativi',
+                'candidati': [
+                  {'id': 'u1', 'nome_completo': 'Utente di prova', 'email': 'u1@esempio.it'},
+                  {'id': 'u2', 'nome_completo': 'Collega di prova', 'email': 'u2@esempio.it'},
+                ]}, // fmt: skip
           ],
         }),
         '/api/v1/amministrazione/utenti' => json([
           {'id': 'u1', 'nome_completo': 'Utente di prova', 'email': 'u1@esempio.it', 'attivo': true},
           {'id': 'u2', 'nome_completo': 'Collega di prova', 'email': 'u2@esempio.it', 'attivo': true},
+          {'id': 'u3', 'nome_completo': 'Tecnico non amministrativo', 'email': 'u3@esempio.it', 'attivo': true},
         ]),
         _ => json(<String, Object>{}),
       };
@@ -311,6 +316,9 @@ void main() {
       child: const MaterialApp(home: Scaffold(body: DestinatariEmailDialog())),
     ));
     await tester.pumpAndSettle();
+    // solo gli Amministrativi; la scelta di prima fuori dal gruppo (u3) non si ripropone
+    expect(find.byKey(const Key('destinatario-attivatori-u3')), findsNothing);
+    expect(find.text('Tecnico non amministrativo'), findsNothing);
     expect(find.textContaining('Nessuno scelto'), findsOneWidget);
     await tester.tap(find.byKey(const Key('destinatario-attivatori-u2')));
     await tester.pump();
