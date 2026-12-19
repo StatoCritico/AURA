@@ -1,0 +1,32 @@
+{
+  "titolo": "Norme e documenti",
+  "icona": "gavel",
+  "tipo": "vetrina",
+  "intro": "Per scrivere bene servono le norme vigenti e il confronto tra documenti.",
+  "diapositive": [
+    {
+      "img": "per/amm-libreria.webp",
+      "alt": "Libreria normativa: riferimenti usati negli atti",
+      "titolo": "Libreria normativa",
+      "testo": "I riferimenti usati negli atti, con le norme aggiornate ogni notte da Normattiva.",
+      "link": "@/guida/atti.html#libreria-riferimenti",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/amm-consulta.webp",
+      "alt": "Consulta articolo: testo vigente di un articolo",
+      "titolo": "Consulta articolo",
+      "testo": "Il testo vigente di un articolo, alla data che ti serve.",
+      "link": "@/guida/atti.html#libreria-consulta-articolo",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/amm-confronta.webp",
+      "alt": "Assistente con due documenti selezionati e le azioni Riassumi, Confronta, Estrai",
+      "titolo": "Confronta i documenti",
+      "testo": "Carica capitolato e offerta e premi «Confronta»: ogni differenza ha la sua citazione verificata.",
+      "link": "@/guida/atti.html#assistente-azioni",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

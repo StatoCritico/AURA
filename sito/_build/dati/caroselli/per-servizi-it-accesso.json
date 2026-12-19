@@ -1,0 +1,56 @@
+{
+  "titolo": "Accesso e identità",
+  "icona": "lock",
+  "tipo": "vetrina",
+  "intro": "AURA si collega all'identità dell'ente: Keycloak, Active Directory o utenti locali.",
+  "diapositive": [
+    {
+      "img": "per/it-login.webp",
+      "alt": "Pagina di accesso con Keycloak, account di dominio e utente dell'app",
+      "titolo": "La pagina di accesso",
+      "testo": "Accesso con Keycloak, con l'account di dominio (Active Directory) o con un utente dell'app.",
+      "link": "@/installazione.html#keycloak-active-directory",
+      "etichetta_link": "Nell'Installazione"
+    },
+    {
+      "img": "per/it-modi-accesso.webp",
+      "alt": "Amministrazione, Accesso: modi di accesso attivi",
+      "titolo": "Modi di accesso",
+      "testo": "In Amministrazione → Accesso si attivano utenti dell'app, Keycloak e Active Directory, anche insieme.",
+      "link": "@/guida/amministrazione.html#accesso",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/it-ad.webp",
+      "alt": "Sezione Active Directory: server LDAPS, dominio, base di ricerca, certificato della CA e prove",
+      "titolo": "Active Directory",
+      "testo": "Server LDAPS sulla porta 636, dominio, base di ricerca e certificato della CA interna. «Prova con un account» controlla tutto prima di salvare.",
+      "link": "@/guida/amministrazione.html#accesso-active-directory",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/it-keycloak.webp",
+      "alt": "Sezione Keycloak: issuer, client ID, client secret e prova del collegamento",
+      "titolo": "Keycloak",
+      "testo": "Issuer, client ID e client secret del client creato nel realm; «Prova il collegamento» mostra l'indirizzo di ritorno da registrare.",
+      "link": "@/guida/amministrazione.html#accesso-keycloak",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/it-utenti.webp",
+      "alt": "Amministrazione, Utenti: Visitatori, gruppi e utenti del gruppo",
+      "titolo": "Primo accesso",
+      "testo": "Chi entra la prima volta finisce nei Visitatori; l'amministratore lo assegna a un gruppo in Utenti.",
+      "link": "@/guida/amministrazione.html#utenti",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/it-secondo-fattore.webp",
+      "alt": "Attivazione del secondo fattore: codice QR, chiave e codice dell'app di autenticazione",
+      "titolo": "Secondo fattore",
+      "testo": "Obbligatorio per gli amministratori, con qualunque modo di accesso: codice QR, app di autenticazione e codici di recupero.",
+      "link": "@/installazione.html#primo-accesso",
+      "etichetta_link": "Nell'Installazione"
+    }
+  ]
+}

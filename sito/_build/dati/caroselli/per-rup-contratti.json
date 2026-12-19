@@ -1,0 +1,56 @@
+{
+  "titolo": "I tuoi contratti",
+  "icona": "handshake",
+  "tipo": "vetrina",
+  "intro": "Dalla scelta del contratto agli ordini di lavoro, tutto nella stessa scheda.",
+  "diapositive": [
+    {
+      "img": "per/rup-contratti-fase.webp",
+      "alt": "Elenco dei contratti con il menu del filtro Fase aperto",
+      "titolo": "Trova il contratto",
+      "testo": "Filtra per categoria, anno, fase o operatore. Un doppio clic apre la scheda del contratto.",
+      "link": "@/guida/contratti.html#contratti",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/rup-dati.webp",
+      "alt": "Scheda Dati del contratto 26L03 con il RUP e la fase",
+      "titolo": "Controlla i dati",
+      "testo": "Nella scheda Dati ci sono fase, RUP, CIG, CUP e il codice dei contratti pubblici del contratto. Codice, anno e categoria non cambiano più dopo la creazione.",
+      "link": "@/guida/contratti.html#contratti-scheda-contratto-dati",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/rup-ordini.webp",
+      "alt": "Ordini di lavoro del contratto applicativo con il pulsante Nuovo ordine di lavoro",
+      "titolo": "Emetti gli ordini di lavoro",
+      "testo": "«Nuovo ordine di lavoro» crea l'OdL con il suo nome (es. «AQ03CA04 OdL 02»). In alto vedi subito ordinato e residuo.",
+      "link": "@/guida/contratti.html#contratti-scheda-contratto-ordini-lavoro",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/rup-ruoli.webp",
+      "alt": "Ruoli del contratto: direttore dei lavori, coordinatore della sicurezza e altri incarichi",
+      "titolo": "Assegna i ruoli",
+      "testo": "Direttore dei lavori, coordinatore della sicurezza, collaudatore: i ruoli restano del contratto, anche quando ci sono più ordini di lavoro.",
+      "link": "@/guida/contratti.html#contratti-scheda-contratto-ruoli",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/rup-cronologia.webp",
+      "alt": "Cronologia del contratto con eventi per anno, filtri ed esportazione",
+      "titolo": "Ricostruisci la storia",
+      "testo": "La Cronologia legge dati e documenti delle cartelle di fase e segnala le lacune. Si esporta in CSV o DOCX.",
+      "link": "@/guida/contratti.html#contratti-scheda-contratto-cronologia",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/rup-documenti.webp",
+      "alt": "Ricerca nel testo dei documenti delle cartelle del contratto",
+      "titolo": "Cerca nei documenti",
+      "testo": "Una parola trova il punto esatto nei file delle cartelle del contratto, anche nelle scansioni.",
+      "link": "@/manuale/contratto.html",
+      "etichetta_link": "Flusso completo nel Manuale"
+    }
+  ]
+}

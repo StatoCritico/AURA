@@ -1,0 +1,44 @@
+<!--meta
+titolo: Manutenzione
+descrizione: Guida di Manutenzione: elenco degli edifici con ricerca e filtri, mappa 2D, 3D e Modello che vola sull'edificio scelto.
+lead: L'elenco degli edifici dell'ente e, a fianco, la mappa che porta sull'edificio scelto, in 2D, 3D o Modello.
+-->
+<h2 id="panoramica">A cosa serve</h2>
+<p class="chi">Chi la vede: il permesso è sulla voce intera (la voce non ha schede). <span class="perm usa">Usa</span> o <span class="perm mostra">Mostra</span> la fanno comparire, <span class="perm inattivo">Inattivo</span> la nasconde. Si assegna in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Gruppi</a>.</p>
+<p>Manutenzione serve a trovare in fretta un edificio e a vederlo sulla mappa: dove si trova, com'è fatto, che cosa c'è intorno. Per ora la voce contiene questo: l'elenco degli edifici con la mappa. Le funzioni di manutenzione vere e proprie (interventi, impianti, scadenze) arriveranno in seguito.</p>
+<p>Gli edifici sono le sedi del <a href="@/guida/patrimonio.html#sedi">Patrimonio</a>: se un edificio manca o ha l'indirizzo sbagliato, si corregge lì.</p>
+<!-- figura: guida-b/manutenzione.webp | Manutenzione: elenco degli edifici a sinistra e mappa dell'edificio scelto a destra | La pagina di Manutenzione: a sinistra l'elenco, a destra la mappa dell'edificio selezionato -->
+
+<h2 id="elenco-edifici">L'elenco degli edifici</h2>
+<p>A sinistra c'è l'elenco degli edifici con quattro colonne: <strong>Codice</strong>, <strong>Comune</strong>, <strong>Indirizzo</strong> e <strong>Denominazione</strong>. Un clic sull'intestazione di una colonna ordina l'elenco.</p>
+<!-- figura: guida-b/manutenzione-elenco.webp | Casella di ricerca degli edifici, filtro per ambito e chip «Anche dismessi» evidenziato | Ricerca, filtro per ambito e «Anche dismessi» -->
+<ul>
+<li><strong>Cerca per codice, comune, indirizzo o denominazione</strong>: scrivi una parte del testo; l'elenco si restringe mentre scrivi.</li>
+<li><strong>Ambito</strong>: mostra solo gli edifici di un ambito territoriale.</li>
+<li><span class="tasto">Anche dismessi</span>: aggiunge all'elenco gli edifici dismessi, che normalmente sono nascosti.</li>
+<li>Accanto ai filtri compare il numero di edifici mostrati.</li>
+</ul>
+<p>Gli edifici senza coordinate sono segnalati: non si possono mostrare sulla mappa finché non si indica la posizione (in <a href="@/guida/patrimonio.html#sedi">Patrimonio → Sedi</a> o con <a href="@/guida/archivi.html#popola-posizioni">Archivi → Popola da banche dati → Posizioni</a>).</p>
+
+<h2 id="mappa">La mappa</h2>
+<p>All'apertura la mappa è in vista <strong>3D</strong>. Un clic su un edificio dell'elenco fa «volare» la mappa sull'edificio. Funziona anche al contrario: un clic su un edificio della mappa lo seleziona nell'elenco.</p>
+<!-- figura: guida-b/manutenzione-comandi.webp | Comandi della mappa: viste 2D, 3D e Modello e pulsante «Torna all'edificio» | I comandi sopra la mappa -->
+<table class="tabella">
+<thead><tr><th>Comando</th><th>Che cosa fa</th></tr></thead>
+<tbody>
+<tr><td><span class="tasto">2D</span></td><td>Vista dall'alto sull'ortofoto, con i confini e i contorni degli edifici.</td></tr>
+<tr><td><span class="tasto">3D</span></td><td>Vista inclinata con i volumi degli edifici; si ruota trascinando.</td></tr>
+<tr><td><span class="tasto">Modello</span></td><td>Edifici disegnati con tetti e finestre, per riconoscere a colpo d'occhio corpi e piani.</td></tr>
+<tr><td><span class="tasto">Torna all'edificio</span></td><td>Dopo aver spostato o ruotato la mappa, la riporta sull'edificio selezionato.</td></tr>
+<tr><td>+ e −</td><td>Ingrandiscono e riducono la mappa.</td></tr>
+</tbody>
+</table>
+<p>Accanto ai comandi c'è il codice e il nome dell'edificio selezionato. Sotto la mappa sono citate le fonti delle immagini (ortofoto, cartografia catastale, OpenStreetMap).</p>
+<div class="nota"><p><strong>Nota.</strong> La mappa usa le immagini dell'ortofoto e della cartografia catastale: il browser deve poterle raggiungere, oppure le riceve tramite il server di AURA. Vedi <a href="@/per/servizi-it.html#rete-server-sito">AURA per i servizi IT</a>.</p></div>
+
+<h2 id="vedi-anche">Vedi anche</h2>
+<ul>
+<li><a href="@/guida/energia.html">Energia</a>: la stessa pagina per il lavoro sull'energia degli edifici.</li>
+<li><a href="@/guida/patrimonio.html#mappa">Patrimonio → Mappa</a>: la mappa di tutte le sedi, con particelle e fabbricati del catasto.</li>
+<li><a href="@/per/manutenzione-energia.html">AURA per manutenzione ed energia</a>.</li>
+</ul>

@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="it" data-radice="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installazione – AURA</title>
+<meta name="description" content="Come scaricare, installare e configurare AURA con Docker Compose: requisiti, file .env, primo accesso, Keycloak e Active Directory, rete, aggiornamenti e copie di sicurezza.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#35618E">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://aura.statocritico.it/installazione.html">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/Roboto-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="assets/style.css?v=20261219">
+<script src="assets/avvio.js?v=20261219"></script>
+<script src="assets/main.js?v=20261219" defer></script>
+</head>
+<body class="interna">
+<a class="salta" href="#contenuto">Vai al contenuto principale</a>
+<header class="barra-alta">
+<div class="barra-alta-riga">
+<button type="button" class="btn-icona apri-cassetto" id="apri-cassetto" aria-controls="cassetto" aria-expanded="false" aria-label="Apri il menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+<a class="marchio" href="index.html"><svg class="marchio-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#fff"/><path fill="#1F4E79" d="M10.2 4.5h3.6l5.4 15h-3.3l-1.1-3.3H9.2l-1.1 3.3H4.8zm-.1 9h3.8L12 7.8z"/></svg><span class="marchio-testi"><span class="marchio-nome">AURA</span><span class="marchio-esteso">Azienda USL Risorse e Automazione</span></span></a>
+<nav class="nav-alto" aria-label="Sezioni del sito"><ul>
+<li><a href="index.html"><span>Presentazione</span></a></li>
+<li><a href="avvio-rapido.html"><span>Avvio rapido</span></a></li>
+<li><a href="manuale/index.html"><span>Manuale</span></a></li>
+<li><a href="per/index.html"><span>AURA per…</span></a></li>
+<li><a href="guida/index.html"><span>Guida</span></a></li>
+<li><a href="assistente-ai.html"><span>Assistente AI</span></a></li>
+<li><a href="formazione.html"><span>Formazione</span></a></li>
+<li><a href="per-gli-llm.html"><span>Per gli LLM</span></a></li>
+<li><a href="installazione.html" aria-current="page"><span>Installazione</span></a></li>
+<li><a href="link.html"><span>Link</span></a></li>
+<li><a href="contatti.html"><span>Contatti</span></a></li>
+</ul></nav>
+<button type="button" class="btn-icona apri-cerca" id="apri-cerca" aria-controls="dlg-cerca" aria-label="Cerca nel sito"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+</div>
+</header>
+<div class="disp">
+<main id="contenuto" tabindex="-1" class="principale">
+<div class="barra-voce"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 9h-4V3H9v6H5l7 7 7-7zm-8 2V5h2v6h1.17L12 13.17 9.83 11H11zm-6 7h14v2H5z"/></svg><nav class="briciole" aria-label="Percorso"><ol><li><a href="index.html">Presentazione</a></li><li aria-current="page">Installazione</li></ol></nav></div>
+<article class="articolo">
+<h1><span class="h1-icona"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 9h-4V3H9v6H5l7 7 7-7zm-8 2V5h2v6h1.17L12 13.17 9.83 11H11zm-6 7h14v2H5z"/></svg></span><span>Installazione</span></h1>
+<p class="lead">Dal download al primo accesso, con i comandi da copiare. Per un primo sguardo c'è l'<a href="avvio-rapido.html">Avvio rapido</a>.</p>
+<nav class="barra-schede" aria-label="In questa pagina"><ul><li><a href="#scaricare">Scaricare AURA</a></li><li><a href="#requisiti">Requisiti</a></li><li><a href="#rete">Rete, porte e domini</a></li><li><a href="#prova-locale">Prova su un PC</a></li><li><a href="#docker-compose">Installazione con Docker Compose</a></li><li><a href="#configurazione">Configurazione</a></li><li><a href="#profili">Profili opzionali</a></li><li><a href="#primo-accesso">Primo accesso e secondo fattore</a></li><li><a href="#keycloak-active-directory">Keycloak e Active Directory</a></li><li><a href="#verifica">Verifica</a></li><li><a href="#aggiornamenti">Aggiornamenti</a></li><li><a href="#copie-di-sicurezza">Copie di sicurezza</a></li></ul></nav>
+<!--inizio-contenuto-->
+<div class="attenzione">
+<p><strong>Lavori in corso.</strong> AURA è in sviluppo attivo. Prima di installarla in produzione leggi le <a href="novita.html">Novità</a> e il <code>CHANGELOG.md</code> del repository. Per provarla, parti da un server di prova.</p>
+</div>
+
+<h2 id="scaricare">Scaricare AURA</h2>
+<p>AURA è software libero (licenza AGPL-3.0). Il codice è su GitHub, nel repository <a rel="noopener" href="https://github.com/StatoCritico/AURA">StatoCritico/AURA</a>; il ramo principale è <code>v1</code>.</p>
+<ul>
+<li><strong>Con git</strong> (consigliato: gli aggiornamenti diventano un <code>git pull</code>):</li>
+</ul>
+<pre class="cmd"><code>sudo mkdir -p /opt/aura &amp;&amp; sudo chown "$USER" /opt/aura
+git clone https://github.com/StatoCritico/AURA.git /opt/aura
+cd /opt/aura &amp;&amp; git checkout v1</code></pre>
+<ul>
+<li><strong>Come archivio</strong>: dalla pagina del repository, <span class="tasto">Code</span> → <span class="tasto">Download ZIP</span>, oppure dalla pagina <em>Releases</em> quando sono pubblicate. Scompatta l'archivio in <code>/opt/aura</code>.</li>
+</ul>
+<p>Nel repository trovi tutto: il codice dei servizi, i file di Docker Compose, lo schema del database (<code>deploy/k8s/sql/</code>), i manifest per Kubernetes (<code>deploy/k8s/</code>) e i manuali (<code>manuale/</code>).</p>
+
+<h2 id="requisiti">Requisiti</h2>
+<p>I valori sono indicativi: dipendono dal numero di utenti, dai documenti caricati e dalle funzioni che usi. Sono ricavati dai limiti di memoria dei servizi nel file di Docker Compose.</p>
+<figure class="shot"><a class="zoom " href="assets/img/avvio-rapido/requisiti.svg" aria-label="Ingrandisci l'immagine: Tabella dei requisiti: prova su un PC, server dell&#x27;ente e IA interna facoltativa"><img src="assets/img/avvio-rapido/requisiti.svg" alt="Tabella dei requisiti: prova su un PC, server dell&#x27;ente e IA interna facoltativa" width="1280" height="620" loading="lazy" decoding="async"></a><figcaption>Requisiti indicativi</figcaption></figure>
+
+<h3 id="requisiti-hardware">Hardware</h3>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Uso</th><th>CPU</th><th>Memoria</th><th>Disco</th></tr></thead>
+<tbody>
+<tr><td>Prova su un PC (dati finti)</td><td>4 core</td><td>8 GB</td><td>40 GB</td></tr>
+<tr><td>Server dell'ente</td><td>4-8 vCPU</td><td>16 GB (minimo 8)</td><td>100 GB SSD, più lo spazio dei file</td></tr>
+<tr><td>Con visure e server MCP</td><td>+2 vCPU</td><td>+3 GB</td><td>—</td></tr>
+<tr><td>IA interna (server a parte)</td><td>8+ core</td><td>32-64 GB</td><td>100+ GB per i modelli</td></tr>
+</tbody>
+</table></div>
+<p>Da dove vengono i numeri: i servizi principali hanno limiti di memoria di circa 0,75 GB (API), 1,5 GB (worker, che usa un browser per le pagine della trasparenza) e 1,5 GB per ciascuno dei due processi di conversione dei documenti (LibreOffice); a questi si aggiungono MySQL, RabbitMQ, l'app web e Caddy. In tutto circa 7-8 GB nei momenti di carico: 16 GB lasciano margine al sistema e alla cache del disco. Il servizio delle visure apre un browser per ogni sessione (fino a 4).</p>
+<p>Il disco contiene le immagini dei contenitori (più grandi se le costruisci sul server), il database con i testi delle norme scaricati da Normattiva, l'archivio dei file caricati e le copie di sicurezza. La cartella dei contratti (CONTRATTI) di solito sta su un server di file dell'ente ed è montata sul server di AURA.</p>
+<div class="nota">
+<p><strong>IA interna e GPU.</strong> AURA non contiene un modello linguistico: lo raggiunge via rete. Per tenere tutti i testi dentro l'ente serve un server con GPU che esegua il modello (per esempio con Ollama o vLLM). Un modello di medie dimensioni (20-30 miliardi di parametri, quantizzato) chiede indicativamente una GPU con 24-48 GB di memoria; il modello per la ricerca per significato (embedding, per esempio BAAI/bge-m3) è molto più leggero. Senza GPU puoi usare un fornitore esterno: vedi <a href="assistente-ai.html#ia-interna-esterna">IA interna ed esterna</a>.</p>
+</div>
+
+<h3 id="requisiti-software">Software</h3>
+<ul>
+<li><strong>Sistema operativo</strong>: Linux a 64 bit (x86-64) per il server; per una prova va bene anche un PC con Docker Desktop.</li>
+<li><strong>Docker Engine</strong> recente con il plugin <strong>Docker Compose</strong> 2.24 o successivo (comando <code>docker compose</code>).</li>
+<li><strong>git</strong> e <strong>openssl</strong> (per scaricare il codice e generare le chiavi).</li>
+<li><strong>DNS</strong>: un nome per AURA (per esempio <code>aura.ente.example</code>) che punta al server.</li>
+<li><strong>Browser</strong> degli utenti: una versione recente di Chrome, Edge, Firefox o Safari. AURA è un'app web: sui PC non si installa niente.</li>
+<li><strong>Facoltativi</strong>: Keycloak o Active Directory per l'accesso unico, un server di posta (SMTP), il RAG dell'ente per i documenti, un modello linguistico interno.</li>
+</ul>
+
+<h3 id="architettura">Come è fatta</h3>
+<figure class="shot"><a class="zoom " href="assets/img/installazione/architettura.svg" aria-label="Ingrandisci l'immagine: Schema: utenti, Caddy, app web, API, worker, conversione dei documenti, MySQL, RabbitMQ, archivio, servizi facoltativi e collegamenti con la rete dell&#x27;ente e internet"><img src="assets/img/installazione/architettura.svg" alt="Schema: utenti, Caddy, app web, API, worker, conversione dei documenti, MySQL, RabbitMQ, archivio, servizi facoltativi e collegamenti con la rete dell&#x27;ente e internet" width="1280" height="760" loading="lazy" decoding="async"></a><figcaption>I servizi di AURA e i loro collegamenti</figcaption></figure>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Servizio</th><th>A cosa serve</th></tr></thead>
+<tbody>
+<tr><td><code>caddy</code></td><td>Unico servizio esposto (porte 80 e 443): HTTPS con certificati Let's Encrypt, <code>/api</code> all'API, il resto all'app web.</td></tr>
+<tr><td><code>frontend</code></td><td>L'app web (Flutter, servita da nginx).</td></tr>
+<tr><td><code>api</code></td><td>API di tutte le funzioni, comprese le pagine pubbliche e AURA come server MCP.</td></tr>
+<tr><td><code>worker</code></td><td>Lavori in coda e notturni: verifiche degli atti, trasparenza, assistente, assistente specialistico, indicizzazione dei documenti.</td></tr>
+<tr><td><code>converter</code>, <code>converter-consumatore</code></td><td>Conversione dei documenti con LibreOffice (PDF, PDF/A, DOCX, testo).</td></tr>
+<tr><td><code>mysql</code>, <code>rabbitmq</code></td><td>Database e code dei lavori, raggiungibili solo dall'interno.</td></tr>
+<tr><td><code>normattiva-sync</code></td><td>Aggiornamento dei testi delle norme ogni notte alle 03:30.</td></tr>
+<tr><td><code>visure</code>, <code>mcp-normattiva-adellorto</code>, <code>mcp-specialistica</code></td><td>Facoltativi, con i <a href="#profili">profili</a>: visure catastali, server MCP di Normattiva e dell'assistente specialistico.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="rete">Rete, porte e domini</h2>
+<h3 id="rete-ingresso">In ingresso</h3>
+<ul>
+<li><strong>443</strong> (HTTPS) dagli utenti verso il server di AURA. Se il server è raggiungibile solo dalla rete interna, va bene così.</li>
+<li><strong>80</strong> serve a Let's Encrypt per verificare il dominio e a reindirizzare su HTTPS. Se usi un certificato dell'ente al posto di Let's Encrypt, adatta il file <code>deploy/docker/Caddyfile</code>.</li>
+<li>Nessun'altra porta: database, code e servizi interni non sono esposti. phpMyAdmin si avvia solo quando serve (porta 8081) e va fermato subito dopo.</li>
+</ul>
+<h3 id="rete-uscita">In uscita</h3>
+<p>Il server di AURA deve raggiungere, secondo le funzioni che usi:</p>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Destinazione</th><th>Per</th></tr></thead>
+<tbody>
+<tr><td><code>api.normattiva.it</code>, <code>www.normattiva.it</code></td><td>Libreria normativa, aggiornamento notturno, assistente specialistico</td></tr>
+<tr><td><code>eur-lex.europa.eu</code>, <code>publications.europa.eu</code>, <code>openga.giustizia-amministrativa.it</code></td><td>Norme europee e sentenze amministrative (strumenti MCP)</td></tr>
+<tr><td>Portali delle fonti (Gazzetta Ufficiale, Vigili del fuoco, ministeri, Corte dei conti, GSE, portali regionali…)</td><td>Raccolta notturna dell'assistente specialistico</td></tr>
+<tr><td><code>dati.anticorruzione.it</code>, <code>www.istat.it</code>, <code>www.de.mef.gov.it</code>, ANNCSU</td><td>Archivi → Popola da banche dati, Censimento MEF</td></tr>
+<tr><td><code>wms.cartografia.agenziaentrate.gov.it</code>, <code>wfs.cartografia.agenziaentrate.gov.it</code></td><td>Cartografia catastale e contorni delle sedi</td></tr>
+<tr><td><code>*.agenziaentrate.gov.it</code> e i siti dei gestori SPID e della CIE</td><td>Servizio delle visure (profilo <code>visure</code>)</td></tr>
+<tr><td>Fornitore del modello esterno e del motore di ricerca web</td><td>Solo se li configuri (per esempio <code>api.openai.com</code>, <code>generativelanguage.googleapis.com</code>, <code>api.anthropic.com</code>, <code>api.search.brave.com</code>, <code>api.tavily.com</code>)</td></tr>
+<tr><td>Registri di immagini e pacchetti (Docker Hub, <code>ghcr.io</code>, PyPI, pub.dev, npm)</td><td>Solo quando costruisci o aggiorni le immagini</td></tr>
+</tbody>
+</table></div>
+<p>Il <strong>browser</strong> degli utenti chiede direttamente le tessere della mappa (ortofoto di AGEA e OpenStreetMap) e gli edifici 3D (<code>eugenio.statocritico.it</code>); se non le riceve, le tessere passano dal server di AURA. Verso la rete dell'ente servono invece: il domain controller in LDAPS (porta <strong>636</strong>), Keycloak in HTTPS, il server di posta, la cartella CONTRATTI, il modello interno e il RAG.</p>
+<div class="nota">
+<p><strong>Proxy in uscita.</strong> Oggi AURA non ha un supporto dedicato per un proxy HTTP in uscita: la protezione contro gli indirizzi interni rifiuterebbe le richieste che passano dal proxy. Consenti le uscite dal firewall. Dettagli per i sistemisti in <a href="per/servizi-it.html">AURA per i servizi IT</a>.</p>
+</div>
+
+<h2 id="prova-locale">Prova su un PC</h2>
+<p>Per vedere AURA in pochi minuti, con le chiavi di sviluppo e senza HTTPS: usa il <code>docker-compose.yml</code> nella radice del repository, che costruisce le immagini dal codice. <strong>Non usarlo in produzione.</strong></p>
+<pre class="cmd"><code>cd /opt/aura
+cp .env.example .env
+docker compose up --build</code></pre>
+<p>L'app è su <code>http://localhost:8080</code>, l'API su <code>http://localhost:8000/api/v1/health</code>. Il modello linguistico non è incluso: con Ollama sullo stesso PC scrivi nel <code>.env</code>:</p>
+<pre class="cmd"><code>LLM_PROVIDER=ollama
+LLM_BASE_URL=http://host.docker.internal:11434/v1</code></pre>
+<p>Poi crea un ente di prova:</p>
+<pre class="cmd"><code>docker compose exec api python enti.py crea prova "Ente di prova" prova.localhost</code></pre>
+<p>e apri <code>http://prova.localhost:8080</code> (il browser risolve da solo i nomi <code>.localhost</code>).</p>
+
+<h2 id="docker-compose">Installazione con Docker Compose</h2>
+<p>L'installazione di produzione usa i file di <code>deploy/docker/</code>: Caddy davanti a tutto, password e chiavi solo nel file <code>.env</code>, contenitori con utente non privilegiato e file system in sola lettura, servizi facoltativi a <a href="#profili">profili</a>. Il file di Compose è pronto così com'è: non serve scriverne un altro. Serve Docker Compose 2.24 o successivo; il progetto Docker si chiama <code>aura</code> (prefisso di contenitori e volumi).</p>
+
+<h3 id="immagini">Le immagini</h3>
+<p>Il file di Compose usa le immagini di AURA <code>ghcr.io/statocritico/aura-&lt;componente&gt;</code> (<code>aura-api</code>, <code>aura-worker</code>, <code>aura-converter</code>, <code>aura-frontend</code>, <code>aura-normattiva-sync</code> e, per i servizi facoltativi, <code>aura-visure-sister</code>, <code>aura-mcp-specialistica</code>, <code>aura-mcp-normattiva-adellorto</code>). Registro e versione si scelgono nel <code>.env</code> con <code>AURA_REGISTRY</code> e <code>AURA_VERSIONE</code>. Ogni servizio ha anche le istruzioni per costruire la sua immagine dal codice, quindi hai due strade:</p>
+<ul>
+<li><strong>Immagini pubblicate</strong>: a ogni versione rilasciata (tag <code>v*</code> del repository, per esempio <code>v1.0.0</code>) le immagini vengono pubblicate su GitHub Container Registry con le etichette <code>1.0.0</code>, <code>1.0</code> e <code>latest</code>. Scrivi la versione in <code>AURA_VERSIONE</code> e scaricale con <code>docker compose pull</code>.</li>
+<li><strong>Immagini costruite dal clone</strong>: finché non c'è una release, o per installare il codice del tuo clone, scrivi <code>AURA_VERSIONE=locale</code> (un'etichetta mai pubblicata: <code>docker compose pull</code> non le sostituisce) e costruiscile sul server con <code>docker compose build</code>.</li>
+</ul>
+<p>Con un registro interno dell'ente: <code>AURA_REGISTRY=registro.interno/progetto</code> e le immagini pubblicate lì con <code>REGISTRY=registro.interno/progetto PREFISSO=aura- deploy/immagini.sh VERSIONE</code>.</p>
+<div class="nota">
+<p><strong>Oggi.</strong> Finché nel repository non c'è una release, le immagini si costruiscono dal clone: <code>AURA_VERSIONE=locale</code> e <code>docker compose build</code>, come nei passi qui sotto.</p>
+</div>
+
+<h3 id="passi-installazione">I passi</h3>
+<ol class="passi">
+<li><strong>DNS e rete.</strong> Crea un record per il nome di AURA verso l'indirizzo del server, per esempio <code>aura.ente.example A 192.0.2.10</code>. Se il server ospiterà più enti, aggiungi anche un record jolly <code>*.aura.ente.example</code>: ogni ente si raggiunge dal proprio sottodominio. Apri le porte 80 e 443 (vedi <a href="#rete">Rete</a>).</li>
+<li><strong>Codice sul server.</strong> <a href="#scaricare">Scarica AURA</a> in <code>/opt/aura</code>: il clone serve per costruire le immagini. Con le immagini pubblicate bastano le cartelle <code>deploy/docker/</code> e <code>deploy/k8s/sql/</code> (lo schema del database), nella stessa disposizione.</li>
+<li><strong>Configurazione.</strong> Copia il modello e genera una chiave casuale per ogni password e segreto (solo lettere e cifre: finiscono negli indirizzi di connessione):
+<pre class="cmd"><code>cd /opt/aura/deploy/docker
+cp .env.example .env &amp;&amp; chmod 600 .env
+openssl rand -hex 32</code></pre>
+Compila il <code>.env</code> come descritto in <a href="#configurazione">Configurazione</a>: almeno <code>AURA_VERSIONE</code> (<code>locale</code> finché non c'è una release), <code>DOMINIO</code>, <code>ACME_EMAIL</code>, le password, <code>JWT_SECRET</code>, <code>CHIAVE_CIFRATURA</code>, <code>PASSWORD_INIZIALE</code> e il modello linguistico.</li>
+<li id="cartelle"><strong>Cartelle dei file.</strong> AURA usa due cartelle (vedi <a href="#env-cartelle">Cartelle dei file</a>). La cartella <strong>CONTRATTI</strong> va creata prima dell'avvio e resa scrivibile dall'utente dei contenitori (uid e gid 10001):
+<pre class="cmd"><code>mkdir -p archivio/CONTRATTI &amp;&amp; sudo chown -R 10001:10001 archivio</code></pre>
+Di solito la cartella CONTRATTI è una condivisione di rete (CIFS/SMB) già montata sul server, per esempio in <code>/mnt/contratti</code> con <code>uid=10001,gid=10001</code> nelle opzioni di mount: in quel caso scrivi <code>AURA_CONTRATTI_HOST=/mnt/contratti</code> nel <code>.env</code>. Se Docker crea la cartella da sé, appartiene a root e AURA non può scriverci (Stato dei servizi lo segnala).</li>
+<li><strong>Immagini e avvio.</strong>
+<pre class="cmd"><code>docker compose build     # con AURA_VERSIONE=locale; con le immagini pubblicate: docker compose pull
+docker compose up -d
+docker compose ps</code></pre>
+Dopo circa un minuto tutti i servizi sono «healthy» o «Up». Al primo avvio MySQL crea lo schema dai file di <code>deploy/k8s/sql/</code>, comprese le tabelle di Patrimonio e Contratti (sedi, comuni, contratti, operatori, RUP…) con i vocabolari di base: tipi di contratto, codici degli appalti, classificazioni e tipi di ruolo. Serve MySQL 8.0.29 o successivo (l'immagine <code>mysql:8.0</code> va bene).</li>
+<li id="ente"><strong>Ente.</strong> AURA può servire più enti, ciascuno con il proprio dominio, i propri utenti e i propri dati. Crea il tuo:
+<pre class="cmd"><code>docker compose exec api python enti.py crea esempio "Azienda USL di Esempio" aura.ente.example
+docker compose exec api python enti.py elenco</code></pre>
+Gli altri comandi (<code>mostra</code>, <code>domini</code>, <code>disattiva</code>, <code>reimposta</code>, <code>azzera-secondo-fattore</code>…) sono descritti in testa al file <code>deploy/enti.py</code>.</li>
+<li><strong>Verifica e primo accesso.</strong> Controlla che l'API risponda (<a href="#verifica">Verifica</a>), poi apri <code>https://aura.ente.example</code> ed entra come <code>admin</code> (<a href="#primo-accesso">Primo accesso</a>). La prima apertura impiega qualche secondo: Caddy ottiene il certificato.</li>
+<li><strong>Servizi facoltativi.</strong> Visure catastali e server MCP partono con i loro <a href="#profili">profili</a>.</li>
+<li><strong>Copie di sicurezza.</strong> Pianifica il salvataggio notturno: vedi <a href="#copie-di-sicurezza">Copie di sicurezza</a>.</li>
+</ol>
+<div class="consiglio">
+<p><strong>Kubernetes.</strong> Per un cluster ci sono i manifest in <code>deploy/k8s/</code> (kustomize), con gli stessi nomi di variabili in ConfigMap e Secret. Le istruzioni sono nel <code>README.md</code> del repository.</p>
+</div>
+<div class="nota">
+<p><strong>Installazioni fatte con il file di Compose precedente</strong> (immagini del progetto originale atti-pa, progetto Docker <code>atti-pa</code>). Per ritrovare database, archivio e certificati scrivi <code>COMPOSE_PROJECT_NAME=atti-pa</code> nel <code>.env</code> (i volumi si chiamano <code>atti-pa_mysql</code>, <code>atti-pa_archivio</code>…), sostituisci <code>VERSIONE</code> con <code>AURA_VERSIONE</code>, aggiungi la cartella CONTRATTI e togli l'eventuale <code>docker-compose.override.yml</code> scritto a mano per le immagini di AURA.</p>
+</div>
+
+<h2 id="configurazione">Configurazione</h2>
+<p>Tutta la configurazione dell'installazione sta nel file <code>.env</code> accanto al file di Compose. Il file resta solo sul server (permessi 600) e non va mai nel repository. Il modello commentato è <code>deploy/docker/.env.example</code>; l'elenco completo delle impostazioni, con i valori predefiniti, è nel <code>.env.example</code> della radice. Molte impostazioni dell'ente si fanno invece dall'app, in <a href="guida/amministrazione.html">Amministrazione</a> e in <a href="guida/archivi.html">Archivi</a>.</p>
+
+<h3 id="env-installazione">Installazione e rete</h3>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Variabile</th><th>A cosa serve</th></tr></thead>
+<tbody>
+<tr><td><code>AURA_REGISTRY</code></td><td>Registro delle immagini di AURA (predefinito <code>ghcr.io/statocritico</code>; un registro interno dell'ente, se le pubblichi lì). Vedi <a href="#immagini">Le immagini</a>.</td></tr>
+<tr><td><code>AURA_VERSIONE</code></td><td>Versione delle immagini: un numero di release (es. <code>1.0.0</code>) o <code>latest</code> per quelle pubblicate; <code>locale</code> per quelle costruite dal clone con <code>docker compose build</code>.</td></tr>
+<tr><td><code>COMPOSE_PROJECT_NAME</code></td><td>Nome del progetto Docker, predefinito <code>aura</code>. Solo chi aveva installato con il file di Compose precedente scrive <code>atti-pa</code>, per ritrovare i volumi.</td></tr>
+<tr><td><code>COMPOSE_PROFILES</code></td><td>Servizi facoltativi sempre attivi, per esempio <code>visure,mcp</code> (vedi <a href="#profili">Profili</a>).</td></tr>
+<tr><td><code>DOMINIO</code></td><td>Nome principale di AURA; Caddy ne ottiene il certificato all'avvio.</td></tr>
+<tr><td><code>ACME_EMAIL</code></td><td>Indirizzo per gli avvisi di Let's Encrypt sui certificati.</td></tr>
+<tr><td><code>COMPOSE_FILE</code></td><td>File di Compose da combinare (per esempio con il RAG sullo stesso server).</td></tr>
+<tr><td><code>LOG_LEVEL</code></td><td>Dettaglio dei log: <code>DEBUG</code>, <code>INFO</code>, <code>WARNING</code>, <code>ERROR</code>.</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="env-database">Database e code</h3>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Variabile</th><th>A cosa serve</th></tr></thead>
+<tbody>
+<tr><td><code>MYSQL_ROOT_PASSWORD</code>, <code>MYSQL_PASSWORD</code></td><td>Password dell'amministratore del database e dell'utente di AURA.</td></tr>
+<tr><td><code>RABBITMQ_PASSWORD</code>, <code>RABBITMQ_COOKIE</code></td><td>Password e cookie delle code dei lavori.</td></tr>
+<tr><td><code>DATABASE_URL</code></td><td>Solo per usare un MySQL già presente al posto del contenitore.</td></tr>
+<tr><td><code>NOCOBASE_DATABASE_URL</code>, <code>NOCOBASE_ENTE</code></td><td>Facoltative: dati di Patrimonio e Contratti in un database separato già esistente; vuote, stanno nel database di AURA.</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="env-cartelle">Cartelle dei file</h3>
+<p>I percorsi relativi si intendono dalla cartella <code>deploy/docker</code>.</p>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Variabile</th><th>A cosa serve</th></tr></thead>
+<tbody>
+<tr><td><code>AURA_CONTRATTI_HOST</code></td><td>La cartella CONTRATTI sul server (condivisione di rete montata o cartella locale), predefinita <code>./archivio/CONTRATTI</code>. È montata in API e worker ed è la radice di <a href="guida/amministrazione.html#percorsi">Amministrazione → Percorsi</a>: i contratti e le sottocartelle per catasto, energia, normativa e visure. Deve essere scrivibile da uid e gid 10001.</td></tr>
+<tr><td><code>AURA_ARCHIVIO_CONTRATTI</code></td><td>Percorso della stessa cartella dentro i contenitori (predefinito <code>/mnt/CONTRATTI</code>, di norma da non cambiare).</td></tr>
+<tr><td><code>AURA_ARCHIVIO_APP</code></td><td>Archivio interno dell'app: originali degli atti, file della trasparenza, versioni, contorni della mappa, codici ISTAT. Predefinito il volume Docker <code>archivio</code>; un percorso (es. <code>./archivio/app</code>) lo mette in una cartella del server (stesso <code>chown</code> 10001; il contenuto del volume va copiato a mano).</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="env-accesso">Accesso e sicurezza</h3>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Variabile</th><th>A cosa serve</th></tr></thead>
+<tbody>
+<tr><td><code>JWT_SECRET</code></td><td>Firma delle sessioni (almeno 32 caratteri).</td></tr>
+<tr><td><code>CHIAVE_CIFRATURA</code></td><td>Cifra nel database le chiavi dei servizi collegati (RAG, server MCP, posta, ricerca web). Se cambia, le chiavi salvate vanno reinserite.</td></tr>
+<tr><td><code>PASSWORD_INIZIALE</code></td><td>Password dell'utente <code>admin</code> di ogni nuovo ente, da cambiare al primo accesso (almeno 16 caratteri, con lettere e numeri o simboli).</td></tr>
+<tr><td><code>SECONDO_FATTORE_AMMINISTRATORI</code></td><td>Secondo fattore obbligatorio per gli amministratori (predefinito <code>true</code>; <code>false</code> solo in emergenza).</td></tr>
+<tr><td><code>KEYCLOAK_ISSUER</code>, <code>KEYCLOAK_CLIENT_ID</code>, <code>KEYCLOAK_CLIENT_SECRET</code>, <code>KEYCLOAK_SCOPE</code>, <code>KEYCLOAK_CA_FILE</code></td><td>Keycloak dell'installazione, per gli enti che non lo configurano dall'app.</td></tr>
+<tr><td><code>JWT_SCADENZA_MINUTI</code>, <code>LOGIN_TENTATIVI</code>, <code>LOGIN_FINESTRA_MINUTI</code></td><td>Durata della sessione (480 minuti) e tentativi di accesso ammessi (5 in 15 minuti).</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="env-ia">Modelli di intelligenza artificiale</h3>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Variabile</th><th>A cosa serve</th></tr></thead>
+<tbody>
+<tr><td><code>LLM_PROVIDER</code></td><td>Il modello principale: <code>ollama</code> o <code>openai_compatibile</code> (interni: vLLM, llama.cpp, un gateway dell'ente), oppure <code>openai</code>, <code>gemini</code>, <code>anthropic</code> (esterni).</td></tr>
+<tr><td><code>LLM_BASE_URL</code>, <code>LLM_MODEL</code>, <code>LLM_API_KEY</code></td><td>Indirizzo, nome del modello e chiave (vuoti = valori predefiniti del fornitore).</td></tr>
+<tr><td><code>LLM_ESTERNO_PROVIDER</code>, <code>LLM_ESTERNO_MODEL</code>, <code>LLM_ESTERNO_BASE_URL</code>, <code>LLM_ESTERNO_API_KEY</code></td><td>Modello esterno facoltativo accanto a quello interno: riceve solo i testi che il controllo delle uscite consente.</td></tr>
+<tr><td><code>EMBEDDING_BASE_URL</code>, <code>EMBEDDING_MODEL</code>, <code>EMBEDDING_API_KEY</code></td><td>Modello per la ricerca per significato; vuoti = ricerca solo per parole.</td></tr>
+<tr><td><code>ASSISTENTE_MAX_CARATTERI</code>, <code>TRASPARENZA_MAX_CARATTERI</code></td><td>Testo massimo di una conversazione e di un'analisi, da adattare al contesto del modello.</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="env-riservatezza">Riservatezza</h3>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Variabile</th><th>A cosa serve</th></tr></thead>
+<tbody>
+<tr><td><code>RISERVATEZZA_MODALITA</code></td><td>Modalità predefinita del controllo delle uscite: <code>rigida</code>, <code>bilanciata</code> (predefinita) o <code>aperta</code>. Ogni ente la sceglie anche in Amministrazione → Riservatezza.</td></tr>
+<tr><td><code>RISERVATEZZA_HOST_INTERNI</code></td><td>Altri nomi di server da considerare interni, oltre agli indirizzi privati e ai servizi di Docker.</td></tr>
+<tr><td><code>RISERVATEZZA_PSEUDONIMI</code>, <code>RISERVATEZZA_PSEUDONIMI_MODELLO</code></td><td>Pseudonimizzazione dei testi verso il modello esterno, anche con l'aiuto del modello interno.</td></tr>
+<tr><td><code>RISERVATEZZA_CONSERVAZIONE_MESI</code></td><td>Mesi di conservazione del registro delle uscite (12).</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="env-servizi">Servizi facoltativi</h3>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Variabile</th><th>A cosa serve</th></tr></thead>
+<tbody>
+<tr><td><code>VISURA_API_KEY</code></td><td>Chiave condivisa tra AURA e il servizio delle visure; vuota = servizio spento.</td></tr>
+<tr><td><code>VISURE_SESSIONI_MASSIME</code>, <code>VISURE_INATTIVITA_MINUTI</code>, <code>VISURE_CONSERVA_ORE</code></td><td>Sessioni contemporanee, chiusura per inattività, conservazione dei file temporanei delle visure.</td></tr>
+<tr><td><code>SPECIALISTICA_MCP_ENTE</code>, <code>SPECIALISTICA_MCP_CHIAVE</code></td><td>Ente servito e chiave facoltativa del server MCP dell'assistente specialistico.</td></tr>
+<tr><td><code>SPECIALISTICA_ORA_NOTTURNA</code>, <code>SPECIALISTICA_RACCOGLITORI</code></td><td>Ora del giro notturno delle fonti e raccoglitori attivi.</td></tr>
+<tr><td><code>MCP_SERVER_ATTIVO</code>, <code>MCP_LIMITE_CHIAMATE</code>, <code>MCP_FINESTRA_MINUTI</code></td><td>AURA come server MCP e limite delle chiamate (300 ogni 15 minuti).</td></tr>
+<tr><td><code>MCP_SCADENZA_MINUTI</code>, <code>MCP_VALIDAZIONE</code></td><td>Scadenza delle richieste di scrittura da approvare (30 minuti) e controllo dei loro argomenti.</td></tr>
+<tr><td><code>NORMATTIVA_BASE_URL</code></td><td>Indirizzo delle API di Normattiva (c'è anche quello di prova).</td></tr>
+</tbody>
+</table></div>
+<h3 id="env-ente">Dati dell'ente e territorio</h3>
+<p>Valori propri dell'ente che servono a qualche funzione. Sono tutti facoltativi: vuoti, AURA usa valori generici. Il codice fiscale, il nome breve del territorio e la vista d'apertura della mappa si impostano invece nell'app, in <a href="guida/amministrazione.html#profilo-territorio">Amministrazione → Profilo dell'ente → Territorio</a>.</p>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Variabile</th><th>A cosa serve</th><th>Se è vuota</th></tr></thead>
+<tbody>
+<tr><td><code>PATRIMONIO_CF_ENTE</code></td><td>Codici fiscali o partite IVA dell'ente, separati da virgole: dicono quali unità catastali delle visure sono intestate all'ente. Il primo è anche il codice proposto negli import del censimento MEF e dei contratti ANAC, se il Profilo dell'ente non ne ha uno.</td><td>Nessuna intestazione riconosciuta; negli import vale il codice del Profilo dell'ente, oppure va scritto ogni volta.</td></tr>
+<tr><td><code>PATRIMONIO_NOME_GESTIONALE</code></td><td>Nome del gestionale tecnico in cui l'ufficio censisce le sedi: la casella della scheda della sede diventa «Censito in &lt;nome&gt;».</td><td>«Censito nel gestionale tecnico».</td></tr>
+<tr><td><code>OPENGA_SEDI_PREDEFINITE</code></td><td>Sedi della giustizia amministrativa cercate quando la domanda non ne indica una (strumento MCP delle sentenze), codici separati da virgole, es. <code>tar-umbria,cds</code>.</td><td>Solo il Consiglio di Stato.</td></tr>
+<tr><td><code>POPOLA_ANNCSU_REGIONE</code></td><td>Regione proposta in <a href="guida/archivi.html#popola-posizioni">Archivi → Popola → Posizioni</a>, con il codice dell'ANNCSU (es. <code>UMBR</code>, <code>LAZI</code>, <code>TOSC</code>).</td><td>La regione si sceglie ogni volta.</td></tr>
+<tr><td><code>POPOLA_ANNCSU_PROVINCE</code></td><td>Province proposte nella stessa pagina, sigle separate da virgole (es. <code>PG,TR</code>).</td><td>Nessuna provincia proposta.</td></tr>
+<tr><td><code>CONTRATTI_CATEGORIE_ETICHETTE</code></td><td>Nomi propri dell'ente per le lettere di categoria dei contratti, separati da punto e virgola, es. <code>A=Sisma 2016</code>. Valgono solo per le lettere esistenti (vedi <a href="guida/contratti.html#categorie">Categorie</a>).</td><td>I nomi standard; la categoria A si chiama «Emergenze e calamità».</td></tr>
+</tbody>
+</table></div>
+<p>Il server di posta, il RAG, i server MCP esterni, il motore di ricerca web, i percorsi delle sottocartelle, la regione degli argomenti dell'assistente e il territorio dell'ente non stanno nel <code>.env</code>: si configurano nell'app.</p>
+
+<h2 id="profili">Profili opzionali</h2>
+<p>Alcuni servizi partono solo se li chiedi, con un <em>profilo</em> di Docker Compose. Sono già nel file di Compose di <code>deploy/docker/</code>: non pubblicano porte (li raggiungono API e worker sulla rete interna del progetto Docker) e hanno i loro controlli di salute. Con <code>AURA_VERSIONE=locale</code> costruisci prima le loro immagini (<code>docker compose --profile visure --profile mcp build</code>).</p>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Profilo</th><th>Servizio</th><th>Comando</th></tr></thead>
+<tbody>
+<tr><td><code>visure</code></td><td>Visure catastali con l'accesso SPID o CIE di ogni utente (Patrimonio → Visure). Serve una chiave casuale in <code>VISURA_API_KEY</code>; poi riavvia API e worker perché la leggano. Deve poter uscire verso <code>*.agenziaentrate.gov.it</code> e i siti dei gestori SPID e della CIE; le visure finiscono nella sottocartella <code>VISURE</code> della cartella CONTRATTI.</td><td><code>docker compose --profile visure up -d visure</code><br><code>docker compose up -d api worker</code></td></tr>
+<tr><td><code>mcp</code></td><td>Server MCP dell'assistente specialistico (<code>mcp-specialistica</code>, fonti ufficiali dal database di AURA) e di Normattiva (<code>mcp-normattiva-adellorto</code>).</td><td><code>docker compose --profile mcp up -d</code></td></tr>
+<tr><td><code>strumenti</code></td><td>phpMyAdmin per consultare il database (porta 8081, in chiaro, solo quando serve: fermalo subito dopo con <code>docker compose stop phpmyadmin</code>).</td><td><code>docker compose --profile strumenti up -d phpmyadmin</code></td></tr>
+</tbody>
+</table></div>
+<p>Un profilo da tenere sempre attivo si scrive nel <code>.env</code>: <code>COMPOSE_PROFILES=visure,mcp</code>. Il worker non è facoltativo: parte sempre con gli altri servizi. Dopo l'avvio dei server MCP, registrali in <a href="guida/archivi.html#server-mcp">Archivi → Server MCP</a> con gli indirizzi <code>http://mcp-specialistica:8000/mcp</code> e <code>http://mcp-normattiva-adellorto:8000/mcp</code>, poi attivali e provali.</p>
+<p><strong>RAG sullo stesso server.</strong> Se installi il RAG dell'ente sullo stesso server (con la sua installazione Docker, che crea la rete <code>rag</code>), nel <code>.env</code> togli il commento a</p>
+<pre class="cmd"><code>COMPOSE_FILE=docker-compose.yml:docker-compose.rag.yml</code></pre>
+<p>e riavvia con <code>docker compose up -d</code>: API e worker entrano nella rete del RAG. Il RAG va avviato prima di AURA (senza la rete <code>rag</code> AURA non parte). Poi collega il RAG in <a href="guida/amministrazione.html#rag">Amministrazione → Collegamento al RAG</a> con l'indirizzo <code>http://rag-gateway:8080/api</code> e la chiave. Con il RAG su un altro server non serve <code>COMPOSE_FILE</code>: basta indicarne l'indirizzo.</p>
+<p><strong>Prova su un PC.</strong> Nel <code>docker-compose.yml</code> della radice c'è anche il profilo <code>job</code>, per aggiornare le norme a mano: <code>docker compose run --rm normattiva-sync</code>.</p>
+
+<h2 id="primo-accesso">Primo accesso e secondo fattore</h2>
+<ol class="passi">
+<li>Apri l'indirizzo dell'ente ed entra con l'utente <code>admin</code> e la <code>PASSWORD_INIZIALE</code>.
+<figure class="shot"><a class="zoom " href="assets/img/installazione/accesso.webp" aria-label="Ingrandisci l'immagine: Pagina di accesso con Keycloak, account di dominio e utente dell&#x27;app"><img src="assets/img/installazione/accesso.webp" alt="Pagina di accesso con Keycloak, account di dominio e utente dell&#x27;app" width="1280" height="800" loading="lazy" decoding="async"></a><figcaption>La pagina di accesso: i modi disponibili dipendono dalla configurazione dell'ente</figcaption></figure></li>
+<li>AURA chiede subito una nuova password: almeno 16 caratteri per gli amministratori (8 per gli altri utenti), con lettere e numeri o simboli.</li>
+<li>Attiva il <strong>secondo fattore</strong>, obbligatorio per gli amministratori: inquadra il codice QR con un'app di autenticazione (Microsoft Authenticator, Google Authenticator, FreeOTP, Aegis…) e scrivi il codice a 6 cifre. Salva i 10 codici di recupero.
+<figure class="shot"><a class="zoom " href="assets/img/installazione/secondo-fattore.webp" aria-label="Ingrandisci l'immagine: Attivazione del secondo fattore con codice QR, chiave e campo del codice"><img src="assets/img/installazione/secondo-fattore.webp" alt="Attivazione del secondo fattore con codice QR, chiave e campo del codice" width="1280" height="800" loading="lazy" decoding="async"></a><figcaption>Attivazione del secondo fattore</figcaption></figure></li>
+<li>Imposta il <strong>territorio dell'ente</strong> in <a href="guida/amministrazione.html#profilo-territorio">Amministrazione → Profilo dell'ente → Territorio</a>: codice fiscale dell'ente (proposto negli import del censimento MEF e dei contratti ANAC), nome breve del territorio (il pulsante della mappa) e vista d'apertura della mappa (Sud, Ovest, Nord, Est in gradi decimali). Senza, il pulsante si chiama «Territorio», la mappa si apre sull'Italia intera e gli import chiedono il codice fiscale ogni volta.
+<figure class="shot"><a class="zoom " href="assets/img/guida-b/admin-profilo-territorio.webp" aria-label="Ingrandisci l'immagine: Sezione Territorio del Profilo dell&#x27;ente: codice fiscale, nome breve del territorio e vista d&#x27;apertura della mappa"><img src="assets/img/guida-b/admin-profilo-territorio.webp" alt="Sezione Territorio del Profilo dell&#x27;ente: codice fiscale, nome breve del territorio e vista d&#x27;apertura della mappa" width="978" height="404" loading="lazy" decoding="async"></a><figcaption>Amministrazione → Profilo dell'ente → Territorio</figcaption></figure></li>
+<li>Completa la configurazione dell'ente in Amministrazione: <a href="guida/amministrazione.html#profilo">Profilo dell'ente</a> (logo, caratteristiche, assistenza, messaggio), <a href="guida/amministrazione.html#accesso">Accesso</a>, <a href="guida/amministrazione.html#posta">Posta in uscita</a>, <a href="guida/amministrazione.html#percorsi">Percorsi</a>, <a href="guida/amministrazione.html#rag">Collegamento al RAG</a>, <a href="guida/amministrazione.html#strutture">Strutture organizzative</a>.</li>
+<li>Gli utenti entrano con Active Directory o Keycloak e al primo accesso finiscono nel gruppo Visitatori: assegnali al loro gruppo in <a href="guida/amministrazione.html#utenti">Utenti</a> e regola i permessi in <a href="guida/amministrazione.html#gruppi">Gruppi</a>.</li>
+</ol>
+<div class="nota">
+<p><strong>Telefono perso.</strong> Un altro amministratore azzera il secondo fattore in Amministrazione → Utenti con <span class="tasto">Azzera secondo fattore</span>. Se sei l'unico amministratore: <code>docker compose exec api python enti.py azzera-secondo-fattore esempio admin</code>. Al prossimo accesso lo riattivi con un nuovo codice QR.</p>
+</div>
+
+<h2 id="keycloak-active-directory">Keycloak e Active Directory</h2>
+<p>L'accesso locale (utente <code>admin</code>) resta sempre attivo come riserva. Gli altri modi si attivano per ente in <span class="percorso">Amministrazione → Accesso</span>. I gruppi di AURA non arrivano da Keycloak né da Active Directory: li assegna l'amministratore.</p>
+<h3 id="keycloak">Keycloak (OpenID Connect)</h3>
+<ol class="passi">
+<li>Nel realm crea un client <strong>confidential</strong> per AURA, con <em>standard flow</em> e PKCE (S256).</li>
+<li>Come indirizzo di ritorno registra quello che mostra il pulsante <span class="tasto">Prova il collegamento</span>:
+<pre class="cmd"><code>https://&lt;dominio dell'ente&gt;/api/v1/auth/oidc/callback</code></pre></li>
+<li>In Amministrazione → Accesso scrivi l'issuer (l'indirizzo del realm, senza <code>/</code> finale), il client ID, il client secret (si salva cifrato), lo scope <code>openid profile email</code> e il testo del pulsante. In alternativa usa le variabili <code>KEYCLOAK_*</code> dell'installazione.</li>
+<li>Se Keycloak usa un certificato della CA interna, indica il file in <code>KEYCLOAK_CA_FILE</code>.</li>
+</ol>
+<figure class="shot"><a class="zoom " href="assets/img/installazione/accesso-keycloak.webp" aria-label="Ingrandisci l'immagine: Impostazioni di Keycloak in Amministrazione, Accesso"><img src="assets/img/installazione/accesso-keycloak.webp" alt="Impostazioni di Keycloak in Amministrazione, Accesso" width="978" height="606" loading="lazy" decoding="async"></a><figcaption>Keycloak in Amministrazione → Accesso</figcaption></figure>
+<p>L'uscita da AURA chiude solo la sessione di AURA, non quella di Keycloak.</p>
+<h3 id="active-directory">Active Directory (LDAPS)</h3>
+<ol class="passi">
+<li>Indirizzo del server: <code>ldaps://&lt;domain controller&gt;</code> (porta 636 raggiungibile dal server di AURA).</li>
+<li>Dominio per l'accesso come <code>utente@dominio</code> e base di ricerca (per esempio <code>DC=ente,DC=local</code>).</li>
+<li>Certificato della CA che ha firmato quello del domain controller, in formato PEM. Se la CA è stata rinnovata, incolla tutti i certificati validi. Lascia attiva <span class="tasto">Verifica il certificato del server</span>.</li>
+<li>Prova con <span class="tasto">Prova con un account</span>, poi <span class="tasto">Salva</span>. La password degli utenti non viene mai salvata.</li>
+</ol>
+<figure class="shot"><a class="zoom " href="assets/img/installazione/accesso-ad.webp" aria-label="Ingrandisci l'immagine: Impostazioni di Active Directory in Amministrazione, Accesso"><img src="assets/img/installazione/accesso-ad.webp" alt="Impostazioni di Active Directory in Amministrazione, Accesso" width="978" height="778" loading="lazy" decoding="async"></a><figcaption>Active Directory in Amministrazione → Accesso</figcaption></figure>
+
+<h2 id="verifica">Verifica</h2>
+<p>L'API ha due indirizzi di controllo, raggiungibili anche attraverso Caddy:</p>
+<ul>
+<li><code>/api/v1/health</code>: l'API risponde;</li>
+<li><code>/api/v1/ready</code>: l'API risponde <strong>e</strong> raggiunge il database (lo usa anche il controllo di salute del contenitore).</li>
+</ul>
+<pre class="cmd"><code>curl -s https://aura.ente.example/api/v1/ready
+docker compose ps
+docker compose logs -f api</code></pre>
+<p>La risposta attesa è <code>{"status": "ok"}</code>. Poi, dall'app, apri <span class="percorso">Amministrazione → Stato dei servizi</span>: controlla database, code, modelli, conversione, RAG, Normattiva, server MCP, visure, catasto, cartella dei contratti, spazio dell'archivio e posta, e per ogni problema dice che cosa non funziona e che cosa fare.</p>
+<figure class="shot"><a class="zoom " href="assets/img/installazione/stato-servizi.webp" aria-label="Ingrandisci l'immagine: Stato dei servizi con il riepilogo dei controlli"><img src="assets/img/installazione/stato-servizi.webp" alt="Stato dei servizi con il riepilogo dei controlli" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Amministrazione → Stato dei servizi</figcaption></figure>
+<p>Problemi frequenti: un contenitore «unhealthy» non si riavvia da solo (<code>docker compose restart NOME</code> e guardane i log); un errore di certificato dipende quasi sempre dal DNS o dalla porta 80 chiusa (<code>docker compose logs caddy</code>).</p>
+
+<h2 id="aggiornamenti">Aggiornamenti</h2>
+<ol class="passi">
+<li>Leggi le <a href="novita.html">Novità</a> e il <code>CHANGELOG.md</code>: indicano le modifiche al database della nuova versione.</li>
+<li>Fai una <a href="#copie-di-sicurezza">copia di sicurezza</a>.</li>
+<li>Prendi la nuova versione:
+<ul>
+<li>con le <strong>immagini pubblicate</strong>: scrivi il numero della release in <code>AURA_VERSIONE</code> nel <code>.env</code>, poi <code>docker compose pull</code>;</li>
+<li>con le <strong>immagini costruite dal clone</strong> (<code>AURA_VERSIONE=locale</code>): aggiorna il codice e ricostruisci, aggiungendo i profili che usi:</li>
+</ul>
+<pre class="cmd"><code>cd /opt/aura &amp;&amp; git pull
+cd deploy/docker &amp;&amp; docker compose build</code></pre></li>
+<li>Applica, in ordine, i file SQL nuovi di <code>deploy/k8s/sql/</code> (lo schema si crea automaticamente soltanto alla prima installazione; i file sono rieseguibili):
+<pre class="cmd"><code>docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" atti_pa' &lt; ../k8s/sql/NNNN_nome.sql</code></pre></li>
+<li>Riavvia con la nuova versione:
+<pre class="cmd"><code>docker compose up -d
+docker compose ps</code></pre></li>
+<li>Controlla <a href="#verifica">Verifica</a> e Stato dei servizi. Se le Novità annunciano impostazioni nuove (per esempio variabili del <code>.env</code> o sezioni del Profilo dell'ente), compilale.</li>
+</ol>
+<p>Per chi pubblica le release: il tag <code>vX.Y.Z</code> sul repository (<code>git tag v1.0.0 &amp;&amp; git push origin v1.0.0</code>) fa costruire e pubblicare tutte le immagini; al primo rilascio i pacchetti su GitHub nascono privati e vanno resi pubblici dalle loro impostazioni.</p>
+
+<h2 id="copie-di-sicurezza">Copie di sicurezza</h2>
+<p>Lo script <code>deploy/docker/backup.sh</code> salva il database e l'archivio dei file caricati e tiene le copie degli ultimi 14 giorni (variabile <code>GIORNI</code>). Pianificalo ogni notte nel cron di root (<code>crontab -e</code>), prima dell'aggiornamento delle norme delle 03:30:</p>
+<pre class="cmd"><code>0 2 * * * /opt/aura/deploy/docker/backup.sh /var/backups/aura &gt;&gt; /var/log/aura-backup.log 2&gt;&amp;1</code></pre>
+<p>Porta le copie anche fuori dal server. Salva a parte il file <code>.env</code> (senza <code>CHIAVE_CIFRATURA</code> le chiavi salvate nel database non si leggono più) e il volume <code>caddy_data</code> con i certificati. La cartella CONTRATTI sta sul server di file dell'ente e segue le sue copie.</p>
+<p>Ripristino (sostituisce i dati):</p>
+<pre class="cmd"><code>gunzip -c atti_pa-DATA.sql.gz | docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" atti_pa'
+docker compose exec -T api tar xzf - -C /var/lib/atti-pa/archivio &lt; archivio-DATA.tar.gz</code></pre>
+
+<!--fine-contenuto-->
+
+</article>
+</main>
+</div>
+<footer class="piede">
+<div class="piede-griglia">
+<div class="piede-col piede-intro">
+<p class="piede-marchio"><svg class="marchio-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#fff"/><path fill="#1F4E79" d="M10.2 4.5h3.6l5.4 15h-3.3l-1.1-3.3H9.2l-1.1 3.3H4.8zm-.1 9h3.8L12 7.8z"/></svg><span><strong>AURA</strong> – Azienda USL Risorse e Automazione</span></p>
+<p>Software libero per gli uffici tecnici delle aziende sanitarie e degli enti pubblici, distribuito con licenza GNU AGPL&nbsp;v3 o successiva. Deriva da <a href="https://github.com/francesco74/atti-pa" rel="noopener">atti-pa – Francesco Bertozzi</a> (versione modificata).</p>
+</div>
+<div class="piede-col">
+<h2>Il progetto</h2>
+<ul>
+<li><a href="novita.html">Novità</a></li>
+<li><a href="licenza.html">Licenza AGPL</a></li>
+<li><a href="privacy.html">Privacy</a></li>
+<li><a href="https://github.com/StatoCritico/AURA" rel="noopener">Codice su GitHub</a></li>
+<li><a href="per-gli-llm.html">File per gli assistenti AI</a></li>
+<li><a href="contatti.html">Contatti</a></li>
+</ul>
+</div>
+<div class="piede-col">
+<h2>Progetti affini</h2>
+<ul>
+<li><a href="https://eugenio.statocritico.it" rel="noopener">EuGEnio</a></li>
+<li><a href="https://pseudomania.statocritico.it" rel="noopener">Pseudomania</a></li>
+</ul>
+</div>
+</div>
+<div class="piede-fondo">
+<p>Un progetto <strong>Stato Critico</strong> · © 2026 gli autori di AURA · Questo sito non usa cookie, non traccia i visitatori e non carica risorse da terzi.</p>
+</div>
+</footer>
+<dialog class="cassetto" id="cassetto" aria-label="Menu">
+<div class="cassetto-testa"><span class="marchio-nome">AURA</span>
+<button type="button" class="btn-icona chiudi-dialogo" aria-label="Chiudi il menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg></button></div>
+<nav aria-label="Sezioni del sito (menu)"><ul class="cassetto-lista"><li><a href="index.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 5.69 5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg><span>Presentazione</span></a></li>
+<li><a href="avvio-rapido.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 15c-.83 0-1.58.34-2.12.88C2.7 17.06 2 22 2 22s4.94-.7 6.12-1.88A2.996 2.996 0 0 0 6 15zm.71 3.71c-.28.28-2.17.76-2.17.76s.47-1.88.76-2.17c.17-.19.42-.3.7-.3a1.003 1.003 0 0 1 .71 1.71zm10.71-5.06c6.36-6.36 4.24-11.31 4.24-11.31S16.71.22 10.35 6.58l-2.49-.5a2.03 2.03 0 0 0-1.81.55L2 10.69l5 2.14L11.17 17l2.14 5 4.05-4.05c.47-.47.68-1.15.55-1.81l-.49-2.49zM7.41 10.83l-1.91-.82 1.97-1.97 1.44.29c-.57.83-1.08 1.7-1.5 2.5zm6.58 7.67-.82-1.91c.8-.42 1.67-.93 2.49-1.5l.29 1.44-1.96 1.97zM16 12.24c-1.32 1.32-3.38 2.4-4.04 2.73l-2.93-2.93c.32-.65 1.4-2.71 2.73-4.04 4.68-4.68 8.23-3.99 8.23-3.99s.69 3.55-3.99 8.23zM15 11c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg><span>Avvio rapido</span></a></li>
+<li><a href="manuale/index.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/><path d="M17.5 10.5c.88 0 1.73.09 2.5.26V9.24c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99zM13 12.49v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26V11.9c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.3-4.5.83zm4.5 1.84c-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26v-1.52c-.79-.16-1.64-.24-2.5-.24z"/></svg><span>Manuale</span></a></li>
+<li><a href="per/index.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm1.13 1.1c-.37-.06-.74-.1-1.13-.1-.99 0-1.93.21-2.78.58A2.01 2.01 0 0 0 0 16.43V18h4.5v-1.61c0-.83.23-1.61.63-2.29zM20 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm4 3.43c0-.81-.48-1.53-1.22-1.85A6.95 6.95 0 0 0 20 14c-.39 0-.76.04-1.13.1.4.68.63 1.46.63 2.29V18H24v-1.57zm-7.76-2.78c-1.17-.52-2.61-.9-4.24-.9-1.63 0-3.07.39-4.24.9A2.988 2.988 0 0 0 6 16.39V18h12v-1.61c0-1.18-.68-2.26-1.76-2.74zM8.07 16c.09-.23.13-.39.91-.69.97-.38 1.99-.56 3.02-.56s2.05.18 3.02.56c.77.3.81.46.91.69H8.07zM12 8c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1m0-2c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg><span>AURA per…</span></a></li>
+<li><a href="guida/index.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg><span>Guida</span></a></li>
+<li><a href="assistente-ai.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3zm-2 10H6V7h12v12zm-9-6c-.83 0-1.5-.67-1.5-1.5S8.17 10 9 10s1.5.67 1.5 1.5S9.83 13 9 13zm7.5-1.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5.67-1.5 1.5-1.5 1.5.67 1.5 1.5zM8 15h8v2H8v-2z"/></svg><span>Assistente AI</span></a></li>
+<li><a href="formazione.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg><span>Formazione</span></a></li>
+<li><a href="per-gli-llm.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 9H9v6h6V9zm-2 4h-2v-2h2v2zm8-2V9h-2V7c0-1.1-.9-2-2-2h-2V3h-2v2h-2V3H9v2H7c-1.1 0-2 .9-2 2v2H3v2h2v2H3v2h2v2c0 1.1.9 2 2 2h2v2h2v-2h2v2h2v-2h2c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2zm-4 6H7V7h10v10z"/></svg><span>Per gli LLM</span></a></li>
+<li><a href="installazione.html" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 9h-4V3H9v6H5l7 7 7-7zm-8 2V5h2v6h1.17L12 13.17 9.83 11H11zm-6 7h14v2H5z"/></svg><span>Installazione</span></a></li>
+<li><a href="link.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 7h-4v2h4c1.65 0 3 1.35 3 3s-1.35 3-3 3h-4v2h4c2.76 0 5-2.24 5-5s-2.24-5-5-5zm-6 8H7c-1.65 0-3-1.35-3-3s1.35-3 3-3h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-2zm-3-4h8v2H8z"/></svg><span>Link</span></a></li>
+<li><a href="contatti.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0-8 4.99L4 6h16zm0 12H4V8l8 5 8-5v10z"/></svg><span>Contatti</span></a></li></ul></nav>
+</dialog>
+<dialog class="dlg-cerca" id="dlg-cerca" aria-labelledby="t-cerca">
+<div class="cerca-testa" role="search">
+<h2 id="t-cerca" class="vh">Cerca nel sito</h2>
+<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+<label for="cerca-q" class="vh">Testo da cercare</label>
+<input id="cerca-q" type="search" autocomplete="off" spellcheck="false" placeholder="Cerca nel sito (es. visure, OdL, Keycloak)">
+<button type="button" class="btn-icona chiudi-dialogo" aria-label="Chiudi la ricerca"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg></button>
+</div>
+<p id="cerca-stato" class="cerca-stato" role="status" aria-live="polite"></p>
+<ul id="cerca-risultati" class="cerca-risultati"></ul>
+</dialog>
+<template id="icone-js"><span data-n="copia"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></span><span data-n="chiudi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg></span></template>
+<p id="annuncio" class="vh" role="status" aria-live="polite"></p>
+</body>
+</html>

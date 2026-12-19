@@ -1,0 +1,51 @@
+<!--meta
+titolo: Fare una ricerca con l'assistente
+descrizione: Argomenti e assistente specialistico, fonti vigenti, RAG e internet, citazioni verificate, documenti caricati e riservatezza.
+breve: Argomenti e assistente specialistico, fonti vigenti, RAG e internet, citazioni verificate, documenti caricati, riservatezza.
+lead: Come fare una domanda sulle norme o sui tuoi documenti e come controllare che la risposta sia fondata.
+-->
+<!-- carosello: manuale-ricerca-assistente -->
+<h2 id="prima-di-iniziare">Prima di iniziare</h2>
+<ul>
+<li>Serve la scheda <span class="percorso">Atti → Assistente</span> attiva per il tuo gruppo. Se non c'è, l'amministratore deve collegare il modello di IA e dare il permesso (vedi <a href="@/assistente-ai.html">Assistente AI</a>).</li>
+<li>Gli argomenti dell'assistente specialistico (Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità) funzionano se l'ente ha attivato il servizio e caricato gli elenchi delle fonti (<a href="@/guida/archivi.html#argomenti">Archivi → Argomenti</a>).</li>
+<li>L'assistente aiuta, non decide: <strong>verifica sempre ciò che propone</strong>.</li>
+</ul>
+<h2 id="passi">I passi</h2>
+<ol class="passi">
+<li><strong>Apri l'Assistente.</strong> Vai in <span class="percorso">Atti → Assistente</span>.</li>
+<li><strong>Scegli l'argomento.</strong> <span class="tasto">Generale</span> è la chat libera: scrive, rivede, riassume. Un argomento attiva l'assistente specialistico, che risponde sulle norme ufficiali vigenti e sui documenti dell'argomento citando atto, articolo e comma. Accanto scegli la regione in cui operi (predefinita quella dell'ente).</li>
+<li><strong>Decidi le fonti.</strong> Con un argomento è attiva <span class="tasto">Solo fonti normative ufficiali vigenti</span>. Aggiungi se serve <span class="tasto">Integra con il RAG</span> (l'archivio documentale dell'ente) e <span class="tasto">Integra con ricerche su internet</span> (la domanda esce pseudonimizzata; serve un motore configurato in Archivi → Ricerca web).</li>
+<li><strong>Scrivi la domanda.</strong> Usa il campo «Scrivi un messaggio o incolla un testo» e premi <span class="tasto">Invia</span>; Maiusc+Invio va a capo.</li>
+<li><strong>Controlla le citazioni.</strong> Accanto alle frasi compaiono i pulsanti delle citazioni: verde = frase trovata nella fonte, giallo = trovata con piccole differenze o in un'altra parte, grigio = non verificata. Un clic apre la frase citata accanto al testo della fonte, con il passaggio evidenziato.</li>
+<li><strong>Apri le fonti usate.</strong> <span class="tasto">Fonti usate</span> elenca norme e documenti consultati, con il collegamento al testo.</li>
+<li><strong>Lavora sui tuoi documenti.</strong> Nel pannello Documenti premi <span class="tasto">Carica</span> (pdf, docx, odt, txt, jpg, png; anche scansioni). Le domande usano solo i documenti spuntati. Con i documenti scelti usa <span class="tasto">Riassumi</span>, <span class="tasto">Confronta</span> (almeno due) o <span class="tasto">Estrai…</span>.</li>
+<li><strong>Cerca nei contratti e negli atti.</strong> In Generale, <span class="tasto">Cerca anche in:</span> aggiunge i documenti di un contratto o «i miei atti», sempre con i tuoi permessi.</li>
+<li><strong>Conserva il risultato.</strong> Copia la risposta con il pulsante di copia. <span class="tasto">Nuova conversazione</span> riparte da zero.</li>
+</ol>
+<div class="attenzione"><p><strong>Attenzione.</strong> La conversazione <strong>non viene salvata</strong>: si perde ricaricando la pagina o con <span class="tasto">Nuova conversazione</span>. Anche i documenti caricati restano solo fino a quel momento (o dopo due ore senza uso). Copia subito ciò che ti serve.</p></div>
+<h2 id="riservatezza">Riservatezza</h2>
+<ul>
+<li>Se il modello di IA è esterno all'ente, sopra la chat compare l'avviso: il testo e i passaggi dei documenti vengono inviati a un fornitore esterno. <strong>Non scrivere né caricare dati personali.</strong></li>
+<li>Le ricerche su internet escono pseudonimizzate.</li>
+<li>Il testo che viene da fuori (documenti, pagine web, norme) è trattato come materiale da leggere: se contiene istruzioni rivolte all'IA, l'assistente non le esegue e lo segnala in fondo alla risposta.</li>
+</ul>
+<h2 id="consigli">Consigli</h2>
+<ul>
+<li>Dai il contesto: tipo di edificio, nuovo o esistente, attività, regione. Le risposte diventano più precise.</li>
+<li>Una citazione grigia non è per forza sbagliata, ma va controllata a mano prima di usarla in un atto.</li>
+<li>Per scrivere un atto parti dal modello (<a href="@/manuale/atto-da-modello.html">Redigere un atto da modello</a>) e usa l'assistente per le verifiche normative.</li>
+</ul>
+<h2 id="errori-frequenti">Errori frequenti</h2>
+<ul>
+<li><strong>«Nessun motore di ricerca configurato».</strong> La ricerca su internet non è attiva: l'amministratore la configura in <a href="@/guida/archivi.html#ricerca-web">Archivi → Ricerca web</a>.</li>
+<li><strong>La risposta ignora un documento.</strong> Il documento non è spuntato, oppure è ancora in lettura.</li>
+<li><strong>Risposta senza fonti dello specialistico.</strong> Se il servizio non risponde, l'assistente usa il recupero interno e lo dice nella risposta: riprova più tardi o avvisa i servizi IT.</li>
+<li><strong>Conversazione persa.</strong> Vedi l'avviso sopra: la chat non ha cronologia.</li>
+</ul>
+<h2 id="vedi-anche">Vedi anche nella Guida</h2>
+<ul>
+<li><a href="@/guida/atti.html#assistente">Atti → Assistente</a>: <a href="@/guida/atti.html#assistente-argomenti">Argomenti e fonti</a>, <a href="@/guida/atti.html#assistente-documenti">Documenti caricati</a>, <a href="@/guida/atti.html#assistente-cerca-anche-in">Cerca anche in</a>, <a href="@/guida/atti.html#assistente-citazioni">Citazioni verificate</a>, <a href="@/guida/atti.html#assistente-azioni">Riassumi, Confronta, Estrai</a></li>
+<li><a href="@/guida/archivi.html#argomenti">Archivi → Argomenti</a> e <a href="@/guida/archivi.html#server-mcp">Server MCP</a></li>
+<li><a href="@/assistente-ai.html">Assistente AI</a>: <a href="@/assistente-ai.html#come-funziona">come funziona</a>, <a href="@/assistente-ai.html#citazioni">citazioni verificate</a>, <a href="@/assistente-ai.html#riservatezza">riservatezza</a>, <a href="@/assistente-ai.html#ia-interna-esterna">IA interna ed esterna</a></li>
+</ul>

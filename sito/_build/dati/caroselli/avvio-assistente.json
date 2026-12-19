@@ -1,0 +1,56 @@
+{
+  "titolo": "4. Attivare l'Assistente",
+  "icona": "smart_toy",
+  "tipo": "passi",
+  "intro": "Colleghi il modello linguistico, i documenti e le fonti ufficiali, poi dai il permesso ai gruppi.",
+  "diapositive": [
+    {
+      "img": "assistente-ai/riservatezza.webp",
+      "alt": "Amministrazione, Riservatezza con lo stato dei modelli interno ed esterno",
+      "titolo": "Collega il modello",
+      "testo": "Nel <code>.env</code> scegli il modello interno (Ollama, vLLM) o esterno (OpenAI, Gemini, Anthropic) e la modalità di riservatezza.",
+      "link": "@/assistente-ai.html#configurazione",
+      "etichetta_link": "Configurazione dell'assistente"
+    },
+    {
+      "img": "assistente-ai/rag.webp",
+      "alt": "Collegamento al RAG con indirizzo e chiave",
+      "titolo": "Collega il RAG (facoltativo)",
+      "testo": "Per caricare documenti e farci domande, collega il RAG dell'ente in Amministrazione → Collegamento al RAG.",
+      "link": "@/assistente-ai.html#rag",
+      "etichetta_link": "Il RAG"
+    },
+    {
+      "img": "assistente-ai/server-mcp.webp",
+      "alt": "Server MCP dell'assistente specialistico con la prova della connessione",
+      "titolo": "Fonti ufficiali",
+      "testo": "Avvia il server MCP dello specialistico e provalo in Archivi → Server MCP.",
+      "link": "@/guida/archivi.html#server-mcp-specialistica",
+      "etichetta_link": "Server MCP nella Guida"
+    },
+    {
+      "img": "avvio-rapido/argomenti-regione.webp",
+      "alt": "Archivi, Argomenti: aggiornamento notturno, server di distribuzione e regione",
+      "titolo": "Argomenti e regione",
+      "testo": "In Archivi → Argomenti scegli la regione dell'ente e importa gli elenchi delle fonti; poi si aggiornano ogni notte.",
+      "link": "@/guida/archivi.html#argomenti",
+      "etichetta_link": "Argomenti nella Guida"
+    },
+    {
+      "img": "avvio-rapido/gruppi.webp",
+      "alt": "Matrice dei permessi con le schede di Atti aperte",
+      "titolo": "Permesso ai gruppi",
+      "testo": "In Amministrazione → Gruppi dai il permesso su Atti → Assistente ai gruppi che lo usano.",
+      "link": "@/guida/amministrazione.html#gruppi",
+      "etichetta_link": "Gruppi nella Guida"
+    },
+    {
+      "img": "assistente-ai/risposta-fonti.webp",
+      "alt": "Risposta dell'assistente specialistico con le fonti usate",
+      "titolo": "La prima domanda",
+      "testo": "Scegli un argomento, scrivi la domanda e controlla le citazioni e le fonti usate.",
+      "link": "@/manuale/ricerca-assistente.html#passi",
+      "etichetta_link": "Ricerca con l'assistente"
+    }
+  ]
+}

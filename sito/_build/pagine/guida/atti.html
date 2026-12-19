@@ -1,0 +1,308 @@
+<!--meta
+titolo: Atti
+descrizione: Guida di Atti: i miei atti, nuovo atto, redazione e versioni, fasi 00-99, libreria normativa, controllo atti, modelli e checklist, assistente con citazioni verificate.
+lead: La redazione guidata degli atti dai modelli, le fasi dei contratti, la libreria normativa, il controllo successivo, modelli e checklist e l'assistente con l'intelligenza artificiale.
+-->
+<p>Atti è il luogo dove si scrivono gli atti: si parte da un contratto (o da un atto libero), si sceglie la
+fase e il modello, si risponde alle domande e si compilano i dati; AURA compone il testo, controlla i riferimenti
+normativi e salva il documento nella cartella del contratto. Accanto ci sono la libreria delle norme, il
+controllo successivo degli atti, la gestione dei modelli e l'<strong>assistente</strong>.</p>
+<p class="chi">Chi la vede: le schede dipendono dai <strong>ruoli</strong> del gruppo e dal permesso sulla
+scheda (<code>atti.*</code> in <span class="percorso">Amministrazione → Gruppi</span>); serve anche che il modulo
+di redazione (o dell'assistente) sia attivo per l'ente.</p>
+<table class="tabella">
+<thead><tr><th>Scheda</th><th>A cosa serve</th><th>Chi la vede</th></tr></thead>
+<tbody>
+<tr><td><a href="#miei-atti">I miei atti</a></td><td>gli atti che stai scrivendo; nuovo atto, redazione, versioni</td><td>redattori</td></tr>
+<tr><td><a href="#fasi">Fasi</a></td><td>le fasi 00-99, cioè le sottocartelle dei contratti</td><td>redattori, controllori, gestori dei modelli</td></tr>
+<tr><td><a href="#libreria">Libreria normativa</a></td><td>norme di Normattiva, regolamenti, riferimenti, articoli</td><td>redattori, controllori, gestori dei modelli</td></tr>
+<tr><td><a href="#controllo">Controllo atti</a></td><td>controllo successivo di regolarità con la checklist</td><td>controllori</td></tr>
+<tr><td><a href="#modelli">Modelli e checklist</a></td><td>modelli, specificità e checklist dell'ente</td><td>gestori dei modelli e amministratori</td></tr>
+<tr><td><a href="#assistente">Assistente</a></td><td>chat con l'IA: testi, documenti, norme vigenti con citazioni</td><td>chi ha il permesso sulla scheda</td></tr>
+</tbody>
+</table>
+<p>Con il permesso <span class="perm mostra">Mostra</span> l'atto si consulta ma le modifiche non vengono salvate.
+Percorso completo nel Manuale: <a href="@/manuale/atto-da-modello.html">Redigere un atto da modello</a> e
+<a href="@/manuale/ricerca-assistente.html">Fare una ricerca con l'assistente</a>.</p>
+
+<!-- ============================================================== I MIEI ATTI -->
+<h2 id="miei-atti">I miei atti</h2>
+<p class="chi">Permesso <code>atti.miei_atti</code>; ruolo redattore.</p>
+<p>L'elenco degli atti in lavorazione, con titolo, contratto, fase, modello, numero di dati compilati, esito
+dell'ultima verifica e data di modifica. In alto «Cerca per oggetto» e i filtri <strong>RUP</strong> e
+<strong>Contratto</strong> (anche solo gli atti liberi); <span class="tasto">Aggiorna</span> rilegge l'elenco.</p>
+<ul>
+<li>Amministratori e Amministrativi vedono tutti gli atti e scelgono il RUP (anche «Tutti»).</li>
+<li>Un RUP ha il filtro fisso sui suoi contratti; un assistente al RUP vede anche quelli che assiste.</li>
+<li>Gli altri redattori vedono i propri atti.</li>
+<li>Il cestino elimina un atto se la <a href="#fasi">gestione della fase</a> lo consente; l'amministratore
+può sempre.</li>
+</ul>
+<!-- figura: guida-a/ga-atti-miei.webp | Elenco I miei atti con la ricerca, i filtri RUP e Contratto e il pulsante Nuovo atto evidenziato | La scheda I miei atti -->
+
+<h3 id="miei-atti-nuovo-atto">Nuovo atto</h3>
+<p>Il pulsante <span class="tasto">Nuovo atto</span> (o <span class="tasto">Crea atto</span> da un contratto) apre
+la finestra:</p>
+<table class="tabella">
+<thead><tr><th>Campo</th><th>Uso</th></tr></thead>
+<tbody>
+<tr><td>Per un contratto / Atto libero</td><td>l'atto di un contratto va nella sua cartella; un atto libero in una cartella a scelta</td></tr>
+<tr><td>Contratto</td><td>il contratto (già scelto se vieni da Contratti)</td></tr>
+<tr><td>Fase</td><td>la fase 00-99: decide la sottocartella e chi gestisce l'atto</td></tr>
+<tr><td>Modello</td><td>i modelli adatti alla fase e al tipo di contratto; «Mostra tutti i modelli, anche di altre fasi» li elenca tutti</td></tr>
+<tr><td>Codice dei contratti pubblici</td><td>predefinito quello vigente alla data dell'atto</td></tr>
+<tr><td>Ordine di lavoro</td><td>facoltativo, nei contratti con OdL tranne gli applicativi: SAL e certificati prendono la numerazione dell'OdL</td></tr>
+<tr><td>Percorso, Sottocartella</td><td>solo per l'atto libero</td></tr>
+</tbody>
+</table>
+<p>Sotto i campi c'è la cartella di destinazione (<code>&lt;cartella del contratto&gt;\NN_Fase</code>).
+<span class="tasto">Crea</span> apre la redazione.</p>
+<!-- figura: guida-a/ga-atti-nuovo.webp | Finestra Nuovo atto per il contratto 26L03 con fase, modello, codice dei contratti pubblici, ordine di lavoro, cartella e il pulsante Crea evidenziato | La finestra Nuovo atto -->
+
+<h3 id="miei-atti-editor">Redazione dell'atto</h3>
+<p>A sinistra si compila, a destra si vede l'atto completo, aggiornato mentre scrivi.</p>
+<!-- figura: guida-a/ga-atti-editor.webp | Redazione di una determina: domande iniziali e campi a sinistra, comandi, esiti dei controlli e testo dell'atto a destra | La redazione dell'atto -->
+<ul>
+<li><strong>Domande iniziali</strong> (Sì / No): decidono quali capoversi entrano nell'atto e quali dati vengono
+chiesti. Il punto interrogativo («Spiegazione») dice perché la domanda c'è.</li>
+<li><strong>Le quattro fasi dell'atto</strong> (per esempio intestazione e oggetto, premesse, dispositivo…)
+con i dati da compilare per sezione; i dati ripetuti hanno <span class="tasto">Aggiungi riga</span>.</li>
+<li><span class="tasto">Aggiungi riferimenti dalla libreria normativa</span> inserisce norme della
+<a href="#libreria">Libreria</a>.</li>
+<li>Nell'atto a destra i dati sono evidenziati; i capoversi si correggono direttamente e restano collegati ai
+dati. Su un capoverso, <span class="tasto">Riscrivi</span> lo fa riscrivere dall'IA partendo dai tuoi appunti, e
+«Proponi come testo del modello» manda il testo al gestore dei modelli («Invia la proposta», con il perché
+facoltativo).</li>
+<li>Su uno schermo stretto le due parti diventano le schede «Compila» e «Atto».</li>
+</ul>
+<!-- figura: guida-a/ga-atti-editor-comandi.webp | Comandi Controllo rapido, Verifica con checklist, Scarica evidenziato e Versioni, con gli esiti dei controlli | I comandi dell'atto -->
+<table class="tabella">
+<thead><tr><th>Comando</th><th>Effetto</th></tr></thead>
+<tbody>
+<tr><td><span class="tasto">Controllo rapido</span></td><td>verifica i dati obbligatori e i riferimenti normativi su Normattiva (vigenti o no)</td></tr>
+<tr><td><span class="tasto">Verifica con checklist</span></td><td>applica la checklist del modello: punti superati e punti da sistemare negli «Esiti dei controlli»</td></tr>
+<tr><td><span class="tasto">Scarica</span> ▾</td><td>ODT, DOCX (Word), PDF, PDF/A, PDF/A con omissis; «Salva nella cartella (DOCX)» e «Salva nella cartella (PDF/A)»</td></tr>
+<tr><td><span class="tasto">Versioni</span></td><td>apre le <a href="#miei-atti-versioni">versioni</a> dell'atto</td></tr>
+<tr><td>«Salvato alle…»</td><td>l'atto si salva da solo mentre scrivi</td></tr>
+</tbody>
+</table>
+
+<h3 id="miei-atti-versioni">Versioni</h3>
+<p>La finestra «Versioni del documento» elenca ogni versione registrata: numero, data, autore e origine
+(Utente, IA, Importazione, Sistema), impronta, dimensione e formati. Azioni su ogni riga: Scarica, Verifica (il
+file nella cartella è ancora quello?), «Confronta con la precedente», «Ripristina questa versione».</p>
+<ul>
+<li>Una versione nasce solo se il contenuto cambia: lo stesso testo scaricato in ODT, DOCX e PDF è una sola
+versione con più formati.</li>
+<li>Ogni versione ha un'impronta SHA-256; la copia si conserva per 10 anni (valore predefinito), poi resta solo la
+riga con «copia eliminata per scadenza».</li>
+</ul>
+
+<!-- ============================================================== FASI -->
+<h2 id="fasi">Fasi</h2>
+<p class="chi">Permesso <code>atti.fasi</code>. Le fasi le modifica solo l'amministratore.</p>
+<p>Ogni contratto ha nell'archivio una cartella con una sottocartella per fase: gli atti creati per un contratto si
+salvano nella sottocartella della fase scelta. AURA riconosce e crea <strong>solo</strong> le cartelle con il nome
+esatto della fase (maiuscole e minuscole indifferenti). Per ogni fase la <strong>gestione</strong> dice chi
+gestisce ed elimina gli atti: <strong>A</strong> Amministrativi, <strong>R</strong> RUP del contratto (e il suo
+assistente), <strong>M</strong> mista (entrambi).</p>
+<!-- figura: guida-a/ga-atti-fasi.webp | Scheda Fasi con i gruppi Affidamento, Progettazione ed Esecuzione aperto, le fasi 40-43 con sottocartella, descrizione e gestione | La scheda Fasi -->
+
+<h3 id="fasi-affidamento">Affidamento (00-29)</h3>
+<p>Gestione degli Amministrativi: 00_Corrisp, 01_Istruttoria, 02_Normativa, 03_Allegati, 05_Indizione,
+06_Pubblicazioni, 08_Invito, 09_CIG_CUP, 10_Quesiti, 12_Busta_Amm, 13_Busta_Tec, 14_Busta_Eco, 16_Commissione,
+17_Seggio_Gara, 18_Verbali, 20_Controlli, 21_Soccorso, 23_Aggiudicazione, 25_Deroghe, 26_Accesso_Atti,
+29_Contratto.</p>
+<h3 id="fasi-progettazione">Progettazione (30-39)</h3>
+<p>Gestione del RUP: 31_DOCFAP, 32_DIP, 33_PFTE, 34_Esecutivo, 35_Verifica, 36_Validazione, 37_Pareri.</p>
+<h3 id="fasi-esecuzione">Esecuzione (40-60)</h3>
+<table class="tabella">
+<thead><tr><th>Gestione</th><th>Fasi</th></tr></thead>
+<tbody>
+<tr><td>RUP</td><td>40_Professionisti, 47_Consegna, 48_Esecuzione, 49_Contab, 50_Subaffidamenti, 51_Subappalti, 52_Proroghe, 53_Sospensioni, 54_Ultimazione, 56_Allacci, 57_Scia_VVF, 58_Doc_Tecnica, 59_Prove_Verifiche</td></tr>
+<tr><td>Mista</td><td>41_Modifiche, 42_Opzioni, 43_Varianti</td></tr>
+<tr><td>Amministrativi</td><td>44_Ordini, 45_Fatture</td></tr>
+</tbody>
+</table>
+<p>Nei contratti con ordini di lavoro, la contabilità di ogni OdL sta in <code>49_Contab/OdL NN</code>.</p>
+<h3 id="fasi-chiusura">Chiusura (91-98)</h3>
+<p>Gestione del RUP: 91_CRE, 93_Reg_Esec, 95_Collaudo, 97_Consegna_Finale, 98_Revoca.</p>
+<h3 id="fasi-archivio">Archivio (99)</h3>
+<p>99_Archivio: versioni superate e materiale obsoleto (gestione del RUP). La cartella di lavoro
+<code>_Lavoro</code> sta fuori numerazione e non è una fase.</p>
+<p><strong>Per l'amministratore</strong>: <span class="tasto">Nuova fase</span>, la matita per modificare e il cestino
+per eliminare; campi «Codice (00-99)», «Nome», «Nome della sottocartella», «Descrizione», «Ordine».</p>
+
+<!-- ============================================================== LIBRERIA -->
+<h2 id="libreria">Libreria normativa</h2>
+<p class="chi">Permesso <code>atti.libreria</code>; ruoli redattore, controllore o gestore dei modelli. Per
+aggiungere e modificare norme serve <span class="perm usa">Usa</span>.</p>
+<p>Le norme usate negli atti e nei controlli, divise in quattro sotto-schede. I riferimenti scritti negli atti
+vengono verificati qui.</p>
+<!-- figura: guida-a/ga-atti-libreria.webp | Norme di Normattiva con stato vigente, data di aggiornamento notturno e numero di articoli, e il pulsante Aggiungi norma | Libreria normativa, Norme (Normattiva) -->
+<h3 id="libreria-riferimenti">Riferimenti</h3>
+<p>I riferimenti normativi usati negli atti (atto e articolo), salvati anche da «Consulta articolo» con
+<span class="tasto">Salva come riferimento</span>.</p>
+<h3 id="libreria-normattiva">Norme (Normattiva)</h3>
+<p>Le norme scaricate da Normattiva e <strong>aggiornate ogni notte</strong>: titolo, stato (vigente),
+fonte, ora dell'ultimo aggiornamento, numero di articoli. «Cerca per titolo o estremi»;
+<span class="tasto">Aggiungi norma</span> ne aggiunge una nuova.</p>
+<h3 id="libreria-regolamenti">Regolamenti e altre norme</h3>
+<p>Regolamenti interni dell'ente e norme che non sono in Normattiva, caricati a mano (PDF o documenti). AURA
+legge il testo; prima dell'uso lo confermi con <span class="tasto">Conferma il testo</span>. Altri comandi:
+«Consulta articoli», «Modifica dati», «Nuovo testo (modifica)», «Documento originale», «Elimina norma».</p>
+<h3 id="libreria-consulta-articolo">Consulta articolo</h3>
+<p>Scrivi l'URN dell'atto e il numero dell'articolo (o scegli uno degli articoli già in libreria) e premi
+<span class="tasto">Mostra</span>: compare il testo vigente alla data indicata.</p>
+<!-- figura: guida-a/ga-atti-libreria-consulta.webp | Consulta articolo: testo vigente dell'articolo 50 del D.Lgs. 36/2023 con Salva come riferimento | Consulta articolo -->
+
+<!-- ============================================================== CONTROLLO -->
+<h2 id="controllo">Controllo atti</h2>
+<p class="chi">Permesso <code>atti.controllo</code>; ruolo controllore.</p>
+<p>Il controllo successivo di regolarità amministrativa: carichi l'atto, AURA verifica i punti della checklist e
+i riferimenti normativi, il controllore decide l'esito e scarica il verbale. L'elenco mostra ogni controllo con
+l'esito: Conforme, Conforme con rilievi, Non conforme, Analisi in corso.</p>
+<!-- figura: guida-a/ga-atti-controllo.webp | Elenco dei controlli con gli esiti colorati e il pulsante Nuovo controllo | La scheda Controllo atti -->
+<ol class="passi">
+<li><span class="tasto">Nuovo controllo</span>: titolo, tipologia di atto, «Modello a cui corrisponde l'atto»; carica il
+file dell'atto.</li>
+<li>A sinistra il «Testo letto dal sistema», a destra per ogni punto la proposta automatica e la decisione:
+«Esito del controllore», «Nota», «Motivazione (obbligatoria)». <span class="tasto">Rianalizza</span> ripete l'analisi.</li>
+<li><span class="tasto">Esporta il verbale del controllo</span> in PDF, PDF/A, ODT o DOCX. Ci sono anche «Versioni del
+verbale» e «Scarica il file originale».</li>
+</ol>
+
+<!-- ============================================================== MODELLI -->
+<h2 id="modelli">Modelli e checklist</h2>
+<p class="chi">Permesso <code>atti.modelli</code>; gestori dei modelli e amministratori. Il gestore prepara le bozze,
+solo l'amministratore pubblica, disattiva e riattiva.</p>
+<p>I modelli degli atti, le <strong>specificità</strong> (testi che si aggiungono a più modelli) e le
+<strong>checklist</strong> di controllo dell'ente, in tre sotto-schede con il numero degli oggetti. Ogni
+elemento mostra titolo, codice, versione, fase e stato (standard, standard modificato, creato dall'ente, nuovo mai
+pubblicato, in redazione, disattivato). «Mostra disattivati» fa vedere anche quelli spenti. Le <a href="#modelli-proposte">proposte dei redattori</a> si vedono nell'editor del modello, sul capoverso a cui si riferiscono.</p>
+<!-- figura: guida-a/ga-atti-modelli.webp | Elenco dei modelli di atto con codice, versione, fase e stato, il pulsante Nuovo modello | La scheda Modelli e checklist -->
+<table class="tabella">
+<thead><tr><th>Stato</th><th>Per gli atti</th></tr></thead>
+<tbody>
+<tr><td>Abilitato</td><td>si usa la versione pubblicata</td></tr>
+<tr><td>In redazione</td><td>un gestore lavora su una bozza; gli atti usano ancora la versione pubblicata</td></tr>
+<tr><td>Disattivato</td><td>non si usa per gli atti nuovi</td></tr>
+</tbody>
+</table>
+<p><strong>Ciclo di lavoro</strong>: l'editor si apre in sola lettura; <span class="tasto">Inizia a modificare</span>
+crea la bozza (una sola per oggetto, a tuo nome); <span class="tasto">Salva bozza</span> la salva; AURA controlla di
+continuo («Nessun problema» oppure «N errori, M avvisi»); <span class="tasto">Pubblica</span> (solo amministratore,
+senza errori) crea la versione nuova. Gli atti già iniziati restano sulla loro versione. Dal menu ⋮: «Scarta la
+bozza», «Confronta con la versione pubblicata», «Confronta con lo standard», «Sblocca e prendi in carico», «Disattiva»,
+«Riattiva», «Ripristina lo standard».</p>
+<p><strong>Oggetto nuovo</strong>: <span class="tasto">Nuovo modello</span> (o nuova specificità o checklist),
+codice, «Parti da» «Vuoto» o «Copia di: …», <span class="tasto">Crea la bozza</span>.</p>
+
+<h3 id="modelli-editor-modello">Editor del modello</h3>
+<p>Tre colonne: <strong>struttura</strong> (domande iniziali, le quattro fasi, sezioni e capoversi),
+<strong>elemento scelto</strong> e <strong>anteprima</strong>. Per ogni capoverso si decide «Quando compare»
+(condizioni sulle risposte), i dati da compilare (testo, numero, data, importo, scelta tra opzioni, elenco di righe,
+CIG, CUP, codice fiscale o partita IVA…) e i valori calcolati. Gli «Scenari di prova» salvano risposte di prova per
+rivedere l'anteprima.</p>
+<h3 id="modelli-editor-checklist">Editor della checklist</h3>
+<p>I controlli della checklist («Aggiungi un controllo»), ciascuno con la sua regola, le norme citate e i
+capoversi collegati del modello; il livello dice se la checklist è generica, di un modello o di una specificità.</p>
+<h3 id="modelli-proposte">Proposte dei redattori</h3>
+<p>I testi riscritti dai redattori nella redazione di un atto, proposti come nuovo testo di un capoverso. Il gestore
+li vede con il modello e il capoverso, li applica alla bozza (<span class="tasto">Applica alla bozza</span>) o li respinge
+(<span class="tasto">Respingi</span>, con il motivo facoltativo).</p>
+
+<!-- ============================================================== ASSISTENTE -->
+<h2 id="assistente">Assistente</h2>
+<p class="chi">Permesso <code>atti.assistente</code>; il modulo dell'assistente dev'essere attivo per l'ente.</p>
+<p>La chat con l'intelligenza artificiale: scrive e rivede testi, riassume, risponde sui documenti che carichi e,
+scegliendo un <strong>argomento</strong>, risponde sulle norme ufficiali vigenti citandone gli estremi. Ogni
+citazione è verificata sul testo. L'avviso in alto ricorda sempre: verifica ciò che propone.</p>
+<!-- figura: guida-a/ga-atti-assistente.webp | Assistente con l'argomento Prevenzione incendi: domanda, risposta con citazioni verificate e fonti usate aperte, pannello Documenti a destra | La scheda Assistente -->
+<table class="tabella">
+<thead><tr><th>Comando</th><th>Effetto</th></tr></thead>
+<tbody>
+<tr><td>«Scrivi un messaggio o incolla un testo» + <span class="tasto">Invia</span></td><td>invia la domanda (Maiusc + Invio va a capo)</td></tr>
+<tr><td>Copia la risposta</td><td>copia il testo della risposta</td></tr>
+<tr><td><span class="tasto">Nuova conversazione</span></td><td>riparte da zero e toglie i documenti caricati</td></tr>
+<tr><td>«Cerca anche in:»</td><td>vedi <a href="#assistente-cerca-anche-in">Cerca anche in</a></td></tr>
+</tbody>
+</table>
+<div class="attenzione"><p><strong>Attenzione.</strong> La conversazione non si salva sul server: si perde ricaricando
+la pagina o con «Nuova conversazione». Copia quello che ti serve.</p></div>
+<!-- figura: guida-a/ga-atti-assistente-vuota.webp | Assistente generale vuoto con gli argomenti, Cerca anche in, il campo del messaggio e il pannello Documenti con Carica evidenziato | Una conversazione nuova -->
+
+<h3 id="assistente-argomenti">Argomenti e fonti</h3>
+<p>Sopra la chat si sceglie <strong>Generale</strong> o un argomento dell'assistente specialistico: Ambiente,
+Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità. Con un argomento
+l'assistente:</p>
+<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#argomenti-specialistico">Argomenti e assistente specialistico nella pagina Assistente AI</a>.</p>
+<ul>
+<li>risponde sulle <strong>norme ufficiali vigenti</strong> e sui documenti dell'argomento (circolari, regole
+tecniche, sentenze, pareri), citando atto, articolo e comma;</li>
+<li>usa la normativa e i bandi aperti della <strong>regione</strong> scelta accanto agli argomenti (predefinita
+quella dell'ente);</li>
+<li>chiude con «Fonti usate (N)», un elenco apribile delle fonti con il collegamento al testo; una fonte citata ma
+non ricevuta diventa un avviso.</li>
+</ul>
+<p>Le caselle sotto gli argomenti: «Solo fonti normative ufficiali vigenti» (accesa con un argomento),
+«Integra con il RAG» (aggiunge i passaggi dell'archivio documentale dell'ente), «Integra con ricerche su internet»
+(usa il motore configurato in <a href="@/guida/archivi.html#ricerca-web">Archivi → Ricerca web</a>; la domanda viene
+pseudonimizzata prima di uscire). L'argomento <strong>Sanità</strong> copre strutture sanitarie, ospedali, edilizia
+sanitaria, autorizzazione e accreditamento, e può usare i dati di posti letto e degenze. Le fonti di ogni argomento
+si curano in <a href="@/guida/archivi.html#argomenti">Archivi → Argomenti</a>.</p>
+<!-- figura: guida-a/ga-atti-assistente-opzioni.webp | Argomenti con Prevenzione incendi evidenziato, la regione e le caselle delle fonti | Argomento, regione e fonti -->
+<!-- figura: guida-a/ga-atti-assistente-sanita.webp | Argomento Sanità con il RAG: risposta su standard della Casa della Comunità e posti letto con le fonti usate | L'argomento Sanità -->
+
+<h3 id="assistente-documenti">Documenti caricati</h3>
+<p>Nel pannello <strong>Documenti</strong> a destra, <span class="tasto">Carica</span> aggiunge delibere, determine,
+leggi o altri documenti (pdf, docx, odt, txt, jpg, png; anche scansioni). Le domande usano <strong>solo i documenti
+selezionati</strong> con la casella; la barra dice quanto spazio resta. I documenti restano fino a «Nuova
+conversazione», al ricaricamento della pagina o dopo due ore senza uso. Serve il collegamento al RAG dell'ente:
+senza, l'assistente fa solo chat libera.</p>
+<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#documenti">Documenti caricati e RAG nella pagina Assistente AI</a>.</p>
+<!-- figura: guida-a/ga-atti-assistente-documenti.webp | Domanda su capitolato e offerta caricati: risposta con citazioni dei documenti e i pulsanti Riassumi, Confronta, Estrai | Domande sui documenti caricati -->
+
+<h3 id="assistente-cerca-anche-in">Cerca anche in</h3>
+<p>Sotto la chat, «Cerca anche in:» aggiunge alla domanda gli estratti trovati nei <strong>documenti di un
+contratto</strong> (gli stessi della scheda <a href="@/guida/contratti.html#contratti-scheda-contratto-documenti">Documenti</a>)
+o nei <strong>tuoi atti</strong>, sempre con i tuoi permessi. Zero risultati non provano che una cosa manchi.</p>
+
+<h3 id="assistente-citazioni">Citazioni verificate</h3>
+<p>Ogni citazione è un pulsante accanto alla frase. AURA cerca la frase citata nel testo del documento (tollera spazi,
+maiuscole, punteggiatura, parole spezzate) e ne colora l'esito:</p>
+<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#citazioni">Citazioni verificate nella pagina Assistente AI</a>.</p>
+<table class="tabella">
+<thead><tr><th>Esito</th><th>Significato</th></tr></thead>
+<tbody>
+<tr><td>verde</td><td>verificata: la frase è nel documento, nella parte indicata</td></tr>
+<tr><td>giallo</td><td>trovata con piccole differenze o in un'altra parte</td></tr>
+<tr><td>grigio</td><td>non verificata, oppure documento non leggibile</td></tr>
+</tbody>
+</table>
+<p>Un clic apre il confronto: la frase citata e il passaggio del documento evidenziato.</p>
+<!-- figura: guida-a/ga-atti-citazione.webp | Dettaglio di una citazione verificata: frase citata dall'assistente e passaggio della norma evidenziato in verde | Una citazione verificata -->
+
+<h3 id="assistente-azioni">Riassumi, Confronta, Estrai</h3>
+<p>Sotto i documenti: <span class="tasto">Riassumi</span> i documenti selezionati, <span class="tasto">Confronta</span>
+(almeno due) ed <span class="tasto">Estrai…</span> («Cosa estrarre dai documenti selezionati?»). Anche queste risposte
+hanno citazioni verificate.</p>
+
+<h3 id="assistente-ia">Intelligenza artificiale interna ed esterna</h3>
+<p>L'assistente usa il modello configurato dall'ente: <strong>interno</strong> (sui server dell'ente) oppure
+<strong>esterno</strong> (un fornitore cloud). Con un modello esterno compare un avviso: non inserire né caricare
+dati personali. I contenuti riservati restano sul modello interno o non vengono inviati; i testi diretti all'esterno
+possono essere pseudonimizzati. Il testo dei documenti è trattato come dato: eventuali istruzioni nascoste dentro
+vengono ignorate e segnalate. Ogni richiesta resta nel Registro IA, senza i testi. Tutti i dettagli nella pagina
+<a href="@/assistente-ai.html">Assistente AI</a>.</p>
+<!-- figura: guida-a/ga-atti-assistente-esterno.webp | Avviso su fondo rosa: il testo e i passaggi dei documenti vengono inviati a un fornitore esterno all'ente, non inserire dati personali | L'avviso del modello esterno -->
+
+<h2 id="vedi-anche">Vedi anche</h2>
+<ul>
+<li><a href="@/manuale/atto-da-modello.html">Manuale: redigere un atto da modello</a> e
+<a href="@/manuale/ricerca-assistente.html">fare una ricerca con l'assistente</a>.</li>
+<li><a href="@/assistente-ai.html">Assistente AI</a>: argomenti, citazioni, IA interna ed esterna, configurazione.</li>
+<li><a href="@/per/rup.html">AURA per il RUP</a>, <a href="@/per/amministrativi.html">per il personale amministrativo</a>,
+<a href="@/per/ente-trasparenza.html">per la trasparenza e l'anticorruzione</a>.</li>
+<li><a href="@/guida/contratti.html">Contratti</a>: da dove nascono gli atti dei contratti.</li>
+</ul>

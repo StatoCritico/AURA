@@ -1,0 +1,28 @@
+{
+  "titolo": "Energia",
+  "icona": "bolt",
+  "tipo": "vetrina",
+  "intro": "La stessa vista degli edifici, pensata per chi segue impianti e consumi. Le funzioni specifiche per l'energia sono in arrivo.",
+  "diapositive": [
+    {
+      "img": "home/energia-elenco.webp",
+      "alt": "Energia: elenco degli edifici e vista 3D",
+      "titolo": "Edifici e mappa",
+      "testo": "Elenco a sinistra, mappa a destra: un clic su un edificio della mappa lo sceglie nell'elenco."
+    },
+    {
+      "img": "home/energia-dismessi.webp",
+      "alt": "Elenco con anche gli edifici dismessi e mappa in 2D",
+      "titolo": "Anche i dismessi",
+      "testo": "Con «Anche dismessi» compaiono gli edifici non più in uso; quelli senza coordinate sono segnalati."
+    },
+    {
+      "img": "home/energia-modello.webp",
+      "alt": "Vista Modello dell'edificio scelto, con tetti e finestre indicative",
+      "titolo": "Vista Modello",
+      "testo": "Il volume dell'edificio con tetti e finestre: un punto di partenza per diagnosi e interventi.",
+      "link": "@/guida/energia.html",
+      "etichetta_link": "Energia nella Guida"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "titolo": "Assistente",
+  "icona": "smart_toy",
+  "tipo": "vetrina",
+  "intro": "Un assistente per scrivere, rivedere e cercare, che risponde sulle norme vigenti e dice da dove prende ogni frase.",
+  "diapositive": [
+    {
+      "img": "home/assistente-risposta.webp",
+      "alt": "Risposta dell'assistente specialistico con citazioni e l'elenco delle fonti usate",
+      "titolo": "Risposte con le fonti",
+      "testo": "Con un argomento scelto, l'assistente risponde sulle norme ufficiali vigenti e cita atto, articolo e comma. Sotto la risposta, «Fonti usate» elenca i passaggi letti."
+    },
+    {
+      "img": "home/assistente-argomenti.webp",
+      "alt": "Argomenti dell'assistente: Generale, Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità",
+      "titolo": "Argomenti specialistici",
+      "testo": "Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti e Sanità. Si può integrare con l'archivio documentale dell'ente (RAG) e con ricerche su internet."
+    },
+    {
+      "img": "home/assistente-citazione.webp",
+      "alt": "Finestra di una citazione verificata con il passaggio evidenziato nel testo vigente della norma",
+      "titolo": "Citazioni verificate",
+      "testo": "Ogni citazione è un pulsante: AURA cerca la frase nel testo e la colora di verde se la trova. Un clic apre l'estratto evidenziato."
+    },
+    {
+      "img": "home/assistente-documenti.webp",
+      "alt": "Domande sui documenti caricati con le azioni Riassumi, Confronta ed Estrai",
+      "titolo": "Domande sui tuoi documenti",
+      "testo": "Carica capitolati, offerte, verbali, anche scansioni. Poi chiedi, oppure usa «Riassumi», «Confronta» ed «Estrai…»."
+    },
+    {
+      "img": "home/assistente-sanita.webp",
+      "alt": "Argomento Sanità con i dati di posti letto e degenze e un documento dell'ente",
+      "titolo": "Anche sulla sanità",
+      "testo": "L'argomento Sanità unisce le norme su strutture, accreditamento ed edilizia sanitaria ai dati di posti letto e degenze dell'azienda.",
+      "link": "@/guida/atti.html#assistente",
+      "etichetta_link": "Assistente nella Guida"
+    }
+  ]
+}

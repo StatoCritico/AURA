@@ -1,0 +1,112 @@
+{
+ "titolo": "Creare e gestire un contratto: i passi",
+ "icona": "handshake",
+ "intro": "Dall'elenco dei contratti alla scheda: dati, assistente al RUP, ruoli, ordini di lavoro, cartelle, atti e storico.",
+ "tipo": "passi",
+ "diapositive": [
+  {
+   "img": "manuale/contratto-elenco.webp",
+   "alt": "Barra di Contratti con la scheda Contratti e la sotto-voce Diretti evidenziate, sopra l'elenco dei contratti",
+   "titolo": "Apri l'elenco dei contratti",
+   "testo": "Vai in <span class=\"percorso\">Contratti → Contratti</span> e scegli la famiglia: Diretti, Accordi quadro, Contratti applicativi, Gare o Global.",
+   "link": "@/guida/contratti.html#contratti",
+   "etichetta_link": "Contratti nella Guida"
+  },
+  {
+   "img": "manuale/contratto-filtri.webp",
+   "alt": "Filtri dei contratti: lettere della categoria e menu Fase aperto con le fasi del contratto",
+   "titolo": "Filtra per categoria, anno e fase",
+   "testo": "Le lettere della categoria sono interruttori (più lettere insieme si sommano); «Tutte» le spegne. Poi Anno, Classificazione, Fase e Operatore.",
+   "link": "@/guida/contratti.html#contratti",
+   "etichetta_link": "Filtri nella Guida"
+  },
+  {
+   "img": "manuale/contratto-apri-scheda.webp",
+   "alt": "Riga del contratto 26L03 selezionata e pulsante Scheda singola evidenziato",
+   "titolo": "Apri la scheda del contratto",
+   "testo": "Doppio clic sulla riga, oppure selezionala e premi <span class=\"tasto\">Scheda singola</span>. Con le frecce passi al contratto precedente o successivo.",
+   "link": "@/guida/contratti.html#contratti-scheda-contratto",
+   "etichetta_link": "Scheda del contratto"
+  },
+  {
+   "img": "manuale/contratto-codice.webp",
+   "alt": "Scheda del contratto 26L03 con i campi Codice, Categoria e Sigla evidenziati in grigio",
+   "titolo": "Il codice è fisso",
+   "testo": "Il codice lo assegna l'archivio alla nascita: 26L03 = anno 2026, Lavori, progressivo 03. Codice, anno, categoria e sigla non si cambiano (caselle grigie).",
+   "link": "@/guida/contratti.html#categorie",
+   "etichetta_link": "Categorie e codici"
+  },
+  {
+   "img": "manuale/contratto-dati.webp",
+   "alt": "Campi della scheda del contratto con Fase e RUP evidenziati",
+   "titolo": "Aggiorna i dati e il RUP",
+   "testo": "Tipo, Fase, Classificazione, RUP, CIG, CUP, importo e date si modificano nella scheda: Invio o il cambio di campo salvano, Esc annulla.",
+   "link": "@/guida/contratti.html#contratti-scheda-contratto-dati",
+   "etichetta_link": "Dati del contratto"
+  },
+  {
+   "img": "manuale/contratto-assistenti.webp",
+   "alt": "Scheda Assistenti di Contratti con l'elenco dei contratti e degli assistenti al RUP",
+   "titolo": "Associa l'assistente al RUP",
+   "testo": "In <span class=\"percorso\">Contratti → Assistenti</span> il RUP sceglie per ogni suo contratto un assistente tra i RUP attivi. L'assistente prepara gli atti come il RUP.",
+   "link": "@/guida/contratti.html#assistenti",
+   "etichetta_link": "Assistenti nella Guida"
+  },
+  {
+   "img": "manuale/contratto-ruoli.webp",
+   "alt": "Scheda Ruoli del contratto AQ03CA04 con il pulsante Nuovo ruolo evidenziato",
+   "titolo": "Registra i ruoli",
+   "testo": "Nella scheda <span class=\"tasto\">Ruoli</span> aggiungi direttore dei lavori, coordinatore della sicurezza, collaudatore… con <span class=\"tasto\">Nuovo ruolo</span>.",
+   "link": "@/guida/contratti.html#contratti-scheda-contratto-ruoli",
+   "etichetta_link": "Ruoli nella Guida"
+  },
+  {
+   "img": "manuale/contratto-ordini.webp",
+   "alt": "Scheda Ordini di lavoro con ordinato e residuo e il pulsante Nuovo ordine di lavoro",
+   "titolo": "Emetti gli ordini di lavoro",
+   "testo": "In <span class=\"tasto\">Ordini di lavoro</span> vedi ordinato e residuo; <span class=\"tasto\">Nuovo ordine di lavoro</span> crea l'OdL «AQ03CA04 OdL 06». Gli annullati non contano.",
+   "link": "@/guida/contratti.html#contratti-scheda-contratto-ordini-lavoro",
+   "etichetta_link": "Ordini di lavoro"
+  },
+  {
+   "img": "manuale/contratto-fasi-cartelle.webp",
+   "alt": "Scheda Fasi di Atti con i gruppi di fasi e le sottocartelle della fase Esecuzione",
+   "titolo": "Fasi e cartelle",
+   "testo": "Ogni contratto ha nell'archivio una cartella con una sottocartella per fase (00-99). Gli atti finiscono nella sottocartella della fase scelta.",
+   "link": "@/guida/atti.html#fasi",
+   "etichetta_link": "Fasi nella Guida"
+  },
+  {
+   "img": "manuale/contratto-crea-atto.webp",
+   "alt": "Scheda Dati del contratto con il pulsante Crea atto evidenziato",
+   "titolo": "Crea un atto dal contratto",
+   "testo": "<span class=\"tasto\">Crea atto</span> apre il Nuovo atto in Atti con il contratto già scelto: fase, modello e cartella sono pronti.",
+   "link": "@/manuale/atto-da-modello.html",
+   "etichetta_link": "Redigere un atto"
+  },
+  {
+   "img": "manuale/contratto-cronologia.webp",
+   "alt": "Scheda Cronologia del contratto con gli eventi per anno, i filtri e una lacuna segnalata",
+   "titolo": "Leggi la cronologia",
+   "testo": "La cronologia mette in fila gli eventi ricavati dai dati e dai documenti delle cartelle, con la fonte di ognuno, e segnala lacune e conflitti.",
+   "link": "@/guida/contratti.html#contratti-scheda-contratto-cronologia",
+   "etichetta_link": "Cronologia"
+  },
+  {
+   "img": "manuale/contratto-documenti.webp",
+   "alt": "Scheda Documenti con la ricerca «impermeabilizzazione» e i passaggi trovati nei file",
+   "titolo": "Cerca nei documenti",
+   "testo": "<span class=\"tasto\">Cerca nei documenti del contratto</span> trova le parole dentro i file della cartella del contratto, con il passaggio e la pagina.",
+   "link": "@/guida/contratti.html#contratti-scheda-contratto-documenti",
+   "etichetta_link": "Documenti"
+  },
+  {
+   "img": "manuale/contratto-storico.webp",
+   "alt": "Scheda Storico con le modifiche campo per campo, i valori prima e dopo e l'utente",
+   "titolo": "Controlla lo storico",
+   "testo": "Lo <span class=\"tasto\">Storico</span> registra ogni modifica campo per campo: quando, valore prima e dopo, chi l'ha fatta.",
+   "link": "@/guida/contratti.html#contratti-scheda-contratto-storico",
+   "etichetta_link": "Storico"
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+  "titolo": "Visure",
+  "icona": "download",
+  "tipo": "vetrina",
+  "intro": "Visure, planimetrie ed estratti di mappa per molte sedi insieme, con il tuo SPID o la CIE. AURA non chiede e non conserva credenziali.",
+  "diapositive": [
+    {
+      "img": "per/pat-visure-accedi.webp",
+      "alt": "Visure, scheda Accedi: scelta del canale e pulsante Apri l'accesso",
+      "titolo": "Scegli il canale",
+      "testo": "SISTER dell'ente o Consultazione personale, poi «Apri l'accesso». Verifica prima la convenzione SISTER dell'ente.",
+      "link": "@/guida/patrimonio.html#visure-accedi",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/pat-visure-aperto.webp",
+      "alt": "Pagina di accesso dell'Agenzia delle Entrate nel riquadro, con SPID o CIE",
+      "titolo": "Entra con SPID o CIE",
+      "testo": "Nel riquadro c'è la pagina dell'Agenzia: fai clic dentro e accedi come sul sito.",
+      "link": "@/guida/patrimonio.html#visure-accedi",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/pat-visure-scarica.webp",
+      "alt": "Scelta delle sedi e dei documenti da scaricare",
+      "titolo": "Sedi e documenti",
+      "testo": "Scegli le sedi (per ambito, comune, in uso o dismesse) e i documenti: visura aggiornata o storica, planimetria, mappa.",
+      "link": "@/guida/patrimonio.html#visure-scarica",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/pat-visure-in-corso.webp",
+      "alt": "Scarico in corso con avanzamento ed esiti per sede",
+      "titolo": "Lo scarico",
+      "testo": "AURA scarica un documento alla volta e conta gli esiti: ok, non disponibili, errori.",
+      "link": "@/guida/patrimonio.html#visure-scarica",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/pat-visure-archivio.webp",
+      "alt": "Archivio delle visure di una sede, per sottocartella",
+      "titolo": "L'archivio",
+      "testo": "I file restano nella cartella delle visure, ordinati per ambito e sede.",
+      "link": "@/guida/patrimonio.html#visure-archivio",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/pat-visure-allinea.webp",
+      "alt": "Allinea dati: differenze tra visure e catasto da applicare",
+      "titolo": "Allinea il catasto",
+      "testo": "AURA legge le visure, mostra le differenze con il catasto e lo aggiorna solo dopo la tua conferma.",
+      "link": "@/manuale/visure-catasto.html",
+      "etichetta_link": "Flusso completo nel Manuale"
+    }
+  ]
+}

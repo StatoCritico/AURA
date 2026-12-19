@@ -1,0 +1,34 @@
+{
+  "titolo": "Trasparenza",
+  "icona": "visibility",
+  "tipo": "vetrina",
+  "intro": "Verifiche degli obblighi di pubblicazione, anticorruzione e performance, con pagine pubbliche pronte per il sito dell'ente.",
+  "diapositive": [
+    {
+      "img": "home/trasparenza-verifiche.webp",
+      "alt": "Verifiche ANAC: analisi di una pagina web o di documenti",
+      "titolo": "Verifiche ANAC",
+      "testo": "Si analizza una pagina di Amministrazione trasparente o un documento con gli schemi ANAC e si ottiene un verbale."
+    },
+    {
+      "img": "home/trasparenza-anticorruzione.webp",
+      "alt": "Anticorruzione: elenco dei procedimenti",
+      "titolo": "Anticorruzione",
+      "testo": "Mappatura dei processi, catalogo dei rischi, misure, monitoraggio e relazioni."
+    },
+    {
+      "img": "home/trasparenza-art35.webp",
+      "alt": "Dati per la trasparenza dell'art. 35 di un procedimento",
+      "titolo": "Procedimenti (art. 35)",
+      "testo": "I dati di ogni procedimento, pubblicati in una pagina pubblica da collegare al sito dell'ente."
+    },
+    {
+      "img": "home/trasparenza-performance.webp",
+      "alt": "Performance: obiettivi del PIAO",
+      "titolo": "Performance",
+      "testo": "Gli obiettivi del PIAO con lo stato di avanzamento e le proposte di modifica.",
+      "link": "@/guida/trasparenza.html",
+      "etichetta_link": "Trasparenza nella Guida"
+    }
+  ]
+}

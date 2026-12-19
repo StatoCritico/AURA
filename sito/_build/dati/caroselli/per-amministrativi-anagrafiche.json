@@ -1,0 +1,40 @@
+{
+  "titolo": "Contratti e anagrafiche",
+  "icona": "handshake",
+  "tipo": "vetrina",
+  "intro": "Prima degli atti, i dati giusti: gare, operatori, RUP, codici.",
+  "diapositive": [
+    {
+      "img": "per/amm-gare.webp",
+      "alt": "Elenco delle gare con i filtri",
+      "titolo": "Gare e contratti",
+      "testo": "Le gare hanno un codice proprio (anno, G, progressivo); dai filtri trovi subito quelle in corso.",
+      "link": "@/guida/contratti.html#contratti-gare",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/amm-operatori.webp",
+      "alt": "Operatori economici: imprese, professionisti, enti",
+      "titolo": "Operatori economici",
+      "testo": "Imprese, professionisti ed enti con partita IVA, codice fiscale e PEC. Si importano da CSV o Excel con l'anteprima; non si cancellano, si chiudono.",
+      "link": "@/guida/contratti.html#operatori",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/amm-rup.webp",
+      "alt": "Anagrafica dei RUP usata negli atti",
+      "titolo": "Anagrafica dei RUP",
+      "testo": "I dati dei RUP usati negli atti. Codice fiscale e data di nascita si modificano solo con «Usa».",
+      "link": "@/guida/contratti.html#rup",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/amm-codici.webp",
+      "alt": "Codici dei contratti pubblici con le date di validità",
+      "titolo": "Codici dei contratti pubblici",
+      "testo": "Ogni contratto tiene il codice vigente alla nascita, e i modelli di atto lo seguono.",
+      "link": "@/guida/contratti.html#codici",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

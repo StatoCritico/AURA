@@ -1,0 +1,24 @@
+{
+  "titolo": "Il patrimonio a colpo d'occhio",
+  "icona": "map",
+  "tipo": "vetrina",
+  "intro": "Le sedi dell'ente sulla mappa, con le viste 3D per le riunioni.",
+  "diapositive": [
+    {
+      "img": "per/dir-mappa.webp",
+      "alt": "Le sedi dell'ente sulla mappa",
+      "titolo": "Le sedi",
+      "testo": "Ospedali, sedi del territorio e terreni, per ambito.",
+      "link": "@/guida/patrimonio.html#mappa",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/mappa-modello.webp",
+      "alt": "Vista Modello: edifici dell'ospedale con tetti e finestre indicative",
+      "titolo": "Vista Modello",
+      "testo": "L'ospedale in 3D con tetti e finestre.",
+      "link": "@/guida/patrimonio.html#mappa-viste",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

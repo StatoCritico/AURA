@@ -1,0 +1,153 @@
+## Regole di dominio
+
+### Codici dei contratti
+
+Ogni contratto ha un codice che dice famiglia, anno e categoria. Codice, anno, categoria, progressivo e
+sigla sono **fissi dalla creazione**. Dettagli: @/guida/contratti.html#codici-contratto
+
+| Famiglia | Forma del codice | Esempio | Sotto-voce di Contratti |
+|---|---|---|---|
+| Affidamento diretto e altri tipi (anche senza tipo) | `AAXNN`: anno a due cifre, lettera della categoria, progressivo | `26L05` | Diretti |
+| Accordo quadro (tipo AQ) | `AQNN` | `AQ03` | Accordi quadro |
+| Contratto applicativo (tipo CA) | `AQNNCANN`: accordo quadro + numero dell'applicativo | `AQ03CA04` | Contratti applicativi |
+| Gara (tipo BG) | `AAGNN`: la G sta solo nel codice, la gara ha la sua categoria | `27G01` | Gare |
+| Global service (tipo GS) | `GSNN` | `GS04` | Global |
+
+- **Lettere della categoria** (valori fissi del database, scheda Categorie): **L** Lavori, **F** Forniture,
+  **S** Servizi, **I** Servizi professionali, **E** Servizi professionali energy, **U** Utenze, **P** Patrimonio,
+  **O** Occasionali, **R** PNRR, **A** Emergenze e calamità. Le lettere non si aggiungono; i nomi si possono
+  adattare all'ente nell'installazione (`CONTRATTI_CATEGORIE_ETICHETTE`, es. la A con il nome dell'evento).
+  @/guida/contratti.html#categorie
+- Le sigle di tipo AQ, CA, BG, GS decidono il codice: non si cambiano né si chiudono.
+- **Codici** (scheda): le versioni del codice dei contratti pubblici dal D.Lgs. 50/2016 in poi (es. D.Lgs.
+  36/2023, con il correttivo). Ogni contratto tiene il codice vigente quando è nato e i modelli di atto lo
+  seguono.
+- **Fase del contratto** (campo «Fase», dice a che punto è): pianificazione, istruttoria, gara, affidamento,
+  esecuzione, sospensione, collaudo, verifica, consegna, chiusura, revoca. **Non confonderla** con le fasi
+  00-99, che sono le sottocartelle dei documenti.
+- Nell'elenco i filtri per categoria sono interruttori (più lettere = tutte quelle categorie); poi anno,
+  classificazione, fase, operatore. «Crea atto» apre Atti → Nuovo atto con il contratto già scelto. I
+  contratti nascono nell'archivio dell'ente, che assegna il codice («Aggiungi contratto» oggi è disattivato).
+
+### Scheda del contratto
+
+Doppio clic su una riga. Schede: **Dati** · **Ordini di lavoro** (non negli accordi quadro né nei servizi
+professionali) · **Contratti applicativi** (solo negli accordi quadro) · **Ruoli** (o **Ruoli coperti** nei
+servizi professionali) · **Cronologia** (eventi ricostruiti dai dati e dai documenti delle cartelle di fase,
+con fonte, conflitti e lacune; esportazione CSV e DOCX) · **Documenti** (ricerca nel testo dei file della
+cartella, indicizzati dal worker ogni 10 minuti) · **Storico** (ogni modifica campo per campo, con l'autore).
+@/guida/contratti.html#contratti-scheda-contratto
+
+### Ordini di lavoro (OdL)
+
+- Gli OdL **sostituiscono gli interventi** in tutti i contratti **tranne accordi quadro e servizi
+  professionali**. Gli interventi già inseriti si vedono ancora, accanto all'OdL che li ha sostituiti, ma non
+  si creano né modificano più.
+- **Nome**: codice del contratto + «OdL» + numero a due cifre: `AQ03CA04 OdL 02`, `26L05 OdL 01`. AURA
+  riconosce anche `AQ3CA4 OdL 2`, `AQ03CA04-OdL02`, «OdL 4.02» o «04.02» dentro un accordo quadro, «OdL 02»
+  nel contratto aperto; nel testo libero serve la parola «OdL»; se il nome è ambiguo AURA mostra le
+  possibilità.
+- Ogni OdL ha progetto, avvio, importo; in alto il riepilogo con ordini validi, **ordinato**, importo del
+  contratto e **residuo** (gli annullati non contano). **Stati**: emesso, in corso, sospeso, concluso,
+  annullato.
+- **Contabilità**: nei contratti applicativi SAL e certificati seguono il contratto; negli altri ogni OdL ha
+  la sottocartella `49_Contab/OdL NN`, una numerazione propria di SAL e certificati, contabilizzato,
+  liquidato e residuo. In Atti → Nuovo atto si sceglie l'«Ordine di lavoro».
+- Un OdL con atti collegati **non si elimina: si annulla**. I ruoli (DL, CSE…) restano del contratto.
+@/guida/contratti.html#contratti-scheda-contratto-ordini-lavoro
+
+### RUP e assistenti al RUP
+
+- **RUP** (Contratti → RUP): anagrafica dei responsabili unici del progetto usata negli atti; importazione o
+  aggiornamento da un elenco Word con anteprima; solo l'amministratore unisce i doppioni ed elimina (i
+  contratti vanno prima riversati su un altro RUP). Un RUP si disattiva togliendo «Attivo».
+  @/guida/contratti.html#rup
+- **Assistente al RUP** (Contratti → Assistenti): ogni RUP associa a ciascun suo contratto un assistente,
+  scelto tra i RUP attivi e diverso dal RUP del contratto. Possono associarlo il RUP del contratto (per i
+  suoi) e gli amministratori (per tutti); serve «Usa» sulla scheda. Comandi «Conferma», «Cambia», «Togli».
+- L'assistente ha sul contratto **gli stessi poteri del RUP** (I miei atti: apertura, modifica, verifiche;
+  Home; strumenti MCP; eliminazione nelle fasi gestite dal RUP e miste); il registro annota quando ha agito
+  come assistente. **Restano solo del RUP**: i segnaposto `rup_*` dei modelli, l'invio a Bitrix24, gli
+  avvisi normativi.
+- Se il RUP del contratto cambia, l'associazione resta ma «da confermare»; se il nuovo RUP è proprio
+  l'assistente, l'associazione si toglie da sola. @/guida/contratti.html#assistenti
+
+### Ruoli nei contratti
+
+Tipi di ruolo (Contratti → Tipi di ruolo): direttore dei lavori (DL), direttore dell'esecuzione (DEC),
+coordinatori della sicurezza (CSP, CSE), collaudatore, progettista, verificatore, assistente al RUP…, con i
+nomi alternativi con cui vengono riconosciuti nei dati importati. Nella scheda del contratto, Ruoli: ruolo,
+persona, fase, dal, al, compenso. @/guida/contratti.html#tipi-ruolo
+
+### Fasi 00-99 (cartelle dei documenti)
+
+Ogni contratto ha una cartella nell'archivio CONTRATTI dell'ente; dentro, una sottocartella per fase con il
+nome esatto `NN_Nome` (AURA riconosce e crea **solo** le cartelle con il nome esatto, maiuscole indifferenti).
+Gli atti di «I miei atti» vanno in `<cartella del contratto>/<NN_Fase>`. La colonna **Gestione** dice chi
+gestisce, e quindi può eliminare, gli atti della fase: **Amministrativi** (di qualunque contratto), **RUP**
+(il RUP del contratto e il suo assistente), **Mista** (entrambi). L'amministratore elimina sempre.
+`_Lavoro` è una cartella di lavoro fuori numerazione, non una fase. Le fasi le modifica l'amministratore
+(Atti → Fasi). @/guida/atti.html#fasi
+
+{{FASI}}
+
+### Atti
+
+- **I miei atti** (@/guida/atti.html#miei-atti): atti dell'utente; Admin e Amministrativi vedono tutti, un RUP
+  i propri e quelli dei suoi contratti, gli altri i propri. **Nuovo atto**: per un contratto o libero, fase,
+  modello (adatto a fase e tipo di contratto), codice dei contratti pubblici (predefinito quello vigente),
+  ordine di lavoro.
+- **Editor**: a sinistra domande iniziali e le 4 fasi dell'atto con i dati; a destra azioni, esiti dei
+  controlli e atto completo aggiornato mentre si scrive; «Riscrivi», «Spiegazione», «Aggiungi riferimenti
+  dalla libreria normativa», «Scarica il documento», «Versioni». Un testo riscritto si può proporre al
+  gestore dei modelli.
+- **Versioni**: una versione nasce solo se il contenuto cambia (stesso testo in ODT, DOCX, PDF, PDF/A = una
+  versione); impronta SHA-256, copia conservata 10 anni (`AURA_VERSIONI_ANNI`), verifica del file nella
+  cartella, confronto, ripristino.
+- **Controllo atti** (ruolo controllore): controllo successivo di regolarità amministrativa. Si carica
+  l'atto, AURA verifica i punti della checklist e i riferimenti normativi e propone un esito per punto; il
+  controllore decide («Esito del controllore», «Motivazione (obbligatoria)») ed esporta il verbale (PDF,
+  PDF/A, ODT, DOCX). Esiti: Conforme, Conforme con rilievi, Non conforme.
+- **Modelli e checklist**: modelli degli atti, specificità (testi comuni a più modelli) e checklist di
+  controllo. Il gestore dei modelli prepara le bozze (condizioni «Quando compare», dati, valori calcolati,
+  scenari di prova); **solo l'amministratore pubblica**. Gli atti già iniziati restano sulla versione del
+  modello con cui sono nati.
+- **Libreria normativa**: norme da Normattiva aggiornate ogni notte, regolamenti e norme caricate a mano,
+  consultazione degli articoli vigenti.
+
+### Patrimonio
+
+- Gerarchia: **ambiti** → **comuni** → **sedi** (immobili, terreni, immobili da reddito, fabbricati
+  dismessi) → **padiglioni**; per ogni sede le **unità catastali** (scheda Catasto) e le **superfici**
+  (interna, pavimentata, verde, scoperta, catastale).
+- Nelle tabelle **nessuna riga si cancella: si chiude** (validità). Comandi comuni: Elenco/Scheda singola,
+  filtri per colonna, esportazione `.ods`, `.xlsx`, CSV e reimportazione del foglio modificato con anteprima.
+- **Mappa**: ortofoto, confini amministrativi, particelle catastali ed edifici; viste 2D, 3D e Modello. Si apre
+  sulla vista del territorio impostata in Amministrazione → Profilo dell'ente → Territorio (vuota: l'Italia intera);
+  il pulsante che torna alla vista d'insieme porta il nome breve del territorio (vuoto: «Territorio»).
+  @/guida/amministrazione.html#profilo-territorio
+  **Identifica**: correzione delle particelle di una sede scegliendole sulla mappa catastale (WFS
+  dell'Agenzia delle Entrate), con anteprima e conferma (serve «Usa»).
+- **Popolare i dati**: Archivi → Popola da banche dati (comuni ISTAT, posizioni dai civici ANNCSU,
+  particelle dal catasto, contratti e operatori dalla BDNCP di ANAC; mai doppioni, mai cancellazioni) e
+  Archivi → Censimento MEF. Gli import MEF e ANAC propongono il codice fiscale del Profilo dell'ente (o
+  `PATRIMONIO_CF_ENTE`); senza codice lo scaricamento non parte. @/guida/archivi.html#popola
+- **Censito nel gestionale tecnico** (casella della sede): la sede è registrata nel software di gestione tecnica
+  dell'ufficio; con `PATRIMONIO_NOME_GESTIONALE` diventa «Censito in <nome>».
+
+### Visure catastali
+
+- Patrimonio → Visure (@/guida/patrimonio.html#visure), quattro schede: **Accedi**, **Scarica**,
+  **Archivio**, **Allinea dati**.
+- **Accedi**: canale «SISTER dell'ente» o «Consultazione personale»; con «Apri l'accesso» la pagina
+  dell'Agenzia delle Entrate compare dentro AURA e l'utente entra con il **proprio SPID** (qualunque
+  gestore) **o la CIE**. AURA e il servizio **non chiedono né conservano credenziali**; i tasti non sono
+  registrati.
+- **Scarica**: sedi (filtri ambito, comune, in uso/dismesse), documenti (visura aggiornata e storica in PDF
+  e XML, planimetria, elaborato planimetrico, mappa) e tipo di catasto (fabbricati e/o terreni).
+- **Archivio**: i file per sede, nella cartella delle visure (Amministrazione → Percorsi).
+  **Allinea dati**: legge le visure, mostra le differenze con il catasto di AURA e lo aggiorna dopo conferma.
+- Limiti: una sessione per utente, al massimo 4 insieme; chiusa dopo 30 minuti di inattività; file
+  temporanei conservati 24 ore. Ogni visura è registrata (chi, quando, particella, esito). L'automazione di
+  SISTER va **verificata con la convenzione SISTER dell'ente** prima di attivare il servizio.
+- Percorso passo per passo: @/manuale/visure-catasto.html

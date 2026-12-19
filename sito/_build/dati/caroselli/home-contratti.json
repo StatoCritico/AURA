@@ -1,0 +1,40 @@
+{
+  "titolo": "Contratti",
+  "icona": "handshake",
+  "tipo": "vetrina",
+  "intro": "Affidamenti diretti, accordi quadro, contratti applicativi, gare e global service, con un codice chiaro e la storia di ogni modifica.",
+  "diapositive": [
+    {
+      "img": "home/contratti-elenco.webp",
+      "alt": "Elenco dei contratti diretti con i filtri per categoria, anno, fase e operatore",
+      "titolo": "Tutti i contratti",
+      "testo": "Cinque elenchi per famiglia, con filtri per categoria, anno, classificazione, fase e operatore."
+    },
+    {
+      "img": "home/contratti-dati.webp",
+      "alt": "Scheda del contratto 26L03, scheda Dati con fase, RUP e codice dei contratti pubblici",
+      "titolo": "La scheda del contratto",
+      "testo": "Dati, ordini di lavoro, ruoli, cronologia, documenti e storico. Dalla scheda si crea direttamente un atto."
+    },
+    {
+      "img": "home/contratti-ordini.webp",
+      "alt": "Ordini di lavoro del contratto applicativo AQ03CA04 con importo, ordinato e residuo",
+      "titolo": "Ordini di lavoro",
+      "testo": "Ogni ordine di lavoro ha progetto, avvio e importo. In alto, ordinato e residuo del contratto, sempre aggiornati."
+    },
+    {
+      "img": "home/contratti-cronologia.webp",
+      "alt": "Cronologia del contratto: eventi per anno ricavati da dati e documenti",
+      "titolo": "Cronologia",
+      "testo": "Gli eventi del contratto ricavati dai dati e dai documenti delle cartelle, con le lacune segnalate. Si esporta in CSV o DOCX."
+    },
+    {
+      "img": "home/contratti-assistenti.webp",
+      "alt": "Assistenti al RUP: contratto, assistente e pulsanti Conferma, Cambia, Togli",
+      "titolo": "Assistenti al RUP",
+      "testo": "Il RUP sceglie per ogni contratto un assistente, che lavora con gli stessi poteri sugli atti.",
+      "link": "@/guida/contratti.html",
+      "etichetta_link": "Contratti nella Guida"
+    }
+  ]
+}

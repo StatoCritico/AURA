@@ -1,0 +1,54 @@
+{
+  "titolo": "1. Prerequisiti hardware e software",
+  "icona": "memory",
+  "tipo": "passi",
+  "intro": "Che cosa serve prima di cominciare: un server Linux con Docker, un nome nel DNS, alcune uscite verso internet e, se vuoi l'IA interna, una GPU.",
+  "diapositive": [
+    {
+      "img": "avvio-rapido/requisiti.svg",
+      "alt": "Tabella dei requisiti indicativi per la prova su un PC, il server dell'ente e l'IA interna",
+      "titolo": "Il server",
+      "testo": "Per una prova basta un PC con 8 GB di memoria. Per l'ente: 4-8 vCPU, 16 GB di memoria e 100 GB di disco, più lo spazio dei file.",
+      "link": "@/installazione.html#requisiti-hardware",
+      "etichetta_link": "Requisiti nell'Installazione"
+    },
+    {
+      "img": "installazione/architettura.svg",
+      "alt": "Schema dei servizi di AURA e dei collegamenti con la rete dell'ente e internet",
+      "titolo": "Sistema operativo e Docker",
+      "testo": "Linux a 64 bit con Docker Engine e Docker Compose 2.24 o successivo, più git e openssl. Tutti i servizi girano in contenitori: sul server non si installa altro.",
+      "link": "@/installazione.html#requisiti-software",
+      "etichetta_link": "Software nell'Installazione"
+    },
+    {
+      "img": "installazione/stato-servizi.webp",
+      "alt": "Stato dei servizi con il riepilogo dei controlli",
+      "titolo": "Rete e domini",
+      "testo": "In ingresso solo HTTPS (443, e 80 per i certificati). In uscita Normattiva, catasto, banche dati pubbliche e, se li usi, il fornitore del modello e il motore di ricerca.",
+      "link": "@/installazione.html#rete",
+      "etichetta_link": "Porte e domini"
+    },
+    {
+      "img": "installazione/accesso.webp",
+      "alt": "Pagina di accesso di AURA nel browser",
+      "titolo": "Browser",
+      "testo": "AURA è un'app web: agli utenti basta una versione recente di Chrome, Edge, Firefox o Safari. Sui PC non si installa niente.",
+      "link": "@/installazione.html#requisiti-software",
+      "etichetta_link": "Approfondisci"
+    },
+    {
+      "img": "assistente-ai/schema.svg",
+      "alt": "Schema dell'assistente con il modello interno nella rete dell'ente e quello esterno su internet",
+      "titolo": "GPU per l'IA interna (facoltativa)",
+      "testo": "Per tenere tutti i testi nell'ente serve un server con GPU (24-48 GB di memoria) che esegua il modello. In alternativa, un fornitore esterno con la riservatezza attiva.",
+      "link": "@/assistente-ai.html#ia-interna-esterna",
+      "etichetta_link": "IA interna ed esterna"
+    },
+    {
+      "titolo": "Per i servizi IT",
+      "testo": "Firewall, certificati, Keycloak, Active Directory, cartelle condivise, posta e controlli di sicurezza sono raccolti in una pagina dedicata.",
+      "link": "@/per/servizi-it.html",
+      "etichetta_link": "AURA per i servizi IT"
+    }
+  ]
+}

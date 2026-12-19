@@ -1,0 +1,76 @@
+<!--meta
+titolo: Trasparenza
+descrizione: Guida di Trasparenza: Verifiche ANAC di Amministrazione trasparente, anticorruzione con i dati dell'art. 35, performance e obiettivi del PIAO.
+lead: Verifiche di Amministrazione trasparente, mappatura anticorruzione con i procedimenti e obiettivi di performance.
+-->
+<h2 id="panoramica">A cosa serve</h2>
+<p class="chi">Chi la vede: ogni scheda compare solo se l'ente usa quel modulo, se l'utente ha il ruolo giusto e se il gruppo non ha la scheda <span class="perm inattivo">Inattivo</span>. I ruoli derivano dal gruppo: <strong>trasparenza</strong> per Verifiche ANAC (gruppo Amministrativi), <strong>referente anticorruzione</strong> per Anticorruzione (Amministrativi e RUP), <strong>responsabile performance</strong> per Performance (Amministrativi). Vedi <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Gruppi</a>.</p>
+<p>Trasparenza riunisce tre aree: la verifica dei dati pubblicati in Amministrazione trasparente secondo gli schemi ANAC, la mappatura anticorruzione di processi, rischi e misure (con i dati dei procedimenti dell'art. 35 del d.lgs. 33/2013) e gli obiettivi di performance del PIAO.</p>
+<div class="nota"><p><strong>Pagine pubbliche.</strong> La mappatura dei processi e l'elenco dei procedimenti hanno anche una pagina pubblica, senza accesso, da collegare dal sito dell'ente (sezione Amministrazione trasparente). Vedi <a href="#anticorruzione-mappatura">Mappatura</a> e <a href="@/per/ente-trasparenza.html">AURA per l'ente: trasparenza e anticorruzione</a>.</p></div>
+
+<h2 id="verifiche-anac">Verifiche ANAC</h2>
+<p>Controlla se i dati pubblicati in Amministrazione trasparente rispettano gli schemi di ANAC, prepara le schede conformi e il verbale. A destra della barra, l'icona <strong>Normativa di riferimento</strong> apre le norme in una nuova scheda del browser.</p>
+<!-- figura: guida-b/trasparenza-verifiche.webp | Verifiche ANAC, Analisi: tipo di atto, pagina web da analizzare e «Avvia l'analisi» evidenziato | Una nuova analisi di una pagina del sito dell'ente -->
+<h3 id="verifiche-anac-analisi">Analisi</h3>
+<ol>
+<li>Scegli il <strong>Tipo di atto</strong> (es. «Bandi di gara e contratti (art. 37 D.Lgs. 33/2013)»).</li>
+<li>Scegli <span class="tasto">Documenti</span> per caricare file, oppure <span class="tasto">Pagina web</span> e scrivi l'<strong>Indirizzo della pagina</strong> del sito dell'ente.</li>
+<li>Premi <span class="tasto">Avvia l'analisi</span>: l'IA confronta i contenuti con lo schema ANAC del tipo di atto. <span class="tasto">Cancella i dati</span> svuota il modulo.</li>
+</ol>
+<p>L'analisi continua anche se cambi scheda: la segui in <a href="#verifiche-anac-analisi-avviate">Analisi avviate</a>.</p>
+<h3 id="verifiche-anac-schede">Schede</h3>
+<p>Moduli conformi agli schemi ANAC, da compilare a mano o da precompilare a partire da una fonte (un documento o una pagina).</p>
+<h3 id="verifiche-anac-risultati">Risultati</h3>
+<p>L'editor dei risultati e delle schede: si corregge, si salva, si scarica in PDF o Word e si esportano i dati in JSON, XML o CSV. Da qui si genera anche il verbale di validazione.</p>
+<h3 id="verifiche-anac-analisi-avviate">Analisi avviate</h3>
+<p>Le analisi degli ultimi 30 giorni con lo stato: completate (<span class="tasto">Apri</span> per vederne il risultato) o in corso (<span class="tasto">Annulla</span> per fermarle).</p>
+<!-- figura: guida-b/trasparenza-avviate.webp | Verifiche ANAC, Analisi avviate: un'analisi conclusa e una in corso | Analisi avviate -->
+<h3 id="verifiche-anac-procedimenti">Procedimenti</h3>
+<p>Il catalogo dei procedimenti dell'ente con i dati richiesti dall'art. 35 del d.lgs. 33/2013 (secondo l'allegato della delibera ANAC sugli obblighi di pubblicazione). Sono gli stessi procedimenti della mappatura anticorruzione.</p>
+
+<h2 id="anticorruzione">Anticorruzione</h2>
+<p>La mappatura dei processi dell'ente: aree, processi, attività, rischi corruttivi e misure, con le proposte dei referenti, il monitoraggio delle misure e le relazioni del Responsabile della prevenzione della corruzione e della trasparenza (RPCT).</p>
+<!-- figura: guida-b/trasparenza-anticorruzione.webp | Anticorruzione, Elenco: procedimenti con area, struttura responsabile, rischio, termine e dati art. 35 | La vista Elenco dei procedimenti -->
+<h3 id="anticorruzione-mappatura">Mappatura</h3>
+<p>Aree, processi, attività, rischi e misure, un livello alla volta con il percorso in alto: prima le aree di rischio con il numero dei processi, poi i processi dell'area (con i filtri <strong>Struttura</strong> e <strong>Livello più alto</strong>), poi le attività del processo con i loro rischi e misure. <strong>Cerca un processo</strong> trova un processo in tutte le aree. Il RPCT modifica direttamente (<span class="tasto">Nuova area</span>); i referenti usano gli stessi pulsanti per proporre le modifiche (<span class="tasto">Proponi un'area</span>), che il RPCT trova in Proposte.</p>
+<!-- figura: guida-b/trasparenza-mappatura.webp | Anticorruzione, Mappatura: ricerca dei processi, Nuova area, interruttori di pubblicazione ed elenco delle aree di rischio | Il primo livello della Mappatura: le aree di rischio -->
+<p>Per ogni procedimento si compilano i <strong>Dati per la trasparenza (art. 35)</strong>: breve descrizione, riferimenti normativi, ufficio competente per il provvedimento finale se diverso, silenzio assenso, dichiarazione sostitutiva, strumenti di tutela. Denominazione, struttura responsabile e termine vengono dal procedimento.</p>
+<!-- figura: guida-b/trasparenza-art35.webp | Dialogo «Dati per la trasparenza (art. 35)» di un procedimento | I dati dell'art. 35 di un procedimento -->
+<p>Il RPCT pubblica con due interruttori, <strong>Pubblica la mappatura</strong> e <strong>Pubblica i procedimenti (art. 35)</strong> (accanto, l'icona del link copia l'indirizzo da mettere sul sito dell'ente): i dati diventano visibili a tutti nelle pagine pubbliche <code>/pubblico/mappatura</code> (aree, processi, attività, rischi e misure) e <code>/pubblico/procedimenti</code> (i procedimenti con i dati dell'art. 35), da collegare in Amministrazione trasparente → Attività e procedimenti → Tipologie di procedimento. Le pagine pubbliche hanno una ricerca anche per significato e sono pensate per essere accessibili (WCAG 2.1 AA).</p>
+<p>Le strutture responsabili e i loro recapiti vengono da <a href="@/guida/amministrazione.html#strutture">Amministrazione → Strutture organizzative</a>.</p>
+<h3 id="anticorruzione-elenco">Elenco</h3>
+<p>La stessa mappatura in tabella. Si sceglie il livello (<span class="tasto">Aree</span>, <span class="tasto">Processi</span>, <span class="tasto">Attività</span>, <span class="tasto">Rischi</span>, <span class="tasto">Misure</span>, <span class="tasto">Procedimenti</span>), si cerca, si filtra per <strong>Struttura organizzativa</strong> (con <span class="tasto">Comprese le sottostrutture</span>) e si scarica con <span class="tasto">Esporta in Excel</span>. Per i procedimenti la colonna «Dati art. 35» dice se i dati sono completi.</p>
+<h3 id="anticorruzione-catalogo">Catalogo</h3>
+<p>Il catalogo di processi e procedimenti da cui si parte per la mappatura; le sue voci (attività e misure) si usano anche come azioni e misure degli obiettivi di <a href="#performance">Performance</a>.</p>
+<h3 id="anticorruzione-proposte">Proposte</h3>
+<p>Le proposte di modifica inviate dai referenti, da accettare o respingere. Quando un referente invia o modifica una proposta, il RPCT riceve un'email (serve la <a href="@/guida/amministrazione.html#posta">posta in uscita</a>).</p>
+<h3 id="anticorruzione-monitoraggio">Monitoraggio</h3>
+<p>Lo stato di attuazione delle misure.</p>
+<h3 id="anticorruzione-riepilogo">Riepilogo</h3>
+<p>Riepilogo e indicatori della mappatura e delle misure.</p>
+<h3 id="anticorruzione-relazioni">Relazioni</h3>
+<p>La relazione annuale del RPCT e la sezione del PIAO. Questa sotto-scheda la vede solo il RPCT.</p>
+
+<h2 id="performance">Performance</h2>
+<p class="chi">Oggi la scheda si usa solo con il ruolo di amministratore; per gli altri utenti è visibile ma non utilizzabile, in attesa di verifica.</p>
+<p>Gli obiettivi del Piano integrato di attività e organizzazione (PIAO) per struttura, con le azioni, le misure e l'avanzamento.</p>
+<!-- figura: guida-b/trasparenza-performance.webp | Performance, Obiettivi: obiettivi del PIAO di una struttura con il completamento | Obiettivi di una struttura -->
+<h3 id="performance-obiettivi">Obiettivi</h3>
+<p>Si sceglie il PIAO, l'anno e la struttura. In alto il completamento della struttura; per ogni obiettivo il tipo, l'impegno, la scadenza e il completamento. Comandi: <span class="tasto">Modifica</span>, <span class="tasto">Azione</span> e <span class="tasto">Misura</span> (aggiungono un'azione o una misura), <span class="tasto">Proponi modifiche</span>.</p>
+<h3 id="performance-proposte">Proposte</h3>
+<p>Le proposte di modifica degli obiettivi da approvare; il numero tra parentesi nel nome della scheda dice quante sono in attesa.</p>
+<h3 id="performance-riepilogo">Riepilogo</h3>
+<p>L'avanzamento complessivo: obiettivi da completare, in ritardo, senza indicatori.</p>
+<h3 id="performance-radici">Radici</h3>
+<p>Il collegamento fra obiettivi e voci del catalogo della mappatura (attività e misure usate come azioni e misure degli obiettivi), se la mappatura anticorruzione è disponibile.</p>
+<h3 id="performance-piao">PIAO</h3>
+<p>Solo amministratore. <span class="tasto">Nuovo PIAO</span> (primo anno del triennio, titolo, atto di approvazione) e <span class="tasto">Importa dal PIAO</span> per caricare gli obiettivi; lo storico tiene le versioni precedenti.</p>
+<h3 id="performance-relazione">Relazione</h3>
+<p>Solo amministratore. La relazione sulla performance.</p>
+
+<h2 id="vedi-anche">Vedi anche</h2>
+<ul>
+<li><a href="@/per/ente-trasparenza.html">AURA per l'ente: trasparenza e anticorruzione</a>.</li>
+<li><a href="@/guida/strumenti.html#feedback">Strumenti → Ricerche e feedback</a>: le ricerche dei cittadini nelle pagine pubbliche.</li>
+<li><a href="@/guida/archivi.html#pacchetti">Archivi → Pacchetti</a>: schemi ANAC e cataloghi dei processi.</li>
+</ul>

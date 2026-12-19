@@ -1,0 +1,49 @@
+<!--meta
+titolo: Guida
+descrizione: La guida di riferimento di AURA: tutte le voci del menu, le schede e le sotto-schede, i permessi Usa, Mostra e Inattivo, la modalità guida e la ricerca.
+lead: Tutte le voci, le schede e le sotto-schede di AURA: che cosa fanno, chi le vede, quali comandi hanno.
+-->
+<h2 id="come-e-organizzata">Come è organizzata</h2>
+<p>La guida segue il menu di AURA. C'è una pagina per ogni voce del menu verticale, nello stesso ordine: AURA-Home, Patrimonio, Contratti, Atti, Manutenzione, Energia, Archivi, Trasparenza, Strumenti, Amministrazione. Dentro ogni pagina c'è una sezione per ogni scheda della barra orizzontale e, sotto, una per ogni sotto-scheda.</p>
+<p>Ogni sezione dice:</p>
+<ul>
+<li><strong>a cosa serve</strong> la scheda;</li>
+<li><strong>chi la vede</strong>: permessi e gruppi;</li>
+<li><strong>cosa si vede</strong>, con uno screenshot;</li>
+<li><strong>i comandi</strong>, con i nomi esatti dei pulsanti (scritti <span class="tasto">così</span>), e le regole da conoscere.</li>
+</ul>
+<p>La guida descrive le funzioni una per una. Per i lavori che attraversano più voci (un contratto dall'inizio alla fine, un atto da modello, le visure) c'è il <a href="@/manuale/index.html">Manuale</a>; per un percorso secondo il proprio lavoro c'è <a href="@/per/index.html">AURA per…</a>.</p>
+<div class="nota"><p><strong>Lavori in corso.</strong> AURA cresce di continuo. Le funzioni annunciate ma non ancora disponibili sono segnate <span class="in-arrivo">In arrivo</span>; alcune schede possono avere, nella tua installazione, un aspetto leggermente diverso dagli screenshot.</p></div>
+
+<h2 id="permessi-e-colori">Permessi e colori dei pulsanti</h2>
+<p>Ogni utente appartiene a un solo gruppo, e ogni gruppo ha un permesso per ogni scheda. L'amministratore li assegna in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Gruppi</a>.</p>
+<table class="tabella">
+<thead><tr><th>Permesso</th><th>Che cosa vuol dire</th></tr></thead>
+<tbody>
+<tr><td><span class="perm usa">Usa</span></td><td>La scheda si vede e si usa per intero. Pulsante blu.</td></tr>
+<tr><td><span class="perm mostra">Mostra</span></td><td>La scheda si vede in consultazione: filtri, ricerche e viste funzionano, modifiche ed esportazioni no. Pulsante verde.</td></tr>
+<tr><td><span class="perm inattivo">Inattivo</span></td><td>La scheda non compare. Una voce del menu compare solo se almeno una sua scheda compare.</td></tr>
+<tr><td><span class="perm nonconf">Non configurata</span></td><td>La funzione c'è ma manca qualcosa (un collegamento, una chiave, un servizio). Pulsante arancio: l'amministratore vede che cosa manca e dove si configura.</td></tr>
+</tbody>
+</table>
+<!-- figura: guida-b/guida-colori-schede.webp | Barra delle schede di Archivi: la scheda Ricerca web in arancio perché non è configurata | Una scheda non configurata è arancio -->
+<p>Le voci senza schede (AURA-Home, Manutenzione, Energia) hanno il permesso sulla voce intera. Alcune schede dipendono anche dai <strong>ruoli interni</strong> del gruppo (redattore, controllore, gestore dei modelli, trasparenza, referente anticorruzione, responsabile performance) e dai moduli usati dall'ente: la guida lo segnala dove serve.</p>
+<p>Permessi iniziali per i gruppi diversi da Admin: Strumenti «Usa» per tutti, Archivi e Amministrazione «Inattivo», il resto «Mostra». Admin ha sempre tutto.</p>
+
+<h2 id="modalita-guida">La guida dentro AURA</h2>
+<p>AURA ha anche una guida interna, utile mentre si lavora.</p>
+<ul>
+<li><strong>Suggerimenti</strong>: fermando il puntatore su un pulsante, una scheda o un campo per un attimo compare una breve spiegazione.</li>
+<li><strong>Modalità guida</strong>: il pulsante <span class="tasto">Guida</span>, a destra dell'ultima scheda della barra, attiva la modalità guida. A quel punto un clic su una voce o su un controllo ne apre la spiegazione in una finestra, invece di eseguire il comando. <strong>Esc</strong> annulla, <strong>Invio</strong> apre la guida dell'intera sezione.</li>
+<li>La finestra della guida si sposta trascinando la barra del titolo e si chiude con × o con Esc.</li>
+</ul>
+<!-- figura: guida-b/guida-modo-guida.webp | Archivi con la modalità guida attiva: pulsante Guida evidenziato e indicazione «Guida: fai clic su una voce o su un controllo» in basso | La modalità guida attiva -->
+<!-- figura: guida-b/guida-finestra.webp | Finestra della guida della sezione Archivi aperta sopra la pagina | La guida della sezione in una finestra -->
+<!-- figura: guida-b/guida-suggerimento.webp | Suggerimento che compare fermando il puntatore sul selettore Interno/Esterno | Un suggerimento -->
+
+<h2 id="come-cercare">Come cercare</h2>
+<ul>
+<li><strong>Dal menu</strong>: il pannello qui sotto elenca tutte le voci con le loro schede; a sinistra (o nel menu a cassetto sul telefono) lo stesso elenco ad albero accompagna tutte le pagine della guida.</li>
+<li><strong>Con la ricerca del sito</strong>: il pulsante con la lente nella barra in alto apre la ricerca. Scrivi il nome di una scheda, di un pulsante o di un argomento (es. «visure», «Keycloak», «art. 35»).</li>
+<li><strong>Nella pagina</strong>: ogni pagina della guida si apre con l'indice «In questa pagina»; il nome di ogni scheda è un'ancora, quindi un link come <code>guida/archivi.html#server-mcp</code> porta dritto alla scheda.</li>
+</ul>

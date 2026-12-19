@@ -1,0 +1,288 @@
+<!--meta
+titolo: Contratti
+descrizione: Guida di Contratti: codici dei contratti, famiglie, scheda del contratto, ordini di lavoro (OdL), ruoli, cronologia, operatori, RUP e assistenti al RUP.
+lead: I contratti dell'ente divisi per famiglia, con ordini di lavoro, ruoli, cronologia e documenti; i vocabolari, gli operatori economici, i RUP e gli assistenti al RUP.
+-->
+<p>Contratti tiene insieme tutto quello che serve per seguire un contratto: i dati, il codice, il RUP e il suo
+assistente, gli <strong>ordini di lavoro (OdL)</strong> con ordinato e residuo, i ruoli (direttore dei lavori,
+coordinatore della sicurezza…), la cronologia ricostruita dai documenti e la ricerca nel testo dei file della
+sua cartella. Da ogni contratto si crea un atto con <span class="tasto">Crea atto</span>.</p>
+<p class="chi">Chi la vede: ogni scheda ha il suo permesso (<code>contratti.*</code> in
+<span class="percorso">Amministrazione → Gruppi</span>). Per i gruppi diversi da Admin il permesso iniziale è
+<span class="perm mostra">Mostra</span>.</p>
+
+<table class="tabella">
+<thead><tr><th>Scheda</th><th>A cosa serve</th></tr></thead>
+<tbody>
+<tr><td><a href="#tipi">Tipi di contratto</a></td><td>affidamento diretto, accordo quadro, contratto applicativo, gara, global service…</td></tr>
+<tr><td><a href="#codici">Codici</a></td><td>le versioni del codice dei contratti pubblici</td></tr>
+<tr><td><a href="#tipi-ruolo">Tipi di ruolo</a></td><td>DL, CSE, collaudatore…, con i nomi alternativi</td></tr>
+<tr><td><a href="#classificazioni">Classificazioni</a></td><td>classificazioni funzionali di contratti e ordini di lavoro</td></tr>
+<tr><td><a href="#categorie">Categorie</a></td><td>la lettera del codice del contratto (valori fissi)</td></tr>
+<tr><td><a href="#contratti">Contratti</a></td><td>i contratti per famiglia, con filtri e la scheda di ogni contratto</td></tr>
+<tr><td><a href="#operatori">Operatori</a></td><td>imprese, professionisti ed enti</td></tr>
+<tr><td><a href="#rup">RUP</a></td><td>anagrafica dei RUP per gli atti</td></tr>
+<tr><td><a href="#assistenti">Assistenti</a></td><td>associazioni contratto – assistente al RUP</td></tr>
+</tbody>
+</table>
+<p>Il percorso completo è nel Manuale: <a href="@/manuale/contratto.html">Creare e gestire un contratto</a>. Il
+lavoro di ogni giorno è in <a href="@/per/rup.html">AURA per il RUP</a> e
+<a href="@/per/amministrativi.html">AURA per il personale amministrativo</a>.</p>
+
+<h2 id="codici-contratto">I codici dei contratti</h2>
+<p>Ogni contratto ha un codice che dice la famiglia, l'anno e la categoria. Il codice, l'anno, la categoria, il
+progressivo e la sigla sono <strong>fissi dalla creazione</strong>: non si cambiano.</p>
+<table class="tabella">
+<thead><tr><th>Famiglia</th><th>Forma del codice</th><th>Esempio</th><th>Sotto-voce</th></tr></thead>
+<tbody>
+<tr><td>Affidamento diretto e altri tipi</td><td><code>AAXNN</code>: anno a due cifre, lettera della categoria, progressivo</td><td>26L05</td><td><a href="#contratti-diretti">Diretti</a></td></tr>
+<tr><td>Accordo quadro (tipo AQ)</td><td><code>AQNN</code></td><td>AQ03</td><td><a href="#contratti-accordi-quadro">Accordi quadro</a></td></tr>
+<tr><td>Contratto applicativo (tipo CA)</td><td><code>AQNNCANN</code>: accordo quadro + numero dell'applicativo</td><td>AQ03CA04</td><td><a href="#contratti-applicativi">Contratti applicativi</a></td></tr>
+<tr><td>Gara (tipo BG)</td><td><code>AAGNN</code>: la G sta solo nel codice, la gara ha la sua categoria</td><td>27G01</td><td><a href="#contratti-gare">Gare</a></td></tr>
+<tr><td>Global service (tipo GS)</td><td><code>GSNN</code></td><td>GS04</td><td><a href="#contratti-global">Global</a></td></tr>
+</tbody>
+</table>
+<p>Le lettere della categoria sono fisse nel database: le principali sono <strong>L</strong> Lavori,
+<strong>F</strong> Forniture, <strong>S</strong> Servizi, <strong>I</strong> Servizi professionali,
+<strong>E</strong> Servizi professionali per l'energia (elenco completo in <a href="#categorie">Categorie</a>).</p>
+<p>Il campo <strong>Fase</strong> del contratto dice a che punto è: pianificazione, istruttoria, gara,
+affidamento, esecuzione, sospensione, collaudo, verifica, consegna, chiusura, revoca. Non va confuso con le
+<a href="@/guida/atti.html#fasi">fasi 00-99</a>, che sono le sottocartelle dei documenti.</p>
+
+<!-- ============================================================== VOCABOLARI -->
+<h2 id="tipi">Tipi di contratto</h2>
+<p class="chi">Permesso <code>contratti.tipi</code>.</p>
+<p>I tipi con sigla, denominazione, sottovoce di Contratti in cui finiscono, validità e note. Le sigle
+<strong>AQ</strong> (Accordi quadro), <strong>CA</strong> (Contratti applicativi), <strong>BG</strong> (Gare) e
+<strong>GS</strong> (Global) decidono il codice del contratto: non si cambiano né si chiudono. Tutti gli altri
+tipi, e i contratti senza tipo, stanno nei Diretti.</p>
+<!-- figura: guida-a/ga-con-tipi.webp | Tabella dei tipi di contratto con sigla, denominazione e sottovoce di Contratti | La scheda Tipi di contratto -->
+<p><strong>Comandi delle tabelle di riferimento</strong> (Tipi di contratto, Codici, Tipi di ruolo,
+Classificazioni): <span class="tasto">Nuova voce</span>, clic sulla cella per modificarla (o la scheda singola),
+il cestino «Elimina la voce selezionata». Tipi e classificazioni in uso non spariscono dai contratti: si chiudono.</p>
+
+<h2 id="codici">Codici</h2>
+<p class="chi">Permesso <code>contratti.codici</code>.</p>
+<p>Le versioni del codice dei contratti pubblici dal D.Lgs. 50/2016 in poi, con codice, denominazione,
+riferimento normativo e periodo di vigenza (per esempio CC02 – D.Lgs. 36/2023, CC03 – D.Lgs. 36/2023 con il
+correttivo). Ogni contratto tiene il codice vigente quando è nato e i modelli di atto lo seguono. Un codice
+già assegnato a contratti non si elimina.</p>
+<!-- figura: guida-a/ga-con-codici.webp | Tabella dei codici dei contratti pubblici con le date di vigenza | La scheda Codici -->
+
+<h2 id="tipi-ruolo">Tipi di ruolo</h2>
+<p class="chi">Permesso <code>contratti.tipi_ruolo</code>.</p>
+<p>I ruoli che le persone ricoprono nei contratti: direttore dei lavori (DL), direttore dell'esecuzione (DEC),
+coordinatori della sicurezza (CSP, CSE), collaudatore, progettista, verificatore, assistente al RUP… Per ogni
+tipo: codice, nome, i nomi alternativi con cui il tipo viene riconosciuto nei dati importati, quanti ruoli lo
+usano. <span class="tasto">Importa i tipi di ruolo…</span> carica un elenco.</p>
+<!-- figura: guida-a/ga-con-tipi-ruolo.webp | Tabella dei tipi di ruolo con codice, nome, nomi alternativi e numero di ruoli | La scheda Tipi di ruolo -->
+
+<h2 id="classificazioni">Classificazioni</h2>
+<p class="chi">Permesso <code>contratti.classificazioni</code>.</p>
+<p>Classificazioni funzionali dei contratti e degli ordini di lavoro (manutenzione ordinaria e straordinaria,
+nuova costruzione, efficienza energetica, adeguamento antincendio…), con sigla, criterio, ordine e validità. Si
+decidono in AURA; la sigla di una classificazione in uso non si cambia.</p>
+<!-- figura: guida-a/ga-con-classificazioni.webp | Tabella delle classificazioni con sigla, denominazione, ordine e validità | La scheda Classificazioni -->
+
+<h2 id="categorie">Categorie</h2>
+<p class="chi">Permesso <code>contratti.categorie</code>. Sola lettura per tutti.</p>
+<p>Le lettere del codice <code>AAXNN</code>: F Forniture, L Lavori, I Servizi professionali, S Servizi, E Servizi
+professionali energy, U Utenze, P Patrimonio, O Occasionali, R PNRR, A Emergenze e calamità. Le lettere sono
+valori fissi del database: non se ne aggiungono e non si cambiano.</p>
+<p>I <strong>nomi</strong> delle lettere invece si possono adattare all'ente: per esempio la categoria A, predefinita
+«Emergenze e calamità», può chiamarsi con il nome dell'evento per cui l'ente l'ha aperta. Il nome lo imposta il
+sistemista nell'installazione (vedi <a href="@/installazione.html#env-ente">Installazione</a>) e compare nella scheda
+Categorie e come nome della categoria dei contratti.</p>
+<!-- figura: guida-a/ga-con-categorie.webp | Elenco delle lettere di categoria con la nota Valori fissi del database | La scheda Categorie -->
+
+<!-- ============================================================== CONTRATTI -->
+<h2 id="contratti">Contratti</h2>
+<p class="chi">Permesso <code>contratti.contratti</code>. Con <span class="perm mostra">Mostra</span> si
+consultano elenco e schede; per modificare dati, OdL e ruoli serve <span class="perm usa">Usa</span>.</p>
+<p>Tutti i contratti dell'ente, divisi per famiglia nella seconda riga. Colonne: codice, anno, categoria,
+(accordo quadro), sigla, titolo (oggetto), oggetto breve (il nome della cartella), tipo, fase, classificazione,
+operatore, RUP, assistente al RUP (sola lettura), CIG, CUP, importo contrattuale.</p>
+<!-- figura: guida-a/ga-con-diretti.webp | Elenco dei contratti diretti con la prima riga selezionata, i filtri e Crea atto | Contratti, Diretti -->
+<p><strong>Filtri</strong></p>
+<ul>
+<li>Le <strong>lettere della categoria</strong> sono interruttori: più lettere accese mostrano tutte quelle
+categorie; <strong>Tutte</strong> le spegne.</li>
+<li><strong>Anno</strong>, <strong>Classificazione</strong>, <strong>Fase</strong> e <strong>Operatore</strong>
+(con completamento automatico).</li>
+</ul>
+<p><strong>Comandi</strong>: <span class="tasto">Crea atto</span> apre <a href="@/guida/atti.html#miei-atti-nuovo-atto">Atti →
+Nuovo atto</a> con il contratto selezionato già scelto. <span class="tasto">Aggiungi contratto</span> oggi è
+disattivato: i contratti nascono nell'archivio dell'ente, che assegna il codice.</p>
+<!-- figura: guida-a/ga-con-filtri.webp | Filtri con le lettere L e S accese, anno, classificazione, fase, operatore e il pulsante Crea atto, entrambi evidenziati | Filtri e Crea atto -->
+<!-- figura: guida-a/ga-con-menu-fase.webp | Menu del filtro Fase aperto con le fasi da pianificazione a revoca | Il filtro Fase -->
+
+<h3 id="contratti-diretti">Diretti</h3>
+<p>Affidamenti diretti, procedure negoziate e aperte, servizi professionali e tutti i tipi diversi da AQ, CA,
+BG e GS, compresi i contratti senza tipo. Codice <code>AAXNN</code>.</p>
+<h3 id="contratti-accordi-quadro">Accordi quadro</h3>
+<p>Accordi quadro, codice <code>AQNN</code>. Nella loro scheda c'è l'elenco dei
+<a href="#contratti-scheda-contratto-applicativi">contratti applicativi</a> con ordinato e residuo.</p>
+<!-- figura: guida-a/ga-con-accordi-quadro.webp | Elenco degli accordi quadro AQ03 e AQ04 | Accordi quadro -->
+<h3 id="contratti-applicativi">Contratti applicativi</h3>
+<p>Contratti applicativi, codice <code>AQNNCANN</code>, con la colonna dell'accordo quadro di appartenenza.
+Hanno gli ordini di lavoro; SAL e certificati di pagamento seguono il contratto applicativo.</p>
+<!-- figura: guida-a/ga-con-applicativi.webp | Elenco dei contratti applicativi con la colonna Accordo quadro | Contratti applicativi -->
+<h3 id="contratti-gare">Gare</h3>
+<p>Gare, codice <code>AAGNN</code> (per esempio 27G01), con gli ordini di lavoro.</p>
+<!-- figura: guida-a/ga-con-gare.webp | Elenco delle gare 27G01 e 26G02 | Gare -->
+<h3 id="contratti-global">Global</h3>
+<p>Global service, codice <code>GSNN</code>, con gli ordini di lavoro.</p>
+<!-- figura: guida-a/ga-con-global.webp | Elenco dei global service GS05 e GS06 | Global -->
+
+<h3 id="contratti-scheda-contratto">Scheda del contratto</h3>
+<p>Si apre con un doppio clic sulla riga (o con <strong>Scheda singola</strong>). In testa codice e titolo, con
+le frecce per il contratto precedente e il successivo; sotto, una barra di schede che cambia secondo la
+famiglia:</p>
+<table class="tabella">
+<thead><tr><th>Scheda</th><th>Diretti</th><th>Servizi professionali</th><th>Accordi quadro</th><th>Applicativi, gare, global</th></tr></thead>
+<tbody>
+<tr><td><a href="#contratti-scheda-contratto-dati">Dati</a></td><td>sì</td><td>sì</td><td>sì</td><td>sì</td></tr>
+<tr><td><a href="#contratti-scheda-contratto-ordini-lavoro">Ordini di lavoro</a></td><td>sì</td><td>—</td><td>—</td><td>sì</td></tr>
+<tr><td><a href="#contratti-scheda-contratto-applicativi">Contratti applicativi</a></td><td>—</td><td>—</td><td>sì</td><td>—</td></tr>
+<tr><td><a href="#contratti-scheda-contratto-ruoli">Ruoli</a></td><td>sì</td><td>sì</td><td>sì</td><td>sì</td></tr>
+<tr><td><a href="#contratti-scheda-contratto-ruoli-coperti">Ruoli coperti</a></td><td>—</td><td>sì</td><td>—</td><td>—</td></tr>
+<tr><td><a href="#contratti-scheda-contratto-cronologia">Cronologia</a>, <a href="#contratti-scheda-contratto-documenti">Documenti</a>, <a href="#contratti-scheda-contratto-storico">Storico</a></td><td>sì</td><td>sì</td><td>sì</td><td>sì</td></tr>
+</tbody>
+</table>
+
+<h4 id="contratti-scheda-contratto-dati">Dati</h4>
+<p>Tutti i campi del contratto. In alto <span class="tasto">Crea atto</span>,
+il codice dei contratti pubblici del contratto, la famiglia e la fase. Sono modificabili (con «Usa») titolo,
+oggetto breve, tipo, fase, classificazione, RUP, CIG, CUP, importo, determina, date, codice appalti, cartella e
+note; codice, anno, categoria, progressivo e sigla sono in grigio, fissi dalla creazione. In fondo chi ha fatto
+l'ultima modifica e quando.</p>
+<!-- figura: guida-a/ga-con-scheda-dati.webp | Scheda del contratto 26L03 sulla scheda Dati con il pulsante Crea atto evidenziato e i campi | La scheda Dati -->
+
+<h4 id="contratti-scheda-contratto-ordini-lavoro">Ordini di lavoro</h4>
+<div>
+<p>Gli <strong>ordini di lavoro (OdL)</strong> del contratto. Ci sono in tutti i contratti tranne gli accordi
+quadro e i servizi professionali, e sostituiscono i vecchi interventi: quelli già inseriti si vedono ancora, con
+accanto l'OdL che li ha sostituiti, ma non si creano né si modificano più.</p>
+<p>In alto il riepilogo: <strong>Ordini validi</strong> (e quanti annullati), <strong>Ordinato</strong>,
+<strong>Importo del contratto</strong> e <strong>Residuo</strong>; gli OdL annullati non contano. Colonne: OdL,
+stato, oggetto, sede, progetto, CUP, emesso il, avvio, fine, importo, capitolo contabile. Comandi:
+<span class="tasto">Nuovo ordine di lavoro</span> e il cestino «Elimina l'ordine selezionato».</p>
+</div>
+<!-- figura: guida-a/ga-con-scheda-ordini.webp | Ordini di lavoro del contratto applicativo AQ03CA04 con il riepilogo e il pulsante Nuovo ordine di lavoro evidenziato | Gli ordini di lavoro di un contratto applicativo -->
+<!-- figura: guida-a/ga-con-ordini-riepilogo.webp | Riepilogo: 4 ordini validi e 1 annullato, ordinato 229.300 euro, importo del contratto 385.000 euro, residuo 155.700 euro | Ordinato e residuo -->
+<table class="tabella">
+<thead><tr><th>Regola</th><th>Dettaglio</th></tr></thead>
+<tbody>
+<tr><td>Nome</td><td>codice del contratto + «OdL» + numero a due cifre: «AQ03CA04 OdL 02», «26L05 OdL 01»</td></tr>
+<tr><td>Riconoscimento</td><td>AURA capisce anche «AQ3CA4 OdL 2», «AQ03CA04-OdL02», «OdL 4.02» o «04.02» dentro un accordo quadro, «OdL 02» nel contratto aperto. Nel testo libero serve la parola «OdL»; se il nome è ambiguo AURA mostra le possibilità</td></tr>
+<tr><td>Stati</td><td>emesso, in corso, sospeso, concluso, annullato</td></tr>
+<tr><td>Contabilità</td><td>nei contratti applicativi SAL e certificati seguono il contratto. Negli altri contratti ogni OdL ha la sottocartella <code>49_Contab/OdL NN</code>, una numerazione propria di SAL e certificati, contabilizzato, liquidato e residuo; in Atti → Nuovo atto si sceglie l'«Ordine di lavoro»</td></tr>
+<tr><td>Eliminazione</td><td>un OdL con atti collegati non si elimina: si annulla</td></tr>
+<tr><td>Ruoli</td><td>DL, CSE e gli altri ruoli restano del contratto, non dell'OdL</td></tr>
+</tbody>
+</table>
+
+<h4 id="contratti-scheda-contratto-applicativi">Contratti applicativi</h4>
+<p>Solo negli accordi quadro: i contratti applicativi
+dell'accordo con codice, anno, categoria, numero di OdL, ordinato, residuo, sigla e titolo. <span class="tasto">Crea
+atto</span> crea un atto per l'applicativo selezionato.</p>
+<!-- figura: guida-a/ga-con-scheda-applicativi.webp | Scheda dell'accordo quadro AQ03 con i contratti applicativi AQ03CA04 e AQ03CA05, numero di OdL, ordinato e residuo | Contratti applicativi di un accordo quadro -->
+
+<h4 id="contratti-scheda-contratto-ruoli">Ruoli</h4>
+<p>Le persone che ricoprono i ruoli del contratto: ruolo, titolo,
+collega, fase, dal, al, compenso, note. <span class="tasto">Nuovo ruolo</span> e il cestino «Elimina il ruolo
+selezionato». L'assistente al RUP compare qui come «Assistente al RUP».</p>
+<!-- figura: guida-a/ga-con-scheda-ruoli.webp | Ruoli del contratto: direttore dei lavori, coordinatore della sicurezza in esecuzione, assistente al RUP e collaudatore | La scheda Ruoli -->
+
+<h4 id="contratti-scheda-contratto-ruoli-coperti">Ruoli coperti</h4>
+<p>Solo nei servizi professionali: i ruoli che il professionista
+del contratto copre in altri contratti (per esempio la direzione dei lavori affidata con quell'incarico).</p>
+
+<h4 id="contratti-scheda-contratto-cronologia">Cronologia</h4>
+<p>Gli eventi del contratto ricostruiti dai dati, dallo storico
+delle modifiche e dai documenti delle cartelle di fase, divisi per anno. Ogni evento ha la sua fonte cliccabile
+(documento, dato, modifica); i filtri per tipo accendono e spengono documenti, dati e modifiche. AURA segnala i
+<strong>conflitti</strong> tra fonti e le <strong>lacune</strong> (periodi senza eventi oltre la soglia scelta, per
+esempio 60 giorni). <span class="tasto">Esporta CSV</span> ed <span class="tasto">Esporta DOCX</span> salvano la
+cronologia. Le cartelle con un nome diverso dalle <a href="@/guida/atti.html#fasi">fasi</a> previste sono
+elencate come non lette.</p>
+<!-- figura: guida-a/ga-con-scheda-cronologia.webp | Cronologia del contratto con cinque eventi del 2026, le fonti, i filtri e una lacuna di 231 giorni segnalata | La scheda Cronologia -->
+
+<h4 id="contratti-scheda-contratto-documenti">Documenti</h4>
+<p>«Cerca nei documenti del contratto» cerca nel testo dei file della
+cartella del contratto e mostra gli estratti con il file e la pagina; un clic apre il documento. In alto quanti
+documenti sono stati letti (le scansioni senza testo non si leggono). I file nuovi entrano nella ricerca entro
+una decina di minuti.</p>
+<!-- figura: guida-a/ga-con-scheda-documenti.webp | Ricerca della parola impermeabilizzazione nei documenti del contratto con tre estratti trovati | La scheda Documenti -->
+
+<h4 id="contratti-scheda-contratto-storico">Storico</h4>
+<p>Tutte le modifiche del contratto, campo per campo: quando, colonna,
+valore prima, valore dopo e utente che l'ha fatta.</p>
+<!-- figura: guida-a/ga-con-scheda-storico.webp | Storico delle modifiche con data, colonna, valore prima e dopo e utente | La scheda Storico -->
+
+<!-- ============================================================== OPERATORI, RUP, ASSISTENTI -->
+<h2 id="operatori">Operatori</h2>
+<p class="chi">Permesso <code>contratti.operatori</code>.</p>
+<p>Imprese, professionisti ed enti dei contratti: denominazione, tipo, partita IVA, codice fiscale, PEC,
+indirizzo, località, ordine professionale e numero di iscrizione. Filtro per tipo (Tutti, Imprese,
+Professionisti, Enti) e ricerca libera.</p>
+<!-- figura: guida-a/ga-con-operatori.webp | Elenco degli operatori economici con filtro per tipo, ricerca, Importa operatori, Scarica CSV e Nuovo operatore | La scheda Operatori -->
+<ul>
+<li><span class="tasto">Nuovo operatore</span>: nuova riga.</li>
+<li><span class="tasto">Importa operatori</span>: da un file CSV o Excel, con anteprima prima di confermare.</li>
+<li>«Scarica CSV»: gli operatori presenti oppure un modello vuoto da compilare.</li>
+<li>Un operatore non si cancella: si chiude. Gli operatori si possono anche cercare nella banca dati di ANAC
+da <a href="@/guida/archivi.html#popola">Archivi → Popola da banche dati</a>.</li>
+</ul>
+
+<h2 id="rup">RUP</h2>
+<p class="chi">Permesso <code>contratti.rup</code>. Unire ed eliminare RUP: solo l'amministratore.</p>
+<p>L'anagrafica dei RUP usata negli atti: nome e cognome, titolo, e-mail, attivo, numero di contratti, codice
+fiscale, luogo di nascita, unità operativa. Filtro Attivi / Tutti. Tra i RUP si scelgono anche gli
+<a href="#assistenti">assistenti al RUP</a>.</p>
+<!-- figura: guida-a/ga-con-rup.webp | Anagrafica dei RUP con i pulsanti Importa o aggiorna RUP, Unisci RUP ed Elimina RUP | La scheda RUP -->
+<table class="tabella">
+<thead><tr><th>Comando o regola</th><th>Dettaglio</th></tr></thead>
+<tbody>
+<tr><td><span class="tasto">Importa o aggiorna RUP</span></td><td>legge un elenco in Word: scelta del file, modello dell'e-mail, credenziali di dominio facoltative (non salvate), anteprima con caselle e campi correggibili, «Accetta tutte le modifiche», «Compila a mano come nuovo RUP»; modalità Importazione o Aggiornamento</td></tr>
+<tr><td><span class="tasto">Unisci RUP…</span></td><td>solo amministratore: si sceglie il doppione e, campo per campo, quale valore tenere («Scambia chi resta»)</td></tr>
+<tr><td><span class="tasto">Elimina RUP…</span></td><td>solo amministratore: i contratti del RUP vanno prima passati a un altro RUP attivo</td></tr>
+<tr><td>Disattivare</td><td>si toglie «Attivo»: il RUP non si sceglie più nei contratti nuovi</td></tr>
+<tr><td>Dati personali</td><td>codice fiscale e data di nascita si modificano con «Usa»; nome, cognome ed e-mail solo l'amministratore (l'e-mail nuova vale anche nei contratti)</td></tr>
+</tbody>
+</table>
+
+<h2 id="assistenti">Assistenti</h2>
+<p class="chi">Permesso <code>contratti.assistenti</code>: la scheda nasce con lo stesso permesso che il gruppo ha
+su Contratti. Per associare serve <span class="perm usa">Usa</span>; associano il RUP del contratto (per i suoi
+contratti) e l'amministratore (per tutti).</p>
+<p>Ogni RUP può associare a ciascuno dei suoi contratti un <strong>assistente al RUP</strong>, scelto tra i RUP
+attivi e diverso dal RUP del contratto. La pagina mostra tutte le associazioni contratto – assistente e, in
+sola lettura, i contratti di cui sei assistente tu.</p>
+<!-- figura: guida-a/ga-con-assistenti.webp | Pagina Assistenti con le caselle Contratto e Assistente al RUP, i pulsanti Conferma evidenziato, Cambia e Togli, l'elenco delle associazioni e i contratti di cui sei assistente | La scheda Assistenti -->
+<ol class="passi">
+<li>Scegli il <strong>Contratto</strong> nella prima casella a discesa (si cerca scrivendo codice o titolo).</li>
+<li>Scegli l'<strong>Assistente al RUP</strong> nella seconda.</li>
+<li><span class="tasto">Conferma</span> crea l'associazione. Per un'associazione esistente,
+<span class="tasto">Cambia</span> sostituisce l'assistente e <span class="tasto">Togli</span> la elimina.</li>
+</ol>
+<!-- figura: guida-a/ga-con-assistenti-scelta.webp | Associazione del global service GS05 segnata da confermare dopo il cambio di RUP, con le caselle e i pulsanti | Un'associazione da confermare -->
+<table class="tabella">
+<thead><tr><th>Regola</th><th>Dettaglio</th></tr></thead>
+<tbody>
+<tr><td>Poteri</td><td>sul contratto l'assistente lavora come il RUP: apre, modifica e verifica gli atti in I miei atti, vede il contratto nella Home e negli strumenti MCP, elimina gli atti nelle fasi del RUP e in quelle miste. Il registro annota quando ha agito come assistente</td></tr>
+<tr><td>Restano solo del RUP</td><td>i dati del RUP nei modelli degli atti, gli avvisi normativi e l'invio del RUP ai sistemi collegati</td></tr>
+<tr><td>Cambio del RUP</td><td>l'associazione resta ma diventa «da confermare»; se il nuovo RUP è proprio l'assistente, si toglie da sola</td></tr>
+<tr><td>Cambio di e-mail o unione di RUP</td><td>le associazioni seguono la persona</td></tr>
+<tr><td>Dove si vede</td><td>colonna «Assistente al RUP» (sola lettura) nell'elenco dei contratti e ruolo «Assistente al RUP» nella scheda Ruoli</td></tr>
+</tbody>
+</table>
+
+<h2 id="vedi-anche">Vedi anche</h2>
+<ul>
+<li><a href="@/manuale/contratto.html">Manuale: creare e gestire un contratto</a> e
+<a href="@/manuale/atto-da-modello.html">redigere un atto da modello</a>.</li>
+<li><a href="@/per/rup.html">AURA per il RUP</a>, <a href="@/per/amministrativi.html">per il personale
+amministrativo</a>, <a href="@/per/direzione.html">per la direzione</a>.</li>
+<li><a href="@/guida/atti.html#fasi">Atti → Fasi</a>: le sottocartelle 00-99 di ogni contratto.</li>
+</ul>

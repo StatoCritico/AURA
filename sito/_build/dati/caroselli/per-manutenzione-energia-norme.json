@@ -1,0 +1,24 @@
+{
+  "titolo": "Norme tecniche",
+  "icona": "gavel",
+  "tipo": "vetrina",
+  "intro": "L'assistente specialistico conosce gli argomenti tecnici: impianti, energia, prevenzione incendi, sicurezza sul lavoro.",
+  "diapositive": [
+    {
+      "img": "per/man-argomenti.webp",
+      "alt": "Argomenti tecnici dell'assistente: Prevenzione incendi, Energia, Impianti, Sicurezza sul lavoro",
+      "titolo": "Scegli l'argomento",
+      "testo": "Con un argomento l'assistente risponde sulle norme vigenti, anche regionali, e indica i bandi aperti.",
+      "link": "@/guida/atti.html#assistente-argomenti",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/assistente-risposta.webp",
+      "alt": "Risposta dell'assistente specialistico con citazioni e l'elenco delle fonti usate",
+      "titolo": "Risposta con le fonti",
+      "testo": "Ogni affermazione porta gli estremi della norma, e la citazione si verifica con un clic.",
+      "link": "@/manuale/ricerca-assistente.html",
+      "etichetta_link": "Nel Manuale"
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+<!--meta
+titolo: Patrimonio
+descrizione: Guida di Patrimonio: mappa, Identifica, ambiti, comuni, sedi e superfici, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
+lead: Le sedi dell'ente su mappa e in tabella, con il catasto, le visure e la correzione delle particelle.
+-->
+<p>Patrimonio raccoglie le sedi dell'ente (edifici, terreni, immobili da reddito, fabbricati dismessi)
+divise in <strong>ambiti</strong> e <strong>comuni</strong>, con i loro <strong>padiglioni</strong> e le
+<strong>unità catastali</strong>. La mappa mostra tutto sull'ortofoto; le visure catastali si scaricano
+dall'Agenzia delle Entrate con il tuo SPID o la tua CIE e si allineano al catasto di AURA.</p>
+<p class="chi">Chi la vede: ogni scheda ha il suo permesso (<span class="percorso">Amministrazione →
+Gruppi</span>, righe <code>patrimonio.*</code>). Per i gruppi diversi da Admin il permesso iniziale è
+<span class="perm mostra">Mostra</span>: si consulta tutto, si modifica solo con <span class="perm usa">Usa</span>.</p>
+
+<table class="tabella">
+<thead><tr><th>Scheda</th><th>A cosa serve</th><th>Serve «Usa» per</th></tr></thead>
+<tbody>
+<tr><td><a href="#mappa">Mappa</a></td><td>sedi, particelle ed edifici sull'ortofoto, in 2D, 3D e Modello</td><td>—</td></tr>
+<tr><td><a href="#identifica">Identifica</a></td><td>correggere le particelle di una sede scegliendole sulla mappa catastale</td><td>confermare le correzioni</td></tr>
+<tr><td><a href="#ambiti">Ambiti</a></td><td>le zone in cui l'ente divide le sedi</td><td>modificare</td></tr>
+<tr><td><a href="#comuni">Comuni</a></td><td>comuni con ambito e codici ISTAT e catastale</td><td>modificare</td></tr>
+<tr><td><a href="#sedi">Sedi</a></td><td>elenco e scheda di ogni sede, superfici comprese</td><td>modificare</td></tr>
+<tr><td><a href="#padiglioni">Padiglioni</a></td><td>padiglioni e blocchi delle sedi divise in più edifici</td><td>modificare</td></tr>
+<tr><td><a href="#catasto">Catasto</a></td><td>unità catastali delle sedi</td><td>modificare</td></tr>
+<tr><td><a href="#visure">Visure</a></td><td>visure, planimetrie e mappe dall'Agenzia delle Entrate</td><td>scaricare e allineare</td></tr>
+<tr><td><a href="#rendicontazioni">Rendicontazioni</a></td><td><span class="in-arrivo">In arrivo</span></td><td>—</td></tr>
+</tbody>
+</table>
+<p>Percorsi completi nel Manuale: <a href="@/manuale/patrimonio-sedi.html">Gestire il patrimonio di sedi</a> e
+<a href="@/manuale/visure-catasto.html">Visure e catasto</a>. Il lavoro quotidiano di chi segue gli immobili è in
+<a href="@/per/patrimonio.html">AURA per il Patrimonio</a>.</p>
+
+<!-- ============================================================== MAPPA -->
+<h2 id="mappa">Mappa</h2>
+<p class="chi">Permesso <code>patrimonio.mappa</code>. Sola consultazione: la mappa non modifica dati.</p>
+<p>La mappa mostra tutte le sedi dell'ente sull'ortofoto, con i confini dei comuni, le particelle catastali
+e i contorni degli edifici. I comandi stanno in alto, sopra la mappa; i livelli nel pannello a destra.
+Sotto la mappa sono citati i componenti esterni usati (ortofoto, cartografia catastale, confini ISTAT).</p>
+<!-- figura: guida-a/ga-pat-mappa.webp | Mappa del territorio con le sedi dell'ente, i comandi in alto e il pannello Livelli a destra | La scheda Mappa -->
+<p><strong>Comandi</strong></p>
+<!-- figura: guida-a/ga-pat-mappa-strumenti.webp | Comandi Territorio, Inquadra le sedi, 2D 3D Modello evidenziato, numero delle sedi sulla mappa, Ambito, Nomi delle sedi, Codici delle sedi | I comandi della mappa -->
+<table class="tabella">
+<thead><tr><th>Comando</th><th>Effetto</th></tr></thead>
+<tbody>
+<tr><td><span class="tasto">Territorio</span></td><td>torna alla vista d'insieme del territorio dell'ente. Il pulsante porta il <strong>nome breve del territorio</strong> e la mappa si apre sul riquadro scelti in <a href="@/guida/amministrazione.html#profilo-territorio">Amministrazione → Profilo dell'ente → Territorio</a>; se non sono impostati, il pulsante si chiama «Territorio» e la mappa si apre sull'Italia intera</td></tr>
+<tr><td><span class="tasto">Inquadra le sedi</span></td><td>inquadra le sedi visibili (per esempio quelle dell'ambito scelto)</td></tr>
+<tr><td><span class="tasto">2D</span> · <span class="tasto">3D</span> · <span class="tasto">Modello</span></td><td>il tipo di vista (vedi <a href="#mappa-viste">2D, 3D e Modello</a>)</td></tr>
+<tr><td>«N sedi sulla mappa»</td><td>quante sedi si vedono; sotto la mappa l'elenco delle sedi senza coordinate</td></tr>
+<tr><td>Ambito</td><td>mostra solo le sedi di un ambito</td></tr>
+<tr><td>Nomi delle sedi · Codici delle sedi</td><td>fino a quale categoria scrivere sulla mappa nomi e codici (per esempio solo gli ospedali)</td></tr>
+</tbody>
+</table>
+
+<h3 id="mappa-livelli">Livelli</h3>
+<p>Il pannello <strong>Livelli</strong> a destra si chiude con la freccia e si riapre con l'icona dei
+livelli. Ogni casella accende o spegne un livello.</p>
+<!-- figura: guida-a/ga-pat-mappa-livelli.webp | Pannello Livelli con le caselle di sfondo, confini, nomi dei comuni, edifici, terreni, sedi dismesse e contorni delle sedi | Il pannello Livelli -->
+<table class="tabella">
+<thead><tr><th>Gruppo</th><th>Livelli</th></tr></thead>
+<tbody>
+<tr><td>Sfondo</td><td>«Ortofoto AGEA» (tutta Italia, voli 2022-2024, 20 cm); «Mappa (OpenStreetMap)»; «Confini amministrativi» (regioni; province dallo zoom 7; comuni dallo zoom 9, ISTAT); «Nomi dei comuni»</td></tr>
+<tr><td>Sedi</td><td>«Edifici» (cerchi azzurri, ad anello da vicino); «Terreni» (rombi verdi); «Sedi dismesse» (grigio); «Contorni delle sedi» (retino sulle particelle e sui corpi degli edifici, dallo zoom 16)</td></tr>
+<tr><td>Categorie</td><td>ospedali più grandi e più chiari, distretto normale, territorio (anche supporto e terreni) più piccoli e più scuri</td></tr>
+<tr><td>Catasto</td><td>«Particelle catastali» e «Contorni degli edifici» (dallo zoom 16)</td></tr>
+</tbody>
+</table>
+
+<h3 id="mappa-viste">2D, 3D e Modello</h3>
+<ul>
+<li><strong>2D</strong>: la mappa classica, vista dall'alto.</li>
+<li><strong>3D</strong>: dallo zoom 15 gli edifici si alzano dove ci sono gli archivi degli edifici (banche
+dati topografiche regionali). <span class="tasto">Ctrl</span> + trascinamento ruota e inclina la vista.</li>
+<li><strong>Modello</strong>: da vicino gli edifici con i tetti (disegnati o stimati) e finestre indicative.</li>
+</ul>
+<!-- figura: guida-a/ga-pat-mappa-3d.webp | Vista 3D: gli edifici dell'Ospedale Centrale in rilievo sull'ortofoto con il contorno della sede | Vista 3D -->
+<!-- figura: guida-a/ga-pat-mappa-modello.webp | Vista Modello: edifici con tetti e file di finestre | Vista Modello -->
+
+<h3 id="mappa-scheda-sintetica">Scheda sintetica della sede</h3>
+<p>Un clic su una sede apre un riquadro con codice, denominazione, indirizzo, tipo, categoria e possesso, e i
+collegamenti «Apri la scheda della sede» (la <a href="#sedi">scheda singola</a> in Sedi), «Catasto» e
+«Padiglioni (N)». Il riquadro si chiude con la X.</p>
+<!-- figura: guida-a/ga-pat-mappa-sede.webp | Riquadro della sede 2OSP Ospedale Centrale con i collegamenti alla scheda, al catasto e ai padiglioni | Scheda sintetica di una sede -->
+
+<!-- ============================================================== IDENTIFICA -->
+<h2 id="identifica">Identifica</h2>
+<p class="chi">Permesso <code>patrimonio.identifica</code>. Per confermare le correzioni serve
+<span class="perm usa">Usa</span>.</p>
+<p>Corregge le particelle catastali di una sede scegliendole direttamente sulla mappa catastale. Le
+particelle scelte formano il <strong>contorno</strong> della sede e le righe del suo <a href="#catasto">catasto</a>.</p>
+<!-- figura: guida-a/ga-pat-identifica.webp | Identifica: mappa catastale attorno all'Ospedale Centrale con particelle colorate e il pannello a destra | La scheda Identifica -->
+<ol class="passi">
+<li>Scrivi la sede in «Sede da correggere (codice o nome)». Ci arrivi anche dalla scheda di una sede con
+<span class="tasto">Correggi sulla mappa</span>.</li>
+<li><span class="tasto">Carica le particelle qui</span>: AURA scarica dalla cartografia dell'Agenzia delle
+Entrate le particelle attorno alla sede (circa 350 m). <span class="tasto">Vai alla sede</span> riporta la mappa
+sulla sede.</li>
+<li>Clic su una particella per aggiungerla o toglierla; clic su un edificio per la sua particella;
+<span class="tasto">Maiusc</span> + trascinamento per sceglierne tante insieme. Trascina il segnaposto per
+spostare il punto della sede.</li>
+<li>Per le particelle aggiunte scrivi i «Subalterni (es. 1-5, 8)»; vuoto vuol dire una riga senza
+subalterno.</li>
+<li><span class="tasto">Anteprima e conferma…</span> mostra le operazioni con una casella ciascuna; togli quelle
+che non vuoi e premi <span class="tasto">Conferma</span>. <span class="tasto">Annulla le scelte</span> riparte da
+capo.</li>
+</ol>
+<!-- figura: guida-a/ga-pat-identifica-pannello.webp | Pannello con le particelle della sede, le particelle da aggiungere con il campo dei subalterni e il pulsante Anteprima e conferma evidenziato | Il pannello di Identifica -->
+<table class="tabella">
+<thead><tr><th>Colore</th><th>Significato</th></tr></thead>
+<tbody>
+<tr><td>azzurro</td><td>particella della sede</td></tr>
+<tr><td>verde</td><td>da aggiungere</td></tr>
+<tr><td>rosso</td><td>da togliere</td></tr>
+<tr><td>arancio</td><td>particella di un'altra sede (se la aggiungi, resta anche lì)</td></tr>
+</tbody>
+</table>
+<p>Nell'anteprima puoi spuntare «Chiedi le visure delle particelle aggiunte»: dopo lo scarico,
+<a href="#visure-allinea">Visure → Allinea dati</a> propone i subalterni veri (serve «Usa» su Visure). Il
+contorno della sede si ricalcola subito.</p>
+<!-- figura: guida-a/ga-pat-identifica-anteprima.webp | Finestra Correzione di 2OSP con le operazioni spuntate, la richiesta delle visure e il pulsante Conferma evidenziato | Anteprima della correzione -->
+
+<!-- ============================================================== TABELLE -->
+<h2 id="ambiti">Ambiti</h2>
+<p class="chi">Permesso <code>patrimonio.ambiti</code>.</p>
+<p>Gli ambiti territoriali in cui l'ente divide le sedi (per esempio Nord, Centro, Est), con numero, nome,
+descrizione, centro di costo e note. Il numero dell'ambito compare nei filtri di tutte le schede e nei
+nomi delle cartelle delle visure.</p>
+<!-- figura: guida-a/ga-pat-ambiti.webp | Griglia degli ambiti con numero, nome, descrizione e centro di costo | La scheda Ambiti -->
+<h3 id="griglia">I comandi delle griglie del Patrimonio</h3>
+<p>Ambiti, Comuni, Sedi, Padiglioni e Catasto usano la stessa griglia. La seconda riga ha a sinistra le
+sotto-voci (in Sedi), al centro la categoria superiore come filtro e <span class="tasto">Vai a scheda…</span>,
+a destra <strong>Elenco</strong> e <strong>Scheda singola</strong>. Con una riga selezionata
+<span class="tasto">Vai a scheda</span> apre la sua scheda; senza, chiede quale oggetto aprire, anche di
+un'altra pagina.</p>
+<!-- figura: guida-a/ga-pat-griglia-barra.webp | Barra della griglia con Cerca, Ricarica, Filtri per colonna, Riga, Chiudi, Salva (2) evidenziato, Annulla modifiche e LibreOffice | La barra della griglia con due modifiche da salvare -->
+<table class="tabella">
+<thead><tr><th>Comando</th><th>Effetto</th></tr></thead>
+<tbody>
+<tr><td>Cerca</td><td>filtra le righe che contengono il testo</td></tr>
+<tr><td><span class="tasto">Ricarica</span></td><td>rilegge i dati</td></tr>
+<tr><td><span class="tasto">Filtri per colonna</span></td><td>un filtro sotto ogni intestazione</td></tr>
+<tr><td><span class="tasto">Riga</span></td><td>nuova riga</td></tr>
+<tr><td><span class="tasto">Chiudi</span></td><td>chiude la riga selezionata (resta nello storico: nessuna riga si cancella)</td></tr>
+<tr><td><span class="tasto">Salva (N)</span> · <span class="tasto">Annulla modifiche</span></td><td>salva le N celle cambiate o le scarta</td></tr>
+<tr><td>LibreOffice ▾</td><td>«Apri in LibreOffice (.ods)», «Esporta per Excel (.xlsx)», «Esporta CSV», «Reimporta il foglio modificato…» con anteprima dell'importazione e <span class="tasto">Applica</span></td></tr>
+</tbody>
+</table>
+
+<h2 id="comuni">Comuni</h2>
+<p class="chi">Permesso <code>patrimonio.comuni</code>.</p>
+<p>I comuni in cui l'ente ha sedi: codice ISTAT, denominazione, provincia, ambito e codice catastale
+(Belfiore). Il filtro in alto è l'<strong>Ambito</strong>. I comuni si possono caricare dagli elenchi ISTAT in
+<a href="@/guida/archivi.html#popola">Archivi → Popola da banche dati</a>.</p>
+<!-- figura: guida-a/ga-pat-comuni.webp | Griglia dei comuni con codice ISTAT, denominazione, provincia, ambito e codice catastale | La scheda Comuni -->
+
+<h2 id="sedi">Sedi</h2>
+<p class="chi">Permesso <code>patrimonio.sedi</code>.</p>
+<p>Tutte le sedi dell'ente, divise in quattro sotto-voci. Filtri: <strong>Ambito</strong> e
+<strong>Comune</strong>. Colonne principali: codice, denominazione, tipo (edificio, terreno), ambito, comune,
+categoria (ospedale, distretto, territorio…), possesso, indirizzo, in manutenzione, superfici.</p>
+<!-- figura: guida-a/ga-pat-sedi.webp | Griglia delle sedi Immobili con la prima riga selezionata | Sedi, Immobili -->
+<!-- figura: guida-a/ga-pat-sedi-barra.webp | Seconda riga con Immobili, Terreni, Immobili da reddito, Fabbricati dismessi, i filtri Ambito e Comune, Vai a scheda, Elenco e Scheda singola evidenziata | Sotto-voci, filtri e viste delle Sedi -->
+
+<h3 id="sedi-immobili">Immobili</h3>
+<p>Gli edifici in uso, cioè non dismessi.</p>
+<h3 id="sedi-terreni">Terreni</h3>
+<p>I terreni dell'ente.</p>
+<!-- figura: guida-a/ga-pat-sedi-terreni.webp | Elenco dei terreni dell'ente | Sedi, Terreni -->
+<h3 id="sedi-reddito">Immobili da reddito</h3>
+<p>Immobili e terreni che rendono all'ente (locazioni attive, affitti): sono le sedi con il campo «Immobile
+da reddito» a Sì.</p>
+<h3 id="sedi-dismessi">Fabbricati dismessi</h3>
+<p>Gli edifici non più in uso (campo «Dismessa» a Sì). Sulla mappa compaiono in grigio, se il livello
+«Sedi dismesse» è acceso.</p>
+
+<h3 id="sedi-scheda">La scheda della sede</h3>
+<p>Doppio clic su una riga, oppure <strong>Scheda singola</strong>. In alto tre pulsanti:</p>
+<ul>
+<li><span class="tasto">Catasto della sede</span>: apre <a href="#catasto">Catasto</a> filtrato sulla sede;</li>
+<li><span class="tasto">Padiglioni</span>: apre <a href="#padiglioni">Padiglioni</a> filtrato sulla sede;</li>
+<li><span class="tasto">Correggi sulla mappa</span>: apre <a href="#identifica">Identifica</a> sulla sede.</li>
+</ul>
+<p>Seguono i campi (codice, denominazione, tipo, ambito, comune, destinazione d'uso, categoria, possesso,
+indirizzo, in manutenzione, dismessa, immobile da reddito, superfici, censito nel gestionale tecnico, planimetrie
+disponibili, latitudine e longitudine, centro di costo, note) e, in fondo, i <strong>Collegati</strong>: padiglioni, catasto, visure e
+contratti della sede.</p>
+<p>La casella <strong>Censito nel gestionale tecnico</strong> dice se la sede è registrata nel software di gestione tecnica
+dell'ufficio (per esempio un programma di facility management). Se il sistemista indica il nome del programma
+nell'installazione, la casella si chiama «Censito in &lt;nome&gt;».</p>
+<!-- figura: guida-a/ga-pat-sedi-scheda.webp | Scheda singola della sede 2OSP con i pulsanti Catasto della sede, Padiglioni, Correggi sulla mappa e i campi | La scheda di una sede -->
+<h3 id="sedi-superfici">Superfici</h3>
+<p>Ogni sede ha i campi di superficie in m²:</p>
+<table class="tabella">
+<thead><tr><th>Campo</th><th>Che cosa misura</th></tr></thead>
+<tbody>
+<tr><td>Superficie interna m²</td><td>la superficie dei locali al chiuso</td></tr>
+<tr><td>Superficie pavimentata m²</td><td>le aree esterne pavimentate</td></tr>
+<tr><td>Superficie verde m²</td><td>le aree a verde</td></tr>
+<tr><td>Superficie scoperta m²</td><td>le aree esterne non coperte</td></tr>
+</tbody>
+</table>
+<p>La superficie catastale non si scrive qui: è quella delle unità in <a href="#catasto">Catasto</a>, letta
+dalle visure.</p>
+
+<h2 id="padiglioni">Padiglioni</h2>
+<p class="chi">Permesso <code>patrimonio.padiglioni</code>.</p>
+<p>Padiglioni e blocchi delle sedi divise in più edifici (per esempio i corpi di un ospedale): codice, sede,
+nome, descrizione, indirizzo, centro di costo. Il filtro in alto è «Sede (solo divise in padiglioni)».</p>
+<!-- figura: guida-a/ga-pat-padiglioni.webp | Griglia dei padiglioni dell'Ospedale Centrale | La scheda Padiglioni -->
+
+<h2 id="catasto">Catasto</h2>
+<p class="chi">Permesso <code>patrimonio.catasto</code>.</p>
+<p>Le unità catastali delle sedi: sede, comune catastale, foglio, particella, subalterno, categoria
+catastale, superficie catastale, principale, rendita, titolarità. Il filtro in alto è la <strong>Sede</strong>.
+Le righe si aggiornano a mano, da <a href="#identifica">Identifica</a> o dalle visure con
+<a href="#visure-allinea">Allinea dati</a>.</p>
+<!-- figura: guida-a/ga-pat-catasto.webp | Unità catastali della sede 2OSP con foglio, particella, subalterno, categoria, superficie e rendita | La scheda Catasto -->
+
+<!-- ============================================================== VISURE -->
+<h2 id="visure">Visure</h2>
+<p class="chi">Permesso <code>patrimonio.visure</code>. Per scaricare e allineare serve
+<span class="perm usa">Usa</span>.</p>
+<p>Visure catastali aggiornate e storiche, planimetrie, elaborati planimetrici e mappe, scaricati dall'area
+riservata dell'Agenzia delle Entrate e archiviati per ambito e sede. Si entra con <strong>il tuo SPID o la
+tua CIE</strong>, come sul sito dell'Agenzia: AURA non chiede e non conserva credenziali, e i tasti che premi
+non vengono registrati.</p>
+<p>Sopra le quattro schede c'è la <strong>barra della sessione</strong>: stato (nessun accesso, in attesa
+dell'accesso, pronta, scarico in corso), canale e ora di scadenza.</p>
+<div class="nota"><p><strong>Nota.</strong> Le sessioni sono una per utente e al massimo quattro insieme;
+si chiudono dopo 30 minuti senza uso. Ogni visura resta nel registro delle attività (chi, quando, quale
+particella, esito). Prima di usare il canale SISTER, l'ente verifica che la sua convenzione con l'Agenzia
+consenta questo uso.</p></div>
+
+<h3 id="visure-accedi">Accedi</h3>
+<ol class="passi">
+<li>Scegli il <strong>Canale</strong>: «SISTER dell'ente» (la convenzione dell'ente: dopo l'accesso scegli l'ente
+nella pagina dell'Agenzia) oppure «Consultazione personale» (i tuoi immobili, per prova).</li>
+<li>Premi <span class="tasto">Apri l'accesso</span>: nel riquadro compare la pagina dell'Agenzia.</li>
+<li>Fai clic nel riquadro ed entra con SPID (qualsiasi gestore) o CIE. <span class="tasto">Indietro</span>,
+<span class="tasto">Ricarica</span> ed <span class="tasto">Esci</span> agiscono sulla pagina dell'Agenzia.</li>
+<li>Quando compare «Accesso riuscito: passa alla scheda Scarica.» la sessione è pronta.</li>
+</ol>
+<!-- figura: guida-a/ga-pat-visure-accedi.webp | Scheda Accedi con il canale SISTER dell'ente scelto e il pulsante Apri l'accesso evidenziato | Scelta del canale -->
+<!-- figura: guida-a/ga-pat-visure-aperto.webp | Pagina di accesso dell'area riservata mostrata nel riquadro con le scelte SPID, CIE e CNS | La pagina dell'Agenzia dentro AURA -->
+<!-- figura: guida-a/ga-pat-visure-pronta.webp | Barra della sessione pronta e messaggio verde Accesso riuscito: passa alla scheda Scarica | Accesso riuscito -->
+
+<h3 id="visure-scarica">Scarica</h3>
+<ol class="passi">
+<li><strong>Sedi</strong>: filtra per Ambito, Comune e In uso / Dismesse / Tutte, poi spunta le sedi (o
+<span class="tasto">Tutte</span>). Per ogni sede vedi righe del catasto, particelle e ultimi documenti scaricati.</li>
+<li><strong>Documenti</strong>: Visura aggiornata PDF e XML, Visura storica PDF e XML, Planimetrie, Elaborato
+planimetrico, Estratto di mappa, Mappa vettoriale; poi «Fabbricati e terreni», «Fabbricati» o «Terreni».</li>
+<li><strong>Scarico</strong>: <span class="tasto">Scarica (N sedi)</span>. Con la Consultazione personale c'è
+anche <span class="tasto">Scarica tutti i miei immobili</span>.</li>
+</ol>
+<p>Durante lo scarico vedi l'avanzamento, i contatori «ok», «non disponibili» ed «errori» e l'esito di ogni
+file; <span class="tasto">Ferma</span> interrompe, <span class="tasto">Nuovo scarico</span> riparte. Se il canale
+non offre un documento (XML o storica nella Consultazione personale, planimetria di un terreno) l'esito è
+«non disponibile», non un errore. I file vanno nella cartella delle visure, divisa per ambito e sede; quelli
+della Consultazione personale nella tua cartella di prova.</p>
+<!-- figura: guida-a/ga-pat-visure-scarica.webp | Scheda Scarica con le sedi dell'ambito Centro spuntate e i documenti scelti | Sedi e documenti -->
+<!-- figura: guida-a/ga-pat-visure-scarico.webp | Scarico in corso: 14 di 36, contatori, esiti dei file e il pulsante Ferma evidenziato | Lo scarico in corso -->
+
+<h3 id="visure-archivio">Archivio</h3>
+<p>I documenti già scaricati di una sede: scegli <strong>Ambito</strong> e <strong>Sede</strong> (oppure «Le mie
+prove (Consultazione personale)»). I file sono divisi in Visura aggiornata, Visura storica, Mappe e planimetrie,
+con dimensione, data e canale; <span class="tasto">Scarica il file</span> li apre, <span class="tasto">Rileggi la
+cartella</span> aggiorna l'elenco.</p>
+<!-- figura: guida-a/ga-pat-visure-archivio.webp | Archivio della sede 2OSP con i file divisi in visura aggiornata, storica, mappe e planimetrie | La scheda Archivio -->
+
+<h3 id="visure-allinea">Allinea dati</h3>
+<p>Porta nel <a href="#catasto">Catasto</a> di AURA quello che dicono le visure, dopo un'anteprima:</p>
+<ol class="passi">
+<li><strong>Leggi le visure della cartella</strong>: AURA legge i file (quanti trovati, quanti letti).</li>
+<li><strong>Controlla le differenze</strong>: unità nuove, modifiche (categoria, rendita, superficie,
+classe…) e unità non più in visura, ognuna con la sua casella. <span class="tasto">Avanti</span> o
+<span class="tasto">Indietro</span>.</li>
+<li><strong>Conferma</strong>: aggiorna il catasto con le sole righe spuntate.</li>
+</ol>
+<!-- figura: guida-a/ga-pat-visure-allinea.webp | Allinea dati: unità nuove, modifiche e unità non più in visura con le caselle e il pulsante Avanti | Le differenze da applicare al catasto -->
+
+<!-- ============================================================== RENDICONTAZIONI -->
+<h2 id="rendicontazioni">Rendicontazioni</h2>
+<p class="chi">Permesso <code>patrimonio.rendicontazioni</code>. <span class="in-arrivo">In arrivo</span></p>
+<p>Le rendicontazioni del patrimonio. La scheda c'è già nel menu e nei permessi dei gruppi, con il colore
+arancio delle funzioni non ancora configurate; la funzione arriverà con un prossimo aggiornamento.</p>
+<!-- figura: guida-a/ga-pat-rendicontazioni.webp | Scheda Rendicontazioni in arancio nella barra e il messaggio della funzione in arrivo | Rendicontazioni: in arrivo -->
+
+<h2 id="vedi-anche">Vedi anche</h2>
+<ul>
+<li><a href="@/manuale/patrimonio-sedi.html">Manuale: gestire il patrimonio di sedi</a> e
+<a href="@/manuale/visure-catasto.html">Visure e catasto</a>.</li>
+<li><a href="@/per/patrimonio.html">AURA per il Patrimonio</a>, <a href="@/per/manutenzione-energia.html">per la
+manutenzione e l'energia</a>, <a href="@/per/direzione.html">per la direzione</a>.</li>
+<li><a href="@/guida/archivi.html#popola">Archivi → Popola da banche dati</a> (comuni, posizioni, catasto) e
+<a href="@/guida/archivi.html#censimento-mef">Censimento MEF</a>.</li>
+<li><a href="@/guida/amministrazione.html#percorsi">Amministrazione → Percorsi</a>: la cartella delle visure.</li>
+</ul>

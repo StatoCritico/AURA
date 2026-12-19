@@ -1,0 +1,16 @@
+{
+  "titolo": "Performance",
+  "icona": "task_alt",
+  "tipo": "vetrina",
+  "intro": "Gli obiettivi del PIAO con l'avanzamento, le proposte e la relazione. Oggi la usano gli amministratori; per gli altri è in attesa di verifica.",
+  "diapositive": [
+    {
+      "img": "per/ent-performance.webp",
+      "alt": "Performance: obiettivi del PIAO",
+      "titolo": "Obiettivi",
+      "testo": "Per ogni obiettivo: peso, scadenza, completamento e le azioni «Modifica», «Azione», «Misura», «Proponi modifiche».",
+      "link": "@/guida/trasparenza.html#performance-obiettivi",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

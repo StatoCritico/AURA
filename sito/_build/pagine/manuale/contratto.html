@@ -1,0 +1,61 @@
+<!--meta
+titolo: Creare e gestire un contratto
+descrizione: Codice, dati, RUP e assistente al RUP, ruoli, ordini di lavoro, fasi e cartelle, atti dal contratto e storico.
+breve: Codice, dati, RUP e assistente al RUP, ruoli, ordini di lavoro, fasi e cartelle, atti e storico.
+lead: Dall'elenco dei contratti alla scheda completa: tutto quello che serve per seguire un contratto dalla nascita alla chiusura.
+-->
+<!-- carosello: manuale-contratto -->
+<h2 id="prima-di-iniziare">Prima di iniziare</h2>
+<ul>
+<li>Ti serve <span class="perm usa">Usa</span> su <span class="percorso">Contratti → Contratti</span> per modificare; con <span class="perm mostra">Mostra</span> consulti soltanto.</li>
+<li><strong>Il contratto nasce nell'archivio dell'ente</strong>, che gli assegna il codice: il pulsante <span class="tasto">Aggiungi contratto</span> oggi è disattivato. I contratti si possono anche importare dalle banche dati di ANAC in <a href="@/guida/archivi.html#popola">Archivi → Popola da banche dati</a>.</li>
+<li>Il RUP deve essere nell'anagrafica dei RUP (<a href="@/guida/contratti.html#rup">Contratti → RUP</a>).</li>
+</ul>
+<h3 id="il-codice">Come si legge il codice</h3>
+<table class="tabella">
+<thead><tr><th>Famiglia</th><th>Codice</th><th>Esempio</th></tr></thead>
+<tbody>
+<tr><td>Contratto diretto o affidamento</td><td>anno a 2 cifre + lettera della categoria + progressivo</td><td>26L05</td></tr>
+<tr><td>Accordo quadro</td><td>AQ + numero</td><td>AQ03</td></tr>
+<tr><td>Contratto applicativo</td><td>codice dell'accordo + CA + numero</td><td>AQ03CA04</td></tr>
+<tr><td>Gara</td><td>anno + G + progressivo</td><td>27G01</td></tr>
+<tr><td>Global service</td><td>GS + numero</td><td>GS04</td></tr>
+</tbody>
+</table>
+<p>Le lettere principali della categoria sono L Lavori, F Forniture, S Servizi, I Servizi professionali, E Servizi professionali per l'energia; l'elenco completo è in <a href="@/guida/contratti.html#categorie">Contratti → Categorie</a> ed è fisso.</p>
+<h2 id="passi">I passi</h2>
+<ol class="passi">
+<li><strong>Trova il contratto.</strong> Apri <span class="percorso">Contratti → Contratti</span> e scegli la famiglia: <span class="tasto">Diretti</span>, <span class="tasto">Accordi quadro</span>, <span class="tasto">Contratti applicativi</span>, <span class="tasto">Gare</span> o <span class="tasto">Global</span>. Restringi con le lettere della categoria, <span class="tasto">Anno</span>, <span class="tasto">Classificazione</span>, <span class="tasto">Fase</span> e <span class="tasto">Operatore</span>.</li>
+<li><strong>Apri la scheda.</strong> Doppio clic sulla riga, oppure selezionala e premi <span class="tasto">Scheda singola</span>. La scheda ha le sotto-schede <span class="tasto">Dati</span>, <span class="tasto">Ordini di lavoro</span> (negli accordi quadro: <span class="tasto">Contratti applicativi</span>), <span class="tasto">Ruoli</span>, <span class="tasto">Cronologia</span>, <span class="tasto">Documenti</span>, <span class="tasto">Storico</span>.</li>
+<li><strong>Completa i dati.</strong> In <span class="tasto">Dati</span> aggiorna Tipo, <span class="tasto">Fase</span>, Classificazione, <span class="tasto">RUP</span>, CIG, CUP, importo e date. Invio o il passaggio a un altro campo salvano, Esc annulla. Codice, anno, categoria e sigla sono in grigio: non si cambiano.</li>
+<li><strong>Associa l'assistente al RUP.</strong> In <span class="percorso">Contratti → Assistenti</span> scegli il contratto e l'assistente (tra i RUP attivi, diverso dal RUP del contratto) e conferma. Lo fanno il RUP per i suoi contratti e l'amministratore per tutti.</li>
+<li><strong>Registra i ruoli.</strong> In <span class="tasto">Ruoli</span> premi <span class="tasto">Nuovo ruolo</span>: tipo di ruolo, titolo, collega, fase, date e compenso.</li>
+<li><strong>Emetti gli ordini di lavoro.</strong> In <span class="tasto">Ordini di lavoro</span> premi <span class="tasto">Nuovo ordine di lavoro</span>. L'OdL prende il nome dal contratto («AQ03CA04 OdL 02»); in alto vedi ordini validi, ordinato, importo del contratto e residuo. Stati: emesso, in corso, sospeso, concluso, annullato.</li>
+<li><strong>Usa le cartelle delle fasi.</strong> La cartella del contratto ha una sottocartella per fase (00-99, vedi <a href="@/guida/atti.html#fasi">Atti → Fasi</a>). Gli atti creati da AURA ci finiscono da soli; i file che aggiungi a mano vanno messi nella fase giusta.</li>
+<li><strong>Crea gli atti.</strong> <span class="tasto">Crea atto</span> (nell'elenco o nella scheda) apre il Nuovo atto con il contratto già scelto: continua con <a href="@/manuale/atto-da-modello.html">Redigere un atto da modello</a>.</li>
+<li><strong>Segui l'andamento.</strong> <span class="tasto">Cronologia</span> mette in fila gli eventi ricavati da dati e documenti, con la fonte, le lacune e i conflitti (esportabile in CSV e DOCX). <span class="tasto">Documenti</span> cerca le parole dentro i file della cartella del contratto.</li>
+<li><strong>Controlla lo storico.</strong> <span class="tasto">Storico</span> mostra ogni modifica: quando, campo, valore prima e dopo, utente.</li>
+</ol>
+<h2 id="consigli">Consigli</h2>
+<div class="consiglio"><p><strong>Consiglio.</strong> L'assistente al RUP può aprire e preparare gli atti del contratto come il RUP; i dati del RUP negli atti restano quelli del RUP. Se il RUP cambia, l'associazione resta «da confermare».</p></div>
+<ul>
+<li>Un ordine di lavoro con atti collegati non si elimina: si annulla, e smette di contare nell'ordinato.</li>
+<li>Gli ordini di lavoro non si usano negli accordi quadro (lì ci sono i contratti applicativi) né nei servizi professionali.</li>
+<li>Per cercare un OdL nel testo libero scrivi la parola «OdL»: AURA riconosce anche forme abbreviate come «AQ3CA4 OdL 2».</li>
+<li>La ricerca in <span class="tasto">Documenti</span> legge i file aggiornati da pochi minuti; le scansioni senza testo non si trovano.</li>
+</ul>
+<h2 id="errori-frequenti">Errori frequenti</h2>
+<ul>
+<li><strong>«Non riesco a cambiare il codice o la categoria».</strong> È voluto: sono fissi dalla nascita del contratto. Se sono sbagliati, va corretto nell'archivio dell'ente.</li>
+<li><strong>Il campo non si modifica.</strong> Hai il permesso <span class="perm mostra">Mostra</span>, oppure è una casella grigia in sola lettura.</li>
+<li><strong>Confondere le due «fasi».</strong> La <em>fase del contratto</em> (istruttoria, esecuzione, collaudo…) è un dato della scheda; le <em>fasi 00-99</em> sono le sottocartelle dove vanno gli atti.</li>
+<li><strong>Cronologia con cartelle «non lette».</strong> Le sottocartelle con un nome diverso da quello delle fasi non vengono lette: rinominale come in <a href="@/guida/atti.html#fasi">Fasi</a>.</li>
+</ul>
+<h2 id="vedi-anche">Vedi anche nella Guida</h2>
+<ul>
+<li><a href="@/guida/contratti.html#contratti">Contratti → Contratti</a> e la <a href="@/guida/contratti.html#contratti-scheda-contratto">scheda del contratto</a>: <a href="@/guida/contratti.html#contratti-scheda-contratto-dati">Dati</a>, <a href="@/guida/contratti.html#contratti-scheda-contratto-ordini-lavoro">Ordini di lavoro</a>, <a href="@/guida/contratti.html#contratti-scheda-contratto-ruoli">Ruoli</a>, <a href="@/guida/contratti.html#contratti-scheda-contratto-cronologia">Cronologia</a>, <a href="@/guida/contratti.html#contratti-scheda-contratto-documenti">Documenti</a>, <a href="@/guida/contratti.html#contratti-scheda-contratto-storico">Storico</a></li>
+<li><a href="@/guida/contratti.html#assistenti">Assistenti</a>, <a href="@/guida/contratti.html#rup">RUP</a>, <a href="@/guida/contratti.html#operatori">Operatori</a></li>
+<li><a href="@/guida/contratti.html#tipi">Tipi di contratto</a>, <a href="@/guida/contratti.html#codici">Codici</a>, <a href="@/guida/contratti.html#categorie">Categorie</a></li>
+<li><a href="@/guida/atti.html#fasi">Atti → Fasi</a></li>
+<li>Per ruolo: <a href="@/per/rup.html">AURA per il RUP</a>, <a href="@/per/amministrativi.html">AURA per il personale amministrativo</a></li>
+</ul>

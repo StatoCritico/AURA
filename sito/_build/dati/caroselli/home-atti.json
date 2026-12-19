@@ -1,0 +1,40 @@
+{
+  "titolo": "Atti",
+  "icona": "description",
+  "tipo": "vetrina",
+  "intro": "Atti redatti dai modelli dell'ente, controllati con le checklist e salvati nella cartella giusta.",
+  "diapositive": [
+    {
+      "img": "home/atti-miei.webp",
+      "alt": "I miei atti con i filtri per RUP e contratto",
+      "titolo": "I miei atti",
+      "testo": "Le bozze in corso, con i filtri per RUP e contratto e lo stato delle checklist."
+    },
+    {
+      "img": "home/atti-nuovo.webp",
+      "alt": "Dialogo Nuovo atto per il contratto 26L03 con fase e modello",
+      "titolo": "Nuovo atto",
+      "testo": "Si sceglie il contratto e la fase: AURA propone i modelli adatti e la cartella di destinazione."
+    },
+    {
+      "img": "home/atti-editor.webp",
+      "alt": "Editor dell'atto: dati da compilare a sinistra, esiti dei controlli e atto completo a destra",
+      "titolo": "Redazione guidata",
+      "testo": "A sinistra le domande e i dati, a destra l'atto completo che si aggiorna mentre scrivi, con gli esiti dei controlli."
+    },
+    {
+      "img": "home/atti-modelli.webp",
+      "alt": "Modelli e checklist con lo stato di ciascun modello",
+      "titolo": "Modelli e checklist",
+      "testo": "L'ente cura i propri modelli e le checklist; i redattori possono proporre modifiche al testo."
+    },
+    {
+      "img": "home/atti-libreria.webp",
+      "alt": "Libreria normativa: norme aggiornate da Normattiva",
+      "titolo": "Libreria normativa",
+      "testo": "Le norme citate negli atti, aggiornate ogni notte da Normattiva, con il testo vigente degli articoli.",
+      "link": "@/guida/atti.html",
+      "etichetta_link": "Atti nella Guida"
+    }
+  ]
+}

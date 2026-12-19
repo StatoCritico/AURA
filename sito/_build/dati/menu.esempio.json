@@ -1,0 +1,439 @@
+{
+ "_nota": "ESEMPIO generato da voci_menu.dart, senza descrizioni né sotto-schede. Il file vero è menu.json (agente inventario).",
+ "voci": [
+  {
+   "chiave": "home",
+   "etichetta": "AURA-Home",
+   "icona": "home",
+   "descrizione": "",
+   "schede": []
+  },
+  {
+   "chiave": "patrimonio",
+   "etichetta": "Patrimonio",
+   "icona": "location_city",
+   "descrizione": "",
+   "schede": [
+    {
+     "chiave": "mappa",
+     "etichetta": "Mappa",
+     "permesso": "patrimonio.mappa",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "identifica",
+     "etichetta": "Identifica",
+     "permesso": "patrimonio.identifica",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "ambiti",
+     "etichetta": "Ambiti",
+     "permesso": "patrimonio.ambiti",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "comuni",
+     "etichetta": "Comuni",
+     "permesso": "patrimonio.comuni",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "sedi",
+     "etichetta": "Sedi",
+     "permesso": "patrimonio.sedi",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "padiglioni",
+     "etichetta": "Padiglioni",
+     "permesso": "patrimonio.padiglioni",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "catasto",
+     "etichetta": "Catasto",
+     "permesso": "patrimonio.catasto",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "visure",
+     "etichetta": "Visure",
+     "permesso": "patrimonio.visure",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "rendicontazioni",
+     "etichetta": "Rendicontazioni",
+     "permesso": "patrimonio.rendicontazioni",
+     "descrizione": "",
+     "sottoschede": []
+    }
+   ]
+  },
+  {
+   "chiave": "contratti",
+   "etichetta": "Contratti",
+   "icona": "handshake",
+   "descrizione": "",
+   "schede": [
+    {
+     "chiave": "tipi",
+     "etichetta": "Tipi di contratto",
+     "permesso": "contratti.tipi",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "codici",
+     "etichetta": "Codici",
+     "permesso": "contratti.codici",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "tipi-ruolo",
+     "etichetta": "Tipi di ruolo",
+     "permesso": "contratti.tipi_ruolo",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "classificazioni",
+     "etichetta": "Classificazioni",
+     "permesso": "contratti.classificazioni",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "categorie",
+     "etichetta": "Categorie",
+     "permesso": "contratti.categorie",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "contratti",
+     "etichetta": "Contratti",
+     "permesso": "contratti.contratti",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "operatori",
+     "etichetta": "Operatori",
+     "permesso": "contratti.operatori",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "rup",
+     "etichetta": "RUP",
+     "permesso": "contratti.rup",
+     "descrizione": "",
+     "sottoschede": []
+    }
+   ]
+  },
+  {
+   "chiave": "atti",
+   "etichetta": "Atti",
+   "icona": "description",
+   "descrizione": "",
+   "schede": [
+    {
+     "chiave": "miei-atti",
+     "etichetta": "I miei atti",
+     "permesso": "atti.miei_atti",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "fasi",
+     "etichetta": "Fasi",
+     "permesso": "atti.fasi",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "libreria",
+     "etichetta": "Libreria normativa",
+     "permesso": "atti.libreria",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "controllo",
+     "etichetta": "Controllo atti",
+     "permesso": "atti.controllo",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "modelli",
+     "etichetta": "Modelli e checklist",
+     "permesso": "atti.modelli",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "assistente",
+     "etichetta": "Assistente",
+     "permesso": "atti.assistente",
+     "descrizione": "",
+     "sottoschede": []
+    }
+   ]
+  },
+  {
+   "chiave": "manutenzione",
+   "etichetta": "Manutenzione",
+   "icona": "engineering",
+   "descrizione": "",
+   "schede": []
+  },
+  {
+   "chiave": "energia",
+   "etichetta": "Energia",
+   "icona": "bolt",
+   "descrizione": "",
+   "schede": []
+  },
+  {
+   "chiave": "archivi",
+   "etichetta": "Archivi",
+   "icona": "folder_copy",
+   "descrizione": "",
+   "schede": [
+    {
+     "chiave": "pacchetti",
+     "etichetta": "Pacchetti",
+     "permesso": "archivi.pacchetti",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "censimento-mef",
+     "etichetta": "Censimento MEF",
+     "permesso": "archivi.censimento_mef",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "popola",
+     "etichetta": "Popola da banche dati",
+     "permesso": "archivi.popola",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "aggiornamenti",
+     "etichetta": "Aggiornamenti",
+     "permesso": "archivi.aggiornamenti",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "monitor-convenzioni",
+     "etichetta": "Monitor convenzioni",
+     "permesso": "archivi.monitor_convenzioni",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "server-mcp",
+     "etichetta": "Server MCP",
+     "permesso": "archivi.server_mcp",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "argomenti",
+     "etichetta": "Argomenti",
+     "permesso": "archivi.argomenti",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "ricerca-web",
+     "etichetta": "Ricerca web",
+     "permesso": "archivi.ricerca_web",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "webhook",
+     "etichetta": "Webhook",
+     "permesso": "archivi.webhook",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "percorsi",
+     "etichetta": "Percorsi",
+     "permesso": "archivi.percorsi",
+     "descrizione": "",
+     "sottoschede": []
+    }
+   ]
+  },
+  {
+   "chiave": "trasparenza",
+   "etichetta": "Trasparenza",
+   "icona": "visibility",
+   "descrizione": "",
+   "schede": [
+    {
+     "chiave": "verifiche-anac",
+     "etichetta": "Verifiche ANAC",
+     "permesso": "trasparenza.verifiche_anac",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "anticorruzione",
+     "etichetta": "Anticorruzione",
+     "permesso": "trasparenza.anticorruzione",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "performance",
+     "etichetta": "Performance",
+     "permesso": "trasparenza.performance",
+     "descrizione": "",
+     "sottoschede": []
+    }
+   ]
+  },
+  {
+   "chiave": "strumenti",
+   "etichetta": "Strumenti",
+   "icona": "build",
+   "descrizione": "",
+   "schede": [
+    {
+     "chiave": "da-pdf",
+     "etichetta": "Da PDF a documento modificabile",
+     "permesso": "strumenti.da_pdf",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "feedback",
+     "etichetta": "Ricerche e feedback",
+     "permesso": "strumenti.feedback",
+     "descrizione": "",
+     "sottoschede": []
+    }
+   ]
+  },
+  {
+   "chiave": "amministrazione",
+   "etichetta": "Amministrazione",
+   "icona": "admin_panel_settings",
+   "descrizione": "",
+   "schede": [
+    {
+     "chiave": "profilo",
+     "etichetta": "Profilo dell'ente",
+     "permesso": "amministrazione.profilo",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "accesso",
+     "etichetta": "Accesso",
+     "permesso": "amministrazione.accesso",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "strutture",
+     "etichetta": "Strutture organizzative",
+     "permesso": "amministrazione.strutture",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "gruppi",
+     "etichetta": "Gruppi",
+     "permesso": "amministrazione.gruppi",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "utenti",
+     "etichetta": "Utenti",
+     "permesso": "amministrazione.utenti",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "percorsi",
+     "etichetta": "Percorsi",
+     "permesso": "amministrazione.percorsi",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "rag",
+     "etichetta": "Collegamento al RAG",
+     "permesso": "amministrazione.rag",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "posta",
+     "etichetta": "Posta in uscita",
+     "permesso": "amministrazione.posta",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "stato-servizi",
+     "etichetta": "Stato dei servizi",
+     "permesso": "amministrazione.stato_servizi",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "riservatezza",
+     "etichetta": "Riservatezza",
+     "permesso": "amministrazione.riservatezza",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "registro-ia",
+     "etichetta": "Registro IA",
+     "permesso": "amministrazione.registro_ia",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "dati-atti",
+     "etichetta": "Dati per gli atti",
+     "permesso": "amministrazione.dati_atti",
+     "descrizione": "",
+     "sottoschede": []
+    },
+    {
+     "chiave": "pacchetti",
+     "etichetta": "Pacchetti",
+     "permesso": "amministrazione.pacchetti",
+     "descrizione": "",
+     "sottoschede": []
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "titolo": "Redigere un atto da modello: i passi",
+ "icona": "description",
+ "intro": "Dal contratto al documento finito: modello, domande, dati, controlli, versioni.",
+ "tipo": "passi",
+ "diapositive": [
+  {
+   "img": "manuale/atto-dal-contratto.webp",
+   "alt": "Elenco dei contratti con la riga 26L03 selezionata e il pulsante Crea atto",
+   "titolo": "Parti dal contratto…",
+   "testo": "In <span class=\"percorso\">Contratti → Contratti</span> seleziona il contratto e premi <span class=\"tasto\">Crea atto</span>.",
+   "link": "@/guida/contratti.html#contratti",
+   "etichetta_link": "Contratti nella Guida"
+  },
+  {
+   "img": "manuale/atto-miei-atti.webp",
+   "alt": "I miei atti con il filtro Contratto e il pulsante Nuovo atto evidenziati",
+   "titolo": "…oppure da I miei atti",
+   "testo": "In <span class=\"percorso\">Atti → I miei atti</span> trovi le tue bozze; <span class=\"tasto\">Nuovo atto</span> ne crea una.",
+   "link": "@/guida/atti.html#miei-atti",
+   "etichetta_link": "I miei atti nella Guida"
+  },
+  {
+   "img": "manuale/atto-nuovo-contratto.webp",
+   "alt": "Finestra Nuovo atto con Per un contratto scelto e il contratto 26L03",
+   "titolo": "Scegli il contratto",
+   "testo": "<span class=\"tasto\">Per un contratto</span> salva l'atto nella cartella del contratto; <span class=\"tasto\">Atto libero</span> ti chiede la cartella.",
+   "link": "@/guida/atti.html#miei-atti-nuovo-atto",
+   "etichetta_link": "Nuovo atto"
+  },
+  {
+   "img": "manuale/atto-nuovo-modello.webp",
+   "alt": "Finestra Nuovo atto con i campi Fase e Modello evidenziati",
+   "titolo": "Scegli fase e modello",
+   "testo": "La fase decide la sottocartella; il modello è tra quelli adatti alla fase e al tipo di contratto («Mostra tutti i modelli» li elenca tutti).",
+   "link": "@/guida/atti.html#miei-atti-nuovo-atto",
+   "etichetta_link": "Nuovo atto"
+  },
+  {
+   "img": "manuale/atto-nuovo-crea.webp",
+   "alt": "Campo Codice dei contratti pubblici e pulsante Crea evidenziati, con la cartella di destinazione",
+   "titolo": "Controlla il codice e crea",
+   "testo": "Il codice dei contratti pubblici è quello vigente alla data; sotto vedi la cartella. Premi <span class=\"tasto\">Crea</span>.",
+   "link": "@/guida/atti.html#miei-atti-nuovo-atto",
+   "etichetta_link": "Nuovo atto"
+  },
+  {
+   "img": "manuale/atto-domande.webp",
+   "alt": "Domande iniziali dell'editor con le risposte Sì e No e il pulsante di spiegazione",
+   "titolo": "Rispondi alle domande iniziali",
+   "testo": "Le risposte decidono quali capoversi entrano nell'atto e quali dati ti vengono chiesti. Il punto interrogativo spiega la domanda.",
+   "link": "@/guida/atti.html#miei-atti-editor",
+   "etichetta_link": "Redazione dell'atto"
+  },
+  {
+   "img": "manuale/atto-dati.webp",
+   "alt": "Dati della fase Premesse con il campo Operatore economico evidenziato",
+   "titolo": "Compila i dati",
+   "testo": "A sinistra compili i dati fase per fase; molti arrivano già dal contratto (CIG, CUP, RUP, operatore).",
+   "link": "@/guida/atti.html#miei-atti-editor",
+   "etichetta_link": "Redazione dell'atto"
+  },
+  {
+   "img": "manuale/atto-segnaposto.webp",
+   "alt": "Anteprima dell'atto con i dati evidenziati e un segnaposto non compilato in rosso",
+   "titolo": "Guarda l'atto prendere forma",
+   "testo": "A destra l'atto si aggiorna mentre scrivi: i dati sono evidenziati, i segnaposto mancanti restano in rosso.",
+   "link": "@/guida/atti.html#miei-atti-editor",
+   "etichetta_link": "Redazione dell'atto"
+  },
+  {
+   "img": "manuale/atto-riferimenti.webp",
+   "alt": "Pulsante Aggiungi riferimenti dalla libreria normativa sotto i campi della fase",
+   "titolo": "Aggiungi i riferimenti normativi",
+   "testo": "<span class=\"tasto\">Aggiungi riferimenti dalla libreria normativa</span> inserisce norme e articoli già verificati.",
+   "link": "@/guida/atti.html#libreria",
+   "etichetta_link": "Libreria normativa"
+  },
+  {
+   "img": "manuale/atto-checklist.webp",
+   "alt": "Comandi dell'atto con Verifica con checklist evidenziato ed esiti dei controlli",
+   "titolo": "Verifica con la checklist",
+   "testo": "<span class=\"tasto\">Controllo rapido</span> o <span class=\"tasto\">Verifica con checklist</span>: gli esiti dicono cosa manca o va corretto.",
+   "link": "@/guida/atti.html#modelli-editor-checklist",
+   "etichetta_link": "Checklist"
+  },
+  {
+   "img": "manuale/atto-scarica-versioni.webp",
+   "alt": "Pulsanti Scarica e Versioni evidenziati nei comandi dell'atto",
+   "titolo": "Scarica e conserva le versioni",
+   "testo": "<span class=\"tasto\">Scarica</span>: ODT, DOCX, PDF, PDF/A o salva nella cartella. <span class=\"tasto\">Versioni</span> elenca le versioni con impronta, confronto e ripristino.",
+   "link": "@/guida/atti.html#miei-atti-versioni",
+   "etichetta_link": "Versioni"
+  },
+  {
+   "img": "manuale/atto-controllo.webp",
+   "alt": "Scheda Controllo atti con l'elenco dei controlli e i loro esiti",
+   "titolo": "Il controllo successivo",
+   "testo": "In <span class=\"percorso\">Atti → Controllo atti</span> il controllore carica l'atto adottato, sceglie la checklist e decide l'esito.",
+   "link": "@/guida/atti.html#controllo",
+   "etichetta_link": "Controllo atti"
+  },
+  {
+   "img": "manuale/atto-modelli.webp",
+   "alt": "Atti, Modelli e checklist: elenco dei modelli di atto con codice, versione, fase e stato",
+   "titolo": "Proponi miglioramenti al modello",
+   "testo": "Se riscrivi un capoverso puoi proporlo come testo del modello: il gestore dei modelli trova la proposta nell'editor del modello, sul capoverso segnato «proposta di modifica», e la applica alla bozza o la respinge.",
+   "link": "@/guida/atti.html#modelli-proposte",
+   "etichetta_link": "Proposte dei redattori"
+  }
+ ]
+}

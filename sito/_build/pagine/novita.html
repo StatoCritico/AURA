@@ -1,0 +1,95 @@
+<!--meta
+titolo: Novità
+descrizione: Le novità di AURA mese per mese: assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
+lead: Che cosa è cambiato in AURA, mese per mese. I dettagli tecnici sono nel <code>CHANGELOG.md</code> del repository.
+-->
+<h2 id="2026-12">Dicembre 2026</h2>
+
+<h3 id="2026-12-versione-generale">Versione generale</h3>
+<ul>
+<li><strong>AURA si installa in qualsiasi ente</strong>: i valori del primo ente che la usava non sono più scritti nel codice, negli esempi né negli strumenti MCP; diventano impostazioni. Un controllo automatico impedisce che rientrino.</li>
+<li><strong>Territorio dell'ente</strong>: nuova sezione di Amministrazione → Profilo dell'ente con il codice fiscale dell'ente (proposto negli import del censimento MEF e dei contratti ANAC), il nome breve del territorio (il pulsante della mappa) e la vista d'apertura della mappa. Senza impostazioni il pulsante si chiama «Territorio» e la mappa si apre sull'Italia. <a href="@/guida/amministrazione.html#profilo-territorio">Approfondisci</a></li>
+<li><strong>Nomi adattabili</strong>: la categoria A dei contratti si chiama «Emergenze e calamità» e può prendere il nome scelto dall'ente; la casella della sede diventa «Censito nel gestionale tecnico» o «Censito in» seguito dal nome del programma dell'ufficio; regione e province proposte in Popola → Posizioni e sedi della giustizia amministrativa predefinite si impostano nell'installazione. <a href="@/installazione.html#env-ente">Approfondisci</a></li>
+<li><strong>Visure in tutta Italia</strong>: il servizio delle visure riconosce tutte le province italiane.</li>
+</ul>
+
+<h3 id="2026-12-compose">Installazione con le immagini di AURA</h3>
+<ul>
+<li><strong>File di Compose pronto</strong>: l'installazione di produzione usa le immagini di AURA (<code>ghcr.io/statocritico/aura-*</code>), pubblicate a ogni versione rilasciata o costruite dal codice con <code>docker compose build</code>. Non serve più scrivere a mano un file aggiuntivo. <a href="@/installazione.html#docker-compose">Approfondisci</a></li>
+<li><strong>Cartella CONTRATTI</strong> montata direttamente da Compose (<code>AURA_CONTRATTI_HOST</code>) e archivio dell'app in un volume o in una cartella del server. <a href="@/installazione.html#env-cartelle">Approfondisci</a></li>
+<li><strong>Servizi facoltativi a profili</strong>: visure, server MCP e consultazione del database partono solo se richiesti, senza porte pubblicate. <a href="@/installazione.html#profili">Approfondisci</a></li>
+</ul>
+
+<h3 id="2026-12-installazione">Installazione</h3>
+<ul>
+<li><strong>Installazione nuova completa</strong>: al primo avvio il database nasce con tutte le tabelle di Patrimonio e Contratti e con i vocabolari di base, senza dati di nessun ente. Su un'installazione esistente l'aggiornamento non cambia nulla. <a href="@/installazione.html#ente">Approfondisci</a></li>
+</ul>
+
+<h3 id="2026-12-assistente">Assistente</h3>
+<ul>
+<li><strong>Assistente specialistico per argomenti</strong>: Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti e Sanità. Risponde partendo dalle norme ufficiali vigenti, cita sempre gli estremi e mostra le fonti usate. <a href="@/assistente-ai.html#argomenti-specialistico">Approfondisci</a></li>
+<li><strong>Normativa regionale e bandi</strong>: con un argomento si sceglie la regione; l'assistente aggiunge norme regionali e bandi aperti agli enti pubblici con la loro scadenza.</li>
+<li><strong>Prevenzione incendi</strong> completa: Codice di prevenzione incendi con tutte le regole tecniche verticali V.1-V.15 e i decreti collegati.</li>
+<li><strong>Argomento Sanità</strong>: strutture sanitarie, autorizzazione e accreditamento, con i dati di posti letto e degenze dal nuovo server MCP «Posti letto e degenze (SISEPS)».</li>
+<li><strong>Fonti aggiornate ogni notte</strong>: testi vigenti da Normattiva, novità dai portali ufficiali (Vigili del fuoco, ministeri, Corte dei conti, GSE, portali regionali) da confermare in Archivi → Argomenti, copia leggibile degli atti in una cartella dell'archivio.</li>
+<li><strong>Ricerche su internet</strong> facoltative con Brave, Tavily o Anthropic: la domanda esce pseudonimizzata.</li>
+<li><strong>Citazioni verificate</strong>: ogni citazione di un documento è un pulsante che dice se la frase è stata trovata e apre l'estratto. <a href="@/assistente-ai.html#citazioni">Approfondisci</a></li>
+<li><strong>Cerca anche in</strong>: l'assistente cerca anche nei documenti di un contratto e nei propri atti, dicendo quanti documenti ha letto.</li>
+</ul>
+
+<h3 id="2026-12-sicurezza">Sicurezza e riservatezza</h3>
+<ul>
+<li><strong>Riservatezza</strong>: AURA riconosce i dati sensibili e decide che cosa può uscire verso un modello esterno secondo la modalità dell'ente (rigida, bilanciata, aperta); i dati personali vengono sostituiti da segnaposto e ripristinati nella risposta. <a href="@/assistente-ai.html#riservatezza">Approfondisci</a></li>
+<li><strong>Secondo fattore</strong> obbligatorio per gli amministratori, con codice QR e codici di recupero.</li>
+<li><strong>Registro IA</strong>: ogni richiesta a un modello, senza il testo, consultabile dagli amministratori.</li>
+<li><strong>Approvazione delle scritture MCP</strong>: le modifiche chieste da strumenti esterni partono solo dopo l'approvazione dell'utente.</li>
+<li><strong>Istruzioni ostili</strong> nei documenti e nelle pagine web segnalate nella risposta.</li>
+<li><strong>Stato dei servizi</strong>: una pagina che controlla tutti i servizi da cui dipende AURA e dice che cosa fare se uno non funziona.</li>
+</ul>
+
+<h3 id="2026-12-mcp">AURA e MCP</h3>
+<ul>
+<li><strong>AURA come server MCP</strong>: programmi esterni possono consultare norme, sedi, contratti e atti con una chiave personale e gli stessi permessi dell'utente. <a href="@/assistente-ai.html#mcp">Approfondisci</a></li>
+<li><strong>Calcoli</strong> di termini e scadenze senza IA, con l'avvertenza e le fonti; norme europee da EUR-Lex e sentenze amministrative.</li>
+<li><strong>Monitoraggio normativo</strong>: chi cita un articolo in un atto riceve un avviso quando l'articolo cambia; temi sorvegliati in Archivi → Aggiornamenti.</li>
+</ul>
+
+<h3 id="2026-12-contratti-atti">Contratti e atti</h3>
+<ul>
+<li><strong>Ordini di lavoro</strong> nella scheda del contratto, con ordinato e residuo. <a href="@/manuale/contratto.html">Approfondisci</a></li>
+<li><strong>Assistenti al RUP</strong>: si associano ai contratti e lavorano sui contratti che seguono.</li>
+<li><strong>Accordi quadro, contratti applicativi, gare e global service</strong> con il loro codice; codice del contratto unico.</li>
+<li><strong>Cronologia del contratto</strong>, con la fonte di ogni evento, e scheda <strong>Documenti</strong> con la ricerca nel testo dei file.</li>
+<li><strong>Anagrafica dei RUP</strong> per gli atti, con importazione da Word, Excel o PDF.</li>
+<li><strong>Fasi del contratto</strong> aggiornate e chiare: chi gestisce ciascuna fase e in quale cartella vanno gli atti.</li>
+<li><strong>Versioni degli atti</strong>: ogni cambiamento del contenuto è una versione, con impronta, confronto e ripristino.</li>
+<li>Tabelle modificabili con un clic e <strong>doppio clic</strong> per aprire la scheda singola.</li>
+</ul>
+
+<h3 id="2026-12-patrimonio">Patrimonio, manutenzione ed energia</h3>
+<ul>
+<li><strong>Visure con SPID o CIE</strong>: ogni utente entra nel portale con la propria identità digitale dentro AURA; scarico di visure aggiornate e storiche e allineamento dei dati catastali. <a href="@/manuale/visure-catasto.html">Approfondisci</a></li>
+<li><strong>Identifica</strong>: le particelle catastali di una sede si correggono scegliendole sulla mappa.</li>
+<li><strong>Vista Modello</strong> della mappa, con tetti e finestre indicative; contorni delle sedi dal catasto.</li>
+<li><strong>Manutenzione ed Energia</strong>: elenco degli edifici con la mappa 2D e 3D.</li>
+<li><strong>Posizioni delle sedi</strong> dai numeri civici dell'archivio nazionale ANNCSU; codici catastali dei comuni dall'ISTAT.</li>
+<li>Mappa più leggibile: categorie delle sedi, nomi e codici, nomi dei comuni.</li>
+</ul>
+
+<h3 id="2026-12-amministrazione">Amministrazione</h3>
+<ul>
+<li><strong>Permessi Usa, Mostra, Inattivo</strong> uguali in tutte le schede; «Mostra» vuol dire sola consultazione. Colori dei pulsanti del menu secondo il permesso.</li>
+<li>Gruppi: pulsanti generali, <strong>Duplica</strong> e <strong>Svuota</strong>; permessi predefiniti per i nuovi gruppi.</li>
+<li><strong>Webhook</strong> in uscita per comunicare i RUP dei contratti a un sistema esterno.</li>
+</ul>
+
+<h2 id="2026-11">Novembre 2026</h2>
+<ul>
+<li><strong>Prima versione di AURA</strong>, nata da atti-pa: menu verticale con AURA-Home, Patrimonio, Contratti, Atti, Archivi, Trasparenza, Strumenti e Amministrazione; barre di schede per ogni voce.</li>
+<li><strong>Patrimonio</strong>: mappa delle sedi, ambiti, comuni, sedi, padiglioni, catasto e visure.</li>
+<li><strong>Contratti</strong>: elenco dei contratti con fasi e cartelle, operatori e codici.</li>
+<li><strong>Atti</strong>: redazione da modello con i riferimenti normativi verificati su Normattiva, libreria normativa, controllo degli atti, modelli e checklist, assistente.</li>
+<li><strong>Archivi</strong>: pacchetti, censimento MEF, popolamento da banche dati pubbliche, aggiornamenti normativi.</li>
+<li><strong>Accesso</strong> con Keycloak, Active Directory o utenti dell'app; gruppi con permessi per ogni scheda.</li>
+<li>Documenti Office e OpenDocument in caricamento e scaricamento.</li>
+</ul>

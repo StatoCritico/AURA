@@ -1,0 +1,50 @@
+<!--meta
+titolo: Visure e catasto
+descrizione: Accesso a SISTER con SPID o CIE, visure aggiornate e storiche, archivio dei file e allineamento dei dati catastali.
+breve: Accesso a SISTER con SPID o CIE, visure aggiornate e storiche, archivio e allineamento dei dati.
+lead: Come scaricare le visure delle sedi con la tua identità digitale e portarne i dati nel catasto di AURA.
+-->
+<!-- carosello: manuale-visure-catasto -->
+<h2 id="prima-di-iniziare">Prima di iniziare</h2>
+<ul>
+<li>Ti serve <span class="perm usa">Usa</span> su <span class="percorso">Patrimonio → Visure</span> e il servizio delle visure attivo (lo installano i servizi IT).</li>
+<li>Per il canale «SISTER dell'ente» devi essere abilitato alla convenzione SISTER dell'ente; con «Consultazione personale» bastano SPID o CIE.</li>
+<li>Le sedi devono avere le righe del catasto con foglio e particella (vedi <a href="@/manuale/patrimonio-sedi.html">Gestire il patrimonio di sedi</a>).</li>
+</ul>
+<div class="nota"><p><strong>Nota.</strong> L'uso automatizzato di SISTER va verificato con la convenzione dell'ente prima di attivare il servizio.</p></div>
+<h2 id="passi">I passi</h2>
+<ol class="passi">
+<li><strong>Scegli il canale.</strong> In <span class="percorso">Patrimonio → Visure → Accedi</span> scegli <span class="tasto">SISTER dell'ente</span> o <span class="tasto">Consultazione personale</span> e premi <span class="tasto">Apri l'accesso</span>.</li>
+<li><strong>Entra con SPID o CIE.</strong> Nel riquadro compare la pagina di accesso dell'Agenzia delle Entrate. Fai clic nel riquadro e accedi come sul sito, con il tuo SPID (qualunque gestore) o la CIE. <span class="tasto">Indietro</span>, <span class="tasto">Ricarica</span> ed <span class="tasto">Esci</span> agiscono sulla pagina dell'Agenzia. Con SISTER, dopo l'accesso scegli l'ente.</li>
+<li><strong>Attendi la conferma.</strong> Compare «Accesso riuscito: passa alla scheda Scarica.» e la barra della sessione diventa verde, con la scadenza.</li>
+<li><strong>Scegli le sedi.</strong> In <span class="tasto">Scarica</span>, sezione 1. Sedi: filtra per Ambito, Comune e stato (In uso, Dismesse, Tutte) e spunta le sedi.</li>
+<li><strong>Scegli i documenti.</strong> Sezione 2. Documenti: Visura aggiornata PDF e XML, Visura storica PDF e XML, Planimetrie, Elaborato planimetrico, Estratto di mappa, Mappa vettoriale; poi Fabbricati e terreni, Fabbricati o Terreni.</li>
+<li><strong>Avvia lo scarico.</strong> Sezione 3. Scarico: <span class="tasto">Scarica (N sedi)</span>. Segui avanzamento ed esiti (ok, non disponibili, errori); <span class="tasto">Ferma</span> interrompe.</li>
+<li><strong>Ritrova i file.</strong> In <span class="tasto">Archivio</span> scegli ambito e sede: i file sono nella cartella delle visure della sede, divisi per tipo. Il pulsante di aggiornamento rilegge la cartella; ogni file si scarica con il suo pulsante.</li>
+<li><strong>Allinea i dati.</strong> In <span class="tasto">Allinea dati</span> AURA legge le visure della cartella e mostra le differenze con il catasto: unità nuove, modifiche (categoria, rendita, superficie, classe), unità non più in visura. Spunta ciò che va applicato, premi <span class="tasto">Avanti</span> e conferma.</li>
+<li><strong>Controlla il catasto.</strong> In <span class="percorso">Patrimonio → Catasto</span> i dati della sede sono aggiornati.</li>
+</ol>
+<h2 id="consigli">Consigli</h2>
+<ul>
+<li>Correggendo le particelle in <a href="@/guida/patrimonio.html#identifica">Identifica</a> puoi spuntare «Chiedi le visure delle particelle aggiunte»: poi Allinea dati propone i subalterni.</li>
+<li>Con «Consultazione personale» puoi usare <span class="tasto">Scarica tutti i miei immobili</span>: i file vanno in una cartella di prova personale, visibile in Archivio come «Le mie prove (Consultazione personale)».</li>
+<li>Non tenere aperta la sessione senza usarla: si chiude da sola dopo 30 minuti di inattività. Si possono avere al massimo alcune sessioni contemporanee in tutto l'ente.</li>
+</ul>
+<h2 id="riservatezza">Credenziali e registro</h2>
+<ul>
+<li>AURA e il servizio delle visure non chiedono e non conservano le credenziali; i tasti che premi nel riquadro non vengono registrati.</li>
+<li>Ogni visura (chi, quando, particella, esito) resta nel registro delle attività, anche quelle rifiutate.</li>
+</ul>
+<h2 id="errori-frequenti">Errori frequenti</h2>
+<ul>
+<li><strong>Esito «non disponibile».</strong> Non è un errore: il canale non offre quel documento (per esempio XML o visura storica nella Consultazione personale, planimetria di un terreno).</li>
+<li><strong>«C'è già uno scarico in corso».</strong> Una sola sessione e un solo scarico per utente: attendi o premi <span class="tasto">Ferma</span>.</li>
+<li><strong>Sessione scaduta.</strong> Torna in Accedi e ripeti l'accesso.</li>
+<li><strong>Sede senza particelle nell'elenco.</strong> Mancano foglio e particella nel catasto della sede: completali o usa Identifica.</li>
+</ul>
+<h2 id="vedi-anche">Vedi anche nella Guida</h2>
+<ul>
+<li><a href="@/guida/patrimonio.html#visure">Visure</a>: <a href="@/guida/patrimonio.html#visure-accedi">Accedi</a>, <a href="@/guida/patrimonio.html#visure-scarica">Scarica</a>, <a href="@/guida/patrimonio.html#visure-archivio">Archivio</a>, <a href="@/guida/patrimonio.html#visure-allinea">Allinea dati</a></li>
+<li><a href="@/guida/patrimonio.html#catasto">Catasto</a>, <a href="@/guida/patrimonio.html#identifica">Identifica</a></li>
+<li><a href="@/installazione.html#profili">Installazione, profili opzionali</a> (servizio delle visure) e <a href="@/link.html">Link</a> (Agenzia delle Entrate, SISTER)</li>
+</ul>

@@ -1,0 +1,40 @@
+{
+  "titolo": "Le fasi amministrative",
+  "icona": "description",
+  "tipo": "vetrina",
+  "intro": "Le cartelle di ogni contratto sono divise in fasi numerate. Le fasi 00-29 (affidamento), 44 Ordini e 45 Fatture sono degli amministrativi; 41-43 sono miste con il RUP.",
+  "diapositive": [
+    {
+      "img": "per/amm-fasi.webp",
+      "alt": "Fasi delle cartelle dei contratti per gruppo, con la gestione amministrativa, del RUP o mista",
+      "titolo": "Le fasi",
+      "testo": "Ogni fase ha la sua sottocartella e dice chi gestisce gli atti: amministrativi, RUP o entrambi.",
+      "link": "@/guida/atti.html#fasi-affidamento",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/amm-miei-atti.webp",
+      "alt": "I miei atti con i filtri per RUP e contratto",
+      "titolo": "I tuoi atti",
+      "testo": "Il personale amministrativo vede gli atti di tutti i RUP e filtra per RUP e contratto.",
+      "link": "@/guida/atti.html#miei-atti",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/amm-nuovo-atto.webp",
+      "alt": "Nuovo atto: tipo, contratto, fase e modello",
+      "titolo": "Nuovo atto",
+      "testo": "«Per un contratto» o «Atto libero»; la fase decide il modello e la cartella di destinazione.",
+      "link": "@/guida/atti.html#miei-atti-nuovo-atto",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/amm-compila.webp",
+      "alt": "Pannello Compila con le domande iniziali e i dati dell'atto",
+      "titolo": "Domande e dati",
+      "testo": "Le risposte alle domande iniziali decidono quali capoversi entrano nell'atto. I dati del contratto sono già compilati.",
+      "link": "@/manuale/atto-da-modello.html",
+      "etichetta_link": "Flusso completo nel Manuale"
+    }
+  ]
+}

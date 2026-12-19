@@ -1,0 +1,89 @@
+<!--meta
+titolo: Contatti
+descrizione: Scrivi a chi cura AURA per una domanda, una proposta o la segnalazione di un errore.
+lead: Una domanda, una proposta, un errore da segnalare? Compila il modulo: il pulsante apre il tuo programma di posta con il messaggio già scritto, che poi invii tu.
+-->
+<div class="nota">
+<p><strong>Il sito non riceve nulla.</strong> Il modulo non invia dati a questo sito e non li conserva: prepara soltanto un'e-mail nel tuo programma di posta. Il messaggio parte solo quando lo invii tu.</p>
+</div>
+
+<h2 id="modulo">Scrivici</h2>
+<form id="modulo-contatti" class="modulo" data-e="@@EMAIL@@" novalidate>
+<fieldset>
+<legend>Chi sei</legend>
+<div class="campo">
+<label for="c-nome">Nome e cognome <span class="obbl">(obbligatorio)</span></label>
+<input id="c-nome" name="nome" type="text" autocomplete="name" required>
+</div>
+<div class="campo">
+<label for="c-email">E-mail a cui risponderti <span class="obbl">(obbligatorio)</span></label>
+<input id="c-email" name="email" type="email" autocomplete="email" required aria-describedby="c-email-aiuto">
+<p class="aiuto" id="c-email-aiuto">Usiamo questo indirizzo solo per risponderti.</p>
+</div>
+<div class="campo">
+<label for="c-ente">Ente o azienda <span class="facolt">(facoltativo)</span></label>
+<input id="c-ente" name="ente" type="text" autocomplete="organization">
+</div>
+<div class="campo">
+<label for="c-ruolo">Ruolo <span class="facolt">(facoltativo)</span></label>
+<select id="c-ruolo" name="ruolo">
+<option value="">— Scegli —</option>
+<option>RUP</option>
+<option>Patrimonio</option>
+<option>Personale amministrativo</option>
+<option>Manutenzione ed energia</option>
+<option>Dirigente o direzione</option>
+<option>Trasparenza e anticorruzione</option>
+<option>Servizi IT</option>
+<option>Sviluppatore</option>
+<option>Altro</option>
+</select>
+</div>
+</fieldset>
+<fieldset>
+<legend>Cosa ci vuoi dire</legend>
+<div class="campo">
+<span class="etichetta" id="c-tipo-et">Tipo di messaggio</span>
+<div class="scelte" role="radiogroup" aria-labelledby="c-tipo-et">
+<label class="scelta"><input type="radio" name="tipo" value="Richiesta" checked> Richiesta</label>
+<label class="scelta"><input type="radio" name="tipo" value="Proposta"> Proposta</label>
+<label class="scelta"><input type="radio" name="tipo" value="Errore"> Errore</label>
+<label class="scelta"><input type="radio" name="tipo" value="Altro"> Altro</label>
+</div>
+</div>
+<div class="campo">
+<label for="c-oggetto">Oggetto <span class="obbl">(obbligatorio)</span></label>
+<input id="c-oggetto" name="oggetto" type="text" required maxlength="120" placeholder="In poche parole">
+</div>
+<div class="campo">
+<label for="c-testo">Descrizione <span class="obbl">(obbligatorio)</span></label>
+<textarea id="c-testo" name="testo" rows="8" required aria-describedby="c-testo-aiuto"></textarea>
+<p class="aiuto" id="c-testo-aiuto">Per un errore: cosa stavi facendo, in quale voce e scheda di AURA, cosa ti aspettavi e cosa è successo. Non allegare documenti con dati personali o riservati: se servono, te li chiediamo nella risposta.</p>
+</div>
+</fieldset>
+<div id="c-errori" class="errori-modulo" role="alert" tabindex="-1" hidden></div>
+<div class="modulo-azioni">
+<button type="submit" class="btn btn-pieno" id="c-prepara"><span class="ic" data-icona="mail"></span>Prepara l'e-mail</button>
+<button type="button" class="btn btn-contorno" id="c-copia"><span class="ic" data-icona="content_copy"></span>Copia il testo</button>
+</div>
+<p id="c-esito" class="esito" role="status" aria-live="polite"></p>
+<div class="anteprima" id="c-anteprima-box" hidden>
+<label for="c-anteprima">Testo del messaggio, da incollare in un'e-mail all'indirizzo qui sopra</label>
+<textarea id="c-anteprima" rows="10" readonly></textarea>
+</div>
+</form>
+<p class="senza-js">Il modulo ha bisogno di JavaScript. In alternativa scrivi direttamente a <!-- email -->.</p>
+
+<h2 id="se-non-si-apre">Se il pulsante non apre nulla</h2>
+<p>Succede quando sul computer non è impostato un programma di posta predefinito (per esempio se usi solo la webmail). In questo caso:</p>
+<ol>
+<li>premi <span class="tasto">Copia il testo</span>;</li>
+<li>apri la tua webmail e scrivi un nuovo messaggio a <!-- email -->;</li>
+<li>incolla il testo e invia.</li>
+</ol>
+
+<h2 id="github">Segnalazioni pubbliche su GitHub</h2>
+<p>Se preferisci una discussione pubblica, o vuoi proporre una modifica al codice, apri una segnalazione nel <a href="@@REPO@@/issues">repository di AURA su GitHub</a>. Non scrivere dati personali o informazioni riservate del tuo ente nelle segnalazioni pubbliche. Le vulnerabilità di sicurezza vanno segnalate in modo riservato, come spiegato nel file <a href="@@REPO@@/blob/v1/SECURITY.md">SECURITY.md</a>.</p>
+
+<h2 id="dati">I tuoi dati</h2>
+<p>Il messaggio arriva alla casella di chi cura AURA e serve solo a risponderti; viene cancellato alla chiusura della richiesta, al più tardi dopo due anni. Per esercitare i diritti sui tuoi dati personali scrivi a <!-- email-privacy -->. Dettagli nella pagina <a href="@/privacy.html">Privacy</a>.</p>

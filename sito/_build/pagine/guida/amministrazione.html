@@ -1,0 +1,198 @@
+<!--meta
+titolo: Amministrazione
+descrizione: Guida di Amministrazione: profilo dell'ente, accesso con Keycloak e Active Directory, strutture, gruppi e permessi, utenti, percorsi, RAG, posta, stato dei servizi, riservatezza, registro IA.
+lead: La configurazione dell'ente: chi entra e come, che cosa vede ciascun gruppo, dove stanno i file, con quali servizi parla AURA.
+-->
+<h2 id="panoramica">A cosa serve</h2>
+<p class="chi">Chi la vede: gli amministratori (gruppo Admin), che hanno sempre tutto <span class="perm usa">Usa</span>. Per gli altri gruppi le schede partono <span class="perm inattivo">Inattivo</span>; l'amministratore può aprirne qualcuna in <a href="#gruppi">Gruppi</a>. Chi ha il ruolo di amministratore deve usare il <strong>secondo fattore</strong> (codice dell'app di autenticazione), qualunque sia il modo di accesso.</p>
+<p>Amministrazione è il pannello di configurazione dell'ente. Le schede sono molte: a 1440 pixel di larghezza la barra mostra solo le icone; fermando il puntatore su un'icona compare il nome della scheda. Le chiavi e le password dei servizi si salvano cifrate e non si rileggono: un campo vuoto con «Impostata: lascia vuoto per non cambiarla» vuol dire che il valore c'è già.</p>
+<div class="nota"><p><strong>Configurazione del server.</strong> Alcune impostazioni (modelli di IA, chiave di cifratura, conservazione dei registri, server MCP con contenitore proprio) stanno nel file <code>.env</code> dell'installazione e qui si vedono in sola lettura. Vedi <a href="@/installazione.html#configurazione">Installazione → Configurazione</a>.</p></div>
+
+<h2 id="profilo">Profilo dell'ente</h2>
+<p>I dati che presentano l'ente agli utenti, ai documenti e all'IA, e il suo territorio. La pagina è divisa in sezioni: ognuna ha il suo <span class="tasto">Salva</span>, che salva solo i campi di quella sezione.</p>
+<!-- figura: guida-b/admin-profilo.webp | Amministrazione, Profilo dell'ente: sezioni Logo, Caratteristiche dell'amministrazione e Assistenza agli utenti | Amministrazione: barra delle schede (solo icone) e Profilo dell'ente -->
+<ul>
+<li><strong>Logo</strong>: immagine PNG o JPEG, al massimo 2 MB, riportata in testa ai documenti generati e usata come icona e sfondo dell'app. <span class="tasto">Carica il logo</span> (o <span class="tasto">Sostituisci</span>); <span class="tasto">Togli</span> lo rimuove.</li>
+<li><strong>Caratteristiche dell'amministrazione</strong>: che cosa fa l'ente, dimensione, organi, società partecipate, obblighi che non lo riguardano. L'assistente la usa come contesto per rispondere in modo pertinente.</li>
+<li><strong>Assistenza agli utenti</strong>: la frase mostrata nella pagina di accesso («Serve aiuto?»), alla voce Assistenza del menu dell'utente e nella pagina della normativa della trasparenza (chi contattare, come). Vuota: non compare.</li>
+<li><strong>Messaggio nella pagina iniziale</strong>: compare in evidenza nella Home di tutti gli utenti (es. una scadenza o un avviso). Vuoto: non compare.</li>
+<li><strong>Territorio</strong>: codice fiscale dell'ente, nome breve del territorio e vista d'apertura della mappa (vedi <a href="#profilo-territorio">qui sotto</a>).</li>
+<li><strong>Dichiarazione di accessibilità</strong>: l'indirizzo della dichiarazione dell'ente, compilata sul sito di AgID, collegata dalle pagine pubbliche insieme al modulo per segnalare un problema di accessibilità.</li>
+</ul>
+<h3 id="profilo-territorio">Territorio</h3>
+<p>Le impostazioni che dicono ad AURA dove lavora l'ente. Vanno compilate subito dopo l'installazione: senza, AURA usa valori generici.</p>
+<!-- figura: guida-b/admin-profilo-territorio.webp | Profilo dell'ente, sezione Territorio: codice fiscale dell'ente, nome breve del territorio vuoto, vista d'apertura della mappa con Sud, Ovest, Nord, Est e Salva | La sezione Territorio del Profilo dell'ente -->
+<table class="tabella">
+<thead><tr><th>Campo</th><th>A che cosa serve</th><th>Se è vuoto</th></tr></thead>
+<tbody>
+<tr><td>Codice fiscale dell'ente</td><td>Codice fiscale o partita IVA dell'ente (11 cifre o 16 caratteri). È proposto negli import del <a href="@/guida/archivi.html#censimento-mef">censimento MEF</a> e dei contratti ANAC in <a href="@/guida/archivi.html#popola">Popola da banche dati</a>.</td><td>Si propone il codice dell'installazione, se il sistemista l'ha impostato; altrimenti il campo «Codice fiscale dell'ente» delle pagine di import resta vuoto e va scritto ogni volta: senza codice lo scaricamento non parte.</td></tr>
+<tr><td>Nome breve del territorio</td><td>Il nome del pulsante della <a href="@/guida/patrimonio.html#mappa">Mappa</a> che torna alla vista d'insieme (es. il nome della provincia o della zona servita).</td><td>Il pulsante si chiama «Territorio».</td></tr>
+<tr><td>Sud, Ovest, Nord, Est</td><td>La vista d'apertura della mappa: il riquadro che comprende il territorio dell'ente, in gradi decimali (latitudine per Sud e Nord, longitudine per Ovest ed Est; si può scrivere anche con la virgola).</td><td>La mappa si apre sull'Italia intera.</td></tr>
+</tbody>
+</table>
+<p>I quattro valori del riquadro vanno scritti tutti o nessuno; Sud deve essere minore di Nord e Ovest minore di Est, altrimenti AURA non salva e lo dice. Premi <span class="tasto">Salva</span> della sezione; la mappa usa i valori nuovi alla prossima apertura.</p>
+<div class="consiglio">
+<p><strong>Come trovare il riquadro.</strong> Su una mappa qualsiasi (per esempio OpenStreetMap) leggi le coordinate dell'angolo in basso a sinistra (Sud e Ovest) e di quello in alto a destra (Nord ed Est) di un rettangolo che contiene tutti i comuni dell'ente, con un po' di margine.</p>
+</div>
+
+<h2 id="accesso">Accesso</h2>
+<p>Come entrano gli utenti. Si possono attivare insieme tre modi; nella pagina di accesso compaiono i pulsanti corrispondenti.</p>
+<!-- figura: guida-b/admin-accesso.webp | Amministrazione, Accesso: modi di accesso attivi e configurazione di Keycloak | I modi di accesso -->
+<ul>
+<li><strong>Utenti dell'applicazione</strong>: utente e password gestiti in AURA (scheda <a href="#utenti">Utenti</a>), per chi non è nel dominio. L'utente locale <code>admin</code> resta sempre come riserva.</li>
+<li><strong>Keycloak</strong>: accesso unico (OpenID Connect) con il pulsante «Accedi con Keycloak» o con il testo scelto.</li>
+<li><strong>Active Directory dell'ente</strong>: credenziali di rete.</li>
+</ul>
+<p>Chi entra la prima volta con Keycloak o Active Directory finisce nel gruppo <strong>Visitatori</strong>: l'amministratore lo sposta nel gruppo giusto in <a href="#utenti">Utenti</a>.</p>
+<h3 id="accesso-active-directory">Active Directory</h3>
+<!-- figura: guida-b/admin-accesso-ad.webp | Sezione Active Directory: indirizzo ldaps, dominio, base DN, certificato della CA e «Prova con un account» | La sezione Active Directory -->
+<table class="tabella">
+<thead><tr><th>Campo</th><th>Che cosa scrivere</th></tr></thead>
+<tbody>
+<tr><td>Indirizzo del server</td><td><code>ldaps://</code> e il nome del domain controller (connessione cifrata, porta 636 raggiungibile dal server di AURA).</td></tr>
+<tr><td>Dominio</td><td>Il dominio per l'accesso come <code>utente@dominio</code>.</td></tr>
+<tr><td>Base DN</td><td>Dove cercare gli utenti, es. <code>DC=ente,DC=local</code>.</td></tr>
+<tr><td>Certificato della CA (PEM)</td><td>Il certificato dell'autorità che ha firmato quello del domain controller. Se la CA interna ne ha più di uno (rinnovi), incollali tutti. Vuoto: si usano le CA di sistema.</td></tr>
+<tr><td>Attesa massima (secondi)</td><td>Dopo quanto rinunciare se il server non risponde.</td></tr>
+<tr><td>Verifica il certificato del server</td><td>Da lasciare acceso: disattivarlo solo per prove, perché senza verifica non è garantito di parlare con il vero domain controller.</td></tr>
+</tbody>
+</table>
+<p><span class="tasto">Prova con un account</span> apre la finestra «Prova Active Directory»: si scrivono un utente di dominio e la sua password e si vedono l'esito e i gruppi letti da Active Directory. La prova usa la configurazione scritta nella pagina, anche se non è ancora salvata. I gruppi AD sono <strong>solo informativi</strong>: i gruppi di AURA si assegnano a mano.</p>
+<h3 id="accesso-keycloak">Keycloak</h3>
+<!-- figura: guida-b/admin-accesso-keycloak.webp | Sezione Keycloak: issuer, client ID, client secret, scope, testo del pulsante e «Prova il collegamento» | La sezione Keycloak -->
+<ul>
+<li><strong>Usa la configurazione dell'installazione</strong>: se attivo, valgono le variabili <code>KEYCLOAK_ISSUER</code>, <code>KEYCLOAK_CLIENT_ID</code> e <code>KEYCLOAK_CLIENT_SECRET</code> del server.</li>
+<li><strong>Issuer (indirizzo del realm)</strong>, es. <code>https://sso.ente.it/realms/aziendale</code>.</li>
+<li><strong>Client ID</strong>: il client «confidential» creato nel realm per AURA. <strong>Client secret</strong>: salvato cifrato.</li>
+<li><strong>Scope</strong> (<code>openid</code> è sempre incluso) e <strong>Testo del pulsante di accesso</strong>.</li>
+</ul>
+<p><span class="tasto">Prova il collegamento</span> usa i dati scritti, anche se non ancora salvati, e mostra l'<strong>indirizzo di ritorno da registrare nel client</strong> (Valid redirect URIs). Se Keycloak usa un certificato della CA aziendale, il server lo riceve dall'installazione. Premi <span class="tasto">Salva</span> in fondo alla pagina.</p>
+<p>Passi completi e configurazione del server: <a href="@/installazione.html#keycloak-active-directory">Installazione → Keycloak e Active Directory</a> e <a href="@/per/servizi-it.html#keycloak-active-directory">AURA per i servizi IT</a>.</p>
+
+<h2 id="strutture">Strutture organizzative</h2>
+<p>L'albero delle strutture dell'ente (direzioni, uffici, unità operative) con i responsabili, i recapiti e gli utenti di ciascuna. Le strutture servono ai procedimenti dell'art. 35 (ufficio responsabile, recapiti, orari) e alla mappatura anticorruzione.</p>
+<!-- figura: guida-b/admin-strutture.webp | Amministrazione, Strutture organizzative: strutture con codice e responsabile | Strutture organizzative -->
+<ul>
+<li>La pagina è su tre colonne: a sinistra gli utenti senza struttura, al centro l'albero, a destra la struttura scelta con i suoi utenti. Le frecce spostano un utente dentro o fuori la struttura.</li>
+<li><span class="tasto">Nuova struttura</span> e <strong>Aggiungi una struttura sottostante</strong>: codice, descrizione, posizione tra le strutture dello stesso livello, recapiti istituzionali, orari di apertura al pubblico (giorni e fasce orarie).</li>
+<li><span class="tasto">Modifica</span> ed <span class="tasto">Elimina</span>. Una struttura soppressa si disattiva: resta nello storico ma non si può più scegliere.</li>
+<li><span class="tasto">Importa da Excel o CSV</span> (colonne codice, descrizione, padre e recapiti) e <span class="tasto">Scarica CSV</span>.</li>
+</ul>
+
+<h2 id="gruppi">Gruppi</h2>
+<p>Decide che cosa vede e che cosa può fare ogni gruppo. Ogni utente fa parte di un solo gruppo. Nelle colonne i gruppi, nelle righe le voci del menu: aprendo una voce si vedono le sue schede.</p>
+<!-- figura: guida-b/admin-gruppi.webp | Amministrazione, Gruppi: matrice dei permessi Usa, Mostra, Inattivo e Misto per gruppo e voce, con la legenda evidenziata | La matrice dei permessi -->
+<table class="tabella">
+<thead><tr><th>Valore</th><th>Significato</th></tr></thead>
+<tbody>
+<tr><td><span class="perm usa">Usa</span></td><td>La funzione si vede e si usa per intero.</td></tr>
+<tr><td><span class="perm mostra">Mostra</span></td><td>Si vede in consultazione (filtri, ricerche e viste), senza modifiche né esportazioni.</td></tr>
+<tr><td><span class="perm inattivo">Inattivo</span></td><td>La voce o la scheda non compare.</td></tr>
+<tr><td>Misto</td><td>Sulla riga di una voce: le sue schede hanno valori diversi.</td></tr>
+<tr><td><span class="perm nonconf">Non configurata</span></td><td>L'icona arancio accanto al nome: la funzione non è ancora configurata; il «?» della voce dice che cosa configurare e dove.</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Un clic su una cella apre il menu <span class="tasto">Usa</span> / <span class="tasto">Mostra</span> / <span class="tasto">Inattivo</span>. Il valore scelto sulla riga di una voce vale per tutte le sue schede.</li>
+<li>Per cambiare molte celle insieme usa i pulsanti <span class="tasto">Usa</span>, <span class="tasto">Mostra</span>, <span class="tasto">Inattivo</span>: poi un clic su una cella, oppure tieni premuto e trascina per scegliere un rettangolo di voci e gruppi. Esc o un nuovo clic sul pulsante per uscire.</li>
+<li><span class="tasto">Espandi tutto</span> e <span class="tasto">Comprimi tutto</span> aprono e chiudono tutte le voci.</li>
+<li>Le modifiche si salvano subito e valgono dal prossimo accesso (o ricaricamento della pagina) degli utenti del gruppo. Admin ha sempre tutto e non si modifica.</li>
+</ul>
+<!-- figura: guida-b/admin-gruppi-pennello.webp | Pulsanti Usa, Mostra e Inattivo per assegnare i permessi a più celle, con il pulsante Mostra attivo | Assegnare un valore a più celle -->
+<!-- figura: guida-b/admin-gruppi-cella.webp | Menu di una cella della matrice con le scelte Usa, Mostra e Inattivo | Il menu di una cella -->
+<h3 id="gruppi-gestione">Creare e gestire i gruppi</h3>
+<p><span class="tasto">Nuovo gruppo</span>: il gruppo nasce con Strumenti «Usa», Archivi e Amministrazione «Inattivo» e il resto «Mostra». Dal menu ⋮ in testa alla colonna di un gruppo: <strong>Rinomina</strong>, <strong>Duplica…</strong> (stessi permessi e ruoli), <strong>Ruoli interni…</strong> e l'eliminazione (prima si scelgono il gruppo in cui spostare gli utenti, poi <span class="tasto">Sposta ed elimina</span>).</p>
+<p>I <strong>ruoli interni</strong> sono le funzioni che il gruppo può svolgere in Atti e Trasparenza (redattore, controllore, gestore dei modelli, trasparenza, referente anticorruzione, responsabile performance). I gruppi predefiniti sono Admin, Amministrativi, RUP, Tecnici, Energia, Provveditore e Visitatori (senza ruoli).</p>
+
+<h2 id="utenti">Utenti</h2>
+<p>Assegna gli utenti ai gruppi. La pagina è su tre colonne.</p>
+<!-- figura: guida-b/admin-utenti.webp | Amministrazione, Utenti: Visitatori da assegnare, gruppi con le frecce e utenti del gruppo RUP | Visitatori, gruppi e utenti del gruppo scelto -->
+<ol>
+<li>A sinistra <strong>Visitatori</strong>: chi è entrato la prima volta con Active Directory o Keycloak e aspetta un gruppo.</li>
+<li>Al centro <strong>Gruppi</strong>: scegli il gruppo; a destra compaiono i suoi utenti, con il riepilogo delle voci del menu da usare e in consultazione e dei ruoli interni.</li>
+<li>Seleziona un visitatore e premi la freccia → per spostarlo nel gruppo scelto; seleziona un utente del gruppo e premi ← per riportarlo in Visitatori.</li>
+</ol>
+<!-- figura: guida-b/admin-utenti-frecce.webp | Colonna Gruppi con le frecce per spostare un utente da Visitatori al gruppo scelto e viceversa | Le frecce per spostare gli utenti -->
+<p>Accanto a ogni utente: <strong>Modifica</strong> (nome e cognome, email, utente attivo o disattivato: un utente disattivato non accede e le sue sessioni si chiudono), <strong>Reimposta la password</strong> (solo utenti dell'app), <strong>Chiavi per strumenti MCP</strong> e <strong>Azzera secondo fattore</strong> (per chi ha perso il telefono: al prossimo accesso lo riattiva). <span class="tasto">Nuovo utente dell'app</span> crea un utente locale con una password iniziale da cambiare al primo accesso.</p>
+
+<h2 id="percorsi">Percorsi</h2>
+<p>Dove AURA archivia i file: la cartella <strong>CONTRATTI</strong> montata sul server (con le cartelle dei contratti) e le sottocartelle delle altre funzioni: catasto, visure, energia, normativa (copia degli atti normativi raccolti dall'assistente).</p>
+<!-- figura: guida-b/admin-percorsi.webp | Amministrazione, Percorsi: cartella CONTRATTI e sottocartelle | Percorsi delle cartelle -->
+<ul>
+<li>Ogni <strong>Sottocartella</strong> è un nome relativo alla cartella CONTRATTI, anche su più livelli (es. <code>GARE/2026</code>).</li>
+<li><span class="tasto">Crea le cartelle mancanti</span> crea quelle che non esistono ancora; poi <span class="tasto">Salva</span>.</li>
+<li>Se la pagina dice che la cartella non è raggiungibile, la condivisione non è montata sul server: è un compito dei servizi IT (<a href="@/per/servizi-it.html#rete-server-sito">AURA per i servizi IT</a>).</li>
+</ul>
+
+<h2 id="rag">Collegamento al RAG</h2>
+<p>Il RAG è l'archivio documentale che converte in testo i documenti allegati all'assistente, anche le scansioni, e cerca i passaggi più vicini alla domanda. È facoltativo: senza, l'assistente funziona in chat libera e sulle fonti normative, ma non sui documenti.</p>
+<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#rag">RAG dell'ente nella pagina Assistente AI</a>.</p>
+<!-- figura: guida-b/admin-rag.webp | Collegamento al RAG: indirizzo dell'API, chiave e prova del collegamento | Collegamento al RAG -->
+<p>Scrivi l'<strong>Indirizzo dell'API</strong> e la <strong>Chiave</strong> (salvata cifrata), poi <span class="tasto">Salva</span> e <span class="tasto">Prova</span>. <span class="tasto">Togli il collegamento</span> lo rimuove. Come installarlo: <a href="@/assistente-ai.html#ia-interna-esterna">Assistente AI</a> e <a href="@/installazione.html#profili">Installazione</a>.</p>
+
+<h2 id="posta">Posta in uscita</h2>
+<p>Il server da cui partono le email di AURA: avvisi normativi, monitor delle convenzioni, notifiche al RPCT sulle proposte. Senza posta in uscita AURA non manda email né avvisi per posta.</p>
+<!-- figura: guida-b/admin-posta.webp | Posta in uscita: server SMTP, porta, sicurezza, utente, mittente e prova | Posta in uscita con il pulsante di prova -->
+<ul>
+<li><strong>Server SMTP</strong>, <strong>Porta</strong>, <strong>Sicurezza</strong> (Nessuna, STARTTLS, SSL/TLS).</li>
+<li><strong>Utente</strong> (vuoto: senza autenticazione) e <strong>Password</strong> (salvata cifrata, non si rilegge).</li>
+<li><strong>Mittente</strong> e <strong>Rispondi a</strong> (facoltativo).</li>
+<li><span class="tasto">Salva</span>; <span class="tasto">Togli la posta in uscita</span> la rimuove.</li>
+<li><span class="tasto">Invia un'email di prova</span> all'indirizzo scritto in «Invia a» (vuoto: il tuo indirizzo).</li>
+</ul>
+
+<h2 id="stato-servizi">Stato dei servizi</h2>
+<p>Controlla in un colpo solo tutti i servizi da cui dipende AURA e spiega, per ciascuno, che cosa non funziona se manca e che cosa fare.</p>
+<p class="vedi">Approfondisci: <a href="@/installazione.html#verifica">Verifica dell'installazione</a>.</p>
+<!-- figura: guida-b/admin-stato-servizi.webp | Stato dei servizi: riepilogo dei controlli evidenziato e servizi con l'impatto e cosa fare | Stato dei servizi -->
+<p>I controlli girano in parallelo: database, coda dei lavori, modello linguistico, modello per la ricerca per significato (embedding), modello esterno (se configurato), conversione dei documenti, RAG, aggiornamento e API di Normattiva, ogni server MCP, servizio visure, cartografia catastale, cartella dei contratti, spazio dell'archivio, posta. Ogni servizio risulta <strong>Funziona</strong>, <strong>Da controllare</strong>, <strong>Non funziona</strong> o <strong>Non configurato</strong>, con la durata del controllo, l'impatto e il rimedio. In alto il riepilogo; <span class="tasto">Controlla di nuovo</span> ripete i controlli (un risultato resta valido 30 secondi).</p>
+<div class="consiglio"><p><strong>Consiglio.</strong> È la prima pagina da aprire quando qualcosa non va, e dopo ogni aggiornamento di AURA.</p></div>
+
+<h2 id="riservatezza">Riservatezza</h2>
+<p>Controlla che cosa può uscire dall'ente verso il modello di IA esterno, i server MCP esterni e gli altri servizi esterni. Prima di mandare un testo fuori, AURA cerca i dati personali e decide se può uscire.</p>
+<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#riservatezza">Riservatezza e controllo delle uscite nella pagina Assistente AI</a>.</p>
+<!-- figura: guida-b/admin-riservatezza.webp | Riservatezza: modalità del controllo delle uscite Rigida, Bilanciata, Aperta evidenziata e modelli linguistici | Modalità del controllo delle uscite -->
+<table class="tabella">
+<thead><tr><th>Modalità</th><th>Che cosa esce</th></tr></thead>
+<tbody>
+<tr><td><span class="tasto">Rigida</span></td><td>Nessun testo con dati rilevati, forti o deboli.</td></tr>
+<tr><td><span class="tasto">Bilanciata</span> (predefinita)</td><td>I dati forti (codici fiscali, IBAN, marcature «riservato») non escono; per quelli deboli (email, telefoni, POD, termini sanitari…) serve una conferma, che nei lavori automatici non c'è.</td></tr>
+<tr><td><span class="tasto">Aperta</span></td><td>Non escono solo i testi marcati come riservati e quelli con codici fiscali o IBAN.</td></tr>
+</tbody>
+</table>
+<p>La modalità la cambia solo l'amministratore e il cambio è registrato. I testi riservati vanno sempre e solo al modello interno.</p>
+<ul>
+<li><strong>Modelli linguistici</strong>: stato del modello interno ed esterno, in sola lettura (si configurano nell'installazione).</li>
+<li><strong>Pseudonimizza i testi inviati al modello esterno</strong>: AURA sostituisce i dati personali con segnaposto coerenti ([PERSONA_01], [CODICE_FISCALE_01], [EMAIL_01]…) e rimette i valori veri nella risposta.</li>
+<li><strong>Prova il riconoscitore</strong>: scrivi un testo di prova (non viene salvato) e premi <span class="tasto">Prova</span> per vedere il livello e i dati rilevati, o <span class="tasto">Pseudonimizza</span> per vedere come lo riceverebbe il modello esterno. Il riconoscitore riduce il rischio ma non trova tutto.</li>
+<li><strong>Registro delle uscite</strong>: data, utente, destinazione, contesto, dati rilevati, esito e motivo di ogni uscita, mai il contenuto. Filtri per esito, destinazione e periodo (Oggi, 7 giorni, 30 giorni, Un anno).</li>
+</ul>
+<!-- figura: guida-b/admin-riservatezza-prova.webp | Prova del riconoscitore con i dati rilevati e registro delle uscite | Prova del riconoscitore e registro delle uscite -->
+
+<h2 id="registro-ia">Registro IA</h2>
+<p>Ogni richiesta ai modelli di IA: chi, quando, da quale funzione, per quale compito e oggetto, quale modello, interno o esterno, livello, pseudonimi, caratteri inviati e ricevuti, durata, esito, controllo delle uscite e segnalazioni (per esempio istruzioni ostili ignorate). Mai i testi: solo metadati.</p>
+<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#registro-ia">Registro IA nella pagina Assistente AI</a>.</p>
+<!-- figura: guida-b/admin-registro-ia.webp | Registro IA: filtri, riepilogo per funzione e richieste ai modelli con i soli metadati | Registro IA -->
+<ul>
+<li>Filtri: <strong>Periodo</strong>, <strong>Funzione</strong>, <strong>Destinazione</strong>, <strong>Id oggetto</strong>; sopra la tabella il riepilogo per funzione e i totali del periodo.</li>
+<li>50 righe per pagina, con <strong>Pagina precedente</strong> e <strong>Pagina successiva</strong>; <strong>Aggiorna</strong>.</li>
+<li><span class="tasto">Esporta CSV</span> scarica le righe filtrate.</li>
+<li><span class="tasto">Conservazione…</span>: per quanti giorni tenere il registro (predefiniti 90; con 0 il registro non si cancella mai). Le righe più vecchie si cancellano ogni giorno.</li>
+</ul>
+<p>Ogni riga è collegata al registro delle uscite di <a href="#riservatezza">Riservatezza</a>. Il registro IA lo vedono solo gli amministratori.</p>
+
+<h2 id="dati-atti">Dati per gli atti</h2>
+<p>I dati dell'ente che si ripetono in tutti gli atti (intestazione, organo che adotta le determine, luogo, formula di chiusura, delibere di programmazione…) e la <strong>carta intestata</strong>: un documento ODT o DOCX con logo e impaginazione (<span class="tasto">Carica .odt o .docx</span>, <span class="tasto">Scarica</span>, <span class="tasto">Togli</span>). La scheda compare se l'ente usa la redazione degli atti; i campi sono quelli richiesti dai modelli attivi.</p>
+<!-- figura: guida-b/admin-dati-atti.webp | Dati per gli atti: intestazione, organo, luogo e formula di chiusura | Dati dell'ente per gli atti -->
+<p>Vedi <a href="@/guida/atti.html#modelli">Atti → Modelli e checklist</a> e <a href="@/manuale/atto-da-modello.html">Redigere un atto da modello</a>.</p>
+
+<h2 id="pacchetti">Pacchetti</h2>
+<p>Come <a href="@/guida/archivi.html#pacchetti">Archivi → Pacchetti</a>: installazione e aggiornamento dei pacchetti di modelli, checklist, fasi, schemi ANAC ed elenchi degli argomenti, con l'analisi oggetto per oggetto. La scheda compare se l'ente usa la redazione o l'anticorruzione.</p>
+<!-- figura: guida-b/admin-pacchetti.webp | Amministrazione, Pacchetti: pacchetti caricati, caricamento ed esportazione | Pacchetti -->
+
+<h2 id="vedi-anche">Vedi anche</h2>
+<ul>
+<li><a href="@/installazione.html">Installazione</a>: file <code>.env</code>, primo accesso, secondo fattore, copie di sicurezza.</li>
+<li><a href="@/assistente-ai.html">Assistente AI</a>: modelli interni ed esterni, RAG, riservatezza e Registro IA visti dall'assistente.</li>
+<li><a href="@/per/servizi-it.html">AURA per i servizi IT</a>: controlli di sicurezza, Keycloak e Active Directory, rete, server e sito dell'ente.</li>
+</ul>

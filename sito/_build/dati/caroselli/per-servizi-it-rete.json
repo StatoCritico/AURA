@@ -1,0 +1,56 @@
+{
+  "titolo": "Servizi e collegamenti",
+  "icona": "dns",
+  "tipo": "vetrina",
+  "intro": "Che cosa AURA usa della rete e dei server dell'ente, e dove si configura.",
+  "diapositive": [
+    {
+      "img": "per/it-stato-servizi.webp",
+      "alt": "Stato dei servizi: database, code, modelli, RAG, server MCP, cartella dei contratti, posta",
+      "titolo": "Stato dei servizi",
+      "testo": "Database, code, modelli, RAG, server MCP, visure, cartella dei contratti, posta: stato, impatto e rimedio.",
+      "link": "@/guida/amministrazione.html#stato-servizi",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/it-percorsi.webp",
+      "alt": "Percorsi: cartella CONTRATTI e sottocartelle",
+      "titolo": "Cartelle condivise",
+      "testo": "La cartella CONTRATTI montata sul server e le sottocartelle per catasto, visure, energia e normativa.",
+      "link": "@/guida/amministrazione.html#percorsi",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/it-posta.webp",
+      "alt": "Posta in uscita: server SMTP, porta, sicurezza e prova",
+      "titolo": "Posta in uscita",
+      "testo": "Server SMTP dell'ente, porta, sicurezza, mittente e un'e-mail di prova. Senza posta AURA non manda avvisi.",
+      "link": "@/guida/amministrazione.html#posta",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/it-rag.webp",
+      "alt": "Collegamento al RAG: indirizzo, chiave e prova",
+      "titolo": "Collegamento al RAG",
+      "testo": "Indirizzo e chiave dell'archivio documentale che indicizza i documenti dell'assistente.",
+      "link": "@/guida/amministrazione.html#rag",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/it-mcp-aura.webp",
+      "alt": "Server MCP di AURA per programmi esterni",
+      "titolo": "AURA come server MCP",
+      "testo": "Programmi esterni leggono AURA con la chiave personale dell'utente e i suoi permessi.",
+      "link": "@/guida/archivi.html#server-mcp-aura",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/it-webhook.webp",
+      "alt": "Webhook in uscita con indirizzo mascherato, mappatura e prova",
+      "titolo": "Webhook",
+      "testo": "AURA scrive verso un gestionale esterno (oggi Bitrix24) il RUP dei contratti, mai il contrario.",
+      "link": "@/guida/archivi.html#webhook",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

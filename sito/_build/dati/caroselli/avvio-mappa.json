@@ -1,0 +1,56 @@
+{
+  "titolo": "5. Attivare la Mappa",
+  "icona": "map",
+  "tipo": "passi",
+  "intro": "Perché la mappa mostri le sedi servono comuni, ambiti, sedi con la posizione e la cartografia catastale.",
+  "diapositive": [
+    {
+      "img": "avvio-rapido/popola-comuni.webp",
+      "alt": "Archivi, Popola da banche dati con scarico, anteprima e importazione",
+      "titolo": "Comuni e banche dati",
+      "testo": "In Archivi → Popola da banche dati scarichi i comuni dall'ISTAT e, per le sedi, le posizioni dai numeri civici dell'ANNCSU. Prima l'anteprima, poi l'importazione.",
+      "link": "@/guida/archivi.html#popola",
+      "etichetta_link": "Popola nella Guida"
+    },
+    {
+      "img": "avvio-rapido/ambiti.webp",
+      "alt": "Tabella degli ambiti territoriali",
+      "titolo": "Ambiti",
+      "testo": "Gli ambiti territoriali in cui l'ente divide le sedi: servono ai filtri della mappa.",
+      "link": "@/guida/patrimonio.html#ambiti",
+      "etichetta_link": "Ambiti nella Guida"
+    },
+    {
+      "img": "avvio-rapido/sedi.webp",
+      "alt": "Griglia delle sedi con la riga selezionata",
+      "titolo": "Sedi",
+      "testo": "Le sedi con codice, comune, indirizzo e coordinate. Si scrivono nella griglia o si importano da un foglio di calcolo.",
+      "link": "@/guida/patrimonio.html#sedi",
+      "etichetta_link": "Sedi nella Guida"
+    },
+    {
+      "img": "avvio-rapido/mappa-sede.webp",
+      "alt": "Mappa ingrandita su una sede con ortofoto e particelle catastali",
+      "titolo": "Cartografia catastale",
+      "testo": "Ortofoto, particelle ed edifici arrivano dalla cartografia pubblica; i contorni delle sedi si calcolano dalle particelle catastali.",
+      "link": "@/guida/patrimonio.html#mappa-livelli",
+      "etichetta_link": "Livelli della mappa"
+    },
+    {
+      "img": "avvio-rapido/gruppi-mappa.webp",
+      "alt": "Matrice dei permessi con la riga Mappa di Patrimonio",
+      "titolo": "Permesso",
+      "testo": "In Amministrazione → Gruppi dai il permesso su Patrimonio → Mappa: <span class=\"perm mostra\">Mostra</span> per consultare, <span class=\"perm usa\">Usa</span> per modificare.",
+      "link": "@/guida/amministrazione.html#gruppi",
+      "etichetta_link": "Gruppi nella Guida"
+    },
+    {
+      "img": "avvio-rapido/mappa.webp",
+      "alt": "Mappa con le sedi dell'ente e il pannello dei livelli",
+      "titolo": "La mappa",
+      "testo": "Le sedi sul territorio, con livelli, filtri per ambito e viste 2D, 3D e Modello. Si apre sul riquadro del territorio scelto nel <a href=\"@/guida/amministrazione.html#profilo-territorio\">Profilo dell'ente</a>.",
+      "link": "@/manuale/patrimonio-sedi.html#passi",
+      "etichetta_link": "Gestire il patrimonio"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "titolo": "Gli edifici",
+  "icona": "engineering",
+  "tipo": "vetrina",
+  "intro": "Manutenzione ed Energia oggi mostrano gli edifici dell'ente con la mappa 3D. Le funzioni specifiche (interventi programmati, consumi) sono <span class=\"in-arrivo\">In arrivo</span>.",
+  "diapositive": [
+    {
+      "img": "per/man-cerca.webp",
+      "alt": "Manutenzione: campo di ricerca, filtro per ambito ed elenco degli edifici",
+      "titolo": "Trova l'edificio",
+      "testo": "Cerca per codice, comune, indirizzo o denominazione; filtra per ambito; aggiungi i dismessi se servono.",
+      "link": "@/guida/manutenzione.html",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/man-3d.webp",
+      "alt": "Edificio scelto nell'elenco e mostrato in 3D",
+      "titolo": "Guardalo in 3D",
+      "testo": "Un clic sulla riga porta la mappa sull'edificio. «Torna all'edificio» lo riprende se ti sei spostato.",
+      "link": "@/guida/manutenzione.html",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/man-modello.webp",
+      "alt": "Vista Modello dell'ospedale con tetti e finestre",
+      "titolo": "Vista Modello",
+      "testo": "Tetti e finestre indicative: utile per riconoscere i corpi di fabbrica prima di un sopralluogo.",
+      "link": "@/guida/energia.html",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/man-energia.webp",
+      "alt": "Energia: elenco degli edifici e mappa in 2D con i contorni",
+      "titolo": "Energia",
+      "testo": "La stessa vista nella voce Energia, per chi segue impianti e consumi.",
+      "link": "@/guida/energia.html",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

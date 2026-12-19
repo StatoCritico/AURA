@@ -1,0 +1,24 @@
+{
+  "titolo": "Trasparenza",
+  "icona": "visibility",
+  "tipo": "vetrina",
+  "intro": "Con il ruolo trasparenza (gruppo Amministrativi) verifichi le pubblicazioni e compili i dati dei procedimenti.",
+  "diapositive": [
+    {
+      "img": "per/amm-verifiche.webp",
+      "alt": "Verifiche ANAC: nuova analisi di una pagina di Amministrazione trasparente",
+      "titolo": "Verifiche ANAC",
+      "testo": "Scegli il tipo di atto, indica la pagina di Amministrazione trasparente o carica i documenti, poi «Avvia l'analisi».",
+      "link": "@/guida/trasparenza.html#verifiche-anac-analisi",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/amm-art35.webp",
+      "alt": "Dati per la trasparenza dell'art. 35 di un procedimento",
+      "titolo": "Dati dell'art. 35",
+      "testo": "Per ogni procedimento: descrizione, riferimenti normativi, termini, silenzio assenso, strumenti di tutela.",
+      "link": "@/per/ente-trasparenza.html",
+      "etichetta_link": "AURA per la trasparenza"
+    }
+  ]
+}

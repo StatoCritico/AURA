@@ -1,0 +1,30 @@
+{
+  "titolo": "Anticorruzione e procedimenti",
+  "icona": "policy",
+  "tipo": "vetrina",
+  "intro": "Mappatura dei processi, rischi e misure, procedimenti con i dati dell'art. 35.",
+  "diapositive": [
+    {
+      "img": "per/ent-elenco.webp",
+      "alt": "Anticorruzione: elenco dei procedimenti",
+      "titolo": "Elenco dei procedimenti",
+      "testo": "Area, struttura responsabile, rischio e termine di ogni procedimento; si esporta in Excel.",
+      "link": "@/guida/trasparenza.html#anticorruzione-elenco",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/ent-art35.webp",
+      "alt": "Dati dell'art. 35 di un procedimento",
+      "titolo": "Dati dell'art. 35",
+      "testo": "Descrizione, riferimenti normativi, ufficio competente, silenzio assenso, strumenti di tutela.",
+      "link": "@/guida/trasparenza.html#verifiche-anac-procedimenti",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "titolo": "Mappatura, catalogo, monitoraggio",
+      "testo": "Le schede Mappatura, Catalogo, Proposte, Monitoraggio e Riepilogo seguono il ciclo del piano; Relazioni è riservata al RPCT.",
+      "link": "@/guida/trasparenza.html#anticorruzione",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

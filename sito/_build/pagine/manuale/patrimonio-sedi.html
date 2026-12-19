@@ -1,0 +1,46 @@
+<!--meta
+titolo: Gestire il patrimonio di sedi
+descrizione: Mappa, sedi, scheda della sede, superfici, padiglioni, identificazione delle particelle e catasto.
+breve: Mappa, sedi, scheda della sede, superfici, padiglioni, particelle con Identifica e catasto.
+lead: Come tenere aggiornate le sedi dell'ente: posizione, dati, superfici, padiglioni e particelle catastali.
+-->
+<!-- carosello: manuale-patrimonio-sedi -->
+<h2 id="prima-di-iniziare">Prima di iniziare</h2>
+<ul>
+<li>Per modificare ti serve <span class="perm usa">Usa</span> sulle schede di <span class="percorso">Patrimonio</span>; con <span class="perm mostra">Mostra</span> consulti.</li>
+<li>Ambiti e comuni devono esistere (<a href="@/guida/patrimonio.html#ambiti">Ambiti</a>, <a href="@/guida/patrimonio.html#comuni">Comuni</a>). Si possono caricare da ISTAT e dal censimento in <a href="@/guida/archivi.html#popola">Archivi → Popola da banche dati</a>.</li>
+<li>Le particelle catastali arrivano dalla cartografia dell'Agenzia delle Entrate: il server di AURA deve poterla raggiungere.</li>
+</ul>
+<h2 id="passi">I passi</h2>
+<ol class="passi">
+<li><strong>Guarda la mappa.</strong> In <span class="percorso">Patrimonio → Mappa</span> le sedi sono sull'ortofoto: edifici (cerchi), terreni (rombi), sedi dismesse (grigio). Nel pannello Livelli accendi confini, nomi dei comuni, contorni delle sedi, particelle catastali e contorni degli edifici.</li>
+<li><strong>Restringi e inquadra.</strong> Scegli un <span class="tasto">Ambito</span>; <span class="tasto">Territorio</span> inquadra tutto il territorio dell'ente, <span class="tasto">Inquadra le sedi</span> le sedi visibili. Con «Nomi delle sedi» e «Codici delle sedi» decidi cosa scrivere sulla mappa.</li>
+<li><strong>Apri una sede.</strong> Clic sul segnaposto: il riquadro porta alla scheda della sede, al catasto e ai padiglioni. <span class="tasto">2D</span>, <span class="tasto">3D</span> e <span class="tasto">Modello</span> cambiano la vista.</li>
+<li><strong>Lavora sull'elenco.</strong> In <span class="percorso">Patrimonio → Sedi</span> scegli Immobili, Terreni, Immobili da reddito o Fabbricati dismessi e filtra per Ambito e Comune. Nella griglia modifichi le celle; <span class="tasto">Riga</span> aggiunge, <span class="tasto">Chiudi</span> chiude una riga, <span class="tasto">Salva</span> scrive le modifiche (il numero tra parentesi dice quante), <span class="tasto">Annulla modifiche</span> le scarta.</li>
+<li><strong>Apri la scheda della sede.</strong> Doppio clic sulla riga o <span class="tasto">Scheda singola</span>. In alto: <span class="tasto">Catasto della sede</span>, <span class="tasto">Padiglioni</span>, <span class="tasto">Correggi sulla mappa</span>.</li>
+<li><strong>Aggiorna le superfici.</strong> Nella scheda scrivi Superficie interna, pavimentata, verde e scoperta (m²). La superficie catastale viene dal catasto.</li>
+<li><strong>Gestisci i padiglioni.</strong> In <span class="percorso">Patrimonio → Padiglioni</span> scegli la sede («Sede (solo divise in padiglioni)») e aggiungi o correggi i padiglioni con codice, nome, descrizione e centro di costo.</li>
+<li><strong>Correggi le particelle.</strong> In <span class="percorso">Patrimonio → Identifica</span> (o da <span class="tasto">Correggi sulla mappa</span>) scrivi la sede in «Sede da correggere (codice o nome)» e premi <span class="tasto">Carica le particelle qui</span>. Clic su una particella per aggiungerla o toglierla, Maiuscolo + trascinamento per sceglierne tante; trascina il segnaposto per spostare il punto della sede. Per le particelle aggiunte scrivi i «Subalterni (es. 1-5, 8)».</li>
+<li><strong>Conferma.</strong> <span class="tasto">Anteprima e conferma…</span> elenca le operazioni (righe del catasto nuove o chiuse, contorno, punto): lascia spuntate quelle giuste, eventualmente «Chiedi le visure delle particelle aggiunte», e premi <span class="tasto">Conferma</span>.</li>
+<li><strong>Controlla il catasto.</strong> In <span class="percorso">Patrimonio → Catasto</span>, filtrato per sede, trovi foglio, particella, subalterno, categoria, superficie e rendita. Per aggiornarli dalle visure vedi <a href="@/manuale/visure-catasto.html">Visure e catasto</a>.</li>
+</ol>
+<h2 id="consigli">Consigli</h2>
+<ul>
+<li>Nella griglia, <span class="tasto">LibreOffice</span> apre o esporta il foglio (.ods, .xlsx, CSV); puoi modificarlo e reimportarlo con l'anteprima prima di applicare.</li>
+<li>I contorni delle sedi e le particelle si vedono da vicino (zoom 16): se non compaiono, avvicinati.</li>
+<li>In Identifica, una particella arancione è già di un'altra sede: aggiungendola resta anche all'altra.</li>
+</ul>
+<h2 id="errori-frequenti">Errori frequenti</h2>
+<ul>
+<li><strong>Modifiche perse.</strong> Nella griglia le modifiche non sono salvate finché non premi <span class="tasto">Salva</span>.</li>
+<li><strong>Cercare il pulsante «Elimina».</strong> In Patrimonio nessuna riga si cancella: si chiude, e resta nello storico.</li>
+<li><strong>Sede che non compare sulla mappa.</strong> Mancano le coordinate: il riepilogo sotto la mappa elenca le sedi senza posizione. Correggi da Identifica trascinando il segnaposto.</li>
+<li><strong>Conferma disattivata in Identifica.</strong> Serve <span class="perm usa">Usa</span>.</li>
+</ul>
+<h2 id="vedi-anche">Vedi anche nella Guida</h2>
+<ul>
+<li><a href="@/guida/patrimonio.html#mappa">Mappa</a>: <a href="@/guida/patrimonio.html#mappa-livelli">Livelli</a>, <a href="@/guida/patrimonio.html#mappa-viste">2D, 3D e Modello</a>, <a href="@/guida/patrimonio.html#mappa-scheda-sintetica">Scheda sintetica</a></li>
+<li><a href="@/guida/patrimonio.html#sedi">Sedi</a>, <a href="@/guida/patrimonio.html#padiglioni">Padiglioni</a>, <a href="@/guida/patrimonio.html#identifica">Identifica</a>, <a href="@/guida/patrimonio.html#catasto">Catasto</a></li>
+<li><a href="@/guida/archivi.html#popola">Archivi → Popola da banche dati</a></li>
+<li>Per ruolo: <a href="@/per/patrimonio.html">AURA per il patrimonio</a></li>
+</ul>

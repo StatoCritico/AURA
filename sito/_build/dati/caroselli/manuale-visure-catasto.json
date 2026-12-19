@@ -1,0 +1,88 @@
+{
+ "titolo": "Visure e catasto: i passi",
+ "icona": "search",
+ "intro": "Dall'accesso a SISTER con SPID o CIE all'aggiornamento dei dati catastali delle sedi.",
+ "tipo": "passi",
+ "diapositive": [
+  {
+   "img": "manuale/visure-accedi.webp",
+   "alt": "Scheda Accedi delle visure con il canale SISTER dell'ente e il pulsante Apri l'accesso",
+   "titolo": "Scegli il canale e apri l'accesso",
+   "testo": "In <span class=\"percorso\">Patrimonio → Visure → Accedi</span> scegli «SISTER dell'ente» o «Consultazione personale» e premi <span class=\"tasto\">Apri l'accesso</span>.",
+   "link": "@/guida/patrimonio.html#visure-accedi",
+   "etichetta_link": "Accedi nella Guida"
+  },
+  {
+   "img": "manuale/visure-spid.webp",
+   "alt": "Pagina di accesso dell'Agenzia nel riquadro con SPID, CIE e CNS e la sessione in attesa",
+   "titolo": "Entra con SPID o CIE",
+   "testo": "Nel riquadro c'è la pagina dell'Agenzia: fai clic dentro ed entra come sul sito. AURA non chiede né conserva le credenziali.",
+   "link": "@/guida/patrimonio.html#visure-accedi",
+   "etichetta_link": "Accedi nella Guida"
+  },
+  {
+   "img": "manuale/visure-pronta.webp",
+   "alt": "Sessione pronta e messaggio Accesso riuscito: passa alla scheda Scarica",
+   "titolo": "Accesso riuscito",
+   "testo": "La barra della sessione diventa verde e mostra la scadenza. Passa alla scheda <span class=\"tasto\">Scarica</span>.",
+   "link": "@/guida/patrimonio.html#visure-accedi",
+   "etichetta_link": "Sessione"
+  },
+  {
+   "img": "manuale/visure-sedi.webp",
+   "alt": "Scheda Scarica con il filtro dell'ambito e l'elenco delle sedi da spuntare",
+   "titolo": "Scegli le sedi",
+   "testo": "Filtra per Ambito, Comune e stato (In uso, Dismesse, Tutte) e spunta le sedi: per ognuna vedi particelle e ultime visure.",
+   "link": "@/guida/patrimonio.html#visure-scarica",
+   "etichetta_link": "Scarica nella Guida"
+  },
+  {
+   "img": "manuale/visure-documenti.webp",
+   "alt": "Documenti da scaricare scelti e pulsante Scarica (3 sedi)",
+   "titolo": "Scegli i documenti e scarica",
+   "testo": "Visura aggiornata o storica (PDF, XML), planimetrie, elaborato, estratto di mappa; poi <span class=\"tasto\">Scarica (3 sedi)</span>.",
+   "link": "@/guida/patrimonio.html#visure-scarica",
+   "etichetta_link": "Scarica nella Guida"
+  },
+  {
+   "img": "manuale/visure-in-corso.webp",
+   "alt": "Scarico in corso con avanzamento, esiti e pulsante Ferma",
+   "titolo": "Segui lo scarico",
+   "testo": "Vedi l'avanzamento e gli esiti: ok, non disponibili (non sono errori), errori. <span class=\"tasto\">Ferma</span> interrompe.",
+   "link": "@/guida/patrimonio.html#visure-scarica",
+   "etichetta_link": "Scarica nella Guida"
+  },
+  {
+   "img": "manuale/visure-archivio.webp",
+   "alt": "Scheda Archivio con i file della sede divisi per tipo e i pulsanti per rileggere la cartella e scaricare",
+   "titolo": "Ritrova i file nell'archivio",
+   "testo": "In <span class=\"tasto\">Archivio</span> scegli ambito e sede: i file sono nella cartella delle visure, divisi per tipo, e si scaricano uno per uno.",
+   "link": "@/guida/patrimonio.html#visure-archivio",
+   "etichetta_link": "Archivio nella Guida"
+  },
+  {
+   "img": "manuale/visure-allinea.webp",
+   "alt": "Allinea dati: unità nuove, modifiche e unità non più in visura con il pulsante Avanti",
+   "titolo": "Allinea i dati del catasto",
+   "testo": "In <span class=\"tasto\">Allinea dati</span> AURA legge le visure e propone unità nuove, modifiche e unità sparite: spunta, <span class=\"tasto\">Avanti</span>, conferma.",
+   "link": "@/guida/patrimonio.html#visure-allinea",
+   "etichetta_link": "Allinea dati"
+  },
+  {
+   "img": "manuale/visure-da-identifica.webp",
+   "alt": "Correzione di una sede con la voce Chiedi le visure delle particelle aggiunte evidenziata",
+   "titolo": "Chiedi le visure da Identifica",
+   "testo": "Correggendo le particelle in Identifica puoi chiedere subito le visure delle particelle aggiunte; i subalterni arrivano poi da Allinea dati.",
+   "link": "@/manuale/patrimonio-sedi.html#passi",
+   "etichetta_link": "Identifica nel Manuale"
+  },
+  {
+   "img": "manuale/visure-catasto.webp",
+   "alt": "Scheda Catasto della sede aggiornata con categorie, superfici e rendite",
+   "titolo": "Controlla il risultato",
+   "testo": "Il catasto della sede ora riporta categorie, superfici e rendite delle visure.",
+   "link": "@/guida/patrimonio.html#catasto",
+   "etichetta_link": "Catasto nella Guida"
+  }
+ ]
+}

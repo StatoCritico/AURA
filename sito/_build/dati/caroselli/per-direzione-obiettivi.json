@@ -1,0 +1,40 @@
+{
+  "titolo": "Obiettivi, rischi e controllo",
+  "icona": "task_alt",
+  "tipo": "vetrina",
+  "intro": "Performance, anticorruzione e, per chi amministra, il controllo sull'uso dell'IA e sui servizi.",
+  "diapositive": [
+    {
+      "img": "per/dir-performance.webp",
+      "alt": "Obiettivi del PIAO con lo stato di completamento",
+      "titolo": "Performance",
+      "testo": "Gli obiettivi del PIAO con l'avanzamento e le proposte di modifica. Oggi la usano gli amministratori.",
+      "link": "@/guida/trasparenza.html#performance",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/dir-anticorruzione.webp",
+      "alt": "Elenco dei procedimenti con rischio e termini",
+      "titolo": "Anticorruzione",
+      "testo": "Procedimenti, rischi, termini e dati per la trasparenza.",
+      "link": "@/guida/trasparenza.html#anticorruzione",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/dir-registro-ia.webp",
+      "alt": "Registro IA: richieste ai modelli con utente, funzione, modello ed esito",
+      "titolo": "Registro IA",
+      "testo": "Chi ha usato quale modello, per quale funzione, con quale esito. Mai i testi.",
+      "link": "@/guida/amministrazione.html#registro-ia",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/dir-stato.webp",
+      "alt": "Stato dei servizi con il riepilogo dei controlli",
+      "titolo": "Stato dei servizi",
+      "testo": "Che cosa funziona, che cosa no e che cosa fare, in una pagina.",
+      "link": "@/guida/amministrazione.html#stato-servizi",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

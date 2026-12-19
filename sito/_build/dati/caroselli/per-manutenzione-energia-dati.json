@@ -1,0 +1,32 @@
+{
+  "titolo": "I dati dell'edificio",
+  "icona": "location_city",
+  "tipo": "vetrina",
+  "intro": "Padiglioni, superfici e catasto vengono dal Patrimonio, in consultazione o in modifica secondo i permessi del tuo gruppo.",
+  "diapositive": [
+    {
+      "img": "per/man-padiglioni.webp",
+      "alt": "Padiglioni di una sede con la destinazione",
+      "titolo": "Padiglioni",
+      "testo": "I corpi di fabbrica di ogni sede, con la destinazione: degenze, centrale tecnologica, servizi.",
+      "link": "@/guida/patrimonio.html#padiglioni",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/man-superfici.webp",
+      "alt": "Superfici della sede nella scheda singola",
+      "titolo": "Superfici",
+      "testo": "Superficie interna, pavimentata, verde, scoperta e catastale nella scheda della sede.",
+      "link": "@/guida/patrimonio.html#sedi-immobili",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/patrimonio-catasto.webp",
+      "alt": "Catasto della sede: fogli, particelle, subalterni e categorie",
+      "titolo": "Catasto",
+      "testo": "Le unità catastali della sede, con categoria e superficie.",
+      "link": "@/guida/patrimonio.html#catasto",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

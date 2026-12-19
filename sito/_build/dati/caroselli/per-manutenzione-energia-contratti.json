@@ -1,0 +1,32 @@
+{
+  "titolo": "Contratti di manutenzione",
+  "icona": "handshake",
+  "tipo": "vetrina",
+  "intro": "Global service, accordi quadro e ordini di lavoro: chi fa cosa, quanto è stato ordinato, quanto resta.",
+  "diapositive": [
+    {
+      "img": "per/man-global.webp",
+      "alt": "Elenco dei global service",
+      "titolo": "Global service",
+      "testo": "I contratti di gestione e manutenzione, con operatore, fase e RUP.",
+      "link": "@/guida/contratti.html#contratti-global",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/contratti-ordini.webp",
+      "alt": "Ordini di lavoro del contratto applicativo AQ03CA04 con importo, ordinato e residuo",
+      "titolo": "Ordini di lavoro",
+      "testo": "Ogni ordine ha sede, progetto e importo; in alto ordinato e residuo del contratto.",
+      "link": "@/guida/contratti.html#contratti-scheda-contratto-ordini-lavoro",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/man-monitor.webp",
+      "alt": "Monitor convenzioni: listini e convenzioni controllati ogni notte",
+      "titolo": "Monitor convenzioni",
+      "testo": "Listini e convenzioni controllati ogni notte: un'e-mail avvisa quando cambiano.",
+      "link": "@/guida/archivi.html#monitor-convenzioni",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

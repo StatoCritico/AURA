@@ -1,0 +1,34 @@
+{
+  "titolo": "AURA-Home",
+  "icona": "home",
+  "tipo": "vetrina",
+  "intro": "La prima pagina dopo l'accesso: che cosa c'è da fare oggi e dove si fa.",
+  "diapositive": [
+    {
+      "img": "home/home-home.webp",
+      "alt": "AURA-Home: saluto, messaggio dell'ente, cose da fare e moduli",
+      "titolo": "Cose da fare",
+      "testo": "Il messaggio dell'ente, le attività in sospeso con il percorso del menu e i moduli che puoi usare."
+    },
+    {
+      "img": "home/home-menu-utente.webp",
+      "alt": "Menu dell'utente con avvisi normativi, chiavi MCP, richieste da approvare e secondo fattore",
+      "titolo": "Il menu dell'utente",
+      "testo": "Profilo, avvisi normativi, chiavi per gli strumenti MCP, richieste da approvare e secondo fattore."
+    },
+    {
+      "img": "home/home-richieste.webp",
+      "alt": "Richieste da approvare: una scrittura proposta da uno strumento MCP con Approva e Rifiuta",
+      "titolo": "Richieste da approvare",
+      "testo": "Quando un programma esterno chiede di scrivere in AURA, la scrittura parte solo se la approvi tu."
+    },
+    {
+      "img": "home/home-guida.webp",
+      "alt": "Finestra della guida della sezione Mappa",
+      "titolo": "La guida sempre a portata",
+      "testo": "Il pulsante «Guida» spiega ogni sezione; in modalità guida un clic su un controllo ne mostra la spiegazione.",
+      "link": "@/guida/home.html",
+      "etichetta_link": "AURA-Home nella Guida"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "titolo": "Archivi",
+  "icona": "folder_copy",
+  "tipo": "vetrina",
+  "intro": "Le banche dati esterne, le fonti dell'assistente e i collegamenti con altri programmi, in un'area riservata a chi amministra.",
+  "diapositive": [
+    {
+      "img": "home/archivi-siseps.webp",
+      "alt": "Server MCP «Posti letto e degenze (SISEPS)», usato dall'argomento Sanità",
+      "titolo": "Server MCP",
+      "testo": "AURA usa servizi esterni come strumenti: Normattiva, dati catastali, contratti pubblici, assistente specialistico, posti letto e degenze."
+    },
+    {
+      "img": "home/archivi-fonti.webp",
+      "alt": "Fonti per argomento: norme, regole tecniche e novità da confermare",
+      "titolo": "Fonti per argomento",
+      "testo": "Le fonti dell'assistente specialistico, aggiornate ogni notte. Le novità aspettano la conferma di una persona."
+    },
+    {
+      "img": "home/archivi-popola.webp",
+      "alt": "Popola da banche dati, Sedi: confronto delle sedi in archivio con il censimento degli immobili pubblici",
+      "titolo": "Popola da banche dati",
+      "testo": "Comuni, sedi, posizioni, catasto, contratti e operatori dalle banche dati pubbliche: prima l'anteprima, poi si importano solo i dati nuovi o diversi."
+    },
+    {
+      "img": "home/archivi-monitor.webp",
+      "alt": "Monitor convenzioni: pagine di listini e convenzioni controllate ogni notte",
+      "titolo": "Monitor convenzioni",
+      "testo": "AURA controlla ogni notte le pagine di listini e convenzioni e avvisa per e-mail quando cambiano."
+    },
+    {
+      "img": "home/archivi-pacchetti.webp",
+      "alt": "Pacchetti di modelli, checklist ed elenchi delle fonti",
+      "titolo": "Pacchetti",
+      "testo": "Modelli, checklist ed elenchi delle fonti si installano e si aggiornano come pacchetti.",
+      "link": "@/guida/archivi.html",
+      "etichetta_link": "Archivi nella Guida"
+    }
+  ]
+}

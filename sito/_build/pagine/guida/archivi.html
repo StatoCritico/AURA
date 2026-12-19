@@ -1,0 +1,158 @@
+<!--meta
+titolo: Archivi
+descrizione: Guida di Archivi: pacchetti, censimento MEF, popola da banche dati, aggiornamenti e Normattiva, monitor, server MCP, argomenti, ricerca web, webhook, percorsi.
+lead: Le fonti esterne e le banche dati da cui AURA prende norme, sedi, catasto e contratti, e i collegamenti con altri sistemi.
+-->
+<h2 id="panoramica">A cosa serve</h2>
+<p class="chi">Chi la vede: per i gruppi diversi da Admin le schede di Archivi partono <span class="perm inattivo">Inattivo</span>. L'amministratore può dare <span class="perm usa">Usa</span> o <span class="perm mostra">Mostra</span> a singole schede in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Gruppi</a>.</p>
+<p>Archivi raccoglie tutto ciò che collega AURA al mondo esterno: i pacchetti di modelli e checklist, le banche dati pubbliche da cui popolare sedi, catasto e contratti, le fonti aggiornate ogni notte (Normattiva in testa), i server MCP, gli argomenti dell'assistente specialistico, il motore di ricerca su internet e i webhook verso altri sistemi.</p>
+<div class="nota"><p><strong>Regole comuni.</strong> Nessuna importazione è automatica: prima si vede un'<strong>anteprima</strong>, poi si applicano solo le righe scelte. Non si creano doppioni e non si cancella nulla. Le chiavi dei servizi si salvano cifrate e non si rileggono: per cambiarle si scrivono di nuovo. Una scheda in arancio non è ancora configurata: il «?» della voce dice che cosa manca.</p></div>
+
+<h2 id="pacchetti">Pacchetti</h2>
+<p>I pacchetti sono file .zip con modelli degli atti, checklist, fasi dei contratti, schemi ANAC ed elenchi degli argomenti dell'assistente. Servono a installare e aggiornare questi contenuti senza riscriverli a mano.</p>
+<!-- figura: guida-b/archivi-pacchetti.webp | Archivi con la barra delle schede e la scheda Pacchetti aperta | Archivi: la barra delle schede (qui a 1440 pixel, con i nomi) e la scheda Pacchetti -->
+<ul>
+<li><span class="tasto">Carica un pacchetto (.zip)</span>: AURA analizza il pacchetto <strong>oggetto per oggetto</strong> (nuovo, cambiato, invariato) e mostra le differenze; <strong>Mostra anche gli oggetti invariati</strong> le fa vedere tutte. Si spuntano gli oggetti da prendere e si conferma con <span class="tasto">Importa</span>; alla fine compare il <strong>Resoconto</strong>.</li>
+<li><span class="tasto">Aggiorna</span>: compare accanto a un pacchetto quando ne esiste una versione più recente.</li>
+<li><span class="tasto">Esporta la configurazione dell'ente</span>: scarica in un pacchetto ciò che è attivo, per portarlo su un'altra installazione.</li>
+</ul>
+<p>Per cominciare si carica il pacchetto standard fornito con AURA. Un pacchetto di anticorruzione per comuni o province chiede il tipo di ente prima dell'importazione. La stessa scheda c'è in <a href="@/guida/amministrazione.html#pacchetti">Amministrazione → Pacchetti</a>.</p>
+
+<h2 id="censimento-mef">Censimento MEF</h2>
+<p>Confronta le sedi di AURA con gli immobili che l'ente ha dichiarato al censimento degli immobili pubblici del Ministero dell'economia (MEF).</p>
+<!-- figura: guida-b/archivi-censimento-mef.webp | Scheda Censimento MEF: codice fiscale e anno, Scarica dal sito del MEF, Carica ZIP o CSV, Confronta sedi e Confronta catasto | Censimento MEF -->
+<ol>
+<li>Controlla il <strong>Codice fiscale dell'ente</strong>, già compilato con quello di <a href="@/guida/amministrazione.html#profilo-territorio">Amministrazione → Profilo dell'ente → Territorio</a> (se manca, scrivilo: senza codice il file non si filtra).</li>
+<li>Carica il file esportato dal portale del Tesoro (<span class="tasto">Carica ZIP o CSV</span>) oppure <span class="tasto">Scarica dal sito del MEF</span>, scegliendo l'<strong>Anno dei dati</strong>.</li>
+<li>Avvia il confronto: <span class="tasto">Confronta sedi</span> abbina ogni immobile del censimento a una sede (per particella o indirizzo) e propone i dati mancanti; <span class="tasto">Confronta catasto</span> propone le unità catastali nuove.</li>
+<li>Spunta le proposte da accettare e premi <span class="tasto">Applica</span> (tra parentesi il numero delle proposte scelte).</li>
+</ol>
+<p>Il censimento non crea sedi: completa quelle esistenti. Gli immobili senza una sede abbinata restano da valutare; le sedi nuove le crea l'ufficio, con il loro codice, in <a href="@/guida/patrimonio.html#sedi">Patrimonio → Sedi</a>.</p>
+
+<h2 id="popola">Popola da banche dati</h2>
+<p>Importa dati da banche dati pubbliche in tre passi, uguali per tutte le sotto-schede: <strong>1)</strong> si scarica (il lavoro gira in coda e la pagina mostra l'<strong>Ultimo scaricamento</strong>); <strong>2)</strong> <span class="tasto">Anteprima</span> divide le righe in nuove, uguali e diverse; <strong>3)</strong> <span class="tasto">Importa</span> prende solo le nuove e le diverse spuntate. Le righe già presenti e uguali non si toccano. Mai doppioni, mai cancellazioni.</p>
+<!-- figura: guida-b/archivi-popola.webp | Popola da banche dati, Sedi: dati del censimento MEF e confronto con le sedi e il catasto in archivio | Popola da banche dati, sotto-scheda Sedi -->
+<h3 id="popola-comuni">Comuni</h3>
+<p>Elenco ufficiale dei comuni italiani dell'ISTAT. <span class="tasto">Scarica elenco ISTAT</span>, poi si scelgono le province da un doppio elenco (le frecce spostano le province spuntate in «Province selezionate» e viceversa). L'anteprima è per codice ISTAT. Ai comuni nuovi si assegna l'ambito, obbligatorio: AURA propone quello più frequente nella provincia.</p>
+<h3 id="popola-sedi">Sedi</h3>
+<p>La stessa pagina del <a href="#censimento-mef">Censimento MEF</a>: confronto per particella o indirizzo con le sedi in archivio, anteprima e conferma. Si completano i dati mancanti delle sedi esistenti; le sedi nuove non si creano da qui, perché il codice lo decide l'ufficio.</p>
+<h3 id="popola-posizioni">Posizioni (ANNCSU)</h3>
+<p>Coordinate delle sedi dai numeri civici dell'Archivio nazionale dei numeri civici e delle strade urbane (ANNCSU). Si sceglie la regione del file e le province delle sedi, poi si preme <span class="tasto">Scarica e abbina</span>. Regione e province possono arrivare già proposte dall'installazione (impostazioni del sistemista, vedi <a href="@/installazione.html#env-ente">Installazione</a>); altrimenti si scelgono ogni volta, e senza regione lo scaricamento non parte. Per ogni sede l'abbinamento dice se è stato trovato il civico esatto, il più vicino, solo la via o niente; si vede la distanza fra la posizione attuale e quella proposta. Si importano solo le coordinate. <strong>Proponi anche per le sedi che hanno già una posizione</strong> serve per ricontrollarle.</p>
+<!-- figura: guida-b/archivi-popola-posizioni.webp | Popola da banche dati, Posizioni (ANNCSU): regione e province, Scarica e abbina, anteprima con il tipo di abbinamento e le coordinate proposte | Posizioni delle sedi dai numeri civici -->
+<h3 id="popola-catasto">Catasto</h3>
+<p>Particelle dalla cartografia catastale dell'Agenzia delle Entrate e dai dati di Zornade (<span class="tasto">Cerca su Zornade</span>). Si scelgono il comune, i fogli e, se serve, la particella; poi, per l'anteprima, la <strong>Sede delle particelle nuove</strong>. Le particelle nuove si aggiungono alla sede scelta come non principali; di quelle già presenti si propone solo la superficie, se manca. Per Zornade serve la chiave in <a href="#server-mcp-zornade">Server MCP</a>.</p>
+<!-- figura: guida-b/archivi-popola-catasto.webp | Popola da banche dati, Catasto: comune, fogli e particella, Cerca su Zornade, sede delle particelle nuove e anteprima | Particelle catastali da Zornade -->
+<h3 id="popola-contratti">Contratti</h3>
+<p>Contratti per CIG dalla Banca dati nazionale dei contratti pubblici (BDNCP) di ANAC: <span class="tasto">Scarica da ANAC</span> con il codice fiscale dell'ente (proposto dal <a href="@/guida/amministrazione.html#profilo-territorio">Profilo dell'ente</a>, si può cambiare) e l'anno, poi anteprima e importazione dei CIG scelti.</p>
+<h3 id="popola-operatori">Operatori</h3>
+<p>Gli aggiudicatari dei CIG dell'ente, dallo stesso scaricamento di <a href="#popola-contratti">Contratti</a>, da aggiungere all'anagrafica di <a href="@/guida/contratti.html#operatori">Contratti → Operatori</a>.</p>
+<div class="nota"><p><strong>Sicurezza.</strong> Gli indirizzi scelti dagli utenti si scaricano solo da siti pubblici: gli indirizzi della rete interna sono rifiutati.</p></div>
+
+<h2 id="aggiornamenti">Aggiornamenti</h2>
+<p>Le fonti che AURA aggiorna da sola, i temi normativi sorvegliati e gli avvisi personali.</p>
+<!-- figura: guida-b/archivi-aggiornamenti.webp | Aggiornamenti: fonti aggiornate ogni notte e temi sorvegliati | Fonti aggiornate ogni notte e temi sorvegliati -->
+<h3 id="aggiornamenti-fonti">Fonti</h3>
+<p>Ogni fonte ha la sua pianificazione e lo stato dell'ultimo avvio. <strong>Normattiva</strong> aggiorna ogni notte i testi vigenti delle norme della libreria; altre fonti (codici ISTAT dei comuni, codici catastali) hanno cadenze più lunghe. <span class="tasto">Aggiorna ora</span> avvia subito l'aggiornamento di una fonte; <span class="tasto">Nuova fonte</span> ne aggiunge una (nome, tipo, indirizzo del sito, quando si aggiorna).</p>
+<h3 id="aggiornamenti-temi">Temi sorvegliati</h3>
+<p>Un tema è un argomento normativo che l'ufficio vuole seguire (es. «Revisione prezzi»). <span class="tasto">Nuovo tema</span>: nome, descrizione, parole chiave (una ricerca per riga), articoli e atti collegati (URN, uno per riga), ogni quanti giorni controllare (da 1 a 90). AURA cerca su Normattiva gli atti pubblicati dopo l'ultimo giro e registra le novità. <span class="tasto">Controlla ora</span> mette il tema in coda per un controllo immediato. Ogni novità si classifica con <span class="tasto">È materiale</span> o <span class="tasto">Non è materiale</span>; <span class="tasto">Correggi la classificazione</span> rimedia a un errore.</p>
+<h3 id="aggiornamenti-avvisi">I miei avvisi normativi</h3>
+<p>Con <strong>Ricevi avvisi normativi</strong> attivo, AURA manda un'email e un avviso nella Home quando cambia una norma citata negli atti che stai preparando. <span class="tasto">Segna tutti come letti</span> svuota l'elenco. Gli avvisi si aprono anche dal menu dell'utente. Per le email serve la <a href="@/guida/amministrazione.html#posta">posta in uscita</a>.</p>
+
+<h2 id="monitor-convenzioni">Monitor convenzioni</h2>
+<p>Tiene d'occhio le pagine web di convenzioni, listini e indici dei prezzi. Ogni notte AURA rilegge il testo di ogni pagina, lo confronta con quello precedente e, se è cambiato, manda un'email ai destinatari con le righe cambiate.</p>
+<!-- figura: guida-b/archivi-monitor.webp | Monitor convenzioni: pagine controllate ogni notte con il pulsante «Aggiungi pagina» | Monitor convenzioni -->
+<ul>
+<li><span class="tasto">Aggiungi pagina</span>: titolo, indirizzo della pagina, chi avvisare (indirizzi separati da virgola), <strong>Confronta da</strong> (facoltativo: il testo da cui iniziare il confronto, per ignorare date e banner), note.</li>
+<li><span class="tasto">Controlla ora</span>: controlla subito, entro un minuto.</li>
+<li>Per ogni pagina si vedono l'ultimo controllo e l'ultima modifica; le pagine cambiate hanno il segno «nuovo».</li>
+</ul>
+<p>Sono ammesse solo pagine di siti pubblici: gli indirizzi della rete interna vengono rifiutati.</p>
+
+<h2 id="server-mcp">Server MCP</h2>
+<p>I server MCP danno ad AURA dati esterni aggiornati: norme vigenti, catasto, contratti pubblici, fonti dell'assistente specialistico, posti letto. Ogni server ha la sua sotto-scheda con gli stessi campi e comandi.</p>
+<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#mcp-client">AURA come client MCP</a>.</p>
+<!-- figura: guida-b/archivi-server-mcp.webp | Server MCP, Normattiva: indirizzo, chiave, Interno/Esterno, Attivo e strumenti letti con la prova | Un server MCP: Normattiva -->
+<table class="tabella">
+<thead><tr><th>Campo o comando</th><th>Che cosa fa</th></tr></thead>
+<tbody>
+<tr><td>Indirizzo del server (Streamable HTTP)</td><td>L'indirizzo del server, che finisce di solito con <code>/mcp</code>.</td></tr>
+<tr><td>Intestazione della chiave, Chiave API</td><td>Il nome dell'intestazione (es. <code>x-api-key</code>) e la chiave, salvata cifrata e mai riletta. <span class="tasto">Togli la chiave</span> la cancella.</td></tr>
+<tr><td><span class="tasto">Interno</span> / <span class="tasto">Esterno</span></td><td>Interno: il server è nella rete dell'ente. Esterno: i dati inviati escono dall'ente e passano dal controllo delle uscite e dal registro (<a href="@/guida/amministrazione.html#riservatezza">Riservatezza</a>). I server nuovi partono esterni.</td></tr>
+<tr><td>Interruttore Attivo</td><td>Acceso: AURA usa il server. Spento: lo ignora.</td></tr>
+<tr><td><span class="tasto">Prova connessione</span></td><td>Si collega e mostra l'esito e l'elenco degli strumenti offerti dal server.</td></tr>
+<tr><td><span class="tasto">Salva</span></td><td>Salva le impostazioni del server.</td></tr>
+</tbody>
+</table>
+<!-- figura: guida-b/archivi-server-mcp-interruttori.webp | Server MCP di Zornade: selettore Interno/Esterno, interruttore Attivo e chiave salvata cifrata | Interno/Esterno, Attivo e la chiave cifrata -->
+<h3 id="server-mcp-normattiva">Normattiva (normattiva-mcp)</h3>
+<p>Ricerca degli atti, lettura di articoli e atti interi, atti modificati di recente, dai dati aperti di Normattiva. Non serve una chiave. Gira nel contenitore <code>mcp-normattiva-adellorto</code> (profilo <code>mcp</code> dell'installazione).</p>
+<h3 id="server-mcp-zornade">Dati catastali e territoriali (Zornade)</h3>
+<p>Geocodifica degli indirizzi (ANNCSU), particelle catastali per comune, foglio o punto, rischi, valori immobiliari. È un servizio esterno con chiave: la chiave serve anche a <a href="#popola-catasto">Popola → Catasto</a>.</p>
+<h3 id="server-mcp-anac">Contratti pubblici (ANAC)</h3>
+<p>Banca dati nazionale dei contratti pubblici di ANAC: ricerca dei contratti, dettaglio del CIG, analisi di mercato, profilo delle stazioni appaltanti. Non è compreso nell'installazione: si configura indicando l'indirizzo di un'istanza esistente.</p>
+<h3 id="server-mcp-aura">AURA (questo server)</h3>
+<p>AURA stessa offerta come server MCP a programmi esterni (assistenti, script), con strumenti di sola lettura: articoli vigenti e verifica dei riferimenti, sedi, contratti e atti, calcoli, EUR-Lex e sentenze. Ogni utente si crea una chiave personale dal menu dell'utente → <strong>Chiavi per strumenti MCP</strong>; ogni chiamata ha i permessi di chi possiede la chiave ed è registrata (senza contenuto).</p>
+<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#mcp-server">AURA come server MCP</a>.</p>
+<h3 id="server-mcp-specialistica">Assistente specialistico</h3>
+<p>Le fonti ufficiali dell'<a href="@/guida/atti.html#assistente">assistente specialistico</a> per argomento: norme nazionali, UE e regionali vigenti, sentenze, pareri, regole tecniche e bandi aperti (strumenti <code>elenca_argomenti</code>, <code>elenca_regioni</code>, <code>cerca_fonti</code>, <code>fonti_argomento</code>, <code>testo_fonte</code>, <code>bandi_aperti</code>). Gira nella rete interna di AURA (contenitore <code>mcp-specialistica</code>). Se non risponde, l'assistente ripiega sul recupero interno e lo segnala.</p>
+<h3 id="server-mcp-siseps">Posti letto e degenze (SISEPS)</h3>
+<p>Posti letto, ricoveri e giornate di degenza per struttura, disciplina e anno, dai dati aperti del portale ReportER (SISEPS), oggi disponibili per le strutture dell'Emilia-Romagna. Il dettaglio arriva fino allo stabilimento; l'abbinamento fra stabilimenti e sedi di AURA si può correggere. I dati alimentano l'argomento <strong>Sanità</strong> dell'assistente. Il servizio controlla ogni notte e riscarica i dati almeno una volta a settimana; verso il portale escono solo i codici delle strutture e gli anni richiesti.</p>
+<!-- figura: guida-b/archivi-server-mcp-siseps.webp | Server MCP «Posti letto e degenze (SISEPS)» per l'argomento Sanità | Il server dei posti letto e delle degenze -->
+<h3 id="server-mcp-strumenti">Strumenti</h3>
+<p>Elenca gli strumenti di ogni server, classificati <strong>Lettura</strong> o <strong>Scrittura</strong>. <span class="tasto">Aggiorna elenco</span> li rilegge dai server; la classificazione automatica si può cambiare a mano e ripristinare con <span class="tasto">Torna alla classificazione automatica</span>.</p>
+<div class="attenzione"><p><strong>Scritture.</strong> Uno strumento di scrittura non parte mai da solo: diventa una richiesta che solo chi l'ha generata può approvare dal menu dell'utente → <strong>Richieste da approvare</strong> (<span class="tasto">Approva</span> o <span class="tasto">Rifiuta</span>). La richiesta scade dopo 30 minuti e si esegue una volta sola. Vedi <a href="@/assistente-ai.html#sicurezza">Assistente AI → sicurezza</a>.</p></div>
+
+<h2 id="argomenti">Argomenti</h2>
+<p>Gli argomenti dell'assistente specialistico (Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità) con le loro fonti: norme per articolo e comma, sentenze, pareri, regole tecniche, documenti e bandi.</p>
+<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#argomenti-specialistico">Argomenti e assistente specialistico</a>.</p>
+<!-- figura: guida-b/archivi-argomenti.webp | Fonti per argomento: elenco degli argomenti e tabella delle fonti di Sanità con una novità da confermare | Fonti per argomento, con il pulsante Conferma -->
+<h3 id="argomenti-fonti">Fonti per argomento</h3>
+<p>A sinistra gli argomenti con il numero di fonti e di fonti vigenti; il numero nel cerchio sono le novità da verificare. A destra la tabella delle fonti dell'argomento scelto (estremi, titolo, tipo, stato, ambito nazionale, UE o regionale, data di aggiornamento), con i filtri Tipo, Stato, Ambito e Cerca.</p>
+<ul>
+<li><span class="tasto">Aggiungi</span>: una fonte nuova (norma, documento, bando con scadenza, stato e destinatari).</li>
+<li>Modifica ed elimina la fonte selezionata: una fonte non si cancella davvero, cambia validità.</li>
+<li><span class="tasto">Conferma</span>: accetta le novità trovate dal giro notturno, che fino ad allora restano «da confermare».</li>
+</ul>
+<h3 id="argomenti-aggiornamento">Aggiornamento e distribuzione</h3>
+<!-- figura: guida-b/archivi-argomenti-aggiornamento.webp | Aggiornamento e distribuzione: ultimo giro notturno, server di distribuzione degli elenchi e regione dell'ente | Aggiornamento notturno, distribuzione degli elenchi e regione dell'ente -->
+<ul>
+<li><strong>Aggiornamento notturno</strong>: ogni notte AURA ricontrolla le fonti di tutti gli argomenti (testi vigenti, abrogazioni, atti nuovi dai portali tematici risolti su Normattiva o EUR-Lex, bandi). Si vede l'esito dell'ultimo giro; <span class="tasto">Aggiorna ora</span> lo avvia subito.</li>
+<li><strong>Server di distribuzione degli elenchi</strong>: gli elenchi delle fonti arrivano dal server del progetto. <span class="tasto">Controlla</span> confronta la versione installata con quella disponibile; <span class="tasto">Applica aggiornamento</span> la installa. Niente si applica da solo, e le fonti aggiunte dall'ente restano.</li>
+<li><strong>Regione dell'ente</strong>: la regione di cui l'assistente usa la normativa regionale; si cambia con <span class="tasto">Salva la regione</span>.</li>
+</ul>
+<p>Gli atti raccolti si salvano anche in una cartella dell'archivio (percorso <strong>normativa</strong>, in <a href="@/guida/amministrazione.html#percorsi">Amministrazione → Percorsi</a>), così restano disponibili quando i siti sono fuori linea.</p>
+
+<h2 id="ricerca-web">Ricerca web</h2>
+<p>Il motore di ricerca su internet che l'assistente usa quando si sceglie «Integra con ricerche su internet». Finché non è configurato, la scheda resta in arancio.</p>
+<!-- figura: guida-b/archivi-ricerca-web.webp | Ricerca web: motore, chiave API e domini preferiti, con l'avviso di funzione non configurata | Ricerca web non ancora configurata -->
+<ul>
+<li><strong>Motore</strong>: Brave Search API, Tavily, oppure la ricerca web di Anthropic (solo se il modello esterno è Anthropic).</li>
+<li><strong>Chiave API</strong>: salvata cifrata; <span class="tasto">Togli la chiave</span> la cancella.</li>
+<li><strong>Domini preferiti</strong>: i risultati di questi siti hanno la precedenza. <span class="tasto">Aggiungi i consigliati</span> inserisce i siti istituzionali più utili; <span class="tasto">Aggiungi il dominio</span> uno alla volta. Senza domini si cerca su tutto il web.</li>
+<li><strong>Numero massimo di risultati</strong>.</li>
+<li><span class="tasto">Prova</span> con una domanda di prova: mostra la domanda come è stata inviata, già pseudonimizzata.</li>
+</ul>
+<p>Le domande escono pseudonimizzate e restano nel registro delle uscite (<a href="@/guida/amministrazione.html#riservatezza">Amministrazione → Riservatezza</a>). Le modifiche valgono dopo <span class="tasto">Salva</span>.</p>
+
+<h2 id="webhook">Webhook</h2>
+<p>I webhook collegano AURA a un gestionale esterno di progetti e attività. Il connettore disponibile oggi è per <strong>Bitrix24</strong>: AURA scrive nel gestionale i RUP dei contratti, mai il contrario.</p>
+<!-- figura: guida-b/archivi-webhook.webp | Webhook: indirizzo del collegamento, mappatura dei campi e sincronizzazione dei RUP con anteprima | Collegamento, mappatura e sincronizzazione dei RUP -->
+<ol>
+<li><span class="tasto">Aggiungi webhook</span>: nome, <strong>Indirizzo del webhook in ingresso</strong> del gestionale (contiene un codice segreto: si salva cifrato e si vede mascherato), Interno o Esterno. <span class="tasto">Salva indirizzo</span>.</li>
+<li><span class="tasto">Prova connessione</span>: mostra il portale e i permessi del webhook.</li>
+<li><strong>Mappatura dei campi</strong>: l'entità dei contratti nel gestionale (Contratto ↔ elemento del gestionale, RUP di AURA) e il <strong>Dominio obbligatorio delle e-mail</strong> dei RUP. <span class="tasto">Salva mappatura</span>.</li>
+<li><span class="tasto">Anteprima</span> mostra che cosa cambierebbe; <span class="tasto">Applica</span> lo scrive.</li>
+<li><strong>Invio immediato dopo un cambio dei RUP</strong>: se attivo, ogni cambio di RUP in AURA parte subito; altrimenti con le copie notturne.</li>
+</ol>
+<p>Il registro dei giri mostra data, modalità ed esito di ogni invio.</p>
+
+<h2 id="percorsi">Percorsi</h2>
+<p>Le cartelle dell'archivio usate da AURA (contratti, visure, catasto, energia, normativa), con lo stato di ciascuna (scrivibile, sola lettura, spazio libero). Qui sono in consultazione: si modificano in <a href="@/guida/amministrazione.html#percorsi">Amministrazione → Percorsi</a>.</p>
+<!-- figura: guida-b/archivi-percorsi.webp | Archivi, Percorsi: cartelle dell'archivio usate da AURA | Percorsi delle cartelle -->
+
+<h2 id="vedi-anche">Vedi anche</h2>
+<ul>
+<li><a href="@/assistente-ai.html">Assistente AI</a>: argomenti, fonti, citazioni verificate e server MCP visti dall'assistente.</li>
+<li><a href="@/installazione.html#profili">Installazione → profili</a>: i contenitori dei server MCP (profilo <code>mcp</code>).</li>
+<li><a href="@/per/servizi-it.html#rete-server-sito">AURA per i servizi IT</a>: i siti esterni da raggiungere (Normattiva, ANAC, ISTAT, ANNCSU, Agenzia delle Entrate, MEF, ReportER…).</li>
+</ul>

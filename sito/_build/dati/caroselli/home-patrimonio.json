@@ -1,0 +1,40 @@
+{
+  "titolo": "Patrimonio",
+  "icona": "location_city",
+  "tipo": "vetrina",
+  "intro": "Sedi, padiglioni, catasto e visure in un solo archivio, sempre allineato con i documenti.",
+  "diapositive": [
+    {
+      "img": "home/patrimonio-sedi.webp",
+      "alt": "Griglia delle sedi con codice, denominazione, comune e superfici",
+      "titolo": "Le sedi in una griglia",
+      "testo": "Immobili, terreni, immobili da reddito e fabbricati dismessi, con filtri per ambito e comune. Si esporta per Excel o LibreOffice e si reimporta con l'anteprima."
+    },
+    {
+      "img": "home/patrimonio-scheda-sede.webp",
+      "alt": "Scheda singola dell'Ospedale Centrale con i comandi Catasto della sede, Padiglioni e Correggi sulla mappa",
+      "titolo": "La scheda della sede",
+      "testo": "Dati, superfici e possesso in una pagina. Da qui si passa al catasto della sede, ai padiglioni o alla correzione sulla mappa."
+    },
+    {
+      "img": "home/patrimonio-identifica.webp",
+      "alt": "Identifica: particelle da aggiungere e da togliere e anteprima della correzione",
+      "titolo": "Identifica le particelle",
+      "testo": "Si scelgono sulla mappa le particelle della sede: verdi da aggiungere, rosse da togliere. AURA mostra l'anteprima prima di cambiare il catasto."
+    },
+    {
+      "img": "home/patrimonio-catasto.webp",
+      "alt": "Catasto della sede: fogli, particelle, subalterni e categorie",
+      "titolo": "Il catasto",
+      "testo": "Foglio, particella, subalterno, categoria e superficie di ogni unità. Nessuna riga si cancella: si chiude, e resta lo storico."
+    },
+    {
+      "img": "home/patrimonio-visure.webp",
+      "alt": "Scarico delle visure in corso con i contatori degli esiti",
+      "titolo": "Visure dal catasto",
+      "testo": "Si entra con il proprio SPID o la CIE e si scaricano visure, planimetrie ed estratti di mappa per molte sedi insieme.",
+      "link": "@/guida/patrimonio.html",
+      "etichetta_link": "Patrimonio nella Guida"
+    }
+  ]
+}

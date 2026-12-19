@@ -1,0 +1,40 @@
+{
+  "titolo": "Mappa",
+  "icona": "map",
+  "tipo": "vetrina",
+  "intro": "Tutte le sedi dell'ente su una mappa, con l'ortofoto, i confini, le particelle e i fabbricati del catasto.",
+  "diapositive": [
+    {
+      "img": "home/mappa-territorio.webp",
+      "alt": "Le sedi dell'ente sull'ortofoto, con il pannello dei livelli a destra",
+      "titolo": "Il territorio dell'ente",
+      "testo": "Ogni segnaposto è una sede: ospedali più grandi, sedi del territorio più piccole, terreni a rombo. Si filtra per ambito e si inquadrano le sedi con un clic."
+    },
+    {
+      "img": "home/mappa-sede.webp",
+      "alt": "Zoom su un ospedale con particelle catastali, contorni degli edifici e scheda sintetica della sede",
+      "titolo": "Una sede da vicino",
+      "testo": "Avvicinandosi compaiono le particelle catastali e i contorni degli edifici. Un clic sulla sede apre la scheda sintetica, con il rimando alla scheda completa."
+    },
+    {
+      "img": "home/mappa-3d.webp",
+      "alt": "Vista 3D con gli edifici estrusi sull'ortofoto",
+      "titolo": "Vista 3D",
+      "testo": "Gli edifici diventano volumi. Con Ctrl e il trascinamento si ruota e si inclina la vista."
+    },
+    {
+      "img": "home/mappa-modello.webp",
+      "alt": "Vista Modello: edifici dell'ospedale con tetti e finestre indicative",
+      "titolo": "Vista Modello",
+      "testo": "Tetti disegnati o stimati e finestre indicative: un colpo d'occhio sull'ospedale, utile in riunione."
+    },
+    {
+      "img": "home/mappa-livelli.webp",
+      "alt": "Pannello dei livelli: sfondo, confini, sedi per tipo, catasto",
+      "titolo": "I livelli",
+      "testo": "Sfondo, confini amministrativi, nomi dei comuni, sedi per tipo e catasto: si accendono e si spengono dal pannello a destra.",
+      "link": "@/guida/patrimonio.html#mappa",
+      "etichetta_link": "Mappa nella Guida"
+    }
+  ]
+}

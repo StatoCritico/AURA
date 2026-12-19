@@ -1,0 +1,391 @@
+{
+ "gruppi": [
+  {
+   "chiave": "riferimento",
+   "titolo": "Guide di riferimento",
+   "descrizione": "Le funzioni di AURA voce per voce, scheda per scheda."
+  },
+  {
+   "chiave": "uso",
+   "titolo": "Guide all'uso",
+   "descrizione": "I percorsi di lavoro: flussi del Manuale, Avvio rapido e ruoli."
+  }
+ ],
+ "deck": [
+  {
+   "nome": "patrimonio",
+   "gruppo": "riferimento",
+   "titolo": "Patrimonio",
+   "descrizione": "Le sedi dell'ente su mappa e in tabella: ambiti, comuni, sedi, padiglioni, unità catastali, visure e correzione delle particelle.",
+   "icona": "location_city",
+   "file": "formazione/riferimento-patrimonio.pdf",
+   "slide": 21,
+   "byte": 2041906,
+   "dimensione": "1,9 MB",
+   "anteprima": "formazione/patrimonio.webp",
+   "pagine": [
+    "guida/patrimonio.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "690769cd893342b2fad8"
+  },
+  {
+   "nome": "contratti",
+   "gruppo": "riferimento",
+   "titolo": "Contratti",
+   "descrizione": "Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service) con ordini di lavoro, ruoli, cronologia e documenti; vocabolari, operatori economici, RUP e assistenti al RUP.",
+   "icona": "handshake",
+   "file": "formazione/riferimento-contratti.pdf",
+   "slide": 15,
+   "byte": 1859503,
+   "dimensione": "1,8 MB",
+   "anteprima": "formazione/contratti.webp",
+   "pagine": [
+    "guida/contratti.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "4ca401a111bed729979c"
+  },
+  {
+   "nome": "atti",
+   "gruppo": "riferimento",
+   "titolo": "Atti e Assistente",
+   "descrizione": "Redazione guidata degli atti dai modelli, fasi dei contratti, libreria normativa, controllo successivo degli atti, modelli e checklist e l'assistente con l'intelligenza artificiale.",
+   "icona": "description",
+   "file": "formazione/riferimento-atti.pdf",
+   "slide": 24,
+   "byte": 2028195,
+   "dimensione": "1,9 MB",
+   "anteprima": "formazione/atti.webp",
+   "pagine": [
+    "guida/atti.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "79d187c090bbeb582f81"
+  },
+  {
+   "nome": "manutenzione-energia",
+   "gruppo": "riferimento",
+   "titolo": "Manutenzione ed energia",
+   "descrizione": "Le voci Manutenzione ed Energia: elenco degli edifici con ricerca e filtro per ambito e, a fianco, la mappa che vola sull'edificio scelto, in 2D, 3D o Modello (tetti e finestre).",
+   "icona": "engineering",
+   "file": "formazione/riferimento-manutenzione-energia.pdf",
+   "slide": 10,
+   "byte": 782262,
+   "dimensione": "764 kB",
+   "anteprima": "formazione/manutenzione-energia.webp",
+   "pagine": [
+    "guida/manutenzione.html",
+    "guida/energia.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "08287320c3e4f1888a1a"
+  },
+  {
+   "nome": "archivi",
+   "gruppo": "riferimento",
+   "titolo": "Archivi",
+   "descrizione": "Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche dati pubbliche, aggiornamenti normativi, monitor delle convenzioni, server MCP, argomenti dell'assistente, ricerca web, webhook e percorsi.",
+   "icona": "folder_copy",
+   "file": "formazione/riferimento-archivi.pdf",
+   "slide": 21,
+   "byte": 2221682,
+   "dimensione": "2,1 MB",
+   "anteprima": "formazione/archivi.webp",
+   "pagine": [
+    "guida/archivi.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "8f2192299b2b4dfae7da"
+  },
+  {
+   "nome": "trasparenza",
+   "gruppo": "riferimento",
+   "titolo": "Trasparenza",
+   "descrizione": "Verifiche ANAC di Amministrazione trasparente, anticorruzione (mappatura dei processi, rischi e misure) e performance (obiettivi del PIAO).",
+   "icona": "visibility",
+   "file": "formazione/riferimento-trasparenza.pdf",
+   "slide": 15,
+   "byte": 804544,
+   "dimensione": "786 kB",
+   "anteprima": "formazione/trasparenza.webp",
+   "pagine": [
+    "guida/trasparenza.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "518f8f66b16857137522"
+  },
+  {
+   "nome": "strumenti",
+   "gruppo": "riferimento",
+   "titolo": "Strumenti",
+   "descrizione": "Strumenti di uso quotidiano per tutti: da PDF a documento modificabile; ricerche senza risposta e feedback.",
+   "icona": "build",
+   "file": "formazione/riferimento-strumenti.pdf",
+   "slide": 8,
+   "byte": 292278,
+   "dimensione": "285 kB",
+   "anteprima": "formazione/strumenti.webp",
+   "pagine": [
+    "guida/strumenti.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "bc81da025900c8d2d936"
+  },
+  {
+   "nome": "amministrazione",
+   "gruppo": "riferimento",
+   "titolo": "Amministrazione",
+   "descrizione": "Configurazione dell'ente: profilo, accesso, strutture, gruppi e utenti, percorsi, collegamento al RAG, posta, stato dei servizi, riservatezza, registro IA, dati per gli atti e pacchetti.",
+   "icona": "admin_panel_settings",
+   "file": "formazione/riferimento-amministrazione.pdf",
+   "slide": 23,
+   "byte": 2605891,
+   "dimensione": "2,5 MB",
+   "anteprima": "formazione/amministrazione.webp",
+   "pagine": [
+    "guida/amministrazione.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "1fa550a0c39f69bdd961"
+  },
+  {
+   "nome": "home",
+   "gruppo": "riferimento",
+   "titolo": "AURA-Home",
+   "descrizione": "Pagina iniziale dopo l'accesso: saluto, messaggio dell'amministratore, le cose da fare (atti, proposte, avvisi normativi) con la voce del menu dove si fanno e i moduli a cui hai accesso.",
+   "icona": "home",
+   "file": "formazione/riferimento-home.pdf",
+   "slide": 18,
+   "byte": 1080590,
+   "dimensione": "1,0 MB",
+   "anteprima": "formazione/home.webp",
+   "pagine": [
+    "guida/home.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "b5baa5d8128551be87b9"
+  },
+  {
+   "nome": "contratto",
+   "gruppo": "uso",
+   "titolo": "Creare e gestire un contratto",
+   "descrizione": "Codice, dati, RUP e assistente al RUP, ruoli, ordini di lavoro, fasi e cartelle, atti e storico.",
+   "icona": "handshake",
+   "file": "formazione/uso-contratto.pdf",
+   "slide": 23,
+   "byte": 1629540,
+   "dimensione": "1,6 MB",
+   "anteprima": "formazione/contratto.webp",
+   "pagine": [
+    "manuale/contratto.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "48d9ada4ad132a35932b"
+  },
+  {
+   "nome": "ricerca-assistente",
+   "gruppo": "uso",
+   "titolo": "Fare una ricerca con l'assistente",
+   "descrizione": "Argomenti e assistente specialistico, fonti vigenti, RAG e internet, citazioni verificate, documenti caricati, riservatezza.",
+   "icona": "chat",
+   "file": "formazione/uso-ricerca-assistente.pdf",
+   "slide": 23,
+   "byte": 1702007,
+   "dimensione": "1,6 MB",
+   "anteprima": "formazione/ricerca-assistente.webp",
+   "pagine": [
+    "manuale/ricerca-assistente.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "cc030dd653582606e887"
+  },
+  {
+   "nome": "patrimonio-sedi",
+   "gruppo": "uso",
+   "titolo": "Gestire il patrimonio di sedi",
+   "descrizione": "Mappa, sedi, scheda della sede, superfici, padiglioni, particelle con Identifica e catasto.",
+   "icona": "location_city",
+   "file": "formazione/uso-patrimonio-sedi.pdf",
+   "slide": 23,
+   "byte": 1932765,
+   "dimensione": "1,8 MB",
+   "anteprima": "formazione/patrimonio-sedi.webp",
+   "pagine": [
+    "manuale/patrimonio-sedi.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "6ff24c759f7e9bdc0e46"
+  },
+  {
+   "nome": "atto-da-modello",
+   "gruppo": "uso",
+   "titolo": "Redigere un atto da modello",
+   "descrizione": "Dal contratto a Crea atto: modello, segnaposto, checklist, versioni e controllo.",
+   "icona": "description",
+   "file": "formazione/uso-atto-da-modello.pdf",
+   "slide": 23,
+   "byte": 1707313,
+   "dimensione": "1,6 MB",
+   "anteprima": "formazione/atto-da-modello.webp",
+   "pagine": [
+    "manuale/atto-da-modello.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "8faa483cd333f6d1ed04"
+  },
+  {
+   "nome": "visure-catasto",
+   "gruppo": "uso",
+   "titolo": "Visure e catasto",
+   "descrizione": "Accesso a SISTER con SPID o CIE, visure aggiornate e storiche, archivio e allineamento dei dati.",
+   "icona": "map",
+   "file": "formazione/uso-visure-catasto.pdf",
+   "slide": 20,
+   "byte": 1281842,
+   "dimensione": "1,2 MB",
+   "anteprima": "formazione/visure-catasto.webp",
+   "pagine": [
+    "manuale/visure-catasto.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "390992022b04eb0e25cb"
+  },
+  {
+   "nome": "avvio-rapido",
+   "gruppo": "uso",
+   "titolo": "Avvio rapido",
+   "descrizione": "AURA in sette tappe: prerequisiti, installazione, configurazione, Assistente, Mappa, primo atto e cosa fare dopo.",
+   "icona": "rocket_launch",
+   "file": "formazione/uso-avvio-rapido.pdf",
+   "slide": 52,
+   "byte": 5553052,
+   "dimensione": "5,3 MB",
+   "anteprima": "formazione/avvio-rapido.webp",
+   "pagine": [
+    "avvio-rapido.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "0b44aa4e073f64dfe6a4"
+  },
+  {
+   "nome": "per-rup",
+   "gruppo": "uso",
+   "titolo": "AURA per il RUP",
+   "descrizione": "Contratti, ordini di lavoro, assistente al RUP, atti dai modelli, norme con le fonti.",
+   "icona": "person",
+   "file": "formazione/uso-per-rup.pdf",
+   "slide": 29,
+   "byte": 3078680,
+   "dimensione": "2,9 MB",
+   "anteprima": "formazione/per-rup.webp",
+   "pagine": [
+    "per/rup.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "3b510626c2ed40dff418"
+  },
+  {
+   "nome": "per-patrimonio",
+   "gruppo": "uso",
+   "titolo": "AURA per il patrimonio",
+   "descrizione": "Mappa, sedi e padiglioni, particelle e catasto, visure con SPID o CIE, banche dati pubbliche.",
+   "icona": "location_city",
+   "file": "formazione/uso-per-patrimonio.pdf",
+   "slide": 25,
+   "byte": 2457689,
+   "dimensione": "2,3 MB",
+   "anteprima": "formazione/per-patrimonio.webp",
+   "pagine": [
+    "per/patrimonio.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "1b3e8693a40f4ec298e7"
+  },
+  {
+   "nome": "per-amministrativi",
+   "gruppo": "uso",
+   "titolo": "AURA per il personale amministrativo",
+   "descrizione": "Anagrafiche, fasi 00-29, 44 Ordini e 45 Fatture, atti dai modelli, norme, trasparenza.",
+   "icona": "receipt_long",
+   "file": "formazione/uso-per-amministrativi.pdf",
+   "slide": 21,
+   "byte": 2039064,
+   "dimensione": "1,9 MB",
+   "anteprima": "formazione/per-amministrativi.webp",
+   "pagine": [
+    "per/amministrativi.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "465f5d97ec62431df2ac"
+  },
+  {
+   "nome": "per-manutenzione-energia",
+   "gruppo": "uso",
+   "titolo": "AURA per la manutenzione e l'energia",
+   "descrizione": "Edifici in 3D, padiglioni e superfici, global service e ordini di lavoro, norme tecniche.",
+   "icona": "engineering",
+   "file": "formazione/uso-per-manutenzione-energia.pdf",
+   "slide": 20,
+   "byte": 1842284,
+   "dimensione": "1,8 MB",
+   "anteprima": "formazione/per-manutenzione-energia.webp",
+   "pagine": [
+    "per/manutenzione-energia.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "d88b162383426539aaae"
+  },
+  {
+   "nome": "per-direzione",
+   "gruppo": "uso",
+   "titolo": "AURA per la direzione",
+   "descrizione": "Il quadro di contratti e patrimonio, obiettivi, rischi e controllo sull'uso dell'IA.",
+   "icona": "account_balance",
+   "file": "formazione/uso-per-direzione.pdf",
+   "slide": 17,
+   "byte": 1663483,
+   "dimensione": "1,6 MB",
+   "anteprima": "formazione/per-direzione.webp",
+   "pagine": [
+    "per/direzione.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "97c1c20fe261b087adac"
+  },
+  {
+   "nome": "per-ente-trasparenza",
+   "gruppo": "uso",
+   "titolo": "AURA per la trasparenza e l'anticorruzione",
+   "descrizione": "Verifiche ANAC, procedimenti (art. 35), anticorruzione, pagine pubbliche, performance.",
+   "icona": "visibility",
+   "file": "formazione/uso-per-ente-trasparenza.pdf",
+   "slide": 18,
+   "byte": 864662,
+   "dimensione": "844 kB",
+   "anteprima": "formazione/per-ente-trasparenza.webp",
+   "pagine": [
+    "per/ente-trasparenza.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "e708608a62829aca17be"
+  },
+  {
+   "nome": "per-servizi-it",
+   "gruppo": "uso",
+   "titolo": "AURA per i servizi IT",
+   "descrizione": "Sicurezza, Keycloak e Active Directory, rete locale, server e sito dell'ente.",
+   "icona": "dns",
+   "file": "formazione/uso-per-servizi-it.pdf",
+   "slide": 30,
+   "byte": 2348897,
+   "dimensione": "2,2 MB",
+   "anteprima": "formazione/per-servizi-it.webp",
+   "pagine": [
+    "per/servizi-it.html"
+   ],
+   "data": "2026-12-19",
+   "impronta": "132bc008f61246d0d04e"
+  }
+ ]
+}

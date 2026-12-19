@@ -1,0 +1,18 @@
+# AURA – Azienda USL Risorse e Automazione
+
+> Applicazione web libera e open source (GNU AGPL v3 o successiva) per l'ufficio tecnico delle aziende
+> sanitarie e degli enti pubblici: patrimonio di sedi con mappa, catasto e visure (SPID/CIE), contratti
+> pubblici con ordini di lavoro, RUP e assistenti al RUP, redazione e controllo degli atti da modelli,
+> assistente AI sulle norme vigenti con citazioni verificate, trasparenza e anticorruzione, server e client
+> MCP. Documentazione in italiano della versione generale; codice: {{REPO}}
+
+Questo indice segue il formato llms.txt. Per tutto il contesto in un solo file (menu completo con le ancore,
+regole di dominio, assistente e strumenti MCP, installazione, glossario, come rispondere agli utenti) leggi
+{{BASE_URL}}AURA_PER_AGENTI.md (generato il {{DATA}}).
+
+## File per gli agenti
+
+- [AURA_PER_AGENTI.md]({{BASE_URL}}AURA_PER_AGENTI.md): il file completo per assistenti e agenti AI
+- [Per gli LLM]({{BASE_URL}}per-gli-llm.html): a cosa servono questi file e come usarli
+
+{{PAGINE}}

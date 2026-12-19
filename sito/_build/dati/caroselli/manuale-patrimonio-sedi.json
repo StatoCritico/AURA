@@ -1,0 +1,112 @@
+{
+ "titolo": "Gestire il patrimonio di sedi: i passi",
+ "icona": "location_city",
+ "intro": "Dalla mappa alla scheda della sede, fino a padiglioni, particelle catastali e superfici.",
+ "tipo": "passi",
+ "diapositive": [
+  {
+   "img": "manuale/patrimonio-mappa.webp",
+   "alt": "Mappa del territorio con le sedi e il pannello Livelli evidenziato",
+   "titolo": "Guarda le sedi sulla mappa",
+   "testo": "In <span class=\"percorso\">Patrimonio → Mappa</span> le sedi sono sull'ortofoto; nel pannello Livelli accendi confini, contorni, particelle.",
+   "link": "@/guida/patrimonio.html#mappa",
+   "etichetta_link": "Mappa nella Guida"
+  },
+  {
+   "img": "manuale/patrimonio-ambito.webp",
+   "alt": "Menu Ambito aperto sopra la mappa con l'elenco degli ambiti",
+   "titolo": "Filtra per ambito",
+   "testo": "Scegli un ambito per vedere solo le sue sedi; <span class=\"tasto\">Territorio</span> e <span class=\"tasto\">Inquadra le sedi</span> riposizionano la mappa.",
+   "link": "@/guida/patrimonio.html#mappa-livelli",
+   "etichetta_link": "Livelli e comandi"
+  },
+  {
+   "img": "manuale/patrimonio-sede-mappa.webp",
+   "alt": "Riquadro della sede Ospedale Centrale sulla mappa con i collegamenti alla scheda, al catasto e ai padiglioni",
+   "titolo": "Apri una sede dalla mappa",
+   "testo": "Clic su una sede: il riquadro porta alla scheda della sede, al catasto e ai padiglioni.",
+   "link": "@/guida/patrimonio.html#mappa-scheda-sintetica",
+   "etichetta_link": "Scheda sintetica"
+  },
+  {
+   "img": "manuale/patrimonio-viste.webp",
+   "alt": "Vista Modello della mappa con gli edifici in 3D e il selettore 2D, 3D, Modello evidenziato",
+   "titolo": "Passa al 3D",
+   "testo": "<span class=\"tasto\">3D</span> alza gli edifici; <span class=\"tasto\">Modello</span> mostra tetti e finestre indicative. Ctrl + trascinamento ruota e inclina.",
+   "link": "@/guida/patrimonio.html#mappa-viste",
+   "etichetta_link": "2D, 3D e Modello"
+  },
+  {
+   "img": "manuale/patrimonio-sedi.webp",
+   "alt": "Scheda Sedi con la griglia degli immobili e il pulsante Scheda singola evidenziato",
+   "titolo": "Apri l'elenco delle sedi",
+   "testo": "In <span class=\"percorso\">Patrimonio → Sedi</span> scegli Immobili, Terreni, Immobili da reddito o Fabbricati dismessi; filtra per Ambito e Comune.",
+   "link": "@/guida/patrimonio.html#sedi",
+   "etichetta_link": "Sedi nella Guida"
+  },
+  {
+   "img": "manuale/patrimonio-scheda-sede.webp",
+   "alt": "Scheda singola della sede 2OSP con i pulsanti Catasto della sede, Padiglioni e Correggi sulla mappa",
+   "titolo": "Lavora sulla scheda della sede",
+   "testo": "Dalla scheda passi a <span class=\"tasto\">Catasto della sede</span>, <span class=\"tasto\">Padiglioni</span> e <span class=\"tasto\">Correggi sulla mappa</span>.",
+   "link": "@/guida/patrimonio.html#sedi",
+   "etichetta_link": "Sedi nella Guida"
+  },
+  {
+   "img": "manuale/patrimonio-superfici.webp",
+   "alt": "Campi delle superfici della sede: interna, pavimentata, verde e scoperta",
+   "titolo": "Aggiorna le superfici",
+   "testo": "Superficie interna, pavimentata, verde e scoperta si scrivono nella scheda della sede; la superficie catastale viene dal catasto.",
+   "link": "@/guida/patrimonio.html#sedi",
+   "etichetta_link": "Sedi nella Guida"
+  },
+  {
+   "img": "manuale/patrimonio-salva.webp",
+   "alt": "Barra della griglia con il pulsante Salva (2) evidenziato e Annulla modifiche",
+   "titolo": "Salva le modifiche della griglia",
+   "testo": "Nella griglia le modifiche restano in sospeso: <span class=\"tasto\">Salva (2)</span> le scrive, <span class=\"tasto\">Annulla modifiche</span> le scarta. Le righe non si cancellano: si chiudono.",
+   "link": "@/guida/patrimonio.html#sedi",
+   "etichetta_link": "Griglia nella Guida"
+  },
+  {
+   "img": "manuale/patrimonio-padiglioni.webp",
+   "alt": "Scheda Padiglioni con il filtro della sede e l'elenco dei padiglioni dell'ospedale",
+   "titolo": "Gestisci i padiglioni",
+   "testo": "In <span class=\"percorso\">Patrimonio → Padiglioni</span> scegli la sede (solo quelle divise in padiglioni) e aggiungi con <span class=\"tasto\">Riga</span>.",
+   "link": "@/guida/patrimonio.html#padiglioni",
+   "etichetta_link": "Padiglioni nella Guida"
+  },
+  {
+   "img": "manuale/patrimonio-identifica.webp",
+   "alt": "Identifica: campo della sede da correggere e pulsante Carica le particelle qui, con la mappa delle particelle",
+   "titolo": "Identifica le particelle",
+   "testo": "In <span class=\"percorso\">Patrimonio → Identifica</span> scrivi la sede e carica le particelle attorno. Azzurro della sede, verde da aggiungere, rosso da togliere.",
+   "link": "@/guida/patrimonio.html#identifica",
+   "etichetta_link": "Identifica nella Guida"
+  },
+  {
+   "img": "manuale/patrimonio-identifica-pannello.webp",
+   "alt": "Pannello di Identifica con particelle della sede, da aggiungere con i subalterni e il pulsante Anteprima e conferma",
+   "titolo": "Scegli particelle e subalterni",
+   "testo": "Clic sulla mappa per aggiungere o togliere; per le aggiunte scrivi i subalterni (es. 1-5, 8). Poi <span class=\"tasto\">Anteprima e conferma…</span>.",
+   "link": "@/guida/patrimonio.html#identifica",
+   "etichetta_link": "Identifica nella Guida"
+  },
+  {
+   "img": "manuale/patrimonio-identifica-conferma.webp",
+   "alt": "Finestra di correzione della sede con le operazioni spuntate e il pulsante Conferma",
+   "titolo": "Conferma la correzione",
+   "testo": "Controlla le operazioni (righe del catasto, contorno), lascia spuntate quelle giuste e premi <span class=\"tasto\">Conferma</span>.",
+   "link": "@/guida/patrimonio.html#identifica",
+   "etichetta_link": "Identifica nella Guida"
+  },
+  {
+   "img": "manuale/patrimonio-catasto.webp",
+   "alt": "Scheda Catasto filtrata sulla sede 2OSP con fogli, particelle, subalterni e rendite",
+   "titolo": "Controlla il catasto della sede",
+   "testo": "In <span class=\"percorso\">Patrimonio → Catasto</span> trovi le unità catastali della sede: foglio, particella, subalterno, categoria, superficie, rendita.",
+   "link": "@/guida/patrimonio.html#catasto",
+   "etichetta_link": "Catasto nella Guida"
+  }
+ ]
+}

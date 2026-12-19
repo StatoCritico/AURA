@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="it" data-radice="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contratti – AURA</title>
+<meta name="description" content="Guida di Contratti: codici dei contratti, famiglie, scheda del contratto, ordini di lavoro (OdL), ruoli, cronologia, operatori, RUP e assistenti al RUP.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#35618E">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://aura.statocritico.it/guida/contratti.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/Roboto-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../assets/style.css?v=20261219">
+<script src="../assets/avvio.js?v=20261219"></script>
+<script src="../assets/main.js?v=20261219" defer></script>
+</head>
+<body class="interna sez-guida">
+<a class="salta" href="#contenuto">Vai al contenuto principale</a>
+<header class="barra-alta">
+<div class="barra-alta-riga">
+<button type="button" class="btn-icona apri-cassetto" id="apri-cassetto" aria-controls="cassetto" aria-expanded="false" aria-label="Apri il menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+<a class="marchio" href="../index.html"><svg class="marchio-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#fff"/><path fill="#1F4E79" d="M10.2 4.5h3.6l5.4 15h-3.3l-1.1-3.3H9.2l-1.1 3.3H4.8zm-.1 9h3.8L12 7.8z"/></svg><span class="marchio-testi"><span class="marchio-nome">AURA</span><span class="marchio-esteso">Azienda USL Risorse e Automazione</span></span></a>
+<nav class="nav-alto" aria-label="Sezioni del sito"><ul>
+<li><a href="../index.html"><span>Presentazione</span></a></li>
+<li><a href="../avvio-rapido.html"><span>Avvio rapido</span></a></li>
+<li><a href="../manuale/index.html"><span>Manuale</span></a></li>
+<li><a href="../per/index.html"><span>AURA per…</span></a></li>
+<li><a href="../guida/index.html" aria-current="true"><span>Guida</span></a></li>
+<li><a href="../assistente-ai.html"><span>Assistente AI</span></a></li>
+<li><a href="../formazione.html"><span>Formazione</span></a></li>
+<li><a href="../per-gli-llm.html"><span>Per gli LLM</span></a></li>
+<li><a href="../installazione.html"><span>Installazione</span></a></li>
+<li><a href="../link.html"><span>Link</span></a></li>
+<li><a href="../contatti.html"><span>Contatti</span></a></li>
+</ul></nav>
+<button type="button" class="btn-icona apri-cerca" id="apri-cerca" aria-controls="dlg-cerca" aria-label="Cerca nel sito"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></button>
+</div>
+</header>
+<div class="disp con-albero">
+<nav class="albero" aria-label="Menu della Guida">
+<p class="albero-titolo">Menu della Guida</p>
+<div class="albero-strumenti"><button type="button" class="btn-testo" data-albero="apri">Espandi tutto</button><button type="button" class="btn-testo" data-albero="chiudi">Comprimi tutto</button></div>
+<ul class="albero-lista" id="albero">
+<li class="albero-radice"><a href="../guida/index.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg><span>Menu completo</span></a></li>
+<li><a class="albero-foglia" href="../guida/home.html"><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 5.69 5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg></span><span>AURA-Home</span></a></li>
+<li><details><summary><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 11V5l-3-3-3 3v2H3v14h18V11h-6zm-8 8H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm6 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm6 12h-2v-2h2v2zm0-4h-2v-2h2v2z"/></svg></span><span>Patrimonio</span></summary><ul><li><a href="../guida/patrimonio.html">Panoramica di Patrimonio</a></li><li><a href="../guida/patrimonio.html#mappa">Mappa</a><ul><li><a href="../guida/patrimonio.html#mappa-livelli">Livelli</a></li><li><a href="../guida/patrimonio.html#mappa-viste">2D, 3D e Modello</a></li><li><a href="../guida/patrimonio.html#mappa-scheda-sintetica">Scheda sintetica della sede</a></li></ul></li><li><a href="../guida/patrimonio.html#identifica">Identifica</a></li><li><a href="../guida/patrimonio.html#ambiti">Ambiti</a></li><li><a href="../guida/patrimonio.html#comuni">Comuni</a></li><li><a href="../guida/patrimonio.html#sedi">Sedi</a><ul><li><a href="../guida/patrimonio.html#sedi-immobili">Immobili</a></li><li><a href="../guida/patrimonio.html#sedi-terreni">Terreni</a></li><li><a href="../guida/patrimonio.html#sedi-reddito">Immobili da reddito</a></li><li><a href="../guida/patrimonio.html#sedi-dismessi">Fabbricati dismessi</a></li></ul></li><li><a href="../guida/patrimonio.html#padiglioni">Padiglioni</a></li><li><a href="../guida/patrimonio.html#catasto">Catasto</a></li><li><a href="../guida/patrimonio.html#visure">Visure</a><ul><li><a href="../guida/patrimonio.html#visure-accedi">Accedi</a></li><li><a href="../guida/patrimonio.html#visure-scarica">Scarica</a></li><li><a href="../guida/patrimonio.html#visure-archivio">Archivio</a></li><li><a href="../guida/patrimonio.html#visure-allinea">Allinea dati</a></li></ul></li><li><a href="../guida/patrimonio.html#rendicontazioni">Rendicontazioni</a></li></ul></details></li>
+<li><details open><summary><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.22 19.85c-.18.18-.5.21-.71 0a.504.504 0 0 1 0-.71l3.39-3.39-1.41-1.41-3.39 3.39c-.19.2-.51.19-.71 0a.504.504 0 0 1 0-.71l3.39-3.39-1.41-1.41-3.39 3.39c-.18.18-.5.21-.71 0a.513.513 0 0 1 0-.71l3.39-3.39-1.42-1.41-3.39 3.39c-.18.18-.5.21-.71 0a.513.513 0 0 1 0-.71L9.52 8.4l1.87 1.86c.95.95 2.59.94 3.54 0 .98-.98.98-2.56 0-3.54l-1.86-1.86.28-.28c.78-.78 2.05-.78 2.83 0l4.24 4.24c.78.78.78 2.05 0 2.83l-8.2 8.2zm9.61-6.78a4.008 4.008 0 0 0 0-5.66l-4.24-4.24a4.008 4.008 0 0 0-5.66 0l-.28.28-.28-.28a4.008 4.008 0 0 0-5.66 0L2.17 6.71a3.992 3.992 0 0 0-.4 5.19l1.45-1.45a2 2 0 0 1 .37-2.33l3.54-3.54c.78-.78 2.05-.78 2.83 0l3.56 3.56c.18.18.21.5 0 .71-.21.21-.53.18-.71 0L9.52 5.57l-5.8 5.79c-.98.97-.98 2.56 0 3.54.39.39.89.63 1.42.7a2.458 2.458 0 0 0 2.12 2.12 2.458 2.458 0 0 0 2.12 2.12c.07.54.31 1.03.7 1.42.47.47 1.1.73 1.77.73.67 0 1.3-.26 1.77-.73l8.21-8.19z"/></svg></span><span>Contratti</span></summary><ul><li><a href="../guida/contratti.html" aria-current="page">Panoramica di Contratti</a></li><li><a href="../guida/contratti.html#tipi">Tipi di contratto</a></li><li><a href="../guida/contratti.html#codici">Codici</a></li><li><a href="../guida/contratti.html#tipi-ruolo">Tipi di ruolo</a></li><li><a href="../guida/contratti.html#classificazioni">Classificazioni</a></li><li><a href="../guida/contratti.html#categorie">Categorie</a></li><li><a href="../guida/contratti.html#contratti">Contratti</a><ul><li><a href="../guida/contratti.html#contratti-diretti">Diretti</a></li><li><a href="../guida/contratti.html#contratti-accordi-quadro">Accordi quadro</a></li><li><a href="../guida/contratti.html#contratti-applicativi">Contratti applicativi</a></li><li><a href="../guida/contratti.html#contratti-gare">Gare</a></li><li><a href="../guida/contratti.html#contratti-global">Global</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto">Scheda del contratto</a><ul><li><a href="../guida/contratti.html#contratti-scheda-contratto-dati">Dati</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto-ordini-lavoro">Ordini di lavoro</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto-applicativi">Contratti applicativi</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto-ruoli">Ruoli</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto-ruoli-coperti">Ruoli coperti</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto-cronologia">Cronologia</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto-documenti">Documenti</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto-storico">Storico</a></li></ul></li></ul></li><li><a href="../guida/contratti.html#operatori">Operatori</a></li><li><a href="../guida/contratti.html#rup">RUP</a></li><li><a href="../guida/contratti.html#assistenti">Assistenti</a></li></ul></details></li>
+<li><details><summary><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 16h8v2H8zm0-4h8v2H8zm6-10H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg></span><span>Atti</span></summary><ul><li><a href="../guida/atti.html">Panoramica di Atti</a></li><li><a href="../guida/atti.html#miei-atti">I miei atti</a><ul><li><a href="../guida/atti.html#miei-atti-nuovo-atto">Nuovo atto</a></li><li><a href="../guida/atti.html#miei-atti-editor">Redazione dell&#x27;atto</a></li><li><a href="../guida/atti.html#miei-atti-versioni">Versioni</a></li></ul></li><li><a href="../guida/atti.html#fasi">Fasi</a><ul><li><a href="../guida/atti.html#fasi-affidamento">Affidamento (00-29)</a></li><li><a href="../guida/atti.html#fasi-progettazione">Progettazione (30-39)</a></li><li><a href="../guida/atti.html#fasi-esecuzione">Esecuzione (40-60)</a></li><li><a href="../guida/atti.html#fasi-chiusura">Chiusura (91-98)</a></li><li><a href="../guida/atti.html#fasi-archivio">Archivio (99)</a></li></ul></li><li><a href="../guida/atti.html#libreria">Libreria normativa</a><ul><li><a href="../guida/atti.html#libreria-riferimenti">Riferimenti</a></li><li><a href="../guida/atti.html#libreria-normattiva">Norme (Normattiva)</a></li><li><a href="../guida/atti.html#libreria-regolamenti">Regolamenti e altre norme</a></li><li><a href="../guida/atti.html#libreria-consulta-articolo">Consulta articolo</a></li></ul></li><li><a href="../guida/atti.html#controllo">Controllo atti</a></li><li><a href="../guida/atti.html#modelli">Modelli e checklist</a><ul><li><a href="../guida/atti.html#modelli-editor-modello">Editor del modello</a></li><li><a href="../guida/atti.html#modelli-editor-checklist">Editor della checklist</a></li><li><a href="../guida/atti.html#modelli-proposte">Proposte dei redattori</a></li></ul></li><li><a href="../guida/atti.html#assistente">Assistente</a><ul><li><a href="../guida/atti.html#assistente-argomenti">Argomenti e fonti</a></li><li><a href="../guida/atti.html#assistente-documenti">Documenti caricati</a></li><li><a href="../guida/atti.html#assistente-cerca-anche-in">Cerca anche in</a></li><li><a href="../guida/atti.html#assistente-citazioni">Citazioni verificate</a></li><li><a href="../guida/atti.html#assistente-azioni">Riassumi, Confronta, Estrai</a></li></ul></li></ul></details></li>
+<li><a class="albero-foglia" href="../guida/manutenzione.html"><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 15c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4zm-6 4c.22-.72 3.31-2 6-2 2.7 0 5.8 1.29 6 2H3zM4.74 9H5c0 2.21 1.79 4 4 4s4-1.79 4-4h.26c.27 0 .49-.22.49-.49v-.02a.49.49 0 0 0-.49-.49H13c0-1.48-.81-2.75-2-3.45v.95c0 .28-.22.5-.5.5s-.5-.22-.5-.5V4.14C9.68 4.06 9.35 4 9 4s-.68.06-1 .14V5.5c0 .28-.22.5-.5.5S7 5.78 7 5.5v-.95C5.81 5.25 5 6.52 5 8h-.26a.49.49 0 0 0-.49.49v.03c0 .26.22.48.49.48zM11 9c0 1.1-.9 2-2 2s-2-.9-2-2h4zm10.98-2.77.93-.83-.75-1.3-1.19.39c-.14-.11-.3-.2-.47-.27L20.25 3h-1.5l-.25 1.22c-.17.07-.33.16-.48.27l-1.18-.39-.75 1.3.93.83c-.02.17-.02.35 0 .52l-.93.85.75 1.3 1.2-.38c.13.1.28.18.43.25l.28 1.23h1.5l.27-1.22c.16-.07.3-.15.44-.25l1.19.38.75-1.3-.93-.85c.03-.19.02-.36.01-.53zM19.5 7.75a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm-.1 3.04-.85.28c-.1-.08-.21-.14-.33-.19l-.18-.88h-1.07l-.18.87c-.12.05-.24.12-.34.19l-.84-.28-.54.93.66.59c-.01.13-.01.25 0 .37l-.66.61.54.93.86-.27c.1.07.2.13.31.18l.18.88h1.07l.19-.87c.11-.05.22-.11.32-.18l.85.27.54-.93-.66-.61c.01-.13.01-.25 0-.37l.66-.59-.53-.93zm-1.9 2.6c-.49 0-.89-.4-.89-.89s.4-.89.89-.89.89.4.89.89-.4.89-.89.89z"/></svg></span><span>Manutenzione</span></a></li>
+<li><a class="albero-foglia" href="../guida/energia.html"><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13.01 3h1l-1 7h3.51c.4 0 .62.19.4.66C12.97 17.55 11 21 11 21z"/></svg></span><span>Energia</span></a></li>
+<li><details><summary><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19h17v2H3c-1.1 0-2-.9-2-2V6h2v13zM23 6v9c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2l.01-11c0-1.1.89-2 1.99-2h5l2 2h7c1.1 0 2 .9 2 2zM7 15h14V6h-7.83l-2-2H7v11z"/></svg></span><span>Archivi</span></summary><ul><li><a href="../guida/archivi.html">Panoramica di Archivi</a></li><li><a href="../guida/archivi.html#pacchetti">Pacchetti</a></li><li><a href="../guida/archivi.html#censimento-mef">Censimento MEF</a></li><li><a href="../guida/archivi.html#popola">Popola da banche dati</a><ul><li><a href="../guida/archivi.html#popola-comuni">Comuni</a></li><li><a href="../guida/archivi.html#popola-sedi">Sedi</a></li><li><a href="../guida/archivi.html#popola-posizioni">Posizioni (ANNCSU)</a></li><li><a href="../guida/archivi.html#popola-catasto">Catasto</a></li><li><a href="../guida/archivi.html#popola-contratti">Contratti</a></li><li><a href="../guida/archivi.html#popola-operatori">Operatori</a></li></ul></li><li><a href="../guida/archivi.html#aggiornamenti">Aggiornamenti</a><ul><li><a href="../guida/archivi.html#aggiornamenti-fonti">Fonti</a></li><li><a href="../guida/archivi.html#aggiornamenti-temi">Temi sorvegliati</a></li><li><a href="../guida/archivi.html#aggiornamenti-avvisi">I miei avvisi normativi</a></li></ul></li><li><a href="../guida/archivi.html#monitor-convenzioni">Monitor convenzioni</a></li><li><a href="../guida/archivi.html#server-mcp">Server MCP</a><ul><li><a href="../guida/archivi.html#server-mcp-normattiva">Normattiva (normattiva-mcp)</a></li><li><a href="../guida/archivi.html#server-mcp-zornade">Dati catastali e territoriali (Zornade)</a></li><li><a href="../guida/archivi.html#server-mcp-anac">Contratti pubblici (ANAC)</a></li><li><a href="../guida/archivi.html#server-mcp-aura">AURA (questo server)</a></li><li><a href="../guida/archivi.html#server-mcp-specialistica">Assistente specialistico</a></li><li><a href="../guida/archivi.html#server-mcp-siseps">Posti letto e degenze (SISEPS)</a></li><li><a href="../guida/archivi.html#server-mcp-strumenti">Strumenti</a></li></ul></li><li><a href="../guida/archivi.html#argomenti">Argomenti</a><ul><li><a href="../guida/archivi.html#argomenti-fonti">Fonti per argomento</a></li><li><a href="../guida/archivi.html#argomenti-aggiornamento">Aggiornamento e distribuzione</a></li></ul></li><li><a href="../guida/archivi.html#ricerca-web">Ricerca web</a></li><li><a href="../guida/archivi.html#webhook">Webhook</a></li><li><a href="../guida/archivi.html#percorsi">Percorsi</a></li></ul></details></li>
+<li><details><summary><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6a9.77 9.77 0 0 1 8.82 5.5C19.17 14.87 15.79 17 12 17s-7.17-2.13-8.82-5.5A9.77 9.77 0 0 1 12 6m0-2C7 4 2.73 7.11 1 11.5 2.73 15.89 7 19 12 19s9.27-3.11 11-7.5C21.27 7.11 17 4 12 4zm0 5a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5m0-2c-2.48 0-4.5 2.02-4.5 4.5S9.52 16 12 16s4.5-2.02 4.5-4.5S14.48 7 12 7z"/></svg></span><span>Trasparenza</span></summary><ul><li><a href="../guida/trasparenza.html">Panoramica di Trasparenza</a></li><li><a href="../guida/trasparenza.html#verifiche-anac">Verifiche ANAC</a><ul><li><a href="../guida/trasparenza.html#verifiche-anac-analisi">Analisi</a></li><li><a href="../guida/trasparenza.html#verifiche-anac-schede">Schede</a></li><li><a href="../guida/trasparenza.html#verifiche-anac-risultati">Risultati</a></li><li><a href="../guida/trasparenza.html#verifiche-anac-analisi-avviate">Analisi avviate</a></li><li><a href="../guida/trasparenza.html#verifiche-anac-procedimenti">Procedimenti</a></li></ul></li><li><a href="../guida/trasparenza.html#anticorruzione">Anticorruzione</a><ul><li><a href="../guida/trasparenza.html#anticorruzione-mappatura">Mappatura</a></li><li><a href="../guida/trasparenza.html#anticorruzione-elenco">Elenco</a></li><li><a href="../guida/trasparenza.html#anticorruzione-catalogo">Catalogo</a></li><li><a href="../guida/trasparenza.html#anticorruzione-proposte">Proposte</a></li><li><a href="../guida/trasparenza.html#anticorruzione-monitoraggio">Monitoraggio</a></li><li><a href="../guida/trasparenza.html#anticorruzione-riepilogo">Riepilogo</a></li><li><a href="../guida/trasparenza.html#anticorruzione-relazioni">Relazioni</a></li></ul></li><li><a href="../guida/trasparenza.html#performance">Performance</a><ul><li><a href="../guida/trasparenza.html#performance-obiettivi">Obiettivi</a></li><li><a href="../guida/trasparenza.html#performance-proposte">Proposte</a></li><li><a href="../guida/trasparenza.html#performance-riepilogo">Riepilogo</a></li><li><a href="../guida/trasparenza.html#performance-radici">Radici</a></li><li><a href="../guida/trasparenza.html#performance-piao">PIAO</a></li><li><a href="../guida/trasparenza.html#performance-relazione">Relazione</a></li></ul></li></ul></details></li>
+<li><details><summary><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m22.61 18.99-9.08-9.08c.93-2.34.45-5.1-1.44-7C9.79.61 6.21.4 3.66 2.26L7.5 6.11 6.08 7.52 2.25 3.69C.39 6.23.6 9.82 2.9 12.11c1.86 1.86 4.57 2.35 6.89 1.48l9.11 9.11c.39.39 1.02.39 1.41 0l2.3-2.3c.4-.38.4-1.01 0-1.41zm-3 1.6-9.46-9.46c-.61.45-1.29.72-2 .82-1.36.2-2.79-.21-3.83-1.25C3.37 9.76 2.93 8.5 3 7.26l3.09 3.09 4.24-4.24-3.09-3.09c1.24-.07 2.49.37 3.44 1.31a4.469 4.469 0 0 1 1.24 3.96 4.35 4.35 0 0 1-.88 1.96l9.45 9.45-.88.89z"/></svg></span><span>Strumenti</span></summary><ul><li><a href="../guida/strumenti.html">Panoramica di Strumenti</a></li><li><a href="../guida/strumenti.html#da-pdf">Da PDF a documento modificabile</a></li><li><a href="../guida/strumenti.html#feedback">Ricerche e feedback</a><ul><li><a href="../guida/strumenti.html#feedback-senza-risposta">Senza risposta</a></li><li><a href="../guida/strumenti.html#feedback-feedback">Feedback</a></li><li><a href="../guida/strumenti.html#feedback-riepilogo">Riepilogo</a></li></ul></li></ul></details></li>
+<li><details><summary><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill-rule="evenodd"><circle cx="17" cy="15.5" r="1.12"/><path d="M17 17.5c-.73 0-2.19.36-2.24 1.08.5.71 1.32 1.17 2.24 1.17s1.74-.46 2.24-1.17c-.05-.72-1.51-1.08-2.24-1.08z"/><path d="M18 11.09V6.27L10.5 3 3 6.27v4.91c0 4.54 3.2 8.79 7.5 9.82.55-.13 1.08-.32 1.6-.55A5.973 5.973 0 0 0 17 23c3.31 0 6-2.69 6-6 0-2.97-2.16-5.43-5-5.91zM11 17c0 .56.08 1.11.23 1.62-.24.11-.48.22-.73.3-3.17-1-5.5-4.24-5.5-7.74v-3.6l5.5-2.4 5.5 2.4v3.51c-2.84.48-5 2.94-5 5.91zm6 4c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/></g></svg></span><span>Amministrazione</span></summary><ul><li><a href="../guida/amministrazione.html">Panoramica di Amministrazione</a></li><li><a href="../guida/amministrazione.html#profilo">Profilo dell&#x27;ente</a></li><li><a href="../guida/amministrazione.html#accesso">Accesso</a><ul><li><a href="../guida/amministrazione.html#accesso-active-directory">Active Directory</a></li><li><a href="../guida/amministrazione.html#accesso-keycloak">Keycloak</a></li></ul></li><li><a href="../guida/amministrazione.html#strutture">Strutture organizzative</a></li><li><a href="../guida/amministrazione.html#gruppi">Gruppi</a></li><li><a href="../guida/amministrazione.html#utenti">Utenti</a></li><li><a href="../guida/amministrazione.html#percorsi">Percorsi</a></li><li><a href="../guida/amministrazione.html#rag">Collegamento al RAG</a></li><li><a href="../guida/amministrazione.html#posta">Posta in uscita</a></li><li><a href="../guida/amministrazione.html#stato-servizi">Stato dei servizi</a></li><li><a href="../guida/amministrazione.html#riservatezza">Riservatezza</a></li><li><a href="../guida/amministrazione.html#registro-ia">Registro IA</a></li><li><a href="../guida/amministrazione.html#dati-atti">Dati per gli atti</a></li><li><a href="../guida/amministrazione.html#pacchetti">Pacchetti</a></li></ul></details></li>
+</ul>
+</nav>
+<main id="contenuto" tabindex="-1" class="principale">
+<div class="barra-voce"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.22 19.85c-.18.18-.5.21-.71 0a.504.504 0 0 1 0-.71l3.39-3.39-1.41-1.41-3.39 3.39c-.19.2-.51.19-.71 0a.504.504 0 0 1 0-.71l3.39-3.39-1.41-1.41-3.39 3.39c-.18.18-.5.21-.71 0a.513.513 0 0 1 0-.71l3.39-3.39-1.42-1.41-3.39 3.39c-.18.18-.5.21-.71 0a.513.513 0 0 1 0-.71L9.52 8.4l1.87 1.86c.95.95 2.59.94 3.54 0 .98-.98.98-2.56 0-3.54l-1.86-1.86.28-.28c.78-.78 2.05-.78 2.83 0l4.24 4.24c.78.78.78 2.05 0 2.83l-8.2 8.2zm9.61-6.78a4.008 4.008 0 0 0 0-5.66l-4.24-4.24a4.008 4.008 0 0 0-5.66 0l-.28.28-.28-.28a4.008 4.008 0 0 0-5.66 0L2.17 6.71a3.992 3.992 0 0 0-.4 5.19l1.45-1.45a2 2 0 0 1 .37-2.33l3.54-3.54c.78-.78 2.05-.78 2.83 0l3.56 3.56c.18.18.21.5 0 .71-.21.21-.53.18-.71 0L9.52 5.57l-5.8 5.79c-.98.97-.98 2.56 0 3.54.39.39.89.63 1.42.7a2.458 2.458 0 0 0 2.12 2.12 2.458 2.458 0 0 0 2.12 2.12c.07.54.31 1.03.7 1.42.47.47 1.1.73 1.77.73.67 0 1.3-.26 1.77-.73l8.21-8.19z"/></svg><nav class="briciole" aria-label="Percorso"><ol><li><a href="../index.html">Presentazione</a></li><li><a href="../guida/index.html">Guida</a></li><li aria-current="page">Contratti</li></ol></nav></div>
+<article class="articolo">
+<h1><span class="h1-icona"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.22 19.85c-.18.18-.5.21-.71 0a.504.504 0 0 1 0-.71l3.39-3.39-1.41-1.41-3.39 3.39c-.19.2-.51.19-.71 0a.504.504 0 0 1 0-.71l3.39-3.39-1.41-1.41-3.39 3.39c-.18.18-.5.21-.71 0a.513.513 0 0 1 0-.71l3.39-3.39-1.42-1.41-3.39 3.39c-.18.18-.5.21-.71 0a.513.513 0 0 1 0-.71L9.52 8.4l1.87 1.86c.95.95 2.59.94 3.54 0 .98-.98.98-2.56 0-3.54l-1.86-1.86.28-.28c.78-.78 2.05-.78 2.83 0l4.24 4.24c.78.78.78 2.05 0 2.83l-8.2 8.2zm9.61-6.78a4.008 4.008 0 0 0 0-5.66l-4.24-4.24a4.008 4.008 0 0 0-5.66 0l-.28.28-.28-.28a4.008 4.008 0 0 0-5.66 0L2.17 6.71a3.992 3.992 0 0 0-.4 5.19l1.45-1.45a2 2 0 0 1 .37-2.33l3.54-3.54c.78-.78 2.05-.78 2.83 0l3.56 3.56c.18.18.21.5 0 .71-.21.21-.53.18-.71 0L9.52 5.57l-5.8 5.79c-.98.97-.98 2.56 0 3.54.39.39.89.63 1.42.7a2.458 2.458 0 0 0 2.12 2.12 2.458 2.458 0 0 0 2.12 2.12c.07.54.31 1.03.7 1.42.47.47 1.1.73 1.77.73.67 0 1.3-.26 1.77-.73l8.21-8.19z"/></svg></span><span>Contratti</span></h1>
+<p class="lead">I contratti dell'ente divisi per famiglia, con ordini di lavoro, ruoli, cronologia e documenti; i vocabolari, gli operatori economici, i RUP e gli assistenti al RUP.</p>
+<nav class="barra-schede" aria-label="In questa pagina"><ul><li><a href="#codici-contratto">I codici dei contratti</a></li><li><a href="#tipi">Tipi di contratto</a></li><li><a href="#codici">Codici</a></li><li><a href="#tipi-ruolo">Tipi di ruolo</a></li><li><a href="#classificazioni">Classificazioni</a></li><li><a href="#categorie">Categorie</a></li><li><a href="#contratti">Contratti</a></li><li><a href="#operatori">Operatori</a></li><li><a href="#rup">RUP</a></li><li><a href="#assistenti">Assistenti</a></li><li><a href="#vedi-anche">Vedi anche</a></li></ul></nav>
+<!--inizio-contenuto-->
+<p>Contratti tiene insieme tutto quello che serve per seguire un contratto: i dati, il codice, il RUP e il suo
+assistente, gli <strong>ordini di lavoro (OdL)</strong> con ordinato e residuo, i ruoli (direttore dei lavori,
+coordinatore della sicurezza…), la cronologia ricostruita dai documenti e la ricerca nel testo dei file della
+sua cartella. Da ogni contratto si crea un atto con <span class="tasto">Crea atto</span>.</p>
+<p class="chi">Chi la vede: ogni scheda ha il suo permesso (<code>contratti.*</code> in
+<span class="percorso">Amministrazione → Gruppi</span>). Per i gruppi diversi da Admin il permesso iniziale è
+<span class="perm mostra">Mostra</span>.</p>
+
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Scheda</th><th>A cosa serve</th></tr></thead>
+<tbody>
+<tr><td><a href="#tipi">Tipi di contratto</a></td><td>affidamento diretto, accordo quadro, contratto applicativo, gara, global service…</td></tr>
+<tr><td><a href="#codici">Codici</a></td><td>le versioni del codice dei contratti pubblici</td></tr>
+<tr><td><a href="#tipi-ruolo">Tipi di ruolo</a></td><td>DL, CSE, collaudatore…, con i nomi alternativi</td></tr>
+<tr><td><a href="#classificazioni">Classificazioni</a></td><td>classificazioni funzionali di contratti e ordini di lavoro</td></tr>
+<tr><td><a href="#categorie">Categorie</a></td><td>la lettera del codice del contratto (valori fissi)</td></tr>
+<tr><td><a href="#contratti">Contratti</a></td><td>i contratti per famiglia, con filtri e la scheda di ogni contratto</td></tr>
+<tr><td><a href="#operatori">Operatori</a></td><td>imprese, professionisti ed enti</td></tr>
+<tr><td><a href="#rup">RUP</a></td><td>anagrafica dei RUP per gli atti</td></tr>
+<tr><td><a href="#assistenti">Assistenti</a></td><td>associazioni contratto – assistente al RUP</td></tr>
+</tbody>
+</table></div>
+<p>Il percorso completo è nel Manuale: <a href="../manuale/contratto.html">Creare e gestire un contratto</a>. Il
+lavoro di ogni giorno è in <a href="../per/rup.html">AURA per il RUP</a> e
+<a href="../per/amministrativi.html">AURA per il personale amministrativo</a>.</p>
+
+<h2 id="codici-contratto">I codici dei contratti</h2>
+<p>Ogni contratto ha un codice che dice la famiglia, l'anno e la categoria. Il codice, l'anno, la categoria, il
+progressivo e la sigla sono <strong>fissi dalla creazione</strong>: non si cambiano.</p>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Famiglia</th><th>Forma del codice</th><th>Esempio</th><th>Sotto-voce</th></tr></thead>
+<tbody>
+<tr><td>Affidamento diretto e altri tipi</td><td><code>AAXNN</code>: anno a due cifre, lettera della categoria, progressivo</td><td>26L05</td><td><a href="#contratti-diretti">Diretti</a></td></tr>
+<tr><td>Accordo quadro (tipo AQ)</td><td><code>AQNN</code></td><td>AQ03</td><td><a href="#contratti-accordi-quadro">Accordi quadro</a></td></tr>
+<tr><td>Contratto applicativo (tipo CA)</td><td><code>AQNNCANN</code>: accordo quadro + numero dell'applicativo</td><td>AQ03CA04</td><td><a href="#contratti-applicativi">Contratti applicativi</a></td></tr>
+<tr><td>Gara (tipo BG)</td><td><code>AAGNN</code>: la G sta solo nel codice, la gara ha la sua categoria</td><td>27G01</td><td><a href="#contratti-gare">Gare</a></td></tr>
+<tr><td>Global service (tipo GS)</td><td><code>GSNN</code></td><td>GS04</td><td><a href="#contratti-global">Global</a></td></tr>
+</tbody>
+</table></div>
+<p>Le lettere della categoria sono fisse nel database: le principali sono <strong>L</strong> Lavori,
+<strong>F</strong> Forniture, <strong>S</strong> Servizi, <strong>I</strong> Servizi professionali,
+<strong>E</strong> Servizi professionali per l'energia (elenco completo in <a href="#categorie">Categorie</a>).</p>
+<p>Il campo <strong>Fase</strong> del contratto dice a che punto è: pianificazione, istruttoria, gara,
+affidamento, esecuzione, sospensione, collaudo, verifica, consegna, chiusura, revoca. Non va confuso con le
+<a href="../guida/atti.html#fasi">fasi 00-99</a>, che sono le sottocartelle dei documenti.</p>
+
+<!-- ============================================================== VOCABOLARI -->
+<h2 id="tipi">Tipi di contratto</h2>
+<p class="chi">Permesso <code>contratti.tipi</code>.</p>
+<p>I tipi con sigla, denominazione, sottovoce di Contratti in cui finiscono, validità e note. Le sigle
+<strong>AQ</strong> (Accordi quadro), <strong>CA</strong> (Contratti applicativi), <strong>BG</strong> (Gare) e
+<strong>GS</strong> (Global) decidono il codice del contratto: non si cambiano né si chiudono. Tutti gli altri
+tipi, e i contratti senza tipo, stanno nei Diretti.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-tipi.webp" aria-label="Ingrandisci l'immagine: Tabella dei tipi di contratto con sigla, denominazione e sottovoce di Contratti"><img src="../assets/img/guida-a/ga-con-tipi.webp" alt="Tabella dei tipi di contratto con sigla, denominazione e sottovoce di Contratti" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>La scheda Tipi di contratto</figcaption></figure>
+<p><strong>Comandi delle tabelle di riferimento</strong> (Tipi di contratto, Codici, Tipi di ruolo,
+Classificazioni): <span class="tasto">Nuova voce</span>, clic sulla cella per modificarla (o la scheda singola),
+il cestino «Elimina la voce selezionata». Tipi e classificazioni in uso non spariscono dai contratti: si chiudono.</p>
+
+<h2 id="codici">Codici</h2>
+<p class="chi">Permesso <code>contratti.codici</code>.</p>
+<p>Le versioni del codice dei contratti pubblici dal D.Lgs. 50/2016 in poi, con codice, denominazione,
+riferimento normativo e periodo di vigenza (per esempio CC02 – D.Lgs. 36/2023, CC03 – D.Lgs. 36/2023 con il
+correttivo). Ogni contratto tiene il codice vigente quando è nato e i modelli di atto lo seguono. Un codice
+già assegnato a contratti non si elimina.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-codici.webp" aria-label="Ingrandisci l'immagine: Tabella dei codici dei contratti pubblici con le date di vigenza"><img src="../assets/img/guida-a/ga-con-codici.webp" alt="Tabella dei codici dei contratti pubblici con le date di vigenza" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>La scheda Codici</figcaption></figure>
+
+<h2 id="tipi-ruolo">Tipi di ruolo</h2>
+<p class="chi">Permesso <code>contratti.tipi_ruolo</code>.</p>
+<p>I ruoli che le persone ricoprono nei contratti: direttore dei lavori (DL), direttore dell'esecuzione (DEC),
+coordinatori della sicurezza (CSP, CSE), collaudatore, progettista, verificatore, assistente al RUP… Per ogni
+tipo: codice, nome, i nomi alternativi con cui il tipo viene riconosciuto nei dati importati, quanti ruoli lo
+usano. <span class="tasto">Importa i tipi di ruolo…</span> carica un elenco.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-tipi-ruolo.webp" aria-label="Ingrandisci l'immagine: Tabella dei tipi di ruolo con codice, nome, nomi alternativi e numero di ruoli"><img src="../assets/img/guida-a/ga-con-tipi-ruolo.webp" alt="Tabella dei tipi di ruolo con codice, nome, nomi alternativi e numero di ruoli" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>La scheda Tipi di ruolo</figcaption></figure>
+
+<h2 id="classificazioni">Classificazioni</h2>
+<p class="chi">Permesso <code>contratti.classificazioni</code>.</p>
+<p>Classificazioni funzionali dei contratti e degli ordini di lavoro (manutenzione ordinaria e straordinaria,
+nuova costruzione, efficienza energetica, adeguamento antincendio…), con sigla, criterio, ordine e validità. Si
+decidono in AURA; la sigla di una classificazione in uso non si cambia.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-classificazioni.webp" aria-label="Ingrandisci l'immagine: Tabella delle classificazioni con sigla, denominazione, ordine e validità"><img src="../assets/img/guida-a/ga-con-classificazioni.webp" alt="Tabella delle classificazioni con sigla, denominazione, ordine e validità" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>La scheda Classificazioni</figcaption></figure>
+
+<h2 id="categorie">Categorie</h2>
+<p class="chi">Permesso <code>contratti.categorie</code>. Sola lettura per tutti.</p>
+<p>Le lettere del codice <code>AAXNN</code>: F Forniture, L Lavori, I Servizi professionali, S Servizi, E Servizi
+professionali energy, U Utenze, P Patrimonio, O Occasionali, R PNRR, A Emergenze e calamità. Le lettere sono
+valori fissi del database: non se ne aggiungono e non si cambiano.</p>
+<p>I <strong>nomi</strong> delle lettere invece si possono adattare all'ente: per esempio la categoria A, predefinita
+«Emergenze e calamità», può chiamarsi con il nome dell'evento per cui l'ente l'ha aperta. Il nome lo imposta il
+sistemista nell'installazione (vedi <a href="../installazione.html#env-ente">Installazione</a>) e compare nella scheda
+Categorie e come nome della categoria dei contratti.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-categorie.webp" aria-label="Ingrandisci l'immagine: Elenco delle lettere di categoria con la nota Valori fissi del database"><img src="../assets/img/guida-a/ga-con-categorie.webp" alt="Elenco delle lettere di categoria con la nota Valori fissi del database" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>La scheda Categorie</figcaption></figure>
+
+<!-- ============================================================== CONTRATTI -->
+<h2 id="contratti">Contratti</h2>
+<p class="chi">Permesso <code>contratti.contratti</code>. Con <span class="perm mostra">Mostra</span> si
+consultano elenco e schede; per modificare dati, OdL e ruoli serve <span class="perm usa">Usa</span>.</p>
+<p>Tutti i contratti dell'ente, divisi per famiglia nella seconda riga. Colonne: codice, anno, categoria,
+(accordo quadro), sigla, titolo (oggetto), oggetto breve (il nome della cartella), tipo, fase, classificazione,
+operatore, RUP, assistente al RUP (sola lettura), CIG, CUP, importo contrattuale.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-diretti.webp" aria-label="Ingrandisci l'immagine: Elenco dei contratti diretti con la prima riga selezionata, i filtri e Crea atto"><img src="../assets/img/guida-a/ga-con-diretti.webp" alt="Elenco dei contratti diretti con la prima riga selezionata, i filtri e Crea atto" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Contratti, Diretti</figcaption></figure>
+<p><strong>Filtri</strong></p>
+<ul>
+<li>Le <strong>lettere della categoria</strong> sono interruttori: più lettere accese mostrano tutte quelle
+categorie; <strong>Tutte</strong> le spegne.</li>
+<li><strong>Anno</strong>, <strong>Classificazione</strong>, <strong>Fase</strong> e <strong>Operatore</strong>
+(con completamento automatico).</li>
+</ul>
+<p><strong>Comandi</strong>: <span class="tasto">Crea atto</span> apre <a href="../guida/atti.html#miei-atti-nuovo-atto">Atti →
+Nuovo atto</a> con il contratto selezionato già scelto. <span class="tasto">Aggiungi contratto</span> oggi è
+disattivato: i contratti nascono nell'archivio dell'ente, che assegna il codice.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-filtri.webp" aria-label="Ingrandisci l'immagine: Filtri con le lettere L e S accese, anno, classificazione, fase, operatore e il pulsante Crea atto, entrambi evidenziati"><img src="../assets/img/guida-a/ga-con-filtri.webp" alt="Filtri con le lettere L e S accese, anno, classificazione, fase, operatore e il pulsante Crea atto, entrambi evidenziati" width="2694" height="396" loading="lazy" decoding="async"></a><figcaption>Filtri e Crea atto</figcaption></figure>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-menu-fase.webp" aria-label="Ingrandisci l'immagine: Menu del filtro Fase aperto con le fasi da pianificazione a revoca"><img src="../assets/img/guida-a/ga-con-menu-fase.webp" alt="Menu del filtro Fase aperto con le fasi da pianificazione a revoca" width="1160" height="1280" loading="lazy" decoding="async"></a><figcaption>Il filtro Fase</figcaption></figure>
+
+<h3 id="contratti-diretti">Diretti</h3>
+<p>Affidamenti diretti, procedure negoziate e aperte, servizi professionali e tutti i tipi diversi da AQ, CA,
+BG e GS, compresi i contratti senza tipo. Codice <code>AAXNN</code>.</p>
+<h3 id="contratti-accordi-quadro">Accordi quadro</h3>
+<p>Accordi quadro, codice <code>AQNN</code>. Nella loro scheda c'è l'elenco dei
+<a href="#contratti-scheda-contratto-applicativi">contratti applicativi</a> con ordinato e residuo.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-accordi-quadro.webp" aria-label="Ingrandisci l'immagine: Elenco degli accordi quadro AQ03 e AQ04"><img src="../assets/img/guida-a/ga-con-accordi-quadro.webp" alt="Elenco degli accordi quadro AQ03 e AQ04" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Accordi quadro</figcaption></figure>
+<h3 id="contratti-applicativi">Contratti applicativi</h3>
+<p>Contratti applicativi, codice <code>AQNNCANN</code>, con la colonna dell'accordo quadro di appartenenza.
+Hanno gli ordini di lavoro; SAL e certificati di pagamento seguono il contratto applicativo.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-applicativi.webp" aria-label="Ingrandisci l'immagine: Elenco dei contratti applicativi con la colonna Accordo quadro"><img src="../assets/img/guida-a/ga-con-applicativi.webp" alt="Elenco dei contratti applicativi con la colonna Accordo quadro" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Contratti applicativi</figcaption></figure>
+<h3 id="contratti-gare">Gare</h3>
+<p>Gare, codice <code>AAGNN</code> (per esempio 27G01), con gli ordini di lavoro.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-gare.webp" aria-label="Ingrandisci l'immagine: Elenco delle gare 27G01 e 26G02"><img src="../assets/img/guida-a/ga-con-gare.webp" alt="Elenco delle gare 27G01 e 26G02" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Gare</figcaption></figure>
+<h3 id="contratti-global">Global</h3>
+<p>Global service, codice <code>GSNN</code>, con gli ordini di lavoro.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-global.webp" aria-label="Ingrandisci l'immagine: Elenco dei global service GS05 e GS06"><img src="../assets/img/guida-a/ga-con-global.webp" alt="Elenco dei global service GS05 e GS06" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Global</figcaption></figure>
+
+<h3 id="contratti-scheda-contratto">Scheda del contratto</h3>
+<p>Si apre con un doppio clic sulla riga (o con <strong>Scheda singola</strong>). In testa codice e titolo, con
+le frecce per il contratto precedente e il successivo; sotto, una barra di schede che cambia secondo la
+famiglia:</p>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Scheda</th><th>Diretti</th><th>Servizi professionali</th><th>Accordi quadro</th><th>Applicativi, gare, global</th></tr></thead>
+<tbody>
+<tr><td><a href="#contratti-scheda-contratto-dati">Dati</a></td><td>sì</td><td>sì</td><td>sì</td><td>sì</td></tr>
+<tr><td><a href="#contratti-scheda-contratto-ordini-lavoro">Ordini di lavoro</a></td><td>sì</td><td>—</td><td>—</td><td>sì</td></tr>
+<tr><td><a href="#contratti-scheda-contratto-applicativi">Contratti applicativi</a></td><td>—</td><td>—</td><td>sì</td><td>—</td></tr>
+<tr><td><a href="#contratti-scheda-contratto-ruoli">Ruoli</a></td><td>sì</td><td>sì</td><td>sì</td><td>sì</td></tr>
+<tr><td><a href="#contratti-scheda-contratto-ruoli-coperti">Ruoli coperti</a></td><td>—</td><td>sì</td><td>—</td><td>—</td></tr>
+<tr><td><a href="#contratti-scheda-contratto-cronologia">Cronologia</a>, <a href="#contratti-scheda-contratto-documenti">Documenti</a>, <a href="#contratti-scheda-contratto-storico">Storico</a></td><td>sì</td><td>sì</td><td>sì</td><td>sì</td></tr>
+</tbody>
+</table></div>
+
+<h4 id="contratti-scheda-contratto-dati">Dati</h4>
+<p>Tutti i campi del contratto. In alto <span class="tasto">Crea atto</span>,
+il codice dei contratti pubblici del contratto, la famiglia e la fase. Sono modificabili (con «Usa») titolo,
+oggetto breve, tipo, fase, classificazione, RUP, CIG, CUP, importo, determina, date, codice appalti, cartella e
+note; codice, anno, categoria, progressivo e sigla sono in grigio, fissi dalla creazione. In fondo chi ha fatto
+l'ultima modifica e quando.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-scheda-dati.webp" aria-label="Ingrandisci l'immagine: Scheda del contratto 26L03 sulla scheda Dati con il pulsante Crea atto evidenziato e i campi"><img src="../assets/img/guida-a/ga-con-scheda-dati.webp" alt="Scheda del contratto 26L03 sulla scheda Dati con il pulsante Crea atto evidenziato e i campi" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>La scheda Dati</figcaption></figure>
+
+<h4 id="contratti-scheda-contratto-ordini-lavoro">Ordini di lavoro</h4>
+<div>
+<p>Gli <strong>ordini di lavoro (OdL)</strong> del contratto. Ci sono in tutti i contratti tranne gli accordi
+quadro e i servizi professionali, e sostituiscono i vecchi interventi: quelli già inseriti si vedono ancora, con
+accanto l'OdL che li ha sostituiti, ma non si creano né si modificano più.</p>
+<p>In alto il riepilogo: <strong>Ordini validi</strong> (e quanti annullati), <strong>Ordinato</strong>,
+<strong>Importo del contratto</strong> e <strong>Residuo</strong>; gli OdL annullati non contano. Colonne: OdL,
+stato, oggetto, sede, progetto, CUP, emesso il, avvio, fine, importo, capitolo contabile. Comandi:
+<span class="tasto">Nuovo ordine di lavoro</span> e il cestino «Elimina l'ordine selezionato».</p>
+</div>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-scheda-ordini.webp" aria-label="Ingrandisci l'immagine: Ordini di lavoro del contratto applicativo AQ03CA04 con il riepilogo e il pulsante Nuovo ordine di lavoro evidenziato"><img src="../assets/img/guida-a/ga-con-scheda-ordini.webp" alt="Ordini di lavoro del contratto applicativo AQ03CA04 con il riepilogo e il pulsante Nuovo ordine di lavoro evidenziato" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Gli ordini di lavoro di un contratto applicativo</figcaption></figure>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-ordini-riepilogo.webp" aria-label="Ingrandisci l'immagine: Riepilogo: 4 ordini validi e 1 annullato, ordinato 229.300 euro, importo del contratto 385.000 euro, residuo 155.700 euro"><img src="../assets/img/guida-a/ga-con-ordini-riepilogo.webp" alt="Riepilogo: 4 ordini validi e 1 annullato, ordinato 229.300 euro, importo del contratto 385.000 euro, residuo 155.700 euro" width="2702" height="216" loading="lazy" decoding="async"></a><figcaption>Ordinato e residuo</figcaption></figure>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Regola</th><th>Dettaglio</th></tr></thead>
+<tbody>
+<tr><td>Nome</td><td>codice del contratto + «OdL» + numero a due cifre: «AQ03CA04 OdL 02», «26L05 OdL 01»</td></tr>
+<tr><td>Riconoscimento</td><td>AURA capisce anche «AQ3CA4 OdL 2», «AQ03CA04-OdL02», «OdL 4.02» o «04.02» dentro un accordo quadro, «OdL 02» nel contratto aperto. Nel testo libero serve la parola «OdL»; se il nome è ambiguo AURA mostra le possibilità</td></tr>
+<tr><td>Stati</td><td>emesso, in corso, sospeso, concluso, annullato</td></tr>
+<tr><td>Contabilità</td><td>nei contratti applicativi SAL e certificati seguono il contratto. Negli altri contratti ogni OdL ha la sottocartella <code>49_Contab/OdL NN</code>, una numerazione propria di SAL e certificati, contabilizzato, liquidato e residuo; in Atti → Nuovo atto si sceglie l'«Ordine di lavoro»</td></tr>
+<tr><td>Eliminazione</td><td>un OdL con atti collegati non si elimina: si annulla</td></tr>
+<tr><td>Ruoli</td><td>DL, CSE e gli altri ruoli restano del contratto, non dell'OdL</td></tr>
+</tbody>
+</table></div>
+
+<h4 id="contratti-scheda-contratto-applicativi">Contratti applicativi</h4>
+<p>Solo negli accordi quadro: i contratti applicativi
+dell'accordo con codice, anno, categoria, numero di OdL, ordinato, residuo, sigla e titolo. <span class="tasto">Crea
+atto</span> crea un atto per l'applicativo selezionato.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-scheda-applicativi.webp" aria-label="Ingrandisci l'immagine: Scheda dell&#x27;accordo quadro AQ03 con i contratti applicativi AQ03CA04 e AQ03CA05, numero di OdL, ordinato e residuo"><img src="../assets/img/guida-a/ga-con-scheda-applicativi.webp" alt="Scheda dell&#x27;accordo quadro AQ03 con i contratti applicativi AQ03CA04 e AQ03CA05, numero di OdL, ordinato e residuo" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Contratti applicativi di un accordo quadro</figcaption></figure>
+
+<h4 id="contratti-scheda-contratto-ruoli">Ruoli</h4>
+<p>Le persone che ricoprono i ruoli del contratto: ruolo, titolo,
+collega, fase, dal, al, compenso, note. <span class="tasto">Nuovo ruolo</span> e il cestino «Elimina il ruolo
+selezionato». L'assistente al RUP compare qui come «Assistente al RUP».</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-scheda-ruoli.webp" aria-label="Ingrandisci l'immagine: Ruoli del contratto: direttore dei lavori, coordinatore della sicurezza in esecuzione, assistente al RUP e collaudatore"><img src="../assets/img/guida-a/ga-con-scheda-ruoli.webp" alt="Ruoli del contratto: direttore dei lavori, coordinatore della sicurezza in esecuzione, assistente al RUP e collaudatore" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>La scheda Ruoli</figcaption></figure>
+
+<h4 id="contratti-scheda-contratto-ruoli-coperti">Ruoli coperti</h4>
+<p>Solo nei servizi professionali: i ruoli che il professionista
+del contratto copre in altri contratti (per esempio la direzione dei lavori affidata con quell'incarico).</p>
+
+<h4 id="contratti-scheda-contratto-cronologia">Cronologia</h4>
+<p>Gli eventi del contratto ricostruiti dai dati, dallo storico
+delle modifiche e dai documenti delle cartelle di fase, divisi per anno. Ogni evento ha la sua fonte cliccabile
+(documento, dato, modifica); i filtri per tipo accendono e spengono documenti, dati e modifiche. AURA segnala i
+<strong>conflitti</strong> tra fonti e le <strong>lacune</strong> (periodi senza eventi oltre la soglia scelta, per
+esempio 60 giorni). <span class="tasto">Esporta CSV</span> ed <span class="tasto">Esporta DOCX</span> salvano la
+cronologia. Le cartelle con un nome diverso dalle <a href="../guida/atti.html#fasi">fasi</a> previste sono
+elencate come non lette.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-scheda-cronologia.webp" aria-label="Ingrandisci l'immagine: Cronologia del contratto con cinque eventi del 2026, le fonti, i filtri e una lacuna di 231 giorni segnalata"><img src="../assets/img/guida-a/ga-con-scheda-cronologia.webp" alt="Cronologia del contratto con cinque eventi del 2026, le fonti, i filtri e una lacuna di 231 giorni segnalata" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>La scheda Cronologia</figcaption></figure>
+
+<h4 id="contratti-scheda-contratto-documenti">Documenti</h4>
+<p>«Cerca nei documenti del contratto» cerca nel testo dei file della
+cartella del contratto e mostra gli estratti con il file e la pagina; un clic apre il documento. In alto quanti
+documenti sono stati letti (le scansioni senza testo non si leggono). I file nuovi entrano nella ricerca entro
+una decina di minuti.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-scheda-documenti.webp" aria-label="Ingrandisci l'immagine: Ricerca della parola impermeabilizzazione nei documenti del contratto con tre estratti trovati"><img src="../assets/img/guida-a/ga-con-scheda-documenti.webp" alt="Ricerca della parola impermeabilizzazione nei documenti del contratto con tre estratti trovati" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>La scheda Documenti</figcaption></figure>
+
+<h4 id="contratti-scheda-contratto-storico">Storico</h4>
+<p>Tutte le modifiche del contratto, campo per campo: quando, colonna,
+valore prima, valore dopo e utente che l'ha fatta.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-scheda-storico.webp" aria-label="Ingrandisci l'immagine: Storico delle modifiche con data, colonna, valore prima e dopo e utente"><img src="../assets/img/guida-a/ga-con-scheda-storico.webp" alt="Storico delle modifiche con data, colonna, valore prima e dopo e utente" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>La scheda Storico</figcaption></figure>
+
+<!-- ============================================================== OPERATORI, RUP, ASSISTENTI -->
+<h2 id="operatori">Operatori</h2>
+<p class="chi">Permesso <code>contratti.operatori</code>.</p>
+<p>Imprese, professionisti ed enti dei contratti: denominazione, tipo, partita IVA, codice fiscale, PEC,
+indirizzo, località, ordine professionale e numero di iscrizione. Filtro per tipo (Tutti, Imprese,
+Professionisti, Enti) e ricerca libera.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-operatori.webp" aria-label="Ingrandisci l'immagine: Elenco degli operatori economici con filtro per tipo, ricerca, Importa operatori, Scarica CSV e Nuovo operatore"><img src="../assets/img/guida-a/ga-con-operatori.webp" alt="Elenco degli operatori economici con filtro per tipo, ricerca, Importa operatori, Scarica CSV e Nuovo operatore" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>La scheda Operatori</figcaption></figure>
+<ul>
+<li><span class="tasto">Nuovo operatore</span>: nuova riga.</li>
+<li><span class="tasto">Importa operatori</span>: da un file CSV o Excel, con anteprima prima di confermare.</li>
+<li>«Scarica CSV»: gli operatori presenti oppure un modello vuoto da compilare.</li>
+<li>Un operatore non si cancella: si chiude. Gli operatori si possono anche cercare nella banca dati di ANAC
+da <a href="../guida/archivi.html#popola">Archivi → Popola da banche dati</a>.</li>
+</ul>
+
+<h2 id="rup">RUP</h2>
+<p class="chi">Permesso <code>contratti.rup</code>. Unire ed eliminare RUP: solo l'amministratore.</p>
+<p>L'anagrafica dei RUP usata negli atti: nome e cognome, titolo, e-mail, attivo, numero di contratti, codice
+fiscale, luogo di nascita, unità operativa. Filtro Attivi / Tutti. Tra i RUP si scelgono anche gli
+<a href="#assistenti">assistenti al RUP</a>.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-rup.webp" aria-label="Ingrandisci l'immagine: Anagrafica dei RUP con i pulsanti Importa o aggiorna RUP, Unisci RUP ed Elimina RUP"><img src="../assets/img/guida-a/ga-con-rup.webp" alt="Anagrafica dei RUP con i pulsanti Importa o aggiorna RUP, Unisci RUP ed Elimina RUP" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>La scheda RUP</figcaption></figure>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Comando o regola</th><th>Dettaglio</th></tr></thead>
+<tbody>
+<tr><td><span class="tasto">Importa o aggiorna RUP</span></td><td>legge un elenco in Word: scelta del file, modello dell'e-mail, credenziali di dominio facoltative (non salvate), anteprima con caselle e campi correggibili, «Accetta tutte le modifiche», «Compila a mano come nuovo RUP»; modalità Importazione o Aggiornamento</td></tr>
+<tr><td><span class="tasto">Unisci RUP…</span></td><td>solo amministratore: si sceglie il doppione e, campo per campo, quale valore tenere («Scambia chi resta»)</td></tr>
+<tr><td><span class="tasto">Elimina RUP…</span></td><td>solo amministratore: i contratti del RUP vanno prima passati a un altro RUP attivo</td></tr>
+<tr><td>Disattivare</td><td>si toglie «Attivo»: il RUP non si sceglie più nei contratti nuovi</td></tr>
+<tr><td>Dati personali</td><td>codice fiscale e data di nascita si modificano con «Usa»; nome, cognome ed e-mail solo l'amministratore (l'e-mail nuova vale anche nei contratti)</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="assistenti">Assistenti</h2>
+<p class="chi">Permesso <code>contratti.assistenti</code>: la scheda nasce con lo stesso permesso che il gruppo ha
+su Contratti. Per associare serve <span class="perm usa">Usa</span>; associano il RUP del contratto (per i suoi
+contratti) e l'amministratore (per tutti).</p>
+<p>Ogni RUP può associare a ciascuno dei suoi contratti un <strong>assistente al RUP</strong>, scelto tra i RUP
+attivi e diverso dal RUP del contratto. La pagina mostra tutte le associazioni contratto – assistente e, in
+sola lettura, i contratti di cui sei assistente tu.</p>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-assistenti.webp" aria-label="Ingrandisci l'immagine: Pagina Assistenti con le caselle Contratto e Assistente al RUP, i pulsanti Conferma evidenziato, Cambia e Togli, l&#x27;elenco delle associazioni e i contratti di cui sei assistente"><img src="../assets/img/guida-a/ga-con-assistenti.webp" alt="Pagina Assistenti con le caselle Contratto e Assistente al RUP, i pulsanti Conferma evidenziato, Cambia e Togli, l&#x27;elenco delle associazioni e i contratti di cui sei assistente" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>La scheda Assistenti</figcaption></figure>
+<ol class="passi">
+<li>Scegli il <strong>Contratto</strong> nella prima casella a discesa (si cerca scrivendo codice o titolo).</li>
+<li>Scegli l'<strong>Assistente al RUP</strong> nella seconda.</li>
+<li><span class="tasto">Conferma</span> crea l'associazione. Per un'associazione esistente,
+<span class="tasto">Cambia</span> sostituisce l'assistente e <span class="tasto">Togli</span> la elimina.</li>
+</ol>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-assistenti-scelta.webp" aria-label="Ingrandisci l'immagine: Associazione del global service GS05 segnata da confermare dopo il cambio di RUP, con le caselle e i pulsanti"><img src="../assets/img/guida-a/ga-con-assistenti-scelta.webp" alt="Associazione del global service GS05 segnata da confermare dopo il cambio di RUP, con le caselle e i pulsanti" width="2720" height="860" loading="lazy" decoding="async"></a><figcaption>Un'associazione da confermare</figcaption></figure>
+<div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
+<thead><tr><th>Regola</th><th>Dettaglio</th></tr></thead>
+<tbody>
+<tr><td>Poteri</td><td>sul contratto l'assistente lavora come il RUP: apre, modifica e verifica gli atti in I miei atti, vede il contratto nella Home e negli strumenti MCP, elimina gli atti nelle fasi del RUP e in quelle miste. Il registro annota quando ha agito come assistente</td></tr>
+<tr><td>Restano solo del RUP</td><td>i dati del RUP nei modelli degli atti, gli avvisi normativi e l'invio del RUP ai sistemi collegati</td></tr>
+<tr><td>Cambio del RUP</td><td>l'associazione resta ma diventa «da confermare»; se il nuovo RUP è proprio l'assistente, si toglie da sola</td></tr>
+<tr><td>Cambio di e-mail o unione di RUP</td><td>le associazioni seguono la persona</td></tr>
+<tr><td>Dove si vede</td><td>colonna «Assistente al RUP» (sola lettura) nell'elenco dei contratti e ruolo «Assistente al RUP» nella scheda Ruoli</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="vedi-anche">Vedi anche</h2>
+<ul>
+<li><a href="../manuale/contratto.html">Manuale: creare e gestire un contratto</a> e
+<a href="../manuale/atto-da-modello.html">redigere un atto da modello</a>.</li>
+<li><a href="../per/rup.html">AURA per il RUP</a>, <a href="../per/amministrativi.html">per il personale
+amministrativo</a>, <a href="../per/direzione.html">per la direzione</a>.</li>
+<li><a href="../guida/atti.html#fasi">Atti → Fasi</a>: le sottocartelle 00-99 di ogni contratto.</li>
+</ul>
+
+<!--fine-contenuto-->
+<nav class="paginazione" aria-label="Pagine della sezione"><a class="pag-prec" href="../guida/patrimonio.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12l4.58-4.59z"/></svg><span><small>Precedente</small>Patrimonio</span></a><a class="pag-succ" href="../guida/atti.html"><span><small>Successiva</small>Atti</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6-6-6z"/></svg></a></nav>
+</article>
+</main>
+</div>
+<footer class="piede">
+<div class="piede-griglia">
+<div class="piede-col piede-intro">
+<p class="piede-marchio"><svg class="marchio-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="#fff"/><path fill="#1F4E79" d="M10.2 4.5h3.6l5.4 15h-3.3l-1.1-3.3H9.2l-1.1 3.3H4.8zm-.1 9h3.8L12 7.8z"/></svg><span><strong>AURA</strong> – Azienda USL Risorse e Automazione</span></p>
+<p>Software libero per gli uffici tecnici delle aziende sanitarie e degli enti pubblici, distribuito con licenza GNU AGPL&nbsp;v3 o successiva. Deriva da <a href="https://github.com/francesco74/atti-pa" rel="noopener">atti-pa – Francesco Bertozzi</a> (versione modificata).</p>
+</div>
+<div class="piede-col">
+<h2>Il progetto</h2>
+<ul>
+<li><a href="../novita.html">Novità</a></li>
+<li><a href="../licenza.html">Licenza AGPL</a></li>
+<li><a href="../privacy.html">Privacy</a></li>
+<li><a href="https://github.com/StatoCritico/AURA" rel="noopener">Codice su GitHub</a></li>
+<li><a href="../per-gli-llm.html">File per gli assistenti AI</a></li>
+<li><a href="../contatti.html">Contatti</a></li>
+</ul>
+</div>
+<div class="piede-col">
+<h2>Progetti affini</h2>
+<ul>
+<li><a href="https://eugenio.statocritico.it" rel="noopener">EuGEnio</a></li>
+<li><a href="https://pseudomania.statocritico.it" rel="noopener">Pseudomania</a></li>
+</ul>
+</div>
+</div>
+<div class="piede-fondo">
+<p>Un progetto <strong>Stato Critico</strong> · © 2026 gli autori di AURA · Questo sito non usa cookie, non traccia i visitatori e non carica risorse da terzi.</p>
+</div>
+</footer>
+<dialog class="cassetto" id="cassetto" aria-label="Menu">
+<div class="cassetto-testa"><span class="marchio-nome">AURA</span>
+<button type="button" class="btn-icona chiudi-dialogo" aria-label="Chiudi il menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg></button></div>
+<nav aria-label="Sezioni del sito (menu)"><ul class="cassetto-lista"><li><a href="../index.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 5.69 5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg><span>Presentazione</span></a></li>
+<li><a href="../avvio-rapido.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 15c-.83 0-1.58.34-2.12.88C2.7 17.06 2 22 2 22s4.94-.7 6.12-1.88A2.996 2.996 0 0 0 6 15zm.71 3.71c-.28.28-2.17.76-2.17.76s.47-1.88.76-2.17c.17-.19.42-.3.7-.3a1.003 1.003 0 0 1 .71 1.71zm10.71-5.06c6.36-6.36 4.24-11.31 4.24-11.31S16.71.22 10.35 6.58l-2.49-.5a2.03 2.03 0 0 0-1.81.55L2 10.69l5 2.14L11.17 17l2.14 5 4.05-4.05c.47-.47.68-1.15.55-1.81l-.49-2.49zM7.41 10.83l-1.91-.82 1.97-1.97 1.44.29c-.57.83-1.08 1.7-1.5 2.5zm6.58 7.67-.82-1.91c.8-.42 1.67-.93 2.49-1.5l.29 1.44-1.96 1.97zM16 12.24c-1.32 1.32-3.38 2.4-4.04 2.73l-2.93-2.93c.32-.65 1.4-2.71 2.73-4.04 4.68-4.68 8.23-3.99 8.23-3.99s.69 3.55-3.99 8.23zM15 11c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg><span>Avvio rapido</span></a></li>
+<li><a href="../manuale/index.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/><path d="M17.5 10.5c.88 0 1.73.09 2.5.26V9.24c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99zM13 12.49v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26V11.9c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.3-4.5.83zm4.5 1.84c-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26v-1.52c-.79-.16-1.64-.24-2.5-.24z"/></svg><span>Manuale</span></a></li>
+<li><a href="../per/index.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm1.13 1.1c-.37-.06-.74-.1-1.13-.1-.99 0-1.93.21-2.78.58A2.01 2.01 0 0 0 0 16.43V18h4.5v-1.61c0-.83.23-1.61.63-2.29zM20 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm4 3.43c0-.81-.48-1.53-1.22-1.85A6.95 6.95 0 0 0 20 14c-.39 0-.76.04-1.13.1.4.68.63 1.46.63 2.29V18H24v-1.57zm-7.76-2.78c-1.17-.52-2.61-.9-4.24-.9-1.63 0-3.07.39-4.24.9A2.988 2.988 0 0 0 6 16.39V18h12v-1.61c0-1.18-.68-2.26-1.76-2.74zM8.07 16c.09-.23.13-.39.91-.69.97-.38 1.99-.56 3.02-.56s2.05.18 3.02.56c.77.3.81.46.91.69H8.07zM12 8c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1m0-2c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg><span>AURA per…</span></a></li>
+<li><a href="../guida/index.html" aria-current="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg><span>Guida</span></a></li>
+<li><a href="../assistente-ai.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3zm-2 10H6V7h12v12zm-9-6c-.83 0-1.5-.67-1.5-1.5S8.17 10 9 10s1.5.67 1.5 1.5S9.83 13 9 13zm7.5-1.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5.67-1.5 1.5-1.5 1.5.67 1.5 1.5zM8 15h8v2H8v-2z"/></svg><span>Assistente AI</span></a></li>
+<li><a href="../formazione.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg><span>Formazione</span></a></li>
+<li><a href="../per-gli-llm.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 9H9v6h6V9zm-2 4h-2v-2h2v2zm8-2V9h-2V7c0-1.1-.9-2-2-2h-2V3h-2v2h-2V3H9v2H7c-1.1 0-2 .9-2 2v2H3v2h2v2H3v2h2v2c0 1.1.9 2 2 2h2v2h2v-2h2v2h2v-2h2c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2zm-4 6H7V7h10v10z"/></svg><span>Per gli LLM</span></a></li>
+<li><a href="../installazione.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 9h-4V3H9v6H5l7 7 7-7zm-8 2V5h2v6h1.17L12 13.17 9.83 11H11zm-6 7h14v2H5z"/></svg><span>Installazione</span></a></li>
+<li><a href="../link.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 7h-4v2h4c1.65 0 3 1.35 3 3s-1.35 3-3 3h-4v2h4c2.76 0 5-2.24 5-5s-2.24-5-5-5zm-6 8H7c-1.65 0-3-1.35-3-3s1.35-3 3-3h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-2zm-3-4h8v2H8z"/></svg><span>Link</span></a></li>
+<li><a href="../contatti.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0-8 4.99L4 6h16zm0 12H4V8l8 5 8-5v10z"/></svg><span>Contatti</span></a></li></ul></nav>
+<h2 class="cassetto-sez">Menu della Guida</h2><nav aria-label="Menu della Guida (menu)" class="albero"><ul class="albero-lista" id="albero-cassetto">
+<li class="albero-radice"><a href="../guida/index.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg><span>Menu completo</span></a></li>
+<li><a class="albero-foglia" href="../guida/home.html"><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 5.69 5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg></span><span>AURA-Home</span></a></li>
+<li><details><summary><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 11V5l-3-3-3 3v2H3v14h18V11h-6zm-8 8H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm6 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm6 12h-2v-2h2v2zm0-4h-2v-2h2v2z"/></svg></span><span>Patrimonio</span></summary><ul><li><a href="../guida/patrimonio.html">Panoramica di Patrimonio</a></li><li><a href="../guida/patrimonio.html#mappa">Mappa</a><ul><li><a href="../guida/patrimonio.html#mappa-livelli">Livelli</a></li><li><a href="../guida/patrimonio.html#mappa-viste">2D, 3D e Modello</a></li><li><a href="../guida/patrimonio.html#mappa-scheda-sintetica">Scheda sintetica della sede</a></li></ul></li><li><a href="../guida/patrimonio.html#identifica">Identifica</a></li><li><a href="../guida/patrimonio.html#ambiti">Ambiti</a></li><li><a href="../guida/patrimonio.html#comuni">Comuni</a></li><li><a href="../guida/patrimonio.html#sedi">Sedi</a><ul><li><a href="../guida/patrimonio.html#sedi-immobili">Immobili</a></li><li><a href="../guida/patrimonio.html#sedi-terreni">Terreni</a></li><li><a href="../guida/patrimonio.html#sedi-reddito">Immobili da reddito</a></li><li><a href="../guida/patrimonio.html#sedi-dismessi">Fabbricati dismessi</a></li></ul></li><li><a href="../guida/patrimonio.html#padiglioni">Padiglioni</a></li><li><a href="../guida/patrimonio.html#catasto">Catasto</a></li><li><a href="../guida/patrimonio.html#visure">Visure</a><ul><li><a href="../guida/patrimonio.html#visure-accedi">Accedi</a></li><li><a href="../guida/patrimonio.html#visure-scarica">Scarica</a></li><li><a href="../guida/patrimonio.html#visure-archivio">Archivio</a></li><li><a href="../guida/patrimonio.html#visure-allinea">Allinea dati</a></li></ul></li><li><a href="../guida/patrimonio.html#rendicontazioni">Rendicontazioni</a></li></ul></details></li>
+<li><details open><summary><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.22 19.85c-.18.18-.5.21-.71 0a.504.504 0 0 1 0-.71l3.39-3.39-1.41-1.41-3.39 3.39c-.19.2-.51.19-.71 0a.504.504 0 0 1 0-.71l3.39-3.39-1.41-1.41-3.39 3.39c-.18.18-.5.21-.71 0a.513.513 0 0 1 0-.71l3.39-3.39-1.42-1.41-3.39 3.39c-.18.18-.5.21-.71 0a.513.513 0 0 1 0-.71L9.52 8.4l1.87 1.86c.95.95 2.59.94 3.54 0 .98-.98.98-2.56 0-3.54l-1.86-1.86.28-.28c.78-.78 2.05-.78 2.83 0l4.24 4.24c.78.78.78 2.05 0 2.83l-8.2 8.2zm9.61-6.78a4.008 4.008 0 0 0 0-5.66l-4.24-4.24a4.008 4.008 0 0 0-5.66 0l-.28.28-.28-.28a4.008 4.008 0 0 0-5.66 0L2.17 6.71a3.992 3.992 0 0 0-.4 5.19l1.45-1.45a2 2 0 0 1 .37-2.33l3.54-3.54c.78-.78 2.05-.78 2.83 0l3.56 3.56c.18.18.21.5 0 .71-.21.21-.53.18-.71 0L9.52 5.57l-5.8 5.79c-.98.97-.98 2.56 0 3.54.39.39.89.63 1.42.7a2.458 2.458 0 0 0 2.12 2.12 2.458 2.458 0 0 0 2.12 2.12c.07.54.31 1.03.7 1.42.47.47 1.1.73 1.77.73.67 0 1.3-.26 1.77-.73l8.21-8.19z"/></svg></span><span>Contratti</span></summary><ul><li><a href="../guida/contratti.html" aria-current="page">Panoramica di Contratti</a></li><li><a href="../guida/contratti.html#tipi">Tipi di contratto</a></li><li><a href="../guida/contratti.html#codici">Codici</a></li><li><a href="../guida/contratti.html#tipi-ruolo">Tipi di ruolo</a></li><li><a href="../guida/contratti.html#classificazioni">Classificazioni</a></li><li><a href="../guida/contratti.html#categorie">Categorie</a></li><li><a href="../guida/contratti.html#contratti">Contratti</a><ul><li><a href="../guida/contratti.html#contratti-diretti">Diretti</a></li><li><a href="../guida/contratti.html#contratti-accordi-quadro">Accordi quadro</a></li><li><a href="../guida/contratti.html#contratti-applicativi">Contratti applicativi</a></li><li><a href="../guida/contratti.html#contratti-gare">Gare</a></li><li><a href="../guida/contratti.html#contratti-global">Global</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto">Scheda del contratto</a><ul><li><a href="../guida/contratti.html#contratti-scheda-contratto-dati">Dati</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto-ordini-lavoro">Ordini di lavoro</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto-applicativi">Contratti applicativi</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto-ruoli">Ruoli</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto-ruoli-coperti">Ruoli coperti</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto-cronologia">Cronologia</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto-documenti">Documenti</a></li><li><a href="../guida/contratti.html#contratti-scheda-contratto-storico">Storico</a></li></ul></li></ul></li><li><a href="../guida/contratti.html#operatori">Operatori</a></li><li><a href="../guida/contratti.html#rup">RUP</a></li><li><a href="../guida/contratti.html#assistenti">Assistenti</a></li></ul></details></li>
+<li><details><summary><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 16h8v2H8zm0-4h8v2H8zm6-10H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg></span><span>Atti</span></summary><ul><li><a href="../guida/atti.html">Panoramica di Atti</a></li><li><a href="../guida/atti.html#miei-atti">I miei atti</a><ul><li><a href="../guida/atti.html#miei-atti-nuovo-atto">Nuovo atto</a></li><li><a href="../guida/atti.html#miei-atti-editor">Redazione dell&#x27;atto</a></li><li><a href="../guida/atti.html#miei-atti-versioni">Versioni</a></li></ul></li><li><a href="../guida/atti.html#fasi">Fasi</a><ul><li><a href="../guida/atti.html#fasi-affidamento">Affidamento (00-29)</a></li><li><a href="../guida/atti.html#fasi-progettazione">Progettazione (30-39)</a></li><li><a href="../guida/atti.html#fasi-esecuzione">Esecuzione (40-60)</a></li><li><a href="../guida/atti.html#fasi-chiusura">Chiusura (91-98)</a></li><li><a href="../guida/atti.html#fasi-archivio">Archivio (99)</a></li></ul></li><li><a href="../guida/atti.html#libreria">Libreria normativa</a><ul><li><a href="../guida/atti.html#libreria-riferimenti">Riferimenti</a></li><li><a href="../guida/atti.html#libreria-normattiva">Norme (Normattiva)</a></li><li><a href="../guida/atti.html#libreria-regolamenti">Regolamenti e altre norme</a></li><li><a href="../guida/atti.html#libreria-consulta-articolo">Consulta articolo</a></li></ul></li><li><a href="../guida/atti.html#controllo">Controllo atti</a></li><li><a href="../guida/atti.html#modelli">Modelli e checklist</a><ul><li><a href="../guida/atti.html#modelli-editor-modello">Editor del modello</a></li><li><a href="../guida/atti.html#modelli-editor-checklist">Editor della checklist</a></li><li><a href="../guida/atti.html#modelli-proposte">Proposte dei redattori</a></li></ul></li><li><a href="../guida/atti.html#assistente">Assistente</a><ul><li><a href="../guida/atti.html#assistente-argomenti">Argomenti e fonti</a></li><li><a href="../guida/atti.html#assistente-documenti">Documenti caricati</a></li><li><a href="../guida/atti.html#assistente-cerca-anche-in">Cerca anche in</a></li><li><a href="../guida/atti.html#assistente-citazioni">Citazioni verificate</a></li><li><a href="../guida/atti.html#assistente-azioni">Riassumi, Confronta, Estrai</a></li></ul></li></ul></details></li>
+<li><a class="albero-foglia" href="../guida/manutenzione.html"><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 15c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4zm-6 4c.22-.72 3.31-2 6-2 2.7 0 5.8 1.29 6 2H3zM4.74 9H5c0 2.21 1.79 4 4 4s4-1.79 4-4h.26c.27 0 .49-.22.49-.49v-.02a.49.49 0 0 0-.49-.49H13c0-1.48-.81-2.75-2-3.45v.95c0 .28-.22.5-.5.5s-.5-.22-.5-.5V4.14C9.68 4.06 9.35 4 9 4s-.68.06-1 .14V5.5c0 .28-.22.5-.5.5S7 5.78 7 5.5v-.95C5.81 5.25 5 6.52 5 8h-.26a.49.49 0 0 0-.49.49v.03c0 .26.22.48.49.48zM11 9c0 1.1-.9 2-2 2s-2-.9-2-2h4zm10.98-2.77.93-.83-.75-1.3-1.19.39c-.14-.11-.3-.2-.47-.27L20.25 3h-1.5l-.25 1.22c-.17.07-.33.16-.48.27l-1.18-.39-.75 1.3.93.83c-.02.17-.02.35 0 .52l-.93.85.75 1.3 1.2-.38c.13.1.28.18.43.25l.28 1.23h1.5l.27-1.22c.16-.07.3-.15.44-.25l1.19.38.75-1.3-.93-.85c.03-.19.02-.36.01-.53zM19.5 7.75a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm-.1 3.04-.85.28c-.1-.08-.21-.14-.33-.19l-.18-.88h-1.07l-.18.87c-.12.05-.24.12-.34.19l-.84-.28-.54.93.66.59c-.01.13-.01.25 0 .37l-.66.61.54.93.86-.27c.1.07.2.13.31.18l.18.88h1.07l.19-.87c.11-.05.22-.11.32-.18l.85.27.54-.93-.66-.61c.01-.13.01-.25 0-.37l.66-.59-.53-.93zm-1.9 2.6c-.49 0-.89-.4-.89-.89s.4-.89.89-.89.89.4.89.89-.4.89-.89.89z"/></svg></span><span>Manutenzione</span></a></li>
+<li><a class="albero-foglia" href="../guida/energia.html"><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 21h-1l1-7H7.5c-.88 0-.33-.75-.31-.78C8.48 10.94 10.42 7.54 13.01 3h1l-1 7h3.51c.4 0 .62.19.4.66C12.97 17.55 11 21 11 21z"/></svg></span><span>Energia</span></a></li>
+<li><details><summary><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19h17v2H3c-1.1 0-2-.9-2-2V6h2v13zM23 6v9c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2l.01-11c0-1.1.89-2 1.99-2h5l2 2h7c1.1 0 2 .9 2 2zM7 15h14V6h-7.83l-2-2H7v11z"/></svg></span><span>Archivi</span></summary><ul><li><a href="../guida/archivi.html">Panoramica di Archivi</a></li><li><a href="../guida/archivi.html#pacchetti">Pacchetti</a></li><li><a href="../guida/archivi.html#censimento-mef">Censimento MEF</a></li><li><a href="../guida/archivi.html#popola">Popola da banche dati</a><ul><li><a href="../guida/archivi.html#popola-comuni">Comuni</a></li><li><a href="../guida/archivi.html#popola-sedi">Sedi</a></li><li><a href="../guida/archivi.html#popola-posizioni">Posizioni (ANNCSU)</a></li><li><a href="../guida/archivi.html#popola-catasto">Catasto</a></li><li><a href="../guida/archivi.html#popola-contratti">Contratti</a></li><li><a href="../guida/archivi.html#popola-operatori">Operatori</a></li></ul></li><li><a href="../guida/archivi.html#aggiornamenti">Aggiornamenti</a><ul><li><a href="../guida/archivi.html#aggiornamenti-fonti">Fonti</a></li><li><a href="../guida/archivi.html#aggiornamenti-temi">Temi sorvegliati</a></li><li><a href="../guida/archivi.html#aggiornamenti-avvisi">I miei avvisi normativi</a></li></ul></li><li><a href="../guida/archivi.html#monitor-convenzioni">Monitor convenzioni</a></li><li><a href="../guida/archivi.html#server-mcp">Server MCP</a><ul><li><a href="../guida/archivi.html#server-mcp-normattiva">Normattiva (normattiva-mcp)</a></li><li><a href="../guida/archivi.html#server-mcp-zornade">Dati catastali e territoriali (Zornade)</a></li><li><a href="../guida/archivi.html#server-mcp-anac">Contratti pubblici (ANAC)</a></li><li><a href="../guida/archivi.html#server-mcp-aura">AURA (questo server)</a></li><li><a href="../guida/archivi.html#server-mcp-specialistica">Assistente specialistico</a></li><li><a href="../guida/archivi.html#server-mcp-siseps">Posti letto e degenze (SISEPS)</a></li><li><a href="../guida/archivi.html#server-mcp-strumenti">Strumenti</a></li></ul></li><li><a href="../guida/archivi.html#argomenti">Argomenti</a><ul><li><a href="../guida/archivi.html#argomenti-fonti">Fonti per argomento</a></li><li><a href="../guida/archivi.html#argomenti-aggiornamento">Aggiornamento e distribuzione</a></li></ul></li><li><a href="../guida/archivi.html#ricerca-web">Ricerca web</a></li><li><a href="../guida/archivi.html#webhook">Webhook</a></li><li><a href="../guida/archivi.html#percorsi">Percorsi</a></li></ul></details></li>
+<li><details><summary><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6a9.77 9.77 0 0 1 8.82 5.5C19.17 14.87 15.79 17 12 17s-7.17-2.13-8.82-5.5A9.77 9.77 0 0 1 12 6m0-2C7 4 2.73 7.11 1 11.5 2.73 15.89 7 19 12 19s9.27-3.11 11-7.5C21.27 7.11 17 4 12 4zm0 5a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5m0-2c-2.48 0-4.5 2.02-4.5 4.5S9.52 16 12 16s4.5-2.02 4.5-4.5S14.48 7 12 7z"/></svg></span><span>Trasparenza</span></summary><ul><li><a href="../guida/trasparenza.html">Panoramica di Trasparenza</a></li><li><a href="../guida/trasparenza.html#verifiche-anac">Verifiche ANAC</a><ul><li><a href="../guida/trasparenza.html#verifiche-anac-analisi">Analisi</a></li><li><a href="../guida/trasparenza.html#verifiche-anac-schede">Schede</a></li><li><a href="../guida/trasparenza.html#verifiche-anac-risultati">Risultati</a></li><li><a href="../guida/trasparenza.html#verifiche-anac-analisi-avviate">Analisi avviate</a></li><li><a href="../guida/trasparenza.html#verifiche-anac-procedimenti">Procedimenti</a></li></ul></li><li><a href="../guida/trasparenza.html#anticorruzione">Anticorruzione</a><ul><li><a href="../guida/trasparenza.html#anticorruzione-mappatura">Mappatura</a></li><li><a href="../guida/trasparenza.html#anticorruzione-elenco">Elenco</a></li><li><a href="../guida/trasparenza.html#anticorruzione-catalogo">Catalogo</a></li><li><a href="../guida/trasparenza.html#anticorruzione-proposte">Proposte</a></li><li><a href="../guida/trasparenza.html#anticorruzione-monitoraggio">Monitoraggio</a></li><li><a href="../guida/trasparenza.html#anticorruzione-riepilogo">Riepilogo</a></li><li><a href="../guida/trasparenza.html#anticorruzione-relazioni">Relazioni</a></li></ul></li><li><a href="../guida/trasparenza.html#performance">Performance</a><ul><li><a href="../guida/trasparenza.html#performance-obiettivi">Obiettivi</a></li><li><a href="../guida/trasparenza.html#performance-proposte">Proposte</a></li><li><a href="../guida/trasparenza.html#performance-riepilogo">Riepilogo</a></li><li><a href="../guida/trasparenza.html#performance-radici">Radici</a></li><li><a href="../guida/trasparenza.html#performance-piao">PIAO</a></li><li><a href="../guida/trasparenza.html#performance-relazione">Relazione</a></li></ul></li></ul></details></li>
+<li><details><summary><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m22.61 18.99-9.08-9.08c.93-2.34.45-5.1-1.44-7C9.79.61 6.21.4 3.66 2.26L7.5 6.11 6.08 7.52 2.25 3.69C.39 6.23.6 9.82 2.9 12.11c1.86 1.86 4.57 2.35 6.89 1.48l9.11 9.11c.39.39 1.02.39 1.41 0l2.3-2.3c.4-.38.4-1.01 0-1.41zm-3 1.6-9.46-9.46c-.61.45-1.29.72-2 .82-1.36.2-2.79-.21-3.83-1.25C3.37 9.76 2.93 8.5 3 7.26l3.09 3.09 4.24-4.24-3.09-3.09c1.24-.07 2.49.37 3.44 1.31a4.469 4.469 0 0 1 1.24 3.96 4.35 4.35 0 0 1-.88 1.96l9.45 9.45-.88.89z"/></svg></span><span>Strumenti</span></summary><ul><li><a href="../guida/strumenti.html">Panoramica di Strumenti</a></li><li><a href="../guida/strumenti.html#da-pdf">Da PDF a documento modificabile</a></li><li><a href="../guida/strumenti.html#feedback">Ricerche e feedback</a><ul><li><a href="../guida/strumenti.html#feedback-senza-risposta">Senza risposta</a></li><li><a href="../guida/strumenti.html#feedback-feedback">Feedback</a></li><li><a href="../guida/strumenti.html#feedback-riepilogo">Riepilogo</a></li></ul></li></ul></details></li>
+<li><details><summary><span class="pillola"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill-rule="evenodd"><circle cx="17" cy="15.5" r="1.12"/><path d="M17 17.5c-.73 0-2.19.36-2.24 1.08.5.71 1.32 1.17 2.24 1.17s1.74-.46 2.24-1.17c-.05-.72-1.51-1.08-2.24-1.08z"/><path d="M18 11.09V6.27L10.5 3 3 6.27v4.91c0 4.54 3.2 8.79 7.5 9.82.55-.13 1.08-.32 1.6-.55A5.973 5.973 0 0 0 17 23c3.31 0 6-2.69 6-6 0-2.97-2.16-5.43-5-5.91zM11 17c0 .56.08 1.11.23 1.62-.24.11-.48.22-.73.3-3.17-1-5.5-4.24-5.5-7.74v-3.6l5.5-2.4 5.5 2.4v3.51c-2.84.48-5 2.94-5 5.91zm6 4c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/></g></svg></span><span>Amministrazione</span></summary><ul><li><a href="../guida/amministrazione.html">Panoramica di Amministrazione</a></li><li><a href="../guida/amministrazione.html#profilo">Profilo dell&#x27;ente</a></li><li><a href="../guida/amministrazione.html#accesso">Accesso</a><ul><li><a href="../guida/amministrazione.html#accesso-active-directory">Active Directory</a></li><li><a href="../guida/amministrazione.html#accesso-keycloak">Keycloak</a></li></ul></li><li><a href="../guida/amministrazione.html#strutture">Strutture organizzative</a></li><li><a href="../guida/amministrazione.html#gruppi">Gruppi</a></li><li><a href="../guida/amministrazione.html#utenti">Utenti</a></li><li><a href="../guida/amministrazione.html#percorsi">Percorsi</a></li><li><a href="../guida/amministrazione.html#rag">Collegamento al RAG</a></li><li><a href="../guida/amministrazione.html#posta">Posta in uscita</a></li><li><a href="../guida/amministrazione.html#stato-servizi">Stato dei servizi</a></li><li><a href="../guida/amministrazione.html#riservatezza">Riservatezza</a></li><li><a href="../guida/amministrazione.html#registro-ia">Registro IA</a></li><li><a href="../guida/amministrazione.html#dati-atti">Dati per gli atti</a></li><li><a href="../guida/amministrazione.html#pacchetti">Pacchetti</a></li></ul></details></li>
+</ul></nav>
+</dialog>
+<dialog class="dlg-cerca" id="dlg-cerca" aria-labelledby="t-cerca">
+<div class="cerca-testa" role="search">
+<h2 id="t-cerca" class="vh">Cerca nel sito</h2>
+<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+<label for="cerca-q" class="vh">Testo da cercare</label>
+<input id="cerca-q" type="search" autocomplete="off" spellcheck="false" placeholder="Cerca nel sito (es. visure, OdL, Keycloak)">
+<button type="button" class="btn-icona chiudi-dialogo" aria-label="Chiudi la ricerca"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg></button>
+</div>
+<p id="cerca-stato" class="cerca-stato" role="status" aria-live="polite"></p>
+<ul id="cerca-risultati" class="cerca-risultati"></ul>
+</dialog>
+<template id="icone-js"><span data-n="copia"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></span><span data-n="chiudi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg></span></template>
+<p id="annuncio" class="vh" role="status" aria-live="polite"></p>
+</body>
+</html>

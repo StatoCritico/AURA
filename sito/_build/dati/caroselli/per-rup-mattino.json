@@ -1,0 +1,32 @@
+{
+  "titolo": "Il mattino: che cosa c'è da fare",
+  "icona": "home",
+  "tipo": "vetrina",
+  "intro": "Prima di aprire i contratti, AURA-Home raccoglie ciò che ti aspetta.",
+  "diapositive": [
+    {
+      "img": "per/rup-da-fare.webp",
+      "alt": "Elenco Da fare di AURA-Home con atti da completare e ordini di lavoro in attesa",
+      "titolo": "Cose da fare",
+      "testo": "Atti da completare, ordini di lavoro in attesa, novità da guardare: ogni riga porta alla voce del menu dove si fa.",
+      "link": "@/guida/home.html",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/home-menu-utente.webp",
+      "alt": "Menu dell'utente con avvisi normativi, chiavi MCP, richieste da approvare e secondo fattore",
+      "titolo": "Avvisi normativi",
+      "testo": "Se cambia un articolo citato in un tuo atto in lavorazione, l'avviso compare nella Home e nel menu dell'utente.",
+      "link": "@/guida/archivi.html#aggiornamenti-avvisi",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/rup-richieste.webp",
+      "alt": "Finestra Richieste da approvare con una scrittura proposta da uno strumento MCP",
+      "titolo": "Richieste da approvare",
+      "testo": "Se usi un programma collegato con la tua chiave MCP, le sue scritture aspettano qui: partono solo con «Approva».",
+      "link": "@/assistente-ai.html#sicurezza",
+      "etichetta_link": "Come funziona"
+    }
+  ]
+}

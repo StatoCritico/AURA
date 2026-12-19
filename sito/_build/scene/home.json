@@ -1,0 +1,345 @@
+[
+ {
+  "id": "eroe",
+  "pagina": "home",
+  "url": "patrimonio/mappa?stato=sede",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "AURA con il menu delle voci a sinistra e la mappa del patrimonio con la scheda sintetica di un ospedale"
+ },
+ {
+  "id": "assistente-risposta",
+  "pagina": "home",
+  "url": "atti/assistente?stato=risposta&fonti=1",
+  "alt": "Risposta dell'assistente specialistico con citazioni e l'elenco delle fonti usate"
+ },
+ {
+  "id": "assistente-argomenti",
+  "pagina": "home",
+  "url": "atti/assistente?stato=vuota",
+  "alt": "Argomenti dell'assistente: Generale, Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità",
+  "evidenzia": [
+   "ui:argomento-antincendio"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 118,
+   "w": 842,
+   "h": 168
+  },
+  "scala": 2
+ },
+ {
+  "id": "assistente-citazione",
+  "pagina": "home",
+  "url": "atti/assistente?stato=risposta&citazione=v",
+  "alt": "Finestra di una citazione verificata con il passaggio evidenziato nel testo vigente della norma"
+ },
+ {
+  "id": "assistente-documenti",
+  "pagina": "home",
+  "url": "atti/assistente?stato=documenti",
+  "alt": "Domande sui documenti caricati con le azioni Riassumi, Confronta ed Estrai"
+ },
+ {
+  "id": "assistente-sanita",
+  "pagina": "home",
+  "url": "atti/assistente?stato=sanita",
+  "alt": "Argomento Sanità con i dati di posti letto e degenze e un documento dell'ente"
+ },
+ {
+  "id": "mappa-territorio",
+  "pagina": "home",
+  "url": "patrimonio/mappa",
+  "alt": "Le sedi dell'ente sull'ortofoto, con il pannello dei livelli a destra"
+ },
+ {
+  "id": "mappa-sede",
+  "pagina": "home",
+  "url": "patrimonio/mappa?stato=sede",
+  "alt": "Zoom su un ospedale con particelle catastali, contorni degli edifici e scheda sintetica della sede",
+  "evidenzia": [
+   "ui:riquadro-sede"
+  ]
+ },
+ {
+  "id": "mappa-3d",
+  "pagina": "home",
+  "url": "patrimonio/mappa?modo3d=3d",
+  "alt": "Vista 3D con gli edifici estrusi sull'ortofoto"
+ },
+ {
+  "id": "mappa-modello",
+  "pagina": "home",
+  "url": "patrimonio/mappa?modo3d=modello",
+  "alt": "Vista Modello: edifici dell'ospedale con tetti e finestre indicative"
+ },
+ {
+  "id": "mappa-livelli",
+  "pagina": "home",
+  "url": "patrimonio/mappa",
+  "alt": "Pannello dei livelli: sfondo, confini, sedi per tipo, catasto",
+  "ritaglio": {
+   "x": 840,
+   "y": 220,
+   "w": 440,
+   "h": 560
+  },
+  "scala": 1
+ },
+ {
+  "id": "patrimonio-sedi",
+  "pagina": "home",
+  "url": "patrimonio/sedi/immobili?sel=0",
+  "alt": "Griglia delle sedi con codice, denominazione, comune e superfici",
+  "evidenzia": [
+   "ui:vista-scheda"
+  ]
+ },
+ {
+  "id": "patrimonio-scheda-sede",
+  "pagina": "home",
+  "url": "patrimonio/sedi/immobili?stato=scheda&riga=2OSP",
+  "alt": "Scheda singola dell'Ospedale Centrale con i comandi Catasto della sede, Padiglioni e Correggi sulla mappa"
+ },
+ {
+  "id": "patrimonio-identifica",
+  "pagina": "home",
+  "url": "patrimonio/identifica?stato=anteprima",
+  "alt": "Identifica: particelle da aggiungere e da togliere e anteprima della correzione"
+ },
+ {
+  "id": "patrimonio-catasto",
+  "pagina": "home",
+  "url": "patrimonio/catasto?sede=2OSP",
+  "alt": "Catasto della sede: fogli, particelle, subalterni e categorie"
+ },
+ {
+  "id": "patrimonio-visure",
+  "pagina": "home",
+  "url": "patrimonio/visure/scarica?stato=in_corso",
+  "alt": "Scarico delle visure in corso con i contatori degli esiti"
+ },
+ {
+  "id": "contratti-elenco",
+  "pagina": "home",
+  "url": "contratti/contratti/diretti",
+  "alt": "Elenco dei contratti diretti con i filtri per categoria, anno, fase e operatore"
+ },
+ {
+  "id": "contratti-dati",
+  "pagina": "home",
+  "url": "contratti/contratti/diretti?stato=scheda&riga=26L03&tab=dati",
+  "alt": "Scheda del contratto 26L03, scheda Dati con fase, RUP e codice dei contratti pubblici"
+ },
+ {
+  "id": "contratti-ordini",
+  "pagina": "home",
+  "url": "contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=ordini&sel=1",
+  "alt": "Ordini di lavoro del contratto applicativo AQ03CA04 con importo, ordinato e residuo",
+  "evidenzia": [
+   "ui:riepilogo-ordini"
+  ]
+ },
+ {
+  "id": "contratti-cronologia",
+  "pagina": "home",
+  "url": "contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=cronologia",
+  "alt": "Cronologia del contratto: eventi per anno ricavati da dati e documenti"
+ },
+ {
+  "id": "contratti-assistenti",
+  "pagina": "home",
+  "url": "contratti/assistenti",
+  "alt": "Assistenti al RUP: contratto, assistente e pulsanti Conferma, Cambia, Togli"
+ },
+ {
+  "id": "atti-miei",
+  "pagina": "home",
+  "url": "atti/miei_atti",
+  "alt": "I miei atti con i filtri per RUP e contratto"
+ },
+ {
+  "id": "atti-nuovo",
+  "pagina": "home",
+  "url": "atti/miei_atti?stato=nuovo&contratto=26L03",
+  "alt": "Dialogo Nuovo atto per il contratto 26L03 con fase e modello",
+  "evidenzia": [
+   "ui:scelta-modello"
+  ]
+ },
+ {
+  "id": "atti-editor",
+  "pagina": "home",
+  "url": "atti/miei_atti?stato=editor&esiti=1",
+  "alt": "Editor dell'atto: dati da compilare a sinistra, esiti dei controlli e atto completo a destra"
+ },
+ {
+  "id": "atti-modelli",
+  "pagina": "home",
+  "url": "atti/modelli",
+  "alt": "Modelli e checklist con lo stato di ciascun modello"
+ },
+ {
+  "id": "atti-libreria",
+  "pagina": "home",
+  "url": "atti/libreria/norme",
+  "alt": "Libreria normativa: norme aggiornate da Normattiva"
+ },
+ {
+  "id": "manutenzione-elenco",
+  "pagina": "home",
+  "url": "manutenzione",
+  "alt": "Manutenzione: elenco degli edifici e mappa"
+ },
+ {
+  "id": "manutenzione-edificio",
+  "pagina": "home",
+  "url": "manutenzione?edificio=2OSP&modo3d=3d",
+  "alt": "Ospedale scelto nell'elenco: la mappa vola sull'edificio in 3D",
+  "evidenzia": [
+   "ui:edificio-2OSP"
+  ]
+ },
+ {
+  "id": "manutenzione-modello",
+  "pagina": "home",
+  "url": "manutenzione?edificio=2OSP&modo3d=modello",
+  "alt": "Vista Modello dell'ospedale con tetti e finestre"
+ },
+ {
+  "id": "energia-elenco",
+  "pagina": "home",
+  "url": "energia",
+  "alt": "Energia: elenco degli edifici e vista 3D"
+ },
+ {
+  "id": "energia-dismessi",
+  "pagina": "home",
+  "url": "energia?dismessi=1&modo3d=2d",
+  "alt": "Elenco con anche gli edifici dismessi e mappa in 2D"
+ },
+ {
+  "id": "archivi-siseps",
+  "pagina": "home",
+  "url": "archivi/server_mcp/siseps",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Server MCP «Posti letto e degenze (SISEPS)», usato dall'argomento Sanità"
+ },
+ {
+  "id": "archivi-fonti",
+  "pagina": "home",
+  "url": "archivi/argomenti/fonti?argomento=antincendio",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Fonti per argomento: norme, regole tecniche e novità da confermare"
+ },
+ {
+  "id": "archivi-popola",
+  "pagina": "home",
+  "url": "archivi/popola/sedi",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Popola da banche dati, Sedi: confronto delle sedi in archivio con il censimento degli immobili pubblici"
+ },
+ {
+  "id": "archivi-monitor",
+  "pagina": "home",
+  "url": "archivi/monitor_convenzioni",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Monitor convenzioni: pagine di listini e convenzioni controllate ogni notte",
+  "ritaglio": {
+   "x": 96,
+   "y": 0,
+   "w": 1344,
+   "h": 440
+  }
+ },
+ {
+  "id": "archivi-pacchetti",
+  "pagina": "home",
+  "url": "archivi/pacchetti",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Pacchetti di modelli, checklist ed elenchi delle fonti",
+  "ritaglio": {
+   "x": 96,
+   "y": 0,
+   "w": 1344,
+   "h": 440
+  }
+ },
+ {
+  "id": "trasparenza-verifiche",
+  "pagina": "home",
+  "url": "trasparenza/verifiche_anac/analisi",
+  "alt": "Verifiche ANAC: analisi di una pagina web o di documenti"
+ },
+ {
+  "id": "trasparenza-anticorruzione",
+  "pagina": "home",
+  "url": "trasparenza/anticorruzione/elenco",
+  "alt": "Anticorruzione: elenco dei procedimenti"
+ },
+ {
+  "id": "trasparenza-art35",
+  "pagina": "home",
+  "url": "trasparenza/anticorruzione/elenco?stato=art35",
+  "alt": "Dati per la trasparenza dell'art. 35 di un procedimento"
+ },
+ {
+  "id": "trasparenza-performance",
+  "pagina": "home",
+  "url": "trasparenza/performance",
+  "alt": "Performance: obiettivi del PIAO"
+ },
+ {
+  "id": "home-home",
+  "pagina": "home",
+  "url": "home",
+  "alt": "AURA-Home: saluto, messaggio dell'ente, cose da fare e moduli"
+ },
+ {
+  "id": "home-menu-utente",
+  "pagina": "home",
+  "url": "home?stato=menu_utente",
+  "alt": "Menu dell'utente con avvisi normativi, chiavi MCP, richieste da approvare e secondo fattore",
+  "ritaglio": {
+   "selettore": "ui:menu-utente-aperto",
+   "margine": 0
+  },
+  "scala": 2
+ },
+ {
+  "id": "home-richieste",
+  "pagina": "home",
+  "url": "home?stato=richieste_mcp",
+  "alt": "Richieste da approvare: una scrittura proposta da uno strumento MCP con Approva e Rifiuta"
+ },
+ {
+  "id": "home-guida",
+  "pagina": "home",
+  "url": "patrimonio/mappa?guida=Mappa",
+  "alt": "Finestra della guida della sezione Mappa"
+ },
+ {
+  "id": "energia-modello",
+  "pagina": "home",
+  "url": "energia?modo3d=modello",
+  "alt": "Vista Modello dell'edificio scelto, con tetti e finestre indicative"
+ }
+]

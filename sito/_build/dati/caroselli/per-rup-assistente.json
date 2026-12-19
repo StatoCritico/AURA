@@ -1,0 +1,30 @@
+{
+  "titolo": "L'assistente al RUP",
+  "icona": "groups",
+  "tipo": "vetrina",
+  "intro": "Per ogni contratto puoi scegliere un assistente tra i RUP attivi. Lavora sugli atti con i tuoi stessi poteri, e il registro annota quando ha agito come assistente.",
+  "diapositive": [
+    {
+      "img": "per/rup-assistenti.webp",
+      "alt": "Elenco degli assistenti al RUP con i contratti seguiti",
+      "titolo": "Associa un assistente",
+      "testo": "In Contratti → Assistenti scegli il contratto e l'assistente, poi «Conferma». Con «Cambia» e «Togli» modifichi l'associazione.",
+      "link": "@/guida/contratti.html#assistenti",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/rup-assistente-scheda.webp",
+      "alt": "Scheda di un assistente al RUP con i contratti associati",
+      "titolo": "Chi segue cosa",
+      "testo": "La scheda dell'assistente elenca i contratti che segue. Se il RUP del contratto cambia, l'associazione resta ma va confermata.",
+      "link": "@/guida/contratti.html#assistenti",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "titolo": "Che cosa resta al RUP",
+      "testo": "L'assistente apre, modifica e verifica gli atti. Restano solo del RUP i dati personali del RUP nei modelli e gli avvisi normativi.",
+      "link": "@/manuale/contratto.html",
+      "etichetta_link": "Nel Manuale"
+    }
+  ]
+}

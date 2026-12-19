@@ -1,0 +1,26 @@
+## Limiti, cose da sapere e funzioni in arrivo
+
+**Funzioni segnate «In arrivo»** nel menu (non ancora disponibili):
+
+{{IN_ARRIVO}}
+- Manutenzione ed Energia: le funzioni specifiche (per esempio interventi programmati e consumi); oggi le due
+  voci mostrano l'elenco degli edifici con la mappa. → @/per/manutenzione-energia.html#in-breve
+
+**Limiti e comportamenti da conoscere**:
+
+- **Manutenzione** ed **Energia** oggi mostrano l'elenco degli edifici con la mappa 2D/3D; le funzioni
+  specifiche di manutenzione ed energia sono in arrivo.
+- **Performance** (Trasparenza) e **Ricerche e feedback** (Strumenti) oggi sono attive solo per gli
+  amministratori; per gli altri risultano «in attesa di verifica».
+- La **chat dell'assistente non ha cronologia salvata**: si perde ricaricando la pagina.
+- Senza **RAG** l'assistente non legge documenti caricati (resta la chat e lo specialistico sulle fonti
+  ufficiali). Senza **embedding** la ricerca è solo per parole. Senza **posta in uscita** AURA non manda email né
+  avvisi. Senza **motore di ricerca** configurato non c'è l'integrazione con internet.
+- «Aggiungi contratto» oggi è disattivato: i contratti nascono nell'archivio dell'ente.
+- **Proxy HTTP in uscita** non supportato: le uscite si consentono dal firewall.
+- **Visure**: verificare la convenzione SISTER dell'ente prima di attivare il servizio automatico.
+- Le **superfici delle sedi** oggi sono interna, pavimentata, verde, scoperta, catastale.
+- AURA è in **sviluppo attivo**: leggere le Novità (@/novita.html) e il `CHANGELOG.md` del repository prima
+  della produzione.
+- Questo file e il sito descrivono la **versione generale**: un ente può avere gruppi, argomenti, server MCP,
+  cartelle o modelli diversi.

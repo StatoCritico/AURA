@@ -1,0 +1,48 @@
+{
+  "titolo": "Trovare e capire una sede",
+  "icona": "location_city",
+  "tipo": "vetrina",
+  "intro": "Si parte dalla mappa e si arriva alla scheda completa.",
+  "diapositive": [
+    {
+      "img": "per/pat-mappa-ambito.webp",
+      "alt": "Mappa con il menu Filtra per ambito aperto",
+      "titolo": "Scegli l'ambito",
+      "testo": "«Filtra per ambito» mostra solo le sedi di una zona; «Inquadra le sedi» le porta tutte nella vista.",
+      "link": "@/guida/patrimonio.html#mappa",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/pat-sede.webp",
+      "alt": "Scheda sintetica di una sede sulla mappa, con il collegamento alla scheda",
+      "titolo": "La scheda sintetica",
+      "testo": "Un clic sulla sede mostra indirizzo, tipo e possesso, con i collegamenti a scheda, catasto e padiglioni.",
+      "link": "@/guida/patrimonio.html#mappa-scheda-sintetica",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/pat-scheda-sede.webp",
+      "alt": "Scheda singola della sede con superfici e comandi Catasto della sede, Padiglioni, Correggi sulla mappa",
+      "titolo": "La scheda completa",
+      "testo": "Dati, superfici e possesso della sede. Da qui: «Catasto della sede», «Padiglioni», «Correggi sulla mappa».",
+      "link": "@/guida/patrimonio.html#sedi-immobili",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/pat-modifica.webp",
+      "alt": "Griglia delle sedi con due modifiche da salvare",
+      "titolo": "Correggi i dati",
+      "testo": "Nella griglia un clic sulla cella la modifica; «Salva» conferma tutte le modifiche insieme. Per molti dati: esporta, correggi nel foglio, reimporta con l'anteprima.",
+      "link": "@/guida/patrimonio.html#sedi",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/pat-padiglioni.webp",
+      "alt": "Padiglioni delle sedi divise in corpi di fabbrica",
+      "titolo": "I padiglioni",
+      "testo": "Le sedi grandi sono divise in padiglioni, ciascuno con codice e destinazione.",
+      "link": "@/guida/patrimonio.html#padiglioni",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

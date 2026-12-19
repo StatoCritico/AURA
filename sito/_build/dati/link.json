@@ -1,0 +1,752 @@
+{
+ "_nota": "Piattaforme usate da AURA (agente inventario, 19/12/2026). verificato = data del controllo; verifica = come; null = non verificato. fonte = dove compare nel codice o nei documenti.",
+ "gruppi": [
+  {
+   "chiave": "catasto",
+   "titolo": "Catasto e territorio",
+   "descrizione": "Banche dati catastali e cartografiche usate da Patrimonio e dalla mappa.",
+   "voci": [
+    {
+     "nome": "SISTER – Agenzia delle Entrate",
+     "url": "https://sister.agenziaentrate.gov.it/",
+     "descrizione": "Piattaforma dell'Agenzia delle Entrate per visure catastali, planimetrie e mappe riservata a enti e professionisti convenzionati.",
+     "usato_in": "Patrimonio → Visure (canale SISTER dell'ente)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "visure-sister/, progettazione/aura_visure_sister.md"
+    },
+    {
+     "nome": "Adesione ai servizi SISTER",
+     "url": "https://www.agenziaentrate.gov.it/portale/adesione-ai-servizi-sister",
+     "descrizione": "Come un ente o un professionista chiede l'accesso a SISTER.",
+     "usato_in": "Patrimonio → Visure (prerequisito)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "README di visura-api (zornade)"
+    },
+    {
+     "nome": "Consultazione personale – Agenzia delle Entrate",
+     "url": "https://www.agenziaentrate.gov.it/portale/web/guest/schede/fabbricatiterreni/consultazione-personale",
+     "descrizione": "Visure degli immobili di cui si è intestatari, con SPID o CIE.",
+     "usato_in": "Patrimonio → Visure (canale Consultazione personale)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "progettazione/aura_visure_sister.md"
+    },
+    {
+     "nome": "Cartografia catastale WMS/WFS – Agenzia delle Entrate",
+     "url": "https://www.agenziaentrate.gov.it/portale/web/guest/schede/fabbricatiterreni/consultazione-cartografia-catastale",
+     "descrizione": "Servizi di consultazione della cartografia catastale (WMS) e delle particelle INSPIRE (WFS), licenza CC BY 4.0.",
+     "usato_in": "Patrimonio → Mappa, Identifica, contorni delle sedi; Archivi → Popola → Catasto",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "frontend/src/lib/ui/crediti.dart (catasto-ade); servizi wms/wfs.cartografia.agenziaentrate.gov.it"
+    },
+    {
+     "nome": "VisuraAPI (visura-api)",
+     "url": "https://github.com/zornade/visura-api",
+     "descrizione": "Servizio open source (AGPL-3.0) di Zornade che interroga SISTER: da qui deriva il servizio visure-sister di AURA.",
+     "usato_in": "Patrimonio → Visure (servizio visure-sister)",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "frontend/src/lib/ui/crediti.dart; docker-compose.yml (servizio visure)"
+    },
+    {
+     "nome": "Zornade",
+     "url": "https://zornade.com/",
+     "descrizione": "Piattaforma di dati catastali e territoriali italiani, con API e server MCP (chiave gratuita).",
+     "usato_in": "Archivi → Server MCP → Dati catastali (Zornade); Archivi → Popola → Catasto",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "deploy/k8s/sql/0066_server_mcp.sql; crediti.dart"
+    },
+    {
+     "nome": "zornade-mcp",
+     "url": "https://github.com/zornade/zornade-mcp",
+     "descrizione": "Server MCP (MIT) per i dati catastali, geospaziali e immobiliari italiani.",
+     "usato_in": "Archivi → Server MCP",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "crediti.dart"
+    },
+    {
+     "nome": "ANNCSU – Archivio nazionale dei numeri civici",
+     "url": "https://www.anncsu.gov.it/it/consultazione-dellarchivio/open-data/",
+     "descrizione": "Indirizzari open data di Agenzia delle Entrate e ISTAT, usati per dare le coordinate alle sedi.",
+     "usato_in": "Archivi → Popola da banche dati → Posizioni (ANNCSU)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "crediti.dart (anncsu)"
+    },
+    {
+     "nome": "Geoportale AGEA – ortofoto",
+     "url": "https://geoportale.agea.gov.it/",
+     "descrizione": "Ortofoto RGB 2022-2024 di tutta Italia (CC BY 4.0).",
+     "usato_in": "Patrimonio → Mappa, Manutenzione, Energia (sfondo)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "crediti.dart (ortofoto-agea); ui/patrimonio/mappa_page.dart"
+    },
+    {
+     "nome": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/copyright",
+     "descrizione": "Mappa libera dei contributori di OpenStreetMap (ODbL).",
+     "usato_in": "Patrimonio → Mappa (sfondo)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "crediti.dart (openstreetmap)"
+    },
+    {
+     "nome": "Geoportale Emilia-Romagna (DBTR)",
+     "url": "https://geoportale.regione.emilia-romagna.it/",
+     "descrizione": "Database topografico regionale: corpi degli edifici usati dagli archivi 3D di EuGEnio (esempio di fonte regionale).",
+     "usato_in": "Patrimonio → Mappa (contorni ed edifici 3D)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "crediti.dart (dbtr-er)"
+    }
+   ]
+  },
+  {
+   "chiave": "dati",
+   "titolo": "Dati statistici e anagrafici",
+   "descrizione": "Elenchi ufficiali di comuni, confini e immobili pubblici.",
+   "voci": [
+    {
+     "nome": "ISTAT – Codici dei comuni, delle province e delle regioni",
+     "url": "https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/",
+     "descrizione": "Elenco ufficiale dei comuni con codici ISTAT e codici catastali (Belfiore).",
+     "usato_in": "Archivi → Popola da banche dati → Comuni; Patrimonio → Comuni",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "crediti.dart (istat-comuni)"
+    },
+    {
+     "nome": "ISTAT",
+     "url": "https://www.istat.it/",
+     "descrizione": "Istituto nazionale di statistica: confini delle unità amministrative usati sulla mappa.",
+     "usato_in": "Patrimonio → Mappa (confini)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "crediti.dart (confini-istat)"
+    },
+    {
+     "nome": "comuni-json",
+     "url": "https://github.com/matteocontrini/comuni-json",
+     "descrizione": "Elenco dei comuni italiani con gli abitanti (dati ISTAT), per i nomi dei comuni sulla mappa.",
+     "usato_in": "Patrimonio → Mappa",
+     "verificato": null,
+     "verifica": "non verificato: il servizio di lettura di GitHub non era disponibile",
+     "fonte": "crediti.dart (comuni-json)"
+    },
+    {
+     "nome": "MEF – Patrimonio della PA",
+     "url": "https://www.de.mef.gov.it/it/attivita_istituzionali/patrimonio_pubblico/",
+     "descrizione": "Censimento degli immobili pubblici del Dipartimento del Tesoro (CC BY 4.0).",
+     "usato_in": "Archivi → Censimento MEF; Archivi → Popola → Sedi",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "crediti.dart (mef-immobili); ui/archivi/archivi_page.dart"
+    }
+   ]
+  },
+  {
+   "chiave": "normativa",
+   "titolo": "Normativa e giurisprudenza",
+   "descrizione": "Fonti ufficiali delle norme, delle sentenze e dei pareri usate dalla libreria normativa e dall'assistente specialistico.",
+   "voci": [
+    {
+     "nome": "Normattiva",
+     "url": "https://www.normattiva.it/",
+     "descrizione": "Il portale della legge vigente (IPZS): testi delle norme, aggiornati ogni notte da AURA tramite le API OpenData.",
+     "usato_in": "Atti → Libreria normativa; Archivi → Aggiornamenti; assistente specialistico; avvisi normativi",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": ".env.example (NORMATTIVA_BASE_URL); crediti.dart"
+    },
+    {
+     "nome": "Normattiva – Open data",
+     "url": "https://dati.normattiva.it/",
+     "descrizione": "Dati aperti e API di Normattiva.",
+     "usato_in": "normattiva-sync, Archivi → Aggiornamenti",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": ".env.example (api.normattiva.it)"
+    },
+    {
+     "nome": "normattiva-mcp",
+     "url": "https://github.com/adellorto/normattiva-mcp",
+     "descrizione": "Server MCP (MIT) per le API di Normattiva, avviabile con il profilo mcp.",
+     "usato_in": "Archivi → Server MCP → Normattiva",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "docker-compose.yml (mcp-normattiva-adellorto); crediti.dart"
+    },
+    {
+     "nome": "EUR-Lex",
+     "url": "https://eur-lex.europa.eu/",
+     "descrizione": "Diritto dell'Unione europea in italiano (endpoint SPARQL CELLAR).",
+     "usato_in": "Assistente specialistico; strumenti MCP eurlex_atto ed eurlex_cerca",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "crediti.dart (eur-lex)"
+    },
+    {
+     "nome": "Gazzetta Ufficiale",
+     "url": "https://www.gazzettaufficiale.it/",
+     "descrizione": "Pubblicazione ufficiale degli atti normativi; collegamenti negli elenchi degli argomenti.",
+     "usato_in": "Archivi → Argomenti (fonti)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "pacchetto/specialistica/*.yaml"
+    },
+    {
+     "nome": "OpenGA – Giustizia amministrativa",
+     "url": "https://openga.giustizia-amministrativa.it/about",
+     "descrizione": "Open data delle sentenze di TAR e Consiglio di Stato (CC BY 4.0).",
+     "usato_in": "Strumento MCP giustizia_amministrativa_cerca",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "crediti.dart (openga)"
+    },
+    {
+     "nome": "Corte dei conti",
+     "url": "https://www.corteconti.it/",
+     "descrizione": "Deliberazioni e sentenze della Corte dei conti, raccolte ogni notte negli argomenti Edilizia e Lavori pubblici.",
+     "usato_in": "Archivi → Argomenti (raccoglitore corte_conti)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "common/specialistica/raccoglitori; .env.example (SPECIALISTICA_RACCOGLITORI)"
+    },
+    {
+     "nome": "SentenzeWeb – Corte di cassazione",
+     "url": "https://www.italgiure.giustizia.it/sncass/",
+     "descrizione": "Sentenze della Cassazione; AURA raccoglie quelle in materia ambientale.",
+     "usato_in": "Archivi → Argomenti (raccoglitore cassazione_ambiente)",
+     "verificato": null,
+     "verifica": "non verificato: il sito non ha risposto al controllo automatico",
+     "fonte": ".env.example (SPECIALISTICA_CASSAZIONE_URL); common/specialistica"
+    },
+    {
+     "nome": "Servizio contratti pubblici (MIT)",
+     "url": "https://www.serviziocontrattipubblici.it/",
+     "descrizione": "Servizio del Ministero delle infrastrutture con il supporto giuridico (pareri) sui contratti pubblici.",
+     "usato_in": "Archivi → Argomenti (raccoglitore mit_pareri)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "common/specialistica (serviziocontrattipubblici)"
+    },
+    {
+     "nome": "Vigili del fuoco – Prevenzione incendi",
+     "url": "https://www.vigilfuoco.it/servizi-le-aziende-e-i-professionisti/prevenzione-incendi",
+     "descrizione": "Norme, testi coordinati e chiarimenti di prevenzione incendi.",
+     "usato_in": "Assistente specialistico, argomento Prevenzione incendi",
+     "verificato": "2026-12-19",
+     "verifica": "WebSearch",
+     "fonte": "pacchetto/specialistica/antincendio.yaml; raccoglitore vvf_prevenzione"
+    },
+    {
+     "nome": "GSE – Gestore dei servizi energetici",
+     "url": "https://www.gse.it/",
+     "descrizione": "Regole tecniche e incentivi (Conto Termico, certificati bianchi, comunità energetiche).",
+     "usato_in": "Assistente specialistico, argomento Energia (raccoglitore gse_regole_tecniche)",
+     "verificato": "2026-12-19",
+     "verifica": "WebSearch",
+     "fonte": ".env.example (SPECIALISTICA_GSE_PAGINE)"
+    },
+    {
+     "nome": "MASE – Ministero dell'ambiente e della sicurezza energetica",
+     "url": "https://www.mase.gov.it/",
+     "descrizione": "Portale tematico sorvegliato per le norme di ambiente ed energia.",
+     "usato_in": "Archivi → Argomenti (raccoglitore portali)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "CHANGELOG.md (raccoglitore portali)"
+    },
+    {
+     "nome": "MIMIT – Ministero delle imprese e del made in Italy",
+     "url": "https://www.mimit.gov.it/",
+     "descrizione": "Portale tematico sorvegliato (impianti, energia).",
+     "usato_in": "Archivi → Argomenti (raccoglitore portali)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "CHANGELOG.md"
+    },
+    {
+     "nome": "Ministero del lavoro",
+     "url": "https://www.lavoro.gov.it/",
+     "descrizione": "Portale tematico sorvegliato per la sicurezza sul lavoro.",
+     "usato_in": "Archivi → Argomenti (raccoglitore portali)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "CHANGELOG.md"
+    },
+    {
+     "nome": "DG ABAP – Ministero della cultura",
+     "url": "https://dgabap.cultura.gov.it/",
+     "descrizione": "Portale tematico sorvegliato per i vincoli paesaggistici e culturali.",
+     "usato_in": "Archivi → Argomenti (raccoglitore portali)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "CHANGELOG.md"
+    },
+    {
+     "nome": "ARERA",
+     "url": "https://www.arera.it/",
+     "descrizione": "Autorità di regolazione per energia, reti e ambiente: delibere collegate agli elenchi.",
+     "usato_in": "Archivi → Argomenti (fonti di Energia)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "pacchetto/specialistica/energia.yaml"
+    },
+    {
+     "nome": "BURERT – Bollettino ufficiale Emilia-Romagna",
+     "url": "https://bur.regione.emilia-romagna.it/",
+     "descrizione": "Bollettino regionale: esempio di fonte per la normativa regionale e i bandi.",
+     "usato_in": "Assistente specialistico, normativa regionale (raccoglitore burert)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": ".env.example (SPECIALISTICA_RACCOGLITORI)"
+    },
+    {
+     "nome": "Demetra – normativa Emilia-Romagna",
+     "url": "https://demetra.regione.emilia-romagna.it/",
+     "descrizione": "Banca dati delle leggi e dei regolamenti regionali dell'Emilia-Romagna.",
+     "usato_in": "Assistente specialistico, normativa regionale (raccoglitore demetra)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": ".env.example"
+    },
+    {
+     "nome": "ARPAE Emilia-Romagna",
+     "url": "https://www.arpae.it/",
+     "descrizione": "Agenzia regionale per l'ambiente: normativa e novità ambientali.",
+     "usato_in": "Assistente specialistico, argomento Ambiente (raccoglitore arpae_normativa)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": ".env.example"
+    }
+   ]
+  },
+  {
+   "chiave": "contratti-pubblici",
+   "titolo": "Contratti pubblici e trasparenza",
+   "descrizione": "Banche dati e schemi nazionali per contratti, trasparenza e accessibilità.",
+   "voci": [
+    {
+     "nome": "ANAC – Autorità nazionale anticorruzione",
+     "url": "https://www.anticorruzione.it/",
+     "descrizione": "Schemi di pubblicazione di Amministrazione trasparente, delibere e Banca dati nazionale dei contratti pubblici (BDNCP).",
+     "usato_in": "Trasparenza → Verifiche ANAC; Anticorruzione",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "common/trasparenza/schemi; progettazione/trasparenza.md"
+    },
+    {
+     "nome": "Open data ANAC",
+     "url": "https://dati.anticorruzione.it/opendata",
+     "descrizione": "Dati aperti della BDNCP (CC BY-SA 4.0): contratti per CIG e aggiudicatari.",
+     "usato_in": "Archivi → Popola da banche dati → Contratti e Operatori",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "crediti.dart (anac-opendata)"
+    },
+    {
+     "nome": "anac-mcp",
+     "url": "https://github.com/SimonBerg255/anac-mcp",
+     "descrizione": "Server MCP per i dati dei contratti pubblici della BDNCP; non incluso nell'installazione, solo configurabile.",
+     "usato_in": "Archivi → Server MCP → Contratti pubblici (ANAC)",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "crediti.dart (anac-mcp)"
+    },
+    {
+     "nome": "AgID – Form accessibilità",
+     "url": "https://form.agid.gov.it/",
+     "descrizione": "Piattaforma AgID per la dichiarazione di accessibilità delle pagine pubbliche.",
+     "usato_in": "Pagine pubbliche della mappatura e dei procedimenti",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "manuale/accessibilita_pagine_pubbliche.md"
+    },
+    {
+     "nome": "AgID",
+     "url": "https://www.agid.gov.it/",
+     "descrizione": "Agenzia per l'Italia digitale: linee guida di accessibilità; portale sorvegliato.",
+     "usato_in": "Pagine pubbliche; Archivi → Argomenti (raccoglitore portali)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "manuale/accessibilita_pagine_pubbliche.md; CHANGELOG.md"
+    }
+   ]
+  },
+  {
+   "chiave": "sanita",
+   "titolo": "Sanità",
+   "descrizione": "Dati sanitari regionali usati dal server MCP «Posti letto e degenze (SISEPS)» e dall'argomento Sanità.",
+   "voci": [
+    {
+     "nome": "SISEPS – Regione Emilia-Romagna",
+     "url": "https://salute.regione.emilia-romagna.it/siseps",
+     "descrizione": "Sistema informativo politiche per la salute e politiche sociali: flussi su posti letto e ricoveri.",
+     "usato_in": "Archivi → Server MCP → Posti letto e degenze (SISEPS)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP e WebSearch",
+     "fonte": "documenti del progetto (server MCP SISEPS, consegnato)"
+    },
+    {
+     "nome": "ReportER – Regione Emilia-Romagna",
+     "url": "https://reporter.regione.emilia-romagna.it/ReportER/",
+     "descrizione": "Reportistica regionale delle banche dati sanitarie: posti letto e giornate di degenza per stabilimento.",
+     "usato_in": "Archivi → Server MCP → Posti letto e degenze (SISEPS) (il worker deve raggiungere reporter.regione.emilia-romagna.it)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP e WebSearch",
+     "fonte": "documenti del progetto (server MCP SISEPS, consegnato)"
+    }
+   ]
+  },
+  {
+   "chiave": "ia",
+   "titolo": "Intelligenza artificiale e MCP",
+   "descrizione": "Modelli linguistici interni ed esterni, ricerca web e protocollo MCP.",
+   "voci": [
+    {
+     "nome": "Ollama",
+     "url": "https://ollama.com/",
+     "descrizione": "Esecuzione di modelli linguistici sul server dell'ente (provider predefinito, interno).",
+     "usato_in": "LLM_PROVIDER=ollama",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": ".env.example"
+    },
+    {
+     "nome": "vLLM",
+     "url": "https://docs.vllm.ai/",
+     "descrizione": "Server di inferenza compatibile OpenAI per modelli interni e per gli embedding (es. BAAI/bge-m3).",
+     "usato_in": "LLM_PROVIDER=openai_compatibile; EMBEDDING_BASE_URL",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": ".env.example"
+    },
+    {
+     "nome": "llama.cpp",
+     "url": "https://github.com/ggml-org/llama.cpp",
+     "descrizione": "Esecuzione locale di modelli con API compatibile OpenAI.",
+     "usato_in": "LLM_PROVIDER=openai_compatibile",
+     "verificato": null,
+     "verifica": "non verificato: il servizio di lettura di GitHub non era disponibile",
+     "fonte": ".env.example"
+    },
+    {
+     "nome": "BAAI/bge-m3",
+     "url": "https://huggingface.co/BAAI/bge-m3",
+     "descrizione": "Modello di embedding multilingue per la ricerca per significato.",
+     "usato_in": "EMBEDDING_MODEL (ricerca nella mappatura, procedimenti, specialistico)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": ".env.example"
+    },
+    {
+     "nome": "OpenAI",
+     "url": "https://platform.openai.com/",
+     "descrizione": "Fornitore esterno di modelli (il testo esce dall'ente).",
+     "usato_in": "LLM_PROVIDER=openai o LLM_ESTERNO_PROVIDER",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": ".env.example"
+    },
+    {
+     "nome": "Google AI (Gemini)",
+     "url": "https://ai.google.dev/",
+     "descrizione": "Fornitore esterno di modelli e di embedding.",
+     "usato_in": "LLM_PROVIDER=gemini o LLM_ESTERNO_PROVIDER",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": ".env.example; manuale/installazione_docker.md"
+    },
+    {
+     "nome": "Anthropic (Claude)",
+     "url": "https://www.anthropic.com/",
+     "descrizione": "Fornitore esterno di modelli; con Claude anche lo strumento web_search.",
+     "usato_in": "LLM_PROVIDER=anthropic; Archivi → Ricerca web",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": ".env.example; ui/archivi/ricerca_web.dart"
+    },
+    {
+     "nome": "Brave Search API",
+     "url": "https://brave.com/search/api/",
+     "descrizione": "Motore di ricerca su internet per l'assistente.",
+     "usato_in": "Archivi → Ricerca web",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "ui/archivi/ricerca_web.dart"
+    },
+    {
+     "nome": "Tavily",
+     "url": "https://www.tavily.com/",
+     "descrizione": "Motore di ricerca per agenti IA.",
+     "usato_in": "Archivi → Ricerca web",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "ui/archivi/ricerca_web.dart"
+    },
+    {
+     "nome": "Model Context Protocol",
+     "url": "https://modelcontextprotocol.io/",
+     "descrizione": "Protocollo aperto con cui AURA usa server di dati esterni ed è a sua volta un server MCP.",
+     "usato_in": "Archivi → Server MCP; menu utente → Chiavi per strumenti MCP",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "progettazione/aura_mcp.md"
+    },
+    {
+     "nome": "supergateway",
+     "url": "https://github.com/supercorp-ai/supergateway",
+     "descrizione": "Espone in HTTP un server MCP a riga di comando (usato per normattiva-mcp).",
+     "usato_in": "Contenitore mcp-normattiva-adellorto",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "crediti.dart"
+    },
+    {
+     "nome": "MikeOSS",
+     "url": "https://github.com/open-legal-products/mike",
+     "descrizione": "Piattaforma legale open source (AGPL-3.0): idee riprese senza codice (citazioni verificate, ricerca nei documenti, versioni, approvazione MCP, registro IA, secondo fattore).",
+     "usato_in": "Assistente, I miei atti, Amministrazione",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "crediti.dart (mikeoss); CHANGELOG.md"
+    },
+    {
+     "nome": "BetterCallClaude Italia",
+     "url": "https://github.com/fedec65/bettercallclaude_italia",
+     "descrizione": "Toolkit open source (AGPL-3.0) per il diritto italiano: logica del controllo delle uscite e dello stato dei servizi.",
+     "usato_in": "Amministrazione → Riservatezza, Stato dei servizi",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "crediti.dart"
+    }
+   ]
+  },
+  {
+   "chiave": "identita",
+   "titolo": "Identità, accesso e sicurezza",
+   "descrizione": "Come gli utenti entrano in AURA e nei portali esterni, e il controllo dei segreti nel codice.",
+   "voci": [
+    {
+     "nome": "Keycloak",
+     "url": "https://www.keycloak.org/",
+     "descrizione": "Gestione delle identità open source: accesso unico con OpenID Connect.",
+     "usato_in": "Amministrazione → Accesso → Keycloak",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "progettazione/aura_keycloak.md"
+    },
+    {
+     "nome": "OpenID Connect",
+     "url": "https://openid.net/developers/how-connect-works/",
+     "descrizione": "Standard di autenticazione usato con Keycloak (flusso authorization code con PKCE).",
+     "usato_in": "Accesso con Keycloak",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "progettazione/aura_keycloak.md"
+    },
+    {
+     "nome": "Active Directory Domain Services (Microsoft)",
+     "url": "https://learn.microsoft.com/it-it/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview",
+     "descrizione": "Directory degli utenti dell'ente, interrogata in LDAPS.",
+     "usato_in": "Amministrazione → Accesso → Active Directory",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "ui/admin/ente_accesso.dart"
+    },
+    {
+     "nome": "SPID",
+     "url": "https://www.spid.gov.it/",
+     "descrizione": "Sistema pubblico di identità digitale, con cui si entra nei portali dell'Agenzia delle Entrate.",
+     "usato_in": "Patrimonio → Visure → Accedi",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "progettazione/aura_visure_sister.md"
+    },
+    {
+     "nome": "CIE – Carta d'identità elettronica",
+     "url": "https://www.cartaidentita.interno.gov.it/",
+     "descrizione": "Identità digitale con la carta d'identità elettronica.",
+     "usato_in": "Patrimonio → Visure → Accedi",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "progettazione/aura_visure_sister.md"
+    },
+    {
+     "nome": "Gitleaks",
+     "url": "https://github.com/gitleaks/gitleaks",
+     "descrizione": "Controllo dei segreti (password, chiavi, token) nel codice a ogni pubblicazione.",
+     "usato_in": "Sviluppo e sicurezza del repository",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "CHANGELOG.md (S5); deploy/sviluppo/LEGGIMI_segreti.md"
+    }
+   ]
+  },
+  {
+   "chiave": "integrazioni",
+   "titolo": "Integrazioni e componenti",
+   "descrizione": "Sistemi collegati e componenti dell'installazione.",
+   "voci": [
+    {
+     "nome": "Bitrix24",
+     "url": "https://www.bitrix24.it/",
+     "descrizione": "Gestionale collaborativo: AURA vi scrive il RUP dei contratti con un webhook in uscita.",
+     "usato_in": "Archivi → Webhook",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "ui/archivi/webhook.dart; progettazione/aura_bitrix.md"
+    },
+    {
+     "nome": "NocoBase",
+     "url": "https://www.nocobase.com/",
+     "descrizione": "Piattaforma no-code usata in passato per patrimonio e contratti; oggi tutti i dati si modificano in AURA.",
+     "usato_in": "Storico (non più usato)",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "COORDINAMENTO_AGENTI.md; progettazione/aura_nocobase.md"
+    },
+    {
+     "nome": "LibreOffice",
+     "url": "https://www.libreoffice.org/",
+     "descrizione": "Conversione dei documenti nel servizio converter.",
+     "usato_in": "converter; griglie «Apri in LibreOffice»",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "docker-compose.yml; ui/patrimonio/griglia.dart"
+    },
+    {
+     "nome": "RabbitMQ",
+     "url": "https://www.rabbitmq.com/",
+     "descrizione": "Code dei lavori tra API, worker e converter.",
+     "usato_in": "Installazione",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "docker-compose.yml"
+    },
+    {
+     "nome": "Docker Compose",
+     "url": "https://docs.docker.com/compose/",
+     "descrizione": "Installazione dei servizi con i profili facoltativi (job, visure, mcp, strumenti).",
+     "usato_in": "Installazione",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "docker-compose.yml; deploy/docker/"
+    },
+    {
+     "nome": "Caddy",
+     "url": "https://caddyserver.com/",
+     "descrizione": "Server web davanti all'app nell'installazione Docker di produzione, con i certificati HTTPS.",
+     "usato_in": "deploy/docker",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "deploy/docker/docker-compose.yml; Caddyfile"
+    },
+    {
+     "nome": "Let's Encrypt",
+     "url": "https://letsencrypt.org/",
+     "descrizione": "Certificati HTTPS gratuiti ottenuti da Caddy.",
+     "usato_in": "deploy/docker",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "manuale/installazione_docker.md"
+    },
+    {
+     "nome": "MapLibre GL JS",
+     "url": "https://github.com/maplibre/maplibre-gl-js",
+     "descrizione": "Libreria della mappa 2D e 3D (BSD-3-Clause).",
+     "usato_in": "Patrimonio → Mappa, Manutenzione, Energia",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "crediti.dart"
+    }
+   ]
+  },
+  {
+   "chiave": "progetti",
+   "titolo": "Progetti Stato Critico e progetti di origine",
+   "descrizione": "AURA nasce da atti-pa ed è parte dei progetti open source di Stato Critico.",
+   "voci": [
+    {
+     "nome": "AURA su GitHub",
+     "url": "https://github.com/StatoCritico/AURA",
+     "descrizione": "Repository pubblico di AURA (AGPL-3.0).",
+     "usato_in": "Codice sorgente, segnalazioni",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "publiccode.yml"
+    },
+    {
+     "nome": "EuGEnio",
+     "url": "https://eugenio.statocritico.it/",
+     "descrizione": "Progetto open data per l'analisi energetica e climatica: la mappa 3D di AURA viene dalla sua pagina «Modelli 3D».",
+     "usato_in": "Patrimonio → Mappa, Manutenzione, Energia",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "crediti.dart (eugenio)"
+    },
+    {
+     "nome": "EuGEnio su GitHub",
+     "url": "https://github.com/statocritico/eugenio",
+     "descrizione": "Codice di EuGEnio (AGPL-3.0).",
+     "usato_in": "Mappa del patrimonio",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "crediti.dart"
+    },
+    {
+     "nome": "Pseudomania",
+     "url": "https://pseudomania.statocritico.it/",
+     "descrizione": "Pseudonimizzazione reversibile dei dati personali prima di usare un'IA esterna: progetto affine, non integrato (AURA ha una propria pseudonimizzazione).",
+     "usato_in": "Progetto affine",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "progettazione/aura_pa_common.md"
+    },
+    {
+     "nome": "atti-pa",
+     "url": "https://github.com/francesco74/atti-pa",
+     "descrizione": "Progetto originale di Francesco Bertozzi da cui AURA deriva (redazione e controllo degli atti, trasparenza, anticorruzione).",
+     "usato_in": "Tutta l'applicazione",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "NOTICE; crediti.dart"
+    },
+    {
+     "nome": "pa-common",
+     "url": "https://github.com/francesco74/pa-common",
+     "descrizione": "Libreria comune (AGPL-3.0) per conversione dei documenti, OCR e controlli dei file.",
+     "usato_in": "converter e worker",
+     "verificato": "2026-12-19",
+     "verifica": "WebFetch",
+     "fonte": "crediti.dart"
+    },
+    {
+     "nome": "Developers Italia",
+     "url": "https://developers.italia.it/",
+     "descrizione": "Catalogo del software open source della PA; AURA ha il suo publiccode.yml.",
+     "usato_in": "publiccode.yml",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "publiccode.yml"
+    },
+    {
+     "nome": "Editor di publiccode.yml",
+     "url": "https://publiccode-editor.developers.italia.it/",
+     "descrizione": "Strumento per scrivere e validare il file publiccode.yml.",
+     "usato_in": "publiccode.yml",
+     "verificato": "2026-12-19",
+     "verifica": "richiesta HTTP",
+     "fonte": "publiccode.yml"
+    }
+   ]
+  }
+ ]
+}

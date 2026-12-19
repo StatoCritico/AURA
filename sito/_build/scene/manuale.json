@@ -1,0 +1,1233 @@
+[
+ {
+  "id": "contratto-elenco",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "contratti/contratti/diretti",
+  "evidenzia": [
+   "ui:scheda-contratti",
+   "ui:sottoscheda-diretti"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 1343,
+   "h": 380
+  }
+ },
+ {
+  "id": "contratto-filtri",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "contratti/contratti/diretti?stato=menu_fase",
+  "evidenzia": [
+   "ui:filtro-categoria",
+   "ui:filtro-fase"
+  ],
+  "ritaglio": {
+   "x": 560,
+   "y": 112,
+   "w": 620,
+   "h": 560
+  },
+  "scala": 2
+ },
+ {
+  "id": "contratto-apri-scheda",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "contratti/contratti/diretti?sel=0",
+  "evidenzia": [
+   "ui:riga-0",
+   {
+    "selettore": "ui:vista-scheda",
+    "margine": 2
+   }
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 228,
+   "w": 1343,
+   "h": 260
+  }
+ },
+ {
+  "id": "contratto-codice",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "contratti/contratti/diretti?stato=scheda&riga=26L03&tab=dati",
+  "evidenzia": [
+   ".rigacampo:nth-child(1)",
+   ".rigacampo:nth-child(3)",
+   ".rigacampo:nth-child(4)"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 300,
+   "w": 1343,
+   "h": 330
+  }
+ },
+ {
+  "id": "contratto-dati",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "contratti/contratti/diretti?stato=scheda&riga=26L03&tab=dati",
+  "evidenzia": [
+   "ui:campo-fase",
+   "ui:campo-rup"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 540,
+   "w": 1343,
+   "h": 360
+  }
+ },
+ {
+  "id": "contratto-assistenti",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "contratti/assistenti",
+  "evidenzia": [
+   "ui:scheda-assistenti"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 1343,
+   "h": 400
+  }
+ },
+ {
+  "id": "contratto-ruoli",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=ruoli",
+  "evidenzia": [
+   "ui:scheda-ruoli",
+   "button:has-text(\"Nuovo ruolo\")"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 262,
+   "w": 1343,
+   "h": 520
+  }
+ },
+ {
+  "id": "contratto-ordini",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=ordini&sel=1",
+  "evidenzia": [
+   "ui:scheda-ordini",
+   "ui:nuovo-ordine"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 262,
+   "w": 1343,
+   "h": 520
+  }
+ },
+ {
+  "id": "contratto-fasi-cartelle",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/fasi",
+  "evidenzia": [
+   "ui:scheda-fasi"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 1343,
+   "h": 700
+  }
+ },
+ {
+  "id": "contratto-crea-atto",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "contratti/contratti/diretti?stato=scheda&riga=26L03&tab=dati",
+  "evidenzia": [
+   ".scorre [data-ui=\"crea-atto\"]"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 300,
+   "w": 1343,
+   "h": 200
+  },
+  "scala": 2
+ },
+ {
+  "id": "contratto-cronologia",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=cronologia",
+  "evidenzia": [
+   "ui:scheda-cronologia"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 262,
+   "w": 1343,
+   "h": 600
+  }
+ },
+ {
+  "id": "contratto-documenti",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=documenti",
+  "evidenzia": [
+   "ui:scheda-documenti"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 262,
+   "w": 1343,
+   "h": 420
+  }
+ },
+ {
+  "id": "contratto-storico",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=storico",
+  "evidenzia": [
+   "ui:scheda-storico"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 262,
+   "w": 1343,
+   "h": 380
+  }
+ },
+ {
+  "id": "assistente-apri",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/assistente?stato=vuota",
+  "evidenzia": [
+   "ui:scheda-assistente"
+  ]
+ },
+ {
+  "id": "assistente-argomento",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/assistente?stato=risposta",
+  "evidenzia": [
+   {
+    "selettore": "ui:argomento-antincendio",
+    "margine": 3
+   },
+   {
+    "selettore": "ui:regione-assistente",
+    "margine": 4
+   }
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 118,
+   "w": 1003,
+   "h": 180
+  },
+  "scala": 2
+ },
+ {
+  "id": "assistente-fonti-opzioni",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/assistente?stato=risposta",
+  "evidenzia": [
+   {
+    "selettore": "span.riga:has-text(\"Solo fonti normative ufficiali vigenti\")",
+    "margine": 3
+   },
+   {
+    "selettore": "ui:integra-rag",
+    "margine": 3
+   },
+   {
+    "selettore": "ui:integra-internet",
+    "margine": 3
+   }
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 160,
+   "w": 1003,
+   "h": 150
+  },
+  "scala": 2
+ },
+ {
+  "id": "assistente-domanda",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/assistente?stato=risposta",
+  "evidenzia": [
+   "ui:campo-messaggio",
+   {
+    "selettore": "ui:invia",
+    "forma": "cerchio",
+    "margine": 4
+   }
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 300,
+   "w": 1003,
+   "h": 600
+  }
+ },
+ {
+  "id": "assistente-risposta",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/assistente?stato=risposta",
+  "evidenzia": [
+   {
+    "selettore": "[data-ui=\"citazione\"]",
+    "margine": 3
+   }
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 300,
+   "w": 1003,
+   "h": 440
+  }
+ },
+ {
+  "id": "assistente-citazione",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/assistente?stato=risposta&citazione=v",
+  "ritaglio": {
+   "selettore": "ui:dialogo-citazione",
+   "margine": 16
+  },
+  "scala": 2
+ },
+ {
+  "id": "assistente-fonti-usate",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/assistente?stato=risposta&fonti=1",
+  "evidenzia": [
+   {
+    "selettore": "ui:fonti-usate",
+    "margine": 4
+   }
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 560,
+   "w": 1003,
+   "h": 270
+  },
+  "scala": 2
+ },
+ {
+  "id": "assistente-sanita-rag",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/assistente?stato=sanita",
+  "evidenzia": [
+   {
+    "selettore": "ui:argomento-sanita",
+    "margine": 3
+   },
+   {
+    "selettore": "ui:integra-rag",
+    "margine": 3
+   }
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 1343,
+   "h": 855
+  }
+ },
+ {
+  "id": "assistente-carica",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/assistente?stato=vuota",
+  "evidenzia": [
+   "ui:carica-documenti"
+  ],
+  "ritaglio": {
+   "x": 1100,
+   "y": 118,
+   "w": 340,
+   "h": 190
+  },
+  "scala": 2
+ },
+ {
+  "id": "assistente-documenti",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/assistente?stato=documenti",
+  "evidenzia": [
+   "button:has-text(\"Riassumi\")",
+   "button:has-text(\"Confronta\")",
+   "button:has-text(\"Estrai\")"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 1343,
+   "h": 855
+  }
+ },
+ {
+  "id": "assistente-cerca-anche-in",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/assistente?stato=vuota",
+  "evidenzia": [
+   {
+    "selettore": "div.riga:has(> span.t-bs:text-is(\"Cerca anche in:\"))",
+    "margine": 4
+   }
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 760,
+   "w": 1003,
+   "h": 140
+  },
+  "scala": 2
+ },
+ {
+  "id": "assistente-esterno",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/assistente?stato=vuota&esterno=1",
+  "ritaglio": {
+   "x": 97,
+   "y": 118,
+   "w": 1003,
+   "h": 300
+  },
+  "scala": 2
+ },
+ {
+  "id": "assistente-nuova",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/assistente?stato=risposta",
+  "evidenzia": [
+   "button:has-text(\"Nuova conversazione\")"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 118,
+   "w": 1343,
+   "h": 300
+  }
+ },
+ {
+  "id": "patrimonio-mappa",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/mappa",
+  "evidenzia": [
+   "ui:scheda-mappa",
+   "ui:pannello-livelli"
+  ]
+ },
+ {
+  "id": "patrimonio-ambito",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/mappa?stato=menu_ambito",
+  "evidenzia": [
+   "ui:scelta-ambito"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 110,
+   "w": 1100,
+   "h": 270
+  }
+ },
+ {
+  "id": "patrimonio-sede-mappa",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/mappa?stato=sede",
+  "evidenzia": [
+   {
+    "selettore": "ui:riquadro-sede",
+    "margine": 4
+   }
+  ],
+  "ritaglio": {
+   "x": 280,
+   "y": 174,
+   "w": 860,
+   "h": 560
+  }
+ },
+ {
+  "id": "patrimonio-viste",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/mappa?modo3d=modello",
+  "evidenzia": [
+   "ui:modo-mappa"
+  ]
+ },
+ {
+  "id": "patrimonio-sedi",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/sedi/immobili?sel=0",
+  "evidenzia": [
+   "ui:scheda-sedi",
+   {
+    "selettore": "ui:vista-scheda",
+    "margine": 2
+   }
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 1343,
+   "h": 520
+  }
+ },
+ {
+  "id": "patrimonio-scheda-sede",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/sedi/immobili?stato=scheda&riga=2OSP",
+  "evidenzia": [
+   "button:has-text(\"Catasto della sede\")",
+   "button:has-text(\"Padiglioni\")",
+   "button:has-text(\"Correggi sulla mappa\")"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 118,
+   "w": 1343,
+   "h": 520
+  }
+ },
+ {
+  "id": "patrimonio-superfici",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/sedi/immobili?stato=scheda&riga=2OSP",
+  "azioni": [
+   {
+    "eval": "document.querySelector('.scorre').scrollTop = 400"
+   },
+   {
+    "wait": 100
+   }
+  ],
+  "evidenzia": [
+   ".rigacampo:has-text(\"Superficie interna\")",
+   ".rigacampo:has-text(\"Superficie pavimentata\")",
+   ".rigacampo:has-text(\"Superficie verde\")",
+   ".rigacampo:has-text(\"Superficie scoperta\")"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 194,
+   "w": 1343,
+   "h": 600
+  }
+ },
+ {
+  "id": "patrimonio-salva",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/sedi/immobili?stato=modifica&sel=0",
+  "evidenzia": [
+   "ui:salva-griglia"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 206,
+   "w": 1343,
+   "h": 200
+  },
+  "scala": 2
+ },
+ {
+  "id": "patrimonio-padiglioni",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/padiglioni",
+  "evidenzia": [
+   "ui:scheda-padiglioni",
+   ".campo:has-text(\"Sede (solo divise in padiglioni)\")"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 1343,
+   "h": 380
+  }
+ },
+ {
+  "id": "patrimonio-identifica",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/identifica",
+  "evidenzia": [
+   "ui:sede-da-correggere",
+   "ui:carica-particelle"
+  ]
+ },
+ {
+  "id": "patrimonio-identifica-pannello",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/identifica",
+  "evidenzia": [
+   "ui:anteprima-conferma"
+  ],
+  "ritaglio": {
+   "x": 760,
+   "y": 174,
+   "w": 680,
+   "h": 726
+  }
+ },
+ {
+  "id": "patrimonio-identifica-conferma",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/identifica?stato=anteprima",
+  "evidenzia": [
+   "ui:conferma-identifica"
+  ],
+  "ritaglio": {
+   "selettore": "ui:dialogo-anteprima",
+   "margine": 16
+  },
+  "scala": 2
+ },
+ {
+  "id": "patrimonio-catasto",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/catasto?sede=2OSP",
+  "evidenzia": [
+   "ui:scheda-catasto",
+   ".campo:has-text(\"Sede\")"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 1343,
+   "h": 380
+  }
+ },
+ {
+  "id": "atto-dal-contratto",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "contratti/contratti/diretti?sel=0",
+  "evidenzia": [
+   "ui:riga-0",
+   "ui:crea-atto"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 1343,
+   "h": 400
+  }
+ },
+ {
+  "id": "atto-miei-atti",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/miei_atti",
+  "evidenzia": [
+   "ui:filtro-contratto",
+   "ui:nuovo-atto"
+  ]
+ },
+ {
+  "id": "atto-nuovo-contratto",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/miei_atti?stato=nuovo&contratto=26L03",
+  "evidenzia": [
+   "ui:tipo-atto",
+   "ui:scelta-contratto"
+  ],
+  "ritaglio": {
+   "selettore": "ui:dialogo-nuovo-atto",
+   "margine": 16
+  }
+ },
+ {
+  "id": "atto-nuovo-modello",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/miei_atti?stato=nuovo&contratto=26L03",
+  "evidenzia": [
+   "ui:scelta-fase",
+   "ui:scelta-modello"
+  ],
+  "ritaglio": {
+   "selettore": "ui:dialogo-nuovo-atto",
+   "margine": 16
+  }
+ },
+ {
+  "id": "atto-nuovo-crea",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/miei_atti?stato=nuovo&contratto=26L03",
+  "evidenzia": [
+   ".dialogo .campo:has-text(\"Codice dei contratti pubblici\")",
+   {
+    "selettore": "ui:crea",
+    "margine": 4
+   }
+  ],
+  "ritaglio": {
+   "selettore": "ui:dialogo-nuovo-atto",
+   "margine": 16
+  }
+ },
+ {
+  "id": "atto-domande",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/miei_atti?stato=editor",
+  "evidenzia": [
+   {
+    "selettore": "[data-ui=\"pannello-compila\"] .riga:has(.segmenti)",
+    "margine": 3
+   }
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 573,
+   "h": 380
+  },
+  "scala": 2
+ },
+ {
+  "id": "atto-dati",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/miei_atti?stato=editor",
+  "evidenzia": [
+   "ui:campo-operatore"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 420,
+   "w": 573,
+   "h": 480
+  },
+  "scala": 2
+ },
+ {
+  "id": "atto-segnaposto",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/miei_atti?stato=editor",
+  "evidenzia": [
+   {
+    "selettore": ".dato.manca",
+    "margine": 4
+   },
+   {
+    "selettore": ".dato.attivo",
+    "margine": 3
+   }
+  ],
+  "ritaglio": {
+   "x": 670,
+   "y": 300,
+   "w": 770,
+   "h": 440
+  },
+  "scala": 2
+ },
+ {
+  "id": "atto-riferimenti",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/miei_atti?stato=editor",
+  "azioni": [
+   {
+    "eval": "document.querySelector('[data-ui=pannello-compila] .scorre').scrollTop = 600"
+   },
+   {
+    "wait": 100
+   }
+  ],
+  "evidenzia": [
+   "button:has-text(\"Aggiungi riferimenti dalla libreria normativa\")"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 420,
+   "w": 573,
+   "h": 480
+  },
+  "scala": 2
+ },
+ {
+  "id": "atto-checklist",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/miei_atti?stato=editor&esiti=1",
+  "evidenzia": [
+   "ui:verifica-checklist"
+  ],
+  "ritaglio": {
+   "x": 670,
+   "y": 105,
+   "w": 770,
+   "h": 210
+  },
+  "scala": 2
+ },
+ {
+  "id": "atto-scarica-versioni",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/miei_atti?stato=editor",
+  "evidenzia": [
+   "ui:scarica-atto",
+   "button:has-text(\"Versioni\")"
+  ],
+  "ritaglio": {
+   "x": 670,
+   "y": 105,
+   "w": 770,
+   "h": 90
+  },
+  "scala": 2
+ },
+ {
+  "id": "atto-controllo",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/controllo",
+  "evidenzia": [
+   "ui:scheda-controllo"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 1343,
+   "h": 360
+  }
+ },
+ {
+  "id": "atto-modelli",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "atti/modelli",
+  "evidenzia": [
+   "ui:scheda-modelli"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 1343,
+   "h": 560
+  },
+  "alt": "Atti, Modelli e checklist: elenco dei modelli di atto con codice, versione, fase e stato"
+ },
+ {
+  "id": "visure-accedi",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/visure/accedi",
+  "evidenzia": [
+   "ui:canale-visure",
+   "ui:apri-accesso"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 1343,
+   "h": 300
+  }
+ },
+ {
+  "id": "visure-spid",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/visure/accedi?stato=aperto",
+  "evidenzia": [
+   {
+    "selettore": "ui:barra-sessione-visure",
+    "margine": 2
+   },
+   {
+    "selettore": "ui:schermata-remota",
+    "margine": 4
+   }
+  ]
+ },
+ {
+  "id": "visure-pronta",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/visure/accedi?stato=pronta",
+  "evidenzia": [
+   {
+    "selettore": "ui:barra-sessione-visure",
+    "margine": 2
+   },
+   {
+    "selettore": "span:text-is(\"Accesso riuscito: passa alla scheda Scarica.\")",
+    "margine": 4
+   }
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 118,
+   "w": 1343,
+   "h": 600
+  }
+ },
+ {
+  "id": "visure-sedi",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/visure/scarica",
+  "evidenzia": [
+   "ui:scheda-scarica",
+   "ui:elenco-sedi-visure"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 118,
+   "w": 1343,
+   "h": 520
+  }
+ },
+ {
+  "id": "visure-documenti",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/visure/scarica",
+  "azioni": [
+   {
+    "eval": "document.querySelector('.scorre').scrollTop = 600"
+   },
+   {
+    "wait": 100
+   }
+  ],
+  "evidenzia": [
+   "ui:documenti-visure",
+   "ui:avvia-scarico"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 190,
+   "w": 1343,
+   "h": 710
+  }
+ },
+ {
+  "id": "visure-in-corso",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/visure/scarica?stato=in_corso",
+  "azioni": [
+   {
+    "eval": "const s = document.querySelector('.scorre'); s.scrollTop = s.scrollHeight"
+   },
+   {
+    "wait": 100
+   }
+  ],
+  "evidenzia": [
+   "button:has-text(\"Ferma\")"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 190,
+   "w": 1343,
+   "h": 710
+  }
+ },
+ {
+  "id": "visure-archivio",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/visure/archivio",
+  "evidenzia": [
+   "ui:scheda-archivio",
+   {
+    "selettore": "[data-tip=\"Rileggi la cartella\"]",
+    "forma": "cerchio",
+    "margine": 4
+   },
+   {
+    "selettore": "[data-tip=\"Scarica il file\"]",
+    "forma": "cerchio",
+    "margine": 4
+   }
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 118,
+   "w": 1343,
+   "h": 600
+  }
+ },
+ {
+  "id": "visure-allinea",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/visure/allinea",
+  "evidenzia": [
+   "ui:scheda-allinea",
+   "button:has-text(\"Avanti\")"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 118,
+   "w": 1343,
+   "h": 560
+  }
+ },
+ {
+  "id": "visure-da-identifica",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/identifica?stato=anteprima",
+  "evidenzia": [
+   {
+    "selettore": ".dialogo .riga:has-text(\"Chiedi le visure delle particelle aggiunte\")",
+    "margine": 4
+   }
+  ],
+  "ritaglio": {
+   "selettore": "ui:dialogo-anteprima",
+   "margine": 16
+  },
+  "scala": 2
+ },
+ {
+  "id": "visure-catasto",
+  "pagina": "manuale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "url": "patrimonio/catasto?sede=2OSP",
+  "evidenzia": [
+   "ui:scheda-catasto"
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 1343,
+   "h": 330
+  }
+ }
+]

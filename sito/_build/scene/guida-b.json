@@ -1,0 +1,718 @@
+[
+ {
+  "id": "guida-modo-guida",
+  "pagina": "guida-b",
+  "url": "archivi/server_mcp/specialistica?modo=guida",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:pulsante-guida"
+  ],
+  "alt": "Archivi con la modalità guida attiva: velo sulla pagina e indicazione «Guida: fai clic su una voce o su un controllo»"
+ },
+ {
+  "id": "guida-finestra",
+  "pagina": "guida-b",
+  "url": "archivi/pacchetti?guida=Pacchetti",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Finestra della guida della sezione Archivi aperta sopra la pagina",
+  "evidenzia": []
+ },
+ {
+  "id": "guida-colori-schede",
+  "pagina": "guida-b",
+  "url": "archivi/ricerca_web",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "ritaglio": {
+   "selettore": "ui:barra-schede",
+   "margine": 6
+  },
+  "scala": 2,
+  "evidenzia": [
+   {
+    "selettore": "ui:scheda-ricerca_web",
+    "margine": 3
+   }
+  ],
+  "alt": "Barra delle schede di Archivi: la scheda Ricerca web in arancio perché non è configurata"
+ },
+ {
+  "id": "guida-suggerimento",
+  "pagina": "guida-b",
+  "url": "archivi/server_mcp/zornade",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "azioni": [
+   {
+    "hover": "ui:interno-esterno"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "ritaglio": {
+   "x": 820,
+   "y": 120,
+   "w": 620,
+   "h": 200
+  },
+  "scala": 2,
+  "alt": "Suggerimento che compare fermando il puntatore sul selettore Interno/Esterno",
+  "evidenzia": []
+ },
+ {
+  "id": "manutenzione",
+  "pagina": "guida-b",
+  "url": "manutenzione",
+  "evidenzia": [
+   {
+    "selettore": "ui:edificio-2OSP",
+    "margine": 2
+   }
+  ],
+  "alt": "Manutenzione: elenco degli edifici a sinistra e mappa dell'edificio scelto a destra"
+ },
+ {
+  "id": "manutenzione-elenco",
+  "pagina": "guida-b",
+  "url": "manutenzione?dismessi=1",
+  "ritaglio": {
+   "x": 64,
+   "y": 56,
+   "w": 620,
+   "h": 130
+  },
+  "scala": 2,
+  "evidenzia": [
+   {
+    "selettore": ".chip:has-text(\"Anche dismessi\")",
+    "margine": 4
+   }
+  ],
+  "alt": "Casella di ricerca degli edifici, filtro per ambito e chip «Anche dismessi»"
+ },
+ {
+  "id": "manutenzione-comandi",
+  "pagina": "guida-b",
+  "url": "manutenzione",
+  "ritaglio": {
+   "x": 690,
+   "y": 56,
+   "w": 590,
+   "h": 80
+  },
+  "scala": 2,
+  "evidenzia": [
+   "ui:modo-mappa",
+   {
+    "selettore": ".btn:has-text(\"Torna all'edificio\")",
+    "margine": 4
+   }
+  ],
+  "alt": "Comandi della mappa: viste 2D, 3D e Modello e pulsante «Torna all'edificio»"
+ },
+ {
+  "id": "energia",
+  "pagina": "guida-b",
+  "url": "energia?edificio=3FOL",
+  "alt": "Energia: elenco degli edifici e vista 3D dell'edificio scelto",
+  "evidenzia": []
+ },
+ {
+  "id": "energia-modello",
+  "pagina": "guida-b",
+  "url": "energia?modo3d=modello",
+  "evidenzia": [
+   "ui:modo-mappa"
+  ],
+  "alt": "Energia in vista Modello: edifici con tetti e finestre"
+ },
+ {
+  "id": "archivi-pacchetti",
+  "pagina": "guida-b",
+  "url": "archivi/pacchetti",
+  "viewport": {
+   "w": 1440,
+   "h": 680
+  },
+  "evidenzia": [
+   {
+    "selettore": ".btn:has-text(\"Carica un pacchetto (.zip)\")",
+    "margine": 4
+   }
+  ],
+  "alt": "Archivi, Pacchetti: pacchetti installati con le versioni e un aggiornamento disponibile"
+ },
+ {
+  "id": "archivi-censimento-mef",
+  "pagina": "guida-b",
+  "url": "archivi/censimento_mef",
+  "viewport": {
+   "w": 1440,
+   "h": 680
+  },
+  "alt": "Archivi, Censimento MEF: dati del censimento degli immobili pubblici scaricati dal MEF o caricati da file, e confronto con sedi e catasto",
+  "evidenzia": []
+ },
+ {
+  "id": "archivi-popola",
+  "pagina": "guida-b",
+  "url": "archivi/popola/sedi",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   {
+    "selettore": ".btn:has-text(\"Confronta sedi\")",
+    "margine": 4
+   }
+  ],
+  "alt": "Popola da banche dati, Sedi: dati del censimento MEF e confronto con le sedi e il catasto in archivio"
+ },
+ {
+  "id": "archivi-aggiornamenti",
+  "pagina": "guida-b",
+  "url": "archivi/aggiornamenti",
+  "viewport": {
+   "w": 1440,
+   "h": 680
+  },
+  "alt": "Archivi, Aggiornamenti: fonti aggiornate ogni notte e temi sorvegliati",
+  "evidenzia": []
+ },
+ {
+  "id": "archivi-monitor",
+  "pagina": "guida-b",
+  "url": "archivi/monitor_convenzioni",
+  "viewport": {
+   "w": 1440,
+   "h": 680
+  },
+  "evidenzia": [
+   {
+    "selettore": ".btn:has-text(\"Aggiungi pagina\")",
+    "margine": 4
+   }
+  ],
+  "alt": "Monitor convenzioni: pagine di convenzioni e listini controllate ogni notte"
+ },
+ {
+  "id": "archivi-server-mcp",
+  "pagina": "guida-b",
+  "url": "archivi/server_mcp/normattiva",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:prova-mcp"
+  ],
+  "alt": "Server MCP, Normattiva: indirizzo, chiave, Interno/Esterno, Attivo e strumenti letti con la prova"
+ },
+ {
+  "id": "archivi-server-mcp-interruttori",
+  "pagina": "guida-b",
+  "url": "archivi/server_mcp/zornade",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "ritaglio": {
+   "selettore": "ui:scheda-server-mcp",
+   "margine": 8
+  },
+  "evidenzia": [
+   "ui:interno-esterno",
+   "ui:attivo-mcp"
+  ],
+  "alt": "Server MCP di Zornade: selettore Interno/Esterno, interruttore Attivo e chiave salvata cifrata"
+ },
+ {
+  "id": "archivi-server-mcp-siseps",
+  "pagina": "guida-b",
+  "url": "archivi/server_mcp/siseps",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Server MCP «Posti letto e degenze (SISEPS)», usato dall'argomento Sanità",
+  "evidenzia": []
+ },
+ {
+  "id": "archivi-argomenti",
+  "pagina": "guida-b",
+  "url": "archivi/argomenti/fonti?argomento=sanita",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   {
+    "selettore": ".btn:has-text(\"Conferma\")",
+    "margine": 4
+   }
+  ],
+  "alt": "Argomenti, Fonti per argomento: elenco degli argomenti e tabella delle fonti di Sanità con una novità da confermare"
+ },
+ {
+  "id": "archivi-argomenti-aggiornamento",
+  "pagina": "guida-b",
+  "url": "archivi/argomenti/aggiornamento",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   {
+    "selettore": ".btn:has-text(\"Applica aggiornamento\")",
+    "margine": 4
+   }
+  ],
+  "alt": "Aggiornamento e distribuzione: ultimo giro notturno, server di distribuzione degli elenchi e regione dell'ente"
+ },
+ {
+  "id": "archivi-ricerca-web",
+  "pagina": "guida-b",
+  "url": "archivi/ricerca_web",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Ricerca web: motore, chiave API e domini preferiti, con l'avviso di funzione non configurata",
+  "evidenzia": []
+ },
+ {
+  "id": "archivi-webhook",
+  "pagina": "guida-b",
+  "url": "archivi/webhook",
+  "viewport": {
+   "w": 1440,
+   "h": 680
+  },
+  "alt": "Webhook: indirizzo del collegamento, mappatura dei campi e sincronizzazione dei RUP con anteprima",
+  "evidenzia": []
+ },
+ {
+  "id": "archivi-percorsi",
+  "pagina": "guida-b",
+  "url": "archivi/percorsi",
+  "viewport": {
+   "w": 1440,
+   "h": 680
+  },
+  "alt": "Archivi, Percorsi: cartelle dell'archivio usate da AURA",
+  "evidenzia": []
+ },
+ {
+  "id": "trasparenza-verifiche",
+  "pagina": "guida-b",
+  "url": "trasparenza/verifiche_anac/analisi",
+  "evidenzia": [
+   {
+    "selettore": ".btn:has-text(\"Avvia l'analisi\")",
+    "margine": 4
+   }
+  ],
+  "alt": "Verifiche ANAC, Analisi: tipo di atto, pagina web da analizzare e «Avvia l'analisi»"
+ },
+ {
+  "id": "trasparenza-avviate",
+  "pagina": "guida-b",
+  "url": "trasparenza/verifiche_anac/avviate",
+  "alt": "Verifiche ANAC, Analisi avviate: un'analisi conclusa e una in corso",
+  "evidenzia": []
+ },
+ {
+  "id": "trasparenza-anticorruzione",
+  "pagina": "guida-b",
+  "url": "trasparenza/anticorruzione/elenco",
+  "alt": "Anticorruzione, Elenco: procedimenti con area, struttura responsabile, rischio, termine e dati art. 35",
+  "evidenzia": []
+ },
+ {
+  "id": "trasparenza-art35",
+  "pagina": "guida-b",
+  "url": "trasparenza/anticorruzione/elenco?stato=art35",
+  "ritaglio": {
+   "selettore": "ui:dialogo-art35",
+   "margine": 12
+  },
+  "alt": "Dialogo «Dati per la trasparenza (art. 35)» di un procedimento",
+  "evidenzia": []
+ },
+ {
+  "id": "trasparenza-performance",
+  "pagina": "guida-b",
+  "url": "trasparenza/performance/obiettivi",
+  "alt": "Performance, Obiettivi: obiettivi del PIAO di una struttura con il completamento",
+  "evidenzia": []
+ },
+ {
+  "id": "strumenti-da-pdf",
+  "pagina": "guida-b",
+  "url": "strumenti/da_pdf",
+  "evidenzia": [
+   "ui:scegli-pdf"
+  ],
+  "alt": "Da PDF a documento modificabile: formato del documento, «Scegli il PDF e converti» e conversioni dell'ultimo giorno"
+ },
+ {
+  "id": "strumenti-feedback",
+  "pagina": "guida-b",
+  "url": "strumenti/feedback",
+  "alt": "Ricerche e feedback, Senza risposta: domande che non hanno trovato risultati",
+  "evidenzia": []
+ },
+ {
+  "id": "admin-profilo",
+  "pagina": "guida-b",
+  "url": "amministrazione/profilo",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Amministrazione, Profilo dell'ente: sezioni Logo, Caratteristiche dell'amministrazione e Assistenza agli utenti",
+  "evidenzia": []
+ },
+ {
+  "id": "admin-profilo-territorio",
+  "pagina": "guida-b",
+  "url": "amministrazione/profilo",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "azioni": [
+   {
+    "eval": "document.querySelector('[data-ui=\"sezione-territorio\"]').scrollIntoView({block: 'center'})"
+   },
+   {
+    "wait": 200
+   }
+  ],
+  "ritaglio": {
+   "selettore": "ui:sezione-territorio",
+   "margine": 12
+  },
+  "alt": "Profilo dell'ente, sezione Territorio: codice fiscale dell'ente, nome breve del territorio vuoto (pulsante «Territorio»), vista d'apertura della mappa con Sud, Ovest, Nord, Est e Salva"
+ },
+ {
+  "id": "admin-accesso",
+  "pagina": "guida-b",
+  "url": "amministrazione/accesso",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:modi-accesso"
+  ],
+  "alt": "Amministrazione, Accesso: modi di accesso attivi e configurazione di Keycloak"
+ },
+ {
+  "id": "admin-accesso-keycloak",
+  "pagina": "guida-b",
+  "url": "amministrazione/accesso",
+  "viewport": {
+   "w": 1440,
+   "h": 1400
+  },
+  "ritaglio": {
+   "selettore": "ui:sezione-keycloak",
+   "margine": 8
+  },
+  "evidenzia": [
+   "ui:prova-keycloak"
+  ],
+  "alt": "Sezione Keycloak: issuer, client ID, client secret, scope, testo del pulsante e «Prova il collegamento»"
+ },
+ {
+  "id": "admin-accesso-ad",
+  "pagina": "guida-b",
+  "url": "amministrazione/accesso",
+  "viewport": {
+   "w": 1440,
+   "h": 1900
+  },
+  "ritaglio": {
+   "selettore": "ui:sezione-ad",
+   "margine": 8
+  },
+  "evidenzia": [
+   "ui:prova-ad"
+  ],
+  "alt": "Sezione Active Directory: indirizzo ldaps, dominio, base DN, certificato della CA e «Prova con un account»"
+ },
+ {
+  "id": "admin-strutture",
+  "pagina": "guida-b",
+  "url": "amministrazione/strutture",
+  "viewport": {
+   "w": 1440,
+   "h": 680
+  },
+  "alt": "Amministrazione, Strutture organizzative: strutture con codice e responsabile",
+  "evidenzia": []
+ },
+ {
+  "id": "admin-gruppi",
+  "pagina": "guida-b",
+  "url": "amministrazione/gruppi?aperte=patrimonio",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:legenda-permessi"
+  ],
+  "alt": "Amministrazione, Gruppi: matrice dei permessi Usa, Mostra, Inattivo e Misto per gruppo e voce"
+ },
+ {
+  "id": "admin-gruppi-pennello",
+  "pagina": "guida-b",
+  "url": "amministrazione/gruppi?aperte=patrimonio&pennello=mostra",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "ritaglio": {
+   "selettore": "ui:sezione-gruppi",
+   "margine": 8
+  },
+  "evidenzia": [
+   "ui:pennello-mostra"
+  ],
+  "alt": "Pulsanti Usa, Mostra e Inattivo per assegnare i permessi a più celle, con il pennello Mostra attivo"
+ },
+ {
+  "id": "admin-gruppi-cella",
+  "pagina": "guida-b",
+  "url": "amministrazione/gruppi?aperte=patrimonio&stato=menu_cella",
+  "viewport": {
+   "w": 1440,
+   "h": 1200
+  },
+  "ritaglio": {
+   "x": 64,
+   "y": 740,
+   "w": 1376,
+   "h": 380
+  },
+  "evidenzia": [
+   "ui:menu-permesso"
+  ],
+  "alt": "Menu di una cella della matrice con le scelte Usa, Mostra e Inattivo"
+ },
+ {
+  "id": "admin-utenti",
+  "pagina": "guida-b",
+  "url": "amministrazione/utenti?vista=colonne",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Amministrazione, Utenti: Visitatori da assegnare, gruppi con le frecce e utenti del gruppo RUP",
+  "evidenzia": []
+ },
+ {
+  "id": "admin-percorsi",
+  "pagina": "guida-b",
+  "url": "amministrazione/percorsi",
+  "viewport": {
+   "w": 1440,
+   "h": 680
+  },
+  "alt": "Amministrazione, Percorsi: cartella CONTRATTI e sottocartelle",
+  "evidenzia": []
+ },
+ {
+  "id": "admin-rag",
+  "pagina": "guida-b",
+  "url": "amministrazione/rag",
+  "viewport": {
+   "w": 1440,
+   "h": 680
+  },
+  "alt": "Collegamento al RAG: indirizzo dell'API, chiave e prova del collegamento",
+  "evidenzia": []
+ },
+ {
+  "id": "admin-posta",
+  "pagina": "guida-b",
+  "url": "amministrazione/posta",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:prova-posta"
+  ],
+  "alt": "Posta in uscita: server SMTP, porta, sicurezza, utente, mittente e prova"
+ },
+ {
+  "id": "admin-stato-servizi",
+  "pagina": "guida-b",
+  "url": "amministrazione/stato_servizi",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:riepilogo-servizi"
+  ],
+  "alt": "Stato dei servizi: riepilogo dei controlli e servizi con l'impatto e cosa fare"
+ },
+ {
+  "id": "admin-riservatezza",
+  "pagina": "guida-b",
+  "url": "amministrazione/riservatezza",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:modalita-uscite"
+  ],
+  "alt": "Riservatezza: modalità del controllo delle uscite Rigida, Bilanciata, Aperta e modelli linguistici"
+ },
+ {
+  "id": "admin-riservatezza-prova",
+  "pagina": "guida-b",
+  "url": "amministrazione/riservatezza",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "azioni": [
+   {
+    "eval": "document.querySelector('.scorre').scrollTop = 620"
+   }
+  ],
+  "alt": "Prova del riconoscitore con i dati rilevati e registro delle uscite",
+  "evidenzia": []
+ },
+ {
+  "id": "admin-registro-ia",
+  "pagina": "guida-b",
+  "url": "amministrazione/registro_ia",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   {
+    "selettore": ".btn:has-text(\"Esporta CSV\")",
+    "margine": 4
+   }
+  ],
+  "alt": "Registro IA: filtri, riepilogo per funzione e richieste ai modelli con i soli metadati"
+ },
+ {
+  "id": "admin-dati-atti",
+  "pagina": "guida-b",
+  "url": "amministrazione/dati_atti",
+  "viewport": {
+   "w": 1440,
+   "h": 680
+  },
+  "alt": "Dati per gli atti: intestazione, organo, luogo e formula di chiusura",
+  "evidenzia": []
+ },
+ {
+  "id": "admin-pacchetti",
+  "pagina": "guida-b",
+  "url": "amministrazione/pacchetti",
+  "viewport": {
+   "w": 1440,
+   "h": 680
+  },
+  "alt": "Amministrazione, Pacchetti: pacchetti caricati, caricamento ed esportazione",
+  "evidenzia": []
+ },
+ {
+  "id": "admin-utenti-frecce",
+  "pagina": "guida-b",
+  "url": "amministrazione/utenti?vista=colonne",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "ritaglio": {
+   "selettore": "ui:colonna-gruppi",
+   "margine": 8
+  },
+  "scala": 2,
+  "evidenzia": [
+   {
+    "selettore": "ui:frecce-utenti",
+    "margine": 4
+   }
+  ],
+  "alt": "Colonna Gruppi con le frecce per spostare un utente da Visitatori al gruppo scelto e viceversa"
+ },
+ {
+  "id": "trasparenza-mappatura",
+  "pagina": "guida-b",
+  "url": "trasparenza/anticorruzione/mappatura",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   {
+    "selettore": "ui:scheda-mappatura",
+    "margine": 4
+   }
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 45,
+   "w": 1343,
+   "h": 720
+  },
+  "alt": "Anticorruzione, Mappatura: ricerca dei processi, Nuova area, interruttori di pubblicazione ed elenco delle aree di rischio con il numero dei processi"
+ },
+ {
+  "id": "archivi-popola-posizioni",
+  "pagina": "guida-b",
+  "url": "archivi/popola/posizioni",
+  "viewport": {
+   "w": 1440,
+   "h": 1100
+  },
+  "evidenzia": [
+   {
+    "selettore": ".btn:has-text(\"Scarica e abbina\")",
+    "margine": 4
+   }
+  ],
+  "alt": "Popola da banche dati, Posizioni (ANNCSU): regione e province, Scarica e abbina, anteprima con il tipo di abbinamento e le coordinate proposte"
+ },
+ {
+  "id": "archivi-popola-catasto",
+  "pagina": "guida-b",
+  "url": "archivi/popola/catasto",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   {
+    "selettore": ".btn:has-text(\"Cerca su Zornade\")",
+    "margine": 4
+   }
+  ],
+  "alt": "Popola da banche dati, Catasto: comune, fogli e particella, Cerca su Zornade, sede delle particelle nuove e anteprima"
+ }
+]

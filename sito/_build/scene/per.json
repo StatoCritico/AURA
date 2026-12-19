@@ -1,0 +1,958 @@
+[
+ {
+  "id": "rup-da-fare",
+  "pagina": "per",
+  "url": "home",
+  "alt": "Elenco Da fare di AURA-Home con atti da completare e ordini di lavoro in attesa",
+  "evidenzia": [
+   "ui:da-fare"
+  ],
+  "ritaglio": {
+   "selettore": "ui:da-fare",
+   "margine": 12
+  },
+  "scala": 2
+ },
+ {
+  "id": "rup-richieste",
+  "pagina": "per",
+  "url": "home?stato=richieste_mcp",
+  "alt": "Finestra Richieste da approvare con una scrittura proposta da uno strumento MCP",
+  "ritaglio": {
+   "selettore": "ui:dialogo-richieste-mcp",
+   "margine": 16
+  },
+  "scala": 2
+ },
+ {
+  "id": "rup-contratti-fase",
+  "pagina": "per",
+  "url": "contratti/contratti/diretti?stato=menu_fase",
+  "alt": "Elenco dei contratti con il menu del filtro Fase aperto",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:filtro-fase"
+  ]
+ },
+ {
+  "id": "rup-dati",
+  "pagina": "per",
+  "url": "contratti/contratti/diretti?stato=scheda&riga=26L03&tab=dati",
+  "alt": "Scheda Dati del contratto 26L03 con il RUP e la fase",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:campo-rup",
+   "ui:campo-fase"
+  ]
+ },
+ {
+  "id": "rup-ordini",
+  "pagina": "per",
+  "url": "contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=ordini&sel=1",
+  "alt": "Ordini di lavoro del contratto applicativo con il pulsante Nuovo ordine di lavoro",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:nuovo-ordine",
+   {
+    "selettore": "ui:scheda-ordini",
+    "margine": 4
+   }
+  ]
+ },
+ {
+  "id": "rup-ruoli",
+  "pagina": "per",
+  "url": "contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=ruoli",
+  "alt": "Ruoli del contratto: direttore dei lavori, coordinatore della sicurezza e altri incarichi",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "rup-cronologia",
+  "pagina": "per",
+  "url": "contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=cronologia",
+  "alt": "Cronologia del contratto con eventi per anno, filtri ed esportazione",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "rup-documenti",
+  "pagina": "per",
+  "url": "contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=documenti",
+  "alt": "Ricerca nel testo dei documenti delle cartelle del contratto",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "rup-assistenti",
+  "pagina": "per",
+  "url": "contratti/assistenti",
+  "alt": "Elenco degli assistenti al RUP con i contratti seguiti",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "rup-assistente-scheda",
+  "pagina": "per",
+  "url": "contratti/assistenti?stato=scheda",
+  "alt": "Scheda di un assistente al RUP con i contratti associati",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:tabella"
+  ]
+ },
+ {
+  "id": "rup-crea-atto",
+  "pagina": "per",
+  "url": "contratti/contratti/diretti?sel=0",
+  "alt": "Elenco dei contratti con una riga selezionata e il pulsante Crea atto",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:crea-atto",
+   "ui:riga-0"
+  ],
+  "ritaglio": {
+   "x": 96,
+   "y": 100,
+   "w": 1344,
+   "h": 420
+  }
+ },
+ {
+  "id": "rup-nuovo-atto",
+  "pagina": "per",
+  "url": "atti/miei_atti?stato=nuovo&contratto=26L03",
+  "alt": "Dialogo Nuovo atto con contratto, fase e modello già proposti",
+  "evidenzia": [
+   "ui:scelta-fase",
+   "ui:scelta-modello"
+  ],
+  "ritaglio": {
+   "selettore": "ui:dialogo-nuovo-atto",
+   "margine": 16
+  },
+  "scala": 2
+ },
+ {
+  "id": "rup-editor",
+  "pagina": "per",
+  "url": "atti/miei_atti?stato=editor&esiti=1",
+  "alt": "Editor dell'atto con i comandi Verifica con checklist e Scarica",
+  "evidenzia": [
+   "ui:verifica-checklist",
+   "ui:scarica-atto"
+  ]
+ },
+ {
+  "id": "rup-esiti",
+  "pagina": "per",
+  "url": "atti/miei_atti?stato=editor&esiti=1",
+  "alt": "Esiti dei controlli dell'atto: riferimenti normativi, checklist e punti da completare",
+  "ritaglio": {
+   "x": 603,
+   "y": 109,
+   "w": 677,
+   "h": 200
+  },
+  "scala": 2
+ },
+ {
+  "id": "rup-controllo",
+  "pagina": "per",
+  "url": "atti/controllo",
+  "alt": "Controllo atti: elenco dei controlli successivi",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "rup-assistente",
+  "pagina": "per",
+  "url": "atti/assistente?stato=risposta&fonti=1",
+  "alt": "Risposta dell'assistente specialistico con citazioni e fonti usate",
+  "evidenzia": [
+   "ui:fonti-usate"
+  ]
+ },
+ {
+  "id": "rup-cerca-in",
+  "pagina": "per",
+  "url": "atti/assistente?stato=documenti",
+  "alt": "Pannello dei documenti caricati e scelta Cerca anche in",
+  "evidenzia": [
+   "ui:pannello-documenti"
+  ]
+ },
+ {
+  "id": "pat-mappa-ambito",
+  "pagina": "per",
+  "url": "patrimonio/mappa?stato=menu_ambito",
+  "alt": "Mappa con il menu Filtra per ambito aperto",
+  "evidenzia": [
+   "ui:scelta-ambito"
+  ]
+ },
+ {
+  "id": "pat-sede",
+  "pagina": "per",
+  "url": "patrimonio/mappa?stato=sede",
+  "alt": "Scheda sintetica di una sede sulla mappa, con il collegamento alla scheda",
+  "evidenzia": [
+   "ui:riquadro-sede"
+  ],
+  "ritaglio": {
+   "x": 96,
+   "y": 220,
+   "w": 900,
+   "h": 540
+  }
+ },
+ {
+  "id": "pat-scheda-sede",
+  "pagina": "per",
+  "url": "patrimonio/sedi/immobili?stato=scheda&riga=2OSP",
+  "alt": "Scheda singola della sede con superfici e comandi Catasto della sede, Padiglioni, Correggi sulla mappa",
+  "evidenzia": [
+   {
+    "selettore": "testo:Correggi sulla mappa",
+    "margine": 4
+   }
+  ]
+ },
+ {
+  "id": "pat-modifica",
+  "pagina": "per",
+  "url": "patrimonio/sedi/immobili?stato=modifica",
+  "alt": "Griglia delle sedi con due modifiche da salvare",
+  "evidenzia": [
+   "ui:salva-griglia"
+  ]
+ },
+ {
+  "id": "pat-padiglioni",
+  "pagina": "per",
+  "url": "patrimonio/padiglioni",
+  "alt": "Padiglioni delle sedi divise in corpi di fabbrica"
+ },
+ {
+  "id": "pat-identifica",
+  "pagina": "per",
+  "url": "patrimonio/identifica",
+  "alt": "Identifica: sede da correggere e particelle caricate attorno alla sede",
+  "evidenzia": [
+   "ui:sede-da-correggere",
+   "ui:carica-particelle"
+  ]
+ },
+ {
+  "id": "pat-identifica-pannello",
+  "pagina": "per",
+  "url": "patrimonio/identifica",
+  "alt": "Pannello di Identifica con particelle da aggiungere, subalterni e Anteprima e conferma",
+  "evidenzia": [
+   "ui:anteprima-conferma"
+  ],
+  "ritaglio": {
+   "selettore": "ui:pannello-identifica",
+   "margine": 0
+  },
+  "scala": 2
+ },
+ {
+  "id": "pat-anteprima",
+  "pagina": "per",
+  "url": "patrimonio/identifica?stato=anteprima",
+  "alt": "Anteprima della correzione con le operazioni da confermare",
+  "evidenzia": [
+   "ui:conferma-identifica"
+  ],
+  "ritaglio": {
+   "selettore": "ui:dialogo-anteprima",
+   "margine": 16
+  },
+  "scala": 2
+ },
+ {
+  "id": "pat-catasto",
+  "pagina": "per",
+  "url": "patrimonio/catasto?sede=2OSP",
+  "alt": "Righe del catasto di una sede: foglio, particella, subalterno, categoria"
+ },
+ {
+  "id": "pat-visure-accedi",
+  "pagina": "per",
+  "url": "patrimonio/visure/accedi",
+  "alt": "Visure, scheda Accedi: scelta del canale e pulsante Apri l'accesso",
+  "evidenzia": [
+   "ui:canale-visure",
+   "ui:apri-accesso"
+  ],
+  "ritaglio": {
+   "x": 96,
+   "y": 110,
+   "w": 700,
+   "h": 370
+  },
+  "scala": 2
+ },
+ {
+  "id": "pat-visure-aperto",
+  "pagina": "per",
+  "url": "patrimonio/visure/accedi?stato=aperto",
+  "alt": "Pagina di accesso dell'Agenzia delle Entrate nel riquadro, con SPID o CIE",
+  "evidenzia": [
+   "ui:schermata-remota"
+  ]
+ },
+ {
+  "id": "pat-visure-scarica",
+  "pagina": "per",
+  "url": "patrimonio/visure/scarica",
+  "alt": "Scelta delle sedi e dei documenti da scaricare",
+  "evidenzia": [
+   "ui:documenti-visure"
+  ]
+ },
+ {
+  "id": "pat-visure-in-corso",
+  "pagina": "per",
+  "url": "patrimonio/visure/scarica?stato=in_corso",
+  "alt": "Scarico in corso con avanzamento ed esiti per sede"
+ },
+ {
+  "id": "pat-visure-archivio",
+  "pagina": "per",
+  "url": "patrimonio/visure/archivio",
+  "alt": "Archivio delle visure di una sede, per sottocartella"
+ },
+ {
+  "id": "pat-visure-allinea",
+  "pagina": "per",
+  "url": "patrimonio/visure/allinea",
+  "alt": "Allinea dati: differenze tra visure e catasto da applicare"
+ },
+ {
+  "id": "amm-gare",
+  "pagina": "per",
+  "url": "contratti/contratti/gare",
+  "alt": "Elenco delle gare con i filtri",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "ritaglio": {
+   "x": 96,
+   "y": 0,
+   "w": 1344,
+   "h": 440
+  }
+ },
+ {
+  "id": "amm-operatori",
+  "pagina": "per",
+  "url": "contratti/operatori",
+  "alt": "Operatori economici: imprese, professionisti, enti",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "amm-rup",
+  "pagina": "per",
+  "url": "contratti/rup",
+  "alt": "Anagrafica dei RUP usata negli atti",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "amm-codici",
+  "pagina": "per",
+  "url": "contratti/codici",
+  "alt": "Codici dei contratti pubblici con le date di validità",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "ritaglio": {
+   "x": 96,
+   "y": 0,
+   "w": 1344,
+   "h": 440
+  }
+ },
+ {
+  "id": "amm-fasi",
+  "pagina": "per",
+  "url": "atti/fasi",
+  "alt": "Fasi delle cartelle dei contratti per gruppo, con la gestione amministrativa, del RUP o mista",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "amm-miei-atti",
+  "pagina": "per",
+  "url": "atti/miei_atti",
+  "alt": "I miei atti con i filtri per RUP e contratto",
+  "evidenzia": [
+   "ui:filtro-contratto"
+  ]
+ },
+ {
+  "id": "amm-nuovo-atto",
+  "pagina": "per",
+  "url": "atti/miei_atti?stato=nuovo&contratto=26L03",
+  "alt": "Nuovo atto: tipo, contratto, fase e modello",
+  "evidenzia": [
+   "ui:tipo-atto",
+   "ui:scelta-fase"
+  ],
+  "ritaglio": {
+   "selettore": "ui:dialogo-nuovo-atto",
+   "margine": 16
+  },
+  "scala": 2
+ },
+ {
+  "id": "amm-compila",
+  "pagina": "per",
+  "url": "atti/miei_atti?stato=editor",
+  "alt": "Pannello Compila con le domande iniziali e i dati dell'atto",
+  "ritaglio": {
+   "selettore": "ui:pannello-compila",
+   "margine": 0
+  }
+ },
+ {
+  "id": "amm-libreria",
+  "pagina": "per",
+  "url": "atti/libreria/riferimenti",
+  "alt": "Libreria normativa: riferimenti usati negli atti",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "amm-consulta",
+  "pagina": "per",
+  "url": "atti/libreria/consulta",
+  "alt": "Consulta articolo: testo vigente di un articolo",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "amm-confronta",
+  "pagina": "per",
+  "url": "atti/assistente?stato=documenti",
+  "alt": "Assistente con due documenti selezionati e le azioni Riassumi, Confronta, Estrai",
+  "evidenzia": [
+   "ui:pannello-documenti"
+  ]
+ },
+ {
+  "id": "amm-verifiche",
+  "pagina": "per",
+  "url": "trasparenza/verifiche_anac/analisi",
+  "alt": "Verifiche ANAC: nuova analisi di una pagina di Amministrazione trasparente"
+ },
+ {
+  "id": "amm-art35",
+  "pagina": "per",
+  "url": "trasparenza/anticorruzione/elenco?stato=art35",
+  "alt": "Dati per la trasparenza dell'art. 35 di un procedimento",
+  "ritaglio": {
+   "selettore": "ui:dialogo-art35",
+   "margine": 16
+  },
+  "scala": 2
+ },
+ {
+  "id": "man-cerca",
+  "pagina": "per",
+  "url": "manutenzione",
+  "alt": "Manutenzione: campo di ricerca, filtro per ambito ed elenco degli edifici",
+  "evidenzia": [
+   "ui:elenco-edifici"
+  ]
+ },
+ {
+  "id": "man-3d",
+  "pagina": "per",
+  "url": "manutenzione?edificio=2OSP&modo3d=3d",
+  "alt": "Edificio scelto nell'elenco e mostrato in 3D",
+  "evidenzia": [
+   "ui:edificio-2OSP"
+  ]
+ },
+ {
+  "id": "man-modello",
+  "pagina": "per",
+  "url": "manutenzione?edificio=2OSP&modo3d=modello",
+  "alt": "Vista Modello dell'ospedale con tetti e finestre",
+  "ritaglio": {
+   "selettore": "ui:mappa-edifici",
+   "margine": 0
+  }
+ },
+ {
+  "id": "man-energia",
+  "pagina": "per",
+  "url": "energia?modo3d=2d",
+  "alt": "Energia: elenco degli edifici e mappa in 2D con i contorni"
+ },
+ {
+  "id": "man-padiglioni",
+  "pagina": "per",
+  "url": "patrimonio/padiglioni",
+  "alt": "Padiglioni di una sede con la destinazione"
+ },
+ {
+  "id": "man-superfici",
+  "pagina": "per",
+  "url": "patrimonio/sedi/immobili?stato=scheda&riga=2OSP",
+  "alt": "Superfici della sede nella scheda singola",
+  "ritaglio": {
+   "x": 96,
+   "y": 330,
+   "w": 1184,
+   "h": 470
+  }
+ },
+ {
+  "id": "man-global",
+  "pagina": "per",
+  "url": "contratti/contratti/global",
+  "alt": "Elenco dei global service",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "ritaglio": {
+   "x": 96,
+   "y": 0,
+   "w": 1344,
+   "h": 440
+  }
+ },
+ {
+  "id": "man-monitor",
+  "pagina": "per",
+  "url": "archivi/monitor_convenzioni",
+  "alt": "Monitor convenzioni: listini e convenzioni controllati ogni notte",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "ritaglio": {
+   "x": 96,
+   "y": 0,
+   "w": 1344,
+   "h": 440
+  }
+ },
+ {
+  "id": "man-argomenti",
+  "pagina": "per",
+  "url": "atti/assistente?stato=vuota",
+  "alt": "Argomenti tecnici dell'assistente: Prevenzione incendi, Energia, Impianti, Sicurezza sul lavoro",
+  "evidenzia": [
+   {
+    "selettore": "ui:argomento-impianti",
+    "margine": 3
+   },
+   {
+    "selettore": "ui:argomento-energia",
+    "margine": 3
+   }
+  ],
+  "ritaglio": {
+   "x": 97,
+   "y": 118,
+   "w": 842,
+   "h": 168
+  },
+  "scala": 2
+ },
+ {
+  "id": "dir-home",
+  "pagina": "per",
+  "url": "home",
+  "alt": "AURA-Home con il messaggio dell'ente e le cose da fare"
+ },
+ {
+  "id": "dir-fasi",
+  "pagina": "per",
+  "url": "contratti/contratti/diretti?fase=esecuzione",
+  "alt": "Contratti filtrati per fase Esecuzione",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:filtro-fase"
+  ]
+ },
+ {
+  "id": "dir-mappa",
+  "pagina": "per",
+  "url": "patrimonio/mappa",
+  "alt": "Le sedi dell'ente sulla mappa"
+ },
+ {
+  "id": "dir-performance",
+  "pagina": "per",
+  "url": "trasparenza/performance",
+  "alt": "Obiettivi del PIAO con lo stato di completamento",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "dir-anticorruzione",
+  "pagina": "per",
+  "url": "trasparenza/anticorruzione/elenco",
+  "alt": "Elenco dei procedimenti con rischio e termini",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "dir-registro-ia",
+  "pagina": "per",
+  "url": "amministrazione/registro_ia",
+  "alt": "Registro IA: richieste ai modelli con utente, funzione, modello ed esito",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "dir-stato",
+  "pagina": "per",
+  "url": "amministrazione/stato_servizi",
+  "alt": "Stato dei servizi con il riepilogo dei controlli",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "ent-analisi",
+  "pagina": "per",
+  "url": "trasparenza/verifiche_anac/analisi",
+  "alt": "Verifiche ANAC: analisi di una pagina o di documenti",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "ent-avviate",
+  "pagina": "per",
+  "url": "trasparenza/verifiche_anac/avviate",
+  "alt": "Analisi avviate negli ultimi 30 giorni",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "ritaglio": {
+   "x": 96,
+   "y": 0,
+   "w": 1344,
+   "h": 440
+  }
+ },
+ {
+  "id": "ent-elenco",
+  "pagina": "per",
+  "url": "trasparenza/anticorruzione/elenco",
+  "alt": "Anticorruzione: elenco dei procedimenti",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "ent-art35",
+  "pagina": "per",
+  "url": "trasparenza/anticorruzione/elenco?stato=art35",
+  "alt": "Dati dell'art. 35 di un procedimento",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "ent-performance",
+  "pagina": "per",
+  "url": "trasparenza/performance",
+  "alt": "Performance: obiettivi del PIAO",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "ent-feedback",
+  "pagina": "per",
+  "url": "strumenti/feedback",
+  "alt": "Ricerche e feedback dei cittadini e degli utenti interni",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "ritaglio": {
+   "x": 96,
+   "y": 0,
+   "w": 1344,
+   "h": 440
+  }
+ },
+ {
+  "id": "it-login",
+  "pagina": "per",
+  "url": "login",
+  "alt": "Pagina di accesso con Keycloak, account di dominio e utente dell'app",
+  "evidenzia": [
+   "ui:accedi-keycloak",
+   "ui:modo-accesso"
+  ],
+  "ritaglio": {
+   "selettore": "ui:pagina-accesso",
+   "margine": 0
+  }
+ },
+ {
+  "id": "it-secondo-fattore",
+  "pagina": "per",
+  "url": "secondo_fattore?stato=attiva",
+  "alt": "Attivazione del secondo fattore: codice QR, chiave e codice dell'app di autenticazione",
+  "evidenzia": [
+   "ui:campo-codice"
+  ]
+ },
+ {
+  "id": "it-modi-accesso",
+  "pagina": "per",
+  "url": "amministrazione/accesso",
+  "alt": "Amministrazione, Accesso: modi di accesso attivi",
+  "viewport": {
+   "w": 1280,
+   "h": 1900
+  },
+  "ritaglio": {
+   "selettore": "ui:modi-accesso",
+   "margine": 12
+  }
+ },
+ {
+  "id": "it-ad",
+  "pagina": "per",
+  "url": "amministrazione/accesso",
+  "alt": "Sezione Active Directory: server LDAPS, dominio, base di ricerca, certificato della CA e prove",
+  "viewport": {
+   "w": 1280,
+   "h": 1900
+  },
+  "evidenzia": [
+   "ui:prova-ad"
+  ],
+  "ritaglio": {
+   "selettore": "ui:sezione-ad",
+   "margine": 12
+  }
+ },
+ {
+  "id": "it-keycloak",
+  "pagina": "per",
+  "url": "amministrazione/accesso",
+  "alt": "Sezione Keycloak: issuer, client ID, client secret e prova del collegamento",
+  "viewport": {
+   "w": 1280,
+   "h": 1900
+  },
+  "evidenzia": [
+   "ui:prova-keycloak"
+  ],
+  "ritaglio": {
+   "selettore": "ui:sezione-keycloak",
+   "margine": 12
+  }
+ },
+ {
+  "id": "it-utenti",
+  "pagina": "per",
+  "url": "amministrazione/utenti",
+  "alt": "Amministrazione, Utenti: Visitatori, gruppi e utenti del gruppo",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "it-gruppi",
+  "pagina": "per",
+  "url": "amministrazione/gruppi?pennello=usa",
+  "alt": "Matrice dei permessi dei gruppi con il pennello Usa",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:legenda-permessi"
+  ]
+ },
+ {
+  "id": "it-riservatezza",
+  "pagina": "per",
+  "url": "amministrazione/riservatezza",
+  "alt": "Riservatezza: modalità del controllo delle uscite e modelli interno ed esterno",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "evidenzia": [
+   "ui:modalita-uscite"
+  ]
+ },
+ {
+  "id": "it-registro-ia",
+  "pagina": "per",
+  "url": "amministrazione/registro_ia",
+  "alt": "Registro IA con filtri ed esportazione",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "it-richieste",
+  "pagina": "per",
+  "url": "home?stato=richieste_mcp",
+  "alt": "Richiesta di scrittura di uno strumento MCP da approvare",
+  "ritaglio": {
+   "selettore": "ui:dialogo-richieste-mcp",
+   "margine": 16
+  },
+  "scala": 2
+ },
+ {
+  "id": "it-mcp-esterno",
+  "pagina": "per",
+  "url": "archivi/server_mcp/normattiva",
+  "alt": "Server MCP con l'interruttore Interno/Esterno, Attivo e Prova connessione",
+  "viewport": {
+   "w": 1280,
+   "h": 800
+  },
+  "evidenzia": [
+   "ui:interno-esterno",
+   "ui:prova-mcp"
+  ]
+ },
+ {
+  "id": "it-stato-servizi",
+  "pagina": "per",
+  "url": "amministrazione/stato_servizi",
+  "alt": "Stato dei servizi: database, code, modelli, RAG, server MCP, cartella dei contratti, posta",
+  "viewport": {
+   "w": 1440,
+   "h": 1100
+  }
+ },
+ {
+  "id": "it-posta",
+  "pagina": "per",
+  "url": "amministrazione/posta",
+  "alt": "Posta in uscita: server SMTP, porta, sicurezza e prova",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "it-percorsi",
+  "pagina": "per",
+  "url": "amministrazione/percorsi",
+  "alt": "Percorsi: cartella CONTRATTI e sottocartelle",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "ritaglio": {
+   "x": 96,
+   "y": 0,
+   "w": 1344,
+   "h": 500
+  }
+ },
+ {
+  "id": "it-rag",
+  "pagina": "per",
+  "url": "amministrazione/rag",
+  "alt": "Collegamento al RAG: indirizzo, chiave e prova",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "ritaglio": {
+   "x": 96,
+   "y": 0,
+   "w": 1344,
+   "h": 500
+  }
+ },
+ {
+  "id": "it-webhook",
+  "pagina": "per",
+  "url": "archivi/webhook",
+  "alt": "Webhook in uscita con indirizzo mascherato, mappatura e prova",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ },
+ {
+  "id": "it-mcp-aura",
+  "pagina": "per",
+  "url": "archivi/server_mcp/aura",
+  "alt": "Server MCP di AURA per programmi esterni",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  }
+ }
+]

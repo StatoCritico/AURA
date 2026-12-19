@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 450" width="1280" height="450" role="img" aria-label="Cartella CONTRATTI, immagini e avvio">
+<rect width="1280" height="450" rx="16" fill="#1B2430"/>
+<rect width="1280" height="48" rx="16" fill="#2B3644"/><rect y="32" width="1280" height="16" fill="#2B3644"/>
+<circle cx="30" cy="24" r="8" fill="#E5534B"/><circle cx="56" cy="24" r="8" fill="#E0A42E"/><circle cx="82" cy="24" r="8" fill="#3FB950"/>
+<text x="640.0" y="31" fill="#C9D3DF" font-family="Roboto, Arial, sans-serif" font-size="18" text-anchor="middle">Cartella CONTRATTI, immagini e avvio</text>
+<text x="32" y="90" fill="#7EA6D8" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="22" xml:space="preserve"># in deploy/docker, con AURA_VERSIONE=locale nel .env</text>
+<text x="32" y="124" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="22" xml:space="preserve"><tspan fill="#56D364">$</tspan><tspan fill="#E6EDF3"> mkdir -p archivio/CONTRATTI &amp;&amp; sudo chown -R 10001:10001 archivio</tspan></text>
+<text x="32" y="158" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="22" xml:space="preserve"><tspan fill="#56D364">$</tspan><tspan fill="#E6EDF3"> docker compose build &amp;&amp; docker compose up -d</tspan></text>
+<text x="32" y="192" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="22" xml:space="preserve"><tspan fill="#56D364">$</tspan><tspan fill="#E6EDF3"> docker compose ps</tspan></text>
+<text x="32" y="226" fill="#9FB0C3" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="22" xml:space="preserve">SERVICE        STATUS</text>
+<text x="32" y="260" fill="#9FB0C3" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="22" xml:space="preserve">api            Up 2 minutes (healthy)</text>
+<text x="32" y="294" fill="#9FB0C3" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="22" xml:space="preserve">worker         Up 2 minutes (healthy)</text>
+<text x="32" y="328" fill="#9FB0C3" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="22" xml:space="preserve">converter      Up 2 minutes (healthy)</text>
+<text x="32" y="362" fill="#9FB0C3" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="22" xml:space="preserve">frontend       Up 2 minutes (healthy)</text>
+<text x="32" y="396" fill="#9FB0C3" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="22" xml:space="preserve">mysql · rabbitmq · caddy · normattiva-sync · converter-consumatore   Up</text>
+</svg>

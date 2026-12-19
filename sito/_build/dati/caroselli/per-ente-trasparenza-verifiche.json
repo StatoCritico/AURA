@@ -1,0 +1,30 @@
+{
+  "titolo": "Verifiche ANAC",
+  "icona": "verified",
+  "tipo": "vetrina",
+  "intro": "Il ruolo trasparenza controlla che le pagine di Amministrazione trasparente rispettino gli schemi ANAC.",
+  "diapositive": [
+    {
+      "img": "per/ent-analisi.webp",
+      "alt": "Verifiche ANAC: analisi di una pagina o di documenti",
+      "titolo": "Nuova analisi",
+      "testo": "Scegli il tipo di atto, indica la pagina web o carica i documenti, poi «Avvia l'analisi».",
+      "link": "@/guida/trasparenza.html#verifiche-anac-analisi",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/ent-avviate.webp",
+      "alt": "Analisi avviate negli ultimi 30 giorni",
+      "titolo": "Analisi avviate",
+      "testo": "Le analisi degli ultimi 30 giorni con lo stato; quando sono pronte si aprono i risultati.",
+      "link": "@/guida/trasparenza.html#verifiche-anac-analisi-avviate",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "titolo": "Risultati e verbale",
+      "testo": "I risultati si correggono, si salvano in PDF o Word e si esportano in JSON, XML o CSV, con il verbale di validazione.",
+      "link": "@/guida/trasparenza.html#verifiche-anac-risultati",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "titolo": "3. Configurare per sommi capi",
+  "icona": "tune",
+  "tipo": "passi",
+  "intro": "Il primo accesso dell'amministratore e le impostazioni essenziali: ente e territorio, accesso degli utenti, gruppi e permessi.",
+  "diapositive": [
+    {
+      "img": "installazione/accesso.webp",
+      "alt": "Pagina di accesso con nome utente e password",
+      "titolo": "Primo accesso",
+      "testo": "Entra come <code>admin</code> con la password iniziale: AURA ne chiede subito una nuova, di almeno 16 caratteri.",
+      "link": "@/installazione.html#primo-accesso",
+      "etichetta_link": "Primo accesso"
+    },
+    {
+      "img": "installazione/secondo-fattore.webp",
+      "alt": "Attivazione del secondo fattore con il codice QR",
+      "titolo": "Secondo fattore",
+      "testo": "Gli amministratori entrano con un codice a 6 cifre dell'app di autenticazione. Conserva i codici di recupero.",
+      "link": "@/installazione.html#primo-accesso",
+      "etichetta_link": "Approfondisci"
+    },
+    {
+      "img": "avvio-rapido/profilo-ente.webp",
+      "alt": "Profilo dell'ente con logo, caratteristiche dell'amministrazione e testo per l'assistenza",
+      "titolo": "Profilo dell'ente",
+      "testo": "Logo per i documenti, caratteristiche dell'ente per l'assistente, testo per l'assistenza, messaggio della Home e dichiarazione di accessibilità.",
+      "link": "@/guida/amministrazione.html#profilo",
+      "etichetta_link": "Profilo dell'ente nella Guida"
+    },
+    {
+      "img": "guida-b/admin-profilo-territorio.webp",
+      "alt": "Sezione Territorio del Profilo dell'ente: codice fiscale, nome breve del territorio e vista d'apertura della mappa",
+      "titolo": "Territorio",
+      "testo": "Nel Profilo dell'ente, sezione Territorio: codice fiscale dell'ente (proposto negli import MEF e ANAC), nome breve del territorio (il pulsante della mappa) e il riquadro su cui si apre la mappa. Vuoti: «Territorio» e l'Italia intera.",
+      "link": "@/guida/amministrazione.html#profilo-territorio",
+      "etichetta_link": "Territorio nella Guida"
+    },
+    {
+      "img": "installazione/accesso-ad.webp",
+      "alt": "Impostazioni di Active Directory in Amministrazione, Accesso",
+      "titolo": "Accesso degli utenti",
+      "testo": "Attiva Active Directory (LDAPS) o Keycloak: gli utenti entrano con le credenziali di rete. L'utente <code>admin</code> resta come riserva.",
+      "link": "@/guida/amministrazione.html#accesso",
+      "etichetta_link": "Accesso nella Guida"
+    },
+    {
+      "img": "avvio-rapido/gruppi.webp",
+      "alt": "Matrice dei permessi Usa, Mostra, Inattivo per gruppi e voci del menu",
+      "titolo": "Gruppi e permessi",
+      "testo": "Per ogni gruppo e ogni scheda: <span class=\"perm usa\">Usa</span> per lavorare, <span class=\"perm mostra\">Mostra</span> per consultare, <span class=\"perm inattivo\">Inattivo</span> per nasconderla.",
+      "link": "@/guida/amministrazione.html#gruppi",
+      "etichetta_link": "Gruppi nella Guida"
+    },
+    {
+      "img": "avvio-rapido/utenti.webp",
+      "alt": "Elenco degli utenti con gruppo, struttura e tipo di accesso",
+      "titolo": "Utenti",
+      "testo": "Al primo accesso gli utenti finiscono in Visitatori: assegna a ciascuno il proprio gruppo.",
+      "link": "@/guida/amministrazione.html#utenti",
+      "etichetta_link": "Utenti nella Guida"
+    }
+  ]
+}

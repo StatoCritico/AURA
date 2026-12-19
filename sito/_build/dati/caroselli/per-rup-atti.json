@@ -1,0 +1,48 @@
+{
+  "titolo": "Gli atti del contratto",
+  "icona": "description",
+  "tipo": "vetrina",
+  "intro": "Dal contratto all'atto firmato: modello, dati, controlli e cartella giusta.",
+  "diapositive": [
+    {
+      "img": "per/rup-crea-atto.webp",
+      "alt": "Elenco dei contratti con una riga selezionata e il pulsante Crea atto",
+      "titolo": "Crea atto",
+      "testo": "Seleziona il contratto e premi «Crea atto»: AURA apre Nuovo atto con il contratto già scelto.",
+      "link": "@/manuale/atto-da-modello.html",
+      "etichetta_link": "Nel Manuale"
+    },
+    {
+      "img": "per/rup-nuovo-atto.webp",
+      "alt": "Dialogo Nuovo atto con contratto, fase e modello già proposti",
+      "titolo": "Fase e modello",
+      "testo": "Scegli la fase della cartella (le tue sono progettazione, esecuzione e chiusura) e il modello. AURA propone quelli adatti.",
+      "link": "@/guida/atti.html#miei-atti-nuovo-atto",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/rup-editor.webp",
+      "alt": "Editor dell'atto con i comandi Verifica con checklist e Scarica",
+      "titolo": "Compila e rileggi",
+      "testo": "A sinistra rispondi alle domande e inserisci i dati; a destra l'atto si aggiorna. Poi «Verifica con checklist» e «Scarica».",
+      "link": "@/guida/atti.html#miei-atti-editor",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/rup-esiti.webp",
+      "alt": "Esiti dei controlli dell'atto: riferimenti normativi, checklist e punti da completare",
+      "titolo": "Esiti dei controlli",
+      "testo": "Riferimenti normativi verificati su Normattiva, punti della checklist superati e ciò che manca ancora.",
+      "link": "@/guida/atti.html#miei-atti-editor",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/rup-controllo.webp",
+      "alt": "Controllo atti: elenco dei controlli successivi",
+      "titolo": "Controllo atti",
+      "testo": "Con il ruolo di controllore esamini gli atti estratti per il controllo successivo e ne esporti il verbale.",
+      "link": "@/guida/atti.html#controllo",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

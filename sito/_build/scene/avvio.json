@@ -1,0 +1,438 @@
+[
+ {
+  "id": "accesso",
+  "pagina": "installazione",
+  "url": "login?stato=compilato",
+  "alt": "Pagina di accesso di AURA con il pulsante di Keycloak, l'account di dominio e l'utente dell'applicazione",
+  "evidenzia": [
+   "ui:accedi"
+  ],
+  "ritaglio": {
+   "selettore": "ui:pagina-accesso",
+   "margine": 16
+  }
+ },
+ {
+  "id": "secondo-fattore",
+  "pagina": "installazione",
+  "url": "secondo_fattore?stato=attiva",
+  "alt": "Attivazione del secondo fattore: codice QR, chiave da digitare e campo del codice a sei cifre",
+  "evidenzia": [
+   "testo:Attiva ed entra"
+  ]
+ },
+ {
+  "id": "accesso-keycloak",
+  "pagina": "installazione",
+  "url": "amministrazione/accesso",
+  "viewport": {
+   "w": 1440,
+   "h": 1000
+  },
+  "alt": "Amministrazione, Accesso: modi di accesso e impostazioni di Keycloak con issuer, client ID e client secret",
+  "evidenzia": [
+   "ui:prova-keycloak"
+  ],
+  "ritaglio": {
+   "selettore": "ui:sezione-keycloak",
+   "margine": 12
+  }
+ },
+ {
+  "id": "accesso-ad",
+  "pagina": "installazione",
+  "url": "amministrazione/accesso",
+  "viewport": {
+   "w": 1440,
+   "h": 1000
+  },
+  "azioni": [
+   {
+    "eval": "document.querySelector('[data-ui=\"sezione-ad\"]').scrollIntoView()"
+   },
+   {
+    "wait": 150
+   }
+  ],
+  "alt": "Amministrazione, Accesso: Active Directory con indirizzo ldaps, dominio, base DN e certificato della CA",
+  "evidenzia": [
+   "ui:prova-ad"
+  ],
+  "ritaglio": {
+   "selettore": "ui:sezione-ad",
+   "margine": 12
+  }
+ },
+ {
+  "id": "stato-servizi",
+  "pagina": "installazione",
+  "url": "amministrazione/stato_servizi",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Amministrazione, Stato dei servizi: riepilogo dei controlli con servizi funzionanti, da controllare e non configurati",
+  "evidenzia": [
+   "ui:riepilogo-servizi"
+  ]
+ },
+ {
+  "id": "chat",
+  "pagina": "assistente-ai",
+  "url": "atti/assistente?stato=vuota",
+  "alt": "Atti, Assistente: argomenti in alto, opzioni delle fonti e campo per scrivere il messaggio",
+  "evidenzia": [
+   "ui:campo-messaggio"
+  ]
+ },
+ {
+  "id": "argomenti",
+  "pagina": "assistente-ai",
+  "url": "atti/assistente?stato=risposta",
+  "alt": "Pulsanti degli argomenti con Prevenzione incendi scelto, la regione e le caselle delle fonti",
+  "evidenzia": [
+   {
+    "selettore": "ui:argomento-antincendio",
+    "margine": 3
+   },
+   "ui:regione-assistente"
+  ],
+  "ritaglio": {
+   "selettore": "ui:opzioni-assistente",
+   "margine": 10
+  },
+  "scala": 2
+ },
+ {
+  "id": "risposta-fonti",
+  "pagina": "assistente-ai",
+  "url": "atti/assistente?stato=risposta&fonti=1",
+  "alt": "Risposta dell'assistente specialistico con le citazioni e l'elenco delle fonti usate",
+  "evidenzia": [
+   "ui:fonti-usate"
+  ]
+ },
+ {
+  "id": "citazione",
+  "pagina": "assistente-ai",
+  "url": "atti/assistente?stato=risposta&citazione=v",
+  "alt": "Dettaglio di una citazione verificata: la frase citata e l'estratto evidenziato del testo vigente",
+  "ritaglio": {
+   "selettore": "ui:dialogo-citazione",
+   "margine": 2
+  },
+  "scala": 2
+ },
+ {
+  "id": "documenti",
+  "pagina": "assistente-ai",
+  "url": "atti/assistente?stato=documenti",
+  "alt": "Assistente con i documenti caricati nel pannello a destra e una risposta che li cita",
+  "evidenzia": [
+   "ui:carica-documenti"
+  ]
+ },
+ {
+  "id": "sanita",
+  "pagina": "assistente-ai",
+  "url": "atti/assistente?stato=sanita",
+  "alt": "Argomento Sanità con l'integrazione del RAG e un documento caricato"
+ },
+ {
+  "id": "modello-esterno",
+  "pagina": "assistente-ai",
+  "url": "atti/assistente?stato=vuota&esterno=1",
+  "alt": "Avviso in cima alla chat quando l'assistente usa un fornitore esterno all'ente"
+ },
+ {
+  "id": "riservatezza",
+  "pagina": "assistente-ai",
+  "url": "amministrazione/riservatezza",
+  "viewport": {
+   "w": 1440,
+   "h": 1000
+  },
+  "alt": "Amministrazione, Riservatezza: modalità del controllo delle uscite, modelli interno ed esterno e pseudonimizzazione",
+  "evidenzia": [
+   "ui:modalita-uscite"
+  ]
+ },
+ {
+  "id": "registro-ia",
+  "pagina": "assistente-ai",
+  "url": "amministrazione/registro_ia",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Amministrazione, Registro IA: elenco delle richieste ai modelli con funzione, modello, destinazione ed esito",
+  "evidenzia": [
+   "ui:tabella-registro-ia"
+  ]
+ },
+ {
+  "id": "rag",
+  "pagina": "assistente-ai",
+  "url": "amministrazione/rag",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Amministrazione, Collegamento al RAG: indirizzo dell'API, chiave e prova del collegamento",
+  "evidenzia": [
+   "testo:Prova"
+  ],
+  "ritaglio": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 560
+  }
+ },
+ {
+  "id": "server-mcp",
+  "pagina": "assistente-ai",
+  "url": "archivi/server_mcp/specialistica",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Archivi, Server MCP: il server dell'assistente specialistico con indirizzo, interno o esterno e prova della connessione",
+  "evidenzia": [
+   "ui:interno-esterno",
+   "ui:prova-mcp"
+  ]
+ },
+ {
+  "id": "server-mcp-aura",
+  "pagina": "assistente-ai",
+  "url": "archivi/server_mcp/aura",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Archivi, Server MCP: la scheda di AURA come server per i programmi esterni"
+ },
+ {
+  "id": "richieste-mcp",
+  "pagina": "assistente-ai",
+  "url": "home?stato=richieste_mcp",
+  "alt": "Finestra Richieste da approvare con una scrittura di un server MCP da approvare o rifiutare",
+  "ritaglio": {
+   "selettore": "ui:dialogo-richieste-mcp",
+   "margine": 2
+  },
+  "scala": 2
+ },
+ {
+  "id": "menu-utente-mcp",
+  "pagina": "assistente-ai",
+  "url": "home?stato=menu_utente",
+  "alt": "Menu dell'utente con le voci Chiavi per strumenti MCP e Richieste da approvare",
+  "ritaglio": {
+   "selettore": "ui:menu-utente-aperto",
+   "margine": 2
+  },
+  "scala": 2,
+  "evidenzia": [
+   "ui:voce-richieste-mcp"
+  ]
+ },
+ {
+  "id": "profilo-ente",
+  "pagina": "avvio-rapido",
+  "url": "amministrazione/profilo",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Amministrazione, Profilo dell'ente: logo, caratteristiche dell'amministrazione e testo per l'assistenza"
+ },
+ {
+  "id": "gruppi",
+  "pagina": "avvio-rapido",
+  "url": "amministrazione/gruppi?aperte=atti",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Amministrazione, Gruppi: matrice dei permessi con le schede di Atti aperte",
+  "evidenzia": [
+   "ui:legenda-permessi"
+  ]
+ },
+ {
+  "id": "gruppi-mappa",
+  "pagina": "avvio-rapido",
+  "url": "amministrazione/gruppi?aperte=patrimonio",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Amministrazione, Gruppi: la riga Mappa di Patrimonio nella matrice dei permessi",
+  "evidenzia": [
+   "ui:riga-patrimonio-mappa"
+  ]
+ },
+ {
+  "id": "utenti",
+  "pagina": "avvio-rapido",
+  "url": "amministrazione/utenti",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Amministrazione, Utenti: elenco con gruppo, struttura, tipo di accesso e secondo fattore"
+ },
+ {
+  "id": "argomenti-regione",
+  "pagina": "avvio-rapido",
+  "url": "archivi/argomenti/aggiornamento",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Archivi, Argomenti: aggiornamento notturno, server di distribuzione degli elenchi e regione dell'ente"
+ },
+ {
+  "id": "popola-comuni",
+  "pagina": "avvio-rapido",
+  "url": "archivi/popola/comuni",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Archivi, Popola da banche dati, Comuni: scaricamento dell'elenco ISTAT, scelta delle province, anteprima e importazione"
+ },
+ {
+  "id": "ambiti",
+  "pagina": "avvio-rapido",
+  "url": "patrimonio/ambiti",
+  "alt": "Patrimonio, Ambiti: tabella degli ambiti territoriali dell'ente"
+ },
+ {
+  "id": "sedi",
+  "pagina": "avvio-rapido",
+  "url": "patrimonio/sedi/immobili?sel=0",
+  "alt": "Patrimonio, Sedi: griglia degli immobili con la riga selezionata"
+ },
+ {
+  "id": "mappa-sede",
+  "pagina": "avvio-rapido",
+  "url": "patrimonio/mappa?stato=sede",
+  "alt": "Mappa ingrandita su una sede con ortofoto, particelle catastali e riquadro della sede"
+ },
+ {
+  "id": "mappa",
+  "pagina": "avvio-rapido",
+  "url": "patrimonio/mappa",
+  "alt": "Patrimonio, Mappa: le sedi dell'ente sul territorio con il pannello dei livelli",
+  "evidenzia": [
+   "ui:pannello-livelli"
+  ]
+ },
+ {
+  "id": "crea-atto",
+  "pagina": "avvio-rapido",
+  "url": "contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=dati",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Scheda di un contratto applicativo con il pulsante Crea atto",
+  "evidenzia": [
+   "ui:crea-atto"
+  ]
+ },
+ {
+  "id": "nuovo-atto",
+  "pagina": "avvio-rapido",
+  "url": "atti/miei_atti?stato=nuovo&contratto=26L03",
+  "alt": "Finestra Nuovo atto con contratto, fase e modello",
+  "evidenzia": [
+   "ui:scelta-modello",
+   "ui:crea"
+  ]
+ },
+ {
+  "id": "editor",
+  "pagina": "avvio-rapido",
+  "url": "atti/miei_atti?stato=editor",
+  "alt": "Editor dell'atto: dati da compilare a sinistra e anteprima del documento a destra",
+  "evidenzia": [
+   "ui:pannello-compila"
+  ]
+ },
+ {
+  "id": "controlli",
+  "pagina": "avvio-rapido",
+  "url": "atti/miei_atti?stato=editor&esiti=1",
+  "alt": "Editor dell'atto con gli esiti dei controlli e il pulsante della checklist",
+  "evidenzia": [
+   "ui:verifica-checklist"
+  ]
+ },
+ {
+  "id": "scarica",
+  "pagina": "avvio-rapido",
+  "url": "atti/miei_atti?stato=editor&esiti=1",
+  "alt": "Editor dell'atto con il pulsante Scarica nella barra dei comandi",
+  "evidenzia": [
+   "ui:scarica-atto"
+  ]
+ },
+ {
+  "id": "ordini",
+  "pagina": "avvio-rapido",
+  "url": "contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=ordini&sel=1",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Scheda del contratto, Ordini di lavoro con ordinato e residuo",
+  "evidenzia": [
+   "ui:scheda-ordini"
+  ]
+ },
+ {
+  "id": "visure",
+  "pagina": "avvio-rapido",
+  "url": "patrimonio/visure/scarica",
+  "alt": "Visure, Scarica: scelta delle sedi e dei documenti da scaricare"
+ },
+ {
+  "id": "trasparenza",
+  "pagina": "avvio-rapido",
+  "url": "trasparenza/verifiche_anac/analisi",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Trasparenza, Verifiche ANAC: analisi dei dati pubblicati"
+ },
+ {
+  "id": "siseps",
+  "pagina": "avvio-rapido",
+  "url": "archivi/server_mcp/siseps",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Archivi, Server MCP: posti letto e degenze per l'argomento Sanità"
+ },
+ {
+  "id": "energia",
+  "pagina": "avvio-rapido",
+  "url": "energia",
+  "alt": "Energia: elenco degli edifici e mappa in 3D"
+ },
+ {
+  "id": "home",
+  "pagina": "avvio-rapido",
+  "url": "home",
+  "alt": "AURA-Home: saluto, cose da fare e moduli a cui hai accesso",
+  "evidenzia": [
+   "ui:moduli"
+  ]
+ }
+]

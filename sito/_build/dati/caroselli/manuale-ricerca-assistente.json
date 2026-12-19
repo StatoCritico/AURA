@@ -1,0 +1,112 @@
+{
+ "titolo": "Fare una ricerca con l'assistente: i passi",
+ "icona": "chat",
+ "intro": "Dalla scelta dell'argomento alla verifica delle citazioni, con i documenti caricati e le regole di riservatezza.",
+ "tipo": "passi",
+ "diapositive": [
+  {
+   "img": "manuale/assistente-apri.webp",
+   "alt": "Pagina Atti con la scheda Assistente evidenziata, la chat vuota e il pannello Documenti",
+   "titolo": "Apri l'Assistente",
+   "testo": "Vai in <span class=\"percorso\">Atti → Assistente</span>. A sinistra la chat, a destra il pannello Documenti.",
+   "link": "@/guida/atti.html#assistente",
+   "etichetta_link": "Assistente nella Guida"
+  },
+  {
+   "img": "manuale/assistente-argomento.webp",
+   "alt": "Barra degli argomenti con Prevenzione incendi scelto e il menu della regione",
+   "titolo": "Scegli l'argomento e la regione",
+   "testo": "«Generale» è la chat libera. Con un argomento (es. Prevenzione incendi, Sanità) risponde l'assistente specialistico; la regione aggiunge norme regionali e bandi.",
+   "link": "@/guida/atti.html#assistente-argomenti",
+   "etichetta_link": "Argomenti e fonti"
+  },
+  {
+   "img": "manuale/assistente-fonti-opzioni.webp",
+   "alt": "Caselle Solo fonti normative ufficiali vigenti, Integra con il RAG e Integra con ricerche su internet",
+   "titolo": "Decidi le fonti",
+   "testo": "Con un argomento valgono le fonti normative ufficiali vigenti. Puoi aggiungere l'archivio dell'ente (<span class=\"tasto\">Integra con il RAG</span>) e internet.",
+   "link": "@/guida/atti.html#assistente-argomenti",
+   "etichetta_link": "Fonti nella Guida"
+  },
+  {
+   "img": "manuale/assistente-domanda.webp",
+   "alt": "Domanda inviata e campo Scrivi un messaggio o incolla un testo con il pulsante Invia",
+   "titolo": "Scrivi la domanda",
+   "testo": "Scrivi nel campo in basso e premi <span class=\"tasto\">Invia</span> (Maiusc+Invio va a capo). Sii preciso: edificio, uso, nuovo o esistente.",
+   "link": "@/guida/atti.html#assistente",
+   "etichetta_link": "Chat nella Guida"
+  },
+  {
+   "img": "manuale/assistente-risposta.webp",
+   "alt": "Risposta dell'assistente con le citazioni colorate accanto alle frasi",
+   "titolo": "Leggi la risposta",
+   "testo": "Ogni affermazione porta la citazione della fonte: verde verificata, giallo con piccole differenze, grigio non verificata.",
+   "link": "@/guida/atti.html#assistente-citazioni",
+   "etichetta_link": "Citazioni verificate"
+  },
+  {
+   "img": "manuale/assistente-citazione.webp",
+   "alt": "Finestra di una citazione verificata con la frase citata e il passaggio evidenziato nella norma",
+   "titolo": "Controlla una citazione",
+   "testo": "Un clic sulla citazione apre la frase citata accanto al testo vigente, con il passaggio evidenziato.",
+   "link": "@/guida/atti.html#assistente-citazioni",
+   "etichetta_link": "Citazioni verificate"
+  },
+  {
+   "img": "manuale/assistente-fonti-usate.webp",
+   "alt": "Elenco Fonti usate aperto con norme e documenti e i collegamenti al testo",
+   "titolo": "Apri le fonti usate",
+   "testo": "<span class=\"tasto\">Fonti usate</span> elenca norme e documenti consultati, con il collegamento al testo.",
+   "link": "@/guida/atti.html#assistente-citazioni",
+   "etichetta_link": "Fonti usate"
+  },
+  {
+   "img": "manuale/assistente-sanita-rag.webp",
+   "alt": "Argomento Sanità con Integra con il RAG attivo e un documento dell'ente nel pannello",
+   "titolo": "Unisci norme e documenti dell'ente",
+   "testo": "Con Sanità e il RAG la risposta unisce standard nazionali, dati di posti letto e degenze e i documenti dell'ente.",
+   "link": "@/guida/atti.html#assistente-argomenti",
+   "etichetta_link": "Argomenti e fonti"
+  },
+  {
+   "img": "manuale/assistente-carica.webp",
+   "alt": "Pannello Documenti con il pulsante Carica evidenziato",
+   "titolo": "Carica i tuoi documenti",
+   "testo": "<span class=\"tasto\">Carica</span> accetta pdf, docx, odt, txt e immagini (anche scansioni). Le domande usano solo i documenti spuntati.",
+   "link": "@/guida/atti.html#assistente-documenti",
+   "etichetta_link": "Documenti caricati"
+  },
+  {
+   "img": "manuale/assistente-documenti.webp",
+   "alt": "Due documenti selezionati, risposta con citazioni dai documenti e pulsanti Riassumi, Confronta, Estrai",
+   "titolo": "Riassumi, confronta, estrai",
+   "testo": "Con i documenti spuntati usa <span class=\"tasto\">Riassumi</span>, <span class=\"tasto\">Confronta</span> (almeno due) o <span class=\"tasto\">Estrai…</span>. Anche qui le citazioni si verificano.",
+   "link": "@/guida/atti.html#assistente-azioni",
+   "etichetta_link": "Riassumi, Confronta, Estrai"
+  },
+  {
+   "img": "manuale/assistente-cerca-anche-in.webp",
+   "alt": "Riga Cerca anche in sopra il campo del messaggio",
+   "titolo": "Cerca anche nei contratti o nei tuoi atti",
+   "testo": "In Generale, <span class=\"tasto\">Cerca anche in:</span> aggiunge i documenti di un contratto o «i miei atti», con i tuoi permessi.",
+   "link": "@/guida/atti.html#assistente-cerca-anche-in",
+   "etichetta_link": "Cerca anche in"
+  },
+  {
+   "img": "manuale/assistente-esterno.webp",
+   "alt": "Avviso: il testo e i passaggi dei documenti vanno a un fornitore esterno, non inserire dati personali",
+   "titolo": "Attenzione alla riservatezza",
+   "testo": "Se il modello è esterno all'ente compare questo avviso: non scrivere né caricare dati personali. Le ricerche su internet escono pseudonimizzate.",
+   "link": "@/assistente-ai.html",
+   "etichetta_link": "Assistente AI"
+  },
+  {
+   "img": "manuale/assistente-nuova.webp",
+   "alt": "Pulsante Nuova conversazione evidenziato sopra la chat",
+   "titolo": "Ricomincia da capo",
+   "testo": "<span class=\"tasto\">Nuova conversazione</span> svuota chat e documenti. La conversazione non si salva: copia ciò che ti serve con «Copia la risposta».",
+   "link": "@/guida/atti.html#assistente",
+   "etichetta_link": "Assistente nella Guida"
+  }
+ ]
+}

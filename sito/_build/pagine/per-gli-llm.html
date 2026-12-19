@@ -1,0 +1,62 @@
+<!--meta
+titolo: Per gli LLM
+descrizione: Un file Markdown che insegna ad assistenti e agenti AI che cosa fa AURA e a quale pagina rimandare; più l'indice llms.txt del sito.
+lead: Un file da dare al tuo assistente AI (ChatGPT, Claude, Gemini, Copilot, un modello interno o un agente) perché sappia che cosa fa AURA e risponda rimandando alla pagina giusta di questo sito.
+-->
+<section class="riquadro" aria-labelledby="scarica">
+<h2 id="scarica"><span class="ic" data-icona="download"></span>Scarica il file</h2>
+<p><strong>AURA_PER_AGENTI.md</strong> è un file di testo in formato Markdown, in italiano, con un riassunto in
+inglese. Si rigenera a ogni aggiornamento del sito: la data in testa al file dice a quando risale.</p>
+<p><a class="btn btn-pieno" href="@/AURA_PER_AGENTI.md" download="AURA_PER_AGENTI.md"><span class="ic" data-icona="download"></span>Scarica AURA_PER_AGENTI.md</a>
+<a class="btn btn-tonale" href="@/llms.txt"><span class="ic" data-icona="open_in_new"></span>Apri llms.txt</a></p>
+</section>
+
+<h2 id="a-cosa-serve">A cosa serve</h2>
+<p>Gli assistenti AI generici non conoscono AURA, oppure la confondono con altri programmi. Questo file dà loro in
+poche decine di pagine quello che serve per rispondere bene:</p>
+<ul>
+<li>che cos'è AURA, la licenza e come è fatta (servizi, IA interna ed esterna, RAG);</li>
+<li>gruppi e permessi (<span class="perm usa">Usa</span>, <span class="perm mostra">Mostra</span>,
+<span class="perm inattivo">Inattivo</span>);</li>
+<li>l'elenco <strong>completo</strong> di voci, schede e sotto-schede del menu, con a cosa servono e l'indirizzo
+della sezione della <a href="@/guida/index.html">Guida</a>;</li>
+<li>le regole del lavoro: codici dei contratti, fasi 00-99 delle cartelle, ordini di lavoro, RUP e assistenti al
+RUP, visure catastali, patrimonio;</li>
+<li>l'<a href="@/assistente-ai.html">assistente AI</a>: argomenti, fonti vigenti, citazioni verificate,
+riservatezza, MCP (con l'elenco degli strumenti che AURA offre come server MCP);</li>
+<li>l'installazione in breve, i limiti, le funzioni in arrivo e un glossario;</li>
+<li>le regole per rispondere: usare i nomi esatti dell'interfaccia e rimandare alla pagina giusta del sito con
+l'indirizzo completo.</li>
+</ul>
+<p>Non contiene dati di nessun ente: descrive la versione generale di AURA, come il resto del sito.</p>
+
+<h2 id="come-usarlo">Come usarlo</h2>
+<h3 id="in-una-chat">In una chat con un assistente</h3>
+<ol class="passi">
+<li>Scarica <code>AURA_PER_AGENTI.md</code> con il pulsante qui sopra.</li>
+<li>Allegalo alla conversazione (di solito il pulsante con la graffetta o «Carica file»), oppure aggiungilo ai
+file di un progetto o di un assistente personalizzato, così vale per tutte le conversazioni.</li>
+<li>Fai la tua domanda, per esempio: <em>«Usa il file allegato su AURA. Dove associo un assistente al RUP a un
+contratto e cosa potrà fare?»</em>. L'assistente risponde e indica la pagina del sito da aprire.</li>
+</ol>
+<h3 id="agenti">Con un agente o un programma</h3>
+<p>Un agente che sa leggere il web può partire dall'indirizzo del file, sempre aggiornato:</p>
+<pre class="cmd"><code>https://aura.statocritico.it/AURA_PER_AGENTI.md</code></pre>
+<p>Per un modello che gira dentro l'ente (per esempio quello collegato ad AURA) il file si può aggiungere al
+contesto o alle istruzioni di sistema, oppure caricarlo nel RAG dell'ente insieme agli altri documenti.</p>
+<h3 id="llms-txt">llms.txt</h3>
+<p><a href="@/llms.txt">llms.txt</a> è l'indice del sito nel formato proposto per i modelli linguistici
+(<a href="https://llmstxt.org/">llmstxt.org</a>): titolo, riassunto e l'elenco delle pagine con una riga di
+descrizione, più il collegamento al file completo. Lo cercano da soli alcuni strumenti che leggono siti per conto
+di un'IA.</p>
+
+<div class="nota"><p><strong>Nota.</strong> Il file aiuta l'assistente a orientarsi, ma le risposte vanno
+verificate come quelle dell'<a href="@/assistente-ai.html">assistente di AURA</a>: in caso di dubbio vale la
+pagina del sito, e tra il sito e l'app vale l'app. Non incollare in un assistente esterno dati personali o atti
+riservati dell'ente.</p></div>
+
+<h2 id="aggiornamento">Come resta aggiornato</h2>
+<p>Il file non è scritto a mano: lo produce lo stesso programma che genera queste pagine, dall'elenco del menu
+di AURA, dalle pagine della Guida e dal codice (strumenti del server MCP, fasi delle cartelle). Ogni volta che
+il sito cambia, cambia anche il file. Chi sviluppa AURA trova le istruzioni nel file
+<code>sito/AGGIORNARE_IL_SITO.md</code> del <a href="@@REPO@@">repository</a>.</p>

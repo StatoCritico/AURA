@@ -1,0 +1,28 @@
+{
+  "titolo": "Manutenzione",
+  "icona": "engineering",
+  "tipo": "vetrina",
+  "intro": "Gli edifici dell'ente in un elenco ricercabile, con la mappa che vola sull'edificio scelto. Le funzioni specifiche di manutenzione sono in arrivo.",
+  "diapositive": [
+    {
+      "img": "home/manutenzione-elenco.webp",
+      "alt": "Manutenzione: elenco degli edifici e mappa",
+      "titolo": "Elenco degli edifici",
+      "testo": "Si cerca per codice, comune, indirizzo o denominazione e si filtra per ambito."
+    },
+    {
+      "img": "home/manutenzione-edificio.webp",
+      "alt": "Ospedale scelto nell'elenco: la mappa vola sull'edificio in 3D",
+      "titolo": "L'edificio in 3D",
+      "testo": "Un clic sulla riga porta la mappa sull'edificio, in 2D, in 3D o in vista Modello."
+    },
+    {
+      "img": "home/manutenzione-modello.webp",
+      "alt": "Vista Modello dell'ospedale con tetti e finestre",
+      "titolo": "Vista Modello",
+      "testo": "Tetti e finestre indicative per riconoscere subito i corpi di fabbrica.",
+      "link": "@/guida/manutenzione.html",
+      "etichetta_link": "Manutenzione nella Guida"
+    }
+  ]
+}

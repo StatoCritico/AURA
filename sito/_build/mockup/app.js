@@ -1,0 +1,219 @@
+// Guscio del mockup di AURA (HomeShell): menu laterale, barra della voce, area dei contenuti; navigazione via hash
+// index.html#<voce>/<scheda>/<sottoscheda>?stato=<nome>&altro=valore
+'use strict';
+window.PAGINE = window.PAGINE || {};
+
+const VOCI = [
+  { chiave: 'home', etichetta: 'AURA-Home', icona: 'home_outlined' },
+  { chiave: 'patrimonio', etichetta: 'Patrimonio', icona: 'location_city_outlined' },
+  { chiave: 'contratti', etichetta: 'Contratti', icona: 'handshake_outlined' },
+  { chiave: 'atti', etichetta: 'Atti', icona: 'description_outlined' },
+  { chiave: 'manutenzione', etichetta: 'Manutenzione', icona: 'engineering_outlined' },
+  { chiave: 'energia', etichetta: 'Energia', icona: 'bolt_outlined' },
+  { chiave: 'archivi', etichetta: 'Archivi', icona: 'folder_copy_outlined', segno: true },
+  { chiave: 'trasparenza', etichetta: 'Trasparenza', icona: 'visibility_outlined' },
+  { chiave: 'strumenti', etichetta: 'Strumenti', icona: 'build_outlined' },
+  { chiave: 'amministrazione', etichetta: 'Amministrazione', icona: 'admin_panel_settings_outlined' },
+];
+
+/** Le schede di primo livello di ogni voce (chiavi come in stato/voci_menu.dart, dopo il punto). */
+const SCHEDE = {
+  patrimonio: [['mappa', 'map_outlined', 'Mappa'], ['identifica', 'edit_location_alt_outlined', 'Identifica'], ['ambiti', 'hub_outlined', 'Ambiti'],
+    ['comuni', 'location_city_outlined', 'Comuni'], ['sedi', 'apartment_outlined', 'Sedi'], ['padiglioni', 'domain_outlined', 'Padiglioni'],
+    ['catasto', 'grid_on_outlined', 'Catasto'], ['visure', 'description_outlined', 'Visure'], ['rendicontazioni', 'request_quote_outlined', 'Rendicontazioni', 'nc']],
+  contratti: [['tipi', 'category_outlined', 'Tipi di contratto'], ['codici', 'gavel_outlined', 'Codici'], ['tipi_ruolo', 'badge_outlined', 'Tipi di ruolo'],
+    ['classificazioni', 'label_outline', 'Classificazioni'], ['categorie', 'view_list_outlined', 'Categorie'], ['contratti', 'handshake_outlined', 'Contratti'],
+    ['operatori', 'business_outlined', 'Operatori'], ['rup', 'badge', 'RUP'], ['assistenti', 'assignment_ind_outlined', 'Assistenti']],
+  atti: [['miei_atti', 'edit_document', 'I miei atti'], ['fasi', 'account_tree_outlined', 'Fasi'], ['libreria', 'menu_book', 'Libreria normativa'],
+    ['controllo', 'fact_check', 'Controllo atti'], ['modelli', 'architecture', 'Modelli e checklist'], ['assistente', 'chat_outlined', 'Assistente']],
+  archivi: [['pacchetti', 'inventory_2_outlined', 'Pacchetti'], ['censimento_mef', 'domain_add_outlined', 'Censimento MEF'], ['popola', 'cloud_sync_outlined', 'Popola da banche dati'],
+    ['aggiornamenti', 'sync', 'Aggiornamenti'], ['monitor_convenzioni', 'travel_explore', 'Monitor convenzioni'], ['server_mcp', 'hub_outlined', 'Server MCP'],
+    ['argomenti', 'topic_outlined', 'Argomenti'], ['ricerca_web', 'manage_search', 'Ricerca web', 'nc'], ['webhook', 'webhook_outlined', 'Webhook'], ['percorsi', 'folder_open_outlined', 'Percorsi']],
+  trasparenza: [['verifiche_anac', 'verified_outlined', 'Verifiche ANAC'], ['anticorruzione', 'shield_outlined', 'Anticorruzione'], ['performance', 'flag_outlined', 'Performance']],
+  strumenti: [['da_pdf', 'picture_as_pdf_outlined', 'Da PDF a documento modificabile'], ['feedback', 'manage_search', 'Ricerche e feedback']],
+  amministrazione: [['profilo', 'badge_outlined', 'Profilo dell\'ente'], ['accesso', 'login', 'Accesso'], ['strutture', 'account_tree_outlined', 'Strutture organizzative'],
+    ['gruppi', 'groups_outlined', 'Gruppi'], ['utenti', 'people_outline', 'Utenti'], ['percorsi', 'folder_open_outlined', 'Percorsi'], ['rag', 'hub_outlined', 'Collegamento al RAG'],
+    ['posta', 'outgoing_mail', 'Posta in uscita'], ['stato_servizi', 'monitor_heart_outlined', 'Stato dei servizi'], ['riservatezza', 'shield_outlined', 'Riservatezza'],
+    ['registro_ia', 'fact_check_outlined', 'Registro IA'], ['dati_atti', 'apartment', 'Dati per gli atti'], ['pacchetti', 'inventory_2_outlined', 'Pacchetti']],
+};
+Object.assign(window.SUGGERIMENTI, {
+  'Identifica': 'Particelle catastali delle sedi scelte e corrette sulla mappa',
+  'Assistenti': 'Assistenti al RUP: collaboratori che seguono i contratti con il RUP',
+  'Ordini di lavoro': 'Ordini di lavoro emessi nel contratto: progetto, avvio, importo, ordinato e residuo',
+  'Cronologia': 'Eventi del contratto con la loro fonte (atti, documenti, modifiche)',
+  'Documenti': 'Cerca nel testo dei file della cartella del contratto',
+  'Stato dei servizi': 'Servizi da cui dipende AURA: che cosa funziona e che cosa fare se manca',
+  'Riservatezza': 'Controllo delle uscite verso modelli e servizi esterni, pseudonimizzazione e registro',
+  'Registro IA': 'Registro delle attività con l\'intelligenza artificiale (solo metadati)',
+  'Manutenzione': 'Edifici con la mappa 2D e 3D', 'Energia': 'Edifici con la mappa 2D e 3D',
+});
+const schedeDi = voce => (SCHEDE[voce] || []).map(([chiave, icona, testo, stato]) => ({ chiave, icona, testo, stato }));
+
+/** Stato corrente letto dall'hash. */
+function leggiHash() {
+  const h = decodeURIComponent(location.hash.replace(/^#/, ''));
+  const [percorso, query = ''] = h.split('?');
+  const parti = percorso.split('/').filter(Boolean);
+  const p = Object.fromEntries(new URLSearchParams(query));
+  return { voce: parti[0] || 'home', scheda: parti[1], sotto: parti[2], altro: parti.slice(3), p };
+}
+
+function menuLaterale(voce, icone) {
+  const voci = VOCI.map(v => {
+    const sel = v.chiave === voce;
+    return `<a class="voce-rail ${sel ? 'sel' : ''} ${v.stato || ''}" href="#${v.chiave}" data-ui="voce-${v.chiave}" data-tip="${esc(v.segno ? `${v.etichetta}: alcune schede non sono ancora configurate` : v.etichetta)}">` +
+      `<span class="pillola">${ic(v.icona)}${v.segno ? '<span class="segno-nc"></span>' : ''}</span><span class="etichetta">${esc(v.etichetta)}</span></a>`;
+  }).join('');
+  return `<nav class="rail ${icone ? 'icone' : ''}" data-ui="menu-laterale"><div class="rail-voci">${voci}</div>` +
+    `<div class="rail-utente"><span class="avatar-btn" data-ui="menu-utente" data-tip="${esc(D.utente.nome)}"><span class="avatar">${D.utente.iniziale}</span></span></div></nav>`;
+}
+
+function menuUtente() {
+  const u = D.utente;
+  return { ancora: 'menu-utente', lato: 'sopra-destra', html: menu([
+    { testo: `${u.nome}\n${u.ruoli.join(', ')}\n${D.ente.nome}\n${u.ufficio}`, info: true },
+    { testo: 'Il mio profilo' }, { testo: 'Avvisi normativi' }, { testo: 'Chiavi per strumenti MCP' }, { testo: 'Richieste da approvare', ui: 'voce-richieste-mcp' },
+    { testo: 'Assistenza' }, { testo: 'Secondo fattore', ui: 'voce-secondo-fattore' }, { testo: 'Informazioni e licenza' }, { testo: 'Esci' },
+  ], {}, { ui: 'menu-utente-aperto', larghezza: 300 }) };
+}
+
+/** Finestra della guida (apriGuida): titolo nella barra blu, paragrafi; trascinabile. */
+function finestraGuida(titolo, paragrafi) {
+  return `<div class="finestra-guida" data-ui="finestra-guida" style="left:25%;top:25%;width:50%;height:50%">` +
+    `<div class="fg-tit">${ic('help_outline')}<div class="t-tm" style="flex:1">${esc(titolo)}</div>${iconBtn('close', 'Chiudi la guida')}</div>` +
+    `<div class="fg-corpo">${paragrafi.map(p => `<p>${esc(p)}</p>`).join('')}</div></div>`;
+}
+
+function render() {
+  const st = leggiHash();
+  const app = document.getElementById('app');
+  const sopra = document.getElementById('sopra');
+  sopra.innerHTML = '';
+  if (st.voce === 'login' || st.voce === 'secondo_fattore') {
+    app.innerHTML = PAGINE[st.voce](st);
+    dopoRender(st, []);
+    return;
+  }
+  const voce = VOCI.find(v => v.chiave === st.voce) || VOCI[0];
+  const W = window.innerWidth;
+  const fn = PAGINE[voce.chiave];
+  const ris = fn ? fn(st) : { html: '<div class="pad">Pagina non disponibile nel mockup</div>' };
+  const r = typeof ris === 'string' ? { html: ris } : ris;
+  const contenuto = `<div class="contenuto" data-ui="contenuto">${r.html}</div>`;
+  if (W < 600) {
+    app.innerHTML = `<div class="centrale"><div class="appbar">${iconBtn('menu', 'Apri il menu di navigazione', { ui: 'hamburger' })}<div class="titolo">${esc(voce.etichetta)}</div>` +
+      `<span class="avatar-btn" data-ui="menu-utente"><span class="avatar">${D.utente.iniziale}</span></span></div>${contenuto}</div>`;
+  } else {
+    app.innerHTML = menuLaterale(voce.chiave, W < 900) + '<div class="vdiv"></div>' +
+      `<div class="centrale"><div class="barra-voce" data-ui="barra-voce">${ic(voce.icona)}<span class="t-tm">${esc(voce.etichetta)}</span><span class="ente">${esc(D.ente.nome)}</span></div>` +
+      `<div class="hdiv"></div>${contenuto}</div>`;
+  }
+  const strati = [...(r.sopra || [])];
+  if (st.p.stato === 'menu_utente' || st.p.menu === 'utente') strati.push(menuUtente());
+  if (st.p.stato === 'cassetto') strati.push({ html: cassetto(voce.chiave) });
+  if (st.p.modo === 'guida' || st.p.stato === 'modo_guida') strati.push({ html: '<div class="velo-guida" data-ui="velo-guida"><div class="pill">Guida: fai clic su una voce o su un controllo · Esc annulla · Invio: guida della sezione</div></div>' });
+  if (st.p.guida) {
+    const g = window.GUIDE[st.p.guida] || r.guida;
+    if (g) strati.push({ html: finestraGuida(g[0], g[1]) });
+  }
+  dopoRender(st, strati);
+}
+
+function cassetto(voce) {
+  return `<div class="velo" style="justify-content:flex-start;align-items:stretch" data-ui="cassetto"><div style="width:304px;background:var(--sc-low);border-radius:0 16px 16px 0;padding:0 12px">` +
+    `<div class="t-tm" style="padding:16px 16px 8px">${esc(D.ente.nome)}</div><div class="divisore"></div>` +
+    VOCI.map(v => `<div class="lt denso ${v.chiave === voce ? 'sel' : ''}" style="border-radius:28px;${v.chiave === voce ? 'background:var(--secondary-container)' : ''}"><div class="lead">${ic(v.icona)}</div><div class="corpo"><div class="tt">${esc(v.etichetta)}</div></div></div>`).join('') +
+    '</div></div>';
+}
+
+/** Dopo il disegno: barre delle schede che non ci stanno (solo icone), strati (menu, dialoghi), suggerimenti, evidenziazioni. */
+function dopoRender(st, strati) {
+  for (const b of document.querySelectorAll('.barra-schede')) {
+    const schede = b.querySelector('.schede');
+    const guida = b.querySelector('.guida-btn');
+    if (schede && schede.scrollWidth + (guida ? guida.offsetWidth : 0) > b.clientWidth + 1) {
+      b.classList.add('icone');
+      if (guida) { guida.querySelector('span').style.display = 'none'; }
+    }
+  }
+  for (const r of document.querySelectorAll('.remoto')) {
+    const i = r.querySelector('.remoto-interno');
+    if (i) i.style.transform = `scale(${r.clientWidth / 1280})`;
+  }
+  const sopra = document.getElementById('sopra');
+  for (const s of strati) {
+    const div = document.createElement('div');
+    div.innerHTML = s.html;
+    const el = div.firstElementChild;
+    sopra.appendChild(el);
+    if (s.ancora) posiziona(el, s.ancora, s.lato);
+  }
+  if (st.p.tip) mostraSuggerimento(document.querySelector(`[data-ui="${st.p.tip}"]`), true);
+  if (st.p.messaggio) { const d = document.createElement('div'); d.innerHTML = snack(st.p.messaggio); sopra.appendChild(d.firstElementChild); }
+  document.body.dataset.pronto = '1';
+}
+
+function posiziona(el, ancora, lato = 'sotto') {
+  const a = document.querySelector(`[data-ui="${ancora}"]`);
+  if (!a) return;
+  const r = a.getBoundingClientRect();
+  el.style.position = 'absolute';
+  if (lato === 'sopra-destra') { el.style.left = `${r.right - 8}px`; el.style.bottom = `${window.innerHeight - r.bottom + 4}px`; el.style.top = 'auto'; }
+  else if (lato === 'sotto-destra') { el.style.right = `${window.innerWidth - r.right}px`; el.style.top = `${r.bottom + 2}px`; el.style.left = 'auto'; }
+  else if (lato === 'sopra') { el.style.left = `${r.left}px`; el.style.bottom = `${window.innerHeight - r.top + 2}px`; el.style.top = 'auto'; }
+  else { el.style.left = `${r.left}px`; el.style.top = `${r.bottom + 2}px`; if (!el.style.width) el.style.minWidth = `${r.width}px`; }
+}
+
+// suggerimenti (Tooltip, 0,2 s)
+let timerSugg = null;
+function mostraSuggerimento(el, fisso) {
+  document.querySelectorAll('.suggerimento').forEach(x => x.remove());
+  if (!el || !el.dataset.tip) return;
+  const t = document.createElement('div');
+  t.className = 'suggerimento';
+  t.dataset.ui = 'suggerimento';
+  t.textContent = el.dataset.tip;
+  document.getElementById('sopra').appendChild(t);
+  const r = el.getBoundingClientRect();
+  let x = r.left + r.width / 2 - t.offsetWidth / 2;
+  x = Math.max(8, Math.min(window.innerWidth - t.offsetWidth - 8, x));
+  let y = r.bottom + 8;
+  if (y + t.offsetHeight > window.innerHeight - 8) y = r.top - t.offsetHeight - 8;
+  t.style.left = `${x}px`; t.style.top = `${y}px`;
+  if (fisso) t.dataset.fisso = '1';
+}
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest('[data-tip]');
+  clearTimeout(timerSugg);
+  if (!el) { document.querySelectorAll('.suggerimento:not([data-fisso])').forEach(x => x.remove()); return; }
+  timerSugg = setTimeout(() => mostraSuggerimento(el), 200);
+});
+
+// clic: gli elementi con data-vai cambiano hash; menu utente e altri aperti dal parametro
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-vai]');
+  if (v) { location.hash = v.dataset.vai; return; }
+  const a = e.target.closest('[data-apri]');
+  if (a) {
+    const st = leggiHash();
+    const q = new URLSearchParams(st.p); q.set('stato', a.dataset.apri);
+    location.hash = location.hash.split('?')[0] + '?' + q.toString();
+    return;
+  }
+  if (e.target.closest('[data-ui="menu-utente"]')) {
+    const st = leggiHash(); const q = new URLSearchParams(st.p); q.set('stato', 'menu_utente');
+    location.hash = location.hash.split('?')[0] + '?' + q.toString();
+    return;
+  }
+  if (e.target.closest('[data-ui="pulsante-guida"]')) {
+    const st = leggiHash(); const q = new URLSearchParams(st.p); q.set('modo', 'guida');
+    location.hash = location.hash.split('?')[0] + '?' + q.toString();
+    return;
+  }
+  if (e.target.closest('.velo, .velo-guida') && !e.target.closest('.dialogo')) {
+    location.hash = location.hash.split('?')[0];
+  }
+});
+window.addEventListener('hashchange', render);
+window.addEventListener('resize', render);
+document.addEventListener('DOMContentLoaded', render);

@@ -1,0 +1,48 @@
+{
+  "titolo": "2. Installare",
+  "icona": "download",
+  "tipo": "passi",
+  "intro": "Scarica il codice, compila il file <code>.env</code>, prepara la cartella CONTRATTI e avvia i servizi con Docker Compose: il file di Compose è già pronto.",
+  "diapositive": [
+    {
+      "img": "avvio-rapido/terminale-scarica.svg",
+      "alt": "Terminale con i comandi per clonare il repository di AURA",
+      "titolo": "Scarica AURA",
+      "testo": "Clona il repository GitHub StatoCritico/AURA (ramo <code>v1</code>) in <code>/opt/aura</code>, oppure scarica l'archivio dalla pagina del repository.",
+      "link": "@/installazione.html#scaricare",
+      "etichetta_link": "Scaricare AURA"
+    },
+    {
+      "img": "avvio-rapido/terminale-env.svg",
+      "alt": "Terminale con la copia del file .env e la generazione delle chiavi",
+      "titolo": "Compila il file .env",
+      "testo": "In <code>deploy/docker</code> copia il modello, genera una chiave casuale per ogni password e scrivi versione delle immagini, dominio, chiavi, password iniziale e modello linguistico. Il file resta solo sul server.",
+      "link": "@/installazione.html#configurazione",
+      "etichetta_link": "Le variabili per tema"
+    },
+    {
+      "img": "avvio-rapido/terminale-avvio.svg",
+      "alt": "Terminale con la cartella CONTRATTI, la costruzione delle immagini e l'avvio dei servizi",
+      "titolo": "Costruisci e avvia",
+      "testo": "Crea la cartella CONTRATTI per l'utente 10001, poi <code>docker compose build</code> (finché non c'è una release, con <code>AURA_VERSIONE=locale</code>; poi basterà <code>docker compose pull</code>) e <code>docker compose up -d</code>: dopo un minuto i servizi sono «healthy».",
+      "link": "@/installazione.html#docker-compose",
+      "etichetta_link": "Installazione passo per passo"
+    },
+    {
+      "img": "avvio-rapido/terminale-ready.svg",
+      "alt": "Terminale con la verifica dell'indirizzo /api/v1/ready",
+      "titolo": "Verifica",
+      "testo": "<code>/api/v1/ready</code> risponde <code>{\"status\": \"ok\"}</code> quando l'API è pronta e raggiunge il database.",
+      "link": "@/installazione.html#verifica",
+      "etichetta_link": "Verifica"
+    },
+    {
+      "img": "avvio-rapido/terminale-ente.svg",
+      "alt": "Terminale con la creazione dell'ente",
+      "titolo": "Crea l'ente",
+      "testo": "Ogni ente ha il proprio dominio, i propri utenti e i propri dati. Lo crei con <code>enti.py crea</code>; nasce con l'utente <code>admin</code>.",
+      "link": "@/installazione.html#ente",
+      "etichetta_link": "Creare l'ente"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" role="img" aria-label="Schema dell'installazione di AURA con Docker Compose">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#44474E"/></marker></defs>
+<rect width="1280" height="760" fill="#FDFCFF"/>
+<rect x="20" y="320" width="160" height="100" rx="12" fill="#FFFFFF" stroke="#35618E" stroke-width="2"/>
+<text x="100.0" y="366.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="19" font-weight="500" fill="#001C38" text-anchor="middle">Utenti</text>
+<text x="100.0" y="389.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">browser (app web)</text>
+<rect x="210" y="20" width="760" height="720" rx="18" fill="#F1F0F7" stroke="#C4C6D0" stroke-width="2"/>
+<text x="226" y="48" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#1A1C20">Server di AURA (Docker Compose)</text>
+<rect x="230" y="320" width="150" height="100" rx="12" fill="#D3E4FF" stroke="#35618E" stroke-width="2"/>
+<text x="305.0" y="356.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="19" font-weight="500" fill="#001C38" text-anchor="middle">caddy</text>
+<text x="305.0" y="379.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">HTTPS 443 (e 80)</text>
+<text x="305.0" y="398.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">certificati</text>
+<rect x="430" y="80" width="220" height="80" rx="12" fill="#D3E4FF" stroke="#35618E" stroke-width="2"/>
+<text x="540.0" y="116.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="19" font-weight="500" fill="#001C38" text-anchor="middle">frontend</text>
+<text x="540.0" y="139.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">app web (nginx)</text>
+<rect x="430" y="230" width="220" height="80" rx="12" fill="#D3E4FF" stroke="#35618E" stroke-width="2"/>
+<text x="540.0" y="266.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="19" font-weight="500" fill="#001C38" text-anchor="middle">api</text>
+<text x="540.0" y="289.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">API e server MCP</text>
+<rect x="430" y="380" width="220" height="80" rx="12" fill="#D3E4FF" stroke="#35618E" stroke-width="2"/>
+<text x="540.0" y="416.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="19" font-weight="500" fill="#001C38" text-anchor="middle">worker</text>
+<text x="540.0" y="439.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">lavori in coda e notturni</text>
+<rect x="430" y="530" width="220" height="80" rx="12" fill="#D3E4FF" stroke="#35618E" stroke-width="2"/>
+<text x="540.0" y="566.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="19" font-weight="500" fill="#001C38" text-anchor="middle">normattiva-sync</text>
+<text x="540.0" y="589.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">norme, ogni notte</text>
+<rect x="720" y="80" width="230" height="80" rx="12" fill="#E1E2EC" stroke="#74777F" stroke-width="2"/>
+<text x="835.0" y="116.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="19" font-weight="500" fill="#1A1C20" text-anchor="middle">mysql</text>
+<text x="835.0" y="139.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">database (api, worker, sync)</text>
+<rect x="720" y="230" width="230" height="80" rx="12" fill="#E1E2EC" stroke="#74777F" stroke-width="2"/>
+<text x="835.0" y="266.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="19" font-weight="500" fill="#1A1C20" text-anchor="middle">rabbitmq</text>
+<text x="835.0" y="289.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">code dei lavori</text>
+<rect x="720" y="380" width="230" height="80" rx="12" fill="#D3E4FF" stroke="#35618E" stroke-width="2"/>
+<text x="835.0" y="416.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="19" font-weight="500" fill="#001C38" text-anchor="middle">converter (×2)</text>
+<text x="835.0" y="439.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">documenti, PDF, testo</text>
+<rect x="720" y="530" width="230" height="80" rx="12" fill="#E1E2EC" stroke="#74777F" stroke-width="2"/>
+<text x="835.0" y="566.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="19" font-weight="500" fill="#1A1C20" text-anchor="middle">archivio</text>
+<text x="835.0" y="589.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">volume dei file</text>
+<rect x="430" y="640" width="520" height="80" rx="12" fill="#FFFFFF" stroke="#35618E" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="690.0" y="675.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="17" font-weight="500" fill="#001C38" text-anchor="middle">Profili facoltativi: visure · mcp (Normattiva, specialistico)</text>
+<text x="690.0" y="696.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">strumenti (phpMyAdmin, solo quando serve)</text>
+<path d="M180 370 L230 370" fill="none" stroke="#44474E" stroke-width="2" marker-end="url(#f)"/>
+<path d="M380 350 L405 350 L405 120 L430 120" fill="none" stroke="#44474E" stroke-width="2" marker-end="url(#f)"/>
+<path d="M380 390 L405 390 L405 270 L430 270" fill="none" stroke="#44474E" stroke-width="2" marker-end="url(#f)"/>
+<path d="M650 250 L690 250 L690 135 L720 135" fill="none" stroke="#44474E" stroke-width="2" marker-end="url(#f)" marker-start="url(#f)"/>
+<path d="M650 285 L720 285" fill="none" stroke="#44474E" stroke-width="2" marker-end="url(#f)" marker-start="url(#f)"/>
+<path d="M650 420 L700 420 L700 300 L720 300" fill="none" stroke="#44474E" stroke-width="2" marker-end="url(#f)" marker-start="url(#f)"/>
+<path d="M835 310 L835 380" fill="none" stroke="#44474E" stroke-width="2" marker-end="url(#f)" marker-start="url(#f)"/>
+<path d="M835 460 L835 530" fill="none" stroke="#44474E" stroke-width="2" marker-end="url(#f)"/>
+<rect x="1000" y="20" width="260" height="430" rx="18" fill="#F1F0F7" stroke="#C4C6D0" stroke-width="2"/>
+<text x="1016" y="48" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#1A1C20">Rete dell'ente</text>
+<rect x="1015" y="60" width="230" height="70" rx="12" fill="#FFFFFF" stroke="#35618E" stroke-width="2"/>
+<text x="1130.0" y="90.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="17" font-weight="500" fill="#001C38" text-anchor="middle">Active Directory</text>
+<text x="1130.0" y="111.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">o Keycloak</text>
+<rect x="1015" y="140" width="230" height="70" rx="12" fill="#FFFFFF" stroke="#35618E" stroke-width="2"/>
+<text x="1130.0" y="170.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="17" font-weight="500" fill="#001C38" text-anchor="middle">Cartella CONTRATTI</text>
+<text x="1130.0" y="191.0" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">e posta in uscita (SMTP)</text>
+<rect x="1015" y="220" width="230" height="90" rx="12" fill="#FFFFFF" stroke="#35618E" stroke-width="2"/>
+<text x="1130.0" y="250.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="17" font-weight="500" fill="#001C38" text-anchor="middle">Modello IA interno</text>
+<text x="1130.0" y="271.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">Ollama, vLLM… (GPU)</text>
+<text x="1130.0" y="290.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">facoltativo</text>
+<rect x="1015" y="320" width="230" height="110" rx="12" fill="#FFFFFF" stroke="#35618E" stroke-width="2"/>
+<text x="1130.0" y="360.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="17" font-weight="500" fill="#001C38" text-anchor="middle">RAG</text>
+<text x="1130.0" y="381.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">documenti e OCR</text>
+<text x="1130.0" y="400.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">facoltativo</text>
+<rect x="1000" y="470" width="260" height="270" rx="18" fill="#FFF8F3" stroke="#D9B99B" stroke-width="2"/>
+<text x="1016" y="498" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#1A1C20">Internet (in uscita)</text>
+<rect x="1015" y="510" width="230" height="90" rx="12" fill="#FFFFFF" stroke="#35618E" stroke-width="2"/>
+<text x="1130.0" y="540.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="17" font-weight="500" fill="#001C38" text-anchor="middle">Banche dati pubbliche</text>
+<text x="1130.0" y="561.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">Normattiva, catasto,</text>
+<text x="1130.0" y="580.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">ISTAT, ANAC…</text>
+<rect x="1015" y="615" width="230" height="105" rx="12" fill="#FFFFFF" stroke="#35618E" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="1130.0" y="643.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="17" font-weight="500" fill="#001C38" text-anchor="middle">Modello esterno</text>
+<text x="1130.0" y="664.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">facoltativo, solo testi</text>
+<text x="1130.0" y="683.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">consentiti e</text>
+<text x="1130.0" y="702.5" font-family="Roboto, Arial, Helvetica, sans-serif" font-size="15" fill="#44474E" text-anchor="middle">pseudonimizzati</text>
+<path d="M970 300 L1015 265" fill="none" stroke="#44474E" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#f)"/>
+<path d="M970 560 L1015 555" fill="none" stroke="#44474E" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#f)"/>
+</svg>

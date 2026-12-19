@@ -1,0 +1,54 @@
+{
+  "titolo": "Che cosa controlla AURA",
+  "icona": "security",
+  "tipo": "vetrina",
+  "intro": "Ciò che AURA controlla da sola e ciò che l'amministratore vede.",
+  "diapositive": [
+    {
+      "img": "per/it-gruppi.webp",
+      "alt": "Matrice dei permessi dei gruppi con il pennello Usa",
+      "titolo": "Permessi per gruppo",
+      "testo": "Ogni scheda è Usa, Mostra o Inattivo per ogni gruppo. Archivi e Amministrazione partono inattivi per tutti tranne Admin.",
+      "link": "@/guida/amministrazione.html#gruppi",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/it-riservatezza.webp",
+      "alt": "Riservatezza: modalità del controllo delle uscite e modelli interno ed esterno",
+      "titolo": "Riservatezza",
+      "testo": "Prima di mandare un testo fuori dall'ente, AURA cerca i dati personali e decide se può uscire; può pseudonimizzarli. Tre modalità: rigida, bilanciata, aperta.",
+      "link": "@/guida/amministrazione.html#riservatezza",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/it-registro-ia.webp",
+      "alt": "Registro IA con filtri ed esportazione",
+      "titolo": "Registro IA",
+      "testo": "Ogni richiesta a un modello: chi, quando, funzione, modello, interno o esterno, esito. Mai i testi.",
+      "link": "@/guida/amministrazione.html#registro-ia",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/it-richieste.webp",
+      "alt": "Richiesta di scrittura di uno strumento MCP da approvare",
+      "titolo": "Scritture MCP approvate",
+      "testo": "Una scrittura chiesta da uno strumento esterno diventa una richiesta: parte una volta sola, solo se l'utente la approva.",
+      "link": "@/assistente-ai.html#sicurezza",
+      "etichetta_link": "Nell'Assistente AI"
+    },
+    {
+      "img": "per/it-mcp-esterno.webp",
+      "alt": "Server MCP con l'interruttore Interno/Esterno, Attivo e Prova connessione",
+      "titolo": "Server interni ed esterni",
+      "testo": "Ogni server MCP è Interno o Esterno; quelli esterni passano dal controllo delle uscite e dal registro.",
+      "link": "@/guida/archivi.html#server-mcp",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "titolo": "Istruzioni ostili",
+      "testo": "Il testo esterno (documenti, pagine web, risultati degli strumenti) arriva al modello tra delimitatori, con la regola di non eseguirne le istruzioni; un rilevatore aggiunge un avviso alla risposta e al registro.",
+      "link": "@/assistente-ai.html#sicurezza",
+      "etichetta_link": "Nell'Assistente AI"
+    }
+  ]
+}

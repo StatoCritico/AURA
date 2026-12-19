@@ -1,0 +1,48 @@
+{
+  "titolo": "6. Generare il primo atto",
+  "icona": "description",
+  "tipo": "passi",
+  "intro": "Dal contratto al documento: modello, dati da compilare, controlli e scaricamento.",
+  "diapositive": [
+    {
+      "img": "avvio-rapido/crea-atto.webp",
+      "alt": "Scheda del contratto con il pulsante Crea atto",
+      "titolo": "Dal contratto",
+      "testo": "Apri il contratto e premi <span class=\"tasto\">Crea atto</span>: i dati del contratto passano all'atto.",
+      "link": "@/manuale/atto-da-modello.html#passi",
+      "etichetta_link": "Redigere un atto da modello"
+    },
+    {
+      "img": "avvio-rapido/nuovo-atto.webp",
+      "alt": "Finestra Nuovo atto con contratto, fase e modello",
+      "titolo": "Fase e modello",
+      "testo": "Scegli la fase del contratto e il modello: l'atto si salverà nella cartella di quella fase.",
+      "link": "@/guida/atti.html#miei-atti-nuovo-atto",
+      "etichetta_link": "Nuovo atto nella Guida"
+    },
+    {
+      "img": "avvio-rapido/editor.webp",
+      "alt": "Editor dell'atto con i dati da compilare e l'anteprima",
+      "titolo": "Compila i dati",
+      "testo": "Rispondi alle domande iniziali e compila i segnaposto: l'anteprima mostra subito il documento.",
+      "link": "@/guida/atti.html#miei-atti-editor",
+      "etichetta_link": "L'editor nella Guida"
+    },
+    {
+      "img": "avvio-rapido/controlli.webp",
+      "alt": "Editor con gli esiti dei controlli e il pulsante Verifica con checklist",
+      "titolo": "Controlla",
+      "testo": "<span class=\"tasto\">Controllo rapido</span> e <span class=\"tasto\">Verifica con checklist</span> controllano riferimenti normativi vigenti e punti della checklist.",
+      "link": "@/manuale/atto-da-modello.html#passi",
+      "etichetta_link": "Approfondisci"
+    },
+    {
+      "img": "avvio-rapido/scarica.webp",
+      "alt": "Editor dell'atto con il pulsante Scarica evidenziato",
+      "titolo": "Scarica",
+      "testo": "<span class=\"tasto\">Scarica</span> produce il documento (ODT, DOCX, PDF o PDF/A); <span class=\"tasto\">Versioni</span> conserva la cronologia.",
+      "link": "@/guida/atti.html#miei-atti-versioni",
+      "etichetta_link": "Versioni nella Guida"
+    }
+  ]
+}

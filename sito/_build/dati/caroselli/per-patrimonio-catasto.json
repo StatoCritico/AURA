@@ -1,0 +1,40 @@
+{
+  "titolo": "Particelle e catasto",
+  "icona": "map",
+  "tipo": "vetrina",
+  "intro": "Il contorno della sede nasce dalle particelle catastali: si sceglie sulla mappa e si conferma con l'anteprima.",
+  "diapositive": [
+    {
+      "img": "per/pat-identifica.webp",
+      "alt": "Identifica: sede da correggere e particelle caricate attorno alla sede",
+      "titolo": "Carica le particelle",
+      "testo": "Scrivi la sede da correggere e premi «Carica le particelle qui»: AURA legge le particelle attorno alla sede dalla cartografia dell'Agenzia delle Entrate.",
+      "link": "@/guida/patrimonio.html#identifica",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/pat-identifica-pannello.webp",
+      "alt": "Pannello di Identifica con particelle da aggiungere, subalterni e Anteprima e conferma",
+      "titolo": "Aggiungi e togli",
+      "testo": "Un clic sulla particella la aggiunge (verde) o la toglie (rossa). Per le nuove indichi i subalterni.",
+      "link": "@/guida/patrimonio.html#identifica",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/pat-anteprima.webp",
+      "alt": "Anteprima della correzione con le operazioni da confermare",
+      "titolo": "Anteprima e conferma",
+      "testo": "Prima di cambiare il catasto vedi ogni operazione con la sua casella. Puoi chiedere subito le visure delle particelle aggiunte.",
+      "link": "@/guida/patrimonio.html#identifica",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/pat-catasto.webp",
+      "alt": "Righe del catasto di una sede: foglio, particella, subalterno, categoria",
+      "titolo": "Il catasto della sede",
+      "testo": "Foglio, particella, subalterno, categoria e superficie. Le righe non si cancellano: si chiudono.",
+      "link": "@/manuale/patrimonio-sedi.html",
+      "etichetta_link": "Flusso completo nel Manuale"
+    }
+  ]
+}

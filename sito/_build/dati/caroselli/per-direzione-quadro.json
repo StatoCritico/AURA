@@ -1,0 +1,40 @@
+{
+  "titolo": "Il quadro dei contratti",
+  "icona": "handshake",
+  "tipo": "vetrina",
+  "intro": "Di solito la direzione consulta (permesso «Mostra»): vede tutto senza rischio di modificare.",
+  "diapositive": [
+    {
+      "img": "per/dir-home.webp",
+      "alt": "AURA-Home con il messaggio dell'ente e le cose da fare",
+      "titolo": "AURA-Home",
+      "testo": "Il messaggio dell'ente e le cose da fare del tuo gruppo.",
+      "link": "@/guida/home.html",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/dir-fasi.webp",
+      "alt": "Contratti filtrati per fase Esecuzione",
+      "titolo": "Contratti per fase",
+      "testo": "Quanti contratti in esecuzione, in gara, in collaudo: un filtro e lo vedi.",
+      "link": "@/guida/contratti.html#contratti",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/contratti-ordini.webp",
+      "alt": "Ordini di lavoro del contratto applicativo AQ03CA04 con importo, ordinato e residuo",
+      "titolo": "Ordinato e residuo",
+      "testo": "Per ogni contratto con ordini di lavoro: importo, ordinato e residuo, aggiornati.",
+      "link": "@/guida/contratti.html#contratti-scheda-contratto-ordini-lavoro",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/contratti-cronologia.webp",
+      "alt": "Cronologia del contratto: eventi per anno ricavati da dati e documenti",
+      "titolo": "Cronologia",
+      "testo": "La storia di un contratto in una pagina, con le lacune segnalate.",
+      "link": "@/guida/contratti.html#contratti-scheda-contratto-cronologia",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

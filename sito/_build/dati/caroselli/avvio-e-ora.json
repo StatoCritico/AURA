@@ -1,0 +1,56 @@
+{
+  "titolo": "E ora…",
+  "icona": "explore",
+  "tipo": "passi",
+  "intro": "Le parti più ricche di AURA, da scoprire quando le basi sono pronte.",
+  "diapositive": [
+    {
+      "img": "avvio-rapido/ordini.webp",
+      "alt": "Scheda del contratto con gli ordini di lavoro",
+      "titolo": "Contratti e ordini di lavoro",
+      "testo": "Dati, RUP e assistenti, ruoli, ordini di lavoro con ordinato e residuo, cronologia e documenti.",
+      "link": "@/manuale/contratto.html#passi",
+      "etichetta_link": "Creare e gestire un contratto"
+    },
+    {
+      "img": "avvio-rapido/visure.webp",
+      "alt": "Visure, Scarica: scelta delle sedi e dei documenti",
+      "titolo": "Visure e catasto",
+      "testo": "Accesso con SPID o CIE, visure aggiornate e storiche, allineamento dei dati catastali.",
+      "link": "@/manuale/visure-catasto.html#passi",
+      "etichetta_link": "Visure e catasto"
+    },
+    {
+      "img": "avvio-rapido/trasparenza.webp",
+      "alt": "Trasparenza, Verifiche ANAC",
+      "titolo": "Trasparenza",
+      "testo": "Verifiche ANAC dei dati pubblicati, procedimenti, anticorruzione e performance.",
+      "link": "@/per/ente-trasparenza.html",
+      "etichetta_link": "Trasparenza e anticorruzione"
+    },
+    {
+      "img": "avvio-rapido/siseps.webp",
+      "alt": "Archivi, Server MCP: posti letto e degenze",
+      "titolo": "Archivi e server MCP",
+      "testo": "Banche dati, aggiornamenti normativi, monitor delle convenzioni, server MCP e webhook.",
+      "link": "@/guida/archivi.html",
+      "etichetta_link": "Archivi nella Guida"
+    },
+    {
+      "img": "avvio-rapido/energia.webp",
+      "alt": "Energia: elenco degli edifici e mappa 3D",
+      "titolo": "Manutenzione ed energia",
+      "testo": "Gli edifici dell'ente su mappa 2D, 3D e Modello, con le funzioni in arrivo.",
+      "link": "@/per/manutenzione-energia.html",
+      "etichetta_link": "Manutenzione ed energia"
+    },
+    {
+      "img": "avvio-rapido/home.webp",
+      "alt": "AURA-Home con cose da fare e moduli",
+      "titolo": "Il tuo ruolo",
+      "testo": "RUP, patrimonio, amministrativi, dirigenti, trasparenza, servizi IT: percorsi pensati per il lavoro di ciascuno.",
+      "link": "@/per/index.html",
+      "etichetta_link": "AURA per…"
+    }
+  ]
+}

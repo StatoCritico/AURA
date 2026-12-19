@@ -1,0 +1,1467 @@
+{
+ "_nota": "Inventario delle voci di AURA (19/12/2026). Campi oltre il formato di FORMATI.md §3: chi, comandi, stato, icona_material (nome Material del codice Flutter), fonte; menu_utente in fondo. Sotto-scheda «scheda-contratto» con sotto-schede annidate.",
+ "voci": [
+  {
+   "chiave": "home",
+   "etichetta": "AURA-Home",
+   "icona": "home",
+   "descrizione": "Pagina iniziale dopo l'accesso: saluto, messaggio dell'amministratore, le cose da fare (atti, proposte, avvisi normativi) con la voce del menu dove si fanno e i moduli a cui hai accesso.",
+   "chi": "Tutti i gruppi con permesso sulla voce «AURA-Home» (predefinito «Mostra»); se un utente non ha nessun'altra voce la vede comunque.",
+   "comandi": [
+    "Apri un modulo dalle schede «I tuoi moduli»",
+    "Apri una cosa da fare"
+   ],
+   "stato": "attiva",
+   "fonte": "frontend/src/lib/ui/home_page.dart, ui/home_shell.dart",
+   "schede": []
+  },
+  {
+   "chiave": "patrimonio",
+   "etichetta": "Patrimonio",
+   "icona": "location_city",
+   "descrizione": "Le sedi dell'ente su mappa e in tabella: ambiti, comuni, sedi, padiglioni, unità catastali, visure e correzione delle particelle.",
+   "fonte": "frontend/src/lib/ui/patrimonio/patrimonio_page.dart",
+   "schede": [
+    {
+     "chiave": "mappa",
+     "etichetta": "Mappa",
+     "permesso": "patrimonio.mappa",
+     "icona_material": "map_outlined",
+     "descrizione": "Mappa delle sedi con ortofoto, confini amministrativi, particelle catastali ed edifici; viste 2D, 3D e Modello.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Livelli (pannello a fianco)",
+      "Filtra per ambito",
+      "Inquadra le sedi",
+      "nomi e codici delle sedi fino a un livello",
+      "2D / 3D / Modello",
+      "clic su una sede: scheda sintetica con la freccia verso la scheda della sede"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "livelli",
+       "etichetta": "Livelli",
+       "descrizione": "Sfondo (ortofoto, mappa OpenStreetMap), confini e nomi dei comuni, sedi per tipo e categoria, sedi dismesse, contorni delle sedi, particelle catastali e contorni degli edifici."
+      },
+      {
+       "chiave": "viste",
+       "etichetta": "2D, 3D e Modello",
+       "descrizione": "2D classica; 3D con gli edifici in rilievo dove ci sono gli archivi degli edifici; Modello con tetti e finestre indicative."
+      },
+      {
+       "chiave": "scheda-sintetica",
+       "etichetta": "Scheda sintetica della sede",
+       "descrizione": "Si apre con un clic su una sede: dati principali e freccia per la scheda completa in Sedi."
+      }
+     ]
+    },
+    {
+     "chiave": "identifica",
+     "etichetta": "Identifica",
+     "permesso": "patrimonio.identifica",
+     "icona_material": "edit_location_alt_outlined",
+     "descrizione": "Correzione delle particelle catastali di una sede scegliendole direttamente sulla mappa catastale.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Per confermare serve «Usa».",
+     "comandi": [
+      "Sede da correggere (codice o nome)",
+      "clic su una particella: aggiunge o toglie",
+      "Maiuscolo + trascinamento: selezione a rettangolo",
+      "Subalterni (es. 1-5, 8)",
+      "Punto al centro della mappa",
+      "Anteprima e conferma…",
+      "Annulla le scelte",
+      "Chiedi le visure delle particelle aggiunte"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "ambiti",
+     "etichetta": "Ambiti",
+     "permesso": "patrimonio.ambiti",
+     "icona_material": "hub_outlined",
+     "descrizione": "Gli ambiti territoriali in cui l'ente divide le sedi, con i loro dati.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Elenco / Scheda singola",
+      "Vai a scheda",
+      "Riga (nuova)",
+      "Filtri per colonna",
+      "Apri in LibreOffice / Esporta per Excel / Esporta CSV / Reimporta il foglio modificato"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "comuni",
+     "etichetta": "Comuni",
+     "permesso": "patrimonio.comuni",
+     "icona_material": "location_city_outlined",
+     "descrizione": "Comuni con il loro ambito e il codice ISTAT.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Filtro per ambito",
+      "Elenco / Scheda singola",
+      "Vai a scheda"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "sedi",
+     "etichetta": "Sedi",
+     "permesso": "patrimonio.sedi",
+     "icona_material": "apartment_outlined",
+     "descrizione": "Edifici, terreni e raggruppamenti: elenco e scheda di ogni sede, con superfici, catasto e padiglioni.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Filtri Ambito e Comune",
+      "Elenco / Scheda singola",
+      "Vai a scheda",
+      "Catasto della sede",
+      "Padiglioni",
+      "Correggi sulla mappa"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "immobili",
+       "etichetta": "Immobili",
+       "descrizione": "Edifici in uso, non dismessi."
+      },
+      {
+       "chiave": "terreni",
+       "etichetta": "Terreni",
+       "descrizione": "Terreni dell'ente."
+      },
+      {
+       "chiave": "reddito",
+       "etichetta": "Immobili da reddito",
+       "descrizione": "Immobili e terreni che rendono all'ente (locazioni attive, affitti)."
+      },
+      {
+       "chiave": "dismessi",
+       "etichetta": "Fabbricati dismessi",
+       "descrizione": "Edifici non più in uso."
+      }
+     ]
+    },
+    {
+     "chiave": "padiglioni",
+     "etichetta": "Padiglioni",
+     "permesso": "patrimonio.padiglioni",
+     "icona_material": "domain_outlined",
+     "descrizione": "Padiglioni e blocchi delle sedi divise in più edifici.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Filtro Sede (solo divise in padiglioni)",
+      "Elenco / Scheda singola"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "catasto",
+     "etichetta": "Catasto",
+     "permesso": "patrimonio.catasto",
+     "icona_material": "grid_on_outlined",
+     "descrizione": "Unità catastali delle sedi: foglio, particella, subalterno, categoria, rendita e superficie catastale.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Filtro Sede",
+      "Elenco / Scheda singola",
+      "Riga (nuova)",
+      "Apri in LibreOffice"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "visure",
+     "etichetta": "Visure",
+     "permesso": "patrimonio.visure",
+     "icona_material": "description_outlined",
+     "descrizione": "Accesso all'area riservata dell'Agenzia delle Entrate con il tuo SPID o la tua CIE, scarico delle visure aggiornate e storiche, planimetrie e mappe, archivio per sede e allineamento dei dati catastali.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Per accedere all'Agenzia e scaricare serve «Usa».",
+     "comandi": [
+      "Canale (SISTER dell'ente / Consultazione personale)",
+      "Apri l'accesso",
+      "Indietro",
+      "Ricarica",
+      "Esci",
+      "Scarica (N sedi)",
+      "Scarica tutti i miei immobili",
+      "Ferma",
+      "Nuovo scarico",
+      "Leggi la cartella",
+      "Aggiorna il catasto"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "accedi",
+       "etichetta": "Accedi",
+       "descrizione": "Scelta del canale e accesso con SPID o CIE nella pagina dell'Agenzia mostrata dentro AURA; AURA non salva le credenziali."
+      },
+      {
+       "chiave": "scarica",
+       "etichetta": "Scarica",
+       "descrizione": "Sedi, documenti (visura aggiornata e storica in PDF e XML, planimetrie, elaborato planimetrico, mappa) e catasto (fabbricati, terreni); i file vanno nella cartella delle visure per ambito e sede."
+      },
+      {
+       "chiave": "archivio",
+       "etichetta": "Archivio",
+       "descrizione": "I documenti archiviati di una sede (aggiornata, storica, mappe) o le tue prove della Consultazione personale."
+      },
+      {
+       "chiave": "allinea",
+       "etichetta": "Allinea dati",
+       "descrizione": "Legge le visure della cartella, mostra le differenze con il catasto e aggiorna le unità catastali dopo l'anteprima."
+      }
+     ],
+     "fonte": "frontend/src/lib/ui/patrimonio/visure_page.dart, progettazione/aura_visure_sister.md"
+    },
+    {
+     "chiave": "rendicontazioni",
+     "etichetta": "Rendicontazioni",
+     "permesso": "patrimonio.rendicontazioni",
+     "icona_material": "request_quote_outlined",
+     "descrizione": "Rendicontazioni del patrimonio.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [],
+     "stato": "in arrivo",
+     "in_arrivo": true,
+     "sottoschede": [],
+     "fonte": "frontend/src/lib/ui/patrimonio/patrimonio_page.dart (RendicontazioniPatrimonio: «Lavori in corso»)"
+    }
+   ]
+  },
+  {
+   "chiave": "contratti",
+   "etichetta": "Contratti",
+   "icona": "handshake",
+   "descrizione": "Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service) con ordini di lavoro, ruoli, cronologia e documenti; vocabolari, operatori economici, RUP e assistenti al RUP.",
+   "fonte": "frontend/src/lib/ui/contratti/contratti_page.dart",
+   "schede": [
+    {
+     "chiave": "tipi",
+     "etichetta": "Tipi di contratto",
+     "permesso": "contratti.tipi",
+     "icona_material": "category_outlined",
+     "descrizione": "Affidamento diretto, accordo quadro, contratto applicativo, gara, global service… Le sigle AQ, CA, BG e GS decidono il codice del contratto.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuova voce",
+      "Elimina (chiude il tipo, che resta sui contratti)"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "codici",
+     "etichetta": "Codici",
+     "permesso": "contratti.codici",
+     "icona_material": "gavel_outlined",
+     "descrizione": "Le versioni del codice dei contratti pubblici: ogni contratto tiene quella vigente quando è nato, e i modelli di atto la seguono.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuova voce",
+      "Elimina (solo se non assegnato)"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "tipi-ruolo",
+     "etichetta": "Tipi di ruolo",
+     "permesso": "contratti.tipi_ruolo",
+     "icona_material": "badge_outlined",
+     "descrizione": "Ruoli nei contratti (DL, CSE, collaudatore…), con i nomi alternativi con cui vengono riconosciuti.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuova voce",
+      "Elimina"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "classificazioni",
+     "etichetta": "Classificazioni",
+     "permesso": "contratti.classificazioni",
+     "icona_material": "label_outline",
+     "descrizione": "Classificazioni funzionali dei contratti e degli ordini di lavoro.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuova voce",
+      "Elimina (chiude)"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "categorie",
+     "etichetta": "Categorie",
+     "permesso": "contratti.categorie",
+     "icona_material": "view_list_outlined",
+     "descrizione": "Lavori, forniture, servizi, servizi professionali…: la lettera del codice del contratto (valori fissi).",
+     "chi": "Tutti i gruppi con permesso sulla scheda: sempre in sola lettura.",
+     "comandi": [],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "contratti",
+     "etichetta": "Contratti",
+     "permesso": "contratti.contratti",
+     "icona_material": "handshake_outlined",
+     "descrizione": "Tutti i contratti divisi per famiglia, con filtri e la scheda di ogni contratto.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "lettere della categoria (interruttori) / Tutte",
+      "filtri anno, classificazione, fase, operatore",
+      "Elenco / Scheda singola",
+      "Crea atto",
+      "Aggiungi contratto",
+      "doppio clic: scheda del contratto"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "diretti",
+       "etichetta": "Diretti",
+       "descrizione": "Affidamenti diretti e servizi professionali, anche senza tipo."
+      },
+      {
+       "chiave": "accordi-quadro",
+       "etichetta": "Accordi quadro",
+       "descrizione": "Accordi quadro (codice AQNN) con i loro contratti applicativi."
+      },
+      {
+       "chiave": "applicativi",
+       "etichetta": "Contratti applicativi",
+       "descrizione": "Contratti applicativi (codice AQNNCANN) con gli ordini di lavoro."
+      },
+      {
+       "chiave": "gare",
+       "etichetta": "Gare",
+       "descrizione": "Gare (codice AAGNN, es. 27G01), con gli ordini di lavoro."
+      },
+      {
+       "chiave": "global",
+       "etichetta": "Global",
+       "descrizione": "Global service (codice GSNN, es. GS04), con gli ordini di lavoro."
+      },
+      {
+       "chiave": "scheda-contratto",
+       "etichetta": "Scheda del contratto",
+       "descrizione": "Si apre con un doppio clic: schede annidate secondo la famiglia del contratto.",
+       "sottoschede": [
+        {
+         "chiave": "dati",
+         "etichetta": "Dati",
+         "descrizione": "Tutti i campi del contratto, modificabili tranne codice, anno, categoria, progressivo e sigla (fissi dalla creazione); pulsante «Crea atto»."
+        },
+        {
+         "chiave": "ordini-lavoro",
+         "etichetta": "Ordini di lavoro",
+         "descrizione": "Ordini di lavoro (OdL) del contratto, ciascuno con progetto, avvio, importo, ordinato e residuo; nome come «AQ03CA04 OdL 02» o «26L05 OdL 01». Sostituiscono gli interventi (tutti i contratti tranne accordi quadro e servizi professionali)."
+        },
+        {
+         "chiave": "applicativi",
+         "etichetta": "Contratti applicativi",
+         "descrizione": "Solo negli accordi quadro: i contratti applicativi con numero di OdL, ordinato e residuo."
+        },
+        {
+         "chiave": "ruoli",
+         "etichetta": "Ruoli",
+         "descrizione": "Persone che ricoprono i ruoli del contratto (DL, CSE, collaudatore…)."
+        },
+        {
+         "chiave": "ruoli-coperti",
+         "etichetta": "Ruoli coperti",
+         "descrizione": "Solo nei servizi professionali: i ruoli che il professionista copre in altri contratti."
+        },
+        {
+         "chiave": "cronologia",
+         "etichetta": "Cronologia",
+         "descrizione": "Eventi del contratto dai dati e dai documenti delle cartelle di fase, per anno, con la fonte, i conflitti e le lacune; esportazione CSV e DOCX."
+        },
+        {
+         "chiave": "documenti",
+         "etichetta": "Documenti",
+         "descrizione": "Ricerca nel testo dei documenti della cartella del contratto, con estratti citabili."
+        },
+        {
+         "chiave": "storico",
+         "etichetta": "Storico",
+         "descrizione": "Tutte le modifiche del contratto, campo per campo, con chi le ha fatte."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "chiave": "operatori",
+     "etichetta": "Operatori",
+     "permesso": "contratti.operatori",
+     "icona_material": "business_outlined",
+     "descrizione": "Imprese, professionisti ed enti dei contratti, con ricerca libera e filtro per tipo.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuovo operatore",
+      "Importa operatori (CSV/xlsx)",
+      "Scarica CSV (operatori presenti / modello vuoto)",
+      "Elenco / Scheda singola"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "rup",
+     "etichetta": "RUP",
+     "permesso": "contratti.rup",
+     "icona_material": "badge",
+     "descrizione": "Anagrafica dei RUP per gli atti, con l'importazione dall'elenco in Word; tra i RUP si scelgono anche gli assistenti.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Unire ed eliminare RUP: solo l'amministratore. Codice fiscale e data di nascita in chiaro solo con «Usa».",
+     "comandi": [
+      "Importa o aggiorna RUP",
+      "Unisci RUP…",
+      "Elimina RUP…",
+      "Attivo (casella)"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "assistenti",
+     "etichetta": "Assistenti",
+     "permesso": "contratti.assistenti",
+     "icona_material": "supervisor_account",
+     "descrizione": "Associazioni contratto–assistente al RUP: ogni RUP associa a ciascun suo contratto un assistente scelto tra i RUP, che ha sul contratto gli stessi poteri del RUP.",
+     "chi": "Il RUP del contratto per i propri contratti e gli amministratori per tutti; la scheda nasce con lo stesso permesso del gruppo su Contratti. In sola lettura i contratti di cui sei assistente.",
+     "comandi": [
+      "caselle a discesa ricercabili Contratto e Assistente",
+      "Conferma",
+      "Cambia",
+      "Togli"
+     ],
+     "stato": "attiva (consegnata, non ancora nel codice locale)",
+     "in_arrivo": false,
+     "sottoschede": [],
+     "fonte": "documenti del progetto (claude/AURA_stato_1712.md); conversazione «Modifiche Aura: OdL, assistenti RUP»"
+    }
+   ]
+  },
+  {
+   "chiave": "atti",
+   "etichetta": "Atti",
+   "icona": "description",
+   "descrizione": "Redazione guidata degli atti dai modelli, fasi dei contratti, libreria normativa, controllo successivo degli atti, modelli e checklist e l'assistente con l'intelligenza artificiale.",
+   "fonte": "frontend/src/lib/ui/atti_page.dart",
+   "schede": [
+    {
+     "chiave": "miei-atti",
+     "etichetta": "I miei atti",
+     "permesso": "atti.miei_atti",
+     "icona_material": "edit_document",
+     "descrizione": "Gli atti che stai scrivendo, filtrabili per RUP e per contratto; un atto nuovo si salva nella cartella del contratto e della fase.",
+     "chi": "Utenti con ruolo di redattore (gruppi Amministrativi, RUP, Tecnici, Energia, Provveditore) e permesso sulla scheda. Admin e Amministrativi vedono gli atti di tutti; un RUP i suoi e quelli dei contratti di cui è RUP o assistente; gli altri i propri.",
+     "comandi": [
+      "Nuovo atto",
+      "filtri RUP e Contratto",
+      "Aggiorna",
+      "Elimina (secondo la gestione della fase)"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "nuovo-atto",
+       "etichetta": "Nuovo atto",
+       "descrizione": "Per un contratto o libero: fase, modello, codice dei contratti pubblici, ordine di lavoro, cartella e sottocartella."
+      },
+      {
+       "chiave": "editor",
+       "etichetta": "Redazione dell'atto",
+       "descrizione": "Domande iniziali e le 4 fasi dell'atto a sinistra, atto completo a destra aggiornato mentre si scrive; capoversi correggibili, verifiche, «Riscrivi», «Aggiungi riferimenti dalla libreria normativa», «Scarica il documento»."
+      },
+      {
+       "chiave": "versioni",
+       "etichetta": "Versioni",
+       "descrizione": "Cronologia delle versioni dell'atto: impronta, confronto, verifica del file nella cartella e ripristino."
+      }
+     ]
+    },
+    {
+     "chiave": "fasi",
+     "etichetta": "Fasi",
+     "permesso": "atti.fasi",
+     "icona_material": "account_tree_outlined",
+     "descrizione": "Le fasi 00-99 dei contratti, cioè le sottocartelle dell'archivio: Affidamento 00-29, Progettazione 30-39, Esecuzione 40-60, Chiusura 91-98, Archivio 99; per ognuna chi gestisce ed elimina gli atti.",
+     "chi": "Redattori, controllori e gestori dei modelli in consultazione; le modifica l'amministratore.",
+     "comandi": [
+      "Nuova fase",
+      "Modifica",
+      "Elimina"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "affidamento",
+       "etichetta": "Affidamento (00-29)",
+       "descrizione": "Fasi gestite dagli Amministrativi."
+      },
+      {
+       "chiave": "progettazione",
+       "etichetta": "Progettazione (30-39)",
+       "descrizione": "Fasi gestite dal RUP."
+      },
+      {
+       "chiave": "esecuzione",
+       "etichetta": "Esecuzione (40-60)",
+       "descrizione": "Fasi del RUP; 41 Modifiche, 42 Opzioni e 43 Varianti miste; 44 Ordini e 45 Fatture degli Amministrativi."
+      },
+      {
+       "chiave": "chiusura",
+       "etichetta": "Chiusura (91-98)",
+       "descrizione": "Fasi gestite dal RUP."
+      },
+      {
+       "chiave": "archivio",
+       "etichetta": "Archivio (99)",
+       "descrizione": "Versioni superate e materiale obsoleto."
+      }
+     ]
+    },
+    {
+     "chiave": "libreria",
+     "etichetta": "Libreria normativa",
+     "permesso": "atti.libreria",
+     "icona_material": "menu_book",
+     "descrizione": "Riferimenti normativi, norme di Normattiva aggiornate ogni notte, regolamenti interni e altre norme caricate a mano; consultazione degli articoli.",
+     "chi": "Redattori, controllori e gestori dei modelli con permesso sulla scheda.",
+     "comandi": [
+      "Aggiungi norma",
+      "Consulta articoli",
+      "Conferma il testo"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "riferimenti",
+       "etichetta": "Riferimenti",
+       "descrizione": "Riferimenti normativi usati negli atti."
+      },
+      {
+       "chiave": "normattiva",
+       "etichetta": "Norme (Normattiva)",
+       "descrizione": "Norme scaricate da Normattiva, aggiornate ogni notte."
+      },
+      {
+       "chiave": "regolamenti",
+       "etichetta": "Regolamenti e altre norme",
+       "descrizione": "Regolamenti interni e norme caricate a mano (PDF, documenti), con il testo letto dal sistema da confermare."
+      },
+      {
+       "chiave": "consulta-articolo",
+       "etichetta": "Consulta articolo",
+       "descrizione": "Cerca e leggi un articolo nella versione vigente."
+      }
+     ]
+    },
+    {
+     "chiave": "controllo",
+     "etichetta": "Controllo atti",
+     "permesso": "atti.controllo",
+     "icona_material": "fact_check",
+     "descrizione": "Controllo successivo degli atti: si carica l'atto, AURA propone gli esiti della checklist e il controllore decide e scarica il verbale.",
+     "chi": "Utenti con ruolo di controllore (gruppi RUP e Provveditore predefiniti) e permesso sulla scheda.",
+     "comandi": [
+      "Nuovo controllo",
+      "Rianalizza",
+      "Esito del controllore / Motivazione",
+      "Esporta il verbale del controllo",
+      "Versioni del verbale",
+      "Scarica il file originale"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "modelli",
+     "etichetta": "Modelli e checklist",
+     "permesso": "atti.modelli",
+     "icona_material": "architecture",
+     "descrizione": "Modelli degli atti, specificità e checklist di controllo dell'ente: modifica, bozza, pubblicazione, proposte dei redattori.",
+     "chi": "Utenti con ruolo di gestore dei modelli (gruppo Provveditore predefinito) e permesso sulla scheda.",
+     "comandi": [
+      "Nuovo (Vuoto / Parti da)",
+      "Duplica",
+      "Ripristina lo standard",
+      "Scenari di prova",
+      "Aggiungi una sezione / un capoverso"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "editor-modello",
+       "etichetta": "Editor del modello",
+       "descrizione": "Struttura, elemento scelto e anteprima; condizioni «Quando compare», dati da compilare, valori calcolati."
+      },
+      {
+       "chiave": "editor-checklist",
+       "etichetta": "Editor della checklist",
+       "descrizione": "Controlli con la loro regola, norme citate e capoversi collegati."
+      },
+      {
+       "chiave": "proposte",
+       "etichetta": "Proposte dei redattori",
+       "descrizione": "Testi riscritti dai redattori proposti come nuovo testo del modello."
+      }
+     ]
+    },
+    {
+     "chiave": "assistente",
+     "etichetta": "Assistente",
+     "permesso": "atti.assistente",
+     "icona_material": "chat_outlined",
+     "descrizione": "Chat con l'assistente: scrive e rivede testi, riassume e risponde sui documenti che carichi; per argomento risponde sulle norme ufficiali vigenti citandone gli estremi.",
+     "chi": "Tutti gli utenti dell'ente con il modulo assistente e permesso sulla scheda.",
+     "comandi": [
+      "Nuova conversazione",
+      "Carica",
+      "Riassumi",
+      "Confronta",
+      "Estrai…",
+      "Argomento (Generale, Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità)",
+      "Regione",
+      "Integra con il RAG",
+      "Integra con ricerche su internet",
+      "Cerca anche in:",
+      "Riprova",
+      "Copia la risposta",
+      "Invia"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "argomenti",
+       "etichetta": "Argomenti e fonti",
+       "descrizione": "Assistente specialistico: risposte sulle norme vigenti e sui documenti dell'argomento, con gli estremi e l'elenco delle fonti usate; normativa regionale e bandi aperti della regione scelta."
+      },
+      {
+       "chiave": "documenti",
+       "etichetta": "Documenti caricati",
+       "descrizione": "Delibere, determine, leggi o altri documenti caricati nella conversazione; le domande usano solo quelli selezionati."
+      },
+      {
+       "chiave": "cerca-anche-in",
+       "etichetta": "Cerca anche in",
+       "descrizione": "Ricerca nei documenti di un contratto o nei tuoi atti, con estratti citabili."
+      },
+      {
+       "chiave": "citazioni",
+       "etichetta": "Citazioni verificate",
+       "descrizione": "Ogni citazione è un pulsante con l'esito della verifica sul testo del documento (verificata, con tolleranza, in un'altra parte, non verificata)."
+      },
+      {
+       "chiave": "azioni",
+       "etichetta": "Riassumi, Confronta, Estrai",
+       "descrizione": "Azioni sui documenti selezionati."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chiave": "manutenzione",
+   "etichetta": "Manutenzione",
+   "icona": "engineering",
+   "descrizione": "Elenco degli edifici con ricerca e filtro per ambito e, a fianco, la mappa che vola sull'edificio scelto, in 2D, 3D o Modello (tetti e finestre).",
+   "chi": "Gruppi con permesso sulla voce «Manutenzione».",
+   "comandi": [
+    "Cerca per codice, comune, indirizzo o denominazione",
+    "Anche dismessi",
+    "Filtra per ambito",
+    "Torna all'edificio",
+    "2D / 3D / Modello"
+   ],
+   "stato": "attiva",
+   "fonte": "frontend/src/lib/ui/patrimonio/edifici_mappa_page.dart",
+   "schede": []
+  },
+  {
+   "chiave": "energia",
+   "etichetta": "Energia",
+   "icona": "bolt",
+   "descrizione": "Come Manutenzione: elenco degli edifici e mappa 2D/3D per il lavoro sull'energia degli edifici.",
+   "chi": "Gruppi con permesso sulla voce «Energia».",
+   "comandi": [
+    "Cerca per codice, comune, indirizzo o denominazione",
+    "Anche dismessi",
+    "Filtra per ambito",
+    "Torna all'edificio"
+   ],
+   "stato": "attiva",
+   "fonte": "frontend/src/lib/ui/patrimonio/edifici_mappa_page.dart",
+   "schede": []
+  },
+  {
+   "chiave": "archivi",
+   "etichetta": "Archivi",
+   "icona": "folder_copy",
+   "descrizione": "Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche dati pubbliche, aggiornamenti normativi, monitor delle convenzioni, server MCP, argomenti dell'assistente, ricerca web, webhook e percorsi.",
+   "fonte": "frontend/src/lib/ui/archivi/archivi_page.dart",
+   "schede": [
+    {
+     "chiave": "pacchetti",
+     "etichetta": "Pacchetti",
+     "permesso": "archivi.pacchetti",
+     "icona_material": "inventory_2_outlined",
+     "descrizione": "Pacchetti di modelli e checklist da installare o aggiornare, con l'analisi oggetto per oggetto.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "comandi": [
+      "Carica pacchetto",
+      "Importa",
+      "Esporta"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "censimento-mef",
+     "etichetta": "Censimento MEF",
+     "permesso": "archivi.censimento_mef",
+     "icona_material": "domain_add_outlined",
+     "descrizione": "Confronto con il censimento degli immobili pubblici del MEF: proposte di dati mancanti delle sedi e unità catastali nuove, applicate solo se scelte.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "comandi": [
+      "Carica il file / scarica dal sito del MEF",
+      "Anteprima",
+      "Conferma"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "popola",
+     "etichetta": "Popola da banche dati",
+     "permesso": "archivi.popola",
+     "icona_material": "cloud_sync_outlined",
+     "descrizione": "Importazione da banche dati pubbliche: si scarica, si confronta (nuovi, uguali, diversi) e si importano solo le righe scelte. Mai doppioni, mai cancellazioni.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "comandi": [
+      "Scarica",
+      "Anteprima",
+      "Importa"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "comuni",
+       "etichetta": "Comuni",
+       "descrizione": "Elenco ufficiale dei comuni ISTAT, scelta delle province, anteprima per codice ISTAT."
+      },
+      {
+       "chiave": "sedi",
+       "etichetta": "Sedi",
+       "descrizione": "Proposte di sedi dal censimento MEF."
+      },
+      {
+       "chiave": "posizioni",
+       "etichetta": "Posizioni (ANNCSU)",
+       "descrizione": "Coordinate delle sedi dai numeri civici dell'archivio nazionale ANNCSU."
+      },
+      {
+       "chiave": "catasto",
+       "etichetta": "Catasto",
+       "descrizione": "Particelle dalla cartografia catastale e dai dati di Zornade."
+      },
+      {
+       "chiave": "contratti",
+       "etichetta": "Contratti",
+       "descrizione": "Contratti per CIG dalla Banca dati nazionale dei contratti pubblici di ANAC."
+      },
+      {
+       "chiave": "operatori",
+       "etichetta": "Operatori",
+       "descrizione": "Operatori aggiudicatari per codice fiscale o partita IVA da ANAC."
+      }
+     ]
+    },
+    {
+     "chiave": "aggiornamenti",
+     "etichetta": "Aggiornamenti",
+     "permesso": "archivi.aggiornamenti",
+     "icona_material": "sync",
+     "descrizione": "Fonti aggiornate ogni notte (Normattiva…), temi sorvegliati e i tuoi avvisi normativi.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "comandi": [
+      "Aggiorna ora",
+      "Nuovo tema",
+      "Ricevi avvisi normativi",
+      "Segna tutti come letti"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "fonti",
+       "etichetta": "Fonti",
+       "descrizione": "Stato dell'ultimo aggiornamento delle fonti esterne e «Aggiorna ora»."
+      },
+      {
+       "chiave": "temi",
+       "etichetta": "Temi sorvegliati",
+       "descrizione": "Temi normativi seguiti: novità registrate, «È materiale» / «Non è materiale»."
+      },
+      {
+       "chiave": "avvisi",
+       "etichetta": "I miei avvisi normativi",
+       "descrizione": "Avvisi quando cambia un articolo citato in un atto in lavorazione."
+      }
+     ]
+    },
+    {
+     "chiave": "monitor-convenzioni",
+     "etichetta": "Monitor convenzioni",
+     "permesso": "archivi.monitor_convenzioni",
+     "icona_material": "travel_explore",
+     "descrizione": "Pagine di convenzioni e listini controllate ogni notte, con avviso via email a chi le segue quando cambiano.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "comandi": [
+      "Aggiungi pagina",
+      "Controlla ora"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "server-mcp",
+     "etichetta": "Server MCP",
+     "permesso": "archivi.server_mcp",
+     "icona_material": "hub_outlined",
+     "descrizione": "I servizi che danno ad AURA dati esterni aggiornati: una sotto-scheda per server con indirizzo, chiave, Interno/Esterno, Attivo, prova della connessione e classificazione degli strumenti.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "comandi": [
+      "Salva",
+      "Prova connessione",
+      "Interno / Esterno",
+      "Aggiorna elenco (strumenti)",
+      "Lettura / Scrittura"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "normattiva",
+       "etichetta": "Normattiva (normattiva-mcp)",
+       "descrizione": "Norme vigenti di Normattiva."
+      },
+      {
+       "chiave": "zornade",
+       "etichetta": "Dati catastali e territoriali (Zornade)",
+       "descrizione": "Dati catastali e territoriali; servizio esterno con chiave."
+      },
+      {
+       "chiave": "anac",
+       "etichetta": "Contratti pubblici (ANAC)",
+       "descrizione": "Contratti pubblici della BDNCP di ANAC; solo configurabile."
+      },
+      {
+       "chiave": "aura",
+       "etichetta": "AURA (questo server)",
+       "descrizione": "AURA stessa come server MCP per programmi esterni, con chiavi personali."
+      },
+      {
+       "chiave": "specialistica",
+       "etichetta": "Assistente specialistico",
+       "descrizione": "Fonti ufficiali per argomento, norme regionali e bandi aperti."
+      },
+      {
+       "chiave": "siseps",
+       "etichetta": "Posti letto e degenze (SISEPS)",
+       "descrizione": "Posti letto e giornate di degenza dalla banca dati regionale SISEPS / ReportER, per stabilimento, con l'abbinamento alle sedi.",
+       "stato": "attiva (consegnata, non ancora nel codice locale)"
+      },
+      {
+       "chiave": "strumenti",
+       "etichetta": "Strumenti",
+       "descrizione": "Strumenti di ogni server classificati lettura o scrittura: una scrittura richiede l'approvazione di chi l'ha generata."
+      }
+     ]
+    },
+    {
+     "chiave": "argomenti",
+     "etichetta": "Argomenti",
+     "permesso": "archivi.argomenti",
+     "icona_material": "topic_outlined",
+     "descrizione": "Norme e documenti di ogni argomento dell'assistente specialistico, aggiornamento notturno e server di distribuzione degli elenchi.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "comandi": [
+      "Aggiungi",
+      "Conferma (novità)",
+      "Aggiorna ora",
+      "Controlla",
+      "Applica aggiornamento",
+      "Salva la regione"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "fonti",
+       "etichetta": "Fonti per argomento",
+       "descrizione": "Norme, sentenze, pareri e regole tecniche dell'argomento: filtri, aggiunta, modifica, conferma delle novità."
+      },
+      {
+       "chiave": "aggiornamento",
+       "etichetta": "Aggiornamento e distribuzione",
+       "descrizione": "Ultimo giro notturno, «Aggiorna ora» e server di distribuzione degli elenchi."
+      }
+     ]
+    },
+    {
+     "chiave": "ricerca-web",
+     "etichetta": "Ricerca web",
+     "permesso": "archivi.ricerca_web",
+     "icona_material": "manage_search",
+     "descrizione": "Motore di ricerca su internet dell'assistente (Brave, Tavily o Anthropic), con chiave cifrata e domini preferiti; le domande escono pseudonimizzate.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "comandi": [
+      "Salva",
+      "Aggiungi i consigliati",
+      "Prova"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "webhook",
+     "etichetta": "Webhook",
+     "permesso": "archivi.webhook",
+     "icona_material": "webhook_outlined",
+     "descrizione": "Webhook in uscita verso altri sistemi (oggi Bitrix24): indirizzo cifrato, mappatura dei campi, anteprima, applica e registro dei giri.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "comandi": [
+      "Aggiungi webhook",
+      "Salva indirizzo",
+      "Prova connessione",
+      "Salva mappatura",
+      "Anteprima",
+      "Applica"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "percorsi",
+     "etichetta": "Percorsi",
+     "permesso": "archivi.percorsi",
+     "icona_material": "folder_open_outlined",
+     "descrizione": "Cartelle dell'archivio usate da AURA (contratti, catasto, visure, energia, normativa): qui in consultazione.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "comandi": [],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    }
+   ]
+  },
+  {
+   "chiave": "trasparenza",
+   "etichetta": "Trasparenza",
+   "icona": "visibility",
+   "descrizione": "Verifiche ANAC di Amministrazione trasparente, anticorruzione (mappatura dei processi, rischi e misure) e performance (obiettivi del PIAO).",
+   "fonte": "frontend/src/lib/ui/trasparenza_area_page.dart",
+   "schede": [
+    {
+     "chiave": "verifiche-anac",
+     "etichetta": "Verifiche ANAC",
+     "permesso": "trasparenza.verifiche_anac",
+     "icona_material": "verified_outlined",
+     "descrizione": "Verifica dei dati pubblicati in Amministrazione trasparente secondo gli schemi ANAC, generazione delle schede e del verbale.",
+     "chi": "Utenti con ruolo trasparenza e modulo dell'ente, con permesso sulla scheda.",
+     "comandi": [
+      "Normativa di riferimento"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "analisi",
+       "etichetta": "Analisi",
+       "descrizione": "Analisi con l'IA di una pagina web o di documenti caricati."
+      },
+      {
+       "chiave": "schede",
+       "etichetta": "Schede",
+       "descrizione": "Moduli conformi agli schemi ANAC, precompilabili da una fonte."
+      },
+      {
+       "chiave": "risultati",
+       "etichetta": "Risultati",
+       "descrizione": "Editor del risultato o della scheda: salva, scarica in PDF o Word, dati in JSON/XML/CSV."
+      },
+      {
+       "chiave": "analisi-avviate",
+       "etichetta": "Analisi avviate",
+       "descrizione": "Analisi degli ultimi 30 giorni con lo stato."
+      },
+      {
+       "chiave": "procedimenti",
+       "etichetta": "Procedimenti",
+       "descrizione": "Catalogo dei procedimenti con i dati dell'art. 35 d.lgs. 33/2013."
+      }
+     ]
+    },
+    {
+     "chiave": "anticorruzione",
+     "etichetta": "Anticorruzione",
+     "permesso": "trasparenza.anticorruzione",
+     "icona_material": "shield_outlined",
+     "descrizione": "Mappatura dei processi, rischi corruttivi, misure, proposte e monitoraggio; pubblicazione della mappatura per i cittadini.",
+     "chi": "Utenti con ruoli dell'anticorruzione (RPCT, referenti) e modulo dell'ente, con permesso sulla scheda.",
+     "comandi": [],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "mappatura",
+       "etichetta": "Mappatura",
+       "descrizione": "Aree, processi, attività, rischi e misure; dati art. 35 dei procedimenti; pubblicazione."
+      },
+      {
+       "chiave": "elenco",
+       "etichetta": "Elenco",
+       "descrizione": "Vista tabellare della mappatura."
+      },
+      {
+       "chiave": "catalogo",
+       "etichetta": "Catalogo",
+       "descrizione": "Catalogo di processi e procedimenti."
+      },
+      {
+       "chiave": "proposte",
+       "etichetta": "Proposte",
+       "descrizione": "Proposte dei referenti da decidere."
+      },
+      {
+       "chiave": "monitoraggio",
+       "etichetta": "Monitoraggio",
+       "descrizione": "Monitoraggio delle misure."
+      },
+      {
+       "chiave": "riepilogo",
+       "etichetta": "Riepilogo",
+       "descrizione": "Riepilogo e indicatori."
+      },
+      {
+       "chiave": "relazioni",
+       "etichetta": "Relazioni",
+       "descrizione": "Relazioni RPCT e PIAO (solo RPCT)."
+      }
+     ]
+    },
+    {
+     "chiave": "performance",
+     "etichetta": "Performance",
+     "permesso": "trasparenza.performance",
+     "icona_material": "flag_outlined",
+     "descrizione": "Obiettivi del PIAO per struttura, con azioni, misure e avanzamento.",
+     "chi": "Utenti con ruoli della performance; oggi attiva solo per gli amministratori, per gli altri visibile ma disattivata in attesa di verifica.",
+     "comandi": [],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "obiettivi",
+       "etichetta": "Obiettivi",
+       "descrizione": "Obiettivi per struttura."
+      },
+      {
+       "chiave": "proposte",
+       "etichetta": "Proposte",
+       "descrizione": "Proposte da approvare."
+      },
+      {
+       "chiave": "riepilogo",
+       "etichetta": "Riepilogo",
+       "descrizione": "Avanzamento."
+      },
+      {
+       "chiave": "radici",
+       "etichetta": "Radici",
+       "descrizione": "Collegamento con le misure (se disponibili)."
+      },
+      {
+       "chiave": "piao",
+       "etichetta": "PIAO",
+       "descrizione": "Importazione degli obiettivi dal PIAO (amministratore)."
+      },
+      {
+       "chiave": "relazione",
+       "etichetta": "Relazione",
+       "descrizione": "Relazione sulla performance (amministratore)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chiave": "strumenti",
+   "etichetta": "Strumenti",
+   "icona": "build",
+   "descrizione": "Strumenti di uso quotidiano per tutti: da PDF a documento modificabile; ricerche senza risposta e feedback.",
+   "fonte": "frontend/src/lib/ui/strumenti/strumenti_page.dart",
+   "schede": [
+    {
+     "chiave": "da-pdf",
+     "etichetta": "Da PDF a documento modificabile",
+     "permesso": "strumenti.da_pdf",
+     "icona_material": "picture_as_pdf",
+     "descrizione": "Converte un PDF in un documento Word o OpenDocument.",
+     "chi": "Tutti i gruppi (predefinito «Usa», Visitatori compresi).",
+     "comandi": [
+      "Scegli il PDF e converti",
+      "Aggiorna"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "feedback",
+     "etichetta": "Ricerche e feedback",
+     "permesso": "strumenti.feedback",
+     "icona_material": "query_stats",
+     "descrizione": "Ricerche senza risposta e giudizi di utenti e cittadini sulle pagine pubbliche e sulla mappatura.",
+     "chi": "Utenti con ruolo di analisi delle ricerche; oggi attiva solo per gli amministratori (per gli altri disattivata in attesa di verifica).",
+     "comandi": [
+      "Segna gestita",
+      "CSV",
+      "Anche le gestite"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "senza-risposta",
+       "etichetta": "Senza risposta",
+       "descrizione": "Domande che non hanno trovato risultati."
+      },
+      {
+       "chiave": "feedback",
+       "etichetta": "Feedback",
+       "descrizione": "Giudizi utili / non utili."
+      },
+      {
+       "chiave": "riepilogo",
+       "etichetta": "Riepilogo",
+       "descrizione": "Ricerche per mese, utenti interni e cittadini."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "chiave": "amministrazione",
+   "etichetta": "Amministrazione",
+   "icona": "admin_panel_settings",
+   "descrizione": "Configurazione dell'ente: profilo, accesso, strutture, gruppi e utenti, percorsi, collegamento al RAG, posta, stato dei servizi, riservatezza, registro IA, dati per gli atti e pacchetti.",
+   "fonte": "frontend/src/lib/ui/admin/admin_page.dart",
+   "schede": [
+    {
+     "chiave": "profilo",
+     "etichetta": "Profilo dell'ente",
+     "permesso": "amministrazione.profilo",
+     "icona_material": "badge_outlined",
+     "descrizione": "Nome, logo, caratteristiche dell'ente (contesto per l'IA) e testo per l'assistenza agli utenti.",
+     "chi": "Amministratori.",
+     "comandi": [
+      "Salva"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "accesso",
+     "etichetta": "Accesso",
+     "permesso": "amministrazione.accesso",
+     "icona_material": "login",
+     "descrizione": "Modi di accesso: utenti locali, Active Directory (LDAPS) e Keycloak (OpenID Connect), con la prova.",
+     "chi": "Amministratori.",
+     "comandi": [
+      "Prova Active Directory",
+      "Prova con un account",
+      "Verifica il certificato del server",
+      "Prova il collegamento",
+      "Salva"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "active-directory",
+       "etichetta": "Active Directory",
+       "descrizione": "URL, dominio, certificato della CA; i gruppi AD sono solo informativi."
+      },
+      {
+       "chiave": "keycloak",
+       "etichetta": "Keycloak",
+       "descrizione": "Issuer, client ID, client secret cifrato, scope, testo del pulsante, indirizzo di ritorno."
+      }
+     ]
+    },
+    {
+     "chiave": "strutture",
+     "etichetta": "Strutture organizzative",
+     "permesso": "amministrazione.strutture",
+     "icona_material": "account_tree_outlined",
+     "descrizione": "Albero delle strutture con recapiti e responsabili; utenti di ciascuna.",
+     "chi": "Amministratori.",
+     "comandi": [
+      "Nuova",
+      "Sottostante",
+      "Modifica",
+      "Elimina",
+      "Importa / Esporta CSV",
+      "frecce → ←"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "gruppi",
+     "etichetta": "Gruppi",
+     "permesso": "amministrazione.gruppi",
+     "icona_material": "groups_outlined",
+     "descrizione": "Matrice gruppi × voci del menu: per ogni scheda Usa, Mostra o Inattivo; ruoli interni del gruppo.",
+     "chi": "Amministratori.",
+     "comandi": [
+      "Nuovo gruppo",
+      "menu a tendina della cella (Usa / Mostra / Inattivo / Misto)"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "utenti",
+     "etichetta": "Utenti",
+     "permesso": "amministrazione.utenti",
+     "icona_material": "people_outline",
+     "descrizione": "Utenti in tre colonne: Visitatori da assegnare, gruppi, utenti del gruppo scelto; azzeramento del secondo fattore.",
+     "chi": "Amministratori.",
+     "comandi": [
+      "frecce → ←",
+      "Nuovo utente (locale)",
+      "Azzera secondo fattore"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "percorsi",
+     "etichetta": "Percorsi",
+     "permesso": "amministrazione.percorsi",
+     "icona_material": "folder_open_outlined",
+     "descrizione": "Cartella dell'archivio dei contratti montata sul server e sottocartelle di catasto, visure, energia e normativa.",
+     "chi": "Amministratori (modificabile).",
+     "comandi": [
+      "Salva",
+      "Crea cartella"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "rag",
+     "etichetta": "Collegamento al RAG",
+     "permesso": "amministrazione.rag",
+     "icona_material": "hub_outlined",
+     "descrizione": "Collegamento all'archivio documentale (RAG) per l'assistente: indirizzo e chiave cifrata.",
+     "chi": "Amministratori.",
+     "comandi": [
+      "Prova",
+      "Salva"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "posta",
+     "etichetta": "Posta in uscita",
+     "permesso": "amministrazione.posta",
+     "icona_material": "outgoing_mail",
+     "descrizione": "Server SMTP da cui partono le email di AURA (avvisi, proposte, monitor).",
+     "chi": "Amministratori.",
+     "comandi": [
+      "Salva",
+      "Invia un'email di prova"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "stato-servizi",
+     "etichetta": "Stato dei servizi",
+     "permesso": "amministrazione.stato_servizi",
+     "icona_material": "monitor_heart_outlined",
+     "descrizione": "Controllo in un colpo solo dei servizi da cui dipende AURA, con l'impatto e cosa fare.",
+     "chi": "Amministratori e gruppi con almeno «Mostra» sulla scheda.",
+     "comandi": [
+      "Controlla di nuovo"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "riservatezza",
+     "etichetta": "Riservatezza",
+     "permesso": "amministrazione.riservatezza",
+     "icona_material": "shield_outlined",
+     "descrizione": "Modalità del controllo delle uscite (rigida, bilanciata, aperta), stato dei modelli interno ed esterno, prova del riconoscitore, pseudonimizzazione e registro delle uscite.",
+     "chi": "Amministratori (la modalità la cambia solo l'amministratore).",
+     "comandi": [
+      "modalità",
+      "Pseudonimizza i testi inviati al modello esterno",
+      "Prova",
+      "Pseudonimizza"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "registro-ia",
+     "etichetta": "Registro IA",
+     "permesso": "amministrazione.registro_ia",
+     "icona_material": "fact_check_outlined",
+     "descrizione": "Ogni richiesta ai modelli di IA (chi, quando, funzione, modello, interno o esterno, esito, durata), mai i testi; filtri, riepilogo, CSV, conservazione.",
+     "chi": "Solo amministratori (anche se un gruppo avesse la scheda).",
+     "comandi": [
+      "Esporta CSV",
+      "Conservazione del registro IA"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "dati-atti",
+     "etichetta": "Dati per gli atti",
+     "permesso": "amministrazione.dati_atti",
+     "icona_material": "apartment",
+     "descrizione": "Dati dell'ente usati nei modelli degli atti e carta intestata.",
+     "chi": "Amministratori, se l'ente usa la redazione degli atti.",
+     "comandi": [
+      "Salva"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "pacchetti",
+     "etichetta": "Pacchetti",
+     "permesso": "amministrazione.pacchetti",
+     "icona_material": "inventory_2_outlined",
+     "descrizione": "Come Archivi → Pacchetti: installazione e aggiornamento dei pacchetti di modelli e checklist.",
+     "chi": "Amministratori, se l'ente usa la redazione o l'anticorruzione.",
+     "comandi": [
+      "Carica pacchetto",
+      "Importa",
+      "Esporta"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    }
+   ]
+  }
+ ],
+ "menu_utente": [
+  {
+   "chiave": "profilo",
+   "etichetta": "Il mio profilo",
+   "descrizione": "Struttura organizzativa e settore dell'utente."
+  },
+  {
+   "chiave": "avvisi",
+   "etichetta": "Avvisi normativi",
+   "descrizione": "Gli articoli di legge cambiati che sono citati nei tuoi atti in lavorazione."
+  },
+  {
+   "chiave": "chiavi-mcp",
+   "etichetta": "Chiavi per strumenti MCP",
+   "descrizione": "Chiavi personali per usare AURA come server MCP da un programma esterno."
+  },
+  {
+   "chiave": "richieste-mcp",
+   "etichetta": "Richieste da approvare",
+   "descrizione": "Scritture dei server MCP generate da te, da approvare o rifiutare."
+  },
+  {
+   "chiave": "assistenza",
+   "etichetta": "Assistenza",
+   "descrizione": "Testo di assistenza configurato dall'ente (se c'è)."
+  },
+  {
+   "chiave": "password",
+   "etichetta": "Cambia la password",
+   "descrizione": "Solo per gli utenti locali."
+  },
+  {
+   "chiave": "secondo-fattore",
+   "etichetta": "Secondo fattore",
+   "descrizione": "Solo amministratori: codice TOTP, codici di recupero."
+  },
+  {
+   "chiave": "informazioni",
+   "etichetta": "Informazioni e licenza",
+   "descrizione": "Versione, licenza AGPL e componenti esterni."
+  },
+  {
+   "chiave": "esci",
+   "etichetta": "Esci",
+   "descrizione": "Chiude la sessione."
+  }
+ ]
+}

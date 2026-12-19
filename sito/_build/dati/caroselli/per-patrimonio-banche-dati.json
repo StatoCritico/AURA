@@ -1,0 +1,22 @@
+{
+  "titolo": "Dati dalle banche dati pubbliche",
+  "icona": "folder_copy",
+  "tipo": "vetrina",
+  "intro": "Per partire o per ricontrollare, AURA confronta il patrimonio con le banche dati pubbliche. Serve il permesso su Archivi.",
+  "diapositive": [
+    {
+      "img": "home/archivi-popola.webp",
+      "alt": "Popola da banche dati, Sedi: confronto delle sedi in archivio con il censimento degli immobili pubblici",
+      "titolo": "Popola da banche dati",
+      "testo": "Comuni dall'ISTAT, posizioni dall'archivio nazionale dei civici, catasto, sedi dal censimento del MEF: prima l'anteprima, poi si importano solo i dati nuovi o diversi.",
+      "link": "@/guida/archivi.html#popola",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "titolo": "Censimento MEF",
+      "testo": "Dal file del censimento degli immobili pubblici AURA propone i dati mancanti delle sedi e le unità catastali nuove. Non crea sedi da sola.",
+      "link": "@/guida/archivi.html#censimento-mef",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

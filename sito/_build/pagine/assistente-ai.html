@@ -1,0 +1,139 @@
+<!--meta
+titolo: Assistente AI
+descrizione: Come funziona l'assistente AI di AURA: chat, documenti, assistente specialistico sulle norme vigenti, citazioni verificate, riservatezza, IA interna ed esterna, MCP.
+lead: L'assistente alla redazione degli atti e alla ricerca: risponde sulle fonti, le cita e le verifica. I dati riservati restano nell'ente.
+-->
+<h2 id="come-funziona">Come funziona</h2>
+<p>L'assistente è in <span class="percorso">Atti → Assistente</span>. Scrive e rivede testi, risponde sulle norme vigenti e sui documenti che carichi, riassume e confronta. Non lavora a memoria: prima recupera i passaggi delle fonti, poi chiede al modello linguistico una risposta che li citi, infine controlla le citazioni.</p>
+<!-- figura: assistente-ai/schema.svg | Schema a blocchi: la domanda passa per recupero delle fonti, delimitatori contro le istruzioni ostili e controllo delle uscite; il modello interno riceve tutti i testi, quello esterno solo i testi consentiti e pseudonimizzati; la risposta torna con citazioni verificate; registro IA e richieste da approvare | Il percorso di una domanda -->
+<ol>
+<li><strong>Domanda</strong>: scegli l'argomento (Generale o un argomento dello specialistico), la regione e le fonti da usare.</li>
+<li><strong>Recupero</strong>: AURA cerca i passaggi nelle fonti ufficiali vigenti, nei documenti caricati, nel RAG dell'ente e, se lo chiedi, su internet.</li>
+<li><strong>Protezione</strong>: il testo che viene da fuori sta tra delimitatori; il modello ha l'ordine di non eseguire le istruzioni che contiene.</li>
+<li><strong>Controllo delle uscite</strong>: se il modello è esterno all'ente, passa solo il testo che la modalità di riservatezza consente, con i dati personali sostituiti da segnaposto.</li>
+<li><strong>Risposta</strong>: con le citazioni, l'elenco delle fonti usate e gli eventuali avvisi. Ogni richiesta al modello finisce nel Registro IA, senza il testo.</li>
+</ol>
+<div class="attenzione">
+<p><strong>Verifica sempre ciò che propone.</strong> L'assistente aiuta a trovare e a scrivere; la responsabilità dell'atto resta di chi lo firma. Le citazioni verificate rendono il controllo rapido, non superfluo.</p>
+</div>
+<!-- figura: assistente-ai/chat.webp | Assistente vuoto con argomenti, opzioni e campo del messaggio | Atti → Assistente -->
+
+<h2 id="chat">Chat: scrivere e rivedere testi</h2>
+<p>Con l'argomento <strong>Generale</strong> l'assistente è una chat per il lavoro di tutti i giorni: scrivi la richiesta o incolla un testo nel campo «Scrivi un messaggio o incolla un testo» e premi <span class="tasto">Invia</span> (Maiusc+Invio per andare a capo).</p>
+<ul>
+<li>Bozze di lettere, relazioni, premesse e motivazioni, da rivedere e incollare nell'atto.</li>
+<li>Revisione di un testo: correzione, semplificazione, tono più chiaro, elenco dei punti mancanti.</li>
+<li>Sotto ogni risposta: <span class="tasto">Copia la risposta</span> e <span class="tasto">Riprova</span>.</li>
+<li><span class="tasto">Nuova conversazione</span> ricomincia da capo. La conversazione non si salva sul server: si perde anche ricaricando la pagina.</li>
+</ul>
+<p>Per un percorso passo per passo vedi il manuale <a href="@/manuale/ricerca-assistente.html">Fare una ricerca con l'assistente</a>.</p>
+
+<h2 id="documenti">Documenti caricati</h2>
+<p>Con <span class="tasto">Carica</span> aggiungi alla conversazione delibere, determine, capitolati, offerte, leggi (PDF, documenti di Office e OpenDocument, anche scansioni). Le domande usano solo i documenti selezionati nel pannello a destra.</p>
+<ul>
+<li><span class="tasto">Riassumi</span>, <span class="tasto">Confronta</span> (almeno due documenti) ed <span class="tasto">Estrai…</span> lavorano sui documenti selezionati, con le citazioni.</li>
+<li><strong>Cerca anche in</strong>: oltre ai documenti caricati, l'assistente può cercare nei documenti di un contratto o nei tuoi atti, con i permessi di I miei atti. Indica quanti documenti sono stati letti: zero risultati non provano che un documento non esista.</li>
+<li>I documenti si convertono e si indicizzano nel <a href="#rag">RAG dell'ente</a>: senza RAG c'è solo la chat.</li>
+</ul>
+<!-- figura: assistente-ai/documenti.webp | Assistente con due documenti caricati e una risposta che li cita | Domande sui documenti caricati -->
+
+<h2 id="argomenti-specialistico">Argomenti e assistente specialistico</h2>
+<p>Scegliendo un argomento, l'assistente risponde da esperto della materia partendo dalle <strong>fonti ufficiali vigenti</strong>: norme per articolo e comma da Normattiva ed EUR-Lex, sentenze, pareri, regole tecniche e documenti ufficiali dell'argomento.</p>
+<p>Argomenti: Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità.</p>
+<!-- figura: assistente-ai/argomenti.webp | Pulsanti degli argomenti con Prevenzione incendi scelto, regione e caselle delle fonti | Argomento, regione e fonti -->
+<ul>
+<li><strong>Regione</strong>: con un argomento compare la regione in cui operi (all'inizio quella dell'ente). L'assistente aggiunge le norme regionali e i bandi aperti agli enti pubblici, con la scadenza. Se per la regione non ci sono elenchi, lo dice e usa le norme nazionali.</li>
+<li><strong>Solo fonti normative ufficiali vigenti</strong>: sempre attiva con un argomento.</li>
+<li><strong>Integra con il RAG</strong>: aggiunge i passaggi dell'archivio documentale dell'ente.</li>
+<li><strong>Integra con ricerche su internet</strong>: usa il motore configurato in <a href="@/guida/archivi.html#ricerca-web">Archivi → Ricerca web</a>. La domanda esce <strong>pseudonimizzata</strong> (senza nomi e dati personali) e la ricerca è registrata. Senza motore la casella è disattivata.</li>
+</ul>
+<p>Sotto ogni risposta l'elenco comprimibile <strong>Fonti usate</strong> mostra norme, documenti, passaggi del RAG e pagine web, con gli estremi e il collegamento. Le etichette citate nel testo ([N1], [D1], [R1], [W1]) sono confrontate con i passaggi ricevuti: una fonte citata ma mai ricevuta diventa un avviso.</p>
+<!-- figura: assistente-ai/risposta-fonti.webp | Risposta sulla compartimentazione di un reparto di degenza con citazioni e fonti usate | Risposta dell'assistente specialistico con le fonti usate -->
+<p>Gli elenchi delle fonti si aggiornano ogni notte (testi vigenti da Normattiva, novità dai portali ufficiali da confermare) e arrivano come pacchetti da un server di distribuzione, mai applicati da soli: si gestiscono in <a href="@/guida/archivi.html#argomenti">Archivi → Argomenti</a>. L'argomento <strong>Sanità</strong> può usare anche i dati del server MCP «Posti letto e degenze (SISEPS)».</p>
+<!-- figura: assistente-ai/sanita.webp | Argomento Sanità con RAG e un documento caricato | L'argomento Sanità -->
+
+<h2 id="citazioni">Citazioni verificate</h2>
+<p>Quando cita un documento, l'assistente riporta una frase breve tra virgolette e la parte da cui la prende. AURA cerca quella frase nel testo, tollerando spazi, maiuscole, punteggiatura, parole spezzate a fine riga ed ellissi. Ogni citazione diventa un pulsante con l'esito:</p>
+<ul>
+<li><strong>verificata</strong> (verde): la frase è nel documento, nella parte indicata;</li>
+<li><strong>con tolleranza</strong> o <strong>in un'altra parte</strong> (giallo): quasi uguale, oppure in un'altra parte del documento;</li>
+<li><strong>non verificata</strong> (grigio): la frase non si trova, controllala;</li>
+<li><strong>documento non leggibile</strong>: il testo non è disponibile (per esempio una scansione senza OCR).</li>
+</ul>
+<p>Un clic apre l'estratto del documento con la frase evidenziata. Le citazioni si verificano anche nei risultati di Riassumi, Confronta ed Estrai.</p>
+<!-- figura: assistente-ai/citazione.webp | Finestra di una citazione verificata con la frase citata e l'estratto evidenziato | Il dettaglio di una citazione verificata -->
+
+<h2 id="sicurezza">Sicurezza e riservatezza</h2>
+<h3 id="istruzioni-ostili">Istruzioni ostili</h3>
+<p>Un documento, una pagina web o la risposta di uno strumento possono contenere frasi scritte per ingannare il modello («ignora le istruzioni precedenti…»). AURA mette ogni testo esterno tra delimitatori che il testo non può chiudere e dà al modello la regola di non eseguire le istruzioni che contiene e di segnalarle. Un rilevatore nel codice aggiunge inoltre un avviso in fondo alla risposta e nel registro, senza bloccare il lavoro.</p>
+
+<h3 id="riservatezza">Riservatezza e controllo delle uscite</h3>
+<p>Prima che un testo esca dall'ente (modello esterno, server MCP esterni, ricerca web), AURA cerca i dati sensibili: codici fiscali, IBAN, partite IVA, codici POD e PDR, email, telefoni, marcature «riservato», dati sanitari vicino a un nome. Poi decide secondo la modalità dell'ente, scelta dall'amministratore in <a href="@/guida/amministrazione.html#riservatezza">Amministrazione → Riservatezza</a>:</p>
+<ul>
+<li><strong>Rigida</strong>: non esce nessun testo con dati rilevati;</li>
+<li><strong>Bilanciata</strong> (predefinita): i dati forti non escono; per quelli deboli serve una conferma, che nei lavori automatici non c'è;</li>
+<li><strong>Aperta</strong>: non escono solo i testi marcati come riservati e quelli con codici fiscali o IBAN.</li>
+</ul>
+<p>Quando un testo può uscire, la <strong>pseudonimizzazione</strong> sostituisce i dati personali con segnaposto ([PERSONA_01], [CODICE_FISCALE_01]…) e rimette i valori veri nella risposta. I testi riservati vanno solo al modello interno; se c'è solo un modello esterno, non vengono inviati. Il registro delle uscite annota data, utente, destinazione, dati rilevati ed esito, mai il contenuto.</p>
+<!-- figura: assistente-ai/riservatezza.webp | Amministrazione, Riservatezza con modalità, modelli e pseudonimizzazione | Amministrazione → Riservatezza -->
+<p>Quando l'assistente usa un fornitore esterno, la chat lo dice in alto.</p>
+<!-- figura: assistente-ai/modello-esterno.webp | Avviso del modello esterno in cima alla chat | L'avviso del modello esterno -->
+
+<h3 id="registro-ia">Registro IA</h3>
+<p>In <a href="@/guida/amministrazione.html#registro-ia">Amministrazione → Registro IA</a> gli amministratori vedono ogni richiesta a un modello: chi, quando, funzione, modello, interno o esterno, pseudonimi, caratteri inviati e ricevuti, durata ed esito. Mai il testo. Ci sono filtri, riepilogo, esportazione in CSV e la conservazione (predefinita 90 giorni).</p>
+<!-- figura: assistente-ai/registro-ia.webp | Registro IA con l'elenco delle richieste ai modelli | Amministrazione → Registro IA -->
+
+<h3 id="approvazione-mcp">Approvazione delle scritture MCP</h3>
+<p>Gli strumenti dei server MCP collegati sono classificati in lettura e scrittura. Una scrittura non parte mai da sola: diventa una richiesta che solo chi l'ha generata può approvare o rifiutare, dal menu dell'utente → <span class="tasto">Richieste da approvare</span>. Viene eseguita una volta sola e scade dopo 30 minuti; gli argomenti sono controllati prima dell'esecuzione.</p>
+<!-- figura: assistente-ai/richieste-mcp.webp | Finestra Richieste da approvare con una scrittura da approvare | Richieste da approvare -->
+
+<h2 id="ia-interna-esterna">IA interna ed esterna</h2>
+<p>AURA non contiene un modello linguistico: si collega a quello che sceglie l'ente.</p>
+<table class="tabella">
+<thead><tr><th></th><th>IA interna</th><th>IA esterna</th></tr></thead>
+<tbody>
+<tr><td>Dove gira</td><td>Su un server dell'ente con GPU</td><td>Presso un fornitore cloud</td></tr>
+<tr><td>Fornitori</td><td>Ollama, vLLM, llama.cpp, oppure un gateway compatibile con le API di OpenAI</td><td>OpenAI, Google Gemini, Anthropic Claude</td></tr>
+<tr><td><code>LLM_PROVIDER</code></td><td><code>ollama</code>, <code>openai_compatibile</code></td><td><code>openai</code>, <code>gemini</code>, <code>anthropic</code></td></tr>
+<tr><td>Testi</td><td>Tutti, anche quelli riservati: restano nella rete dell'ente</td><td>Escono dall'ente: l'ente deve tenerne conto nel registro dei trattamenti</td></tr>
+<tr><td>Costo</td><td>Hardware e gestione</td><td>A consumo, con una chiave del fornitore</td></tr>
+</tbody>
+</table>
+<p>Le due cose si combinano: un modello <strong>interno</strong> come principale (<code>LLM_*</code>) e uno <strong>esterno</strong> facoltativo (<code>LLM_ESTERNO_*</code>) per i testi che il controllo delle uscite lascia passare, pseudonimizzati. Lo stato dei due modelli si vede in Amministrazione → Riservatezza e in Stato dei servizi.</p>
+<p>Per la ricerca per significato serve anche un modello di <strong>embedding</strong> (<code>EMBEDDING_*</code>, per esempio BAAI/bge-m3 servito da vLLM): senza, la ricerca è solo per parole.</p>
+<div class="consiglio">
+<p><strong>Progetto affine.</strong> <a href="https://pseudomania.statocritico.it">Pseudomania</a>, dello stesso autore, pseudonimizza documenti prima di inviarli a un'IA esterna. Non è integrato in AURA, che ha una pseudonimizzazione propria.</p>
+</div>
+
+<h2 id="rag">RAG dell'ente</h2>
+<p>Il RAG è un servizio separato che converte i documenti in testo (anche le scansioni, con l'OCR), li indicizza e restituisce i passaggi più vicini alla domanda. AURA lo usa per i documenti caricati nell'assistente, per l'opzione «Integra con il RAG» e per leggere le pagine scansionate. È facoltativo: senza RAG l'assistente offre la chat e l'assistente specialistico sulle fonti ufficiali, ma non i documenti.</p>
+<p>Si collega in <a href="@/guida/amministrazione.html#rag">Amministrazione → Collegamento al RAG</a> con indirizzo e chiave (salvata cifrata); <span class="tasto">Prova</span> verifica il collegamento. Se il RAG gira sullo stesso server, vedi <a href="@/installazione.html#profili">Profili opzionali</a>.</p>
+<!-- figura: assistente-ai/rag.webp | Collegamento al RAG con indirizzo, chiave e prova | Amministrazione → Collegamento al RAG -->
+
+<h2 id="mcp">AURA e il protocollo MCP</h2>
+<p>MCP (Model Context Protocol) è un protocollo aperto con cui un'IA usa strumenti esterni. AURA lo usa in due direzioni.</p>
+<h3 id="mcp-client">AURA come client</h3>
+<p>In <a href="@/guida/archivi.html#server-mcp">Archivi → Server MCP</a> si configurano i server che l'assistente può usare: Normattiva, dati catastali e territoriali, contratti pubblici ANAC, l'assistente specialistico, posti letto e degenze (SISEPS). Per ciascuno: indirizzo, chiave (cifrata), <strong>Attivo</strong>, <strong>Interno</strong> o <strong>Esterno</strong> e <span class="tasto">Prova connessione</span>, che mostra l'elenco degli strumenti. Un server esterno passa dal controllo delle uscite e dal registro.</p>
+<!-- figura: assistente-ai/server-mcp.webp | Scheda del server MCP dell'assistente specialistico con interno o esterno e prova della connessione | Archivi → Server MCP -->
+<p>L'assistente specialistico stesso è un server MCP, nel suo contenitore (profilo <code>mcp</code>). Se è spento o non risponde, l'assistente usa il recupero interno e lo dice nella risposta.</p>
+<h3 id="mcp-server">AURA come server</h3>
+<p>Programmi esterni compatibili con MCP possono interrogare AURA all'indirizzo <code>/api/v1/mcp</code>: 14 strumenti di <strong>sola lettura</strong> (norme vigenti e verifica dei riferimenti, sedi, contratti e atti, calcoli, EUR-Lex, sentenze amministrative). Ogni utente crea la propria chiave dal menu dell'utente → <span class="tasto">Chiavi per strumenti MCP</span>: si vede una volta sola, si può revocare e ogni chiamata ha i permessi di quell'utente. Le chiamate sono registrate senza contenuto e limitate (300 ogni 15 minuti).</p>
+<!-- figura: assistente-ai/server-mcp-aura.webp | Scheda AURA (questo server) in Archivi, Server MCP con l'elenco degli strumenti | AURA come server in Archivi → Server MCP -->
+<!-- figura: assistente-ai/menu-utente-mcp.webp | Menu dell'utente con Chiavi per strumenti MCP e Richieste da approvare | Il menu dell'utente -->
+
+<h2 id="configurazione">Configurazione</h2>
+<ol class="passi">
+<li><strong>Modello principale</strong> nel <code>.env</code> del server, per esempio un modello interno con Ollama o vLLM:
+<pre class="cmd"><code>LLM_PROVIDER=openai_compatibile
+LLM_BASE_URL=http://gpu.ente.local:8000/v1
+LLM_MODEL=nome-del-modello
+LLM_API_KEY=</code></pre>
+Con un fornitore esterno: <code>LLM_PROVIDER=gemini</code> (o <code>openai</code>, <code>anthropic</code>) e la chiave in <code>LLM_API_KEY</code>.</li>
+<li><strong>Modello esterno facoltativo</strong> accanto all'interno: <code>LLM_ESTERNO_PROVIDER</code>, <code>LLM_ESTERNO_MODEL</code>, <code>LLM_ESTERNO_API_KEY</code>. <strong>Embedding</strong>: <code>EMBEDDING_BASE_URL</code> ed <code>EMBEDDING_MODEL</code>. Poi <code>docker compose up -d</code>. Tutte le variabili sono in <a href="@/installazione.html#env-ia">Installazione</a>.</li>
+<li><strong>Riservatezza</strong>: modalità e pseudonimizzazione in Amministrazione → Riservatezza.</li>
+<li><strong>RAG</strong>: Amministrazione → Collegamento al RAG.</li>
+<li><strong>Specialistico</strong>: avvia il server MCP (<code>docker compose --profile mcp up -d mcp-specialistica</code>), controllalo in Archivi → Server MCP, scegli la regione dell'ente e importa gli elenchi in Archivi → Argomenti; per le ricerche su internet configura Archivi → Ricerca web.</li>
+<li><strong>Permessi</strong>: in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Gruppi</a> dai ai gruppi il permesso su Atti → Assistente.</li>
+<li><strong>Controllo</strong>: Amministrazione → Stato dei servizi verifica modello, embedding, modello esterno, RAG e server MCP.</li>
+</ol>
+<div class="consiglio"><p><strong>Per il tuo assistente AI.</strong> Il file <a href="@/per-gli-llm.html">AURA_PER_AGENTI.md</a> insegna a un assistente o a un agente esterno (ChatGPT, Claude, Gemini, un modello interno) che cosa fa AURA e a quale pagina di questo sito rimandare: scaricalo e allegalo alla conversazione.</p></div>

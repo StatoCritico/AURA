@@ -1,0 +1,32 @@
+{
+  "titolo": "Quando serve una norma",
+  "icona": "search",
+  "tipo": "vetrina",
+  "intro": "L'assistente risponde sulle norme vigenti e sui documenti del contratto, sempre con le fonti.",
+  "diapositive": [
+    {
+      "img": "per/rup-assistente.webp",
+      "alt": "Risposta dell'assistente specialistico con citazioni e fonti usate",
+      "titolo": "Chiedi all'assistente",
+      "testo": "Scegli l'argomento (ad esempio Lavori pubblici o Prevenzione incendi): la risposta cita gli estremi e mostra le fonti usate.",
+      "link": "@/guida/atti.html#assistente-argomenti",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "per/rup-cerca-in.webp",
+      "alt": "Pannello dei documenti caricati e scelta Cerca anche in",
+      "titolo": "Cerca anche nel contratto",
+      "testo": "Con «Cerca anche in» l'assistente legge i documenti di un contratto o i tuoi atti; con «Carica» aggiungi altri file.",
+      "link": "@/guida/atti.html#assistente-cerca-anche-in",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/assistente-citazione.webp",
+      "alt": "Finestra di una citazione verificata con il passaggio evidenziato nel testo vigente della norma",
+      "titolo": "Verifica la citazione",
+      "testo": "Un clic sulla citazione apre il passaggio evidenziato nel testo: il verde vuol dire che la frase c'è davvero.",
+      "link": "@/manuale/ricerca-assistente.html",
+      "etichetta_link": "Flusso completo nel Manuale"
+    }
+  ]
+}

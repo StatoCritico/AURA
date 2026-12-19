@@ -1,0 +1,28 @@
+{
+  "titolo": "Pagine pubbliche e cittadini",
+  "icona": "link",
+  "tipo": "vetrina",
+  "intro": "AURA pubblica pagine senza accesso, da collegare al sito dell'ente.",
+  "diapositive": [
+    {
+      "titolo": "Mappatura dei processi",
+      "testo": "La pagina pubblica della mappatura (aree, processi, attività, rischi e misure) la pubblica il RPCT.",
+      "link": "@/guida/trasparenza.html#anticorruzione-mappatura",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "titolo": "Procedimenti",
+      "testo": "La pagina pubblica dei procedimenti si collega in Amministrazione trasparente → Attività e procedimenti → Tipologie di procedimento. Le pagine seguono le WCAG 2.1 AA; la dichiarazione di accessibilità la compila l'ente.",
+      "link": "@/per/servizi-it.html#rete-server-sito",
+      "etichetta_link": "Collegamento al sito dell'ente"
+    },
+    {
+      "img": "per/ent-feedback.webp",
+      "alt": "Ricerche e feedback dei cittadini e degli utenti interni",
+      "titolo": "Ricerche e feedback",
+      "testo": "Che cosa cercano cittadini e colleghi senza trovarlo, e quali risposte giudicano utili.",
+      "link": "@/guida/strumenti.html#feedback",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

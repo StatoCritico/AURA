@@ -1,0 +1,110 @@
+<!--meta
+titolo: AURA per i servizi IT
+descrizione: Controlli di sicurezza, Keycloak e Active Directory, rete locale, server, cartelle condivise, posta e sito dell'ente: AURA per chi la installa e la gestisce.
+breve: Sicurezza, Keycloak e Active Directory, rete locale, server e sito dell'ente.
+-->
+<h2 id="in-breve">In breve</h2>
+<p>Per i servizi IT AURA è un insieme di contenitori Docker installati sui server dell'ente, con i dati che restano in casa. Si appoggia all'identità aziendale (Keycloak o Active Directory), alla cartella condivisa dei contratti e al server di posta, e registra ogni uso dell'intelligenza artificiale.</p>
+<ul>
+<li>Software libero (AGPL): il codice si legge, si verifica e si installa senza vincoli di fornitore.</li>
+<li>Sicurezza di base già attiva: secondo fattore per gli amministratori, chiavi cifrate nel database, controllo delle uscite verso l'esterno, intestazioni di sicurezza.</li>
+<li>Una pagina, <span class="percorso">Amministrazione → Stato dei servizi</span>, dice che cosa funziona, che cosa no e come rimediare.</li>
+</ul>
+<p>Per l'installazione passo per passo vedi <a href="@/installazione.html">Installazione</a>; qui trovi i punti che interessano la rete, i server e la sicurezza dell'ente.</p>
+<!-- carosello: per-servizi-it-accesso -->
+<!-- carosello: per-servizi-it-sicurezza -->
+<!-- carosello: per-servizi-it-rete -->
+
+<h2 id="sicurezza">Controlli di sicurezza</h2>
+<table class="tabella">
+<thead><tr><th>Controllo</th><th>Che cosa fa</th><th>Dove</th></tr></thead>
+<tbody>
+<tr><td>Secondo fattore</td><td>Obbligatorio per chi ha il ruolo di amministratore, con qualunque accesso (locale, Active Directory, Keycloak): codice dell'app di autenticazione e 10 codici di recupero. Si azzera da <span class="percorso">Amministrazione → Utenti</span> se il telefono va perso.</td><td><a href="@/installazione.html#primo-accesso">Primo accesso</a></td></tr>
+<tr><td>Password e sessioni</td><td>Almeno 16 caratteri per l'amministratore e 8 per gli altri; tentativi di accesso limitati; sessione a scadenza.</td><td><a href="@/installazione.html#configurazione">Configurazione</a></td></tr>
+<tr><td>Segreti</td><td>Le chiavi dei servizi (modelli, server MCP, posta, Keycloak) sono cifrate nel database e non si rileggono. Nel repository un controllo automatico (gitleaks) cerca segreti a ogni invio e, in sviluppo, prima di ogni commit.</td><td><a href="@@REPO@@">Repository</a></td></tr>
+<tr><td>Riservatezza</td><td>Prima di mandare un testo a un servizio esterno AURA cerca dati personali e riservati (codici fiscali, IBAN, dati sanitari vicino a un nome…). Modalità rigida, bilanciata (predefinita) o aperta; pseudonimizzazione reversibile verso il modello esterno; registro delle uscite senza il contenuto.</td><td><a href="@/guida/amministrazione.html#riservatezza">Riservatezza</a></td></tr>
+<tr><td>Registro IA</td><td>Ogni richiesta a un modello: chi, quando, funzione, modello, interno o esterno, esito, durata. Mai i testi. Conservazione regolabile (predefinita 90 giorni).</td><td><a href="@/guida/amministrazione.html#registro-ia">Registro IA</a></td></tr>
+<tr><td>Istruzioni ostili</td><td>Documenti, pagine web e risultati degli strumenti arrivano al modello tra delimitatori che non possono chiudere, con la regola di non eseguirne le istruzioni. Un rilevatore aggiunge un avviso alla risposta e al registro.</td><td><a href="@/assistente-ai.html#sicurezza">Assistente AI</a></td></tr>
+<tr><td>Scritture MCP</td><td>Quando uno strumento esterno vuole scrivere, nasce una richiesta che solo l'utente che l'ha generata approva; si esegue una volta e scade. Gli argomenti sono controllati con uno schema.</td><td><a href="@/assistente-ai.html#sicurezza">Assistente AI</a></td></tr>
+<tr><td>Indirizzi scelti dagli utenti</td><td>Le pagine da sorvegliare o da scaricare si leggono solo da siti pubblici: gli indirizzi della rete interna vengono rifiutati, anche dopo un reindirizzamento.</td><td><a href="@/guida/archivi.html#monitor-convenzioni">Monitor convenzioni</a></td></tr>
+<tr><td>Audit</td><td>Registro delle attività per modifiche, visure (anche rifiutate) e cambi di modalità; storico dei contratti campo per campo.</td><td><a href="@/guida/contratti.html#contratti-scheda-contratto-storico">Storico</a></td></tr>
+<tr><td>Intestazioni e CSP</td><td>L'app web invia <code>Content-Security-Policy</code> restrittiva (solo risorse dello stesso sito), <code>X-Frame-Options</code>, <code>X-Content-Type-Options: nosniff</code> e <code>Referrer-Policy</code>; il proxy HTTPS aggiunge <code>Strict-Transport-Security</code>.</td><td>—</td></tr>
+<tr><td>Contenitori</td><td>In produzione i servizi girano con un utente senza privilegi e il file system in sola lettura; database e code non escono dalla rete Docker; lo strumento di consultazione del database parte solo su richiesta.</td><td><a href="@/installazione.html#docker-compose">Docker Compose</a></td></tr>
+<tr><td>Dipendenze e verifiche</td><td>A ogni modifica l'integrazione continua compila e prova tutti i componenti e costruisce le immagini; a ogni versione rilasciata le immagini si pubblicano su GitHub Container Registry, senza password né chiavi (stanno solo nel <code>.env</code> del server). Un test automatico impedisce che nel codice rientrino riferimenti a un ente specifico (server, persone, codici).</td><td><a href="@@REPO@@">Repository</a></td></tr>
+</tbody>
+</table>
+<div class="attenzione"><p><strong>Attenzione.</strong> Le visure catastali automatiche vanno verificate con la convenzione SISTER dell'ente prima di attivare il servizio. AURA non conserva credenziali: l'utente entra ogni volta con il proprio SPID o la CIE.</p></div>
+
+<h2 id="keycloak-active-directory">Keycloak e Active Directory</h2>
+<p>I modi di accesso si attivano in <span class="percorso">Amministrazione → Accesso</span> e possono convivere. L'utente locale <code>admin</code> resta sempre disponibile come accesso di riserva.</p>
+<h3 id="active-directory">Active Directory</h3>
+<ol class="passi">
+<li>Indirizzo del server: <code>ldaps://&lt;domain-controller&gt;:636</code>. La porta <strong>636</strong> del domain controller deve essere raggiungibile dal server di AURA (connessione cifrata).</li>
+<li>Dominio per l'accesso come <code>nome@dominio</code> e base di ricerca (<code>OU=…,DC=…,DC=…</code>).</li>
+<li>Certificato della <strong>CA interna</strong> del dominio in formato PEM: quello dell'autorità che ha firmato il certificato del domain controller, non quello di un altro server. Se la CA è stata rinnovata, caricali tutti.</li>
+<li>Lascia attiva «Verifica il certificato del server» e controlla con «Prova con un account».</li>
+</ol>
+<h3 id="keycloak">Keycloak</h3>
+<ol class="passi">
+<li>Nel realm aziendale crea un client <em>confidential</em> con standard flow e PKCE S256; scope <code>openid profile email</code>.</li>
+<li>In AURA inserisci issuer (senza <code>/</code> finale), client ID e client secret, oppure usa le variabili <code>KEYCLOAK_*</code> dell'installazione. Se Keycloak usa una CA aziendale, indicala in <code>KEYCLOAK_CA_FILE</code>.</li>
+<li>«Prova il collegamento» mostra l'indirizzo di ritorno da registrare nel client: <code>https://&lt;dominio&gt;/api/v1/auth/oidc/callback</code>.</li>
+</ol>
+<h3 id="primo-accesso">Primo accesso e gruppi</h3>
+<p>Chi entra la prima volta con Active Directory o Keycloak finisce nel gruppo <strong>Visitatori</strong>, senza ruoli. L'amministratore lo assegna a un gruppo in <a href="@/guida/amministrazione.html#utenti">Amministrazione → Utenti</a>; i permessi si regolano in <a href="@/guida/amministrazione.html#gruppi">Gruppi</a>. Oggi i gruppi di AURA non vengono dai gruppi di Active Directory o di Keycloak. L'uscita da AURA chiude solo la sessione di AURA.</p>
+
+<h2 id="rete-server-sito">Rete locale, server e sito dell'ente</h2>
+<h3 id="porte">Porte e nomi</h3>
+<table class="tabella">
+<thead><tr><th>Direzione</th><th>Porta</th><th>Uso</th></tr></thead>
+<tbody>
+<tr><td>In ingresso</td><td>443 (e 80)</td><td>Unico punto esposto: il proxy HTTPS. La 80 serve solo al rinnovo dei certificati e al passaggio a https. Record DNS per il dominio di AURA (e <code>*.dominio</code> se ospiti più enti).</td></tr>
+<tr><td>Verso la rete interna</td><td>636</td><td>Active Directory in LDAPS.</td></tr>
+<tr><td>Verso la rete interna</td><td>443</td><td>Keycloak, gateway del modello di IA interno, archivio documentale (RAG), se sono su altri server.</td></tr>
+<tr><td>Verso la rete interna</td><td>porta SMTP (es. 587)</td><td>Server di posta in uscita dell'ente.</td></tr>
+<tr><td>Verso la rete interna</td><td>condivisione di rete</td><td>Cartella CONTRATTI montata sul server di AURA.</td></tr>
+<tr><td>Verso la rete interna</td><td>3306</td><td>Solo se il database MySQL è su un server dell'ente invece che nel contenitore.</td></tr>
+</tbody>
+</table>
+<h3 id="certificati">Certificati</h3>
+<p>Il proxy HTTPS (Caddy) ottiene e rinnova da solo i certificati Let's Encrypt del dominio di AURA; anche per i domini dei singoli enti, solo dopo aver verificato che il dominio appartiene a un ente attivo. Per Active Directory si carica il certificato della CA in <span class="percorso">Amministrazione → Accesso</span>; per Keycloak si indica il file della CA nella configurazione.</p>
+<h3 id="uscite">Domini in uscita da consentire</h3>
+<p>Il server di AURA esce su Internet solo per le funzioni attive. Elenco indicativo:</p>
+<table class="tabella">
+<thead><tr><th>Funzione</th><th>Domini</th></tr></thead>
+<tbody>
+<tr><td>Norme e libreria</td><td><code>normattiva.it</code>, <code>api.normattiva.it</code>, <code>eur-lex.europa.eu</code>, <code>publications.europa.eu</code>, <code>openga.giustizia-amministrativa.it</code></td></tr>
+<tr><td>Assistente specialistico (raccolta notturna)</td><td>portali delle fonti: <code>corteconti.it</code>, <code>italgiure.giustizia.it</code>, <code>vigilfuoco.it</code>, <code>gse.it</code>, portali ministeriali e regionali</td></tr>
+<tr><td>Contratti pubblici</td><td><code>dati.anticorruzione.it</code></td></tr>
+<tr><td>Patrimonio e catasto</td><td><code>www.istat.it</code>, <code>anncsu.open.agenziaentrate.gov.it</code>, <code>wms.cartografia.agenziaentrate.gov.it</code>, <code>wfs.cartografia.agenziaentrate.gov.it</code>, <code>www.de.mef.gov.it</code>, <code>mcp.zornade.com</code></td></tr>
+<tr><td>Visure</td><td><code>*.agenziaentrate.gov.it</code> e le pagine dei gestori SPID e della CIE</td></tr>
+<tr><td>Posti letto e degenze (SISEPS)</td><td>il portale regionale dei dati (ReportER: <code>reporter.regione.emilia-romagna.it</code>)</td></tr>
+<tr><td>Modello esterno e ricerca web, se configurati</td><td>il fornitore scelto, ad esempio <code>api.openai.com</code>, <code>generativelanguage.googleapis.com</code>, <code>api.anthropic.com</code>, <code>api.search.brave.com</code>, <code>api.tavily.com</code></td></tr>
+<tr><td>Aggiornamenti</td><td>GitHub o il server di distribuzione degli elenchi delle fonti; il registro delle immagini Docker</td></tr>
+</tbody>
+</table>
+<p>Le <strong>postazioni degli utenti</strong> caricano lo sfondo della mappa da <code>geoportale.agea.gov.it</code> e <code>tile.openstreetmap.org</code> e gli edifici 3D da <code>eugenio.statocritico.it</code>; se la rete blocca le tessere, AURA le fa passare dal proprio server. La cartografia catastale passa sempre dal server.</p>
+<div class="nota"><p><strong>Nota.</strong> Oggi AURA non ha un supporto dedicato per un <strong>proxy in uscita</strong>: il controllo degli indirizzi interni rifiuterebbe l'indirizzo del proxy. Consenti al server di AURA l'uscita diretta verso i domini sopra, oppure segnala il caso dalla pagina <a href="@/contatti.html">Contatti</a>.</p></div>
+<h3 id="cartelle-condivise">Cartelle condivise</h3>
+<p>La cartella dei contratti dell'ente (di solito una condivisione CIFS/SMB) si monta sul server di AURA con proprietario uid e gid 10001 e si indica nel <code>.env</code> con <code>AURA_CONTRATTI_HOST</code>: il file di Compose la monta in API e worker (vedi <a href="@/installazione.html#env-cartelle">Cartelle dei file</a>). Non è nelle copie di sicurezza di AURA: segue quelle del server di file. Dentro, ogni contratto ha la sua cartella con le sottocartelle di fase. Le sottocartelle per catasto, visure, energia e normativa si impostano in <a href="@/guida/amministrazione.html#percorsi">Amministrazione → Percorsi</a>. AURA indicizza il testo dei documenti ogni 10 minuti per la ricerca.</p>
+<h3 id="posta">Posta</h3>
+<p>AURA manda e-mail (avvisi normativi, monitor delle convenzioni, notifiche) tramite il server SMTP dell'ente, configurato in <a href="@/guida/amministrazione.html#posta">Amministrazione → Posta in uscita</a> con un'e-mail di prova. Senza posta, AURA non invia avvisi.</p>
+<h3 id="sito-ente">Pagine pubbliche sul sito dell'ente</h3>
+<p>AURA pubblica due pagine senza accesso, da collegare con un link dal sito istituzionale:</p>
+<ul>
+<li><code>https://&lt;dominio di AURA&gt;/pubblico/procedimenti</code>: i procedimenti con i dati dell'art. 35, da collegare in Amministrazione trasparente → Attività e procedimenti → Tipologie di procedimento (un procedimento singolo con <code>?procedimento=&lt;id&gt;</code>);</li>
+<li><code>https://&lt;dominio di AURA&gt;/pubblico/mappatura</code>: la mappatura dei processi pubblicata dal RPCT.</li>
+</ul>
+<p>Le pagine non si incorniciano in altri siti: si collegano. La ricerca per significato è limitata per indirizzo IP (predefinito 20 al minuto).</p>
+<h3 id="collegamenti">Webhook e server MCP</h3>
+<p>Con i <a href="@/guida/archivi.html#webhook">webhook</a> AURA scrive verso un gestionale esterno (oggi Bitrix24) il RUP dei contratti; l'indirizzo è cifrato e mascherato. Come <a href="@/guida/archivi.html#server-mcp-aura">server MCP</a>, AURA risponde su <code>/api/v1/mcp</code> a programmi esterni autorizzati con la chiave personale dell'utente: strumenti di sola lettura, con i permessi dell'utente, al massimo 300 chiamate ogni 15 minuti, ogni chiamata registrata.</p>
+<h3 id="stato-copie">Stato dei servizi e copie di sicurezza</h3>
+<p><a href="@/guida/amministrazione.html#stato-servizi">Amministrazione → Stato dei servizi</a> controlla insieme database, coda dei lavori, modelli, RAG, Normattiva, server MCP, visure, cartella dei contratti, spazio dell'archivio e posta, con impatto e rimedio. Dall'esterno si verifica con <code>/api/v1/health</code> e <code>/api/v1/ready</code>.</p>
+<p>Lo script di copia di sicurezza salva ogni notte il database e i file (14 giorni): portate le copie fuori dal server. Vedi <a href="@/installazione.html#copie-di-sicurezza">Copie di sicurezza</a>.</p>
+
+<h2 id="vedi-anche">Vedi anche</h2>
+<ul>
+<li><a href="@/installazione.html">Installazione</a>: requisiti, Docker Compose, configurazione, aggiornamenti</li>
+<li><a href="@/assistente-ai.html#ia-interna-esterna">IA interna ed esterna</a> e <a href="@/assistente-ai.html#configurazione">configurazione dell'assistente</a></li>
+<li><a href="@/guida/amministrazione.html">Guida: Amministrazione</a> · <a href="@/guida/archivi.html#server-mcp">Guida: Server MCP</a></li>
+</ul>

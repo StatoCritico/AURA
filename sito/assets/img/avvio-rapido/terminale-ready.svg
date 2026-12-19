@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 246" width="1280" height="246" role="img" aria-label="Verificare che AURA risponda">
+<rect width="1280" height="246" rx="16" fill="#1B2430"/>
+<rect width="1280" height="48" rx="16" fill="#2B3644"/><rect y="32" width="1280" height="16" fill="#2B3644"/>
+<circle cx="30" cy="24" r="8" fill="#E5534B"/><circle cx="56" cy="24" r="8" fill="#E0A42E"/><circle cx="82" cy="24" r="8" fill="#3FB950"/>
+<text x="640.0" y="31" fill="#C9D3DF" font-family="Roboto, Arial, sans-serif" font-size="18" text-anchor="middle">Verificare che AURA risponda</text>
+<text x="32" y="90" fill="#7EA6D8" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="22" xml:space="preserve"># dal server o da un PC della rete</text>
+<text x="32" y="124" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="22" xml:space="preserve"><tspan fill="#56D364">$</tspan><tspan fill="#E6EDF3"> curl -s https://aura.ente.example/api/v1/ready</tspan></text>
+<text x="32" y="158" fill="#9FB0C3" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="22" xml:space="preserve">{"status": "ok"}</text>
+<text x="32" y="192" fill="#7EA6D8" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="22" xml:space="preserve"># /ready controlla anche il database; /health solo che l'API risponda</text>
+</svg>

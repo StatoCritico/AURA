@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 280" width="140" height="280">
+  <defs>
+    <g id="l" opacity="0.06">
+      <circle cx="32" cy="32" r="30" fill="#35618E"/>
+      <path d="M26 14h12v12h12v12H38v12H26V38H14V26h12z" fill="#fff"/>
+    </g>
+  </defs>
+  <use href="#l" x="38" y="38"/>
+  <use href="#l" x="-32" y="178"/>
+  <use href="#l" x="108" y="178"/>
+</svg>
