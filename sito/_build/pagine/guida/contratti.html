@@ -14,12 +14,12 @@ sua cartella. Da ogni contratto si crea un atto con <span class="tasto">Crea att
 <table class="tabella">
 <thead><tr><th>Scheda</th><th>A cosa serve</th></tr></thead>
 <tbody>
+<tr><td><a href="#contratti">Contratti</a></td><td>i contratti per famiglia, con filtri e la scheda di ogni contratto</td></tr>
 <tr><td><a href="#tipi">Tipi di contratto</a></td><td>affidamento diretto, accordo quadro, contratto applicativo, gara, global service…</td></tr>
 <tr><td><a href="#codici">Codici</a></td><td>le versioni del codice dei contratti pubblici</td></tr>
 <tr><td><a href="#tipi-ruolo">Tipi di ruolo</a></td><td>DL, CSE, collaudatore…, con i nomi alternativi</td></tr>
 <tr><td><a href="#classificazioni">Classificazioni</a></td><td>classificazioni funzionali di contratti e ordini di lavoro</td></tr>
 <tr><td><a href="#categorie">Categorie</a></td><td>la lettera del codice del contratto (valori fissi)</td></tr>
-<tr><td><a href="#contratti">Contratti</a></td><td>i contratti per famiglia, con filtri e la scheda di ogni contratto</td></tr>
 <tr><td><a href="#operatori">Operatori</a></td><td>imprese, professionisti ed enti</td></tr>
 <tr><td><a href="#rup">RUP</a></td><td>anagrafica dei RUP per gli atti</td></tr>
 <tr><td><a href="#assistenti">Assistenti</a></td><td>associazioni contratto – assistente al RUP</td></tr>
@@ -48,52 +48,6 @@ progressivo e la sigla sono <strong>fissi dalla creazione</strong>: non si cambi
 <p>Il campo <strong>Fase</strong> del contratto dice a che punto è: pianificazione, istruttoria, gara,
 affidamento, esecuzione, sospensione, collaudo, verifica, consegna, chiusura, revoca. Non va confuso con le
 <a href="@/guida/atti.html#fasi">fasi 00-99</a>, che sono le sottocartelle dei documenti.</p>
-
-<!-- ============================================================== VOCABOLARI -->
-<h2 id="tipi">Tipi di contratto</h2>
-<p class="chi">Permesso <code>contratti.tipi</code>.</p>
-<p>I tipi con sigla, denominazione, sottovoce di Contratti in cui finiscono, validità e note. Le sigle
-<strong>AQ</strong> (Accordi quadro), <strong>CA</strong> (Contratti applicativi), <strong>BG</strong> (Gare) e
-<strong>GS</strong> (Global) decidono il codice del contratto: non si cambiano né si chiudono. Tutti gli altri
-tipi, e i contratti senza tipo, stanno nei Diretti.</p>
-<!-- figura: guida-a/ga-con-tipi.webp | Tabella dei tipi di contratto con sigla, denominazione e sottovoce di Contratti | La scheda Tipi di contratto -->
-<p><strong>Comandi delle tabelle di riferimento</strong> (Tipi di contratto, Codici, Tipi di ruolo,
-Classificazioni): <span class="tasto">Nuova voce</span>, clic sulla cella per modificarla (o la scheda singola),
-il cestino «Elimina la voce selezionata». Tipi e classificazioni in uso non spariscono dai contratti: si chiudono.</p>
-
-<h2 id="codici">Codici</h2>
-<p class="chi">Permesso <code>contratti.codici</code>.</p>
-<p>Le versioni del codice dei contratti pubblici dal D.Lgs. 50/2016 in poi, con codice, denominazione,
-riferimento normativo e periodo di vigenza (per esempio CC02 – D.Lgs. 36/2023, CC03 – D.Lgs. 36/2023 con il
-correttivo). Ogni contratto tiene il codice vigente quando è nato e i modelli di atto lo seguono. Un codice
-già assegnato a contratti non si elimina.</p>
-<!-- figura: guida-a/ga-con-codici.webp | Tabella dei codici dei contratti pubblici con le date di vigenza | La scheda Codici -->
-
-<h2 id="tipi-ruolo">Tipi di ruolo</h2>
-<p class="chi">Permesso <code>contratti.tipi_ruolo</code>.</p>
-<p>I ruoli che le persone ricoprono nei contratti: direttore dei lavori (DL), direttore dell'esecuzione (DEC),
-coordinatori della sicurezza (CSP, CSE), collaudatore, progettista, verificatore, assistente al RUP… Per ogni
-tipo: codice, nome, i nomi alternativi con cui il tipo viene riconosciuto nei dati importati, quanti ruoli lo
-usano. <span class="tasto">Importa i tipi di ruolo…</span> carica un elenco.</p>
-<!-- figura: guida-a/ga-con-tipi-ruolo.webp | Tabella dei tipi di ruolo con codice, nome, nomi alternativi e numero di ruoli | La scheda Tipi di ruolo -->
-
-<h2 id="classificazioni">Classificazioni</h2>
-<p class="chi">Permesso <code>contratti.classificazioni</code>.</p>
-<p>Classificazioni funzionali dei contratti e degli ordini di lavoro (manutenzione ordinaria e straordinaria,
-nuova costruzione, efficienza energetica, adeguamento antincendio…), con sigla, criterio, ordine e validità. Si
-decidono in AURA; la sigla di una classificazione in uso non si cambia.</p>
-<!-- figura: guida-a/ga-con-classificazioni.webp | Tabella delle classificazioni con sigla, denominazione, ordine e validità | La scheda Classificazioni -->
-
-<h2 id="categorie">Categorie</h2>
-<p class="chi">Permesso <code>contratti.categorie</code>. Sola lettura per tutti.</p>
-<p>Le lettere del codice <code>AAXNN</code>: F Forniture, L Lavori, I Servizi professionali, S Servizi, E Servizi
-professionali energy, U Utenze, P Patrimonio, O Occasionali, R PNRR, A Emergenze e calamità. Le lettere sono
-valori fissi del database: non se ne aggiungono e non si cambiano.</p>
-<p>I <strong>nomi</strong> delle lettere invece si possono adattare all'ente: per esempio la categoria A, predefinita
-«Emergenze e calamità», può chiamarsi con il nome dell'evento per cui l'ente l'ha aperta. Il nome lo imposta il
-sistemista nell'installazione (vedi <a href="@/installazione.html#env-ente">Installazione</a>) e compare nella scheda
-Categorie e come nome della categoria dei contratti.</p>
-<!-- figura: guida-a/ga-con-categorie.webp | Elenco delle lettere di categoria con la nota Valori fissi del database | La scheda Categorie -->
 
 <!-- ============================================================== CONTRATTI -->
 <h2 id="contratti">Contratti</h2>
@@ -219,6 +173,52 @@ una decina di minuti.</p>
 <p>Tutte le modifiche del contratto, campo per campo: quando, colonna,
 valore prima, valore dopo e utente che l'ha fatta.</p>
 <!-- figura: guida-a/ga-con-scheda-storico.webp | Storico delle modifiche con data, colonna, valore prima e dopo e utente | La scheda Storico -->
+
+<!-- ============================================================== VOCABOLARI -->
+<h2 id="tipi">Tipi di contratto</h2>
+<p class="chi">Permesso <code>contratti.tipi</code>.</p>
+<p>I tipi con sigla, denominazione, sottovoce di Contratti in cui finiscono, validità e note. Le sigle
+<strong>AQ</strong> (Accordi quadro), <strong>CA</strong> (Contratti applicativi), <strong>BG</strong> (Gare) e
+<strong>GS</strong> (Global) decidono il codice del contratto: non si cambiano né si chiudono. Tutti gli altri
+tipi, e i contratti senza tipo, stanno nei Diretti.</p>
+<!-- figura: guida-a/ga-con-tipi.webp | Tabella dei tipi di contratto con sigla, denominazione e sottovoce di Contratti | La scheda Tipi di contratto -->
+<p><strong>Comandi delle tabelle di riferimento</strong> (Tipi di contratto, Codici, Tipi di ruolo,
+Classificazioni): <span class="tasto">Nuova voce</span>, clic sulla cella per modificarla (o la scheda singola),
+il cestino «Elimina la voce selezionata». Tipi e classificazioni in uso non spariscono dai contratti: si chiudono.</p>
+
+<h2 id="codici">Codici</h2>
+<p class="chi">Permesso <code>contratti.codici</code>.</p>
+<p>Le versioni del codice dei contratti pubblici dal D.Lgs. 50/2016 in poi, con codice, denominazione,
+riferimento normativo e periodo di vigenza (per esempio CC02 – D.Lgs. 36/2023, CC03 – D.Lgs. 36/2023 con il
+correttivo). Ogni contratto tiene il codice vigente quando è nato e i modelli di atto lo seguono. Un codice
+già assegnato a contratti non si elimina.</p>
+<!-- figura: guida-a/ga-con-codici.webp | Tabella dei codici dei contratti pubblici con le date di vigenza | La scheda Codici -->
+
+<h2 id="tipi-ruolo">Tipi di ruolo</h2>
+<p class="chi">Permesso <code>contratti.tipi_ruolo</code>.</p>
+<p>I ruoli che le persone ricoprono nei contratti: direttore dei lavori (DL), direttore dell'esecuzione (DEC),
+coordinatori della sicurezza (CSP, CSE), collaudatore, progettista, verificatore, assistente al RUP… Per ogni
+tipo: codice, nome, i nomi alternativi con cui il tipo viene riconosciuto nei dati importati, quanti ruoli lo
+usano. <span class="tasto">Importa i tipi di ruolo…</span> carica un elenco.</p>
+<!-- figura: guida-a/ga-con-tipi-ruolo.webp | Tabella dei tipi di ruolo con codice, nome, nomi alternativi e numero di ruoli | La scheda Tipi di ruolo -->
+
+<h2 id="classificazioni">Classificazioni</h2>
+<p class="chi">Permesso <code>contratti.classificazioni</code>.</p>
+<p>Classificazioni funzionali dei contratti e degli ordini di lavoro (manutenzione ordinaria e straordinaria,
+nuova costruzione, efficienza energetica, adeguamento antincendio…), con sigla, criterio, ordine e validità. Si
+decidono in AURA; la sigla di una classificazione in uso non si cambia.</p>
+<!-- figura: guida-a/ga-con-classificazioni.webp | Tabella delle classificazioni con sigla, denominazione, ordine e validità | La scheda Classificazioni -->
+
+<h2 id="categorie">Categorie</h2>
+<p class="chi">Permesso <code>contratti.categorie</code>. Sola lettura per tutti.</p>
+<p>Le lettere del codice <code>AAXNN</code>: F Forniture, L Lavori, I Servizi professionali, S Servizi, E Servizi
+professionali energy, U Utenze, P Patrimonio, O Occasionali, R PNRR, A Emergenze e calamità. Le lettere sono
+valori fissi del database: non se ne aggiungono e non si cambiano.</p>
+<p>I <strong>nomi</strong> delle lettere invece si possono adattare all'ente: per esempio la categoria A, predefinita
+«Emergenze e calamità», può chiamarsi con il nome dell'evento per cui l'ente l'ha aperta. Il nome lo imposta il
+sistemista nell'installazione (vedi <a href="@/installazione.html#env-ente">Installazione</a>) e compare nella scheda
+Categorie e come nome della categoria dei contratti.</p>
+<!-- figura: guida-a/ga-con-categorie.webp | Elenco delle lettere di categoria con la nota Valori fissi del database | La scheda Categorie -->
 
 <!-- ============================================================== OPERATORI, RUP, ASSISTENTI -->
 <h2 id="operatori">Operatori</h2>

@@ -1,7 +1,7 @@
 <!--meta
 titolo: Atti
-descrizione: Guida di Atti: i miei atti, nuovo atto, redazione e versioni, fasi 00-99, libreria normativa, controllo atti, modelli e checklist, assistente con citazioni verificate.
-lead: La redazione guidata degli atti dai modelli, le fasi dei contratti, la libreria normativa, il controllo successivo, modelli e checklist e l'assistente con l'intelligenza artificiale.
+descrizione: Guida di Atti: i miei atti, nuovo atto, redazione e versioni, assistente con citazioni verificate, fasi 00-99, libreria normativa, controllo atti, modelli e checklist.
+lead: La redazione guidata degli atti dai modelli, l'assistente con l'intelligenza artificiale, le fasi dei contratti, la libreria normativa, il controllo successivo, modelli e checklist.
 -->
 <p>Atti è il luogo dove si scrivono gli atti: si parte da un contratto (o da un atto libero), si sceglie la
 fase e il modello, si risponde alle domande e si compilano i dati; AURA compone il testo, controlla i riferimenti
@@ -14,11 +14,11 @@ di redazione (o dell'assistente) sia attivo per l'ente.</p>
 <thead><tr><th>Scheda</th><th>A cosa serve</th><th>Chi la vede</th></tr></thead>
 <tbody>
 <tr><td><a href="#miei-atti">I miei atti</a></td><td>gli atti che stai scrivendo; nuovo atto, redazione, versioni</td><td>redattori</td></tr>
+<tr><td><a href="#assistente">Assistente</a></td><td>chat con l'IA: testi, documenti, norme vigenti con citazioni</td><td>chi ha il permesso sulla scheda</td></tr>
 <tr><td><a href="#fasi">Fasi</a></td><td>le fasi 00-99, cioè le sottocartelle dei contratti</td><td>redattori, controllori, gestori dei modelli</td></tr>
 <tr><td><a href="#libreria">Libreria normativa</a></td><td>norme di Normattiva, regolamenti, riferimenti, articoli</td><td>redattori, controllori, gestori dei modelli</td></tr>
 <tr><td><a href="#controllo">Controllo atti</a></td><td>controllo successivo di regolarità con la checklist</td><td>controllori</td></tr>
 <tr><td><a href="#modelli">Modelli e checklist</a></td><td>modelli, specificità e checklist dell'ente</td><td>gestori dei modelli e amministratori</td></tr>
-<tr><td><a href="#assistente">Assistente</a></td><td>chat con l'IA: testi, documenti, norme vigenti con citazioni</td><td>chi ha il permesso sulla scheda</td></tr>
 </tbody>
 </table>
 <p>Con il permesso <span class="perm mostra">Mostra</span> l'atto si consulta ma le modifiche non vengono salvate.
@@ -97,6 +97,91 @@ versione con più formati.</li>
 <li>Ogni versione ha un'impronta SHA-256; la copia si conserva per 10 anni (valore predefinito), poi resta solo la
 riga con «copia eliminata per scadenza».</li>
 </ul>
+
+<!-- ============================================================== ASSISTENTE -->
+<h2 id="assistente">Assistente</h2>
+<p class="chi">Permesso <code>atti.assistente</code>; il modulo dell'assistente dev'essere attivo per l'ente.</p>
+<p>La chat con l'intelligenza artificiale: scrive e rivede testi, riassume, risponde sui documenti che carichi e,
+scegliendo un <strong>argomento</strong>, risponde sulle norme ufficiali vigenti citandone gli estremi. Ogni
+citazione è verificata sul testo. L'avviso in alto ricorda sempre: verifica ciò che propone.</p>
+<!-- figura: guida-a/ga-atti-assistente.webp | Assistente con l'argomento Prevenzione incendi: domanda, risposta con citazioni verificate e fonti usate aperte, pannello Documenti a destra | La scheda Assistente -->
+<table class="tabella">
+<thead><tr><th>Comando</th><th>Effetto</th></tr></thead>
+<tbody>
+<tr><td>«Scrivi un messaggio o incolla un testo» + <span class="tasto">Invia</span></td><td>invia la domanda (Maiusc + Invio va a capo)</td></tr>
+<tr><td>Copia la risposta</td><td>copia il testo della risposta</td></tr>
+<tr><td><span class="tasto">Nuova conversazione</span></td><td>riparte da zero e toglie i documenti caricati</td></tr>
+<tr><td>«Cerca anche in:»</td><td>vedi <a href="#assistente-cerca-anche-in">Cerca anche in</a></td></tr>
+</tbody>
+</table>
+<div class="attenzione"><p><strong>Attenzione.</strong> La conversazione non si salva sul server: si perde ricaricando
+la pagina o con «Nuova conversazione». Copia quello che ti serve.</p></div>
+<!-- figura: guida-a/ga-atti-assistente-vuota.webp | Assistente generale vuoto con gli argomenti, Cerca anche in, il campo del messaggio e il pannello Documenti con Carica evidenziato | Una conversazione nuova -->
+
+<h3 id="assistente-argomenti">Argomenti e fonti</h3>
+<p>Sopra la chat si sceglie <strong>Generale</strong> o un argomento dell'assistente specialistico: Ambiente,
+Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità. Con un argomento
+l'assistente:</p>
+<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#argomenti-specialistico">Argomenti e assistente specialistico nella pagina Assistente AI</a>.</p>
+<ul>
+<li>risponde sulle <strong>norme ufficiali vigenti</strong> e sui documenti dell'argomento (circolari, regole
+tecniche, sentenze, pareri), citando atto, articolo e comma;</li>
+<li>usa la normativa e i bandi aperti della <strong>regione</strong> scelta accanto agli argomenti (predefinita
+quella dell'ente);</li>
+<li>chiude con «Fonti usate (N)», un elenco apribile delle fonti con il collegamento al testo; una fonte citata ma
+non ricevuta diventa un avviso.</li>
+</ul>
+<p>Le caselle sotto gli argomenti: «Solo fonti normative ufficiali vigenti» (accesa con un argomento),
+«Integra con il RAG» (aggiunge i passaggi dell'archivio documentale dell'ente), «Integra con ricerche su internet»
+(usa il motore configurato in <a href="@/guida/archivi.html#ricerca-web">Archivi → Ricerca web</a>; la domanda viene
+pseudonimizzata prima di uscire). L'argomento <strong>Sanità</strong> copre strutture sanitarie, ospedali, edilizia
+sanitaria, autorizzazione e accreditamento, e può usare i dati di posti letto e degenze. Le fonti di ogni argomento
+si curano in <a href="@/guida/archivi.html#argomenti">Archivi → Argomenti</a>.</p>
+<!-- figura: guida-a/ga-atti-assistente-opzioni.webp | Argomenti con Prevenzione incendi evidenziato, la regione e le caselle delle fonti | Argomento, regione e fonti -->
+<!-- figura: guida-a/ga-atti-assistente-sanita.webp | Argomento Sanità con il RAG: risposta su standard della Casa della Comunità e posti letto con le fonti usate | L'argomento Sanità -->
+
+<h3 id="assistente-documenti">Documenti caricati</h3>
+<p>Nel pannello <strong>Documenti</strong> a destra, <span class="tasto">Carica</span> aggiunge delibere, determine,
+leggi o altri documenti (pdf, docx, odt, txt, jpg, png; anche scansioni). Le domande usano <strong>solo i documenti
+selezionati</strong> con la casella; la barra dice quanto spazio resta. I documenti restano fino a «Nuova
+conversazione», al ricaricamento della pagina o dopo due ore senza uso. Serve il collegamento al RAG dell'ente:
+senza, l'assistente fa solo chat libera.</p>
+<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#documenti">Documenti caricati e RAG nella pagina Assistente AI</a>.</p>
+<!-- figura: guida-a/ga-atti-assistente-documenti.webp | Domanda su capitolato e offerta caricati: risposta con citazioni dei documenti e i pulsanti Riassumi, Confronta, Estrai | Domande sui documenti caricati -->
+
+<h3 id="assistente-cerca-anche-in">Cerca anche in</h3>
+<p>Sotto la chat, «Cerca anche in:» aggiunge alla domanda gli estratti trovati nei <strong>documenti di un
+contratto</strong> (gli stessi della scheda <a href="@/guida/contratti.html#contratti-scheda-contratto-documenti">Documenti</a>)
+o nei <strong>tuoi atti</strong>, sempre con i tuoi permessi. Zero risultati non provano che una cosa manchi.</p>
+
+<h3 id="assistente-citazioni">Citazioni verificate</h3>
+<p>Ogni citazione è un pulsante accanto alla frase. AURA cerca la frase citata nel testo del documento (tollera spazi,
+maiuscole, punteggiatura, parole spezzate) e ne colora l'esito:</p>
+<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#citazioni">Citazioni verificate nella pagina Assistente AI</a>.</p>
+<table class="tabella">
+<thead><tr><th>Esito</th><th>Significato</th></tr></thead>
+<tbody>
+<tr><td>verde</td><td>verificata: la frase è nel documento, nella parte indicata</td></tr>
+<tr><td>giallo</td><td>trovata con piccole differenze o in un'altra parte</td></tr>
+<tr><td>grigio</td><td>non verificata, oppure documento non leggibile</td></tr>
+</tbody>
+</table>
+<p>Un clic apre il confronto: la frase citata e il passaggio del documento evidenziato.</p>
+<!-- figura: guida-a/ga-atti-citazione.webp | Dettaglio di una citazione verificata: frase citata dall'assistente e passaggio della norma evidenziato in verde | Una citazione verificata -->
+
+<h3 id="assistente-azioni">Riassumi, Confronta, Estrai</h3>
+<p>Sotto i documenti: <span class="tasto">Riassumi</span> i documenti selezionati, <span class="tasto">Confronta</span>
+(almeno due) ed <span class="tasto">Estrai…</span> («Cosa estrarre dai documenti selezionati?»). Anche queste risposte
+hanno citazioni verificate.</p>
+
+<h3 id="assistente-ia">Intelligenza artificiale interna ed esterna</h3>
+<p>L'assistente usa il modello configurato dall'ente: <strong>interno</strong> (sui server dell'ente) oppure
+<strong>esterno</strong> (un fornitore cloud). Con un modello esterno compare un avviso: non inserire né caricare
+dati personali. I contenuti riservati restano sul modello interno o non vengono inviati; i testi diretti all'esterno
+possono essere pseudonimizzati. Il testo dei documenti è trattato come dato: eventuali istruzioni nascoste dentro
+vengono ignorate e segnalate. Ogni richiesta resta nel Registro IA, senza i testi. Tutti i dettagli nella pagina
+<a href="@/assistente-ai.html">Assistente AI</a>.</p>
+<!-- figura: guida-a/ga-atti-assistente-esterno.webp | Avviso su fondo rosa: il testo e i passaggi dei documenti vengono inviati a un fornitore esterno all'ente, non inserire dati personali | L'avviso del modello esterno -->
 
 <!-- ============================================================== FASI -->
 <h2 id="fasi">Fasi</h2>
@@ -211,91 +296,6 @@ capoversi collegati del modello; il livello dice se la checklist è generica, di
 <p>I testi riscritti dai redattori nella redazione di un atto, proposti come nuovo testo di un capoverso. Il gestore
 li vede con il modello e il capoverso, li applica alla bozza (<span class="tasto">Applica alla bozza</span>) o li respinge
 (<span class="tasto">Respingi</span>, con il motivo facoltativo).</p>
-
-<!-- ============================================================== ASSISTENTE -->
-<h2 id="assistente">Assistente</h2>
-<p class="chi">Permesso <code>atti.assistente</code>; il modulo dell'assistente dev'essere attivo per l'ente.</p>
-<p>La chat con l'intelligenza artificiale: scrive e rivede testi, riassume, risponde sui documenti che carichi e,
-scegliendo un <strong>argomento</strong>, risponde sulle norme ufficiali vigenti citandone gli estremi. Ogni
-citazione è verificata sul testo. L'avviso in alto ricorda sempre: verifica ciò che propone.</p>
-<!-- figura: guida-a/ga-atti-assistente.webp | Assistente con l'argomento Prevenzione incendi: domanda, risposta con citazioni verificate e fonti usate aperte, pannello Documenti a destra | La scheda Assistente -->
-<table class="tabella">
-<thead><tr><th>Comando</th><th>Effetto</th></tr></thead>
-<tbody>
-<tr><td>«Scrivi un messaggio o incolla un testo» + <span class="tasto">Invia</span></td><td>invia la domanda (Maiusc + Invio va a capo)</td></tr>
-<tr><td>Copia la risposta</td><td>copia il testo della risposta</td></tr>
-<tr><td><span class="tasto">Nuova conversazione</span></td><td>riparte da zero e toglie i documenti caricati</td></tr>
-<tr><td>«Cerca anche in:»</td><td>vedi <a href="#assistente-cerca-anche-in">Cerca anche in</a></td></tr>
-</tbody>
-</table>
-<div class="attenzione"><p><strong>Attenzione.</strong> La conversazione non si salva sul server: si perde ricaricando
-la pagina o con «Nuova conversazione». Copia quello che ti serve.</p></div>
-<!-- figura: guida-a/ga-atti-assistente-vuota.webp | Assistente generale vuoto con gli argomenti, Cerca anche in, il campo del messaggio e il pannello Documenti con Carica evidenziato | Una conversazione nuova -->
-
-<h3 id="assistente-argomenti">Argomenti e fonti</h3>
-<p>Sopra la chat si sceglie <strong>Generale</strong> o un argomento dell'assistente specialistico: Ambiente,
-Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità. Con un argomento
-l'assistente:</p>
-<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#argomenti-specialistico">Argomenti e assistente specialistico nella pagina Assistente AI</a>.</p>
-<ul>
-<li>risponde sulle <strong>norme ufficiali vigenti</strong> e sui documenti dell'argomento (circolari, regole
-tecniche, sentenze, pareri), citando atto, articolo e comma;</li>
-<li>usa la normativa e i bandi aperti della <strong>regione</strong> scelta accanto agli argomenti (predefinita
-quella dell'ente);</li>
-<li>chiude con «Fonti usate (N)», un elenco apribile delle fonti con il collegamento al testo; una fonte citata ma
-non ricevuta diventa un avviso.</li>
-</ul>
-<p>Le caselle sotto gli argomenti: «Solo fonti normative ufficiali vigenti» (accesa con un argomento),
-«Integra con il RAG» (aggiunge i passaggi dell'archivio documentale dell'ente), «Integra con ricerche su internet»
-(usa il motore configurato in <a href="@/guida/archivi.html#ricerca-web">Archivi → Ricerca web</a>; la domanda viene
-pseudonimizzata prima di uscire). L'argomento <strong>Sanità</strong> copre strutture sanitarie, ospedali, edilizia
-sanitaria, autorizzazione e accreditamento, e può usare i dati di posti letto e degenze. Le fonti di ogni argomento
-si curano in <a href="@/guida/archivi.html#argomenti">Archivi → Argomenti</a>.</p>
-<!-- figura: guida-a/ga-atti-assistente-opzioni.webp | Argomenti con Prevenzione incendi evidenziato, la regione e le caselle delle fonti | Argomento, regione e fonti -->
-<!-- figura: guida-a/ga-atti-assistente-sanita.webp | Argomento Sanità con il RAG: risposta su standard della Casa della Comunità e posti letto con le fonti usate | L'argomento Sanità -->
-
-<h3 id="assistente-documenti">Documenti caricati</h3>
-<p>Nel pannello <strong>Documenti</strong> a destra, <span class="tasto">Carica</span> aggiunge delibere, determine,
-leggi o altri documenti (pdf, docx, odt, txt, jpg, png; anche scansioni). Le domande usano <strong>solo i documenti
-selezionati</strong> con la casella; la barra dice quanto spazio resta. I documenti restano fino a «Nuova
-conversazione», al ricaricamento della pagina o dopo due ore senza uso. Serve il collegamento al RAG dell'ente:
-senza, l'assistente fa solo chat libera.</p>
-<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#documenti">Documenti caricati e RAG nella pagina Assistente AI</a>.</p>
-<!-- figura: guida-a/ga-atti-assistente-documenti.webp | Domanda su capitolato e offerta caricati: risposta con citazioni dei documenti e i pulsanti Riassumi, Confronta, Estrai | Domande sui documenti caricati -->
-
-<h3 id="assistente-cerca-anche-in">Cerca anche in</h3>
-<p>Sotto la chat, «Cerca anche in:» aggiunge alla domanda gli estratti trovati nei <strong>documenti di un
-contratto</strong> (gli stessi della scheda <a href="@/guida/contratti.html#contratti-scheda-contratto-documenti">Documenti</a>)
-o nei <strong>tuoi atti</strong>, sempre con i tuoi permessi. Zero risultati non provano che una cosa manchi.</p>
-
-<h3 id="assistente-citazioni">Citazioni verificate</h3>
-<p>Ogni citazione è un pulsante accanto alla frase. AURA cerca la frase citata nel testo del documento (tollera spazi,
-maiuscole, punteggiatura, parole spezzate) e ne colora l'esito:</p>
-<p class="vedi">Approfondisci: <a href="@/assistente-ai.html#citazioni">Citazioni verificate nella pagina Assistente AI</a>.</p>
-<table class="tabella">
-<thead><tr><th>Esito</th><th>Significato</th></tr></thead>
-<tbody>
-<tr><td>verde</td><td>verificata: la frase è nel documento, nella parte indicata</td></tr>
-<tr><td>giallo</td><td>trovata con piccole differenze o in un'altra parte</td></tr>
-<tr><td>grigio</td><td>non verificata, oppure documento non leggibile</td></tr>
-</tbody>
-</table>
-<p>Un clic apre il confronto: la frase citata e il passaggio del documento evidenziato.</p>
-<!-- figura: guida-a/ga-atti-citazione.webp | Dettaglio di una citazione verificata: frase citata dall'assistente e passaggio della norma evidenziato in verde | Una citazione verificata -->
-
-<h3 id="assistente-azioni">Riassumi, Confronta, Estrai</h3>
-<p>Sotto i documenti: <span class="tasto">Riassumi</span> i documenti selezionati, <span class="tasto">Confronta</span>
-(almeno due) ed <span class="tasto">Estrai…</span> («Cosa estrarre dai documenti selezionati?»). Anche queste risposte
-hanno citazioni verificate.</p>
-
-<h3 id="assistente-ia">Intelligenza artificiale interna ed esterna</h3>
-<p>L'assistente usa il modello configurato dall'ente: <strong>interno</strong> (sui server dell'ente) oppure
-<strong>esterno</strong> (un fornitore cloud). Con un modello esterno compare un avviso: non inserire né caricare
-dati personali. I contenuti riservati restano sul modello interno o non vengono inviati; i testi diretti all'esterno
-possono essere pseudonimizzati. Il testo dei documenti è trattato come dato: eventuali istruzioni nascoste dentro
-vengono ignorate e segnalate. Ogni richiesta resta nel Registro IA, senza i testi. Tutti i dettagli nella pagina
-<a href="@/assistente-ai.html">Assistente AI</a>.</p>
-<!-- figura: guida-a/ga-atti-assistente-esterno.webp | Avviso su fondo rosa: il testo e i passaggi dei documenti vengono inviati a un fornitore esterno all'ente, non inserire dati personali | L'avviso del modello esterno -->
 
 <h2 id="vedi-anche">Vedi anche</h2>
 <ul>

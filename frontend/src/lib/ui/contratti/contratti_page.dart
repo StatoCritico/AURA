@@ -26,12 +26,12 @@ class ContrattiPage extends StatefulWidget {
   final bool solaLettura;
 
   static const schede = [
+    'Contratti',
     'Tipi di contratto',
     'Codici',
     'Tipi di ruolo',
     'Classificazioni',
     'Categorie',
-    'Contratti',
     'Operatori',
     'RUP',
   ];
@@ -57,6 +57,14 @@ class _ContrattiPageState extends State<ContrattiPage> {
     // scheda a «Mostra»; le schede «Inattivo» non ci sono
     bool ro(String scheda) => widget.solaLettura || solaLetturaScheda(context, 'contratti', scheda);
     final tutte = <(IconData, String, Widget)>[
+      // il Builder legge _riferimenti solo quando la scheda si vede: niente richiesta senza chi l'ascolta
+      (Icons.handshake_outlined, 'Contratti', Builder(
+        builder: (context) => Caricamento<Map<String, dynamic>>(
+          future: _riferimenti,
+          riprova: _ricaricaRiferimenti,
+          builder: (context, rif) => _Contratti(riferimenti: rif, solaLettura: ro('Contratti')),
+        ),
+      )),
       (Icons.category_outlined, 'Tipi di contratto', TabellaRiferimento(tabella: 'tipi', titolo: 'Tipi di contratto',
           solaLettura: ro('Tipi di contratto'),
           descrizione: 'Tipi di contratto. AQ → Accordi quadro, CA → Contratti applicativi, BG → Gare (codice AAGNN), '
@@ -78,14 +86,6 @@ class _ContrattiPageState extends State<ContrattiPage> {
           solaLettura: ro('Categorie'),
           descrizione: 'La lettera del codice AAXNN del contratto (valori fissi del database); accordi quadro AQNN, '
               'applicativi AQNNCANN, global service GSNN, gare AAGNN (la G è solo nel codice: la gara ha la sua categoria).')),
-      // il Builder legge _riferimenti solo quando la scheda si vede: niente richiesta senza chi l'ascolta
-      (Icons.handshake_outlined, 'Contratti', Builder(
-        builder: (context) => Caricamento<Map<String, dynamic>>(
-          future: _riferimenti,
-          riprova: _ricaricaRiferimenti,
-          builder: (context, rif) => _Contratti(riferimenti: rif, solaLettura: ro('Contratti')),
-        ),
-      )),
       (Icons.business_outlined, 'Operatori', OperatoriPage(solaLettura: ro('Operatori'))),
       // anagrafica dei RUP per gli atti e importazione da Word (progettazione/aura_rup.md)
       (Icons.badge, 'RUP', RupPage(solaLettura: ro('RUP'))),

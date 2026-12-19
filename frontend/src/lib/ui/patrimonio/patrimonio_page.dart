@@ -20,10 +20,10 @@ class PatrimonioPage extends StatefulWidget {
   /// Le schede, nell'ordine di [paginePatrimonio] (etichette come in common/gruppi.py).
   static const voci = <(IconData, String)>[
     (Icons.map_outlined, 'Mappa'),
+    (Icons.apartment_outlined, 'Sedi'),
     (Icons.edit_location_alt_outlined, 'Identifica'),
     (Icons.hub_outlined, 'Ambiti'),
     (Icons.location_city_outlined, 'Comuni'),
-    (Icons.apartment_outlined, 'Sedi'),
     (Icons.domain_outlined, 'Padiglioni'),
     (Icons.grid_on_outlined, 'Catasto'),
     (Icons.description_outlined, 'Visure'),
@@ -86,10 +86,10 @@ class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProvid
 
   static const _pagine = <Widget>[
     MappaPatrimonio(),
+    SediPatrimonio(),
     IdentificaPatrimonio(),
     PaginaTabella(tabella: 'ambiti'),
     PaginaTabella(tabella: 'comuni', filtriSuperiori: [FiltroSuperiore('ambito_id', 'ambiti', 'Ambito')]),
-    SediPatrimonio(),
     PaginaTabella(tabella: 'padiglioni', filtriSuperiori: [
       FiltroSuperiore('sede_id', 'sedi', 'Sede (solo divise in padiglioni)', filtriVoci: {'con_padiglioni': '1'}),
     ]),

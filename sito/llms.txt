@@ -49,9 +49,9 @@ https://aura.statocritico.it/AURA_PER_AGENTI.md (generato il 19/12/2026).
 
 - [Guida](https://aura.statocritico.it/guida/index.html): La guida di riferimento di AURA: tutte le voci del menu, le schede e le sotto-schede, i permessi Usa, Mostra e Inattivo, la modalità guida e la ricerca.
 - [AURA-Home](https://aura.statocritico.it/guida/home.html): Guida di AURA-Home: cose da fare, messaggio dell'ente, moduli, menu dell'utente, accesso, permessi Usa e Mostra, guida in linea.
-- [Patrimonio](https://aura.statocritico.it/guida/patrimonio.html): Guida di Patrimonio: mappa, Identifica, ambiti, comuni, sedi e superfici, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
+- [Patrimonio](https://aura.statocritico.it/guida/patrimonio.html): Guida di Patrimonio: mappa, sedi e superfici, Identifica, ambiti, comuni, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
 - [Contratti](https://aura.statocritico.it/guida/contratti.html): Guida di Contratti: codici dei contratti, famiglie, scheda del contratto, ordini di lavoro (OdL), ruoli, cronologia, operatori, RUP e assistenti al RUP.
-- [Atti](https://aura.statocritico.it/guida/atti.html): Guida di Atti: i miei atti, nuovo atto, redazione e versioni, fasi 00-99, libreria normativa, controllo atti, modelli e checklist, assistente con citazioni verificate.
+- [Atti](https://aura.statocritico.it/guida/atti.html): Guida di Atti: i miei atti, nuovo atto, redazione e versioni, assistente con citazioni verificate, fasi 00-99, libreria normativa, controllo atti, modelli e checklist.
 - [Manutenzione](https://aura.statocritico.it/guida/manutenzione.html): Guida di Manutenzione: elenco degli edifici con ricerca e filtri, mappa 2D, 3D e Modello che vola sull'edificio scelto.
 - [Energia](https://aura.statocritico.it/guida/energia.html): Guida di Energia: elenco degli edifici con la mappa 2D, 3D e Modello per il lavoro sull'energia degli edifici.
 - [Archivi](https://aura.statocritico.it/guida/archivi.html): Guida di Archivi: pacchetti, censimento MEF, popola da banche dati, aggiornamenti e Normattiva, monitor, server MCP, argomenti, ricerca web, webhook, percorsi.

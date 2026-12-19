@@ -28,6 +28,7 @@ from .province import ALIAS, nome_provincia
 log = logging.getLogger("visure.flussi")
 
 ATTESA_ELEMENTO_MS = 15000
+TEMPO_MAX_PROVINCE_S = 60  # Consultazione personale: tempo massimo per arrivare all'elenco delle province
 ATTESA_NAVIGAZIONE_MS = 30000
 
 
@@ -585,18 +586,67 @@ def immobile_da_onclick(onclick: str | None) -> dict | None:
 
 
 async def _vai_alle_province(pagina, diario: Diario = _niente) -> None:
+    """Dispatcher → nota informativa → Omonimi → elenco delle province.
+
+    Il portale cambia pagina con reindirizzamenti e invii di moduli: dopo ogni clic non basta
+    controllare la pagina subito (la nuova può non essere ancora arrivata, 19/12/2026: l'elenco
+    risultava «non trovato» mentre il browser era ancora su «Omonimi»). Si procede a passi: finché
+    non compare l'elenco delle province, si fa l'azione che la pagina corrente chiede, si aspetta
+    che la pagina cambi e si ricontrolla, entro un tempo massimo.
+    """
     await pagina.goto(portale.URL_PERSONALE, wait_until="domcontentloaded", timeout=60000)
-    if await _c_e(pagina, portale.SEL_PERSONALE_CONFERMA_LETTURA):
-        await _clic(pagina, portale.SEL_PERSONALE_CONFERMA_LETTURA)
-    if await _c_e(pagina, portale.SEL_PERSONALE_RICERCA_PROVINCE):
-        radio = pagina.locator(portale.SEL_PERSONALE_OMONIMO)
-        if await radio.count() > 0 and not await pagina.locator(portale.SEL_PERSONALE_OMONIMO + ":checked").count():
-            await radio.first.check(timeout=ATTESA_ELEMENTO_MS)
-        await _clic(pagina, portale.SEL_PERSONALE_RICERCA_PROVINCE)
-    await _fine_attesa(pagina)
-    await diario(pagina, "province")
-    if not await _c_e(pagina, portale.SEL_PERSONALE_IMMOBILI_PROVINCIA):
-        raise ErroreFlusso("elenco delle province della Consultazione personale non trovato")
+    scadenza = asyncio.get_running_loop().time() + TEMPO_MAX_PROVINCE_S
+    fatti: dict[str, int] = {}
+    passo = 0
+    while asyncio.get_running_loop().time() < scadenza:
+        await _fine_attesa(pagina)
+        if await _c_e(pagina, portale.SEL_PERSONALE_IMMOBILI_PROVINCIA):
+            await diario(pagina, "province")
+            return
+        azione = None
+        if await _c_e(pagina, portale.SEL_PERSONALE_CONFERMA_LETTURA):
+            azione = "conferma_lettura"
+        elif await _c_e(pagina, portale.SEL_PERSONALE_RICERCA_PROVINCE):
+            azione = "ricerca_province"
+        if azione and fatti.get(azione, 0) < 3:
+            passo += 1
+            await diario(pagina, f"province_passo_{passo}_{azione}")
+            fatti[azione] = fatti.get(azione, 0) + 1
+            url_prima = pagina.url
+            if azione == "ricerca_province":
+                radio = pagina.locator(portale.SEL_PERSONALE_OMONIMO)
+                if await radio.count() > 0 and not await pagina.locator(portale.SEL_PERSONALE_OMONIMO + ":checked").count():
+                    await radio.first.check(timeout=ATTESA_ELEMENTO_MS)
+                sel = portale.SEL_PERSONALE_RICERCA_PROVINCE
+            else:
+                sel = portale.SEL_PERSONALE_CONFERMA_LETTURA
+            await pagina.locator(sel).first.click(timeout=ATTESA_ELEMENTO_MS)
+            await _dopo_invio(pagina, url_prima)
+            continue
+        await pagina.wait_for_timeout(1000)
+    await diario(pagina, "province_non_trovate")
+    titolo = ""
+    try:
+        titolo = (await pagina.title()).strip()
+    except Exception:
+        pass
+    raise ErroreFlusso(
+        "elenco delle province della Consultazione personale non trovato"
+        + (f" (pagina: «{titolo}»)" if titolo else "")
+    )
+
+
+async def _dopo_invio(pagina, url_prima: str) -> None:
+    """Aspetta che, dopo un clic che invia un modulo, il portale carichi la pagina nuova."""
+    try:
+        await pagina.wait_for_url(lambda u: u != url_prima, timeout=ATTESA_NAVIGAZIONE_MS)
+    except Exception:
+        pass  # stessa URL (POST sulla stessa azione): basta l'attesa del caricamento
+    try:
+        await pagina.wait_for_load_state("load", timeout=ATTESA_NAVIGAZIONE_MS)
+    except Exception:
+        pass
+    await pagina.wait_for_timeout(800)
 
 
 async def _nomi_province(pagina) -> list[str]:

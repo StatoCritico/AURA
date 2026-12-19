@@ -11,6 +11,7 @@ import html
 import ssl
 import subprocess
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -58,6 +59,7 @@ class Stato:
         self.elaborazione_una_volta = True
         self.check_viste: dict[str, int] = {}
         self.visite: list[str] = []
+        self.ritardo_omonimi_s = 0.0  # portale lento tra nota informativa, Omonimi e Province (19/12/2026)
 
 
 class Gestore(BaseHTTPRequestHandler):
@@ -253,6 +255,8 @@ class Gestore(BaseHTTPRequestHandler):
             return self._invia(_pagina("Nota informativa", f"""
                 <p>Visura telematica esente al titolare di diritti reali. Documenti solo in PDF.</p>
                 <form action="{base}Omonimi.do" method="post"><input type="submit" value="Conferma lettura"></form>"""))
+        if percorso in (base + "Omonimi.do", base + "ElencoOmonimi.do") and self.stato.ritardo_omonimi_s:
+            time.sleep(self.stato.ritardo_omonimi_s)
         if percorso == base + "Omonimi.do":
             return self._invia(_pagina("Omonimi", f"""
                 <form action="{base}ElencoOmonimi.do" method="post"><table><caption>Elenco omonimi</caption>

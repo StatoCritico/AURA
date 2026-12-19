@@ -1,6 +1,6 @@
 <!--meta
 titolo: Patrimonio
-descrizione: Guida di Patrimonio: mappa, Identifica, ambiti, comuni, sedi e superfici, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
+descrizione: Guida di Patrimonio: mappa, sedi e superfici, Identifica, ambiti, comuni, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
 lead: Le sedi dell'ente su mappa e in tabella, con il catasto, le visure e la correzione delle particelle.
 -->
 <p>Patrimonio raccoglie le sedi dell'ente (edifici, terreni, immobili da reddito, fabbricati dismessi)
@@ -15,10 +15,10 @@ Gruppi</span>, righe <code>patrimonio.*</code>). Per i gruppi diversi da Admin i
 <thead><tr><th>Scheda</th><th>A cosa serve</th><th>Serve «Usa» per</th></tr></thead>
 <tbody>
 <tr><td><a href="#mappa">Mappa</a></td><td>sedi, particelle ed edifici sull'ortofoto, in 2D, 3D e Modello</td><td>—</td></tr>
+<tr><td><a href="#sedi">Sedi</a></td><td>elenco e scheda di ogni sede, superfici comprese</td><td>modificare</td></tr>
 <tr><td><a href="#identifica">Identifica</a></td><td>correggere le particelle di una sede scegliendole sulla mappa catastale</td><td>confermare le correzioni</td></tr>
 <tr><td><a href="#ambiti">Ambiti</a></td><td>le zone in cui l'ente divide le sedi</td><td>modificare</td></tr>
 <tr><td><a href="#comuni">Comuni</a></td><td>comuni con ambito e codici ISTAT e catastale</td><td>modificare</td></tr>
-<tr><td><a href="#sedi">Sedi</a></td><td>elenco e scheda di ogni sede, superfici comprese</td><td>modificare</td></tr>
 <tr><td><a href="#padiglioni">Padiglioni</a></td><td>padiglioni e blocchi delle sedi divise in più edifici</td><td>modificare</td></tr>
 <tr><td><a href="#catasto">Catasto</a></td><td>unità catastali delle sedi</td><td>modificare</td></tr>
 <tr><td><a href="#visure">Visure</a></td><td>visure, planimetrie e mappe dall'Agenzia delle Entrate</td><td>scaricare e allineare</td></tr>
@@ -79,6 +79,56 @@ dati topografiche regionali). <span class="tasto">Ctrl</span> + trascinamento ru
 collegamenti «Apri la scheda della sede» (la <a href="#sedi">scheda singola</a> in Sedi), «Catasto» e
 «Padiglioni (N)». Il riquadro si chiude con la X.</p>
 <!-- figura: guida-a/ga-pat-mappa-sede.webp | Riquadro della sede 2OSP Ospedale Centrale con i collegamenti alla scheda, al catasto e ai padiglioni | Scheda sintetica di una sede -->
+
+<h2 id="sedi">Sedi</h2>
+<p class="chi">Permesso <code>patrimonio.sedi</code>.</p>
+<p>Tutte le sedi dell'ente, divise in quattro sotto-voci. Filtri: <strong>Ambito</strong> e
+<strong>Comune</strong>. Colonne principali: codice, denominazione, tipo (edificio, terreno), ambito, comune,
+categoria (ospedale, distretto, territorio…), possesso, indirizzo, in manutenzione, superfici. I comandi
+della griglia sono gli stessi delle altre tabelle del Patrimonio (<a href="#griglia">I comandi delle griglie</a>).</p>
+<!-- figura: guida-a/ga-pat-sedi.webp | Griglia delle sedi Immobili con la prima riga selezionata | Sedi, Immobili -->
+<!-- figura: guida-a/ga-pat-sedi-barra.webp | Seconda riga con Immobili, Terreni, Immobili da reddito, Fabbricati dismessi, i filtri Ambito e Comune, Vai a scheda, Elenco e Scheda singola evidenziata | Sotto-voci, filtri e viste delle Sedi -->
+
+<h3 id="sedi-immobili">Immobili</h3>
+<p>Gli edifici in uso, cioè non dismessi.</p>
+<h3 id="sedi-terreni">Terreni</h3>
+<p>I terreni dell'ente.</p>
+<!-- figura: guida-a/ga-pat-sedi-terreni.webp | Elenco dei terreni dell'ente | Sedi, Terreni -->
+<h3 id="sedi-reddito">Immobili da reddito</h3>
+<p>Immobili e terreni che rendono all'ente (locazioni attive, affitti): sono le sedi con il campo «Immobile
+da reddito» a Sì.</p>
+<h3 id="sedi-dismessi">Fabbricati dismessi</h3>
+<p>Gli edifici non più in uso (campo «Dismessa» a Sì). Sulla mappa compaiono in grigio, se il livello
+«Sedi dismesse» è acceso.</p>
+
+<h3 id="sedi-scheda">La scheda della sede</h3>
+<p>Doppio clic su una riga, oppure <strong>Scheda singola</strong>. In alto tre pulsanti:</p>
+<ul>
+<li><span class="tasto">Catasto della sede</span>: apre <a href="#catasto">Catasto</a> filtrato sulla sede;</li>
+<li><span class="tasto">Padiglioni</span>: apre <a href="#padiglioni">Padiglioni</a> filtrato sulla sede;</li>
+<li><span class="tasto">Correggi sulla mappa</span>: apre <a href="#identifica">Identifica</a> sulla sede.</li>
+</ul>
+<p>Seguono i campi (codice, denominazione, tipo, ambito, comune, destinazione d'uso, categoria, possesso,
+indirizzo, in manutenzione, dismessa, immobile da reddito, superfici, censito nel gestionale tecnico, planimetrie
+disponibili, latitudine e longitudine, centro di costo, note) e, in fondo, i <strong>Collegati</strong>: padiglioni, catasto, visure e
+contratti della sede.</p>
+<p>La casella <strong>Censito nel gestionale tecnico</strong> dice se la sede è registrata nel software di gestione tecnica
+dell'ufficio (per esempio un programma di facility management). Se il sistemista indica il nome del programma
+nell'installazione, la casella si chiama «Censito in &lt;nome&gt;».</p>
+<!-- figura: guida-a/ga-pat-sedi-scheda.webp | Scheda singola della sede 2OSP con i pulsanti Catasto della sede, Padiglioni, Correggi sulla mappa e i campi | La scheda di una sede -->
+<h3 id="sedi-superfici">Superfici</h3>
+<p>Ogni sede ha i campi di superficie in m²:</p>
+<table class="tabella">
+<thead><tr><th>Campo</th><th>Che cosa misura</th></tr></thead>
+<tbody>
+<tr><td>Superficie interna m²</td><td>la superficie dei locali al chiuso</td></tr>
+<tr><td>Superficie pavimentata m²</td><td>le aree esterne pavimentate</td></tr>
+<tr><td>Superficie verde m²</td><td>le aree a verde</td></tr>
+<tr><td>Superficie scoperta m²</td><td>le aree esterne non coperte</td></tr>
+</tbody>
+</table>
+<p>La superficie catastale non si scrive qui: è quella delle unità in <a href="#catasto">Catasto</a>, letta
+dalle visure.</p>
 
 <!-- ============================================================== IDENTIFICA -->
 <h2 id="identifica">Identifica</h2>
@@ -150,55 +200,6 @@ un'altra pagina.</p>
 (Belfiore). Il filtro in alto è l'<strong>Ambito</strong>. I comuni si possono caricare dagli elenchi ISTAT in
 <a href="@/guida/archivi.html#popola">Archivi → Popola da banche dati</a>.</p>
 <!-- figura: guida-a/ga-pat-comuni.webp | Griglia dei comuni con codice ISTAT, denominazione, provincia, ambito e codice catastale | La scheda Comuni -->
-
-<h2 id="sedi">Sedi</h2>
-<p class="chi">Permesso <code>patrimonio.sedi</code>.</p>
-<p>Tutte le sedi dell'ente, divise in quattro sotto-voci. Filtri: <strong>Ambito</strong> e
-<strong>Comune</strong>. Colonne principali: codice, denominazione, tipo (edificio, terreno), ambito, comune,
-categoria (ospedale, distretto, territorio…), possesso, indirizzo, in manutenzione, superfici.</p>
-<!-- figura: guida-a/ga-pat-sedi.webp | Griglia delle sedi Immobili con la prima riga selezionata | Sedi, Immobili -->
-<!-- figura: guida-a/ga-pat-sedi-barra.webp | Seconda riga con Immobili, Terreni, Immobili da reddito, Fabbricati dismessi, i filtri Ambito e Comune, Vai a scheda, Elenco e Scheda singola evidenziata | Sotto-voci, filtri e viste delle Sedi -->
-
-<h3 id="sedi-immobili">Immobili</h3>
-<p>Gli edifici in uso, cioè non dismessi.</p>
-<h3 id="sedi-terreni">Terreni</h3>
-<p>I terreni dell'ente.</p>
-<!-- figura: guida-a/ga-pat-sedi-terreni.webp | Elenco dei terreni dell'ente | Sedi, Terreni -->
-<h3 id="sedi-reddito">Immobili da reddito</h3>
-<p>Immobili e terreni che rendono all'ente (locazioni attive, affitti): sono le sedi con il campo «Immobile
-da reddito» a Sì.</p>
-<h3 id="sedi-dismessi">Fabbricati dismessi</h3>
-<p>Gli edifici non più in uso (campo «Dismessa» a Sì). Sulla mappa compaiono in grigio, se il livello
-«Sedi dismesse» è acceso.</p>
-
-<h3 id="sedi-scheda">La scheda della sede</h3>
-<p>Doppio clic su una riga, oppure <strong>Scheda singola</strong>. In alto tre pulsanti:</p>
-<ul>
-<li><span class="tasto">Catasto della sede</span>: apre <a href="#catasto">Catasto</a> filtrato sulla sede;</li>
-<li><span class="tasto">Padiglioni</span>: apre <a href="#padiglioni">Padiglioni</a> filtrato sulla sede;</li>
-<li><span class="tasto">Correggi sulla mappa</span>: apre <a href="#identifica">Identifica</a> sulla sede.</li>
-</ul>
-<p>Seguono i campi (codice, denominazione, tipo, ambito, comune, destinazione d'uso, categoria, possesso,
-indirizzo, in manutenzione, dismessa, immobile da reddito, superfici, censito nel gestionale tecnico, planimetrie
-disponibili, latitudine e longitudine, centro di costo, note) e, in fondo, i <strong>Collegati</strong>: padiglioni, catasto, visure e
-contratti della sede.</p>
-<p>La casella <strong>Censito nel gestionale tecnico</strong> dice se la sede è registrata nel software di gestione tecnica
-dell'ufficio (per esempio un programma di facility management). Se il sistemista indica il nome del programma
-nell'installazione, la casella si chiama «Censito in &lt;nome&gt;».</p>
-<!-- figura: guida-a/ga-pat-sedi-scheda.webp | Scheda singola della sede 2OSP con i pulsanti Catasto della sede, Padiglioni, Correggi sulla mappa e i campi | La scheda di una sede -->
-<h3 id="sedi-superfici">Superfici</h3>
-<p>Ogni sede ha i campi di superficie in m²:</p>
-<table class="tabella">
-<thead><tr><th>Campo</th><th>Che cosa misura</th></tr></thead>
-<tbody>
-<tr><td>Superficie interna m²</td><td>la superficie dei locali al chiuso</td></tr>
-<tr><td>Superficie pavimentata m²</td><td>le aree esterne pavimentate</td></tr>
-<tr><td>Superficie verde m²</td><td>le aree a verde</td></tr>
-<tr><td>Superficie scoperta m²</td><td>le aree esterne non coperte</td></tr>
-</tbody>
-</table>
-<p>La superficie catastale non si scrive qui: è quella delle unità in <a href="#catasto">Catasto</a>, letta
-dalle visure.</p>
 
 <h2 id="padiglioni">Padiglioni</h2>
 <p class="chi">Permesso <code>patrimonio.padiglioni</code>.</p>

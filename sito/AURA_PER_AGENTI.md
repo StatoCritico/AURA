@@ -232,10 +232,10 @@ Pagina iniziale dopo l'accesso: saluto, messaggio dell'amministratore, le cose d
 
 ### Patrimonio
 
-Le sedi dell'ente su mappa e in tabella: ambiti, comuni, sedi, padiglioni, unità catastali, visure e correzione delle particelle.
+Le sedi dell'ente su mappa e in tabella, la correzione delle particelle, ambiti, comuni, padiglioni, unità catastali e visure.
 
 - Guida: https://aura.statocritico.it/guida/patrimonio.html
-- Schede (9): Mappa, Identifica, Ambiti, Comuni, Sedi, Padiglioni, Catasto, Visure, Rendicontazioni
+- Schede (9): Mappa, Sedi, Identifica, Ambiti, Comuni, Padiglioni, Catasto, Visure, Rendicontazioni
 
 #### Patrimonio → Mappa
 
@@ -247,6 +247,18 @@ Le sedi dell'ente su mappa e in tabella: ambiti, comuni, sedi, padiglioni, unit�
   - **Livelli**: Sfondo (ortofoto, mappa OpenStreetMap), confini e nomi dei comuni, sedi per tipo e categoria, sedi dismesse, contorni delle sedi, particelle catastali e contorni degli edifici. → https://aura.statocritico.it/guida/patrimonio.html#mappa-livelli
   - **2D, 3D e Modello**: 2D classica; 3D con gli edifici in rilievo dove ci sono gli archivi degli edifici; Modello con tetti e finestre indicative. → https://aura.statocritico.it/guida/patrimonio.html#mappa-viste
   - **Scheda sintetica della sede**: Si apre con un clic su una sede: dati principali e freccia per la scheda completa in Sedi. → https://aura.statocritico.it/guida/patrimonio.html#mappa-scheda-sintetica
+
+#### Patrimonio → Sedi
+
+- A cosa serve: Edifici, terreni e raggruppamenti: elenco e scheda di ogni sede, con superfici, catasto e padiglioni.
+- Permesso: `patrimonio.sedi`
+- Comandi: Filtri Ambito e Comune · Elenco / Scheda singola · Vai a scheda · Catasto della sede · Padiglioni · Correggi sulla mappa
+- Guida: https://aura.statocritico.it/guida/patrimonio.html#sedi
+- Sotto-schede:
+  - **Immobili**: Edifici in uso, non dismessi. → https://aura.statocritico.it/guida/patrimonio.html#sedi-immobili
+  - **Terreni**: Terreni dell'ente. → https://aura.statocritico.it/guida/patrimonio.html#sedi-terreni
+  - **Immobili da reddito**: Immobili e terreni che rendono all'ente (locazioni attive, affitti). → https://aura.statocritico.it/guida/patrimonio.html#sedi-reddito
+  - **Fabbricati dismessi**: Edifici non più in uso. → https://aura.statocritico.it/guida/patrimonio.html#sedi-dismessi
 
 #### Patrimonio → Identifica
 
@@ -269,18 +281,6 @@ Le sedi dell'ente su mappa e in tabella: ambiti, comuni, sedi, padiglioni, unit�
 - Permesso: `patrimonio.comuni`
 - Comandi: Filtro per ambito · Elenco / Scheda singola · Vai a scheda
 - Guida: https://aura.statocritico.it/guida/patrimonio.html#comuni
-
-#### Patrimonio → Sedi
-
-- A cosa serve: Edifici, terreni e raggruppamenti: elenco e scheda di ogni sede, con superfici, catasto e padiglioni.
-- Permesso: `patrimonio.sedi`
-- Comandi: Filtri Ambito e Comune · Elenco / Scheda singola · Vai a scheda · Catasto della sede · Padiglioni · Correggi sulla mappa
-- Guida: https://aura.statocritico.it/guida/patrimonio.html#sedi
-- Sotto-schede:
-  - **Immobili**: Edifici in uso, non dismessi. → https://aura.statocritico.it/guida/patrimonio.html#sedi-immobili
-  - **Terreni**: Terreni dell'ente. → https://aura.statocritico.it/guida/patrimonio.html#sedi-terreni
-  - **Immobili da reddito**: Immobili e terreni che rendono all'ente (locazioni attive, affitti). → https://aura.statocritico.it/guida/patrimonio.html#sedi-reddito
-  - **Fabbricati dismessi**: Edifici non più in uso. → https://aura.statocritico.it/guida/patrimonio.html#sedi-dismessi
 
 #### Patrimonio → Padiglioni
 
@@ -320,7 +320,29 @@ Le sedi dell'ente su mappa e in tabella: ambiti, comuni, sedi, padiglioni, unit�
 Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service) con ordini di lavoro, ruoli, cronologia e documenti; vocabolari, operatori economici, RUP e assistenti al RUP.
 
 - Guida: https://aura.statocritico.it/guida/contratti.html
-- Schede (9): Tipi di contratto, Codici, Tipi di ruolo, Classificazioni, Categorie, Contratti, Operatori, RUP, Assistenti
+- Schede (9): Contratti, Tipi di contratto, Codici, Tipi di ruolo, Classificazioni, Categorie, Operatori, RUP, Assistenti
+
+#### Contratti → Contratti
+
+- A cosa serve: Tutti i contratti divisi per famiglia, con filtri e la scheda di ogni contratto.
+- Permesso: `contratti.contratti`
+- Comandi: lettere della categoria (interruttori) / Tutte · filtri anno, classificazione, fase, operatore · Elenco / Scheda singola · Crea atto · Aggiungi contratto · doppio clic: scheda del contratto
+- Guida: https://aura.statocritico.it/guida/contratti.html#contratti
+- Sotto-schede:
+  - **Diretti**: Affidamenti diretti e servizi professionali, anche senza tipo. → https://aura.statocritico.it/guida/contratti.html#contratti-diretti
+  - **Accordi quadro**: Accordi quadro (codice AQNN) con i loro contratti applicativi. → https://aura.statocritico.it/guida/contratti.html#contratti-accordi-quadro
+  - **Contratti applicativi**: Contratti applicativi (codice AQNNCANN) con gli ordini di lavoro. → https://aura.statocritico.it/guida/contratti.html#contratti-applicativi
+  - **Gare**: Gare (codice AAGNN, es. 27G01), con gli ordini di lavoro. → https://aura.statocritico.it/guida/contratti.html#contratti-gare
+  - **Global**: Global service (codice GSNN, es. GS04), con gli ordini di lavoro. → https://aura.statocritico.it/guida/contratti.html#contratti-global
+  - **Scheda del contratto**: Si apre con un doppio clic: schede annidate secondo la famiglia del contratto. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto
+    - **Dati**: Tutti i campi del contratto, modificabili tranne codice, anno, categoria, progressivo e sigla (fissi dalla creazione); pulsante «Crea atto». → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-dati
+    - **Ordini di lavoro**: Ordini di lavoro (OdL) del contratto, ciascuno con progetto, avvio, importo, ordinato e residuo; nome come «AQ03CA04 OdL 02» o «26L05 OdL 01». Sostituiscono gli interventi (tutti i contratti tranne accordi quadro e servizi professionali). → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-ordini-lavoro
+    - **Contratti applicativi**: Solo negli accordi quadro: i contratti applicativi con numero di OdL, ordinato e residuo. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-applicativi
+    - **Ruoli**: Persone che ricoprono i ruoli del contratto (DL, CSE, collaudatore…). → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-ruoli
+    - **Ruoli coperti**: Solo nei servizi professionali: i ruoli che il professionista copre in altri contratti. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-ruoli-coperti
+    - **Cronologia**: Eventi del contratto dai dati e dai documenti delle cartelle di fase, per anno, con la fonte, i conflitti e le lacune; esportazione CSV e DOCX. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-cronologia
+    - **Documenti**: Ricerca nel testo dei documenti della cartella del contratto, con estratti citabili. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-documenti
+    - **Storico**: Tutte le modifiche del contratto, campo per campo, con chi le ha fatte. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-storico
 
 #### Contratti → Tipi di contratto
 
@@ -357,28 +379,6 @@ Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service)
 - Chi la vede: Tutti i gruppi con permesso sulla scheda: sempre in sola lettura.
 - Guida: https://aura.statocritico.it/guida/contratti.html#categorie
 
-#### Contratti → Contratti
-
-- A cosa serve: Tutti i contratti divisi per famiglia, con filtri e la scheda di ogni contratto.
-- Permesso: `contratti.contratti`
-- Comandi: lettere della categoria (interruttori) / Tutte · filtri anno, classificazione, fase, operatore · Elenco / Scheda singola · Crea atto · Aggiungi contratto · doppio clic: scheda del contratto
-- Guida: https://aura.statocritico.it/guida/contratti.html#contratti
-- Sotto-schede:
-  - **Diretti**: Affidamenti diretti e servizi professionali, anche senza tipo. → https://aura.statocritico.it/guida/contratti.html#contratti-diretti
-  - **Accordi quadro**: Accordi quadro (codice AQNN) con i loro contratti applicativi. → https://aura.statocritico.it/guida/contratti.html#contratti-accordi-quadro
-  - **Contratti applicativi**: Contratti applicativi (codice AQNNCANN) con gli ordini di lavoro. → https://aura.statocritico.it/guida/contratti.html#contratti-applicativi
-  - **Gare**: Gare (codice AAGNN, es. 27G01), con gli ordini di lavoro. → https://aura.statocritico.it/guida/contratti.html#contratti-gare
-  - **Global**: Global service (codice GSNN, es. GS04), con gli ordini di lavoro. → https://aura.statocritico.it/guida/contratti.html#contratti-global
-  - **Scheda del contratto**: Si apre con un doppio clic: schede annidate secondo la famiglia del contratto. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto
-    - **Dati**: Tutti i campi del contratto, modificabili tranne codice, anno, categoria, progressivo e sigla (fissi dalla creazione); pulsante «Crea atto». → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-dati
-    - **Ordini di lavoro**: Ordini di lavoro (OdL) del contratto, ciascuno con progetto, avvio, importo, ordinato e residuo; nome come «AQ03CA04 OdL 02» o «26L05 OdL 01». Sostituiscono gli interventi (tutti i contratti tranne accordi quadro e servizi professionali). → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-ordini-lavoro
-    - **Contratti applicativi**: Solo negli accordi quadro: i contratti applicativi con numero di OdL, ordinato e residuo. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-applicativi
-    - **Ruoli**: Persone che ricoprono i ruoli del contratto (DL, CSE, collaudatore…). → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-ruoli
-    - **Ruoli coperti**: Solo nei servizi professionali: i ruoli che il professionista copre in altri contratti. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-ruoli-coperti
-    - **Cronologia**: Eventi del contratto dai dati e dai documenti delle cartelle di fase, per anno, con la fonte, i conflitti e le lacune; esportazione CSV e DOCX. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-cronologia
-    - **Documenti**: Ricerca nel testo dei documenti della cartella del contratto, con estratti citabili. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-documenti
-    - **Storico**: Tutte le modifiche del contratto, campo per campo, con chi le ha fatte. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-storico
-
 #### Contratti → Operatori
 
 - A cosa serve: Imprese, professionisti ed enti dei contratti, con ricerca libera e filtro per tipo.
@@ -404,10 +404,10 @@ Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service)
 
 ### Atti
 
-Redazione guidata degli atti dai modelli, fasi dei contratti, libreria normativa, controllo successivo degli atti, modelli e checklist e l'assistente con l'intelligenza artificiale.
+Redazione guidata degli atti dai modelli, l'assistente con l'intelligenza artificiale, fasi dei contratti, libreria normativa, controllo successivo degli atti, modelli e checklist.
 
 - Guida: https://aura.statocritico.it/guida/atti.html
-- Schede (6): I miei atti, Fasi, Libreria normativa, Controllo atti, Modelli e checklist, Assistente
+- Schede (6): I miei atti, Assistente, Fasi, Libreria normativa, Controllo atti, Modelli e checklist
 
 #### Atti → I miei atti
 
@@ -420,6 +420,20 @@ Redazione guidata degli atti dai modelli, fasi dei contratti, libreria normativa
   - **Nuovo atto**: Per un contratto o libero: fase, modello, codice dei contratti pubblici, ordine di lavoro, cartella e sottocartella. → https://aura.statocritico.it/guida/atti.html#miei-atti-nuovo-atto
   - **Redazione dell'atto**: Domande iniziali e le 4 fasi dell'atto a sinistra, atto completo a destra aggiornato mentre si scrive; capoversi correggibili, verifiche, «Riscrivi», «Aggiungi riferimenti dalla libreria normativa», «Scarica il documento». → https://aura.statocritico.it/guida/atti.html#miei-atti-editor
   - **Versioni**: Cronologia delle versioni dell'atto: impronta, confronto, verifica del file nella cartella e ripristino. → https://aura.statocritico.it/guida/atti.html#miei-atti-versioni
+
+#### Atti → Assistente
+
+- A cosa serve: Chat con l'assistente: scrive e rivede testi, riassume e risponde sui documenti che carichi; per argomento risponde sulle norme ufficiali vigenti citandone gli estremi.
+- Permesso: `atti.assistente`
+- Chi la vede: Tutti gli utenti dell'ente con il modulo assistente e permesso sulla scheda.
+- Comandi: Nuova conversazione · Carica · Riassumi · Confronta · Estrai… · Argomento (Generale, Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità) · Regione · Integra con il RAG · Integra con ricerche su internet · Cerca anche in: · Riprova · Copia la risposta · Invia
+- Guida: https://aura.statocritico.it/guida/atti.html#assistente
+- Sotto-schede:
+  - **Argomenti e fonti**: Assistente specialistico: risposte sulle norme vigenti e sui documenti dell'argomento, con gli estremi e l'elenco delle fonti usate; normativa regionale e bandi aperti della regione scelta. → https://aura.statocritico.it/guida/atti.html#assistente-argomenti
+  - **Documenti caricati**: Delibere, determine, leggi o altri documenti caricati nella conversazione; le domande usano solo quelli selezionati. → https://aura.statocritico.it/guida/atti.html#assistente-documenti
+  - **Cerca anche in**: Ricerca nei documenti di un contratto o nei tuoi atti, con estratti citabili. → https://aura.statocritico.it/guida/atti.html#assistente-cerca-anche-in
+  - **Citazioni verificate**: Ogni citazione è un pulsante con l'esito della verifica sul testo del documento (verificata, con tolleranza, in un'altra parte, non verificata). → https://aura.statocritico.it/guida/atti.html#assistente-citazioni
+  - **Riassumi, Confronta, Estrai**: Azioni sui documenti selezionati. → https://aura.statocritico.it/guida/atti.html#assistente-azioni
 
 #### Atti → Fasi
 
@@ -467,20 +481,6 @@ Redazione guidata degli atti dai modelli, fasi dei contratti, libreria normativa
   - **Editor del modello**: Struttura, elemento scelto e anteprima; condizioni «Quando compare», dati da compilare, valori calcolati. → https://aura.statocritico.it/guida/atti.html#modelli-editor-modello
   - **Editor della checklist**: Controlli con la loro regola, norme citate e capoversi collegati. → https://aura.statocritico.it/guida/atti.html#modelli-editor-checklist
   - **Proposte dei redattori**: Testi riscritti dai redattori proposti come nuovo testo del modello. → https://aura.statocritico.it/guida/atti.html#modelli-proposte
-
-#### Atti → Assistente
-
-- A cosa serve: Chat con l'assistente: scrive e rivede testi, riassume e risponde sui documenti che carichi; per argomento risponde sulle norme ufficiali vigenti citandone gli estremi.
-- Permesso: `atti.assistente`
-- Chi la vede: Tutti gli utenti dell'ente con il modulo assistente e permesso sulla scheda.
-- Comandi: Nuova conversazione · Carica · Riassumi · Confronta · Estrai… · Argomento (Generale, Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità) · Regione · Integra con il RAG · Integra con ricerche su internet · Cerca anche in: · Riprova · Copia la risposta · Invia
-- Guida: https://aura.statocritico.it/guida/atti.html#assistente
-- Sotto-schede:
-  - **Argomenti e fonti**: Assistente specialistico: risposte sulle norme vigenti e sui documenti dell'argomento, con gli estremi e l'elenco delle fonti usate; normativa regionale e bandi aperti della regione scelta. → https://aura.statocritico.it/guida/atti.html#assistente-argomenti
-  - **Documenti caricati**: Delibere, determine, leggi o altri documenti caricati nella conversazione; le domande usano solo quelli selezionati. → https://aura.statocritico.it/guida/atti.html#assistente-documenti
-  - **Cerca anche in**: Ricerca nei documenti di un contratto o nei tuoi atti, con estratti citabili. → https://aura.statocritico.it/guida/atti.html#assistente-cerca-anche-in
-  - **Citazioni verificate**: Ogni citazione è un pulsante con l'esito della verifica sul testo del documento (verificata, con tolleranza, in un'altra parte, non verificata). → https://aura.statocritico.it/guida/atti.html#assistente-citazioni
-  - **Riassumi, Confronta, Estrai**: Azioni sui documenti selezionati. → https://aura.statocritico.it/guida/atti.html#assistente-azioni
 
 ### Manutenzione
 
@@ -1382,13 +1382,13 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Guida di AURA-Home: cose da fare, messaggio dell'ente, moduli, menu dell'utente, accesso, permessi Usa e Mostra, guida in linea.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Le parti della pagina `#parti` · Da fare `#da-fare` · I tuoi moduli `#moduli` · Il menu dell'utente `#menu-utente` · Accesso e secondo fattore `#accesso` · Voci, schede e permessi `#permessi` · Guida e suggerimenti `#guida-in-linea` · Elenchi e scheda singola `#elenchi` · Vedi anche `#vedi-anche`
 - **Patrimonio** — https://aura.statocritico.it/guida/patrimonio.html  
-  Guida di Patrimonio: mappa, Identifica, ambiti, comuni, sedi e superfici, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
+  Guida di Patrimonio: mappa, sedi e superfici, Identifica, ambiti, comuni, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Vedi anche `#vedi-anche`
 - **Contratti** — https://aura.statocritico.it/guida/contratti.html  
   Guida di Contratti: codici dei contratti, famiglie, scheda del contratto, ordini di lavoro (OdL), ruoli, cronologia, operatori, RUP e assistenti al RUP.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più I codici dei contratti `#codici-contratto` · Vedi anche `#vedi-anche`
 - **Atti** — https://aura.statocritico.it/guida/atti.html  
-  Guida di Atti: i miei atti, nuovo atto, redazione e versioni, fasi 00-99, libreria normativa, controllo atti, modelli e checklist, assistente con citazioni verificate.
+  Guida di Atti: i miei atti, nuovo atto, redazione e versioni, assistente con citazioni verificate, fasi 00-99, libreria normativa, controllo atti, modelli e checklist.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Vedi anche `#vedi-anche`
 - **Manutenzione** — https://aura.statocritico.it/guida/manutenzione.html  
   Guida di Manutenzione: elenco degli edifici con ricerca e filtri, mappa 2D, 3D e Modello che vola sull'edificio scelto.

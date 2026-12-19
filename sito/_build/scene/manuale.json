@@ -8,12 +8,12 @@
   },
   "url": "contratti/contratti/diretti",
   "evidenzia": [
-   "ui:scheda-contratti",
-   "ui:sottoscheda-diretti"
+   {"selettore": "ui:scheda-contratti", "margine": 3},
+   {"selettore": "ui:sottoscheda-diretti", "margine": 3}
   ],
   "ritaglio": {
    "x": 97,
-   "y": 45,
+   "y": 40,
    "w": 1343,
    "h": 380
   }

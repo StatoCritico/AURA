@@ -18,14 +18,14 @@ const VOCI = [
 
 /** Le schede di primo livello di ogni voce (chiavi come in stato/voci_menu.dart, dopo il punto). */
 const SCHEDE = {
-  patrimonio: [['mappa', 'map_outlined', 'Mappa'], ['identifica', 'edit_location_alt_outlined', 'Identifica'], ['ambiti', 'hub_outlined', 'Ambiti'],
-    ['comuni', 'location_city_outlined', 'Comuni'], ['sedi', 'apartment_outlined', 'Sedi'], ['padiglioni', 'domain_outlined', 'Padiglioni'],
+  patrimonio: [['mappa', 'map_outlined', 'Mappa'], ['sedi', 'apartment_outlined', 'Sedi'], ['identifica', 'edit_location_alt_outlined', 'Identifica'],
+    ['ambiti', 'hub_outlined', 'Ambiti'], ['comuni', 'location_city_outlined', 'Comuni'], ['padiglioni', 'domain_outlined', 'Padiglioni'],
     ['catasto', 'grid_on_outlined', 'Catasto'], ['visure', 'description_outlined', 'Visure'], ['rendicontazioni', 'request_quote_outlined', 'Rendicontazioni', 'nc']],
-  contratti: [['tipi', 'category_outlined', 'Tipi di contratto'], ['codici', 'gavel_outlined', 'Codici'], ['tipi_ruolo', 'badge_outlined', 'Tipi di ruolo'],
-    ['classificazioni', 'label_outline', 'Classificazioni'], ['categorie', 'view_list_outlined', 'Categorie'], ['contratti', 'handshake_outlined', 'Contratti'],
+  contratti: [['contratti', 'handshake_outlined', 'Contratti'], ['tipi', 'category_outlined', 'Tipi di contratto'], ['codici', 'gavel_outlined', 'Codici'],
+    ['tipi_ruolo', 'badge_outlined', 'Tipi di ruolo'], ['classificazioni', 'label_outline', 'Classificazioni'], ['categorie', 'view_list_outlined', 'Categorie'],
     ['operatori', 'business_outlined', 'Operatori'], ['rup', 'badge', 'RUP'], ['assistenti', 'assignment_ind_outlined', 'Assistenti']],
-  atti: [['miei_atti', 'edit_document', 'I miei atti'], ['fasi', 'account_tree_outlined', 'Fasi'], ['libreria', 'menu_book', 'Libreria normativa'],
-    ['controllo', 'fact_check', 'Controllo atti'], ['modelli', 'architecture', 'Modelli e checklist'], ['assistente', 'chat_outlined', 'Assistente']],
+  atti: [['miei_atti', 'edit_document', 'I miei atti'], ['assistente', 'chat_outlined', 'Assistente'], ['fasi', 'account_tree_outlined', 'Fasi'],
+    ['libreria', 'menu_book', 'Libreria normativa'], ['controllo', 'fact_check', 'Controllo atti'], ['modelli', 'architecture', 'Modelli e checklist']],
   archivi: [['pacchetti', 'inventory_2_outlined', 'Pacchetti'], ['censimento_mef', 'domain_add_outlined', 'Censimento MEF'], ['popola', 'cloud_sync_outlined', 'Popola da banche dati'],
     ['aggiornamenti', 'sync', 'Aggiornamenti'], ['monitor_convenzioni', 'travel_explore', 'Monitor convenzioni'], ['server_mcp', 'hub_outlined', 'Server MCP'],
     ['argomenti', 'topic_outlined', 'Argomenti'], ['ricerca_web', 'manage_search', 'Ricerca web', 'nc'], ['webhook', 'webhook_outlined', 'Webhook'], ['percorsi', 'folder_open_outlined', 'Percorsi']],

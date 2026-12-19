@@ -33,7 +33,7 @@ class AttiPage extends StatelessWidget {
   static List<(String, IconData, Widget)> schede(Utente u, {String? contrattoId}) =>
       [for (final s in _perRuolo(u, contrattoId: contrattoId)) if (u.vedeScheda('atti', s.$1)) s];
 
-  /// L'assistente (ultima scheda) per l'utente: modulo dell'ente e permesso del gruppo.
+  /// L'assistente (seconda scheda, dopo «I miei atti») per l'utente: modulo dell'ente e permesso del gruppo.
   static bool assistente(Utente u) => u.modulo('assistente') && u.vedeScheda('atti', 'Assistente');
 
   static List<(String, IconData, Widget)> _perRuolo(Utente u, {String? contrattoId}) => [
@@ -49,10 +49,13 @@ class AttiPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final redazione = utente.modulo('redazione') ? schede(utente, contrattoId: contrattoId) : const <(String, IconData, Widget)>[];
+    final primaAssistente = redazione.where((s) => s.$1 == 'I miei atti');
+    // AURA (19/12/2026): l'assistente è la seconda scheda degli Atti, subito dopo «I miei atti»
     final elenco = [
-      if (utente.modulo('redazione')) ...schede(utente, contrattoId: contrattoId),
-      // AURA: l'assistente, prima voce del menu, è l'ultima scheda degli Atti
+      ...primaAssistente,
       if (conversazione case final c?) ('Assistente', Icons.chat_outlined, AssistentePage(conversazione: c)),
+      ...redazione.where((s) => s.$1 != 'I miei atti'),
     ];
     if (elenco.isEmpty) return const Center(child: Text('Nessuna scheda di Atti per il tuo gruppo.'));
     // AURA: ogni scheda con il permesso del gruppo («Mostra» = sola consultazione)

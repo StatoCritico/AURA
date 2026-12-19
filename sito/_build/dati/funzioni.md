@@ -69,6 +69,9 @@ persone o codici reali. Dove il codice ha un nome locale (es. pulsante «Romagna
 
 ## 2. Patrimonio (ui/patrimonio/)
 
+Ordine delle schede (19/12/2026): Mappa, Sedi, Identifica, Ambiti, Comuni, Padiglioni, Catasto, Visure,
+Rendicontazioni (Sedi subito a destra di Mappa; ui/patrimonio/navigazione.dart `paginePatrimonio`).
+
 ### 2.1 Mappa (`patrimonio.mappa`)
 - Mappa MapLibre (pagina «Modelli 3D» di EuGEnio) in un riquadro; comandi a fianco, nessun controllo sopra la
   mappa (ui/patrimonio/mappa_page.dart).
@@ -147,6 +150,9 @@ Quattro schede e, sopra, la barra di stato della sessione (stato, scadenza) (ui/
 ### 2.6 Rendicontazioni — **in arrivo** («Lavori in corso», patrimonio_page.dart).
 
 ## 3. Contratti (ui/contratti/)
+
+Ordine delle schede (19/12/2026): Contratti (prima scheda), Tipi di contratto, Codici, Tipi di ruolo,
+Classificazioni, Categorie, Operatori, RUP, Assistenti (ui/contratti/contratti_page.dart `schede`).
 
 ### 3.1 Codici dei contratti (common/nocobase/modelli.py `FORMATO_CODICE_CONTRATTO`, `CATEGORIE_CONTRATTO`; progettazione/aura_contratti.md)
 | Famiglia | Codice | Esempio |
@@ -239,6 +245,9 @@ cancella, si chiude (ui/contratti/operatori.dart).
 - Posizione esatta della scheda nella barra: non nota (probabile dopo RUP: 9 schede in tutto). **Dubbio**.
 
 ## 4. Atti (ui/atti_page.dart)
+
+Ordine delle schede (19/12/2026): I miei atti, Assistente (seconda scheda), Fasi, Libreria normativa,
+Controllo atti, Modelli e checklist; ogni scheda compare secondo ruoli e permessi (ui/atti_page.dart).
 
 ### 4.1 I miei atti
 - Atti dell'utente, filtri RUP e Contratto (o solo liberi). Admin e Amministrativi vedono tutti e scelgono il

@@ -19,7 +19,7 @@
    "chiave": "patrimonio",
    "etichetta": "Patrimonio",
    "icona": "location_city",
-   "descrizione": "Le sedi dell'ente su mappa e in tabella: ambiti, comuni, sedi, padiglioni, unità catastali, visure e correzione delle particelle.",
+   "descrizione": "Le sedi dell'ente su mappa e in tabella, la correzione delle particelle, ambiti, comuni, padiglioni, unità catastali e visure.",
    "fonte": "frontend/src/lib/ui/patrimonio/patrimonio_page.dart",
    "schede": [
     {
@@ -54,6 +54,46 @@
        "chiave": "scheda-sintetica",
        "etichetta": "Scheda sintetica della sede",
        "descrizione": "Si apre con un clic su una sede: dati principali e freccia per la scheda completa in Sedi."
+      }
+     ]
+    },
+    {
+     "chiave": "sedi",
+     "etichetta": "Sedi",
+     "permesso": "patrimonio.sedi",
+     "icona_material": "apartment_outlined",
+     "descrizione": "Edifici, terreni e raggruppamenti: elenco e scheda di ogni sede, con superfici, catasto e padiglioni.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Filtri Ambito e Comune",
+      "Elenco / Scheda singola",
+      "Vai a scheda",
+      "Catasto della sede",
+      "Padiglioni",
+      "Correggi sulla mappa"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "immobili",
+       "etichetta": "Immobili",
+       "descrizione": "Edifici in uso, non dismessi."
+      },
+      {
+       "chiave": "terreni",
+       "etichetta": "Terreni",
+       "descrizione": "Terreni dell'ente."
+      },
+      {
+       "chiave": "reddito",
+       "etichetta": "Immobili da reddito",
+       "descrizione": "Immobili e terreni che rendono all'ente (locazioni attive, affitti)."
+      },
+      {
+       "chiave": "dismessi",
+       "etichetta": "Fabbricati dismessi",
+       "descrizione": "Edifici non più in uso."
       }
      ]
     },
@@ -111,46 +151,6 @@
      "stato": "attiva",
      "in_arrivo": false,
      "sottoschede": []
-    },
-    {
-     "chiave": "sedi",
-     "etichetta": "Sedi",
-     "permesso": "patrimonio.sedi",
-     "icona_material": "apartment_outlined",
-     "descrizione": "Edifici, terreni e raggruppamenti: elenco e scheda di ogni sede, con superfici, catasto e padiglioni.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
-     "comandi": [
-      "Filtri Ambito e Comune",
-      "Elenco / Scheda singola",
-      "Vai a scheda",
-      "Catasto della sede",
-      "Padiglioni",
-      "Correggi sulla mappa"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": [
-      {
-       "chiave": "immobili",
-       "etichetta": "Immobili",
-       "descrizione": "Edifici in uso, non dismessi."
-      },
-      {
-       "chiave": "terreni",
-       "etichetta": "Terreni",
-       "descrizione": "Terreni dell'ente."
-      },
-      {
-       "chiave": "reddito",
-       "etichetta": "Immobili da reddito",
-       "descrizione": "Immobili e terreni che rendono all'ente (locazioni attive, affitti)."
-      },
-      {
-       "chiave": "dismessi",
-       "etichetta": "Fabbricati dismessi",
-       "descrizione": "Edifici non più in uso."
-      }
-     ]
     },
     {
      "chiave": "padiglioni",
@@ -253,78 +253,6 @@
    "fonte": "frontend/src/lib/ui/contratti/contratti_page.dart",
    "schede": [
     {
-     "chiave": "tipi",
-     "etichetta": "Tipi di contratto",
-     "permesso": "contratti.tipi",
-     "icona_material": "category_outlined",
-     "descrizione": "Affidamento diretto, accordo quadro, contratto applicativo, gara, global service… Le sigle AQ, CA, BG e GS decidono il codice del contratto.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
-     "comandi": [
-      "Nuova voce",
-      "Elimina (chiude il tipo, che resta sui contratti)"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
-     "chiave": "codici",
-     "etichetta": "Codici",
-     "permesso": "contratti.codici",
-     "icona_material": "gavel_outlined",
-     "descrizione": "Le versioni del codice dei contratti pubblici: ogni contratto tiene quella vigente quando è nato, e i modelli di atto la seguono.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
-     "comandi": [
-      "Nuova voce",
-      "Elimina (solo se non assegnato)"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
-     "chiave": "tipi-ruolo",
-     "etichetta": "Tipi di ruolo",
-     "permesso": "contratti.tipi_ruolo",
-     "icona_material": "badge_outlined",
-     "descrizione": "Ruoli nei contratti (DL, CSE, collaudatore…), con i nomi alternativi con cui vengono riconosciuti.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
-     "comandi": [
-      "Nuova voce",
-      "Elimina"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
-     "chiave": "classificazioni",
-     "etichetta": "Classificazioni",
-     "permesso": "contratti.classificazioni",
-     "icona_material": "label_outline",
-     "descrizione": "Classificazioni funzionali dei contratti e degli ordini di lavoro.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
-     "comandi": [
-      "Nuova voce",
-      "Elimina (chiude)"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
-     "chiave": "categorie",
-     "etichetta": "Categorie",
-     "permesso": "contratti.categorie",
-     "icona_material": "view_list_outlined",
-     "descrizione": "Lavori, forniture, servizi, servizi professionali…: la lettera del codice del contratto (valori fissi).",
-     "chi": "Tutti i gruppi con permesso sulla scheda: sempre in sola lettura.",
-     "comandi": [],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
      "chiave": "contratti",
      "etichetta": "Contratti",
      "permesso": "contratti.contratti",
@@ -417,6 +345,78 @@
      ]
     },
     {
+     "chiave": "tipi",
+     "etichetta": "Tipi di contratto",
+     "permesso": "contratti.tipi",
+     "icona_material": "category_outlined",
+     "descrizione": "Affidamento diretto, accordo quadro, contratto applicativo, gara, global service… Le sigle AQ, CA, BG e GS decidono il codice del contratto.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuova voce",
+      "Elimina (chiude il tipo, che resta sui contratti)"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "codici",
+     "etichetta": "Codici",
+     "permesso": "contratti.codici",
+     "icona_material": "gavel_outlined",
+     "descrizione": "Le versioni del codice dei contratti pubblici: ogni contratto tiene quella vigente quando è nato, e i modelli di atto la seguono.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuova voce",
+      "Elimina (solo se non assegnato)"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "tipi-ruolo",
+     "etichetta": "Tipi di ruolo",
+     "permesso": "contratti.tipi_ruolo",
+     "icona_material": "badge_outlined",
+     "descrizione": "Ruoli nei contratti (DL, CSE, collaudatore…), con i nomi alternativi con cui vengono riconosciuti.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuova voce",
+      "Elimina"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "classificazioni",
+     "etichetta": "Classificazioni",
+     "permesso": "contratti.classificazioni",
+     "icona_material": "label_outline",
+     "descrizione": "Classificazioni funzionali dei contratti e degli ordini di lavoro.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuova voce",
+      "Elimina (chiude)"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "categorie",
+     "etichetta": "Categorie",
+     "permesso": "contratti.categorie",
+     "icona_material": "view_list_outlined",
+     "descrizione": "Lavori, forniture, servizi, servizi professionali…: la lettera del codice del contratto (valori fissi).",
+     "chi": "Tutti i gruppi con permesso sulla scheda: sempre in sola lettura.",
+     "comandi": [],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
      "chiave": "operatori",
      "etichetta": "Operatori",
      "permesso": "contratti.operatori",
@@ -474,7 +474,7 @@
    "chiave": "atti",
    "etichetta": "Atti",
    "icona": "description",
-   "descrizione": "Redazione guidata degli atti dai modelli, fasi dei contratti, libreria normativa, controllo successivo degli atti, modelli e checklist e l'assistente con l'intelligenza artificiale.",
+   "descrizione": "Redazione guidata degli atti dai modelli, l'assistente con l'intelligenza artificiale, fasi dei contratti, libreria normativa, controllo successivo degli atti, modelli e checklist.",
    "fonte": "frontend/src/lib/ui/atti_page.dart",
    "schede": [
     {
@@ -507,6 +507,58 @@
        "chiave": "versioni",
        "etichetta": "Versioni",
        "descrizione": "Cronologia delle versioni dell'atto: impronta, confronto, verifica del file nella cartella e ripristino."
+      }
+     ]
+    },
+    {
+     "chiave": "assistente",
+     "etichetta": "Assistente",
+     "permesso": "atti.assistente",
+     "icona_material": "chat_outlined",
+     "descrizione": "Chat con l'assistente: scrive e rivede testi, riassume e risponde sui documenti che carichi; per argomento risponde sulle norme ufficiali vigenti citandone gli estremi.",
+     "chi": "Tutti gli utenti dell'ente con il modulo assistente e permesso sulla scheda.",
+     "comandi": [
+      "Nuova conversazione",
+      "Carica",
+      "Riassumi",
+      "Confronta",
+      "Estrai…",
+      "Argomento (Generale, Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità)",
+      "Regione",
+      "Integra con il RAG",
+      "Integra con ricerche su internet",
+      "Cerca anche in:",
+      "Riprova",
+      "Copia la risposta",
+      "Invia"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "argomenti",
+       "etichetta": "Argomenti e fonti",
+       "descrizione": "Assistente specialistico: risposte sulle norme vigenti e sui documenti dell'argomento, con gli estremi e l'elenco delle fonti usate; normativa regionale e bandi aperti della regione scelta."
+      },
+      {
+       "chiave": "documenti",
+       "etichetta": "Documenti caricati",
+       "descrizione": "Delibere, determine, leggi o altri documenti caricati nella conversazione; le domande usano solo quelli selezionati."
+      },
+      {
+       "chiave": "cerca-anche-in",
+       "etichetta": "Cerca anche in",
+       "descrizione": "Ricerca nei documenti di un contratto o nei tuoi atti, con estratti citabili."
+      },
+      {
+       "chiave": "citazioni",
+       "etichetta": "Citazioni verificate",
+       "descrizione": "Ogni citazione è un pulsante con l'esito della verifica sul testo del documento (verificata, con tolleranza, in un'altra parte, non verificata)."
+      },
+      {
+       "chiave": "azioni",
+       "etichetta": "Riassumi, Confronta, Estrai",
+       "descrizione": "Azioni sui documenti selezionati."
       }
      ]
     },
@@ -639,58 +691,6 @@
        "chiave": "proposte",
        "etichetta": "Proposte dei redattori",
        "descrizione": "Testi riscritti dai redattori proposti come nuovo testo del modello."
-      }
-     ]
-    },
-    {
-     "chiave": "assistente",
-     "etichetta": "Assistente",
-     "permesso": "atti.assistente",
-     "icona_material": "chat_outlined",
-     "descrizione": "Chat con l'assistente: scrive e rivede testi, riassume e risponde sui documenti che carichi; per argomento risponde sulle norme ufficiali vigenti citandone gli estremi.",
-     "chi": "Tutti gli utenti dell'ente con il modulo assistente e permesso sulla scheda.",
-     "comandi": [
-      "Nuova conversazione",
-      "Carica",
-      "Riassumi",
-      "Confronta",
-      "Estrai…",
-      "Argomento (Generale, Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità)",
-      "Regione",
-      "Integra con il RAG",
-      "Integra con ricerche su internet",
-      "Cerca anche in:",
-      "Riprova",
-      "Copia la risposta",
-      "Invia"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": [
-      {
-       "chiave": "argomenti",
-       "etichetta": "Argomenti e fonti",
-       "descrizione": "Assistente specialistico: risposte sulle norme vigenti e sui documenti dell'argomento, con gli estremi e l'elenco delle fonti usate; normativa regionale e bandi aperti della regione scelta."
-      },
-      {
-       "chiave": "documenti",
-       "etichetta": "Documenti caricati",
-       "descrizione": "Delibere, determine, leggi o altri documenti caricati nella conversazione; le domande usano solo quelli selezionati."
-      },
-      {
-       "chiave": "cerca-anche-in",
-       "etichetta": "Cerca anche in",
-       "descrizione": "Ricerca nei documenti di un contratto o nei tuoi atti, con estratti citabili."
-      },
-      {
-       "chiave": "citazioni",
-       "etichetta": "Citazioni verificate",
-       "descrizione": "Ogni citazione è un pulsante con l'esito della verifica sul testo del documento (verificata, con tolleranza, in un'altra parte, non verificata)."
-      },
-      {
-       "chiave": "azioni",
-       "etichetta": "Riassumi, Confronta, Estrai",
-       "descrizione": "Azioni sui documenti selezionati."
       }
      ]
     }

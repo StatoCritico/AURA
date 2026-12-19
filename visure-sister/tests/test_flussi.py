@@ -176,3 +176,21 @@ def test_portale_chiude_la_sessione(client, portale):
 
     client.portal.call(esci_dal_portale)
     aspetta(lambda: stato(client, sid) == "scaduta")
+
+
+def test_personale_portale_lento(client, portale):
+    """19/12/2026: con il portale lento a passare da «Omonimi» alle province l'elenco risultava
+    «non trovato»; ora il servizio aspetta la pagina nuova a ogni passo."""
+    portale.stato.ritardo_omonimi_s = 2.5
+    try:
+        sid = accedi(client, "21", "personale", CODICE)
+        r = client.post(f"/sessioni/{sid}/lavori", json={
+            "riferimento": "prove", "elementi": "tutti", "documenti": ["attuale_pdf"],
+        })
+        assert r.status_code == 202, r.text
+        d = aspetta_lavoro(client, r.json()["lavoro_id"], 240)
+        assert d["stato"] == "completato", d
+        assert d["totale"] == 3 and d["fatti"] == 3
+        assert all(x["esito"] == "ok" for x in _esiti(d).values())
+    finally:
+        portale.stato.ritardo_omonimi_s = 0.0

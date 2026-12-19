@@ -163,7 +163,7 @@ SEL_BOTTONE_MAPPA_VETTORIALE = "input[type='submit'][value='Estratto vettoriale'
 
 SEL_PERSONALE_CONFERMA_LETTURA = "input[value='Conferma lettura' i], button:has-text('Conferma lettura'), a:has-text('Conferma lettura')"  # visto il 19/12/2026 (Avviso.do)
 SEL_PERSONALE_OMONIMO = "table input[type='radio']"  # ipotesi (scelta nell'Elenco omonimi, se c'è) – DA VERIFICARE
-SEL_PERSONALE_RICERCA_PROVINCE = "input[type='submit'][title='Ricerca province']"  # visto il 19/12/2026
+SEL_PERSONALE_RICERCA_PROVINCE = "input[type='submit'][title='Ricerca province'], input[type='submit'][value*='Ricerca' i], button:has-text('Ricerca')"  # visto il 19/12/2026 (title); value/testo come ripiego
 SEL_PERSONALE_IMMOBILI_PROVINCIA = "input[type='submit'][title^='Immobili ricadenti nella provincia selezionata']"  # visto il 19/12/2026 (uno per provincia)
 SEL_PERSONALE_RIGA_PROVINCIA = "tr"  # la riga che contiene il pulsante Immobili (prima cella = Provincia) – visto il 19/12/2026
 SEL_PERSONALE_INDIETRO = "input[type='submit'][value='Indietro'], input[type='button'][value='Indietro']"  # visto il 19/12/2026

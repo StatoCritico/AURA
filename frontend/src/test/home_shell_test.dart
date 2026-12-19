@@ -415,11 +415,11 @@ void main() {
       expect(find.byType(BarraSchede), findsNWidgets(2));
       expect(find.widgetWithText(Tab, 'Obiettivi'), findsOneWidget);
 
-      // Atti: l'Assistente è l'ultima scheda
+      // Atti: l'Assistente è la seconda scheda, dopo «I miei atti» (19/12/2026)
       await tester.tap(_nelMenu('Atti'));
       await tester.pumpAndSettle();
       final schedeAtti = [for (final t in tester.widgetList<Scheda>(find.byType(Scheda))) t.testo];
-      expect(schedeAtti.last, 'Assistente');
+      expect(schedeAtti.take(2).toList(), ['I miei atti', 'Assistente']);
       await tester.tap(find.widgetWithText(Tab, 'Assistente'));
       await tester.pumpAndSettle();
       expect(find.byType(AssistentePage), findsOneWidget);

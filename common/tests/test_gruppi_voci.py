@@ -37,7 +37,9 @@ class VociMenu(unittest.TestCase):
             else:
                 self.assertNotIn(".", chiave)
         # le schede della prima riga di ogni voce, nell'ordine delle barre
-        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["atti"]][-1], "Assistente")
+        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["atti"]][:2], ["I miei atti", "Assistente"])  # 19/12/2026
+        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["patrimonio"]][:2], ["Mappa", "Sedi"])
+        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["contratti"]][0], "Contratti")
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["trasparenza"]], ["Verifiche ANAC", "Anticorruzione", "Performance"])
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["strumenti"]][-1], "Ricerche e feedback")
         self.assertEqual(G.SECONDARIE["home"], [])
@@ -65,7 +67,8 @@ class VociMenu(unittest.TestCase):
         coppie = re.findall(r"SELECT '([a-z_.]+)'(?: AS voce)?, '([a-z_]+)'", sql)
         # le schede aggiunte dopo la 0080 non vi compaiono: le loro righe le crea l'API
         # (assicura_gruppi) con il permesso iniziale
-        self.assertEqual(coppie, [(f, G.voce_precedente(f)) for f in G.FOGLIE if f not in SCHEDE_DOPO_0080])
+        # stesso insieme di voci; l'ordine del menu può cambiare dopo la 0080 (19/12/2026: Sedi, Contratti, Assistente)
+        self.assertEqual(sorted(coppie), sorted((f, G.voce_precedente(f)) for f in G.FOGLIE if f not in SCHEDE_DOPO_0080))
 
     def test_permessi_predefiniti(self):
         """1/12/2026: Strumenti «Usa» per tutti, Archivi e Amministrazione «Inattivo» tranne Admin,

@@ -3,6 +3,16 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 19/12/2026 (sera) – Ordine delle schede; visure: passi verso l'elenco delle province
+
+Istruzioni: `deploy/datitec/aggiornamenti/2026-12-19_menu_visure.md`.
+
+- **Ordine delle schede**: in Patrimonio **Sedi** subito a destra di Mappa; in Contratti **Contratti** per prima; in
+  Atti **Assistente** seconda, dopo «I miei atti» (app, `common/gruppi.py`, matrice dei permessi, sito).
+- **Visure, Consultazione personale**: il servizio arriva all'elenco delle province a passi (nota informativa,
+  Omonimi, Ricerca province), aspettando la pagina nuova dopo ogni invio, entro 60 s; se non la trova, il messaggio
+  dice su quale pagina si è fermato e, con `VISURE_LOG_PAGES=1`, ogni passo è salvato per la diagnosi.
+
 ## 19/12/2026 – Versione generale: territorio dell'ente, niente riferimenti al primo ente nel codice
 
 I valori del primo ente scritti nel codice diventano impostazioni. Istruzioni (insieme al compose qui sotto):
