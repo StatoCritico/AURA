@@ -11,12 +11,13 @@ import 'tabelle_riferimento.dart';
 
 /// Scheda singola di un contratto: i dati (tutte le colonne) e le schede annidate
 /// secondo la famiglia (campo `schede` dell'API): accordo quadro → Contratti applicativi;
-/// affidamento, contratto applicativo, gara e global service → Ordini di lavoro (AURA) e
-/// Interventi; tutti → Ruoli; servizio professionale → i ruoli che il professionista copre sui
-/// contratti serviti; sempre la Cronologia (eventi con fonte, D2: cronologia.dart), i Documenti
+/// tutte le altre famiglie → Ordini di lavoro (dal 19/12/2026 unico oggetto al posto degli
+/// Interventi, decisione dell'utente: «gli interventi sono superati, diventano OdL per tutti»);
+/// tutti → Ruoli; servizio professionale → i ruoli che il professionista copre sui contratti
+/// serviti; sempre la Cronologia (eventi con fonte, D2: cronologia.dart), i Documenti
 /// (A2: ricerca nel testo dei file della cartella, comune/ricerca_documenti.dart) e lo Storico
-/// delle modifiche (trigger del database). Interventi e ruoli erano specchi di Bitrix24: dal
-/// 18/12/2026 si scrivono in AURA (decisione dell'utente: AURA autonoma da Bitrix24).
+/// delle modifiche (trigger del database). I ruoli erano specchi di Bitrix24: dal 18/12/2026 si
+/// scrivono in AURA (decisione dell'utente: AURA autonoma da Bitrix24).
 class SchedaContratto extends StatelessWidget {
   const SchedaContratto({
     super.key,
@@ -69,9 +70,7 @@ class SchedaContratto extends StatelessWidget {
           'applicativi' => ('Contratti applicativi', Icons.account_tree_outlined,
               _Applicativi(contrattoId: id, riferimenti: riferimenti)),
           'ordini_lavoro' => ('Ordini di lavoro', Icons.assignment_outlined,
-              _OrdiniLavoro(contrattoId: id, solaLettura: solaLettura)),
-          'interventi' => ('Interventi', Icons.construction_outlined,
-              _Interventi(contrattoId: id, riferimenti: riferimenti, solaLettura: solaLettura)),
+              _OrdiniLavoro(contrattoId: id, riferimenti: riferimenti, solaLettura: solaLettura)),
           'ruoli_mappati' => ('Ruoli coperti', Icons.badge_outlined,
               _Ruoli(contrattoId: id, riferimenti: riferimenti, mappati: true, solaLettura: solaLettura)),
           _ => ('Ruoli', Icons.badge_outlined, _Ruoli(contrattoId: id, riferimenti: riferimenti, solaLettura: solaLettura)),
@@ -127,12 +126,16 @@ class _ApplicativiState extends State<_Applicativi> {
       );
 }
 
-/// Ordini di lavoro di un affidamento o di un contratto applicativo: progetto, avvio,
-/// importo e capitolo contabile; ruoli e contabilità restano del contratto.
+/// Ordini di lavoro del contratto (19/12/2026: al posto degli interventi, in tutte le famiglie tranne
+/// gli accordi quadro). Nome «AQ03CA04 OdL 02»; ogni OdL ha importo, inizio e fine dei lavori. Fuori dai
+/// contratti applicativi (`contabilita_per_odl`) ogni OdL ha la sua contabilità: sottocartella
+/// «OdL NN» in 49_Contab, atti contabili collegati, contabilizzato, liquidato e residuo; nei contratti
+/// applicativi SAL e certificati di pagamento seguono il contratto.
 class _OrdiniLavoro extends StatefulWidget {
-  const _OrdiniLavoro({required this.contrattoId, required this.solaLettura});
+  const _OrdiniLavoro({required this.contrattoId, required this.riferimenti, required this.solaLettura});
 
   final Object contrattoId;
+  final Map<String, dynamic> riferimenti;
   final bool solaLettura;
 
   @override
@@ -158,64 +161,87 @@ class _OrdiniLavoroState extends State<_OrdiniLavoro> {
     }
   }
 
+  List<(Object?, String)> get _classificazioni => [
+        for (final c in (widget.riferimenti['classificazioni'] as List? ?? const []).cast<Map<String, dynamic>>())
+          (c['id'] as Object?, '${c['sigla']} – ${c['denominazione']}'),
+      ];
+
   @override
   Widget build(BuildContext context) {
     final m = !widget.solaLettura;
     return Caricamento<Map<String, dynamic>>(
       future: _ordini,
       riprova: _ricarica,
-      builder: (context, dati) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _RiepilogoOrdini(dati: dati),
-        Expanded(child: TabellaScheda(
-        colonne: [
-          const ColonnaTabella('codice', 'OdL', larghezza: 150),
-          ColonnaTabella('stato', 'Stato', tipo: TipoColonna.scelta, larghezza: 120, modificabile: m,
-              scelte: [for (final st in (dati['stati'] as List? ?? const [])) (st, '$st')]),
-          ColonnaTabella('oggetto', 'Oggetto', tipo: TipoColonna.testoLungo, larghezza: 340, modificabile: m),
-          ColonnaTabella('sede_id', 'Sede', tipo: TipoColonna.scelta, larghezza: 240, modificabile: m,
-              scelte: [for (final x in (dati['sedi'] as List? ?? const []).cast<Map<String, dynamic>>()) (x['id'], '${x['etichetta']}')]),
-          ColonnaTabella('progetto', 'Progetto', larghezza: 220, modificabile: m),
-          ColonnaTabella('cup', 'CUP', larghezza: 140, modificabile: m),
-          ColonnaTabella('data_emissione', 'Emesso il', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
-          ColonnaTabella('data_avvio', 'Avvio', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
-          ColonnaTabella('data_fine', 'Fine', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
-          ColonnaTabella('importo', 'Importo', tipo: TipoColonna.importo, larghezza: 140, modificabile: m),
-          ColonnaTabella('capitolo', 'Capitolo contabile', larghezza: 160, modificabile: m),
-          ColonnaTabella('note', 'Note', tipo: TipoColonna.testoLungo, larghezza: 260, modificabile: m),
-        ],
-        righe: (dati['ordini'] as List).cast<Map<String, dynamic>>(),
-        vuota: 'Nessun ordine di lavoro',
-        titoloScheda: (r) => '${r['codice'] ?? 'OdL n. ${r['numero']}'} ${r['progetto'] ?? ''}',
-        onSelezione: (r) => setState(() => _selezionato = r),
-        onSalvaCampo: widget.solaLettura ? null : (riga, campo, valore) => _api.modificaOrdine(riga['id'] as String, {campo: valore}),
-        azioni: [
-          // AURA: con «Mostra» (sola consultazione) visibili ma disattivati
-          AzioneModifica(
-            consultazione: !m,
-            child: FilledButton.tonalIcon(
-              onPressed: () => _esegui(() => _api.nuovoOrdine(widget.contrattoId, {})),
-              icon: const Icon(Icons.add),
-              label: const Text('Nuovo ordine di lavoro'),
-            ),
-          ),
-          AzioneModifica(
-            consultazione: !m,
-            child: IconButton(
-              tooltip: 'Elimina l\'ordine selezionato',
-              onPressed: _selezionato == null
-                  ? null
-                  : () async {
-                      final o = _selezionato!;
-                      if (await conferma(context, 'Eliminare l\'ordine di lavoro?', 'OdL n. ${o['numero']} sarà eliminato.')) {
-                        await _esegui(() => _api.eliminaOrdine(o['id'] as String));
-                      }
-                    },
-              icon: IconaElimina(attiva: _selezionato != null),
-            ),
-          ),
-        ],
-      )),
-      ]),
+      builder: (context, dati) {
+        final contabilita = dati['contabilita_per_odl'] == true;
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _RiepilogoOrdini(dati: dati),
+          Expanded(
+              child: TabellaScheda(
+            colonne: [
+              const ColonnaTabella('nome', 'OdL', larghezza: 170),
+              ColonnaTabella('stato', 'Stato', tipo: TipoColonna.scelta, larghezza: 120, modificabile: m,
+                  scelte: [for (final st in (dati['stati'] as List? ?? const [])) (st, '$st')]),
+              ColonnaTabella('oggetto', 'Oggetto', tipo: TipoColonna.testoLungo, larghezza: 340, modificabile: m),
+              ColonnaTabella('importo', 'Importo', tipo: TipoColonna.importo, larghezza: 140, modificabile: m),
+              ColonnaTabella('data_avvio', 'Inizio lavori', tipo: TipoColonna.data, larghezza: 120, modificabile: m),
+              ColonnaTabella('data_fine', 'Fine lavori', tipo: TipoColonna.data, larghezza: 120, modificabile: m),
+              if (contabilita) ...const [
+                ColonnaTabella('contabilizzato', 'Contabilizzato', tipo: TipoColonna.importo, larghezza: 140),
+                ColonnaTabella('liquidato', 'Liquidato', tipo: TipoColonna.importo, larghezza: 140),
+                ColonnaTabella('residuo_contabile', 'Residuo', tipo: TipoColonna.importo, larghezza: 140),
+                ColonnaTabella('atti_contabili', 'Atti contabili', tipo: TipoColonna.intero, larghezza: 110),
+                ColonnaTabella('cartella_contabile', 'Cartella', larghezza: 160),
+              ],
+              ColonnaTabella('sede_id', 'Sede', tipo: TipoColonna.scelta, larghezza: 240, modificabile: m,
+                  scelte: [for (final x in (dati['sedi'] as List? ?? const []).cast<Map<String, dynamic>>()) (x['id'], '${x['etichetta']}')]),
+              ColonnaTabella('categoria', 'Categoria', tipo: TipoColonna.scelta, larghezza: 120, modificabile: m,
+                  scelte: [for (final c in (dati['categorie'] as List? ?? const [])) (c, '$c')]),
+              ColonnaTabella('classificazione_id', 'Classificazione', tipo: TipoColonna.scelta, larghezza: 200, modificabile: m,
+                  scelte: _classificazioni),
+              ColonnaTabella('progetto', 'Progetto', larghezza: 220, modificabile: m),
+              ColonnaTabella('cup', 'CUP', larghezza: 140, modificabile: m),
+              ColonnaTabella('data_emissione', 'Emesso il', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
+              ColonnaTabella('capitolo', 'Capitolo contabile', larghezza: 160, modificabile: m),
+              ColonnaTabella('rup_nome', 'RUP', larghezza: 160, modificabile: m),
+              ColonnaTabella('note', 'Note', tipo: TipoColonna.testoLungo, larghezza: 260, modificabile: m),
+              const ColonnaTabella('codice_precedente', 'Già intervento', larghezza: 120),
+            ],
+            righe: (dati['ordini'] as List).cast<Map<String, dynamic>>(),
+            vuota: 'Nessun ordine di lavoro',
+            titoloScheda: (r) => [r['nome'] ?? 'OdL ${r['numero']}', r['oggetto']].whereType<String>().join(' – '),
+            onSelezione: (r) => setState(() => _selezionato = r),
+            onSalvaCampo: widget.solaLettura ? null : (riga, campo, valore) => _api.modificaOrdine(riga['id'] as String, {campo: valore}),
+            azioni: [
+              // AURA: con «Mostra» (sola consultazione) visibili ma disattivati
+              AzioneModifica(
+                consultazione: !m,
+                child: FilledButton.tonalIcon(
+                  onPressed: () => _esegui(() => _api.nuovoOrdine(widget.contrattoId, {})),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Nuovo ordine di lavoro'),
+                ),
+              ),
+              AzioneModifica(
+                consultazione: !m,
+                child: IconButton(
+                  tooltip: 'Elimina l\'ordine selezionato',
+                  onPressed: _selezionato == null
+                      ? null
+                      : () async {
+                          final o = _selezionato!;
+                          if (await conferma(context, 'Eliminare l\'ordine di lavoro?',
+                              '${o['nome'] ?? 'OdL ${o['numero']}'} sarà eliminato (con atti collegati si può solo annullare).')) {
+                            await _esegui(() => _api.eliminaOrdine(o['id'] as String));
+                          }
+                        },
+                  icon: IconaElimina(attiva: _selezionato != null),
+                ),
+              ),
+            ],
+          )),
+        ]);
+      },
     );
   }
 }
@@ -251,6 +277,10 @@ class _RiepilogoOrdini extends StatelessWidget {
         voce('Importo del contratto', dati['importo_contratto'] == null ? '—' : euro(dati['importo_contratto'])),
         voce('Residuo', residuo == null ? '—' : euro(residuo),
             colore: residuo != null && residuo < 0 ? tema.colorScheme.error : null),
+        voce('Contabilità', dati['contabilita_per_odl'] == true ? 'per OdL' : 'del contratto',
+            sotto: dati['contabilita_per_odl'] == true
+                ? 'ogni OdL: cartella «OdL NN» in 49_Contab, SAL e certificati propri'
+                : 'contratto applicativo: SAL e certificati seguono il contratto'),
       ]),
     );
   }
@@ -391,106 +421,6 @@ class _RuoliState extends State<_Ruoli> {
   }
 }
 
-/// Categorie degli interventi (vincolo ck_interventi_categoria).
-const categorieInterventi = ['lavori', 'servizi', 'forniture'];
-
-/// Interventi collegati al contratto. Dal 18/12/2026 si scrivono in AURA (prima specchio degli
-/// Interventi di Bitrix24); l'ID Bitrix24 è tecnico.
-class _Interventi extends StatefulWidget {
-  const _Interventi({required this.contrattoId, required this.riferimenti, this.solaLettura = false});
-
-  final Object contrattoId;
-  final Map<String, dynamic> riferimenti;
-  final bool solaLettura;
-
-  @override
-  State<_Interventi> createState() => _InterventiState();
-}
-
-class _InterventiState extends State<_Interventi> {
-  late final ContrattiApi _api = ContrattiApi(apiDi(context));
-  late Future<List<Map<String, dynamic>>> _righe = _api.interventi(widget.contrattoId);
-  Map<String, dynamic>? _selezionato;
-
-  void _ricarica() => setState(() {
-        _selezionato = null;
-        _righe = _api.interventi(widget.contrattoId);
-      });
-
-  List<(Object?, String)> get _classificazioni => [
-        for (final c in (widget.riferimenti['classificazioni'] as List? ?? const []).cast<Map<String, dynamic>>())
-          (c['id'] as Object?, '${c['sigla']} – ${c['denominazione']}'),
-      ];
-
-  Future<void> _nuovo() async {
-    final dati = await chiediNuovaRiga(context, 'Nuovo intervento', [
-      campoNuovo('titolo', 'Titolo', obbligatorio: true),
-      campoNuovo('categoria', 'Categoria', obbligatorio: true, scelte: [for (final c in categorieInterventi) (c, c)]),
-      campoNuovo('codice', 'Codice'),
-      campoNuovo('classificazione_id', 'Classificazione', scelte: _classificazioni),
-    ]);
-    if (dati == null) return;
-    try {
-      await _api.nuovoIntervento(widget.contrattoId, dati);
-      _ricarica();
-    } catch (e) {
-      if (mounted) mostraErrore(context, e);
-    }
-  }
-
-  Future<void> _elimina() async {
-    final r = _selezionato!;
-    if (!await conferma(context, 'Eliminare l\'intervento?', '«${r['titolo'] ?? ''}» sarà chiuso (non si cancella).')) return;
-    try {
-      await _api.eliminaIntervento(r['id'] as Object);
-      _ricarica();
-    } catch (e) {
-      if (mounted) mostraErrore(context, e);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final m = !widget.solaLettura;
-    return Caricamento<List<Map<String, dynamic>>>(
-      future: _righe,
-      riprova: _ricarica,
-      builder: (context, righe) => TabellaScheda(
-        colonne: [
-          ColonnaTabella('codice', 'Codice', larghezza: 100, modificabile: m),
-          ColonnaTabella('titolo', 'Titolo', tipo: TipoColonna.testoLungo, larghezza: 360, modificabile: m),
-          ColonnaTabella('categoria', 'Categoria', tipo: TipoColonna.scelta, larghezza: 110, modificabile: m,
-              scelte: [for (final c in categorieInterventi) (c, c)]),
-          ColonnaTabella('stato', 'Fase', tipo: TipoColonna.scelta, larghezza: 140, modificabile: m,
-              scelte: _fasi(widget.riferimenti)),
-          ColonnaTabella('classificazione_id', 'Classificazione', tipo: TipoColonna.scelta, larghezza: 200, modificabile: m,
-              scelte: _classificazioni),
-          ColonnaTabella('ordine_di_lavoro', 'Ordine di lavoro', larghezza: 130, modificabile: m),
-          ColonnaTabella('importo', 'Importo', tipo: TipoColonna.importo, larghezza: 130, modificabile: m),
-          ColonnaTabella('data_inizio', 'Inizio', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
-          ColonnaTabella('data_fine', 'Fine', tipo: TipoColonna.data, larghezza: 110, modificabile: m),
-          ColonnaTabella('rup_nome', 'RUP', larghezza: 160, modificabile: m),
-          ColonnaTabella('note', 'Note', tipo: TipoColonna.testoLungo, larghezza: 260, modificabile: m),
-          const ColonnaTabella('bitrix_id', 'ID Bitrix24', tipo: TipoColonna.intero, larghezza: 100),
-        ],
-        righe: righe,
-        vuota: 'Nessun intervento collegato',
-        titoloScheda: (r) => '${r['codice'] ?? ''} ${r['titolo'] ?? ''}',
-        onSelezione: (r) => setState(() => _selezionato = r),
-        onSalvaCampo:
-            widget.solaLettura ? null : (riga, campo, valore) => _api.modificaIntervento(riga['id'] as Object, {campo: valore}),
-        azioni: _azioniRiga(
-          solaLettura: widget.solaLettura,
-          nuovo: 'Nuovo intervento',
-          onNuovo: _nuovo,
-          selezionata: _selezionato,
-          onElimina: _elimina,
-        ),
-      ),
-    );
-  }
-}
-
 /// Storico delle modifiche del contratto (scritto dal trigger del database, anche per le modifiche
 /// fatte da AURA e dalle copie notturne).
 class _Storico extends StatelessWidget {
@@ -516,6 +446,6 @@ class _Storico extends StatelessWidget {
       );
 }
 
-/// Fasi di interventi e ruoli: lo stesso elenco dei contratti (riferimenti['fasi']).
+/// Fasi dei ruoli: lo stesso elenco dei contratti (riferimenti['fasi']).
 List<(Object?, String)> _fasi(Map<String, dynamic> riferimenti) =>
     [for (final f in (riferimenti['fasi'] as List? ?? const [])) (f as Object?, '$f')];

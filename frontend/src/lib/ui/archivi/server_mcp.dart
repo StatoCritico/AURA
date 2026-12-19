@@ -5,6 +5,7 @@ import '../comuni.dart';
 import '../crediti.dart';
 import '../permessi.dart';
 import 'strumenti_server_mcp.dart'; // A5: classificazione degli strumenti (mikeoss/strumenti)
+import 'siseps.dart';
 
 /// Archivi → Server MCP (AURA, 29/11/2026): i server Model Context Protocol che danno ad AURA dati
 /// esterni (norme di Normattiva, dati catastali di Zornade, contratti pubblici di ANAC...). Una
@@ -46,6 +47,7 @@ class _ServerMcpPanelState extends State<ServerMcpPanel> {
     'zornade' => Icons.map_outlined,
     'anac' => Icons.gavel_outlined,
     'specialistica' => Icons.school_outlined,
+    'siseps' => Icons.local_hospital_outlined,
     _ when codice.startsWith('normattiva') => Icons.menu_book_outlined,
     _ => Icons.hub_outlined,
   };
@@ -83,6 +85,9 @@ class _ServerMcpPanelState extends State<ServerMcpPanel> {
               '«Assistente specialistico» dà all\'assistente le fonti ufficiali per argomento e i bandi aperti '
                   '(contenitore mcp-specialistica): se è disattivato o non risponde l\'assistente usa il recupero '
                   'interno e lo dice nella risposta.',
+              '«Dati ospedalieri SISEPS» dà posti letto e giornate di degenza dell\'azienda (contenitore mcp-siseps) '
+                  'dalla copia che il worker controlla ogni notte; nella sua scheda si abbinano gli stabilimenti '
+                  'alle sedi di AURA.',
               'Interno o esterno: un server esterno riceve dati che escono dall\'ente, perciò ogni richiesta passa '
                   'dal controllo delle uscite (Amministrazione → Riservatezza) e resta nel registro. I server nuovi '
                   'sono esterni; interno solo se gira nella rete dell\'ente.',
@@ -308,6 +313,8 @@ class _SchedaServerState extends State<_SchedaServer> {
         ),
         // A5 (mikeoss/strumenti): strumenti con classificazione lettura/scrittura, per ente
         StrumentiServerMcp(serverId: s['id'] as String, abilitato: (s['url'] as String? ?? '').isNotEmpty),
+        // SISEPS (19/12/2026): copia locale dei dati e abbinamento stabilimenti → sedi
+        if (s['codice'] == 'siseps') const SisepsPanel(),
         CreditiPagina(switch (s['codice']) {
           'normattiva' => const ['normattiva-mcp', 'supergateway', 'normattiva'],
           'zornade' => const ['zornade-mcp'],

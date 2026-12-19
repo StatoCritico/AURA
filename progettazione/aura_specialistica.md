@@ -545,6 +545,42 @@ cartella montata assente, argomento rinominato).
   (`dettagli.ripreso`; alla seconda interruzione si chiude). Caso del 20/12/2026: worker ricostruito durante il
   primo giro, rimasto «in corso» senza lavorare.
 
+## Argomento «Sanità» (19/12/2026)
+
+Richiesta dell'utente del 19/12/2026: nelle fonti dell'assistente un **gruppo di leggi «Sanità»** con le norme su
+strutture sanitarie, ospedali ed edilizia sanitaria (anche quelle raccolte in TechnoDB) e le **norme regionali su
+autorizzazione e accreditamento**. Nessuna migrazione e nessun cambiamento del codice: gli argomenti vengono dal
+pacchetto (`argomenti.yaml`), il pulsante dell'assistente e Archivi → Argomenti li leggono dall'API.
+
+- `argomenti.yaml` (versione **2026.12.5**): argomento `sanita` «Sanità», ordine 80 → cartella dell'archivio
+  `08_Sanità`. `common/specialistica/__init__.py` (`ARGOMENTI`) e le guide del frontend lo citano.
+- `specialistica/sanita.yaml` (nazionale): D.Lgs. 502/1992, D.P.R. 14/1/1997, D.M. 19/12/2022 (efficacia sospesa
+  fino al 31/12/2026 dall'art. 36 L. 193/2024), L. 118/2022 e 193/2024, Intese Stato-Regioni 259/CSR 2012 e 32/CSR
+  2015, DD.MM. 70/2015 e 77/2022, edilizia sanitaria (art. 20 L. 67/1988, D.M. 321/1989, D.L. 396/1993, L. 135/1990),
+  prevenzione incendi delle strutture sanitarie (DD.MM. 18/9/2002, 19/3/2015, 20/2/2020, 29/3/2021, 238/2007, circ.
+  99/1964 ossigeno liquido), gas medicinali e dispositivi medici (D.Lgs. 219/2006, Reg. UE 2017/745, D.Lgs. 137/2022,
+  D.Lgs. 46/1997 abrogato), tessuti e cellule (D.Lgs. 191/2007), radioprotezione (D.Lgs. 101/2020, 230/1995
+  abrogato), risonanza magnetica, rifiuti sanitari, legionella, polizia mortuaria, linee guida ISPESL (sale
+  operatorie, camere iperbariche) e norme tecniche di riferimento (UNI 11425, UNI EN ISO 7396-1/-2, UNI 11100,
+  UNI EN ISO 9170-1, UNI EN 14931, UNI EN ISO 14644-1, CEI 64-8). Le voci già presenti in altri argomenti sono
+  **ripetute con la stessa chiave** (la chiave è unica solo dentro un elenco).
+- `specialistica/regioni/emilia_romagna/sanita.yaml`: L.R. 22/2019 (e 34/1998 abrogata), 29/2004, 4/2008, 2/2003;
+  autorizzazione (D.G.R. 327/2004, 1919/2023, 2520/2004; 555/2000 superata); accreditamento (requisiti generali
+  D.G.R. 1314/2024 confermati dalla 691/2025, che sostituiscono la 1943/2017; disposizioni operative 886/2022;
+  2212/2019, 2114/2022, 53/2013, 884/2013, 1604/2015, programmazione 973/2019, 466/2021, 1023/2023, 990/2024;
+  determinazioni OTA 10165/2020, 8064/2020, 13713/2021); i **requisiti specifici** per disciplina (23 delibere
+  dall'elenco dell'Agenzia sanitaria e sociale regionale); rete ospedaliera (2040/2015); socio-sanitario (564/2000,
+  1423/2015, 772/2007, 514/2009, 1638/2024 sospesa dalla 1110/2025, 1076/2026). Estremi e date dalla banca dati
+  degli atti della Regione (servizissiir), leggi da Demetra.
+- Sorveglianza: raccoglitore `portali` sulle pagine «Normativa regionale» e «Requisiti specifici» dell'Agenzia
+  sanitaria e sociale regionale (assr.regione.emilia-romagna.it) e «Autorizzazione e accreditamento sanitario» del
+  portale Salute; la pagina della normativa socio-sanitaria con le parole chiave accreditamento, autorizzazione,
+  requisiti (esclude le delibere sulla sola remunerazione). Prova del 19/12/2026 dal container con
+  `voci_html`/`novita_da`: 17, 27, 5 e 23 atti riconosciuti. BURERT e Demetra con parole chiave dell'accreditamento.
+- Nell'elenco regionale `edilizia` la D.G.R. 1943/2017 è ora `abrogato` (sostituita dalla 1314/2024).
+- Non raggiungibili dal cloud: le pagine del Ministero della Salute (salute.gov.it risponde 403) e la sezione
+  accreditamento di AGENAS (404): non sono tra le pagine sorvegliate, da aggiungere dopo una prova da datitec.
+
 ## Cosa resta
 
 - Provare i quattro raccoglitori su datitec (rete reale) e correggere indirizzi e letture se servono.

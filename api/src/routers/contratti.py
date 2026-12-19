@@ -16,9 +16,12 @@ lavoro.
 - `/contratti`: filtri anno, classificazione, categoria, operatore, famiglia (Diretti = Affidamenti
   e Servizi professionali, Accordi quadro, Contratti applicativi, Gare, Global), tipo, accordo
   quadro, fase, RUP;
-  scheda con le schede annidate: applicativi di un accordo quadro, ordini di lavoro (AURA),
-  interventi e ruoli (prima specchi di Bitrix24, dal 18/12/2026 modificabili in AURA: `/interventi`,
-  `/ruoli`), storico (trigger del database).
+  scheda con le schede annidate: applicativi di un accordo quadro, ordini di lavoro (AURA; dal
+  19/12/2026 unico oggetto al posto degli interventi, nome «AQ03CA04 OdL 02», contabilità per OdL fuori
+  dai contratti applicativi: common/contratti/odl.py e contabilita_odl.py), ruoli (prima specchio di
+  Bitrix24, dal 18/12/2026 modificabili in AURA: `/ruoli`), storico (trigger del database). Gli
+  interventi (`/contratti/<id>/interventi`) restano solo in lettura: la migrazione 0115 li ha copiati
+  negli OdL. `/odl/riconosci`: un riferimento scritto a un OdL («OdL 4.02», «AQ3CA4-OdL2») risolto.
   Regole: codice, anno, categoria, progressivo e sigla fissi dalla creazione (il codice lo
   assegna il trigger), fase e classificazione modificabili (dal 18/12/2026), RUP scelto
   dalla tabella rup, nessuna cancellazione (valido_al). `/contratti/<id>/dati-atto`: i dati
@@ -46,6 +49,7 @@ from common.contratti import (
     MACRO_ACCORDO_QUADRO,
     MACRO_AFFIDAMENTO,
     MACRO_CON_ORDINI,
+    ha_ordini,
     MACRO_FILTRI,
     MACRO_GLOBAL,
     MACRO_TIPI,
@@ -57,11 +61,14 @@ from common.contratti import (
     schede_annidate,
     servizio_professionale,
 )
+from common.contratti import assistenti
 from common.contratti import importazione as imp
 from common.contratti import rup_anagrafica as ra
 from common.contratti import rup_import as ri
 from common.contratti import tipi_ruolo as tr
 from common.contratti import vocabolari as voc
+from common.contratti import contabilita_odl as codl
+from common.contratti import odl as odl_nomi
 from common.contratti.modelli import ContrattoAura, OrdineLavoro
 from common.cifratura import ErroreCifratura
 from common.nocobase import scrittura
@@ -702,6 +709,8 @@ _NON_MODIFICABILI = {
     "codice": "il codice lo assegna il database alla creazione e non si cambia",
     "progressivo": "il progressivo lo assegna il database alla creazione",
     "codice_appalti_id_nocobase": "campo del servizio di documenti di NocoBase",
+    # 19/12/2026: lo scrivono solo il RUP del contratto e l'amministratore (routers/assistenti_rup.py)
+    "assistente_rup_email": "l'assistente al RUP si sceglie in Contratti → Assistenti (RUP del contratto o amministratore)",
 }
 _FISSI = ("anno", "categoria", "sigla_operatore")
 
@@ -736,8 +745,9 @@ class ContrattoIn(BaseModel):
     # fase e classificazione: dal 18/12/2026 si modificano in AURA (prima le decideva Bitrix24)
     stato: str | None = Field(None, max_length=20)
     classificazione_id: int | None = None
-    # campo che non si scrive: si accetta per dare un messaggio chiaro
+    # campi che non si scrivono qui: si accettano per dare un messaggio chiaro
     progressivo: int | None = None
+    assistente_rup_email: str | None = None
 
 
 _CAMPI_AURA = ("codice_appalti_id", "data_nascita")
@@ -798,6 +808,7 @@ def _vista_contratto(c: Contratto, nomi: _Nomi) -> dict:
         "operatore": nomi.operatori.get(c.operatore_id),
         "rup": rup.nome if rup else None,
         "rup_nome_firma": (rup.nome_firma if rup and "nome_firma" in nomi.colonne_rup else None) or (rup.nome if rup else None),
+        "assistente_rup": _nome_assistente(c, nomi),  # 19/12/2026, colonna della migrazione 0116
         "codice_appalti_aura_id": codice_id,  # nome tenuto per l'app: è contratti.codice_appalti_id
         "ccnn": codice.codice if codice else None,
         "codice_appalti": codice.denominazione if codice else None,
@@ -808,6 +819,14 @@ def _vista_contratto(c: Contratto, nomi: _Nomi) -> dict:
         "importo_contrattuale": _num(c.importo),
     })  # fmt: skip
     return vista
+
+
+def _nome_assistente(c: Contratto, nomi: _Nomi) -> str | None:
+    email = getattr(c, "assistente_rup_email", None) if "assistente_rup_email" in nomi.colonne else None
+    if not email:
+        return None
+    r = nomi.rup.get(email.lower())
+    return r.nome if r and r.nome else email
 
 
 async def _contratto(contratto_id: int) -> Contratto:
@@ -861,8 +880,14 @@ async def _query_contratti():
     testo = (request.args.get("q") or "").strip().lower()
     if testo:
         simile = f"%{testo}%"
-        q = q.where(or_(*[func.lower(c).like(simile) for c in (Contratto.titolo, Contratto.oggetto_breve, Contratto.codice,
-                                                                Contratto.cig, Contratto.cup, Contratto.determina_numero)]))  # fmt: skip
+        condizioni = [func.lower(c).like(simile) for c in (Contratto.titolo, Contratto.oggetto_breve, Contratto.codice,
+                                                            Contratto.cig, Contratto.cup, Contratto.determina_numero)]  # fmt: skip
+        # 19/12/2026: «AQ3CA4», «AQ3CA4 OdL 2», «AQ03CA04-OdL02» trovano il contratto AQ03CA04 (odl.py)
+        rif = odl_nomi.interpreta_odl(testo)
+        codice = (rif.contratto if rif is not None else None) or odl_nomi.normalizza_codice(testo)
+        if codice:
+            condizioni.append(Contratto.codice == codice)
+        q = q.where(or_(*condizioni))
     return q
 
 
@@ -1055,7 +1080,10 @@ async def modifica_contratto(contratto_id: int):
         await s.rollback()
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato la modifica: {messaggio_errore(e)}") from e
     await _aggiorna_aura(c, dati_aura, nascita_predefinita=_nascita(c, set(await colonne_presenti(s, Contratto))))
-    audit(db(), utente(), "contratti.contratti", str(c.id), "MODIFICA", {"campi": sorted([*dati, *dati_aura])})
+    # assistente al RUP (19/12/2026): con un nuovo RUP resta ma è da confermare (common/contratti/assistenti.py)
+    avviso_assistente = await assistenti.dopo_cambio_rup(s, c, _chi()) if rup_cambiato else None
+    audit(db(), utente(), "contratti.contratti", str(c.id), "MODIFICA",
+          {"campi": sorted([*dati, *dati_aura]), **({"assistente_rup": avviso_assistente} if avviso_assistente else {})})
     await _salva(s, db())
     if rup_cambiato and dati.get("rup_email"):
         # AURA alimenta Bitrix24: invio immediato del nuovo RUP (progettazione/aura_bitrix.md)
@@ -1064,7 +1092,10 @@ async def modifica_contratto(contratto_id: int):
         await accoda_dopo_modifica("contratto", contratti_id=[contratto_id])
     c = await _contratto(contratto_id)
     await scrittura.ricarica(s, c)
-    return _vista_contratto(c, await _Nomi.carica([c]))
+    vista = _vista_contratto(c, await _Nomi.carica([c]))
+    if avviso_assistente:
+        vista["avviso_assistente"] = avviso_assistente
+    return vista
 
 
 @bp.delete("/contratti/<int:contratto_id>")
@@ -1111,35 +1142,32 @@ async def applicativi(contratto_id: int):
 @bp.get("/contratti/<int:contratto_id>/interventi")
 @lettura
 async def interventi(contratto_id: int):
-    """Interventi collegati al contratto (prima specchio di Bitrix24; dal 18/12/2026 si scrivono anche in AURA)."""
+    """Interventi collegati al contratto, SOLO IN LETTURA dal 19/12/2026 (decisione dell'utente: «gli
+    interventi sono superati, diventano OdL per tutti»): la migrazione 0115 li ha copiati negli ordini
+    di lavoro; per ciascuno `odl` è il nome dell'OdL che lo sostituisce (vuoto se non convertito)."""
     c = await _contratto(contratto_id)
     s = _nb()
     q = (await scrittura.seleziona(s, Intervento)).where(Intervento.contratto_id == c.id)
-    return {"interventi": [_vista_intervento(i) for i in await s.scalars(q.order_by(Intervento.codice))]}
+    righe = list(await s.scalars(q.order_by(Intervento.codice)))
+    convertiti = {}
+    if righe:
+        qo = select(OrdineLavoro.intervento_id, OrdineLavoro.numero).where(
+            OrdineLavoro.ente_id == ente_id(), OrdineLavoro.intervento_id.in_([i.id for i in righe]))
+        convertiti = {i: odl_nomi.nome_odl(c.codice, n) for i, n in (await db().execute(qo)).all()}
+    return {"interventi": [{**_vista_intervento(i), "odl": convertiti.get(i.id)} for i in righe],
+            "sola_lettura": True, "avviso": AVVISO_INTERVENTI}
 
 
-# --- Interventi e ruoli scritti da AURA (18/12/2026) ------------------------------------------------
-# Decisione dell'utente: «aura deve essere autonoma anche da bitrix24». Le righe create da AURA hanno
-# bitrix_id vuoto (la migrazione 0109 lo rende facoltativo); bitrix_id non si scrive mai a mano.
+AVVISO_INTERVENTI = ("Gli interventi sono diventati ordini di lavoro (19/12/2026): si aggiungono e si modificano "
+                     "nella scheda «Ordini di lavoro» del contratto")
+
+
+# --- Interventi (fino al 18/12/2026) e ruoli scritti da AURA ------------------------------------------
+# Decisione dell'utente del 18/12: «aura deve essere autonoma anche da bitrix24». Le righe create da AURA
+# hanno bitrix_id vuoto (la migrazione 0109 lo rende facoltativo); bitrix_id non si scrive mai a mano.
 # Le copie notturne andranno cambiate per non sovrascrivere più (aura_contratti.md, «Da fare nelle
-# copie notturne»). «Elimina» chiude la validità (valido_al).
-
-
-class InterventoIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    codice: str | None = Field(None, max_length=20)
-    titolo: str | None = Field(None, max_length=255)
-    categoria: str | None = None
-    stato: str | None = Field(None, max_length=60)
-    contratto_id: int | None = None
-    sede_id: int | None = None
-    classificazione_id: int | None = None
-    data_inizio: date | None = None
-    data_fine: date | None = None
-    importo: Decimal | None = None
-    ordine_di_lavoro: str | None = Field(None, max_length=30)
-    rup_nome: str | None = Field(None, max_length=100)
-    note: str | None = None
+# copie notturne»). «Elimina» chiude la validità (valido_al). Dal 19/12/2026 gli interventi non si
+# scrivono più (sono OdL): le rotte di scrittura rispondono 410.
 
 
 class RuoloIn(BaseModel):
@@ -1193,26 +1221,6 @@ def _fase_riga(dati: dict) -> dict:
     return dati
 
 
-def _dati_intervento(dati: dict, nuovo: bool) -> dict:
-    from common.nocobase.modelli import CATEGORIE_INTERVENTO
-
-    for campo in ("titolo", "categoria"):
-        if (nuovo or campo in dati) and not (dati.get(campo) or "").strip():
-            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Campo obbligatorio: {campo}")
-    if "categoria" in dati:
-        dati["categoria"] = dati["categoria"].strip().lower()
-        if dati["categoria"] not in CATEGORIE_INTERVENTO:
-            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Categoria non valida: {', '.join(CATEGORIE_INTERVENTO)}")
-    return _fase_riga(dati)
-
-
-async def _intervento(intervento_id: int) -> Intervento:
-    i = await scrittura.leggi(_nb(), Intervento, intervento_id)
-    if i is None:
-        raise _non_trovato("Intervento")
-    return i
-
-
 async def _scrivi_riga(s, fn):
     try:
         return await fn()
@@ -1222,43 +1230,12 @@ async def _scrivi_riga(s, fn):
 
 
 @bp.post("/contratti/<int:contratto_id>/interventi")
-@scrittura_
-async def nuovo_intervento(contratto_id: int):
-    c = await _contratto(contratto_id)
-    dati = _dati_intervento(corpo(InterventoIn).model_dump(exclude_unset=True), nuovo=True)
-    dati["contratto_id"] = c.id
-    await _controlla_collegati(dati)
-    s = _nb()
-    nuovo_id = await _scrivi_riga(s, lambda: scrittura.inserisci(s, Intervento, _chi(), dati))
-    audit(db(), utente(), "contratti.interventi", str(nuovo_id), "CREA", {"contratto_id": c.id})
-    await _salva(s, db())
-    return _vista_intervento(await _intervento(nuovo_id)), HTTPStatus.CREATED
-
-
 @bp.put("/interventi/<int:intervento_id>")
-@scrittura_
-async def modifica_intervento(intervento_id: int):
-    i = await _intervento(intervento_id)
-    dati = _dati_intervento(corpo(InterventoIn).model_dump(exclude_unset=True), nuovo=False)
-    await _controlla_collegati({"data_inizio": i.data_inizio, "data_fine": i.data_fine, **dati})
-    for k, v in dati.items():
-        setattr(i, k, v)
-    s = _nb()
-    if dati:
-        scrittura.segna_modifica(i, _chi())
-    audit(db(), utente(), "contratti.interventi", str(i.id), "MODIFICA", {"campi": sorted(dati)})
-    await _salva(s, db())
-    return _vista_intervento(await _intervento(intervento_id))
-
-
 @bp.delete("/interventi/<int:intervento_id>")
 @scrittura_
-async def elimina_intervento(intervento_id: int):
-    i = await _intervento(intervento_id)
-    scrittura.chiudi(i, _chi())
-    audit(db(), utente(), "contratti.interventi", str(i.id), "CHIUDE")
-    await _salva(_nb(), db())
-    return nessun_contenuto()
+async def scrivi_intervento(contratto_id: int | None = None, intervento_id: int | None = None):
+    """Gli interventi non si scrivono più (19/12/2026): sono ordini di lavoro."""
+    raise ErroreApi(HTTPStatus.GONE, AVVISO_INTERVENTI)
 
 
 async def _ruolo(ruolo_id: int) -> Ruolo:
@@ -1936,7 +1913,11 @@ async def conferma_import_rup():
 
 
 # --- Ordini di lavoro (AURA) -------------------------------------------------------------------
-
+# Dal 19/12/2026 (decisione dell'utente) l'OdL è l'unico oggetto al posto degli interventi, in tutte le
+# famiglie con OdL (MACRO_CON_ORDINI); nome «<codice> OdL NN» (common/contratti/odl.py). Fuori dai
+# contratti applicativi ogni OdL ha contabilità propria (common/contratti/contabilita_odl.py):
+# sottocartella «OdL NN» in 49_Contab, atti contabili collegati (bozze.ordine_id) numerati per OdL,
+# importi separati (contabilizzato, liquidato, residuo).
 
 STATI_ODL = ("emesso", "in corso", "sospeso", "concluso", "annullato")
 
@@ -1955,16 +1936,31 @@ class OrdineIn(BaseModel):
     capitolo: str | None = Field(None, max_length=100)
     sede_id: int | None = None
     note: str | None = None
+    # dagli interventi (19/12/2026)
+    categoria: Literal["lavori", "servizi", "forniture"] | None = None
+    classificazione_id: int | None = None
+    rup_nome: str | None = Field(None, max_length=100)
 
 
-def _vista_ordine(o: OrdineLavoro, codice_contratto: str | None = None) -> dict:
-    return {
+def _vista_ordine(o: OrdineLavoro, codice_contratto: str | None = None, *, contabilita: bool = False,
+                  atti: list[dict] | None = None) -> dict:  # fmt: skip
+    """`codice` e `nome`: «AQ03CA04 OdL 02» (fino al 18/12 «AQ03CA04-OdL02»); con [contabilita]
+    (OdL con contabilità propria) la sottocartella e gli importi separati dagli [atti] collegati."""
+    nome = odl_nomi.nome_odl(codice_contratto, o.numero)
+    vista = {
         "id": o.id, "contratto_id": o.contratto_id, "numero": o.numero, "stato": o.stato,
-        "codice": f"{codice_contratto}-OdL{o.numero:02d}" if codice_contratto else None, "oggetto": o.oggetto,
+        "codice": nome, "nome": nome, "oggetto": o.oggetto,
         "progetto": o.progetto, "cup": o.cup, "data_emissione": _data(o.data_emissione),
         "data_avvio": _data(o.data_avvio), "data_fine": _data(o.data_fine),
         "importo": _num(o.importo), "capitolo": o.capitolo, "sede_id": o.sede_id, "note": o.note,
+        "categoria": o.categoria, "classificazione_id": o.classificazione_id, "rup_nome": o.rup_nome,
+        "codice_precedente": o.codice_precedente, "intervento_id": o.intervento_id, "bitrix_id": o.bitrix_id,
+        "contabilita_propria": contabilita,
     }  # fmt: skip
+    if contabilita:
+        vista["cartella_contabile"] = f"{codl.CODICE_FASE_CONTABILITA}_Contab/{codl.sottocartella_contabile(o.numero)}"
+        vista.update(codl.importi(o.importo, atti or []))
+    return vista
 
 
 def riepilogo_ordini(importo_contratto, ordini: list) -> dict:
@@ -1993,18 +1989,30 @@ async def _numero_libero(contratto_id: int, numero: int, escluso: str | None = N
         raise ErroreApi(HTTPStatus.CONFLICT, f"Esiste già l'ordine di lavoro n. {numero}")
 
 
+async def _dati_ordine(dati: dict) -> dict:
+    if dati.get("classificazione_id") is not None and await scrittura.leggi(_nb(), Classificazione, dati["classificazione_id"]) is None:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Classificazione inesistente")
+    return dati
+
+
 @bp.get("/contratti/<int:contratto_id>/ordini")
 @lettura
 async def elenco_ordini(contratto_id: int):
-    """Ordini di lavoro di un affidamento o di un contratto applicativo, con il totale."""
+    """Ordini di lavoro del contratto con il totale; `contabilita_per_odl` dice se ogni OdL ha la sua
+    contabilità (tutti tranne i contratti applicativi) e allora ogni OdL porta sottocartella e importi
+    separati (contabilizzato, liquidato, residuo) dagli atti collegati."""
     c = await _contratto(contratto_id)
     ordini = list(await db().scalars(
         select(OrdineLavoro).where(OrdineLavoro.ente_id == ente_id(), OrdineLavoro.contratto_id == c.id)
         .order_by(OrdineLavoro.numero)))  # fmt: skip
     totale = sum((o.importo or Decimal(0)) for o in ordini)
     sedi = await _sedi_scelta()
-    return {"ordini": [_vista_ordine(o, c.codice) for o in ordini], "totale_importo": float(totale),
-            **riepilogo_ordini(c.importo, ordini), "stati": list(STATI_ODL), "sedi": sedi}
+    propria = codl.contabilita_per_odl(await _macro(c))
+    atti = await codl.atti_per_ordine(db(), ente_id(), c.id, [o.id for o in ordini]) if propria and ordini else {}
+    return {"ordini": [_vista_ordine(o, c.codice, contabilita=propria, atti=atti.get(o.id)) for o in ordini],
+            "totale_importo": float(totale), **riepilogo_ordini(c.importo, ordini), "stati": list(STATI_ODL),
+            "sedi": sedi, "contabilita_per_odl": propria,
+            "categorie": ["lavori", "servizi", "forniture"]}  # fmt: skip
 
 
 async def _sedi_scelta() -> list[dict]:
@@ -2022,9 +2030,12 @@ async def _sedi_scelta() -> list[dict]:
 async def nuovo_ordine(contratto_id: int):
     """Nuovo ordine di lavoro; senza numero, il successivo all'ultimo del contratto."""
     c = await _contratto(contratto_id)
-    if await _macro(c) not in MACRO_CON_ORDINI:
-        raise ErroreApi(HTTPStatus.CONFLICT, "Gli ordini di lavoro sono di affidamenti, contratti applicativi, gare e global service")
-    dati = corpo(OrdineIn).model_dump(exclude_unset=True)
+    macro = await _macro(c)
+    if not ha_ordini(macro, c.categoria):
+        if servizio_professionale(macro, c.categoria):
+            raise ErroreApi(HTTPStatus.CONFLICT, "I servizi professionali non hanno ordini di lavoro: hanno i ruoli")
+        raise ErroreApi(HTTPStatus.CONFLICT, "Gli accordi quadro non hanno ordini di lavoro: si danno nei contratti applicativi")
+    dati = await _dati_ordine(corpo(OrdineIn).model_dump(exclude_unset=True))
     if dati.get("stato") is None:
         dati.pop("stato", None)
     sessione = db()
@@ -2038,14 +2049,14 @@ async def nuovo_ordine(contratto_id: int):
     await sessione.flush()
     audit(sessione, utente(), "contratti.ordini", o.id, "CREA", {"contratto": c.id})
     await sessione.commit()
-    return _vista_ordine(o, c.codice), HTTPStatus.CREATED
+    return _vista_ordine(o, c.codice, contabilita=codl.contabilita_per_odl(await _macro(c))), HTTPStatus.CREATED
 
 
 @bp.put("/ordini/<ordine_id>")
 @scrittura_
 async def modifica_ordine(ordine_id: str):
     o = await _ordine(ordine_id)
-    dati = corpo(OrdineIn).model_dump(exclude_unset=True)
+    dati = await _dati_ordine(corpo(OrdineIn).model_dump(exclude_unset=True))
     if "stato" in dati and dati["stato"] is None:
         dati.pop("stato")
     if dati.get("numero") is None:
@@ -2057,7 +2068,8 @@ async def modifica_ordine(ordine_id: str):
     sessione = db()
     audit(sessione, utente(), "contratti.ordini", o.id, "MODIFICA", {"campi": sorted(dati)})
     await sessione.commit()
-    return _vista_ordine(o, (await _contratto(o.contratto_id)).codice)
+    c = await _contratto(o.contratto_id)
+    return _vista_ordine(o, c.codice, contabilita=codl.contabilita_per_odl(await _macro(c)))
 
 
 @bp.delete("/ordini/<ordine_id>")
@@ -2065,10 +2077,59 @@ async def modifica_ordine(ordine_id: str):
 async def elimina_ordine(ordine_id: str):
     o = await _ordine(ordine_id)
     sessione = db()
+    from common.models import Bozza
+
+    atti = await sessione.scalar(select(func.count()).select_from(Bozza).where(Bozza.ordine_id == o.id))
+    if atti:
+        raise ErroreApi(HTTPStatus.CONFLICT, f"L'ordine di lavoro ha {atti} atti collegati: annullalo invece di eliminarlo")
     await sessione.delete(o)
     audit(sessione, utente(), "contratti.ordini", ordine_id, "ELIMINA")
     await sessione.commit()
     return nessun_contenuto()
+
+
+@bp.get("/odl/riconosci")
+@lettura
+async def riconosci_odl():
+    """Un riferimento scritto a un OdL (`q`: «AQ03CA04 OdL 02», «AQ3CA4-OdL2», «OdL 4.02», «4.2», «02»)
+    risolto nel contesto del contratto aperto (`contratto_id`, facoltativo) con common/contratti/odl.py:
+    il nome, il contratto e l'OdL se esiste; se ambiguo (lo stesso CA in più accordi quadro) i
+    candidati, senza indovinare."""
+    testo = (request.args.get("q") or "").strip()
+    contesto = None
+    aq_aperto = False
+    if (cid := _intero("contratto_id")) is not None:
+        aperto = await _contratto(cid)
+        contesto, aq_aperto = aperto.codice, await _macro(aperto) == MACRO_ACCORDO_QUADRO
+    s = _nb()
+    rif = odl_nomi.interpreta_odl(testo)
+    if rif is None:
+        return {"riconosciuto": False, "motivo": "Non è un riferimento a un ordine di lavoro"}
+    if aq_aperto and rif.contratto is None and rif.ca is None:  # anche con un codice dell'AQ fuori dal formato AQNN
+        return {"riconosciuto": True, **odl_nomi.Risoluzione(None, rif.numero, "Dentro un accordo quadro indicare anche il "
+                                                             "contratto applicativo (es. OdL 1.02)").come_dict(),
+                "contratto": None, "ordine": None}  # fmt: skip
+    noti: list[str] = []
+    if rif.ca is not None and odl_nomi.accordo_quadro_di(odl_nomi.normalizza_codice(contesto) if contesto else None) is None:
+        finale = f"CA{rif.ca:02d}"
+        q = (await scrittura.seleziona(s, Contratto)).where(Contratto.codice.like(f"AQ__{finale}"))
+        noti = [x.codice for x in await s.scalars(q)]
+    r = odl_nomi.risolvi(rif, contesto, noti)
+    esito = {"riconosciuto": True, **r.come_dict(), "contratto": None, "ordine": None}
+    if r.identificato:
+        q = (await scrittura.seleziona(s, Contratto, anche_chiusi=True)).where(Contratto.codice == r.codice)
+        c = await s.scalar(q.limit(1))
+        if c is not None:
+            esito["contratto"] = {"id": c.id, "codice": c.codice, "titolo": c.titolo}
+            o = await db().scalar(select(OrdineLavoro).where(
+                OrdineLavoro.ente_id == ente_id(), OrdineLavoro.contratto_id == c.id, OrdineLavoro.numero == r.numero))
+            if o is not None:
+                esito["ordine"] = _vista_ordine(o, c.codice)
+            else:
+                esito["motivo"] = f"Il contratto {c.codice} non ha l'ordine di lavoro {r.numero:02d}"
+        else:
+            esito["motivo"] = f"Contratto {r.codice} non trovato"
+    return esito
 
 
 # --- Cronologia del contratto (D2, progettazione/aura_cronologia.md) ----------------------------

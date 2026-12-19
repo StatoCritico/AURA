@@ -21,7 +21,8 @@
 # Servizi facoltativi (profili), nessuno con porte pubblicate: li raggiungono api e worker sulla
 # rete interna del progetto.
 #   --profile visure     visure catastali assistite (visure-sister), http://visure:8000
-#   --profile mcp        server MCP: mcp-specialistica (http://mcp-specialistica:8000/mcp) e
+#   --profile mcp        server MCP: mcp-specialistica (http://mcp-specialistica:8000/mcp),
+#                        mcp-siseps (http://mcp-siseps:8000/mcp, dati ospedalieri dell'Emilia-Romagna) e
 #                        mcp-normattiva-adellorto (http://mcp-normattiva-adellorto:8000/mcp)
 #   --profile ricerca    motore di ricerca SearXNG per la ricerca web dell'assistente, gratuito
 #                        (Archivi → Ricerca web → SearXNG), http://searxng:8080; serve SEARXNG_SECRET
@@ -117,6 +118,9 @@ x-ambiente: &ambiente
   POPOLA_ANNCSU_REGIONE: ${POPOLA_ANNCSU_REGIONE:-}
   POPOLA_ANNCSU_PROVINCE: ${POPOLA_ANNCSU_PROVINCE:-}
   CONTRATTI_CATEGORIE_ETICHETTE: ${CONTRATTI_CATEGORIE_ETICHETTE:-}
+  # dati ospedalieri SISEPS (solo enti dell'Emilia-Romagna): copia almeno ogni N giorni, 0 = spenta
+  SISEPS_GIORNI: ${SISEPS_GIORNI:-0}
+  SISEPS_AZIENDA: ${SISEPS_AZIENDA:-}
   # Worker
   WORKER_HEARTBEAT: /tmp/heartbeat
   WORKER_TIMEOUT_MINUTI: "60"
@@ -348,6 +352,30 @@ services:
       SPECIALISTICA_MCP_CHIAVE: ${SPECIALISTICA_MCP_CHIAVE:-}
       SPECIALISTICA_MCP_INTESTAZIONE: ${SPECIALISTICA_MCP_INTESTAZIONE:-Authorization}
     mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+      interval: 60s
+      retries: 3
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  # Server MCP dei dati ospedalieri SISEPS (AURA, mcp-siseps/; Archivi → Server MCP → «Dati ospedalieri
+  # SISEPS»): posti letto e degenze dalla copia locale nel database (la aggiorna il worker da ReportER
+  # della Regione Emilia-Romagna); nessuna rete esterna.
+  #   docker compose --profile mcp up -d mcp-siseps
+  mcp-siseps:
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-mcp-siseps:${AURA_VERSIONE:-latest}
+    build: { context: ../.., dockerfile: mcp-siseps/Dockerfile }
+    <<: [*log, *sicuro]
+    profiles: [mcp]
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SISEPS_MCP_ENTE: ${SISEPS_MCP_ENTE:-}
+      SISEPS_MCP_CHIAVE: ${SISEPS_MCP_CHIAVE:-}
+      SISEPS_MCP_INTESTAZIONE: ${SISEPS_MCP_INTESTAZIONE:-Authorization}
+    mem_limit: 256m
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
       interval: 60s

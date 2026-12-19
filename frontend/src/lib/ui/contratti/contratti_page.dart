@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import 'assistenti.dart';
 import 'contratti_api.dart';
 import 'contratti_elenco.dart';
 import 'operatori.dart';
@@ -12,7 +13,8 @@ import 'tabelle_riferimento.dart';
 /// AURA dal 18/12/2026 (tranne le categorie, fissate dal database): Tipi di
 /// contratto, Codici (CCNN, di AURA), Tipi di ruolo, Classificazioni, Categorie, Contratti (con le
 /// sottovoci Diretti, Accordi quadro, Contratti applicativi, Gare, Global: common/contratti),
-/// Operatori, RUP (anagrafica per gli atti, importazione da Word). Contratti, operatori e RUP hanno
+/// Operatori, RUP (anagrafica per gli atti, importazione da Word), Assistenti (assistenti al RUP dei
+/// contratti, 19/12/2026). Contratti, operatori e RUP hanno
 /// la vista doppia Elenco/Scheda.
 ///
 /// Collegamento nel menu (home_shell.dart, agente generale): `ContrattiPage(scheda: _scheda)`;
@@ -34,6 +36,7 @@ class ContrattiPage extends StatefulWidget {
     'Categorie',
     'Operatori',
     'RUP',
+    'Assistenti',
   ];
 
   @override
@@ -89,6 +92,8 @@ class _ContrattiPageState extends State<ContrattiPage> {
       (Icons.business_outlined, 'Operatori', OperatoriPage(solaLettura: ro('Operatori'))),
       // anagrafica dei RUP per gli atti e importazione da Word (progettazione/aura_rup.md)
       (Icons.badge, 'RUP', RupPage(solaLettura: ro('RUP'))),
+      // assistenti al RUP dei contratti (19/12/2026, progettazione/aura_rup.md)
+      (Icons.supervisor_account_outlined, 'Assistenti', AssistentiPage(solaLettura: ro('Assistenti'))),
     ];
     final contenuti = schedeVisibili(context, 'contratti', tutte, (c) => c.$2);
     if (contenuti.isEmpty) return const Center(child: Text('Nessuna scheda di Contratti per il tuo gruppo.'));

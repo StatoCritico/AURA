@@ -128,8 +128,9 @@ class Famiglie(unittest.TestCase):
         tipi = [SimpleNamespace(id=i, sigla=s) for i, s in ((1, "AQ"), (2, "CA"), (3, "AD"), (4, "BG"), (5, "gs"), (6, "GL"))]  # GL non è global
         self.assertEqual(ids_tipi_per_famiglia(tipi), {"accordo_quadro": [1], "contratto_applicativo": [2], "gara": [4],
                                                        "global": [5]})  # fmt: skip
-        self.assertEqual(schede_annidate("gara", "L"), ("ordini_lavoro", "interventi", "ruoli"))
-        self.assertEqual(schede_annidate("global", "S"), ("ordini_lavoro", "interventi", "ruoli"))
+        # 19/12/2026: niente più scheda Interventi (sono OdL); OdL anche nei servizi professionali
+        self.assertEqual(schede_annidate("gara", "L"), ("ordini_lavoro", "ruoli"))
+        self.assertEqual(schede_annidate("global", "S"), ("ordini_lavoro", "ruoli"))
         self.assertEqual(schede_annidate("gara", "I"), ("ruoli_mappati",))  # gara di servizi professionali
         self.assertEqual(schede_annidate("accordo_quadro", "I"), ("applicativi", "ruoli"))
         self.assertTrue(servizio_professionale("servizio_professionale", "E"))

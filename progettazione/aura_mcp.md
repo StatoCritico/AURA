@@ -282,6 +282,12 @@ sola lettura non personali; chiave unica facoltativa `SPECIALISTICA_MCP_CHIAVE`)
 (solo il log del servizio), non esposto fuori dalla rete Docker. L'assistente di AURA lo usa per le fonti ufficiali,
 con il recupero interno di ripiego. Dettagli: progettazione/aura_specialistica.md, sezione «Server MCP».
 
+Dal 19/12/2026 anche `mcp-siseps` (dati ospedalieri SISEPS: posti letto, giornate di degenza e dimessi
+dell'azienda dalla copia locale aggiornata dal worker; voce «Dati ospedalieri SISEPS», migrazioni 0117),
+con la stessa impostazione (un ente per server `SISEPS_MCP_ENTE`, chiave facoltativa `SISEPS_MCP_CHIAVE`) e la
+parte ASGI comune in `common/mcp_server/asgi.py`. Strumenti: `elenca_strutture`, `posti_letto`,
+`giornate_degenza`, `stato_aggiornamento`. Dettagli: progettazione/aura_siseps.md.
+
 ## Prove su datitec, passo per passo
 
 1. Aggiornare le immagini e applicare le migrazioni **0087** e **0088** sul database di AURA (non su quello di

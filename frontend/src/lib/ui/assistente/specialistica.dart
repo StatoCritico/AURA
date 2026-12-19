@@ -6,7 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../comuni.dart';
 
 /// AURA – Assistente specialistico per argomento (10/12/2026, progettazione/aura_specialistica.md):
-/// gli argomenti (Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza, Impianti)
+/// gli argomenti (Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza, Impianti, Sanità)
 /// con i conteggi delle loro fonti, le scelte delle fonti della risposta e l'elenco delle fonti
 /// usate sotto ogni risposta. API: `GET /api/v1/assistente` (argomenti, ricerca_web_disponibile),
 /// `GET /api/v1/specialistica/argomenti` (conteggi).
@@ -212,7 +212,7 @@ const guidaAssistente = Guida('Assistente', [
   'Scrive e rivede testi, riassume, confronta ed estrae dati dai documenti che carichi e risponde alle domande. '
       'Verifica sempre ciò che propone.',
   'Argomento: «Generale» è l\'assistente di sempre. Scegliendo Ambiente, Edilizia, Lavori pubblici, '
-      'Prevenzione incendi, Energia, Sicurezza o Impianti l\'assistente diventa specialistico: risponde sulle norme ufficiali vigenti '
+      'Prevenzione incendi, Energia, Sicurezza, Impianti o Sanità l\'assistente diventa specialistico: risponde sulle norme ufficiali vigenti '
       'dell\'elenco dell\'argomento (testi di Normattiva e delle altre fonti ufficiali, aggiornati ogni notte) e sui '
       'documenti dell\'argomento (sentenze, pareri, regole tecniche), e cita sempre gli estremi (atto, articolo, comma).',
   '«Solo fonti normative ufficiali vigenti»: sempre attiva con un argomento; le norme abrogate e le novità non ancora '

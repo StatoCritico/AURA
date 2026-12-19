@@ -316,7 +316,7 @@ async def atti_del_contratto(a: dict[str, Any]) -> dict[str, Any]:
             "ultimo_file": b.ultimo_file,
         })  # fmt: skip
     regola = {aa.AMBITO_TUTTI: "tutti gli atti dell'ente", aa.AMBITO_RUP: "gli atti dei contratti di cui sei RUP "
-              "e i tuoi", aa.AMBITO_PROPRI: "solo i tuoi atti"}[ambito.modalita]  # fmt: skip
+              "o assistente al RUP e i tuoi", aa.AMBITO_PROPRI: "solo i tuoi atti"}[ambito.modalita]  # fmt: skip
     return _con_fonte({"contratto": {"codice": c.codice, "titolo": c.titolo}, "atti": atti,
                        "visibilita": f"Come in «I miei atti»: vedi {regola}."}, FONTE_ATTI)  # fmt: skip
 
@@ -442,7 +442,7 @@ STRUMENTI: list[Strumento] = [
     Strumento(
         "atti_del_contratto", "Atti del contratto",
         "Atti (bozze di «I miei atti») collegati a un contratto per codice (AAXNN, AQNN, GSNN, AAGNN...), con le stesse regole di "
-        "visibilità dell'interfaccia (Admin e Amministrativi tutti, il RUP quelli dei suoi contratti, gli altri i "
+        "visibilità dell'interfaccia (Admin e Amministrativi tutti, il RUP e il suo assistente quelli dei loro contratti, gli altri i "
         "propri).",
         _schema({"codice": {"type": "string", "maxLength": 10}}, ("codice",)),
         atti_del_contratto, voci=("atti.miei_atti",), ruoli=(Ruolo.REDATTORE,), modulo=Modulo.REDAZIONE),

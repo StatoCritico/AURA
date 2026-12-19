@@ -43,6 +43,7 @@ from routers.atti import (
     contratti_nocobase,
     contratto_nocobase,
     destinazione,
+    ordine_dell_atto,
 )
 from routers.versioni import documento_cancellato, registra_documento  # R2: cronologia delle versioni
 from common.versioni import impronta  # R2
@@ -77,6 +78,8 @@ class BozzaNuova(BaseModel):
 
     modello_id: str
     contratto_id: str | None = None
+    # AURA (19/12/2026): ordine di lavoro dell'atto contabile (OdL con contabilità propria)
+    ordine_id: str | None = None
     fase_id: str | None = None
     codice_id: str | None = None
     data_atto: date | None = None
@@ -87,6 +90,7 @@ class Collocazione(BaseModel):
     """Contratto, fase, codice e cartella di un atto esistente (sostituiti per intero)."""
 
     contratto_id: str | None = None
+    ordine_id: str | None = None
     fase_id: str | None = None
     codice_id: str | None = None
     cartella: CartellaLibera | None = None
@@ -116,9 +120,13 @@ def _sintesi(b: Bozza, ctx: dict | None = None) -> dict:
     fase = ctx.get("fasi", {}).get(b.fase_id) if b.fase_id else None
     contratto = ctx.get("contratti", {}).get(b.contratto_id) if b.contratto_id else None
     codice = ctx.get("codici", {}).get(b.codice_id) if b.codice_id else None
+    ordine = ctx.get("ordini", {}).get(b.ordine_id) if b.ordine_id else None
     return {
         "contratto_id": b.contratto_id,
         "contratto": contratto and contratto["etichetta"],
+        # AURA (19/12/2026): ordine di lavoro dell'atto contabile, «26L05 OdL 02»
+        "ordine_id": b.ordine_id,
+        "ordine": ordine,
         "fase_id": b.fase_id,
         "fase": fase and {"id": fase.id, "codice": fase.codice, "nome": fase.nome},
         "codice_id": b.codice_id,
@@ -162,12 +170,21 @@ async def _contesto(sessione, bozze: list[Bozza]) -> dict:
     if any(b.contratto_id for b in bozze):
         contratti = {c["id"]: c for c in await contratti_nocobase(sessione) or []}
     codici = {c["id"]: c for c in (await aa.codici(sessione, ente_id(), dbn=db_nocobase_ente()))[0]}
+    ordini = {}
+    if any(b.ordine_id for b in bozze):
+        from common.contratti.modelli import OrdineLavoro
+        from common.contratti.odl import nome_odl
+
+        q = select(OrdineLavoro).where(OrdineLavoro.ente_id == ente_id(), OrdineLavoro.id.in_({b.ordine_id for b in bozze if b.ordine_id}))
+        for o in (await sessione.scalars(q)).all():
+            c = contratti.get(str(o.contratto_id))
+            ordini[o.id] = nome_odl(c and c.get("codice"), o.numero)
     altri = {b.owner_id for b in bozze if b.owner_id != utente().id}
     autori = {utente().id: utente().nome_completo or utente().username}
     if altri:
         for u in (await sessione.scalars(select(User).where(User.id.in_(altri)))).all():
             autori[u.id] = u.nome_completo or u.username
-    return {"fasi": fasi, "contratti": contratti, "codici": codici, "autori": autori}
+    return {"fasi": fasi, "contratti": contratti, "codici": codici, "autori": autori, "ordini": ordini}
 
 
 async def _dettaglio(sessione, bozza: Bozza) -> dict:
@@ -227,8 +244,9 @@ async def elenco():
     rup = (filtro.rup or "").strip()
     rup = None if rup.lower() in ("", "tutti") else rup
     if rup and ambito.modalita != aa.AMBITO_RUP:
-        # per un RUP il parametro `rup` non conta: vede sempre i suoi contratti
-        query = query.where(Bozza.contratto_id.in_(sorted(await aa.contratti_del_rup(dbn, rup))))
+        # per un RUP il parametro `rup` non conta: vede sempre i suoi contratti. Il filtro per RUP
+        # di Admin e Amministrativi conta il solo RUP, non l'assistente (19/12/2026)
+        query = query.where(Bozza.contratto_id.in_(sorted(await aa.contratti_del_rup(dbn, rup, anche_assistente=False))))
     if q:
         query = query.where(Bozza.oggetto.like(f"%{q}%"))
     if filtro.contratto_id == "libero":
@@ -270,11 +288,15 @@ async def _colloca(sessione, bozza: Bozza, dati: BozzaNuova | Collocazione, gior
             vigente = aa.codice_vigente(elenco, giorno)
             codice_id = vigente and vigente["id"]
     cartella = None if dati.contratto_id else dati.cartella
-    percorso, _motivo = await destinazione(sessione, dati.contratto_id, dati.fase_id, cartella)
+    ordine_id = dati.ordine_id if dati.contratto_id else None
+    if ordine_id:  # dell'ente e del contratto, non in un contratto applicativo (atti.ordine_dell_atto)
+        await ordine_dell_atto(sessione, await contratto_nocobase(sessione, dati.contratto_id) or {"id": None}, ordine_id)
+    percorso, _motivo = await destinazione(sessione, dati.contratto_id, dati.fase_id, cartella, ordine_id)
     if percorso is None and dati.contratto_id and dati.cartella is not None:
         # contratto senza cartella nell'archivio: vale quella scelta come per l'atto libero
         percorso, _motivo = await destinazione(sessione, None, dati.fase_id, dati.cartella)
     bozza.contratto_id = dati.contratto_id
+    bozza.ordine_id = ordine_id
     bozza.fase_id = dati.fase_id
     bozza.codice_id = codice_id
     bozza.percorso_salvataggio = percorso
@@ -304,6 +326,39 @@ def _precompila(bozza: Bozza, modello: ModelloAtto, ctx: dict, contratto: dict |
     for chiave, valore in (rup or {}).items():
         if valore and chiave in campi:
             valori.setdefault(chiave, valore)
+    bozza.valori_json = valori
+
+
+async def _precompila_odl(sessione, bozza: Bozza, modello: ModelloAtto, contratto: dict | None) -> None:
+    """AURA, contabilità per OdL (19/12/2026, common/contratti/contabilita_odl.py), solo nei campi che
+    il modello ha: i segnaposto dell'OdL (odl_nome, odl_importo, odl_data_avvio...), il CUP dell'OdL
+    se ne ha uno, e il prossimo numero di SAL e di certificato di pagamento, contato sugli atti dello
+    stesso OdL (negli OdL con contabilità propria) o del contratto (contratti applicativi e atti senza OdL)."""
+    from common.contratti import contabilita_odl as codl
+    from common.contratti.modelli import OrdineLavoro
+
+    campi = (modello.definizione_json or {}).get("campi", {})
+    if not contratto or not campi:
+        return
+    valori = dict(bozza.valori_json or {})
+    ordine = await sessione.get(OrdineLavoro, bozza.ordine_id) if bozza.ordine_id else None
+    if ordine is not None:
+        for chiave, valore in codl.segnaposto(ordine, contratto.get("codice"), contabilita_propria=True).items():
+            if chiave in campi:
+                valori.setdefault(chiave, valore)
+        if ordine.cup and "cup" in campi and valori.get("cup") in (None, "", contratto.get("cup")):
+            valori["cup"] = ordine.cup
+    if set(campi) & set(codl.CAMPI_NUMERAZIONE):
+        atti = await codl.atti_per_ordine(sessione, ente_id(), contratto["id"])
+        if ordine is not None:
+            gia = atti.get(ordine.id, [])
+        elif codl.contabilita_per_odl(contratto.get("tipo")):
+            gia = atti.get(None, [])  # atti del contratto non collegati a un OdL
+        else:
+            gia = [a for lista in atti.values() for a in lista]  # contratto applicativo: tutto il contratto
+        for chiave, numero in codl.prossimi_numeri(gia).items():
+            if chiave in campi:
+                valori.setdefault(chiave, str(numero))
     bozza.valori_json = valori
 
 
@@ -345,6 +400,7 @@ async def crea():
     contratto = await contratto_nocobase(sessione, dati.contratto_id) if dati.contratto_id else None
     rup = await _rup_del_contratto(sessione, modello, contratto)
     _precompila(bozza, modello, await _contesto(sessione, [bozza]), contratto, dati.data_atto, rup)
+    await _precompila_odl(sessione, bozza, modello, contratto)
     aggiorna_bozza(bozza, await valuta(sessione, bozza, _profilo(bozza)))
     sessione.add(bozza)
     await sessione.flush()

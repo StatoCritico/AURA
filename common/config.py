@@ -278,6 +278,23 @@ class Settings(BaseSettings):
     specialistica_mcp_chiave: str = ""
     specialistica_mcp_intestazione: str = "Authorization"
 
+    # SISEPS (ReportER della Regione Emilia-Romagna, common/siseps/, progettazione/aura_siseps.md):
+    # copia locale di posti letto e giornate di degenza dell'azienda dell'ente, servita dal server MCP
+    # mcp-siseps. Il worker controlla ogni notte (dopo SISEPS_ORA) se i dati sono variati e scarica se
+    # variati e comunque ogni SISEPS_GIORNI giorni (decisione dell'utente del 19/12/2026); 0 = spento.
+    # SISEPS_AZIENDA: nome dell'azienda come in ReportER (es. PARMA) o codice dell'anagrafe; vuoto = dalle
+    # impostazioni dell'ente o ricavata dal nome dell'ente. Nel servizio: ente, chiave e intestazione.
+    siseps_url: str = "https://reporter.regione.emilia-romagna.it/ReportERHomeService/methods"
+    siseps_giorni: int = 7
+    siseps_ora: int = 2
+    siseps_anni: int = 5
+    siseps_pausa_secondi: float = 0.3
+    siseps_timeout: float = 90.0
+    siseps_azienda: str = ""
+    siseps_mcp_ente: str = ""
+    siseps_mcp_chiave: str = ""
+    siseps_mcp_intestazione: str = "Authorization"
+
     # AURA come server MCP (POST /api/v1/mcp, progettazione/aura_mcp.md): acceso o spento, e
     # chiamate agli strumenti al massimo per chiave in una finestra di minuti (oltre: HTTP 429)
     mcp_server_attivo: bool = True

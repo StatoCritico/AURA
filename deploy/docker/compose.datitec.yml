@@ -135,3 +135,14 @@ services:
       EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
     depends_on: !reset []
     mem_limit: 512m
+
+  # Server MCP dei dati ospedalieri SISEPS (profilo mcp): database `aura` come l'API, nessuna porta
+  #   docker compose --profile mcp build mcp-siseps && docker compose --profile mcp up -d mcp-siseps
+  mcp-siseps:
+    <<: *host
+    container_name: aura-mcp-siseps
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+    depends_on: !reset []
+    mem_limit: 256m

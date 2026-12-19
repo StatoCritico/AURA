@@ -258,7 +258,8 @@ class ContrattiApi(_Base):
         self._invia(c, "post", "/contratti/2/ordini", {}, stato=409)  # accordo quadro
         self.assertEqual(self._get(c, "/contratti/1/ordini")["totale_importo"], 1000.0)
         # stato, codice, ordinato e residuo (gli annullati non contano)
-        self.assertEqual((o1["stato"], o1["codice"]), ("emesso", "25L07-OdL01"))
+        # nome dal 19/12/2026: «<codice> OdL NN» (prima «25L07-OdL01»)
+        self.assertEqual((o1["stato"], o1["codice"], o1["nome"]), ("emesso", "25L07 OdL 01", "25L07 OdL 01"))
         self._invia(c, "put", f"/ordini/{o2['id']}", {"importo": 500, "stato": "annullato"})
         self._invia(c, "put", f"/ordini/{o2['id']}", {"stato": "bloccato"}, stato=422)
         od = self._get(c, "/contratti/1/ordini")
@@ -413,7 +414,7 @@ class FamiglieContratti(_Base):
         glob = self._invia(c, "post", "/contratti", {"anno": 2026, "categoria": "S", "sigla_operatore": "GS",
                                                      "oggetto_breve": "Manutenzione", "titolo": "Global service manutenzione",
                                                      "tipo_contratto_id": 9}, stato=201)  # fmt: skip
-        self.assertEqual((gara["macro"], gara["famiglia"], gara["schede"]), ("gara", "Gare", ["ordini_lavoro", "interventi", "ruoli"]))
+        self.assertEqual((gara["macro"], gara["famiglia"], gara["schede"]), ("gara", "Gare", ["ordini_lavoro", "ruoli"]))
         self.assertEqual((gara_i["macro"], gara_i["schede"]), ("gara", ["ruoli_mappati"]))
         self.assertEqual((glob["macro"], glob["famiglia"]), ("global", "Global"))
         self.assertEqual(self._codici(c, macro="gara"), sorted([gara["codice"], gara_i["codice"]]))
@@ -490,21 +491,13 @@ class TabelleModificabili(_Base):
         self._invia(c, "put", "/contratti/4", {"stato": "consegna"})
         self._invia(c, "put", "/contratti/5", {"progressivo": 3}, stato=422)  # resta del trigger
         self.assertIn("stato", [x["campo"] for x in self._get(c, "/contratti/5/storico")["storico"]])
-        # interventi
-        i = self._invia(c, "post", "/contratti/1/interventi", {"titolo": "Verifica fumi", "categoria": "Servizi",
-                                                               "sede_id": 9, "importo": 1200}, stato=201)  # fmt: skip
-        self.assertEqual((i["categoria"], i["contratto_id"], i["bitrix_id"], i["origine"]), ("servizi", 1, None, "aura"))
-        self._invia(c, "post", "/contratti/1/interventi", {"titolo": "X", "categoria": "altro"}, stato=422)
-        self._invia(c, "post", "/contratti/1/interventi", {"titolo": "X", "categoria": "lavori", "sede_id": 999}, stato=422)
-        # fase: lo stesso elenco dei contratti (18/12, 12:35); vuota ammessa
-        self.assertEqual(self._invia(c, "put", f"/interventi/{i['id']}", {"stato": "Esecuzione"})["stato"], "esecuzione")
-        self._invia(c, "put", f"/interventi/{i['id']}", {"stato": "Chiuso"}, stato=422)
-        self.assertIsNone(self._invia(c, "put", f"/interventi/{i['id']}", {"stato": ""})["stato"])
-        self._invia(c, "put", f"/interventi/{i['id']}", {"bitrix_id": 5}, stato=422)  # tecnico
-        self._invia(c, "put", f"/interventi/{i['id']}", {"data_inizio": "2026-05-01", "data_fine": "2026-04-01"}, stato=422)
-        self.assertEqual(len(self._get(c, "/contratti/1/interventi")["interventi"]), 2)
-        self._invia(c, "delete", f"/interventi/{i['id']}", stato=204)
-        self.assertEqual(len(self._get(c, "/contratti/1/interventi")["interventi"]), 1)
+        # interventi: dal 19/12/2026 sono ordini di lavoro, la tabella resta solo in lettura
+        self._invia(c, "post", "/contratti/1/interventi", {"titolo": "Verifica fumi", "categoria": "servizi"}, stato=410)
+        self._invia(c, "put", "/interventi/1", {"stato": "esecuzione"}, stato=410)
+        self._invia(c, "delete", "/interventi/1", stato=410)
+        vecchi = self._get(c, "/contratti/1/interventi")
+        self.assertTrue(vecchi["sola_lettura"])
+        self.assertEqual(len(vecchi["interventi"]), 1)
         # ruoli (v8): chi serve il contratto 1; il ruolo coperto dal professionista del 23I34
         r = self._invia(c, "post", "/contratti/1/ruoli", {"titolo": "Collaudo caldaia", "tipo_ruolo": "Collaudatore",
                                                           "collega": "Anna Neri"}, stato=201)  # fmt: skip
@@ -519,6 +512,56 @@ class TabelleModificabili(_Base):
         self.assertIn(r["id"], [x["id"] for x in self._get(c, "/contratti/1/ruoli")["ruoli"]])
         self._invia(c, "delete", f"/ruoli/{r['id']}", stato=204)
         self.assertNotIn(r["id"], [x["id"] for x in self._get(c, "/contratti/1/ruoli")["ruoli"]])
+
+    def test_ordini_di_lavoro_e_contabilita(self):
+        """19/12/2026: OdL al posto degli interventi; contabilità per OdL fuori dai contratti applicativi."""
+        c = self._client()
+        # affidamento: contabilità per OdL, sottocartella in 49_Contab, importi separati
+        o = self._invia(c, "post", "/contratti/5/ordini", {"importo": 20000, "categoria": "lavori", "rup_nome": "Paolo Bianco",
+                                                           "data_avvio": "2026-02-01", "data_fine": "2026-06-30"}, stato=201)  # fmt: skip
+        self.assertTrue(o["contabilita_propria"])
+        self.assertEqual(o["cartella_contabile"], "49_Contab/OdL 01")
+        self.assertEqual((o["categoria"], o["rup_nome"]), ("lavori", "Paolo Bianco"))
+        self._invia(c, "post", "/contratti/5/ordini", {"categoria": "altro"}, stato=422)
+        self._invia(c, "post", "/contratti/5/ordini", {"classificazione_id": 999}, stato=422)
+        elenco = self._get(c, "/contratti/5/ordini")
+        self.assertTrue(elenco["contabilita_per_odl"])
+        self.assertEqual((elenco["ordini"][0]["contabilizzato"], elenco["ordini"][0]["residuo_contabile"]), (0.0, 20000.0))
+        # contratto applicativo: niente contabilità per OdL
+        ca = self._get(c, "/contratti/3/ordini")
+        self.assertFalse(ca["contabilita_per_odl"])
+        oca = self._invia(c, "post", "/contratti/3/ordini", {"importo": 100}, stato=201)
+        self.assertFalse(oca["contabilita_propria"])
+        self.assertNotIn("cartella_contabile", oca)
+        # servizi professionali: niente OdL, hanno i ruoli (utente, 19/12/2026 00:45); l'accordo quadro neppure
+        r = self._invia(c, "post", "/contratti/4/ordini", {"progetto": "Variante"}, stato=409)
+        self.assertIn("ruoli", r["detail"])
+        self._invia(c, "post", "/contratti/2/ordini", {}, stato=409)
+        # riconoscimento dei riferimenti scritti
+        codice = self._get(c, "/contratti/5")["codice"]
+        r = self._get(c, "/odl/riconosci", q="OdL 1", contratto_id=5)
+        self.assertEqual((r["nome"], r["ordine"]["id"]), (f"{codice} OdL 01", o["id"]))
+        r = self._get(c, "/odl/riconosci", q=f"{codice}-OdL01")
+        self.assertEqual(r["ordine"]["id"], o["id"])
+        r = self._get(c, "/odl/riconosci", q="OdL 7", contratto_id=5)
+        self.assertTrue(r["identificato"])
+        self.assertIsNone(r["ordine"])
+        self.assertIn("non ha l'ordine", r["motivo"])
+        self.assertFalse(self._get(c, "/odl/riconosci", q="caldaia")["riconosciuto"])
+        self.assertFalse(self._get(c, "/odl/riconosci", q="OdL 2", contratto_id=2)["identificato"])  # AQ: manca il CA
+        # la ricerca dei contratti capisce i codici senza zeri e i riferimenti agli OdL
+        self.assertIn(codice, self._codici(c, q=f"{codice} OdL 1"))
+        # un OdL con atti collegati non si elimina (si annulla)
+        self._sql_scrivi(f"INSERT INTO bozze (id, ente_id, owner_id, modello_id, contratto_id, ordine_id, oggetto, tipologia_atto, "
+                         f"risposte_json, valori_json, personalizzazioni_json, riferimenti_json) "
+                         f"SELECT 'b-odl-1', u.ente_id, u.id, 'm', '5', '{o['id']}', 'SAL 1', 'DETERMINA', "
+                         f"'{{\"importo_pagamento\": \"5.000,00\"}}', '{{\"importo_progressivo\": \"6.000,00\", \"numero_sal\": \"1\"}}', '{{}}', '[]' "
+                         f"FROM users u JOIN enti e ON e.id = u.ente_id WHERE e.codice = 'ausl' LIMIT 1")  # fmt: skip
+        primo = self._get(c, "/contratti/5/ordini")["ordini"][0]
+        self.assertEqual((primo["atti_contabili"], primo["contabilizzato"], primo["liquidato"], primo["residuo_contabile"]),
+                         (1, 6000.0, 5000.0, 14000.0))  # fmt: skip
+        self._invia(c, "delete", f"/ordini/{o['id']}", stato=409)
+        self._sql_scrivi("DELETE FROM bozze WHERE id = 'b-odl-1'")
 
     def test_z_mostra(self):
         """Con «Mostra» sulla scheda la tabella si legge ma non si scrive (permessi dei gruppi)."""

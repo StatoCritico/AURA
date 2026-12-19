@@ -22,7 +22,7 @@ const _base = '/api/v1/specialistica';
 
 const guidaArgomenti = Guida('Argomenti dell\'assistente', [
   'Ogni argomento dell\'assistente specialistico (Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, '
-      'Energia, Sicurezza, Impianti) ha il suo elenco di norme e di documenti: sono le sole fonti normative che l\'assistente '
+      'Energia, Sicurezza, Impianti, Sanità) ha il suo elenco di norme e di documenti: sono le sole fonti normative che l\'assistente '
       'usa quando si sceglie l\'argomento.',
   'Fonti per argomento: a sinistra gli argomenti con i conteggi (norme vigenti e abrogate, documenti, novità da '
       'verificare); a destra la tabella delle fonti dell\'argomento scelto, con i filtri per tipo, stato e testo. '

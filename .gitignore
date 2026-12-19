@@ -23,6 +23,8 @@ deploy/k8s/secret.yaml
 deploy/k8s/*-secret.yaml
 # zip del pacchetto standard: si ricrea con python deploy/pacchetto.py crea
 atti-pa-modelli-*.zip
+# zip degli elenchi dell'assistente specialistico: si ricrea con python deploy/pacchetto.py crea --specialistica
+aura-specialistica-*.zip
 # archivio locale dei file degli atti (ARCHIVIO_DIR in sviluppo)
 /archivio/
 

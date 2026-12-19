@@ -81,6 +81,10 @@ configMapGenerator:
       - sql/0111_identifica.sql
       - sql/0112_server_mcp_specialistica.sql
       - sql/0113_visure_sister.sql
+      - sql/0114_ordini_lavoro_unici.sql
+      - sql/0115_interventi_in_ordini_lavoro.sql
+      - sql/0116_assistenti_rup.sql
+      - sql/0117_siseps.sql
       - sql/0118_ente_territorio.sql
       - sql/0119_ricerca_searxng.sql
     options:

@@ -2,7 +2,7 @@
 # Ogni argomento ha il proprio elenco in specialistica/<codice>.yaml (norme, documenti, fonti da sorvegliare).
 # Si distribuisce come i pacchetti di modelli; a ogni rilascio che cambia i contenuti si aumenta la versione.
 
-versione: "2026.12.4"
+versione: "2026.12.5"
 argomenti:
   - codice: ambiente
     nome: Ambiente
@@ -50,3 +50,14 @@ argomenti:
     descrizione: >-
       Impianti elettrici, termici e meccanici, idrici e sanitari, gas, ascensori: progettazione, installazione,
       dichiarazioni di conformità, verifiche e manutenzione.
+  # gruppo «Sanità»: decisione dell'utente del 19/12/2026 (norme su strutture sanitarie, ospedali, edilizia
+  # sanitaria e norme regionali su autorizzazione e accreditamento)
+  - codice: sanita
+    nome: Sanità
+    ordine: 80
+    descrizione: >-
+      Strutture sanitarie e socio-sanitarie, ospedali ed edilizia sanitaria: requisiti minimi (D.P.R. 14/1/1997),
+      autorizzazione e accreditamento (D.Lgs. 502/1992 e norme regionali con i requisiti generali e specifici),
+      standard ospedalieri e territoriali (DD.MM. 70/2015 e 77/2022), programma di investimenti (art. 20 L. 67/1988),
+      prevenzione incendi delle strutture sanitarie, gas medicinali e dispositivi medici, radioprotezione,
+      sale operatorie e camere iperbariche.

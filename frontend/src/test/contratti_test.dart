@@ -54,7 +54,7 @@ void main() {
     'stato': 'esecuzione',
     'macro': 'affidamento',
     'famiglia': 'Affidamenti',
-    'schede': ['ordini_lavoro', 'interventi', 'ruoli'],
+    'schede': ['ordini_lavoro', 'ruoli'],
     'ccnn': 'CC06',
   };
 
@@ -149,7 +149,9 @@ void main() {
 
   test('colonne del contratto: fissi in sola lettura, fase e classificazione modificabili (18/12/2026)', () {
     final colonne = {for (final c in colonneContratti(riferimenti)) c.campo: c};
-    for (final campo in ['codice', 'anno', 'categoria', 'sigla_operatore', 'uuid', 'bitrix_id', 'progressivo']) {
+    // l'assistente al RUP si sceglie in Contratti → Assistenti (19/12/2026): qui sola lettura
+    for (final campo in ['codice', 'anno', 'categoria', 'sigla_operatore', 'uuid', 'bitrix_id', 'progressivo',
+        'assistente_rup_email']) {
       expect(colonne[campo]!.modificabile, isFalse, reason: campo);
     }
     expect(colonne['stato']!.scelte!.map((s) => s.$1), ['istruttoria', 'esecuzione']);

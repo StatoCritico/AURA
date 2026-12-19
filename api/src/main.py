@@ -30,6 +30,7 @@ from deps import Risorse, chiudi_db, db
 from common.documenti import DocumentiClient
 from routers import editor, pacchetti, verifiche
 from routers import contratti  # AURA: area contratti
+from routers import assistenti_rup  # AURA: Contratti → Assistenti (assistenti al RUP, 19/12/2026)
 from routers import archivi  # AURA: Archivi (aggiornamenti, censimento MEF)
 from routers import atti  # AURA: fasi e I miei atti
 from routers import patrimonio  # AURA
@@ -46,6 +47,7 @@ from routers import versioni  # R2 (MikeOSS): cronologia delle versioni dei docu
 from routers import strumenti_mcp as strumenti_mcp_esterni  # AURA A5: strumenti MCP e approvazioni
 from routers import registro_ia  # S2: Amministrazione → Registro IA
 from routers import secondo_fattore  # AURA S1: secondo fattore degli amministratori
+from routers import siseps  # AURA: dati ospedalieri SISEPS (server MCP mcp-siseps)
 from web import AttiFlask, ErroreApi
 from common.config import Settings, get_settings
 from common.db import crea_engine, crea_sessionmaker
@@ -234,6 +236,7 @@ def create_app(
     ):  # fmt: skip
         app.register_blueprint(modulo.bp)
     app.register_blueprint(contratti.bp)  # AURA: area contratti
+    app.register_blueprint(assistenti_rup.bp)  # AURA: Contratti → Assistenti
     for modulo in (gruppi, stato_servizi, riservatezza):  # AURA
         app.register_blueprint(modulo.bp)
     app.register_blueprint(mcp.bp)  # AURA: server MCP
@@ -252,6 +255,7 @@ def create_app(
                     "(solo per emergenza o sviluppo)")  # fmt: skip
     elif not settings.chiave_cifratura:
         log.error("Manca CHIAVE_CIFRATURA: gli amministratori non possono attivare il secondo fattore e non entrano")
+    app.register_blueprint(siseps.bp)  # AURA: dati ospedalieri SISEPS (server MCP mcp-siseps)
 
     log.info(
         "API avviata: LLM %s (%s), documenti %s, log %s",

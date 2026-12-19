@@ -56,6 +56,10 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0103_secondo_fattore.sql` | AURA S1 (MikeOSS): secondo fattore TOTP degli amministratori (`secondo_fattore`: segreto **cifrato**, impronte dei codici di recupero monouso); `users` non cambia; rieseguibile |
 | `0104_registro_ia.sql` | AURA S2 (MikeOSS): registro delle attività svolte con l'IA (`registro_ia`, solo metadati, mai i testi; `registro_ia_enti`: giorni di conservazione, predefiniti 90); rieseguibile |
 | `0112_server_mcp_specialistica.sql` | AURA: voce «Assistente specialistico» in Archivi → Server MCP per il servizio `mcp-specialistica` (interno; chiave facoltativa); solo INSERT IGNORE, rieseguibile |
+| `0114_ordini_lavoro_unici.sql` | AURA (19/12/2026): colonne nuove di `ordini_lavoro` (categoria, classificazione, RUP, codice dell'intervento di prima, `intervento_id` unico per ente, `bitrix_id`) e `bozze.ordine_id` (atti contabili per OdL); rieseguibile, 8 righe OK |
+| `0115_interventi_in_ordini_lavoro.sql` | AURA (19/12/2026): gli interventi diventano ordini di lavoro (collegati all'OdL esistente o OdL nuovo col primo numero libero; non i servizi professionali, i chiusi e quelli senza contratto); la tabella `interventi` resta in sola lettura; ente `ausl` (`SET @aura_0115_ente`); rieseguibile, righe di controllo |
+| `0116_assistenti_rup.sql` | AURA (19/12/2026): `contratti.assistente_rup_email` e `assistente_rup_conferma` (collazione di `rup_email`) e indice; rieseguibile |
+| `0117_siseps.sql` | AURA (19/12/2026): tabelle `siseps_*` (impostazioni, versioni, strutture, abbinamenti alle sedi, posti letto, degenze) e voce «Dati ospedalieri SISEPS» in Archivi → Server MCP (servizio `mcp-siseps`, interno, INSERT IGNORE) per il server MCP dei dati ospedalieri; rieseguibile |
 
 **Tabelle dei dati dell'ufficio tecnico (già «tabelle di NocoBase»).** Ambiti, comuni, sedi, catasto,
 padiglioni, tipi_contratto, operatori, contratti, classificazioni, ruoli, interventi, rup, codici_appalti,

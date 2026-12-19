@@ -143,19 +143,6 @@ class ContrattiApi {
   Future<List<Map<String, dynamic>>> applicativi(Object id) async =>
       _lista(await api.get('$base/contratti/$id/applicativi'), 'contratti');
 
-  /// Interventi collegati al contratto (dal 18/12/2026 si scrivono in AURA).
-  Future<List<Map<String, dynamic>>> interventi(Object id) async =>
-      _lista(await api.get('$base/contratti/$id/interventi'), 'interventi');
-
-  Future<Map<String, dynamic>> nuovoIntervento(Object contrattoId, Map<String, dynamic> dati) async =>
-      await api.post('$base/contratti/$contrattoId/interventi', dati) as Map<String, dynamic>;
-
-  Future<Map<String, dynamic>> modificaIntervento(Object id, Map<String, dynamic> dati) async =>
-      await api.put('$base/interventi/$id', dati) as Map<String, dynamic>;
-
-  /// Chiude l'intervento (valido_al): non si cancella.
-  Future<void> eliminaIntervento(Object id) => api.delete('$base/interventi/$id');
-
   /// Storico delle modifiche (trigger del database).
   Future<List<Map<String, dynamic>>> storico(Object id) async => _lista(await api.get('$base/contratti/$id/storico'), 'storico');
 

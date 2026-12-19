@@ -67,8 +67,8 @@ cartella, indicizzati dal worker ogni 10 minuti) · **Storico** (ogni modifica c
   suoi) e gli amministratori (per tutti); serve «Usa» sulla scheda. Comandi «Conferma», «Cambia», «Togli».
 - L'assistente ha sul contratto **gli stessi poteri del RUP** (I miei atti: apertura, modifica, verifiche;
   Home; strumenti MCP; eliminazione nelle fasi gestite dal RUP e miste); il registro annota quando ha agito
-  come assistente. **Restano solo del RUP**: i segnaposto `rup_*` dei modelli, l'invio a Bitrix24, gli
-  avvisi normativi.
+  come assistente. Riceve anche gli **avvisi normativi** degli atti del contratto. **Restano solo del RUP**: i
+  segnaposto `rup_*` dei modelli e l'invio a Bitrix24.
 - Se il RUP del contratto cambia, l'associazione resta ma «da confermare»; se il nuovo RUP è proprio
   l'assistente, l'associazione si toglie da sola. @/guida/contratti.html#assistenti
 

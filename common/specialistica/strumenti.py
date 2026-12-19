@@ -257,7 +257,7 @@ _TIPI = {"type": "array", "maxItems": 20, "items": {"type": "string"},
 STRUMENTI: list[Definizione] = [
     Definizione(
         "elenca_argomenti", "Argomenti dell'assistente specialistico",
-        "Elenca gli argomenti (ambiente, edilizia, lavori pubblici, antincendio, energia, sicurezza, impianti...) "
+        "Elenca gli argomenti (ambiente, edilizia, lavori pubblici, antincendio, energia, sicurezza, impianti, sanità...) "
         "con il numero di fonti ufficiali usabili (norme, documenti, regionali, bandi aperti) per la regione.",
         {"type": "object", "properties": {"regione": _REGIONE}, "additionalProperties": False},
         elenca_argomenti),

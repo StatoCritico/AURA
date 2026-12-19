@@ -1,0 +1,4 @@
+# Dipendenze dell'immagine mcp-siseps (server MCP dei dati ospedalieri SISEPS), con le versioni testate.
+# Il codice viene da mcp-siseps/src e common (vedi mcp-siseps/Dockerfile).
+-r ../common/requirements.txt
+uvicorn==0.58.0  # server ASGI dell'applicazione minima (src/servizio.py), nessun framework

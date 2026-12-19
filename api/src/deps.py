@@ -268,6 +268,12 @@ gestore_modelli = autenticato(Ruolo.GESTORE_MODELLI)
 amministratore_ente = autenticato(Ruolo.ADMIN, modulo=None)
 
 
+def segna_come_assistente(contratto_id: str) -> None:
+    """AURA: nella richiesta l'utente opera su un atto del contratto [contratto_id] come assistente
+    al RUP (non ne è il RUP né l'autore): [audit] lo scrive nel dettaglio di ogni registrazione."""
+    g.come_assistente_rup = str(contratto_id)
+
+
 def audit(
     sessione: AsyncSession,
     user: User | None,
@@ -276,6 +282,9 @@ def audit(
     azione: str,
     dettaglio: dict | None = None,
 ) -> None:
+    if g.get("come_assistente_rup"):
+        # AURA: l'utente agisce come assistente al RUP del contratto (19/12/2026, ambito_bozze)
+        dettaglio = {**(dettaglio or {}), "come_assistente_rup": True, "contratto_id": g.come_assistente_rup}
     sessione.add(
         AuditLog(
             ente_id=g.ente.id if g.get("ente") is not None else (user.ente_id if user else None),

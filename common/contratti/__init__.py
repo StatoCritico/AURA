@@ -67,18 +67,23 @@ def macro_tipo(sigla: str | None) -> str | None:
     return None
 
 
-# schede annidate della scheda singola, per famiglia. Gare e global service si eseguono come gli
-# affidamenti (ordini di lavoro, interventi, ruoli); se sono di servizi professionali (categorie I
-# ed E) hanno i ruoli mappati come quelli: vedi `schede_annidate`.
+# schede annidate della scheda singola, per famiglia. Dal 19/12/2026 (decisione dell'utente: «gli OdL ci
+# sono dappertutto [...] gli interventi sono superati, diventano OdL per tutti») gli ordini di lavoro
+# sono in tutte le famiglie tranne gli accordi quadro (che li danno nei contratti applicativi) e i
+# servizi professionali («i servizi professionali non hanno gli OdL, hanno i ruoli», decisione
+# dell'utente del 19/12/2026, 00:45), e la scheda Interventi non c'è più. Gare e global service si
+# eseguono come gli affidamenti; se sono di servizi professionali (categorie I ed E) hanno solo i ruoli
+# mappati come quelli: vedi `schede_annidate` e `ha_ordini`.
 SCHEDE_ANNIDATE = {
-    MACRO_AFFIDAMENTO: ("ordini_lavoro", "interventi", "ruoli"),
+    MACRO_AFFIDAMENTO: ("ordini_lavoro", "ruoli"),
     MACRO_ACCORDO_QUADRO: ("applicativi", "ruoli"),
-    MACRO_APPLICATIVO: ("ordini_lavoro", "interventi", "ruoli"),
+    MACRO_APPLICATIVO: ("ordini_lavoro", "ruoli"),
     MACRO_SERVIZIO: ("ruoli_mappati",),
-    MACRO_GARA: ("ordini_lavoro", "interventi", "ruoli"),
-    MACRO_GLOBAL: ("ordini_lavoro", "interventi", "ruoli"),
+    MACRO_GARA: ("ordini_lavoro", "ruoli"),
+    MACRO_GLOBAL: ("ordini_lavoro", "ruoli"),
 }
-# famiglie con gli ordini di lavoro
+# famiglie con gli ordini di lavoro (tutte tranne accordi quadro e servizi professionali; per gare e
+# global service conta anche la categoria: vedi `ha_ordini`)
 MACRO_CON_ORDINI = (MACRO_AFFIDAMENTO, MACRO_APPLICATIVO, MACRO_GARA, MACRO_GLOBAL)
 
 
@@ -88,6 +93,11 @@ def servizio_professionale(macro: str, categoria: str | None) -> bool:
     from common.nocobase.modelli import CATEGORIE_SERVIZI_PROFESSIONALI
 
     return macro == MACRO_SERVIZIO or (macro in (MACRO_GARA, MACRO_GLOBAL) and categoria in CATEGORIE_SERVIZI_PROFESSIONALI)
+
+
+def ha_ordini(macro: str, categoria: str | None) -> bool:
+    """Il contratto può avere ordini di lavoro: non accordo quadro, non servizi professionali."""
+    return macro in MACRO_CON_ORDINI and not servizio_professionale(macro, categoria)
 
 
 def schede_annidate(macro: str, categoria: str | None) -> tuple[str, ...]:

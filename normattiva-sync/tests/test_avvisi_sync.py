@@ -1,7 +1,7 @@
 """Aggiornamento notturno con gli avvisi a chi usa la norma (progettazione/aura_monitoraggio.md):
 normattiva-sync su SQLite con un client Normattiva finto. Un articolo cambiato produce la modifica
 (testo prima e dopo) e UN avviso per persona: all'autore delle bozze che lo citano (riferimenti
-dichiarati o trovati dall'ultima verifica) e al RUP del contratto, con le differenze; niente per chi
+dichiarati o trovati dall'ultima verifica), al RUP del contratto e al suo assistente, con le differenze; niente per chi
 ha tolto la preferenza, per le bozze di contratti chiusi e al giro successivo senza modifiche.
     cd normattiva-sync/tests && python test_avvisi_sync.py
 """
@@ -66,7 +66,8 @@ def contratti_finti():
     async def leggi(richiesti: set[str]):
         leggi.richiesti = set(richiesti)
         return {
-            "1": av.InfoContratto("26L01", "Manutenzione Ospedale", "rup@ausl.example.it", True),
+            "1": av.InfoContratto("26L01", "Manutenzione Ospedale", "rup@ausl.example.it", True,
+                                  assistente_email="Assistente@ausl.example.it"),
             "2": av.InfoContratto("25L07", "Lavori conclusi", "rup@ausl.example.it", False),
             "3": av.InfoContratto("26S02", "Servizio pulizie", "esterno@ditta.example.it", True),
         }
@@ -90,7 +91,7 @@ class AvvisiSync(unittest.TestCase):
                 self.ente_id = ente.id
                 utenti = {}
                 for nome, email in [("autore", "autore@ausl.example.it"), ("silenzioso", "zitto@ausl.example.it"),
-                                    ("rup", "RUP@ausl.example.it")]:  # fmt: skip
+                                    ("rup", "RUP@ausl.example.it"), ("assistente", "assistente@ausl.example.it")]:  # fmt: skip
                     u = User(ente_id=ente.id, username=nome, origine="LOCALE", email=email, ruoli=[])
                     db.add(u)
                     await db.flush()
@@ -169,9 +170,10 @@ class AvvisiSync(unittest.TestCase):
 
         avvisi = self._tutti(AvvisoNormativo)
         per_utente = {a.user_id: a for a in avvisi if a.user_id}
-        # un avviso per persona: l'autore (due articoli, tre atti), il RUP utente di AURA, il RUP esterno
-        self.assertEqual(set(per_utente), {self.utenti["autore"], self.utenti["rup"]})
-        self.assertEqual(len(avvisi), 3)
+        # un avviso per persona: l'autore (due articoli, tre atti), il RUP utente di AURA, l'assistente al RUP
+        # (19/12/2026), il RUP esterno
+        self.assertEqual(set(per_utente), {self.utenti["autore"], self.utenti["rup"], self.utenti["assistente"]})
+        self.assertEqual(len(avvisi), 4)
         autore = per_utente[self.utenti["autore"]]
         self.assertEqual(autore.oggetto, "[AURA] 2 norme cambiate citate nei tuoi atti")
         self.assertIn("art. 60, del D.Lgs. 31 marzo 2023, n. 36", autore.testo)
@@ -189,17 +191,22 @@ class AvvisiSync(unittest.TestCase):
         rup = per_utente[self.utenti["rup"]]
         self.assertEqual(rup.oggetto, "[AURA] Norma cambiata: art. 60, del D.Lgs. 31 marzo 2023, n. 36")
         self.assertIn("tu sei: RUP del contratto", rup.testo)
+        assistente = per_utente[self.utenti["assistente"]]
+        self.assertIn("«Revisione prezzi lotto 1» (contratto 26L01 – Manutenzione Ospedale; tu sei: assistente al RUP del contratto)",
+                      assistente.testo)
+        self.assertNotIn("Pulizie", assistente.testo)
         esterno = next(a for a in avvisi if a.user_id is None)
         self.assertEqual(esterno.email, "esterno@ditta.example.it")
         self.assertIn("«Pulizie: RUP esterno»", esterno.testo)
 
         email = sorted(n.destinatario for n in self._tutti(NotificaEmail))
-        self.assertEqual(email, ["RUP@ausl.example.it", "autore@ausl.example.it", "esterno@ditta.example.it"])
+        self.assertEqual(email, ["RUP@ausl.example.it", "assistente@ausl.example.it", "autore@ausl.example.it",
+                                 "esterno@ditta.example.it"])
         self.assertTrue(all(n.origine == av.ORIGINE for n in self._tutti(NotificaEmail)))
 
         # giro successivo: niente di nuovo, nessun avviso in più
         self._giro(self._client_cambiato(), lettore)
-        self.assertEqual(len(self._tutti(AvvisoNormativo)), 3)
+        self.assertEqual(len(self._tutti(AvvisoNormativo)), 4)
         self.assertEqual(len(self._tutti(NormaModifica)), 2)
 
     def test_senza_nocobase_solo_autori(self):

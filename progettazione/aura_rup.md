@@ -277,6 +277,64 @@ mostrato nella tabella rup in una colonna Contratti a destra di Attivo».
 - **Il caso 7 e 59**: l'unione fatta prima di questa versione ha lasciato la 59 non attiva, senza contratti.
   Per toglierla: seleziona la riga **59** → **Elimina RUP…** → «Non ha contratti» → **Elimina**.
 
+## Assistenti al RUP (19/12/2026)
+
+Richiesta dell'utente del 19/12/2026: «ogni RUP può associare a ciascuno dei suoi contratti un assistente al
+RUP, che assume gli stessi poteri: occorre un campo apposta nella tabella contratti, e una pagina Assistenti,
+dove ogni RUP vede tutte le associazioni contratti-assistenti e tramite caselle a discesa ricercabili può fare
+una nuova associazione; gli assistenti stanno a loro volta nell'elenco dei RUP». Risposte: associa solo il RUP
+del contratto; alle 00:10 l'utente ha aggiunto «anche gli admin possono associare gli assistenti ai RUP».
+
+**Dati** (migrazione `0116_assistenti_rup.sql`, colonne facoltative del modello `Contratto`):
+- `contratti.assistente_rup_email` (VARCHAR 255, stessa collazione di `rup_email`, indice
+  `ix_contratti_assistente_rup`): un solo assistente per contratto, e-mail scritta come nella tabella `rup`;
+- `contratti.assistente_rup_conferma`: l'e-mail del RUP del contratto quando l'assistente è stato associato
+  o confermato (scelta dell'agente: serve a segnalare il cambio del RUP senza un'altra tabella).
+Nessun trigger e nessun vincolo verso `rup`: i controlli li fa AURA (`common/contratti/assistenti.py`).
+
+**Chi associa**: il RUP del contratto (e-mail dell'utente riconosciuta come in I miei atti,
+`atti_aura.rup_dell_utente`, confronto senza maiuscole) e l'amministratore (ruolo ADMIN) su qualunque
+contratto; nessun altro, nemmeno gli Amministrativi. L'assistente è un RUP **attivo** dell'elenco, diverso dal
+RUP del contratto. Scheda «Assistenti» (`contratti.assistenti`): «Mostra» per vedere, «Usa» per scrivere; nasce
+con il permesso della scheda Contratti del gruppo (`gruppi.voci_precedenti`). Nel generico elenco dei
+contratti e nella scheda del contratto la colonna «Assistente al RUP» è in sola lettura (PUT `/contratti`
+risponde 422 con il rimando alla scheda Assistenti).
+
+**Poteri**: l'assistente ha sul contratto i poteri del RUP. Un solo punto: `atti_aura.contratti_del_rup(...,
+anche_assistente=True)` (predefinito) → `assistenti.ids_del_rup`. Ne seguono: I miei atti (elenco, apertura,
+modifica, verifiche, contatore della Home, strumento MCP `atti_del_contratto`), eliminazione nelle fasi con
+gestione «RUP» e «Mista» (`puo_eliminare`). Il filtro «per RUP» di Admin e Amministrativi conta il solo RUP
+(`anche_assistente=False`). Quando l'utente opera su un atto solo come assistente (non RUP, non autore)
+`ambito_bozze.accessibile` lo segna e `deps.audit` aggiunge `come_assistente_rup: true` e `contratto_id` al
+dettaglio di ogni registrazione della richiesta. Le associazioni vanno nell'audit `contratti.assistenti`
+(ASSOCIA, CAMBIA, CONFERMA, TOGLIE) con prima/dopo, RUP e `da_amministratore`.
+
+**Restano del RUP** (non sono poteri): i segnaposto `rup_*` degli atti e l'invio del RUP a Bitrix24.
+**Avvisi normativi** (decisione dell'utente del 19/12/2026, 07:10: «vanno anche all'assistente al RUP»): quando
+cambia un articolo citato negli atti del contratto, l'avviso va all'autore, al RUP e all'assistente al RUP
+(`common/monitoraggio/avvisi.py`, ruolo «assistente al RUP del contratto»), solo se l'assistente è un RUP attivo
+dell'elenco, come per i poteri; un avviso per persona anche se ha più ruoli. Le scritture su contratti,
+interventi, ruoli e OdL dipendono, come prima, dai permessi del gruppo e non dal RUP: nulla da estendere.
+
+**Casi particolari**:
+- il RUP del contratto cambia: l'assistente resta, con i poteri, ma la pagina segnala «da confermare»
+  finché il nuovo RUP (o l'amministratore) non lo conferma («Conferma», stesso assistente) o lo cambia; la
+  risposta del PUT del contratto porta `avviso_assistente`. Se il nuovo RUP è proprio l'assistente,
+  l'associazione si toglie;
+- l'assistente disattivato nell'elenco dei RUP: perde i poteri, l'associazione resta scritta e la pagina la
+  segnala («associazione ignorata»); riattivato, li riprende;
+- cambio di e-mail, «Unisci RUP» ed «Elimina RUP» (con riversamento): le associazioni seguono la persona
+  come i contratti; «Elimina RUP» senza riversamento le toglie (l'anteprima lo dice).
+
+**API** (`api/src/routers/assistenti_rup.py`): GET `/api/v1/contratti/assistenti` (associazioni dei contratti
+dell'utente o, per l'amministratore, di tutti; contratti in cui l'utente è assistente; contratti e RUP attivi
+per le caselle a discesa), PUT `/api/v1/contratti/assistenti/<id>` `{assistente_email}`, DELETE
+`/api/v1/contratti/assistenti/<id>`; 409 senza la migrazione 0116 (la pagina lo dice).
+
+**Interfaccia** (`frontend/src/lib/ui/contratti/assistenti.dart`): scheda Contratti → Assistenti con le due
+caselle a discesa ricercabili (contratto, assistente), la tabella delle associazioni con le segnalazioni e i
+pulsanti Conferma / Cambia / Togli, e in sola lettura i contratti di cui l'utente è assistente.
+
 ## Uso negli atti
 
 `GET /contratti/<id>/dati-atto` → `rup`: `email`, `nome`, `nome_firma`, `titolo`, `dichiarazione`, `servizio`

@@ -205,7 +205,8 @@ void main() {
     Map<String, String> tutte(String p) => {for (final k in _foglie) k: p};
 
     Future<void> apriShell(WidgetTester tester, Utente u) async {
-      tester.view.physicalSize = const Size(1400, 900);
+      // 1600 dal 19/12/2026: con la scheda Assistenti la barra di Contratti a 1400 passa alle sole icone
+      tester.view.physicalSize = const Size(1600, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final api = ApiClient('http://api.test', client: MockClient((r) async => _json(const [])));

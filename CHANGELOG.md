@@ -3,6 +3,57 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 20/12/2026 – Ordini di lavoro al posto degli interventi, assistenti al RUP, Sanità, dati ospedalieri SISEPS
+
+Migrazioni 0114-0117. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_odl_assistenti_sanita_siseps.md`.
+
+### Ordini di lavoro (OdL) al posto degli interventi, contabilità per OdL
+- Decisione dell'utente: gli OdL ci sono in tutti i contratti tranne gli accordi quadro (che li danno nei contratti
+  applicativi) e i servizi professionali (che hanno i ruoli), e sostituiscono gli interventi: la migrazione 0115
+  copia gli interventi negli OdL (il codice di prima resta in «Già intervento»); la tabella interventi resta solo in
+  lettura e la scheda «Interventi» non c'è più.
+- Nome dell'OdL: codice del contratto più numero, «AQ03CA04 OdL 02», «26L05 OdL 01». AURA riconosce le varianti
+  (AQ3CA4 OdL 2, AQ03CA04-OdL02, «OdL 4.02» dentro l'accordo quadro, «OdL 02» nel contratto aperto) e segnala i
+  riferimenti ambigui invece di indovinare; la ricerca dei contratti capisce i codici senza zeri.
+- Contabilità per OdL fuori dai contratti applicativi: sottocartella «OdL NN» in 49_Contab, atti contabili collegati
+  all'OdL (Atti → Nuovo atto → «Ordine di lavoro») con SAL e certificati numerati per OdL e i dati dell'OdL già
+  compilati (segnaposto `odl_*`), contabilizzato, liquidato e residuo nella scheda. Nei contratti applicativi SAL e
+  certificati seguono il contratto. Un OdL con atti collegati non si elimina: si annulla.
+- Migrazioni 0114 (colonne nuove di ordini_lavoro e bozze.ordine_id) e 0115 (conversione degli interventi).
+  `common/contratti/odl.py`, `contabilita_odl.py`, `progettazione/aura_contratti.md`.
+
+### Contratti → Assistenti (assistenti al RUP)
+- Ogni RUP associa a ciascuno dei suoi contratti un assistente al RUP, scelto dall'elenco dei RUP attivi con caselle
+  a discesa ricercabili; l'amministratore lo fa su tutti i contratti. Un solo assistente per contratto; la pagina
+  mostra anche, in sola lettura, i contratti di cui si è assistenti.
+- L'assistente ha sul contratto gli stessi poteri del RUP (I miei atti: vede, apre, modifica, verifica ed elimina
+  nelle fasi del RUP); l'audit indica quando agisce come assistente. Riceve anche gli avvisi normativi degli atti
+  del contratto (articoli citati cambiati su Normattiva). Segnaposto `rup_*` e Bitrix24 restano del RUP.
+- Cambio del RUP: l'assistente resta ma è da confermare; assistente disattivato: associazione ignorata e segnalata;
+  cambio e-mail, unione ed eliminazione dei RUP portano con sé le associazioni.
+- Colonna «Assistente al RUP» (sola lettura) nell'elenco e nella scheda dei contratti. Migrazione 0116.
+  `progettazione/aura_rup.md`.
+
+### Assistente specialistico: argomento «Sanità» (elenchi 2026.12.5)
+- Normativa nazionale su strutture sanitarie, ospedali ed edilizia sanitaria (requisiti minimi, D.Lgs. 502/1992,
+  D.M. 19/12/2022, DD.MM. 70/2015 e 77/2022, art. 20 L. 67/1988, prevenzione incendi delle strutture sanitarie, gas
+  medicinali e dispositivi medici, radioprotezione, sale operatorie, camere iperbariche), anche dalle cartelle di
+  TechnoDB.
+- Emilia-Romagna, autorizzazione e accreditamento: L.R. 22/2019, requisiti generali (D.G.R. 1314/2024), 23 delibere
+  di requisiti specifici, D.G.R. 327/2004 e 1919/2023, accreditamento socio-sanitario; pagine ASSR e del portale
+  Salute sorvegliate ogni notte. Nell'elenco regionale «edilizia» la D.G.R. 1943/2017 risulta sostituita.
+- Archivio NORMATIVA: `08_Sanità`. Zip `aura-specialistica-2026.12.5.zip`.
+
+### Server MCP «Dati ospedalieri SISEPS» (`mcp-siseps`)
+- Posti letto (Anagrafe strutture) e giornate di degenza/dimessi (SDO) dell'azienda dell'ente da ReportER della
+  Regione Emilia-Romagna, per presidio, stabilimento (ospedale fisico: es. Riccione e Cattolica separati nello stesso
+  presidio), disciplina, distretto e sede di AURA; strumenti elenca_strutture, posti_letto, giornate_degenza,
+  stato_aggiornamento. Il dato non si ripartisce mai tra più sedi: gli strumenti lo avvisano.
+- Il worker controlla ogni notte se i dati sono variati e li scarica se variati e comunque ogni settimana.
+- Archivi → Server MCP → Dati ospedalieri SISEPS: stato della copia, «Aggiorna ora», azienda e anni, abbinamento
+  stabilimenti → sedi con proposte di AURA e caselle di ricerca.
+- Migrazione 0117 (tabelle siseps_* e voce del server MCP). `progettazione/aura_siseps.md`.
+
 ## 20/12/2026 – Assistente specialistico: fonti citate come pulsanti, avviso senza fonti ufficiali
 
 - Nelle risposte con un argomento le etichette [N1], [D1], [R1], [W1] diventano pulsanti nel campo `citazioni`

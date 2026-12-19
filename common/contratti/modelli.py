@@ -40,13 +40,20 @@ class ContrattoAura(Base):
 
 
 class OrdineLavoro(Base):
-    """Ordine di lavoro (OdL) dentro un affidamento o un contratto applicativo di NocoBase:
-    incarico distinto per progetto e avvio, ma l'oggetto contrattuale resta il contratto (ruoli e
-    contabilità sono del contratto; l'OdL porta il capitolo contabile). Gli interventi di Bitrix24
-    (tabella interventi di NocoBase) hanno solo il numero dell'OdL come testo."""
+    """Ordine di lavoro (OdL) dentro un contratto: incarico con il suo importo, inizio e fine dei lavori.
+
+    Dal 19/12/2026 (decisione dell'utente: «gli OdL ci sono dappertutto. Nei CA non hanno contabilità
+    propria, negli altri casi sì. A questo punto gli interventi sono superati, diventano OdL per tutti»)
+    l'OdL è l'unico oggetto: gli interventi della tabella `interventi` (ex Bitrix24) sono copiati qui
+    dalla migrazione 0115 (`intervento_id`, `bitrix_id` e `codice_precedente` per la tracciabilità) e la
+    tabella interventi resta solo in lettura. Nome: «<codice del contratto> OdL NN»
+    (common/contratti/odl.py). Nei contratti applicativi SAL e certificati di pagamento seguono il
+    contratto; negli altri contratti ogni OdL ha la sua contabilità (sottocartella «OdL NN» in
+    49_Contab, atti contabili collegati con `bozze.ordine_id` e numerati per OdL, importi separati)."""
 
     __tablename__ = "ordini_lavoro"
-    __table_args__ = (UniqueConstraint("ente_id", "contratto_id", "numero", name="uq_odl_contratto_numero"),)
+    __table_args__ = (UniqueConstraint("ente_id", "contratto_id", "numero", name="uq_odl_contratto_numero"),
+                      UniqueConstraint("ente_id", "intervento_id", name="uq_odl_intervento"))
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
     ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
@@ -65,6 +72,15 @@ class OrdineLavoro(Base):
     capitolo: Mapped[str | None] = mapped_column(String(100))
     sede_id: Mapped[int | None] = mapped_column(Integer)  # sedi.id di NocoBase
     note: Mapped[str | None] = mapped_column(Text)
+    # 0114: dagli interventi (lavori, servizi, forniture), classificazione funzionale e RUP per nome
+    categoria: Mapped[str | None] = mapped_column(String(10))
+    classificazione_id: Mapped[int | None] = mapped_column(Integer)  # classificazioni.id
+    rup_nome: Mapped[str | None] = mapped_column(String(100))
+    # 0114/0115: tracciabilità degli interventi convertiti (codice dell'intervento, es. I25-12;
+    # interventi.id; id dell'elemento di Bitrix24). Solo i nuovi OdL prendono la numerazione nuova.
+    codice_precedente: Mapped[str | None] = mapped_column(String(30))
+    intervento_id: Mapped[int | None] = mapped_column(Integer)
+    bitrix_id: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 

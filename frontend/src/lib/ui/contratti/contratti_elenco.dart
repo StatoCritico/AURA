@@ -58,6 +58,9 @@ List<ColonnaTabella> colonneContratti(Map<String, dynamic> rif, {bool modificabi
     ColonnaTabella('operatore_id', 'Operatore', larghezza: 240, testo: (r) => '${r['operatore'] ?? ''}'),
     ColonnaTabella('rup_email', 'RUP', tipo: TipoColonna.scelta, larghezza: 190, modificabile: m, scelte: rup,
         testo: (r) => '${r['rup'] ?? r['rup_email'] ?? ''}'),
+    // sola lettura: lo scelgono il RUP del contratto o l'amministratore in Contratti → Assistenti (19/12/2026)
+    ColonnaTabella('assistente_rup_email', 'Assistente al RUP', larghezza: 190,
+        testo: (r) => '${r['assistente_rup'] ?? r['assistente_rup_email'] ?? ''}'),
     ColonnaTabella('cig', 'CIG', larghezza: 120, modificabile: m),
     ColonnaTabella('cup', 'CUP', larghezza: 150, modificabile: m),
     ColonnaTabella('importo', 'Importo contrattuale', tipo: TipoColonna.importo, larghezza: 160, modificabile: m),

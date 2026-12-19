@@ -528,6 +528,10 @@ class Bozza(Base):
     # (sottocartella), codice dei contratti applicato (tabella codici_appalti), cartella
     # dell'archivio in cui si salva il documento e ultimo file salvato
     contratto_id: Mapped[str | None] = mapped_column(String(36), index=True)
+    # AURA (0114, 19/12/2026): ordine di lavoro (ordini_lavoro.id) dell'atto contabile, solo negli OdL
+    # con contabilità propria (non nei contratti applicativi): sottocartella «OdL NN» in 49_Contab e
+    # numerazione di SAL e certificati di pagamento per OdL
+    ordine_id: Mapped[str | None] = mapped_column(String(36), index=True)
     fase_id: Mapped[str | None] = mapped_column(ForeignKey("fasi.id", ondelete="SET NULL"))
     codice_id: Mapped[str | None] = mapped_column(String(36))
     percorso_salvataggio: Mapped[str | None] = mapped_column(String(1024))

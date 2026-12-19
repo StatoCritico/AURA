@@ -49,7 +49,7 @@ lead: L'assistente alla redazione degli atti e alla ricerca: risponde sulle font
 </ul>
 <p>Sotto ogni risposta l'elenco comprimibile <strong>Fonti usate</strong> mostra norme, documenti, passaggi del RAG e pagine web, con gli estremi e il collegamento. Le etichette citate nel testo ([N1], [D1], [R1], [W1]) sono confrontate con i passaggi ricevuti: una fonte citata ma mai ricevuta diventa un avviso.</p>
 <!-- figura: assistente-ai/risposta-fonti.webp | Risposta sulla compartimentazione di un reparto di degenza con citazioni e fonti usate | Risposta dell'assistente specialistico con le fonti usate -->
-<p>Gli elenchi delle fonti si aggiornano ogni notte (testi vigenti da Normattiva, novità dai portali ufficiali da confermare) e arrivano come pacchetti da un server di distribuzione, mai applicati da soli: si gestiscono in <a href="@/guida/archivi.html#argomenti">Archivi → Argomenti</a>. L'argomento <strong>Sanità</strong> può usare anche i dati del server MCP «Posti letto e degenze (SISEPS)».</p>
+<p>Gli elenchi delle fonti si aggiornano ogni notte (testi vigenti da Normattiva, novità dai portali ufficiali da confermare) e arrivano come pacchetti da un server di distribuzione, mai applicati da soli: si gestiscono in <a href="@/guida/archivi.html#argomenti">Archivi → Argomenti</a>.</p>
 <!-- figura: assistente-ai/sanita.webp | Argomento Sanità con RAG e un documento caricato | L'argomento Sanità -->
 
 <h2 id="citazioni">Citazioni verificate</h2>
@@ -113,7 +113,7 @@ lead: L'assistente alla redazione degli atti e alla ricerca: risponde sulle font
 <h2 id="mcp">AURA e il protocollo MCP</h2>
 <p>MCP (Model Context Protocol) è un protocollo aperto con cui un'IA usa strumenti esterni. AURA lo usa in due direzioni.</p>
 <h3 id="mcp-client">AURA come client</h3>
-<p>In <a href="@/guida/archivi.html#server-mcp">Archivi → Server MCP</a> si configurano i server che l'assistente può usare: Normattiva, dati catastali e territoriali, contratti pubblici ANAC, l'assistente specialistico, posti letto e degenze (SISEPS). Per ciascuno: indirizzo, chiave (cifrata), <strong>Attivo</strong>, <strong>Interno</strong> o <strong>Esterno</strong> e <span class="tasto">Prova connessione</span>, che mostra l'elenco degli strumenti. Un server esterno passa dal controllo delle uscite e dal registro.</p>
+<p>In <a href="@/guida/archivi.html#server-mcp">Archivi → Server MCP</a> si configurano i server che l'assistente può usare: Normattiva, dati catastali e territoriali, contratti pubblici ANAC, l'assistente specialistico, i dati ospedalieri SISEPS (posti letto e degenze, Emilia-Romagna). Per ciascuno: indirizzo, chiave (cifrata), <strong>Attivo</strong>, <strong>Interno</strong> o <strong>Esterno</strong> e <span class="tasto">Prova connessione</span>, che mostra l'elenco degli strumenti. Un server esterno passa dal controllo delle uscite e dal registro.</p>
 <!-- figura: assistente-ai/server-mcp.webp | Scheda del server MCP dell'assistente specialistico con interno o esterno e prova della connessione | Archivi → Server MCP -->
 <p>L'assistente specialistico stesso è un server MCP, nel suo contenitore (profilo <code>mcp</code>). Se è spento o non risponde, l'assistente usa il recupero interno e lo dice nella risposta.</p>
 <h3 id="mcp-server">AURA come server</h3>

@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: edilizia
-versione: "2026.12.4"
+versione: "2026.12.5"
 norme:
 - chiave: lr-er-2013-15
   tipo: legge_regionale
@@ -516,13 +516,13 @@ norme:
   tipo: dgr
   estremi: D.G.R. Emilia-Romagna 4 dicembre 2017, n. 1943
   titolo: Approvazione requisiti generali e procedure per il rinnovo dell'accreditamento delle strutture sanitarie
-  breve: Nuovi requisiti generali di accreditamento delle strutture sanitarie
+  breve: Requisiti generali di accreditamento del 2017 (sostituiti integralmente dalla D.G.R. 1314/2024, elenco sanita)
   urn: null
   celex: null
   url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/1861&ENTE=1
   fonte: regione_er
-  stato: vigente
-  sostituito_da: null
+  stato: abrogato
+  sostituito_da: D.G.R. Emilia-Romagna 1 luglio 2024, n. 1314 (elenco regionale «sanita», dgr-er-2024-1314)
   etichette:
   - strutture_sanitarie
   - accreditamento

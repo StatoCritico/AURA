@@ -1,0 +1,1128 @@
+# Elenco normativo regionale – Emilia-Romagna, argomento «sanita» (AURA, assistente specialistico).
+# Richiesta dell'utente del 19/12/2026: norme regionali su autorizzazione e accreditamento delle strutture sanitarie
+# e socio-sanitarie. Leggi: estremi e vigenza da Demetra; delibere di Giunta e determinazioni: numero, data e oggetto
+# dalla banca dati regionale degli atti amministrativi (servizissiir.regione.emilia-romagna.it), elenchi dalle pagine
+# dell'Agenzia sanitaria e sociale regionale (assr.regione.emilia-romagna.it) e del portale Salute, letti il 19/12/2026.
+# Le norme superate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
+regione: emilia_romagna
+argomento: sanita
+versione: "2026.12.5"
+norme:
+- chiave: lr-er-2019-22
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 6 novembre 2019, n. 22
+  titolo: Nuove norme in materia di autorizzazione ed accreditamento delle strutture sanitarie pubbliche e private. Abrogazione
+    della legge regionale n. 34 del 1998 e modifiche alle leggi regionali n. 2 del 2003, n. 29 del 2004 e n. 4 del 2008
+  breve: Autorizzazione e accreditamento delle strutture sanitarie
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2019;22
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - accreditamento
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-1998-34
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 12 ottobre 1998, n. 34
+  titolo: Norme in materia di autorizzazione e accreditamento delle strutture sanitarie pubbliche e private in attuazione
+    del D.P.R. 14 gennaio 1997
+  breve: Vecchia legge regionale su autorizzazione e accreditamento (abrogata)
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1998;34
+  fonte: demetra
+  stato: abrogato
+  sostituito_da: lr-er-2019-22
+  etichette:
+  - strutture_sanitarie
+  - accreditamento
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/ospedali/emilia romagna/accreditamento/legge regionale 0034 emilia.doc
+  - Edilizia/ospedali/emilia romagna/autorizzazione/legge regionale 0034 emilia.doc
+- chiave: lr-er-2004-29
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 23 dicembre 2004, n. 29
+  titolo: Norme generali sull'organizzazione ed il funzionamento del Servizio sanitario regionale
+  breve: Organizzazione del Servizio sanitario regionale
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;29
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/lavori pubblici/ppp/L EMR 29 04 serv san reg.pdf
+- chiave: lr-er-2008-4
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 19 febbraio 2008, n. 4
+  titolo: Disciplina degli accertamenti della disabilità - Ulteriori misure di semplificazione ed altre disposizioni in materia
+    sanitaria e sociale
+  breve: 'Art. 23: accreditamento dei servizi e delle strutture socio-sanitarie'
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2008;4
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento_sociosanitario
+  - emilia_romagna
+  tecnodb: []
+- chiave: lr-er-2003-2
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 12 marzo 2003, n. 2
+  titolo: Norme per la promozione della cittadinanza sociale e per la realizzazione del sistema integrato di interventi e
+    servizi sociali
+  breve: Sistema integrato dei servizi sociali; art. 38 erogazione dei servizi tramite accreditamento
+  urn: null
+  celex: null
+  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2003;2
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento_sociosanitario
+  - servizi_sociali
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2004-327
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 23 febbraio 2004, n. 327
+  titolo: Applicazione della L.R. n. 34/98 in materia di autorizzazione e di accreditamento istituzionale delle strutture
+    sanitarie e dei professionisti alla luce dell'evoluzione del quadro normativo nazionale. Revoca di precedenti provvedimenti
+  breve: Requisiti generali e specifici di autorizzazione e accreditamento delle strutture sanitarie (e s.m.)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=PRC/04/5183&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - accreditamento
+  - requisiti_strutturali
+  - fondamentale
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/ospedali/emilia romagna/direttiva EMR 327-2004.doc
+  - Edilizia/ospedali/emilia romagna/zzz legge reg 327 - 2004 req auth e accreditam.htm
+- chiave: dgr-er-2023-1919
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 13 novembre 2023, n. 1919
+  titolo: L.R. n. 22/19 - Procedure applicative in materia di autorizzazione delle attività sanitarie e di comunicazione di
+    svolgimento di attività sanitaria. Prime indicazioni di anagrafe regionale
+  breve: 'Autorizzazione sanitaria e comunicazione di svolgimento di attività sanitaria (studi professionali): procedure e
+    requisiti'
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2023/601&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - strutture_sanitarie
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2004-2520
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 6 dicembre 2004, n. 2520
+  titolo: Autorizzazione all'esercizio degli studi odontoiatrici singoli o associati. Modifiche ed integrazioni alle DGR n.
+    327/04 e n. 1099/04
+  breve: Autorizzazione degli studi odontoiatrici
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2004&NUM_ADOZIONE=2520
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - studi_odontoiatrici
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/ospedali/dentisti/studi dentistici.pdf
+- chiave: dgr-er-2000-555
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 1 marzo 2000, n. 555
+  titolo: Autorizzazione alla realizzazione di strutture e all'esercizio di attività sanitarie, di cui all'art. 8 ter, D.Lgs
+    502/1992 e successive modificazioni. Primi adempimenti
+  breve: Primi adempimenti per l'autorizzazione (superata dalla D.G.R. 327/2004)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2000&NUM_ADOZIONE=555
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: dgr-er-2004-327
+  etichette:
+  - autorizzazione
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/ospedali/emilia romagna/autorizzazione/Delibera di Giunta 555-2000 emilia.doc
+- chiave: dgr-er-2024-1314
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 1 luglio 2024, n. 1314
+  titolo: Attuazione del D.M. del Ministro della Salute 19 dicembre 2022. Approvazione requisiti generali di accreditamento
+    delle strutture sanitarie pubbliche e private
+  breve: Requisiti generali di accreditamento vigenti
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2024/284&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_generali
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2025-691
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 12 maggio 2025, n. 691
+  titolo: 'Accreditamento delle strutture sanitarie pubbliche e private: conferma requisiti generali di cui alla delibera
+    n. 1314/2024 e sospensione dell''efficacia di quanto disposto con la delibera n. 1470/2024 ex art. 36 della L. 193/2024'
+  breve: Conferma dei requisiti generali (D.G.R. 1314/2024) dopo la L. 193/2024
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2025/710&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_generali
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2017-1943
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 4 dicembre 2017, n. 1943
+  titolo: Approvazione requisiti generali e procedure per il rinnovo dell'accreditamento delle strutture sanitarie
+  breve: Requisiti generali di accreditamento del 2017 (sostituiti dalla D.G.R. 1314/2024)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2017/1861&ENTE=1
+  fonte: regione_er
+  stato: abrogato
+  sostituito_da: dgr-er-2024-1314
+  etichette:
+  - strutture_sanitarie
+  - accreditamento
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2022-886
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 6 giugno 2022, n. 886
+  titolo: Approvazione di nuove disposizioni operative in materia di accreditamento delle strutture sanitarie in attuazione
+    della L.R. n. 22/2019
+  breve: 'Accreditamento: rilascio, rinnovo e variazione (disposizioni operative)'
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2021/2150&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - procedure
+  - fondamentale
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2019-2212
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 22 novembre 2019, n. 2212
+  titolo: L.R. 6 novembre 2019, n. 22 "Nuove norme in materia di autorizzazione ed accreditamento delle strutture sanitarie
+    pubbliche e private...". Prime disposizioni attuative
+  breve: Prime disposizioni attuative della L.R. 22/2019 (Coordinatore autorizzazione e accreditamento)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2019/2277&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - autorizzazione
+  - procedure
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2022-2114
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 5 dicembre 2022, n. 2114
+  titolo: Individuazione, ai sensi dell'art. 3, comma 1, della L.R. 22/2019, del Coordinatore per l'autorizzazione e l'accreditamento
+    delle strutture sanitarie
+  breve: Coordinatore regionale per l'autorizzazione e l'accreditamento
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2022/2253&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - autorizzazione
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2013-53
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 21 gennaio 2013, n. 53
+  titolo: Indicazioni operative per la gestione dei rapporti con le strutture sanitarie in materia di accreditamento
+  breve: Gestione dei rapporti con le strutture accreditate
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2013&NUM_ADOZIONE=53
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2013-884
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 2 luglio 2013, n. 884
+  titolo: Recepimento dell'intesa sancita ai sensi dell'articolo 8, comma 6, della legge 5 giugno 2003, n. 131, sul documento
+    recante "Disciplina per la revisione della normativa dell'accreditamento" (Rep. n. 259/CSR del 20/12/2012)
+  breve: Recepimento del disciplinare nazionale dell'accreditamento (Intesa 259/CSR 2012)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2013/899&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2015-1604
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 26 ottobre 2015, n. 1604
+  titolo: Recepimento intesa, ai sensi dell'articolo 8, comma 6, della legge 5 giugno 2003, n. 131, in materia di adempimenti
+    relativi all'accreditamento delle strutture sanitarie. Indicazioni operative alle strutture sanitarie accreditate
+  breve: Recepimento dell'Intesa 32/CSR 2015 sull'accreditamento
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2015/1758&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2019-973
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 18 giugno 2019, n. 973
+  titolo: Aggiornamento indirizzi di programmazione regionale in tema di accreditamento delle strutture sanitarie pubbliche
+    e private e ulteriori disposizioni in materia
+  breve: Programmazione regionale dell'accreditamento (fabbisogni)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2019/1026&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - programmazione
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2021-466
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 6 aprile 2021, n. 466
+  titolo: Aggiornamento indirizzi di programmazione regionale in tema di accreditamento delle strutture sanitarie pubbliche
+    e private
+  breve: Aggiornamento 2021 della programmazione dell'accreditamento
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2021/482&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - programmazione
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2023-1023
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 19 giugno 2023, n. 1023
+  titolo: Rettifica deliberazione n. 932 del 12 giugno 2023 "Aggiornamento indirizzi di programmazione regionale in tema di
+    accreditamento delle strutture sanitarie pubbliche e private. Modifiche alle proprie delibere n. 44/2009 e n. 1803/2020"
+  breve: Programmazione 2023 dell'accreditamento e requisiti dei mezzi di soccorso
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2023/1089&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - programmazione
+  - trasporto_infermi
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2024-990
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 4 giugno 2024, n. 990
+  titolo: Indirizzi di programmazione regionale dei fabbisogni per l'assistenza sanitaria della salute mentale adulti e neuropsichiatria
+    di cui alla DGR 973/2019 e dei fabbisogni per l'accreditamento posti letto di hospice pediatrico
+  breve: Fabbisogni per l'accreditamento (salute mentale, hospice pediatrico)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2024/999&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - programmazione
+  - emilia_romagna
+  tecnodb: []
+- chiave: det-er-2020-10165
+  tipo: determinazione_regionale
+  estremi: Determinazione dirigenziale Regione Emilia-Romagna 17 giugno 2020, n. 10165
+  titolo: Regolamento generale dell'organismo tecnicamente accreditante (OTA) della Regione Emilia-Romagna
+  breve: Regolamento dell'Organismo tecnicamente accreditante (OTA)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=DPG/2020/10518&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - ota
+  - emilia_romagna
+  tecnodb: []
+- chiave: det-er-2020-8064
+  tipo: determinazione_regionale
+  estremi: Determinazione dirigenziale Regione Emilia-Romagna 13 maggio 2020, n. 8064
+  titolo: LR 22/2019 in materia di autorizzazione e di accreditamento delle strutture sanitarie. Definizione delle procedure
+    per l'espletamento delle funzioni di competenza del coordinatore e dei servizi della Direzione generale Cura della persona,
+    salute e welfare
+  breve: Procedure del Coordinatore e dei servizi regionali (L.R. 22/2019)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=DPG/2020/8221&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - ota
+  - emilia_romagna
+  tecnodb: []
+- chiave: det-er-2021-13713
+  tipo: determinazione_regionale
+  estremi: Determinazione dirigenziale Regione Emilia-Romagna 20 luglio 2021, n. 13713
+  titolo: Modalità per lo svolgimento delle verifiche di accreditamento ad integrazione del regolamento generale dell'organismo
+    tecnicamente accreditante (OTA) di cui alla determinazione n. 10165/2020
+  breve: Modalità delle verifiche di accreditamento dell'OTA
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=DPG/2021/14063&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - ota
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2000-594
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 1 marzo 2000, n. 594
+  titolo: Requisiti generali e specifici per l'accreditamento delle strutture sanitarie dell'Emilia-Romagna
+  breve: Primi requisiti di accreditamento del 2000 (superati dalla D.G.R. 327/2004)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2000&NUM_ADOZIONE=594
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: dgr-er-2004-327
+  etichette:
+  - accreditamento
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/ospedali/emilia romagna/accreditamento/DELIBERA N594-2000 emilia.doc
+  - Edilizia/ospedali/emilia romagna/accreditamento/dg594_2000_all2cardioc-emilia.pdf
+  - Edilizia/ospedali/emilia romagna/accreditamento/dg594_2000_all7riabi-emilia.pdf
+- chiave: dgr-er-2011-1802
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 5 dicembre 2011, n. 1802
+  titolo: Requisiti specifici per l'accreditamento delle strutture cardiologiche con posti letto e degli ambulatori cardiologici
+  breve: Requisiti specifici di accreditamento – cardiologia
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2011/1813&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - cardiologia
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2015-221
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 6 marzo 2015, n. 221
+  titolo: Requisiti specifici per l'accreditamento del dipartimento di cure primarie
+  breve: Requisiti specifici di accreditamento – cure primarie
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2015/78&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - cure_primarie
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2005-26
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 17 gennaio 2005, n. 26
+  titolo: Applicazione della L.R. 34/98 in materia di autorizzazione e di accreditamento istituzionale delle strutture residenziali
+    e semiresidenziali per persone dipendenti da sostanze d'abuso - ulteriori precisazioni
+  breve: Requisiti specifici di accreditamento – dipendenze patologiche
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=SOC/04/40129&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - dipendenze_patologiche
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2005-23
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 17 gennaio 2005, n. 23
+  titolo: Definizione di requisiti specifici ai sensi dell'art. 8 c. 1 della L.R. 34/98, per l'accreditamento delle strutture
+    sanitarie e dei professionisti dell'Emilia-Romagna
+  breve: Requisiti specifici di accreditamento – emergenza urgenza
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=OSP/04/36327&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - emergenza_urgenza
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2009-948
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 6 luglio 2009, n. 948
+  titolo: Requisiti per l'accreditamento delle strutture di endoscopia digestiva
+  breve: Requisiti specifici di accreditamento – endoscopia
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2009/889&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - endoscopia
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2010-1095
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 26 luglio 2010, n. 1095
+  titolo: Requisiti specifici per l'accreditamento delle strutture di geriatria ospedaliera per acuti
+  breve: Requisiti specifici di accreditamento – geriatria
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2010/829&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - geriatria
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2014-587
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 5 maggio 2014, n. 587
+  titolo: Requisiti specifici per l'accreditamento delle strutture di medicina di laboratorio (patologia clinica e microbiologia)
+  breve: Requisiti specifici di accreditamento – laboratori
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2014/441&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - laboratori
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2012-419
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 10 aprile 2012, n. 419
+  titolo: Requisiti specifici per l'accreditamento delle strutture di medicina interna
+  breve: Requisiti specifici di accreditamento – medicina interna
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2011/1826&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - medicina_interna
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2007-1489
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 15 ottobre 2007, n. 1489
+  titolo: Requisiti specifici accreditamento medicina nucleare, radioterapia, screening cervice uterina, screening mammella
+  breve: Requisiti specifici di accreditamento – medicina nucleare
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=OSP/07/153007&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - medicina_nucleare
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2011-1895
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 19 dicembre 2011, n. 1895
+  titolo: Requisiti per l'accreditamento delle strutture di neurologia
+  breve: Requisiti specifici di accreditamento – neurologia
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2011/1554&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - neurologia
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2007-911
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 25 giugno 2007, n. 911
+  titolo: 'Neuropsichiatria dell''infanzia e dell''adolescenza (NPIA): requisiti specifici di accreditamento delle strutture
+    e catalogo regionale dei processi clinico-assistenziali'
+  breve: Requisiti specifici di accreditamento – npia
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=SAM/07/72051&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - npia
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2011-1896
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 19 dicembre 2011, n. 1896
+  titolo: Requisiti specifici per l'accreditamento delle strutture di pediatria
+  breve: Requisiti specifici di accreditamento – pediatria
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2011/1853&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - pediatria
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2008-109
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 4 febbraio 2008, n. 109
+  titolo: Requisiti specifici accreditamento di strutture pneumologia
+  breve: Requisiti specifici di accreditamento – pneumologia
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=OSP/07/313041&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - pneumologia
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2015-1452
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 6 ottobre 2015, n. 1452
+  titolo: Requisiti specifici per l'accreditamento dei centri di procreazione medicalmente assistita (PMA)
+  breve: Requisiti specifici di accreditamento – pma
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2015/1173&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - pma
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2009-2000
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 14 dicembre 2009, n. 2000
+  titolo: Requisiti specifici per l'accreditamento delle strutture psichiatriche in possesso di autorizzazione al funzionamento
+    di profilo ospedaliero
+  breve: Requisiti specifici di accreditamento – psichiatria
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2009/1881&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - psichiatria
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2012-1707
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 19 novembre 2012, n. 1707
+  titolo: Requisiti specifici per l'accreditamento delle strutture radiologiche
+  breve: Requisiti specifici di accreditamento – radiologia
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2012/1672&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - radiologia
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2013-1830
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 9 dicembre 2013, n. 1830
+  titolo: Requisiti specifici per l'accreditamento delle residenze sanitarie psichiatriche
+  breve: Requisiti specifici di accreditamento – psichiatria
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2013/1845&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - psichiatria
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2016-1770
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 31 ottobre 2016, n. 1770
+  titolo: Requisiti specifici per l'accreditamento della rete locale di cure palliative
+  breve: Requisiti specifici di accreditamento – cure palliative
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2016/1743&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - cure_palliative
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2011-385
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 28 marzo 2011, n. 385
+  titolo: Requisiti specifici per l'accreditamento dei dipartimenti di sanità pubblica
+  breve: Requisiti specifici di accreditamento – sanita pubblica
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2011/269&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - sanita_pubblica
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2013-582
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 13 maggio 2013, n. 582
+  titolo: Requisiti specifici per l'accreditamento del programma di screening per la prevenzione e diagnosi precoce del tumore
+    della cervice uterina, del programma di screening per la diagnosi precoce del tumore alla mammella e del programma per
+    la prevenzione/diagnosi precoce dei tumori del colon retto
+  breve: Requisiti specifici di accreditamento – screening
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2013/407&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - screening
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2021-1765
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 2 novembre 2021, n. 1765
+  titolo: Recepimento accordo Stato-Regioni (repertorio atti 29/CSR del 25 marzo 2021) sui requisiti minimi organizzativi,
+    strutturali e tecnologici dei servizi trasfusionali e delle unità di raccolta del sangue e degli emoderivati e sul modello
+    per le visite di verifica
+  breve: Requisiti specifici di accreditamento – servizi trasfusionali
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2021/1831&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - servizi_trasfusionali
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2009-44
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 26 gennaio 2009, n. 44
+  titolo: Requisiti per l'accreditamento delle strutture di soccorso/trasporti infermi
+  breve: Requisiti specifici di accreditamento – trasporto infermi
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2009/28&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - trasporto_infermi
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2009-947
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 6 luglio 2009, n. 947
+  titolo: Requisiti per l'accreditamento delle strutture di terapia antalgica
+  breve: Requisiti specifici di accreditamento – terapia antalgica
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2009/887&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - terapia_antalgica
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2015-2040
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 10 dicembre 2015, n. 2040
+  titolo: Riorganizzazione della rete ospedaliera secondo gli standard previsti dalla legge 135/2012, dal Patto per la salute
+    2014/2016 e dal DM Salute 70/2015
+  breve: Riordino della rete ospedaliera regionale (D.M. 70/2015)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2015&NUM_ADOZIONE=2040
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ospedali
+  - rete_ospedaliera
+  - programmazione
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2000-564
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 1 marzo 2000, n. 564
+  titolo: Direttiva regionale per l'autorizzazione al funzionamento delle strutture residenziali e semiresidenziali per minori,
+    portatori di handicap, anziani e malati di AIDS, in attuazione della L.R. 12/10/1998, n. 34
+  breve: Autorizzazione al funzionamento delle strutture socio-assistenziali
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=DPS/00/7086&ENTE=1
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - strutture_socio_sanitarie
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/ospedali/emilia romagna/autorizzazione/Delibera di Giunta 2000-564 emilia.doc
+  - Edilizia/ospedali/leggi/delib EMR 564 2000 strutt assist sociali.pdf
+  - Energia/efficienza/incentivi/accise/delib 564 2000 req autor RSA.pdf
+- chiave: dgr-er-2015-1423
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 6 ottobre 2015, n. 1423
+  titolo: Integrazione e modifiche alla DGR 564/2000 in materia di autorizzazione al funzionamento
+  breve: Modifiche ai requisiti di autorizzazione al funzionamento delle strutture socio-assistenziali e socio-sanitarie
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2015&NUM_ADOZIONE=1423
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - strutture_socio_sanitarie
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2007-772
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 29 maggio 2007, n. 772
+  titolo: Approvazione dei criteri, delle linee guida e dell'elenco dei servizi per l'attivazione del processo di accreditamento
+    in ambito sociale e sociosanitario. Primo provvedimento attuativo art. 38 L.R. 2/03 e succ. modd.
+  breve: Criteri e linee guida dell'accreditamento sociale e socio-sanitario
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2007&NUM_ADOZIONE=772
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento_sociosanitario
+  - strutture_socio_sanitarie
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2009-514
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 20 aprile 2009, n. 514
+  titolo: Primo provvedimento della Giunta regionale attuativo dell'art. 23 della L.R. 4/08 in materia di accreditamento dei
+    servizi sociosanitari
+  breve: Requisiti di accreditamento dei servizi socio-sanitari (CRA, centri diurni, assistenza domiciliare, disabili)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2009&NUM_ADOZIONE=514
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento_sociosanitario
+  - strutture_socio_sanitarie
+  - rsa
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2024-1638
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 8 luglio 2024, n. 1638
+  titolo: Approvazione del nuovo sistema di accreditamento sociosanitario e disposizioni transitorie
+  breve: Nuovo sistema di accreditamento socio-sanitario (efficacia sospesa dalla D.G.R. 1110/2025)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2024/1514&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento_sociosanitario
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2025-1110
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 7 luglio 2025, n. 1110
+  titolo: Sospensione dell'efficacia della DGR 1638/2024 in attuazione delle norme di cui all'articolo 36 della legge 16 dicembre
+    2024, n. 193. Indicazioni operative
+  breve: Sospensione del nuovo accreditamento socio-sanitario
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2025/471&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento_sociosanitario
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2026-1076
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 29 giugno 2026, n. 1076
+  titolo: Modifiche e integrazioni alla DGR n. 514/2009 in materia di accreditamento sociosanitario
+  breve: Modifiche 2026 ai requisiti di accreditamento socio-sanitario
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2026/1173&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento_sociosanitario
+  - emilia_romagna
+  tecnodb: []
+- chiave: dgr-er-2009-1155
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 27 luglio 2009, n. 1155
+  titolo: Approvazione delle "Linee guida per la gestione dei rifiuti e degli scarichi idrici nelle aziende sanitarie dell'Emilia-Romagna"
+  breve: Rifiuti e scarichi idrici delle aziende sanitarie
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/1334&ENTE=1
+  fonte: regione_er
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rifiuti_sanitari
+  - scarichi
+  - sanita
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/inquinamento/rifiuti/leggi/DGR EMR 1155 09 lg rif e scarichi sanitari.pdf
+  - Impianti idrici/scarichi/leggi/DGR EMR 1155 09 lg rif e scarichi sanitari.pdf
+  - Ambiente/inquinamento/leggi/DGR 1155 09 lg gest rif san.pdf
+  - Ambiente/acque/leggi/delib EMR 27 07 09 gest rif e scar sanit.pdf
+- chiave: dgr-er-2017-1016
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 10 luglio 2017, n. 1016
+  titolo: Approvazione delle norme tecniche per l'attività di auto-smaltimento di determinate tipologie di rifiuti sanitari
+    non pericolosi effettuata dalle strutture sanitarie, socio-sanitarie e socio-assistenziali della Regione Emilia-Romagna
+  breve: Auto-smaltimento di rifiuti sanitari non pericolosi (es. trituratori/tritapadelle)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/972&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti_sanitari
+  - sanita
+  - emilia_romagna
+  tecnodb:
+  - Edilizia/ospedali/leggi/DGR 10 07 17 n 1016 tritapadelle.pdf
+- chiave: dgr-er-2017-828
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 12 giugno 2017, n. 828
+  titolo: Approvazione delle linee guida regionali per la sorveglianza e il controllo della legionellosi
+  breve: Linee guida regionali legionella (valutazione del rischio, strutture sanitarie)
+  urn: null
+  celex: null
+  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/746&ENTE=1
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - sanita
+  - emilia_romagna
+  tecnodb:
+  - Ambiente/legionella/leggi/DGR 12 06 17 n 828 all 1 nuove Lg legionellosi rer.pdf
+- chiave: dal-er-2016-73
+  tipo: delibera_assemblea_legislativa
+  estremi: Delib. Assemblea legislativa Emilia-Romagna 25 maggio 2016, n. 73
+  titolo: Programma di adeguamento alla normativa antincendio delle strutture sanitarie (D.M. 19 marzo 2015). (Proposta della
+    Giunta regionale in data 28 aprile 2016, n. 599)
+  breve: Programma regionale di adeguamento antincendio delle strutture sanitarie (D.M. 19 marzo 2015)
+  urn: null
+  celex: null
+  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/giugno-periodico-parte-seconda-1a-quindicina-secondo-fascicolo.2016-06-14.7115841170/programma-di-adeguamento-alla-normativa-antincendio-delle-strutture-sanitarie-d-m-19-marzo-2015-proposta-della-giunta-regionale-in-data-28-aprile-2016-n-599
+  fonte: burert
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - adeguamento_antincendio
+  - emilia_romagna
+  tecnodb: []
+documenti:
+- chiave: er-autorizzazione-accreditamento-sanitario
+  tipo: prassi
+  estremi: Regione Emilia-Romagna – Autorizzazione e accreditamento sanitario (portale Salute)
+  titolo: 'Autorizzazione e accreditamento sanitario: L.R. 22/2019, Coordinatore, OTA, atti attuativi'
+  data: null
+  url: https://salute.regione.emilia-romagna.it/ssr/strumenti-e-informazioni/autorizzazione-e-accreditamento/sanitario/sanitario
+  stato: vigente
+  etichette:
+  - autorizzazione
+  - accreditamento
+  - emilia_romagna
+- chiave: er-autorizzazione-attivita-sanitaria
+  tipo: prassi
+  estremi: Regione Emilia-Romagna – Autorizzazione dell'attività sanitaria e comunicazione (portale Salute)
+  titolo: Autorizzazione all'esercizio, comunicazione di svolgimento di attività sanitaria, moduli e note interpretative
+  data: null
+  url: https://salute.regione.emilia-romagna.it/ssr/strumenti-e-informazioni/autorizzazione-e-accreditamento/sanitario/autorizzazione
+  stato: vigente
+  etichette:
+  - autorizzazione
+  - emilia_romagna
+- chiave: er-assr-requisiti-specifici
+  tipo: prassi
+  estremi: Agenzia sanitaria e sociale regionale Emilia-Romagna – Requisiti specifici di accreditamento
+  titolo: Elenco dei requisiti specifici di accreditamento per area specialistica, con le delibere di riferimento
+  data: null
+  url: https://assr.regione.emilia-romagna.it/leggi-atti-bandi/normativa/autorizzazione-accreditamento/requisiti-di-accreditamento/specifici
+  stato: vigente
+  etichette:
+  - accreditamento
+  - requisiti_specifici
+  - emilia_romagna
+fonti_aggiornamento:
+- raccoglitore: portali
+  pagine:
+  - https://assr.regione.emilia-romagna.it/leggi-atti-bandi/normativa/autorizzazione-accreditamento/normativa-regionale
+  - https://assr.regione.emilia-romagna.it/leggi-atti-bandi/normativa/autorizzazione-accreditamento/requisiti-di-accreditamento/specifici
+  - https://salute.regione.emilia-romagna.it/ssr/strumenti-e-informazioni/autorizzazione-e-accreditamento/sanitario/sanitario
+- raccoglitore: portali
+  parole_chiave:
+  - accreditamento
+  - autorizzazione
+  - requisiti
+  pagine:
+  - https://salute.regione.emilia-romagna.it/ssr/strumenti-e-informazioni/autorizzazione-e-accreditamento/servizi-socio-sanitari-e-sociali/normativa-1
+- raccoglitore: burert
+  parole_chiave:
+  - accreditamento delle strutture sanitarie
+  - requisiti specifici per l'accreditamento
+  - autorizzazione sanitaria
+  - autorizzazione all'esercizio
+  - accreditamento sociosanitario
+  - edilizia sanitaria
+  - rete ospedaliera
+  - Organismo tecnicamente accreditante
+- raccoglitore: demetra
+  parole_chiave:
+  - autorizzazione ed accreditamento
+  - strutture sanitarie
+  - servizio sanitario regionale
+  - accreditamento

@@ -3,10 +3,12 @@ datati delle tabelle di NocoBase e di AURA, ciascuno con tabella, campo e riga c
 (affidabilità «alta», precisione al giorno; le date e ore si riducono al giorno).
 
   NocoBase  contratti (avvio della procedura, determina, inizio, fine), contratti_storico (cambi di
-            fase, importo, chiusura), contratti applicativi di un accordo quadro, interventi e
-            ruoli (prima specchi di Bitrix24, dal 18/12/2026 scritti in AURA);
-  AURA      contratti_aura (data di nascita), ordini_lavoro (emissione, avvio, fine), bozze degli
-            atti legate al contratto (data dell'atto indicata, altrimenti creazione della bozza).
+            fase, importo, chiusura), contratti applicativi di un accordo quadro, ruoli (prima
+            specchio di Bitrix24, dal 18/12/2026 scritti in AURA);
+  AURA      contratti_aura (data di nascita), ordini_lavoro (emissione, avvio, fine; dal 19/12/2026
+            anche gli interventi convertiti dalla migrazione 0115: la tabella interventi non si legge
+            più, per non avere ogni evento due volte), bozze degli atti legate al contratto (data
+            dell'atto indicata, altrimenti creazione della bozza; con l'OdL se collegate).
 
 Le colonne facoltative di NocoBase si leggono solo se ci sono (colonne_presenti).
 """
@@ -50,7 +52,7 @@ async def candidati_contratto(dbn: AsyncSession, db: AsyncSession | None, ente_i
     """Candidati dai dati strutturati del contratto [c] (modello Contratto di NocoBase)."""
     from common.nocobase import scrittura
     from common.nocobase.db import colonne_presenti, ha_colonna
-    from common.nocobase.modelli import Contratto, ContrattoStorico, Intervento, Ruolo
+    from common.nocobase.modelli import Contratto, ContrattoStorico, Ruolo
 
     colonne = set(await colonne_presenti(dbn, Contratto))
     out: list[Candidato | None] = []
@@ -86,12 +88,7 @@ async def candidati_contratto(dbn: AsyncSession, db: AsyncSession | None, ente_i
         out.append(_campo("applicativo", a.data_inizio, f"{nome} (inizio)", t, "data_inizio", a.id))
         out.append(_campo("applicativo", a.data_fine, f"{nome} (fine prevista)", t, "data_fine", a.id))
 
-    # interventi e ruoli
-    q = (await scrittura.seleziona(dbn, Intervento)).where(Intervento.contratto_id == c.id)
-    for i in await dbn.scalars(q.order_by(Intervento.id)):
-        nome = f"Intervento {i.codice or i.id}: {i.titolo}"
-        out.append(_campo("intervento", i.data_inizio, f"{nome} (inizio)", "interventi", "data_inizio", i.id))
-        out.append(_campo("intervento", i.data_fine, f"{nome} (fine)", "interventi", "data_fine", i.id))
+    # ruoli (gli interventi sono OdL dal 19/12/2026: si leggono da ordini_lavoro)
     condizione = Ruolo.contratto_id == c.id
     if await ha_colonna(dbn, Ruolo, "contratto_servito_id"):
         condizione = condizione | (Ruolo.contratto_servito_id == c.id)
@@ -108,6 +105,7 @@ async def candidati_contratto(dbn: AsyncSession, db: AsyncSession | None, ente_i
 
 async def _candidati_aura(db: AsyncSession, ente_id: str, c) -> list[Candidato | None]:
     from common.contratti.modelli import ContrattoAura, OrdineLavoro
+    from common.contratti.odl import nome_odl
     from common.models import Bozza, Fase
 
     out: list[Candidato | None] = []
@@ -116,8 +114,12 @@ async def _candidati_aura(db: AsyncSession, ente_id: str, c) -> list[Candidato |
         out.append(_campo("avvio_procedura", aura.data_nascita, "Avvio del procedimento (data di nascita in AURA)",
                           "contratti_aura", "data_nascita", aura.id))  # fmt: skip
     q = select(OrdineLavoro).where(OrdineLavoro.ente_id == ente_id, OrdineLavoro.contratto_id == c.id)
+    nomi_odl: dict[str, str] = {}
     for o in await db.scalars(q.order_by(OrdineLavoro.numero)):
-        nome = f"Ordine di lavoro n. {o.numero}" + (f" ({o.oggetto})" if o.oggetto else "")
+        nomi_odl[o.id] = nome_odl(c.codice, o.numero)
+        nome = nomi_odl[o.id] + (f" ({o.oggetto})" if o.oggetto else "")
+        if o.codice_precedente:
+            nome += f", già intervento {o.codice_precedente}"
         if o.stato == "annullato":
             nome += ", annullato"
         importo = f", {_euro(o.importo)}" if o.importo is not None else ""
@@ -128,6 +130,8 @@ async def _candidati_aura(db: AsyncSession, ente_id: str, c) -> list[Candidato |
          .where(Bozza.ente_id == ente_id, Bozza.contratto_id == str(c.id)))  # fmt: skip
     for b, fase in (await db.execute(q.order_by(Bozza.created_at))).all():
         nome = f"Atto «{(b.oggetto or '').strip() or b.tipologia_atto}»" + (f" (fase {fase.codice}_{fase.nome})" if fase else "")
+        if b.ordine_id and b.ordine_id in nomi_odl:
+            nome += f", {nomi_odl[b.ordine_id]}"
         if b.data_adozione_prevista is not None:
             candidato = _campo("atto", b.data_adozione_prevista, nome, "bozze", "data_adozione_prevista", b.id)
             candidato.fonte.nota = "data dell'atto indicata nella bozza di AURA"

@@ -274,6 +274,27 @@ services:
       start_period: 30s
       retries: 3
 
+  # Server MCP dei dati ospedalieri SISEPS (AURA, mcp-siseps/; Archivi → Server MCP → «Dati ospedalieri
+  # SISEPS»): posti letto e degenze dalla copia locale nel database (la aggiorna il worker). Nessuna porta
+  # sull'host, nessuna rete esterna: http://mcp-siseps:8000/mcp sulla rete interna.
+  #   docker compose --profile mcp build mcp-siseps && docker compose --profile mcp up -d mcp-siseps
+  mcp-siseps:
+    container_name: aura-mcp-siseps
+    build: { context: ., dockerfile: mcp-siseps/Dockerfile }
+    profiles: [mcp]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # codice dell'ente servito (vuoto = NOCOBASE_ENTE o l'unico ente attivo); chiave facoltativa,
+      # da scrivere anche in Archivi → Server MCP (intestazione Authorization)
+      SISEPS_MCP_ENTE: ${SISEPS_MCP_ENTE:-}
+      SISEPS_MCP_CHIAVE: ${SISEPS_MCP_CHIAVE:-}
+      SISEPS_MCP_INTESTAZIONE: ${SISEPS_MCP_INTESTAZIONE:-Authorization}
+    depends_on:
+      mysql: { condition: service_healthy }
+
 volumes:
   visure-dati:  # file temporanei dei lavori del servizio visure (cancellati dopo la copia in VISURE)
   mysql:

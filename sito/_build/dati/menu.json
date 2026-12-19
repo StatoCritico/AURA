@@ -463,7 +463,7 @@
       "Cambia",
       "Togli"
      ],
-     "stato": "attiva (consegnata, non ancora nel codice locale)",
+     "stato": "attiva",
      "in_arrivo": false,
      "sottoschede": [],
      "fonte": "documenti del progetto (claude/AURA_stato_1712.md); conversazione «Modifiche Aura: OdL, assistenti RUP»"
@@ -907,9 +907,9 @@
       },
       {
        "chiave": "siseps",
-       "etichetta": "Posti letto e degenze (SISEPS)",
+       "etichetta": "Dati ospedalieri SISEPS",
        "descrizione": "Posti letto e giornate di degenza dalla banca dati regionale SISEPS / ReportER, per stabilimento, con l'abbinamento alle sedi.",
-       "stato": "attiva (consegnata, non ancora nel codice locale)"
+       "stato": "attiva"
       },
       {
        "chiave": "strumenti",

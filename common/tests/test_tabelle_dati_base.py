@@ -37,6 +37,7 @@ TABELLE = (*MODELLI, "tipi_ruolo")
 # facoltative che la 0029 non crea: la v9 la aggiunge la 0107; i nomi camelCase di NocoBase sono
 # sostituiti da created_at/updated_at
 NON_CREATE = {("contratti", "esecutrice_id"), ("rup", "createdAt"), ("rup", "updatedAt"),
+              ("contratti", "assistente_rup_email"), ("contratti", "assistente_rup_conferma"),  # 0116
               ("codici_appalti", "createdAt"), ("codici_appalti", "updatedAt")}  # fmt: skip
 
 

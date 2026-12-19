@@ -9,8 +9,10 @@ nuovo in `norme_modifiche` (normattiva-sync/src/repository.py, stessa transazion
    riferimenti dichiarati (`bozze.riferimenti_json`) o tra quelli trovati nel testo dall'ultima
    verifica (`verifiche.esito_riferimenti`); le bozze di contratti chiusi o revocati in NocoBase
    non contano più;
-3. avvisa l'autore della bozza e il RUP del contratto (contratti.rup_email di NocoBase): UN avviso
-   per persona per giro, con tutti gli articoli e gli atti che la riguardano, il confronto tra
+3. avvisa l'autore della bozza, il RUP del contratto (contratti.rup_email di NocoBase) e, dal
+   19/12/2026, l'assistente al RUP del contratto (contratti.assistente_rup_email, migrazione 0116;
+   decisione dell'utente: «vanno anche all'assistente al RUP»; solo se è un RUP attivo dell'elenco,
+   come per i suoi poteri): UN avviso per persona per giro, con tutti gli articoli e gli atti che la riguardano, il confronto tra
    vecchio e nuovo testo e il collegamento a Normattiva; email con la coda esistente
    (notifiche_email, common/posta.py) e voce nella Home (tabella avvisi_normativi);
 4. segna le modifiche come avvisate.
@@ -45,6 +47,7 @@ MAX_CARATTERI_RIGA = 700
 FASI_CONCLUSE = {"chiusura", "revoca"}
 
 RUOLO_AUTORE, RUOLO_RUP = "autore", "RUP del contratto"
+RUOLO_ASSISTENTE = "assistente al RUP del contratto"
 
 
 @dataclass(frozen=True)
@@ -53,6 +56,8 @@ class InfoContratto:
     titolo: str | None
     rup_email: str | None
     attivo: bool
+    # assistente al RUP con i poteri (RUP attivo dell'elenco); None se manca o non ha poteri
+    assistente_email: str | None = None
 
 
 # id dei contratti (stringa, come Bozza.contratto_id) -> dati; None: NocoBase non raggiungibile
@@ -291,6 +296,9 @@ async def avvisa_modifiche(sessione: AsyncSession, contratti: LettoreContratti |
         if c is not None and c.rup_email:
             rup = per_email.get((atto.ente_id, c.rup_email.strip().lower()))
             destinatario(atto.ente_id, rup, c.rup_email).aggiungi(atto, RUOLO_RUP)
+        if c is not None and c.assistente_email:
+            ass = per_email.get((atto.ente_id, c.assistente_email.strip().lower()))
+            destinatario(atto.ente_id, ass, c.assistente_email).aggiungi(atto, RUOLO_ASSISTENTE)
 
     preferenze = await preferenze_avvisi(sessione, {d.utente.id for d in destinatari.values() if d.utente})
     link_app: dict[str, str | None] = {}
@@ -324,6 +332,7 @@ def lettore_nocobase(sessionmaker) -> LettoreContratti:
     (valido_al passato = non attivo)."""
 
     async def leggi(ids: set[str]) -> dict[str, InfoContratto] | None:
+        from common.contratti import assistenti
         from common.nocobase import scrittura
         from common.nocobase.db import colonne_tabella
         from common.nocobase.modelli import Contratto
@@ -336,12 +345,22 @@ def lettore_nocobase(sessionmaker) -> LettoreContratti:
                 return None
             q = (await scrittura.seleziona(s, Contratto, anche_chiusi=True)).where(Contratto.id.in_(numeri))
             oggi = date.today()
+            righe = (await s.scalars(q)).all()
+            # assistenti al RUP (0116): solo quelli con i poteri, cioè RUP attivi dell'elenco
+            con_assistente = await assistenti.disponibile(s)
+            attivi = await assistenti.rup_attivi(s) if con_assistente else {}
+
+            def assistente(c) -> str | None:
+                e = getattr(c, assistenti.COLONNA, None) if con_assistente else None
+                return e if e and assistenti.norm(e) in attivi else None
+
             return {
                 str(c.id): InfoContratto(
                     c.codice, c.titolo, c.rup_email,
                     attivo=(c.valido_al is None or c.valido_al > oggi) and (c.stato or "") not in FASI_CONCLUSE,
+                    assistente_email=assistente(c),
                 )
-                for c in (await s.scalars(q)).all()
+                for c in righe
             }  # fmt: skip
 
     return leggi

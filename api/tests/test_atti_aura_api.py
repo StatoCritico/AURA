@@ -17,6 +17,7 @@ import sys
 import tempfile
 import unittest
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 RADICE = Path(__file__).resolve().parents[2]
@@ -76,6 +77,15 @@ class AttiAuraApi(unittest.TestCase):
                 await db.flush()
                 # 23I34: codice degli appalti assegnato alla nascita (contratti.codice_appalti_id di NocoBase)
                 await db.execute(text("UPDATE contratti SET codice_appalti_id = 50 WHERE id = 4"))
+                # ordini di lavoro (19/12/2026): uno dell'affidamento 25L07, uno del contratto applicativo 25S11
+                from common.contratti.modelli import OrdineLavoro
+
+                odl = OrdineLavoro(ente_id=ente.id, contratto_id=1, numero=2, oggetto="Bruciatore", importo=Decimal("12000"),
+                                   cup="J99J26000000001", data_avvio=date(2026, 2, 1))  # fmt: skip
+                odl_ca = OrdineLavoro(ente_id=ente.id, contratto_id=3, numero=1, oggetto="Sfalcio")
+                db.add_all([odl, odl_ca])
+                await db.flush()
+                cls.odl_id, cls.odl_ca_id = odl.id, odl_ca.id
                 db.add(Ente(codice="altro", nome="Altro", moduli_json=[], dati_json={}))
                 await db.commit()
             await motore.dispose()
@@ -209,6 +219,46 @@ class AttiAuraApi(unittest.TestCase):
         b4 = self._ok(c.post("/api/v1/bozze", json={"modello_id": modello["id"], "contratto_id": "4",
                                                     "fase_id": fase["id"]}), 201)  # fmt: skip
         self.assertEqual((b4["codice_id"], b4["codice"]), ("50", "D.Lgs. 50/2016"))
+
+    def test_atti_contabili_per_odl(self):
+        """19/12/2026: fuori dai contratti applicativi l'atto contabile si collega all'OdL: sottocartella
+        «OdL NN» in 49_Contab, segnaposto dell'OdL, numerazione di SAL e certificati per OdL."""
+        c = self._client("tecnico")
+        sal = self._modello(c, "AURA_LIQUIDAZIONE_SAL")
+        fase = self._fase(c, "49")
+        # gli OdL tra cui scegliere in «Nuovo atto»: nell'affidamento sì, nel contratto applicativo no
+        scelta = self._ok(c.get("/api/v1/atti/ordini?contratto_id=1"))
+        self.assertEqual((scelta["contabilita_per_odl"], [o["nome"] for o in scelta["ordini"]]), (True, ["25L07 OdL 02"]))
+        self.assertEqual(self._ok(c.get("/api/v1/atti/ordini?contratto_id=3")), {"contabilita_per_odl": False, "ordini": []})
+        b = self._ok(c.post("/api/v1/bozze", json={"modello_id": sal["id"], "contratto_id": "1", "ordine_id": self.odl_id,
+                                                   "fase_id": fase["id"]}), 201)  # fmt: skip
+        self.assertTrue(b["percorso_salvataggio"].endswith("25L07_DV_CaldaiaRiccione/49_Contab/OdL 02"))
+        self.assertEqual((b["ordine_id"], b["ordine"]), (self.odl_id, "25L07 OdL 02"))
+        self.assertEqual((b["valori"]["numero_sal"], b["valori"]["numero_certificato"]), ("1", "1"))
+        self.assertEqual(b["valori"]["cup"], "J99J26000000001")  # il CUP dell'OdL
+        # il secondo SAL dello stesso OdL prende il 2; un SAL del contratto senza OdL riparte da 1
+        self._ok(c.put(f"/api/v1/bozze/{b['id']}", json={"valori": {**b["valori"], "numero_sal": "1", "numero_certificato": "1"}}))
+        b2 = self._ok(c.post("/api/v1/bozze", json={"modello_id": sal["id"], "contratto_id": "1", "ordine_id": self.odl_id,
+                                                    "fase_id": fase["id"]}), 201)  # fmt: skip
+        self.assertEqual(b2["valori"]["numero_sal"], "2")
+        b3 = self._ok(c.post("/api/v1/bozze", json={"modello_id": sal["id"], "contratto_id": "1", "fase_id": fase["id"]}), 201)
+        self.assertEqual(b3["valori"]["numero_sal"], "1")
+        self.assertTrue(b3["percorso_salvataggio"].endswith("/49_Contab"))
+        # anteprima della destinazione con l'OdL; in un'altra fase niente sottocartella
+        d = self._ok(c.get(f"/api/v1/atti/destinazione?contratto_id=1&fase_id={fase['id']}&ordine_id={self.odl_id}"))
+        self.assertTrue(d["percorso"].endswith("49_Contab/OdL 02"))
+        f23 = self._fase(c, "23")
+        d = self._ok(c.get(f"/api/v1/atti/destinazione?contratto_id=1&fase_id={f23['id']}&ordine_id={self.odl_id}"))
+        self.assertTrue(d["percorso"].endswith("/23_Aggiudicazione"))
+        # OdL di un altro contratto, o di un contratto applicativo: no
+        self._ok(c.post("/api/v1/bozze", json={"modello_id": sal["id"], "contratto_id": "4", "ordine_id": self.odl_id,
+                                               "fase_id": fase["id"]}), 422)  # fmt: skip
+        self._ok(c.post("/api/v1/bozze", json={"modello_id": sal["id"], "contratto_id": "3", "ordine_id": self.odl_ca_id,
+                                               "fase_id": fase["id"]}), 422)  # fmt: skip
+        # l'elenco degli atti porta il nome dell'OdL
+        elenco = {x["id"]: x for x in self._ok(c.get("/api/v1/bozze?contratto_id=1"))}
+        self.assertEqual(elenco[b["id"]]["ordine"], "25L07 OdL 02")
+        self.assertIsNone(elenco[b3["id"]]["ordine"])
 
     def test_atto_libero_e_codice_alla_data(self):
         c = self._client("tecnico")

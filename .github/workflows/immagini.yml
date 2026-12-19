@@ -32,6 +32,7 @@ jobs:
           - { nome: frontend, context: ., file: frontend/Dockerfile, licenza: AGPL-3.0-or-later }
           - { nome: normattiva-sync, context: ., file: normattiva-sync/Dockerfile, licenza: AGPL-3.0-or-later }
           - { nome: mcp-specialistica, context: ., file: mcp-specialistica/Dockerfile, licenza: AGPL-3.0-or-later }
+          - { nome: mcp-siseps, context: ., file: mcp-siseps/Dockerfile, licenza: AGPL-3.0-or-later }
           - { nome: visure-sister, context: visure-sister, file: visure-sister/Dockerfile, licenza: AGPL-3.0-only }
           - { nome: mcp-normattiva-adellorto, context: deploy/mcp/normattiva-mcp, file: deploy/mcp/normattiva-mcp/Dockerfile, licenza: MIT }
     steps:

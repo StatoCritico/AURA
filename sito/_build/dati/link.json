@@ -383,25 +383,25 @@
   {
    "chiave": "sanita",
    "titolo": "Sanità",
-   "descrizione": "Dati sanitari regionali usati dal server MCP «Posti letto e degenze (SISEPS)» e dall'argomento Sanità.",
+   "descrizione": "Dati sanitari regionali usati dal server MCP «Dati ospedalieri SISEPS» e dall'argomento Sanità.",
    "voci": [
     {
      "nome": "SISEPS – Regione Emilia-Romagna",
      "url": "https://salute.regione.emilia-romagna.it/siseps",
      "descrizione": "Sistema informativo politiche per la salute e politiche sociali: flussi su posti letto e ricoveri.",
-     "usato_in": "Archivi → Server MCP → Posti letto e degenze (SISEPS)",
+     "usato_in": "Archivi → Server MCP → Dati ospedalieri SISEPS",
      "verificato": "2026-12-19",
      "verifica": "richiesta HTTP e WebSearch",
-     "fonte": "documenti del progetto (server MCP SISEPS, consegnato)"
+     "fonte": "codice di AURA (mcp-siseps/, common/siseps/)"
     },
     {
      "nome": "ReportER – Regione Emilia-Romagna",
      "url": "https://reporter.regione.emilia-romagna.it/ReportER/",
      "descrizione": "Reportistica regionale delle banche dati sanitarie: posti letto e giornate di degenza per stabilimento.",
-     "usato_in": "Archivi → Server MCP → Posti letto e degenze (SISEPS) (il worker deve raggiungere reporter.regione.emilia-romagna.it)",
+     "usato_in": "Archivi → Server MCP → Dati ospedalieri SISEPS (il worker deve raggiungere reporter.regione.emilia-romagna.it)",
      "verificato": "2026-12-19",
      "verifica": "richiesta HTTP e WebSearch",
-     "fonte": "documenti del progetto (server MCP SISEPS, consegnato)"
+     "fonte": "codice di AURA (mcp-siseps/, common/siseps/)"
     }
    ]
   },

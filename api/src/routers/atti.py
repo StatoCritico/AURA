@@ -240,16 +240,35 @@ class CartellaLibera(BaseModel):
 
 class FiltroDestinazione(BaseModel):
     contratto_id: str | None = None
+    ordine_id: str | None = None
     fase_id: str | None = None
     chiave: str | None = None
     sottocartella: str | None = None
 
 
+async def ordine_dell_atto(sessione, contratto: dict, ordine_id: str | None):
+    """L'ordine di lavoro a cui si collega l'atto (19/12/2026, contabilità per OdL): deve essere del
+    contratto e dell'ente; nei contratti applicativi gli atti contabili seguono il contratto, quindi
+    l'atto non si collega all'OdL (decisione dell'utente). None se non indicato."""
+    from common.contratti import contabilita_odl as codl
+    from common.contratti.modelli import OrdineLavoro
+
+    if not ordine_id:
+        return None
+    o = await sessione.get(OrdineLavoro, ordine_id)
+    if o is None or o.ente_id != ente_id() or str(o.contratto_id) != str(contratto["id"]):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Ordine di lavoro inesistente o di un altro contratto")
+    if not codl.contabilita_per_odl(contratto.get("tipo")):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Nei contratti applicativi SAL e certificati di pagamento seguono "
+                                                         "il contratto: l'atto non si collega all'ordine di lavoro")
+    return o
+
+
 async def destinazione(sessione, contratto_id: str | None, fase_id: str | None,
-                       cartella: CartellaLibera | None) -> tuple[str | None, str | None]:  # fmt: skip
+                       cartella: CartellaLibera | None, ordine_id: str | None = None) -> tuple[str | None, str | None]:  # fmt: skip
     """(cartella assoluta, motivo se non determinabile). Contratto: cartella del contratto più
-    sottocartella della fase; libero: percorso configurato più sottocartella. Solleva
-    ErroreApi per dati incoerenti."""
+    sottocartella della fase (con l'OdL e la fase della contabilità 49: più la sottocartella «OdL NN»,
+    19/12/2026); libero: percorso configurato più sottocartella. Solleva ErroreApi per dati incoerenti."""
     fase = await _fase(sessione, fase_id) if fase_id else None
     radici = await aa.radici_consentite(sessione, ente_id())
     if contratto_id:
@@ -265,6 +284,11 @@ async def destinazione(sessione, contratto_id: str | None, fase_id: str | None,
         if fase is None:
             return None, "Scegli la fase: il documento va nella sua sottocartella"
         cartella_finale = base / aa.sottocartella_sicura(fase.nome_sottocartella)
+        ordine = await ordine_dell_atto(sessione, c, ordine_id)
+        if ordine is not None and fase.codice == "49":  # common/contratti/contabilita_odl.CODICE_FASE_CONTABILITA
+            from common.contratti.odl import cartella_odl
+
+            cartella_finale = cartella_finale / cartella_odl(ordine.numero)
     elif cartella is not None:
         base = await aa.percorso(sessione, cartella.chiave, ente_id())
         if base is None:
@@ -280,10 +304,36 @@ async def destinazione(sessione, contratto_id: str | None, fase_id: str | None,
     return str(cartella_finale), None
 
 
+class FiltroOrdini(BaseModel):
+    contratto_id: str
+
+
+@bp.get("/atti/ordini")
+@autenticato()
+async def ordini_del_contratto():
+    """Ordini di lavoro a cui si può collegare un atto del contratto (19/12/2026): solo dove l'OdL ha
+    contabilità propria (non nei contratti applicativi: lì `contabilita_per_odl` è falso e l'elenco vuoto)."""
+    from common.contratti import contabilita_odl as codl
+    from common.contratti.modelli import OrdineLavoro
+    from common.contratti.odl import nome_odl
+
+    q = parametri(FiltroOrdini)
+    c = await contratto_nocobase(db(), q.contratto_id)
+    if c is None:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Contratto inesistente")
+    if not codl.contabilita_per_odl(c.get("tipo")):
+        return {"contabilita_per_odl": False, "ordini": []}
+    righe = await db().scalars(select(OrdineLavoro).where(
+        OrdineLavoro.ente_id == ente_id(), OrdineLavoro.contratto_id == int(c["id"])).order_by(OrdineLavoro.numero))
+    return {"contabilita_per_odl": True,
+            "ordini": [{"id": o.id, "numero": o.numero, "nome": nome_odl(c.get("codice"), o.numero), "oggetto": o.oggetto,
+                        "stato": o.stato} for o in righe]}  # fmt: skip
+
+
 @bp.get("/atti/destinazione")
 @autenticato()
 async def anteprima_destinazione():
     q = parametri(FiltroDestinazione)
     cartella = CartellaLibera(chiave=q.chiave, sottocartella=q.sottocartella) if q.chiave else None
-    percorso, motivo = await destinazione(db(), q.contratto_id, q.fase_id, cartella)
+    percorso, motivo = await destinazione(db(), q.contratto_id, q.fase_id, cartella, q.ordine_id)
     return {"percorso": percorso, "motivo": motivo}

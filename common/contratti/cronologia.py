@@ -569,6 +569,17 @@ def tipo_da_file(fase: str | None, nome: str) -> str:
     return next((tipo for parole, tipo in regole if re.search(parole, testo)), predefinito)
 
 
+def _descrizione_file(relativo: str, nome: str) -> str:
+    """Nome del file come descrizione dell'evento; nelle sottocartelle degli OdL dentro una cartella di
+    fase («49_Contab/OdL 02/...», contabilità per OdL dal 19/12/2026) con l'OdL davanti: «OdL 02: SAL 1»."""
+    from common.contratti.odl import cartella_odl, numero_da_cartella
+
+    parti = relativo.split("/")
+    if len(parti) >= 3 and (n := numero_da_cartella(parti[1])) is not None:
+        return f"{cartella_odl(n)}: {nome}"
+    return nome
+
+
 def documenti_cartella(cartella: Path, *, limite: int = LIMITE_FILE) -> tuple[list[Candidato], list[str]]:
     """Candidati dai file della cartella del contratto: quelli nella cartella stessa e quelli
     (anche nelle sottocartelle) delle cartelle di fase con il nome v06 esatto
@@ -619,7 +630,7 @@ def documenti_cartella(cartella: Path, *, limite: int = LIMITE_FILE) -> tuple[li
                 continue
             fonte = Fonte("file", relativo, "bassa", data, percorso=relativo,
                           nota="data di modifica del file (ripiego: poco affidabile)")  # fmt: skip
-        candidati.append(Candidato(tipo, data, percorso.stem, fonte, fase))
+        candidati.append(Candidato(tipo, data, _descrizione_file(relativo, percorso.stem), fonte, fase))
     return candidati, avvisi
 
 

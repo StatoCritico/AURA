@@ -4,7 +4,8 @@ verifiche (routers/verifiche.py) e il contatore della Home (routers/home.py).
 
 Le regole sono quelle di common/atti_aura (ambito_atti, puo_eliminare; decisione del 30/11/2026):
 - Admin e Amministrativi vedono tutti gli atti dell'ente;
-- un RUP vede gli atti dei contratti di cui è RUP oggi (contratti.rup_email) più i propri senza
+- un RUP vede gli atti dei contratti di cui è RUP oggi (contratti.rup_email) o assistente al RUP
+  (contratti.assistente_rup_email, dal 19/12/2026: stessi poteri del RUP) più i propri senza
   contratto; se non è nella tabella dei RUP, solo i propri;
 - gli altri gruppi vedono solo i propri.
 """
@@ -15,7 +16,7 @@ from common import atti_aura as aa
 from common.models import Bozza, Fase, User
 from sqlalchemy import and_, false, or_
 
-from deps import db_nocobase_ente, utente
+from deps import db_nocobase_ente, segna_come_assistente, utente
 
 
 async def ambito(sessione) -> aa.AmbitoAtti:
@@ -56,6 +57,10 @@ async def accessibile(sessione, bozza: Bozza, *, elimina: bool = False) -> bool:
         visibile = autore
     if not visibile:
         return False
+    if del_rup and not autore:
+        # assistente al RUP (19/12/2026): l'audit della richiesta lo dice (deps.audit)
+        if bozza.contratto_id in await aa.contratti_come_assistente(db_nocobase_ente(), amb.rup_email):
+            segna_come_assistente(bozza.contratto_id)
     if elimina:
         return aa.puo_eliminare(amb, autore=autore, del_rup=del_rup, gestione=await gestione_fase(sessione, bozza))
     return True

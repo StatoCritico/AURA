@@ -24,7 +24,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import func, inspect, select, text
+from sqlalchemy import inspect, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common import fasi_contratti as FC
@@ -547,7 +547,8 @@ def salva_documento(cartella: Path, nome: str, contenuto: bytes) -> Path:
 #   tutti   Admin e Amministrativi: gli atti di tutti gli utenti dell'ente; filtro per RUP libero,
 #           predefinito "Tutti";
 #   rup     chi è RUP (gruppo RUP e/o e-mail nella tabella `rup` di NocoBase): gli atti dei
-#           contratti di cui è RUP, di chiunque siano, più i propri; filtro bloccato su di lui;
+#           contratti di cui è RUP o assistente al RUP (dal 19/12/2026), di chiunque siano, più i
+#           propri; filtro bloccato su di lui;
 #   propri  gli altri gruppi (Tecnici, Energia, Provveditore, Visitatori), come prima del filtro:
 #           solo i propri atti; il filtro per RUP restringe soltanto i propri.
 AMBITO_TUTTI = "tutti"
@@ -651,8 +652,8 @@ def puo_eliminare(ambito: AmbitoAtti, *, autore: bool, del_rup: bool, gestione: 
     - Admin: tutti gli atti;
     - Amministrativi: gli atti delle fasi con gestione «Amministrativi» (Affidamento 00-29, 44 Ordini,
       45 Fatture) o «Mista» (41 Modifiche, 42 Opzioni, 43 Varianti), di qualunque contratto;
-    - RUP: gli atti dei contratti di cui è RUP oggi (e i propri senza contratto) nelle fasi con
-      gestione «RUP» o «Mista» e negli atti senza fase;
+    - RUP: gli atti dei contratti di cui è RUP oggi, o assistente al RUP (dal 19/12/2026, stessi
+      poteri), e i propri senza contratto, nelle fasi con gestione «RUP» o «Mista» e negli atti senza fase;
     - gli altri gruppi: i propri atti (come in atti-pa).
     `gestione` è la colonna «Gestione» della fase dell'atto (gestione_fase), None se senza fase.
     Prima del 18/12/2026 la regola andava per gruppo: Amministrativi = gruppo Affidamento, RUP = il resto."""
@@ -665,11 +666,22 @@ def puo_eliminare(ambito: AmbitoAtti, *, autore: bool, del_rup: bool, gestione: 
     return autore
 
 
-async def contratti_del_rup(dbn: AsyncSession | None, email: str | None) -> set[str]:
-    """Id (stringa, come Bozza.contratto_id) dei contratti di NocoBase con quel RUP, anche chiusi."""
+async def contratti_del_rup(dbn: AsyncSession | None, email: str | None, *, anche_assistente: bool = True) -> set[str]:
+    """Id (stringa, come Bozza.contratto_id) dei contratti di NocoBase con quel RUP, anche chiusi.
+    Con [anche_assistente] (predefinito) anche quelli di cui è assistente al RUP: l'assistente ha
+    gli stessi poteri del RUP (decisione dell'utente del 19/12/2026, common/contratti/assistenti.py).
+    Il filtro «per RUP» di Admin e Amministrativi in I miei atti passa False (conta il RUP)."""
     if dbn is None or not email or not await _colonne(dbn, "contratti"):
         return set()
-    from common.nocobase.modelli import Contratto
+    from common.contratti import assistenti
 
-    q = select(Contratto.id).where(func.lower(Contratto.rup_email) == email.strip().lower())
-    return {str(i) for i in (await dbn.scalars(q)).all()}
+    return await assistenti.ids_del_rup(dbn, email, anche_assistente=anche_assistente)
+
+
+async def contratti_come_assistente(dbn: AsyncSession | None, email: str | None) -> set[str]:
+    """Contratti in cui l'utente ha i poteri solo come assistente al RUP (per l'audit)."""
+    if dbn is None or not email or not await _colonne(dbn, "contratti"):
+        return set()
+    from common.contratti import assistenti
+
+    return await assistenti.ids_come_assistente(dbn, email)

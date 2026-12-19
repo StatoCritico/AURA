@@ -1,0 +1,851 @@
+# Elenco normativo di base per l'argomento «sanita» – Sanità (Assistente specialistico AURA).
+# Richiesta dell'utente del 19/12/2026: gruppo di leggi «Sanità» con le norme su strutture sanitarie, ospedali ed
+# edilizia sanitaria (anche quelle raccolte in TechnoDB: Edilizia/ospedali, Antincendio/attività/ospedali).
+# Formato: progettazione/aura_specialistica.md. Le voci già presenti in altri argomenti (edilizia, antincendio,
+# ambiente, impianti) sono ripetute con la stessa chiave: le duplicazioni tra argomenti sono ammesse.
+# Estremi verificati il 19/12/2026 (Normattiva/ELI, Gazzetta Ufficiale, EUR-Lex, AGENAS, Conferenza Stato-Regioni);
+# 'da_verificare' = estremi o vigenza da confermare da parte dell'amministratore. Norme tecniche UNI/CEI solo come
+# riferimento (scheda senza testo).
+argomento: sanita
+versione: "2026.12.5"
+norme:
+- chiave: dlgs-1992-502
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 30 dicembre 1992, n. 502
+  titolo: Riordino della disciplina in materia sanitaria, a norma dell'articolo 1 della legge 23 ottobre 1992, n. 421
+  breve: Riordino del SSN (autorizzazione e accreditamento, artt. 8-bis ss.)
+  urn: urn:nir:stato:decreto.legislativo:1992-12-30;502
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - autorizzazione
+  - accreditamento
+  - fondamentale
+  tecnodb:
+  - Edilizia/lavori pubblici/ppp/dlgs 502 92 testo aggiornato.pdf
+- chiave: dpr-1997-01-14
+  tipo: dpr
+  estremi: D.P.R. 14 gennaio 1997
+  titolo: Approvazione dell'atto di indirizzo e coordinamento alle regioni e alle province autonome di Trento e di Bolzano,
+    in materia di requisiti strutturali, tecnologici ed organizzativi minimi per l'esercizio delle attività sanitarie da parte
+    delle strutture pubbliche e private
+  breve: Requisiti minimi strutturali, tecnologici e organizzativi delle strutture sanitarie
+  urn: null
+  celex: null
+  url: https://www.gazzettaufficiale.it/eli/id/1997/02/20/097A1165/sg
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - requisiti_minimi
+  - autorizzazione
+  - fondamentale
+  tecnodb:
+  - Edilizia/ospedali/leggi/dpr14_01_97 autor strutt sanit.pdf
+- chiave: dm-2022-12-19
+  tipo: dm
+  estremi: D.M. Salute 19 dicembre 2022
+  titolo: Valutazione in termini di qualità, sicurezza ed appropriatezza delle attività erogate per l'accreditamento e per
+    gli accordi contrattuali con le strutture sanitarie
+  breve: Elementi nazionali di valutazione per l'accreditamento (efficacia sospesa fino al 31/12/2026, art. 36 L. 193/2024)
+  urn: null
+  celex: null
+  url: https://www.gazzettaufficiale.it/eli/id/2022/12/31/22A07418/sg
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_generali
+  tecnodb: []
+- chiave: l-2022-118
+  tipo: legge
+  estremi: L. 5 agosto 2022, n. 118
+  titolo: Legge annuale per il mercato e la concorrenza 2021
+  breve: 'Concorrenza 2021: art. 15 su accreditamento e accordi contrattuali (modifiche agli artt. 8-quater e 8-quinquies
+    D.Lgs. 502/1992)'
+  urn: urn:nir:stato:legge:2022-08-05;118
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  tecnodb: []
+- chiave: l-2024-193
+  tipo: legge
+  estremi: L. 16 dicembre 2024, n. 193
+  titolo: Legge annuale per il mercato e la concorrenza 2023
+  breve: 'Concorrenza 2023: art. 36 sospende l''efficacia del D.M. 19 dicembre 2022 sull''accreditamento'
+  urn: urn:nir:stato:legge:2024-12-16;193
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  tecnodb: []
+- chiave: intesa-2012-12-20-259-csr
+  tipo: linee_guida
+  estremi: Intesa Conferenza Stato-Regioni 20 dicembre 2012 (Rep. atti n. 259/CSR)
+  titolo: Intesa sul documento recante «Disciplina per la revisione della normativa dell'accreditamento», in attuazione dell'articolo
+    7, comma 1, del nuovo Patto per la salute per gli anni 2010-2012
+  breve: Disciplinare nazionale per la revisione dell'accreditamento (criteri, requisiti ed evidenze)
+  urn: null
+  celex: null
+  url: https://www.agenas.gov.it/images/agenas/accreditamento/DOC_038866_259_csr_-_4.pdf
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti_generali
+  tecnodb: []
+- chiave: intesa-2015-02-19-32-csr
+  tipo: linee_guida
+  estremi: Intesa Conferenza Stato-Regioni 19 febbraio 2015 (Rep. atti n. 32/CSR)
+  titolo: Intesa tra il Governo, le Regioni e le Province autonome di Trento e di Bolzano in materia di adempimenti relativi
+    all'accreditamento delle strutture sanitarie
+  breve: Adempimenti per l'accreditamento e funzionamento degli organismi tecnicamente accreditanti (OTA)
+  urn: null
+  celex: null
+  url: http://archivio.statoregioni.it/DettaglioDoc6479.html?IDDoc=46535&IdProv=13844&tipodoc=2&CONF=CSR
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - ota
+  tecnodb: []
+- chiave: dm-2015-04-02-70
+  tipo: dm
+  estremi: D.M. Salute 2 aprile 2015, n. 70
+  titolo: Regolamento recante definizione degli standard qualitativi, strutturali, tecnologici e quantitativi relativi all'assistenza
+    ospedaliera
+  breve: Standard dell'assistenza ospedaliera
+  urn: urn:nir:stato:decreto:2015-04-02;70
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ospedali
+  - standard_ospedalieri
+  - fondamentale
+  tecnodb: []
+- chiave: dm-2022-05-23-77
+  tipo: dm
+  estremi: D.M. Salute 23 maggio 2022, n. 77
+  titolo: Regolamento recante la definizione di modelli e standard per lo sviluppo dell'assistenza territoriale nel Servizio
+    sanitario nazionale
+  breve: Standard dell'assistenza territoriale (Case e Ospedali di comunità)
+  urn: urn:nir:stato:decreto:2022-05-23;77
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - assistenza_territoriale
+  - case_comunita
+  - ospedali_comunita
+  tecnodb: []
+- chiave: dpcm-1989-12-22
+  tipo: dpcm
+  estremi: D.P.C.M. 22 dicembre 1989
+  titolo: Atto di indirizzo e coordinamento dell'attività amministrativa delle regioni e province autonome concernente la
+    realizzazione di strutture sanitarie residenziali per anziani non autosufficienti non assistibili a domicilio o nei servizi
+    semiresidenziali
+  breve: 'Strutture residenziali per anziani non autosufficienti (RSA): standard di realizzazione'
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rsa
+  - strutture_residenziali
+  tecnodb:
+  - Edilizia/ospedali/rsa/La residenza sanitaria assistita.doc
+- chiave: l-1988-67
+  tipo: legge
+  estremi: L. 11 marzo 1988, n. 67
+  titolo: Disposizioni per la formazione del bilancio annuale e pluriennale dello Stato (legge finanziaria 1988)
+  breve: 'Art. 20: programma pluriennale di investimenti in edilizia sanitaria e ammodernamento tecnologico'
+  urn: urn:nir:stato:legge:1988-03-11;67
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+  - investimenti
+  - articolo_20
+  - fondamentale
+  tecnodb: []
+- chiave: dm-1989-08-29-321
+  tipo: dm
+  estremi: D.M. Sanità 29 agosto 1989, n. 321
+  titolo: Regolamento recante criteri generali per la programmazione degli interventi e il coordinamento tra enti competenti
+    nel settore dell'edilizia sanitaria in riferimento al piano pluriennale di investimenti, ai sensi dell'art. 20, commi
+    2 e 3, della legge finanziaria 11 marzo 1988, n. 67
+  breve: Criteri di programmazione degli interventi di edilizia sanitaria (art. 20 L. 67/1988)
+  urn: urn:nir:ministero.sanita:decreto:1989-08-29;321
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+  - investimenti
+  - articolo_20
+  tecnodb:
+  - Edilizia/ospedali/leggi/dm 29 08 89 n 321.doc
+- chiave: dl-1993-396
+  tipo: decreto_legge
+  estremi: D.L. 2 ottobre 1993, n. 396
+  titolo: Disposizioni in materia di edilizia sanitaria
+  breve: Procedure dei progetti di edilizia sanitaria ex art. 20 L. 67/1988 (conv. L. 492/1993)
+  urn: urn:nir:stato:decreto.legge:1993-10-02;396
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+  - investimenti
+  - articolo_20
+  tecnodb: []
+- chiave: l-1990-135
+  tipo: legge
+  estremi: L. 5 giugno 1990, n. 135
+  titolo: Programma di interventi urgenti per la prevenzione e la lotta contro l'AIDS
+  breve: 'Programma AIDS: costruzione e ristrutturazione dei reparti di malattie infettive'
+  urn: urn:nir:stato:legge:1990-06-05;135
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - malattie_infettive
+  - edilizia_sanitaria
+  tecnodb:
+  - Edilizia/ospedali/infettivi/accreditam malattie_infettive.pdf
+- chiave: circ-1974-11-22-13011
+  tipo: circolare
+  estremi: Circolare Min. Lavori pubblici 22 novembre 1974, n. 13011
+  titolo: Requisiti fisico-tecnici per le costruzioni edilizie ospedaliere. Proprietà termiche, igrometriche, di ventilazione
+    e di illuminazione
+  breve: Requisiti fisico-tecnici degli ospedali
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - ospedali
+  tecnodb:
+  - Edilizia/ospedali/leggi/circ LLPP 22 11 74 n 13011 req fis tecn osped.doc
+- chiave: circ-1967-05-22-3151
+  tipo: circolare
+  estremi: Circolare Min. Lavori pubblici 22 maggio 1967, n. 3151
+  titolo: Criteri di valutazione delle grandezze atte a rappresentare le proprietà termiche, igrometriche, di ventilazione
+    e di illuminazione nelle costruzioni edilizie
+  breve: Grandezze termoigrometriche e di illuminazione degli edifici
+  urn: null
+  celex: null
+  url: null
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - igiene_edilizia
+  tecnodb:
+  - Edilizia/acustica/leggi/circ LLPP 22 05 67 n 3151.pdf
+  - Edilizia/ospedali/leggi/circ LLPP 22 05 67 n 3151 valutaz grandezze igrom.pdf
+- chiave: dm-2002-09-18
+  tipo: dm
+  estremi: D.M. Interno 18 settembre 2002
+  titolo: Approvazione della regola tecnica di prevenzione incendi per la progettazione, la costruzione e l'esercizio delle
+    strutture sanitarie pubbliche e private
+  breve: Regola tecnica tradizionale delle strutture sanitarie
+  urn: null
+  celex: null
+  url: https://www.vigilfuoco.it/sites/default/files/2026-09/COORD_DM_18_09_2002.pdf
+  fonte: vvf
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - fondamentale
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/attività/ospedali/200X/dm 180902 approvaz prev_inc_osp.pdf
+  - Antincendio/attività/ospedali/leggi/dm 18 09 02 - prev incendi ospedali.doc
+  - Antincendio/attività/ospedali/leggi/DM 18 09 2002 ospedali testo coord.pdf
+  - Edilizia/ospedali/leggi/DM 18 09 2002 ospedali testo coord.pdf
+  - Edilizia/ospedali/leggi/dm_18_09_02 strutt sanitarie.pdf
+- chiave: dm-2015-03-19
+  tipo: dm
+  estremi: D.M. Interno 19 marzo 2015
+  titolo: Aggiornamento della regola tecnica di prevenzione incendi per la progettazione, la costruzione e l'esercizio delle
+    strutture sanitarie pubbliche e private di cui al decreto 18 settembre 2002
+  breve: Adeguamento per fasi delle strutture sanitarie esistenti e SGSA
+  urn: null
+  celex: null
+  url: https://www.gazzettaufficiale.it/eli/id/2015/03/25/15A02307/sg
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - fondamentale
+  - regola_tradizionale
+  tecnodb:
+  - Antincendio/attività/ospedali/leggi/DM 19 03 15 agg prev inc strutt san.pdf
+- chiave: dm-2020-02-20
+  tipo: dm
+  estremi: D.M. Interno 20 febbraio 2020
+  titolo: Proroga delle scadenze in materia di prevenzione incendi per le strutture sanitarie, previste dal decreto del Ministro
+    dell'interno del 19 marzo 2015
+  breve: Proroga delle scadenze del D.M. 19/3/2015
+  urn: null
+  celex: null
+  url: https://www.gazzettaufficiale.it/eli/id/2020/02/28/20A01267/sg
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  tecnodb: []
+- chiave: dm-2021-03-29-sanitarie
+  tipo: dm
+  estremi: D.M. Interno 29 marzo 2021
+  titolo: Approvazione di norme tecniche di prevenzione incendi per le strutture sanitarie
+  breve: RTV V.11 Strutture sanitarie (alternativa al D.M. 18/9/2002)
+  urn: null
+  celex: null
+  url: https://www.gazzettaufficiale.it/eli/id/2021/04/09/21A02099/sg
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - codice_prevenzione_incendi
+  - rtv_v11
+  - fondamentale
+  tecnodb: []
+- chiave: dm-2007-10-26-238
+  tipo: dm
+  estremi: D.M. Interno 26 ottobre 2007, n. 238
+  titolo: Regolamento recante norme per la sicurezza antincendio negli eliporti ed elisuperfici
+  breve: Antincendio di eliporti ed elisuperfici (anche ospedaliere)
+  urn: urn:nir:stato:decreto:2007-10-26;238
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elisuperfici
+  - strutture_sanitarie
+  tecnodb:
+  - Antincendio/attività/altro/DM 26 10 07 n 238 sic aic eliporti.doc
+- chiave: circ-1964-10-15-99
+  tipo: circolare
+  estremi: Circolare Min. Interno 15 ottobre 1964, n. 99
+  titolo: Contenitori di ossigeno liquido. Tank ed evaporatori freddi per uso industriale
+  breve: 'Serbatoi di ossigeno liquido (anche ospedalieri): prevenzione incendi'
+  urn: null
+  celex: null
+  url: null
+  fonte: vvf
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - gas_medicinali
+  - ossigeno
+  - prevenzione_incendi
+  tecnodb:
+  - Antincendio/attività/ospedali/leggi/circ 99 1964 serbatoi ossigeno.doc
+  - Edilizia/ospedali/gas medicali/leggi/circ 15 10 64 n 99 o2 liq industr.doc
+- chiave: dlgs-2006-219
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 24 aprile 2006, n. 219
+  titolo: Attuazione della direttiva 2001/83/CE (e successive direttive di modifica) relativa ad un codice comunitario concernente
+    i medicinali per uso umano, nonché della direttiva 2003/94/CE
+  breve: 'Codice dei medicinali per uso umano (anche gas medicinali: produzione, distribuzione, farmacovigilanza)'
+  urn: urn:nir:stato:decreto.legislativo:2006-04-24;219
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - gas_medicinali
+  - medicinali
+  tecnodb:
+  - Edilizia/ospedali/gas medicali/leggi/DLGS 219 06 medicinali.doc
+- chiave: reg-ue-2017-745
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) 2017/745
+  titolo: Regolamento (UE) 2017/745 del Parlamento europeo e del Consiglio, del 5 aprile 2017, relativo ai dispositivi medici,
+    che modifica la direttiva 2001/83/CE, il regolamento (CE) n. 178/2002 e il regolamento (CE) n. 1223/2009 e che abroga
+    le direttive 90/385/CEE e 93/42/CEE del Consiglio
+  breve: 'Regolamento dispositivi medici (MDR): impianti di distribuzione dei gas medicinali, camere iperbariche'
+  urn: null
+  celex: 32017R0745
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - dispositivi_medici
+  - gas_medicinali
+  tecnodb: []
+- chiave: dlgs-2022-137
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 5 agosto 2022, n. 137
+  titolo: Disposizioni per l'adeguamento della normativa nazionale alle disposizioni del regolamento (UE) 2017/745 del Parlamento
+    europeo e del Consiglio, del 5 aprile 2017, relativo ai dispositivi medici, che modifica la direttiva 2001/83/CE, il regolamento
+    (CE) n. 178/2002 e il regolamento (CE) n. 1223/2009 e che abroga le direttive 90/385/CEE e 93/42/CEE del Consiglio, anche
+    ai sensi dell'articolo 15 della legge 22 aprile 2021, n. 53
+  breve: Adeguamento nazionale al regolamento dispositivi medici
+  urn: urn:nir:stato:decreto.legislativo:2022-08-05;137
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - dispositivi_medici
+  tecnodb: []
+- chiave: dlgs-1997-46
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 24 febbraio 1997, n. 46
+  titolo: Attuazione della direttiva 93/42/CEE, concernente i dispositivi medici
+  breve: Vecchia disciplina dei dispositivi medici (superata dal Reg. UE 2017/745 e dal D.Lgs. 137/2022)
+  urn: urn:nir:stato:decreto.legislativo:1997-02-24;46
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: reg-ue-2017-745 (Regolamento (UE) 2017/745) e dlgs-2022-137
+  etichette:
+  - dispositivi_medici
+  - gas_medicinali
+  tecnodb:
+  - Edilizia/ospedali/gas medicali/leggi/decreto legislativo 24 febbraio 1997 N 46.pdf
+  - Edilizia/ospedali/leggi/DLGS 46 97 gas med.pdf
+- chiave: dlgs-2007-191
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 6 novembre 2007, n. 191
+  titolo: Attuazione della direttiva 2004/23/CE sulla definizione delle norme di qualità e di sicurezza per la donazione,
+    l'approvvigionamento, il controllo, la lavorazione, la conservazione, lo stoccaggio e la distribuzione di tessuti e cellule
+    umani
+  breve: 'Istituti dei tessuti e cell factory: requisiti di qualità e sicurezza (locali a contaminazione controllata)'
+  urn: urn:nir:stato:decreto.legislativo:2007-11-06;191
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - laboratori
+  - cell_factory
+  tecnodb:
+  - Edilizia/ospedali/laboratori/cell factory/DL 6 NOV 2007 N° 191.pdf
+- chiave: dlgs-2020-101
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 31 luglio 2020, n. 101
+  titolo: Attuazione della direttiva 2013/59/Euratom, che stabilisce norme fondamentali di sicurezza relative alla protezione
+    contro i pericoli derivanti dall'esposizione alle radiazioni ionizzanti, e che abroga le direttive 89/618/Euratom, 90/641/Euratom,
+    96/29/Euratom, 97/43/Euratom e 2003/122/Euratom e riordino della normativa di settore in attuazione dell'articolo 20,
+    comma 1, lettera a), della legge 4 ottobre 2019, n. 117
+  breve: 'Radioprotezione (anche esposizioni mediche: radiologia, medicina nucleare, radioterapia)'
+  urn: urn:nir:stato:decreto.legislativo:2020-07-31;101
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radioprotezione
+  - radiazioni
+  - radiologia
+  - fondamentale
+  tecnodb: []
+- chiave: dlgs-1995-230
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 17 marzo 1995, n. 230
+  titolo: Attuazione delle direttive 89/618/Euratom, 90/641/Euratom, 96/29/Euratom, 2006/117/Euratom in materia di radiazioni
+    ionizzanti, 2009/71/Euratom in materia di sicurezza nucleare degli impianti nucleari e 2011/70/Euratom in materia di gestione
+    sicura del combustibile esaurito e dei rifiuti radioattivi derivanti da attività civili
+  breve: Radiazioni ionizzanti (previgente)
+  urn: urn:nir:stato:decreto.legislativo:1995-03-17;230
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2020-101 (D.Lgs. 31 luglio 2020, n. 101)
+  etichette:
+  - radiazioni
+  tecnodb:
+  - Ambiente/inquinamento/leggi/DLgs_230 1995_modificato radiaz.pdf
+- chiave: dm-2021-01-14-rm
+  tipo: dm
+  estremi: D.M. Salute 14 gennaio 2021
+  titolo: Determinazione degli standard di sicurezza e impiego per le apparecchiature a risonanza magnetica e individuazione
+    di altre tipologie di apparecchiature a risonanza magnetica settoriali non soggette ad autorizzazione
+  breve: Standard di sicurezza dei siti di risonanza magnetica
+  urn: null
+  celex: null
+  url: https://www.gazzettaufficiale.it/eli/id/2021/03/16/21A01353/sg
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ospedali
+  - risonanza_magnetica
+  tecnodb: []
+- chiave: dm-1991-08-02-rm
+  tipo: dm
+  estremi: D.M. Sanità 2 agosto 1991
+  titolo: Autorizzazione alla installazione ed uso di apparecchiature diagnostiche a risonanza magnetica
+  breve: Vecchi standard per la risonanza magnetica
+  urn: null
+  celex: null
+  url: https://www.gazzettaufficiale.it/eli/id/1991/08/20/091A3652/sg
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: dm-2021-01-14-rm
+  etichette:
+  - ospedali
+  - risonanza_magnetica
+  tecnodb:
+  - Edilizia/ospedali/leggi/DM 1991 08 02 req sic rmn.pdf
+- chiave: dm-1993-08-03-rm
+  tipo: dm
+  estremi: D.M. Sanità 3 agosto 1993
+  titolo: Aggiornamento di alcune norme concernenti l'autorizzazione all'installazione ed all'uso di apparecchiature diagnostiche
+    a risonanza magnetica
+  breve: Aggiornamento dei vecchi standard RM
+  urn: null
+  celex: null
+  url: https://www.gazzettaufficiale.it/eli/id/1993/08/11/093A4418/sg
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: dm-2021-01-14-rm
+  etichette:
+  - ospedali
+  - risonanza_magnetica
+  tecnodb:
+  - Edilizia/ospedali/leggi/DM 03 08 93 agg sic rmn.doc
+- chiave: dpr-2003-254
+  tipo: dpr
+  estremi: D.P.R. 15 luglio 2003, n. 254
+  titolo: Regolamento recante disciplina della gestione dei rifiuti sanitari a norma dell'articolo 24 della legge 31 luglio
+    2002, n. 179
+  breve: Rifiuti sanitari (strutture sanitarie)
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2003-07-15;254
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - rifiuti_sanitari
+  - sanita
+  tecnodb:
+  - Ambiente/inquinamento/leggi/DPR 254 03 rifiuti sanitari.pdf
+  - Edilizia/ospedali/leggi/DPR 15 07 03 n 254 rifiuti sanitari.doc
+- chiave: lg-legionella-2015
+  tipo: linee_guida
+  estremi: Accordo Conferenza Stato-Regioni 7 maggio 2015 (Rep. atti n. 79/CSR)
+  titolo: Linee guida per la prevenzione e il controllo della legionellosi
+  breve: Linee guida nazionali legionellosi
+  urn: null
+  celex: null
+  url: http://www.salute.gov.it/imgs/C_17_pubblicazioni_2362_allegato.pdf
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - impianti_idrici
+  - sanita
+  tecnodb:
+  - Ambiente/legionella/leggi/linee_guida_legionella.pdf
+- chiave: dpr-1990-285
+  tipo: dpr
+  estremi: D.P.R. 10 settembre 1990, n. 285
+  titolo: Approvazione del regolamento di polizia mortuaria
+  breve: Regolamento di polizia mortuaria (camere mortuarie, sale autoptiche)
+  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:1990-09-10;285
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ospedali
+  - polizia_mortuaria
+  tecnodb:
+  - Edilizia/ospedali/leggi/DPR 10 09 90 n 285 reg pol mortuaria.doc
+  - Edilizia/urbanistica/leggi/dpr_285_1990 reg pol mortuaria.pdf
+- chiave: linee-guida-ispesl-2009-sale-operatorie
+  tipo: linee_guida
+  estremi: ISPESL – Linee guida dicembre 2009
+  titolo: Linee guida sugli standard di sicurezza e di igiene del lavoro nel reparto operatorio
+  breve: Standard di sicurezza e igiene del reparto operatorio
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ospedali
+  - sale_operatorie
+  tecnodb:
+  - Edilizia/ospedali/sale operatorie/201X/ISPESL-LG-SaleOperatorie v2009.pdf
+- chiave: linee-guida-ispesl-camere-iperbariche
+  tipo: linee_guida
+  estremi: ISPESL – Linee guida per la gestione in sicurezza delle camere iperbariche multiposto in ambiente clinico
+  titolo: La gestione in sicurezza delle camere iperbariche multiposto in ambiente clinico
+  breve: 'Camere iperbariche multiposto: locali, impianti, gestione in sicurezza'
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - camere_iperbariche
+  - ospedali
+  tecnodb:
+  - Edilizia/ospedali/camere iperbariche/linee guida camere iperbariche.pdf
+  - Edilizia/ospedali/camere iperbariche/La gestione in sicurezza delle camere iperbariche.mht
+- chiave: uni-11425
+  tipo: norma_tecnica
+  estremi: UNI 11425
+  titolo: Impianto di ventilazione e condizionamento a contaminazione controllata (VCCC) per il blocco operatorio
+  breve: Impianti VCCC del blocco operatorio
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ospedali
+  - sale_operatorie
+  tecnodb:
+  - Edilizia/ospedali/sale operatorie/UNI/UNI 11425 2011 VCCC blocco operatorio.pdf
+- chiave: uni-en-iso-7396-1
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 7396-1
+  titolo: 'Impianti di distribuzione dei gas medicali – Parte 1: Impianti di distribuzione dei gas medicali compressi e per
+    vuoto'
+  breve: Impianti dei gas medicali compressi e del vuoto
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - gas_medicinali
+  - impianti_gas_medicali
+  tecnodb:
+  - Edilizia/ospedali/gas medicali/UNI/UNI 7396-1 2007 eng gas med compr e vuoto.pdf
+  - Edilizia/ospedali/gas medicali/UNI/UNI EN 737-3 2000 ita imp gas med e vuoto.pdf
+- chiave: uni-en-iso-7396-2
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 7396-2
+  titolo: 'Impianti di distribuzione dei gas medicali – Parte 2: Impianti di evacuazione dei gas anestetici'
+  breve: Evacuazione dei gas anestetici
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - gas_medicinali
+  - sale_operatorie
+  tecnodb:
+  - Edilizia/ospedali/gas medicali/UNI/UNI 7396-2 2007 eng evac gas anest.pdf
+  - Edilizia/ospedali/gas medicali/UNI/UNI EN 737-2 1999 ita evac gas anest.pdf
+- chiave: uni-11100
+  tipo: norma_tecnica
+  estremi: UNI 11100
+  titolo: Guida all'accettazione, al collaudo e alla gestione degli impianti di distribuzione dei gas medicinali e del vuoto
+    e degli impianti di evacuazione dei gas anestetici
+  breve: Collaudo, verifiche periodiche e gestione degli impianti dei gas medicinali
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - gas_medicinali
+  - manutenzione
+  tecnodb:
+  - Edilizia/ospedali/gas medicali/UNI/UNI 11100 2004 ita verif period gas med e vuoto.pdf
+- chiave: uni-en-iso-9170-1
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 9170-1
+  titolo: 'Unità terminali per impianti di distribuzione dei gas medicali – Parte 1: Unità terminali per gas medicali compressi
+    e per vuoto'
+  breve: Prese (unità terminali) dei gas medicali
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - gas_medicinali
+  tecnodb:
+  - Edilizia/ospedali/gas medicali/UNI/UNI EN 737-1 1999 ita terminali gas med e vuoto.pdf
+  - Edilizia/ospedali/gas medicali/UNI/UNI 9507 2004 ita terminali gas med.pdf
+- chiave: uni-en-14931
+  tipo: norma_tecnica
+  estremi: UNI EN 14931
+  titolo: Camere iperbariche per persone – Camere iperbariche multiposto per terapia iperbarica – Prestazioni, requisiti di
+    sicurezza e prove
+  breve: Camere iperbariche multiposto
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - camere_iperbariche
+  tecnodb: []
+- chiave: uni-en-iso-14644-1
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 14644-1
+  titolo: 'Camere bianche ed ambienti associati controllati – Parte 1: Classificazione della pulizia dell''aria mediante concentrazione
+    particellare'
+  breve: Classificazione delle camere bianche
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sale_operatorie
+  - laboratori
+  - contaminazione_controllata
+  tecnodb:
+  - Edilizia/ospedali/sale operatorie/ISO/ISO 14644-1 1999 clean rooms classif.pdf
+  - Edilizia/ospedali/sale operatorie/cleanroom/Normative_serie_ISO_14644.pdf
+- chiave: cei-64-8
+  tipo: norma_tecnica
+  estremi: CEI 64-8
+  titolo: Impianti elettrici utilizzatori a tensione nominale non superiore a 1000 V in c.a. e a 1500 V in c.c.
+  breve: 'Impianti elettrici BT (parte 7 sez. 710: locali medici)'
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_elettrici
+  - locali_medici
+  - ospedali
+  tecnodb:
+  - Impianti elettrici/distribuzione/CEI/CEI 64-8 2003 imp ele bt.pdf
+  - Impianti elettrici/distribuzione/CEI/Cei64-8-1 Impianti elettrici utilizzatri non sup 1000V.pdf
+  - Impianti elettrici/distribuzione/CEI/Cei64-8-2 Impianti elettrici utilizzatri non sup 1000V-definizioni.pdf
+  - Impianti elettrici/distribuzione/CEI/Cei64-8-3 Impianti elettrici utilizzatri non sup 1000V-caratteristiche generali.pdf
+  - Impianti elettrici/distribuzione/CEI/Cei64-8-4 Impianti elettrici utilizzatri non sup 1000V-prescrizioni per la sicurezza.pdf
+documenti:
+- chiave: cdc-2021-2-g
+  tipo: sentenza_corte_conti
+  estremi: Corte dei conti, Sezione centrale di controllo sulla gestione delle Amministrazioni dello Stato, deliberazione
+    12 gennaio 2021, n. 2/2021/G
+  titolo: Interventi di riorganizzazione e riqualificazione dell'assistenza sanitaria nei grandi centri urbani (stato di attuazione
+    degli interventi di edilizia sanitaria ex art. 71 L. 448/1998 e art. 20 L. 67/1988)
+  data: '2021-01-12'
+  url: https://www.corteconti.it/Download?id=afd39512-7c60-47f4-a71e-5b7132017e26
+  stato: vigente
+  etichette:
+  - edilizia_sanitaria
+  - investimenti
+- chiave: cdc-2023-ssrr-audizione-edilizia-sanitaria
+  tipo: prassi
+  estremi: Corte dei conti, Sezioni riunite in sede di controllo – Audizione al Senato (10ª Commissione), maggio 2023
+  titolo: Audizione nell'ambito dell'indagine conoscitiva sulla ristrutturazione edilizia e l'ammodernamento tecnologico del
+    patrimonio sanitario pubblico nel quadro della Missione 6 del PNRR
+  data: 2023-05
+  url: https://www.corteconti.it/Download?id=189533d3-bf8c-4e7b-8fca-d1b3dffc61d6
+  stato: vigente
+  etichette:
+  - edilizia_sanitaria
+  - investimenti
+  - pnrr
+- chiave: cdc-er-2025-71-prss
+  tipo: sentenza_corte_conti
+  estremi: Corte dei conti, Sezione regionale di controllo per l'Emilia-Romagna, deliberazione n. 71/2025/PRSS (adunanza 15
+    maggio 2025)
+  titolo: Azienda USL della Romagna – Bilancio di esercizio 2023 (controllo ex art. 1, c. 170, L. 266/2005; investimenti ed
+    edilizia sanitaria)
+  data: '2025-05-15'
+  url: https://www.corteconti.it/Download?id=d6625bd5-3c83-43f0-beab-3f73016dc803
+  stato: vigente
+  etichette:
+  - ausl_romagna
+  - investimenti
+  - edilizia_sanitaria
+- chiave: cdc-er-2024-143-prss
+  tipo: sentenza_corte_conti
+  estremi: Corte dei conti, Sezione regionale di controllo per l'Emilia-Romagna, deliberazione n. 143/2024/PRSS (adunanza
+    11 dicembre 2024)
+  titolo: Azienda USL di Bologna – controllo sul bilancio di esercizio (interventi di edilizia sanitaria ex art. 20 L. 67/1988
+    e PNRR)
+  data: '2024-12-11'
+  url: https://www.corteconti.it/Download?id=6a7390b7-2b69-4330-87b8-23bd5c488ec1
+  stato: vigente
+  etichette:
+  - edilizia_sanitaria
+  - investimenti
+  - pnrr
+- chiave: vvf-coord-dm-2002-09-18
+  tipo: prassi
+  estremi: VVF – Testo coordinato del D.M. 18 settembre 2002 (agosto 2026)
+  titolo: Regola tecnica di prevenzione incendi delle strutture sanitarie coordinata con il D.M. 19 marzo 2015 e chiarimenti
+  data: 2026-08
+  url: https://www.vigilfuoco.it/sites/default/files/2026-09/COORD_DM_18_09_2002.pdf
+  stato: vigente
+  etichette:
+  - strutture_sanitarie
+fonti_aggiornamento:
+- raccoglitore: corte_conti
+  parole_chiave:
+  - edilizia sanitaria
+  - articolo 20 legge 67/1988
+  - accreditamento strutture sanitarie
+  - azienda sanitaria investimenti
+  - ammodernamento tecnologico

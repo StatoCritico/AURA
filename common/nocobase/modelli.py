@@ -416,6 +416,17 @@ class Contratto(_Sistema, BaseNocobase):
     data_fine: Mapped[date | None] = mapped_column(Date, info=_i("Data di fine"))
     rup_email: Mapped[str | None] = mapped_column(String(255), info=_i(
         "RUP (e-mail)", aiuto="Chiave verso la tabella rup: il trigger rifiuta e-mail non in rup"))
+    # assistente al RUP (decisione dell'utente del 19/12/2026, migrazione 0116): un solo assistente per
+    # contratto, scelto dall'elenco dei RUP, con gli stessi poteri del RUP sul contratto. Lo scrivono
+    # solo il RUP del contratto e l'amministratore dalla scheda Contratti → Assistenti
+    # (common/contratti/assistenti.py): qui sola lettura, anche nella griglia dei contratti.
+    assistente_rup_email: Mapped[str | None] = mapped_column(String(255), info=_i(
+        "Assistente al RUP (e-mail)", sola_lettura=True, facoltativa="0116_assistenti_rup",
+        aiuto="Dall'elenco dei RUP; si sceglie in Contratti → Assistenti (solo il RUP del contratto o l'amministratore)"))
+    assistente_rup_conferma: Mapped[str | None] = mapped_column(String(255), info=_i(
+        "RUP che ha confermato l'assistente", sola_lettura=True, facoltativa="0116_assistenti_rup",
+        aiuto="E-mail del RUP del contratto quando l'assistente è stato associato o confermato: se il RUP cambia, "
+              "l'associazione resta ma è da confermare"))
     percorso_cartella: Mapped[str | None] = mapped_column(String(400), info=_i(
         "Cartella", aiuto="CONTRATTI\\AA\\X\\AAXNN_SIGLA_OggettoBreve"))
     # campi creati dalle API di NocoBase dal servizio di documenti (D73): facoltativi
@@ -496,8 +507,11 @@ CATEGORIE_INTERVENTO = ("lavori", "servizi", "forniture")
 
 class Intervento(_Sistema, BaseNocobase):
     """Interventi (lavori, servizi, forniture): prima specchio in sola lettura degli Interventi di Bitrix24
-    (copie notturne); dal 18/12/2026 (decisione dell'utente: AURA autonoma da Bitrix24) si scrivono
-    anche in AURA. bitrix_id vuoto per le righe create da AURA (migrazione 0109)."""
+    (copie notturne); dal 18/12/2026 (decisione dell'utente: AURA autonoma da Bitrix24) si scrivevano
+    anche in AURA (bitrix_id vuoto, migrazione 0109). Dal 19/12/2026 SUPERATI (decisione dell'utente:
+    «gli interventi sono superati, diventano OdL per tutti»): la migrazione 0115 li copia in
+    ordini_lavoro (common/contratti/modelli.OrdineLavoro, con intervento_id) e la tabella resta solo
+    in lettura per la tracciabilità; non si cancella."""
 
     __tablename__ = "interventi"
 
@@ -646,8 +660,9 @@ MODELLI: dict[str, type[BaseNocobase]] = {
 # dal 18/12/2026 (decisioni dell'utente: NocoBase fuori, AURA autonoma da Bitrix24) anche i vocabolari, gli
 # interventi e i ruoli (common/contratti/vocabolari.py, api/src/routers/contratti.py)
 # rup dal 08/12/2026: righe dei RUP importati da Word (progettazione/aura_rup.md), mai la struttura
+# interventi: dal 19/12/2026 solo in lettura (sono ordini di lavoro, tabella ordini_lavoro di AURA, 0115)
 TABELLE_SCRITTE = ("ambiti", "comuni", "sedi", "catasto", "padiglioni", "operatori", "contratti", "rup",
-                   "tipi_contratto", "classificazioni", "codici_appalti", "tipi_ruolo", "interventi", "ruoli")
+                   "tipi_contratto", "classificazioni", "codici_appalti", "tipi_ruolo", "ruoli")
 
 
 def facoltativa(colonna) -> str | None:

@@ -24,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import load_only
 
 from common.cifratura import cifra, decifra
+from common.contratti import assistenti
 from common.contratti import rup_import as ri
 from common.contratti.modelli import RupAnagrafica, RupImpostazioni
 from common.nocobase import scrittura
@@ -705,6 +706,8 @@ async def conferma(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: st
             r = await dbn.execute(update(t).where(func.lower(t.c.rup_email) == vecchia).values(**valori))
             esito["email_cambiate"] += 1
             esito["contratti_aggiornati"] += int(r.rowcount or 0)
+            # anche le associazioni come assistente al RUP seguono la persona (19/12/2026)
+            await assistenti.sposta(dbn, vecchia, aggiorna["email"], utente)
             # per l'invio immediato a Bitrix24 (routers/webhook.py): chi chiama lo toglie dalla risposta
             esito.setdefault("_email_nuove", []).append(aggiorna["email"])
         a = s.anagrafica
@@ -796,6 +799,7 @@ async def modifica(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: st
         t = Contratto.__table__
         r = await dbn.execute(update(t).where(func.lower(t.c.rup_email) == vecchia).values(**valori))
         esito.update(email_cambiata=True, contratti_aggiornati=int(r.rowcount or 0), _email_nuove=[d["email"]])
+        await assistenti.sposta(dbn, vecchia, d["email"], utente)  # assistente al RUP (19/12/2026)
     campi -= {"attivo", "titolo", "email", "nome_rup"}
     a = s.anagrafica
     if campi or "email" in tabella:
@@ -832,6 +836,14 @@ async def _interventi_con_nome(dbn: AsyncSession, nome: str | None) -> int:
         return 0
 
 
+async def _assistenze(dbn: AsyncSession, email: str | None) -> int:
+    """Contratti in cui il RUP è assistente al RUP (colonna della migrazione 0116)."""
+    if not (email or "").strip() or not await assistenti.disponibile(dbn):
+        return 0
+    q = select(func.count(Contratto.id)).where(func.lower(Contratto.assistente_rup_email) == email.strip().lower())
+    return int(await dbn.scalar(q) or 0)
+
+
 async def anteprima_eliminazione(db: AsyncSession, dbn: AsyncSession, ente_id: str, rup_id: int) -> dict[str, Any]:
     """Cosa comporta eliminare un RUP (finestra «Elimina RUP…»): quanti contratti ha (correnti e
     chiusi: anche i chiusi vanno riversati, perché `contratti.rup_email` deve restare un RUP della
@@ -847,6 +859,10 @@ async def anteprima_eliminazione(db: AsyncSession, dbn: AsyncSession, ente_id: s
     correnti = await _correnti_con_email(dbn, email) if email else 0
     interventi = await _interventi_con_nome(dbn, s.rup.nome)
     altri = []
+    assistenze = await _assistenze(dbn, email)
+    if assistenze:
+        altri.append(f"è assistente al RUP in {assistenze} contratti: le associazioni passano al RUP a cui si "
+                     "riversano i contratti, altrimenti si tolgono")  # fmt: skip
     if interventi:
         altri.append(f"{interventi} interventi di Bitrix24 riportano il nome «{s.rup.nome}»: sono una copia di "
                      "Bitrix24 (si aggiorna di notte), AURA non li cambia")  # fmt: skip
@@ -891,6 +907,10 @@ async def elimina(db: AsyncSession, dbn: AsyncSession, ente_id: str, utente: str
             r = await dbn.execute(update(tc).where(func.lower(tc.c.rup_email) == email).values(**valori))
             esito["contratti_spostati"] = int(r.rowcount or 0)
             esito["_email_nuove"] = [nuova]
+    # associazioni come assistente al RUP (19/12/2026): seguono i contratti se si riversano, altrimenti
+    # si tolgono (un assistente che non è più nell'elenco dei RUP non ha poteri)
+    dest_email = trovate[riversa_a].rup.email.strip() if esito["riversati_a"] else None
+    esito["assistenze"] = await assistenti.sposta(dbn, email, dest_email, utente)
     tr = Rup.__table__
     await dbn.execute(delete(tr).where(tr.c.id == rup_id))
     await db.execute(delete(RupAnagrafica).where(RupAnagrafica.rup_id == rup_id))
@@ -958,6 +978,7 @@ async def unisci(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: str,
         esito["contratti_spostati"] = int(r.rowcount or 0)
         if esito["contratti_spostati"]:
             esito["_email_nuove"] = [vt["email"]]
+        await assistenti.sposta(dbn, vecchia, vt["email"], utente)  # assistente al RUP (19/12/2026)
     # 3. il doppione: non attivo, senza i dati riservati, con la nota (o eliminato, sotto)
     if not elimina_doppione:
         await scrittura.aggiorna_campi(dbn, Rup, doppione_id, utente, {"attivo": False})

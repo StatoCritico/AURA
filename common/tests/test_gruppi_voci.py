@@ -19,7 +19,8 @@ from common import gruppi as G
 # schede aggiunte dopo la migrazione 0080 (righe della matrice create da assicura_gruppi)
 SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatezza", "contratti.rup",
                     "archivi.webhook", "patrimonio.identifica", "archivi.argomenti", "archivi.ricerca_web",
-                    "amministrazione.registro_ia"}  # S2
+                    "amministrazione.registro_ia",  # S2
+                    "contratti.assistenti"}
 
 
 class VociMenu(unittest.TestCase):
@@ -54,6 +55,8 @@ class VociMenu(unittest.TestCase):
         self.assertEqual(G.voce_precedente("trasparenza.verifiche_anac"), "trasparenza")
         self.assertEqual(G.voce_precedente("atti.assistente"), "assistente")
         self.assertEqual(G.voce_precedente("home"), "home")
+        # Assistenti (19/12/2026) nasce con il permesso della scheda Contratti (o della vecchia voce)
+        self.assertEqual(G.voci_precedenti("contratti.assistenti"), ("contratti.contratti", "contratti"))
         self.assertEqual(G.foglie_di("energia"), ["energia"])
         self.assertEqual(G.foglie_di("contratti"), G.SECONDARIE["contratti"])
 

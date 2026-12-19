@@ -572,7 +572,7 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
   - **Contratti pubblici (ANAC)**: Contratti pubblici della BDNCP di ANAC; solo configurabile. → https://aura.statocritico.it/guida/archivi.html#server-mcp-anac
   - **AURA (questo server)**: AURA stessa come server MCP per programmi esterni, con chiavi personali. → https://aura.statocritico.it/guida/archivi.html#server-mcp-aura
   - **Assistente specialistico**: Fonti ufficiali per argomento, norme regionali e bandi aperti. → https://aura.statocritico.it/guida/archivi.html#server-mcp-specialistica
-  - **Posti letto e degenze (SISEPS)**: Posti letto e giornate di degenza dalla banca dati regionale SISEPS / ReportER, per stabilimento, con l'abbinamento alle sedi. → https://aura.statocritico.it/guida/archivi.html#server-mcp-siseps
+  - **Dati ospedalieri SISEPS**: Posti letto e giornate di degenza dalla banca dati regionale SISEPS / ReportER, per stabilimento, con l'abbinamento alle sedi. → https://aura.statocritico.it/guida/archivi.html#server-mcp-siseps
   - **Strumenti**: Strumenti di ogni server classificati lettura o scrittura: una scrittura richiede l'approvazione di chi l'ha generata. → https://aura.statocritico.it/guida/archivi.html#server-mcp-strumenti
 
 #### Archivi → Argomenti
@@ -885,8 +885,8 @@ https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-ord
   suoi) e gli amministratori (per tutti); serve «Usa» sulla scheda. Comandi «Conferma», «Cambia», «Togli».
 - L'assistente ha sul contratto **gli stessi poteri del RUP** (I miei atti: apertura, modifica, verifiche;
   Home; strumenti MCP; eliminazione nelle fasi gestite dal RUP e miste); il registro annota quando ha agito
-  come assistente. **Restano solo del RUP**: i segnaposto `rup_*` dei modelli, l'invio a Bitrix24, gli
-  avvisi normativi.
+  come assistente. Riceve anche gli **avvisi normativi** degli atti del contratto. **Restano solo del RUP**: i
+  segnaposto `rup_*` dei modelli e l'invio a Bitrix24.
 - Se il RUP del contratto cambia, l'associazione resta ma «da confermare»; se il nuovo RUP è proprio
   l'assistente, l'associazione si toglie da sola. https://aura.statocritico.it/guida/contratti.html#assistenti
 
@@ -1059,8 +1059,9 @@ i passaggi delle fonti, poi chiede al modello una risposta che li citi, infine c
   **pseudonimizzata**).
 - **Fonti dello specialistico**: elenchi per argomento aggiornati ogni notte (testi vigenti da Normattiva,
   novità dai portali ufficiali **da confermare**), distribuiti come pacchetti da un server di distribuzione e
-  mai applicati da soli; si gestiscono in Archivi → Argomenti (https://aura.statocritico.it/guida/archivi.html#argomenti). L'argomento
-  Sanità può usare anche il server MCP «Posti letto e degenze (SISEPS)».
+  mai applicati da soli; si gestiscono in Archivi → Argomenti (https://aura.statocritico.it/guida/archivi.html#argomenti). Per posti
+  letto e degenze (Emilia-Romagna) c'è il server MCP «Dati ospedalieri SISEPS» (Archivi → Server MCP), per i
+  client MCP collegati: l'assistente di AURA non chiama ancora i server MCP.
 
 ### Citazioni verificate
 
@@ -1147,7 +1148,7 @@ Strumenti del server MCP di AURA (ricavati dal codice a ogni generazione di ques
 | `cerca_sedi` | Cerca sedi | Sedi del patrimonio dell'ente (codice, es. 1OSP, denominazione, indirizzo, comune) che contengono il testo nel codice, nel nome, nell'indirizzo o nella località; comune facoltativo. | `testo`, `comune` | Patrimonio → Sedi | no |
 | `sede` | Scheda della sede | Scheda di una sede del patrimonio per codice (es. 1OSP): dati, comune e padiglioni. | **`codice`** | Patrimonio → Sedi | no |
 | `contratto` | Scheda del contratto | Scheda di un contratto per codice (AAXNN es. 25L07, AQNN, AQNNCANN, GSNN, gara AAGNN es. 27G01): titolo, fase, operatore, importo, CIG, CUP, RUP, date, codice degli appalti. | **`codice`** | Contratti → Contratti | no |
-| `atti_del_contratto` | Atti del contratto | Atti (bozze di «I miei atti») collegati a un contratto per codice (AAXNN, AQNN, GSNN, AAGNN...), con le stesse regole di visibilità dell'interfaccia (Admin e Amministrativi tutti, il RUP quelli dei suoi contratti, gli altri i propri). | **`codice`** | Atti → I miei atti (ruolo redattore) | no |
+| `atti_del_contratto` | Atti del contratto | Atti (bozze di «I miei atti») collegati a un contratto per codice (AAXNN, AQNN, GSNN, AAGNN...), con le stesse regole di visibilità dell'interfaccia (Admin e Amministrativi tutti, il RUP e il suo assistente quelli dei loro contratti, gli altri i propri). | **`codice`** | Atti → I miei atti (ruolo redattore) | no |
 | `calcola_termine` | Calcolo di un termine | Scadenza di un termine a giorni naturali o lavorativi: giorno iniziale escluso, proroga al primo giorno lavorativo se scade in un giorno festivo (festività nazionali, dal 2026 anche il 4 ottobre), santo patrono facoltativo (GG/MM), sabato lavorativo o no, sospensione feriale di agosto solo se chiesta. Calcolo di supporto: verificare. | **`data_inizio`**, **`giorni`**, `tipo`, `regola_scadenza_festiva`, `sabato_lavorativo`, `santo_patrono`, `sospensione_feriale` | Strumenti | no |
 | `revisione_prezzi` | Revisione prezzi (art. 60 D.Lgs. 36/2023) | Variazione percentuale tra due indici e importo riconosciuto oltre la soglia: lavori soglia 3% e quota 90%, servizi e forniture 5% e 80% (art. 60 D.Lgs. 36/2023 come modificato dal D.Lgs. 209/2024), modificabili. Indice e modalità (Allegato II.2-bis) li sceglie il RUP. Soglia e quota come frazione (0.03) o percentuale (3). Calcolo di supporto: verificare. | **`importo`**, **`indice_base`**, **`indice_corrente`**, `tipo`, `soglia`, `quota` | Strumenti | no |
 | `energia_fasce` | Consumi per fasce ARERA | Ripartizione di una serie oraria o quartoraria di consumi nelle fasce ARERA F1, F2, F3. Ogni riga: {data_ora: 'AAAA-MM-GGTHH:MM' (inizio dell'intervallo, ora locale), valore} oppure {data, ora (1-24, ora 1 = 00-01), valore}. Festivi nazionali come nel calcolo dei termini. Calcolo di supporto: verificare. | **`serie`**, `minuti`, `riferimento`, `numerazione_ore`, `unita` | Energia oppure Strumenti | no |

@@ -1,7 +1,7 @@
 """Assistente specialistico per argomenti (AURA, 10/12/2026, progettazione/aura_specialistica.md).
 
 L'Assistente (Atti → Assistente) può rispondere da esperto di un argomento (ambiente, edilizia,
-lavori pubblici, antincendio, energia, sicurezza, impianti) partendo dalle fonti ufficiali vigenti
+lavori pubblici, antincendio, energia, sicurezza, impianti, sanità) partendo dalle fonti ufficiali vigenti
 dell'argomento, con l'obbligo di citarne gli estremi. Moduli:
 
 - `modelli`: tabelle spec_* (deploy/k8s/sql/0096_specialistica.sql);
@@ -34,4 +34,5 @@ ARGOMENTI = (
     ("energia", "Energia", 50),
     ("sicurezza", "Sicurezza sul lavoro", 60),
     ("impianti", "Impianti", 70),
+    ("sanita", "Sanità", 80),  # decisione dell'utente del 19/12/2026
 )

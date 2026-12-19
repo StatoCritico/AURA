@@ -37,9 +37,9 @@ const SERVER_MCP = [
   { chiave: 'specialistica', icona: 'school_outlined', nome: 'Assistente specialistico', esterno: false, attivo: true, url: 'http://mcp-specialistica:8000/mcp', intest: 'Authorization', sorgente: 'mcp-specialistica/ (AURA)', licenza: 'AGPL-3.0',
     descr: 'Fonti ufficiali dell\'assistente specialistico per argomento (norme nazionali, UE e regionali vigenti, sentenze, pareri, regole tecniche) e bandi aperti: elenca_argomenti, elenca_regioni, cerca_fonti, fonti_argomento, testo_fonte, bandi_aperti.',
     strumenti: [['elenca_argomenti', 'Argomenti con il numero di fonti'], ['cerca_fonti', 'Fonti vigenti dell\'argomento per parole'], ['testo_fonte', 'Testo vigente di una fonte'], ['bandi_aperti', 'Bandi aperti agli enti pubblici']] },
-  { chiave: 'siseps', icona: 'local_hospital_outlined', nome: 'Posti letto e degenze (SISEPS)', esterno: true, attivo: true, url: 'http://mcp-siseps:8000/mcp', intest: '', sorgente: 'mcp-siseps/ (AURA)', licenza: 'AGPL-3.0',
-    descr: 'Dati pubblici di posti letto e degenze per struttura, disciplina e anno (ReportER del Sistema informativo sanità e politiche sociali, open data): usati dall\'argomento Sanità dell\'assistente specialistico.',
-    strumenti: [['posti_letto', 'Posti letto per struttura, disciplina e anno'], ['degenze', 'Ricoveri, giornate di degenza e degenza media'], ['strutture', 'Strutture e stabilimenti con i codici']] },
+  { chiave: 'siseps', icona: 'local_hospital_outlined', nome: 'Dati ospedalieri SISEPS', esterno: false, attivo: true, url: 'http://mcp-siseps:8000/mcp', intest: '', sorgente: 'mcp-siseps/ (AURA)', licenza: 'AGPL-3.0',
+    descr: 'Posti letto, giornate di degenza e dimessi degli ospedali dell\'azienda (SISEPS - ReportER, Regione Emilia-Romagna), per presidio, stabilimento, disciplina e sede di AURA: elenca_strutture, posti_letto, giornate_degenza, stato_aggiornamento.',
+    strumenti: [['elenca_strutture', 'Presidi e stabilimenti con le sedi di AURA abbinate'], ['posti_letto', 'Posti letto per anno, stabilimento, disciplina e regime'], ['giornate_degenza', 'Giornate di degenza e dimessi per anno, stabilimento e disciplina'], ['stato_aggiornamento', 'Ultimo controllo e ultima variazione della copia']] },
 ];
 
 function paginaServerMcp(st) {
@@ -50,7 +50,7 @@ function paginaServerMcp(st) {
   const corpo = sezione(s.nome, `<div>${esc(s.descr)}</div><div class="riga wrap" style="margin-top:6px;gap:4px 16px">${btn('text', s.sorgente, { icona: 'open_in_new' })}` +
       `<span class="${s.licenza === 'non dichiarata' ? 'err' : ''}">Licenza: ${esc(s.licenza)}</span></div>` +
       (s.chiave === 'anac' ? '<div class="t-bs" style="margin-top:4px">Il repository non ha una licenza: finché l\'autore non la pubblica non lo includiamo nell\'installazione. Indicare l\'indirizzo di un\'istanza esistente.</div>' : '') +
-      (s.chiave === 'siseps' ? '<div class="t-bs" style="margin-top:4px">Contenitore aura-mcp-siseps (docker compose --profile mcp up -d mcp-siseps). Escono verso il portale solo i codici delle strutture e gli anni richiesti.</div>' : '') +
+      (s.chiave === 'siseps' ? '<div class="t-bs" style="margin-top:4px">Contenitore aura-mcp-siseps (docker compose --profile mcp up -d mcp-siseps): legge la copia nel database, aggiornata dal worker.</div>' : '') +
       `<div style="height:16px"></div><div class="col" style="gap:16px">${campo('Indirizzo del server (Streamable HTTP)', s.url, { blocco: true, hint: 'https://.../mcp', su: 'card' })}` +
       `<div class="riga" style="gap:12px">${campo('Intestazione della chiave', s.intest, { hint: 'x-api-key', su: 'card', larghezza: 260 })}<div style="flex:1">${campo('Chiave API', s.intest ? '' : '', { blocco: true, su: 'card', hint: s.chiave === 'zornade' ? 'Impostata: lascia vuoto per non cambiarla' : '', helper: s.chiave === 'zornade' ? 'Salvata cifrata, non si rilegge.' : '' })}</div></div></div>` +
       `<div class="riga" style="margin-top:16px">${btn('filled', 'Salva', { icona: 'save_outlined' })}${btn('outlined', 'Prova connessione', { icona: 'wifi_tethering', ui: 'prova-mcp' })}</div>` +
@@ -58,7 +58,32 @@ function paginaServerMcp(st) {
         s.strumenti.map(([n, d]) => lt({ denso: true, titolo: n, stileTitolo: 'font-family:monospace', sotto: d, stile: 'padding-left:0' })).join('') : '<div style="margin-top:12px">Mai provato.</div>'),
     `<span data-tip="${s.esterno ? 'Esterno: i dati inviati escono dall\'ente e passano dal controllo delle uscite' : 'Interno: nella rete dell\'ente, nessun controllo delle uscite'}">${segmenti([['Interno', 'lan_outlined'], ['Esterno', 'public']], s.esterno ? 1 : 0, { ui: 'interno-esterno' })}</span>` +
     `<span style="width:8px"></span><span data-tip="${s.attivo ? 'Attivo: AURA lo usa' : 'Disattivato'}" data-ui="attivo-mcp">${interruttore(s.attivo)}</span>`, { ui: 'scheda-server-mcp' });
-  return barra + `<div class="scorre pad">${corpo}</div>`;
+  return barra + `<div class="scorre pad">${corpo}${s.chiave === 'siseps' ? pannelloSiseps() : ''}</div>`;
+}
+
+// Archivi → Server MCP → Dati ospedalieri SISEPS: copia locale e abbinamento stabilimenti → sedi (dati inventati)
+function pannelloSiseps() {
+  const fonti = [['Posti letto', 'Scaricato · aggiornata da ReportER il 30/11/2026 · anni 2022-2026 · 61 righe'],
+    ['Giornate di degenza', 'Invariato · ultimo scaricamento il 14/12/2026 · anni 2022-2026 · 58 righe']];
+  const copia = sezione('Copia dei dati SISEPS',
+    `<div>Azienda in ReportER: ESEMPIO (080999)</div><div>Ultimo controllo: 20/12/2026 02:04 · ultima variazione: 14/12/2026 02:10</div>` +
+    fonti.map(([t, d]) => lt({ denso: true, titolo: t, sotto: d, stile: 'padding-left:0' })).join('') +
+    `<div class="riga" style="gap:12px;margin-top:12px">${campo('Azienda in ReportER', '', { hint: 'es. PARMA, o il codice dell\'anagrafe', helper: 'Vuoto: ricavata dal nome dell\'ente', su: 'card', larghezza: 300 })}` +
+    `${tendina('Anni da tenere', '5', { su: 'card', larghezza: 160 })}${btn('filled', 'Salva', { icona: 'save_outlined' })}</div>`,
+    btn('tonal', 'Aggiorna ora', { icona: 'sync' }), { ui: 'siseps-copia' });
+  const stab = [['PRESIDIO OSPEDALIERO NORD', '', true, []],
+    ['OSPEDALE DI ESEMPIO CENTRO', 'Esempio Città · distretto Nord · pubblico', false, [['1ESC Ospedale Centro', true]]],
+    ['OSPEDALE DI MARINA', 'Marina di Esempio · distretto Nord · pubblico', false, [['1EMA Ospedale di Marina', false]]],
+    ['PRESIDIO OSPEDALIERO SUD', '', true, []],
+    ['OSPEDALE DI COLLE', 'Colle di Esempio · distretto Sud · pubblico', false, []]];
+  const righe = stab.map(([n, d, pres, sedi]) => `<div style="padding:6px 0 6px ${pres ? 0 : 24}px">` +
+    `<div style="${pres ? 'font-weight:600' : ''}">${esc(n)}</div>${d ? `<div class="t-bs">${esc(d)}</div>` : ''}` +
+    (pres ? '' : `<div class="riga wrap" style="gap:6px;margin-top:4px">${sedi.map(([t, conf]) => chip((conf ? '' : '? ') + t, { icona: conf ? 'place_outlined' : 'help_outline', chiudi: true })).join('')}` +
+      `${campo('', '', { hint: 'Aggiungi una sede…', su: 'card', larghezza: 220 })}</div>`) + `</div>`).join('');
+  const sedi = sezione('Stabilimenti e sedi di AURA',
+    `<div>SISEPS dà i dati per stabilimento (l'ospedale fisico) e disciplina, non per sede: abbina a ogni stabilimento le sedi di AURA. Se uno stabilimento ha più sedi, il dato vale per tutte insieme.</div>${righe}`,
+    btn('tonal', 'Proponi abbinamenti'), { ui: 'siseps-sedi' });
+  return copia + sedi;
 }
 
 function paginaArgomenti(st) {

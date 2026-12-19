@@ -45,11 +45,12 @@ const suggerimenti = <String, String>{
   'Tipi di contratto': 'Affidamento diretto, accordo quadro, contratto applicativo, gara…',
   'Codici': 'Evoluzioni del codice dei contratti pubblici: ogni contratto ha quella vigente alla nascita',
   'Tipi di ruolo': 'Ruoli nei contratti (DL, CSE, collaudatore…)',
-  'Classificazioni': 'Classificazioni funzionali dei contratti e degli interventi',
+  'Classificazioni': 'Classificazioni funzionali dei contratti e degli ordini di lavoro',
   'Categorie': 'Lavori, forniture, servizi, servizi professionali… (lettera del codice del contratto, valori fissi)',
   'Contratti': 'Diretti, accordi quadro, contratti applicativi, gare e global service',
   'Operatori': 'Imprese, professionisti ed enti dei contratti, con filtri per tipo',
   'RUP': 'Anagrafica dei RUP per gli atti, con l\'importazione dall\'elenco in Word',
+  'Assistenti': 'Assistenti al RUP: ogni RUP associa ai suoi contratti un assistente con i suoi stessi poteri',
   'Diretti': 'Affidamenti diretti e servizi professionali (imprese e professionisti), anche senza tipo',
   'Affidamenti': 'Affidamenti diretti, con gli ordini di lavoro',
   'Accordi quadro': 'Accordi quadro con i loro contratti applicativi',
@@ -58,8 +59,7 @@ const suggerimenti = <String, String>{
   'Global': 'Global service (tipo GS, codice GSNN come GS04), con gli ordini di lavoro',
   'Servizi professionali': 'Incarichi a professionisti (categorie I ed E), con i ruoli coperti',
   'Dati': 'Tutti i dati del contratto',
-  'Ordini di lavoro': 'Ordini di lavoro emessi nel contratto: progetto, avvio, importo, ordinato e residuo',
-  'Interventi': 'Interventi collegati al contratto (lavori, servizi, forniture)',
+  'Ordini di lavoro': 'Ordini di lavoro del contratto (AQ03CA04 OdL 02): importo, inizio e fine lavori, contabilità per OdL',
   'Ruoli': 'Persone che ricoprono i ruoli del contratto',
   'Ruoli coperti': 'Ruoli che il professionista copre in altri contratti',
   'Storico': 'Tutte le modifiche del contratto, campo per campo',
@@ -74,7 +74,7 @@ const suggerimenti = <String, String>{
   'Regolamenti e altre norme': 'Regolamenti interni e norme caricate a mano',
   'Consulta articolo': 'Cerca e leggi un articolo di legge',
   'Assistente': 'Chat con l\'assistente: scrive e rivede testi, riassume e risponde sui documenti che carichi; '
-      'per argomento (ambiente, edilizia, lavori pubblici, antincendio, energia, sicurezza, impianti) risponde sulle '
+      'per argomento (ambiente, edilizia, lavori pubblici, antincendio, energia, sicurezza, impianti, sanità) risponde sulle '
       'norme ufficiali vigenti citandone gli estremi',
   // Menu principale e Trasparenza
   'AURA-Home': 'Pagina iniziale: cose da fare e moduli a cui hai accesso',
@@ -148,18 +148,19 @@ const _guide = <String, Guida>{
     'Sottovoci: Diretti (affidamenti diretti e servizi professionali, imprese e professionisti, e i contratti senza tipo), Accordi quadro, Contratti applicativi, Gare (tipo BG, codice AAGNN: 27G01 è la prima gara del 2027) e Global (global service, tipo GS, codice GSNN: GS01, GS02… come gli accordi quadro).',
     'Le lettere della categoria sono interruttori: un clic accende il filtro, un secondo clic lo spegne; con più lettere accese si vedono i contratti di tutte (F e S: forniture e servizi). «Tutte» le spegne.',
     'Si filtra ancora per anno, classificazione, fase e operatore. Doppio clic su un contratto per la sua scheda (due clic entro mezzo secondo); un clic seleziona la riga, un clic sulla riga selezionata modifica la cella.',
-    'Affidamenti, contratti applicativi, gare e global service hanno gli ordini di lavoro; gli accordi quadro i loro applicativi; i servizi professionali (anche le gare di categoria I ed E) i ruoli coperti.',
+    'Tutti i contratti tranne accordi quadro e servizi professionali hanno gli ordini di lavoro (dal 19/12/2026 al posto degli interventi); gli accordi quadro i loro applicativi; i servizi professionali (anche le gare di categoria I ed E) solo i ruoli coperti.',
   ]),
   'Dati': Guida('Scheda del contratto', [
     'Dati: tutti i campi del contratto, modificabili salvo codice, anno, categoria, progressivo e sigla (fissi dalla creazione) e l\'ID Bitrix24 (tecnico).',
-    'Interventi e ruoli: si aggiungono, si modificano e si chiudono qui («Nuovo intervento», «Nuovo ruolo»).',
-    'Ordini di lavoro: incarichi distinti dentro lo stesso contratto, ciascuno con progetto e avvio propri; ruoli (DL, CSE) e contabilità restano del contratto. In alto ordinato e residuo; gli annullati non contano.',
+    'Ruoli: si aggiungono, si modificano e si chiudono qui («Nuovo ruolo»).',
+    'Ordini di lavoro (OdL, dal 19/12/2026 anche gli ex interventi, con il codice di prima in «Già intervento»): incarichi dentro lo stesso contratto, ciascuno con importo, inizio e fine lavori; il nome è il codice del contratto più il numero (AQ03CA04 OdL 02). In alto ordinato e residuo; gli annullati non contano.',
+    'Contabilità: nei contratti applicativi SAL e certificati di pagamento sono del contratto; negli altri contratti ogni OdL ha la sua contabilità (cartella «OdL 02» in 49_Contab, atti contabili collegati con la loro numerazione, contabilizzato, liquidato e residuo). In Atti → Nuovo atto si sceglie l\'ordine di lavoro.',
     'Storico: ogni modifica, campo per campo, con chi l\'ha fatta.',
   ]),
   'I miei atti': Guida('Atti', [
     'I miei atti: gli atti che stai scrivendo, filtrabili per contratto; un atto nuovo si salva nella cartella del contratto e della fase.',
     'Fasi: le sottocartelle 00-99 dei contratti (v06), in gruppi: Affidamento 00-29, Progettazione 30-39, Esecuzione 40-60, Chiusura 91-98, Archivio 99. Chi elimina gli atti dipende dalla gestione della fase: gli Amministrativi quelle di Affidamento, 44 Ordini e 45 Fatture; i RUP le altre dei loro contratti; 41 Modifiche, 42 Opzioni e 43 Varianti entrambi. AURA riconosce solo le cartelle con il nome esatto della fase v06 e crea solo quelle; le cartelle con altri nomi (anche v04 o v05) non sono fasi e la cronologia del contratto le elenca come non lette. Libreria normativa: riferimenti e norme. Modelli e checklist: per chi gestisce i modelli.',
-    'Assistente: chat che scrive, riassume e risponde sui documenti caricati; scegliendo un argomento (Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza, Impianti) risponde sulle norme ufficiali vigenti e sui documenti dell\'argomento, con gli estremi e l\'elenco delle fonti usate. Nella pagina, in modalità guida, ogni pulsante e casella ha la sua spiegazione.',
+    'Assistente: chat che scrive, riassume e risponde sui documenti caricati; scegliendo un argomento (Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza, Impianti, Sanità) risponde sulle norme ufficiali vigenti e sui documenti dell\'argomento, con gli estremi e l\'elenco delle fonti usate. Nella pagina, in modalità guida, ogni pulsante e casella ha la sua spiegazione.',
   ]),
   'Pacchetti': Guida('Archivi', [
     'Pacchetti di modelli e checklist; censimento MEF per popolare e confrontare sedi e catasto; aggiornamenti delle fonti esterne.',

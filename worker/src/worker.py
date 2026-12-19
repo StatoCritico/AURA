@@ -25,6 +25,8 @@ verifica. Ogni minuto il worker:
 - esegue i giri dei webhook rimasti in coda (Archivi → Webhook, webhook.py);
 - di notte prepara i contorni catastali delle sedi per la mappa del Patrimonio (contorni.py);
 - ogni 7 giorni aggiorna i codici Belfiore dei comuni dall'elenco dell'ISTAT (belfiore.py);
+- ogni notte controlla se i dati SISEPS (posti letto, degenze) sono variati e li scarica se variati e
+  almeno ogni settimana (siseps.py, server MCP mcp-siseps);
 - avvia il giro dell'assistente specialistico (specialistica.py): quello notturno dopo
   SPECIALISTICA_ORA_NOTTURNA e quelli chiesti con «Aggiorna ora» (anche dalla coda «archivi»);
 - una volta al giorno elimina le copie delle versioni dei documenti più vecchie di
@@ -72,6 +74,7 @@ from common.verifica import analizza
 from archivi import LavoriArchivi
 from webhook import LavoriWebhook
 from belfiore import LavoriBelfiore
+from siseps import LavoriSiseps
 from contorni import LavoriContorni
 from specialistica import LavoriSpecialistica
 from common.embedding import crea_embedding
@@ -147,6 +150,8 @@ class Worker:
         self.contorni = LavoriContorni(sessionmaker, settings, getattr(self.webhook, "sessionmaker_nocobase", None))
         # Patrimonio → Identifica (18/12/2026): codici Belfiore dei comuni dall'elenco dell'ISTAT, ogni 7 giorni
         self.belfiore = LavoriBelfiore(settings)
+        # SISEPS (19/12/2026): controllo notturno e copia di posti letto e degenze per il server MCP mcp-siseps
+        self.siseps = LavoriSiseps(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
         # Assistente specialistico (AURA): giro notturno e «Aggiorna ora»
         try:
             embedding = crea_embedding(settings)
@@ -600,6 +605,10 @@ class Worker:
                 log.info("Codici Belfiore dei comuni: avviato l'aggiornamento dall'ISTAT")
         except Exception:
             log.exception("Errore nell'avvio dell'aggiornamento dei codici Belfiore")
+        try:
+            self.siseps.controlla()
+        except Exception:
+            log.exception("Errore nell'avvio del giro dei dati SISEPS")
         await self.specialistica.manutenzione()
         await self.controlla_temi()
         await self.invia_email()
@@ -734,6 +743,7 @@ class Worker:
         await self.webhook.attendi_tutti()
         await self.contorni.ferma()
         await self.belfiore.ferma()
+        await self.siseps.ferma()
         await self.specialistica.attendi()
         await self.ricerca_documenti.ferma()  # A2
         log.info("Worker %s fermato", self.nome)

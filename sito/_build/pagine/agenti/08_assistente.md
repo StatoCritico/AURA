@@ -30,8 +30,9 @@ i passaggi delle fonti, poi chiede al modello una risposta che li citi, infine c
   **pseudonimizzata**).
 - **Fonti dello specialistico**: elenchi per argomento aggiornati ogni notte (testi vigenti da Normattiva,
   novità dai portali ufficiali **da confermare**), distribuiti come pacchetti da un server di distribuzione e
-  mai applicati da soli; si gestiscono in Archivi → Argomenti (@/guida/archivi.html#argomenti). L'argomento
-  Sanità può usare anche il server MCP «Posti letto e degenze (SISEPS)».
+  mai applicati da soli; si gestiscono in Archivi → Argomenti (@/guida/archivi.html#argomenti). Per posti
+  letto e degenze (Emilia-Romagna) c'è il server MCP «Dati ospedalieri SISEPS» (Archivi → Server MCP), per i
+  client MCP collegati: l'assistente di AURA non chiama ancora i server MCP.
 
 ### Citazioni verificate
 

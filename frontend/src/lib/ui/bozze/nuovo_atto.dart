@@ -51,6 +51,9 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
   // scelte
   bool _libero = false;
   String? _contrattoId;
+  // ordine di lavoro dell'atto contabile (19/12/2026): solo dove l'OdL ha contabilità propria
+  String? _ordineId;
+  List<Map<String, dynamic>> _ordini = [];
   String? _faseId;
   String? _modelloId;
   String? _codiceId;
@@ -97,6 +100,7 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
       _percorsi = (risposte[3] as List).cast<Map<String, dynamic>>();
       if (widget.contrattoId != null && _contratti.any((c) => c['id'] == widget.contrattoId)) {
         _contrattoId = widget.contrattoId;
+        await _caricaOrdini();
       }
       _libero = !_contrattiDisponibili || _contratti.isEmpty;
       if (_percorsi.isNotEmpty) _chiavePercorso = _percorsi.first['chiave'] as String;
@@ -116,6 +120,21 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
     _codici = (r['codici'] as List).cast<Map<String, dynamic>>();
     _codiciDaTabella = r['da_tabella'] == true;
     _codiceId = r['vigente_id'] as String? ?? (_codici.isNotEmpty ? _codici.first['id'] as String : null);
+  }
+
+  /// Ordini di lavoro del contratto a cui collegare l'atto (vuoto nei contratti applicativi: SAL e
+  /// certificati seguono il contratto).
+  Future<void> _caricaOrdini() async {
+    _ordineId = null;
+    _ordini = [];
+    final id = _contrattoId;
+    if (id == null) return;
+    try {
+      final r = await apiDi(context).get('/api/v1/atti/ordini', query: {'contratto_id': id}) as Map<String, dynamic>;
+      if (id == _contrattoId) _ordini = (r['ordini'] as List? ?? const []).cast<Map<String, dynamic>>();
+    } catch (_) {
+      _ordini = []; // senza OdL l'atto è del contratto
+    }
   }
 
   Map<String, dynamic>? get _contratto =>
@@ -158,6 +177,7 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
       final api = apiDi(context);
       final query = <String, String>{
         if (_contratto != null) 'contratto_id': _contrattoId!,
+        if (_contratto != null) 'ordine_id': ?_ordineId,
         'fase_id': ?_faseId,
       };
       try {
@@ -223,6 +243,7 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
     final corpo = <String, dynamic>{
       'modello_id': _modelloId,
       'contratto_id': _libero ? null : _contrattoId,
+      if (!_libero) 'ordine_id': ?_ordineId,
       'fase_id': _faseId,
       'codice_id': _codiceId,
       if (_dataAtto != null) 'data_atto': isoData(_dataAtto!),
@@ -280,14 +301,41 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
             for (final c in _contratti)
               DropdownMenuEntry(value: c['id'] as String, label: c['etichetta'] as String),
           ],
-          onSelected: (id) {
+          onSelected: (id) async {
             setState(() {
               _contrattoId = id;
               if (_modelloId != null && !_modelliAdatti.any((m) => m['id'] == _modelloId)) _modelloId = null;
             });
+            await _caricaOrdini();
+            if (mounted) setState(() {});
             _aggiornaDestinazione();
           },
         ),
+      if (!_libero && _ordini.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        // contabilità per OdL (19/12/2026): SAL e certificati dell'OdL nella sua sottocartella di 49_Contab
+        DropdownButtonFormField<String?>(
+          key: ValueKey('ordine-$_contrattoId-$_ordineId'),
+          initialValue: _ordineId,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: 'Ordine di lavoro',
+            helperText: 'Per gli atti contabili dell\'OdL: sottocartella «OdL NN» in 49_Contab e numerazione propria',
+          ),
+          items: [
+            const DropdownMenuItem<String?>(value: null, child: Text('Nessuno: atto del contratto')),
+            for (final o in _ordini)
+              DropdownMenuItem<String?>(
+                value: o['id'] as String,
+                child: Text([o['nome'], o['oggetto']].whereType<String>().join(' – '), overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: (v) {
+            setState(() => _ordineId = v);
+            _aggiornaDestinazione();
+          },
+        ),
+      ],
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
         key: ValueKey('fase-$_faseId'),

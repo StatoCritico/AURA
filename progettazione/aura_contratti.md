@@ -19,15 +19,15 @@ Schede: **Tipi di contratto · Codici · Tipi di ruolo · Classificazioni · Cat
     professionali, ex Incarichi, D87);
   - *Accordi quadro* – schede annidate Contratti applicativi, Ruoli;
   - *Contratti applicativi* – Ordini di lavoro, Ruoli;
-  - *Gare* (tipo BG) – Ordini di lavoro, Interventi, Ruoli (Ruoli coperti se di categoria I o E);
+  - *Gare* (tipo BG) – Ordini di lavoro, Ruoli (Ruoli coperti se di categoria I o E);
   - *Global* (global service, tipo GS) – come le gare; **vuota** finché il tipo non c'è in archivio.
   **Filtro rapido per categoria** in tutte: tutte le lettere insieme (F, L, S, U, P, O, R, A, I, E), il nome
   al passaggio del mouse. Ogni lettera è un **interruttore** (un clic accende il filtro, un secondo clic lo spegne);
   le lettere accese valgono **in OR** (`categoria=F|S`: forniture e servizi); «Tutte» le spegne. L'API accetta
   anche più famiglie in OR (`macro=a|b`).
   Famiglie: AQ → Accordi quadro, CA (o con `padre_id`) → Contratti applicativi, BG → Gare, GS → Global,
-  I/E → Servizi professionali, il resto → Affidamenti. Schede annidate: Ordini di lavoro (AURA),
-  Interventi e Ruoli (Bitrix24, sola lettura), **Cronologia** (eventi con fonte obbligatoria, conflitti, lacune,
+  I/E → Servizi professionali, il resto → Affidamenti. Schede annidate: Ordini di lavoro (AURA; dal 19/12/2026
+  anche al posto degli Interventi, vedi «Ordini di lavoro al posto degli interventi»), Ruoli, **Cronologia** (eventi con fonte obbligatoria, conflitti, lacune,
   scadenze indicative: progettazione/aura_cronologia.md), Storico (trigger di NocoBase).
   Filtri: anno, classificazione, categoria, operatore (campo a ricerca libera con autocompletamento).
   Pulsante **Crea atto** (riga selezionata o scheda) e **Aggiungi contratto** (disattivato).
@@ -452,7 +452,7 @@ da Bitrix24 all'archivio e che d'ora in poi sono autorevoli in AURA:
 |---|---|---|
 | `contratti.stato` (fase) | dal 27/10 (D94) | scrivere la fase del contratto (1044) da AURA |
 | `contratti.classificazione_id` | dalla 1.2 (D98) | scrivere la classificazione da AURA |
-| `interventi` (tutta: codice, titolo, categoria, stato, contratto, sede, classificazione, date, importo, ordine di lavoro, `rup_nome` da `ufCrm15Rup`) | specchio dell'entità 1046 | creare/aggiornare gli Interventi (1046) dalle righe di AURA; per le righe con `bitrix_id` vuoto creare l'elemento e scrivere **solo** `bitrix_id` nell'archivio |
+| `interventi` (tutta: codice, titolo, categoria, stato, contratto, sede, classificazione, date, importo, ordine di lavoro, `rup_nome` da `ufCrm15Rup`) | specchio dell'entità 1046 | **dal 19/12/2026 superata**: gli interventi sono ordini di lavoro (`ordini_lavoro`, migrazione 0115). Le copie notturne non devono più scrivere `interventi`; se servirà, creare/aggiornare gli Interventi (1046) di Bitrix24 dagli OdL (`ordini_lavoro.bitrix_id` per quelli convertiti) |
 | `ruoli` (titolo, tipo di ruolo, contratto del professionista, contratto servito, collega, stato, date, compenso) | specchio dei Ruoli (D87) | come sopra, dal processo dei Ruoli |
 | `ruoli.tipo_ruolo` e tabella `tipi_ruolo` (anche `nomi_bitrix`) | nomi dal processo «Tipi di ruolo» 1042 | elenco dei tipi da AURA verso 1042 |
 | `classificazioni` (voci) | specchio (con `bitrix_id`) | elenco da AURA |
@@ -481,7 +481,17 @@ modifiche fatte da AURA con l'utente AURA; quelle delle copie notturne (utente M
   spegnere Bitrix24 come fonte.
 - `ruoli.intervento_id` non è più usato (D87) e resta vuoto.
 
-### Domande aperte
+### Risposte dell'utente (19/12/2026, 00:45)
+
+1. **I servizi professionali non hanno gli OdL, hanno i ruoli** (anche gare e global service di categoria I/E):
+   scheda «Ordini di lavoro» assente, POST degli ordini 409, la 0115 non converte i loro interventi (riga di
+   controllo dedicata).
+2. Contabilizzato/liquidato: confermato.
+3. Numero libero per gli interventi convertiti: confermato.
+4. Segnaposto `odl_*` solo nei modelli che li hanno: confermato.
+5. Riconoscimento degli OdL non collegato all'assistente: confermato.
+
+### Testo delle domande (per memoria)
 
 1. **Cartelle dei GS**: nella radice di CONTRATTI come gli AQ (`GS04_Oggetto`)? E le gare in `27\G\27G01_SIGLA_Oggetto`
    come gli affidamenti, o anche loro nella radice?
@@ -589,3 +599,58 @@ echo "INSERT INTO contratti (codice, anno, categoria, oggetto_breve, titolo, tip
 | B.c | le tabelle di controllo |
 | B.d | la riga del GS04 (se l'hai fatto) |
 | C.1-C.6 | solo ciò che non va come descritto |
+
+## Ordini di lavoro al posto degli interventi – 19/12/2026
+
+### Decisioni dell'utente (19/12/2026)
+
+- «Come negli affidamenti diretti ci sono gli interventi, così nei contratti applicativi ci sono gli OdL (ogni OdL è
+  un intervento a sé stante con un suo importo e un suo inizio e fine lavori). [...] Mentre gli interventi generano
+  contabilità separate, gli OdL no (SAL e certificati di pagamento seguono il contratto, cioè il contratto applicativo).»
+- Contabilità separata = **importi separati, sottocartella per intervento, atti contabili per intervento**.
+- Interventi esistenti: la numerazione nuova vale **solo per i nuovi**.
+- Il numero del CA si ripete in ogni AQ (ogni AQ ha il suo CA01 con il suo OdL 01): nel nome c'è anche l'AQ.
+  Formato: **«AQ03CA04 OdL 02»**; AURA riconosce le varianti con o senza zeri.
+- Poi, visto che AURA aveva già due concetti sovrapposti (scheda «Ordini di lavoro», tabella `ordini_lavoro`, e la
+  tabella `interventi` arrivata da Bitrix24 con un campo testo «ordine di lavoro»): «facciamo che gli OdL ci sono
+  dappertutto. Nei CA non hanno contabilità propria, negli altri casi sì. A questo punto gli interventi sono superati,
+  diventano OdL per tutti.» (La prima idea, interventi I01-I99 per affidamento, è superata da questa.)
+
+### Come è fatto
+
+| Cosa | Dove |
+|---|---|
+| Un solo oggetto, l'**OdL** (`ordini_lavoro`), in tutte le famiglie tranne gli accordi quadro e i servizi professionali (affidamenti, contratti applicativi, gare e global service non di categoria I/E: `MACRO_CON_ORDINI`, `ha_ordini`) | `common/contratti/__init__.py`, `modelli.OrdineLavoro` |
+| Nome `<codice del contratto> OdL NN` («AQ03CA04 OdL 02», «26L05 OdL 01»; fino al 18/12 «AQ03CA04-OdL02»); ogni OdL ha importo, inizio (`data_avvio`) e fine lavori (`data_fine`) | `common/contratti/odl.py` (`nome_odl`) |
+| Riconoscimento delle varianti: «AQ3CA4 OdL 2» = «AQ03CA04-OdL02» = «AQ03CA04OdL02»; «OdL 4.02», «04.02», «4.2», «CA4 OdL 2» = CA04 OdL 02 dentro l'AQ (o un suo CA) aperto; «OdL 02» da solo = OdL del contratto aperto; nel testo libero serve la parola «OdL»/«ordine di lavoro» (un «4.02» qualunque può essere una data o un importo); **se ambiguo (lo stesso CA in più AQ) non indovina**: restituisce i candidati e il motivo | `odl.py`: `normalizza_codice`, `trova_odl` (testo libero), `interpreta_odl` (riferimento da solo), `risolvi`, `riconosci_odl`, `chiave_odl`, `stesso_odl`; test `common/tests/test_odl.py` |
+| Dove AURA lo usa | `GET /contratti/odl/riconosci?q=&contratto_id=` (risolve e trova l'OdL); ricerca dei contratti (`q`: «AQ3CA4», «AQ3CA4 OdL 2» trovano AQ03CA04); cronologia (OdL con il nome nuovo, atti con il loro OdL, file nelle cartelle «OdL NN» con l'OdL davanti); vista degli interventi (nome dell'OdL che li sostituisce) |
+| **Contabilità per OdL** (non nei CA): (a) sottocartella `<cartella del contratto>/49_Contab/OdL 02/`; (b) atti contabili collegati all'OdL (`bozze.ordine_id`), con «Numero dello stato di avanzamento» e «Numero del certificato di pagamento» che ripartono da 1 per ogni OdL (gli atti del contratto senza OdL hanno la loro numerazione; nei CA la numerazione è del contratto); segnaposto `odl_nome`, `odl_numero`, `odl_oggetto`, `odl_progetto`, `odl_importo`, `odl_data_avvio`, `odl_data_fine`, `odl_cup`, `odl_capitolo`, `odl_cartella` (si compilano nei modelli che hanno campi con quei nomi; il CUP dell'OdL prevale su quello del contratto); (c) importi separati nella scheda: importo, **contabilizzato** (importo progressivo più alto tra gli atti collegati = ultimo SAL), **liquidato** (somma degli importi pagati), **residuo** | `common/contratti/contabilita_odl.py`; `api/src/routers/atti.py` (`ordine_dell_atto`, `destinazione`, `GET /atti/ordini`); `bozze.py` (`_precompila_odl`); `contratti.py` (`elenco_ordini`) |
+| Nei **contratti applicativi** SAL e certificati seguono il CA: l'atto non si collega all'OdL (422), nessuna sottocartella né numerazione per OdL; l'OdL resta un incarico con importo, inizio e fine | idem |
+| Interventi: la migrazione **0115** li copia negli OdL; la tabella `interventi` resta **solo in lettura** (non si cancella: commento «SUPERATA»); `GET /contratti/<id>/interventi` resta (con `odl`, il nome dell'OdL che lo sostituisce), POST/PUT/DELETE rispondono **410**; la scheda «Interventi» non c'è più | `contratti.py`, `0115_interventi_in_ordini_lavoro.sql` |
+| Un OdL con atti collegati non si elimina (409: si annulla) | `contratti.py` |
+
+### Conversione degli interventi (migrazione 0115)
+
+- Prima la **0114**: colonne nuove di `ordini_lavoro` (`categoria`, `classificazione_id`, `rup_nome`,
+  `codice_precedente`, `intervento_id` unico per ente, `bitrix_id`) e `bozze.ordine_id`.
+- Per ogni intervento valido con un contratto, non ancora convertito: se il testo «ordine di lavoro» finisce con un
+  numero e il contratto ha già quell'OdL (non legato, e nessun altro intervento del contratto indica lo stesso numero),
+  **si collega** l'OdL esistente (prende dall'intervento solo i dati che mancano); altrimenti **nuovo OdL** con il
+  successivo numero libero del contratto, in ordine di data di inizio (senza data per ultimi) e id. Il codice
+  dell'intervento resta in «Già intervento» (`codice_precedente`), fase e testo «ordine di lavoro» di prima nelle note.
+  Stato dalla fase: esecuzione → in corso, sospensione → sospeso, collaudo/verifica/consegna/chiusura → concluso,
+  revoca → annullato, altre → emesso.
+- Non si convertono gli interventi chiusi (`valido_al`) e quelli senza contratto: le righe di controllo li contano,
+  come quelli finiti su un accordo quadro (OdL non visibili: da spostare a mano sul CA giusto) o su un contratto che
+  non esiste. Rieseguibile: un intervento non si converte due volte.
+- Classificazioni: la sigla di una classificazione usata solo da OdL (non da contratti o interventi) oggi si può
+  ancora cambiare (`vocabolari.py` conta contratti e interventi): da sistemare se serve.
+
+### Domande aperte
+
+2. Contabilizzato = importo progressivo dell'ultimo SAL collegato (campo `importo_progressivo` dei modelli), liquidato
+   = somma di `importo_pagamento`: se in ufficio si ragiona diversamente (es. certificati di pagamento), si cambia
+   in `contabilita_odl.importi`.
+3. Un intervento convertito senza un OdL corrispondente prende il successivo numero libero, anche se il suo testo
+   «ordine di lavoro» indicava un altro numero (es. «AQ03CA04-OdL02» → OdL 01 se il CA non aveva OdL): così ha detto
+   «solo i nuovi»; se si preferisce conservare il numero scritto quando è libero, si cambia la 0115.

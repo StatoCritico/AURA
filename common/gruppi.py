@@ -56,6 +56,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("contratti.categorie", "Categorie", "contratti"),
     ("contratti.operatori", "Operatori", "contratti"),
     ("contratti.rup", "RUP", "contratti"),
+    ("contratti.assistenti", "Assistenti", "contratti"),  # assistenti al RUP (19/12/2026)
     ("atti", "Atti", None),
     ("atti.miei_atti", "I miei atti", "atti"),
     ("atti.assistente", "Assistente", "atti"),
@@ -118,12 +119,24 @@ _PRECEDENTI = {
     "trasparenza.performance": "performance",
     "strumenti.feedback": "feedback",
     "strumenti.da_pdf": "strumenti",
+    # Assistenti (19/12/2026) nasce con il permesso della scheda Contratti del gruppo: chi gestisce i
+    # contratti associa gli assistenti (poi il server ammette solo il RUP del contratto e l'Admin)
+    "contratti.assistenti": "contratti.contratti",
 }
 
 
 def voce_precedente(chiave: str) -> str:
     """Chiave della vecchia riga della matrice da cui prendere il permesso di [chiave]."""
     return _PRECEDENTI.get(chiave, chiave.split(".", 1)[0])
+
+
+# altre voci da cui prendere il permesso se manca la prima (righe salvate per voce principale)
+_PRECEDENTI_ALTERNATIVE = {"contratti.assistenti": ("contratti",)}
+
+
+def voci_precedenti(chiave: str) -> tuple[str, ...]:
+    """[voce_precedente] e le sue alternative, nell'ordine in cui si cercano."""
+    return (voce_precedente(chiave), *_PRECEDENTI_ALTERNATIVE.get(chiave, ()))
 
 
 def foglie_di(voce: str) -> list[str]:
@@ -225,7 +238,8 @@ async def assicura_gruppi(sessione: AsyncSession, ente_id: str) -> dict[str, Gru
     }
     mancanti = [
         GruppoVoce(gruppo_id=g.id, voce=voce,
-                   permesso=permesso_bloccato(g.codice) or righe.get((g.id, voce_precedente(voce)))
+                   permesso=permesso_bloccato(g.codice)
+                   or next((righe[(g.id, p)] for p in voci_precedenti(voce) if (g.id, p) in righe), None)
                    or permesso_iniziale(g.codice, voce))
         for g in gruppi.values()
         for voce in FOGLIE
