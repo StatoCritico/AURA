@@ -264,7 +264,7 @@ void main() {
       'documenti': ['attuale_pdf', 'attuale_xml', 'storica_pdf', 'storica_xml', 'planimetria', 'elaborato'],
       'catasto': 'F',
     });
-    expect(find.text('Scarico in corso: 2 di 4'), findsOneWidget);
+    expect(find.text('Scarico in corso: 2 di 4 documenti · 1 immobile'), findsOneWidget);
     expect(find.text('ok 1 · non disponibili 1 · errori 0'), findsOneWidget);
     expect(find.textContaining('XML non offerto dal canale'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
@@ -274,7 +274,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pump(const Duration(milliseconds: 50));
     expect(interrogazioniLavoro, 2);
-    expect(find.text('Scarico completato: 4 di 4'), findsOneWidget);
+    expect(find.text('Scarico completato: 4 di 4 documenti · 1 immobile'), findsOneWidget);
     expect(find.text('ok 2 · non disponibili 1 · errori 1'), findsOneWidget);
     expect(find.text('Ferma'), findsNothing);
     // concluso: niente altre interrogazioni

@@ -13,6 +13,9 @@ Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_visure_webhook.md`.
   prove riproduce la pagina reale (senza elenco di omonimi).
 - **Webhook Bitrix24**: i campi personalizzati di tipo «Dipendente» (`employee`, come il RUP dei processi
   intelligenti) valgono come campi utente; l'avviso indica il tipo dichiarato da Bitrix24 se è un altro.
+- **Webhook, app** (dopo la prova sul server): «Salva indirizzo» con la casella vuota non invia nulla (prima l'API
+  toglieva l'indirizzo salvato e disattivava il webhook: dopo un salvataggio la casella torna vuota e un secondo
+  clic lo cancellava). **Visure, app**: il contatore dello scarico dice «N di M documenti · K immobili».
 
 ## 19/12/2026 (sera) – Ordine delle schede; visure: passi verso l'elenco delle province
 

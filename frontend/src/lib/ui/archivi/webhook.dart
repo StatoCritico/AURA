@@ -209,10 +209,20 @@ class _SchedaWebhookState extends State<_SchedaWebhook> {
     }
   }
 
-  Future<void> _salvaUrl() => _esegui(() async {
-    await apiDi(context).put(_base, {'url': _url.text.trim()});
-    _url.clear();
-  }, 'Indirizzo salvato (cifrato)');
+  // 20/12/2026: con la casella vuota non si invia nulla (l'API toglierebbe l'indirizzo salvato e
+  // disattiverebbe il webhook: dopo un salvataggio la casella torna vuota, e un secondo clic lo cancellava).
+  // Per togliere il collegamento si elimina il webhook.
+  Future<void> _salvaUrl() async {
+    if (_url.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(
+          "Scrivi l'indirizzo nuovo del webhook: quello salvato resta com'è. Per togliere il collegamento elimina il webhook.")));
+      return;
+    }
+    await _esegui(() async {
+      await apiDi(context).put(_base, {'url': _url.text.trim()});
+      _url.clear();
+    }, 'Indirizzo salvato (cifrato)');
+  }
 
   Future<void> _prova() => _esegui(() async {
     final r = await apiDi(context).post('$_base/prova', {'entity_type_id': _entita}) as Map;

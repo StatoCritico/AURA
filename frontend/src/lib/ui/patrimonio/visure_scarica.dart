@@ -268,6 +268,15 @@ class _ScaricaVisureState extends State<ScaricaVisure> with AutomaticKeepAliveCl
     final ok = conta('ok', 'ok');
     final nonDisponibili = conta('non_disponibili', 'non_disponibile');
     final errori = conta('errori', 'errore');
+    // immobili distinti: la chiave del lavoro (una per immobile) o, in mancanza, i dati catastali
+    final immobili = {
+      for (final r in risultati)
+        if (r['chiave'] != null)
+          'k${r['chiave']}'
+        else if (r['immobile'] is Map)
+          [for (final k in const ['belfiore', 'comune', 'catasto', 'sezione', 'foglio', 'particella', 'subalterno'])
+            '${(r['immobile'] as Map)[k] ?? ''}'].join('|'),
+    }.length;
     final stato = '${l['stato'] ?? ''}';
     const etichette = {
       'in_coda': 'in coda',
@@ -279,7 +288,9 @@ class _ScaricaVisureState extends State<ScaricaVisure> with AutomaticKeepAliveCl
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Expanded(
-          child: Text('Scarico ${etichette[stato] ?? stato}: $fatti di $totale',
+          // 20/12/2026: il contatore è dei documenti (un immobile ne ha più d'uno): lo si dice, con gli immobili
+          child: Text('Scarico ${etichette[stato] ?? stato}: $fatti di $totale documenti'
+              '${immobili > 0 ? ' · $immobili ${immobili == 1 ? 'immobile' : 'immobili'}' : ''}',
               style: tema.textTheme.titleSmall),
         ),
         if (_sessione.lavoroInCorso)

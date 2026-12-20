@@ -71,6 +71,14 @@ void main() {
     expect(find.text('Indirizzo: https://portale.example.it/rest/7/••••••/'), findsOneWidget);
     expect(find.text('Responsabile'), findsOneWidget); // campi predefiniti anche prima della prova
 
+    // 20/12/2026: «Salva indirizzo» con la casella vuota non invia nulla (non cancella l'indirizzo salvato)
+    await tester.tap(find.text('Salva indirizzo'));
+    await tester.pumpAndSettle();
+    expect(inviati.containsKey('PUT /api/v1/archivi/webhook/w1'), isFalse);
+    expect(find.textContaining("quello salvato resta com'è"), findsOneWidget);
+    ScaffoldMessenger.of(tester.element(find.byType(WebhookPanel))).removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Prova connessione'));
     await tester.pumpAndSettle();
     expect(inviati['POST /api/v1/archivi/webhook/w1/prova'], {'entity_type_id': 1044});
