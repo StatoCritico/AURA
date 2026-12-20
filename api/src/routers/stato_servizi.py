@@ -44,6 +44,7 @@ from common.models import Ente, NormattivaSync
 from common.normattiva import NormattivaClient
 from common.patrimonio import contorni
 from common.patrimonio.visura_client import ClientVisure, configurato as visure_configurato
+from common.patrimonio.visure_sister import ClientSister, configurato as sister_configurato
 from common.rag import RagClient
 
 log = logging.getLogger("atti_api.stato_servizi")
@@ -342,8 +343,15 @@ def _mcp(server: dict) -> Callable[[], Awaitable[str]]:
 
 
 async def _visure() -> Esito:
+    if sister_configurato():  # 20/12/2026: servizio visure-sister (VISURA_URL)
+        async with ClientSister(timeout=TEMPO_MASSIMO, transport=_TRASPORTO) as c:
+            s = await c.salute()
+        if not s.get("browser"):
+            return Esito(AVVISO, "Il servizio risponde ma il browser non è partito",
+                         "Riavvia il servizio visure (docker compose --profile visure up -d visure) e guarda il suo log.")
+        return Esito(OK, f"Il servizio risponde; sessioni di accesso aperte: {s.get('sessioni', 0)}")
     if not visure_configurato():
-        raise NonConfigurato("Servizio visure non attivo (VISURA_API_URL vuota)")
+        raise NonConfigurato("Servizio visure non attivo (VISURA_URL vuota)")
     async with ClientVisure(timeout=TEMPO_MASSIMO, transport=_TRASPORTO) as c:
         s = await c.salute()
     coda = s.get("queue_size")
@@ -500,9 +508,9 @@ def controlli(dati: dict[str, Any]) -> list[Controllo]:
                   "corretta; se il servizio pubblico è fermo, riprova più tardi.", _normattiva_api),
         Controllo("visure", "Servizio visure catastali", PATRIMONIO,
                   "Senza il servizio visure le visure catastali si scaricano a mano da SISTER.",
-                  "Controlla che il container delle visure sia acceso e che VISURA_API_URL sia corretta.", _visure,
+                  "Controlla che il container delle visure sia acceso e che VISURA_URL sia corretta.", _visure,
                   come_attivare="Facoltativo: per le visure automatiche avvia il servizio visure e imposta "
-                                "VISURA_API_URL."),
+                                "VISURA_URL."),
         Controllo("wfs", "Contorni catastali (WFS)", PATRIMONIO,
                   "Senza WFS la mappa non mostra i contorni delle particelle delle sedi.",
                   "Controlla che il server raggiunga il WFS dell'Agenzia delle Entrate e che "

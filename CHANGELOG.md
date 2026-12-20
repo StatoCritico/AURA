@@ -16,6 +16,10 @@ Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_visure_webhook.md`.
 - **Webhook, app** (dopo la prova sul server): «Salva indirizzo» con la casella vuota non invia nulla (prima l'API
   toglieva l'indirizzo salvato e disattivava il webhook: dopo un salvataggio la casella torna vuota e un secondo
   clic lo cancellava). **Visure, app**: il contatore dello scarico dice «N di M documenti · K immobili».
+- **Visure, configurazione**: la voce Patrimonio → Visure e lo Stato dei servizi guardano il servizio visure-sister
+  (`VISURA_URL`, predefinita nel compose) e non più solo il vecchio visura-api (`VISURA_API_URL`): la voce non resta
+  arancione con il servizio funzionante; lo Stato dei servizi prova `/health` del servizio (browser avviato).
+- **Guardia dei riferimenti al primo ente**: ammessi solo i file di regole del sito; mockup e note senza nomi locali.
 
 ## 19/12/2026 (sera) – Ordine delle schede; visure: passi verso l'elenco delle province
 

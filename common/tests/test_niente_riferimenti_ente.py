@@ -41,6 +41,8 @@ AMMESSI_ENTE = (
     "deploy/datitec/",  # installazione del primo ente: documentazione storica
     "progettazione/",  # diario di progetto
     "CHANGELOG.md",
+    # regole e controlli del sito di documentazione: nominano le parole vietate per vietarle
+    "sito/_build/SPEC.md", "sito/_build/ISTRUZIONI_FASE2.md", "sito/_build/genera_agenti.py",
     "COORDINAMENTO_AGENTI.md", "DOMANDE_",  # note di progetto
     "pacchetto/specialistica/",  # normativa regionale (Emilia-Romagna è una delle regioni)
     "vendor/",  # codice di terzi

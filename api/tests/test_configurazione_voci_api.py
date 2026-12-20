@@ -34,7 +34,7 @@ P = "/api/v1/configurazione/voci"
 SEGRETO = "chiave-di-prova-dei-segreti"
 CHIAVE_RAG = "rag-segretissima"
 CHIAVE_MCP = "mcp-segretissima"
-AMBIENTE = ("VISURA_API_URL", "PATRIMONIO_CATASTO_WFS", "AURA_ARCHIVIO_CONTRATTI")
+AMBIENTE = ("VISURA_URL", "VISURA_API_URL", "PATRIMONIO_CATASTO_WFS", "AURA_ARCHIVIO_CONTRATTI")
 
 
 class ConfigurazioneVociApi(unittest.TestCase):
@@ -119,8 +119,8 @@ class ConfigurazioneVociApi(unittest.TestCase):
         self.assertEqual(set(v), set(G.VOCI))
         self.assertFalse(v["patrimonio.visure"]["configurata"])
         self.assertEqual(v["patrimonio.visure"]["mancanti"],
-                         [{"cosa": "Servizio delle visure catastali (visura-api)",
-                           "dove": "file .env del server: VISURA_API_URL"}])  # fmt: skip
+                         [{"cosa": "Servizio delle visure catastali",
+                           "dove": "file .env del server: VISURA_URL (profilo «visure» di docker compose)"}])  # fmt: skip
         self.assertTrue(v["atti.miei_atti"]["configurata"])  # le bozze si scrivono anche senza CONTRATTI
         self.assertTrue(v["atti.miei_atti"]["limitata"])  # cartella CONTRATTI assente: solo segnalata
         self.assertIn("CONTRATTI", json.dumps(v["atti.miei_atti"]["limitazioni"]))
@@ -158,6 +158,16 @@ class ConfigurazioneVociApi(unittest.TestCase):
             self.assertFalse(self._voci(c, aggiorna=True)["voci"]["atti.miei_atti"]["limitata"])
         finally:
             cartella.rmdir()
+
+    def test_3b_servizio_visure_con_visura_url(self):
+        """20/12/2026: il servizio visure-sister si raggiunge con VISURA_URL (prima si cercava solo VISURA_API_URL)."""
+        c = self._client("admin")
+        os.environ["VISURA_URL"] = "http://visure:8000"
+        try:
+            self.assertTrue(self._voci(c, aggiorna=True)["voci"]["patrimonio.visure"]["configurata"])
+        finally:
+            os.environ.pop("VISURA_URL", None)
+        self.assertFalse(self._voci(c, aggiorna=True)["voci"]["patrimonio.visure"]["configurata"])
 
     def test_4_senza_accesso(self):
         self.assertEqual(self.app.test_client().get(P, base_url=ENTE).status_code, 401)

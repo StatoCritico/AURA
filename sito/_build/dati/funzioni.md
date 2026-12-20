@@ -6,8 +6,8 @@ Tra parentesi la **fonte** di ogni affermazione (percorsi relativi a `/home/clau
 documenti del progetto AURA o conversazioni di consegna, non leggibili nel codice locale).
 Voci, schede e sotto-schede con ancore: `sito/_build/dati/menu.json`.
 
-Regole di scrittura per il sito (SPEC): versione **generale**; mai citare l'AUSL della Romagna, datitec,
-persone o codici reali. Dove il codice ha un nome locale (es. pulsante «Romagna» della Mappa, categorie
+Regole di scrittura per il sito (SPEC): versione **generale**; mai citare il primo ente, i suoi server,
+persone o codici reali. Dove il codice ha un nome locale (es. pulsante del territorio della Mappa, categorie
 «Alluvione» e «PNRR», ambiti «sei») scrivere in forma generica (vedi «Dubbi» in fondo).
 
 ---
@@ -84,8 +84,8 @@ Rendicontazioni (Sedi subito a destra di Mappa; ui/patrimonio/navigazione.dart `
   scrivere sulla mappa nomi e codici delle sedi fino a un livello (mappa_page.dart docstring).
 - **Viste** 2D, 3D (edifici estrusi dallo zoom 15 dove ci sono gli archivi 3D; Ctrl + trascinamento ruota e
   inclina), **Modello** (tetti disegnati o stimati e finestre indicative) (mappa_page.dart).
-- Comandi: «Filtra per ambito», pulsante di inquadramento del territorio (nel codice «Romagna»: nel sito
-  scrivere «inquadra il territorio dell'ente»), «Inquadra le sedi», contatore «N sedi sulla mappa»; sotto, il
+- Comandi: «Filtra per ambito», pulsante di inquadramento del territorio (nome breve del territorio dal
+  Profilo dell'ente; «Territorio» se vuoto), «Inquadra le sedi», contatore «N sedi sulla mappa»; sotto, il
   riepilogo delle sedi senza coordinate (mappa_page.dart).
 - Clic su una sede → **scheda sintetica** con la freccia verso la scheda singola in Sedi e la X
   (ui/patrimonio/scheda_sintetica.dart).
@@ -722,8 +722,7 @@ manuale/comandi.md §4).
    nelle chat; mancano dettagli di interfaccia di Assistenti (posizione nella barra, permesso esatto
    `contratti.assistenti` ipotizzato) e di SISEPS (nome della sotto-scheda, eventuale pagina di abbinamento
    stabilimenti → sedi: dove?).
-2. Etichette locali nel codice da rendere generiche nel sito: pulsante «Romagna» della Mappa; suggerimento «I sei
-   ambiti territoriali»; categorie «PNRR» e «Alluvione»; esempi di provincia «RA»/comuni romagnoli nei documenti.
+2. (Risolto il 19/12/2026 nel codice: territorio, categorie ed esempi sono impostazioni dell'ente.)
 3. Flusso «Ricerca con l'assistente» della SPEC cita «cronologia, feedback»: nel codice locale la chat non salva
    la cronologia e non ha pulsanti di giudizio (feedback esiste solo per le ricerche pubbliche).
 4. Superfici delle sedi: nomenclatura urbanistica solo proposta (non nel codice).

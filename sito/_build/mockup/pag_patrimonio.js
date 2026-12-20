@@ -108,7 +108,7 @@ function schedaSede(s) {
     ['Possesso', s.possesso, { scelta: 1 }], ['Possesso (dicitura originale)', s.possesso === 'indisponibile' ? 'Patrimonio indisponibile' : s.possesso], ['Data di affidamento', '', { data: 1 }],
     ['Indirizzo', s.indirizzo], ['Località', s.comune], ['In manutenzione', sn(s.manut), { scelta: 1 }], ['Dismessa', sn(s.dismessa), { scelta: 1 }],
     ['Immobile da reddito', sn(s.reddito), { scelta: 1 }], ['Superficie interna m²', num(s.sint), { destra: 1 }], ['Superficie pavimentata m²', num(s.spav), { destra: 1 }],
-    ['Superficie verde m²', num(s.sverde), { destra: 1 }], ['Superficie scoperta m²', num(Math.round(s.sint * 0.04)), { destra: 1 }], ['Censito nel gestionale tecnico', sn(s.infocad), { scelta: 1 }],
+    ['Superficie verde m²', num(s.sverde), { destra: 1 }], ['Superficie scoperta m²', num(Math.round(s.sint * 0.04)), { destra: 1 }], ['Censito nel gestionale tecnico', sn(s.censito), { scelta: 1 }],
     ['Planimetrie disponibili', sn(s.planimetrie), { scelta: 1 }], ['Latitudine', s.lat, { destra: 1 }], ['Longitudine', s.lon, { destra: 1 }], ['Centro di costo', s.cdc], ['Note', '', { multi: 1 }], ['ID', String(s.id), { ro: 1 }]];
   return `<div class="col" style="flex:1;min-height:0">${intestazioneScheda(sedeLabel(s), D.sedi.indexOf(s) + 1, D.sedi.length)}` +
     `<div class="scorre pad"><div class="riga wrap" style="margin-bottom:12px">${btn('outlined', 'Catasto della sede', { icona: 'grid_on_outlined' })}${btn('outlined', 'Padiglioni', { icona: 'domain_outlined' })}${btn('outlined', 'Correggi sulla mappa', { icona: 'edit_location_alt_outlined' })}</div>` +

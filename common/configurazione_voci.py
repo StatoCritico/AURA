@@ -107,9 +107,11 @@ def posta_in_uscita(c: Contesto) -> Requisito | None:
 
 
 def servizio_visure(c: Contesto) -> Requisito | None:
-    if (c.ambiente.get("VISURA_API_URL") or "").strip():
+    # 20/12/2026: il servizio delle visure (visure-sister, accesso assistito) si raggiunge con VISURA_URL;
+    # VISURA_API_URL è il vecchio visura-api, ancora accettato
+    if (c.ambiente.get("VISURA_URL") or "").strip() or (c.ambiente.get("VISURA_API_URL") or "").strip():
         return None
-    return Requisito("Servizio delle visure catastali (visura-api)", f"{ENV}: VISURA_API_URL")
+    return Requisito("Servizio delle visure catastali", f"{ENV}: VISURA_URL (profilo «visure» di docker compose)")
 
 
 def contorni_catastali(c: Contesto) -> Requisito | None:

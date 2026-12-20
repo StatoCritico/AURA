@@ -52,7 +52,7 @@ window.D = (() => {
     id: 101 + i, codice, denominazione, tipo, comune: nomeComune, categoria, possesso, indirizzo,
     ambito: Number(codice[0]), sint, spav, sverde, dismessa: codice === '1EXO' || codice === '6EXS',
     reddito: codice === '2T01' || codice === '3T03' || codice === '6EXS',
-    manut: ['2OSP', '3FOL', '4ORV'].includes(codice), infocad: i % 3 !== 2, planimetrie: i % 4 !== 3,
+    manut: ['2OSP', '3FOL', '4ORV'].includes(codice), censito: i % 3 !== 2, planimetrie: i % 4 !== 3,
     lat: (43.1 + (i % 5) * 0.07).toFixed(6), lon: (12.39 + (i % 7) * 0.05).toFixed(6), cdc: 'C' + (2100 + i * 7),
   }));
   const sede = c => sedi.find(s => s.codice === c);
