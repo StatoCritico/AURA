@@ -36,6 +36,10 @@ _MESSAGGI = {
     "QUERY_LIMIT_EXCEEDED": "Troppe richieste a Bitrix24: riprova fra poco",
 }
 
+# tipi dei campi che contengono un utente: «user» (campi di sistema) ed «employee» (campi personalizzati
+# di tipo Dipendente, come il RUP dei processi intelligenti: 20/12/2026)
+TIPI_UTENTE = frozenset({"user", "employee"})
+
 
 class ErroreBitrix(Exception):
     def __init__(self, messaggio: str, codice: str | None = None):
@@ -233,4 +237,4 @@ async def campi(client: ClientBitrix24, entity_type_id: int) -> list[dict[str, A
         d = d if isinstance(d, dict) else {}
         out.append({"nome": nome, "titolo": str(d.get("title") or d.get("formLabel") or nome), "tipo": d.get("type"),
                     "multiplo": bool(d.get("isMultiple")), "sola_lettura": bool(d.get("isReadOnly"))})  # fmt: skip
-    return sorted(out, key=lambda c: (c["tipo"] != "user", c["nome"]))
+    return sorted(out, key=lambda c: (c["tipo"] not in TIPI_UTENTE, c["nome"]))

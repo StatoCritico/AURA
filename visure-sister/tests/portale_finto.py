@@ -259,9 +259,10 @@ class Gestore(BaseHTTPRequestHandler):
             time.sleep(self.stato.ritardo_omonimi_s)
         if percorso == base + "Omonimi.do":
             return self._invia(_pagina("Omonimi", f"""
-                <form action="{base}ElencoOmonimi.do" method="post"><table><caption>Elenco omonimi</caption>
-                <tr><th></th><th>Nominativo</th></tr><tr><td><input type="radio" name="om" value="1"></td><td>ROSSI MARIO</td></tr></table>
-                <input type="submit" value="Ricerca" title="Ricerca province"></form>"""))
+                <form action="{base}ElencoOmonimi.do" method="post" name="ElencoOmonimiForm" id="form_elenco_omonimi">
+                <input type="hidden" name="tipoCons" value="P">
+                <button type="submit" name="submit" title="Ricerca province" value="Ricerca" onclick="return true;">
+                <span class="icona"></span></button></form>"""))  # come la pagina reale del 20/12/2026: <button>, nessun elenco di omonimi
         if percorso == base + "ElencoOmonimi.do":
             righe = "".join(f"""<tr><td>{p}</td><td>1</td><td>1</td>
                 <td><form action="{base}ElencoImmobili.do" method="post"><input type="hidden" name="prov" value="{p}">

@@ -277,7 +277,7 @@ class _SchedaWebhookState extends State<_SchedaWebhook> {
     final entita = ((prova?['entita'] as List?) ?? const []).cast<Map>();
     final campiUtente = [
       for (final c in _campiEntita ?? const <Map<String, dynamic>>[])
-        if (c['tipo'] == 'user') c,
+        if (c['tipo'] == 'user' || c['tipo'] == 'employee') c, // employee: campi personalizzati «Dipendente» (20/12/2026)
     ];
     final nomiCampi = {..._campi.keys, for (final c in campiUtente) c['nome'] as String};
     return ListView(

@@ -258,8 +258,8 @@ async def prova(webhook_id: str):
             for campo in M.campi_attivi(m):
                 if campo not in nomi:
                     esito["avvisi"].append(f"Il campo «{campo}» non c'è nell'entità {entita}")
-                elif nomi[campo]["tipo"] != "user":
-                    esito["avvisi"].append(f"Il campo «{campo}» non è di tipo utente")
+                elif nomi[campo]["tipo"] not in B.TIPI_UTENTE:
+                    esito["avvisi"].append(f"Il campo «{campo}» non è di tipo utente (tipo in Bitrix24: {nomi[campo]['tipo']})")
         if not any(e["entity_type_id"] == entita for e in esito["entita"]):
             esito["avvisi"].append(f"L'entità {entita} non c'è fra i processi del portale")
         w.prova, w.ultimo_esito = esito, "OK" if not esito["avvisi"] else "AVVISI"

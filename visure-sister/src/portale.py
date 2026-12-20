@@ -160,13 +160,15 @@ SEL_BOTTONE_MAPPA_VETTORIALE = "input[type='submit'][value='Estratto vettoriale'
 # Attuale / Storica Analitica / Storica Sintetica), Stampa A3/A4 della visura planimetrica
 # (#bv1/#bv2, disabilitati per i terreni), Stampa A3/A4 della visura di mappa (#bm1/#bm2,
 # disabilitati per i fabbricati). Documenti solo in PDF; niente elaborato né export vettoriale.
+# 20/12/2026: sul portale reale i pulsanti di invio sono <button type=submit> (pagina Omonimi): i selettori
+# dei pulsanti accettano sia <input type=submit> sia <button>.
 
 SEL_PERSONALE_CONFERMA_LETTURA = "input[value='Conferma lettura' i], button:has-text('Conferma lettura'), a:has-text('Conferma lettura')"  # visto il 19/12/2026 (Avviso.do)
 SEL_PERSONALE_OMONIMO = "table input[type='radio']"  # ipotesi (scelta nell'Elenco omonimi, se c'è) – DA VERIFICARE
-SEL_PERSONALE_RICERCA_PROVINCE = "input[type='submit'][title='Ricerca province'], input[type='submit'][value*='Ricerca' i], button:has-text('Ricerca')"  # visto il 19/12/2026 (title); value/testo come ripiego
-SEL_PERSONALE_IMMOBILI_PROVINCIA = "input[type='submit'][title^='Immobili ricadenti nella provincia selezionata']"  # visto il 19/12/2026 (uno per provincia)
+SEL_PERSONALE_RICERCA_PROVINCE = "input[type='submit'][title='Ricerca province'], button[title='Ricerca province'], button[name='submit'][value='Ricerca']"  # visto il 20/12/2026: <button type=submit name=submit title="Ricerca province" value="Ricerca"> (ElencoOmonimi.do)
+SEL_PERSONALE_IMMOBILI_PROVINCIA = "input[type='submit'][title^='Immobili ricadenti nella provincia selezionata'], button[title^='Immobili ricadenti nella provincia selezionata']"  # visto il 19/12/2026 (uno per provincia); <input> o <button>
 SEL_PERSONALE_RIGA_PROVINCIA = "tr"  # la riga che contiene il pulsante Immobili (prima cella = Provincia) – visto il 19/12/2026
-SEL_PERSONALE_INDIETRO = "input[type='submit'][value='Indietro'], input[type='button'][value='Indietro']"  # visto il 19/12/2026
+SEL_PERSONALE_INDIETRO = "input[type='submit'][value='Indietro'], input[type='button'][value='Indietro'], button[value='Indietro'], button:has-text('Indietro')"  # visto il 19/12/2026; <input> o <button>
 SEL_PERSONALE_FORM_IMMOBILI = "form#elenco_immobili"  # visto il 19/12/2026 (ElencoImmobili.do, POST)
 SEL_PERSONALE_SELEZIONA = "form#elenco_immobili [onclick*='setHiddenFields']"  # visto il 19/12/2026 (pulsante «Seleziona» di ogni riga)
 # onclick='setHiddenFields("100001#100001#F#12#345#H199##1# #RAVENNA","F")'
@@ -175,12 +177,12 @@ RE_PERSONALE_IMMOBILE = r"setHiddenFields\(\s*[\"']([^\"']*)[\"']\s*,\s*[\"']([F
 CAMPI_PERSONALE_IMMOBILE = ("id_immobile", "id", "catasto", "foglio", "particella", "belfiore", "sezione", "subalterno", "altro", "comune")  # visto il 19/12/2026
 SEL_PERSONALE_MODALE = "#modal_vis"  # visto il 19/12/2026
 SEL_PERSONALE_ATTESA = "#modal-spinner"  # visto il 19/12/2026 (spinner)
-SEL_PERSONALE_VISURA_IMMOBILE = "#modal_vis input[type='submit'][title^='Consente di richiedere la visura']"  # visto il 19/12/2026 (pulsante «Ricerca»)
+SEL_PERSONALE_VISURA_IMMOBILE = "#modal_vis input[type='submit'][title^='Consente di richiedere la visura'], #modal_vis button[title^='Consente di richiedere la visura']"  # visto il 19/12/2026 (pulsante «Ricerca»); <input> o <button>
 SEL_PERSONALE_FORM_VISURA = "form[name='VisuraImmobileForm']"  # visto il 19/12/2026 (VisuraImmobile.do)
-SEL_PERSONALE_ATTUALE = "form[name='VisuraImmobileForm'] input[type='submit'][value='Attuale']"  # visto il 19/12/2026
+SEL_PERSONALE_ATTUALE = "form[name='VisuraImmobileForm'] input[type='submit'][value='Attuale'], form[name='VisuraImmobileForm'] button[value='Attuale'], form[name='VisuraImmobileForm'] button:has-text('Attuale')"  # visto il 19/12/2026; <input> o <button>
 SEL_PERSONALE_STORICA = {  # visto il 19/12/2026; periodo (ggDal/mmDal/annoDal, ggAl/mmAl/annoAl) vuoto = intero
-    "analitica": "form[name='VisuraImmobileForm'] input[type='submit'][value='Storica Analitica']",
-    "sintetica": "form[name='VisuraImmobileForm'] input[type='submit'][value='Storica Sintetica']",
+    "analitica": "form[name='VisuraImmobileForm'] input[type='submit'][value='Storica Analitica'], form[name='VisuraImmobileForm'] button[value='Storica Analitica'], form[name='VisuraImmobileForm'] button:has-text('Storica Analitica')",
+    "sintetica": "form[name='VisuraImmobileForm'] input[type='submit'][value='Storica Sintetica'], form[name='VisuraImmobileForm'] button[value='Storica Sintetica'], form[name='VisuraImmobileForm'] button:has-text('Storica Sintetica')",
 }
 SEL_PERSONALE_PLANIMETRIA = "#modal_vis #bv2"  # visto il 19/12/2026 – Stampa A4 (#bv1 = A3)
 SEL_PERSONALE_MAPPA = "#modal_vis #bm2"  # visto il 19/12/2026 – Stampa A4 (#bm1 = A3)

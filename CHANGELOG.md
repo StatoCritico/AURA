@@ -3,6 +3,17 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 20/12/2026 – Visure con i pulsanti reali del portale; webhook Bitrix24 con i campi «Dipendente»
+
+Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_visure_webhook.md`.
+
+- **Visure, Consultazione personale**: sul portale reale i pulsanti di invio sono `<button type="submit">` (pagina
+  Omonimi: `name="submit" title="Ricerca province" value="Ricerca"`), non `<input>`: i selettori di Ricerca
+  province, Immobili, Indietro, visura per immobile, Attuale e Storica accettano entrambi. Il portale finto delle
+  prove riproduce la pagina reale (senza elenco di omonimi).
+- **Webhook Bitrix24**: i campi personalizzati di tipo «Dipendente» (`employee`, come il RUP dei processi
+  intelligenti) valgono come campi utente; l'avviso indica il tipo dichiarato da Bitrix24 se è un altro.
+
 ## 19/12/2026 (sera) – Ordine delle schede; visure: passi verso l'elenco delle province
 
 Istruzioni: `deploy/datitec/aggiornamenti/2026-12-19_menu_visure.md`.
