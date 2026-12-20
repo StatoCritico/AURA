@@ -73,6 +73,7 @@ cd /opt/aura &amp;&amp; git checkout v1</code></pre>
 <tr><td>Prova su un PC (dati finti)</td><td>4 core</td><td>8 GB</td><td>40 GB</td></tr>
 <tr><td>Server dell'ente</td><td>4-8 vCPU</td><td>16 GB (minimo 8)</td><td>100 GB SSD, più lo spazio dei file</td></tr>
 <tr><td>Con visure e server MCP</td><td>+2 vCPU</td><td>+3 GB</td><td>—</td></tr>
+<tr><td>Con il motore di ricerca SearXNG</td><td>—</td><td>+0,5 GB</td><td>—</td></tr>
 <tr><td>IA interna (server a parte)</td><td>8+ core</td><td>32-64 GB</td><td>100+ GB per i modelli</td></tr>
 </tbody>
 </table></div>
@@ -104,7 +105,7 @@ cd /opt/aura &amp;&amp; git checkout v1</code></pre>
 <tr><td><code>converter</code>, <code>converter-consumatore</code></td><td>Conversione dei documenti con LibreOffice (PDF, PDF/A, DOCX, testo).</td></tr>
 <tr><td><code>mysql</code>, <code>rabbitmq</code></td><td>Database e code dei lavori, raggiungibili solo dall'interno.</td></tr>
 <tr><td><code>normattiva-sync</code></td><td>Aggiornamento dei testi delle norme ogni notte alle 03:30.</td></tr>
-<tr><td><code>visure</code>, <code>mcp-normattiva-adellorto</code>, <code>mcp-specialistica</code></td><td>Facoltativi, con i <a href="#profili">profili</a>: visure catastali, server MCP di Normattiva e dell'assistente specialistico.</td></tr>
+<tr><td><code>visure</code>, <code>mcp-normattiva-adellorto</code>, <code>mcp-specialistica</code>, <code>searxng</code></td><td>Facoltativi, con i <a href="#profili">profili</a>: visure catastali, server MCP di Normattiva e dell'assistente specialistico, motore di ricerca SearXNG per le ricerche su internet dell'assistente.</td></tr>
 </tbody>
 </table></div>
 
@@ -126,6 +127,7 @@ cd /opt/aura &amp;&amp; git checkout v1</code></pre>
 <tr><td><code>dati.anticorruzione.it</code>, <code>www.istat.it</code>, <code>www.de.mef.gov.it</code>, ANNCSU</td><td>Archivi → Popola da banche dati, Censimento MEF</td></tr>
 <tr><td><code>wms.cartografia.agenziaentrate.gov.it</code>, <code>wfs.cartografia.agenziaentrate.gov.it</code></td><td>Cartografia catastale e contorni delle sedi</td></tr>
 <tr><td><code>*.agenziaentrate.gov.it</code> e i siti dei gestori SPID e della CIE</td><td>Servizio delle visure (profilo <code>visure</code>)</td></tr>
+<tr><td>Motori di ricerca pubblici (Google, Bing, DuckDuckGo, Brave, Qwant)</td><td>Motore di ricerca SearXNG (profilo <code>ricerca</code>)</td></tr>
 <tr><td>Fornitore del modello esterno e del motore di ricerca web</td><td>Solo se li configuri (per esempio <code>api.openai.com</code>, <code>generativelanguage.googleapis.com</code>, <code>api.anthropic.com</code>, <code>api.search.brave.com</code>, <code>api.tavily.com</code>)</td></tr>
 <tr><td>Registri di immagini e pacchetti (Docker Hub, <code>ghcr.io</code>, PyPI, pub.dev, npm)</td><td>Solo quando costruisci o aggiorni le immagini</td></tr>
 </tbody>
@@ -183,7 +185,7 @@ Dopo circa un minuto tutti i servizi sono «healthy» o «Up». Al primo avvio M
 docker compose exec api python enti.py elenco</code></pre>
 Gli altri comandi (<code>mostra</code>, <code>domini</code>, <code>disattiva</code>, <code>reimposta</code>, <code>azzera-secondo-fattore</code>…) sono descritti in testa al file <code>deploy/enti.py</code>.</li>
 <li><strong>Verifica e primo accesso.</strong> Controlla che l'API risponda (<a href="#verifica">Verifica</a>), poi apri <code>https://aura.ente.example</code> ed entra come <code>admin</code> (<a href="#primo-accesso">Primo accesso</a>). La prima apertura impiega qualche secondo: Caddy ottiene il certificato.</li>
-<li><strong>Servizi facoltativi.</strong> Visure catastali e server MCP partono con i loro <a href="#profili">profili</a>.</li>
+<li><strong>Servizi facoltativi.</strong> Visure catastali, server MCP e il motore di ricerca SearXNG partono con i loro <a href="#profili">profili</a>.</li>
 <li><strong>Copie di sicurezza.</strong> Pianifica il salvataggio notturno: vedi <a href="#copie-di-sicurezza">Copie di sicurezza</a>.</li>
 </ol>
 <div class="consiglio">
@@ -276,6 +278,8 @@ Gli altri comandi (<code>mostra</code>, <code>domini</code>, <code>disattiva</co
 <tr><td><code>VISURA_URL</code></td><td>Indirizzo del servizio delle visure nella rete interna (predefinito <code>http://visure:8000</code>, già impostato dal compose); senza, la voce Patrimonio → Visure resta «da configurare».</td></tr>
 <tr><td><code>VISURA_API_KEY</code></td><td>Chiave condivisa tra AURA e il servizio delle visure; vuota = servizio spento.</td></tr>
 <tr><td><code>VISURE_SESSIONI_MASSIME</code>, <code>VISURE_INATTIVITA_MINUTI</code>, <code>VISURE_CONSERVA_ORE</code></td><td>Sessioni contemporanee, chiusura per inattività, conservazione dei file temporanei delle visure.</td></tr>
+<tr><td><code>SEARXNG_SECRET</code></td><td>Chiave segreta del motore di ricerca SearXNG (profilo <code>ricerca</code>), casuale: <code>openssl rand -hex 32</code>. Vuota = SearXNG non parte. Non va scritta nell'app: in <a href="guida/archivi.html#ricerca-web">Archivi → Ricerca web</a> serve solo l'indirizzo <code>http://searxng:8080</code>.</td></tr>
+<tr><td><code>SEARXNG_CONTACT_URL</code></td><td>Facoltativa: pagina o indirizzo email di contatto dell'installazione, che Wikipedia e Wikidata chiedono; senza, SearXNG non usa quei due motori.</td></tr>
 <tr><td><code>SPECIALISTICA_MCP_ENTE</code>, <code>SPECIALISTICA_MCP_CHIAVE</code></td><td>Ente servito e chiave facoltativa del server MCP dell'assistente specialistico.</td></tr>
 <tr><td><code>SPECIALISTICA_ORA_NOTTURNA</code>, <code>SPECIALISTICA_RACCOGLITORI</code></td><td>Ora del giro notturno delle fonti e raccoglitori attivi.</td></tr>
 <tr><td><code>SPECIALISTICA_ARCHIVIO</code>, <code>SPECIALISTICA_ARCHIVIO_ORIGINALI</code>, <code>SPECIALISTICA_PASSAGGI_ARCHIVIO</code></td><td>Copia degli atti nella cartella «normativa» dell'archivio (con o senza i PDF originali) e passaggi dei documenti dell'ente di quella cartella usati con «Integra con il RAG».</td></tr>
@@ -306,10 +310,11 @@ Gli altri comandi (<code>mostra</code>, <code>domini</code>, <code>disattiva</co
 <tbody>
 <tr><td><code>visure</code></td><td>Visure catastali con l'accesso SPID o CIE di ogni utente (Patrimonio → Visure). Serve una chiave casuale in <code>VISURA_API_KEY</code>; poi riavvia API e worker perché la leggano. Deve poter uscire verso <code>*.agenziaentrate.gov.it</code> e i siti dei gestori SPID e della CIE; le visure finiscono nella sottocartella <code>VISURE</code> della cartella CONTRATTI.</td><td><code>docker compose --profile visure up -d visure</code><br><code>docker compose up -d api worker</code></td></tr>
 <tr><td><code>mcp</code></td><td>Server MCP dell'assistente specialistico (<code>mcp-specialistica</code>, fonti ufficiali dal database di AURA) e di Normattiva (<code>mcp-normattiva-adellorto</code>).</td><td><code>docker compose --profile mcp up -d</code></td></tr>
+<tr><td><code>ricerca</code></td><td>Motore di ricerca <a rel="noopener" href="https://github.com/searxng/searxng">SearXNG</a> (AGPL-3.0, immagine ufficiale con la versione fissata) per «Integra con ricerche su internet» dell'assistente: gratuito, senza chiave di un servizio esterno. Serve una chiave casuale in <code>SEARXNG_SECRET</code>; la configurazione è <code>deploy/searxng/settings.yml</code> (formato json attivo, nessun limite alle richieste, italiano). Deve poter uscire verso i motori di ricerca pubblici. Poi in <a href="guida/archivi.html#ricerca-web">Archivi → Ricerca web</a> scegli SearXNG con l'indirizzo <code>http://searxng:8080</code>, <span class="tasto">Salva</span> e <span class="tasto">Prova</span>.</td><td><code>docker compose --profile ricerca up -d searxng</code></td></tr>
 <tr><td><code>strumenti</code></td><td>phpMyAdmin per consultare il database (porta 8081, in chiaro, solo quando serve: fermalo subito dopo con <code>docker compose stop phpmyadmin</code>).</td><td><code>docker compose --profile strumenti up -d phpmyadmin</code></td></tr>
 </tbody>
 </table></div>
-<p>Un profilo da tenere sempre attivo si scrive nel <code>.env</code>: <code>COMPOSE_PROFILES=visure,mcp</code>. Il worker non è facoltativo: parte sempre con gli altri servizi. Dopo l'avvio dei server MCP, registrali in <a href="guida/archivi.html#server-mcp">Archivi → Server MCP</a> con gli indirizzi <code>http://mcp-specialistica:8000/mcp</code> e <code>http://mcp-normattiva-adellorto:8000/mcp</code>, poi attivali e provali.</p>
+<p>Un profilo da tenere sempre attivo si scrive nel <code>.env</code>: <code>COMPOSE_PROFILES=visure,mcp,ricerca</code>. Il worker non è facoltativo: parte sempre con gli altri servizi. Dopo l'avvio dei server MCP, registrali in <a href="guida/archivi.html#server-mcp">Archivi → Server MCP</a> con gli indirizzi <code>http://mcp-specialistica:8000/mcp</code> e <code>http://mcp-normattiva-adellorto:8000/mcp</code>, poi attivali e provali.</p>
 <p><strong>RAG sullo stesso server.</strong> Se installi il RAG dell'ente sullo stesso server (con la sua installazione Docker, che crea la rete <code>rag</code>), nel <code>.env</code> togli il commento a</p>
 <pre class="cmd"><code>COMPOSE_FILE=docker-compose.yml:docker-compose.rag.yml</code></pre>
 <p>e riavvia con <code>docker compose up -d</code>: API e worker entrano nella rete del RAG. Il RAG va avviato prima di AURA (senza la rete <code>rag</code> AURA non parte). Poi collega il RAG in <a href="guida/amministrazione.html#rag">Amministrazione → Collegamento al RAG</a> con l'indirizzo <code>http://rag-gateway:8080/api</code> e la chiave. Con il RAG su un altro server non serve <code>COMPOSE_FILE</code>: basta indicarne l'indirizzo.</p>

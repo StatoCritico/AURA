@@ -184,15 +184,22 @@
 
 <h2 id="ricerca-web">Ricerca web</h2>
 <p>Il motore di ricerca su internet che l'assistente usa quando si sceglie «Integra con ricerche su internet». Finché non è configurato, la scheda resta in arancio.</p>
-<figure class="shot"><a class="zoom " href="../assets/img/guida-b/archivi-ricerca-web.webp" aria-label="Ingrandisci l'immagine: Ricerca web: motore, chiave API e domini preferiti, con l&#x27;avviso di funzione non configurata"><img src="../assets/img/guida-b/archivi-ricerca-web.webp" alt="Ricerca web: motore, chiave API e domini preferiti, con l&#x27;avviso di funzione non configurata" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Ricerca web non ancora configurata</figcaption></figure>
+<figure class="shot"><a class="zoom " href="../assets/img/guida-b/archivi-ricerca-web.webp" aria-label="Ingrandisci l'immagine: Ricerca web: i motori fra cui scegliere (anche SearXNG, gratuito), chiave API e domini preferiti, con l&#x27;avviso di funzione non configurata"><img src="../assets/img/guida-b/archivi-ricerca-web.webp" alt="Ricerca web: i motori fra cui scegliere (anche SearXNG, gratuito), chiave API e domini preferiti, con l&#x27;avviso di funzione non configurata" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Ricerca web non ancora configurata</figcaption></figure>
 <ul>
-<li><strong>Motore</strong>: Brave Search API, Tavily, oppure la ricerca web di Anthropic (solo se il modello esterno è Anthropic).</li>
-<li><strong>Chiave API</strong>: salvata cifrata; <span class="tasto">Togli la chiave</span> la cancella.</li>
+<li><strong>Motore</strong>: scegli fra
+<ul>
+<li><strong>Tavily</strong>: piano gratuito di 1.000 ricerche al mese, senza carta di credito; serve la chiave API.</li>
+<li><strong>Brave Search</strong>: circa 1.000 ricerche al mese con il credito mensile gratuito di 5 dollari; serve la chiave API e la registrazione chiede la carta di credito.</li>
+<li><strong>Anthropic (web_search)</strong>: a pagamento, 10 dollari ogni 1.000 ricerche (più il costo del modello), solo se il modello linguistico di AURA è Claude di Anthropic.</li>
+<li><strong>SearXNG (gratuito, sul server dell'ente)</strong>: un motore di ricerca libero che gira in un contenitore sul server di AURA e interroga i motori pubblici; nessuna chiave e nessun abbonamento. Va avviato una volta dall'amministratore del server (profilo <code>ricerca</code>, vedi <a href="../installazione.html#profili">Installazione → Profili</a>).</li>
+</ul></li>
+<li><strong>Chiave API</strong> (Tavily e Brave): salvata cifrata; <span class="tasto">Togli la chiave</span> la cancella.</li>
+<li><strong>Indirizzo del server SearXNG</strong> (solo con SearXNG, al posto della chiave): di solito <code>http://searxng:8080</code>, già proposto. Lo può cambiare solo l'amministratore dell'ente, perché è un indirizzo della rete interna. La <strong>chiave del server SearXNG</strong> è facoltativa: serve solo se il server è protetto.</li>
 <li><strong>Domini preferiti</strong>: i risultati di questi siti hanno la precedenza. <span class="tasto">Aggiungi i consigliati</span> inserisce i siti istituzionali più utili; <span class="tasto">Aggiungi il dominio</span> uno alla volta. Senza domini si cerca su tutto il web.</li>
 <li><strong>Numero massimo di risultati</strong>.</li>
 <li><span class="tasto">Prova</span> con una domanda di prova: mostra la domanda come è stata inviata, già pseudonimizzata.</li>
 </ul>
-<p>Le domande escono pseudonimizzate e restano nel registro delle uscite (<a href="../guida/amministrazione.html#riservatezza">Amministrazione → Riservatezza</a>). Le modifiche valgono dopo <span class="tasto">Salva</span>.</p>
+<p>Le domande escono pseudonimizzate e restano nel registro delle uscite (<a href="../guida/amministrazione.html#riservatezza">Amministrazione → Riservatezza</a>), anche con SearXNG, che le gira ai motori pubblici. Le modifiche valgono dopo <span class="tasto">Salva</span>. Se la prova con SearXNG risponde «HTTP 403», nel server manca il formato json; se non risponde, il contenitore <code>searxng</code> non è avviato.</p>
 
 <h2 id="webhook">Webhook</h2>
 <p>I webhook collegano AURA a un gestionale esterno di progetti e attività. Il connettore disponibile oggi è per <strong>Bitrix24</strong>: AURA scrive nel gestionale i RUP dei contratti, mai il contrario.</p>

@@ -127,14 +127,15 @@ Regole per un assistente o un agente AI che risponde a domande su AURA usando qu
 - **Origine**: AURA è una versione modificata di **atti-pa** di Francesco Bertozzi
   (https://github.com/francesco74/atti-pa) e ne usa la libreria pa-common; la mappa del patrimonio riprende
   parti di **EuGEnio** (https://eugenio.statocritico.it). Il riconoscimento compare anche nell'app (menu utente → Informazioni e
-  licenza; in fondo ad Amministrazione).
+  licenza; in fondo ad Amministrazione), insieme a quelli a BetterCallClaude Italia, a Visura API (zornade,
+  https://github.com/zornade/visura-api) e a SearXNG (https://github.com/searxng/searxng).
 - **Cosa si può fare**: installare, usare, studiare, adattare e ridistribuire AURA senza pagare licenze.
   **Obbligo principale**: chi offre in rete una versione modificata (anche solo ai colleghi dell'ente) deve
   rendere disponibile agli utenti il codice delle modifiche (art. 13 AGPL), con la stessa licenza.
 - **Nessuna garanzia** (artt. 15-16 AGPL).
 - **Componenti e dati di terzi** con licenze proprie (Normattiva CC BY 4.0, open data ANAC CC BY-SA 4.0,
-  ISTAT/MEF/ANNCSU/cartografia catastale/ortofoto AGEA CC BY 4.0, OpenStreetMap ODbL, visura-api e PyMuPDF
-  AGPL, server MCP con licenza MIT): elenco in https://aura.statocritico.it/licenza.html#terze-parti
+  ISTAT/MEF/ANNCSU/cartografia catastale/ortofoto AGEA CC BY 4.0, OpenStreetMap ODbL, visura-api, SearXNG e
+  PyMuPDF AGPL, server MCP con licenza MIT): elenco in https://aura.statocritico.it/licenza.html#terze-parti
 - **Come citare**: «AURA – Azienda USL Risorse e Automazione, software libero AGPL-3.0, https://github.com/StatoCritico/AURA», con il
   link alla pagina del sito usata come fonte.
 - **Contatti**: modulo in https://aura.statocritico.it/contatti.html (apre il programma di posta con il messaggio precompilato).
@@ -587,7 +588,7 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
 
 #### Archivi → Ricerca web
 
-- A cosa serve: Motore di ricerca su internet dell'assistente (Brave, Tavily o Anthropic), con chiave cifrata e domini preferiti; le domande escono pseudonimizzate.
+- A cosa serve: Motore di ricerca su internet dell'assistente (Tavily, Brave, Anthropic o SearXNG gratuito sul server dell'ente), con chiave cifrata o indirizzo del server e domini preferiti; le domande escono pseudonimizzate.
 - Permesso: `archivi.ricerca_web`
 - Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.
 - Comandi: Salva · Aggiungi i consigliati · Prova
@@ -1053,8 +1054,9 @@ i passaggi delle fonti, poi chiede al modello una risposta che li citi, infine c
 - **Regione**: con un argomento, la regione in cui si opera (predefinita quella dell'ente): norme regionali e
   bandi aperti con scadenza. Se per la regione non ci sono elenchi, lo dice e usa le norme nazionali.
 - **Opzioni**: «Integra con il RAG» (archivio documentale dell'ente); «Integra con ricerche su internet»
-  (motore configurato in Archivi → Ricerca web: Brave Search, Tavily o la ricerca web di Anthropic; la domanda
-  esce **pseudonimizzata**).
+  (motore configurato in Archivi → Ricerca web: Tavily, Brave Search, la ricerca web di Anthropic o SearXNG,
+  gratuito, in un contenitore sul server dell'ente con l'indirizzo al posto della chiave; la domanda esce
+  **pseudonimizzata**).
 - **Fonti dello specialistico**: elenchi per argomento aggiornati ogni notte (testi vigenti da Normattiva,
   novità dai portali ufficiali **da confermare**), distribuiti come pacchetti da un server di distribuzione e
   mai applicati da soli; si gestiscono in Archivi → Argomenti (https://aura.statocritico.it/guida/archivi.html#argomenti). L'argomento
@@ -1192,8 +1194,10 @@ https://aura.statocritico.it/avvio-rapido.html · Punti per i sistemisti: https:
    e Utenti; in Archivi: Server MCP, Argomenti (regione dell'ente), Ricerca web.
 7. **Profili facoltativi** (https://aura.statocritico.it/installazione.html#profili), già nel file di Compose, senza porte pubblicate: `visure`
    (visure-sister, chiave `VISURA_API_KEY`), `mcp` (mcp-specialistica, mcp-normattiva-adellorto, da registrare in
-   Archivi → Server MCP), `strumenti` (phpMyAdmin sulla porta 8081, solo quando serve); sempre attivi con
-   `COMPOSE_PROFILES=visure,mcp`.
+   Archivi → Server MCP), `ricerca` (motore di ricerca SearXNG per le ricerche su internet dell'assistente,
+   gratuito: chiave casuale `SEARXNG_SECRET`, configurazione `deploy/searxng/settings.yml`, poi Archivi → Ricerca
+   web → SearXNG con l'indirizzo `http://searxng:8080`), `strumenti` (phpMyAdmin sulla porta 8081, solo quando
+   serve); sempre attivi con `COMPOSE_PROFILES=visure,mcp,ricerca`.
 8. **Verifica**: `/api/v1/ready` e Amministrazione → Stato dei servizi. **Copie di sicurezza**: lo script di
    backup nel cron ogni notte (https://aura.statocritico.it/installazione.html#copie-di-sicurezza). **Aggiornamenti**: nuova versione
    delle immagini e migrazioni SQL numerate, sempre con una copia prima (https://aura.statocritico.it/installazione.html#aggiornamenti).

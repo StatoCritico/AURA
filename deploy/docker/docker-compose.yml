@@ -23,6 +23,8 @@
 #   --profile visure     visure catastali assistite (visure-sister), http://visure:8000
 #   --profile mcp        server MCP: mcp-specialistica (http://mcp-specialistica:8000/mcp) e
 #                        mcp-normattiva-adellorto (http://mcp-normattiva-adellorto:8000/mcp)
+#   --profile ricerca    motore di ricerca SearXNG per la ricerca web dell'assistente, gratuito
+#                        (Archivi → Ricerca web → SearXNG), http://searxng:8080; serve SEARXNG_SECRET
 #   --profile strumenti  phpMyAdmin solo quando serve, sulla porta 8081 del server (senza Caddy):
 #                          docker compose --profile strumenti up -d phpmyadmin
 #                          docker compose stop phpmyadmin
@@ -368,6 +370,36 @@ services:
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 60s
+      retries: 3
+
+  # Motore di ricerca su internet gratuito per l'assistente (Archivi → Ricerca web → SearXNG, indirizzo
+  # http://searxng:8080): SearXNG (https://github.com/searxng/searxng, AGPL-3.0), immagine ufficiale
+  # con il tag fissato. Nessuna porta sull'host: lo raggiungono API e worker sulla rete interna.
+  # Configurazione ../searxng/settings.yml (sola lettura); la chiave segreta è SEARXNG_SECRET del
+  # .env (openssl rand -hex 32): senza, resta «ultrasecretkey», il valore di fabbrica che SearXNG
+  # rifiuta, e il servizio non parte. Deve uscire verso i motori pubblici (Google, Bing, DuckDuckGo...).
+  #   docker compose --profile ricerca up -d searxng
+  searxng:
+    image: searxng/searxng:2026.12.18-d370bd309
+    <<: *log
+    profiles: [ricerca]
+    restart: unless-stopped
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:-ultrasecretkey}
+      # facoltativo: pagina o email di contatto, richiesta da Wikipedia e Wikidata (senza, restano spenti)
+      SEARXNG_CONTACT_URL: ${SEARXNG_CONTACT_URL:-}
+      SEARXNG_BASE_URL: http://searxng:8080/
+      GRANIAN_HOST: 0.0.0.0  # solo IPv4: parte anche sui server con IPv6 spento
+      FORCE_OWNERSHIP: "false"  # non cambiare il proprietario del file montato
+    volumes:
+      - ../searxng/settings.yml:/etc/searxng/settings.yml:ro
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "/usr/local/searxng/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=4)"]
+      interval: 60s
+      start_period: 30s
       retries: 3
 
   # Consultazione del database, solo su richiesta: http://server:8081, indipendente da Caddy.

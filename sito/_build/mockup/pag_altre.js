@@ -118,10 +118,11 @@ function paginaArchivi(st) {
       break;
     case 'ricerca_web':
       corpo = sezione('Motore di ricerca su internet', `<div>Il motore che l'assistente usa con «Integra con ricerche su internet». Le domande escono pseudonimizzate e restano nel registro delle uscite (Amministrazione → Riservatezza).</div>` +
-        `<div class="riga wrap" style="margin-top:16px;gap:12px">${tendina('Motore', 'Nessuno', { larghezza: 220, su: 'card' })}${campo('Chiave API', '', { larghezza: 320, su: 'card', hint: 'Salvata cifrata' })}</div>` +
+        `<div class="riga wrap" style="margin-top:16px;gap:8px">${['Nessuno', 'Brave Search', 'Tavily', 'Anthropic (web_search)', 'SearXNG (gratuito, sul server dell\'ente)'].map(m => chip(m, { sel: m === 'Nessuno' })).join('')}</div>` +
+        `<div class="t-bs var" style="margin-top:8px;line-height:1.5">• Tavily: piano gratuito di 1.000 ricerche al mese, senza carta di credito; serve la chiave API.<br>• Brave Search: circa 1.000 ricerche al mese con il credito mensile gratuito di 5 dollari; serve la chiave API e la registrazione chiede la carta di credito.<br>• Anthropic: a pagamento (10 dollari ogni 1.000 ricerche, più il modello), solo se il modello linguistico di AURA è Claude di Anthropic.<br>• SearXNG: gratuito e senza chiave; è un contenitore sul server dell'ente che interroga i motori pubblici. Serve solo l'indirizzo, di solito http://searxng:8080.</div>` +
         `<div style="margin-top:16px">${campo('Domini preferiti (uno per riga)', 'normattiva.it<br>gazzettaufficiale.it<br>anticorruzione.it<br>salute.gov.it', { blocco: true, multi: true, html: true, su: 'card' })}</div>` +
         `<div class="riga" style="margin-top:12px">${btn('filled', 'Salva')}${btn('outlined', 'Prova', { icona: 'search' })}</div>` +
-        `<div class="riga" style="margin-top:12px;color:var(--non-configurata)">${ic('build_circle_outlined', 's18')}<span>Funzione non ancora configurata: scegli il motore e la chiave.</span></div>`);
+        `<div class="riga" style="margin-top:12px;color:var(--non-configurata)">${ic('build_circle_outlined', 's18')}<span>Funzione non ancora configurata: scegli il motore e la chiave (per SearXNG l'indirizzo del server).</span></div>`);
       break;
     case 'webhook':
       corpo = sezione('Collegamento', `<div>Webhook in ingresso del gestionale collegato: AURA lo usa per allineare contratti e RUP.</div><div class="riga" style="margin-top:12px">${campo('Indirizzo del webhook in ingresso', 'https://gestionale.ausl-esempio.it/rest/12/••••••••/', { su: 'card', stile: 'flex:1' })}</div>` +

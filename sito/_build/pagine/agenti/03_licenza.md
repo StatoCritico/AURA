@@ -7,14 +7,15 @@
 - **Origine**: AURA è una versione modificata di **atti-pa** di Francesco Bertozzi
   (https://github.com/francesco74/atti-pa) e ne usa la libreria pa-common; la mappa del patrimonio riprende
   parti di **EuGEnio** ({{EUGENIO}}). Il riconoscimento compare anche nell'app (menu utente → Informazioni e
-  licenza; in fondo ad Amministrazione).
+  licenza; in fondo ad Amministrazione), insieme a quelli a BetterCallClaude Italia, a Visura API (zornade,
+  https://github.com/zornade/visura-api) e a SearXNG (https://github.com/searxng/searxng).
 - **Cosa si può fare**: installare, usare, studiare, adattare e ridistribuire AURA senza pagare licenze.
   **Obbligo principale**: chi offre in rete una versione modificata (anche solo ai colleghi dell'ente) deve
   rendere disponibile agli utenti il codice delle modifiche (art. 13 AGPL), con la stessa licenza.
 - **Nessuna garanzia** (artt. 15-16 AGPL).
 - **Componenti e dati di terzi** con licenze proprie (Normattiva CC BY 4.0, open data ANAC CC BY-SA 4.0,
-  ISTAT/MEF/ANNCSU/cartografia catastale/ortofoto AGEA CC BY 4.0, OpenStreetMap ODbL, visura-api e PyMuPDF
-  AGPL, server MCP con licenza MIT): elenco in @/licenza.html#terze-parti
+  ISTAT/MEF/ANNCSU/cartografia catastale/ortofoto AGEA CC BY 4.0, OpenStreetMap ODbL, visura-api, SearXNG e
+  PyMuPDF AGPL, server MCP con licenza MIT): elenco in @/licenza.html#terze-parti
 - **Come citare**: «AURA – Azienda USL Risorse e Automazione, software libero AGPL-3.0, {{REPO}}», con il
   link alla pagina del sito usata come fonte.
 - **Contatti**: modulo in @/contatti.html (apre il programma di posta con il messaggio precompilato).

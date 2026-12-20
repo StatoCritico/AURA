@@ -5,8 +5,10 @@ l'API o il worker per raggiungere la rete interna (database, servizi Docker, met
 Su httpx asincrono.
 
 Usata da: trasparenza (pagine e documenti da analizzare), Monitor convenzioni, Archivi → Popola
-(elenco ISTAT, indirizzario ANNCSU, file ANAC). NON va usata per i server MCP e per il servizio
-visure: li configura l'amministratore e stanno di solito nella rete interna di Docker.
+(elenco ISTAT, indirizzario ANNCSU, file ANAC). NON va usata per i server MCP, per il servizio
+visure e per il server SearXNG della ricerca web: li configura l'amministratore e stanno di solito
+nella rete interna di Docker. Per questi ultimi `motivo_rifiuto_servizio` controlla solo la forma
+dell'indirizzo (le funzioni sopra restano invariate per tutti gli altri usi).
 
 Il client httpx passato alle funzioni non deve usare un proxy: con un proxy l'indirizzo
 contattato sarebbe quello del proxy (interno) e le richieste verrebbero rifiutate.
@@ -95,6 +97,32 @@ def motivo_rifiuto(url: str) -> str | None:
     if any(not _ip_pubblico(ip) for ip in indirizzi):
         return (f"Indirizzo non consentito: {host} è un indirizzo della rete interna "
                 "(sono ammessi solo siti pubblici su Internet)")
+    return None
+
+
+def motivo_rifiuto_servizio(url: str) -> str | None:
+    """Per l'indirizzo di un servizio della stessa installazione impostato SOLO dall'amministratore
+    dell'ente (oggi il server SearXNG della ricerca web, es. http://searxng:8080): la rete interna è
+    ammessa, quindi si controlla solo la forma. Rifiuta schema diverso da http/https, indirizzo senza
+    host, porta non valida, credenziali nell'indirizzo, query e frammento (il percorso di ricerca lo
+    aggiunge AURA). Nessuna risoluzione DNS. Non usarla per indirizzi scelti dagli utenti: per quelli
+    c'è motivo_rifiuto."""
+    testo = (url or "").strip()
+    if not testo or len(testo) > 500 or any(c.isspace() for c in testo):
+        return "Indirizzo vuoto, troppo lungo o con spazi"
+    parsed = urlparse(testo)
+    if parsed.scheme not in ("http", "https"):
+        return "L'indirizzo deve iniziare con http:// o https://"
+    if not parsed.hostname:
+        return "L'indirizzo non indica il server"
+    try:
+        parsed.port  # noqa: B018 - solleva ValueError se la porta non è valida
+    except ValueError:
+        return "Porta non valida nell'indirizzo"
+    if parsed.username is not None or parsed.password is not None:
+        return "Niente credenziali nell'indirizzo: usa il campo della chiave"
+    if parsed.query or parsed.fragment or "?" in testo or "#" in testo:
+        return "Indica solo l'indirizzo del server, senza parametri (es. http://searxng:8080)"
     return None
 
 

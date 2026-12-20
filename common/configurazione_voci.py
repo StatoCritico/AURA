@@ -67,6 +67,7 @@ class Contesto:
     server_mcp: list[dict] = field(default_factory=list)  # {codice, attivo, url (bool), chiave (bool)}
     cartella_contratti: bool = False  # la cartella CONTRATTI esiste ed è una cartella
     webhook_bitrix: bool = False  # un webhook Bitrix24 attivo con indirizzo e mappatura completa
+    ricerca_web: bool = False  # motore della ricerca web configurato (chiave, o indirizzo di SearXNG)
 
 
 Controllo = Callable[[Contesto], "Requisito | None"]
@@ -148,6 +149,16 @@ def webhook_bitrix(c: Contesto) -> Requisito | None:
                      "Archivi → Webhook: aggiungi il webhook, prova, mappatura e attiva")
 
 
+def ricerca_web(c: Contesto) -> Requisito | None:
+    """Motore della ricerca web dell'assistente (common/specialistica/ricerca_web.py,
+    Configurazione.disponibile): Brave o Tavily con la chiave, Anthropic con il modello di
+    Anthropic, SearXNG con l'indirizzo del server (20/12/2026)."""
+    if c.ricerca_web:
+        return None
+    return Requisito("Motore di ricerca su internet (Tavily, Brave, Anthropic o SearXNG sul server dell'ente)",
+                     "Archivi → Ricerca web: motore e chiave (per SearXNG l'indirizzo del server), Salva e Prova")
+
+
 def server_mcp_attivo(c: Contesto) -> Requisito | None:
     if any(s.get("attivo") and s.get("url") for s in c.server_mcp):
         return None
@@ -173,6 +184,7 @@ REGISTRO: dict[str, Voce] = {
     "archivi.monitor_convenzioni": Voce(essenziali=(posta_in_uscita,)),
     "archivi.server_mcp": Voce(essenziali=(server_mcp_attivo,)),
     "archivi.webhook": Voce(essenziali=(webhook_bitrix,)),
+    "archivi.ricerca_web": Voce(essenziali=(ricerca_web,)),  # la scheda serve solo a configurarla
     "trasparenza.verifiche_anac": Voce(essenziali=(modello_linguistico,)),
     "trasparenza.anticorruzione": Voce(limitazioni=(modello_linguistico,)),
     "strumenti.da_pdf": Voce(limitazioni=(rag,)),  # i PDF scansionati li legge il RAG
@@ -261,6 +273,16 @@ async def leggi_contesto(sessione, ente, impostazioni) -> Contesto:
     except Exception as e:  # noqa: BLE001 - tabella assente (migrazione 0095 non eseguita)
         log.warning("Configurazione delle voci: webhook non leggibili: %r", e)
         await sessione.rollback()
+    ricerca = False
+    try:
+        from common.specialistica import modelli as spec_modelli
+        from common.specialistica import ricerca_web as W
+
+        imp = await spec_modelli.impostazioni(sessione, getattr(ente, "id", None))
+        ricerca = W.configurazione(imp, impostazioni).disponibile
+    except Exception as e:  # noqa: BLE001 - tabella assente (migrazioni 0096/0119 non eseguite)
+        log.warning("Configurazione delle voci: ricerca web non leggibile: %r", e)
+        await sessione.rollback()
     return Contesto(
         impostazioni=impostazioni,
         ambiente=dict(os.environ),
@@ -269,4 +291,5 @@ async def leggi_contesto(sessione, ente, impostazioni) -> Contesto:
         server_mcp=server,
         cartella_contratti=await cartella_montata(),
         webhook_bitrix=webhook,
+        ricerca_web=ricerca,
     )

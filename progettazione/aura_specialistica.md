@@ -29,7 +29,7 @@ Senza argomento il comportamento è identico a prima (stessa risposta `{"testo"}
 | `common/specialistica/testo.py` | passaggi per articolo e comma o per paragrafo; HTML e PDF in testo |
 | `common/specialistica/indicizza.py` | testo vigente (Normattiva con la libreria normativa, EUR-Lex, indirizzi) e indice |
 | `common/specialistica/recupero.py` | BM25 sulle radici + semantica (embedding), filtri |
-| `common/specialistica/ricerca_web.py` | Brave, Tavily, web_search di Anthropic, nessuno |
+| `common/specialistica/ricerca_web.py` | Brave, Tavily, web_search di Anthropic, SearXNG (sul server dell'ente), nessuno |
 | `common/specialistica/server.py` | server di distribuzione degli elenchi |
 | `common/specialistica/raccoglitori/` | novità notturne best effort (4 siti nazionali, 4 dell'Emilia-Romagna) |
 | `common/specialistica/regioni.py` | regioni dell'ente, regione dell'ente, domini dei siti regionali |
@@ -147,6 +147,18 @@ La domanda (al più 400 caratteri) passa da `common/riservatezza.pseudonimizza` 
 non la lascia uscire la ricerca non si fa e la risposta lo dice (`avvisi`). Domini preferiti in cima ai
 risultati (Tavily: prima solo lì, poi ovunque; Anthropic: indicati nel testo, non vincolanti).
 Risultati `{titolo, url, estratto}`; `POST /ricerca-web/prova` risponde `{risultati, domanda_inviata}`.
+
+**SearXNG** (20/12/2026, provider `searxng`, migrazione 0119): metamotore libero (AGPL-3.0) nel contenitore
+`searxng` (profilo `ricerca`, `deploy/searxng/settings.yml`, chiave `SEARXNG_SECRET`), gratuito e senza chiave
+di un servizio esterno. `GET <indirizzo>/search?q=…&format=json&language=it&safesearch=0&categories=general`,
+risultati da `results[]`; domini preferiti come Tavily (prima `site:dominio OR …`, poi ovunque). L'indirizzo
+(`spec_impostazioni.ricerca_indirizzo`, es. `http://searxng:8080`) può essere della rete interna di Docker:
+lo imposta solo l'amministratore dell'ente (Ruolo ADMIN, non basta «Usa» sulla scheda) e se ne controlla solo
+la forma (`common/rete.py: motivo_rifiuto_servizio`); nessun reindirizzamento seguito. Chiave facoltativa
+(`ricerca_searxng_chiave_cifrata`, intestazione `Authorization`, «Bearer» aggiunto se manca) per un server
+protetto. Per il controllo delle uscite la destinazione resta **esterna**: SearXNG gira la domanda (già
+pseudonimizzata) ai motori pubblici. La scheda Archivi → Ricerca web è «non configurata» finché nessun motore è
+disponibile (`common/configurazione_voci.py`).
 
 ## Giro notturno (worker)
 

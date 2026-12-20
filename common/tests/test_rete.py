@@ -44,6 +44,20 @@ class Ssrf(unittest.TestCase):
                                return_value=[(2, 1, 6, "", ("93.184.215.14", 443)), (2, 1, 6, "", ("10.0.0.1", 443))]):
             self.assertIsNotNone(rete.motivo_rifiuto("https://in-parte-interno.example/"))  # basta un indirizzo
 
+    def test_servizio_dell_amministratore(self):
+        """motivo_rifiuto_servizio (server SearXNG impostato dall'amministratore): rete interna
+        ammessa, solo la forma controllata; per gli indirizzi degli utenti la protezione resta."""
+        for url in ("http://searxng:8080", "http://searxng:8080/", "https://ricerca.example.org/searxng"):
+            with self.subTest(url=url):
+                self.assertIsNone(rete.motivo_rifiuto_servizio(url))
+        for url in ("", "ftp://searxng/", "http://", "http://utente:segreto@searxng:8080", "http://searxng:8080/?q=x",
+                    "http://searxng:8080/#a", "http://searxng:porta", "http://searx ng:8080", "file:///etc/passwd"):
+            with self.subTest(url=url):
+                self.assertIsNotNone(rete.motivo_rifiuto_servizio(url))
+        with mock.patch.object(rete.socket, "getaddrinfo", return_value=[(2, 1, 6, "", ("172.18.0.5", 8080))]):
+            self.assertIn("rete interna", rete.motivo_rifiuto("http://searxng:8080") or "")
+            self.assertFalse(rete.url_consentito("http://searxng:8080/search"))
+
     def test_alias_trasparenza(self):
         from common.trasparenza import rete as vecchio
         from common.trasparenza.rete import UrlNonConsentito, scarica

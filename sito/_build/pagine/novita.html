@@ -9,6 +9,12 @@ lead: Che cosa è cambiato in AURA, mese per mese. I dettagli tecnici sono nel <
 <ul>
 <li><strong>Documenti dell'ente per il RAG</strong>: i documenti che l'ufficio mette nella cartella di un argomento dell'archivio della normativa (PDF, DOCX, ODT, testi) si leggono a ogni giro e l'assistente specialistico li usa con «Integra con il RAG», senza confonderli con le fonti ufficiali. <a href="@/guida/archivi.html#argomenti-aggiornamento">Approfondisci</a></li>
 <li><strong>Giro dell'assistente specialistico</strong>: mentre lavora mostra la fase e l'ultimo segno di vita; se il servizio viene fermato o ricostruito il giro riparte da solo invece di restare «in corso» per ore. <a href="@/guida/archivi.html#argomenti-aggiornamento">Approfondisci</a></li>
+
+<h3 id="2026-12-ricerca-searxng">Ricerca su internet gratuita con SearXNG</h3>
+<ul>
+<li><strong>SearXNG sul server dell'ente</strong>: un nuovo motore per «Integra con ricerche su internet», gratuito e senza chiave. È un contenitore facoltativo (profilo <code>ricerca</code>) che interroga i motori pubblici; in Archivi → Ricerca web basta scegliere SearXNG e l'indirizzo <code>http://searxng:8080</code>. La domanda esce comunque pseudonimizzata e registrata. <a href="@/guida/archivi.html#ricerca-web">Approfondisci</a></li>
+<li><strong>Quale motore scegliere</strong>: la pagina Ricerca web riassume le opzioni (Tavily gratis fino a 1.000 ricerche al mese, Brave con il credito mensile, Anthropic a pagamento, SearXNG gratuito sul server); finché nessun motore è configurato la scheda resta in arancio. <a href="@/installazione.html#profili">Installazione</a></li>
+<li><strong>Riconoscimenti</strong>: in fondo ad Amministrazione e nelle Informazioni anche Visura API (zornade), da cui deriva il servizio delle visure, e SearXNG. <a href="@/licenza.html#origine">Licenza</a></li>
 </ul>
 
 <h3 id="2026-12-visure-webhook">Visure e webhook</h3>
@@ -51,7 +57,7 @@ lead: Che cosa è cambiato in AURA, mese per mese. I dettagli tecnici sono nel <
 <li><strong>Prevenzione incendi</strong> completa: Codice di prevenzione incendi con tutte le regole tecniche verticali V.1-V.15 e i decreti collegati.</li>
 <li><strong>Argomento Sanità</strong>: strutture sanitarie, autorizzazione e accreditamento, con i dati di posti letto e degenze dal nuovo server MCP «Posti letto e degenze (SISEPS)».</li>
 <li><strong>Fonti aggiornate ogni notte</strong>: testi vigenti da Normattiva, novità dai portali ufficiali (Vigili del fuoco, ministeri, Corte dei conti, GSE, portali regionali) da confermare in Archivi → Argomenti, copia leggibile degli atti in una cartella dell'archivio.</li>
-<li><strong>Ricerche su internet</strong> facoltative con Brave, Tavily o Anthropic: la domanda esce pseudonimizzata.</li>
+<li><strong>Ricerche su internet</strong> facoltative con Brave, Tavily, Anthropic o SearXNG: la domanda esce pseudonimizzata.</li>
 <li><strong>Citazioni verificate</strong>: ogni citazione di un documento è un pulsante che dice se la frase è stata trovata e apre l'estratto. <a href="@/assistente-ai.html#citazioni">Approfondisci</a></li>
 <li><strong>Cerca anche in</strong>: l'assistente cerca anche nei documenti di un contratto e nei propri atti, dicendo quanti documenti ha letto.</li>
 </ul>

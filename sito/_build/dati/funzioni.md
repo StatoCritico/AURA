@@ -388,8 +388,10 @@ dell'aggiornamento del 17/12 in deploy/datitec/aggiornamenti/2026-12-17_manutenz
   ambiente, bollettini e banche dati regionali, Vigili del fuoco, portali ministeriali), solo estremi risolti
   su Normattiva/EUR-Lex, al più 100 atti nuovi a notte; nessuna fonte si cancella (validità)
   (.env.example `SPECIALISTICA_RACCOGLITORI`; CHANGELOG.md 18/12; aura_specialistica.md).
-- **Ricerca web**: Brave Search API, Tavily o web_search di Anthropic (solo con il modello Anthropic); chiave
-  cifrata; domini preferiti («Aggiungi i consigliati»), risultati massimi; «Prova» (ricerca_web.dart).
+- **Ricerca web**: Tavily, Brave Search API, web_search di Anthropic (solo con il modello Anthropic) o SearXNG
+  (20/12/2026: gratuito, servizio `searxng` del profilo `ricerca`, indirizzo `http://searxng:8080` al posto della
+  chiave, impostato solo dall'amministratore dell'ente; chiave facoltativa); chiave cifrata; domini preferiti
+  («Aggiungi i consigliati»), risultati massimi; «Prova» (ricerca_web.dart, common/specialistica/ricerca_web.py).
 - **Webhook**: webhook in uscita, oggi Bitrix24: AURA scrive il RUP dei contratti in Bitrix24, mai il
   contrario; indirizzo cifrato e mascherato, «Prova connessione», mappatura (Contratto ↔ Elemento Bitrix24,
   RUP (AURA)), «Anteprima», «Applica», «Invio immediato dopo un cambio dei RUP», registro dei giri
@@ -549,7 +551,8 @@ RAG solo chat libera e niente documenti. Installazione sullo stesso server con `
   reporter.regione.emilia-romagna.it (SISEPS); i siti dei raccoglitori dello specialistico (corteconti.it,
   italgiure.giustizia.it, serviziocontrattipubblici.*, vigilfuoco.it, gse.it, portali ministeriali e
   regionali); il fornitore del modello esterno (api.openai.com, generativelanguage.googleapis.com,
-  api.anthropic.com) e del motore di ricerca (api.search.brave.com, api.tavily.com) se configurati; GitHub o il
+  api.anthropic.com) e del motore di ricerca (api.search.brave.com, api.tavily.com) se configurati; con SearXNG
+  (profilo ricerca) i motori pubblici (Google, Bing, DuckDuckGo, Brave, Qwant) dal contenitore searxng; GitHub o il
   server di distribuzione degli elenchi; Docker Hub per le immagini (grep degli URL in common/, api/,
   frontend/web, crediti.dart; docker-compose.yml; mappa_page.dart docstring).
 - **Proxy in uscita**: oggi nessun supporto dedicato; con `HTTPS_PROXY` la protezione SSRF rifiuterebbe tutto

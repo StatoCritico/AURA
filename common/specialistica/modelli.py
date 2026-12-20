@@ -235,6 +235,9 @@ class SpecImpostazioni(Base):
     ricerca_chiave_cifrata: Mapped[str | None] = mapped_column(Text)
     ricerca_domini: Mapped[list[Any] | None] = mapped_column(JSON)
     ricerca_max_risultati: Mapped[int] = mapped_column(Integer, default=5)
+    # 0119: motore SearXNG (indirizzo del server e chiave facoltativa, cifrata)
+    ricerca_indirizzo: Mapped[str | None] = mapped_column(String(500))
+    ricerca_searxng_chiave_cifrata: Mapped[str | None] = mapped_column(Text)
     raccoglitori: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     # 0097: regione in cui opera l'ente (Archivi → Argomenti), predefinita l'Emilia-Romagna
     regione: Mapped[str] = mapped_column(String(40), default=REGIONE_PREDEFINITA)

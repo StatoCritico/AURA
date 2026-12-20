@@ -8,6 +8,13 @@ CHIAVE_CIFRATURA):
 - `anthropic`: lo strumento web_search della Messages API di Anthropic (tipo web_search_20250305),
   solo se LLM_PROVIDER=anthropic; la chiave è quella indicata qui o, se manca, LLM_API_KEY /
   ANTHROPIC_API_KEY;
+- `searxng` (20/12/2026): SearXNG, metamotore libero e gratuito in un contenitore sul server dell'ente
+  (servizio `searxng` di docker compose, profilo `ricerca`): GET `<indirizzo>/search?format=json`.
+  Nessuna chiave: serve l'INDIRIZZO del server (es. http://searxng:8080), che può stare nella rete
+  interna di Docker perché lo imposta solo l'amministratore dell'ente (common/rete.py,
+  `motivo_rifiuto_servizio`); chiave facoltativa (intestazione Authorization) se il server è protetto
+  da un proxy. Niente reindirizzamenti seguiti. SearXNG gira l'interrogazione ai motori pubblici
+  (Google, Bing, DuckDuckGo...): per il controllo delle uscite la destinazione resta esterna;
 - `nessuno`: ricerca web non disponibile.
 
 Prima di uscire la domanda passa dalla pseudonimizzazione (common/riservatezza: dati personali
@@ -32,7 +39,7 @@ from common.riservatezza import pseudonimi as P
 
 log = logging.getLogger("common.specialistica")
 
-PROVIDER = ("nessuno", "brave", "tavily", "anthropic")
+PROVIDER = ("nessuno", "brave", "tavily", "anthropic", "searxng")
 URL_BRAVE = "https://api.search.brave.com/res/v1/web/search"
 URL_TAVILY = "https://api.tavily.com/search"
 URL_ANTHROPIC = "https://api.anthropic.com"
@@ -65,11 +72,15 @@ class Configurazione:
     llm_base_url: str | None = None
     llm_chiave: str | None = None
     timeout: float = TIMEOUT
+    indirizzo: str | None = None  # searxng: indirizzo del server (es. http://searxng:8080)
+    chiave_searxng: str | None = None  # searxng: chiave facoltativa (server protetto)
 
     @property
     def disponibile(self) -> bool:
         if self.provider in ("brave", "tavily"):
             return bool(self.chiave)
+        if self.provider == "searxng":
+            return indirizzo_searxng(self.indirizzo) is not None
         if self.provider == "anthropic":
             return self.llm_provider == "anthropic" and bool(
                 self.chiave or self.llm_chiave or os.environ.get("ANTHROPIC_API_KEY"))  # fmt: skip
@@ -81,6 +92,8 @@ class Configurazione:
             return URL_BRAVE
         if self.provider == "tavily":
             return URL_TAVILY
+        if self.provider == "searxng":
+            return (indirizzo_searxng(self.indirizzo) or "") + "/search"
         return (self.llm_base_url or URL_ANTHROPIC).rstrip("/") + "/v1/messages"
 
 
@@ -118,6 +131,18 @@ def normalizza_domini(domini: list[str] | None) -> list[str]:
         if d and d not in uscita:
             uscita.append(d)
     return uscita[:30]
+
+
+def indirizzo_searxng(indirizzo: str | None) -> str | None:
+    """Indirizzo del server SearXNG normalizzato (senza «/» finale), o None se non valido
+    (common/rete.py, motivo_rifiuto_servizio: http/https, un host, niente credenziali, query o
+    frammento). Si ammette la rete interna: lo imposta solo l'amministratore dell'ente."""
+    from common import rete
+
+    testo = (indirizzo or "").strip()
+    if not testo or rete.motivo_rifiuto_servizio(testo):
+        return None
+    return testo.rstrip("/")
 
 
 def preferito(url: str, domini: list[str]) -> bool:
@@ -204,6 +229,32 @@ async def _anthropic(http: httpx.AsyncClient, c: Configurazione, q: str) -> list
     return risultati
 
 
+async def _searxng(http: httpx.AsyncClient, c: Configurazione, q: str) -> list[Risultato]:
+    """SearXNG: `results[]` con title, url, content. I domini preferiti si cercano prima con
+    l'operatore `site:` (come Tavily con include_domains), poi ovunque se servono altri risultati."""
+    intestazioni = {"Accept": "application/json"}
+    if c.chiave_searxng:
+        chiave = c.chiave_searxng.strip()
+        intestazioni["Authorization"] = chiave if chiave.lower().startswith(("bearer ", "basic ")) else f"Bearer {chiave}"
+
+    async def una(testo: str) -> list[Risultato]:
+        r = await http.get(c.endpoint, params={"q": testo, "format": "json", "language": "it", "safesearch": "0",
+                                               "categories": "general"},
+                           headers=intestazioni, timeout=c.timeout, follow_redirects=False)  # fmt: skip
+        _controlla(r, "SearXNG")
+        if r.is_redirect:  # mai seguito: l'indirizzo è quello dell'amministratore
+            raise RicercaWebErrore(f"SearXNG: risposta di reindirizzamento (HTTP {r.status_code}), controlla l'indirizzo")
+        return [Risultato(x.get("title") or x.get("url"), x.get("url"), _corto(x.get("content")))
+                for x in (r.json().get("results") or []) if isinstance(x, dict) and x.get("url")]  # fmt: skip
+
+    risultati: list[Risultato] = []
+    if c.domini:
+        risultati = await una(f"{q} " + " OR ".join(f"site:{d}" for d in c.domini[:8]))
+    if len(risultati) < c.max_risultati:
+        risultati += await una(q)
+    return risultati
+
+
 def _controlla(r: httpx.Response, nome: str) -> None:
     if r.status_code == 401 or r.status_code == 403:
         raise RicercaWebErrore(f"{nome}: chiave non valida o non autorizzata (HTTP {r.status_code})")
@@ -213,7 +264,7 @@ def _controlla(r: httpx.Response, nome: str) -> None:
         raise RicercaWebErrore(f"{nome}: errore HTTP {r.status_code}")
 
 
-MOTORI = {"brave": _brave, "tavily": _tavily, "anthropic": _anthropic}
+MOTORI = {"brave": _brave, "tavily": _tavily, "anthropic": _anthropic, "searxng": _searxng}
 
 
 async def cerca(http: httpx.AsyncClient, c: Configurazione, domanda: str, *, ente_id: str | None = None,
@@ -246,12 +297,17 @@ def configurazione(imp, settings) -> Configurazione:
     """Configurazione dalla riga spec_impostazioni (o None) e dalle impostazioni dell'installazione."""
     from common import cifratura
 
-    chiave = None
-    if imp is not None and imp.ricerca_chiave_cifrata:
+    def decifra(cifrata: str | None, nome: str) -> str | None:
+        if not cifrata:
+            return None
         try:
-            chiave = cifratura.decifra(imp.ricerca_chiave_cifrata, settings.chiave_cifratura, "La chiave della ricerca web")
+            return cifratura.decifra(cifrata, settings.chiave_cifratura, nome)
         except cifratura.ErroreCifratura as e:
             log.warning("Ricerca web: %s", e)
+            return None
+
+    chiave = decifra(imp.ricerca_chiave_cifrata if imp is not None else None, "La chiave della ricerca web")
+    chiave_searxng = decifra(getattr(imp, "ricerca_searxng_chiave_cifrata", None), "La chiave del server SearXNG")
     domini = imp.ricerca_domini if imp is not None and imp.ricerca_domini is not None else DOMINI_PREDEFINITI
     return Configurazione(
         provider=(imp.ricerca_provider if imp is not None else None) or "nessuno",
@@ -263,4 +319,6 @@ def configurazione(imp, settings) -> Configurazione:
         llm_base_url=settings.llm_base_url if settings.llm_provider == "anthropic" else None,
         llm_chiave=settings.llm_api_key or None,
         timeout=float(getattr(settings, "specialistica_ricerca_web_timeout", TIMEOUT) or TIMEOUT),
+        indirizzo=getattr(imp, "ricerca_indirizzo", None),
+        chiave_searxng=chiave_searxng,
     )

@@ -5,7 +5,7 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
 
 ## 20/12/2026 – Archivio della normativa: documenti dell'ente per il RAG e giro dell'assistente con il battito
 
-Nessuna migrazione. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_normativa_rag_searxng.md`.
+Nessuna migrazione per questa parte. Istruzioni (insieme a SearXNG qui sotto): `deploy/datitec/aggiornamenti/2026-12-20_normativa_rag_searxng.md`.
 
 - **Documenti dell'ente nella cartella NORMATIVA** (`common/specialistica/cartella.py`): i file che l'ufficio mette
   nelle cartelle degli argomenti (PDF con testo, DOCX, ODT, TXT, MD, HTML) si leggono a ogni giro e si indicizzano
@@ -19,6 +19,45 @@ Nessuna migrazione. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_normati
   `dettagli.battito`), visibili in Archivi → Argomenti accanto a «Giro in corso»; all'arresto del worker il giro
   torna in coda e riparte al riavvio; un giro senza battito da 15 minuti si chiude come interrotto e riparte una
   volta («ripresa automatica»). Prima un giro interrotto restava «in corso» per 8 ore e bloccava «Aggiorna ora».
+
+## 20/12/2026 – Ricerca web gratuita con SearXNG; crediti di visura-api e SearXNG
+
+Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_normativa_rag_searxng.md`. Migrazione **0119**.
+
+- **Archivi → Ricerca web: motore SearXNG** (`common/specialistica/ricerca_web.py`, provider `searxng`): GET
+  `<indirizzo>/search?q=…&format=json&language=it&safesearch=0&categories=general`, risultati da `results[]`
+  (title, url, content); domini preferiti prima con `site:` e poi ovunque, come Tavily; stessa
+  pseudonimizzazione, stesso controllo e registro delle uscite (destinazione esterna: SearXNG gira la domanda ai
+  motori pubblici), stesso timeout `SPECIALISTICA_RICERCA_WEB_TIMEOUT` ed errori leggibili (403 = formato json
+  non attivo, 429, reindirizzamenti mai seguiti, risposta non json, server spento). Disponibile = provider
+  `searxng` + indirizzo valido; nessuna chiave obbligatoria, chiave facoltativa (intestazione `Authorization`)
+  se il server è protetto.
+- **Indirizzo del server** (migrazione **0119**: `spec_impostazioni.ricerca_indirizzo` e
+  `ricerca_searxng_chiave_cifrata`): `PUT /api/v1/specialistica/ricerca-web` con `indirizzo` (`""` lo toglie) e
+  `chiave_searxng` (cifrata, mai restituita: `chiave_searxng_impostata`). **SSRF**: l'indirizzo può stare nella
+  rete interna di Docker (`http://searxng:8080`), quindi lo imposta solo l'amministratore dell'ente (403 agli
+  altri, anche con «Usa» sulla scheda) e si controlla solo la forma con il nuovo
+  `common/rete.py: motivo_rifiuto_servizio` (http/https, host, niente credenziali, query o frammento); la
+  protezione degli indirizzi scelti dagli utenti (`motivo_rifiuto`, `verifica_url`, `scarica`) non cambia.
+- **App**: voce «SearXNG (gratuito, sul server dell'ente)» fra i motori (scelte che vanno a capo), campo
+  «Indirizzo del server SearXNG» (proposto `http://searxng:8080`) e chiave facoltativa al posto della chiave API,
+  riepilogo delle opzioni (Tavily 1.000 ricerche al mese gratis senza carta; Brave circa 1.000 al mese con il
+  credito di 5 dollari, carta richiesta; Anthropic 10 dollari ogni 1.000 ricerche, solo con Claude; SearXNG
+  gratuito sul server), guida «?» aggiornata, crediti in fondo alla pagina; risultati massimi da 1 a 20 come l'API.
+- **Configurazione delle voci**: la scheda Archivi → Ricerca web è «non configurata» (arancio) finché nessun motore
+  è disponibile; con SearXNG basta l'indirizzo (`common/configurazione_voci.py`).
+- **Docker**: servizio `searxng` (immagine ufficiale `searxng/searxng:2026.12.18-d370bd309`, profilo `ricerca`,
+  nessuna porta sull'host, rete di api e worker) nel compose della radice e in quello di produzione
+  (`deploy/docker/`); configurazione `deploy/searxng/settings.yml` in sola lettura (`use_default_settings`,
+  formati html e json, niente limiter, italiano, Google/Bing/Brave/Qwant oltre ai predefiniti); chiave
+  `SEARXNG_SECRET` dal `.env` (senza, SearXNG non parte), `SEARXNG_CONTACT_URL` facoltativa (Wikipedia),
+  ascolto solo IPv4, `cap_drop: ALL`, controllo di salute `/healthz`. Variabili commentate in `.env.example`,
+  `deploy/docker/.env.example`, `deploy/datitec/env.datitec.esempio`.
+- **Crediti**: visura-api (zornade, AGPL-3.0-only) e SearXNG (AGPL-3.0) citati come atti-pa e BetterCallClaude in
+  fondo ad Amministrazione (sul telefono in una riga), in menu utente → Informazioni, nella tabella del README, in
+  `NOTICE` e nel sito (Licenza, collegamenti); SearXNG anche in `crediti.dart`.
+- **Sito**: Guida di Archivi → Ricerca web, Assistente AI, Installazione (servizio, profilo `ricerca`,
+  variabili, uscite), AURA per i servizi IT, file per gli LLM, collegamenti, Novità.
 
 ## 20/12/2026 – Visure con i pulsanti reali del portale; webhook Bitrix24 con i campi «Dipendente»
 

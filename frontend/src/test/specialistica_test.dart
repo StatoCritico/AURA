@@ -4,6 +4,7 @@ import 'package:atti_pa/api/api_client.dart';
 import 'package:atti_pa/stato/voci_menu.dart';
 import 'package:atti_pa/ui/archivi/argomenti.dart';
 import 'package:atti_pa/ui/archivi/ricerca_web.dart';
+import 'package:atti_pa/ui/crediti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -161,6 +162,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Conto Termico 3.0'), findsOneWidget);
     expect(find.textContaining('[ENTE_1]'), findsOneWidget);
+  });
+
+  testWidgets('ricerca web: SearXNG con l\'indirizzo al posto della chiave', (tester) async {
+    final inviati = <Map<String, dynamic>>[];
+    var config = <String, dynamic>{'provider': 'nessuno', 'chiave_impostata': false, 'indirizzo': '',
+        'chiave_searxng_impostata': false, 'domini_preferiti': <String>[], 'max_risultati': 5};
+    final client = MockClient((r) async {
+      if (r.method == 'PUT') {
+        final d = jsonDecode(r.body) as Map<String, dynamic>;
+        inviati.add(d);
+        config = {...config, ...Map.of(d)..remove('chiave_searxng'), 'chiave_searxng_impostata': d.containsKey('chiave_searxng')};
+        return _json(config);
+      }
+      return _json(config);
+    });
+    await _apri(tester, client, const RicercaWebPanel());
+    expect(find.textContaining('1.000 ricerche al mese, senza carta di credito'), findsOneWidget); // Tavily
+    expect(find.textContaining('SearXNG: gratuito e senza chiave'), findsOneWidget);
+    await tester.tap(find.text('SearXNG (gratuito, sul server dell\'ente)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Chiave API'), findsNothing); // nessuna chiave API: l'indirizzo
+    final indirizzo = find.widgetWithText(TextField, 'Indirizzo del server SearXNG');
+    expect(indirizzo, findsOneWidget);
+    expect(tester.widget<TextField>(indirizzo).controller!.text, indirizzoSearxngPredefinito);
+    await tester.enterText(indirizzo, 'searxng:8080');
+    await tester.tap(find.text('Salva'));
+    await tester.pumpAndSettle();
+    expect(inviati, isEmpty); // indirizzo senza http://
+    await tester.enterText(indirizzo, 'http://searxng:8080');
+    await tester.tap(find.text('Salva'));
+    await tester.pumpAndSettle();
+    expect(inviati.single, {
+      'provider': 'searxng',
+      'domini_preferiti': <String>[],
+      'max_risultati': 5,
+      'indirizzo': 'http://searxng:8080',
+    });
+    expect(find.text('Solo se il server è protetto (intestazione Authorization)'), findsOneWidget);
+    expect(find.byType(CreditiPagina), findsOneWidget);
   });
 
   testWidgets('argomenti: fonti regionali, filtri per ambito e regione, bando nel modulo', (tester) async {

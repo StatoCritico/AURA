@@ -25,8 +25,9 @@ i passaggi delle fonti, poi chiede al modello una risposta che li citi, infine c
 - **Regione**: con un argomento, la regione in cui si opera (predefinita quella dell'ente): norme regionali e
   bandi aperti con scadenza. Se per la regione non ci sono elenchi, lo dice e usa le norme nazionali.
 - **Opzioni**: «Integra con il RAG» (archivio documentale dell'ente); «Integra con ricerche su internet»
-  (motore configurato in Archivi → Ricerca web: Brave Search, Tavily o la ricerca web di Anthropic; la domanda
-  esce **pseudonimizzata**).
+  (motore configurato in Archivi → Ricerca web: Tavily, Brave Search, la ricerca web di Anthropic o SearXNG,
+  gratuito, in un contenitore sul server dell'ente con l'indirizzo al posto della chiave; la domanda esce
+  **pseudonimizzata**).
 - **Fonti dello specialistico**: elenchi per argomento aggiornati ogni notte (testi vigenti da Normattiva,
   novità dai portali ufficiali **da confermare**), distribuiti come pacchetti da un server di distribuzione e
   mai applicati da soli; si gestiscono in Archivi → Argomenti (@/guida/archivi.html#argomenti). L'argomento

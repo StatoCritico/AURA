@@ -10,10 +10,11 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
-/// In fondo ad Amministrazione i riconoscimenti ad atti-pa e a BetterCallClaude Italia, con i link.
+/// In fondo ad Amministrazione i riconoscimenti ad atti-pa, a BetterCallClaude Italia, a visura-api e a
+/// SearXNG, con i link.
 void main() {
-  testWidgets('Amministrazione: riconoscimenti ad atti-pa e a BetterCallClaude Italia', (tester) async {
-    tester.view.physicalSize = const Size(2400, 1200);
+  Future<void> apri(WidgetTester tester, Size schermo) async {
+    tester.view.physicalSize = schermo;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final api = ApiClient(
@@ -46,11 +47,29 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  testWidgets('Amministrazione: riconoscimenti ad atti-pa, BetterCallClaude Italia, visura-api e SearXNG', (tester) async {
+    await apri(tester, const Size(2400, 1200));
     expect(find.textContaining('atti-pa – Francesco Bertozzi'), findsOneWidget);
     expect(find.textContaining('BetterCallClaude Italia – Federico Cesconi'), findsOneWidget);
     expect(find.text('bettercallclaude.it'), findsOneWidget);
     expect(find.byTooltip(urlBetterCallClaude), findsOneWidget);
     expect(find.byTooltip(urlBetterCallClaudeGitHub), findsOneWidget);
     expect(find.byTooltip(urlAttiPa), findsOneWidget);
+    expect(find.textContaining('Visura API – zornade'), findsOneWidget);
+    expect(find.byTooltip(urlVisuraApi), findsOneWidget);
+    expect(find.textContaining('SearXNG'), findsOneWidget);
+    expect(find.byTooltip(urlSearxng), findsOneWidget);
+  });
+
+  testWidgets('Amministrazione sul telefono: atti-pa per esteso, gli altri riconoscimenti in una riga', (tester) async {
+    await apri(tester, const Size(390, 844));
+    expect(find.textContaining('atti-pa – Francesco Bertozzi'), findsOneWidget);
+    expect(find.byType(CreditiTerziCompatti), findsOneWidget);
+    expect(find.text('Visura API – zornade'), findsOneWidget);
+    expect(find.byTooltip(urlVisuraApi), findsOneWidget);
+    expect(find.byTooltip(urlSearxng), findsOneWidget);
+    expect(find.byTooltip(urlBetterCallClaudeGitHub), findsOneWidget);
   });
 }

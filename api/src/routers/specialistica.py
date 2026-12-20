@@ -15,7 +15,10 @@
   fonti, campi `ambito`, `regione` e dei bandi nelle fonti;
 - `GET/PUT /ricerca-web`, `POST /ricerca-web/prova`: motore di ricerca (chiave cifrata, mai
   restituita: `chiave_impostata`; `chiave: ""` la toglie, chiave assente la lascia), domini
-  preferiti, risultati massimi (Archivi → Ricerca web).
+  preferiti, risultati massimi (Archivi → Ricerca web). SearXNG (20/12/2026): `indirizzo` del
+  server (es. http://searxng:8080; `""` lo toglie) e `chiave_searxng` facoltativa (cifrata, come la
+  chiave); l'indirizzo può stare nella rete interna di Docker, quindi lo imposta solo
+  l'amministratore dell'ente e si controlla solo la forma (common/rete.py, motivo_rifiuto_servizio).
 """
 
 from __future__ import annotations
@@ -34,8 +37,8 @@ from sqlalchemy import func, or_, select
 from auth.gruppi import controlla_voce, richiede_voce
 from deps import audit, autenticato, db, ente_id, impostazioni, notifica, risorse, utente
 from web import ErroreApi, corpo, nessun_contenuto
-from common import cifratura, coda
-from common.models import PacchettoImportato
+from common import cifratura, coda, rete
+from common.models import PacchettoImportato, Ruolo
 from common.pacchetti import PacchettoNonValido, analizza, da_zip, importa, leggi_pacchetto
 from common.specialistica import giro, server
 from common.specialistica import modelli as M
@@ -121,8 +124,10 @@ class ServerIn(BaseModel):
 
 
 class RicercaWebIn(BaseModel):
-    provider: Literal["nessuno", "brave", "tavily", "anthropic"] | None = None
+    provider: Literal["nessuno", "brave", "tavily", "anthropic", "searxng"] | None = None
     chiave: str | None = Field(None, max_length=500)
+    indirizzo: str | None = Field(None, max_length=500)  # searxng; "" lo toglie
+    chiave_searxng: str | None = Field(None, max_length=500)  # searxng, facoltativa; "" la toglie
     domini_preferiti: list[str] | None = None
     max_risultati: int | None = Field(None, ge=1, le=20)
 
@@ -567,6 +572,8 @@ async def applica_server():
 def vista_ricerca_web(imp: M.SpecImpostazioni | None) -> dict:
     conf = W.configurazione(imp, impostazioni())
     return {"provider": conf.provider, "chiave_impostata": bool(imp and imp.ricerca_chiave_cifrata),
+            "indirizzo": conf.indirizzo or "",
+            "chiave_searxng_impostata": bool(imp and imp.ricerca_searxng_chiave_cifrata),
             "domini_preferiti": conf.domini, "max_risultati": conf.max_risultati,
             "disponibile": conf.disponibile, "anthropic_disponibile": impostazioni().llm_provider == "anthropic",
             "provider_ammessi": list(W.PROVIDER)}  # fmt: skip
@@ -589,13 +596,24 @@ async def imposta_ricerca_web():
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
                             "Il motore Anthropic si usa solo con LLM_PROVIDER=anthropic")  # fmt: skip
         imp.ricerca_provider = dati["provider"]
-    if "chiave" in dati:
-        chiave = (dati["chiave"] or "").strip()
+    if "indirizzo" in dati:
+        indirizzo = (dati["indirizzo"] or "").strip()
+        # SSRF: l'indirizzo del server SearXNG può essere interno (http://searxng:8080), quindi solo
+        # l'amministratore dell'ente lo imposta, come i server MCP (Archivi → Server MCP)
+        if indirizzo != (imp.ricerca_indirizzo or "") and not utente().ha_ruolo(Ruolo.ADMIN):
+            raise ErroreApi(HTTPStatus.FORBIDDEN, "L'indirizzo del server SearXNG lo imposta solo l'amministratore dell'ente")
+        if indirizzo and (motivo := rete.motivo_rifiuto_servizio(indirizzo)):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, motivo)
+        imp.ricerca_indirizzo = indirizzo.rstrip("/") or None
+    for campo, colonna in (("chiave", "ricerca_chiave_cifrata"), ("chiave_searxng", "ricerca_searxng_chiave_cifrata")):
+        if campo not in dati:
+            continue
+        chiave = (dati[campo] or "").strip()
         if not chiave:
-            imp.ricerca_chiave_cifrata = None
+            setattr(imp, colonna, None)
         else:
             try:
-                imp.ricerca_chiave_cifrata = cifratura.cifra(chiave, impostazioni().chiave_cifratura)
+                setattr(imp, colonna, cifratura.cifra(chiave, impostazioni().chiave_cifratura))
             except cifratura.ErroreCifratura as e:
                 raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, str(e)) from e
     if "domini_preferiti" in dati:
@@ -604,8 +622,9 @@ async def imposta_ricerca_web():
         imp.ricerca_max_risultati = dati["max_risultati"]
     imp.modificato_da = utente().username
     imp.updated_at = M.adesso()
+    segreti = ("chiave", "chiave_searxng")
     audit(sessione, utente(), "spec_impostazioni", ente_id(), "RICERCA_WEB",
-          {"campi": sorted(k for k in dati if k != "chiave") + (["chiave"] if "chiave" in dati else [])})  # fmt: skip
+          {"campi": sorted(k for k in dati if k not in segreti) + [k for k in segreti if k in dati]})  # fmt: skip
     await sessione.commit()
     return vista_ricerca_web(imp)
 
@@ -617,7 +636,8 @@ async def prova_ricerca_web():
     sessione = db()
     conf = W.configurazione(await M.impostazioni(sessione, ente_id()), impostazioni())
     if not conf.disponibile:
-        raise ErroreApi(HTTPStatus.CONFLICT, "Ricerca web non configurata: scegli il motore e inserisci la chiave")
+        raise ErroreApi(HTTPStatus.CONFLICT, "Ricerca web non configurata: scegli il motore e inserisci la chiave "
+                                             "(per SearXNG l'indirizzo del server)")  # fmt: skip
     try:
         async with httpx.AsyncClient(timeout=conf.timeout) as http:
             esito = await W.cerca(http, conf, dati.domanda, ente_id=ente_id(), utente=utente().username,

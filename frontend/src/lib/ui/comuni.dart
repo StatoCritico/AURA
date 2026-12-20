@@ -1156,6 +1156,10 @@ void mostraInformazioni(BuildContext context) {
       const CreditiAttiPa(),
       const SizedBox(height: 4),
       const CreditiBetterCallClaude(),
+      const SizedBox(height: 4),
+      const CreditiVisuraApi(),
+      const SizedBox(height: 4),
+      const CreditiSearxng(),
       const SizedBox(height: 12),
       const ElencoComponentiEsterni(),
     ],
@@ -1234,6 +1238,76 @@ class CreditiBetterCallClaude extends StatelessWidget {
         const _LinkCrediti('bettercallclaude.it', urlBetterCallClaude),
         Text(' · ', style: stile),
         const _LinkCrediti('Repository su GitHub', urlBetterCallClaudeGitHub),
+      ],
+    );
+  }
+}
+
+/// Repository di visura-api (zornade, AGPL-3.0-only; vendor/visura-api, NOTICE), da cui deriva il
+/// servizio visure-sister delle visure catastali.
+const urlVisuraApi = 'https://github.com/zornade/visura-api';
+
+/// Repository di SearXNG (AGPL-3.0), il motore di ricerca su internet gratuito sul server dell'ente.
+const urlSearxng = 'https://github.com/searxng/searxng';
+
+/// Riconoscimento a visura-api: una riga sotto quelle di atti-pa e BetterCallClaude, in fondo alla
+/// pagina Amministrazione e nelle informazioni (attribuzione chiesta dal NOTICE di visura-api).
+class CreditiVisuraApi extends StatelessWidget {
+  const CreditiVisuraApi({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final stile = Theme.of(context).textTheme.bodySmall;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text('Visure catastali con il servizio visure-sister, derivato da «Visura API – zornade» (AGPL-3.0). ',
+            style: stile),
+        const _LinkCrediti('Repository su GitHub', urlVisuraApi),
+      ],
+    );
+  }
+}
+
+/// Riconoscimento a SearXNG: una riga sotto quella di visura-api, in fondo alla pagina
+/// Amministrazione e nelle informazioni.
+class CreditiSearxng extends StatelessWidget {
+  const CreditiSearxng({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final stile = Theme.of(context).textTheme.bodySmall;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text('Ricerca su internet gratuita con «SearXNG» (AGPL-3.0), sul server dell\'ente. ', style: stile),
+        const _LinkCrediti('Repository su GitHub', urlSearxng),
+      ],
+    );
+  }
+}
+
+/// Su schermi stretti (telefono) i riconoscimenti dopo quello di atti-pa stanno in una riga sola,
+/// con gli stessi nomi e link di CreditiBetterCallClaude, CreditiVisuraApi e CreditiSearxng.
+class CreditiTerziCompatti extends StatelessWidget {
+  const CreditiTerziCompatti({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final stile = Theme.of(context).textTheme.bodySmall;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text('Riconoscimenti: ', style: stile),
+        const _LinkCrediti('BetterCallClaude Italia – Federico Cesconi', urlBetterCallClaudeGitHub),
+        Text(' · ', style: stile),
+        const _LinkCrediti('Visura API – zornade', urlVisuraApi),
+        Text(' · ', style: stile),
+        const _LinkCrediti('SearXNG', urlSearxng),
+        Text(' (AGPL-3.0)', style: stile),
       ],
     );
   }

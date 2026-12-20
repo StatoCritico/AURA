@@ -1,6 +1,6 @@
 """Assistente specialistico via HTTP: argomenti e fonti (aggiunta, modifica, conferma, cancellazione
 logica), permessi delle schede Archivi → Argomenti e Ricerca web, stato e «Aggiorna ora», server di
-distribuzione, ricerca web (chiave cifrata, prova), assistente con argomento (LLM finto: prompt
+distribuzione, ricerca web (chiave cifrata, prova, SearXNG con l'indirizzo), assistente con argomento (LLM finto: prompt
 dell'esperto, passaggi delle fonti, fonti_usate) e informazioni con gli argomenti.
     cd api/tests && python test_specialistica_api.py
 """
@@ -268,6 +268,48 @@ class SpecialisticaApi(unittest.TestCase):
         self.assertNotIn("Mario Rossi", r.get_json()["domanda_inviata"])
         self.assertTrue(c.get(f"{P}/stato", base_url=ENTE).get_json()["ricerca_web"]["configurata"])
         self.assertFalse(c.put(f"{P}/ricerca-web", base_url=ENTE, json={"chiave": ""}).get_json()["chiave_impostata"])
+
+    def test_ricerca_web_searxng(self):
+        """SearXNG (20/12/2026): indirizzo al posto della chiave, interno ammesso solo
+        all'amministratore, forma controllata, chiave facoltativa mai restituita, «Prova»."""
+        tecnico = self._client()  # gruppo Tecnici, «Usa» su Ricerca web, ma non amministratore
+        r = tecnico.put(f"{P}/ricerca-web", base_url=ENTE, json={"provider": "searxng", "indirizzo": "http://searxng:8080"})
+        self.assertEqual(r.status_code, 403, r.get_data(as_text=True))
+        c = self._client("admin")
+        for cattivo in ("ftp://searxng:8080", "http://utente:segreto@searxng:8080", "http://searxng:8080/?q=x"):
+            r = c.put(f"{P}/ricerca-web", base_url=ENTE, json={"provider": "searxng", "indirizzo": cattivo})
+            self.assertEqual(r.status_code, 422, cattivo)
+        r = c.put(f"{P}/ricerca-web", base_url=ENTE, json={"provider": "searxng", "indirizzo": "http://searxng:8080/",
+                                                            "chiave_searxng": "segreta-searxng"})  # fmt: skip
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        v = r.get_json()
+        self.assertEqual((v["provider"], v["indirizzo"], v["disponibile"]), ("searxng", "http://searxng:8080", True))
+        self.assertTrue(v["chiave_searxng_impostata"])
+        self.assertNotIn("segreta-searxng", r.get_data(as_text=True))
+        self.assertIn("searxng", v["provider_ammessi"])
+        # il tecnico salva gli altri campi (stesso indirizzo) ma non lo cambia
+        r = tecnico.put(f"{P}/ricerca-web", base_url=ENTE, json={"indirizzo": "http://searxng:8080", "max_risultati": 3})
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+
+        async def finto(http, conf, q):
+            self.assertEqual((conf.endpoint, conf.chiave_searxng), ("http://searxng:8080/search", "segreta-searxng"))
+            return [W.Risultato("GSE", "https://www.gse.it/ct", "Conto termico")]
+
+        originale = W.MOTORI["searxng"]
+        W.MOTORI["searxng"] = finto
+        try:
+            r = c.post(f"{P}/ricerca-web/prova", base_url=ENTE, json={"domanda": "Conto termico per l'ing. Mario Rossi"})
+        finally:
+            W.MOTORI["searxng"] = originale
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        self.assertEqual(r.get_json()["risultati"][0]["url"], "https://www.gse.it/ct")
+        self.assertNotIn("Mario Rossi", r.get_json()["domanda_inviata"])
+        self.assertTrue(c.get(f"{P}/stato", base_url=ENTE).get_json()["ricerca_web"]["configurata"])
+        # senza indirizzo il motore non è disponibile e la prova risponde 409
+        v = c.put(f"{P}/ricerca-web", base_url=ENTE, json={"indirizzo": "", "chiave_searxng": ""}).get_json()
+        self.assertEqual((v["indirizzo"], v["chiave_searxng_impostata"], v["disponibile"]), ("", False, False))
+        self.assertEqual(c.post(f"{P}/ricerca-web/prova", base_url=ENTE, json={"domanda": "prova"}).status_code, 409)
+        c.put(f"{P}/ricerca-web", base_url=ENTE, json={"provider": "nessuno"})
 
     def test_assistente_con_argomento(self):
         c = self._client()

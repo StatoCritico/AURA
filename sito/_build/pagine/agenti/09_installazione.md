@@ -31,8 +31,10 @@ Procedura completa con i comandi: @/installazione.html · Percorso breve dai req
    e Utenti; in Archivi: Server MCP, Argomenti (regione dell'ente), Ricerca web.
 7. **Profili facoltativi** (@/installazione.html#profili), già nel file di Compose, senza porte pubblicate: `visure`
    (visure-sister, chiave `VISURA_API_KEY`), `mcp` (mcp-specialistica, mcp-normattiva-adellorto, da registrare in
-   Archivi → Server MCP), `strumenti` (phpMyAdmin sulla porta 8081, solo quando serve); sempre attivi con
-   `COMPOSE_PROFILES=visure,mcp`.
+   Archivi → Server MCP), `ricerca` (motore di ricerca SearXNG per le ricerche su internet dell'assistente,
+   gratuito: chiave casuale `SEARXNG_SECRET`, configurazione `deploy/searxng/settings.yml`, poi Archivi → Ricerca
+   web → SearXNG con l'indirizzo `http://searxng:8080`), `strumenti` (phpMyAdmin sulla porta 8081, solo quando
+   serve); sempre attivi con `COMPOSE_PROFILES=visure,mcp,ricerca`.
 8. **Verifica**: `/api/v1/ready` e Amministrazione → Stato dei servizi. **Copie di sicurezza**: lo script di
    backup nel cron ogni notte (@/installazione.html#copie-di-sicurezza). **Aggiornamenti**: nuova versione
    delle immagini e migrazioni SQL numerate, sempre con una copia prima (@/installazione.html#aggiornamenti).

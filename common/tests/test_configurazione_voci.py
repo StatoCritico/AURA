@@ -38,6 +38,7 @@ def tutto_configurato() -> CV.Contesto:
         server_mcp=[{"codice": "zornade", "attivo": True, "url": True, "chiave": True}],
         cartella_contratti=True,
         webhook_bitrix=True,
+        ricerca_web=True,
     )
 
 
@@ -59,7 +60,7 @@ class Registro(unittest.TestCase):
         non_configurate = {k for k, s in stati.items() if not s.configurata}
         self.assertEqual(non_configurate, {
             "patrimonio.visure", "atti.controllo", "atti.assistente", "archivi.monitor_convenzioni",
-            "archivi.server_mcp", "archivi.webhook", "trasparenza.verifiche_anac", "amministrazione.rag", "amministrazione.posta",
+            "archivi.server_mcp", "archivi.webhook", "archivi.ricerca_web", "trasparenza.verifiche_anac", "amministrazione.rag", "amministrazione.posta",
         })  # fmt: skip
         # facoltativi per scelta: mai arancio
         for chiave in ("amministrazione.riservatezza", "amministrazione.accesso", "home", "atti", "patrimonio.mappa",
@@ -122,6 +123,19 @@ class Registro(unittest.TestCase):
             with mock.patch.dict(os.environ, {"AURA_ARCHIVIO_CONTRATTI": str(Path(d) / "manca")}):
                 self.assertFalse(asyncio.run(CV.cartella_montata()))
 
+
+    def test_ricerca_web_con_searxng(self):
+        """La scheda Ricerca web è configurata quando il motore è disponibile, anche SearXNG con il
+        solo indirizzo (nessuna chiave); senza indirizzo resta in arancio."""
+        from common.specialistica import ricerca_web as W
+
+        c = tutto_configurato()
+        c.ricerca_web = W.Configurazione(provider="searxng", indirizzo="http://searxng:8080").disponibile
+        self.assertTrue(CV.valuta(c)["archivi.ricerca_web"].configurata)
+        c.ricerca_web = W.Configurazione(provider="searxng").disponibile
+        stato = CV.valuta(c)["archivi.ricerca_web"]
+        self.assertFalse(stato.configurata)
+        self.assertIn("Archivi → Ricerca web", stato.mancanti[0].dove)
 
 
 class TestWebhookBitrix(unittest.TestCase):

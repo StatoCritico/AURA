@@ -244,6 +244,36 @@ services:
     depends_on:
       mysql: { condition: service_healthy }
 
+  # Motore di ricerca su internet gratuito per l'assistente (Archivi → Ricerca web → SearXNG, indirizzo
+  # http://searxng:8080): SearXNG (https://github.com/searxng/searxng, AGPL-3.0), immagine ufficiale
+  # con il tag fissato. Nessuna porta sull'host: lo raggiungono API e worker sulla rete interna.
+  # Configurazione deploy/searxng/settings.yml (sola lettura); la chiave segreta è SEARXNG_SECRET del
+  # .env (openssl rand -hex 32): senza, resta «ultrasecretkey», il valore di fabbrica che SearXNG
+  # rifiuta, e il servizio non parte.
+  #   docker compose --profile ricerca up -d searxng
+  searxng:
+    container_name: aura-searxng
+    image: searxng/searxng:2026.12.18-d370bd309
+    profiles: [ricerca]
+    restart: unless-stopped
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:-ultrasecretkey}
+      # facoltativo: pagina o email di contatto, richiesta da Wikipedia e Wikidata (senza, restano spenti)
+      SEARXNG_CONTACT_URL: ${SEARXNG_CONTACT_URL:-}
+      SEARXNG_BASE_URL: http://searxng:8080/
+      GRANIAN_HOST: 0.0.0.0  # solo IPv4: parte anche sui server con IPv6 spento
+      FORCE_OWNERSHIP: "false"  # non cambiare il proprietario del file montato
+    volumes:
+      - ./deploy/searxng/settings.yml:/etc/searxng/settings.yml:ro
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "/usr/local/searxng/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=4)"]
+      interval: 60s
+      start_period: 30s
+      retries: 3
+
 volumes:
   visure-dati:  # file temporanei dei lavori del servizio visure (cancellati dopo la copia in VISURE)
   mysql:

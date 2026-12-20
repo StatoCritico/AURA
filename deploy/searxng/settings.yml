@@ -1,0 +1,53 @@
+# SearXNG per la ricerca web dell'assistente di AURA (Archivi → Ricerca web → SearXNG,
+# indirizzo http://searxng:8080). Montato in sola lettura in /etc/searxng/settings.yml dal servizio
+# `searxng` di docker compose (profilo `ricerca`); vale tutto il resto della configurazione
+# predefinita di SearXNG (use_default_settings).
+#
+# La chiave segreta NON sta qui: arriva dalla variabile SEARXNG_SECRET del file .env
+# (openssl rand -hex 32), che sostituisce server.secret_key. Senza, SearXNG non parte.
+#
+# SearXNG: https://github.com/searxng/searxng (AGPL-3.0). Documentazione delle impostazioni:
+# https://docs.searxng.org/admin/settings/index.html
+
+use_default_settings: true
+
+general:
+  instance_name: "AURA ricerca"
+  enable_metrics: false
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "it"
+  # json serve ad AURA (GET /search?format=json); senza, SearXNG risponde 403
+  formats:
+    - html
+    - json
+
+server:
+  # raggiungibile solo dalla rete interna di Docker (nessuna porta sull'host): niente limiter,
+  # che bloccherebbe le richieste automatiche di AURA
+  limiter: false
+  public_instance: false
+  image_proxy: false
+  method: "GET"
+
+ui:
+  default_locale: "it"
+
+outgoing:
+  request_timeout: 5.0
+  max_request_timeout: 10.0
+
+# Motori della categoria «general» (quella che usa AURA): ai predefiniti attivi (DuckDuckGo,
+# Wikipedia, Wikidata) si aggiungono Google, Bing, Brave e Qwant. Se un motore viene bloccato
+# (CAPTCHA, troppe richieste) SearXNG lo sospende per un po' e usa gli altri.
+engines:
+  - name: google
+    disabled: false
+  - name: bing
+    disabled: false
+  - name: brave
+    disabled: false
+  - name: qwant
+    disabled: false

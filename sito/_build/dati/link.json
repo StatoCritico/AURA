@@ -492,6 +492,24 @@
      "fonte": "ui/archivi/ricerca_web.dart"
     },
     {
+     "nome": "SearXNG",
+     "url": "https://github.com/searxng/searxng",
+     "descrizione": "Metamotore di ricerca libero (AGPL-3.0) che gira in un contenitore sul server dell'ente: ricerca web gratuita e senza chiave per l'assistente.",
+     "usato_in": "Archivi → Ricerca web → SearXNG; servizio searxng di docker compose (profilo ricerca)",
+     "verificato": "2026-12-20",
+     "verifica": "git ls-remote del repository; immagine searxng/searxng su Docker Hub provata in un contenitore",
+     "fonte": "crediti.dart (searxng); docker-compose.yml; deploy/searxng/settings.yml"
+    },
+    {
+     "nome": "Documentazione di SearXNG",
+     "url": "https://docs.searxng.org/",
+     "descrizione": "Installazione con Docker e impostazioni (settings.yml) di SearXNG.",
+     "usato_in": "Installazione (servizio searxng)",
+     "verificato": "2026-12-20",
+     "verifica": "richiesta HTTP",
+     "fonte": "deploy/searxng/settings.yml"
+    },
+    {
      "nome": "Model Context Protocol",
      "url": "https://modelcontextprotocol.io/",
      "descrizione": "Protocollo aperto con cui AURA usa server di dati esterni ed è a sua volta un server MCP.",

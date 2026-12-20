@@ -370,6 +370,107 @@ class SuDatabase(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(W.RicercaWebErrore):
                 await W.cerca(http, W.Configurazione(provider="brave", chiave="k"), "x")
 
+    async def test_ricerca_web_searxng(self):
+        """SearXNG sul server dell'ente: GET <indirizzo>/search in json, domini preferiti prima (site:),
+        domanda pseudonimizzata e registrata come uscita esterna, nessuna chiave obbligatoria."""
+        riservatezza.configura(self.sessioni)
+        ricevute: list[httpx.Request] = []
+
+        def searxng(r: httpx.Request) -> httpx.Response:
+            ricevute.append(r)
+            self.assertEqual((r.url.scheme, r.url.host, r.url.port, r.url.path), ("http", "searxng", 8080, "/search"))
+            if "site:" in r.url.params["q"]:
+                return httpx.Response(200, json={"query": "x", "results": [
+                    {"title": "Conto Termico", "url": "https://www.gse.it/ct", "content": "Regole  applicative"}]})  # fmt: skip
+            return httpx.Response(200, json={"results": [
+                {"title": "Blog", "url": "https://blog.example.com/x", "content": "Opinioni"},
+                {"title": "Doppio", "url": "https://www.gse.it/ct", "content": "di nuovo"},
+                {"url": "https://altro.example.org/senza-titolo"},
+                {"title": "Senza url"},
+            ]})  # fmt: skip
+
+        c = W.Configurazione(provider="searxng", indirizzo="http://searxng:8080/", domini=["gse.it"], max_risultati=3)
+        self.assertTrue(c.disponibile)
+        self.assertEqual(c.endpoint, "http://searxng:8080/search")
+        domanda = "Il sig. Mario Rossi, codice fiscale RSSMRA80A01H501U, chiede del Conto Termico"
+        async with httpx.AsyncClient(transport=httpx.MockTransport(searxng)) as http:
+            esito = await W.cerca(http, c, domanda, ente_id=ENTE, utente="tecnico")
+        self.assertEqual(len(ricevute), 2)  # prima i domini preferiti, poi ovunque
+        primo = ricevute[0].url.params
+        self.assertEqual((primo["format"], primo["language"], primo["safesearch"], primo["categories"]),
+                         ("json", "it", "0", "general"))  # fmt: skip
+        self.assertIn("site:gse.it", primo["q"])
+        for r in ricevute:
+            self.assertNotIn("RSSMRA80A01H501U", r.url.params["q"])
+            self.assertNotIn("Mario Rossi", r.url.params["q"])
+            self.assertNotIn("Authorization", r.headers)  # nessuna chiave
+        self.assertEqual([r.url for r in esito.risultati],
+                         ["https://www.gse.it/ct", "https://blog.example.com/x", "https://altro.example.org/senza-titolo"])  # fmt: skip
+        self.assertEqual(esito.risultati[0].estratto, "Regole applicative")
+        self.assertEqual(esito.risultati[2].titolo, "https://altro.example.org/senza-titolo")
+        async with self.sessioni() as db:
+            righe = (await db.scalars(select(UscitaRegistrata))).all()
+            self.assertEqual(len(righe), 1)
+            self.assertIn("Ricerca web searxng", righe[0].destinazione)
+
+        # senza domini preferiti: una sola richiesta; chiave facoltativa nell'intestazione Authorization
+        ricevute.clear()
+        c = W.Configurazione(provider="searxng", indirizzo="http://searxng:8080", chiave_searxng="segreta", max_risultati=1)
+        async with httpx.AsyncClient(transport=httpx.MockTransport(searxng)) as http:
+            esito = await W.cerca(http, c, "conto termico")
+        self.assertEqual(len(ricevute), 1)
+        self.assertEqual(ricevute[0].headers["Authorization"], "Bearer segreta")
+        self.assertEqual(len(esito.risultati), 1)
+
+    async def test_ricerca_web_searxng_errori_e_disponibilita(self):
+        # disponibile solo con un indirizzo valido; la chiave di Brave non basta
+        self.assertFalse(W.Configurazione(provider="searxng").disponibile)
+        self.assertFalse(W.Configurazione(provider="searxng", chiave="k").disponibile)
+        for cattivo in ("searxng:8080", "ftp://searxng", "http://u:p@searxng:8080", "http://searxng:8080/?q=x"):
+            self.assertFalse(W.Configurazione(provider="searxng", indirizzo=cattivo).disponibile, cattivo)
+        with self.assertRaises(W.RicercaWebErrore):
+            async with httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(200))) as http:
+                await W.cerca(http, W.Configurazione(provider="searxng"), "x")
+        c = W.Configurazione(provider="searxng", indirizzo="http://searxng:8080", timeout=2)
+
+        async def prova(gestore) -> str:
+            async with httpx.AsyncClient(transport=httpx.MockTransport(gestore)) as http:
+                with self.assertRaises(W.RicercaWebErrore) as e:
+                    await W.cerca(http, c, "conto termico")
+            return str(e.exception)
+
+        self.assertIn("HTTP 403", await prova(lambda r: httpx.Response(403)))  # format json non abilitato
+        self.assertIn("HTTP 429", await prova(lambda r: httpx.Response(429)))  # limiter
+        self.assertIn("HTTP 500", await prova(lambda r: httpx.Response(500)))
+        self.assertIn("reindirizzamento", await prova(lambda r: httpx.Response(302, headers={"Location": "http://10.0.0.1/"})))
+        self.assertIn("non leggibile", await prova(lambda r: httpx.Response(200, text="<html>pagina</html>")))
+
+        def lento(r):
+            raise httpx.ReadTimeout("lento", request=r)
+
+        def spento(r):
+            raise httpx.ConnectError("rifiutata", request=r)
+
+        self.assertIn("entro 2 s", await prova(lento))
+        self.assertIn("non raggiungibile", await prova(spento))
+
+    def test_ricerca_web_configurazione_searxng(self):
+        from types import SimpleNamespace
+
+        from common import cifratura
+
+        chiave_cif = "x" * 32
+        imp = M.SpecImpostazioni(ente_id=ENTE, ricerca_provider="searxng", ricerca_max_risultati=4,
+                                 ricerca_indirizzo="http://searxng:8080",
+                                 ricerca_searxng_chiave_cifrata=cifratura.cifra("segreta", chiave_cif))  # fmt: skip
+        settings = SimpleNamespace(chiave_cifratura=chiave_cif, llm_provider="ollama", llm_model=None, llm_base_url=None,
+                                   llm_api_key=None, specialistica_ricerca_web_timeout=7)  # fmt: skip
+        conf = W.configurazione(imp, settings)
+        self.assertEqual((conf.provider, conf.indirizzo, conf.chiave_searxng, conf.chiave, conf.timeout),
+                         ("searxng", "http://searxng:8080", "segreta", None, 7.0))  # fmt: skip
+        self.assertTrue(conf.disponibile)
+        self.assertIn("searxng", W.PROVIDER)
+
     # --- server di distribuzione -------------------------------------------------------------------
 
     async def test_server(self):

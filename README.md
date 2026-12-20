@@ -35,11 +35,13 @@ Informazioni e licenza) e indicazione che si tratta di una versione modificata.
 **Crediti.** AURA nasce da [atti-pa](https://github.com/francesco74/atti-pa) di Francesco Bertozzi
 (interfaccia, database e funzioni) e ne usa la libreria [pa-common](https://github.com/francesco74/pa-common)
 dall'originale, senza fork. Il riconoscimento è anche nell'interfaccia: in fondo alla pagina Amministrazione e in
-menu utente → Informazioni e licenza, con il link al progetto originale. Componenti di terzi:
+menu utente → Informazioni e licenza, con il link al progetto originale, insieme a quelli a BetterCallClaude Italia,
+a visura-api (zornade) e a SearXNG. Componenti di terzi:
 
 | Componente | Licenza | Uso in AURA |
 |---|---|---|
 | [zornade/visura-api](https://github.com/zornade/visura-api) | AGPL-3.0-only | visure catastali da SISTER e dalla Consultazione personale: servizio `visure-sister` derivato da visura-api (accesso assistito SPID/CIE, scarico PDF/XML; originale in `vendor/visura-api`), profilo `visure` |
+| [SearXNG](https://github.com/searxng/searxng) (immagine ufficiale `searxng/searxng`, tag fissato) | AGPL-3.0 | motore di ricerca su internet gratuito sul server dell'ente per «Integra con ricerche su internet» dell'assistente: servizio `searxng`, profilo `ricerca`, configurazione `deploy/searxng/settings.yml` (Archivi → Ricerca web → SearXNG) |
 | [adellorto/normattiva-mcp](https://github.com/adellorto/normattiva-mcp) 0.1.4 | MIT | server MCP Normattiva (contenitore `mcp-normattiva-adellorto`, scaricato da npm) |
 | [supercorp-ai/supergateway](https://github.com/supercorp-ai/supergateway) 4.3.1 | MIT | espone in HTTP il server MCP stdio di normattiva-mcp |
 | [zornade/zornade-mcp](https://github.com/zornade/zornade-mcp) | MIT | server MCP dei dati catastali e territoriali (servizio di Zornade, con chiave) |

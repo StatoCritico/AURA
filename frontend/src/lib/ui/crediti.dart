@@ -20,6 +20,8 @@ const componentiEsterni = <String, ComponenteEsterno>{
       uso: 'conversione dei documenti, OCR, funzioni comuni'),
   'visura-api': ComponenteEsterno('visura-api', 'Zornade', 'AGPL-3.0', 'https://github.com/zornade/visura-api',
       uso: 'visure catastali da SISTER e dalla Consultazione personale (servizio visure-sister derivato)'),
+  'searxng': ComponenteEsterno('SearXNG', 'SearXNG', 'AGPL-3.0', 'https://github.com/searxng/searxng',
+      uso: 'motore di ricerca su internet gratuito sul server dell\'ente (Archivi → Ricerca web, contenitore searxng)'),
   'normattiva-mcp': ComponenteEsterno('normattiva-mcp', 'adellorto', 'MIT', 'https://github.com/adellorto/normattiva-mcp',
       uso: 'server MCP delle norme di Normattiva'),
   'supergateway': ComponenteEsterno('supergateway', 'Supercorp', 'MIT', 'https://github.com/supercorp-ai/supergateway',

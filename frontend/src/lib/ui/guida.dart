@@ -95,7 +95,7 @@ const suggerimenti = <String, String>{
   'Fonti per argomento': 'Norme, sentenze, pareri e regole tecniche dell\'argomento: filtri, aggiunta, modifica, '
       'conferma delle novità',
   'Aggiornamento e distribuzione': 'Ultimo giro notturno, «Aggiorna ora» e server di distribuzione degli elenchi',
-  'Ricerca web': 'Motore di ricerca su internet dell\'assistente (Brave, Tavily, Anthropic), chiave e domini preferiti',
+  'Ricerca web': 'Motore di ricerca su internet dell\'assistente (Tavily, Brave, Anthropic o SearXNG gratuito sul server), chiave o indirizzo e domini preferiti',
   'Percorsi': 'Cartelle dell\'archivio (CONTRATTI e sottocartelle) usate da AURA',
   // Amministrazione
   'Profilo dell\'ente': 'Nome, logo e dati dell\'ente',
@@ -166,7 +166,7 @@ const _guide = <String, Guida>{
     'Monitor convenzioni: le pagine di convenzioni e listini che l\'ufficio tiene d\'occhio. Ogni notte AURA le ricontrolla e avvisa via email chi le segue quando cambiano.',
     'Server MCP: i servizi che danno ad AURA dati esterni aggiornati (norme di Normattiva, dati catastali, contratti pubblici di ANAC). Una sottoscheda per server, con indirizzo, chiave e prova della connessione.',
     'Argomenti: gli elenchi di norme e documenti (sentenze, pareri, regole tecniche) di ogni argomento dell\'assistente specialistico, la conferma delle novità trovate dal giro notturno e il server di distribuzione degli elenchi.',
-    'Ricerca web: il motore di ricerca su internet dell\'assistente (Brave, Tavily o Anthropic), con chiave cifrata e domini preferiti; le domande escono pseudonimizzate.',
+    'Ricerca web: il motore di ricerca su internet dell\'assistente (Tavily, Brave, Anthropic o SearXNG, gratuito sul server dell\'ente), con chiave cifrata o indirizzo del server e domini preferiti; le domande escono pseudonimizzate.',
     'Percorsi: le cartelle dell\'archivio usate da AURA.',
   ]),
   'Profilo dell\'ente': Guida('Amministrazione', [

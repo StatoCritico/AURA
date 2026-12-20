@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../comuni.dart';
+import '../crediti.dart';
 import '../permessi.dart';
 
 /// Archivi → Ricerca web (AURA, 10/12/2026, progettazione/aura_specialistica.md): il motore di
 /// ricerca su internet dell'assistente specialistico («Integra con ricerche su internet»): Brave
-/// Search API, Tavily o lo strumento web_search di Anthropic (solo con il modello di Anthropic),
-/// con la chiave salvata cifrata e mai riletta, i domini preferiti e il numero massimo di
+/// Search API, Tavily, lo strumento web_search di Anthropic (solo con il modello di Anthropic) o
+/// SearXNG (20/12/2026: gratuito, contenitore sul server dell'ente, indirizzo al posto della
+/// chiave), con le chiavi salvate cifrate e mai rilette, i domini preferiti e il numero massimo di
 /// risultati; «Prova» con una domanda. Le domande sono pseudonimizzate prima di uscire dall'ente.
 /// API: /api/v1/specialistica/ricerca-web.
 const _base = '/api/v1/specialistica/ricerca-web';
@@ -17,7 +19,22 @@ const _provider = {
   'brave': 'Brave Search',
   'tavily': 'Tavily',
   'anthropic': 'Anthropic (web_search)',
+  'searxng': 'SearXNG (gratuito, sul server dell\'ente)',
 };
+
+/// Indirizzo predefinito del servizio `searxng` di docker compose (profilo `ricerca`).
+const indirizzoSearxngPredefinito = 'http://searxng:8080';
+
+/// Le opzioni dei motori, in breve (sotto la scelta e nella guida «?»).
+const opzioniMotori = [
+  'Tavily: piano gratuito di 1.000 ricerche al mese, senza carta di credito; serve la chiave API.',
+  'Brave Search: circa 1.000 ricerche al mese con il credito mensile gratuito di 5 dollari; serve la chiave API e '
+      'la registrazione chiede la carta di credito.',
+  'Anthropic: a pagamento (10 dollari ogni 1.000 ricerche, più il modello), solo se il modello linguistico di AURA '
+      'è Claude di Anthropic; usa la sua chiave.',
+  'SearXNG: gratuito e senza chiave; è un contenitore sul server dell\'ente (servizio «searxng», profilo «ricerca» '
+      'di docker compose) che interroga i motori pubblici. Serve solo l\'indirizzo, di solito http://searxng:8080.',
+];
 
 /// Domini ufficiali consigliati (contratto dell'assistente specialistico).
 const dominiConsigliati = [
@@ -35,10 +52,16 @@ const dominiConsigliati = [
 
 const guidaRicercaWeb = Guida('Ricerca web', [
   'Il motore di ricerca che l\'assistente usa quando si spunta «Integra con ricerche su internet».',
-  'Motore: Brave Search o Tavily (serve la chiave API del servizio), oppure lo strumento di ricerca di Anthropic, '
-      'disponibile solo se il modello linguistico di AURA è quello di Anthropic (usa la sua chiave). «Nessuno» '
-      'spegne la ricerca su internet: la casella dell\'assistente resta disattivata.',
+  'Motore: Tavily o Brave Search (serve la chiave API del servizio), lo strumento di ricerca di Anthropic, '
+      'disponibile solo se il modello linguistico di AURA è quello di Anthropic (usa la sua chiave), oppure SearXNG '
+      'sul server dell\'ente (serve l\'indirizzo, nessuna chiave). «Nessuno» spegne la ricerca su internet: la '
+      'casella dell\'assistente resta disattivata.',
+  ...opzioniMotori,
   'La chiave si salva cifrata e non si rilegge: «impostata» dice che c\'è; per sostituirla se ne scrive una nuova.',
+  'SearXNG: l\'indirizzo del server (es. http://searxng:8080) lo imposta solo l\'amministratore dell\'ente, perché '
+      'può essere un indirizzo della rete interna. La chiave è facoltativa: serve solo se il server è protetto '
+      '(si invia nell\'intestazione Authorization). Se la prova risponde 403, nel server SearXNG manca il formato '
+      'json (search.formats nel file settings.yml).',
   'Domini preferiti: i siti ufficiali da cui preferire i risultati (Normattiva, Gazzetta Ufficiale, MIT, GSE, Corte '
       'dei conti, Vigili del fuoco, MASE, Cassazione, Regione Emilia-Romagna…).',
   'Riservatezza: prima di uscire dall\'ente la domanda viene pseudonimizzata (nomi, codici fiscali e altri dati '
@@ -56,6 +79,8 @@ class RicercaWebPanel extends StatefulWidget {
 class _RicercaWebPanelState extends State<RicercaWebPanel> {
   late Future<Map<String, dynamic>> _config;
   final _chiave = TextEditingController();
+  final _indirizzo = TextEditingController();
+  final _chiaveSearxng = TextEditingController();
   final _nuovoDominio = TextEditingController();
   final _massimo = TextEditingController();
   final _domanda = TextEditingController();
@@ -74,6 +99,8 @@ class _RicercaWebPanelState extends State<RicercaWebPanel> {
   @override
   void dispose() {
     _chiave.dispose();
+    _indirizzo.dispose();
+    _chiaveSearxng.dispose();
     _nuovoDominio.dispose();
     _massimo.dispose();
     _domanda.dispose();
@@ -87,17 +114,24 @@ class _RicercaWebPanelState extends State<RicercaWebPanel> {
         _scelto = _provider.containsKey(c['provider']) ? c['provider'] as String : 'nessuno';
         _domini = [for (final d in c['domini_preferiti'] as List? ?? const []) '$d'];
         _massimo.text = '${c['max_risultati'] ?? 5}';
+        _indirizzo.text = '${c['indirizzo'] ?? ''}';
         return c;
       });
     });
   }
 
   bool get _conChiave => _scelto == 'brave' || _scelto == 'tavily';
+  bool get _searxng => _scelto == 'searxng';
 
-  Future<void> _salva({bool togliChiave = false}) async {
+  Future<void> _salva({bool togliChiave = false, bool togliChiaveSearxng = false}) async {
     final massimo = int.tryParse(_massimo.text.trim());
-    if (massimo == null || massimo < 1 || massimo > 50) {
-      mostraErrore(context, 'Numero massimo di risultati: da 1 a 50');
+    if (massimo == null || massimo < 1 || massimo > 20) {
+      mostraErrore(context, 'Numero massimo di risultati: da 1 a 20');
+      return;
+    }
+    final indirizzo = _indirizzo.text.trim();
+    if (_searxng && !RegExp(r'^https?://[^\s/?#]+').hasMatch(indirizzo)) {
+      mostraErrore(context, 'Indirizzo del server SearXNG: es. $indirizzoSearxngPredefinito');
       return;
     }
     setState(() => _occupato = true);
@@ -107,9 +141,17 @@ class _RicercaWebPanelState extends State<RicercaWebPanel> {
         'domini_preferiti': _domini,
         'max_risultati': massimo,
         if (togliChiave) 'chiave': '' else if (_chiave.text.trim().isNotEmpty) 'chiave': _chiave.text.trim(),
+        if (_searxng) 'indirizzo': indirizzo,
+        if (togliChiaveSearxng)
+          'chiave_searxng': ''
+        else if (_searxng && _chiaveSearxng.text.trim().isNotEmpty)
+          'chiave_searxng': _chiaveSearxng.text.trim(),
       });
       _chiave.clear();
-      if (mounted) mostraMessaggio(context, togliChiave ? 'Chiave tolta' : 'Configurazione salvata');
+      _chiaveSearxng.clear();
+      if (mounted) {
+        mostraMessaggio(context, togliChiave || togliChiaveSearxng ? 'Chiave tolta' : 'Configurazione salvata');
+      }
       _carica();
     } catch (e) {
       if (mounted) mostraErrore(context, e);
@@ -199,6 +241,7 @@ class _RicercaWebPanelState extends State<RicercaWebPanel> {
     builder: (context, c) {
       final tema = Theme.of(context);
       final chiaveImpostata = c['chiave_impostata'] == true;
+      final chiaveSearxngImpostata = c['chiave_searxng_impostata'] == true;
       return MarcaGuida(
         sezione: true,
         guida: () => guidaRicercaWeb,
@@ -221,14 +264,34 @@ class _RicercaWebPanelState extends State<RicercaWebPanel> {
                 children: [
                   const Text('Il motore che l\'assistente specialistico usa con «Integra con ricerche su internet».'),
                   const SizedBox(height: 12),
+                  // scelte che vanno a capo (le etichette sono lunghe: SearXNG su schermi stretti)
                   AzioneModifica(
-                    child: SegmentedButton<String>(
-                      segments: [for (final e in _provider.entries) ButtonSegment(value: e.key, label: Text(e.value))],
-                      selected: {_scelto},
-                      showSelectedIcon: false,
-                      onSelectionChanged: _occupato ? null : (v) => setState(() => _scelto = v.first),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final e in _provider.entries)
+                          ChoiceChip(
+                            label: Text(e.value),
+                            selected: _scelto == e.key,
+                            onSelected: _occupato
+                                ? null
+                                : (_) => setState(() {
+                                    _scelto = e.key;
+                                    if (_searxng && _indirizzo.text.trim().isEmpty) {
+                                      _indirizzo.text = indirizzoSearxngPredefinito;
+                                    }
+                                  }),
+                          ),
+                      ],
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  for (final o in opzioniMotori)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 2),
+                      child: Text('• $o', style: tema.textTheme.bodySmall),
+                    ),
                   if (_scelto == 'anthropic')
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
@@ -264,6 +327,45 @@ class _RicercaWebPanelState extends State<RicercaWebPanel> {
                           ),
                       ],
                     ),
+                  if (_searxng) ...[
+                    TextField(
+                      controller: _indirizzo,
+                      readOnly: soloConsultazione(context),
+                      keyboardType: TextInputType.url,
+                      autofillHints: const <String>[],
+                      decoration: const InputDecoration(
+                        labelText: 'Indirizzo del server SearXNG',
+                        hintText: indirizzoSearxngPredefinito,
+                        helperText: 'Lo imposta l\'amministratore dell\'ente: con il servizio «searxng» di docker compose '
+                            'è $indirizzoSearxngPredefinito',
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _chiaveSearxng,
+                            obscureText: true,
+                            autofillHints: const <String>[],
+                            decoration: InputDecoration(
+                              labelText: 'Chiave del server SearXNG (facoltativa)',
+                              helperText: chiaveSearxngImpostata
+                                  ? 'Chiave impostata (cifrata): scrivine una nuova per sostituirla'
+                                  : 'Solo se il server è protetto (intestazione Authorization)',
+                            ),
+                          ),
+                        ),
+                        if (chiaveSearxngImpostata)
+                          AzioneModifica(
+                            child: IconButton(
+                              tooltip: 'Togli la chiave',
+                              onPressed: _occupato ? null : () => _salva(togliChiaveSearxng: true),
+                              icon: const IconaElimina(),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   SizedBox(
                     width: 240,
@@ -378,6 +480,7 @@ class _RicercaWebPanelState extends State<RicercaWebPanel> {
                 ],
               ),
             ),
+            const CreditiPagina(['searxng']),
           ],
         ),
       );

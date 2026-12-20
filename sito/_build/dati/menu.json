@@ -953,7 +953,7 @@
      "etichetta": "Ricerca web",
      "permesso": "archivi.ricerca_web",
      "icona_material": "manage_search",
-     "descrizione": "Motore di ricerca su internet dell'assistente (Brave, Tavily o Anthropic), con chiave cifrata e domini preferiti; le domande escono pseudonimizzate.",
+     "descrizione": "Motore di ricerca su internet dell'assistente (Tavily, Brave, Anthropic o SearXNG gratuito sul server dell'ente), con chiave cifrata o indirizzo del server e domini preferiti; le domande escono pseudonimizzate.",
      "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
      "comandi": [
       "Salva",

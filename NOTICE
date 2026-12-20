@@ -38,3 +38,13 @@ Codice di EuGEnio incluso: «EuGEnio © 2026 Paolo Bianco – Stato Critico –
 https://eugenio.statocritico.it» (AGPL-3.0 con i termini aggiuntivi di EuGEnio,
 https://github.com/statocritico/eugenio). In AURA: la mappa del Patrimonio
 (frontend/src/web/mappa3d, ripresa dalla pagina «Modelli 3D») e le altre parti indicate nei file.
+
+Visura API incluso e modificato: «Visura API - zornade (https://github.com/zornade/visura-api)»,
+Copyright (C) 2026 zornade (https://zornade.com), AGPL-3.0-only. In AURA: l'originale in
+vendor/visura-api (con i suoi LICENSE e NOTICE, da conservare) e il servizio derivato
+visure-sister (visure catastali con accesso assistito SPID/CIE).
+
+SearXNG usato come servizio separato, non incluso: «SearXNG (https://github.com/searxng/searxng)»,
+AGPL-3.0. In AURA: l'immagine ufficiale searxng/searxng nel servizio facoltativo `searxng` di
+docker compose (profilo «ricerca», configurazione deploy/searxng/settings.yml), motore della
+ricerca web gratuita dell'assistente (Archivi -> Ricerca web).

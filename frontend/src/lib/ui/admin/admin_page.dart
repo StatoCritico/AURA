@@ -68,11 +68,17 @@ class AdminPage extends StatelessWidget {
         Expanded(child: TabBarView(children: [
           for (final s in visibili) PermessoScheda.di(context, 'amministrazione', s.$1.testo, child: s.$2),
         ])),
-        // riconoscimento all'originale (NOTICE di atti-pa) e a BetterCallClaude Italia: sempre visibili in fondo
+        // riconoscimento all'originale (NOTICE di atti-pa), a BetterCallClaude Italia, a visura-api e a
+        // SearXNG: sempre visibili in fondo (sul telefono gli ultimi tre in una riga sola)
         const Divider(height: 1),
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 6, 16, 6),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [CreditiAttiPa(), CreditiBetterCallClaude()]),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: MediaQuery.sizeOf(context).width < 700
+                ? const [CreditiAttiPa(), CreditiTerziCompatti()]
+                : const [CreditiAttiPa(), CreditiBetterCallClaude(), CreditiVisuraApi(), CreditiSearxng()],
+          ),
         ),
       ]),
     );
