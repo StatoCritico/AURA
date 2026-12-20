@@ -122,7 +122,7 @@ sudo grep -E '^(COMPOSE_FILE|COMPOSE_PROJECT_NAME|NOCOBASE_ENTE|LLM_BASE_URL|LLM
 sudo docker compose config --services | sort | tr '\n' ' '; echo
 sudo docker compose config | grep -E 'sviluppo|host_ip|published' | sort | uniq -c
 ```
-**Esito giusto:** `api converter converter-consumatore frontend rabbitmq worker` (senza `mysql` né `phpmyadmin`; `normattiva-sync` compare solo con il profilo `job`); nella seconda parte **nessuna** riga con `sviluppo`, e le porte pubblicate solo con `host_ip: 127.0.0.1`. Se compare un errore, mandamelo.
+**Esito giusto:** `api converter converter-consumatore frontend normattiva-sync rabbitmq worker` (senza `mysql` né `phpmyadmin`; dal 20/12/2026 `normattiva-sync` parte con gli altri e aggiorna le norme ogni notte alle 03:30); nella seconda parte **nessuna** riga con `sviluppo`, e le porte pubblicate solo con `host_ip: 127.0.0.1`. Se compare un errore, mandamelo.
 
 ---
 

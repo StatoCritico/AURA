@@ -213,19 +213,23 @@ class RegistroIaApi(unittest.TestCase):
     def test_4_conservazione(self):
         admin = self._client("admin")
         c = self._ok(admin.get(f"{P}/conservazione", base_url=ENTE))
-        self.assertEqual((c["giorni"], c["predefiniti"], c["scelti_dall_ente"], c["avviso"]), (90, 90, False, None))
+        self.assertEqual((c["giorni"], c["predefiniti"], c["scelti_dall_ente"], c["avviso"]), (184, 184, False, None))
         self.assertEqual(admin.put(f"{P}/conservazione", base_url=ENTE, json={"giorni": -1}).status_code, 422)
         c = self._ok(admin.put(f"{P}/conservazione", base_url=ENTE, json={"giorni": 0}))
         self.assertEqual((c["giorni"], c["scelti_dall_ente"], c["modificata_da"]), (0, True, "admin"))
         self.assertIn("non si cancella mai", c["avviso"])
         c = self._ok(admin.put(f"{P}/conservazione", base_url=ENTE, json={"giorni": 30}))
-        self.assertEqual((c["giorni"], c["avviso"]), (30, None))
+        self.assertEqual(c["giorni"], 30)
+        self.assertIn("almeno sei mesi", c["avviso"])  # sotto i sei mesi dell'AI Act
+        c = self._ok(admin.put(f"{P}/conservazione", base_url=ENTE, json={"giorni": 365}))
+        self.assertEqual((c["giorni"], c["avviso"]), (365, None))
         c = self._ok(admin.put(f"{P}/conservazione", base_url=ENTE, json={"giorni": None}))
-        self.assertEqual((c["giorni"], c["scelti_dall_ente"]), (90, False))
+        self.assertEqual((c["giorni"], c["scelti_dall_ente"]), (184, False))
         voci = self._sql(lambda db: db.scalars(select(AuditLog).where(AuditLog.entita == "registro_ia")
                                                .order_by(AuditLog.id)))  # fmt: skip
         self.assertEqual([a.dettaglio for a in voci.all()], [{"prima": None, "dopo": 0}, {"prima": 0, "dopo": 30},
-                                                              {"prima": 30, "dopo": None}])  # fmt: skip
+                                                              {"prima": 30, "dopo": 365},
+                                                              {"prima": 365, "dopo": None}])  # fmt: skip
 
     def test_5_registrato_dall_assistente_e_dal_server_mcp(self):
         self._sql(lambda db: db.execute(RegistroIa.__table__.delete()))

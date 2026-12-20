@@ -1,7 +1,7 @@
 """Registro delle attività svolte con l'IA (S2, common/registro_ia.py): gancio centrale nel client
 LLM (una riga per richiesta, con compito, funzione, modello, destinazione, livello, caratteri,
 durata, esito), MAI il contenuto; client instradato con il modello esterno, pseudonimizzazione e
-collegamento al registro delle uscite; eventi espliciti, segnalazioni; conservazione (90 giorni
+collegamento al registro delle uscite; eventi espliciti, segnalazioni; conservazione (184 giorni = sei mesi
 predefiniti, 0 = mai) con la pulizia registrata.
 
 Nessun dato vero: il codice fiscale è costruito con dati inventati.
@@ -284,7 +284,7 @@ class Conservazione(_ConDatabase):
         return RegistroIa(ente_id=ente_id, funzione="assistente", compito="assistente_sistema", esito="riuscito",
                           creato_il=adesso - timedelta(days=giorni_fa))  # fmt: skip
 
-    def test_pulizia_a_90_giorni_e_zero_mai(self):
+    def test_pulizia_a_sei_mesi_e_zero_mai(self):
         adesso = datetime(2026, 12, 11, 3, 0, 0)
 
         async def prova():
@@ -292,7 +292,7 @@ class Conservazione(_ConDatabase):
                 s.add(RegistroIaEnte(ente_id="e2", conservazione_giorni=0))  # mai
                 s.add(RegistroIaEnte(ente_id="e3", conservazione_giorni=10))
                 for ente in ("e1", "e2", "e3", None):
-                    s.add_all([self._riga(ente, g, adesso) for g in (5, 30, 89, 91, 400)])
+                    s.add_all([self._riga(ente, g, adesso) for g in (5, 30, 183, 185, 400)])
                 await s.commit()
                 return await RI.pulisci(s, adesso)
 
@@ -300,9 +300,9 @@ class Conservazione(_ConDatabase):
         self.assertEqual(esiti, {"e1": 2, "e2": 0, "e3": 4, None: 2})
         rimaste = [r for r in self.righe() if r.funzione != "pulizia"]
         per_ente = {e: sorted((adesso - r.creato_il).days for r in rimaste if r.ente_id == e) for e in ("e1", "e2", "e3", None)}
-        self.assertEqual(per_ente, {"e1": [5, 30, 89], "e2": [5, 30, 89, 91, 400], "e3": [5], None: [5, 30, 89]})
+        self.assertEqual(per_ente, {"e1": [5, 30, 183], "e2": [5, 30, 183, 185, 400], "e3": [5], None: [5, 30, 183]})
         pulizie = {r.ente_id: r.segnalazioni for r in self.righe() if r.funzione == "pulizia"}
-        self.assertEqual(pulizie, {"e1": {"cancellate": 2, "conservazione_giorni": 90},
+        self.assertEqual(pulizie, {"e1": {"cancellate": 2, "conservazione_giorni": 184},
                                    "e2": {"cancellate": 0, "conservazione_giorni": 0},
                                    "e3": {"cancellate": 4, "conservazione_giorni": 10}})  # fmt: skip
 
@@ -313,7 +313,7 @@ class Conservazione(_ConDatabase):
                 await s.commit()
                 return [await RI.giorni_conservazione(s, e) for e in ("e1", "e3", None)]
 
-        self.assertEqual(self.esegui(prova()), [90, 90, 90])
+        self.assertEqual(self.esegui(prova()), [184, 184, 184])
 
 
 if __name__ == "__main__":

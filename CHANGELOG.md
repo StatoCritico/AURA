@@ -3,6 +3,21 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 20/12/2026 – Registro IA a sei mesi; aggiornamento notturno delle norme su datitec
+
+- **Registro IA**: conservazione predefinita **184 giorni (sei mesi)** al posto di 90
+  (`common/registro_ia.CONSERVAZIONE_PREDEFINITA`), il minimo che l'AI Act (regolamento UE 2024/1689, art. 26
+  par. 6) chiede per i log dei sistemi ad alto rischio. Sotto i sei mesi Amministrazione → Registro IA →
+  Conservazione mostra un avviso (come già per 0 = mai). Gli enti che avevano scelto un valore lo tengono; chi usa i
+  predefiniti passa da solo a sei mesi. Nessuna migrazione.
+- **datitec, `normattiva-sync` ogni notte alle 03:30**: in `deploy/docker/compose.datitec.yml` il servizio non è più
+  solo nel profilo `job`: parte con gli altri e usa `deploy/docker/pianifica.py` come il compose di produzione
+  (ora italiana, `restart: unless-stopped`). Prima su datitec le norme e gli avvisi normativi si aggiornavano solo con
+  Archivi → Aggiornamenti → Normattiva → «Aggiorna ora». Esecuzione a mano: `docker compose run --rm normattiva-sync
+  python /app`.
+- Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_registro_ia_normattiva.md`. Sito: Guida (Amministrazione →
+  Registro IA), Assistente AI, AURA per i servizi IT, Novità.
+
 ## 20/12/2026 – RAG degli archivi come server MCP collegabile
 
 «Integra con il RAG» cerca anche negli **archivi permanenti** dell'ente (atti, contratti, normativa, documentazione

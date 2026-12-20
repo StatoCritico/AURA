@@ -1,4 +1,4 @@
-"""Registro dell'IA nel worker (S2): pulizia giornaliera (90 giorni predefiniti, 0 = mai, una volta
+"""Registro dell'IA nel worker (S2): pulizia giornaliera (184 giorni = sei mesi predefiniti, 0 = mai, una volta
 al giorno, registrata nel registro stesso) e contesto dei lavori (ente, utente che ha chiesto il
 lavoro, lavoro collegato) nelle righe delle richieste al modello.
 
@@ -54,7 +54,7 @@ class RegistroIaWorker(unittest.TestCase):
                 db.add(User(id="u1", ente_id="e1", username="tecnico.uno", origine="LOCALE"))
                 db.add(RegistroIaEnte(ente_id="e2", conservazione_giorni=0))
                 for ente in ("e1", "e2"):
-                    for giorni in (10, 95):
+                    for giorni in (10, 95, 200):  # 95: dentro i sei mesi, 200: oltre
                         db.add(RegistroIa(ente_id=ente, funzione="assistente", esito="riuscito",
                                           creato_il=self.adesso - timedelta(days=giorni)))  # fmt: skip
                 db.add(AssistenteLavoro(id="l1", ente_id="e1", utente_id="u1", tipo="RIASSUNTO", richiesta={}))
@@ -82,7 +82,7 @@ class RegistroIaWorker(unittest.TestCase):
         esiti = asyncio.run(self.worker.pulisci_registro_ia(self.adesso))
         self.assertEqual((esiti["e1"], esiti["e2"]), (1, 0))  # e2: 0 giorni = non si cancella mai
         rimaste = [(r.ente_id, (self.adesso - r.creato_il).days) for r in self._righe() if r.funzione == "assistente"]
-        self.assertEqual(sorted(rimaste), [("e1", 10), ("e2", 10), ("e2", 95)])
+        self.assertEqual(sorted(rimaste), [("e1", 10), ("e1", 95), ("e2", 10), ("e2", 95), ("e2", 200)])
         pulizie = {r.ente_id: r.segnalazioni["cancellate"] for r in self._righe() if r.funzione == "pulizia"}
         self.assertEqual(pulizie, {"e1": 1, "e2": 0})
         # una volta al giorno: un'ora dopo non si ripete, il giorno dopo sì

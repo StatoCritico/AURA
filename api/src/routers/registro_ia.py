@@ -196,9 +196,18 @@ async def _conservazione() -> dict:
     return {
         "giorni": giorni, "predefiniti": RI.CONSERVAZIONE_PREDEFINITA, "scelti_dall_ente": scelti is not None,
         "massimo": RI.CONSERVAZIONE_MASSIMA, "modificata_da": riga.modificata_da if riga else None,
-        "avviso": ("Con 0 giorni il registro non si cancella mai e cresce senza limite: va motivato (es. "
-                   "richiesta del DPO) e ricontrollato.") if giorni == 0 else None,
+        "avviso": _avviso_conservazione(giorni),
     }  # fmt: skip
+
+
+def _avviso_conservazione(giorni: int) -> str | None:
+    if giorni == 0:
+        return ("Con 0 giorni il registro non si cancella mai e cresce senza limite: va motivato (es. "
+                "richiesta del DPO) e ricontrollato.")
+    if giorni < RI.CONSERVAZIONE_PREDEFINITA:
+        return ("Meno di sei mesi: per i sistemi di IA ad alto rischio l'AI Act (regolamento UE 2024/1689, "
+                "art. 26, par. 6) chiede di conservare i log almeno sei mesi. Va motivato (es. con il DPO).")
+    return None
 
 
 @bp.get("/conservazione")

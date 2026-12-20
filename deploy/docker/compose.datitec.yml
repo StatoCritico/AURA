@@ -115,11 +115,21 @@ services:
     ports: !override ["127.0.0.1:18410:8080"]
     mem_limit: 256m
 
+  # Aggiornamento delle norme ogni notte alle 03:30, come il CronJob del cluster e il compose di
+  # produzione (deploy/docker/pianifica.py, ora italiana): parte con gli altri servizi (20/12/2026).
+  # Prima era solo nel profilo "job" e su datitec non girava mai da solo. A mano resta possibile:
+  #   docker compose run --rm normattiva-sync python /app
   normattiva-sync:
     <<: *host
     container_name: aura-normattiva-sync
     environment: *db-esterno
     depends_on: !reset []
+    profiles: !reset []
+    command: ["python", "/pianifica.py", "03:30", "python", "/app"]
+    volumes:
+      - ./deploy/docker/pianifica.py:/pianifica.py:ro
+    restart: unless-stopped
+    mem_limit: 512m
 
   phpmyadmin:
     profiles: [mai]  # sul MySQL di NocoBase non serve: si usa il client mysql del contenitore

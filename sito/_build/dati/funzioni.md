@@ -453,7 +453,7 @@ dell'aggiornamento del 17/12 in deploy/datitec/aggiornamenti/2026-12-17_manutenz
   Un anno (admin/riservatezza.dart; progettazione/aura_riservatezza.md).
 - **Registro IA**: solo amministratori; ogni richiesta a un modello (chi, quando, funzione, modello,
   interno/esterno, pseudonimi, esito, durata; mai i testi), collegata al registro delle uscite; filtri,
-  riepilogo, 50 righe per pagina, «Esporta CSV», «Conservazione del registro IA» (predefiniti 90 giorni, 0 =
+  riepilogo, 50 righe per pagina, «Esporta CSV», «Conservazione del registro IA» (predefiniti 184 giorni, cioè sei mesi; 0 =
   mai) (admin/registro_ia.dart; CHANGELOG.md S2).
 - **Dati per gli atti** (se l'ente usa la redazione) e **Pacchetti** (redazione o anticorruzione)
   (admin/admin_page.dart).

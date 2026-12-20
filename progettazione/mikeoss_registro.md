@@ -1,7 +1,7 @@
 # AURA – S2, registro delle attività svolte con l'IA (ramo `mikeoss/registro`, 11/12/2026)
 
 Decisioni dell'utente (11/12): si registrano **le attività svolte con l'IA** (non tutte le attività di AURA), il
-registro è **visibile solo agli amministratori**, la **conservazione predefinita è di 90 giorni** (configurabile).
+registro è **visibile solo agli amministratori**, la **conservazione predefinita è di sei mesi, 184 giorni** (configurabile; dal 20/12/2026, prima 90 giorni).
 Ispirazione: MikeOSS, `backend/src/modules/audit/` e `backend/src/lib/auditExport.ts` (filtri, pagine da 50,
 esportazione CSV con le formule neutralizzate, numero di pagina limitato), portati in Python a parole nostre.
 Nessuna parte sostanziale di codice copiata.
@@ -107,7 +107,7 @@ Nomi previsti per i rami in corso (da collegare all'unione; qui non si toccano i
   (`interno`/`esterno`), livello (`PUBBLICO`/`INTERNO`/`RISERVATO`), pseudonimizzato, caratteri inviati e ricevuti,
   durata in ms, esito, `uscita_id`, segnalazioni (JSON). Indici (ente, creato_il) e (ente, utente, creato_il).
   Nessuna chiave esterna (come `riservatezza_uscite`): la registrazione non deve fallire.
-- `registro_ia_enti` (`RegistroIaEnte`): giorni di conservazione per ente (NULL = 90; 0 = mai).
+- `registro_ia_enti` (`RegistroIaEnte`): giorni di conservazione per ente (NULL = 184; 0 = mai).
 - API `api/src/routers/registro_ia.py` (una riga in `main.py`), **solo ruolo ADMIN** (`amministratore_ente`; il
   gruppo Admin ha il ruolo ADMIN): 403 a tutti gli altri gruppi anche con la scheda «Usa».
   - `GET /api/v1/registro-ia?utente&funzione&destinazione&esito&oggetto&oggetto_id&dal&al&pagina` → 50 righe per
@@ -140,7 +140,7 @@ Nomi previsti per i rami in corso (da collegare all'unione; qui non si toccano i
 
 ## 5. Conservazione
 
-- Predefinita 90 giorni (`CONSERVAZIONE_PREDEFINITA`), per ente in Amministrazione → Registro IA (0–3650; 0 = non
+- Predefinita 184 giorni, sei mesi (`CONSERVAZIONE_PREDEFINITA`; avviso sotto i sei mesi), per ente in Amministrazione → Registro IA (0–3650; 0 = non
   cancellare mai, con avviso e conferma).
 - Il worker (`Worker.pulisci_registro_ia`, chiamato dal giro orario `pulisci_ricerche`) pulisce **una volta al
   giorno** (la prima volta all'avvio): per ogni ente cancella le righe più vecchie dei suoi giorni, le righe senza

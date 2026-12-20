@@ -7,7 +7,7 @@ import '../comuni.dart';
 
 /// Amministrazione → Registro IA (S2, progettazione/mikeoss_registro.md): le attività svolte con l'IA
 /// nell'ente, solo per l'amministratore. Riepilogo del periodo in alto, filtri in una riga, 50 righe
-/// per pagina, «Esporta CSV» con gli stessi filtri e i giorni di conservazione (predefiniti 90, 0 = mai).
+/// per pagina, «Esporta CSV» con gli stessi filtri e i giorni di conservazione (predefiniti 184 = sei mesi, 0 = mai).
 /// Solo metadati: mai il contenuto dei testi. API: /api/v1/registro-ia.
 class RegistroIaPage extends StatefulWidget {
   const RegistroIaPage({super.key});

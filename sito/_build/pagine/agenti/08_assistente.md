@@ -57,7 +57,7 @@ Riassumi, Confronta, Estrai. @/assistente-ai.html#citazioni
   segnaposto (`[PERSONA_01]`…) e li ripristina nella risposta. I testi riservati vanno solo al modello
   interno. Il registro delle uscite non contiene mai il testo. @/assistente-ai.html#riservatezza
 - **Registro IA** (solo amministratori): ogni richiesta a un modello (chi, quando, funzione, modello, interno
-  o esterno, pseudonimi, esito, durata; mai i testi); conservazione predefinita 90 giorni.
+  o esterno, pseudonimi, esito, durata; mai i testi); conservazione predefinita sei mesi (184 giorni).
   @/guida/amministrazione.html#registro-ia
 - **Modello negli affidamenti** (facoltativo): riordina le proposte di CPV («Assistenza nella scelta del CPV») e
   di CCNL («Proposte di CCNL (affidamenti)») scegliendo solo fra i candidati trovati da AURA, e legge gli importi

@@ -1146,7 +1146,7 @@ Riassumi, Confronta, Estrai. https://aura.statocritico.it/assistente-ai.html#cit
   segnaposto (`[PERSONA_01]`…) e li ripristina nella risposta. I testi riservati vanno solo al modello
   interno. Il registro delle uscite non contiene mai il testo. https://aura.statocritico.it/assistente-ai.html#riservatezza
 - **Registro IA** (solo amministratori): ogni richiesta a un modello (chi, quando, funzione, modello, interno
-  o esterno, pseudonimi, esito, durata; mai i testi); conservazione predefinita 90 giorni.
+  o esterno, pseudonimi, esito, durata; mai i testi); conservazione predefinita sei mesi (184 giorni).
   https://aura.statocritico.it/guida/amministrazione.html#registro-ia
 - **Modello negli affidamenti** (facoltativo): riordina le proposte di CPV («Assistenza nella scelta del CPV») e
   di CCNL («Proposte di CCNL (affidamenti)») scegliendo solo fra i candidati trovati da AURA, e legge gli importi
@@ -1489,7 +1489,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 ### Altre pagine (piè di pagina)
 
 - **Novità** — https://aura.statocritico.it/novita.html  
-  Le novità di AURA mese per mese: nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
+  Le novità di AURA mese per mese: Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
   Sezioni: Dicembre 2026 `#2026-12` · Novembre 2026 `#2026-11`
 - **Licenza** — https://aura.statocritico.it/licenza.html  
   AURA è software libero con licenza GNU AGPL v3 o successiva, con i termini aggiuntivi di attribuzione di atti-pa.

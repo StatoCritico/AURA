@@ -53,7 +53,7 @@ log = logging.getLogger("common.registro_ia")
 
 # --- costanti ------------------------------------------------------------------------------------
 
-CONSERVAZIONE_PREDEFINITA = 90  # giorni; 0 = non cancellare mai
+CONSERVAZIONE_PREDEFINITA = 184  # giorni (sei mesi, AI Act art. 26 par. 6: «almeno sei mesi»); 0 = mai
 CONSERVAZIONE_MASSIMA = 3650
 
 RIUSCITO = "riuscito"
@@ -549,7 +549,7 @@ async def _scrivi_chiamata(client, sistema, messaggi, chiamata: Chiamata, esito,
 
 
 async def giorni_conservazione(sessione, ente_id: str | None) -> int:
-    """Giorni di conservazione dell'ente (predefiniti 90; 0 = mai)."""
+    """Giorni di conservazione dell'ente (predefiniti 184 = sei mesi; 0 = mai)."""
     from common.models import RegistroIaEnte
 
     if not ente_id:
