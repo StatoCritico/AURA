@@ -48,6 +48,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from common import percorsi, rete
 from common.normattiva import Urn
+from common.specialistica import cartella as documenti_ente
 from common.specialistica import modelli as M
 from common.specialistica.estremi import riconosci
 
@@ -266,8 +267,13 @@ LEGGIMI_TESTO = """ARCHIVIO DELLA NORMATIVA DELL'ASSISTENTE SPECIALISTICO DI AUR
 ==============================================================
 
 Questa cartella è scritta da AURA (giro notturno e «Aggiorna ora» dell'assistente specialistico).
-Non modificare né spostare i file a mano: AURA li riscrive quando il testo cambia. Si possono aprire,
-copiare e usare per il RAG.
+Non modificare né spostare i file scritti da AURA (quelli elencati in INDICE.csv con il loro .json):
+AURA li riscrive quando il testo cambia. Si possono aprire e copiare.
+
+Documenti dell'ente: nella cartella di un argomento (anche in sottocartelle vostre) potete mettere
+documenti vostri (PDF con testo, DOCX, ODT, TXT, MD, HTML), per esempio norme tecniche di cui l'ente ha
+la licenza, guide o manuali. AURA non li tocca: li legge al giro successivo e l'assistente li usa con
+«Integra con il RAG» (non come fonti ufficiali). Se li togliete o li spostate, AURA li dimentica.
 
 Struttura:
   NN_Argomento\\                    un argomento dell'assistente (Archivi -> Argomenti)
@@ -296,10 +302,13 @@ I testi di Normattiva non hanno valore ufficiale: fa fede la Gazzetta Ufficiale.
 
 
 class Archivio:
-    def __init__(self, http=None, oggi: date | None = None, scarica_originali: bool = True):
+    def __init__(self, http=None, oggi: date | None = None, scarica_originali: bool = True, fase=None,
+                 indicizzatore=None):  # fmt: skip
         self.http = http
+        self.indicizzatore = indicizzatore  # con l'indicizzatore si leggono anche i documenti dell'ente (cartella.py)
         self.oggi = oggi or date.today()
         self.scarica_originali = scarica_originali
+        self.fase = fase or (lambda _testo: None)  # avanzamento del giro (Giro.fase)
 
     async def radice(self, db: AsyncSession, ente_id: str) -> Path | None:
         """Cartella dell'archivio, o None se la cartella montata non c'è (es. non montata)."""
@@ -329,14 +338,28 @@ class Archivio:
             M.SpecArgomento.ente_id == ente_id).order_by(M.SpecArgomento.ordine))).all()  # fmt: skip
         regioni = {r.codice: r.nome for r in (await db.scalars(select(M.SpecRegione).where(
             M.SpecRegione.ente_id == ente_id))).all()}  # fmt: skip
+        documenti: dict = {}
         for a in argomenti:
             cartella_a = self._cartella_argomento(radice, a)
+            if self.indicizzatore is not None and a.attivo and cartella_a.is_dir():
+                # documenti messi dall'utente nella cartella dell'argomento, per «Integra con il RAG»
+                try:
+                    r = await documenti_ente.aggiorna(db, ente_id, radice, {a.id: cartella_a}, self.indicizzatore, self.fase)
+                except Exception as e:  # noqa: BLE001 - i documenti dell'ente non fermano l'archivio
+                    log.warning("Documenti della cartella %s non letti: %s", cartella_a, e)
+                    r = {"errori": 1, "errori_dettaglio": [f"{cartella_a.name}: {e or type(e).__name__}"]}
+                for k, v in r.items():
+                    if k == "errori_dettaglio":
+                        esito.errori += [f"documenti {x}" for x in v]
+                    else:
+                        documenti[k] = documenti.get(k, 0) + v
             fonti = (await db.scalars(select(M.SpecFonte).where(
                 M.SpecFonte.ente_id == ente_id, M.SpecFonte.argomento_id == a.id)
                 .order_by(M.SpecFonte.regione, M.SpecFonte.chiave))).all()  # fmt: skip
             usati: dict[str, set[str]] = {}
             indice: list[dict] = []
-            for f in fonti:
+            for i, f in enumerate(fonti, 1):
+                self.fase(f"archivio dei file: {a.nome} {i}/{len(fonti)}")
                 try:
                     voce = await self._fonte(db, f, a, cartella_a, regioni, usati, adesso, esito)
                 except Exception as e:  # noqa: BLE001 - una fonte non ferma l'archivio
@@ -347,7 +370,8 @@ class Archivio:
                     indice.append(voce)
             if indice or cartella_a.exists():
                 self._indice(cartella_a, indice)
-        return {**esito.come_dict(), "cartella": str(radice), "errori_dettaglio": esito.errori[:20]}
+        return {**esito.come_dict(), "cartella": str(radice), "documenti_ente": documenti or None,
+                "errori_dettaglio": esito.errori[:20]}
 
     def _cartella_argomento(self, radice: Path, a: M.SpecArgomento) -> Path:
         """Cartella dell'argomento; se l'argomento è stato rinominato, la vecchia (stesso numero) si rinomina."""
@@ -364,6 +388,14 @@ class Archivio:
     async def _fonte(self, db: AsyncSession, f: M.SpecFonte, a: M.SpecArgomento, cartella_a: Path,
                      regioni: dict[str, str], usati: dict[str, set[str]], adesso: datetime,
                      esito: Esito) -> dict | None:  # fmt: skip
+        if f.origine == M.CARTELLA:
+            # documento messo dall'utente nella cartella: AURA non lo scrive né lo sposta, lo elenca soltanto
+            if f.valido_al is not None:
+                return None
+            return {"livello": "Documenti dell'ente", "estremi": f.estremi, "titolo": f.breve or "", "stato": "documento",
+                    "tipo": f.tipo, "file": (f.dettagli or {}).get("cartella", {}).get("percorso", ""), "urn": "",
+                    "celex": "", "indirizzo": "",
+                    "testo_aggiornato_il": f"{f.testo_aggiornato_il:%Y-%m-%d}" if f.testo_aggiornato_il else ""}  # fmt: skip
         dettagli = dict(f.dettagli or {})
         prima = dict(dettagli.get("archivio") or {})
         valida = f.valido_al is None and f.confermata and a.attivo

@@ -509,6 +509,30 @@ Normattiva preso dal portale; archivio (nomi e livelli, `.md` `.json` `.pdf`, in
 senza file, notte senza cambiamenti, testo cambiato → storico, atto tolto → storico, atto abrogato → `_abrogate`,
 cartella montata assente, argomento rinominato).
 
+## Documenti dell'ente nella cartella e battito del giro (20/12/2026)
+
+- **Documenti dell'ente** (`cartella.py`, richiesta dell'utente del 20/12: «collegare l'archivio al RAG»): il RAG
+  esterno (common/rag.py, RAG di francesco74) non offre ancora la ricerca nei topic né il caricamento permanente,
+  quindi il RAG della cartella NORMATIVA è locale: dopo l'archivio di ogni argomento il giro legge i file messi
+  dall'utente nella cartella dell'argomento (ricorsivo; esclusi `_storico`, `_abrogate`, file nascosti e
+  temporanei, `INDICE.csv`, `LEGGIMI.txt` e i file delle schede di AURA presi da `dettagli.archivio`), ne estrae il
+  testo (`versioni.testo_documento` per PDF/DOCX/ODT, `testo.da_html`, testo semplice) e li salva come fonti
+  `origine = cartella` (categoria documento, chiave `cart-<sha256 del percorso>`, `dettagli.cartella` con percorso,
+  byte e data di modifica) con i passaggi di `Indicizzatore.salva` (parole e vettori). File invariati saltati, file
+  cambiati riletti, file spariti → `valido_al`; al più 200 file letti per giro, 30 MB per file; PDF senza testo
+  (scansioni) in elenco senza passaggi. Esclusi da `fonti_da_indicizzare`, da `recupero.fonti_ammesse` (quindi dai
+  testi ufficiali, dal server MCP e dai conteggi) e dalla scrittura dell'archivio; `recupero.cerca(cartella=True)`
+  li cerca da soli. `contesto.costruisci` con `fonti.rag` aggiunge `passaggi_archivio` (al più
+  `SPECIALISTICA_PASSAGGI_ARCHIVIO`, etichetta «archivio NORMATIVA: <percorso>») ai passaggi del RAG della
+  conversazione. Quando il RAG esterno offrirà la ricerca nei topic (patch rag-mcp), `passaggi_rag_topic` resterà
+  il punto di estensione per l'archivio documentale dell'ente.
+- **Battito del giro**: un compito parallelo scrive ogni `BATTITO` (60 s) `dettagli.fase` e `dettagli.battito`;
+  `chiudi_interrotti` chiude i giri IN_CORSO senza battito da `BATTITO_MASSIMO` (15 min) o più vecchi di 8 ore, tranne
+  quello che il worker sta eseguendo (`in_corso_qui`), e ne accoda uno nuovo («ripresa automatica»,
+  `dettagli.ripresa_di`) una volta sola; all'arresto del worker (`CancelledError`) il giro torna IN_CODA
+  (`dettagli.ripreso`; alla seconda interruzione si chiude). Caso del 20/12/2026: worker ricostruito durante il
+  primo giro, rimasto «in corso» senza lavorare.
+
 ## Cosa resta
 
 - Provare i quattro raccoglitori su datitec (rete reale) e correggere indirizzi e letture se servono.

@@ -872,6 +872,11 @@ class _AssistentePageState extends State<AssistentePage> {
   Widget build(BuildContext context) {
     final tema = Theme.of(context).colorScheme;
     final conDocumenti = _c.formati.isNotEmpty;
+    // documenti dell'ente nella cartella NORMATIVA dell'argomento (conteggio documenti_ente): RAG anche senza
+    // collegamento al RAG esterno
+    final documentiEnte = _c.argomenti
+        .where((a) => a.codice == _c.argomento)
+        .fold<int>(0, (n, a) => n + (a.conteggi?['documenti_ente'] ?? 0));
     final largo = MediaQuery.of(context).size.width >= 1000;
     final scelti = _c.selezionati.length;
     // telefono: la descrizione su una riga a sé, i pulsanti sotto con le etichette corte
@@ -916,7 +921,7 @@ class _AssistentePageState extends State<AssistentePage> {
             argomento: _c.argomento,
             rag: _c.integraRag,
             internet: _c.integraInternet,
-            ragDisponibile: conDocumenti,
+            ragDisponibile: conDocumenti || documentiEnte > 0,
             internetDisponibile: _c.ricercaWebDisponibile,
             attivo: !_c.inAttesa,
             onArgomento: _c.scegliArgomento,

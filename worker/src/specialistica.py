@@ -28,6 +28,7 @@ class LavoriSpecialistica:
         self.embedding = embedding
         self.nome = socket.gethostname()
         self._task: asyncio.Task | None = None
+        self._giro_id: str | None = None
 
     @property
     def in_corso(self) -> bool:
@@ -35,12 +36,14 @@ class LavoriSpecialistica:
 
     async def manutenzione(self) -> None:
         try:
-            if chiusi := await giro.chiudi_interrotti(self.sessionmaker):
+            qui = {self._giro_id} if self.in_corso and self._giro_id else set()
+            if chiusi := await giro.chiudi_interrotti(self.sessionmaker, in_corso_qui=qui):
                 log.warning("%d giri dell'assistente specialistico interrotti chiusi con errore", chiusi)
             if self.in_corso:
                 return
             for giro_id in await giro.dovuti(self.sessionmaker, self.settings.specialistica_ora_notturna):
                 if await giro.prendi(self.sessionmaker, giro_id, self.nome):
+                    self._giro_id = giro_id
                     self._task = asyncio.create_task(self._esegui(giro_id))
                     return
         except Exception:
@@ -56,5 +59,5 @@ class LavoriSpecialistica:
 
     async def attendi(self) -> None:
         if self.in_corso:
-            self._task.cancel()  # il giro resta IN_CORSO e si chiude come interrotto
+            self._task.cancel()  # il giro torna in coda (Giro.esegui) e riparte al prossimo avvio del worker
             await asyncio.gather(self._task, return_exceptions=True)

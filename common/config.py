@@ -248,6 +248,8 @@ class Settings(BaseSettings):
     # Passaggi delle fonti ufficiali cercati per domanda e quota del budget di caratteri dei passaggi
     # (ASSISTENTE_CARATTERI_PASSAGGI) riservata alle fonti ufficiali; il resto va a RAG e web
     specialistica_passaggi: int = 10
+    # passaggi dei documenti dell'ente nella cartella NORMATIVA con «Integra con il RAG» (cartella.py, 20/12/2026)
+    specialistica_passaggi_archivio: int = 6
     specialistica_quota_ufficiali: float = 0.6
     # Articoli al massimo per norma e pausa tra le chiamate a Normattiva nel giro notturno
     specialistica_max_articoli: int = 600

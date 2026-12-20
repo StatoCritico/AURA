@@ -3,6 +3,23 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 20/12/2026 – Archivio della normativa: documenti dell'ente per il RAG e giro dell'assistente con il battito
+
+Nessuna migrazione. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_normativa_rag_searxng.md`.
+
+- **Documenti dell'ente nella cartella NORMATIVA** (`common/specialistica/cartella.py`): i file che l'ufficio mette
+  nelle cartelle degli argomenti (PDF con testo, DOCX, ODT, TXT, MD, HTML) si leggono a ogni giro e si indicizzano
+  come fonti di origine `cartella` (parole e vettori, come le altre fonti); **non** sono fonti ufficiali
+  (`recupero.fonti_ammesse` le esclude) e l'assistente specialistico le usa solo con **«Integra con il RAG»**
+  (`contesto.passaggi_archivio`, `SPECIALISTICA_PASSAGGI_ARCHIVIO`). AURA non tocca i file; file cambiati riletti,
+  file tolti dimenticati; al più 200 file letti a giro. `INDICE.csv` li elenca come «Documenti dell'ente»;
+  `GET /specialistica/argomenti` conta `documenti_ente`; in Atti → Assistente la casella «Integra con il RAG» è
+  attiva anche senza collegamento al RAG se l'argomento ha documenti dell'ente.
+- **Giro con il battito** (`giro.py`, worker): ogni minuto il giro scrive fase e ora (`dettagli.fase`,
+  `dettagli.battito`), visibili in Archivi → Argomenti accanto a «Giro in corso»; all'arresto del worker il giro
+  torna in coda e riparte al riavvio; un giro senza battito da 15 minuti si chiude come interrotto e riparte una
+  volta («ripresa automatica»). Prima un giro interrotto restava «in corso» per 8 ore e bloccava «Aggiorna ora».
+
 ## 20/12/2026 – Visure con i pulsanti reali del portale; webhook Bitrix24 con i campi «Dipendente»
 
 Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_visure_webhook.md`.

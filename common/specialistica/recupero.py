@@ -162,11 +162,15 @@ async def _semantici(db: AsyncSession, indice: _Indice, argomento_id: str, doman
 
 async def fonti_ammesse(db: AsyncSession, argomento_id: str, *, solo_vigenti: bool = True,
                         etichette: list[str] | None = None, regione: str | None = None,
-                        oggi: date | None = None, tipi: list[str] | None = None) -> dict[str, M.SpecFonte]:  # fmt: skip
-    """Fonti che l'assistente può usare; `tipi`: tipi (es. legge, bando) o categorie (norma, documento)."""
+                        oggi: date | None = None, tipi: list[str] | None = None,
+                        cartella: bool = False) -> dict[str, M.SpecFonte]:  # fmt: skip
+    """Fonti che l'assistente può usare; `tipi`: tipi (es. legge, bando) o categorie (norma, documento).
+    I documenti dell'ente nella cartella NORMATIVA (origine `cartella`) non sono fonti ufficiali: solo
+    con `cartella=True` («Integra con il RAG») e allora solo loro."""
     regioni = [M.NESSUNA_REGIONE] + ([regione] if regione else [])
     q = select(M.SpecFonte).where(M.SpecFonte.argomento_id == argomento_id, M.SpecFonte.valido_al.is_(None),
                                   M.SpecFonte.confermata.is_(True), M.SpecFonte.regione.in_(regioni))  # fmt: skip
+    q = q.where(M.SpecFonte.origine == M.CARTELLA) if cartella else q.where(M.SpecFonte.origine != M.CARTELLA)
     if solo_vigenti:
         q = q.where(M.SpecFonte.stato != M.ABROGATO)
     oggi = oggi or date.today()
@@ -189,14 +193,14 @@ async def argomento(db: AsyncSession, ente_id: str, codice: str) -> M.SpecArgome
 async def cerca(db: AsyncSession, ente_id: str, codice: str, domanda: str, *, quanti: int = 8,
                 solo_vigenti: bool = True, etichette: list[str] | None = None, embedding=None,
                 regione: str | None = None, oggi: date | None = None,
-                tipi: list[str] | None = None) -> list[Trovato]:  # fmt: skip
+                tipi: list[str] | None = None, cartella: bool = False) -> list[Trovato]:  # fmt: skip
     """Passaggi più pertinenti alla domanda nelle fonti dell'argomento (nazionali e UE, più quelle
     della `regione`), nell'ordine di pertinenza."""
     a = await argomento(db, ente_id, codice)
     if a is None or not domanda.strip():
         return []
     fonti = await fonti_ammesse(db, a.id, solo_vigenti=solo_vigenti, etichette=etichette, regione=regione, oggi=oggi,
-                                tipi=tipi)
+                                tipi=tipi, cartella=cartella)
     if not fonti:
         return []
     tutte = {f.id: f for f in (await db.scalars(select(M.SpecFonte).where(M.SpecFonte.argomento_id == a.id))).all()}

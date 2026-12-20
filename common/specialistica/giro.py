@@ -28,6 +28,7 @@ prosegue: esito OK senza errori, PARZIALE con errori, ERRORE se il giro si è fe
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import socket
 from datetime import date, datetime, time, timedelta
@@ -45,8 +46,13 @@ from common.specialistica.indicizza import Indicizzatore, fonti_da_indicizzare
 
 log = logging.getLogger("common.specialistica.giro")
 
-DURATA_MASSIMA = timedelta(hours=8)
-REGIONALI = ("legge_regionale", "regolamento_regionale", "dgr")  # un giro IN_CORSO oltre questo tempo si è interrotto
+DURATA_MASSIMA = timedelta(hours=8)  # un giro IN_CORSO oltre questo tempo si è interrotto
+# 20/12/2026: il giro scrive un «battito» ogni BATTITO (dettagli.battito, con la fase in corso); senza
+# battito da BATTITO_MASSIMO il worker che lo eseguiva è stato fermato o ricostruito: il giro si chiude
+# come interrotto e riparte una volta da solo (prima restava «in corso» per 8 ore e bloccava «Aggiorna ora»)
+BATTITO = timedelta(seconds=60)
+BATTITO_MASSIMO = timedelta(minutes=15)
+REGIONALI = ("legge_regionale", "regolamento_regionale", "dgr")
 MAX_ERRORI = 100
 
 
@@ -132,17 +138,43 @@ async def dovuti(sessionmaker: async_sessionmaker[AsyncSession], ora_notturna: i
         return ids
 
 
-async def chiudi_interrotti(sessionmaker: async_sessionmaker[AsyncSession], adesso: datetime | None = None) -> int:
+def _battito(r: M.SpecAggiornamento) -> datetime | None:
+    testo = (r.dettagli or {}).get("battito")
+    try:
+        return datetime.fromisoformat(testo) if testo else r.inizio
+    except (TypeError, ValueError):
+        return r.inizio
+
+
+async def chiudi_interrotti(sessionmaker: async_sessionmaker[AsyncSession], adesso: datetime | None = None,
+                            in_corso_qui: set[str] | None = None) -> int:  # fmt: skip
+    """Chiude come interrotti i giri IN_CORSO senza battito da BATTITO_MASSIMO (worker fermato o
+    ricostruito) o iniziati da più di DURATA_MASSIMA, tranne quelli che questo worker sta eseguendo
+    (`in_corso_qui`); ognuno riparte una volta, con un giro nuovo in coda («ripresa automatica»)."""
     adesso = adesso or _ora()
+    in_corso_qui = in_corso_qui or set()
     async with sessionmaker() as db:
-        righe = (await db.scalars(select(M.SpecAggiornamento).where(
-            M.SpecAggiornamento.stato == M.IN_CORSO, M.SpecAggiornamento.inizio < adesso - DURATA_MASSIMA))).all()  # fmt: skip
+        righe = (await db.scalars(select(M.SpecAggiornamento).where(M.SpecAggiornamento.stato == M.IN_CORSO))).all()
+        chiuse = []
         for r in righe:
+            if r.id in in_corso_qui:
+                continue
+            battito = _battito(r)
+            if not ((r.inizio and r.inizio < adesso - DURATA_MASSIMA) or (battito and battito < adesso - BATTITO_MASSIMO)):
+                continue
             r.stato, r.esito, r.fine = M.ERRORE, "ERRORE", adesso
             r.dettagli = {**(r.dettagli or {}), "errori": [*(r.dettagli or {}).get("errori", []),
-                                                           "giro interrotto (worker terminato)"]}  # fmt: skip
+                                                           "giro interrotto (worker fermato o ricostruito)"]}  # fmt: skip
+            chiuse.append(r)
+        await db.flush()
+        for r in chiuse:
+            if (r.dettagli or {}).get("ripresa_di"):
+                continue  # già una ripresa: non si riprova all'infinito
+            nuovo = await accoda(db, r.ente_id, r.origine, "ripresa automatica", adesso=adesso)
+            if nuovo.stato == M.IN_CODA and not nuovo.dettagli:
+                nuovo.dettagli = {"ripresa_di": r.id}
         await db.commit()
-        return len(righe)
+        return len(chiuse)
 
 
 async def prendi(sessionmaker: async_sessionmaker[AsyncSession], giro_id: str, worker: str | None = None) -> bool:
@@ -170,6 +202,31 @@ class Giro:
         self.embedding = embedding
         self.raccoglitori = raccoglitori
         self.oggi = oggi
+        self._giro_id: str | None = None
+        self._fase = "avvio"
+
+    def fase(self, testo: str) -> None:
+        """Fase in corso, scritta con il prossimo battito (dettagli.fase), visibile in Archivi → Argomenti."""
+        self._fase = testo[:200]
+
+    async def _scrivi_battito(self) -> None:
+        async with self.sessionmaker() as db:
+            riga = await db.get(M.SpecAggiornamento, self._giro_id)
+            if riga is not None and riga.stato == M.IN_CORSO:
+                riga.dettagli = {**{k: v for k, v in (riga.dettagli or {}).items() if k in ("ripresa_di",)},
+                                 "fase": self._fase, "battito": _ora().isoformat()}  # fmt: skip
+                await db.commit()
+
+    async def _battiti(self) -> None:
+        """Ogni BATTITO scrive fase e ora nel giro: se il worker muore, i battiti si fermano."""
+        while True:
+            try:
+                await self._scrivi_battito()
+            except asyncio.CancelledError:
+                raise
+            except Exception:  # noqa: BLE001 - un battito perso non ferma il giro
+                log.warning("Battito del giro %s non scritto", self._giro_id, exc_info=True)
+            await asyncio.sleep(BATTITO.total_seconds())
 
     def _attivi(self) -> set[str] | None:
         testo = getattr(self.settings, "specialistica_raccoglitori", "") or ""
@@ -181,26 +238,44 @@ class Giro:
         async with self.sessionmaker() as db:
             riga = await db.get(M.SpecAggiornamento, giro_id)
             ente_id = riga.ente_id
+            ripresa_di = (riga.dettagli or {}).get("ripresa_di")
         dettagli: dict[str, Any] = {"argomenti": {}, "raccoglitori": {}, "server": None, "bandi": None,
                                     "archivio": None, "errori": []}  # fmt: skip
+        if ripresa_di:
+            dettagli["ripresa_di"] = ripresa_di
+        self._giro_id = giro_id
+        battiti = asyncio.create_task(self._battiti())
         proprio = self.http is None
         # reindirizzamenti seguiti a mano da common/rete.py; nessun proxy
         http = self.http or httpx.AsyncClient(timeout=30, follow_redirects=False)
         stato = M.COMPLETATO
         try:
             with riservatezza.usa_contesto(ente_id=ente_id, contesto="assistente specialistico (giro)", lavoro=True):
+                self.fase("bandi")
                 await self._bandi(ente_id, dettagli)
                 await self._testi(ente_id, http, dettagli)
                 await self._novita(ente_id, http, dettagli)
+                self.fase("archivio dei file")
                 await self._archivio(ente_id, http, dettagli)
+                self.fase("server di distribuzione")
                 await self._server(ente_id, http, dettagli)
             esito = esito_di(dettagli)
+        except asyncio.CancelledError:
+            # worker fermato (riavvio, ricostruzione): il giro torna in coda e riparte al prossimo avvio
+            battiti.cancel()
+            await asyncio.gather(battiti, return_exceptions=True)
+            await self._rimetti_in_coda(giro_id, dettagli)
+            if proprio:
+                await http.aclose()
+            raise
         except Exception as e:  # noqa: BLE001 - il giro si chiude con l'errore
             log.exception("Giro dell'assistente specialistico %s interrotto", giro_id)
             dettagli["errori"].append(f"giro interrotto: {e or type(e).__name__}")
             esito, stato = "ERRORE", M.ERRORE
         finally:
-            if proprio:
+            battiti.cancel()
+            await asyncio.gather(battiti, return_exceptions=True)
+            if proprio and not http.is_closed:
                 await http.aclose()
         dettagli["errori"] = dettagli["errori"][:MAX_ERRORI]
         async with self.sessionmaker() as db:
@@ -210,6 +285,24 @@ class Giro:
                 await db.commit()
         log.info("Giro dell'assistente specialistico %s: %s", giro_id, esito)
         return esito
+
+    async def _rimetti_in_coda(self, giro_id: str, dettagli: dict) -> None:
+        """Giro interrotto dall'arresto del worker: torna IN_CODA (una volta sola, poi si chiude)."""
+        try:
+            async with self.sessionmaker() as db:
+                riga = await db.get(M.SpecAggiornamento, giro_id)
+                if riga is None or riga.stato != M.IN_CORSO:
+                    return
+                if (riga.dettagli or {}).get("ripreso"):
+                    riga.stato, riga.esito, riga.fine = M.ERRORE, "ERRORE", _ora()
+                    riga.dettagli = {**dettagli, "errori": [*dettagli.get("errori", []), "giro interrotto due volte"]}
+                else:
+                    riga.stato, riga.inizio, riga.worker = M.IN_CODA, None, None
+                    riga.dettagli = {"ripreso": True, "fase": f"interrotto durante: {self._fase}"}
+                await db.commit()
+            log.warning("Giro dell'assistente specialistico %s interrotto dall'arresto del worker", giro_id)
+        except Exception:  # noqa: BLE001 - all'arresto: ci pensa chiudi_interrotti
+            log.warning("Giro %s non rimesso in coda", giro_id, exc_info=True)
 
     def _indicizzatore(self, http) -> Indicizzatore:
         return Indicizzatore(self.normattiva, http, self.embedding, oggi=self.oggi or date.today(),
@@ -244,8 +337,10 @@ class Giro:
                 M.SpecArgomento.ente_id == ente_id, M.SpecArgomento.attivo.is_(True)).order_by(M.SpecArgomento.ordine))).all()  # fmt: skip
             for a in argomenti:
                 conti = {"fonti": 0, "aggiornate": 0, "invariate": 0, "errori": 0, "chiamate": 0}
-                for f in await fonti_da_indicizzare(db, ente_id, a.id):
+                da_fare = await fonti_da_indicizzare(db, ente_id, a.id)
+                for f in da_fare:
                     conti["fonti"] += 1
+                    self.fase(f"testi delle fonti: {a.nome} {conti['fonti']}/{len(da_fare)}")
                     try:
                         e = await indicizzatore.indicizza(db, f)
                         await db.commit()
@@ -306,6 +401,7 @@ class Giro:
             await db.commit()
         indicizzatore = self._indicizzatore(http)
         for nome, per_elenco in sorted(richieste.items()):
+            self.fase(f"novità: raccoglitore {nome}")
             parole = sorted({p for ps in per_elenco.values() for p in ps})
             ctx = R.Contesto(http, parole, dict(stati.get(nome) or {}), url_noti, self.settings,
                              url_regionali=url_regionali, pagine=list(pagine.get(nome) or []))  # fmt: skip
@@ -324,7 +420,8 @@ class Giro:
                 continue
             stati[nome] = ctx.stato
             async with self.sessionmaker() as db:
-                for n in novita:
+                for i, n in enumerate(novita, 1):
+                    self.fase(f"novità: raccoglitore {nome}, atto {i}/{len(novita)}")
                     elenchi_pagina = per_pagina.get(nome, {}).get(n.pagina) if n.pagina else None
                     for (argomento_id, regione), parole_arg in per_elenco.items():
                         if n.regione and regione and n.regione != regione:
@@ -426,7 +523,8 @@ class Giro:
         from common.specialistica.archivio import Archivio
 
         archivio = Archivio(http, oggi=self.oggi or date.today(),
-                            scarica_originali=getattr(self.settings, "specialistica_archivio_originali", True))  # fmt: skip
+                            scarica_originali=getattr(self.settings, "specialistica_archivio_originali", True),
+                            fase=self.fase, indicizzatore=self._indicizzatore(http))  # fmt: skip
         async with self.sessionmaker() as db:
             try:
                 esito = await archivio.aggiorna(db, ente_id)

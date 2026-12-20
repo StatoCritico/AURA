@@ -20,7 +20,8 @@ DOCUMENTO = "documento"
 PACCHETTO = "pacchetto"
 MANUALE = "manuale"
 NOTTURNO = "notturno"
-ORIGINI = (PACCHETTO, MANUALE, NOTTURNO)
+CARTELLA = "cartella"  # documenti dell'ente nella cartella NORMATIVA, solo per «Integra con il RAG» (cartella.py)
+ORIGINI = (PACCHETTO, MANUALE, NOTTURNO, CARTELLA)
 
 # stato delle fonti
 VIGENTE = "vigente"

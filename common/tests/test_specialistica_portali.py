@@ -12,7 +12,7 @@ import json
 import os
 import tempfile
 import unittest
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -241,7 +241,10 @@ class Archivio(unittest.TestCase):
 
 class GiroEArchivio(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.motore = create_async_engine("sqlite+aiosqlite://")
+        self.tmp = tempfile.TemporaryDirectory()
+        self.radice = Path(self.tmp.name)
+        # SQLite su file: il battito del giro usa una connessione sua, in parallelo
+        self.motore = create_async_engine(f"sqlite+aiosqlite:///{self.radice / 'prova.db'}")
         async with self.motore.begin() as c:
             await c.run_sync(Base.metadata.create_all)
         self.sessioni = async_sessionmaker(self.motore, expire_on_commit=False)
@@ -261,8 +264,6 @@ class GiroEArchivio(unittest.IsolatedAsyncioTestCase):
                                                    "parole_chiave": ["rifiuti"]}]  # fmt: skip
             await db.commit()
         recupero.svuota_cache()
-        self.tmp = tempfile.TemporaryDirectory()
-        self.radice = Path(self.tmp.name)
         self.env = mock.patch.dict(os.environ, {"AURA_ARCHIVIO_CONTRATTI": str(self.radice)})
         self.env.start()
         self.verifica = mock.patch.object(rete, "verifica_url", lambda u: u)
@@ -271,8 +272,8 @@ class GiroEArchivio(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         self.verifica.stop()
         self.env.stop()
-        self.tmp.cleanup()
         await self.motore.dispose()
+        self.tmp.cleanup()
 
     async def _giro(self, normattiva, adesso: datetime, pagine=None) -> dict:
         ids = await giro.dovuti(self.sessioni, 3, adesso)
@@ -404,6 +405,142 @@ class GiroEArchivio(unittest.IsolatedAsyncioTestCase):
             await A.Archivio(None).aggiorna(db, ENTE)
         self.assertTrue((self.radice / "NORMATIVA" / "06_Sicurezza_sul_lavoro").is_dir())
         self.assertFalse((self.radice / "NORMATIVA" / "06_Sicurezza").exists())
+
+
+class DocumentiDellEnte(GiroEArchivio):
+    """Documenti messi dall'utente nella cartella NORMATIVA dell'argomento: letti al giro, solo per il RAG."""
+
+    async def _archivio(self, giorno: int) -> dict:
+        from common.specialistica.indicizza import Indicizzatore
+
+        async with self.sessioni() as db:
+            esito = await A.Archivio(None, oggi=date(2026, 12, giorno), indicizzatore=Indicizzatore(NormattivaFinta(), None)
+                                     ).aggiorna(db, ENTE)  # fmt: skip
+            await db.commit()
+        return esito
+
+    async def _cartella(self) -> dict[str, M.SpecFonte]:
+        async with self.sessioni() as db:
+            q = select(M.SpecFonte).where(M.SpecFonte.origine == M.CARTELLA)
+            return {f.dettagli["cartella"]["percorso"]: f for f in (await db.scalars(q)).all()}
+
+    async def test_documenti_per_il_rag(self):
+        energia = self.radice / "NORMATIVA" / "05_Energia"
+        (energia / "Manuali").mkdir(parents=True)
+        (energia / "Manuali" / "Guida caldaie.txt").write_text(
+            "Le caldaie a condensazione richiedono la neutralizzazione della condensa acida prima dello scarico.",
+            encoding="utf-8")  # fmt: skip
+        (energia / "nota.md").write_text("# Nota\n\nIl pozzetto di neutralizzazione va controllato ogni anno.",
+                                         encoding="utf-8")  # fmt: skip
+        (energia / "immagine.png").write_bytes(b"\x89PNG")  # formato non letto
+        (energia / "2_Nazionale" / A.STORICO).mkdir(parents=True)
+        (energia / "2_Nazionale" / A.STORICO / "vecchio.txt").write_text("versione superata", encoding="utf-8")
+        esito = await self._archivio(20)
+        self.assertEqual(esito["documenti_ente"]["letti"], 2, esito)
+        docs = await self._cartella()
+        self.assertEqual(set(docs), {"05_Energia/Manuali/Guida caldaie.txt", "05_Energia/nota.md"})
+        guida = docs["05_Energia/Manuali/Guida caldaie.txt"]
+        self.assertEqual((guida.categoria, guida.confermata, guida.estremi), (M.DOCUMENTO, True, "Guida caldaie"))
+
+        # non sono fonti ufficiali; con «Integra con il RAG» sì
+        from common.specialistica import contesto, recupero
+
+        recupero.svuota_cache()
+        async with self.sessioni() as db:
+            ufficiali = await recupero.cerca(db, ENTE, "energia", "neutralizzazione della condensa")
+            self.assertFalse(any(t.fonte.origine == M.CARTELLA for t in ufficiali))
+            rag = await contesto.passaggi_archivio(db, ENTE, "energia", "neutralizzazione della condensa")
+        self.assertTrue(rag)
+        self.assertEqual(rag[0]["file_name"], "archivio NORMATIVA: 05_Energia/Manuali/Guida caldaie.txt")
+        self.assertIn("condensa acida", rag[0]["content"])
+
+        # i file di AURA non si leggono come documenti; l'indice elenca i documenti dell'ente
+        self.assertFalse(any("2_Nazionale" in k for k in docs))
+        with open(energia / A.INDICE, encoding="utf-8-sig") as f:
+            righe = [r for r in csv.DictReader(f, delimiter=";") if r["livello"] == "Documenti dell'ente"]
+        self.assertEqual({r["file"] for r in righe}, set(docs))
+
+        # notte dopo: invariati; poi un file cambia e uno sparisce
+        esito = await self._archivio(21)
+        self.assertEqual((esito["documenti_ente"]["letti"], esito["documenti_ente"]["invariati"]), (0, 2))
+        (energia / "nota.md").write_text("# Nota\n\nTesto nuovo e più lungo della nota.", encoding="utf-8")
+        os.utime(energia / "nota.md", (1_900_000_000, 1_900_000_000))
+        (energia / "Manuali" / "Guida caldaie.txt").unlink()
+        esito = await self._archivio(22)
+        self.assertEqual((esito["documenti_ente"]["letti"], esito["documenti_ente"]["tolti"]), (1, 1))
+        docs = await self._cartella()
+        self.assertIsNotNone(docs["05_Energia/Manuali/Guida caldaie.txt"].valido_al)
+        self.assertTrue((energia / "nota.md").is_file())  # AURA non tocca i file dell'utente
+
+
+class BattitoDelGiro(GiroEArchivio):
+    """Giro con il battito: un giro senza segni di vita si chiude e riparte una volta; all'arresto del
+    worker torna in coda."""
+
+    async def _in_corso(self, battito: datetime | None, dettagli: dict | None = None) -> str:
+        async with self.sessioni() as db:
+            g = M.SpecAggiornamento(ente_id=ENTE, origine=M.NOTTURNO, stato=M.IN_CORSO, inizio=datetime(2026, 12, 20, 1, 1),
+                                    dettagli={**(dettagli or {}), **({"battito": battito.isoformat()} if battito else {})})  # fmt: skip
+            db.add(g)
+            await db.commit()
+            return g.id
+
+    async def _righe(self) -> list[M.SpecAggiornamento]:
+        async with self.sessioni() as db:
+            return list((await db.scalars(select(M.SpecAggiornamento).order_by(M.SpecAggiornamento.created_at))).all())
+
+    async def test_senza_battito_si_chiude_e_riparte(self):
+        adesso = datetime(2026, 12, 20, 2, 10)
+        vivo = await self._in_corso(adesso - timedelta(minutes=2))
+        self.assertEqual(await giro.chiudi_interrotti(self.sessioni, adesso), 0)  # battito recente: lavora
+        async with self.sessioni() as db:
+            await db.execute(M.SpecAggiornamento.__table__.delete())
+            await db.commit()
+        morto = await self._in_corso(adesso - timedelta(minutes=40))
+        self.assertEqual(await giro.chiudi_interrotti(self.sessioni, adesso, in_corso_qui={morto}), 0)  # è di questo worker
+        self.assertEqual(await giro.chiudi_interrotti(self.sessioni, adesso), 1)
+        righe = {r.id: r for r in await self._righe()}
+        self.assertEqual(righe.pop(morto).stato, M.ERRORE)
+        (nuovo,) = righe.values()
+        self.assertEqual((nuovo.stato, nuovo.richiesto_da, nuovo.dettagli),
+                         (M.IN_CODA, "ripresa automatica", {"ripresa_di": morto}))  # fmt: skip
+        self.assertTrue(vivo)
+
+    async def test_ripresa_non_si_ripete(self):
+        adesso = datetime(2026, 12, 20, 2, 10)
+        await self._in_corso(None, {"ripresa_di": "un-altro"})  # senza battito: vale l'inizio (01:01)
+        self.assertEqual(await giro.chiudi_interrotti(self.sessioni, adesso), 1)
+        self.assertEqual([r.stato for r in await self._righe()], [M.ERRORE])
+
+    async def test_battito_e_arresto_del_worker(self):
+        import asyncio
+
+        async def lento(ctx):
+            await asyncio.sleep(30)
+            return []
+
+        async with self.sessioni() as db:
+            a = await db.scalar(select(M.SpecArgomento).where(M.SpecArgomento.codice == "energia"))
+            a.sorveglianza = [{"raccoglitore": "lento", "parole_chiave": []}]
+            await db.commit()
+        ids = await giro.dovuti(self.sessioni, 3, datetime(2026, 12, 20, 4, 0))
+        self.assertTrue(await giro.prendi(self.sessioni, ids[0]))
+        with mock.patch.object(giro, "BATTITO", timedelta(seconds=0.05)):
+            g = giro.Giro(self.sessioni, NormattivaFinta(), Settings(_env_file=None, specialistica_archivio=False),
+                          raccoglitori={"lento": lento}, oggi=date(2026, 12, 20))  # fmt: skip
+            compito = asyncio.create_task(g.esegui(ids[0]))
+            for _ in range(200):
+                await asyncio.sleep(0.05)
+                riga = (await self._righe())[0]
+                if (riga.dettagli or {}).get("fase", "").startswith("novità"):
+                    break
+            self.assertEqual(riga.dettagli["fase"], "novità: raccoglitore lento")
+            self.assertIn("battito", riga.dettagli)
+            compito.cancel()  # arresto del worker
+            await asyncio.gather(compito, return_exceptions=True)
+        riga = (await self._righe())[0]
+        self.assertEqual((riga.stato, riga.inizio, riga.dettagli["ripreso"]), (M.IN_CODA, None, True))
+        self.assertIn("interrotto durante: novità", riga.dettagli["fase"])
 
 
 if __name__ == "__main__":

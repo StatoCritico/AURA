@@ -1020,6 +1020,13 @@ class _StatoSpecialisticaPanelState extends State<StatoSpecialisticaPanel> {
     await _esegui(() => api.post('$_base/server/applica'), (_) => 'Aggiornamento degli elenchi applicato');
   }
 
+  /// Fase del giro in corso e ora dell'ultimo segno di vita (dettagli.fase e dettagli.battito, ogni minuto).
+  String _fase(Object? dettagli) {
+    if (dettagli is! Map || dettagli['fase'] == null) return '';
+    final battito = dettagli['battito'];
+    return '${dettagli['fase']}${battito is String ? ' (ultimo segno di vita ${dataOra(battito)})' : ''}';
+  }
+
   /// Dettagli del giro: per argomento o raccoglitore, testo o mappa di valori.
   Widget _dettagli(Object? dettagli) {
     if (dettagli is! Map || dettagli.isEmpty) return const SizedBox.shrink();
@@ -1106,7 +1113,12 @@ class _StatoSpecialisticaPanelState extends State<StatoSpecialisticaPanel> {
                         child: CircularProgressIndicator(strokeWidth: 2, semanticsLabel: 'In corso'),
                       ),
                       const SizedBox(width: 8),
-                      Expanded(child: Text('Giro in corso, iniziato il ${dataOra(giro['inizio'])}')),
+                      Expanded(
+                        child: Text(
+                          'Giro in corso, iniziato il ${dataOra(giro['inizio'])}'
+                          '${_fase(giro['dettagli']).isEmpty ? '' : ' · ${_fase(giro['dettagli'])}'}',
+                        ),
+                      ),
                     ],
                   )
                 else

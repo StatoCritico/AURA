@@ -235,6 +235,11 @@ async def costruisci(db, *, ente_id: str, argomento: str, domanda: str, fonti: F
     trovati += [scheda_bando(b) for b in r.bandi if (b.get("estremi"), b.get("url")) not in gia]
     usati_rag = 0
     blocchi_rag: list[str] = []
+    if fonti.rag:
+        # documenti dell'ente nella cartella NORMATIVA dell'argomento (cartella.py), dopo quelli della conversazione
+        passaggi_rag = list(passaggi_rag or []) + await passaggi_archivio(
+            db, ente_id, argomento, domanda, quanti=getattr(settings, "specialistica_passaggi_archivio", 6),
+            embedding=embedding)  # fmt: skip
     if fonti.rag and passaggi_rag:
         tmp = Contesto(a, regione=c.regione, regione_nome=c.regione_nome)
         usati_rag = rag(tmp, passaggi_rag, q["rag"])
@@ -249,6 +254,30 @@ async def costruisci(db, *, ente_id: str, argomento: str, domanda: str, fonti: F
     for f in fonti_rag + tmp_web.fonti_usate:
         c.aggiungi_fonte(f)
     return c
+
+
+async def passaggi_archivio(db, ente_id: str, argomento: str, domanda: str, *, quanti: int = 6,
+                            embedding=None) -> list[dict]:  # fmt: skip
+    """Passaggi dei documenti dell'ente nella cartella NORMATIVA dell'argomento (origine `cartella`), nel
+    formato dei passaggi del RAG (content, file_name, parent_index) per `rag()`."""
+    if quanti <= 0:
+        return []
+    try:
+        trovati = await recupero.cerca(db, ente_id, argomento, domanda, quanti=quanti, embedding=embedding,
+                                       solo_vigenti=False, cartella=True)  # fmt: skip
+    except Exception:  # noqa: BLE001 - senza i documenti dell'ente la risposta resta possibile
+        log.warning("Documenti della cartella dell'argomento %s non cercati", argomento, exc_info=True)
+        return []
+    uscita = []
+    for t in trovati:
+        percorso = (t.fonte.dettagli or {}).get("cartella", {}).get("percorso") or t.fonte.titolo or t.fonte.estremi
+        try:
+            parte = max(0, int(str(t.riferimento).split()[-1]) - 1)
+        except (ValueError, IndexError):
+            parte = 0
+        uscita.append({"content": t.testo, "file_name": f"archivio NORMATIVA: {percorso}", "parent_index": parte,
+                       "origine": "cartella"})  # fmt: skip
+    return uscita
 
 
 async def passaggi_rag_topic(*_args, **_kwargs) -> list[dict]:

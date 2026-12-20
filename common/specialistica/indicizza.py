@@ -306,8 +306,10 @@ class Indicizzatore:
 
 
 async def fonti_da_indicizzare(db: AsyncSession, ente_id: str, argomento_id: str | None = None) -> list[M.SpecFonte]:
-    """Fonti valide (anche quelle notturne da verificare, che si indicizzano per poterle valutare)."""
-    q = select(M.SpecFonte).where(M.SpecFonte.ente_id == ente_id, M.SpecFonte.valido_al.is_(None))
+    """Fonti valide (anche quelle notturne da verificare, che si indicizzano per poterle valutare); i
+    documenti della cartella NORMATIVA no: si leggono dai file (cartella.py)."""
+    q = select(M.SpecFonte).where(M.SpecFonte.ente_id == ente_id, M.SpecFonte.valido_al.is_(None),
+                                  M.SpecFonte.origine != M.CARTELLA)  # fmt: skip
     if argomento_id:
         q = q.where(M.SpecFonte.argomento_id == argomento_id)
     return list((await db.scalars(q.order_by(M.SpecFonte.argomento_id, M.SpecFonte.chiave))).all())

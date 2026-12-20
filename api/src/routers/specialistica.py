@@ -163,12 +163,15 @@ async def conteggi(sessione, argomento_id: str, regione: str | None = None, oggi
     valide = (M.SpecFonte.argomento_id == argomento_id, M.SpecFonte.valido_al.is_(None),
               M.SpecFonte.regione.in_(regioni))  # fmt: skip
     righe = (await sessione.execute(select(M.SpecFonte.categoria, M.SpecFonte.stato, M.SpecFonte.confermata,
-                                           M.SpecFonte.regione, func.count()).where(*valide)
+                                           M.SpecFonte.regione, M.SpecFonte.origine, func.count()).where(*valide)
                                     .group_by(M.SpecFonte.categoria, M.SpecFonte.stato, M.SpecFonte.confermata,
-                                              M.SpecFonte.regione))).all()  # fmt: skip
+                                              M.SpecFonte.regione, M.SpecFonte.origine))).all()  # fmt: skip
     c = {"norme": 0, "vigenti": 0, "abrogate": 0, "documenti": 0, "da_verificare": 0, "passaggi": 0,
-         "regionali": 0, "bandi_aperti": 0}  # fmt: skip
-    for categoria, stato, confermata, reg, n in righe:
+         "regionali": 0, "bandi_aperti": 0, "documenti_ente": 0}  # fmt: skip
+    for categoria, stato, confermata, reg, origine, n in righe:
+        if origine == M.CARTELLA:
+            c["documenti_ente"] += n  # cartella NORMATIVA: solo per «Integra con il RAG», non fonti ufficiali
+            continue
         if reg and confermata:
             c["regionali"] += n
         if not confermata or stato == M.DA_VERIFICARE:
@@ -185,7 +188,7 @@ async def conteggi(sessione, argomento_id: str, regione: str | None = None, oggi
             c["documenti"] += n
     c["passaggi"] = await sessione.scalar(
         select(func.count()).select_from(M.SpecPassaggio).join(M.SpecFonte, M.SpecFonte.id == M.SpecPassaggio.fonte_id)
-        .where(M.SpecPassaggio.argomento_id == argomento_id, *valide)) or 0  # fmt: skip
+        .where(M.SpecPassaggio.argomento_id == argomento_id, M.SpecFonte.origine != M.CARTELLA, *valide)) or 0  # fmt: skip
     oggi = oggi or date.today()
     bandi = (await sessione.scalars(select(M.SpecFonte).where(*valide, M.SpecFonte.confermata.is_(True),
                                                                M.SpecFonte.tipo == M.BANDO))).all()  # fmt: skip
