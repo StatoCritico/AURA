@@ -206,6 +206,15 @@ void main() {
     await tester.pumpAndSettle();
     final salvato = corpi['PUT /api/v1/contratti/proposte/p1'] as Map;
     expect((salvato['dec_nome'], salvato['cse_nome']), ('Studio Tecnico di Prova', 'Geom. Libero Nome'));
+    // dipendente o esterno (21/12/2026): scelto dall'elenco dei professionisti = esterno; il CSE libero resta da indicare
+    expect((salvato['dec_esterno'], salvato['cse_esterno']), (true, null));
+    expect(find.byKey(const Key('scelta-dec_esterno')), findsOneWidget);
+    final dipendente = find.descendant(of: find.byKey(const Key('scelta-cse_esterno')), matching: find.text('Dipendente'));
+    await tester.ensureVisible(dipendente);
+    await tester.pumpAndSettle();
+    await tester.tap(dipendente);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SegmentedButton<bool>>(find.byKey(const Key('scelta-cse_esterno'))).selected, {false});
   });
 
   testWidgets('fornitura: la categoria F chiede la posa; i servizi intellettuali non hanno oneri', (tester) async {

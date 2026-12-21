@@ -145,8 +145,11 @@ class PropostaContratto(Base):
     natura: Mapped[str | None] = mapped_column(String(30))
     dec_nome: Mapped[str | None] = mapped_column(String(150))
     dec_email: Mapped[str | None] = mapped_column(String(255))
+    # 21/12/2026 (migrazione 0131): professionista esterno (True) o dipendente (False); il RUP è sempre interno
+    dec_esterno: Mapped[bool | None] = mapped_column(Boolean)
     cse_nome: Mapped[str | None] = mapped_column(String(150))
     cse_email: Mapped[str | None] = mapped_column(String(255))
+    cse_esterno: Mapped[bool | None] = mapped_column(Boolean)
     soa_categorie: Mapped[list | None] = mapped_column(JSON)  # OG/OS, una o più
     tipo_intervento: Mapped[str | None] = mapped_column(String(40))
     oggetto_rup: Mapped[str | None] = mapped_column(Text)

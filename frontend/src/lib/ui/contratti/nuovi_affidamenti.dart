@@ -30,7 +30,8 @@ class NuoviAffidamentiPage extends StatefulWidget {
 
 /// Campi del RUP inviati con «Salva».
 const _campiRup = [
-  'categoria', 'natura', 'dec_nome', 'dec_email', 'cse_nome', 'cse_email', 'soa_categorie', 'tipo_intervento',
+  'categoria', 'natura', 'dec_nome', 'dec_email', 'dec_esterno', 'cse_nome', 'cse_email', 'cse_esterno', 'soa_categorie',
+  'tipo_intervento',
   'oggetto_rup', 'cup', 'motivazione', 'finanziamento', 'finanziamento_dettaglio', 'opzione', 'data_completamento',
   'data_opzione', 'sicurezza', 'importo_base', 'oneri_sicurezza', 'importo_opzioni', 'sconto_tipo', 'sconto_euro',
   'sconto_percentuale', 'manodopera_tipo', 'manodopera_euro', 'manodopera_percentuale', 'iva_percentuale',
@@ -452,7 +453,7 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
     return {...(_lista('nature').isEmpty ? const <String>[] : const <String>[]), ..._comuni};
   }
 
-  static const _comuni = {'categoria', 'natura', 'dec_nome', 'dec_email', 'oggetto_rup', 'cup', 'motivazione',
+  static const _comuni = {'categoria', 'natura', 'dec_nome', 'dec_email', 'dec_esterno', 'oggetto_rup', 'cup', 'motivazione',
       'finanziamento', 'opzione', 'data_completamento', 'data_opzione'}; // fmt: skip
 
   void _cambia(String campo, Object? valore) => setState(() {
@@ -511,7 +512,12 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
           return (_persone[ruolo] ?? const <Map<String, dynamic>>[])
               .where((p) => '${p['nome']}'.toLowerCase().contains(t) && '${p['nome']}' != v.text);
         },
-        onSelected: (p) => _cambia(campo, '${p['nome']}'),
+        onSelected: (p) {
+          _cambia(campo, '${p['nome']}');
+          // chi ha un incarico in corso fra i professionisti è un esterno (si può cambiare)
+          final esterno = campo == 'cse_nome' ? 'cse_esterno' : 'dec_esterno';
+          if (_dati[esterno] == null) _cambia(esterno, true);
+        },
         fieldViewBuilder: (context, controller, focusNode, invia) => TextField(
           key: Key('campo-$campo'),
           controller: controller,
@@ -560,6 +566,16 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
         key: Key('scelta-$campo'),
         emptySelectionAllowed: true,
         segments: const [ButtonSegment(value: true, label: Text('Sì')), ButtonSegment(value: false, label: Text('No'))],
+        selected: {if (_dati[campo] is bool) _dati[campo] as bool},
+        onSelectionChanged: _modificabile ? (s) => _cambia(campo, s.isEmpty ? null : s.first) : null,
+      ));
+
+  /// Dipendente o professionista esterno: cambia la dichiarazione di conflitto di interessi (21/12/2026).
+  Widget _dipendenteOEsterno(String campo, String etichetta) => _riga(etichetta, campo, SegmentedButton<bool>(
+        key: Key('scelta-$campo'),
+        emptySelectionAllowed: true,
+        segments: const [ButtonSegment(value: false, label: Text('Dipendente')),
+            ButtonSegment(value: true, label: Text('Professionista esterno'))], // fmt: skip
         selected: {if (_dati[campo] is bool) _dati[campo] as bool},
         onSelectionChanged: _modificabile ? (s) => _cambia(campo, s.isEmpty ? null : s.first) : null,
       ));
@@ -701,9 +717,11 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
         else
           _testo('dec_nome', 'DEC – direttore dell\'esecuzione'),
         _testo('dec_email', lavori ? 'E-mail del DL' : 'E-mail del DEC'),
+        _dipendenteOEsterno('dec_esterno', lavori ? 'Il DL è' : 'Il DEC è'),
         if (vis.contains('cse_nome')) ...[
           _persona('cse_nome', 'CSE – coordinatore per la sicurezza', 'cse'),
           _testo('cse_email', 'E-mail del CSE'),
+          _dipendenteOEsterno('cse_esterno', 'Il CSE è'),
         ],
         if (vis.contains('soa_categorie'))
           _riga('Categorie OG/OS', 'soa_categorie', OutlinedButton.icon(

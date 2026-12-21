@@ -61,6 +61,7 @@ from common import archivio, odt, percorsi, posta
 from common import destinatari_email as DE
 from common import gruppi as G
 from common.contratti import importazione as imp
+from common.contratti import dichiarazioni as D
 from common.contratti import moduli_avvio as M
 from common.contratti import proposte as P
 from common.contratti.modelli import (
@@ -73,7 +74,7 @@ from common.contratti.modelli import (
     AllegatoProposta,
     PropostaContratto,
 )
-from common.models import Gruppo, Ruolo, User
+from common.models import Gruppo, ModelloAtto, Ruolo, User
 from common.nocobase import scrittura
 from common.nocobase.db import colonne_presenti, messaggio_errore
 from common.contratti import tipi_ruolo as TR
@@ -411,8 +412,10 @@ class PropostaIn(BaseModel):
     natura: str | None = Field(None, max_length=30)
     dec_nome: str | None = Field(None, max_length=150)
     dec_email: str | None = Field(None, max_length=255)
+    dec_esterno: bool | None = None  # professionista esterno (True) o dipendente (False)
     cse_nome: str | None = Field(None, max_length=150)
     cse_email: str | None = Field(None, max_length=255)
+    cse_esterno: bool | None = None
     soa_categorie: list[str] | str | None = None
     tipo_intervento: str | None = Field(None, max_length=40)
     oggetto_rup: str | None = None
@@ -1158,6 +1161,10 @@ async def _sposta_allegati(p: PropostaContratto, cartella: Path, relativa: str) 
     return documenti, avvisi
 
 
+def _chi_e(esterno: bool | None) -> str:
+    return "" if esterno is None else " (professionista esterno)" if esterno else " (dipendente)"
+
+
 def riepilogo_modulo(p: PropostaContratto, codice: str | None) -> list[str]:
     """Il modulo RUP come documento (paragrafi del file ODT nella fase 01_Istruttoria)."""
     d = _dati(p)
@@ -1165,11 +1172,11 @@ def riepilogo_modulo(p: PropostaContratto, codice: str | None) -> list[str]:
     natura = p.natura
     righe = [f"Modulo RUP – affidamento diretto {codice or ''}".strip(),
              f"RUP: {p.rup_email or '—'}",
-             f"{P.ruolo_direttore(natura)}: {p.dec_nome or '—'} {p.dec_email or ''}".rstrip(),
+             f"{P.ruolo_direttore(natura)}: {p.dec_nome or '—'} {p.dec_email or ''}".rstrip() + _chi_e(p.dec_esterno),
              f"Categoria: {p.categoria or '—'} {CATEGORIE_CONTRATTO.get(p.categoria or '', '')} – natura: "
              f"{P.NATURE.get(natura or '', '—')}"]  # fmt: skip
     if natura == P.LAVORI:
-        righe += [f"CSE: {p.cse_nome or '—'} {p.cse_email or ''}".rstrip(),
+        righe += [f"CSE: {p.cse_nome or '—'} {p.cse_email or ''}".rstrip() + _chi_e(p.cse_esterno),
                   f"Categorie OG/OS: {', '.join(P.categorie_soa(p.soa_categorie)) or '—'}; tipo di intervento: "
                   f"{P.TIPI_INTERVENTO.get(p.tipo_intervento or '', '—')}"]  # fmt: skip
     righe += [f"Oggetto (RUP): {p.oggetto_rup or '—'}", f"Titolo: {p.oggetto_esteso or '—'}",
@@ -1196,6 +1203,50 @@ def riepilogo_modulo(p: PropostaContratto, codice: str | None) -> list[str]:
               f"Operatore economico: {p.operatore_nome or '—'}" + (f", P.IVA {p.operatore_piva}" if p.operatore_piva else ""),
               "Il RUP dichiara che:", *[f"– {x}" for x in P.dichiarazioni(d)]]  # fmt: skip
     return righe
+
+
+async def _modello_dichiarazione() -> ModelloAtto | None:
+    """L'ultima versione attiva del modello unico della dichiarazione di conflitto di interessi dell'ente."""
+    q = (select(ModelloAtto).where(ModelloAtto.ente_id == ente_id(), ModelloAtto.codice == D.CODICE_MODELLO,
+                                   ModelloAtto.attivo.is_(True)).order_by(ModelloAtto.versione.desc()))  # fmt: skip
+    return (await db().scalars(q.limit(1))).first()
+
+
+async def _dichiarazioni(istruttoria: Path, dati: dict[str, Any]) -> tuple[list[Path], list[str]]:
+    """Una dichiarazione di assenza di conflitto di interessi per ogni persona (RUP, DEC o DL, CSE; chi ha più
+    ruoli ne firma una), dal modello unico AURA_DICH_CONFLITTO (common/contratti/dichiarazioni.py) con i dati
+    dell'anagrafica dei RUP (dipendenti) e di Operatori (esterni); senza modello il vecchio segnaposto."""
+    from composizione import carta_intestata
+
+    modello = await _modello_dichiarazione()
+    if modello is None:
+        file, avvisi = M.scrivi_dichiarazioni(istruttoria, dati)
+        return file, [D.AVVISO_SENZA_MODELLO, *avvisi]
+    chiave = risorse().settings.chiave_cifratura or None
+    carta = await carta_intestata(db(), ente_id())
+    from composizione import impostazioni_ente
+
+    dati_ente = (await impostazioni_ente(db(), ente_id())).dati_json or {}
+    contratto = {"oggetto_esteso": dati.get("oggetto_esteso"), "cig": dati.get("cig"), "cup": dati.get("cup")}
+    pronti: list[tuple[D.Dichiarante, bytes]] = []
+    avvisi: list[str] = []
+    for persona in D.dichiaranti(dati):
+        if persona.esterno:
+            o = await D.operatore_esterno(_nb(), persona.nome)
+            anagrafica = D.dati_da_operatore(o) if o is not None else {}
+        else:
+            scheda = await D.scheda_dipendente(db(), _nb(), ente_id(), persona.nome, persona.email, chiave)
+            anagrafica = D.dati_da_anagrafica(scheda) if scheda else {}
+        if not anagrafica:
+            avvisi.append(f"Dichiarazione {persona.sigla()}: dati anagrafici di {persona.nome or persona.email} non "
+                          "trovati (anagrafica dei RUP o Operatori): da completare prima della firma")  # fmt: skip
+        risposte, valori = D.risposte_e_valori(persona, contratto, anagrafica)
+        try:
+            pronti.append((persona, D.componi(modello.definizione_json, risposte, valori, dati_ente, carta)))
+        except (ValueError, odt.OdtNonValido) as e:
+            avvisi.append(f"Dichiarazione {persona.sigla()} non composta: {e}")
+    file, altri = D.scrivi(istruttoria, pronti, dati.get("codice"))
+    return file, avvisi + altri
 
 
 async def _cartella_e_documenti(p: PropostaContratto, c: Contratto) -> tuple[str | None, list[str], list[str]]:
@@ -1226,10 +1277,12 @@ async def _cartella_e_documenti(p: PropostaContratto, c: Contratto) -> tuple[str
     nome_rup = (riga_rup.nome_firma or riga_rup.nome) if riga_rup else None
     dati = {
         "codice": c.codice, "oggetto_esteso": p.oggetto_esteso, "cig": c.cig, "cup": ", ".join(P.codici_cup(p.cup)),
-        "rup_nome": nome_rup or (rup.nome_completo if rup else None) or p.rup_email,
+        "rup_nome": nome_rup or (rup.nome_completo if rup else None) or p.rup_email, "rup_email": p.rup_email,
         "dec_nome": p.dec_nome, "dec_ruolo": P.ruolo_direttore(p.natura), "data": date.today(),
+        "natura": p.natura, "dec_email": p.dec_email, "dec_esterno": p.dec_esterno,
+        "cse_nome": p.cse_nome, "cse_email": p.cse_email, "cse_esterno": p.cse_esterno,
     }  # fmt: skip
-    file, altri = M.scrivi_dichiarazioni(istruttoria, dati)
+    file, altri = await _dichiarazioni(istruttoria, dati)
     documenti += [f"{relativa}/{P.FASE_ISTRUTTORIA}/{f.name}" for f in file]
     spostati, altri_avvisi = await _sposta_allegati(p, cartella, relativa)
     return relativa, documenti + spostati, avvisi + altri + altri_avvisi

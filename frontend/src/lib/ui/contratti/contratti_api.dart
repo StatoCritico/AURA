@@ -177,6 +177,10 @@ class ContrattiApi {
   Future<Map<String, dynamic>> contratto(Object id) async =>
       await api.get('$base/contratti/$id') as Map<String, dynamic>;
 
+  /// «Aggiungi contratto»: con [cartella] AURA crea anche la cartella del contratto (risposta con `cartella`, `avvisi`).
+  Future<Map<String, dynamic>> nuovoContratto(Map<String, dynamic> dati, {bool cartella = false}) async =>
+      await api.post('$base/contratti${cartella ? '?cartella=1' : ''}', dati) as Map<String, dynamic>;
+
   Future<Map<String, dynamic>> modificaContratto(Object id, Map<String, dynamic> dati) async =>
       await api.put('$base/contratti/$id', dati) as Map<String, dynamic>;
 

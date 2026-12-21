@@ -3,6 +3,36 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 21/12/2026 – Dichiarazione unica di conflitto di interessi; Aggiungi contratto attivo
+
+- **Modello unico `AURA_DICH_CONFLITTO`** (pacchetto `pacchetto/aura_dichiarazioni`, che contiene solo questo
+  modello; tipologia nuova DICHIARAZIONE): riunisce le dichiarazioni dell'ufficio per i dipendenti (RUP, DEC, DL,
+  CSE: CIG/CUP, struttura di servizio, art. 35-bis D.Lgs. 165/2001, art. 7 D.P.R. 62/2013) e per i professionisti
+  esterni (DEC, DL, CSE: albo, atto di incarico, codice di comportamento, artt. 2 e 7 D.P.R. 62/2013). Domande: ruoli
+  (più ruoli = una dichiarazione), esterno (nascosta se c'è il RUP), forma. Allegati: note *, **, ***, art. 16
+  D.Lgs. 36/2023, elenco aggiornato degli articoli vigenti del Capo I, Titolo II, Libro II c.p. (art. 314-bis; art.
+  323 abrogato dalla L. 114/2024; abrogati 315, 324, 327, 330, 332, 333). Il modello ha solo segnaposto.
+- **Nuovi affidamenti → Crea contratto**: in `01_Istruttoria` una dichiarazione per **persona** dal modello
+  (`common/contratti/dichiarazioni.py`): RUP sempre dipendente, DEC o DL, CSE (lavori), unione dei ruoli per e-mail o
+  nome (senza titoli); dati veri nei file creati da AURA: dipendenti dall'anagrafica dei RUP (titolo e nome, luogo e
+  data di nascita, codice fiscale decifrati, struttura, forma), esterni da Operatori (codice fiscale, ordine, numero
+  di iscrizione); il resto «……» e un avviso. File `01_DichiarazioneConflitto<RUOLI>_<codice>.odt` (es. RUP-DEC),
+  composti con le regole del modello e la carta intestata, senza IA. Senza il modello nel database resta il vecchio
+  segnaposto (`moduli_avvio.py`) con l'avviso «importa il pacchetto».
+- **Modulo RUP**: `dec_esterno` e `cse_esterno` (Dipendente / Professionista esterno), obbligatori per «Invia» con il
+  nome indicato; scegliere un professionista proposto lo segna esterno. Migrazione **0131** (colonne nuove,
+  rieseguibile). Riepilogo del modulo con «(dipendente)» / «(professionista esterno)».
+- **Atti → Crea atto** con il modello e un contratto: oggetto, CIG, CUP e dati del RUP del contratto già compilati,
+  ruolo RUP e forma (`bozze._precompila_dichiarazione`).
+- **Contratti → «Aggiungi contratto» attivo** (`aggiungi_contratto.dart`): accordi quadro, contratti applicativi
+  (con l'accordo quadro), gare, global service, utenze; niente AD (nasce dal modulo RUP). `POST /contratti`: oggetto
+  compatto proposto dall'oggetto esteso se manca; `?cartella=1` crea la cartella con 01_Istruttoria (`cartella`,
+  `avvisi` nella risposta).
+- Test: common test_dichiarazioni (6) e test_proposte_contratti, api test_proposte_api (dichiarazioni con anagrafica
+  e Operatori, dichiarazione libera da Atti, Aggiungi contratto con cartella), Flutter aggiungi_contratto_test e
+  nuovi_affidamenti_test. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-21_dichiarazioni_aggiungi_contratto.md`.
+  Sito: Guida (Contratti, Atti), Manuale, file per gli LLM, Novità, schermate dell'elenco dei contratti.
+
 ## 20/12/2026 – Registro IA a sei mesi; aggiornamento notturno delle norme su datitec
 
 - **Registro IA**: conservazione predefinita **184 giorni (sei mesi)** al posto di 90

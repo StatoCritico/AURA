@@ -1,0 +1,26 @@
+# Pacchetto AURA: dichiarazione di assenza di conflitto di interessi del RUP, del DEC, del DL e del CSE.
+#
+# Contiene SOLO il modello unico AURA_DICH_CONFLITTO (modelli/aura_dich_conflitto.yaml), che riunisce le due
+# dichiarazioni dell'ufficio (dipendenti: RUP, DEC, DL, CSE; professionisti esterni: DEC, DL, CSE). Lo zip si crea con
+#     python deploy/pacchetto.py crea --cartella pacchetto/aura_dichiarazioni
+# e si carica da Amministrazione -> Pacchetti come gli altri. Dopo l'importazione il modello serve a due cose:
+#   - Atti -> Crea atto: la dichiarazione si crea liberamente, come ogni modello (fase 01 Istruttoria);
+#   - Contratti -> Nuovi affidamenti: quando l'attivatore crea il contratto, AURA scrive nella cartella
+#     01_Istruttoria una dichiarazione per ogni dichiarante (RUP, DEC o DL, CSE) con questo modello
+#     (common/contratti/dichiarazioni.py).
+# Il modello contiene solo segnaposto: nessun dato personale. I dati del dichiarante (nascita, codice fiscale,
+# struttura, albo) li mette AURA nei documenti che crea, dall'anagrafica dei RUP e da Operatori.
+# A ogni rilascio che cambia i contenuti si aumenta la versione.
+
+nome: Dichiarazione conflitto di interessi AURA
+versione: "2026.12-1"  # 21/12/2026: prima versione (modello unico dipendenti ed esterni)
+descrizione: >-
+  Modello unico della dichiarazione di assenza di cause di conflitto di interessi (art. 16 D.Lgs. 36/2023),
+  di incompatibilità e di astensione obbligatoria del RUP, del direttore dell'esecuzione (DEC), del direttore
+  dei lavori (DL) e del coordinatore della sicurezza in fase di esecuzione (CSE), dipendenti dell'ente o
+  professionisti esterni (il RUP è sempre un dipendente). Una sola dichiarazione per chi ricopre più ruoli.
+  Allegati: note sui rapporti da dichiarare, art. 16 D.Lgs. 36/2023, artt. 2 e 7 D.P.R. 62/2013, elenco degli
+  articoli vigenti del Capo I, Titolo II, Libro II del codice penale.
+
+tipologie:
+  - {codice: DICHIARAZIONE, descrizione: Dichiarazione sostitutiva, ordine: 40}

@@ -131,10 +131,14 @@ categorie; <strong>Tutte</strong> le spegne.</li>
 (con completamento automatico).</li>
 </ul>
 <p><strong>Comandi</strong>: <span class="tasto">Crea atto</span> apre <a href="../guida/atti.html#miei-atti-nuovo-atto">Atti →
-Nuovo atto</a> con il contratto selezionato già scelto. <span class="tasto">Aggiungi contratto</span> resta
-disattivato: gli affidamenti diretti nascono dal modulo del RUP in <a href="#nuovi-affidamenti">Nuovi
-affidamenti</a>, dove l'ufficio amministrativo crea il contratto; il codice <code>AAXNN</code> lo assegna
-l'archivio.</p>
+Nuovo atto</a> con il contratto selezionato già scelto. <span class="tasto">Aggiungi contratto</span> crea gli
+altri contratti: accordi quadro, contratti applicativi (scegliendo l'accordo quadro), gare, global service e utenze.
+Si scelgono tipo, anno, categoria, sigla dell'operatore, oggetto esteso, RUP; l'oggetto compatto (nome della
+cartella) lo propone AURA se resta vuoto, il codice lo assegna l'archivio (si scrive solo per le utenze e per un
+global service già esistente). Con <strong>Crea anche la cartella</strong>, spuntato all'apertura, AURA crea la
+cartella del contratto con la fase <strong>01_Istruttoria</strong>. Gli affidamenti diretti non sono fra i tipi:
+nascono dal modulo del RUP in <a href="#nuovi-affidamenti">Nuovi affidamenti</a>, dove l'ufficio amministrativo
+crea il contratto con le dichiarazioni.</p>
 <figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-filtri.webp" aria-label="Ingrandisci l'immagine: Filtri con le lettere L e S accese, anno, classificazione, fase, operatore e il pulsante Crea atto, entrambi evidenziati"><img src="../assets/img/guida-a/ga-con-filtri.webp" alt="Filtri con le lettere L e S accese, anno, classificazione, fase, operatore e il pulsante Crea atto, entrambi evidenziati" width="2694" height="396" loading="lazy" decoding="async"></a><figcaption>Filtri e Crea atto</figcaption></figure>
 <figure class="shot"><a class="zoom " href="../assets/img/guida-a/ga-con-menu-fase.webp" aria-label="Ingrandisci l'immagine: Menu del filtro Fase aperto con le fasi da pianificazione a revoca"><img src="../assets/img/guida-a/ga-con-menu-fase.webp" alt="Menu del filtro Fase aperto con le fasi da pianificazione a revoca" width="1160" height="1280" loading="lazy" decoding="async"></a><figcaption>Il filtro Fase</figcaption></figure>
 
@@ -296,7 +300,10 @@ si perdono. <span class="tasto">Nuovo affidamento</span> ne apre uno. A destra l
 (direttore dell'esecuzione), con le loro e-mail. Sono caselle di testo libero: possono essere anche persone che non
 usano AURA. Nei campi DL e CSE, al clic o mentre scrivi, AURA propone i <strong>professionisti che hanno un incarico
 in corso da DL o da CSE</strong> (affidatari di incarichi professionali con quel ruolo attivo in
-<a href="#contratti-scheda-contratto-ruoli">Ruoli</a>); si può comunque scrivere qualunque nome.</p>
+<a href="#contratti-scheda-contratto-ruoli">Ruoli</a>); si può comunque scrivere qualunque nome. Accanto a DEC/DL e
+a CSE si indica se è un <strong>Dipendente</strong> o un <strong>Professionista esterno</strong> (obbligatorio per
+l'invio): cambia la dichiarazione di conflitto di interessi. Chi si sceglie fra i professionisti proposti è già
+segnato come esterno.</p>
 <figure class="shot"><a class="zoom " href="../assets/img/affidamenti/aff-rup-dl.webp" aria-label="Ingrandisci l'immagine: Campo DL con i professionisti che hanno un incarico in corso"><img src="../assets/img/affidamenti/aff-rup-dl.webp" alt="Campo DL con i professionisti che hanno un incarico in corso" width="1640" height="840" loading="lazy" decoding="async"></a><figcaption>Suggerimenti per DL e CSE</figcaption></figure>
 <p><strong>Solo per i lavori</strong>: <strong>Categorie OG/OS</strong>, a scelta multipla, con le più frequenti
 (OG1, OG11, OS28, OS30) in cima e poi l'elenco completo; <strong>Tipo di intervento</strong>; <strong>IVA
@@ -353,7 +360,13 @@ CPV</a>).</li>
 <li><span class="tasto">Crea contratto</span>: tipo affidamento diretto, <strong>fase istruttoria</strong> (sempre,
 anche per gli incarichi), codice <code>AAXNN</code> con la sigla di chi lo ha in carico, CUP collegati e i dati del
 modulo nel contratto. Nella cartella del contratto AURA crea la fase <strong>01_Istruttoria</strong> con il
-riepilogo del modulo del RUP, le dichiarazioni di conflitto di interessi di RUP e DEC o DL e i preventivi. Se
+riepilogo del modulo del RUP, le <strong>dichiarazioni di assenza di conflitto di interessi</strong> e i
+preventivi. Le dichiarazioni nascono dal modello unico <a href="../guida/atti.html#dichiarazione-conflitto">Dichiarazione
+di assenza di conflitto di interessi</a>: una per il RUP (sempre dipendente), una per il DEC o il DL e una per il CSE,
+nella versione per i dipendenti o per i professionisti esterni; chi ha più ruoli (es. RUP e DEC, oppure DL e CSE)
+ne firma una sola. AURA scrive i dati del dichiarante che conosce: per i dipendenti titolo, nome, luogo e data di
+nascita, codice fiscale e struttura dall'anagrafica dei RUP; per gli esterni codice fiscale, ordine e numero di
+iscrizione da Operatori. Quello che manca resta «……», da completare prima della firma, e compare fra gli avvisi. Se
 manca qualcosa (titolo non confermato, CPV, CCNL, sigla) compare l'elenco di quello che manca.</li>
 </ol>
 <p><span class="tasto">Respingi</span> rimanda l'affidamento al RUP con il motivo (il RUP riceve un'e-mail e lo

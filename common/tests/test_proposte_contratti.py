@@ -31,6 +31,7 @@ NON_VALIDI = ("945275977F", "Z286855492")
 # modulo completo per i lavori (persone e imprese inventate)
 COMPLETA = {
     "categoria": "L", "natura": "lavori", "dec_nome": "Ing. Carla Esempio", "dec_email": "carla.esempio@esempio.it",
+    "dec_esterno": False, "cse_esterno": True,
     "cse_nome": "Geom. Ugo Prova", "soa_categorie": ["OG1", "OS28"], "tipo_intervento": "manutenzione_straordinaria",
     "oggetto_rup": "Rifacimento della copertura del padiglione principale",
     "motivazione": "Infiltrazioni d'acqua nei reparti", "finanziamento": "aziendale", "opzione": True,
@@ -140,6 +141,14 @@ class Controllo(unittest.TestCase):
         self.assertEqual(P.data_fine_contratto(COMPLETA), date(2027, 12, 31))
         self.assertEqual(P.data_fine_contratto({**COMPLETA, "opzione": False}), date(2027, 6, 30))
         self.assertIn("motivazione", P.controlla({**COMPLETA, "motivazione": "x" * 1001}))
+
+    def test_dipendente_o_esterno(self):
+        """21/12/2026: con il nome indicato, DEC/DL e CSE dicono se sono dipendenti o esterni (cambia la dichiarazione)."""
+        e = P.controlla({**COMPLETA, "dec_esterno": None, "cse_esterno": None}, allegati=1)
+        self.assertEqual(set(e), {"dec_esterno", "cse_esterno"})
+        self.assertNotIn("cse_esterno", P.controlla({**COMPLETA, "cse_nome": None, "cse_esterno": None}, allegati=1))
+        servizi = {**COMPLETA, "categoria": "S", "natura": "servizi", "cse_esterno": None}
+        self.assertNotIn("cse_esterno", P.controlla(servizi, allegati=1))
 
     def test_regole(self):
         e = P.controlla({**COMPLETA, "oggetto_rup": "corto", "dec_email": "non-email", "sconto_percentuale": "120",

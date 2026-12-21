@@ -732,6 +732,6 @@ manuale/comandi.md §4).
 5. SPEC «profili opzionali (worker…)»: nel compose il worker non ha profilo.
 6. Intestazioni HTTP/CSP e gestione delle dipendenze per la pagina Servizi IT: nessuna documentazione dedicata
    nel repository locale.
-7. «Aggiungi contratto» disattivato nel codice locale: verificare se è attivo nella versione consegnata.
+7. (Risolto il 21/12/2026: «Aggiungi contratto» attivo per i tipi diversi dall'affidamento diretto.)
 8. anac-mcp: i crediti di AURA dicono «licenza non dichiarata», la pagina GitHub oggi indica CC-BY 4.0 (WebFetch
    19/12): da ricontrollare prima di scrivere che non è includibile.

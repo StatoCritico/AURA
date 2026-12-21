@@ -16,8 +16,10 @@
 - Senza **RAG** l'assistente non legge documenti caricati (resta la chat e lo specialistico sulle fonti
   ufficiali). Senza **embedding** la ricerca è solo per parole. Senza **posta in uscita** AURA non manda email né
   avvisi. Senza **motore di ricerca** configurato non c'è l'integrazione con internet.
-- «Aggiungi contratto» resta disattivato: gli affidamenti diretti nascono dal modulo del RUP (Contratti → Nuovi
-  affidamenti). Le utenze (categoria U) non passano dal modulo.
+- Gli affidamenti diretti nascono solo dal modulo del RUP (Contratti → Nuovi affidamenti); «Aggiungi contratto»
+  crea gli altri tipi. Le utenze (categoria U) non passano dal modulo.
+- Le dichiarazioni di conflitto di interessi create da AURA contengono solo i dati anagrafici che AURA conosce
+  (anagrafica dei RUP, Operatori): il resto si completa a mano prima della firma.
 - **Proxy HTTP in uscita** non supportato: le uscite si consentono dal firewall.
 - **Visure**: verificare la convenzione SISTER dell'ente prima di attivare il servizio automatico.
 - Le **superfici delle sedi** oggi sono interna, pavimentata, verde, scoperta, catastale.

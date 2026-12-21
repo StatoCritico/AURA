@@ -93,6 +93,7 @@ configMapGenerator:
       - sql/0122_email_destinatari.sql
       - sql/0125_cpv.sql
       - sql/0130_ccnl.sql
+      - sql/0131_proposte_esterni.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

@@ -4,6 +4,7 @@ import '../permessi.dart';
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
 import '../navigazione.dart';
+import 'aggiungi_contratto.dart';
 import 'contratti_api.dart';
 import 'operatori.dart';
 import 'affidamenti_comune.dart' show etichetteFinanziamenti, etichetteNature, etichetteProcedure, scelteRiferimento;
@@ -351,14 +352,25 @@ class _ElencoContrattiState extends State<ElencoContratti> {
                 testo: 'Apre Atti → Crea atto con il contratto selezionato già scelto (seleziona prima una riga).',
                 child: PulsanteCreaAtto(contratto: _selezionato, solaLettura: widget.solaLettura),
               ),
-              const TestoGuida(
+              TestoGuida(
                 titolo: 'Aggiungi contratto',
-                testo: 'Gli affidamenti diretti nascono dal modulo RUP (Contratti → Nuovi affidamenti): il RUP lo compila e '
-                    'lo invia, l\'ufficio amministrativo lo attiva e crea il contratto; il codice AAXNN lo assegna '
-                    'l\'archivio.',
-                child: Tooltip(
-                  message: 'Gli affidamenti diretti nascono dal modulo RUP (Contratti → Nuovi affidamenti)',
-                  child: OutlinedButton(onPressed: null, child: Text('Aggiungi contratto')),
+                testo: 'Crea accordi quadro, contratti applicativi, gare, global service e utenze, con la cartella del '
+                    'contratto (fase 01_Istruttoria). Il codice lo assegna l\'archivio. Gli affidamenti diretti nascono '
+                    'dal modulo RUP (Contratti → Nuovi affidamenti): il RUP lo compila e lo invia, l\'ufficio '
+                    'amministrativo lo attiva e crea il contratto con le dichiarazioni.',
+                child: AzioneModifica(
+                  consultazione: widget.solaLettura,
+                  child: OutlinedButton.icon(
+                    key: const Key('aggiungi-contratto'),
+                    onPressed: () async {
+                      final c = await apriAggiungiContratto(context, _api, widget.riferimenti, macro: widget.macro);
+                      if (c == null || !context.mounted) return;
+                      mostraContrattoCreato(context, c);
+                      setState(_carica);
+                    },
+                    icon: const Icon(Icons.add),
+                    label: const Text('Aggiungi contratto'),
+                  ),
                 ),
               ),
             ],

@@ -160,13 +160,13 @@ TIPI_VALORE = (EURO, PERCENTUALE)
 # nell'ordine del modulo (decisioni dell'utente del 19/12/2026): niente campo RUP (è l'utente), niente CPV né
 # CCNL (li sceglie l'attivatore); le due date prima dei campi che dipendono dalle scelte
 CAMPI_COMUNI = (
-    "categoria", "natura", "dec_nome", "dec_email", "oggetto_rup", "cup", "motivazione", "finanziamento",
+    "categoria", "natura", "dec_nome", "dec_email", "dec_esterno", "oggetto_rup", "cup", "motivazione", "finanziamento",
     "finanziamento_dettaglio", "opzione", "data_completamento", "data_opzione", "sicurezza", "importo_base",
     "importo_opzioni", "sconto_tipo", "sconto_euro", "sconto_percentuale", "piu_preventivi", "numero_preventivi",
     "operatore_id", "operatore_nome", "operatore_piva", "operatore_cf", "importo_preventivo",
     "dichiara_esperienze", "dichiara_congruita", "note_rup",
 )  # fmt: skip
-SOLO_LAVORI = ("cse_nome", "cse_email", "soa_categorie", "tipo_intervento", "iva_percentuale")
+SOLO_LAVORI = ("cse_nome", "cse_email", "cse_esterno", "soa_categorie", "tipo_intervento", "iva_percentuale")
 CAMPI_MANODOPERA = ("manodopera_tipo", "manodopera_euro", "manodopera_percentuale")
 NATURE_MANODOPERA = (LAVORI, SERVIZI, FORNITURA_POSA)
 NATURE_ONERI = (LAVORI, SERVIZI, FORNITURA, FORNITURA_POSA)  # esclusi per i servizi intellettuali
@@ -322,6 +322,8 @@ MESSAGGI: dict[str, str] = {
     "categoria": "Scegli la categoria del contratto",
     "natura": "Scegli la natura della prestazione",
     "dec_nome": "Indica il DEC (o il DL per i lavori)",
+    "dec_esterno": "Indica se il DEC/DL è un dipendente o un professionista esterno (cambia la dichiarazione)",
+    "cse_esterno": "Indica se il CSE è un dipendente o un professionista esterno (cambia la dichiarazione)",
     "oggetto_rup": f"Descrivi l'oggetto (almeno {MIN_OGGETTO_RUP} caratteri)",
     "motivazione": "Spiega perché è necessario affidare (e il criterio di scelta del preventivo, se non è solo il prezzo)",
     "data_completamento": "Indica la data di fine dell'affidamento diretto",
@@ -422,6 +424,11 @@ def controlla(dati: Mapping[str, Any], *, allegati: int | None = None,
     for campo in ("dec_nome", "motivazione", "data_completamento", "operatore_nome"):
         if _vuoto(dati.get(campo)):
             manca(campo)
+    # dipendente o esterno: serve al modello della dichiarazione di conflitto di interessi (21/12/2026)
+    if not _vuoto(dati.get("dec_nome")) and dati.get("dec_esterno") is None:
+        manca("dec_esterno")
+    if "cse_nome" in visibili and not _vuoto(dati.get("cse_nome")) and dati.get("cse_esterno") is None:
+        manca("cse_esterno")
     testo = (dati.get("oggetto_rup") or "").strip()
     if len(testo) < MIN_OGGETTO_RUP:
         manca("oggetto_rup")

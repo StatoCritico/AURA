@@ -113,7 +113,7 @@ function paginaContratti(st) {
   const scheda = st.p.stato === 'scheda' || st.p.vista === 'scheda';
   const sel = st.p.riga ? righe.findIndex(c => c.codice === st.p.riga) : (st.p.sel !== undefined ? Number(st.p.sel) : -1);
   const azioni = btn('filled', 'Crea atto', { icona: 'note_add_outlined', dis: sel < 0, ui: 'crea-atto', tip: 'Apre Atti → Crea atto con il contratto selezionato già scelto' }) +
-    btn('outlined', 'Aggiungi contratto', { dis: true, tip: 'Gli affidamenti diretti nascono dal modulo RUP (Contratti → Nuovi affidamenti)' });
+    btn('outlined', 'Aggiungi contratto', { icona: 'add', tip: 'Accordi quadro, applicativi, gare, global service e utenze, con la cartella; gli affidamenti diretti nascono dal modulo RUP' });
   const barra = barraSecondaria(SOTTO_CONTRATTI, sotto, centroTabella(filtriContratti(sotto, st.p), righe.length, azioni), { base: 'contratti/contratti/', vista: scheda ? 1 : 0, schedaAttiva: sel >= 0 });
   const sopra = [];
   if (st.p.stato === 'menu_fase') {

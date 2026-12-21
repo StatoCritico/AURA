@@ -1,7 +1,7 @@
 # AURA per gli assistenti e gli agenti AI
 
-> **File generato il 20/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
-> ramo `v1`, novità fino al 20/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
+> **File generato il 21/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
+> ramo `v1`, novità fino al 21/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
 > https://aura.statocritico.it/llms.txt
 >
 > Il file si rigenera a ogni aggiornamento del sito, dalle stesse fonti delle pagine (elenco del menu, pagine
@@ -863,7 +863,10 @@ sigla sono **fissi dalla creazione**. Dettagli: https://aura.statocritico.it/gui
 - Nell'elenco i filtri per categoria sono interruttori (più lettere = tutte quelle categorie); poi anno,
   classificazione, fase, operatore. «Crea atto» apre Atti → Nuovo atto con il contratto già scelto. Gli
   affidamenti diretti nascono dal modulo del RUP (Contratti → Nuovi affidamenti, sotto); il codice lo assegna
-  l'archivio e «Aggiungi contratto» dell'elenco resta disattivato. Un contratto può avere più CIG e più CUP, uno
+  l'archivio. «Aggiungi contratto» crea gli altri tipi (accordi quadro, applicativi, gare, global service,
+  utenze), anche con la cartella. Alla creazione da un Nuovo affidamento AURA scrive in 01_Istruttoria una
+  dichiarazione di assenza di conflitto di interessi per persona (RUP, DEC o DL, CSE; dipendente o esterno) dal
+  modello unico AURA_DICH_CONFLITTO. Un contratto può avere più CIG e più CUP, uno
   principale ciascuno (scheda «CIG e CUP»); l'elenco ha l'oggetto esteso (titolo), l'oggetto compatto (nome della
   cartella) e l'oggetto scritto dal RUP.
 
@@ -1301,8 +1304,10 @@ firewall. https://aura.statocritico.it/installazione.html#rete-uscita
 - Senza **RAG** l'assistente non legge documenti caricati (resta la chat e lo specialistico sulle fonti
   ufficiali). Senza **embedding** la ricerca è solo per parole. Senza **posta in uscita** AURA non manda email né
   avvisi. Senza **motore di ricerca** configurato non c'è l'integrazione con internet.
-- «Aggiungi contratto» resta disattivato: gli affidamenti diretti nascono dal modulo del RUP (Contratti → Nuovi
-  affidamenti). Le utenze (categoria U) non passano dal modulo.
+- Gli affidamenti diretti nascono solo dal modulo del RUP (Contratti → Nuovi affidamenti); «Aggiungi contratto»
+  crea gli altri tipi. Le utenze (categoria U) non passano dal modulo.
+- Le dichiarazioni di conflitto di interessi create da AURA contengono solo i dati anagrafici che AURA conosce
+  (anagrafica dei RUP, Operatori): il resto si completa a mano prima della firma.
 - **Proxy HTTP in uscita** non supportato: le uscite si consentono dal firewall.
 - **Visure**: verificare la convenzione SISTER dell'ente prima di attivare il servizio automatico.
 - Le **superfici delle sedi** oggi sono interna, pavimentata, verde, scoperta, catastale.
@@ -1489,7 +1494,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 ### Altre pagine (piè di pagina)
 
 - **Novità** — https://aura.statocritico.it/novita.html  
-  Le novità di AURA mese per mese: Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
+  Le novità di AURA mese per mese: dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
   Sezioni: Dicembre 2026 `#2026-12` · Novembre 2026 `#2026-11`
 - **Licenza** — https://aura.statocritico.it/licenza.html  
   AURA è software libero con licenza GNU AGPL v3 o successiva, con i termini aggiuntivi di attribuzione di atti-pa.

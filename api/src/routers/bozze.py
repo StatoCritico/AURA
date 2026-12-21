@@ -377,6 +377,33 @@ async def _rup_del_contratto(sessione, modello: ModelloAtto, contratto: dict | N
         return await ra.segnaposto_per_email(sessione, db_nocobase_ente(), ente_id(), contratto["rup_email"], None)
 
 
+async def _precompila_dichiarazione(sessione, bozza: Bozza, modello: ModelloAtto, contratto: dict | None) -> None:
+    """AURA, dichiarazione di conflitto di interessi (modello AURA_DICH_CONFLITTO, 21/12/2026): con un contratto
+    scelto, oggetto e dati del dichiarante proposti dal RUP del contratto (anagrafica dei RUP, decifrata), ruolo
+    RUP e forma; chi dichiara un altro ruolo cambia ruolo e dati nell'atto. Solo nei campi che il modello ha."""
+    from common.contratti import dichiarazioni as D
+
+    campi = (modello.definizione_json or {}).get("campi", {})
+    if not contratto or "dichiarante_nome" not in campi:
+        return
+    valori = dict(bozza.valori_json or {})
+    if contratto.get("oggetto") and "oggetto_contratto" in campi:
+        valori.setdefault("oggetto_contratto", contratto["oggetto"])
+    chiave = risorse().settings.chiave_cifratura or None
+    scheda = await D.scheda_dipendente(sessione, db_nocobase_ente(), ente_id(), None, contratto.get("rup_email"), chiave)
+    if scheda:
+        dati = D.dati_da_anagrafica(scheda)
+        for k in D.CAMPI_DICHIARANTE:
+            if dati.get(k) and k in campi:
+                valori.setdefault(k, dati[k])
+        risposte = dict(bozza.risposte_json or {})
+        risposte.setdefault("ruoli", [D.RUP])
+        if dati.get("_genere") and dati["_genere"] != "n":
+            risposte.setdefault("genere", dati["_genere"])
+        bozza.risposte_json = risposte
+    bozza.valori_json = valori
+
+
 @bp.post("")
 @redattore_atti
 async def crea():
@@ -401,6 +428,7 @@ async def crea():
     rup = await _rup_del_contratto(sessione, modello, contratto)
     _precompila(bozza, modello, await _contesto(sessione, [bozza]), contratto, dati.data_atto, rup)
     await _precompila_odl(sessione, bozza, modello, contratto)
+    await _precompila_dichiarazione(sessione, bozza, modello, contratto)
     aggiorna_bozza(bozza, await valuta(sessione, bozza, _profilo(bozza)))
     sessione.add(bozza)
     await sessione.flush()

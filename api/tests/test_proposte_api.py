@@ -39,8 +39,8 @@ UTENTI = {  # nome utente -> (gruppo, e-mail, sigla)
     "amm.senza": ("AMMINISTRATIVI", "amm.senza@esempio.it", None),
 }
 COMPLETA = {
-    "categoria": "L", "dec_nome": "Ing. Carla Esempio", "dec_email": "carla.esempio@esempio.it",
-    "cse_nome": "Geom. Ugo Prova", "soa_categorie": ["og1", "OS28"], "tipo_intervento": "manutenzione_straordinaria",
+    "categoria": "L", "dec_nome": "Ing. Carla Esempio", "dec_email": "carla.esempio@esempio.it", "dec_esterno": False,
+    "cse_nome": "Geom. Ugo Prova", "cse_esterno": True, "soa_categorie": ["og1", "OS28"], "tipo_intervento": "manutenzione_straordinaria",
     "oggetto_rup": "Rifacimento della copertura del padiglione principale",
     "motivazione": "Infiltrazioni d'acqua nei reparti", "cup": ["J91B25000010005", "A12B26000000001"],
     "finanziamento": "regione", "opzione": True, "importo_opzioni": 10000, "data_completamento": "2027-06-30",
@@ -83,6 +83,8 @@ class ProposteApi(_Base):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # dati del RUP cifrati nell'anagrafica (dichiarazioni di conflitto di interessi, 21/12/2026)
+        cls.app.state.settings = cls.app.state.settings.model_copy(update={"chiave_cifratura": "chiave-di-prova-dich"})
         cls.archivio = tempfile.TemporaryDirectory()
         cls._radice_prima = os.environ.get("AURA_ARCHIVIO_CONTRATTI")
         os.environ["AURA_ARCHIVIO_CONTRATTI"] = cls.archivio.name
@@ -111,6 +113,9 @@ class ProposteApi(_Base):
         async with AsyncSession(motore) as db:
             ente = (await db.scalars(select(Ente).where(Ente.codice == "ausl"))).one()
             ente.smtp_json = {"host": "smtp.esempio.it", "mittente": "AURA <aura@esempio.it>"}
+            from common.models import Modulo
+
+            ente.moduli_json = list(Modulo.TUTTI)  # anche Atti: la dichiarazione si crea anche liberamente
             gruppi = await G.assicura_gruppi(db, ente.id)
             for nome, (gruppo, email, sigla) in UTENTI.items():
                 u = User(ente_id=ente.id, username=nome, origine="LOCALE", password_hash=pw.calcola(PASSWORD),
@@ -126,6 +131,34 @@ class ProposteApi(_Base):
             await DE.imposta(db, ente.id, DE.ATTIVATORI, [uno.id])
             # il primo RUP è nella tabella rup; il secondo no: non può scrivere proposte (403)
             await db.execute(insert(Rup.__table__).values(id=50, nome="Rup Uno", email="rup.uno@esempio.it", attivo=True))
+            # anagrafica del RUP (dati inventati) e un professionista esterno (il CSE) in Operatori
+            from common.cifratura import cifra
+            from common.contratti.modelli import RupAnagrafica
+            from common.nocobase.modelli import Operatore
+
+            db.add(RupAnagrafica(ente_id=ente.id, rup_id=50, email="rup.uno@esempio.it", nome="Rup", cognome="Uno",
+                                 titolo="Ing.", forma="femminile", luogo_nascita="Paese di Prova (PR)",
+                                 data_nascita_cifrata=cifra("1980-03-04", "chiave-di-prova-dich"),
+                                 data_nascita_formato="gg/mm/aaaa",
+                                 codice_fiscale_cifrato=cifra("UNORUP80C44H501X", "chiave-di-prova-dich"),
+                                 unita_operativa="U.O. Attività Tecniche di Prova", articolo_uo="l’"))  # fmt: skip
+            await db.execute(insert(Operatore.__table__).values(
+                denominazione="Ugo Prova", tipo="professionista", codice_fiscale="PRVUGO70A01H501Z",
+                ordine_professionale="dei Geometri", numero_iscrizione="1234"))  # fmt: skip
+            # il gruppo RUP scrive atti (I miei atti «Usa»: nell'ente vero lo decide l'amministratore)
+            from common.models import GruppoVoce
+
+            await db.flush()
+            gv = await db.get(GruppoVoce, (gruppi["RUP"].id, "atti.miei_atti"))
+            if gv is None:
+                db.add(GruppoVoce(gruppo_id=gruppi["RUP"].id, voce="atti.miei_atti", permesso="usa"))
+            else:
+                gv.permesso = "usa"
+            # il modello unico delle dichiarazioni (pacchetto pacchetto/aura_dichiarazioni)
+            from common import pacchetti as PK
+
+            pacchetto = PK.leggi_pacchetto(PK.da_cartella(RADICE / "pacchetto" / "aura_dichiarazioni"))
+            await PK.importa(db, ente.id, pacchetto)
             await db.commit()
             await db.execute(text("SELECT 1"))
         await motore.dispose()
@@ -320,17 +353,33 @@ class ProposteApi(_Base):
         self.assertEqual(cr["cartella"], "CONTRATTI\\26\\L\\26L20_AD_LavoriRifacimento")
         cartella = Path(self.archivio.name) / "26" / "L" / "26L20_AD_LavoriRifacimento"
         self.assertEqual(sorted(p.name for p in (cartella / "01_Istruttoria").iterdir()),
-                         ["01_DichiarazioneConflittoDL_26L20.odt", "01_DichiarazioneConflittoRUP_26L20.odt",
-                          "01_ModuloRUP_26L20.odt", "preventivo.pdf"])  # fmt: skip
-        for nome in ("RUP", "DL"):
-            testo = odt.estrai_testo((cartella / "01_Istruttoria" / f"01_DichiarazioneConflitto{nome}_26L20.odt").read_bytes())
-            self.assertIn("26L20", testo)
+                         ["01_DichiarazioneConflittoCSE_26L20.odt", "01_DichiarazioneConflittoDL_26L20.odt",
+                          "01_DichiarazioneConflittoRUP_26L20.odt", "01_ModuloRUP_26L20.odt", "preventivo.pdf"])  # fmt: skip
+        testi = {nome: odt.estrai_testo((cartella / "01_Istruttoria" / f"01_DichiarazioneConflitto{nome}_26L20.odt").read_bytes())
+                 for nome in ("RUP", "DL", "CSE")}  # fmt: skip
+        for testo in testi.values():
             self.assertIn(ESTESO, testo)
-            self.assertNotIn("codice fiscale", testo.lower())
+            self.assertIn("art. 16 del D.Lgs. 36/2023", testo)
+        # RUP (dipendente): dati dell'anagrafica, decifrati, al femminile; CIG e CUP nella premessa
+        for atteso in ("la sottoscritta Ing. Rup Uno, nata a Paese di Prova (PR) il 04/03/1980",
+                       "Codice Fiscale UNORUP80C44H501X", "in servizio presso l’U.O. Attività Tecniche di Prova",
+                       "DI INCOMPATIBILITÀ", "CUP: J91B25000010005, A12B26000000001", "art. 35-bis D.Lgs. 165/2001"):  # fmt: skip
+            self.assertIn(atteso, testi["RUP"])
+        # DL dipendente senza anagrafica: righe da completare
+        self.assertIn("Ing. Carla Esempio, nato/a a …… il ……, Codice Fiscale ……", testi["DL"])
+        self.assertIn("DL (Direttore dei Lavori)", testi["DL"])
+        # CSE esterno: dichiarazione dei professionisti con i dati di Operatori
+        for atteso in ("CSE (Coordinatore della Sicurezza in fase di Esecuzione), IN MERITO ALL'ASSENZA DI CAUSE DI "
+                       "CONFLITTO DI INTERESSE E DI ASTENSIONE OBBLIGATORIA", "Codice Fiscale PRVUGO70A01H501Z",
+                       "all'Albo dei Geometri", "al numero 1234", "Art. 2. Ambito di applicazione"):  # fmt: skip
+            self.assertIn(atteso, testi["CSE"])
+        self.assertNotIn("DI INCOMPATIBILITÀ", testi["CSE"])
+        self.assertNotIn("UNORUP80C44H501X", testi["CSE"] + testi["DL"])
         modulo = odt.estrai_testo((cartella / "01_Istruttoria" / "01_ModuloRUP_26L20.odt").read_bytes())
         for atteso in ("OG1, OS28", "95.000,00 €", "45261000-4", "Edilizia Esempio S.r.l.", "Geom. Ugo Prova"):
             self.assertIn(atteso, modulo)
-        self.assertEqual(len(cr["documenti"]), 4)
+        self.assertEqual(len(cr["documenti"]), 5)
+        self.assertTrue(any("dati anagrafici di Ing. Carla Esempio non trovati" in x for x in cr["avvisi"]), cr["avvisi"])
         self.assertFalse(any("non è nell'anagrafica" in x for x in cr["avvisi"]))
         self.assertIn("AURA – contratto 26L20 creato dal tuo modulo RUP", self._email("rup.uno@esempio.it"))
         self.assertIn("AURA – ti è stato assegnato il contratto 26L20", self._email("amm.due@esempio.it"))
@@ -346,6 +395,24 @@ class ProposteApi(_Base):
         rp = self._p(amm, "post", f"/proposte/{pid}/cartella")
         self.assertTrue(any("esisteva già" in x for x in rp["avvisi"]))
         self.assertEqual(self._get(amm, f"/contratti/{k['id']}")["cup_tutti"][1]["principale"], False)
+
+    def test_1b_dichiarazione_libera_da_atti(self):
+        """Atti → Crea atto con il modello unico e il contratto 26L20 (creato nel test 1): oggetto e dati del RUP
+        del contratto già compilati, ruolo RUP e forma femminile."""
+        rup = self._c("rup.uno")
+        modello = self._sql("SELECT id FROM modelli_atto WHERE codice = 'AURA_DICH_CONFLITTO'")[0][0]
+        contratto = self._sql("SELECT id FROM contratti WHERE codice = '26L20'")
+        if not contratto:
+            self.skipTest("contratto 26L20 non creato (test 1)")
+        r = rup.post("/api/v1/bozze", base_url=ENTE, json={"modello_id": modello, "contratto_id": str(contratto[0][0])})
+        self.assertEqual(r.status_code, 201, r.get_data(as_text=True))
+        b = r.get_json()
+        valori = b.get("valori") or b.get("valori_json") or {}
+        risposte = b.get("risposte") or b.get("risposte_json") or {}
+        self.assertEqual(valori.get("oggetto_contratto"), ESTESO)
+        self.assertEqual((valori.get("dichiarante_nome"), valori.get("dichiarante_codice_fiscale")),
+                         ("Ing. Rup Uno", "UNORUP80C44H501X"))  # fmt: skip
+        self.assertEqual((risposte.get("ruoli"), risposte.get("genere")), (["rup"], "f"))
 
     def test_2_solo_i_rup_e_rup_tolto(self):
         rup, rup2, amm = self._c("rup.uno"), self._c("rup.due"), self._c("amm.uno")
@@ -432,6 +499,25 @@ class ProposteApi(_Base):
             self._scrivi("UPDATE ruoli SET data_fine = NULL WHERE id = 1")
             self._scrivi("UPDATE ruoli SET tipo_ruolo = 'Coordinatore per la sicurezza in esecuzione' WHERE id = 2")
             self._scrivi("UPDATE contratti SET stato = 'verifica' WHERE id = 4")
+
+    def test_4c_aggiungi_contratto_con_cartella(self):
+        """«Aggiungi contratto» (21/12/2026): accordo quadro con l'oggetto compatto proposto da AURA e la cartella
+        con la fase 01_Istruttoria nell'archivio CONTRATTI."""
+        c = self._c("tecnico")
+        aq = self._sql("SELECT id FROM tipi_contratto WHERE sigla = 'AQ'")[0][0]
+        r = c.post(PP + "/contratti?cartella=1", base_url=ENTE, json={
+            "anno": 2026, "categoria": "S", "sigla_operatore": "AS", "tipo_contratto_id": aq,
+            "oggetto_esteso": "Manutenzione del verde delle sedi di pianura"})  # fmt: skip
+        self.assertEqual(r.status_code, 201, r.get_data(as_text=True))
+        n = r.get_json()
+        self.assertEqual(n["oggetto_breve"], "ManutenzioneVerdeSedi")
+        self.assertTrue(n["cartella"], n)
+        self.assertTrue((Path(self.archivio.name) / n["cartella"].replace("\\", "/") / "01_Istruttoria").is_dir(), n)
+        # senza ?cartella la cartella non si crea (come prima)
+        r = c.post(PP + "/contratti", base_url=ENTE, json={"anno": 2026, "categoria": "S", "sigla_operatore": "AS",
+                                                             "oggetto_esteso": "Pulizia dei vetri delle sedi"})  # fmt: skip
+        self.assertEqual(r.status_code, 201, r.get_data(as_text=True))
+        self.assertNotIn("cartella", r.get_json())
 
     def test_4_contratto_campi_nuovi(self):
         c = self._c("tecnico")

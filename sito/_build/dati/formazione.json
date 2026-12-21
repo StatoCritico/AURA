@@ -37,14 +37,14 @@
    "icona": "handshake",
    "file": "formazione/riferimento-contratti.pdf",
    "slide": 18,
-   "byte": 2270518,
+   "byte": 2274352,
    "dimensione": "2,2 MB",
    "anteprima": "formazione/contratti.webp",
    "pagine": [
     "guida/contratti.html"
    ],
-   "data": "2026-12-20",
-   "impronta": "5578bda0db96a7839980"
+   "data": "2026-12-21",
+   "impronta": "bfde5f7b8a2fc5b9e1a0"
   },
   {
    "nome": "atti",
@@ -60,8 +60,8 @@
    "pagine": [
     "guida/atti.html"
    ],
-   "data": "2026-12-20",
-   "impronta": "37adef6a612522688655"
+   "data": "2026-12-21",
+   "impronta": "1285fc71efa31e58587b"
   },
   {
    "nome": "manutenzione-energia",
@@ -174,14 +174,14 @@
    "icona": "handshake",
    "file": "formazione/uso-contratto.pdf",
    "slide": 32,
-   "byte": 2339043,
+   "byte": 2342251,
    "dimensione": "2,2 MB",
    "anteprima": "formazione/contratto.webp",
    "pagine": [
     "manuale/contratto.html"
    ],
-   "data": "2026-12-20",
-   "impronta": "897a326e8a950f873a9b"
+   "data": "2026-12-21",
+   "impronta": "40a24034942851baa07c"
   },
   {
    "nome": "ricerca-assistente",

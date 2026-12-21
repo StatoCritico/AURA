@@ -1,0 +1,409 @@
+# AURA - Modello unico: dichiarazione di assenza di cause di conflitto di interessi, di incompatibilità e di
+# astensione obbligatoria del RUP, del DEC, del DL e del CSE (21/12/2026).
+#
+# Riunisce le due dichiarazioni dell'ufficio:
+#   - dipendenti (RUP, DEC, DL, CSE): premessa con CIG (o CIG derivato) e CUP, struttura di servizio,
+#     incompatibilità (art. 35-bis D.Lgs. 165/2001) e astensione (art. 7 D.P.R. 62/2013);
+#   - professionisti esterni (DEC, DL, CSE; mai il RUP): iscrizione all'albo, atto di incarico, impegno al
+#     rispetto del codice di comportamento (D.P.R. 62/2013, artt. 2 e 7).
+# Chi ricopre più ruoli firma una sola dichiarazione (es. RUP e DEC; DL e CSE).
+#
+# Riferimenti: art. 16 D.Lgs. 36/2023; artt. 46, 47, 75, 76 e 77 D.P.R. 445/2000; art. 35-bis D.Lgs. 165/2001;
+# artt. 2 e 7 D.P.R. 62/2013; Capo I, Titolo II, Libro II del codice penale (elenco aggiornato: art. 314-bis
+# introdotto dal D.L. 92/2024, art. 323 abrogato dalla L. 114/2024); art. 13 Regolamento UE 2016/679.
+#
+# Nessun dato personale nel modello: solo segnaposto. Quando AURA crea le dichiarazioni dal modulo RUP
+# (common/contratti/dichiarazioni.py) compila i campi dichiarante_* dall'anagrafica dei RUP (dipendenti) e da
+# Operatori (professionisti esterni); in Atti -> Crea atto con un contratto li propone dal RUP del contratto.
+#
+# Classificazione AURA: fase 01 Istruttoria, tutti i tipi di contratto, codice D.Lgs. 36/2023.
+
+codice: AURA_DICH_CONFLITTO
+versione: 1
+titolo: Dichiarazione di assenza di conflitto di interessi (RUP, DEC, DL, CSE)
+descrizione: >-
+  Dichiarazione sostitutiva del RUP, del direttore dell'esecuzione (DEC), del direttore dei lavori (DL) o del
+  coordinatore della sicurezza in fase di esecuzione (CSE), dipendente dell'ente o professionista esterno,
+  sull'assenza di conflitto di interessi (art. 16 D.Lgs. 36/2023), di incompatibilità e di cause di astensione.
+  Una sola dichiarazione per chi ricopre più ruoli.
+tipologia_atto: DICHIARAZIONE
+provvedimento: Dichiarazione sostitutiva (artt. 46 e 47 D.P.R. 445/2000)
+organo: Dichiarante
+formula_dispositivo: DICHIARA
+
+classificazione:
+  fasi: ["01"]                 # 01_Istruttoria (dichiarazioni RUP/DEC, fasi v06)
+  tipi_contratto: []
+  codici: [D.Lgs. 36/2023]
+
+domande:
+  - id: ruoli
+    testo: In quale ruolo (o ruoli) dichiara?
+    tipo: scelta_multipla
+    opzioni:
+      rup: RUP – Responsabile unico di progetto
+      dec: DEC – Direttore dell'esecuzione
+      dl: DL – Direttore dei lavori
+      cse: CSE – Coordinatore della sicurezza in fase di esecuzione
+    aiuto: >-
+      Chi ricopre più ruoli nello stesso contratto (es. RUP e DEC, oppure DL e CSE) firma una sola
+      dichiarazione con tutti i ruoli.
+    blocca_se: (dec and dl) or (dec and cse)
+    messaggio_blocco: >-
+      Il DEC è il direttore dei contratti di servizi e forniture; DL e CSE sono dei lavori: non possono stare
+      nella stessa dichiarazione.
+  - id: esterno
+    testo: Il dichiarante è un professionista esterno (non dipendente dell'ente)?
+    tipo: si_no
+    se: not rup
+    aiuto: Il RUP è sempre un dipendente. DEC, DL e CSE possono essere dipendenti o professionisti incaricati.
+  - id: genere
+    testo: Come si scrive il dichiarante?
+    tipo: scelta
+    opzioni:
+      m: Il sottoscritto
+      f: La sottoscritta
+      n: Il sottoscritto/La sottoscritta
+    descrizioni:
+      n: Forma doppia, da usare se non si sa chi firmerà.
+
+derivati:
+  # true per i professionisti esterni (mai per il RUP, la cui domanda «esterno» resta nascosta)
+  da_esterno: esterno and not rup
+  elenco_ruoli:
+    - {se: rup and dec, valore: "RUP (Responsabile Unico di Progetto) e DEC (Direttore dell'Esecuzione)"}
+    - {se: rup and dl and cse, valore: "RUP (Responsabile Unico di Progetto), DL (Direttore dei Lavori) e CSE (Coordinatore della Sicurezza in fase di Esecuzione)"}
+    - {se: rup and dl, valore: "RUP (Responsabile Unico di Progetto) e DL (Direttore dei Lavori)"}
+    - {se: rup and cse, valore: "RUP (Responsabile Unico di Progetto) e CSE (Coordinatore della Sicurezza in fase di Esecuzione)"}
+    - {se: dl and cse, valore: "DL (Direttore dei Lavori) e CSE (Coordinatore della Sicurezza in fase di Esecuzione)"}
+    - {se: rup, valore: "RUP (Responsabile Unico di Progetto)"}
+    - {se: dec, valore: "DEC (Direttore dell'Esecuzione)"}
+    - {se: dl, valore: "DL (Direttore dei Lavori)"}
+    - {se: cse, valore: "CSE (Coordinatore della Sicurezza in fase di Esecuzione)"}
+    - {valore: "……"}
+  sottoscritto:
+    - {se: genere == "f", valore: "la sottoscritta"}
+    - {se: genere == "m", valore: "il sottoscritto"}
+    - {valore: "il sottoscritto/la sottoscritta"}
+  Sottoscritto:
+    - {se: genere == "f", valore: "La sottoscritta"}
+    - {se: genere == "m", valore: "Il sottoscritto"}
+    - {valore: "Il sottoscritto/La sottoscritta"}
+  stato:
+    - {se: genere == "f", valore: "stata individuata"}
+    - {se: genere == "m", valore: "stato individuato"}
+    - {valore: "stato/a individuato/a"}
+  nato:
+    - {se: genere == "f", valore: "nata"}
+    - {se: genere == "m", valore: "nato"}
+    - {valore: "nato/a"}
+  individuato:
+    - {se: genere == "f", valore: "individuata"}
+    - {se: genere == "m", valore: "individuato"}
+    - {valore: "individuato/a"}
+  iscritto:
+    - {se: genere == "f", valore: "iscritta"}
+    - {se: genere == "m", valore: "iscritto"}
+    - {valore: "iscritto/a"}
+  incaricato:
+    - {se: genere == "f", valore: "incaricata"}
+    - {se: genere == "m", valore: "incaricato"}
+    - {valore: "incaricato/a"}
+  informato:
+    - {se: genere == "f", valore: "informata"}
+    - {se: genere == "m", valore: "informato"}
+    - {valore: "informato/a"}
+
+campi:
+  oggetto_contratto:
+    etichetta: Oggetto della procedura o del contratto
+    tipo: testo
+    aiuto: Il titolo del contratto (oggetto esteso). Con un contratto scelto in Crea atto è già compilato.
+  cig: {etichetta: CIG (o CIG derivato), tipo: cig, obbligatorio: false}
+  cup: {etichetta: CUP (anche più di uno), tipo: testo, obbligatorio: false}
+  dichiarante_nome:
+    etichetta: Dichiarante (titolo, nome e cognome)
+    tipo: testo
+    aiuto: "Es. Ing. Mario Rossi."
+  dichiarante_luogo_nascita:
+    etichetta: Luogo di nascita (comune e provincia)
+    tipo: testo
+    obbligatorio: false
+    aiuto: "Es. Cesena (FC). Se manca resta una riga da completare prima della firma."
+  dichiarante_data_nascita: {etichetta: Data di nascita, tipo: testo, obbligatorio: false, aiuto: "Es. 1 gennaio 1970 oppure 01/01/1970."}
+  dichiarante_codice_fiscale: {etichetta: Codice fiscale, tipo: codice_fiscale_piva, obbligatorio: false}
+  dichiarante_qualifica:
+    etichetta: Qualifica (dipendenti)
+    tipo: testo
+    obbligatorio: false
+    aiuto: "Es. Dirigente Ingegnere, Collaboratore tecnico professionale."
+  dichiarante_servizio:
+    etichetta: Struttura di servizio, con l'articolo (dipendenti)
+    tipo: testo
+    obbligatorio: false
+    aiuto: "Es. l'U.O. Attività Tecniche."
+  albo:
+    etichetta: Albo, ordine o collegio (esterni)
+    tipo: testo
+    obbligatorio: false
+    aiuto: "Es. degli Ingegneri; dei Periti industriali."
+  albo_provincia: {etichetta: Provincia dell'albo (esterni), tipo: testo, obbligatorio: false}
+  albo_numero: {etichetta: Numero di iscrizione (esterni), tipo: testo, obbligatorio: false}
+  albo_data: {etichetta: Iscritto dal (esterni), tipo: testo, obbligatorio: false}
+  albo_sezione: {etichetta: Sezione dell'albo (esterni), tipo: testo, obbligatorio: false}
+  atto_incarico:
+    etichetta: Atto di incarico (esterni)
+    tipo: testo
+    obbligatorio: false
+    aiuto: "Es. Determinazione n. 123 del 15/01/2027."
+  informativa_privacy:
+    etichetta: Indirizzo della pagina dell'informativa sulla privacy dell'ente
+    tipo: testo
+    fonte: ente
+    obbligatorio: false
+
+fasi:
+  - numero: 1
+    titolo: Titolo
+    sezioni:
+      - titolo: Titolo della dichiarazione
+        capoversi:
+          - id: titolo_dipendente
+            se: not da_esterno
+            modificabile: false
+            testo: >-
+              DICHIARAZIONE DEL {{elenco_ruoli}}, IN MERITO ALL'ASSENZA DI CAUSE DI CONFLITTO DI INTERESSE,
+              DI INCOMPATIBILITÀ E DI ASTENSIONE OBBLIGATORIA.
+          - id: titolo_esterno
+            se: da_esterno
+            modificabile: false
+            testo: >-
+              DICHIARAZIONE DEL {{elenco_ruoli}}, IN MERITO ALL'ASSENZA DI CAUSE DI CONFLITTO DI INTERESSE E
+              DI ASTENSIONE OBBLIGATORIA.
+
+  - numero: 2
+    titolo: Premessa e dichiarante
+    sezioni:
+      - titolo: Premessa
+        capoversi:
+          - id: premessa_dipendente
+            se: not da_esterno
+            testo: >-
+              Premesso che {{sottoscritto}} è {{stato}} quale {{elenco_ruoli}} della procedura di affidamento
+              e del contratto «{{oggetto_contratto}}» – CIG oppure CIG derivato: {{cig}} – CUP: {{cup}}.
+          - id: premessa_esterno
+            se: da_esterno
+            testo: >-
+              Premesso che {{sottoscritto}} è {{stato}} quale {{elenco_ruoli}}, relativamente alla procedura
+              di affidamento di «{{oggetto_contratto}}».
+      - titolo: Dichiarante
+        capoversi:
+          - id: tutto_premesso
+            modificabile: false
+            testo: Tutto ciò premesso,
+          - id: dichiarante_dipendente
+            se: not da_esterno
+            testo: >-
+              {{sottoscritto}} {{dichiarante_nome}}, {{nato}} a {{dichiarante_luogo_nascita}} il
+              {{dichiarante_data_nascita}}, Codice Fiscale {{dichiarante_codice_fiscale}},
+              {{dichiarante_qualifica}} in servizio presso {{dichiarante_servizio}}, {{individuato}} quale
+              {{elenco_ruoli}} per il contratto e la procedura indicati in premessa,
+          - id: dichiarante_esterno
+            se: da_esterno
+            testo: >-
+              {{sottoscritto}} {{dichiarante_nome}}, {{nato}} a {{dichiarante_luogo_nascita}} il
+              {{dichiarante_data_nascita}}, Codice Fiscale {{dichiarante_codice_fiscale}}, {{iscritto}}
+              all'Albo {{albo}} della Provincia di {{albo_provincia}} al numero {{albo_numero}} dal
+              {{albo_data}} – Sezione {{albo_sezione}}, {{incaricato}} con {{atto_incarico}},
+      - titolo: Consapevolezza
+        capoversi:
+          - id: consapevole
+            modificabile: false
+            testo: |-
+              CONSAPEVOLE
+              delle sanzioni previste dall'art. 76 del D.P.R. 28 dicembre 2000, n. 445 per le ipotesi di falsità in atti e dichiarazioni mendaci nonché delle conseguenze di cui all'art. 75, comma 1, del medesimo D.P.R.,
+              ai sensi degli artt. 46, 47 e 77 del citato D.P.R. n. 445/2000 sotto la propria responsabilità,
+
+  - numero: 3
+    titolo: Dichiarazioni
+    sezioni:
+      - titolo: Dichiara
+        formula: DICHIARA
+        capoversi:
+          - id: conflitto_dipendente
+            se: not da_esterno
+            modificabile: false
+            testo: >-
+              di non trovarsi in alcuna situazione di conflitto di interessi, anche potenziale, ai sensi
+              dell'art. 16 del D.Lgs. 36/2023, tale da compromettere l'imparzialità e l'indipendenza
+              nell'esercizio delle proprie funzioni;
+          - id: conflitto_esterno
+            se: da_esterno
+            modificabile: false
+            testo: >-
+              di non trovarsi in alcuna situazione di conflitto di interessi, anche potenziale, ai sensi
+              dell'art. 16 del D.Lgs. 36/2023, tale da compromettere l'imparzialità e l'indipendenza in
+              relazione all'incarico conferito;
+          - id: rapporti
+            modificabile: false
+            testo: >-
+              in particolare, che non sussistono situazioni di conflitto di interessi tra {{sottoscritto}} e
+              l'operatore economico affidatario dell'appalto, in ragione di rapporti di natura
+              lavorativa/professionale*, personale** e finanziaria*** come elencati nell'allegato alla
+              presente dichiarazione;
+          - id: incompatibilita
+            se: not da_esterno
+            modificabile: false
+            testo: >-
+              di non trovarsi in situazioni di incompatibilità previste dalla normativa vigente e, in
+              particolare, di non aver subito condanna, anche con sentenza non passata in giudicato, per i
+              reati previsti nel capo I del titolo II del libro secondo del Codice Penale (art. 35-bis
+              D.Lgs. 165/2001);
+          - id: astensione_dipendente
+            se: not da_esterno
+            modificabile: false
+            testo: che non sussistono le cause di astensione previste dall'art. 7 del D.P.R. 62/2013.
+          - id: codice_comportamento
+            se: da_esterno
+            modificabile: false
+            testo: >-
+              di impegnarsi al rispetto del Codice di comportamento dei dipendenti pubblici di cui al
+              D.P.R. 62/2013 e, nello specifico, di non essere soggetto alle cause di astensione ivi previste
+              all'art. 7;
+          - id: condanna_esterno
+            se: da_esterno
+            modificabile: false
+            testo: >-
+              di non aver subito condanna, anche con sentenza non passata in giudicato, per i reati previsti
+              nel capo I del titolo II del libro secondo del Codice Penale.
+
+  - numero: 4
+    titolo: Impegni, firma e allegato
+    sezioni:
+      - titolo: Impegno
+        capoversi:
+          - id: impegno_dipendente
+            se: not da_esterno
+            modificabile: false
+            testo: >-
+              {{Sottoscritto}} dichiara, altresì, di impegnarsi, al sopraggiungere, nel corso dell'incarico, di
+              ipotesi di conflitto di interesse ai sensi dell'art. 16 del Codice dei Contratti Pubblici, di una
+              eventuale causa di incompatibilità prevista dalla normativa o di una causa di astensione
+              obbligatoria per conflitto di interesse, a darne tempestiva comunicazione.
+          - id: impegno_esterno
+            se: da_esterno
+            modificabile: false
+            testo: >-
+              {{Sottoscritto}} dichiara, altresì, di impegnarsi, al sopraggiungere, nel corso dell'incarico, di
+              una causa di conflitto di interessi o di astensione obbligatoria, a darne tempestiva
+              comunicazione.
+          - id: privacy
+            testo: >-
+              {{Sottoscritto}} dichiara infine di essere {{informato}}, ai sensi dell'art. 13 del Regolamento
+              UE 2016/679, che i dati personali forniti sono trattati per adempiere ad obblighi di legge, nel
+              rispetto del segreto professionale e d'ufficio e dei principi di finalità, liceità, sicurezza e
+              riservatezza. Informazioni dettagliate sono consultabili sul sito dell'ente al link
+              {{informativa_privacy}}.
+          - id: firma
+            modificabile: false
+            testo: (Sottoscritto digitalmente)
+      - titolo: Allegato – rapporti da dichiarare
+        capoversi:
+          - id: separatore
+            modificabile: false
+            testo: "* * * * *"
+          - id: nota_lavorativi
+            modificabile: false
+            testo: |-
+              * Attività lavorative e professionali pregresse del dichiarante
+              In particolare, se attualmente o nei tre anni antecedenti la partecipazione alla procedura:
+              - si svolgono/sono svolti impieghi a tempo determinato/indeterminato, pieno o parziale, in qualsiasi qualifica o ruolo, anche di consulenza, retribuiti e/o a titolo gratuito presso soggetti pubblici o privati, che sono riconducibili al titolare effettivo dell'operatore economico;
+              - si partecipi/sia partecipato ad organi collegiali (ad es. comitati, organi consultivi, commissioni o gruppi di lavoro) comunque denominati, a titolo oneroso e/o gratuito, che sono riconducibili al titolare effettivo dell'operatore economico;
+              - si abbiano/siano avuti accordi di collaborazione scientifica, partecipazioni ad iniziative o a società e studi di professionisti, comunque denominati (ad es. incarichi di ricercatore, responsabile scientifico, collaboratore di progetti), condotti con soggetti privati riconducibili al titolare effettivo dell'operatore economico.
+          - id: nota_personali
+            modificabile: false
+            testo: |-
+              ** Rapporti e relazioni personali
+              In particolare, per quanto a conoscenza:
+              se, attualmente o nei tre anni precedenti la procedura di gara, il dichiarante abbia o abbia avuto un contenzioso giurisdizionale, pendente o concluso, con il titolare effettivo dell'operatore economico o con persone fisiche o soggetti pubblici o privati, con o senza personalità giuridica, a quest'ultimo riconducibili;
+              se, attualmente o nei tre anni precedenti, il coniuge, i parenti, gli affini entro il secondo grado, il convivente del dichiarante:
+              - posseggono e/o abbiano posseduto partecipazioni, con o senza incarico, in società a capitale pubblico o privato che sono riconducibili al titolare effettivo dell'operatore economico;
+              - rivestano o abbiano rivestito, a titolo gratuito o oneroso, cariche o incarichi nell'ambito di soggetti pubblici e/o privati che sono riconducibili al titolare effettivo dell'operatore economico ovvero abbiano prestato per tali soggetti attività professionale, comunque denominata, a titolo gratuito o oneroso;
+              - abbiano o abbiano avuto un contenzioso giurisdizionale, pendente o concluso, con il titolare effettivo dell'operatore economico o con persone fisiche o soggetti pubblici e/o privati, con o senza personalità giuridica, riconducibili allo stesso.
+          - id: nota_finanziari
+            modificabile: false
+            testo: |-
+              *** Interessi finanziari del dichiarante
+              In particolare, se si posseggono o si sono possedute nei tre anni antecedenti la procedura di gara, partecipazioni, con o senza incarico di amministrazione, in società di persone e/o di capitali, pubbliche o private, riconducibili al titolare effettivo dell'operatore economico.
+      - titolo: Allegato – norme richiamate
+        capoversi:
+          - id: art16
+            modificabile: false
+            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art16"]
+            testo: |-
+              D.Lgs. 36/2023 – Codice dei contratti pubblici
+              Art. 16 (Conflitto di interessi)
+              1. Si ha conflitto di interessi quando un soggetto che, a qualsiasi titolo, interviene con compiti funzionali nella procedura di aggiudicazione o nella fase di esecuzione degli appalti o delle concessioni e ne può influenzare, in qualsiasi modo, il risultato, gli esiti e la gestione, ha direttamente o indirettamente un interesse finanziario, economico o altro interesse personale che può essere percepito come una minaccia concreta ed effettiva alla sua imparzialità e indipendenza nel contesto della procedura di aggiudicazione o nella fase di esecuzione.
+              2. In coerenza con il principio della fiducia e per preservare la funzionalità dell'azione amministrativa, la percepita minaccia all'imparzialità e indipendenza deve essere provata da chi invoca il conflitto sulla base di presupposti specifici e documentati e deve riferirsi a interessi effettivi, la cui soddisfazione sia conseguibile solo subordinando un interesse all'altro.
+              3. Il personale che versa nelle ipotesi di cui al comma 1 ne dà comunicazione alla stazione appaltante o all'ente concedente e si astiene dal partecipare alla procedura di aggiudicazione e all'esecuzione.
+              4. Le stazioni appaltanti adottano misure adeguate per individuare, prevenire e risolvere in modo efficace ogni ipotesi di conflitto di interesse nello svolgimento delle procedure di aggiudicazione ed esecuzione degli appalti e delle concessioni e vigilano affinché gli adempimenti di cui al comma 3 siano rispettati.
+          - id: dpr62_art2
+            se: da_esterno
+            modificabile: false
+            norme: ["urn:nir:stato:decreto.del.presidente.della.repubblica:2013-04-16;62~art2"]
+            testo: |-
+              D.P.R. 16 aprile 2013, n. 62 – Regolamento recante codice di comportamento dei dipendenti pubblici
+              Art. 2. Ambito di applicazione
+              1. Il presente codice si applica ai dipendenti delle pubbliche amministrazioni di cui all'articolo 1, comma 2, del decreto legislativo 30 marzo 2001, n. 165, il cui rapporto di lavoro è disciplinato in base all'articolo 2, commi 2 e 3, del medesimo decreto.
+              2. Fermo restando quanto previsto dall'articolo 54, comma 4, del decreto legislativo 30 marzo 2001, n. 165, le norme contenute nel presente codice costituiscono principi di comportamento per le restanti categorie di personale di cui all'articolo 3 del citato decreto n. 165 del 2001, in quanto compatibili con le disposizioni dei rispettivi ordinamenti.
+              3. Le pubbliche amministrazioni di cui all'articolo 1, comma 2, del decreto legislativo n. 165 del 2001 estendono, per quanto compatibili, gli obblighi di condotta previsti dal presente codice a tutti i collaboratori o consulenti, con qualsiasi tipologia di contratto o incarico e a qualsiasi titolo, ai titolari di organi e di incarichi negli uffici di diretta collaborazione delle autorità politiche, nonché nei confronti dei collaboratori a qualsiasi titolo di imprese fornitrici di beni o servizi e che realizzano opere in favore dell'amministrazione. A tale fine, negli atti di incarico o nei contratti di acquisizioni delle collaborazioni, delle consulenze o dei servizi, le amministrazioni inseriscono apposite disposizioni o clausole di risoluzione o decadenza del rapporto in caso di violazione degli obblighi derivanti dal presente codice.
+              4. Le disposizioni del presente codice si applicano alle regioni a statuto speciale e alle province autonome di Trento e di Bolzano nel rispetto delle attribuzioni derivanti dagli statuti speciali e delle relative norme di attuazione, in materia di organizzazione e contrattazione collettiva del proprio personale, di quello dei loro enti funzionali e di quello degli enti locali del rispettivo territorio.
+          - id: dpr62_art7
+            modificabile: false
+            norme: ["urn:nir:stato:decreto.del.presidente.della.repubblica:2013-04-16;62~art7"]
+            testo: |-
+              D.P.R. 16 aprile 2013, n. 62 – Art. 7. Obbligo di astensione
+              1. Il dipendente si astiene dal partecipare all'adozione di decisioni o ad attività che possano coinvolgere interessi propri, ovvero di suoi parenti, affini entro il secondo grado, del coniuge o di conviventi, oppure di persone con le quali abbia rapporti di frequentazione abituale, ovvero, di soggetti od organizzazioni con cui egli o il coniuge abbia causa pendente o grave inimicizia o rapporti di credito o debito significativi, ovvero di soggetti od organizzazioni di cui sia tutore, curatore, procuratore o agente, ovvero di enti, associazioni anche non riconosciute, comitati, società o stabilimenti di cui sia amministratore o gerente o dirigente. Il dipendente si astiene in ogni altro caso in cui esistano gravi ragioni di convenienza. Sull'astensione decide il responsabile dell'ufficio di appartenenza.
+          - id: codice_penale
+            modificabile: false
+            testo: |-
+              LIBRO II – TITOLO II – CAPO I DEL CODICE PENALE
+              Dei delitti dei pubblici ufficiali contro la pubblica amministrazione (articoli vigenti)
+              - Art. 314. Peculato
+              - Art. 314-bis. Indebita destinazione di denaro o cose mobili
+              - Art. 316. Peculato mediante profitto dell'errore altrui
+              - Art. 316-bis. Malversazione di erogazioni pubbliche
+              - Art. 316-ter. Indebita percezione di erogazioni pubbliche
+              - Art. 317. Concussione
+              - Art. 317-bis. Pene accessorie
+              - Art. 318. Corruzione per l'esercizio della funzione
+              - Art. 319. Corruzione per un atto contrario ai doveri d'ufficio
+              - Art. 319-bis. Circostanze aggravanti
+              - Art. 319-ter. Corruzione in atti giudiziari
+              - Art. 319-quater. Induzione indebita a dare o promettere utilità
+              - Art. 320. Corruzione di persona incaricata di un pubblico servizio
+              - Art. 321. Pene per il corruttore
+              - Art. 322. Istigazione alla corruzione
+              - Art. 322-bis. Peculato, indebita destinazione di denaro o cose mobili, concussione, induzione indebita a dare o promettere utilità, corruzione e istigazione alla corruzione di membri delle Corti internazionali o degli organi delle Comunità europee o di assemblee parlamentari internazionali o di organizzazioni internazionali e di funzionari delle Comunità europee e di Stati esteri
+              - Art. 322-ter. Confisca
+              - Art. 322-ter.1. Custodia giudiziale dei beni sequestrati
+              - Art. 322-quater. Riparazione pecuniaria
+              - Art. 323-bis. Circostanze attenuanti
+              - Art. 323-ter. Causa di non punibilità
+              - Art. 325. Utilizzazione d'invenzioni o scoperte conosciute per ragione di ufficio
+              - Art. 326. Rivelazione ed utilizzazione di segreti di ufficio
+              - Art. 328. Rifiuto di atti d'ufficio. Omissione
+              - Art. 329. Rifiuto o ritardo di obbedienza commesso da un militare o da un agente della forza pubblica
+              - Art. 331. Interruzione d'un servizio pubblico o di pubblica necessità
+              - Art. 334. Sottrazione o danneggiamento di cose sottoposte a sequestro disposto nel corso di un procedimento penale o dall'autorità amministrativa
+              - Art. 335. Violazione colposa di doveri inerenti alla custodia di cose sottoposte a sequestro disposto nel corso di un procedimento penale o dall'autorità amministrativa
+              - Art. 335-bis. Disposizioni patrimoniali
+              Sono abrogati gli artt. 315, 323 (L. 9 agosto 2024, n. 114), 324, 327, 330, 332 e 333.
+
+scenari:
+  - nome: RUP e DEC dipendente
+    risposte: {ruoli: [rup, dec], genere: m}
+  - nome: DL e CSE esterno
+    risposte: {ruoli: [dl, cse], esterno: true, genere: f}
+  - nome: DEC dipendente
+    risposte: {ruoli: [dec], esterno: false, genere: n}

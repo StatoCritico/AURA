@@ -29,7 +29,10 @@ sigla sono **fissi dalla creazione**. Dettagli: @/guida/contratti.html#codici-co
 - Nell'elenco i filtri per categoria sono interruttori (più lettere = tutte quelle categorie); poi anno,
   classificazione, fase, operatore. «Crea atto» apre Atti → Nuovo atto con il contratto già scelto. Gli
   affidamenti diretti nascono dal modulo del RUP (Contratti → Nuovi affidamenti, sotto); il codice lo assegna
-  l'archivio e «Aggiungi contratto» dell'elenco resta disattivato. Un contratto può avere più CIG e più CUP, uno
+  l'archivio. «Aggiungi contratto» crea gli altri tipi (accordi quadro, applicativi, gare, global service,
+  utenze), anche con la cartella. Alla creazione da un Nuovo affidamento AURA scrive in 01_Istruttoria una
+  dichiarazione di assenza di conflitto di interessi per persona (RUP, DEC o DL, CSE; dipendente o esterno) dal
+  modello unico AURA_DICH_CONFLITTO. Un contratto può avere più CIG e più CUP, uno
   principale ciascuno (scheda «CIG e CUP»); l'elenco ha l'oggetto esteso (titolo), l'oggetto compatto (nome della
   cartella) e l'oggetto scritto dal RUP.
 

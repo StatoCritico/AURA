@@ -1678,12 +1678,18 @@ async def nuovo_contratto():
     """Nuovo contratto nella tabella dei contratti: anno, categoria, sigla, oggetto breve (compatto) e
     titolo (o oggetto esteso); il codice (AAXNN, AQNN, AQNNCANN, GSNN, gare AAGNN) e il progressivo li
     assegna il trigger (le utenze vanno con il codice; un global service già esistente, es. GS04, si può
-    scrivere). Il codice degli appalti, se non indicato, è quello vigente alla nascita."""
+    scrivere). Il codice degli appalti, se non indicato, è quello vigente alla nascita.
+
+    «Aggiungi contratto» (21/12/2026): senza oggetto compatto lo propone AURA dall'oggetto esteso (come i Nuovi
+    affidamenti); con `?cartella=1` crea anche la cartella del contratto nell'archivio CONTRATTI con la fase
+    01_Istruttoria (se l'archivio è configurato e montato): nella risposta `cartella` e `avvisi`."""
     dati = corpo(ContrattoIn).model_dump(exclude_unset=True)
     if dati.get("oggetto_compatto") and not dati.get("oggetto_breve"):
         dati["oggetto_breve"] = dati["oggetto_compatto"]
     if dati.get("oggetto_esteso") and not dati.get("titolo"):
         dati["titolo"] = dati["oggetto_esteso"].strip()[:255]
+    if not dati.get("oggetto_breve") and (dati.get("oggetto_esteso") or dati.get("titolo")):
+        dati["oggetto_breve"] = P.proponi_oggetto_compatto(dati.get("oggetto_esteso") or dati.get("titolo")) or None
     for campo in ("anno", "categoria", "oggetto_breve", "titolo"):
         if not dati.get(campo):
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Campo obbligatorio: {campo}")
@@ -1723,7 +1729,27 @@ async def nuovo_contratto():
         await _allinea_cup_principale(c, dati["cup"])
     audit(db(), utente(), "contratti.contratti", str(c.id), "CREA", {"codice": c.codice})
     await _salva(s, db())
-    return _vista_contratto(c, await _Nomi.carica([c])), HTTPStatus.CREATED
+    vista = _vista_contratto(c, await _Nomi.carica([c]))
+    if request.args.get("cartella") in ("1", "true", "si"):
+        vista["cartella"], vista["avvisi"] = await _crea_cartella_contratto(c)
+    return vista, HTTPStatus.CREATED
+
+
+async def _crea_cartella_contratto(c: Contratto) -> tuple[str | None, list[str]]:
+    """La cartella del contratto nell'archivio CONTRATTI con la fase 01_Istruttoria (common/contratti/proposte.py,
+    come per i Nuovi affidamenti): (percorso relativo, avvisi)."""
+    from common import percorsi
+    from common.atti_aura import cartella_derivata, relativa_contratti
+
+    padre = await scrittura.leggi(_nb(), Contratto, c.padre_id) if c.padre_id else None
+    cp = (relativa_contratti(padre.percorso_cartella) or cartella_derivata(padre.codice, padre.sigla_operatore,
+                                                                             padre.oggetto_breve)) if padre else None  # fmt: skip
+    relativa = relativa_contratti(c.percorso_cartella) or cartella_derivata(c.codice, c.sigla_operatore, c.oggetto_breve, cp)
+    if not relativa:
+        return None, ["Cartella non creata: il contratto non ha ancora un codice"]
+    radice = await percorsi.percorso_ente(db(), ente_id(), "contratti")
+    cartella, avvisi = P.crea_cartella(radice, relativa)
+    return (relativa if cartella is not None else None), avvisi
 
 
 @bp.put("/contratti/<int:contratto_id>")
