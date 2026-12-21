@@ -20,6 +20,8 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
   (`common/patrimonio/elenco_ente.py`): abbinati; da abbinare con la sede proposta (stessa particella, altrimenti
   indirizzo simile di una sede o di un padiglione dello stesso comune); solo in AURA. JSON e CSV in
   `visure/_elenco_ente`. App: pannello in Visure → Scarica.
+- Visure → Accedi: la spiegazione del canale «Consultazione personale» dice come si entra per conto dell'ente
+  (SPID o CIE, «Cambia utenza» → utenza dell'ente); guida allineata.
 - **Elenco dell'ente corretto (21/12 sera, dal primo giro vero: 1138 invece di ~820)**: `RE_PERSONALE_IMMOBILE` accetta
   l'apostrofo nel valore (comune «FORLI'», 43 righe perse); il 7° campo di `setHiddenFields` per i terreni è un numero
   che non è la sezione (`codice_portale`); `elenco_ente.unisci_elenchi` riconosce la stessa unità per gradi

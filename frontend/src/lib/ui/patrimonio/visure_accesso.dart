@@ -260,8 +260,11 @@ class _AccessoVisureState extends State<AccessoVisure> {
         Text(
           _canale == 'sister'
               ? 'SISTER con la convenzione dell\'ente: dopo l\'accesso scegli l\'ente nella pagina dell\'Agenzia.'
-              : 'Consultazione personale: solo gli immobili di cui sei titolare (per le prove). I documenti vanno nella '
-                  'cartella _prove.',
+              // 21/12/2026: l'AUSL entra così (SPID personale abilitato a operare per l'ente), non con SISTER
+              : 'Consultazione personale: entri con il tuo SPID o la tua CIE; se sei incaricato dell\'ente, nell\'area '
+                  'riservata scegli «Cambia utenza» e l\'utenza dell\'ente: vedi gli immobili dell\'ente e in Scarica '
+                  'puoi leggerne l\'elenco. Senza cambiare utenza vedi solo gli immobili di cui sei titolare tu (i '
+                  'documenti vanno nella cartella _prove con il tuo nome).',
           style: tema.textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
