@@ -169,7 +169,7 @@ class Gestore(BaseHTTPRequestHandler):
         if percorso == "/Servizi/scelta":
             return self._invia(_pagina("SISTER - Scelta convenzione", """
                 <form action="/Servizi/" method="get"><select name="conv" id="conv">
-                <option value="1">AUSL DELLA ROMAGNA</option></select>
+                <option value="1">AUSL DELLA ROMAGNA</option><option value="2">ALTRA CONVENZIONE</option></select>
                 <input type="submit" id="conferma" value="Conferma"></form>"""))
         if percorso in ("/Servizi/", "/Servizi"):
             return self._invia(_pagina("SISTER", """

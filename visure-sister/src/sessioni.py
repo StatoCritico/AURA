@@ -25,7 +25,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
-from . import portale
+from . import portale, tendine
 from .config import Config
 
 log = logging.getLogger("visure.sessioni")
@@ -303,6 +303,8 @@ class GestoreSessioni:
                 user_agent=self.agente_utente,
                 ignore_https_errors=self.config.ignora_errori_https,
             )
+            # caselle a discesa: elenco disegnato dentro la pagina, che lo screencast mostra (tendine.py)
+            await sess.contesto.add_init_script(script=tendine.SCRIPT)
             pagina = await sess.contesto.new_page()
             pagina.on("close", lambda _p: asyncio.ensure_future(self._pagina_chiusa(sess, pagina)))
             await self._collega_schermo(sess, pagina)

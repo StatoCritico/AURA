@@ -3,6 +3,16 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 21/12/2026 (sera) – Visure: caselle a discesa nella pagina remota
+
+- **visure-sister**: il browser senza finestra disegna l'elenco di un `<select>` in una finestrella che lo screencast
+  non mostra, quindi dall'app la casella non si apriva (es. «Cambia utenza di lavoro → Scegli» dell'area riservata).
+  `src/tendine.py`: script aggiunto a ogni documento del contesto (`add_init_script`, anche nei riquadri) che al clic
+  apre un elenco disegnato nella pagina (shadow DOM; gruppi, voci disabilitate, sopra o sotto la casella secondo lo
+  spazio); clic sulla voce = scelta con gli eventi `input` e `change`; Esc, clic fuori o scorrimento della pagina lo
+  chiudono. Le scelte automatiche dei flussi (`select_option`) non cambiano. Test `tests/test_tendine.py` (portale
+  finto con una seconda convenzione). Istruzioni: `deploy/datitec/aggiornamenti/2026-12-21_visure_tendine.md`.
+
 ## 21/12/2026 – Prev. incendi; Manutenzione → Padiglioni; permessi per singolo utente; doppio clic verso l'ospedale
 
 - **Voce «Prev. incendi»** (`prevenzione_incendi`, fra Manutenzione ed Energia; schede Sedi, Attività soggette,
