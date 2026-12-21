@@ -16,6 +16,7 @@ Le rotte storiche `/visure/scarica`, `/visure/aggiorna`, `/visure/allinea/*` res
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import mimetypes
 import uuid
@@ -30,6 +31,8 @@ from deps import (
     audit,
     autenticato,
     db,
+    db_nocobase,
+    ente,
     ente_id,
     impostazioni,
     richiede_ente_nocobase,
@@ -41,8 +44,11 @@ from sqlalchemy import select
 from web import ErroreApi, allegato, nessun_contenuto
 
 from common import percorsi
-from common.nocobase.modelli import Ambito, Catasto, Comune, Sede
+from common.nocobase import scrittura
+from common.nocobase.modelli import Ambito, Catasto, Comune, Padiglione, Sede
 from common.patrimonio import belfiore
+from common.patrimonio import elenco_ente as EE
+from common.patrimonio.allinea import cf_ente
 from common.patrimonio import cartelle_visure as CV
 from common.patrimonio.modelli import CatastoVisura, VisuraDocumento, VisuraLavoro
 from common.patrimonio.visure_sister import (
@@ -186,6 +192,8 @@ def _lavoro_json(l: VisuraLavoro) -> dict[str, Any]:
         "elementi": r.get("elementi") if isinstance(r.get("elementi"), str) else len(r.get("elementi") or []),
         "avvisi": r.get("avvisi") or [], "creato_il": _iso(l.creato_il), "aggiornato_il": _iso(l.aggiornato_il),
         "concluso_il": _iso(l.concluso_il), "concluso": l.concluso_il is not None,
+        "solo_elenco": bool(r.get("solo_elenco")), "riepilogo": r.get("riepilogo"), "file_elenco": r.get("file_elenco"),
+        "file_csv": r.get("file_csv"), "xml": r.get("xml"), "note": r.get("note") or [],
     }  # fmt: skip
 
 
@@ -216,13 +224,32 @@ async def visure_servizio():
             "errore_cartella": errore}  # fmt: skip
 
 
+def _cf_dell_ente() -> set[str]:
+    """Codici fiscali dell'ente: quello del Profilo dell'ente e quelli di PATRIMONIO_CF_ENTE."""
+    cf = (getattr(ente(), "codice_fiscale", None) or "").strip().upper()
+    return ({cf} if cf else set()) | cf_ente()
+
+
+def _per_conto_dell_ente(s: dict[str, Any] | None) -> bool:
+    pc = (s or {}).get("per_conto_di") or {}
+    return bool(pc.get("codice_fiscale")) and str(pc["codice_fiscale"]).upper() in _cf_dell_ente()
+
+
+def _per_app(s: dict[str, Any] | None) -> dict[str, Any] | None:
+    """La sessione per l'app (21/12/2026): di «per conto di» solo il nome e se è l'ente, mai il codice fiscale."""
+    if not s:
+        return s
+    pc = s.get("per_conto_di")
+    return {**s, "per_conto_di": {"nome": pc.get("nome"), "ente": _per_conto_dell_ente(s)} if pc else None}
+
+
 @bp.get("/visure/accesso")
 @usa
 async def accesso_stato():
     """Sessione del servizio dell'utente corrente (o null)."""
     async with _client() as c:
         try:
-            return {"sessione": await _sessione_corrente(c)}
+            return {"sessione": _per_app(await _sessione_corrente(c))}
         except ErroreServizio as e:
             raise _errore(e) from None
 
@@ -243,7 +270,7 @@ async def accesso_apri():
         _sessioni[(ente_id(), _uid())] = str(s["sessione_id"])
     _registra("ACCESSO", f"sessione:{s.get('sessione_id')}", canale=canale)
     await db().commit()
-    return {"sessione": s}
+    return {"sessione": _per_app(s)}
 
 
 @bp.get("/visure/accesso/schermo")
@@ -397,7 +424,8 @@ async def _nuovo_lavoro(c: ClientSister, sessione: dict, canale: str, richiesta:
     await db().flush()
     try:
         r = await c.crea_lavoro(str(sessione["sessione_id"]), str(l.id), elementi, PAUSA_SECONDI,
-                                documenti=richiesta["documenti"] if isinstance(elementi, str) else None)
+                                documenti=richiesta["documenti"] if isinstance(elementi, str) else None,
+                                solo_elenco=bool(richiesta.get("solo_elenco")))
     except ErroreServizio as e:
         await db().rollback()
         raise _errore(e) from None
@@ -471,6 +499,105 @@ async def lavori_crea_personale():
         richiesta = {"documenti": documenti, "catasto": "", "sede_ids": [], "elementi": "tutti"}
         l = await _nuovo_lavoro(c, sessione, "personale", richiesta, "tutti")
     return {**_lavoro_json(l), "avvisi": []}, HTTPStatus.CREATED
+
+
+@bp.post("/visure/lavori/elenco_ente")
+@usa
+async def lavori_crea_elenco_ente():
+    """21/12/2026: elenco di tutti gli immobili dell'ente dalla Consultazione personale (accesso come incaricato
+    dell'ente), senza documenti; a lavoro concluso il confronto con il Catasto di AURA (common/patrimonio/elenco_ente.py)
+    va nella cartella `visure/_elenco_ente` (JSON e CSV)."""
+    if not _cf_dell_ente():
+        raise ErroreApi(HTTPStatus.CONFLICT, "Manca il codice fiscale dell'ente: scrivilo in Amministrazione → Profilo "
+                        "dell'ente")  # fmt: skip
+    async with _client() as c:
+        try:
+            sessione = await _sessione_pronta(c, "personale")
+        except ErroreServizio as e:
+            raise _errore(e) from None
+        if not _per_conto_dell_ente(sessione):
+            raise ErroreApi(HTTPStatus.CONFLICT, "Non risulti entrato per conto dell'ente: nell'area riservata scegli "
+                            "«Cambia utenza» e l'utenza di lavoro dell'ente, poi torna alla pagina iniziale "
+                            "(«Stai operando per conto di …»)")  # fmt: skip
+        richiesta = {"documenti": [], "solo_elenco": True, "catasto": "", "sede_ids": [], "elementi": "tutti",
+                     "per_conto_di": (sessione.get("per_conto_di") or {}).get("nome")}  # fmt: skip
+        l = await _nuovo_lavoro(c, sessione, "personale", richiesta, "tutti")
+    return {**_lavoro_json(l), "avvisi": []}, HTTPStatus.CREATED
+
+
+ELENCO_ENTE = "_elenco_ente"  # sottocartella di `visure` con i confronti (JSON per AURA, CSV per gli operatori)
+
+
+async def _confronta_elenco(elenco: list[dict]) -> EE.Confronto:
+    richiede_ente_nocobase()
+    s = db_nocobase()
+    sedi = {x.id: x for x in (await s.scalars(await scrittura.seleziona(s, Sede))).all()}
+    padiglioni = list((await s.scalars(await scrittura.seleziona(s, Padiglione))).all())
+    comuni = await P._comuni_per_id()
+    tab = belfiore.tabella(impostazioni().archivio_dir)
+    unita_db = await P._unita_valide()
+    sezioni = dict((await db().execute(select(CatastoVisura.catasto_id, CatastoVisura.sezione).where(
+        CatastoVisura.ente_id == ente_id(), CatastoVisura.catasto_id.in_([u.id for u in unita_db] or [0])))).all())  # fmt: skip
+
+    def bel(comune_id: int | None) -> str | None:
+        c = comuni.get(comune_id) if comune_id else None
+        return tab.belfiore(c.codice_istat) if c is not None and c.codice_istat else None
+
+    unita = [EE.UnitaAura(u.id, u.sede_id, bel(u.comune_catastale_id or getattr(sedi.get(u.sede_id), "comune_id", None)),
+                          sezioni.get(u.id), str(u.foglio or ""), str(u.particella or ""), u.subalterno)
+             for u in unita_db]  # fmt: skip
+    nomi = {x.id: f"{x.codice} – {x.denominazione}" for x in sedi.values()}
+    luoghi = [EE.Luogo(x.id, bel(x.comune_id), x.indirizzo, nomi[x.id]) for x in sedi.values() if (x.indirizzo or "").strip()]
+    luoghi += [EE.Luogo(pd.sede_id, bel(pd.comune_id or getattr(sedi.get(pd.sede_id), "comune_id", None)), pd.indirizzo,
+                        f"{nomi.get(pd.sede_id, '')}, padiglione {pd.codice}")
+               for pd in padiglioni if (pd.indirizzo or "").strip() and pd.sede_id in sedi]  # fmt: skip
+    return EE.confronta(elenco, unita, luoghi, nomi)
+
+
+async def _salva_elenco(l: VisuraLavoro, stato: dict[str, Any]) -> None:
+    """Lavoro «solo elenco» concluso: confronto con il Catasto di AURA salvato in `visure/_elenco_ente`."""
+    elenco = [e for e in stato.get("elenco") or [] if isinstance(e, dict)]
+    confronto = await _confronta_elenco(elenco)
+    radice = await _radice()
+    adesso = datetime.now()
+    base = f"elenco_ente_{adesso:%Y-%m-%d_%H%M}_{l.id}"
+    dati = {"lavoro": l.id, "creato_il": adesso.isoformat(timespec="seconds"), "utente": l.utente,
+            "per_conto_di": (l.richiesta or {}).get("per_conto_di"), "riepilogo": confronto.riepilogo(),
+            "note": stato.get("note") or [], "ricognizione": stato.get("ricognizione"), "abbinati": confronto.abbinati,
+            "da_abbinare": confronto.da_abbinare, "solo_aura": confronto.solo_aura}  # fmt: skip
+
+    def scrivi() -> tuple[str, str]:
+        cartella = radice / ELENCO_ENTE
+        cartella.mkdir(parents=True, exist_ok=True)
+        pj, pc = cartella / f"{base}.json", cartella / f"{base}.csv"
+        pj.write_text(json.dumps(dati, ensure_ascii=False, indent=1), encoding="utf-8")
+        pc.write_text("\ufeff" + EE.csv_confronto(confronto), encoding="utf-8")
+        return CV.relativo(radice, pj), CV.relativo(radice, pc)
+
+    file_json, file_csv = await asyncio.to_thread(scrivi)
+    ric = stato.get("ricognizione") or {}
+    l.richiesta = {**(l.richiesta or {}), "file_elenco": file_json, "file_csv": file_csv,
+                   "riepilogo": {**confronto.riepilogo(), "immobili": len(elenco)},
+                   "xml": ric.get("xml"), "note": stato.get("note") or []}  # fmt: skip
+    _registra("ELENCO_ENTE", f"lavoro:{l.id}", immobili=len(elenco), **confronto.riepilogo())
+
+
+@bp.get("/visure/elenco_ente")
+@mostra
+async def elenco_ente_ultimo():
+    """L'ultimo confronto dell'elenco dell'ente con il Catasto di AURA (o null)."""
+    righe = (await db().scalars(select(VisuraLavoro).where(VisuraLavoro.ente_id == ente_id(), VisuraLavoro.canale == "personale")
+                                .order_by(VisuraLavoro.id.desc()).limit(LAVORI_ELENCO))).all()  # fmt: skip
+    l = next((x for x in righe if (x.richiesta or {}).get("file_elenco")), None)
+    if l is None:
+        return {"elenco": None}
+    radice = await _radice()
+    try:
+        p = CV.confinato(radice, l.richiesta["file_elenco"])
+        dati = json.loads(await asyncio.to_thread(p.read_text, encoding="utf-8"))
+    except (CV.CartellaVisureNonValida, OSError, ValueError):
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Il file dell'ultimo elenco non si legge più nella cartella delle visure") from None
+    return {"elenco": {**dati, "file_elenco": l.richiesta["file_elenco"], "file_csv": l.richiesta.get("file_csv")}}
 
 
 @bp.get("/visure/lavori")
@@ -652,6 +779,13 @@ async def _aggiorna_lavoro(id_: int, ferma: bool = False) -> dict[str, Any]:
                 return await _risposta_conclusa(l)
             risultati, tutti = await _archivia(c, l, stato)
             _conta(l, stato)
+            r = l.richiesta or {}
+            if r.get("solo_elenco") and l.stato == "completato" and not r.get("file_elenco"):
+                try:
+                    await _salva_elenco(l, stato)
+                except (OSError, CV.CartellaVisureNonValida) as e:
+                    tutti = False  # il servizio tiene l'elenco: si riprova alla prossima lettura dello stato
+                    l.messaggio = f"Elenco letto ma non salvato nella cartella delle visure: {type(e).__name__}"
             if ferma:
                 await _concludi(c, l)
                 if l.stato not in CONCLUSI:
@@ -713,6 +847,7 @@ async def archivio():
 
 
 _MIME = {".pdf": "application/pdf", ".xml": "application/xml", ".json": "application/json", ".zip": "application/zip",
+         ".csv": "text/csv; charset=utf-8",
          ".dxf": "image/vnd.dxf", ".cxf": "text/plain"}  # fmt: skip
 
 

@@ -48,6 +48,11 @@ class Lavoro:
     concluso_il: float | None = None
     fermare: bool = False
     cancellato: bool = False
+    # 21/12/2026: «solo elenco» (canale personale): gli immobili con le colonne visibili, nessun documento
+    solo_elenco: bool = False
+    elenco: list[dict] | None = None
+    ricognizione: dict | None = None
+    note: list[str] = field(default_factory=list)
 
     @property
     def concluso(self) -> bool:
@@ -66,6 +71,8 @@ class Lavoro:
             "concluso_il": _iso(self.concluso_il),
             "file_cancellati": self.cancellato,
             "risultati": self.risultati,
+            **({"solo_elenco": True, "elenco": self.elenco, "ricognizione": self.ricognizione, "note": self.note}
+               if self.solo_elenco else {}),
         }
 
 
@@ -145,12 +152,15 @@ class GestoreLavori:
             raise ErroreSessione(422, "corpo non valido")
         if sess.stato not in ("pronta", "occupata"):
             raise ErroreSessione(409, f"la sessione non è pronta (stato «{sess.stato}»): completa l'accesso")
-        predefiniti = _documenti(corpo["documenti"], "lavoro") if corpo.get("documenti") is not None else None
+        solo_elenco = corpo.get("solo_elenco") is True
+        predefiniti = _documenti(corpo["documenti"], "lavoro") if corpo.get("documenti") and not solo_elenco else None
         elementi = corpo.get("elementi")
+        if solo_elenco and (elementi != "tutti" or sess.canale != "personale"):
+            raise ErroreSessione(422, "«solo_elenco» vale con «tutti» nel canale personale")
         if elementi == "tutti":
             if sess.canale != "personale":
                 raise ErroreSessione(422, "«tutti» vale solo per il canale personale")
-            if not predefiniti:
+            if not predefiniti and not solo_elenco:
                 raise ErroreSessione(422, "con «tutti» servono i documenti del lavoro")
             totale = 0
         else:
@@ -178,6 +188,7 @@ class GestoreLavori:
             pausa=pausa,
             cartella=cartella,
             totale=totale,
+            solo_elenco=solo_elenco,
         )
         self.lavori[lavoro_id] = lavoro
         sess.coda.put_nowait(lavoro)
@@ -288,9 +299,21 @@ class GestoreLavori:
             elementi = lavoro.elementi
             if elementi == "tutti":
                 try:
-                    elementi = await flussi.elenca_personale(pagina, diario)
+                    albero: dict = {}
+                    elementi = await flussi.elenca_personale(pagina, diario, con_dati=lavoro.solo_elenco, note=lavoro.note,
+                                                             albero=albero)  # fmt: skip
                 except Exception as e:
                     self._concludi(lavoro, "errore", f"elenco degli immobili non letto: {_messaggio(e)}")
+                    return
+                if lavoro.solo_elenco:
+                    lavoro.elenco = elementi
+                    lavoro.totale = lavoro.fatti = len(elementi)
+                    # che cosa offre il portale per la visura (XML?): sul primo fabbricato, o sul primo immobile
+                    if elementi and not lavoro.fermare and sess.attiva:
+                        primo_f = next((e for e in elementi if e["catasto"] == "F"), elementi[0])
+                        lavoro.ricognizione = await flussi.ricognizione_personale(pagina, primo_f, diario)
+                    lavoro.ricognizione = {**(lavoro.ricognizione or {}), "albero": albero}
+                    self._concludi(lavoro, "completato", f"{len(elementi)} immobili nell'elenco")
                     return
                 for el in elementi:
                     el["documenti"] = list(lavoro.documenti)

@@ -3,6 +3,26 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 21/12/2026 (sera) – Visure: elenco degli immobili dell'ente e confronto con il Catasto
+
+- **Accesso come incaricato dell'ente** (l'ente non usa SISTER: SPID personale, «Cambia utenza» → utenza dell'ente):
+  visure-sister riconosce «Stai operando per conto di NOME CF» / «Utenza di lavoro: NOME CF» (`per_conto_di` nella
+  sessione); l'API lo passa all'app solo come `{nome, ente}` (ente = codice fiscale del Profilo dell'ente o di
+  `PATRIMONIO_CF_ENTE`), mai il codice fiscale; barra della sessione «per conto di …».
+- **Tutte le denominazioni dell'ente**: l'ente compare nella pagina degli omonimi con più nomi (stesso codice
+  fiscale, denominazioni di uffici diversi), ognuno con le sue province: l'elenco percorre tutto l'albero denominazione ×
+  provincia (prima solo la prima denominazione); lo stesso immobile sotto più nomi è un elemento con `soggetti`; anche la
+  ricerca dell'immobile per i documenti passa per tutte le denominazioni.
+- **Lavoro «solo elenco»** (`{"elementi": "tutti", "solo_elenco": true}`, canale personale): tutti gli immobili con le
+  colonne visibili della riga, avviso se l'elenco sembra diviso in pagine, ricognizione dei comandi della visura sul
+  primo fabbricato (c'è l'XML?).
+- **`POST /visure/lavori/elenco_ente`** e **`GET /visure/elenco_ente`**: confronto con il Catasto di AURA
+  (`common/patrimonio/elenco_ente.py`): abbinati; da abbinare con la sede proposta (stessa particella, altrimenti
+  indirizzo simile di una sede o di un padiglione dello stesso comune); solo in AURA. JSON e CSV in
+  `visure/_elenco_ente`. App: pannello in Visure → Scarica.
+- Test: visure-sister `test_personale_solo_elenco_per_conto_di`, api `test_06_elenco_ente`, common `test_elenco_ente`,
+  Flutter visure_test. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-21_visure_elenco_ente.md`.
+
 ## 21/12/2026 (sera) – Visure: caselle a discesa nella pagina remota
 
 - **visure-sister**: il browser senza finestra disegna l'elenco di un `<select>` in una finestrella che lo screencast

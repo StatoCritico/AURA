@@ -428,6 +428,63 @@ class VisureSisterApi(unittest.TestCase):
         self._r(lettore, "get", "/visure/archivio/file", 403, query_string={"percorso": a["file"][0]["percorso"]})
         self.assertEqual(self._r(lettore, "get", "/visure/archivio?prove=1").get_json()["file"], [])
 
+    def test_06_elenco_ente(self):
+        """21/12/2026: accesso come incaricato dell'ente, lavoro «solo elenco», confronto con il Catasto di AURA salvato
+        in visure/_elenco_ente (JSON e CSV), ultimo elenco leggibile anche con «Mostra»."""
+        with mock.patch.dict(os.environ, {"PATRIMONIO_CF_ENTE": "01234567890"}):
+            c = self._client()
+            self._accedi(c, "personale")
+            # senza «per conto di»: rifiutato
+            r = self._r(c, "post", "/visure/lavori/elenco_ente", 409)
+            self.assertIn("Cambia utenza", r.get_json()["errore"] if "errore" in r.get_json() else r.get_data(as_text=True))
+            s = self.servizio.sessioni[self._id_utente()]
+            s["per_conto_di"] = {"nome": "PERSONA FISICA", "codice_fiscale": "RSSMRA80A01H199Z"}
+            self.assertEqual(self._r(c, "get", "/visure/accesso").get_json()["sessione"]["per_conto_di"],
+                             {"nome": "PERSONA FISICA", "ente": False})  # mai il codice fiscale verso l'app
+            self._r(c, "post", "/visure/lavori/elenco_ente", 409)
+            s["per_conto_di"] = {"nome": "AZIENDA USL DI ESEMPIO", "codice_fiscale": "01234567890"}
+            self.assertEqual(self._r(c, "get", "/visure/accesso").get_json()["sessione"]["per_conto_di"],
+                             {"nome": "AZIENDA USL DI ESEMPIO", "ente": True})
+            d = self._r(c, "post", "/visure/lavori/elenco_ente", 201).get_json()
+            corpo = self.servizio.corpi_lavori[-1]
+            self.assertEqual((corpo["elementi"], corpo.get("solo_elenco"), "documenti" in corpo), ("tutti", True, False))
+            self.assertTrue(d["solo_elenco"])
+            lid = corpo["riferimento"]
+            lavoro = self.servizio.lavori[f"L{self.servizio.n}"]
+            el = lambda cat, bel, fg, part, sub, dati=None: {  # noqa: E731
+                "catasto": cat, "provincia": "RAVENNA", "comune": "RAVENNA", "belfiore": bel, "sezione": None, "foglio": fg,
+                "particella": part, "subalterno": sub, "chiave": f"{cat}-{bel}--{fg}-{part}-{sub or ''}", "dati": dati or {}}
+            lavoro.update(stato="completato", totale=5, fatti=5, solo_elenco=True, note=[], ricognizione={"xml": False}, elenco=[
+                el("F", "H199", "0120", "1450", "1", {"Indirizzo": "VIALE RANDI n. 5"}),          # abbinato (zeri iniziali)
+                el("F", "H199", "120", "1450", "2"),                                              # stessa particella
+                el("F", "H199", "99", "7", "3", {"Indirizzo": "VIALE VINCENZO RANDI n. 5 Piano T"}),  # indirizzo
+                el("F", "H199", "98", "8", "1", {"Indirizzo": "VIA PORT'AUREA n. 57"}),
+                el("T", "H294", "1", "1", None, {"Indirizzo": "VIA SCONOSCIUTA"}),                # nessuna proposta
+            ])  # fmt: skip
+            st = self._r(c, "get", f"/visure/lavori/{lid}").get_json()
+            self.assertTrue(st["concluso"])
+            self.assertEqual(st["riepilogo"], {"abbinati": 1, "da_abbinare": 4, "con_proposta": 3, "solo_aura": 1, "immobili": 5})
+            self.assertIs(st["xml"], False)
+            self.assertTrue(st["file_elenco"].startswith("_elenco_ente/elenco_ente_") and st["file_elenco"].endswith(".json"))
+            self.assertIn(f"L{self.servizio.n}", self.servizio.cancellati)  # salvato: il servizio libera il lavoro
+            testo = (self.visure / st["file_csv"]).read_text(encoding="utf-8")
+            self.assertTrue(testo.startswith("\ufeffesito;catasto"))
+            self.assertIn('abbinato;F;RAVENNA;RAVENNA;H199;;0120;1450;1;VIALE RANDI n. 5;"1RAV – Ospedale', testo)
+            self.assertIn("solo in AURA", testo)
+            lettore = self._client("lettore")
+            u = self._r(lettore, "get", "/visure/elenco_ente").get_json()["elenco"]
+            self.assertEqual(u["per_conto_di"], "AZIENDA USL DI ESEMPIO")
+            proposte = {(x["foglio"], x["particella"]): x["proposta"] for x in u["da_abbinare"]}
+            self.assertEqual(proposte[("120", "1450")]["motivo"], "stessa particella (altro subalterno) già nella sede")
+            self.assertTrue(proposte[("99", "7")]["sede"].startswith("1RAV"))
+            self.assertIn("indirizzo simile", proposte[("99", "7")]["motivo"])
+            self.assertTrue(proposte[("98", "8")]["sede"].startswith("1RAU"))
+            self.assertIsNone(proposte[("1", "1")])
+            self.assertEqual([x["catasto_id"] for x in u["solo_aura"]], [2])
+            self.assertEqual(u["abbinati"][0]["catasto_id"], 1)
+            self._r(c, "get", "/visure/archivio/file", query_string={"percorso": st["file_csv"]})
+            self._r(lettore, "post", "/visure/lavori/elenco_ente", 403)
+
     def test_05_ferma_e_servizio_senza_lavoro(self):
         c = self._client()
         self._accedi(c)

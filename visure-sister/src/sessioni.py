@@ -114,6 +114,23 @@ def valida_comando(corpo) -> Comando:
     raise ErroreSessione(422, "tipo non valido: clic, doppio_clic, testo, tasto, rotella, indietro, ricarica")
 
 
+_CF = r"(\d{11}|[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z])"
+_PER_CONTO_DI = (
+    re.compile(r"operando per conto di\s+(.{3,150}?)\s+" + _CF + r"\b", re.S),
+    re.compile(r"Utenza di lavoro:\s*(.{3,150}?)\s+" + _CF + r"\b", re.S),
+)
+
+
+def per_conto_di(testo: str) -> dict | None:
+    """Ente (o persona) per cui l'utente opera nell'area riservata: «Stai operando per conto di NOME CF» o «Utenza di
+    lavoro: NOME CF - …» (visti il 21/12/2026 per un incaricato di un ente). None se la pagina non lo dice."""
+    for r in _PER_CONTO_DI:
+        m = r.search(testo or "")
+        if m:
+            return {"nome": re.sub(r"\s+", " ", m.group(1)).strip()[:150], "codice_fiscale": m.group(2)}
+    return None
+
+
 def stato_pagina(url: str, testo: str, canale: str) -> str:
     """Classifica la pagina: 'pronta', 'in_sessione' (SISTER già aperto altrove),
     'scaduta' (la pagina dice che la sessione non vale più) o 'altro'. Funzione pura."""
@@ -166,6 +183,9 @@ class Sessione:
     ultimo_keepalive: float = field(default_factory=_adesso)
     ultima_verifica: float = field(default_factory=_adesso)
     era_pronta: bool = False
+    # 21/12/2026: utenza di lavoro dell'area riservata («Stai operando per conto di …»): l'ente per cui l'utente opera
+    # come incaricato (nome e codice fiscale); None finché la pagina non la mostra
+    per_conto_di: dict | None = None
 
     @property
     def attiva(self) -> bool:
@@ -187,6 +207,7 @@ class Sessione:
             "ultima_attivita": _iso(self.ultima_attivita),
             "scade_il": _iso(scade),
             "lavoro_corrente": self.lavoro_corrente,
+            "per_conto_di": self.per_conto_di,
         }
 
 
@@ -505,6 +526,8 @@ class GestoreSessioni:
         except Exception:
             return  # la pagina sta navigando: si riprova al giro dopo
         await self._descrivi_pagina(sess)
+        if (incarico := per_conto_di(testo)) is not None:
+            sess.per_conto_di = incarico
         esito = stato_pagina(url, testo, sess.canale)
         if sess.stato == "accesso":
             if esito == "pronta":

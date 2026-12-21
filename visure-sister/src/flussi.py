@@ -585,7 +585,20 @@ def immobile_da_onclick(onclick: str | None) -> dict | None:
     }
 
 
-async def _vai_alle_province(pagina, diario: Diario = _niente) -> None:
+async def _omonimi(pagina) -> list[str]:
+    """Le denominazioni della pagina degli omonimi (21/12/2026: un ente compare con più nomi simili, stesso codice
+    fiscale): il testo della riga di ogni scelta."""
+    try:
+        return await pagina.eval_on_selector_all(
+            portale.SEL_PERSONALE_OMONIMO,
+            "els => els.map(e => { const r = e.closest('tr') || e.parentElement; "
+            "return (r ? r.innerText : e.value || '').replace(/\\s+/g, ' ').trim().slice(0, 200); })",
+        )
+    except Exception:
+        return []
+
+
+async def _vai_alle_province(pagina, diario: Diario = _niente, omonimo: int = 0, albero: dict | None = None) -> None:
     """Dispatcher → nota informativa → Omonimi → elenco delle province.
 
     Il portale cambia pagina con reindirizzamenti e invii di moduli: dopo ogni clic non basta
@@ -614,9 +627,17 @@ async def _vai_alle_province(pagina, diario: Diario = _niente) -> None:
             fatti[azione] = fatti.get(azione, 0) + 1
             url_prima = pagina.url
             if azione == "ricerca_province":
+                # denominazioni dell'ente (omonimi): si sceglie quella chiesta (21/12/2026; prima: sempre la prima)
                 radio = pagina.locator(portale.SEL_PERSONALE_OMONIMO)
-                if await radio.count() > 0 and not await pagina.locator(portale.SEL_PERSONALE_OMONIMO + ":checked").count():
-                    await radio.first.check(timeout=ATTESA_ELEMENTO_MS)
+                n = await radio.count()
+                if albero is not None and "omonimi" not in albero:
+                    albero["omonimi"] = await _omonimi(pagina) if n else []
+                if n:
+                    if omonimo >= n:
+                        raise ErroreFlusso(f"denominazione {omonimo + 1} non trovata: la pagina ne ha {n}")
+                    await radio.nth(omonimo).check(timeout=ATTESA_ELEMENTO_MS)
+                elif omonimo > 0:
+                    raise ErroreFlusso("la pagina degli omonimi non ha più denominazioni")
                 sel = portale.SEL_PERSONALE_RICERCA_PROVINCE
             else:
                 sel = portale.SEL_PERSONALE_CONFERMA_LETTURA
@@ -667,12 +688,80 @@ async def _immobili_in_pagina(pagina) -> list[dict | None]:
     return [immobile_da_onclick(v) for v in valori]
 
 
-async def _apri_provincia(pagina, k: int, diario: Diario = _niente) -> list[dict | None]:
+# 21/12/2026: le colonne visibili della riga di ogni immobile (indirizzo, categoria, classe, consistenza, rendita,
+# diritto…): l'intestazione della tabella dà i nomi; senza intestazione «colonna_N». Non si conoscono ancora i nomi
+# esatti delle colonne del portale: si prendono tutte.
+_JS_RIGHE = """(bottoni) => bottoni.map(b => {
+    const tr = b.closest('tr');
+    if (!tr) return null;
+    const tab = tr.closest('table');
+    let intest = [];
+    if (tab) {
+        const th = tab.querySelectorAll('thead th');
+        intest = Array.from(th.length ? th : (tab.querySelector('tr') || document.createElement('tr')).querySelectorAll('th'))
+            .map(x => x.innerText.replace(/\\s+/g, ' ').trim());
+    }
+    const celle = Array.from(tr.children).map(c => c.contains(b) ? null : c.innerText.replace(/\\s+/g, ' ').trim());
+    return {intest, celle};
+})"""
+
+
+def dati_riga(riga: dict | None) -> dict:
+    """Colonne della riga come dizionario {intestazione: valore}, senza la cella del pulsante e le celle vuote."""
+    if not riga:
+        return {}
+    intest, celle = riga.get("intest") or [], riga.get("celle") or []
+    dati = {}
+    for i, v in enumerate(celle):
+        if v is None or not str(v).strip():
+            continue
+        nome = (intest[i] if i < len(intest) and str(intest[i]).strip() else f"colonna_{i + 1}")[:60]
+        dati[nome] = str(v)[:200]
+    return dati
+
+
+async def _righe_in_pagina(pagina) -> list[dict]:
+    try:
+        righe = await pagina.eval_on_selector_all(portale.SEL_PERSONALE_SELEZIONA, _JS_RIGHE)
+    except Exception:
+        return []
+    return [dati_riga(r) for r in righe]
+
+
+RE_PAGINE = re.compile(r"pagina\s+\d+\s+(?:di|/)\s+(\d+)|successiv[ao]|>>|›", re.I)
+
+
+async def _altre_pagine(pagina) -> bool:
+    """L'elenco degli immobili sembra diviso in pagine (da verificare sul portale: non visto il 19/12/2026)."""
+    try:
+        testo = await pagina.evaluate(
+            "() => { const f = document.querySelector('form#elenco_immobili'); "
+            "return (f ? f.parentElement : document.body).innerText.slice(-3000); }"
+        )
+    except Exception:
+        return False
+    m = RE_PAGINE.search(testo or "")
+    if not m:
+        return False
+    return not (m.group(1) and m.group(1) == "1")
+
+
+async def _apri_provincia(pagina, k: int, diario: Diario = _niente, con_dati: bool = False,
+                          note: list | None = None, provincia: str = "") -> list[dict | None]:  # fmt: skip
     await pagina.locator(portale.SEL_PERSONALE_IMMOBILI_PROVINCIA).nth(k).click(timeout=ATTESA_ELEMENTO_MS)
     await _carica(pagina)
     await _fine_attesa(pagina)
     await diario(pagina, f"immobili_provincia_{k + 1}")
-    return await _immobili_in_pagina(pagina)
+    immobili = await _immobili_in_pagina(pagina)
+    if con_dati:
+        righe = await _righe_in_pagina(pagina)
+        for imm, dati in zip(immobili, righe + [{}] * (len(immobili) - len(righe))):
+            if imm:
+                imm["dati"] = dati
+        if note is not None and await _altre_pagine(pagina):
+            note.append(f"provincia {provincia or k + 1}: l'elenco sembra diviso in più pagine; lette solo le "
+                        f"{len(immobili)} righe della prima (da verificare)")  # fmt: skip
+    return immobili
 
 
 def _elemento(imm: dict, provincia: str | None) -> dict:
@@ -687,25 +776,51 @@ def _elemento(imm: dict, provincia: str | None) -> dict:
         "subalterno": imm.get("subalterno"),
     }
     el["chiave"] = "-".join(str(el[k] or "") for k in ("catasto", "belfiore", "sezione", "foglio", "particella", "subalterno"))
+    if imm.get("dati"):
+        el["dati"] = imm["dati"]
     return el
 
 
-async def elenca_personale(pagina, diario: Diario = _niente) -> list[dict]:
-    """Tutti gli immobili dell'utente (tutte le province) come elementi del lavoro."""
-    await _vai_alle_province(pagina, diario)
-    province = await _nomi_province(pagina)
-    elementi, visti = [], set()
-    for k, provincia in enumerate(province):
-        if k > 0:
-            await _vai_alle_province(pagina, diario)
-        for imm in await _apri_provincia(pagina, k, diario):
-            if not imm or not imm["foglio"] or not imm["particella"]:
-                continue
-            el = _elemento(imm, provincia)
-            if el["chiave"] in visti:
-                continue
-            visti.add(el["chiave"])
-            elementi.append(el)
+async def elenca_personale(pagina, diario: Diario = _niente, con_dati: bool = False, note: list | None = None,
+                           albero: dict | None = None) -> list[dict]:  # fmt: skip
+    """Tutti gli immobili dell'utente come elementi del lavoro, percorrendo tutto l'albero: ogni denominazione della
+    pagina degli omonimi (un ente ne ha più d'una, stesso codice fiscale) × ogni sua provincia. Lo stesso immobile sotto
+    più denominazioni è un elemento solo, con le denominazioni in `soggetti`. Con `con_dati` anche le colonne visibili
+    di ogni riga (`dati`); in `note` gli avvisi; in `albero` denominazioni e province percorse."""
+    albero = albero if albero is not None else {}
+    await _vai_alle_province(pagina, diario, 0, albero)
+    nomi = albero.get("omonimi") or []
+    albero["province"] = []
+    elementi: list[dict] = []
+    per_chiave: dict[str, dict] = {}
+    for j in range(max(1, len(nomi))):
+        if j > 0:
+            await _vai_alle_province(pagina, diario, j)
+        soggetto = nomi[j] if j < len(nomi) else None
+        province = await _nomi_province(pagina)
+        albero["province"].append({"soggetto": soggetto, "province": province})
+        if j == 0 and con_dati:  # ricognizione: i comandi della pagina delle province (visura per soggetto? comuni?)
+            try:
+                albero["comandi_province"] = await pagina.evaluate(_JS_CONTROLLI, "body")
+            except Exception:
+                pass
+        for k, provincia in enumerate(province):
+            if k > 0:
+                await _vai_alle_province(pagina, diario, j)
+            for imm in await _apri_provincia(pagina, k, diario, con_dati, note, provincia):
+                if not imm or not imm["foglio"] or not imm["particella"]:
+                    continue
+                el = _elemento(imm, provincia)
+                if el["chiave"] in per_chiave:
+                    gia = per_chiave[el["chiave"]]
+                    if soggetto and soggetto not in gia.setdefault("soggetti", []):
+                        gia["soggetti"].append(soggetto)
+                    continue
+                if soggetto:
+                    el["soggetti"] = [soggetto]
+                el["omonimo"] = j
+                per_chiave[el["chiave"]] = el
+                elementi.append(el)
     return elementi
 
 
@@ -734,19 +849,80 @@ async def apri_immobile_personale(pagina, el: dict, diario: Diario = _niente) ->
         trovato, nota = await _seleziona_in_pagina(pagina, el)
         if trovato:
             return nota
-    await _vai_alle_province(pagina, diario)
-    province = await _nomi_province(pagina)
+    # prima la denominazione in cui l'elenco l'ha trovato (`omonimo`), poi le altre; per ognuna prima la sua provincia
+    albero: dict = {}
+    primo = int(el.get("omonimo") or 0)
+    await _vai_alle_province(pagina, diario, primo, albero)
+    n_nomi = max(1, len(albero.get("omonimi") or []))
     cercata = normalizza(el.get("provincia") or "")
-    ordine = sorted(range(len(province)), key=lambda k: 0 if cercata and cercata in normalizza(province[k]) else 1)
-    for n, k in enumerate(ordine):
-        if n > 0:
-            await _vai_alle_province(pagina, diario)
-        await _apri_provincia(pagina, k, diario)
-        trovato, nota = await _seleziona_in_pagina(pagina, el)
-        if trovato:
-            await diario(pagina, "modale_immobile")
-            return nota
+    giro = 0
+    for j in [primo] + [x for x in range(n_nomi) if x != primo]:
+        if giro > 0:
+            await _vai_alle_province(pagina, diario, j)
+        province = await _nomi_province(pagina)
+        ordine = sorted(range(len(province)), key=lambda k: 0 if cercata and cercata in normalizza(province[k]) else 1)
+        for n, k in enumerate(ordine):
+            if n > 0:
+                await _vai_alle_province(pagina, diario, j)
+            await _apri_provincia(pagina, k, diario)
+            giro += 1
+            trovato, nota = await _seleziona_in_pagina(pagina, el)
+            if trovato:
+                await diario(pagina, "modale_immobile")
+                return nota
+        giro += 1
     raise ErroreFlusso("l'immobile non compare nella Consultazione personale")
+
+
+_JS_CONTROLLI = """(radice) => {
+    const r = document.querySelector(radice);
+    if (!r) return null;
+    const testo = e => (e.value || e.innerText || e.title || '').replace(/\\s+/g, ' ').trim().slice(0, 80);
+    return {
+        pulsanti: Array.from(r.querySelectorAll('input[type=submit], input[type=button], button'))
+            .map(e => ({testo: testo(e), titolo: (e.title || '').slice(0, 120), attivo: !e.disabled})),
+        scelte: Array.from(r.querySelectorAll('select')).map(s => ({nome: s.name || s.id,
+            opzioni: Array.from(s.options).map(o => o.text.trim().slice(0, 60))})),
+        radio: Array.from(r.querySelectorAll('input[type=radio]')).map(e => ({nome: e.name, valore: e.value})),
+    };
+}"""
+
+
+async def ricognizione_personale(pagina, el: dict, diario: Diario = _niente) -> dict:
+    """Che cosa offre il portale per un immobile (21/12/2026, per sapere se la visura c'è anche in XML con l'accesso
+    da incaricato di un ente): i comandi della finestra dell'immobile e quelli della pagina della visura. Non chiede
+    documenti. Ogni parte che non riesce resta vuota."""
+    esito: dict = {"immobile": {k: el.get(k) for k in ("catasto", "comune", "foglio", "particella", "subalterno")}}
+    try:
+        await apri_immobile_personale(pagina, el, diario)
+        esito["finestra"] = await pagina.evaluate(_JS_CONTROLLI, portale.SEL_PERSONALE_MODALE)
+        await pagina.locator(portale.SEL_PERSONALE_VISURA_IMMOBILE).first.click(timeout=ATTESA_ELEMENTO_MS)
+        await _carica(pagina)
+        await _fine_attesa(pagina)
+        await pagina.locator(portale.SEL_PERSONALE_FORM_VISURA).first.wait_for(state="visible", timeout=ATTESA_ELEMENTO_MS)
+        await diario(pagina, "ricognizione_visura")
+        esito["visura"] = await pagina.evaluate(_JS_CONTROLLI, portale.SEL_PERSONALE_FORM_VISURA)
+        testi = " ".join(p["testo"] for p in (esito["visura"] or {}).get("pulsanti", []))
+        testi += " " + " ".join(" ".join(s["opzioni"]) for s in (esito["visura"] or {}).get("scelte", []))
+        esito["xml"] = bool(re.search(r"\bxml\b", testi, re.I))
+    except Exception as e:
+        esito["errore"] = f"{type(e).__name__}: {str(e).splitlines()[0][:150] if str(e) else ''}".strip(": ")
+    # l'area «Documenti richiesti»: colonne, righe e testo (quanto tempo tiene i documenti, quanti ne accetta)
+    try:
+        if await _c_e(pagina, portale.SEL_PERSONALE_DOCUMENTI_RICHIESTI):
+            await pagina.locator(portale.SEL_PERSONALE_DOCUMENTI_RICHIESTI).first.click(timeout=ATTESA_ELEMENTO_MS)
+            await _carica(pagina)
+            await _fine_attesa(pagina)
+            await diario(pagina, "ricognizione_documenti_richiesti")
+            esito["documenti_richiesti"] = await pagina.evaluate(
+                """() => { const t = document.querySelector('table');
+                    return {intestazioni: t ? Array.from(t.querySelectorAll('th')).map(x => x.innerText.trim()) : [],
+                            righe: t ? t.querySelectorAll('tr:has(td)').length : 0,
+                            testo: document.body.innerText.replace(/\\s+/g, ' ').trim().slice(0, 1500)}; }"""
+            )
+    except Exception as e:
+        esito["errore_documenti_richiesti"] = type(e).__name__
+    return esito
 
 
 _JS_SALVA = """async ([selForm, azione, campo, metodo]) => {

@@ -169,3 +169,35 @@ Schede di Visure: **Accedi** · **Scarica** · **Archivio** · **Allinea dati** 
   per le altre; planimetria ed elaborato solo F; elaborato, mappa, mappa vettoriale una volta per particella; la stessa
   unità in due sedi una sola volta (avviso); sezione da `catasto_visure` se nota.
 - `DELETE /visure/lavori/{id}` copia prima i file pronti, poi chiede al servizio di fermare e cancellare.
+
+## Elenco degli immobili dell'ente (21/12/2026)
+
+Decisioni dell'utente: l'ente non usa SISTER; si entra nell'area riservata con lo SPID di una persona incaricata e si
+sceglie l'utenza di lavoro dell'ente («Cambia utenza»): la Consultazione personale mostra allora gli immobili dell'ente.
+Percorso deciso: (1) l'elenco popola e collega il Catasto di AURA alle sedi (all'inizio solo indirizzi geolocalizzati e
+identificati a mano); (2) abbinamento a particelle e subalterni; (3) scarichi massivi periodici dei documenti con le
+differenze da verificare (pratiche dei colleghi, subalterni cambiati dai comuni); (4) rendicontazioni (es. IMU). Primo
+giro: solo l'elenco. Documenti voluti poi: visura attuale e storica, planimetrie, mappe dei terreni e, se ci sono, le
+visure XML (dati strutturati per AURA; altrimenti si leggono i PDF con il lettore di EuGEnio).
+
+- Servizio: la sessione riconosce «Stai operando per conto di NOME CF» o «Utenza di lavoro: NOME CF» (`per_conto_di`
+  nella descrizione della sessione). Lavoro `{"elementi": "tutti", "solo_elenco": true}` (solo canale personale):
+  elenco con le colonne visibili di ogni riga (`dati`), `note` (elenco forse diviso in pagine) e `ricognizione` dei
+  comandi della finestra dell'immobile e della pagina della visura sul primo fabbricato (`xml`: true se c'è l'XML).
+- API: `POST /visure/lavori/elenco_ente` (usa; solo se il codice fiscale di `per_conto_di` è quello del Profilo
+  dell'ente o di `PATRIMONIO_CF_ENTE`); a lavoro completato il confronto (`common/patrimonio/elenco_ente.py`: abbinati,
+  da abbinare con proposta di sede per stessa particella o indirizzo simile, solo in AURA) va in
+  `visure/_elenco_ente/elenco_ente_<data>_<lavoro>.json` e `.csv`; `GET /visure/elenco_ente` (mostra) dà l'ultimo.
+  Verso l'app `per_conto_di` è solo `{nome, ente}`, mai il codice fiscale.
+- App: Visure → Scarica, pannello «Elenco degli immobili dell'ente» (con la Consultazione personale), barra della
+  sessione con «per conto di …».
+- 21/12 (sera), indicazioni dell'utente con l'esempio di 11 «Visure attuali sintetiche per soggetto» (una per
+  denominazione × provincia, unite in un PDF): l'ente ha più denominazioni con lo stesso codice fiscale, ognuna con più
+  province (anche ripetute): AURA percorre tutto l'albero (fatto per l'elenco e per la ricerca dell'immobile). Da
+  verificare sul portale (ricognizione con Chrome): visura per soggetto dalla vista province, vista comuni per le mappe,
+  area «Documenti richiesti» (le visure non si scaricano subito: quante ne accetta e per quanto tempo), contenuto degli
+  XML (superfici di piani e corpi di fabbrica?). Alla fine dello scarico: dati aggiornati nel database, elenco delle
+  modifiche da validare e un PDF unico con tutte le visure (lettore in `common/patrimonio/visura_soggetto.py`).
+- Prossimi passi: abbinamento confermato dall'operatore (scrittura nel Catasto di AURA), scarico per sede con questo
+  accesso, scarichi periodici e differenze.
+

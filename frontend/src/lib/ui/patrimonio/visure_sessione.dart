@@ -158,6 +158,12 @@ class SessioneVisure extends ChangeNotifier {
   String? get canale => sessione?['canale'] as String?;
   bool get personale => canale == 'personale';
 
+  /// 21/12/2026: nell'area riservata l'utente opera per conto di qualcuno («Stai operando per conto di …»).
+  String? get perContoDi => (sessione?['per_conto_di'] as Map?)?['nome'] as String?;
+
+  /// … ed è l'ente (codice fiscale del Profilo dell'ente): si può leggere l'elenco degli immobili dell'ente.
+  bool get perContoDellEnte => (sessione?['per_conto_di'] as Map?)?['ente'] == true;
+
   /// Id del lavoro seguito.
   Object? get idLavoro => lavoro?['id'] ?? lavoro?['lavoro_id'];
   bool get lavoroInCorso => lavoro != null && _lavoroInCorso.contains(lavoro!['stato']);
@@ -321,6 +327,7 @@ class BarraSessioneVisure extends StatelessWidget {
       else
         'Sessione: ${statiSessioneVisure[s.stato] ?? s.stato}',
       if (s.attiva && s.canale != null) canaliVisure[s.canale] ?? s.canale!,
+      if (s.attiva && s.perContoDi != null) 'per conto di ${s.perContoDi}',
       if (s.attiva && (s.sessione?['pagina'] ?? '').toString().isNotEmpty) '${s.sessione!['pagina']}',
       if (s.attiva && oraDa(s.sessione?['scade_il']) != null) 'scade alle ${oraDa(s.sessione!['scade_il'])}',
       if (s.lavoroInCorso) 'scarico in corso: ${s.lavoro!['fatti'] ?? 0} di ${s.lavoro!['totale'] ?? '?'}',

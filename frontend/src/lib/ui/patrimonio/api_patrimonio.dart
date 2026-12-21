@@ -189,6 +189,16 @@ class ApiPatrimonio {
   Future<Map<String, dynamic>> avviaLavoroPersonale(List<String> documenti) async =>
       await api.post('$percorsoPatrimonio/visure/lavori/personale', {'documenti': documenti}) as Map<String, dynamic>;
 
+  /// 21/12/2026: elenco di tutti gli immobili dell'ente (accesso come incaricato dell'ente), senza documenti.
+  Future<Map<String, dynamic>> avviaElencoEnte() async =>
+      await api.post('$percorsoPatrimonio/visure/lavori/elenco_ente', const <String, dynamic>{}) as Map<String, dynamic>;
+
+  /// L'ultimo confronto dell'elenco dell'ente con il Catasto di AURA (null se non c'è).
+  Future<Map<String, dynamic>?> elencoEnte() async {
+    final r = await api.get('$percorsoPatrimonio/visure/elenco_ente') as Map<String, dynamic>;
+    return r['elenco'] as Map<String, dynamic>?;
+  }
+
   /// Ultimi lavori dell'ente.
   Future<List<Map<String, dynamic>>> lavoriVisure() async {
     final r = await api.get('$percorsoPatrimonio/visure/lavori');

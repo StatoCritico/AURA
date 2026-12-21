@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import 'api_patrimonio.dart';
+import 'visure_elenco_ente.dart';
 import 'visure_sessione.dart';
 
 /// Visure → Scarica (progettazione/aura_visure_sister.md, sezione 5): si scelgono le sedi (filtri per
@@ -289,8 +290,10 @@ class _ScaricaVisureState extends State<ScaricaVisure> with AutomaticKeepAliveCl
       Row(children: [
         Expanded(
           // 20/12/2026: il contatore è dei documenti (un immobile ne ha più d'uno): lo si dice, con gli immobili
-          child: Text('Scarico ${etichette[stato] ?? stato}: $fatti di $totale documenti'
-              '${immobili > 0 ? ' · $immobili ${immobili == 1 ? 'immobile' : 'immobili'}' : ''}',
+          child: Text(l['solo_elenco'] == true
+              ? 'Lettura dell\'elenco degli immobili ${etichette[stato] ?? stato}'
+              : 'Scarico ${etichette[stato] ?? stato}: $fatti di $totale documenti'
+                  '${immobili > 0 ? ' · $immobili ${immobili == 1 ? 'immobile' : 'immobili'}' : ''}',
               style: tema.textTheme.titleSmall),
         ),
         if (_sessione.lavoroInCorso)
@@ -351,6 +354,11 @@ class _ScaricaVisureState extends State<ScaricaVisure> with AutomaticKeepAliveCl
     context.watch<SessioneVisure>();
     final tema = Theme.of(context);
     return ListView(padding: const EdgeInsets.all(16), children: [
+      // 21/12/2026: con la Consultazione personale (anche come incaricato dell'ente) l'elenco degli immobili dell'ente
+      if (_sessione.personale) ...[
+        const ElencoEnteVisure(),
+        const Divider(height: 32),
+      ],
       Text('1. Sedi', style: tema.textTheme.titleMedium),
       const SizedBox(height: 8),
       _filtri(),

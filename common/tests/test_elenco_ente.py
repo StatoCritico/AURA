@@ -1,0 +1,39 @@
+"""Elenco degli immobili dell'ente (21/12/2026): confronto con il Catasto di AURA e proposte di sede."""
+
+import unittest
+
+from common.patrimonio import elenco_ente as EE
+
+
+class ElencoEnte(unittest.TestCase):
+    def test_numeri_e_indirizzi(self):
+        self.assertEqual((EE.num(" 0012 "), EE.num("a"), EE.num(None), EE.num("0")), ("12", "A", "", "0"))
+        self.assertEqual(EE.somiglianza("VIALE VINCENZO RANDI n. 5", "Viale Vincenzo Randi, 5"), 1.0)
+        self.assertLess(EE.somiglianza("Via Roma 1", "Via Garibaldi 1"), EE.SOGLIA_INDIRIZZO)
+        self.assertEqual(EE.indirizzo_riga({"Foglio": "1", "Ubicazione": "VIA ROMA 1"}), "VIA ROMA 1")
+
+    def test_confronto(self):
+        unita = [EE.UnitaAura(1, 10, "H199", None, "120", "1450", "1"), EE.UnitaAura(2, 20, "B188", None, "30", "210", None),
+                 EE.UnitaAura(3, 10, "H199", "A", "5", "5", "1")]  # fmt: skip
+        luoghi = [EE.Luogo(30, "H199", "Via Port'Aurea, 57", "1RAU"), EE.Luogo(31, "D704", "Via Port'Aurea, 57", "Altro")]
+        sedi = {10: "1RAV", 20: "2FBR", 30: "1RAU"}
+        el = [
+            {"catasto": "F", "belfiore": "H199", "foglio": "0120", "particella": "1450", "subalterno": "001"},
+            {"catasto": "T", "belfiore": "B188", "foglio": "30", "particella": "210", "subalterno": None},
+            {"catasto": "F", "belfiore": "H199", "sezione": "B", "foglio": "5", "particella": "5", "subalterno": "1"},
+            {"catasto": "F", "belfiore": "H199", "foglio": "1", "particella": "2", "subalterno": "3",
+             "dati": {"Indirizzo": "VIA PORT'AUREA 57"}},
+        ]  # fmt: skip
+        c = EE.confronta(el, unita, luoghi, sedi)
+        self.assertEqual([x["catasto_id"] for x in c.abbinati], [1, 2])
+        # sezione diversa: non abbinata; stessa particella → proposta della sede 10
+        self.assertEqual(c.da_abbinare[0]["proposta"]["sede_id"], 10)
+        # indirizzo: solo i luoghi dello stesso comune
+        self.assertEqual(c.da_abbinare[1]["proposta"]["sede_id"], 30)
+        self.assertEqual([x["catasto_id"] for x in c.solo_aura], [3])
+        self.assertEqual(c.riepilogo(), {"abbinati": 2, "da_abbinare": 2, "con_proposta": 2, "solo_aura": 1})
+        self.assertIn("solo in AURA", EE.csv_confronto(c))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -25,6 +25,7 @@ void main() {
   late Map<String, Object?> corpi;
   Map<String, dynamic>? sessione;
   late int interrogazioniLavoro;
+  Map<String, dynamic>? elencoEnte;
 
   Map<String, dynamic> sessioneIn(String stato, String canale) => {
         'sessione_id': 's1',
@@ -37,7 +38,7 @@ void main() {
       };
 
   Future<void> apri(WidgetTester tester, {bool mostra = false}) async {
-    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.physicalSize = const Size(1600, 2600); // 21/12/2026: in Scarica c'è anche l'elenco dell'ente
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     addTearDown(PermessoScheda.azzera);
@@ -45,6 +46,7 @@ void main() {
     input = [];
     corpi = {};
     interrogazioniLavoro = 0;
+    elencoEnte = null;
     final client = MockClient((r) async {
       final p = r.url.path.replaceFirst('/api/v1/patrimonio', '');
       chiamate.add('${r.method} $p${r.url.hasQuery ? '?${Uri.decodeQueryComponent(r.url.query)}' : ''}');
@@ -126,6 +128,24 @@ void main() {
                 'percorso': '1_Ravenna/1A23_Ospedale di Ravenna/mappe/H199_F12_P345_F_mappa_20261219.pdf', 'byte': 3000000},
             ],
           });
+        case 'GET /visure/elenco_ente':
+          return json({'elenco': elencoEnte});
+        case 'POST /visure/lavori/elenco_ente':
+          return json({'id': 6, 'stato': 'in_coda', 'totale': 0, 'solo_elenco': true}, 201);
+        case 'GET /visure/lavori/6':
+          elencoEnte = {
+            'creato_il': '2026-12-21T17:30:00', 'utente': 'Tecnico', 'per_conto_di': 'AZIENDA USL DI ESEMPIO',
+            'riepilogo': {'abbinati': 1, 'da_abbinare': 2, 'con_proposta': 1, 'solo_aura': 1},
+            'ricognizione': {'xml': false}, 'note': <Object>[], 'file_csv': '_elenco_ente/elenco.csv',
+            'da_abbinare': [
+              {'catasto': 'F', 'comune': 'RAVENNA', 'foglio': '99', 'particella': '7', 'subalterno': '3', 'indirizzo': 'VIALE RANDI 5',
+                'proposta': {'sede': '1A23 – Ospedale di Ravenna', 'motivo': 'indirizzo simile: Viale Randi, 5'}},
+              {'catasto': 'T', 'comune': 'RAVENNA', 'foglio': '1', 'particella': '1', 'proposta': null},
+            ],
+            'solo_aura': [{'sede': '1A24 – Poliambulatorio', 'foglio': '30', 'particella': '210'}],
+          };
+          return json({'id': 6, 'stato': 'completato', 'totale': 4, 'fatti': 4, 'solo_elenco': true,
+            'messaggio': '4 immobili nell\'elenco', 'file_elenco': '_elenco_ente/elenco.json', 'risultati': <Object>[]});
         case 'GET /visure/archivio/file':
           return http.Response.bytes(utf8.encode('%PDF-1.4'), 200, headers: {'content-type': 'application/pdf'});
       }
@@ -240,7 +260,7 @@ void main() {
     await tester.pump();
     expect(find.text('2 di 2 sedi scelte'), findsOneWidget);
     expect(attivo(tester, 'Scarica (2 sedi)'), isFalse);
-    expect(find.textContaining('Prima entra nell\'area riservata'), findsOneWidget);
+    expect(find.textContaining('Prima entra nell\'area riservata'), findsWidgets); // anche nell'elenco dell'ente
 
     // l'utente finisce l'accesso: la sessione diventa pronta
     sessione = sessioneIn('pronta', 'personale');
@@ -280,6 +300,38 @@ void main() {
     // concluso: niente altre interrogazioni
     await tester.pump(const Duration(seconds: 10));
     expect(interrogazioniLavoro, 2);
+  });
+
+  testWidgets('Elenco degli immobili dell\'ente: solo per conto dell\'ente, poi il confronto con il Catasto', (tester) async {
+    sessione = {...sessioneIn('pronta', 'personale'), 'per_conto_di': {'nome': 'MARIO ROSSI', 'ente': false}};
+    await apri(tester);
+    await tester.tap(find.text('Scarica').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('per conto di MARIO ROSSI'), findsOneWidget); // barra della sessione
+    expect(find.text('Nessun elenco letto finora.'), findsOneWidget);
+    expect(attivo(tester, 'Leggi l\'elenco degli immobili dell\'ente'), isFalse);
+    expect(find.textContaining('scegli «Cambia utenza»'), findsOneWidget);
+
+    sessione = {...sessioneIn('pronta', 'personale'), 'per_conto_di': {'nome': 'AZIENDA USL DI ESEMPIO', 'ente': true}};
+    await tester.pump(const Duration(seconds: 21));
+    await tester.pump();
+    expect(attivo(tester, 'Leggi l\'elenco degli immobili dell\'ente'), isTrue);
+    await tester.tap(pulsante('Leggi l\'elenco degli immobili dell\'ente'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump();
+    expect(corpi['POST /visure/lavori/elenco_ente'], <String, dynamic>{}); // corpo vuoto
+    expect(chiamate, contains('POST /visure/lavori/elenco_ente'));
+    expect(find.text('Lettura dell\'elenco degli immobili completato'), findsOneWidget);
+    expect(find.byKey(const ValueKey('riepilogo-elenco-ente')), findsOneWidget);
+    expect(find.text('3 immobili dell\'Agenzia: 1 già nel Catasto di AURA, 2 da abbinare (1 con una sede proposta); 1 unità solo in AURA'),
+        findsOneWidget);
+    expect(find.textContaining('solo in PDF'), findsOneWidget);
+    await tester.tap(find.text('Da abbinare (2)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Proposta: 1A23 – Ospedale di Ravenna'), findsOneWidget);
+    expect(find.text('Nessuna proposta: va abbinato a mano'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 30));
   });
 
   testWidgets('Ferma il lavoro in corso', (tester) async {

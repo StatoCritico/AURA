@@ -59,6 +59,10 @@ class Stato:
         self.elaborazione_una_volta = True
         self.check_viste: dict[str, int] = {}
         self.visite: list[str] = []
+        self.per_conto_di = ""
+        # 21/12/2026: denominazioni dell'ente (omonimi) → immobili per provincia; vuoto = nessun elenco di omonimi
+        self.omonimi: dict[str, dict] = {}
+        self.omonimo = ""  # 21/12/2026: «Stai operando per conto di …» (incaricato di un ente), vuoto = no
         self.ritardo_omonimi_s = 0.0  # portale lento tra nota informativa, Omonimi e Province (19/12/2026)
 
 
@@ -153,7 +157,9 @@ class Gestore(BaseHTTPRequestHandler):
             return self._vai("https://iampe.agenziaentrate.gov.it/sam/UI/Login?realm=/agenziaentrate")
         if percorso == "/PortaleWeb/home":
             return self._invia(_pagina("Area riservata", """
-                <h1>La tua area riservata</h1>
+                <h1>La tua area riservata</h1>""" + (f"""
+                <div><h2>Ciao, ROSSI MARIO</h2><p>Stai operando per conto di {html.escape(self.stato.per_conto_di)}</p></div>"""
+                if self.stato.per_conto_di else "") + """
                 <p><a id="sister" href="https://sister3.agenziaentrate.gov.it/Servizi/scelta">SISTER</a></p>
                 <p><a id="personale" href="https://telematici.agenziaentrate.gov.it/Servizi/Dispatcher?type=D&func=TCP&menu=AGT">Consultazione personale</a></p>"""))
         return self._invia(_pagina("?", "?"), codice=404)
@@ -258,16 +264,23 @@ class Gestore(BaseHTTPRequestHandler):
         if percorso in (base + "Omonimi.do", base + "ElencoOmonimi.do") and self.stato.ritardo_omonimi_s:
             time.sleep(self.stato.ritardo_omonimi_s)
         if percorso == base + "Omonimi.do":
+            righe = "".join(f"""<tr><td><input type="radio" name="omonimo" value="{html.escape(n)}"></td><td>{html.escape(n)}</td>
+                <td>01234567890</td></tr>""" for n in self.stato.omonimi)
+            tabella = f"<table><tr><th></th><th>Denominazione</th><th>Codice fiscale</th></tr>{righe}</table>" if righe else ""
             return self._invia(_pagina("Omonimi", f"""
                 <form action="{base}ElencoOmonimi.do" method="post" name="ElencoOmonimiForm" id="form_elenco_omonimi">
+                {tabella}
                 <input type="hidden" name="tipoCons" value="P">
                 <button type="submit" name="submit" title="Ricerca province" value="Ricerca" onclick="return true;">
                 <span class="icona"></span></button></form>"""))  # come la pagina reale del 20/12/2026: <button>, nessun elenco di omonimi
         if percorso == base + "ElencoOmonimi.do":
+            if self.stato.omonimi:
+                self.stato.omonimo = q.get("omonimo") or ""
+            immobili = self.stato.omonimi.get(self.stato.omonimo, {}) if self.stato.omonimi else IMMOBILI_PERSONALI
             righe = "".join(f"""<tr><td>{p}</td><td>1</td><td>1</td>
                 <td><form action="{base}ElencoImmobili.do" method="post"><input type="hidden" name="prov" value="{p}">
                 <input type="submit" value="Ricerca" title="Immobili ricadenti nella provincia selezionata"></form></td></tr>"""
-                for p in IMMOBILI_PERSONALI)
+                for p in immobili)
             return self._invia(_pagina("Province", f"""
                 <input type="button" value="Documenti richiesti">
                 <table><caption>Elenco Province</caption><tr><th>Provincia</th><th>Fabbricati</th><th>Terreni</th><th>Immobili</th></tr>{righe}</table>"""))
@@ -276,7 +289,8 @@ class Gestore(BaseHTTPRequestHandler):
             self.stato.ultima_provincia = prov
             righe = "".join(f"""<tr><td>{html.escape(ind)}</td><td>{v.split('#')[3]}</td><td>{v.split('#')[4]}</td><td>{v.split('#')[7]}</td>
                 <td><input type="button" value="Seleziona" onclick='setHiddenFields("{v}","{c}")'></td></tr>"""
-                for v, c, ind in IMMOBILI_PERSONALI.get(prov, []))
+                for v, c, ind in (self.stato.omonimi.get(self.stato.omonimo, {}) if self.stato.omonimi
+                                  else IMMOBILI_PERSONALI).get(prov, []))
             script = """function setHiddenFields(v, c) {
                 document.querySelectorAll('input[name=visImmSel]').forEach(e => e.value = v);
                 document.getElementById('bv1').disabled = document.getElementById('bv2').disabled = (c !== 'F');

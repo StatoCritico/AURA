@@ -194,3 +194,71 @@ def test_personale_portale_lento(client, portale):
         assert all(x["esito"] == "ok" for x in _esiti(d).values())
     finally:
         portale.stato.ritardo_omonimi_s = 0.0
+
+
+def test_personale_solo_elenco_per_conto_di(client, portale):
+    """21/12/2026: incaricato di un ente («Stai operando per conto di …») e lavoro «solo elenco»: tutti gli immobili con
+    le colonne della riga, nessun documento, ricognizione dei comandi della visura (XML?)."""
+    portale.stato.per_conto_di = "AZIENDA USL DI ESEMPIO 01234567890"
+    try:
+        sid = accedi(client, "41", "personale", CODICE)
+        assert client.get(f"/sessioni/{sid}").json()["per_conto_di"] == {
+            "nome": "AZIENDA USL DI ESEMPIO", "codice_fiscale": "01234567890"}
+        r = client.post(f"/sessioni/{sid}/lavori", json={"riferimento": "elenco", "elementi": "tutti", "solo_elenco": True})
+        assert r.status_code == 202, r.text
+        d = aspetta_lavoro(client, r.json()["lavoro_id"], 120)
+        assert d["stato"] == "completato", d
+        assert d["solo_elenco"] is True and d["risultati"] == []
+        assert d["messaggio"] == "3 immobili nell'elenco"
+        per_chiave = {e["chiave"]: e for e in d["elenco"]}
+        assert sorted(per_chiave) == ["F-H199--12-345-1", "F-H294--3-99-4", "T-H199--20-55-"]
+        assert per_chiave["F-H199--12-345-1"]["dati"] == {"Indirizzo": "Via Roma 1", "Foglio": "12", "Particella": "345", "Sub": "1"}
+        assert per_chiave["F-H199--12-345-1"]["provincia"] == "RAVENNA"
+        ric = d["ricognizione"]
+        assert ric["immobile"]["foglio"] == "12" and "errore" not in ric, ric
+        assert "Attuale" in [p["testo"] for p in ric["visura"]["pulsanti"]]
+        assert ric["xml"] is False
+        assert d["note"] == []
+        # «solo_elenco» non vale con un elenco di elementi
+        r = client.post(f"/sessioni/{sid}/lavori", json={"elementi": [{"catasto": "F", "comune": "X", "foglio": "1",
+                                                                       "particella": "2", "documenti": ["attuale_pdf"]}],
+                                                          "solo_elenco": True})  # fmt: skip
+        assert r.status_code == 422
+    finally:
+        portale.stato.per_conto_di = ""
+
+
+def test_personale_tutte_le_denominazioni(client, portale):
+    """21/12/2026: l'ente compare con più denominazioni (stesso codice fiscale): l'elenco percorre tutte le denominazioni
+    × province; lo stesso immobile sotto due nomi è un elemento solo; il documento di un immobile della seconda
+    denominazione si trova lo stesso."""
+    from portale_finto import IMMOBILI_PERSONALI
+
+    ra, ra_t = IMMOBILI_PERSONALI["RAVENNA"]
+    rn = IMMOBILI_PERSONALI["RIMINI"][0]
+    portale.stato.omonimi = {
+        "AZIENDA USL DI ESEMPIO": {"RAVENNA": [ra, ra_t]},
+        "AUSL DI ESEMPIO": {"RAVENNA": [ra], "RIMINI": [rn]},
+    }
+    try:
+        sid = accedi(client, "42", "personale", CODICE)
+        r = client.post(f"/sessioni/{sid}/lavori", json={"elementi": "tutti", "solo_elenco": True})
+        d = aspetta_lavoro(client, r.json()["lavoro_id"], 120)
+        assert d["stato"] == "completato", d
+        per_chiave = {e["chiave"]: e for e in d["elenco"]}
+        assert sorted(per_chiave) == ["F-H199--12-345-1", "F-H294--3-99-4", "T-H199--20-55-"]
+        assert [s.split(" 0123")[0] for s in per_chiave["F-H199--12-345-1"]["soggetti"]] == ["AZIENDA USL DI ESEMPIO", "AUSL DI ESEMPIO"]
+        assert per_chiave["F-H294--3-99-4"]["omonimo"] == 1
+        albero = d["ricognizione"]["albero"]
+        assert len(albero["omonimi"]) == 2
+        assert [x["province"] for x in albero["province"]] == [["RAVENNA"], ["RAVENNA", "RIMINI"]]
+        # documento di un immobile che c'è solo sotto la seconda denominazione
+        el = {k: per_chiave["F-H294--3-99-4"][k] for k in ("catasto", "provincia", "comune", "belfiore", "foglio", "particella",
+                                                         "subalterno")}  # fmt: skip
+        el.update(chiave="x", documenti=["attuale_pdf"])
+        r = client.post(f"/sessioni/{sid}/lavori", json={"elementi": [el]})
+        d = aspetta_lavoro(client, r.json()["lavoro_id"], 120)
+        assert d["risultati"][0]["esito"] == "ok", d
+    finally:
+        portale.stato.omonimi = {}
+        portale.stato.omonimo = ""
