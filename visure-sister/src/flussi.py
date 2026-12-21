@@ -569,16 +569,23 @@ def immobile_da_onclick(onclick: str | None) -> dict | None:
     m = re.search(portale.RE_PERSONALE_IMMOBILE, onclick or "")
     if not m:
         return None
-    parti = m.group(1).split("#")
+    valore, cat = m.group(2), m.group(3)
+    parti = valore.split("#")
     parti += [""] * (len(portale.CAMPI_PERSONALE_IMMOBILE) - len(parti))
     d = {k: parti[i].strip() for i, k in enumerate(portale.CAMPI_PERSONALE_IMMOBILE)}
     # 21/12/2026: nei comuni con sezioni il foglio arriva come «RA/46» (sezione/foglio)
+    # 21/12/2026: per i terreni il 7° campo è spesso un numero (2449, 53000…) che NON è la sezione (le sezioni sono
+    # lettere: la visura per soggetto riporta «A», «B» o niente): si tiene a parte
+    codice = None
+    if d["sezione"].isdigit():
+        codice, d["sezione"] = d["sezione"], ""
     if "/" in d["foglio"] and not d["sezione"]:
         d["sezione"], d["foglio"] = (x.strip() for x in d["foglio"].split("/", 1))
     return {
         "id_immobile": d["id_immobile"],
-        "valore": m.group(1),
-        "catasto": (d["catasto"] or m.group(2)).upper(),
+        "valore": valore,
+        **({"codice_portale": codice} if codice else {}),
+        "catasto": (d["catasto"] or cat).upper(),
         "foglio": d["foglio"],
         "particella": d["particella"],
         "belfiore": d["belfiore"].upper() or None,
@@ -805,16 +812,21 @@ def _elemento(imm: dict, provincia: str | None) -> dict:
     el["chiave"] = "-".join(str(el[k] or "") for k in ("catasto", "belfiore", "sezione", "foglio", "particella", "subalterno"))
     if imm.get("dati"):
         el["dati"] = imm["dati"]
+    if imm.get("codice_portale"):
+        el["codice_portale"] = imm["codice_portale"]
     return el
 
 
 async def elenca_personale(pagina, diario: Diario = _niente, con_dati: bool = False, note: list | None = None,
-                           albero: dict | None = None) -> list[dict]:  # fmt: skip
+                           albero: dict | None = None, fase=None) -> list[dict]:  # fmt: skip
     """Tutti gli immobili dell'utente come elementi del lavoro, percorrendo tutto l'albero: ogni denominazione della
     pagina degli omonimi (un ente ne ha più d'una, stesso codice fiscale) × ogni sua provincia. Lo stesso immobile sotto
     più denominazioni è un elemento solo, con le denominazioni in `soggetti`. Con `con_dati` anche le colonne visibili
-    di ogni riga (`dati`); in `note` gli avvisi; in `albero` denominazioni e province percorse."""
+    di ogni riga (`dati`); in `note` gli avvisi; in `albero` denominazioni e province percorse; `fase(testo)` riceve
+    l'avanzamento (denominazione e provincia in lettura, 21/12/2026)."""
     albero = albero if albero is not None else {}
+    fase = fase or (lambda _testo: None)
+    fase("Lettura dell'elenco: pagina delle denominazioni")
     await _vai_alle_province(pagina, diario, 0, albero)
     nomi = albero.get("omonimi") or []
     albero["province"] = []
@@ -834,6 +846,8 @@ async def elenca_personale(pagina, diario: Diario = _niente, con_dati: bool = Fa
         for k, provincia in enumerate(province):
             if k > 0:
                 await _vai_alle_province(pagina, diario, j)
+            fase(f"Lettura dell'elenco: denominazione {j + 1} di {max(1, len(nomi))}, provincia {provincia or k + 1} "
+                 f"({k + 1} di {len(province)}) · {len(elementi)} immobili finora")  # fmt: skip
             for imm in await _apri_provincia(pagina, k, diario, con_dati, note, provincia):
                 if not imm or not imm["foglio"] or not imm["particella"]:
                     continue

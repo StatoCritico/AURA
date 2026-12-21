@@ -309,7 +309,7 @@ class GestoreLavori:
                 try:
                     albero: dict = {}
                     elementi = await flussi.elenca_personale(pagina, diario, con_dati=lavoro.solo_elenco, note=lavoro.note,
-                                                             albero=albero)  # fmt: skip
+                                                             albero=albero, fase=lambda t: setattr(lavoro, "messaggio", t))  # fmt: skip
                 except Exception as e:
                     self._concludi(lavoro, "errore", f"elenco degli immobili non letto: {_messaggio(e)}")
                     return
@@ -333,6 +333,7 @@ class GestoreLavori:
                     el["documenti"] = list(lavoro.documenti)
                 lavoro.elementi = elementi
                 lavoro.totale = sum(len(e["documenti"]) for e in elementi)
+                lavoro.messaggio = ""
                 if not elementi:
                     self._concludi(lavoro, "completato", "nessun immobile nella Consultazione personale")
                     return
@@ -372,6 +373,7 @@ class GestoreLavori:
             if n and lavoro.pausa:
                 await asyncio.sleep(lavoro.pausa)
             sess.tocca()
+            lavoro.messaggio = f"Visura per soggetto {n + 1} di {len(coppie)}: {provincia} – {soggetto or ''}"
             base = {"chiave": f"soggetto-{j + 1}-{k + 1}", "documento": "visura_soggetto",
                     "immobile": {"soggetto": soggetto, "provincia": provincia, "omonimo": j, "tipo": lavoro.visure_soggetto}}  # fmt: skip
             try:

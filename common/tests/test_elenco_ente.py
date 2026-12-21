@@ -56,6 +56,32 @@ class ElencoEnte(unittest.TestCase):
                          [(1, "superficie_catastale", 5000, 5079), (2, "superficie_catastale", None, 28)])
         self.assertIn("differenza;F", EE.csv_confronto(c))
 
+    def test_unione_sezione_zeri_e_graffati(self):
+        """21/12/2026 sera, dall'elenco vero: il portale non dà la sezione dei terreni (la visura sì, «A»), gli zeri
+        iniziali possono differire, e per un'unità graffata il portale mostra un'altra particella."""
+        def el(cat, bf, sez, fg, part, sub, **altro):
+            e = {"catasto": cat, "belfiore": bf, "sezione": sez, "foglio": fg, "particella": part, "subalterno": sub,
+                 "comune": "COMUNE DI PROVA", **altro}  # fmt: skip
+            e["chiave"] = EE.chiave_unita(e)
+            return e
+
+        portale = [el("T", "Z001", None, "78", "105", None), el("F", "Z001", None, "06", "2324", "4"),
+                   el("F", "Z002", None, "10", "20", "1"), el("F", "Z001", None, "9", "9", "9")]  # fmt: skip
+        visure = [el("T", "Z001", "A", "78", "105", None, dati={"qualita": "SEMINATIVO"}),
+                  el("F", "Z001", None, "6", "884", "9", graffati=[{"sezione": None, "foglio": "6", "particella": "2324",
+                                                                    "subalterno": "4"}], dati={"categoria": "B/2"}),
+                  el("F", "Z002", None, "10", "020", "01", dati={"categoria": "A/10"}),
+                  el("F", "Z003", None, "1", "1", "1", dati={"categoria": "C/2"})]  # fmt: skip
+        u = EE.unisci_elenchi(portale, visure)
+        self.assertEqual(len(u), 5)  # 4 del portale, 3 unite, 1 solo nella visura
+        per = {e["chiave"]: e for e in u}
+        self.assertEqual(per["T-Z001-A-78-105-"]["dati"], {"qualita": "SEMINATIVO"})
+        self.assertEqual(per["F-Z001--06-2324-4"]["dati"], {"categoria": "B/2"})
+        self.assertEqual(len(per["F-Z001--06-2324-4"]["graffati"]), 1)
+        self.assertEqual(per["F-Z002--10-20-1"]["dati"], {"categoria": "A/10"})
+        self.assertNotIn("dati", per["F-Z001--9-9-9"])
+        self.assertEqual(per["F-Z003--1-1-1"]["fonte"], "visura per soggetto")
+
 
 if __name__ == "__main__":
     unittest.main()

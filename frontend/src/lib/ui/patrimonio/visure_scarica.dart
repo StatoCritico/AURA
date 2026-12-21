@@ -162,7 +162,19 @@ class _ScaricaVisureState extends State<ScaricaVisure> with AutomaticKeepAliveCl
     ].join(' · ');
   }
 
-  Widget _elencoSedi() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  /// L'elenco delle sedi: alto 300 in una colonna sola, a tutta altezza nella colonna di destra ([espandi]).
+  Widget _elencoSedi({bool espandi = false}) {
+    final lista = ListView(children: [
+      for (final s in _sedi)
+        CheckboxListTile(
+          dense: true,
+          value: _scelte.contains(s['id']),
+          title: Text(s['etichetta'].toString()),
+          subtitle: Text(_descriviSede(s)),
+          onChanged: (v) => setState(() => v == true ? _scelte.add(s['id'] as int) : _scelte.remove(s['id'])),
+        ),
+    ]);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: espandi ? MainAxisSize.max : MainAxisSize.min, children: [
         Row(children: [
           Expanded(child: Text('${_scelte.length} di ${_sedi.length} sedi scelte')),
           TextButton(
@@ -173,20 +185,9 @@ class _ScaricaVisureState extends State<ScaricaVisure> with AutomaticKeepAliveCl
             child: Text(_scelte.length == _sedi.length && _sedi.isNotEmpty ? 'Nessuna' : 'Tutte'),
           ),
         ]),
-        SizedBox(
-          height: 300,
-          child: ListView(children: [
-            for (final s in _sedi)
-              CheckboxListTile(
-                dense: true,
-                value: _scelte.contains(s['id']),
-                title: Text(s['etichetta'].toString()),
-                subtitle: Text(_descriviSede(s)),
-                onChanged: (v) => setState(() => v == true ? _scelte.add(s['id'] as int) : _scelte.remove(s['id'])),
-              ),
-          ]),
-        ),
+        if (espandi) Expanded(child: lista) else SizedBox(height: 300, child: lista),
       ]);
+  }
 
   Widget _sceltaDocumenti() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Wrap(spacing: 8, runSpacing: 4, children: [
@@ -236,7 +237,9 @@ class _ScaricaVisureState extends State<ScaricaVisure> with AutomaticKeepAliveCl
             label: Text('Scarica (${_scelte.length} sedi)'),
           ),
         ),
-        if (_sessione.personale)
+        // 21/12/2026: entrato per conto dell'ente, l'elenco dei suoi immobili si legge con «Leggi l'elenco» (in alto):
+        // lo scarico di tutti i documenti di tutti gli immobili non si offre (centinaia di immobili, ore di lavoro)
+        if (_sessione.personale && !_sessione.perContoDellEnte)
           AzioneModifica(
             child: OutlinedButton.icon(
               key: const ValueKey('avvia-personale'),
@@ -250,7 +253,7 @@ class _ScaricaVisureState extends State<ScaricaVisure> with AutomaticKeepAliveCl
         const SizedBox(height: 6),
         Text(motivo, style: Theme.of(context).textTheme.bodySmall),
       ],
-      if (_sessione.personale)
+      if (_sessione.personale && !_sessione.perContoDellEnte)
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text('Consultazione personale: i documenti vanno nella cartella _prove con il tuo nome.',
@@ -348,33 +351,72 @@ class _ScaricaVisureState extends State<ScaricaVisure> with AutomaticKeepAliveCl
     );
   }
 
+  /// Larghezza da cui la scheda si divide in due colonne.
+  static const larghezzaDueColonne = 1100.0;
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
     context.watch<SessioneVisure>();
     final tema = Theme.of(context);
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      // 21/12/2026: con la Consultazione personale (anche come incaricato dell'ente) l'elenco degli immobili dell'ente
+    // 21/12/2026: con l'elenco dell'ente in cima la pagina era troppo lunga (su e giù per seguire lo scarico): da
+    // [larghezzaDueColonne] a sinistra l'elenco dell'ente, lo scarico e gli esiti, a destra sedi e documenti
+    final elencoEnte = [
       if (_sessione.personale) ...[
         const ElencoEnteVisure(),
         const Divider(height: 32),
       ],
-      Text('1. Sedi', style: tema.textTheme.titleMedium),
-      const SizedBox(height: 8),
-      _filtri(),
-      const SizedBox(height: 8),
-      _elencoSedi(),
-      const Divider(height: 32),
-      Text('2. Documenti', style: tema.textTheme.titleMedium),
-      const SizedBox(height: 8),
-      _sceltaDocumenti(),
-      const Divider(height: 32),
+    ];
+    final scarico = [
       Text('3. Scarico', style: tema.textTheme.titleMedium),
       const SizedBox(height: 8),
       _avvii(),
       const SizedBox(height: 16),
       _avanzamento(tema),
-    ]);
+    ];
+    final documenti = [
+      Text('2. Documenti', style: tema.textTheme.titleMedium),
+      const SizedBox(height: 8),
+      _sceltaDocumenti(),
+    ];
+    return LayoutBuilder(builder: (context, vincoli) {
+      if (vincoli.maxWidth < larghezzaDueColonne) {
+        return ListView(padding: const EdgeInsets.all(16), children: [
+          ...elencoEnte,
+          Text('1. Sedi', style: tema.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          _filtri(),
+          const SizedBox(height: 8),
+          _elencoSedi(),
+          const Divider(height: 32),
+          ...documenti,
+          const Divider(height: 32),
+          ...scarico,
+        ]);
+      }
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          key: const ValueKey('colonna-scarico'),
+          child: ListView(padding: const EdgeInsets.all(16), children: [...elencoEnte, ...scarico]),
+        ),
+        const VerticalDivider(width: 1),
+        Expanded(
+          key: const ValueKey('colonna-sedi'),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('1. Sedi', style: tema.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              _filtri(),
+              const SizedBox(height: 8),
+              Expanded(child: _elencoSedi(espandi: true)),
+              const Divider(height: 32),
+              ...documenti,
+            ]),
+          ),
+        ),
+      ]);
+    });
   }
 }
 

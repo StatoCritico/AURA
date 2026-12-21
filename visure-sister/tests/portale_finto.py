@@ -300,8 +300,8 @@ class Gestore(BaseHTTPRequestHandler):
             self.stato.ultima_provincia = prov
             # 21/12/2026: come la pagina reale, prima del «Seleziona» c'è «Ispezione ipotecaria» con un solo argomento
             righe = "".join(f"""<tr><td>{html.escape(ind)}</td><td>{v.split('#')[3]}</td><td>{v.split('#')[4]}</td><td>{v.split('#')[7]}</td>
-                <td><button type="submit" name="submit" value="Ispezione Ipotecaria" onclick='setHiddenFields("{v}")'>Ricerca</button></td>
-                <td><input type="button" value="Seleziona" onclick='setHiddenFields("{v}","{c}")'></td></tr>"""
+                <td><button type="submit" name="submit" value="Ispezione Ipotecaria" onclick='setHiddenFields("{html.escape(v)}")'>Ricerca</button></td>
+                <td><input type="button" value="Seleziona" onclick='setHiddenFields("{html.escape(v)}","{c}")'></td></tr>"""
                 for v, c, ind in (self.stato.omonimi.get(self.stato.omonimo, {}) if self.stato.omonimi
                                   else IMMOBILI_PERSONALI).get(prov, []))
             script = """function setHiddenFields(v, c) {

@@ -185,7 +185,8 @@ URL_PERSONALE_ARCHIVIO = "https://telematici.agenziaentrate.gov.it/territorio/co
 SEL_PERSONALE_SELEZIONA = "form#elenco_immobili [type='button'][onclick*='setHiddenFields']"  # visto il 21/12/2026: solo «Seleziona» (type=button); «Ispezione Ipotecaria» è type=submit con la stessa funzione
 # onclick='setHiddenFields("100001#100001#F#12#345#H199##1# #RAVENNA","F")'
 # = idImmobile # id # catasto # foglio # particella # belfiore # sezione # subalterno # ? # comune
-RE_PERSONALE_IMMOBILE = r"setHiddenFields\(\s*[\"']([^\"']*)[\"']\s*,\s*[\"']([FT])[\"']"  # visto il 19/12/2026
+# 21/12/2026: il valore può contenere un apostrofo (comune «FORLI'»): si chiude con la stessa virgoletta con cui si apre
+RE_PERSONALE_IMMOBILE = r"setHiddenFields\(\s*([\"'])(.*?)\1\s*,\s*[\"']([FT])[\"']"  # visto il 21/12/2026
 CAMPI_PERSONALE_IMMOBILE = ("id_immobile", "id", "catasto", "foglio", "particella", "belfiore", "sezione", "subalterno", "altro", "comune")  # visto il 19/12/2026
 SEL_PERSONALE_MODALE = "#modal_vis"  # visto il 19/12/2026
 SEL_PERSONALE_ATTESA = "#modal-spinner"  # visto il 19/12/2026 (spinner)

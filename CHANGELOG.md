@@ -20,6 +20,13 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
   (`common/patrimonio/elenco_ente.py`): abbinati; da abbinare con la sede proposta (stessa particella, altrimenti
   indirizzo simile di una sede o di un padiglione dello stesso comune); solo in AURA. JSON e CSV in
   `visure/_elenco_ente`. App: pannello in Visure → Scarica.
+- **Elenco dell'ente corretto (21/12 sera, dal primo giro vero: 1138 invece di ~820)**: `RE_PERSONALE_IMMOBILE` accetta
+  l'apostrofo nel valore (comune «FORLI'», 43 righe perse); il 7° campo di `setHiddenFields` per i terreni è un numero
+  che non è la sezione (`codice_portale`); `elenco_ente.unisci_elenchi` riconosce la stessa unità per gradi
+  (identificativo senza zeri iniziali, senza sezione se unico, identificativi graffati della visura) e prende la sezione
+  della visura. Avanzamento della lettura nel messaggio del lavoro (denominazione, provincia, visura per soggetto);
+  «Scarica tutti i miei immobili» nascosto per conto dell'ente; scheda Scarica in due colonne da 1100 px (sinistra elenco
+  dell'ente, scarico ed esiti; destra sedi e documenti). Istruzioni: `deploy/datitec/aggiornamenti/2026-12-21_visure_elenco_correzioni.md`.
 - **Visure per soggetto**: con l'elenco (`"visure_soggetto": "sintetica"`, predefinito nell'API) la visura sintetica per
   soggetto di ogni denominazione × provincia (pulsanti della pagina delle province, pronta subito su CheckRichiesta);
   l'API le legge con il nuovo lettore `common/patrimonio/visura_soggetto.py` (unità di fabbricati e terreni con

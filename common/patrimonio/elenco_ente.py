@@ -216,23 +216,78 @@ def csv_confronto(c: Confronto) -> str:
     return out.getvalue()
 
 
+CAMPI_CHIAVE = ("catasto", "belfiore", "sezione", "foglio", "particella", "subalterno")
+
+
+def _id(catasto, belfiore, sezione, foglio, particella, subalterno, con_sezione: bool = True) -> str:
+    """Identificativo normalizzato: maiuscole, zeri iniziali tolti, sezione solo se è di lettere."""
+    def n(x):
+        s = str(x or "").strip().upper()
+        return s.lstrip("0") or s
+
+    sez = n(sezione) if con_sezione and n(sezione).isalpha() else ""
+    return "-".join((n(catasto), n(belfiore), sez, n(foglio), n(particella), n(subalterno) if n(catasto) == "F" else ""))
+
+
+def _campi(e: dict) -> list:
+    """I campi dell'identificativo, dalla chiave se l'elemento non li ha."""
+    if any(e.get(k) for k in CAMPI_CHIAVE[1:]) or not e.get("chiave"):
+        return [e.get(k) for k in CAMPI_CHIAVE]
+    parti = str(e["chiave"]).split("-")
+    return (parti + [""] * 6)[:6]
+
+
+def chiave_unita(e: dict) -> str:
+    return "-".join(str(e.get(k) or "") for k in CAMPI_CHIAVE)
+
+
 def unisci_elenchi(dal_portale: list[dict], dalle_visure: list[dict]) -> list[dict]:
     """L'elenco del portale (tutte le denominazioni × province) arricchito con le visure per soggetto: per la stessa
-    chiave i dati della visura (classamento, superficie, indirizzo, piani) vanno in `dati`, le denominazioni si uniscono;
-    le unità che ci sono solo in una delle due fonti restano (21/12/2026)."""
-    per_chiave = {e["chiave"]: dict(e) for e in dal_portale if e.get("chiave")}
-    uscita = list(per_chiave.values())
+    unità i dati della visura (classamento, superficie, indirizzo, piani) vanno in `dati`, le denominazioni si uniscono;
+    le unità che ci sono solo in una delle due fonti restano (21/12/2026).
+    La stessa unità si riconosce (21/12/2026 sera, dall'elenco vero) per gradi: identificativo uguale (zeri iniziali a
+    parte); uguale senza la sezione (il portale non la dà per i terreni, la visura sì: «A», «B»), se unico; uno degli
+    identificativi graffati della visura (il portale mostra a volte un'altra particella della stessa unità). Unite, la
+    sezione è quella della visura (lettere) e la chiave si ricalcola."""
+    uscita = [dict(e) for e in dal_portale if e.get("chiave")]
+    completo: dict[str, list[dict]] = {}
+    senza_sez: dict[str, list[dict]] = {}
+    for e in uscita:
+        a = _campi(e)
+        completo.setdefault(_id(*a), []).append(e)
+        senza_sez.setdefault(_id(*a, con_sezione=False), []).append(e)
+    usati: set[int] = set()
+
+    def trova(v: dict) -> dict | None:
+        a = _campi(v)
+        ids = [(_id(*a), completo), (_id(*a, con_sezione=False), senza_sez)]
+        for g in v.get("graffati") or []:
+            b = [v.get("catasto"), v.get("belfiore"), g.get("sezione"), g.get("foglio"), g.get("particella"),
+                 g.get("subalterno")]  # fmt: skip
+            ids += [(_id(*b), completo), (_id(*b, con_sezione=False), senza_sez)]
+        for i, indice in ids:
+            liberi = [e for e in indice.get(i, []) if id(e) not in usati]
+            if len(liberi) == 1:
+                return liberi[0]
+        return None
+
     for v in dalle_visure:
-        e = per_chiave.get(v.get("chiave"))
+        e = trova(v)
         if e is None:
             nuovo = dict(v)
             nuovo["fonte"] = "visura per soggetto"
             uscita.append(nuovo)
-            per_chiave[v["chiave"]] = nuovo
             continue
+        usati.add(id(e))
         e["dati"] = {**(e.get("dati") or {}), **(v.get("dati") or {})}
         soggetti = list(e.get("soggetti") or [])
         soggetti += [s for s in v.get("soggetti") or [] if s not in soggetti]
         if soggetti:
             e["soggetti"] = soggetti
+        if v.get("graffati"):
+            e["graffati"] = v["graffati"]
+        sez = str(v.get("sezione") or "").strip()
+        if sez.isalpha() and not str(e.get("sezione") or "").strip():
+            e["sezione"] = sez
+            e["chiave"] = chiave_unita(e)
     return uscita

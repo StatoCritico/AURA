@@ -316,11 +316,16 @@ void main() {
     expect(find.text('Nessun elenco letto finora.'), findsOneWidget);
     expect(attivo(tester, 'Leggi l\'elenco degli immobili dell\'ente'), isFalse);
     expect(find.textContaining('scegli «Cambia utenza»'), findsOneWidget);
+    // 21/12/2026: su schermo largo due colonne (a sinistra elenco e scarico, a destra sedi e documenti)
+    expect(find.byKey(const ValueKey('colonna-scarico')), findsOneWidget);
+    expect(find.byKey(const ValueKey('colonna-sedi')), findsOneWidget);
+    expect(find.byKey(const ValueKey('avvia-personale')), findsOneWidget); // non per conto dell'ente: c'è
 
     sessione = {...sessioneIn('pronta', 'personale'), 'per_conto_di': {'nome': 'AZIENDA USL DI ESEMPIO', 'ente': true}};
     await tester.pump(const Duration(seconds: 21));
     await tester.pump();
     expect(attivo(tester, 'Leggi l\'elenco degli immobili dell\'ente'), isTrue);
+    expect(find.byKey(const ValueKey('avvia-personale')), findsNothing); // per conto dell'ente: solo «Leggi l'elenco»
     await tester.tap(pulsante('Leggi l\'elenco degli immobili dell\'ente'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
