@@ -13,6 +13,7 @@ import 'utenti.dart';
 import 'ente_posta.dart';
 import 'ente_rag.dart';
 import 'pacchetti.dart';
+import 'singoli_utenti.dart';
 import 'profilo_ente.dart';
 import 'stato_servizi.dart';
 import 'registro_ia.dart';
@@ -44,7 +45,8 @@ class AdminPage extends StatelessWidget {
       const (Scheda(Icon(Icons.badge_outlined), 'Profilo dell\'ente'), ProfiloEntePage()),
       const (Scheda(Icon(Icons.login), 'Accesso'), AccessoEntePage()),
       const (Scheda(Icon(Icons.account_tree_outlined), 'Strutture organizzative'), StrutturePage()),
-      const (Scheda(Icon(Icons.groups_outlined), 'Gruppi'), GruppiPage()),
+      // 21/12/2026: con la sottoscheda «Singoli utenti» (permessi personali)
+      const (Scheda(Icon(Icons.groups_outlined), 'Gruppi'), GruppiEUtentiPage(gruppi: GruppiPage())),
       const (Scheda(Icon(Icons.people_outline), 'Utenti'), UtentiEntePage()),
       const (Scheda(Icon(Icons.folder_open_outlined), 'Percorsi'), PercorsiPage()),
       const (Scheda(Icon(Icons.hub_outlined), 'Collegamento al RAG'), RagEntePage()),

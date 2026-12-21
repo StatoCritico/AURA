@@ -129,7 +129,7 @@ campi:
     etichetta: Luogo di nascita (comune e provincia)
     tipo: testo
     obbligatorio: false
-    aiuto: "Es. Cesena (FC). Se manca resta una riga da completare prima della firma."
+    aiuto: "Es. Roma (RM). Se manca resta una riga da completare prima della firma."
   dichiarante_data_nascita: {etichetta: Data di nascita, tipo: testo, obbligatorio: false, aiuto: "Es. 1 gennaio 1970 oppure 01/01/1970."}
   dichiarante_codice_fiscale: {etichetta: Codice fiscale, tipo: codice_fiscale_piva, obbligatorio: false}
   dichiarante_qualifica:

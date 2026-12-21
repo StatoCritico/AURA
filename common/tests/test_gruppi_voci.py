@@ -20,12 +20,19 @@ from common import gruppi as G
 SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatezza", "contratti.rup",
                     "archivi.webhook", "patrimonio.identifica", "archivi.argomenti", "archivi.ricerca_web",
                     "amministrazione.registro_ia",  # S2
-                    "contratti.assistenti", "contratti.proposte", "contratti.presa_in_carico"}
+                    "contratti.assistenti", "contratti.proposte", "contratti.presa_in_carico",
+                    # 21/12/2026: Manutenzione con le schede, Prev. incendi
+                    "manutenzione.sedi", "manutenzione.padiglioni", "prevenzione_incendi.sedi",
+                    "prevenzione_incendi.attivita", "prevenzione_incendi.scadenze", "prevenzione_incendi.squadra",
+                    "prevenzione_incendi.elenco"}
+# voci della 0080 che oggi sono principali con schede (le schede prendono il loro permesso)
+DIVENTATE_PRINCIPALI = {"manutenzione"}
 
 
 class VociMenu(unittest.TestCase):
     def test_principali_nell_ordine_del_menu(self):
-        self.assertEqual(list(G.PRINCIPALI), ["home", "patrimonio", "contratti", "atti", "manutenzione", "energia",
+        self.assertEqual(list(G.PRINCIPALI), ["home", "patrimonio", "contratti", "atti", "manutenzione",
+                                              "prevenzione_incendi", "energia",
                                               "archivi", "trasparenza", "strumenti", "amministrazione"])  # fmt: skip
 
     def test_schede(self):
@@ -45,7 +52,12 @@ class VociMenu(unittest.TestCase):
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["strumenti"]][-1], "Ricerche e feedback")
         self.assertEqual(G.SECONDARIE["home"], [])
         # si memorizzano le schede e le principali senza schede
-        self.assertEqual(set(G.FOGLIE), {k for k, _, p in G.VOCI_MENU if p} | {"home", "manutenzione", "energia"})
+        self.assertEqual(set(G.FOGLIE), {k for k, _, p in G.VOCI_MENU if p} | {"home", "energia"})
+        # 21/12/2026: Manutenzione con Sedi e Padiglioni, Prev. incendi fra Manutenzione ed Energia
+        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["manutenzione"]], ["Sedi", "Padiglioni"])
+        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["prevenzione_incendi"]],
+                         ["Sedi", "Attività soggette", "Scadenze", "Squadra antincendio", "Elenco DPR 151"])
+        self.assertEqual(G.voci_precedenti("prevenzione_incendi.squadra"), ("manutenzione", "manutenzione.sedi"))
 
     def test_permessi_delle_principali_e_voci_precedenti(self):
         foglie = {k: G.INATTIVO for k in G.FOGLIE} | {"contratti.operatori": G.MOSTRA, "atti.fasi": G.USA}
@@ -71,6 +83,7 @@ class VociMenu(unittest.TestCase):
         # le schede aggiunte dopo la 0080 non vi compaiono: le loro righe le crea l'API
         # (assicura_gruppi) con il permesso iniziale
         # stesso insieme di voci; l'ordine del menu può cambiare dopo la 0080 (19/12/2026: Sedi, Contratti, Assistente)
+        coppie = [c for c in coppie if c[0] not in DIVENTATE_PRINCIPALI]
         self.assertEqual(sorted(coppie), sorted((f, G.voce_precedente(f)) for f in G.FOGLIE if f not in SCHEDE_DOPO_0080))
 
     def test_permessi_predefiniti(self):

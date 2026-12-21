@@ -273,7 +273,7 @@ void main() {
     // amministratore di un ente con tutti i moduli: 10 voci (Assistente in Atti; Verifiche ANAC,
     // Anticorruzione e Performance in Trasparenza; Ricerche e feedback in Strumenti)
     const ordine = [
-      'AURA-Home', 'Patrimonio', 'Contratti', 'Atti', 'Manutenzione', 'Energia', 'Archivi',
+      'AURA-Home', 'Patrimonio', 'Contratti', 'Atti', 'Manutenzione', 'Prev. incendi', 'Energia', 'Archivi',
       'Trasparenza', 'Strumenti', 'Amministrazione',
     ];
     const tuttiIModuli = ['redazione', 'trasparenza', 'anticorruzione', 'performance', 'assistente'];
@@ -361,10 +361,10 @@ void main() {
       expect(find.descendant(of: find.byType(Column), matching: find.text('Amministrazione')), findsWidgets);
     });
 
-    testWidgets('Manutenzione ed Energia: elenco degli edifici con la mappa; Archivi con gli aggiornamenti Normattiva', (tester) async {
+    testWidgets('Manutenzione, Prev. incendi ed Energia: elenco degli edifici con la mappa; Archivi con gli aggiornamenti Normattiva', (tester) async {
       await apri(tester, const Size(1400, 1000));
       final elenco = find.descendant(of: find.byType(MenuLaterale), matching: find.byType(Scrollable));
-      for (final voce in ['Manutenzione', 'Energia']) {
+      for (final voce in ['Manutenzione', 'Prev. incendi', 'Energia']) {
         await tester.scrollUntilVisible(_nelMenu(voce), 40, scrollable: elenco);
         await tester.tap(_nelMenu(voce));
         await tester.pumpAndSettle();

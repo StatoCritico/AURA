@@ -93,8 +93,8 @@ SEZIONI = {
     # le pagine della Guida vengono da menu.json (ordine del menu di AURA)
     "guida": {"titolo": "Guida", "icona": "info", "pagine": []},
 }
-VOCI_GUIDA = ["home", "patrimonio", "contratti", "atti", "manutenzione", "energia", "archivi",
-              "trasparenza", "strumenti", "amministrazione"]
+VOCI_GUIDA = ["home", "patrimonio", "contratti", "atti", "manutenzione", "prevenzione_incendi", "energia",
+              "archivi", "trasparenza", "strumenti", "amministrazione"]
 
 SINGOLE = [  # pagine singole: file, icona
     ("avvio-rapido.html", "rocket_launch"),

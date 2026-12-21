@@ -734,18 +734,138 @@
    "chiave": "manutenzione",
    "etichetta": "Manutenzione",
    "icona": "engineering",
-   "descrizione": "Elenco degli edifici con ricerca e filtro per ambito e, a fianco, la mappa che vola sull'edificio scelto, in 2D, 3D o Modello (tetti e finestre).",
-   "chi": "Gruppi con permesso sulla voce «Manutenzione».",
-   "comandi": [
-    "Cerca per codice, comune, indirizzo o denominazione",
-    "Anche dismessi",
-    "Filtra per ambito",
-    "Torna all'edificio",
-    "2D / 3D / Modello"
-   ],
+   "descrizione": "Elenco degli edifici con la mappa 2D/3D che vola sull'edificio scelto e, nella scheda Padiglioni, le sedi divise in più padiglioni con i loro padiglioni.",
    "stato": "attiva",
-   "fonte": "frontend/src/lib/ui/patrimonio/edifici_mappa_page.dart",
-   "schede": []
+   "fonte": "frontend/src/lib/ui/manutenzione/manutenzione_page.dart",
+   "schede": [
+    {
+     "chiave": "sedi",
+     "etichetta": "Sedi",
+     "permesso": "manutenzione.sedi",
+     "icona_material": "apartment_outlined",
+     "descrizione": "Elenco degli edifici con ricerca e filtro per ambito e, a fianco, la mappa che vola sull'edificio scelto, in 2D, 3D o Modello (tetti e finestre).",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Cerca per codice, comune, indirizzo o denominazione",
+      "Anche dismessi",
+      "Filtra per ambito",
+      "Torna all'edificio",
+      "2D / 3D / Modello"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "padiglioni",
+     "etichetta": "Padiglioni",
+     "permesso": "manutenzione.padiglioni",
+     "icona_material": "domain_outlined",
+     "descrizione": "Due tabelle: a sinistra le sedi con più di un padiglione, a destra i padiglioni della sede scelta, modificabili come in Patrimonio.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "clic su una sede a sinistra",
+      "righe nuove già nella sede scelta"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    }
+   ]
+  },
+  {
+   "chiave": "prevenzione_incendi",
+   "etichetta": "Prev. incendi",
+   "icona": "local_fire_department",
+   "descrizione": "Prevenzione incendi delle sedi: edifici con la mappa, attività soggette del D.P.R. 151/2011 con SCIA, CPI e rinnovi, scadenze, squadra antincendio delle strutture sanitarie ed elenco dell'Allegato I.",
+   "fonte": "frontend/src/lib/ui/prevenzione_incendi/prevenzione_incendi_page.dart",
+   "schede": [
+    {
+     "chiave": "sedi",
+     "etichetta": "Sedi",
+     "permesso": "prevenzione_incendi.sedi",
+     "icona_material": "apartment_outlined",
+     "descrizione": "Come Manutenzione → Sedi: elenco degli edifici e mappa 2D/3D.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Cerca per codice, comune, indirizzo o denominazione",
+      "Filtra per ambito",
+      "2D / 3D / Modello"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "attivita",
+     "etichetta": "Attività soggette",
+     "permesso": "prevenzione_incendi.attivita",
+     "icona_material": "local_fire_department_outlined",
+     "descrizione": "Le attività soggette di ogni sede (una per tipo, padiglione facoltativo) con tipo di permesso, riferimenti, date e prossimo rinnovo, e lo storico delle pratiche.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Filtro Sede",
+      "Elenco / Scheda singola"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "attivita-sedi",
+       "etichetta": "Attività delle sedi",
+       "descrizione": "SCIA, DIA o CPI, riferimenti, data della SCIA, ultimo e prossimo rinnovo (calcolato: 5 anni, 10 per le attività 6, 7, 8, 64, 71, 72 e 77)."
+      },
+      {
+       "chiave": "pratiche",
+       "etichetta": "Pratiche",
+       "descrizione": "Storico delle pratiche di ogni attività (SCIA, rinnovi, varianti, cessazione) con la sottoclasse e la categoria di allora; la pratica più recente aggiorna l'attività."
+      }
+     ]
+    },
+    {
+     "chiave": "scadenze",
+     "etichetta": "Scadenze",
+     "permesso": "prevenzione_incendi.scadenze",
+     "icona_material": "event_outlined",
+     "descrizione": "I rinnovi periodici scaduti e in scadenza, con sede, attività, posizione VVF e Comando; ogni lunedì anche per e-mail.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Periodo (3 mesi, 6 mesi, 1 anno, 2 anni, tutti)"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "squadra",
+     "etichetta": "Squadra antincendio",
+     "permesso": "prevenzione_incendi.squadra",
+     "icona_material": "groups_outlined",
+     "descrizione": "Calcolo dei componenti aggiuntivi della squadra (D.M. 19/3/2015, Titolo V), classi della RTV V.11, posti letto da SISEPS, attività della sede e scadenze del piano di adeguamento.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Scegli una sede"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "elenco",
+     "etichetta": "Elenco DPR 151",
+     "permesso": "prevenzione_incendi.elenco",
+     "icona_material": "list_alt_outlined",
+     "descrizione": "Le 80 attività dell'Allegato I del D.P.R. 151/2011 per sottoclasse e categoria (es. 68.3.B); quelle in evidenza si ripetono in cima alle scelte.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "In evidenza",
+      "Elenco / Scheda singola"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    }
+   ]
   },
   {
    "chiave": "energia",
@@ -1313,7 +1433,7 @@
      "etichetta": "Gruppi",
      "permesso": "amministrazione.gruppi",
      "icona_material": "groups_outlined",
-     "descrizione": "Matrice gruppi × voci del menu: per ogni scheda Usa, Mostra o Inattivo; ruoli interni del gruppo.",
+     "descrizione": "Matrice gruppi × voci del menu: per ogni scheda Usa, Mostra o Inattivo; ruoli interni del gruppo; permessi dei singoli utenti.",
      "chi": "Amministratori.",
      "comandi": [
       "Nuovo gruppo",
@@ -1322,6 +1442,11 @@
      "stato": "attiva",
      "in_arrivo": false,
      "sottoschede": [
+      {
+       "chiave": "singoli-utenti",
+       "etichetta": "Singoli utenti",
+       "descrizione": "Per ogni utente e ogni scheda: «Da gruppo» (predefinito) oppure Usa, Mostra, Inattivo solo per lui, che prevalgono sul gruppo."
+      },
       {
        "chiave": "destinatari-email",
        "etichetta": "Destinatari delle e-mail",

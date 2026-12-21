@@ -79,6 +79,7 @@ from webhook import LavoriWebhook
 from belfiore import LavoriBelfiore
 from siseps import LavoriSiseps
 from ccnl import LavoriCcnl
+from prevenzione_incendi import LavoriPrevenzioneIncendi  # Prev. incendi (21/12/2026)
 from cpv import LavoriCpv
 from contorni import LavoriContorni
 from specialistica import LavoriSpecialistica
@@ -157,6 +158,8 @@ class Worker:
         self.belfiore = LavoriBelfiore(settings)
         # SISEPS (19/12/2026): controllo notturno e copia di posti letto e degenze per il server MCP mcp-siseps
         self.siseps = LavoriSiseps(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
+        # Prev. incendi (21/12/2026): e-mail settimanale dei rinnovi antincendio in scadenza
+        self.prevenzione = LavoriPrevenzioneIncendi(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
         # Contratti → affidamenti (20/12/2026): CCNL dall'Archivio del CNEL
         self.ccnl = LavoriCcnl(sessionmaker)
         # vocabolario CPV (20/12/2026): seme, «Aggiorna ora», controllo mensile dall'Ufficio delle pubblicazioni UE
@@ -604,6 +607,10 @@ class Worker:
             log.exception("Errore nella manutenzione della coda")
         await self.controlla_monitor()
         await self.webhook.manutenzione()
+        try:
+            await self.prevenzione.controlla()
+        except Exception:
+            log.exception("Errore nel controllo delle scadenze antincendio")
         try:
             if self.contorni.controlla():
                 log.info("Contorni catastali: avviato il giro notturno")

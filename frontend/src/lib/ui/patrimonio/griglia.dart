@@ -175,7 +175,7 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
       case 'rif':
         final id = v.toString();
         return _etichette[c.campo]?[id] ??
-            _vociRif[c.campo]?.where((x) => '${x.id}' == id).map((x) => x.etichetta).firstOrNull ??
+            _vociRif[c.campo]?.where((x) => '${x.id}' == id).map((x) => x.etichetta).lastOrNull ?? // l'ultima: le voci ripetute in cima (★) vengono prima
             id;
       case 'numero':
         return v is num ? v.toString().replaceAll('.', ',') : v.toString();

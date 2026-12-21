@@ -126,6 +126,8 @@ x-ambiente: &ambiente
   # dati ospedalieri SISEPS (solo enti dell'Emilia-Romagna): copia almeno ogni N giorni, 0 = spenta
   SISEPS_GIORNI: ${SISEPS_GIORNI:-0}
   SISEPS_AZIENDA: ${SISEPS_AZIENDA:-}
+  # Prev. incendi: e-mail del lunedì con i rinnovi antincendio entro N giorni (0 = spenta)
+  PI_SCADENZE_GIORNI: ${PI_SCADENZE_GIORNI:-180}
   # Worker
   WORKER_HEARTBEAT: /tmp/heartbeat
   WORKER_TIMEOUT_MINUTI: "60"

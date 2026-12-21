@@ -232,7 +232,7 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertEqual(len(risposta["voci"]), len(G.VOCI_MENU))
         self.assertEqual(risposta["voci"][0]["chiave"], "home")
         self.assertEqual([k for k, v in voci.items() if v["principale"] is None],
-                         ["home", "patrimonio", "contratti", "atti", "manutenzione", "energia", "archivi",
+                         ["home", "patrimonio", "contratti", "atti", "manutenzione", "prevenzione_incendi", "energia", "archivi",
                           "trasparenza", "strumenti", "amministrazione"])  # fmt: skip
         self.assertEqual((voci["patrimonio.sedi"]["principale"], voci["patrimonio.sedi"]["etichetta"]), ("patrimonio", "Sedi"))
         self.assertFalse(any("guida" in k or v["etichetta"] == "Guida" for k, v in voci.items()))
@@ -395,6 +395,41 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertEqual(u.post("/api/v1/prova/contratti/operatori", base_url=A).status_code, 200)
         self.assertEqual(admin.delete(f"/api/v1/amministrazione/gruppi/{g['id']}?sposta_in={gruppi['VISITATORI']['id']}",
                                       base_url=A).status_code, 204)  # fmt: skip
+
+    def test_permessi_personali(self):
+        """21/12/2026, Gruppi → Singoli utenti: «da gruppo» predefinito; un permesso personale prevale sul gruppo,
+        «gruppo» lo toglie; nel gruppo Admin non ce ne sono."""
+        admin, _ = self._login(A, "admin")
+        gruppi = self._gruppi(admin)
+        self._ok(admin.post("/api/v1/ente/utenti", base_url=A, json={
+            "username": "personale1", "gruppo_id": gruppi["VISITATORI"]["id"], "password": PASSWORD}), 201)  # fmt: skip
+        nuovo = self._utente(admin, "personale1")
+        r = self._ok(admin.get(f"/api/v1/amministrazione/utenti/{nuovo['id']}/voci", base_url=A))
+        self.assertEqual(set(r["voci"].values()), {"gruppo"})
+        self.assertFalse(r["bloccato"])
+        self.assertEqual(r["effettivi"]["contratti"], "mostra")
+        self.assertIn("prevenzione_incendi.attivita", r["voci"])
+        r = self._ok(admin.put(f"/api/v1/amministrazione/utenti/{nuovo['id']}/voci", base_url=A, json={"voci": {
+            "contratti.contratti": "usa", "strumenti.da_pdf": "inattivo"}}))  # fmt: skip
+        self.assertEqual((r["voci"]["contratti.contratti"], r["voci"]["contratti.operatori"]), ("usa", "gruppo"))
+        self.assertEqual((r["effettivi"]["contratti"], r["effettivi"]["strumenti.da_pdf"]), ("usa", "inattivo"))
+        u, dati = self._login(A, "personale1", PASSWORD)
+        u.put("/api/v1/auth/password", base_url=A, json={"attuale": PASSWORD, "nuova": PASSWORD + "x"})
+        self.assertEqual(u.post("/api/v1/prova/contratti", base_url=A).status_code, 200)
+        # torna «da gruppo»
+        r = self._ok(admin.put(f"/api/v1/amministrazione/utenti/{nuovo['id']}/voci", base_url=A,
+                               json={"voci": {"contratti.contratti": "gruppo"}}))  # fmt: skip
+        self.assertEqual((r["voci"]["contratti.contratti"], r["voci"]["strumenti.da_pdf"]), ("gruppo", "inattivo"))
+        self.assertEqual(u.post("/api/v1/prova/contratti", base_url=A).status_code, 403)
+        # valori non validi e gruppo Admin
+        self.assertEqual(admin.put(f"/api/v1/amministrazione/utenti/{nuovo['id']}/voci", base_url=A,
+                                   json={"voci": {"contratti.contratti": "tutto"}}).status_code, 422)  # fmt: skip
+        self.assertEqual(admin.put(f"/api/v1/amministrazione/utenti/{nuovo['id']}/voci", base_url=A,
+                                   json={"voci": {"inesistente": "usa"}}).status_code, 422)  # fmt: skip
+        io_admin = self._utente(admin, "admin")
+        self.assertTrue(self._ok(admin.get(f"/api/v1/amministrazione/utenti/{io_admin['id']}/voci", base_url=A))["bloccato"])
+        self.assertEqual(admin.put(f"/api/v1/amministrazione/utenti/{io_admin['id']}/voci", base_url=A,
+                                   json={"voci": {"contratti.contratti": "mostra"}}).status_code, 409)  # fmt: skip
 
     def test_active_directory_visitatori_e_frecce(self):
         """Primo accesso AD in Visitatori (con email); freccia verso RUP: ruoli e voci del gruppo."""

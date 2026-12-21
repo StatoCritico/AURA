@@ -66,6 +66,10 @@ class BaseNocobase(DeclarativeBase):
     type_annotation_map = {int: Integer, str: String, Decimal: Numeric}
 
 
+# colonne della prevenzione incendi (migrazione 0132): facoltative finché la migrazione non è eseguita
+PI = "pi_0132"
+
+
 def _i(etichetta: str, **altro: Any) -> dict[str, Any]:
     return {"etichetta": etichetta, **altro}
 
@@ -186,6 +190,35 @@ class Sede(_Sistema, BaseNocobase):
     longitudine: Mapped[Decimal | None] = mapped_column(Numeric(9, 6), info=_i("Longitudine"))
     centro_costo: Mapped[str | None] = mapped_column(String(20), info=_i("Centro di costo"))
     bitrix_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Bitrix24"))
+    # Prevenzione incendi (21/12/2026, migrazione 0132; common/prevenzione_incendi): dati per la squadra
+    # antincendio delle strutture sanitarie (D.M. 19/3/2015, Titolo V), le classi della RTV V.11 e la pratica VVF
+    altezza_ai: Mapped[Decimal | None] = mapped_column(Numeric(6, 2), info=_i(
+        "Altezza antincendio m", facoltativa=PI,
+        aiuto="Quota del pavimento dell'ultimo piano agibile (edificio più alto della sede); 0 = monopiano"))
+    quota_min_piani: Mapped[Decimal | None] = mapped_column(Numeric(6, 2), info=_i(
+        "Quota del piano più basso m", facoltativa=PI, aiuto="Negativa per i piani interrati (es. -4,5): classe H della RTV V.11"))
+    max_comparto: Mapped[Decimal | None] = mapped_column(MQ, info=_i(
+        "Compartimento antincendio più grande m²", facoltativa=PI,
+        aiuto="Superficie del compartimento più grande (senza compartimentazione: l'intero edificio)"))
+    irai_full: Mapped[bool | None] = mapped_column(Boolean, info=_i(
+        "Rivelazione incendi in tutti i locali", facoltativa=PI,
+        aiuto="Impianto di rivelazione e allarme (IRAI) esteso a tutta l'attività e asseverato"))
+    scale_protette: Mapped[bool | None] = mapped_column(Boolean, info=_i(
+        "Scale almeno protette", facoltativa=PI, aiuto="Tutte le scale almeno di tipo protetto"))
+    posti_letto: Mapped[int | None] = mapped_column(Integer, info=_i(
+        "Posti letto", facoltativa=PI, aiuto="Posti letto totali della struttura, anche divisi in padiglioni"))
+    num_pos: Mapped[str | None] = mapped_column(String(30), info=_i(
+        "N. di posizione VVF", facoltativa=PI,
+        aiuto="Numero di posizione (pratica) nel registro del Comando provinciale dei Vigili del fuoco"))
+    pi_regola_tecnica: Mapped[str | None] = mapped_column(String(20), info=_i(
+        "Regola tecnica antincendio", facoltativa=PI, tipo="scelta", opzioni=["DM 18/9/2002", "RTV V.11", "altra", "nessuna"]))
+    pi_piano_2015: Mapped[bool | None] = mapped_column(Boolean, info=_i(
+        "Piano di adeguamento D.M. 19/3/2015", facoltativa=PI,
+        aiuto="La struttura ha aderito al piano di adeguamento antincendio per fasi del D.M. 19/3/2015"))
+    pi_fase_2015: Mapped[str | None] = mapped_column(String(1), info=_i(
+        "Ultima fase del piano completata", facoltativa=PI, tipo="scelta", opzioni=["a", "b", "c", "d", "e"]))
+    pi_cartella: Mapped[str | None] = mapped_column(String(255), info=_i(
+        "Cartella della pratica VVF", facoltativa=PI, aiuto="Percorso della cartella con le pratiche dei Vigili del fuoco"))
 
 
 class Catasto(_Sistema, BaseNocobase):

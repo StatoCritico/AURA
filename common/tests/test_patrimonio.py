@@ -98,6 +98,9 @@ class Mappa(unittest.TestCase):
             self.assertTrue((web / "dati" / "mappa" / f"{cod}.json").is_file(), cod)
         codice = (web / "aura_mappa.js").read_text()
         self.assertIn("scrollZoom: true, dragPan: true", codice)  # rotella e trascinamento
+        # 21/12/2026: doppio clic a zoom sovracomunale verso l'ospedale più vicino
+        self.assertIn("const ZOOM_SOVRACOMUNALE = 11;", codice)
+        self.assertIn("m.getZoom() < ZOOM_SOVRACOMUNALE ? visibili().filter((s) => livelloCategoria(s) === 1)", codice)
         self.assertNotIn("pitchWithRotate: false", codice)  # in 3D Ctrl/tasto destro inclinano anche
         # nomi dei comuni, sedi ed etichette tornano sopra i confini (C.alza)
         self.assertIn('for (const id of ["comuni-nomi-grandi", "comuni-nomi-piccoli", "sedi", "sedi-etichette"]) m.moveLayer(id)', codice)

@@ -40,6 +40,12 @@ TIPI_EMAIL: dict[str, TipoEmail] = {
         "Ricevono l'avviso che un affidamento preparato da un RUP (Contratti → Nuovi affidamenti) è completo e lo "
         "attivano come contratto: titolo, CPV, CCNL, creazione.",
         ripiego_gruppo="AMMINISTRATIVI", solo_gruppo="AMMINISTRATIVI"),
+    # 21/12/2026: Prev. incendi, rinnovi periodici di conformità antincendio in scadenza (worker, ogni lunedì)
+    "scadenze_antincendio": TipoEmail(
+        "scadenze_antincendio", "Scadenze antincendio",
+        "Ricevono ogni lunedì l'elenco dei rinnovi periodici di conformità antincendio (D.P.R. 151/2011, art. 5) "
+        "scaduti o in scadenza nei prossimi 180 giorni (Prev. incendi → Scadenze).",
+        ripiego_gruppo="TECNICI"),
 }  # fmt: skip
 
 

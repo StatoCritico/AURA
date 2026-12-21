@@ -14,8 +14,10 @@ import 'contratti/contratti_page.dart';
 import 'navigazione.dart';
 import 'permessi.dart';
 import 'lavori_in_corso.dart' show motivoInAttesaDiVerifica;
+import 'manutenzione/manutenzione_page.dart';
 import 'patrimonio/edifici_mappa_page.dart';
 import 'patrimonio/patrimonio_page.dart';
+import 'prevenzione_incendi/prevenzione_incendi_page.dart';
 import 'secondo_fattore.dart' show mostraSecondoFattore; // AURA S1
 import 'assistente/assistente_page.dart';
 import 'atti_page.dart';
@@ -182,7 +184,7 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   /// Le macrovoci del menu, nell'ordine di AURA: Home (AURA-Home), Patrimonio, Contratti, Atti
-  /// (con l'Assistente come ultima scheda), Manutenzione, Energia, Archivi, Trasparenza (Verifiche
+  /// (con l'Assistente come ultima scheda), Manutenzione, Prev. incendi, Energia, Archivi, Trasparenza (Verifiche
   /// ANAC, Anticorruzione, Performance), Strumenti (con Ricerche e feedback), Amministrazione.
   ///
   /// Permessi del gruppo (Amministrazione → Gruppi, chiavi di [vociMenu]): una voce compare se
@@ -214,9 +216,11 @@ class _HomeShellState extends State<HomeShell> {
           contrattoId: _contrattoAtto,
           conversazione: assistente ? _conversazione : null,
         )),
-      // Manutenzione ed Energia (11/12/2026): per ora l'elenco degli edifici con la mappa 3D
+      // Manutenzione (21/12/2026: Sedi con la mappa 2D/3D e Padiglioni), Prev. incendi, Energia
       if (u.vedeVoce('manutenzione'))
-        const _Voce('manutenzione', 'Manutenzione', Icons.engineering_outlined, EdificiMappaPage(titolo: 'Manutenzione')),
+        const _Voce('manutenzione', 'Manutenzione', Icons.engineering_outlined, ManutenzionePage()),
+      if (u.vedeVoce('prevenzione_incendi'))
+        const _Voce('prevenzione_incendi', 'Prev. incendi', Icons.local_fire_department_outlined, PrevenzioneIncendiPage()),
       if (u.vedeVoce('energia'))
         const _Voce('energia', 'Energia', Icons.bolt_outlined, EdificiMappaPage(titolo: 'Energia')),
       if (u.vedeVoce('archivi')) const _Voce('archivi', 'Archivi', Icons.folder_copy_outlined, ArchiviPage()),
@@ -520,7 +524,7 @@ class _HomeShellState extends State<HomeShell> {
     final contenuto = VoceAttiva(chiave: voci[indice].chiave, child: Navigator(
       key: ValueKey(_generazione),
       observers: [_pagine],
-      // AURA: le voci senza schede (Home, Manutenzione, Energia) con il permesso del gruppo sulla
+      // AURA: le voci senza schede (Home, Energia) con il permesso del gruppo sulla
       // voce; quelle con le schede lo mettono scheda per scheda («Mostra» = sola consultazione)
       onGenerateRoute: (impostazioni) => MaterialPageRoute(
         settings: impostazioni,

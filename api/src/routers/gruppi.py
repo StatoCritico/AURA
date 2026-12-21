@@ -344,6 +344,76 @@ async def sposta_in_gruppo(utente_id: str):
     return _utente_out(u, g.id)
 
 
+# --- permessi personali (Amministrazione → Gruppi → Singoli utenti, 21/12/2026) ----------------
+
+
+@bp.get("/utenti/<utente_id>/voci")
+@amministratore_ente
+async def voci_personali(utente_id: str):
+    """Permessi dell'utente voce per voce: quelli del gruppo, quelli personali («gruppo» = nessuno, il
+    predefinito) e quelli effettivi. Nel gruppo Admin non ci sono permessi personali (tutto «Usa»)."""
+    sessione = db()
+    u = await _utente_dell_ente(sessione, utente_id)
+    g = await G.gruppo_effettivo(sessione, u)
+    del_gruppo = await G.voci_gruppo(sessione, g)
+    personali = await G.voci_personali(sessione, u)
+    _, effettivi = await G.voci_utente(sessione, u)
+    await sessione.commit()
+    return {
+        "utente": _utente_out(u, g.id), "gruppo": {"id": g.id, "codice": g.codice, "nome": g.nome},
+        "bloccato": G.permesso_bloccato(g.codice) is not None,
+        "voci": {v: personali.get(v, G.DA_GRUPPO) for v in G.FOGLIE},
+        "del_gruppo": del_gruppo, "effettivi": effettivi,
+    }  # fmt: skip
+
+
+class VociPersonaliIn(BaseModel):
+    voci: dict[str, str]
+
+    @field_validator("voci")
+    @classmethod
+    def _valide(cls, v: dict[str, str]) -> dict[str, str]:
+        for voce, permesso in v.items():
+            if voce not in G.FOGLIE:
+                raise ValueError(f"Voce sconosciuta: {voce}")
+            if permesso not in (*G.PERMESSI, G.DA_GRUPPO):
+                raise ValueError(f"Permesso non valido per {voce}: {permesso} (da gruppo, usa, mostra, inattivo)")
+        return v
+
+
+@bp.put("/utenti/<utente_id>/voci")
+@amministratore_ente
+async def salva_voci_personali(utente_id: str):
+    """Cambia i permessi personali indicati (gli altri restano): «gruppo» toglie quello personale, così torna a
+    valere il permesso del gruppo; usa, mostra, inattivo sovrascrivono il gruppo per quella voce."""
+    from common.models import UtenteVoce
+
+    dati = corpo(VociPersonaliIn)
+    sessione = db()
+    u = await _utente_dell_ente(sessione, utente_id)
+    g = await G.gruppo_effettivo(sessione, u)
+    if G.permesso_bloccato(g.codice) is not None:
+        raise ErroreApi(HTTPStatus.CONFLICT, "Nel gruppo Admin i permessi sono tutti «Usa»: niente permessi personali")
+    righe = {r.voce: r for r in (await sessione.scalars(select(UtenteVoce).where(UtenteVoce.user_id == u.id))).all()}
+    cambi = {}
+    for voce, permesso in dati.voci.items():
+        r = righe.get(voce)
+        if permesso == G.DA_GRUPPO:
+            if r is not None:
+                await sessione.delete(r)
+                cambi[voce] = G.DA_GRUPPO
+        elif r is None:
+            sessione.add(UtenteVoce(user_id=u.id, voce=voce, permesso=permesso))
+            cambi[voce] = permesso
+        elif r.permesso != permesso:
+            r.permesso = permesso
+            cambi[voce] = permesso
+    if cambi:
+        audit(sessione, utente(), "utente", u.id, "PERMESSI_PERSONALI", cambi)
+    await sessione.commit()
+    return await voci_personali(utente_id)
+
+
 class SpostaStrutturaIn(BaseModel):
     struttura_id: str | None = None  # None: senza struttura
 

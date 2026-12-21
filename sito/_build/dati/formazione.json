@@ -26,8 +26,8 @@
    "pagine": [
     "guida/patrimonio.html"
    ],
-   "data": "2026-12-20",
-   "impronta": "e2a5d0d1467ca5e7522c"
+   "data": "2026-12-21",
+   "impronta": "2f14fdbfbe4cb92f5142"
   },
   {
    "nome": "contratti",
@@ -66,20 +66,21 @@
   {
    "nome": "manutenzione-energia",
    "gruppo": "riferimento",
-   "titolo": "Manutenzione ed energia",
+   "titolo": "Manutenzione, prev. incendi ed energia",
    "descrizione": "Le voci Manutenzione ed Energia: elenco degli edifici con ricerca e filtro per ambito e, a fianco, la mappa che vola sull'edificio scelto, in 2D, 3D o Modello (tetti e finestre).",
    "icona": "engineering",
    "file": "formazione/riferimento-manutenzione-energia.pdf",
-   "slide": 10,
-   "byte": 782162,
-   "dimensione": "764 kB",
+   "slide": 18,
+   "byte": 654022,
+   "dimensione": "639 kB",
    "anteprima": "formazione/manutenzione-energia.webp",
    "pagine": [
     "guida/manutenzione.html",
+    "guida/prevenzione_incendi.html",
     "guida/energia.html"
    ],
-   "data": "2026-12-20",
-   "impronta": "6c3f30a47b7c6d2b0644"
+   "data": "2026-12-21",
+   "impronta": "de794b0f305cfb3975da"
   },
   {
    "nome": "archivi",
@@ -140,14 +141,14 @@
    "icona": "admin_panel_settings",
    "file": "formazione/riferimento-amministrazione.pdf",
    "slide": 23,
-   "byte": 2610264,
+   "byte": 2610284,
    "dimensione": "2,5 MB",
    "anteprima": "formazione/amministrazione.webp",
    "pagine": [
     "guida/amministrazione.html"
    ],
-   "data": "2026-12-20",
-   "impronta": "436dc2ee5d4a489d7b68"
+   "data": "2026-12-21",
+   "impronta": "b7da96aebb8c9e7222e1"
   },
   {
    "nome": "home",

@@ -62,6 +62,7 @@ from common.patrimonio.visura_client import (
     configurato,
     unita_da_risposta,
 )
+from common.prevenzione_incendi import attivita as PIA
 from flask import Blueprint, current_app, request
 from sqlalchemy import String, func, select, type_coerce
 from sqlalchemy.exc import DBAPIError
@@ -104,11 +105,31 @@ _VUOTA = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQ
 PROVINCE = _province.PROVINCE
 
 
+# Prevenzione incendi (21/12/2026): le sue tabelle si scrivono con «Usa» sulle schede di Prev. incendi
+_SCHEDE_PI = {"sedi_attivita_pi": "prevenzione_incendi.attivita", "pi_pratiche": "prevenzione_incendi.attivita",
+              "pi_attivita": "prevenzione_incendi.elenco", "pi_fasi_2015": "prevenzione_incendi.elenco"}  # fmt: skip
+# le tabelle di base (sedi, padiglioni, comuni, ambiti) si leggono anche da Prev. incendi e Manutenzione
+_LETTURE_ANCHE = ("prevenzione_incendi", "manutenzione")
+
+
 def _scheda_della_richiesta(kwargs: dict) -> str | None:
     """Scheda di Patrimonio toccata dalla richiesta (chiavi di common/gruppi.py VOCI_MENU)."""
     if tabella := kwargs.get("tabella"):
+        if tabella in _SCHEDE_PI:
+            return _SCHEDE_PI[tabella]
         return {"catasto_visure": "visure"}.get(tabella, tabella)
     return {"visure": "visure", "mappa": "mappa"}.get(request.path.split("/api/v1/patrimonio/", 1)[-1].split("/")[0])
+
+
+def _voci_lettura(kwargs: dict) -> tuple[str, ...] | None:
+    """Voci che bastano per leggere: le tabelle della prevenzione incendi con Prev. incendi (o Patrimonio), le
+    tabelle di base anche con Prev. incendi o Manutenzione (selettori, padiglioni); il resto con Patrimonio."""
+    tabella = kwargs.get("tabella")
+    if tabella in _SCHEDE_PI:
+        return ("prevenzione_incendi", "patrimonio")
+    if tabella in ("sedi", "padiglioni", "comuni", "ambiti") or request.path.rstrip("/").endswith("/patrimonio/tabelle"):
+        return ("patrimonio", *_LETTURE_ANCHE)
+    return None
 
 
 def _accesso(livello: str):
@@ -119,7 +140,7 @@ def _accesso(livello: str):
         # (patrimonio.sedi...; le visure e il loro catasto: patrimonio.visure); le letture la
         # voce Patrimonio (servono anche alle altre schede: selettori, mappa). «Mostra» è la
         # sola consultazione: niente modifiche, esportazioni, scarico o allineamento visure.
-        scheda = _scheda_della_richiesta if livello == "usa" else None
+        scheda = _scheda_della_richiesta if livello == "usa" else _voci_lettura
         interna = _richiede_voce("patrimonio", livello, scheda=scheda)(vista) if _richiede_voce is not None else vista
         return wraps(vista)(base(interna))
 
@@ -131,7 +152,7 @@ scrittura_ = _accesso("usa")
 
 # La mappa serve anche a Manutenzione ed Energia (elenco degli edifici con la mappa 3D, 11/12/2026):
 # basta «Mostra» su una delle tre voci.
-VOCI_MAPPA = ("patrimonio", "manutenzione", "energia")
+VOCI_MAPPA = ("patrimonio", "manutenzione", "energia", "prevenzione_incendi")
 
 
 def lettura_mappa(vista):
@@ -462,7 +483,7 @@ async def prova_tessere():
 # Vista «Modello» della mappa (web/mappa3d/aura_modello.js): con la tegola l'utente dà a un corpo degli archivi di EuGEnio
 # un tetto a falde (forma e inclinazione) o lo riporta piano; AURA lo ricorda per tutti gli utenti dell'ente (tabella
 # tetti_scelti, migrazione 0111). Leggere: chi apre la mappa; scrivere: «Usa» su Mappa, Identifica, Manutenzione o Energia.
-VOCI_TETTI = ("patrimonio.mappa", "patrimonio.identifica", "manutenzione", "energia")
+VOCI_TETTI = ("patrimonio.mappa", "patrimonio.identifica", "manutenzione", "energia", "prevenzione_incendi")
 _CHIAVE_TETTO = re.compile(r"^([A-Za-z0-9_./-]{1,200})\|([A-Za-z0-9_.:-]{1,80})$")
 
 
@@ -1392,6 +1413,19 @@ async def _valida(tabella: str, campi: dict[str, Any], errori: list[dict], dove:
     return valori
 
 
+async def _regole_pi(tabella: str, valori: dict[str, Any], o) -> dict[str, Any]:
+    """Prevenzione incendi (21/12/2026): numero e prossimo rinnovo dell'attività della sede, una sola attività per
+    tipo nella sede, sottoclasse e categoria della pratica (common/prevenzione_incendi/attivita.py)."""
+    try:
+        if tabella == "sedi_attivita_pi":
+            return await PIA.prepara_attivita_sede(db_nocobase(), valori, o)
+        if tabella == "pi_pratiche" and o is None:
+            return await PIA.prepara_pratica(db_nocobase(), valori)
+    except PIA.RegolaViolata as e:
+        raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
+    return valori
+
+
 async def _crea(tabella: str, valori: dict[str, Any]):
     """Nuova riga: in NocoBase con origine "aura" e le sole colonne presenti; in AURA con l'ente."""
     m = MODELLI[tabella]
@@ -1467,6 +1501,8 @@ async def voci(tabella: str):
     presenti = await _presenti(tabella)
     q = tabelle.ordina(await _query(tabella, presenti=presenti), tabella, None, None, presenti).limit(limite)
     oggetti = (await _sessione(tabella).scalars(q)).all()
+    if tabella == "pi_attivita":  # quelle in evidenza ripetute in cima (★), poi tutte
+        return {"voci": tabelle.in_evidenza_prima(list(oggetti))}
     return {"voci": [{"id": o.id, "etichetta": tabelle.etichetta(tabella, o)} for o in oggetti]}
 
 
@@ -1514,8 +1550,11 @@ async def crea(tabella: str):
     errori: list[dict] = []
     valori = await _valida(tabella, campi, errori, {}, presenti, nuova=True)
     _rifiuta(errori)
+    valori = await _regole_pi(tabella, valori, None)
     try:
         nuovo_id = await _crea(tabella, valori)
+        if tabella == "pi_pratiche":
+            await PIA.dopo_pratica(db_nocobase(), valori)
     except DBAPIError as e:
         await _sessione(tabella).rollback()
         raise ErroreApi(HTTPStatus.CONFLICT if "già usato" in messaggio_errore(e) else HTTPStatus.UNPROCESSABLE_ENTITY,
@@ -1534,7 +1573,11 @@ async def modifica(tabella: str, id_: int):
     campi = {k: v for k, v in (request.get_json(silent=True) or {}).items() if k != "id"}
     valori = await _valida(tabella, campi, errori, {"id": id_}, presenti, nuova=False)
     _rifiuta(errori)
+    valori = await _regole_pi(tabella, valori, o)
     _modifica(tabella, o, valori)
+    if tabella == "pi_pratiche":
+        await PIA.dopo_pratica(db_nocobase(), {"sede_attivita_id": o.sede_attivita_id, "tipo": o.tipo, "data": o.data,
+                                               "riferimenti": o.riferimenti})  # fmt: skip
     await _commit(_sessione(tabella))
     return await _rileggi(tabella, id_, presenti)
 

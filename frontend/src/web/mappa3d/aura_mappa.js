@@ -62,6 +62,9 @@
   // giudicata un po' troppo veloce dall'utente: ridotta del 20% (17/12 pomeriggio)
   const ROTELLA = 1 / 162.5, TOUCHPAD = 1 / 62.5;
   const ZOOM_PARTICELLA_MAX = 19.5;          // doppio clic: inquadratura della particella, mai più vicino di così
+  // (21/12/2026) doppio clic a zoom sovracomunale (sotto 11: si vedono più comuni): va all'ospedale più vicino, non alla
+  // sede piccola più vicina; da 11 in su la sede più vicina di qualunque categoria, come prima
+  const ZOOM_SOVRACOMUNALE = 11;
   const ZOOM_COMUNI = 7, ZOOM_COMUNI_TUTTI = 11, SOGLIA_COMUNI = 10000;
   // categorie (sedi.categoria) → livello delle etichette, scala del simbolo e schiarita (+) o scurita (−) del colore
   const CATEGORIE = { 1: { nome: "ospedale", scala: 1.25, luce: 0.38 }, 2: { nome: "distretto", scala: 1, luce: 0 },
@@ -508,7 +511,8 @@
   }
   // ------------------------------------------------------------------ doppio clic: particella della sede più vicina
   // (17/12/2026) Doppio clic in un punto qualsiasi: si sceglie la sede il cui contorno contiene il punto o, se non ce n'è,
-  // la sede visibile (filtri e livelli accesi) più vicina al punto; la mappa va subito sulla sede e poi inquadra i
+  // la sede visibile (filtri e livelli accesi) più vicina al punto (21/12/2026: a zoom sovracomunale, sotto 11, solo fra
+  // gli ospedali, così si arriva all'ospedale più vicino e non a un ambulatorio); la mappa va subito sulla sede e poi inquadra i
   // confini della sua particella catastale (o delle particelle, se la sede ne ha più d'una). Il contorno si prende da
   // quelli già caricati o si chiede al server (che di solito lo ha già pronto dal giro notturno del worker).
   // il clic singolo su una sede apre la scheda poco dopo, se non arriva il secondo clic del doppio clic
@@ -523,13 +527,16 @@
   function sedeDelPunto(e) {
     const m = stato.mappa, strati = ["sedi", "contorni-retino", "contorni-bordo", "contorni-lotto"].filter((id) => m.getLayer(id));
     const sotto = strati.length ? m.queryRenderedFeatures(e.point, { layers: strati }) : [];
-    const visibiliId = new Set(visibili().map((s) => Number(s.id)));
+    // a zoom sovracomunale contano solo gli ospedali (se ce n'è almeno uno visibile)
+    const ospedali = m.getZoom() < ZOOM_SOVRACOMUNALE ? visibili().filter((s) => livelloCategoria(s) === 1) : [];
+    const candidate = ospedali.length ? ospedali : visibili();
+    const visibiliId = new Set(candidate.map((s) => Number(s.id)));
     for (const f of sotto) {
       const id = Number(f.properties && f.properties.id);
       if (visibiliId.has(id)) return stato.sedi.find((s) => Number(s.id) === id);
     }
     let migliore = null, d = Infinity;
-    for (const s of visibili()) {
+    for (const s of candidate) {
       const x = distanzaMetri(e.lngLat.lng, e.lngLat.lat, numero(s.lon), numero(s.lat));
       if (x < d) { d = x; migliore = s; }
     }

@@ -67,6 +67,14 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("atti.controllo", "Controllo atti", "atti"),
     ("atti.modelli", "Modelli e checklist", "atti"),
     ("manutenzione", "Manutenzione", None),
+    ("manutenzione.sedi", "Sedi", "manutenzione"),  # 21/12/2026: elenco degli edifici con la mappa 2D/3D
+    ("manutenzione.padiglioni", "Padiglioni", "manutenzione"),  # sedi con più padiglioni e i loro padiglioni
+    ("prevenzione_incendi", "Prev. incendi", None),  # 21/12/2026: prevenzione incendi (common/prevenzione_incendi)
+    ("prevenzione_incendi.sedi", "Sedi", "prevenzione_incendi"),
+    ("prevenzione_incendi.attivita", "Attività soggette", "prevenzione_incendi"),
+    ("prevenzione_incendi.scadenze", "Scadenze", "prevenzione_incendi"),
+    ("prevenzione_incendi.squadra", "Squadra antincendio", "prevenzione_incendi"),
+    ("prevenzione_incendi.elenco", "Elenco DPR 151", "prevenzione_incendi"),
     ("energia", "Energia", None),
     ("archivi", "Archivi", None),
     ("archivi.pacchetti", "Pacchetti", "archivi"),
@@ -124,6 +132,13 @@ _PRECEDENTI = {
     # Assistenti (19/12/2026) nasce con il permesso della scheda Contratti del gruppo: chi gestisce i
     # contratti associa gli assistenti (poi il server ammette solo il RUP del contratto e l'Admin)
     "contratti.assistenti": "contratti.contratti",
+    # Prev. incendi (21/12/2026) nasce con il permesso di Manutenzione del gruppo (stessi uffici); le schede di
+    # Manutenzione con quello della vecchia voce senza schede (regola generale)
+    "prevenzione_incendi.sedi": "manutenzione",
+    "prevenzione_incendi.attivita": "manutenzione",
+    "prevenzione_incendi.scadenze": "manutenzione",
+    "prevenzione_incendi.squadra": "manutenzione",
+    "prevenzione_incendi.elenco": "manutenzione",
 }
 
 
@@ -133,7 +148,11 @@ def voce_precedente(chiave: str) -> str:
 
 
 # altre voci da cui prendere il permesso se manca la prima (righe salvate per voce principale)
-_PRECEDENTI_ALTERNATIVE = {"contratti.assistenti": ("contratti",)}
+_PRECEDENTI_ALTERNATIVE = {"contratti.assistenti": ("contratti",),
+                           # dopo le schede di Manutenzione la vecchia riga «manutenzione» non c'è più
+                           **{k: ("manutenzione.sedi",) for k in ("prevenzione_incendi.sedi", "prevenzione_incendi.attivita",
+                                                                  "prevenzione_incendi.scadenze", "prevenzione_incendi.squadra",
+                                                                  "prevenzione_incendi.elenco")}}  # fmt: skip
 
 
 def voci_precedenti(chiave: str) -> tuple[str, ...]:
@@ -290,11 +309,26 @@ async def gruppo_effettivo(sessione: AsyncSession, user: User) -> Gruppo:
     return gruppi[ADMIN] if Ruolo.ADMIN in (user.ruoli or []) else gruppi[VISITATORI]
 
 
+DA_GRUPPO = "gruppo"  # nella sottoscheda «Singoli utenti»: nessun permesso personale
+
+
+async def voci_personali(sessione: AsyncSession, user: User) -> dict[str, str]:
+    """Permessi personali dell'utente (21/12/2026): voce -> permesso, solo quelli diversi da «da gruppo»."""
+    from common.models import UtenteVoce
+
+    righe = (await sessione.scalars(select(UtenteVoce).where(UtenteVoce.user_id == user.id))).all()
+    return {r.voce: r.permesso for r in righe if r.voce in FOGLIE and r.permesso in PERMESSI}
+
+
 async def voci_utente(sessione: AsyncSession, user: User) -> tuple[Gruppo, dict[str, str]]:
     """Gruppo dell'utente e permesso di tutte le voci, principali comprese (il più ampio
-    fra le loro schede)."""
+    fra le loro schede). I permessi personali (Amministrazione → Gruppi → Singoli utenti) prevalgono su quelli
+    del gruppo, tranne nel gruppo Admin (tutto «Usa»)."""
     g = await gruppo_effettivo(sessione, user)
-    return g, con_principali(await voci_gruppo(sessione, g))
+    foglie = await voci_gruppo(sessione, g)
+    if permesso_bloccato(g.codice) is None:
+        foglie.update(await voci_personali(sessione, user))
+    return g, con_principali(foglie)
 
 
 async def permesso_utente(sessione: AsyncSession, user: User, voce: str) -> str:

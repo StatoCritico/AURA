@@ -15,7 +15,7 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from sqlalchemy import Boolean, Date, DateTime, Double, Float, Integer, Numeric, String, Text, exists, false, or_, select
+from sqlalchemy import Boolean, Date, DateTime, Double, Float, Integer, Numeric, String, Text, exists, false, func, or_, select
 from sqlalchemy.sql import Select
 
 from common.nocobase.modelli import Padiglione, Sede
@@ -26,7 +26,8 @@ _IN_FONDO = ("note", "extra", "created_at", "updated_at")
 # filtri della query string: f.<campo>=valore (più valori separati da "|"); questo valore = nullo
 VUOTO = "_vuoto"
 # filtri calcolati (non sono colonne): sedi divise in padiglioni
-FILTRI_VIRTUALI = {"sedi": ("con_padiglioni",)}
+# piu_padiglioni (21/12/2026): sedi con almeno due padiglioni validi (Manutenzione → Padiglioni)
+FILTRI_VIRTUALI = {"sedi": ("con_padiglioni", "piu_padiglioni")}
 
 
 class ValoreNonValido(ValueError):
@@ -277,6 +278,15 @@ def etichetta(tabella: str, o) -> str:
         return f"{o.tipo} {o.catasto or ''} {o.comune or ''} fg {o.foglio} part {o.particella}".replace("  ", " ")
     if tabella == "catasto_visure":
         return f"{o.tipo_catasto or ''} {o.comune or ''} unità {o.catasto_id}".strip()
+    if tabella == "pi_attivita":
+        testo = o.soglia if o.soglia and o.soglia.lower() not in ("tutti", "tutte") else o.descrizione
+        return f"{o.codice} – {(testo or '')[:90]}"
+    if tabella == "sedi_attivita_pi":
+        return f"att. {o.numero or '?'} – {o.descrizione or o.tipo_permesso or ''}".strip(" –")
+    if tabella == "pi_pratiche":
+        return f"{o.tipo} del {o.data:%d/%m/%Y}" if o.data else o.tipo
+    if tabella == "pi_fasi_2015":
+        return f"{o.articolo} lett. {o.fase}"
     return str(o.id)
 
 
@@ -284,6 +294,7 @@ def etichetta(tabella: str, o) -> str:
 ORDINE_PREDEFINITO = {
     "ambiti": "numero", "comuni": "denominazione", "sedi": "codice", "padiglioni": "codice",
     "catasto": "foglio", "visure": "id", "catasto_visure": "id",
+    "pi_attivita": "numero", "sedi_attivita_pi": "numero", "pi_pratiche": "data", "pi_fasi_2015": "scadenza",
 }  # fmt: skip
 
 
@@ -300,6 +311,10 @@ def applica_filtri(query: Select, tabella: str, filtri: dict[str, str], q: str |
             if campo == "con_padiglioni":
                 c = exists(select(Padiglione.id).where(Padiglione.sede_id == Sede.id, Padiglione.valido_al.is_(None)))
                 query = query.where(c if converti("sedi", "dismessa", valore) else ~c)
+            elif campo == "piu_padiglioni":
+                n = (select(func.count(Padiglione.id)).where(Padiglione.sede_id == Sede.id, Padiglione.valido_al.is_(None))
+                     .scalar_subquery())  # fmt: skip
+                query = query.where(n >= 2 if converti("sedi", "dismessa", valore) else n < 2)
             continue
         col = colonne.get(campo)
         if col is not None and _info(col).get("facoltativa") and not _info(col).get("nascosta") \
@@ -324,11 +339,30 @@ def applica_filtri(query: Select, tabella: str, filtri: dict[str, str], q: str |
     return query
 
 
+def in_evidenza_prima(oggetti: list) -> list[dict[str, Any]]:
+    """Voci dei selettori dell'archivio delle attività soggette (21/12/2026): quelle in evidenza ripetute in cima,
+    segnate con ★, nell'ordine di ATTIVITA_FREQUENTI (68, 5, 49, 74, 34, 71, 72, 75, poi le altre scelte
+    dall'amministratore per numero), e poi l'elenco completo nell'ordine dell'Allegato I (come le SOA frequenti)."""
+    from common.prevenzione_incendi.modelli import ATTIVITA_FREQUENTI
+
+    def posto(o) -> tuple:
+        i = ATTIVITA_FREQUENTI.index(o.numero) if o.numero in ATTIVITA_FREQUENTI else len(ATTIVITA_FREQUENTI)
+        return (i, o.numero, o.sottoclasse, o.id)
+
+    cima = sorted((o for o in oggetti if o.in_evidenza), key=posto)
+    return ([{"id": o.id, "etichetta": f"★ {etichetta('pi_attivita', o)}", "in_evidenza": True} for o in cima]
+            + [{"id": o.id, "etichetta": etichetta("pi_attivita", o)} for o in oggetti])
+
+
 def ordina(query: Select, tabella: str, campo: str | None, verso: str | None, presenti: set[str] | None = None) -> Select:
     m = modello(tabella)
     col = m.__table__.columns.get(campo or ORDINE_PREDEFINITO.get(tabella, "id"))
     if col is None or not visibile(col, presenti):
         raise ValoreNonValido(f"Ordinamento su una colonna sconosciuta: {campo}")
+    if tabella == "pi_attivita" and not campo:  # nell'ordine dell'Allegato I (quelle in evidenza: in_evidenza_prima)
+        return query.order_by(m.numero, m.sottoclasse, m.id)
+    if tabella == "pi_pratiche" and not campo:  # le più recenti in cima
+        return query.order_by(m.data.desc(), m.id.desc())
     return query.order_by(col.desc() if (verso or "").lower() == "desc" else col.asc(), m.id)
 
 

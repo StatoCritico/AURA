@@ -3,6 +3,41 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 21/12/2026 – Prev. incendi; Manutenzione → Padiglioni; permessi per singolo utente; doppio clic verso l'ospedale
+
+- **Voce «Prev. incendi»** (`prevenzione_incendi`, fra Manutenzione ed Energia; schede Sedi, Attività soggette,
+  Scadenze, Squadra antincendio, Elenco DPR 151; i gruppi la ricevono col permesso che avevano su Manutenzione):
+  - archivio `pi_attivita` dell'Allegato I del D.P.R. 151/2011 (172 sottoclassi N.s.C, testo dell'Allegato da
+    Normattiva, `rinnovo_anni` 5 o 10 per 6, 7, 8, 64, 71, 72, 77); `in_evidenza` modificabile: le attività in
+    evidenza si **ripetono** in cima ai selettori con ★ (`tabelle.in_evidenza_prima`), all'inizio 68, 5, 49, 74,
+    34, 71, 72, 75 in quest'ordine; l'elenco resta nell'ordine dell'Allegato;
+  - `sedi_attivita_pi` (sede, padiglione facoltativo, una sola attività attiva per numero nella sede, SCIA/DIA/CPI,
+    riferimenti, data SCIA, ultimo e prossimo rinnovo calcolato) e `pi_pratiche` (storico con sottoclasse e
+    categoria di allora; la pratica più recente aggiorna l'attività): regole in `common/prevenzione_incendi/attivita.py`,
+    nella griglia di Patrimonio;
+  - `/api/v1/prevenzione-incendi`: riepilogo della sede (squadra antincendio D.M. 19/3/2015 Titolo V, con le scale
+    protette 0 fino a 24 m, 0,3 fino a 32 m, 1 oltre; classi H e P della RTV V.11; Comando VVF dalla provincia;
+    posti letto proposti da SISEPS), scadenze, fasi del piano di adeguamento (`pi_fasi_2015`: 24/4/2027 e 24/4/2029,
+    L. 152/2026), calcolo di prova;
+  - worker: ogni lunedì dalle 7 l'e-mail dei rinnovi entro `PI_SCADENZE_GIORNI` (180) ai destinatari del nuovo tipo
+    «Scadenze antincendio» (ripiego: gruppo Tecnici).
+- **Sedi**: `altezza_ai`, `quota_min_piani`, `max_comparto`, `irai_full`, `scale_protette`, `posti_letto`, `num_pos`
+  (numero di posizione nel registro del Comando provinciale VVF), `pi_regola_tecnica`, `pi_piano_2015`,
+  `pi_fase_2015`, `pi_cartella` (facoltative, vuote).
+- **Manutenzione** con le schede Sedi (edifici e mappa) e **Padiglioni** (sedi con almeno due padiglioni a sinistra,
+  filtro `piu_padiglioni`; padiglioni della sede scelta a destra).
+- **Amministrazione → Gruppi → Singoli utenti**: per ogni utente e scheda «Da gruppo» (predefinito) o Usa, Mostra,
+  Inattivo, che prevalgono sul gruppo (`utente_voci`, `GET/PUT /amministrazione/utenti/<id>/voci`, audit
+  PERMESSI_PERSONALI; niente nel gruppo Admin).
+- **Mappa**: il doppio clic a zoom sovracomunale (sotto 11) va all'ospedale più vicino (`ZOOM_SOVRACOMUNALE`).
+- **Assistente specialistico, antincendio** (elenco 2026.12.5): 1.141 norme, circolari, lettere circolari e
+  chiarimenti di prevenzione incendi pertinenti alle aziende sanitarie, censiti su due siti specializzati e confrontati
+  per estremi (etichetta `censimento_2026_12`; vigenza da verificare dove non controllata); CELEX degli atti UE.
+- Migrazione **0132** (rieseguibile). Test: common test_prevenzione_incendi, test_gruppi_voci, test_patrimonio; api
+  test_prevenzione_incendi_api e permessi personali; worker test_prevenzione_incendi_worker; Flutter
+  prevenzione_incendi_test e home_shell_test. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-21_prevenzione_incendi.md`.
+  Sito: Guida (Prev. incendi nuova, Manutenzione, Amministrazione, Patrimonio), Novità, Installazione, deck.
+
 ## 21/12/2026 – Dichiarazione unica di conflitto di interessi; Aggiungi contratto attivo
 
 - **Modello unico `AURA_DICH_CONFLITTO`** (pacchetto `pacchetto/aura_dichiarazioni`, che contiene solo questo

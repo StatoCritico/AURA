@@ -23,6 +23,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from common.models import Base
 from common.nocobase import modelli as nb
+from common.prevenzione_incendi import modelli as pi
 
 TIPI_CATASTO = ("F", "T")  # Fabbricati, Terreni
 STATI_VISURA = ("da_scaricare", "in_coda", "scaricata", "allineata", "errore")
@@ -241,6 +242,11 @@ MODELLI: dict[str, type] = {
     "catasto": nb.Catasto,
     "visure": Visura,
     "catasto_visure": CatastoVisura,
+    # prevenzione incendi (21/12/2026, migrazione 0132): stesse regole delle tabelle dei dati (valido_al)
+    "pi_attivita": pi.AttivitaPI,
+    "sedi_attivita_pi": pi.SedeAttivitaPI,
+    "pi_pratiche": pi.PraticaPI,
+    "pi_fasi_2015": pi.Fase2015,
 }
 TABELLE_AURA = ("visure", "catasto_visure")
 # tabelle che non si modificano dalla griglia (scritte solo dall'allineamento delle visure)

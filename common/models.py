@@ -1284,6 +1284,17 @@ class GruppoVoce(Base):
     permesso: Mapped[str] = mapped_column(String(10), default="mostra")
 
 
+class UtenteVoce(Base):
+    """Permesso personale di un utente su una voce del menu (21/12/2026, migrazione 0132): prevale su quello del
+    suo gruppo. Nessuna riga = «da gruppo» (predefinito per tutti gli utenti e tutte le voci)."""
+
+    __tablename__ = "utente_voci"
+
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    voce: Mapped[str] = mapped_column(String(50), primary_key=True)
+    permesso: Mapped[str] = mapped_column(String(10), default="mostra")
+
+
 class Percorso(Base):
     """Sottocartella dell'archivio CONTRATTI (AURA_ARCHIVIO_CONTRATTI) usata da una funzione
     (common/percorsi.py): affidamenti diretti, accordi quadro, gare, catasto, energia."""

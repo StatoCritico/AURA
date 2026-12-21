@@ -497,12 +497,69 @@ Redazione guidata degli atti dai modelli, l'assistente con l'intelligenza artifi
 
 ### Manutenzione
 
-Elenco degli edifici con ricerca e filtro per ambito e, a fianco, la mappa che vola sull'edificio scelto, in 2D, 3D o Modello (tetti e finestre).
+Elenco degli edifici con la mappa 2D/3D che vola sull'edificio scelto e, nella scheda Padiglioni, le sedi divise in più padiglioni con i loro padiglioni.
 
 - Guida: https://aura.statocritico.it/guida/manutenzione.html
-- Permesso: sulla voce «Manutenzione» (non ha schede).
-- Chi la vede: Gruppi con permesso sulla voce «Manutenzione».
+- Schede (2): Sedi, Padiglioni
+
+#### Manutenzione → Sedi
+
+- A cosa serve: Elenco degli edifici con ricerca e filtro per ambito e, a fianco, la mappa che vola sull'edificio scelto, in 2D, 3D o Modello (tetti e finestre).
+- Permesso: `manutenzione.sedi`
 - Comandi: Cerca per codice, comune, indirizzo o denominazione · Anche dismessi · Filtra per ambito · Torna all'edificio · 2D / 3D / Modello
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#sedi
+
+#### Manutenzione → Padiglioni
+
+- A cosa serve: Due tabelle: a sinistra le sedi con più di un padiglione, a destra i padiglioni della sede scelta, modificabili come in Patrimonio.
+- Permesso: `manutenzione.padiglioni`
+- Comandi: clic su una sede a sinistra · righe nuove già nella sede scelta
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#padiglioni
+
+### Prev. incendi
+
+Prevenzione incendi delle sedi: edifici con la mappa, attività soggette del D.P.R. 151/2011 con SCIA, CPI e rinnovi, scadenze, squadra antincendio delle strutture sanitarie ed elenco dell'Allegato I.
+
+- Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html
+- Schede (5): Sedi, Attività soggette, Scadenze, Squadra antincendio, Elenco DPR 151
+
+#### Prev. incendi → Sedi
+
+- A cosa serve: Come Manutenzione → Sedi: elenco degli edifici e mappa 2D/3D.
+- Permesso: `prevenzione_incendi.sedi`
+- Comandi: Cerca per codice, comune, indirizzo o denominazione · Filtra per ambito · 2D / 3D / Modello
+- Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#sedi
+
+#### Prev. incendi → Attività soggette
+
+- A cosa serve: Le attività soggette di ogni sede (una per tipo, padiglione facoltativo) con tipo di permesso, riferimenti, date e prossimo rinnovo, e lo storico delle pratiche.
+- Permesso: `prevenzione_incendi.attivita`
+- Comandi: Filtro Sede · Elenco / Scheda singola
+- Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#attivita
+- Sotto-schede:
+  - **Attività delle sedi**: SCIA, DIA o CPI, riferimenti, data della SCIA, ultimo e prossimo rinnovo (calcolato: 5 anni, 10 per le attività 6, 7, 8, 64, 71, 72 e 77). → https://aura.statocritico.it/guida/prevenzione_incendi.html#attivita-attivita-sedi
+  - **Pratiche**: Storico delle pratiche di ogni attività (SCIA, rinnovi, varianti, cessazione) con la sottoclasse e la categoria di allora; la pratica più recente aggiorna l'attività. → https://aura.statocritico.it/guida/prevenzione_incendi.html#attivita-pratiche
+
+#### Prev. incendi → Scadenze
+
+- A cosa serve: I rinnovi periodici scaduti e in scadenza, con sede, attività, posizione VVF e Comando; ogni lunedì anche per e-mail.
+- Permesso: `prevenzione_incendi.scadenze`
+- Comandi: Periodo (3 mesi, 6 mesi, 1 anno, 2 anni, tutti)
+- Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#scadenze
+
+#### Prev. incendi → Squadra antincendio
+
+- A cosa serve: Calcolo dei componenti aggiuntivi della squadra (D.M. 19/3/2015, Titolo V), classi della RTV V.11, posti letto da SISEPS, attività della sede e scadenze del piano di adeguamento.
+- Permesso: `prevenzione_incendi.squadra`
+- Comandi: Scegli una sede
+- Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#squadra
+
+#### Prev. incendi → Elenco DPR 151
+
+- A cosa serve: Le 80 attività dell'Allegato I del D.P.R. 151/2011 per sottoclasse e categoria (es. 68.3.B); quelle in evidenza si ripetono in cima alle scelte.
+- Permesso: `prevenzione_incendi.elenco`
+- Comandi: In evidenza · Elenco / Scheda singola
+- Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#elenco
 
 ### Energia
 
@@ -736,12 +793,13 @@ Configurazione dell'ente: profilo, accesso, strutture, gruppi e utenti, percorsi
 
 #### Amministrazione → Gruppi
 
-- A cosa serve: Matrice gruppi × voci del menu: per ogni scheda Usa, Mostra o Inattivo; ruoli interni del gruppo.
+- A cosa serve: Matrice gruppi × voci del menu: per ogni scheda Usa, Mostra o Inattivo; ruoli interni del gruppo; permessi dei singoli utenti.
 - Permesso: `amministrazione.gruppi`
 - Chi la vede: Amministratori.
 - Comandi: Nuovo gruppo · menu a tendina della cella (Usa / Mostra / Inattivo / Misto)
 - Guida: https://aura.statocritico.it/guida/amministrazione.html#gruppi
 - Sotto-schede:
+  - **Singoli utenti**: Per ogni utente e ogni scheda: «Da gruppo» (predefinito) oppure Usa, Mostra, Inattivo solo per lui, che prevalgono sul gruppo. → https://aura.statocritico.it/guida/amministrazione.html#gruppi-singoli-utenti
   - **Destinatari delle e-mail**: Per ogni tipo di e-mail di AURA gli utenti che la ricevono (primo tipo: Attivatori), con la sigla per i contratti. → https://aura.statocritico.it/guida/amministrazione.html#gruppi-destinatari-email
 
 #### Amministrazione → Utenti
@@ -1473,8 +1531,11 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Guida di Atti: i miei atti, nuovo atto, redazione e versioni, assistente con citazioni verificate, fasi 00-99, libreria normativa, controllo atti, modelli e checklist.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Vedi anche `#vedi-anche`
 - **Manutenzione** — https://aura.statocritico.it/guida/manutenzione.html  
-  Guida di Manutenzione: elenco degli edifici con ricerca e filtri, mappa 2D, 3D e Modello che vola sull'edificio scelto.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · L'elenco degli edifici `#elenco-edifici` · La mappa `#mappa` · Vedi anche `#vedi-anche`
+  Guida di Manutenzione: elenco degli edifici con la mappa 2D, 3D e Modello e le sedi divise in padiglioni.
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
+- **Prev. incendi** — https://aura.statocritico.it/guida/prevenzione_incendi.html  
+  Guida di Prev. incendi: attività soggette delle sedi (D.P.R. 151/2011), SCIA e rinnovi, scadenze, squadra antincendio delle strutture sanitarie, elenco dell'Allegato I.
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
 - **Energia** — https://aura.statocritico.it/guida/energia.html  
   Guida di Energia: elenco degli edifici con la mappa 2D, 3D e Modello per il lavoro sull'energia degli edifici.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · L'elenco degli edifici `#elenco-edifici` · La mappa `#mappa` · Dati e cartelle dell'energia `#dati-energia` · Vedi anche `#vedi-anche`
@@ -1494,7 +1555,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 ### Altre pagine (piè di pagina)
 
 - **Novità** — https://aura.statocritico.it/novita.html  
-  Le novità di AURA mese per mese: dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
+  Le novità di AURA mese per mese: prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
   Sezioni: Dicembre 2026 `#2026-12` · Novembre 2026 `#2026-11`
 - **Licenza** — https://aura.statocritico.it/licenza.html  
   AURA è software libero con licenza GNU AGPL v3 o successiva, con i termini aggiuntivi di attribuzione di atti-pa.
@@ -1510,8 +1571,8 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 10 voci, 53 schede, 94 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
-- le 36 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
+- `sito/_build/dati/menu.json`: 11 voci, 60 schede, 97 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- le 37 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;
 - `api/src/strumenti_mcp.py` (codice di AURA): strumenti del server MCP (14);

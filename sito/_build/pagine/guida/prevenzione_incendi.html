@@ -1,0 +1,61 @@
+<!--meta
+titolo: Prev. incendi
+descrizione: Guida di Prev. incendi: attività soggette delle sedi (D.P.R. 151/2011), SCIA e rinnovi, scadenze, squadra antincendio delle strutture sanitarie, elenco dell'Allegato I.
+lead: Le attività soggette ai controlli di prevenzione incendi di ogni sede, i rinnovi in scadenza e il calcolo della squadra antincendio.
+-->
+<h2 id="panoramica">A cosa serve</h2>
+<p class="chi">Chi la vede: il permesso è scheda per scheda. <span class="perm usa">Usa</span> o <span class="perm mostra">Mostra</span> fanno comparire la scheda, <span class="perm inattivo">Inattivo</span> la nasconde. Si assegna in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Gruppi</a>, anche per un singolo utente. All'arrivo della voce i gruppi la ricevono con il permesso che avevano su Manutenzione.</p>
+<p>Prev. incendi raccoglie in un posto solo la situazione antincendio delle sedi: quali attività soggette ai controlli dei Vigili del fuoco ha ogni sede (D.P.R. 151/2011), con quale permesso (SCIA, DIA o CPI), quando scade il rinnovo periodico, e quanti componenti servono nella squadra antincendio di una struttura sanitaria. Tutti i calcoli sono regole fisse, senza intelligenza artificiale.</p>
+<p>I dati antincendio della sede si scrivono nella sede stessa, in <a href="@/guida/patrimonio.html#sedi">Patrimonio → Sedi</a>:</p>
+<table class="tabella">
+<thead><tr><th>Campo</th><th>Che cosa è</th></tr></thead>
+<tbody>
+<tr><td>Altezza antincendio (m)</td><td>L'altezza antincendio dell'edificio; 0 per un edificio a un solo piano.</td></tr>
+<tr><td>Quota del piano più basso (m)</td><td>Negativa con gli interrati; serve alla classe di quota della RTV V.11.</td></tr>
+<tr><td>Compartimento più grande (m²)</td><td>La superficie del compartimento antincendio più grande.</td></tr>
+<tr><td>Rivelazione in tutti i locali</td><td>Sì se l'impianto di rivelazione incendi copre tutti i locali.</td></tr>
+<tr><td>Scale protette</td><td>Sì se le scale sono almeno protette.</td></tr>
+<tr><td>Posti letto</td><td>I posti letto totali; Squadra antincendio propone quelli di SISEPS, se la sede è abbinata.</td></tr>
+<tr><td>N. di posizione VVF</td><td>Il numero di posizione della sede nel registro del Comando provinciale dei Vigili del fuoco.</td></tr>
+<tr><td>Regola tecnica, piano DM 19/3/2015, fase, cartella VVF</td><td>La regola tecnica applicata (D.M. 18/9/2002, RTV V.11, altra), l'adesione al piano di adeguamento, l'ultima fase completata e la cartella della pratica.</td></tr>
+</tbody>
+</table>
+
+<h2 id="sedi">Sedi</h2>
+<p>La stessa pagina di <a href="@/guida/manutenzione.html#sedi">Manutenzione → Sedi</a>: l'elenco degli edifici con ricerca e filtro per ambito e, a fianco, la mappa 2D, 3D o Modello che vola sull'edificio scelto.</p>
+
+<h2 id="attivita">Attività soggette</h2>
+<p>Due sottoschede, con la casella della sede in alto.</p>
+<h3 id="attivita-attivita-sedi">Attività delle sedi</h3>
+<p>Una riga per ogni attività soggetta della sede, scelta dall'<a href="#elenco">elenco del D.P.R. 151</a>: per esempio 68.3.B (struttura sanitaria con ricovero, categoria B). Il padiglione è facoltativo. Ogni sede ha al più un'attività attiva per numero: due attività 68 nella stessa sede non si possono inserire (si corregge quella esistente, o si segna «cessata» la vecchia).</p>
+<ul>
+<li><strong>Tipo di permesso</strong>: SCIA, DIA o CPI; <strong>Riferimenti</strong> (protocollo, pratica) e <strong>Data SCIA</strong>.</li>
+<li><strong>Ultimo rinnovo</strong> e <strong>Prossimo rinnovo</strong>: il prossimo è calcolato dall'ultimo rinnovo o, se non c'è, dalla SCIA: ogni 5 anni, ogni 10 per le attività 6, 7, 8, 64, 71, 72 e 77 (art. 5 del D.P.R. 151/2011). Si può correggere a mano.</li>
+<li><strong>Stato</strong>: attiva, in progetto, cessata.</li>
+</ul>
+<h3 id="attivita-pratiche">Pratiche</h3>
+<p>Lo storico delle pratiche di ogni attività della sede: SCIA, DIA, CPI, rinnovo periodico, valutazione del progetto, variante, voltura, deroga, cessazione. Ogni pratica conserva la sottoclasse e la categoria che l'attività aveva allora. La pratica più recente aggiorna l'attività: una SCIA o un rinnovo spostano le date e il prossimo rinnovo, una cessazione la segna cessata.</p>
+
+<h2 id="scadenze">Scadenze</h2>
+<p>I rinnovi periodici scaduti (in rosso) e in scadenza (in arancio entro sei mesi), con sede, attività, tipo di permesso, riferimenti, numero di posizione e Comando provinciale dei Vigili del fuoco. Il periodo si sceglie in alto: 3 mesi, 6 mesi, 1 anno, 2 anni o tutti.</p>
+<p>Ogni lunedì mattina AURA manda per e-mail l'elenco dei rinnovi scaduti o in scadenza nei prossimi sei mesi ai destinatari del tipo «Scadenze antincendio» (<a href="@/guida/amministrazione.html#gruppi-destinatari-email">Amministrazione → Gruppi → Destinatari delle e-mail</a>; senza scelte, al gruppo Tecnici).</p>
+
+<h2 id="squadra">Squadra antincendio</h2>
+<p>Scelta una sede, la pagina mostra:</p>
+<ul>
+<li><strong>Componenti aggiuntivi della squadra</strong> secondo il D.M. 19/3/2015, Titolo V: (A + B + C) × D, arrotondato per eccesso. A dipende dal compartimento più grande, B dall'altezza antincendio e dalle scale (con scale protette: 0 fino a 24 m, 0,3 fino a 32 m, 1 oltre), C dai posti letto, D vale 0,5 se la rivelazione incendi copre tutti i locali, altrimenti 1. Se manca un dato la pagina dice quale.</li>
+<li><strong>Classi della RTV V.11</strong> (D.M. 29/3/2021): classe di quota (HA–HE) e classe per posti letto (PA–PE).</li>
+<li>I <strong>posti letto di SISEPS</strong> dell'ultimo anno, se la sede è abbinata, come proposta da scrivere nella sede.</li>
+<li>Le <strong>attività soggette</strong> della sede con permesso, date e numero di pratiche.</li>
+<li>Le scadenze del <strong>piano di adeguamento del D.M. 19/3/2015</strong> per le strutture sanitarie esistenti, con le proroghe (oggi 24/4/2027 e 24/4/2029).</li>
+</ul>
+
+<h2 id="elenco">Elenco DPR 151</h2>
+<p>Le 80 attività dell'Allegato I del D.P.R. 151/2011 divise per sottoclasse e categoria A, B o C, come nella modulistica dei Vigili del fuoco (per esempio 68.1.A, 68.2.A, 68.3.B, 68.4.B, 68.5.C), con la soglia e gli anni del rinnovo. L'elenco è nell'ordine dell'Allegato. Le attività <strong>in evidenza</strong> si ripetono in cima alle caselle di scelta, segnate con ★, e restano anche al loro posto: all'inizio 68, 5, 49, 74, 34, 71, 72 e 75. Chi ha <span class="perm usa">Usa</span> sulla scheda può aggiungerne o toglierne con la casella «In evidenza».</p>
+
+<h2 id="vedi-anche">Vedi anche</h2>
+<ul>
+<li><a href="@/guida/manutenzione.html">Manutenzione</a>: gli edifici con la mappa e i padiglioni.</li>
+<li><a href="@/guida/patrimonio.html#sedi">Patrimonio → Sedi</a>: dove si scrivono i dati antincendio della sede.</li>
+<li>L'assistente specialistico «Prevenzione incendi» in <a href="@/guida/atti.html">Atti → Assistente</a>, con l'elenco delle norme, circolari e chiarimenti di prevenzione incendi.</li>
+</ul>

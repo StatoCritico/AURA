@@ -238,7 +238,7 @@ RIFERIMENTO = [  # nome, voci di menu.json, titolo (None = etichetta della voce)
     ("patrimonio", ["patrimonio"], None),
     ("contratti", ["contratti"], None),
     ("atti", ["atti"], "Atti e Assistente"),
-    ("manutenzione-energia", ["manutenzione", "energia"], "Manutenzione ed energia"),
+    ("manutenzione-energia", ["manutenzione", "prevenzione_incendi", "energia"], "Manutenzione, prev. incendi ed energia"),
     ("archivi", ["archivi"], None),
     ("trasparenza", ["trasparenza"], None),
     ("strumenti", ["strumenti"], None),
