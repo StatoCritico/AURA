@@ -86,4 +86,4 @@ def test_portale_segna_da_verificare():
     for riga in inspect.getsource(portale).splitlines():
         r = riga.strip()
         if (r.startswith(("URL_", "SEL_", "TESTO", "TESTI_", "PRONTA_", "VALORE_", "RE_"))) and "=" in r:
-            assert "DA VERIFICARE" in r or "visto il 19/12/2026" in r or "visto il 20/12/2026" in r or r.split("=")[1].strip().startswith(("URL_", "(")) or "basta l'indirizzo" in r, r
+            assert "DA VERIFICARE" in r or "visto il 19/12/2026" in r or "visto il 20/12/2026" in r or "visto il 21/12/2026" in r or r.split("=")[1].strip().startswith(("URL_", "(")) or "basta l'indirizzo" in r, r

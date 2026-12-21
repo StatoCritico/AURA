@@ -31,8 +31,30 @@ class ElencoEnte(unittest.TestCase):
         # indirizzo: solo i luoghi dello stesso comune
         self.assertEqual(c.da_abbinare[1]["proposta"]["sede_id"], 30)
         self.assertEqual([x["catasto_id"] for x in c.solo_aura], [3])
-        self.assertEqual(c.riepilogo(), {"abbinati": 2, "da_abbinare": 2, "con_proposta": 2, "solo_aura": 1})
+        self.assertEqual(c.riepilogo(), {"abbinati": 2, "da_abbinare": 2, "con_proposta": 2, "solo_aura": 1,
+                                         "differenze": 0})
         self.assertIn("solo in AURA", EE.csv_confronto(c))
+
+    def test_differenze_e_unione_con_le_visure(self):
+        unita = [EE.UnitaAura(1, 10, "H199", None, "120", "1450", "1", categoria="B/2", superficie=5000),
+                 EE.UnitaAura(2, 10, "H199", None, "120", "1450", "2", categoria="C/1", superficie=None)]  # fmt: skip
+        portale = [{"chiave": "F-H199--120-1450-1", "catasto": "F", "belfiore": "H199", "foglio": "120", "particella": "1450",
+                    "subalterno": "1", "dati": {"Ubicazione": "VIA ROMA 1"}, "soggetti": ["ENTE A"]},
+                   {"chiave": "F-H199--120-1450-2", "catasto": "F", "belfiore": "H199", "foglio": "120", "particella": "1450",
+                    "subalterno": "2"}]  # fmt: skip
+        visure = [{"chiave": "F-H199--120-1450-1", "dati": {"categoria": "B/2", "superficie_catastale": 5079}, "soggetti": ["ENTE B"]},
+                  {"chiave": "F-H199--120-1450-2", "dati": {"categoria": "C/1", "superficie_catastale": 28}},
+                  {"chiave": "F-H199--7-7-1", "catasto": "F", "belfiore": "H199", "foglio": "7", "particella": "7",
+                   "subalterno": "1", "dati": {}}]  # fmt: skip
+        el = EE.unisci_elenchi(portale, visure)
+        self.assertEqual(len(el), 3)
+        self.assertEqual(el[0]["soggetti"], ["ENTE A", "ENTE B"])
+        self.assertEqual(el[0]["dati"]["Ubicazione"], "VIA ROMA 1")
+        self.assertEqual(el[2]["fonte"], "visura per soggetto")
+        c = EE.confronta(el, unita, [], {10: "1RAV"})
+        self.assertEqual([(d["catasto_id"], d["campo"], d["aura"], d["agenzia"]) for d in c.differenze],
+                         [(1, "superficie_catastale", 5000, 5079), (2, "superficie_catastale", None, 28)])
+        self.assertIn("differenza;F", EE.csv_confronto(c))
 
 
 if __name__ == "__main__":

@@ -83,6 +83,8 @@ class UnitaAura:
     foglio: str
     particella: str
     subalterno: str | None
+    categoria: str | None = None  # 21/12/2026: per le differenze con la visura per soggetto
+    superficie: float | None = None
 
 
 @dataclass
@@ -100,10 +102,29 @@ class Confronto:
     abbinati: list[dict] = field(default_factory=list)
     da_abbinare: list[dict] = field(default_factory=list)
     solo_aura: list[dict] = field(default_factory=list)
+    differenze: list[dict] = field(default_factory=list)  # unità abbinate con dati diversi (da validare)
 
     def riepilogo(self) -> dict:
         return {"abbinati": len(self.abbinati), "da_abbinare": len(self.da_abbinare),
-                "con_proposta": sum(1 for x in self.da_abbinare if x.get("proposta")), "solo_aura": len(self.solo_aura)}  # fmt: skip
+                "con_proposta": sum(1 for x in self.da_abbinare if x.get("proposta")), "solo_aura": len(self.solo_aura),
+                "differenze": len(self.differenze)}  # fmt: skip
+
+
+def _categoria(v: Any) -> str:
+    return re.sub(r"[^A-Z0-9]", "", str(v or "").upper())
+
+
+def differenze_unita(u: UnitaAura, dati: dict) -> list[dict]:
+    """Categoria e superficie catastale della visura (dati dell'elemento) diverse da quelle del Catasto di AURA. Si
+    confronta solo dove la visura ha il dato; un dato che AURA non ha ancora è una differenza («da compilare»)."""
+    out = []
+    cat = dati.get("categoria")
+    if cat and _categoria(cat) != _categoria(u.categoria):
+        out.append({"campo": "categoria", "aura": u.categoria, "agenzia": cat})
+    sup = dati.get("superficie_catastale")
+    if isinstance(sup, (int, float)) and (u.superficie is None or abs(float(u.superficie) - float(sup)) > 0.5):
+        out.append({"campo": "superficie_catastale", "aura": u.superficie, "agenzia": sup})
+    return out
 
 
 def _immobile(el: dict) -> dict:
@@ -133,6 +154,10 @@ def confronta(elenco: list[dict], unita: list[UnitaAura], luoghi: list[Luogo], s
             usate.update(c.id for c in candidati)
             esito.abbinati.append({**imm, "catasto_id": u.id, "sede_id": u.sede_id, "sede": sedi.get(u.sede_id, ""),
                                    **({"altre_unita": [c.id for c in candidati[1:]]} if len(candidati) > 1 else {})})  # fmt: skip
+            for d in differenze_unita(u, el.get("dati") or {}):
+                esito.differenze.append({**d, "catasto_id": u.id, "sede_id": u.sede_id, "sede": sedi.get(u.sede_id, ""),
+                                         **{k: imm[k] for k in ("catasto", "comune", "belfiore", "sezione", "foglio",
+                                                                "particella", "subalterno")}})  # fmt: skip
             continue
         proposta = None
         stessa = per_particella.get(chiave[:3]) or []
@@ -181,7 +206,33 @@ def csv_confronto(c: Confronto) -> str:
         w.writerow(("da abbinare", x["catasto"], x["provincia"], x["comune"], x["belfiore"], x["sezione"], x["foglio"],
                     x["particella"], x["subalterno"], x["indirizzo"], p.get("sede", ""),
                     ("proposta: " + p["motivo"]) if p else "nessuna proposta", "", altre(x)))  # fmt: skip
+    for x in c.differenze:
+        w.writerow(("differenza", x["catasto"], "", x["comune"], x["belfiore"], x["sezione"], x["foglio"], x["particella"],
+                    x["subalterno"], "", x["sede"], f"{x['campo']}: AURA {x['aura'] if x['aura'] is not None else '—'}, "
+                    f"Agenzia {x['agenzia']}", x["catasto_id"], ""))  # fmt: skip
     for x in c.solo_aura:
         w.writerow(("solo in AURA", "", "", "", x["belfiore"], x["sezione"], x["foglio"], x["particella"], x["subalterno"],
                     "", x["sede"], "non nell'elenco dell'Agenzia: da verificare", x["catasto_id"], ""))  # fmt: skip
     return out.getvalue()
+
+
+def unisci_elenchi(dal_portale: list[dict], dalle_visure: list[dict]) -> list[dict]:
+    """L'elenco del portale (tutte le denominazioni × province) arricchito con le visure per soggetto: per la stessa
+    chiave i dati della visura (classamento, superficie, indirizzo, piani) vanno in `dati`, le denominazioni si uniscono;
+    le unità che ci sono solo in una delle due fonti restano (21/12/2026)."""
+    per_chiave = {e["chiave"]: dict(e) for e in dal_portale if e.get("chiave")}
+    uscita = list(per_chiave.values())
+    for v in dalle_visure:
+        e = per_chiave.get(v.get("chiave"))
+        if e is None:
+            nuovo = dict(v)
+            nuovo["fonte"] = "visura per soggetto"
+            uscita.append(nuovo)
+            per_chiave[v["chiave"]] = nuovo
+            continue
+        e["dati"] = {**(e.get("dati") or {}), **(v.get("dati") or {})}
+        soggetti = list(e.get("soggetti") or [])
+        soggetti += [s for s in v.get("soggetti") or [] if s not in soggetti]
+        if soggetti:
+            e["soggetti"] = soggetti
+    return uscita

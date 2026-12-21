@@ -572,6 +572,9 @@ def immobile_da_onclick(onclick: str | None) -> dict | None:
     parti = m.group(1).split("#")
     parti += [""] * (len(portale.CAMPI_PERSONALE_IMMOBILE) - len(parti))
     d = {k: parti[i].strip() for i, k in enumerate(portale.CAMPI_PERSONALE_IMMOBILE)}
+    # 21/12/2026: nei comuni con sezioni il foglio arriva come «RA/46» (sezione/foglio)
+    if "/" in d["foglio"] and not d["sezione"]:
+        d["sezione"], d["foglio"] = (x.strip() for x in d["foglio"].split("/", 1))
     return {
         "id_immobile": d["id_immobile"],
         "valore": m.group(1),
@@ -585,17 +588,23 @@ def immobile_da_onclick(onclick: str | None) -> dict | None:
     }
 
 
+def denominazione_omonimo(onclick: str | None) -> str:
+    """add_omonimoSel("id~0~DENOMINAZIONE~SEDE~CF") → «DENOMINAZIONE» (vista il 21/12/2026)."""
+    import html as _html
+
+    m = re.search(portale.RE_PERSONALE_OMONIMO, onclick or "")
+    parti = _html.unescape(m.group(1)).split("~") if m else []
+    return parti[2].strip() if len(parti) > 2 else ""
+
+
 async def _omonimi(pagina) -> list[str]:
     """Le denominazioni della pagina degli omonimi (21/12/2026: un ente compare con più nomi simili, stesso codice
-    fiscale): il testo della riga di ogni scelta."""
+    fiscale), una per pulsante «Ricerca»."""
     try:
-        return await pagina.eval_on_selector_all(
-            portale.SEL_PERSONALE_OMONIMO,
-            "els => els.map(e => { const r = e.closest('tr') || e.parentElement; "
-            "return (r ? r.innerText : e.value || '').replace(/\\s+/g, ' ').trim().slice(0, 200); })",
-        )
+        valori = await pagina.eval_on_selector_all(portale.SEL_PERSONALE_OMONIMO, "els => els.map(e => e.getAttribute('onclick') || '')")
     except Exception:
         return []
+    return [denominazione_omonimo(v) or f"denominazione {i + 1}" for i, v in enumerate(valori)]
 
 
 async def _vai_alle_province(pagina, diario: Diario = _niente, omonimo: int = 0, albero: dict | None = None) -> None:
@@ -627,16 +636,19 @@ async def _vai_alle_province(pagina, diario: Diario = _niente, omonimo: int = 0,
             fatti[azione] = fatti.get(azione, 0) + 1
             url_prima = pagina.url
             if azione == "ricerca_province":
-                # denominazioni dell'ente (omonimi): si sceglie quella chiesta (21/12/2026; prima: sempre la prima)
-                radio = pagina.locator(portale.SEL_PERSONALE_OMONIMO)
-                n = await radio.count()
+                # denominazioni dell'ente (omonimi), un pulsante «Ricerca» ciascuna: si preme quello della denominazione
+                # chiesta (21/12/2026; prima: sempre il primo pulsante «Ricerca»)
+                pulsanti = pagina.locator(portale.SEL_PERSONALE_OMONIMO)
+                n = await pulsanti.count()
                 if albero is not None and "omonimi" not in albero:
                     albero["omonimi"] = await _omonimi(pagina) if n else []
                 if n:
                     if omonimo >= n:
                         raise ErroreFlusso(f"denominazione {omonimo + 1} non trovata: la pagina ne ha {n}")
-                    await radio.nth(omonimo).check(timeout=ATTESA_ELEMENTO_MS)
-                elif omonimo > 0:
+                    await pulsanti.nth(omonimo).click(timeout=ATTESA_ELEMENTO_MS)
+                    await _dopo_invio(pagina, url_prima)
+                    continue
+                if omonimo > 0:
                     raise ErroreFlusso("la pagina degli omonimi non ha più denominazioni")
                 sel = portale.SEL_PERSONALE_RICERCA_PROVINCE
             else:
@@ -701,7 +713,9 @@ _JS_RIGHE = """(bottoni) => bottoni.map(b => {
         intest = Array.from(th.length ? th : (tab.querySelector('tr') || document.createElement('tr')).querySelectorAll('th'))
             .map(x => x.innerText.replace(/\\s+/g, ' ').trim());
     }
-    const celle = Array.from(tr.children).map(c => c.contains(b) ? null : c.innerText.replace(/\\s+/g, ' ').trim());
+    // senza le celle dei pulsanti (Seleziona, Ispezione ipotecaria…)
+    const celle = Array.from(tr.children).map(c => c.querySelector('button, input[type=submit], input[type=button]') ? null
+        : c.innerText.replace(/\\s+/g, ' ').trim());
     return {intest, celle};
 })"""
 
@@ -726,6 +740,17 @@ async def _righe_in_pagina(pagina) -> list[dict]:
     except Exception:
         return []
     return [dati_riga(r) for r in righe]
+
+
+async def _totale_righe(pagina) -> int | None:
+    """Righe in tutto secondo la pagina (campo nascosto #elencImmobTot, visto il 21/12/2026)."""
+    try:
+        if await pagina.locator(portale.SEL_PERSONALE_TOTALE_IMMOBILI).count():
+            v = await pagina.locator(portale.SEL_PERSONALE_TOTALE_IMMOBILI).first.get_attribute("value")
+            return int(v) if v and v.strip().isdigit() else None
+    except Exception:
+        pass
+    return None
 
 
 RE_PAGINE = re.compile(r"pagina\s+\d+\s+(?:di|/)\s+(\d+)|successiv[ao]|>>|›", re.I)
@@ -758,9 +783,11 @@ async def _apri_provincia(pagina, k: int, diario: Diario = _niente, con_dati: bo
         for imm, dati in zip(immobili, righe + [{}] * (len(immobili) - len(righe))):
             if imm:
                 imm["dati"] = dati
-        if note is not None and await _altre_pagine(pagina):
-            note.append(f"provincia {provincia or k + 1}: l'elenco sembra diviso in più pagine; lette solo le "
-                        f"{len(immobili)} righe della prima (da verificare)")  # fmt: skip
+        lette = sum(1 for x in immobili if x)
+        totale = await _totale_righe(pagina)
+        if note is not None and ((totale is not None and totale > lette) or (totale is None and await _altre_pagine(pagina))):
+            note.append(f"provincia {provincia or k + 1}: la pagina dice {totale if totale is not None else 'più'} immobili, "
+                        f"lette {lette} righe (elenco forse diviso in pagine: da verificare)")  # fmt: skip
     return immobili
 
 
@@ -888,6 +915,21 @@ _JS_CONTROLLI = """(radice) => {
 }"""
 
 
+async def visura_soggetto(pagina, omonimo: int, k: int, tipo: str, cartella: Path, nome_base: str, attesa_s: float,
+                          diario: Diario = _niente) -> FileScaricato:  # fmt: skip
+    """«Visura per soggetto» (sintetica o analitica) della provincia `k` della denominazione `omonimo` (21/12/2026: pulsanti
+    in ogni riga della pagina delle province; il documento è pronto in pochi secondi su CheckRichiesta e resta una
+    settimana nell'Archivio richieste)."""
+    sel = portale.SEL_PERSONALE_VISURA_SOGGETTO.get(tipo)
+    if not sel:
+        raise ErroreFlusso(f"tipo di visura per soggetto sconosciuto: {tipo}")
+    await _vai_alle_province(pagina, diario, omonimo)
+    pulsanti = pagina.locator(sel)
+    if await pulsanti.count() <= k:
+        raise NonDisponibile("la pagina delle province non offre la visura per soggetto")
+    return await richiesta_personale(pagina, pulsanti.nth(k), cartella, nome_base, attesa_s, diario)
+
+
 async def ricognizione_personale(pagina, el: dict, diario: Diario = _niente) -> dict:
     """Che cosa offre il portale per un immobile (21/12/2026, per sapere se la visura c'è anche in XML con l'accesso
     da incaricato di un ente): i comandi della finestra dell'immobile e quelli della pagina della visura. Non chiede
@@ -970,12 +1012,29 @@ async def _salva_richiesta(pagina, cartella: Path, nome_base: str) -> FileScaric
 
 
 async def _documenti_richiesti(pagina) -> None:
-    """Ripiego: apre «Documenti richiesti» e il documento più recente (prima riga)."""
-    if await _c_e(pagina, portale.SEL_PERSONALE_DOCUMENTI_RICHIESTI):
-        await _clic(pagina, portale.SEL_PERSONALE_DOCUMENTI_RICHIESTI)
-        sel = await _primo(pagina, portale.SEL_PERSONALE_DOCUMENTO_RECENTE)
-        if sel:
-            await pagina.locator(sel).first.click(timeout=ATTESA_ELEMENTO_MS)
+    """Ripiego: apre «Documenti richiesti» (Archivio richieste) e il documento più recente (prima riga). 21/12/2026: la
+    visura di mappa arriva nell'archivio dopo ~45 s; finché la prima riga non è «Espletata» o «Prelevata» si ricarica
+    l'archivio (al massimo 60 s); una riga «Non evadibile» è un errore."""
+    if not await _c_e(pagina, portale.SEL_PERSONALE_DOCUMENTI_RICHIESTI):
+        return
+    await _clic(pagina, portale.SEL_PERSONALE_DOCUMENTI_RICHIESTI)
+    for _ in range(12):
+        try:
+            stato = (await pagina.locator("table tr:has(td)").first.inner_text(timeout=5000)).lower()
+        except Exception:
+            stato = ""
+        if "non evadibile" in stato:
+            raise ErroreFlusso("il portale segnala: richiesta non evadibile")
+        if not stato or "espletat" in stato or "prelevat" in stato:
+            break
+        await pagina.wait_for_timeout(5000)
+        try:
+            await pagina.reload(wait_until="domcontentloaded", timeout=30000)
+        except Exception:
+            pass
+    sel = await _primo(pagina, portale.SEL_PERSONALE_DOCUMENTO_RECENTE)
+    if sel:
+        await pagina.locator(sel).first.click(timeout=ATTESA_ELEMENTO_MS)
 
 
 async def richiesta_personale(pagina, bersaglio, cartella: Path, nome_base: str, attesa_s: float,

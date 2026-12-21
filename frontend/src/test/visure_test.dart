@@ -135,8 +135,13 @@ void main() {
         case 'GET /visure/lavori/6':
           elencoEnte = {
             'creato_il': '2026-12-21T17:30:00', 'utente': 'Tecnico', 'per_conto_di': 'AZIENDA USL DI ESEMPIO',
-            'riepilogo': {'abbinati': 1, 'da_abbinare': 2, 'con_proposta': 1, 'solo_aura': 1},
+            'riepilogo': {'abbinati': 1, 'da_abbinare': 2, 'con_proposta': 1, 'solo_aura': 1, 'differenze': 1},
             'ricognizione': {'xml': false}, 'note': <Object>[], 'file_csv': '_elenco_ente/elenco.csv',
+            'file_pdf': '_elenco_ente/elenco_visure_per_soggetto.pdf',
+            'visure_per_soggetto': [{'numero': 'T1', 'provincia': 'RAVENNA', 'soggetto': 'AZIENDA USL DI ESEMPIO', 'unita': 3, 'avvisi': <Object>[]}],
+            'errori_visure': [{'soggetto': 'AUSL DI ESEMPIO', 'provincia': 'RIMINI', 'messaggio': 'pagina inattesa'}],
+            'differenze': [{'sede': '1A23 – Ospedale di Ravenna', 'comune': 'RAVENNA', 'catasto': 'F', 'foglio': '12', 'particella': '345',
+              'subalterno': '7', 'campo': 'categoria', 'aura': 'B/2', 'agenzia': 'B/4'}],
             'da_abbinare': [
               {'catasto': 'F', 'comune': 'RAVENNA', 'foglio': '99', 'particella': '7', 'subalterno': '3', 'indirizzo': 'VIALE RANDI 5',
                 'proposta': {'sede': '1A23 – Ospedale di Ravenna', 'motivo': 'indirizzo simile: Viale Randi, 5'}},
@@ -324,9 +329,16 @@ void main() {
     expect(chiamate, contains('POST /visure/lavori/elenco_ente'));
     expect(find.text('Lettura dell\'elenco degli immobili completato'), findsOneWidget);
     expect(find.byKey(const ValueKey('riepilogo-elenco-ente')), findsOneWidget);
-    expect(find.text('3 immobili dell\'Agenzia: 1 già nel Catasto di AURA, 2 da abbinare (1 con una sede proposta); 1 unità solo in AURA'),
+    expect(find.text('3 immobili dell\'Agenzia: 1 già nel Catasto di AURA, 2 da abbinare (1 con una sede proposta); 1 unità solo in AURA; 1 differenze da validare'),
         findsOneWidget);
     expect(find.textContaining('solo in PDF'), findsOneWidget);
+    expect(find.textContaining('1 differenze da validare'), findsOneWidget);
+    expect(find.text('Visure per soggetto lette: 1 (3 unità)'), findsOneWidget);
+    expect(find.textContaining('non ottenuta: AUSL DI ESEMPIO – RIMINI'), findsOneWidget);
+    expect(find.text('Scarica tutte le visure (PDF unico)'), findsOneWidget);
+    await tester.tap(find.text('Differenze da validare (1)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('categoria: AURA B/2 · Agenzia B/4'), findsOneWidget);
     await tester.tap(find.text('Da abbinare (2)'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Proposta: 1A23 – Ospedale di Ravenna'), findsOneWidget);

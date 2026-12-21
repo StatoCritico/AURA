@@ -164,13 +164,25 @@ SEL_BOTTONE_MAPPA_VETTORIALE = "input[type='submit'][value='Estratto vettoriale'
 # dei pulsanti accettano sia <input type=submit> sia <button>.
 
 SEL_PERSONALE_CONFERMA_LETTURA = "input[value='Conferma lettura' i], button:has-text('Conferma lettura'), a:has-text('Conferma lettura')"  # visto il 19/12/2026 (Avviso.do)
-SEL_PERSONALE_OMONIMO = "table input[type='radio']"  # ipotesi (scelta nell'Elenco omonimi, se c'è) – DA VERIFICARE
+# 21/12/2026 (ricognizione con l'accesso da incaricato di un ente): la pagina degli omonimi (ElencoOmonimi, tabella
+# Codice fiscale | Denominazione | Sede | Azioni) ha un pulsante «Ricerca» per denominazione:
+# <button type=submit name=submit value=Ricerca onclick='add_omonimoSel("id~0~DENOMINAZIONE~SEDE~CF")'>
+SEL_PERSONALE_OMONIMO = "button[onclick*='add_omonimoSel']"  # visto il 21/12/2026 (uno per denominazione)
+RE_PERSONALE_OMONIMO = r"add_omonimoSel\(\s*[\"']([^\"']*)[\"']"  # visto il 21/12/2026: id~0~denominazione~sede~codice fiscale
 SEL_PERSONALE_RICERCA_PROVINCE = "input[type='submit'][title='Ricerca province'], button[title='Ricerca province'], button[name='submit'][value='Ricerca']"  # visto il 20/12/2026: <button type=submit name=submit title="Ricerca province" value="Ricerca"> (ElencoOmonimi.do)
 SEL_PERSONALE_IMMOBILI_PROVINCIA = "input[type='submit'][title^='Immobili ricadenti nella provincia selezionata'], button[title^='Immobili ricadenti nella provincia selezionata']"  # visto il 19/12/2026 (uno per provincia); <input> o <button>
 SEL_PERSONALE_RIGA_PROVINCIA = "tr"  # la riga che contiene il pulsante Immobili (prima cella = Provincia) – visto il 19/12/2026
 SEL_PERSONALE_INDIETRO = "input[type='submit'][value='Indietro'], input[type='button'][value='Indietro'], button[value='Indietro'], button:has-text('Indietro')"  # visto il 19/12/2026; <input> o <button>
 SEL_PERSONALE_FORM_IMMOBILI = "form#elenco_immobili"  # visto il 19/12/2026 (ElencoImmobili.do, POST)
-SEL_PERSONALE_SELEZIONA = "form#elenco_immobili [onclick*='setHiddenFields']"  # visto il 19/12/2026 (pulsante «Seleziona» di ogni riga)
+SEL_PERSONALE_TOTALE_IMMOBILI = "#elencImmobTot"  # visto il 21/12/2026: righe in tutto (nessuna paginazione vista)
+# Pagina delle province (21/12/2026): per riga anche «Ricerca comuni» (ElencoComuni.do) e la visura per soggetto della
+# provincia, analitica o sintetica (pronta subito, poi nell'Archivio richieste per una settimana)
+SEL_PERSONALE_VISURA_SOGGETTO = {  # visto il 21/12/2026
+    "sintetica": "button[value='Visura per Soggetto Sintetica']",  # visto il 21/12/2026
+    "analitica": "button[value='Visura per Soggetto Analitica']",  # visto il 21/12/2026
+}
+URL_PERSONALE_ARCHIVIO = "https://telematici.agenziaentrate.gov.it/territorio/consultazioni/ArchivioRichieste.do"  # visto il 21/12/2026
+SEL_PERSONALE_SELEZIONA = "form#elenco_immobili [type='button'][onclick*='setHiddenFields']"  # visto il 21/12/2026: solo «Seleziona» (type=button); «Ispezione Ipotecaria» è type=submit con la stessa funzione
 # onclick='setHiddenFields("100001#100001#F#12#345#H199##1# #RAVENNA","F")'
 # = idImmobile # id # catasto # foglio # particella # belfiore # sezione # subalterno # ? # comune
 RE_PERSONALE_IMMOBILE = r"setHiddenFields\(\s*[\"']([^\"']*)[\"']\s*,\s*[\"']([FT])[\"']"  # visto il 19/12/2026
@@ -189,7 +201,9 @@ SEL_PERSONALE_MAPPA = "#modal_vis #bm2"  # visto il 19/12/2026 – Stampa A4 (#b
 # Pulsante in alto: i documenti richiesti restano lì una settimana (ripiego se il PDF non arriva)
 SEL_PERSONALE_DOCUMENTI_RICHIESTI = "input[value='Documenti richiesti' i], button:has-text('Documenti richiesti'), a:has-text('Documenti richiesti')"  # visto il 19/12/2026
 # Nella pagina «Documenti richiesti»: il collegamento del documento più recente (prima riga)
-SEL_PERSONALE_DOCUMENTO_RECENTE = ("table tr:has(td) a", "table tr:has(td) input[type='submit']")  # ipotesi: vale il primo trovato – DA VERIFICARE
+# 21/12/2026: ArchivioRichieste.do, colonne Richiesta del | Oggetto | Stato (Espletata, Prelevata, Non evadibile) |
+# Azioni; pulsanti <button type=submit name=submit value=Apri onclick="set_hidden('<id>#<stato>')">, nessun link
+SEL_PERSONALE_DOCUMENTO_RECENTE = ("table tr:has(td) button[value='Apri']", "table tr:has(td) input[type='submit'][value='Apri']")  # visto il 21/12/2026
 ATTESA_PRIMA_DEL_RIPIEGO_S = 25  # secondi senza pagina CheckRichiesta né download prima di provare «Documenti richiesti»
 
 # Dopo il submit (Attuale/Storica, Stampa A4...) il portale apre, in 2-5 s, la pagina
@@ -198,7 +212,10 @@ ATTESA_PRIMA_DEL_RIPIEGO_S = 25  # secondi senza pagina CheckRichiesta né downl
 # POST del form con metodo=Salva → 200 application/pdf, Content-Disposition attachment.
 RE_PERSONALE_CHECK_RICHIESTA = r"/territorio/CheckRichiesta"  # visto il 19/12/2026
 TESTO_RICHIESTA_PRONTA = "Il documento richiesto è pronto"  # visto il 19/12/2026
-TESTI_RICHIESTA_ERRORE = ("errore", "non è stato possibile", "impossibile", "non disponibile")  # ipotesi – DA VERIFICARE
+TESTI_RICHIESTA_ERRORE = ("errore", "non è stato possibile", "impossibile", "non disponibile", "non evadibile")  # ipotesi – DA VERIFICARE
+# 21/12/2026: per la visura di mappa CheckRichiesta dice «Il documento richiesto non è stato ancora prodotto» e il PDF
+# arriva nell'archivio dopo ~45 s («Espletata»): è un'attesa, non un errore
+TESTO_RICHIESTA_IN_PRODUZIONE = "non è stato ancora prodotto"  # visto il 21/12/2026
 RICARICA_RICHIESTA_S = 5  # secondi tra un controllo e l'altro se il documento è in elaborazione
 SEL_PERSONALE_FORM_RICHIESTE = "form#form_richieste"  # visto il 19/12/2026 (IndietroStampaForm)
 PERSONALE_AZIONE_SALVA = "/territorio/consultazioni/ConsultazioneRichieste.do"  # visto il 19/12/2026

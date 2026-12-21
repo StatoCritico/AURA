@@ -20,8 +20,20 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
   (`common/patrimonio/elenco_ente.py`): abbinati; da abbinare con la sede proposta (stessa particella, altrimenti
   indirizzo simile di una sede o di un padiglione dello stesso comune); solo in AURA. JSON e CSV in
   `visure/_elenco_ente`. App: pannello in Visure → Scarica.
-- Test: visure-sister `test_personale_solo_elenco_per_conto_di`, api `test_06_elenco_ente`, common `test_elenco_ente`,
-  Flutter visure_test. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-21_visure_elenco_ente.md`.
+- **Visure per soggetto**: con l'elenco (`"visure_soggetto": "sintetica"`, predefinito nell'API) la visura sintetica per
+  soggetto di ogni denominazione × provincia (pulsanti della pagina delle province, pronta subito su CheckRichiesta);
+  l'API le legge con il nuovo lettore `common/patrimonio/visura_soggetto.py` (unità di fabbricati e terreni con
+  classamento, consistenza, superfici, rendite e redditi, indirizzo e piani, dati derivanti, annotazioni, titolarità e
+  quota; controllo con i totali dichiarati; dati delle persone fisiche scartati), le unisce all'elenco
+  (`elenco_ente.unisci_elenchi`), segnala le **differenze** di categoria e superficie con il Catasto di AURA e salva il
+  **PDF unico** con un segnalibro per visura (`…_visure_per_soggetto.pdf`).
+- Ricognizione del portale (21/12/2026, accesso da incaricato): denominazioni con un pulsante «Ricerca» ciascuna
+  (`add_omonimoSel`), «Seleziona» distinto da «Ispezione Ipotecaria», foglio «RA/46» = sezione/foglio, totale delle
+  righe in `#elencImmobTot` (nessuna paginazione), Archivio richieste con pulsanti «Apri» (le mappe dei terreni ci
+  arrivano dopo ~45 s), nessun XML. Selettori corretti in `portale.py`.
+- Test: visure-sister `test_personale_solo_elenco_per_conto_di`, `test_personale_tutte_le_denominazioni`, api
+  `test_06_elenco_ente`, `test_07_elenco_ente_con_visure_per_soggetto`, common `test_elenco_ente`,
+  `test_visura_soggetto`, Flutter visure_test. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-21_visure_elenco_ente.md`.
 
 ## 21/12/2026 (sera) – Visure: caselle a discesa nella pagina remota
 

@@ -238,7 +238,8 @@ def test_personale_tutte_le_denominazioni(client, portale):
     rn = IMMOBILI_PERSONALI["RIMINI"][0]
     portale.stato.omonimi = {
         "AZIENDA USL DI ESEMPIO": {"RAVENNA": [ra, ra_t]},
-        "AUSL DI ESEMPIO": {"RAVENNA": [ra], "RIMINI": [rn]},
+        "AUSL DI ESEMPIO": {"RAVENNA": [ra, ("800001#800001#F#RA/40#1400#H199##2# #RAVENNA", "F", "Via di Prova 9")],
+                            "RIMINI": [rn]},
     }
     try:
         sid = accedi(client, "42", "personale", CODICE)
@@ -246,15 +247,30 @@ def test_personale_tutte_le_denominazioni(client, portale):
         d = aspetta_lavoro(client, r.json()["lavoro_id"], 120)
         assert d["stato"] == "completato", d
         per_chiave = {e["chiave"]: e for e in d["elenco"]}
-        assert sorted(per_chiave) == ["F-H199--12-345-1", "F-H294--3-99-4", "T-H199--20-55-"]
-        assert [s.split(" 0123")[0] for s in per_chiave["F-H199--12-345-1"]["soggetti"]] == ["AZIENDA USL DI ESEMPIO", "AUSL DI ESEMPIO"]
+        # «RA/40»: sezione RA, foglio 40
+        assert sorted(per_chiave) == ["F-H199--12-345-1", "F-H199-RA-40-1400-2", "F-H294--3-99-4", "T-H199--20-55-"]
+        assert per_chiave["F-H199--12-345-1"]["soggetti"] == ["AZIENDA USL DI ESEMPIO", "AUSL DI ESEMPIO"]
+        assert (per_chiave["F-H199-RA-40-1400-2"]["sezione"], per_chiave["F-H199-RA-40-1400-2"]["foglio"]) == ("RA", "40")
         assert per_chiave["F-H294--3-99-4"]["omonimo"] == 1
         albero = d["ricognizione"]["albero"]
-        assert len(albero["omonimi"]) == 2
+        assert albero["omonimi"] == ["AZIENDA USL DI ESEMPIO", "AUSL DI ESEMPIO"]
         assert [x["province"] for x in albero["province"]] == [["RAVENNA"], ["RAVENNA", "RIMINI"]]
+        # visure per soggetto: una per denominazione × provincia (1 + 2), dopo l'elenco
+        r = client.post(f"/sessioni/{sid}/lavori", json={"elementi": "tutti", "solo_elenco": True, "visure_soggetto": "sintetica"})
+        assert r.status_code == 202, r.text
+        d = aspetta_lavoro(client, r.json()["lavoro_id"], 180)
+        assert d["stato"] == "completato", d
+        assert d["messaggio"] == "4 immobili nell'elenco, 3 visure per soggetto"
+        vs = [x for x in d["risultati"] if x["documento"] == "visura_soggetto"]
+        assert [(x["chiave"], x["esito"], x["immobile"]["provincia"]) for x in vs] == [
+            ("soggetto-1-1", "ok", "RAVENNA"), ("soggetto-2-1", "ok", "RAVENNA"), ("soggetto-2-2", "ok", "RIMINI")]
+        contenuto = client.get(f"/lavori/{r.json()['lavoro_id']}/file/{vs[2]['file']['nome']}").content
+        assert contenuto.startswith(b"%PDF") and b"soggetto sintetica RIMINI AUSL DI ESEMPIO" in contenuto
+        assert client.post(f"/sessioni/{sid}/lavori", json={"elementi": "tutti", "visure_soggetto": "sintetica",
+                                                            "documenti": ["attuale_pdf"]}).status_code == 422
         # documento di un immobile che c'è solo sotto la seconda denominazione
         el = {k: per_chiave["F-H294--3-99-4"][k] for k in ("catasto", "provincia", "comune", "belfiore", "foglio", "particella",
-                                                         "subalterno")}  # fmt: skip
+                                                         "subalterno", "omonimo")}  # fmt: skip
         el.update(chiave="x", documenti=["attuale_pdf"])
         r = client.post(f"/sessioni/{sid}/lavori", json={"elementi": [el]})
         d = aspetta_lavoro(client, r.json()["lavoro_id"], 120)

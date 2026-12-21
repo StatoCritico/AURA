@@ -48,6 +48,7 @@ from common.nocobase import scrittura
 from common.nocobase.modelli import Ambito, Catasto, Comune, Padiglione, Sede
 from common.patrimonio import belfiore
 from common.patrimonio import elenco_ente as EE
+from common.patrimonio import visura_soggetto as VS
 from common.patrimonio.allinea import cf_ente
 from common.patrimonio import cartelle_visure as CV
 from common.patrimonio.modelli import CatastoVisura, VisuraDocumento, VisuraLavoro
@@ -193,7 +194,7 @@ def _lavoro_json(l: VisuraLavoro) -> dict[str, Any]:
         "avvisi": r.get("avvisi") or [], "creato_il": _iso(l.creato_il), "aggiornato_il": _iso(l.aggiornato_il),
         "concluso_il": _iso(l.concluso_il), "concluso": l.concluso_il is not None,
         "solo_elenco": bool(r.get("solo_elenco")), "riepilogo": r.get("riepilogo"), "file_elenco": r.get("file_elenco"),
-        "file_csv": r.get("file_csv"), "xml": r.get("xml"), "note": r.get("note") or [],
+        "file_csv": r.get("file_csv"), "file_pdf": r.get("file_pdf"), "xml": r.get("xml"), "note": r.get("note") or [],
     }  # fmt: skip
 
 
@@ -425,7 +426,8 @@ async def _nuovo_lavoro(c: ClientSister, sessione: dict, canale: str, richiesta:
     try:
         r = await c.crea_lavoro(str(sessione["sessione_id"]), str(l.id), elementi, PAUSA_SECONDI,
                                 documenti=richiesta["documenti"] if isinstance(elementi, str) else None,
-                                solo_elenco=bool(richiesta.get("solo_elenco")))
+                                solo_elenco=bool(richiesta.get("solo_elenco")),
+                                visure_soggetto=richiesta.get("visure_soggetto"))
     except ErroreServizio as e:
         await db().rollback()
         raise _errore(e) from None
@@ -519,8 +521,12 @@ async def lavori_crea_elenco_ente():
             raise ErroreApi(HTTPStatus.CONFLICT, "Non risulti entrato per conto dell'ente: nell'area riservata scegli "
                             "«Cambia utenza» e l'utenza di lavoro dell'ente, poi torna alla pagina iniziale "
                             "(«Stai operando per conto di …»)")  # fmt: skip
+        # 21/12/2026: con l'elenco anche le visure per soggetto (sintetiche) di ogni denominazione × provincia, che danno
+        # classamento, superfici, indirizzi e piani e finiscono nel PDF unico (`"visure_soggetto": false` per non chiederle)
+        corpo = request.get_json(silent=True) or {}
         richiesta = {"documenti": [], "solo_elenco": True, "catasto": "", "sede_ids": [], "elementi": "tutti",
-                     "per_conto_di": (sessione.get("per_conto_di") or {}).get("nome")}  # fmt: skip
+                     "per_conto_di": (sessione.get("per_conto_di") or {}).get("nome"),
+                     "visure_soggetto": None if corpo.get("visure_soggetto") is False else "sintetica"}  # fmt: skip
         l = await _nuovo_lavoro(c, sessione, "personale", richiesta, "tutti")
     return {**_lavoro_json(l), "avvisi": []}, HTTPStatus.CREATED
 
@@ -544,7 +550,8 @@ async def _confronta_elenco(elenco: list[dict]) -> EE.Confronto:
         return tab.belfiore(c.codice_istat) if c is not None and c.codice_istat else None
 
     unita = [EE.UnitaAura(u.id, u.sede_id, bel(u.comune_catastale_id or getattr(sedi.get(u.sede_id), "comune_id", None)),
-                          sezioni.get(u.id), str(u.foglio or ""), str(u.particella or ""), u.subalterno)
+                          sezioni.get(u.id), str(u.foglio or ""), str(u.particella or ""), u.subalterno, u.categoria,
+                          float(u.superficie_catastale_mq) if u.superficie_catastale_mq is not None else None)
              for u in unita_db]  # fmt: skip
     nomi = {x.id: f"{x.codice} – {x.denominazione}" for x in sedi.values()}
     luoghi = [EE.Luogo(x.id, bel(x.comune_id), x.indirizzo, nomi[x.id]) for x in sedi.values() if (x.indirizzo or "").strip()]
@@ -554,17 +561,64 @@ async def _confronta_elenco(elenco: list[dict]) -> EE.Confronto:
     return EE.confronta(elenco, unita, luoghi, nomi)
 
 
-async def _salva_elenco(l: VisuraLavoro, stato: dict[str, Any]) -> None:
-    """Lavoro «solo elenco» concluso: confronto con il Catasto di AURA salvato in `visure/_elenco_ente`."""
-    elenco = [e for e in stato.get("elenco") or [] if isinstance(e, dict)]
-    confronto = await _confronta_elenco(elenco)
+async def _visure_soggetto(c: ClientSister, l: VisuraLavoro, stato: dict[str, Any], radice: Path) -> list[tuple[dict, bytes]]:
+    """I PDF delle visure per soggetto del lavoro, nell'ordine denominazione × provincia: (esito, byte)."""
+    uscita = []
+    temporanei = await asyncio.to_thread(CV.cartella_temporanei, radice)
+    for r in stato.get("risultati") or []:
+        if not isinstance(r, dict) or r.get("documento") != "visura_soggetto" or r.get("esito") != "ok":
+            continue
+        file = r.get("file") if isinstance(r.get("file"), dict) else {}
+        tmp = temporanei / f"{l.id}-{uuid.uuid4().hex}.part"
+        try:
+            await c.scarica_file(l.lavoro_servizio or "", str(file.get("nome") or ""), tmp, str(file.get("sha256") or "") or None)
+            uscita.append((r, await asyncio.to_thread(tmp.read_bytes)))
+        finally:
+            tmp.unlink(missing_ok=True)
+    return uscita
+
+
+async def _salva_elenco(c: ClientSister, l: VisuraLavoro, stato: dict[str, Any]) -> None:
+    """Lavoro «solo elenco» concluso: confronto con il Catasto di AURA salvato in `visure/_elenco_ente` (JSON e CSV) e, se
+    ci sono le visure per soggetto, il PDF unico di tutte e il loro contenuto letto (classamento, superfici, indirizzi)."""
     radice = await _radice()
     adesso = datetime.now()
     base = f"elenco_ente_{adesso:%Y-%m-%d_%H%M}_{l.id}"
+    elenco = [e for e in stato.get("elenco") or [] if isinstance(e, dict)]
+    pdf = await _visure_soggetto(c, l, stato, radice)
+    visure_lette: list[dict] = []
+    file_pdf = None
+    if pdf:
+        def leggi_e_unisci() -> tuple[list, list[dict], str]:
+            tutte, riassunto, segnalibri = [], [], []
+            for r, byte in pdf:
+                try:
+                    vv = VS.leggi(byte)
+                except Exception as e:  # noqa: BLE001 - una visura illeggibile non ferma le altre
+                    vv = []
+                    riassunto.append({"soggetto": r["immobile"].get("soggetto"), "provincia": r["immobile"].get("provincia"),
+                                      "errore": type(e).__name__})  # fmt: skip
+                tutte += vv
+                riassunto += [{"numero": v.numero, "provincia": v.provincia, "soggetto": v.soggetto, "unita": len(v.unita),
+                               "dichiarate": v.totali.get("unita"), "avvisi": v.avvisi} for v in vv]  # fmt: skip
+                segnalibri.append(VS.segnalibro(vv[0]) if vv else
+                                  f"{r['immobile'].get('provincia')} – {r['immobile'].get('soggetto')}")  # fmt: skip
+            cartella = radice / ELENCO_ENTE
+            destinazione = cartella / f"{base}_visure_per_soggetto.pdf"
+            VS.unisci_pdf([b for _r, b in pdf], destinazione, segnalibri)
+            return tutte, riassunto, CV.relativo(radice, destinazione)
+
+        tutte, visure_lette, file_pdf = await asyncio.to_thread(leggi_e_unisci)
+        elenco = EE.unisci_elenchi(elenco, VS.in_elenco(tutte))
+    confronto = await _confronta_elenco(elenco)
     dati = {"lavoro": l.id, "creato_il": adesso.isoformat(timespec="seconds"), "utente": l.utente,
             "per_conto_di": (l.richiesta or {}).get("per_conto_di"), "riepilogo": confronto.riepilogo(),
             "note": stato.get("note") or [], "ricognizione": stato.get("ricognizione"), "abbinati": confronto.abbinati,
-            "da_abbinare": confronto.da_abbinare, "solo_aura": confronto.solo_aura}  # fmt: skip
+            "da_abbinare": confronto.da_abbinare, "solo_aura": confronto.solo_aura, "differenze": confronto.differenze,
+            "visure_per_soggetto": visure_lette, "file_pdf": file_pdf,
+            "errori_visure": [{"soggetto": (r.get("immobile") or {}).get("soggetto"), "provincia": (r.get("immobile") or {}).get("provincia"),
+                               "messaggio": r.get("messaggio")} for r in stato.get("risultati") or []
+                              if isinstance(r, dict) and r.get("documento") == "visura_soggetto" and r.get("esito") != "ok"]}  # fmt: skip
 
     def scrivi() -> tuple[str, str]:
         cartella = radice / ELENCO_ENTE
@@ -576,7 +630,7 @@ async def _salva_elenco(l: VisuraLavoro, stato: dict[str, Any]) -> None:
 
     file_json, file_csv = await asyncio.to_thread(scrivi)
     ric = stato.get("ricognizione") or {}
-    l.richiesta = {**(l.richiesta or {}), "file_elenco": file_json, "file_csv": file_csv,
+    l.richiesta = {**(l.richiesta or {}), "file_elenco": file_json, "file_csv": file_csv, "file_pdf": file_pdf,
                    "riepilogo": {**confronto.riepilogo(), "immobili": len(elenco)},
                    "xml": ric.get("xml"), "note": stato.get("note") or []}  # fmt: skip
     _registra("ELENCO_ENTE", f"lavoro:{l.id}", immobili=len(elenco), **confronto.riepilogo())
@@ -597,7 +651,8 @@ async def elenco_ente_ultimo():
         dati = json.loads(await asyncio.to_thread(p.read_text, encoding="utf-8"))
     except (CV.CartellaVisureNonValida, OSError, ValueError):
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Il file dell'ultimo elenco non si legge più nella cartella delle visure") from None
-    return {"elenco": {**dati, "file_elenco": l.richiesta["file_elenco"], "file_csv": l.richiesta.get("file_csv")}}
+    return {"elenco": {**dati, "file_elenco": l.richiesta["file_elenco"], "file_csv": l.richiesta.get("file_csv"),
+                       "file_pdf": l.richiesta.get("file_pdf")}}
 
 
 @bp.get("/visure/lavori")
@@ -661,6 +716,8 @@ async def _archivia(c: ClientSister, l: VisuraLavoro, stato: dict[str, Any]) -> 
     tutti, uscita, adesso = True, [], datetime.now()
     per_percorso: dict[str, VisuraDocumento] = {}
     for r in risultati:
+        if r.get("documento") == "visura_soggetto":  # le prende _salva_elenco (PDF unico in visure/_elenco_ente)
+            continue
         chiave, documento, esito = str(r.get("chiave") or "")[:100], r.get("documento"), r.get("esito")
         elemento = per_chiave.get(chiave) or {}
         immobile = {**{k: elemento.get(k) for k in ("catasto", "belfiore", "comune", "sezione", "foglio", "particella",
@@ -782,8 +839,8 @@ async def _aggiorna_lavoro(id_: int, ferma: bool = False) -> dict[str, Any]:
             r = l.richiesta or {}
             if r.get("solo_elenco") and l.stato == "completato" and not r.get("file_elenco"):
                 try:
-                    await _salva_elenco(l, stato)
-                except (OSError, CV.CartellaVisureNonValida) as e:
+                    await _salva_elenco(c, l, stato)
+                except (OSError, CV.CartellaVisureNonValida, ErroreServizio) as e:
                     tutti = False  # il servizio tiene l'elenco: si riprova alla prossima lettura dello stato
                     l.messaggio = f"Elenco letto ma non salvato nella cartella delle visure: {type(e).__name__}"
             if ferma:

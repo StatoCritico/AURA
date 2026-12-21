@@ -448,6 +448,7 @@ class VisureSisterApi(unittest.TestCase):
             d = self._r(c, "post", "/visure/lavori/elenco_ente", 201).get_json()
             corpo = self.servizio.corpi_lavori[-1]
             self.assertEqual((corpo["elementi"], corpo.get("solo_elenco"), "documenti" in corpo), ("tutti", True, False))
+            self.assertEqual(corpo.get("visure_soggetto"), "sintetica")  # con l'elenco anche le visure per soggetto
             self.assertTrue(d["solo_elenco"])
             lid = corpo["riferimento"]
             lavoro = self.servizio.lavori[f"L{self.servizio.n}"]
@@ -463,7 +464,8 @@ class VisureSisterApi(unittest.TestCase):
             ])  # fmt: skip
             st = self._r(c, "get", f"/visure/lavori/{lid}").get_json()
             self.assertTrue(st["concluso"])
-            self.assertEqual(st["riepilogo"], {"abbinati": 1, "da_abbinare": 4, "con_proposta": 3, "solo_aura": 1, "immobili": 5})
+            self.assertEqual(st["riepilogo"], {"abbinati": 1, "da_abbinare": 4, "con_proposta": 3, "solo_aura": 1, "differenze": 0,
+                                               "immobili": 5})
             self.assertIs(st["xml"], False)
             self.assertTrue(st["file_elenco"].startswith("_elenco_ente/elenco_ente_") and st["file_elenco"].endswith(".json"))
             self.assertIn(f"L{self.servizio.n}", self.servizio.cancellati)  # salvato: il servizio libera il lavoro
@@ -484,6 +486,51 @@ class VisureSisterApi(unittest.TestCase):
             self.assertEqual(u["abbinati"][0]["catasto_id"], 1)
             self._r(c, "get", "/visure/archivio/file", query_string={"percorso": st["file_csv"]})
             self._r(lettore, "post", "/visure/lavori/elenco_ente", 403)
+
+    def test_07_elenco_ente_con_visure_per_soggetto(self):
+        """Visure per soggetto del lavoro: PDF unico con i segnalibri in visure/_elenco_ente, lette e unite all'elenco;
+        una visura non riuscita resta fra gli errori."""
+        import hashlib
+
+        from pypdf import PdfReader
+
+        sys.path.insert(0, str(RADICE))
+        from common.tests.test_visura_soggetto import visura_sintetica
+
+        with mock.patch.dict(os.environ, {"PATRIMONIO_CF_ENTE": "01234567890"}):
+            c = self._client()
+            self._accedi(c, "personale")
+            self.servizio.sessioni[self._id_utente()]["per_conto_di"] = {"nome": "AZIENDA USL DI ESEMPIO", "codice_fiscale": "01234567890"}
+            d = self._r(c, "post", "/visure/lavori/elenco_ente", 201).get_json()
+            lid = self.servizio.corpi_lavori[-1]["riferimento"]
+            nome = f"L{self.servizio.n}"
+            pdf = visura_sintetica()
+            self.servizio.file["soggetto_01_01.pdf"] = pdf
+            self.servizio.lavori[nome].update(stato="completato", totale=3, fatti=3, solo_elenco=True, note=[], ricognizione={},
+                elenco=[{"chiave": "F-H199--120-1450-1", "catasto": "F", "provincia": "RAVENNA", "comune": "RAVENNA",
+                         "belfiore": "H199", "sezione": None, "foglio": "120", "particella": "1450", "subalterno": "1",
+                         "dati": {}}],
+                risultati=[
+                    {"chiave": "soggetto-1-1", "documento": "visura_soggetto", "esito": "ok", "messaggio": "",
+                     "immobile": {"soggetto": "AZIENDA USL DI ESEMPIO", "provincia": "ESEMPIO", "omonimo": 0},
+                     "file": {"nome": "soggetto_01_01.pdf", "byte": len(pdf), "sha256": hashlib.sha256(pdf).hexdigest(),
+                              "tipo_mime": "application/pdf", "estensione": "pdf"}},
+                    {"chiave": "soggetto-2-1", "documento": "visura_soggetto", "esito": "errore", "messaggio": "pagina inattesa",
+                     "immobile": {"soggetto": "AUSL DI ESEMPIO", "provincia": "RAVENNA", "omonimo": 1}, "file": None},
+                ])  # fmt: skip
+            st = self._r(c, "get", f"/visure/lavori/{lid}").get_json()
+            self.assertTrue(st["concluso"], st)
+            self.assertEqual(st["riepilogo"]["immobili"], 9)  # 1 dal portale + 8 dalle due visure del PDF
+            self.assertTrue(st["file_pdf"].endswith("_visure_per_soggetto.pdf"))
+            unito = PdfReader(str(self.visure / st["file_pdf"]))
+            self.assertEqual(len(unito.pages), len(PdfReader(__import__("io").BytesIO(pdf)).pages))
+            self.assertEqual(len(unito.outline), 1)
+            u = self._r(c, "get", "/visure/elenco_ente").get_json()["elenco"]
+            self.assertEqual([(v["numero"], v["unita"]) for v in u["visure_per_soggetto"]], [("T000001/2026", 6), ("T000002/2026", 2)])
+            self.assertEqual(u["errori_visure"], [{"soggetto": "AUSL DI ESEMPIO", "provincia": "RAVENNA", "messaggio": "pagina inattesa"}])
+            self.assertEqual(u["file_pdf"], st["file_pdf"])
+            self.assertEqual(self.servizio.conta("GET", f"/lavori/{nome}/file/soggetto_01_01.pdf"), 1)
+            self.assertEqual(d["lavoro_id"], int(lid))
 
     def test_05_ferma_e_servizio_senza_lavoro(self):
         c = self._client()

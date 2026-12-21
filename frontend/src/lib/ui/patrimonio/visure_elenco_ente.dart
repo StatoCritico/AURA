@@ -72,8 +72,10 @@ class _ElencoEnteVisureState extends State<ElencoEnteVisure> {
     }
   }
 
-  Future<void> _scaricaCsv() async {
-    final percorso = _elenco?['file_csv'] as String?;
+  Future<void> _scaricaCsv() => _scaricaFile('file_csv');
+
+  Future<void> _scaricaFile(String campo) async {
+    final percorso = _elenco?[campo] as String?;
     if (percorso == null) return;
     try {
       final byte = await _sessione.ap.fileArchivioVisure(percorso);
@@ -110,6 +112,9 @@ class _ElencoEnteVisureState extends State<ElencoEnteVisure> {
     final xml = ric['xml'];
     final da = [for (final x in (e['da_abbinare'] as List? ?? const [])) x as Map];
     final solo = [for (final x in (e['solo_aura'] as List? ?? const [])) x as Map];
+    final differenze = [for (final x in (e['differenze'] as List? ?? const [])) x as Map];
+    final visure = [for (final x in (e['visure_per_soggetto'] as List? ?? const [])) x as Map];
+    final errori = [for (final x in (e['errori_visure'] as List? ?? const [])) x as Map];
     final abbinati = (r['abbinati'] ?? 0) as int;
     final totale = abbinati + da.length;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -117,7 +122,8 @@ class _ElencoEnteVisureState extends State<ElencoEnteVisure> {
           '${e['utente'] != null ? ' · letto da ${e['utente']}' : ''}'),
       const SizedBox(height: 4),
       Text('$totale immobili dell\'Agenzia: $abbinati già nel Catasto di AURA, ${da.length} da abbinare '
-          '(${r['con_proposta'] ?? 0} con una sede proposta); ${solo.length} unità solo in AURA',
+          '(${r['con_proposta'] ?? 0} con una sede proposta); ${solo.length} unità solo in AURA'
+          '${differenze.isNotEmpty ? '; ${differenze.length} differenze da validare' : ''}',
           key: const ValueKey('riepilogo-elenco-ente'), style: tema.textTheme.titleSmall),
       Text(xml == true
           ? 'Con questo accesso la visura c\'è anche in XML.'
@@ -126,6 +132,13 @@ class _ElencoEnteVisureState extends State<ElencoEnteVisure> {
               : 'Non è stato possibile verificare se la visura c\'è anche in XML.',
           style: tema.textTheme.bodySmall),
       for (final n in (e['note'] as List? ?? const [])) Text('$n', style: TextStyle(color: Colors.orange.shade800)),
+      if (visure.isNotEmpty)
+        Text('Visure per soggetto lette: ${visure.length} (${visure.fold<int>(0, (s, v) => s + ((v['unita'] as int?) ?? 0))} unità)'
+            '${visure.any((v) => (v['avvisi'] as List? ?? const []).isNotEmpty) ? ' – alcune con avvisi sui totali' : ''}',
+            key: const ValueKey('visure-per-soggetto')),
+      for (final x in errori)
+        Text('Visura per soggetto non ottenuta: ${x['soggetto'] ?? ''} – ${x['provincia'] ?? ''}: ${x['messaggio'] ?? ''}',
+            style: TextStyle(color: tema.colorScheme.error)),
       const SizedBox(height: 6),
       Wrap(spacing: 8, children: [
         OutlinedButton.icon(
@@ -134,7 +147,30 @@ class _ElencoEnteVisureState extends State<ElencoEnteVisure> {
           icon: const Icon(Icons.table_view_outlined),
           label: const Text('Scarica il confronto (CSV)'),
         ),
+        if (e['file_pdf'] != null)
+          OutlinedButton.icon(
+            key: const ValueKey('scarica-pdf-visure'),
+            onPressed: () => _scaricaFile('file_pdf'),
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            label: const Text('Scarica tutte le visure (PDF unico)'),
+          ),
       ]),
+      if (differenze.isNotEmpty)
+        ExpansionTile(
+          key: const ValueKey('differenze'),
+          tilePadding: EdgeInsets.zero,
+          title: Text('Differenze da validare (${differenze.length})'),
+          subtitle: const Text('Unità già nel Catasto di AURA con dati diversi da quelli della visura'),
+          children: [
+            for (final x in differenze.take(300))
+              ListTile(
+                dense: true,
+                title: Text('${x['sede']} — ${_immobile(x)}'),
+                subtitle: Text('${x['campo'] == 'superficie_catastale' ? 'superficie catastale m²' : x['campo']}: '
+                    'AURA ${x['aura'] ?? '—'} · Agenzia ${x['agenzia']}'),
+              ),
+          ],
+        ),
       if (da.isNotEmpty)
         ExpansionTile(
           key: const ValueKey('da-abbinare'),

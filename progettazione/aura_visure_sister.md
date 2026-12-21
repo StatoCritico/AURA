@@ -198,6 +198,14 @@ visure XML (dati strutturati per AURA; altrimenti si leggono i PDF con il lettor
   area «Documenti richiesti» (le visure non si scaricano subito: quante ne accetta e per quanto tempo), contenuto degli
   XML (superfici di piani e corpi di fabbrica?). Alla fine dello scarico: dati aggiornati nel database, elenco delle
   modifiche da validare e un PDF unico con tutte le visure (lettore in `common/patrimonio/visura_soggetto.py`).
+- 21/12 sera, ricognizione sul portale vero (agente con Chrome, accesso dell'utente; report fuori dal repository): 5
+  denominazioni con un pulsante «Ricerca» ciascuna (`add_omonimoSel("id~0~den~sede~CF")`), 9 coppie denominazione ×
+  provincia, 826 righe (423 F, 403 T); province con colonne Comuni (ElencoComuni.do, solo verso gli immobili), Immobili,
+  Visura per soggetto Analitica/Sintetica (pronta in 3-5 s); elenco immobili senza paginazione (`#elencImmobTot`), foglio
+  «RA/46» = sezione/foglio, «Ispezione Ipotecaria» con la stessa funzione di «Seleziona»; mappe solo per i terreni dalla
+  finestra dell'immobile, nell'Archivio richieste dopo ~45 s («Espletata»; ci sono anche «Non evadibile»); Archivio
+  (ArchivioRichieste.do) con Apri/Cancella, nessun limite indicato, una settimana; nessun XML. Fatto: elenco con le visure
+  per soggetto lette (`visura_soggetto.py`), PDF unico, differenze da validare.
 - Prossimi passi: abbinamento confermato dall'operatore (scrittura nel Catasto di AURA), scarico per sede con questo
   accesso, scarichi periodici e differenze.
 

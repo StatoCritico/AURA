@@ -12,16 +12,21 @@
   - **da abbinare**, con la **sede proposta** (stessa particella già in una sede, oppure indirizzo simile a quello di
     una sede o di un padiglione dello stesso comune);
   - **solo in AURA**, da verificare.
-  Il confronto si salva nella cartella delle visure, sottocartella `_elenco_ente`, in **JSON** (per AURA) e in **CSV**
-  (pulsante «Scarica il confronto (CSV)»). Il pannello dice anche se con questo accesso la visura c'è **in XML** o solo
-  in PDF.
+  Con l'elenco AURA chiede anche la **visura per soggetto sintetica** di ogni denominazione in ogni provincia (9
+  coppie per l'AUSL), la **legge** (classamento, superfici, rendite, indirizzi, piani), segnala le **differenze da
+  validare** con il Catasto di AURA e le riunisce in un **PDF unico** con un segnalibro per denominazione e provincia,
+  come quello che mi hai mandato.
+  Tutto si salva nella cartella delle visure, sottocartella `_elenco_ente`: **JSON** (per AURA), **CSV** (pulsante
+  «Scarica il confronto (CSV)») e **PDF unico** (pulsante «Scarica tutte le visure (PDF unico)»). Con questo accesso la
+  visura è solo in PDF (verificato: il portale non dà XML).
 - Serve il **codice fiscale dell'ente** in Amministrazione → Profilo dell'ente (o in `PATRIMONIO_CF_ENTE`): AURA
   accetta l'elenco solo se «per conto di» è l'ente.
 - Nessuna migrazione. Si ricostruiscono **frontend, api** e il servizio **visure**.
 
-**Provato:** servizio visure (24 test, compresi l'elenco «per conto di» e il giro su più denominazioni con il portale
-finto), API (confronto con il Catasto del campione, file JSON e CSV, permessi), app (pannello e barra della sessione),
-Flutter 274 test.
+**Provato:** ricognizione sul portale vero (21/12, con il tuo accesso in Chrome: 5 denominazioni, 9 province, 826
+righe, nessuna paginazione, nessun XML); lettore delle visure per soggetto sul tuo PDF (11 visure su 11, tutte le unità
+tornano con i totali dichiarati); servizio visure (test con il portale finto: «per conto di», più denominazioni,
+visure per soggetto), API (confronto, differenze, JSON, CSV e PDF unico), app (pannello e barra), Flutter.
 
 **Regole:** un comando per passo; vai avanti solo se l'esito è quello giusto; se qualcosa va male, fermati e mandami
 il testo che vedi.
@@ -91,10 +96,12 @@ sudo docker compose --profile visure ps --format '{{.Name}} {{.Status}}' && curl
 **Visure → Scarica** → **Leggi l'elenco degli immobili dell'ente**.
 - **Esito giusto:** «Lettura dell'elenco degli immobili in corso», poi «completato»; il pannello mostra quanti immobili
   ha l'Agenzia, quanti sono già nel Catasto di AURA, quanti da abbinare (con quante proposte) e quante unità sono solo
-  in AURA; se la visura c'è in XML. Il giro può durare parecchi minuti (tutte le denominazioni × province).
+  in AURA, quante **differenze da validare**, quante visure per soggetto lette. Il giro dura parecchi minuti (5
+  denominazioni × province, poi 9 visure per soggetto).
+- **Scarica tutte le visure (PDF unico)**: un PDF con le 9 visure, un segnalibro ciascuna.
 - **Scarica il confronto (CSV)** e aprilo: una riga per immobile con esito, dati catastali, indirizzo, sede abbinata o
   proposta.
 - Se compare in arancio «l'elenco sembra diviso in più pagine», mandamelo: va completato.
 
-**Cosa mandarmi:** esiti di B.2, B.6, C.2 e C.3 (i numeri del riepilogo e la riga sull'XML), e il file JSON del
-confronto (nella cartella delle visure, `_elenco_ente`), che contiene anche la ricognizione delle pagine.
+**Cosa mandarmi:** esiti di B.2, B.6, C.2 e C.3 (i numeri del riepilogo), il CSV e il file JSON del confronto (nella
+cartella delle visure, `_elenco_ente`), che contiene anche la ricognizione delle pagine.

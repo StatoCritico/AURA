@@ -263,23 +263,34 @@ class Gestore(BaseHTTPRequestHandler):
                 <form action="{base}Omonimi.do" method="post"><input type="submit" value="Conferma lettura"></form>"""))
         if percorso in (base + "Omonimi.do", base + "ElencoOmonimi.do") and self.stato.ritardo_omonimi_s:
             time.sleep(self.stato.ritardo_omonimi_s)
+        if percorso == base + "Omonimi.do" and self.stato.omonimi:
+            # come la pagina reale del 21/12/2026 (incaricato di un ente): un pulsante «Ricerca» per denominazione
+            righe = "".join(f"""<tr><td>01234567890</td><td>{html.escape(n)}</td><td>CITTA (XX)</td>
+                <td><button data-toggle="modal" data-target="#modal-spinner" name="submit" value="Ricerca" type="submit"
+                onclick='add_omonimoSel("{900 + i}~0~{html.escape(n)}~CITTA (XX)~01234567890")'>Ricerca</button></td></tr>"""
+                for i, n in enumerate(self.stato.omonimi))
+            return self._invia(_pagina("Consultazioni personali ‐ Omonimi", f"""
+                <form name="ElencoOmonimiForm" id="form_elenco_omonimi" method="post" action="{base}ElencoOmonimi.do">
+                <input type="hidden" name="tipoCons" value="PNF"><input type="hidden" name="omonimoSel" id="omonimoSel">
+                <table><thead><tr><th>Codice Fiscale</th><th>Denominazione</th><th>Sede</th><th>Azioni</th></tr></thead>
+                <tbody>{righe}</tbody></table></form>""",
+                "function add_omonimoSel(v) { document.getElementById('omonimoSel').value = v; }"))
         if percorso == base + "Omonimi.do":
-            righe = "".join(f"""<tr><td><input type="radio" name="omonimo" value="{html.escape(n)}"></td><td>{html.escape(n)}</td>
-                <td>01234567890</td></tr>""" for n in self.stato.omonimi)
-            tabella = f"<table><tr><th></th><th>Denominazione</th><th>Codice fiscale</th></tr>{righe}</table>" if righe else ""
             return self._invia(_pagina("Omonimi", f"""
                 <form action="{base}ElencoOmonimi.do" method="post" name="ElencoOmonimiForm" id="form_elenco_omonimi">
-                {tabella}
                 <input type="hidden" name="tipoCons" value="P">
                 <button type="submit" name="submit" title="Ricerca province" value="Ricerca" onclick="return true;">
                 <span class="icona"></span></button></form>"""))  # come la pagina reale del 20/12/2026: <button>, nessun elenco di omonimi
         if percorso == base + "ElencoOmonimi.do":
             if self.stato.omonimi:
-                self.stato.omonimo = q.get("omonimo") or ""
+                parti = (q.get("omonimoSel") or "").split("~")
+                self.stato.omonimo = parti[2] if len(parti) > 2 else ""
             immobili = self.stato.omonimi.get(self.stato.omonimo, {}) if self.stato.omonimi else IMMOBILI_PERSONALI
             righe = "".join(f"""<tr><td>{p}</td><td>1</td><td>1</td>
                 <td><form action="{base}ElencoImmobili.do" method="post"><input type="hidden" name="prov" value="{p}">
-                <input type="submit" value="Ricerca" title="Immobili ricadenti nella provincia selezionata"></form></td></tr>"""
+                <input type="submit" value="Ricerca" title="Immobili ricadenti nella provincia selezionata"></form></td>
+                <td><form action="{base}RichiestaVisura.do" method="post"><input type="hidden" name="tipo" value="soggetto sintetica {p} {html.escape(self.stato.omonimo)}">
+                <button type="submit" name="submit" value="Visura per Soggetto Sintetica">Sintetica</button></form></td></tr>"""
                 for p in immobili)
             return self._invia(_pagina("Province", f"""
                 <input type="button" value="Documenti richiesti">
@@ -287,7 +298,9 @@ class Gestore(BaseHTTPRequestHandler):
         if percorso == base + "ElencoImmobili.do":
             prov = q.get("prov") or self.stato.ultima_provincia
             self.stato.ultima_provincia = prov
+            # 21/12/2026: come la pagina reale, prima del «Seleziona» c'è «Ispezione ipotecaria» con un solo argomento
             righe = "".join(f"""<tr><td>{html.escape(ind)}</td><td>{v.split('#')[3]}</td><td>{v.split('#')[4]}</td><td>{v.split('#')[7]}</td>
+                <td><button type="submit" name="submit" value="Ispezione Ipotecaria" onclick='setHiddenFields("{v}")'>Ricerca</button></td>
                 <td><input type="button" value="Seleziona" onclick='setHiddenFields("{v}","{c}")'></td></tr>"""
                 for v, c, ind in (self.stato.omonimi.get(self.stato.omonimo, {}) if self.stato.omonimi
                                   else IMMOBILI_PERSONALI).get(prov, []))

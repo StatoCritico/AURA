@@ -229,7 +229,7 @@ class ClientSister:
 
     async def crea_lavoro(self, sessione_id: str, riferimento: str, elementi: list[dict[str, Any]] | str,
                           pausa_secondi: float = 3, documenti: list[str] | None = None,
-                          solo_elenco: bool = False) -> dict[str, Any]:  # fmt: skip
+                          solo_elenco: bool = False, visure_soggetto: str | None = None) -> dict[str, Any]:  # fmt: skip
         """`elementi` = elenco del contratto o "tutti" (canale personale); con "tutti" i documenti
         chiesti vanno in `documenti` (campo in più del corpo, vedi aura_visure_sister.md)."""
         corpo: dict[str, Any] = {"riferimento": str(riferimento), "elementi": elementi, "pausa_secondi": pausa_secondi}
@@ -237,6 +237,8 @@ class ClientSister:
             corpo["documenti"] = list(documenti)
         if solo_elenco:  # 21/12/2026: solo l'elenco degli immobili (canale personale), nessun documento
             corpo["solo_elenco"] = True
+        if visure_soggetto:  # «sintetica» o «analitica»: dopo l'elenco, una per denominazione × provincia
+            corpo["visure_soggetto"] = visure_soggetto
         return await self._json("POST", f"/sessioni/{quote(_id(sessione_id, 'della sessione'))}/lavori", "Lavoro",
                                 json=corpo)  # fmt: skip
 

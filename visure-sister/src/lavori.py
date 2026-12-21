@@ -50,6 +50,7 @@ class Lavoro:
     cancellato: bool = False
     # 21/12/2026: «solo elenco» (canale personale): gli immobili con le colonne visibili, nessun documento
     solo_elenco: bool = False
+    visure_soggetto: str | None = None  # «sintetica» o «analitica»: dopo l'elenco, una per denominazione × provincia
     elenco: list[dict] | None = None
     ricognizione: dict | None = None
     note: list[str] = field(default_factory=list)
@@ -114,6 +115,9 @@ def valida_elemento(e, i: int, predefiniti: list[str] | None) -> dict:
         "particella": _testo(e.get("particella"), "particella", 10, True),
         "subalterno": _testo(e.get("subalterno"), "subalterno", 10),
     }
+    # 21/12/2026: denominazione dell'ente (indice nella pagina degli omonimi) in cui l'elenco ha trovato l'immobile
+    if isinstance(e.get("omonimo"), int) and not isinstance(e.get("omonimo"), bool) and 0 <= e["omonimo"] < 100:
+        el["omonimo"] = e["omonimo"]
     if not el["comune"] and not el["belfiore"]:
         raise ErroreSessione(422, f"elemento {i + 1}: comune o belfiore obbligatorio")
     if e.get("documenti") is not None:
@@ -153,6 +157,9 @@ class GestoreLavori:
         if sess.stato not in ("pronta", "occupata"):
             raise ErroreSessione(409, f"la sessione non è pronta (stato «{sess.stato}»): completa l'accesso")
         solo_elenco = corpo.get("solo_elenco") is True
+        visure_soggetto = corpo.get("visure_soggetto")
+        if visure_soggetto is not None and (not solo_elenco or visure_soggetto not in portale.SEL_PERSONALE_VISURA_SOGGETTO):
+            raise ErroreSessione(422, "«visure_soggetto» vale con «solo_elenco»: sintetica o analitica")
         predefiniti = _documenti(corpo["documenti"], "lavoro") if corpo.get("documenti") and not solo_elenco else None
         elementi = corpo.get("elementi")
         if solo_elenco and (elementi != "tutti" or sess.canale != "personale"):
@@ -189,6 +196,7 @@ class GestoreLavori:
             cartella=cartella,
             totale=totale,
             solo_elenco=solo_elenco,
+            visure_soggetto=visure_soggetto,
         )
         self.lavori[lavoro_id] = lavoro
         sess.coda.put_nowait(lavoro)
@@ -313,7 +321,13 @@ class GestoreLavori:
                         primo_f = next((e for e in elementi if e["catasto"] == "F"), elementi[0])
                         lavoro.ricognizione = await flussi.ricognizione_personale(pagina, primo_f, diario)
                     lavoro.ricognizione = {**(lavoro.ricognizione or {}), "albero": albero}
-                    self._concludi(lavoro, "completato", f"{len(elementi)} immobili nell'elenco")
+                    if lavoro.visure_soggetto:
+                        await self._visure_soggetto(sess, lavoro, pagina, albero, diario)
+                        if lavoro.concluso:
+                            return
+                    ok = sum(1 for r in lavoro.risultati if r["esito"] == "ok")
+                    self._concludi(lavoro, "completato", f"{len(elementi)} immobili nell'elenco"
+                                   + (f", {ok} visure per soggetto" if lavoro.visure_soggetto else ""))  # fmt: skip
                     return
                 for el in elementi:
                     el["documenti"] = list(lavoro.documenti)
@@ -344,6 +358,33 @@ class GestoreLavori:
                 sess.messaggio = "Pronta"
             sess.lavoro_corrente = None
             sess.tocca()
+
+    async def _visure_soggetto(self, sess, lavoro, pagina, albero: dict, diario) -> None:
+        """Dopo l'elenco: la visura per soggetto di ogni denominazione × provincia (21/12/2026)."""
+        coppie = [(j, k, x.get("soggetto"), prov) for j, x in enumerate(albero.get("province") or [])
+                  for k, prov in enumerate(x.get("province") or [])]  # fmt: skip
+        lavoro.totale += len(coppie)
+        for n, (j, k, soggetto, provincia) in enumerate(coppie):
+            if lavoro.fermare or not sess.attiva:
+                self._concludi(lavoro, "fermato" if sess.attiva else "errore",
+                               "fermato su richiesta" if sess.attiva else f"sessione {sess.stato}: {sess.messaggio}")  # fmt: skip
+                return
+            if n and lavoro.pausa:
+                await asyncio.sleep(lavoro.pausa)
+            sess.tocca()
+            base = {"chiave": f"soggetto-{j + 1}-{k + 1}", "documento": "visura_soggetto",
+                    "immobile": {"soggetto": soggetto, "provincia": provincia, "omonimo": j, "tipo": lavoro.visure_soggetto}}  # fmt: skip
+            try:
+                f = await flussi.visura_soggetto(pagina, j, k, lavoro.visure_soggetto, lavoro.cartella,
+                                                 f"soggetto_{j + 1:02d}_{k + 1:02d}", self.config.attesa_documento_secondi,
+                                                 diario)  # fmt: skip
+                lavoro.risultati.append({**base, "esito": "ok", "messaggio": "", "file": f.descrivi()})
+            except flussi.NonDisponibile as e:
+                lavoro.risultati.append({**base, "esito": "non_disponibile", "messaggio": str(e), "file": None})
+            except Exception as e:
+                log.warning("Lavoro %s, visura per soggetto %d-%d: %s", lavoro.id, j + 1, k + 1, type(e).__name__)
+                lavoro.risultati.append({**base, "esito": "errore", "messaggio": _messaggio(e), "file": None})
+            lavoro.fatti += 1
 
     async def _documento(self, sess, lavoro, pagina, i, el, documento, diario) -> None:
         immobile = {k: el.get(k) for k in CAMPI_IMMOBILE}
