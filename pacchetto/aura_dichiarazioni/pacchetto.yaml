@@ -13,7 +13,7 @@
 # A ogni rilascio che cambia i contenuti si aumenta la versione.
 
 nome: Dichiarazione conflitto di interessi AURA
-versione: "2026.12-1"  # 21/12/2026: prima versione (modello unico dipendenti ed esterni)
+versione: "2026.12-2"  # 22/12/2026: testo vigente dell'art. 16 del codice e art. 77-bis del D.P.R. 445/2000
 descrizione: >-
   Modello unico della dichiarazione di assenza di cause di conflitto di interessi (art. 16 D.Lgs. 36/2023),
   di incompatibilità e di astensione obbligatoria del RUP, del direttore dell'esecuzione (DEC), del direttore

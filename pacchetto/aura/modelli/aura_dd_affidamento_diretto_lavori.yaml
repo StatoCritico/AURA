@@ -12,6 +12,8 @@
 #   - piattaforma regionale SATER (Intercent-ER) o MePA;
 #   - trasmissione al Collegio Sindacale secondo la legge regionale (dato dell'ente
 #     norma_collegio_sindacale, es. per l'Emilia-Romagna l'art. 18, comma 4, della L.R. 9/2018).
+# Versione 3 (22/12/2026): requisiti e qualificazione secondo l'importo, CCNL equivalente, polizza,
+# penali, garanzia del 5 per cento, conflitto di interessi, CUP per gli investimenti, ricorso a 30 giorni.
 # Riferimenti verificati sul testo vigente del D.Lgs. 36/2023 dopo il correttivo (D.Lgs.
 # 209/2024): art. 50, comma 1, lett. a) (lavori sotto 150.000 euro, anche senza consultare più
 # operatori, con esperienze pregresse idonee); art. 49, comma 6 (deroga alla rotazione sotto
@@ -23,7 +25,7 @@
 # diretto, codice D.Lgs. 36/2023; il campo codice_contratti riceve il codice scelto nell'atto.
 
 codice: AURA_DD_AFFIDAMENTO_DIRETTO_LAVORI
-versione: 2
+versione: 3
 titolo: Determinazione a contrarre e affidamento diretto di lavori (AUSL)
 descrizione: >-
   Provvedimento unico (art. 17, comma 2, D.Lgs. 36/2023) per lavori sotto i 150.000 euro
@@ -42,13 +44,12 @@ classificazione:
 
 domande:
   - id: importo
-    testo: Importo dei lavori, al netto dell'IVA (compresi costi della manodopera e oneri per la sicurezza)
+    testo: Importo dei lavori, al netto dell'IVA (compresi costi della manodopera, oneri per la sicurezza ed eventuali
+      opzioni)
     tipo: importo
     blocca_se: importo >= 150000
-    messaggio_blocco: >-
-      Per lavori di importo pari o superiore a 150.000 euro l'affidamento diretto non è
-      ammesso: serve una procedura negoziata senza bando (art. 50, comma 1, lett. c) e d),
-      D.Lgs. 36/2023).
+    messaggio_blocco: 'Per lavori di importo pari o superiore a 150.000 euro l''affidamento diretto non è ammesso: serve
+      una procedura negoziata senza bando (art. 50, comma 1, lett. c) e d), D.Lgs. 36/2023).'
 
   - id: piattaforma
     testo: Su quale piattaforma di approvvigionamento digitale si affida?
@@ -66,11 +67,41 @@ domande:
       deroga: No, si deroga motivatamente (art. 49, comma 4)
       sotto_5000: Non si applica (importo inferiore a 5.000 euro, art. 49, comma 6)
     vincolo: rotazione == "sotto_5000" implica importo < 5000
+  - id: requisiti_generali
+    testo: Come risultano i requisiti generali dell'affidatario (artt. 94 e 95)?
+    tipo: scelta
+    opzioni:
+      controllati: Controlli conclusi con esito positivo
+      dichiarati: Dichiarazione sostitutiva dell'affidatario (solo sotto 40.000 euro)
+    aiuto: Sotto 40.000 euro basta la dichiarazione sostitutiva, verificabile anche a campione (art. 52 D.Lgs. 36/2023);
+      da 40.000 euro i controlli si concludono prima di affidare.
+    blocca_se: requisiti_generali == "dichiarati" and importo >= 40000
+    messaggio_blocco: 'Da 40.000 euro la sola dichiarazione non basta: servono i controlli sui requisiti con esito positivo
+      prima dell''affidamento (artt. 17 e 52 D.Lgs. 36/2023).'
+  - id: qualificazione
+    testo: Come dimostra l'impresa la qualificazione per i lavori?
+    tipo: scelta
+    opzioni:
+      soa: Attestazione SOA adeguata
+      requisiti_150: Requisiti tecnico-organizzativi per lavori fino a 150.000 euro
+    aiuto: 'Sotto i 150.000 euro la SOA non è richiesta: se l''impresa la possiede basta, altrimenti servono i requisiti
+      dell''art. 28, comma 1, dell''allegato II.12 al D.Lgs. 36/2023.'
+  - id: applicazione_ccnl
+    testo: Quale contratto collettivo applica l'affidatario?
+    tipo: scelta
+    opzioni:
+      stesso: Quello indicato dalla stazione appaltante
+      equivalente: Un altro, con tutele equivalenti già verificate
+    aiuto: Prima di affidare si acquisisce la dichiarazione dell'affidatario (art. 11, commi 3 e 4, D.Lgs. 36/2023).
 
   - id: cup
     testo: L'intervento ha un CUP?
     tipo: si_no
-    aiuto: Obbligatorio per i progetti di investimento pubblico (art. 11 L. 3/2003), di norma per le manutenzioni straordinarie.
+    aiuto: 'Obbligatorio per i progetti di investimento pubblico, di norma per le manutenzioni straordinarie: se manca,
+      l''atto che autorizza l''investimento è nullo (art. 11, comma 2-bis, L. 3/2003).'
+    blocca_se: cup == false and investimento == "investimenti"
+    messaggio_blocco: 'Una spesa del piano degli investimenti è un investimento pubblico: serve il CUP (art. 11, comma
+      2-bis, L. 3/2003).'
 
   - id: piu_imprese
     testo: Nel cantiere è prevista la presenza di più imprese esecutrici, anche non contemporanea?
@@ -80,7 +111,30 @@ domande:
   - id: garanzia
     testo: Si richiede la garanzia definitiva?
     tipo: si_no
-    aiuto: Negli affidamenti diretti la stazione appaltante può non richiederla in casi motivati (art. 53, comma 4, D.Lgs. 36/2023).
+    aiuto: È pari al 5 per cento. Negli affidamenti diretti la stazione appaltante può non richiederla in casi motivati
+      (art. 53, comma 4, D.Lgs. 36/2023).
+  - id: penali_dove
+    testo: Dove si stabiliscono le penali per il ritardo?
+    tipo: scelta
+    opzioni:
+      contratto: Nel contratto o nel capitolato
+      atto: In questo atto
+  - id: penale_per_mille
+    testo: Penale per ogni giorno di ritardo (per mille dell'importo netto contrattuale)
+    tipo: numero
+    se: penali_dove == "atto"
+    aiuto: Tra 0,5 e 1,5 per mille, in base alle conseguenze del ritardo (art. 126 D.Lgs. 36/2023).
+    blocca_se: penali_dove == "atto" and (penale_per_mille < 0.5 or penale_per_mille > 1.5)
+    messaggio_blocco: La penale giornaliera deve stare tra lo 0,5 e l'1,5 per mille dell'importo netto contrattuale
+      (art. 126, comma 1, D.Lgs. 36/2023).
+  - id: conflitto_assente
+    testo: Il responsabile del procedimento e chi firma confermano di non avere conflitti di interessi, neppure potenziali?
+    tipo: si_no
+    aiuto: 'Art. 6-bis L. 241/1990: chi ha un conflitto di interessi si astiene e lo segnala. Rispondi sì solo dopo
+      averlo verificato con gli interessati.'
+    blocca_se: conflitto_assente == false
+    messaggio_blocco: 'Chi ha un conflitto di interessi, anche potenziale, non può istruire né firmare l''atto: va segnalato
+      e sostituito (art. 6-bis L. 241/1990).'
 
   - id: investimento
     testo: Come è finanziata la spesa?
@@ -141,7 +195,7 @@ campi:
   importo_iva_inclusa: {etichetta: "Importo complessivo IVA inclusa (euro)", tipo: importo}
   esperienze_idonee: {etichetta: Esperienze pregresse idonee dell'impresa, tipo: testo_lungo}
   motivo_deroga_rotazione: {etichetta: Motivazione della deroga alla rotazione, tipo: testo_lungo}
-  ccnl: {etichetta: "CCNL applicato (indicato dalla stazione appaltante, con codice CNEL)", tipo: testo,
+  ccnl: {etichetta: "CCNL indicato dalla stazione appaltante (con codice CNEL)", tipo: testo,
          aiuto: "Es. CCNL Edilizia Industria (F012)."}
   termine_esecuzione: {etichetta: Tempo utile per l'esecuzione, tipo: testo, aiuto: "Es. 60 giorni naturali e consecutivi dalla consegna dei lavori."}
   rup: {etichetta: Responsabile unico del progetto (RUP), tipo: testo, fonte: profilo}
@@ -159,10 +213,25 @@ campi:
     etichetta: Norma regionale sulla trasmissione degli atti al Collegio Sindacale
     tipo: testo
     fonte: ente
-    aiuto: "Es. dell'art. 18, comma 4, della L.R. Emilia-Romagna 1° giugno 2018, n. 9. Se la regione non la prevede, togliere il capoverso."
+    aiuto: "Es. dell'art. 18, comma 4, della L.R. Emilia-Romagna 16 luglio 2018, n. 9. Se la regione non la prevede, togliere il capoverso."
   data_adozione: {etichetta: Data di adozione, tipo: data}
   responsabile_procedimento: {etichetta: Responsabile del procedimento, tipo: testo, fonte: profilo}
   firmatario: {etichetta: Direttore della U.O. (o dirigente delegato), tipo: testo, fonte: profilo}
+  attestazione_soa:
+    etichetta: Attestazione SOA dell'impresa (categoria e classifica)
+    tipo: testo
+  categoria_lavori:
+    etichetta: Categoria prevalente dei lavori
+    tipo: testo
+    aiuto: Es. OG1, OG11, OS28.
+  ccnl_operatore:
+    etichetta: CCNL applicato dall'impresa (con codice CNEL)
+    tipo: testo
+  polizza_somma:
+    etichetta: Somma assicurata per i danni alle opere (euro)
+    tipo: importo
+    predefinito: '{{importo_offerta}}'
+    aiuto: Di norma l'importo del contratto; di più se vanno coperte opere o impianti preesistenti.
 
 fasi:
   - numero: 1
@@ -253,12 +322,11 @@ fasi:
           - id: esigenza
             testo: "Considerato che si rende necessario eseguire i lavori di {{descrizione_lavori}} presso {{presidio}}: {{esigenza}};"
           - id: progetto
-            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art41"]
-            testo: >-
-              Visto il progetto dei lavori ({{progetto_estremi}}), che prevede lavori soggetti a
-              ribasso per euro {{importo_lavori_ribasso}}, costi della manodopera per euro
-              {{costo_manodopera}} e oneri per la sicurezza per euro {{oneri_sicurezza}}, questi
-              ultimi non soggetti a ribasso ai sensi dell'art. 41, comma 14, del D.Lgs. 36/2023;
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art41
+            testo: Visto il progetto dei lavori ({{progetto_estremi}}), che prevede lavori soggetti a ribasso per euro {{importo_lavori_ribasso}},
+              costi della manodopera per euro {{costo_manodopera}} e oneri per la sicurezza per euro {{oneri_sicurezza}}, questi
+              ultimi due scorporati dall'importo soggetto a ribasso ai sensi dell'art. 41, comma 14, del D.Lgs. 36/2023;
           - id: piattaforma
             se: piattaforma != "altra"
             norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art25"]
@@ -290,17 +358,52 @@ fasi:
             norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art49"]
             testo: Dato atto che, trattandosi di affidamento di importo inferiore a 5.000 euro, è consentito derogare al principio di rotazione ai sensi dell'art. 49, comma 6, del D.Lgs. 36/2023;
           - id: requisiti
-            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art94"]
-            testo: >-
-              Dato atto che sono state svolte con esito positivo le verifiche sul possesso dei
-              requisiti di ordine generale (artt. 94 e seguenti del D.Lgs. 36/2023) tramite il
-              Fascicolo virtuale dell'operatore economico (FVOE);
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art94
+            testo: Dato atto che sono state svolte con esito positivo le verifiche sul possesso dei requisiti di ordine generale
+              (artt. 94 e 95 del D.Lgs. 36/2023) tramite il Fascicolo virtuale dell'operatore economico (FVOE);
+            se: requisiti_generali == "controllati"
+          - id: requisiti_autocertificati
+            testo: Dato atto che l'impresa ha attestato con dichiarazione sostitutiva il possesso dei requisiti di ordine generale
+              di cui agli artt. 94 e 95 del D.Lgs. 36/2023, ai sensi dell'art. 52, comma 1, del medesimo decreto, e che le dichiarazioni
+              sono soggette a verifica, anche a campione, con le conseguenze previste dal comma 2 in caso di esito negativo;
+            se: requisiti_generali == "dichiarati"
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art52
+          - id: requisiti_soa
+            testo: Dato atto che l'impresa è in possesso dell'attestazione di qualificazione SOA {{attestazione_soa}}, adeguata
+              alla categoria prevalente dei lavori ({{categoria_lavori}});
+            se: qualificazione == "soa"
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art100
+          - id: requisiti_sotto_soglia
+            testo: Dato atto che, trattandosi di lavori di importo inferiore a 150.000 euro, per i quali non è richiesta l'attestazione
+              SOA, l'impresa possiede i requisiti di ordine tecnico-organizzativo previsti dall'art. 28, comma 1, dell'allegato
+              II.12 al D.Lgs. 36/2023 per la categoria prevalente dei lavori ({{categoria_lavori}});
+            se: qualificazione == "requisiti_150"
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art100
           - id: ccnl
-            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art11"]
-            testo: Dato atto che, ai sensi dell'art. 11, comma 2, del D.Lgs. 36/2023, il contratto collettivo applicato, indicato dalla stazione appaltante e confermato dall'impresa, è il {{ccnl}};
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art11
+            testo: Dato atto che, ai sensi dell'art. 11, comma 2, del D.Lgs. 36/2023, il contratto collettivo applicato, indicato
+              dalla stazione appaltante e confermato dall'impresa, è il {{ccnl}};
+            se: applicazione_ccnl == "stesso"
+          - id: ccnl_equivalente
+            testo: Dato atto che, ai sensi dell'art. 11 del D.Lgs. 36/2023, il contratto collettivo indicato dalla stazione
+              appaltante è il {{ccnl}} e che l'impresa applica il {{ccnl_operatore}}, di cui ha dichiarato l'equivalenza delle
+              tutele, verificata dalla stazione appaltante;
+            se: applicazione_ccnl == "equivalente"
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art11
           - id: forma_contratto
             norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art18"]
             testo: Dato atto che il contratto è stipulato mediante corrispondenza secondo l'uso commerciale, ai sensi dell'art. 18, comma 1, del D.Lgs. 36/2023;
+          - id: conflitto_interessi
+            testo: Dato atto che il responsabile del procedimento e il sottoscritto dichiarano di non trovarsi in situazione
+              di conflitto, anche potenziale, di interessi, ai sensi dell'art. 6-bis della L. 241/1990;
+            norme:
+              - urn:nir:stato:legge:1990-08-07;241~art6bis
 
   - numero: 3
     titolo: Dispositivo
@@ -322,6 +425,13 @@ fasi:
             testo: di dare atto che il presente provvedimento costituisce decisione di contrarre ai sensi dell'art. 17, comma 2, del D.Lgs. 36/2023;
           - id: d_termine
             testo: di stabilire che i lavori siano eseguiti entro {{termine_esecuzione}};
+          - id: d_penali
+            testo: di stabilire che per ogni giorno di ritardo nell'ultimazione dei lavori si applica una penale nella misura
+              di {{penale_per_mille}} per mille dell'importo netto contrattuale, nel limite complessivo del 10 per cento di
+              tale importo, ai sensi dell'art. 126 del D.Lgs. 36/2023;
+            se: penali_dove == "atto"
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art126
       - titolo: Spesa
         capoversi:
           - id: d_spesa_bilancio
@@ -346,19 +456,34 @@ fasi:
             testo: di individuare quale coordinatore per la sicurezza in fase di esecuzione, ai sensi dell'art. 90 del D.Lgs. 81/2008, {{coordinatore_esecuzione}};
           - id: d_garanzia
             se: garanzia
-            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art53"]
-            testo: di richiedere all'impresa la garanzia definitiva ai sensi degli artt. 53 e 117 del D.Lgs. 36/2023;
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art53
+            testo: di richiedere all'impresa la garanzia definitiva, pari al 5 per cento dell'importo contrattuale, ai sensi
+              degli artt. 53 e 117 del D.Lgs. 36/2023;
           - id: d_no_garanzia
             se: not garanzia
             norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art53"]
             testo: "di non richiedere la garanzia definitiva ai sensi dell'art. 53, comma 4, del D.Lgs. 36/2023, per le seguenti ragioni: {{motivo_no_garanzia}};"
+          - id: d_polizza
+            testo: di stabilire che l'impresa consegni, almeno dieci giorni prima della consegna dei lavori, la polizza di assicurazione
+              per i danni alle opere e agli impianti, anche preesistenti, per una somma assicurata di euro {{polizza_somma}},
+              e per la responsabilità civile verso terzi, ai sensi dell'art. 117, comma 10, del D.Lgs. 36/2023;
+            facoltativo: true
+            incluso: true
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art117
+            aiuto: Il massimale per la responsabilità civile è il 5 per cento della somma assicurata, tra 500.000 e 5.000.000
+              di euro. Toglilo solo se la polizza è già regolata nel contratto.
           - id: d_tracciabilita
             testo: di dare atto che l'impresa assume gli obblighi di tracciabilità dei flussi finanziari di cui all'art. 3 della L. 13 agosto 2010, n. 136;
       - titolo: Pubblicità
         capoversi:
           - id: d_trasparenza
-            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art28"]
-            testo: di disporre la pubblicazione del presente atto all'Albo on line aziendale e nella sezione Amministrazione trasparente, ai sensi dell'art. 28 del D.Lgs. 36/2023 e del D.Lgs. 33/2013;
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art28
+            testo: di disporre la pubblicazione del presente atto all'Albo on line aziendale e nella sezione Amministrazione
+              trasparente e la trasmissione dei dati alla Banca dati nazionale dei contratti pubblici, ai sensi dell'art. 28
+              del D.Lgs. 36/2023 e del D.Lgs. 33/2013;
           - id: d_collegio
             facoltativo: true
             incluso: true
@@ -367,7 +492,8 @@ fasi:
             facoltativo: true
             testo: di trasmettere il presente atto, per l'esecuzione, a {{strutture_esecuzione}};
           - id: d_ricorso
-            testo: di dare atto che contro il presente provvedimento è ammesso ricorso al TAR {{sezione_tar}} nei termini di legge.
+            testo: di dare atto che contro il presente provvedimento è ammesso ricorso al Tribunale amministrativo regionale
+              {{sezione_tar}} entro trenta giorni, ai sensi dell'art. 120 del codice del processo amministrativo (D.Lgs. 104/2010).
 
   - numero: 4
     titolo: Sottoscrizione
@@ -391,4 +517,5 @@ fasi:
 
 scenari:
   - nome: Manutenzione su SATER, rotazione rispettata
-    risposte: {importo: 48000, piattaforma: sater, rotazione: rispettata, cup: false, piu_imprese: false, garanzia: true, investimento: bilancio}
+    risposte: {importo: 48000, piattaforma: sater, rotazione: rispettata, requisiti_generali: controllati, qualificazione: requisiti_150,
+               applicazione_ccnl: stesso, cup: false, piu_imprese: false, garanzia: true, penali_dove: contratto, conflitto_assente: true, investimento: bilancio}

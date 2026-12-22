@@ -82,7 +82,7 @@
     },
     {
       "titolo": "9. Termine di esecuzione e penali",
-      "regola": "Verifica che l'atto indichi il tempo utile per l'ultimazione dei lavori e le penali per il ritardo, comprese tra lo 0,3 e l'1 per mille dell'importo netto contrattuale per giorno e nel limite complessivo del 10 per cento (art. 126 D.Lgs. 36/2023).\nÈ CONFORME se termine e penali sono indicati entro i limiti.\nÈ NON_CONFORME se le penali superano i limiti di legge.\nÈ DUBBIO se manca il termine o le penali.",
+      "regola": "Verifica che l'atto indichi il tempo utile per l'ultimazione dei lavori e le penali per il ritardo, comprese tra lo 0,5 e l'1,5 per mille dell'importo netto contrattuale per giorno e nel limite complessivo del 10 per cento (art. 126 D.Lgs. 36/2023).\nÈ CONFORME se termine e penali sono indicati entro i limiti.\nÈ NON_CONFORME se le penali superano i limiti di legge.\nÈ DUBBIO se manca il termine o le penali.",
       "riferimenti": [
         "urn:nir:stato:decreto.legislativo:2023-03-31;36~art126"
       ],

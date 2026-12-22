@@ -16,7 +16,7 @@
 # Classificazione AURA: fase 02 Nomine, tutti i tipi di contratto, codice D.Lgs. 36/2023.
 
 codice: AURA_NOMINA_RUP
-versione: 1
+versione: 2
 titolo: Nomina del RUP e dei responsabili di fase (AUSL)
 descrizione: >-
   Nomina del Responsabile unico del progetto (art. 15 D.Lgs. 36/2023) nel primo atto di avvio
@@ -41,12 +41,28 @@ domande:
       lavori: Lavori
       servizi: Servizi (anche di ingegneria e architettura)
       forniture: Forniture
+  - id: rup_provenienza
+    testo: Il RUP è dipendente di quale amministrazione?
+    tipo: scelta
+    opzioni:
+      ente: Dell'Azienda
+      altra: Di un'altra amministrazione pubblica
+    aiuto: Un dipendente di un'altra amministrazione si può nominare solo se l'Azienda non ha personale con i requisiti
+      (art. 15, comma 2, D.Lgs. 36/2023).
   - id: responsabili_fase
     testo: Si nominano responsabili di fase (art. 15, comma 4)?
     tipo: si_no
   - id: gruppo_incentivi
     testo: Si costituisce ora il gruppo di lavoro per gli incentivi alle funzioni tecniche (art. 45)?
     tipo: si_no
+  - id: conflitto_assente
+    testo: Chi firma la nomina conferma di non avere conflitti di interessi, neppure potenziali?
+    tipo: si_no
+    aiuto: 'Art. 6-bis L. 241/1990: chi ha un conflitto di interessi si astiene e lo segnala. Rispondi sì solo dopo
+      averlo verificato con gli interessati.'
+    blocca_se: conflitto_assente == false
+    messaggio_blocco: 'Chi ha un conflitto di interessi, anche potenziale, non può istruire né firmare l''atto: va segnalato
+      e sostituito (art. 6-bis L. 241/1990).'
 
 derivati:
   oggetto_tipo:
@@ -67,14 +83,14 @@ campi:
   descrizione_intervento: {etichetta: Descrizione dell'intervento, tipo: testo}
   presidio: {etichetta: Presidio o struttura, tipo: testo}
   importo_stimato: {etichetta: "Importo stimato dell'intervento (euro, IVA esclusa)", tipo: importo}
-  cup: {etichetta: CUP (se già assegnato), tipo: cup, obbligatorio: false}
-  programmazione: {etichetta: Programma o piano in cui l'intervento è inserito (estremi), tipo: testo, obbligatorio: false,
+  cup: {etichetta: CUP (se già assegnato), tipo: cup}
+  programmazione: {etichetta: Programma o piano in cui l'intervento è inserito (estremi), tipo: testo,
                    aiuto: "Es. programma triennale dei lavori pubblici 2027-2029, piano investimenti aziendale."}
   rup: {etichetta: RUP (nome e qualifica), tipo: testo, aiuto: "Es. Ing. Mario Rossi, Dirigente ingegnere della U.O. ..."}
   requisiti_rup: {etichetta: Requisiti e competenze del RUP (allegato I.2), tipo: testo_lungo,
-                  aiuto: "Titolo di studio, esperienza nelle attività di programmazione, progettazione, affidamento o esecuzione."}
+                  aiuto: "Lavori e servizi di ingegneria: tecnico abilitato, o con almeno cinque anni di esperienza; per tutti, titolo di studio ed esperienza adeguati all'importo (artt. 4 e 5 dell'allegato I.2). Indicare titolo ed esperienza nelle attività di programmazione, progettazione, affidamento o esecuzione."}
   responsabile_fase_affidamento: {etichetta: Responsabile della fase di affidamento, tipo: testo}
-  responsabile_fase_altre: {etichetta: "Responsabile delle fasi di programmazione, progettazione ed esecuzione", tipo: testo, obbligatorio: false}
+  responsabile_fase_altre: {etichetta: "Responsabile delle fasi di programmazione, progettazione ed esecuzione", tipo: testo}
   gruppo_lavoro:
     etichetta: Gruppo di lavoro per le funzioni tecniche
     tipo: elenco
@@ -84,6 +100,14 @@ campi:
       funzione: {etichetta: Funzione, tipo: testo, aiuto: "Es. progettazione, direzione dei lavori, collaudo, supporto al RUP."}
   data_adozione: {etichetta: Data di adozione, tipo: data}
   firmatario: {etichetta: Direttore della U.O. (o dirigente delegato), tipo: testo, fonte: profilo}
+  amministrazione_rup:
+    etichetta: Amministrazione di cui il RUP è dipendente
+    tipo: testo
+  sezione_tar:
+    etichetta: TAR competente (sede)
+    tipo: testo
+    fonte: ente
+    aiuto: Es. Lazio - Roma.
 
 fasi:
   - numero: 1
@@ -132,8 +156,11 @@ fasi:
               {{importo_stimato}} IVA esclusa;
           - id: programmazione
             facoltativo: true
-            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art37"]
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art37
             testo: Dato atto che l'intervento è inserito nel {{programmazione}}, ai sensi dell'art. 37 del D.Lgs. 36/2023;
+            aiuto: Dovuta per lavori da 150.000 euro e per servizi e forniture da 140.000 euro (art. 37 D.Lgs. 36/2023); sotto
+              queste soglie si può togliere.
           - id: cup
             facoltativo: true
             incluso: false
@@ -172,6 +199,17 @@ fasi:
         capoversi:
           - id: requisiti
             testo: "Ritenuto che {{rup}} possieda i requisiti e le competenze professionali adeguate all'incarico: {{requisiti_rup}};"
+          - id: rup_altra_amministrazione
+            testo: Dato atto che nell'organico dell'Azienda non è disponibile personale in possesso dei requisiti richiesti
+              e che {{rup}} è dipendente di {{amministrazione_rup}}, come consentito dall'art. 15, comma 2, del D.Lgs. 36/2023;
+            se: rup_provenienza == "altra"
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art15
+          - id: conflitto_interessi
+            testo: Dato atto che il sottoscritto dichiara di non trovarsi in situazione di conflitto, anche potenziale, di interessi,
+              ai sensi dell'art. 6-bis della L. 241/1990;
+            norme:
+              - urn:nir:stato:legge:1990-08-07;241~art6bis
 
   - numero: 3
     titolo: Dispositivo
@@ -207,6 +245,13 @@ fasi:
         capoversi:
           - id: d_trasparenza
             testo: di disporre la pubblicazione del presente atto all'Albo on line aziendale e nella sezione Amministrazione trasparente;
+          - id: d_ricorso
+            testo: di dare atto che contro il presente provvedimento è ammesso ricorso al Tribunale amministrativo regionale
+              {{sezione_tar}} entro sessanta giorni oppure, in alternativa, ricorso straordinario al Presidente della Repubblica
+              entro centoventi giorni;
+            facoltativo: true
+            incluso: false
+            aiuto: 'La nomina è un atto interno: aggiungilo solo se l''atto produce effetti verso terzi.'
           - id: d_comunicazione
             testo: di comunicare il presente atto ai soggetti nominati.
 
@@ -228,4 +273,4 @@ fasi:
 
 scenari:
   - nome: Lavori con responsabile della fase di affidamento
-    risposte: {tipo_intervento: lavori, responsabili_fase: true, gruppo_incentivi: false}
+    risposte: {tipo_intervento: lavori, rup_provenienza: ente, responsabili_fase: true, gruppo_incentivi: false, conflitto_assente: true}

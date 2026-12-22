@@ -3,6 +3,15 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 22/12/2026 – Modelli di atto: norme e controlli aggiornati
+
+- **Modelli AURA** (`pacchetto/aura`, 2026.12-3): affidamento diretto di lavori (requisiti secondo l'importo, qualificazione, penali
+  0,5-1,5 per mille, polizza, blocco senza CUP per gli investimenti), liquidazione del SAL (norme applicabili dal 1/1/2027, contratti
+  con il D.Lgs. 50/2016, quote dei subappaltatori, recupero dell'anticipazione), nomina del RUP, approvazione del progetto; ricorso
+  con i termini. Le domande nuove sono obbligatorie: le bozze già aperte vanno completate.
+- **Dichiarazione di conflitto di interessi** (`pacchetto/aura_dichiarazioni`, 2026.12-2): testo vigente dell'art. 16 del codice.
+- Checklist dell'affidamento di lavori: penali secondo l'art. 126 dopo il correttivo. Nessuna migrazione, nessuna ricostruzione.
+
 ## 22/12/2026 – Modulo del RUP: correzioni dalle prove
 
 - **Importi dal preventivo**: caricato il preventivo, `POST /contratti/proposte/<id>/compila-importi` compila i campi ancora

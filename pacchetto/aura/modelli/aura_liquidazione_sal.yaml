@@ -13,11 +13,16 @@
 #     pagamenti); D.P.R. 602/1973, art. 48-bis (verifica inadempimenti sopra 5.000 euro);
 #     regolarità contributiva (DURC).
 #
-# Classificazione AURA: fase 10 Contabilità e pagamenti, tutti i tipi di contratto, codice
-# D.Lgs. 36/2023 (per i contratti nati con il D.Lgs. 50/2016 serve una variante: art. 113-bis).
+#   - contratti nati con il D.Lgs. 50/2016 (anche applicativi di accordi quadro precedenti):
+#     artt. 113-bis (certificati), 30, commi 5 e 5-bis (DURC e ritenuta), 105, comma 13
+#     (pagamento diretto dei subappaltatori);
+#   - dal 1° gennaio 2027: art. 144 del D.Lgs. 33/2025 al posto dell'art. 48-bis D.P.R. 602/1973
+#     e art. 65 del D.Lgs. 10/2026 al posto dell'art. 17-ter D.P.R. 633/1972.
+#
+# Classificazione AURA: contabilità e pagamenti, tutti i tipi di contratto.
 
 codice: AURA_LIQUIDAZIONE_SAL
-versione: 1
+versione: 2
 titolo: Liquidazione dello stato di avanzamento lavori (AUSL)
 descrizione: >-
   Presa d'atto del SAL e del certificato di pagamento emesso dal RUP (art. 125 D.Lgs.
@@ -31,22 +36,108 @@ formula_dispositivo: DETERMINA
 classificazione:
   fasi: ["49"]                 # 49_Contab (fasi v06)
   tipi_contratto: []
-  codici: [D.Lgs. 36/2023]
+  codici: [D.Lgs. 36/2023, D.Lgs. 50/2016]
   campo_codice: codice_contratti
 
 domande:
+  - id: codice_applicabile
+    testo: Quale codice dei contratti si applica al contratto?
+    tipo: scelta
+    opzioni:
+      dlgs_36: D.Lgs. 36/2023 (procedure dal 1/7/2023)
+      dlgs_50: D.Lgs. 50/2016 (contratti precedenti)
+    aiuto: Per i contratti applicativi conta l'accordo quadro da cui derivano.
+  - id: atto_dal_2027
+    testo: L'atto è adottato dal 1° gennaio 2027 in poi?
+    tipo: si_no
+    aiuto: Da quella data le norme sulla scissione dei pagamenti e sulla verifica dei debiti sono nei testi unici (D.Lgs.
+      10/2026 e 33/2025). Se una legge rinvia ancora i testi unici, rispondi no.
   - id: anticipazione
     testo: All'impresa è stata corrisposta l'anticipazione del prezzo?
     tipo: si_no
+  - id: recupero_stato
+    testo: A che punto è il recupero dell'anticipazione?
+    tipo: scelta
+    se: anticipazione
+    opzioni:
+      in_corso: In corso, anche con questo SAL
+      completato: Già completato con i SAL precedenti
+      sospeso: Sospeso su richiesta dell'impresa
+    aiuto: La sospensione è ammessa per il tempo strettamente necessario e non oltre il 31 dicembre 2026, salvo proroghe;
+      mai per interventi finanziati anche in parte dal PNRR (art. 1-bis D.L. 107/2026, conv. L. 152/2026).
   - id: subappalto
-    testo: Ci sono subappaltatori da pagare direttamente (art. 119, comma 11)?
+    testo: Ci sono subappaltatori da pagare direttamente (art. 119, comma 11, D.Lgs. 36/2023 o art. 105, comma 13, D.Lgs.
+      50/2016)?
     tipo: si_no
+    aiuto: Micro o piccola impresa, inadempimento dell'appaltatore, oppure richiesta del subappaltatore se la natura
+      del contratto lo consente.
+  - id: motivo_pagamento_diretto
+    testo: Perché si pagano direttamente?
+    tipo: scelta
+    se: subappalto
+    opzioni:
+      piccola: Sono micro o piccole imprese
+      inadempimento: L'appaltatore non li ha pagati
+      richiesta: Lo hanno chiesto e la natura del contratto lo consente
+  - id: subappaltatori_nel_sal
+    testo: Nei lavori di questo SAL hanno lavorato subappaltatori?
+    tipo: si_no
+    aiuto: Se sì serve anche il loro DURC, qualunque sia il modo in cui sono pagati.
+    blocca_se: subappalto and subappaltatori_nel_sal == false
+    messaggio_blocco: 'Hai indicato subappaltatori da pagare direttamente: allora hanno lavorato in questo SAL.'
   - id: importo_pagamento
     testo: Importo da pagare, IVA esclusa
     tipo: importo
+  - id: durc_esito
+    testo: Il DURC è regolare?
+    tipo: scelta
+    opzioni:
+      regolare: Sì, per l'impresa e per gli eventuali subappaltatori
+      irregolare: 'No: si trattiene l''importo dovuto e si paga agli enti'
+    aiuto: Con un DURC irregolare la stazione appaltante trattiene dal pagamento l'inadempienza e la versa a INPS, INAIL
+      e casse edili.
+  - id: conflitto_assente
+    testo: Il responsabile del procedimento e chi firma confermano di non avere conflitti di interessi, neppure potenziali?
+    tipo: si_no
+    aiuto: 'Art. 6-bis L. 241/1990: chi ha un conflitto di interessi si astiene e lo segnala. Rispondi sì solo dopo
+      averlo verificato con gli interessati.'
+    blocca_se: conflitto_assente == false
+    messaggio_blocco: 'Chi ha un conflitto di interessi, anche potenziale, non può istruire né firmare l''atto: va segnalato
+      e sostituito (art. 6-bis L. 241/1990).'
 
 derivati:
   verifica_48bis: importo_pagamento > 5000
+  rif_certificato:
+    - se: codice_applicabile == "dlgs_50"
+      valore: dell'art. 113-bis del D.Lgs. 50/2016
+    - valore: dell'art. 125, comma 5, del D.Lgs. 36/2023
+  rif_ritenuta:
+    - se: codice_applicabile == "dlgs_50"
+      valore: l'art. 30, comma 5-bis, del D.Lgs. 50/2016
+    - valore: l'art. 11, comma 6, del D.Lgs. 36/2023
+  rif_durc:
+    - se: codice_applicabile == "dlgs_50"
+      valore: dell'art. 30, comma 5, del D.Lgs. 50/2016
+    - valore: dell'art. 11, comma 6, del D.Lgs. 36/2023
+  rif_pagamento_diretto:
+    - se: codice_applicabile == "dlgs_50"
+      valore: dell'art. 105, comma 13, del D.Lgs. 50/2016
+    - valore: dell'art. 119, comma 11, del D.Lgs. 36/2023
+  motivo_diretto:
+    - se: motivo_pagamento_diretto == "piccola"
+      valore: in quanto micro o piccole imprese
+    - se: motivo_pagamento_diretto == "inadempimento"
+      valore: per inadempimento dell'appaltatore
+    - se: motivo_pagamento_diretto == "richiesta"
+      valore: su loro richiesta
+  rif_split:
+    - se: atto_dal_2027
+      valore: l'art. 65 del testo unico IVA (D.Lgs. 19 gennaio 2026, n. 10)
+    - valore: l'art. 17-ter del D.P.R. 26 ottobre 1972, n. 633
+  rif_riscossione:
+    - se: atto_dal_2027
+      valore: all'art. 144 del testo unico in materia di versamenti e di riscossione (D.Lgs. 24 marzo 2025, n. 33)
+    - valore: all'art. 48-bis del D.P.R. 29 settembre 1973, n. 602
 
 campi:
   ente: {etichetta: Azienda, tipo: testo, fonte: ente}
@@ -70,7 +161,7 @@ campi:
   direttore_lavori: {etichetta: Direttore dei lavori, tipo: testo}
   importo_progressivo: {etichetta: "Importo progressivo dei lavori eseguiti (euro, IVA esclusa)", tipo: importo}
   ritenuta: {etichetta: "Ritenuta dello 0,50% sull'importo progressivo (euro)", tipo: importo}
-  recupero_anticipazione: {etichetta: "Recupero dell'anticipazione (euro)", tipo: importo}
+  recupero_anticipazione: {etichetta: "Recupero dell'anticipazione, totale fino a questo SAL (euro)", tipo: importo}
   pagamenti_precedenti: {etichetta: "Certificati di pagamento precedenti (euro)", tipo: importo}
   numero_certificato: {etichetta: Numero del certificato di pagamento, tipo: numero}
   data_certificato: {etichetta: Data del certificato di pagamento del RUP, tipo: data}
@@ -78,13 +169,40 @@ campi:
   aliquota_iva: {etichetta: "Aliquota IVA (%)", tipo: numero, predefinito: "22"}
   importo_iva: {etichetta: "IVA (euro)", tipo: importo}
   fattura: {etichetta: Fattura (numero e data), tipo: testo}
-  durc: {etichetta: DURC regolare (protocollo e scadenza), tipo: testo}
-  esito_48bis: {etichetta: Esito della verifica presso l'Agenzia delle entrate-Riscossione, tipo: testo, predefinito: "soggetto non inadempiente"}
+  durc: {etichetta: DURC regolare dell'impresa (protocollo e scadenza), tipo: testo}
+  esito_48bis: {etichetta: Esito della verifica presso l'Agenzia delle entrate-Riscossione, tipo: testo, aiuto: "Es. soggetto non inadempiente. Se risulta inadempiente il pagamento va sospeso per la parte dovuta: non adottare la liquidazione così com'è."}
   subappaltatori: {etichetta: Subappaltatori e importi da pagare direttamente, tipo: testo_lungo}
   conto_economico: {etichetta: Conto del piano dei conti o del piano investimenti, tipo: testo}
   data_adozione: {etichetta: Data di adozione, tipo: data}
   responsabile_procedimento: {etichetta: Responsabile del procedimento, tipo: testo, fonte: profilo}
   firmatario: {etichetta: Direttore della U.O. (o dirigente delegato), tipo: testo, fonte: profilo}
+  importo_impresa:
+    etichetta: Quota da pagare all'impresa (euro, IVA esclusa)
+    tipo: importo
+  importo_subappaltatori:
+    etichetta: Quota da pagare ai subappaltatori (euro, IVA esclusa)
+    tipo: importo
+    aiuto: Con la quota dell'impresa deve fare l'importo da pagare.
+  durc_subappaltatori:
+    etichetta: DURC regolari dei subappaltatori (impresa, protocollo, scadenza)
+    tipo: testo_lungo
+  durc_irregolare:
+    etichetta: DURC irregolare (impresa, protocollo e data)
+    tipo: testo
+  importo_inadempienza:
+    etichetta: Importo da trattenere e versare agli enti (euro)
+    tipo: importo
+  enti_previdenziali:
+    etichetta: Enti a cui si versa
+    tipo: testo
+    aiuto: Es. INPS e Cassa edile.
+  richiesta_sospensione:
+    etichetta: Richiesta dell'impresa e atto che sospende il recupero (estremi)
+    tipo: testo
+  norma_sospensione:
+    etichetta: Norma che consente la sospensione
+    tipo: testo
+    predefinito: dell'art. 1-bis del D.L. 26 giugno 2026, n. 107, convertito dalla L. 7 agosto 2026, n. 152
 
 fasi:
   - numero: 1
@@ -133,33 +251,40 @@ fasi:
               {{lavori_al}}, per un importo progressivo di euro {{importo_progressivo}} IVA
               esclusa;
           - id: certificato
-            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art125"]
-            testo: >-
-              il RUP {{rup}} ha emesso in data {{data_certificato}} il certificato di pagamento
-              n. {{numero_certificato}} ai sensi dell'art. 125, comma 5, del D.Lgs. 36/2023;
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art125
+            testo: il RUP {{rup}} ha emesso in data {{data_certificato}} il certificato di pagamento n. {{numero_certificato}}
+              ai sensi {{rif_certificato}};
       - titolo: Normativa
         formula: Visti
         riferimenti_libreria: true
         capoversi:
           - id: visto_codice
-            testo: il {{codice_contratti}} "Codice dei contratti pubblici" e s.m.i., in particolare l'art. 125 e l'allegato II.14;
+            testo: il {{codice_contratti}} "Codice dei contratti pubblici" e s.m.i., in particolare l'art. 125 e l'allegato
+              II.14;
+            se: codice_applicabile != "dlgs_50"
+          - id: visto_codice_50
+            testo: il D.Lgs. 18 aprile 2016, n. 50 "Codice dei contratti pubblici", applicabile al contratto ai sensi dell'art.
+              226, comma 2, del D.Lgs. 36/2023, in particolare l'art. 113-bis;
+            se: codice_applicabile == "dlgs_50"
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art226
           - id: visto_ritenuta
-            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art11"]
-            testo: l'art. 11, comma 6, del D.Lgs. 36/2023, che prevede la ritenuta dello 0,50 per cento sull'importo netto progressivo delle prestazioni;
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art11
+            testo: '{{rif_ritenuta}}, che prevede la ritenuta dello 0,50 per cento sull''importo netto progressivo delle prestazioni;'
           - id: visto_136
             testo: l'art. 3 della L. 13 agosto 2010, n. 136, sulla tracciabilità dei flussi finanziari;
           - id: visto_split
-            testo: l'art. 17-ter del D.P.R. 26 ottobre 1972, n. 633, sulla scissione dei pagamenti;
+            testo: '{{rif_split}}, sulla scissione dei pagamenti;'
       - titolo: Calcolo e verifiche
         capoversi:
           - id: calcolo_con_anticipazione
             se: anticipazione
-            testo: >-
-              Dato atto che l'importo da corrispondere è pari a euro {{importo_pagamento}} IVA
-              esclusa, determinato dall'importo progressivo di euro {{importo_progressivo}},
-              dedotti la ritenuta dello 0,50% di euro {{ritenuta}}, il recupero
-              dell'anticipazione di euro {{recupero_anticipazione}} e i certificati precedenti
-              per euro {{pagamenti_precedenti}};
+            testo: Dato atto che l'importo da corrispondere è pari a euro {{importo_pagamento}} IVA esclusa, determinato dall'importo
+              progressivo di euro {{importo_progressivo}}, dedotti la ritenuta dello 0,50% di euro {{ritenuta}}, il recupero
+              dell'anticipazione a tutto il presente SAL di euro {{recupero_anticipazione}} e i certificati precedenti per euro
+              {{pagamenti_precedenti}};
           - id: calcolo_senza_anticipazione
             se: not anticipazione
             testo: >-
@@ -167,17 +292,41 @@ fasi:
               esclusa, determinato dall'importo progressivo di euro {{importo_progressivo}},
               dedotti la ritenuta dello 0,50% di euro {{ritenuta}} e i certificati precedenti
               per euro {{pagamenti_precedenti}};
+          - id: anticipazione_recuperata
+            testo: Dato atto che l'anticipazione del prezzo è stata interamente recuperata con gli stati di avanzamento precedenti;
+            se: anticipazione and recupero_stato == "completato"
+          - id: anticipazione_sospesa
+            testo: Dato atto che con il presente stato di avanzamento il recupero dell'anticipazione è sospeso su richiesta
+              dell'impresa ({{richiesta_sospensione}}), ai sensi {{norma_sospensione}};
+            se: anticipazione and recupero_stato == "sospeso"
           - id: fattura
             testo: Vista la fattura n. {{fattura}} dell'impresa, di euro {{importo_pagamento}} oltre IVA al {{aliquota_iva}}% per euro {{importo_iva}};
           - id: durc
             testo: Dato atto della regolarità contributiva dell'impresa (DURC {{durc}});
+            se: durc_esito == "regolare"
+          - id: durc_subappaltatori
+            testo: 'Dato atto della regolarità contributiva dei subappaltatori intervenuti nei lavori del presente stato di
+              avanzamento: {{durc_subappaltatori}};'
+            se: durc_esito == "regolare" and subappaltatori_nel_sal
+          - id: durc_irregolare
+            testo: Dato atto che dal DURC ({{durc_irregolare}}) risulta un'inadempienza contributiva, per la quale si trattiene
+              l'importo di euro {{importo_inadempienza}} ai fini del versamento diretto agli enti previdenziali e assicurativi,
+              ai sensi {{rif_durc}};
+            se: durc_esito == "irregolare"
           - id: verifica_48bis
             se: verifica_48bis
-            testo: Dato atto che la verifica di cui all'art. 48-bis del D.P.R. 29 settembre 1973, n. 602, ha dato esito "{{esito_48bis}}";
+            testo: Dato atto che la verifica di cui {{rif_riscossione}}, ha dato esito "{{esito_48bis}}";
           - id: subappalto
             se: subappalto
-            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art119"]
-            testo: "Dato atto che, ai sensi dell'art. 119, comma 11, del D.Lgs. 36/2023, si provvede al pagamento diretto dei subappaltatori: {{subappaltatori}};"
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art119
+            testo: 'Dato atto che, ai sensi {{rif_pagamento_diretto}}, si provvede al pagamento diretto dei seguenti subappaltatori,
+              {{motivo_diretto}}: {{subappaltatori}};'
+          - id: conflitto_interessi
+            testo: Dato atto che il responsabile del procedimento e il sottoscritto dichiarano di non trovarsi in situazione
+              di conflitto, anche potenziale, di interessi, ai sensi dell'art. 6-bis della L. 241/1990;
+            norme:
+              - urn:nir:stato:legge:1990-08-07;241~art6bis
 
   - numero: 3
     titolo: Dispositivo
@@ -190,16 +339,33 @@ fasi:
           - id: d_presa_atto
             testo: di prendere atto dello stato di avanzamento lavori n. {{numero_sal}} e del certificato di pagamento n. {{numero_certificato}} emesso dal RUP in data {{data_certificato}};
           - id: d_liquidazione
-            testo: >-
-              di liquidare all'impresa {{impresa}} la fattura n. {{fattura}} per euro
-              {{importo_pagamento}} IVA esclusa, versando l'IVA di euro {{importo_iva}}
-              all'Erario secondo il meccanismo della scissione dei pagamenti;
+            testo: di liquidare all'impresa {{impresa}} la fattura n. {{fattura}} per euro {{importo_pagamento}} IVA esclusa,
+              versando l'IVA di euro {{importo_iva}} all'Erario secondo il meccanismo della scissione dei pagamenti;
+            se: not subappalto
+          - id: d_liquidazione_subappalto
+            testo: di liquidare la fattura n. {{fattura}} dell'impresa {{impresa}} per euro {{importo_pagamento}} IVA esclusa,
+              di cui euro {{importo_impresa}} da pagare all'impresa ed euro {{importo_subappaltatori}} da pagare direttamente
+              ai subappaltatori indicati in premessa, versando l'IVA di euro {{importo_iva}} all'Erario secondo il meccanismo
+              della scissione dei pagamenti;
+            se: subappalto
+          - id: d_intervento_sostitutivo
+            testo: di trattenere dalle somme da pagare l'importo di euro {{importo_inadempienza}} e di versarlo direttamente
+              a {{enti_previdenziali}}, ai sensi {{rif_durc}};
+            se: durc_esito == "irregolare"
           - id: d_conto
             testo: di imputare la spesa al conto {{conto_economico}};
           - id: d_ritenuta
             testo: di dare atto che la ritenuta dello 0,50% sarà svincolata in sede di liquidazione finale, dopo l'approvazione del certificato di collaudo o di regolare esecuzione, previo rilascio del DURC;
           - id: d_tracciabilita
             testo: di disporre il pagamento sul conto corrente dedicato comunicato dall'impresa ai sensi dell'art. 3 della L. 136/2010, indicando CIG {{cig}} e CUP {{cup}};
+          - id: d_trasparenza
+            testo: di disporre la pubblicazione del presente atto all'Albo on line aziendale e la trasmissione dei dati del
+              pagamento alla Banca dati nazionale dei contratti pubblici, ai sensi dell'art. 28 del D.Lgs. 36/2023 e del D.Lgs.
+              33/2013;
+            facoltativo: true
+            incluso: true
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art28
           - id: d_trasmissione
             testo: di trasmettere il presente atto alla U.O. Bilancio e Flussi Finanziari per il pagamento.
 
@@ -225,4 +391,5 @@ fasi:
 
 scenari:
   - nome: SAL con anticipazione
-    risposte: {anticipazione: true, subappalto: false, importo_pagamento: 35000}
+    risposte: {codice_applicabile: dlgs_36, atto_dal_2027: false, anticipazione: true, recupero_stato: in_corso, subappalto: false,
+               subappaltatori_nel_sal: false, importo_pagamento: 35000, durc_esito: regolare, conflitto_assente: true}

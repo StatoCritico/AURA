@@ -8,7 +8,7 @@
 #     rispetto del codice di comportamento (D.P.R. 62/2013, artt. 2 e 7).
 # Chi ricopre più ruoli firma una sola dichiarazione (es. RUP e DEC; DL e CSE).
 #
-# Riferimenti: art. 16 D.Lgs. 36/2023; artt. 46, 47, 75, 76 e 77 D.P.R. 445/2000; art. 35-bis D.Lgs. 165/2001;
+# Riferimenti: art. 16 D.Lgs. 36/2023; artt. 46, 47, 75, 76 e 77-bis D.P.R. 445/2000; art. 35-bis D.Lgs. 165/2001;
 # artt. 2 e 7 D.P.R. 62/2013; Capo I, Titolo II, Libro II del codice penale (elenco aggiornato: art. 314-bis
 # introdotto dal D.L. 92/2024, art. 323 abrogato dalla L. 114/2024); art. 13 Regolamento UE 2016/679.
 #
@@ -17,9 +17,10 @@
 # Operatori (professionisti esterni); in Atti -> Crea atto con un contratto li propone dal RUP del contratto.
 #
 # Classificazione AURA: fase 01 Istruttoria, tutti i tipi di contratto, codice D.Lgs. 36/2023.
+# Corretto il 22/12/2026: testo vigente dell'art. 16 D.Lgs. 36/2023 e richiamo all'art. 77-bis D.P.R. 445/2000.
 
 codice: AURA_DICH_CONFLITTO
-versione: 1
+versione: 2
 titolo: Dichiarazione di assenza di conflitto di interessi (RUP, DEC, DL, CSE)
 descrizione: >-
   Dichiarazione sostitutiva del RUP, del direttore dell'esecuzione (DEC), del direttore dei lavori (DL) o del
@@ -222,7 +223,7 @@ fasi:
             testo: |-
               CONSAPEVOLE
               delle sanzioni previste dall'art. 76 del D.P.R. 28 dicembre 2000, n. 445 per le ipotesi di falsità in atti e dichiarazioni mendaci nonché delle conseguenze di cui all'art. 75, comma 1, del medesimo D.P.R.,
-              ai sensi degli artt. 46, 47 e 77 del citato D.P.R. n. 445/2000 sotto la propria responsabilità,
+              ai sensi degli artt. 46, 47 e 77-bis del citato D.P.R. n. 445/2000 sotto la propria responsabilità,
 
   - numero: 3
     titolo: Dichiarazioni
@@ -268,8 +269,8 @@ fasi:
             modificabile: false
             testo: >-
               di impegnarsi al rispetto del Codice di comportamento dei dipendenti pubblici di cui al
-              D.P.R. 62/2013 e, nello specifico, di non essere soggetto alle cause di astensione ivi previste
-              all'art. 7;
+              D.P.R. 62/2013 e, nello specifico, di non trovarsi in alcuna delle cause di astensione ivi
+              previste all'art. 7;
           - id: condanna_esterno
             se: da_esterno
             modificabile: false
@@ -343,7 +344,7 @@ fasi:
             testo: |-
               D.Lgs. 36/2023 – Codice dei contratti pubblici
               Art. 16 (Conflitto di interessi)
-              1. Si ha conflitto di interessi quando un soggetto che, a qualsiasi titolo, interviene con compiti funzionali nella procedura di aggiudicazione o nella fase di esecuzione degli appalti o delle concessioni e ne può influenzare, in qualsiasi modo, il risultato, gli esiti e la gestione, ha direttamente o indirettamente un interesse finanziario, economico o altro interesse personale che può essere percepito come una minaccia concreta ed effettiva alla sua imparzialità e indipendenza nel contesto della procedura di aggiudicazione o nella fase di esecuzione.
+              1. Si ha conflitto di interessi quando un soggetto che, a qualsiasi titolo, interviene con compiti funzionali nella procedura di aggiudicazione o nella fase di esecuzione degli appalti o delle concessioni e ne può influenzare, in qualsiasi modo, il risultato, gli esiti e la gestione, ha direttamente o indirettamente un interesse finanziario, economico o altro interesse personale che può essere percepito come una minaccia alla sua imparzialità e indipendenza nel contesto della procedura di aggiudicazione o nella fase di esecuzione.
               2. In coerenza con il principio della fiducia e per preservare la funzionalità dell'azione amministrativa, la percepita minaccia all'imparzialità e indipendenza deve essere provata da chi invoca il conflitto sulla base di presupposti specifici e documentati e deve riferirsi a interessi effettivi, la cui soddisfazione sia conseguibile solo subordinando un interesse all'altro.
               3. Il personale che versa nelle ipotesi di cui al comma 1 ne dà comunicazione alla stazione appaltante o all'ente concedente e si astiene dal partecipare alla procedura di aggiudicazione e all'esecuzione.
               4. Le stazioni appaltanti adottano misure adeguate per individuare, prevenire e risolvere in modo efficace ogni ipotesi di conflitto di interesse nello svolgimento delle procedure di aggiudicazione ed esecuzione degli appalti e delle concessioni e vigilano affinché gli adempimenti di cui al comma 3 siano rispettati.

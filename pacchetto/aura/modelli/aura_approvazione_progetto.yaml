@@ -17,7 +17,7 @@
 # codice D.Lgs. 36/2023.
 
 codice: AURA_APPROVAZIONE_PROGETTO
-versione: 2
+versione: 3
 titolo: Approvazione del progetto e del quadro economico (AUSL)
 descrizione: >-
   Approvazione del progetto di fattibilità tecnico-economica o esecutivo di un intervento di
@@ -40,7 +40,27 @@ domande:
     tipo: scelta
     opzioni:
       pfte: Progetto di fattibilità tecnico-economica
+      definitivo: Progetto definitivo (solo incarichi di progettazione affidati prima del 1° luglio 2023)
       esecutivo: Progetto esecutivo
+  - id: codice_progettazione
+    testo: Quando è stato affidato l'incarico di progettazione?
+    tipo: scelta
+    opzioni:
+      dlgs_36: Dal 1° luglio 2023 (D.Lgs. 36/2023)
+      dlgs_50: Prima (livelli dell'art. 23 D.Lgs. 50/2016)
+    blocca_se: livello == "definitivo" and codice_progettazione == "dlgs_36"
+    messaggio_blocco: 'Il D.Lgs. 36/2023 ha solo due livelli: il progetto definitivo è ammesso solo per incarichi affidati
+      prima del 1° luglio 2023 (art. 225, comma 9).'
+  - id: stato_verifica
+    testo: A che punto sono verifica e validazione del progetto?
+    tipo: scelta
+    opzioni:
+      validato: Verifica conclusa con esito positivo e progetto validato dal RUP
+      verificato: Verifica conclusa con esito positivo, validazione rinviata al livello successivo
+    aiuto: Senza verifica positiva il progetto non si approva (art. 42 D.Lgs. 36/2023).
+    blocca_se: stato_verifica == "verificato" and (livello == "esecutivo" or avvio_affidamento)
+    messaggio_blocco: Il progetto esecutivo, o quello posto a base dell'affidamento, va validato dal RUP prima dell'approvazione
+      (art. 42, comma 4, D.Lgs. 36/2023).
   - id: progettisti_esterni
     testo: Il progetto è stato redatto da professionisti esterni?
     tipo: si_no
@@ -48,16 +68,48 @@ domande:
     testo: Il progetto comprende il piano di sicurezza e coordinamento (PSC)?
     tipo: si_no
     aiuto: Necessario se nel cantiere è prevista la presenza di più imprese esecutrici (artt. 90, 91 e 100 D.Lgs. 81/2008).
+  - id: motivo_senza_psc
+    testo: Perché il progetto non comprende il PSC?
+    tipo: scelta
+    se: psc == false
+    opzioni:
+      impresa_unica: È prevista una sola impresa esecutrice
+      rinviato: Si redige con il progetto esecutivo
+    blocca_se: motivo_senza_psc == "rinviato" and livello == "esecutivo"
+    messaggio_blocco: Con più imprese esecutrici il progetto esecutivo deve comprendere il PSC (artt. 90 e 91 D.Lgs.
+      81/2008).
   - id: pareri
     testo: Sono stati acquisiti pareri, nulla osta o autorizzazioni (es. Vigili del fuoco, Soprintendenza, Comune)?
     tipo: si_no
   - id: avvio_affidamento
     testo: Con lo stesso atto si dà mandato di avviare la procedura di affidamento?
     tipo: si_no
+  - id: avvio_base
+    testo: Che cosa si affida partendo da un progetto non esecutivo?
+    tipo: scelta
+    se: avvio_affidamento and livello in ["pfte", "definitivo"]
+    opzioni:
+      manutenzione: Manutenzione che non rinnova o sostituisce parti strutturali o impianti
+      congiunto: Progettazione esecutiva ed esecuzione insieme
+    aiuto: Dal solo progetto di fattibilità si affidano queste manutenzioni (art. 41, comma 5-bis) oppure progettazione
+      ed esecuzione insieme, con motivazione e mai per la manutenzione ordinaria (art. 44 D.Lgs. 36/2023). Negli altri
+      casi serve il progetto esecutivo.
+    blocca_se: avvio_base == "manutenzione" and livello == "definitivo"
+    messaggio_blocco: L'affidamento della manutenzione senza progetto esecutivo parte dal progetto di fattibilità tecnico-economica
+      (art. 41, comma 5-bis, D.Lgs. 36/2023).
+  - id: conflitto_assente
+    testo: Il responsabile del procedimento e chi firma confermano di non avere conflitti di interessi, neppure potenziali?
+    tipo: si_no
+    aiuto: 'Art. 6-bis L. 241/1990: chi ha un conflitto di interessi si astiene e lo segnala. Rispondi sì solo dopo
+      averlo verificato con gli interessati.'
+    blocca_se: conflitto_assente == false
+    messaggio_blocco: 'Chi ha un conflitto di interessi, anche potenziale, non può istruire né firmare l''atto: va segnalato
+      e sostituito (art. 6-bis L. 241/1990).'
 
 derivati:
   livello_testo:
     - {se: livello == "pfte", valore: "progetto di fattibilità tecnico-economica"}
+    - {se: livello == "definitivo", valore: "progetto definitivo"}
     - {valore: "progetto esecutivo"}
 
 campi:
@@ -73,7 +125,7 @@ campi:
     etichetta: Norma regionale sulla trasmissione degli atti al Collegio Sindacale
     tipo: testo
     fonte: ente
-    aiuto: "Es. dell'art. 18, comma 4, della L.R. Emilia-Romagna 1° giugno 2018, n. 9. Se la regione non la prevede, togliere il capoverso."
+    aiuto: "Es. dell'art. 18, comma 4, della L.R. Emilia-Romagna 16 luglio 2018, n. 9. Se la regione non la prevede, togliere il capoverso."
   descrizione_intervento: {etichetta: Descrizione dell'intervento, tipo: testo}
   presidio: {etichetta: Presidio o struttura, tipo: testo}
   cup: {etichetta: CUP, tipo: cup}
@@ -96,9 +148,22 @@ campi:
   totale_quadro_economico: {etichetta: "Totale del quadro economico (euro)", tipo: importo}
   piano_investimenti: {etichetta: Piano degli investimenti (estremi e riga dell'intervento), tipo: testo}
   fonte_finanziamento: {etichetta: Fonte di finanziamento, tipo: testo, aiuto: "Es. contributo regionale, art. 20 L. 67/1988, PNRR, mezzi propri."}
-  procedura_prevista: {etichetta: Procedura di affidamento prevista, tipo: testo, aiuto: "Es. procedura negoziata senza bando, art. 50, comma 1, lett. c)."}
+  procedura_prevista: {etichetta: Procedura di affidamento prevista, tipo: testo, aiuto: "Es. procedura negoziata senza bando, art. 50, comma 1, lett. c). Soglie, IVA esclusa: diretto sotto 150.000 euro; negoziata con 5 operatori sotto 1.000.000; con 10 operatori fino alla soglia europea."}
   data_adozione: {etichetta: Data di adozione, tipo: data}
   firmatario: {etichetta: Direttore della U.O. (o dirigente delegato), tipo: testo, fonte: profilo}
+  motivo_congiunto:
+    etichetta: Motivi tecnici dell'affidamento congiunto
+    tipo: testo_lungo
+    aiuto: Esigenze tecniche e rischio di scostamenti di costo (art. 44, comma 2, D.Lgs. 36/2023).
+  sezione_tar:
+    etichetta: TAR competente (sede)
+    tipo: testo
+    fonte: ente
+    aiuto: Es. Lazio - Roma.
+  responsabile_procedimento:
+    etichetta: Responsabile del procedimento
+    tipo: testo
+    fonte: profilo
 
 fasi:
   - numero: 1
@@ -154,6 +219,15 @@ fasi:
           - id: psc
             se: psc
             testo: il progetto comprende il piano di sicurezza e coordinamento redatto dal coordinatore per la progettazione {{coordinatore_progettazione}}, ai sensi dell'art. 91 del D.Lgs. 81/2008;
+          - id: psc_impresa_unica
+            testo: nel cantiere è prevista una sola impresa esecutrice e il piano di sicurezza e coordinamento non è quindi
+              richiesto, fermo restando l'obbligo di designare il coordinatore se i lavori sono poi affidati anche ad altre
+              imprese (art. 90, comma 5, del D.Lgs. 81/2008);
+            se: psc == false and motivo_senza_psc == "impresa_unica"
+          - id: psc_rinviato
+            testo: il piano di sicurezza e coordinamento sarà redatto con il progetto esecutivo, ai sensi dell'art. 91 del D.Lgs.
+              81/2008;
+            se: psc == false and motivo_senza_psc == "rinviato"
       - titolo: Normativa
         formula: Visti
         riferimenti_libreria: true
@@ -161,8 +235,17 @@ fasi:
           - id: visto_codice
             testo: il {{codice_contratti}} "Codice dei contratti pubblici" e s.m.i.;
           - id: visto_art41
-            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art41"]
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art41
             testo: l'art. 41 e l'allegato I.7 del D.Lgs. 36/2023, che disciplinano i livelli e i contenuti della progettazione;
+            se: codice_progettazione != "dlgs_50"
+          - id: visto_art23_50
+            testo: l'art. 23 del D.Lgs. 18 aprile 2016, n. 50, che disciplina i livelli della progettazione ed è applicabile
+              ai sensi dell'art. 225, comma 9, del D.Lgs. 36/2023, essendo l'incarico di progettazione precedente al 1° luglio
+              2023;
+            se: codice_progettazione == "dlgs_50"
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art225
           - id: visto_art42
             norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art42"]
             testo: l'art. 42 del D.Lgs. 36/2023, in materia di verifica della progettazione e di validazione del progetto;
@@ -172,11 +255,18 @@ fasi:
       - titolo: Verifica e pareri
         capoversi:
           - id: verifica
-            norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art42"]
-            testo: >-
-              Dato atto che il progetto è stato sottoposto a verifica da {{verificatore}}, come
-              risulta da {{verbale_verifica}}, e validato dal RUP in data {{data_validazione}} ai
-              sensi dell'art. 42 del D.Lgs. 36/2023;
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art42
+            testo: Dato atto che il progetto è stato sottoposto a verifica da {{verificatore}}, con esito positivo, come risulta
+              da {{verbale_verifica}}, e validato dal RUP in data {{data_validazione}} ai sensi dell'art. 42 del D.Lgs. 36/2023;
+            se: stato_verifica == "validato"
+          - id: verifica_senza_validazione
+            testo: Dato atto che il progetto è stato sottoposto a verifica da {{verificatore}}, con esito positivo, come risulta
+              da {{verbale_verifica}}, ai sensi dell'art. 42 del D.Lgs. 36/2023, e che la validazione è rinviata al successivo
+              livello di progettazione;
+            se: stato_verifica == "verificato"
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art42
           - id: pareri
             se: pareri
             testo: "Dato atto che sono stati acquisiti i seguenti pareri e autorizzazioni: {{pareri_acquisiti}};"
@@ -191,6 +281,11 @@ fasi:
               per euro {{somme_disposizione}}, per un totale di euro {{totale_quadro_economico}};
           - id: copertura
             testo: Dato atto che l'intervento è inserito nel {{piano_investimenti}} ed è finanziato con {{fonte_finanziamento}};
+          - id: conflitto_interessi
+            testo: Dato atto che il responsabile del procedimento e il sottoscritto dichiarano di non trovarsi in situazione
+              di conflitto, anche potenziale, di interessi, ai sensi dell'art. 6-bis della L. 241/1990;
+            norme:
+              - urn:nir:stato:legge:1990-08-07;241~art6bis
 
   - numero: 3
     titolo: Dispositivo
@@ -212,6 +307,21 @@ fasi:
           - id: d_avvio
             se: avvio_affidamento and livello == "esecutivo"
             testo: di dare mandato al RUP di avviare la procedura di affidamento dei lavori mediante {{procedura_prevista}}, previa adozione della decisione di contrarre ai sensi dell'art. 17 del D.Lgs. 36/2023;
+          - id: d_avvio_manutenzione
+            testo: di dare mandato al RUP di avviare la procedura di affidamento dei lavori mediante {{procedura_prevista}},
+              sulla base del progetto di fattibilità tecnico-economica ai sensi dell'art. 41, comma 5-bis, del D.Lgs. 36/2023,
+              trattandosi di manutenzione che non prevede il rinnovo o la sostituzione di parti strutturali o di impianti, previa
+              adozione della decisione di contrarre ai sensi dell'art. 17 del D.Lgs. 36/2023;
+            se: avvio_affidamento and avvio_base == "manutenzione"
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art41
+          - id: d_avvio_congiunto
+            testo: 'di dare mandato al RUP di avviare, mediante {{procedura_prevista}}, l''affidamento congiunto della progettazione
+              esecutiva e dell''esecuzione dei lavori ai sensi dell''art. 44 del D.Lgs. 36/2023, per i seguenti motivi: {{motivo_congiunto}};
+              previa adozione della decisione di contrarre ai sensi dell''art. 17 del D.Lgs. 36/2023;'
+            se: avvio_affidamento and avvio_base == "congiunto"
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art44
           - id: d_cup
             testo: di dare atto che il CUP dell'intervento è {{cup}};
       - titolo: Pubblicità
@@ -219,6 +329,12 @@ fasi:
           - id: d_trasparenza
             norme: ["urn:nir:stato:decreto.legislativo:2023-03-31;36~art28"]
             testo: di disporre la pubblicazione del presente atto all'Albo on line aziendale e nella sezione Amministrazione trasparente, ai sensi dell'art. 28 del D.Lgs. 36/2023 e del D.Lgs. 33/2013;
+          - id: d_ricorso
+            testo: di dare atto che contro il presente provvedimento è ammesso ricorso al Tribunale amministrativo regionale
+              {{sezione_tar}} entro sessanta giorni oppure, in alternativa, ricorso straordinario al Presidente della Repubblica
+              entro centoventi giorni;
+            facoltativo: true
+            incluso: true
           - id: d_collegio
             facoltativo: true
             incluso: true
@@ -231,6 +347,10 @@ fasi:
         capoversi:
           - id: data
             testo: "Data: {{data_adozione}}"
+          - id: firma_rp
+            testo: 'Il Responsabile del procedimento
+
+              {{responsabile_procedimento}}'
           - id: firma
             modificabile: false
             testo: |-
@@ -242,4 +362,5 @@ fasi:
 
 scenari:
   - nome: Esecutivo con PSC e avvio dell'affidamento
-    risposte: {livello: esecutivo, progettisti_esterni: true, psc: true, pareri: false, avvio_affidamento: true}
+    risposte: {livello: esecutivo, codice_progettazione: dlgs_36, stato_verifica: validato, progettisti_esterni: true, psc: true, pareri: false,
+               avvio_affidamento: true, conflitto_assente: true}
