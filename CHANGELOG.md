@@ -5,6 +5,9 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
 
 ## 22/12/2026 – Catasto dell'ente dall'Agenzia e Identifica in tre schede
 
+- Correzione (build del frontend su datitec fermo su `telefono_test`): il `TabController` di Identifica si crea in
+  `initState` invece che pigro (letto la prima volta in `dispose`). Istruzioni: `2026-12-22_identifica_correzione_build.md`.
+
 - **Migrazione 0133** (`deploy/k8s/sql/0133_catasto_ente.sql`): `catasto` con i dati della visura (tipo_catasto,
   belfiore, sezione, classe, consistenza, rendita, qualità, superficie e redditi dei terreni, indirizzo, piano,
   graffati, dati_agenzia JSON), `associata`, `sede_proposta_id`/`proposta_motivo`, `agenzia_visto_il`, `rif_particella`;

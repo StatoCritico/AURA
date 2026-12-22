@@ -148,8 +148,9 @@ class IdentificaPatrimonioState extends State<IdentificaPatrimonio> with VistaMa
   }
 
   @override
-  void didUpdateWidget(covariant IdentificaPatrimonio vecchio) {
-    super.didUpdateWidget(vecchio);
+  void didUpdateWidget(covariant IdentificaPatrimonio oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final vecchio = oldWidget;
     if (!_configurata) return;
     if (!identical(vecchio.sediVisibili, widget.sediVisibili)) _inviaSedi();
     if (!identical(vecchio.catasto, widget.catasto)) _inviaCatasto();

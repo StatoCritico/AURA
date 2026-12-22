@@ -76,7 +76,9 @@ class Filtri {
 
 class _IdentificaSchedeState extends State<IdentificaSchede> with SingleTickerProviderStateMixin {
   late final ApiPatrimonio _ap = ApiPatrimonio(apiDi(context));
-  late final TabController _schede = TabController(length: 3, vsync: this)..addListener(_cambioScheda);
+  // creato in initState: un `late` pigro letto per la prima volta in dispose (pagina chiusa prima dei dati) creava il
+  // controllo con un elemento già disattivato (telefono_test, 22/12/2026)
+  late final TabController _schede;
   late final ControlloVistaMappa _vista = widget.controllo ?? ControlloVistaMappa();
   final GlobalKey<IdentificaPatrimonioState> _mappa = GlobalKey();
   final Filtri _f = Filtri();
@@ -98,6 +100,7 @@ class _IdentificaSchedeState extends State<IdentificaSchede> with SingleTickerPr
   @override
   void initState() {
     super.initState();
+    _schede = TabController(length: 3, vsync: this)..addListener(_cambioScheda);
     WidgetsBinding.instance.addPostFrameCallback((_) => _ricarica());
   }
 
