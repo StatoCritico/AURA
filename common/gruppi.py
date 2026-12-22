@@ -88,6 +88,8 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("archivi.webhook", "Webhook", "archivi"),
     ("archivi.percorsi", "Percorsi", "archivi"),
     ("trasparenza", "Trasparenza", None),
+    ("trasparenza.obblighi", "Obblighi", "trasparenza"),  # 22/12/2026: registro e scadenze (common/trasparenza_sito)
+    ("trasparenza.contratti", "Contratti pubblicati", "trasparenza"),  # confronto dei CIG con il sito
     ("trasparenza.verifiche_anac", "Verifiche ANAC", "trasparenza"),
     ("trasparenza.anticorruzione", "Anticorruzione", "trasparenza"),
     ("trasparenza.performance", "Performance", "trasparenza"),
@@ -139,6 +141,9 @@ _PRECEDENTI = {
     "prevenzione_incendi.scadenze": "manutenzione",
     "prevenzione_incendi.squadra": "manutenzione",
     "prevenzione_incendi.elenco": "manutenzione",
+    # Obblighi e Contratti pubblicati (22/12/2026) nascono con il permesso della scheda Contratti (stessi uffici)
+    "trasparenza.obblighi": "contratti.contratti",
+    "trasparenza.contratti": "contratti.contratti",
 }
 
 
@@ -149,6 +154,7 @@ def voce_precedente(chiave: str) -> str:
 
 # altre voci da cui prendere il permesso se manca la prima (righe salvate per voce principale)
 _PRECEDENTI_ALTERNATIVE = {"contratti.assistenti": ("contratti",),
+                           "trasparenza.obblighi": ("contratti",), "trasparenza.contratti": ("contratti",),
                            # dopo le schede di Manutenzione la vecchia riga «manutenzione» non c'è più
                            **{k: ("manutenzione.sedi",) for k in ("prevenzione_incendi.sedi", "prevenzione_incendi.attivita",
                                                                   "prevenzione_incendi.scadenze", "prevenzione_incendi.squadra",

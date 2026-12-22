@@ -56,12 +56,12 @@ https://aura.statocritico.it/AURA_PER_AGENTI.md (generato il 22/12/2026).
 - [Prev. incendi](https://aura.statocritico.it/guida/prevenzione_incendi.html): Guida di Prev. incendi: attività soggette delle sedi (D.P.R. 151/2011), SCIA e rinnovi, scadenze, squadra antincendio delle strutture sanitarie, elenco dell'Allegato I.
 - [Energia](https://aura.statocritico.it/guida/energia.html): Guida di Energia: elenco degli edifici con la mappa 2D, 3D e Modello per il lavoro sull'energia degli edifici.
 - [Archivi](https://aura.statocritico.it/guida/archivi.html): Guida di Archivi: pacchetti, censimento MEF, popola da banche dati, aggiornamenti e Normattiva, monitor, server MCP, argomenti, ricerca web, webhook, percorsi.
-- [Trasparenza](https://aura.statocritico.it/guida/trasparenza.html): Guida di Trasparenza: Verifiche ANAC di Amministrazione trasparente, anticorruzione con i dati dell'art. 35, performance e obiettivi del PIAO.
+- [Trasparenza](https://aura.statocritico.it/guida/trasparenza.html): Guida di Trasparenza: obblighi di pubblicazione e scadenze, contratti pubblicati e CIG, Verifiche ANAC di Amministrazione trasparente, anticorruzione con i dati dell'art. 35, performance e obiettivi del PIAO.
 - [Strumenti](https://aura.statocritico.it/guida/strumenti.html): Guida di Strumenti: da PDF a documento modificabile (Word o OpenDocument), ricerche senza risposta e feedback di utenti e cittadini.
 - [Amministrazione](https://aura.statocritico.it/guida/amministrazione.html): Guida di Amministrazione: profilo dell'ente, accesso con Keycloak e Active Directory, strutture, gruppi e permessi, utenti, percorsi, RAG, posta, stato dei servizi, riservatezza, registro IA.
 
 ## Optional
 
-- [Novità](https://aura.statocritico.it/novita.html): Le novità di AURA mese per mese: catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
+- [Novità](https://aura.statocritico.it/novita.html): Le novità di AURA mese per mese: obblighi di trasparenza e contratti pubblicati, catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
 - [Licenza](https://aura.statocritico.it/licenza.html): AURA è software libero con licenza GNU AGPL v3 o successiva, con i termini aggiuntivi di attribuzione di atti-pa.
 - [Privacy](https://aura.statocritico.it/privacy.html): Informativa privacy del sito di AURA: nessun cookie, nessun tracciamento.

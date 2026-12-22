@@ -7,20 +7,25 @@ import 'lavori_in_corso.dart';
 import 'performance/performance_page.dart';
 import 'permessi.dart';
 import 'trasparenza/result_manager.dart';
+import 'trasparenza_sito/contratti_pubblicati_page.dart';
+import 'trasparenza_sito/obblighi_page.dart';
 import 'trasparenza/trasparenza_page.dart';
 
 /// Una scheda della voce "Trasparenza": [chiave] canonica della vecchia voce del menu
 /// (COORDINAMENTO_AGENTI.md), [attiva] false = visibile ma non utilizzabile (in attesa di verifica).
 typedef SchedaTrasparenza = ({String chiave, String etichetta, IconData icona, bool attiva});
 
-/// Voce "Trasparenza" del menu: le tre aree di attiPA, una scheda ciascuna, con dentro le loro
-/// schede (sotto-schede, come Contratti → Contratti → Affidamenti):
+/// Voce "Trasparenza" del menu: il registro degli obblighi e il confronto dei contratti con il sito dell'ente
+/// (22/12/2026) e le tre aree di attiPA, una scheda ciascuna, con dentro le loro schede (sotto-schede, come
+/// Contratti → Contratti → Affidamenti):
+/// - Obblighi: registro degli obblighi di pubblicazione, scadenze e controllo delle pagine;
+/// - Contratti pubblicati: confronto dei CIG di AURA con quelli del sito;
 /// - Verifiche ANAC: la trasparenza di attiPA (verifica di Amministrazione Trasparente);
 /// - Anticorruzione: mappatura dei processi e rischi corruttivi;
 /// - Performance: obiettivi del PIAO (attiva solo per gli amministratori, in attesa di verifica).
 ///
-/// Ogni scheda si vede solo se prima si vedeva la voce corrispondente del menu (modulo dell'ente
-/// e ruoli dell'utente); senza schede la voce non c'è.
+/// Le prime due si vedono con il modulo dell'ente e il permesso del gruppo; le altre solo se prima si vedeva la voce
+/// corrispondente del menu (modulo dell'ente e ruoli dell'utente). Senza schede la voce non c'è.
 class AreaTrasparenzaPage extends StatefulWidget {
   const AreaTrasparenzaPage({super.key, required this.utente, this.scheda, this.sottoscheda});
 
@@ -38,6 +43,10 @@ class AreaTrasparenzaPage extends StatefulWidget {
       [for (final s in _perRuolo(u)) if (u.vedeScheda('trasparenza', s.etichetta)) s];
 
   static List<SchedaTrasparenza> _perRuolo(Utente u) => [
+        if (u.modulo('trasparenza')) ...[
+          (chiave: 'obblighi', etichetta: 'Obblighi', icona: Icons.event_available_outlined, attiva: true),
+          (chiave: 'contratti', etichetta: 'Contratti pubblicati', icona: Icons.fact_check_outlined, attiva: true),
+        ],
         if (u.modulo('trasparenza') && u.isTrasparenza)
           (chiave: 'trasparenza', etichetta: 'Verifiche ANAC', icona: Icons.verified_outlined, attiva: true),
         if (u.modulo('anticorruzione') && u.isAnticorruzione)
@@ -99,6 +108,8 @@ class _AreaTrasparenzaPageState extends State<AreaTrasparenzaPage> with SingleTi
     final sotto = s.etichetta == widget.scheda ? widget.sottoscheda : null;
     // AURA: ogni scheda con il permesso del gruppo («Mostra» = sola consultazione)
     return PermessoScheda.di(context, 'trasparenza', s.etichetta, child: switch (s.chiave) {
+      'obblighi' => const ObblighiPage(),
+      'contratti' => const ContrattiPubblicatiPage(),
       'anticorruzione' => AnticorruzionePage(scheda: sotto),
       'performance' => PerformancePage(scheda: sotto),
       _ => const TrasparenzaPage(),

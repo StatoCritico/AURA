@@ -59,6 +59,12 @@ stato / impatto, controlli leggeri, guida per ogni problema), non il codice: nes
   (`home_shell_test.dart`) cerca la pagina del profilo invece del testo della scheda: con una scheda in
   più la barra di Amministrazione, nel test, passa alle sole icone.
 
+## Avviso del modello fermo (22/12/2026)
+
+Richiesta dell'utente dopo un guasto rimasto nascosto un giorno e mezzo: `worker/src/modello_ia.py` prova ogni 5 minuti il
+solo modello interno configurato e manda un'e-mail agli amministratori dopo 60 minuti senza risposta
+(`MODELLO_AVVISO_MINUTI`), poi ogni 24 ore, e al ritorno. Destinatari: tipo `modello_fermo`.
+
 ## Scelte
 
 - Soglie (50 messaggi in coda, 3 giorni per normattiva-sync, 1 GB / 5 GB / 10% di spazio) sono di buon

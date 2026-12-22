@@ -46,6 +46,18 @@ TIPI_EMAIL: dict[str, TipoEmail] = {
         "Ricevono ogni lunedì l'elenco dei rinnovi periodici di conformità antincendio (D.P.R. 151/2011, art. 5) "
         "scaduti o in scadenza nei prossimi 180 giorni (Prev. incendi → Scadenze).",
         ripiego_gruppo="TECNICI"),
+    # 22/12/2026: Trasparenza → Obblighi e Contratti pubblicati (worker, ogni lunedì)
+    "scadenze_trasparenza": TipoEmail(
+        "scadenze_trasparenza", "Scadenze della trasparenza",
+        "Ricevono ogni lunedì gli obblighi di pubblicazione scaduti, in scadenza o con la pagina vuota o non "
+        "raggiungibile, e il numero dei contratti di AURA che non risultano pubblicati (Trasparenza → Obblighi).",
+        ripiego_gruppo="AMMINISTRATIVI"),
+    # 22/12/2026: controllo periodico del modello di IA interno (worker/src/modello_ia.py)
+    "modello_fermo": TipoEmail(
+        "modello_fermo", "Modello di IA fermo",
+        "Ricevono un avviso quando il modello di IA interno non risponde da più di 60 minuti, una volta al giorno finché "
+        "il guasto dura, e quando torna a rispondere.",
+        ripiego_gruppo="ADMIN"),
 }  # fmt: skip
 
 

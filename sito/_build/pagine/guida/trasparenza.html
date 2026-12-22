@@ -1,19 +1,53 @@
 <!--meta
 titolo: Trasparenza
-descrizione: Guida di Trasparenza: Verifiche ANAC di Amministrazione trasparente, anticorruzione con i dati dell'art. 35, performance e obiettivi del PIAO.
-lead: Verifiche di Amministrazione trasparente, mappatura anticorruzione con i procedimenti e obiettivi di performance.
+descrizione: Guida di Trasparenza: obblighi di pubblicazione e scadenze, contratti pubblicati e CIG, Verifiche ANAC di Amministrazione trasparente, anticorruzione con i dati dell'art. 35, performance e obiettivi del PIAO.
+lead: Obblighi di pubblicazione con le scadenze, confronto dei contratti con il sito, verifiche di Amministrazione trasparente, mappatura anticorruzione con i procedimenti e obiettivi di performance.
 -->
 <h2 id="panoramica">A cosa serve</h2>
-<p class="chi">Chi la vede: ogni scheda compare solo se l'ente usa quel modulo, se l'utente ha il ruolo giusto e se il gruppo non ha la scheda <span class="perm inattivo">Inattivo</span>. I ruoli derivano dal gruppo: <strong>trasparenza</strong> per Verifiche ANAC (gruppo Amministrativi), <strong>referente anticorruzione</strong> per Anticorruzione (Amministrativi e RUP), <strong>responsabile performance</strong> per Performance (Amministrativi). Vedi <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Gruppi</a>.</p>
-<p>Trasparenza riunisce tre aree: la verifica dei dati pubblicati in Amministrazione trasparente secondo gli schemi ANAC, la mappatura anticorruzione di processi, rischi e misure (con i dati dei procedimenti dell'art. 35 del d.lgs. 33/2013) e gli obiettivi di performance del PIAO.</p>
+<p class="chi">Chi la vede: ogni scheda compare solo se l'ente usa quel modulo, se l'utente ha il ruolo giusto e se il gruppo non ha la scheda <span class="perm inattivo">Inattivo</span>. I ruoli derivano dal gruppo: <strong>trasparenza</strong> per Verifiche ANAC (gruppo Amministrativi), <strong>referente anticorruzione</strong> per Anticorruzione (Amministrativi e RUP), <strong>responsabile performance</strong> per Performance (Amministrativi). <strong>Obblighi</strong> e <strong>Contratti pubblicati</strong> non chiedono un ruolo: basta il permesso del gruppo, che all'inizio è quello della scheda Contratti. Vedi <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Gruppi</a>.</p>
+<p>Le prime due schede dicono che cosa va pubblicato e che cosa manca, partendo dai dati di AURA. Le altre riuniscono tre aree: la verifica dei dati pubblicati in Amministrazione trasparente secondo gli schemi ANAC, la mappatura anticorruzione di processi, rischi e misure (con i dati dei procedimenti dell'art. 35 del d.lgs. 33/2013) e gli obiettivi di performance del PIAO.</p>
 <div class="nota"><p><strong>Pagine pubbliche.</strong> La mappatura dei processi e l'elenco dei procedimenti hanno anche una pagina pubblica, senza accesso, da collegare dal sito dell'ente (sezione Amministrazione trasparente). Vedi <a href="#anticorruzione-mappatura">Mappatura</a> e <a href="@/per/ente-trasparenza.html">AURA per l'ente: trasparenza e anticorruzione</a>.</p></div>
+
+<h2 id="obblighi">Obblighi</h2>
+<p>Il registro degli obblighi di pubblicazione dell'ufficio. AURA parte da un elenco per l'ufficio tecnico: affidamenti diretti, procedure per lavori, per forniture e servizi, di somma urgenza, programma triennale dei lavori, tempi e costi delle opere, progetti con CUP, patrimonio immobiliare, tipologie di procedimento. Con <span class="tasto">Aggiungi obbligo</span> se ne inseriscono altri.</p>
+<p>Per ogni obbligo si vedono lo stato, l'ultima pubblicazione, la scadenza e il risultato dell'ultimo controllo della pagina:</p>
+<table class="tabella">
+<thead><tr><th>Stato</th><th>Che cosa significa</th></tr></thead>
+<tbody>
+<tr><td>A posto</td><td>La pagina ha contenuti e, per gli obblighi periodici, l'ultimo periodo chiuso è pubblicato.</td></tr>
+<tr><td>In scadenza</td><td>Mancano al massimo 30 giorni.</td></tr>
+<tr><td>Scaduto</td><td>Sono passati più di 30 giorni dalla fine del trimestre, del semestre o dell'anno senza una nuova pubblicazione. I 30 giorni sono una soglia di lavoro di AURA, non un termine di legge.</td></tr>
+<tr><td>Pagina vuota</td><td>La pagina risponde ma non ha contenuti, o nessuna riga con le parole del filtro. I dati potrebbero essere pubblicati altrove.</td></tr>
+<tr><td>Pagina non letta</td><td>Il sito non risponde o la pagina è cambiata: il motivo è scritto sotto.</td></tr>
+<tr><td>Manca l'indirizzo, Da controllare</td><td>L'obbligo non ha ancora una pagina, o AURA non ne ricava la data.</td></tr>
+</tbody>
+</table>
+<ol>
+<li>Con la matita apri l'obbligo e scrivi la <strong>Pagina dove si leggono i dati</strong>. Se l'ente pubblica su un altro sito, scrivi anche il <strong>Portale di pubblicazione</strong>: AURA controlla tutti e due.</li>
+<li>Se la pagina è di tutto l'ente, in <strong>Conta solo le righe con</strong> scrivi il nome dell'ufficio: la data sarà quella delle sue righe, non di quelle degli altri.</li>
+<li>Scrivi il <strong>Responsabile</strong> e la sua e-mail: riceve le scadenze dei suoi obblighi.</li>
+<li>Premi <span class="tasto">Controlla ora il sito</span>. Altrimenti AURA controlla le pagine ogni notte.</li>
+</ol>
+<p>Ogni lunedì mattina AURA manda per e-mail gli obblighi scaduti, in scadenza o con la pagina da guardare ai destinatari del tipo «Scadenze della trasparenza» (<a href="@/guida/amministrazione.html#gruppi-destinatari-email">Amministrazione → Gruppi → Destinatari delle e-mail</a>; senza scelte, al gruppo Amministrativi). Se non c'è niente da segnalare non manda nulla.</p>
+<p>AURA legge le tabelle Fabrik dei siti Joomla, le liste dei portali JCityGov e, per le altre pagine, la data di aggiornamento dichiarata. Nessuna intelligenza artificiale. I contratti e i dati non vengono pubblicati da AURA: il caricamento resta all'operatore.</p>
+
+<h2 id="contratti-pubblicati">Contratti pubblicati</h2>
+<p>Confronta i CIG dei contratti di AURA (dal 2024, o dall'anno scelto) con quelli degli elenchi del sito letti in <a href="#obblighi">Obblighi</a>.</p>
+<ul>
+<li><strong>Non trovati sul sito</strong>: il CIG non è in nessun elenco. Non vuol dire che la pubblicazione manchi: il CIG può essere scritto male, o l'atto pubblicato altrove. Se sul sito c'è un CIG che differisce di un carattere, AURA lo indica. <span class="tasto">Da non pubblicare</span> toglie il contratto dall'elenco, con un motivo.</li>
+<li><strong>Con segnalazioni</strong>: pubblicati, ma senza il link alla banca dati ANAC, con il link di un altro CIG, ripetuti o fra le procedure per lavori quando in AURA sono servizi o forniture.</li>
+<li><strong>Senza CIG in AURA</strong>, <strong>A posto</strong> ed <strong>Esclusi</strong> (con il motivo; <span class="tasto">Riammetti</span> li riporta nel confronto).</li>
+<li><strong>Righe del sito da controllare</strong>: righe di tutti gli uffici dell'ente con CIG mancante, non valido o ripetuto, o presenti sia fra i lavori sia fra forniture e servizi.</li>
+<li><strong>Cerca sul sito</strong>: tutte le righe pubblicate, per CIG o parole dell'oggetto.</li>
+</ul>
+<p><span class="tasto">Excel per il portale</span> prepara i contratti non trovati con le colonne del portale di pubblicazione: tipo di atto, oggetto, CIG, operatori consultati, link alla piattaforma e link alla banca dati ANAC. Il tipo di atto, gli operatori consultati e il link alla piattaforma AURA non li conosce: sono da completare.</p>
 
 <h2 id="verifiche-anac">Verifiche ANAC</h2>
 <p>Controlla se i dati pubblicati in Amministrazione trasparente rispettano gli schemi di ANAC, prepara le schede conformi e il verbale. A destra della barra, l'icona <strong>Normativa di riferimento</strong> apre le norme in una nuova scheda del browser.</p>
 <!-- figura: guida-b/trasparenza-verifiche.webp | Verifiche ANAC, Analisi: tipo di atto, pagina web da analizzare e «Avvia l'analisi» evidenziato | Una nuova analisi di una pagina del sito dell'ente -->
 <h3 id="verifiche-anac-analisi">Analisi</h3>
 <ol>
-<li>Scegli il <strong>Tipo di atto</strong> (es. «Bandi di gara e contratti (art. 37 D.Lgs. 33/2013)»).</li>
+<li>Scegli il <strong>Tipo di atto</strong> (es. «Provvedimenti amministrativi di organi di indirizzo politico e dirigenti», art. 23 D.Lgs. 33/2013). Per i contratti (art. 37) ANAC non ha uno schema: usa <a href="#contratti-pubblicati">Contratti pubblicati</a>.</li>
 <li>Scegli <span class="tasto">Documenti</span> per caricare file, oppure <span class="tasto">Pagina web</span> e scrivi l'<strong>Indirizzo della pagina</strong> del sito dell'ente.</li>
 <li>Premi <span class="tasto">Avvia l'analisi</span>: l'IA confronta i contenuti con lo schema ANAC del tipo di atto. <span class="tasto">Cancella i dati</span> svuota il modulo.</li>
 </ol>

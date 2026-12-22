@@ -81,6 +81,8 @@ const suggerimenti = <String, String>{
       'norme ufficiali vigenti citandone gli estremi',
   // Menu principale e Trasparenza
   'AURA-Home': 'Pagina iniziale: cose da fare e moduli a cui hai accesso',
+  'Obblighi': 'Obblighi di pubblicazione dell\'ufficio: scadenze e controllo delle pagine del sito',
+  'Contratti pubblicati': 'Confronto dei CIG dei contratti con quelli pubblicati sul sito dell\'ente',
   'Verifiche ANAC': 'Verifica dei dati pubblicati in Amministrazione Trasparente secondo gli schemi ANAC',
   'Anticorruzione': 'Mappatura dei processi, rischi corruttivi, misure, proposte e monitoraggio',
   'Performance': 'Obiettivi del PIAO per struttura, con azioni, misure e avanzamento',

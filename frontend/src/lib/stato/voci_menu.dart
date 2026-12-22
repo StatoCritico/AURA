@@ -77,6 +77,8 @@ const vociMenu = <VocePermessi>[
   VocePermessi('archivi.webhook', 'Webhook', 'archivi'),
   VocePermessi('archivi.percorsi', 'Percorsi', 'archivi'),
   VocePermessi('trasparenza', 'Trasparenza', null),
+  VocePermessi('trasparenza.obblighi', 'Obblighi', 'trasparenza'),
+  VocePermessi('trasparenza.contratti', 'Contratti pubblicati', 'trasparenza'),
   VocePermessi('trasparenza.verifiche_anac', 'Verifiche ANAC', 'trasparenza'),
   VocePermessi('trasparenza.anticorruzione', 'Anticorruzione', 'trasparenza'),
   VocePermessi('trasparenza.performance', 'Performance', 'trasparenza'),

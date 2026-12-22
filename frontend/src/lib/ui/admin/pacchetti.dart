@@ -26,7 +26,7 @@ const _stati = {
 };
 
 const _azioni = {
-  'applica': 'Applica lo standard',
+  'applica': 'Applica il pacchetto',
   'mantieni': 'Mantieni la versione dell\'ente',
   'disattiva': 'Disattiva',
 };

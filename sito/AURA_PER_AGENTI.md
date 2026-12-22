@@ -683,10 +683,26 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
 
 ### Trasparenza
 
-Verifiche ANAC di Amministrazione trasparente, anticorruzione (mappatura dei processi, rischi e misure) e performance (obiettivi del PIAO).
+Registro degli obblighi di pubblicazione con le scadenze, confronto dei contratti con il sito dell'ente, verifiche ANAC di Amministrazione trasparente, anticorruzione (mappatura dei processi, rischi e misure) e performance (obiettivi del PIAO).
 
 - Guida: https://aura.statocritico.it/guida/trasparenza.html
-- Schede (3): Verifiche ANAC, Anticorruzione, Performance
+- Schede (5): Obblighi, Contratti pubblicati, Verifiche ANAC, Anticorruzione, Performance
+
+#### Trasparenza → Obblighi
+
+- A cosa serve: Registro degli obblighi di pubblicazione dell'ufficio: norma, responsabile, scadenza, ultima pubblicazione e controllo notturno della pagina del sito.
+- Permesso: `trasparenza.obblighi`
+- Chi la vede: Utenti di un ente con il modulo trasparenza e con permesso sulla scheda; nasce con il permesso della scheda Contratti.
+- Comandi: Controlla ora il sito · Aggiungi obbligo · Modifica · Apri la pagina
+- Guida: https://aura.statocritico.it/guida/trasparenza.html#obblighi
+
+#### Trasparenza → Contratti pubblicati
+
+- A cosa serve: Confronto dei CIG dei contratti di AURA con quelli pubblicati sul sito dell'ente: non trovati, con segnalazioni, senza CIG, righe del sito da controllare.
+- Permesso: `trasparenza.contratti`
+- Chi la vede: Utenti di un ente con il modulo trasparenza e con permesso sulla scheda; nasce con il permesso della scheda Contratti.
+- Comandi: Da non pubblicare · Excel per il portale · Cerca sul sito
+- Guida: https://aura.statocritico.it/guida/trasparenza.html#contratti-pubblicati
 
 #### Trasparenza → Verifiche ANAC
 
@@ -1554,7 +1570,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Guida di Archivi: pacchetti, censimento MEF, popola da banche dati, aggiornamenti e Normattiva, monitor, server MCP, argomenti, ricerca web, webhook, percorsi.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
 - **Trasparenza** — https://aura.statocritico.it/guida/trasparenza.html  
-  Guida di Trasparenza: Verifiche ANAC di Amministrazione trasparente, anticorruzione con i dati dell'art. 35, performance e obiettivi del PIAO.
+  Guida di Trasparenza: obblighi di pubblicazione e scadenze, contratti pubblicati e CIG, Verifiche ANAC di Amministrazione trasparente, anticorruzione con i dati dell'art. 35, performance e obiettivi del PIAO.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
 - **Strumenti** — https://aura.statocritico.it/guida/strumenti.html  
   Guida di Strumenti: da PDF a documento modificabile (Word o OpenDocument), ricerche senza risposta e feedback di utenti e cittadini.
@@ -1566,7 +1582,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 ### Altre pagine (piè di pagina)
 
 - **Novità** — https://aura.statocritico.it/novita.html  
-  Le novità di AURA mese per mese: catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
+  Le novità di AURA mese per mese: obblighi di trasparenza e contratti pubblicati, catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
   Sezioni: Dicembre 2026 `#2026-12` · Novembre 2026 `#2026-11`
 - **Licenza** — https://aura.statocritico.it/licenza.html  
   AURA è software libero con licenza GNU AGPL v3 o successiva, con i termini aggiuntivi di attribuzione di atti-pa.
@@ -1582,7 +1598,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 11 voci, 60 schede, 97 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- `sito/_build/dati/menu.json`: 11 voci, 62 schede, 97 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
 - le 37 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;

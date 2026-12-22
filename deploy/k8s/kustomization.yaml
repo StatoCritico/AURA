@@ -96,6 +96,7 @@ configMapGenerator:
       - sql/0131_proposte_esterni.sql
       - sql/0132_prevenzione_incendi.sql
       - sql/0133_catasto_ente.sql
+      - sql/0134_trasparenza_sito.sql
       - sql/0135_anac.sql
       - sql/0136_proposte_oneri.sql
       - sql/0137_ambiti_percorso.sql

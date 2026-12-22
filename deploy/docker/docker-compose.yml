@@ -126,6 +126,11 @@ x-ambiente: &ambiente
   # dati ospedalieri SISEPS (solo enti dell'Emilia-Romagna): copia almeno ogni N giorni, 0 = spenta
   SISEPS_GIORNI: ${SISEPS_GIORNI:-0}
   SISEPS_AZIENDA: ${SISEPS_AZIENDA:-}
+  # Trasparenza → Obblighi: ora del controllo notturno del sito (-1 = spento), e-mail del lunedì (0 = spenta)
+  TRASPARENZA_ORA_CONTROLLO: ${TRASPARENZA_ORA_CONTROLLO:-4}
+  # e-mail agli amministratori se il modello interno non risponde da più di N minuti (0 = spenta)
+  MODELLO_AVVISO_MINUTI: ${MODELLO_AVVISO_MINUTI:-60}
+  TRASPARENZA_EMAIL: ${TRASPARENZA_EMAIL:-1}
   # Prev. incendi: e-mail del lunedì con i rinnovi antincendio entro N giorni (0 = spenta)
   PI_SCADENZE_GIORNI: ${PI_SCADENZE_GIORNI:-180}
   ANAC_ORA: ${ANAC_ORA:-4}  # copia dei contratti ANAC: controllo di notte dopo quest'ora (-1 = spento)

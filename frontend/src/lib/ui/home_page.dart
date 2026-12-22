@@ -12,7 +12,8 @@ const _descrizioni = {
   'Archivi': 'Archivi dei documenti e aggiornamenti delle norme da Normattiva.',
   'Atti': 'Redazione degli atti guidata dai modelli, controllo successivo di regolarità, libreria normativa, '
       'modelli e checklist dell\'ente e l\'assistente, che scrive e rivede testi e risponde sui documenti.',
-  'Trasparenza': 'Verifiche ANAC dei dati pubblicati in Amministrazione Trasparente, anticorruzione (mappatura dei '
+  'Trasparenza': 'Obblighi di pubblicazione con le scadenze, contratti pubblicati sul sito, verifiche ANAC dei dati in '
+      'Amministrazione Trasparente, anticorruzione (mappatura dei '
       'processi, rischi e misure) e performance (obiettivi del PIAO).',
   'Strumenti': 'Da PDF a documento modificabile e, per chi le segue, ricerche e feedback degli utenti.',
   'Amministrazione': 'Utenti, strutture, accesso e configurazione dell\'ente.',

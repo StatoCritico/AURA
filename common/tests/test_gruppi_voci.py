@@ -24,7 +24,9 @@ SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatez
                     # 21/12/2026: Manutenzione con le schede, Prev. incendi
                     "manutenzione.sedi", "manutenzione.padiglioni", "prevenzione_incendi.sedi",
                     "prevenzione_incendi.attivita", "prevenzione_incendi.scadenze", "prevenzione_incendi.squadra",
-                    "prevenzione_incendi.elenco"}
+                    "prevenzione_incendi.elenco",
+                    # 22/12/2026: Trasparenza → Obblighi e Contratti pubblicati
+                    "trasparenza.obblighi", "trasparenza.contratti"}
 # voci della 0080 che oggi sono principali con schede (le schede prendono il loro permesso)
 DIVENTATE_PRINCIPALI = {"manutenzione"}
 
@@ -48,7 +50,7 @@ class VociMenu(unittest.TestCase):
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["atti"]][:2], ["I miei atti", "Assistente"])  # 19/12/2026
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["patrimonio"]][:2], ["Mappa", "Sedi"])
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["contratti"]][0], "Contratti")
-        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["trasparenza"]], ["Verifiche ANAC", "Anticorruzione", "Performance"])
+        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["trasparenza"]], ["Obblighi", "Contratti pubblicati", "Verifiche ANAC", "Anticorruzione", "Performance"])
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["strumenti"]][-1], "Ricerche e feedback")
         self.assertEqual(G.SECONDARIE["home"], [])
         # si memorizzano le schede e le principali senza schede
@@ -57,6 +59,8 @@ class VociMenu(unittest.TestCase):
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["manutenzione"]], ["Sedi", "Padiglioni"])
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["prevenzione_incendi"]],
                          ["Sedi", "Attività soggette", "Scadenze", "Squadra antincendio", "Elenco DPR 151"])
+        # 22/12/2026: Obblighi e Contratti pubblicati nascono con il permesso della scheda Contratti
+        self.assertEqual(G.voci_precedenti("trasparenza.obblighi"), ("contratti.contratti", "contratti"))
         self.assertEqual(G.voci_precedenti("prevenzione_incendi.squadra"), ("manutenzione", "manutenzione.sedi"))
 
     def test_permessi_delle_principali_e_voci_precedenti(self):

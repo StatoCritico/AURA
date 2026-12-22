@@ -1167,9 +1167,42 @@
    "chiave": "trasparenza",
    "etichetta": "Trasparenza",
    "icona": "visibility",
-   "descrizione": "Verifiche ANAC di Amministrazione trasparente, anticorruzione (mappatura dei processi, rischi e misure) e performance (obiettivi del PIAO).",
+   "descrizione": "Registro degli obblighi di pubblicazione con le scadenze, confronto dei contratti con il sito dell'ente, verifiche ANAC di Amministrazione trasparente, anticorruzione (mappatura dei processi, rischi e misure) e performance (obiettivi del PIAO).",
    "fonte": "frontend/src/lib/ui/trasparenza_area_page.dart",
    "schede": [
+    {
+     "chiave": "obblighi",
+     "etichetta": "Obblighi",
+     "permesso": "trasparenza.obblighi",
+     "icona_material": "event_available_outlined",
+     "descrizione": "Registro degli obblighi di pubblicazione dell'ufficio: norma, responsabile, scadenza, ultima pubblicazione e controllo notturno della pagina del sito.",
+     "chi": "Utenti di un ente con il modulo trasparenza e con permesso sulla scheda; nasce con il permesso della scheda Contratti.",
+     "comandi": [
+      "Controlla ora il sito",
+      "Aggiungi obbligo",
+      "Modifica",
+      "Apri la pagina"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "contratti-pubblicati",
+     "etichetta": "Contratti pubblicati",
+     "permesso": "trasparenza.contratti",
+     "icona_material": "fact_check_outlined",
+     "descrizione": "Confronto dei CIG dei contratti di AURA con quelli pubblicati sul sito dell'ente: non trovati, con segnalazioni, senza CIG, righe del sito da controllare.",
+     "chi": "Utenti di un ente con il modulo trasparenza e con permesso sulla scheda; nasce con il permesso della scheda Contratti.",
+     "comandi": [
+      "Da non pubblicare",
+      "Excel per il portale",
+      "Cerca sul sito"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
     {
      "chiave": "verifiche-anac",
      "etichetta": "Verifiche ANAC",

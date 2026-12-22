@@ -6,7 +6,6 @@ import 'package:atti_pa/stato/auth_state.dart';
 import 'package:atti_pa/ui/admin/profilo_ente.dart';
 import 'package:atti_pa/ui/assistente/assistente_page.dart';
 import 'package:atti_pa/ui/comuni.dart';
-import 'package:atti_pa/ui/home_page.dart';
 import 'package:atti_pa/ui/home_shell.dart';
 import 'package:atti_pa/ui/lavori_in_corso.dart';
 import 'package:atti_pa/ui/patrimonio/edifici_mappa_page.dart';
@@ -16,7 +15,7 @@ import 'package:atti_pa/ui/performance/performance_page.dart';
 import 'package:atti_pa/ui/libreria/libreria_page.dart';
 import 'package:atti_pa/ui/ricerche/ricerche_page.dart';
 import 'package:atti_pa/ui/trasparenza/trasparenza_page.dart';
-import 'package:atti_pa/ui/trasparenza_area_page.dart';
+import 'package:atti_pa/ui/trasparenza_sito/obblighi_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -396,17 +395,21 @@ void main() {
       expect(tester.getRect(casetta).top, lessThan(40));
     });
 
-    testWidgets('Trasparenza: Verifiche ANAC, Anticorruzione e Performance con le loro schede sotto', (tester) async {
+    testWidgets('Trasparenza: Obblighi, Contratti pubblicati e le aree di attiPA con le loro schede sotto', (tester) async {
       await apri(tester, const Size(1400, 1000));
       for (final voce in ['Assistente', 'Anticorruzione', 'Performance', 'Ricerche e feedback', 'Verifiche ANAC']) {
         expect(_nelMenu(voce), findsNothing); // non più voci del menu principale
       }
       await tester.tap(_nelMenu('Trasparenza'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(Tab, 'Verifiche ANAC'), findsOneWidget);
+      expect([for (final t in tester.widgetList<Scheda>(find.byType(Scheda))) t.testo],
+          ['Obblighi', 'Contratti pubblicati', 'Verifiche ANAC', 'Anticorruzione', 'Performance']);
+      expect(find.byType(ObblighiPage), findsOneWidget); // aperta la prima (22/12/2026)
+      await tester.tap(find.widgetWithText(Tab, 'Verifiche ANAC'));
+      await tester.pumpAndSettle();
       expect(find.widgetWithText(Tab, 'Anticorruzione'), findsOneWidget);
       expect(find.widgetWithText(Tab, 'Performance'), findsOneWidget);
-      expect(find.byType(TrasparenzaPage), findsOneWidget); // aperta la prima
+      expect(find.byType(TrasparenzaPage), findsOneWidget);
       // le schede della performance sono un livello sotto, con la stessa barra
       await tester.tap(find.widgetWithText(Tab, 'Performance'));
       await tester.pumpAndSettle();
@@ -460,13 +463,14 @@ void main() {
 
     testWidgets('Performance e Ricerche e feedback visibili ma disattivate per chi non è amministratore', (tester) async {
       await apri(tester, const Size(1400, 1000), ruoli: ['PERFORMANCE_AMMINISTRATORE', 'ANALISI_RICERCHE']);
-      // la sola scheda di Trasparenza è Performance, disattivata: la voce si vede ma non si apre
-      expect(_nelMenu('Trasparenza'), findsOneWidget);
+      // Trasparenza: Obblighi e Contratti pubblicati si aprono, Performance è disattivata
       await tester.tap(_nelMenu('Trasparenza'));
       await tester.pumpAndSettle();
-      expect(find.byType(AreaTrasparenzaPage), findsNothing);
-      // e non è tra i moduli della Home
-      expect(find.descendant(of: find.byType(HomePage), matching: find.text('Trasparenza')), findsNothing);
+      expect(find.byType(ObblighiPage), findsOneWidget);
+      await tester.tap(find.widgetWithText(Tab, 'Performance'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PerformancePage), findsNothing);
+      expect(find.text(motivoInAttesaDiVerifica), findsOneWidget);
       // Strumenti: la scheda Ricerche e feedback c'è, ma al posto della pagina il motivo
       await tester.tap(_nelMenu('Strumenti'));
       await tester.pumpAndSettle();
@@ -477,9 +481,11 @@ void main() {
       expect(_nelMenu('Atti'), findsOneWidget); // solo l'Assistente: il modulo c'è
     });
 
-    testWidgets('senza Verifiche ANAC, Anticorruzione e Performance niente voce Trasparenza', (tester) async {
+    testWidgets('senza i ruoli di attiPA in Trasparenza restano Obblighi e Contratti pubblicati', (tester) async {
       await apri(tester, const Size(1400, 1000), ruoli: ['CONTROLLORE']);
-      expect(_nelMenu('Trasparenza'), findsNothing);
+      await tester.tap(_nelMenu('Trasparenza'));
+      await tester.pumpAndSettle();
+      expect([for (final t in tester.widgetList<Scheda>(find.byType(Scheda))) t.testo], ['Obblighi', 'Contratti pubblicati']);
       expect(_nelMenu('Strumenti'), findsOneWidget);
       await tester.tap(_nelMenu('Strumenti'));
       await tester.pumpAndSettle();

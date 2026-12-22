@@ -37,6 +37,7 @@ from routers import atti  # AURA: fasi e I miei atti
 from routers import patrimonio  # AURA
 from routers import patrimonio_visure  # AURA: Patrimonio → Visure da SISTER (accesso SPID/CIE, scarico)
 from routers import patrimonio_catasto  # AURA: Identifica in tre schede e catasto dell'ente (22/12/2026)
+from routers import trasparenza_sito  # AURA: Trasparenza → Obblighi e Contratti pubblicati (22/12/2026)
 from routers import prevenzione_incendi  # AURA: Prev. incendi (attività soggette, squadra, 21/12/2026)
 from routers import stato_servizi  # AURA: Amministrazione → Stato dei servizi
 from routers import mcp  # AURA: server MCP (strumenti per i client esterni)
@@ -267,6 +268,7 @@ def create_app(
         log.error("Manca CHIAVE_CIFRATURA: gli amministratori non possono attivare il secondo fattore e non entrano")
     app.register_blueprint(anac.bp)  # AURA: contratti pubblici da ANAC (server MCP mcp-anac)
     app.register_blueprint(siseps.bp)  # AURA: dati ospedalieri SISEPS (server MCP mcp-siseps)
+    app.register_blueprint(trasparenza_sito.bp)  # AURA: obblighi di pubblicazione (common/trasparenza_sito)
     app.register_blueprint(prevenzione_incendi.bp)  # AURA: Prev. incendi (common/prevenzione_incendi)
 
     log.info(

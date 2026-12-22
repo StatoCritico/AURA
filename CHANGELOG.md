@@ -3,6 +3,36 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 22/12/2026 – Avviso se il modello di IA interno è fermo
+
+- **Worker** (`worker/src/modello_ia.py`): ogni 5 minuti una richiesta minima al modello interno; se non risponde da più di
+  `MODELLO_AVVISO_MINUTI` (60; 0 = spento) e-mail ai destinatari «Modello di IA fermo» (ripiego: gruppo Admin), ripetuta ogni
+  24 ore finché dura, e una al ritorno. Solo provider interni (ollama, openai_compatibile) e solo con `LLM_BASE_URL` o
+  `LLM_MODEL`; mai i modelli esterni. La prova non entra nel registro dell'IA. Stato in `.modello_ia.json` nell'archivio:
+  resiste al riavvio. Test: `worker/tests/test_modello_ia_worker.py`.
+
+## 22/12/2026 – Trasparenza: registro degli obblighi e contratti pubblicati
+
+- **Migrazione 0134** (`deploy/k8s/sql/0134_trasparenza_sito.sql`): `tr_obblighi`, `tr_pubblicati`, `tr_esclusioni`.
+- **Trasparenza → Obblighi** (`common/trasparenza_sito/obblighi.py`): nove obblighi iniziali dell'ufficio tecnico (senza
+  art. 41 e canoni di locazione, decisione dell'utente), stato e scadenza calcolati (ultimo periodo chiuso + 30 giorni,
+  soglia di lavoro), responsabile, filtro per le pagine di tutto l'ente.
+- **Lettura del sito** (`common/trasparenza_sito/lettura.py`), senza IA, con la protezione di `common/rete.py`: tabelle
+  Fabrik di Joomla a pagine di 100 righe; liste JCityGov (`data-mainurl`, sempre in sequenza e con cookie propri: il
+  portale ricorda l'ultima lista nella sessione); altre pagine: solo la data dichiarata. Con un errore i dati di prima
+  restano.
+- **Trasparenza → Contratti pubblicati** (`common/trasparenza_sito/confronto.py`): CIG dei contratti di AURA contro quelli
+  del sito, segnalazioni, esclusioni con motivo, Excel con le colonne del portale di pubblicazione.
+- **Worker** (`worker/src/trasparenza_sito.py`): controllo notturno (`TRASPARENZA_ORA_CONTROLLO`, 4), «Controlla ora»,
+  e-mail del lunedì (`TRASPARENZA_EMAIL`; destinatari «Scadenze della trasparenza», ripiego Amministrativi, e il
+  responsabile di ogni obbligo).
+- Permessi: `trasparenza.obblighi` e `trasparenza.contratti` nascono con il permesso di Contratti e non chiedono il ruolo
+  trasparenza; la voce Trasparenza compare quindi anche a chi prima non la vedeva.
+- Archivi → Pacchetti, anteprima dell'importazione: l'azione «Applica lo standard» si chiama «Applica il pacchetto».
+- Guida: l'art. 37 non è fra gli schemi delle Verifiche ANAC (l'esempio era sbagliato).
+- Test: common `test_trasparenza_sito`, api `test_trasparenza_sito_api`, worker `test_trasparenza_sito_worker`, Flutter
+  `trasparenza_sito_test`. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-22_trasparenza_obblighi.md`.
+
 ## 22/12/2026 – Modelli di atto: norme e controlli aggiornati
 
 - **Modelli AURA** (`pacchetto/aura`, 2026.12-3): affidamento diretto di lavori (requisiti secondo l'importo, qualificazione, penali
