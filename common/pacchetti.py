@@ -870,7 +870,10 @@ async def importa(
     if any(c.startswith("modulo:") for c in r.applicati + r.disattivati):
         r.errori += await ricomponi_modelli(db, ente_id, utente_id)
     await db.flush()
-    r.avvisi = [*r.avvisi, *await controlla_coerenza(db, ente_id)]
+    # modelli e checklist si ricontrollano solo se il pacchetto ne contiene: importando i soli elenchi normativi
+    # l'elenco delle checklist mancanti sembrava un errore dell'importazione (22/12/2026)
+    if any(o.tipo in ("modello", "modulo", "checklist") for o in pacchetto.oggetti):
+        r.avvisi = [*r.avvisi, *await controlla_coerenza(db, ente_id)]
     return r
 
 

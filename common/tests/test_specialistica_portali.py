@@ -536,6 +536,9 @@ class BattitoDelGiro(GiroEArchivio):
                     break
             self.assertEqual(riga.dettagli["fase"], "novità: raccoglitore lento")
             self.assertIn("battito", riga.dettagli)
+            a = riga.dettagli["avanzamento"]  # 22/12/2026: contatore mostrato durante «Aggiorna ora»
+            self.assertEqual((a["passo"], a["passi"], a["nome"], a["fatti"], a["totale"], a["dettaglio"]),
+                             (3, 5, "Novità dai siti ufficiali", 0, 1, "lento"))  # fmt: skip
             compito.cancel()  # arresto del worker
             await asyncio.gather(compito, return_exceptions=True)
         riga = (await self._righe())[0]

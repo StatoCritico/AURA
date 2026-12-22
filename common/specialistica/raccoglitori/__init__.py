@@ -103,6 +103,7 @@ class Contesto:
     # quelle di cui la prima lettura fa solo da riferimento (`solo_novita: true`)
     pagine_solo_novita: set[str] = field(default_factory=set)
     robots: Any = None  # common.specialistica.robots.Robots, uno per giro
+    avanza: Any = None  # avanza(pagine già lette, che cosa si legge): avanzamento del giro
 
     def corrisponde(self, *testi: str | None) -> list[str]:
         """Parole chiave presenti nei testi (senza accenti, minuscole); tutte se non ce ne sono."""

@@ -43,7 +43,7 @@ from datetime import date, datetime
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common import percorsi, rete
@@ -302,13 +302,14 @@ I testi di Normattiva non hanno valore ufficiale: fa fede la Gazzetta Ufficiale.
 
 
 class Archivio:
-    def __init__(self, http=None, oggi: date | None = None, scarica_originali: bool = True, fase=None,
+    def __init__(self, http=None, oggi: date | None = None, scarica_originali: bool = True, fase=None, avanza=None,
                  indicizzatore=None):  # fmt: skip
         self.http = http
         self.indicizzatore = indicizzatore  # con l'indicizzatore si leggono anche i documenti dell'ente (cartella.py)
         self.oggi = oggi or date.today()
         self.scarica_originali = scarica_originali
         self.fase = fase or (lambda _testo: None)  # avanzamento del giro (Giro.fase)
+        self.avanza = avanza or (lambda *_a, **_k: None)  # contatore del giro (Giro.avanza)
 
     async def radice(self, db: AsyncSession, ente_id: str) -> Path | None:
         """Cartella dell'archivio, o None se la cartella montata non c'è (es. non montata)."""
@@ -341,6 +342,9 @@ class Archivio:
         regioni = {r.codice: r.nome for r in (await db.scalars(select(M.SpecRegione).where(
             M.SpecRegione.ente_id == ente_id))).all()}  # fmt: skip
         documenti: dict = {}
+        self.avanza(totale=await db.scalar(select(func.count()).select_from(M.SpecFonte).where(
+            M.SpecFonte.ente_id == ente_id, M.SpecFonte.argomento_id.in_([a.id for a in argomenti] or [""]))))  # fmt: skip
+        fatti = 0
         for a in argomenti:
             cartella_a = self._cartella_argomento(radice, a)
             if self.indicizzatore is not None and a.attivo and cartella_a.is_dir():
@@ -362,6 +366,8 @@ class Archivio:
             indice: list[dict] = []
             for i, f in enumerate(fonti, 1):
                 self.fase(f"archivio dei file: {a.nome} {i}/{len(fonti)}")
+                self.avanza(f"{a.nome}: {f.estremi or f.chiave}", fatti=fatti)
+                fatti += 1
                 try:
                     voce = await self._fonte(db, f, a, cartella_a, regioni, usati, adesso, esito)
                 except Exception as e:  # noqa: BLE001 - una fonte non ferma l'archivio

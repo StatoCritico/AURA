@@ -307,7 +307,9 @@ async def raccogli(ctx: Contesto) -> list[Novita]:
     viste = ctx.stato.setdefault("pagine", {})
     lette = 0
     prese_tutte: set[str] = set()  # chiavi degli atti già passati in questo giro (anche da altre pagine)
-    for pagina in ctx.pagine:
+    for i, pagina in enumerate(ctx.pagine):
+        if ctx.avanza is not None:
+            ctx.avanza(i, f"pagina {i + 1} di {len(ctx.pagine)}: {urlsplit(pagina).netloc}")
         if len(novita) >= MAX_PER_GIRO:
             break
         try:

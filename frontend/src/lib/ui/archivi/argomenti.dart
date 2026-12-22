@@ -959,6 +959,7 @@ class _StatoSpecialisticaPanelState extends State<StatoSpecialisticaPanel> {
   final _url = TextEditingController();
   bool _occupato = false;
   Timer? _timer;
+  Map<String, dynamic>? _vivo; // l'ultima lettura fatta in sottofondo durante il giro
 
   @override
   void initState() {
@@ -973,22 +974,35 @@ class _StatoSpecialisticaPanelState extends State<StatoSpecialisticaPanel> {
     super.dispose();
   }
 
+  Future<Map<String, dynamic>> _leggi() async {
+    final s = Map<String, dynamic>.from(await apiDi(context).get('$_base/stato') as Map);
+    final server = s['server'] is Map ? s['server'] as Map : const {};
+    if (_url.text.isEmpty) _url.text = server['url'] as String? ?? '';
+    _programma(s);
+    return s;
+  }
+
+  /// Giro in coda o in corso: si rilegge ogni 5 secondi, senza la rotella e senza perdere la posizione nella pagina.
+  void _programma(Map<String, dynamic> s) {
+    _timer?.cancel();
+    final giro = s['ultimo_giro'] is Map ? s['ultimo_giro'] as Map : null;
+    if (!mounted || giro == null || giro['fine'] != null) return;
+    _timer = Timer(const Duration(seconds: 5), () async {
+      if (!mounted) return;
+      try {
+        final nuovo = await _leggi();
+        if (mounted) setState(() => _vivo = nuovo);
+      } catch (_) {
+        if (mounted) _programma(s); // rete assente per un momento: si riprova
+      }
+    });
+  }
+
   void _carica() {
     _timer?.cancel();
     setState(() {
-      _stato = apiDi(context).get('$_base/stato').then((v) {
-        final s = Map<String, dynamic>.from(v as Map);
-        final server = s['server'] is Map ? s['server'] as Map : const {};
-        if (_url.text.isEmpty) _url.text = server['url'] as String? ?? '';
-        // giro in corso (iniziato e non finito): si rilegge ogni 5 secondi
-        final giro = s['ultimo_giro'] is Map ? s['ultimo_giro'] as Map : const {};
-        if (giro['inizio'] != null && giro['fine'] == null) {
-          _timer = Timer(const Duration(seconds: 5), () {
-            if (mounted) _carica();
-          });
-        }
-        return s;
-      });
+      _vivo = null;
+      _stato = _leggi();
     });
   }
 
@@ -1020,11 +1034,61 @@ class _StatoSpecialisticaPanelState extends State<StatoSpecialisticaPanel> {
     await _esegui(() => api.post('$_base/server/applica'), (_) => 'Aggiornamento degli elenchi applicato');
   }
 
-  /// Fase del giro in corso e ora dell'ultimo segno di vita (dettagli.fase e dettagli.battito, ogni minuto).
-  String _fase(Object? dettagli) {
-    if (dettagli is! Map || dettagli['fase'] == null) return '';
-    final battito = dettagli['battito'];
-    return '${dettagli['fase']}${battito is String ? ' (ultimo segno di vita ${dataOra(battito)})' : ''}';
+  static String _durata(int secondi) => secondi < 90
+      ? 'meno di 2 minuti'
+      : secondi < 5400
+          ? 'circa ${(secondi / 60).round()} minuti'
+          : 'circa ${(secondi / 3600).toStringAsFixed(1).replaceAll('.', ',')} ore';
+
+  /// Che cosa fa il giro e se avanza (dettagli.avanzamento, scritto dal worker ogni 10 secondi): passo, contatore con
+  /// la barra, atto o pagina in lavorazione, esiti finora, tempo che manca al passo, ultimo segno di vita.
+  Widget _inCorso(Map<String, dynamic> giro) {
+    final tema = Theme.of(context);
+    final piccolo = tema.textTheme.bodySmall;
+    if (giro['inizio'] == null) {
+      return const Row(children: [
+        SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, semanticsLabel: 'In coda')),
+        SizedBox(width: 8),
+        Expanded(child: Text('Giro in coda: parte entro un minuto, appena il servizio che lo esegue è libero.')),
+      ]);
+    }
+    final dettagli = giro['dettagli'] is Map ? giro['dettagli'] as Map : const {};
+    final a = dettagli['avanzamento'] is Map ? dettagli['avanzamento'] as Map : const {};
+    final fatti = (a['fatti'] as num?)?.toInt() ?? 0;
+    final totale = (a['totale'] as num?)?.toInt() ?? 0;
+    final quota = totale > 0 ? (fatti / totale).clamp(0.0, 1.0) : null;
+    final conti = a['conti'] is Map ? a['conti'] as Map : const {};
+    final battito = DateTime.tryParse('${dettagli['battito'] ?? ''}');
+    final inizioPasso = DateTime.tryParse('${a['inizio_passo'] ?? ''}');
+    // il tempo si misura fra due ore del server, non con l'orologio del PC
+    final trascorsi = battito == null || inizioPasso == null ? 0 : battito.difference(inizioPasso).inSeconds;
+    final manca = fatti >= 20 && trascorsi >= 30 && totale > fatti ? (trascorsi / fatti * (totale - fatti)).round() : null;
+    const nomi = {'aggiornate': 'aggiornate', 'invariate': 'invariate', 'errori': 'con errori', 'novita': 'novità trovate'};
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('Giro in corso, iniziato il ${dataOra(giro['inizio'])}'),
+      const SizedBox(height: 6),
+      Text(
+        a['nome'] == null
+            ? '${dettagli['fase'] ?? 'Avvio'}'
+            : 'Passo ${a['passo']} di ${a['passi']} · ${a['nome']}'
+                '${quota == null ? '' : ' · $fatti di $totale (${(quota * 100).floor()}%)'}',
+        key: const Key('avanzamento-passo'),
+        style: tema.textTheme.titleSmall,
+      ),
+      const SizedBox(height: 6),
+      LinearProgressIndicator(value: quota, minHeight: 8, semanticsLabel: 'Avanzamento del passo'),
+      const SizedBox(height: 6),
+      if (a['dettaglio'] != null) Text('Ora: ${a['dettaglio']}', style: piccolo, maxLines: 2, overflow: TextOverflow.ellipsis),
+      if (conti.isNotEmpty)
+        Text([for (final e in conti.entries) '${e.value} ${nomi[e.key] ?? e.key}'].join(' · '), style: piccolo),
+      Text(
+        [
+          if (manca != null) 'Per questo passo mancano ${_durata(manca)}',
+          if (battito != null) 'Ultimo segno di vita: ${dataOra(dettagli['battito'])}',
+        ].join(' · '),
+        style: piccolo,
+      ),
+    ]);
   }
 
   /// Dettagli del giro: per argomento o raccoglitore, testo o mappa di valori.
@@ -1067,12 +1131,13 @@ class _StatoSpecialisticaPanelState extends State<StatoSpecialisticaPanel> {
   Widget build(BuildContext context) => Caricamento<Map<String, dynamic>>(
     future: _stato,
     riprova: _carica,
-    builder: (context, s) {
+    builder: (context, letto) {
+      final s = _vivo ?? letto;
       final tema = Theme.of(context);
       final giro = s['ultimo_giro'] is Map ? Map<String, dynamic>.from(s['ultimo_giro'] as Map) : null;
       final server = s['server'] is Map ? Map<String, dynamic>.from(s['server'] as Map) : <String, dynamic>{};
       final web = s['ricerca_web'] is Map ? Map<String, dynamic>.from(s['ricerca_web'] as Map) : null;
-      final inCorso = giro != null && giro['inizio'] != null && giro['fine'] == null;
+      final inCorso = giro != null && giro['fine'] == null; // anche in coda
       final disponibile = server['aggiornamento_disponibile'] == true;
       return ListView(
         padding: const EdgeInsets.all(16),
@@ -1102,31 +1167,16 @@ class _StatoSpecialisticaPanelState extends State<StatoSpecialisticaPanel> {
                   'distribuzione. Con «Aggiorna ora» il giro parte subito.',
                 ),
                 const SizedBox(height: 8),
-                if (giro == null || giro['inizio'] == null)
+                if (giro == null)
                   const Text('Nessun giro ancora eseguito.')
                 else if (inCorso)
-                  Row(
-                    children: [
-                      const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2, semanticsLabel: 'In corso'),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Giro in corso, iniziato il ${dataOra(giro['inizio'])}'
-                          '${_fase(giro['dettagli']).isEmpty ? '' : ' · ${_fase(giro['dettagli'])}'}',
-                        ),
-                      ),
-                    ],
-                  )
+                  _inCorso(giro)
                 else
                   Text(
                     'Ultimo giro: ${dataOra(giro['inizio'])} – ${dataOra(giro['fine'])} · ${_esito(giro['esito'])}',
                     style: TextStyle(color: _coloreEsito(context, giro['esito'])),
                   ),
-                if (giro != null) _dettagli(giro['dettagli']),
+                if (giro != null && !inCorso) _dettagli(giro['dettagli']),
                 if (web != null) ...[
                   const SizedBox(height: 8),
                   Text(

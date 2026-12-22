@@ -8,12 +8,14 @@
   (totale senza IVA, con gli oneri solo se li comprende la base d'asta).
 - **CPV** proposto dal RUP (obbligatorio); **oneri e manodopera** maggiori di zero in L, S e F con posa; oggetto **completo** dal RUP, **compatto** dall'ufficio amministrativo.
 - **Respingi**: motivo obbligatorio, e-mail al RUP, affidamento in rosso in cima al suo elenco.
+- **Archivi → Argomenti → «Aggiorna ora»**: barra e contatore dell'avanzamento, con l'atto che AURA sta leggendo.
+- **Archivi → Pacchetti**: importando i soli elenchi normativi non compare più l'elenco «manca la checklist».
 - **Campi non modificabili** più scuri per gli amministrativi.
 
 **Database:** migrazione **0139** (due colonne nuove, facoltative). Nessun cambio al file `.env`. Si ricostruiscono
 **frontend, api e worker**.
 
-**Se hai già installato la versione 75c4b95** (stesso aggiornamento, prima delle ultime tre precisazioni): in B.2 vedrai
+**Se hai già installato la versione 75c4b95** (stesso aggiornamento, prima delle ultime precisazioni): in B.2 vedrai
 `75c4b95`; fai B.3, salta B.4 e continua da B.5.
 
 **Prima di cominciare:** se non hai ancora installato `2026-12-22_normativa_regioni.md` (migrazione 0138), segui prima
@@ -70,7 +72,7 @@ sudo docker compose build frontend api worker
 ```bash
 sudo docker compose up -d
 ```
-- **Esito giusto:** `Recreated` / `Started` per frontend, api e worker.
+- **Esito giusto:** `Recreated` / `Started` per frontend, api e worker. Se era in corso un «Aggiorna ora», riparte da solo.
 - **Se va male:** mandami il messaggio.
 
 **B.7 Aspetta due minuti, poi controlla**
@@ -106,9 +108,13 @@ sudo git checkout b76b4ec && sudo docker compose build frontend api worker && su
 **C.4 Il respinto** – invia il modulo; da amministrativo **Prendi in carico**, poi **Respingi** scrivendo il motivo.
 - **Esito giusto:** compare l'indirizzo a cui parte l'e-mail; il RUP la riceve entro qualche minuto e trova l'affidamento
   in rosso, **Respinto**, in cima al suo elenco.
-- **Se va male:** fai C.5.
+- **Se va male:** fai C.6.
 
-**C.5 (solo se l'e-mail non arriva) Guarda la coda delle e-mail**, su datitec
+**C.5 L'avanzamento** – Archivi → Argomenti → **Aggiornamento e distribuzione** → **Aggiorna ora** (meglio la sera).
+- **Esito giusto:** «Giro in coda», poi entro un minuto «Passo … di 5» con la barra e il contatore che sale.
+- **Se va male:** mandami una schermata.
+
+**C.6 (solo se l'e-mail non arriva) Guarda la coda delle e-mail**, su datitec
 ```bash
 sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 -t aura -e "SELECT created_at, destinatario, LEFT(oggetto,50) AS oggetto, stato, tentativi, LEFT(errore,120) AS errore FROM notifiche_email ORDER BY created_at DESC LIMIT 10"'
 ```

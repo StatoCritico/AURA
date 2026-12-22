@@ -203,6 +203,15 @@ class SuDatabase(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(fonti["gse-regole-ct3"].titolo, "Modificato dall'amministratore")
         self.assertTrue(any("gse-regole-ct3" in a for a in r.avvisi))
 
+    async def test_soli_elenchi_senza_avvisi_sulle_checklist(self):
+        """Un pacchetto di soli elenchi non ripete le checklist mancanti dei modelli già presenti (22/12/2026)."""
+        from unittest.mock import AsyncMock, patch
+
+        with patch("common.pacchetti.controlla_coerenza", AsyncMock(return_value=["modello X: manca la checklist"])) as c:
+            _, r = await self._importa(file_pacchetto())
+        c.assert_not_awaited()
+        self.assertEqual(r.avvisi, [])
+
     async def test_argomento_tolto_e_mantieni(self):
         await self._importa(file_pacchetto())
         ridotti = {**ARGOMENTI, "argomenti": [a for a in ARGOMENTI["argomenti"] if a["codice"] != "impianti"]}

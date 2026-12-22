@@ -117,6 +117,42 @@ void main() {
     expect(richieste.any((r) => r.method == 'POST' && r.url.path == '/api/v1/specialistica/aggiorna'), isTrue);
   });
 
+  testWidgets('«Aggiorna ora»: in coda, poi passo, contatore, atto in corso e tempo che manca', (tester) async {
+    var letture = 0;
+    final client = MockClient((r) async {
+      if (r.url.path != '/api/v1/specialistica/stato') return _json(r.url.path.endsWith('/argomenti') ? [] : {});
+      letture++;
+      return _json({
+        'ultimo_giro': letture == 1
+            ? {'stato': 'IN_CODA', 'inizio': null, 'fine': null, 'dettagli': {}}
+            : letture == 2
+                ? {'inizio': '2026-12-22T17:00:00', 'fine': null, 'dettagli': {
+                    'fase': 'testi', 'battito': '2026-12-22T17:10:00',
+                    'avanzamento': {'passo': 2, 'passi': 5, 'nome': 'Testi delle norme', 'fatti': 100, 'totale': 400,
+                        'dettaglio': 'Energia: D.Lgs. 199/2021', 'inizio_passo': '2026-12-22T17:00:00',
+                        'conti': {'aggiornate': 7, 'invariate': 92, 'errori': 1}}}}
+                : {'inizio': '2026-12-22T17:00:00', 'fine': '2026-12-22T17:40:00', 'esito': 'OK', 'dettagli': {}},
+        'server': {}, 'ricerca_web': null,
+      }); // fmt: skip
+    });
+    await _apri(tester, client, const ArgomentiPanel());
+    await tester.tap(find.text('Aggiornamento e distribuzione'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.textContaining('Giro in coda'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Passo 2 di 5 · Testi delle norme · 100 di 400 (25%)'), findsOneWidget);
+    expect(find.text('Ora: Energia: D.Lgs. 199/2021'), findsOneWidget);
+    expect(find.text('7 aggiornate · 92 invariate · 1 con errori'), findsOneWidget);
+    expect(find.textContaining('mancano circa 30 minuti'), findsOneWidget);
+    expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, 0.25);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Ultimo giro:'), findsOneWidget);
+  });
+
   testWidgets('ricerca web: provider, chiave solo in scrittura, domini e prova', (tester) async {
     final inviati = <Map<String, dynamic>>[];
     var config = <String, dynamic>{'provider': 'nessuno', 'chiave_impostata': false, 'domini_preferiti': ['normattiva.it'], 'max_risultati': 5};

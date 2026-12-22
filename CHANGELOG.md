@@ -20,6 +20,9 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
 - **Respinto**: il motivo è obbligatorio (prima, se era troppo corto, il pulsante non faceva nulla e non lo diceva); e-mail
   all'indirizzo del modulo e a quello attuale del RUP; in rosso e in cima all'elenco del RUP.
 - Campi in sola lettura con un grigio più leggibile.
+- **«Aggiorna ora» (Archivi → Argomenti)**: `dettagli.avanzamento` del giro (passo, voci fatte e totali, atto o pagina in corso,
+  esiti, inizio del passo), scritto ogni 10 secondi; la pagina mostra barra, contatore e tempo che manca, anche con il giro in coda.
+- **Pacchetti**: le checklist mancanti si segnalano solo importando modelli, specificità o checklist, non i soli elenchi normativi.
 - Migrazione **0139**. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-22_modulo_rup_correzioni.md`.
 
 ## 22/12/2026 – Assistente specialistico: Urbanistica, Fisco, sottoargomenti e normativa di tutte le regioni

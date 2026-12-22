@@ -50,8 +50,11 @@ DURATA_MASSIMA = timedelta(hours=8)  # un giro IN_CORSO oltre questo tempo si è
 # 20/12/2026: il giro scrive un «battito» ogni BATTITO (dettagli.battito, con la fase in corso); senza
 # battito da BATTITO_MASSIMO il worker che lo eseguiva è stato fermato o ricostruito: il giro si chiude
 # come interrotto e riparte una volta da solo (prima restava «in corso» per 8 ore e bloccava «Aggiorna ora»)
-BATTITO = timedelta(seconds=60)
+BATTITO = timedelta(seconds=10)  # 22/12/2026: ogni 10 secondi (prima 60), con l'avanzamento
 BATTITO_MASSIMO = timedelta(minutes=15)
+# passi del giro, nell'ordine, come si leggono in Archivi → Argomenti (dettagli.avanzamento)
+PASSI = ("Scadenze dei bandi", "Testi delle norme", "Novità dai siti ufficiali", "Copia nell'archivio dei file",
+         "Server di distribuzione")  # fmt: skip
 REGIONALI = ("legge_regionale", "regolamento_regionale", "dgr")
 MAX_ERRORI = 100
 
@@ -204,17 +207,36 @@ class Giro:
         self.oggi = oggi
         self._giro_id: str | None = None
         self._fase = "avvio"
+        self._avanzamento: dict[str, Any] = {}
 
     def fase(self, testo: str) -> None:
         """Fase in corso, scritta con il prossimo battito (dettagli.fase), visibile in Archivi → Argomenti."""
         self._fase = testo[:200]
+
+    def passo(self, numero: int, totale: int | None = None) -> None:
+        """Comincia il passo [numero] di PASSI (da 1), con quante voci ha se si sa."""
+        self._avanzamento = {"passo": numero, "passi": len(PASSI), "nome": PASSI[numero - 1], "fatti": 0,
+                             "totale": totale, "dettaglio": None, "inizio_passo": _ora().isoformat()}  # fmt: skip
+
+    def avanza(self, dettaglio: str | None = None, *, fatti: int | None = None, totale: int | None = None, **conti: int) -> None:
+        """Voci già lavorate nel passo e che cosa si sta facendo adesso; [conti]: aggiornate, invariate, errori, novita."""
+        a = self._avanzamento
+        if dettaglio is not None:
+            a["dettaglio"] = dettaglio[:200]
+        if fatti is not None:
+            a["fatti"] = fatti
+        if totale is not None:
+            a["totale"] = totale
+        if conti:
+            a["conti"] = {**a.get("conti", {}), **conti}
 
     async def _scrivi_battito(self) -> None:
         async with self.sessionmaker() as db:
             riga = await db.get(M.SpecAggiornamento, self._giro_id)
             if riga is not None and riga.stato == M.IN_CORSO:
                 riga.dettagli = {**{k: v for k, v in (riga.dettagli or {}).items() if k in ("ripresa_di",)},
-                                 "fase": self._fase, "battito": _ora().isoformat()}  # fmt: skip
+                                 "fase": self._fase, "avanzamento": dict(self._avanzamento),
+                                 "battito": _ora().isoformat()}  # fmt: skip
                 await db.commit()
 
     async def _battiti(self) -> None:
@@ -252,12 +274,16 @@ class Giro:
         try:
             with riservatezza.usa_contesto(ente_id=ente_id, contesto="assistente specialistico (giro)", lavoro=True):
                 self.fase("bandi")
+                self.passo(1)
                 await self._bandi(ente_id, dettagli)
                 await self._testi(ente_id, http, dettagli)
+                self.passo(3)
                 await self._novita(ente_id, http, dettagli)
                 self.fase("archivio dei file")
+                self.passo(4)
                 await self._archivio(ente_id, http, dettagli)
                 self.fase("server di distribuzione")
+                self.passo(5)
                 await self._server(ente_id, http, dettagli)
             esito = esito_di(dettagli)
         except asyncio.CancelledError:
@@ -336,12 +362,24 @@ class Giro:
         async with self.sessionmaker() as db:
             argomenti = (await db.scalars(select(M.SpecArgomento).where(
                 M.SpecArgomento.ente_id == ente_id, M.SpecArgomento.attivo.is_(True)).order_by(M.SpecArgomento.ordine))).all()  # fmt: skip
+            # quante fonti in tutto, prima di cominciare: il contatore conta tutti gli argomenti insieme
+            elenchi = {}
             for a in argomenti:
-                conti = {"fonti": 0, "aggiornate": 0, "invariate": 0, "errori": 0, "chiamate": 0}
                 tutte = await fonti_da_indicizzare(db, ente_id, a.id)
                 da_fare = [f for f in tutte if da_rileggere(f, self.oggi or date.today(), giorni)]
-                conti["rimandate"] = len(tutte) - len(da_fare)  # lette di recente: tocca a un'altra notte
+                elenchi[a.id] = ([f.id for f in da_fare], len(tutte) - len(da_fare))
+            self.passo(2, sum(len(ids) for ids, _ in elenchi.values()))
+            fatti = 0
+            totali = {"aggiornate": 0, "invariate": 0, "errori": 0}
+            for a in argomenti:
+                conti = {"fonti": 0, "aggiornate": 0, "invariate": 0, "errori": 0, "chiamate": 0}
+                ids, conti["rimandate"] = elenchi[a.id]  # rimandate = lette di recente: tocca a un'altra notte
+                per_id = {f.id: f for f in await fonti_da_indicizzare(db, ente_id, a.id)}
+                da_fare = [per_id[i] for i in ids if i in per_id]
+                fatti += len(ids) - len(da_fare)  # tolte dall'elenco nel frattempo
                 for f in da_fare:
+                    self.avanza(f"{a.nome}: {f.estremi or f.chiave}", fatti=fatti, **totali)
+                    fatti += 1
                     conti["fonti"] += 1
                     self.fase(f"testi delle fonti: {a.nome} {conti['fonti']}/{len(da_fare)}")
                     try:
@@ -351,14 +389,18 @@ class Giro:
                         await db.rollback()
                         log.exception("Fonte %s non indicizzata", f.chiave)
                         conti["errori"] += 1
+                        totali["errori"] += 1
                         dettagli["errori"].append(f"{a.codice}/{f.chiave}: {ex or type(ex).__name__}")
                         continue
                     conti["chiamate"] += e.chiamate
                     if e.stato == "errore":
                         conti["errori"] += 1
+                        totali["errori"] += 1
                         dettagli["errori"].append(f"{a.codice}/{f.chiave}: {e.messaggio}")
                     else:
-                        conti["aggiornate" if e.stato == "aggiornata" else "invariate"] += 1
+                        esito = "aggiornate" if e.stato == "aggiornata" else "invariate"
+                        conti[esito] += 1
+                        totali[esito] += 1
                 if conti["aggiornate"]:
                     a.aggiornato_il = _ora()
                     await db.commit()
@@ -406,12 +448,19 @@ class Giro:
             stati = dict(imp.raccoglitori or {})
             await db.commit()
         indicizzatore = self._indicizzatore(http)
+        # avanzamento: una voce per ogni pagina da leggere, una per ogni raccoglitore che non ha pagine
+        pesi = {nome: max(1, len(pagine.get(nome) or [])) for nome in richieste}
+        self.avanza(totale=sum(pesi.values()))
+        prima = trovate = 0
         for nome, per_elenco in sorted(richieste.items()):
             self.fase(f"novità: raccoglitore {nome}")
+            self.avanza(nome.replace("_", " "), fatti=prima, novita=trovate)
+            inizio, prima = prima, prima + pesi[nome]
             parole = sorted({p for ps in per_elenco.values() for p in ps})
             ctx = R.Contesto(http, parole, dict(stati.get(nome) or {}), url_noti, self.settings,
                              url_regionali=url_regionali, pagine=list(pagine.get(nome) or []),
-                             pagine_solo_novita=set(pagine.get(nome) or []) - subito)  # fmt: skip
+                             pagine_solo_novita=set(pagine.get(nome) or []) - subito,
+                             avanza=lambda i, testo, inizio=inizio: self.avanza(testo, fatti=inizio + i))  # fmt: skip
             voce = {"esito": "OK", "novita": 0, "errore": None}
             try:
                 novita = await registro[nome](ctx)
@@ -429,6 +478,7 @@ class Giro:
             async with self.sessionmaker() as db:
                 for i, n in enumerate(novita, 1):
                     self.fase(f"novità: raccoglitore {nome}, atto {i}/{len(novita)}")
+                    self.avanza(f"{nome.replace('_', ' ')}: atto {i} di {len(novita)}, {n.estremi}")
                     elenchi_pagina = per_pagina.get(nome, {}).get(n.pagina) if n.pagina else None
                     for (argomento_id, regione), parole_arg in per_elenco.items():
                         if n.regione and regione and n.regione != regione:
@@ -450,6 +500,7 @@ class Giro:
                                                      destinazione, solo_aggiorna=not corrisponde)  # fmt: skip
                         if esito == "nuova":
                             voce["novita"] += 1
+                            trovate += 1
                         elif esito == "aggiornata":
                             voce["aggiornate"] = voce.get("aggiornate", 0) + 1
                 if ctx.vigenza:
@@ -531,7 +582,7 @@ class Giro:
 
         archivio = Archivio(http, oggi=self.oggi or date.today(),
                             scarica_originali=getattr(self.settings, "specialistica_archivio_originali", True),
-                            fase=self.fase, indicizzatore=self._indicizzatore(http))  # fmt: skip
+                            fase=self.fase, avanza=self.avanza, indicizzatore=self._indicizzatore(http))  # fmt: skip
         async with self.sessionmaker() as db:
             try:
                 esito = await archivio.aggiorna(db, ente_id)

@@ -141,7 +141,7 @@ class _PacchettiPageState extends State<PacchettiPage> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               Text('${lista('applicati').length} applicati, ${lista('mantenuti').length} mantenuti, '
                   '${lista('disattivati').length} disattivati.'),
-              for (final (titolo, chiave) in [('Errori', 'errori'), ('Incoerenze tra modelli e checklist', 'avvisi')])
+              for (final (titolo, chiave) in [('Errori', 'errori'), ('Avvisi', 'avvisi')])
                 if (lista(chiave).isNotEmpty) ...[
                   const SizedBox(height: 12),
                   Text(titolo, style: Theme.of(c).textTheme.titleSmall),
