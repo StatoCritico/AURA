@@ -27,10 +27,23 @@ import 'vista_mappa.dart';
 ///   catasto, particelle incluse o escluse dal contorno, punto) e, con «Usa», le esegue; facoltative le visure
 ///   delle particelle aggiunte. Il contorno della sede si ricalcola subito.
 class IdentificaPatrimonio extends StatefulWidget {
-  const IdentificaPatrimonio({super.key, this.controllo});
+  const IdentificaPatrimonio({super.key, this.controllo, this.sediVisibili, this.catasto, this.suCatasto, this.suSede});
 
-  /// Per le prove: collegamento con la mappa (messaggi mandati e ricevuti).
+  /// Collegamento con la mappa (messaggi mandati e ricevuti): dalla pagina con le schede (identifica_schede.dart) per
+  /// volare su un punto, nelle prove per leggere i messaggi.
   final ControlloVistaMappa? controllo;
+
+  /// (22/12/2026) Sedi da mostrare (filtri della pagina); null = tutte.
+  final Set<int>? sediVisibili;
+
+  /// (22/12/2026) Particelle del catasto dell'ente (FeatureCollection di GET /identifica/forme, già filtrate).
+  final List<Map<String, dynamic>>? catasto;
+
+  /// (22/12/2026) Clic su una particella del catasto: riferimento e unità.
+  final void Function(String rif, List<int> unita)? suCatasto;
+
+  /// (22/12/2026) Sede scelta (o null).
+  final ValueChanged<int?>? suSede;
 
   /// Raggio (m) delle particelle caricate attorno a un punto.
   static const raggio = 350.0;
@@ -47,7 +60,7 @@ class IdentificaPatrimonio extends StatefulWidget {
   };
 
   @override
-  State<IdentificaPatrimonio> createState() => _IdentificaPatrimonioState();
+  State<IdentificaPatrimonio> createState() => IdentificaPatrimonioState();
 }
 
 /// Una particella del WFS (Feature con le proprietà del server).
@@ -83,7 +96,7 @@ String chiaveParticella(Object? belfiore, Object? foglio, Object? numero) {
   return '${'${belfiore ?? ''}'.toUpperCase()}|${norma(foglio)}|${norma(numero)}';
 }
 
-class _IdentificaPatrimonioState extends State<IdentificaPatrimonio> with VistaMappaModo<IdentificaPatrimonio> {
+class IdentificaPatrimonioState extends State<IdentificaPatrimonio> with VistaMappaModo<IdentificaPatrimonio> {
   late final ControlloVistaMappa _vista = widget.controllo ?? ControlloVistaMappa();
   late final ApiPatrimonio _ap = ApiPatrimonio(apiDi(context));
 
@@ -132,6 +145,29 @@ class _IdentificaPatrimonioState extends State<IdentificaPatrimonio> with VistaM
     if (r == null || !mounted) return;
     _nav!.consuma(r);
     if (r.id != null && r.id != _sedeId) _scegliSede(r.id!);
+  }
+
+  @override
+  void didUpdateWidget(covariant IdentificaPatrimonio vecchio) {
+    super.didUpdateWidget(vecchio);
+    if (!_configurata) return;
+    if (!identical(vecchio.sediVisibili, widget.sediVisibili)) _inviaSedi();
+    if (!identical(vecchio.catasto, widget.catasto)) _inviaCatasto();
+  }
+
+  void _inviaSedi() => _vista.invia({'tipo': 'sedi', 'sedi': [
+        for (final s in _sedi)
+          if (s['lat'] != null && s['lon'] != null && (widget.sediVisibili?.contains(s['id']) ?? true)) s
+      ], 'inquadra': false});
+
+  void _inviaCatasto() {
+    if (widget.catasto == null) return;
+    _vista.invia({'tipo': 'id_catasto', 'features': widget.catasto});
+  }
+
+  /// Sceglie la sede da fuori (tabelle, controlli, scheda della particella).
+  void scegli(int id) {
+    if (id != _sedeId) _scegliSede(id);
   }
 
   @override
@@ -194,6 +230,8 @@ class _IdentificaPatrimonioState extends State<IdentificaPatrimonio> with VistaM
         }
       case 'id_avviso':
         mostraMessaggio(context, '${m['testo'] ?? ''}');
+      case 'id_catasto_clic':
+        widget.suCatasto?.call('${m['rif'] ?? ''}', [for (final x in (m['unita'] as List?) ?? const []) (x as num).toInt()]);
     }
   }
 
@@ -212,13 +250,20 @@ class _IdentificaPatrimonioState extends State<IdentificaPatrimonio> with VistaM
       'etichette': {'nomi': 3, 'codici': 3},
       'tema': Theme.of(context).brightness == Brightness.dark ? 'scuro' : 'chiaro',
     });
-    _vista.invia({'tipo': 'sedi', 'sedi': [for (final s in _sedi) if (s['lat'] != null && s['lon'] != null) s], 'inquadra': false});
-    if (_stato != null) _attivaMappa(vola: true);
+    _inviaSedi();
+    if (_stato != null) {
+      _attivaMappa(vola: true);
+    } else if (widget.catasto != null) {
+      // 22/12/2026: modalità Identifica anche senza sede, per il clic sulle particelle del catasto
+      _vista.invia({'tipo': 'identifica', 'attiva': true, 'vola': false, 'sede': null});
+    }
+    _inviaCatasto();
   }
 
   // ------------------------------------------------------------------ sede scelta
 
   Future<void> _scegliSede(int id) async {
+    widget.suSede?.call(id);
     setState(() {
       _sedeId = id;
       _caricaStato = true;

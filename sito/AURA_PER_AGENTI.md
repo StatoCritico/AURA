@@ -1,7 +1,7 @@
 # AURA per gli assistenti e gli agenti AI
 
-> **File generato il 21/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
-> ramo `v1`, novità fino al 21/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
+> **File generato il 22/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
+> ramo `v1`, novità fino al 22/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
 > https://aura.statocritico.it/llms.txt
 >
 > Il file si rigenera a ogni aggiornamento del sito, dalle stesse fonti delle pagine (elenco del menu, pagine
@@ -1555,7 +1555,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 ### Altre pagine (piè di pagina)
 
 - **Novità** — https://aura.statocritico.it/novita.html  
-  Le novità di AURA mese per mese: prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
+  Le novità di AURA mese per mese: catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
   Sezioni: Dicembre 2026 `#2026-12` · Novembre 2026 `#2026-11`
 - **Licenza** — https://aura.statocritico.it/licenza.html  
   AURA è software libero con licenza GNU AGPL v3 o successiva, con i termini aggiuntivi di attribuzione di atti-pa.

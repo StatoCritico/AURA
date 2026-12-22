@@ -68,6 +68,7 @@ class BaseNocobase(DeclarativeBase):
 
 # colonne della prevenzione incendi (migrazione 0132): facoltative finché la migrazione non è eseguita
 PI = "pi_0132"
+CE = "catasto_ente_0133"  # 22/12/2026: colonne della tabella catasto con i dati dell'Agenzia
 
 
 def _i(etichetta: str, **altro: Any) -> dict[str, Any]:
@@ -227,7 +228,9 @@ class Catasto(_Sistema, BaseNocobase):
     __tablename__ = "catasto"
 
     id: Mapped[int] = _id()
-    sede_id: Mapped[int] = _fk("sedi", "Sede", nullable=False)
+    # 22/12/2026 (migrazione 0133): sede vera, o sede di ambito NXXX finché l'unità non è associata; vuota solo per le
+    # unità fuori dai comuni dell'ente. Nello schema senza 0133 è ancora obbligatoria (nessuna riga senza sede).
+    sede_id: Mapped[int | None] = _fk("sedi", "Sede")
     comune_catastale_id: Mapped[int | None] = _fk("comuni", "Comune catastale")
     foglio: Mapped[str] = mapped_column(String(10), info=_i("Foglio"))
     particella: Mapped[str] = mapped_column(String(10), info=_i("Particella"))
@@ -236,6 +239,37 @@ class Catasto(_Sistema, BaseNocobase):
     superficie_catastale_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i("Superficie catastale m²"))
     principale: Mapped[bool] = mapped_column(Boolean, default=False, info=_i(
         "Principale", aiuto="Marca l'unita' che rappresenta la sede"))
+    # 22/12/2026 (migrazione 0133): dati dell'Agenzia delle Entrate (visura per soggetto) e stato dell'associazione
+    tipo_catasto: Mapped[str | None] = mapped_column(String(1), info=_i(
+        "Catasto", tipo="scelta", opzioni=["F", "T"], facoltativa=CE, aiuto="F fabbricati, T terreni"))
+    belfiore: Mapped[str | None] = mapped_column(String(4), info=_i("Codice catastale del comune", facoltativa=CE))
+    sezione: Mapped[str | None] = mapped_column(String(5), info=_i("Sezione", facoltativa=CE))
+    classe: Mapped[str | None] = mapped_column(String(10), info=_i("Classe", facoltativa=CE))
+    consistenza: Mapped[str | None] = mapped_column(String(40), info=_i("Consistenza", facoltativa=CE))
+    rendita_euro: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), info=_i("Rendita €", facoltativa=CE))
+    qualita: Mapped[str | None] = mapped_column(String(60), info=_i("Qualità (terreni)", facoltativa=CE))
+    superficie_terreno_mq: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), info=_i(
+        "Superficie del terreno m²", facoltativa=CE))
+    reddito_dominicale_euro: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), info=_i(
+        "Reddito dominicale €", facoltativa=CE))
+    reddito_agrario_euro: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), info=_i(
+        "Reddito agrario €", facoltativa=CE))
+    indirizzo_catastale: Mapped[str | None] = mapped_column(String(255), info=_i(
+        "Indirizzo (visura)", facoltativa=CE))
+    piano: Mapped[str | None] = mapped_column(String(60), info=_i("Piano", facoltativa=CE))
+    graffati: Mapped[list | None] = mapped_column(JSON, info=_i("Identificativi graffati", facoltativa=CE, nascosta=True))
+    dati_agenzia: Mapped[dict | None] = mapped_column(JSON, info=_i("Dati della visura", facoltativa=CE, nascosta=True))
+    # senza valore predefinito nel modello (così le righe si scrivono anche senza la 0133); nel database: 1
+    associata: Mapped[bool | None] = mapped_column(Boolean, info=_i(
+        "Associata", facoltativa=CE, aiuto="No = sulla sede di ambito, da associare in Identifica"))
+    sede_proposta_id: Mapped[int | None] = mapped_column(BigInteger, info=_i(
+        "Sede proposta", facoltativa=CE, nascosta=True))
+    proposta_motivo: Mapped[str | None] = mapped_column(String(200), info=_i(
+        "Motivo della proposta", facoltativa=CE, nascosta=True))
+    agenzia_visto_il: Mapped[date | None] = mapped_column(Date, info=_i(
+        "Letta dall'Agenzia il", facoltativa=CE, sola_lettura=True))
+    rif_particella: Mapped[str | None] = mapped_column(String(40), info=_i(
+        "Particella (WFS)", facoltativa=CE, nascosta=True))
 
 
 class Padiglione(_Sistema, BaseNocobase):

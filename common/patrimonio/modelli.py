@@ -153,6 +153,62 @@ class CatastoMappa(Base):
                                                         onupdate=datetime.now)  # fmt: skip
 
 
+class CatastoFoglio(Base):
+    """Foglio di mappa del WFS dell'Agenzia (CadastralZoning) con il riquadro (22/12/2026, migrazione 0133):
+    trovato a riquadri sul comune, serve a chiedere le particelle di un foglio (catasto_ricerca.py)."""
+
+    __tablename__ = "catasto_fogli"
+    __table_args__ = (UniqueConstraint("ente_id", "rif", name="uq_catasto_fogli"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    rif: Mapped[str] = mapped_column(String(20))
+    belfiore: Mapped[str] = mapped_column(String(4))
+    foglio: Mapped[int] = mapped_column(Integer)
+    riquadro: Mapped[list[float]] = mapped_column(JSON)
+    letto_il: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+
+
+class CatastoParticella(Base):
+    """Forma e centro di una particella delle unità del catasto, dal WFS (22/12/2026, migrazione 0133)."""
+
+    __tablename__ = "catasto_particelle"
+    __table_args__ = (UniqueConstraint("ente_id", "rif", name="uq_catasto_particelle"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    rif: Mapped[str] = mapped_column(String(40))
+    belfiore: Mapped[str] = mapped_column(String(4))
+    foglio: Mapped[int] = mapped_column(Integer)
+    numero: Mapped[str] = mapped_column(String(10))
+    geometria: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    lat: Mapped[float | None] = mapped_column(Double)
+    lon: Mapped[float | None] = mapped_column(Double)
+    letta_il: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+
+
+STATI_RICERCA_CATASTO = ("da_fare", "in_corso", "fatta", "errore")
+
+
+class CatastoRicerca(Base):
+    """Avanzamento della ricerca dei fogli e delle particelle di un comune (22/12/2026, migrazione 0133)."""
+
+    __tablename__ = "catasto_ricerche"
+    __table_args__ = (UniqueConstraint("ente_id", "belfiore", name="uq_catasto_ricerche"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
+    belfiore: Mapped[str] = mapped_column(String(4))
+    stato: Mapped[str] = mapped_column(String(12), default="da_fare")
+    riquadri_fatti: Mapped[int] = mapped_column(Integer, default=0)
+    riquadri_totali: Mapped[int] = mapped_column(Integer, default=0)
+    trovate: Mapped[int] = mapped_column(Integer, default=0)
+    mancanti: Mapped[int] = mapped_column(Integer, default=0)
+    iniziata_il: Mapped[datetime | None] = mapped_column(DateTime)
+    finita_il: Mapped[datetime | None] = mapped_column(DateTime)
+    errore: Mapped[str | None] = mapped_column(String(500))
+
+
 CANALI_VISURE = ("sister", "personale")
 STATI_LAVORO_VISURE = ("in_coda", "in_corso", "completato", "fermato", "errore")
 ESITI_DOCUMENTO = ("ok", "non_disponibile", "errore")

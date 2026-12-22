@@ -36,6 +36,7 @@ from routers import archivi  # AURA: Archivi (aggiornamenti, censimento MEF)
 from routers import atti  # AURA: fasi e I miei atti
 from routers import patrimonio  # AURA
 from routers import patrimonio_visure  # AURA: Patrimonio → Visure da SISTER (accesso SPID/CIE, scarico)
+from routers import patrimonio_catasto  # AURA: Identifica in tre schede e catasto dell'ente (22/12/2026)
 from routers import prevenzione_incendi  # AURA: Prev. incendi (attività soggette, squadra, 21/12/2026)
 from routers import stato_servizi  # AURA: Amministrazione → Stato dei servizi
 from routers import mcp  # AURA: server MCP (strumenti per i client esterni)
@@ -256,6 +257,7 @@ def create_app(
     app.register_blueprint(ccnl.bp)  # AURA: CCNL (Archivio del CNEL) e proposte per gli affidamenti
     app.register_blueprint(secondo_fattore.bp)  # AURA S1: secondo fattore degli amministratori
     app.register_blueprint(patrimonio_visure.bp)  # AURA: Patrimonio → Visure da SISTER
+    app.register_blueprint(patrimonio_catasto.bp)  # AURA: Identifica e catasto dell'ente
     app.register_blueprint(cpv.bp)  # AURA: vocabolario CPV (common/cpv/)
     if not settings.secondo_fattore_amministratori:  # AURA S1
         log.warning("SECONDO_FATTORE_AMMINISTRATORI=false: gli amministratori entrano senza il secondo fattore "

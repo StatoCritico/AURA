@@ -65,6 +65,18 @@ class LavoriContorni:
             raise
         except Exception:
             log.exception("Errore nel giro notturno dei contorni catastali")
+        # 22/12/2026: poi le forme delle particelle del catasto dell'ente (anche non associate), comune per comune
+        try:
+            from common.patrimonio import catasto_ricerca
+
+            e = await catasto_ricerca.giro_notturno(self.sessionmaker_nocobase, self.sessionmaker, self.settings.archivio_dir,
+                                                    fine=fine, ente_codice=(getattr(self.settings, "nocobase_ente", "") or "").strip() or None)  # fmt: skip
+            log.info("Particelle del catasto: %d comuni, %d particelle nuove%s%s", e["comuni"], e["nuove"],
+                     f"; {e['fermato']}" if e["fermato"] else "", f"; errori: {e['errori'][:3]}" if e["errori"] else "")  # fmt: skip
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            log.exception("Errore nella ricerca notturna delle particelle del catasto")
 
     async def ferma(self) -> None:
         if self._task is not None and not self._task.done():

@@ -16,7 +16,7 @@ Gruppi</span>, righe <code>patrimonio.*</code>). Per i gruppi diversi da Admin i
 <tbody>
 <tr><td><a href="#mappa">Mappa</a></td><td>sedi, particelle ed edifici sull'ortofoto, in 2D, 3D e Modello</td><td>—</td></tr>
 <tr><td><a href="#sedi">Sedi</a></td><td>elenco e scheda di ogni sede, superfici comprese</td><td>modificare</td></tr>
-<tr><td><a href="#identifica">Identifica</a></td><td>correggere le particelle di una sede scegliendole sulla mappa catastale</td><td>confermare le correzioni</td></tr>
+<tr><td><a href="#identifica">Identifica</a></td><td>associare le unità del catasto dell'ente alle sedi (mappa, tabelle, controlli) e correggere le particelle di una sede sulla mappa catastale</td><td>associare, creare sedi, confermare le correzioni</td></tr>
 <tr><td><a href="#ambiti">Ambiti</a></td><td>le zone in cui l'ente divide le sedi</td><td>modificare</td></tr>
 <tr><td><a href="#comuni">Comuni</a></td><td>comuni con ambito e codici ISTAT e catastale</td><td>modificare</td></tr>
 <tr><td><a href="#padiglioni">Padiglioni</a></td><td>padiglioni e blocchi delle sedi divise in più edifici</td><td>modificare</td></tr>
@@ -137,7 +137,46 @@ dalle visure.</p>
 <h2 id="identifica">Identifica</h2>
 <p class="chi">Permesso <code>patrimonio.identifica</code>. Per confermare le correzioni serve
 <span class="perm usa">Usa</span>.</p>
-<p>Corregge le particelle catastali di una sede scegliendole direttamente sulla mappa catastale. Le
+<p>Collega il catasto alle sedi. In alto i <strong>filtri</strong>, validi per tutte e tre le schede: tipo
+(immobili, da reddito, terreni), titolo di possesso, regione, provincia, ambito e comune. Le unità che l'Agenzia
+intesta all'ente arrivano dall'<a href="#visure-elenco-ente">elenco dell'ente</a> con «Popola il Catasto»: quelle
+non ancora associate stanno sulla <strong>sede di ambito</strong> del loro comune (1XXX, 2XXX…), da associare.</p>
+<h3 id="identifica-mappa">Mappa</h3>
+<p>Le sedi (segnaposti) e le particelle del catasto colorate: <strong>verde acqua</strong> associate,
+<strong>giallo</strong> con una sede proposta, <strong>viola</strong> da associare, <strong>marrone</strong> miste
+(alcune unità sì, altre no); da lontano un punto, da vicino la forma. I livelli si accendono e spengono con le
+caselle sopra la mappa. Clic su una particella del catasto: la scheda con le sue unità, la sede a cui associarle (la
+proposta è già scelta) e i pulsanti <span class="tasto">Associa</span>, <span class="tasto">Nuova sede</span>,
+<span class="tasto">Togli dalla sede</span> e l'icona del PDF.</p>
+<p>Le forme delle particelle le cerca AURA di notte; per averle subito scegli il comune nei filtri e premi
+<span class="tasto">Cerca adesso le particelle di …</span> (qualche minuto). Quando la forma è nota AURA propone la
+sede il cui punto cade nella particella o a pochi metri.</p>
+<h3 id="identifica-tabelle">Tabelle</h3>
+<p>A sinistra le sedi (con il numero di unità associate; un triangolo se non ne hanno). Scelta una sede, a destra:
+le unità <strong>associate</strong>, quelle <strong>proposte</strong> per lei e quelle <strong>da associare nello
+stesso comune</strong>. Spunta le unità e premi <span class="tasto">Associa alla sede</span> o
+<span class="tasto">Togli dalla sede</span>; su ogni unità l'icona del PDF, «Sulla mappa» e
+<span class="tasto">Crea una sede da questa particella</span>.</p>
+<h3 id="identifica-controlli">Controlli</h3>
+<p>AURA incrocia sedi e catasto: sedi senza unità catastali, aree nel contorno di una sede che non sono nel suo
+catasto, unità non più nell'elenco dell'Agenzia o che l'Agenzia non ha, unità lontane dalla sede, sedi senza punto,
+proposte da confermare, unità da associare, unità fuori dall'area dell'ente. Ogni riga ha
+<span class="tasto">Apri sulla mappa</span> e, dove serve, <span class="tasto">Conferma la proposta</span> o
+<span class="tasto">Crea una sede</span>.</p>
+<h3 id="identifica-documenti">Planimetrie e mappe accanto all'ortofoto</h3>
+<p>L'icona del PDF apre la <strong>planimetria</strong> (fabbricati) o la <strong>mappa</strong> (terreni) in una
+finestra separata, da affiancare alla mappa per capire se la sede è davvero quella. Se il documento non è ancora in
+archivio AURA lo chiede al portale dell'Agenzia: serve la sessione di <a href="#visure-accedi">Visure</a> aperta con
+la Consultazione personale per conto dell'ente (planimetria in pochi secondi, mappa in circa un minuto). Il browser
+potrebbe chiedere di consentire le finestre del sito.</p>
+<h3 id="identifica-nuova-sede">Nuova sede da una particella</h3>
+<p>Se la sede non c'è nell'elenco, <span class="tasto">Crea una sede da questa particella</span> apre un modulo già
+compilato: codice (il primo libero nell'ambito del comune), nome dall'indirizzo della visura, tipo edificio o
+terreno, possesso, punto al centro della particella. Con <span class="tasto">Crea la sede</span> la sede nasce e le
+unità della particella le sono associate.</p>
+<h3 id="identifica-correggi">Correggere le particelle di una sede</h3>
+<p>Nella scheda Mappa, scelta una sede, si correggono le sue particelle scegliendole sulla mappa catastale del WFS
+(con <span class="tasto">Ctrl</span> il clic va alle particelle del WFS anche sopra quelle del catasto). Le
 particelle scelte formano il <strong>contorno</strong> della sede e le righe del suo <a href="#catasto">catasto</a>.</p>
 <!-- figura: guida-a/ga-pat-identifica.webp | Identifica: mappa catastale attorno all'Ospedale Centrale con particelle colorate e il pannello a destra | La scheda Identifica -->
 <ol class="passi">
@@ -286,6 +325,12 @@ ogni provincia: ne legge classamento, superfici, rendite, indirizzi e piani, li 
 AURA). <span class="tasto">Scarica tutte le visure (PDF unico)</span> dà le visure in un solo PDF, con un segnalibro
 per denominazione e provincia; <span class="tasto">Scarica il confronto (CSV)</span> l'elenco completo per gli
 operatori. Il pannello dice anche se con questo accesso la visura c'è in XML o solo in PDF (oggi solo PDF).</p>
+<p>Con la casella <strong>«e popola il Catasto con tutte le unità»</strong> (accesa), o dopo con
+<span class="tasto">Popola il Catasto da questo elenco</span>, tutte le unità dell'Agenzia entrano nella tabella
+catasto con i dati della visura: quelle già presenti si aggiornano, le nuove vanno sulla sede di ambito del comune,
+da associare in <a href="#identifica">Identifica</a>. <span class="tasto">Scarica planimetrie e mappe che
+mancano</span> chiede al portale le planimetrie dei fabbricati e le mappe dei terreni non ancora in archivio (può
+durare qualche ora).</p>
 <p>Su schermi larghi la scheda <span class="tasto">Scarica</span> è divisa in due: a sinistra l'elenco dell'ente, lo
 scarico in corso e gli esiti (durante la lettura AURA scrive quale denominazione e provincia sta leggendo), a destra
 l'elenco delle sedi e i tipi di documento. Quando sei entrato per conto dell'ente, gli immobili dell'ente si leggono

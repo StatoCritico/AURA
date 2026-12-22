@@ -85,6 +85,7 @@ class UnitaAura:
     subalterno: str | None
     categoria: str | None = None  # 21/12/2026: per le differenze con la visura per soggetto
     superficie: float | None = None
+    associata: bool = True  # 22/12/2026: False = sulla sede di ambito NXXX, da associare (catasto_agenzia.py)
 
 
 @dataclass
@@ -129,7 +130,8 @@ def differenze_unita(u: UnitaAura, dati: dict) -> list[dict]:
 
 def _immobile(el: dict) -> dict:
     return {k: el.get(k) for k in ("catasto", "provincia", "comune", "belfiore", "sezione", "foglio", "particella",
-                                   "subalterno")} | {"indirizzo": indirizzo_riga(el.get("dati")), "dati": el.get("dati") or {}}  # fmt: skip
+                                   "subalterno", "chiave")} | {"indirizzo": indirizzo_riga(el.get("dati")), "dati": el.get("dati") or {},
+                                   **({"graffati": el["graffati"]} if el.get("graffati") else {})}  # fmt: skip
 
 
 def confronta(elenco: list[dict], unita: list[UnitaAura], luoghi: list[Luogo], sedi: dict[int, str]) -> Confronto:
@@ -139,7 +141,8 @@ def confronta(elenco: list[dict], unita: list[UnitaAura], luoghi: list[Luogo], s
     for u in unita:
         bel = (u.belfiore or "").upper()
         per_chiave.setdefault((bel, num(u.foglio), num(u.particella), num(u.subalterno)), []).append(u)
-        per_particella.setdefault((bel, num(u.foglio), num(u.particella)), []).append(u)
+        if u.associata:  # le unità ancora sulla sede di ambito non fanno da proposta
+            per_particella.setdefault((bel, num(u.foglio), num(u.particella)), []).append(u)
     usate: set[int] = set()
     esito = Confronto()
     for el in elenco:
@@ -149,6 +152,12 @@ def confronta(elenco: list[dict], unita: list[UnitaAura], luoghi: list[Luogo], s
         candidati = [u for u in per_chiave.get(chiave, [])
                      if not (u.sezione and el.get("sezione") and num(u.sezione) != num(el.get("sezione")))]  # fmt: skip
         imm = _immobile(el)
+        da_associare = [u for u in candidati if not u.associata]
+        if candidati and len(da_associare) == len(candidati):
+            # già nel catasto (popolato dall'Agenzia) ma ancora sulla sede di ambito: resta «da abbinare»
+            usate.update(c.id for c in candidati)
+            imm = {**imm, "catasto_id": da_associare[0].id}
+            candidati = []
         if candidati:
             u = candidati[0]
             usate.update(c.id for c in candidati)

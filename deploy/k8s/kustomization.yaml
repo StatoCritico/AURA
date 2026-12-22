@@ -95,6 +95,7 @@ configMapGenerator:
       - sql/0130_ccnl.sql
       - sql/0131_proposte_esterni.sql
       - sql/0132_prevenzione_incendi.sql
+      - sql/0133_catasto_ente.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

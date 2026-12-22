@@ -3,6 +3,38 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 22/12/2026 – Catasto dell'ente dall'Agenzia e Identifica in tre schede
+
+- **Migrazione 0133** (`deploy/k8s/sql/0133_catasto_ente.sql`): `catasto` con i dati della visura (tipo_catasto,
+  belfiore, sezione, classe, consistenza, rendita, qualità, superficie e redditi dei terreni, indirizzo, piano,
+  graffati, dati_agenzia JSON), `associata`, `sede_proposta_id`/`proposta_motivo`, `agenzia_visto_il`, `rif_particella`;
+  `sede_id` facoltativa (solo unità fuori dai comuni dell'ente); tabelle `catasto_fogli`, `catasto_particelle`,
+  `catasto_ricerche`. Colonne facoltative nei modelli (`catasto_ente_0133`).
+- **Popolamento** (`common/patrimonio/catasto_agenzia.py`, `POST /patrimonio/catasto/popola`, opzione `popola` di
+  `POST /visure/lavori/elenco_ente`): tutte le unità dell'elenco dell'ente; già presenti → aggiornate (sede invariata);
+  nuove → sede di ambito NXXX del comune (creata se manca, decisione dell'utente del 22/12/2026), `associata` = 0, sede
+  proposta; idempotente. Il confronto dell'elenco tiene le unità sulla sede di ambito fra quelle «da abbinare».
+- **Forme delle particelle** (`common/patrimonio/catasto_ricerca.py`): il WFS dell'Agenzia non accetta il filtro per
+  riferimento (500) e restituisce vuoto sui riquadri grandi; si leggono i fogli (CadastralZoning) a tessere di 0,04°
+  sul riquadro del comune (`common/patrimonio/dati/riquadri_comuni.json`, da `deploy/manutenzione/genera_riquadri_comuni.py`
+  sui confini ISTAT già nell'app; anche provincia e regione per i filtri) e poi le particelle di ogni foglio a pagine;
+  ripetizione automatica su «Richiesta non valida». Di notte nel worker (dopo i contorni, stessa finestra), su
+  richiesta con `POST /patrimonio/catasto/ricerca` (loop persistente dell'API). Proposta della sede dalla posizione
+  (punto nella particella o entro 30 m).
+- **API di Identifica** (`api/src/routers/patrimonio_catasto.py`): `GET /identifica/dati`, `/forme`, `/controlli`;
+  `POST /identifica/associa` (particella nel contorno della sede, documenti copiati nella cartella della sede),
+  `/dissocia`, `GET|POST /identifica/nuova_sede`, `GET|POST /identifica/documento/<id>` (planimetria o mappa
+  dall'archivio, o chiesta al portale con un lavoro «catasto_ente» del canale personale), `POST
+  /visure/lavori/catasto_ente` (planimetrie e mappe che mancano). I lavori «catasto_ente» archiviano nelle cartelle
+  delle sedi.
+- **App**: Identifica in tre schede (`identifica_schede.dart`): Mappa (livello del catasto in `aura_identifica.js`:
+  `id_catasto`, `id_vola`, clic → `id_catasto_clic`, Ctrl per il WFS), Tabelle, Controlli; filtri per tipo, possesso,
+  regione, provincia, ambito, comune; scheda della particella; nuova sede; PDF in una finestra separata
+  (`apriFinestra`). Visure → Scarica: «e popola il Catasto», «Popola il Catasto da questo elenco», «Scarica planimetrie
+  e mappe che mancano». Visure → Accedi: spiegazione della Consultazione personale corretta.
+- Test: common `test_catasto_ente`, api `test_08_catasto_ente_e_identifica`, Flutter `identifica_schede_test`.
+  Istruzioni: `deploy/datitec/aggiornamenti/2026-12-22_identifica_catasto.md`.
+
 ## 21/12/2026 (sera) – Visure: elenco degli immobili dell'ente e confronto con il Catasto
 
 - **Accesso come incaricato dell'ente** (l'ente non usa SISTER: SPID personale, «Cambia utenza» → utenza dell'ente):

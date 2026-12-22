@@ -45,6 +45,7 @@ from web import ErroreApi, allegato, nessun_contenuto
 
 from common import percorsi
 from common.nocobase import scrittura
+from common.nocobase.db import colonne_presenti
 from common.nocobase.modelli import Ambito, Catasto, Comune, Padiglione, Sede
 from common.patrimonio import belfiore
 from common.patrimonio import elenco_ente as EE
@@ -526,7 +527,9 @@ async def lavori_crea_elenco_ente():
         corpo = request.get_json(silent=True) or {}
         richiesta = {"documenti": [], "solo_elenco": True, "catasto": "", "sede_ids": [], "elementi": "tutti",
                      "per_conto_di": (sessione.get("per_conto_di") or {}).get("nome"),
-                     "visure_soggetto": None if corpo.get("visure_soggetto") is False else "sintetica"}  # fmt: skip
+                     "visure_soggetto": None if corpo.get("visure_soggetto") is False else "sintetica",
+                     # 22/12/2026: a fine lettura tutte le unità nella tabella catasto (catasto_agenzia.py)
+                     "popola": bool(corpo.get("popola"))}  # fmt: skip
         l = await _nuovo_lavoro(c, sessione, "personale", richiesta, "tutti")
     return {**_lavoro_json(l), "avvisi": []}, HTTPStatus.CREATED
 
@@ -549,9 +552,16 @@ async def _confronta_elenco(elenco: list[dict]) -> EE.Confronto:
         c = comuni.get(comune_id) if comune_id else None
         return tab.belfiore(c.codice_istat) if c is not None and c.codice_istat else None
 
-    unita = [EE.UnitaAura(u.id, u.sede_id, bel(u.comune_catastale_id or getattr(sedi.get(u.sede_id), "comune_id", None)),
-                          sezioni.get(u.id), str(u.foglio or ""), str(u.particella or ""), u.subalterno, u.categoria,
-                          float(u.superficie_catastale_mq) if u.superficie_catastale_mq is not None else None)
+    ce = "associata" in await colonne_presenti(s, Catasto)  # 22/12/2026, migrazione 0133
+
+    def bel_u(u: Catasto) -> str | None:
+        return ((u.belfiore or "").upper() or None if ce else None) or bel(
+            u.comune_catastale_id or getattr(sedi.get(u.sede_id), "comune_id", None))
+
+    unita = [EE.UnitaAura(u.id, u.sede_id, bel_u(u), sezioni.get(u.id) or (u.sezione if ce else None), str(u.foglio or ""),
+                          str(u.particella or ""), u.subalterno, u.categoria,
+                          float(u.superficie_catastale_mq) if u.superficie_catastale_mq is not None else None,
+                          associata=(u.associata is not False) if ce else True)
              for u in unita_db]  # fmt: skip
     nomi = {x.id: f"{x.codice} – {x.denominazione}" for x in sedi.values()}
     luoghi = [EE.Luogo(x.id, bel(x.comune_id), x.indirizzo, nomi[x.id]) for x in sedi.values() if (x.indirizzo or "").strip()]
@@ -634,6 +644,13 @@ async def _salva_elenco(c: ClientSister, l: VisuraLavoro, stato: dict[str, Any])
                    "riepilogo": {**confronto.riepilogo(), "immobili": len(elenco)},
                    "xml": ric.get("xml"), "note": stato.get("note") or []}  # fmt: skip
     _registra("ELENCO_ENTE", f"lavoro:{l.id}", immobili=len(elenco), **confronto.riepilogo())
+    if (l.richiesta or {}).get("popola"):
+        from routers import patrimonio_catasto as PC  # import qui: patrimonio_catasto importa questo modulo
+
+        try:
+            l.richiesta = {**l.richiesta, "popolato": await PC.popola(dati, l.utente or "aura")}
+        except ErroreApi as e:
+            l.richiesta = {**l.richiesta, "popolato": {"errore": str(e.detail)}}
 
 
 @bp.get("/visure/elenco_ente")
@@ -711,7 +728,10 @@ async def _archivia(c: ClientSister, l: VisuraLavoro, stato: dict[str, Any]) -> 
     fatti: dict[tuple, VisuraDocumento] = {}
     for d in gia:
         fatti[(d.chiave, d.documento, d.sha256 if d.esito == "ok" else f"esito:{d.esito}")] = d
-    servono_sedi = l.canale == "sister" and any(r.get("esito") == "ok" for r in risultati)
+    # 22/12/2026: anche i lavori del catasto dell'ente (planimetrie e mappe da Identifica) vanno nelle cartelle delle
+    # sedi (le unità non associate nella cartella della sede di ambito NXXX)
+    per_sede = l.canale == "sister" or bool((l.richiesta or {}).get("catasto_ente"))
+    servono_sedi = per_sede and any(r.get("esito") == "ok" for r in risultati)
     sedi, ambiti = await _sedi_e_ambiti({e["sede_id"] for e in per_chiave.values() if e.get("sede_id")}) if servono_sedi else ({}, {})
     tutti, uscita, adesso = True, [], datetime.now()
     per_percorso: dict[str, VisuraDocumento] = {}
@@ -722,7 +742,7 @@ async def _archivia(c: ClientSister, l: VisuraLavoro, stato: dict[str, Any]) -> 
         elemento = per_chiave.get(chiave) or {}
         immobile = {**{k: elemento.get(k) for k in ("catasto", "belfiore", "comune", "sezione", "foglio", "particella",
                                                      "subalterno")}, **(r.get("immobile") or {})}  # fmt: skip
-        sede_id = elemento.get("sede_id") if l.canale == "sister" else None
+        sede_id = elemento.get("sede_id") if per_sede else None
         out = {"chiave": chiave, "documento": documento, "esito": esito, "messaggio": r.get("messaggio"),
                "immobile": immobile, "sede_id": sede_id, "percorso": None}  # fmt: skip
         uscita.append(out)

@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import 'api_patrimonio.dart';
-import 'identifica_page.dart';
+import 'identifica_schede.dart';
 import 'mappa_page.dart';
 import 'navigazione.dart';
 import 'pagina_tabella.dart';
@@ -87,7 +87,7 @@ class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProvid
   static const _pagine = <Widget>[
     MappaPatrimonio(),
     SediPatrimonio(),
-    IdentificaPatrimonio(),
+    IdentificaSchede(),
     PaginaTabella(tabella: 'ambiti'),
     PaginaTabella(tabella: 'comuni', filtriSuperiori: [FiltroSuperiore('ambito_id', 'ambiti', 'Ambito')]),
     PaginaTabella(tabella: 'padiglioni', filtriSuperiori: [

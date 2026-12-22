@@ -330,7 +330,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump();
-    expect(corpi['POST /visure/lavori/elenco_ente'], <String, dynamic>{}); // corpo vuoto
+    expect(corpi['POST /visure/lavori/elenco_ente'], <String, dynamic>{'popola': true}); // con il Catasto popolato (22/12/2026)
     expect(chiamate, contains('POST /visure/lavori/elenco_ente'));
     expect(find.text('Lettura dell\'elenco degli immobili completato'), findsOneWidget);
     expect(find.byKey(const ValueKey('riepilogo-elenco-ente')), findsOneWidget);

@@ -23,6 +23,7 @@ class _ElencoEnteVisureState extends State<ElencoEnteVisure> {
   Map<String, dynamic>? _elenco;
   bool _caricato = false;
   bool _avvio = false;
+  bool _popola = true; // 22/12/2026: a fine lettura tutte le unità nella tabella catasto
   Object? _lavoroVisto;
 
   @override
@@ -64,7 +65,7 @@ class _ElencoEnteVisureState extends State<ElencoEnteVisure> {
   Future<void> _avvia() async {
     setState(() => _avvio = true);
     try {
-      await _sessione.segui(await _sessione.ap.avviaElencoEnte());
+      await _sessione.segui(await _sessione.ap.avviaElencoEnte(popola: _popola));
     } catch (e) {
       if (mounted) mostraErrore(context, e);
     } finally {
@@ -73,6 +74,31 @@ class _ElencoEnteVisureState extends State<ElencoEnteVisure> {
   }
 
   Future<void> _scaricaCsv() => _scaricaFile('file_csv');
+
+  /// 22/12/2026: tutte le unità dell'ultimo elenco nella tabella catasto (le nuove sulla sede di ambito NXXX).
+  Future<void> _popolaCatasto() async {
+    try {
+      final r = await _sessione.ap.popolaCatasto();
+      if (mounted) {
+        mostraMessaggio(context, 'Catasto: ${r['nuove']} unità nuove (sulle sedi di ambito, da associare in Identifica), '
+            '${r['aggiornate']} aggiornate${(r['fuori_ente'] ?? 0) > 0 ? ', ${r['fuori_ente']} fuori dall\'area dell\'ente' : ''}');
+      }
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    }
+  }
+
+  /// 22/12/2026: planimetrie dei fabbricati e mappe dei terreni che mancano in archivio, per tutte le unità del catasto.
+  Future<void> _scaricaPlanimetrie() async {
+    setState(() => _avvio = true);
+    try {
+      await _sessione.segui(await _sessione.ap.scaricoCatastoEnte());
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    } finally {
+      if (mounted) setState(() => _avvio = false);
+    }
+  }
 
   Future<void> _scaricaFile(String campo) async {
     final percorso = _elenco?[campo] as String?;
@@ -154,6 +180,14 @@ class _ElencoEnteVisureState extends State<ElencoEnteVisure> {
             icon: const Icon(Icons.picture_as_pdf_outlined),
             label: const Text('Scarica tutte le visure (PDF unico)'),
           ),
+        AzioneModifica(
+          child: OutlinedButton.icon(
+            key: const ValueKey('popola-ora'),
+            onPressed: _popolaCatasto,
+            icon: const Icon(Icons.playlist_add),
+            label: const Text('Popola il Catasto da questo elenco'),
+          ),
+        ),
       ]),
       if (differenze.isNotEmpty)
         ExpansionTile(
@@ -218,14 +252,28 @@ class _ElencoEnteVisureState extends State<ElencoEnteVisure> {
           'che AURA ha ma l\'Agenzia no.',
           style: tema.textTheme.bodySmall),
       const SizedBox(height: 8),
-      AzioneModifica(
-        child: FilledButton.tonalIcon(
-          key: const ValueKey('avvia-elenco-ente'),
-          onPressed: motivo == null && !_avvio ? _avvia : null,
-          icon: const Icon(Icons.format_list_numbered),
-          label: const Text('Leggi l\'elenco degli immobili dell\'ente'),
+      Wrap(spacing: 12, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        AzioneModifica(
+          child: FilledButton.tonalIcon(
+            key: const ValueKey('avvia-elenco-ente'),
+            onPressed: motivo == null && !_avvio ? _avvia : null,
+            icon: const Icon(Icons.format_list_numbered),
+            label: const Text('Leggi l\'elenco degli immobili dell\'ente'),
+          ),
         ),
-      ),
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          Checkbox(key: const ValueKey('popola-catasto'), value: _popola, onChanged: (v) => setState(() => _popola = v ?? false)),
+          const Text('e popola il Catasto con tutte le unità'),
+        ]),
+        AzioneModifica(
+          child: OutlinedButton.icon(
+            key: const ValueKey('scarica-planimetrie'),
+            onPressed: motivo == null && !_avvio ? _scaricaPlanimetrie : null,
+            icon: const Icon(Icons.architecture),
+            label: const Text('Scarica planimetrie e mappe che mancano'),
+          ),
+        ),
+      ]),
       if (motivo != null) ...[
         const SizedBox(height: 4),
         Text(motivo, style: tema.textTheme.bodySmall),

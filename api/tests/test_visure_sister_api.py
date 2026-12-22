@@ -565,5 +565,140 @@ class VisureSisterApi(unittest.TestCase):
             self.assertEqual(r.get_json()["detail"], "Il servizio delle visure non risponde")
 
 
+    def test_08_catasto_ente_e_identifica(self):
+        """22/12/2026: elenco con «popola» → tutte le unità nella tabella catasto (nuove sulle sedi di ambito NXXX create
+        al bisogno), dati di Identifica, forme, associa/dissocia, nuova sede da una particella, controlli, planimetria
+        dall'archivio e chiesta al portale."""
+        from sqlalchemy import insert
+
+        from common.patrimonio.modelli import CatastoParticella, VisuraDocumento
+
+        with mock.patch.dict(os.environ, {"PATRIMONIO_CF_ENTE": "01234567890"}):
+            c = self._client()
+            self._accedi(c, "personale")
+            self.servizio.sessioni[self._id_utente()]["per_conto_di"] = {"nome": "AZIENDA USL DI ESEMPIO",
+                                                                         "codice_fiscale": "01234567890"}  # fmt: skip
+            self._r(c, "post", "/visure/lavori/elenco_ente", 201, json={"popola": True, "visure_soggetto": False})
+            self.assertTrue(self.servizio.corpi_lavori[-1].get("solo_elenco"))
+            lid = self.servizio.corpi_lavori[-1]["riferimento"]
+            el = lambda cat, bel, fg, part, sub, dati=None: {  # noqa: E731
+                "catasto": cat, "provincia": "RAVENNA", "comune": "RAVENNA", "belfiore": bel, "sezione": None, "foglio": fg,
+                "particella": part, "subalterno": sub, "chiave": f"{cat}-{bel}--{fg}-{part}-{sub or ''}", "dati": dati or {}}
+            self.servizio.lavori[f"L{self.servizio.n}"].update(stato="completato", totale=5, fatti=5, solo_elenco=True, note=[],
+                ricognizione={}, elenco=[
+                    el("F", "H199", "0120", "1450", "1", {"categoria": "B/2", "rendita_euro": 1234.5}),
+                    el("F", "H199", "120", "1450", "2", {"categoria": "C/6"}),
+                    el("F", "H199", "99", "7", "3", {"Indirizzo": "VIALE VINCENZO RANDI n. 5 Piano T"}),
+                    el("F", "H199", "98", "8", "1", {"Indirizzo": "VIA PORT'AUREA n. 57", "categoria": "A/10"}),
+                    el("T", "H294", "1", "1", None, {"qualita": "SEMINATIVO", "superficie_m2": 3855}),
+                ])  # fmt: skip
+            st = self._r(c, "get", f"/visure/lavori/{lid}").get_json()
+            self.assertTrue(st["concluso"])
+            righe = {(r[1], r[2], r[3]): r for r in self._sql(
+                "SELECT id, foglio, particella, subalterno, sede_id, associata, sede_proposta_id, tipo_catasto, belfiore, "
+                "rendita_euro, origine, qualita FROM catasto WHERE valido_al IS NULL")}  # fmt: skip
+            self.assertEqual(float(righe[("120", "1450", "1")][9]), 1234.5)  # già presente: solo i dati dell'Agenzia
+            self.assertEqual(righe[("120", "1450", "1")][4], 9)
+            sedi = dict(self._sql("SELECT codice, id FROM sedi"))
+            self.assertIn("1XXX", sedi)
+            self.assertIn("6XXX", sedi)  # Rimini (H294) è nell'ambito 6
+            nuova = righe[("120", "1450", "2")]
+            self.assertEqual((nuova[4], nuova[5], nuova[6], nuova[7], nuova[8], nuova[10]), (sedi["1XXX"], 0, 9, "F", "H199", "agenzia"))
+            self.assertEqual(righe[("98", "8", "1")][6], sedi["1RAU"])
+            terreno = righe[("1", "1", None)]
+            self.assertEqual((terreno[4], terreno[7], terreno[11]), (sedi["6XXX"], "T", "SEMINATIVO"))
+            # ripetere il popolamento non raddoppia nulla
+            r = self._r(c, "post", "/catasto/popola").get_json()
+            self.assertEqual((r["nuove"], r["aggiornate"]), (0, 5))
+
+            # dati per le tre schede
+            d = self._r(c, "get", "/identifica/dati").get_json()
+            self.assertTrue(d["installata"])
+            per = {u["id"]: u for u in d["unita"]}
+            u2 = per[nuova[0]]
+            self.assertEqual((u2["associata"], u2["sede_proposta_id"], u2["comune"], u2["provincia"], u2["regione"], u2["ambito"]),
+                             (False, 9, "Ravenna", "RA", "Emilia-Romagna", 1))  # fmt: skip
+            s1 = next(s for s in d["sedi"] if s["codice"] == "1XXX")
+            self.assertTrue(s1["sede_ambito"])
+
+            # forma della particella 120/1450 (di solito la trova la ricerca notturna)
+            async def forma():
+                motore = create_async_engine(self.url)
+                async with motore.begin() as cc:
+                    ente = (await cc.execute(text("SELECT id FROM enti WHERE codice='ausl'"))).scalar()
+                    await cc.execute(insert(CatastoParticella.__table__).values(
+                        ente_id=ente, rif="H199A012000.1450", belfiore="H199", foglio=120, numero="1450",
+                        geometria={"type": "Polygon", "coordinates": [[[12.185, 44.406], [12.185, 44.4075], [12.1875, 44.4075],
+                                                                       [12.1875, 44.406], [12.185, 44.406]]]},
+                        lat=44.4067, lon=12.1862, letta_il=__import__("datetime").datetime(2026, 12, 22)))  # fmt: skip
+                await motore.dispose()
+
+            asyncio.run(forma())
+            fc = self._r(c, "get", "/identifica/forme").get_json()
+            self.assertEqual([(f["properties"]["rif"], f["properties"]["stato"]) for f in fc["features"]],
+                             [("H199A012000.1450", "mista")])  # fmt: skip
+
+            # associa → contorno della sede; dissocia → di nuovo sulla sede di ambito
+            r = self._r(c, "post", "/identifica/associa", json={"catasto_ids": [nuova[0]], "sede_id": 9}).get_json()
+            self.assertEqual((r["associate"], r["contorno"]), (1, 1))
+            self.assertEqual(self._sql(f"SELECT sede_id, associata, sede_proposta_id FROM catasto WHERE id={nuova[0]}")[0], (9, 1, None))
+            self.assertEqual(self._sql("SELECT stato FROM catasto_mappa WHERE sede_id=9 AND rif='H199A012000.1450'")[0][0], "inclusa")
+            self._r(c, "post", "/identifica/associa", 422, json={"catasto_ids": [nuova[0]], "sede_id": sedi["1XXX"]})
+            self._r(c, "post", "/identifica/dissocia", json={"catasto_ids": [nuova[0]]})
+            self.assertEqual(self._sql(f"SELECT sede_id, associata FROM catasto WHERE id={nuova[0]}")[0], (sedi["1XXX"], 0))
+
+            # nuova sede da una particella
+            u98 = righe[("98", "8", "1")][0]
+            pr = self._r(c, "get", "/identifica/nuova_sede", query_string={"catasto_ids": str(u98)}).get_json()
+            self.assertEqual((pr["tipo"], pr["ambito"], pr["comune"]), ("edificio", 1, "Ravenna"))
+            self.assertTrue(pr["codice"].startswith("1RA") and pr["codice"] not in sedi, pr["codice"])
+            self.assertIn("Port'Aurea", pr["denominazione"])
+            self._r(c, "post", "/identifica/nuova_sede", 409, json={**pr, "codice": "1RAV"})
+            self._r(c, "post", "/identifica/nuova_sede", 422, json={**pr, "codice": "1XXX"})
+            r = self._r(c, "post", "/identifica/nuova_sede", 201, json={**pr, "denominazione": "Uffici di prova"}).get_json()
+            self.assertEqual((r["sede"]["codice"], r["sede"]["denominazione"], r["associate"]), (pr["codice"], "Uffici di prova", 1))
+            self.assertEqual(self._sql(f"SELECT sede_id, associata FROM catasto WHERE id={u98}")[0], (r["sede"]["id"], 1))
+
+            # controlli
+            k = self._r(c, "get", "/identifica/controlli").get_json()
+            tipi = k["conteggi"]
+            self.assertGreaterEqual(tipi.get("proposta", 0), 1)  # 99/7 con la proposta 1RAV
+            self.assertGreaterEqual(tipi.get("da_associare", 0), 1)  # 120/1450 sub 2 e il terreno di Rimini
+            self.assertTrue(any(x["tipo"] == "sede_senza_catasto" and x["sede_id"] == 100 for x in k["controlli"]))
+            self.assertTrue(all("regione" in x for x in k["controlli"]))
+
+            # planimetria: dall'archivio se c'è, altrimenti chiesta al portale
+            self._r(c, "get", f"/identifica/documento/{nuova[0]}", 404, query_string={"tipo": "planimetria"})
+            pdf = self.visure / "1_Ravenna" / "prova_planimetria.pdf"
+            pdf.parent.mkdir(parents=True, exist_ok=True)
+            pdf.write_bytes(b"%PDF-1.4 planimetria")
+
+            async def documento():
+                motore = create_async_engine(self.url)
+                async with motore.begin() as cc:
+                    ente = (await cc.execute(text("SELECT id FROM enti WHERE codice='ausl'"))).scalar()
+                    await cc.execute(insert(VisuraDocumento.__table__).values(
+                        ente_id=ente, catasto_id=nuova[0], documento="planimetria", percorso="1_Ravenna/prova_planimetria.pdf",
+                        esito="ok", scaricato_il=__import__("datetime").datetime(2026, 12, 22)))  # fmt: skip
+                await motore.dispose()
+
+            asyncio.run(documento())
+            r = self._r(c, "get", f"/identifica/documento/{nuova[0]}", query_string={"tipo": "planimetria"})
+            self.assertEqual((r.data, r.headers["Content-Type"]), (b"%PDF-1.4 planimetria", "application/pdf"))
+            self.assertTrue(self._r(c, "get", "/identifica/dati").get_json()["unita"][0] is not None)
+            r = self._r(c, "post", f"/identifica/documento/{terreno[0]}", 201, json={"tipo": "mappa"}).get_json()
+            corpo = self.servizio.corpi_lavori[-1]
+            self.assertEqual([(e["catasto"], e["belfiore"], e["foglio"], e["documenti"]) for e in corpo["elementi"]],
+                             [("T", "H294", "1", ["mappa"])])  # fmt: skip
+            self.assertNotIn("sede_id", corpo["elementi"][0])  # solo per AURA
+            self._r(c, "post", f"/identifica/documento/{terreno[0]}", 422, json={"tipo": "planimetria"})
+            # ricerca delle forme: comune senza unità
+            self._r(c, "post", "/catasto/ricerca", 422, json={"belfiore": "Z999"})
+            self.assertIn("ricerche", self._r(c, "get", "/catasto/ricerca").get_json())
+            # «Mostra»: legge ma non scrive
+            lettore = self._client("lettore")
+            self._r(lettore, "post", "/identifica/associa", 403, json={"catasto_ids": [nuova[0]], "sede_id": 9})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -190,8 +190,8 @@ class ApiPatrimonio {
       await api.post('$percorsoPatrimonio/visure/lavori/personale', {'documenti': documenti}) as Map<String, dynamic>;
 
   /// 21/12/2026: elenco di tutti gli immobili dell'ente (accesso come incaricato dell'ente), senza documenti.
-  Future<Map<String, dynamic>> avviaElencoEnte() async =>
-      await api.post('$percorsoPatrimonio/visure/lavori/elenco_ente', const <String, dynamic>{}) as Map<String, dynamic>;
+  Future<Map<String, dynamic>> avviaElencoEnte({bool popola = false}) async =>
+      await api.post('$percorsoPatrimonio/visure/lavori/elenco_ente', {if (popola) 'popola': true}) as Map<String, dynamic>;
 
   /// L'ultimo confronto dell'elenco dell'ente con il Catasto di AURA (null se non c'è).
   Future<Map<String, dynamic>?> elencoEnte() async {
@@ -220,6 +220,56 @@ class ApiPatrimonio {
   /// I byte di un file dell'archivio ([percorso] relativo alla cartella `visure`).
   Future<Uint8List> fileArchivioVisure(String percorso) =>
       api.getBytes('$percorsoPatrimonio/visure/archivio/file', query: {'percorso': percorso});
+
+  // ------------------------------------------------------------------ Identifica e catasto dell'ente (22/12/2026)
+
+  Future<Map<String, dynamic>> identificaDati() async =>
+      await api.get('$percorsoPatrimonio/identifica/dati') as Map<String, dynamic>;
+
+  Future<List<Map<String, dynamic>>> identificaForme() async {
+    final r = await api.get('$percorsoPatrimonio/identifica/forme') as Map<String, dynamic>;
+    return (r['features'] as List).cast<Map<String, dynamic>>();
+  }
+
+  Future<Map<String, dynamic>> identificaControlli() async =>
+      await api.get('$percorsoPatrimonio/identifica/controlli') as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> associa(List<int> catastoIds, int sedeId) async =>
+      await api.post('$percorsoPatrimonio/identifica/associa', {'catasto_ids': catastoIds, 'sede_id': sedeId})
+          as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> dissocia(List<int> catastoIds) async =>
+      await api.post('$percorsoPatrimonio/identifica/dissocia', {'catasto_ids': catastoIds}) as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> propostaNuovaSede(List<int> catastoIds) async =>
+      await api.get('$percorsoPatrimonio/identifica/nuova_sede', query: {'catasto_ids': catastoIds.join(',')})
+          as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> nuovaSede(Map<String, dynamic> campi) async =>
+      await api.post('$percorsoPatrimonio/identifica/nuova_sede', campi) as Map<String, dynamic>;
+
+  /// PDF della planimetria o della mappa dell'unità dall'archivio (ApiException 404 se non c'è).
+  Future<Uint8List> documentoCatasto(int catastoId, String tipo) =>
+      api.getBytes('$percorsoPatrimonio/identifica/documento/$catastoId', query: {'tipo': tipo});
+
+  /// Chiede al portale la planimetria o la mappa (sessione Visure aperta per conto dell'ente): il lavoro.
+  Future<Map<String, dynamic>> chiediDocumentoCatasto(int catastoId, String tipo) async {
+    final r = await api.post('$percorsoPatrimonio/identifica/documento/$catastoId', {'tipo': tipo}) as Map<String, dynamic>;
+    return r['lavoro'] as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> popolaCatasto() async =>
+      await api.post('$percorsoPatrimonio/catasto/popola', const <String, dynamic>{}) as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> ricercheCatasto() async =>
+      await api.get('$percorsoPatrimonio/catasto/ricerca') as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> avviaRicercaCatasto(String belfiore) async =>
+      await api.post('$percorsoPatrimonio/catasto/ricerca', {'belfiore': belfiore}) as Map<String, dynamic>;
+
+  Future<Map<String, dynamic>> scaricoCatastoEnte({List<String> documenti = const ['planimetria', 'mappa']}) async =>
+      await api.post('$percorsoPatrimonio/visure/lavori/catasto_ente', {'documenti': documenti, 'solo_mancanti': true})
+          as Map<String, dynamic>;
 
   Future<Map<String, dynamic>> importa(String tabella, String nome, Uint8List bytes, {required bool conferma}) async =>
       await api.postMultipart('$percorsoPatrimonio/$tabella/importa',

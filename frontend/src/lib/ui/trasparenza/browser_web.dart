@@ -26,6 +26,12 @@ void apriAnteprima(Uint8List bytes, String nome) {
   web.window.open(web.URL.createObjectURL(_blob(bytes, nome)), '_blank');
 }
 
+/// Apre il file in una finestra separata del browser (22/12/2026: planimetria o mappa accanto all'ortofoto di
+/// Identifica); `nome` della finestra uguale = la stessa finestra si riusa.
+void apriFinestra(Uint8List bytes, String nome, {String finestra = 'aura_documento'}) {
+  web.window.open(web.URL.createObjectURL(_blob(bytes, nome)), finestra, 'popup,width=900,height=1000');
+}
+
 /// Avvia il download del file.
 void scaricaBytes(Uint8List bytes, String nome) {
   final url = web.URL.createObjectURL(_blob(bytes, nome));
