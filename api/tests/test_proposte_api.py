@@ -131,6 +131,10 @@ class ProposteApi(_Base):
             await DE.imposta(db, ente.id, DE.ATTIVATORI, [uno.id])
             # il primo RUP è nella tabella rup; il secondo no: non può scrivere proposte (403)
             await db.execute(insert(Rup.__table__).values(id=50, nome="Rup Uno", email="rup.uno@esempio.it", attivo=True))
+            # la tabella `rup` vera non ha tutte le colonne facoltative del modello (22/12/2026: errore 500 della
+            # pagina «Nuovi affidamenti» con «Unknown column rup.createdAt»): qui come nelle installazioni reali
+            for colonna in ("createdAt", "updatedAt", "titolo", "nome_firma"):
+                await db.execute(text(f'ALTER TABLE rup DROP COLUMN "{colonna}"'))
             # anagrafica del RUP (dati inventati) e un professionista esterno (il CSE) in Operatori
             from common.cifratura import cifra
             from common.contratti.modelli import RupAnagrafica
@@ -395,6 +399,12 @@ class ProposteApi(_Base):
         rp = self._p(amm, "post", f"/proposte/{pid}/cartella")
         self.assertTrue(any("esisteva già" in x for x in rp["avvisi"]))
         self.assertEqual(self._get(amm, f"/contratti/{k['id']}")["cup_tutti"][1]["principale"], False)
+
+    def test_0_pagina_con_le_colonne_vere_di_rup(self):
+        """Le due chiamate con cui si apre la pagina, per il RUP, l'amministrativo e l'admin."""
+        for c, sono_rup in ((self._c("rup.uno"), True), (self._c("amm.uno"), False), (self._admin(), False)):
+            self.assertEqual(self._gp(c, "/proposte/riferimenti")["sono_rup"], sono_rup)
+            self.assertEqual(self._gp(c, "/proposte")["sono_rup"], sono_rup)
 
     def test_1b_dichiarazione_libera_da_atti(self):
         """Atti → Crea atto con il modello unico e il contratto 26L20 (creato nel test 1): oggetto e dati del RUP

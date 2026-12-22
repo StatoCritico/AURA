@@ -198,8 +198,10 @@ async def _rup_attivo(email: str | None) -> Rup | None:
     (`attivo` vuoto vale come attivo)."""
     if not email or not email.strip():
         return None
-    q = select(Rup).where(func.lower(Rup.email) == email.strip().lower())
-    for r in (await _nb().scalars(q)).all():
+    s = _nb()
+    # solo le colonne che la tabella vera ha: quelle facoltative (createdAt o created_at…) dipendono dall'installazione
+    q = (await scrittura.seleziona(s, Rup)).where(func.lower(Rup.email) == email.strip().lower())
+    for r in (await s.scalars(q)).all():
         if r.attivo is not False:
             return r
     return None
@@ -1274,7 +1276,10 @@ async def _cartella_e_documenti(p: PropostaContratto, c: Contratto) -> tuple[str
         documenti.append(f"{relativa}/{P.FASE_ISTRUTTORIA}/{riepilogo.name}")
     rup = await db().get(User, p.rup_utente_id) if p.rup_utente_id else None
     riga_rup = await _rup_attivo(p.rup_email)
-    nome_rup = (riga_rup.nome_firma or riga_rup.nome) if riga_rup else None
+    nome_rup = None
+    if riga_rup is not None:
+        firma = riga_rup.nome_firma if "nome_firma" in await colonne_presenti(_nb(), Rup) else None
+        nome_rup = firma or riga_rup.nome
     dati = {
         "codice": c.codice, "oggetto_esteso": p.oggetto_esteso, "cig": c.cig, "cup": ", ".join(P.codici_cup(p.cup)),
         "rup_nome": nome_rup or (rup.nome_completo if rup else None) or p.rup_email, "rup_email": p.rup_email,

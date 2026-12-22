@@ -3,6 +3,12 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 22/12/2026 – Correzione: «Errore interno del server» in Nuovi affidamenti
+
+- `api/src/routers/proposte.py`: il RUP collegato si cerca leggendo solo le colonne che la tabella `rup` ha davvero
+  (prima tutte quelle del modello, anche le facoltative: errore 500 all'apertura della pagina). Test con la tabella
+  `rup` senza le colonne facoltative. Nessuna migrazione. Istruzioni: `2026-12-22_nuovi_affidamenti_errore.md`.
+
 ## 22/12/2026 – Modelli Excel
 
 - **Modelli con il blocco `foglio`** (`common/foglio.py`, [progettazione/aura_modelli_excel.md](progettazione/aura_modelli_excel.md)):
