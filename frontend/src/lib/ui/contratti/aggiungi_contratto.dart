@@ -202,7 +202,7 @@ class _AggiungiContrattoState extends State<AggiungiContratto> {
                 controller: _compatto,
                 maxLength: (widget.riferimenti['max_oggetto_compatto'] as int?) ?? 25,
                 decoration: const InputDecoration(labelText: 'Oggetto compatto (cartella)', border: OutlineInputBorder(),
-                    isDense: true, helperText: 'Vuoto: lo propone AURA'), // fmt: skip
+                    isDense: true, helperText: 'Lettere, cifre e «_»; vuoto: lo propone AURA'), // fmt: skip
               )),
               if (_codiceScritto)
                 SizedBox(width: 200, child: TextField(

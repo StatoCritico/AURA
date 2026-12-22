@@ -1055,9 +1055,9 @@ async def _valida_contratto(dati: dict, attuale: Contratto | None = None) -> Non
             dati.pop(campo, None)
     if "oggetto_compatto" in dati:
         compatto = dati.pop("oggetto_compatto")
-        if compatto is not None and not re.fullmatch(r"[A-Za-z0-9]{1,25}", compatto):
+        if compatto is not None and not P.compatto_valido(compatto):
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
-                            "Oggetto compatto: al massimo 25 caratteri, solo lettere e cifre senza spazi")  # fmt: skip
+                            "Oggetto compatto: al massimo 25 caratteri, solo lettere, cifre e «_», senza spazi")  # fmt: skip
         dati["oggetto_breve"] = compatto
     if "data_nascita" in dati:  # nome della versione precedente
         nascita = dati.pop("data_nascita")

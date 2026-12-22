@@ -105,8 +105,9 @@ async def carta_intestata(db, ente_id: str) -> bytes:
     return CARTA_PREDEFINITA
 
 
-def documento_odt(carta: bytes, valutazione: Valutazione) -> bytes:
-    return compila(carta, valutazione.parti())
+def documento_odt(carta: bytes, valutazione: Valutazione, evidenzia: bool = True) -> bytes:
+    """[evidenzia]: in giallo i capoversi «da verificare» (file da modificare; mai nel PDF)."""
+    return compila(carta, valutazione.parti(), valutazione.da_verificare() if evidenzia else None)
 
 
 async def parti_con_omissis(parti: dict[str, str], llm: LlmClient | None) -> dict[str, str]:

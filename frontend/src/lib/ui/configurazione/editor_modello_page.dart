@@ -687,6 +687,8 @@ class _EditorModelloPageState extends State<EditorModelloPage> with EditorConfig
             onChanged: (v) => modifica(() => v == null ? c.remove('ripeti_per') : c['ripeti_per'] = v),
           ),
         ),
+      _campo('Da verificare (nota)', c['verifica'], (v) => v.isEmpty ? c.remove('verifica') : c['verifica'] = v,
+          aiuto: 'Il capoverso compare in giallo con questa nota finché chi compila non lo conferma o non lo cambia'),
       _campo('Aiuto per chi compila (base normativa, quando usarlo)', c['aiuto'], (v) => c['aiuto'] = v.isEmpty ? null : v, righe: 2),
       NormeEditor(
         norme: List<String>.from(c['norme'] as List? ?? const []),

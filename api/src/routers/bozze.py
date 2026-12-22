@@ -619,7 +619,7 @@ async def _testo(sessione, bozza: Bozza, formato: str, omissis: bool) -> bytes:
                 carta, valutazione, risorse().llm if impostazioni().llm_dati_personali else None
             )
             if omissis
-            else documento_odt(carta, valutazione)
+            else documento_odt(carta, valutazione, evidenzia=not formato.startswith("pdf"))
         )
     except DatiPersonaliNonDisponibili as e:
         # mai un documento "con omissis" con i dati in chiaro

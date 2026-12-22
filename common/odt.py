@@ -23,6 +23,8 @@ from lxml import etree
 NS = {
     "text": "urn:oasis:names:tc:opendocument:xmlns:text:1.0",
     "office": "urn:oasis:names:tc:opendocument:xmlns:office:1.0",
+    "style": "urn:oasis:names:tc:opendocument:xmlns:style:1.0",
+    "fo": "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0",
 }
 _TEXT = f"{{{NS['text']}}}"
 
@@ -123,8 +125,38 @@ def estrai_segnaposto(odt: bytes) -> list[str]:
     return visti
 
 
-def compila(odt: bytes, valori: dict[str, str]) -> bytes:
+DA_VERIFICARE = "AuraDaVerificare"  # stile dei testi «da verificare»: sfondo giallo
+
+
+def _stile_giallo(radice: etree._Element) -> None:
+    stili = radice.find("office:automatic-styles", NS)
+    if stili is None:
+        stili = etree.Element(f"{{{NS['office']}}}automatic-styles", nsmap={"style": NS["style"], "fo": NS["fo"]})
+        radice.find("office:body", NS).addprevious(stili)
+    st = f"{{{NS['style']}}}"
+    stile = etree.SubElement(stili, st + "style", {st + "name": DA_VERIFICARE, st + "family": "text"})
+    etree.SubElement(stile, st + "text-properties", {f"{{{NS['fo']}}}background-color": "#ffff00"},
+                     nsmap={"fo": NS["fo"]})  # fmt: skip
+
+
+def _scrivi_riga(p: etree._Element, riga: str, gialle: list[str]) -> bool:
+    """La riga nel paragrafo; il testo da verificare, se c'è, in uno span con lo sfondo giallo."""
+    giallo = next((g for g in gialle if g in riga), None)
+    if giallo is None:
+        p.text = riga
+        return False
+    prima, dopo = riga.split(giallo, 1)
+    p.text = prima
+    span = etree.SubElement(p, _TEXT + "span", {_TEXT + "style-name": DA_VERIFICARE})
+    span.text, span.tail = giallo, dopo
+    return True
+
+
+def compila(odt: bytes, valori: dict[str, str], da_verificare: list[str] | None = None) -> bytes:
+    """[da_verificare]: testi da evidenziare in giallo (capoversi con la nota «da verificare»)."""
     zf, radice = _leggi_content(odt)
+    gialle = sorted({r.strip() for t in da_verificare or [] for r in t.split("\n") if r.strip()}, key=len, reverse=True)
+    evidenziato = False
 
     for p in _paragrafi(radice):
         testo = _testo_paragrafo(p)
@@ -141,15 +173,17 @@ def compila(odt: bytes, valori: dict[str, str]) -> bytes:
         # svuota il paragrafo mantenendone attributi e stile
         for figlio in list(p):
             p.remove(figlio)
-        p.text = righe[0]
+        evidenziato |= _scrivi_riga(p, righe[0], gialle)
         precedente = p
         for riga in righe[1:]:
             copia = deepcopy(p)
             for figlio in list(copia):
                 copia.remove(figlio)
-            copia.text = riga
+            evidenziato |= _scrivi_riga(copia, riga, gialle)
             precedente.addnext(copia)
             precedente = copia
+    if evidenziato:
+        _stile_giallo(radice)
 
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w") as nuovo_zip:

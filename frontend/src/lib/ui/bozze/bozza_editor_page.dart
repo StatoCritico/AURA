@@ -621,6 +621,13 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
     await _salva();
   }
 
+  /// Il testo va bene così: si salva come testo confermato e il giallo si toglie (common/modelli.py, `verifica`).
+  Future<void> _verificato(Map<String, dynamic> c) async {
+    _testi[c['id'] as String] =
+        [for (final s in (c['segmenti'] as List)) '${(s as Map)['segnaposto'] ?? s['testo']}'].join();
+    await _salva();
+  }
+
   Future<void> _ripristinaCapoverso(String id) async {
     _testi.remove(id);
     await _salva();
@@ -1704,6 +1711,7 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
     final id = c['id'] as String;
     final chiave = _chiaviCapoversi.putIfAbsent(id, GlobalKey.new);
     final modificabile = c['modificabile'] == true && c['segmenti'] != null;
+    if (c['verifica'] != null) stile = stile.copyWith(color: Colors.black87); // sul giallo, anche col tema scuro
     Widget testo;
     if (modificabile) {
       final focus = _focusCapoversi.putIfAbsent(id, () {
@@ -1764,6 +1772,30 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
                         decoration: TextDecoration.underline)),
+              ),
+          ]),
+        ]),
+      );
+    }
+    final verifica = c['verifica'] as String?;
+    if (verifica != null) {
+      // «da verificare»: giallo finché chi compila non cambia il testo o conferma con «Verificato»
+      testo = Container(
+        key: Key('da-verificare-$id'),
+        padding: const EdgeInsets.all(6),
+        color: const Color(0xFFFFF176),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          testo,
+          const SizedBox(height: 4),
+          Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text('Da verificare: $verifica', style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Colors.black87, fontWeight: FontWeight.w600)), // fmt: skip
+            if (modificabile)
+              InkWell(
+                key: Key('verificato-$id'),
+                onTap: () => _verificato(c),
+                child: Text('Verificato: togli il giallo', style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Colors.black87, decoration: TextDecoration.underline)), // fmt: skip
               ),
           ]),
         ]),

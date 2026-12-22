@@ -400,7 +400,7 @@ CONFERMA_OGGETTO = "Conferma o scrivi il titolo (oggetto esteso)"
 RUP_NON_PIU = ("{email} non è più fra i RUP attivi (Contratti → RUP): aggiungilo o riattivalo prima di creare il "
                "contratto")  # fmt: skip
 
-_COMPATTO = re.compile(r"^[A-Za-z0-9]{1,25}$")
+_COMPATTO = re.compile(r"^(?=.*[A-Za-z0-9])[A-Za-z0-9_]{1,25}$")
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _PIVA = re.compile(r"^(IT)?[0-9]{11}$")
 _CF = re.compile(r"^([A-Z]{6}[0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]|[0-9]{11})$")
@@ -616,7 +616,7 @@ def dichiarazioni(dati: Mapping[str, Any]) -> list[str]:
     ]
 
 
-COMPATTO_NON_VALIDO = f"Solo lettere e cifre, senza spazi né accenti, al massimo {MAX_COMPATTO} caratteri"
+COMPATTO_NON_VALIDO = f"Solo lettere, cifre e «_», senza spazi né accenti, al massimo {MAX_COMPATTO} caratteri"
 
 
 def compatto_valido(testo: str | None) -> bool:

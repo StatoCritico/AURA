@@ -602,9 +602,9 @@ class ProposteApi(_Base):
         o = self._p(amm, "put", f"/proposte/{pid}/amministrativo", {"oggetto_esteso": ESTESO})
         self.assertEqual(o["oggetto_compatto"], "LavoriRifacimento")
         self._p(amm, "put", f"/proposte/{pid}/amministrativo", {"oggetto_compatto": "Non Valido"}, stato=422)
-        o = self._p(amm, "put", f"/proposte/{pid}/amministrativo", {"oggetto_compatto": "CoperturaPadiglione"})
+        o = self._p(amm, "put", f"/proposte/{pid}/amministrativo", {"oggetto_compatto": "Copertura_Padiglione"})
         o = self._p(amm, "put", f"/proposte/{pid}/amministrativo", {"oggetto_esteso": ESTESO + " bis"})
-        self.assertEqual(o["oggetto_compatto"], "CoperturaPadiglione")  # quello scritto a mano resta
+        self.assertEqual(o["oggetto_compatto"], "Copertura_Padiglione")  # quello scritto a mano resta
         self._p(amm, "post", f"/proposte/{pid}/compila-importi", {}, stato=403)
         self._p(amm, "post", f"/proposte/{pid}/respingi", {"motivo": "Prova"})
         self._p(rup, "delete", f"/proposte/{pid}", stato=409)  # respinta: si corregge, non si elimina

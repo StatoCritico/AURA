@@ -10,7 +10,11 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
   con il D.Lgs. 50/2016, quote dei subappaltatori, recupero dell'anticipazione), nomina del RUP, approvazione del progetto; ricorso
   con i termini. Le domande nuove sono obbligatorie: le bozze già aperte vanno completate.
 - **Dichiarazione di conflitto di interessi** (`pacchetto/aura_dichiarazioni`, 2026.12-2): testo vigente dell'art. 16 del codice.
-- Checklist dell'affidamento di lavori: penali secondo l'art. 126 dopo il correttivo. Nessuna migrazione, nessuna ricostruzione.
+- Checklist dell'affidamento di lavori: penali secondo l'art. 126 dopo il correttivo.
+- **Capoversi «da verificare»**: campo facoltativo `verifica` del capoverso (nota breve). In bozza e nei file ODT e Word il testo è in
+  giallo finché chi compila non lo cambia o preme «Verificato»; mai nel PDF. Si imposta anche in Configurazione → Modelli.
+- **Oggetto compatto** (nome della cartella): ammesso anche il carattere «_», per separare le parole.
+- Nessuna migrazione; ricostruzione di frontend, api e worker. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-22_modelli_da_verificare.md`.
 
 ## 22/12/2026 – Modulo del RUP: correzioni dalle prove
 

@@ -256,6 +256,9 @@ class Capoverso(_Base):
     facoltativo: bool = False
     incluso: bool = True  # per i facoltativi: presente finché l'utente non lo toglie
     modificabile: bool = True
+    # nota «da verificare» (22/12/2026): il capoverso si mostra in giallo in bozza, nell'anteprima e nei file
+    # modificabili (ODT, Word), finché chi compila non ne cambia il testo; mai nel PDF
+    verifica: str | None = None
     aiuto: str | None = None
     norme: list[str] = []
     fonte: str | None = None  # provenienza del testo (es. ANCI-1)
@@ -1027,11 +1030,11 @@ class Valutazione:
         return segmenti
 
     def testi_effettivi(self) -> dict[str, str]:
-        """Testi riscritti senza quelli tornati uguali al testo standard del modello."""
-        standard = {c.id: c.testo for f in self.m.d.fasi for s in f.sezioni for c in s.capoversi}
-        return {
-            k: v for k, v in self.dati.testi.items() if k in standard and v.strip() != standard[k]
-        }
+        """Testi riscritti senza quelli tornati uguali al testo standard del modello; di un capoverso «da
+        verificare» resta anche il testo uguale: vuol dire «verificato» (Valutazione._verifica)."""
+        standard = {c.id: c for f in self.m.d.fasi for s in f.sezioni for c in s.capoversi}
+        return {k: v for k, v in self.dati.testi.items()
+                if k in standard and (v.strip() != standard[k].testo or standard[k].verifica)}  # fmt: skip
 
     def escluso(self, c: Capoverso) -> bool:
         if not c.facoltativo:
@@ -1081,6 +1084,14 @@ class Valutazione:
             "errore": errore,
         }
 
+    def _verifica(self, c: Capoverso) -> str | None:
+        return None if c.modificabile and c.id in self.dati.testi else c.verifica
+
+    def da_verificare(self) -> list[str]:
+        """I testi dei capoversi presenti nell'atto con la nota «da verificare», da evidenziare in giallo."""
+        return [t for f in self.m.d.fasi for _, attivi in self._capoversi_attivi(f) for c in attivi
+                if not self.escluso(c) and self._verifica(c) and (t := self._testo_capoverso(c).strip())]  # fmt: skip
+
     def fase(self, numero: int) -> dict:
         fase = next(f for f in self.m.d.fasi if f.numero == numero)
         sezioni, nomi_campi = [], []
@@ -1098,11 +1109,12 @@ class Valutazione:
                     {
                         "id": c.id,
                         "testo": self._testo_capoverso(c),
-                        "personalizzato": c.id in self.dati.testi and c.modificabile,
+                        "personalizzato": c.modificabile and self.dati.testi.get(c.id, c.testo).strip() != c.testo.strip(),
                         "facoltativo": c.facoltativo,
                         "incluso_predefinito": c.incluso,
                         "escluso": escluso,
                         "modificabile": c.modificabile,
+                        "verifica": self._verifica(c),
                         "aiuto": c.aiuto,
                         "norme": c.norme,
                         "fonte": c.fonte,

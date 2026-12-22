@@ -161,6 +161,43 @@ class Composizione(unittest.TestCase):
         self.assertEqual(m.d.regole, [])
 
 
+class DaVerificare(unittest.TestCase):
+    """22/12/2026: capoversi in giallo finché chi compila non li cambia o li conferma; mai nel PDF."""
+
+    def _valuta(self, testi=None):
+        d = json.loads(json.dumps(BASE))
+        d["fasi"][0]["sezioni"][0]["capoversi"] = [
+            {"id": "visto_base", "testo": "il Codice;"},
+            {"id": "delibera", "testo": "la delibera 1/2020 su {{oggetto}};", "verifica": "Verifica che sia ancora valida"}]  # fmt: skip
+        return Valutazione(leggi_modello(d), DatiBozza(risposte={"importo": "10"}, valori={"oggetto": "prova"}, testi=testi or {}))
+
+    def _capoverso(self, v):
+        return next(c for s in v.fase(1)["sezioni"] for c in s["capoversi"] if c["id"] == "delibera")
+
+    def test_nota_modifica_e_conferma(self):
+        v = self._valuta()
+        self.assertEqual((self._capoverso(v)["verifica"], v.da_verificare()),
+                         ("Verifica che sia ancora valida", ["la delibera 1/2020 su prova;"]))  # fmt: skip
+        for testo, riscritto in (("la delibera 2/2026;", True), ("la delibera 1/2020 su {{oggetto}};", False)):
+            v = self._valuta({"delibera": testo, "visto_base": "il Codice;"})
+            c = self._capoverso(v)
+            self.assertEqual((c["verifica"], v.da_verificare(), c["personalizzato"]), (None, [], riscritto))
+            self.assertEqual(v.testi_effettivi(), {"delibera": testo})  # la conferma si conserva
+
+    def test_giallo_nel_documento(self):
+        from common import odt
+
+        v = self._valuta()
+        parti = {"preambolo": v.testo_fase(1)}
+        carta = odt.nuovo_odt(["{{preambolo}}"])
+        giallo = odt.compila(carta, parti, v.da_verificare())
+        self.assertEqual(odt.estrai_testo(giallo), odt.estrai_testo(odt.compila(carta, parti)))  # stesso testo
+        _, radice = odt._leggi_content(giallo)
+        self.assertEqual([s.text for s in radice.iter("{%s}span" % odt.NS["text"])], ["la delibera 1/2020 su prova;"])
+        self.assertIn(b"#ffff00", odt.etree.tostring(radice))
+        self.assertNotIn(b"#ffff00", odt.etree.tostring(odt._leggi_content(odt.compila(carta, parti))[1]))
+
+
 class FileDelRepository(unittest.TestCase):
     """I modelli e le checklist pubblicati sono validi e coerenti tra loro."""
 

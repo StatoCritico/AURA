@@ -147,7 +147,7 @@ function schedaAttivatore(st) {
   const creato = st.p.stato === 'creato';
   return sezione('Attivazione (ufficio amministrativo)', `<div>${creato ? 'Assegnato a Francesca Pini (preso da Francesca Pini)' : 'Assegnato a Francesca Pini (preso da Francesca Pini)'}</div><div style="height:8px"></div>` +
     campo(`Oggetto completo${creato || st.p.stato === 'cpv' || st.p.stato === 'ccnl' ? ' – confermato' : ''}`, AFF.titolo, { blocco: true, multi: true, ui: 'titolo-affidamento' }) +
-    `<div class="riga wrap" style="margin-top:12px;gap:8px">${campo('Oggetto compatto (nome della cartella)', 'ImpermCopertPadA', { larghezza: 420, helper: 'Proposto da AURA: solo lettere e cifre, senza spazi né accenti' })}${btn('text', 'Proposta di AURA', { icona: 'auto_awesome' })}</div>` +
+    `<div class="riga wrap" style="margin-top:12px;gap:8px">${campo('Oggetto compatto (nome della cartella)', 'ImpermCopertPadA', { larghezza: 420, helper: 'Proposto da AURA: lettere, cifre e «_», senza spazi né accenti' })}${btn('text', 'Proposta di AURA', { icona: 'auto_awesome' })}</div>` +
     `<div class="riga wrap" style="margin-top:4px">${btn('text', 'Titoli simili', { icona: 'compare_arrows', ui: 'titoli-simili-btn' })}${btn('tonal', 'Conferma l\'oggetto', { icona: 'check', ui: 'conferma-titolo' })}</div>${simili}` +
     `<div class="riga wrap" style="gap:8px;margin-top:12px"><span>CPV proposto dal RUP: 45261420-4</span><b>confermato</b></div><div style="height:8px"></div>${campoCpv()}` +
     `<div class="riga wrap" style="gap:8px;margin-top:8px" data-ui="cpv-secondari"><span>CPV secondari:</span>${chip('45261900-3', { chiudi: true })}${btn('text', 'Aggiungi CPV secondario', { icona: 'add', ui: 'aggiungi-cpv-secondario' })}</div>` +

@@ -1182,9 +1182,9 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
               maxLength: (_rif?['max_oggetto_compatto'] as int?) ?? 25,
               decoration: InputDecoration(
                 labelText: 'Oggetto compatto (nome della cartella)',
-                helperText: 'Proposto da AURA: solo lettere e cifre, senza spazi né accenti',
-                errorText: compatto.text.isNotEmpty && !RegExp(r'^[A-Za-z0-9]+$').hasMatch(compatto.text)
-                    ? 'Solo lettere e cifre, senza spazi né accenti' : _errori['oggetto_compatto'],
+                helperText: 'Proposto da AURA: lettere, cifre e «_», senza spazi né accenti',
+                errorText: compatto.text.isNotEmpty && !RegExp(r'^(?=.*[A-Za-z0-9])[A-Za-z0-9_]+$').hasMatch(compatto.text)
+                    ? 'Solo lettere, cifre e «_», senza spazi né accenti' : _errori['oggetto_compatto'],
                 border: const OutlineInputBorder(),
               ), // fmt: skip
               onChanged: (v) => _cambia('oggetto_compatto', v.trim()),

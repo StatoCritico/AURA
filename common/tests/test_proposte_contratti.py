@@ -224,6 +224,9 @@ class Controllo(unittest.TestCase):
         self.assertEqual(P.proponi_oggetto_compatto("Città più già"), "CittaPiuGia")
         self.assertLessEqual(len(P.proponi_oggetto_compatto("Elettrocardiografopolifunzionale portatile")), 25)
         self.assertEqual(P.proponi_oggetto_compatto(None), "")
+        for testo, valido in (("Copertura_Padiglione_A", True), ("Verde", True), ("a b", False), ("___", False),
+                              ("Città", False), ("A" * 26, False), ("..\\x", False)):  # fmt: skip
+            self.assertEqual(P.compatto_valido(testo), valido, testo)
 
     def test_titoli_simili(self):
         candidati = [{"tipo": "contratto", "id": 1, "codice": "25L07", "titolo": "Rifacimento copertura padiglione principale"},
