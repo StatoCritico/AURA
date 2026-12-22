@@ -947,6 +947,7 @@ class _EditorModelloPageState extends State<EditorModelloPage> with EditorConfig
             DropdownMenuItem(value: 'data', child: Text('Data')),
             DropdownMenuItem(value: 'importo', child: Text('Importo')),
             DropdownMenuItem(value: 'numero', child: Text('Numero')),
+            DropdownMenuItem(value: 'percentuale', child: Text('Percentuale')),
             DropdownMenuItem(value: 'cig', child: Text('CIG')),
             DropdownMenuItem(value: 'cup', child: Text('CUP')),
             DropdownMenuItem(value: 'codice_fiscale_piva', child: Text('Codice fiscale o partita IVA')),

@@ -10,12 +10,15 @@ valori dei campi e le personalizzazioni (capoversi facoltativi tolti o aggiunti,
 riscritti); il testo dell'atto è composto dal modello a ogni salvataggio.
 """
 
+import asyncio
+import logging
 from datetime import date, datetime, timedelta
 from http import HTTPStatus
 from pathlib import Path
 from typing import Any, Literal
 
 from common import atti_aura as aa
+from common import foglio
 from common.dati_personali import DatiPersonaliNonDisponibili, StatoDatiPersonali
 from common.documenti import DocumentiError
 from common.llm import LlmError, espandi_appunti
@@ -50,6 +53,8 @@ from common.versioni import impronta  # R2
 from web import ErroreApi, allegato, corpo, nessun_contenuto, parametri
 
 from auth.gruppi import con_voce, controlla_voce  # «Mostra» = sola consultazione
+
+log = logging.getLogger("atti.bozze")
 
 bp = Blueprint("bozze", __name__, url_prefix="/api/v1/bozze")
 # AURA: oltre al ruolo, «Usa» sulla scheda Atti → I miei atti per creare, salvare, eliminare,
@@ -199,6 +204,7 @@ async def _dettaglio(sessione, bozza: Bozza) -> dict:
             "titolo": m.titolo,
             "provvedimento": m.provvedimento,
             "formula_dispositivo": valutazione.m.d.formula_dispositivo,
+            "foglio": valutazione.m.d.foglio is not None,  # AURA: si scarica in Excel, ODS o PDF
         },
         "risposte": bozza.risposte_json or {},
         "valori": bozza.valori_json or {},
@@ -323,6 +329,10 @@ def _precompila(bozza: Bozza, modello: ModelloAtto, ctx: dict, contratto: dict |
     for chiave in ("cig", "cup"):
         if contratto and contratto.get(chiave) and chiave in campi:
             valori.setdefault(chiave, str(contratto[chiave]))
+    # nomi comuni dei modelli dell'Ufficio tecnico (22/12/2026)
+    for chiave, colonna in (("oggetto_contratto", "oggetto"), ("operatore_denominazione", "operatore")):
+        if contratto and contratto.get(colonna) and chiave in campi:
+            valori.setdefault(chiave, str(contratto[colonna]))
     for chiave, valore in (rup or {}).items():
         if valore and chiave in campi:
             valori.setdefault(chiave, valore)
@@ -548,20 +558,59 @@ MIME = {
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "pdf": "application/pdf",
     "pdfa": "application/pdf",
+    # AURA, modelli Excel
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "ods": "application/vnd.oasis.opendocument.spreadsheet",
 }
+Formato = Literal["odt", "docx", "pdf", "pdfa", "xlsx", "ods"]
 
 
 class DocumentoQuery(BaseModel):
-    formato: Literal["odt", "pdf", "pdfa", "docx"] = "odt"
+    formato: Formato = "odt"
     omissis: bool = False
 
 
 class ArchiviaIn(BaseModel):
-    formato: Literal["odt", "docx", "pdf", "pdfa"] = "odt"
+    formato: Formato = "odt"
+
+
+def _estensione(formato: str) -> str:
+    return "pdf" if formato == "pdfa" else formato
 
 
 async def _documento(sessione, bozza: Bozza, formato: str, omissis: bool) -> bytes:
-    """Il documento dell'atto nel formato chiesto (odt composto, gli altri convertiti)."""
+    """Il documento dell'atto nel formato chiesto: un foglio di calcolo se il modello è un foglio
+    (common/foglio.py), altrimenti il testo sulla carta intestata."""
+    valutazione = await valuta(sessione, bozza, _profilo(bozza))
+    if valutazione.m.d.foglio is None:
+        if formato in ("xlsx", "ods"):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Questo modello produce un testo: scegli ODT, DOCX o PDF")
+        return await _testo(sessione, bozza, formato, omissis)
+    if formato not in foglio.FORMATI:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                        "Questo modello produce un foglio di calcolo: scegli Excel, OpenDocument o PDF")  # fmt: skip
+    if omissis:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La versione con omissis non è disponibile per i fogli di calcolo")
+    try:
+        xlsx = await asyncio.to_thread(foglio.compila, valutazione)
+    except foglio.FoglioNonValido as e:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Foglio non compilato: {e}") from e
+    documenti = risorse().documenti
+    if formato != "xlsx":
+        try:
+            return await documenti.converti(xlsx, "atto.xlsx", formato)
+        except DocumentiError as e:
+            raise ErroreApi(HTTPStatus.BAD_GATEWAY, str(e)) from e
+    try:
+        calcolato = await documenti.converti(xlsx, "atto.xlsx", "xlsx")
+        return await asyncio.to_thread(foglio.con_risultati, xlsx, calcolato)
+    except Exception as e:  # noqa: BLE001 - senza risultati il foglio è valido: li calcola Excel all'apertura
+        log.warning("Foglio %s consegnato senza i risultati delle formule: %s", bozza.id, e)
+        return xlsx
+
+
+async def _testo(sessione, bozza: Bozza, formato: str, omissis: bool) -> bytes:
+    """Il testo dell'atto sulla carta intestata (odt composto, gli altri convertiti)."""
     valutazione = await valuta(sessione, bozza, _profilo(bozza))
     carta = await carta_intestata(sessione, bozza.ente_id)
     try:
@@ -596,12 +645,12 @@ async def documento(bozza_id: str):
     sessione = db()
     bozza = await _bozza_propria(sessione, bozza_id)
     contenuto = await _documento(sessione, bozza, q.formato, q.omissis)
-    estensione = q.formato if q.formato in ("odt", "docx") else "pdf"
+    estensione = _estensione(q.formato)
     nome = f"atto{'-omissis' if q.omissis else ''}.{estensione}"
     # R2: versione nuova solo se il contenuto (testo dell'ODT composto) è cambiato; con omissis mai
     # (è un derivato da pubblicare): l'impronta dei byte consegnati resta nel registro attività
     if not q.omissis:
-        sorgente = contenuto if q.formato == "odt" else await _documento(sessione, bozza, "odt", False)
+        sorgente = contenuto if q.formato == "odt" else await _testo(sessione, bozza, "odt", False)
         await registra_documento(sessione, "bozza", bozza.id, contenuto, nome, formato=q.formato,
                                  nota=f"scaricamento {q.formato.upper()}", sorgente=sorgente)  # fmt: skip
     audit(
@@ -630,7 +679,7 @@ async def archivia(bozza_id: str):
     if not aa.dentro(cartella, await aa.radici_consentite(sessione, bozza.ente_id)):
         raise ErroreApi(HTTPStatus.CONFLICT, "La cartella dell'atto non è più tra i percorsi dell'archivio")
     contenuto = await _documento(sessione, bozza, dati.formato, False)
-    estensione = dati.formato if dati.formato in ("odt", "docx") else "pdf"
+    estensione = _estensione(dati.formato)
     giorno = bozza.data_adozione_prevista or datetime.now(impostazioni().tz).date()
     try:
         file = aa.salva_documento(cartella, aa.nome_file(bozza.oggetto, giorno, estensione), contenuto)
@@ -638,7 +687,7 @@ async def archivia(bozza_id: str):
         raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, f"Salvataggio nella cartella non riuscito: {e.strerror or e}") from e
     bozza.ultimo_file = str(file)
     # R2: il primo salvataggio è la versione 1, poi una versione nuova solo se il contenuto cambia
-    sorgente = contenuto if dati.formato == "odt" else await _documento(sessione, bozza, "odt", False)
+    sorgente = contenuto if dati.formato == "odt" else await _testo(sessione, bozza, "odt", False)
     await registra_documento(sessione, "bozza", bozza.id, contenuto, file.name, percorso=str(file),
                              formato=dati.formato, sorgente=sorgente)  # fmt: skip
     audit(sessione, utente(), "bozza", bozza.id, "ARCHIVIATA", {"file": str(file), "formato": dati.formato})

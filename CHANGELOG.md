@@ -3,6 +3,14 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 22/12/2026 – Modelli Excel
+
+- **Modelli con il blocco `foglio`** (`common/foglio.py`, [progettazione/aura_modelli_excel.md](progettazione/aura_modelli_excel.md)):
+  l'atto si scarica e si salva in xlsx, ods, PDF e PDF/A; le formule restano nel file, con i risultati già calcolati.
+- Tipo di campo **percentuale**; `oggetto_contratto` e `operatore_denominazione` compilati dal contratto.
+- Converter: fogli di calcolo aperti con le impostazioni italiane (numeri e date).
+- `deploy/manutenzione/foglio_modello.py`: estrae o sostituisce il file Excel di un modello. Nessuna migrazione.
+
 ## 22/12/2026 – Catasto dell'ente dall'Agenzia e Identifica in tre schede
 
 - Correzione (build del frontend su datitec fermo su `telefono_test`): il `TabController` di Identifica si crea in

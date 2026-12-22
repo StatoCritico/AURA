@@ -12,6 +12,7 @@ delle tabelle di NocoBase (common/nocobase/prova.py).
 from __future__ import annotations
 
 import asyncio
+import io
 import os
 import sys
 import tempfile
@@ -19,10 +20,14 @@ import unittest
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
+from unittest import mock
 
 RADICE = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(RADICE), str(RADICE / "api" / "src")]
+sys.path[:0] = [str(RADICE), str(RADICE / "api" / "src"), str(RADICE / "common" / "tests")]
 
+import foglio_finto  # noqa: E402
+import openpyxl  # noqa: E402
+import yaml  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E402
 
@@ -69,6 +74,9 @@ class AttiAuraApi(unittest.TestCase):
                 ])  # fmt: skip
                 await importa(db, ente.id, leggi_pacchetto(da_cartella(RADICE / "pacchetto")))
                 await importa(db, ente.id, leggi_pacchetto(da_cartella(RADICE / "pacchetto" / "aura")))
+                await importa(db, ente.id, leggi_pacchetto({  # modello Excel di prova (common/foglio.py)
+                    "pacchetto.yaml": "nome: Fogli\nversione: '1'\ntipologie:\n- {codice: CERTIFICATO, descrizione: Certificato}\n",
+                    "modelli/prova.yaml": yaml.safe_dump(foglio_finto.modello(), allow_unicode=True)}))
                 db.add_all([
                     CodiceAppalti(id=50, ccnn="D50", denominazione="D.Lgs. 50/2016",
                                   vigenza_inizio=date(2016, 4, 19), vigenza_fine=date(2023, 6, 30)),
@@ -259,6 +267,53 @@ class AttiAuraApi(unittest.TestCase):
         elenco = {x["id"]: x for x in self._ok(c.get("/api/v1/bozze?contratto_id=1"))}
         self.assertEqual(elenco[b["id"]]["ordine"], "25L07 OdL 02")
         self.assertIsNone(elenco[b3["id"]]["ordine"])
+
+    def test_modello_excel(self):
+        """22/12/2026: un modello con il foglio si scarica e si salva in xlsx, ods e PDF, non in ODT/DOCX."""
+        from common.documenti import DocumentiClient, DocumentiError
+
+        c = self._client("tecnico")
+        b = self._ok(c.post("/api/v1/bozze", json={"modello_id": self._modello(c, foglio_finto.CODICE)["id"],
+                                                   "contratto_id": "1", "fase_id": self._fase(c, "49")["id"]}), 201)  # fmt: skip
+        self.assertTrue(b["modello"]["foglio"])
+        self.assertTrue(b["valori"]["oggetto_contratto"])  # dal contratto
+        self._ok(c.put(f"/api/v1/bozze/{b['id']}", json={
+            "risposte": {"ha_ribasso": True}, "valori": {**b["valori"], "totale": "1000", "ribasso": "21,2"}}))  # fmt: skip
+        url, chiamate = f"/api/v1/bozze/{b['id']}", []
+
+        async def converti(_, contenuto, nome, formato):
+            chiamate.append((nome, formato))
+            return contenuto if formato == "xlsx" else formato.encode()
+
+        with mock.patch.object(DocumentiClient, "converti", converti):
+            r = c.get(f"{url}/documento?formato=xlsx")
+            self.assertEqual(r.status_code, 200, r.data[:300])
+            self.assertIn("spreadsheetml", r.mimetype)
+            self.assertEqual(openpyxl.load_workbook(io.BytesIO(r.data))["Conto"]["B3"].value, 0.212)
+            for formato, tipo in (("ods", "opendocument.spreadsheet"), ("pdf", "pdf"), ("pdfa", "pdf")):
+                r = c.get(f"{url}/documento?formato={formato}")
+                self.assertEqual((r.status_code, r.data), (200, formato.encode()))
+                self.assertIn(tipo, r.mimetype)
+            self.assertEqual(set(chiamate), {("atto.xlsx", f) for f in ("xlsx", "ods", "pdf", "pdfa")})
+            for no in ("formato=odt", "formato=docx", "formato=pdfa&omissis=true"):
+                self.assertEqual(c.get(f"{url}/documento?{no}").status_code, 422, no)
+            for formato, estensione in (("xlsx", ".xlsx"), ("ods", ".ods"), ("pdfa", ".pdf")):
+                file = Path(self._ok(c.post(f"{url}/archivia", json={"formato": formato}))["file"])
+                self.assertTrue(file.is_file() and file.suffix == estensione, file)
+            versioni = self._ok(c.get(f"/api/v1/versioni/bozza/{b['id']}"))
+            versioni = versioni if isinstance(versioni, list) else versioni["versioni"]
+            self.assertEqual(len(versioni), 1)  # stesso contenuto in formati diversi: una versione
+
+        async def guasto(*_):
+            raise DocumentiError("converter fermo")
+
+        with mock.patch.object(DocumentiClient, "converti", guasto):
+            self.assertEqual(c.get(f"{url}/documento?formato=xlsx").status_code, 200)  # Excel calcola all'apertura
+            self.assertEqual(c.get(f"{url}/documento?formato=pdf").status_code, 502)
+        # un modello di testo non diventa un foglio
+        t = self._ok(c.post("/api/v1/bozze", json={"modello_id": self._modello(c, "AURA_NOMINA_RUP")["id"]}), 201)
+        self.assertFalse(t["modello"]["foglio"])
+        self.assertEqual(c.get(f"/api/v1/bozze/{t['id']}/documento?formato=xlsx").status_code, 422)
 
     def test_atto_libero_e_codice_alla_data(self):
         c = self._client("tecnico")

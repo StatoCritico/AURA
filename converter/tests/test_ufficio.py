@@ -83,6 +83,18 @@ class Ufficio(unittest.TestCase):
         # un foglio non diventa un testo
         self.assertEqual(self._converti(xlsx(), "edifici.xlsx", "docx").status_code, 422)
 
+    @unittest.skipIf(openpyxl is None, "openpyxl non installato")
+    def test_formule_calcolate_in_italiano(self):
+        """Modelli Excel di AURA: i risultati delle formule, con numeri e date all'italiana."""
+        libro = openpyxl.load_workbook(io.BytesIO(xlsx()))
+        libro.active["B3"] = '="euro "&FIXED(B2+0.5,2)'
+        uscita = io.BytesIO()
+        libro.save(uscita)
+        r = self._converti(uscita.getvalue(), "atto.xlsx", "xlsx")
+        self.assertEqual(r.status_code, 200, r.data[:300])
+        calcolato = openpyxl.load_workbook(io.BytesIO(r.data), data_only=True)
+        self.assertEqual(calcolato.active["B3"].value, "euro 1.200,50")
+
     @unittest.skipIf(pptx is None, "python-pptx non installato")
     def test_presentazione_pptx_in_pdf_odp_e_markdown(self):
         r = self._converti(presentazione(), "piano.pptx", "pdf")

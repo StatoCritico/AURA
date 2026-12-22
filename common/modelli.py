@@ -213,7 +213,7 @@ def _numerici(a: Any, b: Any) -> bool:
 
 TipoCampo = Literal[
     "testo", "testo_lungo", "data", "importo", "numero", "cig", "cup", "codice_fiscale_piva",
-    "elenco",
+    "percentuale", "elenco",
 ]  # fmt: skip
 
 
@@ -325,6 +325,31 @@ class Classificazione(_Base):
     campo_fase: str | None = None
 
 
+class CasoCella(_Base):
+    valore: str = ""
+    se: str | None = None
+
+
+class ElencoFoglio(_Base):
+    """Un campo «elenco» scritto riga per riga in una tabella del foglio."""
+
+    campo: str
+    riga: int = Field(ge=1)  # prima riga della tabella
+    massimo: int = Field(ge=1, le=500)  # righe disponibili nel file
+    colonne: dict[str, str]  # colonna del foglio -> sottocampo
+    foglio: str | None = None
+    se: str | None = None
+
+
+class Foglio(_Base):
+    """AURA, modelli Excel: il file .xlsx di partenza e le celle da compilare (common/foglio.py).
+    I dati si chiedono come sempre, con i segnaposto nei capoversi delle fasi."""
+
+    contenuto: str  # file .xlsx in base64
+    celle: dict[str, str | list[CasoCella]] = {}  # "E4" o "Foglio!E4"
+    elenchi: list[ElencoFoglio] = []
+
+
 class Modello(_Base):
     codice: str
     versione: int = 1
@@ -342,6 +367,7 @@ class Modello(_Base):
     regole: list[Specificita] = []  # moduli di regole composti nel modello
     scenari: list[Scenario] = []  # per l'anteprima nell'editor
     classificazione: Classificazione | None = None  # AURA: fasi, tipi di contratto, codici
+    foglio: Foglio | None = None  # AURA: il documento è un foglio di calcolo (Excel, ODS, PDF)
 
 
 class Inserto(_Base):
@@ -572,6 +598,8 @@ def _controlla(m: ModelloCompilato) -> list[str]:
                 segnaposto(c.testo, f"capoverso {c.id}")
                 if c.ripeti_per and d.campi.get(c.ripeti_per, Campo(etichetta="")).tipo != "elenco":
                     errori.append(f"capoverso {c.id}: ripeti_per deve indicare un campo elenco")
+    if d.foglio is not None:
+        errori += _controlla_foglio(d, condizione, segnaposto)
     per_id = {q.id: q for q in d.domande}
     for s in d.suggerimenti:
         condizione(s.se, f"suggerimento per {s.domanda}")
@@ -581,6 +609,38 @@ def _controlla(m: ModelloCompilato) -> list[str]:
         elif _risposta(q, s.valore) != (s.valore if q.tipo != "importo" else _numero(s.valore)):
             errori.append(f"suggerimento per {s.domanda}: valore {s.valore!r} non ammesso")
     return errori
+
+
+def _controlla_foglio(d: Modello, condizione, segnaposto) -> list[str]:
+    from common import foglio as fg
+
+    errori: list[str] = []
+    usati: list[str] = []
+    for cella, regola in d.foglio.celle.items():
+        for caso in regola if isinstance(regola, list) else [CasoCella(valore=regola)]:
+            condizione(caso.se, f"foglio, cella {cella}")
+            segnaposto(caso.valore, f"foglio, cella {cella}")
+            usati += [n for n, _, _ in SEGNAPOSTO.findall(caso.valore)]
+    riferimenti = list(d.foglio.celle)
+    for e in d.foglio.elenchi:
+        condizione(e.se, f"foglio, elenco {e.campo}")
+        usati.append(e.campo)
+        campo = d.campi.get(e.campo)
+        if campo is None or campo.tipo != "elenco":
+            errori.append(f"foglio: {e.campo!r} non è un campo elenco")
+            continue
+        for colonna, sotto in e.colonne.items():
+            if sotto not in (campo.sottocampi or {}):
+                errori.append(f"foglio: '{e.campo}.{sotto}' non è un sottocampo")
+            prefisso = f"{e.foglio}!" if e.foglio else ""
+            riferimenti += [f"{prefisso}{colonna}{e.riga + i}" for i in range(e.massimo)]
+    # un campo si chiede solo se un capoverso lo usa: altrimenti la cella resterebbe vuota
+    capoversi = [c for f in d.fasi for s in f.sezioni for c in s.capoversi]
+    chiesti = {n for c in capoversi for n, _, _ in SEGNAPOSTO.findall(c.testo)} | {c.ripeti_per for c in capoversi}
+    for nome in dict.fromkeys(usati):
+        if nome in d.campi and nome not in chiesti:
+            errori.append(f"foglio: il campo {nome!r} non è in nessun capoverso, quindi non viene chiesto")
+    return errori + [f"foglio: {e}" for e in fg.controlla(d.foglio.contenuto, riferimenti)]
 
 
 # ---------------------------------------------------------------------------------------
@@ -663,6 +723,15 @@ def importo_da_testo(testo: str) -> Decimal | None:
         return None
 
 
+def percentuale_da_testo(testo: Any) -> Decimal | None:
+    """ "21,2", "21.215", "21,2%" -> Decimal: qui il punto è sempre decimale."""
+    try:
+        v = Decimal(str(testo).strip().rstrip("% ").replace(",", "."))
+    except InvalidOperation:
+        return None
+    return v if v.is_finite() else None
+
+
 def formato_importo(valore: Decimal) -> str:
     intero, _, decimali = f"{valore:.2f}".partition(".")
     gruppi = re.sub(r"(?<=\d)(?=(\d{3})+$)", ".", intero.lstrip("-"))
@@ -706,6 +775,10 @@ def errore_formato(tipo: str, valore: Any) -> str | None:
         v = importo_da_testo(testo)
         if v is None or v < 0:
             return "Importo non valido (es. 1.234,56)"
+    if tipo == "percentuale":
+        v = percentuale_da_testo(testo)
+        if v is None or not 0 <= v <= 100:
+            return "Percentuale non valida, da 0 a 100 (es. 21,2)"
     if tipo == "numero" and not re.fullmatch(r"\d+", testo):
         return "Indicare un numero intero"
     if tipo == "data":
@@ -719,6 +792,8 @@ def errore_formato(tipo: str, valore: Any) -> str | None:
 def _testo_valore(tipo: str, valore: Any) -> str:
     if isinstance(valore, bool):
         return "sì" if valore else "no"
+    if tipo == "percentuale":
+        return str(valore).strip().rstrip("% ").replace(".", ",")
     if tipo == "importo" or isinstance(valore, Decimal):
         v = importo_da_testo(str(valore))
         return formato_importo(v) if v is not None else str(valore)

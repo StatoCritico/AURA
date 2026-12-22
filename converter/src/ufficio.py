@@ -44,6 +44,15 @@ FILTRI_FOGLI = {
     "ods": "ods",
     "xlsx": "xlsx:Calc MS Excel 2007 XML",
 }
+# impostazioni italiane del profilo di LibreOffice: senza, il server scrive i numeri e le date dei
+# fogli all'inglese (436,707.77) nei PDF e nei testi composti dalle formule (FISSO, TESTO)
+_PROFILO_ITALIANO = """<?xml version="1.0" encoding="UTF-8"?>
+<oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema"
+ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<item oor:path="/org.openoffice.Setup/L10N"><prop oor:name="ooSetupSystemLocale" oor:op="fuse">
+<value>it-IT</value></prop></item>
+</oor:items>
+"""
 FILTRI_PRESENTAZIONI = {
     "pdf": f"pdf:impress_pdf_Export:{_PDF}",
     "pdfa": f"pdf:impress_pdf_Export:{_PDFA}",
@@ -105,6 +114,9 @@ class LibreOfficeUfficio(LibreOffice):
             sorgente = base / f"documento{estensione}"
             sorgente.write_bytes(contenuto)
             uscita = base / "uscita"
+            if estensione in FOGLI:
+                (base / "profilo" / "user").mkdir(parents=True)
+                (base / "profilo" / "user" / "registrymodifications.xcu").write_text(_PROFILO_ITALIANO, encoding="utf-8")
             comando = [
                 self.soffice,
                 f"-env:UserInstallation={(base / 'profilo').as_uri()}",

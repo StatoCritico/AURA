@@ -864,7 +864,7 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
       await salvaFile(
         apiDi(context),
         '$_percorso/documento',
-        'atto${omissis ? '-omissis' : ''}.${formato == 'odt' || formato == 'docx' ? formato : 'pdf'}',
+        'atto${omissis ? '-omissis' : ''}.${formato == 'pdfa' ? 'pdf' : formato}',
         query: {'formato': formato, 'omissis': omissis.toString()},
       );
     } catch (e) {
@@ -1358,7 +1358,7 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
         );
       default:
         final lungo = c['tipo'] == 'testo_lungo';
-        final numerico = c['tipo'] == 'importo' || c['tipo'] == 'numero';
+        final numerico = ['importo', 'numero', 'percentuale'].contains(c['tipo']);
         final inRiscrittura = _inRiscrittura.contains(nome);
         return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
@@ -1388,6 +1388,7 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
                       ),
                 helperMaxLines: 4,
                 prefixText: c['tipo'] == 'importo' ? '€ ' : null,
+                suffixText: c['tipo'] == 'percentuale' ? '%' : null,
                 errorText: _erroreCampo(c),
                 alignLabelWithHint: true,
               ),
@@ -1512,30 +1513,10 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
       AzioneModifica(child: PopupMenuButton<(String, bool)>(
         tooltip: 'Scarica il documento',
         onSelected: (scelta) => _scarica(scelta.$1, omissis: scelta.$2),
-        itemBuilder: (_) => [
-          const PopupMenuItem(value: ('odt', false), child: Text('ODT')),
-          const PopupMenuItem(value: ('docx', false), child: Text('DOCX (Word)')),
-          const PopupMenuItem(value: ('pdf', false), child: Text('PDF')),
-          const PopupMenuItem(value: ('pdfa', false), child: Text('PDF/A')),
-          const PopupMenuItem(value: ('pdfa', true), child: Text('PDF/A con omissis')),
-          // AURA: nella cartella del contratto e della fase (o in quella scelta)
-          const PopupMenuDivider(),
-          PopupMenuItem(
-            enabled: _cartellaAtto != null,
-            value: const ('archivia-odt', false),
-            child: Text(_cartellaAtto == null ? 'Salva nella cartella (non scelta)' : 'Salva nella cartella (ODT)'),
-          ),
-          PopupMenuItem(
-            enabled: _cartellaAtto != null,
-            value: const ('archivia-docx', false),
-            child: const Text('Salva nella cartella (DOCX)'),
-          ),
-          PopupMenuItem(
-            enabled: _cartellaAtto != null,
-            value: const ('archivia-pdfa', false),
-            child: const Text('Salva nella cartella (PDF/A)'),
-          ),
-        ],
+        itemBuilder: (_) => vociScarica(
+          foglio: (_bozza!['modello'] as Map)['foglio'] == true,
+          conCartella: _cartellaAtto != null,
+        ),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
@@ -2099,4 +2080,26 @@ class _ControllerCapoverso extends TextEditingController {
     if (da < text.length) parti.add(TextSpan(text: text.substring(da)));
     return TextSpan(style: style, children: parti);
   }
+}
+
+/// Formati in cui si scarica un atto o si salva nella sua cartella: un modello Excel (AURA,
+/// `foglio`) dà Excel, OpenDocument e PDF, gli altri ODT, DOCX e PDF.
+List<PopupMenuEntry<(String, bool)>> vociScarica({required bool foglio, required bool conCartella}) {
+  final formati = foglio
+      ? const [('xlsx', 'Excel (.xlsx)'), ('ods', 'OpenDocument (.ods)'), ('pdf', 'PDF'), ('pdfa', 'PDF/A')]
+      : const [('odt', 'ODT'), ('docx', 'DOCX (Word)'), ('pdf', 'PDF'), ('pdfa', 'PDF/A')];
+  final cartella = foglio
+      ? const [('xlsx', 'Excel'), ('ods', 'ODS'), ('pdfa', 'PDF/A')]
+      : const [('odt', 'ODT'), ('docx', 'DOCX'), ('pdfa', 'PDF/A')];
+  return [
+    for (final (codice, nome) in formati) PopupMenuItem(value: (codice, false), child: Text(nome)),
+    if (!foglio) const PopupMenuItem(value: ('pdfa', true), child: Text('PDF/A con omissis')),
+    // AURA: nella cartella del contratto e della fase (o in quella scelta)
+    const PopupMenuDivider(),
+    if (!conCartella)
+      const PopupMenuItem(enabled: false, child: Text('Salva nella cartella (non scelta)'))
+    else
+      for (final (codice, nome) in cartella)
+        PopupMenuItem(value: ('archivia-$codice', false), child: Text('Salva nella cartella ($nome)')),
+  ];
 }
