@@ -1,0 +1,75 @@
+# Elenco normativo regionale (umbria), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: umbria
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-umb-1997-30
+  tipo: legge_regionale
+  estremi: L.R. Umbria 21 ottobre 1997, n. 30
+  titolo: Disciplina del tributo speciale per il deposito in discarica dei rifiuti solidi
+  breve: Tributo speciale per il deposito in discarica
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?id=156438"
+  fonte: altra
+  stato: vigente
+  sostituito_da: L.R. Umbria 26 novembre 2026, n. 17 (dal 1° gennaio 2028)
+  etichette:
+  - discarica
+- chiave: lr-umb-2003-23
+  tipo: legge_regionale
+  estremi: L.R. Umbria 28 novembre 2003, n. 23
+  titolo: Norme di riordino in materia di edilizia residenziale sociale
+  breve: 'Edilizia residenziale sociale: programmi e contributi'
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2003-023.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_residenziale
+  - finanziamenti
+- chiave: lr-umb-2007-36
+  tipo: legge_regionale
+  estremi: L.R. Umbria 24 dicembre 2007, n. 36
+  titolo: Disposizioni in materia tributaria e di altre entrate della Regione Umbria
+  breve: Disciplina dei tributi regionali, IRAP compresa
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2007-036.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - irpef
+- chiave: lr-umb-2025-2
+  tipo: legge_regionale
+  estremi: L.R. Umbria 11 aprile 2025, n. 2
+  titolo: Disposizioni in materia di tributi regionali
+  breve: 'Manovra tributaria 2025: IRPEF, IRAP'
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2025-002.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - irpef
+- chiave: lr-umb-2026-9
+  tipo: legge_regionale
+  estremi: L.R. Umbria 16 luglio 2026, n. 9
+  titolo: Interventi in materia di tributi regionali
+  breve: Novità 2026 sui tributi regionali
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2026-009.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+fonti_aggiornamento: []

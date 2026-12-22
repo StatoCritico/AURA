@@ -1,0 +1,88 @@
+# Elenco normativo regionale (abruzzo), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: abruzzo
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: det-abr-2026-230
+  tipo: determinazione_regionale
+  estremi: Determinazione Abruzzo 17 giugno 2026, n. DPG025/230
+  titolo: Repertorio regionale delle qualificazioni. Recepimento dell’Accordo Stato-Regioni rep. 59/CSR del 17 aprile 2025
+  breve: Percorsi formativi di sicurezza sul lavoro secondo l’Accordo 2025 (attua la D.G.R. 357/2026)
+  urn: null
+  celex: null
+  url: "https://selfi.regione.abruzzo.it/uploads/ckeditor/attachments/3997/DD_DPG025_230_del_17_06_2026_signed.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - formazione
+  - vigenza_non_certificata
+- chiave: lg-abr-amianto
+  tipo: linee_guida
+  estremi: Linee guida regionali Abruzzo sull’amianto (attuazione L.R. 11/2009)
+  titolo: 'Linee guida regionali: procedure per la gestione del rischio amianto a tutela della salute pubblica e per l’applicazione
+    del titolo IX capo III del D.Lgs. 81/2008'
+  breve: 'Procedure regionali su amianto: valutazione, piani di lavoro, controlli'
+  urn: null
+  celex: null
+  url: "https://sanita.regione.abruzzo.it/sites/default/files/SPSAL/norme/Linee%20Guida%20amianto.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-abr-2009-11
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 4 agosto 2009, n. 11
+  titolo: Norme per la protezione dell’ambiente, decontaminazione, smaltimento e bonifica ai fini della difesa dai pericoli
+    derivanti dall’amianto
+  breve: Obblighi dei proprietari, piano regionale, registri e controlli sull’amianto
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2009/lr09011/Intero.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-abr-2010-36
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 2 agosto 2010, n. 36
+  titolo: Localizzazione degli impianti di smaltimento e recupero dei rifiuti inerti contenenti amianto
+  breve: Dove possono stare gli impianti per rifiuti con amianto
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2010/lr10036/Intero.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-abr-2017-17
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 14 marzo 2017, n. 17
+  titolo: Modifiche ed integrazioni alla L.R. 4 agosto 2009, n. 11 (amianto)
+  breve: Modifica la legge regionale sull’amianto (edifici aperti al pubblico)
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2017/lr17017/Intero.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-abr-2022-14
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 27 luglio 2022, n. 14
+  titolo: Disposizioni in materia di formazione sulla sicurezza sul lavoro
+  breve: Regole regionali sulla formazione alla sicurezza
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2022/lr22014/Intero.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - formazione
+fonti_aggiornamento: []

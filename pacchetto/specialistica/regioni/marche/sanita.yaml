@@ -1,0 +1,197 @@
+# Elenco normativo regionale (marche), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: marche
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: cir-mar-2023-1
+  tipo: circolare
+  estremi: Circolare Marche 3 aprile 2023, n. 1
+  titolo: Ricognizione della normativa nazionale e regionale sulla protezione antisismica
+  breve: Requisito antisismico nelle autorizzazioni sanitarie
+  urn: null
+  celex: null
+  url: "https://www.regione.marche.it/portals/0/Salute/Accreditamenti/Normativa/CIRCOLARI/ricognizione%20normativa%20protezione%20antisismica%20(1).pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - autorizzazione
+  - vigenza_non_certificata
+- chiave: cir-mar-2025-3
+  tipo: circolare
+  estremi: Circolare Marche 11 dicembre 2025, n. 3
+  titolo: DGR 1450/2024 - Proroga del termine per la presentazione della richiesta di Autorizzazione all'esercizio delle strutture
+    sanitarie, sociosanitarie e sociali, pubbliche e private
+  breve: Proroga al 31/12/2026 per chiedere l'autorizzazione
+  urn: null
+  celex: null
+  url: "https://www.regione.marche.it/portals/0/Salute/Accreditamenti/Normativa/CIRCOLARI/proroga%2031_12_2026%20(1).pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - vigenza_non_certificata
+- chiave: dec-mar-2021-58
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Marche 12 ottobre 2021, n. 58
+  titolo: Aggiornamento del procedimento di autorizzazione all'installazione e all'uso di apparecchiature a Risonanza Magnetica
+    non superiore a 4 Tesla per uso diagnostico
+  breve: Procedura regionale per le risonanze fino a 4 tesla
+  urn: null
+  celex: null
+  url: "https://www.regione.marche.it/portals/0/Salute/Accreditamenti/Normativa/Anno%202022/DD58HTA2021%20PROCEDIMENTO%20DI%20AUTORIZZAZIONE%20RM.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - risonanza_magnetica
+  - autorizzazione
+  - vigenza_non_certificata
+- chiave: dgr-mar-2019-1571
+  tipo: dgr
+  estremi: D.G.R. Marche 16 dicembre 2019, n. 1571
+  titolo: L.R. n. 21/2016 art. 3 comma 1 lett. b) - Manuale di Autorizzazione delle Strutture che erogano prestazioni in regime
+    ambulatoriale, degli stabilimenti termali e degli studi professionali (parte B)
+  breve: Manuale ambulatori di base, poi aggiornato dalla D.G.R. 1469/2023
+  urn: null
+  celex: null
+  url: "https://www.regione.marche.it/portals/0/Salute/Accreditamenti/Normativa/Anno2021/DGR%20n.%201571%20del%2016-12-2019.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Marche 16 ottobre 2023, n. 1469
+  etichette:
+  - requisiti
+- chiave: dgr-mar-2019-1573
+  tipo: dgr
+  estremi: D.G.R. Marche 16 dicembre 2019, n. 1573
+  titolo: Manuale di autorizzazione strutture della Medicina di Laboratorio. Integrazione del Manuale di accreditamento di
+    cui alla DGR 258/2019
+  breve: Manuale laboratori, aggiornato dalla D.G.R. 1559/2022
+  urn: null
+  celex: null
+  url: "https://www.regione.marche.it/portals/0/Salute/Accreditamenti/Normativa/Anno2021/DGR%20n.%201573%20del%2016-12-2019.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - laboratori
+  - requisiti
+  - vigenza_non_certificata
+- chiave: dgr-mar-2022-1559
+  tipo: dgr
+  estremi: D.G.R. Marche 28 novembre 2022, n. 1559
+  titolo: L.R. 21/2016, art. 3, comma 1, lettera b - Aggiornamento del Manuale di autorizzazione delle strutture della Medicina
+    di Laboratorio approvato con DGR 1573/2019
+  breve: Requisiti dei laboratori
+  urn: null
+  celex: null
+  url: "https://www.regione.marche.it/portals/0/Salute/Accreditamenti/Normativa/Anno%202022/DeliberaGRM.docx.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - laboratori
+  - requisiti
+  - vigenza_non_certificata
+- chiave: dgr-mar-2023-1412
+  tipo: dgr
+  estremi: D.G.R. Marche 30 settembre 2023, n. 1412
+  titolo: L.R. n. 21/2016 - Aggiornamento del Manuale di Autorizzazione delle strutture sanitarie extraospedaliere e sociosanitarie
+    residenziali e semiresidenziali. Modifica delle DDGR 937/2020 e 938/2020
+  breve: Requisiti delle strutture residenziali
+  urn: null
+  celex: null
+  url: "https://www.regione.marche.it/portals/0/Salute/Accreditamenti/Modulistica/DGR%20___2023%20aggiornamento%20manuale%20residenziale.docx.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - sociosanitario
+  - vigenza_non_certificata
+- chiave: dgr-mar-2023-1468
+  tipo: dgr
+  estremi: D.G.R. Marche 16 ottobre 2023, n. 1468
+  titolo: L.R. n. 21/2016 art. 3 comma 1 lett. b) - Aggiornamento del Manuale di Autorizzazione delle Strutture Ospedaliere
+    approvato con DGR 1669/2019
+  breve: Requisiti di autorizzazione degli ospedali
+  urn: null
+  celex: null
+  url: "https://www.regione.marche.it/portals/0/Salute/Accreditamenti/Modulistica/DGR%20Manuale%20Ospedaliero%2016-10-2023.docx.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - autorizzazione
+  - vigenza_non_certificata
+- chiave: dgr-mar-2023-1469
+  tipo: dgr
+  estremi: D.G.R. Marche 16 ottobre 2023, n. 1469
+  titolo: L.R. n. 21/2016 - Aggiornamento del Manuale di Autorizzazione delle Strutture che erogano prestazioni in regime
+    ambulatoriale, degli stabilimenti termali e degli studi professionali. Modifica della DGR 214/2023
+  breve: Requisiti di ambulatori e studi
+  urn: null
+  celex: null
+  url: "https://www.regione.marche.it/portals/0/Salute/Accreditamenti/Normativa/Anno2025/DGR%20Agg.%20Man.%20Amb_Studi.docx%20(1).pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - autorizzazione
+  - vigenza_non_certificata
+- chiave: dgr-mar-2023-6
+  tipo: dgr
+  estremi: D.G.R. Marche 16 gennaio 2023, n. 6
+  titolo: Approvazione del manuale di autorizzazione alla realizzazione e all'esercizio e del manuale di accreditamento delle
+    organizzazioni pubbliche e private che erogano cure domiciliari
+  breve: Requisiti delle cure domiciliari
+  urn: null
+  celex: null
+  url: "https://www.regione.marche.it/portals/0/Salute/Accreditamenti/DGR_CD_27.12.2022.docx.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+  - vigenza_non_certificata
+- chiave: lr-mar-2016-21
+  tipo: legge_regionale
+  estremi: L.R. Marche 30 settembre 2016, n. 21
+  titolo: Autorizzazioni e accreditamento istituzionale delle strutture e dei servizi sanitari, socio-sanitari e sociali pubblici
+    e privati e disciplina degli accordi contrattuali
+  breve: Legge quadro regionale
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1934"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+- chiave: rr-mar-2018-1
+  tipo: regolamento_regionale
+  estremi: R.R. Marche 1 febbraio 2018, n. 1
+  titolo: Definizione delle tipologie delle strutture e dei servizi sanitari, socio-sanitari e sociali pubblici e privati
+    ai sensi dell'articolo 7, comma 3, della L.R. 21/2016
+  breve: Quali strutture vanno autorizzate
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1999"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/classificazioni.php?arc=vig&cls=D.1."
+  - "https://www.regione.marche.it/Regione-Utile/Salute/Autorizzazione-delle-strutture-sanitarie"

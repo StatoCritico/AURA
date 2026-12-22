@@ -1,0 +1,211 @@
+# Elenco normativo regionale (liguria), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: liguria
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dcr-lig-2026-7
+  tipo: piano_regionale
+  estremi: D.C.R. Liguria 21 aprile 2026, n. 7
+  titolo: Piano energetico ambientale regionale 2030.
+  breve: Piano energetico ambientale regionale 2030
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LIGURIA_DCR_n7__21_04_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: dd-lig-2025-5996
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Liguria 11 agosto 2025, n. 5996
+  titolo: Registro autorizzativo e documentale per i medi impianti termici civili da 1 a 3 MW ai sensi dell’art. 284 del D.Lgs.
+    152/2006.
+  breve: Registro autorizzativo dei medi impianti termici civili da 1 a 3 MW
+  urn: null
+  celex: null
+  url: "https://documentiwp.regione.liguria.it/Caitel/Norma/REG_AM_5996_2025_SIGNED.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dd-lig-2025-6422
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Liguria 5 settembre 2025, n. 6422
+  titolo: Linee guida per la certificazione energetica nella Regione Liguria, ai sensi dell’art. 2 c. 1 lettera c) della L.r.
+    22/2007.
+  breve: Linee guida regionali per la certificazione energetica, validità dell'APE
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LIGURIA_DD_n6422__05_09_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dd-lig-2025-993
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Liguria 11 febbraio 2025, n. 993
+  titolo: Digitalizzazione del libretto di impianto termico. Integrazioni al modello di cui al DM 10 febbraio 2014. Determinazione
+    dei criteri di interoperabilità CAITEL-SIAPEL e entrata in vigore
+  breve: Libretto di impianto digitale e scambio dati CAITEL-SIAPE
+  urn: null
+  celex: null
+  url: "https://documentiwp.regione.liguria.it/Caitel/Norma/REG_AM_993_2025_SIGNED.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dd-lig-2026-8200
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Liguria 20 novembre 2026, n. 8200
+  titolo: Quarta e ultima posticipazione straordinaria dei termini di cui all’art. 18 del r.r. 1/2018 in ragione del passaggio
+    del Catasto degli impianti termici della Liguria (CAITEL) in ambiente Progressive Web App del Decreto 993/2025
+  breve: Quarto rinvio dei termini per il passaggio al nuovo catasto CAITEL
+  urn: null
+  celex: null
+  url: "https://documentiwp.regione.liguria.it/Caitel/Norma/REG_AM_8200_2026_SIGNED.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-lig-2012-1122
+  tipo: dgr
+  estremi: D.G.R. Liguria 21 settembre 2012, n. 1122
+  titolo: Approvazione linee guida impianti produzione energia da fonti rinnovabili
+  breve: Linee guida sull'autorizzazione degli impianti FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LIGURIA_DGR_n1122__21_09_2012.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: atto sostitutivo non indicato dalla fonte
+  etichette:
+  - autorizzazioni_fer
+- chiave: dgr-lig-2022-1334
+  tipo: dgr
+  estremi: D.G.R. Liguria 28 dicembre 2022, n. 1334
+  titolo: Approvazione delle modifiche all'allegato A al regolamento regionale 21 febbraio 2018 n. 1 Regolamento di attuazione
+    dell'art. 29 della L.r. 29/05/2007 n. 22 e ss.mm.ii. (Norme in materia di energia)
+  breve: Modifica l'allegato A del regolamento 1/2018
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LIGURIA_DGR_n1334__28_12_2022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-lig-2023-1341
+  tipo: dgr
+  estremi: D.G.R. Liguria 22 dicembre 2023, n. 1341
+  titolo: Approvazione dei nuovi allegati D, E, F e G al regolamento regionale 21 febbraio 2018 n. 1 Regolamento di attuazione
+    dell’art. 29 della L.r. 29/05/2007, n. 22 (Norme in materia di energia).
+  breve: Nuovi allegati D-G al regolamento 1/2018 su APE e impianti termici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LIGURIA_DGR_n1341__22_12_2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-lig-2026-137
+  tipo: dgr
+  estremi: D.G.R. Liguria 23 aprile 2026, n. 137
+  titolo: Approvazione dello schema di piano regionale di individuazione delle aree di accelerazione per gli impianti a fonte
+    di energia rinnovabile di cui all’art. 12 del D.Lgs. 190/2024 e del relativo rapporto preliminare ambientale
+  breve: Schema di piano delle aree di accelerazione per impianti FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LIGURIA_DGR_n137__23_04_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: lr-lig-2007-22
+  tipo: legge_regionale
+  estremi: L.R. Liguria 29 maggio 2007, n. 22
+  titolo: Norme in materia di energia
+  breve: 'Legge regionale sull''energia: APE, impianti termici, illuminazione, piano'
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2007-05-29;22&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+  - certificazione_energetica
+  - impianti_termici
+- chiave: lr-lig-2020-13
+  tipo: legge_regionale
+  estremi: L.R. Liguria 6 luglio 2020, n. 13
+  titolo: Promozione dell'istituzione delle comunità energetiche rinnovabili e delle configurazioni di autoconsumo collettivo
+  breve: Comunità energetiche e autoconsumo collettivo
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2020-07-06;13&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+- chiave: lr-lig-2026-12
+  tipo: legge_regionale
+  estremi: L.R. Liguria 5 ottobre 2026, n. 12
+  titolo: Disciplina per l'individuazione delle superfici e delle aree idonee all'installazione di impianti di produzione
+    di energia a fonte rinnovabile in attuazione dell'articolo 11 bis del decreto legislativo 25 novembre 2024, n. 190
+  breve: Aree idonee per gli impianti FER
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2026-10-05;12&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+- chiave: rr-lig-2009-5
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Liguria 15 settembre 2009, n. 5
+  titolo: Regolamento per il contenimento dell'inquinamento luminoso ed il risparmio energetico ai sensi dell'articolo 2,
+    comma 1, lett. b) della legge regionale 29 maggio 2007, n. 22
+  breve: Requisiti dell'illuminazione esterna contro l'inquinamento luminoso
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:regolamento.consiglio:2009-09-15;5&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+- chiave: rr-lig-2018-1
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Liguria 21 febbraio 2018, n. 1
+  titolo: Regolamento di attuazione dell'articolo 29 della legge regionale 29 maggio 2007 n. 22 (Norme in materia di energia)
+  breve: Certificazione energetica, impianti termici e catasto CAITEL
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:regolamento.consiglio:2018-02-21;1&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - impianti_termici
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.ireliguria.it/energia/efficienza-energetica/normativa-regionale.html"

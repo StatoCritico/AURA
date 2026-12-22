@@ -1,0 +1,98 @@
+# Elenco normativo regionale (puglia), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: puglia
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dgr-pug-2026-774
+  tipo: dgr
+  estremi: D.G.R. 16 giugno 2026, n. 774
+  titolo: Aggiornamento del prezzario regionale delle opere pubbliche della Puglia – edizione 2026, ai sensi dell'articolo
+    41 comma 13 del decreto legislativo 31 marzo 2023, n. 36 e dell'Allegato I.14
+  breve: Prezzario regionale 2026, in vigore dal 1° luglio 2026
+  urn: null
+  celex: null
+  url: "https://www.regione.puglia.it/documents/60013/10192486/DGR_774_2026_06_16_signed_signed.pdf/af9d0075-f549-5af7-1237-184c10d6c134"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: lr-pug-2001-13
+  tipo: legge_regionale
+  estremi: L.R. 11 maggio 2001, n. 13
+  titolo: Norme regionali in materia di opere e lavori pubblici
+  breve: Legge regionale sui lavori pubblici
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=10853"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-pug-2005-3
+  tipo: legge_regionale
+  estremi: L.R. 22 febbraio 2005, n. 3
+  titolo: Disposizioni regionali in materia di espropriazioni per pubblica utilità e prima variazione al bilancio di previsione
+    per l'esercizio finanziario 2005
+  breve: Procedure di esproprio regionali
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13982"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - espropri
+- chiave: lr-pug-2014-37
+  tipo: legge_regionale
+  estremi: L.R. Puglia 1 agosto 2014, n. 37
+  titolo: Assestamento e prima variazione al bilancio di previsione per l'esercizio finanziario 2014
+  breve: InnovaPuglia soggetto aggregatore regionale (art. 20)
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13161"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+- chiave: lr-pug-2019-14
+  tipo: legge_regionale
+  estremi: L.R. Puglia 1 agosto 2014, n. 37
+  titolo: Assestamento e prima variazione al bilancio di previsione per l'esercizio finanziario 2014
+  breve: Testo unico regionale sulla legalità
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13161"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legalita
+  - antimafia
+  - contratti pubblici
+- chiave: lr-pug-2024-30
+  tipo: legge_regionale
+  estremi: L.R. Puglia 21 novembre 2024, n. 30
+  titolo: Tutela della retribuzione minima salariale nei contratti della Regione Puglia
+  breve: Retribuzione minima negli appalti regionali; modificata dalla L.R. 39/2024
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14131"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - CCNL
+  - retribuzione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.puglia.it/web/osservatorio-regionale-dei-contratti-pubblici"
+  - "https://www.regione.puglia.it/web/territorio-mobilita-e-infrastrutture/elenco-prezzi-opere-pubbliche"

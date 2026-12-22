@@ -1,0 +1,116 @@
+# Elenco normativo regionale (umbria), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: umbria
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: circ-umb-2024-235327
+  tipo: circolare
+  estremi: Circolare Umbria 23 ottobre 2024, n. 235327
+  titolo: Circolare per l'applicazione delle disposizioni dettate dal "Decreto Salva Casa" e ricadute sulla L.R. 1/2015
+  breve: Applicazione del «salva casa» col testo unico regionale
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/2321713/Circolare_Decreto_Salva_Casa.pdf/d0e1fe3f-e8ca-4cf6-97db-26d25e519ea6"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: dgr-umb-2017-700
+  tipo: dgr
+  estremi: D.G.R. Umbria 20 giugno 2017, n. 700
+  titolo: Accordo Conferenza Unificata 4 maggio 2017, n. 46/CU. Recepimento ed adeguamento della modulistica unificata e standardizzata
+    in materia di attività commerciali ed edilizia
+  breve: Prima modulistica unificata regionale
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/9926279/DGR+700_2017/f25f0c20-28ff-45be-a6fd-45dadee0d7f1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+- chiave: dgr-umb-2025-439
+  tipo: dgr
+  estremi: D.G.R. Umbria 14 maggio 2025, n. 439
+  titolo: Accordo Conferenza unificata del 27 marzo 2025, rep. n. 35/CU. Recepimento ed adeguamento alle modifiche alla modulistica
+    edilizia
+  breve: Moduli edilizi aggiornati al «salva casa»
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/26132124/DGR+439_2025/41206d1b-19ae-430b-9e11-f1ca226e19ee"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - salva_casa
+- chiave: lr-umb-2009-13
+  tipo: legge_regionale
+  estremi: L.R. Umbria 26 giugno 2009, n. 13
+  titolo: Norme per il governo del territorio e la pianificazione e per il rilancio dell'economia attraverso la riqualificazione
+    del patrimonio edilizio esistente
+  breve: Vecchio piano casa, confluito nel testo unico L.R. 1/2015
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2009-013.xml"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Umbria 21 gennaio 2015, n. 1
+  etichette:
+  - piano_casa
+- chiave: lr-umb-2010-12
+  tipo: legge_regionale
+  estremi: L.R. Umbria 16 febbraio 2010, n. 12
+  titolo: Norme di riordino e semplificazione in materia di valutazione ambientale strategica e valutazione di impatto ambientale
+  breve: VAS e VIA
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2010-012.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vas
+- chiave: lr-umb-2015-1
+  tipo: legge_regionale
+  estremi: L.R. Umbria 21 gennaio 2015, n. 1
+  titolo: Testo unico governo del territorio e materie correlate
+  breve: Testo unico di urbanistica, edilizia, sismica, contributo, sanzioni
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2015-001.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - titoli_edilizi
+  - sanzioni
+  - contributo_costruzione
+  - strutture_sismica
+- chiave: rr-umb-2015-2
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Umbria 18 febbraio 2015, n. 2
+  titolo: Norme regolamentari attuative della legge regionale 21 gennaio 2015, n. 1 (Testo unico Governo del territorio e
+    materie correlate)
+  breve: Definizioni, distanze, dotazioni territoriali, contributo, rurale
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2015-002.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - regolamento_edilizio
+  - standard
+  - contributo_costruzione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.umbria.it/edilizia-casa/chiarimenti-normativi-in-materia-edilizia"
+  - "https://www.regione.umbria.it/paesaggio-urbanistica/contenuti-e-procedure-del-prg"
+  - "https://www.regione.umbria.it/paesaggio-urbanistica/deliberazioni-giunta-regionale1"

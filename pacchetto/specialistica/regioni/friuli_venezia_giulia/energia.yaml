@@ -1,0 +1,97 @@
+# Elenco normativo regionale (friuli_venezia_giulia), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: friuli_venezia_giulia
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dgr-fvg-2023-955
+  tipo: dgr
+  estremi: D.G.R. Friuli Venezia Giulia 23 giugno 2023, n. 955
+  titolo: Linee guida per lo sviluppo dei Partenariati pubblico privati negli interventi di efficientamento energetico degli
+    edifici pubblici, quale addendum al Piano energetico regionale (PER)
+  breve: Linee guida per partenariati pubblico-privati nell'efficientamento di edifici pubblici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/FRIULI_V_G_DGR_n955__23_06_2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contratti_epc
+  - vigenza_non_certificata
+- chiave: dpreg-fvg-2024-167
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 17 dicembre 2024, n. 167
+  titolo: Art. 5, comma 11, legge regionale 11 ottobre 2012, n. 19. Piano energetico regionale
+  breve: Piano energetico regionale 2024
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/FRIULI_V_G_DPR_n0167__17_12_2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: lr-fvg-2007-15
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 18 giugno 2007, n. 15
+  titolo: Misure urgenti in tema di contenimento dell'inquinamento luminoso, per il risparmio energetico nelle illuminazioni
+    per esterni e per la tutela dell'ambiente e dell'attività svolta dagli osservatori astronomici
+  breve: 'Illuminazione esterna: progetto e autorizzazione comunale'
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/xmlLex.aspx?anno=2007&legge=15"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - inquinamento_luminoso
+- chiave: lr-fvg-2012-19
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 11 ottobre 2012, n. 19
+  titolo: Norme in materia di energia e distribuzione dei carburanti
+  breve: 'Legge regionale sull''energia: competenze, autorizzazioni, impianti termici'
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/xmllex.aspx?anno=2012&legge=19"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+  - impianti_termici
+  - autorizzazioni_fer
+- chiave: lr-fvg-2018-3
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 6 febbraio 2018, n. 3
+  titolo: Norme urgenti in materia di ambiente, di energia, di infrastrutture e di contabilità
+  breve: Norme urgenti su ambiente ed energia, con regole sul deposito degli APE dal 1° marzo 2018
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/scarico.aspx?ANN=2018&LEX=0003&id=&tip=0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+- chiave: lr-fvg-2025-2
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 4 marzo 2025, n. 2
+  titolo: Norme per l'installazione di impianti a fonti rinnovabili sul territorio regionale
+  breve: Aree idonee e regole per installare impianti FER
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/xmllex.aspx?anno=2025&legge=2"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - autorizzazioni_fer
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://lexview-int.regione.fvg.it/FontiNormative/xml/Lista.aspx?materia=C44007"

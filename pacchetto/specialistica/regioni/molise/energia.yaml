@@ -1,0 +1,187 @@
+# Elenco normativo regionale (molise), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: molise
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dcr-mol-2017-953
+  tipo: piano_regionale
+  estremi: D.C.R. Molise 11 luglio 2017, n. 133
+  titolo: Piano Energetico Ambientale Regionale della Regione Molise. Approvazione
+  breve: Piano energetico ambientale regionale
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MOLISE_DCR_n953__11_07_2017.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: dd-mol-2019-1248
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Molise 26 marzo 2019, n. 1248
+  titolo: Servizio di controllo, verifica ed ispezione degli impianti per la climatizzazione invernale ed estiva degli edifici.
+    Approvazione modulistica rapporto di controllo tecnico gruppi termici a biomassa solida
+  breve: Modello di rapporto di controllo per generatori a biomassa solida
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MOLISE_DD_n1248__26_03_2019.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dd-mol-2026-5068
+  tipo: determinazione_regionale
+  estremi: D.D. Molise 26 agosto 2026, n. 5063
+  titolo: Approvazione modello unico di cui all'allegato B del decreto 11 dicembre 2025 del MASE, per la richiesta dell'autorizzazione
+    unica prevista dall'art. 9 del D.Lgs. n. 190/2024
+  breve: Modello unico per l'autorizzazione unica degli impianti FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MOLISE_DD_n5068__26_08_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: dgr-mol-2011-621
+  tipo: dgr
+  estremi: D.G.R. Molise 4 agosto 2011, n. 621
+  titolo: Linee guida per lo svolgimento del procedimento unico di cui all’art. 12 del D. Lgs. n. 387/2003 per l’autorizzazione
+    alla costruzione ed all’esercizio di impianti di produzione di energia elettrica da fonti rinnovabili sul territorio della
+    Regione Molise”.
+  breve: Linee guida regionali per l'autorizzazione unica degli impianti FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MOLISE_DGR_n621__04_08_2011.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: dgr-mol-2017-74
+  tipo: dgr
+  estremi: D.G.R. Molise 13 marzo 2017, n. 74
+  titolo: Linee Guida in materia di esercizio, conduzione, controllo, manutenzione e ispezione degli impianti termici per
+    la climatizzazione invernale ed estiva degli edifici
+  breve: Linee guida su esercizio, controlli e ispezioni degli impianti termici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MOLISE_DGR_n74__13_03_2017.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dgr-mol-2020-374
+  tipo: dgr
+  estremi: D.G.R. Molise 13 ottobre 2020, n. 374
+  titolo: 'Legge regionale 4 maggio 2015, n.8 art.35: istituzione del catasto degli attestati di prestazione energetica. Approvazione
+    provvedimenti attuativi'
+  breve: Istituzione del catasto regionale degli APE
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MOLISE_DGR_n374__13_10_2020.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-mol-2022-187
+  tipo: dgr
+  estremi: D.G.R. Molise 22 giugno 2022, n. 187
+  titolo: Individuazione dei siti non idonei all'installazione di impianti FER ai sensi delle linee guida del DM 10 settembre
+    2010
+  breve: Siti non idonei per impianti FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MOLISE_DGR_n187__22_06_2022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+- chiave: dgr-mol-2023-158
+  tipo: dgr
+  estremi: D.G.R. Molise 21 aprile 2023, n. 158
+  titolo: Autorizzazione degli impianti alimentati da fonti di energia rinnovabili - criteri localizzativi per garantire la
+    massima diffusione degli impianti alimentati da fonti rinnovabili
+  breve: Criteri localizzativi per il fotovoltaico in area agricola
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MOLISE_DGR_n158__21_04_2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: lr-mol-2009-22
+  tipo: legge_regionale
+  estremi: L.R. Molise 7 agosto 2009, n. 22
+  titolo: Nuova disciplina degli insediamenti degli impianti di produzione di energia elettrica da fonti rinnovabili nel territorio
+    della Regione Molise.
+  breve: Regole per insediare gli impianti elettrici da fonti rinnovabili
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MOLISE_LR_n22__07_08_2009_e_smi.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Molise 24 novembre 2026, n. 14
+  etichette:
+  - autorizzazioni_fer
+- chiave: lr-mol-2010-2
+  tipo: legge_regionale
+  estremi: L.R. Molise 22 gennaio 2010, n. 2
+  titolo: Misure in materia di contenimento dell'inquinamento luminoso
+  breve: Inquinamento luminoso
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8511"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+  - vigenza_non_certificata
+- chiave: lr-mol-2022-6
+  tipo: legge_regionale
+  estremi: L.R. Molise 11 maggio 2022, n. 6
+  titolo: Recepimento ed attuazione della direttiva comunitaria 2010/31/UE del Parlamento europeo e del Consiglio, del 19
+    maggio 2010 (come modificata e integrata dalla direttiva comunitaria 2018/844/UE), relativa alla prestazione energetica
+    nell'edilizia, in materia di esercizio, conduzione, controllo, manutenzione e ispezione degli impianti per la climatizzazione
+    invernale ed estiva degli edifici
+  breve: Esercizio, controlli e ispezioni degli impianti termici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MOLISE_LR_n6__11_05_2022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: lr-mol-2026-14
+  tipo: legge_regionale
+  estremi: L.R. Molise 24 novembre 2026, n. 14
+  titolo: Disposizioni per l'individuazione delle ulteriori aree idonee, lo sviluppo sostenibile delle energie rinnovabili
+    e la tutela del territorio
+  breve: Ulteriori aree idonee per impianti FER e tutela del territorio
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/27075"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.molise.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/15585"
+  - "https://www.regione.molise.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/15702"

@@ -1,0 +1,103 @@
+# Elenco normativo regionale (molise), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: molise
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dca-mol-2023-16
+  tipo: dgr
+  estremi: D.C.A. Molise 25 maggio 2023, n. 16
+  titolo: Piano nazionale ripresa e resilienza (PNRR) - Missione 6 Salute, componente M6C1 - Reti di prossimità, strutture
+    e telemedicina per l'assistenza sanitaria territoriale
+  breve: Rete territoriale PNRR
+  urn: null
+  celex: null
+  url: "https://www.regione.molise.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F9%252F9%252FD.46262b46a776cecdcb5e/P/BLOB%3AID%3D19318/E/pdf?mode=download"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pnrr
+  - territoriale
+  - vigenza_non_certificata
+- chiave: dca-mol-2024-79
+  tipo: dgr
+  estremi: D.C.A. Molise 3 maggio 2024, n. 79
+  titolo: Programma Operativo 2023-2025
+  breve: Rete ospedaliera, territoriale e investimenti nel piano di rientro
+  urn: null
+  celex: null
+  url: "https://www.regione.molise.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F5%252F2%252FD.ce414679e902383f90cf/P/BLOB%3AID%3D20539/E/pdf?mode=download"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.C.A. Molise 26 febbraio 2026, n. 34
+  etichette:
+  - programmazione
+  - rete_ospedaliera
+- chiave: dca-mol-2026-34
+  tipo: dgr
+  estremi: D.C.A. Molise 26 febbraio 2026, n. 34
+  titolo: Programma Operativo 2026-2028. Adozione
+  breve: Programma vigente del piano di rientro
+  urn: null
+  celex: null
+  url: "https://www.regione.molise.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252F6%252Fc%252FD.ff314021973ca7cbb5cd/P/BLOB%3AID%3D22038/E/pdf?mode=download"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+  - rete_ospedaliera
+- chiave: dca-mol-2026-52
+  tipo: dgr
+  estremi: D.C.A. Molise 24 marzo 2026, n. 52
+  titolo: Accordo ai sensi del punto 8.1 dell'allegato 1 al regolamento di cui al D.M. 70/2015 - Recepimento
+  breve: Recepisce un accordo nazionale sulle reti ospedaliere
+  urn: null
+  celex: null
+  url: "https://www.regione.molise.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/22104"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rete_ospedaliera
+  - vigenza_non_certificata
+- chiave: dgr-mol-2009-219
+  tipo: dgr
+  estremi: D.G.R. Molise 10 marzo 2009, n. 219
+  titolo: Legge Regionale n. 18 del 24.06.08, art. 15 e ss. Avviso pubblico per il rilascio dell'accreditamento istituzionale
+    delle strutture sanitarie
+  breve: Avvio dell'accreditamento e manuale dei requisiti
+  urn: null
+  celex: null
+  url: "https://www.regione.molise.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/702"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti
+  - vigenza_non_certificata
+- chiave: lr-mol-2008-18
+  tipo: legge_regionale
+  estremi: L.R. Molise 24 giugno 2008, n. 18
+  titolo: Norme regionali in materia di autorizzazione alla realizzazione di strutture ed all'esercizio di attività sanitarie
+    e socio-sanitarie, accreditamento istituzionale ed accordi contrattuali delle strutture sanitarie e socio-sanitarie pubbliche
+    e private
+  breve: Legge quadro regionale
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8479"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.molise.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/129"
+  - "https://www.regione.molise.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/21648"

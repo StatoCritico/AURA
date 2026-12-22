@@ -1,0 +1,139 @@
+# Elenco normativo regionale (basilicata), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: basilicata
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: lr-bas-1990-3
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 12 febbraio 1990, n. 3
+  titolo: Piani regionali paesistici di area vasta
+  breve: Piani paesistici di area vasta
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=361"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+- chiave: lr-bas-1991-28
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 14 dicembre 1991, n. 28
+  titolo: Norme in materia di controllo dell'attività edilizia e di recupero delle opere abusive
+  breve: Controllo edilizio e recupero degli abusi
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1226"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanzioni
+  - sanatorie
+- chiave: lr-bas-1993-50
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 2 settembre 1993, n. 50
+  titolo: Modifica ed integrazione alla L.R. 4 agosto 1987, n. 20 contenente norme in materia di tutela dei beni culturali,
+    ambientali e paesistici - Snellimento delle procedure
+  breve: 'Autorizzazioni paesaggistiche: funzioni e procedure'
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=426"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+- chiave: lr-bas-1996-37
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 7 agosto 1996, n. 37
+  titolo: Procedure per l'approvazione degli strumenti attuativi in variante agli strumenti generali urbanistici
+  breve: Piani attuativi in variante
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1031"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: lr-bas-1997-38
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 6 agosto 1997, n. 38
+  titolo: Norme per l'esercizio delle funzioni regionali in materia di difesa del territorio dal rischio sismico
+  breve: Depositi e controlli sismici
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1571"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: lr-bas-1997-7
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 21 gennaio 1997, n. 7
+  titolo: Norme sul superamento e sulla eliminazione delle barriere architettoniche
+  breve: Accessibilità di edifici e spazi
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=949"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: lr-bas-1999-23
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 11 agosto 1999, n. 23
+  titolo: Tutela, governo ed uso del territorio
+  breve: 'Legge urbanistica: piani strutturali, operativi, regolamento urbanistico'
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=869"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: lr-bas-2000-57
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 12 settembre 2000, n. 57
+  titolo: Usi civici e loro gestione in attuazione della legge n. 1766/1927 e R.D. n. 332/1928
+  breve: Usi civici
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=816"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - usi_civici
+- chiave: lr-bas-2002-8
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 4 gennaio 2002, n. 8
+  titolo: Recupero dei sottotetti e dei locali seminterrati ed interrati esistenti
+  breve: Recupero di sottotetti e seminterrati
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=777"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sottotetti
+- chiave: lr-bas-2009-25
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 7 agosto 2009, n. 25
+  titolo: Misure urgenti e straordinarie volte al rilancio dell'economia e alla riqualificazione del patrimonio edilizio esistente
+  breve: Piano casa regionale (verificare la scadenza nel testo vigente)
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1157"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_casa
+fonti_aggiornamento: []

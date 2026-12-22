@@ -1,0 +1,177 @@
+# Elenco normativo regionale (friuli_venezia_giulia), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: friuli_venezia_giulia
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dgr-fvg-2022-2042
+  tipo: dgr
+  estremi: D.G.R. Friuli Venezia Giulia 29 dicembre 2022, n. 2042
+  titolo: Programma Regionale dell'Assistenza Territoriale (ex art. 1, comma 2, D.M. 23 maggio 2022, n. 77)
+  breve: Rete territoriale e PNRR
+  urn: null
+  celex: null
+  url: "https://mtom.regione.fvg.it/storage//2022_2042/Allegato%201%20alla%20Delibera%202042-2022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - pnrr
+  - vigenza_non_certificata
+- chiave: dgr-fvg-2023-1475
+  tipo: dgr
+  estremi: D.G.R. Friuli Venezia Giulia 22 settembre 2023, n. 1475
+  titolo: Piano regionale di potenziamento delle cure palliative per il triennio 2023-2025
+  breve: Rete e requisiti delle cure palliative
+  urn: null
+  celex: null
+  url: "https://mtom.regione.fvg.it/storage/2023_1475/Allegato%201%20alla%20Delibera%201475-2023.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - cure_palliative
+  - hospice
+- chiave: dgr-fvg-2023-930
+  tipo: dgr
+  estremi: D.G.R. Friuli Venezia Giulia 16 giugno 2023, n. 930
+  titolo: Regolamento per il rilascio dell'autorizzazione e dell'accreditamento istituzionale alle organizzazioni eroganti
+    cure domiciliari
+  breve: Requisiti delle cure domiciliari
+  urn: null
+  celex: null
+  url: "https://mtom.regione.fvg.it/storage//2023_930/Allegato%201%20alla%20Delibera%20930-2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+  - vigenza_non_certificata
+- chiave: dgr-fvg-2025-558
+  tipo: dgr
+  estremi: D.G.R. Friuli Venezia Giulia 30 aprile 2025, n. 558
+  titolo: Programma investimenti ex articolo 20 legge n. 67/1988 - Accordo di programma integrativo per il settore degli investimenti
+    sanitari
+  breve: Interventi di edilizia sanitaria con fondi art. 20
+  urn: null
+  celex: null
+  url: "https://mtom.regione.fvg.it/storage//2025_558/Allegato%202%20alla%20Delibera%20558-2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+  - vigenza_non_certificata
+- chiave: dpreg-fvg-2015-0144
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 13 luglio 2015, n. 0144
+  titolo: Regolamento di definizione dei requisiti, dei criteri e delle evidenze minimi strutturali, tecnologici e organizzativi
+    per la realizzazione e per l'esercizio di servizi semiresidenziali e residenziali per anziani
+  breve: Requisiti di residenze e centri diurni per anziani
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/Regolamenti/D_P_REG_0144-2015.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - anziani
+  - requisiti
+- chiave: dpreg-fvg-2022-0107
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 18 agosto 2022, n. 0107
+  titolo: Regolamento per il rilascio dell'accreditamento istituzionale delle strutture residenziali e semiresidenziali per
+    anziani non autosufficienti
+  breve: Accreditamento delle strutture per anziani
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/ScaricaDocumento.aspx?Id=7644"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - anziani
+  - accreditamento
+- chiave: dpreg-fvg-2024-050
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 3 maggio 2024, n. 050
+  titolo: Regolamento per il rilascio dell'autorizzazione e dell'accreditamento istituzionale alle strutture sanitarie pubbliche
+    eroganti prestazioni di medicina trasfusionale e delle strutture afferenti al programma di trapianto di cellule staminali
+    emopoietiche
+  breve: Requisiti del trasfusionale; abroga il D.P.Reg. 92/2023
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/ScaricaDocumento.aspx?Id=7347"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasfusionale
+  - requisiti
+- chiave: dpreg-fvg-2025-01
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 10 gennaio 2025, n. 01
+  titolo: Regolamento per il rilascio dell'autorizzazione e dell'accreditamento istituzionale alle strutture di procreazione
+    medicalmente assistita
+  breve: Requisiti dei centri PMA
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/ScaricaDocumento.aspx?Id=7446"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pma
+  - requisiti
+- chiave: dpreg-fvg-2025-091
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 19 settembre 2025, n. 091
+  titolo: Regolamento per il rilascio dell'autorizzazione e dell'accreditamento istituzionale agli Ospedali di Comunità
+  breve: Requisiti degli ospedali di comunità
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/ScaricaDocumento.aspx?Id=7696"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+- chiave: lr-fvg-2018-27
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 17 dicembre 2018, n. 27
+  titolo: Assetto istituzionale e organizzativo del Servizio sanitario regionale
+  breve: Enti e organizzazione del servizio sanitario regionale
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/xmllex.aspx?anno=2018&legge=27"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+- chiave: lr-fvg-2019-22
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 12 dicembre 2019, n. 22
+  titolo: Riorganizzazione dei livelli di assistenza, norme in materia di pianificazione e programmazione sanitaria e sociosanitaria
+    e modifiche alla legge regionale 26/2015 e alla legge regionale 6/2006
+  breve: 'Legge quadro: livelli di assistenza, autorizzazione e accreditamento (artt. 63 e 64)'
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/xmlLex.aspx?anno=2019&legge=22&ART=000&AG1=00&AG2=00&fx=lex"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+  - programmazione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://lexview-int.regione.fvg.it/FontiNormative/xml/Lista.aspx?materia=C32001"

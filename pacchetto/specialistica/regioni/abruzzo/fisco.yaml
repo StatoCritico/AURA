@@ -1,0 +1,94 @@
+# Elenco normativo regionale (abruzzo), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: abruzzo
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-abr-2000-115
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 20 dicembre 2000, n. 115
+  titolo: Nuove norme per l'edilizia scolastica
+  breve: Interventi regionali per gli edifici scolastici
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2000/lr00115.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - finanziamenti
+- chiave: lr-abr-2006-17
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 16 giugno 2006, n. 17
+  titolo: Disciplina del tributo speciale per il deposito in discarica dei rifiuti solidi
+  breve: Tributo speciale per il deposito in discarica
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2006/lr06017.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+- chiave: lr-abr-2006-44
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 12 dicembre 2006, n. 44
+  titolo: Determinazione delle aliquote Irap e addizionale regionale Irpef e misure per il risanamento del sistema sanitario
+    regionale
+  breve: Aliquote IRAP e addizionale IRPEF regionali
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2006/lr06044.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+- chiave: lr-abr-2008-1
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 11 febbraio 2008, n. 1
+  titolo: Abbattimento delle barriere architettoniche quale criterio generale per l'accesso ai contributi regionali
+  breve: Eliminare le barriere è condizione per i contributi regionali agli enti
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2008/lr08001.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere
+  - finanziamenti
+- chiave: lr-abr-2023-53
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 8 novembre 2023, n. 53
+  titolo: Disposizioni a sostegno degli interventi di miglioramento sismico ed efficientamento energetico del patrimonio edilizio
+    sul territorio regionale
+  breve: Acquisto dei crediti da bonus edilizi a sostegno di sismica ed efficienza energetica
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2023/lr23053/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cessione_crediti
+  - detrazioni
+- chiave: lr-abr-2025-9
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 4 aprile 2025, n. 9
+  titolo: Disposizioni in materia tributaria e sanitaria
+  breve: Misure tributarie regionali 2025 legate al disavanzo sanitario
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2025/lr25009/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irpef
+  - irap
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "http://www2.consiglio.regione.abruzzo.it/leggi_tv/testi_vigenti/Cronologico/2026.asp"

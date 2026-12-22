@@ -1,0 +1,328 @@
+# Elenco normativo regionale (puglia), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: puglia
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dgr-pug-2012-2122
+  tipo: dgr
+  estremi: D.G.R. Puglia 23 ottobre 2012, n. 2122
+  titolo: Indirizzi per l’integrazione procedimentale e per la valutazione degli impatti cumulativi di impianti di produzione
+    di energia da fonti rinnovabili nella Valutazione di Impatto Ambientale.
+  breve: Valutazione degli impatti cumulativi degli impianti FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PUGLIA_DGR_n2122__23_10_2012.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-pug-2013-2173
+  tipo: dgr
+  estremi: D.G.R. Puglia 26 novembre 2013, n. 2173
+  titolo: Istituzione della figura di “Tecnico Responsabile per la conservazione e l’uso razionale dell’energia - Energy Manager”
+    ex art. 19 L. n. 10/91 e rimodulazione competenze
+  breve: Istituisce l'energy manager della Regione (art. 19 L. 10/1991)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PUGLIA_DGR_n2173__26_11_2013.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energy_manager
+  - vigenza_non_certificata
+- chiave: dgr-pug-2018-1399
+  tipo: dgr
+  estremi: D.G.R. Puglia 2 agosto 2018, n. 1399
+  titolo: Approvazione delle disposizioni e criteri per l’esercizio, il controllo, la manutenzione e l’ispezione degli impianti
+    termici
+  breve: Approva le disposizioni per controlli e ispezioni degli impianti termici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PUGLIA_DGR_n1399__02_08_2018.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Puglia 21 dicembre 2018, n. 2446
+  etichette:
+  - impianti_termici
+- chiave: dgr-pug-2018-2446
+  tipo: dgr
+  estremi: D.G.R. Puglia 21 dicembre 2018, n. 2446
+  titolo: Legge Regionale 5 dicembre 2016, n. 36. Approvazione delle disposizioni e criteri per l'esercizio, il controllo,
+    la manutenzione e l'ispezione degli impianti termici
+  breve: Disposizioni operative regionali sugli impianti termici
+  urn: null
+  celex: null
+  url: "https://www.citpuglia.enea.it/s/normativa"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dgr-pug-2020-1304
+  tipo: dgr
+  estremi: D.G.R. Puglia 7 agosto 2020, n. 1304
+  titolo: Certificazione di sostenibilità degli edifici a destinazione residenziale e non residenziale ai sensi dell’art.
+    9 della legge regionale 10 giugno 2008, n. 13 “Norme per l’ abitare sostenibile
+  breve: Certificazione di sostenibilità degli edifici (L.R. 13/2008)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PUGLIA_DGR_n1304__07_08_2020.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-pug-2020-1346
+  tipo: dgr
+  estremi: D.G.R. Puglia 7 agosto 2020, n. 1346
+  titolo: Legge regionale 9 agosto 2019, n. 45 “Promozione dell’istituzione delle comunità energetiche”. Approvazione definitiva
+    Linee Guida attuative.
+  breve: Linee guida attuative della L.R. 45/2019 sulle comunità energetiche
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PUGLIA_DGR_n1346__07_08_2020.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+  - vigenza_non_certificata
+- chiave: dgr-pug-2023-367
+  tipo: dgr
+  estremi: D.G.R. Puglia 27 marzo 2023, n. 367
+  titolo: Legge Regionale 5 dicembre 2016 n. 36 - Approvazione delle disposizioni e criteri per l’esercizio, il controllo,
+    la manutenzione e l’ispezione degli impianti termici” Aggiornamento Allegato B della D.G.R. n. 2446/2018
+  breve: Disposizioni attuative su controlli e ispezioni degli impianti termici
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/documents/20135/2148169/DEL_367_2023.pdf/6ed855fe-0eaa-f412-987f-33a784806341"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-pug-2023-997
+  tipo: dgr
+  estremi: D.G.R. Puglia 17 luglio 2023, n. 997
+  titolo: Atto di indirizzo in tema di politiche per la promozione e lo sviluppo delle energie rinnovabili in Puglia
+  breve: Atto di indirizzo sullo sviluppo delle rinnovabili
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PUGLIA_DGR_n997__17_07_2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: dgr-pug-2025-1280
+  tipo: dgr
+  estremi: D.G.R. Puglia 11 settembre 2025, n. 1280
+  titolo: Aggiornamento del Piano energetico ambientale regionale (PEAR). Conclusione della procedura di VAS con aggiornamento
+    dei documenti di Piano alle osservazioni pervenute ed al parere motivato VAS. Adozione definitiva e trasmissione al Consiglio
+    Regionale
+  breve: Aggiornamento del piano energetico ambientale regionale dopo la VAS
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PUGLIA_DGR_n1280__11_09_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: dgr-pug-2025-1824
+  tipo: dgr
+  estremi: D.G.R. Puglia 19 novembre 2025, n. 1824
+  titolo: Aggiornamento atto d’indirizzo in tema di politiche per la promozione e lo sviluppo delle energie rinnovabili in
+    Puglia reso con Deliberazione della Giunta Regionale 17 luglio 2023, n. 997
+  breve: Aggiorna gli indirizzi sulle rinnovabili dati con la D.G.R. 997/2023
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PUGLIA_DGR_n1824__19_11_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-pug-2025-933
+  tipo: dgr
+  estremi: D.G.R. Puglia 7 luglio 2025, n. 933
+  titolo: Approvazione Linee guida per la disciplina del procedimento di Autorizzazione Unica alla costruzione ed esercizio
+    di impianti di produzione e stoccaggio di energia elettrica da fonte rinnovabile
+  breve: Linee guida sull'autorizzazione unica di impianti FER e accumuli
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PUGLIA_DGR_n933__07_07_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - accumuli
+  - vigenza_non_certificata
+- chiave: lr-pug-2005-15
+  tipo: legge_regionale
+  estremi: L.R. Puglia 23 novembre 2005, n. 15
+  titolo: Misure urgenti per il contenimento dell'inquinamento luminoso e per il risparmio energetico
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=11509"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - inquinamento_luminoso
+- chiave: lr-pug-2008-25
+  tipo: legge_regionale
+  estremi: L.R. Puglia 9 ottobre 2008, n. 25
+  titolo: Norme in materia di autorizzazione alla costruzione ed esercizio di linee e impianti elettrici con tensione non
+    superiore a 220.000 volt non facenti parte della rete di trasmissione nazionale
+  breve: Autorizzazione di linee e impianti elettrici fino a 150 kV
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14147"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reti_elettriche
+- chiave: lr-pug-2012-25
+  tipo: legge_regionale
+  estremi: L.R. Puglia 24 settembre 2012, n. 25
+  titolo: Regolazione dell’uso dell’energia da fonti rinnovabili
+  breve: Regolazione dell'uso dell'energia da fonti rinnovabili
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14361"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+- chiave: lr-pug-2016-36
+  tipo: legge_regionale
+  estremi: L.R. Puglia 5 dicembre 2016, n. 36
+  titolo: Norme di attuazione del decreto legislativo 19 agosto 2005, n. 192 e dei decreti del Presidente della Repubblica
+    16 aprile 2013, n. 74 e n. 75. Istituzione del "Catasto energetico regionale"
+  breve: APE, impianti termici e catasto energetico regionale
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13399"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - certificazione_energetica
+- chiave: lr-pug-2018-6
+  tipo: legge_regionale
+  estremi: L.R. Puglia 27 marzo 2018, n. 6
+  titolo: Modifiche alla legge regionale 5 dicembre 2016, n. 36
+  breve: Modifica la legge sul catasto energetico
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13097"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: lr-pug-2019-44
+  tipo: legge_regionale
+  estremi: L.R. Puglia 9 agosto 2019, n. 44
+  titolo: Modifiche alla legge regionale 5 dicembre 2016, n. 36
+  breve: Modifica la legge sul catasto energetico
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13395"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: lr-pug-2019-45
+  tipo: legge_regionale
+  estremi: L.R. Puglia 9 agosto 2019, n. 45
+  titolo: Promozione dell’istituzione delle comunità energetiche
+  breve: Promuove l'istituzione delle comunità energetiche
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13833"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+- chiave: lr-pug-2026-20
+  tipo: legge_regionale
+  estremi: L.R. Puglia 5 ottobre 2026, n. 20
+  titolo: Modifica all’articolo 3 della legge regionale 24 settembre 2012, n. 25 (Regolazione dell’uso dell’energia da fonti
+    rinnovabili)
+  breve: Modifica l'art. 3 della L.R. 25/2012 sulle rinnovabili
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14347"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: lr-pug-2026-26
+  tipo: legge_regionale
+  estremi: L.R. Puglia 24 novembre 2026, n. 26
+  titolo: Individuazione delle superfici e delle aree per l’installazione degli impianti a fonti rinnovabili in attuazione
+    dell’articolo 11 bis del decreto legislativo 25 novembre 2024, n. 190 (Disciplina dei regimi amministrativi per la produzione
+    di energia
+  breve: Superfici e aree per impianti FER (art. 11-bis D.Lgs. 190/2024)
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14358"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+- chiave: rr-pug-2006-13
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Puglia 22 agosto 2006, n. 13
+  titolo: Misure urgenti per il contenimento dell'inquinamento luminoso e per il risparmio energetico
+  breve: Requisiti tecnici dell'illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/leges/LeggeNavScroll.aspx?id=11607"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - inquinamento_luminoso
+- chiave: rr-pug-2010-24
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Puglia 30 dicembre 2010, n. 24
+  titolo: Regolamento attuativo del Decreto del Ministero per lo Sviluppo Economico del 10 settembre 2010, “Linee Guida per
+    l’autorizzazione degli impianti alimentati da fonti rinnovabili”, recante la individuazione di aree e siti non idonei
+    alla installazione di specifiche tipologie di impianti alimentati da fonti rinnovabili nel territorio della Regione Puglia”.
+  breve: Regolamento sulle aree non idonee per impianti FER
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=12175"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://pugliacon.regione.puglia.it/web/sit-puglia-dipartimento/aggiornamento-del-p.e.a.r."
+  - "https://www.apepuglia.enea.it/riferimenti-legislativi"

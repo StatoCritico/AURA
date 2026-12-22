@@ -1,0 +1,85 @@
+# Elenco normativo regionale (molise), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: molise
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-mol-1997-20
+  tipo: legge_regionale
+  estremi: L.R. Molise 21 ottobre 1997, n. 20
+  titolo: Misure urgenti finalizzate alla concessione di anticipazioni a favore dei soggetti attuatori di opere pubbliche
+    e/o di opere di interesse o di utilizzo pubblico
+  breve: Anticipazioni regionali per chi realizza opere pubbliche
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8027"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - finanziamenti
+  - vigenza_non_certificata
+- chiave: lr-mol-1998-12
+  tipo: legge_regionale
+  estremi: L.R. Molise 4 agosto 1998, n. 12
+  titolo: Nuove norme per l'assegnazione degli alloggi di edilizia residenziale pubblica e per la determinazione dei relativi
+    canoni
+  breve: Assegnazione e canoni degli alloggi pubblici
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8084"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_residenziale
+  - vigenza_non_certificata
+- chiave: lr-mol-2002-45
+  tipo: legge_regionale
+  estremi: L.R. Molise 30 dicembre 2002, n. 45
+  titolo: Disposizioni in materia di Imposta regionale sulle attività produttive (I.R.A.P.)
+  breve: Disciplina regionale dell'IRAP
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8270"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - vigenza_non_certificata
+- chiave: lr-mol-2003-1
+  tipo: legge_regionale
+  estremi: L.R. Molise 13 gennaio 2003, n. 1
+  titolo: Disposizioni per l'applicazione del tributo speciale per il deposito in discarica dei rifiuti solidi, di cui all'articolo
+    3 della legge 28 dicembre 1995, n. 549
+  breve: Tributo speciale per il deposito in discarica
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8201"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+  - vigenza_non_certificata
+- chiave: lr-mol-2006-42
+  tipo: legge_regionale
+  estremi: L.R. Molise 28 dicembre 2006, n. 42
+  titolo: Misure di contenimento della spesa pubblica regionale ed interventi in materia di tributi regionali
+  breve: Misure sui tributi regionali e contenimento della spesa
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8439"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - irpef
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://consiglio.regione.molise.it/leggi_consiglio"

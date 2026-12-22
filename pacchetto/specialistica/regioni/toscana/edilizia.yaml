@@ -1,0 +1,128 @@
+# Elenco normativo regionale (toscana), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: toscana
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgr-tos-2014-421
+  tipo: dgr
+  estremi: D.G.R. Toscana 26 maggio 2014, n. 421
+  titolo: Aggiornamento dell'allegato 1 (elenco dei comuni) e dell'allegato 2 (mappa) della deliberazione GRT n. 878 dell'8
+    ottobre 2012, recante "Aggiornamento della classificazione sismica regionale"
+  breve: Zona sismica dei comuni toscani
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5085356"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+- chiave: dgr-tos-2022-81
+  tipo: dgr
+  estremi: D.G.R. Toscana 31 gennaio 2022, n. 81
+  titolo: Regolamento n.1/R/2022 – Approvazione linee guida sulle tipologie e classi di indagini geologiche, geofisiche e
+    geotecniche da allegare ai progetti da presentare ai sensi dell'art. 3 del Reg. 1/R/2022
+  breve: Indagini geologiche e geotecniche da allegare ai progetti strutturali
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5317422"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - geotecnica
+  - vigenza_non_certificata
+- chiave: dgr-tos-2024-1579
+  tipo: dgr
+  estremi: D.G.R. Toscana 23 dicembre 2024, n. 1579
+  titolo: Individuazione delle aree prioritarie a rischio radon ai sensi dell'art. 11 del D.Lgs 101/2020
+  breve: Comuni in area prioritaria radon
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5449974"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: dgr-tos-2026-1534
+  tipo: dgr
+  estremi: D.G.R. Toscana 14 dicembre 2026, n. 1534
+  titolo: Direttive tecniche per lo svolgimento delle indagini geologiche, idrauliche e sismiche ai sensi dell'art. 104 della
+    l.r. 65/2014. Aggiornamento ai sensi dell'art. 65 del d.lgs. 152/2006 in adeguamento al PAI Dissesti Distretto Appennino
+    Settentrionale approvato con d.p.c.m. 29 gennaio 2026
+  breve: Indagini geologiche, idrauliche e sismiche per piani e varianti; sostituisce le direttive della D.G.R. 31/2020
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5543032"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - geologia
+  - sismica
+- chiave: lr-tos-1991-47
+  tipo: legge_regionale
+  estremi: L.R. Toscana 9 settembre 1991, n. 47
+  titolo: Norme sull'eliminazione delle barriere architettoniche
+  breve: Competenze, programmi comunali e contributi per l'accessibilità
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:1991-09-09;47&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: lr-tos-1998-89
+  tipo: legge_regionale
+  estremi: L.R. Toscana 1 dicembre 1998, n. 89
+  titolo: Norme in materia di inquinamento acustico
+  breve: Classificazione acustica, impatto e clima acustico
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:1998-12-01;89&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-tos-2014-65
+  tipo: legge_regionale
+  estremi: L.R. Toscana 10 novembre 2014, n. 65
+  titolo: Norme per il governo del territorio
+  breve: 'Titolo VI: controlli e autorizzazioni sulle costruzioni in zona sismica'
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2014-11-10;65&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: rr-tos-2013-75r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 18 dicembre 2013, n. 75/R
+  titolo: Regolamento di attuazione dell'articolo 82, comma 15, della legge regionale 3 gennaio 2005, n. 1 (Norme per il governo
+    del territorio)
+  breve: Misure preventive e protettive per i lavori in quota sulle coperture
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2013-12-18;75/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - coperture
+  - manutenzione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.toscana.it/-/modulistica-unica-regionale-per-le-attivita-produttive-e-l-attivita-edilizia"
+  - "https://www.regione.toscana.it/-/norme-per-il-governo-del-territorio"
+  - "https://www.regione.toscana.it/-/presentazione-progetti-agli-uffici-del-settore-sismica"
+  - "https://www.regione.toscana.it/-/regolamenti-attuativi"

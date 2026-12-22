@@ -1,0 +1,94 @@
+# Elenco normativo regionale (valle_d_aosta), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: valle_d_aosta
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgr-vda-2013-1603
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 4 ottobre 2013, n. 1603
+  titolo: Approvazione delle prime disposizioni attuative di cui all'art. 3 comma 3 della legge regionale 31 luglio 2012,
+    n. 23 "Disciplina delle attività di vigilanza su opere e costruzioni in zone sismiche". Revoca della DGR n. 1271 del 2
+    agosto 2013
+  breve: Zona 3 per tutta la regione, edifici strategici, elaborati della denuncia
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=39714"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+  - edifici_strategici
+  - vigenza_non_certificata
+- chiave: dgr-vda-2014-1090
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 1 agosto 2014, n. 1090
+  titolo: Sostituzione degli allegati n. 4 e n. 6.2 alla deliberazione della Giunta regionale n. 1603 del 4 ottobre 2013 (vigilanza
+    su opere e costruzioni in zone sismiche)
+  breve: Interventi privi di rilevanza e relativi elaborati
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=41150"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: dgr-vda-2017-386
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 31 marzo 2017, n. 386
+  titolo: Indicazioni sulla sicurezza strutturale e sismica degli edifici esistenti e sull'agibilità
+  breve: Criteri per la valutazione della sicurezza di edifici esistenti; tratta anche altezze e requisiti igienici
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=66278"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - costruzioni_esistenti
+- chiave: lr-vda-1998-11
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 6 aprile 1998, n. 11
+  titolo: Normativa urbanistica e di pianificazione territoriale della Valle d'Aosta
+  breve: 'Art. 95: altezze minime e requisiti igienico-sanitari delle abitazioni'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=11%2F98&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_igienico_sanitari
+- chiave: lr-vda-2009-20
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 30 giugno 2009, n. 20
+  titolo: Nuove disposizioni in materia di prevenzione e riduzione dell'inquinamento acustico. Abrogazione della legge regionale
+    29 marzo 2006, n. 9
+  breve: Classificazione acustica e valutazioni di impatto e clima
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=20%2F09&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-vda-2012-23
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 31 luglio 2012, n. 23
+  titolo: Disciplina delle attività di vigilanza su opere e costruzioni in zone sismiche
+  breve: Denuncia delle strutture, controlli e collaudi
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=23%2F12&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+fonti_aggiornamento: []

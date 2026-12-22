@@ -254,6 +254,9 @@ class Settings(BaseSettings):
     # Articoli al massimo per norma e pausa tra le chiamate a Normattiva nel giro notturno
     specialistica_max_articoli: int = 600
     specialistica_pausa_secondi: float = 0.3
+    # ogni quanti giorni si rilegge il testo delle fonti prese da un indirizzo (siti delle regioni, dei
+    # ministeri...); 1 = a ogni giro. Normattiva ed EUR-Lex si controllano sempre a ogni giro
+    specialistica_giorni_indirizzi: int = 7
     # Ricerca web (Archivi → Ricerca web): attesa massima del motore di ricerca
     specialistica_ricerca_web_timeout: float = 15.0
     # archivio degli atti in file (cartella «normativa» di Amministrazione → Percorsi, 18/12/2026);

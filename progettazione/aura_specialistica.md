@@ -454,7 +454,7 @@ numeriche e ISO (anche prima del tipo), «n. 81», «81/2008», «81-08», «152
 Dagli atti dello Stato la **URN NIR** (`Urn.per_tipo`; i D.M. senza numero `urn:nir:stato:decreto:AAAA-MM-GG`, che
 il client cerca per data); dagli atti UE il **CELEX** (3AAAAL/RNNNN; dal 2015 anno/numero, prima per i regolamenti
 numero/anno). Un collegamento a Normattiva (URN) o a EUR-Lex (CELEX) vale più del titolo. La stessa logica, autonoma,
-è in `deploy/manutenzione/inventario_technodb.py`.
+è in `deploy/manutenzione/inventario_tecnodb.py`.
 
 ### Raccoglitore `portali` (`raccoglitori/portali.py`)
 
@@ -469,7 +469,7 @@ numero/anno). Un collegamento a Normattiva (URN) o a EUR-Lex (CELEX) vale più d
   collegato). Una novità per atto (chiave: URN, CELEX o tipo+data+numero), con `urn`/`celex`, l'indirizzo del
   documento sul portale (che l'indicizzatore usa se Normattiva non ha l'atto), `pagina` e chiave fonte
   `port-<estremi>`; già **confermata**.
-- Anche la **prima lettura** dà novità (lo scopo è popolare gli elenchi); al più **100 atti nuovi a notte**
+- Anche la **prima lettura** dà novità (lo scopo è popolare gli elenchi); al più **150 atti nuovi a notte**
   (`MAX_PER_GIRO`: ognuno si indicizza subito), gli altri le notti seguenti (si segnano come visti solo quelli passati
   al giro). Stato in `spec_impostazioni.raccoglitori.portali.pagine`; errori delle singole pagine in `ultimi_errori`
   (errore del raccoglitore solo se nessuna pagina risponde).
@@ -550,7 +550,7 @@ cartella montata assente, argomento rinominato).
 ## Argomento «Sanità» (19/12/2026)
 
 Richiesta dell'utente del 19/12/2026: nelle fonti dell'assistente un **gruppo di leggi «Sanità»** con le norme su
-strutture sanitarie, ospedali ed edilizia sanitaria (anche quelle raccolte in TechnoDB) e le **norme regionali su
+strutture sanitarie, ospedali ed edilizia sanitaria (anche quelle raccolte in TecnoDB) e le **norme regionali su
 autorizzazione e accreditamento**. Nessuna migrazione e nessun cambiamento del codice: gli argomenti vengono dal
 pacchetto (`argomenti.yaml`), il pulsante dell'assistente e Archivi → Argomenti li leggono dall'API.
 
@@ -582,6 +582,29 @@ pacchetto (`argomenti.yaml`), il pulsante dell'assistente e Archivi → Argoment
 - Nell'elenco regionale `edilizia` la D.G.R. 1943/2017 è ora `abrogato` (sostituita dalla 1314/2024).
 - Non raggiungibili dal cloud: le pagine del Ministero della Salute (salute.gov.it risponde 403) e la sezione
   accreditamento di AGENAS (404): non sono tra le pagine sorvegliate, da aggiungere dopo una prova da datitec.
+
+## Censimento del 22/12/2026 (elenchi 2026.12.7)
+
+Richiesta dell'utente: atti nazionali e di tutte le regioni per ogni argomento, categorie nuove `urbanistica` e `fisco`,
+controllo della validità fatto da altri, scaricamento, valutazione dei siti da leggere ogni notte.
+
+- **Metodo**: un agente per argomento (più tre per le norme UE di prodotto) e tre per le fonti regionali; poi verificatori
+  diversi, divisi per regione, con sei lotti. Vigenza: Normattiva per gli atti con URN, CELLAR per i CELEX, banche dati
+  regionali per le leggi. Per delibere e circolari quasi nessuna fonte dichiara la vigenza: etichetta
+  `vigenza_non_certificata`. Abrogazioni senza una prova: `da_verificare`.
+- **Siti privati**: Reteambiente non si legge con programmi (robots.txt); dalle pagine salvate a mano dall'utente solo gli
+  estremi (8.569 riferimenti), poi filtro di pertinenza sui titoli ufficiali e ricerca per data nella Gazzetta Ufficiale; Nextville, Certifico, Bosetti e Gatti e BibLus solo per scoprire
+  estremi, mai come indirizzo né nella sorveglianza (un test lo controlla). Da tuttoprevenzioneincendi.it si collegano
+  trascrizioni di circolari storiche senza fonte ufficiale, con l'etichetta `trascrizione_non_ufficiale`, sempre da verificare.
+- **Regioni deboli**: Bolzano (LexBrowser rifiuta i programmi), Lombardia e Veneto (banche dati dei Consigli chiuse: testi
+  originari da bollettino o Gazzetta), Molise, Sicilia, Trento (testo solo con JavaScript).
+- **Testi**: `gazzetta.py` (collegamenti ELI `sg` e `s3`), CELLAR con il consolidato (`eurlex.consolidato`),
+  `robots.py`, `da_rileggere` (scaglioni di 7 giorni).
+- **Sottoargomenti** (0138, `sottoargomenti.py`): regole a parole in `argomenti.yaml`, non classificazione voce per voce,
+  perché valga per le fonti che arrivano dopo. Sigle fino a 4 lettere: parola intera. Il sottoargomento dà precedenza,
+  non esclude: se i passaggi non bastano si completa con il resto dell'argomento. Un test controlla che ogni
+  sottoargomento abbia fonti e che almeno il 75% delle voci ne abbia uno.
+- **Sorveglianza**: 293 pagine `portali` (`solo_novita: true` per le nuove) ed `eurlex_novita` (parole chiave = CELEX).
 
 ## Cosa resta
 

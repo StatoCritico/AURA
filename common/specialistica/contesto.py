@@ -37,6 +37,7 @@ from common.llm import neutralizza_delimitatori
 from common.specialistica import modelli as M
 from common.specialistica import recupero
 from common.specialistica import regioni as RG
+from common.specialistica import sottoargomenti as SA
 from common.specialistica import ricerca_web as W
 from common.specialistica import sorgente as S
 from common.rag_archivi import sorgente as RA
@@ -63,7 +64,13 @@ class Contesto:
     regione: str | None = None  # codice della regione scelta
     regione_nome: str | None = None
     regione_con_elenchi: bool = True  # la regione ha l'elenco (o fonti regionali) dell'argomento
+    sottoargomento: dict | None = None  # {codice, nome}; None = tutto l'argomento
     via: str = "locale"  # da dove vengono le fonti ufficiali: "mcp" (server MCP) o "locale" (recupero interno)
+
+    def nota_argomento(self) -> str:
+        """Nome dell'argomento per il prompt, con il sottoargomento scelto."""
+        nome = self.argomento.nome.lower()
+        return f"{nome}, in particolare {self.sottoargomento['nome']}" if self.sottoargomento else nome
 
     def nota_regione(self) -> str:
         """Frase per il prompt dell'esperto sulla regione in cui si opera."""
@@ -201,13 +208,16 @@ def web(c: Contesto, risultati: list[W.Risultato], budget: int) -> int:
 async def costruisci(db, *, ente_id: str, argomento: str, domanda: str, fonti: Fonti, budget: int, settings,
                      embedding=None, passaggi_rag: list[dict] | None = None, http=None, utente: str | None = None,
                      etichette: list[str] | None = None, regione: str | None = None,
-                     oggi: date | None = None, http_mcp=None) -> Contesto | None:  # fmt: skip
+                     oggi: date | None = None, http_mcp=None, sottoargomento: str | None = None) -> Contesto | None:  # fmt: skip
     """Il contesto per la domanda; None se l'argomento non c'è (o è disattivato). `regione`: codice
     della regione in cui si opera (None: solo fonti nazionali e UE)."""
     a = await recupero.argomento(db, ente_id, argomento)
     if a is None:
         return None
     c = Contesto(a)
+    if sotto := SA.trova(a, sottoargomento):
+        c.sottoargomento = {"codice": sotto["codice"], "nome": sotto["nome"]}
+    codice_sotto = c.sottoargomento["codice"] if c.sottoargomento else None
     if regione:
         c.regione, c.regione_nome = regione, await RG.nome(db, ente_id, regione)
         c.regione_con_elenchi = await RG.ha_elenchi(db, a.id, regione)
@@ -234,7 +244,7 @@ async def costruisci(db, *, ente_id: str, argomento: str, domanda: str, fonti: F
     # fonti ufficiali: dal server MCP dell'assistente specialistico o, se non risponde, dal recupero interno
     r = await S.recupera(db, ente_id=ente_id, argomento=argomento, domanda=domanda, regione=regione,
                          quanti=getattr(settings, "specialistica_passaggi", 10), settings=settings, embedding=embedding,
-                         etichette=etichette, oggi=oggi, http=http_mcp)  # fmt: skip
+                         etichette=etichette, oggi=oggi, http=http_mcp, sottoargomento=codice_sotto)  # fmt: skip
     c.avvisi += r.avvisi
     c.via = r.via
     trovati = list(r.passaggi)

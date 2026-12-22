@@ -1,0 +1,92 @@
+# Elenco normativo regionale (campania), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: campania
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: dgr-cam-2024-100
+  tipo: dgr
+  estremi: D.G.R. Campania 29 febbraio 2024, n. 100
+  titolo: Adozione Linee Guida per l'attuazione della Legge Regionale 20 novembre 2018, n. 39 - Norme in materia di impianti
+    termici e di certificazione energetica degli edifici
+  breve: 'Linee guida: accertamenti, ispettori, modulistica'
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/sites/default/assets/asset/documents/132945-dg-pdf-9645132-documento-ddd-5057.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: lr-cam-2001-13
+  tipo: legge_regionale
+  estremi: L.R. Campania 24 novembre 2001, n. 13
+  titolo: Prevenzione dei danni derivanti dai campi elettromagnetici generati da elettrodotti
+  breve: Distanze e corridoi per gli elettrodotti
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R480&id_doc_type=1&id_tema=5"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+  - linee_elettriche
+- chiave: lr-cam-2001-14
+  tipo: legge_regionale
+  estremi: L.R. Campania 24 novembre 2001, n. 14
+  titolo: Tutela igienico sanitaria della popolazione dalla esposizione a radiazioni non ionizzanti generate da impianti per
+    teleradiocomunicazioni
+  breve: Impianti di telecomunicazione
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R452&id_doc_type=1&id_tema=26"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+- chiave: lr-cam-2002-12
+  tipo: legge_regionale
+  estremi: L.R. Campania 25 luglio 2002, n. 12
+  titolo: Norme per il contenimento dell'inquinamento luminoso e del consumo energetico da illuminazione esterna pubblica
+    e privata a tutela dell'ambiente, per la tutela dell'attività svolta dagli osservatori astronomici professionali e non
+    professionali e per la corretta valorizzazione dei centri storici
+  breve: Requisiti dell'illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R434&id_doc_type=1&id_tema=17"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+- chiave: lr-cam-2017-16
+  tipo: legge_regionale
+  estremi: L.R. Campania 22 giugno 2017, n. 16
+  titolo: Norme in materia di autorizzazione alla costruzione ed esercizio di impianti elettrici non facenti parte della rete
+    di trasmissione nazionale
+  breve: Autorizzazione di linee e impianti elettrici
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R1721&id_doc_type=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+- chiave: lr-cam-2018-39
+  tipo: legge_regionale
+  estremi: L.R. Campania 20 novembre 2018, n. 39
+  titolo: Norme in materia di impianti termici e di certificazione energetica degli edifici
+  breve: Impianti termici, ispezioni, catasto energetico regionale
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R1802&id_doc_type=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+fonti_aggiornamento: []

@@ -1,0 +1,50 @@
+# Elenco normativo regionale (campania), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: campania
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-cam-2014-4
+  tipo: legge_regionale
+  estremi: L.R. Campania 16 gennaio 2014, n. 4
+  titolo: Disposizioni per la formazione del bilancio annuale 2014 e pluriennale 2014-2016 della Regione Campania - legge
+    di stabilità regionale 2014
+  breve: 'Legge di stabilità 2014: base delle aliquote IRAP regionali'
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R215&id_doc_type=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+documenti:
+- chiave: cam-tributo-discarica
+  tipo: prassi
+  estremi: Regione Campania – Tributo speciale per il deposito in discarica (TSDD)
+  titolo: Tributo speciale per il deposito in discarica e in impianti di incenerimento senza recupero energetico dei rifiuti
+    solidi (TSDD)
+  data: null
+  url: "https://entrate.regione.campania.it/tsdd"
+  stato: vigente
+  etichette:
+  - discarica
+  - vigenza_non_certificata
+- chiave: dd-cam-2026-50
+  tipo: prassi
+  estremi: Regione Campania, decreto dirigenziale 21 aprile 2026, n. 50 (allegato A, bando)
+  titolo: Bando di accesso alla graduatoria di contributi regionali per interventi di bonifica di materiali contenenti amianto
+    in edifici di proprietà pubblica insistenti sul territorio regionale – 2027-2028
+  data: '2026-04-21'
+  url: "https://www.regione.campania.it/sites/default/assets/asset/documents/dd-50-del-21-04-2026-allegato-a.pdf"
+  stato: vigente
+  etichette:
+  - bando
+  - amianto
+  - finanziamenti
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.campania.it/normativa/items.php?pgCode=G19I231&id_doc_type=1&id_tema=7"

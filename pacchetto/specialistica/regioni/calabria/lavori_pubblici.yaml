@@ -1,0 +1,100 @@
+# Elenco normativo regionale (calabria), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: calabria
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dgr-cal-2025-219
+  tipo: dgr
+  estremi: D.G.R. 21 maggio 2025, n. 219
+  titolo: Approvazione Prezzario dei Lavori Pubblici della Calabria Anno 2025
+  breve: Prezzario regionale 2025, ultima edizione pubblicata
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/wp-content/uploads/2025/06/Deliberazione-219-del-21-05-2025-5.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: lr-cal-2007-26
+  tipo: legge_regionale
+  estremi: L.R. 7 dicembre 2007, n. 26
+  titolo: Istituzione dell'autorità regionale denominata «Stazione Unica Appaltante» e disciplina della trasparenza in materia
+    di appalti pubblici di lavori, servizi e forniture
+  breve: Stazione Unica Appaltante della Calabria
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=26&anno=2007"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+- chiave: lr-cal-2010-16
+  tipo: legge_regionale
+  estremi: L.R. 13 luglio 2010, n. 16
+  titolo: Definizione del sistema di finanziamento della Stazione Unica Appaltante
+  breve: Norme finanziarie sulla Stazione Unica Appaltante
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=16&anno=2010"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+- chiave: lr-cal-2018-9
+  tipo: legge_regionale
+  estremi: L.R. 26 aprile 2018, n. 9
+  titolo: Interventi regionali per la prevenzione e il contrasto del fenomeno della 'ndrangheta e per la promozione della
+    legalità, dell'economia responsabile e della trasparenza
+  breve: Testo unico regionale su legalità e contrasto alla 'ndrangheta
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=9&anno=2018"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legalita
+  - antimafia
+  - contratti pubblici
+- chiave: lr-cal-2023-33
+  tipo: legge_regionale
+  estremi: L.R. 2 agosto 2023, n. 33
+  titolo: Norme sul funzionamento della Commissione provinciale per le espropriazioni di cui all'articolo 41 del d.p.r. 327/2001
+  breve: Commissione provinciale espropri
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=33&anno=2023"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - espropri
+- chiave: lr-cal-2023-51
+  tipo: legge_regionale
+  estremi: L.R. 29 novembre 2023, n. 51
+  titolo: Premialità nelle procedure di aggiudicazione di contratti pubblici per le imprese resistenti alla criminalità organizzata
+  breve: Punteggi premiali in gara per le imprese che resistono alla criminalità
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=51&anno=2023"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legalita
+  - antimafia
+  - contratti pubblici
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.calabria.it/edilizia-infrastrutture-difesa-del-suolo-e-mobilita/prezzario-regionale-oo-pp/"
+  - "https://www.regione.calabria.it/infrastrutture-difesa-del-suolo-e-mobilita/prezzario-regionale-oo-pp/"

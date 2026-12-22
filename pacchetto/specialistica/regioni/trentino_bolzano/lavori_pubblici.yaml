@@ -1,0 +1,73 @@
+# Elenco normativo regionale (trentino_bolzano), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_bolzano
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: circ-bz-acp-2024-6
+  tipo: circolare
+  estremi: Circolare ACP Bolzano n. 6/2024
+  titolo: Circolare dell'Agenzia per i contratti pubblici n. 6/2024
+  breve: 'Agenzia per i contratti pubblici: circolare 6/2024'
+  urn: null
+  celex: null
+  url: "https://www.bandi-altoadige.it/buyer-section/record-sicp/locale/it_IT"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - contratti pubblici
+- chiave: circ-bz-acp-2026-2
+  tipo: circolare
+  estremi: Circolare ACP Bolzano n. 2/2026
+  titolo: Circolare dell'Agenzia per i contratti pubblici n. 2/2026
+  breve: 'Agenzia per i contratti pubblici: circolare 2/2026'
+  urn: null
+  celex: null
+  url: "https://contratti-pubblici.provincia.bz.it/it/sistema-informativo-contratti-pubblici/prezzario-provinciale-2026"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - contratti pubblici
+- chiave: dgp-bz-2016-173
+  tipo: linee_guida
+  estremi: D.G.P. 23 febbraio 2016, n. 173
+  titolo: Vademecum provinciale sugli appalti (allegato alla delibera)
+  breve: Vademecum provinciale
+  urn: null
+  celex: null
+  url: "https://lexbrowser.provincia.bz.it/all/all.ashx?path=Allegato+-+173145.pdf&mimetype=application%2Fpdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: dgp-bz-2026-511
+  tipo: dgr
+  estremi: D.G.P. 26 giugno 2026, n. 511
+  titolo: Elenco prezzi provinciale 2026
+  breve: Prezzario provinciale 2026
+  urn: null
+  celex: null
+  url: "https://prezzario.provincia.bz.it/2026"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: lp-bz-2015-16
+  tipo: legge_regionale
+  estremi: L.P. 17 dicembre 2015, n. 16
+  titolo: Disposizioni sugli appalti pubblici
+  breve: Legge provinciale sugli appalti pubblici
+  urn: null
+  celex: null
+  url: "http://lexbrowser.provinz.bz.it/doc/it/203791/legge_provinciale_17_dicembre_2015_n_16.aspx?view=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+fonti_aggiornamento: []

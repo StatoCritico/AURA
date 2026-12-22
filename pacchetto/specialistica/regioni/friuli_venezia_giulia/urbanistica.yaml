@@ -1,0 +1,136 @@
+# Elenco normativo regionale (friuli_venezia_giulia), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: friuli_venezia_giulia
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: lr-fvg-2007-5
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 23 febbraio 2007, n. 5
+  titolo: Riforma dell'urbanistica e disciplina dell'attività edilizia e del paesaggio
+  breve: 'Legge urbanistica: PTR, piani comunali, paesaggio'
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/XmlLex.aspx?anno=2007&legge=5"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - paesaggio
+- chiave: lr-fvg-2009-16
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 11 agosto 2009, n. 16
+  titolo: Norme per la costruzione in zona sismica e per la tutela fisica del territorio
+  breve: Autorizzazione e deposito sismico
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/XmlLex.aspx?anno=2009&legge=16"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: lr-fvg-2009-19
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 11 novembre 2009, n. 19
+  titolo: Codice regionale dell'edilizia
+  breve: 'Codice edilizio: titoli, sanzioni, contributo, deroghe e ampliamenti'
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/XmlLex.aspx?anno=2009&legge=19"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+  - sanzioni
+  - contributo_costruzione
+  - piano_casa
+- chiave: lr-fvg-2018-10
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 19 marzo 2018, n. 10
+  titolo: Principi generali e disposizioni attuative in materia di accessibilità
+  breve: Accessibilità di edifici e spazi, mappatura e progettazione
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/XmlLex.aspx?anno=2018&legge=10"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: lr-fvg-2025-9
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 4 luglio 2025, n. 9
+  titolo: Modifiche alla legge regionale 11 novembre 2009, n. 19 (Codice regionale dell'edilizia)
+  breve: Adeguamento del codice edilizio al «salva casa»
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/XmlLex.aspx?anno=2025&legge=9"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - titoli_edilizi
+- chiave: lr-fvg-2026-11
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 16 ottobre 2026, n. 11
+  titolo: Riforma del governo del territorio
+  breve: 'Nuova legge urbanistica: pianificazione regionale e comunale, consumo di suolo, compensazioni'
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/xmlLex.aspx?anno=2026&legge=11&fx=lex&lista=0"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - governo_territorio
+- chiave: rr-fvg-2008-086-pres
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 20 marzo 2008, n. 086/Pres
+  titolo: Regolamento di attuazione della Parte I urbanistica, ai sensi della legge regionale 23 febbraio 2007, n. 5
+  breve: Contenuti e procedure dei piani comunali
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/ScaricaDocumento.aspx?Id=5422"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: rr-fvg-2021-026-pres
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 4 marzo 2021, n. 026/Pres
+  titolo: Regolamento di attuazione della Parte III, Paesaggio, ai sensi dell'articolo 61, comma 5, lettere a) e b) della
+    legge regionale 23 febbraio 2007, n. 5
+  breve: 'Autorizzazione paesaggistica: procedure e commissioni'
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/ScaricaDocumento.aspx?Id=6370"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+- chiave: rr-fvg-2022-0126-pres
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 11 ottobre 2022, n. 0126/Pres
+  titolo: Regolamento di attuazione della Parte III, Paesaggio, ai sensi degli articoli 57 quater, comma 6, e 61, comma 5,
+    lettera c), della legge regionale 23 febbraio 2007, n. 5
+  breve: Adeguamento dei piani comunali al piano paesaggistico
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/ScaricaDocumento.aspx?Id=7510"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  - pianificazione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://lexview-int.regione.fvg.it/FontiNormative/xml/Lista.aspx?materia=C41001"

@@ -1,0 +1,123 @@
+# Elenco normativo regionale (basilicata), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: basilicata
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dgr-bas-2026-387
+  tipo: dgr
+  estremi: D.G.R. 30 giugno 2026, n. 387
+  titolo: Approvazione della Tariffa Unificata di riferimento dei prezzi per l'esecuzione di Opere Pubbliche della Regione
+    Basilicata
+  breve: Prima approvazione del prezzario 2026, poi riapprovato con D.G.R. 494/2026
+  urn: null
+  celex: null
+  url: "https://www.regione.basilicata.it/wp-content/uploads/2026/07/INFRA_202600387.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Basilicata 12 agosto 2026, n. 494
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: dgr-bas-2026-494
+  tipo: dgr
+  estremi: D.G.R. 12 agosto 2026, n. 494
+  titolo: Riapprovazione della Tariffa Unificata di riferimento dei prezzi per l'esecuzione di Opere Pubbliche della Regione
+    Basilicata
+  breve: Prezzario regionale 2026, edizione vigente (riapprovazione)
+  urn: null
+  celex: null
+  url: "https://www.regione.basilicata.it/wp-content/uploads/2026/08/INFRA_-DGR_202600494.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: lr-bas-1993-37
+  tipo: legge_regionale
+  estremi: L.R. 16 luglio 1993, n. 37
+  titolo: Unificazione prezzario
+  breve: Istituisce il tariffario unico regionale dei prezzi
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=53"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: lr-bas-2007-19
+  tipo: legge_regionale
+  estremi: L.R. 22 ottobre 2007, n. 19
+  titolo: Norme in materia di espropriazione per Pubblica Utilità
+  breve: Procedure di esproprio regionali
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=674"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - espropri
+- chiave: lr-bas-2010-24
+  tipo: legge_regionale
+  estremi: L.R. 15 febbraio 2010, n. 24
+  titolo: Normativa sugli appalti per il rispetto della clausola sociale
+  breve: Clausola sociale negli appalti regionali
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1115"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - clausola sociale
+- chiave: lr-bas-2013-18
+  tipo: legge_regionale
+  estremi: L.R. 8 agosto 2013, n. 18
+  titolo: Assestamento del Bilancio di Previsione per l'Esercizio Finanziario 2013 e del Bilancio Pluriennale 2013/2015
+  breve: 'Art. 32: Stazione Unica Appaltante regionale'
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=553"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+- chiave: lr-bas-2014-26
+  tipo: legge_regionale
+  estremi: L.R. 18 agosto 2014, n. 26
+  titolo: Assestamento del bilancio di previsione per l'esercizio finanziario 2014 e bilancio pluriennale 2014/2016
+  breve: 'Art. 10: norme sulla Stazione Unica Appaltante'
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=523"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+- chiave: lr-bas-2015-31
+  tipo: legge_regionale
+  estremi: L.R. 13 agosto 2015, n. 31
+  titolo: Disposizioni urgenti inerenti la Stazione Unica Appaltante della Regione Basilicata
+  breve: Modifiche alla disciplina della Stazione Unica Appaltante
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=471"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.basilicata.it/?temi-im=ufficio-edilizia-pubblica-sociale-e-opere-pubbliche%2Fprezzario-regionale-2026"

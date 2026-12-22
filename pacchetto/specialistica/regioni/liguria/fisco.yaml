@@ -1,0 +1,49 @@
+# Elenco normativo regionale (liguria), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: liguria
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-lig-2007-23
+  tipo: legge_regionale
+  estremi: L.R. Liguria 3 luglio 2007, n. 23
+  titolo: Disciplina del tributo speciale per il deposito in discarica dei rifiuti solidi
+  breve: Tributo speciale per il deposito in discarica
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2007-07-03;23&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+- chiave: lr-lig-2007-38
+  tipo: legge_regionale
+  estremi: L.R. Liguria 3 dicembre 2007, n. 38
+  titolo: Organizzazione dell'intervento regionale nel settore abitativo
+  breve: Programmazione e contributi per la casa
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2007-12-03;38&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_residenziale
+  - finanziamenti
+- chiave: lr-lig-2025-20
+  tipo: legge_regionale
+  estremi: L.R. Liguria 24 dicembre 2025, n. 20
+  titolo: Disposizioni collegate alla legge di stabilità della Regione Liguria per l'anno finanziario 2026 (Disposizioni per
+    la formazione del bilancio di previsione 2026-2028)
+  breve: 'Collegato 2026: aliquote IRAP regionali'
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2025-12-24;20&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - irpef
+fonti_aggiornamento: []

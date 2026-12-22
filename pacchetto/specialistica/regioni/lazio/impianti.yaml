@@ -1,0 +1,95 @@
+# Elenco normativo regionale (lazio), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lazio
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: dca-laz-2019-495
+  tipo: determinazione_regionale
+  estremi: Decreto del Commissario ad acta Lazio 5 dicembre 2019, n. U00495
+  titolo: Presa d'atto dell'Accordo tra il Governo, le Regioni e le Province autonome di Trento e Bolzano (rep. n. 79 CSR)
+    del 7 maggio 2015 sul documento recante "Linee guida per la prevenzione e il controllo della Legionella"
+  breve: Recepimento delle linee guida nazionali sulla legionella
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/decreti-commissario-ad-acta/SAN_DCA_00495_05_12_2019.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - vigenza_non_certificata
+- chiave: lr-laz-1990-42
+  tipo: legge_regionale
+  estremi: L.R. Lazio 10 maggio 1990, n. 42
+  titolo: Norme in materia di opere concernenti linee ed impianti elettrici fino a 150 kV
+  breve: Autorizzazione di linee e cabine elettriche
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=7950&sv=vigente"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Lazio 10 dicembre 2024, n. 20, art. 34
+  etichette:
+  - linee_elettriche
+- chiave: lr-laz-2000-23
+  tipo: legge_regionale
+  estremi: L.R. Lazio 13 aprile 2000, n. 23
+  titolo: Norme per la riduzione e per la prevenzione dell'inquinamento luminoso - modificazioni alla legge regionale 6 agosto
+    1999, n. 14
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=8508&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+- chiave: lr-laz-2024-20
+  tipo: legge_regionale
+  estremi: L.R. Lazio 10 dicembre 2024, n. 20
+  titolo: Disposizioni relative all'esecuzione degli impegni assunti con il governo. Misure per la semplificazione e disposizioni
+    varie
+  breve: Legge di contenuto vario; l'art. 34 abroga la L.R. 42/1990 sulle linee elettriche
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=9499&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrodotti
+  - semplificazione
+- chiave: rr-laz-2005-8
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lazio 18 aprile 2005, n. 8
+  titolo: Regolamento regionale per la riduzione e prevenzione dell'inquinamento luminoso
+  breve: Prescrizioni tecniche per gli impianti di illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://regione.lazio.it/regolamenti-regionali-testo-coordinato/regolamento-regionale-18-aprile-2005-n-8/14052021"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+- chiave: rr-laz-2020-30
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lazio 23 dicembre 2020, n. 30
+  titolo: Regolamento di attuazione dell'articolo 21, comma 6 lettere a), b), c), d), g), h) ed i) della legge regionale 22
+    ottobre 2018 n. 7 in materia di conduzione, manutenzione, controllo e ispezione degli impianti termici
+  breve: Impianti termici e catasto CURITEL
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/regolamenti-regionali-testo-coordinato/regolamento-regionale-23-dicembre-2020-n-30/14052021"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.lazio.it/cittadini/tutela-ambientale-difesa-suolo/curitel"

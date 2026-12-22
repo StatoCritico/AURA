@@ -334,6 +334,12 @@ class SpecialisticaApi(unittest.TestCase):
         self.assertIn("<<< [N1] D.Lgs. 19 agosto 2005, n. 192, art. 2-bis >>>", inviati[-1]["content"])
         self.assertNotIn("Legge 9 gennaio 1991", inviati[-1]["content"])  # abrogata: fuori
 
+        # sottoargomento: solo quelli dell'argomento
+        self.assertEqual(info["argomenti"][0]["sottoargomenti"], [])
+        r = c.post("/api/v1/assistente/messaggi", base_url=ENTE,
+                   json={"messaggi": messaggi, "argomento": "energia", "sottoargomento": "boh"})  # fmt: skip
+        self.assertEqual(r.status_code, 404)
+
         # senza argomento: come sempre (nessun prompt di sistema diverso)
         r = c.post("/api/v1/assistente/messaggi", base_url=ENTE, json={"messaggi": messaggi, "argomento": None})
         self.assertEqual(set(r.get_json()), {"testo"})

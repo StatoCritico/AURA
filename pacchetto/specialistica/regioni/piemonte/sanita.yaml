@@ -1,0 +1,160 @@
+# Elenco normativo regionale (piemonte), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: piemonte
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dcr-pie-2022-257-25346
+  tipo: delibera_assemblea_legislativa
+  estremi: D.C.R. Piemonte 20 dicembre 2022, n. 257-25346
+  titolo: D.M. 23 maggio 2022, n. 77. Recepimento e approvazione del provvedimento generale di programmazione "Assistenza
+    territoriale nella Regione Piemonte"
+  breve: 'Rete territoriale: case e ospedali di comunità, COT'
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2022/52/attach/aa_aa_deliberazione%20del%20consiglio%20regionale_2022-12-23_84040.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - pnrr
+  - vigenza_non_certificata
+- chiave: dcr-pie-2025-137-27771
+  tipo: delibera_assemblea_legislativa
+  estremi: D.C.R. Piemonte 22 dicembre 2025, n. 137-27771
+  titolo: Approvazione del Piano socio-sanitario regionale 2025-2030
+  breve: Piano sociosanitario vigente
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2026/01/attach/aa_aa_deliberazione%20del%20consiglio%20regionale_2025-12-30_98626.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano
+  - vigenza_non_certificata
+- chiave: dd-pie-2024-145
+  tipo: determinazione_regionale
+  estremi: Determinazione dirigenziale Piemonte 5 febbraio 2024, n. 145
+  titolo: D.G.R. 16 ottobre 2023, n. 24-7566 - Approvazione delle check list degli elementi specifici oggetto di controllo
+    dei presidi per anziani
+  breve: Che cosa si controlla in RSA, RA, RAA e centri diurni
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2024/07/attach/dda2200000145_11300.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - anziani
+  - vigenza_non_certificata
+- chiave: dgr-pie-2012-45-4248
+  tipo: dgr
+  estremi: D.G.R. Piemonte 30 luglio 2012, n. 45-4248
+  titolo: Il nuovo modello integrato di assistenza residenziale e semiresidenziale socio-sanitaria a favore delle persone
+    anziane non autosufficienti
+  breve: Requisiti strutturali e gestionali di RSA e centri diurni
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2012/32/attach/dgr_04248_070_30072012.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - anziani
+  - requisiti
+  - vigenza_non_certificata
+- chiave: dgr-pie-2014-1-600
+  tipo: dgr
+  estremi: D.G.R. Piemonte 19 novembre 2014, n. 1-600
+  titolo: Adeguamento della rete ospedaliera agli standard della legge 135/2012 e del Patto per la Salute 2014/2016 e linee
+    di indirizzo per lo sviluppo della rete territoriale
+  breve: Rete ospedaliera; integrata dalla D.G.R. 1-924/2015
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2014/48/attach/dgr_00600_830_19112014.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rete_ospedaliera
+  - vigenza_non_certificata
+- chiave: dgr-pie-2024-7-174
+  tipo: dgr
+  estremi: D.G.R. Piemonte 20 settembre 2024, n. 7-174
+  titolo: PNRR M6C1 1.1 Case di Comunità, 1.2 COT, 1.3 Ospedali di Comunità e M6C2 1.1 Grandi apparecchiature. Approvazione
+    rimodulazione dei quadri economici delle AASSRR
+  breve: Rimodula i finanziamenti PNRR della Missione 6
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2024/39/attach/dgr_00174_1050_20092024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pnrr
+  - edilizia_sanitaria
+  - apparecchiature
+  - vigenza_non_certificata
+- chiave: dgr-pie-2025-37-2074
+  tipo: dgr
+  estremi: D.G.R. Piemonte 22 dicembre 2025, n. 37-2074
+  titolo: Aggiornamento del Piano di potenziamento della rete regionale delle cure palliative per il paziente adulto e per
+    il paziente pediatrico. Triennio 2024-2026
+  breve: Rete delle cure palliative e hospice
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2025/52/attach/dgr_02074_1050_22122025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cure_palliative
+  - hospice
+  - vigenza_non_certificata
+- chiave: lr-pie-1987-5
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 14 gennaio 1987, n. 5
+  titolo: Disciplina delle case di cura private
+  breve: Requisiti e autorizzazione delle case di cura private
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:1987;5"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - requisiti
+- chiave: lr-pie-2004-1
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 8 gennaio 2004, n. 1
+  titolo: Norme per la realizzazione del sistema regionale integrato di interventi e servizi sociali e riordino della legislazione
+    di riferimento
+  breve: 'Servizi sociali: autorizzazione, vigilanza e accreditamento'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2004;1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - autorizzazione
+- chiave: lr-pie-2007-18
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 6 agosto 2007, n. 18
+  titolo: Norme per la programmazione socio-sanitaria e il riassetto del servizio sanitario regionale
+  breve: Programmazione sanitaria regionale
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2007;18"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+fonti_aggiornamento: []

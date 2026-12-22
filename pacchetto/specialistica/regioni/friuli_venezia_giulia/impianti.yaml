@@ -1,0 +1,76 @@
+# Elenco normativo regionale (friuli_venezia_giulia), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: friuli_venezia_giulia
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: dgr-fvg-2020-2018
+  tipo: dgr
+  estremi: D.G.R. Friuli Venezia Giulia 30 dicembre 2020, n. 2018
+  titolo: Disposizioni per l'esercizio, la conduzione, il controllo, la manutenzione e l'ispezione degli impianti termici
+    per la climatizzazione invernale ed estiva degli edifici e per la preparazione dell'acqua calda sanitaria
+  breve: Regole regionali sugli impianti termici dal 1 gennaio 2021
+  urn: null
+  celex: null
+  url: "https://www.regione.fvg.it/rafvg/export/sites/default/RAFVG/ambiente-territorio/energia/FOGLIA117/allegati/Allegato_1_alla_Delibera_2018-2020.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: lr-fvg-2007-15
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 18 giugno 2007, n. 15
+  titolo: Misure urgenti in tema di contenimento dell'inquinamento luminoso, per il risparmio energetico nelle illuminazioni
+    per esterni e per la tutela dell'ambiente e dell'attività svolta dagli osservatori astronomici
+  breve: 'Illuminazione esterna: progetto e autorizzazione comunale'
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/xmlLex.aspx?anno=2007&legge=15"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+- chiave: lr-fvg-2011-3
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 18 marzo 2011, n. 3
+  titolo: Norme in materia di telecomunicazioni
+  breve: Banda larga e telefonia mobile
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/xmlLex.aspx?anno=2011&legge=3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - telecomunicazioni
+  - elettrosmog
+- chiave: lr-fvg-2012-19
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 11 ottobre 2012, n. 19
+  titolo: Norme in materia di energia e distribuzione dei carburanti
+  breve: Impianti termici (art. 24), elettrodotti, autorizzazioni energetiche
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/xmlLex.aspx?anno=2012&legge=19"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - linee_elettriche
+- chiave: lr-fvg-2018-1
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 9 gennaio 2018, n. 1
+  titolo: Disposizioni in materia di requisiti igienico-sanitari e di sicurezza delle piscine a uso natatorio
+  breve: 'Piscine: requisiti e gestione'
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/xmlLex.aspx?anno=2018&legge=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piscine
+fonti_aggiornamento: []

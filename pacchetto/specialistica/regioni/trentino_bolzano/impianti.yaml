@@ -1,0 +1,76 @@
+# Elenco normativo regionale (trentino_bolzano), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_bolzano
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: dgp-bz-2022-477
+  tipo: dgr
+  estremi: Delib. G.P. Bolzano 5 luglio 2022, n. 477
+  titolo: Criteri per il contenimento dell'inquinamento luminoso e per il risparmio energetico negli impianti di illuminazione
+    esterna pubblica
+  breve: Criteri tecnici per l'illuminazione esterna pubblica
+  urn: null
+  celex: null
+  url: "https://ambiente.provincia.bz.it/it/energia-clima/illuminazione-pubblica"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+- chiave: dpp-bz-2012-7
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 8 marzo 2012, n. 7
+  titolo: Macchine, impianti ed apparecchi soggetti a verifiche periodiche
+  breve: Verifiche periodiche, compresi gli ascensori (art. 7, almeno ogni tre anni)
+  urn: null
+  celex: null
+  url: "http://lexbrowser.provinz.bz.it/doc/it/194750%C2%A770/decreto_del_presidente_della_provincia_8_marzo_2012_n_7/art_7_ascensori.aspx"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - ascensori
+  - verifiche
+- chiave: dpp-bz-2017-5
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 27 febbraio 2017, n. 5
+  titolo: Modifiche al regolamento sulla prevenzione incendi e sull'installazione e conduzione degli impianti termici
+  breve: 'Aggiorna il D.P.G.P. 20/1993: collaudo e libretto di impianto'
+  urn: null
+  celex: null
+  url: "http://lexbrowser.provinz.bz.it/doc/it/206799/decreto_del_presidente_della_provincia_27_febbraio_2017_n_5.aspx?view=1"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.P.P. Bolzano 22 giugno 2026, n. 18
+  etichette:
+  - impianti_termici
+- chiave: lp-bz-2002-6
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 18 marzo 2002, n. 6
+  titolo: Norme sulle comunicazioni e provvidenze in materia di radiodiffusione
+  breve: Impianti ricetrasmittenti (art. 7-bis)
+  urn: null
+  celex: null
+  url: "https://lexbrowser.provincia.bz.it/doc/20241211/it/lp-2002-6/legge_provinciale_18_marzo_2002_n_6.aspx?view=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+  - telecomunicazioni
+- chiave: lp-bz-2011-4
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 21 giugno 2011, n. 4
+  titolo: Misure di contenimento dell'inquinamento luminoso ed altre disposizioni in materia di utilizzo di acque pubbliche,
+    procedimento amministrativo ed urbanistica
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "http://lexbrowser.provinz.bz.it/doc/it/194214/legge_provinciale_21_giugno_2011_n_4.aspx?view=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+fonti_aggiornamento: []

@@ -1,0 +1,67 @@
+# Elenco normativo regionale (valle_d_aosta), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: valle_d_aosta
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: dgr-vda-2024-1668
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 23 dicembre 2024, n. 1668
+  titolo: Aggiornamento, a decorrere dal 1° gennaio 2025, delle tariffe dei servizi a pagamento resi a terzi dal Corpo valdostano
+    dei vigili del fuoco ai sensi dell'articolo 20 della l.r. 37/2009. Revoca, con decorrenza dal 1° gennaio 2025, della DGR
+    490/2024
+  breve: Tariffe di prevenzione incendi, vigilanza e formazione del Corpo valdostano dal 2025
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=35387"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - tariffe
+- chiave: lr-vda-1982-85
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 3 dicembre 1982, n. 85
+  titolo: Norme per la difesa dei boschi dagli incendi
+  breve: Difesa dei boschi dagli incendi
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=85%2F82&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+- chiave: lr-vda-2009-37
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 10 novembre 2009, n. 37
+  titolo: Nuove disposizioni per l'organizzazione dei servizi antincendi della Regione autonoma Valle d'Aosta/Vallée d'Aoste
+  breve: 'Vecchia legge sui servizi antincendi: serve a riconoscere le citazioni'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=37%2F09&versione=V"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Valle d'Aosta 18 marzo 2026, n. 2
+  etichette:
+  - procedimenti
+- chiave: lr-vda-2026-2
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 18 marzo 2026, n. 2
+  titolo: Disposizioni per l'organizzazione del Corpo valdostano dei vigili del fuoco
+  breve: 'Prevenzione incendi in Valle d''Aosta (artt. 10-17): competenza regionale, procedure, vigilanza, commissione tecnica.
+    Sostituisce la L.R. 37/2009'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=2%2F26&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimenti
+  - fondamentale
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.vda.it/vvf/servizi_pagamento/prevenzione_incendi_i.aspx"

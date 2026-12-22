@@ -1,0 +1,62 @@
+# Elenco normativo regionale (basilicata), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: basilicata
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: dgr-bas-2026-386
+  tipo: dgr
+  estremi: D.G.R. Basilicata 30 giugno 2026, n. 386
+  titolo: 'Attuazione Piano Antincendio Regionale (P.A.R.) 2024-2026 – approvazione P.A.A. 2026. D.G.R. 370 del 17/06/2026:
+    rettifica errore materiale'
+  breve: Programma antincendio 2026
+  urn: null
+  celex: null
+  url: "https://protezionecivile.regione.basilicata.it/protcivbas/files/docs/10/72/22/DOCUMENT_FILE_107222.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+  - vigenza_non_certificata
+- chiave: lr-bas-2005-13
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 22 febbraio 2005, n. 13
+  titolo: Norme per la protezione dei boschi dagli incendi
+  breve: Divieti, piano antincendio regionale e sanzioni
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=403"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+- chiave: lr-bas-2020-16
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 4 giugno 2020, n. 16
+  titolo: Norme in materia di tutela e prevenzione dei rischi di caduta dall'alto
+  breve: Linee vita e lavori in copertura
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1495"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+- chiave: piano-bas-aib-2024
+  tipo: piano_regionale
+  estremi: Piano Antincendio Regionale Basilicata 2024-2026 (D.G.R. 15 maggio 2024, n. 369)
+  titolo: Piano Antincendio Regionale (P.A.R.) 2024-2026
+  breve: Piano antincendi boschivi 2024-2026
+  urn: null
+  celex: null
+  url: "https://protezionecivile.regione.basilicata.it/protcivbas/files/docs/10/68/98/DOCUMENT_FILE_106898.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+  - vigenza_non_certificata
+fonti_aggiornamento: []

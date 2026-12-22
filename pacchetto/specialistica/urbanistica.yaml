@@ -1,0 +1,1446 @@
+# Elenco normativo nazionale, argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: accordo-2017-05-04-moduli
+  tipo: linee_guida
+  estremi: Accordo Governo-Regioni-Enti locali 4 maggio 2017
+  titolo: Accordo concernente l'adozione di moduli unificati e standardizzati per la presentazione delle segnalazioni, comunicazioni
+    e istanze
+  breve: Prima modulistica unificata edilizia (CILA, SCIA, CIL, agibilità) e commerciale
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2017/06/05/17A03580/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - vigenza_non_certificata
+- chiave: accordo-2017-07-06-moduli
+  tipo: linee_guida
+  estremi: Accordo Governo-Regioni-Enti locali 6 luglio 2017
+  titolo: Accordo concernente l'adozione di moduli unificati e standardizzati per la presentazione delle segnalazioni, comunicazioni
+    e istanze (permesso di costruire)
+  breve: 'Modulistica unificata: modulo del permesso di costruire e altri'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2017/08/16/17A05616/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - vigenza_non_certificata
+- chiave: accordo-2025-03-27-moduli
+  tipo: linee_guida
+  estremi: Accordo Conferenza unificata 27 marzo 2025, rep. atti n. 35/CU
+  titolo: Accordo sullo schema relativo alle modifiche alla modulistica edilizia concernenti la SCIA, il permesso di costruire,
+    la SCIA alternativa e la CILA
+  breve: Aggiorna i moduli edilizi unificati al «salva casa»
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/04/11/25A02175/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: accordo-2025-07-30-moduli
+  tipo: linee_guida
+  estremi: Accordo Conferenza unificata 30 luglio 2025, rep. atti n. 92/CU
+  titolo: Accordo sulle modifiche alla modulistica edilizia concernenti la segnalazione certificata per l'agibilità
+  breve: Aggiorna il modulo di agibilità al «salva casa»
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/09/30/25A05267/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: circ-1970-12-30-5980
+  tipo: circolare
+  estremi: Circolare Min. Lavori pubblici 30 dicembre 1970, n. 5980
+  titolo: Distanze minime da osservare nell'edificazione a protezione del nastro stradale
+  breve: Istruzioni sul D.M. 1404/1968 e le fasce di rispetto stradali
+  urn: null
+  celex: null
+  url: "https://mit.gov.it/node/2627"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fasce_rispetto
+  - vigenza_non_certificata
+- chiave: del-2014-06-12-14a05210
+  tipo: linee_guida
+  estremi: Accordo Conferenza unificata stato-regioni e stato-citta' ed autonomie locali (ex art. 8 del decreto legislativo
+    28 agosto 1997, n. 281) 12 giugno 2014
+  titolo: Accordo tra il Governo, le regioni e gli enti locali, concernente l'adozione di moduli unificati e semplificati
+    per la presentazione dell'istanza del permesso di costruire e della segnalazione certificata di inizio attivita' (SCIA)
+    edilizia. Accordo, ai sensi dell'articolo 9, comma 2, lett. c) del decreto legislativo 28 agosto 1997, n. 281. (Repertorio
+    atti n. 67/CU).
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2014/07/14/14A05210/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: del-2021-08-04-21a05068
+  tipo: linee_guida
+  estremi: Accordo Presidenza del consiglio dei ministri conferenza unificata 4 agosto 2021
+  titolo: Accordo tra il Governo, le regioni e gli enti locali, concernente l'adozione della modulistica unificata e standardizzata
+    per la presentazione della comunicazione asseverata di inizio attivita' (CILA-Superbonus) ai sensi dell'articolo 119,
+    comma 13-ter del decreto-legge 19 maggio 2020, n. 34, convertito, con modificazioni, dalla legge 17 luglio 2020, n. 77.
+    (Repertorio n. 88/CU).
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/08/23/21A05068/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dir-2001-42
+  tipo: direttiva_ue
+  estremi: Direttiva 2001/42/CE
+  titolo: Direttiva concernente la valutazione degli effetti di determinati piani e programmi sull'ambiente
+  breve: Direttiva VAS
+  urn: null
+  celex: 32001L0042
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vas
+- chiave: dir-2025-2360
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2025/2360
+  titolo: Direttiva sul monitoraggio e la resilienza del suolo
+  breve: Monitoraggio del suolo e principi sul consumo di suolo; da recepire
+  urn: null
+  celex: 32025L2360
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - consumo_suolo
+- chiave: dir-ce-2007-2
+  tipo: direttiva_ue
+  estremi: Direttiva 2007/2/CE
+  titolo: Direttiva 2007/2/CE del Parlamento europeo e del Consiglio, del 14 marzo 2007 , che istituisce un'Infrastruttura
+    per l'informazione territoriale nella Comunità europea
+  breve: null
+  urn: null
+  celex: 32007L0002
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dl-2003-269
+  tipo: decreto_legge
+  estremi: D.L. 30 settembre 2003, n. 269
+  titolo: Disposizioni urgenti per favorire lo sviluppo e per la correzione dell'andamento dei conti pubblici.
+  breve: 'Art. 32: terzo condono edilizio (convertito dalla L. 326/2003)'
+  urn: "urn:nir:stato:decreto.legge:2003-09-30;269"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanatorie
+- chiave: dl-2005-03-14-35
+  tipo: decreto_legge
+  estremi: D.L. 14 marzo 2005, n. 35
+  titolo: Disposizioni urgenti nell'ambito del Piano di azione per lo sviluppo economico, sociale e territoriale.
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2005-03-14;35"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dl-2008-112
+  tipo: decreto_legge
+  estremi: D.L. 25 giugno 2008, n. 112
+  titolo: Disposizioni urgenti per lo sviluppo economico, la semplificazione, la competitività, la stabilizzazione della finanza
+    pubblica e la perequazione Tributaria.
+  breve: 'Art. 58: valorizzazione degli immobili pubblici; art. 11: piano casa'
+  urn: "urn:nir:stato:decreto.legge:2008-06-25;112"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - patrimonio_pubblico
+  - piano_casa
+- chiave: dl-2011-70
+  tipo: decreto_legge
+  estremi: D.L. 13 maggio 2011, n. 70
+  titolo: Semestre Europeo - Prime disposizioni urgenti per l'economia.
+  breve: 'Art. 5: riqualificazione urbana in deroga, permesso convenzionato, trasferimento di volumetrie'
+  urn: "urn:nir:stato:decreto.legge:2011-05-13;70"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+  - perequazione
+- chiave: dl-2013-04-08-35
+  tipo: decreto_legge
+  estremi: D.L. 8 aprile 2013, n. 35
+  titolo: Disposizioni urgenti per il pagamento dei debiti scaduti della pubblica amministrazione, per il riequilibrio finanziario
+    degli enti territoriali, nonche' in materia di versamento di tributi degli enti locali.
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2013-04-08;35"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dl-2014-133
+  tipo: decreto_legge
+  estremi: D.L. 12 settembre 2014, n. 133
+  titolo: Misure urgenti per l'apertura dei cantieri, la realizzazione delle opere pubbliche, la digitalizzazione del Paese,
+    la semplificazione burocratica, l'emergenza del dissesto idrogeologico e per la ripresa delle attività produttive.
+  breve: '«Sblocca Italia»: art. 17 semplificazioni edilizie, art. 26 riuso di immobili pubblici'
+  urn: "urn:nir:stato:decreto.legge:2014-09-12;133"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+  - patrimonio_pubblico
+- chiave: dl-2020-76
+  tipo: decreto_legge
+  estremi: D.L. 16 luglio 2020, n. 76
+  titolo: Misure urgenti per la semplificazione e l'innovazione digitale.
+  breve: 'Semplificazioni: art. 10 modifiche al testo unico edilizia, stato legittimo, usi temporanei'
+  urn: "urn:nir:stato:decreto.legge:2020-07-16;76"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+  - usi_temporanei
+- chiave: dl-2021-77
+  tipo: decreto_legge
+  estremi: D.L. 31 maggio 2021, n. 77
+  titolo: Governance del Piano nazionale di ripresa e resilienza e prime misure di rafforzamento delle strutture amministrative
+    e di accelerazione e snellimento delle procedure.
+  breve: 'Semplificazioni PNRR: procedure per opere, conferenza di servizi e poteri sostitutivi'
+  urn: "urn:nir:stato:decreto.legge:2021-05-31;77"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimento
+  - opere_pubbliche
+- chiave: dl-2022-21
+  tipo: decreto_legge
+  estremi: D.L. 21 marzo 2022, n. 21
+  titolo: Misure urgenti per contrastare gli effetti economici e umanitari della crisi ucraina.
+  breve: 'Art. 10-septies: proroga dei termini di titoli edilizi e convenzioni urbanistiche'
+  urn: "urn:nir:stato:decreto.legge:2022-03-21;21"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+- chiave: dl-2023-10-18-145
+  tipo: decreto_legge
+  estremi: D.L. 18 ottobre 2023, n. 145
+  titolo: Misure urgenti in materia economica e fiscale, in favore degli enti territoriali, a tutela del lavoro e per esigenze
+    indifferibili.
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2023-10-18;145"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dl-2024-69
+  tipo: decreto_legge
+  estremi: D.L. 29 maggio 2024, n. 69
+  titolo: Disposizioni urgenti in materia di semplificazione edilizia e urbanistica.
+  breve: '«Salva casa»: tolleranze, stato legittimo, cambi d''uso, sanatoria semplificata, deroghe di agibilità'
+  urn: "urn:nir:stato:decreto.legge:2024-05-29;69"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - titoli_edilizi
+- chiave: dl-2025-06-30-95
+  tipo: decreto_legge
+  estremi: D.L. 30 giugno 2025, n. 95
+  titolo: Disposizioni urgenti per il finanziamento di attivita' economiche e imprese, nonche' interventi di carattere sociale
+    e in materia di infrastrutture, trasporti ed enti territoriali.
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2025-06-30;95"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dl-2025-200
+  tipo: decreto_legge
+  estremi: D.L. 31 dicembre 2025, n. 200
+  titolo: Disposizioni urgenti in materia di termini normativi.
+  breve: 'Proroga termini: con la conversione (L. 26/2026) estende i termini di titoli edilizi e convenzioni'
+  urn: "urn:nir:stato:decreto.legge:2025-12-31;200"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+- chiave: dl-2026-66
+  tipo: decreto_legge
+  estremi: D.L. 7 maggio 2026, n. 66
+  titolo: Disposizioni urgenti per il Piano Casa.
+  breve: 'Piano casa 2026: programma su edilizia pubblica e sociale, con semplificazioni urbanistiche ed edilizie'
+  urn: "urn:nir:stato:decreto.legge:2026-05-07;66"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_casa
+  - rigenerazione
+- chiave: dlgs-1992-285
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 30 aprile 1992, n. 285
+  titolo: Nuovo codice della strada.
+  breve: 'Codice della strada: fasce di rispetto e accessi (artt. 16-18, 22)'
+  urn: "urn:nir:stato:decreto.legislativo:1992-04-30;285"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fasce_rispetto
+- chiave: dlgs-2004-42
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 22 gennaio 2004, n. 42
+  titolo: Codice dei beni culturali e del paesaggio, ai sensi dell'articolo 10 della legge 6 luglio 2002, n. 137.
+  breve: 'Codice dei beni culturali e del paesaggio: vincoli, autorizzazioni, piani paesaggistici'
+  urn: "urn:nir:stato:decreto.legislativo:2004-01-22;42"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  - vincoli
+- chiave: dlgs-2006-152
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 3 aprile 2006, n. 152
+  titolo: Norme in materia ambientale.
+  breve: 'Codice dell''ambiente: VAS di piani e programmi (Parte seconda), VIA, difesa del suolo'
+  urn: "urn:nir:stato:decreto.legislativo:2006-04-03;152"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vas
+- chiave: dlgs-2010-01-27-32
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 27 gennaio 2010, n. 32
+  titolo: Attuazione della direttiva 2007/2/CE, che istituisce un'infrastruttura per l'informazione territoriale nella Comunita'
+    europea (INSPIRE).
+  breve: null
+  urn: "urn:nir:stato:decreto.legislativo:2010-01-27;32"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dlgs-2016-126
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 30 giugno 2016, n. 126
+  titolo: Attuazione della delega in materia di segnalazione certificata di inizio attività (SCIA), a norma dell'articolo
+    5 della legge 7 agosto 2015, n. 124.
+  breve: 'SCIA 1: disciplina generale della segnalazione certificata'
+  urn: "urn:nir:stato:decreto.legislativo:2016-06-30;126"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimento
+  - titoli_edilizi
+- chiave: dlgs-2016-127
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 30 giugno 2016, n. 127
+  titolo: Norme per il riordino della disciplina in materia di conferenza di servizi, in attuazione dell'articolo 2 della
+    legge 7 agosto 2015, n. 124.
+  breve: Riordino della conferenza di servizi
+  urn: "urn:nir:stato:decreto.legislativo:2016-06-30;127"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimento
+- chiave: dlgs-2016-222
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 25 novembre 2016, n. 222
+  titolo: Individuazione di procedimenti oggetto di autorizzazione, segnalazione certificata di inizio di attività (SCIA),
+    silenzio assenso e comunicazione e di definizione dei regimi amministrativi applicabili a determinate attività e procedimenti,
+    ai sensi dell'articolo 5 della legge 7 agosto 2015, n. 124.
+  breve: 'SCIA 2: tabella A dei regimi amministrativi edilizi'
+  urn: "urn:nir:stato:decreto.legislativo:2016-11-25;222"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+- chiave: dm-1968-04-01-1404
+  tipo: dm
+  estremi: D.M. 1 aprile 1968, n. 1404
+  titolo: Distanze minime a protezione del nastro stradale da osservarsi nella edificazione fuori del perimetro dei centri
+    abitati
+  breve: Fasce di rispetto stradali fuori dai centri abitati (oggi da leggere col codice della strada)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1968/04/13/1288Q005/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fasce_rispetto
+  - vigenza_non_certificata
+- chiave: dm-1968-04-02-1444
+  tipo: dm
+  estremi: D.M. 2 aprile 1968, n. 1444
+  titolo: Limiti inderogabili di densità edilizia, di altezza, di distanza fra i fabbricati e rapporti massimi tra spazi destinati
+    agli insediamenti
+  breve: Standard urbanistici, zone omogenee, densità, altezze e distanze tra fabbricati
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1968/04/16/1288Q004/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - standard
+  - vigenza_non_certificata
+- chiave: dm-1977-05-10-801
+  tipo: dm
+  estremi: D.M. Lavori pubblici 10 maggio 1977, n. 801
+  titolo: Determinazione del costo di costruzione di nuovi edifici
+  breve: Classi di edifici e maggiorazioni per il contributo sul costo di costruzione
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/web/media/7536/download"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contributo_costruzione
+- chiave: dm-1989-06-14-236
+  tipo: dm
+  estremi: D.M. Lavori pubblici 14 giugno 1989, n. 236
+  titolo: Prescrizioni tecniche necessarie a garantire l'accessibilità, l'adattabilità e la visitabilità degli edifici privati
+    e di edilizia residenziale pubblica
+  breve: Requisiti tecnici su accessibilità, adattabilità e visitabilità
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1989/06/23/089G0298/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - vigenza_non_certificata
+- chiave: dm-2005-03-17-05a02915
+  tipo: dm
+  estremi: D.M. Economia e delle finanze 17 marzo 2005
+  titolo: Modalita' di versamento della sanzione pecuniaria aggiuntiva per i lavori realizzati in assenza o difformita' dalla
+    autorizzazione paesaggistica, di cui all'articolo 1, commi 37, lettera b), n. 2), e 38, della legge 15 dicembre 2004,
+    n. 308.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/03/30/05A02915/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2008-05-29-fasce-elettrodotti
+  tipo: dm
+  estremi: D.M. Ambiente 29 maggio 2008
+  titolo: Approvazione della metodologia di calcolo per la determinazione delle fasce di rispetto per gli elettrodotti
+  breve: Calcolo delle fasce di rispetto degli elettrodotti e distanza di prima approssimazione
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2008/07/05/08A04586/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fasce_rispetto
+  - vigenza_non_certificata
+- chiave: dm-2013-03-13-42
+  tipo: dm
+  estremi: D.M. Trasporti 13 marzo 2013, n. 42
+  titolo: Regolamento recante le modalita' di redazione dell'elenco-anagrafe delle opere pubbliche incompiute, di cui all'articolo
+    44-bis del decreto-legge 6 dicembre 2011, n. 201, convertito, con modificazioni, dalla legge 22 dicembre 2011, n. 214.
+  breve: null
+  urn: "urn:nir:stato:decreto:2013-03-13;42"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2013-10-01-13a08393
+  tipo: dm
+  estremi: D.M. Sviluppo economico 1° ottobre 2013
+  titolo: Specifiche tecniche delle operazioni di scavo e ripristino per la posa di infrastrutture digitali nelle infrastrutture
+    stradali.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2013/10/17/13A08393/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2018-01-17-ntc
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 17 gennaio 2018
+  titolo: Aggiornamento delle «Norme tecniche per le costruzioni»
+  breve: Norme tecniche per le costruzioni (NTC 2018)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/02/20/18A00716/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+  - vigenza_non_certificata
+- chiave: dm-2018-03-02
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 2 marzo 2018
+  titolo: Approvazione del glossario contenente l'elenco non esaustivo delle principali opere edilizie realizzabili in regime
+    di attività edilizia libera
+  breve: Glossario dell'edilizia libera
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/04/07/18A02406/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+  - vigenza_non_certificata
+- chiave: dm-2020-04-30
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 30 aprile 2020
+  titolo: Approvazione delle linee guida per l'individuazione, dal punto di vista strutturale, degli interventi di cui all'articolo
+    94-bis, comma 1, del D.P.R. 6 giugno 2001, n. 380
+  breve: Interventi rilevanti, di minore rilevanza e privi di rilevanza sismica
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2020/05/15/20A02607/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+  - vigenza_non_certificata
+- chiave: dm-2025-12-24-26a00504
+  tipo: dm
+  estremi: D.M. Interno 24 dicembre 2025
+  titolo: Norme tecniche per la sicurezza, l'accessibilita' e l'esercizio degli impianti sportivi ritenuti funzionali allo
+    svolgimento della fase finale del campionato europeo di calcio «UEFA Euro 2032».
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/02/10/26A00504/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dpcm-2003-07-08-elettrodotti
+  tipo: dpcm
+  estremi: D.P.C.M. 8 luglio 2003 (50 Hz)
+  titolo: Fissazione dei limiti di esposizione, dei valori di attenzione e degli obiettivi di qualità per la protezione della
+    popolazione dalle esposizioni ai campi elettrici e magnetici alla frequenza di rete (50 Hz) generati dagli elettrodotti
+  breve: Limiti per elettrodotti e criterio per le fasce di rispetto (art. 6)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2003/08/29/03A09749/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fasce_rispetto
+  - vigenza_non_certificata
+- chiave: dpcm-2005-12-12
+  tipo: dpcm
+  estremi: D.P.C.M. 12 dicembre 2005
+  titolo: Individuazione della documentazione necessaria alla verifica della compatibilità paesaggistica degli interventi
+    proposti
+  breve: Contenuti della relazione paesaggistica
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2006/01/31/06A00800/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  - vigenza_non_certificata
+- chiave: dpcm-2011-07-22-11a14806
+  tipo: dpcm
+  estremi: D.P.C.M. 22 luglio 2011
+  titolo: Comunicazioni con strumenti informatici tra imprese e amministrazioni pubbliche, ai sensi dell'articolo 5-bis del
+    Codice dell'amministrazione digitale, di cui al decreto legislativo 7 marzo 2005, n. 82 e successive modificazioni.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2011/11/16/11A14806/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dpcm-2012-11-14-252
+  tipo: dpcm
+  estremi: D.P.C.M. 14 novembre 2012, n. 252
+  titolo: Regolamento recante i criteri e le modalita' per la pubblicazione degli atti e degli allegati elenchi degli oneri
+    introdotti ed eliminati, ai sensi dell'articolo 7, comma 2, della legge 11 novembre 2011, n. 180 "Norme per la tutela
+    della liberta' d'impresa. Statuto delle imprese".
+  breve: null
+  urn: "urn:nir:stato:decreto.del.presidente.del.consiglio.dei.ministri:2012-11-14;252"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dpr-1977-616
+  tipo: dpr
+  estremi: D.P.R. 24 luglio 1977, n. 616
+  titolo: Attuazione della delega di cui all'art. 1 della legge 22 luglio 1975, n. 382.
+  breve: Trasferimento di funzioni alle Regioni (art. 80 ss. urbanistica; art. 81 opere statali)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1977-07-24;616"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - opere_pubbliche
+- chiave: dpr-1980-753
+  tipo: dpr
+  estremi: D.P.R. 11 luglio 1980, n. 753
+  titolo: Nuove norme in materia di polizia, sicurezza e regolarità dell'esercizio delle ferrovie e di altri servizi di trasporto.
+  breve: 'Polizia ferroviaria: distanze delle costruzioni dalla ferrovia (artt. 49 ss.)'
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1980-07-11;753"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fasce_rispetto
+- chiave: dpr-1990-285
+  tipo: dpr
+  estremi: D.P.R. 10 settembre 1990, n. 285
+  titolo: Approvazione del regolamento di polizia mortuaria.
+  breve: 'Regolamento di polizia mortuaria: rispetto cimiteriale e costruzione dei cimiteri'
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1990-09-10;285"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fasce_rispetto
+- chiave: dpr-1992-495
+  tipo: dpr
+  estremi: D.P.R. 16 dicembre 1992, n. 495
+  titolo: Regolamento di esecuzione e di attuazione del nuovo codice della strada.
+  breve: 'Regolamento del codice della strada: misure delle fasce di rispetto (artt. 26-28), accessi'
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1992-12-16;495"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fasce_rispetto
+- chiave: dpr-1994-383
+  tipo: dpr
+  estremi: D.P.R. 18 aprile 1994, n. 383
+  titolo: Regolamento recante disciplina dei procedimenti di localizzazione delle opere di interesse statale.
+  breve: 'Localizzazione delle opere di interesse statale: intesa Stato-Regione e conferenza di servizi'
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1994-04-18;383"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - opere_pubbliche
+- chiave: dpr-1996-503
+  tipo: dpr
+  estremi: D.P.R. 24 luglio 1996, n. 503
+  titolo: Regolamento recante norme per l'eliminazione delle barriere architettoniche negli edifici, spazi e servizi pubblici.
+  breve: Barriere architettoniche in edifici, spazi e servizi pubblici
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1996-07-24;503"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: dpr-2000-12-28-445
+  tipo: dpr
+  estremi: D.P.R. 28 dicembre 2000, n. 445
+  titolo: Testo unico delle disposizioni legislative e regolamentari in materia di documentazione amministrativa. (Testo A).
+  breve: null
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2000-12-28;445"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dpr-2001-327
+  tipo: dpr
+  estremi: D.P.R. 8 giugno 2001, n. 327
+  titolo: Testo unico delle disposizioni legislative e regolamentari in materia di espropriazione per pubblica utilità. (Testo
+    A)
+  breve: 'Testo unico espropri: vincolo, dichiarazione di pubblica utilità, indennità, variante per opere pubbliche'
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2001-06-08;327"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - espropri
+- chiave: dpr-2001-380
+  tipo: dpr
+  estremi: D.P.R. 6 giugno 2001, n. 380
+  titolo: Testo unico delle disposizioni legislative e regolamentari in materia edilizia. (Testo A)
+  breve: 'Testo unico dell''edilizia: titoli abilitativi, agibilità, sanzioni e sanatorie, norme strutturali'
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2001-06-06;380"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+- chiave: dpr-2010-160
+  tipo: dpr
+  estremi: D.P.R. 7 settembre 2010, n. 160
+  titolo: Regolamento per la semplificazione ed il riordino della disciplina sullo sportello unico per le attività produttive,
+    ai sensi dell'articolo 38, comma 3, del decreto-legge 25 giugno 2008, n. 112, convertito, con modificazioni, dalla legge
+    6 agosto 2008, n. 133.
+  breve: Sportello unico attività produttive (SUAP) e variante urbanistica semplificata (art. 8)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2010-09-07;160"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimento
+- chiave: dpr-2017-31
+  tipo: dpr
+  estremi: D.P.R. 13 febbraio 2017, n. 31
+  titolo: Regolamento recante individuazione degli interventi esclusi dall'autorizzazione paesaggistica o sottoposti a procedura
+    autorizzatoria semplificata.
+  breve: Interventi esclusi dall'autorizzazione paesaggistica o soggetti a procedura semplificata
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2017-02-13;31"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+- chiave: dpr-2026-73
+  tipo: dpr
+  estremi: D.P.R. 20 febbraio 2026, n. 73
+  titolo: Modifica del regolamento recante individuazione degli interventi esclusi dall'autorizzazione paesaggistica o sottoposti
+    a procedura autorizzatoria semplificata, di cui al decreto del Presidente della Repubblica 13 febbraio 2017, n. 31.
+  breve: Modifica gli allegati A e B del D.P.R. 31/2017 (strutture ricettive all'aperto)
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2026-02-20;73"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+- chiave: intesa-2016-10-20-ret
+  tipo: linee_guida
+  estremi: Intesa Governo-Regioni-Comuni 20 ottobre 2016
+  titolo: Intesa concernente l'adozione del regolamento edilizio-tipo di cui all'articolo 4, comma 1-sexies del D.P.R. 6 giugno
+    2001, n. 380
+  breve: Regolamento edilizio tipo (RET) e 42 definizioni tecniche uniformi
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2016/11/16/16A08003/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - regolamento_edilizio
+  - vigenza_non_certificata
+- chiave: l-1927-1766
+  tipo: legge
+  estremi: L. 16 giugno 1927, n. 1766
+  titolo: Conversione in legge del R. decreto 22 maggio 1924, n. 751, riguardante il riordinamento degli usi civici nel Regno,
+    del R. decreto 28 agosto 1924, n. 1484, che modifica l'art. 26 del R. decreto 22 maggio 1924, n. 751, e del R. decreto
+    16 maggio 1926, n. 895, che proroga i termini assegnati dall'art. 2 del R. decreto-legge 22 maggio 1924, n. 751.
+  breve: Riordinamento degli usi civici
+  urn: "urn:nir:stato:legge:1927-06-16;1766"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - usi_civici
+- chiave: l-1942-1150
+  tipo: legge
+  estremi: L. 17 agosto 1942, n. 1150
+  titolo: Legge urbanistica.
+  breve: 'Legge urbanistica statale: piani regolatori, piani particolareggiati, lottizzazioni'
+  urn: "urn:nir:stato:legge:1942-08-17;1150"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: l-1962-167
+  tipo: legge
+  estremi: L. 18 aprile 1962, n. 167
+  titolo: Disposizioni per favorire l'acquisizione di aree fabbricabili per l'edilizia economica e popolare.
+  breve: Piani di zona per l'edilizia economica e popolare
+  urn: "urn:nir:stato:legge:1962-04-18;167"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: l-1964-847
+  tipo: legge
+  estremi: L. 29 settembre 1964, n. 847
+  titolo: Autorizzazione ai Comuni e loro Consorzi a contrarre mutui per l'acquisizione delle aree ai sensi della legge 18
+    aprile 1962, n. 167.
+  breve: Definizione delle opere di urbanizzazione primaria e secondaria (art. 4)
+  urn: "urn:nir:stato:legge:1964-09-29;847"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - standard
+  - contributo_costruzione
+- chiave: l-1967-765
+  tipo: legge
+  estremi: L. 6 agosto 1967, n. 765
+  titolo: Modifiche ed integrazioni alla legge urbanistica 17 agosto 1942, n. 1150.
+  breve: '«Legge ponte»: modifica la L. 1150/1942; origine degli standard e delle fasce di rispetto stradali'
+  urn: "urn:nir:stato:legge:1967-08-06;765"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - standard
+- chiave: l-1968-1187
+  tipo: legge
+  estremi: L. 19 novembre 1968, n. 1187
+  titolo: Modifiche ed integrazioni alla legge urbanistica 17 agosto 1942, n. 1150.
+  breve: 'Modifica la L. 1150/1942: durata dei vincoli urbanistici preordinati all''esproprio'
+  urn: "urn:nir:stato:legge:1968-11-19;1187"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - vincoli
+- chiave: l-1971-1086
+  tipo: legge
+  estremi: L. 5 novembre 1971, n. 1086
+  titolo: Norme per la disciplina delle opere di conglomerato cementizio armato, normale e precompresso ed a struttura metallica.
+  breve: Opere in cemento armato e struttura metallica (in gran parte trasfusa nel D.P.R. 380/2001)
+  urn: "urn:nir:stato:legge:1971-11-05;1086"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: l-1971-865
+  tipo: legge
+  estremi: L. 22 ottobre 1971, n. 865
+  titolo: Programmi e coordinamento dell'edilizia residenziale pubblica; norme sulla espropriazione per pubblica utilità;
+    modifiche ed integrazioni alle leggi 17 agosto 1942, n. 1150; 18 aprile 1962, n. 167; 29 settembre 1964, n. 847; ed autorizzazione
+    di spesa per interventi straordinari nel settore dell'edilizia residenziale, agevolata e convenzionata.
+  breve: Programmi di edilizia residenziale pubblica, urbanizzazioni secondarie, piani per insediamenti produttivi
+  urn: "urn:nir:stato:legge:1971-10-22;865"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - espropri
+- chiave: l-1974-64
+  tipo: legge
+  estremi: L. 2 febbraio 1974, n. 64
+  titolo: Provvedimenti per le costruzioni con particolari prescrizioni per le zone sismiche.
+  breve: Costruzioni in zona sismica (in gran parte trasfusa nel D.P.R. 380/2001)
+  urn: "urn:nir:stato:legge:1974-02-02;64"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: l-1977-10
+  tipo: legge
+  estremi: L. 28 gennaio 1977, n. 10
+  titolo: Norme per la edificabilità dei suoli.
+  breve: '«Bucalossi»: edificabilità dei suoli; resta in vigore solo la parte non confluita nel D.P.R. 380/2001'
+  urn: "urn:nir:stato:legge:1977-01-28;10"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contributo_costruzione
+- chiave: l-1978-457
+  tipo: legge
+  estremi: L. 5 agosto 1978, n. 457
+  titolo: Norme per l'edilizia residenziale.
+  breve: Piani di recupero del patrimonio edilizio esistente (artt. 27 ss.)
+  urn: "urn:nir:stato:legge:1978-08-05;457"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+- chiave: l-1985-47
+  tipo: legge
+  estremi: L. 28 febbraio 1985, n. 47
+  titolo: Norme in materia di controllo dell'attività urbanistico-edilizia, sanzioni, recupero e sanatoria delle opere edilizie.
+  breve: Primo condono e controllo dell'attività edilizia; ancora usata per sanatorie pendenti e stato legittimo
+  urn: "urn:nir:stato:legge:1985-02-28;47"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanatorie
+- chiave: l-1986-41
+  tipo: legge
+  estremi: L. 28 febbraio 1986, n. 41
+  titolo: Disposizioni per la formazione del bilancio annuale e pluriennale dello Stato (legge finanziaria 1986).
+  breve: 'Art. 32: divieto di approvare opere pubbliche con barriere e piani di eliminazione (PEBA)'
+  urn: "urn:nir:stato:legge:1986-02-28;41"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: l-1989-122
+  tipo: legge
+  estremi: L. 24 marzo 1989, n. 122
+  titolo: Disposizioni in materia di parcheggi, programma triennale per le aree urbane maggiormente popolate, nonchè modificazioni
+    di alcune norme del testo unico sulla disciplina della circolazione stradale, approvato con decreto del Presidente della
+    Repubblica 15 giugno 1959, n. 393.
+  breve: 'Legge Tognoli: parcheggi pertinenziali e programma urbano dei parcheggi'
+  urn: "urn:nir:stato:legge:1989-03-24;122"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - parcheggi
+  - standard
+- chiave: l-1989-13
+  tipo: legge
+  estremi: L. 9 gennaio 1989, n. 13
+  titolo: Disposizioni per favorire il superamento e l'eliminazione delle barriere architettoniche negli edifici privati.
+  breve: 'Barriere architettoniche negli edifici privati: requisiti per il titolo edilizio'
+  urn: "urn:nir:stato:legge:1989-01-09;13"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: l-1990-241
+  tipo: legge
+  estremi: L. 7 agosto 1990, n. 241
+  titolo: Nuove norme in materia di procedimento amministrativo e di diritto di accesso ai documenti amministrativi.
+  breve: 'Procedimento amministrativo: SCIA, silenzio-assenso, conferenza di servizi, accesso agli atti'
+  urn: "urn:nir:stato:legge:1990-08-07;241"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimento
+- chiave: l-1991-394
+  tipo: legge
+  estremi: L. 6 dicembre 1991, n. 394
+  titolo: Legge quadro sulle aree protette.
+  breve: 'Aree protette: nulla osta dell''ente parco e piano del parco'
+  urn: "urn:nir:stato:legge:1991-12-06;394"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vincoli
+- chiave: l-1992-104
+  tipo: legge
+  estremi: L. 5 febbraio 1992, n. 104
+  titolo: Legge-quadro per l'assistenza, l'integrazione sociale e i diritti delle persone handicappate.
+  breve: 'Legge quadro sulla disabilità: art. 24, conformità delle opere edilizie aperte al pubblico'
+  urn: "urn:nir:stato:legge:1992-02-05;104"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: l-1992-179
+  tipo: legge
+  estremi: L. 17 febbraio 1992, n. 179
+  titolo: Norme per l'edilizia residenziale pubblica.
+  breve: Edilizia residenziale pubblica e programmi integrati di intervento (art. 16)
+  urn: "urn:nir:stato:legge:1992-02-17;179"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+- chiave: l-1994-724
+  tipo: legge
+  estremi: L. 23 dicembre 1994, n. 724
+  titolo: Misure di razionalizzazione della finanza pubblica.
+  breve: 'Art. 39: secondo condono edilizio'
+  urn: "urn:nir:stato:legge:1994-12-23;724"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanatorie
+- chiave: l-1999-05-13-133
+  tipo: legge
+  estremi: L. 13 maggio 1999, n. 133
+  titolo: Disposizioni in materia di perequazione, razionalizzazione e federalismo fiscale.
+  breve: null
+  urn: "urn:nir:stato:legge:1999-05-13;133"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: l-2000-353
+  tipo: legge
+  estremi: L. 21 novembre 2000, n. 353
+  titolo: Legge-quadro in materia di incendi boschivi.
+  breve: 'Incendi boschivi: divieti urbanistici ed edilizi sulle aree percorse dal fuoco (art. 10)'
+  urn: "urn:nir:stato:legge:2000-11-21;353"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vincoli
+- chiave: l-2001-36
+  tipo: legge
+  estremi: L. 22 febbraio 2001, n. 36
+  titolo: Legge quadro sulla protezione dalle esposizioni a campi elettrici, magnetici ed elettromagnetici.
+  breve: 'Legge quadro sui campi elettromagnetici: fasce di rispetto degli elettrodotti'
+  urn: "urn:nir:stato:legge:2001-02-22;36"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fasce_rispetto
+- chiave: l-2003-326
+  tipo: legge
+  estremi: L. 24 novembre 2003, n. 326
+  titolo: Conversione in legge, con modificazioni, del decreto-legge 30 settembre 2003, n. 269, recante disposizioni urgenti
+    per favorire lo sviluppo e per la correzione dell'andamento dei conti pubblici.
+  breve: Conversione del D.L. 269/2003 (terzo condono edilizio)
+  urn: "urn:nir:stato:legge:2003-11-24;326"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanatorie
+- chiave: l-2013-10
+  tipo: legge
+  estremi: L. 14 gennaio 2013, n. 10
+  titolo: Norme per lo sviluppo degli spazi verdi urbani.
+  breve: 'Verde urbano: alberature e attuazione degli standard del D.M. 1444/1968'
+  urn: "urn:nir:stato:legge:2013-01-14;10"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - standard
+- chiave: l-2014-07-22-110
+  tipo: legge
+  estremi: L. 22 luglio 2014, n. 110
+  titolo: Modifica al codice dei beni culturali e del paesaggio, di cui al decreto legislativo 22 gennaio 2004, n. 42, in
+    materia di professionisti dei beni culturali, e istituzione di elenchi nazionali dei suddetti professionisti.
+  breve: null
+  urn: "urn:nir:stato:legge:2014-07-22;110"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: l-2014-56
+  tipo: legge
+  estremi: L. 7 aprile 2014, n. 56
+  titolo: Disposizioni sulle città metropolitane, sulle province, sulle unioni e fusioni di comuni.
+  breve: 'Città metropolitane e province: pianificazione territoriale di area vasta'
+  urn: "urn:nir:stato:legge:2014-04-07;56"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: l-2017-10-06-158
+  tipo: legge
+  estremi: L. 6 ottobre 2017, n. 158
+  titolo: Misure per il sostegno e la valorizzazione dei piccoli comuni, nonche' disposizioni per la riqualificazione e il
+    recupero dei centri storici dei medesimi comuni.
+  breve: null
+  urn: "urn:nir:stato:legge:2017-10-06;158"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: l-2017-168
+  tipo: legge
+  estremi: L. 20 novembre 2017, n. 168
+  titolo: Norme in materia di domini collettivi.
+  breve: 'Domini collettivi: regime dei beni e vincolo paesaggistico'
+  urn: "urn:nir:stato:legge:2017-11-20;168"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - usi_civici
+- chiave: l-2022-03-09-22
+  tipo: legge
+  estremi: L. 9 marzo 2022, n. 22
+  titolo: Disposizioni in materia di reati contro il patrimonio culturale.
+  breve: null
+  urn: "urn:nir:stato:legge:2022-03-09;22"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: l-2024-01-22-6
+  tipo: legge
+  estremi: L. 22 gennaio 2024, n. 6
+  titolo: Disposizioni sanzionatorie in materia di distruzione, dispersione, deterioramento, deturpamento, imbrattamento e
+    uso illecito di beni culturali o paesaggistici e modifiche agli articoli 518-duodecies, 635 e 639 del codice penale.
+  breve: null
+  urn: "urn:nir:stato:legge:2024-01-22;6"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: l-2024-105
+  tipo: legge
+  estremi: L. 24 luglio 2024, n. 105
+  titolo: Conversione in legge, con modificazioni, del decreto-legge 29 maggio 2024, n. 69, recante disposizioni urgenti in
+    materia di semplificazione edilizia e urbanistica.
+  breve: Conversione del D.L. 69/2024 «salva casa»
+  urn: "urn:nir:stato:legge:2024-07-24;105"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - titoli_edilizi
+- chiave: l-2025-182
+  tipo: legge
+  estremi: L. 2 dicembre 2025, n. 182
+  titolo: Disposizioni per la semplificazione e la digitalizzazione dei procedimenti in materia di attività economiche e di
+    servizi a favore dei cittadini e delle imprese.
+  breve: 'Semplificazioni 2025: incide anche su procedimenti edilizi, silenzio-assenso e autotutela'
+  urn: "urn:nir:stato:legge:2025-12-02;182"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimento
+  - titoli_edilizi
+- chiave: l-2026-116
+  tipo: legge
+  estremi: L. 2 luglio 2026, n. 116
+  titolo: Conversione in legge, con modificazioni, del decreto-legge 7 maggio 2026, n. 66, recante disposizioni urgenti per
+    il Piano Casa.
+  breve: Conversione del D.L. 66/2026 «Piano casa»
+  urn: "urn:nir:stato:legge:2026-07-02;116"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_casa
+  - rigenerazione
+- chiave: l-2026-26
+  tipo: legge
+  estremi: L. 27 febbraio 2026, n. 26
+  titolo: Conversione in legge, con modificazioni, del decreto-legge 31 dicembre 2025, n. 200, recante disposizioni urgenti
+    in materia di termini normativi.
+  breve: Conversione del D.L. 200/2025 (proroga di titoli edilizi e convenzioni urbanistiche)
+  urn: "urn:nir:stato:legge:2026-02-27;26"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+- chiave: l-2026-40
+  tipo: legge
+  estremi: L. 17 marzo 2026, n. 40
+  titolo: Modifiche al codice dei beni culturali e del paesaggio, di cui al decreto legislativo 22 gennaio 2004, n. 42, e
+    altre disposizioni concernenti la valorizzazione sussidiaria dei beni culturali e l'istituzione del circuito «Italia in
+    scena».
+  breve: Modifica il Codice dei beni culturali e del paesaggio (D.Lgs. 42/2004)
+  urn: "urn:nir:stato:legge:2026-03-17;40"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+- chiave: lg-mit-2025-salva-casa
+  tipo: linee_guida
+  estremi: Linee di indirizzo MIT 30 gennaio 2025
+  titolo: Linee di indirizzo e criteri interpretativi sull'attuazione del decreto-legge 29 maggio 2024, n. 69 (DL Salva Casa)
+  breve: Chiarimenti ministeriali (non vincolanti) su stato legittimo, cambi d'uso, tolleranze, sanatorie, agibilità
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/nfsmitgov/files/media/basic/2025-01/Linee%20Guida%20DL%20Salva%20Casa.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: rd-1904-368
+  tipo: regio_decreto
+  estremi: R.D. 8 maggio 1904, n. 368
+  titolo: Che approva il regolamento per la esecuzione del testo unico delle leggi 22 marzo 1900 e 7 luglio 1902, nn. 195
+    e 333, sulle bonificazioni delle paludi e dei terreni paludosi.
+  breve: 'Bonifiche: distanze da canali e opere consorziali (art. 133)'
+  urn: "urn:nir:stato:regio.decreto:1904-05-08;368"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fasce_rispetto
+  - vincoli
+- chiave: rd-1904-523
+  tipo: regio_decreto
+  estremi: R.D. 25 luglio 1904, n. 523
+  titolo: Che approva e contiene il testo unico delle disposizioni di legge intorno alle opere idrauliche delle diverse categorie.
+  breve: 'Opere idrauliche: divieti e distanze di 10 m dai corsi d''acqua (art. 96)'
+  urn: "urn:nir:stato:regio.decreto:1904-07-25;523"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fasce_rispetto
+  - vincoli
+- chiave: rd-1923-3267
+  tipo: regio_decreto
+  estremi: R.D.L. 30 dicembre 1923, n. 3267
+  titolo: Riordinamento e riforma della legislazione in materia di boschi e di terreni montani.
+  breve: Vincolo idrogeologico sui terreni montani e boschi
+  urn: "urn:nir:stato:regio.decreto.legge:1923-12-30;3267"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vincoli
+- chiave: rd-1928-332
+  tipo: regio_decreto
+  estremi: R.D. 26 febbraio 1928, n. 332
+  titolo: Approvazione del regolamento per la esecuzione della legge 16 giugno 1927, n. 1766, sul riordinamento degli usi
+    civici nel Regno.
+  breve: Regolamento di esecuzione della legge sugli usi civici
+  urn: "urn:nir:stato:regio.decreto:1928-02-26;332"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - usi_civici
+- chiave: rd-1934-1265
+  tipo: regio_decreto
+  estremi: R.D. 27 luglio 1934, n. 1265
+  titolo: Approvazione del testo unico delle leggi sanitarie.
+  breve: 'Testo unico leggi sanitarie: fascia di rispetto cimiteriale (art. 338), igiene degli abitati'
+  urn: "urn:nir:stato:regio.decreto:1934-07-27;1265"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fasce_rispetto
+- chiave: rd-1942-327
+  tipo: regio_decreto
+  estremi: R.D. 30 marzo 1942, n. 327
+  titolo: Approvazione del testo definitivo del Codice della navigazione.
+  breve: 'Codice della navigazione: opere presso il demanio marittimo (art. 55) e vincoli aeroportuali (artt. 707 ss.)'
+  urn: "urn:nir:stato:regio.decreto:1942-03-30;327"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fasce_rispetto
+  - vincoli
+- chiave: reg-ue-2024-1991
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) 2024/1991
+  titolo: Regolamento sul ripristino della natura e che modifica il regolamento (UE) 2022/869
+  breve: 'Art. 8: niente perdita netta di verde e alberi negli ecosistemi urbani'
+  urn: null
+  celex: 32024R1991
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - consumo_suolo
+  - standard
+fonti_aggiornamento:
+- raccoglitore: eurlex_novita
+  parole_chiave:
+  - 32001L0042
+  - 32007L0002
+  - 32024R1991
+  - 32025L2360

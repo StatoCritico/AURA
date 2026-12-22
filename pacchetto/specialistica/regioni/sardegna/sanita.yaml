@@ -1,0 +1,196 @@
+# Elenco normativo regionale (sardegna), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sardegna
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dcr-sar-2017-doc-16-xv
+  tipo: delibera_assemblea_legislativa
+  estremi: D.C.R. Sardegna 25 ottobre 2017, n. Doc. 16/XV
+  titolo: Ridefinizione della rete ospedaliera della Regione autonoma della Sardegna
+  breve: Rete ospedaliera regionale
+  urn: null
+  celex: null
+  url: "https://www.consregsardegna.it/www3/XVLegislatura/DocPro/DOC16-Approvato.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rete_ospedaliera
+  - vigenza_non_certificata
+- chiave: dgr-sar-2022-22-31
+  tipo: dgr
+  estremi: D.G.R. Sardegna 14 luglio 2022, n. 22/31
+  titolo: Modifica e integrazioni alla D.G.R. n. 53/7 del 29.10.2018 sui requisiti specifici delle strutture sociali
+  breve: Requisiti di comunità e altre strutture sociali residenziali
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/60707"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - requisiti
+- chiave: dgr-sar-2022-23-15
+  tipo: dgr
+  estremi: D.G.R. Sardegna 21 luglio 2022, n. 23/15
+  titolo: Case e Ospedali della comunità. Requisiti di autorizzazione all'esercizio e approvazione preliminare dei requisiti
+    ulteriori di accreditamento istituzionale
+  breve: Requisiti di case e ospedali di comunità
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/60801"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Sardegna 22 novembre 2022, n. 35/42
+  etichette:
+  - territoriale
+  - requisiti
+  - pnrr
+- chiave: dgr-sar-2022-35-42
+  tipo: dgr
+  estremi: D.G.R. Sardegna 22 novembre 2022, n. 35/42
+  titolo: Case e Ospedali della comunità. Approvazione dei requisiti di autorizzazione all'esercizio e approvazione preliminare
+    dei requisiti ulteriori di accreditamento istituzionale. Approvazione definitiva della D.G.R. n. 23/15 del 21.7.2022
+  breve: Rende definitivi i requisiti della D.G.R. 23/15
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/62487"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+  - pnrr
+  - vigenza_non_certificata
+- chiave: dgr-sar-2022-37-24
+  tipo: dgr
+  estremi: D.G.R. Sardegna 14 dicembre 2022, n. 37/24
+  titolo: Provvedimento generale di programmazione dell'assistenza territoriale ai sensi del Decreto 23 maggio 2022, n. 77
+  breve: Rete territoriale regionale
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/62785"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Sardegna 16 febbraio 2023, n. 4/59
+  etichette:
+  - territoriale
+  - pnrr
+- chiave: dgr-sar-2022-9-22
+  tipo: dgr
+  estremi: D.G.R. Sardegna 24 marzo 2022, n. 9/22
+  titolo: Piano regionale dei servizi sanitari 2022-2024. Legge regionale 11 settembre 2020, n. 24, art. 32
+  breve: Piano dei servizi sanitari
+  urn: null
+  celex: null
+  url: "https://www.consregsardegna.it/wp-content/uploads/2022/03/Doc34.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - piano
+- chiave: dgr-sar-2023-26-21
+  tipo: dgr
+  estremi: D.G.R. Sardegna 25 luglio 2023, n. 26/21
+  titolo: Programmazione regionale e aggiornamento dei parametri per il rilascio del parere di compatibilità delle strutture
+    che erogano prestazioni di assistenza specialistica in regime ambulatoriale. Approvazione preliminare
+  breve: Fabbisogno e parere di compatibilità
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/65896"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Sardegna 14 gennaio 2026, n. 1/30
+  etichette:
+  - autorizzazione
+  - programmazione
+- chiave: dgr-sar-2023-32-18
+  tipo: dgr
+  estremi: D.G.R. Sardegna 6 ottobre 2023, n. 32/18
+  titolo: Requisiti strutturali, tecnologici e organizzativi minimi per il rilascio dell'autorizzazione all'esercizio delle
+    cure domiciliari e definizione del relativo percorso
+  breve: Requisiti delle cure domiciliari
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/67012"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+- chiave: dgr-sar-2023-4-59
+  tipo: dgr
+  estremi: D.G.R. Sardegna 16 febbraio 2023, n. 4/59
+  titolo: Provvedimento generale di programmazione dell'assistenza territoriale ai sensi del Decreto 23 maggio 2022, n. 77.
+    Approvazione definitiva
+  breve: 'Case e ospedali di comunità, centrali operative: programmazione territoriale secondo il D.M. 77/2022'
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/63945"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - assistenza_territoriale
+- chiave: dgr-sar-2024-10-73
+  tipo: dgr
+  estremi: D.G.R. Sardegna 23 aprile 2024, n. 10/73
+  titolo: Accreditamento istituzionale. Indirizzi attuativi dell'art. 29, comma 3-bis della L.R. n. 24/2020 e s.m.i.
+  breve: Regole attuative dell'accreditamento
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/70012"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+- chiave: dgr-sar-2026-1-30
+  tipo: dgr
+  estremi: D.G.R. Sardegna 14 gennaio 2026, n. 1/30
+  titolo: Programmazione regionale e aggiornamento dei parametri per il rilascio del parere di compatibilità e la verifica
+    di funzionalità delle strutture che erogano prestazioni di assistenza specialistica in regime ambulatoriale. Approvazione
+    definitiva
+  breve: Fabbisogno e parametri per il parere di compatibilità degli ambulatori specialistici
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/116917"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione_accreditamento
+- chiave: lr-sar-2020-24
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 11 settembre 2020, n. 24
+  titolo: Riforma del sistema sanitario regionale e riorganizzazione sistematica delle norme in materia
+  breve: 'Legge quadro: organizzazione, autorizzazione e accreditamento (art. 29 e seguenti)'
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/7afa5a2b-9eaa-474b-b0aa-1ab6f7e5868e/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+  - programmazione
+- chiave: lr-sar-2025-8
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 11 marzo 2025, n. 8
+  titolo: Disposizioni urgenti di adeguamento dell'assetto organizzativo ed istituzionale del sistema sanitario regionale.
+    Modifiche alla legge regionale 11 settembre 2020, n. 24
+  breve: Aggiorna la riforma sanitaria
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/c2fa5fe6-da08-4f90-a86a-1705438716fc/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+fonti_aggiornamento: []

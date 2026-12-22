@@ -1,0 +1,101 @@
+# Elenco normativo regionale (trentino_trento), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_trento
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dgp-tn-2022-2432
+  tipo: dgr
+  estremi: D.G.P. Prov. Trento 22 dicembre 2022, n. 2432
+  titolo: 'Attività socio sanitaria residenziale nell''ambito della salute mentale presso le strutture psichiatriche terapeutiche
+    riabilitative a carattere estensivo: criteri per l''accreditamento e il convenzionamento'
+  breve: Strutture psichiatriche residenziali
+  urn: null
+  celex: null
+  url: "https://www.trentinosalute.net/content/download/3802980/37019496/file/DEL2432_2022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salute_mentale
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: dgp-tn-2023-1507
+  tipo: dgr
+  estremi: D.G.P. Prov. Trento 18 agosto 2023, n. 1507
+  titolo: Macro modello organizzativo per lo sviluppo della rete dell'assistenza territoriale del servizio sanitario della
+    Provincia autonoma di Trento - approvazione dell'Atto di programmazione
+  breve: Rete territoriale
+  urn: null
+  celex: null
+  url: "https://www.trentinosalute.net/content/download/4023673/38859749/file/Atto%20di%20programmazione.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - vigenza_non_certificata
+- chiave: dgp-tn-2023-1909
+  tipo: dgr
+  estremi: D.G.P. Prov. Trento 13 ottobre 2023, n. 1909
+  titolo: Criteri e modalità per l'accreditamento istituzionale e gli accordi contrattuali per il servizio di assistenza e
+    consulenza psicologica (L.P. 5/2016). Approvazione e aggiornamento dei requisiti ulteriori di qualità
+  breve: Requisiti ulteriori delle strutture di consulenza psicologica (lista di controllo PSI)
+  urn: null
+  celex: null
+  url: "https://www.provincia.tn.it/en/Amministrazione/Documenti/Deliberazione-della-Giunta-Provinciale-n.-1909-del-13-10-2023"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: dgp-tn-2023-2227
+  tipo: dgr
+  estremi: D.G.P. Prov. Trento 7 dicembre 2023, n. 2227
+  titolo: 'Ospedali di comunità: requisiti di autorizzazione e accreditamento'
+  breve: Requisiti degli ospedali di comunità
+  urn: null
+  celex: null
+  url: "https://www.provincia.tn.it/Amministrazione/Documenti/Deliberazione-della-Giunta-Provinciale-n.-2227-del-7-12-2023"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+  - vigenza_non_certificata
+- chiave: dpgp-tn-2000-30-48-leg
+  tipo: regolamento_regionale
+  estremi: D.P.G.P. Prov. Trento 27 novembre 2000, n. 30-48/Leg
+  titolo: Regolamento concernente "Disciplina in materia di autorizzazione e accreditamento delle strutture sanitarie e socio
+    sanitarie pubbliche e private"
+  breve: Requisiti strutturali, tecnologici e organizzativi
+  urn: null
+  celex: null
+  url: "https://www.provincia.tn.it/Amministrazione/Documenti/Decreto-del-Presidente-della-Giunta-Provinciale-27-novembre-2000-n.-30-48-Leg"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - autorizzazione
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: lp-tn-2010-16
+  tipo: legge_regionale
+  estremi: L.P. Prov. Trento 23 luglio 2010, n. 16
+  titolo: Tutela della salute in provincia di Trento
+  breve: 'Legge quadro: organizzazione, autorizzazione, accreditamento e investimenti'
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=21765"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+  - programmazione
+  - vigenza_non_certificata
+fonti_aggiornamento: []

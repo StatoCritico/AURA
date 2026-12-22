@@ -1,0 +1,124 @@
+# Elenco normativo regionale (valle_d_aosta), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: valle_d_aosta
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: dgr-vda-2012-2082
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 2 novembre 2012, n. 2082
+  titolo: Approvazione degli adempimenti e degli aspetti procedimentali inerenti alle disposizioni in materia di elettrodotti,
+    in attuazione delle disposizioni di cui all'articolo 21 della legge regionale 28 aprile 2011, n. 8
+  breve: Procedure per gli elettrodotti
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=25856"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+- chiave: dgr-vda-2016-1665
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 2 dicembre 2016, n. 1665
+  titolo: Approvazione, ai sensi del titolo III, capo II, della legge regionale 25 maggio 2015, n. 13, delle disposizioni
+    relative all'esercizio, conduzione, manutenzione, controllo, accertamento e ispezione degli impianti termici
+  breve: Regole regionali sugli impianti termici e catasto CIT-VDA
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=56060"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-vda-2018-334
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 26 marzo 2018, n. 334
+  titolo: Modificazione all'allegato A alla deliberazione della Giunta regionale n. 2082 del 2 novembre 2012 recante approvazione
+    degli adempimenti e degli aspetti procedimentali inerenti alle disposizioni in materia di elettrodotti
+  breve: Aggiorna le procedure per gli elettrodotti
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=68275"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+- chiave: lr-vda-1998-17
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 28 aprile 1998, n. 17
+  titolo: Norme in materia di illuminazione esterna
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=17%2F98&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+- chiave: lr-vda-2005-25
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 4 novembre 2005, n. 25
+  titolo: Disciplina per l'installazione, la localizzazione e l'esercizio di stazioni radioelettriche e di strutture di radiotelecomunicazioni.
+    Modificazioni alla legge regionale 6 aprile 1998, n. 11, e abrogazione della legge regionale 21 agosto 2000, n. 31
+  breve: 'Stazioni radioelettriche: progetti di rete, siti e autorizzazioni'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=25%2F05&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+- chiave: lr-vda-2011-8
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 28 aprile 2011, n. 8
+  titolo: Nuove disposizioni in materia di elettrodotti. Abrogazione della legge regionale 15 dicembre 2006, n. 32
+  breve: Autorizzazione degli elettrodotti
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=8%2F11&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+- chiave: lr-vda-2015-13
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 25 maggio 2015, n. 13
+  titolo: Disposizioni per l'adempimento degli obblighi della Regione autonoma Valle d'Aosta derivanti dall'appartenenza dell'Italia
+    all'Unione europea (Legge europea regionale 2015)
+  breve: 'Titolo III: impianti termici (artt. 42-43) e prestazione energetica'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=13%2F15&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: pd-vda-2018-392
+  tipo: determinazione_regionale
+  estremi: P.D. Valle d'Aosta 29 gennaio 2018, n. 392
+  titolo: Approvazione della metodologia per l'effettuazione degli accertamenti documentali e delle ispezioni sugli impianti
+    termici, come previsto al punto 14.8 della deliberazione della Giunta regionale n. 1665 in data 2 dicembre 2016
+  breve: Metodo di accertamenti e ispezioni
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=81557"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.vda.it/energia/Controlloimpiantitermici/contabilizzazioneetermoregolazione_i.aspx"
+  - "https://www.regione.vda.it/energia/Controlloimpiantitermici/default_i.aspx"
+  - "https://www.regione.vda.it/energia/Normativa/regionale/certificazione_energetica_requisiti_energetici_impianti_termici_i.aspx"
+  - "https://www.regione.vda.it/territorio/ambiente/elettromagnetismo/default_i.aspx"

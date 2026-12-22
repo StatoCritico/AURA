@@ -1,0 +1,36 @@
+# Elenco normativo regionale (marche), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: marche
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: lr-mar-2014-7
+  tipo: legge_regionale
+  estremi: L.R. Marche 22 aprile 2014, n. 7
+  titolo: Norme sulle misure di prevenzione e protezione dai rischi di caduta dall’alto da predisporre negli edifici per l’esecuzione
+    dei lavori di manutenzione sulle coperture in condizioni di sicurezza
+  breve: Elaborato tecnico della copertura e sistemi anticaduta (modificata dalla L.R. 30/2018)
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1829"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+- chiave: rr-mar-2018-7
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Marche 13 novembre 2018, n. 7
+  titolo: Misure di prevenzione e protezione dai rischi di caduta dall’alto, in attuazione della L.R. 22 aprile 2014, n. 7
+  breve: Prescrizioni tecniche ed elaborato tecnico della copertura
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=2084"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+fonti_aggiornamento: []

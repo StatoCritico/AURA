@@ -42,7 +42,7 @@ from common import riservatezza
 from common.specialistica import modelli as M
 from common.specialistica import raccoglitori as R
 from common.specialistica import server
-from common.specialistica.indicizza import Indicizzatore, fonti_da_indicizzare
+from common.specialistica.indicizza import Indicizzatore, da_rileggere, fonti_da_indicizzare
 
 log = logging.getLogger("common.specialistica.giro")
 
@@ -247,7 +247,7 @@ class Giro:
         battiti = asyncio.create_task(self._battiti())
         proprio = self.http is None
         # reindirizzamenti seguiti a mano da common/rete.py; nessun proxy
-        http = self.http or httpx.AsyncClient(timeout=30, follow_redirects=False)
+        http = self.http or httpx.AsyncClient(timeout=30, follow_redirects=False, verify=R.contesto_tls())
         stato = M.COMPLETATO
         try:
             with riservatezza.usa_contesto(ente_id=ente_id, contesto="assistente specialistico (giro)", lavoro=True):
@@ -332,12 +332,15 @@ class Giro:
 
     async def _testi(self, ente_id: str, http, dettagli: dict) -> None:
         indicizzatore = self._indicizzatore(http)
+        giorni = getattr(self.settings, "specialistica_giorni_indirizzi", 7)
         async with self.sessionmaker() as db:
             argomenti = (await db.scalars(select(M.SpecArgomento).where(
                 M.SpecArgomento.ente_id == ente_id, M.SpecArgomento.attivo.is_(True)).order_by(M.SpecArgomento.ordine))).all()  # fmt: skip
             for a in argomenti:
                 conti = {"fonti": 0, "aggiornate": 0, "invariate": 0, "errori": 0, "chiamate": 0}
-                da_fare = await fonti_da_indicizzare(db, ente_id, a.id)
+                tutte = await fonti_da_indicizzare(db, ente_id, a.id)
+                da_fare = [f for f in tutte if da_rileggere(f, self.oggi or date.today(), giorni)]
+                conti["rimandate"] = len(tutte) - len(da_fare)  # lette di recente: tocca a un'altra notte
                 for f in da_fare:
                     conti["fonti"] += 1
                     self.fase(f"testi delle fonti: {a.nome} {conti['fonti']}/{len(da_fare)}")
@@ -370,6 +373,7 @@ class Giro:
             # raccoglitore -> {(argomento_id, regione): parole chiave}; regione '' = elenco nazionale
             richieste: dict[str, dict[tuple[str, str], list[str]]] = {}
             pagine: dict[str, list[str]] = {}  # raccoglitore -> pagine da sorvegliare
+            subito: set[str] = set()  # pagine di cui almeno un elenco vuole gli atti già presenti
             # raccoglitore -> pagina -> elenchi che la sorvegliano, con le parole chiave della voce che
             # la indica (le novità dei portali vanno solo lì; un elenco può avere più voci dei portali,
             # es. pagine di settore senza parole chiave e la Gazzetta Ufficiale con le parole chiave)
@@ -385,6 +389,8 @@ class Giro:
                     if nome in registro and (attivi is None or nome in attivi):
                         richieste.setdefault(nome, {})[(argomento_id, regione)] = list(s.get("parole_chiave") or [])
                         for pagina in s.get("pagine") or []:
+                            if not s.get("solo_novita"):
+                                subito.add(pagina)
                             if pagina not in pagine.setdefault(nome, []):
                                 pagine[nome].append(pagina)
                             per_pagina.setdefault(nome, {}).setdefault(pagina, {})[(argomento_id, regione)] = \
@@ -404,7 +410,8 @@ class Giro:
             self.fase(f"novità: raccoglitore {nome}")
             parole = sorted({p for ps in per_elenco.values() for p in ps})
             ctx = R.Contesto(http, parole, dict(stati.get(nome) or {}), url_noti, self.settings,
-                             url_regionali=url_regionali, pagine=list(pagine.get(nome) or []))  # fmt: skip
+                             url_regionali=url_regionali, pagine=list(pagine.get(nome) or []),
+                             pagine_solo_novita=set(pagine.get(nome) or []) - subito)  # fmt: skip
             voce = {"esito": "OK", "novita": 0, "errore": None}
             try:
                 novita = await registro[nome](ctx)

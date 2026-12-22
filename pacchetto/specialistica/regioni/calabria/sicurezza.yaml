@@ -1,0 +1,65 @@
+# Elenco normativo regionale (calabria), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: calabria
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: dgr-cal-2025-31
+  tipo: dgr
+  estremi: D.G.R. Calabria 27 gennaio 2025, n. 31
+  titolo: Comitato regionale di coordinamento delle attività di prevenzione e vigilanza in materia di salute e sicurezza sul
+    lavoro (art. 7 D.Lgs. 81/2008). Revoca D.G.R. 852
+  breve: Nuovo comitato regionale di coordinamento per la sicurezza
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/wp-content/uploads/2025/03/Deliberazione-n.-31.2025-1.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vigilanza
+  - prevenzione
+  - vigenza_non_certificata
+- chiave: lr-cal-2011-14
+  tipo: legge_regionale
+  estremi: L.R. Calabria 27 aprile 2011, n. 14
+  titolo: 'Interventi urgenti per la salvaguardia della salute dei cittadini: norme relative all’eliminazione dei rischi derivanti
+    dalla esposizione a siti e manufatti contenenti amianto'
+  breve: Censimento, piano regionale (PRAC) e piani comunali amianto
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=14&anno=2011"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-cal-2012-51
+  tipo: legge_regionale
+  estremi: L.R. Calabria 6 novembre 2012, n. 51
+  titolo: Sicurezza e salute sui luoghi di lavoro – Norme per l’attuazione del D.lgs. 81/2008 in materia di sanzioni
+  breve: Riparto delle sanzioni e delle funzioni di vigilanza sulla sicurezza
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=51&anno=2012"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vigilanza
+  - sanzioni
+- chiave: piano-cal-2016-prac
+  tipo: piano_regionale
+  estremi: Piano regionale amianto Calabria (PRAC), dicembre 2016
+  titolo: Piano Regionale Amianto per la Calabria (P.R.A.C.), art. 4 L.R. 14/2011
+  breve: Piano regionale di protezione, decontaminazione, smaltimento e bonifica dell’amianto
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/website/portalmedia/2020-02/1.-Piano-Regionale-Amianto---PRAC.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+fonti_aggiornamento: []

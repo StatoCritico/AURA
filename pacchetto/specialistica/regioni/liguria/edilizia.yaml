@@ -1,0 +1,118 @@
+# Elenco normativo regionale (liguria), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: liguria
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgr-lig-1999-534
+  tipo: dgr
+  estremi: D.G.R. Liguria 28 maggio 1999, n. 534
+  titolo: Criteri per la redazione della documentazione di impatto acustico e della documentazione previsionale di clima acustico
+    ai sensi dell'art. 2, comma 2, della legge regionale n. 12 del 20 marzo 1998
+  breve: Contenuti di impatto e clima acustico
+  urn: null
+  celex: null
+  url: "https://www.regione.liguria.it/components/com_publiccompetitions/includes/download.php?id=45608:dgr-534-1999.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: dgr-lig-2017-216
+  tipo: dgr
+  estremi: D.G.R. Liguria 17 marzo 2017, n. 216
+  titolo: Classificazione sismica del territorio regionale
+  breve: Assegna i comuni alle zone sismiche
+  urn: null
+  celex: null
+  url: "https://rischi.protezionecivile.gov.it/static/4f996d4ed8621daef1191b6955ff5c1b/normativa-regionale-di-classificazione-sismica-maggio-2025.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+- chiave: dgr-lig-2020-812
+  tipo: dgr
+  estremi: D.G.R. Liguria 5 agosto 2020, n. 812
+  titolo: D.P.R. 380/2001 art. 94-bis c. 2 e c. 5 e L.R. 29/1983 art. 5-bis c. 1 lett. c). Criteri ed indirizzi anche procedurali
+    in materia di interventi strutturali in zone sismiche
+  breve: Elenchi degli interventi rilevanti, di minore rilevanza e privi di rilevanza
+  urn: null
+  celex: null
+  url: "https://www.provincia.savona.it/sites/default/files/allegati/pagina-elenco/REG_AMM_A_812_2020-sismica.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: dgr-lig-2022-1027
+  tipo: dgr
+  estremi: D.G.R. Liguria 21 ottobre 2022, n. 1027
+  titolo: Approvazione modifiche alla Dgr n. 1585 del 23 dicembre 1999 "Definizione dei criteri per la classificazione acustica
+    e per la predisposizione e adozione dei piani comunali di risanamento acustico"
+  breve: Criteri aggiornati per la classificazione acustica
+  urn: null
+  celex: null
+  url: "https://www.regione.liguria.it/components/com_publiccompetitions/includes/download.php?id=57939:dgr-1027-2022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: dgr-lig-2024-141
+  tipo: dgr
+  estremi: D.G.R. Liguria 16 febbraio 2024, n. 141
+  titolo: Approvazione "Linee guida per la redazione del Piano di Eliminazione delle Barriere Architettoniche (PEBA)"
+  breve: Linee guida regionali per i PEBA
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM2024141/REG_AMM_A_141_2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - peba
+  - vigenza_non_certificata
+- chiave: lr-lig-1983-29
+  tipo: legge_regionale
+  estremi: L.R. Liguria 21 luglio 1983, n. 29
+  titolo: Costruzioni in zone sismiche - Deleghe e norme urbanistiche particolari
+  breve: Autorizzazione sismica delegata, deposito e controlli
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:1983-07-21;29&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: lr-lig-1989-15
+  tipo: legge_regionale
+  estremi: L.R. Liguria 12 giugno 1989, n. 15
+  titolo: Abbattimento delle barriere architettoniche e localizzative
+  breve: Requisiti e contributi per edifici pubblici e privati
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:1989-06-12;15&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: lr-lig-1998-12
+  tipo: legge_regionale
+  estremi: L.R. Liguria 20 marzo 1998, n. 12
+  titolo: Disposizioni in materia di inquinamento acustico
+  breve: Classificazione acustica e documentazione di impatto
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:1998-03-20;12&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+fonti_aggiornamento: []

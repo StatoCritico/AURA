@@ -1,0 +1,249 @@
+# Elenco normativo regionale (trentino_trento), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_trento
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dgp-tn-2020-307
+  tipo: dgr
+  estremi: D.G.P. 13 marzo 2020, n. 307
+  titolo: Adozione delle linee guida per l'uniforme applicazione del principio di rotazione ai sensi degli articoli 4 e 19
+    ter della legge provinciale 9 marzo 2016, n. 2
+  breve: Linee guida provinciali sulla rotazione degli affidamenti
+  urn: null
+  celex: null
+  url: "https://contrattipubblici.provincia.tn.it/Normativa/Leggi-regolamenti-e-atti-provinciali/Delibera-della-Giunta-Provinciale-n.-307-del-13-marzo-2020"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.P. 23 gennaio 2026, n. 43
+  etichette:
+  - sottosoglia
+- chiave: dgp-tn-2023-1746
+  tipo: dgr
+  estremi: D.G.P. 29 settembre 2023, n. 1746
+  titolo: 'Art. 32 comma 1 Legge provinciale 9 marzo 2016 n. 2: rideterminazione dell''indennità di appalto a seguito del
+    rinnovo dei CCNL e CCPL applicati negli appalti di servizi'
+  breve: Indennità di appalto negli appalti di servizi
+  urn: null
+  celex: null
+  url: "https://contrattipubblici.provincia.tn.it/Normativa/Leggi-regolamenti-e-atti-provinciali/Deliberazione-della-Giunta-Provinciale-n.-1746-del-29-settembre-2023"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - CCNL
+  - vigenza_non_certificata
+- chiave: dgp-tn-2023-1797
+  tipo: dgr
+  estremi: D.G.P. 6 ottobre 2023, n. 1797
+  titolo: Revisione delle Linee guida concernenti i contratti di partenariato pubblico privato (PPP) - articolo 28 comma 1
+    bis della legge provinciale 9 marzo 2016, n. 2
+  breve: Linee guida provinciali sul PPP
+  urn: null
+  celex: null
+  url: "https://contrattipubblici.provincia.tn.it/Normativa/Leggi-regolamenti-e-atti-provinciali/Deliberazione-della-Giunta-Provinciale-n.-1797-del-06-ottobre-2023"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - PPP
+  - vigenza_non_certificata
+- chiave: dgp-tn-2026-251
+  tipo: dgr
+  estremi: D.G.P. 24 febbraio 2026, n. 251
+  titolo: Attuazione dell'art. 32, comma 1 della Legge provinciale 9 marzo 2016, n. 2. Promozione della qualità del lavoro
+    nei contratti pubblici attraverso l'individuazione della contrattazione collettiva di riferimento e relative condizioni
+    economico-normative minime da applicare al personale impiegato nell'esecuzione dei contratti
+  breve: 'Contratti pubblici: oggetto da rilevare'
+  urn: null
+  celex: null
+  url: "https://contrattipubblici.provincia.tn.it/Normativa/Leggi-regolamenti-e-atti-provinciali/Deliberazione-della-Giunta-provinciale-n-251-del-24-febbraio-2026"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contratti pubblici
+- chiave: dgp-tn-2026-43
+  tipo: dgr
+  estremi: D.G.P. 23 gennaio 2026, n. 43
+  titolo: Linee guida per l'uniforme applicazione del principio di rotazione ai sensi degli articoli 4 e 19 ter della legge
+    provinciale 9 marzo 2016, n. 2. Revisione deliberazione n. 307/2020
+  breve: 'Contratti pubblici: oggetto da rilevare'
+  urn: null
+  celex: null
+  url: "https://contrattipubblici.provincia.tn.it/Normativa/Leggi-regolamenti-e-atti-provinciali/Deliberazione-n.-43-del-23-gennaio-2026"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contratti pubblici
+- chiave: dpp-tn-2012-9-84
+  tipo: regolamento_regionale
+  estremi: D.P.P. 11 maggio 2012, n. 9-84/Leg
+  titolo: Regolamento di attuazione della legge provinciale 10 settembre 1993, n. 26 concernente "Norme in materia di lavori
+    pubblici di interesse provinciale e per la trasparenza negli appalti" e di altre norme provinciali in materia di lavori
+    pubblici
+  breve: Attuazione della L.P. 26/1993
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=23483"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: dpp-tn-2016-16-50
+  tipo: regolamento_regionale
+  estremi: D.P.P. 21 ottobre 2016, n. 16-50/Leg
+  titolo: Regolamento di attuazione dell'art. 17, comma 2, della legge provinciale 9 marzo 2016, n. 2 recante norme in materia
+    di applicazione del criterio dell'offerta economicamente più vantaggiosa all'affidamento di servizi ad alta intensità
+    di manodopera
+  breve: Offerta economicamente più vantaggiosa nei servizi ad alta intensità di manodopera
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=29318"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: dpp-tn-2021-2-36
+  tipo: regolamento_regionale
+  estremi: D.P.P. 28 gennaio 2021, n. 2-36/Leg
+  titolo: Regolamento per la verifica della correntezza delle retribuzioni nell'esecuzione di contratti pubblici, in attuazione
+    dell'articolo 33 della legge provinciale 9 marzo 2016, n. 2
+  breve: Correntezza delle retribuzioni negli appalti
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=36079"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - retribuzione
+  - vigenza_non_certificata
+- chiave: dpp-tn-2023-12-88
+  tipo: regolamento_regionale
+  estremi: D.P.P. 12 giugno 2023, n. 12-88/Leg
+  titolo: Modificazioni del decreto del Presidente della Provincia 12 aprile 2023, n. 8-84/Leg (Riordino e semplificazione
+    dell'ordinamento provinciale in materia di contratti pubblici) e del decreto 12 aprile 2023, n. 9-85/Leg
+  breve: Modifica i regolamenti provinciali 2023 di riordino dei contratti pubblici
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=37219"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: dpp-tn-2023-20-96
+  tipo: regolamento_regionale
+  estremi: D.P.P. 16 agosto 2023, n. 20-96/Leg
+  titolo: Capitolato generale per l'esecuzione di lavori pubblici, in attuazione dell'articolo 4 ter della legge provinciale
+    di recepimento delle direttive europee in materia di contratti pubblici 2016
+  breve: Capitolato generale provinciale dei lavori pubblici
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=37235"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: elenco-prezzi-tn-2026
+  tipo: dgr
+  estremi: D.G.P. Trento 19 dicembre 2025, n. 2030
+  titolo: L.P. 10 settembre 1993, n. 26, art. 13. Approvazione dell'elenco prezzi per i lavori pubblici di interesse provinciale
+    - anno 2026
+  breve: Prezzario provinciale 2026
+  urn: null
+  celex: null
+  url: "http://www.elencoprezzi2026.provincia.tn.it/Downloads/2025.12.19%20del%202030_approvazione%20EPPAT26.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: lp-tn-1990-23
+  tipo: legge_regionale
+  estremi: L.P. 19 luglio 1990, n. 23
+  titolo: Disciplina dell'attività contrattuale e dell'amministrazione dei beni della Provincia autonoma di Trento
+  breve: Attività contrattuale della Provincia
+  urn: null
+  celex: null
+  url: "https://contrattipubblici.provincia.tn.it/Normativa/Leggi-regolamenti-e-atti-provinciali/Legge-Provinciale-19-luglio-1990-n.-23"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: lp-tn-1993-26
+  tipo: legge_regionale
+  estremi: L.P. 10 settembre 1993, n. 26
+  titolo: Norme in materia di lavori pubblici di interesse provinciale e per la trasparenza negli appalti
+  breve: Legge provinciale sui lavori pubblici
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=983"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: lp-tn-2016-2
+  tipo: legge_regionale
+  estremi: L.P. 9 marzo 2016, n. 2
+  titolo: 'Recepimento della direttiva 2014/23/UE sull''aggiudicazione dei contratti di concessione e della direttiva 2014/24/UE
+    sugli appalti pubblici: disciplina delle procedure di appalto e di concessione di lavori, servizi e forniture'
+  breve: Legge provinciale sugli appalti pubblici
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=28437"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: lp-tn-2020-2
+  tipo: legge_regionale
+  estremi: L.P. 23 marzo 2020, n. 2
+  titolo: Misure urgenti di sostegno per le famiglie, i lavoratori e i settori economici connesse all'emergenza epidemiologica
+    da COVID-19 e altre disposizioni
+  breve: Contiene norme provinciali sui contratti pubblici
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=34706"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: lp-tn-2023-4
+  tipo: legge_regionale
+  estremi: L.P. 26 maggio 2023, n. 4
+  titolo: Variazione al bilancio di previsione della Provincia autonoma di Trento per gli esercizi finanziari 2023-2025 e
+    disposizioni urgenti in materia di tributi locali, di finanza locale, di patrimonio, di contratti pubblici e di personale
+  breve: Contiene norme urgenti sui contratti pubblici
+  urn: null
+  celex: null
+  url: "https://contrattipubblici.provincia.tn.it/Normativa/Leggi-regolamenti-e-atti-provinciali/Legge-provinciale-26-maggio-2023-nr.-4"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://contrattipubblici.provincia.tn.it/Normativa"

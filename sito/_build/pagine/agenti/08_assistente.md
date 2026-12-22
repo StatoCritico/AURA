@@ -17,11 +17,13 @@ i passaggi delle fonti, poi chiede al modello una risposta che li citi, infine c
 - **Cerca anche in**: i documenti di un contratto o «i miei atti» (con i permessi di I miei atti); l'assistente
   dice quanti documenti ha letto e sa che zero risultati non provano che un documento non esista.
 - **Argomenti** (assistente specialistico): «Generale» oppure **Ambiente, Edilizia, Lavori pubblici,
-  Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità**. Con un argomento risponde **sulle
+  Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità, Urbanistica, Fisco**. Con un argomento risponde **sulle
   fonti normative ufficiali vigenti** (norme per articolo e comma da Normattiva ed EUR-Lex, sentenze,
   pareri, regole tecniche) e cita gli estremi con etichette ([N1] norme, [D1] documenti, [R1] RAG, [W1] web);
   sotto la risposta «Fonti usate (N)». Le etichette citate sono confrontate con i passaggi ricevuti: una fonte
   citata ma mai ricevuta diventa un avviso.
+- **Sottoargomento**: facoltativo, una parte dell'argomento (es. Sicurezza → Cantieri); le sue fonti e le norme di
+  base vengono prima, le altre completano. «Tutto l'argomento» = generico.
 - **Regione**: con un argomento, la regione in cui si opera (predefinita quella dell'ente): norme regionali e
   bandi aperti con scadenza. Se per la regione non ci sono elenchi, lo dice e usa le norme nazionali.
 - **Opzioni**: «Integra con il RAG» (archivio documentale dell'ente); «Integra con ricerche su internet»

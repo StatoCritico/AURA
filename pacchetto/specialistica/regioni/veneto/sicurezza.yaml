@@ -1,0 +1,174 @@
+# Elenco normativo regionale (veneto), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: veneto
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: dgr-ven-2009-2774
+  tipo: dgr
+  estremi: D.G.R. Veneto 22 settembre 2009, n. 2774
+  titolo: Istruzioni tecniche sulle misure preventive e protettive da predisporre negli edifici per l’accesso, il transito
+    e l’esecuzione dei lavori di manutenzione in quota (art. 79-bis L.R. 61/1985)
+  breve: Prime istruzioni tecniche sulle coperture, aggiornate dalla D.G.R. 97/2012
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=218677"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+  - vigenza_non_certificata
+- chiave: dgr-ven-2011-265
+  tipo: dgr
+  estremi: D.G.R. Veneto 15 marzo 2011, n. 265
+  titolo: Sorveglianza sulle attività lavorative con esposizione all’amianto (titolo IX capo III del D.Lgs. 81/2008). Approvazione
+    linee interpretative regionali
+  breve: 'Notifiche, piani di lavoro ed ESEDI amianto: linee interpretative'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=231550"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-ven-2012-97
+  tipo: dgr
+  estremi: D.G.R. Veneto 31 gennaio 2012, n. 97
+  titolo: Note di indirizzo per l’applicazione dell’art. 79-bis della L.R. 61/1985 e aggiornamento delle istruzioni tecniche
+    per i lavori di manutenzione in quota
+  breve: 'Linee vita e percorsi sicuri: note di indirizzo e istruzioni tecniche vigenti'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=238104"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+  - vigenza_non_certificata
+- chiave: dgr-ven-2017-549
+  tipo: dgr
+  estremi: D.G.R. Veneto 28 aprile 2017, n. 549
+  titolo: Recepimento degli Accordi sulla qualificazione dei laboratori amianto e sull’informatizzazione degli adempimenti
+    (art. 9 L. 257/1992, artt. 250 e 256 D.Lgs. 81/2008)
+  breve: Laboratori qualificati e invio telematico delle pratiche amianto
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=344778"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-ven-2022-484
+  tipo: dgr
+  estremi: D.G.R. Veneto 29 aprile 2022, n. 484
+  titolo: 'Portale Notifiche Cantieri: accordo con Azienda Zero per il trattamento dei dati'
+  breve: Portale regionale delle notifiche preliminari dei cantieri
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=475972"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - notifica_preliminare
+  - cantieri
+  - vigenza_non_certificata
+- chiave: dgr-ven-2025-1426
+  tipo: dgr
+  estremi: D.G.R. Veneto 11 novembre 2025, n. 1426
+  titolo: Disposizioni in merito al procedimento di notifica preliminare ai sensi dell’art. 99 del D.Lgs. 81/2008 nell’edilizia
+    pubblica e privata
+  breve: Procedura regionale della notifica preliminare dei cantieri
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=570002"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - notifica_preliminare
+  - cantieri
+  - vigenza_non_certificata
+- chiave: dgr-ven-2025-204
+  tipo: dgr
+  estremi: D.G.R. Veneto 5 marzo 2025, n. 204
+  titolo: Approvazione del Piano strategico 2025-2027 per la tutela della salute e della sicurezza sul lavoro
+  breve: Piano strategico regionale sulla sicurezza sul lavoro
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=550950"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+  - cantieri
+  - vigenza_non_certificata
+- chiave: dgr-ven-2025-241
+  tipo: dgr
+  estremi: D.G.R. Veneto 12 marzo 2025, n. 241
+  titolo: Azioni regionali per la prevenzione degli atti di violenza e costituzione del Tavolo regionale permanente per la
+    prevenzione e la protezione dagli atti di violenza a danno degli operatori sanitari. L. 113/2020
+  breve: 'Aggressioni al personale sanitario: azioni e tavolo regionale'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=551638"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aggressioni
+  - sanita
+  - vigenza_non_certificata
+- chiave: dgr-ven-2026-376
+  tipo: dgr
+  estremi: D.G.R. Veneto 19 maggio 2026, n. 376
+  titolo: Protocollo d’intesa per la gestione del rischio da calore negli ambienti di lavoro
+  breve: Protocollo regionale sul lavoro al caldo
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=583096"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - calore
+  - vigenza_non_certificata
+- chiave: dgr-ven-2026-377
+  tipo: dgr
+  estremi: D.G.R. Veneto 19 maggio 2026, n. 377
+  titolo: Recepimento e attuazione dell’Accordo Stato-Regioni rep. 59/CSR del 17 aprile 2025 sui percorsi formativi in materia
+    di salute e sicurezza
+  breve: Corsi di sicurezza sul lavoro in Veneto secondo l’Accordo 2025
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=583331"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - formazione
+  - vigenza_non_certificata
+- chiave: dgr-ven-2026-568
+  tipo: dgr
+  estremi: D.G.R. Veneto 16 giugno 2026, n. 568
+  titolo: Recepimento delle «Linee di indirizzo per la protezione dei lavoratori dal calore e dalla radiazione solare»
+  breve: Indirizzi per i lavori al caldo, aggiornati all’11 giugno 2026
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=585181"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - calore
+  - vigenza_non_certificata
+fonti_aggiornamento: []

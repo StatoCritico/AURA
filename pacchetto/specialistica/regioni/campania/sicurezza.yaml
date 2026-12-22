@@ -1,0 +1,40 @@
+# Elenco normativo regionale (campania), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: campania
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: lr-cam-2017-31
+  tipo: legge_regionale
+  estremi: L.R. Campania 20 novembre 2017, n. 31
+  titolo: Disposizioni in materia di prevenzione e protezione dei rischi di cadute dall’alto nelle attività in quota su edifici.
+    Modifiche alla L.R. 3/2007
+  breve: Elaborato tecnico della copertura e misure anticaduta (art. 53-bis L.R. 3/2007)
+  urn: null
+  celex: null
+  url: "https://burc.regione.campania.it/eBurcWeb/directServlet?DOCUMENT_ID=110754&ATTACH_ID=164867"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+  - vigenza_non_certificata
+- chiave: rr-cam-2019-9
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Campania 4 ottobre 2019, n. 9
+  titolo: Disposizioni concernenti la prevenzione dei rischi di caduta dall’alto per il contenimento degli eventi infortunistici
+    nel comparto edile
+  breve: Requisiti dei sistemi anticaduta sulle coperture ed elaborato tecnico
+  urn: null
+  celex: null
+  url: "https://burc.regione.campania.it/eBurcWeb/directServlet?DOCUMENT_ID=00121754&ATTACH_ID=182008"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+  - cantieri
+  - vigenza_non_certificata
+fonti_aggiornamento: []

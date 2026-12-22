@@ -1,0 +1,189 @@
+# Elenco normativo regionale (abruzzo), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: abruzzo
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dgr-abr-2022-906
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 29 dicembre 2022, n. 906
+  titolo: Approvazione delle "Linee guida per il rilascio delle autorizzazioni allo scarico di acque reflue - aggiornamento
+    2022"
+  breve: Linee guida 2022 per le autorizzazioni allo scarico
+  urn: null
+  celex: null
+  url: "https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2023-01-23/dgr-pubblica-906-2023-3.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Abruzzo 11 febbraio 2025, n. 69
+  etichette:
+  - scarichi
+- chiave: dgr-abr-2025-69
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 11 febbraio 2025, n. 69
+  titolo: Aggiornamento delle "Linee guida per il rilascio delle autorizzazioni allo scarico di acque reflue"
+  breve: Linee guida aggiornate per le autorizzazioni allo scarico
+  urn: null
+  celex: null
+  url: "https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2025-02-28/dgr-pubblica-69-2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - vigenza_non_certificata
+- chiave: lr-abr-2001-60
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 22 novembre 2001, n. 60
+  titolo: Regime autorizzatorio degli scarichi delle pubbliche fognature e delle acque reflue domestiche
+  breve: Autorizzazione degli scarichi domestici e delle pubbliche fognature
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2001/lr01060.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+- chiave: lr-abr-2004-45
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 13 dicembre 2004, n. 45
+  titolo: Norme per la tutela della salute e la salvaguardia dell'ambiente dall'inquinamento elettromagnetico
+  breve: Antenne ed elettrodotti
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2004/lr04045.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+- chiave: lr-abr-2005-12
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 3 marzo 2005, n. 12
+  titolo: Misure urgenti per il contenimento dell'inquinamento luminoso e per il risparmio energetico
+  breve: Inquinamento luminoso
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2005/lr05012.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+- chiave: lr-abr-2007-23
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 17 luglio 2007, n. 23
+  titolo: Disposizioni per il contenimento e la riduzione dell'inquinamento acustico nell'ambiente esterno e nell'ambiente
+    abitativo
+  breve: 'Rumore: classificazione, impatto acustico, deroghe'
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2007/lr07023.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-abr-2007-45
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 19 dicembre 2007, n. 45
+  titolo: Norme per la gestione integrata dei rifiuti
+  breve: Gestione integrata dei rifiuti
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2007/lr07045.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - bonifiche
+- chiave: lr-abr-2009-11
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 4 agosto 2009, n. 11
+  titolo: Norme per la protezione dell'ambiente, decontaminazione, smaltimento e bonifica ai fini della difesa dai pericoli
+    derivanti dall'amianto
+  breve: 'Amianto: censimento, bonifica, smaltimento'
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2009/lr09011/Intero.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-abr-2010-31
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 29 luglio 2010, n. 31
+  titolo: Norme regionali contenenti la prima attuazione del decreto legislativo 3 aprile 2006, n. 152 (Norme in materia ambientale)
+  breve: 'Attuazione del TUA: scarichi domestici, acque meteoriche e di prima pioggia'
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2010/lr10031/Intero.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - acque_meteoriche
+  - acque
+- chiave: lr-abr-2010-36
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 2 agosto 2010, n. 36
+  titolo: Localizzazione degli impianti di smaltimento e recupero dei rifiuti inerti contenenti amianto
+  breve: Dove possono stare gli impianti per inerti con amianto
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2010/lr10036/Intero.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - rifiuti
+- chiave: lr-abr-2011-9
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 12 aprile 2011, n. 9
+  titolo: Norme in materia di Servizio Idrico Integrato della Regione Abruzzo
+  breve: Servizio idrico integrato
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2011/lr11009/Intero.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - servizio_idrico
+- chiave: lr-abr-2018-5
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 23 gennaio 2018, n. 5
+  titolo: Norme a sostegno dell'economia circolare - Adeguamento Piano Regionale di Gestione Integrata dei Rifiuti (PRGR)
+  breve: Adegua il piano regionale di gestione dei rifiuti
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2018/lr18005/Intero.asp"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Abruzzo 30 dicembre 2020, n. 45
+  etichette:
+  - rifiuti
+- chiave: lr-abr-2020-45
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 30 dicembre 2020, n. 45
+  titolo: Norme a sostegno dell'economia circolare e di gestione sostenibile dei rifiuti
+  breve: Economia circolare e gestione sostenibile dei rifiuti
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2020/lr20045/Intero.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "http://www2.consiglio.regione.abruzzo.it/leggi_tv/testi_vigenti/Cronologico/2026.asp"

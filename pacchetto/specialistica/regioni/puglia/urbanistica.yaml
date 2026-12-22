@@ -1,0 +1,245 @@
+# Elenco normativo regionale (puglia), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: puglia
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: dgr-pug-2015-176
+  tipo: dgr
+  estremi: D.G.R. Puglia 16 febbraio 2015, n. 176
+  titolo: Approvazione del Piano Paesaggistico Territoriale Regionale (PPTR)
+  breve: Piano paesaggistico della Puglia
+  urn: null
+  celex: null
+  url: "https://pugliacon.regione.puglia.it/documents/96721/797101/DGR_176_2015_burp.pdf/35716fdc-a913-4638-9869-5ea21a384179"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  - pianificazione
+  - vigenza_non_certificata
+- chiave: lr-pug-1979-6
+  tipo: legge_regionale
+  estremi: L.R. Puglia 12 febbraio 1979, n. 6
+  titolo: Adempimenti regionali per l'attuazione della legge statale n. 10 del 28 gennaio 1977
+  breve: Oneri di urbanizzazione e contributo di costruzione
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13384"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contributo_costruzione
+- chiave: lr-pug-1980-56
+  tipo: legge_regionale
+  estremi: L.R. Puglia 31 maggio 1980, n. 56
+  titolo: Tutela ed uso del territorio
+  breve: Legge urbanistica storica, ancora in parte vigente
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13694"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: lr-pug-1998-7
+  tipo: legge_regionale
+  estremi: L.R. Puglia 28 gennaio 1998, n. 7
+  titolo: Usi civici e terre collettive in attuazione della legge 16 giugno 1927, n. 1766
+  breve: Usi civici
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=11010"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - usi_civici
+- chiave: lr-pug-2001-20
+  tipo: legge_regionale
+  estremi: L.R. Puglia 27 luglio 2001, n. 20
+  titolo: Norme generali di governo e uso del territorio
+  breve: 'Legge urbanistica: DRAG, PUG, PUE'
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14175"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: lr-pug-2005-3
+  tipo: legge_regionale
+  estremi: L.R. Puglia 22 febbraio 2005, n. 3
+  titolo: Disposizioni regionali in materia di espropriazioni per pubblica utilità
+  breve: Espropri
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13982"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - espropri
+- chiave: lr-pug-2007-33
+  tipo: legge_regionale
+  estremi: L.R. Puglia 15 novembre 2007, n. 33
+  titolo: Recupero dei sottotetti, dei porticati, di locali seminterrati e interventi esistenti e di aree pubbliche non autorizzate
+  breve: Recupero di sottotetti e seminterrati
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14271"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sottotetti
+- chiave: lr-pug-2008-13
+  tipo: legge_regionale
+  estremi: L.R. Puglia 10 giugno 2008, n. 13
+  titolo: Norme per l'abitare sostenibile
+  breve: 'Edilizia sostenibile: incentivi volumetrici e scomputi'
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13194"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+- chiave: lr-pug-2008-21
+  tipo: legge_regionale
+  estremi: L.R. Puglia 29 luglio 2008, n. 21
+  titolo: Norme per la rigenerazione urbana
+  breve: Programmi di rigenerazione urbana
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14270"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+- chiave: lr-pug-2009-14
+  tipo: legge_regionale
+  estremi: L.R. Puglia 30 luglio 2009, n. 14
+  titolo: Misure straordinarie e urgenti a sostegno dell'attività edilizia e per il miglioramento della qualità del patrimonio
+    edilizio residenziale
+  breve: Vecchio piano casa (verificare la scadenza)
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13692"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_casa
+- chiave: lr-pug-2009-20
+  tipo: legge_regionale
+  estremi: L.R. Puglia 7 ottobre 2009, n. 20
+  titolo: Norme per la pianificazione paesaggistica
+  breve: Piano paesaggistico (PPTR) e deleghe
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=12851"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+- chiave: lr-pug-2012-44
+  tipo: legge_regionale
+  estremi: L.R. Puglia 14 dicembre 2012, n. 44
+  titolo: Disciplina regionale in materia di valutazione ambientale strategica
+  breve: VAS dei piani urbanistici
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14269"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vas
+- chiave: lr-pug-2017-11
+  tipo: legge_regionale
+  estremi: L.R. Puglia 18 maggio 2017, n. 11
+  titolo: Regolamento edilizio-tipo
+  breve: Adozione del regolamento edilizio tipo da parte dei Comuni
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=12989"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - regolamento_edilizio
+- chiave: lr-pug-2017-48
+  tipo: legge_regionale
+  estremi: L.R. Puglia 1 dicembre 2017, n. 48
+  titolo: Norme in materia di titoli abilitativi edilizi, controlli sull'attività edilizia e mutamenti della destinazione
+    degli immobili
+  breve: Titoli, controlli e cambi d'uso
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14272"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+- chiave: lr-pug-2019-18
+  tipo: legge_regionale
+  estremi: L.R. Puglia 30 aprile 2019, n. 18
+  titolo: Norme in materia di perequazione, compensazione urbanistica e contributo straordinario per la riduzione del consumo
+    di suolo
+  breve: Perequazione, compensazione, contributo straordinario
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13394"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - perequazione
+  - consumo_suolo
+- chiave: lr-pug-2023-36
+  tipo: legge_regionale
+  estremi: L.R. Puglia 19 dicembre 2023, n. 36
+  titolo: Disciplina regionale degli interventi di ristrutturazione edilizia ai sensi dell'articolo 3, comma 1, lettera d),
+    del D.P.R. 380/2001
+  breve: Ristrutturazione con premialità; subentra al piano casa
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14043"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+  - piano_casa
+  - titoli_edilizi
+- chiave: lr-pug-2025-15
+  tipo: legge_regionale
+  estremi: L.R. Puglia 29 settembre 2025, n. 15
+  titolo: XI legislatura - 27° provvedimento di riconoscimento di debiti fuori bilancio ai sensi dell'articolo 73, comma 1,
+    lettera e), del decreto legislativo 23 giugno 2011, n. 118, come modificato dal decreto legislativo 10 agosto 2014, n.
+    126 e disposizioni diverse
+  breve: L'art. 11 modifica la L.R. 48/2017 sui cambi d'uso dopo il «salva casa»
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14263"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - titoli_edilizi
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://pugliacon.regione.puglia.it/web/sit-puglia-paesaggio/normativa"
+  - "https://pugliacon.regione.puglia.it/web/sit-puglia-paesaggio/normativa-di-riferimento"

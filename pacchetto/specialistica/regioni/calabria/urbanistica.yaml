@@ -1,0 +1,193 @@
+# Elenco normativo regionale (calabria), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: calabria
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: dcr-cal-2016-134
+  tipo: piano_regionale
+  estremi: D.C.R. Calabria 1 agosto 2016, n. 134
+  titolo: Quadro Territoriale Regionale Paesaggistico (Q.T.R.P.)
+  breve: Quadro territoriale e paesaggistico della Calabria
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/DEL10/134.html"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  - pianificazione
+  - vigenza_non_certificata
+- chiave: dd-cal-2023-77
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Calabria 9 gennaio 2023, n. 77
+  titolo: Approvazione «Modulistica unica e standardizzata su scala regionale relativa ai procedimenti di formazione ed approvazione
+    dei Piani Strutturali Comunali ed Associati»
+  breve: Moduli unici per la formazione dei piani strutturali
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/wp-content/uploads/2023/07/Decreto-77-del-9-gennaio-2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - pianificazione
+  - vigenza_non_certificata
+- chiave: dgr-cal-2017-642
+  tipo: dgr
+  estremi: D.G.R. Calabria 21 dicembre 2017, n. 642
+  titolo: Recepimento dell'Intesa sul regolamento edilizio tipo
+  breve: Regolamento edilizio tipo e definizioni uniformi
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/wp-content/uploads/2023/07/DGR-642-con-allegato.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - regolamento_edilizio
+- chiave: dgr-cal-2021-577
+  tipo: dgr
+  estremi: D.G.R. Calabria 23 dicembre 2021, n. 577
+  titolo: Integrazioni e modifiche al Disciplinare operativo approvato con D.G.R. n. 473 del 24 novembre 2016 (art. 9 L.R.
+    19/2002)
+  breve: Disciplinare operativo per la pianificazione comunale e la conferenza
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/wp-content/uploads/2023/07/DGR-577-del-23-dicembre-2021-con-disciplinare-operativo.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: lr-cal-1998-8
+  tipo: legge_regionale
+  estremi: L.R. Calabria 23 luglio 1998, n. 8
+  titolo: Eliminazione delle barriere architettoniche
+  breve: 'Accessibilità: requisiti e contributi'
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=8&anno=1998"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: lr-cal-2002-19
+  tipo: legge_regionale
+  estremi: L.R. Calabria 16 aprile 2002, n. 19
+  titolo: Norme per la tutela, governo ed uso del territorio - Legge Urbanistica della Calabria
+  breve: 'Legge urbanistica: QTR, piani strutturali, consumo di suolo zero, perequazione'
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=19&anno=2002"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - consumo_suolo
+  - perequazione
+- chiave: lr-cal-2007-18
+  tipo: legge_regionale
+  estremi: L.R. Calabria 21 agosto 2007, n. 18
+  titolo: Norme in materia di usi civici
+  breve: 'Usi civici: legittimazioni, affrancazioni, funzioni comunali'
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=18&anno=2007"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - usi_civici
+- chiave: lr-cal-2010-21
+  tipo: legge_regionale
+  estremi: L.R. Calabria 11 agosto 2010, n. 21
+  titolo: Misure straordinarie a sostegno dell'attività edilizia finalizzata al miglioramento della qualità del patrimonio
+    edilizio residenziale
+  breve: Vecchio piano casa, abrogato
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=21&anno=2010"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Calabria 7 luglio 2022, n. 25
+  etichette:
+  - piano_casa
+- chiave: lr-cal-2020-16
+  tipo: legge_regionale
+  estremi: L.R. Calabria 17 settembre 2020, n. 16
+  titolo: Procedure per la denuncia, il deposito e l'autorizzazione di interventi di carattere strutturale e per la pianificazione
+    territoriale in prospettiva sismica
+  breve: Autorizzazione e deposito sismico
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=16&anno=2020"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: lr-cal-2022-25
+  tipo: legge_regionale
+  estremi: L.R. Calabria 7 luglio 2022, n. 25
+  titolo: Norme per la rigenerazione urbana e territoriale, la riqualificazione e il riuso
+  breve: Rigenerazione, premialità e recupero; ha sostituito il piano casa
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=25&anno=2022"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+  - piano_casa
+- chiave: lr-cal-2025-38
+  tipo: legge_regionale
+  estremi: L.R. Calabria 24 luglio 2025, n. 38
+  titolo: Modifiche agli articoli 28 e 67 della legge regionale 16 aprile 2002, n. 19
+  breve: Modifica 2025 alla legge urbanistica
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=38&anno=2025"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: lr-cal-2026-29
+  tipo: legge_regionale
+  estremi: L.R. Calabria 17 agosto 2026, n. 29
+  titolo: Modifiche della legge regionale 16 aprile 2002, n. 19 (Norme per la tutela, Governo ed uso del territorio - Legge
+    urbanistica della Calabria)
+  breve: Modifica 2026 alla legge urbanistica
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=29&anno=2026"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: lr-cal-2026-7
+  tipo: legge_regionale
+  estremi: L.R. Calabria 25 febbraio 2026, n. 7
+  titolo: Integrazioni della legge regionale 16 aprile 2002, n. 19 (Norme per la tutela, governo ed uso del territorio - Legge
+    urbanistica della Calabria)
+  breve: Modifica 2026 alla legge urbanistica
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=7&anno=2026"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.calabria.it/ambiente-agricoltura-ed-energia/7-urbanistica-vigilanza-edilizia-rigenerazione-urbana-e-sviluppo-sostenibile/normative-circolari-e-modulistica/"

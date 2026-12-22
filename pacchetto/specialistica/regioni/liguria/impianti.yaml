@@ -1,0 +1,142 @@
+# Elenco normativo regionale (liguria), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: liguria
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: dd-lig-2025-5996
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Liguria 11 agosto 2025, n. 5996
+  titolo: Registro autorizzativo e documentale per i medi impianti termici civili da 1 a 3 MW ai sensi dell'art. 284 del D.Lgs.
+    152/2006
+  breve: 'Medi impianti termici civili: iscrizione al registro'
+  urn: null
+  celex: null
+  url: "https://documentiwp.regione.liguria.it/Caitel/Norma/REG_AM_5996_2025_SIGNED.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dd-lig-2025-993
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Liguria 11 febbraio 2025, n. 993
+  titolo: Digitalizzazione del libretto di impianto termico. Integrazioni al modello di cui al DM 10 febbraio 2014. Determinazione
+    dei criteri di interoperabilità CAITEL-SIAPEL e entrata in vigore
+  breve: Libretto di impianto digitale obbligatorio e dati aggiuntivi
+  urn: null
+  celex: null
+  url: "https://documentiwp.regione.liguria.it/Caitel/Norma/REG_AM_993_2025_SIGNED.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dd-lig-2026-8200
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Liguria 20 novembre 2026, n. 8200
+  titolo: Quarta e ultima posticipazione straordinaria dei termini di cui all'art. 18 del r.r. 1/2018 in ragione del passaggio
+    del Catasto degli impianti termici della Liguria (CAITEL) in ambiente Progressive Web App
+  breve: Ultima proroga dei termini di trasmissione al CAITEL (dopo i decreti 3856, 5592 e 6818 del 2026)
+  urn: null
+  celex: null
+  url: "https://documentiwp.regione.liguria.it/Caitel/Norma/REG_AM_8200_2026_SIGNED.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dgr-lig-2014-902
+  tipo: dgr
+  estremi: D.G.R. Liguria 18 luglio 2014, n. 902
+  titolo: Linee di indirizzo inerenti agli aspetti igienico sanitari per la costruzione, la manutenzione, la vigilanza e la
+    gestione delle piscine
+  breve: Requisiti e autocontrollo delle piscine
+  urn: null
+  celex: null
+  url: "https://www.regione.liguria.it/homepage-salute/cosa-cerchi/balneazione/piscine.html"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - piscine
+- chiave: dgr-lig-2022-1379
+  tipo: dgr
+  estremi: D.G.R. Liguria 28 dicembre 2022, n. 1379
+  titolo: L.r. 22/2007 art. 30 bis. R.r. 1/2018 art. 19 c. 2. Rideterminazione dei contributi per la trasmissione al CAITEL
+    dei rapporti di efficienza energetica
+  breve: Contributi per fascia di potenza
+  urn: null
+  celex: null
+  url: "https://documentiwp.regione.liguria.it/Caitel/Norma/signed_REG_AMM_A_1379_2022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: lr-lig-1999-18
+  tipo: legge_regionale
+  estremi: L.R. Liguria 21 giugno 1999, n. 18
+  titolo: Adeguamento delle discipline e conferimento delle funzioni agli enti locali in materia di ambiente, difesa del suolo
+    ed energia
+  breve: Campi elettromagnetici, stazioni radio, elettrodotti e competenze energetiche
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:1999-06-21;18&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+  - linee_elettriche
+- chiave: lr-lig-2007-22
+  tipo: legge_regionale
+  estremi: L.R. Liguria 29 maggio 2007, n. 22
+  titolo: Norme in materia di energia
+  breve: Impianti termici, prestazione energetica, inquinamento luminoso (titolo III)
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2007-05-29;22&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - illuminazione_esterna
+- chiave: rr-lig-2009-5
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Liguria 15 settembre 2009, n. 5
+  titolo: Regolamento per il contenimento dell'inquinamento luminoso ed il risparmio energetico ai sensi dell'articolo 2,
+    comma 1, lett. b) della legge regionale 29 maggio 2007, n. 22 (Norme in materia di energia)
+  breve: Requisiti dell'illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:regolamento.consiglio:2009-09-15;5&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+- chiave: rr-lig-2018-1
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Liguria 21 febbraio 2018, n. 1
+  titolo: Regolamento di attuazione dell'articolo 29 della legge regionale 29 maggio 2007 n. 22 (Norme in materia di energia)
+  breve: 'Titolo V: impianti termici, controlli, catasto CAITEL; attestati energetici'
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:regolamento.consiglio:2018-02-21;1&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://servizi.regione.liguria.it/page/welcome/CAITEL"
+  - "https://www.ireliguria.it/energia/efficienza-energetica/normativa-regionale.html"

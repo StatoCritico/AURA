@@ -440,7 +440,7 @@ Redazione guidata degli atti dai modelli, l'assistente con l'intelligenza artifi
 - A cosa serve: Chat con l'assistente: scrive e rivede testi, riassume e risponde sui documenti che carichi; per argomento risponde sulle norme ufficiali vigenti citandone gli estremi.
 - Permesso: `atti.assistente`
 - Chi la vede: Tutti gli utenti dell'ente con il modulo assistente e permesso sulla scheda.
-- Comandi: Nuova conversazione · Carica · Riassumi · Confronta · Estrai… · Argomento (Generale, Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità) · Regione · Integra con il RAG · Integra con ricerche su internet · Cerca anche in: · Riprova · Copia la risposta · Invia
+- Comandi: Nuova conversazione · Carica · Riassumi · Confronta · Estrai… · Argomento (Generale, Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità, Urbanistica, Fisco) · Regione · Integra con il RAG · Integra con ricerche su internet · Cerca anche in: · Riprova · Copia la risposta · Invia
 - Guida: https://aura.statocritico.it/guida/atti.html#assistente
 - Sotto-schede:
   - **Argomenti e fonti**: Assistente specialistico: risposte sulle norme vigenti e sui documenti dell'argomento, con gli estremi e l'elenco delle fonti usate; normativa regionale e bandi aperti della regione scelta. → https://aura.statocritico.it/guida/atti.html#assistente-argomenti
@@ -1171,11 +1171,13 @@ i passaggi delle fonti, poi chiede al modello una risposta che li citi, infine c
 - **Cerca anche in**: i documenti di un contratto o «i miei atti» (con i permessi di I miei atti); l'assistente
   dice quanti documenti ha letto e sa che zero risultati non provano che un documento non esista.
 - **Argomenti** (assistente specialistico): «Generale» oppure **Ambiente, Edilizia, Lavori pubblici,
-  Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità**. Con un argomento risponde **sulle
+  Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità, Urbanistica, Fisco**. Con un argomento risponde **sulle
   fonti normative ufficiali vigenti** (norme per articolo e comma da Normattiva ed EUR-Lex, sentenze,
   pareri, regole tecniche) e cita gli estremi con etichette ([N1] norme, [D1] documenti, [R1] RAG, [W1] web);
   sotto la risposta «Fonti usate (N)». Le etichette citate sono confrontate con i passaggi ricevuti: una fonte
   citata ma mai ricevuta diventa un avviso.
+- **Sottoargomento**: facoltativo, una parte dell'argomento (es. Sicurezza → Cantieri); le sue fonti e le norme di
+  base vengono prima, le altre completano. «Tutto l'argomento» = generico.
 - **Regione**: con un argomento, la regione in cui si opera (predefinita quella dell'ente): norme regionali e
   bandi aperti con scadenza. Se per la regione non ci sono elenchi, lo dice e usa le norme nazionali.
 - **Opzioni**: «Integra con il RAG» (archivio documentale dell'ente); «Integra con ricerche su internet»
@@ -1415,7 +1417,7 @@ firewall. https://aura.statocritico.it/installazione.html#rete-uscita
 | Modello, specificità, checklist | schema dell'atto, testo comune a più modelli, punti del controllo |
 | Libreria normativa | norme e articoli vigenti usati negli atti (Normattiva, regolamenti) |
 | Assistente specialistico | assistente sulle fonti ufficiali vigenti di un argomento |
-| Argomento | materia dello specialistico (Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità) |
+| Argomento | materia dello specialistico (Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità, Urbanistica, Fisco) |
 | Citazione verificata | citazione di un documento controllata sul testo, con l'esito a colori |
 | Istruzioni ostili | testo nei documenti che prova a dare ordini al modello |
 | Riservatezza | controllo dei dati sensibili prima che un testo esca dall'ente |

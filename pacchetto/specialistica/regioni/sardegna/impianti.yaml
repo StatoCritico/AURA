@@ -1,0 +1,76 @@
+# Elenco normativo regionale (sardegna), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sardegna
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: dgr-sar-2007-48-31
+  tipo: dgr
+  estremi: D.G.R. Sardegna 29 novembre 2007, n. 48/31
+  titolo: Linee guida e modalità tecniche d'attuazione per la riduzione dell'inquinamento luminoso e acustico e il conseguente
+    risparmio energetico (art. 19, comma 1, L.R. 29 maggio 2007, n. 2)
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.regione.sardegna.it/documenti/1_73_20080102133529.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+- chiave: dgr-sar-2017-39-3
+  tipo: dgr
+  estremi: D.G.R. Sardegna 9 agosto 2017, n. 39/3
+  titolo: Recepimento dell'Accordo 7 maggio 2015, Rep. Atti n. 79/CSR, sul documento recante "Linee guida per la prevenzione
+    e il controllo della Legionellosi". Individuazione laboratorio regionale di riferimento per la diagnosi ambientale
+  breve: Recepimento delle linee guida nazionali sulla legionella
+  urn: null
+  celex: null
+  url: "https://www.regione.sardegna.it/documenti/1_73_20170825120645.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - vigenza_non_certificata
+- chiave: dgr-sar-2018-58-10
+  tipo: dgr
+  estremi: D.G.R. Sardegna 27 novembre 2018, n. 58/10
+  titolo: Linee Guida regionali in materia di prestazione energetica in edilizia
+  breve: Comprende esercizio, controllo e ispezione degli impianti termici e il catasto CURITS
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/43943"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-sar-2019-6-28
+  tipo: dgr
+  estremi: D.G.R. Sardegna 5 febbraio 2019, n. 6/28
+  titolo: Linee di Indirizzo relative agli aspetti igienico-sanitari per la costruzione, la manutenzione, la gestione e la
+    vigilanza delle piscine ad uso natatorio
+  breve: Piscine
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/45048"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piscine
+- chiave: lr-sar-1989-43
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 20 giugno 1989, n. 43
+  titolo: Norme in materia di opere concernenti linee ed impianti elettrici
+  breve: Autorizzazione di linee e impianti elettrici
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/f99be295-1adf-4fd2-95e5-28a4db682896/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+fonti_aggiornamento: []

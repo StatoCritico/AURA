@@ -15,6 +15,8 @@ from bs4 import BeautifulSoup
 log = logging.getLogger("common.specialistica")
 
 MAX_PASSAGGIO = 2500  # caratteri al massimo di un passaggio (un comma lungo si divide)
+MODULO_CON_TESTO = 3000  # caratteri oltre i quali un <form> è la pagina e non un modulo di ricerca
+MAX_XML = 50 * 1024 * 1024
 MIN_PARAGRAFO = 400  # paragrafi brevi si uniscono ai successivi
 _SPAZI = re.compile(r"[ \t ]+")
 
@@ -115,8 +117,14 @@ def passaggi_testo(testo: str, prefisso: str = "paragrafo") -> list[Passaggio]:
 def da_html(html: str) -> str:
     """Testo visibile di una pagina HTML, con i blocchi su righe separate."""
     soup = BeautifulSoup(html, "html.parser")
-    for el in soup(["script", "style", "nav", "header", "footer", "noscript", "form", "aside"]):
+    for el in soup(["script", "style", "nav", "header", "footer", "noscript", "aside"]):
         el.decompose()
+    for modulo in soup("form"):
+        # nei siti ASP.NET (es. leggi di Puglia e Basilicata) tutta la pagina sta in un modulo: si tiene se ha testo
+        if len(modulo.get_text(" ", strip=True)) >= MODULO_CON_TESTO:
+            modulo.unwrap()
+        else:
+            modulo.decompose()
     corpo = soup.find("main") or soup.find("article") or soup.body or soup
     for br in corpo.find_all("br"):
         br.replace_with("\n")
@@ -147,10 +155,30 @@ def da_pdf(contenuto: bytes) -> str:
         return ""
 
 
+def da_docx(contenuto: bytes) -> str:
+    """Testo di un DOCX (paragrafi e celle, senza intestazioni); vuoto se il file non è leggibile."""
+    import zipfile
+
+    try:
+        with zipfile.ZipFile(io.BytesIO(contenuto)) as z:
+            if z.getinfo("word/document.xml").file_size > MAX_XML:
+                return ""
+            soup = BeautifulSoup(z.read("word/document.xml"), "xml")
+    except (zipfile.BadZipFile, KeyError, OSError) as e:
+        log.info("DOCX non leggibile: %r", e)
+        return ""
+    paragrafi = ("".join(t.get_text() for t in p.find_all("t")).strip() for p in soup.find_all("p"))
+    return "\n\n".join(p for p in paragrafi if p)
+
+
 def da_contenuto(contenuto: bytes, tipo: str, codifica: str | None = None) -> str:
     """Testo da un file scaricato secondo il Content-Type (o il contenuto)."""
     if tipo == "application/pdf" or contenuto[:5] == b"%PDF-":
         return da_pdf(contenuto)
+    if contenuto[:4] == b"PK\x03\x04":
+        return da_docx(contenuto)
+    if contenuto[:4] == b"\xd0\xcf\x11\xe0":  # DOC di Word 97-2003: resta il documento originale
+        return ""
     testo = contenuto.decode(codifica or "utf-8", errors="replace")
     if "html" in tipo or "xml" in tipo or testo.lstrip()[:15].lower().startswith(("<!doctype", "<html")):
         return da_html(testo)

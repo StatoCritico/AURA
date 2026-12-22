@@ -1,0 +1,116 @@
+# Elenco normativo regionale (sicilia), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sicilia
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dprs-sic-2012-13
+  tipo: regolamento_regionale
+  estremi: D.P.R.S. 31 gennaio 2012, n. 13
+  titolo: Regolamento di esecuzione e attuazione della L.R. 12 luglio 2011, n. 12
+  breve: Regolamento della L.R. 12/2011
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2011_012.htm"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: lr-sic-2008-15
+  tipo: legge_regionale
+  estremi: L.R. 20 novembre 2008, n. 15
+  titolo: Misure di contrasto alla criminalità organizzata
+  breve: Contrasto alla criminalità negli appalti
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2008_015.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legalita
+  - antimafia
+  - contratti pubblici
+  - vigenza_non_certificata
+- chiave: lr-sic-2011-12
+  tipo: legge_regionale
+  estremi: L.R. 12 luglio 2011, n. 12
+  titolo: Disciplina dei contratti pubblici relativi a lavori, servizi e forniture. Recepimento del codice dei contratti pubblici.
+    Disposizioni varie
+  breve: Legge regionale sui contratti pubblici
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2011_012.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: lr-sic-2016-8
+  tipo: legge_regionale
+  estremi: L.R. 17 maggio 2016, n. 8
+  titolo: Disposizioni per favorire l'economia. Norme in materia di personale. Disposizioni varie
+  breve: Contiene modifiche alla L.R. 12/2011 sui contratti pubblici
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2016_008.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: lr-sic-2023-12
+  tipo: legge_regionale
+  estremi: L.R. 12 ottobre 2023, n. 12
+  titolo: Recepimento del codice dei contratti pubblici di cui al decreto legislativo 31 marzo 2023, n. 36. Disposizioni varie
+  breve: Modifica la L.R. 12/2011 per applicare in Sicilia il D.Lgs. 36/2023
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2023_012.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+  - vigenza_non_certificata
+documenti:
+- chiave: da-sic-2024-2
+  tipo: prassi
+  estremi: D.A. Infrastrutture 17 gennaio 2024, n. 2/Gab
+  titolo: Adozione prezzario unico regionale per i lavori pubblici per l'anno 2024
+  data: '2024-01-17'
+  url: "https://www.regione.sicilia.it/system/files/2024-01/D.A.%20n.2_Gab%20del%2017%20gennaio%202024_Decreto%20assessoriale%20adozione%20prezzario%202024_0.pdf"
+  stato: vigente
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: da-sic-2024-44
+  tipo: prassi
+  estremi: D.A. Infrastrutture 3 luglio 2024, n. 44/Gab
+  titolo: Prezzario unico regionale per i lavori pubblici anno 2024. Errata corrige
+  data: '2024-07-03'
+  url: "https://www.regione.sicilia.it/system/files/2024-07/D.A.%20n.44_Gab%20del%203%20luglio%202024_Prezziario%20Regionale%20errata%20corrige.pdf"
+  stato: vigente
+  etichette:
+  - prezzario
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: da-sic-2026-3
+  tipo: prassi
+  estremi: D.A. Infrastrutture 6 marzo 2026, n. 3/Gab
+  titolo: Proroga Prezzario unico regionale per i lavori pubblici per l'anno 2026
+  data: '2026-03-06'
+  url: "https://www.regione.sicilia.it/system/files/2026-03/da_3_gab_del_06_03_26_proroga_prezzario_per_lanno_2026_0.pdf"
+  stato: vigente
+  etichette:
+  - prezzario
+  - lavori pubblici
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.sicilia.it/istituzioni/regione/strutture-regionali/assessorato-infrastrutture-mobilita/dipartimento-regionale-tecnico/commissione-regionale-prezziario/prezziario-unico-regionale-per-lavori-pubblici/prezziario-vigente"

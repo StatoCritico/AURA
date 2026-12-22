@@ -1,0 +1,36 @@
+# Elenco normativo regionale (valle_d_aosta), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: valle_d_aosta
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: det-vda-2021-4424
+  tipo: determinazione_regionale
+  estremi: Provvedimento dirigenziale Valle d’Aosta 10 agosto 2021, n. 4424
+  titolo: Approvazione della gestione on line delle notifiche preliminari nell’ambito della prevenzione e sicurezza degli
+    ambienti di lavoro
+  breve: Notifica preliminare dei cantieri solo telematica
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/amministrazione/leggi/bollettino_ufficiale_new/archive/2021/45-2021.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - notifica_preliminare
+  - cantieri
+  - vigenza_non_certificata
+- chiave: piano-vda-2003-3188
+  tipo: piano_regionale
+  estremi: D.C.R. Valle d’Aosta 15 aprile 2003, n. 3188
+  titolo: 'Piano regionale di gestione dei rifiuti – allegato 2: piano di protezione dai pericoli derivanti dall’amianto'
+  breve: Piano regionale amianto (allegato al piano rifiuti del 2003)
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=26334"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - amianto
+fonti_aggiornamento: []

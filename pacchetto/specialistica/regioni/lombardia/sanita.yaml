@@ -1,0 +1,56 @@
+# Elenco normativo regionale (lombardia), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lombardia
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dgr-lom-2025-xii-5589
+  tipo: dgr
+  estremi: D.G.R. Lombardia 30 dicembre 2025, n. XII/5589
+  titolo: Indirizzi di gestione del Servizio sanitario regionale 2026
+  breve: Regole di sistema 2026, anche per accreditamento e investimenti
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/01-sanita/14-monitoraggio-dei-servizi-sanitari/red-indirizzi-di-gestione-del-sistema-sanitario-e-sociosanitario-lombardo/allegati/DGR%20n%20XII%205589%20-2025_all%20indirzzi%20gestione%20ssr%202026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: dgr-lom-2026-xii-6692
+  tipo: dgr
+  estremi: D.G.R. Lombardia 3 agosto 2026, n. XII/6692
+  titolo: Ulteriori determinazioni in ordine agli indirizzi di gestione del Servizio sanitario regionale 2026
+  breve: Aggiorna le regole di sistema 2026
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/01-sanita/14-monitoraggio-dei-servizi-sanitari/red-indirizzi-di-gestione-del-sistema-sanitario-e-sociosanitario-lombardo/allegati/dgr%20n%206692%202026%20ulteriori%20determinazioni%20indirizzi%20gestione%20ssr%202026_all.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: lr-lom-2009-33
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 30 dicembre 2009, n. 33
+  titolo: Testo unico delle leggi regionali in materia di sanità
+  breve: 'Testo unico: autorizzazione, accreditamento, rete ospedaliera e territoriale, investimenti'
+  urn: null
+  celex: null
+  url: "https://normelombardia.consiglio.regione.lombardia.it/NormeLombardia/Accessibile/main.aspx?view=showdoc&iddoc=lr002009123000033"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+  - programmazione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.lombardia.it/sanita/accreditamento-sanitario/autorizzazione-e-accreditamento-strutture-sanitarie"

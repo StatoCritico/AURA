@@ -1,0 +1,153 @@
+# Elenco normativo regionale (piemonte), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: piemonte
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: dd-pie-2024-942
+  tipo: determinazione_regionale
+  estremi: D.D. Piemonte 19 dicembre 2024, n. 942
+  titolo: Piano Regionale di Prevenzione 2020-2025 di cui alla DGR 16-4469 del 29.12.2021. Approvazione Protocollo operativo
+    di gestione delle attività di controllo sugli impianti natatori
+  breve: Controlli sulle piscine
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2024/52/attach/dda1400000942_11200.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piscine
+  - vigenza_non_certificata
+- chiave: dgr-pie-2005-16-757
+  tipo: dgr
+  estremi: D.G.R. Piemonte 5 settembre 2005, n. 16-757
+  titolo: Legge regionale n. 19 del 3 agosto 2004. Direttiva tecnica in materia di localizzazione degli impianti radioelettrici,
+    spese per attività istruttorie e di controllo, redazione del regolamento comunale, programmi localizzativi, procedure
+    per il rilascio delle autorizzazioni e del parere tecnico
+  breve: Procedure e localizzazione delle stazioni radio
+  urn: null
+  celex: null
+  url: "http://www.regione.piemonte.it/governo/bollettino/abbonati/2005/36/siste/00000321.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+  - vigenza_non_certificata
+- chiave: dgr-pie-2016-74-3812
+  tipo: dgr
+  estremi: D.G.R. Piemonte 4 agosto 2016, n. 74-3812
+  titolo: Recepimento dell'Accordo sancito tra il Governo, le Regioni e le Province Autonome di Trento e Bolzano sul documento
+    recante "Linee guida per la prevenzione e il controllo della Legionellosi". Repertorio Atti n. 79/CSR del 7 maggio 2015
+  breve: Recepimento delle linee guida nazionali sulla legionella
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2016/36/attach/dgr_03812_830_04082016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - vigenza_non_certificata
+- chiave: dgr-pie-2021-10-3262
+  tipo: dgr
+  estremi: D.G.R. Piemonte 21 maggio 2021, n. 10-3262
+  titolo: Approvazione delle nuove disposizioni in materia di catasto, accertamenti e ispezioni degli impianti termici e obblighi
+    di comunicazione in capo ai distributori di combustibile per gli impianti termici
+  breve: Disposizioni vigenti su CIT, accertamenti e ispezioni; revoca la D.G.R. 32-7605/2018
+  urn: null
+  celex: null
+  url: "https://servizi.regione.piemonte.it/media/416/download"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dgr-pie-2022-20-5331
+  tipo: dgr
+  estremi: D.G.R. Piemonte 8 luglio 2022, n. 20-5331
+  titolo: LR 19/2004. Disposizioni relative alla comunicazione dei parametri tecnici degli impianti radioelettrici e della
+    conformità degli impianti alle condizioni tecniche e di campo elettromagnetico definite nei titoli abilitativi
+  breve: Comunicazioni dei gestori e catasto degli impianti
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2022/28/attach/dgr_05331_1050_08072022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+  - vigenza_non_certificata
+- chiave: lr-pie-1984-23
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 26 aprile 1984, n. 23
+  titolo: Disciplina delle funzioni regionali inerenti l'impianto di opere elettriche aventi tensioni fino a 150.000 volt
+  breve: Previgente legge sulle linee elettriche
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:1984;23"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Piemonte 9 marzo 2023, n. 3
+  etichette:
+  - linee_elettriche
+- chiave: lr-pie-2000-31
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 24 marzo 2000, n. 31
+  titolo: Disposizioni per la prevenzione e lotta all'inquinamento luminoso e per il corretto impiego delle risorse energetiche
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2000;31"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+- chiave: lr-pie-2004-19
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 3 agosto 2004, n. 19
+  titolo: Nuova disciplina regionale sulla protezione dalle esposizioni a campi elettrici, magnetici ed elettromagnetici
+  breve: Impianti radioelettrici ed elettrodotti
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2004;19"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+- chiave: lr-pie-2015-3
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 11 marzo 2015, n. 3
+  titolo: Disposizioni regionali in materia di semplificazione
+  breve: 'Artt. 39-41: base legale di impianti termici, accertamenti e ispezioni'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2015;3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: lr-pie-2023-3
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 9 marzo 2023, n. 3
+  titolo: Legge annuale di riordino dell'ordinamento regionale. Anno 2022
+  breve: 'Art. 60: linee elettriche di distribuzione, applicazione delle linee guida nazionali 20/10/2022'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2023;3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://servizi.regione.piemonte.it/catalogo/catasto-impianti-termici"
+  - "https://www.regione.piemonte.it/web/temi/ambiente-territorio/ambiente/elettromagnetismo-rischio-industriale-rumore/normativa-elettromagnetismo"

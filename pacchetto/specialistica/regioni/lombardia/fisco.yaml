@@ -1,0 +1,24 @@
+# Elenco normativo regionale (lombardia), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lombardia
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-lom-2003-10
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 14 luglio 2003, n. 10
+  titolo: Riordino delle disposizioni legislative regionali in materia tributaria – Testo unico della disciplina dei tributi
+    regionali
+  breve: 'Testo unico dei tributi regionali: IRAP, addizionale IRPEF, tributo di discarica'
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/02-bollo-auto-e-tributi-regionali/04-ecotassa/red-ecotassa/allegati/L.R+n,10+del+14+luglio+2003+Sezione+V+-+Ecotassa+agg.+al+08.2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - irpef
+  - discarica
+  - vigenza_non_certificata
+fonti_aggiornamento: []

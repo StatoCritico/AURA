@@ -1,0 +1,21 @@
+# Elenco normativo regionale (puglia), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: puglia
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: lr-pug-2016-38
+  tipo: legge_regionale
+  estremi: L.R. Puglia 12 dicembre 2016, n. 38
+  titolo: Norme in materia di contrasto agli incendi boschivi e di interfaccia
+  breve: Fasce protettive e obblighi per proprietari, enti, gestori di strutture ricettive e di attività ad alto rischio
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13606"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+  - aree_interfaccia
+fonti_aggiornamento: []

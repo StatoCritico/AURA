@@ -1,0 +1,168 @@
+# Elenco normativo regionale (umbria), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: umbria
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dcr-umb-2018-260
+  tipo: piano_regionale
+  estremi: Delib. Assemblea legislativa Umbria 28 agosto 2018, n. 260
+  titolo: Piano di tutela delle acque - Aggiornamento 2016-2021 (PTA2)
+  breve: Piano di tutela delle acque 2016-2021
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/ambiente/qualita-delle-acque1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+  - vigenza_non_certificata
+- chiave: dgr-umb-2010-1814
+  tipo: dgr
+  estremi: D.G.R. Umbria 13 dicembre 2010, n. 1814
+  titolo: Decreto legislativo 3 aprile 2006, n. 152 art. 196. Approvazione linee guida in materia di bonifica di siti inquinati
+  breve: Linee guida per le bonifiche
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/570031/D.G.R.+1814_2010/237b103e-41ff-4f97-ab2f-e0e40cc4a830"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: dgr-umb-2021-360
+  tipo: dgr
+  estremi: D.G.R. Umbria 21 aprile 2021, n. 360
+  titolo: Recepimento delle Linee guida nazionali per la valutazione di incidenza (VIncA)
+  breve: Recepisce le linee guida nazionali sulla VIncA
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/25116977/DGR+360_2021_Nuove+Linee+Guida.pdf/e2633356-feb8-4dc5-9c4c-2ab32142f2ac"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vinca
+  - natura
+- chiave: lr-umb-2002-8
+  tipo: legge_regionale
+  estremi: L.R. Umbria 6 giugno 2002, n. 8
+  titolo: Disposizioni per il contenimento e la riduzione dell'inquinamento acustico
+  breve: Vecchia legge sul rumore, confluita nel testo unico L.R. 1/2015
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2002-008.xml"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Umbria 21 gennaio 2015, n. 1
+  etichette:
+  - acustica
+- chiave: lr-umb-2002-9
+  tipo: legge_regionale
+  estremi: L.R. Umbria 14 giugno 2002, n. 9
+  titolo: Tutela sanitaria e ambientale dall'esposizione ai campi elettrici, magnetici ed elettromagnetici
+  breve: Tutela dai campi elettromagnetici
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2002/10/05/002R0576/s3"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - antenne
+  - vigenza_non_certificata
+- chiave: lr-umb-2005-20
+  tipo: legge_regionale
+  estremi: L.R. Umbria 28 febbraio 2005, n. 20
+  titolo: Norme in materia di prevenzione dall'inquinamento luminoso e risparmio energetico
+  breve: Inquinamento luminoso e risparmio energetico
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2005-020.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+- chiave: lr-umb-2009-11
+  tipo: legge_regionale
+  estremi: L.R. Umbria 13 maggio 2009, n. 11
+  titolo: Norme per la gestione integrata dei rifiuti e la bonifica delle aree inquinate
+  breve: Vecchia legge su rifiuti e bonifiche
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2009-011.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: L.R. Umbria 26 novembre 2026, n. 17
+  etichette:
+  - rifiuti
+  - bonifiche
+- chiave: lr-umb-2009-25
+  tipo: legge_regionale
+  estremi: L.R. Umbria 10 dicembre 2009, n. 25
+  titolo: Norme attuative in materia di tutela e salvaguardia delle risorse idriche e Piano regionale di Tutela delle Acque
+  breve: Tutela delle risorse idriche
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2009-025.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+- chiave: lr-umb-2010-12
+  tipo: legge_regionale
+  estremi: L.R. Umbria 16 febbraio 2010, n. 12
+  titolo: Norme di riordino e semplificazione in materia di valutazione ambientale strategica e valutazione di impatto ambientale
+  breve: VAS e VIA
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2010-012.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: lr-umb-2015-1
+  tipo: legge_regionale
+  estremi: L.R. Umbria 21 gennaio 2015, n. 1
+  titolo: Testo unico governo del territorio e materie correlate
+  breve: 'Testo unico del governo del territorio: contiene anche le norme sul rumore'
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2015-001.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - edilizia
+- chiave: lr-umb-2026-17
+  tipo: legge_regionale
+  estremi: L.R. Umbria 26 novembre 2026, n. 17
+  titolo: Norme a sostegno della transizione ecologica della gestione integrata dei rifiuti, dell'economia circolare e della
+    bonifica delle aree inquinate
+  breve: Nuova legge su rifiuti, economia circolare e bonifiche, al posto della L.R. 11/2009
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2026-017.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - bonifiche
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.umbria.it/ambiente/bonifica-dei-siti-inquinati1"
+  - "https://www.regione.umbria.it/ambiente/rifiuti"
+  - "https://www.regione.umbria.it/ambiente/terre-e-rocce-da-scavo/"
+  - "https://www.regione.umbria.it/ambiente/valutazione-di-incidenza"

@@ -1,0 +1,214 @@
+# Elenco normativo regionale (campania), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: campania
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: circ-cam-2025-10-13
+  tipo: circolare
+  estremi: Circolare Campania 13 ottobre 2025
+  titolo: Chiarimenti in merito all’applicazione della Disciplina dei regimi amministrativi per la produzione di energia da
+    fonti rinnovabili - Procedura abilitativa semplificata.
+  breve: Chiarimenti sulla PAS per impianti FER dopo il D.Lgs. 190/2024
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/CAMPANIA_Circolare__13_10_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: circ-cam-2026-05-26
+  tipo: circolare
+  estremi: Circolare Campania 26 maggio 2026
+  titolo: DECRETO LEGISLATIVO 25 novembre 2024, n. 190 “Disciplina dei regimi amministrativi per la produzione di energia
+    da fonti rinnovabili”. Indicazioni tecniche per la redazione della Dichiarazione Asseverata
+  breve: Indicazioni tecniche ai Comuni sui regimi del D.Lgs. 190/2024
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/CAMPANIA_Circolare__26_05_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dd-cam-2026-110
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Campania 5 ottobre 2026, n. 110
+  titolo: Indirizzi operativi per la meccanizzazione, la zootecnia e l'apicoltura negli impianti agrivoltaici, a integrazione
+    delle Linee tecnico-agronomiche per il territorio della Regione Campania
+  breve: Indirizzi operativi sulle linee tecnico-agronomiche per l'agrivoltaico
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/CAMPANIA_DD_n110__05_10_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - agrivoltaico
+- chiave: dd-cam-2026-193
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Campania 5 giugno 2026, n. 193
+  titolo: Approvazione dell’aggiornamento alle “Linee tecnico-agronomiche per il territorio della Regione Campania di attuazione
+    delle Linee Guida in materia di Impianti Agrivoltaici del Ministero dell’Ambiente”.
+  breve: Linee tecnico-agronomiche regionali per gli impianti agrivoltaici, aggiornamento giugno 2026
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/CAMPANIA_DD_n193__05_06_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - agrivoltaico
+- chiave: dgr-cam-2016-532
+  tipo: dgr
+  estremi: D.G.R. Campania 4 ottobre 2016, n. 532
+  titolo: Art.15, comma 2 della l.r. n. 6/2016. approvazione degli "indirizzi per la valutazione degli impatti cumulativi
+    di impianti di produzione di energia elettrica da fonte eolica di potenza superiore a 20 kw". (con allegato).
+  breve: Indirizzi per valutare gli impatti cumulativi degli impianti FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/CAMPANIA_DGR_n532__04_10_2016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-cam-2016-533
+  tipo: dgr
+  estremi: D.G.R. Campania 4 ottobre 2016, n. 533
+  titolo: Criteri per la individuazione delle aree non idonee all' installazione di impianti eolici con potenza superiore
+    a 20 kw, ai sensi del comma 1 dell'art.15 legge regionale 5 aprile 2016, n. 6
+  breve: Aree non idonee per impianti eolici oltre 20 kW
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/CAMPANIA_DGR_n533__04_10_2016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: dgr-cam-2017-363
+  tipo: dgr
+  estremi: D.G.R. Campania 20 giugno 2017, n. 363
+  titolo: Piano energetico Ambientale Regionale. Determinazioni
+  breve: Determinazioni sul piano energetico ambientale regionale
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/CAMPANIA_DGR_n363__20_06_2017.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: dgr-cam-2020-15
+  tipo: dgr
+  estremi: D.G.R. Campania 15 gennaio 2020, n. 15
+  titolo: Autorizzazione unica di cui all'art. 12 del d.lgs. 387/03 e ss.mm.ii.. determinazioni
+  breve: Determinazioni sull'autorizzazione unica ex art. 12 D.Lgs. 387/2003
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/CAMPANIA_DGR_n15__15_01_2020.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-cam-2024-100
+  tipo: dgr
+  estremi: D.G.R. Campania 29 febbraio 2024, n. 100
+  titolo: Adozione linee guida per l'attuazione della legge regionale 20 novembre 2018, n. 39 - norme in materia di impianti
+    termici e di certificazione energetica degli edifici.
+  breve: Linee guida per attuare la L.R. 39/2018 su impianti termici e APE
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/sites/default/assets/asset/documents/132945-dg-pdf-9645132-documento-ddd-5057.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: lr-cam-2002-12
+  tipo: legge_regionale
+  estremi: L.R. Campania 25 luglio 2002, n. 12
+  titolo: Norme per il contenimento dell'inquinamento luminoso e del consumo energetico da illuminazione esterna pubblica
+    e privata a tutela dell'ambiente, per la tutela dell'attività svolta dagli osservatori astronomici professionali e non
+    professionali e per la corretta valorizzazione dei centri storici
+  breve: Requisiti dell'illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R434&id_doc_type=1&id_tema=17"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - inquinamento_luminoso
+- chiave: lr-cam-2013-1
+  tipo: legge_regionale
+  estremi: L.R. Campania 18 febbraio 2013, n. 1
+  titolo: Cultura e diffusione dell'energia solare in Campania
+  breve: Diffusione dell'energia solare
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R66&id_doc_type=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fotovoltaico
+- chiave: lr-cam-2017-16
+  tipo: legge_regionale
+  estremi: L.R. Campania 22 giugno 2017, n. 16
+  titolo: Norme in materia di autorizzazione alla costruzione ed esercizio di impianti elettrici non facenti parte della rete
+    di trasmissione nazionale
+  breve: Autorizzazione degli impianti elettrici fuori dalla rete nazionale
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R1721&id_doc_type=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reti_elettriche
+- chiave: lr-cam-2018-37
+  tipo: legge_regionale
+  estremi: L.R. Campania 6 novembre 2018, n. 37
+  titolo: Norme per l'attuazione del Piano Energetico Ambientale
+  breve: Attuazione del piano energetico ambientale regionale
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R1800&id_doc_type=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+  - piano_energetico
+- chiave: lr-cam-2018-39
+  tipo: legge_regionale
+  estremi: L.R. Campania 20 novembre 2018, n. 39
+  titolo: Norme in materia di impianti termici e di certificazione energetica degli edifici
+  breve: Impianti termici, ispezioni e attestati di prestazione energetica
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R1802&id_doc_type=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - certificazione_energetica
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.campania.it/normativa/items.php?pgCode=G19I231&id_doc_type=1&id_tema=19"

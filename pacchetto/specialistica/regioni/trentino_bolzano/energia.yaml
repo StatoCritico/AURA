@@ -1,0 +1,182 @@
+# Elenco normativo regionale (trentino_bolzano), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_bolzano
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dgp-bz-2014-964
+  tipo: dgr
+  estremi: Delib. G.P. Bolzano 5 agosto 2014, n. 964
+  titolo: Direttive di applicazione del “bonus energia” ai sensi dell’articolo 127 della legge provinciale 11 agosto 1997,
+    n. 13, e successive modifiche
+  breve: Direttive di applicazione del bonus energia
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BOLZANO_DGP_n964__05_08_2014.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - vigenza_non_certificata
+- chiave: dgp-bz-2021-604
+  tipo: dgr
+  estremi: Delib. G.P. Bolzano 13 luglio 2021, n. 604
+  titolo: Approvazione dei criteri tecnici per la misurazione e contabilizzazione dei consumi energetici per riscaldamento,
+    raffreddamento e acqua calda
+  breve: Criteri per misurare e contabilizzare calore, freddo e acqua calda
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BOLZANO_DGP_n604__13_07_2021.PDF"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contabilizzazione
+  - vigenza_non_certificata
+- chiave: dgp-bz-2022-477
+  tipo: dgr
+  estremi: Delib. G.P. Bolzano 5 luglio 2022, n. 477
+  titolo: Criteri per il contenimento dell'inquinamento luminoso e per il risparmio energetico negli impianti di illuminazione
+    esterna pubblica
+  breve: Criteri tecnici per l'illuminazione esterna pubblica
+  urn: null
+  celex: null
+  url: "https://ambiente.provincia.bz.it/it/energia-clima/illuminazione-pubblica"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - inquinamento_luminoso
+- chiave: dgp-bz-2024-913
+  tipo: dgr
+  estremi: Delib. G.P. Bolzano 22 ottobre 2024, n. 913
+  titolo: Regolamento di esecuzione in materia di prestazione energetica nell'edilizia, in attuazione della direttiva (UE)
+    2024/1275, e di bonus energia
+  breve: Testo del regolamento provinciale sugli edifici, poi emanato con D.P.P. 6/2025
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BOLZANO_DGP_n913__22_10_2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgp-bz-2025-528
+  tipo: dgr
+  estremi: Delib. G.P. Bolzano 15 luglio 2025, n. 528
+  titolo: Modifica del regolamento di esecuzione in materia di uso dell’energia da fonti rinnovabili
+  breve: 'Regolamento sulle fonti rinnovabili: modifica 2025, con regole per l''agrivoltaico'
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BOLZANO_DGP_n528__15_07_2025.PDF"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dpp-bz-2020-13
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 8 aprile 2020, n. 13
+  titolo: Uso dell’energia da fonti rinnovabili
+  breve: Regolamento sull'uso dell'energia da fonti rinnovabili
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BOLZANO_DPP_n13__08_04_2020_e_smi.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: dpp-bz-2020-16
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 20 aprile 2020, n. 16
+  titolo: Prestazione energetica nell'edilizia e bonus energia in attuazione delle direttive europee
+  breve: Regolamento provinciale previgente su requisiti, CasaClima e bonus energia
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BOLZANO_DPP_n16__20_04_2020.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.P.P. Bolzano 18 marzo 2025, n. 6
+  etichette:
+  - requisiti_minimi
+  - certificazione_energetica
+- chiave: dpp-bz-2025-6
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 18 marzo 2025, n. 6
+  titolo: Regolamento di esecuzione in materia di prestazione energetica nell'edilizia, in attuazione della direttiva (UE)
+    2024/1275, e di bonus energia
+  breve: Requisiti energetici minimi, certificato CasaClima e bonus volumetrico in provincia di Bolzano
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/05/30/25R00320/s3"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prestazione_energetica
+  - casaclima
+- chiave: dpp-bz-2026-32
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 18 novembre 2026, n. 32
+  titolo: Modifica del Regolamento di esecuzione in materia di prestazione energetica nell'edilizia, in attuazione della direttiva
+    UE 2024/1275 e di bonus energia
+  breve: Modifica il regolamento provinciale sulla prestazione energetica degli edifici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BOLZANO_DPP_n32__18_11_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dpp-bz-2026-6
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 9 marzo 2026, n. 6
+  titolo: Modifica del regolamento di esecuzione in materia di uso dell’energia da fonti rinnovabili
+  breve: Modifica il regolamento sull'uso delle fonti rinnovabili
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BOLZANO_DPP_n6__09_03_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: lp-bz-2010-9
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 7 luglio 2010, n. 9
+  titolo: Disposizioni in materia di risparmio energetico, energie rinnovabili e tutela del clima
+  breve: 'Risparmio energetico ed energia rinnovabile: legge quadro provinciale'
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BOLZANO_LP_n9__07_07_2010_e_smi.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+- chiave: lp-bz-2011-4
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 21 giugno 2011, n. 4
+  titolo: Misure di contenimento dell'inquinamento luminoso ed altre disposizioni in materia di utilizzo di acque pubbliche,
+    procedimento amministrativo ed urbanistica
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "http://lexbrowser.provinz.bz.it/doc/it/194214/legge_provinciale_21_giugno_2011_n_4.aspx?view=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - inquinamento_luminoso
+fonti_aggiornamento: []

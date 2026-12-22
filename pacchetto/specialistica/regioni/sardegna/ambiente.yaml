@@ -1,0 +1,237 @@
+# Elenco normativo regionale (sardegna), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sardegna
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dgr-sar-2008-39-23
+  tipo: dgr
+  estremi: D.G.R. Sardegna 15 luglio 2008, n. 39/23
+  titolo: Deliberazione n. 39/23 del 15.7.2008 - Direttive regionali in materia di prestazione e utilizzo delle garanzie finanziarie
+    per l’esercizio delle attività di recupero e/o smaltimento dei rifiuti. Criteri per la prestazione delle garanzie finanziarie
+    per l’esecuzione di interventi di bonifica di siti inquinati
+  breve: Garanzie finanziarie per la gestione dei rifiuti
+  urn: null
+  celex: null
+  url: "http://www.sardegnaambiente.it/documenti/18_183_20080730163726.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - vigenza_non_certificata
+- chiave: dgr-sar-2008-62-9
+  tipo: dgr
+  estremi: D.G.R. Sardegna 14 novembre 2008, n. 62/9
+  titolo: Direttive regionali in materia di inquinamento acustico ambientale e disposizioni in materia di acustica ambientale
+  breve: Direttive regionali sull'inquinamento acustico
+  urn: null
+  celex: null
+  url: "https://portal.sardegnasira.it/normativa-acustica"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - vigenza_non_certificata
+- chiave: dgr-sar-2008-69-25
+  tipo: dgr
+  estremi: D.G.R. Sardegna 10 dicembre 2008, n. 69/25
+  titolo: Direttiva in materia di "Disciplina regionale degli scarichi"
+  breve: Disciplina regionale degli scarichi
+  urn: null
+  celex: null
+  url: "https://www.regione.sardegna.it/documenti/1_73_20090127105834.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - acque
+  - vigenza_non_certificata
+- chiave: dgr-sar-2012-14-32
+  tipo: dgr
+  estremi: D.G.R. Sardegna 4 aprile 2012, n. 14/32
+  titolo: Deliberazione n.14/32 del 04.04.2012 - Linee guida per i procedimenti di rilascio delle autorizzazioni alla realizzazione
+    e gestione degli impianti di gestione rifiuti con procedura ordinari a
+  breve: Autorizzazione unica degli impianti di rifiuti
+  urn: null
+  celex: null
+  url: "http://www.sardegnaambiente.it/documenti/18_269_20120411101803.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - autorizzazioni
+  - vigenza_non_certificata
+- chiave: dgr-sar-2014-1-31
+  tipo: dgr
+  estremi: D.G.R. Sardegna 17 gennaio 2014, n. 1/31
+  titolo: Deliberazione n. 1/31 del 17.01.2014 - Linee guida per i procedimenti relativi alle comunicazioni di inizio attivita'
+    di recupero di rifiuti pericolosi e non pericolosi con procedura semplificata
+  breve: Comunicazioni di inizio attività per il recupero di rifiuti
+  urn: null
+  celex: null
+  url: "http://www.sardegnaambiente.it/documenti/18_183_20140124153540.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - recupero
+  - vigenza_non_certificata
+- chiave: dgr-sar-2016-26-10
+  tipo: dgr
+  estremi: D.G.R. Sardegna 11 maggio 2016, n. 26/10
+  titolo: Delibera n. 26/10 del 11.05.2016_Ammissibilità dei rifiuti conferiti in impianti di discarica per rifiuti non pericolosi
+    ai sensi del D.M. Ambiente 27.10.2010
+  breve: Ammissibilità dei rifiuti in discarica
+  urn: null
+  celex: null
+  url: "http://www.sardegnaambiente.it/documenti/18_183_20160520155350.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - discariche
+  - vigenza_non_certificata
+- chiave: dgr-sar-2017-39-3
+  tipo: dgr
+  estremi: D.G.R. Sardegna 9 agosto 2017, n. 39/3
+  titolo: Recepimento dell'Accordo Stato-Regioni 7 maggio 2015, Rep. Atti n. 79/CSR, recante "Linee guida per la prevenzione
+    e il controllo della Legionellosi"
+  breve: Recepisce le linee guida nazionali sulla legionella
+  urn: null
+  celex: null
+  url: "https://www.regione.sardegna.it/documenti/1_73_20170825120645.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - sanita
+  - vigenza_non_certificata
+- chiave: dgr-sar-2026-18-24
+  tipo: dgr
+  estremi: D.G.R. Sardegna 22 aprile 2026, n. 18/24
+  titolo: Modifiche alle Direttive regionali in materia di valutazione di impatto ambientale (V.I.A.) e di provvedimento autorizzatorio
+    unico regionale (P.A.U.R.) approvate con la Delib.G.R. n. 11/75 del 24.3.2021
+  breve: Modifica le direttive regionali su VIA e PAUR (D.G.R. 11/75 del 2021)
+  urn: null
+  celex: null
+  url: "https://portal.sardegnasira.it/documents/21213/849107/Delibera+18-24+del+22-04-2026.pdf/2802f849-b90b-42e9-bd69-9edc973f3101"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: dgr-sar-2026-62-36
+  tipo: dgr
+  estremi: D.G.R. Sardegna 7 dicembre 2026, n. 62/36
+  titolo: Programma degli interventi di cui alla legge regionale 16 dicembre 2005, n. 22 (Norme per l'approvazione del Piano
+    regionale di protezione, decontaminazione, smaltimento e bonifica dell'ambiente ai fini della difesa dai pericoli derivanti
+    dall'amianto). Annualità 2026
+  breve: Interventi amianto finanziati per il 2026
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/119299"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-sar-2000-14
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 19 luglio 2000, n. 14
+  titolo: Attuazione del decreto legislativo 11 maggio 1999, n. 152, sulla tutela delle acque dall'inquinamento, modifica
+    alla leggi regionali 21 settembre 1993, n. 46 e 29 luglio 1998, n. 23 e disposizioni varie
+  breve: 'Tutela delle acque: base della disciplina regionale degli scarichi'
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/116d78bd-b949-491f-ab2b-15fc817224e7/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+- chiave: lr-sar-2005-22
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 16 dicembre 2005, n. 22
+  titolo: Norme per l’approvazione del Piano regionale di protezione, decontaminazione, smaltimento e bonifica dell’ambiente
+    ai fini della difesa dai pericoli derivanti dall’amianto
+  breve: 'Amianto: piano regionale, bonifica, smaltimento'
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/defb80bd-7f53-4353-bc24-b209671fce4a/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-sar-2006-19
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 6 dicembre 2006, n. 19
+  titolo: Disposizioni in materia di risorse idriche e bacini idrografici
+  breve: Risorse idriche e bacini idrografici
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/8b5114a3-1a39-4358-ad9c-941bfc694c2b/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: lr-sar-2006-9
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 12 giugno 2006, n. 9
+  titolo: Conferimento di funzioni e compiti agli enti locali
+  breve: Competenze di Regione, Province e Comuni su scarichi, emissioni, rumore, VAS
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/97bfae05-9444-48f9-9cbc-6718a470401a/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - scarichi
+  - emissioni
+  - acustica
+- chiave: lr-sar-2015-4
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 4 febbraio 2015, n. 4
+  titolo: Istituzione dell'Ente di governo dell'ambito della Sardegna e modifiche ed integrazioni alla legge regionale n.
+    19 del 2006
+  breve: Ente di governo dell'ambito idrico
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/05eb3432-89f4-490f-ad46-c818af9a9134/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - servizio_idrico
+- chiave: lr-sar-2021-2
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 8 febbraio 2021, n. 2
+  titolo: Disciplina del provvedimento unico regionale in materia ambientale (PAUR), di cui all'articolo 27 bis del decreto
+    legislativo 3 aprile 2006, n. 152 (Norme in materia ambientale), e successive modifiche e integrazioni
+  breve: Provvedimento unico ambientale (PAUR)
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/ceaafc95-9f78-40d6-baa0-9711a410c0ee/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://portal.sardegnasira.it/normativa-acustica"
+  - "https://portal.sardegnasira.it/normativa-comune"
+  - "https://portal.sardegnasira.it/normativa-comune1"

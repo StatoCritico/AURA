@@ -1,0 +1,104 @@
+# Elenco normativo regionale (calabria), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: calabria
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgr-cal-2004-47
+  tipo: dgr
+  estremi: D.G.R. Calabria 10 febbraio 2004, n. 47
+  titolo: Classificazione sismica del territorio regionale
+  breve: Assegna i comuni alle zone sismiche
+  urn: null
+  celex: null
+  url: "https://rischi.protezionecivile.gov.it/static/4f996d4ed8621daef1191b6955ff5c1b/normativa-regionale-di-classificazione-sismica-maggio-2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+- chiave: lr-cal-1998-8
+  tipo: legge_regionale
+  estremi: L.R. Calabria 23 luglio 1998, n. 8
+  titolo: Eliminazione delle barriere architettoniche
+  breve: Prescrizioni tecniche e obblighi per edifici pubblici e privati
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=8&anno=1998"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: lr-cal-2009-34
+  tipo: legge_regionale
+  estremi: L.R. Calabria 19 ottobre 2009, n. 34
+  titolo: Norme in materia di inquinamento acustico per la tutela dell'ambiente nella Regione Calabria
+  breve: Classificazione, risanamento e valutazioni acustiche
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=34&anno=2009"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-cal-2011-14
+  tipo: legge_regionale
+  estremi: L.R. Calabria 27 aprile 2011, n. 14
+  titolo: 'Interventi urgenti per la salvaguardia della salute dei cittadini: norme relative all''eliminazione dei rischi
+    derivanti dalla esposizione a siti e manufatti contenenti amianto'
+  breve: Censimento e bonifica degli immobili con amianto
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=14&anno=2011"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-cal-2011-41
+  tipo: legge_regionale
+  estremi: L.R. Calabria 4 novembre 2011, n. 41
+  titolo: Norme per l'abitare sostenibile
+  breve: Certificazione di sostenibilità degli edifici con il Protocollo ITACA Calabria
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=41&anno=2011"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sostenibile
+  - itaca
+- chiave: lr-cal-2020-16
+  tipo: legge_regionale
+  estremi: L.R. Calabria 17 settembre 2020, n. 16
+  titolo: Procedure per la denuncia, il deposito e l'autorizzazione di interventi di carattere strutturale e per la pianificazione
+    territoriale in prospettiva sismica. Abrogazione della L.R. 37/2015
+  breve: Procedure sismiche sulla piattaforma SISMI.CA
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=16&anno=2020"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: rr-cal-2021-1
+  tipo: regolamento_regionale
+  estremi: Regolamento Calabria 4 gennaio 2021, n. 1
+  titolo: Procedure per la denuncia, il deposito e l'autorizzazione di interventi di carattere strutturale e per la pianificazione
+    territoriale in prospettiva sismica
+  breve: Classificazione degli interventi, elenchi e uso di SISMI.CA
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/upload/istruttoria/Reg.%20reg.%204%20gennaio%202021,%20n.%201%20.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+fonti_aggiornamento: []

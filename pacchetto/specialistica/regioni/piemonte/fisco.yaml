@@ -1,0 +1,74 @@
+# Elenco normativo regionale (piemonte), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: piemonte
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-pie-1984-18
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 21 marzo 1984, n. 18
+  titolo: Legge generale in materia di opere e lavori pubblici
+  breve: 'Opere pubbliche: programmi e contributi regionali agli enti'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:1984;18"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - finanziamenti
+- chiave: lr-pie-2010-19
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 3 agosto 2010, n. 19
+  titolo: Interventi urgenti per lo sviluppo delle attività produttive e disposizioni diverse
+  breve: Agevolazioni IRAP regionali
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2010;19"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+- chiave: lr-pie-2010-3
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 17 febbraio 2010, n. 3
+  titolo: Norme in materia di edilizia sociale
+  breve: Edilizia sociale
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2010;3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_residenziale
+- chiave: lr-pie-2018-1
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 10 gennaio 2018, n. 1
+  titolo: Norme in materia di gestione dei rifiuti e servizio di gestione integrata dei rifiuti urbani e modifiche alle leggi
+    regionali 26 aprile 2000, n. 44 e 24 maggio 2012, n. 7
+  breve: 'Rifiuti: disciplina del tributo speciale per la discarica'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2018;1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+- chiave: lr-pie-2024-26
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 29 novembre 2024, n. 26
+  titolo: Disposizioni finanziarie e variazione del bilancio di previsione finanziario 2024-2026
+  breve: 'Capo I: disposizioni sui tributi regionali (IRAP dal 2025)'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2024;26"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - irpef
+fonti_aggiornamento: []

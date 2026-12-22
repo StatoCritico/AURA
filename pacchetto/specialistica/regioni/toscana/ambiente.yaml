@@ -1,0 +1,262 @@
+# Elenco normativo regionale (toscana), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: toscana
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dcr-tos-2025-59
+  tipo: piano_regionale
+  estremi: Delib. Consiglio regionale Toscana 24 luglio 2025, n. 59
+  titolo: Approvazione del Piano regionale per la qualità dell'aria ambiente (PRQA)
+  breve: Piano regionale per la qualità dell'aria ambiente (PRQA)
+  urn: null
+  celex: null
+  url: "https://www.regione.toscana.it/documents/d/guest/deliberazione_consiglio_rt_59_del_24-07-2025-pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+  - vigenza_non_certificata
+- chiave: dgr-tos-2024-1083
+  tipo: dgr
+  estremi: D.G.R. Toscana 30 settembre 2024, n. 1083
+  titolo: D.G.R. n. 1083 del 30 settembre 2024 L.R. 10/2010, articolo 65, comma 3, attivazione del Sistema Gestionale Ambientale
+    (GeA) e aggiornamento delle disposizioni attuative delle procedure in materia di valutazione di impatto ambientale (VIA)
+    (pdf)
+  breve: Modalità organizzative dei procedimenti di VIA e sistema GeA
+  urn: null
+  celex: null
+  url: "https://www.regione.toscana.it/documents/10180/86896559/dgr+1083-2024.pdf/c7372781-f5de-7de9-e685-3584707f15b9?t=1728978029215"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: dgr-tos-2025-962
+  tipo: dgr
+  estremi: D.G.R. Toscana 15 luglio 2025, n. 962
+  titolo: Istruzioni operative in materia di bonifica di siti inquinati ai sensi dell'art. 12 della L.R. 35/2024
+  breve: Istruzioni operative per le bonifiche dopo la L.R. 35/2024
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5476911&nomeFile=Delibera+n.962+del+15-07-2025"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bonifiche
+  - vigenza_non_certificata
+- chiave: dgr-tos-2026-469
+  tipo: dgr
+  estremi: D.G.R. Toscana 20 aprile 2026, n. 469
+  titolo: DGR n. 469 del 20 aprile 2026 L.R. 10/2010, articolo 65, comma 3, sostituzione degli allegati A, B e D della DGR
+    n. 1083 del 30.09.2024 recante “L.R. 10/2010, articolo 65, comma 3, attivazione del Sistema Gestionale Ambientale (GeA)
+    e aggiornamento delle disposizioni attuative delle procedure in materia di valutazione di impatto ambientale (VIA)” (pdf)
+  breve: Sostituisce gli allegati A, B e D della D.G.R. 1083/2024 sulla VIA
+  urn: null
+  celex: null
+  url: "https://www.regione.toscana.it/documents/d/guest/dgr-469_2026-burt"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: dpgr-tos-2008-46-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 8 settembre 2008, n. 46/R
+  titolo: Regolamento di attuazione della legge regionale 31 maggio 2006, n. 20 (Norme per la tutela delle acque dall'inquinamento
+  breve: 'Regolamento attuativo della L.R. 20/2006: scarichi domestici, acque meteoriche, trattamenti appropriati'
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2008-09-08;46/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - acque_meteoriche
+- chiave: dpgr-tos-2014-2-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 8 gennaio 2014, n. 2/R
+  titolo: Regolamento regionale di attuazione ai sensi dell'articolo 2, comma 1, della legge regionale 1 dicembre 1998, n.
+    89 (Norme in materia di inquinamento acustico
+  breve: 'Regolamento attuativo della legge sul rumore: deroghe per i cantieri, classificazione acustica'
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2014-01-08;2/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: dpgr-tos-2017-13-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 29 marzo 2017, n. 13/R
+  titolo: Regolamento recante disposizioni per l'esercizio delle funzioni autorizzatorie regionali in materia ambientale in
+    attuazione dell'articolo 5 della l.r. 25/1998, dell'articolo 76 bis della l.r. 10/2010, dell'articolo 13 della l.r. 20/2006
+    e dell'articolo 16 della l.r. 9/2010
+  breve: Autorizzazioni e procedure sui rifiuti
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2017-03-29;13/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - autorizzazioni
+- chiave: dpgr-tos-2017-19-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 11 aprile 2017, n. 19/R
+  titolo: Disposizioni per il coordinamento delle procedure finalizzate all'adozione del provvedimento autorizzatorio unico
+    regionale e per il raccordo tecnico istruttorio delle procedure di VIA con i procedimenti autorizzativi ambientali di
+    competenza regionale, in attuazione dell' articolo 65 della l.r. 10/2010 . (1) Titolo così sostituito con d.p.g.r. 9 ottobre
+    2019, n. 62/R,
+  breve: Coordinamento delle procedure di VIA e AIA
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2017-04-11;19/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - aia
+- chiave: lr-tos-1998-25
+  tipo: legge_regionale
+  estremi: L.R. Toscana 18 maggio 1998, n. 25
+  titolo: Norme per la gestione dei rifiuti e la bonifica dei siti inquinati. (197) Vedi l.r. 28 ottobre 2014, n. 61 ,
+  breve: Gestione dei rifiuti e bonifica dei siti inquinati
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:1998-05-18;25&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - bonifiche
+- chiave: lr-tos-1998-89
+  tipo: legge_regionale
+  estremi: L.R. Toscana 1 dicembre 1998, n. 89
+  titolo: Norme in materia di inquinamento acustico
+  breve: 'Inquinamento acustico: classificazione comunale, impatto e clima acustico'
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:1998-12-01;89&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-tos-2006-20
+  tipo: legge_regionale
+  estremi: L.R. Toscana 31 maggio 2006, n. 20
+  titolo: Norme per la tutela delle acque dall'inquinamento
+  breve: Scarichi, acque meteoriche e competenze sulle autorizzazioni
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2006-05-31;20&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - acque
+  - acque_meteoriche
+- chiave: lr-tos-2010-10
+  tipo: legge_regionale
+  estremi: L.R. Toscana 12 febbraio 2010, n. 10
+  titolo: Norme in materia di valutazione ambientale strategica (VAS), di valutazione di impatto ambientale (VIA), di autorizzazione
+    integrata ambientale (AIA) e di autorizzazione unica ambientale (AUA). (138) Titolo prima sostituito con l.r. 19 marzo
+    2015, n. 30 ,
+  breve: Legge quadro regionale su VAS, VIA, AIA e AUA
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2010-02-12;10&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - aua
+  - aia
+- chiave: lr-tos-2010-9
+  tipo: legge_regionale
+  estremi: L.R. Toscana 11 febbraio 2010, n. 9
+  titolo: Norme per la tutela della qualità dell’aria ambiente
+  breve: Tutela della qualità dell'aria
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2010-02-11;9&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aria
+  - emissioni
+- chiave: lr-tos-2011-49
+  tipo: legge_regionale
+  estremi: L.R. Toscana 6 ottobre 2011, n. 49
+  titolo: Disciplina in materia di impianti di radiocomunicazione
+  breve: Impianti di radiocomunicazione e antenne
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2011-10-06;49&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+- chiave: lr-tos-2011-69
+  tipo: legge_regionale
+  estremi: L.R. Toscana 28 dicembre 2011, n. 69
+  titolo: Istituzione dell’autorità idrica toscana e delle autorità per il servizio di gestione integrata dei rifiuti urbani.
+    Modifiche alle leggi regionali 25/1998 , 61/2007 , 20/2006 , 30/2005 , 91/1998 , 35/2011 e 14/2007
+  breve: Autorità idrica toscana e autorità dei rifiuti urbani
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2011-12-28;69&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - servizio_idrico
+  - rifiuti
+- chiave: lr-tos-2013-51
+  tipo: legge_regionale
+  estremi: L.R. Toscana 19 settembre 2013, n. 51
+  titolo: Norme per la protezione e bonifica dell'ambiente dai pericoli derivanti dall'amianto e promozione del risparmio
+    energetico, della bioedilizia e delle energie alternative
+  breve: Protezione dai pericoli dell'amianto e bonifica
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2013-09-19;51&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-tos-2024-35
+  tipo: legge_regionale
+  estremi: L.R. Toscana 2 agosto 2024, n. 35
+  titolo: Conferimento ai comuni delle funzioni in materia di bonifica di siti contaminati e disciplina del procedimento per
+    la bonifica dei siti interessati da inquinamento diffuso. Modifiche alla l.r. 25/1998
+  breve: Funzioni di bonifica conferite ai Comuni e procedimento di bonifica
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2024-08-02;35&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bonifiche
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.toscana.it/-/bonifiche-dei-siti-inquinati"
+  - "https://www.regione.toscana.it/-/inquinamento-atmosferico"
+  - "https://www.regione.toscana.it/-/normativa-di-riferimen-2"
+  - "https://www.regione.toscana.it/-/valutazione-di-impatto-ambientale-via-"

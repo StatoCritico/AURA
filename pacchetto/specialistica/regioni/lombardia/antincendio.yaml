@@ -1,0 +1,20 @@
+# Elenco normativo regionale (lombardia), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lombardia
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: dgr-lom-2026-6496
+  tipo: piano_regionale
+  estremi: D.G.R. Lombardia 13 luglio 2026, n. 6496
+  titolo: Piano AIB 2025/2028 - aggiornamento 2026
+  breve: Piano antincendi boschivi lombardo
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/05-sicurezza-e-protezione-civile/03-pianificazione-allertamento-e-gestione-emergenze/03-gestione-delle-emergenze/red-antincendio-boschivo-lombardia/allegati/1.DGR%206496%2013.07.2026.a.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+fonti_aggiornamento: []

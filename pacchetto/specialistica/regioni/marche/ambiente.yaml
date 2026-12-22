@@ -1,0 +1,192 @@
+# Elenco normativo regionale (marche), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: marche
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dgr-mar-2003-896
+  tipo: dgr
+  estremi: D.G.R. Marche 24 giugno 2003, n. 896
+  titolo: Approvazione del documento tecnico "Criteri e linee guida" di attuazione della L.R. n. 28/2001
+  breve: Criteri per zonizzazione, impatto e requisiti acustici
+  urn: null
+  celex: null
+  url: "https://www.regione.marche.it/Regione-Utile/Ambiente/Inquinamento-acustico"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - vigenza_non_certificata
+- chiave: dgr-mar-2006-809
+  tipo: dgr
+  estremi: D.G.R. Marche 10 luglio 2006, n. 809
+  titolo: Modifica criteri e linee guida approvati con D.G.R. 896 del 24 giugno 2003
+  breve: Modifica le linee guida acustiche 896/2003
+  urn: null
+  celex: null
+  url: "https://www.regione.marche.it/Regione-Utile/Ambiente/Inquinamento-acustico"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - vigenza_non_certificata
+- chiave: lr-mar-1999-12
+  tipo: legge_regionale
+  estremi: L.R. Marche 25 maggio 1999, n. 12
+  titolo: Conferimento alle Province delle funzioni amministrative in materia di inquinamento atmosferico
+  breve: Funzioni delle Province sulle emissioni in atmosfera
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1278"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aria
+  - emissioni
+- chiave: lr-mar-2001-28
+  tipo: legge_regionale
+  estremi: L.R. Marche 14 novembre 2001, n. 28
+  titolo: Norme per la tutela dell'ambiente esterno e dell'ambiente abitativo dall'inquinamento acustico nella Regione Marche
+  breve: 'Rumore: classificazione, impatto acustico, requisiti degli edifici'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=304"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-mar-2002-10
+  tipo: legge_regionale
+  estremi: L.R. Marche 24 luglio 2002, n. 10
+  titolo: Misure urgenti in materia di risparmio energetico e contenimento dell'inquinamento luminoso
+  breve: Inquinamento luminoso e risparmio energetico
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1367"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+- chiave: lr-mar-2006-5
+  tipo: legge_regionale
+  estremi: L.R. Marche 9 giugno 2006, n. 5
+  titolo: Disciplina delle derivazioni di acqua pubblica e delle occupazioni del demanio idrico
+  breve: Derivazioni, pozzi e demanio idrico
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1508"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - concessioni
+- chiave: lr-mar-2007-6
+  tipo: legge_regionale
+  estremi: L.R. Marche 12 giugno 2007, n. 6
+  titolo: Modifiche ed integrazioni alle leggi regionali 14 aprile 2004, n. 7, 5 agosto 1992, n. 34, 28 ottobre 1999, n. 28,
+    23 febbraio 2005, n. 16 e 17 maggio 1999, n. 10. Disposizioni in materia ambientale e Rete Natura 2000
+  breve: Rete Natura 2000 e valutazione di incidenza; norme ambientali varie
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1535"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - natura
+  - vinca
+  - via_vas
+- chiave: lr-mar-2009-24
+  tipo: legge_regionale
+  estremi: L.R. Marche 12 ottobre 2009, n. 24
+  titolo: Disciplina regionale in materia di gestione integrata dei rifiuti e bonifica dei siti inquinati
+  breve: Legge quadro su rifiuti e bonifiche
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1625"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - bonifiche
+- chiave: lr-mar-2011-30
+  tipo: legge_regionale
+  estremi: L.R. Marche 28 dicembre 2011, n. 30
+  titolo: Disposizioni in materia di risorse idriche e di servizio idrico integrato
+  breve: Risorse idriche e servizio idrico integrato
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1701"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - servizio_idrico
+- chiave: lr-mar-2019-11
+  tipo: legge_regionale
+  estremi: L.R. Marche 9 maggio 2019, n. 11
+  titolo: Disposizioni in materia di Valutazione di impatto ambientale (VIA)
+  breve: 'VIA: disciplina vigente, al posto della L.R. 3/2012'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=2093"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: lr-mar-2020-14
+  tipo: legge_regionale
+  estremi: L.R. Marche 22 aprile 2020, n. 14
+  titolo: Incentivi per lo smaltimento di piccoli quantitativi di rifiuti contenenti amianto
+  breve: 'Piccoli quantitativi di amianto: rimozione e smaltimento'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=2149"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - rifiuti
+- chiave: lr-mar-2026-12
+  tipo: legge_regionale
+  estremi: L.R. Marche 29 settembre 2026, n. 12
+  titolo: Disposizioni di semplificazione e aggiornamento della normativa regionale
+  breve: Legge di modifica di molte leggi regionali; l'art. 21 riguarda l'autorizzazione integrata ambientale
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=2374"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aia
+  - semplificazione
+- chiave: lr-mar-2026-3
+  tipo: legge_regionale
+  estremi: L.R. Marche 21 maggio 2026, n. 3
+  titolo: Modifiche alla legge regionale 12 ottobre 2009, n. 24
+  breve: Ultima modifica della legge sui rifiuti
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=2363"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - bonifiche
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/classificazioni.php?arc=vig&cls=C.3."

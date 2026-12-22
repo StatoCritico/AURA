@@ -1,0 +1,69 @@
+# Elenco normativo regionale (trentino_bolzano), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_bolzano
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: dpgr-bz-2018-31
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Bolzano 22 novembre 2018, n. 31
+  titolo: Criteri applicativi per il contenimento del consumo di suolo
+  breve: Delimitazione dell'area insediabile e limiti al consumo di suolo
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/03/09/19R00013/s3"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - consumo_suolo
+  - pianificazione
+  - vigenza_non_certificata
+- chiave: lr-bz-2018-9
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 10 luglio 2018, n. 9
+  titolo: Territorio e paesaggio
+  breve: Legge urbanistica, edilizia e paesaggio dell'Alto Adige
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/01/12/18R00316/s3"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - titoli_edilizi
+  - paesaggio
+  - consumo_suolo
+  - vigenza_non_certificata
+- chiave: lr-bz-2019-17
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 20 dicembre 2019, n. 17
+  titolo: Modifiche alla legge provinciale 10 luglio 2018, n. 9, «Territorio e paesaggio»
+  breve: Prime correzioni alla legge Territorio e paesaggio
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2020/03/21/20R00040/s3"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - titoli_edilizi
+  - vigenza_non_certificata
+- chiave: lr-bz-2020-15
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 17 dicembre 2020, n. 15
+  titolo: Modifiche della legge provinciale 10 luglio 2018, n. 9, recante «Territorio e paesaggio»
+  breve: Seconde correzioni alla legge Territorio e paesaggio
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/07/31/21R00170/s3"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - titoli_edilizi
+  - vigenza_non_certificata
+fonti_aggiornamento: []

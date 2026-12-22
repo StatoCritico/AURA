@@ -1,0 +1,55 @@
+# Elenco normativo regionale (liguria), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: liguria
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dcr-lig-2023-19
+  tipo: delibera_assemblea_legislativa
+  estremi: D.C.R. Liguria 22 novembre 2023, n. 19
+  titolo: Piano sociosanitario regionale 2023-2025
+  breve: 'Piano sociosanitario: rete ospedaliera e territoriale'
+  urn: null
+  celex: null
+  url: "https://www.regione.liguria.it/homepage-salute/item/39520-approvazione-piano-sociosanitario-2023-2025-liguria.html"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - piano
+  - rete_ospedaliera
+  - territoriale
+- chiave: lr-lig-2017-9
+  tipo: legge_regionale
+  estremi: L.R. Liguria 11 maggio 2017, n. 9
+  titolo: Norme in materia di autorizzazione e accreditamento delle strutture sanitarie, sociosanitarie e sociali pubbliche
+    e private
+  breve: Legge quadro regionale
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2017-05-11;9&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+- chiave: lr-lig-2025-18
+  tipo: legge_regionale
+  estremi: L.R. Liguria 12 dicembre 2025, n. 18
+  titolo: Disposizioni di riordino del servizio sanitario regionale e modifica all'articolo 29 della L.R. 33/2013
+  breve: Riforma dell'organizzazione sanitaria ligure
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2025-12-12;18&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.liguriasalute.atsliguria.it/autorizzazione-accreditamento-qualita/accreditamento-istituzionale.html"
+  - "https://www.liguriasalute.atsliguria.it/autorizzazione-accreditamento-qualita/accreditamento-istituzionale/normativa-accreditamento/documents/normativa-accreditamento-istituzionale.html"

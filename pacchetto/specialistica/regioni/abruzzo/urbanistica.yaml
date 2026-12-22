@@ -1,0 +1,205 @@
+# Elenco normativo regionale (abruzzo), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: abruzzo
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: dgr-abr-2025-317
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 29 maggio 2025, n. 317
+  titolo: Modulistica unificata e standardizzata regionale in materia edilizia adeguata all'accordo del 27 marzo 2025
+  breve: Moduli edilizi aggiornati al «salva casa»
+  urn: null
+  celex: null
+  url: "https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2025-06-13/dgr-pubblica-317-2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: lr-abr-1983-18
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 12 aprile 1983, n. 18
+  titolo: Norme per la conservazione, tutela, trasformazione del territorio della Regione Abruzzo
+  breve: Vecchia legge urbanistica, abrogata; utile per i piani previgenti
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/1983/lr83018.htm"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Abruzzo 20 dicembre 2023, n. 58
+  etichette:
+  - pianificazione
+- chiave: lr-abr-1988-25
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 3 marzo 1988, n. 25
+  titolo: Norme in materia di usi civici e gestione delle terre civiche - Esercizio delle funzioni amministrative
+  breve: Usi civici
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/1988/lr88025.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - usi_civici
+- chiave: lr-abr-1998-89
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 23 settembre 1998, n. 89
+  titolo: Disposizioni in forma coordinata in materia di determinazione dei contributi di concessione edilizia
+  breve: 'Oneri di urbanizzazione e costo di costruzione: tabelle parametriche'
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/1998/lr98089.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contributo_costruzione
+- chiave: lr-abr-2003-2
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 13 febbraio 2003, n. 2
+  titolo: Disposizioni in materia di beni paesaggistici e ambientali, in attuazione della Parte III del D.Lgs. 22 gennaio
+    2004, n. 42
+  breve: Autorizzazioni paesaggistiche e deleghe
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2003/lr03002.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+- chiave: lr-abr-2009-16
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 19 agosto 2009, n. 16
+  titolo: Intervento regionale a sostegno del settore edilizio
+  breve: Piano casa regionale
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2009/lr09016/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_casa
+- chiave: lr-abr-2011-10
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 18 aprile 2011, n. 10
+  titolo: Norme sull'attività edilizia nella Regione Abruzzo
+  breve: Attività edilizia e recupero dei sottotetti
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2011/lr11010/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+  - sottotetti
+- chiave: lr-abr-2011-28
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 11 agosto 2011, n. 28
+  titolo: Norme per la riduzione del rischio sismico e modalità di vigilanza e controllo su opere e costruzioni in zone sismiche
+  breve: Autorizzazione e deposito sismico
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2011/lr11028/Intero.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: lr-abr-2012-49
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 15 ottobre 2012, n. 49
+  titolo: Norme per l'attuazione dell'articolo 5 del D.L. 13 maggio 2011, n. 70
+  breve: Riqualificazione urbana, premialità e cambi d'uso
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2012/lr12049/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+- chiave: lr-abr-2017-40
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 1 agosto 2017, n. 40
+  titolo: Disposizioni per il recupero del patrimonio edilizio esistente. Destinazioni d'uso e contenimento dell'uso del suolo
+  breve: Recupero di vani accessori, seminterrati e cambi d'uso
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2017/lr17040/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+  - consumo_suolo
+  - sottotetti
+- chiave: lr-abr-2023-16
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 31 marzo 2023, n. 16
+  titolo: Disposizioni per la riduzione del consumo del suolo e di riqualificazione del patrimonio edilizio
+  breve: 'Consumo di suolo e riqualificazione: modifiche a più leggi'
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2023/lr23016/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - consumo_suolo
+  - rigenerazione
+- chiave: lr-abr-2023-58
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 20 dicembre 2023, n. 58
+  titolo: Nuova legge urbanistica sul governo del territorio
+  breve: 'Legge urbanistica abruzzese: piani comunali, consumo di suolo, rigenerazione'
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2023/lr23058/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - consumo_suolo
+  - rigenerazione
+- chiave: lr-abr-2024-11
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 10 luglio 2024, n. 11
+  titolo: 'Disposizioni in materia di urbanistica e trasporti, cultura ed informazione: modifiche alle leggi regionali nn.
+    58/2023, 10/2011, 46/2013, 20/2023'
+  breve: Prime correzioni alla nuova legge urbanistica
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2024/lr24011/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: lr-abr-2025-19
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 24 giugno 2025, n. 19
+  titolo: Disposizioni di attuazione del D.P.R. 6 giugno 2001, n. 380, come modificato dal D.L. 29 maggio 2024, n. 69. Modifiche
+    a leggi regionali e disposizioni per favorire il recupero, la riconversione e la riqualificazione delle aree produttive
+  breve: Recepimento regionale del «salva casa»
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2025/lr25019/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - titoli_edilizi
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "http://www2.consiglio.regione.abruzzo.it/leggi_tv/testi_vigenti/Cronologico/2026.asp"

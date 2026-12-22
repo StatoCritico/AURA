@@ -1,0 +1,144 @@
+# Elenco normativo regionale (friuli_venezia_giulia), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: friuli_venezia_giulia
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dec-fvg-2026-64533
+  tipo: determinazione_regionale
+  estremi: Decreto Direttore centrale infrastrutture e territorio Friuli Venezia Giulia 19 novembre 2026, n. 64533/GRFVG
+  titolo: Approvazione dei modelli di dichiarazione asseverata per gli interventi in zona sismica
+  breve: Modelli aggiornati di asseverazione per le opere strutturali
+  urn: null
+  celex: null
+  url: "https://www.regione.fvg.it/rafvg/export/sites/default/RAFVG/ambiente-territorio/tutela-ambiente-gestione-risorse-naturali/sismica_new/allegati/20261119_Decreto_64533_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - modulistica
+- chiave: dgr-fvg-2010-845
+  tipo: dgr
+  estremi: D.G.R. Friuli Venezia Giulia 6 maggio 2010, n. 845
+  titolo: Classificazione sismica del territorio regionale
+  breve: Assegna i comuni alle zone sismiche
+  urn: null
+  celex: null
+  url: "https://www.regione.fvg.it/rafvg/export/sites/default/RAFVG/ambiente-territorio/tutela-ambiente-gestione-risorse-naturali/sismica_new/FOGLIA12/allegati/DGR_845_2010.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+- chiave: dgr-fvg-2024-1542
+  tipo: dgr
+  estremi: D.G.R. Friuli Venezia Giulia 11 ottobre 2024, n. 1542
+  titolo: L.R. 16/2009, art. 16. Linee guida per la redazione dello studio geologico
+  breve: Attuazione della legge sismica regionale (oggetto da leggere nella scheda)
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/ScaricaDocumento.aspx?Id=7390"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: dgr-fvg-2025-1599
+  tipo: dgr
+  estremi: D.G.R. Friuli Venezia Giulia 14 novembre 2025, n. 1599
+  titolo: L.R. 16/2009, art. 3, comma 4. Costituzione dell'Organismo tecnico regionale e definizione di composizione, durata,
+    compiti e modalità di funzionamento dello stesso
+  breve: Attuazione della legge sismica regionale (oggetto da leggere nella scheda)
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/ScaricaDocumento.aspx?Id=7761"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: lr-fvg-1985-44
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 23 agosto 1985, n. 44
+  titolo: Altezze minime e principali requisiti igienico-sanitari dei locali adibiti ad abitazione, uffici pubblici e privati
+    ed alberghi
+  breve: Altezze e superfici minime anche per gli uffici pubblici
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/xmllex.aspx?anno=1985&legge=44"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_igienico_sanitari
+- chiave: lr-fvg-2007-16
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 18 giugno 2007, n. 16
+  titolo: Norme in materia di tutela dall'inquinamento atmosferico e dall'inquinamento acustico
+  breve: Classificazione acustica, clima e impatto acustico
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/xmllex.aspx?anno=2007&legge=16"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-fvg-2009-16
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 11 agosto 2009, n. 16
+  titolo: Norme per la costruzione in zona sismica e per la tutela fisica del territorio
+  breve: Autorizzazione, deposito e controlli sulle opere strutturali
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/xmllex.aspx?anno=2009&legge=16"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: lr-fvg-2018-10
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 19 marzo 2018, n. 10
+  titolo: Principi generali e disposizioni attuative in materia di accessibilità
+  breve: Progettazione universale, PEBA e mappatura dell'accessibilità
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/xmllex.aspx?anno=2018&legge=10"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: lr-fvg-2026-11
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 16 ottobre 2026, n. 11
+  titolo: Riforma del governo del territorio
+  breve: 'Nuova legge urbanistica: pianificazione regionale e comunale, consumo di suolo, compensazioni'
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/xmlLex.aspx?anno=2026&legge=11&fx=lex&lista=0"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - governo_territorio
+- chiave: rr-fvg-2024-165
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 13 dicembre 2024, n. 165/Pres.
+  titolo: Regolamento concernente la definizione degli interventi, delle varianti strutturali, dei relativi procedimenti compresi
+    quelli di vigilanza e delle modalità di presentazione dei progetti, ai sensi dell'articolo 3, comma 3, della legge regionale
+    16/2009
+  breve: Classi di intervento, edifici strategici e rilevanti, portale Opere strutturali FVG; sostituisce il D.P.Reg. 176/2011
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/ScaricaDocumento.aspx?Id=7819"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - edifici_strategici
+fonti_aggiornamento: []

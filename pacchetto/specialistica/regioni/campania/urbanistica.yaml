@@ -1,0 +1,137 @@
+# Elenco normativo regionale (campania), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: campania
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: circ-cam-2025-ci-2025-3
+  tipo: circolare
+  estremi: Circolare Campania 28 gennaio 2025, n. CI/2025/3
+  titolo: Circolare applicativa del «Decreto Salva Casa»
+  breve: Applicazione del «salva casa» in Campania
+  urn: null
+  celex: null
+  url: "https://www.territorio.regione.campania.it/s/CIRCOLARE-N-CI20253_28012025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: lr-cam-1983-9
+  tipo: legge_regionale
+  estremi: L.R. Campania 7 gennaio 1983, n. 9
+  titolo: Norme per l'esercizio delle funzioni regionali in materia di difesa del territorio dal rischio sismico
+  breve: 'Autorizzazione e deposito sismico: legge base'
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R1270&id_doc_type=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: lr-cam-1987-35
+  tipo: legge_regionale
+  estremi: L.R. Campania 27 giugno 1987, n. 35
+  titolo: Piano Urbanistico Territoriale dell'Area Sorrentino-Amalfitana
+  breve: PUT della penisola sorrentino-amalfitana
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R1915"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  - pianificazione
+- chiave: lr-cam-2000-15
+  tipo: legge_regionale
+  estremi: L.R. Campania 28 novembre 2000, n. 15
+  titolo: Norme per il recupero abitativo di sottotetti esistenti
+  breve: Recupero dei sottotetti
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R472"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sottotetti
+- chiave: lr-cam-2004-16
+  tipo: legge_regionale
+  estremi: L.R. Campania 22 dicembre 2004, n. 16
+  titolo: Norme sul governo del territorio
+  breve: Legge urbanistica campana, come riformata dalla L.R. 5/2024
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R381"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - consumo_suolo
+- chiave: lr-cam-2022-13
+  tipo: legge_regionale
+  estremi: L.R. Campania 10 agosto 2022, n. 13
+  titolo: Disposizioni in materia di semplificazione edilizia, di rigenerazione urbana e per la riqualificazione del patrimonio
+    edilizio esistente
+  breve: Edilizia libera, rigenerazione e premialità; subentra al piano casa
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R1996"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+  - rigenerazione
+  - piano_casa
+- chiave: lr-cam-2024-5
+  tipo: legge_regionale
+  estremi: L.R. Campania 29 aprile 2024, n. 5
+  titolo: Modifiche alla legge regionale 22 dicembre 2004, n. 16 recante Norme sul Governo del territorio
+  breve: Riforma 2024 della legge urbanistica
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R2061"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - rigenerazione
+  - consumo_suolo
+- chiave: rr-cam-2010-4
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Campania 11 febbraio 2010, n. 4
+  titolo: Regolamento per l'espletamento delle attività di autorizzazione e di deposito dei progetti, ai fini della prevenzione
+    del rischio sismico in Campania
+  breve: Autorizzazione e deposito sismico
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I238R139&id_doc_type=3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: rr-cam-2025-3
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Campania 6 ottobre 2025, n. 3
+  titolo: Regolamento di attuazione dell'articolo 43-bis della legge regionale 22 dicembre 2004, n. 16
+  breve: Attuazione della legge urbanistica (art. 43-bis)
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I238R2106&id_doc_type=3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.campania.it/normativa/items.php?pgCode=G19I231&id_doc_type=1&id_tema=6"

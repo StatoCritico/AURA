@@ -1,0 +1,60 @@
+# Elenco normativo regionale (umbria), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: umbria
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: lr-umb-2001-28
+  tipo: legge_regionale
+  estremi: L.R. Umbria 19 novembre 2001, n. 28
+  titolo: Testo unico regionale per le foreste
+  breve: 'Foreste: artt. 20-24 su piano, campagna e divieti antincendio'
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2001-028.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+- chiave: lr-umb-2013-16
+  tipo: legge_regionale
+  estremi: L.R. Umbria 17 settembre 2013, n. 16
+  titolo: Norme in materia di prevenzione delle cadute dall'alto
+  breve: Linee vita e accesso in copertura
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2013-016.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+- chiave: rr-umb-2002-7
+  tipo: regolamento_regionale
+  estremi: R.R. Umbria 17 dicembre 2002, n. 7
+  titolo: Regolamento di attuazione della legge regionale 19 novembre 2001, n. 28
+  breve: Regolamento forestale, con le cautele per l'accensione di fuochi
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2002-007.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+- chiave: rr-umb-2014-5
+  tipo: regolamento_regionale
+  estremi: R.R. Umbria 5 dicembre 2014, n. 5
+  titolo: Regolamento di attuazione di cui all'articolo 7 della legge regionale 17 settembre 2013, n. 16 (Norme in materia
+    di prevenzione delle cadute dall'alto) per lo svolgimento delle attività nell'ambito dell'edilizia
+  breve: Regole tecniche per le linee vita in edilizia
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2014-005.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+fonti_aggiornamento: []

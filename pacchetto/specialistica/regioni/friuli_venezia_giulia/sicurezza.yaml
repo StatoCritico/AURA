@@ -1,0 +1,76 @@
+# Elenco normativo regionale (friuli_venezia_giulia), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: friuli_venezia_giulia
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: dgr-fvg-2025-932
+  tipo: dgr
+  estremi: D.G.R. Friuli Venezia Giulia 4 luglio 2025, n. 932
+  titolo: Recepimento delle Linee di indirizzo per la protezione dei lavoratori dal calore e dalla radiazione solare
+  breve: Indirizzi per i lavori al caldo (Conferenza delle Regioni, 19 giugno 2025)
+  urn: null
+  celex: null
+  url: "https://mtom.regione.fvg.it/storage//2025_932/Testo%20integrale%20della%20Delibera%20n%20932-2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - calore
+- chiave: lg-fvg-2025-1558
+  tipo: linee_guida
+  estremi: D.G.R. Friuli Venezia Giulia 7 novembre 2025, n. 1558 (allegato 1)
+  titolo: Linee guida finalizzate alla microraccolta di amianto da parte dei Comuni e dei proprietari di edifici di civile
+    abitazione – rev. 2025
+  breve: Autorimozione e microraccolta di piccole quantità di amianto
+  urn: null
+  celex: null
+  url: "https://www.regione.fvg.it/rafvg/export/sites/default/RAFVG/ambiente-territorio/tutela-ambiente-gestione-risorse-naturali/FOGLIA44/allegati/2025_Allegato_1_alla_Delibera_1558-2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lg-fvg-2025-1559
+  tipo: linee_guida
+  estremi: D.G.R. Friuli Venezia Giulia 7 novembre 2025, n. 1559 (allegato 1)
+  titolo: Linee guida per la segnalazione, tracciabilità e metodo di valutazione dello stato di conservazione e pericolosità
+    di manufatti contenenti amianto – rev. 2025
+  breve: Valutazione dello stato dei manufatti in amianto e archivio A.R.Am.
+  urn: null
+  celex: null
+  url: "https://www.regione.fvg.it/rafvg/export/sites/default/RAFVG/ambiente-territorio/tutela-ambiente-gestione-risorse-naturali/FOGLIA44/allegati/2025_Linee_guida_tracciabilitx_-_Allegato_1_alla_Delibera_1559-2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-fvg-2015-24
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 16 ottobre 2015, n. 24
+  titolo: Norme per la sicurezza dei lavori in quota e per la prevenzione di infortuni conseguenti al rischio di cadute dall’alto
+  breve: Elaborato tecnico della copertura e dispositivi permanenti anticaduta
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/xmllex.aspx?anno=2015&legge=24"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+- chiave: piano-fvg-2023-2078
+  tipo: piano_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 10 luglio 2024, n. 92/Pres. (piano di cui alla D.G.R. 22 dicembre 2023, n. 2078)
+  titolo: Piano regionale di gestione dei rifiuti speciali e amianto – aggiornamento 2023
+  breve: Piano amianto regionale (allegato 2 alla delibera), poi approvato con D.P.Reg. 92/2024
+  urn: null
+  celex: null
+  url: "https://mtom.regione.fvg.it/storage//2023_2078/Allegato%202%20alla%20Delibera%202078-2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - rifiuti
+fonti_aggiornamento: []

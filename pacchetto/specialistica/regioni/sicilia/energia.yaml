@@ -1,0 +1,186 @@
+# Elenco normativo regionale (sicilia), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sicilia
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: circ-sic-2025-39593
+  tipo: circolare
+  estremi: Circolare Sicilia 14 novembre 2025, n. 39593
+  titolo: Procedimenti di autorizzazione unica per la realizzazione di impianti di produzione di energia da fonte rinnovabile
+    ex art. 9, D.lgs. n. 190/2024 - Dimostrazione della disponibilità giuridica dei suoli. Ottemperanza sentenze TAR Sicilia
+    n. 2131
+  breve: Modifica le istruzioni sull'autorizzazione unica FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SICILIA_Circolare_n39593__14_11_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: circ-sic-2026-62023
+  tipo: circolare
+  estremi: Circolare Sicilia 6 agosto 2026, n. 62023
+  titolo: Disciplina istruttoria dei procedimenti di autorizzazione impianti FER in fase transitoria, in attuazione dell’art.
+    8, comma 1, lettere d) ed m), della L.R. 29 dicembre 1962, come modificato dall’art. 4 della L.R. 29 maggio 2026, n. 13.
+  breve: Istruttoria delle autorizzazioni FER nella fase transitoria
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SICILIA_Circolare_n62023__06_08_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dd-sic-2014-07-23
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Sicilia 23 luglio 2014
+  titolo: Disposizioni in materia di impianti termici degli edifici nel territorio della Regione siciliana
+  breve: Disposizioni sugli impianti termici degli edifici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SICILIA_DD__23_07_2014.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dd-sic-2015-01-14
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Sicilia 14 gennaio 2015
+  titolo: Linee guida per la redazione dei regolamenti volti alla definizione dei criteri e delle procedure per l’esecuzione
+    degli accertamenti e delle ispezioni sugli impianti termici degli edifici
+  breve: Linee guida per i regolamenti sulle ispezioni degli impianti termici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SICILIA_DD_Ass_Energia__14_01_2015.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dd-sic-2020-11-27
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Sicilia 27 novembre 2020
+  titolo: Recepimento delle disposizioni nazionali e approvazione delle linee guida per la certificazione energetica degli
+    edifici
+  breve: Linee guida regionali per la certificazione energetica degli edifici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SICILIA_DD__27_11_2020.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+- chiave: dd-sic-2025-34
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Sicilia 2 aprile 2025, n. 34
+  titolo: approvazione Linee d’indirizzo Tecnico-Agronomiche (LTA) per gli impianti agrivoltaici da realizzare nel territorio
+    della Regione Siciliana
+  breve: Linee tecnico-agronomiche per l'agrivoltaico
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SICILIA_DD_n34__02_04_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - agrivoltaico
+  - vigenza_non_certificata
+- chiave: dgr-sic-2022-67
+  tipo: dgr
+  estremi: D.G.R. Sicilia 12 febbraio 2022, n. 67
+  titolo: Aggiornamento del Piano Energetico Ambientale Regionale Siciliano- PEARS
+  breve: Aggiornamento del piano energetico regionale (PEARS 2030)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SICILIA_DGR_n67__12_02_2022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: dgr-sic-2025-11-10
+  tipo: dgr
+  estremi: D.G.R. Sicilia 10 novembre 2025
+  titolo: Aggiornamento del PEARS 2030
+  breve: Aggiorna il PEARS 2030 dopo le sentenze del CGA
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SICILIA_DGR_n__10_11_2025.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+- chiave: dpreg-sic-2012-38
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Sicilia 26 aprile 2012, n. 38
+  titolo: Regolamento recante norme di attuazione dell’articolo 2, commi 2 bis e 2 ter, della legge regionale 30 aprile 1991,
+    n. 10 e successive modifiche ed integrazioni, per l’individuazione dei termini di conclusione dei procedimenti amministrativi
+    di competenza del Dipartimento regionale dell’energia.
+  breve: Regolamento sulle autorizzazioni degli impianti FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SICILIA_Decreto_Presidenziale_n38__26_04_2012.PDF"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dpreg-sic-2017-10-10
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Sicilia 10 ottobre 2017
+  titolo: Definizione dei criteri ed individuazione delle aree non idonee alla realizzazione di impianti di produzione di
+    energia elettrica da fonte eolica ai sensi dell’art. 1 della legge regionale 20 novembre 2015, n. 29
+  breve: Aree non idonee per impianti eolici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SICILIA_DPR__10_10_2017.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: lr-sic-2015-29
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 20 novembre 2015, n. 29
+  titolo: Norme in materia di tutela delle aree caratterizzate da vulnerabilità ambientale e valenze ambientali e paesaggistiche
+  breve: Criteri per le aree non idonee agli impianti eolici oltre 20 kW
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2015_029.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+- chiave: lr-sic-2026-21
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 4 agosto 2026, n. 21
+  titolo: Disposizioni in materia di installazione di impianti alimentati da fonti rinnovabili. Norma di interpretazione autentica.
+    Interventi finanziari urgenti.
+  breve: Norme regionali 2026 sull'installazione di impianti FER
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2026_021.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - autorizzazioni_fer
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.sicilia.it/istituzioni/regione/strutture-regionali/assessorato-energia-servizi-pubblica-utilita/dipartimento-energia/organizzazione/servizio-3-autorizzazioni"

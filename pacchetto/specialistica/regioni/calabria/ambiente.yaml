@@ -1,0 +1,121 @@
+# Elenco normativo regionale (calabria), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: calabria
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dgr-cal-2016-497
+  tipo: piano_regionale
+  estremi: D.G.R. Calabria 6 dicembre 2016, n. 497
+  titolo: Piano Regionale Amianto per la Calabria (PRAC)
+  breve: Piano regionale amianto (PRAC)
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/website/organizzazione/dipartimento11/subsite/settori/ciclo_integrato_rifiuti/amianto/pra/"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: lr-cal-1997-10
+  tipo: legge_regionale
+  estremi: L.R. Calabria 3 ottobre 1997, n. 10
+  titolo: Norme in materia di valorizzazione e razionale utilizzazione delle risorse idriche e di tutela delle acque dall'inquinamento.
+    Delimitazione degli ambiti territoriali ottimali (A.T.O.) per la gestione del servizio idrico integrato
+  breve: Risorse idriche, scarichi e servizio idrico
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=10&anno=1997"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+- chiave: lr-cal-2009-34
+  tipo: legge_regionale
+  estremi: L.R. Calabria 19 ottobre 2009, n. 34
+  titolo: Norme in materia di inquinamento acustico per la tutela dell’ambiente nella Regione Calabria
+  breve: 'Rumore: classificazione, impatto acustico'
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=34&anno=2009"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-cal-2009-47
+  tipo: legge_regionale
+  estremi: L.R. Calabria 7 dicembre 2009, n. 47
+  titolo: Tutela e valorizzazione degli alberi monumentali e della flora spontanea autoctona della Calabria
+  breve: Alberi monumentali e filari
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=47&anno=2009"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - verde
+- chiave: lr-cal-2011-14
+  tipo: legge_regionale
+  estremi: L.R. Calabria 27 aprile 2011, n. 14
+  titolo: 'Interventi urgenti per la salvaguardia della salute dei cittadini: norme relative all''eliminazione dei rischi
+    derivanti dalla esposizione a siti e manufatti contenenti amianto'
+  breve: Eliminazione dei rischi da amianto
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=14&anno=2011"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-cal-2012-39
+  tipo: legge_regionale
+  estremi: L.R. Calabria 3 settembre 2012, n. 39
+  titolo: Istituzione della Struttura Tecnica di Valutazione VAS-VIA-AIA-VI
+  breve: Struttura tecnica per VAS, VIA e AIA
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=39&anno=2012"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - aia
+- chiave: lr-cal-2014-14
+  tipo: legge_regionale
+  estremi: L.R. Calabria 11 agosto 2014, n. 14
+  titolo: Riordino del servizio di gestione dei rifiuti urbani in Calabria
+  breve: Servizio dei rifiuti urbani
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=14&anno=2014"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Calabria 20 aprile 2022, n. 10
+  etichette:
+  - rifiuti
+- chiave: lr-cal-2022-10
+  tipo: legge_regionale
+  estremi: L.R. Calabria 20 aprile 2022, n. 10
+  titolo: Organizzazione dei servizi pubblici locali dell'ambiente
+  breve: Servizi pubblici locali di acqua e rifiuti
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=10&anno=2022"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - servizio_idrico
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.calabria.it/ambiente-agricoltura-ed-energia/2-valutazioni-e-autorizzazioni-ambientali-sviluppo-sostenibile/normativa-e-modulistica/"

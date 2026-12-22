@@ -1,0 +1,129 @@
+# Elenco normativo regionale (emilia_romagna), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: emilia_romagna
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-er-1996-31
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 19 agosto 1996, n. 31
+  titolo: Disciplina del tributo speciale per il deposito in discarica dei rifiuti solidi
+  breve: Tributo speciale per il deposito in discarica
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1996;31"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+- chiave: lr-er-2001-24
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 8 agosto 2001, n. 24
+  titolo: Disciplina generale dell'intervento pubblico nel settore abitativo
+  breve: 'Intervento pubblico per la casa: programmi, contributi, ERP'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2001;24"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_residenziale
+  - finanziamenti
+- chiave: lr-er-2001-48
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 21 dicembre 2001, n. 48
+  titolo: Disposizioni in materia di imposta regionale sulle attività produttive (IRAP) e di sistema informativo tributario
+    e fiscale regionale
+  breve: Disciplina regionale IRAP, agevolazioni ed esenzioni
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2001;48"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+- chiave: lr-er-2006-19
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 20 dicembre 2006, n. 19
+  titolo: Disposizioni in materia tributaria
+  breve: Aliquote IRAP e addizionale IRPEF regionali (coordinata fino al 2025)
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2006;19"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - irpef
+- chiave: lr-er-2012-15
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 21 dicembre 2012, n. 15
+  titolo: Norme in materia di tributi regionali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2012;15"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-er-2015-16
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 5 ottobre 2015, n. 16
+  titolo: Disposizioni a sostegno dell'economia circolare, della riduzione della produzione dei rifiuti urbani, del riuso
+    dei beni a fine vita, della raccolta differenziata e modifiche alla legge regionale 19 agosto 1996, n. 31
+  breve: 'Economia circolare: tributo di discarica, tariffa puntuale, fondo incentivante'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2015;16"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+  - tari
+- chiave: lr-er-2019-8
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 27 giugno 2019, n. 8
+  titolo: Disposizioni tributarie in materia di imposta regionale sulle emissioni sonore degli aeromobili (iresa) - modifiche
+    alla legge regionale 21 dicembre 2012, n. 15 (norme in materia di tributi regionali)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2019;8"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-er-2025-1
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 31 marzo 2025, n. 1
+  titolo: Disposizioni in materia tributaria
+  breve: 'Manovra tributaria regionale 2025: IRAP, IRPEF e altri tributi'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2025;1"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - irpef
+documenti:
+- chiave: er-fesr-edifici-pubblici-2025
+  tipo: prassi
+  estremi: Regione Emilia-Romagna – PR FESR 2021-2027, bando edifici pubblici 2025 (D.G.R. 14 aprile 2025, n. 568)
+  titolo: Riqualificazione energetica e adeguamento sismico degli edifici pubblici - 2025
+  data: '2025-04-14'
+  url: "https://fesr.regione.emilia-romagna.it/opportunita/opportunita-di-finanziamento/2025/riqualificazione-energetica-e-adeguamento-sismico-degli-edifici-pubblici-2025"
+  stato: vigente
+  etichette:
+  - bando
+  - energia
+  - sismica
+  - vigenza_non_certificata
+fonti_aggiornamento: []

@@ -3,13 +3,13 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quella vigente;
 # 'da_verificare' = estremi o vigenza da confermare da parte dell'amministratore.
 argomento: lavori_pubblici
-versione: "2026.12.4"
+versione: 2026.12.7
 norme:
 - chiave: dlgs-2023-36
   tipo: decreto_legislativo
   estremi: D.Lgs. 31 marzo 2023, n. 36
-  titolo: Codice dei contratti pubblici in attuazione dell'articolo 1 della legge 21 giugno 2022, n. 78, recante
-    delega al Governo in materia di contratti pubblici
+  titolo: Codice dei contratti pubblici in attuazione dell'articolo 1 della legge 21 giugno 2022, n. 78, recante delega al
+    Governo in materia di contratti pubblici
   breve: Codice dei contratti pubblici con i relativi allegati (I.1–V.3)
   urn: "urn:nir:stato:decreto.legislativo:2023-03-31;36"
   celex: null
@@ -27,8 +27,8 @@ norme:
 - chiave: dlgs-2024-209
   tipo: decreto_legislativo
   estremi: D.Lgs. 31 dicembre 2024, n. 209
-  titolo: Disposizioni integrative e correttive al codice dei contratti pubblici, di cui al decreto legislativo
-    31 marzo 2023, n. 36
+  titolo: Disposizioni integrative e correttive al codice dei contratti pubblici, di cui al decreto legislativo 31 marzo 2023,
+    n. 36
   breve: Correttivo al Codice dei contratti pubblici
   urn: "urn:nir:stato:decreto.legislativo:2024-12-31;209"
   celex: null
@@ -75,8 +75,8 @@ norme:
 - chiave: dlgs-2006-163
   tipo: decreto_legislativo
   estremi: D.Lgs. 12 aprile 2006, n. 163
-  titolo: Codice dei contratti pubblici relativi a lavori, servizi e forniture in attuazione delle direttive 2004/17/CE
-    e 2004/18/CE
+  titolo: Codice dei contratti pubblici relativi a lavori, servizi e forniture in attuazione delle direttive 2004/17/CE e
+    2004/18/CE
   breve: Codice dei contratti 2006 (abrogato)
   urn: "urn:nir:stato:decreto.legislativo:2006-04-12;163"
   celex: null
@@ -95,8 +95,8 @@ norme:
 - chiave: dpr-2010-207
   tipo: dpr
   estremi: D.P.R. 5 ottobre 2010, n. 207
-  titolo: Regolamento di esecuzione ed attuazione del decreto legislativo 12 aprile 2006, n. 163, recante «Codice
-    dei contratti pubblici relativi a lavori, servizi e forniture in attuazione delle direttive 2004/17/CE e 2004/18/CE»
+  titolo: Regolamento di esecuzione ed attuazione del decreto legislativo 12 aprile 2006, n. 163, recante «Codice dei contratti
+    pubblici relativi a lavori, servizi e forniture in attuazione delle direttive 2004/17/CE e 2004/18/CE»
   breve: Regolamento di attuazione del Codice 2006 (sostituito dagli allegati del D.Lgs. 36/2023)
   urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2010-10-05;207"
   celex: null
@@ -113,8 +113,8 @@ norme:
 - chiave: dpr-1999-554
   tipo: dpr
   estremi: D.P.R. 21 dicembre 1999, n. 554
-  titolo: Regolamento di attuazione della legge quadro in materia di lavori pubblici 11 febbraio 1994, n. 109, e
-    successive modificazioni
+  titolo: Regolamento di attuazione della legge quadro in materia di lavori pubblici 11 febbraio 1994, n. 109, e successive
+    modificazioni
   breve: Regolamento della legge Merloni (abrogato)
   urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1999-12-21;554"
   celex: null
@@ -147,8 +147,8 @@ norme:
 - chiave: dpr-2000-34
   tipo: dpr
   estremi: D.P.R. 25 gennaio 2000, n. 34
-  titolo: Regolamento recante istituzione del sistema di qualificazione per gli esecutori di lavori pubblici, ai
-    sensi dell'articolo 8 della legge 11 febbraio 1994, n. 109, e successive modificazioni
+  titolo: Regolamento recante istituzione del sistema di qualificazione per gli esecutori di lavori pubblici, ai sensi dell'articolo
+    8 della legge 11 febbraio 1994, n. 109, e successive modificazioni
   breve: Qualificazione SOA 2000 (abrogato)
   urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2000-01-25;34"
   celex: null
@@ -163,8 +163,8 @@ norme:
 - chiave: dm-2000-04-19-145
   tipo: dm
   estremi: D.M. Lavori pubblici 19 aprile 2000, n. 145
-  titolo: Regolamento recante il capitolato generale d'appalto dei lavori pubblici, ai sensi dell'articolo 3, comma
-    5, della legge 11 febbraio 1994, n. 109, e successive modificazioni
+  titolo: Regolamento recante il capitolato generale d'appalto dei lavori pubblici, ai sensi dell'articolo 3, comma 5, della
+    legge 11 febbraio 1994, n. 109, e successive modificazioni
   breve: Capitolato generale d'appalto dei lavori pubblici
   urn: "urn:nir:stato:decreto:2000-04-19;145"
   celex: null
@@ -196,8 +196,8 @@ norme:
 - chiave: dm-2018-03-07-49
   tipo: dm
   estremi: D.M. Infrastrutture e trasporti 7 marzo 2018, n. 49
-  titolo: "Regolamento recante: «Approvazione delle linee guida sulle modalità di svolgimento delle funzioni del\
-    \ direttore dei lavori e del direttore dell'esecuzione»"
+  titolo: 'Regolamento recante: «Approvazione delle linee guida sulle modalità di svolgimento delle funzioni del direttore
+    dei lavori e del direttore dell''esecuzione»'
   breve: Funzioni del direttore dei lavori e del DEC (superato dall'allegato II.14 del D.Lgs. 36/2023)
   urn: "urn:nir:stato:decreto:2018-03-07;49"
   celex: null
@@ -213,8 +213,8 @@ norme:
 - chiave: dm-2017-12-01-560
   tipo: dm
   estremi: D.M. Infrastrutture e trasporti 1 dicembre 2017, n. 560
-  titolo: Modalità e tempi di progressiva introduzione dei metodi e degli strumenti elettronici di modellazione
-    per l'edilizia e le infrastrutture
+  titolo: Modalità e tempi di progressiva introduzione dei metodi e degli strumenti elettronici di modellazione per l'edilizia
+    e le infrastrutture
   breve: BIM negli appalti (superato dall'allegato I.9 del D.Lgs. 36/2023)
   urn: null
   celex: null
@@ -230,8 +230,8 @@ norme:
 - chiave: dpcm-2018-76
   tipo: dpcm
   estremi: D.P.C.M. 10 maggio 2018, n. 76
-  titolo: Regolamento recante modalità di svolgimento, tipologie e soglie dimensionali delle opere sottoposte a
-    dibattito pubblico
+  titolo: Regolamento recante modalità di svolgimento, tipologie e soglie dimensionali delle opere sottoposte a dibattito
+    pubblico
   breve: Dibattito pubblico (superato dall'allegato I.6 del D.Lgs. 36/2023)
   urn: "urn:nir:stato:decreto.del.presidente.del.consiglio.dei.ministri:2018-05-10;76"
   celex: null
@@ -264,8 +264,8 @@ norme:
 - chiave: dm-2013-10-31-143
   tipo: dm
   estremi: D.M. Giustizia 31 ottobre 2013, n. 143
-  titolo: Regolamento recante determinazione dei corrispettivi da porre a base di gara nelle procedure di affidamento
-    di contratti pubblici dei servizi relativi all'architettura ed all'ingegneria
+  titolo: Regolamento recante determinazione dei corrispettivi da porre a base di gara nelle procedure di affidamento di contratti
+    pubblici dei servizi relativi all'architettura ed all'ingegneria
   breve: Vecchi parametri per i corrispettivi dei servizi tecnici
   urn: "urn:nir:stato:decreto:2013-10-31;143"
   celex: null
@@ -281,11 +281,10 @@ norme:
 - chiave: dm-2016-12-02-263
   tipo: dm
   estremi: D.M. Infrastrutture e trasporti 2 dicembre 2016, n. 263
-  titolo: Regolamento recante definizione dei requisiti che devono possedere gli operatori economici per l'affidamento
-    dei servizi di architettura e ingegneria e individuazione dei criteri per garantire la presenza di giovani professionisti,
-    in forma singola o associata, nei gruppi concorrenti ai bandi relativi a incarichi di progettazione, concorsi
-    di progettazione e di idee, ai sensi dell'articolo 24, commi 2 e 5 del decreto legislativo 18 aprile 2016, n.
-    50
+  titolo: Regolamento recante definizione dei requisiti che devono possedere gli operatori economici per l'affidamento dei
+    servizi di architettura e ingegneria e individuazione dei criteri per garantire la presenza di giovani professionisti,
+    in forma singola o associata, nei gruppi concorrenti ai bandi relativi a incarichi di progettazione, concorsi di progettazione
+    e di idee, ai sensi dell'articolo 24, commi 2 e 5 del decreto legislativo 18 aprile 2016, n. 50
   breve: Requisiti degli operatori per i servizi di ingegneria (ora allegato II.12)
   urn: "urn:nir:stato:decreto:2016-12-02;263"
   celex: null
@@ -301,8 +300,8 @@ norme:
 - chiave: dm-2011-11-11-programma
   tipo: dm
   estremi: D.M. Infrastrutture e trasporti 11 novembre 2011
-  titolo: Procedura e schemi-tipo per la redazione e la pubblicazione del programma triennale, dei suoi aggiornamenti
-    annuali e dell'elenco annuale dei lavori pubblici
+  titolo: Procedura e schemi-tipo per la redazione e la pubblicazione del programma triennale, dei suoi aggiornamenti annuali
+    e dell'elenco annuale dei lavori pubblici
   breve: Schemi del programma triennale dei lavori (superato dall'allegato I.5)
   urn: null
   celex: null
@@ -350,8 +349,8 @@ norme:
 - chiave: anac-lg-4
   tipo: linee_guida
   estremi: Linee guida ANAC n. 4 (delibera 26 ottobre 2016, n. 1097)
-  titolo: Procedure per l'affidamento dei contratti pubblici di importo inferiore alle soglie di rilevanza comunitaria,
-    indagini di mercato e formazione e gestione degli elenchi di operatori economici
+  titolo: Procedure per l'affidamento dei contratti pubblici di importo inferiore alle soglie di rilevanza comunitaria, indagini
+    di mercato e formazione e gestione degli elenchi di operatori economici
   breve: Affidamenti sotto soglia e rotazione (Codice 2016)
   urn: null
   celex: null
@@ -367,8 +366,8 @@ norme:
 - chiave: anac-lg-9
   tipo: linee_guida
   estremi: Linee guida ANAC n. 9 (delibera 28 marzo 2018, n. 318)
-  titolo: Monitoraggio delle amministrazioni aggiudicatrici sull'attività dell'operatore economico nei contratti
-    di partenariato pubblico privato
+  titolo: Monitoraggio delle amministrazioni aggiudicatrici sull'attività dell'operatore economico nei contratti di partenariato
+    pubblico privato
   breve: Monitoraggio dei contratti di PPP (Codice 2016)
   urn: null
   celex: null
@@ -386,10 +385,10 @@ norme:
 - chiave: anac-lg-11
   tipo: linee_guida
   estremi: Linee guida ANAC n. 11 (delibera 26 giugno 2019, n. 570)
-  titolo: Indicazioni per la verifica del rispetto del limite di cui all'articolo 177, comma 1, del codice, da parte
-    dei soggetti pubblici o privati titolari di concessioni di lavori, servizi pubblici o forniture già in essere
-    alla data di entrata in vigore del codice non affidate con la formula della finanza di progetto ovvero con procedure
-    di gara ad evidenza pubblica secondo il diritto dell'Unione europea
+  titolo: Indicazioni per la verifica del rispetto del limite di cui all'articolo 177, comma 1, del codice, da parte dei soggetti
+    pubblici o privati titolari di concessioni di lavori, servizi pubblici o forniture già in essere alla data di entrata
+    in vigore del codice non affidate con la formula della finanza di progetto ovvero con procedure di gara ad evidenza pubblica
+    secondo il diritto dell'Unione europea
   breve: Affidamenti dei concessionari (Codice 2016)
   urn: null
   celex: null
@@ -436,8 +435,8 @@ norme:
 - chiave: dlgs-2013-33
   tipo: decreto_legislativo
   estremi: D.Lgs. 14 marzo 2013, n. 33
-  titolo: Riordino della disciplina riguardante il diritto di accesso civico e gli obblighi di pubblicità, trasparenza
-    e diffusione di informazioni da parte delle pubbliche amministrazioni
+  titolo: Riordino della disciplina riguardante il diritto di accesso civico e gli obblighi di pubblicità, trasparenza e diffusione
+    di informazioni da parte delle pubbliche amministrazioni
   breve: Trasparenza amministrativa (amministrazione trasparente, bandi e contratti)
   urn: "urn:nir:stato:decreto.legislativo:2013-03-14;33"
   celex: null
@@ -468,8 +467,8 @@ norme:
 - chiave: dpr-2013-62
   tipo: dpr
   estremi: D.P.R. 16 aprile 2013, n. 62
-  titolo: Regolamento recante codice di comportamento dei dipendenti pubblici, a norma dell'articolo 54 del decreto
-    legislativo 30 marzo 2001, n. 165
+  titolo: Regolamento recante codice di comportamento dei dipendenti pubblici, a norma dell'articolo 54 del decreto legislativo
+    30 marzo 2001, n. 165
   breve: Codice di comportamento dei dipendenti pubblici
   urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2013-04-16;62"
   celex: null
@@ -548,8 +547,7 @@ norme:
 - chiave: dlgs-2002-231
   tipo: decreto_legislativo
   estremi: D.Lgs. 9 ottobre 2002, n. 231
-  titolo: Attuazione della direttiva 2000/35/CE relativa alla lotta contro i ritardi di pagamento nelle transazioni
-    commerciali
+  titolo: Attuazione della direttiva 2000/35/CE relativa alla lotta contro i ritardi di pagamento nelle transazioni commerciali
   breve: Ritardi di pagamento nelle transazioni commerciali
   urn: "urn:nir:stato:decreto.legislativo:2002-10-09;231"
   celex: null
@@ -564,9 +562,9 @@ norme:
 - chiave: dlgs-2012-192
   tipo: decreto_legislativo
   estremi: D.Lgs. 9 novembre 2012, n. 192
-  titolo: Modifiche al decreto legislativo 9 ottobre 2002, n. 231, per l'integrale recepimento della direttiva 2011/7/UE
-    relativa alla lotta contro i ritardi di pagamento nelle transazioni commerciali, a norma dell'articolo 10, comma
-    1, della legge 11 novembre 2011, n. 180
+  titolo: Modifiche al decreto legislativo 9 ottobre 2002, n. 231, per l'integrale recepimento della direttiva 2011/7/UE relativa
+    alla lotta contro i ritardi di pagamento nelle transazioni commerciali, a norma dell'articolo 10, comma 1, della legge
+    11 novembre 2011, n. 180
   breve: Termini di pagamento (recepimento direttiva 2011/7/UE)
   urn: "urn:nir:stato:decreto.legislativo:2012-11-09;192"
   celex: null
@@ -581,8 +579,8 @@ norme:
 - chiave: dl-2012-95
   tipo: decreto_legge
   estremi: D.L. 6 luglio 2012, n. 95
-  titolo: Disposizioni urgenti per la revisione della spesa pubblica con invarianza dei servizi ai cittadini nonché
-    misure di rafforzamento patrimoniale delle imprese del settore bancario
+  titolo: Disposizioni urgenti per la revisione della spesa pubblica con invarianza dei servizi ai cittadini nonché misure
+    di rafforzamento patrimoniale delle imprese del settore bancario
   breve: Spending review (obblighi Consip e centrali di committenza, art. 1)
   urn: "urn:nir:stato:decreto.legge:2012-07-06;95"
   celex: null
@@ -613,8 +611,8 @@ norme:
 - chiave: l-2026-1
   tipo: legge
   estremi: L. 7 gennaio 2026, n. 1
-  titolo: Modifiche alla legge 14 gennaio 1994, n. 20, e altre disposizioni, nonché delega al Governo in materia
-    di funzioni della Corte dei conti e di responsabilità amministrativa e per danno erariale
+  titolo: Modifiche alla legge 14 gennaio 1994, n. 20, e altre disposizioni, nonché delega al Governo in materia di funzioni
+    della Corte dei conti e di responsabilità amministrativa e per danno erariale
   breve: Riforma della Corte dei conti e della responsabilità erariale
   urn: "urn:nir:stato:legge:2026-01-07;1"
   celex: null
@@ -646,7 +644,7 @@ norme:
   tipo: legge
   estremi: L. 11 marzo 1988, n. 67
   titolo: Disposizioni per la formazione del bilancio annuale e pluriennale dello Stato (legge finanziaria 1988)
-  breve: "Art. 20: programma straordinario di investimenti in edilizia sanitaria"
+  breve: 'Art. 20: programma straordinario di investimenti in edilizia sanitaria'
   urn: "urn:nir:stato:legge:1988-03-11;67"
   celex: null
   url: null
@@ -660,8 +658,8 @@ norme:
 - chiave: dl-2021-77
   tipo: decreto_legge
   estremi: D.L. 31 maggio 2021, n. 77
-  titolo: Governance del Piano nazionale di ripresa e resilienza e prime misure di rafforzamento delle strutture
-    amministrative e di accelerazione e snellimento delle procedure
+  titolo: Governance del Piano nazionale di ripresa e resilienza e prime misure di rafforzamento delle strutture amministrative
+    e di accelerazione e snellimento delle procedure
   breve: Governance PNRR e procedure accelerate per gli interventi PNRR/PNC
   urn: "urn:nir:stato:decreto.legge:2021-05-31;77"
   celex: null
@@ -689,8 +687,8 @@ norme:
 - chiave: dl-2019-32
   tipo: decreto_legge
   estremi: D.L. 18 aprile 2019, n. 32
-  titolo: Disposizioni urgenti per il rilancio del settore dei contratti pubblici, per l'accelerazione degli interventi
-    infrastrutturali, di rigenerazione urbana e di ricostruzione a seguito di eventi sismici
+  titolo: Disposizioni urgenti per il rilancio del settore dei contratti pubblici, per l'accelerazione degli interventi infrastrutturali,
+    di rigenerazione urbana e di ricostruzione a seguito di eventi sismici
   breve: Sblocca cantieri (modifiche al Codice 2016)
   urn: "urn:nir:stato:decreto.legge:2019-04-18;32"
   celex: null
@@ -705,9 +703,9 @@ norme:
 - chiave: dl-2022-50
   tipo: decreto_legge
   estremi: D.L. 17 maggio 2022, n. 50
-  titolo: Misure urgenti in materia di politiche energetiche nazionali, produttività delle imprese e attrazione
-    degli investimenti, nonché in materia di politiche sociali e di crisi ucraina
-  breve: "Art. 26: adeguamento straordinario dei prezzi dei lavori (caro materiali)"
+  titolo: Misure urgenti in materia di politiche energetiche nazionali, produttività delle imprese e attrazione degli investimenti,
+    nonché in materia di politiche sociali e di crisi ucraina
+  breve: 'Art. 26: adeguamento straordinario dei prezzi dei lavori (caro materiali)'
   urn: "urn:nir:stato:decreto.legge:2022-05-17;50"
   celex: null
   url: null
@@ -720,9 +718,8 @@ norme:
 - chiave: dl-2021-73
   tipo: decreto_legge
   estremi: D.L. 25 maggio 2021, n. 73
-  titolo: Misure urgenti connesse all'emergenza da COVID-19, per le imprese, il lavoro, i giovani, la salute e i
-    servizi territoriali
-  breve: "Art. 1-septies: compensazioni per i prezzi dei materiali da costruzione"
+  titolo: Misure urgenti connesse all'emergenza da COVID-19, per le imprese, il lavoro, i giovani, la salute e i servizi territoriali
+  breve: 'Art. 1-septies: compensazioni per i prezzi dei materiali da costruzione'
   urn: "urn:nir:stato:decreto.legge:2021-05-25;73"
   celex: null
   url: null
@@ -765,8 +762,8 @@ norme:
 - chiave: dir-2014-25
   tipo: direttiva_ue
   estremi: Direttiva 2014/25/UE
-  titolo: Direttiva sulle procedure d'appalto degli enti erogatori nei settori dell'acqua, dell'energia, dei trasporti
-    e dei servizi postali e che abroga la direttiva 2004/17/CE
+  titolo: Direttiva sulle procedure d'appalto degli enti erogatori nei settori dell'acqua, dell'energia, dei trasporti e dei
+    servizi postali e che abroga la direttiva 2004/17/CE
   breve: Direttiva settori speciali
   urn: null
   celex: 32014L0025
@@ -781,8 +778,8 @@ norme:
 - chiave: dir-2004-18
   tipo: direttiva_ue
   estremi: Direttiva 2004/18/CE
-  titolo: Direttiva relativa al coordinamento delle procedure di aggiudicazione degli appalti pubblici di lavori,
-    di forniture e di servizi
+  titolo: Direttiva relativa al coordinamento delle procedure di aggiudicazione degli appalti pubblici di lavori, di forniture
+    e di servizi
   breve: Vecchia direttiva appalti (abrogata)
   urn: null
   celex: 32004L0018
@@ -820,8 +817,8 @@ norme:
   celex: null
   url: "https://www.gazzettaufficiale.it/eli/id/2022/08/06/22A04307/sg"
   fonte: gu
-  stato: vigente
-  sostituito_da: null
+  stato: abrogato
+  sostituito_da: dm-2025-11-24-cam
   etichette:
   - cam
   - sostenibilita
@@ -830,8 +827,8 @@ norme:
 - chiave: dm-2017-10-11-cam
   tipo: dm
   estremi: D.M. Ambiente 11 ottobre 2017
-  titolo: Criteri ambientali minimi per l'affidamento di servizi di progettazione e lavori per la nuova costruzione,
-    ristrutturazione e manutenzione di edifici pubblici
+  titolo: Criteri ambientali minimi per l'affidamento di servizi di progettazione e lavori per la nuova costruzione, ristrutturazione
+    e manutenzione di edifici pubblici
   breve: CAM edilizia 2017 (sostituiti)
   urn: null
   celex: null
@@ -862,9 +859,9 @@ norme:
 - chiave: dm-2015-12-24-cam
   tipo: dm
   estremi: D.M. Ambiente 24 dicembre 2015
-  titolo: Adozione dei criteri ambientali minimi per l'affidamento di servizi di progettazione e lavori per la nuova
-    costruzione, ristrutturazione e manutenzione di edifici per la gestione dei cantieri della pubblica amministrazione
-    e criteri ambientali minimi per le forniture di ausili per l'incontinenza
+  titolo: Adozione dei criteri ambientali minimi per l'affidamento di servizi di progettazione e lavori per la nuova costruzione,
+    ristrutturazione e manutenzione di edifici per la gestione dei cantieri della pubblica amministrazione e criteri ambientali
+    minimi per le forniture di ausili per l'incontinenza
   breve: CAM edilizia 2015 (sostituiti)
   urn: null
   celex: null
@@ -879,8 +876,8 @@ norme:
 - chiave: dlgs-2008-81
   tipo: decreto_legislativo
   estremi: D.Lgs. 9 aprile 2008, n. 81
-  titolo: Attuazione dell'articolo 1 della legge 3 agosto 2007, n. 123, in materia di tutela della salute e della
-    sicurezza nei luoghi di lavoro
+  titolo: Attuazione dell'articolo 1 della legge 3 agosto 2007, n. 123, in materia di tutela della salute e della sicurezza
+    nei luoghi di lavoro
   breve: Testo unico sicurezza – Titolo IV cantieri (PSC, costi della sicurezza, CSP/CSE)
   urn: "urn:nir:stato:decreto.legislativo:2008-04-09;81"
   celex: null
@@ -907,14 +904,3224 @@ norme:
   - bim
   - progettazione
   tecnodb: []
+- chiave: agid-2023-137
+  tipo: linee_guida
+  estremi: Determinazione AgID n. 137/2023
+  titolo: Requisiti tecnici e modalità di certificazione delle Piattaforme di approvvigionamento digitale ai sensi dell'art.
+    26 del decreto legislativo 31 marzo 2023, n. 36
+  breve: 'Prime regole tecniche delle piattaforme di gara: sostituite dalla determinazione 267/2025'
+  urn: null
+  celex: null
+  url: "https://trasparenza.agid.gov.it/page/103/details/2894/adozione-del-provvedimento-requisiti-tecnici-e-modalita-di-certificazione-delle-piattaforme-di-approvvigionamento-digitale-ai-sensi-dellart-26-del-decreto-legislativo-31-marzo-2023-n-36-recante-codice-dei-contrat"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: Determinazione AgID n. 267/2025
+  etichette:
+  - digitalizzazione
+  - piattaforme
+- chiave: agid-2025-267
+  tipo: linee_guida
+  estremi: Determinazione AgID n. 267/2025
+  titolo: Requisiti tecnici e modalità di certificazione delle Piattaforme di Approvvigionamento Digitale (PAD) ai sensi dell'art.
+    26 del decreto legislativo 31 marzo 2023, n. 36
+  breve: Regole tecniche 2.0 delle piattaforme di gara; sostituiscono la determinazione 137/2023
+  urn: null
+  celex: null
+  url: "https://trasparenza.agid.gov.it/page/103/details/5521/adozione-del-provvedimento-requisiti-tecnici-e-modalita-di-certificazione-delle-piattaforme-di-approvvigionamento-digitale-pad-ai-sensi-dellart-26-del-decreto-legislativo-31-marzo-2023-n-36-e-smi-recante-codice-dei-co"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - digitalizzazione
+  - piattaforme
+  - vigenza_non_certificata
+- chiave: anac-atto-2025-07-02
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 2 luglio 2025
+  titolo: Atto amministrativo a carattere generale ai sensi dell'art. 222 del decreto legislativo 31 marzo 2023, n. 36. Il
+    requisito della formazione delle stazioni appaltanti per l’ottenimento della qualificazione ai sensi del D.lgs. 36/2023
+    come modificato dal D.lgs. 209/2024.
+  breve: Requisito della formazione per qualificare la stazione appaltante
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/280912844/Atto+a+carattere+generale+del+2+luglio+2025+-+qualificazione+stazioni+appaltanti.pdf/d1e0c2a3-0768-f54d-0598-95cc5a038e6a"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualificazione_sa
+  - formazione
+  - vigenza_non_certificata
+- chiave: anac-cnel-2026-08-06
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 6 agosto 2026
+  titolo: Indicazione di possibili clausole sociali da inserire negli atti di gara, volte all’inserimento lavorativo dei detenuti
+    ed ex detenuti in attuazione dell’Accordo interistituzionale tra il Consiglio Nazionale dell’Economia e del Lavoro (CNEL)
+    e l’Autorità Nazionale Anticorruzione (ANAC).
+  breve: Clausole sociali per l'inserimento lavorativo di detenuti ed ex detenuti
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/368569517/Comunicato+congiunto+Anac+Cnel+-+06.08.2026.pdf/0c60db18-47b8-8807-4229-10b1a31388f2"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - clausole_sociali
+  - vigenza_non_certificata
+- chiave: anac-com-2023-09-19
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 19 settembre 2023
+  titolo: Assolvimento obblighi informativi degli affidamenti eseguiti tramite procedure di somma urgenza e protezione civile,
+    ai sensi dell’articolo 140 del Codice (già articolo 163 del decreto legislativo n. 50/2016).
+  breve: 'Somma urgenza e protezione civile: obblighi informativi verso ANAC'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/2129792/Comunicato+del+Presidente+del+19+settembre+2023+-+art.140.dlgs.36.2023.pdf/b164f447-3c1d-fc72-3a35-6cfb395c5e50"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - somma_urgenza
+  - vigenza_non_certificata
+- chiave: anac-com-2023-11-08
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 8 novembre 2023
+  titolo: Indicazioni alle Stazioni Appaltanti in merito all’ammissibilità delle modifiche soggettive del contratto, nel rispetto
+    del principio di rotazione.
+  breve: Modifiche soggettive del contratto e rotazione
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/2129792/Comunicato+del+Presidente+del+8+novembre+2023.pdf/2d71c790-0a04-72e2-4d7e-ed93b7d03961"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - esecuzione
+  - rotazione
+  - vigenza_non_certificata
+- chiave: anac-com-2024-06-05-gratuiti
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 5 giugno 2024
+  titolo: Indicazioni alle stazioni appaltanti in merito alla disciplina dell’affidamento dei contratti a titolo gratuito
+  breve: 'Contratti a titolo gratuito: come affidarli'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/193419755/Comunicato+del+Presidente+del+5+giugno+2024+-+affidamento+contratti+gratuito.pdf/aea5af78-4db1-4b22-e565-955a808d49f9"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedure
+  - vigenza_non_certificata
+- chiave: anac-com-2024-06-05-negoziate
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 5 giugno 2024
+  titolo: Indicazioni in merito ai criteri di selezione degli operatori economici da invitare alle procedure negoziate.
+  breve: Come scegliere gli operatori da invitare alle procedure negoziate
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/193419755/Comunicato+del+Presidente+del+5+giugno+2024+-+procedure+negoziate.pdf/37f61b7b-5787-6701-3335-08f58fed9ff5"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sotto_soglia
+  - vigenza_non_certificata
+- chiave: anac-com-2024-06-24
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 24 giugno 2024
+  titolo: Chiarimenti in merito al principio di rotazione degli affidamenti
+  breve: 'Principio di rotazione negli affidamenti: chiarimenti'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/193419755/Comunicato+del+Presidente+del+24+giugno+2024+-+rotazione+affidamenti.pdf/ae00cff6-f790-1286-e99f-3353274d35ef"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rotazione
+  - sotto_soglia
+  - vigenza_non_certificata
+- chiave: anac-com-2024-07-10-docfap
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 10 luglio 2024
+  titolo: Chiarimenti in merito alle modalità di affidamento dell’incarico di redazione del documento di fattibilità delle
+    alternative progettuali (DOCFAP)
+  breve: Affidamento del documento di fattibilità delle alternative progettuali (DOCFAP)
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/193419755/Comunicato+del+Presidente+del+10+luglio+2024+-+DOCFAP.pdf/272063f7-0641-e246-36e2-18bdc3622556"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - servizi_tecnici
+  - progettazione
+  - vigenza_non_certificata
+- chiave: anac-com-2024-07-10-valore
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 10 luglio 2024
+  titolo: Chiarimenti in merito al calcolo del valore stimato dell’appalto e al conseguente rispetto del divieto di frazionamento
+    degli incarichi per i servizi di ingegneria e architettura.
+  breve: 'Servizi di ingegneria: calcolo del valore stimato e divieto di frazionamento'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/193419755/Comunicato+del+Presidente+del+10+luglio+2024+-+calcolo+valore+stimato+appalto.pdf/05dba150-ce4e-0272-0202-d308611099b2"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - servizi_tecnici
+  - vigenza_non_certificata
+- chiave: anac-com-2024-11-20
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 20 novembre 2024
+  titolo: Chiarimenti in merito all’utilizzo del criterio del minor prezzo nelle procedure di aggiudicazione di lavori sopra
+    soglia.
+  breve: Minor prezzo nelle gare di lavori sopra soglia
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/193419755/Comunicato+del+Presidente+del+20+novembre+2024.pdf/6d462996-45f6-da32-f4e8-82be86ab34ce"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - criteri_aggiudicazione
+  - vigenza_non_certificata
+- chiave: anac-com-2025-01-30-cel
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 30 gennaio 2025
+  titolo: Indicazioni in merito alla compilazione dei Certificati di esecuzione in relazione ai maggiori importi corrisposti
+    a titolo di compensazione e al visto del competente organo preposto alla tutela del bene.
+  breve: 'Certificati di esecuzione: maggiori importi per compensazione prezzi e visto sui beni tutelati'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/280912844/Comunicato+del+Presidente+del+30+gennaio+2025+-+CEL.pdf/b1aedabc-7099-461d-1969-b2ba527ece5d"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cel
+  - revisione_prezzi
+  - vigenza_non_certificata
+- chiave: anac-com-2025-01-30-varianti
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 30 gennaio 2025
+  titolo: Comunicazione all’Anac dei dati informativi sulle modifiche ai contratti e sulle varianti in corso d’opera
+  breve: Comunicazione ad ANAC di modifiche contrattuali e varianti
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/280912844/Comunicato+del+Presidente+del+30+gennaio+2025+-+modifiche+contratti+e+varianti.pdf/7977a9bc-a968-9ffd-1c99-06125d63146b"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - varianti
+  - vigenza_non_certificata
+- chiave: anac-com-2025-03-11
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 11 marzo 2025
+  titolo: Chiarimenti in merito ai termini di conclusione delle procedure di affidamento
+  breve: Termini di conclusione delle procedure di gara
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/280912844/Comunicato+del+Presidente+del+11+marzo+2025.pdf/a278fd60-ac78-1ef8-6d14-8de024ac9223"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedure
+  - vigenza_non_certificata
+- chiave: anac-com-2025-03-19
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 19 marzo 2025
+  titolo: Indicazioni in merito alla modalità di compilazione dei Certificati di esecuzione per gli interventi realizzati
+    nell’ambito di un accordo quadro.
+  breve: Certificati di esecuzione lavori negli accordi quadro
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/280912844/Comunicato+del+Presidente+del+19+marzo+2025+-+Certificati+di+esecuzione+per+interventi+in+accordo+quadro.pdf/e96110fb-1bb3-81c0-94a2-f794958f1137"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cel
+  - accordo_quadro
+  - vigenza_non_certificata
+- chiave: anac-com-2025-03-26
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 26 marzo 2025
+  titolo: Chiarimenti in merito alle modalità di attuazione della normativa sulla tracciabilità finanziaria
+  breve: 'Tracciabilità finanziaria: chiarimenti applicativi'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/280912844/Comunicato+del+Presidente+del+26+marzo+2025+-+Chiarimenti+in+merito+alle+modalit%C3%A0+di+attuazione+della+normativa+sulla+tracciabilit%C3%A0+finanziaria.pdf/f4ac5544-7385-b098-249f-453608a87e56"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - tracciabilita
+  - vigenza_non_certificata
+- chiave: anac-com-2025-04-16
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 16 aprile 2025
+  titolo: Indicazioni riguardanti l'applicazione della disciplina del funzionamento del FVOE come modificata dal d.lgs. n.
+    209/2024
+  breve: 'FVOE dopo il correttivo: cosa si verifica dal fascicolo e cosa no'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/280912844/Comunicato+del+Presidente+del+16+aprile+2025+-+FVOE.pdf/7b1c12a2-6b73-3825-8ddf-176530b2b043"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fvoe
+  - digitalizzazione
+- chiave: anac-com-2025-04-30
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 30 aprile 2025
+  titolo: Chiarimenti e indicazioni operative in merito all’incompatibilità tra lo svolgimento dell’attività di verifica e
+    l’attività di progettazione afferente al medesimo progetto.
+  breve: Incompatibilità tra verifica e progettazione dello stesso progetto
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/280912844/Comunicato+del+Presidente+del+30+aprile+2025+-+Incompatibilit%C3%A0+tra+lo+svolgimento+dell%E2%80%99attivit%C3%A0+di+verifica+e+l%E2%80%99attivit%C3%A0+di+progettazione+afferente+al+medesimo+progetto.pdf/3f6cc7f7-4c17-421c-b9b4-869ad1568781"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - progettazione
+  - verifica
+  - vigenza_non_certificata
+- chiave: anac-com-2025-05-07
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 7 maggio 2025
+  titolo: Indicazioni operative in merito alle novità introdotte dal D.Lgs. 209/2024 alle disposizioni dell’art. 45 del D.Lgs.
+    36/2023 in tema di incentivi per funzioni tecniche
+  breve: 'Incentivi tecnici dopo il correttivo: indicazioni operative'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/280912844/Comunicato+del+Presidente+del+7+maggio+2025+-+Novit%C3%A0+D.Lgs.+209+del+2024+incentivi+funzioni+tecniche.pdf/f344514b-ba67-f927-f35d-8863880c5834"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - incentivi_tecnici
+  - vigenza_non_certificata
+- chiave: anac-com-2025-05-28
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 28 maggio 2025
+  titolo: Indicazioni in ordine al contenuto degli attestati SOA relativi ai consorzi stabili a seguito dell’entrata in vigore
+    del d.lgs. n. 209/2024.
+  breve: 'Consorzi stabili: contenuto degli attestati SOA dopo il correttivo'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/280912844/Comunicato+del+Presidente+del+28+maggio+2025.pdf/53ebd8fd-eb0f-d6d4-8ce9-10067793c9cd"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - soa
+  - qualificazione
+  - vigenza_non_certificata
+- chiave: anac-com-2025-06-18
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 18 giugno 2025
+  titolo: Adozione del provvedimento di prolungamento della proroga di alcuni adempimenti previsti con la Delibera n. 582
+    del 13/12/2023 e con il Comunicato del Presidente del 18/12/2024
+  breve: Proroga dell'uso dell'interfaccia web PCP per alcuni adempimenti di digitalizzazione
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/280912844/Comunicato+del+Presidente+del+18+giugno+2025.pdf/c579adc7-a6d6-6d0e-2ed3-521ccea77245"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - digitalizzazione
+- chiave: anac-com-2025-07-23
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 23 luglio 2025
+  titolo: 'Gestione delle polizze fideiussorie irregolari: cosa sapere'
+  breve: 'Polizze fideiussorie irregolari: cosa controllare'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/280912844/Comunicato+del+Presidente+del+23+luglio+2025+-+polizze+fideiussorie+irregolari.pdf/8ebedb33-d790-884d-88b8-40f27c8e0ba7"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - garanzie
+  - vigenza_non_certificata
+- chiave: anac-com-2025-07-30
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 30 luglio 2025
+  titolo: Implementazione sulla Piattaforma dei Contratti Pubblici di un nuovo modello di comunicazione per l’acquisto di
+    beni infungibili (ABI)
+  breve: 'Acquisto di beni infungibili: scheda sulla piattaforma dei contratti'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/280912844/Comunicato+del+Presidente+del+30+luglio+2025+-+Scheda+ABI.pdf/8a0f88f5-2e95-b02d-b356-d43de2186b49"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - infungibilita
+  - sanita
+  - vigenza_non_certificata
+- chiave: anac-com-2025-12-17
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente del 17 dicembre 2025
+  titolo: Indicazioni alle stazioni appaltanti in merito alla corretta applicazione del decreto ministeriale n. 143 del 25
+    giugno 2021 nel caso di appalti pubblici di lavori nel settore edile.
+  breve: 'Congruità della manodopera in edilizia: come applicare il D.M. 143/2021 negli appalti pubblici'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/280912844/Comunicato+del+Presidente+del+17+dicembre+2025.pdf/6a055a61-702a-ddfa-4284-babc30f576f6"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - congruita
+  - lavoro
+  - vigenza_non_certificata
+- chiave: anac-com-2026-10
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente n. 10 del 6 maggio 2026
+  titolo: La stazione appaltante non deve oscurare alcun dato, notizia o informazione presente nelle piattaforme digitali,
+    salvo in tutto o in parte l’offerta tecnica per la quale l’operatore abbia indicato le relative ragioni e le stesse siano
+    state accolte.
+  breve: 'Accesso agli atti di gara: niente oscuramenti in piattaforma, salvo l''offerta tecnica motivata'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/368569517/Comunicato+del+Presidente+n.+10+del+6+maggio+2026.pdf/9ef08332-86ec-e59c-4bc6-0b9d18608549"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accesso_atti
+  - vigenza_non_certificata
+- chiave: anac-com-2026-14
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente n. 14 del 4 novembre 2026
+  titolo: Attività di verifica ex art. 23, comma 2, dell’allegato II.12 al codice dei contratti pubblici in merito alla corrispondenza
+    tra le categorie riportate nel Certificato di esecuzione lavori (CEL) e quelle indicate nel bando di gara o nella lettera
+    di invito. Chiarimenti e indicazioni operative agli Organismi di attestazione.
+  breve: 'Certificati di esecuzione lavori: le categorie devono corrispondere a quelle del bando'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/368569517/Comunicato+del+Presidente+n.+14+del+4+novembre+2026.pdf/37b9e896-8830-c382-90c8-5b32dcd9a350"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - soa
+  - cel
+  - vigenza_non_certificata
+- chiave: anac-com-2026-15
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente n. 15 del 10 novembre 2026
+  titolo: Chiarimenti in merito alle procedure di affidamento dei lavori a scomputo delle opere di urbanizzazione a carico
+    del privato
+  breve: 'Opere di urbanizzazione a scomputo: come si affidano i lavori'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/368569517/Comunicato+del+Presidente+n.+15+del+10+novembre+2026.pdf/b463e8ab-a0d3-8458-921d-9184c50c00cd"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - urbanizzazione
+  - vigenza_non_certificata
+- chiave: anac-com-2026-2
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente n. 2 del 10 febbraio 2026
+  titolo: Indicazioni alle Stazioni Appaltanti in merito alla corretta identificazione del Ccnl negli atti di gara. In ragione
+    delle segnalazioni che continuano a pervenire, il Consiglio ha ritenuto di ricordare alle Stazioni Appaltanti gli elementi
+    essenziali della normativa applicabile, in attesa di ulteriori chiarimenti che potranno venire da una revisione della
+    relazione al bando tipo e di altri interventi chiarificatori sull’equivalenza contrattuale.
+  breve: Come individuare il CCNL negli atti di gara
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/368569517/Comunicato+del+Presidente+n.+2+del+10+Febbraio+2026.pdf/493305c4-bafc-0496-9f17-74939700d993"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ccnl
+  - vigenza_non_certificata
+- chiave: anac-com-2026-5
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente n. 5 del 11 marzo 2026
+  titolo: Indicazioni in relazione alla definitività delle gravi violazioni rispetto agli obblighi relativi al pagamento delle
+    imposte e tasse ex art. 94, comma 6 e Allegato II.10 del d. lgs. n. 36 del 2023.
+  breve: 'Violazioni fiscali gravi: quando sono definitive'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/368569517/Comunicato+del+Presidente+n.+5+del+11+marzo+2026.pdf/361a4869-e53d-5677-1ac6-4e0f82c323a6"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - vigenza_non_certificata
+- chiave: anac-com-2026-6
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente n. 6 del 24 marzo 2026
+  titolo: Il mancato versamento del contributo unificato dovuto nei giudizi amministrativi, civili e tributari costituisce
+    violazione tributaria e, come tale, è suscettibile di integrare una causa di esclusione dalle procedure di gara ai sensi
+    dell’art. 94, comma 6, e 95, comma 2, del d. lgs. n. 36/2023.
+  breve: 'Contributo unificato non versato: è violazione fiscale ai fini dell''esclusione'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/368569517/Comunicato+del+Presidente+n.+6+del+24+marzo+2026.pdf/5251dd97-3037-f703-e200-61ee94c8c727"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - vigenza_non_certificata
+- chiave: anac-com-2026-7
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente n. 7 del 1° aprile 2026
+  titolo: Valore del coefficiente “R” per l’anno 2026 – Tabella B – Parte I dell’Allegato II.12 al d.lgs. n. 36/2023
+  breve: Coefficiente R per le tariffe SOA 2026
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/368569517/Comunicato+del+Presidente+n.+7+del+1%C2%B0+aprile+2026.pdf/011a8e77-a02d-bafb-71ad-818a53ed9ed3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - soa
+  - vigenza_non_certificata
+- chiave: anac-com-2026-8
+  tipo: circolare
+  estremi: ANAC – comunicato del Presidente n. 8 del 1° aprile 2026
+  titolo: Svolgimento dell’attività di verifica dei requisiti da parte di operatori economici privati terzi diversi dalle
+    stazioni appaltanti
+  breve: Le verifiche dei requisiti spettano alla stazione appaltante, non a soggetti privati terzi
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/368569517/Comunicato+n.+8++del+1+aprile+2026.pdf/3697db0f-641d-3c10-f9f1-a8acaab85cfe"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - fvoe
+  - vigenza_non_certificata
+- chiave: anac-del-2020-1116
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 1116 del 22 dicembre 2020
+  titolo: Schema di "Contratto di concessione per la progettazione, costruzione e gestione di opere pubbliche a diretto utilizzo
+    della Pubblica amministrazione, da realizzare in partenariato pubblico privato"
+  breve: Contratto standard di partenariato per opere pubbliche, con guida (ANAC e Ragioneria generale)
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/211579/Guida.Contratto.PPP.2021.pdf/cd929c2b-7aa8-bbee-f255-f994b7ea3096"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ppp
+  - concessioni
+  - vigenza_non_certificata
+- chiave: anac-del-2023-261
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 261 del 20 giugno 2023
+  titolo: Adozione del provvedimento di cui all’articolo 23, comma 5, del decreto legislativo 31 marzo 2023, n. 36 recante
+    «Individuazione delle informazioni che le stazioni appaltanti sono tenute a trasmettere alla Banca dati nazionale dei
+    contratti pubblici attraverso le piattaforme telematiche e i tempi entro i quali i titolari delle piattaforme e delle
+    banche dati di cui agli articoli 22 e 23, comma 3, del codice garantiscono l’integrazione con i servi
+  breve: Dati da trasmettere alla banca dati nazionale dei contratti (BDNCP) e tempi delle piattaforme
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/94538987/Delibera+n.+261+del+20+giugno+2023+-+Provvedimento+Art+23+-+BDNCP.pdf/0aa92e6b-ac53-a28c-9d08-3c20cd585706"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - digitalizzazione
+  - bdncp
+  - vigenza_non_certificata
+- chiave: anac-del-2023-262
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 262 del 20 giugno 2023
+  titolo: Adozione del provvedimento di cui all’articolo 24, comma 4, del decreto legislativo 31 marzo 2023, n. 36 d’intesa
+    con il Ministero delle infrastrutture e dei trasporti e con l’Agenzia per l’Italia Digitale Il presente provvedimento
+    è pubblicato nella Gazzetta Ufficiale - Serie Generale n. 151 del 30 giugno 2023 ed entra in vigore il 1° luglio 2023.
+    Lo stesso acquista efficacia a decorrere dal 1° gennaio 2024. Fino al 31 dicembre 2023 continua ad
+  breve: 'Fascicolo virtuale dell''operatore economico (FVOE): dati, accesso, regole d''uso'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/94538987/Delibera+n.+262+del+20+giugno+2023+-+Provvedimento+art.+24+-+FVOE.pdf/ef3cacb2-7920-12b8-711c-1bb6394fc59e"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - digitalizzazione
+  - fvoe
+  - vigenza_non_certificata
+- chiave: anac-del-2023-263
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 263 del 20 giugno 2023
+  titolo: Adozione del provvedimento di cui all’articolo 27 del decreto legislativo 31 marzo 2023, n. 36 d’intesa con il Ministero
+    delle infrastrutture e dei trasporti recante «Modalità di attuazione della pubblicità legale degli atti tramite la Banca
+    dati nazionale dei contratti pubblici ». Il presente provvedimento è pubblicato nella Gazzetta Ufficiale - Serie Generale
+    n. 151 del 30 giugno 2023 ed entra in vigore dal 1° luglio 2023.
+  breve: Pubblicità legale di bandi e avvisi tramite la banca dati ANAC
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/94538987/Delibera+n.+263+del+20+giugno+2023+-+Provvedimento+art.+27+Pubblicit%C3%A0+legale.pdf/eebb0da3-5f80-4983-9c1f-d9ddf935e3e2"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - digitalizzazione
+  - pubblicita
+  - vigenza_non_certificata
+- chiave: anac-del-2023-264
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 264 del 20 giugno 2023
+  titolo: Adozione del provvedimento di cui all’articolo 28, comma 4, del decreto legislativo n. 31 marzo 2023, n. 36 recante
+    individuazione delle informazioni e dei dati relativi alla programmazione di lavori, servizi e forniture, nonché alle
+    procedure del ciclo di vita dei contratti pubblici che rilevano ai fini dell’assolvimento degli obblighi di pubblicazione
+    di cui al decreto legislativo 14 marzo 2013, n. 33. Il presente provvedimento – come modificat
+  breve: 'Trasparenza dei contratti: dati da pubblicare in Amministrazione trasparente'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/94538987/Delibera+n.+264+del+20+giugno+2023+-+modificata+da+Del.601-19.12.2023.pdf/7672629f-287e-e776-8854-a454d922027f"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasparenza
+  - vigenza_non_certificata
+- chiave: anac-del-2023-266
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 266 del 20 giugno 2023
+  titolo: Regolamento per l'assegnazione d'ufficio di una stazione appaltante o centrale di committenza qualificata, ai sensi
+    dell'art. 62, comma 10, del d.lgs. 31 marzo 2023, n. 36
+  breve: Assegnazione d'ufficio di una stazione appaltante qualificata
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/141518681/Regolamento+per+l%E2%80%99assegnazione+d%E2%80%99ufficio+di+una+stazione+appaltante+o+centrale+di+committenza+qualificata+-+del.n.266+-+20.06.2023.pdf/0e8dc8dc-1f96-613a-4c63-0aa16604ec41"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: ANAC – delibera n. 334 del 30 luglio 2025
+  etichette:
+  - qualificazione_sa
+- chiave: anac-del-2023-309
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 309 del 27 giugno 2023
+  titolo: Bando tipo n. 1/2023 - Schema di disciplinare di gara. Procedura aperta per l'affidamento di contratti pubblici
+    di servizi e forniture nei settori ordinari di importo superiore alle soglie europee
+  breve: 'Bando tipo n. 1/2023, prima versione: aggiornato nel 2025 e nel 2026'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/94538987/Bando+tipo+n.+1+-+2023+-+Schema+di+disciplinare+di+gara+-+del.309.2023.pdf/640e6487-f4e3-b447-869c-982f2f5c90a1"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: ANAC – delibera n. 148 del 1° aprile 2026
+  etichette:
+  - bandi_tipo
+- chiave: anac-del-2023-582
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 582 del 13 dicembre 2023
+  titolo: Adozione del comunicato relativo all'avvio del processo di digitalizzazione (art. 225, commi 1 e 2, D.Lgs. 36/2023)
+  breve: 'Avvio della digitalizzazione dal 1° gennaio 2024 (con il MIT): PCP, PAD, FVOE'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/94538987/Delibera+n.+582+del+13+dicembre+2023+-+Adozione+comunicato+relativo+avvio+processo+digitalizzazione.pdf/49473a5a-b304-7a06-5090-ea9b787ba3da"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - digitalizzazione
+  - cig
+  - vigenza_non_certificata
+- chiave: anac-del-2023-584
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 584 del 19 dicembre 2023
+  titolo: Indicazioni relative all'obbligo di acquisizione del CIG e di pagamento del contributo in favore dell'Autorità
+  breve: 'Quando serve il CIG e quando si paga il contributo ANAC: testo aggiornato dalla delibera 188/2026'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/404681645/Delibera+n.+584+del+19+dicembre+2023+-+mod.del.188.2026.pdf/7585280f-e051-aa86-6980-c240815ac5b8"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cig
+  - contributo_gara
+- chiave: anac-del-2023-585
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 585 del 19 dicembre 2023
+  titolo: Linee guida sulla tracciabilità dei flussi finanziari ai sensi dell'articolo 3 della legge 13 agosto 2010, n. 136
+    - aggiornamento
+  breve: 'Linee guida tracciabilità, versione 2023: aggiornate con la delibera 176/2026'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/94538987/Delibera+n.+585+del+19+dicembre+2023.pdf/63d34fa5-588f-b5b6-4e41-42c500ee2f41"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: ANAC – delibera n. 176 del 15 aprile 2026
+  etichette:
+  - tracciabilita
+  - cig
+- chiave: anac-del-2023-601
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 601 del 19 dicembre 2023
+  titolo: Modificazione ed integrazione della Delibera n. 264 del 20 giugno 2023 “Adozione del provvedimento di cui all’articolo
+    28, comma 4, del decreto legislativo n. 31 marzo 2023, n. 36 recante individuazione delle informazioni e dei dati relativi
+    alla programmazione di lavori, servizi e forniture, nonché alle procedure del ciclo di vita dei contratti pubblici che
+    rilevano ai fini dell’assolvimento degli obblighi di pubblicazione di cui al decreto legi
+  breve: Modifica la delibera 264/2023 sugli obblighi di trasparenza dei contratti
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/94538987/Delibera+n.+601+del+19+dicembre+2023+-+modifica+Del.264-20.06.2023.pdf/5b1bb19b-8173-5060-798b-65188282df1c"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasparenza
+  - vigenza_non_certificata
+- chiave: anac-del-2023-605
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 605 del 19 dicembre 2023 (aggiornamento 2023 del PNA 2022)
+  titolo: Piano Nazionale Anticorruzione - Aggiornamento 2023
+  breve: 'Aggiornamento 2023 del PNA dedicato ai contratti pubblici: rischi, misure, trasparenza'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/94538987/Delibera+n.+605+del+19+dicembre+2023+-+Aggiornamento+2023+PNA+2022.pdf/ef49f77c-d523-fb53-3f89-391c3fc05ea7"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anticorruzione
+  - trasparenza
+  - vigenza_non_certificata
+- chiave: anac-del-2023-606
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 606 del 19 dicembre 2023
+  titolo: Indicazioni operative per lo svolgimento della verifica di veridicità e autenticità delle garanzie fideiussorie
+    ai sensi dell’articolo 106, comma 3, del decreto legislativo 31/3/2023, n. 36
+  breve: Come verificare che una fideiussione sia autentica
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/94538987/Delibera+n.+606+del+19+dicembre+2023.pdf/973ffc1b-f102-70ba-9f08-de5462125d3f"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - garanzie
+  - vigenza_non_certificata
+- chiave: anac-del-2024-298
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 298 del 17 giugno 2024
+  titolo: Aggiornamento dei prezzi di riferimento del servizio di lavanolo in ambito sanitario– giugno 2024. Fasc. Anac USPEND/2651/2024
+    ( pubblicata nella Gazzetta Ufficiale della Repubblica Italiana - Serie Generale - n. 155 del 4 luglio 2024 ) Riferimenti
+    normativi art. 17, comma 1 del Decreto legge 98/2011 convertito con modificazioni dalla L. 15 luglio 2011, n. 111 Parole
+    chiave
+  breve: Prezzi di riferimento del servizio di lavanolo in sanità
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/190202672/Delibera+n.+298+del+17+giugno+2024.pdf/580a32b2-47f8-8f27-45be-12c75208fa1d"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanita
+  - prezzi_riferimento
+  - vigenza_non_certificata
+- chiave: anac-del-2024-349
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 349 del 17 luglio 2024
+  titolo: Contratto tipo di rendimento energetico o di prestazione energetica (Energy Performance Contract) per gli edifici
+    pubblici (Articolo 200, del D.Lgs. 31 marzo 2023, n. 36). Approvato con Delibera dell’Autorità Nazionale Anticorruzione
+    n. 349 del 17 luglio 2024, con Determina del Ragioniere Generale dello Stato del 22 luglio 2024 e con Nota del Presidente
+    di Enea prot. n. 51288 dell’11 luglio 2024.
+  breve: Contratto tipo di prestazione energetica (EPC) per edifici pubblici, con Ministero dell'economia ed ENEA
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/190203167/Delibera+n.+349+del+17+luglio+2024+-+Contratto+tipo+EPC.pdf/13cbb624-3f5c-c246-1a03-334c383e7994"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ppp
+  - epc
+  - vigenza_non_certificata
+- chiave: anac-del-2024-43
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 43 del 24 gennaio 2024
+  titolo: Approvazione Domanda di partecipazione tipo Procedura aperta per l’affidamento di contratti pubblici di servizi
+    e forniture nei settori ordinari di importo superiore alle soglie europee con il criterio dell’offerta economicamente
+    più vantaggiosa sulla base del miglior rapporto qualità/prezzo. Vedi Delibera n. 309 del 27 giugno 2023 - Bando tipo n.1
+    - 2023
+  breve: Modello tipo di domanda di partecipazione per servizi e forniture
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/190203167/Delibera+n.+43+del+24+gennaio+2024.pdf/00ef4e9e-51cd-516f-011f-d5fa2ada8e8f"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bandi_tipo
+- chiave: anac-del-2024-497
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 497 del 29 ottobre 2024
+  titolo: Indicazioni alle stazioni appaltanti in merito alle modalità di espletamento dei controlli e delle verifiche da
+    svolgere durante la fase esecutiva degli appalti di servizi e forniture.
+  breve: Controlli e verifiche nella fase esecutiva di servizi e forniture
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/190202672/Delibera+n.+497+del+29+ottobre+2024.pdf/15e8098a-0a8a-2599-00f8-f8afdf4cc3f5"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - esecuzione
+  - vigenza_non_certificata
+- chiave: anac-del-2024-552
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 552 del 6 novembre 2024 (regolamento pareri di precontenzioso)
+  titolo: Testo coordinato del Regolamento in materia di pareri di precontenzioso di cui all’articolo 220 del decreto legislativo
+    31 marzo 2023, n. 36, adottato con Delibera del Consiglio dell’Autorità n. 267 del 20 giugno 2023, con le modifiche recate
+    dalla Delibera n. 552 del 6 novembre 2024. (Le disposizioni emendate dalla Delibera n. 552/2024 entrano in vigore, come
+    ivi previsto, il giorno successivo alla pubblicazione nella G.U. dell’avviso di pubblic
+  breve: 'Pareri di precontenzioso: testo coordinato del regolamento'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/190204334/Delibera+n.+552+del+6+novembre+2024.pdf/8f7ce9cb-fad7-13d8-bf2a-505a02e4d223"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anac
+  - contenzioso
+  - vigenza_non_certificata
+- chiave: anac-del-2025-225
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 225 del 14 maggio 2025 (casellario informatico)
+  titolo: Revisione del regolamento per la gestione del Casellario Informatico dei contratti pubblici di lavori, servizi e
+    forniture, ai sensi dell’art. 222, comma 10, del d.lgs. 31 marzo 2023, n. 36, approvato con delibera n. 272 del 20 giugno
+    2023. (avviso pubblicato nella Gazzetta Ufficiale Serie Generale n. 142 del 21 giugno 2025) Vai al Regolamento per la
+    gestione del Casellario informatico dei contratti pubblici di lavori, servizi e forniture
+  breve: 'Casellario informatico dei contratti pubblici: revisione del regolamento'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/299573978/Delibera+n.+225+del+14+maggio+2025.pdf/72342ff3-da6f-bf72-4c5e-63f009801e89"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anac
+  - requisiti
+  - vigenza_non_certificata
+- chiave: anac-del-2025-236
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 236 del 3 giugno 2025
+  titolo: I nuovi criteri previsti per il sistema di qualificazione per la fase di progettazione e affidamento nel d.lgs.
+    36/2023 a seguito dell’entrata in vigore dal D. Lgs 209/2024.
+  breve: Nuovi criteri di qualificazione per progettazione e affidamento dopo il correttivo
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/279767323/Delibera+n.+236+del+3+giugno+2025.pdf/3307d18c-1433-ea15-e633-4e3db4001a55"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualificazione_sa
+  - vigenza_non_certificata
+- chiave: anac-del-2025-31
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 31 del 30 gennaio 2025 (aggiornamento 2024 del PNA 2022)
+  titolo: Piano Nazionale Anticorruzione - Aggiornamento 2024 del PNA 2022
+  breve: Aggiornamento 2024 del PNA 2022
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/285034842/Delibera+n.+31+del+30+gennaio+2025+-+Aggiornamento+2024+PNA+2022.pdf/0b5a19f3-dbdb-613f-75cd-5fcfd259ad03"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anticorruzione
+  - vigenza_non_certificata
+- chiave: anac-del-2025-334
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 334 del 30 luglio 2025
+  titolo: Regolamento dell'Autorità in materia di qualificazione delle stazioni appaltanti, ai sensi degli articoli 62 e 63
+    e dell'Allegato II.4 del decreto legislativo 31 marzo 2023, n. 36
+  breve: 'Regolamento sulla qualificazione delle stazioni appaltanti: requisiti, controlli, sanzioni, assegnazione d''ufficio'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/299573978/Regolamento+dell%E2%80%99Autorit%C3%A0+in+materia+di+qualificazione+delle+stazioni+appaltanti+-+Del.334-30.07.2025.pdf/96b1d1ad-cad4-e3ec-f694-3b0a2d683c01"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualificazione_sa
+  - vigenza_non_certificata
+- chiave: anac-del-2025-365
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 365 del 16 settembre 2025
+  titolo: Bando tipo n. 1/2023 aggiornato al decreto legislativo 31 dicembre 2024, n. 209 - Schema di disciplinare di gara
+  breve: 'Bando tipo n. 1/2023 adeguato al correttivo: aggiornato di nuovo con la delibera 148/2026'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/336190007/Bando+tipo+n.+1.2023+agg.+al+dl+31.12.2024+n.209+-+Schema+disciplinare+gara+-+del.365.2025.pdf/ec669e07-715b-d874-8f8c-f11da8614466"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: ANAC – delibera n. 148 del 1° aprile 2026
+  etichette:
+  - bandi_tipo
+- chiave: anac-del-2025-413
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 413 del 22 ottobre 2025
+  titolo: Aggiornamento e revisione del “Manuale sull’attività di qualificazione per l’esecuzione di lavori pubblici di importo
+    superiore a 150.000 euro” adottato con il Comunicato del Presidente del 16 ottobre 2014, pubblicato nella GURI il 28 ottobre
+    2014.
+  breve: 'Manuale SOA aggiornato: qualificazione per lavori oltre 150.000 euro'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/279767323/Delibera+413+del+22+ottobre+2025.pdf/3ca3937b-1361-68d6-be74-99383dfa8fe7"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - soa
+  - qualificazione
+  - vigenza_non_certificata
+- chiave: anac-del-2025-448
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 448 dell'11 novembre 2025 (regolamento vigilanza contratti pubblici)
+  titolo: Testo consolidato del Regolamento sull'esercizio dell’attività di vigilanza in materia di contratti pubblici, approvato
+    con la Delibera n. 270 del 20 giugno 2023, con le modificazioni apportate con la Delibera n. 346 del 3 luglio 2024, con
+    la Delibera n. 262 del 3 giugno 2025 e con la Delibera n. 448 del 11 novembre 2025. (pubblicato nella Gazzetta Ufficiale
+    - Serie Generale n. 281 del 3 dicembre 2025)
+  breve: 'Vigilanza di ANAC sui contratti pubblici: testo consolidato del regolamento'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/299573978/Delibera+448+del+11+novembre+2025.pdf/23b56dce-cc08-eb6a-040b-3ce5cc89965d"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anac
+  - vigenza_non_certificata
+- chiave: anac-del-2025-524
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 524 del 22 dicembre 2025
+  titolo: Attuazione dell’art. 1, commi 65 e 67, della legge 23 dicembre 2005, n. 266, per l’anno 2026. Indicazioni relative
+    all’obbligo di acquisizione del CIG e di pagamento del contributo in favore dell’Autorità. ( pubblicata in Gazzetta Ufficiale
+    Serie Generale Serie Generale n. 112 del 16 maggio 2026 ) Riferimenti normativi Articoli 23 e 222, commi 3 e 12 del decreto
+    legislativo del 31/3/2023, n. 36 (Codice dei contratti pubblici); legge 23 dicembre 2
+  breve: 'Contributo di gara ANAC per il 2026: importi per stazioni appaltanti e operatori'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/279767323/Delibera+n.+524+del+22+dicembre+2025.pdf/ce018e7f-174e-e101-0711-340e45f5d2f8"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contributo_gara
+  - cig
+  - vigenza_non_certificata
+- chiave: anac-del-2026-148
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 148 del 1° aprile 2026
+  titolo: Approvazione delle modifiche e integrazioni apportate allo «Schema di Bando tipo n. 1/2023 aggiornato al decreto
+    legislativo 31 dicembre 2024 n. 209» a seguito del parere del Consiglio di Stato n. 61 del 13 gennaio 2026, dell’entrata
+    in vigore della legge n. 132 del 23 settembre 2025 in tema di intelligenza artificiale e della progressiva applicabilità
+    del Regolamento (UE) 2024/1689 (regolamento sull'intelligenza artificiale). Procedura aperta pe
+  breve: 'Bando tipo n. 1/2023 (servizi e forniture sopra soglia) aggiornato: disciplinare oggi da usare'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/396431241/Delibera+n.+148+del+1+aprile+2026.pdf/c0f63c23-0b89-449c-f722-8f06a38ce3b1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bandi_tipo
+  - vigenza_non_certificata
+- chiave: anac-del-2026-153
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 153 del 15 aprile 2026
+  titolo: Schema di disciplinare di gara. Procedura aperta per l’affidamento di contratti pubblici di servizi di architettura
+    e ingegneria di importo pari o superiore alle soglie di rilevanza europea di cui all’articolo 14 del decreto legislativo
+    31 marzo 2023, n. 36 con il criterio dell’offerta economicamente più vantaggiosa sulla base del miglior rapporto qualità/prezzo.
+    Approvato dal Consiglio dell’Autorità con delibera n. 153 del 15 aprile 2026. ( comu
+  breve: 'Bando tipo n. 2/2026: disciplinare per servizi di architettura e ingegneria sopra soglia'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/396430602/Bando+tipo+n.+2-2026+-+del.153-15.04.2026-v.1.pdf/5de0d5f9-22f6-bd5c-1896-971f2d78fca9"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bandi_tipo
+  - servizi_tecnici
+  - vigenza_non_certificata
+- chiave: anac-del-2026-176
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 176 del 15 aprile 2026
+  titolo: Nuovo aggiornamento della Determinazione n. 4 del 7 luglio 2011 recante Linee guida sulla tracciabilità dei flussi
+    finanziari ai sensi dell’articolo 3 della legge 13 agosto 2010, n. 136, già aggiornata con delibera n. 556 del 31 maggio
+    2017, con delibera n. 371 del 2022 e con delibera n. 585 del 2023 (avviso pubblicato nella Gazzetta Ufficiale - Serie
+    Generale n. 129 del 6 giugno 2026)
+  breve: 'Linee guida sulla tracciabilità dei flussi finanziari, testo aggiornato: conti dedicati, CIG, casi esclusi'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/404688193/Delibera+n.+176+del+15+aprile+2026.pdf/288f45c5-53ff-9a21-8c59-a467c4794dfb"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - tracciabilita
+  - cig
+  - vigenza_non_certificata
+- chiave: anac-del-2026-188
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 188 del 15 aprile 2026
+  titolo: Aggiornamento al decreto legislativo n. 109 del 31 dicembre 2024 della Delibera n. 584 del 2023 recante «Indicazioni
+    relative all’obbligo di acquisizione del CIG e di pagamento del contributo in favore dell’Autorità per le fattispecie
+    escluse dall’ambito di applicazione del codice dei contratti pubblici»
+  breve: Aggiorna al correttivo le indicazioni su obbligo di CIG e contributo ANAC (delibera 584/2023)
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/404681645/Delibera+n.+188+del+15+aprile+2026.pdf/815ed480-00b4-be75-676c-1004a2eea51e"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cig
+  - contributo_gara
+  - vigenza_non_certificata
+- chiave: anac-del-2026-210
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 210 del 25 maggio 2026 (regolamento sanzionatorio contratti pubblici)
+  titolo: Revisione del regolamento sull'esercizio del potere sanzionatorio dell'Autorità in materia di contratti pubblici
+    di cui al decreto legislativo 31 marzo 2023, n. 36
+  breve: 'Potere sanzionatorio di ANAC sui contratti pubblici: testo rivisto nel 2026'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/374463219/Delibera+n.210+del+25+maggio+2026.pdf/79b9d68e-5bf7-2a88-d1b0-fe21ac343581"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anac
+  - sanzioni
+  - vigenza_non_certificata
+- chiave: anac-del-2026-211
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 211 del 25 maggio 2026
+  titolo: Indicazioni per prevenire e gestire il conflitto di interessi nell’ambito del settore sanitario Fasc. 2025-003641
+  breve: 'Conflitto di interessi nel settore sanitario: come prevenirlo e gestirlo'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/374463219/Delibera+n.+211+del+25+maggio+2026.pdf/6195fad5-e52e-9a03-34d0-d44fd2320caf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanita
+  - conflitto_interessi
+  - vigenza_non_certificata
+- chiave: anac-del-2026-258
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 258 del 7 luglio 2026
+  titolo: 'Indicazioni in merito al conferimento dell’incarico di componente dei collegi consultivi tecnici: gestione del
+    conflitto di interessi e limiti al numero degli incarichi. ( pubblicata nella Gazzetta Ufficiale della Repubblica Italiana
+    Serie Generale n. 175 del 30 luglio 2026 )'
+  breve: 'Collegio consultivo tecnico: conflitti di interesse e limite agli incarichi'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/374463219/Delibera+n.+258+del+7+luglio+2026.pdf/5983418d-7422-19f2-adaa-caf4cc454e27"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cct
+  - conflitto_interessi
+  - vigenza_non_certificata
+- chiave: anac-del-2026-278
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 278 del 7 luglio 2026
+  titolo: Indicazioni alle stazioni appaltanti sulla corretta individuazione, nel bando di gara, delle categorie di qualificazione
+    per i lavori pubblici e delle relative classifiche. Riferimenti normativi Articoli 100 e 119 del decreto legislativo n.
+    36/2023 – Allegati I.7 e II.12 al decreto legislativo 36/2023.
+  breve: Come indicare nel bando categorie e classifiche SOA dei lavori
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/374463219/Delibera+n.+278+del+7+luglio+2026.pdf/8de3d723-b0cc-3d95-05c2-f879dd87dac2"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualificazione
+  - soa
+  - vigenza_non_certificata
+- chiave: anac-del-2026-318
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 318 del 29 luglio 2026
+  titolo: Catalogo dei rischi corruttivi e delle misure di prevenzione nel settore sanitario. Approvato dal Consiglio con
+    Delibera n. 318 del 29 luglio 2026. (vedi anche la Consultazione on line )
+  breve: Catalogo dei rischi corruttivi in sanità e misure di prevenzione
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/374463219/Delibera+n.+318+del+29+luglio+2026+-+Rischi+corruttivi+e+prevenzione+settore+sanitario.pdf/80721232-c151-7cf0-04f4-ce3b85a5e705"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanita
+  - anticorruzione
+  - vigenza_non_certificata
+- chiave: anac-del-2026-438
+  tipo: linee_guida
+  estremi: ANAC – delibera n. 438 del 4 novembre 2026 (linee guida pantouflage)
+  titolo: Aggiornamento delle Linee guida n. 1 in tema di c.d. divieto di pantouflage approvate con delibera n. 493 del 25
+    settembre 2024 a seguito dell’introduzione della fattispecie di cui all’art. 3, comma 3-bis, d.l. n. 25/2025, conv. in
+    L. n. 69/2025. Linee Guida n. 1 in tema di c.d. divieto di pantouflage di cui all’articolo 53, comma 16-ter, d.lgs. 165/2001,
+    nonché all’articolo 3, comma 3-bis, del decreto-legge 14 marzo 2025, n. 25, convertito con m
+  breve: 'Divieto di pantouflage: linee guida aggiornate'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/473852103/Del.+n.+438+del+4+novembre+2026+-+aggiornamento+Linee+Guida+Pantouflage.pdf/f5d8abe7-8175-2ca3-c3c8-93a81e246ea3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anticorruzione
+  - conflitto_interessi
+  - vigenza_non_certificata
+- chiave: anac-pna-2025
+  tipo: linee_guida
+  estremi: ANAC – Piano nazionale anticorruzione 2025 (delibera 28 gennaio 2026, n. 19)
+  titolo: Piano Nazionale Anticorruzione 2025
+  breve: 'PNA 2025: strategia 2026-2028, con indicazioni su contratti pubblici e conflitti di interesse'
+  urn: null
+  celex: null
+  url: "https://www.anticorruzione.it/documents/91439/368568988/Piano+Nazionale+Anticorruzione+-+2025+firmato.pdf/1688c156-3f97-60d2-e5b8-9d23c1ab5b74"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anticorruzione
+  - trasparenza
+  - vigenza_non_certificata
+- chiave: cipe-2020-63
+  tipo: linee_guida
+  estremi: Delibera CIPE 26 novembre 2020, n. 63
+  titolo: Attuazione dell'articolo 11, commi 2-bis, 2-ter, 2-quater e 2-quinquies, della legge 16 gennaio 2003, n. 3, come
+    modificato dall'articolo 41, comma 1, del decreto-legge 16 luglio 2020, n. 76
+  breve: 'CUP obbligatorio negli atti che finanziano o autorizzano investimenti pubblici: regole e nullità'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/04/08/21A02062/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cup
+  - monitoraggio
+- chiave: circ-mase-2026-04-10-cam
+  tipo: circolare
+  estremi: Circolare MASE 10 aprile 2026, n. 77569
+  titolo: Circolare avente ad oggetto il decreto ministeriale 24 novembre 2025, recante «Adozione dei criteri ambientali minimi
+    per l'affidamento di servizi di progettazione e affidamento di lavori per interventi edilizi». Chiarimenti applicativi
+    sugli articoli 1 e 2
+  breve: 'CAM edilizia 2025: a quali gare e progetti si applicano e regime transitorio'
+  urn: null
+  celex: null
+  url: "https://www.mase.gov.it/portale/documents/d/guest/2026_04_10_cam_circolare-pdf"
+  fonte: mase
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cam
+  - vigenza_non_certificata
+- chiave: circ-mit-2023-298
+  tipo: circolare
+  estremi: Circolare MIT 20 novembre 2023, n. 298
+  titolo: Chiarimenti in merito alla portata normativa delle disposizioni di cui all'art. 50 del decreto legislativo 31 marzo
+    2023, n. 36, che disciplinano le procedure per l'affidamento dei contratti pubblici di importo inferiore alle soglie
+  breve: 'Sotto soglia: le procedure ordinarie restano possibili'
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/nfsmitgov/files/media/normativa/2023-11/circolare-298.20-11-2023_0.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sotto_soglia
+  - vigenza_non_certificata
+- chiave: circ-mit-2024-279
+  tipo: circolare
+  estremi: Circolare MIT 18 novembre 2024, n. 279
+  titolo: Orientamenti e indicazioni operative per la qualificazione delle stazioni appaltanti ai sensi del Codice dei contratti
+    pubblici (d.lgs. 36/2023)
+  breve: 'Qualificazione delle stazioni appaltanti: ricostruzione delle norme e schede'
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/nfsmitgov/files/media/normativa/2024-11/m_inf.A866FAA.REG_DECRETI%28R%29.0000279.18-11-2024.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualificazione_sa
+  - vigenza_non_certificata
+- chiave: circ-mit-2026-22107
+  tipo: circolare
+  estremi: Circolare MIT 4 novembre 2026, n. 22107
+  titolo: Articolo 26 del decreto-legge 17 maggio 2022, n. 50 - Natura dell'istituto, criteri interpretativi e indicazioni
+    operative per la corretta applicazione del meccanismo straordinario di aggiornamento dei prezzi
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/nfsmitgov/files/media/normativa/2026-11/m_inf.AAAB044.REGISTRO%20UFFICIALE.I.0022107.04-11-2026.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - revisione_prezzi
+  - vigenza_non_certificata
+- chiave: com-mit-2023-6212
+  tipo: circolare
+  estremi: Comunicato MIT 30 giugno 2023, n. 6212
+  titolo: Linee guida per la compilazione del modello di formulario di Documento di Gara unico Europeo (DGUE)
+  breve: 'DGUE digitale: come compilarlo con il nuovo Codice'
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/nfsmitgov/files/media/normativa/2023-10/M_INFR.REG_.REGISTRO%20UFFICIALE%206212%20del%2030-06-2023.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - dgue
+  - vigenza_non_certificata
+- chiave: dd-mit-2026-1317
+  tipo: dm
+  estremi: D.D. Infrastrutture e trasporti 22 giugno 2026, n. 1317
+  titolo: Procedimento per l'istituzione dell'elenco dei soggetti disponibili ad assumere l'incarico di componente o presidente
+    del Collegio Consultivo Tecnico su nomina o designazione del MIT
+  breve: Elenco MIT dei componenti del collegio consultivo tecnico
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/nfsmitgov/files/media/normativa/2026-07/Decreto%20Procedimento%20elenco%20CCT_signed.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cct
+  - vigenza_non_certificata
+- chiave: dd-mit-2026-743
+  tipo: dm
+  estremi: D.D. Infrastrutture e trasporti 30 marzo 2026, n. 743
+  titolo: Adozione dei singoli indici di costo delle lavorazioni individuati dall'ISTAT sulla base delle Tipologie Omogenee
+    di Lavorazioni di cui alla Tabella A dell'allegato II.2-bis del Codice (art. 60, c. 4, D.Lgs. 36/2023)
+  breve: Indici TOL per la revisione prezzi dei lavori
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/nfsmitgov/files/media/normativa/2026-04/DD%20743%20del%2030-03-2026%20Decreto%20adozione%20nuovi%20indici%20costi%20TOL.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - revisione_prezzi
+  - vigenza_non_certificata
+- chiave: del-2018-11-21-18a08002
+  tipo: linee_guida
+  estremi: Delibera Autorita' nazionale anticorruzione 21 novembre 2018
+  titolo: Approvazione definitiva dell'Aggiornamento 2018 al Piano Nazionale Anticorruzione. (Delibera n. 1074).
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/12/21/18A08002/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: del-2021-11-24-21a07513
+  tipo: linee_guida
+  estremi: Delibera Autorita' nazionale anticorruzione 24 novembre 2021
+  titolo: Schema di disciplinare di gara - Procedura aperta telematica per l'affidamento di contratti pubblici di servizi
+    e forniture nei settori ordinari sopra soglia comunitaria con il criterio dell'offerta economicamente piu' vantaggiosa
+    sulla base del miglior rapporto qualita'/prezzo. (Bando-tipo n. 1/2021).
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/12/24/21A07513/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: del-2022-07-20-22a04321
+  tipo: linee_guida
+  estremi: Delibera Autorita' nazionale anticorruzione 20 luglio 2022
+  titolo: Aggiornamento del Bando tipo n. 1/2021. Schema di disciplinare di gara - Procedura aperta telematica per l'affidamento
+    di contratti pubblici di servizi e forniture nei settori ordinari sopra soglia comunitaria con il criterio dell'offerta
+    economicamente piu' vantaggiosa sulla base del miglior rapporto qualita'/prezzo. (Delibera n. 332).
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/08/04/22A04321/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dir-1989-665
+  tipo: direttiva_ue
+  estremi: Direttiva 89/665/CEE
+  titolo: Direttiva 89/665/CEE del Consiglio, del 21 dicembre 1989, che coordina le disposizioni relative all'applicazione
+    delle procedure di ricorso in materia di aggiudicazione degli appalti pubblici
+  breve: Direttiva ricorsi negli appalti
+  urn: null
+  celex: 31989L0665
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contenzioso
+- chiave: dir-2007-66
+  tipo: direttiva_ue
+  estremi: Direttiva 2007/66/CE
+  titolo: Direttiva 2007/66/CE dell'11 dicembre 2007, che modifica le direttive 89/665/CEE e 92/13/CEE per quanto riguarda
+    il miglioramento dell'efficacia delle procedure di ricorso in materia d'aggiudicazione degli appalti pubblici
+  breve: 'Direttiva ricorsi: termine dilatorio (standstill) e inefficacia del contratto'
+  urn: null
+  celex: 32007L0066
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contenzioso
+- chiave: dir-2009-81
+  tipo: direttiva_ue
+  estremi: Direttiva 2009/81/CE
+  titolo: Direttiva 2009/81/CE del Parlamento europeo e del Consiglio del 13 luglio 2009 relativa al coordinamento delle procedure
+    per l'aggiudicazione di taluni appalti nei settori della difesa e della sicurezza
+  breve: Appalti della difesa e sicurezza
+  urn: null
+  celex: 32009L0081
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - settori_speciali
+- chiave: dir-2011-7
+  tipo: direttiva_ue
+  estremi: Direttiva 2011/7/UE
+  titolo: Direttiva 2011/7/UE del Parlamento europeo e del Consiglio, del 16 febbraio 2011, relativa alla lotta contro i ritardi
+    di pagamento nelle transazioni commerciali (rifusione)
+  breve: 'Ritardi di pagamento: termini di 30 e 60 giorni (sanità) e interessi'
+  urn: null
+  celex: 32011L0007
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pagamenti
+  - sanita
+- chiave: dir-2014-55
+  tipo: direttiva_ue
+  estremi: Direttiva 2014/55/UE
+  titolo: Direttiva 2014/55/UE del Parlamento europeo e del Consiglio, del 16 aprile 2014, relativa alla fatturazione elettronica
+    negli appalti pubblici
+  breve: Fattura elettronica europea negli appalti
+  urn: null
+  celex: 32014L0055
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fattura_elettronica
+- chiave: dl-1992-06-08-306
+  tipo: decreto_legge
+  estremi: D.L. 8 giugno 1992, n. 306
+  titolo: Modifiche urgenti al nuovo codice di procedura penale e provvedimenti di contrasto alla criminalita' mafiosa.
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:1992-06-08;306"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dl-2010-187
+  tipo: decreto_legge
+  estremi: D.L. 12 novembre 2010, n. 187
+  titolo: Misure urgenti in materia di sicurezza
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2010-11-12;187"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - tracciabilita
+- chiave: dl-2012-02-09-5
+  tipo: decreto_legge
+  estremi: D.L. 9 febbraio 2012, n. 5
+  titolo: Disposizioni urgenti in materia di semplificazione e di sviluppo.
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2012-02-09;5"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dl-2012-03-02-16
+  tipo: decreto_legge
+  estremi: D.L. 2 marzo 2012, n. 16
+  titolo: Disposizioni urgenti in materia di semplificazioni tributarie, di efficientamento e potenziamento delle procedure
+    di accertamento.
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2012-03-02;16"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dl-2012-06-06-73
+  tipo: decreto_legge
+  estremi: D.L. 6 giugno 2012, n. 73
+  titolo: Disposizioni urgenti in materia di qualificazione delle imprese e di garanzia globale di esecuzione.
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2012-06-06;73"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dl-2012-1
+  tipo: decreto_legge
+  estremi: D.L. 24 gennaio 2012, n. 1
+  titolo: Disposizioni urgenti per la concorrenza, lo sviluppo delle infrastrutture e la competitività
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2012-01-24;1"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - equo_compenso
+  - parametri
+- chiave: dl-2014-66
+  tipo: decreto_legge
+  estremi: D.L. 24 aprile 2014, n. 66
+  titolo: Misure urgenti per la competitività e la giustizia sociale
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2014-04-24;66"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - centrali_committenza
+  - sanita
+- chiave: dl-2014-90
+  tipo: decreto_legge
+  estremi: D.L. 24 giugno 2014, n. 90
+  titolo: Misure urgenti per la semplificazione e la trasparenza amministrativa e per l'efficienza degli uffici giudiziari
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2014-06-24;90"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anac
+  - antimafia
+- chiave: dl-2021-05-06-59
+  tipo: decreto_legge
+  estremi: D.L. 6 maggio 2021, n. 59
+  titolo: Misure urgenti relative al Fondo complementare al Piano nazionale di ripresa e resilienza e altre misure urgenti
+    per gli investimenti.
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2021-05-06;59"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dl-2021-11-06-152
+  tipo: decreto_legge
+  estremi: D.L. 6 novembre 2021, n. 152
+  titolo: Disposizioni urgenti per l'attuazione del Piano nazionale di ripresa e resilienza (PNRR) e per la prevenzione delle
+    infiltrazioni mafiose.
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2021-11-06;152"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dl-2022-04-30-36
+  tipo: decreto_legge
+  estremi: D.L. 30 aprile 2022, n. 36
+  titolo: Ulteriori misure urgenti per l'attuazione del Piano nazionale di ripresa e resilienza (PNRR).
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2022-04-30;36"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dl-2022-06-21-73
+  tipo: decreto_legge
+  estremi: D.L. 21 giugno 2022, n. 73
+  titolo: Misure urgenti in materia di semplificazioni fiscali e di rilascio del nulla osta al lavoro, Tesoreria dello Stato
+    e ulteriori disposizioni finanziarie e sociali.
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2022-06-21;73"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dl-2022-21
+  tipo: decreto_legge
+  estremi: D.L. 21 marzo 2022, n. 21
+  titolo: Misure urgenti per contrastare gli effetti economici e umanitari della crisi ucraina
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2022-03-21;21"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - revisione_prezzi
+- chiave: dl-2022-4
+  tipo: decreto_legge
+  estremi: D.L. 27 gennaio 2022, n. 4
+  titolo: Misure urgenti in materia di sostegno alle imprese e agli operatori economici [...] nonché per il contenimento degli
+    effetti degli aumenti dei prezzi nel settore elettrico
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2022-01-27;4"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - revisione_prezzi
+- chiave: dl-2023-13
+  tipo: decreto_legge
+  estremi: D.L. 24 febbraio 2023, n. 13
+  titolo: Disposizioni urgenti per l'attuazione del Piano nazionale di ripresa e resilienza (PNRR) e del Piano nazionale degli
+    investimenti complementari al PNRR (PNC)
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2023-02-24;13"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pnrr
+  - pagamenti
+- chiave: dl-2023-69
+  tipo: decreto_legge
+  estremi: D.L. 13 giugno 2023, n. 69
+  titolo: Disposizioni urgenti per l'attuazione di obblighi derivanti da atti dell'Unione europea e da procedure di infrazione
+  breve: Decreto salva infrazioni 2023, convertito dalla L. 103/2023, con norme anche su appalti e pagamenti
+  urn: "urn:nir:stato:decreto.legge:2023-06-13;69"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - pagamenti
+- chiave: dl-2024-12-31-208
+  tipo: decreto_legge
+  estremi: D.L. 31 dicembre 2024, n. 208
+  titolo: Misure organizzative urgenti per fronteggiare situazioni di particolare emergenza, nonche' per l'attuazione del
+    Piano nazionale di ripresa e resilienza.
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2024-12-31;208"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dl-2024-19
+  tipo: decreto_legge
+  estremi: D.L. 2 marzo 2024, n. 19
+  titolo: Ulteriori disposizioni urgenti per l'attuazione del Piano nazionale di ripresa e resilienza (PNRR)
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2024-03-02;19"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pnrr
+  - patente_crediti
+  - pagamenti
+- chiave: dl-2024-202
+  tipo: decreto_legge
+  estremi: D.L. 27 dicembre 2024, n. 202
+  titolo: Disposizioni urgenti in materia di termini normativi
+  breve: Milleproroghe 2025, convertito dalla L. 21 febbraio 2025, n. 15
+  urn: "urn:nir:stato:decreto.legge:2024-12-27;202"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - proroghe
+- chiave: dl-2025-127
+  tipo: decreto_legge
+  estremi: D.L. 9 settembre 2025, n. 127
+  titolo: Misure urgenti per la riforma dell'esame di Stato del secondo ciclo di istruzione e per il regolare avvio dell'anno
+    scolastico 2025/2026
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2025-09-09;127"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice
+  - modifiche
+- chiave: dl-2025-200
+  tipo: decreto_legge
+  estremi: D.L. 31 dicembre 2025, n. 200
+  titolo: Disposizioni urgenti in materia di termini normativi
+  breve: Milleproroghe 2026, convertito dalla L. 27 febbraio 2026, n. 26
+  urn: "urn:nir:stato:decreto.legge:2025-12-31;200"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - proroghe
+- chiave: dl-2025-25
+  tipo: decreto_legge
+  estremi: D.L. 14 marzo 2025, n. 25
+  titolo: Disposizioni urgenti in materia di reclutamento e funzionalità delle pubbliche amministrazioni
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2025-03-14;25"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice
+  - modifiche
+- chiave: dl-2025-73
+  tipo: decreto_legge
+  estremi: D.L. 21 maggio 2025, n. 73
+  titolo: Misure urgenti per garantire la continuità nella realizzazione di infrastrutture strategiche e nella gestione di
+    contratti pubblici
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2025-05-21;73"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice
+  - modifiche
+  - cct
+- chiave: dl-2026-107
+  tipo: decreto_legge
+  estremi: D.L. 26 giugno 2026, n. 107
+  titolo: Disposizioni urgenti per interventi infrastrutturali e per l'attuazione del Piano nazionale di ripresa e resilienza
+    (PNRR), nonché ulteriori disposizioni finanziarie urgenti
+  breve: D.L. Infrastrutture e PNRR 2026, convertito dalla L. 7 agosto 2026, n. 152
+  urn: "urn:nir:stato:decreto.legge:2026-06-26;107"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pnrr
+- chiave: dl-2026-19
+  tipo: decreto_legge
+  estremi: D.L. 19 febbraio 2026, n. 19
+  titolo: Ulteriori disposizioni urgenti per l'attuazione del Piano nazionale di ripresa e resilienza (PNRR) e in materia
+    di politiche di coesione
+  breve: 'Decreto PNRR 2026: ultime semplificazioni e chiusura degli interventi'
+  urn: "urn:nir:stato:decreto.legge:2026-02-19;19"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pnrr
+- chiave: dl-2026-200
+  tipo: decreto_legge
+  estremi: D.L. 6 novembre 2026, n. 200
+  titolo: Misure urgenti per assicurare la continuità delle funzioni dell'Autorità nazionale anticorruzione (ANAC)
+  breve: Proroga degli organi e continuità delle funzioni di ANAC
+  urn: "urn:nir:stato:decreto.legge:2026-11-06;200"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anac
+- chiave: dl-2026-220
+  tipo: decreto_legge
+  estremi: D.L. 30 novembre 2026, n. 220
+  titolo: Disposizioni urgenti per garantire la continuità di interventi e attività amministrative nel settore delle infrastrutture
+    e dei trasporti nonché in materia di società pubbliche
+  breve: null
+  urn: "urn:nir:stato:decreto.legge:2026-11-30;220"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice
+  - modifiche
+  - ppp
+- chiave: dl-2026-62
+  tipo: decreto_legge
+  estremi: D.L. 30 aprile 2026, n. 62
+  titolo: Disposizioni urgenti in materia di salario giusto, di incentivi all'occupazione e di contrasto del caporalato digitale
+  breve: 'Convertito dalla L. 25 giugno 2026, n. 112: riferimenti sul trattamento economico dei contratti collettivi'
+  urn: "urn:nir:stato:decreto.legge:2026-04-30;62"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ccnl
+  - lavoro
+- chiave: dlgs-2001-231
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 8 giugno 2001, n. 231
+  titolo: Disciplina della responsabilità amministrativa delle persone giuridiche, delle società e delle associazioni anche
+    prive di personalità giuridica
+  breve: 'Responsabilità delle imprese per reato: cause di esclusione e modelli organizzativi degli operatori'
+  urn: "urn:nir:stato:decreto.legislativo:2001-06-08;231"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+- chiave: dlgs-2003-276
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 10 settembre 2003, n. 276
+  titolo: Attuazione delle deleghe in materia di occupazione e mercato del lavoro, di cui alla legge 14 febbraio 2003, n.
+    30
+  breve: 'Art. 29: appalto genuino, trattamento economico e responsabilità solidale (non si applica alla P.A. committente)'
+  urn: "urn:nir:stato:decreto.legislativo:2003-09-10;276"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavoro
+  - ccnl
+- chiave: dlgs-2009-12-20-198
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 20 dicembre 2009, n. 198
+  titolo: Attuazione dell'articolo 4 della legge 4 marzo 2009, n. 15, in materia di ricorso per l'efficienza delle amministrazioni
+    e dei concessionari di servizi pubblici.
+  breve: null
+  urn: "urn:nir:stato:decreto.legislativo:2009-12-20;198"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dlgs-2010-03-20-53
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 20 marzo 2010, n. 53
+  titolo: Attuazione della direttiva 2007/66/CE che modifica le direttive 89/665/CEE e 92/13/CEE per quanto riguarda il miglioramento
+    dell'efficacia delle procedure di ricorso in materia d'aggiudicazione degli appalti pubblici.
+  breve: null
+  urn: "urn:nir:stato:decreto.legislativo:2010-03-20;53"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dlgs-2010-104
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 2 luglio 2010, n. 104
+  titolo: Attuazione dell'articolo 44 della legge 18 giugno 2009, n. 69, recante delega al governo per il riordino del processo
+    amministrativo
+  breve: null
+  urn: "urn:nir:stato:decreto.legislativo:2010-07-02;104"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contenzioso
+- chiave: dlgs-2011-09-01-150
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 1° settembre 2011, n. 150
+  titolo: Disposizioni complementari al codice di procedura civile in materia di riduzione e semplificazione dei procedimenti
+    civili di cognizione, ai sensi dell'articolo 54 della legge 18 giugno 2009, n. 69.
+  breve: null
+  urn: "urn:nir:stato:decreto.legislativo:2011-09-01;150"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dlgs-2011-229
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 29 dicembre 2011, n. 229
+  titolo: Attuazione dell'articolo 30, comma 9, lettere e), f) e g), della legge 31 dicembre 2009, n. 196, in materia di procedure
+    di monitoraggio sullo stato di attuazione delle opere pubbliche
+  breve: 'Monitoraggio delle opere pubbliche: comunicazioni alla banca dati BDAP-MOP e definanziamento'
+  urn: "urn:nir:stato:decreto.legislativo:2011-12-29;229"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - monitoraggio
+  - cup
+- chiave: dlgs-2013-39
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 8 aprile 2013, n. 39
+  titolo: Disposizioni in materia di inconferibilità e incompatibilità di incarichi presso le pubbliche amministrazioni e
+    presso gli enti privati in controllo pubblico
+  breve: Inconferibilità e incompatibilità degli incarichi, anche nelle aziende sanitarie
+  urn: "urn:nir:stato:decreto.legislativo:2013-04-08;39"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - conflitto_interessi
+- chiave: dlgs-2016-175
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 19 agosto 2016, n. 175
+  titolo: Testo unico in materia di società a partecipazione pubblica
+  breve: null
+  urn: "urn:nir:stato:decreto.legislativo:2016-08-19;175"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - in_house
+- chiave: dlgs-2017-07-03-112
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 3 luglio 2017, n. 112
+  titolo: Revisione della disciplina in materia di impresa sociale, a norma dell'articolo 1, comma 2, lettera c) della legge
+    6 giugno 2016, n. 106.
+  breve: null
+  urn: "urn:nir:stato:decreto.legislativo:2017-07-03;112"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dlgs-2017-117
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 3 luglio 2017, n. 117
+  titolo: Codice del Terzo settore, a norma dell'articolo 1, comma 2, lettera b), della legge 6 giugno 2016, n. 106
+  breve: 'Art. 55-57: co-programmazione, co-progettazione e convenzioni fuori dal Codice dei contratti'
+  urn: "urn:nir:stato:decreto.legislativo:2017-07-03;117"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - terzo_settore
+- chiave: dlgs-2018-148
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 27 dicembre 2018, n. 148
+  titolo: Attuazione della direttiva (UE) 2014/55 relativa alla fatturazione elettronica negli appalti pubblici
+  breve: 'Fattura elettronica negli appalti: abrogato dal testo unico IVA (D.Lgs. 10/2026)'
+  urn: "urn:nir:stato:decreto.legislativo:2018-12-27;148"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2026-10
+  etichette:
+  - pagamenti
+  - fattura_elettronica
+- chiave: dlgs-2022-201
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 23 dicembre 2022, n. 201
+  titolo: Riordino della disciplina dei servizi pubblici locali di rilevanza economica
+  breve: Affidamento dei servizi pubblici locali, in house motivato, obblighi di trasparenza
+  urn: "urn:nir:stato:decreto.legislativo:2022-12-23;201"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - in_house
+  - concessioni
+- chiave: dlgs-2023-24
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 10 marzo 2023, n. 24
+  titolo: Attuazione della direttiva (UE) 2019/1937 riguardante la protezione delle persone che segnalano violazioni del diritto
+    dell'Unione
+  breve: 'Whistleblowing: canali di segnalazione e tutele, anche per i lavoratori degli appaltatori'
+  urn: "urn:nir:stato:decreto.legislativo:2023-03-10;24"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anticorruzione
+- chiave: dlgs-2026-10
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 19 gennaio 2026, n. 10
+  titolo: Testo unico delle disposizioni legislative in materia di imposta sul valore aggiunto
+  breve: 'Testo unico IVA: assorbe le regole sulla fattura elettronica negli appalti pubblici'
+  urn: "urn:nir:stato:decreto.legislativo:2026-01-19;10"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pagamenti
+  - fattura_elettronica
+- chiave: dlgs-2026-149
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 7 agosto 2026, n. 149
+  titolo: Disposizioni in materia di ordinamento della giurisdizione tributaria
+  breve: null
+  urn: "urn:nir:stato:decreto.legislativo:2026-08-07;149"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice
+  - modifiche
+  - collaudo
+- chiave: dm-2003-07-18-266
+  tipo: dm
+  estremi: D.M. Finanze 18 luglio 2003, n. 266
+  titolo: Regolamento concernente le modalita' di esercizio del controllo relativo alla sussistenza dei requisiti formali
+    per l'uso della denominazione di ONLUS, in attuazione dell'articolo 11, comma 3, del decreto legislativo 7 dicembre 1997,
+    n. 460.
+  breve: null
+  urn: "urn:nir:stato:decreto:2003-07-18;266"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2009-10-12-09a13332
+  tipo: dm
+  estremi: D.M. Ambiente e della tutela del territorio e del mare 12 ottobre 2009
+  titolo: Criteri ambientali minimi per l'acquisto di ammendanti e per l'acquisto di carta in risme da parte della pubblica
+    amministrazione.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2009/11/09/09A13332/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2011-11-12-226
+  tipo: dm
+  estremi: D.M. Sviluppo 12 novembre 2011, n. 226
+  titolo: Regolamento per i criteri di gara e per la valutazione dell'offerta per l'affidamento del servizio della distribuzione
+    del gas naturale, in attuazione dell'articolo 46-bis del decreto-legge 1° ottobre 2007, n. 159, convertito in legge, con
+    modificazioni, dalla legge 29 novembre 2007, n. 222.
+  breve: null
+  urn: "urn:nir:stato:decreto:2011-11-12;226"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2012-05-24-12a06814
+  tipo: dm
+  estremi: D.M. Ambiente e della tutela del territorio e del mare 24 maggio 2012
+  titolo: Criteri ambientali minimi per l'affidamento del servizio di pulizia e per la fornitura di prodotti per l'igiene.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2012/06/20/12A06814/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2012-07-20-140
+  tipo: dm
+  estremi: D.M. Giustizia 20 luglio 2012, n. 140
+  titolo: Regolamento recante la determinazione dei parametri per la liquidazione da parte di un organo giurisdizionale dei
+    compensi per le professioni regolarmente vigilate dal Ministero della giustizia
+  breve: 'Parametri giudiziali dei compensi (ingegneri, architetti, geometri e altri): richiamati dalla legge sull''equo compenso'
+  urn: "urn:nir:stato:decreto:2012-07-20;140"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - parametri
+  - equo_compenso
+- chiave: dm-2013-02-26-bdap
+  tipo: dm
+  estremi: D.M. Economia e finanze 26 febbraio 2013
+  titolo: Attuazione dell'art. 5 del decreto legislativo 29 dicembre 2011, n. 229, concernente la definizione dei dati riguardanti
+    le opere pubbliche, oggetto del contenuto informativo minimo dei sistemi gestionali informatizzati
+  breve: Dati minimi sulle opere pubbliche da trasmettere alla BDAP-MOP
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2013/03/05/13A01930/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - monitoraggio
+  - vigenza_non_certificata
+- chiave: dm-2013-04-03-55
+  tipo: dm
+  estremi: D.M. Economia e finanze 3 aprile 2013, n. 55
+  titolo: Regolamento in materia di emissione, trasmissione e ricevimento della fattura elettronica da applicarsi alle amministrazioni
+    pubbliche
+  breve: 'Fattura elettronica verso la P.A.: regole, cause di rifiuto, codici ufficio'
+  urn: "urn:nir:stato:decreto:2013-04-03;55"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pagamenti
+  - fattura_elettronica
+- chiave: dm-2013-12-13-14a00160
+  tipo: dm
+  estremi: D.M. Ambiente e della tutela del territorio e del mare 13 dicembre 2013
+  titolo: Criteri ambientali minimi per l'affidamento del servizio di gestione del verde pubblico, per acquisto di Ammendanti
+    - aggiornamento 2013, acquisto di piante ornamentali e impianti di irrigazione (Allegato 1) e forniture di attrezzature
+    elettriche ed elettroniche d'ufficio - aggiornamento 2013 (Allegato 2).
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2014/01/17/14A00160/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2013-12-23-14a00271
+  tipo: dm
+  estremi: D.M. Ambiente e della tutela del territorio e del mare 23 dicembre 2013
+  titolo: Criteri ambientali minimi per l'acquisto di lampade a scarica ad alta intensita' e moduli led per illuminazione
+    pubblica, per l'acquisto di apparecchi di illuminazione per illuminazione pubblica e per l'affidamento del servizio di
+    progettazione di impianti di illuminazione pubblica - aggiornamento 2013.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2014/01/23/14A00271/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2014-02-13-14a01772
+  tipo: dm
+  estremi: D.M. Ambiente e della tutela del territorio e del mare 13 febbraio 2014
+  titolo: Criteri ambientali minimi per «Affidamento del servizio di gestione dei rifiuti urbani» e «Forniture di cartucce
+    toner e cartucce a getto di inchiostro e affidamento del servizio integrato di ritiro e fornitura di cartucce toner e
+    a getto di inchiostro».
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2014/03/11/14A01772/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2014-07-21-14a06109
+  tipo: dm
+  estremi: D.M. Ambiente e della tutela del territorio e del mare 21 luglio 2014
+  titolo: 'Modifica dell''allegato al decreto 23 dicembre 2013, recante: «Criteri ambientali minimi per l''acquisto di lampade
+    a scarica ad alta intensita'' e moduli led per illuminazione pubblica, per l''acquisto di apparecchi di illuminazione
+    per illuminazione pubblica e per l''affidamento del servizio di progettazione di impianti di illuminazione pubblica -
+    aggiornamento 2013.».'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2014/08/07/14A06109/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2015-01-30-durc
+  tipo: dm
+  estremi: D.M. Lavoro 30 gennaio 2015
+  titolo: Semplificazione in materia di documento unico di regolarità contributiva (DURC)
+  breve: 'DURC on line: verifica in tempo reale, validità 120 giorni, cause ostative'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2015/06/01/15A04239/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - durc
+  - vigenza_non_certificata
+- chiave: dm-2015-02-05-15a01447
+  tipo: dm
+  estremi: D.M. Ambiente e della tutela del territorio e del mare 5 febbraio 2015
+  titolo: Criteri ambientali minimi per l'acquisto di articoli per l'arredo urbano.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2015/03/02/15A01447/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2015-05-20-106
+  tipo: dm
+  estremi: D.M. Sviluppo economico 20 maggio 2015, n. 106
+  titolo: Regolamento recante modifica al decreto 12 novembre 2011, n. 226, concernente i criteri di gara per l'affidamento
+    del servizio di distribuzione del gas naturale.
+  breve: null
+  urn: "urn:nir:stato:decreto:2015-05-20;106"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2016-02-23-durc
+  tipo: dm
+  estremi: D.M. Lavoro 23 febbraio 2016
+  titolo: Modifica del decreto 30 gennaio 2015 relativo a «Semplificazione in materia di documento unico di regolarità contributiva»
+    (DURC)
+  breve: Ritocchi al decreto sul DURC on line (imprese in procedura concorsuale)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2016/10/19/16A07567/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - durc
+  - vigenza_non_certificata
+- chiave: dm-2016-05-24-16a04194
+  tipo: dm
+  estremi: D.M. Ambiente e della tutela del territorio e del mare 24 maggio 2016
+  titolo: Incremento progressivo dell'applicazione dei criteri minimi ambientali negli appalti pubblici per determinate categorie
+    di servizi e forniture.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2016/06/07/16A04194/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2016-05-24-16a04196
+  tipo: dm
+  estremi: D.M. Ambiente e della tutela del territorio e del mare 24 maggio 2016
+  titolo: Determinazione dei punteggi premianti per l'affidamento di servizi di progettazione e lavori per la nuova costruzione,
+    ristrutturazione e manutenzione degli edifici e per la gestione dei cantieri della pubblica amministrazione, e dei punteggi
+    premianti per le forniture di articoli di arredo urbano.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2016/06/07/16A04196/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2016-05-31-16g00131
+  tipo: dm
+  estremi: D.M. Ambiente e della tutela del territorio e del mare 31 maggio 2016, n. 121
+  titolo: Regolamento recante modalita' semplificate per lo svolgimento delle attivita' di ritiro gratuito da parte dei distributori
+    di rifiuti di apparecchiature elettriche ed elettroniche (RAEE) di piccolissime dimensioni, nonche' requisiti tecnici
+    per lo svolgimento del deposito preliminare alla raccolta presso i distributori e per il trasporto, ai sensi dell'articolo
+    11, commi 3 e 4, del decreto legislativo 14 marzo 2014, n. 49.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2016/07/07/16G00131/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2016-11-10-248
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 10 novembre 2016, n. 248
+  titolo: Regolamento recante individuazione delle opere per le quali sono necessari lavori o componenti di notevole contenuto
+    tecnologico o di rilevante complessità tecnica
+  breve: Categorie superspecialistiche (SIOS) del Codice 2016
+  urn: "urn:nir:stato:decreto:2016-11-10;248"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - qualificazione
+- chiave: dm-2016-12-22-17a00326
+  tipo: dm
+  estremi: D.M. Sviluppo economico 22 dicembre 2016
+  titolo: Revisione del decreto 22 febbraio 2013 relativo ai requisiti per l'identificazione degli incubatori certificati
+    di start up innovative, ai sensi dell'art. 25 del decreto-legge 18 ottobre 2012, n. 179.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2017/01/20/17A00326/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2017-08-22-154
+  tipo: dm
+  estremi: D.M. Beni culturali 22 agosto 2017, n. 154
+  titolo: Regolamento concernente gli appalti pubblici di lavori riguardanti i beni culturali tutelati ai sensi del decreto
+    legislativo 22 gennaio 2004, n. 42
+  breve: 'Lavori sui beni culturali: abrogato dal D.Lgs. 36/2023, sostituito dall''allegato II.18'
+  urn: "urn:nir:stato:decreto:2017-08-22;154"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - beni_culturali
+- chiave: dm-2021-08-02-312
+  tipo: dm
+  estremi: D.M. Infrastrutture e mobilità sostenibili 2 agosto 2021, n. 312
+  titolo: Modifica del decreto del Ministero delle infrastrutture e dei trasporti 1° dicembre 2017, n. 560 (BIM)
+  breve: 'Modifica al decreto BIM del 2017: superato dall''allegato I.9 del Codice'
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/nfsmitgov/files/media/normativa/2021-08/DM_2021-08-02_BIM.pdf"
+  fonte: mit
+  stato: abrogato
+  sostituito_da: Art. 43 e allegato I.9 D.Lgs. 36/2023
+  etichette:
+  - bim
+- chiave: dm-2022-01-17-12
+  tipo: dm
+  estremi: D.M. Infrastrutture e mobilità sostenibili 17 gennaio 2022, n. 12
+  titolo: Adozione delle linee guida per l'omogenea applicazione da parte delle stazioni appaltanti delle funzioni del collegio
+    consultivo tecnico
+  breve: 'Linee guida sul collegio consultivo tecnico: costituzione, compiti, compensi'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/03/07/22A01477/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cct
+  - vigenza_non_certificata
+- chiave: dm-2022-07-13-215
+  tipo: dm
+  estremi: D.M. Infrastrutture e mobilità sostenibili 13 luglio 2022, n. 215
+  titolo: Approvazione delle linee guida per la determinazione dei prezzari di cui all'articolo 23 del decreto legislativo
+    n. 50/2016
+  breve: Linee guida nazionali sui prezzari regionali; oggi il riferimento è l'allegato I.14 del Codice
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/nfsmitgov/files/media/normativa/2022-07/DM%20215%202022%20M_INFR.GABINETTO.REG_DECRETI%28R%29.0000215.13-07-2022.pdf"
+  fonte: mit
+  stato: da_verificare
+  sostituito_da: Art. 41, c. 13 e allegato I.14 D.Lgs. 36/2023
+  etichette:
+  - prezzari
+- chiave: dm-2022-09-16-193
+  tipo: dm
+  estremi: D.M. Sviluppo economico 16 settembre 2022, n. 193
+  titolo: Regolamento contenente gli schemi tipo per le garanzie fideiussorie e le polizze assicurative di cui agli articoli
+    24, 35, 93, 103 e 104 del decreto legislativo 18 aprile 2016, n. 50
+  breve: Schemi tipo di garanzia provvisoria, definitiva, anticipazione, rata di saldo e polizze CAR
+  urn: "urn:nir:stato:decreto:2022-09-16;193"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - garanzie
+- chiave: dm-2022-09-28-fiscale
+  tipo: dm
+  estremi: D.M. Economia e finanze 28 settembre 2022
+  titolo: Disposizioni in materia di possibile esclusione dell'operatore economico dalla partecipazione a una procedura d'appalto
+    per gravi violazioni in materia fiscale non definitivamente accertate
+  breve: 'Violazioni fiscali non definitive: soglia di gravità per l''esclusione (Codice 2016)'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/10/12/22A05712/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: Artt. 94-95 e allegato II.10 D.Lgs. 36/2023
+  etichette:
+  - requisiti
+- chiave: dm-2023-06-20-contratti-riservati
+  tipo: dm
+  estremi: Decreto Presidenza del Consiglio 20 giugno 2023
+  titolo: Linee guida volte a favorire le pari opportunità generazionali e di genere, nonché l'inclusione lavorativa delle
+    persone con disabilità nei contratti riservati
+  breve: Linee guida su pari opportunità e inclusione delle persone con disabilità nei contratti riservati
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/07/26/23A04253/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contratti riservati
+  - pari opportunità
+  - vigenza_non_certificata
+- chiave: dm-2023-11-06-23a06541
+  tipo: dm
+  estremi: D.M. Ambiente e della sicurezza energetica 6 novembre 2023
+  titolo: Adozione dei criteri ambientali minimi per gli affidamenti relativi ai servizi di ristoro e alla distribuzione di
+    acqua di rete a fini potabili.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/12/02/23A06541/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2024-05-17-24a02900
+  tipo: dm
+  estremi: D.M. Ambiente e della sicurezza energetica 17 maggio 2024
+  titolo: Modifiche al decreto 6 novembre 2023, recante «Criteri ambientali minimi per gli affidamenti relativi ai servizi
+    di ristoro e alla distribuzione di acqua di rete a fini potabili».
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2024/06/06/24A02900/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2024-09-18-132
+  tipo: dm
+  estremi: D.M. Lavoro 18 settembre 2024, n. 132
+  titolo: Regolamento relativo all'individuazione delle modalità di presentazione della domanda per il conseguimento della
+    patente per le imprese e i lavoratori autonomi operanti nei cantieri temporanei o mobili
+  breve: 'Patente a crediti in cantiere: domanda, punteggi, sospensione, recupero dei crediti'
+  urn: "urn:nir:stato:decreto:2024-09-18;132"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - patente_crediti
+  - cantieri
+- chiave: dm-2025-05-08-106
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 8 maggio 2025, n. 106
+  titolo: Disciplina delle modalità operative e condizioni di accesso al Fondo per la prosecuzione delle opere pubbliche
+  breve: 'Fondo per la prosecuzione delle opere pubbliche: chi può chiederlo e come'
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/nfsmitgov/files/media/normativa/2025-06/m_inf.A866FAA.REG_DECRETI_R_.0000106.08-05-2025.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - revisione_prezzi
+  - vigenza_non_certificata
+- chiave: dm-2025-09-11-cam-strade
+  tipo: dm
+  estremi: D.M. Ambiente e sicurezza energetica 11 settembre 2025
+  titolo: Modifiche all'allegato 1 del decreto 5 agosto 2024, recante «Criteri ambientali minimi per l'affidamento del servizio
+    di progettazione ed esecuzione dei lavori di costruzione, manutenzione e adeguamento delle infrastrutture stradali-CAM
+    Strade»
+  breve: Correzioni ai CAM strade
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/09/23/25A05133/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cam
+- chiave: dm-2025-11-24-cam
+  tipo: dm
+  estremi: D.M. Ambiente e sicurezza energetica 24 novembre 2025
+  titolo: Adozione dei criteri ambientali minimi per l'affidamento di servizi di progettazione e affidamento di lavori per
+    interventi edilizi
+  breve: 'Nuovi CAM edilizia, in vigore dal 2 febbraio 2026: sostituiscono il D.M. 256/2022'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/12/03/25A06516/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cam
+- chiave: dm-2026-11-17-gu
+  tipo: dm
+  estremi: D.M. Giustizia 17 novembre 2026
+  titolo: Soppressione della quinta serie speciale della Gazzetta Ufficiale della Repubblica italiana, relativa ai contratti
+    pubblici
+  breve: Dal 1° gennaio 2027 bandi e avvisi escono nella parte seconda della Gazzetta (Foglio delle inserzioni), non più nella
+    5ª serie speciale
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/12/07/26A06417/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pubblicita
+  - vigenza_non_certificata
+- chiave: dpcm-2011-06-30-sua
+  tipo: dpcm
+  estremi: D.P.C.M. 30 giugno 2011
+  titolo: Stazione Unica Appaltante, in attuazione dell'articolo 13 della legge 13 agosto 2010, n. 136 - Piano straordinario
+    contro le mafie
+  breve: 'Stazione unica appaltante: convenzioni, attività e soggetti'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2011/08/29/11A11732/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - centrali_committenza
+  - antimafia
+  - vigenza_non_certificata
+- chiave: dpcm-2011-07-22-11a14806
+  tipo: dpcm
+  estremi: D.P.C.M. 22 luglio 2011
+  titolo: Comunicazioni con strumenti informatici tra imprese e amministrazioni pubbliche, ai sensi dell'articolo 5-bis del
+    Codice dell'amministrazione digitale, di cui al decreto legislativo 7 marzo 2005, n. 82 e successive modificazioni.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2011/11/16/11A14806/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dpcm-2013-04-18-white-list
+  tipo: dpcm
+  estremi: D.P.C.M. 18 aprile 2013
+  titolo: Modalità per l'istituzione e l'aggiornamento degli elenchi dei fornitori, prestatori di servizi ed esecutori non
+    soggetti a tentativo di infiltrazione mafiosa
+  breve: 'White list delle prefetture: settori a rischio, iscrizione, validità'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2013/07/15/13A06106/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antimafia
+  - vigenza_non_certificata
+- chiave: dpcm-2014-193
+  tipo: dpcm
+  estremi: D.P.C.M. 30 ottobre 2014, n. 193
+  titolo: Regolamento recante disposizioni concernenti le modalità di funzionamento, accesso, consultazione e collegamento
+    con il CED della Banca dati nazionale unica della documentazione antimafia
+  breve: Funzionamento della Banca dati nazionale unica della documentazione antimafia (BDNA)
+  urn: "urn:nir:stato:decreto.del.presidente.del.consiglio.dei.ministri:2014-10-30;193"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antimafia
+- chiave: dpcm-2018-07-11
+  tipo: dpcm
+  estremi: D.P.C.M. 11 luglio 2018
+  titolo: Individuazione delle categorie merceologiche, ai sensi dell'articolo 9, comma 3, del decreto-legge 24 aprile 2014,
+    n. 66
+  breve: 'Categorie con obbligo di soggetto aggregatore dal 2018: seguito dal D.P.C.M. 11 febbraio 2026'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/08/16/18A05421/sg"
+  fonte: gu
+  stato: abrogato
+  sostituito_da: D.P.C.M. 11 febbraio 2026
+  etichette:
+  - centrali_committenza
+  - sanita
+- chiave: dpcm-2021-12-07-pari-opportunita
+  tipo: dpcm
+  estremi: D.P.C.M. 7 dicembre 2021
+  titolo: Adozione delle linee guida volte a favorire la pari opportunità di genere e generazionali, nonché l'inclusione lavorativa
+    delle persone con disabilità nei contratti pubblici finanziati con le risorse del PNRR e del PNC
+  breve: Clausole su parità di genere, giovani e disabili nelle gare PNRR e PNC
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/12/30/21A07771/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pnrr
+  - clausole_sociali
+  - vigenza_non_certificata
+- chiave: dpcm-2021-148
+  tipo: dpcm
+  estremi: D.P.C.M. 12 agosto 2021, n. 148
+  titolo: Regolamento recante modalità di digitalizzazione delle procedure dei contratti pubblici, da adottare ai sensi dell'articolo
+    44 del decreto legislativo 18 aprile 2016, n. 50
+  breve: 'Digitalizzazione delle gare nel Codice 2016: superato dalla Parte II del Libro I del D.Lgs. 36/2023 e dalle regole
+    AgID'
+  urn: "urn:nir:stato:decreto.del.presidente.del.consiglio.dei.ministri:2021-08-12;148"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - digitalizzazione
+- chiave: dpcm-2025-12-23-aggregatori
+  tipo: dpcm
+  estremi: D.P.C.M. 23 dicembre 2025
+  titolo: Requisiti per l'iscrizione nell'elenco dei soggetti aggregatori
+  breve: Nuovi requisiti dei soggetti aggregatori (prima D.P.C.M. 11 novembre 2014)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/02/25/26A00884/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - centrali_committenza
+  - vigenza_non_certificata
+- chiave: dpcm-2026-02-11-aggregatori
+  tipo: dpcm
+  estremi: D.P.C.M. 11 febbraio 2026
+  titolo: Individuazione delle categorie di beni e di servizi e delle soglie al superamento delle quali le pubbliche amministrazioni
+    ricorrono a Consip S.p.a. o agli altri soggetti aggregatori per lo svolgimento delle relative procedure
+  breve: Categorie e soglie con obbligo di Consip o soggetti aggregatori (anche per gli enti del SSN)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/04/16/26A01854/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - centrali_committenza
+  - sanita
+  - vigenza_non_certificata
+- chiave: dpcm-2026-69
+  tipo: dpcm
+  estremi: D.P.C.M. 27 marzo 2026, n. 69
+  titolo: Regolamento per la ripartizione degli incentivi per le funzioni tecniche al personale della Presidenza del Consiglio
+    dei ministri ai sensi dell'articolo 45 del codice dei contratti pubblici
+  breve: 'Regolamento incentivi tecnici della Presidenza del Consiglio: utile come modello per il regolamento aziendale'
+  urn: "urn:nir:stato:decreto.del.presidente.del.consiglio.dei.ministri:2026-03-27;69"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - incentivi_tecnici
+- chiave: dpr-2006-204
+  tipo: dpr
+  estremi: D.P.R. 27 aprile 2006, n. 204
+  titolo: Regolamento di riordino del Consiglio superiore dei lavori pubblici
+  breve: 'Abrogato: ora allegato I.11 del D.Lgs. 36/2023'
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2006-04-27;204"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: abrogato
+  sostituito_da: dlgs-2023-36
+  etichette:
+  - cslp
+- chiave: dpr-2016-09-12-194
+  tipo: dpr
+  estremi: D.P.R. 12 settembre 2016, n. 194
+  titolo: Regolamento recante norme per la semplificazione e l'accelerazione dei procedimenti amministrativi, a norma dell'articolo
+    4 della legge 7 agosto 2015, n. 124.
+  breve: null
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2016-09-12;194"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: l-1949-143
+  tipo: legge
+  estremi: L. 2 marzo 1949, n. 143
+  titolo: Approvazione della tariffa professionale degli ingegneri ed architetti
+  breve: 'Tariffa storica di ingegneri e architetti: utile solo per vecchi incarichi e contenziosi'
+  urn: "urn:nir:stato:legge:1949-03-02;143"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - parametri
+- chiave: l-1949-717
+  tipo: legge
+  estremi: L. 29 luglio 1949, n. 717
+  titolo: Norme per l'arte negli edifici pubblici
+  breve: null
+  urn: "urn:nir:stato:legge:1949-07-29;717"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - progettazione
+- chiave: l-1981-741
+  tipo: legge
+  estremi: L. 10 dicembre 1981, n. 741
+  titolo: Ulteriori norme per l'accelerazione delle procedure per l'esecuzione di opere pubbliche
+  breve: Norme residue sull'esecuzione dei lavori (ritardi nel collaudo, interessi)
+  urn: "urn:nir:stato:legge:1981-12-10;741"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - esecuzione
+- chiave: l-1991-381
+  tipo: legge
+  estremi: L. 8 novembre 1991, n. 381
+  titolo: Disciplina delle cooperative sociali
+  breve: 'Art. 5: convenzioni con cooperative sociali di tipo B'
+  urn: "urn:nir:stato:legge:1991-11-08;381"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - terzo_settore
+- chiave: l-1997-03-15-59
+  tipo: legge
+  estremi: L. 15 marzo 1997, n. 59
+  titolo: Delega al Governo per il conferimento di funzioni e compiti alle regioni ed enti locali, per la riforma della pubblica
+    amministrazione e per la semplificazione amministrativa.
+  breve: null
+  urn: "urn:nir:stato:legge:1997-03-15;59"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: l-1998-192
+  tipo: legge
+  estremi: L. 18 giugno 1998, n. 192
+  titolo: Disciplina della subfornitura nelle attività produttive
+  breve: 'Tutela dei subfornitori: forma scritta, termini di pagamento, abuso di dipendenza economica'
+  urn: "urn:nir:stato:legge:1998-06-18;192"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - subappalto
+  - pagamenti
+- chiave: l-1999-144
+  tipo: legge
+  estremi: L. 17 maggio 1999, n. 144
+  titolo: Misure in materia di investimenti, delega al Governo per il riordino degli incentivi all'occupazione e della normativa
+    che disciplina l'INAIL
+  breve: 'Art. 1: sistema di monitoraggio degli investimenti pubblici (MIP) e nuclei di valutazione'
+  urn: "urn:nir:stato:legge:1999-05-17;144"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - monitoraggio
+  - cup
+- chiave: l-1999-488
+  tipo: legge
+  estremi: L. 23 dicembre 1999, n. 488
+  titolo: Disposizioni per la formazione del bilancio annuale e pluriennale dello Stato (legge finanziaria 2000)
+  breve: 'Art. 26: convenzioni Consip e parametri di prezzo e qualità'
+  urn: "urn:nir:stato:legge:1999-12-23;488"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - centrali_committenza
+- chiave: l-1999-68
+  tipo: legge
+  estremi: L. 12 marzo 1999, n. 68
+  titolo: Norme per il diritto al lavoro dei disabili
+  breve: 'Art. 17: regolarità sul collocamento dei disabili per partecipare alle gare'
+  urn: "urn:nir:stato:legge:1999-03-12;68"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+- chiave: l-2000-11-24-340
+  tipo: legge
+  estremi: L. 24 novembre 2000, n. 340
+  titolo: Disposizioni per la delegificazione di norme e per la semplificazione di procedimenti amministrativi - Legge di
+    semplificazione 1999.
+  breve: null
+  urn: "urn:nir:stato:legge:2000-11-24;340"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: l-2003-07-29-229
+  tipo: legge
+  estremi: L. 29 luglio 2003, n. 229
+  titolo: Interventi in materia di qualita' della regolazione, riassetto normativo e codificazione. - Legge di semplificazione
+    2001.
+  breve: null
+  urn: "urn:nir:stato:legge:2003-07-29;229"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: l-2003-3
+  tipo: legge
+  estremi: L. 16 gennaio 2003, n. 3
+  titolo: Disposizioni ordinamentali in materia di pubblica amministrazione
+  breve: 'Art. 11: obbligo del CUP, atti nulli se il codice manca'
+  urn: "urn:nir:stato:legge:2003-01-16;3"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cup
+  - monitoraggio
+- chiave: l-2005-266
+  tipo: legge
+  estremi: L. 23 dicembre 2005, n. 266
+  titolo: Disposizioni per la formazione del bilancio annuale e pluriennale dello Stato (legge finanziaria 2006)
+  breve: 'Art. 1, c. 65 e 67: contributo di gara ad ANAC'
+  urn: "urn:nir:stato:legge:2005-12-23;266"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - anac
+  - contributo_gara
+- chiave: l-2006-296
+  tipo: legge
+  estremi: L. 27 dicembre 2006, n. 296
+  titolo: Disposizioni per la formazione del bilancio annuale e pluriennale dello Stato (legge finanziaria 2007)
+  breve: 'Art. 1, c. 449-450: convenzioni quadro e obbligo di MePA; il SSN usa le centrali regionali di riferimento'
+  urn: "urn:nir:stato:legge:2006-12-27;296"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - centrali_committenza
+  - sanita
+- chiave: l-2009-196
+  tipo: legge
+  estremi: L. 31 dicembre 2009, n. 196
+  titolo: Legge di contabilità e finanza pubblica
+  breve: null
+  urn: "urn:nir:stato:legge:2009-12-31;196"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - monitoraggio
+  - contabilita
+- chiave: l-2011-180
+  tipo: legge
+  estremi: L. 11 novembre 2011, n. 180
+  titolo: Norme per la tutela della libertà d'impresa. Statuto delle imprese
+  breve: 'Art. 13: appalti pubblici accessibili alle piccole imprese, suddivisione in lotti'
+  urn: "urn:nir:stato:legge:2011-11-11;180"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pmi
+- chiave: l-2015-208
+  tipo: legge
+  estremi: L. 28 dicembre 2015, n. 208
+  titolo: Disposizioni per la formazione del bilancio annuale e pluriennale dello Stato (legge di stabilità 2016)
+  breve: 'Art. 1, c. 548-550: gli enti del SSN acquistano le categorie fissate con D.P.C.M. solo tramite centrali regionali
+    o Consip'
+  urn: "urn:nir:stato:legge:2015-12-28;208"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - centrali_committenza
+  - sanita
+- chiave: l-2018-130
+  tipo: legge
+  estremi: L. 16 novembre 2018, n. 130
+  titolo: Conversione in legge, con modificazioni, del decreto-legge 28 settembre 2018, n. 109
+  breve: null
+  urn: "urn:nir:stato:legge:2018-11-16;130"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - monitoraggio
+  - ainop
+- chiave: l-2019-01-09-3
+  tipo: legge
+  estremi: L. 9 gennaio 2019, n. 3
+  titolo: Misure per il contrasto dei reati contro la pubblica amministrazione, nonche' in materia di prescrizione del reato
+    e in materia di trasparenza dei partiti e movimenti politici.
+  breve: null
+  urn: "urn:nir:stato:legge:2019-01-09;3"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: l-2022-197
+  tipo: legge
+  estremi: L. 29 dicembre 2022, n. 197
+  titolo: Bilancio di previsione dello Stato per l'anno finanziario 2023 e bilancio pluriennale per il triennio 2023-2025
+  breve: 'Legge di bilancio 2023: fondo opere indifferibili e adeguamento prezzi per il 2023'
+  urn: "urn:nir:stato:legge:2022-12-29;197"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - revisione_prezzi
+- chiave: l-2023-213
+  tipo: legge
+  estremi: L. 30 dicembre 2023, n. 213
+  titolo: Bilancio di previsione dello Stato per l'anno finanziario 2024 e bilancio pluriennale per il triennio 2024-2026
+  breve: null
+  urn: "urn:nir:stato:legge:2023-12-30;213"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - revisione_prezzi
+- chiave: l-2023-49
+  tipo: legge
+  estremi: L. 21 aprile 2023, n. 49
+  titolo: Disposizioni in materia di equo compenso delle prestazioni professionali
+  breve: null
+  urn: "urn:nir:stato:legge:2023-04-21;49"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - equo_compenso
+- chiave: l-2024-207
+  tipo: legge
+  estremi: L. 30 dicembre 2024, n. 207
+  titolo: Bilancio di previsione dello Stato per l'anno finanziario 2025 e bilancio pluriennale per il triennio 2025-2027
+  breve: null
+  urn: "urn:nir:stato:legge:2024-12-30;207"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - revisione_prezzi
+- chiave: l-2025-199
+  tipo: legge
+  estremi: L. 30 dicembre 2025, n. 199
+  titolo: Bilancio di previsione dello Stato per l'anno finanziario 2026 e bilancio pluriennale per il triennio 2026-2028
+  breve: null
+  urn: "urn:nir:stato:legge:2025-12-30;199"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - revisione_prezzi
+  - modifiche
+- chiave: l-2026-34
+  tipo: legge
+  estremi: L. 11 marzo 2026, n. 34
+  titolo: Legge annuale sulle piccole e medie imprese
+  breve: null
+  urn: "urn:nir:stato:legge:2026-03-11;34"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - codice
+  - modifiche
+  - qualificazione
+- chiave: lg-mit-2026-bim
+  tipo: linee_guida
+  estremi: Linee guida MIT febbraio 2026 sulla gestione informativa digitale
+  titolo: Linee guida per la gestione informativa digitale per le stazioni appaltanti e gli enti concedenti (febbraio 2026)
+  breve: 'BIM per le stazioni appaltanti: atto organizzativo, capitolato informativo, ruoli, schemi'
+  urn: null
+  celex: null
+  url: "https://www.serviziocontrattipubblici.it/media/bjmfk0ci/2-allegato-1_lg_23022026.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bim
+  - vigenza_non_certificata
+- chiave: lg-mit-2026-revisione-prezzi
+  tipo: linee_guida
+  estremi: Linee guida MIT 17 giugno 2026 sulla revisione ordinaria dei prezzi
+  titolo: Linee guida per la corretta attuazione della revisione dei prezzi c.d. "ordinaria" negli appalti di servizi e forniture
+    (art. 60, c. 2-bis, D.Lgs. 36/2023)
+  breve: Clausole, indici ed esempi di revisione ordinaria nei contratti di servizi e forniture
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/nfsmitgov/files/media/notizia/2026-06/Linee_Guida_revisione_prezzi.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - revisione_prezzi
+  - vigenza_non_certificata
+- chiave: racc-ue-2024-1716
+  tipo: linee_guida
+  estremi: Raccomandazione (UE) 2024/1716
+  titolo: Raccomandazione (UE) 2024/1716 della Commissione, del 19 giugno 2024, che stabilisce orientamenti per l’interpretazione
+    degli articoli 5, 6 e 7 della direttiva (UE) 2023/1791 del Parlamento europeo e del Consiglio per quanto riguarda il consumo
+    di energia nel settore pubblico, la ristrutturazione degli edifici pubblici e gli appalti pubblici [notificata con il
+    numero C(2024) 3744]
+  breve: null
+  urn: null
+  celex: 32024H1716
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - eed
+  - enti_pubblici
+  - appalti
+- chiave: racc-ue-2024-2476
+  tipo: linee_guida
+  estremi: Raccomandazione (UE) 2024/2476
+  titolo: Raccomandazione (UE) 2024/2476 della Commissione, del 13 settembre 2024, che stabilisce orientamenti per l’interpretazione
+    dell’articolo 29 della direttiva (UE) 2023/1791 del Parlamento europeo e del Consiglio per quanto riguarda i servizi energetici
+  breve: null
+  urn: null
+  celex: 32024H2476
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - eed
+  - epc
+- chiave: rd-1923-2440
+  tipo: regio_decreto
+  estremi: R.D. 18 novembre 1923, n. 2440
+  titolo: Nuove disposizioni sull'amministrazione del patrimonio e sulla contabilità generale dello Stato
+  breve: 'Legge di contabilità di Stato: forma dei contratti, cessione dei crediti, fermo amministrativo'
+  urn: "urn:nir:stato:regio.decreto:1923-11-18;2440"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contabilita
+- chiave: rd-1924-827
+  tipo: regio_decreto
+  estremi: R.D. 23 maggio 1924, n. 827
+  titolo: Regolamento per l'amministrazione del patrimonio e per la contabilità generale dello Stato
+  breve: 'Regolamento di contabilità di Stato: contratti attivi, aste, stipulazione'
+  urn: "urn:nir:stato:regio.decreto:1924-05-23;827"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contabilita
+- chiave: reg-ce-2002-2195
+  tipo: regolamento_ue
+  estremi: Regolamento (CE) n. 2195/2002
+  titolo: Regolamento (CE) n. 2195/2002 del Parlamento europeo e del Consiglio del 5 novembre 2002 relativo al vocabolario
+    comune per gli appalti pubblici (CPV)
+  breve: 'Vocabolario comune degli appalti: codici CPV'
+  urn: null
+  celex: 32002R2195
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cpv
+- chiave: reg-ce-2008-213
+  tipo: regolamento_ue
+  estremi: Regolamento (CE) n. 213/2008
+  titolo: Regolamento (CE) n. 213/2008 della Commissione, del 28 novembre 2007, recante modifica del regolamento (CE) n. 2195/2002
+    relativo al vocabolario comune per gli appalti pubblici (CPV)
+  breve: Elenco dei codici CPV oggi in uso
+  urn: null
+  celex: 32008R0213
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cpv
+- chiave: reg-ue-2012-1025
+  tipo: regolamento_ue
+  estremi: Reg. (UE) n. 1025/2012
+  titolo: Regolamento (UE) n. 1025/2012 del Parlamento europeo e del Consiglio, del 25 ottobre 2012, sulla normazione europea,
+    che modifica le direttive 89/686/CEE e 93/15/CEE del Consiglio nonché le direttive 94/9/CE, 94/25/CE, 95/16/CE, 97/23/CE,
+    98/34/CE, 2004/22/CE, 2007/23/CE, 2009/23/CE e 2009/105/CE del Parlamento europeo e del Consiglio e che abroga la decisione
+    87/95/CEE del Consiglio e la decisione n. 1673/2006/CE del Parlamento europeo e del Consiglio
+  breve: 'Norme armonizzate EN: come nascono, valore e pubblicazione in Gazzetta UE'
+  urn: null
+  celex: 32012R1025
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - normazione
+  - marcatura_ce
+- chiave: reg-ue-2019-1780
+  tipo: regolamento_ue
+  estremi: Regolamento di esecuzione (UE) 2019/1780
+  titolo: Regolamento di Esecuzione (UE) 2019/1780 della Commissione del 23 settembre 2019 che stabilisce modelli di formulari
+    per la pubblicazione di avvisi e bandi nel settore degli appalti pubblici (formulari elettronici)
+  breve: Formulari elettronici (eForms) per bandi e avvisi
+  urn: null
+  celex: 32019R1780
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pubblicita
+  - digitalizzazione
+- chiave: reg-ue-2022-1031
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) 2022/1031
+  titolo: Regolamento (UE) 2022/1031 del Parlamento europeo e del Consiglio del 23 giugno 2022 relativo all'accesso di operatori
+    economici, beni e servizi di paesi terzi ai mercati degli appalti pubblici e delle concessioni dell'Unione
+  breve: 'Strumento per gli appalti internazionali (IPI): misure verso operatori di Paesi terzi'
+  urn: null
+  celex: 32022R1031
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+- chiave: reg-ue-2022-2560
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) 2022/2560
+  titolo: Regolamento (UE) 2022/2560 del Parlamento europeo e del Consiglio del 14 dicembre 2022 relativo alle sovvenzioni
+    estere distorsive del mercato interno
+  breve: 'Sovvenzioni estere: notifica nelle gare di importo molto elevato'
+  urn: null
+  celex: 32022R2560
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+- chiave: reg-ue-2023-1441
+  tipo: regolamento_ue
+  estremi: Regolamento di esecuzione (UE) 2023/1441
+  titolo: Regolamento di esecuzione (UE) 2023/1441 della Commissione del 10 luglio 2023 recante modalità dettagliate di attuazione
+    delle procedure a norma del regolamento (UE) 2022/2560
+  breve: Moduli e procedure per la notifica delle sovvenzioni estere nelle gare
+  urn: null
+  celex: 32023R1441
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+- chiave: reg-ue-2024-1309
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2024/1309
+  titolo: Regolamento (UE) 2024/1309 del Parlamento europeo e del Consiglio, del 29 aprile 2024, recante misure volte a ridurre
+    i costi dell’installazione di reti di comunicazione elettronica Gigabit, che modifica il regolamento (UE) 2015/2120 e
+    abroga la direttiva 2014/61/UE (regolamento sull’infrastruttura Gigabit)
+  breve: 'Reti Gigabit: fibra e punto di accesso negli edifici nuovi o con ristrutturazione importante, permessi e scavi coordinati'
+  urn: null
+  celex: 32024R1309
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - banda_larga
+  - fibra
+  - cablaggio
+- chiave: reg-ue-2024-1735
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2024/1735
+  titolo: Regolamento (UE) 2024/1735 del Parlamento europeo e del Consiglio, del 13 giugno 2024, che istituisce un quadro
+    di misure per rafforzare l'ecosistema europeo di produzione delle tecnologie a zero emissioni nette e che modifica il
+    regolamento (UE) 2018/1724 (Testo rilevante ai fini del SEE)
+  breve: null
+  urn: null
+  celex: 32024R1735
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - nzia
+  - appalti
+- chiave: reg-ue-2025-2150
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2025/2150
+  titolo: Regolamento delegato (UE) 2025/2150 della Commissione, del 22 ottobre 2025, che modifica la direttiva 2014/25/UE
+    per quanto riguarda le soglie degli appalti e dei concorsi di progettazione per gli anni 2026-2027
+  breve: Soglie europee 2026-2027 nei settori speciali
+  urn: null
+  celex: 32025R2150
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - soglie
+- chiave: reg-ue-2025-2151
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2025/2151
+  titolo: Regolamento delegato (UE) 2025/2151 della Commissione, del 22 ottobre 2025, che modifica la direttiva 2014/23/UE
+    per quanto riguarda le soglie delle concessioni per gli anni 2026-2027
+  breve: Soglie europee 2026-2027 per le concessioni
+  urn: null
+  celex: 32025R2151
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - soglie
+  - concessioni
+- chiave: reg-ue-2025-2152
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2025/2152
+  titolo: Regolamento delegato (UE) 2025/2152 della Commissione, del 22 ottobre 2025, che modifica la direttiva 2014/24/UE
+    per quanto riguarda le soglie degli appalti pubblici di forniture, servizi e lavori e dei concorsi di progettazione per
+    gli anni 2026-2027
+  breve: Soglie europee 2026-2027 nei settori ordinari
+  urn: null
+  celex: 32025R2152
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - soglie
+- chiave: reg-ue-2026-718
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2026/718
+  titolo: Regolamento di esecuzione (UE) 2026/718 della Commissione, del 20 marzo 2026, recante modalità di applicazione del
+    regolamento (UE) 2024/1735 del Parlamento europeo e del Consiglio per quanto riguarda le prescrizioni minime di sostenibilità
+    ambientale per le procedure di appalto pubblico che riguardano determinate tecnologie a zero emissioni nette
+  breve: null
+  urn: null
+  celex: 32026R0718
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette: []
 documenti:
 - chiave: cdc-ssrr-2026-14-qmig
   tipo: sentenza_corte_conti
-  estremi: Corte dei conti, Sezioni riunite in sede di controllo, deliberazione n. 14/SSRRCO/QMIG/2026 del 29 maggio
-    2026
-  titolo: Questioni interpretative sull'applicazione dell'art. 45 del D.Lgs. 36/2023 in materia di incentivi per
-    funzioni tecniche (pronuncia di orientamento generale su richiesta della Sezione Lazio)
-  data: "2026-05-29"
+  estremi: Corte dei conti, Sezioni riunite in sede di controllo, deliberazione n. 14/SSRRCO/QMIG/2026 del 29 maggio 2026
+  titolo: Questioni interpretative sull'applicazione dell'art. 45 del D.Lgs. 36/2023 in materia di incentivi per funzioni
+    tecniche (pronuncia di orientamento generale su richiesta della Sezione Lazio)
+  data: '2026-05-29'
   url: "https://www.corteconti.it/Download?id=d4213bad-2db9-4fa3-8dc5-f1d2b3371372"
   stato: vigente
   etichette:
@@ -923,9 +4130,9 @@ documenti:
 - chiave: cdc-sezaut-2021-16-qmig
   tipo: sentenza_corte_conti
   estremi: Corte dei conti, Sezione delle autonomie, deliberazione n. 16/SEZAUT/2021/QMIG del 26 ottobre 2021
-  titolo: Adozione del regolamento funzionale alla distribuzione degli incentivi per la progettazione (art. 113,
-    c. 3, D.Lgs. 50/2016)
-  data: "2021-10-26"
+  titolo: Adozione del regolamento funzionale alla distribuzione degli incentivi per la progettazione (art. 113, c. 3, D.Lgs.
+    50/2016)
+  data: '2021-10-26'
   url: "https://www.corteconti.it/Download?id=f2fd0442-9b9c-482f-9751-80dbfd430d9f"
   stato: vigente
   etichette:
@@ -934,7 +4141,7 @@ documenti:
   tipo: sentenza_corte_conti
   estremi: Corte dei conti, Sezione delle autonomie, deliberazione n. 26/SEZAUT/2019/QMIG del 30 ottobre 2019
   titolo: Incentivi tecnici (art. 113, c. 2, D.Lgs. 50/2016) e tetto dei trattamenti accessori
-  data: "2019-10-30"
+  data: '2019-10-30'
   url: "https://www.corteconti.it/Download?id=f35f0d8b-fd81-4d88-ad93-feb4a945af8f"
   stato: vigente
   etichette:
@@ -943,7 +4150,7 @@ documenti:
   tipo: sentenza_corte_conti
   estremi: Corte dei conti, Sezione delle autonomie, deliberazione n. 15/SEZAUT/2019/QMIG del 25 giugno 2019
   titolo: Incentivi al personale dipendente (art. 113 D.Lgs. 50/2016)
-  data: "2019-06-25"
+  data: '2019-06-25'
   url: "https://www.corteconti.it/Download?id=03b2a090-136d-4304-871a-30e2aaf5797e"
   stato: vigente
   etichette:
@@ -951,9 +4158,8 @@ documenti:
 - chiave: cdc-sezaut-2019-2-qmig
   tipo: sentenza_corte_conti
   estremi: Corte dei conti, Sezione delle autonomie, deliberazione n. 2/SEZAUT/2019/QMIG del 9 gennaio 2019
-  titolo: Possibilità di riconoscere gli incentivi dell'art. 113 D.Lgs. 50/2016 anche per gli affidamenti senza
-    gara
-  data: "2019-01-09"
+  titolo: Possibilità di riconoscere gli incentivi dell'art. 113 D.Lgs. 50/2016 anche per gli affidamenti senza gara
+  data: '2019-01-09'
   url: "https://www.corteconti.it/Download?id=d899b3ab-11ca-4061-aa9b-73d79ca501e9"
   stato: vigente
   etichette:
@@ -962,19 +4168,18 @@ documenti:
 - chiave: cdc-sezaut-2018-6-qmig
   tipo: sentenza_corte_conti
   estremi: Corte dei conti, Sezione delle autonomie, deliberazione n. 6/SEZAUT/2018/QMIG del 26 aprile 2018
-  titolo: Incentivi per funzioni tecniche e trattamento economico accessorio (art. 113 D.Lgs. 50/2016 – art. 1,
-    c. 526, L. 205/2017)
-  data: "2018-04-26"
+  titolo: Incentivi per funzioni tecniche e trattamento economico accessorio (art. 113 D.Lgs. 50/2016 – art. 1, c. 526, L.
+    205/2017)
+  data: '2018-04-26'
   url: "https://www.corteconti.it/Download?id=f04d37ca-2dcd-434f-86e5-fe8f9b10975b"
   stato: vigente
   etichette:
   - incentivi_funzioni_tecniche
 - chiave: cdc-ssrr-2016-12-qmig
   tipo: sentenza_corte_conti
-  estremi: Corte dei conti, Sezioni riunite in sede di controllo, deliberazione n. 12/2016/SSRRCO/QMIG del 26 luglio
-    2016
+  estremi: Corte dei conti, Sezioni riunite in sede di controllo, deliberazione n. 12/2016/SSRRCO/QMIG del 26 luglio 2016
   titolo: Deroga all'obbligo di approvvigionarsi tramite le convenzioni Consip o le centrali di committenza
-  data: "2016-07-26"
+  data: '2016-07-26'
   url: "https://www.corteconti.it/Download?id=dd684054-0ee7-46a2-a711-5a0203bbd1ba"
   stato: vigente
   etichette:
@@ -984,7 +4189,7 @@ documenti:
   tipo: parere_mit
   estremi: MIT – Servizio Supporto Giuridico, parere n. 2190 del 07/04/2025
   titolo: Art. 45, comma 1, D.Lgs. 36/2023 – Incentivi per funzioni tecniche negli affidamenti diretti
-  data: "2025-04-07"
+  data: '2025-04-07'
   url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/2190"
   stato: vigente
   etichette:
@@ -994,7 +4199,7 @@ documenti:
   tipo: parere_mit
   estremi: MIT – Servizio Supporto Giuridico, parere n. 3233 del 27/02/2025
   titolo: Incentivi per funzioni tecniche – attività incentivabili (allegato I.10)
-  data: "2025-02-27"
+  data: '2025-02-27'
   url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3233"
   stato: vigente
   etichette:
@@ -1003,7 +4208,7 @@ documenti:
   tipo: parere_mit
   estremi: MIT – Servizio Supporto Giuridico, parere n. 3373 del 03/04/2025
   titolo: Riconoscimento degli incentivi tecnici per procedure di gara gestite da SUA o CUC
-  data: "2025-04-03"
+  data: '2025-04-03'
   url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3373"
   stato: vigente
   etichette:
@@ -1012,8 +4217,8 @@ documenti:
 - chiave: mit-parere-2141
   tipo: parere_mit
   estremi: MIT – Servizio Supporto Giuridico, parere n. 2141 del 03/06/2024
-  titolo: "Art. 49, comma 2, D.Lgs. 36/2023 – Principio di rotazione: corretta applicazione"
-  data: "2024-06-03"
+  titolo: 'Art. 49, comma 2, D.Lgs. 36/2023 – Principio di rotazione: corretta applicazione'
+  data: '2024-06-03'
   url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/2141"
   stato: vigente
   etichette:
@@ -1023,7 +4228,7 @@ documenti:
   tipo: parere_mit
   estremi: MIT – Servizio Supporto Giuridico, parere n. 2145 del 07/04/2025
   titolo: Art. 49, comma 6, D.Lgs. 36/2023 – Deroga al principio di rotazione per gli affidamenti sotto 5.000 euro
-  data: "2025-04-07"
+  data: '2025-04-07'
   url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/2145"
   stato: vigente
   etichette:
@@ -1033,7 +4238,7 @@ documenti:
   tipo: parere_mit
   estremi: MIT – Servizio Supporto Giuridico, parere n. 3635 del 23/06/2025
   titolo: Art. 49 D.Lgs. 36/2023 – La rotazione si applica con riferimento alla decisione a contrarre o alla stipula?
-  data: "2025-06-23"
+  data: '2025-06-23'
   url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3635"
   stato: vigente
   etichette:
@@ -1041,9 +4246,8 @@ documenti:
 - chiave: mit-parere-3854
   tipo: parere_mit
   estremi: MIT – Servizio Supporto Giuridico, parere n. 3854 del 11/12/2025
-  titolo: Revisione prezzi – normativa applicabile per appalti banditi prima del 30/06/2023 con offerte in scadenza
-    dopo
-  data: "2025-12-11"
+  titolo: Revisione prezzi – normativa applicabile per appalti banditi prima del 30/06/2023 con offerte in scadenza dopo
+  data: '2025-12-11'
   url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3854"
   stato: vigente
   etichette:
@@ -1052,7 +4256,7 @@ documenti:
   tipo: parere_mit
   estremi: MIT – Servizio Supporto Giuridico, parere n. 3396 del 19/11/2025
   titolo: Applicazione della revisione prezzi dopo l'approvazione del certificato di regolare esecuzione
-  data: "2025-11-19"
+  data: '2025-11-19'
   url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3396"
   stato: vigente
   etichette:
@@ -1062,18 +4266,785 @@ documenti:
   tipo: parere_mit
   estremi: MIT – Servizio Supporto Giuridico, parere n. 4126 del 02/03/2026
   titolo: Varianti, modifiche contrattuali e importo massimo degli affidamenti diretti
-  data: "2026-03-02"
+  data: '2026-03-02'
   url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4126"
   stato: vigente
   etichette:
   - varianti
   - modifiche_contrattuali
   - affidamenti_diretti
+- chiave: anac-del-2026-241
+  tipo: prassi
+  estremi: Delibera ANAC 24 giugno 2026, n. 241
+  titolo: Iscrizione e aggiornamento dell'elenco dei soggetti aggregatori
+  data: '2026-06-24'
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/07/13/26A03417/sg"
+  stato: vigente
+  etichette:
+  - ANAC
+  - soggetti aggregatori
+  - vigenza_non_certificata
+- chiave: anac-del-2026-350
+  tipo: prassi
+  estremi: ANAC – delibera n. 350 del 9 settembre 2026
+  titolo: 'Oggetto: “Esecuzione dei lavori per l’ampliamento del capannone deposito locomotive OML di Savona Codici Identificativi:
+    CIG 78539092BD – CUP D94G12000040005”. Importo a base d’appalto € 12.192.854,22 - Stazione Appaltante: Trenitalia S.p.A.
+    - Impresa: [omissis] Fasc. Anac n. 4833/2025'
+  data: '2026-09-09'
+  url: "https://www.anticorruzione.it/documents/91439/374463219/Delibera+n.+350+del+9+settembre+2026.pdf/b7dd2d34-0b3e-49f1-a23e-5d99e03e21ef"
+  stato: vigente
+  etichette:
+  - varianti
+  - vigenza_non_certificata
+- chiave: anac-del-2026-405
+  tipo: prassi
+  estremi: ANAC – delibera n. 405 del 21 ottobre 2026
+  titolo: Parere motivato ai sensi dell’articolo 220 comma 3 d.lgs. 36/2023 Procedura aperta ai sensi dell’art. 71 del D.Lgs.
+    n. 36/2023 per la conclusione di un Accordo Quadro con più operatori, ai sensi dell’art. 59, comma 4, lett. b), del D.Lgs.
+    n. 36/2023, per l’affidamento di servizi di architettura e ingegneria, suddiviso in n. 7 Lotti, indetta dalla società
+    omissis – BC884143CF. Fascicolo 5435/2026
+  data: '2026-10-21'
+  url: "https://www.anticorruzione.it/documents/91439/374463219/Delibera+n.+405+del+21+ottobre+2026.pdf/fe30e94f-a954-71f0-ef73-128da4c40948"
+  stato: vigente
+  etichette:
+  - collaudo
+  - servizi_tecnici
+  - vigenza_non_certificata
+- chiave: ccost-2019-166
+  tipo: prassi
+  estremi: Corte costituzionale, sentenza n. 166 del 2019 (depositata il 9 luglio 2019)
+  titolo: 'Sardegna, L.R. 8/2018: limiti alla competenza regionale sulle procedure di gara'
+  data: '2019-07-09'
+  url: "https://www.cortecostituzionale.it/scheda-pronuncia/2019/166"
+  stato: vigente
+  etichette:
+  - giurisprudenza
+  - competenze_regionali
+  - vigenza_non_certificata
+- chiave: ccost-2020-98
+  tipo: prassi
+  estremi: Corte costituzionale, sentenza n. 98 del 2020 (depositata il 27 maggio 2020)
+  titolo: 'Toscana, L.R. 18/2019: illegittima la riserva di partecipazione alle PMI locali nelle procedure negoziate'
+  data: '2020-05-27'
+  url: "https://www.cortecostituzionale.it/scheda-pronuncia/2020/98"
+  stato: vigente
+  etichette:
+  - giurisprudenza
+  - competenze_regionali
+  - sotto_soglia
+  - vigenza_non_certificata
+- chiave: ccost-2022-23
+  tipo: prassi
+  estremi: Corte costituzionale, sentenza n. 23 del 2022 (depositata il 28 gennaio 2022)
+  titolo: 'Codice dei contratti e autonomie speciali: quali norme statali vincolano le Regioni'
+  data: '2022-01-28'
+  url: "https://www.cortecostituzionale.it/scheda-pronuncia/2022/23"
+  stato: vigente
+  etichette:
+  - giurisprudenza
+  - competenze_regionali
+  - vigenza_non_certificata
+- chiave: ccost-2025-188
+  tipo: prassi
+  estremi: Corte costituzionale, sentenza n. 188 del 2025 (depositata il 16 dicembre 2025)
+  titolo: 'Contratti pubblici regionali: riparto tra tutela della concorrenza, ordinamento civile e competenza regionale'
+  data: '2025-12-16'
+  url: "https://www.cortecostituzionale.it/scheda-pronuncia/2025/188"
+  stato: vigente
+  etichette:
+  - giurisprudenza
+  - competenze_regionali
+  - ccnl
+  - vigenza_non_certificata
+- chiave: ccost-2025-80
+  tipo: prassi
+  estremi: Corte costituzionale, sentenza n. 80 del 2025 (depositata il 19 giugno 2025)
+  titolo: 'Procedure di affidamento: limiti alla disciplina delle Province autonome'
+  data: '2025-06-19'
+  url: "https://www.cortecostituzionale.it/scheda-pronuncia/2025/80"
+  stato: vigente
+  etichette:
+  - giurisprudenza
+  - competenze_regionali
+  - vigenza_non_certificata
+- chiave: ccost-2026-60
+  tipo: prassi
+  estremi: Corte costituzionale, sentenza n. 60 del 2026 (depositata il 30 aprile 2026)
+  titolo: 'Toscana, L.R. 30/2025: illegittimo l''art. 1 sulla tutela retributiva negli appalti regionali, materia riservata
+    allo Stato'
+  data: '2026-04-30'
+  url: "https://www.cortecostituzionale.it/scheda-pronuncia/2026/60"
+  stato: vigente
+  etichette:
+  - giurisprudenza
+  - competenze_regionali
+  - ccnl
+  - vigenza_non_certificata
+- chiave: cdc-lig-2025-77-par
+  tipo: prassi
+  estremi: Corte dei conti, Sezione di controllo Liguria, deliberazione n. 77/2025/PAR
+  titolo: 'Incentivi tecnici: solo per le funzioni dell''allegato I.10 legate all''affidamento'
+  data: '2025-10-22'
+  url: "https://www.corteconti.it/Download?id=63ae141f-8793-4472-9781-5946e473e788"
+  stato: vigente
+  etichette:
+  - giurisprudenza
+  - incentivi_tecnici
+  - vigenza_non_certificata
+- chiave: cdc-lom-2023-187-par
+  tipo: prassi
+  estremi: Corte dei conti, Sezione di controllo Lombardia, deliberazione n. 187/2023/PAR
+  titolo: Incentivi tecnici e partenariato pubblico-privato con il nuovo Codice
+  data: '2023-09-21'
+  url: "https://www.corteconti.it/Download?id=746401c2-668f-434d-9b1d-62bb993b68cd"
+  stato: vigente
+  etichette:
+  - giurisprudenza
+  - incentivi_tecnici
+  - vigenza_non_certificata
+- chiave: cdc-lom-2025-355-par
+  tipo: prassi
+  estremi: Corte dei conti, Sezione di controllo Lombardia, deliberazione n. 355/2025/PAR
+  titolo: 'Incentivi tecnici nelle concessioni: impegno, copertura e doppia contabilizzazione'
+  data: '2025-11-03'
+  url: "https://www.corteconti.it/Download?id=ef24b862-b50c-4cbe-8e81-5dd42e33e17a"
+  stato: vigente
+  etichette:
+  - giurisprudenza
+  - incentivi_tecnici
+  - vigenza_non_certificata
+- chiave: cds-2024-9254
+  tipo: prassi
+  estremi: Consiglio di Stato, sezione giurisdizionale, sentenza n. 9254 del 19 novembre 2024
+  titolo: 'Costi della manodopera: indicati a parte ma parte dell''importo su cui si applica il ribasso'
+  data: '2024-11-19'
+  url: "https://mdp.giustizia-amministrativa.it/visualizza/?nodeRef=&schema=cds&nrg=202401949&nomeFile=202409254_11.html&subDir=Provvedimenti"
+  stato: vigente
+  etichette:
+  - giurisprudenza
+  - manodopera
+  - vigenza_non_certificata
+- chiave: cds-2025-5712
+  tipo: prassi
+  estremi: Consiglio di Stato, sezione giurisdizionale, sentenza n. 5712 del 2 luglio 2025
+  titolo: Costi della manodopera e base di calcolo del ribasso
+  data: '2025-07-02'
+  url: "https://mdp.giustizia-amministrativa.it/visualizza/?nodeRef=&schema=cds&nrg=202500585&nomeFile=202505712_11.xml&subDir=Provvedimenti"
+  stato: vigente
+  etichette:
+  - giurisprudenza
+  - manodopera
+  - vigenza_non_certificata
+- chiave: cds-2025-594
+  tipo: prassi
+  estremi: Consiglio di Stato, Sezione III, sentenza n. 594 del 27 gennaio 2025
+  titolo: 'Equo compenso nelle gare di ingegneria del Codice 2016: niente valore fisso e inderogabile'
+  data: '2025-01-27'
+  url: "https://mdp.giustizia-amministrativa.it/visualizza/?nodeRef=&schema=cds&nrg=202405709&nomeFile=202500594_11.html&subDir=Provvedimenti"
+  stato: vigente
+  etichette:
+  - giurisprudenza
+  - equo_compenso
+  - servizi_tecnici
+  - sanita
+  - vigenza_non_certificata
+- chiave: cds-2026-1877
+  tipo: prassi
+  estremi: Consiglio di Stato, sezione giurisdizionale, sentenza n. 1877 del 9 marzo 2026
+  titolo: 'CAM: devono stare nei documenti di gara e non si integrano da sé; quando impugnare il bando'
+  data: '2026-03-09'
+  url: "https://mdp.giustizia-amministrativa.it/visualizza/?nodeRef=&schema=cds&nrg=202404547&nomeFile=202601877_11.html&subDir=Provvedimenti"
+  stato: vigente
+  etichette:
+  - giurisprudenza
+  - cam
+  - vigenza_non_certificata
+- chiave: cds-2026-8
+  tipo: prassi
+  estremi: Consiglio di Stato, Adunanza plenaria, sentenza n. 8 del 9 settembre 2026
+  titolo: 'Accesso agli atti di gara: il rito super-accelerato vale anche per l''oscuramento implicito dell''offerta'
+  data: '2026-09-09'
+  url: "https://mdp.giustizia-amministrativa.it/visualizza/?nodeRef=&schema=cds&nrg=202602246&nomeFile=202600008_11.html&subDir=Provvedimenti"
+  stato: vigente
+  etichette:
+  - giurisprudenza
+  - accesso_atti
+  - vigenza_non_certificata
+- chiave: mit-parere-2505
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 2505 del 17/04/2024
+  titolo: Importo della manodopera e ribasso d'asta
+  data: '2024-04-17'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/2505"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - manodopera
+  - vigenza_non_certificata
+- chiave: mit-parere-2952
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 2952 del 26/09/2024
+  titolo: D.Lgs. 36/2023, all. II.1, art. 1, co. 3, let. c) - Scelta degli OE dagli elenchi MEPA nelle procedure negoziate.
+  data: '2024-09-26'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/2952"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - sotto_soglia
+  - mepa
+  - vigenza_non_certificata
+- chiave: mit-parere-2993
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 2993 del 06/12/2024
+  titolo: Verifica costi della manodopera
+  data: '2024-12-06'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/2993"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - manodopera
+  - vigenza_non_certificata
+- chiave: mit-parere-3014
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3014 del 30/01/2025
+  titolo: PROROGA TECNICA
+  data: '2025-01-30'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3014"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - proroga
+  - vigenza_non_certificata
+- chiave: mit-parere-3044
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3044 del 27/02/2025
+  titolo: D.Lgs. 36/23 art. 15 co. 4 e all. II.14 - L'RP di programmazione, progettazione ed esecuzione può essere anche DEC
+    o DL?
+  data: '2025-02-27'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3044"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - rup
+  - direzione_lavori
+  - vigenza_non_certificata
+- chiave: mit-parere-3113
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3113 del 27/02/2025
+  titolo: Nomina del DEC
+  data: '2025-02-27'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3113"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - direzione_esecuzione
+  - vigenza_non_certificata
+- chiave: mit-parere-3267
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3267 del 27/02/2025
+  titolo: D.Lgs. 209/2024, art. 92 - Apposizione del visto del DL sulle fatture di spesa in sostituzione del CRE.
+  data: '2025-02-27'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3267"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - collaudo
+  - vigenza_non_certificata
+- chiave: mit-parere-3289
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3289 del 27/02/2025
+  titolo: Verifica PFTE e progetto esecutivo appalto integrato
+  data: '2025-02-27'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3289"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - appalto_integrato
+  - verifica
+  - vigenza_non_certificata
+- chiave: mit-parere-3330
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3330 del 03/04/2025
+  titolo: Applicazione pratica art. 41 comma 15-quater
+  data: '2025-04-03'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3330"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - equo_compenso
+  - servizi_tecnici
+  - vigenza_non_certificata
+- chiave: mit-parere-3425
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3425 del 13/05/2025
+  titolo: Riduzione corrispettivo SIA in caso di affidamento diretto
+  data: '2025-05-13'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3425"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - equo_compenso
+  - servizi_tecnici
+  - vigenza_non_certificata
+- chiave: mit-parere-3449
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3449 del 03/06/2025
+  titolo: FORMA PUBBLICO-AMMINISTRATIVA PER CONTRATTI SOTTO SOGLIA
+  data: '2025-06-03'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3449"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - stipula
+  - sotto_soglia
+  - vigenza_non_certificata
+- chiave: mit-parere-3501
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3501 del 03/06/2025
+  titolo: D.Lgs. 36/23 all. II.14, art. 38 - L'RP di programmaz. progettaz. ed esecuzione può confermare il CRE in luogo del
+    RUP?
+  data: '2025-06-03'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3501"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - collaudo
+  - rup
+  - vigenza_non_certificata
+- chiave: mit-parere-3506
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3506 del 02/10/2025
+  titolo: Servizi di particolare importanza, per qualità o importo delle prestazioni, per cui il DEC deve essere diverso dal
+    RUP
+  data: '2025-10-02'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3506"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - direzione_esecuzione
+  - rup
+  - vigenza_non_certificata
+- chiave: mit-parere-3522
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3522 del 03/06/2025
+  titolo: Valutazione equivalenza delle tutele economiche
+  data: '2025-06-03'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3522"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - ccnl
+  - vigenza_non_certificata
+- chiave: mit-parere-3545
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3545 del 23/06/2025
+  titolo: Procedura di concordamento nuovi prezzi di cui all'art. 5, comma 7, lett. b) dell'All. II.14 del D.Lgs. 36/2023
+  data: '2025-06-23'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3545"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - varianti
+  - direzione_lavori
+  - vigenza_non_certificata
+- chiave: mit-parere-3557
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3557 del 02/10/2025
+  titolo: Avvio di una consultazione - art. 50 comma 2 bis del d.lgs. 36/2023
+  data: '2025-10-02'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3557"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - sotto_soglia
+  - vigenza_non_certificata
+- chiave: mit-parere-3622
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3622 del 23/06/2025
+  titolo: LIQUIDAZIONE INCENTIVO FUNZIONI TECNICHE PER PREDISPOSIZIONE ATTI DI GARA NEL CASO DI AFFIDAMENTO DIRETTO
+  data: '2025-06-23'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3622"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - incentivi_tecnici
+  - vigenza_non_certificata
+- chiave: mit-parere-3687
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3687 del 02/10/2025
+  titolo: Incompatibilità fra collaudatore statico e CSE
+  data: '2025-10-02'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3687"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - collaudo
+  - sicurezza_cantieri
+  - vigenza_non_certificata
+- chiave: mit-parere-3688
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3688 del 02/10/2025
+  titolo: D.Lgs. 36/2023, art. 108 c. 4 - I servizi di architettura ed ingegneria sono servizi ad alta intensità di manodopera?
+  data: '2025-10-02'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3688"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - servizi_tecnici
+  - vigenza_non_certificata
+- chiave: mit-parere-3740
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3740 del 19/11/2025
+  titolo: Richiesta chiarimenti su obbligatorietà DIP e livelli di progettazione
+  data: '2025-11-19'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3740"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - progettazione
+  - vigenza_non_certificata
+- chiave: mit-parere-3741
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3741 del 19/11/2025
+  titolo: Incompatibilità RUP per redazione CRE
+  data: '2025-11-19'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3741"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - collaudo
+  - rup
+  - vigenza_non_certificata
+- chiave: mit-parere-3799
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3799 del 19/11/2025
+  titolo: Indicazioni in merito alla compilazione dei CEL in relazione ai maggiori importi corrisposti SAL Bis
+  data: '2025-11-19'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3799"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - cel
+  - revisione_prezzi
+  - vigenza_non_certificata
+- chiave: mit-parere-3838
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3838 del 11/12/2025
+  titolo: Affidamento diretto e principio di rotazione
+  data: '2025-12-11'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3838"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - rotazione
+  - sotto_soglia
+  - vigenza_non_certificata
+- chiave: mit-parere-3846
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3846 del 11/12/2025
+  titolo: D.Lgs. 36/2023, art. 52 - E' possibile applicare il controllo a campione dei requisiti, ai subappaltatori?
+  data: '2025-12-11'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3846"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - subappalto
+  - requisiti
+  - vigenza_non_certificata
+- chiave: mit-parere-3896
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3896 del 11/12/2025
+  titolo: Applicabilità art. 120 c. 15-bis su errori o omissioni progettuali
+  data: '2025-12-11'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3896"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - varianti
+  - vigenza_non_certificata
+- chiave: mit-parere-3915
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3915 del 11/12/2025
+  titolo: D.Lgs. 36/2023, art. 119, c. 1 - La SOA del subappaltatore, deve coprire la sola quota ricevuta in subappalto?
+  data: '2025-12-11'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3915"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - subappalto
+  - soa
+  - vigenza_non_certificata
+- chiave: mit-parere-3934
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3934 del 11/12/2025
+  titolo: INCENTIVO FUNZIONI TECNICHE PER REDAZIONE DEL DOCUMENTO DI INDIRIZZO ALLA PROGETTAZIONE ( DIP)
+  data: '2025-12-11'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3934"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - incentivi_tecnici
+  - vigenza_non_certificata
+- chiave: mit-parere-3963
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3963 del 05/02/2026
+  titolo: D.Lgs. 36/2023, all. II.14, art. 33, c. 1-bis - L'anticipazione del 10% è erogabile anche ai SIA in affidamento
+    diretto?
+  data: '2026-02-05'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3963"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - anticipazione
+  - servizi_tecnici
+  - vigenza_non_certificata
+- chiave: mit-parere-3970
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 3970 del 02/03/2026
+  titolo: Rotazione professionista
+  data: '2026-03-02'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3970"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - rotazione
+  - servizi_tecnici
+  - vigenza_non_certificata
+- chiave: mit-parere-4010
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4010 del 05/02/2026
+  titolo: Anticipazione del prezzo in caso di avvenuta cessione del credito
+  data: '2026-02-05'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4010"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - anticipazione
+  - pagamenti
+  - vigenza_non_certificata
+- chiave: mit-parere-4023
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4023 del 05/02/2026
+  titolo: Metodo di calcolo dell'incentivo per le funzioni tecniche nei contratti di concessione
+  data: '2026-02-05'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4023"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - incentivi_tecnici
+  - concessioni
+  - vigenza_non_certificata
+- chiave: mit-parere-4027
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4027 del 05/02/2026
+  titolo: Termine di decorrenza del riconoscimento dell'anticipazione
+  data: '2026-02-05'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4027"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - anticipazione
+  - vigenza_non_certificata
+- chiave: mit-parere-4041
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4041 del 02/03/2026
+  titolo: Prezzario da applicare per redazione progetto esecutivo in Appalto Integrato
+  data: '2026-03-02'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4041"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - prezzari
+  - appalto_integrato
+  - vigenza_non_certificata
+- chiave: mit-parere-4079
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4079 del 25/05/2026
+  titolo: Determinazione compenso Collegio Consultivo Tecnico
+  data: '2026-05-25'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4079"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - cct
+  - vigenza_non_certificata
+- chiave: mit-parere-4145
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4145 del 02/03/2026
+  titolo: Chiarimento sull'art.26 del del decreto aiuti - termine presentazione offerte 31/12/2021
+  data: '2026-03-02'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4145"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - revisione_prezzi
+  - vigenza_non_certificata
+- chiave: mit-parere-4160
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4160 del 21/04/2026
+  titolo: Incompatibilità del collaudatore - partecipazione alla procedura di gara
+  data: '2026-04-21'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4160"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - collaudo
+  - vigenza_non_certificata
+- chiave: mit-parere-4199
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4199 del 21/04/2026
+  titolo: Estensione del Quinto d'obbligo negli affidamenti diretti
+  data: '2026-04-21'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4199"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - varianti
+  - sotto_soglia
+  - vigenza_non_certificata
+- chiave: mit-parere-4243
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4243 del 21/04/2026
+  titolo: Art. 116 D.Lgs 36/2023 - Possibilità di svolgimento collaudo tecnico-ammiinstrativo da parte di geometra dipendente
+    PA
+  data: '2026-04-21'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4243"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - collaudo
+  - vigenza_non_certificata
+- chiave: mit-parere-4250
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4250 del 23/11/2026
+  titolo: Relazione CAM
+  data: '2026-11-23'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4250"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - cam
+  - vigenza_non_certificata
+- chiave: mit-parere-4355
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4355 del 23/11/2026
+  titolo: DOCUMENTAZIONE DA ALLEGARE ALLA RICHIESTA DI AUTORIZZAZIONE AL SUBAPPALTO
+  data: '2026-11-23'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4355"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - subappalto
+  - vigenza_non_certificata
+- chiave: mit-parere-4363
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4363 del 23/11/2026
+  titolo: CAM negli affidamenti diretti
+  data: '2026-11-23'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4363"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - cam
+  - sotto_soglia
+  - vigenza_non_certificata
+- chiave: mit-parere-4455
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4455 del 23/11/2026
+  titolo: Art. 1 commi 490 e ss. L199/2025 - Modalità adozione SAL adeguati
+  data: '2026-11-23'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4455"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - revisione_prezzi
+  - vigenza_non_certificata
+- chiave: mit-parere-4478
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4478 del 23/11/2026
+  titolo: Determinazione costo manodopera
+  data: '2026-11-23'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4478"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - manodopera
+  - vigenza_non_certificata
+- chiave: mit-parere-4609
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4609 del 15/12/2026
+  titolo: Informazione su possibilità esclusione pagamento diretto comma 11) lettera c) art.119) DLgs 36/2023
+  data: '2026-12-15'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4609"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - subappalto
+  - pagamenti
+  - vigenza_non_certificata
+- chiave: mit-parere-4645
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4645 del 23/11/2026
+  titolo: Requisiti del RUP nelle concessioni di servizi
+  data: '2026-11-23'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4645"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - rup
+  - concessioni
+  - vigenza_non_certificata
+- chiave: mit-parere-4665
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4665 del 23/11/2026
+  titolo: DEC per servizio di progettazione di un'opera pubblica
+  data: '2026-11-23'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4665"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - direzione_esecuzione
+  - servizi_tecnici
+  - vigenza_non_certificata
+- chiave: mit-parere-4715
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4715 del 23/11/2026
+  titolo: GARA NEGOZIATA DESERTA E SUCCESSIVO AFFIDAMENTO DIRETTO.
+  data: '2026-11-23'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4715"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - sotto_soglia
+  - vigenza_non_certificata
+- chiave: mit-parere-4736
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4736 del 23/11/2026
+  titolo: Pagamento diretto ai subappaltatori
+  data: '2026-11-23'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4736"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - subappalto
+  - pagamenti
+  - vigenza_non_certificata
+- chiave: mit-parere-4927
+  tipo: prassi
+  estremi: MIT – Servizio Supporto Giuridico, parere n. 4927 del 18/11/2026
+  titolo: Limite massimo compenso SO complessivo nomina cct
+  data: '2026-11-18'
+  url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/4927"
+  stato: vigente
+  etichette:
+  - pareri_mit
+  - cct
+  - vigenza_non_certificata
 fonti_aggiornamento:
 - raccoglitore: portali
   pagine:
-  - https://www.serviziocontrattipubblici.it/it/documentazione-e-linee-guida/regole-tecniche-e-procurement/
-  - https://www.agid.gov.it/it/ambiti-intervento/e-procurement
+  - "https://www.serviziocontrattipubblici.it/it/documentazione-e-linee-guida/regole-tecniche-e-procurement/"
+  - "https://www.agid.gov.it/it/ambiti-intervento/e-procurement"
 - raccoglitore: corte_conti
   parole_chiave:
   - incentivi per funzioni tecniche
@@ -1100,3 +5071,37 @@ fonti_aggiornamento:
   - sotto-soglia
   - collaudo
   - prezzari
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.anticorruzione.it/consulta-i-documenti?isDocumentSearchPortlet=true&q=&type=119160&sort=ddm__Dataclu0__date_Number_sortableDESC&delta=75"
+  - "https://www.anticorruzione.it/consulta-i-documenti?isDocumentSearchPortlet=true&q=&type=119167&sort=ddm__Dataclu0__date_Number_sortableDESC&delta=75"
+  - "https://www.anticorruzione.it/consulta-i-documenti?isDocumentSearchPortlet=true&q=&type=119174&sort=ddm__Dataclu0__date_Number_sortableDESC&delta=75"
+  - "https://www.anticorruzione.it/consulta-i-documenti?isDocumentSearchPortlet=true&q=&type=119175&sort=ddm__Dataclu0__date_Number_sortableDESC&delta=75"
+  - "https://www.mit.gov.it/temi/infrastrutture/appalti-pubblici/normativa"
+  - "https://www.serviziocontrattipubblici.it/it/consultazione/prezzari-regionali/"
+  - "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/Consultazione"
+- raccoglitore: eurlex_novita
+  parole_chiave:
+  - 31989L0665
+  - 32002R2195
+  - 32007L0066
+  - 32008R0213
+  - 32009L0081
+  - 32011L0007
+  - 32012R1025
+  - 32014L0023
+  - 32014L0024
+  - 32014L0025
+  - 32014L0055
+  - 32016R0007
+  - 32019R1780
+  - 32022R1031
+  - 32022R2560
+  - 32023R1441
+  - 32024R1309
+  - 32024R1735
+  - 32025R2150
+  - 32025R2151
+  - 32025R2152
+  - 32026R0718

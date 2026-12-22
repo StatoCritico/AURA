@@ -1,0 +1,90 @@
+# Elenco normativo regionale (umbria), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: umbria
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgr-umb-2012-1111
+  tipo: dgr
+  estremi: D.G.R. Umbria 18 settembre 2012, n. 1111
+  titolo: Aggiornamento della classificazione sismica del territorio regionale dell'Umbria
+  breve: Zona sismica dei comuni umbri
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/1983152/DGR_1111/a1cea192-741d-40e2-9a1d-d7e76d285b9d"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+  - vigenza_non_certificata
+- chiave: dgr-umb-2020-596
+  tipo: dgr
+  estremi: D.G.R. Umbria 16 luglio 2020, n. 596
+  titolo: Linee di indirizzo e procedure sulle funzioni in materia sismica (autorizzazione sismica, vigilanza e controllo
+    di opere e costruzioni in zone sismiche) a seguito dell'introduzione dell'art. 94-bis del D.P.R. n. 380/01 e delle relative
+    Linee Guida nazionali
+  breve: Prima attuazione regionale dell'art. 94-bis
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/5648483/DGR+596+del+16+luglio+2020/689054b2-c447-4138-8b7b-fc9fee6a307d"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: dgr-umb-2021-990
+  tipo: dgr
+  estremi: D.G.R. Umbria 20 ottobre 2021, n. 990
+  titolo: Nuove linee guida sulle verifiche di accertamento di conformità delle opere e costruzioni in zona sismica alle norme
+    tecniche sulle costruzioni finalizzate alle sanatorie edilizie ed urbanistiche
+  breve: Categorie di intervento e procedure per autorizzazione e deposito
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/5648483/DGR_990_20-10-2021/a2e4f7e9-3d7e-4f4a-87bb-48244ada5239"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: lr-umb-2015-1
+  tipo: legge_regionale
+  estremi: L.R. Umbria 21 gennaio 2015, n. 1
+  titolo: Testo unico governo del territorio e materie correlate
+  breve: Costruzioni in zona sismica, requisiti acustici e certificazione di sostenibilità degli edifici
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2015-001.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - acustica
+  - edilizia_sostenibile
+- chiave: rr-umb-2015-2
+  tipo: regolamento_regionale
+  estremi: Regolamento Umbria 18 febbraio 2015, n. 2
+  titolo: Norme regolamentari attuative della legge regionale n. 1 del 21 gennaio 2015 (Testo unico governo del territorio
+    e materie correlate)
+  breve: Requisiti acustici passivi, igienico-sanitari e di sostenibilità degli edifici
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2015-002.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - requisiti_igienico_sanitari
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.umbria.it/edilizia-casa/chiarimenti-normativi-in-materia-edilizia"
+  - "https://www.regione.umbria.it/edilizia-casa/disciplina-dell-attivita-edilizia"
+  - "https://www.regione.umbria.it/edilizia-casa/titolo-abilitativi-edilizi"
+  - "https://www.regione.umbria.it/opere-pubbliche/regolamento-regionale-sull-edilizia"
+  - "https://www.regione.umbria.it/paesaggio-urbanistica/procedure-zona-sismica-deposito-progetti"
+  - "https://www.regione.umbria.it/paesaggio-urbanistica/quadro-normativo"

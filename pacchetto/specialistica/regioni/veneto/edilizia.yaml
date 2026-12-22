@@ -1,0 +1,193 @@
+# Elenco normativo regionale (veneto), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: veneto
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgr-ven-2009-840
+  tipo: dgr
+  estremi: D.G.R. Veneto 31 marzo 2009, n. 840
+  titolo: Prescrizioni tecniche atte a garantire la fruizione di edifici destinati all'istruzione con riferimento al 1° e
+    2° ciclo statale e paritario dell'ordinamento scolastico e dei Centri di Formazione Professionale
+  breve: Accessibilità degli edifici scolastici
+  urn: null
+  celex: null
+  url: "http://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=214488"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - edilizia_scolastica
+  - vigenza_non_certificata
+- chiave: dgr-ven-2009-841
+  tipo: dgr
+  estremi: D.G.R. Veneto 31 marzo 2009, n. 841
+  titolo: Disposizioni per la redazione e la revisione dei piani di eliminazione delle barriere architettoniche (PEBA)
+  breve: Regole per redigere e aggiornare i PEBA
+  urn: null
+  celex: null
+  url: "http://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=214489"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - peba
+  - vigenza_non_certificata
+- chiave: dgr-ven-2011-1428
+  tipo: dgr
+  estremi: D.G.R. Veneto 6 settembre 2011, n. 1428
+  titolo: Aggiornamento delle "Prescrizioni tecniche atte a garantire la fruizione degli edifici residenziali privati, degli
+    edifici residenziali pubblici e degli edifici e spazi privati aperti al pubblico, redatte ai sensi dell'art. 6, comma
+    1, della LR 12/07/2007 n. 16"
+  breve: Prescrizioni tecniche regionali, più dettagliate del D.M. 236/1989
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=234707"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - vigenza_non_certificata
+- chiave: dgr-ven-2013-1572
+  tipo: dgr
+  estremi: D.G.R. Veneto 3 settembre 2013, n. 1572
+  titolo: Linee guida regionali per la microzonazione sismica
+  breve: Studi di microzonazione richiesti agli strumenti urbanistici
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=257079"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - microzonazione
+  - vigenza_non_certificata
+- chiave: dgr-ven-2014-1898
+  tipo: dgr
+  estremi: D.G.R. Veneto 14 ottobre 2014, n. 1898
+  titolo: Integrazione dell'"Aggiornamento delle Prescrizioni tecniche atte a garantire la fruizione degli edifici residenziali
+    privati, degli edifici residenziali pubblici e degli edifici e spazi privati aperti al pubblico" di cui alla DGR n. 1428/2011
+  breve: Integra le prescrizioni tecniche del 2011
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=284062"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - vigenza_non_certificata
+- chiave: dgr-ven-2020-1823
+  tipo: dgr
+  estremi: D.G.R. Veneto 29 dicembre 2020, n. 1823
+  titolo: Linee Guida Regionali sulle categorie di interventi "rilevanti", di "minor rilevanza", "privi di rilevanza" e sulle
+    varianti "non sostanziali" (art. 94-bis D.P.R. 380/2001)
+  breve: Elenchi regionali degli interventi ai fini sismici
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=437562"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: dgr-ven-2021-244
+  tipo: dgr
+  estremi: D.G.R. Veneto 9 marzo 2021, n. 244
+  titolo: Aggiornamento dell'elenco delle zone sismiche del Veneto
+  breve: Nuovo elenco dei comuni sismici, in vigore dal 15 maggio 2021 (il link apre l'allegato B)
+  urn: null
+  celex: null
+  url: "https://repository.regione.veneto.it/public/483202a76eb4e596de185e912e108781.php?dl=true"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+  - vigenza_non_certificata
+- chiave: dgr-ven-2021-378
+  tipo: dgr
+  estremi: D.G.R. Veneto 30 marzo 2021, n. 378
+  titolo: Nuove disposizioni regionali per le autorizzazioni in zona sismica e per gli abitati da consolidare
+  breve: Presentazione dei progetti, autorizzazione e controlli a campione
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=444575"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: dgr-ven-2025-464
+  tipo: dgr
+  estremi: D.G.R. Veneto 2 maggio 2025, n. 464
+  titolo: Approvazione del documento "Radon Indoor - Prima individuazione delle aree prioritarie in Veneto", ai sensi dell'art.
+    11, comma 3 del D.Lgs. 31 luglio 2020, n. 101 e istituzione di un Gruppo di coordinamento
+  breve: Comuni veneti in area prioritaria radon
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=555186"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radon
+  - vigenza_non_certificata
+- chiave: lr-ven-2007-16
+  tipo: legge_regionale
+  estremi: L.R. Veneto 12 luglio 2007, n. 16
+  titolo: Disposizioni generali in materia di eliminazione delle barriere architettoniche
+  breve: Prescrizioni tecniche, PEBA, contributi
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioLegge.aspx?id=198750"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - vigenza_non_certificata
+- chiave: lr-ven-2013-20
+  tipo: legge_regionale
+  estremi: L.R. Veneto 23 luglio 2013, n. 20
+  titolo: Prevenzione e salvaguardia dal rischio gas radon
+  breve: Piano regionale e misure contro il radon negli edifici
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioLegge.aspx?id=253922"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radon
+  - vigenza_non_certificata
+- chiave: lr-ven-2021-7
+  tipo: legge_regionale
+  estremi: L.R. Veneto 28 aprile 2021, n. 7
+  titolo: Modifica dell'articolo 66 della legge regionale 7 novembre 2003, n. 27 "Disposizioni generali in materia di lavori
+    pubblici di interesse regionale e per le costruzioni in zone classificate sismiche"
+  breve: Procedure vigenti per gli interventi in zona sismica
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=446935"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.veneto.it/web/ambiente-e-territorio/attuazione-veneto2050"
+  - "https://www.regione.veneto.it/web/ambiente-e-territorio/veneto-2050"
+  - "https://www.regione.veneto.it/web/edilizia/disposizioni-regionali-in-edilizia"
+  - "https://www.regione.veneto.it/web/sismica"

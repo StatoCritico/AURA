@@ -79,12 +79,14 @@ async def _via_mcp(db, server: ServerMcp, settings, ente_id: str, ente_codice: s
 
 async def recupera(db, *, ente_id: str, argomento: str, domanda: str, regione: str | None, quanti: int, settings,
                    embedding=None, etichette: list[str] | None = None, oggi: date | None = None,
-                   http: httpx.AsyncClient | None = None) -> Recupero:  # fmt: skip
+                   http: httpx.AsyncClient | None = None, sottoargomento: str | None = None) -> Recupero:  # fmt: skip
     """Passaggi delle fonti ufficiali (e bandi aperti se la domanda ne parla) per l'argomento."""
     args: dict[str, Any] = {"domanda": domanda[:2000], "argomento": argomento, "regione": regione or "nessuna",
                             "solo_vigenti": True, "quanti": max(1, min(30, int(quanti or 10)))}  # fmt: skip
     if etichette:
         args["etichette"] = list(etichette)
+    if sottoargomento:
+        args["sottoargomento"] = sottoargomento
     chiamate = [("cerca_fonti", args)]
     if parla_di_bandi(domanda):
         chiamate.append(("bandi_aperti", {"argomento": argomento, "regione": regione or "nessuna"}))

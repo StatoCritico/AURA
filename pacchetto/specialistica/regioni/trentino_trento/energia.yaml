@@ -1,0 +1,170 @@
+# Elenco normativo regionale (trentino_trento), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_trento
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: circ-tn-2025-lp4-2022
+  tipo: circolare
+  estremi: Circolare Trento, prot. 0781897 del 7 ottobre 2025
+  titolo: Circolare Legge Provinciale 2 maggio 2022 n. 4 - Modifiche alla Legge
+  breve: Riassume le modifiche 2025 alla legge provinciale sulle rinnovabili
+  urn: null
+  celex: null
+  url: "https://www.provincia.tn.it/content/download/70863/5007050/file/892320310circolare_modifiche.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgp-tn-2009-3265
+  tipo: dgr
+  estremi: Delib. G.P. Trento 30 dicembre 2009, n. 3265
+  titolo: Approvazione del regolamento di attuazione della Legge Provinciale 3 ottobre 2007, n. 16 "Risparmio energetico e
+    inquinamento luminoso" e del piano provinciale di intervento per la prevenzione e la riduzione dell'inquinamento luminoso
+    di cui all'art. 4
+  breve: Piano provinciale contro l'inquinamento luminoso, con linee guida tecniche
+  urn: null
+  celex: null
+  url: "https://www.provincia.tn.it/content/download/21752/325407/file/Del+GP+n+3265+di+data+30+dicembre+2009.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - vigenza_non_certificata
+- chiave: dgp-tn-2016-1008
+  tipo: dgr
+  estremi: Delib. G.P. Trento 13 giugno 2016, n. 1008
+  titolo: 'Legge provinciale 4 ottobre 2012, n. 20: approvazione delle disposizioni per il catasto, l''ispezione e controllo
+    degli impianti termici'
+  breve: Catasto informatizzato e controlli degli impianti termici
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgp-tn-2021-339
+  tipo: dgr
+  estremi: Delib. G.P. Trento 5 marzo 2021, n. 339
+  titolo: 'L.P. n. 20 del 4 ottobre 2012, art. 2: adozione preliminare del Piano energetico - ambientale provinciale 2021-2030'
+  breve: Adozione preliminare del piano energetico ambientale 2021-2030
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/TRENTO_DGP_n339__05_03_2021.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: dgp-tn-2024-2053
+  tipo: dgr
+  estremi: Delib. G.P. Trento 13 dicembre 2024, n. 2053
+  titolo: Art. 4, comma 4, della Legge provinciale sulle fonti rinnovabili 2022. Criteri per l'installazione, nelle aree elencate
+    nell'allegato B della legge (aree idonee) ed interne alle distanze di rispetto stradale
+  breve: Criteri per installare impianti FER nelle aree idonee (L.P. 4/2022)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/TRENTO_DGP_n2053__13_12_2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: dgp-tn-2024-914
+  tipo: dgr
+  estremi: Delib. G.P. Trento 21 giugno 2024, n. 914
+  titolo: Modificazioni ai criteri di individuazione degli attestati di prestazione energetica non veritieri ai sensi dell'art.
+    91, c. 4 della legge provinciale 4 marzo 2008, n. 1 Legge urbanistica provinciale
+  breve: Criteri per individuare gli APE non veritieri
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/TRENTO_DGP_n914__21_06_2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgp-tn-2026-1795
+  tipo: dgr
+  estremi: Delib. G.P. Trento 13 novembre 2026, n. 1795
+  titolo: Rettifica di errore materiale negli Allegati A, A bis e A ter del d.P.P. 13 luglio 2009 n. 11-13/Leg. e ss.mm. "Disposizioni
+    regolamentari in materia di edilizia sostenibile"
+  breve: Corregge gli allegati tecnici del regolamento trentino su edilizia sostenibile e prestazione energetica
+  urn: null
+  celex: null
+  url: "https://www.provincia.tn.it/Amministrazione/Documenti/Deliberazione-della-Giunta-Provinciale-n.-1795-del-13-11-2026"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - prestazione_energetica
+- chiave: dpp-tn-2009-11-13
+  tipo: regolamento_regionale
+  estremi: D.P.P. Trento 13 luglio 2009, n. 11-13/Leg
+  titolo: Disposizioni regolamentari in materia di edilizia sostenibile in attuazione del titolo IV della legge provinciale
+    4 marzo 2008, n. 1
+  breve: Requisiti minimi e certificazione energetica in Trentino, modificato nel 2022
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=20571"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - certificazione_energetica
+- chiave: dpp-tn-2010-2-34
+  tipo: regolamento_regionale
+  estremi: D.P.P. Trento 20 gennaio 2010, n. 2-34/Leg
+  titolo: Regolamento di attuazione della legge provinciale 3 ottobre 2007, n. 16 "Risparmio energetico e inquinamento luminoso"
+    e del piano provinciale di intervento per la prevenzione e la riduzione dell'inquinamento luminoso di cui all'art. 4
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.consiglio.provincia.tn.it/leggi-e-archivi/codice-provinciale/Pages/legge.aspx?uid=21400"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - inquinamento_luminoso
+  - vigenza_non_certificata
+- chiave: lp-tn-2012-20
+  tipo: legge_regionale
+  estremi: L.P. Trento 4 ottobre 2012, n. 20
+  titolo: Legge provinciale sull'energia e attuazione dell'articolo 13 della direttiva 2009/28/CE del Parlamento europeo e
+    del Consiglio del 23 aprile 2009 sulla promozione dell'uso dell'energia da fonti rinnovabili, recante modifica e successiva
+    abrogazione delle
+  breve: Legge provinciale sull'energia
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=23822"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+- chiave: lp-tn-2022-4
+  tipo: legge_regionale
+  estremi: L.P. Trento 2 maggio 2022, n. 4
+  titolo: Misure per la promozione dell'uso dell'energia da fonti rinnovabili (legge provinciale sulle fonti rinnovabili 2022)
+  breve: Aree idonee e regimi autorizzativi FER in Trentino
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=37098"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+fonti_aggiornamento: []

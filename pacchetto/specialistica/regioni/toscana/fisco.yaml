@@ -1,0 +1,74 @@
+# Elenco normativo regionale (toscana), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: toscana
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-tos-1996-60
+  tipo: legge_regionale
+  estremi: L.R. Toscana 29 luglio 1996, n. 60
+  titolo: Disposizioni per l'applicazione del tributo speciale per il deposito in discarica dei rifiuti solidi di cui all'art.
+    3 della L. 28 dicembre 1995, n. 549
+  breve: Tributo speciale per il deposito in discarica
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:1996-07-29;60&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+- chiave: lr-tos-2006-64
+  tipo: legge_regionale
+  estremi: L.R. Toscana 22 dicembre 2006, n. 64
+  titolo: Legge finanziaria per l'anno 2007
+  breve: 'Finanziaria 2007: base delle aliquote IRAP regionali'
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2006-12-22;64&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+- chiave: lr-tos-2012-77
+  tipo: legge_regionale
+  estremi: L.R. Toscana 27 dicembre 2012, n. 77
+  titolo: Legge finanziaria per l'anno 2013
+  breve: 'Finanziaria 2013: disposizioni sulle entrate tributarie'
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2012-12-27;77&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - irpef
+- chiave: lr-tos-2013-79
+  tipo: legge_regionale
+  estremi: L.R. Toscana 24 dicembre 2013, n. 79
+  titolo: Riordino degli sgravi fiscali alle imprese a valere sull'imposta regionale sulle attività produttive (IRAP)
+  breve: Sgravi ed esenzioni IRAP
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2013-12-24;79&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+- chiave: lr-tos-2019-2
+  tipo: legge_regionale
+  estremi: L.R. Toscana 2 gennaio 2019, n. 2
+  titolo: Disposizioni in materia di edilizia residenziale pubblica (ERP)
+  breve: Edilizia residenziale pubblica
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2019-01-02;2&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_residenziale
+fonti_aggiornamento: []

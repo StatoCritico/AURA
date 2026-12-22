@@ -80,7 +80,7 @@ class Elenco(unittest.TestCase):
         self.assertEqual(self.ps.avvisi, [])
         argomento = next(a for a in self.ps.argomenti if a.codice == "antincendio")
         self.assertEqual(argomento.nome, "Prevenzione incendi")
-        self.assertEqual(self.elenco.versione, "2026.12.5")
+        self.assertEqual(self.elenco.versione, "2026.12.7")
 
     def test_codice_e_rtv(self):
         codice = self.norme["dm-2015-08-03"]

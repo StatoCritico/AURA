@@ -1,0 +1,279 @@
+# Elenco normativo regionale (toscana), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: toscana
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: dcr-tos-2015-37
+  tipo: piano_regionale
+  estremi: D.C.R. Toscana 27 marzo 2015, n. 37
+  titolo: Atto di integrazione del piano di indirizzo territoriale (PIT) con valenza di piano paesaggistico - Disciplina del
+    Piano
+  breve: 'Piano paesaggistico regionale (PIT-PPR): norme'
+  urn: null
+  celex: null
+  url: "https://www.regione.toscana.it/documents/10180/12199799/Disciplina+di+Piano.pdf/c989e6fb-e0d9-4d9e-acf2-a26e01e57c5e"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  - pianificazione
+  - vigenza_non_certificata
+- chiave: dd-tos-2025-23162
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Toscana 4 novembre 2025, n. 23162
+  titolo: Adempimenti conseguenti all'Accordo del 30 luglio 2025 (rep. atti n. 92/CU) e all'entrata in vigore della l.r. 51/2025.
+    Aggiornamento dei moduli unici regionali in materia di attività edilizia
+  breve: Moduli unici edilizi aggiornati alla L.R. 51/2025
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5489949"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: dd-tos-2026-21980
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Toscana 7 ottobre 2026, n. 21980
+  titolo: Aggiornamento dei moduli unici regionali in materia di attività edilizia di cui al decreto dirigenziale n. 23162/2025
+  breve: Ultimo aggiornamento dei moduli edilizi regionali
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5533462"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+- chiave: dgr-tos-2026-1534
+  tipo: dgr
+  estremi: D.G.R. Toscana 14 dicembre 2026, n. 1534
+  titolo: Direttive tecniche per lo svolgimento delle indagini geologiche, idrauliche e sismiche ai sensi dell'art. 104 della
+    l.r. 65/2014. Aggiornamento ai sensi dell'art. 65 del d.lgs. 152/2006 in adeguamento al PAI Dissesti Distretto Appennino
+    Settentrionale approvato con d.p.c.m. 29 gennaio 2026
+  breve: Indagini geologiche, idrauliche e sismiche per piani e varianti; sostituisce le direttive della D.G.R. 31/2020
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5543032"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - geologia
+  - sismica
+- chiave: lr-tos-1991-47
+  tipo: legge_regionale
+  estremi: L.R. Toscana 9 settembre 1991, n. 47
+  titolo: Norme sull'eliminazione delle barriere architettoniche
+  breve: Accessibilità e piani comunali (PEBA)
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:1991-09-09;47&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: lr-tos-2005-1
+  tipo: legge_regionale
+  estremi: L.R. Toscana 3 gennaio 2005, n. 1
+  titolo: Norme per il governo del territorio
+  breve: Vecchia legge urbanistica, abrogata dalla L.R. 65/2014
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2005-01-03;1"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Toscana 10 novembre 2014, n. 65
+  etichette:
+  - pianificazione
+- chiave: lr-tos-2005-30
+  tipo: legge_regionale
+  estremi: L.R. Toscana 18 febbraio 2005, n. 30
+  titolo: Disposizioni in materia di espropriazione per pubblica utilità
+  breve: 'Espropri: competenze e procedure regionali'
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2005-02-18;30&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - espropri
+- chiave: lr-tos-2009-24
+  tipo: legge_regionale
+  estremi: L.R. Toscana 8 maggio 2009, n. 24
+  titolo: Misure urgenti e straordinarie volte al rilancio dell'economia e alla riqualificazione del patrimonio edilizio esistente
+  breve: Piano casa regionale (verificare nel testo la scadenza delle domande)
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2009-05-08;24&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_casa
+- chiave: lr-tos-2009-58
+  tipo: legge_regionale
+  estremi: L.R. Toscana 16 ottobre 2009, n. 58
+  titolo: Norme in materia di prevenzione e riduzione del rischio sismico
+  breve: Prevenzione sismica e controlli
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2009-10-16;58&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: lr-tos-2010-10
+  tipo: legge_regionale
+  estremi: L.R. Toscana 12 febbraio 2010, n. 10
+  titolo: Norme in materia di valutazione ambientale strategica (VAS), di valutazione di impatto ambientale (VIA), di autorizzazione
+    integrata ambientale (AIA) e di autorizzazione unica ambientale (AUA)
+  breve: VAS dei piani urbanistici e VIA
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2010-02-12;10&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vas
+- chiave: lr-tos-2010-5
+  tipo: legge_regionale
+  estremi: L.R. Toscana 8 febbraio 2010, n. 5
+  titolo: Norme per il recupero abitativo dei sottotetti
+  breve: Recupero dei sottotetti
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2010-02-08;5&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sottotetti
+- chiave: lr-tos-2014-27
+  tipo: legge_regionale
+  estremi: L.R. Toscana 23 maggio 2014, n. 27
+  titolo: Disciplina dell'esercizio delle funzioni in materia di demanio collettivo civico e diritti di uso civico
+  breve: Usi civici e demanio collettivo
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2014-05-23;27&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - usi_civici
+- chiave: lr-tos-2014-65
+  tipo: legge_regionale
+  estremi: L.R. Toscana 10 novembre 2014, n. 65
+  titolo: Norme per il governo del territorio
+  breve: 'Legge urbanistica ed edilizia toscana: piani, titoli, sanzioni, contributi, sismica'
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2014-11-10;65&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - titoli_edilizi
+  - sanzioni
+  - contributo_costruzione
+- chiave: lr-tos-2025-51
+  tipo: legge_regionale
+  estremi: L.R. Toscana 20 agosto 2025, n. 51
+  titolo: Semplificazioni in materia edilizia. Adeguamento alla normativa statale di riferimento. Modifiche alla l.r. 65/2014
+  breve: Recepimento regionale del «salva casa»
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2025-08-20;51&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - titoli_edilizi
+- chiave: rr-tos-2009-41-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 29 luglio 2009, n. 41/R
+  titolo: Regolamento di attuazione dell'articolo 37, comma 2, lettera g) e comma 3 della L.R. 1/2005 in materia di barriere
+    architettoniche
+  breve: Requisiti tecnici di accessibilità di edifici, spazi e percorsi
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2009-07-29;41/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: rr-tos-2016-63-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 25 agosto 2016, n. 63/R
+  titolo: Regolamento di attuazione dell'articolo 84 della L.R. 65/2014 contenente disposizioni per la qualità del territorio
+    rurale
+  breve: Costruzioni nel territorio rurale
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2016-08-25;63/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: rr-tos-2017-32-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 5 luglio 2017, n. 32/R
+  titolo: Regolamento di attuazione delle disposizioni dell'articolo 62 e del Titolo V della L.R. 65/2014
+  breve: Qualità degli insediamenti, dimensionamento e contenuti dei piani
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2017-07-05;32/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - standard
+- chiave: rr-tos-2018-39-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 24 luglio 2018, n. 39/R
+  titolo: Regolamento di attuazione dell'articolo 216 della L.R. 65/2014 in materia di unificazione dei parametri urbanistici
+    ed edilizi per il governo del territorio
+  breve: Definizioni e parametri urbanistici ed edilizi uniformi
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2018-07-24;39/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - regolamento_edilizio
+- chiave: rr-tos-2022-1-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 19 gennaio 2022, n. 1/R
+  titolo: Regolamento di attuazione dell'articolo 181 della L.R. 65/2014. Vigilanza e verifica delle opere e delle costruzioni
+    in zone soggette a rischio sismico
+  breve: Autorizzazioni, depositi e controlli sismici
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2022-01-19;1/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.toscana.it/-/modulistica-unica-regionale-per-le-attivita-produttive-e-l-attivita-edilizia"
+  - "https://www.regione.toscana.it/-/regolamenti-attuativi"
+  - "https://www.regione.toscana.it/paesaggio-e-pianificazione"

@@ -26,6 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.mcp_server.protocollo import ErroreStrumento, valida_argomenti
 from common.specialistica import modelli as M
+from common.specialistica import sottoargomenti as SA
 from common.specialistica import recupero
 from common.specialistica import regioni as RG
 
@@ -81,6 +82,16 @@ async def _argomento(db: AsyncSession, amb: Ambito, codice: str) -> M.SpecArgome
     return a
 
 
+def _sotto(a: M.SpecArgomento, args: dict[str, Any]) -> dict[str, Any] | None:
+    codice = str(args.get("sottoargomento") or "").strip().lower()
+    if not codice:
+        return None
+    s = SA.trova(a, codice)
+    if s is None:
+        raise ErroreStrumento(f"Sottoargomento sconosciuto per {a.codice}: {codice} (vedi elenca_argomenti)")
+    return s
+
+
 def _giorno(d: date | None) -> str | None:
     return d.isoformat() if d else None
 
@@ -115,6 +126,7 @@ async def elenca_argomenti(db: AsyncSession, amb: Ambito, args: dict[str, Any]) 
                       "regionali": sum(bool(f.regione) for f in fonti.values()),
                       "bandi_aperti": sum(f.bando for f in fonti.values())},
             "regione_con_elenchi": await RG.ha_elenchi(db, a.id, regione) if regione else None,
+            "sottoargomenti": SA.pubblico(a),
         })  # fmt: skip
     return _base(amb, regione=regione, argomenti=uscita)
 
@@ -129,10 +141,11 @@ async def cerca_fonti(db: AsyncSession, amb: Ambito, args: dict[str, Any]) -> di
     domanda = str(args["domanda"]).strip()
     if not domanda:
         raise ErroreStrumento("La domanda è vuota")
+    sotto = _sotto(a, args)
     trovati = await recupero.cerca(db, amb.ente_id, a.codice, domanda, quanti=int(args.get("quanti") or 8),
                                    solo_vigenti=args.get("solo_vigenti", True) is not False, tipi=args.get("tipi"),
                                    etichette=args.get("etichette"), embedding=amb.embedding, regione=regione,
-                                   oggi=amb.giorno())  # fmt: skip
+                                   oggi=amb.giorno(), sottoargomento=sotto and sotto["codice"])  # fmt: skip
     passaggi = []
     for t in trovati:
         d = t.come_dict()
@@ -146,6 +159,7 @@ async def cerca_fonti(db: AsyncSession, amb: Ambito, args: dict[str, Any]) -> di
         avvisi.append(f"Per l'argomento {a.nome} non ci sono ancora le fonti della regione {nome_regione}: "
                       "solo fonti nazionali ed europee.")  # fmt: skip
     return _base(amb, argomento={"codice": a.codice, "nome": a.nome}, regione=regione, regione_nome=nome_regione,
+                 sottoargomento={"codice": sotto["codice"], "nome": sotto["nome"]} if sotto else None,
                  regione_con_elenchi=con_elenchi, passaggi=passaggi, avvisi=avvisi)  # fmt: skip
 
 
@@ -153,7 +167,8 @@ async def fonti_argomento(db: AsyncSession, amb: Ambito, args: dict[str, Any]) -
     a = await _argomento(db, amb, args["argomento"])
     regione = await _regione(db, amb, args.get("regione"))
     fonti = await recupero.fonti_ammesse(db, a.id, solo_vigenti=args.get("solo_vigenti", False) is True,
-                                         regione=regione, oggi=amb.giorno(), tipi=args.get("tipi"))  # fmt: skip
+                                         regione=regione, oggi=amb.giorno(), tipi=args.get("tipi"),
+                                         sotto=_sotto(a, args))  # fmt: skip
     elenco = list(fonti.values())
     if ambito := args.get("ambito"):
         elenco = [f for f in elenco if (f.ambito or M.NAZIONALE) == ambito]
@@ -250,6 +265,9 @@ _REGIONE = {"type": "string", "maxLength": 40,
                            "\"nessuna\": solo fonti nazionali ed europee."}  # fmt: skip
 _ARGOMENTO = {"type": "string", "maxLength": 40,
               "description": "Codice dell'argomento (vedi elenca_argomenti), es. energia, ambiente, antincendio."}  # fmt: skip
+_SOTTO = {"type": "string", "maxLength": 40,
+          "description": "Codice del sottoargomento (vedi elenca_argomenti), es. cantieri per sicurezza. Se manca: "
+                         "tutto l'argomento."}  # fmt: skip
 _TIPI = {"type": "array", "maxItems": 20, "items": {"type": "string"},
          "description": "Solo questi tipi di fonte (es. decreto_legislativo, legge_regionale, bando) o "
                         "categorie (norma, documento)."}  # fmt: skip
@@ -257,8 +275,8 @@ _TIPI = {"type": "array", "maxItems": 20, "items": {"type": "string"},
 STRUMENTI: list[Definizione] = [
     Definizione(
         "elenca_argomenti", "Argomenti dell'assistente specialistico",
-        "Elenca gli argomenti (ambiente, edilizia, lavori pubblici, antincendio, energia, sicurezza, impianti, sanità...) "
-        "con il numero di fonti ufficiali usabili (norme, documenti, regionali, bandi aperti) per la regione.",
+        "Elenca gli argomenti (ambiente, edilizia, lavori pubblici, antincendio, energia, sicurezza, impianti, sanità, urbanistica, fisco...) "
+        "con i sottoargomenti e il numero di fonti ufficiali usabili (norme, documenti, regionali, bandi aperti) per la regione.",
         {"type": "object", "properties": {"regione": _REGIONE}, "additionalProperties": False},
         elenca_argomenti),
     Definizione(
@@ -276,6 +294,7 @@ STRUMENTI: list[Definizione] = [
         {"type": "object", "properties": {
             "domanda": {"type": "string", "maxLength": 2000, "description": "Domanda o parole da cercare."},
             "argomento": _ARGOMENTO,
+            "sottoargomento": _SOTTO,
             "regione": _REGIONE,
             "solo_vigenti": {"type": "boolean", "description": "Escludi le norme abrogate (predefinito: sì)."},
             "tipi": _TIPI,
@@ -290,6 +309,7 @@ STRUMENTI: list[Definizione] = [
         "url; filtri per ambito, tipo, testo negli estremi o nel titolo.",
         {"type": "object", "properties": {
             "argomento": _ARGOMENTO,
+            "sottoargomento": _SOTTO,
             "regione": _REGIONE,
             "ambito": {"type": "string", "enum": list(M.AMBITI), "description": "nazionale, ue o regionale."},
             "tipi": _TIPI,

@@ -1,0 +1,68 @@
+# Elenco normativo regionale (valle_d_aosta), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: valle_d_aosta
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dgr-vda-2026-643
+  tipo: dgr
+  estremi: D.G.R. 5 giugno 2026, n. 643
+  titolo: Elenco prezzi regionale per i lavori pubblici – 2026
+  breve: Prezzario regionale 2026, edizione vigente
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=126852"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: lr-vda-1996-12
+  tipo: legge_regionale
+  estremi: L.R. 20 giugno 1996, n. 12
+  titolo: Legge regionale in materia di lavori pubblici
+  breve: Vecchia legge regionale sui lavori pubblici
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=12%2F96&versione=V"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Valle d'Aosta 2 agosto 2016, n. 16
+  etichette:
+  - lavori pubblici
+- chiave: lr-vda-2004-11
+  tipo: legge_regionale
+  estremi: L.R. 2 luglio 2004, n. 11
+  titolo: Disciplina dell'espropriazione per pubblica utilità in Valle d'Aosta. Modificazioni delle leggi regionali 11 novembre
+    1974, n. 44, e 6 aprile 1998, n. 11
+  breve: Procedure di esproprio regionali
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=11%2F04&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - espropri
+- chiave: lr-vda-2024-2
+  tipo: legge_regionale
+  estremi: L.R. 29 gennaio 2024, n. 2
+  titolo: Disposizioni organizzative urgenti in materia di centralizzazione delle funzioni di committenza e altre disposizioni
+    in materia di contratti pubblici
+  breve: Centrale di committenza e contratti pubblici
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=2%2F24&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.consiglio.vda.it/cms/download/banche_dati/leggi_regolamenti/repertorio/repertorio_7000.html"
+  - "https://www.regione.vda.it/operepubbliche/prezziario/elenco_prezzi_2026_i.aspx"

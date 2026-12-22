@@ -1,0 +1,168 @@
+# Elenco normativo regionale (marche), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: marche
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgr-mar-2003-1520
+  tipo: dgr
+  estremi: D.G.R. Marche 11 novembre 2003, n. 1520
+  titolo: Elenco delle categorie di edifici e di opere infrastrutturali di interesse strategico, di competenza regionale,
+    e di quelli che possono assumere rilevanza in relazione alle conseguenze di un eventuale collasso
+  breve: Categorie di edifici strategici e rilevanti ai fini delle verifiche sismiche
+  urn: null
+  celex: null
+  url: "https://static.regione.marche.it/Portals/0/Protezione_Civile/Rischio_sismico/Norme%20regionali/DGR_1520_03/DGRM-n.-1520-del-11.11.2003.pdf?ver=2016-03-14-114907-007"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Marche 24 giugno 2025, n. 976
+  etichette:
+  - sismica
+  - edifici_strategici
+- chiave: dgr-mar-2022-1142
+  tipo: dgr
+  estremi: D.G.R. Marche 19 settembre 2022, n. 1142
+  titolo: Aggiornamento dell'elenco delle zone sismiche della Regione Marche
+  breve: Zona sismica di ogni comune marchigiano
+  urn: null
+  celex: null
+  url: "https://gis.regione.marche.it/classificazione-sismica/download/2022/DGR_Marche_2022-n.1142%20(classificaz_sismica).pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+  - vigenza_non_certificata
+- chiave: dgr-mar-2025-1396
+  tipo: dgr
+  estremi: D.G.R. Marche 11 agosto 2025, n. 1396
+  titolo: Linee guida per l'attuazione delle norme per le costruzioni in zone sismiche nella regione Marche (L.R. 1/2018)
+  breve: 'Modifica la D.G.R. 976/2025: elenchi degli interventi e procedure sul portale DOMUS'
+  urn: null
+  celex: null
+  url: "https://static.regione.marche.it/portals/0/Paesaggio_Territorio_Urbanistica/Sismica/Norme/DGR1396_2025/DGR-LineeGuida_LR_1-2018.docx.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: dgr-mar-2025-976
+  tipo: dgr
+  estremi: D.G.R. Marche 24 giugno 2025, n. 976
+  titolo: Linee guida per l'attuazione delle norme per le costruzioni in zone sismiche nella Regione Marche di cui alla legge
+    regionale 1/2018
+  breve: Procedure, elenchi e controlli; modificata dalla D.G.R. 1396/2025
+  urn: null
+  celex: null
+  url: "https://static.regione.marche.it/portals/0/Paesaggio_Territorio_Urbanistica/Sismica/Norme/DGR976_2025/DGR-LineeGuida_LR_1-2018.docx.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: lr-mar-1990-52
+  tipo: legge_regionale
+  estremi: L.R. Marche 27 aprile 1990, n. 52
+  titolo: Abbattimento delle barriere architettoniche in edifici pubblici o privati aperti al pubblico e modifica alla L.R.
+    3 marzo 1990, n. 9
+  breve: Accessibilità degli edifici pubblici o aperti al pubblico
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=829"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: lr-mar-2001-28
+  tipo: legge_regionale
+  estremi: L.R. Marche 14 novembre 2001, n. 28
+  titolo: Norme per la tutela dell'ambiente esterno e dell'ambiente abitativo dall'inquinamento acustico nella Regione Marche
+  breve: Classificazione acustica, clima e impatto, certificato acustico degli edifici
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=304"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-mar-2008-14
+  tipo: legge_regionale
+  estremi: L.R. Marche 17 giugno 2008, n. 14
+  titolo: Norme per l'edilizia sostenibile
+  breve: Certificazione di sostenibilità basata sul Protocollo ITACA Marche
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1567"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sostenibile
+  - itaca
+- chiave: lr-mar-2012-35
+  tipo: legge_regionale
+  estremi: L.R. Marche 26 novembre 2012, n. 35
+  titolo: Disposizioni in materia di microzonazione sismica
+  breve: Studi di microzonazione sismica
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1751"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - microzonazione
+- chiave: lr-mar-2014-7
+  tipo: legge_regionale
+  estremi: L.R. Marche 22 aprile 2014, n. 7
+  titolo: Norme sulle misure di prevenzione e protezione dai rischi di caduta dall'alto da predisporre negli edifici per l'esecuzione
+    dei lavori di manutenzione sulle coperture in condizioni di sicurezza
+  breve: Dispositivi anticaduta permanenti sulle coperture
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1829"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - coperture
+  - manutenzione
+- chiave: lr-mar-2018-1
+  tipo: legge_regionale
+  estremi: L.R. Marche 4 gennaio 2018, n. 1
+  titolo: Nuove norme per le costruzioni in zone sismiche nella regione Marche
+  breve: Autorizzazione, deposito sul portale DOMUS, controlli a campione
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1997"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: lr-mar-2026-12
+  tipo: legge_regionale
+  estremi: L.R. Marche 29 settembre 2026, n. 12
+  titolo: Disposizioni di semplificazione e aggiornamento della normativa regionale
+  breve: Legge di modifica di molte leggi regionali; l'art. 21 riguarda l'autorizzazione integrata ambientale
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=2374"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aia
+  - semplificazione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/classificazioni.php?arc=vig&cls=C.2."
+  - "https://www.regione.marche.it/Regione-Utile/Paesaggio-Territorio-Urbanistica-Genio-Civile/Costruzioni-in-Zona-Sismica/Normativa"

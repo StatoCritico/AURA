@@ -8,9 +8,13 @@
   si rileggono gli articoli già noti dalla libreria (nessuna chiamata se ci sono già). Se nessun
   articolo è vigente oggi l'atto risulta abrogato (stato `abrogato`, segnalato nei dettagli).
 - **Norme UE** (CELEX): metadati da EUR-Lex (CELLAR, common/fonti_esterne/eurlex.py: in vigore o
-  no) e testo dalla pagina HTML di EUR-Lex, best effort.
+  no) e testo da CELLAR, il servizio dell'Ufficio delle pubblicazioni per i programmi: l'ultimo testo
+  consolidato o, se non c'è, quello pubblicato (22/12/2026: la pagina HTML di EUR-Lex risponde alle
+  richieste automatiche con una pagina vuota, codice 202; resta come ripiego), best effort.
 - **Altre fonti con indirizzo** (BURERT, VVF, MASE, GSE, pareri, sentenze): scaricamento con la
-  protezione SSRF di common/rete.py e conversione di HTML e PDF in testo, best effort.
+  protezione SSRF di common/rete.py e conversione di HTML e PDF in testo, best effort. Con gli elenchi
+  di tutte le regioni (22/12/2026) sono migliaia: chi ha già il testo si rilegge ogni
+  `giorni_indirizzi` giorni, a scaglioni (`da_rileggere`), per non pesare sui siti ogni notte.
 
 Ogni fonte ha sempre un passaggio «scheda» (estremi, titolo, breve, etichette): le norme tecniche
 UNI/CEI, di cui non c'è il testo, si trovano e si citano lo stesso. Se l'impronta dei passaggi non
@@ -21,7 +25,9 @@ embedding). Gli errori restano nella fonte (`errore`) e il giro prosegue.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
+import re
 from array import array
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
@@ -36,8 +42,10 @@ from common.fonti_esterne.rete import FonteNonRaggiunta
 from common.libreria import salva_versione, scarica_testo, versione_alla_data
 from common.normattiva import AttoNonTrovato, NormattivaError, RisultatoAmbiguo, Urn
 from common.ricerca import radici, unitario
+from common.specialistica import gazzetta
 from common.specialistica import modelli as M
 from common.specialistica import testo as T
+from common.specialistica.robots import Robots
 
 log = logging.getLogger("common.specialistica")
 
@@ -45,6 +53,9 @@ SUFFISSI = ("bis", "ter", "quater", "quinquies", "sexies", "septies", "octies", 
 MANCANTI_STOP = 4  # articoli mancanti di fila dopo cui l'enumerazione si ferma
 RIENUMERA_GIORNI = 30  # ogni quanto si riscorrono tutti gli articoli (articoli inseriti)
 MAX_ARTICOLI = 600
+# pagine brevi che il sito dà al posto dell'atto: caricamento con JavaScript, richiesta rifiutata
+NON_ATTO = re.compile(r"^\s*(?:loading|caricamento)\b|requested url was rejected|enable javascript|abilita(?:re)? javascript",
+                      re.IGNORECASE)  # fmt: skip
 TIMEOUT = 30
 MAX_BYTE = 15 * 1024 * 1024
 UTENTE_AGENTE = "AURA-assistente-specialistico/1.0 (+ufficio tecnico)"
@@ -106,6 +117,17 @@ class Indicizzatore:
     max_articoli: int = MAX_ARTICOLI
     pausa: float = 0.0
     forza_enumerazione: bool = False
+    robots: Robots | None = None
+
+    async def _robots(self, url: str) -> None:
+        if self.robots is None:
+            async def leggi(u: str) -> tuple[int, str, str]:
+                r = await rete.scarica(self.http, u, timeout=10, max_byte=500_000,
+                                       intestazioni={"User-Agent": UTENTE_AGENTE})  # fmt: skip
+                return r.stato, r.tipo, r.testo()
+
+            self.robots = Robots(leggi)
+        await self.robots.attendi(url)
 
     # --- Normattiva ---------------------------------------------------------------------------
 
@@ -208,14 +230,26 @@ class Indicizzatore:
 
     # --- EUR-Lex e indirizzi --------------------------------------------------------------------
 
-    async def _scarica_testo(self, url: str) -> str:
+    async def _scarica(self, url: str, intestazioni: dict[str, str] | None = None) -> rete.Scaricato:
         if self.http is None:
             raise ValueError("scaricamento non disponibile")
+        if not url.startswith(eurlex.CELLAR):
+            await self._robots(url)
         r = await rete.scarica(self.http, url, timeout=TIMEOUT, max_byte=MAX_BYTE,
-                               intestazioni={"User-Agent": UTENTE_AGENTE})  # fmt: skip
+                               intestazioni={"User-Agent": UTENTE_AGENTE, **(intestazioni or {})})  # fmt: skip
         if r.stato >= 400:
             raise ValueError(f"il sito ha risposto con l'errore HTTP {r.stato}")
-        return T.da_contenuto(r.contenuto, r.tipo, r.codifica)
+        if r.stato != 200 or not r.contenuto:  # es. 202 con una pagina vuota (controllo anti-automazione)
+            raise ValueError(f"il sito non ha dato il documento (HTTP {r.stato}, {len(r.contenuto)} byte)")
+        return r
+
+    async def _pagina(self, url: str) -> str:
+        return (await self._scarica(url)).testo()
+
+    async def _scarica_testo(self, url: str, intestazioni: dict[str, str] | None = None) -> str:
+        r = await self._scarica(url, intestazioni)
+        # in un thread: un PDF lungo occupa la CPU per minuti e fermerebbe il battito del giro
+        return await asyncio.to_thread(T.da_contenuto, r.contenuto, r.tipo, r.codifica)
 
     async def _norma_eurlex(self, f: M.SpecFonte, esito: Esito) -> list[T.Passaggio]:
         dettagli = dict(f.dettagli or {})
@@ -229,14 +263,38 @@ class Indicizzatore:
                     f.stato = M.ABROGATO
             except (FonteNonRaggiunta, ValueError) as e:
                 dettagli["eurlex_errore"] = str(e)[:300]
+        versioni = [f.celex]
+        if self.http is not None:
+            try:
+                if cons := await eurlex.consolidato(self.http, f.celex, self.oggi.isoformat()):
+                    versioni.insert(0, cons)
+            except (FonteNonRaggiunta, ValueError) as e:
+                dettagli["eurlex_errore"] = str(e)[:300]
         f.dettagli = dettagli
+        for celex in versioni:
+            try:
+                testo = await self._scarica_testo(eurlex.url_cellar(celex), eurlex.INTESTAZIONI_TESTO)
+            except (ValueError, httpx.HTTPError) as e:
+                log.info("CELLAR, %s: %s", celex, e)
+                continue
+            if testo.strip():
+                f.dettagli = {**dettagli, "testo_celex": celex}
+                return T.passaggi_testo(testo)
         testo = await self._scarica_testo(f.url or url_eurlex_testo(f.celex))
+        if not testo.strip():
+            raise ValueError("testo non disponibile su EUR-Lex")
         return T.passaggi_testo(testo)
 
     async def _da_indirizzo(self, f: M.SpecFonte) -> list[T.Passaggio]:
-        testo = await self._scarica_testo(f.url)
+        if gazzetta.atto_da_url(f.url):
+            testo = await gazzetta.leggi(self._pagina, f.url, self.pausa)
+        else:
+            testo = await self._scarica_testo(f.url)
         if not testo.strip():
             raise ValueError("testo non estraibile (documento scansionato o formato non letto)")
+        if len(testo) < 1000 and NON_ATTO.search(testo):
+            raise ValueError("la pagina non contiene il testo dell'atto (contenuto caricato con JavaScript o "
+                             "richiesta rifiutata dal sito)")  # fmt: skip
         return T.passaggi_testo(testo)
 
     # --- fonte ----------------------------------------------------------------------------------
@@ -313,3 +371,24 @@ async def fonti_da_indicizzare(db: AsyncSession, ente_id: str, argomento_id: str
     if argomento_id:
         q = q.where(M.SpecFonte.argomento_id == argomento_id)
     return list((await db.scalars(q.order_by(M.SpecFonte.argomento_id, M.SpecFonte.chiave))).all())
+
+
+def da_indirizzo(f: M.SpecFonte) -> bool:
+    """Il testo della fonte viene dal suo indirizzo (non da Normattiva né da EUR-Lex)."""
+    if not f.url or f.tipo == "norma_tecnica" or f.bando:
+        return False
+    if f.categoria == M.NORMA and f.celex:
+        return False
+    return not (f.categoria == M.NORMA and f.urn) or (f.dettagli or {}).get("normattiva") == "non trovato"
+
+
+def da_rileggere(f: M.SpecFonte, oggi: date, giorni: int) -> bool:
+    """Le fonti lette da un indirizzo, se il testo c'è già e l'ultimo controllo è andato bene, si rileggono
+    ogni `giorni` giorni: ognuna nel suo giorno (dalla chiave), così il carico si distribuisce. Tutte le
+    altre (Normattiva, EUR-Lex, bandi, fonti nuove o con errore) si controllano a ogni giro."""
+    if giorni <= 1 or not da_indirizzo(f) or f.errore or not f.impronta_testo or f.ultimo_controllo is None:
+        return True
+    if (oggi - f.ultimo_controllo.date()).days >= giorni:
+        return True
+    turno = int(hashlib.sha256(f"{f.regione}|{f.chiave}".encode()).hexdigest(), 16) % giorni
+    return oggi.toordinal() % giorni == turno and f.ultimo_controllo.date() < oggi

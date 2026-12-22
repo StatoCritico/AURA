@@ -1,0 +1,153 @@
+# Elenco normativo regionale (liguria), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: liguria
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: lr-lig-1983-29
+  tipo: legge_regionale
+  estremi: L.R. Liguria 21 luglio 1983, n. 29
+  titolo: Costruzioni in zone sismiche - Deleghe e norme urbanistiche particolari
+  breve: Autorizzazioni e depositi per costruzioni in zona sismica
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:1983-07-21;29&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: lr-lig-1989-15
+  tipo: legge_regionale
+  estremi: L.R. Liguria 12 giugno 1989, n. 15
+  titolo: Abbattimento delle barriere architettoniche e localizzative
+  breve: 'Accessibilità di edifici e spazi: requisiti per i titoli'
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:1989-06-12;15&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: lr-lig-1995-25
+  tipo: legge_regionale
+  estremi: L.R. Liguria 7 aprile 1995, n. 25
+  titolo: Disposizioni in materia di determinazione del contributo di concessione edilizia
+  breve: Oneri di urbanizzazione e costo di costruzione
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:1995-04-07;25&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contributo_costruzione
+- chiave: lr-lig-1997-36
+  tipo: legge_regionale
+  estremi: L.R. Liguria 4 settembre 1997, n. 36
+  titolo: Legge urbanistica regionale
+  breve: 'Legge urbanistica: piani regionali, PUC, conferenze di pianificazione'
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:1997-09-04;36&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: lr-lig-2001-24
+  tipo: legge_regionale
+  estremi: L.R. Liguria 6 agosto 2001, n. 24
+  titolo: Recupero ai fini abitativi dei sottotetti esistenti
+  breve: Recupero dei sottotetti
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2001-08-06;24&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sottotetti
+- chiave: lr-lig-2008-16
+  tipo: legge_regionale
+  estremi: L.R. Liguria 6 giugno 2008, n. 16
+  titolo: Disciplina dell'attività edilizia
+  breve: 'Disciplina edilizia regionale: titoli, interventi, sanzioni'
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2008-06-06;16&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+  - sanzioni
+- chiave: lr-lig-2009-49
+  tipo: legge_regionale
+  estremi: L.R. Liguria 3 novembre 2009, n. 49
+  titolo: Misure urgenti per il rilancio dell'attività edilizia e per la riqualificazione del patrimonio urbanistico-edilizio
+  breve: 'Piano casa regionale: ampliamenti, demolizione e ricostruzione'
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2009-11-03;49&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_casa
+- chiave: lr-lig-2012-32
+  tipo: legge_regionale
+  estremi: L.R. Liguria 10 agosto 2012, n. 32
+  titolo: Disposizioni in materia di valutazione ambientale strategica (VAS)
+  breve: VAS di piani e programmi urbanistici
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2012-08-10;32&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vas
+- chiave: lr-lig-2014-13
+  tipo: legge_regionale
+  estremi: L.R. Liguria 6 giugno 2014, n. 13
+  titolo: Testo unico della normativa regionale in materia di paesaggio
+  breve: Funzioni paesaggistiche, autorizzazioni e commissioni locali
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2014-06-06;13&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+- chiave: lr-lig-2017-15
+  tipo: legge_regionale
+  estremi: L.R. Liguria 28 giugno 2017, n. 15
+  titolo: Adeguamento della legislazione regionale in materia di attività edilizia alla disciplina statale dei titoli abilitativi
+    edilizi
+  breve: Allinea la disciplina edilizia ligure alla riforma statale dei titoli (SCIA 2)
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2017-06-28;15&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+- chiave: lr-lig-2018-23
+  tipo: legge_regionale
+  estremi: L.R. Liguria 29 novembre 2018, n. 23
+  titolo: Disposizioni per la rigenerazione urbana e il recupero del territorio agricolo
+  breve: Rigenerazione urbana e recupero del territorio agricolo
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2018-11-29;23&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+  - consumo_suolo
+fonti_aggiornamento: []

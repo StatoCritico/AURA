@@ -7,7 +7,7 @@ collegamenti a Normattiva o a EUR-Lex, quando la pagina li usa) si ricavano **so
 data, numero e anno, con la URN NIR per gli atti dello Stato da cercare su Normattiva e il numero CELEX
 per gli atti dell'Unione. Riconoscimento deterministico (espressioni regolari), nessun modello.
 
-Lo stesso riconoscitore, in forma autonoma, è in deploy/manutenzione/inventario_technodb.py.
+Lo stesso riconoscitore, in forma autonoma, è in deploy/manutenzione/inventario_tecnodb.py.
 """
 
 from __future__ import annotations

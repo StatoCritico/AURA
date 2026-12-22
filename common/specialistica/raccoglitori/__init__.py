@@ -19,7 +19,9 @@ entrano in spec_fonti come documenti con origine `notturno`, stato `da_verificar
 - `portali` (18/12/2026): estremi degli atti citati nelle pagine elenco dei portali tematici
   (ministeri, VVF, ENEA, Regione, Gazzetta Ufficiale...), risolti su Normattiva (URN) o EUR-Lex
   (CELEX) o collegati alla pagina del portale; le novità vanno solo negli elenchi che dichiarano la
-  pagina ed entrano già confermate (raccoglitori/portali.py).
+  pagina ed entrano già confermate (raccoglitori/portali.py);
+- `eurlex_novita` (22/12/2026): atti nuovi dell'Unione che attuano, modificano o abrogano quelli indicati
+  con il CELEX nelle parole chiave, da CELLAR.
 
 Se un sito cambia o non risponde il raccoglitore solleva un'eccezione: il giro la registra e
 prosegue con gli altri. Lo stato tra un giro e l'altro (ultimo parere visto, documenti già visti)
@@ -31,7 +33,9 @@ from __future__ import annotations
 
 import hashlib
 import re
+import ssl
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -40,6 +44,7 @@ from common import rete
 from common.ricerca import normalizza
 
 TIMEOUT = 30
+CA_INTERMEDI = Path(__file__).resolve().parents[1] / "ca_intermedi.pem"
 MAX_BYTE = 5 * 1024 * 1024
 UTENTE_AGENTE = "AURA-assistente-specialistico/1.0 (+ufficio tecnico)"  # come il monitor: ci si presenta
 
@@ -95,6 +100,9 @@ class Contesto:
     vigenza: dict[str, dict] = field(default_factory=dict)
     # pagine da sorvegliare indicate negli elenchi (`fonti_aggiornamento[].pagine`)
     pagine: list[str] = field(default_factory=list)
+    # quelle di cui la prima lettura fa solo da riferimento (`solo_novita: true`)
+    pagine_solo_novita: set[str] = field(default_factory=set)
+    robots: Any = None  # common.specialistica.robots.Robots, uno per giro
 
     def corrisponde(self, *testi: str | None) -> list[str]:
         """Parole chiave presenti nei testi (senza accenti, minuscole); tutte se non ce ne sono."""
@@ -108,6 +116,16 @@ class Contesto:
         """La novità riguarda un argomento: contiene una delle sue parole chiave (etichette o testo)."""
         testo = normalizza(" ".join([n.estremi, n.titolo or "", " ".join(n.etichette)]))
         return any(normalizza(p) in testo for p in parole)
+
+
+def contesto_tls() -> ssl.SSLContext:
+    """Verifica dei certificati come sempre, più i certificati intermedi che alcuni siti regionali
+    dimenticano di inviare (ca_intermedi.pem): servono solo a completare la catena, che deve comunque
+    chiudersi su una radice già attendibile."""
+    ctx = httpx.create_ssl_context()
+    ctx.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
+    ctx.load_verify_locations(cafile=str(CA_INTERMEDI))
+    return ctx
 
 
 async def scarica(ctx: Contesto, url: str, **opzioni) -> rete.Scaricato:
@@ -139,6 +157,7 @@ def registro():
         cassazione_ambiente,
         corte_conti,
         demetra,
+        eurlex_novita,
         fesr_er_bandi,
         gse_regole_tecniche,
         mit_pareri,
@@ -157,6 +176,7 @@ def registro():
         "arpae_normativa": arpae_normativa.raccogli,
         "vvf_prevenzione": vvf_prevenzione.raccogli,
         "portali": portali.raccogli,
+        "eurlex_novita": eurlex_novita.raccogli,
     }
 
 

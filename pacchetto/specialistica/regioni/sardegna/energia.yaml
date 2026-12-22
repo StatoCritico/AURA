@@ -1,0 +1,177 @@
+# Elenco normativo regionale (sardegna), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sardegna
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dd-sar-2015-170
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Sardegna 10 aprile 2015, n. 170
+  titolo: Modalità di trasmissione Attestati di Prestazione Energetica degli Edifici
+  breve: Come trasmettere gli APE alla Regione
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SARDEGNA_DD_n170__10_04_2015.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-sar-2007-48-31
+  tipo: dgr
+  estremi: D.G.R. Sardegna 29 novembre 2007, n. 48/31
+  titolo: Linee guida e modalità tecniche d'attuazione per la riduzione dell'inquinamento luminoso e acustico e il conseguente
+    risparmio energetico (art. 19, comma 1, L.R. 29 maggio 2007, n. 2)
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.regione.sardegna.it/documenti/1_73_20080102133529.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - inquinamento_luminoso
+- chiave: dgr-sar-2016-45-40
+  tipo: dgr
+  estremi: D.G.R. Sardegna 2 agosto 2016, n. 45/40
+  titolo: Piano Energetico Ambientale Regionale della Sardegna 2015-2030 “Verso un’economia condivisa dell’Energia”. Approvazione
+    definitiva
+  breve: Piano energetico ambientale regionale 2015-2030 (PEARS)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SARDEGNA_DGR_n45-40__02_08_2016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+- chiave: dgr-sar-2020-59-90
+  tipo: dgr
+  estremi: D.G.R. Sardegna 27 novembre 2020, n. 59/90
+  titolo: Individuazione delle aree non idonee all’installazione di impianti alimentati da fonti energetiche rinnovabili
+  breve: Aree non idonee per impianti da fonti rinnovabili
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SARDEGNA_DGR_n59-90__27_11_2020.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: dgr-sar-2022-6-20
+  tipo: dgr
+  estremi: D.G.R. Sardegna 25 febbraio 2022, n. 6/20
+  titolo: Atto di indirizzo per la promozione e il sostegno per la costituzione di comunità energetiche rinnovabili e per
+    configurazioni di autoconsumo collettivo, ai sensi del D.Lgs. n. 199/2021
+  breve: Indirizzi per comunità energetiche e autoconsumo collettivo
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SARDEGNA_DGR_n6-20__25_02_2022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+  - vigenza_non_certificata
+- chiave: dgr-sar-2024-39-39
+  tipo: dgr
+  estremi: D.G.R. Sardegna 10 ottobre 2024, n. 39/39
+  titolo: Avvio dell'aggiornamento del Piano energetico ambientale regionale della Sardegna (PEARS). Indirizzi operativi.
+  breve: Avvio dell'aggiornamento del piano energetico regionale
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SARDEGNA_DGR_n39-39__10_10_2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: dgr-sar-2025-30-42
+  tipo: dgr
+  estremi: D.G.R. Sardegna 5 giugno 2025, n. 30/42
+  titolo: Linee guida per l'autorizzazione unica degli impianti alimentati da fonti rinnovabili, ai sensi del D. Lgs. n. 190/2024
+    e della normativa regionale vigente. Modifica della deliberazione n. 3/25 del 23 gennaio 2018
+  breve: Linee guida 2025 sull'autorizzazione unica FER (D.Lgs. 190/2024)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SARDEGNA_DGR_n30-42__05_06_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-sar-2026-3-15
+  tipo: dgr
+  estremi: D.G.R. Sardegna 22 gennaio 2026, n. 3/15
+  titolo: Linee guida per l'autorizzazione unica degli impianti alimentati da fonti rinnovabili, ai sensi del D.Lgs. n. 190/2024
+    e della normativa regionale vigente. Disciplina del procedimento di valutazione di impatto ambientale.
+  breve: Linee guida 2026 sull'autorizzazione unica FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/SARDEGNA_DGR_n3-15__22_01_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: lr-sar-2022-15
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 13 ottobre 2022, n. 15
+  titolo: Disposizioni in materia di energia e modifiche alla legge regionale n. 9 del 2006
+  breve: Energia, comunità energetiche e autoconsumo
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/8ae2b41f-c79d-4b43-aa1f-d0757a8fd31b/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+  - comunita_energetiche
+- chiave: lr-sar-2024-20
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 5 dicembre 2024, n. 20
+  titolo: Misure urgenti per l'individuazione di aree e superfici idonee e non idonee all'installazione e promozione di impianti
+    a fonti di energia rinnovabile (FER) e per la semplificazione dei procedimenti autorizzativi
+  breve: Aree idonee e non idonee per gli impianti FER
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/dc5cade9-d9a6-4234-b107-124163d250e5/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+- chiave: lr-sar-2024-5
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 3 luglio 2024, n. 5
+  titolo: Misure urgenti per la salvaguardia del paesaggio e dei beni paesaggistici e ambientali
+  breve: Moratoria 2024 sugli impianti FER
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/08d18c32-7346-4bd9-ad27-333c4bd635ff/files/pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Sardegna 5 dicembre 2024, n. 20
+  etichette:
+  - aree_idonee
+- chiave: lr-sar-2025-31
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 6 novembre 2025, n. 31
+  titolo: Modifiche all'articolo 1 e all'allegato G della legge regionale 5 dicembre 2024, n. 20
+  breve: Modifica la legge sulle aree idonee
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/32d66308-aef8-4426-898c-10aa3b9a5612/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+fonti_aggiornamento: []

@@ -64,7 +64,8 @@ FONTI = ("normattiva", "eurlex", "regione_er", "gu", "vvf", "mase", "mit", "gse"
          "burert", "demetra", "arpae", "fesr_er")  # fmt: skip
 STATI = ("vigente", "abrogato", "da_verificare")
 RACCOGLITORI = ("corte_conti", "mit_pareri", "gse_regole_tecniche", "cassazione_ambiente",
-                "burert", "demetra", "fesr_er_bandi", "arpae_normativa", "vvf_prevenzione", "portali")  # fmt: skip
+                "burert", "demetra", "fesr_er_bandi", "arpae_normativa", "vvf_prevenzione", "portali",
+                "eurlex_novita")  # fmt: skip
 # ambito delle fonti: nazionale (Stato, norme tecniche, documenti), ue, regionale
 AMBITI = ("nazionale", "ue", "regionale")
 # bandi
@@ -251,6 +252,9 @@ class FonteAggiornamentoIn(BaseModel):
     parole_chiave: list[str] = []
     # pagine da sorvegliare (es. le pagine di normativa di Arpae), per i raccoglitori che le leggono
     pagine: list[str] = []
+    # la prima lettura delle pagine fa solo da riferimento: entrano gli atti che compaiono dopo. Per le pagine
+    # già censite quando si è fatto l'elenco (22/12/2026)
+    solo_novita: bool = False
 
     @field_validator("parole_chiave", mode="before")
     @classmethod
@@ -297,6 +301,25 @@ class ElencoArgomento(BaseModel):
         return self
 
 
+class SottoargomentoDef(BaseModel):
+    """Parte di un argomento (sottoargomenti.py): le fonti si riconoscono dalle `parole`."""
+
+    model_config = ConfigDict(extra="allow", str_strip_whitespace=True)
+
+    codice: str = Field(min_length=2, max_length=40)
+    nome: str = Field(min_length=2, max_length=100)
+    parole: list[str] = Field(min_length=1, max_length=100)
+    # chiavi delle norme di base dell'argomento, usate anche se le parole non le trovano
+    sempre: list[str] = Field(default_factory=list, max_length=20)
+
+    @field_validator("codice")
+    @classmethod
+    def _codice(cls, v: str) -> str:
+        if not CODICE.match(v):
+            raise ValueError(f"codice «{v}» non valido: minuscole e trattini bassi")
+        return v
+
+
 class ArgomentoDef(BaseModel):
     model_config = ConfigDict(extra="allow", str_strip_whitespace=True)
 
@@ -304,12 +327,22 @@ class ArgomentoDef(BaseModel):
     nome: str = Field(min_length=2, max_length=100)
     ordine: int = 0
     descrizione: str | None = None
+    # i pacchetti senza sottoargomenti restano validi: nell'Assistente il menu non c'è
+    sottoargomenti: list[SottoargomentoDef] = Field(default_factory=list, max_length=40)
 
     @field_validator("codice")
     @classmethod
     def _codice(cls, v: str) -> str:
         if not CODICE.match(v):
             raise ValueError(f"codice «{v}» non valido: minuscole e trattini bassi")
+        return v
+
+    @field_validator("sottoargomenti")
+    @classmethod
+    def _senza_doppioni(cls, v: list[SottoargomentoDef]) -> list[SottoargomentoDef]:
+        codici = [s.codice for s in v]
+        if len(codici) != len(set(codici)):
+            raise ValueError("sottoargomenti con lo stesso codice")
         return v
 
 

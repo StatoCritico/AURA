@@ -1,0 +1,38 @@
+# Elenco normativo regionale (trentino_bolzano), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_bolzano
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: dgp-bz-2026-1083
+  tipo: dgr
+  estremi: D.G.P. Bolzano 11 dicembre 2026, n. 1083
+  titolo: Criteri per la concessione di contributi per l'incentivazione dell'efficienza energetica e dell'utilizzo delle fonti
+    di energia rinnovabili
+  breve: CONTRIBUTI anche alle pubbliche amministrazioni per risanamento energetico, pompe di calore, fotovoltaico, criteri
+    2027
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/71daab00-137f-01d0-946b-d82e951fb8f4/fabf05e3-b150-40f2-9d1c-cbe08963d13a/05-Delibera-Beschluss-1083-11_12_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bando
+  - energia
+- chiave: lp-bz-2014-3
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 23 aprile 2014, n. 3
+  titolo: Istituzione dell'imposta municipale immobiliare (IMI)
+  breve: 'IMI: sostituisce l''IMU in provincia di Bolzano; esenzioni per immobili pubblici'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2014/05/31/14R00198/s3"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - imu
+  - imi
+  - vigenza_non_certificata
+fonti_aggiornamento: []

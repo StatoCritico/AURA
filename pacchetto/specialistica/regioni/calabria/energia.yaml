@@ -1,0 +1,177 @@
+# Elenco normativo regionale (calabria), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: calabria
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dcr-cal-2005-315
+  tipo: piano_regionale
+  estremi: D.C.R. Calabria 14 febbraio 2005, n. 315
+  titolo: Piano energetico ambientale regionale
+  breve: Piano energetico ambientale regionale 2005
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/CALABRIA_DCR_n315__14_02_2005_PER.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: dd-cal-2025-6047
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Calabria 24 aprile 2025, n. 6047
+  titolo: Regimi amministrativi per la costruzione e l'esercizio degli impianti di produzione di energia da fonti rinnovabili
+    - Presa d'atto dell'intesa sancita nella riunione del 17/07/2024 tra il Dipartimento Ambiente, Paesaggio e Qualità della
+    vita e il Dipartimento Sviluppo Economico
+  breve: Prende atto dei nuovi regimi amministrativi per impianti FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/CALABRIA_DD_n6047__24_04_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-cal-2006-55
+  tipo: dgr
+  estremi: D.G.R. Calabria 30 gennaio 2006, n. 55
+  titolo: 'L’eolico in Calabria: Indirizzi per l’inserimento degli impianti eolici sul territorio regionale.'
+  breve: Indirizzi per inserire gli impianti eolici nel territorio
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/CALABRIA_DGR_n_55__30_01_2006.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-cal-2025-312
+  tipo: dgr
+  estremi: D.G.R. Calabria 20 giugno 2025, n. 312
+  titolo: Decreto Legislativo del 25 Novembre 2024, n. 190 recante "Disciplina dei regimi amministrativi per la produzione
+    di energia da fonti rinnovabili, in attuazione dell'articolo 26, commi 4 e 5, lettera b) e d) della legge 5 Agosto 2022,
+    n. 118" - Determinazioni
+  breve: Applicazione regionale del D.Lgs. 190/2024 sui regimi autorizzativi FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/CALABRIA_DGR_n312__20_06_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: lr-cal-2008-42
+  tipo: legge_regionale
+  estremi: L.R. Calabria 29 dicembre 2008, n. 42
+  titolo: Misure in materia di energia elettrica da fonti energetiche rinnovabili.
+  breve: Autorizzazione degli impianti elettrici da fonti rinnovabili
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=42&anno=2008"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: lr-cal-2011-41
+  tipo: legge_regionale
+  estremi: L.R. Calabria 4 novembre 2011, n. 41
+  titolo: Norme per l'abitare sostenibile.
+  breve: Edilizia sostenibile e certificazione energetico-ambientale
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=41&anno=2011"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+- chiave: lr-cal-2020-25
+  tipo: legge_regionale
+  estremi: L.R. Calabria 19 novembre 2020, n. 25
+  titolo: Promozione dell'istituzione delle Comunità energetiche da fonti rinnovabili
+  breve: Comunità energetiche rinnovabili in Calabria
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=25&anno=2020"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+- chiave: lr-cal-2023-36
+  tipo: legge_regionale
+  estremi: L.R. Calabria 3 agosto 2023, n. 36
+  titolo: Norme in materia di autorizzazione alla costruzione ed esercizio di linee ed impianti elettrici con tensione non
+    superiore a 150.000 volt non facenti parte della rete di trasmissione nazionale
+  breve: Autorizzazione di linee e impianti elettrici fino a 150 kV
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=36&anno=2023"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reti_elettriche
+- chiave: lr-cal-2025-18
+  tipo: legge_regionale
+  estremi: L.R. Calabria 4 aprile 2025, n. 18
+  titolo: Agenzia regionale per l'energia della Calabria.
+  breve: Agenzia regionale per l'energia, poi soppressa
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=18&anno=2025"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. 1 aprile 2026, n. 11
+  etichette:
+  - energia
+- chiave: rr-cal-2016-13
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Calabria 27 settembre 2016, n. 13
+  titolo: Modifiche al regolamento regionale 1 marzo 2016, n. 3 (Disposizioni e criteri per l'esercizio, il controllo, la
+    manutenzione e l'ispezione degli impianti termici)
+  breve: Prima modifica del regolamento impianti termici
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/wp-content/uploads/2017/02/regolamento_n__13_del_2016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: rr-cal-2016-19
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Calabria 16 dicembre 2016, n. 19
+  titolo: Sistema per la certificazione di sostenibilità energetico e ambientale degli interventi edilizi e per l'accreditamento
+    dei soggetti abilitati al rilascio del certificato di sostenibilità energetico e ambientale degli edifici
+  breve: Certificazione di sostenibilità energetica e ambientale degli edifici e accreditamento dei certificatori
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/CALABRIA_RR_n19__16_12_2016_e_smi.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: rr-cal-2016-3
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Calabria 1 marzo 2016, n. 3
+  titolo: Disposizioni e criteri per l’esercizio, il controllo, la manutenzione e l’ispezione degli impianti termici
+  breve: Esercizio, controlli, manutenzione e ispezioni degli impianti termici
+  urn: null
+  celex: null
+  url: "https://portal-calabria.regione.calabria.it/xowiki/download/file/Regolamento_Regionale_n.3_2016_con_le_modiche_apportate_dai_RR_n.13_2016_e_n._9_2017"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+fonti_aggiornamento: []

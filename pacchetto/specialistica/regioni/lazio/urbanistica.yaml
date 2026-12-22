@@ -1,0 +1,275 @@
+# Elenco normativo regionale (lazio), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lazio
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: circ-laz-2024-1566357
+  tipo: circolare
+  estremi: Circolare Lazio 20 dicembre 2024, n. 1566357
+  titolo: Indicazioni sull'accertamento di compatibilità paesaggistica dopo il D.L. 69/2024
+  breve: Compatibilità paesaggistica nel procedimento dell'art. 36-bis
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/2025/Circolare-1566357-20-12-2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - paesaggio
+  - vigenza_non_certificata
+- chiave: dcr-laz-2021-5
+  tipo: piano_regionale
+  estremi: D.C.R. Lazio 21 aprile 2021, n. 5
+  titolo: Piano Territoriale Paesistico Regionale (PTPR)
+  breve: Piano paesaggistico del Lazio (poi rettificato)
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/ptpr-dc5-2021/01_delibera_atti/BURL_n_56_del_10-06-2021_-_Supplemento_n_2.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  - pianificazione
+- chiave: det-laz-2019-g18248
+  tipo: determinazione_regionale
+  estremi: Determinazione dirigenziale Lazio 20 dicembre 2019, n. G18248
+  titolo: Approvazione «Linee Guida per la redazione delle deliberazioni e per le elaborazioni cartografiche ai fini dell'applicazione
+    della L.R. 18 luglio 2017, n. 7»
+  breve: Direttive applicative della legge sulla rigenerazione urbana
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/URB-DD-G18248-20-12-2019.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+- chiave: det-laz-2025-g05745
+  tipo: determinazione_regionale
+  estremi: Determinazione dirigenziale Lazio 9 maggio 2025, n. G05745
+  titolo: Attuazione Conferenza Unificata del 27 marzo 2025 (rep. atti n. 35/CU). Modifiche alla modulistica edilizia
+  breve: Moduli edilizi aggiornati al «salva casa»
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/2025/DD-G05745-09-05-2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: dgr-laz-2017-867
+  tipo: dgr
+  estremi: D.G.R. Lazio 19 dicembre 2017, n. 867
+  titolo: Deliberazione di Giunta regionale 19 dicembre 2017, n. 867 (prime indicazioni sulla L.R. 7/2017)
+  breve: Prime indicazioni attuative della legge sulla rigenerazione urbana
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/URB-DGR-867-19-12-2017.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+- chiave: lr-laz-1980-28
+  tipo: legge_regionale
+  estremi: L.R. Lazio 2 maggio 1980, n. 28
+  titolo: Norme concernenti l'abusivismo edilizio ed il recupero dei nuclei edilizi sorti spontaneamente
+  breve: Recupero dei nuclei abusivi
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&sv=vigente&id=9070"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanatorie
+  - pianificazione
+- chiave: lr-laz-1986-1
+  tipo: legge_regionale
+  estremi: L.R. Lazio 3 gennaio 1986, n. 1
+  titolo: Regime urbanistico dei terreni di uso civico e relative norme transitorie
+  breve: Usi civici e pianificazione urbanistica
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&sv=vigente&id=7679"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - usi_civici
+- chiave: lr-laz-1987-36
+  tipo: legge_regionale
+  estremi: L.R. Lazio 2 luglio 1987, n. 36
+  titolo: Norme in materia di attività urbanistico-edilizia e snellimento delle procedure
+  breve: Piani attuativi e varianti con procedura semplificata
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&sv=vigente&id=7502"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: lr-laz-1997-22
+  tipo: legge_regionale
+  estremi: L.R. Lazio 26 giugno 1997, n. 22
+  titolo: Norme in materia di programmi integrati di intervento per la riqualificazione urbanistica, edilizia ed ambientale
+    del territorio della Regione
+  breve: Programmi integrati di intervento
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&sv=vigente&id=7752"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+- chiave: lr-laz-1998-24
+  tipo: legge_regionale
+  estremi: L.R. Lazio 6 luglio 1998, n. 24
+  titolo: Pianificazione paesistica e tutela dei beni e delle aree sottoposti a vincolo paesistico
+  breve: Vincoli e piani paesistici, base del PTPR
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&sv=vigente&id=8992"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  - vincoli
+- chiave: lr-laz-1999-38
+  tipo: legge_regionale
+  estremi: L.R. Lazio 22 dicembre 1999, n. 38
+  titolo: Norme sul governo del territorio
+  breve: 'Legge urbanistica: piani comunali e provinciali, zone agricole'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&sv=vigente&id=7647"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: lr-laz-2008-15
+  tipo: legge_regionale
+  estremi: L.R. Lazio 11 agosto 2008, n. 15
+  titolo: Vigilanza sull'attività urbanistico-edilizia
+  breve: Abusi, sanzioni, accertamento di conformità
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&sv=vigente&id=9078"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanzioni
+  - sanatorie
+- chiave: lr-laz-2008-6
+  tipo: legge_regionale
+  estremi: L.R. Lazio 27 maggio 2008, n. 6
+  titolo: Disposizioni regionali in materia di architettura sostenibile e di bioedilizia
+  breve: 'Bioedilizia: requisiti e scomputi'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&sv=vigente&id=9110"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+- chiave: lr-laz-2009-13
+  tipo: legge_regionale
+  estremi: L.R. Lazio 16 aprile 2009, n. 13
+  titolo: Disposizioni per il recupero a fini abitativi e turistico ricettivi, sanitari e socio sanitari, assistenziali dei
+    sottotetti esistenti
+  breve: Recupero dei sottotetti, anche per uso sanitario
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&sv=vigente&id=9224"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sottotetti
+- chiave: lr-laz-2009-21
+  tipo: legge_regionale
+  estremi: L.R. Lazio 11 agosto 2009, n. 21
+  titolo: Misure straordinarie per il settore edilizio ed interventi per l'edilizia residenziale sociale
+  breve: 'Piano casa regionale (termini scaduti: utile per pratiche passate)'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&sv=vigente&id=9172"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_casa
+- chiave: lr-laz-2012-8
+  tipo: legge_regionale
+  estremi: L.R. Lazio 22 giugno 2012, n. 8
+  titolo: Conferimento di funzioni amministrative ai comuni in materia di paesaggio ai sensi del decreto legislativo 22 gennaio
+    2004, n. 42
+  breve: Autorizzazioni paesaggistiche delegate ai Comuni
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&sv=vigente&id=9229"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+- chiave: lr-laz-2017-7
+  tipo: legge_regionale
+  estremi: L.R. Lazio 18 luglio 2017, n. 7
+  titolo: Disposizioni per la rigenerazione urbana e per il recupero edilizio
+  breve: Rigenerazione, cambi d'uso, ampliamenti e premialità
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&sv=vigente&id=9313"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+- chiave: lr-laz-2025-12
+  tipo: legge_regionale
+  estremi: L.R. Lazio 30 luglio 2025, n. 12
+  titolo: Semplificazioni e misure incentivanti il governo del territorio
+  breve: 'Riforma 2025: semplificazioni urbanistiche e adeguamento al «salva casa»'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&sv=vigente&id=9514"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - pianificazione
+  - rigenerazione
+- chiave: rr-laz-2020-26
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lazio 26 ottobre 2020, n. 26
+  titolo: Regolamento regionale per la semplificazione e l'aggiornamento delle procedure per l'esercizio delle funzioni regionali
+    in materia di prevenzione del rischio sismico
+  breve: Autorizzazioni e depositi sismici, varianti, opere minori
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/regolamenti-regionali-testo-coordinato/regolamento-regionale-26-ottobre-2020-n-26/14052021"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.lazio.it/cittadini/urbanistica/pianificazione-paesaggistica/provvedimenti-regionali"
+  - "https://www.regione.lazio.it/documenti?ambito=Urbanistica"
+  - "https://www.regione.lazio.it/enti/urbanistica/rigenerazione-urbana"

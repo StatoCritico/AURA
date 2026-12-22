@@ -1,0 +1,162 @@
+# Elenco normativo regionale (sardegna), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sardegna
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: lr-sar-1985-23
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 11 ottobre 1985, n. 23
+  titolo: Norme in materia di controllo dell'attività urbanistico-edilizia, di risanamento urbanistico e di sanatoria di insediamenti
+    ed opere abusive, di snellimento ed accelerazione delle procedure espropriative
+  breve: Titoli edilizi, sanzioni e sanatorie
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/d9dbd87f-e647-499a-b918-5fee693898f7/rendering"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+  - sanzioni
+  - sanatorie
+- chiave: lr-sar-1989-45
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 22 dicembre 1989, n. 45
+  titolo: Norme per l'uso e la tutela del territorio regionale
+  breve: 'Legge urbanistica: PUC, zone, fascia costiera'
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/9b5260b5-490b-4322-aff7-bb889861172d/rendering"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: lr-sar-1994-12
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 14 marzo 1994, n. 12
+  titolo: Norme in materia di usi civici
+  breve: Usi civici
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/02d11817-d6ec-4cef-bf40-7a2dad6fc0ab/rendering"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - usi_civici
+- chiave: lr-sar-1998-28
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 12 agosto 1998, n. 28
+  titolo: Norme per l'esercizio delle competenze in materia di tutela paesistica trasferite alla Regione Autonoma della Sardegna
+  breve: Autorizzazioni paesaggistiche e deleghe
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/83114a64-0801-4614-828f-dd3847592b4b/rendering"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+- chiave: lr-sar-2004-8
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 25 novembre 2004, n. 8
+  titolo: Norme urgenti di provvisoria salvaguardia per la pianificazione paesaggistica e la tutela del territorio regionale
+  breve: Base del piano paesaggistico regionale
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/0f1f9066-2b07-47b4-b2ec-93e46f97d13e/rendering"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  - pianificazione
+- chiave: lr-sar-2009-4
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 23 ottobre 2009, n. 4
+  titolo: Disposizioni straordinarie per il sostegno dell'economia mediante il rilancio del settore edilizio
+  breve: Primo piano casa regionale
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/32e32fc1-9edb-4b05-929e-d8f657753c0f/rendering"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_casa
+- chiave: lr-sar-2015-8
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 23 aprile 2015, n. 8
+  titolo: Norme per la semplificazione e il riordino di disposizioni in materia urbanistica ed edilizia e per il miglioramento
+    del patrimonio edilizio
+  breve: Semplificazioni e incrementi volumetrici (piano casa a regime)
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/039eef8d-3d8e-4948-ab8a-47b3a3b16671/rendering"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+  - piano_casa
+- chiave: lr-sar-2016-24
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 20 ottobre 2016, n. 24
+  titolo: Norme sulla qualità della regolazione e di semplificazione dei procedimenti amministrativi
+  breve: Sportello unico SUAPE per attività produttive ed edilizia
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/8e0e74f6-c63d-4166-8cf3-623e571edbca/rendering"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimento
+  - modulistica
+- chiave: lr-sar-2017-11
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 3 luglio 2017, n. 11
+  titolo: Disposizioni urgenti in materia urbanistica ed edilizia
+  breve: Modifiche a L.R. 23/1985, 45/1989 e 8/2015
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/009d53d1-4166-4e97-bd5a-4ce351b11586/rendering"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+  - pianificazione
+- chiave: lr-sar-2021-1
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 18 gennaio 2021, n. 1
+  titolo: Disposizioni per il riuso, la riqualificazione ed il recupero del patrimonio edilizio esistente ed in materia di
+    governo del territorio
+  breve: 'Riuso e incrementi volumetrici: in parte colpita dalla Corte costituzionale, leggere il testo vigente'
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/d48fca4a-f777-4e9b-af47-8fdbc02e997d/rendering"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+  - piano_casa
+- chiave: lr-sar-2025-18
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 17 giugno 2025, n. 18
+  titolo: Riordino e coordinamento della normativa edilizia e urbanistica regionale con le disposizioni urgenti in materia
+    di semplificazione urbanistica ed edilizia di cui al decreto-legge 29 maggio 2024, n. 69
+  breve: Recepimento regionale del «salva casa»
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/667ef1f6-b437-414a-88c0-edb8ede42768/rendering"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - titoli_edilizi
+fonti_aggiornamento: []

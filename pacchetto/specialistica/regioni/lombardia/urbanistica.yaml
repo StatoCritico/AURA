@@ -1,0 +1,233 @@
+# Elenco normativo regionale (lombardia), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lombardia
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: dd-lom-2018-17589
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Lombardia 28 novembre 2018, n. 17589
+  titolo: Aggiornamento della modulistica sismica
+  breve: Moduli per depositi e autorizzazioni sismiche
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/28-rischio-sismico/moduli-pratiche-sismiche/allegati/dduo-17589-2018-aggiornamento-modulistica-sismica.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+  - modulistica
+- chiave: dd-lom-2025-10438
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Lombardia 22 luglio 2025, n. 10438
+  titolo: Aggiornamento delle specifiche tecniche per l'interoperabilità e l'interscambio delle informazioni contenute nelle
+    pratiche edilizie
+  breve: Specifiche dei moduli edilizi digitali dopo la DGR XII/4246/2025
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/13-infrastruttura-dati-territoriali-idt/moduli-edilizi-unificati/allegati/decreto-10438-2025-aggiornamento-modulistica-edilizia-unificata-e-specifiche-interoperabilita.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - vigenza_non_certificata
+- chiave: dgr-lom-2018-xi-207
+  tipo: dgr
+  estremi: D.G.R. Lombardia 11 giugno 2018, n. XI/207
+  titolo: Misure di semplificazione e incentivazione per il recupero del patrimonio edilizio
+  breve: Incentivi e semplificazioni per il recupero edilizio
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/19-pianificazione-territoriale/01-governo-del-territorio/consumo-di-suolo/allegati/dgr-207-2018-misure-semplificazione-incentivazione-recupero-patr.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+- chiave: dgr-lom-2018-xi-695
+  tipo: dgr
+  estremi: D.G.R. Lombardia 24 ottobre 2018, n. XI/695
+  titolo: Recepimento dell'intesa concernente l'adozione del regolamento edilizio-tipo di cui all'art. 4, comma 1-sexies,
+    del D.P.R. 380/2001
+  breve: Regolamento edilizio tipo e definizioni tecniche uniformi
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/19-pianificazione-territoriale/04-pianificazione-comunale-e-provinciale/regolamento-edilizio-tipo-ret/dgr-695-2018-adozione-regolamento-edilizio-tipo.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - regolamento_edilizio
+  - vigenza_non_certificata
+- chiave: dgr-lom-2019-xi-1141
+  tipo: dgr
+  estremi: D.G.R. Lombardia 14 gennaio 2019, n. XI/1141
+  titolo: Criteri di individuazione degli interventi pubblici e di interesse pubblico o generale di rilevanza sovracomunale
+    per i quali non trovano applicazione le soglie di riduzione del consumo di suolo
+  breve: Opere pubbliche escluse dalle soglie sul consumo di suolo (rilevante per ospedali)
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/19-pianificazione-territoriale/01-governo-del-territorio/consumo-di-suolo/allegati/dgr-1141-2019-criteri-individuazione-interventi-pubblici-sovraco.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - consumo_suolo
+  - opere_pubbliche
+- chiave: dgr-lom-2019-xi-1372
+  tipo: dgr
+  estremi: D.G.R. Lombardia 11 marzo 2019, n. XI/1372
+  titolo: Contenuti e modalità di restituzione delle informazioni relative al consumo di suolo nei PGT
+  breve: Dati sul consumo di suolo da fornire nei PGT
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/19-pianificazione-territoriale/01-governo-del-territorio/consumo-di-suolo/allegati/dgr-1372-2019-contenuti-modalita-restituzione-informazioni-consu.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - consumo_suolo
+  - pianificazione
+- chiave: dgr-lom-2020-xi-3508
+  tipo: dgr
+  estremi: D.G.R. Lombardia 5 agosto 2020, n. XI/3508
+  titolo: Approvazione dei criteri per l'accesso all'incremento dell'indice di edificabilità massimo del PGT (art. 11, comma
+    5, l.r. 12/2005)
+  breve: Premialità volumetriche per la rigenerazione
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/19-pianificazione-territoriale/01-governo-del-territorio/rigenerazione-urbana-e-territoriale/allegati/dgr-3508-2020-criteri-accesso-incremento-indice-edificabilita-massimo-pgt-rigenerazione-urbana.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+- chiave: dgr-lom-2020-xi-3509
+  tipo: dgr
+  estremi: D.G.R. Lombardia 5 agosto 2020, n. XI/3509
+  titolo: Approvazione dei criteri per l'accesso alla riduzione del contributo di costruzione (art. 43 comma 2 quinquies della
+    l.r. 12/05)
+  breve: Riduzione del contributo di costruzione per la rigenerazione
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/19-pianificazione-territoriale/01-governo-del-territorio/rigenerazione-urbana-e-territoriale/allegati/dgr-3509-2020-criteri-accesso-riduzione-contributo-costruzione-rigenerazione-urbana.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contributo_costruzione
+  - rigenerazione
+- chiave: dgr-lom-2025-4244
+  tipo: dgr
+  estremi: D.G.R. Lombardia 15 aprile 2025, n. XII/4244
+  titolo: Aggiornamento delle zone sismiche in Regione Lombardia (l.r. 1/2000, art. 3, c. 108, lett. d) di cui alla d.g.r.
+    28 dicembre 2023 - n. XII/1717
+  breve: Zona sismica di ciascun Comune lombardo; prende il posto della D.G.R. X/2129 del 2014
+  urn: null
+  celex: null
+  url: "https://www.geoportale.regione.lombardia.it/documents/10180/0/Burl_n.17_24_04_2025.pdf/52edd8ad-d890-917b-66f0-eceafc4af20f?t=1747666792755"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+- chiave: dgr-lom-2025-xii-4246
+  tipo: dgr
+  estremi: D.G.R. Lombardia 15 aprile 2025, n. XII/4246
+  titolo: 'Modulistica unificata e standardizzata in materia edilizia (d.l. 69/2024): adeguamento della modulistica edilizia'
+  breve: Moduli SCIA, permesso e CILA aggiornati al «salva casa»
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/13-infrastruttura-dati-territoriali-idt/moduli-edilizi-unificati/allegati/dgr-4246-2025-adeguamento-moduli-edilizi-scia-pdc-cila.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: dgr-lom-2025-xii-5001
+  tipo: dgr
+  estremi: D.G.R. Lombardia 15 settembre 2025, n. XII/5001
+  titolo: 'Modulistica unificata e standardizzata in materia edilizia: adeguamento della segnalazione certificata per l''agibilità'
+  breve: Modulo di agibilità aggiornato al «salva casa»
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/13-infrastruttura-dati-territoriali-idt/moduli-edilizi-unificati/allegati/dgr-5001-2025-adeguamento-modulistica-edilizia-segnalazione-cerificata-per-agibilita.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: lr-lom-2005-12
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 11 marzo 2005, n. 12
+  titolo: Legge per il governo del territorio
+  breve: 'Legge urbanistica ed edilizia lombarda: PGT, titoli, contributo, paesaggio, sottotetti'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/07/16/005R0321/s3"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - titoli_edilizi
+  - contributo_costruzione
+  - sottotetti
+  - paesaggio
+  - vigenza_non_certificata
+- chiave: lr-lom-2014-31
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 28 novembre 2014, n. 31
+  titolo: Disposizioni per la riduzione del consumo di suolo e per la riqualificazione del suolo degradato
+  breve: Soglie di consumo di suolo e adeguamento dei PGT
+  urn: null
+  celex: null
+  url: "https://normelombardia.consiglio.regione.lombardia.it/NormeLombardia/Accessibile/main.aspx?view=showdoc&iddoc=lr002014112800031"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - consumo_suolo
+- chiave: lr-lom-2019-18
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 26 novembre 2019, n. 18
+  titolo: Misure di semplificazione e incentivazione per la rigenerazione urbana e territoriale, nonché per il recupero del
+    patrimonio edilizio esistente
+  breve: 'Rigenerazione urbana: premialità, riduzioni di contributo, immobili dismessi'
+  urn: null
+  celex: null
+  url: "https://normelombardia.consiglio.regione.lombardia.it/NormeLombardia/Accessibile/main.aspx?view=showdoc&iddoc=lr002019112600018"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+- chiave: lr-lom-2024-20
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 6 dicembre 2024, n. 20
+  titolo: Seconda legge di revisione normativa ordinamentale 2024
+  breve: 'Artt. 27-28: adeguano la L.R. 12/2005 al «salva casa»'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/06/14/25R00012/s3"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - titoli_edilizi
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.lombardia.it/ambiente-e-territorio/pianificazione-territoriale/governo-del-territorio/consumo-di-suolo-legge-regionale-n-31-del-2014"
+  - "https://www.regione.lombardia.it/ambiente-e-territorio/pianificazione-territoriale/governo-del-territorio/legge-governo-territorio"
+  - "https://www.regione.lombardia.it/ambiente-e-territorio/pianificazione-territoriale/governo-del-territorio/rigenerazione-urbana-e-territoriale"

@@ -1,0 +1,49 @@
+# Elenco normativo regionale (liguria), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: liguria
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: lr-lig-2007-30
+  tipo: legge_regionale
+  estremi: L.R. Liguria 13 agosto 2007, n. 30
+  titolo: Norme regionali per la sicurezza e la qualità del lavoro
+  breve: Sicurezza e regolarità del lavoro, anche negli appalti
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2007-08-13;30&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cantieri
+  - appalti
+- chiave: lr-lig-2009-5
+  tipo: legge_regionale
+  estremi: L.R. Liguria 6 marzo 2009, n. 5
+  titolo: Norme per la prevenzione dei danni e dei rischi derivanti dalla presenza di amianto, per le bonifiche e per lo smaltimento
+  breve: 'Amianto: censimento, bonifiche, commissione regionale'
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2009-03-06;5&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-lig-2010-5
+  tipo: legge_regionale
+  estremi: L.R. Liguria 15 febbraio 2010, n. 5
+  titolo: Norme tecniche e procedurali per la prevenzione delle cadute dall’alto nei cantieri temporanei o mobili
+  breve: Linee vita ed elaborato tecnico delle coperture (testo modificato dalla L.R. 43/2012)
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2010-02-15;5&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+  - cantieri
+fonti_aggiornamento: []

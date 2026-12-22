@@ -52,6 +52,7 @@ from common.rag import FORMATI_CONVERSIONE, RagClient, RagError
 from common.rag_archivi import sorgente as rag_archivi  # RAG degli archivi come server MCP
 from common.specialistica import contesto as spec_contesto
 from common.specialistica import regioni as spec_regioni
+from common.specialistica import sottoargomenti as SA
 from common.specialistica.recupero import argomento as argomento_attivo
 
 # AURA: le presentazioni (pptx, odp) il RAG non le converte: le trasforma in PDF il converter
@@ -102,6 +103,8 @@ class ConversazioneIn(BaseModel):
     fonti: FontiIn = Field(default_factory=FontiIn)
     # AURA: regione in cui si opera (null = regione dell'ente); ignorata senza argomento
     regione: str | None = Field(None, max_length=40)
+    # AURA: sottoargomento dell'argomento (null = tutto l'argomento); ignorato senza argomento
+    sottoargomento: str | None = Field(None, max_length=40)
 
     # A2: cerca anche nell'archivio dei documenti: {"contratto_id": …}, "miei_atti" o "tutti"
     ambito_ricerca: ra.AmbitoRicerca = None
@@ -445,6 +448,11 @@ async def _passaggi_documenti(dati: ConversazioneIn) -> list[dict]:
     return r.get("passages", [])
 
 
+def _verifica_sottoargomento(a, codice: str | None) -> None:
+    if codice and SA.trova(a, codice) is None:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Sottoargomento non trovato")
+
+
 async def _messaggio_specialistico(dati: ConversazioneIn, messaggi: list[dict]):
     """Risposta dell'esperto dell'argomento: fonti ufficiali (sempre), RAG e web se richiesti."""
     settings = risorse().settings
@@ -452,6 +460,7 @@ async def _messaggio_specialistico(dati: ConversazioneIn, messaggi: list[dict]):
     a = await argomento_attivo(sessione, ente_id(), dati.argomento)
     if a is None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Argomento non trovato")
+    _verifica_sottoargomento(a, dati.sottoargomento)
     regione = await _regione(sessione, dati.regione)
     domanda = _domanda_di_ricerca(dati.messaggi)
     # i documenti selezionati nella sessione sono il RAG della conversazione
@@ -461,9 +470,10 @@ async def _messaggio_specialistico(dati: ConversazioneIn, messaggi: list[dict]):
         c = await spec_contesto.costruisci(
             sessione, ente_id=ente_id(), argomento=a.codice, domanda=domanda, fonti=fonti,
             budget=settings.assistente_caratteri_passaggi, settings=settings, embedding=risorse().embedding,
-            passaggi_rag=passaggi_rag, http=http, utente=utente().username, regione=regione)  # fmt: skip
+            passaggi_rag=passaggi_rag, http=http, utente=utente().username, regione=regione,
+            sottoargomento=dati.sottoargomento)  # fmt: skip
     await sessione.commit()  # registro delle uscite della ricerca web
-    sistema = testo_prompt("specialistica_sistema", argomento=a.nome.lower(), descrizione=a.descrizione or a.nome,
+    sistema = testo_prompt("specialistica_sistema", argomento=c.nota_argomento(), descrizione=a.descrizione or a.nome,
                            regione=c.nota_regione())  # fmt: skip
     messaggi[-1]["content"] = testo_prompt(
         "specialistica_domanda", domanda=dati.messaggi[-1].content,
@@ -490,7 +500,8 @@ async def _messaggio_specialistico(dati: ConversazioneIn, messaggi: list[dict]):
     citazioni = await citazioni_della_risposta(testo_del_modello, passaggi_rag) if passaggi_rag else []
     citazioni = citazioni_delle_etichette(testo_del_modello, c.blocchi, citazioni)  # pulsanti anche per [N1]…
     await registro_ia.segnala(**registro_ia.riepilogo_citazioni(citazioni), etichette_inesistenti=len(inesistenti))  # S2
-    risposta = {"testo": testo, "argomento": a.codice, "regione": regione, "fonti_usate": c.fonti_usate,
+    risposta = {"testo": testo, "argomento": a.codice, "sottoargomento": dati.sottoargomento or None, "regione": regione,
+                "fonti_usate": c.fonti_usate,
                 "avvisi": avvisi, "etichette": etichette, "citazioni": citazioni}  # fmt: skip
     if dati.documenti:  # come la domanda sui documenti, per l'app che le mostra già
         risposta["fonti"] = [{"documento": p["file_name"], "parte": int(p["parent_index"]) + 1, "id": p["doc_id"]}
@@ -514,6 +525,7 @@ class AzioneIn(BaseModel):
     argomento: str | None = Field(None, max_length=40)
     fonti: FontiIn = Field(default_factory=FontiIn)
     regione: str | None = Field(None, max_length=40)
+    sottoargomento: str | None = Field(None, max_length=40)
 
 
 def _azione(lavoro: AssistenteLavoro, con_testo: bool = False) -> dict:
@@ -531,6 +543,7 @@ def _azione(lavoro: AssistenteLavoro, con_testo: bool = False) -> dict:
     if richiesta.get("argomento"):  # AURA: assistente specialistico
         vista["argomento"] = richiesta["argomento"]
         vista["regione"] = richiesta.get("regione")
+        vista["sottoargomento"] = richiesta.get("sottoargomento")
         vista["fonti_usate"] = richiesta.get("fonti_usate") or []
     return vista
 
@@ -567,9 +580,10 @@ async def avvia_azione():
     richiesta = {"sessione": session_id, "istruzioni": dati.istruzioni.strip(),
                  "documenti": [{"id": d, "nome": documenti[d]["file_name"]} for d in dati.documenti]}
     if dati.argomento:  # AURA: le fonti ufficiali dell'argomento fanno da base all'azione (worker)
-        if await argomento_attivo(db(), ente_id(), dati.argomento) is None:
+        if (a := await argomento_attivo(db(), ente_id(), dati.argomento)) is None:
             raise ErroreApi(HTTPStatus.NOT_FOUND, "Argomento non trovato")
-        richiesta |= {"argomento": dati.argomento, "fonti": dati.fonti.model_dump(),
+        _verifica_sottoargomento(a, dati.sottoargomento)
+        richiesta |= {"argomento": dati.argomento, "sottoargomento": dati.sottoargomento or None, "fonti": dati.fonti.model_dump(),
                       "regione": await _regione(db(), dati.regione)}  # fmt: skip
     lavoro = AssistenteLavoro(
         ente_id=ente_id(), utente_id=utente().id, tipo=TIPI_AZIONE[dati.tipo], richiesta=richiesta,

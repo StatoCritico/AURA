@@ -1,0 +1,184 @@
+# Elenco normativo regionale (piemonte), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: piemonte
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: det-pie-2016-563
+  tipo: determinazione_regionale
+  estremi: D.D. Piemonte 20 settembre 2016, n. 563
+  titolo: Revisione del modello di valutazione del rischio chimico
+  breve: Modello regionale Al.Pi.Ris.Ch. per la valutazione del rischio chimico
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2016/44/attach/dda1400000563_830.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - agenti_chimici
+  - valutazione_rischi
+  - vigenza_non_certificata
+- chiave: dgr-pie-2016-4341
+  tipo: dgr
+  estremi: D.G.R. Piemonte 12 dicembre 2016, n. 13-4341
+  titolo: 'Attuazione del Piano regionale amianto: programmi formativi degli operatori della bonifica'
+  breve: Corsi per addetti e coordinatori alla bonifica amianto
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/web/media/40493/download"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - formazione
+  - vigenza_non_certificata
+- chiave: dgr-pie-2016-4532
+  tipo: dgr
+  estremi: D.G.R. Piemonte 29 dicembre 2016, n. 58-4532
+  titolo: Modalità di comunicazione della presenza di amianto (art. 9 L.R. 30/2008)
+  breve: 'Obbligo di comunicare la presenza di amianto negli edifici: modalità e modulo'
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2017/04/attach/dgr_04532_930_29122016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - modulistica
+  - vigenza_non_certificata
+- chiave: dgr-pie-2017-5326
+  tipo: dgr
+  estremi: D.G.R. Piemonte 10 luglio 2017, n. 28-5326
+  titolo: Recepimento Accordo 7 maggio 2015 sulla qualificazione dei laboratori per campionamento e analisi amianto
+  breve: Laboratori qualificati e informatizzazione degli adempimenti amianto
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2017/31/attach/dgr_05326_830_10072017.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-pie-2018-6629
+  tipo: dgr
+  estremi: D.G.R. Piemonte 16 marzo 2018, n. 34-6629
+  titolo: Linee di indirizzo e indicazioni operative per la redazione dei piani di lavoro di demolizione/rimozione amianto
+    (art. 256 D.Lgs. 81/2008)
+  breve: Modelli e contenuti del piano di lavoro amianto
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2018/12/attach/dgr_06629_1050_16032018.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - modulistica
+  - vigenza_non_certificata
+- chiave: dgr-pie-2019-800
+  tipo: dgr
+  estremi: D.G.R. Piemonte 20 dicembre 2019, n. 43-800
+  titolo: Cantieri per la demolizione e la rimozione dell’amianto o dei materiali contenenti amianto. Revoca D.G.R. 71-18113/1997
+    e nuove indicazioni
+  breve: Indicazioni sui cantieri di bonifica amianto
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2020/04/attach/dgr_00800_1050_20122019.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - cantieri
+  - vigenza_non_certificata
+- chiave: dgr-pie-2020-1010
+  tipo: dgr
+  estremi: D.G.R. Piemonte 14 febbraio 2020, n. 14-1010
+  titolo: 'Attuazione del Piano Regionale Amianto 2016-2020: mappatura e verifica della presenza naturale di amianto e linee
+    guida per studi geologici in aree con probabilità di occorrenza di amianto'
+  breve: 'Amianto naturale: mappatura e studi geologici per gli scavi'
+  urn: null
+  celex: null
+  url: "http://www.regione.piemonte.it/governo/bollettino/abbonati/2020/09/attach/dgr_01010_1050_14022020.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - scavi
+  - vigenza_non_certificata
+- chiave: dgr-pie-2025-1413
+  tipo: dgr
+  estremi: D.G.R. Piemonte 23 luglio 2025, n. 10-1413
+  titolo: Recepimento dell’Accordo Stato-Regioni n. 59 del 17/04/2025 in materia di formazione alla salute e sicurezza sul
+    lavoro
+  breve: 'Corsi di sicurezza: indicazioni operative regionali; revoca la D.G.R. 17-4345/2016'
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/web/node/777"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - formazione
+  - vigenza_non_certificata
+- chiave: lr-pie-2008-30
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 14 ottobre 2008, n. 30
+  titolo: Norme per la tutela della salute, il risanamento dell’ambiente, la bonifica e lo smaltimento dell’amianto
+  breve: 'Amianto: piano regionale, comunicazione della presenza, bonifiche'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2008;30"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-pie-2009-20
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 14 luglio 2009, n. 20
+  titolo: Snellimento delle procedure in materia di edilizia e urbanistica
+  breve: 'Art. 15: misure di sicurezza per i lavori in copertura (linee vita)'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2009;20"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+- chiave: piano-pie-2016-7279
+  tipo: piano_regionale
+  estremi: D.C.R. Piemonte 1 marzo 2016, n. 124-7279
+  titolo: Piano regionale amianto per gli anni 2016-2020
+  breve: Piano di protezione, decontaminazione, smaltimento e bonifica dell’amianto
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2016/10/attach/dcr124%20ambiente.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: rr-pie-2016-6
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Piemonte 23 maggio 2016, n. 6/R
+  titolo: 'Regolamento regionale: norme in materia di sicurezza per l’esecuzione dei lavori in copertura (art. 15 L.R. 20/2009)'
+  breve: Sistemi anticaduta ed elaborato tecnico della copertura
+  urn: null
+  celex: null
+  url: "http://arianna.consiglioregionale.piemonte.it/regolafo/dettaglioRegolamento.do?urnRegolamento=urn:nir:regione.piemonte:regolamento:2016-05-23;6"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+fonti_aggiornamento: []

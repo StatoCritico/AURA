@@ -1,0 +1,237 @@
+# Elenco normativo regionale (lazio), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lazio
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dcr-laz-2001-45
+  tipo: piano_regionale
+  estremi: D.C.R. Lazio 14 febbraio 2001, n. 45
+  titolo: Approvazione del piano energetico regionale
+  breve: Piano energetico regionale 2001
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LAZIO_DCR_n45__14_02_2001_PER.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+- chiave: dd-laz-2021-g09082
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Lazio 8 luglio 2021, n. G09082
+  titolo: Attuazione della DGR n.824 del 6 dicembre 2017 Avvio del sistema informativo per la gestione degli APE degli edifici
+    nella Regione Lazio e istituzione dell'elenco regionale dei soggetti abilitati al rilascio dell'attestazione di prestazione
+    energetica
+  breve: Avvio del sistema APE Lazio ed elenco dei certificatori
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LAZIO_DD_nG09082__08_07_2021.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+- chiave: dd-laz-2023-g10491
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Lazio 31 luglio 2023, n. G10491
+  titolo: Aggiornamento della "Guida per la fruizione del Sistema Informativo della Regione Lazio per la gestione degli Attestati
+    di Prestazione Energetica degli edifici "APE Lazio", ai sensi del comma 10
+  breve: Aggiorna la guida all'uso del sistema informativo APE Lazio
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LAZIO_DD_nG10491__31_07_2023.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+- chiave: dgr-laz-2023-171
+  tipo: dgr
+  estremi: D.G.R. Lazio 12 maggio 2023, n. 171
+  titolo: Indirizzi e criteri transitori per lo sviluppo delle fonti energetiche rinnovabili concernenti il rilascio del provvedimento
+    autorizzatorio unico ai sensi dell’articolo 27-bis del decreto legislativo 3 aprile 2006, n. 152 (Norme in materia ambientale)
+  breve: Criteri transitori per autorizzare impianti FER con PAUR
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LAZIO_DGR_n171__12_05_2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: dgr-laz-2024-1021
+  tipo: dgr
+  estremi: D.G.R. Lazio 28 novembre 2024, n. 1021
+  titolo: Proroga della validità degli indirizzi e dei criteri transitori di cui alla Deliberazione di Giunta Regionale n.
+    171 del 12/05/2023, da applicare per l'avvio dei procedimenti di rilascio del provvedimento autorizzatorio unico
+  breve: Proroga i criteri transitori per i procedimenti unici FER (D.G.R. 171/2023)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LAZIO_DGR_n1021__28_11_2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: dgr-laz-2024-744
+  tipo: dgr
+  estremi: D.G.R. Lazio 3 ottobre 2024, n. 744
+  titolo: Attuazione del Piano Nazionale Integrato Energia e Clima 2030 (PNIEC). Art. 3.1.1 della legge regionale n. 16/2011
+    e successive modifiche - Modifiche alla deliberazione della Giunta regionale 16 novembre 2021, n. 782
+  breve: Modifica gli indirizzi regionali PNIEC sulle aree per impianti FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LAZIO_DGR_n744__03_10_2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: lr-laz-2000-23
+  tipo: legge_regionale
+  estremi: L.R. Lazio 13 aprile 2000, n. 23
+  titolo: Norme per la riduzione e per la prevenzione dell'inquinamento luminoso - modificazioni alla legge regionale 6 agosto
+    1999, n. 14
+  breve: Riduzione dell'inquinamento luminoso
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=8508&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+- chiave: lr-laz-2011-16
+  tipo: legge_regionale
+  estremi: L.R. Lazio 16 dicembre 2011, n. 16
+  titolo: Norme in materia ambientale e di fonti rinnovabili
+  breve: Procedimenti ambientali e impianti a fonti rinnovabili
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=9203&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: lr-laz-2016-3
+  tipo: legge_regionale
+  estremi: L.R. Lazio 21 aprile 2016, n. 3
+  titolo: Disciplina in materia di piccole utilizzazioni locali di calore geotermico
+  breve: Sonde e piccoli impianti geotermici
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=9285&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - geotermia
+- chiave: lr-laz-2024-20
+  tipo: legge_regionale
+  estremi: L.R. Lazio 10 dicembre 2024, n. 20
+  titolo: Disposizioni relative all'esecuzione degli impegni assunti con il governo. Misure per la semplificazione e disposizioni
+    varie
+  breve: Legge di contenuto vario; l'art. 34 abroga la L.R. 42/1990 sulle linee elettriche
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=9499&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrodotti
+  - semplificazione
+- chiave: rr-laz-2005-8
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lazio 18 aprile 2005, n. 8
+  titolo: Regolamento regionale per la riduzione e prevenzione dell'inquinamento luminoso.
+  breve: Requisiti tecnici degli impianti di illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/regolamenti-regionali-testo-coordinato/regolamento-regionale-18-aprile-2005-n-8/14052021"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+- chiave: rr-laz-2020-30
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lazio 23 dicembre 2020, n. 30
+  titolo: Regolamento di attuazione dell'articolo 21, comma 6, della legge regionale 22 ottobre 2018, n. 7 in materia di conduzione,
+    manutenzione, controllo e ispezione degli impianti termici
+  breve: 'Impianti termici: conduzione, controlli, ispezioni e catasto'
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/regolamenti-regionali-testo-coordinato/regolamento-regionale-23-dicembre-2020-n-30/14052021"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: rr-laz-2021-19
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lazio 18 ottobre 2021, n. 19
+  titolo: Disposizioni in materia di impianti alimentati a fonti rinnovabili alimentati a biomasse forestali, in attuazione
+    dell'art. 3 biscomma 2 LR 16 dicembre 2011 n.16 e s.m.i.
+  breve: Impianti a fonti rinnovabili alimentati a biomasse forestali
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/regolamenti-regionali-testo-coordinato/regolamento-regionale-18-ottobre-2021-n-19/20102021"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biomasse
+- chiave: rr-laz-2022-2
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lazio 4 gennaio 2022, n. 2
+  titolo: Disciplina delle piccole utilizzazioni locali di calore geotermico ai sensi della LR 21 aprile 2016 n.3 (Disciplina
+    in materia di piccole utilizzazioni locali di calore geotermico) e successive modifiche
+  breve: Piccole utilizzazioni locali di calore geotermico (sonde)
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/regolamenti-regionali-testo-coordinato/regolamento-regionale-4-gennaio-2022-n-2/30122025"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - geotermia
+- chiave: rr-laz-2025-16
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lazio 28 luglio 2025, n. 16
+  titolo: Regolamento in materia di attestati di prestazione energetica degli edifici. Abrogazione del regolamento regionale
+    4 novembre 2021, n. 20
+  breve: 'APE Lazio: rilascio, controlli, elenco dei certificatori e oneri'
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/regolamenti-regionali-testo-coordinato/regolamento-regionale-28-luglio-2025-n-16/30072025"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+- chiave: rr-laz-2025-26
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lazio 29 dicembre 2025, n. 26
+  titolo: Modifiche al regolamento regionale 4 gennaio 2022, n. 2 'Disciplina delle piccole utilizzazioni locali di calore
+    geotermico, ai sensi della legge regionale 21 aprile 2016, n. 3 (Disciplina in materia di piccole utilizzazioni
+  breve: Modifica il regolamento 2/2022 sulle piccole utilizzazioni geotermiche
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LAZIO_RR_n26__29_12_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - geotermia
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.lazio.it/cittadini/tutela-ambientale-difesa-suolo/piano-energetico-regionale-per-lazio"
+  - "https://www.regione.lazio.it/cittadini/tutela-ambientale-difesa-suolo/sostenibilita-energetica/energie-rinnovabili"
+  - "https://www.regione.lazio.it/cittadini/tutela-ambientale-difesa-suolo/sostenibilita-energetica/infrastrutture-energetiche"

@@ -2,174 +2,292 @@
 #
 # codice   codice della regione (lo usano gli elenchi regionali in specialistica/regioni/<codice>/ e
 #          l'impostazione «regione» dell'ente)
-# elenchi  true se esistono gli elenchi regionali degli argomenti (per ora solo l'Emilia-Romagna)
+# elenchi  true se esistono gli elenchi regionali degli argomenti (dal 22/12/2026 tutte)
 # fonti    siti ufficiali della regione: li leggono i raccoglitori notturni indicati e la ricerca web li
 #          mette in testa ai domini preferiti quando si opera nella regione.
 #
 # Indirizzi verificati l'11/12/2026: quelli dell'Emilia-Romagna aperti dal container (risposta 200 e
 # contenuto esaminato); i portali delle altre regioni aperti dal container o, dove il container non li
 # raggiungeva (Abruzzo, Basilicata, Friuli Venezia Giulia, Molise, Puglia, Umbria), riscontrati con la
-# ricerca sul web come sito istituzionale della regione. Le altre fonti delle regioni si aggiungono con
-# i loro elenchi.
+# ricerca sul web come sito istituzionale della regione. 
+#
+# 22/12/2026: elenchi di tutte le regioni e province autonome; banche dati delle leggi, delle delibere e
+# bollettini censiti e provati uno per uno (alcuni, es. Bolzano e Lombardia, non si leggono in automatico).
 
-versione: "2026.12.2"
+versione: 2026.12.7
 regioni:
-  - codice: abruzzo
-    nome: Abruzzo
-    ordine: 10
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione Abruzzo
-        url: https://www.regione.abruzzo.it/
-  - codice: basilicata
-    nome: Basilicata
-    ordine: 20
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione Basilicata
-        url: https://www.regione.basilicata.it/
-  - codice: calabria
-    nome: Calabria
-    ordine: 30
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione Calabria
-        url: https://www.regione.calabria.it/
-  - codice: campania
-    nome: Campania
-    ordine: 40
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione Campania
-        url: https://www.regione.campania.it/
-  - codice: emilia_romagna
-    nome: Emilia-Romagna
-    ordine: 50
-    elenchi: true
-    fonti:
-      - nome: BURERT – Bollettino ufficiale della Regione Emilia-Romagna
-        url: https://bur.regione.emilia-romagna.it/
-        raccoglitore: burert
-      - nome: Demetra – Normativa, atti e sedute dell'Assemblea legislativa (leggi e regolamenti regionali)
-        url: https://demetra.regione.emilia-romagna.it/al/
-        raccoglitore: demetra
-      - nome: PR FESR Emilia-Romagna 2021-2027 – Bandi
-        url: https://fesr.regione.emilia-romagna.it/opportunita/opportunita-di-finanziamento/bandi-21-27
-        raccoglitore: fesr_er_bandi
-      - nome: Arpae Emilia-Romagna – Agenzia regionale per la prevenzione, l'ambiente e l'energia
-        url: https://www.arpae.it/it
-        raccoglitore: arpae_normativa
-      - nome: Portale istituzionale della Regione Emilia-Romagna
-        url: https://www.regione.emilia-romagna.it/
-  - codice: friuli_venezia_giulia
-    nome: Friuli Venezia Giulia
-    ordine: 60
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione autonoma Friuli Venezia Giulia
-        url: https://www.regione.fvg.it/
-  - codice: lazio
-    nome: Lazio
-    ordine: 70
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione Lazio
-        url: https://www.regione.lazio.it/
-  - codice: liguria
-    nome: Liguria
-    ordine: 80
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione Liguria
-        url: https://www.regione.liguria.it/
-  - codice: lombardia
-    nome: Lombardia
-    ordine: 90
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione Lombardia
-        url: https://www.regione.lombardia.it/
-  - codice: marche
-    nome: Marche
-    ordine: 100
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione Marche
-        url: https://www.regione.marche.it/
-  - codice: molise
-    nome: Molise
-    ordine: 110
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione Molise
-        url: https://www.regione.molise.it/
-  - codice: piemonte
-    nome: Piemonte
-    ordine: 120
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione Piemonte
-        url: https://www.regione.piemonte.it/
-  - codice: puglia
-    nome: Puglia
-    ordine: 130
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione Puglia
-        url: https://www.regione.puglia.it/
-  - codice: sardegna
-    nome: Sardegna
-    ordine: 140
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione autonoma della Sardegna
-        url: https://www.regione.sardegna.it/
-  - codice: sicilia
-    nome: Sicilia
-    ordine: 150
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione Siciliana
-        url: https://www.regione.sicilia.it/
-  - codice: toscana
-    nome: Toscana
-    ordine: 160
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione Toscana
-        url: https://www.regione.toscana.it/
-  - codice: trentino_bolzano
-    nome: Provincia autonoma di Bolzano
-    ordine: 170
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Provincia autonoma di Bolzano
-        url: https://www.provincia.bz.it/
-  - codice: trentino_trento
-    nome: Provincia autonoma di Trento
-    ordine: 180
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Provincia autonoma di Trento
-        url: https://www.provincia.tn.it/
-  - codice: umbria
-    nome: Umbria
-    ordine: 190
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione Umbria
-        url: https://www.regione.umbria.it/
-  - codice: valle_d_aosta
-    nome: Valle d'Aosta
-    ordine: 200
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione autonoma Valle d'Aosta
-        url: https://www.regione.vda.it/
-  - codice: veneto
-    nome: Veneto
-    ordine: 210
-    elenchi: false
-    fonti:
-      - nome: Portale istituzionale della Regione del Veneto
-        url: https://www.regione.veneto.it/
+- codice: abruzzo
+  nome: Abruzzo
+  ordine: 10
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione Abruzzo
+    url: https://www.regione.abruzzo.it/
+  - nome: Leggi e regolamenti regionali – Abruzzo
+    url: http://www2.consiglio.regione.abruzzo.it/leggi_tv/menu_leggiv_new.asp
+  - nome: Delibere e atti amministrativi – Abruzzo
+    url: https://www2.regione.abruzzo.it/content/deliberazioni-della-giunta-regionale
+  - nome: Bollettino ufficiale – Abruzzo
+    url: https://bura.regione.abruzzo.it/
+- codice: basilicata
+  nome: Basilicata
+  ordine: 20
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione Basilicata
+    url: https://www.regione.basilicata.it/
+  - nome: Leggi e regolamenti regionali – Basilicata
+    url: https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi
+  - nome: Delibere e atti amministrativi – Basilicata
+    url: https://burweb.regione.basilicata.it/bur/ricercaBollettini.zul
+- codice: calabria
+  nome: Calabria
+  ordine: 30
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione Calabria
+    url: https://www.regione.calabria.it/
+  - nome: Leggi e regolamenti regionali – Calabria
+    url: https://www.consiglioregionale.calabria.it/portale/BancheDati/Leggi/LeggiForm
+  - nome: Delibere e atti amministrativi – Calabria
+    url: https://www.regione.calabria.it/provvedimenti-della-regione/
+  - nome: Bollettino ufficiale – Calabria
+    url: https://burc.regione.calabria.it/home.jsp
+- codice: campania
+  nome: Campania
+  ordine: 40
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione Campania
+    url: https://www.regione.campania.it/
+  - nome: Leggi e regolamenti regionali – Campania
+    url: https://www.regione.campania.it/normativa/
+  - nome: Delibere e atti amministrativi – Campania
+    url: https://www.regione.campania.it/deliberazioni-giunta
+  - nome: Bollettino ufficiale – Campania
+    url: https://burc.regione.campania.it/eBurcWeb/publicContent/home/index.iface
+- codice: emilia_romagna
+  nome: Emilia-Romagna
+  ordine: 50
+  elenchi: true
+  fonti:
+  - nome: BURERT – Bollettino ufficiale della Regione Emilia-Romagna
+    url: https://bur.regione.emilia-romagna.it/
+    raccoglitore: burert
+  - nome: Demetra – Normativa, atti e sedute dell'Assemblea legislativa (leggi e regolamenti regionali)
+    url: https://demetra.regione.emilia-romagna.it/al/
+    raccoglitore: demetra
+  - nome: PR FESR Emilia-Romagna 2021-2027 – Bandi
+    url: https://fesr.regione.emilia-romagna.it/opportunita/opportunita-di-finanziamento/bandi-21-27
+    raccoglitore: fesr_er_bandi
+  - nome: Arpae Emilia-Romagna – Agenzia regionale per la prevenzione, l'ambiente e l'energia
+    url: https://www.arpae.it/it
+    raccoglitore: arpae_normativa
+  - nome: Portale istituzionale della Regione Emilia-Romagna
+    url: https://www.regione.emilia-romagna.it/
+- codice: friuli_venezia_giulia
+  nome: Friuli Venezia Giulia
+  ordine: 60
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione autonoma Friuli Venezia Giulia
+    url: https://www.regione.fvg.it/
+  - nome: Leggi e regolamenti regionali – Friuli Venezia Giulia
+    url: https://lexview-int.regione.fvg.it/FontiNormative/xml/index.aspx
+  - nome: Delibere e atti amministrativi – Friuli Venezia Giulia
+    url: https://www.regione.fvg.it/asp/delibere/layout1.asp
+  - nome: Bollettino ufficiale – Friuli Venezia Giulia
+    url: https://bur.regione.fvg.it/newbur/
+- codice: lazio
+  nome: Lazio
+  ordine: 70
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione Lazio
+    url: https://www.regione.lazio.it/
+  - nome: Leggi e regolamenti regionali – Lazio
+    url: https://www.consiglio.regione.lazio.it/?vw=leggiregionali&sv=vigente
+  - nome: Delibere e atti amministrativi – Lazio
+    url: https://www.regione.lazio.it/delibere
+  - nome: Bollettino ufficiale – Lazio
+    url: https://www.regione.lazio.it/bur
+- codice: liguria
+  nome: Liguria
+  ordine: 80
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione Liguria
+    url: https://www.regione.liguria.it/
+  - nome: Leggi e regolamenti regionali – Liguria
+    url: https://lrv.regione.liguria.it/liguriass_prod/
+  - nome: Delibere e atti amministrativi – Liguria
+    url: https://decretidigitali.regione.liguria.it/
+  - nome: Bollettino ufficiale – Liguria
+    url: https://www.burl.it/bollettini.html
+- codice: lombardia
+  nome: Lombardia
+  ordine: 90
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione Lombardia
+    url: https://www.regione.lombardia.it/
+  - nome: Leggi e regolamenti regionali – Lombardia
+    url: https://normelombardia.consiglio.regione.lombardia.it/
+  - nome: Delibere e atti amministrativi – Lombardia
+    url: https://www.regione.lombardia.it/giunta/sedute-e-delibere
+  - nome: Bollettino ufficiale – Lombardia
+    url: https://www.regione.lombardia.it/burl-bollettino-ufficiale-regione-lombardia
+- codice: marche
+  nome: Marche
+  ordine: 100
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione Marche
+    url: https://www.regione.marche.it/
+  - nome: Leggi e regolamenti regionali – Marche
+    url: https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/index.php
+  - nome: Delibere e atti amministrativi – Marche
+    url: https://www.norme.marche.it/NormeMarche/atto/delibereGiunta.html
+  - nome: Bollettino ufficiale – Marche
+    url: https://www.regione.marche.it/Entra-in-Regione/BUR
+- codice: molise
+  nome: Molise
+  ordine: 110
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione Molise
+    url: https://www.regione.molise.it/
+  - nome: Leggi e regolamenti regionali – Molise
+    url: https://consiglio.regione.molise.it/leggi_consiglio
+  - nome: Delibere e atti amministrativi – Molise
+    url: https://www.regione.molise.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/11113
+  - nome: Bollettino ufficiale – Molise
+    url: https://www.regione.molise.it/burm
+- codice: piemonte
+  nome: Piemonte
+  ordine: 120
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione Piemonte
+    url: https://www.regione.piemonte.it/
+  - nome: Leggi e regolamenti regionali – Piemonte
+    url: http://arianna.consiglioregionale.piemonte.it/
+  - nome: Delibere e atti amministrativi – Piemonte
+    url: https://www.regione.piemonte.it/governo/bollettino/
+- codice: puglia
+  nome: Puglia
+  ordine: 130
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione Puglia
+    url: https://www.regione.puglia.it/
+  - nome: Leggi e regolamenti regionali – Puglia
+    url: https://bussolanormativa.consiglio.puglia.it/public/Leges/RicercaSemplice.aspx
+  - nome: Delibere e atti amministrativi – Puglia
+    url: https://trasparenza.regione.puglia.it/provvedimenti/provvedimenti-organi-indirizzo-politico/provvedimenti-della-giunta-regionale
+  - nome: Bollettino ufficiale – Puglia
+    url: https://burp.regione.puglia.it/bollettini
+- codice: sardegna
+  nome: Sardegna
+  ordine: 140
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione autonoma della Sardegna
+    url: https://www.regione.sardegna.it/
+  - nome: Leggi e regolamenti regionali – Sardegna
+    url: https://leggiregionali.regione.sardegna.it/
+  - nome: Delibere e atti amministrativi – Sardegna
+    url: https://delibere.regione.sardegna.it/
+  - nome: Bollettino ufficiale – Sardegna
+    url: https://buras.regione.sardegna.it/
+- codice: sicilia
+  nome: Sicilia
+  ordine: 150
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione Siciliana
+    url: https://www.regione.sicilia.it/
+  - nome: Leggi e regolamenti regionali – Sicilia
+    url: https://dati.ars.sicilia.it/home/cerca/201.jsp
+  - nome: Delibere e atti amministrativi – Sicilia
+    url: https://www2.regione.sicilia.it/deliberegiunta/
+  - nome: Bollettino ufficiale – Sicilia
+    url: https://www.gursonline.regione.sicilia.it/consultazione/
+- codice: toscana
+  nome: Toscana
+  ordine: 160
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione Toscana
+    url: https://www.regione.toscana.it/
+  - nome: Leggi e regolamenti regionali – Toscana
+    url: https://raccoltanormativa.consiglio.regione.toscana.it/
+  - nome: Delibere e atti amministrativi – Toscana
+    url: https://www.regione.toscana.it/ricerca-atti
+  - nome: Bollettino ufficiale – Toscana
+    url: https://www.regione.toscana.it/burt/consultazione
+- codice: trentino_bolzano
+  nome: Provincia autonoma di Bolzano
+  ordine: 170
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Provincia autonoma di Bolzano
+    url: https://www.provincia.bz.it/
+  - nome: Leggi e regolamenti regionali – Provincia autonoma di Bolzano
+    url: https://lexbrowser.provincia.bz.it/
+  - nome: Delibere e atti amministrativi – Provincia autonoma di Bolzano
+    url: https://giunta-provinciale.provincia.bz.it/it/delibere
+  - nome: Bollettino ufficiale – Provincia autonoma di Bolzano
+    url: https://bollettino.regione.taa.it/default.aspx
+- codice: trentino_trento
+  nome: Provincia autonoma di Trento
+  ordine: 180
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Provincia autonoma di Trento
+    url: https://www.provincia.tn.it/
+  - nome: Leggi e regolamenti regionali – Provincia autonoma di Trento
+    url: https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/
+  - nome: Delibere e atti amministrativi – Provincia autonoma di Trento
+    url: https://delibere.provincia.tn.it/ricerca_delibere.asp
+  - nome: Bollettino ufficiale – Provincia autonoma di Trento
+    url: https://bollettino.regione.taa.it/default.aspx
+- codice: umbria
+  nome: Umbria
+  ordine: 190
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione Umbria
+    url: https://www.regione.umbria.it/
+  - nome: Leggi e regolamenti regionali – Umbria
+    url: https://leggi.alumbria.it/
+  - nome: Delibere e atti amministrativi – Umbria
+    url: https://applicazioni.regione.umbria.it/widget/web/servizi/pubblicitalegale/-/PubblicitalegalePortlet_WAR_PubblicitalegalePortlet
+  - nome: Bollettino ufficiale – Umbria
+    url: https://bur.regione.umbria.it/
+- codice: valle_d_aosta
+  nome: Valle d'Aosta
+  ordine: 200
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione autonoma Valle d'Aosta
+    url: https://www.regione.vda.it/
+  - nome: Leggi e regolamenti regionali – Valle d'Aosta
+    url: https://www.consiglio.vda.it/app/leggieregolamenti
+  - nome: Delibere e atti amministrativi – Valle d'Aosta
+    url: https://consultazionedelibere.regione.vda.it/amministrazione/Delibere/default_i.aspx
+  - nome: Bollettino ufficiale – Valle d'Aosta
+    url: https://www.regione.vda.it/affari_legislativi/bollettino_ufficiale/default_i.asp
+- codice: veneto
+  nome: Veneto
+  ordine: 210
+  elenchi: true
+  fonti:
+  - nome: Portale istituzionale della Regione del Veneto
+    url: https://www.regione.veneto.it/
+  - nome: Leggi e regolamenti regionali – Veneto
+    url: https://www.consiglioveneto.it/leggi-regionali
+  - nome: Delibere e atti amministrativi – Veneto
+    url: https://bur.regione.veneto.it/BurvServices/Pubblica/ricerca.aspx
+  - nome: Bollettino ufficiale – Veneto
+    url: https://bur.regione.veneto.it/BurvServices/pubblica/HomeBollettini.aspx

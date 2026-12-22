@@ -8,7 +8,8 @@ Come common/ricerca.py (stesse radici italiane, stessi sinonimi, stessa fusione 
 Filtri: argomento, solo fonti valide e confermate (le novità notturne da verificare no), «solo
 vigenti» (esclude le abrogate), etichette, **regione** (fonti nazionali e UE più quelle della regione
 scelta; senza regione solo le nazionali e UE) e **bandi** (solo aperti o in arrivo, per gli enti
-pubblici e con la scadenza non passata). Al più MAX_PER_FONTE passaggi della stessa fonte, perché
+pubblici e con la scadenza non passata), **sottoargomento** (sottoargomenti.py: prima le sue fonti e, se
+i passaggi non bastano, il resto dell'argomento). Al più MAX_PER_FONTE passaggi della stessa fonte, perché
 la risposta poggi su più fonti quando ce ne sono. Gli indici lessicali stanno in memoria finché
 l'argomento non cambia (numero e ultimo id dei passaggi, ultima modifica delle fonti).
 """
@@ -25,6 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.ricerca import Risultato, fondi, radici, semantica, termini_domanda
 from common.specialistica import modelli as M
+from common.specialistica import sottoargomenti as SA
 from common.specialistica.indicizza import byte_in_vettore
 
 log = logging.getLogger("common.specialistica")
@@ -163,10 +165,10 @@ async def _semantici(db: AsyncSession, indice: _Indice, argomento_id: str, doman
 async def fonti_ammesse(db: AsyncSession, argomento_id: str, *, solo_vigenti: bool = True,
                         etichette: list[str] | None = None, regione: str | None = None,
                         oggi: date | None = None, tipi: list[str] | None = None,
-                        cartella: bool = False) -> dict[str, M.SpecFonte]:  # fmt: skip
+                        cartella: bool = False, sotto: dict | None = None) -> dict[str, M.SpecFonte]:  # fmt: skip
     """Fonti che l'assistente può usare; `tipi`: tipi (es. legge, bando) o categorie (norma, documento).
     I documenti dell'ente nella cartella NORMATIVA (origine `cartella`) non sono fonti ufficiali: solo
-    con `cartella=True` («Integra con il RAG») e allora solo loro."""
+    con `cartella=True` («Integra con il RAG») e allora solo loro. `sotto`: solo le fonti del sottoargomento."""
     regioni = [M.NESSUNA_REGIONE] + ([regione] if regione else [])
     q = select(M.SpecFonte).where(M.SpecFonte.argomento_id == argomento_id, M.SpecFonte.valido_al.is_(None),
                                   M.SpecFonte.confermata.is_(True), M.SpecFonte.regione.in_(regioni))  # fmt: skip
@@ -181,6 +183,8 @@ async def fonti_ammesse(db: AsyncSession, argomento_id: str, *, solo_vigenti: bo
     if tipi:
         ammessi = set(tipi)
         fonti = {i: f for i, f in fonti.items() if f.tipo in ammessi or f.categoria in ammessi}
+    if sotto:
+        fonti = {i: f for i, f in fonti.items() if SA.appartiene(f, sotto)}
     return fonti
 
 
@@ -193,9 +197,12 @@ async def argomento(db: AsyncSession, ente_id: str, codice: str) -> M.SpecArgome
 async def cerca(db: AsyncSession, ente_id: str, codice: str, domanda: str, *, quanti: int = 8,
                 solo_vigenti: bool = True, etichette: list[str] | None = None, embedding=None,
                 regione: str | None = None, oggi: date | None = None,
-                tipi: list[str] | None = None, cartella: bool = False) -> list[Trovato]:  # fmt: skip
+                tipi: list[str] | None = None, cartella: bool = False,
+                sottoargomento: str | None = None) -> list[Trovato]:  # fmt: skip
     """Passaggi più pertinenti alla domanda nelle fonti dell'argomento (nazionali e UE, più quelle
-    della `regione`), nell'ordine di pertinenza."""
+    della `regione`), nell'ordine di pertinenza. Con il `sottoargomento` prima i passaggi delle sue fonti;
+    se sono meno di quelli chiesti, in coda quelli del resto dell'argomento (la risposta non resta senza
+    basi). Un codice sconosciuto vale come nessun sottoargomento."""
     a = await argomento(db, ente_id, codice)
     if a is None or not domanda.strip():
         return []
@@ -205,10 +212,14 @@ async def cerca(db: AsyncSession, ente_id: str, codice: str, domanda: str, *, qu
         return []
     tutte = {f.id: f for f in (await db.scalars(select(M.SpecFonte).where(M.SpecFonte.argomento_id == a.id))).all()}
     indice = await _indice(db, a.id, tutte)
-    ammessi = set(fonti)
-    lessicali = _bm25(indice, domanda, ammessi)
-    semantici = await _semantici(db, indice, a.id, domanda, embedding, ammessi)
-    fusi = fondi(lessicali, semantici) if semantici else lessicali
+    sotto = SA.trova(a, sottoargomento)
+    del_sotto = {i for i, f in fonti.items() if SA.appartiene(f, sotto)} if sotto else set(fonti)
+    fusi: list[Risultato] = []
+    for ammessi in (del_sotto, set(fonti) - del_sotto):
+        if ammessi and len(fusi) < quanti:
+            lessicali = _bm25(indice, domanda, ammessi)
+            semantici = await _semantici(db, indice, a.id, domanda, embedding, ammessi)
+            fusi += fondi(lessicali, semantici) if semantici else lessicali
     righe = {str(pid): (fid, rif, testo) for pid, fid, rif, testo in indice.righe}
     uscita: list[Trovato] = []
     per_fonte: dict[str, int] = {}

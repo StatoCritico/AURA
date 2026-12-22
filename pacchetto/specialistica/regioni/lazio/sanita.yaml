@@ -1,0 +1,214 @@
+# Elenco normativo regionale (lazio), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lazio
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dca-laz-2010-u0090
+  tipo: dgr
+  estremi: D.C.A. Lazio 10 novembre 2010, n. U0090
+  titolo: Approvazione di requisiti minimi autorizzativi per l'esercizio delle attività sanitarie e socio-sanitarie e requisiti
+    ulteriori per l'accreditamento
+  breve: Primo corpo dei requisiti; poi integrato dal DCA U0008/2011
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/SAN_DCA_U0090_10_11_2010.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - accreditamento
+- chiave: dca-laz-2011-u0008
+  tipo: dgr
+  estremi: D.C.A. Lazio 10 febbraio 2011, n. U0008
+  titolo: Requisiti minimi autorizzativi per l'esercizio delle attività sanitarie e socio-sanitarie (testo integrato e coordinato)
+  breve: Requisiti strutturali, tecnologici e impiantistici di autorizzazione (allegato C)
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/SAN_DCA_U0008_10_02_2011.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - autorizzazione
+- chiave: dca-laz-2017-u00469
+  tipo: dgr
+  estremi: D.C.A. Lazio 7 novembre 2017, n. U00469
+  titolo: Modifica al DCA 410/2017 - Disposizioni in materia di autorizzazione a modifica ed integrazione del DCA 8/2011
+  breve: Requisiti ulteriori di accreditamento e modifiche ai requisiti minimi
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/SAN_DCA_U00469_07_11_2017.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - accreditamento
+- chiave: dgr-laz-2020-979
+  tipo: dgr
+  estremi: D.G.R. Lazio 11 dicembre 2020, n. 979
+  titolo: Modifiche ed integrazioni al DCA n. U00434/2012 relativo ai requisiti minimi autorizzativi delle strutture che erogano
+    attività riabilitativa a persone con disabilità fisica, psichica e sensoriale
+  breve: Requisiti delle strutture di riabilitazione per disabili
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/SAN_DGR_979_11_12_2020.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - riabilitazione
+  - requisiti
+- chiave: dgr-laz-2023-869
+  tipo: dgr
+  estremi: D.G.R. Lazio 7 dicembre 2023, n. 869
+  titolo: Approvazione del Documento Tecnico "Programmazione della rete ospedaliera 2024-2026 in conformità agli standard
+    previsti nel DM 70/2015"
+  breve: Rete ospedaliera regionale
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/2024/SAN-DGR-869-07-12-2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rete_ospedaliera
+  - vigenza_non_certificata
+- chiave: dgr-laz-2023-976
+  tipo: dgr
+  estremi: D.G.R. Lazio 28 dicembre 2023, n. 976
+  titolo: Adozione del Piano di programmazione dell'Assistenza territoriale 2024-2026
+  breve: 'Rete territoriale: case, ospedali di comunità e COT'
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/SAN-DGR-976-28-12-2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - pnrr
+  - vigenza_non_certificata
+- chiave: dgr-laz-2025-1264
+  tipo: dgr
+  estremi: D.G.R. Lazio 18 dicembre 2025, n. 1264
+  titolo: Approvazione del documento "Linee di indirizzo regionali per il funzionamento delle Case della Comunità"
+  breve: Funzionamento delle case della comunità
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/2026-01/atti-giunta-2025-05012026.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - territoriale
+- chiave: dgr-laz-2025-1269
+  tipo: dgr
+  estremi: D.G.R. Lazio 18 dicembre 2025, n. 1269
+  titolo: 'Piano degli investimenti in Edilizia Sanitaria ex Art. 20, Legge 11 marzo 1988, n. 67: assestamento del piano degli
+    interventi approvato con DGR 198/2024'
+  breve: Programma regionale art. 20
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/2026-01/atti-giunta-2025-05012026.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+- chiave: dgr-laz-2025-1348
+  tipo: dgr
+  estremi: D.G.R. Lazio 30 dicembre 2025, n. 1348
+  titolo: L.R. n. 4/2003 e s.m.i. - R.R. n. 20/2019 - Avvio del Sistema Informatico per la gestione delle istanze di accreditamento
+    istituzionale
+  breve: Domande di accreditamento sulla piattaforma SANSIAA
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/2025/SAN-DGR-1348-30-12-2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+- chiave: dgr-laz-2025-956
+  tipo: dgr
+  estremi: D.G.R. Lazio 28 ottobre 2025, n. 956
+  titolo: Approvazione del Modello Organizzativo Regionale e dei requisiti minimi autorizzativi ed ulteriori di accreditamento
+    degli Ospedali di Comunità. Modifica dell'Allegato C del DCA U0008/2011 e del DCA U00469/2017
+  breve: Requisiti degli ospedali di comunità
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/2026-01/atti-giunta-2025-05012026.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+- chiave: dgr-laz-2026-669
+  tipo: dgr
+  estremi: D.G.R. Lazio 6 agosto 2026, n. 669
+  titolo: Definizione delle tipologie di studi professionali medici, odontoiatrici e altri esercenti professioni sanitarie
+    non soggetti ad autorizzazione all'esercizio (revoca D.G.R. 447/2015 e 1247/2025)
+  breve: Quali studi professionali non hanno bisogno di autorizzazione
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/2026/SAN-DGR-669-06-08-2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+- chiave: lr-laz-2003-4
+  tipo: legge_regionale
+  estremi: L.R. Lazio 3 marzo 2003, n. 4
+  titolo: Norme in materia di autorizzazione alla realizzazione di strutture e all'esercizio di attività sanitarie e socio-sanitarie,
+    di accreditamento istituzionale e di accordi contrattuali
+  breve: Legge quadro regionale
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=8921&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+- chiave: rr-laz-2019-20
+  tipo: regolamento_regionale
+  estremi: R.R. Lazio 6 novembre 2019, n. 20
+  titolo: Regolamento in materia di autorizzazione alla realizzazione, di autorizzazione all'esercizio e di accreditamento
+    istituzionale di strutture sanitarie e socio-sanitarie
+  breve: Procedure di autorizzazione e accreditamento
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/regolamenti-regionali-testo-coordinato/regolamento-regionale-6-novembre-2019-n-20/14052021"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+- chiave: rr-laz-2026-11
+  tipo: regolamento_regionale
+  estremi: R.R. Lazio 29 luglio 2026, n. 11
+  titolo: Regolamento di attuazione e integrazione, ai sensi dell'articolo 10-bis, della legge regionale 3 marzo 2003, n.
+    4
+  breve: Obbligo di esporre il codice QR con i dati della struttura
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/regolamenti-regionali-testo-coordinato/regolamento-regionale-29-luglio-2026-n-11/31072026"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.lazio.it/documenti?ambito=Salute"
+  - "https://www.regione.lazio.it/enti/salute/autorizzazione-accreditamento-strutture-sanitarie-sociosanitarie"

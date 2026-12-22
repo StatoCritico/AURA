@@ -1,0 +1,73 @@
+# Elenco normativo regionale (veneto), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: veneto
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dgr-ven-2026-486
+  tipo: dgr
+  estremi: D.G.R. 9 giugno 2026, n. 486
+  titolo: Approvazione dell'aggiornamento annuale del prezzario regionale delle opere pubbliche anno 2026. D.Lgs. n. 36/2023,
+    art. 41, comma 13. L.R. n. 27/2003
+  breve: Prezzario regionale 2026, edizione vigente
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=584842"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: lr-ven-2003-27
+  tipo: legge_regionale
+  estremi: L.R. 7 novembre 2003, n. 27
+  titolo: Disposizioni generali in materia di lavori pubblici di interesse regionale e per le costruzioni in zone classificate
+    sismiche
+  breve: Legge regionale sui lavori pubblici
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2004/01/31/003R0872/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-ven-2012-48
+  tipo: legge_regionale
+  estremi: L.R. 28 dicembre 2012, n. 48
+  titolo: Misure per l'attuazione coordinata delle politiche regionali a favore della prevenzione del crimine organizzato
+    e mafioso, della corruzione nonché per la promozione della cultura della legalità e della cittadinanza responsabile
+  breve: Legalità e prevenzione del crimine organizzato
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioLegge.aspx?id=244866"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legalita
+  - antimafia
+  - contratti pubblici
+  - vigenza_non_certificata
+- chiave: lr-ven-2016-19
+  tipo: legge_regionale
+  estremi: L.R. 25 ottobre 2016, n. 19
+  titolo: Istituzione dell'ente di governance della sanità regionale veneta denominato «Azienda per il governo della sanità
+    della Regione del Veneto - Azienda Zero»
+  breve: 'Azienda Zero: acquisti e gare centralizzate della sanità veneta'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioLegge.aspx?id=332095"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+  - sanità
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.veneto.it/web/lavori-pubblici/prezzario-regionale"

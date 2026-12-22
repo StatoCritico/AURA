@@ -3,7 +3,7 @@
 Richiesta dell'utente del 20/12/2026: collegare l'archivio NORMATIVA al RAG. Oltre ai file che AURA
 scrive (archivio.py), chi lavora nell'ufficio può mettere nelle cartelle degli argomenti
 (NORMATIVA\\NN_Argomento\\..., anche in sottocartelle proprie) documenti suoi: norme tecniche di cui
-l'ente ha la licenza, guide, manuali, raccolte come TechnoDB. Ogni giro, dopo l'archivio, AURA li
+l'ente ha la licenza, guide, manuali, raccolte come TecnoDB. Ogni giro, dopo l'archivio, AURA li
 legge e ne indicizza il testo (stesso indice locale delle fonti, spec_passaggi: parole e, se c'è il
 modello, vettori) come fonti di origine `cartella` dell'argomento:
 

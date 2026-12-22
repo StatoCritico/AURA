@@ -1,0 +1,21 @@
+# Elenco normativo regionale (sicilia), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sicilia
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: dp-sic-2026-521
+  tipo: piano_regionale
+  estremi: D.P. Reg. Sicilia 24 marzo 2026, n. 521/GAB
+  titolo: Revisione anno 2025 al Piano regionale per la programmazione delle attività di previsione, prevenzione e lotta attiva
+    contro gli incendi boschivi e di vegetazione (Piano AIB) - Triennio 2023/2025
+  breve: Piano antincendi boschivi e di vegetazione aggiornato
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/la-regione-informa/piano-regionale-programmazione-attivita-previsione-prevenzione-lotta-attiva-contro-incendi-boschivi"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+fonti_aggiornamento: []

@@ -1,0 +1,269 @@
+# Elenco normativo regionale (puglia), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: puglia
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dgr-pug-2011-648
+  tipo: dgr
+  estremi: D.G.R. Puglia 5 aprile 2011, n. 648
+  titolo: Linee guida per l'individuazione delle modifiche sostanziali ai sensi della parte seconda del D.Lgs. 152/06 e per
+    l'indicazione dei relativi percorsi procedimentali
+  breve: Quando una modifica di impianto AIA o VIA è sostanziale
+  urn: null
+  celex: null
+  url: "https://pugliacon.regione.puglia.it/documents/72607/117556/DGR_648_2011.pdf/18f94fcd-4caa-de57-6951-52b0e9101fca"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aia
+  - via_vas
+  - vigenza_non_certificata
+- chiave: dgr-pug-2012-2261
+  tipo: dgr
+  estremi: D.G.R. Puglia 13 novembre 2012, n. 2261
+  titolo: Indirizzi per l'adozione di un Sistema per la sorveglianza e il controllo delle infezioni da Legionella in Puglia
+  breve: Sistema regionale di sorveglianza della legionella
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/documents/20135/694347/DELIBERAZIONE+DELLA+GIUNTA+REGIONALE+13+novembre+2012,+n.+2261+(id+4963014).pdf/13060427-bfaf-dcf2-7a9b-ed7874da8fe6"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+- chiave: dgr-pug-2015-908
+  tipo: dgr
+  estremi: D.G.R. Puglia 6 maggio 2015, n. 908
+  titolo: Piano regionale definitivo di protezione dell'ambiente, decontaminazione, smaltimento e bonifica ai fini della difesa
+    dai pericoli derivanti dall'amianto in Puglia (PRA)
+  breve: 'Piano regionale amianto: adozione definitiva e rettifiche'
+  urn: null
+  celex: null
+  url: "https://pugliacon.regione.puglia.it/documents/72607/163646/N10_02_02_16_Pubblicazione_piano.pdf/5d2ae914-b140-445d-86eb-83b9d6096f7b"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-pug-2015-920
+  tipo: dgr
+  estremi: D.G.R. Puglia 6 maggio 2015, n. 920
+  titolo: Indirizzi operativi per la prevenzione e il controllo della legionellosi nelle strutture turistico-ricettive e ad
+    uso collettivo della Regione Puglia
+  breve: Legionella in strutture ricettive e a uso collettivo
+  urn: null
+  celex: null
+  url: "https://aress.sanita.puglia.it/documents/36126/152285/BURP+n.79+del+9.6.2015+legionellosi+turistico-ricettive.pdf/0801c451-17cc-4aa9-bb9b-e2ade5ac5520"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - vigenza_non_certificata
+- chiave: dgr-pug-2022-673
+  tipo: piano_regionale
+  estremi: D.G.R. Puglia 11 maggio 2022, n. 673
+  titolo: Piano regionale di gestione dei rifiuti speciali - Approvazione
+  breve: Piano dei rifiuti speciali
+  urn: null
+  celex: null
+  url: "https://pugliacon.regione.puglia.it/documents/455951/545205/DGR_673_2022_05_11.pdf/53b8bbe6-d497-1961-9749-6cc456fd3f81"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - vigenza_non_certificata
+- chiave: dgr-pug-2024-496
+  tipo: dgr
+  estremi: D.G.R. Puglia 22 aprile 2024, n. 496
+  titolo: Modifica art. 7 del Regolamento regionale 9 ottobre 2013, n. 18
+  breve: Modifica il regolamento VAS 18/2013
+  urn: null
+  celex: null
+  url: "https://pugliacon.regione.puglia.it/documents/72607/0/DEL_496_2024.pdf/48aeed48-64a0-ac08-944d-5f51b868ddd1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - vigenza_non_certificata
+- chiave: lr-pug-2002-3
+  tipo: legge_regionale
+  estremi: L.R. Puglia 12 febbraio 2002, n. 3
+  titolo: Norme di indirizzo per il contenimento e la riduzione dell'inquinamento acustico
+  breve: Limiti e zonizzazione acustica
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=11274"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-pug-2002-5
+  tipo: legge_regionale
+  estremi: L.R. Puglia 8 marzo 2002, n. 5
+  titolo: Norme transitorie per la tutela dall'inquinamento elettromagnetico prodotto da sistemi di telecomunicazioni e radiotelevisivi
+    operanti nell'intervallo di frequenza fra 0 Hz e 300 GHz
+  breve: Tutela dai campi elettromagnetici di antenne e radio-TV
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=10886"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - antenne
+- chiave: lr-pug-2005-15
+  tipo: legge_regionale
+  estremi: L.R. Puglia 23 novembre 2005, n. 15
+  titolo: Misure urgenti per il contenimento dell'inquinamento luminoso e per il risparmio energetico
+  breve: Limiti all'inquinamento luminoso degli impianti esterni
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=11509"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - energia
+- chiave: lr-pug-2007-17
+  tipo: legge_regionale
+  estremi: L.R. Puglia 14 giugno 2007, n. 17
+  titolo: Disposizioni in campo ambientale, anche in relazione al decentramento delle funzioni amministrative in materia ambientale
+  breve: Funzioni ambientali di Regione e Province
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13851"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni
+  - emissioni
+  - scarichi
+- chiave: lr-pug-2012-44
+  tipo: legge_regionale
+  estremi: L.R. Puglia 14 dicembre 2012, n. 44
+  titolo: Disciplina regionale in materia di valutazione ambientale strategica
+  breve: VAS di piani e programmi
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14269"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: lr-pug-2022-26
+  tipo: legge_regionale
+  estremi: L.R. Puglia 7 novembre 2022, n. 26
+  titolo: Organizzazione e modalità di esercizio delle funzioni amministrative in materia di valutazioni e autorizzazioni
+    ambientali
+  breve: Competenze e procedure per VIA, AIA, VIncA e altre autorizzazioni
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14273"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - aia
+  - aua
+- chiave: rr-pug-2006-13
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Puglia 22 agosto 2006, n. 13
+  titolo: Misure urgenti per il contenimento dell'inquinamento luminoso e per il risparmio energetico
+  breve: Attua la L.R. 15/2005 sull'illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=11607"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - energia
+- chiave: rr-pug-2006-14
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Puglia 14 settembre 2006, n. 14
+  titolo: Regolamento per l'applicazione della legge regionale 8 marzo 2002, n. 5
+  breve: Attua la L.R. 5/2002 sui campi elettromagnetici
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=11614"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - antenne
+- chiave: rr-pug-2011-26
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Puglia 12 dicembre 2011, n. 26
+  titolo: Disciplina degli scarichi di acque reflue domestiche o assimilate alle domestiche di insediamenti di consistenza
+    inferiore ai 2.000 A.E., ad esclusione degli scarichi già regolamentati dal S.I.I.
+  breve: Scarichi domestici e assimilati sotto 2.000 abitanti equivalenti
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=12876"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - acque
+- chiave: rr-pug-2013-18
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Puglia 9 ottobre 2013, n. 18
+  titolo: Regolamento di attuazione della legge regionale 14 dicembre 2012, n. 44 (Disciplina regionale in materia di valutazione
+    ambientale strategica), concernente piani e programmi urbanistici comunali
+  breve: Attuazione della VAS per i piani urbanistici
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=12595"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: rr-pug-2013-26
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Puglia 9 dicembre 2013, n. 26
+  titolo: Disciplina delle acque meteoriche di dilavamento e di prima pioggia (attuazione dell'art. 113 del D.Lgs. n. 152/06)
+  breve: Acque meteoriche e di prima pioggia
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=12611"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque_meteoriche
+  - scarichi
+- chiave: rr-pug-2016-7
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Puglia 26 maggio 2016, n. 7
+  titolo: Modifiche ed integrazioni al Regolamento regionale 12 dicembre 2011, n. 26
+  breve: Modifica il regolamento 26/2011 sugli scarichi
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=12800"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - acque
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://pugliacon.regione.puglia.it/web/sit-puglia-dipartimento/aggiornamento-del-p.r.g.r."

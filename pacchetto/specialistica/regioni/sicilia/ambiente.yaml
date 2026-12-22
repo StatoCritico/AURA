@@ -1,0 +1,187 @@
+# Elenco normativo regionale (sicilia), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sicilia
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dgr-sic-2016-93
+  tipo: dgr
+  estremi: D.G.R. Sicilia 23 marzo 2016, n. 93
+  titolo: Linee guida in materia di bonifica di siti inquinati – Apprezzamento
+  breve: Linee guida regionali per le bonifiche
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/system/files/2022-05/Deliberazione%20di%20Giunta%20Regionale%20n%2093%20del%2023%20marzo%202016.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - bonifiche
+  - vigenza_non_certificata
+- chiave: dgr-sic-2018-268
+  tipo: piano_regionale
+  estremi: D.G.R. Sicilia 18 luglio 2018, n. 268
+  titolo: Piano regionale di tutela della qualità dell'aria
+  breve: Piano della qualità dell'aria
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/istituzioni/regione/strutture-regionali/assessorato-territorio-ambiente/dipartimento-ambiente/altri-contenuti/qualit%C3%A0-dell-aria"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+  - vigenza_non_certificata
+- chiave: dgr-sic-2024-5
+  tipo: piano_regionale
+  estremi: D.G.R. Sicilia 16 gennaio 2024, n. 5
+  titolo: Piano di Tutela delle Acque (PTA) - Aggiornamento ex art. 121 del decreto legislativo 3 aprile 2006, n. 152 - Apprezzamento
+  breve: Aggiornamento del Piano di tutela delle acque
+  urn: null
+  celex: null
+  url: "https://www2.regione.sicilia.it/deliberegiunta/file/giunta/allegati/N.005_16.01.2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+  - vigenza_non_certificata
+- chiave: lr-sic-2005-4
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 22 aprile 2005, n. 4
+  titolo: Norme riguardanti il contenimento dei consumi energetici e il miglioramento dei livelli qualitativi delle abitazioni.
+    Disposizioni volte alla riduzione dell'inquinamento luminoso. Deroga ai regolamenti edilizi comunali per le farmacie
+  breve: Consumi energetici e inquinamento luminoso
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/08/13/005R0471/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - energia
+  - vigenza_non_certificata
+- chiave: lr-sic-2010-9
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 8 aprile 2010, n. 9
+  titolo: Gestione integrata dei rifiuti e bonifica dei siti inquinati
+  breve: Gestione dei rifiuti e bonifiche
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2011/03/05/010R1465/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - bonifiche
+- chiave: lr-sic-2014-10
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 29 aprile 2014, n. 10
+  titolo: Norme per la tutela della salute e del territorio dai rischi derivanti dall'amianto
+  breve: Censimento, piani comunali e bonifica dell'amianto
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2014/06/14/14R00218/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: ord-sic-2024-11-21-3
+  tipo: piano_regionale
+  estremi: Ordinanza Commissario straordinario rifiuti Sicilia 21 novembre 2024, n. 3
+  titolo: Adozione del Piano Regionale di Gestione dei Rifiuti (Stralcio Rifiuti Urbani)
+  breve: Piano dei rifiuti urbani della Sicilia, con i due termovalorizzatori
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/system/files/2025-11/Ordinanza%20n.%203%20del%2021%20novembre%202024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - piano_rifiuti
+- chiave: ord-sic-2025-10-20-3
+  tipo: piano_regionale
+  estremi: Ordinanza Commissario straordinario rifiuti Sicilia 20 ottobre 2025, n. 3
+  titolo: Adozione del Piano Regionale di Gestione dei Rifiuti (Stralcio Rifiuti Speciali)
+  breve: Piano dei rifiuti speciali della Sicilia; supera il piano del 2017 (D.P. 10/2017)
+  urn: null
+  celex: null
+  url: "https://commissari.gov.it/media/kiklmkof/ordinanza-n-3-adozione-del-piano-regionale-di-gestione-dei-rifiuti-stralcio-rifiuti-speciali.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - piano_rifiuti
+- chiave: rr-sic-2014-23
+  tipo: regolamento_regionale
+  estremi: D.P. Regione Siciliana 8 luglio 2014, n. 23
+  titolo: Regolamento della valutazione ambientale strategica (VAS) di piani e programmi nel territorio della Regione siciliana.
+    (Art. 59, legge regionale 14 maggio 2009, n. 6, cosi' come modificato dall'art. 11, comma 41, della legge regionale 9
+    maggio 2012, n. 26.)
+  breve: VAS di piani e programmi
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2014/11/08/14R00410/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - vigenza_non_certificata
+- chiave: rr-sic-2016-26
+  tipo: regolamento_regionale
+  estremi: Decreto presidenziale Regione Siciliana 28 ottobre 2016, n. 26
+  titolo: Decreto presidenziale di approvazione del Piano regionale delle bonifiche
+  breve: Approva il piano regionale delle bonifiche
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/system/files/2022-05/Decreto%20Presidenziale%20n.26%20del%2028_10_2016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bonifiche
+  - vigenza_non_certificata
+- chiave: rr-sic-2017-10
+  tipo: regolamento_regionale
+  estremi: D.P. Regione Siciliana 21 aprile 2017, n. 10
+  titolo: Regolamento di attuazione dell'art. 9 della legge regionale 8 aprile 2010, n. 9. Approvazione dell'aggiornamento
+    del Piano regionale per la gestione dei rifiuti speciali in Sicilia
+  breve: Piano dei rifiuti speciali
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2017/10/28/17R00301/s3"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: Ordinanza Commissario straordinario rifiuti Sicilia 20 ottobre 2025, n. 3
+  etichette:
+  - rifiuti
+- chiave: rr-sic-2021-8
+  tipo: regolamento_regionale
+  estremi: D.P. Regione Siciliana 12 marzo 2021, n. 8
+  titolo: Regolamento di attuazione dell'art. 9 della legge regionale 8 aprile 2010, n. 9. Approvazione del Piano regionale
+    per la gestione dei rifiuti urbani in Sicilia
+  breve: Piano dei rifiuti urbani
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/09/04/21R00215/s3"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: Ordinanza Commissario straordinario rifiuti Sicilia 21 novembre 2024, n. 3
+  etichette:
+  - rifiuti
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.sicilia.it/istituzioni/regione/strutture-regionali/assessorato-energia-servizi-pubblica-utilita/dipartimento-acqua-rifiuti/autorizzazione-allo-scarico"
+  - "https://www.regione.sicilia.it/istituzioni/regione/strutture-regionali/assessorato-energia-servizi-pubblica-utilita/dipartimento-acqua-rifiuti/rifiuti-e-bonifiche/piano-di-gestione"
+  - "https://www.regione.sicilia.it/istituzioni/regione/strutture-regionali/assessorato-territorio-ambiente/dipartimento-ambiente/altri-contenuti/qualit%C3%A0-dell-aria"
+  - "https://www.regione.sicilia.it/istituzioni/regione/strutture-regionali/assessorato-territorio-ambiente/dipartimento-ambiente/tutela-dall-inquinamento-atmosferico-acustico-ed-elettromagnetico-industrie-rischio-incidente-rilevante"

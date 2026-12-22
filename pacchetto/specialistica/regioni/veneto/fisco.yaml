@@ -1,0 +1,116 @@
+# Elenco normativo regionale (veneto), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: veneto
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: dgr-ven-2026-1251
+  tipo: dgr
+  estremi: D.G.R. Veneto 30 ottobre 2026, n. 1251
+  titolo: PR Veneto FESR 2021-2027, Azione 2.11.1 "Interventi su alloggi di Edilizia Residenziale Pubblica (ERP)". Approvazione
+    del Bando
+  breve: 'BANDO APERTO: alloggi ERP sfitti di ATER e Comuni'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=595380"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bando
+  - edilizia_residenziale
+  - vigenza_non_certificata
+- chiave: dgr-ven-2026-1252
+  tipo: dgr
+  estremi: D.G.R. Veneto 30 ottobre 2026, n. 1252
+  titolo: 'PR Veneto FESR 2021-2027, Azione 2.11.2: "Interventi su alloggi e complessi immobiliari per progetti di Social
+    Housing". Approvazione del Bando'
+  breve: 'BANDO APERTO: recupero di alloggi e immobili pubblici sfitti, anche di ULSS e aziende ospedaliere'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=595381"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bando
+  - edilizia_residenziale
+  - vigenza_non_certificata
+- chiave: lr-ven-2006-27
+  tipo: legge_regionale
+  estremi: L.R. Veneto 21 dicembre 2006, n. 27
+  titolo: Disposizioni in materia di tributi regionali
+  breve: 'Tributi regionali: addizionale IRPEF e IRAP'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=194205"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - irpef
+  - vigenza_non_certificata
+- chiave: lr-ven-2017-39
+  tipo: legge_regionale
+  estremi: L.R. Veneto 3 novembre 2017, n. 39
+  titolo: Norme in materia di edilizia residenziale pubblica
+  breve: Edilizia residenziale pubblica e social housing
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=356247"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_residenziale
+  - finanziamenti
+  - vigenza_non_certificata
+- chiave: lr-ven-2022-30
+  tipo: legge_regionale
+  estremi: L.R. Veneto 23 dicembre 2022, n. 30
+  titolo: Legge di stabilità regionale 2023
+  breve: 'Stabilità 2023: agevolazioni IRAP'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=492482"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - vigenza_non_certificata
+- chiave: lr-ven-2024-32
+  tipo: legge_regionale
+  estremi: L.R. Veneto 27 dicembre 2024, n. 32
+  titolo: Legge di stabilità regionale 2025
+  breve: 'Stabilità 2025: disposizioni IRAP'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=546216"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - vigenza_non_certificata
+- chiave: ven-tributo-discarica
+  tipo: legge_regionale
+  estremi: L.R. Veneto 21 gennaio 2000, n. 3
+  titolo: Nuove norme in materia di gestione dei rifiuti
+  breve: Pagina ufficiale del tributo di discarica, che rinvia alla L.R. 3/2000
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2000/06/17/000R0217/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.veneto.it/web/energia/incentivi-regionali"
+  - "https://www.regione.veneto.it/web/lavori-pubblici/contributi-e-finanziamenti"

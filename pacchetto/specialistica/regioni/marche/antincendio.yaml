@@ -1,0 +1,20 @@
+# Elenco normativo regionale (marche), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: marche
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: lr-mar-2005-6
+  tipo: legge_regionale
+  estremi: L.R. Marche 23 febbraio 2005, n. 6
+  titolo: Legge forestale regionale
+  breve: Legge forestale, con prevenzione degli incendi boschivi
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1455"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+fonti_aggiornamento: []

@@ -27,7 +27,9 @@ ne hanno. Le novità entrano **già confermate** (decisione dell'utente del 18/1
 ufficiali citati da pagine ufficiali. Pagine HTML (collegamenti con il testo della voce) e feed
 RSS/Atom (titolo e collegamento di ogni elemento).
 
-A differenza degli altri raccoglitori, anche la prima lettura di una pagina produce novità: lo scopo è
+Le voci con `solo_novita: true` (22/12/2026: le pagine censite con gli elenchi di tutte le regioni) alla
+prima lettura fanno solo da riferimento, come negli altri raccoglitori. Per le altre voci,
+a differenza degli altri raccoglitori, anche la prima lettura di una pagina produce novità: lo scopo è
 popolare gli elenchi con gli atti citati. Per non appesantire il giro (ogni atto nuovo si indicizza
 subito) si passano al più MAX_PER_GIRO atti nuovi a notte; quelli in più arrivano le notti seguenti
 (non si segnano come visti).
@@ -44,9 +46,10 @@ from bs4 import BeautifulSoup, FeatureNotFound, XMLParsedAsHTMLWarning
 
 from common.specialistica.estremi import Estremi, estremi
 from common.specialistica.raccoglitori import Contesto, Novita, prima_data, scarica
+from common.specialistica.robots import Robots
 
 NOME = "portali"
-MAX_PER_GIRO = 100
+MAX_PER_GIRO = 150
 MAX_VISTI = 3000
 MAX_VOCE = 600
 MAX_VOCE_BREVE = 300  # oltre, il blocco è un paragrafo: se ne guarda solo l'inizio (INIZIO_VOCE caratteri)
@@ -210,6 +213,12 @@ def chiave_atto(e: Estremi) -> str:
     return f"{e.tipo.sigla}:{e.data or ''}:{e.numero or ''}:{e.anno or ''}".lower()
 
 
+def chiave_nel_giro(chiave: str, n: Novita, pagina: str) -> str:
+    """Leggi regionali e delibere si numerano in ogni regione: «L.R. n. 1/2020» di due siti diversi sono due
+    atti. Per tutti gli altri basta l'identità dell'atto."""
+    return f"{urlsplit(pagina).hostname}|{chiave}" if n.tipo in TIPI_REGIONALI else chiave
+
+
 def _codice(chiave: str) -> str:
     """Chiave della fonte (spec_fonti.chiave, 120 caratteri) dagli estremi."""
     testo = chiave.replace("urn:nir:", "").replace("stato:", "")
@@ -252,6 +261,13 @@ async def _json(ctx: Contesto, url: str) -> dict:
 
 async def leggi_pagina(ctx: Contesto, pagina: str) -> list[tuple[str, str, str]]:
     """Voci della pagina (HTML, feed o API di Volto, con le sottopagine di normativa di un indice)."""
+    if ctx.robots is None:
+        async def leggi(u: str) -> tuple[int, str, str]:
+            x = await scarica(ctx, u)
+            return x.stato, x.tipo, x.testo()
+
+        ctx.robots = Robots(leggi)
+    await ctx.robots.attendi(pagina)
     r = await scarica(ctx, pagina)
     if r.stato >= 400:
         raise ValueError(f"HTTP {r.stato}")
@@ -300,11 +316,15 @@ async def raccogli(ctx: Contesto) -> list[Novita]:
             errori.append(f"{pagina}: {e or type(e).__name__}")
             continue
         lette += 1
-        gia = set(viste.get(pagina) or []) | prese_tutte
-        nuove = [(k, n) for k, n in novita_da(voci, pagina, gia) if n.url not in ctx.url_noti]
+        if pagina in ctx.pagine_solo_novita and pagina not in viste:
+            viste[pagina] = [k for k, _ in novita_da(voci, pagina, set())][:MAX_VISTI]  # solo riferimento
+            continue
+        gia = set(viste.get(pagina) or [])
+        nuove = [(k, n) for k, n in novita_da(voci, pagina, gia)
+                 if n.url not in ctx.url_noti and chiave_nel_giro(k, n, pagina) not in prese_tutte]  # fmt: skip
         prese = nuove[: MAX_PER_GIRO - len(novita)]
         novita += [n for _, n in prese]
-        prese_tutte |= {k for k, _ in prese}
+        prese_tutte |= {chiave_nel_giro(k, n, pagina) for k, n in prese}
         # si segnano come visti solo gli atti passati al giro: gli altri arrivano le notti seguenti
         viste[pagina] = ([k for k, _ in prese] + list(viste.get(pagina) or []))[:MAX_VISTI]
     if errori and not lette:

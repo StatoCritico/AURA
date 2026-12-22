@@ -1,0 +1,109 @@
+# Elenco normativo regionale (veneto), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: veneto
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: dgr-ven-2014-1059
+  tipo: dgr
+  estremi: D.G.R. Veneto 24 giugno 2014, n. 1059
+  titolo: Linee Guida per la predisposizione del "Piano dell'illuminazione per il contenimento dell'inquinamento luminoso"
+    (PICIL). Art. 5, comma 1, lettera a), legge regionale 7 agosto 2009, n. 17
+  breve: Piano dell'illuminazione
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=276992"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - vigenza_non_certificata
+- chiave: dgr-ven-2014-1363
+  tipo: dgr
+  estremi: D.G.R. Veneto 28 luglio 2014, n. 1363
+  titolo: Approvazione delle disposizioni attuative sugli adempimenti previsti per gli impianti di climatizzazione degli edifici
+    dal D.Lgs. 19 agosto 2005, n. 192, dal D.P.R. 16 aprile 2013, n. 74 e dai decreti ministeriali 10 febbraio 2014 e 20 giugno
+    2014
+  breve: Disposizioni attuative e libretto regionale versione 1.1
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=278968"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-ven-2014-2569
+  tipo: dgr
+  estremi: D.G.R. Veneto 23 dicembre 2014, n. 2569
+  titolo: Istituzione ed attivazione del Catasto unico regionale degli impianti termici denominato "CIRCE - Catasto Impianti
+    e Rapporti di Controllo di Efficienza energetica", in attuazione delle disposizioni del D.P.R. 16 aprile 2013, n. 74
+  breve: Catasto CIRCE
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=288995"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-ven-2015-1250
+  tipo: dgr
+  estremi: D.G.R. Veneto 28 settembre 2015, n. 1250
+  titolo: Recepimento dell'Intesa tra il Governo, le Regioni e le Province autonome di Trento e Bolzano del 7 maggio 2015
+    sul documento recante "Linee guida per la prevenzione e il controllo della Legionellosi"
+  breve: Recepimento delle linee guida nazionali sulla legionella
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=307550"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - vigenza_non_certificata
+- chiave: dgr-ven-2023-815
+  tipo: dgr
+  estremi: D.G.R. Veneto 4 luglio 2023, n. 815
+  titolo: Decreto Interministeriale 20 ottobre 2022 "Linee guida nazionali per la semplificazione dei procedimenti autorizzativi
+    riguardanti la costruzione e l'esercizio delle infrastrutture appartenenti alla rete di distribuzione". L.R. n. 24 del
+    06.09.1991. Primi indirizzi operativi sull'applicazione delle Linee guida nazionali
+  breve: Indirizzi per le autorizzazioni delle linee elettriche
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=507221"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+- chiave: lr-ven-1991-24
+  tipo: legge_regionale
+  estremi: L.R. Veneto 6 settembre 1991, n. 24
+  titolo: Norme in materia di opere concernenti linee e impianti elettrici sino a 150.000 volt
+  breve: Autorizzazione di linee e impianti elettrici
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=507221"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+- chiave: lr-ven-2009-17
+  tipo: legge_regionale
+  estremi: L.R. Veneto 7 agosto 2009, n. 17
+  titolo: Nuove norme per il contenimento dell'inquinamento luminoso, il risparmio energetico nell'illuminazione per esterni
+    e per la tutela dell'ambiente e dell'attività svolta dagli osservatori astronomici
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=217634"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - vigenza_non_certificata
+fonti_aggiornamento: []

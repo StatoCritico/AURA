@@ -1,0 +1,107 @@
+# Elenco normativo regionale (molise), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: molise
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: dgr-mol-2025-466
+  tipo: dgr
+  estremi: D.G.R. Molise 16 dicembre 2025, n. 466
+  titolo: 'Modulistica unificata e standardizzata in materia edilizia (D.L. 69/2024): presa d''atto, approvazione e adozione'
+  breve: Moduli edilizi aggiornati al «salva casa»
+  urn: null
+  celex: null
+  url: "https://www.regione.molise.it/flex/cm/pages/ServeAttachment.php/L/IT/D/1%252Fe%252Ff%252FD.7bfc35747fb48b4ed182/P/BLOB%3AID%3D21881/E/pdf?mode=download"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: lr-mol-1989-24
+  tipo: legge_regionale
+  estremi: L.R. Molise 1 dicembre 1989, n. 24
+  titolo: Disciplina dei piani territoriali paesistico - ambientali
+  breve: Piani paesistici molisani
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/7640"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  - vigenza_non_certificata
+- chiave: lr-mol-2008-25
+  tipo: legge_regionale
+  estremi: L.R. Molise 18 luglio 2008, n. 25
+  titolo: Interventi per il recupero dei sottotetti, dei locali interrati e seminterrati e dei porticati
+  breve: Recupero di sottotetti, interrati e porticati
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8492"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sottotetti
+  - vigenza_non_certificata
+- chiave: lr-mol-2008-31
+  tipo: legge_regionale
+  estremi: L.R. Molise 21 novembre 2008, n. 31
+  titolo: Interventi a favore della riqualificazione urbana
+  breve: Programmi di riqualificazione urbana
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8502"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+  - vigenza_non_certificata
+- chiave: lr-mol-2009-30
+  tipo: legge_regionale
+  estremi: L.R. Molise 11 dicembre 2009, n. 30
+  titolo: Intervento regionale straordinario volto a rilanciare il settore edilizio, a promuovere le tecniche di bioedilizia
+    e l'utilizzo di fonti di energia alternative
+  breve: Piano casa regionale (verificare la scadenza nel testo vigente)
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8508"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_casa
+  - vigenza_non_certificata
+- chiave: lr-mol-2025-3
+  tipo: legge_regionale
+  estremi: L.R. Molise 13 maggio 2025, n. 3
+  titolo: Legge di stabilità regionale anno 2025
+  breve: 'Legge di stabilità: contiene anche norme edilizie sui cambi d''uso legate al «salva casa»'
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/26188"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: lr-mol-2025-9
+  tipo: legge_regionale
+  estremi: L.R. Molise 9 ottobre 2025, n. 9
+  titolo: Norme per la riduzione del rischio sismico e riordino delle funzioni in materia sismica
+  breve: Autorizzazione e deposito sismico, nuova disciplina
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/26420"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+  - vigenza_non_certificata
+fonti_aggiornamento: []

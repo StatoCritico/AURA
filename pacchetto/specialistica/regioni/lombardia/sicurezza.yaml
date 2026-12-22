@@ -1,0 +1,175 @@
+# Elenco normativo regionale (lombardia), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lombardia
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: det-lom-2014-1785
+  tipo: determinazione_regionale
+  estremi: Decreto D.G. Salute Lombardia 4 marzo 2014, n. 1785
+  titolo: Trasmissione informatizzata della notifica e del piano per i lavori di bonifica dei manufatti contenenti amianto
+    (artt. 250 e 256 D.Lgs. 81/2008) e delle relazioni annuali
+  breve: Obbligo di invio telematico (Ge.M.A.) di notifiche e piani di lavoro amianto
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/01-sanita/05-prevenzione-e-stili-di-vita/01-sicurezza-negli-ambienti-di-vita/red-piano-regionale-amianto-e-flussi-informativi-bonifica-manufatti-enti/allegati/decreto+1785++del+04_03_2014.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-lom-2008-6777
+  tipo: dgr
+  estremi: D.G.R. Lombardia 12 marzo 2008, n. 8/6777
+  titolo: Determinazioni in merito alla prevenzione sanitaria dal rischio di esposizione a fibre d’amianto e aggiornamento
+    delle «Linee guida per la gestione del rischio amianto»
+  breve: Linee guida regionali per la gestione del rischio amianto
+  urn: null
+  celex: null
+  url: "https://ats-brescia.it/system/files/pagina_standard/files/860/2997/Igiene%20e%20sanit%C3%A0%20pubblica_supplemento%20straordinario_15_2008.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-lom-2012-3913
+  tipo: dgr
+  estremi: D.G.R. Lombardia 6 agosto 2012, n. IX/3913
+  titolo: Attività inerenti la messa a sistema delle fonti d’informazione sulla presenza di amianto in Lombardia finalizzata
+    al monitoraggio della relativa bonifica
+  breve: Registri dell’amianto e monitoraggio delle bonifiche
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/01-sanita/05-prevenzione-e-stili-di-vita/01-sicurezza-negli-ambienti-di-vita/red-piano-regionale-amianto-e-flussi-informativi-bonifica-manufatti-enti/allegati/delibera_GR_IX3913_06_08_2012%20(1).pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-lom-2022-6869
+  tipo: dgr
+  estremi: D.G.R. Lombardia 2 agosto 2022, n. XI/6869
+  titolo: Piano regionale salute e sicurezza sul lavoro 2022-2025
+  breve: Obiettivi e programmi regionali di prevenzione, compresa l’edilizia
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/01-sanita/05-prevenzione-e-stili-di-vita/02-sicurezza-negli-ambienti-di-lavoro/red-piano-regionale-ssl/allegati-piano-reg-ssl/DGR_6869_del+02_08_2022.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - programmazione
+  - cantieri
+- chiave: dgr-lom-2024-3672
+  tipo: dgr
+  estremi: D.G.R. Lombardia 16 dicembre 2024, n. XII/3672
+  titolo: Approvazione del documento di indirizzo sulla prevenzione e la gestione degli atti di violenza a danno degli operatori
+    sanitari
+  breve: 'Aggressioni al personale sanitario: indirizzi alle aziende'
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/01-sanita/05-prevenzione-e-stili-di-vita/02-sicurezza-negli-ambienti-di-lavoro/sicurezza-personale-sanitario-sociosanitario/allegati/DGR-3672-161224-all.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanita
+  - aggressioni
+- chiave: dgr-lom-2026-5666
+  tipo: dgr
+  estremi: D.G.R. Lombardia 26 gennaio 2026, n. XII/5666
+  titolo: Piano mirato di prevenzione a valenza regionale come misura di contrasto al rischio di sovraccarico biomeccanico
+    nei lavoratori del servizio dell’assistenza domiciliare
+  breve: Movimentazione dei pazienti nell’assistenza domiciliare
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/01-sanita/05-prevenzione-e-stili-di-vita/02-sicurezza-negli-ambienti-di-lavoro/red-piano-regionale-ssl/allegati-piano-reg-ssl/DGR%205666%202026%202026_all.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - movimentazione
+  - sanita
+- chiave: dgr-lom-2026-5667
+  tipo: dgr
+  estremi: D.G.R. Lombardia 26 gennaio 2026, n. XII/5667
+  titolo: Utilizzo della modalità e-learning per la formazione specifica in tema di salute e sicurezza sul lavoro in sanità
+    e modifiche alla D.G.R. XII/4515 del 9 giugno 2025
+  breve: E-learning per la formazione specifica dei lavoratori della sanità
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/01-sanita/05-prevenzione-e-stili-di-vita/02-sicurezza-negli-ambienti-di-lavoro/red-piano-regionale-ssl/allegati-piano-reg-ssl/DGR%205667_2026_all.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - formazione
+  - sanita
+- chiave: lr-lom-2020-15
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 8 luglio 2020, n. 15
+  titolo: Sicurezza del personale sanitario e sociosanitario
+  breve: 'Prevenzione delle aggressioni al personale: misure strutturali, tecnologiche e organizzative'
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/01-sanita/05-prevenzione-e-stili-di-vita/02-sicurezza-negli-ambienti-di-lavoro/sicurezza-personale-sanitario-sociosanitario/allegati/LR-15-2020.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanita
+  - aggressioni
+  - vigenza_non_certificata
+- chiave: lr-lom-2026-4
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 10 febbraio 2026, n. 4
+  titolo: Disposizioni inerenti alla formazione in tema di salute e sicurezza nei luoghi di lavoro e modifiche all’articolo
+    60-quater della L.R. 33/2009
+  breve: Elenco regionale dei soggetti formatori, piattaforma dei corsi e sanzioni
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/gu/2026/11/07/43/s3/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - formazione
+  - vigenza_non_certificata
+- chiave: lr-lom-2026-5
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 10 febbraio 2026, n. 5
+  titolo: Disposizioni per la selezione dei dispositivi di protezione individuale (DPI) respiratori per lavori con esposizione
+    all’amianto
+  breve: 'DPI delle vie respiratorie nei lavori con amianto: prove di adattamento e formazione'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/gu/2026/11/07/43/s3/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - dpi
+  - vigenza_non_certificata
+- chiave: piano-lom-2005-1526
+  tipo: piano_regionale
+  estremi: D.G.R. Lombardia 22 dicembre 2005, n. 8/1526
+  titolo: Approvazione del Piano Regionale Amianto Lombardia (PRAL) di cui alla L.R. 29 settembre 2003, n. 17
+  breve: 'Piano regionale amianto: censimento, priorità di bonifica, formazione'
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/01-sanita/05-prevenzione-e-stili-di-vita/01-sicurezza-negli-ambienti-di-vita/red-piano-regionale-amianto-e-flussi-informativi-bonifica-manufatti-enti/allegati/DGR2005_1526%20(1).pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.lombardia.it/sanita/prevenzione-e-stili-di-vita/piano-regionale-salute-sicurezza-luoghi-lavoro"

@@ -1,0 +1,66 @@
+# Elenco normativo regionale (sardegna), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sardegna
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgr-sar-2004-15-31
+  tipo: dgr
+  estremi: Delib. G.R. Sardegna 30 marzo 2004, n. 15/31
+  titolo: Disposizioni preliminari in attuazione dell'Ordinanza P.C.M. 3274 del 20.3.2003 recante "Primi elementi in materia
+    di criteri generali per la classificazione sismica del territorio nazionale e di normative tecniche per le costruzioni
+    in zona sismica"
+  breve: Tutta la Sardegna in zona sismica 4
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/it/visualizza_delibera.page?contentId=DBR36638"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+  - vigenza_non_certificata
+- chiave: dgr-sar-2016-18-19
+  tipo: dgr
+  estremi: Delib. G.R. Sardegna 5 aprile 2016, n. 18/19
+  titolo: Aggiornamento della parte VI delle direttive regionali in materia di inquinamento acustico ambientale approvate
+    con la Delib.G.R. n. 62/9 del 14.11.2008. Requisiti acustici passivi degli edifici
+  breve: Procedura regionale per i requisiti acustici passivi, dal progetto al collaudo
+  urn: null
+  celex: null
+  url: "https://buras.regione.sardegna.it/custom/frontend/viewInsertion.xhtml?insertionId=14449f82-9840-41f7-89f7-2d70843e6c76"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - vigenza_non_certificata
+- chiave: dgr-sar-2022-22-17
+  tipo: dgr
+  estremi: Delib. G.R. Sardegna 14 luglio 2022, n. 22/17
+  titolo: Legge regionale 30 agosto 1991, n. 32, recante "Norme per favorire l'abolizione delle barriere architettoniche".
+    Indirizzi operativi a seguito dell'entrata in vigore dell'articolo 21 della legge regionale 22 novembre 2021, n. 17
+  breve: Indirizzi operativi sulla legge regionale per le barriere architettoniche
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/60693"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: lr-sar-1991-32
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 30 agosto 1991, n. 32
+  titolo: Norme per favorire l'abolizione delle barriere architettoniche
+  breve: Prescrizioni e contributi per l'accessibilità
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/ac5b9662-ea4d-4fed-a585-df51d6c6dc77/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+fonti_aggiornamento: []

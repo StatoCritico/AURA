@@ -1,0 +1,83 @@
+# Elenco normativo regionale (lazio), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lazio
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: det-laz-2019-478
+  tipo: determinazione_regionale
+  estremi: Decreto del Commissario ad acta Lazio 26 novembre 2019, n. U00478
+  titolo: Recepimento dell’Intesa sulla sorveglianza sanitaria degli ex esposti ad amianto e linee di indirizzo regionali
+  breve: Assistenza e sorveglianza sanitaria dei lavoratori ex esposti ad amianto
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/decreti-commissario-ad-acta/SAN_DCA_U00478_26_11_2019.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - sorveglianza_sanitaria
+  - vigenza_non_certificata
+- chiave: det-laz-2019-495
+  tipo: determinazione_regionale
+  estremi: Decreto del Commissario ad acta Lazio 5 dicembre 2019, n. U00495
+  titolo: Presa d’atto dell’Accordo Stato-Regioni 7 maggio 2015 «Linee guida per la prevenzione e il controllo della legionellosi»
+  breve: 'Legionella: recepimento delle linee guida nazionali e laboratori di riferimento (ARPA Lazio)'
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/decreti-commissario-ad-acta/SAN_DCA_00495_05_12_2019.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - sanita
+  - vigenza_non_certificata
+- chiave: dgr-laz-2024-1181
+  tipo: dgr
+  estremi: D.G.R. Lazio 30 dicembre 2024, n. 1181
+  titolo: Approvazione del Piano strategico regionale in materia di salute e sicurezza sul lavoro 2025-2026 (art. 4 L.R. 11/2022)
+  breve: Piano strategico regionale sicurezza sul lavoro 2025-2026
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/2025/LAV-DGR-1181-30-12-2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+  - vigenza_non_certificata
+- chiave: dgr-laz-2025-491
+  tipo: dgr
+  estremi: D.G.R. Lazio 26 giugno 2025, n. 491
+  titolo: Approvazione del Piano annuale degli interventi in materia di salute e sicurezza sul lavoro 2025
+  breve: Interventi regionali 2025 per la sicurezza sul lavoro
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/2025/FOR-DGR-491-26-06-2025.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - programmazione
+- chiave: dgr-laz-2026-634
+  tipo: dgr
+  estremi: D.G.R. Lazio 30 luglio 2026, n. 634
+  titolo: Definizione dei criteri per la composizione e la partecipazione al Gruppo di coordinamento in materia di salute
+    e sicurezza sul lavoro (art. 12 L.R. 11/2022)
+  breve: Gruppo di coordinamento regionale sulla sicurezza sul lavoro
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/2026/LAV-DGR-634-30-07-2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://regione.lazio.it/sicurezzalavoro"

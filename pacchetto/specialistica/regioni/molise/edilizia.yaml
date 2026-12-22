@@ -1,0 +1,54 @@
+# Elenco normativo regionale (molise), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: molise
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgr-mol-2006-194
+  tipo: delibera_assemblea_legislativa
+  estremi: Deliberazione Molise 20 settembre 2006, n. 194
+  titolo: Classificazione sismica del territorio regionale
+  breve: Assegna i comuni alle zone sismiche
+  urn: null
+  celex: null
+  url: "https://rischi.protezionecivile.gov.it/static/4f996d4ed8621daef1191b6955ff5c1b/normativa-regionale-di-classificazione-sismica-maggio-2025.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+- chiave: dgr-mol-2026-175
+  tipo: dgr
+  estremi: D.G.R. Molise 22 giugno 2026, n. 175
+  titolo: 'Attuazione della L.R. 9/2025: classificazione degli interventi nei riguardi della pubblica incolumità (allegato
+    A) e rimborso forfettario (allegato C)'
+  breve: Elenchi degli interventi rilevanti, di minore rilevanza e privi di rilevanza; rimborsi istruttori
+  urn: null
+  celex: null
+  url: "https://www.regione.molise.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/20711"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: lr-mol-2025-9
+  tipo: legge_regionale
+  estremi: L.R. Molise 9 ottobre 2025, n. 9
+  titolo: Norme per la riduzione del rischio sismico e riordino delle funzioni in materia sismica
+  breve: 'Nuova legge sismica regionale: procedure, controlli a campione, rimborsi istruttori'
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/26420"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.molise.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/578"

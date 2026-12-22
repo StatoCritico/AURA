@@ -1,0 +1,127 @@
+# Elenco normativo regionale (calabria), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: calabria
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dca-cal-2016-81
+  tipo: dgr
+  estremi: D.C.A. Calabria 22 luglio 2016, n. 81
+  titolo: Regolamento di attuazione della L.R. n. 24/2008, con requisiti e procedure (testo con modifiche)
+  breve: Regolamento e requisiti di autorizzazione e accreditamento
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/wp-content/uploads/2022/11/modifiche-regolamento_attuativo_l_r__n__24-2008-(3)-(1).pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+  - requisiti
+- chiave: dca-cal-2018-141
+  tipo: dgr
+  estremi: D.C.A. Calabria 27 giugno 2018, n. 141
+  titolo: Regolamento ambulanze
+  breve: Requisiti di autorizzazione per ambulanze e trasporto sanitario
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/wp-content/uploads/2023/08/DCA_n._141_del_27.06.2018_regolamento_ambulanze.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - trasporto_sanitario
+  - requisiti
+- chiave: dca-cal-2023-197
+  tipo: dgr
+  estremi: D.C.A. Calabria 12 luglio 2023, n. 197
+  titolo: Programmazione della rete territoriale
+  breve: Rete territoriale secondo il D.M. 77/2022
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/website/portalmedia/decreti/2023-07/1689183617564_PROGRAMMAZIONE_RETE_TERRITORIALE.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - pnrr
+- chiave: dca-cal-2023-287
+  tipo: dgr
+  estremi: D.C.A. Calabria 29 novembre 2023, n. 287
+  titolo: Modifica degli artt. 6, comma 4 e 8, comma 2, del Regolamento di attuazione di cui al DCA n. 81/2016 della L.R.
+    n. 24/2008
+  breve: Modifica il regolamento sulle procedure
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/wp-content/uploads/2023/11/1701283997855_doc-20231129-wa0015.(1).pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: dca-cal-2024-69
+  tipo: dgr
+  estremi: D.C.A. Calabria 14 marzo 2024, n. 69
+  titolo: Modifica e integrazione DCA n. 64/2016 - Nuovo documento di riorganizzazione della rete ospedaliera, della rete
+    dell'emergenza urgenza e delle reti tempo-dipendenti
+  breve: Riorganizzazione della rete ospedaliera
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/wp-content/uploads/2024/03/dca-n.-69_2024_-rete-ospedaliera.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rete_ospedaliera
+  - vigenza_non_certificata
+- chiave: dca-cal-2024-78
+  tipo: dgr
+  estremi: D.C.A. Calabria 26 marzo 2024, n. 78
+  titolo: Nuovo documento di riorganizzazione della rete ospedaliera, della rete dell'emergenza urgenza e delle reti tempo-dipendenti
+  breve: Documento vigente della rete ospedaliera, per quanto trovato
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/website/portalmedia/decreti/2024-03/DCA-n.-78_2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rete_ospedaliera
+  - vigenza_non_certificata
+- chiave: dca-cal-2025-15
+  tipo: dgr
+  estremi: D.C.A. Calabria 23 gennaio 2025, n. 15
+  titolo: DCA n. 197/2023 - Riorganizzazione Rete Regionale Consultoriale
+  breve: Rete dei consultori
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/wp-content/uploads/2025/01/DCA_numero_15_del_23-01-2025.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - territoriale
+- chiave: lr-cal-2008-24
+  tipo: legge_regionale
+  estremi: L.R. Calabria 18 luglio 2008, n. 24
+  titolo: Norme in materia di autorizzazione, accreditamento, accordi contrattuali e controlli delle strutture sanitarie e
+    socio-sanitarie pubbliche e private
+  breve: Legge quadro regionale
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?anno=2008&numero=24"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.calabria.it/salute-e-sport/autorizzazioni-ed-accreditamenti/"

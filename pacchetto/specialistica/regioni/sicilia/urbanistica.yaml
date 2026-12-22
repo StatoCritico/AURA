@@ -1,0 +1,155 @@
+# Elenco normativo regionale (sicilia), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sicilia
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: circ-sic-2024-3-2024
+  tipo: circolare
+  estremi: Circolare Sicilia 8 agosto 2024, n. 3/2024
+  titolo: Decreto-legge 29 maggio 2024, n. 69 - Applicazione nella Regione Siciliana
+  breve: Primi chiarimenti sul «salva casa»
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/istituzioni/servizi-informativi/decreti-e-direttive/circolare-n-32024"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: circ-sic-2025-1-2025
+  tipo: circolare
+  estremi: Circolare Sicilia 28 maggio 2025, n. 1/2025
+  titolo: Legge regionale 18 novembre 2024, n. 27 - Capo II - Recepimento del decreto legge 29 maggio 2024, n. 69
+  breve: Applicazione del «salva casa» in Sicilia
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/istituzioni/servizi-informativi/decreti-e-direttive/circolare-n-12025-0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: da-sic-2021-271-gab
+  tipo: determinazione_regionale
+  estremi: Decreto assessorile Sicilia 23 dicembre 2021, n. 271/GAB
+  titolo: Procedure e criteri metodologici per la Valutazione Ambientale Strategica (VAS) del Piano Urbanistico Generale (PUG)
+    e delle varianti
+  breve: VAS dei piani urbanistici comunali
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/system/files/2023-07/D.A.%20n.%20271-gab%20del%2023%20dicembre%202021%20Supplemento%20ordinario%20n.%202%20all%20GURS%20n.%201%20del%207%20gennaio%202022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vas
+  - pianificazione
+  - vigenza_non_certificata
+- chiave: da-sic-2025-281-gab
+  tipo: determinazione_regionale
+  estremi: Decreto assessorile Sicilia 30 settembre 2025, n. 281/GAB
+  titolo: Approvazione modifica del modulo della Segnalazione Certificata per l'Agibilità (S.C.A.) in conformità alle determinazioni
+    della Conferenza Unificata del 30 luglio 2025
+  breve: Modulo di agibilità aggiornato al «salva casa»
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/istituzioni/servizi-informativi/decreti-e-direttive/n-281gab-30092025"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: lr-sic-2010-6
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 23 marzo 2010, n. 6
+  titolo: Norme per il sostegno dell'attività edilizia e la riqualificazione del patrimonio edilizio
+  breve: Piano casa regionale
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2010_006.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_casa
+  - rigenerazione
+- chiave: lr-sic-2020-19
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 13 agosto 2020, n. 19
+  titolo: Norme per il governo del territorio
+  breve: 'Legge urbanistica siciliana: PTR, PUG, consumo di suolo'
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2020_019.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - consumo_suolo
+- chiave: lr-sic-2021-23
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 6 agosto 2021, n. 23
+  titolo: Modifiche ed integrazioni alla legge regionale 10 agosto 2016, n. 16
+  breve: Modifiche alla legge edilizia, compreso il recupero di volumi e sottotetti
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2021_023.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+- chiave: lr-sic-2024-27
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 18 novembre 2024, n. 27
+  titolo: Disposizioni in materia di urbanistica ed edilizia. Modifiche di norme
+  breve: Recepimento regionale del «salva casa» (Capo II) e modifiche alla L.R. 16/2016
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2024_027.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - titoli_edilizi
+  - pianificazione
+- chiave: lr-sic-2025-22
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 12 maggio 2025, n. 22
+  titolo: Disposizioni varie in materia di edilizia
+  breve: Modifica la L.R. 27/2024 sul «salva casa» (compatibilità paesaggistica)
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2025_022.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - paesaggio
+- chiave: rr-sic-2022-531
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Sicilia 20 maggio 2022, n. 531
+  titolo: Approvazione del Regolamento tipo edilizio unico
+  breve: Regolamento edilizio tipo e definizioni uniformi
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/system/files/2023-07/D.P.R.S.%20n.%20531-Gab%20del%2020%20maggio%202022%20Supplemento%20Ordinario%20n.%201%20GURS%20n.%2026%20del%203%20giugno%202022_0.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - regolamento_edilizio
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.sicilia.it/istituzioni/regione/strutture-regionali/assessorato-territorio-ambiente/dipartimento-urbanistica/norme-governo-territorio"

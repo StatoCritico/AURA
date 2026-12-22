@@ -1,0 +1,255 @@
+# Elenco normativo regionale (umbria), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: umbria
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dcr-umb-2017-205
+  tipo: delibera_assemblea_legislativa
+  estremi: D.C.R. Umbria 7 novembre 2017, n. 205
+  titolo: Strategia energetico-ambientale regionale 2014/2020
+  breve: Strategia energetico-ambientale regionale 2014-2020
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/UMBRIA_DCR_n205__07_11_2017.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: dd-umb-2020-551
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Umbria 24 gennaio 2020, n. 551
+  titolo: 'APE - Controlli di II livello sugli Attestati di Prestazione Energetica degli edifici: avvio della fase sperimentale'
+  breve: Controlli di secondo livello sugli APE
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/UMBRIA_DD_n551__24_01_2020.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dd-umb-2024-10942
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Umbria 17 ottobre 2024, n. 10942
+  titolo: Procedure per l’attivazione e la gestione del registro autorizzativo per l’iscrizione dei medi impianti termici
+    civili - Aggiornamento
+  breve: Registro dei medi impianti termici civili, aggiornamento
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/UMBRIA_DD_n10942__17_10_2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-umb-2015-1131
+  tipo: dgr
+  estremi: D.G.R. Umbria 5 ottobre 2015, n. 1131
+  titolo: Decreto del Ministro dello sviluppo economico 26 giugno 2015. Modalità di rilascio e trasmissione dell’attestato
+    di prestazione energetica degli edifici attraverso la piattaforma online regionale. Determinazioni
+  breve: Rilascio e invio degli APE dopo i decreti del 26 giugno 2015
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/UMBRIA_DGR_n1131__05_10_2015.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-umb-2016-1431
+  tipo: dgr
+  estremi: D.G.R. Umbria 5 dicembre 2016, n. 1431
+  titolo: 'D.P.R. 16 aprile 2013, n. 74: nuove disposizioni regionali per la gestione degli impianti termici. Adozione'
+  breve: Nuove disposizioni regionali sugli impianti termici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/UMBRIA_DGR_n1431__05_12_2016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-umb-2016-609
+  tipo: dgr
+  estremi: D.G.R. Umbria 30 maggio 2016, n. 609
+  titolo: Attivazione Catasto Unico Regionale degli Impianti Termici (CURIT) e Portale CURIT Umbria, introduzione “Bollino
+    digitale”, attivazione servizi di pagamento elettronico e sportello online
+  breve: Avvio del catasto CURIT e del bollino digitale
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/UMBRIA_DGR_n609__30_05_2016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-umb-2019-138
+  tipo: dgr
+  estremi: D.G.R. Umbria 11 febbraio 2019, n. 138
+  titolo: Definizione degli oneri istruttori da applicare ai procedimenti tecnico amministrativi per l’autorizzazione degli
+    impianti di produzione di energia da fonti rinnovabili e convenzionali
+  breve: Oneri istruttori per autorizzare gli impianti energetici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/UMBRIA_DGR_n138__11_02_2019.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-umb-2019-480
+  tipo: dgr
+  estremi: D.G.R. Umbria 18 aprile 2019, n. 480
+  titolo: L.R. n. 1/2015, art. 161 - Certificazione di sostenibilità ambientale - Valutazione delle prestazioni ambientali
+    di un edificio con più destinazioni d’uso - Aggiornamento delle modalità di calcolo approvate con D.G.R. n. 953/2013
+  breve: Certificazione di sostenibilità ambientale degli edifici con più usi
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/UMBRIA_DGR_n480__18_04_2019.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-umb-2025-165
+  tipo: dgr
+  estremi: D.G.R. Umbria 5 marzo 2025, n. 165
+  titolo: 'D.Lgs. n. 190/2024: disciplina dei regimi amministrativi per la produzione di energia da fonti rinnovabili. Aggiornamento
+    modulistica per i regimi di Procedura Abilitativa semplificata (PAS) ed Autorizzazione Unica (AU)'
+  breve: Moduli regionali per PAS e autorizzazione unica secondo il D.Lgs. 190/2024
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/UMBRIA_DGR_n165__05_03_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-umb-2025-883
+  tipo: dgr
+  estremi: D.G.R. Umbria 10 settembre 2025, n. 883
+  titolo: D.G.R. n. 165 del 5 marzo 2025. Ulteriore aggiornamento modulistica e disposizioni ai fini della presentazione delle
+    istanze di Autorizzazione Unica e delle comunicazioni di Procedura Abilitativa Semplificata di cui al D.Lgs. n. 190/2024.
+  breve: Moduli e regole per le istanze di autorizzazione FER, aggiornamento settembre 2025
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/UMBRIA_DGR_n883__10_09_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: dgr-umb-2026-1211
+  tipo: dgr
+  estremi: D.G.R. Umbria 28 ottobre 2026, n. 1211
+  titolo: Piano Regionale di Individuazione delle Zone di Accelerazione Terrestri (PRIZAT Umbria) per gli impianti a fonti
+    rinnovabili, pre-adottato con D.G.R. n. 473/2026, in attuazione dell’art. 12 del D.Lgs. n. 190/2024. Adozione
+  breve: Piano delle zone di accelerazione terrestri per impianti FER (PRIZAT)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/UMBRIA_DGR_n1211__28_10_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: dgr-umb-2026-1229
+  tipo: dgr
+  estremi: D.G.R. Umbria 4 novembre 2026, n. 1229
+  titolo: Criteri generali per la determinazione del valore economico del programma di compensazioni ambientali e territoriali
+    destinato ai Comuni nell'ambito dei procedimenti di Autorizzazione Unica (AU) e Procedura Abilitativa Semplificata (PAS)
+  breve: Criteri per le compensazioni ai Comuni nei procedimenti FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/UMBRIA_DGR_n1229__04_11_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: lr-umb-2005-20
+  tipo: legge_regionale
+  estremi: L.R. Umbria 28 febbraio 2005, n. 20
+  titolo: Norme in materia di prevenzione dall'inquinamento luminoso e risparmio energetico
+  breve: Prevenzione dell'inquinamento luminoso
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2005-020.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+- chiave: lr-umb-2024-5
+  tipo: legge_regionale
+  estremi: L.R. Umbria 6 maggio 2024, n. 6
+  titolo: Promozione e sostegno delle comunità energetiche rinnovabili e dell'autoconsumo collettivo di energia rinnovabile
+  breve: Comunità energetiche e autoconsumo collettivo
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2024-006.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+- chiave: lr-umb-2025-7
+  tipo: legge_regionale
+  estremi: L.R. Umbria 16 ottobre 2025, n. 7
+  titolo: Misure urgenti per la transizione energetica e la tutela del paesaggio umbro
+  breve: Aree idonee e regole per gli impianti FER
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2025-007.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - autorizzazioni_fer
+- chiave: rr-umb-2007-2
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Umbria 5 aprile 2007, n. 2
+  titolo: Regolamento di attuazione della legge regionale 28 febbraio 2005, n. 20 «Norme in materia di prevenzione dall'inquinamento
+    luminoso e risparmio energetico»
+  breve: Requisiti tecnici dell'illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2007-002.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+- chiave: rr-umb-2011-7
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Umbria 29 luglio 2011, n. 7
+  titolo: Disciplina regionale per l'installazione di impianti per la produzione di energia elettrica da fonti rinnovabili.
+  breve: 'Impianti elettrici FER: procedure e aree non idonee'
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2011-007.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - aree_idonee
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.umbria.it/edilizia-casa/certificazione-ambientale-degli-edifici"
+  - "https://www.regione.umbria.it/energia/fonti-rinnovabili"
+  - "https://www.regione.umbria.it/energia/i-certificatori-energetici"
+  - "https://www.regione.umbria.it/energia/impianti-termici"

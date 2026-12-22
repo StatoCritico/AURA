@@ -74,6 +74,8 @@ class SpecArgomento(Base):
     impronta: Mapped[str | None] = mapped_column(String(64))
     # fonti_aggiornamento dell'elenco: [{raccoglitore, parole_chiave}] per il giro notturno
     sorveglianza: Mapped[list[Any] | None] = mapped_column(JSON)
+    # 0138: [{codice, nome, parole, sempre}] (sottoargomenti.py); None = l'argomento non ne ha
+    sottoargomenti: Mapped[list[Any] | None] = mapped_column(JSON)
     aggiornato_il: Mapped[datetime | None] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=adesso)
 

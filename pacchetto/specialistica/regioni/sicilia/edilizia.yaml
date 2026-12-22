@@ -1,0 +1,55 @@
+# Elenco normativo regionale (sicilia), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sicilia
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: ddg-sic-2020-344
+  tipo: determinazione_regionale
+  estremi: D.D.G. Dipartimento regionale tecnico Sicilia 19 maggio 2020, n. 344
+  titolo: Adeguamento dell'elencazione di cui al DDG n. 8/2020, conseguente al decreto MIT del 30 aprile 2020 (interventi
+    strutturali in zona sismica, art. 94-bis D.P.R. 380/2001)
+  breve: Elenchi regionali degli interventi rilevanti, di minore rilevanza e liberi
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/system/files/2021-09/01%20-%20Decreto.PDF"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: ddg-sic-2022-64
+  tipo: determinazione_regionale
+  estremi: D.D.G. Protezione civile Sicilia 11 marzo 2022, n. 64
+  titolo: Aggiornamento della classificazione sismica del territorio regionale della Sicilia. Applicazione dei criteri dell'Ordinanza
+    del Presidente del Consiglio dei Ministri 28 aprile 2006, n. 3519. Deliberazione della Giunta regionale 24 febbraio 2022,
+    n. 81
+  breve: Nuove zone sismiche della Sicilia
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/istituzioni/servizi-informativi/decreti-e-direttive/ddg-ndeg64-11032022"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+  - vigenza_non_certificata
+- chiave: lr-sic-2016-16
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 10 agosto 2016, n. 16
+  titolo: Recepimento del Testo unico delle disposizioni legislative e regolamentari in materia edilizia approvato con decreto
+    del Presidente della Repubblica 6 giugno 2001, n. 380
+  breve: Recepisce in Sicilia il Testo unico edilizia, comprese le norme sulle costruzioni in zona sismica
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2016_016.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - strutture
+  - vigenza_non_certificata
+fonti_aggiornamento: []

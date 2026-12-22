@@ -1,0 +1,20 @@
+# Elenco normativo regionale (lazio), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lazio
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: lr-laz-2002-39
+  tipo: legge_regionale
+  estremi: L.R. Lazio 28 ottobre 2002, n. 39
+  titolo: Norme in materia di gestione delle risorse forestali
+  breve: 'Legge forestale: artt. 64-67 su prevenzione e lotta agli incendi boschivi'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=8715&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+fonti_aggiornamento: []

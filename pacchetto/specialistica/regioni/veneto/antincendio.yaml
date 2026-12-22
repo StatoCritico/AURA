@@ -1,0 +1,49 @@
+# Elenco normativo regionale (veneto), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: veneto
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: dcr-ven-2022-13
+  tipo: piano_regionale
+  estremi: D.C.R. Veneto 8 febbraio 2022, n. 13
+  titolo: Aggiornamento del piano regionale antincendi boschivi. Legge 21 novembre 2000, n. 353
+  breve: Piano antincendi boschivi del Veneto
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDcr.aspx?id=470343"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+  - vigenza_non_certificata
+- chiave: dgr-ven-2026-878
+  tipo: dgr
+  estremi: D.G.R. Veneto 19 agosto 2026, n. 878
+  titolo: Integrazione del Piano regionale antincendi boschivi con le aree percorse dal fuoco nell'anno 2025
+  breve: Aggiorna il piano con le aree bruciate nel 2025 (vincoli dell'art. 10 L. 353/2000)
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=590211"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+  - vigenza_non_certificata
+- chiave: lr-ven-2022-13
+  tipo: legge_regionale
+  estremi: L.R. Veneto 1° giugno 2022, n. 13
+  titolo: Disciplina delle attività di protezione civile
+  breve: Protezione civile e contrasto agli incendi boschivi (art. 13)
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioLegge.aspx?id=478039"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+  - vigenza_non_certificata
+fonti_aggiornamento: []

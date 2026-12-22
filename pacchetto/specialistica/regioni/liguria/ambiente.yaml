@@ -1,0 +1,190 @@
+# Elenco normativo regionale (liguria), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: liguria
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dcr-lig-2016-11
+  tipo: piano_regionale
+  estremi: Delib. Consiglio regionale Liguria 29 marzo 2016, n. 11
+  titolo: Primo aggiornamento del Piano di tutela delle acque 2016-2021
+  breve: Piano di tutela delle acque 2016-2021
+  urn: null
+  celex: null
+  url: "https://www.regione.liguria.it/homepage-ambiente/cosa-cerchi/acqua/direttiva-acque/piano-regionale-acque.html"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+- chiave: dgr-lig-1999-1585
+  tipo: dgr
+  estremi: D.G.R. Liguria 23 dicembre 1999, n. 1585
+  titolo: Definizione dei criteri per la classificazione acustica e per la predisposizione ed adozione dei piani comunali
+    di risanamento acustico
+  breve: Criteri di classificazione acustica
+  urn: null
+  celex: null
+  url: "https://www.regione.liguria.it/homepage-ambiente/cosa-cerchi/agentifisici/rumore/normativa-rumore.html"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: dgr-lig-1999-534
+  tipo: dgr
+  estremi: D.G.R. Liguria 28 maggio 1999, n. 534
+  titolo: Criteri per la redazione della documentazione di impatto acustico e della documentazione previsionale di clima acustico
+  breve: Documenti di impatto e clima acustico
+  urn: null
+  celex: null
+  url: "https://www.regione.liguria.it/homepage-ambiente/cosa-cerchi/agentifisici/rumore/normativa-rumore.html"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-lig-1998-12
+  tipo: legge_regionale
+  estremi: L.R. Liguria 20 marzo 1998, n. 12
+  titolo: Disposizioni in materia di inquinamento acustico
+  breve: Rumore
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:1998-03-20;12&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-lig-1999-18
+  tipo: legge_regionale
+  estremi: L.R. Liguria 21 giugno 1999, n. 18
+  titolo: Adeguamento delle discipline e conferimento delle funzioni agli enti locali in materia di ambiente, difesa del suolo
+    ed energia
+  breve: Funzioni degli enti locali su ambiente, scarichi, rifiuti, energia
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:1999-06-21;18&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - rifiuti
+  - scarichi
+- chiave: lr-lig-2007-22
+  tipo: legge_regionale
+  estremi: L.R. Liguria 29 maggio 2007, n. 22
+  titolo: Norme in materia di energia
+  breve: Energia e illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2007-05-29;22&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+  - inquinamento_luminoso
+- chiave: lr-lig-2007-29
+  tipo: legge_regionale
+  estremi: L.R. Liguria 13 agosto 2007, n. 29
+  titolo: Disposizioni per la tutela delle risorse idriche
+  breve: Risorse idriche, depuratori e scarichi
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2007-08-13;29&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+- chiave: lr-lig-2009-10
+  tipo: legge_regionale
+  estremi: L.R. Liguria 9 aprile 2009, n. 10
+  titolo: Norme in materia di bonifiche di siti contaminati
+  breve: Bonifiche
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2009-04-09;10&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: lr-lig-2009-5
+  tipo: legge_regionale
+  estremi: L.R. Liguria 6 marzo 2009, n. 5
+  titolo: Norme per la prevenzione dei danni e dei rischi derivanti dalla presenza di amianto, per le bonifiche e per lo smaltimento
+  breve: 'Amianto: prevenzione, bonifica, smaltimento'
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2009-03-06;5&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-lig-2012-32
+  tipo: legge_regionale
+  estremi: L.R. Liguria 10 agosto 2012, n. 32
+  titolo: Disposizioni in materia di valutazione ambientale strategica (VAS) e modifiche alla legge regionale 30 dicembre
+    1998, n. 38 (Disciplina della valutazione di impatto ambientale)
+  breve: VAS
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2012-08-10;32&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: lr-lig-2014-1
+  tipo: legge_regionale
+  estremi: L.R. Liguria 24 febbraio 2014, n. 1
+  titolo: Norme in materia di individuazione degli ambiti ottimali per l'esercizio delle funzioni relative al servizio idrico
+    integrato e alla gestione integrata dei rifiuti
+  breve: Ambiti del servizio idrico e dei rifiuti
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2014-02-24;1&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - servizio_idrico
+  - rifiuti
+- chiave: lr-lig-2017-12
+  tipo: legge_regionale
+  estremi: L.R. Liguria 6 giugno 2017, n. 12
+  titolo: Norme in materia di qualità dell'aria e di autorizzazioni ambientali
+  breve: Aria e autorizzazioni ambientali
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2017-06-06;12&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aria
+  - aua
+  - scarichi
+  - autorizzazioni
+- chiave: rr-lig-2009-4
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Liguria 10 luglio 2009, n. 4
+  titolo: Disciplina delle acque meteoriche di dilavamento e delle acque di lavaggio di aree esterne
+  breve: Acque meteoriche e di lavaggio di aree esterne
+  urn: null
+  celex: null
+  url: "https://www.regione.liguria.it/homepage-ambiente/cosa-cerchi/acqua/riferimenti-normativi-acqua/normativa-acqua.html"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque_meteoriche
+  - scarichi
+fonti_aggiornamento: []

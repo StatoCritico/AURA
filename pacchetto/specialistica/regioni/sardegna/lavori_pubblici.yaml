@@ -1,0 +1,97 @@
+# Elenco normativo regionale (sardegna), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sardegna
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dgr-sar-2026-27
+  tipo: dgr
+  estremi: D.G.R. 27 maggio 2026, n. 27/47
+  titolo: Aggiornamento prezzario dei lavori pubblici della Regione Sardegna anno 2025, ai fini dell'applicazione del decreto-legge
+    17 maggio 2022, n. 50, c.d. "decreto Aiuti"
+  breve: Prezzario edizione 2025, superato dall'edizione 2026
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/117753"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: dgr-sar-2026-32
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: dgr-sar-2026-32
+  tipo: dgr
+  estremi: D.G.R. 24 giugno 2026, n. 32/68
+  titolo: Prezzario dei lavori pubblici della Regione Sardegna. Edizione 2026. D.Lgs. 31 marzo 2023, n. 36 – L.R. 13 marzo
+    2018, n. 8, art. 22
+  breve: Prezzario regionale 2026, edizione vigente
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/delibera/117946"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: lr-sar-2002-14
+  tipo: legge_regionale
+  estremi: L.R. 9 agosto 2002, n. 14
+  titolo: Nuove norme in materia di qualificazione delle imprese per la partecipazione agli appalti di lavori pubblici che
+    si svolgono nell'ambito territoriale regionale
+  breve: Qualificazione regionale delle imprese
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/24bd93b9-6abc-41a3-98ef-eba199b45cf2/rendering"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-sar-2007-5
+  tipo: legge_regionale
+  estremi: L.R. 7 agosto 2007, n. 5
+  titolo: Procedure di aggiudicazione degli appalti pubblici di lavori, forniture e servizi, in attuazione della direttiva
+    comunitaria n. 2004/18/CE del 31 marzo 2004 e disposizioni per la disciplina delle fasi del ciclo dell'appalto
+  breve: Vecchia legge regionale sugli appalti
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/acccfbee-775e-4679-8ea3-90f0b824b690/rendering"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Sardegna 13 marzo 2018, n. 8
+  etichette:
+  - lavori pubblici
+- chiave: lr-sar-2018-8
+  tipo: legge_regionale
+  estremi: L.R. 13 marzo 2018, n. 8
+  titolo: Nuove norme in materia di contratti pubblici di lavori, servizi e forniture
+  breve: Legge regionale sui contratti pubblici
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/814411c0-4de6-4482-b888-78b8b8b042c2/rendering"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-sar-2026-9
+  tipo: legge_regionale
+  estremi: L.R. 9 aprile 2026, n. 9
+  titolo: Disposizioni per la qualità e la sicurezza del lavoro, per il contrasto al dumping contrattuale, nonché per la stabilità
+    occupazionale nei contratti pubblici d'appalto o di concessione eseguiti sul territorio regionale
+  breve: Qualità e sicurezza del lavoro nei contratti pubblici
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/c7f51f94-46d0-47f9-8bf8-39aa955e9954/rendering"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sicurezza cantieri
+  - contratti pubblici
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.sardegna.it/atti-bandi-archivi/atti-amministrativi/prezzari-e-tariffari/prezzario-dei-lavori-pubblici"

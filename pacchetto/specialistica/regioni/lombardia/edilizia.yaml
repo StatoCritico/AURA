@@ -1,0 +1,127 @@
+# Elenco normativo regionale (lombardia), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lombardia
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: ddg-lom-2019-7237
+  tipo: determinazione_regionale
+  estremi: D.d.u.o. Lombardia 22 maggio 2019, n. 7237
+  titolo: Aggiornamento del d.d.u.o. 21 novembre 2003 n. 19904 - Approvazione elenco delle tipologie degli edifici ed opere
+    infrastrutturali di interesse strategico e di quelli che possono assumere rilevanza per le conseguenze di un eventuale
+    collasso
+  breve: Elenco degli edifici strategici e rilevanti, ospedali compresi
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/wps/wcm/connect/3d3c39f5-0022-4b31-8809-e59e8e95c2af/decreto-7237-2019-aggiornamento-dduo-19904-2003.pdf?MOD=AJPERES&CACHEID=ROOTWORKSPACE-3d3c39f5-0022-4b31-8809-e59e8e95c2af-n2BaZVv"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - sismica
+  - edifici_strategici
+- chiave: dgr-lom-2014-2129
+  tipo: dgr
+  estremi: D.G.R. Lombardia 11 luglio 2014, n. X/2129
+  titolo: Aggiornamento delle zone sismiche in Regione Lombardia (L.R. 1/2000, art. 3, c. 108, lett. d)
+  breve: Zone sismiche dei comuni lombardi; il geoportale regionale segnala un aggiornamento con D.G.R. 4244/2025
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/wps/wcm/connect/8af915c9-7c1c-4176-aebc-342910a2aef8/dgr-2129-aggiornamento-zone-sismiche-lombardia.pdf?MOD=AJPERES"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: D.G.R. Lombardia 15 aprile 2025, n. XII/4244
+  etichette:
+  - sismica
+  - classificazione_sismica
+- chiave: dgr-lom-2016-5001
+  tipo: dgr
+  estremi: D.G.R. Lombardia 30 marzo 2016, n. X/5001
+  titolo: Approvazione delle linee di indirizzo e coordinamento per l'esercizio delle funzioni trasferite ai comuni in materia
+    sismica (L.R. 33/2015)
+  breve: Come i comuni esercitano le funzioni sismiche; modulistica poi sostituita
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/ambiente-e-territorio/rischio-sismico/moduli-pratiche-sismiche-e-specifiche-di-interoperabilita"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: dgr-lom-2021-4317
+  tipo: dgr
+  estremi: D.G.R. Lombardia 15 febbraio 2021, n. XI/4317
+  titolo: Aggiornamento della modulistica per le pratiche sismiche e nuova procedura di deposito per gli interventi privi
+    di rilevanza
+  breve: Moduli sismici e deposito semplificato per gli interventi privi di rilevanza
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/ambiente-e-territorio/rischio-sismico/moduli-pratiche-sismiche-e-specifiche-di-interoperabilita"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - sismica
+  - modulistica
+- chiave: dgr-lom-2021-5555
+  tipo: dgr
+  estremi: D.G.R. Lombardia 23 novembre 2021, n. XI/5555
+  titolo: Approvazione delle linee guida per la redazione dei piani per l'accessibilità, usabilità, inclusione e benessere
+    ambientale (PEBA)
+  breve: Linee guida regionali per i PEBA
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/08-politiche-sociali/05-disabilita/01-barriere-architettoniche/red-peba/allegati/DGR+5555+del+23_11_21+LINEE+GUIDA+PEBA+a+seguito+Comm_Consiliare.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - peba
+  - vigenza_non_certificata
+- chiave: dgr-lom-2025-4244
+  tipo: dgr
+  estremi: D.G.R. Lombardia 15 aprile 2025, n. XII/4244
+  titolo: Aggiornamento delle zone sismiche in Regione Lombardia (l.r. 1/2000, art. 3, c. 108, lett. d) di cui alla d.g.r.
+    28 dicembre 2023 - n. XII/1717
+  breve: Zona sismica di ciascun Comune lombardo; prende il posto della D.G.R. X/2129 del 2014
+  urn: null
+  celex: null
+  url: "https://www.geoportale.regione.lombardia.it/documents/10180/0/Burl_n.17_24_04_2025.pdf/52edd8ad-d890-917b-66f0-eceafc4af20f?t=1747666792755"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+- chiave: lr-lom-1989-6
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 20 febbraio 1989, n. 6
+  titolo: Norme sull'eliminazione delle barriere architettoniche e prescrizioni tecniche di attuazione
+  breve: Prescrizioni tecniche regionali e registro dei PEBA
+  urn: null
+  celex: null
+  url: "https://normelombardia.consiglio.regione.lombardia.it/NormeLombardia/Accessibile/main.aspx?view=showdoc&iddoc=lr001989022000006"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: lr-lom-2015-33
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 12 ottobre 2015, n. 33
+  titolo: Disposizioni in materia di opere o di costruzioni e relativa vigilanza in zone sismiche
+  breve: Funzioni sismiche trasferite ai comuni, autorizzazione e deposito
+  urn: null
+  celex: null
+  url: "https://normelombardia.consiglio.regione.lombardia.it/NormeLombardia/Accessibile/main.aspx?view=showdoc&iddoc=lr002015101200033"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - sismica
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.lombardia.it/ambiente-e-territorio/rischio-sismico/moduli-pratiche-sismiche-e-specifiche-di-interoperabilita"

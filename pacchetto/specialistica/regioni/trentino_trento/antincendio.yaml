@@ -1,0 +1,81 @@
+# Elenco normativo regionale (trentino_trento), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_trento
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: dgp-tn-2012-1524
+  tipo: dgr
+  estremi: D.G.P. Trento 20 luglio 2012, n. 1524
+  titolo: Approvazione del "Regolamento provinciale per la manutenzione dei sistemi di evacuazione dei prodotti da combustione
+    a servizio di generatori alimentati con combustibile solido, in applicazione dell'art. 14 della L.R. 24/1954"
+  breve: Pulizia e manutenzione dei camini a combustibile solido
+  urn: null
+  celex: null
+  url: "https://www.provincia.tn.it/content/download/23512/404607/file/Del+GP+n+1524+di+data+20+luglio+2012.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - camini
+  - vigenza_non_certificata
+- chiave: dgp-tn-2024-1918
+  tipo: dgr
+  estremi: D.G.P. Trento 29 novembre 2024, n. 1918
+  titolo: Tariffe di prevenzione incendi
+  breve: Tariffe provinciali per valutazione progetto, SCIA, rinnovo e deroga dal 12/12/2024
+  urn: null
+  celex: null
+  url: "https://www.provincia.tn.it/content/download/19100/206067/file/TariffePrevenzione_12_12_2024_Definitivo.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - tariffe
+  - vigenza_non_certificata
+- chiave: lp-tn-2011-9
+  tipo: legge_regionale
+  estremi: L.P. Trento 1° luglio 2011, n. 9
+  titolo: Disciplina delle attività di protezione civile in provincia di Trento
+  breve: 'Protezione civile e servizi antincendi: art. 17 prevenzione incendi, art. 18 vigilanza'
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=22726"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimenti
+  - fondamentale
+  - vigenza_non_certificata
+- chiave: lr-taa-1954-24
+  tipo: legge_regionale
+  estremi: L.R. Trentino-Alto Adige 20 agosto 1954, n. 24
+  titolo: Servizio Antincendi
+  breve: Ordinamento del servizio antincendi; l'art. 14 sulla pulizia dei camini è alla base del regolamento trentino del
+    2012
+  urn: null
+  celex: null
+  url: "https://www.regione.taa.it/content/download/4770/178526/file/LR_1954_24_it.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ordinamento
+  - camini
+  - vigenza_non_certificata
+- chiave: lr-taa-1978-17
+  tipo: legge_regionale
+  estremi: L.R. Trentino-Alto Adige 2 settembre 1978, n. 17
+  titolo: Ordinamento del servizio antincendi e delega delle funzioni alle Province autonome di Trento e di Bolzano
+  breve: Delega alle Province del servizio antincendi; il testo regionale avverte che a Bolzano non si applica più
+  urn: null
+  celex: null
+  url: "https://www.regione.taa.it/content/download/4890/183926/file/LR_1978_17_it.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ordinamento
+  - vigenza_non_certificata
+fonti_aggiornamento: []

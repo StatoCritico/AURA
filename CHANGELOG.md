@@ -3,6 +3,35 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 22/12/2026 – Assistente specialistico: Urbanistica, Fisco, sottoargomenti e normativa di tutte le regioni
+
+- **Due argomenti nuovi**: Urbanistica (governo del territorio, titoli edilizi, vincoli) e Fisco (IVA, tributi e catasto
+  per le opere e gli immobili dell'ente, agevolazioni e incentivi).
+- **Elenchi 2026.12.7**: da circa 2.100 a 6.789 voci, con gli elenchi di tutte le 19 regioni e delle 2 province autonome
+  (prima solo l'Emilia-Romagna) e gli atti europei su prodotti e classificazioni (CPD/CPR ed Euroclassi, ecodesign ed
+  etichettatura energetica, marcatura CE degli impianti). Censimento con verifica indipendente di estremi, vigenza e
+  indirizzi; ciò che nessuna fonte ufficiale conferma resta «da verificare» o ha l'etichetta `vigenza_non_certificata`.
+- **Testi europei**: EUR-Lex risponde ai programmi con una pagina vuota (codice 202), quindi i testi mancavano; ora si
+  leggono da CELLAR, nell'ultima versione consolidata.
+- **Decreti senza numero**: dai collegamenti della Gazzetta Ufficiale si leggeva solo la cornice della pagina; ora si
+  leggono articoli e allegati (Serie generale e 3a Serie speciale «Regioni»), nel testo originario.
+- **Sorveglianza notturna**: 293 pagine ufficiali di Stato e regioni provate una per una; alla prima lettura le nuove fanno
+  solo da riferimento (`solo_novita`). Nuovo raccoglitore `eurlex_novita`: atti dell'Unione che attuano, modificano o
+  abrogano quelli in elenco.
+- **Rispetto dei siti**: robots.txt letto prima di ogni scaricamento (divieti, pausa, orario); i testi presi da un indirizzo
+  si rileggono ogni 7 giorni a scaglioni (`SPECIALISTICA_GIORNI_INDIRIZZI`), non tutti ogni notte.
+- Leggi con lo stesso numero di regioni diverse non si confondono più nel raccoglitore `portali`; certificati intermedi
+  che alcuni siti regionali non inviano (`ca_intermedi.pem`), con la verifica TLS sempre attiva.
+- **Riscontro con Reteambiente**: dalle pagine salvate dall'utente si sono letti solo tipo, data e numero degli atti; 430 voci
+  in più, con titolo, indirizzo e (per gli atti su Normattiva) vigenza presi dalle fonti ufficiali.
+- **Sottoargomenti** (migrazione **0138**, `spec_argomenti.sottoargomenti`): da 11 a 15 per argomento, in
+  `specialistica/argomenti.yaml`. Nell'Assistente si sceglie la parte dell'argomento o «Tutto l'argomento»; la ricerca
+  mette prima le sue fonti e le norme di base, poi il resto. Le fonti si riconoscono da parole di titolo, etichette e
+  cartelle di TecnoDB: vale anche per le novità notturne. `sottoargomento` in `/assistente/messaggi`, `/assistente/azioni`
+  e negli strumenti MCP `cerca_fonti` e `fonti_argomento`.
+- «TecnoDB» si scrive senza H ovunque (`deploy/manutenzione/inventario_tecnodb.py`).
+- Istruzioni: `deploy/datitec/aggiornamenti/2026-12-22_normativa_regioni.md`.
+
 ## 22/12/2026 – Modulo del RUP (suggerimenti, oneri in %, controllo degli importi) e percorso degli ambiti
 
 - **Suggerimenti dall'anagrafica** in Nuovi affidamenti: DL, CSE e DEC (`GET /contratti/proposte/persone`, ora con `dec`,
@@ -399,7 +428,7 @@ Migrazioni 0114-0117. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-20_odl_a
 - Normativa nazionale su strutture sanitarie, ospedali ed edilizia sanitaria (requisiti minimi, D.Lgs. 502/1992,
   D.M. 19/12/2022, DD.MM. 70/2015 e 77/2022, art. 20 L. 67/1988, prevenzione incendi delle strutture sanitarie, gas
   medicinali e dispositivi medici, radioprotezione, sale operatorie, camere iperbariche), anche dalle cartelle di
-  TechnoDB.
+  TecnoDB.
 - Emilia-Romagna, autorizzazione e accreditamento: L.R. 22/2019, requisiti generali (D.G.R. 1314/2024), 23 delibere
   di requisiti specifici, D.G.R. 327/2004 e 1919/2023, accreditamento socio-sanitario; pagine ASSR e del portale
   Salute sorvegliate ogni notte. Nell'elenco regionale «edilizia» la D.G.R. 1943/2017 risulta sostituita.
@@ -636,8 +665,8 @@ Sopra l'assistente specialistico del 18/12/2026. Nessuna migrazione. Istruzioni:
   e `_abrogate`; si riscrive solo quando il testo cambia. Passo nuovo del giro notturno e di «Aggiorna ora».
 - Elenchi **2026.12.4**: pagine dei portali per argomento (nazionali e dell'Emilia-Romagna); argomento «Sicurezza»
   rinominato **«Sicurezza sul lavoro»** (nome e descrizione degli argomenti seguono il pacchetto).
-- `deploy/manutenzione/inventario_technodb.py`: inventario in sola lettura di una raccolta di normativa in cartelle
-  (TechnoDB), con gli estremi riconosciuti e le URN proposte.
+- `deploy/manutenzione/inventario_tecnodb.py`: inventario in sola lettura di una raccolta di normativa in cartelle
+  (TecnoDB), con gli estremi riconosciuti e le URN proposte.
 
 ## 18/12/2026 – Assistente specialistico per argomenti e normativa regionale
 

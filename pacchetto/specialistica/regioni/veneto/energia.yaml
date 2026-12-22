@@ -1,0 +1,280 @@
+# Elenco normativo regionale (veneto), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: veneto
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dcr-ven-2013-38
+  tipo: delibera_assemblea_legislativa
+  estremi: D.C.R. Veneto 2 maggio 2013, n. 38
+  titolo: Individuazione delle aree e dei siti non idonei alla costruzione e all’esercizio di impianti per la produzione di
+    energia alimentati da biomasse, da biogas e per produzione di biometano, ai sensi del paragrafo 17.3 delle “Linee guida
+    per l’autorizzazione degli impianti alimentati da fonti rinnovabili” emanate con il Decreto del Ministro dello sviluppo
+    economico 10 settembre 2010.
+  breve: Aree non idonee per impianti a biomasse, biogas e biometano
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDcr.aspx?id=250304"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: dcr-ven-2013-5
+  tipo: delibera_assemblea_legislativa
+  estremi: D.C.R. Veneto 31 gennaio 2013, n. 5
+  titolo: Individuazione delle aree e dei siti non idonei all'installazione di impianti fotovoltaici con moduli ubicati a
+    terra.
+  breve: Aree non idonee per il fotovoltaico a terra
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDcr.aspx?id=245865"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+- chiave: dcr-ven-2025-per
+  tipo: piano_regionale
+  estremi: Delib. Consiglio regionale Veneto 18 marzo 2025, n. 20
+  titolo: '"Nuovo Piano Energetico (NPER)" ai sensi dell''articolo 2, comma 2, della Legge regionale n. 25/2000'
+  breve: 'Nuovo piano energetico regionale: il file è la proposta n. 84 approvata dal Consiglio'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDcr.aspx?id=553012"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+- chiave: dd-ven-2025-8
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Veneto 20 marzo 2025, n. 8
+  titolo: Autorizzazione Unica, ai sensi dell'art. 9 del D.Lgs. n. 190/2024, alla costruzione ed all'esercizio di impianti
+    di produzione di energia elettrica da fonte fotovoltaica. Adozione del modello per la presentazione delle istanze di autorizzazione
+    unica
+  breve: Modulistica per l'autorizzazione unica FER (art. 9 D.Lgs. 190/2024)
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDecreto.aspx?id=553894"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-ven-2014-1059
+  tipo: dgr
+  estremi: D.G.R. Veneto 24 giugno 2014, n. 1059
+  titolo: Linee Guida per la predisposizione del "Piano dell'illuminazione per il contenimento dell'inquinamento luminoso"
+    (PICIL). Art. 5, comma 1, lettera a), legge regionale 7 agosto 2009, n. 17
+  breve: Come redigere il piano comunale dell'illuminazione (PICIL)
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=276992"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - vigenza_non_certificata
+- chiave: dgr-ven-2014-1363
+  tipo: dgr
+  estremi: D.G.R. Veneto 28 luglio 2014, n. 1363
+  titolo: Approvazione delle disposizioni attuative sugli adempimenti previsti per gli impianti di climatizzazione degli edifici
+    dal D.Lgs. 192/2005, dal D.P.R. 74/2013 e dai D.M. 10 febbraio 2014 e 20 giugno 2014. Riapprovazione del Libretto
+  breve: Regole attuative su libretto, controlli e rapporti degli impianti di climatizzazione
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=278968"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-ven-2014-2569
+  tipo: dgr
+  estremi: D.G.R. Veneto 23 dicembre 2014, n. 2569
+  titolo: Istituzione ed attivazione del Catasto unico regionale degli impianti termici denominato "CIRCE - Catasto Impianti
+    e Rapporti di Controllo di Efficienza energetica", in attuazione del D.P.R. 16 aprile 2013, n. 74
+  breve: Istituisce CIRCE, catasto regionale degli impianti termici
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=288995"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-ven-2014-726
+  tipo: dgr
+  estremi: D.G.R. Veneto 27 maggio 2014, n. 726
+  titolo: Approvazione, con integrazioni, del modello di Libretto di impianto per la climatizzazione degli edifici ed adozione
+    dei modelli di Rapporto di controllo di efficienza energetica, ai sensi del Decreto del Presidente della Repubblica 16
+    aprile 2013, n.74 e Decreto 10 febbraio 2014 del Ministero dello Sviluppo Economico.
+  breve: Modelli regionali di libretto e rapporto di controllo
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=275276"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-ven-2015-1258
+  tipo: dgr
+  estremi: D.G.R. Veneto 28 settembre 2015, n. 1258
+  titolo: Decreti del 26 giugno 2015 emanati dal Ministero dello sviluppo economico relativi alla metodologia di calcolo delle
+    prestazioni energetiche e definizione delle prescrizioni e dei requisiti minimi degli edifici, agli schemi e modalità
+    di riferimento per la compilazione della relazione tecnica di progetto ed all'adeguamento delle Linee guida nazionali
+    per la certificazione energetica degli edifici, pubblicati nel S.O. n.39 alla Gazzetta Ufficiale della Repubblica Italiana
+    n.162 del 15 luglio 201
+  breve: Recepisce i decreti del 26 giugno 2015 su APE e requisiti minimi
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=307427"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+- chiave: dgr-ven-2018-615
+  tipo: dgr
+  estremi: D.G.R. Veneto 8 maggio 2018, n. 615
+  titolo: Garanzia per l'obbligo alla messa in pristino dello stato dei luoghi a carico del soggetto intestatario del titolo
+    abilitativo, a seguito della dismissione dell'impianto
+  breve: Garanzie per la rimessa in pristino degli impianti FER dismessi
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=369729"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-ven-2019-1090
+  tipo: dgr
+  estremi: D.G.R. Veneto 30 luglio 2019, n. 1090
+  titolo: Definizione delle modalità per l'effettuazione dei controlli della qualità dell'attestazione della prestazione energetica
+    degli edifici resa dai soggetti certificatori con l'Attestato di Prestazione Energetica A.P.E.
+  breve: Controlli di qualità sugli APE
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=399700"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+- chiave: dgr-ven-2025-1473
+  tipo: dgr
+  estremi: D.G.R. Veneto 20 novembre 2025, n. 1473
+  titolo: Articolo, 1, comma 3, Decreto legislativo 25 novembre 2024, n. 190 "Disciplina dei regimi amministrativi per la
+    produzione di energia da fonti rinnovabili, in attuazione dell'art. 26, commi 4 e 5, lettera b) e d), della legge 5 agosto
+    2022, n. 118
+  breve: Disposizioni regionali sui regimi del D.Lgs. 190/2024
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=570757"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: dgr-ven-2025-794
+  tipo: dgr
+  estremi: D.G.R. Veneto 15 luglio 2025, n. 794
+  titolo: Adempimenti conseguenti all'attribuzione alla Regione della competenza dei procedimenti di autorizzazione unica
+    alla costruzione e all'esercizio degli impianti di accumulo elettrochimico o di accumulatori elettrici termomeccanici
+  breve: Autorizzazione unica degli accumuli elettrici stand alone
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=560712"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accumuli
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-ven-2026-1038
+  tipo: dgr
+  estremi: D.G.R. Veneto 23 settembre 2026, n. 1038
+  titolo: Prosecuzione delle attività volte a promuovere e sostenere la costituzione delle Comunità Energetiche (CER) e dei
+    gruppi di autoconsumatori di energia rinnovabile che agiscono collettivamente (AERAC) sul territorio regionale
+  breve: Attività regionali 2026 a sostegno delle CER (L.R. 16/2022)
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=592372"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+  - vigenza_non_certificata
+- chiave: lr-ven-2000-25
+  tipo: legge_regionale
+  estremi: L.R. Veneto 27 dicembre 2000, n. 25
+  titolo: Norme per la pianificazione energetica regionale, l’incentivazione del risparmio energetico e lo sviluppo delle
+    fonti rinnovabili di energia.
+  breve: 'Pianificazione energetica, risparmio e rinnovabili: legge quadro regionale'
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/VENETO_LR_n25__27_12_2000.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+  - piano_energetico
+- chiave: lr-ven-2009-17
+  tipo: legge_regionale
+  estremi: L.R. Veneto 7 agosto 2009, n. 17
+  titolo: Nuove norme per il contenimento dell'inquinamento luminoso, il risparmio energetico nell'illuminazione per esterni
+    e per la tutela dell'ambiente e dell'attività svolta dagli osservatori astronomici
+  breve: Illuminazione esterna e inquinamento luminoso
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=217634"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - vigenza_non_certificata
+- chiave: lr-ven-2022-16
+  tipo: legge_regionale
+  estremi: L.R. Veneto 5 luglio 2022, n. 16
+  titolo: Promozione dell'istituzione delle comunità energetiche rinnovabili e di autoconsumatori di energia rinnovabile che
+    agiscono collettivamente sul territorio regionale
+  breve: Comunità energetiche e autoconsumo collettivo
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=480529"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+- chiave: lr-ven-2022-17
+  tipo: legge_regionale
+  estremi: L.R. Veneto 19 luglio 2022, n. 17
+  titolo: Norme per la disciplina per la realizzazione di impianti fotovoltaici con moduli ubicati a terra
+  breve: Fotovoltaico a terra e aree agricole
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=481082"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - fotovoltaico
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.veneto.it/web/energia/normativa"
+  - "https://www.regione.veneto.it/web/energia/pas"

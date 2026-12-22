@@ -1,0 +1,33 @@
+# Elenco normativo regionale (molise), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: molise
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: lr-mol-2015-8
+  tipo: legge_regionale
+  estremi: L.R. Molise 4 maggio 2015, n. 8
+  titolo: Disposizioni collegate alla manovra di bilancio 2015 in materia di entrate e spese. Modificazioni e integrazioni
+    di leggi regionali
+  breve: Centrale unica di committenza regionale
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8635"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+documenti:
+- chiave: prezzario-mol-2026
+  tipo: prassi
+  estremi: Prezziario regionale delle opere pubbliche del Molise – 2026
+  titolo: Aggiornamento del prezziario regionale delle opere pubbliche del Molise - 2026
+  data: null
+  url: "https://www.regione.molise.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/193"
+  stato: da_verificare
+  etichette:
+  - prezzario
+  - lavori pubblici
+fonti_aggiornamento: []

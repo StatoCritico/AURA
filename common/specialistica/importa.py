@@ -356,7 +356,8 @@ async def _applica_voci(db: AsyncSession, ente_id: str, argomento_id: str, regio
 
 def _sorveglianza(elenco: ElencoArgomento) -> list[dict]:
     return [{"raccoglitore": x.raccoglitore, "parole_chiave": list(x.parole_chiave),
-             **({"pagine": list(x.pagine)} if x.pagine else {})} for x in elenco.fonti_aggiornamento]  # fmt: skip
+             **({"pagine": list(x.pagine)} if x.pagine else {}),
+             **({"solo_novita": True} if x.solo_novita else {})} for x in elenco.fonti_aggiornamento]  # fmt: skip
 
 
 async def applica(db: AsyncSession, ente_id: str, ps: PacchettoSpecialistica, codice: str, etichetta: str,
@@ -366,6 +367,7 @@ async def applica(db: AsyncSession, ente_id: str, ps: PacchettoSpecialistica, co
     elenco = ps.elenchi[codice]
     riga = await _argomento_per(db, ente_id, ps, codice)
     riga.nome, riga.descrizione, riga.ordine, riga.attivo = a.nome, a.descrizione, a.ordine, True
+    riga.sottoargomenti = [s.model_dump(mode="json") for s in a.sottoargomenti] or None
     riga.versione, riga.pacchetto, riga.impronta, riga.aggiornato_il = elenco.versione, etichetta, ps.impronta(codice), M.adesso()
     riga.sorveglianza = _sorveglianza(elenco)
     d = await _applica_voci(db, ente_id, riga.id, M.NESSUNA_REGIONE, _voci(ps, codice), utente)

@@ -1,0 +1,93 @@
+# Elenco normativo regionale (liguria), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: liguria
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: lr-lig-2007-30
+  tipo: legge_regionale
+  estremi: L.R. 13 agosto 2007, n. 30
+  titolo: Norme regionali per la sicurezza e la qualità del lavoro
+  breve: Sicurezza e qualità del lavoro
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2007-08-13;30&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sicurezza cantieri
+  - contratti pubblici
+- chiave: lr-lig-2007-31
+  tipo: legge_regionale
+  estremi: L.R. 13 agosto 2007, n. 31
+  titolo: Organizzazione della Regione per la trasparenza e la qualità degli appalti e delle concessioni
+  breve: Trasparenza e qualità degli appalti
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2007-08-13;31&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-lig-2012-7
+  tipo: legge_regionale
+  estremi: L.R. 5 marzo 2012, n. 7
+  titolo: Iniziative regionali per la prevenzione del crimine organizzato e mafioso e per la promozione della cultura della
+    legalità
+  breve: Legalità e prevenzione del crimine organizzato
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2012-03-05;7&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legalita
+  - antimafia
+  - contratti pubblici
+- chiave: lr-lig-2021-2
+  tipo: legge_regionale
+  estremi: L.R. 5 marzo 2021, n. 2
+  titolo: Razionalizzazione e potenziamento del sistema regionale di centralizzazione degli acquisti di forniture e di servizi
+    e dell'affidamento di lavori pubblici e strutture di missione
+  breve: Centralizzazione di acquisti e lavori pubblici
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2021-03-05;2&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+- chiave: rr-lig-2012-2
+  tipo: regolamento_regionale
+  estremi: Regolamento regionale 5 aprile 2012, n. 2
+  titolo: Regolamento esecutivo ed attuativo della legge regionale 11 marzo 2008, n. 5 (Disciplina delle attività contrattuali
+    regionali) e delle leggi regionali 30/2007 e 31/2007
+  breve: Osservatorio regionale; prezzario agli artt. 55 e seguenti
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:regolamento.consiglio:2012-04-05;2&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - osservatorio
+  - prezzario
+  - lavori pubblici
+documenti:
+- chiave: prezzario-lig-2026
+  tipo: prassi
+  estremi: Prezzario Regione Liguria – Anno 2026
+  titolo: Prezzario Regione Liguria - Anno 2026 - Aggiornamento al 11/02/2026
+  data: '2026-02-11'
+  url: "https://appaltiliguria.regione.liguria.it/upload/prezzarioDTS/docs/2026/Prezzario.pdf"
+  stato: vigente
+  etichette:
+  - prezzario
+  - lavori pubblici
+  - vigenza_non_certificata
+fonti_aggiornamento: []

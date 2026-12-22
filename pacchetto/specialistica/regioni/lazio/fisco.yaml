@@ -1,0 +1,78 @@
+# Elenco normativo regionale (lazio), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lazio
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-laz-1980-88
+  tipo: legge_regionale
+  estremi: L.R. Lazio 26 giugno 1980, n. 88
+  titolo: Norme in materia di opere e lavori pubblici
+  breve: 'Programmi regionali di opere pubbliche: contributi e procedure'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=7481&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - finanziamenti
+- chiave: lr-laz-1998-42
+  tipo: legge_regionale
+  estremi: L.R. Lazio 10 settembre 1998, n. 42
+  titolo: Disciplina del tributo speciale per il deposito in discarica dei rifiuti solidi
+  breve: Tributo speciale per il deposito in discarica
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=7286&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+- chiave: lr-laz-1999-12
+  tipo: legge_regionale
+  estremi: L.R. Lazio 6 agosto 1999, n. 12
+  titolo: Disciplina delle funzioni amministrative regionali e locali in materia di edilizia residenziale pubblica
+  breve: Competenze e programmazione dell'edilizia residenziale pubblica
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=7759&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_residenziale
+- chiave: lr-laz-2001-34
+  tipo: legge_regionale
+  estremi: L.R. Lazio 13 dicembre 2001, n. 34
+  titolo: Disposizioni in materia di imposta regionale sulle attività produttive in attuazione del decreto legislativo 15
+    dicembre 1997, n. 446
+  breve: Disciplina regionale dell'IRAP
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=7207&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+- chiave: lr-laz-2025-20
+  tipo: legge_regionale
+  estremi: L.R. Lazio 31 dicembre 2025, n. 20
+  titolo: Legge di stabilità regionale 2026
+  breve: 'Stabilità 2026: art. 2 su addizionale IRPEF e IRAP'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=9524&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - irpef
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.lazio.it/documenti?ambito=Tributi%20regionali"

@@ -1,0 +1,80 @@
+# Elenco normativo regionale (piemonte), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: piemonte
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: dgr-pie-2014-34-848
+  tipo: dgr
+  estremi: D.G.R. Piemonte 29 dicembre 2014, n. 34-848
+  titolo: Gestione degli adempimenti e delle procedure connesse all'adeguamento antincendio ed antisismico dei presidi ospedalieri,
+    degli ambulatori e delle residenze sanitarie assistite piemontesi
+  breve: Organizzazione regionale per adeguare all'antincendio ospedali, ambulatori e RSA
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2015/05/attach/dgr_00848_830_29122014.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - vigenza_non_certificata
+- chiave: dgr-pie-2016-2-3900
+  tipo: dgr
+  estremi: D.G.R. Piemonte 8 settembre 2016, n. 2-3900
+  titolo: Programma di investimenti ex art. 20, Legge n. 67/1988 - Adeguamento alla normativa antincendio. Risorse assegnate
+    con Delibera CIPE n. 16 dell'8 marzo 2013. Riparto a favore delle Aziende Sanitarie Regionali
+  breve: Fondi alle aziende sanitarie per l'adeguamento al D.M. 19/3/2015
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2016/38/attach/dgr_03900_830_08092016.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - finanziamenti
+  - vigenza_non_certificata
+- chiave: dgr-pie-2026-15-2882
+  tipo: piano_regionale
+  estremi: D.G.R. Piemonte 27 luglio 2026, n. 15-2882
+  titolo: Piano regionale per la programmazione delle attività di previsione, prevenzione e lotta attiva agli incendi boschivi
+    2026-2030
+  breve: Piano antincendi boschivi 2026-2030
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/web/node/22807"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+  - vigenza_non_certificata
+- chiave: dpgr-pie-2016-6r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Piemonte 23 maggio 2016, n. 6/R
+  titolo: Norme in materia di sicurezza per l'esecuzione dei lavori in copertura (Articolo 15, legge regionale 14 luglio 2009
+    n. 20). Abrogazione del regolamento regionale 16 maggio 2016 n. 5/R
+  breve: Linee vita ed elaborato tecnico della copertura
+  urn: null
+  celex: null
+  url: "http://arianna.consiglioregionale.piemonte.it/regolafo/dettaglioRegolamento.do?urnRegolamento=urn:nir:regione.piemonte:regolamento:2016-05-23;6"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+- chiave: lr-pie-2018-15
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 4 ottobre 2018, n. 15
+  titolo: Norme di attuazione della legge 21 novembre 2000, n. 353 (Legge quadro in materia di incendi boschivi)
+  breve: Prevenzione degli incendi boschivi e di interfaccia, divieti nei periodi di massima pericolosità
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2018;15"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+fonti_aggiornamento: []

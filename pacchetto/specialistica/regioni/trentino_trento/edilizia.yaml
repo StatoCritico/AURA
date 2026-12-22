@@ -1,0 +1,78 @@
+# Elenco normativo regionale (trentino_trento), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_trento
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgp-tn-2023-1937
+  tipo: dgr
+  estremi: Delib. G.P. Trento 20 ottobre 2023, n. 1937
+  titolo: Classificazione sismica del territorio provinciale
+  breve: Zone sismiche 2, 3 e 4 in vigore dal 15 gennaio 2024; autorizzazione preventiva in zona 2 per gli interventi rilevanti
+  urn: null
+  celex: null
+  url: "https://www.provincia.tn.it/en/News/Notices/The-new-seismic-classification-is-in-force"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+  - vigenza_non_certificata
+- chiave: dgp-tn-2026-1795
+  tipo: dgr
+  estremi: Delib. G.P. Trento 13 novembre 2026, n. 1795
+  titolo: Rettifica di errore materiale negli Allegati A, A bis e A ter del d.P.P. 13 luglio 2009 n. 11-13/Leg. e ss.mm. "Disposizioni
+    regolamentari in materia di edilizia sostenibile"
+  breve: Corregge gli allegati tecnici del regolamento trentino su edilizia sostenibile e prestazione energetica
+  urn: null
+  celex: null
+  url: "https://www.provincia.tn.it/Amministrazione/Documenti/Deliberazione-della-Giunta-Provinciale-n.-1795-del-13-11-2026"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - prestazione_energetica
+- chiave: dpgp-tn-1992-12-65
+  tipo: regolamento_regionale
+  estremi: D.P.G.P. Trento 4 agosto 1992, n. 12-65/Leg.
+  titolo: 'Approvazione del regolamento di esecuzione della legge provinciale 18 marzo 1991, n. 6: "Provvedimenti per la prevenzione
+    ed il risanamento ambientale in materia di inquinamento acustico"'
+  breve: Requisiti acustici e regole provinciali sul rumore
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=1480"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lp-tn-1991-1
+  tipo: legge_regionale
+  estremi: L.P. Trento 7 gennaio 1991, n. 1
+  titolo: Eliminazione delle barriere architettoniche in provincia di Trento
+  breve: Accessibilità degli edifici e contributi
+  urn: null
+  celex: null
+  url: "https://www.provincia.tn.it/en/Amministrazione/Documenti/Legge-Provinciale-7-gennaio-1991-n.-1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - vigenza_non_certificata
+- chiave: lp-tn-2015-15
+  tipo: legge_regionale
+  estremi: L.P. Trento 4 agosto 2015, n. 15
+  titolo: Legge provinciale per il governo del territorio 2015
+  breve: Requisiti dei locali e incentivi per l'edilizia sostenibile
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=27127"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_igienico_sanitari
+  - edilizia_sostenibile
+fonti_aggiornamento: []

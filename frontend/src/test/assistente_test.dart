@@ -418,6 +418,67 @@ void main() {
     expect(c.integraRag, isTrue);
   });
 
+  testWidgets('sottoargomento: menu, richiesta, etichetta del messaggio e ritorno a tutto l\'argomento', (tester) async {
+    final richieste = <http.Request>[];
+    final api = ApiClient('http://api.test', client: MockClient((r) async {
+      richieste.add(r);
+      switch (r.url.path) {
+        case '/api/v1/assistente':
+          return _json({
+            'llm_esterno': false,
+            'formati_documenti': ['pdf'],
+            'argomenti': [
+              {'codice': 'sicurezza', 'nome': 'Sicurezza', 'ordine': 1, 'sottoargomenti': [
+                {'codice': 'cantieri', 'nome': 'Cantieri'},
+                {'codice': 'dpi', 'nome': 'Dispositivi di protezione individuale'},
+              ]},
+              {'codice': 'energia', 'nome': 'Energia', 'ordine': 2},
+            ],
+            'ricerca_web_disponibile': false,
+          });
+        case '/api/v1/specialistica/argomenti':
+          return _json([{'codice': 'sicurezza', 'nome': 'Sicurezza', 'conteggi': {'vigenti': 4}}]);
+        case '/api/v1/assistente/messaggi':
+          return _json({'testo': 'Serve il PSC.', 'fonti_usate': []});
+      }
+      return _json({});
+    }));
+    final c = ConversazioneAssistente();
+    await _apri(tester, api, c);
+    final menu = find.byKey(const ValueKey('sottoargomento-assistente'));
+    expect(menu, findsNothing); // «Generale»
+    await tester.tap(find.text('Energia'));
+    await tester.pumpAndSettle();
+    expect(menu, findsNothing); // argomento senza sottoargomenti
+    await tester.tap(find.text('Sicurezza'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tutto l\'argomento'), findsWidgets);
+
+    // generico: la richiesta non ha il sottoargomento
+    await tester.enterText(find.byType(TextField), 'Domanda generica');
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pumpAndSettle();
+    Map<String, dynamic> ultima() =>
+        jsonDecode(richieste.lastWhere((r) => r.url.path.endsWith('/messaggi')).body) as Map<String, dynamic>;
+    expect(ultima().containsKey('sottoargomento'), isFalse);
+
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cantieri').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Quando serve il PSC?');
+    await tester.tap(find.byIcon(Icons.send));
+    await tester.pumpAndSettle();
+    expect(ultima()['argomento'], 'sicurezza');
+    expect(ultima()['sottoargomento'], 'cantieri');
+    expect(find.text('Sicurezza · Cantieri'), findsOneWidget);
+
+    // cambiando argomento si torna a «Tutto l'argomento»
+    await tester.tap(find.text('Energia'));
+    await tester.pumpAndSettle();
+    expect(c.sottoargomento, isNull);
+  });
+
   testWidgets('normativa regionale: menu Regione, conteggi regionali, regione nei messaggi, fonti regionali e bandi',
       (tester) async {
     final richieste = <http.Request>[];

@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: energia
-versione: "2026.12.2"
+versione: 2026.12.7
 norme:
 - chiave: lr-er-2004-26
   tipo: legge_regionale
@@ -15,7 +15,7 @@ norme:
   breve: 'Legge regionale sull''energia (requisiti di prestazione energetica, APE, impianti termici: artt. 25-25-quater)'
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;26
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;26"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -34,7 +34,7 @@ norme:
   breve: Comunità energetiche rinnovabili (CER)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2022;5
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2022;5"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -51,7 +51,7 @@ norme:
   breve: Aree idonee per gli impianti a fonti rinnovabili
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2026;5
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2026;5"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -69,7 +69,7 @@ norme:
   breve: 'Impianti termici: esercizio, manutenzione, controlli, ispezioni, catasto CRITER'
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2017;1
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2017;1"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -89,7 +89,7 @@ norme:
   breve: Modifica del regolamento impianti termici (R.R. 1/2017)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2018;2
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2018;2"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -106,7 +106,7 @@ norme:
   breve: Requisiti minimi di prestazione energetica (testo base, modificato fino alla DGR 792/2026)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/928&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/928&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -125,7 +125,7 @@ norme:
   breve: Modifica dei requisiti minimi regionali
   urn: null
   celex: null
-  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-329-del-03-11-2016-parte-seconda.2016-11-02.9602108121/bollettino_view/++widget++form.widgets.pdf_firmato/@@download
+  url: "https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-329-del-03-11-2016-parte-seconda.2016-11-02.9602108121/bollettino_view/++widget++form.widgets.pdf_firmato/@@download"
   fonte: burert
   stato: vigente
   sostituito_da: null
@@ -142,7 +142,7 @@ norme:
   breve: Modifica dei requisiti minimi regionali
   urn: null
   celex: null
-  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-418-del-03-12-2020-parte-seconda.2020-12-02.3990421164/bollettino_view/++widget++form.widgets.pdf_firmato/@@download/
+  url: "https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-418-del-03-12-2020-parte-seconda.2020-12-02.3990421164/bollettino_view/++widget++form.widgets.pdf_firmato/@@download/"
   fonte: burert
   stato: vigente
   sostituito_da: null
@@ -158,7 +158,7 @@ norme:
   breve: Modifica dei requisiti minimi regionali (obbligo FER, D.Lgs. 199/2021)
   urn: null
   celex: null
-  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-231-del-28-07-2022-parte-seconda.2022-07-28.1876915776/bollettino_view/++widget++form.widgets.pdf_firmato/@@download
+  url: "https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-231-del-28-07-2022-parte-seconda.2022-07-28.1876915776/bollettino_view/++widget++form.widgets.pdf_firmato/@@download"
   fonte: burert
   stato: vigente
   sostituito_da: null
@@ -175,7 +175,7 @@ norme:
   breve: Requisiti minimi regionali 2026 (allineamento al D.M. 28 ottobre 2025 e al D.Lgs. 5/2026)
   urn: null
   celex: null
-  url: https://bur.regione.emilia-romagna.it/area-bollettini/n-145-del-05-06-2026-parte-seconda/bollettino_view/++widget++form.widgets.pdf_firmato/@@download
+  url: "https://bur.regione.emilia-romagna.it/area-bollettini/n-145-del-05-06-2026-parte-seconda/bollettino_view/++widget++form.widgets.pdf_firmato/@@download"
   fonte: burert
   stato: vigente
   sostituito_da: null
@@ -193,7 +193,7 @@ norme:
   breve: Attestato di prestazione energetica (APE) e sistema regionale di certificazione
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/1446&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/1446&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -210,7 +210,7 @@ norme:
   breve: 'Certificazione energetica: contributo dei certificatori e modifiche alla DGR 1275/2015'
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2016/244&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2016/244&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -227,10 +227,10 @@ norme:
   breve: Libretto di impianto e rapporti di controllo di efficienza energetica (verificare il coordinamento con il R.R. 1/2017)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2014/1651&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2014/1651&ENTE=1"
   fonte: regione_er
-  stato: da_verificare
-  sostituito_da: null
+  stato: abrogato
+  sostituito_da: D.G.R. Emilia-Romagna 15 maggio 2017, n. 614
   etichette:
   - impianti_termici
   - libretto
@@ -244,7 +244,7 @@ norme:
   breve: Piano energetico regionale (PER 2030), attuato con piani triennali
   urn: null
   celex: null
-  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-71-del-20-03-2017-parte-seconda.2017-03-17.2911140187/bollettino_view/++widget++form.widgets.pdf_firmato/@@download
+  url: "https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-71-del-20-03-2017-parte-seconda.2017-03-17.2911140187/bollettino_view/++widget++form.widgets.pdf_firmato/@@download"
   fonte: burert
   stato: vigente
   sostituito_da: null
@@ -278,7 +278,7 @@ norme:
   breve: Modifica dell'atto di indirizzo 2008 (superato)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/1451&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/1451&ENTE=1"
   fonte: regione_er
   stato: abrogato
   sostituito_da: dgr-er-2015-967
@@ -295,10 +295,10 @@ norme:
   breve: Accreditamento dei certificatori energetici 2008 (verificare se superata dalla DGR 1275/2015)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=ENE/08/164201&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=ENE/08/164201&ENTE=1"
   fonte: regione_er
-  stato: da_verificare
-  sostituito_da: null
+  stato: abrogato
+  sostituito_da: D.G.R. Emilia-Romagna 7 settembre 2015, n. 1275
   etichette:
   - ape
   - emilia_romagna
@@ -313,10 +313,10 @@ norme:
   breve: 'Atto di indirizzo 2007 su requisiti e certificazione energetica (verificare: materia oggi nelle DGR 967/2015 e 1275/2015)'
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=ENE/07/242540&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=ENE/07/242540&ENTE=1"
   fonte: regione_er
-  stato: da_verificare
-  sostituito_da: null
+  stato: abrogato
+  sostituito_da: Delib. Assemblea legislativa Emilia-Romagna 4 marzo 2008, n. 156
   etichette:
   - ape
   - requisiti_minimi
@@ -333,7 +333,7 @@ norme:
   breve: Computo emissivo degli impianti a biomasse
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/2281&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/2281&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -350,7 +350,7 @@ norme:
   breve: Inquinamento luminoso e illuminazione esterna
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2003;19
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2003;19"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -361,13 +361,254 @@ norme:
   tecnodb:
   - Ambiente/inquinamento/luminoso/lr er 19 03.pdf
   - Ambiente/inquinamento/luminoso/LR19_2003 inquinam luminoso e risp energ.doc
+- chiave: circ-er-2025-581782
+  tipo: circolare
+  estremi: Circolare Emilia-Romagna 11 giugno 2025, n. 581782
+  titolo: Chiarimenti in merito alla disciplina applicabile in materia di localizzazione degli impianti a fonti rinnovabili
+    nel territorio regionale, alla luce dei recenti esiti giurisprudenziali
+  breve: Chiarimenti su dove si possono localizzare gli impianti FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/EMILIA_ROMAGNA_Circolare_n581782__11_06_2025.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Emilia-Romagna 29 maggio 2026, n. 5
+  etichette:
+  - autorizzazioni_fer
+- chiave: dal-er-2010-28
+  tipo: delibera_assemblea_legislativa
+  estremi: Delib. Assemblea legislativa Emilia-Romagna 6 dicembre 2010, n. 28
+  titolo: Prima individuazione delle aree e dei siti per l'installazione di impianti di produzione di energia elettrica mediante
+    l'utilizzo della fonte energetica rinnovabile solare fotovoltaica. (Proposta della Giunta regionale in data 15 novembre
+    2010, n. 1713).
+  breve: Prima individuazione delle aree per il fotovoltaico
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/EMILIA_ROMAGNA_DCR_n28__06_12_2010_FV.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Emilia-Romagna 29 maggio 2026, n. 5
+  etichette:
+  - aree_idonee
+- chiave: dal-er-2011-51
+  tipo: delibera_assemblea_legislativa
+  estremi: Delib. Assemblea legislativa Emilia-Romagna 26 luglio 2011, n. 51
+  titolo: Individuazione delle aree e dei siti per l’installazione di impianti di produzione di energia elettrica mediante
+    l’utilizzo delle fonti energetiche rinnovabili eolica, da biogas, da biomasse e idroelettrica.
+  breve: Aree per impianti eolici, a biogas, biomasse e idroelettrici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/EMILIA_ROMAGNA_DCR_n51__26_07_2011.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Emilia-Romagna 29 maggio 2026, n. 5
+  etichette:
+  - aree_idonee
+- chiave: dal-er-2023-125
+  tipo: delibera_assemblea_legislativa
+  estremi: Delib. Assemblea legislativa Emilia-Romagna 23 maggio 2023, n. 125
+  titolo: Specificazione dei criteri localizzativi per garantire la massima diffusione degli impianti fotovoltaici e per tutelare
+    i suoli agricoli e il valore paesaggistico e ambientale del territorio. (Delibera di Giunta n. 214 del 13 febbraio 2023)
+  breve: Criteri localizzativi per il fotovoltaico in area agricola
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/EMILIA_ROMAGNA_DCR_n125__23_05_2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+- chiave: dgr-er-2015-1732
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 12 novembre 2015, n. 1732
+  titolo: 'Terza Direttiva per l''applicazione dell''art. 2 della legge regionale 29 settembre 2003, n. 19 recante: "Norme
+    in materia di riduzione dell''inquinamento luminoso e di risparmio energetico'
+  breve: Terza direttiva di applicazione della L.R. 19/2003 sull'inquinamento luminoso
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/1862&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+- chiave: dgr-er-2017-614
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 15 maggio 2017, n. 614
+  titolo: Approvazione dei modelli di libretto di impianto, di rapporto di controllo di efficienza energetica e di rapporto
+    di ispezione ai sensi dell'art. 25 quater, comma 5 della legge regionale 23 dicembre 2004, n. 26. Abrogazione. Abrogazione
+    della delibera di Giunta regionale del 13 ottobre 2014 n. 1578
+  breve: Modelli di libretto, rapporti di controllo e di ispezione; abroga la D.G.R. 1578/2014
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/671&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-er-2020-1385
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 19 ottobre 2020, n. 1385
+  titolo: Modifiche alle disposizioni regionali in materia di attestazione della prestazione energetica degli edifici (certificazione
+    energetica) di cui alla deliberazione di giunta regionale n. 1275 del 07 settembre 2015 e s.m.i.
+  breve: Modifica le regole regionali sull'APE (D.G.R. 1275/2015)
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2020/1450&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+- chiave: dgr-er-2021-1458
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 20 settembre 2021, n. 1458
+  titolo: Indirizzi attuativi della deliberazione dell'assemblea legislativa 6 dicembre 2010 n.28, per promuovere la realizzazione
+    di impianti fotovoltaici in aree di cave dismesse
+  breve: Indirizzi sul fotovoltaico in attuazione della D.A.L. 28/2010
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2021/1520&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-er-2021-1500
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 27 settembre 2021, n. 1500
+  titolo: Misure di semplificazione per la realizzazione di impianti fotovoltaici
+  breve: Semplificazioni per realizzare impianti fotovoltaici
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2021/1543&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-er-2022-194
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 16 febbraio 2022, n. 194
+  titolo: Indirizzi attuativi della delibera dell'assemblea legislativa 6 dicembre 2010, n. 28, in merito alla realizzazione
+    di impianti fotovoltaici nelle parti del territorio urbanizzato destinate ad ambiti specializzati per attività produttive
+  breve: Indirizzi sul fotovoltaico nelle aree produttive urbanizzate (attua la D.A.L. 28/2010)
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2022/203&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-er-2024-693
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 22 aprile 2024, n. 693
+  titolo: Criteri per l'individuazione delle aree interessate da coltivazioni certificate e procedure di controllo ai fini
+    dell'installazione di impianti fotovoltaici in area agricola
+  breve: 'Aree con coltivazioni certificate: criteri per installare il fotovoltaico'
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2024/652&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: dgr-er-2026-1708
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 12 ottobre 2026, n. 1708
+  titolo: Attivazione del Portale unico regionale telematico delle valutazioni ambientali - VIAVASWEB
+  breve: Portale telematico per presentare le istanze di VIA e VAS in Regione
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2026/1780&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via
+  - vas
+- chiave: dgr-er-2026-2129
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 9 dicembre 2026, n. 2129
+  titolo: Istituzione del "Tavolo regionale di coordinamento per lo sviluppo delle fonti rinnovabili e delle infrastrutture
+    di rete"
+  breve: Organismo di confronto tecnico previsto dall'art. 18 della L.R. 5/2026 sulle aree idonee
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2026/2220&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fonti_rinnovabili
+- chiave: lr-er-2023-8
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 17 luglio 2023, n. 8
+  titolo: Norme in materia di opere relative a reti ed impianti elettrici e semplificazione dei procedimenti autorizzativi
+    riguardanti la costruzione e l'esercizio delle infrastrutture appartenenti
+  breve: 'Reti ed impianti elettrici: semplifica le autorizzazioni'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2023;8"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reti_elettriche
+- chiave: lr-er-2026-15
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 27 ottobre 2026, n. 15
+  titolo: Modifiche alla legge regionale 29 maggio 2026, n.5 "individuazione delle aree idonee e disciplina dell'installazione
+    degli impianti alimentati a fonti rinnovabili nel territorio regionale
+  breve: Modifica la L.R. 5/2026 sulle aree idonee per le rinnovabili
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2026;15"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+- chiave: lr-er-2026-20
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 4 dicembre 2026, n. 20
+  titolo: 'Legge regionale per il clima: mitigazione e adattamento ai cambiamenti climatici'
+  breve: Legge regionale per il clima, con obiettivi di mitigazione e adattamento
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2026;20"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - clima
+- chiave: rr-er-2022-2
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Emilia-Romagna 30 settembre 2022, n. 2
+  titolo: Disposizioni transitorie del Regolamento regionale 3 aprile 2017, n. 1 (impianti termici)
+  breve: Disciplina transitoria dei contributi per fasce di potenza (allegato D del R.R. 1/2017)
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2022;2"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
 documenti:
 - chiave: er-criter-normativa
   tipo: prassi
   estremi: 'Regione Emilia-Romagna – Catasto regionale impianti termici (CRITER): normativa regionale'
   titolo: Normativa regionale sugli impianti termici e sul catasto CRITER
   data: null
-  url: https://energia.regione.emilia-romagna.it/criter/normativa/normativa-regionale
+  url: "https://energia.regione.emilia-romagna.it/criter/normativa/normativa-regionale"
   stato: vigente
   etichette:
   - impianti_termici
@@ -386,8 +627,8 @@ fonti_aggiornamento:
   - decarbonizzazione
   - Priorità 2
   pagine:
-  - https://fesr.regione.emilia-romagna.it/opportunita/opportunita-di-finanziamento/bandi-21-27
-  - https://fesr.regione.emilia-romagna.it/programmi-e-strategie/2021-2027/calendario-inviti-a-presentare-proposte
+  - "https://fesr.regione.emilia-romagna.it/opportunita/opportunita-di-finanziamento/bandi-21-27"
+  - "https://fesr.regione.emilia-romagna.it/programmi-e-strategie/2021-2027/calendario-inviti-a-presentare-proposte"
 - raccoglitore: burert
   parole_chiave:
   - prestazione energetica
@@ -404,3 +645,8 @@ fonti_aggiornamento:
   - impianti termici
   - fonti rinnovabili
   - comunità energetiche
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://energia.regione.emilia-romagna.it/criter/normativa/normativa-regionale"
+  - "https://energia.regione.emilia-romagna.it/leggi-atti-bandi/norme-e-atti-amministrativi/certificazione-energetica"

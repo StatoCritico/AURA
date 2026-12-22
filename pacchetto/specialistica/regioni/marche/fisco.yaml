@@ -1,0 +1,81 @@
+# Elenco normativo regionale (marche), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: marche
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-mar-1997-15
+  tipo: legge_regionale
+  estremi: L.R. Marche 20 gennaio 1997, n. 15
+  titolo: Disciplina del tributo speciale per il deposito in discarica dei rifiuti solidi
+  breve: Tributo speciale per il deposito in discarica
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1167"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+- chiave: lr-mar-2001-35
+  tipo: legge_regionale
+  estremi: L.R. Marche 19 dicembre 2001, n. 35
+  titolo: Provvedimenti tributari in materia di addizionale regionale all'IRPEF, di tasse automobilistiche e di imposta regionale
+    sulle attività produttive
+  breve: Aliquote IRAP e addizionale IRPEF regionali
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=311"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - irpef
+- chiave: lr-mar-2005-36
+  tipo: legge_regionale
+  estremi: L.R. Marche 16 dicembre 2005, n. 36
+  titolo: Riordino del sistema regionale delle politiche abitative
+  breve: 'Politiche abitative: programmi, contributi, ERP'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1501"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_residenziale
+  - finanziamenti
+- chiave: lr-mar-2006-20
+  tipo: legge_regionale
+  estremi: L.R. Marche 21 dicembre 2006, n. 20
+  titolo: Disposizioni in materia di tributi regionali
+  breve: Disposizioni tributarie regionali
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1524"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+documenti:
+- chiave: mar-fesr-cer-2026
+  tipo: prassi
+  estremi: 'Regione Marche – PR FESR 2021/2027, intervento 2.2.1.2: bando comunità energetiche (scheda di sintesi, 16 luglio
+    2026)'
+  titolo: Bando di finanziamento di comunità energetiche per la produzione/consumo di energia da fonti rinnovabili che prevedano
+    anche sistemi di smart grid e l'applicazione di tecnologie innovative
+  data: '2026-07-16'
+  url: "https://bandi.regione.marche.it/Allegati/28577/SchedaSintetica_Bando_PR-FESR_21-27.pdf"
+  stato: vigente
+  etichette:
+  - bando
+  - energia
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/classificazioni.php?arc=vig&cls=E.2."
+  - "https://www.regione.marche.it/Regione-Utile/Energia/Bandi-efficienza-energetica-e-rinnovabili"

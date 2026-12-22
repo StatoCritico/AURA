@@ -1,0 +1,245 @@
+# Elenco normativo regionale (toscana), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: toscana
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dec-tos-2021-6230
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Toscana 19 aprile 2021, n. 6230
+  titolo: Manuale operativo per i requisiti di esercizio
+  breve: Come applicare i requisiti del 79/R
+  urn: null
+  celex: null
+  url: "http://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5287273&nomeFile=Decreto_n.6230_del_19-04-2021-Allegato-1"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: Decreto dirigenziale Toscana 9 giugno 2023, n. 12252
+  etichette:
+  - requisiti
+- chiave: dec-tos-2023-12252
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Toscana 9 giugno 2023, n. 12252
+  titolo: 'L.R. 51/09: revoca decreto dirigenziale n. 6230 del 19 Aprile 2021 e contestuale approvazione del nuovo "manuale
+    operativo per i requisiti di esercizio"'
+  breve: Manuale per verificare i requisiti di autorizzazione all'esercizio delle strutture sanitarie
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5375388"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione_accreditamento
+- chiave: dgr-tos-2021-472
+  tipo: dgr
+  estremi: D.G.R. Toscana 4 maggio 2021, n. 472
+  titolo: Programmi regionali di trapianto di organi. Definizione percorso di autorizzazione e accreditamento
+  breve: Percorso per i centri trapianto
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5289342"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trapianti
+  - accreditamento
+- chiave: dgr-tos-2022-1508
+  tipo: dgr
+  estremi: D.G.R. Toscana 19 dicembre 2022, n. 1508
+  titolo: La programmazione dell'assistenza territoriale in Toscana in attuazione del Decreto del Ministero della Salute 23
+    Maggio 2022, n. 77
+  breve: 'Rete territoriale: case e ospedali di comunità, COT'
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5355198"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - pnrr
+  - vigenza_non_certificata
+- chiave: dgr-tos-2023-1150
+  tipo: dgr
+  estremi: D.G.R. Toscana 9 ottobre 2023, n. 1150
+  titolo: 'DGRT n. 967 del 7 agosto 2023 "Recepimento disposizioni DM Ministero della Salute del 19 dicembre 2022": revoca
+    e nuovo recepimento'
+  breve: Recepisce le nuove regole di accreditamento
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5390944"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: dgr-tos-2023-1607
+  tipo: dgr
+  estremi: D.G.R. Toscana 28 dicembre 2023, n. 1607
+  titolo: Risorse statali assegnate con D.M. 29 settembre 2022 per interventi di edilizia sanitaria e di sostenibilità ambientale
+    ed efficientamento energetico - Approvazione del Programma di interventi e dello schema di Accordo
+  breve: Programma regionale di edilizia sanitaria ed energia
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5401704"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+  - energia
+  - vigenza_non_certificata
+- chiave: dgr-tos-2025-1784
+  tipo: dgr
+  estremi: D.G.R. Toscana 30 dicembre 2025, n. 1784
+  titolo: 'Programmazione della rete ospedaliera in conformità agli standard previsti dal DM 70/2015: revoca della Delibera
+    di Giunta Regionale n. 1120/2022'
+  breve: Rete ospedaliera vigente
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5497138"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rete_ospedaliera
+- chiave: dgr-tos-2025-301
+  tipo: dgr
+  estremi: D.G.R. Toscana 10 marzo 2025, n. 301
+  titolo: Programmazione di alcuni interventi nell'ambito del programma di investimento per iniziative urgenti di elevata
+    utilità sociale nel campo dell'edilizia sanitaria, a cura e spese di INAIL
+  breve: Ospedali e strutture finanziati da INAIL
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5459031"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+  - inail
+  - vigenza_non_certificata
+- chiave: dpgr-tos-2016-79-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 17 novembre 2016, n. 79/R
+  titolo: Regolamento di attuazione della L.R. 51/2009 in materia di autorizzazione e accreditamento delle strutture sanitarie
+  breve: Requisiti strutturali, tecnologici e impiantistici generali e specifici
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2016-11-17;79/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - autorizzazione
+  - accreditamento
+- chiave: dpgr-tos-2018-2-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 9 gennaio 2018, n. 2/R
+  titolo: Regolamento di attuazione dell'articolo 62 della L.R. 24 febbraio 2005, n. 41
+  breve: Requisiti delle strutture sociali e sociosanitarie residenziali
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2018-01-09;2/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - requisiti
+- chiave: dpgr-tos-2020-86-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 11 agosto 2020, n. 86/R
+  titolo: Regolamento di attuazione della L.R. 82/2009 in materia di requisiti e procedure di accreditamento delle strutture
+    e dei servizi alla persona
+  breve: Requisiti di accreditamento dei servizi alla persona
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2020-08-11;86/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - accreditamento
+- chiave: dpgr-tos-2020-90-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 16 settembre 2020, n. 90/R
+  titolo: Autorizzazione e accreditamento delle strutture sanitarie. Modifiche al regolamento di attuazione della legge regionale
+    5 agosto 2009, n. 51
+  breve: Aggiorna i requisiti del 79/R
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2020-09-16;90/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - accreditamento
+- chiave: lr-tos-2005-40
+  tipo: legge_regionale
+  estremi: L.R. Toscana 24 febbraio 2005, n. 40
+  titolo: Disciplina del servizio sanitario regionale
+  breve: Legge quadro sull'organizzazione sanitaria e sugli investimenti
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2005-02-24;40&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+- chiave: lr-tos-2005-41
+  tipo: legge_regionale
+  estremi: L.R. Toscana 24 febbraio 2005, n. 41
+  titolo: Sistema integrato di interventi e servizi per la tutela dei diritti di cittadinanza sociale
+  breve: 'Strutture sociali: autorizzazione e vigilanza'
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2005-02-24;41&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - autorizzazione
+- chiave: lr-tos-2009-51
+  tipo: legge_regionale
+  estremi: L.R. Toscana 5 agosto 2009, n. 51
+  titolo: 'Norme in materia di qualità e sicurezza delle strutture sanitarie: procedure e requisiti autorizzativi di esercizio
+    e sistemi di accreditamento'
+  breve: Legge quadro su autorizzazione e accreditamento
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2009-08-05;51&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+- chiave: lr-tos-2009-82
+  tipo: legge_regionale
+  estremi: L.R. Toscana 28 dicembre 2009, n. 82
+  titolo: Accreditamento delle strutture e dei servizi alla persona del sistema sociale integrato
+  breve: Accreditamento di RSA e servizi sociali
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2009-12-28;82&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - accreditamento
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.toscana.it/-/accreditamento-strutture-sanitarie-private"
+  - "https://www.regione.toscana.it/-/autorizzazione-e-accreditamento-strutture-sanitarie"

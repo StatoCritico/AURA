@@ -1,0 +1,117 @@
+# Elenco normativo regionale (abruzzo), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: abruzzo
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dgr-abr-2026-434
+  tipo: dgr
+  estremi: D.G.R. 22 luglio 2026, n. 434
+  titolo: Prezzi informativi opere edili nella Regione Abruzzo – Aggiornamento 2026
+  breve: Prezzario regionale 2026, edizione vigente
+  urn: null
+  celex: null
+  url: "https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2026-08-03/dgr-pubblica-434-2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: lr-abr-1998-21
+  tipo: legge_regionale
+  estremi: L.R. 27 marzo 1998, n. 21
+  titolo: Attività di monitoraggio, controllo, semplificazione e trasparenza nel settore delle OO.PP con istituzione del CE.RE.MO.CO.
+    e norme sulla partecipazione alle gare d'appalto della Regione Abruzzo
+  breve: Monitoraggio regionale delle opere pubbliche
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/1998/lr98021.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - osservatorio
+- chiave: lr-abr-2004-40
+  tipo: legge_regionale
+  estremi: L.R. 12 novembre 2004, n. 40
+  titolo: Interventi regionali per promuovere l'educazione alla legalità e per garantire il diritto alla sicurezza dei cittadini
+  breve: Interventi regionali su legalità e sicurezza
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2004/lr04040.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legalita
+- chiave: lr-abr-2010-7
+  tipo: legge_regionale
+  estremi: L.R. 3 marzo 2010, n. 7
+  titolo: Disposizioni regionali in materia di espropriazione per pubblica utilità
+  breve: Procedure di esproprio regionali
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2010/lr10007/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - espropri
+- chiave: lr-abr-2011-40
+  tipo: legge_regionale
+  estremi: L.R. 2 dicembre 2011, n. 40
+  titolo: Norme per l'organizzazione e il funzionamento del Comitato Regionale Tecnico Amministrativo - Sezione Lavori pubblici
+  breve: Organo consultivo regionale sui progetti di lavori pubblici
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2011/lr11040/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-abr-2016-34
+  tipo: legge_regionale
+  estremi: L.R. 27 settembre 2016, n. 34
+  titolo: Disposizioni in materia di centrale unica di committenza regionale e modifiche alle leggi regionali 25/2000, 64/1998
+    e altre
+  breve: 'Centrale unica di committenza della Regione Abruzzo: da leggere con la L.R. 25/2023 di riordino'
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2016/lr16034/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+- chiave: lr-abr-2021-21
+  tipo: legge_regionale
+  estremi: L.R. 3 novembre 2021, n. 21
+  titolo: Disposizioni per fronteggiare l'aumento dei prezzi dei materiali nei contratti pubblici regionali
+  breve: Aumento dei prezzi dei materiali negli appalti regionali
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2021/lr21021/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - revisione prezzi
+- chiave: lr-abr-2023-25
+  tipo: legge_regionale
+  estremi: L.R. 6 giugno 2023, n. 25
+  titolo: Riordino del comparto della committenza della Regione Abruzzo
+  breve: Riordino della committenza regionale
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2023/lr23025/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+fonti_aggiornamento: []

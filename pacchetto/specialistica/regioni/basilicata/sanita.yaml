@@ -1,0 +1,110 @@
+# Elenco normativo regionale (basilicata), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: basilicata
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dgr-bas-2016-340
+  tipo: dgr
+  estremi: D.G.R. Basilicata 5 aprile 2016, n. 340
+  titolo: Disposizioni in materia di autorizzazione delle strutture sanitarie di cui agli artt. 62 e 68 della L.R. 4 marzo
+    2016, n. 5. Indirizzi applicativi
+  breve: Indirizzi applicativi per le autorizzazioni
+  urn: null
+  celex: null
+  url: "https://www.regione.basilicata.it/wp-content/uploads/giunta/docs/DOCUMENT_FILE_3043783.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - vigenza_non_certificata
+- chiave: dgr-bas-2023-360
+  tipo: dgr
+  estremi: D.G.R. Basilicata 16 giugno 2023, n. 360
+  titolo: Attivazione del sistema di autorizzazione e di accreditamento delle organizzazioni pubbliche e private per l'erogazione
+    di cure domiciliari
+  breve: Requisiti e procedura per le cure domiciliari
+  urn: null
+  celex: null
+  url: "https://www.regione.basilicata.it/wp-content/uploads/giunta/docs/DOCUMENT_FILE_3099551.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+  - vigenza_non_certificata
+- chiave: dgr-bas-2024-32
+  tipo: dgr
+  estremi: D.G.R. Basilicata 25 gennaio 2024, n. 32
+  titolo: Recepimento Decreto del Ministero della Salute del 19/12/2022
+  breve: Nuovo sistema di accreditamento e accordi contrattuali
+  urn: null
+  celex: null
+  url: "https://www.regione.basilicata.it/wp-content/uploads/giunta/docs/DOCUMENT_FILE_3102383.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: lr-bas-2000-28
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 5 aprile 2000, n. 28
+  titolo: Norme in materia di autorizzazione delle strutture sanitarie pubbliche e private
+  breve: Legge quadro sull'autorizzazione, con requisiti
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1923"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - requisiti
+- chiave: lr-bas-2008-25
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 14 ottobre 2008, n. 25
+  titolo: Disposizioni in materia di autorizzazione delle strutture sanitarie pubbliche e private
+  breve: Termini di adeguamento per le strutture della L.R. 28/2000
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1094"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+- chiave: lr-bas-2016-5
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 4 marzo 2016, n. 5
+  titolo: Collegato alla Legge di stabilità regionale 2016 (artt. 62, 68 e 70)
+  breve: 'Artt. 62, 68 e 70: regole su autorizzazione delle strutture sanitarie'
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=443"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+- chiave: lr-bas-2026-49
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 27 novembre 2026, n. 49
+  titolo: Modifica alla legge regionale 5 aprile 2000, n. 28 "Norme in materia di autorizzazione delle strutture sanitarie
+    pubbliche e private"
+  breve: Cambia la durata della verifica di compatibilità per le nuove strutture sanitarie
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=2432"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione_accreditamento
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.basilicata.it/?temi-spp=operatori%2Farea-strutture-sanitarie-pubbliche-e-private%2Fnormativa"

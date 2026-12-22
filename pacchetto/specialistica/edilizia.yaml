@@ -3,7 +3,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quella vigente;
 # 'da_verificare' = estremi o vigenza da confermare da parte dell'amministratore.
 argomento: edilizia
-versione: "2026.12.4"
+versione: 2026.12.7
 norme:
 - chiave: dpr-2001-380
   tipo: dpr
@@ -45,10 +45,10 @@ norme:
 - chiave: dm-1968-04-02-1444
   tipo: dm
   estremi: D.M. 2 aprile 1968, n. 1444
-  titolo: Limiti inderogabili di densità edilizia, di altezza, di distanza fra i fabbricati e rapporti massimi tra
-    spazi destinati agli insediamenti residenziali e produttivi e spazi pubblici o riservati alle attività collettive,
-    a verde pubblico o a parcheggi, da osservare ai fini della formazione dei nuovi strumenti urbanistici o della
-    revisione di quelli esistenti, ai sensi dell'art. 17 della legge 6 agosto 1967, n. 765
+  titolo: Limiti inderogabili di densità edilizia, di altezza, di distanza fra i fabbricati e rapporti massimi tra spazi destinati
+    agli insediamenti residenziali e produttivi e spazi pubblici o riservati alle attività collettive, a verde pubblico o
+    a parcheggi, da osservare ai fini della formazione dei nuovi strumenti urbanistici o della revisione di quelli esistenti,
+    ai sensi dell'art. 17 della legge 6 agosto 1967, n. 765
   breve: Standard urbanistici e distanze tra fabbricati
   urn: null
   celex: null
@@ -65,8 +65,8 @@ norme:
 - chiave: dm-1975-07-05
   tipo: dm
   estremi: D.M. Sanità 5 luglio 1975
-  titolo: Modificazioni alle istruzioni ministeriali 20 giugno 1896 relativamente all'altezza minima ed ai requisiti
-    igienico-sanitari principali dei locali d'abitazione
+  titolo: Modificazioni alle istruzioni ministeriali 20 giugno 1896 relativamente all'altezza minima ed ai requisiti igienico-sanitari
+    principali dei locali d'abitazione
   breve: Requisiti igienico-sanitari dei locali di abitazione
   urn: null
   celex: null
@@ -82,9 +82,9 @@ norme:
 - chiave: l-1989-122
   tipo: legge
   estremi: L. 24 marzo 1989, n. 122
-  titolo: Disposizioni in materia di parcheggi, programma triennale per le aree urbane maggiormente popolate, nonché
-    modificazioni di alcune norme del testo unico sulla disciplina della circolazione stradale, approvato con decreto
-    del Presidente della Repubblica 15 giugno 1959, n. 393
+  titolo: Disposizioni in materia di parcheggi, programma triennale per le aree urbane maggiormente popolate, nonché modificazioni
+    di alcune norme del testo unico sulla disciplina della circolazione stradale, approvato con decreto del Presidente della
+    Repubblica 15 giugno 1959, n. 393
   breve: Legge Tognoli sui parcheggi pertinenziali
   urn: "urn:nir:stato:legge:1989-03-24;122"
   celex: null
@@ -100,9 +100,9 @@ norme:
 - chiave: dlgs-2016-222
   tipo: decreto_legislativo
   estremi: D.Lgs. 25 novembre 2016, n. 222
-  titolo: Individuazione di procedimenti oggetto di autorizzazione, segnalazione certificata di inizio di attività
-    (SCIA), silenzio assenso e comunicazione e di definizione dei regimi amministrativi applicabili a determinate
-    attività e procedimenti, ai sensi dell'articolo 5 della legge 7 agosto 2015, n. 124
+  titolo: Individuazione di procedimenti oggetto di autorizzazione, segnalazione certificata di inizio di attività (SCIA),
+    silenzio assenso e comunicazione e di definizione dei regimi amministrativi applicabili a determinate attività e procedimenti,
+    ai sensi dell'articolo 5 della legge 7 agosto 2015, n. 124
   breve: SCIA 2 – Tabella A dei regimi amministrativi edilizi
   urn: "urn:nir:stato:decreto.legislativo:2016-11-25;222"
   celex: null
@@ -135,9 +135,8 @@ norme:
 - chiave: dm-2018-03-02
   tipo: dm
   estremi: D.M. Infrastrutture e trasporti 2 marzo 2018
-  titolo: Approvazione del glossario contenente l'elenco non esaustivo delle principali opere edilizie realizzabili
-    in regime di attività edilizia libera, ai sensi dell'articolo 1, comma 2, del decreto legislativo 25 novembre
-    2016, n. 222
+  titolo: Approvazione del glossario contenente l'elenco non esaustivo delle principali opere edilizie realizzabili in regime
+    di attività edilizia libera, ai sensi dell'articolo 1, comma 2, del decreto legislativo 25 novembre 2016, n. 222
   breve: Glossario dell'edilizia libera
   urn: null
   celex: null
@@ -153,8 +152,8 @@ norme:
 - chiave: intesa-2016-10-20-ret
   tipo: linee_guida
   estremi: Intesa Governo-Regioni-Comuni 20 ottobre 2016
-  titolo: Intesa concernente l'adozione del regolamento edilizio-tipo di cui all'articolo 4, comma 1-sexies, del
-    decreto del Presidente della Repubblica 6 giugno 2001, n. 380
+  titolo: Intesa concernente l'adozione del regolamento edilizio-tipo di cui all'articolo 4, comma 1-sexies, del decreto del
+    Presidente della Repubblica 6 giugno 2001, n. 380
   breve: Regolamento edilizio tipo (RET) e definizioni tecniche uniformi
   urn: null
   celex: null
@@ -168,8 +167,7 @@ norme:
 - chiave: l-1989-13
   tipo: legge
   estremi: L. 9 gennaio 1989, n. 13
-  titolo: Disposizioni per favorire il superamento e l'eliminazione delle barriere architettoniche negli edifici
-    privati
+  titolo: Disposizioni per favorire il superamento e l'eliminazione delle barriere architettoniche negli edifici privati
   breve: Barriere architettoniche negli edifici privati
   urn: "urn:nir:stato:legge:1989-01-09;13"
   celex: null
@@ -186,9 +184,9 @@ norme:
 - chiave: dm-1989-06-14-236
   tipo: dm
   estremi: D.M. Lavori pubblici 14 giugno 1989, n. 236
-  titolo: Prescrizioni tecniche necessarie a garantire l'accessibilità, l'adattabilità e la visitabilità degli edifici
-    privati e di edilizia residenziale pubblica sovvenzionata e agevolata, ai fini del superamento e dell'eliminazione
-    delle barriere architettoniche
+  titolo: Prescrizioni tecniche necessarie a garantire l'accessibilità, l'adattabilità e la visitabilità degli edifici privati
+    e di edilizia residenziale pubblica sovvenzionata e agevolata, ai fini del superamento e dell'eliminazione delle barriere
+    architettoniche
   breve: Prescrizioni tecniche su accessibilità, adattabilità e visitabilità
   urn: null
   celex: null
@@ -210,7 +208,7 @@ norme:
   breve: Chiarimenti sulla L. 13/1989
   urn: null
   celex: null
-  url: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1989/06/23/089A2548/sg"
   fonte: gu
   stato: vigente
   sostituito_da: null
@@ -221,8 +219,7 @@ norme:
 - chiave: dpr-1996-503
   tipo: dpr
   estremi: D.P.R. 24 luglio 1996, n. 503
-  titolo: Regolamento recante norme per l'eliminazione delle barriere architettoniche negli edifici, spazi e servizi
-    pubblici
+  titolo: Regolamento recante norme per l'eliminazione delle barriere architettoniche negli edifici, spazi e servizi pubblici
   breve: Barriere architettoniche negli edifici e spazi pubblici
   urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1996-07-24;503"
   celex: null
@@ -356,8 +353,8 @@ norme:
 - chiave: dlgs-2017-42
   tipo: decreto_legislativo
   estremi: D.Lgs. 17 febbraio 2017, n. 42
-  titolo: Disposizioni in materia di armonizzazione della normativa nazionale in materia di inquinamento acustico,
-    a norma dell'articolo 19, comma 2, lettere a), b), c), d), e), f) e h) della legge 30 ottobre 2014, n. 161
+  titolo: Disposizioni in materia di armonizzazione della normativa nazionale in materia di inquinamento acustico, a norma
+    dell'articolo 19, comma 2, lettere a), b), c), d), e), f) e h) della legge 30 ottobre 2014, n. 161
   breve: Armonizzazione della normativa sull'inquinamento acustico (tecnico competente)
   urn: "urn:nir:stato:decreto.legislativo:2017-02-17;42"
   celex: null
@@ -371,8 +368,8 @@ norme:
 - chiave: uni-11367
   tipo: norma_tecnica
   estremi: UNI 11367
-  titolo: Acustica in edilizia - Classificazione acustica delle unità immobiliari - Procedura di valutazione e verifica
-    in opera
+  titolo: Acustica in edilizia - Classificazione acustica delle unità immobiliari - Procedura di valutazione e verifica in
+    opera
   breve: Classificazione acustica delle unità immobiliari
   urn: null
   celex: null
@@ -388,8 +385,7 @@ norme:
 - chiave: uni-en-iso-12354
   tipo: norma_tecnica
   estremi: UNI EN ISO 12354 (serie)
-  titolo: Acustica in edilizia - Valutazione delle prestazioni acustiche di edifici a partire dalle prestazioni
-    di prodotti
+  titolo: Acustica in edilizia - Valutazione delle prestazioni acustiche di edifici a partire dalle prestazioni di prodotti
   breve: Calcolo previsionale dei requisiti acustici degli edifici
   urn: null
   celex: null
@@ -428,7 +424,7 @@ norme:
   tipo: dm
   estremi: D.M. Infrastrutture e trasporti 17 gennaio 2018
   titolo: Aggiornamento delle «Norme tecniche per le costruzioni»
-  breve: Norme tecniche per le costruzioni (NTC 2018)
+  breve: Norme tecniche per le costruzioni (NTC 2018), modificate dal D.M. 9 marzo 2023
   urn: null
   celex: null
   url: "https://www.gazzettaufficiale.it/eli/id/2018/02/20/18A00716/sg"
@@ -447,8 +443,8 @@ norme:
 - chiave: circ-2019-01-21-7
   tipo: circolare
   estremi: Circolare Min. Infrastrutture e trasporti 21 gennaio 2019, n. 7 C.S.LL.PP.
-  titolo: Istruzioni per l'applicazione dell'«Aggiornamento delle "Norme tecniche per le costruzioni"» di cui al
-    decreto ministeriale 17 gennaio 2018
+  titolo: Istruzioni per l'applicazione dell'«Aggiornamento delle "Norme tecniche per le costruzioni"» di cui al decreto ministeriale
+    17 gennaio 2018
   breve: Circolare applicativa delle NTC 2018
   urn: null
   celex: null
@@ -471,7 +467,7 @@ norme:
   breve: NTC 2008 (superate dalle NTC 2018)
   urn: null
   celex: null
-  url: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2008/02/04/08A00368/sg"
   fonte: gu
   stato: abrogato
   sostituito_da: dm-2018-01-17-ntc
@@ -482,8 +478,8 @@ norme:
 - chiave: circ-2009-02-02-617
   tipo: circolare
   estremi: Circolare Min. Infrastrutture e trasporti 2 febbraio 2009, n. 617 C.S.LL.PP.
-  titolo: Istruzioni per l'applicazione delle «Nuove norme tecniche per le costruzioni» di cui al decreto ministeriale
-    14 gennaio 2008
+  titolo: Istruzioni per l'applicazione delle «Nuove norme tecniche per le costruzioni» di cui al decreto ministeriale 14
+    gennaio 2008
   breve: Circolare applicativa delle NTC 2008
   urn: null
   celex: null
@@ -503,7 +499,7 @@ norme:
   breve: NTC 2005 (superate)
   urn: null
   celex: null
-  url: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/09/23/05A08982/sg"
   fonte: gu
   stato: abrogato
   sostituito_da: dm-2018-01-17-ntc
@@ -514,8 +510,8 @@ norme:
 - chiave: dm-1996-01-09
   tipo: dm
   estremi: D.M. Lavori pubblici 9 gennaio 1996
-  titolo: Norme tecniche per il calcolo, l'esecuzione ed il collaudo delle strutture in cemento armato, normale
-    e precompresso e per le strutture metalliche
+  titolo: Norme tecniche per il calcolo, l'esecuzione ed il collaudo delle strutture in cemento armato, normale e precompresso
+    e per le strutture metalliche
   breve: Norme tecniche c.a. e acciaio 1996 (superate)
   urn: null
   celex: null
@@ -532,8 +528,7 @@ norme:
 - chiave: dm-1996-01-16-carichi
   tipo: dm
   estremi: D.M. Lavori pubblici 16 gennaio 1996
-  titolo: Norme tecniche relative ai «Criteri generali per la verifica di sicurezza delle costruzioni e dei carichi
-    e sovraccarichi»
+  titolo: Norme tecniche relative ai «Criteri generali per la verifica di sicurezza delle costruzioni e dei carichi e sovraccarichi»
   breve: Carichi e sovraccarichi 1996 (superato)
   urn: null
   celex: null
@@ -564,9 +559,9 @@ norme:
 - chiave: dm-1988-03-11
   tipo: dm
   estremi: D.M. Lavori pubblici 11 marzo 1988
-  titolo: Norme tecniche riguardanti le indagini sui terreni e sulle rocce, la stabilità dei pendii naturali e delle
-    scarpate, i criteri generali e le prescrizioni per la progettazione, l'esecuzione e il collaudo delle opere
-    di sostegno delle terre e delle opere di fondazione
+  titolo: Norme tecniche riguardanti le indagini sui terreni e sulle rocce, la stabilità dei pendii naturali e delle scarpate,
+    i criteri generali e le prescrizioni per la progettazione, l'esecuzione e il collaudo delle opere di sostegno delle terre
+    e delle opere di fondazione
   breve: Geotecnica e fondazioni 1988 (superato)
   urn: null
   celex: null
@@ -582,8 +577,7 @@ norme:
 - chiave: l-1971-1086
   tipo: legge
   estremi: L. 5 novembre 1971, n. 1086
-  titolo: Norme per la disciplina delle opere di conglomerato cementizio armato, normale e precompresso ed a struttura
-    metallica
+  titolo: Norme per la disciplina delle opere di conglomerato cementizio armato, normale e precompresso ed a struttura metallica
   breve: Opere in c.a. e a struttura metallica (in gran parte trasfusa nel D.P.R. 380/2001)
   urn: "urn:nir:stato:legge:1971-11-05;1086"
   celex: null
@@ -616,8 +610,8 @@ norme:
 - chiave: opcm-2003-03-20-3274
   tipo: dpcm
   estremi: Ordinanza P.C.M. 20 marzo 2003, n. 3274
-  titolo: Primi elementi in materia di criteri generali per la classificazione sismica del territorio nazionale
-    e di normative tecniche per le costruzioni in zona sismica
+  titolo: Primi elementi in materia di criteri generali per la classificazione sismica del territorio nazionale e di normative
+    tecniche per le costruzioni in zona sismica
   breve: Classificazione sismica del territorio (parti tecniche superate dalle NTC)
   urn: null
   celex: null
@@ -633,8 +627,7 @@ norme:
 - chiave: opcm-2003-10-02-3316
   tipo: dpcm
   estremi: Ordinanza P.C.M. 2 ottobre 2003, n. 3316
-  titolo: Modifiche ed integrazioni all'ordinanza del Presidente del Consiglio dei Ministri n. 3274 del 20 marzo
-    2003
+  titolo: Modifiche ed integrazioni all'ordinanza del Presidente del Consiglio dei Ministri n. 3274 del 20 marzo 2003
   breve: Modifiche all'OPCM 3274/2003
   urn: null
   celex: null
@@ -650,9 +643,9 @@ norme:
 - chiave: dpc-2003-10-21
   tipo: dm
   estremi: Decreto Capo Dipartimento Protezione civile 21 ottobre 2003
-  titolo: Disposizioni attuative dell'art. 2, commi 2, 3 e 4, dell'ordinanza del Presidente del Consiglio dei Ministri
-    n. 3274 del 20 marzo 2003
-  breve: "Edifici strategici e rilevanti: elenchi e verifiche sismiche"
+  titolo: Disposizioni attuative dell'art. 2, commi 2, 3 e 4, dell'ordinanza del Presidente del Consiglio dei Ministri n.
+    3274 del 20 marzo 2003
+  breve: 'Edifici strategici e rilevanti: elenchi e verifiche sismiche'
   urn: null
   celex: null
   url: "https://www.gazzettaufficiale.it/eli/id/2003/10/29/03A11625/sg"
@@ -669,9 +662,9 @@ norme:
 - chiave: dm-2017-02-28-58
   tipo: dm
   estremi: D.M. Infrastrutture e trasporti 28 febbraio 2017, n. 58
-  titolo: Sisma Bonus - Linee guida per la classificazione del rischio sismico delle costruzioni nonché le modalità
-    per l'attestazione, da parte di professionisti abilitati, dell'efficacia degli interventi effettuati
-  breve: Linee guida per la classificazione del rischio sismico
+  titolo: Sisma Bonus - Linee guida per la classificazione del rischio sismico delle costruzioni nonché le modalità per l'attestazione,
+    da parte di professionisti abilitati, dell'efficacia degli interventi effettuati
+  breve: Linee guida per la classificazione del rischio sismico, modificate dai D.M. 65/2017 e 24/2020 (e 329/2020)
   urn: null
   celex: null
   url: "https://www.mit.gov.it/normativa/decreto-ministeriale-numero-58-del-28022017"
@@ -848,9 +841,10 @@ norme:
 - chiave: reg-ue-2011-305
   tipo: regolamento_ue
   estremi: Regolamento (UE) n. 305/2011
-  titolo: Regolamento che fissa condizioni armonizzate per la commercializzazione dei prodotti da costruzione e
-    che abroga la direttiva 89/106/CEE del Consiglio
-  breve: Prodotti da costruzione (CPR) – marcatura CE
+  titolo: Regolamento che fissa condizioni armonizzate per la commercializzazione dei prodotti da costruzione e che abroga
+    la direttiva 89/106/CEE del Consiglio
+  breve: 'Vecchio CPR: abrogato dall''8 gennaio 2026, salvo gli articoli e gli allegati III e V che restano fino all''8 gennaio
+    2040'
   urn: null
   celex: 32011R0305
   url: null
@@ -863,8 +857,8 @@ norme:
 - chiave: reg-ue-2024-3110
   tipo: regolamento_ue
   estremi: Regolamento (UE) 2024/3110
-  titolo: Regolamento che fissa norme armonizzate per la commercializzazione dei prodotti da costruzione e abroga
-    il regolamento (UE) n. 305/2011
+  titolo: Regolamento che fissa norme armonizzate per la commercializzazione dei prodotti da costruzione e abroga il regolamento
+    (UE) n. 305/2011
   breve: Nuovo regolamento prodotti da costruzione (applicazione graduale)
   urn: null
   celex: 32024R3110
@@ -878,8 +872,8 @@ norme:
 - chiave: dlgs-2017-106
   tipo: decreto_legislativo
   estremi: D.Lgs. 16 giugno 2017, n. 106
-  titolo: Adeguamento della normativa nazionale alle disposizioni del regolamento (UE) n. 305/2011, che fissa condizioni
-    armonizzate per la commercializzazione dei prodotti da costruzione e che abroga la direttiva 89/106/CEE
+  titolo: Adeguamento della normativa nazionale alle disposizioni del regolamento (UE) n. 305/2011, che fissa condizioni armonizzate
+    per la commercializzazione dei prodotti da costruzione e che abroga la direttiva 89/106/CEE
   breve: Attuazione nazionale del regolamento prodotti da costruzione
   urn: "urn:nir:stato:decreto.legislativo:2017-06-16;106"
   celex: null
@@ -893,8 +887,8 @@ norme:
 - chiave: dir-1989-106
   tipo: direttiva_ue
   estremi: Direttiva 89/106/CEE
-  titolo: Direttiva relativa al ravvicinamento delle disposizioni legislative, regolamentari e amministrative degli
-    Stati Membri concernenti i prodotti da costruzione
+  titolo: Direttiva relativa al ravvicinamento delle disposizioni legislative, regolamentari e amministrative degli Stati
+    Membri concernenti i prodotti da costruzione
   breve: Direttiva prodotti da costruzione (CPD)
   urn: null
   celex: 31989L0106
@@ -941,8 +935,8 @@ norme:
 - chiave: dpr-2017-31
   tipo: dpr
   estremi: D.P.R. 13 febbraio 2017, n. 31
-  titolo: Regolamento recante individuazione degli interventi esclusi dall'autorizzazione paesaggistica o sottoposti
-    a procedura autorizzatoria semplificata
+  titolo: Regolamento recante individuazione degli interventi esclusi dall'autorizzazione paesaggistica o sottoposti a procedura
+    autorizzatoria semplificata
   breve: Autorizzazione paesaggistica semplificata
   urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2017-02-13;31"
   celex: null
@@ -961,8 +955,8 @@ norme:
   tipo: dpcm
   estremi: D.P.C.M. 12 dicembre 2005
   titolo: Individuazione della documentazione necessaria alla verifica della compatibilità paesaggistica degli interventi
-    proposti, ai sensi dell'articolo 146, comma 3, del Codice dei beni culturali e del paesaggio di cui al decreto
-    legislativo 22 gennaio 2004, n. 42
+    proposti, ai sensi dell'articolo 146, comma 3, del Codice dei beni culturali e del paesaggio di cui al decreto legislativo
+    22 gennaio 2004, n. 42
   breve: Relazione paesaggistica
   urn: null
   celex: null
@@ -991,8 +985,8 @@ norme:
 - chiave: dlgs-1999-490
   tipo: decreto_legislativo
   estremi: D.Lgs. 29 ottobre 1999, n. 490
-  titolo: Testo unico delle disposizioni legislative in materia di beni culturali e ambientali, a norma dell'articolo
-    1 della legge 8 ottobre 1997, n. 352
+  titolo: Testo unico delle disposizioni legislative in materia di beni culturali e ambientali, a norma dell'articolo 1 della
+    legge 8 ottobre 1997, n. 352
   breve: Testo unico beni culturali 1999 (sostituito)
   urn: "urn:nir:stato:decreto.legislativo:1999-10-29;490"
   celex: null
@@ -1021,8 +1015,7 @@ norme:
 - chiave: dm-2017-05-15-arte
   tipo: dm
   estremi: D.M. Infrastrutture e trasporti 15 maggio 2017
-  titolo: Linee guida per l'applicazione della legge 29 luglio 1949, n. 717, recante norme per l'arte negli edifici
-    pubblici
+  titolo: Linee guida per l'applicazione della legge 29 luglio 1949, n. 717, recante norme per l'arte negli edifici pubblici
   breve: Linee guida sull'arte negli edifici pubblici
   urn: null
   celex: null
@@ -1038,8 +1031,7 @@ norme:
 - chiave: dlgs-1992-502
   tipo: decreto_legislativo
   estremi: D.Lgs. 30 dicembre 1992, n. 502
-  titolo: Riordino della disciplina in materia sanitaria, a norma dell'articolo 1 della legge 23 ottobre 1992, n.
-    421
+  titolo: Riordino della disciplina in materia sanitaria, a norma dell'articolo 1 della legge 23 ottobre 1992, n. 421
   breve: Riordino del SSN (autorizzazione e accreditamento, artt. 8-bis ss.)
   urn: "urn:nir:stato:decreto.legislativo:1992-12-30;502"
   celex: null
@@ -1055,9 +1047,9 @@ norme:
 - chiave: dpr-1997-01-14
   tipo: dpr
   estremi: D.P.R. 14 gennaio 1997
-  titolo: Approvazione dell'atto di indirizzo e coordinamento alle regioni e alle province autonome di Trento e
-    di Bolzano, in materia di requisiti strutturali, tecnologici ed organizzativi minimi per l'esercizio delle attività
-    sanitarie da parte delle strutture pubbliche e private
+  titolo: Approvazione dell'atto di indirizzo e coordinamento alle regioni e alle province autonome di Trento e di Bolzano,
+    in materia di requisiti strutturali, tecnologici ed organizzativi minimi per l'esercizio delle attività sanitarie da parte
+    delle strutture pubbliche e private
   breve: Requisiti minimi strutturali, tecnologici e organizzativi delle strutture sanitarie
   urn: null
   celex: null
@@ -1074,8 +1066,8 @@ norme:
 - chiave: dm-2015-04-02-70
   tipo: dm
   estremi: D.M. Salute 2 aprile 2015, n. 70
-  titolo: Regolamento recante definizione degli standard qualitativi, strutturali, tecnologici e quantitativi relativi
-    all'assistenza ospedaliera
+  titolo: Regolamento recante definizione degli standard qualitativi, strutturali, tecnologici e quantitativi relativi all'assistenza
+    ospedaliera
   breve: Standard dell'assistenza ospedaliera
   urn: "urn:nir:stato:decreto:2015-04-02;70"
   celex: null
@@ -1090,8 +1082,8 @@ norme:
 - chiave: dm-2022-05-23-77
   tipo: dm
   estremi: D.M. Salute 23 maggio 2022, n. 77
-  titolo: Regolamento recante la definizione di modelli e standard per lo sviluppo dell'assistenza territoriale
-    nel Servizio sanitario nazionale
+  titolo: Regolamento recante la definizione di modelli e standard per lo sviluppo dell'assistenza territoriale nel Servizio
+    sanitario nazionale
   breve: Standard dell'assistenza territoriale (Case e Ospedali di comunità)
   urn: "urn:nir:stato:decreto:2022-05-23;77"
   celex: null
@@ -1106,8 +1098,8 @@ norme:
 - chiave: circ-1974-11-22-13011
   tipo: circolare
   estremi: Circolare Min. Lavori pubblici 22 novembre 1974, n. 13011
-  titolo: Requisiti fisico-tecnici per le costruzioni edilizie ospedaliere. Proprietà termiche, igrometriche, di
-    ventilazione e di illuminazione
+  titolo: Requisiti fisico-tecnici per le costruzioni edilizie ospedaliere. Proprietà termiche, igrometriche, di ventilazione
+    e di illuminazione
   breve: Requisiti fisico-tecnici degli ospedali
   urn: null
   celex: null
@@ -1220,8 +1212,8 @@ norme:
 - chiave: dm-1993-08-03-rm
   tipo: dm
   estremi: D.M. Sanità 3 agosto 1993
-  titolo: Aggiornamento di alcune norme concernenti l'autorizzazione all'installazione ed all'uso di apparecchiature
-    diagnostiche a risonanza magnetica
+  titolo: Aggiornamento di alcune norme concernenti l'autorizzazione all'installazione ed all'uso di apparecchiature diagnostiche
+    a risonanza magnetica
   breve: Aggiornamento dei vecchi standard RM
   urn: null
   celex: null
@@ -1237,8 +1229,8 @@ norme:
 - chiave: dm-1975-12-18
   tipo: dm
   estremi: D.M. Lavori pubblici 18 dicembre 1975
-  titolo: Norme tecniche aggiornate relative all'edilizia scolastica, ivi compresi gli indici di funzionalità didattica,
-    edilizia ed urbanistica, da osservarsi nella esecuzione di opere di edilizia scolastica
+  titolo: Norme tecniche aggiornate relative all'edilizia scolastica, ivi compresi gli indici di funzionalità didattica, edilizia
+    ed urbanistica, da osservarsi nella esecuzione di opere di edilizia scolastica
   breve: Norme tecniche per l'edilizia scolastica
   urn: null
   celex: null
@@ -1253,8 +1245,8 @@ norme:
 - chiave: accordo-2003-01-16-piscine
   tipo: linee_guida
   estremi: Accordo Stato-Regioni 16 gennaio 2003
-  titolo: Accordo tra il Ministro della salute, le Regioni e le Province autonome di Trento e di Bolzano sugli aspetti
-    igienico-sanitari per la costruzione, la manutenzione e la vigilanza delle piscine a uso natatorio
+  titolo: Accordo tra il Ministro della salute, le Regioni e le Province autonome di Trento e di Bolzano sugli aspetti igienico-sanitari
+    per la costruzione, la manutenzione e la vigilanza delle piscine a uso natatorio
   breve: Requisiti igienico-sanitari delle piscine
   urn: null
   celex: null
@@ -1270,8 +1262,7 @@ norme:
 - chiave: uni-10637
   tipo: norma_tecnica
   estremi: UNI 10637
-  titolo: Piscine - Requisiti degli impianti di circolazione, filtrazione, disinfezione e trattamento dell'acqua
-    di piscina
+  titolo: Piscine - Requisiti degli impianti di circolazione, filtrazione, disinfezione e trattamento dell'acqua di piscina
   breve: Impianti di trattamento acqua delle piscine
   urn: null
   celex: null
@@ -1287,8 +1278,8 @@ norme:
 - chiave: uni-11257
   tipo: norma_tecnica
   estremi: UNI 11257
-  titolo: Manutenzione dei patrimoni immobiliari - Criteri per la stesura del piano e del programma di manutenzione
-    dei beni edilizi - Linee guida
+  titolo: Manutenzione dei patrimoni immobiliari - Criteri per la stesura del piano e del programma di manutenzione dei beni
+    edilizi - Linee guida
   breve: Piano e programma di manutenzione degli edifici
   urn: null
   celex: null
@@ -1381,14 +1372,3836 @@ norme:
   - global_service
   tecnodb:
   - Sicurezza/manutenzione/UNI/UNI 11136 2004 IT global x imm.pdf
+- chiave: cei-en-50399
+  tipo: norma_tecnica
+  estremi: CEI EN 50399 (EN 50399:2022)
+  titolo: Metodi di prova comuni per cavi in condizione di incendio - Rilascio di calore e fumo
+  breve: Prova di rilascio di calore e fumo per la classificazione dei cavi
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cavi
+- chiave: cei-en-50575
+  tipo: norma_tecnica
+  estremi: CEI EN 50575 (EN 50575:2014+A1:2016)
+  titolo: Cavi per applicazioni generali nelle costruzioni soggetti a prescrizioni di reazione al fuoco
+  breve: Norma armonizzata CPR per marcatura CE e DoP dei cavi
+  urn: null
+  celex: null
+  url: null
+  fonte: cei
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cavi
+- chiave: cen-ts-1187
+  tipo: norma_tecnica
+  estremi: CEN/TS 1187:2012
+  titolo: Metodi di prova per tetti esposti a incendio esterno
+  breve: Quattro metodi di prova (t1-t4) delle coperture
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - tetti
+- chiave: circ-2010-09-08-7617-stc
+  tipo: circolare
+  estremi: Circolare CSLLPP – STC 8 settembre 2010, n. 7617/STC
+  titolo: Criteri per il rilascio dell'autorizzazione ai Laboratori per l'esecuzione e certificazione di prove sui materiali
+    da costruzione di cui all'art. 59 del D.P.R. n. 380/2001
+  breve: Laboratori ufficiali per le prove sui materiali strutturali
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/Circolare%207617-STC%20del%20080910%20prove%20materiali_0.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - prove
+  - vigenza_non_certificata
+- chiave: circ-2010-09-08-7618-stc
+  tipo: circolare
+  estremi: Circolare CSLLPP – STC 8 settembre 2010, n. 7618/STC
+  titolo: Criteri per il rilascio dell'autorizzazione ai Laboratori per l'esecuzione e certificazione di prove su terre e
+    rocce di cui all'art. 59 del D.P.R. n. 380/2001
+  breve: Laboratori ufficiali per le prove geotecniche
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/Circolare%207618-STC%20del%20080910%20terre%20e%20rocce_0.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - geotecnica
+  - prove
+  - vigenza_non_certificata
+- chiave: circ-2019-12-03-633-stc
+  tipo: circolare
+  estremi: Circolare CSLLPP – STC 3 dicembre 2019, n. 633/STC (testo coordinato con D.P. 66/2026)
+  titolo: Criteri per il rilascio dell'autorizzazione ai Laboratori per prove e controlli sui materiali da costruzione su
+    strutture e costruzioni esistenti di cui all'art. 59, comma 2, del D.P.R. n. 380/2001
+  breve: Laboratori autorizzati per prove su strutture esistenti; testo aggiornato dal D.P. 6 marzo 2026, n. 66
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/TESTO%20COORD.%20CIRCOLARE%20N.%20633_2019_STC%20DI%20CUI%20AL%20DECR.PRES_.CSLP%20N.66_2026_0.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - prove
+  - costruzioni_esistenti
+  - vigenza_non_certificata
+- chiave: com-2018-11-16-ead
+  tipo: linee_guida
+  estremi: Comunicazione della Commissione del 16 novembre 2018 (EAD)
+  titolo: Comunicazione della Commissione nell’ambito dell’applicazione del regolamento (UE) n. 305/2011 del Parlamento europeo
+    e del Consiglio che fissa condizioni armonizzate per la commercializzazione dei prodotti da costruzione e che abroga la
+    direttiva 89/106/CEE del Consiglio (Pubblicazione dei riferimenti dei documenti per la valutazione europea a norma dell’articolo
+    22 del regolamento (UE) n. 305/2011)
+  breve: Ultimo elenco generale dei documenti per la valutazione europea (EAD) prima della dec. 2019/450
+  urn: null
+  celex: null
+  url: "https://publications.europa.eu/resource/celex/52018XC1116%2801%29"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - ead
+- chiave: com-2018-c-92-cpr
+  tipo: linee_guida
+  estremi: Comunicazione della Commissione del 9 marzo 2018 (GU C 92)
+  titolo: Comunicazione della Commissione nell'ambito dell'applicazione del regolamento (UE) n. 305/2011 del Parlamento europeo
+    e del Consiglio che fissa condizioni armonizzate per la commercializzazione dei prodotti da costruzione e che abroga la
+    direttiva 89/106/CEE del Consiglio (Pubblicazione di titoli e riferimenti di norme armonizzate ai sensi della normativa
+    dell'Unione sull'armonizzazione) In caso di conflitto, le disposizioni di cui al regolamento (UE) n. 305/2011 prevalgono
+    su quelle delle norme armonizzate
+  breve: 'Elenco generale delle norme armonizzate CPR: contiene EN 54, 12101, 12259, 12094, 1125, 179, 16034, 50575. Ancora
+    la base, integrata dalla dec. 2019/451'
+  urn: null
+  celex: null
+  url: "https://publications.europa.eu/resource/celex/52018XC0309%2809%29"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - norme_armonizzate
+- chiave: com-2025-772-piano-cpr
+  tipo: linee_guida
+  estremi: Comunicazione COM(2025) 772 del 16 dicembre 2025
+  titolo: COMUNICAZIONE DELLA COMMISSIONE (Primo) Piano di lavoro del CPR per il periodo 2026-2029
+  breve: 'Piano di lavoro CPR 2026-2029: tempi delle nuove norme armonizzate per famiglia, impianti antincendio e prodotti
+    tagliafuoco compresi'
+  urn: null
+  celex: null
+  url: "https://publications.europa.eu/resource/celex/52025DC0772"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+- chiave: com-ue-2022-c-247-01
+  tipo: linee_guida
+  estremi: Comunicazione della Commissione 2022/C 247/01
+  titolo: La guida blu all'attuazione della normativa UE sui prodotti 2022
+  breve: 'Guida blu: ruoli, marcatura CE, dichiarazione UE, immissione sul mercato e messa in servizio, prodotti modificati'
+  urn: null
+  celex: null
+  url: "https://publications.europa.eu/resource/celex/52022XC0629%2804%29"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - marcatura_ce
+  - guida
+  - vigenza_non_certificata
+- chiave: cslp-2008-cls-prove-non-distruttive
+  tipo: linee_guida
+  estremi: Linee guida CSLLPP – STC, calcestruzzo strutturale, febbraio 2008
+  titolo: Linee guida per la messa in opera del calcestruzzo strutturale e per la valutazione delle caratteristiche meccaniche
+    del calcestruzzo indurito mediante prove non distruttive
+  breve: Getto e prove in opera del calcestruzzo
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/Linee%20Guida%20%20-%20Calcestruzzo%20strutturale%20-%20messa%20in%20opera%20e%20prove%20non%20distruttive_0.pdf"
+  fonte: mit
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - strutture
+  - prove
+  - vigenza_non_certificata
+- chiave: cslp-2009-frp-progettazione
+  tipo: linee_guida
+  estremi: Linee guida CSLLPP 24 luglio 2009 – progettazione rinforzi FRP
+  titolo: Linee guida per la Progettazione, l'Esecuzione ed il Collaudo di Interventi di Rinforzo di strutture di c.a., c.a.p.
+    e murarie mediante FRP
+  breve: Progetto e collaudo dei rinforzi FRP su strutture esistenti
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/Linee%20Guida%20approvate%20FRP%20prog%202009.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - costruzioni_esistenti
+  - vigenza_non_certificata
+- chiave: cslp-2011-pannelli-casseri
+  tipo: linee_guida
+  estremi: Linee guida CSLLPP – STC, pannelli portanti con blocchi cassero, luglio 2011
+  titolo: Linee guida per sistemi costruttivi a pannelli portanti basati sull'impiego di blocchi cassero e calcestruzzo debolmente
+    armato gettato in opera
+  breve: Progetto dei sistemi a blocchi cassero e calcestruzzo debolmente armato
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/LLGGPannelli_FIN_Lug11_0.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - vigenza_non_certificata
+- chiave: cslp-2011-tiranti-attivi
+  tipo: linee_guida
+  estremi: Linea guida CSLLPP – STC, tiranti attivi, 2011
+  titolo: Linea guida per la certificazione di idoneità tecnica dei tiranti di ancoraggio per uso geotecnico di tipo attivo
+  breve: 'Tiranti di ancoraggio attivi: certificato di idoneità tecnica'
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/Linee%20Guida%20Ancoraggi%20ATTIVI_2011.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - geotecnica
+  - materiali
+  - vigenza_non_certificata
+- chiave: cslp-2019-293-frp
+  tipo: linee_guida
+  estremi: Decreto Presidente CSLLPP 29 maggio 2019, n. 293 – Linea guida FRP (maggio 2019)
+  titolo: Linea guida per la identificazione, la qualificazione ed il controllo di accettazione di compositi fibrorinforzati
+    a matrice polimerica (FRP)
+  breve: Versione precedente, sostituita da quella di luglio 2026
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/Linea%20Guida%20Qualificazione%20FRP_maggio%202019.pdf"
+  fonte: mit
+  stato: abrogato
+  sostituito_da: Decreto Presidente CSLLPP 11 agosto 2026, n. 248
+  etichette:
+  - strutture
+  - materiali
+- chiave: cslp-2019-crm
+  tipo: linee_guida
+  estremi: Linea guida CSLLPP – STC, intonaco armato CRM, maggio 2019
+  titolo: Linea Guida per la identificazione, la qualificazione ed il controllo di accettazione dei sistemi a rete preformata
+    in materiali compositi fibrorinforzati a matrice polimerica da utilizzarsi con la tecnica dell'intonaco armato CRM
+  breve: Qualificazione e accettazione dei sistemi per intonaco armato CRM
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/Linea%20Guida%20CRM_Maggio%202019.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - materiali
+  - vigenza_non_certificata
+- chiave: cslp-2019-frcm-progettazione
+  tipo: linee_guida
+  estremi: Linea guida CSLLPP – STC, progettazione FRCM, ottobre 2019
+  titolo: Linea Guida per la progettazione, l'esecuzione e la manutenzione di interventi di consolidamento strutturale mediante
+    l'utilizzo di sistemi di rinforzo FRCM
+  breve: Come progettare, eseguire e mantenere i rinforzi FRCM
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/LG%20Progettazione%20FRCM.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - costruzioni_esistenti
+  - vigenza_non_certificata
+- chiave: cslp-2020-ancoraggi-passivi
+  tipo: linee_guida
+  estremi: Linea guida CSLLPP – STC, ancoraggi passivi, ottobre 2020
+  titolo: Linea guida per la identificazione, la qualificazione e il controllo di accettazione di sistemi di ancoraggio di
+    tipo passivo per uso geotecnico realizzati con barre piene e barre cave auto-perforanti d'acciaio
+  breve: 'Barre di ancoraggio passive: qualificazione e accettazione'
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/Linee%20Guida%20Ancoraggi%20PASSIVI_Ottobre%202020.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - geotecnica
+  - materiali
+  - vigenza_non_certificata
+- chiave: cslp-2021-barre-frp
+  tipo: linee_guida
+  estremi: Linea guida CSLLPP – STC, barre e staffe in composito, dicembre 2021
+  titolo: Linea guida per l'identificazione, la qualificazione e l'accettazione di barre e staffe in composito fibrorinforzato
+    per uso strutturale
+  breve: Barre e staffe in FRP per il calcestruzzo armato
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/Linea%20Guida%20%28barre%20FRP%29_dicembre%202021.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - materiali
+  - vigenza_non_certificata
+- chiave: cslp-2021-frc-qualificazione
+  tipo: linee_guida
+  estremi: Linea guida CSLLPP – STC, calcestruzzi FRC, aggiornamento novembre 2021
+  titolo: Linea guida per l'identificazione, la qualificazione, la certificazione di valutazione tecnica ed il controllo di
+    accettazione dei calcestruzzi fibrorinforzati FRC
+  breve: Qualificazione e accettazione dei calcestruzzi fibrorinforzati
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/LG%20Qualificazione%20FRC%20%28agg.%20Nov.2021%29_pubblicata.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - materiali
+  - vigenza_non_certificata
+- chiave: cslp-2022-frc-progettazione
+  tipo: linee_guida
+  estremi: Linee guida CSLLPP – STC, progettazione FRC, maggio 2022
+  titolo: Linee guida per la progettazione, messa in opera, controllo e collaudo di elementi strutturali in calcestruzzo fibrorinforzato
+    con fibre di acciaio o polimeriche
+  breve: Progetto, getto, controllo e collaudo di elementi in FRC
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/Linee%20Guida%20progettazione%20FRC_maggio%202022.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - vigenza_non_certificata
+- chiave: cslp-2022-frcm-qualificazione
+  tipo: linee_guida
+  estremi: Linea guida CSLLPP – STC, FRCM, aggiornamento febbraio 2022
+  titolo: Linea Guida per la identificazione, la qualificazione ed il controllo di accettazione di compositi fibrorinforzati
+    a matrice inorganica (FRCM) da utilizzarsi per il consolidamento strutturale di costruzioni esistenti
+  breve: Qualificazione e accettazione dei rinforzi FRCM
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/Linea%20Guida%20Qualificazione%20FRCM_2022_pubblicato.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - materiali
+  - vigenza_non_certificata
+- chiave: cslp-2026-147-ritenuta
+  tipo: linee_guida
+  estremi: Decreto Presidente CSLLPP 28 maggio 2026, n. 147 – Linee guida sistemi di ritenuta in acciaio
+  titolo: Linee guida sistemi di ritenuta in acciaio per interventi di contenimento delle terre
+  breve: Certificato di valutazione tecnica dei sistemi in acciaio per il contenimento delle terre
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/LL%20GG%20SIST.%20DI%20RITEN.%20IN%20ACCIAIO%20PER%20CONT.%20TERRE%20-%20Procedura%20CVT_10.04.2026.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - geotecnica
+  - materiali
+  - vigenza_non_certificata
+- chiave: cslp-2026-169-travi
+  tipo: linee_guida
+  estremi: Decreto Presidente CSLLPP 18 giugno 2026, n. 169 – Linee guida travi tralicciate (maggio 2026)
+  titolo: Linee guida per l'identificazione, la qualificazione e l'utilizzo di travi tralicciate in acciaio conglobate nel
+    getto di calcestruzzo collaborante e procedure per il rilascio dell'autorizzazione all'impiego
+  breve: Qualificazione e impiego delle travi tralicciate miste
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/LLGG%20TRAVI%20TRALICCIATE%20-%20AGGIORNAMENTO%20MAGGIO%202026.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - materiali
+  - vigenza_non_certificata
+- chiave: cslp-2026-248-frp
+  tipo: linee_guida
+  estremi: Decreto Presidente CSLLPP 11 agosto 2026, n. 248 – Linea guida FRP (luglio 2026)
+  titolo: Linea guida per la identificazione, la qualificazione ed il controllo di accettazione di compositi fibrorinforzati
+    a matrice polimerica (FRP) da utilizzarsi per il consolidamento strutturale di costruzioni esistenti
+  breve: Qualificazione e accettazione in cantiere dei rinforzi FRP; sostituisce la linea guida del 2019 (D.P. 293/2019)
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/LLGG_Qualificazione%20FRP_AGGIORN.%20LUGLIO%202026_A.G.%2013.07.2026.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - materiali
+  - vigenza_non_certificata
+- chiave: cslp-cls-preconfezionato
+  tipo: linee_guida
+  estremi: Linee guida CSLLPP – STC, calcestruzzo preconfezionato
+  titolo: Linee guida per la produzione, il trasporto ed il controllo del calcestruzzo preconfezionato
+  breve: Requisiti del calcestruzzo preconfezionato, dalla centrale alla consegna
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/Linee%20guida%20per%20la%20produzione%2C%20il%20trasporto%20ed%20il%20controllo%20del%20calcestruzzo%20preconfezionato.pdf"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - materiali
+  - vigenza_non_certificata
+- chiave: cslp-legno-strutturale
+  tipo: linee_guida
+  estremi: Linee guida CSLLPP – STC, prodotti innovativi in legno
+  titolo: Linee Guida per la certificazione dell'idoneità tecnica all'impiego di materiali e prodotti innovativi in legno
+    per uso strutturale
+  breve: Idoneità tecnica dei prodotti strutturali in legno non coperti da norma
+  urn: null
+  celex: null
+  url: "https://cslp.mit.gov.it/sites/default/files/LG%20Legno%20Testo%20approvato_0.pdf"
+  fonte: mit
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - strutture
+  - materiali
+  - vigenza_non_certificata
+- chiave: dcdpc-2026-04-03-1149
+  tipo: dm
+  estremi: Decreto Capo Dip. Protezione civile 3 aprile 2026, n. 1149
+  titolo: Attuazione dell'articolo 11 del decreto-legge 28 aprile 2009, n. 39. Criteri di programmazione delle risorse annualità
+    2024, 2025 e 2026
+  breve: Contributi per il rischio sismico di edifici e opere pubbliche strategiche, annualità 2024-2026
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/05/25/26A02570/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - finanziamenti
+  - vigenza_non_certificata
+- chiave: dec-1994-611
+  tipo: decisione_ue
+  estremi: Decisione 94/611/CE del 9 settembre 1994
+  titolo: '94/611/CE: Decisione della Commissione, del 9 settembre 1994, che attua l''articolo 20 della direttiva 89/106/CEE
+    sui prodotti da costruzione'
+  breve: Primo sistema europeo di classi di reazione al fuoco, sostituito dalla decisione 2000/147/CE
+  urn: null
+  celex: 31994D0611
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: dec-2000-147
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+- chiave: dec-1995-467
+  tipo: decisione_ue
+  estremi: Decisione 95/467/CE del 24 ottobre 1995
+  titolo: '95/467/CE: Decisione della Commissione, del 24 ottobre 1995, recante applicazione dell''articolo 20, paragrafo
+    2 della direttiva 89/106/CEE del Consiglio sui prodotti da costruzione'
+  breve: 'Sistema di attestazione della conformità per: camini e condotti fumari, prodotti di gesso, appoggi strutturali'
+  urn: null
+  celex: 31995D0467
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - camini
+  - gesso
+  - reazione_al_fuoco
+- chiave: dec-1996-577
+  tipo: decisione_ue
+  estremi: Decisione 96/577/CE del 24 giugno 1996
+  titolo: '96/577/CE: Decisione della Commissione del 24 giugno 1996 relativa alla procedura per l''attuazione di conformità
+    dei prodotti di costruzione, a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio, riguardo
+    ai sistemi fissi antincendio'
+  breve: 'Sistema di attestazione della conformità per: impianti fissi antincendio: rivelazione e allarme, idranti e naspi,
+    sprinkler, schiuma, polvere, gas, controllo fumo e calore, antiesplosione'
+  urn: null
+  celex: 31996D0577
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - rivelazione
+  - impianti_estinzione
+  - evacuatori_fumo
+  - reazione_al_fuoco
+- chiave: dec-1996-578
+  tipo: decisione_ue
+  estremi: Decisione 96/578/CE del 24 giugno 1996
+  titolo: '96/578/CE: Decisione della Commissione del 24 giugno 1996 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione, a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio, riguardo
+    ai prodotti igienico-sanitari'
+  breve: 'Sistema di attestazione della conformità per: apparecchi igienico-sanitari'
+  urn: null
+  celex: 31996D0578
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - sanitari
+  - reazione_al_fuoco
+- chiave: dec-1996-579
+  tipo: decisione_ue
+  estremi: Decisione 96/579/CE del 24 giugno 1996
+  titolo: '96/579/CE: Decisione della Commissione del 24 giugno 1996 relativa alla procedura per l''attestazione di conformità
+    dei prodotti di costruzione, a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio, riguardo
+    alle attrezzature fisse per la circolazione stradale'
+  breve: 'Sistema di attestazione della conformità per: attrezzature fisse per la circolazione stradale'
+  urn: null
+  celex: 31996D0579
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - strade
+- chiave: dec-1996-580
+  tipo: decisione_ue
+  estremi: Decisione 96/580/CE del 24 giugno 1996
+  titolo: '96/580/CE: Decisione della Commissione del 24 giugno 1996 relativa alla procedura per l''attuazione di conformità
+    dei prodotti di costruzione, a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio, riguardo
+    ai sistemi di tamponamento'
+  breve: 'Sistema di attestazione della conformità per: facciate continue (sistemi di tamponamento)'
+  urn: null
+  celex: 31996D0580
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - facciate
+  - reazione_al_fuoco
+- chiave: dec-1996-582
+  tipo: decisione_ue
+  estremi: Decisione 96/582/CE del 24 giugno 1996
+  titolo: '96/582/CE: Decisione della Commissione del 24 giugno 1996 relativa alla procedura per l''attuazione di conformità
+    dei prodotti da costruzione, a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio riguardo
+    ai sistemi di vetrazioni strutturali incollate e ancoraggi di metallo da utilizzare nel calcestruzzo'
+  breve: 'Sistema di attestazione della conformità per: vetrazioni strutturali incollate e ancoranti metallici per calcestruzzo'
+  urn: null
+  celex: 31996D0582
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - facciate
+  - ancoranti
+- chiave: dec-1996-603
+  tipo: decisione_ue
+  estremi: Decisione 96/603/CE del 4 ottobre 1996
+  titolo: '96/603/CE: Decisione della Commissione del 4 ottobre 1996 recante l''elenco di prodotti delle classi A «nessun
+    contributo all''incendio» di cui alla decisione 94/611/CE che attua l''articolo 20 della direttiva 89/106/CEE del Consiglio
+    sui prodotti da costruzione'
+  breve: 'Materiali di classe A1 senza bisogno di prova: calcestruzzo, laterizio, vetro, metalli, gesso, lane minerali ecc.,
+    con i limiti di materia organica'
+  urn: null
+  celex: 31996D0603
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-1997-161
+  tipo: decisione_ue
+  estremi: Decisione 97/161/CE del 17 febbraio 1997
+  titolo: '97/161/CE: Decisione della Commissione del 17 febbraio 1997 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio, riguardo
+    agli ancoraggi metallici per il fissaggio di sistemi leggeri nel calcestruzzo'
+  breve: 'Sistema di attestazione della conformità per: ancoranti metallici leggeri per calcestruzzo, ad esempio per controsoffitti
+    e impianti'
+  urn: null
+  celex: 31997D0161
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - ancoranti
+- chiave: dec-1997-176
+  tipo: decisione_ue
+  estremi: Decisione 97/176/CE del 17 febbraio 1997
+  titolo: '97/176/CE: Decisione della Commissione del 17 febbraio 1997 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio, riguardo
+    ai prodotti di legno per impiego strutturale e componenti ausiliari'
+  breve: 'Sistema di attestazione della conformità per: prodotti di legno strutturale e dispositivi di fissaggio'
+  urn: null
+  celex: 31997D0176
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - legno
+  - reazione_al_fuoco
+- chiave: dec-1997-177
+  tipo: decisione_ue
+  estremi: Decisione 97/177/CE del 17 febbraio 1997
+  titolo: '97/177/CE: Decisione della Commissione del 17 febbraio 1997 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio riguardo agli
+    ancoraggi a iniezione metallica per l''utilizzo in muratura'
+  breve: 'Sistema di attestazione della conformità per: ancoranti a iniezione per muratura'
+  urn: null
+  celex: 31997D0177
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - ancoranti
+- chiave: dec-1997-462
+  tipo: decisione_ue
+  estremi: Decisione 97/462/CE del 27 giugno 1997
+  titolo: '97/462/CE: Decisione della Commissione del 27 giugno 1997 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio, riguardo
+    ai pannelli a base di legno'
+  breve: 'Sistema di attestazione della conformità per: pannelli a base di legno'
+  urn: null
+  celex: 31997D0462
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - legno
+  - reazione_al_fuoco
+- chiave: dec-1997-463
+  tipo: decisione_ue
+  estremi: Decisione 97/463/CE del 27 giugno 1997
+  titolo: '97/463/CE: Decisione della Commissione del 27 giugno 1997 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio, riguardo
+    agli ancoraggi di plastica da utilizzare nel calcestruzzo e in muratura'
+  breve: 'Sistema di attestazione della conformità per: ancoranti di plastica per calcestruzzo e muratura'
+  urn: null
+  celex: 31997D0463
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - ancoranti
+- chiave: dec-1997-555
+  tipo: decisione_ue
+  estremi: Decisione 97/555/CE del 14 luglio 1997
+  titolo: '97/555/CE: Decisione della Commissione del 14 luglio 1997 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio per quanto
+    riguarda cementi, calci da costruzione e altri leganti idraulici'
+  breve: 'Sistema di attestazione della conformità per: cementi, calci e altri leganti idraulici'
+  urn: null
+  celex: 31997D0555
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - calcestruzzo
+- chiave: dec-1997-556
+  tipo: decisione_ue
+  estremi: Decisione 97/556/CE del 14 luglio 1997
+  titolo: '97/556/CE: Decisione della Commissione del 14 luglio 1997 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio, riguardo
+    ai sistemi/kit complessi per l''isolamento termico esterno, supporti di intonaco (denominati «a cappotto») (ETICS)'
+  breve: 'Sistema di attestazione della conformità per: sistemi di isolamento a cappotto (ETICS)'
+  urn: null
+  celex: 31997D0556
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - facciate
+  - isolanti
+  - reazione_al_fuoco
+- chiave: dec-1997-597
+  tipo: decisione_ue
+  estremi: Decisione 97/597/CE del 14 luglio 1997
+  titolo: '97/597/CE: Decisione della Commissione del 14 luglio 1997 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio, riguardo
+    ai prodotti di acciaio per cemento armato e precompresso'
+  breve: 'Sistema di attestazione della conformità per: acciaio per cemento armato e precompresso'
+  urn: null
+  celex: 31997D0597
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - acciaio
+- chiave: dec-1997-638
+  tipo: decisione_ue
+  estremi: Decisione 97/638/CE del 19 settembre 1997
+  titolo: '97/638/CE: Decisione della Commissione del 19 settembre 1997 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio, riguardo
+    ai dispositivi di fissaggio per prodotti di legno per impiego strutturale'
+  breve: 'Sistema di attestazione della conformità per: dispositivi di fissaggio per legno strutturale'
+  urn: null
+  celex: 31997D0638
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - legno
+  - ancoranti
+- chiave: dec-1997-740
+  tipo: decisione_ue
+  estremi: Decisione 97/740/CE del 14 ottobre 1997
+  titolo: '97/740/CE: Decisione della Commissione del 14 ottobre 1997 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio, riguardo
+    alle murature e ai prodotti correlati'
+  breve: 'Sistema di attestazione della conformità per: murature e prodotti correlati, malte comprese'
+  urn: null
+  celex: 31997D0740
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - murature
+  - reazione_al_fuoco
+- chiave: dec-1997-808
+  tipo: decisione_ue
+  estremi: Decisione 97/808/CE del 20 novembre 1997
+  titolo: '97/808/CE: Decisione della Commissione del 20 novembre 1997 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio, per quanto
+    riguarda i rivestimenti per pavimentazioni'
+  breve: 'Sistema di attestazione della conformità per: pavimentazioni e rivestimenti per pavimenti'
+  urn: null
+  celex: 31997D0808
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - pavimenti
+  - reazione_al_fuoco
+- chiave: dec-1998-143
+  tipo: decisione_ue
+  estremi: Decisione 98/143/CE del 3 febbraio 1998
+  titolo: '98/143/CE: Decisione della Commissione del 3 febbraio 1998 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio riguardo
+    ai sistemi di membrane flessibili per l''impermeabilizzazione dei tetti a fissaggio meccanico'
+  breve: 'Sistema di attestazione della conformità per: membrane flessibili per tetti a fissaggio meccanico'
+  urn: null
+  celex: 31998D0143
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - tetti
+- chiave: dec-1998-213
+  tipo: decisione_ue
+  estremi: Decisione 98/213/CE del 9 marzo 1998
+  titolo: '98/213/CE: Decisione della Commissione del 9 marzo 1998 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio'
+  breve: 'Sistema di attestazione della conformità per: kit di tramezzi interni, anche tagliafuoco'
+  urn: null
+  celex: 31998D0213
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - compartimentazione
+  - reazione_al_fuoco
+- chiave: dec-1998-214
+  tipo: decisione_ue
+  estremi: Decisione 98/214/CE del 9 marzo 1998
+  titolo: '98/214/CE: Decisione della Commissione del 9 marzo 1998 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    ai prodotti metallici per impiego strutturale e loro accessori'
+  breve: 'Sistema di attestazione della conformità per: prodotti metallici strutturali e accessori'
+  urn: null
+  celex: 31998D0214
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - acciaio
+  - reazione_al_fuoco
+- chiave: dec-1998-279
+  tipo: decisione_ue
+  estremi: Decisione 98/279/CE del 5 dicembre 1997
+  titolo: '98/279/CE: Decisione della Commissione del 5 dicembre 1997 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio riguardo ai
+    sistemi-kit permanenti di casseforme non portanti costituiti da blocchi forati e pannelli di materiale isolante e, talvolta,
+    cemento'
+  breve: 'Sistema di attestazione della conformità per: casseforme isolanti a perdere per calcestruzzo'
+  urn: null
+  celex: 31998D0279
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - isolanti
+  - reazione_al_fuoco
+- chiave: dec-1998-436
+  tipo: decisione_ue
+  estremi: Decisione 98/436/CE del 22 giugno 1998
+  titolo: '98/436/CE: Decisione della Commissione del 22 giugno 1998 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    a rivestimenti per tetti, lucernari, abbaini e prodotti accessori'
+  breve: 'Sistema di attestazione della conformità per: coperture, lucernari, finestre per tetti e accessori'
+  urn: null
+  celex: 31998D0436
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - tetti
+  - reazione_al_fuoco
+- chiave: dec-1998-437
+  tipo: decisione_ue
+  estremi: Decisione 98/437/CE del 30 giugno 1998
+  titolo: '98/437/CE: Decisione della Commissione del 30 giugno 1998 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    alle pareti interne ed esterne e finiture dei soffitti'
+  breve: 'Sistema di attestazione della conformità per: finiture di pareti e soffitti, controsoffitti e pannelli per la protezione
+    dal fuoco'
+  urn: null
+  celex: 31998D0437
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - controsoffitti
+  - protettivi
+  - reazione_al_fuoco
+- chiave: dec-1998-456
+  tipo: decisione_ue
+  estremi: Decisione 98/456/CE del 3 luglio 1998
+  titolo: '98/456/CE: Decisione della Commissione del 3 luglio 1998 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    ai kit per il post-tensionamento di strutture precompresse'
+  breve: 'Sistema di attestazione della conformità per: kit di post-tensionamento per strutture precompresse'
+  urn: null
+  celex: 31998D0456
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - acciaio
+- chiave: dec-1998-457
+  tipo: decisione_ue
+  estremi: Decisione 98/457/CE del 3 luglio 1998
+  titolo: '98/457/CE: Decisione della Commissione del 3 luglio 1998 relativa alla prova «Incendio di singoli oggetti in un
+    locale» (SBI), di cui alla decisione 94/611/CE che attua l''articolo 20 della direttiva 89/106/CEE del Consiglio sui prodotti
+    da costruzione'
+  breve: 'Prova SBI (singolo oggetto in fiamme): configurazione dell''impianto, poi confluita nella EN 13823'
+  urn: null
+  celex: 31998D0457
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+- chiave: dec-1998-598
+  tipo: decisione_ue
+  estremi: Decisione 98/598/CE del 9 ottobre 1998
+  titolo: '98/598/CE: Decisione della Commissione del 9 ottobre 1998 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    agli aggregati'
+  breve: 'Sistema di attestazione della conformità per: aggregati'
+  urn: null
+  celex: 31998D0598
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - calcestruzzo
+- chiave: dec-1998-599
+  tipo: decisione_ue
+  estremi: Decisione 98/599/CE del 12 ottobre 1998
+  titolo: '98/599/CE: Decisione della Commissione del 12 ottobre 1998 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    ai kit di impermeabilizzazione per tetti applicati allo stato liquido'
+  breve: 'Sistema di attestazione della conformità per: impermeabilizzazioni liquide per tetti'
+  urn: null
+  celex: 31998D0599
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - tetti
+  - reazione_al_fuoco
+- chiave: dec-1998-600
+  tipo: decisione_ue
+  estremi: Decisione 98/600/CE del 12 ottobre 1998
+  titolo: '98/600/CE: Decisione della Commissione del 12 ottobre 1998 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    ai kit di tetti traslucidi autoportanti, eccetto i kit a base di vetro'
+  breve: 'Sistema di attestazione della conformità per: tetti traslucidi autoportanti non in vetro'
+  urn: null
+  celex: 31998D0600
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - tetti
+  - reazione_al_fuoco
+- chiave: dec-1998-601
+  tipo: decisione_ue
+  estremi: Decisione 98/601/CE del 13 ottobre 1998
+  titolo: '98/601/CE: Decisione della Commissione del 13 ottobre 1998 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    ai prodotti per la costruzione di strade'
+  breve: 'Sistema di attestazione della conformità per: prodotti per la costruzione di strade'
+  urn: null
+  celex: 31998D0601
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - strade
+  - reazione_al_fuoco
+- chiave: dec-1999-454
+  tipo: decisione_ue
+  estremi: Decisione 1999/454/CE del 22 giugno 1999
+  titolo: '1999/454/CE: Decisione della Commissione, del 22 giugno 1999, relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    ai prodotti intesi a impedire la propagazione del fuoco e prodotti di protezione dal fuoco'
+  breve: 'Sistema di attestazione della conformità per: prodotti tagliafuoco, sigillanti di compartimentazione e protettivi
+    dal fuoco, rivestimenti compresi'
+  urn: null
+  celex: 31999D0454
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - compartimentazione
+  - protettivi
+  - reazione_al_fuoco
+- chiave: dec-1999-455
+  tipo: decisione_ue
+  estremi: Decisione 1999/455/CE del 22 giugno 1999
+  titolo: '1999/455/CE: Decisione della Commissione, del 22 giugno 1999, relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    ai kit per prefabbricati costituiti da strutture e travi di legno'
+  breve: 'Sistema di attestazione della conformità per: edifici prefabbricati a struttura di legno'
+  urn: null
+  celex: 31999D0455
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - legno
+  - prefabbricati
+- chiave: dec-1999-469
+  tipo: decisione_ue
+  estremi: Decisione 1999/469/CE del 25 giugno 1999
+  titolo: '1999/469/CE: Decisione della Commissione del 25 giugno 1999 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    ai prodotti relativi a calcestruzzo, malta, boiacca'
+  breve: 'Sistema di attestazione della conformità per: prodotti per calcestruzzo, malta e boiacca, protezione e riparazione'
+  urn: null
+  celex: 31999D0469
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - calcestruzzo
+  - reazione_al_fuoco
+- chiave: dec-1999-470
+  tipo: decisione_ue
+  estremi: Decisione 1999/470/CE del 29 giugno 1999
+  titolo: '1999/470/CE: Decisione della Commissione del 29 giugno 1999 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    agli adesivi per la costruzione'
+  breve: 'Sistema di attestazione della conformità per: adesivi per piastrelle e adesivi strutturali'
+  urn: null
+  celex: 31999D0470
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - adesivi
+  - reazione_al_fuoco
+- chiave: dec-1999-471
+  tipo: decisione_ue
+  estremi: Decisione 1999/471/CE del 29 giugno 1999
+  titolo: '1999/471/CE: Decisione della Commissione del 29 giugno 1999 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    agli apparecchi di riscaldamento per ambienti'
+  breve: 'Sistema di attestazione della conformità per: apparecchi di riscaldamento per ambienti, comprese stufe e caminetti'
+  urn: null
+  celex: 31999D0471
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - riscaldamento
+  - reazione_al_fuoco
+- chiave: dec-1999-472
+  tipo: decisione_ue
+  estremi: Decisione 1999/472/CE del 1° luglio 1999
+  titolo: '1999/472/CE: Decisione della Commissione del 1o luglio 1999 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    a tubazioni, serbatoi e relativi accessori non a contatto con acqua destinata al consumo umano'
+  breve: 'Sistema di attestazione della conformità per: tubazioni, serbatoi e accessori non a contatto con acqua potabile,
+    compresi gas e combustibili'
+  urn: null
+  celex: 31999D0472
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - tubazioni
+  - depositi_combustibili
+  - reazione_al_fuoco
+- chiave: dec-1999-89
+  tipo: decisione_ue
+  estremi: Decisione 1999/89/CE del 25 gennaio 1999
+  titolo: '1999/89/CE: Decisione della Commissione del 25 gennaio 1999 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    ai kit di montaggio di scale prefabbricate'
+  breve: 'Sistema di attestazione della conformità per: scale prefabbricate in kit'
+  urn: null
+  celex: 31999D0089
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - scale
+  - reazione_al_fuoco
+- chiave: dec-1999-90
+  tipo: decisione_ue
+  estremi: Decisione 1999/90/CE del 25 gennaio 1999
+  titolo: '1999/90/CE: Decisione della Commissione del 25 gennaio 1999 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    ai rivestimenti'
+  breve: 'Sistema di attestazione della conformità per: membrane impermeabilizzanti, sottocoperture e barriere al vapore'
+  urn: null
+  celex: 31999D0090
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - tetti
+  - reazione_al_fuoco
+- chiave: dec-1999-91
+  tipo: decisione_ue
+  estremi: Decisione 1999/91/CE del 25 gennaio 1999
+  titolo: '1999/91/CE: Decisione della Commissione del 25 gennaio 1999 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    ai prodotti per l''isolamento termico'
+  breve: 'Sistema di attestazione della conformità per: prodotti per isolamento termico'
+  urn: null
+  celex: 31999D0091
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - isolanti
+  - reazione_al_fuoco
+- chiave: dec-1999-92
+  tipo: decisione_ue
+  estremi: Decisione 1999/92/CE del 25 gennaio 1999
+  titolo: '1999/92/CE: Decisione della Commissione del 25 gennaio 1999 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    travi e colonne leggere composte a base di legno'
+  breve: 'Sistema di attestazione della conformità per: travi e colonne leggere composte a base di legno'
+  urn: null
+  celex: 31999D0092
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - legno
+- chiave: dec-1999-93
+  tipo: decisione_ue
+  estremi: Decisione 1999/93/CE del 25 gennaio 1999
+  titolo: '1999/93/CE: Decisione della Commissione del 25 gennaio 1999 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    a porte, finestre, imposte, persiane, portoni e relativi accessori'
+  breve: 'Sistema di attestazione della conformità per: porte, finestre, imposte, portoni e accessori, comprese porte tagliafuoco
+    e di esodo'
+  urn: null
+  celex: 31999D0093
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - porte
+  - reazione_al_fuoco
+- chiave: dec-1999-94
+  tipo: decisione_ue
+  estremi: Decisione 1999/94/CE del 25 gennaio 1999
+  titolo: '1999/94/CE: Decisione della Commissione del 25 gennaio 1999 relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    ai calcestruzzi prefabbricati normali, leggeri o porosi'
+  breve: 'Sistema di attestazione della conformità per: prefabbricati di calcestruzzo normale, leggero o aerato'
+  urn: null
+  celex: 31999D0094
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - calcestruzzo
+  - prefabbricati
+- chiave: dec-2000-147
+  tipo: decisione_ue
+  estremi: Decisione 2000/147/CE dell'8 febbraio 2000
+  titolo: '2000/147/CE: Decisione della Commissione, dell''8 febbraio 2000, che attua la direttiva 89/106/CEE del Consiglio
+    per quanto riguarda la classificazione della reazione all''azione dell''incendio dei prodotti da costruzione'
+  breve: 'Prima tabella delle Euroclassi di reazione al fuoco: ancora citata in decreti e rapporti di classificazione'
+  urn: null
+  celex: 32000D0147
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: reg-ue-2016-364
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+- chiave: dec-2000-245
+  tipo: decisione_ue
+  estremi: Decisione 2000/245/CE del 2 febbraio 2000
+  titolo: '2000/245/CE: Decisione della Commissione, del 2 febbraio 2000, relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 4, della direttiva 89/106/CEE del Consiglio, riguardo
+    ai prodotti di vetro piatto, vetro profilato e vetro in blocchi'
+  breve: 'Sistema di attestazione della conformità per: vetro piano, profilato e in blocchi, comprese le vetrate resistenti
+    al fuoco'
+  urn: null
+  celex: 32000D0245
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - vetri
+  - reazione_al_fuoco
+- chiave: dec-2000-273
+  tipo: decisione_ue
+  estremi: Decisione 2000/273/CE del 27 marzo 2000
+  titolo: '2000/273/CE: Decisione della Commissione, del 27 marzo 2000, relativa alla procedura di attestazione della conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2 della direttiva 89/106/CEE del Consiglio, per quanto
+    riguarda sette prodotti per il benessere tecnico europeo senza orientamenti'
+  breve: 'Sistema di attestazione della conformità per: sette prodotti per benestare tecnico, tra cui isolanti acustici antivibranti'
+  urn: null
+  celex: 32000D0273
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - isolanti
+  - reazione_al_fuoco
+- chiave: dec-2000-447
+  tipo: decisione_ue
+  estremi: Decisione 2000/447/CE del 13 giugno 2000
+  titolo: '2000/447/CE: Decisione della Commissione, del 13 giugno 2000, relativa alla procedura di attestazione della conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    ai pannelli portanti prefabbricati a base di legno a rivestimento rinforzato e ai pannelli leggeri autoportanti a struttura
+    mista'
+  breve: 'Sistema di attestazione della conformità per: pannelli portanti a base di legno e pannelli leggeri compositi'
+  urn: null
+  celex: 32000D0447
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - legno
+  - reazione_al_fuoco
+- chiave: dec-2000-553
+  tipo: decisione_ue
+  estremi: Decisione 2000/553/CE del 6 settembre 2000
+  titolo: '2000/553/CE: Decisione della Commissione, del 6 settembre 2000, che attua la direttiva 89/106/CEE del Consiglio,
+    riguardo alla resistenza esterna all''azione del fuoco dei rivestimenti per tetti'
+  breve: Coperture per tetti che si considerano conformi all'incendio esterno senza prova (ardesie, tegole, fibrocemento,
+    lamiere ecc.)
+  urn: null
+  celex: 32000D0553
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - tetti
+  - cwft
+- chiave: dec-2000-605
+  tipo: decisione_ue
+  estremi: Decisione 2000/605/CE del 26 settembre 2000
+  titolo: '2000/605/CE: Decisione della Commissione, del 26 settembre 2000, che modifica la decisione 96/603/CE recante l''elenco
+    di prodotti delle classi A «nessun contributo all''incendio» di cui alla decisione 94/611/CE che attua l''articolo 20
+    della direttiva 89/106/CEE del Consiglio sui prodotti da costruzione'
+  breve: Aggiorna l'elenco dei materiali A1 senza prova (classi A1 e A1fl)
+  urn: null
+  celex: 32000D0605
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-2000-606
+  tipo: decisione_ue
+  estremi: Decisione 2000/606/CE del 26 settembre 2000
+  titolo: '2000/606/CE: Decisione della Commissione, del 26 settembre 2000, relativa alla procedura di attestazione della
+    conformità dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio,
+    per quanto riguarda sei prodotti per il benestare tecnico europeo senza orientamenti'
+  breve: 'Sistema di attestazione della conformità per: sei prodotti per benestare tecnico, tra cui rivestimenti interni in
+    fibrogesso'
+  urn: null
+  celex: 32000D0606
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - gesso
+  - reazione_al_fuoco
+- chiave: dec-2001-19
+  tipo: decisione_ue
+  estremi: Decisione 2001/19/CE del 20 dicembre 2000
+  titolo: '2001/19/CE: Decisione della Commissione, del 20 dicembre 2000, relativa alla procedura di attestazione della conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio, riguardo
+    a giunti di dilatazione per ponti stradali'
+  breve: 'Sistema di attestazione della conformità per: giunti di dilatazione per ponti stradali'
+  urn: null
+  celex: 32001D0019
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - strade
+- chiave: dec-2001-308
+  tipo: decisione_ue
+  estremi: Decisione 2001/308/CE del 31 gennaio 2001
+  titolo: '2001/308/CE: Decisione della Commissione, del 31 gennaio 2001, relativa alla procedura per l''attestazione della
+    conformità dei prodotti da costruzione denominati "vetures" a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE
+    del Consiglio'
+  breve: 'Sistema di attestazione della conformità per: vetures, elementi isolanti prefabbricati per pareti esterne'
+  urn: null
+  celex: 32001D0308
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - facciate
+  - reazione_al_fuoco
+- chiave: dec-2001-671
+  tipo: decisione_ue
+  estremi: Decisione 2001/671/CE del 21 agosto 2001
+  titolo: '2001/671/CE: Decisione della Commissione, del 21 agosto 2001, che attua la direttiva 89/106/CEE del Consiglio per
+    quanto riguarda la classificazione della resistenza agli incendi esterni dei tetti e delle coperture di tetti'
+  breve: Classi di resistenza dei tetti all'incendio esterno (Broof t1-t4)
+  urn: null
+  celex: 32001D0671
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - tetti
+- chiave: dec-2002-359
+  tipo: decisione_ue
+  estremi: Decisione 2002/359/CE del 13 maggio 2002
+  titolo: '2002/359/CE: Decisione della Commissione, del 13 maggio 2002, relativa alla procedura per l''attestazione di conformità
+    dei prodotti da costruzione a contatto con le acque destinate al consumo umano, a norma dell''articolo 20, paragrafo 2,
+    della direttiva 89/106/CEE del Consiglio'
+  breve: 'Sistema di attestazione della conformità per: prodotti a contatto con acqua destinata al consumo umano'
+  urn: null
+  celex: 32002D0359
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - tubazioni
+- chiave: dec-2003-312
+  tipo: decisione_ue
+  estremi: Decisione 2003/312/CE del 9 aprile 2003
+  titolo: '2003/312/CE: Decisione della Commissione, del 9 aprile 2003, sulla pubblicazione dei riferimenti delle norme relative
+    ai prodotti per l''isolamento termico, ai geotessili, agli impianti fissi di estinzione degli incendi e ai blocchi di
+    gesso conformemente alla direttiva 89/106/CEE del Consiglio'
+  breve: Riferimenti delle norme armonizzate su isolanti termici, geotessili, impianti fissi di estinzione e blocchi di gesso
+  urn: null
+  celex: 32003D0312
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - norme_armonizzate
+  - impianti_estinzione
+- chiave: dec-2003-424
+  tipo: decisione_ue
+  estremi: Decisione 2003/424/CE del 6 giugno 2003
+  titolo: '2003/424/CE: Decisione della Commissione, del 6 giugno 2003, che modifica la decisione 96/603/CE recante l''elenco
+    di prodotti delle classi A "nessun contributo all''incendio" di cui alla decisione 94/611/CE che attua l''articolo 20
+    della direttiva 89/106/CEE del Consiglio sui prodotti da costruzione'
+  breve: Aggiorna l'elenco dei materiali A1 senza prova (malte con leganti inorganici)
+  urn: null
+  celex: 32003D0424
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-2003-43
+  tipo: decisione_ue
+  estremi: Decisione 2003/43/CE del 17 gennaio 2003
+  titolo: '2003/43/CE: Decisione della Commissione, del 17 gennaio 2003, che determina le classi di reazione all''azione dell''incendio
+    per taluni prodotti da costruzione'
+  breve: Classi di reazione al fuoco senza prova dei pannelli a base di legno (EN 13986), poi estesa a cartongesso e altri
+    prodotti
+  urn: null
+  celex: 32003D0043
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-2003-593
+  tipo: decisione_ue
+  estremi: Decisione 2003/593/CE del 7 agosto 2003
+  titolo: '2003/593/CE: Decisione della Commissione, del 7 agosto 2003, che modifica la decisione 2003/43/CE che determina
+    le classi di reazione all''azione dell''incendio per taluni prodotti da costruzione'
+  breve: Classi di reazione al fuoco senza prova dei pannelli di cartongesso (tabella 2)
+  urn: null
+  celex: 32003D0593
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-2003-629
+  tipo: decisione_ue
+  estremi: Decisione 2003/629/CE del 27 agosto 2003
+  titolo: '2003/629/CE: Decisione della Commissione, del 27 agosto 2003, che modifica la decisione 2000/367/CE sulla classificazione
+    della resistenza all''azione del fuoco dei prodotti da costruzione per quanto riguarda l''inclusione dei prodotti di controllo
+    del fumo e del calore'
+  breve: Aggiunta alle classi di resistenza al fuoco dei prodotti per il controllo di fumo e calore
+  urn: null
+  celex: 32003D0629
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: ue-reg-2024-1681
+  etichette:
+  - prodotti_da_costruzione
+  - resistenza_al_fuoco
+  - evacuatori_fumo
+- chiave: dec-2003-632
+  tipo: decisione_ue
+  estremi: Decisione 2003/632/CE del 26 agosto 2003
+  titolo: '2003/632/CE: Decisione della Commissione, del 26 agosto 2003, che modifica la decisione 2000/147/CE che attua la
+    direttiva 89/106/CEE del Consiglio per quanto riguarda la classificazione della reazione all''azione dell''incendio dei
+    prodotti da costruzione'
+  breve: Aggiunta delle classi per gli isolanti termici lineari di tubazioni (A1L-FL) alla decisione 2000/147/CE
+  urn: null
+  celex: 32003D0632
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: reg-ue-2016-364
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+- chiave: dec-2003-639
+  tipo: decisione_ue
+  estremi: Decisione 2003/639/CE del 4 settembre 2003
+  titolo: '2003/639/CE: Decisione della Commissione, del 4 settembre 2003, relativa alla procedura di attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio per quanto
+    riguarda perni per giunti strutturali'
+  breve: 'Sistema di attestazione della conformità per: perni per giunti strutturali'
+  urn: null
+  celex: 32003D0639
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - acciaio
+- chiave: dec-2003-640
+  tipo: decisione_ue
+  estremi: Decisione 2003/640/CE del 4 settembre 2003
+  titolo: '2003/640/CE: Decisione della Commissione, del 4 settembre 2003, relativa alla procedura di attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio per quanto
+    riguarda kit di rivestimento delle pareti esterne'
+  breve: 'Sistema di attestazione della conformità per: kit di rivestimento di pareti esterne (facciate ventilate)'
+  urn: null
+  celex: 32003D0640
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - facciate
+- chiave: dec-2003-655
+  tipo: decisione_ue
+  estremi: Decisione 2003/655/CE del 12 settembre 2003
+  titolo: '2003/655/CE: Decisione della Commissione, del 12 settembre 2003, relativa alla procedura di attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio per quanto
+    riguarda kit di rivestimento impermeabile per pavimenti e pareti di ambienti umidi'
+  breve: 'Sistema di attestazione della conformità per: rivestimenti impermeabili per pareti e pavimenti di locali umidi'
+  urn: null
+  celex: 32003D0655
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - impermeabilizzazioni
+- chiave: dec-2003-656
+  tipo: decisione_ue
+  estremi: Decisione 2003/656/CE del 12 settembre 2003
+  titolo: '2003/656/CE: Decisione della Commissione, del 12 settembre 2003, relativa alla procedura di attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio per quanto
+    riguarda sette prodotti per il benestare tecnico europeo senza orientamenti'
+  breve: 'Sistema di attestazione della conformità per: sette prodotti per benestare tecnico, tra cui sigillature, vetrate
+    a fissaggio puntuale e rivestimenti antistatici per depositi'
+  urn: null
+  celex: 32003D0656
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - sigillanti
+- chiave: dec-2003-722
+  tipo: decisione_ue
+  estremi: Decisione 2003/722/CE del 6 ottobre 2003
+  titolo: '2003/722/CE: Decisione della Commissione, del 6 ottobre 2003, relativa alla procedura di attestazione di conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio per quanto
+    riguarda kit d''impermeabilizzazione dell''impalcato da applicare allo stato liquido'
+  breve: 'Sistema di attestazione della conformità per: impermeabilizzazioni liquide per impalcati di ponti'
+  urn: null
+  celex: 32003D0722
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - strade
+- chiave: dec-2003-728
+  tipo: decisione_ue
+  estremi: Decisione 2003/728/CE del 3 ottobre 2003
+  titolo: '2003/728/CE: Decisione della Commissione, del 3 ottobre 2003, relativa alla procedura per stabilire la conformità
+    dei prodotti da costruzione di cui all''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio per quanto
+    riguarda strutture metalliche prefabbricate, strutture di cemento prefabbricate, edifici prefabbricati, celle frigorifere
+    prefabbricate e strutture di protezione dalla caduta di massi'
+  breve: 'Sistema di attestazione della conformità per: strutture ed edifici prefabbricati, celle frigorifere prefabbricate,
+    protezioni dalla caduta massi'
+  urn: null
+  celex: 32003D0728
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - prefabbricati
+  - celle_frigorifere
+- chiave: dec-2005-403
+  tipo: decisione_ue
+  estremi: Decisione 2005/403/CE del 25 maggio 2005
+  titolo: '2005/403/CE: Decisione della Commissione, del 25 maggio 2005, che determina le classi di resistenza agli incendi
+    esterni dei tetti e delle coperture di tetti per taluni prodotti da costruzione a norma della direttiva 89/106/CEE del
+    Consiglio'
+  breve: Classe di resistenza all'incendio esterno, senza prova, dei rivestimenti per tetti in acciaio ricoperto di plastisol
+  urn: null
+  celex: 32005D0403
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - tetti
+  - cwft
+- chiave: dec-2005-484
+  tipo: decisione_ue
+  estremi: Decisione 2005/484/CE del 4 luglio 2005
+  titolo: '2005/484/CE: Decisione della Commissione, del 4 luglio 2005, relativa alla procedura di attestazione della conformità
+    dei prodotti da costruzione a norma dell''articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio per quanto
+    riguarda i sistemi di edifici frigoriferi e i sistemi di involucro per edifici frigoriferi'
+  breve: 'Sistema di attestazione della conformità per: edifici frigoriferi e involucri per edifici frigoriferi'
+  urn: null
+  celex: 32005D0484
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - celle_frigorifere
+  - reazione_al_fuoco
+- chiave: dec-2005-610
+  tipo: decisione_ue
+  estremi: Decisione 2005/610/CE del 9 agosto 2005
+  titolo: '2005/610/CE: Decisione della Commissione, del 9 agosto 2005, che determina le classi di reazione al fuoco di alcuni
+    prodotti da costruzione'
+  breve: Classi di reazione al fuoco senza prova di legno lamellare, laminati e pavimenti resilienti (linoleum, PVC)
+  urn: null
+  celex: 32005D0610
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-2005-823
+  tipo: decisione_ue
+  estremi: Decisione 2005/823/CE del 22 novembre 2005
+  titolo: '2005/823/CE: Decisione della Commissione, del 22 novembre 2005, che modifica la decisione 2001/671/CE che attua
+    la direttiva 89/106/CEE del Consiglio per quanto riguarda la classificazione della resistenza agli incendi esterni dei
+    tetti e delle coperture di tetti'
+  breve: Aggiorna le classi dei tetti all'incendio esterno (prove ENV 1187 e successivi aggiornamenti)
+  urn: null
+  celex: 32005D0823
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - tetti
+- chiave: dec-2006-213
+  tipo: decisione_ue
+  estremi: Decisione 2006/213/CE del 6 marzo 2006
+  titolo: '2006/213/CE: Decisione della Commissione, del 6 marzo 2006, che determina le classi di reazione al fuoco di alcuni
+    prodotti da costruzione per quanto concerne le pavimentazioni in legno e i rivestimenti e i pannelli in legno massiccio'
+  breve: Classi di reazione al fuoco senza prova di pavimentazioni in legno e rivestimenti in legno massiccio
+  urn: null
+  celex: 32006D0213
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-2006-600
+  tipo: decisione_ue
+  estremi: Decisione 2006/600/CE del 4 settembre 2006
+  titolo: '2006/600/CE: Decisione della Commissione, del 4 settembre 2006, che definisce la classificazione della resistenza
+    all’azione esterna del fuoco di determinati prodotti da costruzione relativamente ai pannelli sandwich a doppio rivestimento
+    metallico destinati alle coperture dei tetti'
+  breve: Classe di resistenza all'incendio esterno, senza prova, dei pannelli sandwich metallici per coperture
+  urn: null
+  celex: 32006D0600
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - tetti
+  - cwft
+- chiave: dec-2006-673
+  tipo: decisione_ue
+  estremi: Decisione 2006/673/CE del 5 ottobre 2006
+  titolo: '2006/673/CE: Decisione della Commissione, del 5 ottobre 2006, che modifica la decisione 2004/43/CE, che determina
+    le classi di reazione all’azione dell’incendio per taluni prodotti da costruzione, per quanto riguarda i pannelli di cartongesso'
+  breve: Nuova tabella delle classi senza prova dei pannelli di cartongesso
+  urn: null
+  celex: 32006D0673
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-2006-751
+  tipo: decisione_ue
+  estremi: Decisione 2006/751/CE del 27 ottobre 2006
+  titolo: '2006/751/CE: Decisione della Commissione, del 27 ottobre 2006, che modifica la decisione 2000/147/CE che attua
+    la direttiva 89/106/CEE del Consiglio per quanto riguarda la classificazione della reazione all’azione dell’incendio dei
+    prodotti da costruzione'
+  breve: Aggiunta delle classi di reazione al fuoco dei cavi elettrici (Aca-Fca) alla decisione 2000/147/CE
+  urn: null
+  celex: 32006D0751
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: reg-ue-2016-364
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cavi
+- chiave: dec-2006-893
+  tipo: decisione_ue
+  estremi: Decisione 2006/893/CE del 5 dicembre 2006
+  titolo: '2006/893/CE: Decisione della Commissione, del 5 dicembre 2006, relativa alla cancellazione del riferimento alla
+    norma EN 10080:2005 Acciaio per cemento armato — Acciaio saldabile — Generalità conformemente alla direttiva 89/106/CEE
+    del Consiglio'
+  breve: Cancella la EN 10080:2005 (acciaio per cemento armato) dalle norme armonizzate
+  urn: null
+  celex: 32006D0893
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - norme_armonizzate
+- chiave: dec-2007-348
+  tipo: decisione_ue
+  estremi: Decisione 2007/348/CE del 15 maggio 2007
+  titolo: '2007/348/CE: Decisione della Commissione, del 15 maggio 2007, che modifica la decisione 2003/43/CE che determina
+    le classi di reazione all’azione dell’incendio per taluni prodotti da costruzione riguardo ai pannelli a base di legno'
+  breve: Aggiorna le classi senza prova dei pannelli a base di legno
+  urn: null
+  celex: 32007D0348
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-2010-737
+  tipo: decisione_ue
+  estremi: Decisione 2010/737/UE del 2 dicembre 2010
+  titolo: '2010/737/UE: Decisione della Commissione, del 2 dicembre 2010, che determina le classi di reazione al fuoco di
+    determinati prodotti da costruzione relativamente alle lamiere di acciaio rivestite in poliestere o plastisol'
+  breve: Classe di reazione al fuoco senza prova delle lamiere d'acciaio rivestite in poliestere o plastisol
+  urn: null
+  celex: 32010D0737
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-2010-738
+  tipo: decisione_ue
+  estremi: Decisione 2010/738/UE del 2 dicembre 2010
+  titolo: '2010/738/UE: Decisione della Commissione, del 2 dicembre 2010, che determina le classi di reazione al fuoco di
+    determinati prodotti da costruzione relativamente all’intonaco a base di gesso rinforzato con fibre'
+  breve: Classe di reazione al fuoco senza prova degli intonaci di gesso rinforzati con fibre
+  urn: null
+  celex: 32010D0738
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-2010-81
+  tipo: decisione_ue
+  estremi: Decisione 2010/81/UE del 9 febbraio 2010
+  titolo: '2010/81/: Decisione della Commissione, del 9 febbraio 2010, che determina le classi di reazione al fuoco di alcuni
+    prodotti da costruzione relativamente agli adesivi per piastrelle ceramiche'
+  breve: Classe di reazione al fuoco senza prova degli adesivi per piastrelle ceramiche
+  urn: null
+  celex: 32010D0081
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-2010-82
+  tipo: decisione_ue
+  estremi: Decisione 2010/82/UE del 9 febbraio 2010
+  titolo: '2010/82/: Decisione della Commissione, del 9 febbraio 2010, che determina le classi di reazione all’azione dell’incendio
+    per taluni prodotti da costruzione riguardo ai rivestimenti murali decorativi sotto forma di rotoli e pannelli'
+  breve: Classe di reazione al fuoco senza prova dei rivestimenti murali decorativi in rotoli e pannelli
+  urn: null
+  celex: 32010D0082
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-2010-83
+  tipo: decisione_ue
+  estremi: Decisione 2010/83/UE del 9 febbraio 2010
+  titolo: '2010/83/: Decisione della Commissione, del 9 febbraio 2010, che determina le classi di reazione all’azione dell’incendio
+    di alcuni prodotti da costruzione per quanto riguarda i sigillanti che essiccano all’aria'
+  breve: Classe di reazione al fuoco senza prova dei sigillanti che essiccano all'aria
+  urn: null
+  celex: 32010D0083
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-2010-85
+  tipo: decisione_ue
+  estremi: Decisione 2010/85/UE del 9 febbraio 2010
+  titolo: '2010/85/: Decisione della Commissione, del 9 febbraio 2010, che determina le classi di reazione all’azione dell’incendio
+    per taluni prodotti da costruzione riguardo ai massetti a base di cemento, ai massetti a base di solfato di calcio e ai
+    massetti a base di resina sintetica'
+  breve: Classe di reazione al fuoco senza prova dei massetti cementizi, di solfato di calcio e di resina
+  urn: null
+  celex: 32010D0085
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: dec-2011-19
+  tipo: decisione_ue
+  estremi: Decisione 2011/19/UE del 14 gennaio 2011
+  titolo: '2011/19/UE: Decisione della Commissione, del 14 gennaio 2011, relativa alla procedura di attestazione della conformità
+    dei prodotti da costruzione a norma dell’articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio per quanto
+    riguarda i sigillanti per impiego non strutturale nei giunti di edifici e di piani di camminamento pedonali'
+  breve: 'Sistema di attestazione della conformità per: sigillanti non strutturali per giunti di edifici e camminamenti'
+  urn: null
+  celex: 32011D0019
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - sigillanti
+  - reazione_al_fuoco
+- chiave: dec-2011-232
+  tipo: decisione_ue
+  estremi: Decisione 2011/232/UE dell'11 aprile 2011
+  titolo: '2011/232/UE: Decisione della Commissione, dell'' 11 aprile 2011, che modifica la decisione 2000/367/CE che stabilisce
+    un sistema di classificazione della resistenza all’azione del fuoco dei prodotti da costruzione, delle opere di costruzione
+    e dei loro elementi'
+  breve: Revisione delle classi di resistenza al fuoco della decisione 2000/367/CE
+  urn: null
+  celex: 32011D0232
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: ue-reg-2024-1681
+  etichette:
+  - prodotti_da_costruzione
+  - resistenza_al_fuoco
+- chiave: dec-2011-284
+  tipo: decisione_ue
+  estremi: Decisione 2011/284/UE del 12 maggio 2011
+  titolo: '2011/284/UE: Decisione della Commissione, del 12 maggio 2011, relativa alla procedura di attestazione della conformità
+    dei prodotti da costruzione a norma dell’articolo 20, paragrafo 2, della direttiva 89/106/CEE del Consiglio per quanto
+    riguarda i cavi di alimentazione, di comando e di comunicazione'
+  breve: 'Sistema di attestazione della conformità per: cavi di alimentazione, comando e comunicazione, per la reazione al
+    fuoco'
+  urn: null
+  celex: 32011D0284
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - cavi
+  - reazione_al_fuoco
+- chiave: dec-2015-1194
+  tipo: decisione_ue
+  estremi: Decisione di esecuzione (UE) 2015/1194
+  titolo: Decisione di esecuzione (UE) 2015/1194 della Commissione, del 20 luglio 2015, sulla pubblicazione, con una limitazione,
+    nella Gazzetta ufficiale dell'Unione europea del riferimento della norma EN 12635:2002+A1:2008 relativa a porte e cancelli
+    industriali, commerciali e da autorimessa di cui alla direttiva 2006/42/CE del Parlamento europeo e del Consiglio
+  breve: 'EN 12635 su installazione e uso di porte e cancelli industriali: riferimento pubblicato con limitazione'
+  urn: null
+  celex: 32015D1194
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - norme_armonizzate
+  - macchine
+  - porte_automatiche
+- chiave: dec-2015-1301
+  tipo: decisione_ue
+  estremi: Decisione di esecuzione (UE) 2015/1301
+  titolo: Decisione di esecuzione (UE) 2015/1301 della Commissione, del 20 luglio 2015, sulla pubblicazione con limitazione,
+    nella Gazzetta ufficiale dell'Unione europea, del riferimento della norma EN 13241-1:2003+A1:2011 relativa a porte e cancelli
+    industriali, commerciali e da garage a norma della direttiva 2006/42/CE del Parlamento europeo e del Consiglio
+  breve: 'EN 13241-1 su porte e cancelli industriali, commerciali e da garage: riferimento pubblicato con limitazione'
+  urn: null
+  celex: 32015D1301
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - norme_armonizzate
+  - macchine
+  - porte_automatiche
+- chiave: dec-2015-1936
+  tipo: decisione_ue
+  estremi: Decisione delegata (UE) 2015/1936 dell'8 luglio 2015
+  titolo: Decisione delegata (UE) 2015/1936 della Commissione, dell'8 luglio 2015, relativa ai sistemi applicabili per la
+    valutazione e la verifica della costanza della prestazione dei condotti e dei tubi di ventilazione dell'aria a norma del
+    regolamento (UE) n. 305/2011 del Parlamento europeo e del Consiglio
+  breve: 'Sistema di attestazione della conformità per: condotti e tubi di ventilazione dell''aria'
+  urn: null
+  celex: 32015D1936
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - condotte_aria
+  - reazione_al_fuoco
+- chiave: dec-2015-1958
+  tipo: decisione_ue
+  estremi: Decisione delegata (UE) 2015/1958 del 1° luglio 2015
+  titolo: Decisione delegata (UE) 2015/1958 della Commissione, del 1° luglio 2015, relativa ai sistemi applicabili per la
+    valutazione e la verifica della costanza della prestazione dei prodotti geosintetici e dei prodotti correlati a norma
+    del regolamento (UE) n. 305/2011 del Parlamento europeo e del Consiglio
+  breve: 'Sistema di attestazione della conformità per: geosintetici e prodotti correlati'
+  urn: null
+  celex: 32015D1958
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - geosintetici
+  - reazione_al_fuoco
+- chiave: dec-2015-1959
+  tipo: decisione_ue
+  estremi: Decisione delegata (UE) 2015/1959 del 1° luglio 2015
+  titolo: Decisione delegata (UE) 2015/1959 della Commissione, del 1° luglio 2015, relativa ai sistemi applicabili per la
+    valutazione e la verifica della costanza della prestazione dei prodotti per il trattamento delle acque reflue a norma
+    del regolamento (UE) n. 305/2011 del Parlamento europeo e del Consiglio
+  breve: 'Sistema di attestazione della conformità per: prodotti per il trattamento delle acque reflue'
+  urn: null
+  celex: 32015D1959
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - tubazioni
+  - reazione_al_fuoco
+- chiave: dec-2016-1610
+  tipo: decisione_ue
+  estremi: Decisione (UE) 2016/1610 del 7 settembre 2016
+  titolo: 'Decisione (UE) 2016/1610 della Commissione, del 7 settembre 2016, relativa alla pubblicazione con una limitazione,
+    nella Gazzetta ufficiale dell''Unione europea, del riferimento della norma armonizzata EN 13383-1: 2002 «Aggregati per
+    opere di protezione (armourstone) — Specifiche» in conformità al regolamento (UE) n. 305/2011 del Parlamento europeo e
+    del Consiglio'
+  breve: 'Norma armonizzata EN 13383-1 sugli aggregati per opere di protezione: pubblicazione con limitazione'
+  urn: null
+  celex: 32016D1610
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - norme_armonizzate
+- chiave: dec-2017-133
+  tipo: decisione_ue
+  estremi: Decisione (UE) 2017/133 del 25 gennaio 2017
+  titolo: Decisione (UE) 2017/133 della Commissione, del 25 gennaio 2017, relativa al mantenimento nella Gazzetta ufficiale
+    dell'Unione europea, con una limitazione, del riferimento alla norma armonizzata EN 14342:2013 «Pavimentazioni di legno
+    — Caratteristiche, valutazione di conformità e marcatura» ai sensi del regolamento (UE) n. 305/2011 del Parlamento europeo
+    e del Consiglio
+  breve: 'Norma armonizzata EN 14342 sulle pavimentazioni di legno: riferimento mantenuto con una limitazione'
+  urn: null
+  celex: 32017D0133
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - norme_armonizzate
+- chiave: dec-2017-145
+  tipo: decisione_ue
+  estremi: Decisione (UE) 2017/145 del 25 gennaio 2017
+  titolo: Decisione (UE) 2017/145 della Commissione, del 25 gennaio 2017, relativa al mantenimento nella Gazzetta ufficiale
+    dell'Unione europea, con una limitazione, del riferimento alla norma armonizzata EN 14904:2006 «Superfici per aree sportive
+    — Specifiche per superfici per interni per uso multi-sport» ai sensi del regolamento (UE) n. 305/2011 del Parlamento europeo
+    e del Consiglio
+  breve: 'Norma armonizzata EN 14904 sulle superfici sportive interne: riferimento mantenuto con una limitazione'
+  urn: null
+  celex: 32017D0145
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - norme_armonizzate
+- chiave: dec-2017-1995
+  tipo: decisione_ue
+  estremi: Decisione (UE) 2017/1995 del 6 novembre 2017
+  titolo: Decisione (UE) 2017/1995 della Commissione, del 6 novembre 2017, volta a mantenere nella Gazzetta ufficiale dell'Unione
+    europea il riferimento della norma armonizzata EN 13341:2005 + A1:2011 sui serbatoi statici di materiale termoplastico
+    per immagazzinaggio fuori terra di oli combustibili domestici, cherosene e gasolio a norma del regolamento (UE) n. 305/2011
+    del Parlamento europeo e del Consiglio
+  breve: Mantiene la norma armonizzata EN 13341 sui serbatoi di plastica per gasolio e cherosene
+  urn: null
+  celex: 32017D1995
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - norme_armonizzate
+  - depositi_combustibili
+- chiave: dec-2017-1996
+  tipo: decisione_ue
+  estremi: Decisione (UE) 2017/1996 del 6 novembre 2017
+  titolo: Decisione (UE) 2017/1996 della Commissione, del 6 novembre 2017, volta a mantenere nella Gazzetta ufficiale dell'Unione
+    europea il riferimento della norma armonizzata EN 12285-2:2005 sui serbatoi di acciaio prefabbricati a norma del regolamento
+    (UE) n. 305/2011 del Parlamento europeo e del Consiglio
+  breve: Mantiene la norma armonizzata EN 12285-2 sui serbatoi di acciaio prefabbricati
+  urn: null
+  celex: 32017D1996
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - norme_armonizzate
+  - depositi_combustibili
+- chiave: dec-2018-771
+  tipo: decisione_ue
+  estremi: Decisione delegata (UE) 2018/771 del 25 gennaio 2018
+  titolo: Decisione delegata (UE) 2018/771 della Commissione, del 25 gennaio 2018, relativa al sistema applicabile per la
+    valutazione e la verifica della costanza della prestazione dei dispositivi di ancoraggio utilizzati per lavori di costruzione
+    e destinati a prevenire o impedire le cadute delle persone dall'alto a norma del regolamento (UE) n. 305/2011 del Parlamento
+    europeo e del Consiglio
+  breve: 'Sistema di attestazione della conformità per: dispositivi di ancoraggio contro le cadute dall''alto'
+  urn: null
+  celex: 32018D0771
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - anticaduta
+- chiave: dec-2018-779
+  tipo: decisione_ue
+  estremi: Decisione delegata (UE) 2018/779 del 19 febbraio 2018
+  titolo: Decisione delegata (UE) 2018/779 della Commissione, del 19 febbraio 2018, relativa ai sistemi applicabili per la
+    valutazione e la verifica della costanza della prestazione dei pannelli a sandwich con facce metalliche per impiego strutturale
+    in conformità al regolamento (UE) n. 305/2011 del Parlamento europeo e del Consiglio
+  breve: 'Sistema di attestazione della conformità per: pannelli sandwich con facce metalliche per uso strutturale, con sistema
+    specifico per la reazione al fuoco'
+  urn: null
+  celex: 32018D0779
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - pannelli_sandwich
+  - reazione_al_fuoco
+- chiave: dec-2019-1764
+  tipo: decisione_ue
+  estremi: Decisione delegata (UE) 2019/1764 del 14 marzo 2019
+  titolo: Decisione Delegata (UE) 2019/1764 della Commissione del 14 marzo 2019 che integra il regolamento (UE) n. 305/2011
+    del Parlamento europeo e del Consiglio per quanto riguarda i sistemi applicabili per la valutazione e la verifica della
+    costanza della prestazione dei kit per parapetti e dei kit per ringhiere destinati a essere utilizzati nelle opere di
+    costruzione al solo scopo di evitare cadute e non soggetti a carichi verticali della struttura
+  breve: 'Sistema di attestazione della conformità per: kit per parapetti e ringhiere contro le cadute'
+  urn: null
+  celex: 32019D1764
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+  - parapetti
+  - reazione_al_fuoco
+- chiave: dec-2019-450
+  tipo: decisione_ue
+  estremi: Decisione di esecuzione (UE) 2019/450 del 19 marzo 2019
+  titolo: Decisione di esecuzione (UE) 2019/450 della Commissione, del 19 marzo 2019, relativa alla pubblicazione dei documenti
+    per la valutazione europea per i prodotti da costruzione elaborati a sostegno del regolamento (UE) n. 305/2011 del Parlamento
+    europeo e del Consiglio
+  breve: Elenco dei documenti per la valutazione europea (EAD) pubblicati dal 2019
+  urn: null
+  celex: 32019D0450
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - ead
+- chiave: dec-2019-451
+  tipo: decisione_ue
+  estremi: Decisione di esecuzione (UE) 2019/451 del 19 marzo 2019
+  titolo: Decisione di esecuzione (UE) 2019/451 della Commissione, del 19 marzo 2019, relativa alle norme armonizzate per
+    i prodotti da costruzione elaborate a sostegno del regolamento (UE) n. 305/2011 del Parlamento europeo e del Consiglio
+  breve: Elenco delle norme armonizzate per i prodotti da costruzione pubblicate dal 2019 (si aggiunge alla comunicazione
+    2018/C 92)
+  urn: null
+  celex: 32019D0451
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - norme_armonizzate
+- chiave: dec-2024-365
+  tipo: decisione_ue
+  estremi: Decisione di esecuzione (UE) 2024/365
+  titolo: Decisione di esecuzione (UE) 2024/365 della Commissione, del 23 gennaio 2024, recante modalità di applicazione della
+    direttiva (UE) 2020/2184 del Parlamento europeo e del Consiglio per quanto riguarda le metodologie per testare e accettare
+    le sostanze di partenza, le composizioni e i costituenti da includere negli elenchi positivi europei
+  breve: Metodi per testare e accettare sostanze, composizioni e costituenti dei materiali a contatto con acqua potabile
+  urn: null
+  celex: 32024D0365
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acqua_potabile
+  - materiali_a_contatto
+- chiave: dec-2024-367
+  tipo: decisione_ue
+  estremi: Decisione di esecuzione (UE) 2024/367
+  titolo: Decisione di esecuzione (UE) 2024/367 della Commissione, del 23 gennaio 2024, che reca modalità di applicazione
+    della direttiva (UE) 2020/2184 del Parlamento europeo e del Consiglio istituendo gli elenchi positivi europei delle sostanze
+    di partenza, delle composizioni e dei costituenti di cui è autorizzato l'uso nella fabbricazione dei materiali o prodotti
+    che vengono a contatto con le acque destinate al consumo umano
+  breve: Elenchi positivi europei di sostanze e materiali ammessi a contatto con acqua potabile
+  urn: null
+  celex: 32024D0367
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acqua_potabile
+  - materiali_a_contatto
+- chiave: dec-2024-368
+  tipo: decisione_ue
+  estremi: Decisione di esecuzione (UE) 2024/368
+  titolo: Decisione di esecuzione (UE) 2024/368 della Commissione, del 23 gennaio 2024, recante modalità di applicazione della
+    direttiva (UE) 2020/2184 del Parlamento europeo e del Consiglio per quanto riguarda le procedure e i metodi per testare
+    e accettare i materiali finali utilizzati nei prodotti che vengono a contatto con le acque destinate al consumo umano
+  breve: Prove e accettazione dei materiali finali (metalli, plastiche, cementi, smalti) usati nei prodotti a contatto con
+    acqua potabile
+  urn: null
+  celex: 32024D0368
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acqua_potabile
+  - materiali_a_contatto
+- chiave: del-2002-07-11-02a11772
+  tipo: linee_guida
+  estremi: Accordo Conferenza permanente per i rapporti tra lo stato le regioni e le province autonome di trento e bolzano
+    11 luglio 2002
+  titolo: Accordo tra il Ministro della salute, le regioni e le province autonome di Trento e Bolzano sulla definizione delle
+    discipline nelle quali possono essere conferiti gli incarichi di struttura complessa nelle aziende sanitarie, ai sensi
+    dell'art. 4, comma 1, del decreto del Presidente della Repubblica 10 dicembre 1997, n. 484 - Individuazione discipline
+    epidemiologia per i dirigenti del ruolo sanitario non medici.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2002/10/04/02A11772/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dir-2014-61
+  tipo: direttiva_ue
+  estremi: Direttiva 2014/61/UE
+  titolo: Direttiva 2014/61/UE del Parlamento europeo e del Consiglio, del 15 maggio 2014, recante misure volte a ridurre
+    i costi dell'installazione di reti di comunicazione elettronica ad alta velocità
+  breve: Riduzione dei costi delle reti ad alta velocità, predisposizione degli edifici (previgente)
+  urn: null
+  celex: 32014L0061
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: reg-ue-2024-1309 (Reg. (UE) 2024/1309)
+  etichette:
+  - banda_larga
+  - fibra
+  - cablaggio
+- chiave: dir-2018-844
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2018/844
+  titolo: Direttiva (UE) 2018/844 del Parlamento europeo e del Consiglio, del 30 maggio 2018, che modifica la direttiva 2010/31/UE
+    sulla prestazione energetica nell’edilizia e la direttiva 2012/27/UE sull’efficienza energetica (Testo rilevante ai fini
+    del SEE)
+  breve: 'EPBD 2018: ricarica veicoli, BACS, ispezioni, SRI (previgente, assorbita dalla rifusione 2024)'
+  urn: null
+  celex: 32018L0844
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: Direttiva (UE) 2024/1275
+  etichette:
+  - epbd
+- chiave: dir-mibact-2015-04-23
+  tipo: di
+  estremi: Direttiva Min. Beni culturali 23 aprile 2015
+  titolo: Aggiornamento della direttiva 12 dicembre 2013, relativa alle «Procedure per la gestione delle attività di messa
+    in sicurezza e salvaguardia del patrimonio culturale in caso di emergenze derivanti da calamità naturali»
+  breve: Procedure per mettere in sicurezza i beni culturali danneggiati da calamità
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2015/07/23/15A05594/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - beni_culturali
+  - sismica
+  - vigenza_non_certificata
+- chiave: dir-pcm-2011-02-09
+  tipo: dpcm
+  estremi: Direttiva P.C.M. 9 febbraio 2011
+  titolo: Valutazione e riduzione del rischio sismico del patrimonio culturale con riferimento alle Norme tecniche per le
+    costruzioni di cui al decreto del Ministero delle infrastrutture e dei trasporti del 14 gennaio 2008
+  breve: Linee guida per verifica e miglioramento sismico degli edifici tutelati
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2011/02/26/11A02374/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - beni_culturali
+  - sismica
+  - vigenza_non_certificata
+- chiave: dl-2003-269
+  tipo: decreto_legge
+  estremi: D.L. 30 settembre 2003, n. 269
+  titolo: Disposizioni urgenti per favorire lo sviluppo e per la correzione dell'andamento dei conti pubblici
+  breve: 'Conv. L. 326/2003. Art. 32-bis: fondo per interventi straordinari, tra cui la riduzione del rischio sismico'
+  urn: "urn:nir:stato:decreto.legge:2003-09-30;269"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: dl-2004-136
+  tipo: decreto_legge
+  estremi: D.L. 28 maggio 2004, n. 136
+  titolo: Disposizioni urgenti per garantire la funzionalità di taluni settori della pubblica amministrazione
+  breve: 'Conv. L. 186/2004. Art. 5: base legale delle norme tecniche per le costruzioni e del loro aggiornamento'
+  urn: "urn:nir:stato:decreto.legge:2004-05-28;136"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - sismica
+- chiave: dl-2009-39
+  tipo: decreto_legge
+  estremi: D.L. 28 aprile 2009, n. 39
+  titolo: Interventi urgenti in favore delle popolazioni colpite dagli eventi sismici nella regione Abruzzo nel mese di aprile
+    2009 e ulteriori interventi urgenti di protezione civile
+  breve: 'Conv. L. 77/2009. Art. 11: fondo nazionale per la prevenzione del rischio sismico (edifici strategici)'
+  urn: "urn:nir:stato:decreto.legge:2009-04-28;39"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - finanziamenti
+- chiave: dlgs-2011-09-14-162
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 14 settembre 2011, n. 162
+  titolo: Attuazione della direttiva 2009/31/CE in materia di stoccaggio geologico del biossido di carbonio, nonche' modifica
+    delle direttive 85/337/CEE, 2000/60/CE, 2001/80/CE, 2004/35/CE, 2006/12/CE, 2008/1/CE e del Regolamento (CE) n. 1013/2006.
+  breve: null
+  urn: "urn:nir:stato:decreto.legislativo:2011-09-14;162"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dlgs-2023-222
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 13 dicembre 2023, n. 222
+  titolo: Disposizioni in materia di riqualificazione dei servizi pubblici per l'inclusione e l'accessibilità, in attuazione
+    dell'articolo 2, comma 2, lettera e), della legge 22 dicembre 2021, n. 227
+  breve: Accessibilità di sedi e servizi delle pubbliche amministrazioni e responsabile che la programma
+  urn: "urn:nir:stato:decreto.legislativo:2023-12-13;222"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: dm-1996-05-14-amianto
+  tipo: dm
+  estremi: D.M. Sanità 14 maggio 1996
+  titolo: Normative e metodologie tecniche per gli interventi di bonifica, ivi compresi quelli per rendere innocuo l'amianto,
+    previsti dall'art. 5, comma 1, lettera f), della legge 27 marzo 1992, n. 257
+  breve: 'Bonifica dall''amianto: siti dismessi, unità prefabbricate, tubi e cassoni, uso delle pietre verdi'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1996/10/25/096A6000/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dm-1999-06-09
+  tipo: dm
+  estremi: D.M. Sanità 9 giugno 1999
+  titolo: Modificazioni in materia dell'altezza minima e dei requisiti igienicosanitari principali dei locali di abitazione
+  breve: 'Modifica il D.M. 5 luglio 1975: deroga all''altezza minima negli edifici montani esistenti'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1999/06/26/099A5104/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_igienico_sanitari
+  - vigenza_non_certificata
+- chiave: dm-1999-08-20-amianto
+  tipo: dm
+  estremi: D.M. Sanità 20 agosto 1999
+  titolo: Ampliamento delle normative e delle metodologie tecniche per gli interventi di bonifica, ivi compresi quelli per
+    rendere innocuo l'amianto, previsti dall'art. 5, comma 1, lettera f), della legge 27 marzo 1992, n. 257
+  breve: Rivestimenti incapsulanti per cemento-amianto e mezzi di protezione respiratoria
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1999/10/22/099A8683/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dm-2000-11-29-rumore
+  tipo: dm
+  estremi: D.M. Ambiente 29 novembre 2000
+  titolo: Criteri per la predisposizione, da parte delle società e degli enti gestori dei servizi pubblici di trasporto o
+    delle relative infrastrutture, dei piani degli interventi di contenimento e abbattimento del rumore
+  breve: Piani di risanamento acustico dei gestori di infrastrutture; priorità agli ospedali e alle scuole
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2000/12/06/00A15030/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - vigenza_non_certificata
+- chiave: dm-2005-03-17-05a02915
+  tipo: dm
+  estremi: D.M. Economia e delle finanze 17 marzo 2005
+  titolo: Modalita' di versamento della sanzione pecuniaria aggiuntiva per i lavori realizzati in assenza o difformita' dalla
+    autorizzazione paesaggistica, di cui all'articolo 1, commi 37, lettera b), n. 2), e 38, della legge 15 dicembre 2004,
+    n. 308.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/03/30/05A02915/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2008-03-28-barriere
+  tipo: dm
+  estremi: D.M. Beni culturali 28 marzo 2008
+  titolo: Linee guida per il superamento delle barriere architettoniche nei luoghi di interesse culturale
+  breve: Criteri e soluzioni per l'accessibilità degli edifici tutelati
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2008/05/16/08A02717/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - beni_culturali
+  - vigenza_non_certificata
+- chiave: dm-2009-05-26-86
+  tipo: dm
+  estremi: D.M. Beni culturali 26 maggio 2009, n. 86
+  titolo: Regolamento concernente la definizione dei profili di competenza dei restauratori e degli altri operatori che svolgono
+    attività complementari al restauro o altre attività di conservazione dei beni culturali mobili e delle superfici decorate
+    di beni architettonici
+  breve: Competenze dei restauratori sulle superfici decorate dei beni architettonici
+  urn: "urn:nir:stato:decreto:2009-05-26;86"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - beni_culturali
+- chiave: dm-2017-03-07-65
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 7 marzo 2017, n. 65
+  titolo: 'Linee guida per la classificazione del rischio sismico delle costruzioni: modifiche all''articolo 3 del D.M. 28
+    febbraio 2017, n. 58'
+  breve: Primo decreto di modifica del D.M. 58/2017
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/normativa/decreto-ministeriale-numero-65-del-07032017"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_rischio
+  - vigenza_non_certificata
+- chiave: dm-2020-01-09-24
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 9 gennaio 2020, n. 24
+  titolo: Sisma Bonus - Linee guida per la classificazione del rischio sismico delle costruzioni nonché le modalità per l'attestazione,
+    da parte di professionisti abilitati, dell'efficacia degli interventi effettuati. Modifiche al DM 58 del 28/02/2017
+  breve: Sostituisce gli allegati A e B del D.M. 58/2017; la pagina riporta il testo coordinato
+  urn: null
+  celex: null
+  url: "https://www.mit.gov.it/normativa/decreto-ministeriale-numero-24-del-09012020"
+  fonte: mit
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_rischio
+  - vigenza_non_certificata
+- chiave: dm-2020-04-30-94bis
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 30 aprile 2020
+  titolo: Approvazione delle linee guida per l'individuazione, dal punto di vista strutturale, degli interventi di cui all'articolo
+    94-bis, comma 1, del decreto del Presidente della Repubblica 6 giugno 2001, n. 380, nonché delle varianti di carattere
+    non sostanziale per le quali non occorre il preavviso di cui all'articolo 93
+  breve: Interventi rilevanti, di minore rilevanza e privi di rilevanza in zona sismica; varianti non sostanziali
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2020/05/15/20A02607/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - strutture
+  - vigenza_non_certificata
+- chiave: dm-2023-03-09-ntc
+  tipo: dm
+  estremi: D.M. Infrastrutture e trasporti 9 marzo 2023
+  titolo: 'Modifiche ed integrazioni al decreto 17 gennaio 2018, recante: «Aggiornamento delle "norme tecniche per le costruzioni"»'
+  breve: 'Unica modifica trovata alle NTC 2018: da leggere insieme al D.M. 17 gennaio 2018'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/03/22/23A01847/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture
+  - ntc
+  - vigenza_non_certificata
+- chiave: dm-2025-12-24-26a00504
+  tipo: dm
+  estremi: D.M. Interno 24 dicembre 2025
+  titolo: Norme tecniche per la sicurezza, l'accessibilita' e l'esercizio degli impianti sportivi ritenuti funzionali allo
+    svolgimento della fase finale del campionato europeo di calcio «UEFA Euro 2032».
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/02/10/26A00504/sg"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dm-2026-07-14-prevenzione-sismica
+  tipo: dm
+  estremi: D.M. Protezione civile 14 luglio 2026
+  titolo: Approvazione del Programma nazionale di prevenzione sismica
+  breve: Approva il programma nazionale di prevenzione sismica, con linee dedicate agli edifici pubblici
+  urn: null
+  celex: null
+  url: "https://www.protezionecivile.gov.it/static/79ff2ae8058de9135f4ea8b764211524/decreto-ministro-pcpm-del-14-luglio-2026-approvazione-programma-nazionale-di-prevenzione-sismica_0.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: dpcm-2024-01-11-radon
+  tipo: dpcm
+  estremi: D.P.C.M. 11 gennaio 2024
+  titolo: Adozione del piano nazionale d'azione per il radon 2023-2032
+  breve: Criteri per misurare, prevenire e risanare il radon in abitazioni e luoghi di lavoro
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2024/02/21/24A00877/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radon
+  - vigenza_non_certificata
+- chiave: dpr-1998-459
+  tipo: dpr
+  estremi: D.P.R. 18 novembre 1998, n. 459
+  titolo: Regolamento recante norme di esecuzione dell'articolo 11 della legge 26 ottobre 1995, n. 447, in materia di inquinamento
+    acustico derivante da traffico ferroviario
+  breve: Fasce di pertinenza ferroviaria e limiti di rumore, con valori propri per ospedali e scuole
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1998-11-18;459"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: dpr-2004-142
+  tipo: dpr
+  estremi: D.P.R. 30 marzo 2004, n. 142
+  titolo: Disposizioni per il contenimento e la prevenzione dell'inquinamento acustico derivante dal traffico veicolare, a
+    norma dell'articolo 11 della legge 26 ottobre 1995, n. 447
+  breve: Fasce di pertinenza stradale e limiti di rumore, più severi per ospedali, case di cura e scuole
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2004-03-30;142"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: dpr-2026-03-12-disabilita
+  tipo: dpr
+  estremi: D.P.R. 12 marzo 2026
+  titolo: Adozione del piano di azione per la promozione dei diritti e l'inclusione delle persone con disabilità
+  breve: Piano nazionale sulla disabilità, con azioni su accessibilità e PEBA
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/05/21/26A02494/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - peba
+  - vigenza_non_certificata
+- chiave: l-1971-118
+  tipo: legge
+  estremi: L. 30 marzo 1971, n. 118
+  titolo: Conversione in legge del decreto-legge 30 gennaio 1971, n. 5, e nuove norme in favore dei mutilati ed invalidi civili
+  breve: 'Art. 27: prima norma statale sulle barriere architettoniche negli edifici pubblici o aperti al pubblico'
+  urn: "urn:nir:stato:legge:1971-03-30;118"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: l-1986-41
+  tipo: legge
+  estremi: L. 28 febbraio 1986, n. 41
+  titolo: Disposizioni per la formazione del bilancio annuale e pluriennale dello Stato (legge finanziaria 1986)
+  breve: 'Art. 32: piani di eliminazione delle barriere architettoniche (PEBA) per gli edifici pubblici esistenti'
+  urn: "urn:nir:stato:legge:1986-02-28;41"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - peba
+- chiave: l-1996-23
+  tipo: legge
+  estremi: L. 11 gennaio 1996, n. 23
+  titolo: Norme per l'edilizia scolastica
+  breve: Competenze, programmazione e norme tecniche per gli edifici scolastici
+  urn: "urn:nir:stato:legge:1996-01-11;23"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_scolastica
+- chiave: l-2014-07-22-110
+  tipo: legge
+  estremi: L. 22 luglio 2014, n. 110
+  titolo: Modifica al codice dei beni culturali e del paesaggio, di cui al decreto legislativo 22 gennaio 2004, n. 42, in
+    materia di professionisti dei beni culturali, e istituzione di elenchi nazionali dei suddetti professionisti.
+  breve: null
+  urn: "urn:nir:stato:legge:2014-07-22;110"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: l-2022-03-09-22
+  tipo: legge
+  estremi: L. 9 marzo 2022, n. 22
+  titolo: Disposizioni in materia di reati contro il patrimonio culturale.
+  breve: null
+  urn: "urn:nir:stato:legge:2022-03-09;22"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: l-2024-01-22-6
+  tipo: legge
+  estremi: L. 22 gennaio 2024, n. 6
+  titolo: Disposizioni sanzionatorie in materia di distruzione, dispersione, deterioramento, deturpamento, imbrattamento e
+    uso illecito di beni culturali o paesaggistici e modifiche agli articoli 518-duodecies, 635 e 639 del codice penale.
+  breve: null
+  urn: "urn:nir:stato:legge:2024-01-22;6"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: l-2025-40
+  tipo: legge
+  estremi: L. 18 marzo 2025, n. 40
+  titolo: Legge quadro in materia di ricostruzione post-calamità
+  breve: Regole generali per la ricostruzione pubblica e privata dopo sismi e altre calamità
+  urn: "urn:nir:stato:legge:2025-03-18;40"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - ricostruzione
+- chiave: ocdpc-2021-05-20-780
+  tipo: dpcm
+  estremi: Ordinanza Capo Dip. Protezione civile 20 maggio 2021, n. 780
+  titolo: Attuazione dell'articolo 11 del decreto-legge 28 aprile 2009, n. 39, convertito, con modificazioni, dalla legge
+    24 giugno 2009, n. 77, rifinanziato dalla legge 30 dicembre 2018, n. 145
+  breve: Contributi per la prevenzione del rischio sismico, annualità 2019-2021
+  urn: null
+  celex: null
+  url: "https://www.protezionecivile.gov.it/it/normativa/ocdpc-n-780-del-20-maggio-2021-0/"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - finanziamenti
+  - vigenza_non_certificata
+- chiave: ocdpc-2023-03-24-978
+  tipo: dpcm
+  estremi: Ordinanza Capo Dip. Protezione civile 24 marzo 2023, n. 978
+  titolo: Attuazione dell'articolo 11 del decreto-legge 28 aprile 2009, n. 39, rifinanziato dalla legge 30 dicembre 2018,
+    n. 145
+  breve: Contributi per ridurre il rischio sismico degli edifici strategici, annualità 2022-2023
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/04/12/23A02259/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - finanziamenti
+  - vigenza_non_certificata
+- chiave: ocdpc-2024-09-09-1098
+  tipo: dpcm
+  estremi: Ordinanza Capo Dip. Protezione civile 9 settembre 2024, n. 1098
+  titolo: Attuazione dell'articolo 11 del decreto legge 28 aprile 2009 n. 39, rifinanziato dalla legge 30 dicembre 2018, n.
+    145
+  breve: Ordinanza sul fondo nazionale per la prevenzione del rischio sismico
+  urn: null
+  celex: null
+  url: "https://www.protezionecivile.gov.it/static/cacef8b9cda9d2bade170f082b56fc4e/ocdpc-n-1098-del-9-settembre-2024-attuazione-art-11-dl-2842009nn-39-e-dalla-l-30122018-n-145.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - sismica
+  - finanziamenti
+  - vigenza_non_certificata
+- chiave: opcm-2004-07-08-3362
+  tipo: dpcm
+  estremi: Ordinanza P.C.M. 8 luglio 2004, n. 3362
+  titolo: Modalità di attivazione del Fondo per interventi straordinari della Presidenza del Consiglio dei Ministri, istituito
+    ai sensi dell'art. 32-bis del decreto-legge 30 settembre 2003, n. 269
+  breve: Finanziamento delle verifiche sismiche e degli interventi su edifici strategici; allegati tecnici sulle verifiche
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2004/07/16/04A07156/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - edifici_strategici
+  - vigenza_non_certificata
+- chiave: opcm-2005-05-03-3431
+  tipo: dpcm
+  estremi: Ordinanza P.C.M. 3 maggio 2005, n. 3431
+  titolo: Ulteriori modifiche ed integrazioni all'ordinanza del Presidente del Consiglio dei Ministri n. 3274 del 20 marzo
+    2003
+  breve: Ultima versione degli allegati tecnici dell'OPCM 3274/2003 (superati dalle NTC)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/05/10/05A04680/sg"
+  fonte: gu
+  stato: abrogato
+  sostituito_da: D.M. Infrastrutture e trasporti 17 gennaio 2018 (NTC 2018)
+  etichette:
+  - sismica
+- chiave: opcm-2006-04-28-3519
+  tipo: dpcm
+  estremi: Ordinanza P.C.M. 28 aprile 2006, n. 3519
+  titolo: Criteri generali per l'individuazione delle zone sismiche e per la formazione e l'aggiornamento degli elenchi delle
+    medesime zone
+  breve: Mappa di pericolosità e criteri con cui le Regioni classificano i comuni
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2006/05/11/06A04427/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+  - vigenza_non_certificata
+- chiave: racc-ue-2016-1318
+  tipo: linee_guida
+  estremi: Raccomandazione (UE) 2016/1318
+  titolo: Raccomandazione (UE) 2016/1318 della Commissione, del 29 luglio 2016, recante orientamenti per la promozione degli
+    edifici a energia quasi zero e delle migliori pratiche per assicurare che, entro il 2020, tutti gli edifici di nuova costruzione
+    siano a energia quasi zero
+  breve: Orientamenti sugli edifici a energia quasi zero (NZEB)
+  urn: null
+  celex: 32016H1318
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - epbd
+  - nzeb
+- chiave: racc-ue-2019-1019
+  tipo: linee_guida
+  estremi: Raccomandazione (UE) 2019/1019
+  titolo: Raccomandazione (UE) 2019/1019 della Commissione, del 7 giugno 2019, sull'ammodernamento degli edifici (Testo rilevante
+    ai fini del SEE.)
+  breve: 'Orientamenti sull''ammodernamento: impianti tecnici, BACS, ispezioni, ricarica veicoli, energia primaria'
+  urn: null
+  celex: 32019H1019
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - epbd
+  - bacs
+  - ispezioni
+- chiave: racc-ue-2019-786
+  tipo: linee_guida
+  estremi: Raccomandazione (UE) 2019/786
+  titolo: Raccomandazione (UE) 2019/786 della Commissione, dell'8 maggio 2019, sulla ristrutturazione degli edifici [notificata
+    con il numero C(2019) 3352] (Testo rilevante ai fini del SEE.)
+  breve: Orientamenti sulla ristrutturazione degli edifici (attuazione EPBD 2018)
+  urn: null
+  celex: 32019H0786
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - epbd
+  - ristrutturazione
+- chiave: racc-ue-2024-1343
+  tipo: linee_guida
+  estremi: Raccomandazione (UE) 2024/1343
+  titolo: Raccomandazione (UE) 2024/1343 della Commissione, del 13 maggio 2024, sull’accelerazione delle procedure autorizzative
+    per l’energia da fonti rinnovabili e i progetti infrastrutturali correlati
+  breve: Accelerare le autorizzazioni per rinnovabili e infrastrutture collegate
+  urn: null
+  celex: 32024H1343
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - red
+  - autorizzazioni
+- chiave: racc-ue-2024-1716
+  tipo: linee_guida
+  estremi: Raccomandazione (UE) 2024/1716
+  titolo: Raccomandazione (UE) 2024/1716 della Commissione, del 19 giugno 2024, che stabilisce orientamenti per l’interpretazione
+    degli articoli 5, 6 e 7 della direttiva (UE) 2023/1791 del Parlamento europeo e del Consiglio per quanto riguarda il consumo
+    di energia nel settore pubblico, la ristrutturazione degli edifici pubblici e gli appalti pubblici [notificata con il
+    numero C(2024) 3744]
+  breve: 'EED artt. 5-7: consumi del settore pubblico, ristrutturazione degli edifici pubblici, appalti'
+  urn: null
+  celex: 32024H1716
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - eed
+  - enti_pubblici
+  - appalti
+- chiave: racc-ue-2026-536
+  tipo: linee_guida
+  estremi: Raccomandazione (UE) 2026/536
+  titolo: Raccomandazione (UE) 2026/536 della Commissione, del 10 marzo 2026, recante orientamenti pratici sui servizi degli
+    sportelli unici per l’efficienza energetica e la prestazione energetica nell’edilizia
+  breve: Sportelli unici per efficienza e prestazione energetica nell'edilizia
+  urn: null
+  celex: 32026H0536
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - epbd
+  - eed
+- chiave: reg-ce-2008-765
+  tipo: regolamento_ue
+  estremi: Reg. (CE) n. 765/2008
+  titolo: Regolamento (CE) n. 765/2008 del Parlamento europeo e del Consiglio, del 9 luglio 2008, che pone norme in materia
+    di accreditamento e vigilanza del mercato per quanto riguarda la commercializzazione dei prodotti e che abroga il regolamento
+    (CEE) n. 339/93
+  breve: Accreditamento degli organismi di certificazione, prova e ispezione e principi generali della marcatura CE
+  urn: null
+  celex: 32008R0765
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - marcatura_ce
+  - accreditamento
+- chiave: reg-ue-2012-1025
+  tipo: regolamento_ue
+  estremi: Reg. (UE) n. 1025/2012
+  titolo: Regolamento (UE) n. 1025/2012 del Parlamento europeo e del Consiglio, del 25 ottobre 2012, sulla normazione europea,
+    che modifica le direttive 89/686/CEE e 93/15/CEE del Consiglio nonché le direttive 94/9/CE, 94/25/CE, 95/16/CE, 97/23/CE,
+    98/34/CE, 2004/22/CE, 2007/23/CE, 2009/23/CE e 2009/105/CE del Parlamento europeo e del Consiglio e che abroga la decisione
+    87/95/CEE del Consiglio e la decisione n. 1673/2006/CE del Parlamento europeo e del Consiglio
+  breve: 'Norme armonizzate EN: come nascono, valore e pubblicazione in Gazzetta UE'
+  urn: null
+  celex: 32012R1025
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - normazione
+  - marcatura_ce
+- chiave: reg-ue-2012-244
+  tipo: regolamento_ue
+  estremi: Reg. delegato (UE) n. 244/2012
+  titolo: Regolamento delegato (UE) n. 244/2012 della Commissione, del 16 gennaio 2012, che integra la direttiva 2010/31/UE
+    del Parlamento europeo e del Consiglio sulla prestazione energetica nell’edilizia istituendo un quadro metodologico comparativo
+    per il calcolo dei livelli ottimali in funzione dei costi per i requisiti minimi di prestazione energetica degli edifici
+    e degli elementi edilizi Testo rilevante ai fini del SEE
+  breve: Metodologia costo-ottimale per i requisiti minimi (previgente)
+  urn: null
+  celex: 32012R0244
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: Reg. delegato (UE) 2025/2273
+  etichette:
+  - epbd
+  - costo_ottimale
+- chiave: reg-ue-2013-1062
+  tipo: regolamento_ue
+  estremi: Regolamento di esecuzione (UE) n. 1062/2013 del 30 ottobre 2013
+  titolo: Regolamento di esecuzione (UE) n. 1062/2013 della Commissione, del 30 ottobre 2013, relativo al formato della valutazione
+    tecnica europea per i prodotti da costruzione
+  breve: Formato della valutazione tecnica europea (ETA) secondo il CPR 305/2011
+  urn: null
+  celex: 32013R1062
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+- chiave: reg-ue-2014-1291
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) n. 1291/2014 del 16 luglio 2014
+  titolo: Regolamento delegato (UE) n. 1291/2014 della Commissione, del 16 luglio 2014, relativo alle condizioni di classificazione,
+    senza prove, dei pannelli a base di legno oggetto della norma EN 13986 e dei rivestimenti e pannelli in legno massiccio
+    oggetto della norma EN 14915 per quanto riguarda la loro capacità di protezione dal fuoco se impiegati come rivestimento
+    per pareti e soffitti
+  breve: Classi di reazione al fuoco senza prova di pannelli a base di legno (EN 13986) e rivestimenti in legno massiccio
+    (EN 14915)
+  urn: null
+  celex: 32014R1291
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: reg-ue-2014-1292
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) n. 1292/2014 del 17 luglio 2014
+  titolo: Regolamento delegato (UE) n. 1292/2014 della Commissione, del 17 luglio 2014, relativo alle condizioni per la classificazione
+    senza ulteriori prove di alcune pavimentazioni in legno non verniciate conformi alla norma EN 14342 per quanto riguarda
+    la loro reazione al fuoco
+  breve: Classi di reazione al fuoco senza prova di pavimentazioni in legno non verniciate (EN 14342)
+  urn: null
+  celex: 32014R1292
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: reg-ue-2014-1293
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) n. 1293/2014 del 17 luglio 2014
+  titolo: Regolamento delegato (UE) n. 1293/2014 della Commissione, del 17 luglio 2014, relativo alle condizioni per la classificazione,
+    senza prove, dei profili e dei bordi di metallo per intonaco interno oggetto della norma armonizzata EN 13658-1, dei profili
+    e dei bordi di metallo per intonaco esterno oggetto della norma EN 13658-2 e dei profili metallici oggetto della norma
+    EN 14353, per quanto riguarda la loro reazione all'azione dell'incendio
+  breve: Reazione al fuoco senza prova di profili e bordi metallici per intonaci (EN 13658-1 e -2) e profili metallici (EN
+    14353)
+  urn: null
+  celex: 32014R1293
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: reg-ue-2014-157
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) n. 157/2014 del 30 ottobre 2013
+  titolo: Regolamento delegato (UE) n. 157/2014 della Commissione, del 30 ottobre 2013, relativo alle condizioni per rendere
+    disponibile su un sito web una dichiarazione di prestazione per i prodotti da costruzione
+  breve: 'Dichiarazione di prestazione (DoP) messa a disposizione su un sito web: condizioni'
+  urn: null
+  celex: 32014R0157
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+- chiave: reg-ue-2014-568
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) n. 568/2014
+  titolo: Regolamento delegato (UE) n. 568/2014 recante modifica dell'allegato V del regolamento (UE) n. 305/2011 per la valutazione
+    e la verifica della costanza della prestazione
+  breve: Sistemi di valutazione della costanza della prestazione (allegato V del CPR)
+  urn: null
+  celex: 32014R0568
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: atto sostitutivo non indicato dalla fonte
+  etichette:
+  - prodotti_da_costruzione
+- chiave: reg-ue-2016-364
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2016/364 del 1° luglio 2015
+  titolo: Regolamento delegato (UE) 2016/364 della Commissione, dal 1° luglio 2015, relativo alla classificazione della prestazione
+    dei prodotti da costruzione in relazione alla reazione al fuoco a norma del regolamento (UE) n. 305/2011 del Parlamento
+    europeo e del Consiglio
+  breve: Euroclassi di reazione al fuoco (A1-F, pavimenti, isolanti lineari, cavi) per i prodotti sotto il CPR 305/2011; sostituisce
+    la decisione 2000/147/CE
+  urn: null
+  celex: 32016R0364
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+- chiave: reg-ue-2017-1227
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2017/1227 del 20 marzo 2017
+  titolo: Regolamento delegato (UE) 2017/1227 della Commissione, del 20 marzo 2017, relativo alle condizioni di classificazione,
+    senza prove, dei prodotti di legno lamellare incollato contemplati dalla norma armonizzata EN 14080 e dei prodotti di
+    legno massiccio strutturale giuntato a dita contemplati dalla norma armonizzata EN 15497 per quanto riguarda la loro reazione
+    al fuoco, e che modifica la decisione 2005/610/CE
+  breve: Classi di reazione al fuoco senza prova di legno lamellare incollato (EN 14080) e legno giuntato a dita (EN 15497)
+  urn: null
+  celex: 32017R1227
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: reg-ue-2017-1228
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2017/1228 del 20 marzo 2017
+  titolo: Regolamento delegato (UE) 2017/1228 della Commissione, del 20 marzo 2017, relativo alle condizioni di classificazione,
+    senza prove, degli intonaci esterni ed interni a base di leganti organici contemplati dalla norma armonizzata EN 15824
+    e delle malte per intonaci contemplate dalla norma armonizzata EN 998-1 per quanto riguarda la loro reazione al fuoco
+  breve: Classi di reazione al fuoco senza prova di intonaci a base di leganti organici (EN 15824) e malte per intonaci (EN
+    998-1)
+  urn: null
+  celex: 32017R1228
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: reg-ue-2017-1475
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2017/1475 del 26 gennaio 2017
+  titolo: Regolamento delegato (UE) 2017/1475 della Commissione, del 26 gennaio 2017, relativo alla classificazione della
+    prestazione di resistenza al gelo per le tegole di laterizio ai sensi della norma EN 1304 in applicazione del regolamento
+    (UE) n. 305/2011 del Parlamento europeo e del Consiglio
+  breve: Classi di resistenza al gelo delle tegole di laterizio (EN 1304)
+  urn: null
+  celex: 32017R1475
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - classi_di_prestazione
+- chiave: reg-ue-2017-2293
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2017/2293 del 3 agosto 2017
+  titolo: Regolamento delegato (UE) 2017/2293 della Commissione, del 3 agosto 2017, relativo alle condizioni di classificazione,
+    senza prove, dei prodotti in legno lamellare a strati incrociati contemplati dalla norma armonizzata EN 16351 e dei prodotti
+    in LVL contemplati dalla norma armonizzata EN 14374 riguardo alla loro reazione al fuoco
+  breve: Classi di reazione al fuoco senza prova di X-LAM/CLT (EN 16351) e LVL (EN 14374)
+  urn: null
+  celex: 32017R2293
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cwft
+- chiave: reg-ue-2017-959
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2017/959 del 24 febbraio 2017
+  titolo: Regolamento delegato (UE) 2017/959 della Commissione, del 24 febbraio 2017, sulla classificazione dell'assestamento
+    orizzontale e dell'assorbimento d'acqua a breve termine dei prodotti di cellulosa sfusa (LFCI) per isolamento termico
+    realizzato in sito ai sensi della norma EN 15101-1 in conformità del regolamento (UE) n. 305/2011 del Parlamento europeo
+    e del Consiglio
+  breve: Classi di assestamento e assorbimento d'acqua della cellulosa sfusa per isolamento in sito (EN 15101-1)
+  urn: null
+  celex: 32017R0959
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - classi_di_prestazione
+- chiave: reg-ue-2019-1020
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2019/1020
+  titolo: Regolamento (UE) 2019/1020 del Parlamento europeo e del Consiglio, del 20 giugno 2019, sulla vigilanza del mercato
+    e sulla conformità dei prodotti e che modifica la direttiva 2004/42/CE e i regolamenti (CE) n. 765/2008 e (UE) n. 305/2011
+  breve: Vigilanza del mercato sui prodotti e obblighi di fabbricante, mandatario, importatore e fornitore di logistica
+  urn: null
+  celex: 32019R1020
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - marcatura_ce
+  - vigilanza_mercato
+- chiave: reg-ue-2019-1188
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2019/1188 del 14 marzo 2019
+  titolo: Regolamento delegato (UE) 2019/1188 della Commissione, del 14 marzo 2019, che integra il regolamento (UE) n. 305/2011
+    del Parlamento europeo e del Consiglio mediante la definizione di classi di prestazione in relazione alla resistenza al
+    vento per le tende esterne e i tendoni
+  breve: Classi di resistenza al vento di tende esterne e tendoni
+  urn: null
+  celex: 32019R1188
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - classi_di_prestazione
+- chiave: reg-ue-2019-1342
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2019/1342 del 14 marzo 2019
+  titolo: Regolamento delegato (UE) 2019/1342 della Commissione, del 14 marzo 2019, che integra il regolamento (UE) n. 305/2011
+    del Parlamento europeo e del Consiglio stabilendo classi di prestazione in relazione alla permeabilità all'aria per i
+    lucernari di materie plastiche e di vetro e le botole sul tetto
+  breve: Classi di permeabilità all'aria di lucernari di plastica e vetro e botole sul tetto
+  urn: null
+  celex: 32019R1342
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - classi_di_prestazione
+- chiave: reg-ue-2020-2155
+  tipo: regolamento_ue
+  estremi: Reg. delegato (UE) 2020/2155
+  titolo: Regolamento delegato (UE) 2020/2155 della Commissione del 14 ottobre 2020 che integra la direttiva 2010/31/UE del
+    Parlamento europeo e del Consiglio istituendo un sistema comune facoltativo dell’Unione europea per valutare la predisposizione
+    degli edifici all’intelligenza (Testo rilevante ai fini del SEE)
+  breve: 'Smart readiness indicator: definizione e metodo comune per la predisposizione all''intelligenza degli edifici'
+  urn: null
+  celex: 32020R2155
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - epbd
+  - sri
+  - bacs
+- chiave: reg-ue-2020-2156
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2020/2156
+  titolo: Regolamento di esecuzione (UE) 2020/2156 della Commissione del 14 ottobre 2020 che specifica le modalità tecniche
+    per l’attuazione efficace di un sistema comune facoltativo a livello di Unione per valutare la predisposizione degli edifici
+    all’intelligenza (Testo rilevante ai fini del SEE)
+  breve: 'Smart readiness indicator: modalità tecniche di attuazione'
+  urn: null
+  celex: 32020R2156
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - epbd
+  - sri
+  - bacs
+- chiave: reg-ue-2020-852
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2020/852
+  titolo: Regolamento (UE) 2020/852 del Parlamento europeo e del del Consiglio del 18 giugno 2020 relativo all’istituzione
+    di un quadro che favorisce gli investimenti sostenibili e recante modifica del regolamento (UE) 2019/2088 (Testo rilevante
+    ai fini del SEE)
+  breve: 'Tassonomia UE: quadro per gli investimenti sostenibili e principio DNSH'
+  urn: null
+  celex: 32020R0852
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - tassonomia
+  - dnsh
+- chiave: reg-ue-2021-2139
+  tipo: regolamento_ue
+  estremi: Reg. delegato (UE) 2021/2139
+  titolo: Regolamento delegato (UE) 2021/2139 della Commissione, del 4 giugno 2021, che integra il regolamento (UE) 2020/852
+    del Parlamento europeo e del Consiglio fissando i criteri di vaglio tecnico che consentono di determinare a quali condizioni
+    si possa considerare che un'attività economica contribuisce in modo sostanziale alla mitigazione dei cambiamenti climatici
+    o all'adattamento ai cambiamenti climatici e se non arreca un danno significativo a nessun altro obiettivo ambientale
+    (Testo rilevante ai fini del SEE)
+  breve: 'Tassonomia clima: criteri tecnici per edifici, energia e DNSH; si applica dal 1° gennaio 2022'
+  urn: null
+  celex: 32021R2139
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - tassonomia
+  - dnsh
+- chiave: reg-ue-2022-2577
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2022/2577
+  titolo: Regolamento (UE) 2022/2577 del Consiglio del 22 dicembre 2022 che istituisce il quadro per accelerare la diffusione
+    delle energie rinnovabili
+  breve: Quadro d'emergenza per accelerare le autorizzazioni delle rinnovabili (cessato)
+  urn: null
+  celex: 32022R2577
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: atto sostitutivo non indicato dalla fonte
+  etichette:
+  - red
+  - autorizzazioni
+- chiave: reg-ue-2023-2486
+  tipo: regolamento_ue
+  estremi: Reg. delegato (UE) 2023/2486
+  titolo: Regolamento delegato (UE) 2023/2486 della Commissione, del 27 giugno 2023, che integra il regolamento (UE) 2020/852
+    del Parlamento europeo e del Consiglio fissando i criteri di vaglio tecnico che consentono di determinare a quali condizioni
+    si possa considerare che un’attività economica contribuisce in modo sostanziale all’uso sostenibile e alla protezione
+    delle acque e delle risorse marine, alla transizione verso un’economia circolare, alla prevenzione e alla riduzione dell’inquinamento
+    o alla protezione e al ripristino della biodiversità e degli ecosistemi e se non arreca un danno significativo a nessun
+    altro obiettivo ambientale, e che modifica il regolamento delegato (UE) 2021/2178 per quanto riguarda la comunicazione
+    al pubblico di informazioni specifiche relative a tali attività economiche
+  breve: 'Tassonomia ambiente: criteri per acqua, economia circolare (anche costruzione e demolizione), inquinamento, biodiversità'
+  urn: null
+  celex: 32023R2486
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - tassonomia
+  - dnsh
+- chiave: reg-ue-2024-1309
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2024/1309
+  titolo: Regolamento (UE) 2024/1309 del Parlamento europeo e del Consiglio, del 29 aprile 2024, recante misure volte a ridurre
+    i costi dell’installazione di reti di comunicazione elettronica Gigabit, che modifica il regolamento (UE) 2015/2120 e
+    abroga la direttiva 2014/61/UE (regolamento sull’infrastruttura Gigabit)
+  breve: 'Reti Gigabit: fibra e punto di accesso negli edifici nuovi o con ristrutturazione importante, permessi e scavi coordinati'
+  urn: null
+  celex: 32024R1309
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - banda_larga
+  - fibra
+  - cablaggio
+- chiave: reg-ue-2024-2769
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2024/2769 del 30 maggio 2024
+  titolo: Regolamento delegato (UE) 2024/2769 della Commissione, del 30 maggio 2024, che integra il regolamento (UE) n. 305/2011
+    del Parlamento europeo e del Consiglio stabilendo i sistemi applicabili per valutare e verificare la costanza della prestazione
+    dei prodotti da costruzione in relazione alle caratteristiche essenziali riguardanti la sostenibilità ambientale e che
+    modifica tale regolamento per quanto riguarda la valutazione e la verifica della costanza della prestazione dei prodotti
+    da costruzione in base a un approccio di modellizzazione
+  breve: Sistemi di verifica per le prestazioni di sostenibilità ambientale dei prodotti da costruzione (CPR 305/2011)
+  urn: null
+  celex: 32024R2769
+  url: null
+  fonte: eurlex
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - avcp
+- chiave: reg-ue-2024-370
+  tipo: regolamento_ue
+  estremi: Reg. delegato (UE) 2024/370
+  titolo: Regolamento delegato (UE) 2024/370 della Commissione, del 23 gennaio 2024, che integra la direttiva (UE) 2020/2184
+    del Parlamento europeo e del Consiglio stabilendo le procedure di valutazione della conformità per i prodotti che vengono
+    a contatto con le acque destinate al consumo umano e le norme per la designazione degli organismi di valutazione della
+    conformità coinvolti nelle procedure
+  breve: Valutazione della conformità di tubi, valvole, rubinetti, pompe e altri prodotti a contatto con acqua potabile
+  urn: null
+  celex: 32024R0370
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acqua_potabile
+  - materiali_a_contatto
+- chiave: reg-ue-2024-371
+  tipo: regolamento_ue
+  estremi: Reg. delegato (UE) 2024/371
+  titolo: Regolamento delegato (UE) 2024/371 della Commissione, del 23 gennaio 2024, che integra la direttiva (UE) 2020/2184
+    del Parlamento europeo e del Consiglio stabilendo specifiche armonizzate per la marcatura dei prodotti che vengono a contatto
+    con le acque destinate al consumo umano
+  breve: Marcatura dei prodotti idonei al contatto con acqua potabile
+  urn: null
+  celex: 32024R0371
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acqua_potabile
+  - materiali_a_contatto
+- chiave: reg-ue-2025-1328
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2025/1328
+  titolo: Regolamento di esecuzione (UE) 2025/1328 della Commissione, del 30 giugno 2025, recante modalità di esecuzione della
+    direttiva (UE) 2024/1275 del Parlamento europeo e del Consiglio per quanto riguarda i modelli comuni per trasferire le
+    informazioni dalle banche dati nazionali della prestazione energetica nell’edilizia all’Osservatorio del parco immobiliare
+    dell’UE
+  breve: Modelli per trasferire i dati delle banche dati nazionali APE all'Osservatorio del parco immobiliare
+  urn: null
+  celex: 32025R1328
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - epbd
+  - ape
+- chiave: reg-ue-2025-1511
+  tipo: regolamento_ue
+  estremi: Reg. delegato (UE) 2025/1511
+  titolo: Regolamento delegato (UE) 2025/1511 della Commissione, del 30 giugno 2025, che integra la direttiva (UE) 2024/1275
+    del Parlamento europeo e del Consiglio per quanto riguarda l’istituzione di un quadro metodologico comparativo per il
+    calcolo dei livelli ottimali in funzione dei costi per i requisiti minimi di prestazione energetica degli edifici e degli
+    elementi edilizi
+  breve: Prima versione della metodologia costo-ottimale 2025, sostituita dopo pochi mesi
+  urn: null
+  celex: 32025R1511
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: Reg. delegato (UE) 2025/2273
+  etichette:
+  - epbd
+  - costo_ottimale
+- chiave: reg-ue-2025-2273
+  tipo: regolamento_ue
+  estremi: Reg. delegato (UE) 2025/2273
+  titolo: Regolamento delegato (UE) 2025/2273 della Commissione, del 30 giugno 2025, che integra la direttiva (UE) 2024/1275
+    del Parlamento europeo e del Consiglio per quanto riguarda l’istituzione di un quadro metodologico comparativo per il
+    calcolo dei livelli ottimali in funzione dei costi per i requisiti minimi di prestazione energetica degli edifici e degli
+    elementi edilizi
+  breve: Metodologia dei livelli ottimali di costo per i requisiti minimi degli edifici; si applica dal 1° gennaio 2026
+  urn: null
+  celex: 32025R2273
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - epbd
+  - costo_ottimale
+- chiave: reg-ue-2025-695
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2025/695 del 9 aprile 2025
+  titolo: Regolamento delegato (UE) 2025/695 della Commissione, del 9 aprile 2025, che integra il regolamento (UE) n. 305/2011
+    del Parlamento europeo e del Consiglio definendo livelli di soglia e classi di prestazione per i dispositivi di ancoraggio
+    permanenti e i ganci di sicurezza
+  breve: Soglie e classi di prestazione per dispositivi di ancoraggio permanenti e ganci di sicurezza
+  urn: null
+  celex: 32025R0695
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+  - classi_di_prestazione
+- chiave: reg-ue-2026-1310
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2026/1310
+  titolo: Regolamento delegato (UE) 2026/1310 della Commissione che integra il regolamento (UE) 2024/3110 stabilendo i sistemi
+    di valutazione e verifica applicabili per famiglie e categorie di prodotti
+  breve: Sistemi di valutazione e verifica per famiglia di prodotto da costruzione
+  urn: null
+  celex: 32026R1310
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+- chiave: reg-ue-2026-331
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2026/331
+  titolo: Regolamento delegato (UE) 2026/331 della Commissione che integra il regolamento (UE) 2024/3110 determinando classi
+    di prestazione in relazione alla caratteristica essenziale «reazione al fuoco»
+  breve: Classi di reazione al fuoco dei prodotti da costruzione secondo il nuovo regolamento
+  urn: null
+  celex: 32026R0331
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+- chiave: reg-ue-2026-387
+  tipo: regolamento_ue
+  estremi: Regolamento di esecuzione (UE) 2026/387 del 23 febbraio 2026
+  titolo: Regolamento di esecuzione (UE) 2026/387 della Commissione, del 23 febbraio 2026, che stabilisce il formato della
+    valutazione tecnica europea a norma del regolamento (UE) 2024/3110 del Parlamento europeo e del Consiglio
+  breve: Formato della valutazione tecnica europea (ETA) secondo il CPR 2024/3110
+  urn: null
+  celex: 32026R0387
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - cpr
+- chiave: reg-ue-2026-52
+  tipo: regolamento_ue
+  estremi: Reg. delegato (UE) 2026/52
+  titolo: Regolamento delegato (UE) 2026/52 della Commissione, del 16 dicembre 2025, che modifica l’allegato III della direttiva
+    (UE) 2024/1275 del Parlamento europeo e del Consiglio per quanto riguarda il quadro dell’Unione per il calcolo nazionale
+    del potenziale di riscaldamento globale nel corso del ciclo di vita
+  breve: 'Sostituisce l''allegato III della EPBD: calcolo del GWP nel ciclo di vita degli edifici nuovi'
+  urn: null
+  celex: 32026R0052
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - epbd
+  - gwp_ciclo_di_vita
+- chiave: reg-ue-2026-557
+  tipo: regolamento_ue
+  estremi: Regolamento delegato (UE) 2026/557 del 16 marzo 2026
+  titolo: Regolamento delegato (UE) 2026/557 della Commissione, del 16 marzo 2026, che integra il regolamento (UE) 2024/3110
+    del Parlamento europeo e del Consiglio determinando classi di prestazione in relazione alla caratteristica essenziale
+    resistenza al fuoco
+  breve: Classi di resistenza al fuoco per i prodotti regolati dal CPR 2024/3110 (stesse classi del reg. 2024/1681, che resta
+    per i prodotti sotto il CPR 305/2011)
+  urn: null
+  celex: 32026R0557
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - resistenza_al_fuoco
+- chiave: uni-en-13501-1
+  tipo: norma_tecnica
+  estremi: UNI EN 13501-1 (EN 13501-1:2018)
+  titolo: 'Classificazione al fuoco dei prodotti e degli elementi da costruzione - Parte 1: reazione al fuoco'
+  breve: Euroclassi A1-F, fumo s1-s3, gocce d0-d2
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+- chiave: uni-en-13501-2
+  tipo: norma_tecnica
+  estremi: UNI EN 13501-2 (EN 13501-2:2023)
+  titolo: 'Classificazione al fuoco dei prodotti e degli elementi da costruzione - Parte 2: resistenza al fuoco, esclusi impianti
+    di ventilazione'
+  breve: Classi R, E, I, W, S delle strutture, pareti, porte
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - resistenza_al_fuoco
+- chiave: uni-en-13501-3
+  tipo: norma_tecnica
+  estremi: UNI EN 13501-3 (EN 13501-3:2025)
+  titolo: 'Classificazione al fuoco dei prodotti e degli elementi da costruzione - Parte 3: condotte e serrande tagliafuoco'
+  breve: Classi di condotte resistenti al fuoco e serrande tagliafuoco
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - resistenza_al_fuoco
+  - condotte_aria
+- chiave: uni-en-13501-4
+  tipo: norma_tecnica
+  estremi: UNI EN 13501-4 (EN 13501-4:2016)
+  titolo: 'Classificazione al fuoco dei prodotti e degli elementi da costruzione - Parte 4: componenti dei sistemi di controllo
+    del fumo'
+  breve: Classi di condotte, serrande, barriere al fumo e ventilatori
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - resistenza_al_fuoco
+  - evacuatori_fumo
+- chiave: uni-en-13501-5
+  tipo: norma_tecnica
+  estremi: UNI EN 13501-5 (EN 13501-5:2016)
+  titolo: 'Classificazione al fuoco dei prodotti e degli elementi da costruzione - Parte 5: tetti esposti a incendio esterno'
+  breve: Classi Broof-Froof dalle prove CEN/TS 1187
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - tetti
+- chiave: uni-en-13501-6
+  tipo: norma_tecnica
+  estremi: UNI EN 13501-6 (EN 13501-6:2018+A1:2022)
+  titolo: 'Classificazione al fuoco dei prodotti e degli elementi da costruzione - Parte 6: reazione al fuoco dei cavi'
+  breve: Classi Aca-Fca dei cavi
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - cavi
+- chiave: uni-en-1363-2
+  tipo: norma_tecnica
+  estremi: UNI EN 1363-2 (EN 1363-2:1999)
+  titolo: 'Prove di resistenza al fuoco - Parte 2: procedure alternative e aggiuntive'
+  breve: 'Curve alternative: idrocarburi, esterna, lenta'
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - resistenza_al_fuoco
+- chiave: uni-en-1364
+  tipo: norma_tecnica
+  estremi: UNI EN 1364 (serie)
+  titolo: Prove di resistenza al fuoco per elementi non portanti
+  breve: Pareti, controsoffitti, facciate continue, griglie, barriere
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - resistenza_al_fuoco
+- chiave: uni-en-1365
+  tipo: norma_tecnica
+  estremi: UNI EN 1365 (serie)
+  titolo: Prove di resistenza al fuoco per elementi portanti
+  breve: Pareti, solai, travi, colonne, balconi, scale
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - resistenza_al_fuoco
+- chiave: uni-en-1366
+  tipo: norma_tecnica
+  estremi: UNI EN 1366 (serie)
+  titolo: Prove di resistenza al fuoco per impianti di fornitura servizi
+  breve: Condotte, serrande, attraversamenti, giunti, cavedi, cavi, camini
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - resistenza_al_fuoco
+  - compartimentazione
+- chiave: uni-en-13823
+  tipo: norma_tecnica
+  estremi: UNI EN 13823 (EN 13823:2020+A1:2022)
+  titolo: Prove di reazione al fuoco - Attacco termico da singolo oggetto in fiamme (SBI)
+  breve: Prova SBI per le classi A2-D, pavimenti esclusi
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+- chiave: uni-en-15650
+  tipo: norma_tecnica
+  estremi: UNI EN 15650 (EN 15650:2010)
+  titolo: Ventilazione degli edifici - Serrande tagliafuoco
+  breve: Norma armonizzata per la marcatura CE delle serrande tagliafuoco
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - resistenza_al_fuoco
+  - condotte_aria
+- chiave: uni-en-16034
+  tipo: norma_tecnica
+  estremi: UNI EN 16034 (EN 16034:2014)
+  titolo: Porte pedonali, industriali, commerciali e finestre apribili - Resistenza al fuoco e/o controllo del fumo
+  breve: Norma armonizzata per la marcatura CE delle porte tagliafuoco e tagliafumo
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - resistenza_al_fuoco
+  - porte
+- chiave: uni-en-1634-2
+  tipo: norma_tecnica
+  estremi: UNI EN 1634-2 (EN 1634-2:2008)
+  titolo: 'Resistenza al fuoco e controllo del fumo di porte e finestre apribili - Parte 2: accessori'
+  breve: Prova di resistenza al fuoco degli accessori delle porte
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - resistenza_al_fuoco
+  - porte
+- chiave: uni-en-1634-3
+  tipo: norma_tecnica
+  estremi: UNI EN 1634-3 (EN 1634-3:2004)
+  titolo: 'Resistenza al fuoco e controllo del fumo di porte e finestre apribili - Parte 3: controllo del fumo'
+  breve: Prova di tenuta al fumo Sa e S200 delle porte
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - resistenza_al_fuoco
+  - porte
+- chiave: uni-en-iso-1182
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 1182 (EN ISO 1182:2020)
+  titolo: Prove di reazione al fuoco dei prodotti - Prova di non combustibilità
+  breve: Prova per le classi A1 e A2
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+- chiave: uni-en-iso-11925-2
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 11925-2 (EN ISO 11925-2:2026)
+  titolo: Prove di reazione al fuoco - Accendibilità con attacco diretto della fiamma - Parte 2
+  breve: Prova della piccola fiamma per le classi B-E
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+- chiave: uni-en-iso-1716
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 1716 (EN ISO 1716:2018)
+  titolo: Prove di reazione al fuoco dei prodotti - Potere calorifico superiore
+  breve: Potere calorifico (PCS) per le classi A1 e A2
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+- chiave: uni-en-iso-9239-1
+  tipo: norma_tecnica
+  estremi: UNI EN ISO 9239-1 (EN ISO 9239-1:2025)
+  titolo: 'Prove di reazione al fuoco dei pavimenti - Parte 1: sorgente di calore radiante'
+  breve: Flusso critico per le classi dei pavimenti
+  urn: null
+  celex: null
+  url: null
+  fonte: uni
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prodotti_da_costruzione
+  - reazione_al_fuoco
+  - pavimenti
 documenti:
 - chiave: cdc-2021-2-g
   tipo: sentenza_corte_conti
   estremi: Corte dei conti, Sezione centrale di controllo sulla gestione delle Amministrazioni dello Stato, deliberazione
     12 gennaio 2021, n. 2/2021/G
-  titolo: Interventi di riorganizzazione e riqualificazione dell'assistenza sanitaria nei grandi centri urbani (stato
-    di attuazione degli interventi di edilizia sanitaria ex art. 71 L. 448/1998 e art. 20 L. 67/1988)
-  data: "2021-01-12"
+  titolo: Interventi di riorganizzazione e riqualificazione dell'assistenza sanitaria nei grandi centri urbani (stato di attuazione
+    degli interventi di edilizia sanitaria ex art. 71 L. 448/1998 e art. 20 L. 67/1988)
+  data: '2021-01-12'
   url: "https://www.corteconti.it/Download?id=afd39512-7c60-47f4-a71e-5b7132017e26"
   stato: vigente
   etichette:
@@ -1396,11 +5209,10 @@ documenti:
   - investimenti
 - chiave: cdc-2023-ssrr-audizione-edilizia-sanitaria
   tipo: prassi
-  estremi: Corte dei conti, Sezioni riunite in sede di controllo – Audizione al Senato (10ª Commissione), maggio
-    2023
-  titolo: Audizione nell'ambito dell'indagine conoscitiva sulla ristrutturazione edilizia e l'ammodernamento tecnologico
-    del patrimonio sanitario pubblico nel quadro della Missione 6 del PNRR
-  data: "2023-05"
+  estremi: Corte dei conti, Sezioni riunite in sede di controllo – Audizione al Senato (10ª Commissione), maggio 2023
+  titolo: Audizione nell'ambito dell'indagine conoscitiva sulla ristrutturazione edilizia e l'ammodernamento tecnologico del
+    patrimonio sanitario pubblico nel quadro della Missione 6 del PNRR
+  data: 2023-05
   url: "https://www.corteconti.it/Download?id=189533d3-bf8c-4e7b-8fca-d1b3dffc61d6"
   stato: vigente
   etichette:
@@ -1409,11 +5221,11 @@ documenti:
   - pnrr
 - chiave: cdc-er-2025-71-prss
   tipo: sentenza_corte_conti
-  estremi: Corte dei conti, Sezione regionale di controllo per l'Emilia-Romagna, deliberazione n. 71/2025/PRSS (adunanza
-    15 maggio 2025)
-  titolo: Azienda USL della Romagna – Bilancio di esercizio 2023 (controllo ex art. 1, c. 170, L. 266/2005; investimenti
-    ed edilizia sanitaria)
-  data: "2025-05-15"
+  estremi: Corte dei conti, Sezione regionale di controllo per l'Emilia-Romagna, deliberazione n. 71/2025/PRSS (adunanza 15
+    maggio 2025)
+  titolo: Azienda USL della Romagna – Bilancio di esercizio 2023 (controllo ex art. 1, c. 170, L. 266/2005; investimenti ed
+    edilizia sanitaria)
+  data: '2025-05-15'
   url: "https://www.corteconti.it/Download?id=d6625bd5-3c83-43f0-beab-3f73016dc803"
   stato: vigente
   etichette:
@@ -1422,11 +5234,11 @@ documenti:
   - edilizia_sanitaria
 - chiave: cdc-er-2024-143-prss
   tipo: sentenza_corte_conti
-  estremi: Corte dei conti, Sezione regionale di controllo per l'Emilia-Romagna, deliberazione n. 143/2024/PRSS
-    (adunanza 11 dicembre 2024)
-  titolo: Azienda USL di Bologna – controllo sul bilancio di esercizio (interventi di edilizia sanitaria ex art.
-    20 L. 67/1988 e PNRR)
-  data: "2024-12-11"
+  estremi: Corte dei conti, Sezione regionale di controllo per l'Emilia-Romagna, deliberazione n. 143/2024/PRSS (adunanza
+    11 dicembre 2024)
+  titolo: Azienda USL di Bologna – controllo sul bilancio di esercizio (interventi di edilizia sanitaria ex art. 20 L. 67/1988
+    e PNRR)
+  data: '2024-12-11'
   url: "https://www.corteconti.it/Download?id=6a7390b7-2b69-4330-87b8-23bd5c488ec1"
   stato: vigente
   etichette:
@@ -1437,7 +5249,7 @@ documenti:
   tipo: parere_mit
   estremi: MIT – Servizio Supporto Giuridico, parere n. 3892 del 11/12/2025
   titolo: Redazione perizie di variante (soggetto competente)
-  data: "2025-12-11"
+  data: '2025-12-11'
   url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3892"
   stato: vigente
   etichette:
@@ -1447,7 +5259,7 @@ documenti:
   tipo: parere_mit
   estremi: MIT – Servizio Supporto Giuridico, parere n. 3896 del 11/12/2025
   titolo: Applicabilità art. 120, c. 15-bis, su errori o omissioni progettuali
-  data: "2025-12-11"
+  data: '2025-12-11'
   url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3896"
   stato: vigente
   etichette:
@@ -1457,7 +5269,7 @@ documenti:
   tipo: parere_mit
   estremi: MIT – Servizio Supporto Giuridico, parere n. 3515 del 03/06/2025
   titolo: Verifica della progettazione (art. 34 dell'allegato I.7 del D.Lgs. 36/2023)
-  data: "2025-06-03"
+  data: '2025-06-03'
   url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3515"
   stato: vigente
   etichette:
@@ -1467,7 +5279,7 @@ documenti:
   tipo: parere_mit
   estremi: MIT – Servizio Supporto Giuridico, parere n. 3741 del 19/11/2025
   titolo: Incompatibilità del RUP per la redazione del certificato di regolare esecuzione
-  data: "2025-11-19"
+  data: '2025-11-19'
   url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/3741"
   stato: vigente
   etichette:
@@ -1476,18 +5288,42 @@ documenti:
 - chiave: mit-parere-2549
   tipo: parere_mit
   estremi: MIT – Servizio Supporto Giuridico, parere n. 2549 del 18/07/2024
-  titolo: Art. 50, c. 7, e allegato II.14, art. 28, cc. 3 e 4, D.Lgs. 36/2023 – Il CRE può non essere controfirmato
-    dalla ditta?
-  data: "2024-07-18"
+  titolo: Art. 50, c. 7, e allegato II.14, art. 28, cc. 3 e 4, D.Lgs. 36/2023 – Il CRE può non essere controfirmato dalla
+    ditta?
+  data: '2024-07-18'
   url: "https://www.serviziocontrattipubblici.org/Supportogiuridico/Home/QuestionDetail/2549"
   stato: vigente
   etichette:
   - collaudo
   - certificato_regolare_esecuzione
+- chiave: com-ue-2020dc0662
+  tipo: prassi
+  estremi: COM(2020) 662, 14 ottobre 2020
+  titolo: 'COMUNICAZIONE DELLA COMMISSIONE AL PARLAMENTO EUROPEO, AL CONSIGLIO, AL COMITATO ECONOMICO E SOCIALE EUROPEO E
+    AL COMITATO DELLE REGIONI Un’ondata di ristrutturazioni per l’Europa: inverdire gli edifici, creare posti di lavoro e
+    migliorare la vita'
+  data: '2020-10-14'
+  url: "https://publications.europa.eu/resource/cellar/0638aa1d-0f02-11eb-bc07-01aa75ed71a1.0008.02/DOC_1"
+  stato: vigente
+  etichette:
+  - epbd
+  - ristrutturazione
+  - vigenza_non_certificata
+- chiave: com-ue-2025xc06438
+  tipo: prassi
+  estremi: Comunicazione della Commissione C/2025/6438, 18 dicembre 2025
+  titolo: Comunicazione della Commissione che fornisce orientamenti sulle disposizioni nuove o sostanzialmente modificate
+    della direttiva (UE) 2024/1275 sulla prestazione energetica nell’edilizia
+  data: '2025-12-18'
+  url: "https://publications.europa.eu/resource/cellar/b8080047-dbb9-11f0-8da2-01aa75ed71a1.0014.03/DOC_1"
+  stato: vigente
+  etichette:
+  - epbd
+  - vigenza_non_certificata
 fonti_aggiornamento:
 - raccoglitore: portali
   pagine:
-  - https://dgabap.cultura.gov.it/direzione-generale-archeologia-belle-arti-e-paesaggio/circolari-direzione-generale-archeologia-belle-arti-e-paesaggio/
+  - "https://dgabap.cultura.gov.it/direzione-generale-archeologia-belle-arti-e-paesaggio/circolari-direzione-generale-archeologia-belle-arti-e-paesaggio/"
 - raccoglitore: corte_conti
   parole_chiave:
   - edilizia sanitaria
@@ -1508,3 +5344,45 @@ fonti_aggiornamento:
   - certificato di regolare esecuzione
   - direzione lavori
   - BIM
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://cslp.mit.gov.it/normativa/circolari-e-linee-guida"
+  - "https://rischi.protezionecivile.gov.it/it/sismico/attivita/classificazione-sismica/"
+- raccoglitore: eurlex_novita
+  parole_chiave:
+  - 32008R0765
+  - 32011R0305
+  - 32012R1025
+  - 32013R1062
+  - 32014R0157
+  - 32014R1291
+  - 32014R1292
+  - 32014R1293
+  - 32016R0364
+  - 32017R0959
+  - 32017R1227
+  - 32017R1228
+  - 32017R1475
+  - 32017R2293
+  - 32019R1020
+  - 32019R1188
+  - 32019R1342
+  - 32020R0852
+  - 32020R2155
+  - 32020R2156
+  - 32021R2139
+  - 32023R2486
+  - 32024R0370
+  - 32024R0371
+  - 32024R1309
+  - 32024R2769
+  - 32024R3110
+  - 32025R0695
+  - 32025R1328
+  - 32025R2273
+  - 32026R0052
+  - 32026R0331
+  - 32026R0387
+  - 32026R0557
+  - 32026R1310

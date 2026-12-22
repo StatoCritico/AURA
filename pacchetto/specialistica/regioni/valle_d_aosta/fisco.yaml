@@ -1,0 +1,92 @@
+# Elenco normativo regionale (valle_d_aosta), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: valle_d_aosta
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-vda-2007-31
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 3 dicembre 2007, n. 31
+  titolo: Nuove disposizioni in materia di gestione dei rifiuti
+  breve: 'Rifiuti: art. 23, tributo speciale per la discarica'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=31%2F07&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+- chiave: lr-vda-2007-32
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 12 dicembre 2007, n. 32
+  titolo: Disposizioni per la formazione del bilancio annuale e pluriennale della Regione autonoma Valle d'Aosta (Legge finanziaria
+    per gli anni 2008/2010). Modificazioni di leggi regionali
+  breve: 'Finanziaria 2008/2010: base delle aliquote IRAP regionali'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=32%2F07&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+- chiave: lr-vda-2013-3
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 13 febbraio 2013, n. 3
+  titolo: Disposizioni in materia di politiche abitative
+  breve: Politiche abitative e contributi per la casa
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=3%2F13&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_residenziale
+  - finanziamenti
+- chiave: lr-vda-2015-13
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 25 maggio 2015, n. 13
+  titolo: Disposizioni per l'adempimento degli obblighi della Regione autonoma Valle d'Aosta derivanti dall'appartenenza dell'Italia
+    all'Unione europea (Legge europea regionale 2015)
+  breve: 'Art. 44: mutui per l''efficienza energetica dell''edilizia residenziale'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=13%2F15&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+  - finanziamenti
+- chiave: lr-vda-2025-29
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 23 dicembre 2025, n. 29
+  titolo: Disposizioni per la formazione del bilancio annuale e pluriennale della Regione autonoma Valle d'Aosta/Vallée d'Aoste
+    (Legge di stabilità regionale per il triennio 2026/2028). Modificazioni di leggi regionali
+  breve: 'Stabilità 2026/2028: entrate ed esenzioni IRAP'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=29%2F25&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+documenti:
+- chiave: vda-tributo-discarica
+  tipo: prassi
+  estremi: Regione autonoma Valle d'Aosta – Tributo speciale per il deposito in discarica (D.G.R. 23 dicembre 2010, n. 3679)
+  titolo: Tributo speciale per il deposito in discarica dei rifiuti solidi
+  data: null
+  url: "https://www.regione.vda.it/finanze/tributi/tributi_reg_prov/trib_spec_disc/default_i.asp"
+  stato: vigente
+  etichette:
+  - discarica
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.vda.it/energia/Normativa/regionale/finanziamenti_efficienza_energetica_i.aspx"

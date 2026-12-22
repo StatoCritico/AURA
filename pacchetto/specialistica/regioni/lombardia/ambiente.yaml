@@ -1,0 +1,438 @@
+# Elenco normativo regionale (lombardia), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lombardia
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dd-lom-2026-17538
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Lombardia 14 dicembre 2026, n. 17538
+  titolo: Modulistica unificata per gli impianti fissi per le telecomunicazioni e la radiotelevisione
+  breve: Modulistica unificata per gli impianti di telecomunicazione
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/23-rumore-ed-elettromagnetismo/02-inquinamento-elettromagnetico/red-modulistica-unificata/allegati/Decreto%2017538_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - antenne
+- chiave: dgr-lom-2010-761
+  tipo: dgr
+  estremi: D.G.R. Lombardia 10 novembre 2010, n. 761
+  titolo: Determinazione della procedura di Valutazione ambientale di piani e programmi - VAS (art. 4, l.r. n. 12/2005; d.c.r.
+    n. 351/2007) - Recepimento delle disposizioni di cui al d.lgs. 29 giugno 2010, n. 128
+  breve: Modelli procedurali per la VAS
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/26-valutazione-ambientale-strategica-vas/normativa-vas/allegati/dgr-761-2010-testo-coordinato-approvazione-modelli-vas-1a-1s.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: dgr-lom-2012-3018
+  tipo: dgr
+  estremi: D.G.R. Lombardia 15 febbraio 2012, n. 3018
+  titolo: Dgr n. 3018 del 15 febbraio 2012 "Determinazioni generali in merito alla caratterizzazione delle emissioni gassose
+    in atmosfera derivanti da attività a forte impatto odorigeno"
+  breve: Emissioni odorigene
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/03-autorizzazione-ambientali/03-autorizzazione-alle-emissioni-in-atmosfera-da-attivita-produttive/red-caratterizzazione-delle-emissioni-odorigene--la-linea-guida-regionale/allegato/DGR+3018_2012.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - odori
+- chiave: dgr-lom-2015-3494
+  tipo: dgr
+  estremi: D.G.R. Lombardia 30 aprile 2015, n. 3494
+  titolo: dgr n. 3494 del 30 aprile 2015 "Criteri per l'attivazione di servizi di rimozione e smaltimento dell'amianto in
+    matrice compatta proveniente da utenze domestiche nei comuni della Lombardia"
+  breve: 'Amianto da utenze domestiche: servizi comunali'
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/ambiente-e-territorio/gestione-dei-rifiuti/ser-criteri-per-i-comuni-di-attivazione-servizi-rimozione-amianto"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-lom-2018-449
+  tipo: dgr
+  estremi: D.G.R. Lombardia 2 agosto 2018, n. 449
+  titolo: dgr n. 449 del 2 agosto 2018 "Approvazione dell'aggiornamento del Piano Regionale degli Interventi per la qualità
+    dell'Aria (PRIA)"
+  breve: Piano regionale per la qualità dell'aria (PRIA 2018)
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/20-qualita-dell-aria/red-piano-regionale-interventi-qualita-aria-pria/acc-aggiornamento-del-pria-2018/allegati/4_dGR+449+del+2+agosto+2018.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+- chiave: dgr-lom-2018-982
+  tipo: dgr
+  estremi: D.G.R. Lombardia 11 dicembre 2018, n. 982
+  titolo: Disciplina delle attività cosiddette "in deroga" con emissioni scarsamente rilevanti (art. 272 D.Lgs. 152/2006)
+  breve: Attività con emissioni scarsamente rilevanti (art. 272 TUA)
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/03-autorizzazione-ambientali/03-autorizzazione-alle-emissioni-in-atmosfera-da-attivita-produttive/red-emissioni-scarsamente-rilevanti/allegati/D.G.R.%20n.%20982%20del%2011%20dicembre%202018.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - impianti_termici
+- chiave: dgr-lom-2018-983
+  tipo: dgr
+  estremi: D.G.R. Lombardia 11 dicembre 2018, n. 983
+  titolo: dgr n. 983 del 11 dicembre 2018 - Attività in deroga
+  breve: Autorizzazione generale per attività in deroga
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/03-autorizzazione-ambientali/03-autorizzazione-alle-emissioni-in-atmosfera-da-attivita-produttive/red-autorizzazioni-generali-attività-in-deroga/allegati/D.g.r.+n.+983_2018_Attività+in+deroga.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - emissioni
+- chiave: dgr-lom-2019-2723
+  tipo: dgr
+  estremi: D.G.R. Lombardia 23 dicembre 2019, n. 2723
+  titolo: Approvazione delle linee guida attuative del regolamento regionale 6/2019 sugli scarichi
+  breve: Linee guida sui trattamenti delle acque reflue e sugli sfioratori
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/ambiente-e-territorio/governo-delle-acque/disciplina-scarichi-di-acque-reflue-urbane,-domestiche-e-assimilate-e-approvazione-progetti-degli-impianti-di-depurazione"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - depurazione
+  - vigenza_non_certificata
+- chiave: dgr-lom-2021-5360
+  tipo: dgr
+  estremi: D.G.R. Lombardia 11 ottobre 2021, n. 5360
+  titolo: dgr n. 5360 del 11 ottobre 2021 "Nuove disposizioni per l’installazione, l’esercizio, la manutenzione, il controllo
+    e l’ispezione degli impianti termici alimentati da biomassa legnosa – aggiornamento della dgr 3965 del 31 luglio 2015"
+  breve: Installazione, controllo e ispezione degli impianti a biomassa legnosa
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/20-qualita-dell-aria/red-misure-permanenti-per-migliorare-qualita-aria/acc-misure-permanenti-generatori-di-calore-a-biomassa-legnosa/allegati/4_dgr+4360+del+11+10+2021+con+allegati.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biomasse
+  - impianti_termici
+- chiave: dgr-lom-2022-6408
+  tipo: piano_regionale
+  estremi: D.G.R. Lombardia 23 maggio 2022, n. 6408
+  titolo: dgr n. 6408 del 23/05/2022 "Approvazione dell'aggiornamento del PRGR comprensivo del PRB e dei relativi documenti
+    previsti dalla VAS 'Piano verso l'economia circolare'"
+  breve: Programma rifiuti e bonifiche
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/11-gestione-dei-rifiuti/red-programma-regionale-gestione-rifiuti-e-bonifiche/acc-programma-rifiuti-e-bonifiche-2022-2027/allegati/1_dgr+6408+del+23-5-22.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - bonifiche
+- chiave: dgr-lom-2024-3649
+  tipo: dgr
+  estremi: D.G.R. Lombardia 16 dicembre 2024, n. 3649
+  titolo: dgr n. 3649 del 16 dicembre 2024 "Nuovi requisiti emissivi ed impiantistici per l'installazione e l'esercizio degli
+    impianti termici civili alimentati a biomassa con potenza termica al focolare superiore a 35kW"
+  breve: Impianti civili a biomassa sopra 35 kW
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/20-qualita-dell-aria/red-misure-permanenti-per-migliorare-qualita-aria/acc-misure-permanenti-generatori-di-calore-a-biomassa-legnosa/allegati/2_dgr_3649_16_12_2024_con+allegato.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biomasse
+  - impianti_termici
+  - emissioni
+- chiave: dgr-lom-2025-4720
+  tipo: dgr
+  estremi: D.G.R. Lombardia 14 luglio 2025, n. 4720
+  titolo: dgr n. 4720 del 14 luglio 2025 "Nuovi requisiti emissivi ed impiantistici per l'installazione e l'esercizio degli
+    impianti termici civili, costituiti da caldaie e alimentate a biomassa, con potenza termica al focolare inferiore o uguale
+    a 35kW"
+  breve: 'Caldaie a biomassa: requisiti di emissione e di impianto'
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/20-qualita-dell-aria/red-misure-permanenti-per-migliorare-qualita-aria/acc-misure-permanenti-generatori-di-calore-a-biomassa-legnosa/allegati/2_dgr+4720+del+14-7-2025+allegato.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biomasse
+  - impianti_termici
+  - emissioni
+- chiave: dgr-lom-2026-5944
+  tipo: dgr
+  estremi: D.G.R. Lombardia 30 marzo 2026, n. 5944
+  titolo: dgr n. 5944 del 30 marzo 2026 "Approvazione della modifica del PRGR approvato con dgr 6408/2022, per la revisione
+    dei criteri per l'individuazione delle aree idonee e non idonee alla localizzazione degli impianti di smaltimento e recupero
+    rifiuti"
+  breve: Criteri di localizzazione degli impianti di rifiuti
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/11-gestione-dei-rifiuti/red-programma-regionale-gestione-rifiuti-e-bonifiche/acc-modifica-del-programma-gestione-rifiuti-2022-2027/allegati/dgr_5944_del_30-3-2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+- chiave: dgr-lom-2026-6275
+  tipo: dgr
+  estremi: D.G.R. Lombardia 8 giugno 2026, n. 6275
+  titolo: Approvazione del Programma di tutela e uso delle acque (PTUA 2025)
+  breve: Programma di tutela e uso delle acque (PTUA 2025)
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/12-governo-delle-acque/red-piano-di-tutela-delle-acque-(pta)/allegati/Dgr%2008giugno2026%20n.%206275%20-%20Approvazione%20PTUA%202025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+- chiave: lr-lom-2001-11
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 11 maggio 2001, n. 11
+  titolo: Norme sulla protezione ambientale dall'esposizione a campi elettromagnetici indotti da impianti fissi per le telecomunicazioni
+    e per la radiotelevisione
+  breve: Impianti fissi di telecomunicazione e radio-TV
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2002/01/12/001R0442/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - antenne
+  - vigenza_non_certificata
+- chiave: lr-lom-2001-13
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 10 agosto 2001, n. 13
+  titolo: Norme in materia di inquinamento acustico
+  breve: Zonizzazione acustica, requisiti degli edifici e risanamento
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2002/01/26/001R0614/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - vigenza_non_certificata
+- chiave: lr-lom-2003-17
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 29 settembre 2003, n. 17
+  titolo: Norme per il risanamento dell'ambiente, bonifica e smaltimento dell'amianto
+  breve: Censimento, bonifica e smaltimento dell'amianto
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2004/01/10/003R0822/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: lr-lom-2003-26
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 12 dicembre 2003, n. 26
+  titolo: Disciplina dei servizi locali di interesse economico generale. Norme in materia di gestione dei rifiuti, di energia,
+    di utilizzo del sottosuolo e di risorse idriche
+  breve: Legge quadro su rifiuti, risorse idriche, energia e sottosuolo
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/11-gestione-dei-rifiuti/red-finanziamenti-artt-17bis-17ter-lr-26-2003/allegati/1_LR+26_2003.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - acque
+  - servizio_idrico
+  - vigenza_non_certificata
+- chiave: lr-lom-2006-24
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 11 dicembre 2006, n. 24
+  titolo: Norme per la prevenzione e la riduzione delle emissioni in atmosfera a tutela della salute e dell'ambiente
+  breve: Emissioni in atmosfera, impianti termici e qualità dell'aria
+  urn: null
+  celex: null
+  url: "https://www.curit.it/documents/22402/34357/l.r.+24_2006+aggiornata+maggio+2022.pdf/7396d774-707d-462f-b383-5025a12ed4d5"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+  - emissioni
+  - impianti_termici
+- chiave: lr-lom-2026-18
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 10 luglio 2026, n. 18
+  titolo: Legge regionale in materia di valutazione di impatto ambientale
+  breve: 'VIA: nuova legge regionale, al posto della L.R. 5/2010'
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/27-valutazione-di-impatto-ambientale-via/red-legge-regionale-in-materia-di-valutazione-di-impatto-ambientale/allegati/SUP29_14_07_2026-L.r.18_2026_VIA.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: lr-lom-2026-5
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 10 febbraio 2026, n. 5
+  titolo: Disposizioni per la selezione dei dispositivi di protezione individuale (DPI) respiratori per lavori con esposizione
+    all'amianto
+  breve: Scelta dei DPI respiratori nei lavori con amianto
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/11/07/26R00127/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - dpi
+  - vigenza_non_certificata
+- chiave: rr-lom-2001-6
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lombardia 19 novembre 2001, n. 6
+  titolo: Regolamento attuativo delle disposizioni di cui all'Art. 4, comma 14, all'art. 6, comma 4, all'art. 7, comma 12
+    e all'Art. 10, comma 9, della legge regionale 11 maggio 2001, n. 11 'Norme nella protezione ambientale dell'esposizione
+    a campi elettromagnetici indotti da impianti fissi per le telecomunicazioni e per la radiotelevisione'
+  breve: Attua la L.R. 11/2001 sui campi elettromagnetici
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2002/02/23/002R0107/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - antenne
+  - vigenza_non_certificata
+- chiave: rr-lom-2006-2
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lombardia 24 marzo 2006, n. 2
+  titolo: Disciplina dell'uso delle acque superficiali e sotterranee, dell'utilizzo delle acque a uso domestico, del risparmio
+    idrico e del riutilizzo dell'acqua in attuazione dell'Art. 52, comma 1, lettera c) della legge regionale 12 dicembre 2003,
+    n. 26
+  breve: Uso di acque superficiali e sotterranee, risparmio e riuso
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2006/06/03/006R0233/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - pozzi
+  - vigenza_non_certificata
+- chiave: rr-lom-2006-3
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lombardia 24 marzo 2006, n. 3
+  titolo: Disciplina e regime autorizzatorio degli scarichi di acque reflue domestiche e di reti fognarie, in attuazione dell'Art.
+    52, comma 1, lettera a) della legge regionale 12 dicembre 2003, n. 26
+  breve: Scarichi domestici e reti fognarie (vecchio regolamento)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2006/06/10/006R0234/s3"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: rr-lom-2019-6
+  etichette:
+  - scarichi
+- chiave: rr-lom-2006-4
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lombardia 24 marzo 2006, n. 4
+  titolo: Disciplina dello smaltimento delle acque di prima pioggia e di lavaggio delle aree esterne, in attuazione dell'Art.
+    52, comma 1, lettera a) della legge regionale 12 dicembre 2003, n. 26
+  breve: Acque di prima pioggia e di lavaggio di aree esterne
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2006/06/17/006R0235/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque_meteoriche
+  - scarichi
+  - vigenza_non_certificata
+- chiave: rr-lom-2010-7
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lombardia 15 febbraio 2010, n. 7
+  titolo: Regolamento regionale per l'installazione di sonde geotermiche che non comportano il prelievo di acqua, in attuazione
+    dell'art. 10 della l.r. 11 dicembre 2006 n. 24 (Norme per la prevenzione e la riduzione delle emissioni in atmosfera a
+    tutela della salute e dell'ambiente)
+  breve: Sonde geotermiche senza prelievo di acqua
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2011/02/12/010R1251/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pozzi
+  - geotermia
+  - vigenza_non_certificata
+- chiave: rr-lom-2017-7
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lombardia 23 novembre 2017, n. 7
+  titolo: Regolamento recante criteri e metodi per il rispetto del principio dell'invarianza idraulica ed idrologica ai sensi
+    dell'articolo 58 bis della legge regionale 11 marzo 2005, n. 12
+  breve: 'Invarianza idraulica: gestione delle piogge nei nuovi interventi'
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/ambiente-e-territorio/difesa-del-suolo/invarianza-idraulica-idrologica"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque_meteoriche
+  - invarianza_idraulica
+  - vigenza_non_certificata
+- chiave: rr-lom-2019-6
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lombardia 29 marzo 2019, n. 6
+  titolo: Disciplina e regimi amministrativi degli scarichi di acque reflue domestiche e di acque reflue urbane, disciplina
+    dei controlli degli scarichi e delle modalità di approvazione dei progetti degli impianti di trattamento delle acque reflue
+    urbane
+  breve: 'Scarichi domestici, assimilati e urbani: regole e autorizzazioni'
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/ambiente-e-territorio/governo-delle-acque/disciplina-scarichi-di-acque-reflue-urbane,-domestiche-e-assimilate-e-approvazione-progetti-degli-impianti-di-depurazione"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.lombardia.it/ambiente-e-territorio/gestione-dei-rifiuti/red-programma-regionale-gestione-rifiuti-e-bonifiche"
+  - "https://www.regione.lombardia.it/ambiente-e-territorio/qualita-dell-aria/misure-permanenti-per-migliorare-la-qualita-dell-aria"
+  - "https://www.regione.lombardia.it/ambiente-e-territorio/valutazione-ambientale-strategica-vas/normativa-vas"
+  - "https://www.regione.lombardia.it/ambiente-e-territorio/valutazione-di-impatto-ambientale-via/legge-regionale-in-materia-di-valutazione-di-impatto-ambientale"

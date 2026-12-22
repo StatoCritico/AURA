@@ -1,0 +1,38 @@
+# Elenco normativo regionale (trentino_trento), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_trento
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: dgr-tn-2011-3014
+  tipo: dgr
+  estremi: D.G.P. Trento 30 dicembre 2011, n. 3014
+  titolo: 'Mappatura amianto sul territorio provinciale: linee guida per l’indice di degrado delle coperture in cemento-amianto
+    e le priorità di intervento'
+  breve: Valutazione del degrado delle coperture in amianto
+  urn: null
+  celex: null
+  url: "https://www.trentinosalute.net/layout/set/print/content/download/4738153/44733680/file/del_3014_2011.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: rr-tn-2008-7-114
+  tipo: regolamento_regionale
+  estremi: D.P.P. Trento 25 febbraio 2008, n. 7-114/Leg.
+  titolo: Regolamento tecnico per la prevenzione dei rischi di infortunio a seguito di cadute dall’alto nei lavori di manutenzione
+    ordinaria sulle coperture
+  breve: Percorsi sicuri e ancoraggi permanenti sulle coperture
+  urn: null
+  celex: null
+  url: "https://www.consiglio.provincia.tn.it/leggi-e-archivi/codice-provinciale/Pages/legge.aspx?uid=17514"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+  - vigenza_non_certificata
+fonti_aggiornamento: []

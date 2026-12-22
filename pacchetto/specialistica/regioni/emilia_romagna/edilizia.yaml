@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: edilizia
-versione: "2026.12.5"
+versione: 2026.12.7
 norme:
 - chiave: lr-er-2013-15
   tipo: legge_regionale
@@ -15,7 +15,7 @@ norme:
   breve: Disciplina regionale dell'edilizia (titoli abilitativi, agibilità, controlli)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2013;15
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2013;15"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -31,7 +31,7 @@ norme:
   breve: Legge urbanistica regionale (PUG, consumo di suolo, procedimento unico art. 53)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2017;24
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2017;24"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -48,7 +48,7 @@ norme:
   breve: Vigilanza sull'attività edilizia e sanzioni
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;23
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;23"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -63,7 +63,7 @@ norme:
   breve: Legge regionale sismica (autorizzazione e deposito dei progetti strutturali)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2008;19
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2008;19"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -80,7 +80,7 @@ norme:
   breve: Riqualificazione del territorio ("piano casa")
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2009;6
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2009;6"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -98,7 +98,7 @@ norme:
   breve: Rigenerazione urbana dei centri storici e interventi con agevolazioni fiscali
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2020;14
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2020;14"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -113,7 +113,7 @@ norme:
   breve: Vecchia disciplina regionale dell'edilizia (abrogata)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2002;31
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2002;31"
   fonte: demetra
   stato: abrogato
   sostituito_da: lr-er-2013-15 (abrogata dalla L.R. 22 ottobre 2018, n. 14, all. 1)
@@ -132,7 +132,7 @@ norme:
   breve: Vecchia legge urbanistica regionale (abrogata)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2000;20
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2000;20"
   fonte: demetra
   stato: abrogato
   sostituito_da: lr-er-2017-24 (abrogata dall'art. 79 della L.R. 21 dicembre 2017, n. 24)
@@ -148,7 +148,7 @@ norme:
   breve: Autorizzazione e accreditamento delle strutture sanitarie
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2019;22
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2019;22"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -166,7 +166,7 @@ norme:
   breve: Vecchia legge regionale su autorizzazione e accreditamento (abrogata)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1998;34
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1998;34"
   fonte: demetra
   stato: abrogato
   sostituito_da: lr-er-2019-22
@@ -184,7 +184,7 @@ norme:
   breve: Organizzazione del Servizio sanitario regionale
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;29
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;29"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -200,7 +200,7 @@ norme:
   breve: Inquinamento acustico (classificazione acustica, documentazione previsionale)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2001;15
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2001;15"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -217,7 +217,7 @@ norme:
   breve: Documentazione previsionale di impatto e clima acustico
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=AMB/04/24465&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=AMB/04/24465&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -234,7 +234,7 @@ norme:
   breve: 'Atto di coordinamento: regolamento edilizio tipo, definizioni tecniche uniformi, modulistica unificata'
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/958&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/958&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -253,7 +253,7 @@ norme:
   breve: Proposta della disciplina del contributo di costruzione (poi DAL 186/2018) e modifiche alla DGR 922/2017
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2018/1216&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2018/1216&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -270,7 +270,7 @@ norme:
   breve: Contributo di costruzione (oneri di urbanizzazione, costo di costruzione)
   urn: null
   celex: null
-  url: https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/edilizia/norme-attuative-sul-contributo-di-costruzione
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/edilizia/norme-attuative-sul-contributo-di-costruzione"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -286,7 +286,7 @@ norme:
   breve: Schema di recepimento comunale della DAL 186/2018
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/678&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/678&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -303,7 +303,7 @@ norme:
   breve: Interventi privi di rilevanza ai fini sismici (IPRIPI) e varianti non sostanziali
   urn: null
   celex: null
-  url: https://territorio.regione.emilia-romagna.it/codice-territorio/sismica/atti-di-indirizzo-e-coordinamento/DGR2272_2016IPRIPI.pdf
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/sismica/atti-di-indirizzo-e-coordinamento/DGR2272_2016IPRIPI.pdf"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -321,7 +321,7 @@ norme:
   breve: Precedente atto di indirizzo IPRIPI (sostituito)
   urn: null
   celex: null
-  url: https://territorio.regione.emilia-romagna.it/codice-territorio/sismica/atti-di-indirizzo-e-coordinamento/DELIBERA_68720011.pdf
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/753&ENTE=1"
   fonte: regione_er
   stato: abrogato
   sostituito_da: dgr-er-2016-2272
@@ -340,10 +340,10 @@ norme:
   breve: 'Primo atto di indirizzo IPRIPI del 2010 (verificare: la materia è oggi regolata dalla DGR 2272/2016)'
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2010/195&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2010/195&ENTE=1"
   fonte: regione_er
-  stato: da_verificare
-  sostituito_da: null
+  stato: abrogato
+  sostituito_da: D.G.R. Emilia-Romagna 26 settembre 2011, n. 1373; D.G.R. Emilia-Romagna 21 dicembre 2016, n. 2272
   etichette:
   - sismica
   - emilia_romagna
@@ -359,7 +359,7 @@ norme:
   breve: Conferma IPRIPI ed elenco degli edifici strategici e rilevanti (dopo le NTC 2018)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/795&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/795&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -376,7 +376,7 @@ norme:
   breve: Integrazione alla DGR 828/2019
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/957&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/957&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -394,7 +394,7 @@ norme:
   breve: Interventi rilevanti, di minore rilevanza e privi di rilevanza (art. 94-bis D.P.R. 380/2001)
   urn: null
   celex: null
-  url: https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sismica/atti-di-indirizzo-e-coordinamento/delibera-di-giunta-regionale-n-1814_2020.pdf/@@download/file
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sismica/atti-di-indirizzo-e-coordinamento/delibera-di-giunta-regionale-n-1814_2020.pdf/@@download/file"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -412,7 +412,7 @@ norme:
   breve: Edifici strategici e rilevanti ai fini sismici (ospedali); confermato dalla DGR 828/2019
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/1885&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/1885&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -431,7 +431,7 @@ norme:
   breve: Documentazione sismica per i titoli edilizi e contenuti del progetto strutturale
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/1474&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/1474&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -448,7 +448,7 @@ norme:
   breve: Modulistica unificata regionale per i procedimenti sismici (MUR)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/2170&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/2170&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -465,7 +465,7 @@ norme:
   breve: Sopraelevazioni, ampliamenti e strutture compenetranti
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/2171&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/2171&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -483,7 +483,7 @@ norme:
   breve: Rimborso forfettario per autorizzazioni e depositi sismici
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2018/1636&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2018/1636&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -499,7 +499,7 @@ norme:
   breve: Requisiti generali e specifici di autorizzazione e accreditamento delle strutture sanitarie (e s.m.)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=PRC/04/5183&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=PRC/04/5183&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -519,7 +519,7 @@ norme:
   breve: Requisiti generali di accreditamento del 2017 (sostituiti integralmente dalla D.G.R. 1314/2024, elenco sanita)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/1861&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/1861&ENTE=1"
   fonte: regione_er
   stato: abrogato
   sostituito_da: D.G.R. Emilia-Romagna 1 luglio 2024, n. 1314 (elenco regionale «sanita», dgr-er-2024-1314)
@@ -536,7 +536,7 @@ norme:
   breve: Autorizzazione al funzionamento delle strutture socio-assistenziali
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=DPS/00/7086&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=DPS/00/7086&ENTE=1"
   fonte: regione_er
   stato: da_verificare
   sostituito_da: null
@@ -554,7 +554,7 @@ norme:
   breve: Disciplina regionale delle piscine
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=PRC/05/23585&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=PRC/05/23585&ENTE=1"
   fonte: regione_er
   stato: da_verificare
   sostituito_da: null
@@ -563,6 +563,89 @@ norme:
   - emilia_romagna
   tecnodb:
   - Edilizia/piscine/leggi/delib EMR 1092 05 piscine.PDF
+- chiave: det-er-2019-16695
+  tipo: determinazione_regionale
+  estremi: Determinazione Regione Emilia-Romagna 16 settembre 2019, n. 16695
+  titolo: Aggiornamento della modulistica unificata regionale relativa ai provvedimenti in materia sismica (MUR) ai sensi
+    della D.G.R. 19 dicembre 2011, n. 1878
+  breve: Moduli MUR in vigore per autorizzazione e deposito sismico
+  urn: null
+  celex: null
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sismica/atti-di-indirizzo-e-coordinamento/documento_finale_dpg201917071-16695-19.pdf/@@download/file"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - modulistica
+- chiave: dgr-er-2001-2053
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 9 ottobre 2001, n. 2053
+  titolo: Criteri e condizioni per la classificazione acustica del territorio ai sensi del comma 3 dell'art. 2 della L.R.
+    9 maggio 2001, n. 15
+  breve: Classi acustiche del territorio (ospedali in classe I)
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=AMB/01/17392&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: dgr-er-2018-2135
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 10 dicembre 2018, n. 2135
+  titolo: Disposizioni attuative per la formazione del tecnico competente in acustica. d.lgs. n. 42/2017.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2018/2193&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2018-491
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 9 aprile 2018, n. 491
+  titolo: Attuazione del decreto legislativo n. 42/2017 in materia di tecnico competente in acustica.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2018/520&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2023-1326
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 31 luglio 2023, n. 1326
+  titolo: Linee guida interdisciplinari per la redazione dei PEBA (Piani di eliminazione delle barriere architettoniche) e
+    bando regionale 2023
+  breve: Approva le linee guida regionali per i PEBA
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2023/1416&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+  - peba
+  - vigenza_non_certificata
+- chiave: dgr-er-2023-146
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 6 febbraio 2023, n. 146
+  titolo: Aggiornamento della classificazione sismica dei Comuni dell'Emilia-Romagna
+  breve: Zona sismica di ogni comune; aggiorna la D.G.R. 1164/2018
+  urn: null
+  celex: null
+  url: "https://ambiente.regione.emilia-romagna.it/it/geologia/sismica/la-classificazione-sismica/pdf/dgr_146_2023.pdf/@@download/file/DGR_146_2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
 documenti:
 - chiave: er-atti-coordinamento-tecnico-edilizia
   tipo: prassi
@@ -570,7 +653,7 @@ documenti:
     edilizia'
   titolo: Atti di coordinamento tecnico regionale (regolamento edilizio tipo, definizioni tecniche uniformi, modulistica)
   data: null
-  url: https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/edilizia/atti-di-coordinamento-tecnico-regionale
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/edilizia/atti-di-coordinamento-tecnico-regionale"
   stato: vigente
   etichette:
   - titoli_abilitativi
@@ -581,7 +664,7 @@ documenti:
   estremi: 'Regione Emilia-Romagna – Codice del governo del territorio: atti di indirizzo e coordinamento in materia sismica'
   titolo: Atti di indirizzo e coordinamento in materia sismica (L.R. 19/2008)
   data: null
-  url: https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sismica/atti-di-indirizzo-e-coordinamento
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sismica/atti-di-indirizzo-e-coordinamento"
   stato: vigente
   etichette:
   - sismica
@@ -589,9 +672,9 @@ documenti:
 fonti_aggiornamento:
 - raccoglitore: portali
   pagine:
-  - https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/edilizia
-  - https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sismica
-  - https://salute.regione.emilia-romagna.it/normativa-e-documentazione/leggi-atti/regionali/delibere/edilizia-sanitaria-e-socio-sanitaria-atti-adottati
+  - "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/edilizia"
+  - "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sismica"
+  - "https://salute.regione.emilia-romagna.it/normativa-e-documentazione/leggi-atti/regionali/delibere/edilizia-sanitaria-e-socio-sanitaria-atti-adottati"
 - raccoglitore: burert
   parole_chiave:
   - disciplina edilizia
@@ -610,3 +693,9 @@ fonti_aggiornamento:
   - rischio sismico
   - strutture sanitarie
   - accreditamento
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/contributo-di-costruzione"
+  - "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/edilizia/circolari-e-atti-di-indirizzo"
+  - "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sismica/atti-di-indirizzo-e-coordinamento"

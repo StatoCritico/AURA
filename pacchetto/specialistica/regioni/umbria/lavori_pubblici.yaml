@@ -1,0 +1,83 @@
+# Elenco normativo regionale (umbria), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: umbria
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dd-umb-2026-7227
+  tipo: determinazione_regionale
+  estremi: Determinazione 17 luglio 2026, n. 7227
+  titolo: Approvazione aggiornamento dell'Elenco regionale delle imprese per l'affidamento di lavori pubblici di importo inferiore
+    alle soglie di rilevanza europea
+  breve: Elenco regionale delle imprese per lavori sottosoglia
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/4420799/D.D.+7227_2026.pdf/33700b60-5f83-4de6-b6f2-abc9a37ec33b"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elenco operatori
+  - sottosoglia
+  - vigenza_non_certificata
+- chiave: dd-umb-2026-7526
+  tipo: determinazione_regionale
+  estremi: Determinazione 28 luglio 2026, n. 7526
+  titolo: Elenco regionale dei soggetti idonei ad essere designati/nominati nell'ambito del Collegio Consultivo Tecnico. Aggiornamento
+  breve: Elenco dei componenti del collegio consultivo tecnico
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/25102175/D.D.+7526_2026.pdf/4fcc9018-b099-469b-9e34-3ce08a5b7638"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - collegio consultivo tecnico
+  - vigenza_non_certificata
+- chiave: dd-umb-2026-8793
+  tipo: determinazione_regionale
+  estremi: Determinazione 3 settembre 2026, n. 8793
+  titolo: Elenco regionale dei prezzi e dei costi minimi della manodopera – Edizione 2025. Correzioni
+  breve: Correzioni del prezzario edizione 2025
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/2335454/DD_8793_03_09_2026/da945523-31eb-4416-90e1-0e3121d2ae76"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: dgr-umb-2026-190
+  tipo: dgr
+  estremi: D.G.R. 4 marzo 2026, n. 190
+  titolo: Elenco regionale dei prezzi e dei costi minimi della manodopera per lavori edili, impianti tecnologici, infrastrutture
+    a rete, lavori stradali e impianti sportivi per l'esecuzione di opere pubbliche – edizione 2025
+  breve: Prezzario regionale vigente (edizione 2025) e costi per la sicurezza
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/opere-pubbliche/edizione-in-vigore"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: lr-umb-2010-3
+  tipo: legge_regionale
+  estremi: L.R. 21 gennaio 2010, n. 3
+  titolo: Disciplina regionale dei lavori pubblici e norme in materia di regolarità contributiva per i lavori pubblici
+  breve: Legge regionale sui lavori pubblici
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2010-003.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.umbria.it/opere-pubbliche/percorso-normativo-delle-opere-pubbliche-in-umbria"

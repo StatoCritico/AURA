@@ -77,7 +77,7 @@ const suggerimenti = <String, String>{
   'Regolamenti e altre norme': 'Regolamenti interni e norme caricate a mano',
   'Consulta articolo': 'Cerca e leggi un articolo di legge',
   'Assistente': 'Chat con l\'assistente: scrive e rivede testi, riassume e risponde sui documenti che carichi; '
-      'per argomento (ambiente, edilizia, lavori pubblici, antincendio, energia, sicurezza, impianti, sanità) risponde sulle '
+      'per argomento (ambiente, edilizia, lavori pubblici, antincendio, energia, sicurezza, impianti, sanità, urbanistica, fisco) risponde sulle '
       'norme ufficiali vigenti citandone gli estremi',
   // Menu principale e Trasparenza
   'AURA-Home': 'Pagina iniziale: cose da fare e moduli a cui hai accesso',

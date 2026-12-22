@@ -1,0 +1,21 @@
+# Elenco normativo regionale (molise), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: molise
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: lr-mol-2000-6
+  tipo: legge_regionale
+  estremi: L.R. Molise 18 gennaio 2000, n. 6
+  titolo: Legge forestale della Regione Molise
+  breve: Legge forestale, riferimento regionale per i boschi e la loro difesa
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8128"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+  - vigenza_non_certificata
+fonti_aggiornamento: []

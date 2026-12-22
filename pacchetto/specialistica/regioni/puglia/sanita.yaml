@@ -1,0 +1,201 @@
+# Elenco normativo regionale (puglia), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: puglia
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dgr-pug-2022-1065
+  tipo: dgr
+  estremi: D.G.R. Puglia 25 luglio 2022, n. 1065
+  titolo: Modifica e integrazione del Regolamento regionale 20 agosto 2020, n. 15 (requisiti delle strutture specialistiche
+    che erogano prestazioni chirurgiche e procedure diagnostico-terapeutiche)
+  breve: 'Chirurgia ambulatoriale: requisiti'
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/documents/20135/1962636/DEL_1065_2022.pdf/8930a0d6-31d9-562c-2fd1-ea5f1c70d007?version=1.0&t=1662380938113"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - sale_operatorie
+  - vigenza_non_certificata
+- chiave: dgr-pug-2022-1868
+  tipo: dgr
+  estremi: D.G.R. Puglia 14 dicembre 2022, n. 1868
+  titolo: Definizione di modelli e standard per lo sviluppo dell'assistenza territoriale ai sensi del DM 77/2022 (schema di
+    regolamento)
+  breve: Primo schema del regolamento territoriale
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/documents/20135/2000617/DEL_1868_2022.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: R.R. Puglia n. 13/2023
+  etichette:
+  - territoriale
+  - pnrr
+- chiave: dgr-pug-2023-1729
+  tipo: dgr
+  estremi: D.G.R. Puglia 30 novembre 2023, n. 1729
+  titolo: Regolamento "Definizione di modelli e standard per lo sviluppo dell'assistenza territoriale ai sensi del DM 77/2022".
+    Approvazione relazione tecnica di analisi del contesto
+  breve: 'Rete territoriale: case e ospedali di comunità'
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/documents/20135/2248133/DEL_1729_2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - pnrr
+  - vigenza_non_certificata
+- chiave: dgr-pug-2023-919
+  tipo: dgr
+  estremi: D.G.R. Puglia 3 luglio 2023, n. 919
+  titolo: Approvazione schema di Regolamento "Modifica del Regolamento regionale n. 14/2020 - Aggiornamento Rete ospedaliera
+    ai sensi del D.M. n. 70/2015"
+  breve: Aggiornamento della rete ospedaliera
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/documents/20135/2179084/DEL_919_2023.pdf/3790f7b9-c037-529d-3501-474cc3dcaba4?version=1.0&t=1688990755159"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rete_ospedaliera
+  - vigenza_non_certificata
+- chiave: lr-pug-2017-65
+  tipo: legge_regionale
+  estremi: L.R. Puglia 22 dicembre 2017, n. 65
+  titolo: Modifiche alla legge regionale 2 maggio 2017, n. 9
+  breve: Correzioni alla legge quadro
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13026"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+- chiave: lr-pug-2017-9
+  tipo: legge_regionale
+  estremi: L.R. Puglia 2 maggio 2017, n. 9
+  titolo: Nuova disciplina in materia di autorizzazione alla realizzazione e all'esercizio, all'accreditamento istituzionale
+    e accordi contrattuali delle strutture sanitarie e socio-sanitarie pubbliche e private
+  breve: Legge quadro regionale
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14344"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+- chiave: rr-pug-2005-3
+  tipo: regolamento_regionale
+  estremi: R.R. Puglia 13 gennaio 2005, n. 3
+  titolo: Requisiti per autorizzazione ed accreditamento delle strutture sanitarie
+  breve: Requisiti generali e specifici delle strutture sanitarie
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=11441"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - autorizzazione
+- chiave: rr-pug-2019-16
+  tipo: regolamento_regionale
+  estremi: R.R. Puglia 23 luglio 2019, n. 16
+  titolo: Disposizioni in materia di accreditamento - approvazione manuali di accreditamento delle strutture sanitarie e socio-sanitarie
+  breve: Manuali di accreditamento
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13598"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti
+- chiave: rr-pug-2021-4
+  tipo: regolamento_regionale
+  estremi: R.R. Puglia 19 aprile 2021, n. 4
+  titolo: Modifiche al Regolamento regionale 23 luglio 2019, n. 16
+  breve: Aggiorna i manuali di accreditamento
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13597"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+- chiave: rr-pug-2022-10
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Puglia 28 settembre 2022, n. 10
+  titolo: 'Modifica e integrazione del Regolamento regionale 20 agosto 2020, n. 15 recante: Attuazione della L.R. n. 9/2017
+    e s.m.i.. Definizione dei requisiti strutturali, organizzativi e tecnologici delle strutture specialistiche eroganti prestazioni
+    chirurgiche e procedure diagnostico-terapeutiche'
+  breve: Ritocca i requisiti degli ambulatori chirurgici fissati dal R.R. 15/2020
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13792"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione_accreditamento
+  - requisiti
+- chiave: rr-pug-2023-13
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Puglia n. 13/2023
+  titolo: Definizione di modelli e standard per lo sviluppo dell'assistenza territoriale ai sensi del DM 77/2022
+  breve: Case della comunità, ospedali di comunità e altri presidi territoriali in Puglia
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14014"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - assistenza_territoriale
+  - requisiti
+- chiave: rr-pug-2023-7
+  tipo: regolamento_regionale
+  estremi: R.R. Puglia 22 maggio 2023, n. 7
+  titolo: Definizione dei requisiti strutturali, tecnologici e organizzativi delle cure domiciliari
+  breve: Requisiti delle cure domiciliari
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13909"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+- chiave: rr-pug-2024-8
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Puglia 31 ottobre 2024, n. 8
+  titolo: Modifica e integrazione del Regolamento regionale n. 23/2019 e del R.R. n. 14/2020
+  breve: Aggiorna i regolamenti regionali 23/2019 e 14/2020 (rete ospedaliera)
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14227"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rete_ospedaliera
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://aress.regione.puglia.it/en/contesto-normativo"
+  - "https://www.sanita.puglia.it/web/guest/legislazione-regionale"

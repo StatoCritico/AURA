@@ -1,0 +1,204 @@
+# Elenco normativo regionale (valle_d_aosta), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: valle_d_aosta
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dcr-vda-2024-3360
+  tipo: piano_regionale
+  estremi: D.C.R. Valle d'Aosta 7 marzo 2024, n. 3360/XVI
+  titolo: Approvazione del Piano energetico ambientale regionale della Valle d'Aosta al 2030 (PEAR VDA 2030), ai sensi della
+    legge regionale 25 maggio 2015, n. 13
+  breve: Obiettivi e azioni su consumi, rinnovabili ed emissioni fino al 2030
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=112707"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+- chiave: dgr-vda-2016-1665
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 2 dicembre 2016, n. 1665
+  titolo: Approvazione, ai sensi del titolo III, capo II, della legge regionale 25 maggio 2015, n. 13, delle disposizioni
+    relative all'esercizio, conduzione, manutenzione, controllo, accertamento e ispezione degli impianti termici
+  breve: Regole regionali sugli impianti termici e catasto CIT-VDA
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=56060"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-vda-2016-1824
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 30 dicembre 2016, n. 1824
+  titolo: Approvazione delle disposizioni previste dal titolo iii, capo ii, della l.r. 13/2015 (legge europea regionale 2015),
+    in materia di certificazione energetica degli edifici, nonché delle modalità di effettuazione dei relativi controlli,
+    in sostituzione di quelle approvate con le deliberazioni della giunta regionale 1062/2011, 1606/2011, 1399/2012, 288/2014,
+    1090/2015 e 1494/2015
+  breve: Certificazione energetica degli edifici in attuazione della L.R. 13/2015
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/VALLE_AOSTA_DGR_n1824__30_12_2016.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Valle d'Aosta 4 ottobre 2021, n. 1249
+  etichette:
+  - certificazione_energetica
+- chiave: dgr-vda-2021-1249
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 4 ottobre 2021, n. 1249
+  titolo: Approvazione delle disposizioni previste dal titolo III, capo II, della L.R. 13/2015 in materia di certificazione
+    energetica degli edifici e della modalità per l'effettuazione dei controlli sugli attestati di prestazione energetica,
+    a decorrere dal 1° gennaio 2022, in sostituzione della DGR 1824/2016
+  breve: Certificazione energetica e controlli sugli APE dal 2022
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=89560"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+- chiave: dgr-vda-2021-151
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 22 febbraio 2021, n. 151
+  titolo: Approvazione delle linee guida per la definizione della strategia regionale di decarbonizzazione, contenute nel
+    documento "Roadmap per una Valle d'Aosta fossil fuel free al 2040"
+  breve: Percorso regionale di decarbonizzazione al 2040
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=89565"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+- chiave: dgr-vda-2021-1522
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 22 novembre 2021, n. 1522
+  titolo: Presa d'atto del rapporto di monitoraggio del Piano energetico ambientale regionale, in attuazione della L.R. 13/2015
+    e della L.R. 12/2009
+  breve: Monitoraggio del piano energetico (PEAR approvato con delibera consiliare 727/XIV del 25/9/2014)
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=93204"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+- chiave: dgr-vda-2025-1133
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 11 agosto 2025, n. 1133
+  titolo: Approvazione del documento recante «Procedimento regionale di autorizzazione unica per la costruzione e l'esercizio
+    di impianti di produzione di energia da fonte idroelettrica con contestuale concessione di derivazione d'acqua e valutazione
+    di impatto ambientale (VIA)». Revoca della D.G.R. 9/2011
+  breve: Attua la legge sulle aree idonee e revoca le vecchie regole sulle aree non idonee
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=120197"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - autorizzazioni_fer
+- chiave: dgr-vda-2026-600
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 29 maggio 2026, n. 600
+  titolo: Revoca, a far data dal 3 giugno 2026, della D.G.R. 272/2016 e applicazione delle metodologie di calcolo delle prestazioni
+    energetiche, delle prescrizioni e dei requisiti minimi degli edifici previsti dal decreto del Ministro dell'ambiente e
+    della sicurezza energetica 28 ottobre 2025
+  breve: Requisiti minimi degli edifici allineati alla disciplina statale 2025
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=81565"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+- chiave: lr-vda-1998-17
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 28 aprile 1998, n. 17
+  titolo: Norme in materia di illuminazione esterna
+  breve: Illuminazione esterna e inquinamento luminoso
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=17%2F98&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+- chiave: lr-vda-2015-13
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 25 maggio 2015, n. 13
+  titolo: Disposizioni per l'adempimento degli obblighi della Regione autonoma Valle d'Aosta derivanti dall'appartenenza dell'Italia
+    all'Unione europea (Legge europea regionale 2015)
+  breve: 'Titolo III: prestazione energetica, APE, impianti termici e pianificazione'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=13%2F15&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+  - certificazione_energetica
+  - requisiti_minimi
+  - impianti_termici
+- chiave: lr-vda-2024-15
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 29 luglio 2024, n. 15
+  titolo: Disposizioni per la promozione e lo sviluppo dell'autoconsumo diffuso
+  breve: Comunità energetiche e autoconsumo diffuso
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=115068"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+  - vigenza_non_certificata
+- chiave: lr-vda-2025-24
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 28 luglio 2025, n. 24
+  titolo: Misure urgenti per l'individuazione di superfici e aree per l'installazione di impianti a fonti rinnovabili, per
+    la disciplina dei regimi amministrativi
+  breve: Aree idonee e regimi autorizzativi per gli impianti FER
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=120196"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - autorizzazioni_fer
+- chiave: lr-vda-2026-17
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 1 dicembre 2026, n. 17
+  titolo: Intervento agevolativo a sostegno della transizione energetica e per vivere la montagna
+  breve: Agevolazioni per la transizione energetica in montagna
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=17%2F26&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - incentivi
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.consiglio.vda.it/cms/download/banche_dati/leggi_regolamenti/repertorio/repertorio_4000.html"
+  - "https://www.regione.vda.it/energia/Normativa/regionale/certificazione_energetica_requisiti_energetici_impianti_termici_i.aspx"
+  - "https://www.regione.vda.it/energia/Normativa/regionale/fonti_energetiche_rinnovabili_i.aspx"
+  - "https://www.regione.vda.it/energia/Normativa/regionale/pianificazione_energetica_i.aspx"

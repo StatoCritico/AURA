@@ -1,0 +1,35 @@
+# Elenco normativo regionale (abruzzo), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: abruzzo
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: dd-abr-2026-113
+  tipo: piano_regionale
+  estremi: Determinazione Agenzia protezione civile Abruzzo 25 giugno 2026, n. 113/APC
+  titolo: Piano regionale di previsione, prevenzione e lotta attiva contro gli incendi boschivi (triennio 2026 - 2028) – Approvazione
+  breve: Piano antincendi boschivi 2026-2028
+  urn: null
+  celex: null
+  url: "https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2026-07-07/113-apc-25062026-signed-progr-11140.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+  - vigenza_non_certificata
+- chiave: lr-abr-2014-3
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 4 gennaio 2014, n. 3
+  titolo: Legge organica in materia di tutela e valorizzazione delle foreste, dei pascoli e del patrimonio arboreo della regione
+    Abruzzo
+  breve: Legge forestale, con le norme sugli incendi boschivi
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2014/lr14003/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+fonti_aggiornamento: []

@@ -1,0 +1,43 @@
+# Elenco normativo regionale (puglia), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: puglia
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-pug-2018-8
+  tipo: legge_regionale
+  estremi: L.R. Puglia 27 marzo 2018, n. 8
+  titolo: Tributo speciale per il deposito in discarica e in impianti di incenerimento senza recupero energetico dei rifiuti
+    solidi
+  breve: Tributo speciale per la discarica (ecotassa)
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/leges/LeggeNavScroll.aspx?id=14119"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+documenti:
+- chiave: pug-ecotassa
+  tipo: prassi
+  estremi: Regione Puglia – Ecotassa
+  titolo: Deposito in discarica dei rifiuti solidi - Ecotassa
+  data: null
+  url: "https://www.regione.puglia.it/web/tributi/ecotassa"
+  stato: vigente
+  etichette:
+  - discarica
+  - vigenza_non_certificata
+- chiave: pug-fesr-ospedali-2024
+  tipo: prassi
+  estremi: Regione Puglia – Avviso efficientamento energetico di edilizia ospedaliera (PR FESR-FSE+ 2021-2027)
+  titolo: Avviso Pubblico per la selezione di interventi finalizzati all'efficientamento energetico di edilizia ospedaliera
+  data: '2024-07-26'
+  url: "https://politiche-energetiche.regione.puglia.it/dettaglio-bando"
+  stato: abrogato
+  etichette:
+  - bando
+  - energia
+  - sanita
+fonti_aggiornamento: []

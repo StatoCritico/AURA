@@ -1,0 +1,47 @@
+# Elenco normativo regionale (toscana), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: toscana
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: dpgr-tos-2003-48r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 8 agosto 2003, n. 48/R
+  titolo: Regolamento Forestale della Toscana
+  breve: Abbruciamenti, distanze e cautele antincendio presso i boschi
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2003-08-08;48/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+- chiave: dpgr-tos-2013-75r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 18 dicembre 2013, n. 75/R
+  titolo: Regolamento di attuazione dell'articolo 82, comma 15, della legge regionale 3 gennaio 2005, n. 1 (Norme per il governo
+    del territorio). Abrogazione del regolamento approvato con D.P.G.R.T. 62/R/2005
+  breve: Linee vita ed elaborato tecnico della copertura
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2013-12-18;75/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+- chiave: lr-tos-2000-39
+  tipo: legge_regionale
+  estremi: L.R. Toscana 21 marzo 2000, n. 39
+  titolo: Legge forestale della Toscana
+  breve: 'Legge forestale: prevenzione degli incendi boschivi e piano AIB'
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2000-03-21;39&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+fonti_aggiornamento: []

@@ -1,0 +1,35 @@
+# Elenco normativo regionale (sicilia), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sicilia
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: ddg-sic-2012-71
+  tipo: determinazione_regionale
+  estremi: D.D.G. Dipartimento Energia Sicilia 1 marzo 2012, n. 71
+  titolo: Disposizioni in materia di impianti termici degli edifici nel territorio della Regione Siciliana
+  breve: Istituisce il catasto regionale degli impianti termici
+  urn: null
+  celex: null
+  url: "http://pti.regione.sicilia.it/portal/page/portal/BC6F9A111295E5D0E040060A02014C68"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: lr-sic-2022-11
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 12 maggio 2022, n. 11
+  titolo: Disposizioni per l'esercizio di funzioni amministrative di competenza regionale in materia di costruzione ed esercizio
+    delle linee e impianti per il trasporto, la trasformazione e la distribuzione di energia elettrica
+  breve: Autorizzazione di linee e impianti elettrici
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2022_011.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+  - vigenza_non_certificata
+fonti_aggiornamento: []

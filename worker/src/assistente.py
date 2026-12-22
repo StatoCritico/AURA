@@ -155,11 +155,11 @@ class LavoriAssistente:
                     db, ente_id=ente_id, argomento=r["argomento"], domanda=domanda or r["argomento"],
                     fonti=spec_contesto.Fonti(True, False, bool(f.get("internet"))),
                     budget=self.settings.assistente_caratteri_passaggi // 2, settings=self.settings, http=http,
-                    regione=r.get("regione"))  # fmt: skip
+                    regione=r.get("regione"), sottoargomento=r.get("sottoargomento"))  # fmt: skip
             await db.commit()
         if c is None:
             raise azioni.AzioneNonEseguibile("Argomento non trovato o disattivato")
-        aggiunta = testo_prompt("specialistica_azioni", argomento=c.argomento.nome.lower(),
+        aggiunta = testo_prompt("specialistica_azioni", argomento=c.nota_argomento(),
                                 descrizione=c.argomento.descrizione or c.argomento.nome, regione=c.nota_regione(),
                                 fonti=c.testo or "(nessuna fonte pertinente trovata)")  # fmt: skip
         # fonti ufficiali dal server MCP dell'assistente specialistico o, se non risponde, dal recupero

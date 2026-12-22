@@ -1,0 +1,114 @@
+# Elenco normativo regionale (abruzzo), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: abruzzo
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dgr-abr-2022-773
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 13 dicembre 2022, n. 773
+  titolo: Recepimento del D.M. 77/2022 - Approvazione del "Piano dell'assistenza territoriale della Regione Abruzzo"
+  breve: 'Rete territoriale: case e ospedali di comunità, COT'
+  urn: null
+  celex: null
+  url: "https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2023-02-22/bollettino-ordinario-numero-8-del-22-02-2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - pnrr
+  - vigenza_non_certificata
+- chiave: dgr-abr-2024-272
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 17 maggio 2024, n. 272
+  titolo: Presa d'atto e approvazione del nuovo manuale di autorizzazione e di accreditamento istituzionale delle cure domiciliari
+    (ADI) e ulteriori disposizioni
+  breve: Requisiti delle cure domiciliari
+  urn: null
+  celex: null
+  url: "https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2024-06-03/dgr-pubblica-272-2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - territoriale
+  - vigenza_non_certificata
+- chiave: dgr-abr-2025-125
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 27 febbraio 2025, n. 125
+  titolo: Approvazione dei nuovi requisiti di autorizzazione e di accreditamento "Ospedale di Comunità"
+  breve: Requisiti degli ospedali di comunità
+  urn: null
+  celex: null
+  url: "https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2025-04-01/bollettino-ordinario-numero-13-del-02-04-2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - territoriale
+  - pnrr
+  - vigenza_non_certificata
+- chiave: dgr-abr-2026-250-p
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 6 maggio 2026, n. 250-P
+  titolo: Approvazione manuali di accreditamento e documentazione a corredo ed ulteriori disposizioni
+  breve: 'Nuovi manuali di accreditamento: ospedali, sociosanitario e altre strutture'
+  urn: null
+  celex: null
+  url: "https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2026-06-09/bollettino-ordinario-numero-23-del-10-06-2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti
+  - vigenza_non_certificata
+- chiave: lr-abr-2007-32
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 31 luglio 2007, n. 32
+  titolo: Norme regionali in materia di autorizzazione, accreditamento istituzionale e accordi contrattuali delle strutture
+    sanitarie e sociosanitarie pubbliche e private
+  breve: Legge quadro regionale su autorizzazione e accreditamento
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2007/lr07032.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+- chiave: lr-abr-2008-5
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 10 marzo 2008, n. 5
+  titolo: Un sistema di garanzie per la salute - Piano sanitario regionale 2008-2010
+  breve: Piano sanitario; modificato più volte, ultimo piano approvato con legge trovato
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2008/lr08005.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano
+- chiave: lr-abr-2023-60
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 28 dicembre 2023, n. 60
+  titolo: Attuazione del d.m. 2 aprile 2015, n. 70 - Reingegnerizzazione della governance sanitaria - Rete ospedaliera
+  breve: Rete ospedaliera regionale
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2023/lr23060/Intero.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rete_ospedaliera
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.asrabruzzo.it/autorizzazione-e-accreditamento/normativa"

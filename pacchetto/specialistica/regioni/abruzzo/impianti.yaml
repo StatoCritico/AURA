@@ -1,0 +1,87 @@
+# Elenco normativo regionale (abruzzo), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: abruzzo
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: dgr-abr-2021-655
+  tipo: dgr
+  estremi: D.G.R. Abruzzo n. 655 del 2021
+  titolo: Disciplina delle funzioni regionali concernenti linee ed impianti elettrici aventi tensione fino a 150.000 volt
+    - Approvazione modulistica
+  breve: Modulistica per l'autorizzazione delle linee elettriche
+  urn: null
+  celex: null
+  url: "https://www2.regione.abruzzo.it/system/files/energia/elettrodotti/dgr655.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+- chiave: lr-abr-1988-83
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 20 settembre 1988, n. 83
+  titolo: Disciplina delle funzioni regionali concernenti linee ed impianti elettrici aventi tensione fino a 150.000 volt
+  breve: Autorizzazione di linee e cabine elettriche
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/1988/lr88083.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+- chiave: lr-abr-2004-45
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 13 dicembre 2004, n. 45
+  titolo: Norme per la tutela della salute e la salvaguardia dell'ambiente dall'inquinamento elettromagnetico
+  breve: Impianti radio, telefonia ed elettrodotti
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2004/lr04045.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+- chiave: lr-abr-2005-12
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 3 marzo 2005, n. 12
+  titolo: Misure urgenti per il contenimento dell'inquinamento luminoso e per il risparmio energetico
+  breve: Requisiti degli impianti di illuminazione esterna
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2005/lr05012.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+- chiave: lr-abr-2015-18
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 4 luglio 2015, n. 18
+  titolo: Disposizioni regionali in materia di esercizio, conduzione, controllo, manutenzione e ispezione degli impianti termici
+  breve: Legge base sugli impianti termici, testo vigente
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2015/lr15018/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: rr-abr-2020-2
+  tipo: regolamento_regionale
+  estremi: Decreto P.G.R. Abruzzo 31 luglio 2020, n. 2/Reg
+  titolo: Regolamento recante la definizione delle disposizioni regionali in materia di esercizio, conduzione, controllo,
+    manutenzione e ispezione degli impianti termici a norma dell'articolo 2, comma 1, della L.R. 4 luglio 2015, n. 18
+  breve: 'Regolamento attuativo: controlli, ispezioni, catasto, contributi'
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/reg_tv/abruzzo_rr/2020/rr20002/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+fonti_aggiornamento: []

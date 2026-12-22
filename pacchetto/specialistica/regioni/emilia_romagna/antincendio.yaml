@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: antincendio
-versione: "2026.12.2"
+versione: 2026.12.7
 norme:
 - chiave: dal-er-2016-73
   tipo: delibera_assemblea_legislativa
@@ -16,7 +16,7 @@ norme:
   breve: Programma regionale di adeguamento antincendio delle strutture sanitarie (D.M. 19 marzo 2015)
   urn: null
   celex: null
-  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/giugno-periodico-parte-seconda-1a-quindicina-secondo-fascicolo.2016-06-14.7115841170/programma-di-adeguamento-alla-normativa-antincendio-delle-strutture-sanitarie-d-m-19-marzo-2015-proposta-della-giunta-regionale-in-data-28-aprile-2016-n-599
+  url: "https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/giugno-periodico-parte-seconda-1a-quindicina-secondo-fascicolo.2016-06-14.7115841170/programma-di-adeguamento-alla-normativa-antincendio-delle-strutture-sanitarie-d-m-19-marzo-2015-proposta-della-giunta-regionale-in-data-28-aprile-2016-n-599"
   fonte: burert
   stato: vigente
   sostituito_da: null
@@ -25,6 +25,47 @@ norme:
   - adeguamento_antincendio
   - emilia_romagna
   tecnodb: []
+- chiave: det-er-2020-15438
+  tipo: determinazione_regionale
+  estremi: Determinazione Emilia-Romagna 10 settembre 2020, n. 15438
+  titolo: Approvazione dei "criteri per lo svolgimento delle ispezioni di cui all'articolo 27 del dlgs. 105/2015 mediante
+    l'uso di tecnologie audio/video per la comunicazione a distanza" di cui alla circolare dcprev n.9143 del 9/7/2020, per
+    lo svolgimento delle ispezioni negli stabilimenti di soglia inferiore.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=DPG/2020/15714&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2026-677
+  tipo: piano_regionale
+  estremi: D.G.R. Emilia-Romagna 4 maggio 2026, n. 677
+  titolo: Approvazione del Piano regionale di previsione, prevenzione e lotta attiva contro gli incendi boschivi ex L. n.
+    353/00. Periodo 2022-2026. Aggiornamento anno 2026
+  breve: Piano antincendi boschivi, con gli incendi di interfaccia vicino agli edifici
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2026/750&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+  - vigenza_non_certificata
+- chiave: lr-er-2003-26
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 17 dicembre 2003, n. 26
+  titolo: Disposizioni in materia di pericoli di incidenti rilevanti connessi con determinate sostanze pericolose
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2003;26"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
 documenti: []
 fonti_aggiornamento:
 - raccoglitore: burert

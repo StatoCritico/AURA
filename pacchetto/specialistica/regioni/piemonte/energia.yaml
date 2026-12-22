@@ -1,0 +1,362 @@
+# Elenco normativo regionale (piemonte), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: piemonte
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dcr-pie-2022-200-5472
+  tipo: piano_regionale
+  estremi: D.C.R. Piemonte 15 marzo 2022, n. 200-5472
+  titolo: Approvazione del Piano energetico ambientale regionale (PEAR). (Proposta di deliberazione n. 37).
+  breve: Piano energetico ambientale regionale (PEAR)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DCR_n200-5472__15_03_2022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: dcr-pie-2026-166-17641
+  tipo: piano_regionale
+  estremi: D.C.R. Piemonte 28 luglio 2026, n. 166-17641
+  titolo: Aggiornamento del Piano regionale di qualità dell'aria (PRQA)
+  breve: Misure e norme per la qualità dell'aria, anche su riscaldamento e biomasse
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2026/31/attach/aa_aa_deliberazione%20del%20consiglio%20regionale_2026-08-04_101864.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - aria
+  - piano_aria
+- chiave: dd-pie-2016-403
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Piemonte 12 luglio 2016, n. 403
+  titolo: Disposizioni attuative dell'art. 39, c. 1, lett. l), della l.r. 11 marzo 2015 n. 3 che disciplinano le attivita'
+    di accertamento ed ispezioni degli impianti termici. Campagna sperimentale di ispezioni sugli impianti termici. Approvazione
+    riparto della somma complessiva di euro 200.000,00 a favore della Citta' Metropolitana di Torino e le Province piemontesi,
+    ai sensi della d.g.r. n. 23-2724 del 29 dicembre 2015
+  breve: Accertamenti e ispezioni degli impianti termici, disposizioni operative 2016
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DD_n403__12_07_2016.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dd-pie-2016-66
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Piemonte 3 marzo 2016, n. 66
+  titolo: Approvazione delle Linee guida regionali per l'installazione e la gestione delle sonde geotermiche
+  breve: Linee guida per installare e gestire sonde geotermiche
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DD_n66__03_03_2016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - geotermia
+  - vigenza_non_certificata
+- chiave: dd-pie-2023-1020
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Piemonte 18 dicembre 2023, n. 1020
+  titolo: Oneri finanziari a carico dei soggetti che certificano la prestazione energetica degli edifici ai sensi dell'articolo
+    39, comma 1, lettera i) della legge regionale 3/2015 dell'11/03/2015 e della D.G.R. n. 24-2360 del 02/11/2015 recante
+    disposizioni
+  breve: Oneri dovuti dai certificatori per gli APE
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DD_n1020__18_12_2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-pie-2009-46-11968
+  tipo: dgr
+  estremi: D.G.R. Piemonte 4 agosto 2009, n. 46-11968
+  titolo: Aggiornamento del Piano regionale per il risanamento e la tutela della qualita' dell'aria - Stralcio di piano per
+    il riscaldamento ambientale e il condizionamento e disposizioni attuative in materia di rendimento energetico nell'edilizia
+    ai sensi dell'ar
+  breve: 'Stralcio di piano sul riscaldamento: requisiti di edifici e impianti'
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DGR_n46-11968__04_08_2009_e_smi.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dgr-pie-2010-3-1183
+  tipo: dgr
+  estremi: D.G.R. Piemonte 14 dicembre 2010, n. 3-1183
+  titolo: Individuazione delle aree e dei siti non idonei all'installazione di impianti fotovoltaici a terra ai sensi del
+    paragrafo 17.3. delle "Linee guida per l'autorizzazione degli impianti alimentati da fonti rinnovabili" di cui al decreto
+    ministeriale del 10 settembre 2010.
+  breve: Aree non idonee per il fotovoltaico a terra
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DGR_n3_1183__14_12_2010_FV.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: dgr-pie-2012-6-3315
+  tipo: dgr
+  estremi: D.G.R. Piemonte 30 gennaio 2012, n. 6-3315
+  titolo: Individuazione delle aree e dei siti non idonei all'installazione ed esercizio di impianti per la produzione di
+    energia elettrica alimentati da biomasse, ai sensi del paragrafo 17.3. delle "Linee guida per l'autorizzazione degli impianti
+    alimentati da fonti rinnovabili" di cui al decreto ministeriale del 10 settembre 2010.
+  breve: Aree non idonee per impianti elettrici a biomasse
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DGR_n6_3315__30_01_2012.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: dgr-pie-2014-13-381
+  tipo: dgr
+  estremi: D.G.R. Piemonte 6 ottobre 2014, n. 13-381
+  titolo: Disposizioni operative per la costituzione e gestione del catasto degli impianti termici in attuazione del d.lgs.192/2005
+    e s.m.i. e del d.p.r. 74/2013. Approvazione nuovi modelli di libretto di impianto e di rapporto di controllo di efficienza
+    energetica
+  breve: Costituzione e gestione del catasto impianti termici (CIT)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DGR_n13-381__06_10_2014.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-pie-2015-14-2119
+  tipo: dgr
+  estremi: D.G.R. Piemonte 21 settembre 2015, n. 14-2119
+  titolo: Disposizioni in materia di attestazione della prestazione energetica degli edifici in attuazione del d.lgs. 192/2005
+    e s.m.i., del d.p.r. 75/2013 e s.m.i., del d.m. 26 giugno 2015 "Adeguamento del decreto del Ministro dello sviluppo economico
+    26 giugno 2009 - Linee guida nazionali per la certificazione energetica degli edifici" e degli articoli 39, comma 1, lettera
+    g) e i) e 40 della l.r. 3/2015
+  breve: Regole regionali sull'attestazione della prestazione energetica
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DGR_n14-2119__21_09_2015.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-pie-2018-33-7698
+  tipo: dgr
+  estremi: D.G.R. Piemonte 12 ottobre 2018, n. 33-7698
+  titolo: Approvazione delle linee guida regionali per la realizzazione di impianti dedicati alla ricarica per i veicoli alimentati
+    ad energia elettrica su suolo pubblico
+  breve: Linee guida per le stazioni di ricarica elettrica su suolo pubblico
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DGR_n337698__12_10_2018.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - mobilita_elettrica
+  - vigenza_non_certificata
+- chiave: dgr-pie-2018-43-8097
+  tipo: dgr
+  estremi: D.G.R. Piemonte 14 dicembre 2018, n. 43-8097
+  titolo: Attestazione della prestazione energetica degli edifici. Disposizioni in materia di controlli e sanzioni. Istituzione
+    di un corso di raccordo formativo per certificatori energetici
+  breve: Controlli e sanzioni sugli APE
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DGR_n43-8097__14_12_2018.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-pie-2021-10-3262
+  tipo: dgr
+  estremi: D.G.R. Piemonte 21 maggio 2021, n. 10-3262
+  titolo: Approvazione delle nuove disposizioni in materia di catasto, accertamenti e ispezioni degli impianti termici e obblighi
+    di comunicazione in capo ai distributori di combustibile per gli impianti termici
+  breve: Disposizioni vigenti su CIT, accertamenti e ispezioni; revoca la D.G.R. 32-7605/2018
+  urn: null
+  celex: null
+  url: "https://servizi.regione.piemonte.it/media/416/download"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dgr-pie-2023-58-7356
+  tipo: dgr
+  estremi: D.G.R. Piemonte 31 luglio 2023, n. 58-7356
+  titolo: Decreto legislativo 387/2003, articolo 12, comma 7. Indicazioni sull'installazione di impianti fotovoltaici nelle
+    aree agricole di elevato interesse agronomico, in coerenza con il decreto legislativo 199/2021
+  breve: Fotovoltaico nelle aree agricole di pregio
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DGR_n58-7356__31_07_2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: dgr-pie-2025-16-1431
+  tipo: dgr
+  estremi: D.G.R. Piemonte 28 luglio 2025, n. 16-1431
+  titolo: Decreto legislativo n. 190/2024, articolo 9, Allegato C, Sezione I, lettera u). Legge regionale n.9/2025, articolo
+    46. Approvazione delle ''Linee guida operative per la presentazione delle istanze di Autorizzazione Unica dei sistemi
+  breve: Linee guida operative sui procedimenti per impianti FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DGR_n16-1431__28_07_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-pie-2026-11-3133
+  tipo: dgr
+  estremi: D.G.R. Piemonte 5 ottobre 2026, n. 11-3133
+  titolo: Legge regionale n. 22/2025, articolo 8. Approvazione delle disposizioni attuative e, per gli anni 2026-2027, dei
+    criteri per il sostegno finanziario delle Comunità energetiche rinnovabili e dell'autoconsumo collettivo di energia rinnovabile
+  breve: Criteri 2026-2027 di sostegno alle comunità energetiche (L.R. 22/2025)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DGR_n11-3133__05_10_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+  - vigenza_non_certificata
+- chiave: dgr-pie-2026-19-2547
+  tipo: dgr
+  estremi: D.G.R. Piemonte 11 maggio 2026, n. 19-2547
+  titolo: D.M. n. 368/2024. Piattaforma unica digitale Sportello Unico Energie Rinnovabili (SUER). Approvazione, ai sensi
+    dell'articolo 3, comma 1, lettera e) della legge regionale n. 44/2000 e dell'articolo 2, commi 2, lettera b)
+  breve: Adesione alla piattaforma SUER per le pratiche FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/PIEMONTE_DGR_n19-2547__11_05_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: lr-pie-2000-31
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 24 marzo 2000, n. 31
+  titolo: Disposizioni per la prevenzione e lotta all'inquinamento luminoso e per il corretto impiego delle risorse energetiche
+  breve: Inquinamento luminoso e illuminazione esterna, come modificata nel 2018
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2000;31"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+- chiave: lr-pie-2002-23
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 7 ottobre 2002, n. 23
+  titolo: Disposizioni in campo energetico. Procedure di formazione del piano regionale energetico-ambientale.
+  breve: Competenze sull'energia e formazione del piano energetico
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2002;23"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+  - piano_energetico
+- chiave: lr-pie-2015-3
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 11 marzo 2015, n. 3
+  titolo: Disposizioni regionali in materia di semplificazione
+  breve: 'Artt. 38-42: rendimento energetico degli edifici, APE e impianti termici'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2015;3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - impianti_termici
+- chiave: lr-pie-2018-12
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 3 agosto 2018, n. 12
+  titolo: Promozione dell'istituzione delle comunità energetiche
+  breve: Prima legge piemontese sulle comunità energetiche
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2018;12"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Piemonte 17 dicembre 2025, n. 22
+  etichette:
+  - comunita_energetiche
+- chiave: lr-pie-2018-3
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 9 febbraio 2018, n. 3
+  titolo: Modifiche alla legge regionale 24 marzo 2000, n. 31 (Disposizioni per la prevenzione e lotta all'inquinamento luminoso
+    e per il corretto impiego delle risorse energetiche)
+  breve: Aggiorna i requisiti sull'inquinamento luminoso
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2018;3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+- chiave: lr-pie-2025-22
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 17 dicembre 2025, n. 22
+  titolo: Promozione e sostegno delle comunità energetiche rinnovabili e dell'autoconsumo collettivo di energia rinnovabile.
+  breve: Comunità energetiche e autoconsumo collettivo
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2025;22"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+- chiave: lr-pie-2026-15
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 28 luglio 2026, n. 15
+  titolo: Disciplina per l'individuazione di ulteriori aree idonee all'installazione di impianti da fonti rinnovabili.
+  breve: Aree idonee aggiuntive per gli impianti FER
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2026;15"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+fonti_aggiornamento: []

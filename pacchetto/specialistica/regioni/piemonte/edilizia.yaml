@@ -1,0 +1,165 @@
+# Elenco normativo regionale (piemonte), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: piemonte
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dd-pie-2022-29
+  tipo: determinazione_regionale
+  estremi: D.D. Piemonte 12 gennaio 2022, n. 29
+  titolo: Modalità attuative per lo svolgimento delle procedure di gestione e controllo dell'attività urbanistico-edilizia
+    ai fini della prevenzione del rischio sismico di cui alla DGR 10-4161 del 26/11/2021
+  breve: Uffici competenti e modulistica per la denuncia sismica
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2022/04/attach/dda1800000029_10500.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - modulistica
+  - vigenza_non_certificata
+- chiave: dd-pie-2024-410
+  tipo: determinazione_regionale
+  estremi: D.D. Piemonte 26 febbraio 2024, n. 410
+  titolo: Modalità attuative per lo svolgimento delle procedure di gestione e controllo dell'attività urbanistico-edilizia
+    ai fini della prevenzione del rischio sismico. Modifica alla D.D. n. 29 del 12 gennaio 2022
+  breve: Aggiorna le modalità attuative del 2022
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2024/10/attach/dda1800000410_10500.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - modulistica
+  - vigenza_non_certificata
+- chiave: dgr-pie-2004-9-11616
+  tipo: dgr
+  estremi: D.G.R. Piemonte 2 febbraio 2004, n. 9-11616
+  titolo: Legge regionale 25 ottobre 2000, n. 52 - art. 3, comma 3, lettera c). Criteri per la redazione della documentazione
+    di impatto acustico
+  breve: Contenuti della documentazione di impatto acustico
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2004/05/suppo2/00000007.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - vigenza_non_certificata
+- chiave: dgr-pie-2018-42-7890
+  tipo: dgr
+  estremi: D.G.R. Piemonte 16 novembre 2018, n. 42-7890
+  titolo: Approvazione e aggiornamento del sistema di valutazione della sostenibilità degli edifici denominato "Protocollo
+    ITACA - Regione Piemonte - Edifici"
+  breve: Protocollo ITACA regionale per gli edifici
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2018/47/attach/dgr_07890_1050_16112018.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sostenibile
+  - itaca
+  - vigenza_non_certificata
+- chiave: dgr-pie-2019-6-887
+  tipo: dgr
+  estremi: D.G.R. Piemonte 30 dicembre 2019, n. 6-887
+  titolo: OPCM 3519/2006. Presa d'atto e approvazione dell'aggiornamento della classificazione sismica del territorio della
+    Regione Piemonte
+  breve: Zona sismica dei comuni piemontesi
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2020/04/attach/dgr_00887_1050_30122019.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+  - vigenza_non_certificata
+- chiave: dgr-pie-2021-10-4161
+  tipo: dgr
+  estremi: D.G.R. Piemonte 26 novembre 2021, n. 10-4161
+  titolo: D.P.R. 380/2001. Approvazione delle nuove procedure di semplificazione attuative di gestione e controllo delle attività
+    urbanistico-edilizie ai fini della prevenzione del rischio sismico
+  breve: Denuncia, controlli a campione ed elenco degli edifici strategici e rilevanti
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2021/49/attach/dgr_04161_1050_26112021.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - edifici_strategici
+  - vigenza_non_certificata
+- chiave: dgr-pie-2021-5-2756
+  tipo: dgr
+  estremi: D.G.R. Piemonte 15 gennaio 2021, n. 5-2756
+  titolo: 'Semplificazione degli adempimenti connessi alla gestione e controllo delle attività urbanistico edilizie ai fini
+    della prevenzione del rischio sismico: adozione dell''elenco interventi "privi di rilevanza"'
+  breve: Elenco degli interventi privi di rilevanza
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2021/03/attach/dgr_02756_1050_15012021.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: dgr-pie-2022-61-6054
+  tipo: dgr
+  estremi: D.G.R. Piemonte 25 novembre 2022, n. 61-6054
+  titolo: L.r. 5/2010. Individuazione, ai sensi dell'art. 11, comma 3, del D.lgs. 101/2020, delle "aree prioritarie" a rischio
+    radon
+  breve: Comuni in area prioritaria radon
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2023/02/attach/dgr_06054_1050_25112022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radon
+  - vigenza_non_certificata
+- chiave: lr-pie-2000-52
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 20 ottobre 2000, n. 52
+  titolo: Disposizioni per la tutela dell'ambiente in materia di inquinamento acustico
+  breve: Classificazione acustica, clima e impatto acustico
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2000;52"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: rr-pie-2016-6r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Piemonte 23 maggio 2016, n. 6/R
+  titolo: 'Regolamento regionale recante: "Norme in materia di sicurezza per l''esecuzione dei lavori in copertura (Articolo
+    15, Legge regionale 14 luglio 2009 n. 20). Abrogazione del regolamento regionale 16 maggio 2016 n. 5/R"'
+  breve: Dispositivi permanenti di sicurezza (linee vita) sulle coperture
+  urn: null
+  celex: null
+  url: "http://arianna.consiglioregionale.piemonte.it/regolafo/dettaglioRegolamento.do?urnRegolamento=urn:nir:regione.piemonte:regolamento:2016-05-23;6"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - coperture
+  - manutenzione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.piemonte.it/web/temi/ambiente-territorio/territorio/edilizia/normativa-edilizia"
+  - "https://www.regione.piemonte.it/web/temi/protezione-civile-difesa-suolo-opere-pubbliche/prevenzione-rischio-sismico/normativa-sulla-prevenzione-rischio-sismico"

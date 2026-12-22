@@ -1,0 +1,347 @@
+# Elenco normativo regionale (veneto), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: veneto
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dec-ven-2026-15327
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Veneto 29 giugno 2026, n. 15327
+  titolo: Linee di indirizzo per l'attivazione delle Case della Comunità in attuazione del PNRR e del DM 77/2022
+  breve: Modello hub e spoke delle case della comunità
+  urn: null
+  celex: null
+  url: "https://salute.regione.veneto.it/delegate/DownloadNormativa?clientid=71532f5e-8d02-47b9-a77b-321dbaba55d0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - pnrr
+  - vigenza_non_certificata
+- chiave: dgr-ven-2004-2501
+  tipo: dgr
+  estremi: D.G.R. Veneto 6 agosto 2004, n. 2501
+  titolo: 'Attuazione della L.R. 16 agosto 2002, n. 22: requisiti e procedure di autorizzazione e accreditamento'
+  breve: Requisiti generali e specifici; in parte sostituiti dalla D.G.R. 2266/2016
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2002/11/23/002R0639/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - autorizzazione
+- chiave: dgr-ven-2005-2332
+  tipo: dgr
+  estremi: D.G.R. Veneto 9 agosto 2005, n. 2332
+  titolo: L.R. 16 agosto 2002, n. 22. Modifica e integrazione della D.G.R. n. 2501 del 6.8.2004. Attuazione dell'Accordo tra
+    il Ministero della Salute, le Regioni e le Province autonome di Trento e Bolzano del 26 novembre 2003. Definizione dei
+    requisiti minimi per le strutture veterinarie pubbliche e private
+  breve: Requisiti delle strutture veterinarie
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=183392"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - veterinaria
+  - requisiti
+- chiave: dgr-ven-2007-84
+  tipo: dgr
+  estremi: D.G.R. Veneto 16 gennaio 2007, n. 84
+  titolo: L.R. 16 agosto 2002, n. 22 - Approvazione dei requisiti e degli standard, degli indicatori di attività e di risultato,
+    degli oneri per l'accreditamento e della tempistica di applicazione
+  breve: Requisiti delle strutture sociosanitarie e sociali
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=194858"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - requisiti
+- chiave: dgr-ven-2008-1616
+  tipo: dgr
+  estremi: D.G.R. Veneto 17 giugno 2008, n. 1616
+  titolo: Approvazione dei requisiti e degli standard per le unità di offerta nell'ambito della salute mentale (L.R. 16 agosto
+    2002, n. 22 "Autorizzazione e accreditamento delle strutture sanitarie, socio sanitarie e sociali")
+  breve: Requisiti di autorizzazione e accreditamento per la salute mentale
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=207183"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salute_mentale
+  - requisiti
+- chiave: dgr-ven-2008-3673
+  tipo: dgr
+  estremi: D.G.R. Veneto 25 novembre 2008, n. 3673
+  titolo: 'L.R. 16 agosto 2002, n. 22: requisiti di autorizzazione e accreditamento dei laboratori di anatomia patologica
+    e di istocitopatologia; requisiti di autorizzazione della sala autoptica'
+  breve: Requisiti di anatomia patologica e sale autoptiche
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=211571"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - laboratori
+  - mortuaria
+- chiave: dgr-ven-2012-2718
+  tipo: dgr
+  estremi: D.G.R. Veneto 24 dicembre 2012, n. 2718
+  titolo: Legge regionale 29 giugno 2012 n. 23, art. 10. Definizione delle tipologie di strutture di ricovero intermedie e
+    approvazione dei requisiti di autorizzazione all'esercizio dell'Ospedale di Comunità e dell'Unità Riabilitativa Territoriale
+  breve: Strutture intermedie; requisiti aggiornati dalla D.G.R. 38/2026
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=244978"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+- chiave: dgr-ven-2016-2266
+  tipo: dgr
+  estremi: D.G.R. Veneto 30 dicembre 2016, n. 2266
+  titolo: Recepimento e applicazione dell'allegato sub A dell'Intesa Stato-Regioni del 19.2.2015 (rep. n. 32/CSR) in parziale
+    sostituzione della DGR n. 2501 del 6 agosto 2004
+  breve: Requisiti generali di accreditamento
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=338937"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - accreditamento
+- chiave: dgr-ven-2019-614
+  tipo: dgr
+  estremi: D.G.R. Veneto 14 maggio 2019, n. 614
+  titolo: Approvazione delle schede di dotazione delle strutture ospedaliere e delle strutture sanitarie di cure intermedie
+  breve: Rete ospedaliera regionale
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=394700"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rete_ospedaliera
+- chiave: dgr-ven-2020-1293
+  tipo: dgr
+  estremi: D.G.R. Veneto 8 settembre 2020, n. 1293
+  titolo: Approvazione dei requisiti specifici di autorizzazione all'esercizio della Residenza per l'esecuzione della misura
+    di sicurezza sanitaria (REMS). L.R. 16 agosto 2002 n. 22
+  breve: Requisiti di autorizzazione e accreditamento delle REMS
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=428125"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rems
+  - requisiti
+- chiave: dgr-ven-2021-1383
+  tipo: dgr
+  estremi: D.G.R. Veneto 12 ottobre 2021, n. 1383
+  titolo: Approvazione dei requisiti generali di autorizzazione all'esercizio e di accreditamento istituzionale per le attività
+    sanitarie dei servizi trasfusionali e delle unità di raccolta del sangue
+  breve: Requisiti del trasfusionale
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=459918"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasfusionale
+  - requisiti
+- chiave: dgr-ven-2022-136
+  tipo: dgr
+  estremi: D.G.R. Veneto 15 febbraio 2022, n. 136
+  titolo: Piano regionale di individuazione delle Case di Comunità e aggiornamento delle schede di dotazione degli Ospedali
+    di Comunità in attuazione del PNRR
+  breve: Case e ospedali di comunità PNRR
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=470600"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - pnrr
+  - vigenza_non_certificata
+- chiave: dgr-ven-2022-1599
+  tipo: dgr
+  estremi: D.G.R. Veneto 13 dicembre 2022, n. 1599
+  titolo: Approvazione dei requisiti di autorizzazione all'esercizio e accreditamento istituzionale delle Cure Domiciliari
+  breve: Requisiti delle cure domiciliari
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=492555"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+- chiave: dgr-ven-2022-1636
+  tipo: dgr
+  estremi: D.G.R. Veneto 19 dicembre 2022, n. 1636
+  titolo: Approvazione dei requisiti di accreditamento istituzionale delle reti di cure palliative
+  breve: Requisiti delle cure palliative
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=492582"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cure_palliative
+  - hospice
+  - accreditamento
+- chiave: dgr-ven-2022-1720
+  tipo: dgr
+  estremi: D.G.R. Veneto 30 dicembre 2022, n. 1720
+  titolo: Aggiornamento dei requisiti funzionali della DGR n. 84 del 16 gennaio 2007 relativi ai centri di servizi residenziali
+    per anziani non autosufficienti
+  breve: Requisiti delle residenze per anziani
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=493158"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - anziani
+  - requisiti
+  - vigenza_non_certificata
+- chiave: dgr-ven-2023-1121
+  tipo: dgr
+  estremi: D.G.R. Veneto 19 settembre 2023, n. 1121
+  titolo: Art. 20 L. n. 67/1988. Programma straordinario di investimenti in sanità - Investimenti in conto capitale per opere
+    di edilizia sanitaria di interesse regionale. Aggiornamento del programma
+  breve: Programma di edilizia sanitaria
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=515673"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+  - vigenza_non_certificata
+- chiave: dgr-ven-2024-1011
+  tipo: dgr
+  estremi: D.G.R. Veneto 3 settembre 2024, n. 1011
+  titolo: Approvazione dei requisiti di autorizzazione all'esercizio e dei volumi minimi di attività delle Strutture sanitarie
+    per lo svolgimento delle attività di trapianto di organi solidi da donatore cadavere. Legge regionale 16 agosto 2002 n.
+    22
+  breve: Requisiti dei centri trapianto
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=538291"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trapianti
+  - requisiti
+- chiave: dgr-ven-2025-1246
+  tipo: dgr
+  estremi: D.G.R. Veneto 7 ottobre 2025, n. 1246
+  titolo: Approvazione della seconda fase di attuazione, triennio 2026-2028, del programma di investimento per le opere di
+    edilizia sanitaria di interesse regionale
+  breve: Interventi art. 20 per il 2026-2028
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=567783"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+  - vigenza_non_certificata
+- chiave: dgr-ven-2025-741
+  tipo: dgr
+  estremi: D.G.R. Veneto 8 luglio 2025, n. 741
+  titolo: Aggiornamento dei requisiti generali di autorizzazione all'esercizio e dei requisiti generali di accreditamento
+    istituzionale delle strutture sanitarie che erogano prestazioni di assistenza specialistica in regime ambulatoriale
+  breve: Requisiti generali degli ambulatori
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=560010"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - autorizzazione
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: dgr-ven-2026-38
+  tipo: dgr
+  estremi: D.G.R. Veneto 5 febbraio 2026, n. 38
+  titolo: Aggiornamento dei requisiti generali di autorizzazione all'esercizio delle strutture di ricovero intermedie denominate
+    "Ospedale di Comunità"
+  breve: Requisiti vigenti degli ospedali di comunità
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=576077"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+  - vigenza_non_certificata
+- chiave: lr-ven-2002-22
+  tipo: legge_regionale
+  estremi: L.R. Veneto 16 agosto 2002, n. 22
+  titolo: Autorizzazione e accreditamento delle strutture sanitarie, socio-sanitarie e sociali
+  breve: Legge quadro regionale
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2002/11/23/002R0639/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+- chiave: lr-ven-2018-48
+  tipo: legge_regionale
+  estremi: L.R. Veneto 28 dicembre 2018, n. 48
+  titolo: Piano socio sanitario regionale 2019-2023
+  breve: Piano sociosanitario; regola la CRITE, che esamina investimenti edilizi e tecnologici
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioLegge.aspx?id=385199"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano
+  - edilizia_sanitaria
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://salute.regione.veneto.it/autorizzazione-e-accreditamento"
+  - "https://salute.regione.veneto.it/normative"
+  - "https://salute.regione.veneto.it/web/area/normativa1"

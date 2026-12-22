@@ -1,0 +1,69 @@
+# Elenco normativo regionale (sicilia), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sicilia
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: circ-sic-2013-1304
+  tipo: circolare
+  estremi: Circolare Assessorato Salute Sicilia 23 luglio 2013, n. 1304
+  titolo: Indicazioni per l’applicazione del D.A. 5 settembre 2012 sulle cadute dall’alto
+  breve: Chiarimenti applicativi sulle coperture
+  urn: null
+  celex: null
+  url: "https://pti.regione.sicilia.it/portal/page/portal/PIR_PORTALE/PIR_LaStrutturaRegionale/PIR_AssessoratoSalute/PIR_DipartimentoOsservatorioEpidemiologico/PIR_Struttura/PIR_Organizzazioneecompetenze/PIR_Organigramma/PIR_8508216.044430006/PIR_AreatematicaServizio3/Circolare%20n%201304%20del%2023_07_2013%20rischi%20caduta%20alto.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+- chiave: det-sic-2012-1754
+  tipo: determinazione_regionale
+  estremi: D.A. Salute Sicilia 5 settembre 2012, n. 1754
+  titolo: Norme sulle misure di prevenzione e protezione dai rischi di caduta dall’alto da predisporre negli edifici per l’esecuzione
+    dei lavori di manutenzione sulle coperture in condizioni di sicurezza
+  breve: Elaborato tecnico delle coperture e sistemi anticaduta
+  urn: null
+  celex: null
+  url: "http://www.gurs.regione.sicilia.it/Gazzette/g12-42/g12-42.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+  - vigenza_non_certificata
+- chiave: det-sic-2026-368
+  tipo: determinazione_regionale
+  estremi: D.A. Salute Sicilia 20 marzo 2026, n. 368
+  titolo: Recepimento dell’Accordo Stato-Regioni n. 59 del 17 aprile 2025 e modalità di svolgimento nel territorio regionale
+    dei corsi di formazione in materia di salute e sicurezza nei luoghi di lavoro
+  breve: 'Corsi di sicurezza sul lavoro in Sicilia: soggetti formatori e procedure'
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/istituzioni/servizi-informativi/decreti-e-direttive/n-368-20-marzo-2026"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - formazione
+  - vigenza_non_certificata
+- chiave: lr-sic-2014-10
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 29 aprile 2014, n. 10
+  titolo: Norme per la tutela della salute e del territorio dai rischi derivanti dall’amianto
+  breve: Censimento, piani comunali e bonifica dell’amianto
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2014_010.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.sicilia.it/istituzioni/servizi-informativi/decreti-e-direttive"

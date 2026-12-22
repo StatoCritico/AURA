@@ -1,0 +1,77 @@
+# Elenco normativo regionale (basilicata), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: basilicata
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-bas-1999-27
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 8 settembre 1999, n. 27
+  titolo: Concessione di finanziamenti regionali a sostegno degli interventi di bonifica da amianto
+  breve: Finanziamenti regionali per la bonifica dell'amianto
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=880"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Basilicata 16 novembre 2018, n. 35
+  etichette:
+  - amianto
+  - finanziamenti
+- chiave: lr-bas-2007-24
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 18 dicembre 2007, n. 24
+  titolo: Norme per l'assegnazione e la gestione e la determinazione dei canoni di locazione degli alloggi di edilizia residenziale
+    pubblica
+  breve: Assegnazione, gestione e canoni degli alloggi pubblici
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=657"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_residenziale
+- chiave: lr-bas-2014-12
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 8 luglio 2014, n. 12
+  titolo: Disposizioni in materia di imposta regionale sulle attività produttive
+  breve: Aliquote IRAP regionali
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=537"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+- chiave: lr-bas-2015-42
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 24 settembre 2015, n. 42
+  titolo: Incentivi per la manutenzione e la rimozione e lo smaltimento di piccoli quantitativi di materiali o rifiuti contenenti
+    amianto
+  breve: Incentivi per piccole quantità di amianto
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=457"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - finanziamenti
+- chiave: lr-bas-2018-35
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 16 novembre 2018, n. 35
+  titolo: Norme di attuazione della Parte IV del D.Lgs. 3 aprile 2006, n. 152 in materia di gestione dei rifiuti e di bonifica
+    di siti inquinati
+  breve: 'Rifiuti e bonifiche: art. 63 sul tributo speciale per la discarica'
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1585"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+fonti_aggiornamento: []

@@ -1,0 +1,508 @@
+# Elenco normativo regionale (emilia_romagna), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: emilia_romagna
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: circ-er-2025-lr5-salva-casa
+  tipo: circolare
+  estremi: Circolare assessorato Emilia-Romagna 2025, illustrativa della L.R. 5/2025
+  titolo: Circolare illustrativa della legge regionale 25 luglio 2025, n. 5
+  breve: Spiega l'applicazione regionale del «salva casa»
+  urn: null
+  celex: null
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/edilizia/circolari-e-atti-di-indirizzo/circolare_assessora-irene-priolo_-l-r-_5_2025.pdf/@@download/file"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: dal-er-2018-186
+  tipo: delibera_assemblea_legislativa
+  estremi: Delib. Assemblea legislativa Emilia-Romagna 20 dicembre 2018, n. 186
+  titolo: Contributo di costruzione (oneri di urbanizzazione, costo di costruzione)
+  breve: Contributo di costruzione (oneri di urbanizzazione, costo di costruzione)
+  urn: null
+  celex: null
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/edilizia/norme-attuative-sul-contributo-di-costruzione"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contributo_costruzione
+- chiave: dgr-er-2011-1373
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 26 settembre 2011, n. 1373
+  titolo: Documentazione sismica per i titoli edilizi e contenuti del progetto strutturale
+  breve: Documentazione sismica per i titoli edilizi e contenuti del progetto strutturale
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/1474&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: dgr-er-2011-1878
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 19 dicembre 2011, n. 1878
+  titolo: Modulistica unificata regionale per i procedimenti sismici (MUR)
+  breve: Modulistica unificata regionale per i procedimenti sismici (MUR)
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/2170&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+  - modulistica
+- chiave: dgr-er-2016-2272
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 21 dicembre 2016, n. 2272
+  titolo: Interventi privi di rilevanza ai fini sismici (IPRIPI) e varianti non sostanziali
+  breve: Interventi privi di rilevanza ai fini sismici (IPRIPI) e varianti non sostanziali
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2016/2399&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: dgr-er-2017-922
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 28 giugno 2017, n. 922
+  titolo: 'Atto di coordinamento: regolamento edilizio tipo, definizioni tecniche uniformi, modulistica unificata'
+  breve: 'Atto di coordinamento: regolamento edilizio tipo, definizioni tecniche uniformi, modulistica unificata'
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/958&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - regolamento_edilizio
+  - modulistica
+- chiave: dgr-er-2018-1136
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 16 luglio 2018, n. 1136
+  titolo: Proposta della disciplina del contributo di costruzione (poi DAL 186/2018) e modifiche alla DGR 922/2017
+  breve: Proposta della disciplina del contributo di costruzione (poi DAL 186/2018) e modifiche alla DGR 922/2017
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2018/1216&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contributo_costruzione
+- chiave: dgr-er-2019-624
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 29 aprile 2019, n. 624
+  titolo: Schema di recepimento comunale della DAL 186/2018
+  breve: Schema di recepimento comunale della DAL 186/2018
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/678&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contributo_costruzione
+- chiave: dgr-er-2020-1814
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 7 dicembre 2020, n. 1814
+  titolo: Interventi rilevanti, di minore rilevanza e privi di rilevanza (art. 94-bis D.P.R. 380/2001)
+  breve: Interventi rilevanti, di minore rilevanza e privi di rilevanza (art. 94-bis D.P.R. 380/2001)
+  urn: null
+  celex: null
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sismica/atti-di-indirizzo-e-coordinamento/delibera-di-giunta-regionale-n-1814_2020.pdf/@@download/file"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: dgr-er-2021-110
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 28 gennaio 2021, n. 110
+  titolo: Approvazione atto di coordinamento tecnico sulle dotazioni territoriali (articolo 49, L.R. n. 24/2017)
+  breve: Dotazioni territoriali e standard urbanistici nei PUG
+  urn: null
+  celex: null
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/pianif-territoriale/circolari-e-atti-di-indirizzo/dgr-110_01_2021.pdf/@@download/file"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - standard
+  - pianificazione
+- chiave: dgr-er-2021-1956
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 22 novembre 2021, n. 1956
+  titolo: Atto di coordinamento tecnico in merito agli effetti della conclusione della prima fase del periodo transitorio
+    della L.R. 24/2017
+  breve: Effetti della fine del periodo transitorio della legge urbanistica
+  urn: null
+  celex: null
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/pianif-territoriale/circolari-e-atti-di-indirizzo/delibera-n-1956-del-22-novembre-2021.pdf/@@download/file"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: dgr-er-2023-1407
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 7 agosto 2023, n. 1407
+  titolo: Precisazioni in ordine ai compiti e ai contenuti della relazione istruttoria di arpae nell'ambito delle istruttorie
+    di valsat di piani urbanistici.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2023/1468&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2024-1577
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 8 luglio 2024, n. 1577
+  titolo: Approvazione dell'atto di coordinamento tecnico in merito agli interventi di edilizia residenziale sociale (ERS)
+    e al procedimento unico di cui all'art. 53 della L.R. 24/2017
+  breve: Edilizia residenziale sociale e procedimento unico dell'art. 53 (opere pubbliche in variante)
+  urn: null
+  celex: null
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/pianif-territoriale/circolari-e-atti-di-indirizzo/dgr_1577_2024/@@download/file"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: dgr-er-2024-1593
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 8 luglio 2024, n. 1593
+  titolo: Accordo per lo sviluppo e la coesione fsc 2021-2027. bando rigenerazione urbana 2024 per il finanziamento di misure
+    a sostegno di strategie di rigenerazione urbana e territoriale.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2024/1590&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2025-1210
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 21 luglio 2025, n. 1210
+  titolo: Approvazione dell'aggiornamento dei coefficienti di conversione per il calcolo della quota del costo di costruzione
+    (QCC)
+  breve: Aggiorna i coefficienti del costo di costruzione della DAL 186/2018
+  urn: null
+  celex: null
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/contributo-di-costruzione/pdf/dgr-1210-del-21-luglio-2025-aggiornamento-coefficienti-qcc.pdf/@@download/file"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contributo_costruzione
+- chiave: dgr-er-2025-1298
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 28 luglio 2025, n. 1298
+  titolo: Aggiornamento della modulistica edilizia unificata regionale
+  breve: Moduli edilizi regionali aggiornati al «salva casa»
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2025/1339&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: lr-er-1998-11
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 6 aprile 1998, n. 11
+  titolo: Recupero ai fini abitativi dei sottotetti esistenti
+  breve: Recupero dei sottotetti a fini abitativi
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1998;11"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sottotetti
+- chiave: lr-er-2000-20
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 24 marzo 2000, n. 20
+  titolo: Disciplina generale sulla tutela e l'uso del territorio
+  breve: Vecchia legge urbanistica (PSC, RUE, POC), abrogata dalla L.R. 24/2017; serve per i piani ancora in vigore
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2000;20"
+  fonte: demetra
+  stato: abrogato
+  sostituito_da: L.R. Emilia-Romagna 21 dicembre 2017, n. 24
+  etichette:
+  - pianificazione
+- chiave: lr-er-2002-31
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 25 novembre 2002, n. 31
+  titolo: Disciplina generale dell'edilizia
+  breve: Vecchia legge edilizia regionale, abrogata
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2002;31"
+  fonte: demetra
+  stato: abrogato
+  sostituito_da: L.R. Emilia-Romagna 30 luglio 2013, n. 15
+  etichette:
+  - titoli_edilizi
+- chiave: lr-er-2002-37
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 19 dicembre 2002, n. 37
+  titolo: Disposizioni regionali in materia di espropri
+  breve: 'Espropri: vincolo, varianti e funzioni regionali'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2002;37"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - espropri
+- chiave: lr-er-2004-23
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 21 ottobre 2004, n. 23
+  titolo: Vigilanza e controllo dell'attività edilizia ed applicazione della normativa statale di cui all'articolo 32 del
+    D.L. 30 settembre 2003, n. 269
+  breve: Vigilanza sull'attività edilizia, sanzioni, tolleranze e sanatorie
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;23"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanzioni
+  - sanatorie
+- chiave: lr-er-2008-19
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 30 ottobre 2008, n. 19
+  titolo: Norme per la riduzione del rischio sismico
+  breve: Autorizzazione e deposito sismico, rapporto con i titoli edilizi e la pianificazione
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2008;19"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: lr-er-2009-23
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 30 novembre 2009, n. 23
+  titolo: Norme in materia di tutela e valorizzazione del paesaggio
+  breve: 'Paesaggio: norme residue dopo la L.R. 24/2017'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2009;23"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+- chiave: lr-er-2009-6
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 6 luglio 2009, n. 6
+  titolo: Governo e riqualificazione solidale del territorio
+  breve: 'Titolo III: qualificazione del patrimonio abitativo («piano casa» regionale)'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2009;6"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_casa
+  - rigenerazione
+- chiave: lr-er-2013-15
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 30 luglio 2013, n. 15
+  titolo: Semplificazione della disciplina edilizia
+  breve: 'Disciplina regionale dell''edilizia: titoli, agibilità, controlli, contributo di costruzione'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2013;15"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+  - contributo_costruzione
+- chiave: lr-er-2016-25
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 23 dicembre 2016, n. 25
+  titolo: Disposizioni collegate alla legge regionale di stabilità per il 2017
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2016;25"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-er-2017-24
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 21 dicembre 2017, n. 24
+  titolo: Disciplina regionale sulla tutela e l'uso del territorio
+  breve: 'Legge urbanistica regionale: PUG, consumo di suolo al 3%, rigenerazione, procedimento unico (art. 53)'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2017;24"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - consumo_suolo
+  - rigenerazione
+- chiave: lr-er-2018-11
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 27 luglio 2018, n. 11
+  titolo: Disposizioni collegate alla legge di assestamento e prima variazione generale al bilancio di previsione della regione
+    emilia-romagna 2018-2020
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2018;11"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-er-2018-14
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 22 ottobre 2018, n. 14
+  titolo: Attuazione della sessione europea regionale 2018 - abrogazioni e modifiche di leggi, regolamenti e singole disposizioni
+    normative regionali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2018;14"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-er-2020-14
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 29 dicembre 2020, n. 14
+  titolo: Misure urgenti per promuovere la rigenerazione urbana dei centri storici e favorire gli interventi di qualificazione
+    edilizia
+  breve: Rigenerazione dei centri storici e recepimento delle semplificazioni del D.L. 76/2020
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2020;14"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+  - titoli_edilizi
+- chiave: lr-er-2020-3
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 31 luglio 2020, n. 3
+  titolo: Disposizioni collegate alla legge di assestamento e prima variazione generale al bilancio di previsione della regione
+    emilia-romagna 2020-2022
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2020;3"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-er-2025-11
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 29 dicembre 2025, n. 11
+  titolo: Disposizioni collegate alla legge regionale di stabilità per il 2026
+  breve: 'Capo II: ulteriori modifiche su governo del territorio, agibilità e cambi d''uso'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2025;11"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - titoli_edilizi
+- chiave: lr-er-2025-2
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 31 marzo 2025, n. 2
+  titolo: Disposizioni collegate alla legge regionale di stabilità per il 2025
+  breve: 'Art. 6: prima disciplina regionale dei cambi d''uso dopo il «salva casa»'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2025;2"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+- chiave: lr-er-2025-5
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 25 luglio 2025, n. 5
+  titolo: Modifiche alla L.R. 15/2013 e alla L.R. 23/2004 per il recepimento del D.L. 69/2024
+  breve: Recepimento regionale del «salva casa» in edilizia e sanzioni
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2025;5"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - titoli_edilizi
+- chiave: lr-er-2026-9
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 28 luglio 2026, n. 9
+  titolo: Abrogazioni e modifiche di leggi e disposizioni regionali in collegamento con la sessione europea 2026. Altre disposizioni
+    urgenti
+  breve: Inserisce l'art. 75-ter nella legge urbanistica L.R. 24/2017
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2026;9"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+documenti:
+- chiave: er-atti-coordinamento-tecnico-edilizia
+  tipo: prassi
+  estremi: 'Regione Emilia-Romagna – Codice del governo del territorio: atti di coordinamento tecnico regionale in materia
+    edilizia'
+  titolo: Atti di coordinamento tecnico regionale (regolamento edilizio tipo, definizioni tecniche uniformi, modulistica
+  data: null
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/edilizia/atti-di-coordinamento-tecnico-regionale"
+  stato: vigente
+  etichette:
+  - titoli_edilizi
+- chiave: er-atti-indirizzo-sismica
+  tipo: prassi
+  estremi: 'Regione Emilia-Romagna – Codice del governo del territorio: atti di indirizzo e coordinamento in materia sismica'
+  titolo: Atti di indirizzo e coordinamento in materia sismica (L.R. 19/2008)
+  data: null
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sismica/atti-di-indirizzo-e-coordinamento"
+  stato: vigente
+  etichette:
+  - strutture_sismica
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/contributo-di-costruzione"
+  - "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/edilizia/circolari-e-atti-di-indirizzo"
+  - "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/pianif-territoriale/circolari-e-atti-di-indirizzo"
+  - "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/pianif-territoriale/legge-regionale-21-dicembre-2017-n-24"

@@ -22,6 +22,7 @@ import httpx
 from common.fonti_esterne.rete import FonteNonRaggiunta, leggi_json
 
 SPARQL = "https://publications.europa.eu/webapi/rdf/sparql"
+CELLAR = "http://publications.europa.eu/resource/celex/"
 NOME = "EUR-Lex (CELLAR, Ufficio delle pubblicazioni dell'UE)"
 LICENZA = "Riuso consentito con citazione della fonte (Decisione 2011/833/UE; avviso legale di EUR-Lex)"
 ITA = "http://publications.europa.eu/resource/authority/language/ITA"
@@ -106,6 +107,26 @@ SELECT DISTINCT ?work ?data ?titolo ?vigore ?eli ?tipo ?fine WHERE {{
 }} LIMIT 20"""
 
 
+def url_cellar(celex: str) -> str:
+    """Testo dell'atto dal servizio di CELLAR per i programmi (la lingua e il formato si chiedono con le
+    intestazioni INTESTAZIONI_TESTO). Dal 22/12/2026: eur-lex.europa.eu risponde alle richieste
+    automatiche con il codice 202 e una pagina vuota."""
+    return f"{CELLAR}{celex}"
+
+
+INTESTAZIONI_TESTO = {"Accept": "application/xhtml+xml, text/html;q=0.8", "Accept-Language": "ita"}
+
+
+def query_consolidati(celex: str) -> str:
+    return f"""PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?celex WHERE {{
+  ?base cdm:resource_legal_id_celex "{celex}"^^xsd:string .
+  ?work cdm:act_consolidated_consolidates_resource_legal ?base .
+  ?work cdm:resource_legal_id_celex ?celex .
+}} ORDER BY DESC(?celex) LIMIT 100"""
+
+
 def query_cerca(parole_ricerca: list[str], tipo: str | None, limite: int) -> str:
     condizione = " AND ".join(f'"{p}"' for p in parole_ricerca)
     filtro_tipo = ""
@@ -165,3 +186,18 @@ async def cerca(client: httpx.AsyncClient, testo: str, tipo: str | None = None, 
         if len(atti) >= limite:
             break
     return {"parole": p, "tipo": t, "atti": list(atti.values())}
+
+
+async def consolidato(client: httpx.AsyncClient, celex: str, giorno: str) -> str | None:
+    """CELEX dell'ultimo testo consolidato in vigore al `giorno` (aaaa-mm-gg), es. 02008L0098-20251016;
+    None se l'atto non ha testi consolidati."""
+    c = valida_celex(celex)
+    if not c.startswith("3"):
+        return None
+    limite = giorno.replace("-", "")
+    trovati = []
+    for riga in await _sparql(client, query_consolidati(c)):
+        m = re.fullmatch(r"0[0-9]{4}[A-Z]{1,2}[0-9()]+-([0-9]{8})", _v(riga, "celex") or "")
+        if m and m.group(1) <= limite and m.group(0)[1:].startswith(c[1:]):
+            trovati.append((m.group(1), m.group(0)))
+    return max(trovati)[1] if trovati else None

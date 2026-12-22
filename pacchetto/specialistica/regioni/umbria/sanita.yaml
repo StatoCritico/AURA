@@ -1,0 +1,186 @@
+# Elenco normativo regionale (umbria), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: umbria
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dgr-umb-2023-1068
+  tipo: dgr
+  estremi: D.G.R. Umbria 18 ottobre 2023, n. 1068
+  titolo: Piano strategico triennale dei fabbisogni di assistenza territoriale extra-ospedaliera per anziani non autosufficienti
+  breve: Fabbisogno di posti per anziani
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/25556387/DGR+1068+del+18+10+2023.pdf/35726c68-89f2-4cde-8c0d-a6c3decf15c8"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - anziani
+- chiave: dgr-umb-2025-1249
+  tipo: dgr
+  estremi: D.G.R. Umbria 5 dicembre 2025, n. 1249
+  titolo: RR 1/2025. Requisiti delle strutture e dei servizi sanitari e sociosanitari ambulatoriali per persone con dipendenze
+    patologiche
+  breve: Requisiti dei servizi per le dipendenze
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/26240713/DGR+N.+1249+DEL+05.12.2025.pdf/ee329763-999e-4b81-9124-06a14dd6671f"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - dipendenze
+  - vigenza_non_certificata
+- chiave: dgr-umb-2025-282
+  tipo: dgr
+  estremi: D.G.R. Umbria 27 marzo 2025, n. 282
+  titolo: DGR 194/2024 e DGR 761/2024. Classificazione e requisiti delle prestazioni di chirurgia ambulatoriale. Ulteriori
+    modificazioni e integrazioni
+  breve: Requisiti della chirurgia ambulatoriale
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/26240713/DELIBERAZIONE+282+marzo+2025.pdf/208ee9fd-57c0-4321-910e-5d57bbd4cbc1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sale_operatorie
+  - requisiti
+  - vigenza_non_certificata
+- chiave: dgr-umb-2026-1242
+  tipo: dgr
+  estremi: D.G.R. Umbria 11 novembre 2026, n. 1242
+  titolo: Programmazione strategica 2026/2030 del fabbisogno e della localizzazione territoriale delle strutture socio sanitarie
+  breve: Fabbisogno sociosanitario 2026-2030
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/26502234/Supplemento+Ordinario+n.+2+al+BUR+59+del+25.11.2026+%28DGR+1242+del+11.11.2026%29.pdf/6561bbca-1d50-4726-8333-08ab9cf6b581"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+  - sociosanitario
+  - vigenza_non_certificata
+- chiave: dgr-umb-2026-164
+  tipo: dgr
+  estremi: D.G.R. Umbria 25 febbraio 2026, n. 164
+  titolo: Programmazione strategica dei fabbisogni e della localizzazione territoriale degli Ambulatori Chirurgici
+  breve: Fabbisogno di ambulatori chirurgici
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/25556387/DGR+164+DEL+25+02+26.pdf/d280efea-65ce-4fc7-bb61-74dfe995a775"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+  - sale_operatorie
+  - vigenza_non_certificata
+- chiave: lr-umb-2015-11
+  tipo: legge_regionale
+  estremi: L.R. Umbria 9 aprile 2015, n. 11
+  titolo: Testo unico in materia di Sanità e Servizi sociali
+  breve: 'Testo unico: autorizzazione, accreditamento e programmazione'
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2015-011.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+  - programmazione
+- chiave: rr-umb-2018-10
+  tipo: regolamento_regionale
+  estremi: R.R. Umbria 26 settembre 2018, n. 10
+  titolo: Disciplina in materia di accreditamento istituzionale delle strutture sanitarie e socio sanitarie pubbliche e private
+  breve: Accreditamento; testo aggiornato al R.R. 8/2023
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2018-010.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+- chiave: rr-umb-2022-2
+  tipo: regolamento_regionale
+  estremi: R.R. Umbria 12 aprile 2022, n. 2
+  titolo: Disciplina in materia di requisiti aggiuntivi e classificazione delle strutture sanitarie e socio-sanitarie di assistenza
+    territoriale extra-ospedaliera
+  breve: Requisiti delle strutture territoriali
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2022-002.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - territoriale
+  - sociosanitario
+- chiave: rr-umb-2023-1
+  tipo: regolamento_regionale
+  estremi: R.R. Umbria 25 gennaio 2023, n. 1
+  titolo: Modificazioni ed integrazioni al regolamento regionale 12 aprile 2022, n. 2
+  breve: Aggiorna i requisiti territoriali
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2023-001.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - territoriale
+- chiave: rr-umb-2023-9
+  tipo: regolamento_regionale
+  estremi: R.R. Umbria 15 dicembre 2023, n. 9
+  titolo: Disciplina in materia di autorizzazioni sanitarie e socio-sanitarie
+  breve: Procedure di autorizzazione vigenti
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2023-009.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+- chiave: rr-umb-2024-6
+  tipo: regolamento_regionale
+  estremi: R.R. Umbria 27 maggio 2024, n. 6
+  titolo: Disciplina per l'autorizzazione e per l'accreditamento all'esercizio del trasporto sanitario
+  breve: Ambulanze e trasporto sanitario
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2024-006.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasporto_sanitario
+- chiave: rr-umb-2025-1
+  tipo: regolamento_regionale
+  estremi: R.R. Umbria 18 settembre 2025, n. 1
+  titolo: Ulteriori modificazioni e integrazioni al regolamento regionale 12 aprile 2022, n. 2
+  breve: Ultimo aggiornamento dei requisiti territoriali
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2025-001.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - territoriale
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.umbria.it/salute/accreditamento-istituzionale"
+  - "https://www.regione.umbria.it/salute/autorizzazioni"

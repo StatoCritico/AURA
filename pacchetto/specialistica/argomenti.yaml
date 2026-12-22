@@ -2,62 +2,531 @@
 # Ogni argomento ha il proprio elenco in specialistica/<codice>.yaml (norme, documenti, fonti da sorvegliare).
 # Si distribuisce come i pacchetti di modelli; a ogni rilascio che cambia i contenuti si aumenta la versione.
 
-versione: "2026.12.5"
+# sottoargomenti: parti dell'argomento fra cui scegliere nell'Assistente. Una fonte ne fa parte se una delle parole
+# (senza accenti, a inizio di parola; le sigle fino a 4 lettere intere) e' negli estremi, nel titolo o nelle
+# etichette; sempre = chiavi delle norme di base, usate con ogni sottoargomento.
+versione: '2026.12.7'
 argomenti:
   - codice: ambiente
-    nome: Ambiente
+    nome: 'Ambiente'
     ordine: 10
-    descrizione: >-
-      Acque e scarichi, rifiuti, emissioni in atmosfera, AUA, terre e rocce da scavo, bonifiche, rumore,
-      acquisti verdi e CAM. Con le sentenze della Corte di cassazione in materia ambientale.
+    descrizione: 'Acque e scarichi, rifiuti, emissioni in atmosfera, AUA, terre e rocce da scavo, bonifiche, rumore, acquisti verdi e CAM. Con le sentenze della Corte di cassazione in materia ambientale.'
+    sottoargomenti:
+      - codice: acque
+        nome: 'Acque e scarichi'
+        parole: ['scaric', 'acque reflue', 'acque meteoriche', 'prima pioggia', 'depurazion', 'fognat', 'acque superficiali', 'acque sotterranee', 'tutela delle acque', 'tutela acque', 'risorse idriche', 'corpi idrici', 'fanghi', 'balneazion', 'derivazion', 'servizio idrico', '2000/60', '91/271']
+        sempre: [dlgs-2006-152]
+      - codice: acqua_potabile
+        nome: 'Acqua potabile e legionella'
+        parole: ['potabil', 'consumo umano', 'legionell', 'a contatto con l''acqua', 'trattamento dell''acqua', 'trattamento acque', 'water safety']
+        sempre: [dlgs-2006-152]
+      - codice: rifiuti
+        nome: 'Rifiuti e imballaggi'
+        parole: ['rifiut', 'imballagg', 'rentri', 'end of waste', 'recupero di', 'discaric', 'raee', 'incenerit', 'sottoprodott', 'economia circolare', 'mud', 'oli usati', 'pile e accumulatori', 'cessazione della qualifica']
+        sempre: [dlgs-2006-152]
+      - codice: aria
+        nome: 'Aria, emissioni e clima'
+        parole: ['emission', 'atmosfer', 'qualita dell''aria', 'aria ambiente', 'gas serra', 'climatic', 'impianti di combustione', 'odorigen', 'ozono', 'combustibil', 'polveri sottili', 'quote']
+        sempre: [dlgs-2006-152]
+      - codice: rumore
+        nome: 'Rumore'
+        parole: ['rumore', 'acustic', 'vibrazion']
+        sempre: [dlgs-2006-152]
+      - codice: campi_luce
+        nome: 'Campi elettromagnetici e inquinamento luminoso'
+        parole: ['elettromagnet', 'elettrosmog', 'elettrodott', 'luminos', 'illuminazione esterna', 'radiazioni non ionizzanti']
+        sempre: [dlgs-2006-152]
+      - codice: suolo
+        nome: 'Suolo, bonifiche, terre e rocce'
+        parole: ['bonific', 'siti contaminati', 'terre e rocce', 'suolo', 'danno ambientale', 'materiali da scavo', 'riutilizzo delle terre']
+        sempre: [dlgs-2006-152]
+      - codice: valutazioni
+        nome: 'VIA, VAS, AUA e AIA'
+        parole: ['impatto ambientale', 'valutazione ambientale', 'autorizzazione unica ambientale', 'autorizzazione integrata', 'a.i.a', 'aia', 'aua', 'vas', 'v.i.a', 'valutazione d''impatto', 'vinca', 'incidenza', '2010/75', 'migliori tecniche']
+        sempre: [dlgs-2006-152]
+      - codice: acquisti_verdi
+        nome: 'Acquisti verdi e CAM'
+        parole: ['criteri ambientali minimi', 'cam', 'acquisti verdi', 'gpp', 'green public', 'ecolabel', 'marchio di qualita ecologica', 'emas']
+        sempre: [dlgs-2006-152]
+      - codice: sostanze
+        nome: 'Sostanze chimiche, amianto e gas fluorurati'
+        parole: ['sostanze', 'chimic', 'reach', 'clp', 'amianto', 'fluorurat', 'pcb', 'mercurio', 'biocid', 'inquinanti organici', 'pfas', 'miscele', 'seveso', 'incidenti rilevanti']
+        sempre: [dlgs-2006-152]
+      - codice: natura
+        nome: 'Natura, verde e aree protette'
+        parole: ['aree protette', 'biodiversit', 'habitat', 'parchi', 'verde', 'natura 2000', 'forest', 'boschi', 'fauna', 'ripristino della natura']
+        sempre: [dlgs-2006-152]
+      - codice: responsabilita
+        nome: 'Responsabilità, controlli e informazione'
+        parole: ['reati', 'sanzion', 'responsabilita amministrativa', 'informazione ambientale', 'sistema nazionale a rete', 'ispettiv', 'interpello']
+        sempre: [dlgs-2006-152]
   - codice: edilizia
-    nome: Edilizia
+    nome: 'Edilizia'
     ordine: 20
-    descrizione: >-
-      Titoli edilizi, norme tecniche per le costruzioni, barriere architettoniche, acustica, requisiti
-      delle strutture sanitarie, vincoli. Con le sentenze della Corte dei conti e i pareri del MIT.
+    descrizione: 'Titoli edilizi, norme tecniche per le costruzioni, barriere architettoniche, acustica, requisiti delle strutture sanitarie, vincoli. Con le sentenze della Corte dei conti e i pareri del MIT.'
+    sottoargomenti:
+      - codice: strutture
+        nome: 'Strutture e sismica'
+        parole: ['sismic', 'costruzioni in zona', 'norme tecniche per le costruzioni', 'cemento', 'acciaio', 'legno', 'muratur', 'struttur', 'geotecnic', 'collaudo statico', 'vulnerabilit', 'edifici strategici', 'solai', 'carichi', 'eurocodic', 'terremot', 'geologic']
+        sempre: [dpr-2001-380]
+      - codice: barriere
+        nome: 'Barriere architettoniche'
+        parole: ['barriere', 'handicap', 'disabil', 'accessibilita', 'peba']
+        sempre: [dpr-2001-380]
+      - codice: acustica
+        nome: 'Acustica'
+        parole: ['acustic', 'rumore']
+        sempre: [dpr-2001-380]
+      - codice: materiali
+        nome: 'Materiali e prodotti da costruzione'
+        parole: ['prodotti da costruzione', 'marcatura ce', 'materiali', '305/2011', '2024/3110', '89/106', 'reazione al fuoco', 'resistenza al fuoco', 'valutazione tecnica', 'valutazione e verifica della costanza', 'vetr', 'serrament']
+        sempre: [dpr-2001-380]
+      - codice: igiene
+        nome: 'Requisiti igienico-sanitari'
+        parole: ['igienic', 'altezza minima', 'aeroillumin', 'requisiti dei locali', 'abitabilit', 'agibilit', 'radon', 'salubrit']
+        sempre: [dpr-2001-380]
+      - codice: involucro
+        nome: 'Isolamento e involucro'
+        parole: ['isolament', 'involucro', 'copertur', 'impermeabil', 'prestazione energetica', 'facciat', 'tetti']
+        sempre: [dpr-2001-380]
+      - codice: beni_culturali
+        nome: 'Beni culturali e vincoli'
+        parole: ['beni culturali', 'patrimonio culturale', 'paesagg', 'restauro', 'soprintenden', 'archeologic']
+        sempre: [dpr-2001-380]
+      - codice: sanitaria
+        nome: 'Edilizia sanitaria'
+        parole: ['sanitari', 'ospedal', 'ambulator', 'residenze', 'rsa']
+        sempre: [dpr-2001-380]
+      - codice: scuole_sport
+        nome: 'Scuole, sport, alberghi e piscine'
+        parole: ['scolastic', 'scuol', 'sportiv', 'piscin', 'albergh', 'ricettiv']
+        sempre: [dpr-2001-380]
+      - codice: gestione
+        nome: 'Fascicolo, manutenzione e contabilità'
+        parole: ['fascicolo', 'manutenzion', 'contabilit', 'prezzari', 'prezziari', 'linee vita', 'cadute dall''alto', 'bim']
+        sempre: [dpr-2001-380]
+      - codice: sostenibile
+        nome: 'Edilizia sostenibile'
+        parole: ['sostenibil', 'itaca', 'bioedil', 'criteri ambientali', 'ciclo di vita']
+        sempre: [dpr-2001-380]
   - codice: lavori_pubblici
-    nome: Lavori pubblici
+    nome: 'Lavori pubblici'
     ordine: 30
-    descrizione: >-
-      Codice dei contratti pubblici e allegati, progettazione, affidamenti, esecuzione, contabilità dei
-      lavori, collaudo, trasparenza e anticorruzione. Con le sentenze della Corte dei conti e i pareri del MIT.
+    descrizione: 'Codice dei contratti pubblici e allegati, progettazione, affidamenti, esecuzione, contabilità dei lavori, collaudo, trasparenza e anticorruzione. Con le sentenze della Corte dei conti e i pareri del MIT.'
+    sottoargomenti:
+      - codice: progettazione
+        nome: 'Programmazione e progettazione'
+        parole: ['programma triennal', 'programmazione', 'progettazion', 'verifica del progetto', 'fattibilit', 'bim', 'gestione informativa', 'concors']
+        sempre: [dlgs-2023-36, dlgs-2024-209]
+      - codice: affidamenti
+        nome: 'Gare, affidamenti e soglie'
+        parole: ['affidament', 'gara', 'soglie', 'soglia', 'bando tipo', 'procedur', 'appalti pubblici', 'offert', 'aggiudic', 'commissione giudicatrice', 'commissioni giudicatrici', 'gare', 'principio di rotazione', 'requisiti', 'avvalimento', 'esclusion', 'settori speciali', '2014/24']
+        sempre: [dlgs-2023-36, dlgs-2024-209]
+      - codice: centrali
+        nome: 'Stazioni appaltanti e centrali di committenza'
+        parole: ['stazioni appaltanti', 'stazione unica', 'centrale di committenza', 'qualificazione delle stazioni', 'soggetti aggregatori', 'soggetto aggregatore', 'aggregazione', 'convenzioni quadro', 'consip', 'intercent']
+        sempre: [dlgs-2023-36, dlgs-2024-209]
+      - codice: digitale
+        nome: 'Digitalizzazione, ANAC e trasparenza'
+        parole: ['digital', 'banca dati', 'fascicolo virtuale', 'cig', 'cup', 'trasparenz', 'anticorruzion', 'piattaform', 'osservatorio', 'contribut', 'pubblicita legale', 'e-procurement', 'casellario']
+        sempre: [dlgs-2023-36, dlgs-2024-209]
+      - codice: esecuzione
+        nome: 'Esecuzione, contabilità e collaudo'
+        parole: ['esecuzion', 'direttore dei lavori', 'direzione lavori', 'contabilit', 'variant', 'subappalt', 'collaud', 'sospension', 'collegio consultivo', 'riserve', 'penali', 'capitolato', 'anticipazion']
+        sempre: [dlgs-2023-36, dlgs-2024-209]
+      - codice: prezzi
+        nome: 'Prezzari e revisione prezzi'
+        parole: ['prezz', 'revisione', 'compensazione', 'caro materiali', 'indici']
+        sempre: [dlgs-2023-36, dlgs-2024-209]
+      - codice: legalita
+        nome: 'Antimafia, tracciabilità, lavoro e DURC'
+        parole: ['antimafia', 'tracciabilit', 'durc', 'manodopera', 'regolarita contributiva', 'legalita', 'ccnl', 'contratti collettivi', 'salario', 'costo del lavoro', 'white list', 'congruita']
+        sempre: [dlgs-2023-36, dlgs-2024-209]
+      - codice: servizi_tecnici
+        nome: 'Servizi tecnici, compensi e incentivi'
+        parole: ['equo compenso', 'parametri', 'corrispettiv', 'servizi di ingegneria', 'servizi di architettura', 'incentivi per funzioni', 'incentivi tecnici', 'funzioni tecniche', 'professionist']
+        sempre: [dlgs-2023-36, dlgs-2024-209]
+      - codice: ppp
+        nome: 'Partenariato e concessioni'
+        parole: ['partenariat', 'concession', 'project', 'finanza di progetto', 'ppp', 'epc', '2014/23']
+        sempre: [dlgs-2023-36, dlgs-2024-209]
+      - codice: pnrr
+        nome: 'PNRR e semplificazioni'
+        parole: ['pnrr', 'ripresa e resilienza', 'semplificazion', 'commissari']
+        sempre: [dlgs-2023-36, dlgs-2024-209]
+      - codice: sostenibilita
+        nome: 'Criteri ambientali negli appalti'
+        parole: ['criteri ambientali', 'cam', 'acquisti verdi', 'dnsh']
+        sempre: [dlgs-2023-36, dlgs-2024-209]
   - codice: antincendio
-    nome: Prevenzione incendi
+    nome: 'Prevenzione incendi'
     ordine: 40
-    descrizione: >-
-      Codice di prevenzione incendi (D.M. 3/8/2015) con tutte le regole tecniche verticali (V.1-V.15), regole
-      tecniche tradizionali ancora vigenti (strutture sanitarie, uffici, scuole, alberghi, centrali termiche...),
-      attività soggette e procedimenti (D.P.R. 151/2011, D.M. 7/8/2012), sicurezza antincendio nei luoghi di
-      lavoro (DD.MM. 1-2-3 settembre 2021), controlli e manutenzione, reazione e resistenza al fuoco, protezione
-      attiva. Con i testi coordinati, le circolari e i chiarimenti dei Vigili del fuoco.
+    descrizione: 'Codice di prevenzione incendi (D.M. 3/8/2015) con tutte le regole tecniche verticali (V.1-V.15), regole tecniche tradizionali ancora vigenti (strutture sanitarie, uffici, scuole, alberghi, centrali termiche...), attività soggette e procedimenti (D.P.R. 151/2011, D.M. 7/8/2012), sicurezza antincendio nei luoghi di lavoro (DD.MM. 1-2-3 settembre 2021), controlli e manutenzione, reazione e resistenza al fuoco, protezione attiva. Con i testi coordinati, le circolari e i chiarimenti dei Vigili del fuoco.'
+    sottoargomenti:
+      - codice: procedure
+        nome: 'Procedimenti e attività soggette'
+        parole: ['dpr 151', 'd.p.r. 1 agosto 2011', 'scia', 'procediment', 'assoggettabil', 'certificato di prevenzione', 'cpi', 'rinnovo', 'istanze', 'deroga', 'deroghe', 'tariff', 'modulistic', 'professionisti antincendio', 'asseveraz', 'modalita di presentazione', 'procedure', 'nof']
+        sempre: [dlgs-2006-139, dpr-2011-151]
+      - codice: codice
+        nome: 'Codice di prevenzione incendi (RTO e RTV)'
+        parole: ['3 agosto 2015', 'codice di prevenzione', 'rtv', 'rto', 'regola tecnica verticale', 'regole tecniche verticali', '18 ottobre 2019', 'soluzioni alternative', 'approccio ingegneristico', 'ingegneria della sicurezza']
+        sempre: [dlgs-2006-139, dpr-2011-151]
+      - codice: sanitarie
+        nome: 'Ospedali e strutture sanitarie'
+        parole: ['sanitari', 'ospedal', 'case di cura', 'ambulator', 'residenze per anziani', 'rsa', 'casa di riposo', 'case di riposo', 'ossigeno', 'gas medicinal']
+        sempre: [dlgs-2006-139, dpr-2011-151]
+      - codice: civili
+        nome: 'Uffici, scuole, alberghi, civili e commercio'
+        parole: ['ad uffici', 'adibiti a uffici', 'uso ufficio', 'uffici aperti', 'edifici e/o locali', 'v.4', 'scolastic', 'scuol', 'asili', 'albergh', 'ricettiv', 'civile abitazione', 'edifici civili', 'condomin', 'commercial', 'vendita', 'archivi', 'bibliotec', 'musei', 'edifici pregevoli', 'storici', 'campeggi', 'facciat']
+        sempre: [dlgs-2006-139, dpr-2011-151]
+      - codice: spettacolo
+        nome: 'Spettacolo, sport e manifestazioni'
+        parole: ['spettacol', 'intratteniment', 'pubblico spettacolo', 'sportiv', 'manifestazion', 'discotec', 'teatr', 'cinem', 'palchi', 'carnevale']
+        sempre: [dlgs-2006-139, dpr-2011-151]
+      - codice: combustibili
+        nome: 'Centrali termiche, combustibili e depositi'
+        parole: ['impianti termici', 'centrale termica', 'centrali termiche', 'combustibil', 'gas naturale', 'metano', 'gpl', 'g.p.l', 'gasolio', 'idrogeno', 'gnl', 'deposit', 'serbatoi', 'distributor', 'oli minerali', 'infiammabil', 'gruppi elettrogeni', 'cogenerazion', 'motori a combustione', 'petrolio', 'esplosiv', 'esplodent']
+        sempre: [dlgs-2006-139, dpr-2011-151]
+      - codice: autorimesse
+        nome: 'Autorimesse, veicoli e ricarica elettrica'
+        parole: ['autorimess', 'parcheggi', 'veicoli', 'ricarica', 'officine', 'gallerie', 'metropolitan', 'ferrovi', 'aeroport', 'interporti']
+        sempre: [dlgs-2006-139, dpr-2011-151]
+      - codice: elettrici
+        nome: 'Impianti elettrici, fotovoltaico e accumuli'
+        parole: ['fotovoltaic', 'accumul', 'bess', 'impianti elettric', 'elettric', 'trasformator', 'macchine elettriche', 'cavi', 'ascensor', 'aerogenerator']
+        sempre: [dlgs-2006-139, dpr-2011-151]
+      - codice: attiva
+        nome: 'Protezione attiva: rivelazione e spegnimento'
+        parole: ['estintor', 'rivelazion', 'allarme', 'spegniment', 'idrant', 'sprinkler', 'evacuazione di fumo', 'evacuatori', 'naspi', 'reti idriche', 'protezione attiva', 'estinguent', 'schium', 'halon', 'efc', 'sorveglianza', 'controllo e manutenzione', 'manutentor']
+        sempre: [dlgs-2006-139, dpr-2011-151]
+      - codice: passiva
+        nome: 'Protezione passiva: resistenza e reazione al fuoco'
+        parole: ['resistenza al fuoco', 'reazione al fuoco', 'compartiment', 'porte', 'materiali', 'prodotti da costruzione', 'euroclass', 'carico di incendio', 'carico d''incendio', 'vie di uscita', 'vie di esodo', 'scale', 'omologazion', 'classificazione', 'dispositivi per l''apertura', 'maniglion', 'isolant', 'costruttiv']
+        sempre: [dlgs-2006-139, dpr-2011-151]
+      - codice: gestione
+        nome: 'Gestione della sicurezza, squadre e formazione'
+        parole: ['gestione della sicurezza', 'emergenz', 'formazion', 'addetti', 'segnaletic', 'luoghi di lavoro', 'evacuazion', 'registro', 'informazione', 'disabil', 'piano di emergenza', 'vigilanza antincendio', 'corsi']
+        sempre: [dlgs-2006-139, dpr-2011-151]
+      - codice: industria
+        nome: 'Industria, rifiuti e rischi rilevanti'
+        parole: ['industrial', 'rifiut', 'incidenti rilevanti', 'seveso', 'stabiliment', 'lavorazion', 'magazzin', 'legno', 'polveri', 'atex', 'atmosfere esplosive', 'chimic', 'agricol']
+        sempre: [dlgs-2006-139, dpr-2011-151]
   - codice: energia
-    nome: Energia
+    nome: 'Energia'
     ordine: 50
-    descrizione: >-
-      Prestazione energetica degli edifici, efficienza, fonti rinnovabili, comunità energetiche, incentivi
-      (Conto Termico, certificati bianchi), diagnosi ed esercizio degli impianti termici. Con le regole
-      tecniche del GSE.
+    descrizione: 'Prestazione energetica degli edifici, efficienza, fonti rinnovabili, comunità energetiche, incentivi (Conto Termico, certificati bianchi), diagnosi ed esercizio degli impianti termici. Con le regole tecniche del GSE.'
+    sottoargomenti:
+      - codice: prestazione
+        nome: 'Prestazione energetica e APE'
+        parole: ['prestazione energetica', 'prestazioni energetiche', 'attestato', 'certificazione energetica', 'certificazione degli edifici', 'requisiti minimi', 'ape', 'legge 10', 'rendimento energetico', 'edilizia', 'edifici', 'epbd', '2010/31', '2024/1275', '2002/91', 'catasto energetico']
+        sempre: [dlgs-2005-192, dlgs-2014-102]
+      - codice: efficienza
+        nome: 'Efficienza, diagnosi ed energy manager'
+        parole: ['efficienza', 'diagnosi', 'energy manager', 'uso razionale', 'risparmio', 'audit', 'epc', 'esco', '2023/1791', '2012/27', 'gestione dell''energia', '50001', 'obiettivi']
+        sempre: [dlgs-2005-192, dlgs-2014-102]
+      - codice: incentivi
+        nome: 'Incentivi: conto termico, certificati bianchi'
+        parole: ['conto termico', 'certificati bianchi', 'titoli di efficienza', 'incentiv', 'contribut', 'fondo nazionale', 'detrazion', 'bando', 'agevolazion', 'finanziament', 'conto energia', 'tariff']
+        sempre: [dlgs-2005-192, dlgs-2014-102]
+      - codice: rinnovabili
+        nome: 'Fotovoltaico e altre rinnovabili'
+        parole: ['fotovoltaic', 'rinnovabil', 'eolic', 'geoterm', 'biomass', 'biometan', 'biogas', 'solare', 'idroelettric', 'aree idonee', '2018/2001', '2009/28', 'garanzie di origine', 'pompe di calore', 'autorizzazione unica', 'agrivoltaic', 'idrogeno']
+        sempre: [dlgs-2005-192, dlgs-2014-102]
+      - codice: cer
+        nome: 'Comunità energetiche e autoconsumo'
+        parole: ['comunita energetic', 'autoconsum', 'configurazioni', 'condivis']
+        sempre: [dlgs-2005-192, dlgs-2014-102]
+      - codice: cogenerazione
+        nome: 'Cogenerazione e teleriscaldamento'
+        parole: ['cogeneraz', 'trigeneraz', 'teleriscald', 'teleraffresc', 'alto rendimento', 'car']
+        sempre: [dlgs-2005-192, dlgs-2014-102]
+      - codice: impianti_termici
+        nome: 'Impianti termici'
+        parole: ['impianti termici', 'climatizzazione invernale', 'climatizzazione estiva', 'conduzione', 'libretto', 'catasto impianti', 'caldai', 'ispezion', 'contabilizzazione', 'riscaldamento']
+        sempre: [dlgs-2005-192, dlgs-2014-102]
+      - codice: prodotti
+        nome: 'Ecodesign ed etichette energetiche'
+        parole: ['ecodesign', 'progettazione ecocompatibile', 'etichett', 'ecocompatibil', '2009/125', '2017/1369', 'eprel', 'motori', 'ventilator', 'circolator', 'trasformator', 'sorgenti luminose', 'refrigerazion', 'scaldacqua', 'unita di ventilazione', '2024/1781', 'standby']
+        sempre: [dlgs-2005-192, dlgs-2014-102]
+      - codice: mercato
+        nome: 'Mercato elettrico e gas, reti, accise'
+        parole: ['mercato', 'accis', 'gas naturale', 'energia elettrica', 'rete', 'reti', 'connession', 'trasmissione', 'distribuzione', 'arera', 'oneri', 'fornitura', 'dispacciament', 'stoccaggio', 'mase']
+        sempre: [dlgs-2005-192, dlgs-2014-102]
+      - codice: mobilita
+        nome: 'Mobilità elettrica'
+        parole: ['ricarica', 'mobilita', 'veicoli', 'combustibili alternativi', '2023/1804']
+        sempre: [dlgs-2005-192, dlgs-2014-102]
+      - codice: illuminazione
+        nome: 'Illuminazione e inquinamento luminoso'
+        parole: ['illuminazion', 'luminos']
+        sempre: [dlgs-2005-192, dlgs-2014-102]
+      - codice: piani
+        nome: 'Piani energetici e clima'
+        parole: ['piano energetic', 'piani energetici', 'programma energetic', 'pniec', 'pear', 'climatic', 'energia e clima', 'gas serra', 'emissioni', 'strategia', 'tassonomia', 'neutralita']
+        sempre: [dlgs-2005-192, dlgs-2014-102]
   - codice: sicurezza
-    nome: Sicurezza sul lavoro
+    nome: 'Sicurezza sul lavoro'
     ordine: 60
-    descrizione: >-
-      Sicurezza sul lavoro e nei cantieri, macchine, attrezzature a pressione, verifiche periodiche, amianto,
-      antisismica.
+    descrizione: 'Sicurezza sul lavoro e nei cantieri, macchine, attrezzature a pressione, verifiche periodiche, amianto, antisismica.'
+    sottoargomenti:
+      - codice: cantieri
+        nome: 'Cantieri'
+        parole: ['cantier', 'coordinator', 'psc', 'pos', 'notifica preliminare', 'ponteggi', 'costruzioni', 'edili', 'demolizion', 'patente a crediti', 'badge', 'segnaletica stradale', 'traffico veicolare', 'appalt']
+        sempre: [dlgs-2008-81]
+      - codice: quota
+        nome: 'Lavori in quota e linee vita'
+        parole: ['quota', 'cadute dall''alto', 'linee vita', 'dall''alto', 'coperture', 'scale', 'ancorag', 'ponteggi', 'funi']
+        sempre: [dlgs-2008-81]
+      - codice: organizzazione
+        nome: 'Valutazione dei rischi e figure'
+        parole: ['valutazione dei rischi', 'dvr', 'duvri', 'rspp', 'servizio di prevenzione', 'medico competente', 'sorveglianza sanitaria', 'procedure standardizzate', 'modelli di organizzazione', 'dirigent', 'preposto', 'rappresentante dei lavoratori', 'datore di lavoro', 'stress', 'delega', 'riunione periodica']
+        sempre: [dlgs-2008-81]
+      - codice: formazione
+        nome: 'Formazione'
+        parole: ['formazion', 'addestrament', 'corsi', 'aggiornamento professionale', 'abilitazion', 'accordo stato-regioni']
+        sempre: [dlgs-2008-81]
+      - codice: macchine
+        nome: 'Macchine e attrezzature'
+        parole: ['macchin', 'attrezzature di lavoro', '2006/42', '2023/1230', 'gru', 'sollevament', 'carrelli', 'trattor', 'piattaforme']
+        sempre: [dlgs-2008-81]
+      - codice: pressione
+        nome: 'Attrezzature a pressione e verifiche'
+        parole: ['pressione', 'ped', 'verifiche periodiche', 'soggetti abilitati', 'recipienti', 'generatori di vapore', '329', 'raccolta r', 'messa in servizio']
+        sempre: [dlgs-2008-81]
+      - codice: dpi
+        nome: 'Dispositivi di protezione individuale'
+        parole: ['dispositivi di protezione', 'dpi', '2016/425', 'mascherin']
+        sempre: [dlgs-2008-81]
+      - codice: chimici_biologici
+        nome: 'Agenti chimici, biologici, cancerogeni, amianto'
+        parole: ['chimic', 'biologic', 'cancerogen', 'mutagen', 'amianto', 'valori limite', 'piombo', 'silice', 'reach', 'clp', 'legionell', 'fibre', 'polveri', 'sostanze']
+        sempre: [dlgs-2008-81]
+      - codice: fisici
+        nome: 'Rumore, vibrazioni, radiazioni e caldo'
+        parole: ['rumore', 'vibrazion', 'radiazion', 'elettromagnet', 'microclima', 'caldo', 'calore', 'radon', 'ottic', 'agenti fisici', 'laser']
+        sempre: [dlgs-2008-81]
+      - codice: elettrico
+        nome: 'Rischio elettrico e atmosfere esplosive'
+        parole: ['elettric', 'tensione', 'atex', 'atmosfere esplosive', 'esplosion', 'scariche atmosferiche', 'messa a terra', '462']
+        sempre: [dlgs-2008-81]
+      - codice: confinati
+        nome: 'Spazi confinati'
+        parole: ['confinat', 'sospetti di inquinamento', 'ambienti sospetti', '177']
+        sempre: [dlgs-2008-81]
+      - codice: sanita
+        nome: 'Sicurezza nelle strutture sanitarie'
+        parole: ['sanitar', 'ospedal', 'taglient', 'aggression', 'movimentazione', 'pazient', 'antiblastic', 'violenza']
+        sempre: [dlgs-2008-81]
+      - codice: vigilanza
+        nome: 'Vigilanza, sanzioni e rapporti di lavoro'
+        parole: ['ispettorato', 'vigilanz', 'sanzion', 'sospension', 'lavoro nero', 'irregolar', 'infortun', 'inail', 'comunicazion', 'denunc', 'lavoro autonomo', 'occasional', 'distacco', 'minori', 'orario', 'contratt']
+        sempre: [dlgs-2008-81]
+      - codice: antincendio
+        nome: 'Antincendio ed emergenze nei luoghi di lavoro'
+        parole: ['antincendio', 'incendi', 'primo soccorso', 'emergenz', 'segnaletica di sicurezza']
+        sempre: [dlgs-2008-81]
   - codice: impianti
-    nome: Impianti
+    nome: 'Impianti'
     ordine: 70
-    descrizione: >-
-      Impianti elettrici, termici e meccanici, idrici e sanitari, gas, ascensori: progettazione, installazione,
-      dichiarazioni di conformità, verifiche e manutenzione.
-  # gruppo «Sanità»: decisione dell'utente del 19/12/2026 (norme su strutture sanitarie, ospedali, edilizia
-  # sanitaria e norme regionali su autorizzazione e accreditamento)
+    descrizione: 'Impianti elettrici, termici e meccanici, idrici e sanitari, gas, ascensori: progettazione, installazione, dichiarazioni di conformità, verifiche e manutenzione.'
+    sottoargomenti:
+      - codice: conformita
+        nome: 'Installazione e dichiarazioni di conformità'
+        parole: ['installazione degli impianti', 'dichiarazione di conformit', 'dichiarazione di rispondenza', 'abilitazione delle imprese', 'requisiti tecnico-professionali', '46/1990', '37/2008', 'attivita di installazione']
+        sempre: [dm-2008-37]
+      - codice: elettrici
+        nome: 'Impianti elettrici, terra e fulmini'
+        parole: ['elettric', 'cei', 'messa a terra', 'scariche atmosferiche', 'fulmin', 'bassa tensione', 'media tensione', 'alta tensione', 'locali medici', 'quadri', 'cavi', '462', 'elettrodott', 'linee', 'gruppi elettrogeni', 'ups', 'continuita', 'trasformator', 'compatibilita elettromagnetica']
+        sempre: [dm-2008-37]
+      - codice: illuminazione
+        nome: 'Illuminazione'
+        parole: ['illuminazion', 'luminos', 'lampad', 'sorgenti luminose']
+        sempre: [dm-2008-37]
+      - codice: termici
+        nome: 'Impianti termici e caldaie'
+        parole: ['termic', 'caldai', 'riscaldament', 'calore', 'libretto', 'conduttor', 'canne fumarie', 'camini', 'fumisteri', 'combustion', 'scaldacqua']
+        sempre: [dm-2008-37]
+      - codice: climatizzazione
+        nome: 'Climatizzazione, ventilazione e refrigerazione'
+        parole: ['climatizzazion', 'ventilazion', 'condizionament', 'refrigera', 'pompe di calore', 'aria interna', 'aria indoor', 'filtri', 'uta', 'unita di trattamento', 'condizionator', 'ventilator', 'raffrescament', 'chiller']
+        sempre: [dm-2008-37]
+      - codice: fgas
+        nome: 'Gas fluorurati'
+        parole: ['fluorurat', 'f-gas', 'fgas', 'ozono', 'perdite']
+        sempre: [dm-2008-37]
+      - codice: idrici
+        nome: 'Impianti idrici, acqua potabile e legionella'
+        parole: ['idric', 'acqua', 'acque', 'legionell', 'potabil', 'sanitari', 'fognar', 'pompe']
+        sempre: [dm-2008-37]
+      - codice: gas
+        nome: 'Gas combustibili e gas medicinali'
+        parole: ['gas combustibil', 'gas naturale', 'metano', 'gpl', 'gas medicinal', 'uni 7129', 'uni 11528', 'apparecchi a gas', 'apparecchiature a gas', 'adduzione', 'impianti a gas', 'odorizz']
+        sempre: [dm-2008-37]
+      - codice: ascensori
+        nome: 'Ascensori e montacarichi'
+        parole: ['ascensor', 'montacaric', 'scale mobili', 'elevator', 'elevatric']
+        sempre: [dm-2008-37]
+      - codice: pressione
+        nome: 'Attrezzature a pressione'
+        parole: ['pressione', 'ped', 'recipienti', 'vapore', 'bombol']
+        sempre: [dm-2008-37]
+      - codice: atex
+        nome: 'Atmosfere esplosive'
+        parole: ['atex', 'atmosfere esplosive', 'atmosfera potenzialmente']
+        sempre: [dm-2008-37]
+      - codice: speciali
+        nome: 'Automazione, telecomunicazioni e sicurezza'
+        parole: ['automazion', 'bacs', 'telecomunicaz', 'fibra', 'banda', 'antintrusion', 'videosorveglianz', 'domotic', 'radio', 'telefon', 'infrastrutture fisiche', 'cancelli', 'cyber', 'cibersic']
+        sempre: [dm-2008-37]
+      - codice: fotovoltaico
+        nome: 'Fotovoltaico, accumulo e ricarica'
+        parole: ['fotovoltaic', 'accumul', 'batterie', 'ricarica', 'pile']
+        sempre: [dm-2008-37]
+      - codice: piscine
+        nome: 'Piscine'
+        parole: ['piscin']
+        sempre: [dm-2008-37]
+      - codice: prodotti
+        nome: 'Marcatura CE e prodotti'
+        parole: ['marcatura', 'vigilanza del mercato', 'norme armonizzate', 'ecodesign', 'progettazione ecocompatibile', 'etichett', 'rohs', 'sostanze pericolose nelle apparecchiature', 'immissione sul mercato', 'sicurezza generale dei prodotti', 'strumenti di misura']
+        sempre: [dm-2008-37]
   - codice: sanita
-    nome: Sanità
+    nome: 'Sanità'
     ordine: 80
-    descrizione: >-
-      Strutture sanitarie e socio-sanitarie, ospedali ed edilizia sanitaria: requisiti minimi (D.P.R. 14/1/1997),
-      autorizzazione e accreditamento (D.Lgs. 502/1992 e norme regionali con i requisiti generali e specifici),
-      standard ospedalieri e territoriali (DD.MM. 70/2015 e 77/2022), programma di investimenti (art. 20 L. 67/1988),
-      prevenzione incendi delle strutture sanitarie, gas medicinali e dispositivi medici, radioprotezione,
-      sale operatorie e camere iperbariche.
+    descrizione: 'Strutture sanitarie e socio-sanitarie, ospedali ed edilizia sanitaria: requisiti minimi (D.P.R. 14/1/1997), autorizzazione e accreditamento (D.Lgs. 502/1992 e norme regionali con i requisiti generali e specifici), standard ospedalieri e territoriali (DD.MM. 70/2015 e 77/2022), programma di investimenti (art. 20 L. 67/1988), prevenzione incendi delle strutture sanitarie, gas medicinali e dispositivi medici, radioprotezione, sale operatorie e camere iperbariche.'
+    sottoargomenti:
+      - codice: accreditamento
+        nome: 'Autorizzazione e accreditamento'
+        parole: ['autorizzazion', 'accreditament', 'requisiti', 'oiv', 'ota', 'verifica delle strutture', 'd.p.r. 14 gennaio 1997', 'autorizzativ']
+        sempre: [dlgs-1992-502]
+      - codice: ospedaliera
+        nome: 'Rete ospedaliera e programmazione'
+        parole: ['ospedalier', 'posti letto', 'rete', 'standard', 'piano sanitario', 'piano socio', 'piano sociale', 'programmazion', '70/2015', 'emergenza', 'pronto soccorso', 'riordino', 'riorganizzazion']
+        sempre: [dlgs-1992-502]
+      - codice: territoriale
+        nome: 'Assistenza territoriale e socio-sanitaria'
+        parole: ['territorial', 'case della comunit', 'ospedali di comunit', 'ospedale di comunit', 'sociosanitar', 'socio-sanitar', 'socio sanitar', 'residenzial', 'anziani', 'disabil', 'rsa', 'hospice', 'cure palliative', 'domiciliar', 'consultor', 'dipendenz', 'salute mentale', 'rems', 'psichiatr', '77/2022']
+        sempre: [dlgs-1992-502]
+      - codice: investimenti
+        nome: 'Edilizia sanitaria e finanziamenti'
+        parole: ['edilizia sanitaria', 'investiment', 'articolo 20', 'art. 20', 'accordo di programma', 'pnrr', 'missione 6', 'grandi apparecchiature', 'finanziament', 'patrimonio', 'mutuo']
+        sempre: [dlgs-1992-502]
+      - codice: aree_critiche
+        nome: 'Sale operatorie, sterilizzazione e aree critiche'
+        parole: ['operator', 'chirurg', 'steriliz', 'terapia intensiva', 'rianimaz', 'parto', 'punti nascita', 'iperbaric', 'dialisi', 'endoscop', 'isolamento']
+        sempre: [dlgs-1992-502]
+      - codice: diagnostica
+        nome: 'Diagnostica e radioprotezione'
+        parole: ['risonanza', 'radiazion', 'radioprotezion', 'radiolog', 'radiodiagnost', 'imaging', 'nuclear', 'radioterap', 'diagnostic']
+        sempre: [dlgs-1992-502]
+      - codice: tecnologie
+        nome: 'Dispositivi medici e gas medicinali'
+        parole: ['dispositivi medici', 'dispositivo medico', 'gas medicinal', 'tecnologie', 'elettromedical', 'hta', '2017/745', 'medicinal', 'software']
+        sempre: [dlgs-1992-502]
+      - codice: servizi
+        nome: 'Laboratori, trasfusionale e farmacia'
+        parole: ['laborator', 'trasfusion', 'sangue', 'farmac', 'emocomponent', 'cellule', 'tessuti', 'mortuar', 'obitor', 'cadaver']
+        sempre: [dlgs-1992-502]
+      - codice: igiene
+        nome: 'Igiene, legionella e rifiuti'
+        parole: ['legionell', 'igien', 'infezion', 'rifiuti sanitari', 'pulizia', 'sanificazion', 'acqua']
+        sempre: [dlgs-1992-502]
+      - codice: antincendio
+        nome: 'Antincendio nelle strutture sanitarie'
+        parole: ['incendi', 'antincendio']
+        sempre: [dlgs-1992-502]
+      - codice: veterinaria
+        nome: 'Strutture veterinarie'
+        parole: ['veterinar', 'animal', 'canil', 'gattil']
+        sempre: [dlgs-1992-502]
+  - codice: urbanistica
+    nome: 'Urbanistica'
+    ordine: 90
+    descrizione: 'Governo del territorio ed edilizia: legge urbanistica e standard, Testo unico dell''edilizia e titoli abilitativi, SCIA e conferenza di servizi, sanatorie, regolamento edilizio tipo, localizzazione delle opere pubbliche, espropri, vincoli e autorizzazione paesaggistica, fasce di rispetto, rigenerazione urbana. Con le leggi e i regolamenti di ogni regione.'
+    sottoargomenti:
+      - codice: pianificazione
+        nome: 'Pianificazione e governo del territorio'
+        parole: ['governo del territorio', 'pianificaz', 'piano regolatore', 'legge urbanistica', 'urbanistic', 'territorial', 'consumo di suolo', 'consumo del suolo', 'perequaz', 'vas', 'strumenti']
+        sempre: [l-1942-1150, dpr-2001-380]
+      - codice: titoli
+        nome: 'Titoli edilizi e SCIA'
+        parole: ['titoli abilitativ', 'titolo abilitativ', 'permesso di costruire', 'scia', 'cila', 'edilizia libera', 'attivita edilizia', 'disciplina dell''edilizia', 'modulistic', 'moduli', 'sportello', 'conferenza di servizi', 'procedimento amministrativo', 'testo unico delle disposizioni', 'agibilit', 'disciplina edilizia', 'mutament', 'destinazione d''uso']
+        sempre: [l-1942-1150, dpr-2001-380]
+      - codice: sanatoria
+        nome: 'Sanatorie, condono e vigilanza'
+        parole: ['sanator', 'condon', 'abus', 'vigilanza', 'sanzion', 'tolleranz', 'salva casa', '69/2024', 'difformit']
+        sempre: [l-1942-1150, dpr-2001-380]
+      - codice: regolamento
+        nome: 'Regolamento edilizio e definizioni'
+        parole: ['regolamento edilizio', 'definizioni', 'parametri edilizi', 'superfic', 'altezz']
+        sempre: [l-1942-1150, dpr-2001-380]
+      - codice: contributo
+        nome: 'Contributo di costruzione e oneri'
+        parole: ['contributo di costruzione', 'oneri', 'urbanizzazion', 'costo di costruzione', 'monetizzaz']
+        sempre: [l-1942-1150, dpr-2001-380]
+      - codice: vincoli
+        nome: 'Paesaggio, beni culturali e vincoli'
+        parole: ['paesagg', 'beni culturali', 'vincol', 'archeolog', 'usi civici', 'patrimonio culturale', 'idrogeologic']
+        sempre: [l-1942-1150, dpr-2001-380]
+      - codice: espropri
+        nome: 'Espropri'
+        parole: ['espropri', 'pubblica utilit', 'indennit']
+        sempre: [l-1942-1150, dpr-2001-380]
+      - codice: opere_pubbliche
+        nome: 'Localizzazione delle opere pubbliche'
+        parole: ['opere pubbliche', 'opera pubblica', 'localizzazion', 'conformita urbanistica', 'intesa stato', 'opere di interesse']
+        sempre: [l-1942-1150, dpr-2001-380]
+      - codice: distanze
+        nome: 'Standard, distanze e fasce di rispetto'
+        parole: ['standard', 'distanz', 'fasce di rispetto', 'fascia di rispetto', 'cimiter', 'stradal', 'parchegg', 'ferrov', 'densita', 'elettrodott']
+        sempre: [l-1942-1150, dpr-2001-380]
+      - codice: rigenerazione
+        nome: 'Rigenerazione, piano casa e recupero'
+        parole: ['rigenerazion', 'piano casa', 'recupero', 'riqualificaz', 'sottotett', 'housing', 'edilizia residenziale', 'ampliament', 'premialit']
+        sempre: [l-1942-1150, dpr-2001-380]
+      - codice: sismica
+        nome: 'Sismica e titoli strutturali'
+        parole: ['sismic']
+        sempre: [l-1942-1150, dpr-2001-380]
+      - codice: barriere
+        nome: 'Barriere architettoniche'
+        parole: ['barriere', 'disabil', 'accessibilit']
+        sempre: [l-1942-1150, dpr-2001-380]
+  - codice: fisco
+    nome: 'Fisco'
+    ordine: 100
+    descrizione: 'Normativa fiscale per le opere e gli immobili dell''ente: IVA (aliquote ridotte, scissione dei pagamenti, inversione contabile), imposte di registro, bollo e ipocatastali, IMU e tributi locali, catasto, ritenute negli appalti; agevolazioni e incentivi per l''edilizia e l''efficienza energetica. Con le circolari dell''Agenzia delle Entrate e i tributi regionali.'
+    sottoargomenti:
+      - codice: iva
+        nome: 'IVA'
+        parole: ['iva', 'imposta sul valore aggiunto', 'split payment', 'scissione dei pagamenti', 'reverse charge', 'inversione contabile', '633', 'aliquota', 'valore aggiunto']
+      - codice: fattura
+        nome: 'Fatturazione, riscossione e versamenti'
+        parole: ['fattur', 'riscossion', 'versament', 'f24', 'corrispettivi', 'accertament', 'statuto', 'sanzion']
+      - codice: registro_bollo
+        nome: 'Registro, bollo e ipocatastali'
+        parole: ['registro', 'bollo', 'ipotecari', 'catastali', 'ipocatastal', 'donazion', 'trascrizion']
+      - codice: immobili
+        nome: 'IMU, TARI e tributi locali'
+        parole: ['imu', 'imis', 'imi', 'tari', 'tributi locali', 'canone unico', 'imposta municipale', 'immobili comunal', 'tassa sui rifiuti', 'tares', 'imposta immobiliare']
+      - codice: catasto
+        nome: 'Catasto'
+        parole: ['catast', 'docfa', 'pregeo', 'rendit', 'unita immobiliari', 'planimetr', 'estimo', 'censuari']
+      - codice: redditi
+        nome: 'Redditi, IRES e IRAP'
+        parole: ['redditi', 'ires', 'irap', 'irpef', 'tuir', 'attivita produttive', 'addizional']
+      - codice: detrazioni
+        nome: 'Detrazioni e bonus edilizi'
+        parole: ['detrazion', 'bonus', 'superbonus', 'sismabonus', 'ecobonus', 'ristrutturaz', 'recupero del patrimonio', 'riqualificazione energetica', 'cessione del credito', 'cessione dei crediti', 'facciate', 'barriere', '119', '16-bis']
+      - codice: incentivi
+        nome: 'Incentivi, bandi e contributi'
+        parole: ['incentiv', 'contribut', 'bando', 'bandi', 'conto termico', 'fondo', 'transizione', 'credito d''imposta', 'finanziament', 'agevolazion', 'pnrr', 'nuova sabatini']
+      - codice: appalti
+        nome: 'Ritenute e adempimenti negli appalti'
+        parole: ['ritenut', 'appalt', '17-bis', 'durf', 'durc', 'pagamenti delle pubbliche amministrazioni', 'subappalt', 'verifica inadempienti', '48-bis']
+      - codice: energia
+        nome: 'Accise ed energia'
+        parole: ['accis', 'energia', 'energetic', 'gas naturale']
+      - codice: regionali
+        nome: 'Tributi regionali'
+        parole: ['discarica', 'tributo speciale', 'tributi regionali', 'tributi propri', 'tasse regionali', 'tassa regionale', 'legge finanziaria regionale', 'stabilita regionale']

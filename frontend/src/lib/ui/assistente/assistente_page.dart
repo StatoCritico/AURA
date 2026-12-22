@@ -124,6 +124,9 @@ class ConversazioneAssistente extends ChangeNotifier {
   /// Scelte dell'utente, ricordate per tutta la sessione (anche con «Nuova conversazione»):
   /// argomento (null = Generale) e integrazioni con il RAG e con internet.
   String? argomento;
+
+  /// Parte dell'argomento (22/12/2026); null = tutto l'argomento. Si azzera cambiando argomento.
+  String? sottoargomento;
   bool integraRag = false;
   bool integraInternet = false;
 
@@ -174,6 +177,9 @@ class ConversazioneAssistente extends ChangeNotifier {
     argomenti = ArgomentoAssistente.elenco(info['argomenti']);
     ricercaWebDisponibile = info['ricerca_web_disponibile'] == true;
     if (argomento != null && !argomenti.any((a) => a.codice == argomento)) argomento = null;
+    if (!argomenti.any((a) => a.codice == argomento && a.nomeSottoargomento(sottoargomento) != null)) {
+      sottoargomento = null;
+    }
     regioni = RegioneAssistente.elenco(info['regioni']);
     final ente = info['regione_ente'];
     regioneEnte = ente is String && regioni.any((r) => r.codice == ente) ? ente : null;
@@ -201,7 +207,13 @@ class ConversazioneAssistente extends ChangeNotifier {
   }
 
   void scegliArgomento(String? codice) {
+    if (codice != argomento) sottoargomento = null;
     argomento = codice;
+    _aggiorna();
+  }
+
+  void scegliSottoargomento(String? codice) {
+    sottoargomento = codice;
     _aggiorna();
   }
 
@@ -227,6 +239,7 @@ class ConversazioneAssistente extends ChangeNotifier {
   /// Le scelte correnti da salvare nel messaggio dell'utente.
   Map<String, String> get _scelte => {
         'argomento': ?argomento,
+        if (argomento != null) 'sottoargomento': ?sottoargomento,
         if (argomento != null) 'regione': ?regione,
         if (integraRag && ragDisponibile) 'rag': '1',
         if (integraInternet && ricercaWebDisponibile) 'internet': '1',
@@ -235,6 +248,7 @@ class ConversazioneAssistente extends ChangeNotifier {
   /// `argomento` e `fonti` della richiesta all'API, dalle scelte salvate nel messaggio [m].
   static Map<String, Object?> _richiestaSpecialistica(Map<String, String> m) => {
         'argomento': m['argomento'],
+        if (m['argomento'] != null) 'sottoargomento': ?m['sottoargomento'],
         // null: la regione dell'ente (e con «Generale» non serve)
         'regione': m['argomento'] != null ? m['regione'] : null,
         'fonti': fontiRichiesta(argomento: m['argomento'], rag: m['rag'] == '1', internet: m['internet'] == '1'),
@@ -622,19 +636,23 @@ class _AssistentePageState extends State<AssistentePage> {
     );
   }
 
-  /// «Energia · Emilia-Romagna · RAG · internet»: le scelte con cui è stata fatta la domanda; null per una
+  /// «Energia · Incentivi · Emilia-Romagna · RAG · internet»: le scelte con cui è stata fatta la domanda; null per una
   /// domanda «Generale» senza integrazioni.
   String? _descrizioneScelte(Map<String, String> m) {
     final codice = m['argomento'];
     String? nome;
+    String? sotto;
     if (codice != null) {
       nome = codice;
       for (final a in _c.argomenti) {
-        if (a.codice == codice) nome = a.nome;
+        if (a.codice == codice) {
+          nome = a.nome;
+          sotto = a.nomeSottoargomento(m['sottoargomento']);
+        }
       }
     }
     final regione = nome != null ? RegioneAssistente.nomeDi(_c.regioni, m['regione']) : null;
-    final parti = [?nome, ?regione, if (m['rag'] == '1') 'RAG', if (m['internet'] == '1') 'internet'];
+    final parti = [?nome, ?sotto, ?regione, if (m['rag'] == '1') 'RAG', if (m['internet'] == '1') 'internet'];
     return parti.isEmpty ? null : parti.join(' · ');
   }
 
@@ -939,6 +957,8 @@ class _AssistentePageState extends State<AssistentePage> {
             onInternet: _c.scegliInternet,
             regioni: _c.regioni,
             regione: _c.regione,
+            sottoargomento: _c.sottoargomento,
+            onSottoargomento: _c.scegliSottoargomento,
             onRegione: (codice) => _c.scegliRegione(apiDi(context), codice),
           ),
         ),

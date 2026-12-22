@@ -1,0 +1,326 @@
+# Elenco normativo regionale (toscana), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: toscana
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dcr-tos-2015-10
+  tipo: piano_regionale
+  estremi: D.C.R. Toscana 11 febbraio 2015, n. 10
+  titolo: Piano ambientale ed energetico regionale (PAER)
+  breve: Piano ambientale ed energetico regionale (PAER)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/TOSCANA_DCR_n10__11_02_2015.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: dd-tos-2016-14106
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Toscana 19 dicembre 2016, n. 14106
+  titolo: D.p.g.r. 03/03/2015 n. 25/R, articolo 12. Attività di ispezione degli impianti termici. Approvazione modello di
+    rapporto di ispezione - generatori a fi amma
+  breve: Modello di rapporto di ispezione degli impianti termici
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5134654"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dd-tos-2016-14115
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Toscana 19 dicembre 2016, n. 14115
+  titolo: D.p.g.r. 03/03/2015 n. 25/R, articolo 10. Controllo di efficienza energetica degli impianti termici. Approvazione
+    modello di rapporto di controllo di efficienza energetica - tipo 1B (gruppi termici a biomassa solida)
+  breve: Modello di rapporto di controllo di efficienza energetica
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5134696"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dd-tos-2019-1963
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Toscana 18 febbraio 2019, n. 1963
+  titolo: Modalità di trasmissione dell?attestato di prestazione energetica
+  breve: Modalità di trasmissione dell'APE
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5207227"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+- chiave: dgr-tos-2004-962
+  tipo: dgr
+  estremi: D.G.R. Toscana 27 settembre 2004, n. 962
+  titolo: Approvazione linee guida per la progettazione, l'esecuzione e l'adeguamento degli impianti di illuminazione esterna
+  breve: Linee guida per l'illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.regione.toscana.it/documents/10180/22470365/DGR%20962_2004%20linee%20guida%20illuminazione.pdf/de86783c-1417-becb-4a67-9571e393cffd"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - inquinamento_luminoso
+  - vigenza_non_certificata
+- chiave: dgr-tos-2016-190
+  tipo: dgr
+  estremi: D.G.R. Toscana 16 marzo 2016, n. 190
+  titolo: Indirizzi per lo svolgimento delle funzioni in materia di controllo degli impianti termici e prescrizioni per i
+    requisiti statutari, contrattuali e gestionali per il subentro della Regione nelle quote di partecipazione di società
+    o enti delle province e della città metropolitana di Firenze, di cui all’articolo 10 bis, comma 3, della l.r. 22/2015
+  breve: Indirizzi alle società di controllo degli impianti termici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/TOSCANA_DGR_n190__16_03_2016_e_smi.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dgr-tos-2021-1087
+  tipo: dgr
+  estremi: D.G.R. Toscana 18 ottobre 2021, n. 1087
+  titolo: Attestati di Prestazione Energetica - Contributo ai sensi dell’art. 23 septies comma 1ter della legge regionale
+    n. 39/05
+  breve: Contributo dovuto dai certificatori per gli APE
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5305962"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+- chiave: dgr-tos-2023-222
+  tipo: dgr
+  estremi: D.G.R. Toscana 6 marzo 2023, n. 222
+  titolo: Prime indicazioni merito alle modalità per accatastamento, gestione e manutenzione degliimpianti termici alimentati
+    a biocombustibile solido in attuazione dell'articolo 23 ter comma 3della legge regionale 24 febbraio 2005, n. 39
+  breve: Accatastamento e manutenzione degli impianti termici a biomassa
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5363214"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - biomasse
+- chiave: dgr-tos-2023-754
+  tipo: dgr
+  estremi: D.G.R. Toscana 3 luglio 2023, n. 754
+  titolo: Linee Guida per i controlli degli attestati di prestazione energetica (APE) degli edifici
+  breve: Linee guida sui controlli degli APE
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5378794"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Toscana 30 settembre 2024, n. 1087
+  etichette:
+  - certificazione_energetica
+- chiave: dgr-tos-2024-1087
+  tipo: dgr
+  estremi: D.G.R. Toscana 30 settembre 2024, n. 1087
+  titolo: Aggiornamento Linee Guida per i controlli degli attestati di prestazione energetica (APE) degli edifici
+  breve: Aggiorna le linee guida sui controlli degli APE
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5438631"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+- chiave: dgr-tos-2024-453
+  tipo: dgr
+  estremi: D.G.R. Toscana 15 aprile 2024, n. 453
+  titolo: Approvazione delle "Modalità di accesso al Sistema informativo dell'efficienza energetica della Regione Toscana
+    - Importo e modalità di pagamento dei contributi per le attività di accertamento e ispezione degli impianti termici"
+  breve: Accesso al SIERT e contributi
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5415794"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dgr-tos-2026-310
+  tipo: dgr
+  estremi: D.G.R. Toscana 16 marzo 2026, n. 310
+  titolo: Utilizzo dell’applicativo gestionale ambientale (GeA) per la presentazione e gestione delle istanze relative ai
+    procedimenti di autorizzazione per la costruzione e l'esercizio di impianti di produzione di energia da fonti rinnovabili
+  breve: Uso dell'applicativo GeA per le domande di autorizzazione FER
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5506068"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: lr-tos-2005-39
+  tipo: legge_regionale
+  estremi: L.R. Toscana 24 febbraio 2005, n. 39
+  titolo: Disposizioni in materia di energia.
+  breve: 'Legge regionale sull''energia: autorizzazioni, APE, impianti termici, illuminazione'
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2005-02-24;39&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+  - certificazione_energetica
+  - impianti_termici
+  - inquinamento_luminoso
+- chiave: lr-tos-2011-11
+  tipo: legge_regionale
+  estremi: L.R. Toscana 21 marzo 2011, n. 11
+  titolo: Disposizioni in materia di installazione di impianti di produzione di energia elettrica da fonti rinnovabili di
+    energia.
+  breve: Aree non idonee per il fotovoltaico a terra (superata)
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2011-03-21;11"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Toscana 3 dicembre 2026, n. 35
+  etichette:
+  - aree_idonee
+- chiave: lr-tos-2016-85
+  tipo: legge_regionale
+  estremi: L.R. Toscana 16 dicembre 2016, n. 85
+  titolo: Disposizioni per l'esercizio delle funzioni regionali in materia di uso razionale dell'energia. Modifiche alle leggi
+    regionali 39/2005, 87/2009 e 22/2015
+  breve: Funzioni regionali su APE e controlli degli impianti termici
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2016-12-16;85&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - impianti_termici
+- chiave: lr-tos-2022-42
+  tipo: legge_regionale
+  estremi: L.R. Toscana 28 novembre 2022, n. 42
+  titolo: Promozione e sostegno delle comunità energetiche rinnovabili.
+  breve: Comunità energetiche rinnovabili
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2022-11-28;42&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+- chiave: lr-tos-2024-31
+  tipo: legge_regionale
+  estremi: L.R. Toscana 29 luglio 2024, n. 31
+  titolo: Disciplina per l'accatastamento degli impianti a biocombustibile solido. Modifiche alla l.r. 39/2005.
+  breve: Accatastamento di stufe e caldaie a biomassa
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2024-07-29;31&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - biomasse
+- chiave: lr-tos-2024-44
+  tipo: legge_regionale
+  estremi: L.R. Toscana 5 novembre 2024, n. 44
+  titolo: Disciplina del procedimento di rilascio dell'autorizzazione unica in materia di energia da fonti rinnovabili in
+    raccordo con le procedure di valutazione di impatto ambientale. Modifiche alla l.r. 39/2005 e alla l.r. 10/2010.
+  breve: Autorizzazione unica FER coordinata con la VIA
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2024-11-05;44&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: lr-tos-2024-55
+  tipo: legge_regionale
+  estremi: L.R. Toscana 4 dicembre 2024, n. 55
+  titolo: Misure per il contrasto alla povertà energetica.
+  breve: Contrasto alla povertà energetica
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2024-12-04;55&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+- chiave: lr-tos-2026-35
+  tipo: legge_regionale
+  estremi: L.R. Toscana 3 dicembre 2026, n. 35
+  titolo: Disposizioni in materia di promozione e produzione di energia rinnovabile
+  breve: Aree idonee e regimi per gli impianti FER; abroga la L.R. 11/2011
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2026-12-03;35&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - autorizzazioni_fer
+- chiave: rr-tos-2023-17r
+  tipo: regolamento_regionale
+  estremi: Regolamento (D.P.G.R.) Toscana 6 aprile 2023, n. 17/R
+  titolo: Regolamento di attuazione della legge regionale 24 febbraio 2005, n. 39. Esercizio, controllo, manutenzione ed ispezione
+    degli impianti termici. Disciplina della prestazione energetica degli edifici. Attestato di prestazione energetica.
+  breve: 'Impianti termici, prestazione energetica e APE: regolamento unico'
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2023-04-06;17/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - certificazione_energetica
+- chiave: rr-tos-2023-9r
+  tipo: regolamento_regionale
+  estremi: Regolamento (D.P.G.R.) Toscana 9 marzo 2023, n. 9/R
+  titolo: Regolamento di attuazione della legge regionale 24 febbraio 2005, n. 39. Esercizio, controllo, manutenzione ed ispezione
+    degli impianti termici. Attestato di prestazione energetica.
+  breve: Prima versione del regolamento su impianti termici e APE
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2023-03-09;9/R"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.P.G.R. Toscana 26 luglio 2023, n. 30/R (abroga); disciplina ora nel D.P.G.R. 6 aprile 2023, n. 17/R
+  etichette:
+  - impianti_termici
+  - certificazione_energetica
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.toscana.it/-/comunicazione-interventi-energetici-in-attivita-libera"
+  - "https://www.regione.toscana.it/autorizzazioni-rinnovabili"
+  - "https://www.regione.toscana.it/certificazione-energetica-in-toscana"

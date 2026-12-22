@@ -1,0 +1,461 @@
+# Elenco normativo regionale (lombardia), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lombardia
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dd-lom-2017-3490
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Lombardia 29 marzo 2017, n. 3490
+  titolo: Approvazione dei criteri per l’accertamento delle infrazioni e l’irrogazione delle sanzioni di cui all’art. 27 della
+    legge regionale n. 24/2006 e s.m.i. conseguenti alla trasgressione delle disposizioni relative agli attestati di prestazione
+    energetica degli edifici», in attuazione della dgr 5900 del 28 novembre 2016
+  breve: Criteri per accertare e sanzionare le violazioni in materia di efficienza energetica
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DD_n3490__29_03_2017.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dd-lom-2019-18546
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Lombardia 18 dicembre 2019, n. 18546
+  titolo: Aggiornamento delle disposizioni per l’efficienza energetica degli edifici approvate con decreto n. 2456 del 8 marzo
+    2017
+  breve: Requisiti energetici degli edifici e APE, versione 2019 poi aggiornata dal decreto 6437/2026
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DD_n18546__18_12_2019.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.d.u.o. Lombardia 15 maggio 2026, n. 6437
+  etichette:
+  - requisiti_minimi
+  - certificazione_energetica
+- chiave: dd-lom-2026-6437
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Lombardia 15 maggio 2026, n. 6437
+  titolo: Aggiornamento delle disposizioni per l’efficienza energetica degli edifici approvate con decreto n. 18546 del 18
+    dicembre 2019
+  breve: Requisiti energetici degli edifici e APE, allineati al D.M. 28 ottobre 2025
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DD_n6437__15_05_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - certificazione_energetica
+- chiave: ddg-lom-2022-11237
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Lombardia 28 luglio 2022, n. 11237
+  titolo: Disposizioni operative per l'esercizio, la manutenzione, il controllo e l'ispezione degli impianti termici civili,
+    in attuazione della DGR 3502 del 5.8.2020 e della DGR 5360 dell'11.10.2021
+  breve: Regole operative e modulistica CURIT
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/10-energia/01-impianti-termici-edilizia-sostenibile-e-certificazione-energetica/red-impianti-termici--le-disposizioni-per-gli-operatori/allegati/Decreto%20N.%2011237%20del%2028.07.2022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-lom-2015-3868
+  tipo: dgr
+  estremi: D.G.R. Lombardia 17 luglio 2015, n. X/3868
+  titolo: Disposizioni in merito alla disciplina per l’efficienza energetica degli edifici ed al relativo attestato di prestazione
+    energetica a seguito dell’approvazione dei decreti ministeriali per l’attuazione del d.lgs. 192/2005, come modificato
+    con l. 90/2013
+  breve: Disciplina base dell'efficienza energetica degli edifici e dell'APE
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DGR_nX3868__17_07_2015.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-lom-2015-4593
+  tipo: dgr
+  estremi: D.G.R. Lombardia 14 dicembre 2015, n. X/4593
+  titolo: Approvazione delle linee guida per l’infrastruttura di ricarica dei veicoli elettrici
+  breve: Linee guida per le infrastrutture di ricarica dei veicoli elettrici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DGR_nX4593__14_12_2015.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - mobilita_elettrica
+  - vigenza_non_certificata
+- chiave: dgr-lom-2016-5900
+  tipo: dgr
+  estremi: D.G.R. Lombardia 28 novembre 2016, n. X/5900
+  titolo: Approvazione del piano dei controlli sugli attestati di prestazione energetica degli edifici, previsto dall’art.
+    11, della l.r. 24/2014
+  breve: Piano dei controlli sugli APE
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DGR_nX5900__28_11_2016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-lom-2017-6276
+  tipo: dgr
+  estremi: D.G.R. Lombardia 27 febbraio 2017, n. X/6276
+  titolo: Aggiornamento delle disposizioni per l’efficienza energetica degli edifici, approvate con d.g.r. n. 3868 del 17
+    luglio 2015, in relazione alle modalità per calcolare il contributo delle fonti rinnovabili mediante l’uso delle pompe
+    di calore
+  breve: Calcolo della quota rinnovabile delle pompe di calore, modifica della D.G.R. X/3868
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DGR_nX6276__27_02_2017.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - vigenza_non_certificata
+- chiave: dgr-lom-2019-2480
+  tipo: dgr
+  estremi: D.G.R. Lombardia 18 novembre 2019, n. XI/2480
+  titolo: 'Disposizioni per l’efficienza energetica degli edifici: nuovi criteri per la copertura degli obblighi relativi
+    alle fonti rinnovabili e per il riconoscimento delle serre bioclimatiche come volumi tecnici'
+  breve: Nuovi criteri per gli obblighi FER e per le serre bioclimatiche come volumi tecnici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DGR_nXI2480__18_11_2019.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - vigenza_non_certificata
+- chiave: dgr-lom-2020-3502
+  tipo: dgr
+  estremi: D.G.R. Lombardia 5 agosto 2020, n. XI/3502
+  titolo: Disposizioni per l'installazione, l'esercizio, il controllo, la manutenzione e l'ispezione degli impianti termici
+    civili - Aggiornamento 2020
+  breve: Delibera di riferimento per gli impianti a combustibili fossili (CURIT)
+  urn: null
+  celex: null
+  url: "https://www.curit.it/documents/22402/34357/DGR+XI-3502+del+5+agosto+2020.pdf/32feb25d-8ec1-4b0c-9288-2cd12348a468"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-lom-2021-4803
+  tipo: dgr
+  estremi: D.G.R. Lombardia 31 maggio 2021, n. 4803
+  titolo: Approvazione delle nuove linee guida regionali per l’autorizzazione degli impianti di produzione di energia elettrica
+    da fonti energetiche rinnovabili (fer) a seguito degli aggiornamenti della normativa nazionale in materia
+  breve: Linee guida regionali per autorizzare gli impianti elettrici da FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DGR_n4803_31_05_2021.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-lom-2021-5360
+  tipo: dgr
+  estremi: D.G.R. Lombardia 11 ottobre 2021, n. XI/5360
+  titolo: Nuove disposizioni per l’installazione, l’esercizio, la manutenzione, il controllo e l’ispezione degli impianti
+    termici alimentati da biomassa legnosa – aggiornamento della dgr 3965 del 31 luglio 2015
+  breve: Installazione, controlli e ispezioni degli impianti termici a biomassa
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/20-qualita-dell-aria/red-misure-permanenti-per-migliorare-qualita-aria/acc-misure-permanenti-generatori-di-calore-a-biomassa-legnosa/allegati/4_dgr+4360+del+11+10+2021+con+allegati.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - biomasse
+- chiave: dgr-lom-2022-7553
+  tipo: dgr
+  estremi: D.G.R. Lombardia 15 dicembre 2022, n. XI/7553
+  titolo: Approvazione del Programma Regionale Energia Ambiente e Clima (PREAC) e dei relativi documenti previsti dalla valutazione
+    ambientale strategica
+  breve: Programma regionale energia, ambiente e clima, che sostituisce il PEAR
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/10-energia/red-programma-regionale-energia-ambiente-e-clima-preac/allegati/dgr+7553+del+15+12+2022+approvazione+piano.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+- chiave: dgr-lom-2023-619
+  tipo: dgr
+  estremi: D.G.R. Lombardia 10 luglio 2023, n. XII/619
+  titolo: Prime indicazioni operative per la semplificazione dei procedimenti autorizzativi riguardanti la costruzione e l’esercizio
+    delle infrastrutture appartenenti alla rete di distribuzione dell’energia elettrica
+  breve: Prime semplificazioni per autorizzare le infrastrutture elettriche
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DGR_nXII619__10_07_2023.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - reti_elettriche
+  - vigenza_non_certificata
+- chiave: dgr-lom-2023-816
+  tipo: dgr
+  estremi: D.G.R. Lombardia 31 luglio 2023, n. XII/816
+  titolo: Modifica delle disposizioni relative alla disciplina degli impianti termici, approvate con d.g.r. 3502/2020 e con
+    d.g.r. 5360/2021
+  breve: Aggiorna le D.G.R. 3502/2020 e 5360/2021 sugli impianti termici
+  urn: null
+  celex: null
+  url: "https://www.curit.it/documents/22402/34357/DELIBERA+n%C2%B0+XII_816+del+31+luglio+2023/47cd726e-4f54-416c-8ab3-064e81fcaf4d"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-lom-2024-2783
+  tipo: dgr
+  estremi: D.G.R. Lombardia 15 luglio 2024, n. 2783
+  titolo: Approvazione di indirizzi in merito all’installazione di impianti agrivoltaici nelle aree agricole - (di concerto
+    con l’assessore beduschi)
+  breve: Indirizzi per gli impianti agrivoltaici in area agricola
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DGR_n2783__15_07_2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - agrivoltaico
+  - vigenza_non_certificata
+- chiave: dgr-lom-2024-3139
+  tipo: dgr
+  estremi: D.G.R. Lombardia 30 settembre 2024, n. XII/3139
+  titolo: Indirizzi regionali in merito alla classificazione degli interventi di modifica connessi alla realizzazione di impianti
+    per la produzione di biometano collocati all’interno di attività zootecniche soggette ad AIA
+  breve: Come classificare le modifiche degli impianti FER esistenti
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DGR_nXII3139__30_09_2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-lom-2024-3649
+  tipo: dgr
+  estremi: D.G.R. Lombardia 16 dicembre 2024, n. XII/3649
+  titolo: Nuovi requisiti emissivi ed impiantistici per l'installazione e l'esercizio degli impianti termici civili alimentati
+    a biomassa con potenza termica al focolare superiore a 35 kW
+  breve: Biomassa oltre 35 kW, dal 15 ottobre 2026
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/10-energia/01-impianti-termici-edilizia-sostenibile-e-certificazione-energetica/red-impianti-termici--le-disposizioni-per-gli-operatori/allegati/DGR%20N.%20XII%20%203649%20del%2016.12.2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-lom-2025-4720
+  tipo: dgr
+  estremi: D.G.R. Lombardia 14 luglio 2025, n. XII/4720
+  titolo: Nuovi requisiti emissivi ed impiantistici per l’installazione e l’esercizio degli impianti termici civili, costituiti
+    da caldaie e alimentate a biomassa, con potenza termica al focolare inferiore o uguale a 35 KW
+  breve: Requisiti emissivi delle caldaie civili a biomassa
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/10-energia/01-impianti-termici-edilizia-sostenibile-e-certificazione-energetica/red-impianti-termici--le-disposizioni-per-gli-operatori/allegati/Dgr%20N%20XII%204720%20del%2014072025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - biomasse
+- chiave: dgr-lom-2025-4767
+  tipo: dgr
+  estremi: D.G.R. Lombardia 22 luglio 2025, n. 4767
+  titolo: Requisiti per l’assolvimento degli obblighi di copertura del fabbisogno energetico mediante fonti rinnovabili, di
+    cui all’art. 26 del d.lgs. 199/2021, con impianti alimentati da biomassa legnosa. modifica alla dgr n. 7095/2017
+  breve: Obblighi FER negli edifici assolti con generatori a biomassa legnosa
+  urn: null
+  celex: null
+  url: "https://www.curit.it/documents/22402/34357/DGR+4767+del+22-07-2025/22cb443a-90aa-4dab-9f29-6acb2ca6f861"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+- chiave: dgr-lom-2026-6153
+  tipo: dgr
+  estremi: D.G.R. Lombardia 11 maggio 2026, n. XII/6153
+  titolo: 'Modalità attuative per l’incremento dei valori riferiti agli obblighi di installazione di impianti a fonti rinnovabili
+    in attuazione dell’art. 7 della l.r. legge regionale 18 luglio 2025, n. 11 legge per il clima: norme per la mitigazione
+    e l’adattamento'
+  breve: Aumento degli obblighi di rinnovabili negli edifici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DGR_nXII6153__11_05_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti_minimi
+  - vigenza_non_certificata
+- chiave: dgr-lom-2026-6914
+  tipo: dgr
+  estremi: D.G.R. Lombardia 12 ottobre 2026, n. XII/6914
+  titolo: Rettifica dell’allegato 2 alla d.g.r. n. xii/6874 "approvazione della mappatura delle aree idonee di cui alla l.r.
+    10/2026 in formato digitale e della relazione recante le superfici relative ad ogni tipologia di area idonea e i potenziali
+    installabili
+  breve: Rettifica la mappa digitale delle aree idonee approvata con D.G.R. XII/6874
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DGR_nXII6914__12_10_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: dgr-lom-2026-7194
+  tipo: dgr
+  estremi: D.G.R. Lombardia 23 novembre 2026, n. XII/7194
+  titolo: Approvazione delle «Linee guida per l’inserimento paesaggistico degli impianti fotovoltaici a terra e agrivoltaici»
+    in aggiornamento dei piani di sistema del piano paesaggistico regionale
+  breve: Linee guida paesaggistiche per fotovoltaico a terra e agrivoltaico
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DGR_nXII7194__23_11_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - agrivoltaico
+  - vigenza_non_certificata
+- chiave: dgr-lom-2026-7201
+  tipo: dgr
+  estremi: D.G.R. Lombardia 30 novembre 2026, n. XII/7201
+  titolo: Approvazione della proposta di regolamento regionale di definizione delle norme tecniche per l’applicazione della
+    legge regionale 5 ottobre 2015, n. 31 recante “misure di efficientamento dei sistemi di illuminazione esterna
+  breve: Proposta di regolamento tecnico per attuare la L.R. 31/2015 sull'illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_DGR_nXII7201__30_11_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - vigenza_non_certificata
+- chiave: lr-lom-2015-31
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 5 ottobre 2015, n. 31
+  titolo: Misure di efficientamento dei sistemi di illuminazione esterna con finalità di risparmio energetico e di riduzione
+    dell’inquinamento luminoso
+  breve: Efficienza dell'illuminazione esterna e riduzione dell'inquinamento luminoso
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_LR_n31__05_10_2015.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - vigenza_non_certificata
+- chiave: lr-lom-2022-2
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 23 febbraio 2022, n. 2
+  titolo: Promozione e sviluppo di un sistema di comunità energetiche rinnovabili (CER) in Lombardia - Verso l'autonomia energetica
+  breve: Sistema regionale delle comunità energetiche
+  urn: null
+  celex: null
+  url: "https://normelombardia.consiglio.regione.lombardia.it/NormeLombardia/Accessibile/main.aspx?view=showdoc&iddoc=lr002022022300002"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+- chiave: lr-lom-2022-6
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 11 aprile 2022, n. 6
+  titolo: Il ruolo degli immobili pubblici nel potenziamento degli impianti fotovoltaici (FER). Verso l’autonomia energetica
+    regionale
+  breve: Immobili pubblici da usare per nuovi impianti fotovoltaici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_LR_n6__11_04_2022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fotovoltaico
+  - vigenza_non_certificata
+- chiave: lr-lom-2026-10
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 21 maggio 2026, n. 10
+  titolo: Determinazione delle aree idonee alla realizzazione di impianti da fonti rinnovabili ai sensi del d.lgs. 190/2024.
+    Modifiche alla l.r. 26/2003
+  breve: Aree idonee per impianti FER; modifica la L.R. 26/2003
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_LR_n10__21_05_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: lr-lom-2026-16
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 26 giugno 2026, n. 16
+  titolo: Disposizioni in materia di opere relative a reti e impianti di distribuzione di energia elettrica non facenti parte
+    della rete di trasmissione nazionale
+  breve: Autorizzazione di reti e impianti di distribuzione elettrica fuori dalla rete nazionale
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_LR_n16__26_06_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reti_elettriche
+  - vigenza_non_certificata
+- chiave: rr-lom-2010-7
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lombardia 15 febbraio 2010, n. 7
+  titolo: Regolamento regionale per l'installazione di sonde geotermiche che non comportano prelievo di acqua, in attuazione
+    dell'art. 10 della L.R. n. 24 11 12 2006 (Norme per la prevenzione e la riduzione delle emissioni in atmosfera a tutela
+    della salute e de
+  breve: Installazione di sonde geotermiche senza prelievo di acqua
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_RR_n7__15_02_2010_sonde%20geotermiche.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - geotermia
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.lombardia.it/ambiente-e-territorio/energia/impianti-termici-edilizia-sostenibile-e-certificazione-energeti/disposizioni-per-efficienza-energetica-degli-edifici"
+  - "https://www.regione.lombardia.it/ambiente-e-territorio/energia/linee-guida-impianti-produzione-energia-elettrica-da-fonti-rinnovabili"

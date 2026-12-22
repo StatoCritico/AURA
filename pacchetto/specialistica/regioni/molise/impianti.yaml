@@ -1,0 +1,98 @@
+# Elenco normativo regionale (molise), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: molise
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: dd-mol-2021-4574
+  tipo: determinazione_regionale
+  estremi: D.D. Molise 30 luglio 2021, n. 4574
+  titolo: Servizio di controllo, verifica ed ispezione degli impianti per la climatizzazione invernale ed estiva degli edifici,
+    affidato in concessione (modulistica)
+  breve: Modulistica del servizio di ispezione
+  urn: null
+  celex: null
+  url: "https://www.regione.molise.it/flex/cm/pages/ServeAttachment.php/L/IT/D/4%252F2%252F0%252FD.456bf4705026a5ad0add/P/BLOB%3AID%3D15609/E/pdf?mode=download"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dgr-mol-2017-74
+  tipo: dgr
+  estremi: D.G.R. Molise 13 marzo 2017, n. 74
+  titolo: '"Linee guida" in materia di esercizio, conduzione, controllo, manutenzione e ispezione degli impianti termici per
+    la climatizzazione invernale ed estiva degli edifici'
+  breve: Linee guida regionali sugli impianti termici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MOLISE_DGR_n74__13_03_2017.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: lr-mol-2006-20
+  tipo: legge_regionale
+  estremi: L.R. Molise 10 agosto 2006, n. 20
+  titolo: Norme per la tutela della popolazione dall'inquinamento elettromagnetico generato da impianti di telecomunicazione
+    e radiotelevisivi
+  breve: Telefonia e radio-TV
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8400"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+  - vigenza_non_certificata
+- chiave: lr-mol-2006-28
+  tipo: legge_regionale
+  estremi: L.R. Molise 27 settembre 2006, n. 28
+  titolo: Norme in materia di opere relative a linee ed impianti elettrici fino a 150.000 volt
+  breve: Autorizzazione di linee e impianti elettrici
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8416"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+  - vigenza_non_certificata
+- chiave: lr-mol-2008-33
+  tipo: legge_regionale
+  estremi: L.R. Molise 21 novembre 2008, n. 33
+  titolo: Disciplina in materia di requisiti igienico-sanitari delle piscine ad uso natatorio
+  breve: Piscine
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8504"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piscine
+  - vigenza_non_certificata
+- chiave: lr-mol-2011-15
+  tipo: legge_regionale
+  estremi: L.R. Molise 13 luglio 2011, n. 15
+  titolo: Norme per la prevenzione della diffusione delle malattie infettive
+  breve: Prevenzione della legionella e igiene di impianti idrici, di climatizzazione e ventilazione
+  urn: null
+  celex: null
+  url: "https://consiglio.regione.molise.it/node/8541"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - ventilazione
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.molise.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/15609"

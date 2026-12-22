@@ -13,7 +13,7 @@
   gli **avvisi normativi** degli atti del contratto. Colonna «Assistente al RUP» nell'elenco dei contratti.
   (`progettazione/aura_rup.md`)
 - **Assistente specialistico: argomento «Sanità»** (normativa su strutture sanitarie, ospedali ed edilizia
-  sanitaria, anche da TechnoDB) e norme dell'Emilia-Romagna su **autorizzazione e accreditamento**; elenchi
+  sanitaria, anche da TecnoDB) e norme dell'Emilia-Romagna su **autorizzazione e accreditamento**; elenchi
   **2026.12.5** (zip `aura-specialistica-2026.12.5.zip`). (`progettazione/aura_specialistica.md`)
 - **Server MCP «Dati ospedalieri SISEPS»** (servizio nuovo `mcp-siseps`): posti letto e giornate di degenza
   dell'AUSL della Romagna da ReportER della Regione, per presidio e **stabilimento** (Riccione e Cattolica separati),

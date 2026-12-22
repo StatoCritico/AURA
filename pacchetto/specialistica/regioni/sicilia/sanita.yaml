@@ -1,0 +1,127 @@
+# Elenco normativo regionale (sicilia), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sicilia
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: da-sic-2019-01-11-rete-ospedaliera
+  tipo: determinazione_regionale
+  estremi: D.A. Salute Sicilia 11 gennaio 2019, n. 22
+  titolo: Adeguamento della rete ospedaliera al D.M. 2 aprile 2015, n. 70
+  breve: Rete ospedaliera regionale
+  urn: null
+  celex: null
+  url: "http://www.gurs.regione.sicilia.it/Gazzette/g19-06o1/g19-06o1.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rete_ospedaliera
+- chiave: da-sic-2022-724
+  tipo: determinazione_regionale
+  estremi: D.A. Salute Sicilia 9 agosto 2022, n. 724
+  titolo: Aggiornamento delle disposizioni in materia di autorizzazione e accreditamento delle strutture sanitarie
+  breve: Procedure e requisiti di autorizzazione e accreditamento
+  urn: null
+  celex: null
+  url: "http://www.gurs.regione.sicilia.it/Gazzette/g22-40/g22-40.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: da-sic-2023-560
+  tipo: determinazione_regionale
+  estremi: D.A. Salute Sicilia 29 maggio 2023, n. 560
+  titolo: Aggiornamento delle disposizioni in materia di autorizzazione e accreditamento delle strutture sanitarie pubbliche
+    e private. Modifiche al decreto assessoriale 9 agosto 2022, n. 724
+  breve: Modifica il D.A. 724/2022
+  urn: null
+  celex: null
+  url: "http://www.gurs.regione.sicilia.it/Gazzette/g23-24/g23-24.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: da-sic-2023-741
+  tipo: determinazione_regionale
+  estremi: D.A. Salute Sicilia 4 luglio 2023, n. 741
+  titolo: Testo coordinato del D.A. 9 agosto 2022, n. 724
+  breve: Versione coordinata delle regole di autorizzazione e accreditamento
+  urn: null
+  celex: null
+  url: "http://www.gurs.regione.sicilia.it/Gazzette/g23-29/g23-29.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: da-sic-2024-20
+  tipo: determinazione_regionale
+  estremi: D.A. Salute Sicilia 9 gennaio 2024, n. 20
+  titolo: Semplificazione del sistema di requisiti generali organizzativi, strutturali e tecnologici per l'esercizio delle
+    attività sanitarie e per l'accreditamento istituzionale
+  breve: Requisiti generali vigenti
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/istituzioni/servizi-informativi/decreti-e-direttive/n-20-09-gennaio-2024"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - accreditamento
+- chiave: da-sic-2026-01-23-ospedali-comunita
+  tipo: determinazione_regionale
+  estremi: D.A. Salute Sicilia 23 gennaio 2026 (GURS n. 7/2026) - Ospedali di comunità
+  titolo: Indirizzi regionali per l'attivazione degli Ospedali di Comunità (OdC)
+  breve: Attivazione degli ospedali di comunità
+  urn: null
+  celex: null
+  url: "https://www.gursonline.regione.sicilia.it/wp-content/uploads/2026/02/firm-PI_7_2026.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - pnrr
+  - vigenza_non_certificata
+- chiave: da-sic-2026-69
+  tipo: determinazione_regionale
+  estremi: D.A. Salute Sicilia 23 gennaio 2026, n. 69
+  titolo: Allineamento al D.A. 9 gennaio 2024, n. 20 del sistema di requisiti per l'autorizzazione all'esercizio e per l'accreditamento
+    del Soggetto deputato al governo dell'accesso alle Cure Domiciliari
+  breve: Requisiti delle cure domiciliari
+  urn: null
+  celex: null
+  url: "https://www.regione.sicilia.it/istituzioni/servizi-informativi/decreti-e-direttive/n-69-23-gennaio-2026"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+  - vigenza_non_certificata
+- chiave: da-sic-2026-79
+  tipo: determinazione_regionale
+  estremi: D.A. Salute Sicilia 26 gennaio 2026, n. 79
+  titolo: Aggiornamento della programmazione regionale della rete di residenzialità per i soggetti fragili
+  breve: Rete delle residenze per soggetti fragili
+  urn: null
+  celex: null
+  url: "https://www.gursonline.regione.sicilia.it/wp-content/uploads/2026/02/firm-PI_7_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - programmazione
+  - vigenza_non_certificata
+fonti_aggiornamento: []

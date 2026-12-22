@@ -1,0 +1,274 @@
+# Elenco normativo regionale (piemonte), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: piemonte
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dcr-pie-2021-179-18293
+  tipo: piano_regionale
+  estremi: Delib. Consiglio regionale Piemonte 2 novembre 2021, n. 179-18293
+  titolo: Approvazione del Piano di tutela delle acque (PTA 2021)
+  breve: Piano di tutela delle acque (PTA 2021)
+  urn: null
+  celex: null
+  url: "http://serviziweb.csi.it/solverweb/IndexDocumentServlet?id=84010"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+  - vigenza_non_certificata
+- chiave: dcr-pie-2026-166-17641
+  tipo: piano_regionale
+  estremi: D.C.R. Piemonte 28 luglio 2026, n. 166-17641
+  titolo: Aggiornamento del Piano regionale di qualità dell'aria (PRQA)
+  breve: Misure e norme per la qualità dell'aria, anche su riscaldamento e biomasse
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2026/31/attach/aa_aa_deliberazione%20del%20consiglio%20regionale_2026-08-04_101864.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - aria
+  - piano_aria
+- chiave: dgr-pie-2012-40-5094
+  tipo: dgr
+  estremi: D.G.R. Piemonte 18 dicembre 2012, n. 40-5094
+  titolo: D.G.R. n. 40-5094 del 18 dicembre 2012 - “Approvazione del Protocollo regionale per la gestione di esposti / segnalazioni
+    relativi alla presenza di coperture in cemento - amianto negli edifici”
+  breve: Gestione di esposti e segnalazioni sulla presenza di amianto negli edifici
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2013/05/attach/dgr_05094_830_18122012.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-pie-2013-25-6899
+  tipo: dgr
+  estremi: D.G.R. Piemonte 18 dicembre 2013, n. 25-6899
+  titolo: D.G.R. n. 25-6899 del 18 dicembre 2013 - “Approvazione delle Indicazioni operative per la rimozione e la raccolta
+    di modeste quantità di materiali contenenti amianto in matrice cementizia o resinoide presenti in utenze civili da parte
+    di privati cittadini”
+  breve: Rimozione e raccolta di piccole quantità di amianto da parte dei cittadini
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2013/52/attach/dgr_06899_830_18122013.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-pie-2016-58-4532
+  tipo: dgr
+  estremi: D.G.R. Piemonte 29 dicembre 2016, n. 58-4532
+  titolo: D.G.R. n. 58-4532 del 29 dicembre 2016 - “Definizione delle modalità di comunicazione della presenza di amianto
+    ai sensi dell'art. 9 della L.R. 30/2008, in attuazione del Piano Regionale Amianto per gli anni 2016-2020 approvato con
+    D.C.R. 1 marzo 2016, n. 124 – 7279”
+  breve: Come comunicare la presenza di amianto (art. 9 L.R. 30/2008)
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2017/04/attach/dgr_04532_930_29122016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: dgr-pie-2016-74-3812
+  tipo: dgr
+  estremi: D.G.R. Piemonte 4 agosto 2016, n. 74-3812
+  titolo: Recepimento dell'Accordo Stato-Regioni sul documento recante "Linee guida per la prevenzione e il controllo della
+    Legionellosi" (Rep. Atti n. 79/CSR del 7 maggio 2015)
+  breve: Recepisce le linee guida nazionali sulla legionella
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2016/36/attach/dgr_03812_830_04082016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - sanita
+  - vigenza_non_certificata
+- chiave: dgr-pie-2020-14-1010
+  tipo: dgr
+  estremi: D.G.R. Piemonte 14 febbraio 2020, n. 14-1010
+  titolo: 'D.G.R. n. 14-1010 del 14 febbraio 2020 - Attuazione del Piano Regionale Amianto 2016-2020 di cui alla DCR 124-7279/16:
+    mappatura e verifica della presenza naturale di amianto e linee guida per studi geologici in aree con'
+  breve: 'Amianto naturale: mappatura e linee guida per gli studi geologici nelle aree a rischio'
+  urn: null
+  celex: null
+  url: "http://www.regione.piemonte.it/governo/bollettino/abbonati/2020/09/attach/dgr_01010_1050_14022020.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - terre_rocce
+  - vigenza_non_certificata
+- chiave: dpgr-pie-2006-1-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Piemonte 20 febbraio 2006, n. 1/R
+  titolo: Disciplina delle acque meteoriche di dilavamento e delle acque di lavaggio di aree esterne (Legge regionale 29 dicembre
+    2000, n. 61)
+  breve: Acque meteoriche e di lavaggio di aree esterne
+  urn: null
+  celex: null
+  url: "http://arianna.consiglioregionale.piemonte.it/regolafo/dettaglioRegolamento.do?urnRegolamento=urn:nir:regione.piemonte:regolamento:2006-02-20;1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque_meteoriche
+  - scarichi
+- chiave: lr-pie-1990-13
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 26 marzo 1990, n. 13
+  titolo: Disciplina degli scarichi delle pubbliche fognature e degli scarichi civili
+  breve: Scarichi in fognatura e scarichi civili
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:1990;13"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+- chiave: lr-pie-2000-31
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 24 marzo 2000, n. 31
+  titolo: Disposizioni per la prevenzione e lotta all'inquinamento luminoso e per il corretto impiego delle risorse energetiche
+  breve: Inquinamento luminoso e illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2000;31"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+- chiave: lr-pie-2000-42
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 7 aprile 2000, n. 42
+  titolo: Bonifica e ripristino ambientale dei siti inquinati
+  breve: Bonifica e ripristino dei siti inquinati
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2000;42"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: lr-pie-2000-43
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 7 aprile 2000, n. 43
+  titolo: Disposizioni per la tutela dell'ambiente in materia di inquinamento atmosferico
+  breve: Inquinamento atmosferico e piano della qualità dell'aria
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2000;43"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aria
+  - emissioni
+- chiave: lr-pie-2000-52
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 20 ottobre 2000, n. 52
+  titolo: Disposizioni per la tutela dell'ambiente in materia di inquinamento acustico
+  breve: 'Rumore: classificazione, impatto e clima acustico'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2000;52"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-pie-2000-61
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 29 dicembre 2000, n. 61
+  titolo: Disposizioni per la prima attuazione del decreto legislativo 11 maggio 1999, n. 152 in materia di tutela delle acque
+  breve: Prima attuazione della tutela delle acque; base del regolamento sulle acque meteoriche
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2000;61"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - acque_meteoriche
+- chiave: lr-pie-2004-19
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 3 agosto 2004, n. 19
+  titolo: Nuova disciplina regionale sulla protezione dalle esposizioni a campi elettrici, magnetici ed elettromagnetici
+  breve: 'Campi elettromagnetici: antenne ed elettrodotti'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2004;19"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+- chiave: lr-pie-2008-30
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 14 ottobre 2008, n. 30
+  titolo: Norme per la tutela della salute, il risanamento dell'ambiente, la bonifica e lo smaltimento dell'amianto
+  breve: Bonifica e smaltimento dell'amianto
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2008;30"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-pie-2018-1
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 10 gennaio 2018, n. 1
+  titolo: Norme in materia di gestione dei rifiuti e servizio di gestione integrata dei rifiuti urbani e modifiche alle leggi
+    regionali 26 aprile 2000, n. 44 e 24 maggio 2012, n. 7
+  breve: Rifiuti e servizio di gestione dei rifiuti urbani
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2018;1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+- chiave: lr-pie-2023-13
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 19 luglio 2023, n. 13
+  titolo: Nuove disposizioni in materia di valutazione ambientale strategica, valutazione di impatto ambientale e autorizzazione
+    ambientale integrata. Abrogazione della legge regionale 14 dicembre 1998, n. 40
+  breve: 'VAS, VIA e AIA: nuova disciplina al posto della L.R. 40/1998'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2023;13"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - aia
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.piemonte.it/web/temi/ambiente-territorio/ambiente/acqua/normativa-materia-servizio-idrico-integrato-sii"
+  - "https://www.regione.piemonte.it/web/temi/ambiente-territorio/ambiente/amianto-bonifiche-terre-rocce-scavo/normativa-amianto"
+  - "https://www.regione.piemonte.it/web/temi/ambiente-territorio/ambiente/amianto-bonifiche-terre-rocce-scavo/normativa-bonifica-aree-inquinate"
+  - "https://www.regione.piemonte.it/web/temi/ambiente-territorio/ambiente/elettromagnetismo-rischio-industriale-rumore/normativa-rumore"
+  - "https://www.regione.piemonte.it/web/temi/ambiente-territorio/ambiente/rifiuti/normativa-regionale-rifiuti"
+  - "https://www.regione.piemonte.it/web/temi/ambiente-territorio/ambiente/valutazioni-ambientali/normativa-regionale-sulle-valutazioni-ambientali-lr-n-132023"

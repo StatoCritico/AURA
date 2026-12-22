@@ -44,13 +44,27 @@ class RegioneAssistente {
   }
 }
 
+/// Parte di un argomento (22/12/2026), es. Sicurezza → Cantieri: si cercano prima le sue fonti.
+typedef SottoargomentoAssistente = ({String codice, String nome});
+
 /// Un argomento dell'assistente specialistico.
 class ArgomentoAssistente {
-  const ArgomentoAssistente({required this.codice, required this.nome, this.descrizione, this.conteggi});
+  const ArgomentoAssistente({required this.codice, required this.nome, this.descrizione, this.conteggi, this.sottoargomenti = const []});
 
   final String codice;
   final String nome;
   final String? descrizione;
+
+  /// Vuoto: elenchi (o API) senza sottoargomenti, il menu non c'è.
+  final List<SottoargomentoAssistente> sottoargomenti;
+
+  /// Il nome del sottoargomento [codice]; null se non c'è.
+  String? nomeSottoargomento(String? codice) {
+    for (final s in sottoargomenti) {
+      if (s.codice == codice) return s.nome;
+    }
+    return null;
+  }
 
   /// {norme, vigenti, abrogate, documenti, da_verificare, passaggi, regionali, bandi_aperti}; null se non letti.
   final Map<String, int>? conteggi;
@@ -65,6 +79,12 @@ class ArgomentoAssistente {
       nome: v['nome'] as String? ?? codice,
       descrizione: v['descrizione'] as String?,
       conteggi: c is Map ? {for (final e in c.entries) '${e.key}': (e.value as num?)?.toInt() ?? 0} : null,
+      sottoargomenti: [
+        if (v['sottoargomenti'] case final List<dynamic> l)
+          for (final s in l)
+            if (s is Map && s['codice'] is String)
+              (codice: s['codice'] as String, nome: s['nome'] as String? ?? s['codice'] as String),
+      ],
     );
   }
 
@@ -79,7 +99,13 @@ class ArgomentoAssistente {
   }
 
   ArgomentoAssistente conConteggi(Map<String, int>? nuovi) =>
-      ArgomentoAssistente(codice: codice, nome: nome, descrizione: descrizione, conteggi: nuovi ?? conteggi);
+      ArgomentoAssistente(
+        codice: codice,
+        nome: nome,
+        descrizione: descrizione,
+        conteggi: nuovi ?? conteggi,
+        sottoargomenti: sottoargomenti,
+      );
 
   /// «Si basa su 42 norme vigenti, 12 norme regionali (Emilia-Romagna) e 7 documenti (sentenze,
   /// pareri, regole tecniche) · 2 bandi aperti · 1.234 passaggi indicizzati». Con [regione] (nome)
@@ -251,6 +277,8 @@ class OpzioniAssistente extends StatelessWidget {
     this.regioni = const [],
     this.regione,
     this.onRegione,
+    this.sottoargomento,
+    this.onSottoargomento,
   });
 
   final List<ArgomentoAssistente> argomenti;
@@ -270,6 +298,51 @@ class OpzioniAssistente extends StatelessWidget {
   final List<RegioneAssistente> regioni;
   final String? regione;
   final ValueChanged<String>? onRegione;
+
+  /// Sottoargomento scelto; null = tutto l'argomento.
+  final String? sottoargomento;
+  final ValueChanged<String?>? onSottoargomento;
+
+  /// Menu a tendina «Sottoargomento»: «Tutto l'argomento» o una delle sue parti.
+  Widget _menuSottoargomento(BuildContext context, ArgomentoAssistente a) {
+    return TestoGuida(
+      titolo: 'Sottoargomento',
+      testo:
+          'Restringe l\'argomento: la risposta usa prima le fonti della parte scelta e le norme di base '
+          'dell\'argomento; se non bastano, anche le altre. «Tutto l\'argomento» lascia la ricerca generica.',
+      child: Tooltip(
+        message: 'Parte dell\'argomento su cui concentrare la risposta',
+        waitDuration: ritardoSuggerimento,
+        child: Semantics(
+          label: 'Sottoargomento',
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.filter_alt_outlined, size: 18),
+              const SizedBox(width: 4),
+              Flexible(
+                child: DropdownButton<String>(
+                  key: const ValueKey('sottoargomento-assistente'),
+                  // '' = tutto l'argomento (con null il menu mostrerebbe il suggerimento)
+                  value: a.nomeSottoargomento(sottoargomento) == null ? '' : sottoargomento,
+                  isDense: true,
+                  underline: const SizedBox.shrink(),
+                  onChanged: attivo && onSottoargomento != null
+                      ? (v) => onSottoargomento!(v == null || v.isEmpty ? null : v)
+                      : null,
+                  items: [
+                    const DropdownMenuItem(value: '', child: Text('Tutto l\'argomento')),
+                    for (final s in a.sottoargomenti)
+                      DropdownMenuItem(value: s.codice, child: Text(s.nome, overflow: TextOverflow.ellipsis)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   /// Menu a tendina «Regione»: le regioni senza elenchi sono «solo norme nazionali».
   Widget _menuRegione(BuildContext context) {
@@ -417,6 +490,8 @@ class OpzioniAssistente extends StatelessWidget {
                       ),
                     ),
                   ),
+                if (scelto != null && scelto.sottoargomenti.isNotEmpty)
+                  Padding(padding: const EdgeInsets.only(left: 8), child: _menuSottoargomento(context, scelto)),
                 if (argomento != null && regioni.isNotEmpty)
                   Padding(padding: const EdgeInsets.only(left: 8), child: _menuRegione(context)),
               ],

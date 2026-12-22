@@ -1,0 +1,182 @@
+# Elenco normativo regionale (valle_d_aosta), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: valle_d_aosta
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: dgr-vda-2021-378
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 12 aprile 2021, n. 378
+  titolo: Approvazione delle tipologie e caratteristiche delle trasformazioni urbanistiche o edilizie, ai sensi dell'articolo
+    59, comma 4, della L.R. 11/1998. Revoca della DGR 966/2019
+  breve: Quali interventi richiedono permesso, SCIA o sono liberi
+  urn: null
+  celex: null
+  url: "https://gestionewww.regione.vda.it/allegato.aspx?pk=87556"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+- chiave: dgr-vda-2021-670
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 7 giugno 2021, n. 670
+  titolo: Modalità per l'applicazione degli adempimenti di cui all'articolo 80-bis della legge regionale 6 aprile 1998, n.
+    11
+  breve: Tolleranze e adempimenti edilizi dell'art. 80-bis
+  urn: null
+  celex: null
+  url: "https://gestionewww.regione.vda.it/allegato.aspx?pk=88224"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+- chiave: dgr-vda-2025-1117
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 11 agosto 2025, n. 1117
+  titolo: Disposizioni attuative dell'articolo 38 della l.r. 11/1998 in materia di disciplina d'uso delle aree soggette a
+    pericolosità idrogeologica
+  breve: Usi ammessi nelle aree a rischio idrogeologico
+  urn: null
+  celex: null
+  url: "https://gestionewww.regione.vda.it/allegato.aspx?pk=120429"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vincoli
+  - pianificazione
+- chiave: lr-vda-1994-18
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 27 maggio 1994, n. 18
+  titolo: Deleghe ai Comuni della Valle d'Aosta di funzioni amministrative in materia di tutela del paesaggio
+  breve: Autorizzazioni paesaggistiche delegate ai Comuni
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?versione=V&tipo=L&numero_legge=18%2F94"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+- chiave: lr-vda-1998-11
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 6 aprile 1998, n. 11
+  titolo: Normativa urbanistica e di pianificazione territoriale della Valle d'Aosta
+  breve: 'Legge urbanistica ed edilizia: PRG, titoli, vincoli, sanzioni'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=11%2F98&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - titoli_edilizi
+  - sanzioni
+- chiave: lr-vda-1998-13
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 10 aprile 1998, n. 13
+  titolo: Approvazione del piano territoriale paesistico della Valle d'Aosta (PTP)
+  breve: Piano territoriale paesistico
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?versione=V&tipo=L&numero_legge=13%2F98"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  - pianificazione
+- chiave: lr-vda-2004-11
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 2 luglio 2004, n. 11
+  titolo: Disciplina dell'espropriazione per pubblica utilità in Valle d'Aosta. Modificazioni delle leggi regionali 11 novembre
+    1974, n. 44, e 6 aprile 1998, n. 11
+  breve: Espropri
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=11%2F04&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - espropri
+- chiave: lr-vda-2009-12
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 26 maggio 2009, n. 12
+  titolo: Disposizioni per l'adempimento degli obblighi della Regione derivanti dall'appartenenza dell'Italia alle Comunità
+    europee. Attuazione delle direttive 2001/42/CE e 2011/92/UE
+  breve: VAS dei piani e VIA
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=12%2F09&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vas
+- chiave: lr-vda-2009-24
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 4 agosto 2009, n. 24
+  titolo: Misure per la semplificazione delle procedure urbanistiche e la riqualificazione del patrimonio edilizio in Valle
+    d'Aosta
+  breve: 'Piano casa: ampliamenti e sostituzione edilizia'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?versione=V&tipo=L&numero_legge=24%2F09"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_casa
+- chiave: lr-vda-2012-23
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 31 luglio 2012, n. 23
+  titolo: Disciplina delle attività di vigilanza su opere e costruzioni in zone sismiche
+  breve: Denunce e controlli sismici
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=23%2F12&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: lr-vda-2018-5
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 29 marzo 2018, n. 5
+  titolo: Disposizioni in materia di urbanistica e pianificazione territoriale. Modificazioni di leggi regionali
+  breve: Semplificazioni urbanistiche 2018, modifica la L.R. 11/1998
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?versione=V&tipo=L&numero_legge=5%2F18"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - titoli_edilizi
+- chiave: lr-vda-2025-17
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 10 giugno 2025, n. 17
+  titolo: Disposizioni in materia di urbanistica e pianificazione territoriale. Modificazioni alla legge regionale 6 aprile
+    1998, n. 11
+  breve: Riforma 2025 della L.R. 11/1998, con adeguamento al «salva casa»
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?versione=V&tipo=L&numero_legge=17%2F25"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - titoli_edilizi
+  - pianificazione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.consiglio.vda.it/cms/download/banche_dati/leggi_regolamenti/repertorio/repertorio_3000.html"
+  - "https://www.regione.vda.it/territorio/territorio/pianificazione_territoriale/Disciplina_normativa/default_i.aspx"

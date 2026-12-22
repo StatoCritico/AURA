@@ -1,0 +1,155 @@
+# Elenco normativo regionale (lazio), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lazio
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: circ-laz-2024-873519
+  tipo: circolare
+  estremi: Circolare Regione Lazio 8 luglio 2024, n. 873519
+  titolo: Circolare esplicativa finalizzata alla corretta applicazione del Regolamento Regionale 26 ottobre 2020, n. 26
+  breve: Chiarimenti sui termini di inizio lavori e sul regolamento sismico
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/2024/INF-C-873519-08-07-2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: dgr-laz-2009-387
+  tipo: dgr
+  estremi: D.G.R. Lazio 22 maggio 2009, n. 387
+  titolo: Nuova classificazione sismica del territorio della Regione Lazio in applicazione dell'Ordinanza del Presidente del
+    Consiglio dei Ministri n. 3519 del 28 aprile 2006 e della DGR Lazio 766/03
+  breve: Zone e sottozone sismiche; la pagina contiene testo e allegati
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/AMB_DGR_387_22_05_2009.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+- chiave: dgr-laz-2009-835
+  tipo: dgr
+  estremi: D.G.R. Lazio 3 novembre 2009, n. 835
+  titolo: Rettifica all'Allegato 1 della DGR Lazio 387 del 22 maggio 2009
+  breve: Corregge la zona sismica di cinque Comuni del Lazio
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/delibere/tbl_storico_delibere/Delibera_2009_00835.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+- chiave: dgr-laz-2019-493
+  tipo: dgr
+  estremi: D.G.R. Lazio 23 luglio 2019, n. 493
+  titolo: 'Modifica della deliberazione di Giunta regionale 22 maggio 2009, n. 387: elenco delle strutture in classe d''uso
+    IV (strategiche) e III (rilevanti)'
+  breve: Elenco delle opere strategiche e rilevanti; allegato A sostituito dalla D.G.R. 793/2020
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/regolamenti-regionali-testo-vigente/Allegati_aggiornati_al_r.r._7_del_2021.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - sismica
+  - edifici_strategici
+- chiave: dgr-laz-2019-571
+  tipo: dgr
+  estremi: D.G.R. Lazio 2 agosto 2019, n. 571
+  titolo: Modifica deliberazione di Giunta regionale 22 maggio 2009, n. 387 "Nuova classificazione sismica del territorio
+    della Regione Lazio in applicazione dell'Ordinanza del Presidente del Consiglio dei Ministri n. 3519 del 28 aprile 2006
+    e della DGR Lazio n. 766/03" per variazione della delimitazione territoriale dei Municipi di Roma Capitale
+  breve: Adegua la classificazione sismica di Roma ai confini dei nuovi Municipi
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/AMB_DGR_571_02_08_2019.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+- chiave: lr-laz-1989-74
+  tipo: legge_regionale
+  estremi: L.R. Lazio 4 dicembre 1989, n. 74
+  titolo: Interventi per l'accessibilità e l'eliminazione delle barriere architettoniche negli edifici ed attrezzature di
+    proprietà di Regione, provincie, comuni e loro forme associative nonché degli altri enti pubblici operanti nelle materie
+    di competenza regionale
+  breve: Accessibilità degli edifici degli enti pubblici
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=8000&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: lr-laz-2005-14
+  tipo: legge_regionale
+  estremi: L.R. Lazio 31 marzo 2005, n. 14
+  titolo: Prevenzione e salvaguardia dal rischio gas radon
+  breve: Piano regionale e zone a rischio radon
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=9042&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: lr-laz-2008-6
+  tipo: legge_regionale
+  estremi: L.R. Lazio 27 maggio 2008, n. 6
+  titolo: Disposizioni regionali in materia di architettura sostenibile e di bioedilizia
+  breve: Protocollo regionale e certificazione della bioedilizia
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=9110&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sostenibile
+- chiave: rr-laz-2005-6
+  tipo: regolamento_regionale
+  estremi: Regolamento Lazio 14 aprile 2005, n. 6
+  titolo: Regolamento di attuazione della legge regionale 12 settembre 2002, n. 31, concernente l'istituzione del fascicolo
+    del fabbricato
+  breve: Schema del fascicolo del fabbricato istituibile dai comuni
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/regolamenti-regionali-testo-coordinato/regolamento-regionale-14-aprile-2005-n-6/14052021"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fascicolo_fabbricato
+- chiave: rr-laz-2020-26
+  tipo: regolamento_regionale
+  estremi: Regolamento Lazio 26 ottobre 2020, n. 26
+  titolo: Regolamento regionale per la semplificazione e l'aggiornamento delle procedure per l'esercizio delle funzioni regionali
+    in materia di prevenzione del rischio sismico. Abrogazione del regolamento regionale 13 luglio 2016, n. 14
+  breve: Autorizzazione sismica, controlli, varianti e certificato di idoneità statica (testo coordinato)
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/regolamenti-regionali-testo-coordinato/regolamento-regionale-26-ottobre-2020-n-26/14052021"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.lazio.it/cittadini/lavori-pubblici-infrastrutture/autorizzazioni-sismiche"
+  - "https://www.regione.lazio.it/cittadini/urbanistica/Legge-regionale-11-agosto-2009-21%20-Piano-Casa"

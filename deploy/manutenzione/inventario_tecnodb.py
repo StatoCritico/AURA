@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""Inventario di una raccolta di normativa organizzata in cartelle (es. TechnoDB).
+r"""Inventario di una raccolta di normativa organizzata in cartelle (es. TecnoDB).
 
 Scansiona una cartella con tutte le sottocartelle, in SOLA LETTURA (non sposta, non rinomina,
 non apre in scrittura nessun file), e produce un inventario da cui ricavare:
@@ -12,14 +12,14 @@ non apre in scrittura nessun file), e produce un inventario da cui ricavare:
 Solo libreria standard di Python 3.8+: funziona su Windows, Linux e macOS senza installare nulla.
 
 Uso (Windows, dal Prompt dei comandi o da PowerShell):
-    py inventario_technodb.py "C:\Users\nome\Documents\claude\TechnoDB"
-    py inventario_technodb.py "C:\...\TechnoDB" --uscita "C:\temp\inventario" --impronte
+    py inventario_tecnodb.py "C:\Users\nome\Documents\claude\TecnoDB"
+    py inventario_tecnodb.py "C:\...\TecnoDB" --uscita "C:\temp\inventario" --impronte
 
 Uso (Linux, es. in produzione):
-    python3 inventario_technodb.py /mnt/contratti/TechnoDB
+    python3 inventario_tecnodb.py /mnt/contratti/TecnoDB
 
 Opzioni:
-    --uscita CARTELLA   dove scrivere i risultati (predefinita: inventario_technodb_AAAAMMGG_HHMM
+    --uscita CARTELLA   dove scrivere i risultati (predefinita: inventario_tecnodb_AAAAMMGG_HHMM
                         accanto a questo script). Non può stare dentro la cartella scansionata.
     --impronte          calcola anche lo SHA-256 di ogni file (più lento: legge tutti i file),
                         utile per trovare i doppioni.
@@ -549,7 +549,7 @@ def scrivi(uscita: Path, radice: Path, file_righe, cartelle, collegamenti, error
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Inventario in sola lettura di una raccolta di normativa in cartelle.")
-    p.add_argument("cartella", help="cartella da scansionare (es. il percorso di TechnoDB)")
+    p.add_argument("cartella", help="cartella da scansionare (es. il percorso di TecnoDB)")
     p.add_argument("--uscita", help="cartella dei risultati")
     p.add_argument("--impronte", action="store_true", help="calcola lo SHA-256 di ogni file")
     p.add_argument("--profondita", type=int, default=6, help="livelli di cartella in colonne (6)")
@@ -561,7 +561,7 @@ def main(argv=None) -> int:
         return 2
     radice = radice.resolve()
     uscita = Path(a.uscita).expanduser().resolve() if a.uscita else \
-        Path(__file__).resolve().parent / f"inventario_technodb_{datetime.now():%Y%m%d_%H%M}"
+        Path(__file__).resolve().parent / f"inventario_tecnodb_{datetime.now():%Y%m%d_%H%M}"
     try:
         uscita.relative_to(radice)
         print("ERRORE: la cartella dei risultati non può stare dentro quella scansionata.", file=sys.stderr)

@@ -1,0 +1,237 @@
+# Elenco normativo regionale (piemonte), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: piemonte
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: dcr-pie-2017-247-45856
+  tipo: delibera_assemblea_legislativa
+  estremi: Delib. Consiglio regionale Piemonte 28 novembre 2017, n. 247-45856
+  titolo: Recepimento dell'intesa concernente l'adozione del regolamento edilizio tipo
+  breve: Regolamento edilizio tipo regionale
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2018/01/attach/aa_aa_deliberazione%20del%20consiglio%20regionale_2017-12-21_61561.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - regolamento_edilizio
+  - vigenza_non_certificata
+- chiave: dgr-pie-2025-11-1700
+  tipo: dgr
+  estremi: D.G.R. Piemonte 20 ottobre 2025, n. 11-1700
+  titolo: Recepimento dell'accordo della Conferenza Unificata del 30 luglio 2025 sulla segnalazione certificata per l'agibilità
+  breve: Modulo di agibilità aggiornato al «salva casa»
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2025/43/attach/dgr_01700_1050_20102025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: dgr-pie-2025-4-1118
+  tipo: dgr
+  estremi: D.G.R. Piemonte 20 maggio 2025, n. 4-1118
+  titolo: Recepimento dell'accordo della Conferenza Unificata del 27 marzo 2025 sulla modulistica edilizia
+  breve: Moduli edilizi regionali aggiornati al «salva casa»
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2025/21/attach/dgr_01118_1050_20052025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - modulistica
+  - salva_casa
+  - vigenza_non_certificata
+- chiave: lr-pie-1977-56
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 5 dicembre 1977, n. 56
+  titolo: Tutela ed uso del suolo
+  breve: 'Legge urbanistica regionale: PRG, varianti, copianificazione'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:1977;56"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+- chiave: lr-pie-1985-19
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 12 marzo 1985, n. 19
+  titolo: Snellimento delle procedure di cui alla legge 2 febbraio 1974, n. 64, in attuazione della legge 10 dicembre 1981,
+    n. 741
+  breve: Denunce e controlli delle costruzioni in zona sismica
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:1985;19"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - strutture_sismica
+- chiave: lr-pie-1999-19
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 8 luglio 1999, n. 19
+  titolo: Norme in materia edilizia e modifiche alla legge regionale 5 dicembre 1977, n. 56 (Tutela ed uso del suolo)
+  breve: Regolamenti edilizi, destinazioni d'uso, commissioni
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:1999;19"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - regolamento_edilizio
+  - titoli_edilizi
+- chiave: lr-pie-2008-32
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 1 dicembre 2008, n. 32
+  titolo: Provvedimenti urgenti di adeguamento al decreto legislativo 22 gennaio 2004, n. 42
+  breve: 'Autorizzazioni paesaggistiche: deleghe e commissioni locali'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2008;32"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+- chiave: lr-pie-2009-20
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 14 luglio 2009, n. 20
+  titolo: Snellimento delle procedure in materia di edilizia e urbanistica
+  breve: Semplificazioni e primo piano casa regionale (in parte superato dalla L.R. 16/2018)
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2009;20"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_casa
+- chiave: lr-pie-2009-29
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 2 dicembre 2009, n. 29
+  titolo: Attribuzioni di funzioni amministrative e disciplina in materia di usi civici
+  breve: 'Usi civici: sclassificazioni, conciliazioni, autorizzazioni'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2009;29"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - usi_civici
+- chiave: lr-pie-2013-3
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 25 marzo 2013, n. 3
+  titolo: Modifiche alla legge regionale 5 dicembre 1977, n. 56 (Tutela ed uso del suolo) e ad altre disposizioni regionali
+    in materia di urbanistica ed edilizia
+  breve: 'Riforma della legge urbanistica: consumo di suolo e copianificazione'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2013;3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - consumo_suolo
+- chiave: lr-pie-2018-16
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 4 ottobre 2018, n. 16
+  titolo: Misure per il riuso, la riqualificazione dell'edificato e la rigenerazione urbana
+  breve: Ampliamenti, sostituzione edilizia e sottotetti; ha sostituito il piano casa
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2018;16"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+  - piano_casa
+  - sottotetti
+- chiave: lr-pie-2022-7
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 31 maggio 2022, n. 7
+  titolo: Norme di semplificazione in materia urbanistica ed edilizia
+  breve: 'Semplificazioni urbanistiche ed edilizie (in parte colpite dalla Corte costituzionale: leggere il testo vigente)'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2022;7"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+  - pianificazione
+- chiave: lr-pie-2023-13
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 19 luglio 2023, n. 13
+  titolo: Nuove disposizioni in materia di valutazione ambientale strategica, valutazione di impatto ambientale e autorizzazione
+    ambientale integrata
+  breve: VAS dei piani urbanistici; ha abrogato la L.R. 40/1998
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2023;13"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vas
+- chiave: lr-pie-2024-25
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 7 novembre 2024, n. 25
+  titolo: Modifiche alla legge regionale 8 luglio 1999, n. 19 (Norme in materia edilizia e modifiche alla legge regionale
+    5 dicembre 1977, n. 56 'Tutela ed uso del suolo') e alla legge regionale 4 ottobre 2018, n. 16 (Misure per il riuso, la
+    riqualificazione dell'edificato e la rigenerazione urbana)
+  breve: Adeguamento alla sentenza della Corte costituzionale 119/2024
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2024;25"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+- chiave: lr-pie-2025-9
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 8 luglio 2025, n. 9
+  titolo: Legge annuale di riordino dell'ordinamento regionale. Anno 2025
+  breve: Adeguamento regionale al «salva casa»
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2025;9"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - titoli_edilizi
+- chiave: rr-pie-2019-4-r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Piemonte 22 marzo 2019, n. 4/R
+  titolo: 'Regolamento regionale recante: Attuazione del Piano paesaggistico regionale del Piemonte (Ppr)'
+  breve: Adeguamento dei piani comunali al piano paesaggistico
+  urn: null
+  celex: null
+  url: "http://arianna.consiglioregionale.piemonte.it/regolafo/dettaglioRegolamento.do?urnRegolamento=urn:nir:regione.piemonte:regolamento:2019-03-22;4"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - paesaggio
+  - pianificazione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.piemonte.it/web/temi/ambiente-territorio/territorio/edilizia/normativa-edilizia"
+  - "https://www.regione.piemonte.it/web/temi/ambiente-territorio/territorio/urbanistica/normativa-urbanistica"

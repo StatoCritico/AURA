@@ -23,7 +23,7 @@
   Livelli: `1_UE`, `2_Nazionale`, `3_Regionale_Emilia-Romagna`, `4_Prassi`, `5_Giurisprudenza_e_pareri`, `6_Bandi`.
   Un file si riscrive solo quando il testo cambia su Normattiva; la versione di prima va in `_storico`.
 - **Elenchi 2026.12.4**: le pagine dei portali per ogni argomento; «Sicurezza» diventa **«Sicurezza sul lavoro»**.
-- `deploy/manutenzione/inventario_technodb.py`: lo script di inventario di TechnoDB (già usato il 18/12).
+- `deploy/manutenzione/inventario_tecnodb.py`: lo script di inventario di TecnoDB (già usato il 18/12).
 
 **Prima di cominciare:** deve essere già installato l'aggiornamento **`2026-12-18_assistente_specialistico.md`**
 (parti A, B e C). Se non l'hai ancora fatto, fai prima quello: questa patch va sopra.

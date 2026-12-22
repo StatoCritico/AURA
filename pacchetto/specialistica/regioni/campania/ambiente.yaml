@@ -1,0 +1,256 @@
+# Elenco normativo regionale (campania), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: campania
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: circ-cam-2024-542237
+  tipo: circolare
+  estremi: Circolare Regione Campania 15 novembre 2024, prot. 542237
+  titolo: Circolare prot. n. 542237 del 15/11/2024 - Applicazione del D.M. n. 127/2024 “Regolamento recante disciplina della
+    cessazione della qualifica di rifiuto dei rifiuti inerti da costruzione e demolizione, altri rifiuti inerti di origine
+    minerale, ai sensi dell'articolo 184-ter, comma 2, del decreto legislativo 3 aprile 2006, n. 152/2006”. Indicazioni operative.
+  breve: Applicazione regionale del D.M. 127/2024 sugli inerti
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/sites/default/files/2026-07/Circolare%20prot.%20n.%20542237%20del%2015.11.2024%20.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - end_of_waste
+  - edilizia
+  - rifiuti
+  - vigenza_non_certificata
+- chiave: circ-cam-2026-1031469
+  tipo: circolare
+  estremi: Circolare Regione Campania 7 dicembre 2026, prot. 1031469
+  titolo: Circolare prot. n.1031469 del 07/12/2026 - Indicazioni operative per l’adeguamento delle autorizzazioni per impianti
+    di trattamento e stoccaggio rifiuti, a seguito dell’entrata in vigore della Decisione delegata (UE) 2025/934 e successiva
+    Rettifica (UE) 2025/90657 del 19 agosto 2025 che modifica la decisione 2000/532/CE per quanto riguarda l’aggiornamento
+    dell’elenco dei rifiuti in relazione ai ri
+  breve: Adeguamento delle autorizzazioni degli impianti di rifiuti
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/sites/default/files/2026-12/BATTERIE%20-%20indicazioni%20operative%20DG%20prot_n_1031469_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - autorizzazioni
+  - vigenza_non_certificata
+- chiave: dgr-cam-1992-4102
+  tipo: dgr
+  estremi: D.G.R. Campania 5 agosto 1992, n. 4102
+  titolo: Deliberazione Giunta Regionale n. 4102 del 05/08/1992 - Art. 4 punto d) D.P.R. 203/88. Fissazione dei valori delle
+    emissioni in atmosfera derivanti da impianti sulla base della migliore tecnologia disponibile e tenendo conto delle Linee
+    Guida fissate dallo Stato e dei relativi valori di emissione.
+  breve: Valori di emissione di riferimento per gli impianti esistenti
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/sites/default/files/2026-08/Deliberazione%20Giunta%20Regionale%20n.%204102%20del%2005.08.1992.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - vigenza_non_certificata
+- chiave: dgr-cam-2015-243
+  tipo: dgr
+  estremi: D.G.R. Campania 8 maggio 2015, n. 243
+  titolo: Deliberazione Giunta Regionale n. 243 del 08/05/2015 - D. Lgs. 3 aprile 2006 n. 152, ss. mm. ii., recante “Norme
+    in materia ambientale”. Emissioni in atmosfera. Revisione e aggiornamento parziale delle disposizioni di cui alla D.G.R.
+    5 agosto 1992, n. 4102.
+  breve: 'Autorizzazioni alle emissioni in atmosfera: valori e procedure'
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/sites/default/files/2026-08/Deliberazione%20Giunta%20Regionale%20n.%20243%20del%2008.05.2015.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - vigenza_non_certificata
+- chiave: dgr-cam-2016-417
+  tipo: dgr
+  estremi: D.G.R. Campania 27 luglio 2016, n. 417
+  titolo: Deliberazione Giunta regionale n. 417 del 27/07/2016 - L. R. n. 14/2016, art. 15, co. 5 - Approvazione delle Norme
+    Tecniche di Attuazione (NTA) del Piano Regionale di Bonifica della Campania (PRB) approvato dal Consiglio Regionale con
+    delibera amministrativa n. 777 del 25/10/2013.
+  breve: Norme di attuazione del piano regionale di bonifica
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/sites/default/files/2026-08/Deliberazione%20Giunta%20Regionale%20n.%20417%20del%2027.07.2016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bonifiche
+  - vigenza_non_certificata
+- chiave: dgr-cam-2021-613
+  tipo: dgr
+  estremi: D.G.R. Campania 28 dicembre 2021, n. 613
+  titolo: Delibera di Giunta Regionale n. 613 del 28/12/2021 - Adeguamento degli indirizzi regionali in materia di Valutazione
+    di Impatto Ambientale di cui alla parte seconda del D.lgs. 152/2006 alle recenti disposizioni in materia di semplificazione
+    e accelerazione delle procedure amministrative.
+  breve: Indirizzi regionali per la VIA
+  urn: null
+  celex: null
+  url: "http://viavas.regione.campania.it/opencms/export/sites/default/VIAVAS/download/DGR_613_28122021/DELIBERA_DELLA_GIUNTA_REGIONALE_DIP50_17_N_613_DEL_28_12_2021.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - vigenza_non_certificata
+- chiave: lr-cam-2001-13
+  tipo: legge_regionale
+  estremi: L.R. Campania 24 novembre 2001, n. 13
+  titolo: Prevenzione dei danni derivanti dai campi elettromagnetici generati da elettrodotti
+  breve: Elettrodotti e campi elettromagnetici
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R480&id_doc_type=1&id_tema=5"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+- chiave: lr-cam-2002-12
+  tipo: legge_regionale
+  estremi: L.R. Campania 25 luglio 2002, n. 12
+  titolo: Norme per il contenimento dell'inquinamento luminoso e del consumo energetico da illuminazione esterna pubblica
+    e privata
+  breve: Inquinamento luminoso e illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R434&id_doc_type=1&id_tema=17"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+- chiave: lr-cam-2013-20
+  tipo: legge_regionale
+  estremi: L.R. Campania 9 dicembre 2013, n. 20
+  titolo: Misure straordinarie per la prevenzione e la lotta al fenomeno dell'abbandono e dei roghi di rifiuti
+  breve: Abbandono e roghi di rifiuti
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R210&id_doc_type=1&id_tema=17"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+- chiave: lr-cam-2015-15
+  tipo: legge_regionale
+  estremi: L.R. Campania 2 dicembre 2015, n. 15
+  titolo: Riordino del servizio idrico integrato ed istituzione dell'Ente Idrico Campano
+  breve: Servizio idrico integrato ed Ente idrico campano
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R1165&id_doc_type=1&id_tema=17"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - servizio_idrico
+- chiave: lr-cam-2016-14
+  tipo: legge_regionale
+  estremi: L.R. Campania 26 maggio 2016, n. 14
+  titolo: Norme di attuazione della disciplina europea e nazionale in materia di rifiuti
+  breve: Rifiuti, economia circolare e bonifiche
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R1656&id_doc_type=1&id_tema=17"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - bonifiche
+  - amianto
+- chiave: lr-cam-2019-5
+  tipo: legge_regionale
+  estremi: L.R. Campania 6 maggio 2019, n. 5
+  titolo: Disposizioni per la tutela dei corpi idrici della Campania, per la valorizzazione integrata sostenibile dei bacini
+    e sottobacini idrografici e la diffusione dei Contratti di Fiume
+  breve: Tutela dei corpi idrici e contratti di fiume
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R1834&id_doc_type=1&id_tema=17"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: lr-cam-2020-36
+  tipo: legge_regionale
+  estremi: L.R. Campania 3 agosto 2020, n. 36
+  titolo: Disposizioni urgenti in materia di qualità dell'aria
+  breve: Qualità dell'aria ed emissioni odorigene
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R1906&id_doc_type=1&id_tema=17"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aria
+  - emissioni
+- chiave: rr-cam-2009-17
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Campania 18 dicembre 2009, n. 17
+  titolo: Regolamento di attuazione della Valutazione Ambientale Strategica (VAS) in Regione Campania
+  breve: Attuazione della VAS
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I238R149&id_doc_type=3&id_tema=17"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: rr-cam-2012-12
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Campania 12 novembre 2012, n. 12
+  titolo: Regolamento per la disciplina delle procedure relative a concessioni per piccole derivazioni, attingimenti e uso
+    domestico di acque pubbliche
+  breve: Piccole derivazioni, pozzi e uso domestico
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I238R575&id_doc_type=3&id_tema=17"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - concessioni
+- chiave: rr-cam-2013-6
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Campania 24 settembre 2013, n. 6
+  titolo: Criteri di assimilazione alle acque reflue domestiche
+  breve: Quando uno scarico è assimilato al domestico
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I238R204&id_doc_type=3&id_tema=17"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://viavas.regione.campania.it/opencms/opencms/VIAVAS/Area_Documentale"
+  - "https://www.regione.campania.it/aree-tematiche/ambiente/acustica/inquinamento-acustico"
+  - "https://www.regione.campania.it/aree-tematiche/ambiente/autorizzazioni-ambientali/Autorizzazioni-Impianti-rifiuti-ex-Art.208/autorizzazioni-impianti-rifiuti-normativa-riferimento"
+  - "https://www.regione.campania.it/aree-tematiche/ambiente/autorizzazioni-ambientali/aia/normativa-aia"
+  - "https://www.regione.campania.it/aree-tematiche/ambiente/autorizzazioni-ambientali/bonifiche/normativa-bonifiche"
+  - "https://www.regione.campania.it/aree-tematiche/ambiente/autorizzazioni-ambientali/emissioni-atmosfera/emissioni-atmosfera-normativa"
+  - "https://www.regione.campania.it/normativa/items.php?pgCode=G19I231&id_doc_type=1&id_tema=17"
+  - "https://www.regione.campania.it/normativa/items.php?pgCode=G19I231&id_doc_type=3&id_tema=17"

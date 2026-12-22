@@ -1,0 +1,95 @@
+# Elenco normativo regionale (friuli_venezia_giulia), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: friuli_venezia_giulia
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: decreto-fvg-2026-35294
+  tipo: determinazione_regionale
+  estremi: Decreto 30 giugno 2026, n. 35294/GRFVG
+  titolo: 'Prezzario regionale edizione 2026: correzione di errori materiali'
+  breve: Correzione di errori materiali del prezzario 2026
+  urn: null
+  celex: null
+  url: "https://www.regione.fvg.it/rafvg/export/sites/default/RAFVG/infrastrutture-lavori-pubblici/lavori-pubblici/FOGLIA7/allegati/20260630_Decreto_35294_2026_prezzario_edizione_2026_correzione_errori_materiali.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: dgr-fvg-2026-728
+  tipo: dgr
+  estremi: D.G.R. 22 maggio 2026, n. 728
+  titolo: Prezzario regionale dei lavori pubblici, edizione 2026
+  breve: Prezzario regionale 2026, in uso dal 1° luglio 2026
+  urn: null
+  celex: null
+  url: "https://mtom.regione.fvg.it/storage/2026_728/Testo%20integrale%20della%20Delibera%20n%20728-2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: lr-fvg-1986-46
+  tipo: legge_regionale
+  estremi: L.R. 31 ottobre 1986, n. 46
+  titolo: Disciplina regionale delle opere pubbliche e di interesse pubblico
+  breve: Opere pubbliche e di interesse pubblico
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/scarico.aspx?ANN=1986&LEX=0046&id=&tip=0"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: 'L.R. Friuli Venezia Giulia 31 maggio 2002, n. 14 (articoli abrogati); abrogazione espressa: art. 254 L.R.
+    26/2012'
+  etichette:
+  - lavori pubblici
+- chiave: lr-fvg-2002-14
+  tipo: legge_regionale
+  estremi: L.R. 31 maggio 2002, n. 14
+  titolo: Disciplina organica dei lavori pubblici
+  breve: Legge regionale sui lavori pubblici
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/scarico.aspx?ANN=2002&LEX=0014&id=&tip=0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-fvg-2009-11
+  tipo: legge_regionale
+  estremi: L.R. 4 giugno 2009, n. 11
+  titolo: Misure urgenti in materia di sviluppo economico regionale, sostegno al reddito dei lavoratori e delle famiglie,
+    accelerazione di lavori pubblici
+  breve: Accelerazione dei lavori pubblici
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/scarico.aspx?ANN=2009&LEX=0011&id=&tip=0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-fvg-2014-26
+  tipo: legge_regionale
+  estremi: L.R. 12 dicembre 2014, n. 26
+  titolo: Riordino del sistema Regione-Autonomie locali nel Friuli Venezia Giulia. Ordinamento delle Unioni territoriali intercomunali
+    e riallocazione di funzioni amministrative
+  breve: 'Artt. 43 e seguenti: Centrale unica di committenza regionale e soggetto aggregatore'
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/fontinormative/xml/scarico.aspx?ANN=2014&LEX=0026&id=&tip=0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://lexview-int.regione.fvg.it/FontiNormative/xml/Lista.aspx?materia=C42001"

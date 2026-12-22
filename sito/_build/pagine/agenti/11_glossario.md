@@ -33,7 +33,7 @@
 | Modello, specificità, checklist | schema dell'atto, testo comune a più modelli, punti del controllo |
 | Libreria normativa | norme e articoli vigenti usati negli atti (Normattiva, regolamenti) |
 | Assistente specialistico | assistente sulle fonti ufficiali vigenti di un argomento |
-| Argomento | materia dello specialistico (Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità) |
+| Argomento | materia dello specialistico (Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza sul lavoro, Impianti, Sanità, Urbanistica, Fisco) |
 | Citazione verificata | citazione di un documento controllata sul testo, con l'esito a colori |
 | Istruzioni ostili | testo nei documenti che prova a dare ordini al modello |
 | Riservatezza | controllo dei dati sensibili prima che un testo esca dall'ente |

@@ -1,0 +1,20 @@
+# Elenco normativo regionale (liguria), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: liguria
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: lr-lig-1999-4
+  tipo: legge_regionale
+  estremi: L.R. Liguria 22 gennaio 1999, n. 4
+  titolo: Norme in materia di foreste e di assetto idrogeologico
+  breve: 'Foreste: art. 42 stato di grave pericolosità e divieti antincendio, art. 46 aree percorse dal fuoco'
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:1999-01-22;4&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - antincendio_boschivo
+fonti_aggiornamento: []

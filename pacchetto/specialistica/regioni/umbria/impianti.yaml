@@ -1,0 +1,144 @@
+# Elenco normativo regionale (umbria), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: umbria
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: dgr-umb-2014-961
+  tipo: dgr
+  estremi: D.G.R. Umbria 28 luglio 2014, n. 961
+  titolo: Disposizioni regionali per la gestione degli impianti termici. Adozione
+  breve: Disposizioni previgenti, sostituite nel 2016
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/1242856/DGR+961+del+28072014.pdf/7cdd7bfc-617c-4e51-994e-0ed56442a517"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Umbria 5 dicembre 2016, n. 1431
+  etichette:
+  - impianti_termici
+- chiave: dgr-umb-2016-1431
+  tipo: dgr
+  estremi: D.G.R. Umbria 5 dicembre 2016, n. 1431
+  titolo: 'D.P.R. 16 aprile 2013, n. 74: nuove disposizioni regionali per la gestione degli impianti termici. Adozione'
+  breve: Disposizioni vigenti sugli impianti termici
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/7962084/DGR+1431+del+05122016/608a6a4b-9343-40db-80eb-95407969fdac"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-umb-2016-609
+  tipo: dgr
+  estremi: D.G.R. Umbria 30 maggio 2016, n. 609
+  titolo: Attivazione Catasto Unico Regionale degli Impianti Termici (CURIT) e Portale CURIT Umbria, introduzione "Bollino
+    digitale", attivazione servizi di pagamento elettronico e sportello online
+  breve: Catasto CURIT Umbria (rettificata dalla D.G.R. 911/2016)
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/6288839/DGR+609+del+30052016/c5878d67-540e-4dfa-94c9-ae5254071682"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-umb-2019-106
+  tipo: dgr
+  estremi: D.G.R. Umbria 4 febbraio 2019, n. 106
+  titolo: Istituzione del registro per l'iscrizione dei medi impianti termici civili di cui al comma 2 quater dell'art. 284
+    del D.Lgs. 152/2006
+  breve: 'Medi impianti termici civili: registro'
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/1242856/BUR+n.8+-+2019+DGR+106/d6ecf74e-f585-47bb-84b7-e84fddea2193"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: lr-umb-2002-9
+  tipo: legge_regionale
+  estremi: L.R. Umbria 14 giugno 2002, n. 9
+  titolo: Tutela sanitaria e ambientale dall'esposizione ai campi elettrici, magnetici ed elettromagnetici
+  breve: 'Campi elettromagnetici: competenze e controlli'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2002/10/05/002R0576/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+- chiave: lr-umb-2005-20
+  tipo: legge_regionale
+  estremi: L.R. Umbria 28 febbraio 2005, n. 20
+  titolo: Norme in materia di prevenzione dall'inquinamento luminoso e risparmio energetico
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2005-020.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+- chiave: lr-umb-2013-31
+  tipo: legge_regionale
+  estremi: L.R. Umbria 23 dicembre 2013, n. 31
+  titolo: Norme in materia di infrastrutture per le telecomunicazioni
+  breve: Banda larga e impianti radioelettrici
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2013-031.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - telecomunicazioni
+- chiave: lr-umb-2015-1
+  tipo: legge_regionale
+  estremi: L.R. Umbria 21 gennaio 2015, n. 1
+  titolo: Testo unico governo del territorio e materie correlate
+  breve: Linee ed impianti elettrici fino a 150.000 volt (artt. 178 e seguenti)
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2015-001.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+- chiave: lr-umb-2015-11
+  tipo: legge_regionale
+  estremi: L.R. Umbria 9 aprile 2015, n. 11
+  titolo: Testo unico in materia di Sanità e Servizi sociali
+  breve: Requisiti igienico-sanitari delle piscine (artt. 187 e seguenti)
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2015-011.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piscine
+- chiave: rr-umb-2007-2
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Umbria 5 aprile 2007, n. 2
+  titolo: Regolamento di attuazione della legge regionale 28 febbraio 2005, n. 20 (Norme in materia di prevenzione dall'inquinamento
+    luminoso e risparmio energetico)
+  breve: Requisiti tecnici dell'illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2007-002.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.umbria.it/energia/impianti-termici"

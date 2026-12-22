@@ -1,0 +1,91 @@
+# Elenco normativo regionale (calabria), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: calabria
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-cal-1987-24
+  tipo: legge_regionale
+  estremi: L.R. Calabria 31 luglio 1987, n. 24
+  titolo: Norme per il finanziamento di opere pubbliche - Modificazioni ed integrazioni alle procedure di approvazione dei
+    progetti di cui alle leggi regionali 10 novembre 1975, n. 31 e 30 maggio 1983, n. 18
+  breve: Finanziamento regionale delle opere pubbliche e approvazione dei progetti
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=24&anno=1987"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - finanziamenti
+- chiave: lr-cal-2000-16
+  tipo: legge_regionale
+  estremi: L.R. Calabria 28 agosto 2000, n. 16
+  titolo: Disciplina del tributo speciale per il deposito in discarica dei rifiuti solidi
+  breve: Tributo speciale per il deposito in discarica
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=16&anno=2000"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+- chiave: lr-cal-2008-36
+  tipo: legge_regionale
+  estremi: L.R. Calabria 16 ottobre 2008, n. 36
+  titolo: Norme di indirizzo per programmi di edilizia sociale
+  breve: Programmi di edilizia sociale
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=36&anno=2008"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_residenziale
+  - finanziamenti
+- chiave: lr-cal-2009-19
+  tipo: legge_regionale
+  estremi: L.R. Calabria 12 giugno 2009, n. 19
+  titolo: Provvedimento generale recante norme di tipo ordinamentale e finanziario (Collegato alla manovra di finanza regionale
+    per l'anno 2009) - Art. 3, comma 4, della legge regionale 4 febbraio 2002, n. 8
+  breve: 'Collegato 2009: base delle aliquote IRAP regionali e norme di spesa'
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=19&anno=2009"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - finanziamenti
+- chiave: lr-cal-2011-14
+  tipo: legge_regionale
+  estremi: L.R. Calabria 27 aprile 2011, n. 14
+  titolo: 'Interventi urgenti per la salvaguardia della salute dei cittadini: norme relative all''eliminazione dei rischi
+    derivanti dalla esposizione a siti e manufatti contenenti amianto'
+  breve: 'Bonifica dell''amianto: piano, obblighi e sostegni'
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=14&anno=2011"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-cal-2024-25
+  tipo: legge_regionale
+  estremi: L.R. Calabria 15 maggio 2024, n. 25
+  titolo: Interventi per il trasferimento dei crediti fiscali derivanti dall'efficientamento energetico del patrimonio edilizio
+  breve: Trasferimento dei crediti fiscali da efficientamento energetico
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=25&anno=2024"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cessione_crediti
+  - detrazioni
+fonti_aggiornamento: []

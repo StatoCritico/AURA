@@ -1,0 +1,99 @@
+# Elenco normativo regionale (campania), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: campania
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgr-cam-2002-5447
+  tipo: dgr
+  estremi: D.G.R. Campania 7 novembre 2002, n. 5447
+  titolo: Aggiornamento della classificazione sismica dei comuni della Regione Campania
+  breve: Zone sismiche dei comuni campani (il link apre il sommario del BURC con la delibera)
+  urn: null
+  celex: null
+  url: "https://sito.regione.campania.it/burc/pdf02/burc56or_02/indexburc56or_02.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+  - vigenza_non_certificata
+- chiave: dgr-cam-2003-3573
+  tipo: dgr
+  estremi: D.G.R. Campania 5 dicembre 2003, n. 3573
+  titolo: Applicazione dell'Ordinanza del Presidente del Consiglio dei Ministri n. 3274 del 20 marzo 2003. Individuazione
+    delle categorie di edifici e opere infrastrutturali di competenza regionale di interesse strategico ai fini di protezione
+    civile o rilevanti in conseguenza di un eventuale collasso
+  breve: Categorie di edifici strategici e rilevanti
+  urn: null
+  celex: null
+  url: "https://sito.regione.campania.it/burc/pdf04/burc04or_04/del3573_03.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - edifici_strategici
+  - vigenza_non_certificata
+- chiave: dgr-cam-2022-356
+  tipo: dgr
+  estremi: D.G.R. Campania 7 luglio 2022, n. 356
+  titolo: Attuazione degli articoli 2, 4 e 5 della L.R. 9/1983 e del Regolamento 4/2010 in materia di difesa del territorio
+    dal rischio sismico
+  breve: Provvedimento di Giunta sull'esercizio delle funzioni sismiche
+  urn: null
+  celex: null
+  url: "https://burc.regione.campania.it/eBurcWeb/directServlet?DOCUMENT_ID=134742&ATTACH_ID=201883"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: lr-cam-1983-9
+  tipo: legge_regionale
+  estremi: L.R. Campania 7 gennaio 1983, n. 9
+  titolo: Norme per l'esercizio delle funzioni regionali in materia di difesa del territorio dal rischio sismico
+  breve: Autorizzazione e deposito sismico presso il Genio civile
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R1270&id_doc_type=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: lr-cam-2019-13
+  tipo: legge_regionale
+  estremi: L.R. Campania 8 luglio 2019, n. 13
+  titolo: Norme in materia di riduzione dalle esposizioni alla radioattività naturale derivante dal gas radon in ambiente
+    confinato chiuso
+  breve: Livelli limite e misure di radon negli edifici aperti al pubblico; modificata dalla L.R. 26/2019
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R1842&id_doc_type=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: rr-cam-2010-4
+  tipo: regolamento_regionale
+  estremi: Regolamento Campania 11 febbraio 2010, n. 4
+  titolo: Regolamento per l'espletamento delle attività di autorizzazione e di deposito dei progetti, ai fini della prevenzione
+    del rischio sismico in Campania
+  breve: Procedure di autorizzazione e deposito sismico; testo coordinato con il Reg. 9/2020
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I238R139&id_doc_type=3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://portalesismica.regione.campania.it/pageicard/normativa"

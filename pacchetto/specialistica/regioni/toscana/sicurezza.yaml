@@ -1,0 +1,280 @@
+# Elenco normativo regionale (toscana), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: toscana
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: dgr-tos-2012-1022
+  tipo: dgr
+  estremi: D.G.R. Toscana 26 novembre 2012, n. 1022
+  titolo: 'Sistema informativo della prevenzione collettiva (SISPC): trasmissione informatizzata della notifica preliminare
+    dei cantieri ex art. 99 D.Lgs. 81/2008'
+  breve: Notifica preliminare telematica dei cantieri
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=120586"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - notifica_preliminare
+  - cantieri
+  - vigenza_non_certificata
+- chiave: dgr-tos-2014-178
+  tipo: dgr
+  estremi: D.G.R. Toscana 10 marzo 2014, n. 178
+  titolo: Disposizioni di attuazione dell’art. 5, comma 4, del D.P.G.R. 75/R/2013 in materia di misure preventive e protettive
+    per l’esecuzione dei lavori in quota
+  breve: Attuazione del regolamento sulle coperture
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5082812"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+  - vigenza_non_certificata
+- chiave: dgr-tos-2015-1009
+  tipo: dgr
+  estremi: D.G.R. Toscana 26 ottobre 2015, n. 1009
+  titolo: Recepimento dell’Accordo Stato-Regioni «Linee guida per la prevenzione e il controllo della legionellosi»
+  breve: 'Legionella: recepimento delle linee guida nazionali 2015'
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5105432"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - sanita
+  - vigenza_non_certificata
+- chiave: dgr-tos-2015-1196
+  tipo: dgr
+  estremi: D.G.R. Toscana 9 dicembre 2015, n. 1196
+  titolo: Adozione del sistema informatico di gestione delle notifiche e dei piani di lavoro di cui agli artt. 250 e 256 del
+    D.Lgs. 81/2008 e delle relazioni ex art. 9 L. 257/1992
+  breve: Invio telematico di notifiche e piani di lavoro amianto
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5107626"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-tos-2015-1312
+  tipo: dgr
+  estremi: D.G.R. Toscana 29 dicembre 2015, n. 1312
+  titolo: Qualificazione dei laboratori che effettuano campionamento e analisi sull’amianto. Recepimento Accordo n. 80/CSR
+    del 7 maggio 2015
+  breve: Laboratori qualificati per l’amianto
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5108779"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-tos-2015-251
+  tipo: dgr
+  estremi: D.G.R. Toscana 16 marzo 2015, n. 251
+  titolo: Approvazione delle Linee di indirizzo per la sicurezza nei cantieri di autocostruzione e di autorecupero
+  breve: Sicurezza nei cantieri di autocostruzione
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5097366"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cantieri
+  - vigenza_non_certificata
+- chiave: dgr-tos-2018-378
+  tipo: dgr
+  estremi: D.G.R. Toscana 9 aprile 2018, n. 378
+  titolo: Linee guida sull’amianto di cui all’art. 9-bis della L.R. 51/2013
+  breve: 'Linee guida regionali amianto: valutazione, autorimozione, bonifica'
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5177414"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-tos-2019-1310
+  tipo: dgr
+  estremi: D.G.R. Toscana 28 ottobre 2019, n. 1310
+  titolo: Criteri e indirizzi operativi relativi ad esposizioni impreviste ed accidentali ad amianto degli operatori degli
+    enti ispettivi nell’ambito delle attività di controllo. Presa d’atto
+  breve: Esposizioni accidentali ad amianto durante i controlli
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5233360"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-tos-2019-386
+  tipo: dgr
+  estremi: D.G.R. Toscana 25 marzo 2019, n. 386
+  titolo: Modifica delle linee guida amianto approvate con D.G.R. 378/2018
+  breve: Sostituisce il paragrafo 4.1 delle linee guida amianto
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5211620"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: dgr-tos-2022-1065
+  tipo: dgr
+  estremi: D.G.R. Toscana 26 settembre 2022, n. 1065
+  titolo: Approvazione schema di protocollo di intesa per la prevenzione e sicurezza sui cantieri negli appalti pubblici di
+    edilizia ospedaliera
+  breve: Protocollo sulla sicurezza dei cantieri ospedalieri con aziende sanitarie e sindacati
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5344470"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cantieri
+  - appalti
+  - sanita
+  - vigenza_non_certificata
+- chiave: dgr-tos-2025-1712
+  tipo: dgr
+  estremi: D.G.R. Toscana 15 dicembre 2025, n. 1712
+  titolo: Formazione generale e specifica rischio medio e alto dei lavoratori del settore sanitario in e-learning, in attuazione
+    dell’Accordo Stato-Regioni 17 aprile 2025
+  breve: Formazione sicurezza in e-learning per il personale sanitario
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5495106"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - formazione
+  - sanita
+  - vigenza_non_certificata
+- chiave: dgr-tos-2025-806
+  tipo: dgr
+  estremi: D.G.R. Toscana 16 giugno 2025, n. 806
+  titolo: Linee di indirizzo regionali per la protezione dei lavoratori dal calore e dalla radiazione solare – Approvazione
+  breve: Indirizzi per i lavori al caldo
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5472833"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - calore
+  - vigenza_non_certificata
+- chiave: dgr-tos-2026-619
+  tipo: dgr
+  estremi: D.G.R. Toscana 18 maggio 2026, n. 619
+  titolo: Indirizzi regionali in materia di tutela della salute e sicurezza sul lavoro nell’ambito dell’attuazione del D.M.
+    77/2022 e dell’organizzazione della medicina convenzionata
+  breve: 'Sicurezza nelle Case della comunità e con i medici convenzionati: ruoli e obblighi'
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5514953"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sanita
+  - vigenza_non_certificata
+- chiave: lr-tos-2007-38
+  tipo: legge_regionale
+  estremi: L.R. Toscana 13 luglio 2007, n. 38
+  titolo: Norme in materia di contratti pubblici e relative disposizioni sulla sicurezza e regolarità del lavoro
+  breve: Sicurezza e regolarità del lavoro negli appalti pubblici
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2007-07-13;38&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - appalti
+  - cantieri
+- chiave: lr-tos-2013-51
+  tipo: legge_regionale
+  estremi: L.R. Toscana 19 settembre 2013, n. 51
+  titolo: Norme per la protezione e bonifica dell’ambiente dai pericoli derivanti dall’amianto e promozione del risparmio
+    energetico, della bioedilizia e delle energie alternative
+  breve: 'Amianto: piano regionale di tutela, linee guida, contributi'
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2013-09-19;51&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-tos-2014-65
+  tipo: legge_regionale
+  estremi: L.R. Toscana 10 novembre 2014, n. 65
+  titolo: Norme per il governo del territorio
+  breve: 'Art. 141: misure per i lavori in quota nei progetti edilizi'
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2014-11-10;65&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - edilizia
+- chiave: piano-tos-2025-64
+  tipo: piano_regionale
+  estremi: D.C.R. Toscana 29 luglio 2025, n. 64
+  titolo: Piano regionale di tutela dall’amianto (PRTA)
+  breve: Primo piano regionale amianto della Toscana (BURT n. 58/2025)
+  urn: null
+  celex: null
+  url: "https://www.regione.toscana.it/documents/d/guest/prta-all-a-pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+- chiave: rr-tos-2013-75
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 18 dicembre 2013, n. 75/R
+  titolo: 'Regolamento di attuazione dell’art. 82, comma 15, della L.R. 1/2005: istruzioni tecniche sulle misure preventive
+    e protettive per l’accesso, il transito e l’esecuzione dei lavori in quota in condizioni di sicurezza'
+  breve: Elaborato tecnico della copertura e misure anticaduta
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2013-12-18;75/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.toscana.it/-/norme-di-riferimento-per-amianto"
+  - "https://www.regione.toscana.it/emergenza-e-sicurezza/speciali/lavorare-sicuri/amianto"
+  - "https://www.regione.toscana.it/emergenza-e-sicurezza/speciali/lavorare-sicuri/rischio-chimico-e-fisico"

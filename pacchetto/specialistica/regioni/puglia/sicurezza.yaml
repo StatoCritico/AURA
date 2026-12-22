@@ -1,0 +1,50 @@
+# Elenco normativo regionale (puglia), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: puglia
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: dgr-pug-2012-2261
+  tipo: dgr
+  estremi: D.G.R. Puglia 13 novembre 2012, n. 2261
+  titolo: Indirizzi per l’adozione di un sistema per la sorveglianza e il controllo delle infezioni da Legionella in Puglia
+  breve: Sorveglianza regionale della legionellosi
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/documents/20135/694347/DELIBERAZIONE+DELLA+GIUNTA+REGIONALE+13+novembre+2012,+n.+2261+(id+4963014).pdf/13060427-bfaf-dcf2-7a9b-ed7874da8fe6"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - vigenza_non_certificata
+- chiave: dgr-pug-2015-920
+  tipo: dgr
+  estremi: D.G.R. Puglia 6 maggio 2015, n. 920
+  titolo: Indirizzi operativi per la prevenzione e il controllo della legionellosi nelle strutture turistico-ricettive e ad
+    uso collettivo della Regione Puglia
+  breve: Legionella in strutture ricettive e a uso collettivo
+  urn: null
+  celex: null
+  url: "https://aress.sanita.puglia.it/documents/36126/152285/BURP+n.79+del+9.6.2015+legionellosi+turistico-ricettive.pdf/0801c451-17cc-4aa9-bb9b-e2ade5ac5520"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - vigenza_non_certificata
+- chiave: piano-pug-2015-908
+  tipo: dgr
+  estremi: D.G.R. Puglia 6 maggio 2015, n. 908
+  titolo: Piano regionale amianto Puglia (PRA)
+  breve: Piano regionale amianto e censimento obbligatorio online
+  urn: null
+  celex: null
+  url: "https://pugliacon.regione.puglia.it/documents/72607/163646/N10_02_02_16_Pubblicazione_piano.pdf/5d2ae914-b140-445d-86eb-83b9d6096f7b"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - vigenza_non_certificata
+fonti_aggiornamento: []

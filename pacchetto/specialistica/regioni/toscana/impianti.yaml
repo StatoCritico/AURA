@@ -1,0 +1,151 @@
+# Elenco normativo regionale (toscana), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: toscana
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: dgr-tos-2004-962
+  tipo: dgr
+  estremi: D.G.R. Toscana 27 settembre 2004, n. 962
+  titolo: Approvazione linee guida per la progettazione, l'esecuzione e l'adeguamento degli impianti di illuminazione esterna
+  breve: Linee guida per l'illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.regione.toscana.it/documents/10180/22470365/DGR%20962_2004%20linee%20guida%20illuminazione.pdf/de86783c-1417-becb-4a67-9571e393cffd"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - vigenza_non_certificata
+- chiave: dgr-tos-2023-1246
+  tipo: dgr
+  estremi: D.G.R. Toscana 23 ottobre 2023, n. 1246
+  titolo: 'Accatastamento impianti a biomassa: proroga e indicazioni normative'
+  breve: Impianti a biomassa nel catasto regionale
+  urn: null
+  celex: null
+  url: "https://siert.regione.toscana.it/documenti/Delibera_n.1246_del_23-10-2023.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dgr-tos-2024-453
+  tipo: dgr
+  estremi: D.G.R. Toscana 15 aprile 2024, n. 453
+  titolo: Approvazione delle "Modalità di accesso al Sistema informativo dell'efficienza energetica della Regione Toscana
+    - Importo e modalità di pagamento dei contributi per le attività di accertamento e ispezione degli impianti termici"
+  breve: Accesso al SIERT e contributi
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5415794"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dpgr-tos-2010-23r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 26 febbraio 2010, n. 23/R
+  titolo: Regolamento di attuazione della legge regionale 9 marzo 2006, n. 8 (Norme in materia di requisiti igienico-sanitari
+    delle piscine ad uso natatorio)
+  breve: Requisiti strutturali e impiantistici delle piscine (modificato dal 24/R/2024)
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2010-02-26;23/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piscine
+- chiave: dpgr-tos-2015-25r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 3 marzo 2015, n. 25/R
+  titolo: Regolamento di attuazione dell'articolo 23 sexies della legge regionale 24 febbraio 2005, n. 39 (Disposizioni in
+    materia di energia). Esercizio, controllo, manutenzione ed ispezione degli impianti termici
+  breve: Previgente regolamento impianti termici
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2015-03-03;25/R"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.P.G.R. Toscana 9 marzo 2023, n. 9/R, poi 6 aprile 2023, n. 17/R
+  etichette:
+  - impianti_termici
+- chiave: dpgr-tos-2023-17r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 6 aprile 2023, n. 17/R
+  titolo: Regolamento di attuazione della legge regionale 24 febbraio 2005, n. 39 (Disposizioni in materia di energia). Esercizio,
+    controllo, manutenzione ed ispezione degli impianti termici. Disciplina della prestazione energetica degli edifici. Attestato
+    di prestazione energetica
+  breve: Regolamento vigente su impianti termici, catasto CIT e APE
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2023-04-06;17/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dpgr-tos-2024-24r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 26 giugno 2024, n. 24/R
+  titolo: Norme in materia di requisiti igienico-sanitari delle piscine ad uso natatorio. Modifiche al d.p.g.r. 23/R/2010
+  breve: Modifica del regolamento piscine
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2024-06-26;24/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piscine
+- chiave: lr-tos-2005-39
+  tipo: legge_regionale
+  estremi: L.R. Toscana 24 febbraio 2005, n. 39
+  titolo: Disposizioni in materia di energia
+  breve: Impianti termici, linee elettriche, illuminazione esterna (artt. 34-35)
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2005-02-24;39&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - linee_elettriche
+  - illuminazione_esterna
+- chiave: lr-tos-2006-8
+  tipo: legge_regionale
+  estremi: L.R. Toscana 9 marzo 2006, n. 8
+  titolo: Norme in materia di requisiti igienico-sanitari delle piscine ad uso natatorio
+  breve: Piscine
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2006-03-09;8&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piscine
+- chiave: lr-tos-2011-49
+  tipo: legge_regionale
+  estremi: L.R. Toscana 6 ottobre 2011, n. 49
+  titolo: Disciplina in materia di impianti di radiocomunicazione
+  breve: Localizzazione, titoli e catasto degli impianti
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2011-10-06;49&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://siert.regione.toscana.it/cit_normativa.php"

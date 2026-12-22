@@ -1,0 +1,65 @@
+# Elenco normativo regionale (trentino_bolzano), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_bolzano
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dgp-bz-2018-1419
+  tipo: dgr
+  estremi: D.G.P. Prov. Bolzano 18 dicembre 2018, n. 1419
+  titolo: 'Residenze per anziani: autorizzazione e accreditamento'
+  breve: Requisiti delle residenze per anziani
+  urn: null
+  celex: null
+  url: "http://lexbrowser.provinz.bz.it/doc/it/215240/delibera_18_dicembre_2018_n_1419.aspx"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - anziani
+  - requisiti
+- chiave: dgp-bz-2022-214
+  tipo: dgr
+  estremi: D.G.P. Prov. Bolzano 29 marzo 2022, n. 214
+  titolo: 'Requisiti delle strutture sanitarie: autorizzazione e accreditamento'
+  breve: Requisiti e procedura; modificata dalla delibera 847 dell'8/10/2024
+  urn: null
+  celex: null
+  url: "https://lexbrowser.provinz.bz.it/doc/20250211/it/226379/delibera_29_marzo_2022_n_214.aspx?view=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+  - requisiti
+- chiave: dgp-bz-2023-1140
+  tipo: dgr
+  estremi: D.G.P. Prov. Bolzano 19 dicembre 2023, n. 1140
+  titolo: Delibera della Giunta provinciale 19 dicembre 2023, n. 1140
+  breve: 'Assistenza territoriale o requisiti: contenuto da leggere'
+  urn: null
+  celex: null
+  url: "http://lexbrowser.provinz.bz.it/doc/it/232479/delibera_19_dicembre_2023_n_1140.aspx"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - territoriale
+- chiave: lp-bz-2001-7
+  tipo: legge_regionale
+  estremi: L.P. Prov. Bolzano 5 marzo 2001, n. 7
+  titolo: Riordinamento del servizio sanitario provinciale
+  breve: 'Legge quadro: organizzazione, autorizzazione e accreditamento'
+  urn: null
+  celex: null
+  url: "https://lexbrowser.provincia.bz.it/doc/it/lp-2001-7/legge_provinciale_5_marzo_2001_n_7.aspx?view=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+  - programmazione
+fonti_aggiornamento: []

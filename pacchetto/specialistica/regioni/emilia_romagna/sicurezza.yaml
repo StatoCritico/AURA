@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: sicurezza
-versione: "2026.12.4"
+versione: 2026.12.7
 norme:
 - chiave: lr-er-2009-2
   tipo: legge_regionale
@@ -15,7 +15,7 @@ norme:
   breve: Sicurezza nei cantieri (disciplina regionale)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2009;2
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2009;2"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -32,7 +32,7 @@ norme:
   breve: Linee vita e misure contro le cadute dall'alto sulle coperture
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/844&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/844&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -52,7 +52,7 @@ norme:
   breve: Primo atto regionale sulle linee vita (sostituito)
   urn: null
   celex: null
-  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-pubblicati/2014/gennaio-periodico-parte-seconda-1a-quindicina-ii-fascicolo.2014-01-14.3223582229/bollettino_view/++widget++form.widgets.pdf_firmato/@@download
+  url: "https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-pubblicati/2014/gennaio-periodico-parte-seconda-1a-quindicina-ii-fascicolo.2014-01-14.3223582229/bollettino_view/++widget++form.widgets.pdf_firmato/@@download"
   fonte: burert
   stato: abrogato
   sostituito_da: dgr-er-2015-699
@@ -69,7 +69,7 @@ norme:
   breve: Piano regionale amianto
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/1845&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/1845&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -84,7 +84,7 @@ norme:
   breve: Linee guida regionali legionella (valutazione del rischio, strutture sanitarie)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/746&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/746&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -101,7 +101,7 @@ norme:
   breve: Legge regionale sismica (autorizzazione e deposito dei progetti strutturali)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2008;19
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2008;19"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -111,13 +111,68 @@ norme:
   - emilia_romagna
   tecnodb:
   - Edilizia/strutture/leggi/LR 30 10 08 n 19 TC con LR 6 09 sismica.pdf
+- chiave: dgr-er-2017-35
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 23 gennaio 2017, n. 35
+  titolo: Disposizioni per la formazione dei responsabili e addetti dei servizi di prevenzione e protezione. recepimento accordo
+    stato-regioni e province autonome di trento e bolzano 7 luglio 2016 - art. 32, d.lgs. 81/2008 e s.m.i.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/28&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2019-1071
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 1° luglio 2019, n. 1071
+  titolo: Approvazione delle linee guida per la microraccolta dell'amianto "azione 6.2.1.3 del piano amianto della regione
+    emilia - romagna (promuovere procedure semplificate per la rimozione e smaltimento di piccole quantità di mca in matrice
+    compatta)"
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/1096&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2025-1085
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 7 luglio 2025, n. 1085
+  titolo: 'Accordo Stato-Regioni 17 aprile 2025 relativo a percorsi formativi in materia di salute e sicurezza sul lavoro:
+    disposizioni attuative per la formazione'
+  breve: Come si realizzano in regione i corsi di sicurezza secondo l’Accordo 2025, con modelli di attestato
+  urn: null
+  celex: null
+  url: "https://bur.regione.emilia-romagna.it/area-bollettini/luglio-periodico-parte-seconda-2a-quindicina-secondo-fascicolo-1/accordo-stato-regioni-e-province-autonome-di-trento-e-bolzano-17-aprile-2025-relativo-a-percorsi-formativi-in-materia-di-salute-e-sicurezza-sul-lavoro-art-37-comma-2-d-lgs-81-2008-e-s-m-i-disposizioni-attuative-per-la-formazione"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - formazione
+  - vigenza_non_certificata
+- chiave: opgr-er-2026-72
+  tipo: determinazione_regionale
+  estremi: Ordinanza P.G.R. Emilia-Romagna 3 giugno 2026, n. 72
+  titolo: Ordinanza contingibile e urgente per motivi di igiene e sanità pubblica - misure di prevenzione per attività lavorativa
+    in condizioni di esposizione prolungata al sole
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=PPG/2026/81&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
 documenti:
 - chiave: er-sicurezza-cantieri-sico
   tipo: prassi
   estremi: 'Regione Emilia-Romagna – Codice del governo del territorio: sicurezza nei cantieri e progetto SI.CO'
   titolo: Sicurezza nei cantieri (L.R. 2/2009) e sistema SI.CO
   data: null
-  url: https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sicurezza-cantieri
+  url: "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sicurezza-cantieri"
   stato: vigente
   etichette:
   - cantieri
@@ -125,7 +180,7 @@ documenti:
 fonti_aggiornamento:
 - raccoglitore: portali
   pagine:
-  - https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sicurezza-cantieri
+  - "https://territorio.regione.emilia-romagna.it/codice-territorio/disciplina-regionale/sicurezza-cantieri"
 - raccoglitore: burert
   parole_chiave:
   - sicurezza nei cantieri

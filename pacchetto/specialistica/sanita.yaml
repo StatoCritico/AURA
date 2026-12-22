@@ -1,20 +1,20 @@
 # Elenco normativo di base per l'argomento «sanita» – Sanità (Assistente specialistico AURA).
 # Richiesta dell'utente del 19/12/2026: gruppo di leggi «Sanità» con le norme su strutture sanitarie, ospedali ed
-# edilizia sanitaria (anche quelle raccolte in TechnoDB: Edilizia/ospedali, Antincendio/attività/ospedali).
+# edilizia sanitaria (anche quelle raccolte in TecnoDB: Edilizia/ospedali, Antincendio/attività/ospedali).
 # Formato: progettazione/aura_specialistica.md. Le voci già presenti in altri argomenti (edilizia, antincendio,
 # ambiente, impianti) sono ripetute con la stessa chiave: le duplicazioni tra argomenti sono ammesse.
 # Estremi verificati il 19/12/2026 (Normattiva/ELI, Gazzetta Ufficiale, EUR-Lex, AGENAS, Conferenza Stato-Regioni);
 # 'da_verificare' = estremi o vigenza da confermare da parte dell'amministratore. Norme tecniche UNI/CEI solo come
 # riferimento (scheda senza testo).
 argomento: sanita
-versione: "2026.12.5"
+versione: 2026.12.7
 norme:
 - chiave: dlgs-1992-502
   tipo: decreto_legislativo
   estremi: D.Lgs. 30 dicembre 1992, n. 502
   titolo: Riordino della disciplina in materia sanitaria, a norma dell'articolo 1 della legge 23 ottobre 1992, n. 421
   breve: Riordino del SSN (autorizzazione e accreditamento, artt. 8-bis ss.)
-  urn: urn:nir:stato:decreto.legislativo:1992-12-30;502
+  urn: "urn:nir:stato:decreto.legislativo:1992-12-30;502"
   celex: null
   url: null
   fonte: normattiva
@@ -36,7 +36,7 @@ norme:
   breve: Requisiti minimi strutturali, tecnologici e organizzativi delle strutture sanitarie
   urn: null
   celex: null
-  url: https://www.gazzettaufficiale.it/eli/id/1997/02/20/097A1165/sg
+  url: "https://www.gazzettaufficiale.it/eli/id/1997/02/20/097A1165/sg"
   fonte: gu
   stato: vigente
   sostituito_da: null
@@ -55,7 +55,7 @@ norme:
   breve: Elementi nazionali di valutazione per l'accreditamento (efficacia sospesa fino al 31/12/2026, art. 36 L. 193/2024)
   urn: null
   celex: null
-  url: https://www.gazzettaufficiale.it/eli/id/2022/12/31/22A07418/sg
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/12/31/22A07418/sg"
   fonte: gu
   stato: vigente
   sostituito_da: null
@@ -69,7 +69,7 @@ norme:
   titolo: Legge annuale per il mercato e la concorrenza 2021
   breve: 'Concorrenza 2021: art. 15 su accreditamento e accordi contrattuali (modifiche agli artt. 8-quater e 8-quinquies
     D.Lgs. 502/1992)'
-  urn: urn:nir:stato:legge:2022-08-05;118
+  urn: "urn:nir:stato:legge:2022-08-05;118"
   celex: null
   url: null
   fonte: normattiva
@@ -83,7 +83,7 @@ norme:
   estremi: L. 16 dicembre 2024, n. 193
   titolo: Legge annuale per il mercato e la concorrenza 2023
   breve: 'Concorrenza 2023: art. 36 sospende l''efficacia del D.M. 19 dicembre 2022 sull''accreditamento'
-  urn: urn:nir:stato:legge:2024-12-16;193
+  urn: "urn:nir:stato:legge:2024-12-16;193"
   celex: null
   url: null
   fonte: normattiva
@@ -100,7 +100,7 @@ norme:
   breve: Disciplinare nazionale per la revisione dell'accreditamento (criteri, requisiti ed evidenze)
   urn: null
   celex: null
-  url: https://www.agenas.gov.it/images/agenas/accreditamento/DOC_038866_259_csr_-_4.pdf
+  url: "https://www.agenas.gov.it/images/agenas/accreditamento/DOC_038866_259_csr_-_4.pdf"
   fonte: altra
   stato: vigente
   sostituito_da: null
@@ -116,7 +116,7 @@ norme:
   breve: Adempimenti per l'accreditamento e funzionamento degli organismi tecnicamente accreditanti (OTA)
   urn: null
   celex: null
-  url: http://archivio.statoregioni.it/DettaglioDoc6479.html?IDDoc=46535&IdProv=13844&tipodoc=2&CONF=CSR
+  url: "http://archivio.statoregioni.it/DettaglioDoc6479.html?IDDoc=46535&IdProv=13844&tipodoc=2&CONF=CSR"
   fonte: altra
   stato: vigente
   sostituito_da: null
@@ -130,7 +130,7 @@ norme:
   titolo: Regolamento recante definizione degli standard qualitativi, strutturali, tecnologici e quantitativi relativi all'assistenza
     ospedaliera
   breve: Standard dell'assistenza ospedaliera
-  urn: urn:nir:stato:decreto:2015-04-02;70
+  urn: "urn:nir:stato:decreto:2015-04-02;70"
   celex: null
   url: null
   fonte: normattiva
@@ -147,7 +147,7 @@ norme:
   titolo: Regolamento recante la definizione di modelli e standard per lo sviluppo dell'assistenza territoriale nel Servizio
     sanitario nazionale
   breve: Standard dell'assistenza territoriale (Case e Ospedali di comunità)
-  urn: urn:nir:stato:decreto:2022-05-23;77
+  urn: "urn:nir:stato:decreto:2022-05-23;77"
   celex: null
   url: null
   fonte: normattiva
@@ -181,7 +181,7 @@ norme:
   estremi: L. 11 marzo 1988, n. 67
   titolo: Disposizioni per la formazione del bilancio annuale e pluriennale dello Stato (legge finanziaria 1988)
   breve: 'Art. 20: programma pluriennale di investimenti in edilizia sanitaria e ammodernamento tecnologico'
-  urn: urn:nir:stato:legge:1988-03-11;67
+  urn: "urn:nir:stato:legge:1988-03-11;67"
   celex: null
   url: null
   fonte: normattiva
@@ -200,7 +200,7 @@ norme:
     nel settore dell'edilizia sanitaria in riferimento al piano pluriennale di investimenti, ai sensi dell'art. 20, commi
     2 e 3, della legge finanziaria 11 marzo 1988, n. 67
   breve: Criteri di programmazione degli interventi di edilizia sanitaria (art. 20 L. 67/1988)
-  urn: urn:nir:ministero.sanita:decreto:1989-08-29;321
+  urn: "urn:nir:ministero.sanita:decreto:1989-08-29;321"
   celex: null
   url: null
   fonte: normattiva
@@ -217,7 +217,7 @@ norme:
   estremi: D.L. 2 ottobre 1993, n. 396
   titolo: Disposizioni in materia di edilizia sanitaria
   breve: Procedure dei progetti di edilizia sanitaria ex art. 20 L. 67/1988 (conv. L. 492/1993)
-  urn: urn:nir:stato:decreto.legge:1993-10-02;396
+  urn: "urn:nir:stato:decreto.legge:1993-10-02;396"
   celex: null
   url: null
   fonte: normattiva
@@ -233,7 +233,7 @@ norme:
   estremi: L. 5 giugno 1990, n. 135
   titolo: Programma di interventi urgenti per la prevenzione e la lotta contro l'AIDS
   breve: 'Programma AIDS: costruzione e ristrutturazione dei reparti di malattie infettive'
-  urn: urn:nir:stato:legge:1990-06-05;135
+  urn: "urn:nir:stato:legge:1990-06-05;135"
   celex: null
   url: null
   fonte: normattiva
@@ -285,7 +285,7 @@ norme:
   breve: Regola tecnica tradizionale delle strutture sanitarie
   urn: null
   celex: null
-  url: https://www.vigilfuoco.it/sites/default/files/2026-09/COORD_DM_18_09_2002.pdf
+  url: "https://www.vigilfuoco.it/sites/default/files/2026-09/COORD_DM_18_09_2002.pdf"
   fonte: vvf
   stato: vigente
   sostituito_da: null
@@ -307,7 +307,7 @@ norme:
   breve: Adeguamento per fasi delle strutture sanitarie esistenti e SGSA
   urn: null
   celex: null
-  url: https://www.gazzettaufficiale.it/eli/id/2015/03/25/15A02307/sg
+  url: "https://www.gazzettaufficiale.it/eli/id/2015/03/25/15A02307/sg"
   fonte: gu
   stato: vigente
   sostituito_da: null
@@ -325,7 +325,7 @@ norme:
   breve: Proroga delle scadenze del D.M. 19/3/2015
   urn: null
   celex: null
-  url: https://www.gazzettaufficiale.it/eli/id/2020/02/28/20A01267/sg
+  url: "https://www.gazzettaufficiale.it/eli/id/2020/02/28/20A01267/sg"
   fonte: gu
   stato: vigente
   sostituito_da: null
@@ -339,7 +339,7 @@ norme:
   breve: RTV V.11 Strutture sanitarie (alternativa al D.M. 18/9/2002)
   urn: null
   celex: null
-  url: https://www.gazzettaufficiale.it/eli/id/2021/04/09/21A02099/sg
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/04/09/21A02099/sg"
   fonte: gu
   stato: vigente
   sostituito_da: null
@@ -354,7 +354,7 @@ norme:
   estremi: D.M. Interno 26 ottobre 2007, n. 238
   titolo: Regolamento recante norme per la sicurezza antincendio negli eliporti ed elisuperfici
   breve: Antincendio di eliporti ed elisuperfici (anche ospedaliere)
-  urn: urn:nir:stato:decreto:2007-10-26;238
+  urn: "urn:nir:stato:decreto:2007-10-26;238"
   celex: null
   url: null
   fonte: normattiva
@@ -389,7 +389,7 @@ norme:
   titolo: Attuazione della direttiva 2001/83/CE (e successive direttive di modifica) relativa ad un codice comunitario concernente
     i medicinali per uso umano, nonché della direttiva 2003/94/CE
   breve: 'Codice dei medicinali per uso umano (anche gas medicinali: produzione, distribuzione, farmacovigilanza)'
-  urn: urn:nir:stato:decreto.legislativo:2006-04-24;219
+  urn: "urn:nir:stato:decreto.legislativo:2006-04-24;219"
   celex: null
   url: null
   fonte: normattiva
@@ -425,7 +425,7 @@ norme:
     (CE) n. 178/2002 e il regolamento (CE) n. 1223/2009 e che abroga le direttive 90/385/CEE e 93/42/CEE del Consiglio, anche
     ai sensi dell'articolo 15 della legge 22 aprile 2021, n. 53
   breve: Adeguamento nazionale al regolamento dispositivi medici
-  urn: urn:nir:stato:decreto.legislativo:2022-08-05;137
+  urn: "urn:nir:stato:decreto.legislativo:2022-08-05;137"
   celex: null
   url: null
   fonte: normattiva
@@ -439,7 +439,7 @@ norme:
   estremi: D.Lgs. 24 febbraio 1997, n. 46
   titolo: Attuazione della direttiva 93/42/CEE, concernente i dispositivi medici
   breve: Vecchia disciplina dei dispositivi medici (superata dal Reg. UE 2017/745 e dal D.Lgs. 137/2022)
-  urn: urn:nir:stato:decreto.legislativo:1997-02-24;46
+  urn: "urn:nir:stato:decreto.legislativo:1997-02-24;46"
   celex: null
   url: null
   fonte: normattiva
@@ -458,7 +458,7 @@ norme:
     l'approvvigionamento, il controllo, la lavorazione, la conservazione, lo stoccaggio e la distribuzione di tessuti e cellule
     umani
   breve: 'Istituti dei tessuti e cell factory: requisiti di qualità e sicurezza (locali a contaminazione controllata)'
-  urn: urn:nir:stato:decreto.legislativo:2007-11-06;191
+  urn: "urn:nir:stato:decreto.legislativo:2007-11-06;191"
   celex: null
   url: null
   fonte: normattiva
@@ -477,7 +477,7 @@ norme:
     96/29/Euratom, 97/43/Euratom e 2003/122/Euratom e riordino della normativa di settore in attuazione dell'articolo 20,
     comma 1, lettera a), della legge 4 ottobre 2019, n. 117
   breve: 'Radioprotezione (anche esposizioni mediche: radiologia, medicina nucleare, radioterapia)'
-  urn: urn:nir:stato:decreto.legislativo:2020-07-31;101
+  urn: "urn:nir:stato:decreto.legislativo:2020-07-31;101"
   celex: null
   url: null
   fonte: normattiva
@@ -496,7 +496,7 @@ norme:
     ionizzanti, 2009/71/Euratom in materia di sicurezza nucleare degli impianti nucleari e 2011/70/Euratom in materia di gestione
     sicura del combustibile esaurito e dei rifiuti radioattivi derivanti da attività civili
   breve: Radiazioni ionizzanti (previgente)
-  urn: urn:nir:stato:decreto.legislativo:1995-03-17;230
+  urn: "urn:nir:stato:decreto.legislativo:1995-03-17;230"
   celex: null
   url: null
   fonte: normattiva
@@ -514,7 +514,7 @@ norme:
   breve: Standard di sicurezza dei siti di risonanza magnetica
   urn: null
   celex: null
-  url: https://www.gazzettaufficiale.it/eli/id/2021/03/16/21A01353/sg
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/03/16/21A01353/sg"
   fonte: gu
   stato: vigente
   sostituito_da: null
@@ -529,9 +529,9 @@ norme:
   breve: Vecchi standard per la risonanza magnetica
   urn: null
   celex: null
-  url: https://www.gazzettaufficiale.it/eli/id/1991/08/20/091A3652/sg
+  url: "https://www.gazzettaufficiale.it/eli/id/1991/08/20/091A3652/sg"
   fonte: gu
-  stato: da_verificare
+  stato: abrogato
   sostituito_da: dm-2021-01-14-rm
   etichette:
   - ospedali
@@ -546,9 +546,9 @@ norme:
   breve: Aggiornamento dei vecchi standard RM
   urn: null
   celex: null
-  url: https://www.gazzettaufficiale.it/eli/id/1993/08/11/093A4418/sg
+  url: "https://www.gazzettaufficiale.it/eli/id/1993/08/11/093A4418/sg"
   fonte: gu
-  stato: da_verificare
+  stato: abrogato
   sostituito_da: dm-2021-01-14-rm
   etichette:
   - ospedali
@@ -561,7 +561,7 @@ norme:
   titolo: Regolamento recante disciplina della gestione dei rifiuti sanitari a norma dell'articolo 24 della legge 31 luglio
     2002, n. 179
   breve: Rifiuti sanitari (strutture sanitarie)
-  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:2003-07-15;254
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:2003-07-15;254"
   celex: null
   url: null
   fonte: normattiva
@@ -581,7 +581,7 @@ norme:
   breve: Linee guida nazionali legionellosi
   urn: null
   celex: null
-  url: http://www.salute.gov.it/imgs/C_17_pubblicazioni_2362_allegato.pdf
+  url: "http://www.salute.gov.it/imgs/C_17_pubblicazioni_2362_allegato.pdf"
   fonte: altra
   stato: vigente
   sostituito_da: null
@@ -596,7 +596,7 @@ norme:
   estremi: D.P.R. 10 settembre 1990, n. 285
   titolo: Approvazione del regolamento di polizia mortuaria
   breve: Regolamento di polizia mortuaria (camere mortuarie, sale autoptiche)
-  urn: urn:nir:stato:decreto.del.presidente.della.repubblica:1990-09-10;285
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1990-09-10;285"
   celex: null
   url: null
   fonte: normattiva
@@ -615,7 +615,7 @@ norme:
   breve: Standard di sicurezza e igiene del reparto operatorio
   urn: null
   celex: null
-  url: null
+  url: "https://www.inail.it/content/dam/inail-hub-site/documenti/2017/09/All1.pdf"
   fonte: altra
   stato: vigente
   sostituito_da: null
@@ -781,6 +781,1623 @@ norme:
   - Impianti elettrici/distribuzione/CEI/Cei64-8-2 Impianti elettrici utilizzatri non sup 1000V-definizioni.pdf
   - Impianti elettrici/distribuzione/CEI/Cei64-8-3 Impianti elettrici utilizzatri non sup 1000V-caratteristiche generali.pdf
   - Impianti elettrici/distribuzione/CEI/Cei64-8-4 Impianti elettrici utilizzatri non sup 1000V-prescrizioni per la sicurezza.pdf
+- chiave: accordo-2003-11-26-strutture-veterinarie
+  tipo: linee_guida
+  estremi: Accordo Conferenza Stato-Regioni 26 novembre 2003
+  titolo: Accordo per la definizione dei requisiti strutturali, tecnologici ed organizzativi minimi richiesti per l'erogazione
+    delle prestazioni veterinarie da parte di strutture pubbliche e private
+  breve: Requisiti di ambulatori, cliniche e laboratori veterinari, anche delle AUSL
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2003/12/23/03A13288/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - veterinaria
+  - requisiti
+  - vigenza_non_certificata
+- chiave: accordo-2010-12-16-242-csr
+  tipo: linee_guida
+  estremi: Accordo Conferenza Stato-Regioni 16 dicembre 2010 (Rep. atti n. 242/CSR)
+  titolo: Accordo sui requisiti minimi organizzativi, strutturali e tecnologici delle attività sanitarie dei servizi trasfusionali
+    e delle unità di raccolta
+  breve: Requisiti dei servizi trasfusionali; aggiornato dall'accordo 29/CSR del 25/3/2021
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2011/05/17/11A06076/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasfusionale
+  - requisiti
+  - vigenza_non_certificata
+- chiave: accordo-2020-07-27-118-csr
+  tipo: linee_guida
+  estremi: Accordo Conferenza Stato-Regioni 27 luglio 2020 (Rep. atti n. 118/CSR)
+  titolo: Accreditamento delle reti di cure palliative
+  breve: Requisiti di accreditamento della rete di cure palliative per adulti
+  urn: null
+  celex: null
+  url: "https://www.statoregioni.it/media/2815/p-2-csr-atto-rep-n-118-27lug2020.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cure_palliative
+  - hospice
+  - accreditamento
+- chiave: accordo-2020-07-27-119-csr
+  tipo: linee_guida
+  estremi: Accordo Conferenza Stato-Regioni 27 luglio 2020 (Rep. atti n. 119/CSR)
+  titolo: Accreditamento della rete di terapia del dolore
+  breve: Requisiti di accreditamento della rete di terapia del dolore
+  urn: null
+  celex: null
+  url: "https://www.statoregioni.it/media/2816/p-3-csr-atto-rep-n-119-27lug2020.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cure_palliative
+  - accreditamento
+- chiave: accordo-2021-03-25-29-csr
+  tipo: linee_guida
+  estremi: Accordo Conferenza Stato-Regioni 25 marzo 2021 (Rep. atti n. 29/CSR)
+  titolo: Aggiornamento e revisione dell'Accordo Stato-Regioni 16 dicembre 2010 (rep. atti n. 242/CSR) sui requisiti minimi
+    dei servizi trasfusionali e delle unità di raccolta
+  breve: Requisiti vigenti dei servizi trasfusionali e modello per le visite di verifica
+  urn: null
+  celex: null
+  url: "https://www.statoregioni.it/media/3418/p-5-csr-rep-29-25mar2021.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasfusionale
+  - requisiti
+  - vigenza_non_certificata
+- chiave: accordo-2021-03-25-30-csr
+  tipo: linee_guida
+  estremi: Accordo Conferenza Stato-Regioni 25 marzo 2021 (Rep. atti n. 30/CSR)
+  titolo: Accreditamento della rete di terapia del dolore e cure palliative pediatriche
+  breve: Requisiti di accreditamento della rete pediatrica e degli hospice pediatrici
+  urn: null
+  celex: null
+  url: "https://www.statoregioni.it/media/3435/p-6-csr-rep-30-25mar2021.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - cure_palliative
+  - hospice
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: accordo-2021-05-05-49-csr
+  tipo: linee_guida
+  estremi: Accordo Conferenza Stato-Regioni 5 maggio 2021 (Rep. atti n. 49/CSR)
+  titolo: Revisione dell'Accordo Stato-Regioni 10 luglio 2003 sui requisiti minimi e le linee guida di accreditamento delle
+    strutture del programma di trapianto di cellule staminali emopoietiche
+  breve: Requisiti di camere e laboratori per il trapianto di cellule staminali
+  urn: null
+  celex: null
+  url: "https://www.statoregioni.it/media/3528/p-2-csr-atto-rep-n-49-5mag2021.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trapianti
+  - requisiti
+  - vigenza_non_certificata
+- chiave: agenas-2022-metaprogetto-casa-comunita
+  tipo: linee_guida
+  estremi: AGENAS, Quaderno di Monitor 2022 - Metaprogetto Casa di Comunità
+  titolo: Documento di indirizzo per il Metaprogetto della Casa di Comunità
+  breve: Aree funzionali, superfici e schemi distributivi delle case di comunità
+  urn: null
+  celex: null
+  url: "https://www.agenas.gov.it/images/agenas/In%20primo%20piano/TERRITORIO/Quaderni_di_Monitor_Documento_metaprogetto_stampa.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - progettazione
+  - pnrr
+  - vigenza_non_certificata
+- chiave: agenas-metaprogetto-ospedale-comunita
+  tipo: linee_guida
+  estremi: AGENAS - Metaprogetto Ospedale di Comunità
+  titolo: Documento di indirizzo per il metaprogetto dell'Ospedale di Comunità
+  breve: Indicazioni progettuali e funzionali per gli ospedali di comunità
+  urn: null
+  celex: null
+  url: "https://www.agenas.gov.it/aree-tematiche/comunicazione/primo-piano/2160-documento-di-indirizzo-per-il-metaprogetto-dell-ospedale-di-comunit%C3%A0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - progettazione
+  - pnrr
+  - vigenza_non_certificata
+- chiave: com-ue-2022-c-247-01
+  tipo: linee_guida
+  estremi: Comunicazione della Commissione 2022/C 247/01
+  titolo: La guida blu all'attuazione della normativa UE sui prodotti 2022
+  breve: 'Guida blu: ruoli, marcatura CE, dichiarazione UE, immissione sul mercato e messa in servizio, prodotti modificati'
+  urn: null
+  celex: null
+  url: "https://publications.europa.eu/resource/celex/52022XC0629%2804%29"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - marcatura_ce
+  - guida
+  - vigenza_non_certificata
+- chiave: dec-2021-1182
+  tipo: decisione_ue
+  estremi: Decisione di esecuzione (UE) 2021/1182
+  titolo: Decisione di esecuzione (UE) 2021/1182 della Commissione del 16 luglio 2021 relativa alle norme armonizzate per
+    i dispositivi medici redatte a sostegno del regolamento (UE) 2017/745 del Parlamento europeo e del Consiglio
+  breve: Elenco vigente delle norme armonizzate per i dispositivi medici (sterilizzazione, valutazione biologica, guanti,
+    teli)
+  urn: null
+  celex: 32021D1182
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - norme_armonizzate
+  - dispositivi_medici
+- chiave: dir-1993-42
+  tipo: direttiva_ue
+  estremi: Direttiva 93/42/CEE
+  titolo: Direttiva 93/42/CEE del Consiglio, del 14 giugno 1993, concernente i dispositivi medici
+  breve: Dispositivi medici (previgente)
+  urn: null
+  celex: 31993L0042
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: reg-ue-2017-745 (Reg. (UE) 2017/745)
+  etichette:
+  - dispositivi_medici
+  - gas_medicinali
+- chiave: dir-1998-8
+  tipo: direttiva_ue
+  estremi: Direttiva 98/8/CE
+  titolo: Direttiva 98/8/CE del Parlamento europeo e del Consiglio del 16 febbraio 1998 relativa all'immissione sul mercato
+    dei biocidi
+  breve: Biocidi (previgente)
+  urn: null
+  celex: 31998L0008
+  url: null
+  fonte: eurlex
+  stato: abrogato
+  sostituito_da: reg-ue-2012-528 (Reg. (UE) n. 528/2012)
+  etichette:
+  - biocidi
+- chiave: dir-2001-83
+  tipo: direttiva_ue
+  estremi: Direttiva 2001/83/CE
+  titolo: Direttiva 2001/83/CE del Parlamento europeo e del Consiglio, del 6 novembre 2001, recante un codice comunitario
+    relativo ai medicinali per uso umano
+  breve: 'Codice dei medicinali per uso umano: riguarda anche i gas medicinali come medicinali'
+  urn: null
+  celex: 32001L0083
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - gas_medicinali
+  - medicinali
+- chiave: dir-2010-35
+  tipo: direttiva_ue
+  estremi: Direttiva 2010/35/UE
+  titolo: Direttiva 2010/35/UE del Parlamento europeo e del Consiglio, del 16 giugno 2010, in materia di attrezzature a pressione
+    trasportabili e che abroga le direttive del Consiglio 76/767/CEE, 84/525/CEE, 84/526/CEE, 84/527/CEE e 1999/36/CE
+  breve: 'TPED: bombole e recipienti trasportabili (gas medicinali e tecnici, estintori), marchio Pi'
+  urn: null
+  celex: 32010L0035
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pressione
+  - gas_medicinali
+  - bombole
+- chiave: dir-2011-65
+  tipo: direttiva_ue
+  estremi: Direttiva 2011/65/UE
+  titolo: Direttiva 2011/65/UE del Parlamento europeo e del Consiglio, dell’ 8 giugno 2011, sulla restrizione dell’uso di
+    determinate sostanze pericolose nelle apparecchiature elettriche ed elettroniche (rifusione)
+  breve: 'RoHS 2: limiti a piombo, mercurio, cadmio, ftalati nelle apparecchiature elettriche; dichiarazione UE'
+  urn: null
+  celex: 32011L0065
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rohs
+  - marcatura_ce
+  - elettrico
+- chiave: dir-2013-51
+  tipo: direttiva_ue
+  estremi: Direttiva 2013/51/Euratom
+  titolo: Direttiva 2013/51/Euratom del Consiglio, del 22 ottobre 2013, che stabilisce requisiti per la tutela della salute
+    della popolazione relativamente alle sostanze radioattive presenti nelle acque destinate al consumo umano
+  breve: Sostanze radioattive nell'acqua potabile (radon, trizio, dose indicativa)
+  urn: null
+  celex: 32013L0051
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acqua_potabile
+  - radioattivita
+- chiave: dir-2014-30
+  tipo: direttiva_ue
+  estremi: Direttiva 2014/30/UE
+  titolo: Direttiva 2014/30/UE del Parlamento europeo e del Consiglio, del 26 febbraio 2014, concernente l’armonizzazione
+    delle legislazioni degli Stati membri relative alla compatibilità elettromagnetica (rifusione)
+  breve: 'EMC: disturbi elettromagnetici di apparecchi e impianti fissi, documentazione. Recepimento: D.Lgs. 194/2007 come
+    modificato'
+  urn: null
+  celex: 32014L0030
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - emc
+  - marcatura_ce
+  - elettrico
+- chiave: dir-2020-2184
+  tipo: direttiva_ue
+  estremi: Direttiva (UE) 2020/2184
+  titolo: Direttiva (UE) 2020/2184 del Parlamento europeo e del Consiglio del 16 dicembre 2020 concernente la qualità delle
+    acque destinate al consumo umano (rifusione)
+  breve: 'Acqua potabile: parametri, rischio nelle reti interne, legionella, materiali a contatto. Recepita dal D.Lgs. 18/2023'
+  urn: null
+  celex: 32020L2184
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acqua_potabile
+  - legionella
+- chiave: dir-ue-2013-59
+  tipo: direttiva_ue
+  estremi: Direttiva 2013/59/Euratom
+  titolo: Norme fondamentali di sicurezza relative alla protezione contro i pericoli derivanti dall'esposizione alle radiazioni
+    ionizzanti
+  breve: Direttiva sulla radioprotezione, recepita dal D.Lgs. 101/2020
+  urn: null
+  celex: 32013L0059
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radioprotezione
+- chiave: dl-1998-450
+  tipo: decreto_legge
+  estremi: D.L. 28 dicembre 1998, n. 450
+  titolo: Disposizioni per assicurare interventi urgenti di attuazione del Piano sanitario nazionale 1998-2000
+  breve: 'Art. 1: programma e finanziamento per realizzare gli hospice'
+  urn: "urn:nir:stato:decreto.legge:1998-12-28;450"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - hospice
+  - edilizia_sanitaria
+- chiave: dl-2011-211
+  tipo: decreto_legge
+  estremi: D.L. 22 dicembre 2011, n. 211
+  titolo: Interventi urgenti per il contrasto della tensione detentiva determinata dal sovraffollamento delle carceri
+  breve: 'Art. 3-ter: superamento degli OPG, REMS e relativi fondi per l''edilizia'
+  urn: "urn:nir:stato:decreto.legge:2011-12-22;211"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rems
+  - edilizia_sanitaria
+- chiave: dl-2012-158
+  tipo: decreto_legge
+  estremi: D.L. 13 settembre 2012, n. 158
+  titolo: Disposizioni urgenti per promuovere lo sviluppo del Paese mediante un più alto livello di tutela della salute
+  breve: 'Decreto Balduzzi. Art. 6: edilizia sanitaria, prevenzione incendi nelle strutture sanitarie, OPG'
+  urn: "urn:nir:stato:decreto.legge:2012-09-13;158"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+  - antincendio
+- chiave: dl-2014-52
+  tipo: decreto_legge
+  estremi: D.L. 31 marzo 2014, n. 52
+  titolo: Disposizioni urgenti in materia di superamento degli ospedali psichiatrici giudiziari
+  breve: Chiusura degli OPG e passaggio alle REMS
+  urn: "urn:nir:stato:decreto.legge:2014-03-31;52"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rems
+- chiave: dl-2016-113
+  tipo: decreto_legge
+  estremi: D.L. 24 giugno 2016, n. 113
+  titolo: Misure finanziarie urgenti per gli enti territoriali e il territorio
+  breve: 'Art. 21-bis: semplifica l''autorizzazione delle risonanze magnetiche fino a 4 tesla'
+  urn: "urn:nir:stato:decreto.legge:2016-06-24;113"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - risonanza_magnetica
+- chiave: dl-2020-34
+  tipo: decreto_legge
+  estremi: D.L. 19 maggio 2020, n. 34
+  titolo: Misure urgenti in materia di salute, sostegno al lavoro e all'economia, nonché di politiche sociali connesse all'emergenza
+    epidemiologica da COVID-19
+  breve: 'Art. 2: riordino della rete ospedaliera, terapie intensive e semintensive, percorsi di pronto soccorso'
+  urn: "urn:nir:stato:decreto.legge:2020-05-19;34"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rete_ospedaliera
+  - edilizia_sanitaria
+- chiave: dl-2026-19
+  tipo: decreto_legge
+  estremi: D.L. 19 febbraio 2026, n. 19
+  titolo: Ulteriori disposizioni urgenti per l'attuazione del Piano nazionale di ripresa e resilienza (PNRR) e in materia
+    di politiche di coesione
+  breve: 'Art. 26, comma 3, lett. b): interviene sulla sospensione delle nuove regole di accreditamento (art. 36 L. 193/2024)'
+  urn: "urn:nir:stato:decreto.legge:2026-02-19;19"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - pnrr
+- chiave: dl-2026-32
+  tipo: decreto_legge
+  estremi: D.L. 11 marzo 2026, n. 32
+  titolo: Disposizioni urgenti in materia di commissari straordinari e concessioni
+  breve: 'Convertito dalla L. 71/2026: l''art. 6-bis consente di rilasciare insieme autorizzazione e accreditamento di case
+    e ospedali di comunità PNRR'
+  urn: "urn:nir:stato:decreto.legge:2026-03-11;32"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - pnrr
+  - territoriale
+- chiave: dlgs-1999-229
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 19 giugno 1999, n. 229
+  titolo: Norme per la razionalizzazione del Servizio sanitario nazionale, a norma dell'articolo 1 della legge 30 novembre
+    1998, n. 419
+  breve: 'Riforma ter: introduce nel D.Lgs. 502/1992 gli artt. 8-bis e seguenti su autorizzazione, accreditamento e accordi
+    contrattuali'
+  urn: "urn:nir:stato:decreto.legislativo:1999-06-19;229"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+- chiave: dlgs-2000-254
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 28 luglio 2000, n. 254
+  titolo: Disposizioni correttive ed integrative del decreto legislativo 19 giugno 1999, n. 229, per il potenziamento delle
+    strutture per l'attività libero-professionale dei dirigenti sanitari
+  breve: Fondi e programmi per gli spazi della libera professione intramoenia
+  urn: "urn:nir:stato:decreto.legislativo:2000-07-28;254"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+- chiave: dlgs-2007-207
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 9 novembre 2007, n. 207
+  titolo: Attuazione della direttiva 2005/61/CE
+  breve: 'Sangue: tracciabilità e notifica di reazioni e incidenti gravi'
+  urn: "urn:nir:stato:decreto.legislativo:2007-11-09;207"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasfusionale
+- chiave: dlgs-2007-208
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 9 novembre 2007, n. 208
+  titolo: Attuazione della direttiva 2005/62/CE
+  breve: 'Sangue: norme e specifiche del sistema di qualità dei servizi trasfusionali, locali e apparecchiature compresi'
+  urn: "urn:nir:stato:decreto.legislativo:2007-11-09;208"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasfusionale
+  - requisiti
+- chiave: dlgs-2007-261
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 20 dicembre 2007, n. 261
+  titolo: Revisione del decreto legislativo 19 agosto 2005, n. 191, recante attuazione della direttiva 2002/98/CE
+  breve: 'Qualità e sicurezza del sangue: autorizzazione e ispezione delle strutture trasfusionali'
+  urn: "urn:nir:stato:decreto.legislativo:2007-12-20;261"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasfusionale
+- chiave: dlgs-2010-16
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 25 gennaio 2010, n. 16
+  titolo: Attuazione delle direttive 2006/17/CE e 2006/86/CE
+  breve: 'Tessuti e cellule: prescrizioni tecniche, locali e qualità dell''aria (integra il D.Lgs. 191/2007)'
+  urn: "urn:nir:stato:decreto.legislativo:2010-01-25;16"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - tessuti_cellule
+  - requisiti
+- chiave: dlgs-2018-19
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 19 marzo 2018, n. 19
+  titolo: Attuazione della direttiva (UE) 2016/1214
+  breve: 'Sistemi di qualità dei servizi trasfusionali: rinvio alle linee direttrici GPGs'
+  urn: "urn:nir:stato:decreto.legislativo:2018-03-19;19"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasfusionale
+- chiave: dlgs-2022-138
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 5 agosto 2022, n. 138
+  titolo: Disposizioni per l'adeguamento della normativa nazionale alle disposizioni del regolamento (UE) 2017/746
+  breve: 'Dispositivi medico-diagnostici in vitro: regole nazionali per laboratori e istituzioni sanitarie'
+  urn: "urn:nir:stato:decreto.legislativo:2022-08-05;138"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - dispositivi_medici
+  - laboratori
+- chiave: dlgs-2022-203
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 25 novembre 2022, n. 203
+  titolo: Disposizioni integrative e correttive al decreto legislativo 31 luglio 2020, n. 101
+  breve: Correttivo del decreto sulla radioprotezione
+  urn: "urn:nir:stato:decreto.legislativo:2022-11-25;203"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radioprotezione
+- chiave: dlgs-2023-218
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 7 dicembre 2023, n. 218
+  titolo: Adeguamento della normativa nazionale alle disposizioni del regolamento (UE) 2019/6 sui medicinali veterinari
+  breve: 'Medicinali veterinari: regole anche per scorte e strutture veterinarie'
+  urn: "urn:nir:stato:decreto.legislativo:2023-12-07;218"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - veterinaria
+- chiave: dlgs-2024-29
+  tipo: decreto_legislativo
+  estremi: D.Lgs. 15 marzo 2024, n. 29
+  titolo: Disposizioni in materia di politiche in favore delle persone anziane
+  breve: 'Non autosufficienza: riforma dei servizi residenziali e semiresidenziali e dei loro requisiti'
+  urn: "urn:nir:stato:decreto.legislativo:2024-03-15;29"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - anziani
+- chiave: dm-1992-01-29-alte-specialita
+  tipo: dm
+  estremi: D.M. Sanità 29 gennaio 1992
+  titolo: Elenco delle alte specialità e fissazione dei requisiti necessari alle strutture sanitarie per l'esercizio delle
+    attività di alta specialità
+  breve: Requisiti delle strutture di alta specialità
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1992/02/01/092A0430/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - requisiti
+  - rete_ospedaliera
+  - vigenza_non_certificata
+- chiave: dm-2001-05-21-308
+  tipo: dm
+  estremi: D.M. 21 maggio 2001, n. 308
+  titolo: Regolamento concernente "Requisiti minimi strutturali e organizzativi per l'autorizzazione all'esercizio dei servizi
+    e delle strutture a ciclo residenziale e semiresidenziale, a norma dell'articolo 11 della legge 8 novembre 2000, n. 328"
+  breve: Requisiti minimi nazionali di comunità, case alloggio e centri diurni sociali e sociosanitari
+  urn: "urn:nir:stato:decreto:2001-05-21;308"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - requisiti
+- chiave: dm-2012-10-01-rems
+  tipo: dm
+  estremi: D.M. Salute 1 ottobre 2012
+  titolo: Requisiti strutturali, tecnologici e organizzativi delle strutture residenziali destinate ad accogliere le persone
+    cui sono applicate le misure di sicurezza del ricovero in ospedale psichiatrico giudiziario e dell'assegnazione a casa
+    di cura e custodia
+  breve: Requisiti minimi delle REMS
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2012/11/19/12A12296/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rems
+  - requisiti
+  - vigenza_non_certificata
+- chiave: dm-2015-11-02-sangue
+  tipo: dm
+  estremi: D.M. Salute 2 novembre 2015
+  titolo: Disposizioni relative ai requisiti di qualità e sicurezza del sangue e degli emocomponenti
+  breve: Requisiti di qualità e sicurezza, conservazione e trasporto del sangue
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2015/12/28/15A09709/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasfusionale
+  - vigenza_non_certificata
+- chiave: dm-2018-08-10-rm
+  tipo: dm
+  estremi: D.M. Salute 10 agosto 2018
+  titolo: Determinazione degli standard di sicurezza e impiego per le apparecchiature a risonanza magnetica
+  breve: 'Vecchi standard di sicurezza RM: abrogano i D.M. del 1991 e 1993'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/10/10/18A06555/sg"
+  fonte: gu
+  stato: abrogato
+  sostituito_da: D.M. Salute 14 gennaio 2021
+  etichette:
+  - risonanza_magnetica
+- chiave: dm-2022-01-20-pnrr-m6
+  tipo: dm
+  estremi: D.M. Salute 20 gennaio 2022
+  titolo: Ripartizione programmatica delle risorse alle regioni e alle province autonome per i progetti del Piano nazionale
+    di ripresa e resilienza e del Piano per gli investimenti complementari
+  breve: 'Riparto Missione 6: case e ospedali di comunità, COT, apparecchiature, ospedale sicuro'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/03/09/22A01552/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pnrr
+  - edilizia_sanitaria
+  - territoriale
+  - vigenza_non_certificata
+- chiave: dm-2022-04-29-assistenza-domiciliare
+  tipo: dm
+  estremi: D.M. Salute 29 aprile 2022
+  titolo: Approvazione delle linee guida organizzative contenenti il «Modello digitale per l'attuazione dell'assistenza domiciliare»
+  breve: Modello organizzativo con COT e telemedicina
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/05/24/22A03098/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - telemedicina
+  - territoriale
+  - pnrr
+  - vigenza_non_certificata
+- chiave: dm-2022-09-21-telemedicina
+  tipo: dm
+  estremi: D.M. Salute 21 settembre 2022
+  titolo: Approvazione delle linee guida per i servizi di telemedicina - Requisiti funzionali e livelli di servizio
+  breve: Requisiti funzionali dei servizi di telemedicina
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/11/02/22A06184/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - telemedicina
+  - vigenza_non_certificata
+- chiave: dm-2022-09-30-telemedicina
+  tipo: dm
+  estremi: D.M. Salute 30 settembre 2022
+  titolo: Procedure di selezione delle soluzioni di telemedicina e diffusione sul territorio nazionale e adozione delle Linee
+    di indirizzo per i servizi di telemedicina
+  breve: Servizi minimi e indirizzi per la telemedicina
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/12/22/22A07125/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - telemedicina
+  - vigenza_non_certificata
+- chiave: dm-2023-09-26-proroga-accreditamento
+  tipo: dm
+  estremi: D.M. Salute 26 settembre 2023
+  titolo: Proroga dei termini di cui all'art. 5, comma 1, del decreto 19 dicembre 2022
+  breve: Prima proroga per adeguare le regole regionali di accreditamento
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/09/29/23A05458/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: dm-2025-07-01-incidenti-dispositivi
+  tipo: dm
+  estremi: D.M. Salute 1 luglio 2025
+  titolo: Termini e modalità di segnalazione degli incidenti che coinvolgono i dispositivi medici e i dispositivi dell'allegato
+    XVI del regolamento (UE) 2017/745
+  breve: Chi segnala gli incidenti con dispositivi medici, come e quando
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/09/19/25A05071/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - dispositivi_medici
+  - vigenza_non_certificata
+- chiave: dm-2026-01-26-hta
+  tipo: dm
+  estremi: D.M. Salute 26 gennaio 2026
+  titolo: Adozione del Programma nazionale HTA dispositivi medici 2026-2028
+  breve: 'Valutazione delle tecnologie sanitarie: programma triennale dei dispositivi medici'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/07/07/26A03270/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - hta
+  - dispositivi_medici
+  - vigenza_non_certificata
+- chiave: dm-2026-02-16-ospedale-sicuro
+  tipo: dm
+  estremi: D.M. Salute 16 febbraio 2026
+  titolo: Modifiche alla tabella 2 dell'allegato 1 del decreto 20 gennaio 2022, relativamente alle linee di investimento «Verso
+    un ospedale sicuro» del PNC e M6C2-I2.2.b
+  breve: Cambia il riparto dei fondi per l'adeguamento sismico degli ospedali
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/03/16/26A01228/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pnrr
+  - sismica
+  - edilizia_sanitaria
+  - vigenza_non_certificata
+- chiave: dm-2026-06-30-adi
+  tipo: dm
+  estremi: D.M. Salute 30 giugno 2026
+  titolo: Ripartizione delle risorse residue relative all'investimento M6C1 1.2.1 «Casa come primo luogo di cura (ADI)» del
+    PNRR
+  breve: Riparto delle risorse residue per l'assistenza domiciliare
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/08/11/26A03983/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pnrr
+  - territoriale
+  - vigenza_non_certificata
+- chiave: dm-2026-07-27-apparecchiature-mmg
+  tipo: dm
+  estremi: D.M. Salute 27 luglio 2026
+  titolo: Programma straordinario di investimenti in sanità - Fabbisogno apparecchiature sanitarie di supporto ai medici di
+    medicina generale e pediatri di libera scelta
+  breve: Apparecchiature per i medici di base, anche nelle case della comunità
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/09/22/26A04926/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - apparecchiature
+  - territoriale
+  - vigenza_non_certificata
+- chiave: dm-2026-08-03-lea
+  tipo: dm
+  estremi: D.M. Salute 3 agosto 2026
+  titolo: Primo aggiornamento del decreto del Presidente del Consiglio dei ministri 12 gennaio 2017, in materia di livelli
+    essenziali di assistenza
+  breve: Primo aggiornamento dei LEA per decreto ministeriale
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/09/30/26A05137/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lea
+  - vigenza_non_certificata
+- chiave: dm-2026-09-15-stupefacenti
+  tipo: dm
+  estremi: D.M. Salute 15 settembre 2026
+  titolo: Definizione delle misure minime uniformi per la sicurezza, la custodia, la tracciabilità e la gestione dei medicinali
+    contenenti sostanze stupefacenti o psicotrope detenuti o utilizzati nelle strutture sanitarie pubbliche e private
+  breve: 'Custodia e tracciabilità degli stupefacenti: incide su locali, armadi e controllo accessi di farmacie e reparti'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/09/25/26A04994/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - farmacia_ospedaliera
+  - sicurezza
+  - vigenza_non_certificata
+- chiave: dpcm-2000-01-20-hospice
+  tipo: dpcm
+  estremi: D.P.C.M. 20 gennaio 2000
+  titolo: Atto di indirizzo e coordinamento recante requisiti strutturali, tecnologici ed organizzativi minimi per i centri
+    residenziali di cure palliative
+  breve: Requisiti minimi degli hospice
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2000/03/21/000A3154/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - hospice
+  - requisiti
+  - vigenza_non_certificata
+- chiave: dpcm-2017-01-12-lea
+  tipo: dpcm
+  estremi: D.P.C.M. 12 gennaio 2017
+  titolo: Definizione e aggiornamento dei livelli essenziali di assistenza, di cui all'articolo 1, comma 7, del decreto legislativo
+    30 dicembre 1992, n. 502
+  breve: Livelli essenziali di assistenza, compresa l'assistenza residenziale e semiresidenziale
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2017/03/18/17A02015/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lea
+  - sociosanitario
+  - vigenza_non_certificata
+- chiave: dpcm-2026-08-07-lea
+  tipo: dpcm
+  estremi: D.P.C.M. 7 agosto 2026
+  titolo: Modifiche e integrazioni al decreto del Presidente del Consiglio dei ministri 12 gennaio 2017, in materia di livelli
+    essenziali di assistenza
+  breve: Aggiorna i LEA
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/09/30/26A05138/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lea
+  - vigenza_non_certificata
+- chiave: dpr-1994-04-07-salute-mentale
+  tipo: dpr
+  estremi: D.P.R. 7 aprile 1994
+  titolo: Approvazione del progetto-obiettivo "Tutela della salute mentale 1994-1996"
+  breve: Prima definizione delle strutture residenziali e semiresidenziali psichiatriche
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1994/04/22/094A2566/sg"
+  fonte: gu
+  stato: abrogato
+  sostituito_da: D.P.R. 10 novembre 1999 (progetto obiettivo 1998-2000)
+  etichette:
+  - salute_mentale
+- chiave: dpr-1994-542
+  tipo: dpr
+  estremi: D.P.R. 8 agosto 1994, n. 542
+  titolo: Regolamento recante norme per la semplificazione del procedimento di autorizzazione all'uso diagnostico di apparecchiature
+    a risonanza magnetica nucleare sul territorio nazionale
+  breve: Procedura di autorizzazione delle apparecchiature a risonanza magnetica
+  urn: "urn:nir:stato:decreto.del.presidente.della.repubblica:1994-08-08;542"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - risonanza_magnetica
+  - autorizzazione
+- chiave: dpr-1999-11-10-salute-mentale
+  tipo: dpr
+  estremi: D.P.R. 10 novembre 1999
+  titolo: Approvazione del progetto obiettivo "Tutela salute mentale 1998-2000"
+  breve: Modello del dipartimento di salute mentale e strutture residenziali fino a 20 posti
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1999/11/22/099A9917/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salute_mentale
+  - vigenza_non_certificata
+- chiave: inail-2013-siti-risonanza-magnetica
+  tipo: linee_guida
+  estremi: INAIL, edizione 2013 - Siti di risonanza magnetica
+  titolo: 'Soluzioni strutturali per la progettazione e realizzazione a regola d''arte di un sito di Risonanza Magnetica:
+    indicazioni operative'
+  breve: 'Progetto del sito RM: schermatura, ventilazione, tubo di quench'
+  urn: null
+  celex: null
+  url: "https://www.inail.it/content/dam/inail-hub-site/documenti/2016/02/378834.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - risonanza_magnetica
+  - progettazione
+  - vigenza_non_certificata
+- chiave: inail-2021-nuovi-standard-rm
+  tipo: linee_guida
+  estremi: INAIL, 2021 - Attuazione dei nuovi standard di sicurezza RM
+  titolo: 'Attuazione dei nuovi standard di sicurezza in risonanza magnetica: la comunicazione di avvenuta installazione da
+    inviare all''INAIL'
+  breve: Come fare la comunicazione di installazione dopo il D.M. 14/1/2021
+  urn: null
+  celex: null
+  url: "https://www.inail.it/content/dam/inail-hub-site/documenti/2021/06/alg-attuazione-dei-nuovi-standard-sicurezza.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - risonanza_magnetica
+  - vigenza_non_certificata
+- chiave: intesa-2020-02-20-17-csr
+  tipo: linee_guida
+  estremi: Intesa Conferenza Stato-Regioni 20 febbraio 2020 (Rep. atti n. 17/CSR)
+  titolo: Requisiti strutturali, tecnologici ed organizzativi minimi dell'Ospedale di Comunità
+  breve: Requisiti nazionali degli ospedali di comunità, recepiti dalle regioni
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=115490"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+- chiave: intesa-2021-08-04-151-csr
+  tipo: linee_guida
+  estremi: Intesa Conferenza Stato-Regioni 4 agosto 2021 (Rep. atti n. 151/CSR)
+  titolo: Proposta di requisiti strutturali, tecnologici e organizzativi minimi per l'autorizzazione all'esercizio e requisiti
+    ulteriori per l'accreditamento delle cure domiciliari
+  breve: Requisiti nazionali delle cure domiciliari, recepiti dalle regioni
+  urn: null
+  celex: null
+  url: "https://www.statoregioni.it/media/3934/p-33-csr-atto-rep-n-151.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+- chiave: intesa-2025-11-27-220-csr
+  tipo: linee_guida
+  estremi: Intesa Conferenza Stato-Regioni 27 novembre 2025 (Rep. atti n. 220/CSR)
+  titolo: Intesa sullo schema di decreto sul finanziamento della Piattaforma nazionale delle liste di attesa - Programma di
+    investimenti ex articolo 20 della legge 11 marzo 1988, n. 67
+  breve: Uso di fondi dell'art. 20 L. 67/1988 per la piattaforma liste di attesa
+  urn: null
+  celex: null
+  url: "https://www.statoregioni.it/media/i5kfnj4x/p-19-csr-atto-rep-n-220-27nov2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+  - vigenza_non_certificata
+- chiave: intesa-2026-07-23-124-csr
+  tipo: linee_guida
+  estremi: Intesa Conferenza Stato-Regioni 23 luglio 2026 (Rep. atti n. 124/CSR)
+  titolo: Intesa sullo schema di decreto concernente il Programma di investimento per iniziative urgenti di elevata utilità
+    sociale nel campo dell'edilizia sanitaria valutabili dall'INAIL
+  breve: Nuovo programma INAIL per l'edilizia sanitaria
+  urn: null
+  celex: null
+  url: "https://statoregioni.it/media/t22jvm30/p-18-csr-atto-rep-n-124-23-luglio-2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+  - inail
+  - vigenza_non_certificata
+- chiave: intesa-2026-07-23-130-csr
+  tipo: linee_guida
+  estremi: Intesa Conferenza Stato-Regioni 23 luglio 2026 (Rep. atti n. 130/CSR)
+  titolo: Intesa sullo schema di decreto sul fabbisogno di apparecchiature sanitarie dei medici di medicina generale e dei
+    pediatri, anche per le case della comunità
+  breve: Preparatoria del D.M. 27/7/2026
+  urn: null
+  celex: null
+  url: "https://statoregioni.it/media/ishp0v4h/p-fs-csr-atto-rep-n-130-23-luglio-2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - apparecchiature
+  - territoriale
+  - vigenza_non_certificata
+- chiave: l-1978-833
+  tipo: legge
+  estremi: L. 23 dicembre 1978, n. 833
+  titolo: Istituzione del servizio sanitario nazionale
+  breve: Legge istitutiva del SSN; base della vigilanza e della programmazione sanitaria
+  urn: "urn:nir:stato:legge:1978-12-23;833"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+- chiave: l-1998-448
+  tipo: legge
+  estremi: L. 23 dicembre 1998, n. 448
+  titolo: Misure di finanza pubblica per la stabilizzazione e lo sviluppo
+  breve: 'Art. 71: interventi straordinari per la riqualificazione sanitaria nei grandi centri urbani'
+  urn: "urn:nir:stato:legge:1998-12-23;448"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+- chiave: l-1999-39
+  tipo: legge
+  estremi: L. 26 febbraio 1999, n. 39
+  titolo: Conversione in legge, con modificazioni, del decreto-legge 28 dicembre 1998, n. 450
+  breve: Conversione del decreto sul programma nazionale hospice
+  urn: "urn:nir:stato:legge:1999-02-26;39"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - hospice
+  - edilizia_sanitaria
+- chiave: l-2000-328
+  tipo: legge
+  estremi: L. 8 novembre 2000, n. 328
+  titolo: Legge quadro per la realizzazione del sistema integrato di interventi e servizi sociali
+  breve: 'Art. 11: autorizzazione e accreditamento di servizi e strutture sociali; base del D.M. 308/2001'
+  urn: "urn:nir:stato:legge:2000-11-08;328"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - autorizzazione
+- chiave: l-2004-40
+  tipo: legge
+  estremi: L. 19 febbraio 2004, n. 40
+  titolo: Norme in materia di procreazione medicalmente assistita
+  breve: 'Art. 10: strutture autorizzate dalle regioni con requisiti tecnico-scientifici e organizzativi'
+  urn: "urn:nir:stato:legge:2004-02-19;40"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pma
+  - autorizzazione
+- chiave: l-2005-219
+  tipo: legge
+  estremi: L. 21 ottobre 2005, n. 219
+  titolo: Nuova disciplina delle attività trasfusionali e della produzione nazionale degli emoderivati
+  breve: Legge quadro sul sistema trasfusionale; requisiti e accreditamento delle strutture
+  urn: "urn:nir:stato:legge:2005-10-21;219"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasfusionale
+  - accreditamento
+- chiave: l-2010-38
+  tipo: legge
+  estremi: L. 15 marzo 2010, n. 38
+  titolo: Disposizioni per garantire l'accesso alle cure palliative e alla terapia del dolore
+  breve: Reti di cure palliative e terapia del dolore; art. 5 sui requisiti delle strutture, hospice compresi
+  urn: "urn:nir:stato:legge:2010-03-15;38"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - hospice
+  - cure_palliative
+- chiave: l-2012-9
+  tipo: legge
+  estremi: L. 17 febbraio 2012, n. 9
+  titolo: Conversione in legge, con modificazioni, del decreto-legge 22 dicembre 2011, n. 211
+  breve: Introduce l'art. 3-ter su superamento degli OPG e REMS
+  urn: "urn:nir:stato:legge:2012-02-17;9"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rems
+- chiave: l-2018-145
+  tipo: legge
+  estremi: L. 30 dicembre 2018, n. 145
+  titolo: Bilancio di previsione dello Stato per l'anno finanziario 2019 e bilancio pluriennale per il triennio 2019-2021
+  breve: 'Art. 1, comma 555: rifinanzia il programma di edilizia sanitaria dell''art. 20 L. 67/1988'
+  urn: "urn:nir:stato:legge:2018-12-30;145"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+- chiave: l-2019-160
+  tipo: legge
+  estremi: L. 27 dicembre 2019, n. 160
+  titolo: Bilancio di previsione dello Stato per l'anno finanziario 2020 e bilancio pluriennale per il triennio 2020-2022
+  breve: 'Comma 14: fondo da cui viene il D.M. 29/9/2022 per edilizia sanitaria ed efficienza energetica; comma 449: apparecchiature
+    per i medici di base'
+  urn: "urn:nir:stato:legge:2019-12-27;160"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+  - energia
+- chiave: l-2023-213
+  tipo: legge
+  estremi: L. 30 dicembre 2023, n. 213
+  titolo: Bilancio di previsione dello Stato per l'anno finanziario 2024 e bilancio pluriennale per il triennio 2024-2026
+  breve: 'Art. 1, comma 307: investimenti INAIL di elevata utilità sociale nell''edilizia sanitaria'
+  urn: "urn:nir:stato:legge:2023-12-30;213"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sanitaria
+  - inail
+- chiave: l-2025-190
+  tipo: legge
+  estremi: L. 18 dicembre 2025, n. 190
+  titolo: Legge annuale per il mercato e la concorrenza 2025
+  breve: 'Art. 1, comma 12: modifica l''art. 36 L. 193/2024 sulla sospensione delle nuove regole di accreditamento, fino al
+    31/12/2026'
+  urn: "urn:nir:stato:legge:2025-12-18;190"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+- chiave: l-2026-50
+  tipo: legge
+  estremi: L. 20 aprile 2026, n. 50
+  titolo: Conversione in legge, con modificazioni, del decreto-legge 19 febbraio 2026, n. 19
+  breve: Conversione del decreto che interviene sulla sospensione delle nuove regole di accreditamento
+  urn: "urn:nir:stato:legge:2026-04-20;50"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - pnrr
+- chiave: l-2026-71
+  tipo: legge
+  estremi: L. 8 maggio 2026, n. 71
+  titolo: Conversione in legge, con modificazioni, del decreto-legge 11 marzo 2026, n. 32
+  breve: Aggiunge l'art. 6-bis, che modifica gli artt. 8-ter e 8-quater del D.Lgs. 502/1992 per case e ospedali di comunità
+  urn: "urn:nir:stato:legge:2026-05-08;71"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - pnrr
+  - territoriale
+- chiave: linee-guida-1998-05-07-riabilitazione
+  tipo: linee_guida
+  estremi: Provvedimento Conferenza Stato-Regioni 7 maggio 1998
+  titolo: Linee guida del Ministro della sanità per le attività di riabilitazione
+  breve: Livelli e strutture della riabilitazione
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/1998/05/30/098A4518/sg"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - riabilitazione
+  - vigenza_non_certificata
+- chiave: rd-1934-1265
+  tipo: regio_decreto
+  estremi: R.D. 27 luglio 1934, n. 1265
+  titolo: Approvazione del testo unico delle leggi sanitarie
+  breve: 'Testo unico leggi sanitarie: artt. 193-194 su autorizzazione di case di cura e ambulatori, farmacie, igiene del
+    suolo e dell''abitato'
+  urn: "urn:nir:stato:regio.decreto:1934-07-27;1265"
+  celex: null
+  url: null
+  fonte: normattiva
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+- chiave: reg-ue-2012-528
+  tipo: regolamento_ue
+  estremi: Reg. (UE) n. 528/2012
+  titolo: Regolamento (UE) n. 528/2012 del Parlamento europeo e del Consiglio, del 22 maggio 2012, relativo alla messa a disposizione
+    sul mercato e all’uso dei biocidi
+  breve: 'BPR: autorizzazione e uso dei biocidi, compresi disinfettanti per acqua potabile (tipo 5) e per acque di raffreddamento
+    (tipo 11)'
+  urn: null
+  celex: 32012R0528
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biocidi
+  - trattamento_acqua
+  - legionella
+- chiave: reg-ue-2014-1062
+  tipo: regolamento_ue
+  estremi: Reg. delegato (UE) n. 1062/2014
+  titolo: Regolamento delegato (UE) n. 1062/2014 della Commissione, del 4 agosto 2014, relativo al programma di lavoro per
+    l'esame sistematico di tutti i principi attivi contenuti nei biocidi di cui al regolamento (UE) n. 528/2012 del Parlamento
+    europeo e del Consiglio
+  breve: 'Programma di riesame dei principi attivi: dice quali sostanze restano usabili in attesa di decisione'
+  urn: null
+  celex: 32014R1062
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biocidi
+  - trattamento_acqua
+- chiave: reg-ue-2015-1730
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2015/1730
+  titolo: Regolamento di esecuzione (UE) 2015/1730 della Commissione, del 28 settembre 2015, che approva il perossido di idrogeno
+    come principio attivo esistente destinato a essere utilizzato nei biocidi dei tipi di prodotto 1, 2, 3, 4, 5 e 6
+  breve: Approvazione del perossido di idrogeno (tipi 1-6, compresa acqua potabile)
+  urn: null
+  celex: 32015R1730
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biocidi
+  - trattamento_acqua
+  - legionella
+- chiave: reg-ue-2016-672
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2016/672
+  titolo: Regolamento di esecuzione (UE) 2016/672 della Commissione, del 29 aprile 2016, che approva l'acido peracetico come
+    principio attivo esistente destinato a essere utilizzato nei biocidi dei tipi di prodotto 1, 2, 3, 4, 5 e 6
+  breve: Approvazione dell'acido peracetico (tipi 1-6)
+  urn: null
+  celex: 32016R0672
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biocidi
+  - trattamento_acqua
+- chiave: reg-ue-2017-1273
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2017/1273
+  titolo: Regolamento di esecuzione (UE) 2017/1273 della Commissione, del 14 luglio 2017, che approva il cloro attivo rilasciato
+    dall'ipoclorito di sodio come principio attivo esistente ai fini del suo uso nei biocidi dei tipi di prodotto 1, 2, 3,
+    4 e 5
+  breve: Approvazione del cloro attivo da ipoclorito di sodio (tipi 1-5, compresa acqua potabile)
+  urn: null
+  celex: 32017R1273
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biocidi
+  - trattamento_acqua
+  - legionella
+- chiave: reg-ue-2017-1274
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2017/1274
+  titolo: Regolamento di esecuzione (UE) 2017/1274 della Commissione, del 14 luglio 2017, che approva il cloro attivo rilasciato
+    dall'ipoclorito di calcio come principio attivo esistente ai fini del suo uso nei biocidi dei tipi di prodotto 2, 3, 4
+    e 5
+  breve: Approvazione del cloro attivo da ipoclorito di calcio (tipi 2-5)
+  urn: null
+  celex: 32017R1274
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biocidi
+  - trattamento_acqua
+  - legionella
+- chiave: reg-ue-2017-1275
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2017/1275
+  titolo: Regolamento di esecuzione (UE) 2017/1275 della Commissione, del 14 luglio 2017, che approva il cloro attivo rilasciato
+    dal cloro come principio attivo esistente ai fini del suo uso nei biocidi dei tipi di prodotto 2 e 5
+  breve: Approvazione del cloro attivo da cloro (tipi 2 e 5)
+  urn: null
+  celex: 32017R1275
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biocidi
+  - trattamento_acqua
+- chiave: reg-ue-2017-746
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) 2017/746
+  titolo: Dispositivi medico-diagnostici in vitro
+  breve: Regole per i diagnostici in vitro, compresi quelli fatti in laboratorio dall'ospedale
+  urn: null
+  celex: 32017R0746
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - dispositivi_medici
+  - laboratori
+- chiave: reg-ue-2019-6
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) 2019/6
+  titolo: Medicinali veterinari
+  breve: Regole UE sui medicinali veterinari
+  urn: null
+  celex: 32019R0006
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - veterinaria
+- chiave: reg-ue-2021-2282
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) 2021/2282
+  titolo: Valutazione delle tecnologie sanitarie
+  breve: Valutazioni cliniche comuni a livello UE (HTA)
+  urn: null
+  celex: 32021R2282
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - hta
+- chiave: reg-ue-2021-345
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2021/345
+  titolo: Regolamento di esecuzione (UE) 2021/345 della Commissione del 25 febbraio 2021 che approva il cloro attivo generato
+    da cloruro di sodio mediante elettrolisi come principio attivo ai fini del suo uso nei biocidi dei tipi di prodotto 2,
+    3, 4 e 5
+  breve: Approvazione del cloro attivo generato da cloruro di sodio per elettrolisi (tipi 2-5)
+  urn: null
+  celex: 32021R0345
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biocidi
+  - trattamento_acqua
+  - legionella
+- chiave: reg-ue-2021-347
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2021/347
+  titolo: Regolamento di esecuzione (UE) 2021/347 della Commissione del 25 febbraio 2021 che approva il cloro attivo rilasciato
+    da acido ipocloroso come principio attivo ai fini del suo uso nei biocidi dei tipi di prodotto 2, 3, 4 e 5
+  breve: Approvazione del cloro attivo da acido ipocloroso (tipi 2-5)
+  urn: null
+  celex: 32021R0347
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biocidi
+  - trattamento_acqua
+- chiave: reg-ue-2023-1078
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2023/1078
+  titolo: Regolamento di esecuzione (UE) 2023/1078 della Commissione del 2 giugno 2023 che approva l'ozono generato da ossigeno
+    come principio attivo ai fini del suo uso nei biocidi dei tipi di prodotto 2, 4, 5 e 11 a norma del regolamento (UE) n.
+    528/2012 del Parlamento europeo e del Consiglio
+  breve: Approvazione dell'ozono generato da ossigeno (tipi 2, 4, 5 e 11)
+  urn: null
+  celex: 32023R1078
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - biocidi
+  - trattamento_acqua
+  - torri_evaporative
+- chiave: reg-ue-2023-607
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) 2023/607
+  titolo: 'Modifica dei regolamenti (UE) 2017/745 e (UE) 2017/746: disposizioni transitorie'
+  breve: Allunga i termini transitori per i dispositivi medici
+  urn: null
+  celex: 32023R0607
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - dispositivi_medici
+- chiave: reg-ue-2024-1689
+  tipo: regolamento_ue
+  estremi: Reg. (UE) 2024/1689
+  titolo: Regolamento (UE) 2024/1689 del Parlamento europeo e del Consiglio, del 13 giugno 2024, che stabilisce regole armonizzate
+    sull'intelligenza artificiale e modifica i regolamenti (CE) n, 300/2008, (UE) n, 167/2013, (UE) n, 168/2013, (UE) 2018/858,
+    (UE) 2018/1139 e (UE) 2019/2144 e le direttive 2014/90/UE, (UE) 2016/797 e (UE) 2020/1828 (regolamento sull'intelligenza
+    artificiale)
+  breve: 'AI Act: sistemi di IA ad alto rischio, anche come componenti di sicurezza di prodotti e reti (acqua, gas, calore,
+    elettricità)'
+  urn: null
+  celex: 32024R1689
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - intelligenza_artificiale
+  - marcatura_ce
+- chiave: reg-ue-2024-1860
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) 2024/1860
+  titolo: 'Modifica dei regolamenti (UE) 2017/745 e (UE) 2017/746: Eudamed, obbligo di informazione e disposizioni transitorie'
+  breve: Avvio graduale di Eudamed e obbligo di avvisare in caso di interruzione delle forniture
+  urn: null
+  celex: 32024R1860
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - dispositivi_medici
+- chiave: reg-ue-2024-1938
+  tipo: regolamento_ue
+  estremi: Regolamento (UE) 2024/1938
+  titolo: Norme di qualità e sicurezza per le sostanze di origine umana destinate all'applicazione sugli esseri umani
+  breve: 'Regolamento SoHO: sangue, tessuti e cellule; sostituirà le direttive su sangue e tessuti'
+  urn: null
+  celex: 32024R1938
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - trasfusionale
+  - tessuti_cellule
+- chiave: reg-ue-2024-2729
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2024/2729
+  titolo: Regolamento di esecuzione (UE) 2024/2729 della Commissione, del 22 ottobre 2024, che autorizza una deroga a norma
+    del regolamento (UE) 2024/573 del Parlamento europeo e del Consiglio per quanto riguarda l'uso di gas fluorurati a effetto
+    serra in determinati dispositivi di simulazione ambientale, apparecchiature da laboratorio per l'essiccazione a spruzzo
+    o la liofilizzazione e centrifughe da laboratorio
+  breve: 'Deroga 2025-2028: camere climatiche, liofilizzatori e centrifughe da laboratorio'
+  urn: null
+  celex: 32024R2729
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fgas
+  - deroghe
+  - laboratorio
+- chiave: reg-ue-2024-3120
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2024/3120
+  titolo: Regolamento di esecuzione (UE) 2024/3120 della Commissione, del 16 dicembre 2024, che autorizza una deroga a norma
+    del regolamento (UE) 2024/573 del Parlamento europeo e del Consiglio per quanto riguarda l’uso di gas fluorurati a effetto
+    serra con un GWP pari o superiore a 150 nei congelatori criogenici meccanici (–150 oC)
+  breve: 'Deroga 2025-2028: congelatori criogenici meccanici a -150 °C con GWP da 150 in su'
+  urn: null
+  celex: 32024R3120
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fgas
+  - deroghe
+  - laboratorio
+- chiave: reg-ue-2024-3122
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2024/3122
+  titolo: Regolamento di esecuzione (UE) 2024/3122 della Commissione, del 16 dicembre 2024, che autorizza una deroga a norma
+    del regolamento (UE) 2024/573 del Parlamento europeo e del Consiglio per quanto riguarda l'uso di gas fluorurati a effetto
+    serra con un GWP pari o superiore a 150 nei contenitori per il trasporto di sangue e nei congelatori rapidi per plasma
+    ematico per contatto
+  breve: 'Deroga 2025-2026: contenitori per trasporto sangue e congelatori rapidi per plasma'
+  urn: null
+  celex: 32024R3122
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fgas
+  - deroghe
+  - laboratorio
+- chiave: reg-ue-2026-1975
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2026/1975
+  titolo: Regolamento di esecuzione (UE) 2026/1975 della Commissione, dell’8 settembre 2026, che autorizza una deroga a norma
+    del regolamento (UE) 2024/573 del Parlamento europeo e del Consiglio per quanto riguarda l’uso di gas fluorurati a effetto
+    serra in determinate apparecchiature utilizzate per l’essiccazione dell’aria compressa
+  breve: 'Deroga 2027-2030: essiccatori d''aria compressa a refrigerazione con GWP da 150 in su'
+  urn: null
+  celex: 32026R1975
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fgas
+  - deroghe
+  - aria_compressa
+- chiave: reg-ue-2026-2491
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2026/2491
+  titolo: Regolamento di esecuzione (UE) 2026/2491 della Commissione, del 10 novembre 2026, che autorizza una deroga a norma
+    del regolamento (UE) 2024/573 del Parlamento europeo e del Consiglio per quanto riguarda l’uso di gas fluorurati a effetto
+    serra in determinati refrigeratori fissi (chillers) per uso medico
+  breve: 'Deroga 2027-2028: refrigeratori fino a 12 kW con GWP da 150 in su per terapia intensiva e interventi salvavita'
+  urn: null
+  celex: 32026R2491
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fgas
+  - deroghe
+  - refrigerazione
+- chiave: reg-ue-2026-2520
+  tipo: regolamento_ue
+  estremi: Reg. di esecuzione (UE) 2026/2520
+  titolo: Regolamento di esecuzione (UE) 2026/2520 della Commissione, del 13 novembre 2026, che autorizza una deroga a norma
+    del regolamento (UE) 2024/573 del Parlamento europeo e del Consiglio per quanto riguarda l'uso di gas fluorurati a effetto
+    serra in determinate apparecchiature per lavanderie industriali munite di pompe di calore
+  breve: 'Deroga 2027-2028: apparecchiature per lavanderie industriali con pompa di calore e GWP da 150 in su'
+  urn: null
+  celex: 32026R2520
+  url: null
+  fonte: eurlex
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fgas
+  - deroghe
+  - pompe_di_calore
+  - lavanderia
 documenti:
 - chiave: cdc-2021-2-g
   tipo: sentenza_corte_conti
@@ -789,7 +2406,7 @@ documenti:
   titolo: Interventi di riorganizzazione e riqualificazione dell'assistenza sanitaria nei grandi centri urbani (stato di attuazione
     degli interventi di edilizia sanitaria ex art. 71 L. 448/1998 e art. 20 L. 67/1988)
   data: '2021-01-12'
-  url: https://www.corteconti.it/Download?id=afd39512-7c60-47f4-a71e-5b7132017e26
+  url: "https://www.corteconti.it/Download?id=afd39512-7c60-47f4-a71e-5b7132017e26"
   stato: vigente
   etichette:
   - edilizia_sanitaria
@@ -800,7 +2417,7 @@ documenti:
   titolo: Audizione nell'ambito dell'indagine conoscitiva sulla ristrutturazione edilizia e l'ammodernamento tecnologico del
     patrimonio sanitario pubblico nel quadro della Missione 6 del PNRR
   data: 2023-05
-  url: https://www.corteconti.it/Download?id=189533d3-bf8c-4e7b-8fca-d1b3dffc61d6
+  url: "https://www.corteconti.it/Download?id=189533d3-bf8c-4e7b-8fca-d1b3dffc61d6"
   stato: vigente
   etichette:
   - edilizia_sanitaria
@@ -813,7 +2430,7 @@ documenti:
   titolo: Azienda USL della Romagna – Bilancio di esercizio 2023 (controllo ex art. 1, c. 170, L. 266/2005; investimenti ed
     edilizia sanitaria)
   data: '2025-05-15'
-  url: https://www.corteconti.it/Download?id=d6625bd5-3c83-43f0-beab-3f73016dc803
+  url: "https://www.corteconti.it/Download?id=d6625bd5-3c83-43f0-beab-3f73016dc803"
   stato: vigente
   etichette:
   - ausl_romagna
@@ -826,7 +2443,7 @@ documenti:
   titolo: Azienda USL di Bologna – controllo sul bilancio di esercizio (interventi di edilizia sanitaria ex art. 20 L. 67/1988
     e PNRR)
   data: '2024-12-11'
-  url: https://www.corteconti.it/Download?id=6a7390b7-2b69-4330-87b8-23bd5c488ec1
+  url: "https://www.corteconti.it/Download?id=6a7390b7-2b69-4330-87b8-23bd5c488ec1"
   stato: vigente
   etichette:
   - edilizia_sanitaria
@@ -837,10 +2454,32 @@ documenti:
   estremi: VVF – Testo coordinato del D.M. 18 settembre 2002 (agosto 2026)
   titolo: Regola tecnica di prevenzione incendi delle strutture sanitarie coordinata con il D.M. 19 marzo 2015 e chiarimenti
   data: 2026-08
-  url: https://www.vigilfuoco.it/sites/default/files/2026-09/COORD_DM_18_09_2002.pdf
+  url: "https://www.vigilfuoco.it/sites/default/files/2026-09/COORD_DM_18_09_2002.pdf"
   stato: vigente
   etichette:
   - strutture_sanitarie
+- chiave: agenas-2020-ricognizione-accreditamento
+  tipo: prassi
+  estremi: AGENAS, giugno 2020 - Ricognizione norme di accreditamento
+  titolo: Ricognizione della normativa regionale su autorizzazione e accreditamento
+  data: null
+  url: "https://www.agenas.gov.it/images/agenas/accreditamento/Ricognizione_norme_accreditamento_giugno_2020.pdf"
+  stato: vigente
+  etichette:
+  - accreditamento
+  - vigenza_non_certificata
+- chiave: comunicato-2026-06-22-inail-edilizia-sanitaria
+  tipo: prassi
+  estremi: Presidenza del Consiglio dei ministri, comunicato (G.U. n. 142 del 22/6/2026)
+  titolo: Aggiornamento delle iniziative urgenti di elevata utilità sociale nel campo dell'edilizia sanitaria valutate nell'ambito
+    dei piani triennali di investimento dell'INAIL
+  data: '2026-06-22'
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/06/22/26A03079/sg"
+  stato: vigente
+  etichette:
+  - edilizia_sanitaria
+  - inail
+  - vigenza_non_certificata
 fonti_aggiornamento:
 - raccoglitore: corte_conti
   parole_chiave:
@@ -849,3 +2488,36 @@ fonti_aggiornamento:
   - accreditamento strutture sanitarie
   - azienda sanitaria investimenti
   - ammodernamento tecnologico
+- raccoglitore: eurlex_novita
+  parole_chiave:
+  - 32001L0083
+  - 32010L0035
+  - 32011L0065
+  - 32012R0528
+  - 32013L0051
+  - 32013L0059
+  - 32014L0030
+  - 32014R1062
+  - 32015R1730
+  - 32016R0672
+  - 32017R0745
+  - 32017R0746
+  - 32017R1273
+  - 32017R1274
+  - 32017R1275
+  - 32019R0006
+  - 32020L2184
+  - 32021R0345
+  - 32021R0347
+  - 32021R2282
+  - 32023R0607
+  - 32023R1078
+  - 32024R1689
+  - 32024R1860
+  - 32024R1938
+  - 32024R2729
+  - 32024R3120
+  - 32024R3122
+  - 32026R1975
+  - 32026R2491
+  - 32026R2520

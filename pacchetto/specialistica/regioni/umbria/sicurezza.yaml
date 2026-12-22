@@ -1,0 +1,51 @@
+# Elenco normativo regionale (umbria), argomento «sicurezza» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: umbria
+argomento: sicurezza
+versione: 2026.12.7
+norme:
+- chiave: dgr-umb-2019-518
+  tipo: dgr
+  estremi: D.G.R. Umbria 30 aprile 2019, n. 518
+  titolo: Linee di indirizzo regionali per la prevenzione, la segnalazione e gestione degli episodi di violenza a danno dell’operatore
+    sanitario
+  breve: 'Aggressioni al personale sanitario: indirizzi alle aziende'
+  urn: null
+  celex: null
+  url: "https://www.regione.umbria.it/documents/18/25377582/DGR+N.+518+DEL+30-04-2019.pdf/41e62fda-d024-4c59-8630-ca899a3a40a3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aggressioni
+  - sanita
+  - vigenza_non_certificata
+- chiave: lr-umb-2013-16
+  tipo: legge_regionale
+  estremi: L.R. Umbria 17 settembre 2013, n. 16
+  titolo: Norme in materia di prevenzione delle cadute dall’alto
+  breve: Misure anticaduta ed elaborato tecnico della copertura
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2013-016.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+- chiave: rr-umb-2014-5
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Umbria 5 dicembre 2014, n. 5
+  titolo: Regolamento di attuazione dell’art. 7 della L.R. 16/2013 per lo svolgimento delle attività nell’ambito dell’edilizia
+  breve: Prescrizioni tecniche per i sistemi anticaduta in edilizia
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2014-005.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_vita
+  - lavori_in_quota
+fonti_aggiornamento: []

@@ -1,0 +1,68 @@
+# Elenco normativo regionale (campania), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: campania
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dgr-cam-2026-14
+  tipo: dgr
+  estremi: D.G.R. 29 gennaio 2026, n. 14
+  titolo: Prezzario regionale dei lavori pubblici – Anno 2026
+  breve: Prezzario regionale 2026, edizione vigente
+  urn: null
+  celex: null
+  url: "https://burc.regione.campania.it/eBurcWeb/directServlet?ATTACH_ID=233874&DOCUMENT_ID=00152734"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: lr-cam-2007-3
+  tipo: legge_regionale
+  estremi: L.R. 27 febbraio 2007, n. 3
+  titolo: Disciplina dei lavori pubblici, dei servizi e delle forniture in Campania
+  breve: Legge regionale sui contratti pubblici
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R289&id_doc_type=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-cam-2025-12
+  tipo: legge_regionale
+  estremi: L.R. 22 luglio 2025, n. 12
+  titolo: Testo unico in materia di cultura della legalità e misure di sostegno in favore delle vittime di criminalità. Disposizioni
+    di riordino e abrogazione di norme regionali
+  breve: Testo unico regionale sulla legalità
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R2102&id_doc_type=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legalita
+  - antimafia
+  - contratti pubblici
+- chiave: rr-cam-2010-7
+  tipo: regolamento_regionale
+  estremi: Regolamento regionale 24 marzo 2010, n. 7
+  titolo: Regolamento di attuazione della Legge regionale n. 3 del 27 febbraio 2007
+  breve: Regolamento di attuazione della L.R. 3/2007
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I238R142&id_doc_type=3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://protezionecivile-geniocivile.regione.campania.it/taxonomy/term/34"

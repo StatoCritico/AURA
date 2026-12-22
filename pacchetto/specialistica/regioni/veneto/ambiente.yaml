@@ -1,0 +1,282 @@
+# Elenco normativo regionale (veneto), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: veneto
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dcr-ven-2009-107
+  tipo: piano_regionale
+  estremi: Delib. Consiglio regionale Veneto 5 novembre 2009, n. 107
+  titolo: Piano di tutela delle acque
+  breve: 'Piano di tutela delle acque: scarichi e acque di prima pioggia (art. 39)'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDcr.aspx?id=220475"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+  - acque_meteoriche
+  - vigenza_non_certificata
+- chiave: dcr-ven-2016-90
+  tipo: piano_regionale
+  estremi: Delib. Consiglio regionale Veneto 19 aprile 2016, n. 90
+  titolo: Aggiornamento del Piano regionale di tutela e risanamento dell'atmosfera (PRTRA)
+  breve: Piano aria 2016
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDcr.aspx?id=322037"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+  - vigenza_non_certificata
+- chiave: dgr-ven-2012-1773
+  tipo: dgr
+  estremi: D.G.R. Veneto 28 agosto 2012, n. 1773
+  titolo: Modalità operative per la gestione dei rifiuti da attività di costruzione e demolizione
+  breve: 'Rifiuti da costruzione e demolizione: gestione in cantiere'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=242332"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - edilizia
+  - terre_rocce
+  - vigenza_non_certificata
+- chiave: dgr-ven-2012-842
+  tipo: dgr
+  estremi: D.G.R. Veneto 15 maggio 2012, n. 842
+  titolo: 'Piano di Tutela delle Acque: modifica e approvazione del testo integrato delle Norme Tecniche di Attuazione'
+  breve: Testo integrato delle norme tecniche del Piano di tutela delle acque
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=240104"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+  - acque_meteoriche
+  - vigenza_non_certificata
+- chiave: dgr-ven-2014-2721
+  tipo: dgr
+  estremi: D.G.R. Veneto 29 dicembre 2014, n. 2721
+  titolo: DGR n. 2721/2014 in materia di garanzie finanziarie per impianti di gestione rifiuti.
+  breve: Garanzie finanziarie degli impianti di rifiuti
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=289210"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+- chiave: dgr-ven-2014-622
+  tipo: dgr
+  estremi: D.G.R. Veneto 29 aprile 2014, n. 622
+  titolo: Indicazioni regionali in materia di autorizzazione unica ambientale (AUA)
+  breve: Indicazioni regionali sull'AUA
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=273963"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aua
+  - vigenza_non_certificata
+- chiave: dgr-ven-2015-1250
+  tipo: dgr
+  estremi: D.G.R. Veneto 28 settembre 2015, n. 1250
+  titolo: Recepimento dell'Intesa Stato-Regioni del 7 maggio 2015 sul documento recante "Linee guida per la prevenzione e
+    il controllo della Legionellosi"
+  breve: Recepisce le linee guida nazionali sulla legionella
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=307550"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - sanita
+  - vigenza_non_certificata
+- chiave: dgr-ven-2025-377
+  tipo: piano_regionale
+  estremi: D.G.R. Veneto 15 aprile 2025, n. 377
+  titolo: Aggiornamento del Piano regionale di tutela e risanamento dell'atmosfera (PRTRA)
+  breve: Aggiornamento 2025 del piano aria
+  urn: null
+  celex: null
+  url: "https://www.regione.veneto.it/article-detail?articleGroupId=10709&articleId=14015658"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+  - vigenza_non_certificata
+- chiave: dgr-ven-2025-849
+  tipo: dgr
+  estremi: D.G.R. Veneto 29 luglio 2025, n. 849
+  titolo: Interventi di bonifica di siti contaminati ricadenti nel territorio regionale. Disciplina attuativa dell'articolo
+    242-ter, comma 3, del D.Lgs. n. 152/2006
+  breve: Interventi e opere nei siti da bonificare (art. 242-ter TUA)
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/pubblica/DettaglioDgr.aspx?id=562593"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bonifiche
+  - edilizia
+- chiave: lr-ven-1985-33
+  tipo: legge_regionale
+  estremi: L.R. Veneto 16 aprile 1985, n. 33
+  titolo: Norme per la tutela dell'ambiente
+  breve: Legge quadro su competenze, scarichi ed emissioni
+  urn: null
+  celex: null
+  url: "https://www.arpa.veneto.it/servizi/ippc/file-e-allegati/normativa-regionale/2008_10_22_arpav_ippc_normativaregionale_leggeregionale33-85.pdf/@@download/file"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - emissioni
+  - rifiuti
+  - vigenza_non_certificata
+- chiave: lr-ven-1999-21
+  tipo: legge_regionale
+  estremi: L.R. Veneto 10 maggio 1999, n. 21
+  titolo: Norme in materia di inquinamento acustico
+  breve: Zonizzazione acustica e attività rumorose temporanee
+  urn: null
+  celex: null
+  url: "https://www.arpa.veneto.it/temi-ambientali/rumore/normativa/regionale/legge_regionale_n_21_del_10_05_1999.pdf/@@download/file"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - vigenza_non_certificata
+- chiave: lr-ven-2000-3
+  tipo: legge_regionale
+  estremi: L.R. Veneto 21 gennaio 2000, n. 3
+  titolo: Nuove norme in materia di gestione dei rifiuti
+  breve: Gestione dei rifiuti
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2000/06/17/000R0217/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - bonifiche
+  - vigenza_non_certificata
+- chiave: lr-ven-2009-17
+  tipo: legge_regionale
+  estremi: L.R. Veneto 7 agosto 2009, n. 17
+  titolo: Nuove norme per il contenimento dell'inquinamento luminoso, il risparmio energetico nell'illuminazione per esterni
+    e per la tutela dell'ambiente e dell'attività svolta dagli osservatori astronomici
+  breve: Inquinamento luminoso e illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=217634"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+  - vigenza_non_certificata
+- chiave: lr-ven-2024-12
+  tipo: legge_regionale
+  estremi: L.R. Veneto 27 maggio 2024, n. 12
+  titolo: Disciplina regionale in materia di valutazione ambientale strategica (VAS), valutazione di impatto ambientale (VIA),
+    valutazione d'incidenza ambientale (VINCA) e autorizzazione integrata ambientale (AIA)
+  breve: 'VAS, VIA, VIncA e AIA: nuova disciplina'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=531079"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - vinca
+  - aia
+- chiave: rr-ven-2025-1
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Veneto 9 gennaio 2025, n. 1
+  titolo: Regolamento attuativo in materia di Autorizzazione Integrata Ambientale (AIA)
+  breve: 'Regolamento attuativo della L.R. 12/2024: AIA'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioRegolamento.aspx?id=547398"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aia
+- chiave: rr-ven-2025-2
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Veneto 9 gennaio 2025, n. 2
+  titolo: Regolamento attuativo in materia di VIA
+  breve: 'Regolamento attuativo della L.R. 12/2024: VIA'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioRegolamento.aspx?id=547399"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - vigenza_non_certificata
+- chiave: rr-ven-2025-3
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Veneto 9 gennaio 2025, n. 3
+  titolo: Regolamento attuativo in materia di VAS
+  breve: 'Regolamento attuativo della L.R. 12/2024: VAS'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioRegolamento.aspx?id=547402"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - vigenza_non_certificata
+- chiave: rr-ven-2025-4
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Veneto 9 gennaio 2025, n. 4
+  titolo: Regolamento attuativo in materia di VINCA
+  breve: 'Regolamento attuativo della L.R. 12/2024: VIncA'
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioRegolamento.aspx?id=547406"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vinca
+  - natura
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.veneto.it/web/ambiente-e-territorio/bonifica-siti-inquinati"
+  - "https://www.regione.veneto.it/web/ambiente-e-territorio/normativa-aia"
+  - "https://www.regione.veneto.it/web/ambiente-e-territorio/normativa-di-riferimento-acqua"
+  - "https://www.regione.veneto.it/web/ambiente-e-territorio/normativa-impianti-gestione-rifiuti"
+  - "https://www.regione.veneto.it/web/ambiente-e-territorio/normativa5"

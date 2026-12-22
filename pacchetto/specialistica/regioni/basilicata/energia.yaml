@@ -1,0 +1,255 @@
+# Elenco normativo regionale (basilicata), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: basilicata
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dgr-bas-2015-903
+  tipo: dgr
+  estremi: D.G.R. Basilicata 7 luglio 2015, n. 903
+  titolo: D.M. del 10/09/2010. Individuazione delle aree e dei siti non idonei all'installazione di impianti alimentati da
+    fonti rinnovabili
+  breve: Aree e siti non idonei per impianti a fonti rinnovabili
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BASILICATA_DGR_n903__07_07_2015.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: dgr-bas-2016-767
+  tipo: dgr
+  estremi: D.G.R. Basilicata 5 luglio 2016, n. 767
+  titolo: D.Lgs. 192/2005 - D.M. 26/06/2015 - Disciplina dell’attestazione della prestazione energetica degli edifici e degli
+    immobili sul territorio della regione Basilicata
+  breve: Regole regionali per rilascio e trasmissione degli APE
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BASILICATA_DGR_n767__05_07_2016.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-bas-2017-175
+  tipo: dgr
+  estremi: D.G.R. Basilicata 2 marzo 2017, n. 175
+  titolo: L.R. 30 dicembre 2015, n.54, art.3 comma 3. approvazione delle linee guida per il corretto inserimento nel paesaggio
+    degli impianti alimentati da fonti rinnovabili con potenza superiore ai limiti stabili dalla tabella a) del D.Lgs n. 387/2003
+    e non superiore a 1 MW.
+  breve: Linee guida per inserire nel paesaggio gli impianti FER (L.R. 54/2015)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BASILICATA_DGR_n175__02_03_2017.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-bas-2017-284
+  tipo: dgr
+  estremi: D.G.R. Basilicata 4 aprile 2017, n. 284
+  titolo: Approvazione delle linee guida per il corretto inserimento nel paesaggio degli impianti alimentati da fonti rinnovabili
+    con potenza inferiore ai limiti stabiliti dalla tabella A) del D. Lgs. n. 387/2003.
+  breve: Linee guida paesaggistiche per impianti FER sotto le soglie della tabella A del D.Lgs. 387/2003
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BASILICATA_DGR_n284__04_04_2017.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-bas-2022-669
+  tipo: dgr
+  estremi: D.G.R. Basilicata 21 ottobre 2022, n. 699
+  titolo: Autorizzazione all'avvio del sistema informativo APE
+  breve: Avvio del sistema informativo regionale degli APE
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BASILICATA_DGR_n699__21_10_2022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-bas-2025-204
+  tipo: dgr
+  estremi: D.G.R. Basilicata 10 aprile 2025, n. 204
+  titolo: Delibera di affidamento alla Società API-BAS S.p.A. la gestione del servizio di conduzione, controllo, manutenzione
+    e ispezione degli impianti termici che insistono sul territorio della provincia di Potenza attribuita alla competenza
+    della Regione
+  breve: Affida ad API-BAS conduzione, controllo e ispezione degli impianti termici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BASILICATA_DGR_n204__10_04_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dgr-bas-2025-617
+  tipo: dgr
+  estremi: D.G.R. Basilicata 20 ottobre 2025, n. 617
+  titolo: Art. 12 del D. Lgs.190/2024 “Disciplina dei regimi amministrativi per la produzione di energia da fonti rinnovabili,
+    in attuazione dell'articolo 26, commi 4 e 5, lettera b) e d), della legge 5 agosto 2022, n. 118” e ss.mm.ii.
+  breve: Proposta di piano delle zone di accelerazione (art. 12 D.Lgs. 190/2024)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BASILICATA_DGR_n617__20_10_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: dgr-bas-2026-473
+  tipo: dgr
+  estremi: D.G.R. Basilicata 28 luglio 2026, n. 473
+  titolo: Art. 12 del D. Lgs.190/2024 “Disciplina dei regimi amministrativi per la produzione di energia da fonti rinnovabili,
+    in attuazione dell'articolo 26, commi 4 e 5, lettera b) e d), della legge 5 agosto 2022, n. 118” e ss.mm.ii. - Proposta
+    di Piano Regionale
+  breve: Integra la proposta di piano delle zone di accelerazione per le rinnovabili
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/BASILICATA_DGR_n473__28_07_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: lr-bas-2000-41
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 10 aprile 2000, n. 41
+  titolo: Inquinamento luminoso e conservazione della trasparenza e stabilità atmosferica dei siti di ubicazione di stazioni
+    astronomiche
+  breve: Illuminazione esterna e tutela degli osservatori
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=831"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - inquinamento_luminoso
+- chiave: lr-bas-2007-9
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 26 aprile 2007, n. 9
+  titolo: Disposizioni in materia di energia
+  breve: Prime norme regionali sull'energia
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=680"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+- chiave: lr-bas-2010-1
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 19 gennaio 2010, n. 1
+  titolo: Norme in materia di energia e piano di indirizzo energetico ambientale regionale. D.Lgs. n. 152 del 3 aprile 2006
+    - L.R. n. 9/2007
+  breve: Legge regionale sull'energia e PIEAR, con requisiti degli impianti FER
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1139"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - energia
+  - piano_energetico
+  - autorizzazioni_fer
+- chiave: lr-bas-2012-8
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 26 aprile 2012, n. 8
+  titolo: Disposizioni in materia di produzione di energia da fonti rinnovabili
+  breve: 'Produzione di energia da fonti rinnovabili: regole procedurali'
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=600"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+- chiave: lr-bas-2015-54
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 30 dicembre 2015, n. 54
+  titolo: Recepimento dei criteri per il corretto inserimento nel paesaggio e sul territorio degli impianti da fonti di energia
+    rinnovabili ai sensi del D.M. 10.09.2010
+  breve: Criteri paesaggistici e aree non idonee per gli impianti FER
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=445"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+- chiave: lr-bas-2016-18
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 5 agosto 2016, n. 18
+  titolo: Norme in materia di autorizzazione alla costruzione ed esercizio di linee ed impianti elettrici con tensione non
+    superiore a 150.000 volt
+  breve: Autorizzazione di linee e impianti elettrici fino a 150 kV
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=430"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - reti_elettriche
+- chiave: lr-bas-2016-30
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 29 dicembre 2016, n. 30
+  titolo: Norme regionali in materia di esercizio, conduzione, controllo, manutenzione e ispezione degli impianti termici
+  breve: 'Impianti termici: autorità competenti, controlli e ispezioni; modificata nel 2024 e 2025'
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=391"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: lr-bas-2022-12
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 16 giugno 2022, n. 12
+  titolo: Interventi regionali di promozione e sostegno dell'istituzione dei gruppi di autoconsumo collettivo da fonti rinnovabili
+    e delle comunità energetiche rinnovabili
+  breve: Sostegno a comunità energetiche e autoconsumo collettivo
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1949"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+- chiave: lr-bas-2025-54
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 23 dicembre 2025, n. 54
+  titolo: Modifiche alla legge regionale n. 30/2016 (Norme regionali in materia di esercizio, conduzione, controllo, manutenzione
+    e ispezione degli impianti termici)
+  breve: Modifica la legge regionale sugli impianti termici
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=2362"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+fonti_aggiornamento: []

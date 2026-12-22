@@ -1,0 +1,193 @@
+# Elenco normativo regionale (valle_d_aosta), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: valle_d_aosta
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dcr-vda-2023-2604-xvi
+  tipo: delibera_assemblea_legislativa
+  estremi: D.C.R. Valle d'Aosta 22 giugno 2023, n. 2604/XVI
+  titolo: Piano regionale per la salute e il benessere sociale 2022/2025
+  breve: Piano sociosanitario, con rete ospedaliera e territoriale
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=103093"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano
+  - rete_ospedaliera
+  - territoriale
+  - vigenza_non_certificata
+- chiave: dgr-vda-2019-167
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 15 febbraio 2019, n. 167
+  titolo: Approvazione, ai sensi della L.R. 5/2000, di nuove disposizioni in materia di autorizzazione alla realizzazione
+    di strutture e all'esercizio di attività, nonché di accreditamento in ambito sanitario e sociale. Sostituzione degli allegati
+    alle DGR 1108/2016 e 1671/2017
+  breve: Procedure vigenti di autorizzazione e accreditamento
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=68904"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+- chiave: dgr-vda-2020-1051
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 16 ottobre 2020, n. 1051
+  titolo: Approvazione dei requisiti per l'autorizzazione di strutture socio-sanitarie semi-residenziali per trattamenti socio-riabilitativi
+    per persone con disabilità
+  breve: Requisiti dei centri diurni per disabili
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=115470"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - requisiti
+- chiave: dgr-vda-2021-1519
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 22 novembre 2021, n. 1519
+  titolo: Approvazione di linee di indirizzo programmatiche all'Azienda USL della Valle d'Aosta per lo sviluppo della telemedicina
+    per il triennio 2022/2024
+  breve: Telemedicina
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=115454"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - telemedicina
+- chiave: dgr-vda-2021-1727
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 30 dicembre 2021, n. 1727
+  titolo: Approvazione dell'aggiornamento dei requisiti per l'autorizzazione di strutture residenziali e semi-residenziali
+    e dei servizi territoriali per la salute mentale, le dipendenze patologiche e i disturbi del comportamento alimentare
+  breve: Requisiti per salute mentale e dipendenze
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=115469"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salute_mentale
+  - dipendenze
+  - requisiti
+- chiave: dgr-vda-2022-1120
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 26 settembre 2022, n. 1120
+  titolo: Recepimento dell'Intesa del 20 febbraio 2020 (Rep. atti n. 17/CSR) sui requisiti strutturali, tecnologici ed organizzativi
+    minimi dell'Ospedale di Comunità
+  breve: Requisiti degli ospedali di comunità
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=115489"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+- chiave: dgr-vda-2023-722
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 23 giugno 2023, n. 722
+  titolo: Recepimento dell'Intesa del 4 agosto 2021 (Rep. atti n. 151/CSR) sui requisiti delle cure domiciliari
+  breve: Requisiti delle cure domiciliari
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=115488"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+- chiave: dgr-vda-2024-1009
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 26 agosto 2024, n. 1009
+  titolo: Recepimento del Decreto del Ministero della Salute del 19 dicembre 2022. Approvazione di disposizioni all'Azienda
+    USL e alle strutture sanitarie e sociosanitarie accreditate
+  breve: Nuove regole di accreditamento
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=115448"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+- chiave: dgr-vda-2024-1182
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 30 settembre 2024, n. 1182
+  titolo: Aggiornamento del fabbisogno complessivo di assistenza in ambito regionale di cui alla DGR 348/2023 e approvazione
+    dell'atto programmatorio regionale per il triennio 2025/2027
+  breve: Fabbisogno 2025-2027, PMA e laboratori
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=115449"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - programmazione
+  - laboratori
+  - pma
+- chiave: dgr-vda-2025-104
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 3 febbraio 2025, n. 104
+  titolo: Aggiornamento dell'elenco delle strutture socio-assistenziali residenziali per anziani. Revoca della DGR 1677/2018
+    e modifiche dei termini per le istanze di autorizzazione e di accreditamento
+  breve: 'Strutture per anziani: elenco e termini'
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=117033"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sociosanitario
+  - anziani
+- chiave: lr-vda-2000-5
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 25 gennaio 2000, n. 5
+  titolo: Norme per la razionalizzazione dell'organizzazione del Servizio socio-sanitario regionale e per il miglioramento
+    della qualità e dell'appropriatezza delle prestazioni
+  breve: 'Legge quadro: autorizzazione e accreditamento'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=5%2F00&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - accreditamento
+- chiave: pd-vda-2018-7676
+  tipo: determinazione_regionale
+  estremi: Provvedimento dirigenziale Valle d'Aosta 21 dicembre 2018, n. 7676
+  titolo: Approvazione delle schede dei manuali per l'accreditamento istituzionale delle strutture e delle attività in ambito
+    sanitario e sociale. Prima attuazione della DGR 1671/2017
+  breve: Manuali di accreditamento
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=68152"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.consiglio.vda.it/cms/download/banche_dati/leggi_regolamenti/repertorio/repertorio_9000.html"
+  - "https://www.regione.vda.it/sanita/autorizzazione_accreditamento/normativa_i.asp"

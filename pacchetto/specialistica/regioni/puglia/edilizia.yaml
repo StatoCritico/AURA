@@ -1,0 +1,134 @@
+# Elenco normativo regionale (puglia), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: puglia
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgr-pug-2004-153
+  tipo: dgr
+  estremi: D.G.R. Puglia 2 marzo 2004, n. 153
+  titolo: L.R. 20/00 - O.P.C.M. 3274/03 - Individuazione delle zone sismiche del territorio regionale e delle tipologie di
+    edifici ed opere strategici e rilevanti - Approvazione del programma temporale e delle indicazioni per le verifiche tecniche
+    da effettuarsi sugli stessi
+  breve: Zone sismiche ed edifici strategici e rilevanti
+  urn: null
+  celex: null
+  url: "https://protezionecivile.regione.puglia.it/documents/3171874/3201673/DGR-153-DEL-02-MARZO-2004-Individuazione-delle-zone-sismiche-del-territorio-regionale-e-delle-tipologie-di-edifici-strategici-e-rilevanti.pdf/d511266d-a7ac-fdcb-f6f5-feacf1e886e5?t=1655752816259"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+  - edifici_strategici
+  - vigenza_non_certificata
+- chiave: dgr-pug-2011-1214
+  tipo: dgr
+  estremi: D.G.R. Puglia 31 maggio 2011, n. 1214
+  titolo: Specificazione di dettaglio degli edifici di interesse strategico e degli edifici e opere rilevanti in caso di collasso
+    di cui alla D.G.R. n. 153/2004
+  breve: Dettaglio delle categorie di edifici strategici e rilevanti
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/documents/20135/580660/DELIBERAZIONE+DELLA+GIUNTA+REGIONALE+31+maggio+2011,+n.+1214+(id+4994843).pdf/d6b7c038-2ae3-9da4-df17-729d4603eecb?version=1.0&t=1622722632039"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - edifici_strategici
+  - vigenza_non_certificata
+- chiave: dgr-pug-2022-1663
+  tipo: dgr
+  estremi: D.G.R. Puglia 29 novembre 2022, n. 1663
+  titolo: D.P.R. 6 giugno 2001 n.380 e D.M. 30 aprile 2020. Atto di indirizzo e semplificazione amministrativa in materia
+    di costruzioni in zone sismiche
+  breve: Elenchi regionali degli interventi in zona sismica
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/documents/20135/1996270/DEL_1663_2022.pdf/ec1ed31d-5400-387f-2e73-7b1656a30176?version=1.0&t=1671452782986"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: dgr-pug-2023-1891
+  tipo: dgr
+  estremi: D.G.R. Puglia 18 dicembre 2023, n. 1891
+  titolo: Approvazione, ai sensi degli artt. 9 e 10 della legge regionale 13/2008, dei Protocolli ITACA Puglia 2023 per edifici
+    residenziali e non residenziali
+  breve: Protocollo ITACA Puglia 2023
+  urn: null
+  celex: null
+  url: "https://www.regione.puglia.it/documents/2288049/8282024/DEL_1891_2023.pdf/1559af7d-d08a-0538-608a-64ca3b1b30ce?t=1706698847370"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sostenibile
+  - itaca
+  - vigenza_non_certificata
+- chiave: dgr-pug-2023-1941
+  tipo: dgr
+  estremi: D.G.R. Puglia 21 dicembre 2023, n. 1941
+  titolo: Aggiornamento dei limiti di costo per gli interventi di edilizia residenziale pubblica sovvenzionata ed agevolata
+    e parziale modifica della Deliberazione del Consiglio regionale n. 76 del 02 maggio 1996
+  breve: Protocollo ITACA Puglia per edifici residenziali e non
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/documents/20135/2430277/DEL_1941_2023.pdf/68e14ce9-a3a1-c1dc-9d7a-e483a760a768?version=1.0&t=1708358851056"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sostenibile
+  - itaca
+- chiave: dgr-pug-2024-1226
+  tipo: dgr
+  estremi: D.G.R. Puglia 9 settembre 2024, n. 1226
+  titolo: Legge Regionale 10 giugno 2008, n. 13 "Norme per l'abitare sostenibile" (art. 9). Atto di indirizzo in materia di
+    aggiornamento del sistema di accreditamento dei soggetti qualificati al rilascio della certificazione di sostenibilità
+    ambientale e in materia di controlli
+  breve: Accreditamento dei certificatori di sostenibilità
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/documents/20135/2526434/DEL_1226_2024.pdf/2429a3b8-2aed-ec08-2337-5bb333f55125?version=1.0&t=1727082429976"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sostenibile
+  - itaca
+  - vigenza_non_certificata
+- chiave: dgr-pug-2025-1246
+  tipo: dgr
+  estremi: D.G.R. Puglia 11 agosto 2025, n. 1246
+  titolo: Sistema di valutazione del livello di sostenibilità ambientale degli edifici in attuazione della Legge Regionale
+    10 giugno 2008, n. 13 "Norme per l'abitare sostenibile" (art. 10). Approvazione del "Protocollo ITACA Puglia 2025 – Strutture
+    ospedaliere ed extra-ospedaliere"
+  breve: Protocollo ITACA dedicato a ospedali e strutture sanitarie territoriali
+  urn: null
+  celex: null
+  url: "https://www.regione.puglia.it/documents/2288049/9745770/DGR_1246_2025_08_11_signed_signed.pdf/ab0d91ed-643b-6c5e-3f95-5be1a97b7067?version=1.0&t=1758893573281&download=true"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_sostenibile
+  - itaca
+  - ospedali
+- chiave: lr-pug-2002-3
+  tipo: legge_regionale
+  estremi: L.R. Puglia 12 febbraio 2002, n. 3
+  titolo: Norme di indirizzo per il contenimento e la riduzione dell'inquinamento acustico
+  breve: Zonizzazione acustica e prevenzione del rumore negli edifici
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=11274"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+fonti_aggiornamento: []

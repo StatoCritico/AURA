@@ -1,0 +1,78 @@
+# Elenco normativo regionale (lombardia), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lombardia
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dgr-lom-2026-6071
+  tipo: dgr
+  estremi: D.G.R. 27 aprile 2026, n. XII/6071
+  titolo: Prezzario regionale dei lavori pubblici – Edizione 2026
+  breve: Prezzario regionale 2026, edizione vigente
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/09-infrastrutture-trasporti-e-mobilit%C3%A0/01-acquisti-e-contratti-pubblici/02-prezzario-regionale-dei-lavori-pubblici/02-prezzario-regionale-dei-lavori-pubblici-infr/allegati/allegati-2026/DGR%20XII%206071%20del%2027%2004%202026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: lr-lom-1983-70
+  tipo: legge_regionale
+  estremi: L.R. 12 settembre 1983, n. 70
+  titolo: Norme sulla realizzazione di opere pubbliche di interesse regionale
+  breve: Opere pubbliche di interesse regionale
+  urn: null
+  celex: null
+  url: "https://normelombardia.consiglio.regione.lombardia.it/NormeLombardia/Accessibile/main.aspx?view=showdoc&iddoc=lr001983091200070"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-lom-2007-33
+  tipo: legge_regionale
+  estremi: L.R. 28 dicembre 2007, n. 33
+  titolo: Disposizioni legislative per l'attuazione del documento di programmazione economico-finanziaria regionale (collegato
+    2008)
+  breve: Norme sulla centrale di committenza regionale (oggi ARIA)
+  urn: null
+  celex: null
+  url: "https://normelombardia.consiglio.regione.lombardia.it/NormeLombardia/Accessibile/main.aspx?view=showdoc&iddoc=lr002007122800033"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+- chiave: lr-lom-2009-3
+  tipo: legge_regionale
+  estremi: L.R. 4 marzo 2009, n. 3
+  titolo: Norme regionali in materia di espropriazione per pubblica utilità
+  breve: Procedure di esproprio regionali
+  urn: null
+  celex: null
+  url: "https://normelombardia.consiglio.regione.lombardia.it/NormeLombardia/Accessibile/main.aspx?view=showdoc&iddoc=lr002009030400003"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - espropri
+- chiave: lr-lom-2015-17
+  tipo: legge_regionale
+  estremi: L.R. 24 giugno 2015, n. 17
+  titolo: Interventi regionali per la prevenzione e il contrasto della criminalità organizzata e per la promozione della cultura
+    della legalità
+  breve: Legalità e contrasto alla criminalità organizzata
+  urn: null
+  celex: null
+  url: "https://normelombardia.consiglio.regione.lombardia.it/NormeLombardia/Accessibile/main.aspx?view=showdoc&iddoc=lr002015062400017"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - legalita
+  - antimafia
+  - contratti pubblici
+fonti_aggiornamento: []

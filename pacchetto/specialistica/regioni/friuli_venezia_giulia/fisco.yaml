@@ -1,0 +1,121 @@
+# Elenco normativo regionale (friuli_venezia_giulia), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: friuli_venezia_giulia
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: circ-fvg-2023-1-ilia
+  tipo: circolare
+  estremi: Regione Friuli Venezia Giulia, circolare n. 1/2023 (ILIA)
+  titolo: Legge regionale 14 novembre 2022, n. 17 «Istituzione dell'imposta locale immobiliare autonoma (ILIA)»
+  breve: Istruzioni sull'applicazione dell'ILIA
+  urn: null
+  celex: null
+  url: "https://autonomielocali.regione.fvg.it/aall/opencms/AALL/tributi_locali/allegati/CIRCOLARE_ILIA_N._1_01-03-2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ilia
+  - vigenza_non_certificata
+- chiave: dpreg-fvg-2024-124
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 8 ottobre 2024, n. 0124/Pres.
+  titolo: Regolamento recante la disciplina della banca dati regionale dell'imposta locale immobiliare autonoma (ILIA)
+  breve: Banca dati regionale ILIA
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/ScaricaDocumento.aspx?Id=7354"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ilia
+- chiave: lr-fvg-1997-5
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 24 gennaio 1997, n. 5
+  titolo: Disciplina del tributo speciale per il deposito in discarica dei rifiuti solidi ed integrazione alla legge regionale
+    7 settembre 1987, n. 30, in materia di smaltimento di rifiuti solidi
+  breve: Tributo speciale per il deposito in discarica
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/XmlLex.aspx?anno=1997&legge=5"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+- chiave: lr-fvg-2000-4
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 25 febbraio 2000, n. 4
+  titolo: Disposizioni inerenti all'istituzione e alla disciplina dell'imposta regionale sulle attività produttive (IRAP)
+    e altre disposizioni in materia tributaria
+  breve: Disciplina regionale dell'IRAP
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/XmlLex.aspx?anno=2000&legge=4"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+- chiave: lr-fvg-2006-2
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 18 gennaio 2006, n. 2
+  titolo: Disposizioni per la formazione del bilancio pluriennale ed annuale della Regione (Legge finanziaria 2006)
+  breve: 'Finanziaria 2006: base delle riduzioni IRAP regionali'
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/XmlLex.aspx?anno=2006&legge=2"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+- chiave: lr-fvg-2022-17
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 14 novembre 2022, n. 17
+  titolo: Istituzione dell'imposta locale immobiliare autonoma (ILIA)
+  breve: 'ILIA: sostituisce l''IMU in regione dal 2023; esenzioni per immobili pubblici'
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/XmlLex.aspx?anno=2022&legge=17"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - imu
+  - ilia
+- chiave: lr-fvg-2024-9
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 4 novembre 2024, n. 9
+  titolo: Disposizioni in materia di Imposta Locale Immobiliare Autonoma (ILIA). Modifiche alla legge regionale 14 novembre
+    2022, n. 17
+  breve: Modifiche alla disciplina ILIA
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/XmlLex.aspx?anno=2024&legge=9"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - ilia
+- chiave: lr-fvg-2026-6
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 26 giugno 2026, n. 6
+  titolo: Disposizioni in materia di politiche abitative regionali
+  breve: 'Nuova legge sulle politiche abitative: abroga la L.R. 1/2016'
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/XmlLex.aspx?anno=2026&legge=6"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - edilizia_residenziale
+  - finanziamenti
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://lexview-int.regione.fvg.it/FontiNormative/xml/Lista.aspx?materia=C17002"

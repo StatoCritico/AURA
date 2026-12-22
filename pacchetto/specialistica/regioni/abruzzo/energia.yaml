@@ -1,0 +1,147 @@
+# Elenco normativo regionale (abruzzo), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: abruzzo
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dcr-abr-2009-27-6
+  tipo: piano_regionale
+  estremi: D.C.R. Abruzzo 15 dicembre 2009, n. 27/6
+  titolo: Approvazione Piano Energetico Regionale.
+  breve: Piano energetico regionale 2009
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/ABRUZZO_DCR_n27-6__15_12_2009_PER.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: dgr-abr-2007-754
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 30 luglio 2007, n. 754
+  titolo: Linee guida atte a disciplinare la realizzazione e la valutazione di parchi eolici nel territorio abruzzese - Approvazione
+  breve: Linee guida regionali per valutare e realizzare parchi eolici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/ABRUZZO_DGR_n754__30_07_2007_eolico.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-abr-2012-148
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 12 marzo 2012, n. 148
+  titolo: D.G.R. n.754/07 “Linee guida atte a disciplinare la realizzazione e la valutazione di parchi eolici nel territorio
+    abruzzese – Approvazione”. Adeguamento al D.M. 10 settembre 2010 “Linee guida per l’autorizzazione degli impianti alimentati
+    da fonti rinnovabili
+  breve: Aggiorna le linee guida regionali sui parchi eolici al D.M. 10 settembre 2010
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/ABRUZZO_DGR_n148_12_03_2012.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-abr-2013-567
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 5 agosto 2013, n. 567
+  titolo: Disposizioni in materia di Certificazione Energetica degli edifici nel territorio della Regione Abruzzo.
+  breve: Prime regole regionali sulla certificazione energetica degli edifici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/ABRUZZO_DGR_n567__05_08_2013.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-abr-2021-275
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 13 maggio 2021, n. 275
+  titolo: D.LGS 387 del 29 dicembre 2003 Approvazione della modulistica necessaria per la voltura delle autorizzazioni rilasciate
+    per l'installazione e l'esercizio degli impianti di produzione di energia da fonti rinnovabili
+  breve: Moduli per volturare le autorizzazioni degli impianti a fonti rinnovabili ex D.Lgs. 387/2003 (oggi D.Lgs. 190/2024)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/ABRUZZO_DGR_n275__13_05_2021.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: lr-abr-2005-12
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 3 marzo 2005, n. 12
+  titolo: Misure urgenti per il contenimento dell'inquinamento luminoso e per il risparmio energetico.
+  breve: 'Illuminazione esterna: requisiti degli impianti e limiti di inquinamento luminoso'
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2005/lr05012.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+- chiave: lr-abr-2015-18
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 4 luglio 2015, n. 18
+  titolo: Disposizioni regionali in materia di esercizio, conduzione, controllo, manutenzione e ispezione degli impianti termici.
+  breve: Esercizio, controlli e ispezioni degli impianti termici
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2015/lr15018/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: lr-abr-2022-8
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 17 maggio 2022, n. 8
+  titolo: Interventi regionali di promozione dei gruppi di auto consumatori di energia rinnovabile e delle comunita' energetiche
+    rinnovabili e modifiche alla l.r. 6/2022.
+  breve: Sostegno regionale a comunità energetiche e autoconsumo collettivo
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2022/lr22008/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+- chiave: lr-abr-2026-9
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 7 maggio 2026, n. 9
+  titolo: Nuove disposizioni per l'individuazione di aree idonee all'installazione di impianti da fonti rinnovabili.
+  breve: Aree idonee regionali per gli impianti FER
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2026/lr26009/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+- chiave: rr-abr-2020-2
+  tipo: regolamento_regionale
+  estremi: Decreto P.G.R. Abruzzo 31 luglio 2020, n. 2/Reg
+  titolo: Regolamento recante la definizione delle disposizioni regionali in materia di esercizio, conduzione, controllo,
+    manutenzione e ispezione degli impianti termici a norma dell'articolo 2, comma 1, della L.R. 4 luglio 2015, n. 18
+  breve: 'Regolamento attuativo: controlli, ispezioni, catasto, contributi'
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/reg_tv/abruzzo_rr/2020/rr20002/Articolato.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+fonti_aggiornamento: []

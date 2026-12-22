@@ -7,7 +7,7 @@
   coda e riparte da solo; un giro senza segni di vita da 15 minuti si chiude e riparte una volta.
 - **Documenti dell'ente per il RAG.** Nella cartella di un argomento dentro `NORMATIVA` (anche in sottocartelle
   vostre) si possono mettere documenti propri: PDF con testo, DOCX, ODT, TXT, MD, HTML (norme tecniche di cui l'ente
-  ha la licenza, guide, manuali, documenti di TechnoDB...). Al giro successivo AURA li legge **senza toccarli** e
+  ha la licenza, guide, manuali, documenti di TecnoDB...). Al giro successivo AURA li legge **senza toccarli** e
   l'assistente specialistico li usa con **«Integra con il RAG»** (non come fonti ufficiali). Compaiono nell'`INDICE.csv`
   come «Documenti dell'ente». In Atti → Assistente la casella «Integra con il RAG» si attiva anche senza
   collegamento al RAG, se l'argomento ha documenti dell'ente.
@@ -180,7 +180,7 @@ sudo grep -n '^COMPOSE_PROFILES=' .env || echo "nessuna riga COMPOSE_PROFILES: n
 
 **C.3 Documenti dell'ente** (prova facoltativa, a giro finito)
 1. In Esplora risorse apri `CONTRATTI\NORMATIVA\05_Energia` e crea una cartella `Documenti ufficio` con dentro un
-   PDF con testo (per esempio una guida tecnica da TechnoDB, `Energia\cogenerazione`).
+   PDF con testo (per esempio una guida tecnica da TecnoDB, `Energia\cogenerazione`).
 2. Archivi → Argomenti → **«Aggiorna ora»** e aspetta la fine del giro.
 3. Nei dettagli del giro, alla voce `archivio`, c'è `documenti_ente: letti: 1 …`; nell'`INDICE.csv` di
    `05_Energia` il file compare come «Documenti dell'ente».

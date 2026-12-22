@@ -1,0 +1,151 @@
+# Elenco normativo regionale (friuli_venezia_giulia), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: friuli_venezia_giulia
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dpreg-fvg-2018-108
+  tipo: piano_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 17 aprile 2018, n. 0108/Pres.
+  titolo: L.R. 34/2017. L. 257/1992. Approvazione del Piano regionale amianto
+  breve: Piano regionale amianto
+  urn: null
+  celex: null
+  url: "https://bur.regione.fvg.it/arpebur/downloadPDF?doc=0&name=2018%2F05%2F02%2FBUR+18_noLEGAL.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.P.Reg. Friuli Venezia Giulia 10 luglio 2024, n. 92/Pres.
+  etichette:
+  - amianto
+- chiave: dpreg-fvg-2018-74
+  tipo: piano_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 20 marzo 2018, n. 074/Pres.
+  titolo: Approvazione del Piano regionale di tutela delle acque
+  breve: Piano di tutela delle acque
+  urn: null
+  celex: null
+  url: "https://www.regione.fvg.it/rafvg/export/sites/default/RAFVG/ambiente-territorio/pianificazione-gestione-territorio/FOGLIA20/allegati/DPReg74_2018.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+- chiave: lr-fvg-1990-43
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 7 settembre 1990, n. 43
+  titolo: Ordinamento nella Regione Friuli-Venezia Giulia della valutazione di impatto ambientale
+  breve: VIA
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/xmlLex.aspx?anno=1990&legge=43&fx=lex&lista=0"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Friuli Venezia Giulia 24/2021 (art. 4, c. 6), dal 1/1/2022
+  etichette:
+  - via_vas
+- chiave: lr-fvg-2007-15
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 18 giugno 2007, n. 15
+  titolo: Misure urgenti in tema di contenimento dell'inquinamento luminoso, per il risparmio energetico nelle illuminazioni
+    per esterni e per la tutela dell'ambiente e dell'attività svolta dagli osservatori astronomici
+  breve: Inquinamento luminoso
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/xmlLex.aspx?anno=2007&legge=15&fx=lex&lista=0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+- chiave: lr-fvg-2007-16
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 18 giugno 2007, n. 16
+  titolo: Norme in materia di tutela dall'inquinamento atmosferico e dall'inquinamento acustico
+  breve: Rumore e inquinamento atmosferico
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/xmlLex.aspx?anno=2007&legge=16&fx=lex&lista=0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aria
+  - acustica
+- chiave: lr-fvg-2008-16
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 5 dicembre 2008, n. 16
+  titolo: Norme urgenti in materia di ambiente, territorio, edilizia, urbanistica, attività venatoria, ricostruzione, adeguamento
+    antisismico, trasporti, demanio marittimo e turismo
+  breve: Scarichi e acque meteoriche (artt. 13-19)
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/xmlLex.aspx?anno=2008&legge=16&fx=lex&lista=0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - acque_meteoriche
+- chiave: lr-fvg-2011-3
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 18 marzo 2011, n. 3
+  titolo: Norme in materia di telecomunicazioni
+  breve: Telecomunicazioni e antenne
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/xmlLex.aspx?anno=2011&legge=3&fx=lex&lista=0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - antenne
+- chiave: lr-fvg-2015-11
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 29 aprile 2015, n. 11
+  titolo: Disciplina organica in materia di difesa del suolo e di utilizzazione delle acque
+  breve: Difesa del suolo, derivazioni e uso delle acque
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/xmlLex.aspx?anno=2015&legge=11&fx=lex&lista=0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - concessioni
+- chiave: lr-fvg-2016-5
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 15 aprile 2016, n. 5
+  titolo: Organizzazione delle funzioni relative al servizio idrico integrato e al servizio di gestione integrata dei rifiuti
+    urbani
+  breve: Servizio idrico integrato e rifiuti urbani
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/xmlLex.aspx?anno=2016&legge=5&fx=lex&lista=0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - servizio_idrico
+  - rifiuti
+- chiave: lr-fvg-2017-34
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 20 ottobre 2017, n. 34
+  titolo: Disciplina organica della gestione dei rifiuti e principi di economia circolare
+  breve: Rifiuti ed economia circolare
+  urn: null
+  celex: null
+  url: "https://lexview-int.regione.fvg.it/FontiNormative/xml/xmlLex.aspx?anno=2017&legge=34&fx=lex&lista=0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://lexview-int.regione.fvg.it/FontiNormative/xml/Lista.aspx?materia=C44004"

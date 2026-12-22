@@ -1,0 +1,111 @@
+# Elenco normativo regionale (trentino_trento), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_trento
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: dgp-tn-2016-1008
+  tipo: dgr
+  estremi: Delib. G.P. Trento 13 giugno 2016, n. 1008
+  titolo: 'Legge provinciale 4 ottobre 2012, n. 20: approvazione delle disposizioni per il catasto, l''ispezione e controllo
+    degli impianti termici'
+  breve: Catasto informatizzato e controlli degli impianti termici
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dpgp-tn-2000-13-31
+  tipo: regolamento_regionale
+  estremi: D.P.G.P. Trento 29 giugno 2000, n. 13-31/Leg
+  titolo: Disposizioni regolamentari per l'attuazione delle norme statali concernenti i limiti di esposizione ai campi elettrico
+    e magnetico generati alla frequenza industriale nominale (50 Hz) (articolo 61 della legge provinciale 11 settembre 1998,
+    n. 10)
+  breve: 'Elettrodotti e cabine: esposizione a 50 Hz'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.provincia.tn.it/leggi-e-archivi/codice-provinciale/Pages/legge.aspx?uid=6662"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+  - linee_elettriche
+- chiave: dpp-tn-2010-2-34
+  tipo: regolamento_regionale
+  estremi: D.P.P. Trento 20 gennaio 2010, n. 2-34/Leg
+  titolo: Regolamento di attuazione della legge provinciale 3 ottobre 2007, n. 16 "Risparmio energetico e inquinamento luminoso"
+    e del piano provinciale di intervento per la prevenzione e la riduzione dell'inquinamento luminoso di cui all'art. 4
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.consiglio.provincia.tn.it/leggi-e-archivi/codice-provinciale/Pages/legge.aspx?uid=21400"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - vigenza_non_certificata
+- chiave: dpp-tn-2012-25-100
+  tipo: regolamento_regionale
+  estremi: D.P.P. Trento 20 dicembre 2012, n. 25-100/Leg
+  titolo: Regolamento per la protezione dall'esposizione a campi elettrici, magnetici ed elettromagnetici generati a frequenze
+    comprese tra 100 kHz e 300 GHz, nonché per la localizzazione e l'installazione degli impianti per le telecomunicazioni
+    e la radiodiffusione
+  breve: Stazioni radio e telefonia
+  urn: null
+  celex: null
+  url: "https://www.consiglio.provincia.tn.it/leggi-e-archivi/codice-provinciale/Pages/legge.aspx?uid=24082"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+  - vigenza_non_certificata
+- chiave: dpp-tn-2023-5-81
+  tipo: regolamento_regionale
+  estremi: D.P.P. Trento 28 febbraio 2023, n. 5-81/Leg
+  titolo: Semplificazione dei procedimenti autorizzatori per gli impianti di telecomunicazione e radiodiffusione
+  breve: Titoli e procedure per gli impianti di telecomunicazione
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=37205"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - telecomunicazioni
+- chiave: lp-tn-1995-7
+  tipo: legge_regionale
+  estremi: L.P. Trento 13 luglio 1995, n. 7
+  titolo: Disciplina delle funzioni provinciali inerenti l'impianto di opere elettriche con tensione nominale fino a 150.000
+    Volt
+  breve: Autorizzazione di linee e impianti elettrici
+  urn: null
+  celex: null
+  url: "https://www.provincia.tn.it/Amministrazione/Documenti/Legge-Provinciale-13-luglio-1995-n.-7"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+  - vigenza_non_certificata
+- chiave: lp-tn-2022-1
+  tipo: legge_regionale
+  estremi: L.P. Trento 27 gennaio 2022, n. 1
+  titolo: Semplificazione dei procedimenti autorizzatori relativi a impianti per le telecomunicazioni, la radiodiffusione
+    e le infrastrutture di comunicazione elettronica
+  breve: Riforma la L.P. 9/1997 sugli impianti di radiodiffusione
+  urn: null
+  celex: null
+  url: "https://www.consiglio.provincia.tn.it/leggi-e-archivi/codice-provinciale/Pages/legge.aspx?uid=36976"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - telecomunicazioni
+  - vigenza_non_certificata
+fonti_aggiornamento: []

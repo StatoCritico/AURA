@@ -1,0 +1,84 @@
+# Elenco normativo regionale (calabria), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: calabria
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: lr-cal-2000-17
+  tipo: legge_regionale
+  estremi: L.R. Calabria 24 novembre 2000, n. 17
+  titolo: Norme in materia di opere di concessione linee elettriche ed impianti elettrici con tensione non superiore a 150.000
+    volt. Delega alle Amministrazioni provinciali
+  breve: 'Parzialmente abrogata: alcune norme restano fino al regolamento della L.R. 36/2023'
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=17&anno=2000"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Calabria 3 agosto 2023, n. 36
+  etichette:
+  - linee_elettriche
+- chiave: lr-cal-2023-36
+  tipo: legge_regionale
+  estremi: L.R. Calabria 3 agosto 2023, n. 36
+  titolo: Norme in materia di autorizzazione alla costruzione ed esercizio di linee ed impianti elettrici con tensione non
+    superiore a 150.000 volt non facenti parte della rete di trasmissione nazionale e delle linee e degli impianti indispensabili
+    per la connessione di impianti per la produzione di energia da fonti rinnovabili
+  breve: Autorizzazione di linee e impianti elettrici (testo coordinato con la L.R. 47/2023)
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=36&anno=2023"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+- chiave: lr-cal-2023-44
+  tipo: legge_regionale
+  estremi: L.R. Calabria 3 ottobre 2023, n. 44
+  titolo: Disciplina regionale in materia di impianti radioelettrici ai fini di un efficace sviluppo delle reti di telecomunicazione
+    in osservanza della tutela ambientale e sanitaria della popolazione
+  breve: Stazioni radio e telefonia mobile
+  urn: null
+  celex: null
+  url: "https://www.consiglioregionale.calabria.it/bdf/api/BDF?numero=44&anno=2023"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+  - telecomunicazioni
+- chiave: rr-cal-2016-13
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Calabria 27 settembre 2016, n. 13
+  titolo: Modifiche al regolamento regionale 1 marzo 2016, n. 3 (Disposizioni e criteri per l'esercizio, il controllo, la
+    manutenzione e l'ispezione degli impianti termici)
+  breve: Prima modifica del regolamento impianti termici
+  urn: null
+  celex: null
+  url: "https://www.regione.calabria.it/wp-content/uploads/2017/02/regolamento_n__13_del_2016.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: rr-cal-2016-3
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Calabria 1 marzo 2016, n. 3
+  titolo: Disposizioni e criteri per l'esercizio, il controllo, la manutenzione e l'ispezione degli impianti termici
+  breve: Regolamento sugli impianti termici e catasto CIT-CAL, coordinato con i R.R. 13/2016 e 9/2017
+  urn: null
+  celex: null
+  url: "https://portal-calabria.regione.calabria.it/xowiki/download/file/Regolamento_Regionale_n.3_2016_con_le_modiche_apportate_dai_RR_n.13_2016_e_n._9_2017"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://portal-calabria.regione.calabria.it/"

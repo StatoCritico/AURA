@@ -1,0 +1,167 @@
+# Elenco normativo regionale (lombardia), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lombardia
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: ddg-lom-2022-11237
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Lombardia 28 luglio 2022, n. 11237
+  titolo: Disposizioni operative per l'esercizio, la manutenzione, il controllo e l'ispezione degli impianti termici civili,
+    in attuazione della DGR 3502 del 5.8.2020 e della DGR 5360 dell'11.10.2021
+  breve: Regole operative e modulistica CURIT
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/10-energia/01-impianti-termici-edilizia-sostenibile-e-certificazione-energetica/red-impianti-termici--le-disposizioni-per-gli-operatori/allegati/Decreto%20N.%2011237%20del%2028.07.2022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-lom-2020-3502
+  tipo: dgr
+  estremi: D.G.R. Lombardia 5 agosto 2020, n. XI/3502
+  titolo: Disposizioni per l'installazione, l'esercizio, il controllo, la manutenzione e l'ispezione degli impianti termici
+    civili - Aggiornamento 2020
+  breve: Delibera di riferimento per gli impianti a combustibili fossili (CURIT)
+  urn: null
+  celex: null
+  url: "https://www.curit.it/documents/22402/34357/DGR+XI-3502+del+5+agosto+2020.pdf/32feb25d-8ec1-4b0c-9288-2cd12348a468"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-lom-2021-5360
+  tipo: dgr
+  estremi: D.G.R. Lombardia 11 ottobre 2021, n. XI/5360
+  titolo: Nuove disposizioni per l'installazione, l'esercizio, la manutenzione, il controllo e l'ispezione degli impianti
+    termici alimentati da biomassa legnosa - Aggiornamento della DGR 3965 del 31 luglio 2015
+  breve: Impianti a biomassa legnosa
+  urn: null
+  celex: null
+  url: "https://www.curit.it/documents/22402/34357/DGR+5360+del+11.10.2021/b24f31ca-de35-4d2a-9b9e-2acd7e36e3a6"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-lom-2023-816
+  tipo: dgr
+  estremi: D.G.R. Lombardia 31 luglio 2023, n. XII/816
+  titolo: Modifica delle disposizioni relative alla disciplina degli impianti termici, approvate con dgr 3502/2020 e con dgr
+    5360/2021
+  breve: Aggiorna l'attività ispettiva
+  urn: null
+  celex: null
+  url: "https://www.curit.it/documents/22402/34357/DELIBERA+n%C2%B0+XII_816+del+31+luglio+2023/47cd726e-4f54-416c-8ab3-064e81fcaf4d"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-lom-2024-3649
+  tipo: dgr
+  estremi: D.G.R. Lombardia 16 dicembre 2024, n. XII/3649
+  titolo: Nuovi requisiti emissivi ed impiantistici per l'installazione e l'esercizio degli impianti termici civili alimentati
+    a biomassa con potenza termica al focolare superiore a 35 kW
+  breve: Biomassa oltre 35 kW, dal 15 ottobre 2026
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/10-energia/01-impianti-termici-edilizia-sostenibile-e-certificazione-energetica/red-impianti-termici--le-disposizioni-per-gli-operatori/allegati/DGR%20N.%20XII%20%203649%20del%2016.12.2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-lom-2025-4720
+  tipo: dgr
+  estremi: D.G.R. Lombardia 14 luglio 2025, n. XII/4720
+  titolo: Nuovi requisiti emissivi ed impiantistici per l'installazione e l'esercizio degli impianti termici civili, costituiti
+    da caldaie e alimentate a biomassa, con potenza termica al focolare inferiore o uguale a 35 kW
+  breve: Caldaie a biomassa fino a 35 kW
+  urn: null
+  celex: null
+  url: "https://www.regione.lombardia.it/content/dam/rl/canali-tematici-servizi/06-ambiente-e-territorio/10-energia/01-impianti-termici-edilizia-sostenibile-e-certificazione-energetica/red-impianti-termici--le-disposizioni-per-gli-operatori/allegati/Dgr%20N%20XII%204720%20del%2014072025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dgr-lom-2025-4767
+  tipo: dgr
+  estremi: D.G.R. Lombardia 22 luglio 2025, n. XII/4767
+  titolo: Requisiti per l'assolvimento degli obblighi di copertura del fabbisogno energetico mediante fonti rinnovabili, di
+    cui all'art. 26 del d.lgs. 199/2021, con impianti alimentati da biomassa legnosa. Modifica alla dgr n. 7095/2017
+  breve: Biomassa e quota rinnovabile obbligatoria negli edifici
+  urn: null
+  celex: null
+  url: "https://www.curit.it/documents/22402/34357/DGR+4767+del+22-07-2025/22cb443a-90aa-4dab-9f29-6acb2ca6f861"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: lr-lom-1982-52
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 16 agosto 1982, n. 52
+  titolo: Norme in materia di opere concernenti linee ed impianti elettrici fino a 150.000 volt
+  breve: Autorizzazione di linee e impianti elettrici
+  urn: null
+  celex: null
+  url: "https://normelombardia.consiglio.regione.lombardia.it/normelombardia/Accessibile/main.aspx?view=showdoc&iddoc=lr001982081600052"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.R. Lombardia 26 giugno 2026, n. 16
+  etichette:
+  - linee_elettriche
+- chiave: lr-lom-2001-11
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 11 maggio 2001, n. 11
+  titolo: Norme sulla protezione ambientale dall'esposizione a campi elettromagnetici indotti da impianti fissi per le telecomunicazioni
+    e per la radiotelevisione
+  breve: Telefonia mobile e radio-TV
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2002/01/12/001R0442/s3"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+- chiave: lr-lom-2006-24
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 11 dicembre 2006, n. 24
+  titolo: Norme per la prevenzione e la riduzione delle emissioni in atmosfera a tutela della salute e dell'ambiente
+  breve: Base legale di impianti termici e CURIT
+  urn: null
+  celex: null
+  url: "https://www.curit.it/documents/22402/34357/l.r.+24_2006+aggiornata+maggio+2022.pdf/7396d774-707d-462f-b383-5025a12ed4d5"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: lr-lom-2015-31
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 5 ottobre 2015, n. 31
+  titolo: Misure di efficientamento dei sistemi di illuminazione esterna con finalità di risparmio energetico e di riduzione
+    dell'inquinamento luminoso
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/LOMBARDIA_LR_n31__05_10_2015.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.curit.it/regionale"
+  - "https://www.regione.lombardia.it/ambiente-e-territorio/energia/impianti-termici-edilizia-sostenibile-e-certificazione-energeti/impianti-termici-le-disposizioni-per-gli-operatori"
+  - "https://www.regione.lombardia.it/ambiente-e-territorio/energia/impianti-termici-edilizia-sostenibile-e-certificazione-energeti/la-disciplina-degli-impianti-termici-per-uso-civile"

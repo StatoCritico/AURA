@@ -1,0 +1,109 @@
+# Elenco normativo regionale (lazio), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lazio
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dgr-laz-2023-101
+  tipo: dgr
+  estremi: D.G.R. 14 aprile 2023, n. 101
+  titolo: Tariffa dei prezzi per le opere pubbliche edili ed impiantistiche del Lazio – Edizione 2023
+  breve: Tariffa regionale 2023, ultima edizione trovata
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/INF-DGR-101-14-04-2023.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: dgr-laz-2024-503
+  tipo: dgr
+  estremi: D.G.R. 4 luglio 2024, n. 503
+  titolo: Proroga fino al 31 dicembre 2024 della validità della Tariffa dei prezzi per le opere pubbliche edili ed impiantistiche
+    del Lazio – Edizione 2023
+  breve: Proroga della tariffa 2023 fino al 31/12/2024
+  urn: null
+  celex: null
+  url: "https://regione.lazio.it/sites/default/files/documentazione/2024/LAP-DGR-503-04-07-2024.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: atto sostitutivo non indicato dalla fonte
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: lr-laz-1978-79
+  tipo: legge_regionale
+  estremi: L.R. 29 dicembre 1978, n. 79
+  titolo: Testo unico delle norme sulle espropriazioni per pubblica utilità contenute nelle leggi regionali 41/1974, 19/1975,
+    12/1977 e 43/1977
+  breve: Espropri di competenza regionale
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=7308&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - espropri
+- chiave: lr-laz-1980-88
+  tipo: legge_regionale
+  estremi: L.R. 26 giugno 1980, n. 88
+  titolo: Norme in materia di opere e lavori pubblici
+  breve: Legge regionale sui lavori pubblici
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=7481&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-laz-2002-5
+  tipo: legge_regionale
+  estremi: L.R. 31 gennaio 2002, n. 5
+  titolo: Comitato regionale per i lavori pubblici
+  breve: Organo consultivo regionale sui progetti
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=7521&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-laz-2022-9
+  tipo: legge_regionale
+  estremi: L.R. 17 giugno 2022, n. 9
+  titolo: Disposizioni per la qualità, la tutela e la sicurezza del lavoro nei contratti pubblici
+  breve: Qualità, tutela e sicurezza del lavoro nei contratti pubblici
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=9439&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sicurezza cantieri
+  - contratti pubblici
+- chiave: lr-laz-2026-1
+  tipo: legge_regionale
+  estremi: L.R. 12 gennaio 2026, n. 1
+  titolo: Elenco regionale dei Responsabili unici del progetto. Modifiche alla legge regionale 12 giugno 2023, n. 6 relative
+    all'istituzione di commissioni speciali
+  breve: Istituisce l'elenco regionale dei RUP
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&id=9529&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - RUP
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.lazio.it/cittadini/lavori-pubblici-infrastrutture/tariffa-prezzi-lavori-pubblici"
+  - "https://www.regione.lazio.it/documenti?ambito=Lavori%20pubblici%20e%20infrastrutture"

@@ -1,0 +1,108 @@
+# Elenco normativo regionale (basilicata), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: basilicata
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgr-bas-2015-21
+  tipo: dgr
+  estremi: D.G.R. Basilicata 8 gennaio 2015, n. 21
+  titolo: DGR 739 del 16/06/2012 "Atto di indirizzo per la definizione delle Opere Minori ai fini della sicurezza per le costruzioni
+    in zona sismica". Modifica allegato
+  breve: Elenco delle opere minori ai fini sismici
+  urn: null
+  celex: null
+  url: "https://www.regione.basilicata.it/wp-content/uploads/giunta/docs/DOCUMENT_FILE_2994337.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: dgr-bas-2022-378
+  tipo: dgr
+  estremi: D.G.R. Basilicata 22 giugno 2022, n. 378
+  titolo: Approvazione dei criteri e delle modalità attuative della L.R. n. 38/1997 per il deposito e l'autorizzazione dei
+    progetti strutturali
+  breve: Elenchi degli interventi ex art. 94-bis, contenuti minimi del progetto, controlli a campione
+  urn: null
+  celex: null
+  url: "https://www.regione.basilicata.it/wp-content/uploads/giunta/docs/DOCUMENT_FILE_3084300.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - vigenza_non_certificata
+- chiave: lr-bas-1997-38
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 6 agosto 1997, n. 38
+  titolo: Norme per l'esercizio delle funzioni regionali in materia di difesa del territorio dal rischio sismico
+  breve: 'Deposito e autorizzazione dei progetti in zona sismica (testo originario: vedere anche le modifiche del 2020 e 2021)'
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1571"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: lr-bas-1997-7
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 21 gennaio 1997, n. 7
+  titolo: Norme sul superamento e sulla eliminazione delle barriere architettoniche
+  breve: Prescrizioni e contributi per l'accessibilità di edifici e spazi
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=949"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: lr-bas-2011-9
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 7 giugno 2011, n. 9
+  titolo: Disposizioni urgenti in materia di microzonazione sismica
+  breve: Assegna i comuni alle zone sismiche
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=627"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+- chiave: lr-bas-2020-38
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 24 novembre 2020, n. 38
+  titolo: Modifiche alla legge regionale 6 agosto 1997, n. 38 (Norme per l'esercizio delle funzioni regionali in materia di
+    difesa del territorio dal rischio sismico)
+  breve: Allinea la legge sismica regionale all'art. 94-bis del D.P.R. 380/2001
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1569"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: lr-bas-2021-49
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 16 novembre 2021, n. 49
+  titolo: Modifiche alla legge regionale 6 agosto 1997, n. 38 in materia di difesa del territorio dal rischio sismico
+  breve: Ulteriori modifiche alla legge sismica regionale
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1905"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.basilicata.it/giunta/site/giunta/department.jsp?dep=100059&area=2826117"

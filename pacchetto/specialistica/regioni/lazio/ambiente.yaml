@@ -1,0 +1,224 @@
+# Elenco normativo regionale (lazio), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: lazio
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dca-laz-2019-495
+  tipo: determinazione_regionale
+  estremi: Decreto del Commissario ad acta Lazio 5 dicembre 2019, n. U00495
+  titolo: Presa d'atto dell'Accordo Stato-Regioni del 7 maggio 2015 (rep. n. 79/CSR) recante "Linee guida per la prevenzione
+    e il controllo della Legionella"
+  breve: Recepisce le linee guida nazionali sulla legionella
+  urn: null
+  celex: null
+  url: "https://regione.lazio.it/sites/default/files/decreti-commissario-ad-acta/SAN_DCA_00495_05_12_2019.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legionella
+  - sanita
+  - vigenza_non_certificata
+- chiave: dcr-laz-2018-18
+  tipo: piano_regionale
+  estremi: Delib. Consiglio regionale Lazio 23 novembre 2018, n. 18
+  titolo: Aggiornamento del Piano di tutela delle acque regionali (PTAR)
+  breve: Piano di tutela delle acque
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/2022-02/gestione-acque-direzione-ambiente-02022022.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+  - vigenza_non_certificata
+- chiave: dcr-laz-2022-8
+  tipo: piano_regionale
+  estremi: Delib. Consiglio regionale Lazio 5 ottobre 2022, n. 8
+  titolo: Aggiornamento del Piano di risanamento della qualità dell'aria (PRQA)
+  breve: Piano aria e norme tecniche
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/cittadini/tutela-ambientale-difesa-suolo/qualita-ambiente/aria"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dcr-laz-2025-6
+  tipo: piano_regionale
+  estremi: Delib. Consiglio regionale Lazio 23 luglio 2025, n. 6
+  titolo: Deliberazione Consiglio Regionale n. 6 del 27/03/2025 - Aggiornamento del piano di risanamento della qualità dell’aria
+    ai sensi dell’articolo 18 del Decreto Legislativo 3 aprile 2006, n. 152 (norme in materia ambientale). Modifica delle
+    schede delle azioni allegate alla relazione di piano e degli articoli 17, 21, 24 e 25 delle norme tecniche di attuazione
+    di cui alla Deliberazione del Consiglio Re
+  breve: Modifica del piano di risanamento della qualità dell'aria
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/2025/AMB-DCR-6-23-07-2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+- chiave: dgr-laz-2008-239
+  tipo: dgr
+  estremi: D.G.R. Lazio 18 aprile 2008, n. 239
+  titolo: Prime linee guida agli uffici regionali competenti, all'Arpa Lazio, alle Amministrazioni provinciali e ai Comuni
+    sulle modalità di svolgimento dei procedimenti volti al rilascio delle autorizzazioni agli impianti di gestione dei rifiuti
+    (modificata dalla D.G.R. 548/2014)
+  breve: Procedimenti di autorizzazione degli impianti di rifiuti
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/delibere/tbl_storico_delibere/Delibera_2008_00239.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - autorizzazioni
+- chiave: dgr-laz-2011-219
+  tipo: dgr
+  estremi: D.G.R. Lazio 13 maggio 2011, n. 219
+  titolo: DGR n. 219 del 13/05/2011 - Adozione del documento concernente "Caratteristiche tecniche degli impianti di fitodepurazione,
+    degli impianti a servizio di installazioni, di insediamenti ed edifici isolati minori di 50 abitanti equivalenti e degli
+    impianti per il trattamento dei reflui di agglomerati minori di 2.000 abitanti equivalenti". Pubblicata sul BURL n. 24
+    del 28/06/2011 suppl. ordinario n. 1
+  breve: Caratteristiche tecniche di fitodepurazione e piccoli impianti di depurazione
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/DGR-219-13-05-2011-BURL-24-28-06-2011%20-%20SO%20130.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+- chiave: dgr-laz-2023-13
+  tipo: dgr
+  estremi: D.G.R. Lazio 19 gennaio 2021, n. 13
+  titolo: Revoca della D.G.R. n. 865 del 09/12/2014 - Approvazione delle tariffe per il rilascio degli atti nell'ambito della
+    gestione dei rifiuti di competenza regionale e modalità di quantificazione e versamento delle tariffe istruttorie e di
+    controllo associate ad attività sottoposte a procedure di Autorizzazione Integrata Ambientale
+  breve: Tariffe istruttorie per le autorizzazioni sui rifiuti
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/sites/default/files/documentazione/AMB-DGR-13-19-01-2021.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - tariffe
+- chiave: lr-laz-1998-27
+  tipo: legge_regionale
+  estremi: L.R. Lazio 9 luglio 1998, n. 27
+  titolo: Disciplina regionale della gestione dei rifiuti
+  breve: 'Gestione dei rifiuti: competenze e autorizzazioni'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&sv=vigente&id=8581"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - bonifiche
+- chiave: lr-laz-2000-23
+  tipo: legge_regionale
+  estremi: L.R. Lazio 13 aprile 2000, n. 23
+  titolo: Norme per la riduzione e per la prevenzione dell'inquinamento luminoso
+  breve: Inquinamento luminoso
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&sv=vigente&id=8508"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - illuminazione
+- chiave: lr-laz-2001-18
+  tipo: legge_regionale
+  estremi: L.R. Lazio 3 agosto 2001, n. 18
+  titolo: Disposizioni in materia di inquinamento acustico per la pianificazione ed il risanamento del territorio
+  breve: 'Rumore: classificazione, impatto acustico, deroghe'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&sv=vigente&id=8016"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-laz-2011-16
+  tipo: legge_regionale
+  estremi: L.R. Lazio 16 dicembre 2011, n. 16
+  titolo: Norme in materia ambientale e di fonti rinnovabili
+  breve: Norme ambientali e fonti rinnovabili; competenze
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&sv=vigente&id=9203"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aria
+  - energia
+- chiave: lr-laz-2016-3
+  tipo: legge_regionale
+  estremi: L.R. Lazio 21 aprile 2016, n. 3
+  titolo: Disciplina in materia di piccole utilizzazioni locali di calore geotermico
+  breve: Piccole utilizzazioni geotermiche per edifici
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/?vw=leggiregionalidettaglio&sv=vigente&id=9285"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - geotermia
+- chiave: rr-laz-2020-30
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lazio 23 dicembre 2020, n. 30
+  titolo: Regolamento regionale 23 Dicembre 2020 n. 30 - Regolamento di attuazione in materia di conduzione, manutenzione,
+    controllo e ispezione degli impianti termici
+  breve: Conduzione, controllo e ispezione degli impianti termici
+  urn: null
+  celex: null
+  url: "https://www.regione.lazio.it/regolamenti-regionali-testo-coordinato/regolamento-regionale-23-dicembre-2020-n-30/14052021"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - emissioni
+- chiave: rr-laz-2026-2
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Lazio 17 marzo 2026, n. 2
+  titolo: Criteri generali per la prestazione delle garanzie finanziarie previste per il rilascio di autorizzazioni agli impianti
+    di gestione dei rifiuti e per l'attività di bonifica di siti contaminati
+  breve: Garanzie finanziarie per rifiuti e bonifiche
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/12/19/26R00233/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - bonifiche
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.lazio.it/cittadini/tutela-ambientale-difesa-suolo/autorizzazione-integrata-ambientale"
+  - "https://www.regione.lazio.it/cittadini/tutela-ambientale-difesa-suolo/qualita-ambiente/acqua"
+  - "https://www.regione.lazio.it/cittadini/tutela-ambientale-difesa-suolo/qualita-ambiente/aria"
+  - "https://www.regione.lazio.it/cittadini/tutela-ambientale-difesa-suolo/qualita-ambiente/rumore"
+  - "https://www.regione.lazio.it/documenti?ambito=Rifiuti"

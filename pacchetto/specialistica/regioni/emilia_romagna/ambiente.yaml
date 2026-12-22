@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: ambiente
-versione: "2026.12.4"
+versione: 2026.12.7
 norme:
 - chiave: lr-er-2015-13
   tipo: legge_regionale
@@ -16,7 +16,7 @@ norme:
   breve: 'Riordino delle funzioni: autorizzazioni e concessioni ambientali ad Arpae (AUA, AIA, scarichi, emissioni, rifiuti)'
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2015;13
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2015;13"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -33,7 +33,7 @@ norme:
   breve: VIA e verifica di assoggettabilità (screening)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2018;4
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2018;4"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -48,7 +48,7 @@ norme:
   breve: Vecchia legge regionale sulla VIA (abrogata)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1999;9
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1999;9"
   fonte: demetra
   stato: abrogato
   sostituito_da: lr-er-2018-4 (abrogata dall'art. 32 della L.R. 20 aprile 2018, n. 4)
@@ -63,7 +63,7 @@ norme:
   breve: Adeguamenti della normativa ambientale regionale (anche VIA, poi disciplinata dalla L.R. 4/2018)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2007;4
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2007;4"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -78,7 +78,7 @@ norme:
   breve: AIA (IPPC)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;21
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;21"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -95,7 +95,7 @@ norme:
   breve: Disposizioni ambientali
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;7
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;7"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -113,7 +113,7 @@ norme:
   breve: Economia circolare e rifiuti urbani
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2015;16
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2015;16"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -129,7 +129,7 @@ norme:
   breve: Servizio idrico integrato e gestione rifiuti urbani (ATERSIR)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2011;23
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2011;23"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -145,7 +145,7 @@ norme:
   breve: Inquinamento elettromagnetico
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2000;30
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2000;30"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -161,7 +161,7 @@ norme:
   breve: Inquinamento acustico (classificazione acustica, documentazione previsionale)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2001;15
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2001;15"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -178,7 +178,7 @@ norme:
   breve: Documentazione previsionale di impatto e clima acustico
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=AMB/04/24465&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=AMB/04/24465&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -194,7 +194,7 @@ norme:
   breve: Inquinamento luminoso e illuminazione esterna
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2003;19
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2003;19"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -213,7 +213,7 @@ norme:
   breve: Direttiva applicativa sull'inquinamento luminoso (illuminazione esterna)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/1862&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/1862&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -231,10 +231,10 @@ norme:
   breve: Direttiva inquinamento luminoso 2013 (verificare se superata dalla terza direttiva, DGR 1732/2015)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2013/1805&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2013/1805&ENTE=1"
   fonte: regione_er
-  stato: da_verificare
-  sostituito_da: null
+  stato: abrogato
+  sostituito_da: D.G.R. Emilia-Romagna 12 novembre 2015, n. 1732
   etichette:
   - inquinamento_luminoso
   - illuminazione
@@ -248,7 +248,7 @@ norme:
   breve: Acquisti verdi della PA (GPP)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2009;28
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2009;28"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -265,7 +265,7 @@ norme:
   breve: Concessioni di derivazione di acqua pubblica (pozzi, prelievi)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2001;41
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2001;41"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -284,7 +284,7 @@ norme:
   breve: Vecchia legge regionale sugli scarichi (abrogata)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1983;7
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1983;7"
   fonte: demetra
   stato: abrogato
   sostituito_da: abrogata dall'art. 2 della L.R. 16 luglio 2015, n. 10
@@ -301,7 +301,7 @@ norme:
   breve: Scarichi di acque reflue (domestiche e assimilate, trattamenti appropriati)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=SSR/03/16528&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=SSR/03/16528&ENTE=1"
   fonte: regione_er
   stato: da_verificare
   sostituito_da: null
@@ -320,7 +320,7 @@ norme:
   breve: Acque di prima pioggia e di lavaggio da aree esterne
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=SSR/05/10895&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=SSR/05/10895&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -339,7 +339,7 @@ norme:
   breve: Linee guida acque meteoriche di dilavamento e prima pioggia
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=SSR/06/1069410&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=SSR/06/1069410&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -355,7 +355,7 @@ norme:
   breve: Rifiuti e scarichi idrici delle aziende sanitarie
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/1334&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/1334&ENTE=1"
   fonte: regione_er
   stato: da_verificare
   sostituito_da: null
@@ -377,7 +377,7 @@ norme:
   breve: Auto-smaltimento di rifiuti sanitari non pericolosi (es. trituratori/tritapadelle)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/972&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/972&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -396,7 +396,7 @@ norme:
   breve: 'Emissioni in atmosfera: autorizzazioni di carattere generale (attività in deroga)'
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/2491&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/2491&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -413,7 +413,7 @@ norme:
   breve: 'Impianti termici a biomasse < 10 MWt: autorizzazione generale alle emissioni'
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2012/875&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2012/875&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -430,7 +430,7 @@ norme:
   breve: Linee guida regionali legionella (valutazione del rischio, strutture sanitarie)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/746&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/746&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -447,7 +447,7 @@ norme:
   breve: Linee guida legionella 2008 (sostituite)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=PRC/08/124530&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=PRC/08/124530&ENTE=1"
   fonte: regione_er
   stato: abrogato
   sostituito_da: dgr-er-2017-828 (D.G.R. 12 giugno 2017, n. 828)
@@ -464,7 +464,7 @@ norme:
   breve: Piano regionale amianto
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/1845&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/1845&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -479,7 +479,7 @@ norme:
   breve: 'Piano aria regionale (PAIR 2030): misure per la qualità dell''aria, in vigore dal 6 febbraio 2024'
   urn: null
   celex: null
-  url: https://ambiente.regione.emilia-romagna.it/it/aria/temi/pair-2030
+  url: "https://ambiente.regione.emilia-romagna.it/it/aria/temi/pair-2030"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -497,7 +497,7 @@ norme:
   breve: Piano regionale rifiuti e bonifiche 2022-2027 (PRRB)
   urn: null
   celex: null
-  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-244-del-05-08-2022-parte-seconda.2022-08-05.7683362742/bollettino_view/++widget++form.widgets.pdf_firmato/@@download
+  url: "https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/n-244-del-05-08-2022-parte-seconda.2022-08-05.7683362742/bollettino_view/++widget++form.widgets.pdf_firmato/@@download"
   fonte: burert
   stato: vigente
   sostituito_da: null
@@ -506,13 +506,669 @@ norme:
   - bonifiche
   - emilia_romagna
   tecnodb: []
+- chiave: det-er-2019-17392
+  tipo: determinazione_regionale
+  estremi: Determinazione Emilia-Romagna 25 settembre 2019, n. 17392
+  titolo: Pubblicazione catasto campi elettromagnetici - impianti di telefonia mobile.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=DPG/2019/17789&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: det-er-2020-15438
+  tipo: determinazione_regionale
+  estremi: Determinazione Emilia-Romagna 10 settembre 2020, n. 15438
+  titolo: Approvazione dei "criteri per lo svolgimento delle ispezioni di cui all'articolo 27 del dlgs. 105/2015 mediante
+    l'uso di tecnologie audio/video per la comunicazione a distanza" di cui alla circolare dcprev n.9143 del 9/7/2020, per
+    lo svolgimento delle ispezioni negli stabilimenti di soglia inferiore.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=DPG/2020/15714&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: det-er-2021-16041
+  tipo: determinazione_regionale
+  estremi: Determinazione Emilia-Romagna 3 settembre 2021, n. 16041
+  titolo: Calcolo emissioni di co2 nelle valutazioni ambientali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=DPG/2021/16558&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: det-er-2023-318
+  tipo: determinazione_regionale
+  estremi: Determinazione Emilia-Romagna 12 gennaio 2023, n. 318
+  titolo: 'L.r. 4/2018: implementazione della modulistica in materia di verifica di ottemperanza, proroga e voltura dei provvedimenti
+    di via e di verifica di assoggettabilità a via'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=DPG/2023/421&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: det-er-2025-373
+  tipo: determinazione_regionale
+  estremi: Determinazione Emilia-Romagna 10 gennaio 2025, n. 373
+  titolo: Approvazione della programmazione regionale dei controlli per le installazioni con autorizzazione integrata ambientale
+    (aia) per il triennio 2025-2027, secondo i criteri definiti con la deliberazione della giunta regionale n. 2124/2018
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=DPG/2025/464&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: det-er-2026-10652
+  tipo: determinazione_regionale
+  estremi: Determinazione Emilia-Romagna 29 maggio 2026, n. 10652
+  titolo: Pubblicazione dell'elenco aggiornato dei siti facenti parte dell'anagrafe dei siti inquinati della regione emilia-romagna.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=DPG/2026/11159&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2001-197
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 20 febbraio 2001, n. 197
+  titolo: Direttiva per l'applicazione della l.r. 31/10/2000 n. 30recante "norme per la tutela della salute e la salvaguardiadell'ambiente
+    dall'inquinamento elettromagnetico".
+  breve: Direttiva applicativa della L.R. 30/2000 su antenne ed elettrodotti
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=AMB/01/500&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - antenne
+  - cabine_elettriche
+  - emilia_romagna
+- chiave: dgr-er-2001-2053
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 9 ottobre 2001, n. 2053
+  titolo: Criteri e condizioni per la classificazione acustica del territorio ai sensi del comma 3 dell'art. 2 della l.r.
+    9 maggio 2001 n. 15 recante 'disposizione in materia di inqui-namento acustico'.
+  breve: Criteri per la classificazione acustica comunale
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=AMB/01/17392&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - emilia_romagna
+- chiave: dgr-er-2002-45
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 21 gennaio 2002, n. 45
+  titolo: Criteri per il rilascio delle autorizzazioni per particola-ri attivita' ai sensi dell'articolo 11, comma 1 della
+    l.r. 9 maggio 2001, n. 15 recante 'disposizioni in materia di inquinamento acustico'.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=AMB/01/24223&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2008-1138
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 21 luglio 2008, n. 1138
+  titolo: Modifiche ed integrazioni alla dgr 20 maggio 2001, n.197 'direttiva per l'applicazione della legge regionale 31
+    ottobre 2000, n.30 recante 'norme per la tutela e la salvaguardia dell'ambiente dall'inquinamento elettromagnetico''.
+  breve: Modifica la direttiva 197/2001 sui campi elettromagnetici
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=AMB/08/135626&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - cabine_elettriche
+  - emilia_romagna
+- chiave: dgr-er-2010-1769
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 22 novembre 2010, n. 1769
+  titolo: Integrazioni e modifiche alla d.g.r. 2236/2009 e approvazione degli allegati relativi all'autorizzazione di carattere
+    generale per impianti termici civili con potenzialita' termica nominale complessiva inferiore a 10 mwt, ai sensi dell'art.
+    272 comma 2 ed art. 281 comma 4 del d.lgs. 152/2006 "norme in materia ambientale".
+  breve: Autorizzazione generale per impianti termici civili sotto 10 MWt
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2010/1693&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - impianti_termici
+  - emilia_romagna
+- chiave: dgr-er-2010-978
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 12 luglio 2010, n. 978
+  titolo: Nuove direttive della regione emilia-romagna per la tutela e la salvaguardia dell'ambiente dall'inquinamento elettromagnetico.
+  breve: Nuove direttive sui campi elettromagnetici
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2010/912&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - cabine_elettriche
+  - emilia_romagna
+- chiave: dgr-er-2011-1496
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 24 ottobre 2011, n. 1496
+  titolo: Integrazioni e modifiche alla d.g.r. 2236/09 - approvazione degli allegati relativi all'autorizzazione di carattere
+    generale per impianti di produzione di energia con motori a cogenerazione elettrica aventi potenza termica nominale compresa
+    fra 3 e 10 mwt alimentati a biogas, ai sensi degli articoli 271 comma 3 e 272 comma 2 del dlgs 152/2006 "norme in materia
+    ambientale".
+  breve: Autorizzazione generale per cogeneratori a biogas da 3 a 10 MWt
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/1635&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - cogenerazione
+  - emilia_romagna
+- chiave: dgr-er-2011-335
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 14 marzo 2011, n. 335
+  titolo: Integrazioni e modifiche alla d.g.r. 2236/09 e s.m.i. e approvazione degli allegati relativi all'autorizzazione
+    di carattere generale per motori fissi a combustione interna alimentati a biomasse liquide e biodiesel con potenzialità
+    termica nominale complessiva fino a 10 mwt, ai sensi degli articoli 271 comma 3, e 272 comma 2 del d.lgs 152/2006.
+  breve: Autorizzazione generale per motori a biomasse liquide e biodiesel
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/205&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - gruppi_elettrogeni
+  - emilia_romagna
+- chiave: dgr-er-2015-2087
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 14 dicembre 2015, n. 2087
+  titolo: Direttiva relativa al sistema informativo regionale del servizio idrico integrato
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/2301&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2015-2204
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 21 dicembre 2015, n. 2204
+  titolo: Approvazione del modello per la richiesta di autorizzazione unica ambientale per l'emilia romagna (dpr 59/2013 e
+    dpcm 08/05/2015)
+  breve: Modello regionale per chiedere l'AUA
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/2356&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aua
+  - emilia_romagna
+- chiave: dgr-er-2016-201
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 22 febbraio 2016, n. 201
+  titolo: Approvazione della direttiva concernente "indirizzi all'agenzia territoriale dell'emilia-romagna per i servizi idrici
+    e rifiuti ed agli enti competenti per la predisposizione dei programmi di adeguamento degli scarichi di acque reflue urbane".
+  breve: Programmi di adeguamento degli scarichi urbani
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2016/190&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - depurazione
+  - emilia_romagna
+- chiave: dgr-er-2018-2124
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 10 dicembre 2018, n. 2124
+  titolo: Piano regionale di ispezione per le installazioni con autorizzazione integrata ambientale (aia) e approvazione degli
+    indirizzi per il coordinamento delle attività ispettive.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2018/2258&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2018-2135
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 10 dicembre 2018, n. 2135
+  titolo: Disposizioni attuative per la formazione del tecnico competente in acustica. d.lgs. n. 42/2017.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2018/2193&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2018-491
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 9 aprile 2018, n. 491
+  titolo: Attuazione del decreto legislativo n. 42/2017 in materia di tecnico competente in acustica.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2018/520&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2019-1071
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 1° luglio 2019, n. 1071
+  titolo: Approvazione delle linee guida per la microraccolta dell'amianto "azione 6.2.1.3 del piano amianto della regione
+    emilia - romagna (promuovere procedure semplificate per la rimozione e smaltimento di piccole quantità di mca in matrice
+    compatta)"
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/1096&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2019-554
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 8 aprile 2019, n. 554
+  titolo: Esplicazione delle indicazioni contenute nella delibera di giunta regionale n. 45/2002 punto 5) relativa alle manifestazioni
+    rumorose temporanee.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/583&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2019-569
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 15 aprile 2019, n. 569
+  titolo: Aggiornamento dell'elenco degli agglomerati esistenti di cui alla delibera di giunta regionale n. 201/2016 e approvazione
+    delle direttive per i procedimenti di autorizzazione allo scarico degli impianti per il trattamento delle acque reflue
+    urbane provenienti da agglomerati e delle reti fognarie ad essi afferenti.
+  breve: Autorizzazione allo scarico di depuratori urbani e reti fognarie
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/542&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - depurazione
+  - emilia_romagna
+- chiave: dgr-er-2020-1197
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 21 settembre 2020, n. 1197
+  titolo: Criteri per la disciplina delle attività rumorose temporanee, in deroga ai limiti acustici normativi, ai sensi dell'art.
+    11, comma 1, della l.r. 9 maggio 2001, n. 15.
+  breve: Deroghe ai limiti di rumore per cantieri e attività temporanee
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2020/759&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - cantieri
+  - emilia_romagna
+- chiave: dgr-er-2021-189
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 15 febbraio 2021, n. 189
+  titolo: Ulteriori disposizioni straordinarie in materia di tutela della qualità dell'aria
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2021/160&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2021-2130
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 13 dicembre 2021, n. 2130
+  titolo: Ulteriori misure straordinarie in materia di tutela della qualità dell'aria e proroga del piano aria integrato regionale
+    (pair2020). formalizzazione del coinvolgimento del livello nazionale per l'adozione di misure relative a sorgenti di emissione
+    su cui la regione non ha competenza amministrativa e legislativa.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2021/2180&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2021-2153
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 20 dicembre 2021, n. 2153
+  titolo: Aggiornamento dell'elenco degli agglomerati esistenti di cui alle dgr 201/2016 e 569/2019 e approvazione delle disposizioni
+    relative alle verifiche di compatibilità idraulica nell'ambito dei procedimenti di autorizzazione allo scarico degli impianti
+    per il trattamento delle acque reflue urbane provenienti da agglomerati e delle reti fognarie ad essi afferenti.
+  breve: Agglomerati e verifiche idrauliche per gli scarichi urbani
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2021/2259&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - depurazione
+  - emilia_romagna
+- chiave: dgr-er-2022-1326
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 1° agosto 2022, n. 1326
+  titolo: Direttive per il coordinamento e la semplificazione delle attivita' dell'agenzia regionale per la prevenzione, l'ambiente
+    e l'energia (arpae) relativamente ai piani di monitoraggio e controllo previsti nelle autorizzazioni aia
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2022/1436&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2023-1407
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 7 agosto 2023, n. 1407
+  titolo: Precisazioni in ordine ai compiti e ai contenuti della relazione istruttoria di arpae nell'ambito delle istruttorie
+    di valsat di piani urbanistici.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2023/1468&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2024-1360
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 1° luglio 2024, n. 1360
+  titolo: Indirizzi e linee guida relative all'individuazione e al finanziamento degli interventi volti a potenziare i servizi
+    ecosistemici utili a garantire il mantenimento e la riproducibilità della risorsa idrica ad uso civile e a ridurre l'impatto
+    derivante dalla gestione delle opere del servizio idrico integrato sui corpi idrici regionali.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2024/1252&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2024-417
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 11 marzo 2024, n. 417
+  titolo: Direttiva inerente all'attuazione della legge regionale 17 luglio 2023 n. 8
+  breve: Attuazione della L.R. 8/2023 su reti elettriche, cabine ed elettrodotti
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2023/2269&ENTE=1"
+  fonte: regione_er
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - cabine_elettriche
+  - emilia_romagna
+- chiave: dgr-er-2026-1413
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 3 agosto 2026, n. 1413
+  titolo: Approvazione delle tariffe da applicarsi per i provvedimenti e le attività in materia ambientale.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2026/1500&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2026-1475
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 31 agosto 2026, n. 1475
+  titolo: Aggiornamento "indirizzi e linee guida relative all'individuazione e al finanziamento tramite tariffa di interventi
+    di manutenzione e gestione del territorio che sviluppano servizi ecosistemici utili a garantire il mantenimento e la riproducibilità
+    della risorsa idrica ad uso civile e a ridurre l'impatto derivante dalla gestione delle opere del servizio idrico integrato
+    sui corpi idrici regionali" approvati con dgr 1360/2024;
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2026/1510&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2026-1505
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 7 settembre 2026, n. 1505
+  titolo: Disposizioni in materia di tutela della qualità dell'aria in attuazione dell'articolo 1, comma 2, del decreto-legge
+    n. 121/2023 e dell'articolo 15 comma 7 della l.r. n. 9/2026
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2026/1594&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2026-1708
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 12 ottobre 2026, n. 1708
+  titolo: Attivazione del Portale unico regionale telematico delle valutazioni ambientali - VIAVASWEB
+  breve: Portale telematico per presentare le istanze di VIA e VAS in Regione
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2026/1780&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via
+  - vas
+- chiave: dgr-er-2026-1800
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 27 ottobre 2026, n. 1800
+  titolo: '"piano regionale di ispezione per le installazioni con autorizzazione integrata ambientale (aia) - aggiornamento
+    criteri per la determinazione delle frequenze dei controlli programmati e adeguamento programmazione regionale dei controlli
+    per le installazioni con autorizzazione integrata ambientale (aia) per l''anno 2027".'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2026/1868&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-er-2002-30
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 25 novembre 2002, n. 30
+  titolo: Norme concernenti la localizzazione di impianti fissi per l'emittenza radio e televisiva e di impianti per la telefonia
+    mobile
+  breve: Localizzazione di impianti radio-TV e telefonia mobile
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2002;30"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - antenne
+  - emilia_romagna
+- chiave: lr-er-2003-26
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 17 dicembre 2003, n. 26
+  titolo: Disposizioni in materia di pericoli di incidenti rilevanti connessi con determinate sostanze pericolose
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2003;26"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-er-2016-25
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 23 dicembre 2016, n. 25
+  titolo: Disposizioni collegate alla legge regionale di stabilità per il 2017
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2016;25"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-er-2018-11
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 27 luglio 2018, n. 11
+  titolo: Disposizioni collegate alla legge di assestamento e prima variazione generale al bilancio di previsione della regione
+    emilia-romagna 2018-2020
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2018;11"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-er-2018-14
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 22 ottobre 2018, n. 14
+  titolo: Attuazione della sessione europea regionale 2018 - abrogazioni e modifiche di leggi, regolamenti e singole disposizioni
+    normative regionali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2018;14"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-er-2020-3
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 31 luglio 2020, n. 3
+  titolo: Disposizioni collegate alla legge di assestamento e prima variazione generale al bilancio di previsione della regione
+    emilia-romagna 2020-2022
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2020;3"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-er-2023-7
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 12 luglio 2023, n. 7
+  titolo: Abrogazioni e modifiche di leggi e disposizioni regionali in collegamento con la sessione europea 2023. altri interventi
+    di adeguamento normativo
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2023;7"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-er-2023-8
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 17 luglio 2023, n. 8
+  titolo: Norme in materia di opere relative a reti ed impianti elettrici e semplificazione dei procedimenti autorizzativi
+  breve: 'Reti e impianti elettrici: autorizzazione di linee e cabine'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2023;8"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - cabine_elettriche
+  - emilia_romagna
+- chiave: lr-er-2024-6
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 30 maggio 2024, n. 6
+  titolo: Promozione della vendita di prodotti sfusi e alla spina sul territorio regionale dell’emilia-romagna per ridurre
+    la produzione di rifiuti da imballaggio
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2024;6"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-er-2025-9
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 25 luglio 2025, n. 9
+  titolo: Abrogazioni e modifiche di leggi e disposizioni regionali in collegamento con la sessione europea 2025. altri interventi
+    di adeguamento normativo
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2025;9"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: rr-er-2024-2
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Emilia-Romagna 19 marzo 2024, n. 2
+  titolo: Regolamento regionale in materia di utilizzazione agronomica degli effluenti di allevamento, del digestato e delle
+    acque reflue
+  breve: null
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2024;2"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
 documenti:
 - chiave: arpae-lg28-dt-acque-meteoriche
   tipo: prassi
   estremi: Arpa Emilia-Romagna – Linee guida della Direzione tecnica LG28/DT, revisione 0 del 14/04/2008
   titolo: Criteri di applicazione DGR 286/05 e 1860/06 – acque meteoriche e di dilavamento
   data: '2008-04-14'
-  url: https://arpae.it/it/documenti/altri-documenti/criteri-di-applicazione-dgr-286-05-e-1860-06-acque-meteoriche-e-di-dilavamento
+  url: "https://arpae.it/it/documenti/altri-documenti/criteri-di-applicazione-dgr-286-05-e-1860-06-acque-meteoriche-e-di-dilavamento"
   stato: vigente
   etichette:
   - acque_meteoriche
@@ -521,10 +1177,10 @@ documenti:
 fonti_aggiornamento:
 - raccoglitore: portali
   pagine:
-  - https://ambiente.regione.emilia-romagna.it/it/valutazioni-ambientali-e-autorizzazioni/normativa-e-modulistica/normativa
-  - https://ambiente.regione.emilia-romagna.it/it/aria/normativa
-  - https://ambiente.regione.emilia-romagna.it/it/acque/consultazione/norme
-  - https://ambiente.regione.emilia-romagna.it/it/luce-rumore-elettrosmog/normativa
+  - "https://ambiente.regione.emilia-romagna.it/it/valutazioni-ambientali-e-autorizzazioni/normativa-e-modulistica/normativa"
+  - "https://ambiente.regione.emilia-romagna.it/it/aria/normativa"
+  - "https://ambiente.regione.emilia-romagna.it/it/acque/consultazione/norme"
+  - "https://ambiente.regione.emilia-romagna.it/it/luce-rumore-elettrosmog/normativa"
 - raccoglitore: burert
   parole_chiave:
   - scarichi
@@ -562,10 +1218,18 @@ fonti_aggiornamento:
   - campi elettromagnetici
   - amianto
   pagine:
-  - https://www.arpae.it/it/temi-ambientali/aria/scopri-di-piu/normativa/normativa
-  - https://www.arpae.it/it/temi-ambientali/acqua/scopri-di-piu/normativa
-  - https://www.arpae.it/it/temi-ambientali/rifiuti/normativa/normativa
-  - https://www.arpae.it/it/temi-ambientali/campi-elettromagnetici/scopri-di-piu/normativa
-  - https://www.arpae.it/it/temi-ambientali/amianto-polveri-fibre-e-microplastiche/scopri-di-piu/normativa
-  - https://www.arpae.it/it/temi-ambientali/energia/scopri-di-piu/normativa
-  - https://www.arpae.it/it/temi-ambientali/sostenibilita/strumenti-di-sostenibilita/altri-strumenti/acquisti-verdi-gpp/normativa
+  - "https://www.arpae.it/it/temi-ambientali/aria/scopri-di-piu/normativa/normativa"
+  - "https://www.arpae.it/it/temi-ambientali/acqua/scopri-di-piu/normativa"
+  - "https://www.arpae.it/it/temi-ambientali/rifiuti/normativa/normativa"
+  - "https://www.arpae.it/it/temi-ambientali/campi-elettromagnetici/scopri-di-piu/normativa"
+  - "https://www.arpae.it/it/temi-ambientali/amianto-polveri-fibre-e-microplastiche/scopri-di-piu/normativa"
+  - "https://www.arpae.it/it/temi-ambientali/energia/scopri-di-piu/normativa"
+  - "https://www.arpae.it/it/temi-ambientali/sostenibilita/strumenti-di-sostenibilita/altri-strumenti/acquisti-verdi-gpp/normativa"
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://ambiente.regione.emilia-romagna.it/it/acque/consultazione/norme/normativa-regionale"
+  - "https://ambiente.regione.emilia-romagna.it/it/aria/normativa/normativa-regionale"
+  - "https://ambiente.regione.emilia-romagna.it/it/luce-rumore-elettrosmog/normativa/norme-inquinamento-acustico/norme-regionali"
+  - "https://ambiente.regione.emilia-romagna.it/it/luce-rumore-elettrosmog/normativa/norme-inquinamento-luminoso/norme-regionali"
+  - "https://ambiente.regione.emilia-romagna.it/it/valutazioni-ambientali-e-autorizzazioni/normativa-e-modulistica/normativa/aua"

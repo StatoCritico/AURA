@@ -1,0 +1,169 @@
+# Elenco normativo regionale (valle_d_aosta), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: valle_d_aosta
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dcr-vda-2025-4805
+  tipo: piano_regionale
+  estremi: Delib. Consiglio Valle d'Aosta 18 giugno 2025, n. 4805/XVI
+  titolo: Approvazione dell'aggiornamento del Piano di tutela delle acque (PTA2030)
+  breve: Piano di tutela delle acque 2030
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/amministrazione/leggi/bollettino_ufficiale_new/archive/2026/19-2026_signed.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+  - vigenza_non_certificata
+- chiave: dgr-vda-2010-1262
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 7 maggio 2010, n. 1262
+  titolo: Approvazione dei casi, dei criteri e delle modalità semplificate per la predisposizione della relazione di previsione
+    di impatto acustico
+  breve: Relazione di impatto acustico semplificata
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/gestione/gestione_contenuti/allegato.asp?pk_allegato=8354"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - vigenza_non_certificata
+- chiave: dgr-vda-2012-2083
+  tipo: dgr
+  estremi: D.G.R. Valle d'Aosta 2 novembre 2012, n. 2083
+  titolo: Approvazione delle disposizioni attuative della Legge regionale 30 giugno 2009, n. 20
+  breve: 'Attuazione della legge sul rumore: classificazione, impatto e clima acustico'
+  urn: null
+  celex: null
+  url: "https://www.regione.vda.it/allegato.aspx?pk=26085"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - vigenza_non_certificata
+- chiave: lr-vda-1982-59
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 24 agosto 1982, n. 59
+  titolo: Norme per la tutela delle acque dall'inquinamento
+  breve: Scarichi e tutela delle acque
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=59%2F82&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+- chiave: lr-vda-2005-25
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 4 novembre 2005, n. 25
+  titolo: Disciplina per l'installazione, la localizzazione e l'esercizio di stazioni radioelettriche e di strutture di radiotelecomunicazioni
+  breve: Stazioni radioelettriche e antenne
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=25%2F05&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - antenne
+- chiave: lr-vda-2007-2
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 30 gennaio 2007, n. 2
+  titolo: Disposizioni in materia di tutela dall'inquinamento atmosferico ed approvazione del Piano regionale per il risanamento,
+    il miglioramento ed il mantenimento della qualità dell'aria per gli anni 2007/2015
+  breve: Inquinamento atmosferico
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=2%2F07&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aria
+  - emissioni
+- chiave: lr-vda-2007-31
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 3 dicembre 2007, n. 31
+  titolo: Nuove disposizioni in materia di gestione dei rifiuti
+  breve: Rifiuti
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=31%2F07&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+- chiave: lr-vda-2009-12
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 26 maggio 2009, n. 12
+  titolo: Disposizioni per l'adempimento degli obblighi della Regione derivanti dall'appartenenza dell'Italia alle Comunità
+    europee. Attuazione delle direttive 2001/42/CE e 2011/92/UE
+  breve: VIA e VAS
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=12%2F09&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: lr-vda-2009-20
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 30 giugno 2009, n. 20
+  titolo: Nuove disposizioni in materia di prevenzione e riduzione dell'inquinamento acustico. Abrogazione della legge regionale
+    29 marzo 2006, n. 9
+  breve: Rumore
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=20%2F09&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-vda-2011-8
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 28 aprile 2011, n. 8
+  titolo: Nuove disposizioni in materia di elettrodotti. Abrogazione della legge regionale 15 dicembre 2006, n. 32
+  breve: Elettrodotti
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?tipo=L&numero_legge=8%2F11&versione=V"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+- chiave: lr-vda-2022-4
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 9 maggio 2022, n. 4
+  titolo: Approvazione dell'aggiornamento del Piano regionale di gestione dei rifiuti per il quinquennio 2022/2026
+  breve: Piano rifiuti 2022-2026 con amianto e bonifiche
+  urn: null
+  celex: null
+  url: "https://www.consiglio.vda.it/app/leggieregolamenti/dettaglio?pk_lr=10081"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - amianto
+  - bonifiche
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.consiglio.vda.it/cms/download/banche_dati/leggi_regolamenti/repertorio/repertorio_2000.html"
+  - "https://www.regione.vda.it/territorio/ambiente/acustica/normativa/default_i.asp"
+  - "https://www.regione.vda.it/territorio/ambiente/elettromagnetismo/default_i.aspx"
+  - "https://www.regione.vda.it/territorio/ambiente/rifiuti/normativa/default_i.asp"

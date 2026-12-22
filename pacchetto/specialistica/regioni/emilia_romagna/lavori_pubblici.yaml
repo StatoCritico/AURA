@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: lavori_pubblici
-versione: "2026.12.4"
+versione: 2026.12.7
 norme:
 - chiave: lr-er-2016-18
   tipo: legge_regionale
@@ -15,7 +15,7 @@ norme:
   breve: Legalità negli appalti, elenco regionale dei prezzi (art. 33), osservatorio dei contratti pubblici
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2016;18
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2016;18"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -33,7 +33,7 @@ norme:
   breve: Vecchia legge regionale sulla legalità nell'edilizia (abrogata)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2010;11
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2010;11"
   fonte: demetra
   stato: abrogato
   sostituito_da: lr-er-2016-18 (abrogata dall'art. 49 della L.R. 28 ottobre 2016, n. 18)
@@ -48,7 +48,7 @@ norme:
   breve: Espropri – disciplina regionale
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2002;37
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2002;37"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -63,7 +63,7 @@ norme:
   breve: Acquisizione di beni e servizi della Regione e delle aziende sanitarie
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2007;28
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2007;28"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -79,7 +79,7 @@ norme:
     fino al 30/06/2027; aggiornato ogni anno con delibera di Giunta'
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2025/2302&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2025/2302&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -88,6 +88,51 @@ norme:
   - fondamentale
   - emilia_romagna
   tecnodb: []
+- chiave: dd-er-2026-10354
+  tipo: determinazione_regionale
+  estremi: Determinazione 27 maggio 2026, n. 10354
+  titolo: Correzione di errori materiali all'elenco regionale dei prezzi delle opere pubbliche della Regione Emilia-Romagna,
+    annualità 2026
+  breve: Corregge errori materiali del prezzario 2026 (D.G.R. 2231/2025)
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=DPG/2026/10684&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: lr-er-2004-11
+  tipo: legge_regionale
+  estremi: L.R. 24 maggio 2004, n. 11
+  titolo: Sviluppo regionale della società dell'informazione
+  breve: 'Agenzia Intercent-ER: centrale di committenza regionale e soggetto aggregatore'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;11"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+  - Intercent-ER
+  - sanità
+- chiave: lr-er-2009-2
+  tipo: legge_regionale
+  estremi: L.R. 2 marzo 2009, n. 2
+  titolo: Tutela e sicurezza del lavoro nei cantieri edili e di ingegneria civile
+  breve: 'Sicurezza nei cantieri: accordi, controlli e requisiti regionali'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2009;2"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sicurezza cantieri
+  - contratti pubblici
 documenti:
 - chiave: er-elenco-regionale-prezzi
   tipo: prassi
@@ -95,7 +140,7 @@ documenti:
     pubbliche'
   titolo: 'Elenco regionale prezzi: prezzario dell''anno (pdf, xls, xml), correzioni e aggiornamenti'
   data: null
-  url: https://territorio.regione.emilia-romagna.it/osservatorio/elenco_regionale_prezzi
+  url: "https://territorio.regione.emilia-romagna.it/osservatorio/elenco_regionale_prezzi"
   stato: vigente
   etichette:
   - prezzari
@@ -106,7 +151,7 @@ documenti:
     pubblici)
   titolo: 'SITAR: comunicazioni all''Osservatorio regionale dei contratti pubblici'
   data: null
-  url: https://territorio.regione.emilia-romagna.it/sitar
+  url: "https://territorio.regione.emilia-romagna.it/sitar"
   stato: vigente
   etichette:
   - osservatorio
@@ -115,7 +160,7 @@ documenti:
 fonti_aggiornamento:
 - raccoglitore: portali
   pagine:
-  - https://intercenter.regione.emilia-romagna.it/help/risorse-utili/normativa/regionale
+  - "https://intercenter.regione.emilia-romagna.it/help/risorse-utili/normativa/regionale"
 - raccoglitore: burert
   parole_chiave:
   - elenco regionale dei prezzi
@@ -131,3 +176,7 @@ fonti_aggiornamento:
   - legalità
   - espropri
   - opere pubbliche
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://territorio.regione.emilia-romagna.it/osservatorio/elenco_regionale_prezzi"

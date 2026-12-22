@@ -1,0 +1,166 @@
+# Elenco normativo regionale (toscana), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: toscana
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dgr-tos-2024-1217
+  tipo: dgr
+  estremi: D.G.R. 28 ottobre 2024, n. 1217
+  titolo: Disposizioni attuative della L.R. 30.04.2024 n. 15
+  breve: Attuazione della L.R. 15/2024
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5441728"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - contratti pubblici
+  - vigenza_non_certificata
+- chiave: dgr-tos-2025-1676
+  tipo: dgr
+  estremi: D.G.R. 15 dicembre 2025, n. 1676
+  titolo: Approvazione del Prezzario dei Lavori di Regione Toscana - Anno 2026
+  breve: Prezzario regionale 2026
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5495344"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: dgr-tos-2026-1500
+  tipo: dgr
+  estremi: D.G.R. 30 novembre 2026, n. 1500
+  titolo: Approvazione del Prezzario dei Lavori di Regione Toscana - Anno 2027
+  breve: Prezzario regionale 2027, già approvato
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5541341"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: lr-tos-2005-30
+  tipo: legge_regionale
+  estremi: L.R. 18 febbraio 2005, n. 30
+  titolo: Disposizioni in materia di espropriazione per pubblica utilità
+  breve: Procedure di esproprio regionali
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2005-02-18;30&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - espropri
+- chiave: lr-tos-2007-38
+  tipo: legge_regionale
+  estremi: L.R. 13 luglio 2007, n. 38
+  titolo: Norme in materia di contratti pubblici e relative disposizioni sulla sicurezza e regolarità del lavoro
+  breve: Legge regionale sui contratti pubblici; osservatorio e prezzario
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2007-07-13;38&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-tos-2011-35
+  tipo: legge_regionale
+  estremi: L.R. 1° agosto 2011, n. 35
+  titolo: Misure di accelerazione per la realizzazione delle opere pubbliche di interesse strategico regionale e per la realizzazione
+    di opere private
+  breve: Accelerazione delle opere strategiche
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2011-08-01;35&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-tos-2019-18
+  tipo: legge_regionale
+  estremi: L.R. 16 aprile 2019, n. 18
+  titolo: Disposizioni per la qualità del lavoro e per la valorizzazione della buona impresa negli appalti di lavori, forniture
+    e servizi. Disposizioni organizzative in materia di procedure di affidamento di lavori. Modifiche alla l.r. 38/2007
+  breve: Qualità del lavoro negli appalti
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2019-04-16;18&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sicurezza cantieri
+  - contratti pubblici
+- chiave: lr-tos-2024-15
+  tipo: legge_regionale
+  estremi: L.R. 30 aprile 2024, n. 15
+  titolo: Disposizioni organizzative per le procedure di gara. Modifiche alla l.r. 38/2007
+  breve: Organizzazione delle procedure di gara, attuata con D.G.R. 1217/2024
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2024-04-30;15&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-tos-2025-30
+  tipo: legge_regionale
+  estremi: L.R. 18 giugno 2025, n. 30
+  titolo: Disposizioni in materia di tutela dei lavoratori nei contratti pubblici di appalto di competenza regionale. Modifiche
+    alla l.r. 18/2019
+  breve: Tutela dei lavoratori negli appalti regionali; art. 1 dichiarato illegittimo
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2025-06-18;30&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - CCNL
+  - retribuzione
+- chiave: rr-tos-2008-30
+  tipo: regolamento_regionale
+  estremi: Regolamento regionale 27 maggio 2008, n. 30/R
+  titolo: Regolamento di attuazione del Capo VII della legge regionale 13 luglio 2007, n. 38 (Norme in materia di contratti
+    pubblici e relative disposizioni sulla sicurezza e regolarità del lavoro)
+  breve: Attuazione della L.R. 38/2007
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2008-05-27;30/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: rr-tos-2008-45
+  tipo: regolamento_regionale
+  estremi: Regolamento regionale 7 agosto 2008, n. 45/R
+  titolo: Regolamento di attuazione della legge regionale 13 luglio 2007, n. 38 (Norme in materia di contratti pubblici e
+    relative disposizioni sulla sicurezza e regolarità del lavoro)
+  breve: Attuazione della L.R. 38/2007
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2008-08-07;45/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sicurezza cantieri
+  - contratti pubblici
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.toscana.it/-/atti-generali"
+  - "https://www.regione.toscana.it/-/prezzario-dei-lavori-2027-della-toscana"

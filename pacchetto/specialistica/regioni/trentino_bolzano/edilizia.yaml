@@ -1,0 +1,89 @@
+# Elenco normativo regionale (trentino_bolzano), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_bolzano
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgp-bz-2006-4047
+  tipo: dgr
+  estremi: Delib. G.P. Bolzano 6 novembre 2006, n. 4047
+  titolo: Disposizioni relative ad azioni sismiche
+  breve: Zone sismiche e regole per le opere antisismiche
+  urn: null
+  celex: null
+  url: "http://lexbrowser.provinz.bz.it/doc/it/1919/delibera_n_4047_del_06_11_2006.aspx"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+- chiave: dgp-bz-2026-114
+  tipo: dgr
+  estremi: Delib. G.P. Bolzano 6 febbraio 2026, n. 114
+  titolo: Individuazione delle aree prioritarie a rischio radon
+  breve: Comuni in area prioritaria radon
+  urn: null
+  celex: null
+  url: "https://ambiente.provincia.bz.it/it/legislazione-intersettoriale-settoriale?publ_action=4&publ_article_id=391566"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: dpp-bz-2009-33
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 21 luglio 2009, n. 33
+  titolo: Disposizioni per le opere edili antisismiche
+  breve: Progettazione antisismica, edifici strategici e rilevanti, ristrutturazioni
+  urn: null
+  celex: null
+  url: "http://lexbrowser.provinz.bz.it/doc/20120329/it/dpgp-2009-33/decreto_del_presidente_della_provincia_21_luglio_2009_n_33.aspx?view=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - sismica
+  - edifici_strategici
+- chiave: dpp-bz-2009-54
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 9 novembre 2009, n. 54
+  titolo: Regolamento sull'eliminazione e il superamento delle barriere architettoniche
+  breve: Prescrizioni tecniche per edifici pubblici e privati
+  urn: null
+  celex: null
+  url: "http://lexbrowser.provincia.bz.it/doc/20160313/it/dpgp-2009-54/decreto_del_presidente_della_provincia_9_novembre_2009_n_54.aspx?view=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+- chiave: dpp-bz-2025-6
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 18 marzo 2025, n. 6
+  titolo: Regolamento di esecuzione in materia di prestazione energetica nell'edilizia, in attuazione della direttiva (UE)
+    2024/1275, e di bonus energia
+  breve: Requisiti energetici minimi, certificato CasaClima e bonus volumetrico in provincia di Bolzano
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/05/30/25R00320/s3"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prestazione_energetica
+  - casaclima
+- chiave: lp-bz-2002-7
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 21 maggio 2002, n. 7
+  titolo: Disposizioni per favorire il superamento o l'eliminazione delle barriere architettoniche
+  breve: Legge provinciale sulle barriere architettoniche
+  urn: null
+  celex: null
+  url: "http://lexbrowser.provinz.bz.it/doc/it/lp-2002-7§50/legge_provinciale_21_maggio_2002_n_7/art_5_eliminazione_o_superamento_delle_barriere_architettoniche_negli_edifici_privati.aspx"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - barriere_architettoniche
+fonti_aggiornamento: []

@@ -1,0 +1,86 @@
+# Elenco normativo regionale (piemonte), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: piemonte
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dd-pie-2026-1433
+  tipo: determinazione_regionale
+  estremi: Determinazione 23 luglio 2026, n. 1433
+  titolo: 'Prezzi di riferimento per opere e lavori pubblici nella Regione Piemonte - D.G.R. n. 12-2656 del 9 giugno 2026:
+    errata corrige'
+  breve: Errata corrige del prezzario 2026
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2026/29/attach/dda1800001433_10500.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: dgr-pie-2026-12-2656
+  tipo: dgr
+  estremi: D.G.R. 9 giugno 2026, n. 12-2656
+  titolo: Prezzi di riferimento per opere e lavori pubblici nella Regione Piemonte - Prezzario Regione Piemonte Edizione 2026.
+    Adozione e pubblicazione
+  breve: Prezzario regionale 2026, edizione vigente
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2026/23/attach/dgr_02656_1050_09062026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+- chiave: lr-pie-1984-18
+  tipo: legge_regionale
+  estremi: L.R. 21 marzo 1984, n. 18
+  titolo: Legge generale in materia di opere e lavori pubblici
+  breve: Legge regionale sui lavori pubblici
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:1984;18"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - lavori pubblici
+- chiave: lr-pie-2007-14
+  tipo: legge_regionale
+  estremi: L.R. 18 giugno 2007, n. 14
+  titolo: Interventi in favore della prevenzione della criminalità. Istituzione della Giornata regionale della memoria e dell'impegno
+    in ricordo delle vittime delle mafie
+  breve: Legalità e prevenzione della criminalità
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2007;14"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - legalita
+  - antimafia
+  - contratti pubblici
+- chiave: lr-pie-2007-19
+  tipo: legge_regionale
+  estremi: L.R. 6 agosto 2007, n. 19
+  titolo: Costituzione della Società di committenza Regione Piemonte SpA (SCR - Piemonte SpA). Soppressione dell'Agenzia regionale
+    delle strade del Piemonte (ARES - Piemonte)
+  breve: 'S.C.R. Piemonte: centrale di committenza regionale'
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2007;19"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.piemonte.it/web/temi/protezione-civile-difesa-suolo-opere-pubbliche/prezzario-regione-piemonte-delibere-approvazione"

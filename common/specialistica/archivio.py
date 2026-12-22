@@ -319,6 +319,8 @@ class Archivio:
     async def _originale(self, url: str) -> bytes | None:
         if self.http is None or not self.scarica_originali:
             return None
+        if self.indicizzatore is not None:
+            await self.indicizzatore._robots(url)
         r = await rete.scarica(self.http, url, timeout=60, max_byte=MAX_ORIGINALE,
                                intestazioni={"User-Agent": UTENTE_AGENTE})  # fmt: skip
         if r.stato >= 400:

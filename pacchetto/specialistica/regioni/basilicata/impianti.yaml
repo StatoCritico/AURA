@@ -1,0 +1,62 @@
+# Elenco normativo regionale (basilicata), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: basilicata
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: lr-bas-2000-30
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 5 aprile 2000, n. 30
+  titolo: Normativa regionale in materia di prevenzione dell'inquinamento da campi elettromagnetici
+  breve: Installazione e modifica degli impianti di telecomunicazione
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=841"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+- chiave: lr-bas-2000-41
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 10 aprile 2000, n. 41
+  titolo: Inquinamento luminoso e conservazione della trasparenza e stabilità atmosferica dei siti di ubicazione di stazioni
+    astronomiche
+  breve: Illuminazione esterna e tutela degli osservatori
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=831"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+- chiave: lr-bas-2016-18
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 5 agosto 2016, n. 18
+  titolo: Norme in materia di autorizzazione alla costruzione ed esercizio di linee ed impianti elettrici con tensione non
+    superiore a 150.000 volt, non facenti parte della rete di trasmissione nazionale, e delle linee e degli impianti indispensabili
+    per la connessione di impianti per la produzione di energia da fonti rinnovabili
+  breve: Autorizzazione di linee e impianti elettrici
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=430"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+- chiave: lr-bas-2016-30
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 29 dicembre 2016, n. 30
+  titolo: Norme regionali in materia di esercizio, conduzione, controllo, manutenzione e ispezione degli impianti termici
+  breve: Legge base sugli impianti termici e catasto unico regionale (testo coordinato)
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=391"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+fonti_aggiornamento: []

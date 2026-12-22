@@ -6,7 +6,7 @@
 # Le norme superate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: sanita
-versione: "2026.12.5"
+versione: 2026.12.7
 norme:
 - chiave: lr-er-2019-22
   tipo: legge_regionale
@@ -16,7 +16,7 @@ norme:
   breve: Autorizzazione e accreditamento delle strutture sanitarie
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2019;22
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2019;22"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -34,7 +34,7 @@ norme:
   breve: Vecchia legge regionale su autorizzazione e accreditamento (abrogata)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1998;34
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1998;34"
   fonte: demetra
   stato: abrogato
   sostituito_da: lr-er-2019-22
@@ -52,7 +52,7 @@ norme:
   breve: Organizzazione del Servizio sanitario regionale
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;29
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;29"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -69,7 +69,7 @@ norme:
   breve: 'Art. 23: accreditamento dei servizi e delle strutture socio-sanitarie'
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2008;4
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2008;4"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -85,7 +85,7 @@ norme:
   breve: Sistema integrato dei servizi sociali; art. 38 erogazione dei servizi tramite accreditamento
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2003;2
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2003;2"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -102,7 +102,7 @@ norme:
   breve: Requisiti generali e specifici di autorizzazione e accreditamento delle strutture sanitarie (e s.m.)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=PRC/04/5183&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=PRC/04/5183&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -124,7 +124,7 @@ norme:
     requisiti'
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2023/601&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2023/601&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -142,7 +142,7 @@ norme:
   breve: Autorizzazione degli studi odontoiatrici
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2004&NUM_ADOZIONE=2520
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=PRC/04/39509&ENTE=1"
   fonte: regione_er
   stato: da_verificare
   sostituito_da: null
@@ -160,7 +160,7 @@ norme:
   breve: Primi adempimenti per l'autorizzazione (superata dalla D.G.R. 327/2004)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2000&NUM_ADOZIONE=555
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=OSP/00/6682&ENTE=1"
   fonte: regione_er
   stato: da_verificare
   sostituito_da: dgr-er-2004-327
@@ -177,7 +177,7 @@ norme:
   breve: Requisiti generali di accreditamento vigenti
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2024/284&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2024/284&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -195,7 +195,7 @@ norme:
   breve: Conferma dei requisiti generali (D.G.R. 1314/2024) dopo la L. 193/2024
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2025/710&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2025/710&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -211,7 +211,7 @@ norme:
   breve: Requisiti generali di accreditamento del 2017 (sostituiti dalla D.G.R. 1314/2024)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2017/1861&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/1861&ENTE=1"
   fonte: regione_er
   stato: abrogato
   sostituito_da: dgr-er-2024-1314
@@ -228,7 +228,7 @@ norme:
   breve: 'Accreditamento: rilascio, rinnovo e variazione (disposizioni operative)'
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2021/2150&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2021/2150&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -246,7 +246,7 @@ norme:
   breve: Prime disposizioni attuative della L.R. 22/2019 (Coordinatore autorizzazione e accreditamento)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2019/2277&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/2277&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -264,7 +264,7 @@ norme:
   breve: Coordinatore regionale per l'autorizzazione e l'accreditamento
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2022/2253&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2022/2253&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -280,7 +280,7 @@ norme:
   breve: Gestione dei rapporti con le strutture accreditate
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2013&NUM_ADOZIONE=53
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2012/2194&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -296,7 +296,7 @@ norme:
   breve: Recepimento del disciplinare nazionale dell'accreditamento (Intesa 259/CSR 2012)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2013/899&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2013/899&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -312,7 +312,7 @@ norme:
   breve: Recepimento dell'Intesa 32/CSR 2015 sull'accreditamento
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2015/1758&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/1758&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -328,7 +328,7 @@ norme:
   breve: Programmazione regionale dell'accreditamento (fabbisogni)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2019/1026&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2019/1026&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -345,7 +345,7 @@ norme:
   breve: Aggiornamento 2021 della programmazione dell'accreditamento
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2021/482&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2021/482&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -362,7 +362,7 @@ norme:
   breve: Programmazione 2023 dell'accreditamento e requisiti dei mezzi di soccorso
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2023/1089&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2023/1089&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -380,7 +380,7 @@ norme:
   breve: Fabbisogni per l'accreditamento (salute mentale, hospice pediatrico)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2024/999&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2024/999&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -396,7 +396,7 @@ norme:
   breve: Regolamento dell'Organismo tecnicamente accreditante (OTA)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=DPG/2020/10518&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=DPG/2020/10518&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -414,7 +414,7 @@ norme:
   breve: Procedure del Coordinatore e dei servizi regionali (L.R. 22/2019)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=DPG/2020/8221&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=DPG/2020/8221&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -431,7 +431,7 @@ norme:
   breve: Modalità delle verifiche di accreditamento dell'OTA
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=DPG/2021/14063&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=DPG/2021/14063&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -447,9 +447,9 @@ norme:
   breve: Primi requisiti di accreditamento del 2000 (superati dalla D.G.R. 327/2004)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2000&NUM_ADOZIONE=594
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=OSP/00/7143&ENTE=1"
   fonte: regione_er
-  stato: da_verificare
+  stato: abrogato
   sostituito_da: dgr-er-2004-327
   etichette:
   - accreditamento
@@ -465,7 +465,7 @@ norme:
   breve: Requisiti specifici di accreditamento – cardiologia
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2011/1813&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/1813&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -482,7 +482,7 @@ norme:
   breve: Requisiti specifici di accreditamento – cure primarie
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2015/78&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/78&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -500,7 +500,7 @@ norme:
   breve: Requisiti specifici di accreditamento – dipendenze patologiche
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=SOC/04/40129&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=SOC/04/40129&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -518,7 +518,7 @@ norme:
   breve: Requisiti specifici di accreditamento – emergenza urgenza
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=OSP/04/36327&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=OSP/04/36327&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -535,7 +535,7 @@ norme:
   breve: Requisiti specifici di accreditamento – endoscopia
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2009/889&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2009/889&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -552,7 +552,7 @@ norme:
   breve: Requisiti specifici di accreditamento – geriatria
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2010/829&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2010/829&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -569,7 +569,7 @@ norme:
   breve: Requisiti specifici di accreditamento – laboratori
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2014/441&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2014/441&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -586,7 +586,7 @@ norme:
   breve: Requisiti specifici di accreditamento – medicina interna
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2011/1826&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2011/1826&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -603,7 +603,7 @@ norme:
   breve: Requisiti specifici di accreditamento – medicina nucleare
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=OSP/07/153007&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=OSP/07/153007&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -620,7 +620,7 @@ norme:
   breve: Requisiti specifici di accreditamento – neurologia
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2011/1554&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2011/1554&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -638,7 +638,7 @@ norme:
   breve: Requisiti specifici di accreditamento – npia
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=SAM/07/72051&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=SAM/07/72051&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -655,7 +655,7 @@ norme:
   breve: Requisiti specifici di accreditamento – pediatria
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2011/1853&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/1853&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -672,7 +672,7 @@ norme:
   breve: Requisiti specifici di accreditamento – pneumologia
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=OSP/07/313041&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=OSP/07/313041&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -689,7 +689,7 @@ norme:
   breve: Requisiti specifici di accreditamento – pma
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2015/1173&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/1173&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -707,7 +707,7 @@ norme:
   breve: Requisiti specifici di accreditamento – psichiatria
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2009/1881&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/1881&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -724,7 +724,7 @@ norme:
   breve: Requisiti specifici di accreditamento – radiologia
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2012/1672&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2012/1672&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -741,7 +741,7 @@ norme:
   breve: Requisiti specifici di accreditamento – psichiatria
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2013/1845&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2013/1845&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -758,7 +758,7 @@ norme:
   breve: Requisiti specifici di accreditamento – cure palliative
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2016/1743&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2016/1743&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -775,7 +775,7 @@ norme:
   breve: Requisiti specifici di accreditamento – sanita pubblica
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2011/269&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2011/269&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -794,7 +794,7 @@ norme:
   breve: Requisiti specifici di accreditamento – screening
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2013/407&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2013/407&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -813,7 +813,7 @@ norme:
   breve: Requisiti specifici di accreditamento – servizi trasfusionali
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2021/1831&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2021/1831&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -830,7 +830,7 @@ norme:
   breve: Requisiti specifici di accreditamento – trasporto infermi
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2009/28&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/28&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -847,7 +847,7 @@ norme:
   breve: Requisiti specifici di accreditamento – terapia antalgica
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2009/887&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2009/887&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -865,7 +865,7 @@ norme:
   breve: Riordino della rete ospedaliera regionale (D.M. 70/2015)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2015&NUM_ADOZIONE=2040
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/2189&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -883,7 +883,7 @@ norme:
   breve: Autorizzazione al funzionamento delle strutture socio-assistenziali
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=DPS/00/7086&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=DPS/00/7086&ENTE=1"
   fonte: regione_er
   stato: da_verificare
   sostituito_da: null
@@ -901,7 +901,7 @@ norme:
   breve: Modifiche ai requisiti di autorizzazione al funzionamento delle strutture socio-assistenziali e socio-sanitarie
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2015&NUM_ADOZIONE=1423
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/1402&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -918,7 +918,7 @@ norme:
   breve: Criteri e linee guida dell'accreditamento sociale e socio-sanitario
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2007&NUM_ADOZIONE=772
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=SOC/07/24208&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -935,7 +935,7 @@ norme:
   breve: Requisiti di accreditamento dei servizi socio-sanitari (CRA, centri diurni, assistenza domiciliare, disabili)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=dettaglioByDatiAdozione&ENTE=1&TIPO_ATTO=DL&ANNO_ADOZIONE=2009&NUM_ADOZIONE=514
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/238&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -952,7 +952,7 @@ norme:
   breve: Nuovo sistema di accreditamento socio-sanitario (efficacia sospesa dalla D.G.R. 1110/2025)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2024/1514&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2024/1514&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -968,7 +968,7 @@ norme:
   breve: Sospensione del nuovo accreditamento socio-sanitario
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2025/471&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2025/471&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -983,7 +983,7 @@ norme:
   breve: Modifiche 2026 ai requisiti di accreditamento socio-sanitario
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=GPG/2026/1173&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2026/1173&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -998,7 +998,7 @@ norme:
   breve: Rifiuti e scarichi idrici delle aziende sanitarie
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/1334&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/1334&ENTE=1"
   fonte: regione_er
   stato: da_verificare
   sostituito_da: null
@@ -1020,7 +1020,7 @@ norme:
   breve: Auto-smaltimento di rifiuti sanitari non pericolosi (es. trituratori/tritapadelle)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/972&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/972&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -1037,7 +1037,7 @@ norme:
   breve: Linee guida regionali legionella (valutazione del rischio, strutture sanitarie)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/746&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/746&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -1055,7 +1055,7 @@ norme:
   breve: Programma regionale di adeguamento antincendio delle strutture sanitarie (D.M. 19 marzo 2015)
   urn: null
   celex: null
-  url: https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/giugno-periodico-parte-seconda-1a-quindicina-secondo-fascicolo.2016-06-14.7115841170/programma-di-adeguamento-alla-normativa-antincendio-delle-strutture-sanitarie-d-m-19-marzo-2015-proposta-della-giunta-regionale-in-data-28-aprile-2016-n-599
+  url: "https://bur.regione.emilia-romagna.it/area-bollettini/bollettini-in-lavorazione/giugno-periodico-parte-seconda-1a-quindicina-secondo-fascicolo.2016-06-14.7115841170/programma-di-adeguamento-alla-normativa-antincendio-delle-strutture-sanitarie-d-m-19-marzo-2015-proposta-della-giunta-regionale-in-data-28-aprile-2016-n-599"
   fonte: burert
   stato: vigente
   sostituito_da: null
@@ -1064,13 +1064,59 @@ norme:
   - adeguamento_antincendio
   - emilia_romagna
   tecnodb: []
+- chiave: dgr-er-2000-456
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 1 marzo 2000, n. 456
+  titolo: Piano sanitario regionale 1999-2001 - Programma "La rete delle cure palliative"
+  breve: Rete delle cure palliative e hospice
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=PRC/00/6565&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - hospice
+  - cure_palliative
+  - vigenza_non_certificata
+- chiave: dgr-er-2016-2128
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 5 dicembre 2016, n. 2128
+  titolo: 'Case della salute: indicazioni regionali per il coordinamento e lo sviluppo delle comunità di professionisti e
+    la medicina d''iniziativa'
+  breve: Modello organizzativo delle case della salute, oggi case della comunità
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2016/2253&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - vigenza_non_certificata
+- chiave: dgr-er-2022-2221
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 12 dicembre 2022, n. 2221
+  titolo: Primo provvedimento di programmazione dell'assistenza territoriale dell'Emilia-Romagna in attuazione del D.M. n.
+    77 del 23 maggio 2022
+  breve: 'Primo provvedimento sulla rete territoriale: case e ospedali di comunità, COT'
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2022/2268&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - pnrr
+  - vigenza_non_certificata
 documenti:
 - chiave: er-autorizzazione-accreditamento-sanitario
   tipo: prassi
   estremi: Regione Emilia-Romagna – Autorizzazione e accreditamento sanitario (portale Salute)
   titolo: 'Autorizzazione e accreditamento sanitario: L.R. 22/2019, Coordinatore, OTA, atti attuativi'
   data: null
-  url: https://salute.regione.emilia-romagna.it/ssr/strumenti-e-informazioni/autorizzazione-e-accreditamento/sanitario/sanitario
+  url: "https://salute.regione.emilia-romagna.it/ssr/strumenti-e-informazioni/autorizzazione-e-accreditamento/sanitario/sanitario"
   stato: vigente
   etichette:
   - autorizzazione
@@ -1081,7 +1127,7 @@ documenti:
   estremi: Regione Emilia-Romagna – Autorizzazione dell'attività sanitaria e comunicazione (portale Salute)
   titolo: Autorizzazione all'esercizio, comunicazione di svolgimento di attività sanitaria, moduli e note interpretative
   data: null
-  url: https://salute.regione.emilia-romagna.it/ssr/strumenti-e-informazioni/autorizzazione-e-accreditamento/sanitario/autorizzazione
+  url: "https://salute.regione.emilia-romagna.it/ssr/strumenti-e-informazioni/autorizzazione-e-accreditamento/sanitario/autorizzazione"
   stato: vigente
   etichette:
   - autorizzazione
@@ -1091,7 +1137,7 @@ documenti:
   estremi: Agenzia sanitaria e sociale regionale Emilia-Romagna – Requisiti specifici di accreditamento
   titolo: Elenco dei requisiti specifici di accreditamento per area specialistica, con le delibere di riferimento
   data: null
-  url: https://assr.regione.emilia-romagna.it/leggi-atti-bandi/normativa/autorizzazione-accreditamento/requisiti-di-accreditamento/specifici
+  url: "https://assr.regione.emilia-romagna.it/leggi-atti-bandi/normativa/autorizzazione-accreditamento/requisiti-di-accreditamento/specifici"
   stato: vigente
   etichette:
   - accreditamento
@@ -1100,16 +1146,16 @@ documenti:
 fonti_aggiornamento:
 - raccoglitore: portali
   pagine:
-  - https://assr.regione.emilia-romagna.it/leggi-atti-bandi/normativa/autorizzazione-accreditamento/normativa-regionale
-  - https://assr.regione.emilia-romagna.it/leggi-atti-bandi/normativa/autorizzazione-accreditamento/requisiti-di-accreditamento/specifici
-  - https://salute.regione.emilia-romagna.it/ssr/strumenti-e-informazioni/autorizzazione-e-accreditamento/sanitario/sanitario
+  - "https://assr.regione.emilia-romagna.it/leggi-atti-bandi/normativa/autorizzazione-accreditamento/normativa-regionale"
+  - "https://assr.regione.emilia-romagna.it/leggi-atti-bandi/normativa/autorizzazione-accreditamento/requisiti-di-accreditamento/specifici"
+  - "https://salute.regione.emilia-romagna.it/ssr/strumenti-e-informazioni/autorizzazione-e-accreditamento/sanitario/sanitario"
 - raccoglitore: portali
   parole_chiave:
   - accreditamento
   - autorizzazione
   - requisiti
   pagine:
-  - https://salute.regione.emilia-romagna.it/ssr/strumenti-e-informazioni/autorizzazione-e-accreditamento/servizi-socio-sanitari-e-sociali/normativa-1
+  - "https://salute.regione.emilia-romagna.it/ssr/strumenti-e-informazioni/autorizzazione-e-accreditamento/servizi-socio-sanitari-e-sociali/normativa-1"
 - raccoglitore: burert
   parole_chiave:
   - accreditamento delle strutture sanitarie
@@ -1126,3 +1172,8 @@ fonti_aggiornamento:
   - strutture sanitarie
   - servizio sanitario regionale
   - accreditamento
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://salute.regione.emilia-romagna.it/amianto/normativa"
+  - "https://salute.regione.emilia-romagna.it/ssr/strumenti-e-informazioni/autorizzazione-e-accreditamento/sanitario"

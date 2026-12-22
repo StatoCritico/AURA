@@ -1,0 +1,144 @@
+# Elenco normativo regionale (trentino_trento), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_trento
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dd-tn-2015-8
+  tipo: determinazione_regionale
+  estremi: Determinazione dirigenziale P.A. Trento 28 settembre 2015, n. 8
+  titolo: Linee guida per la predisposizione o l'aggiornamento del piano comunale di classificazione acustica (P.C.C.A.)
+  breve: Linee guida per la classificazione acustica comunale
+  urn: null
+  celex: null
+  url: "https://www.appa.provincia.tn.it/ocmultibinary/download/71302/804329/9/0331acf5db3295824df9363fff9c998b.pdf/file/Linee+Guida+Settembre+2015.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - vigenza_non_certificata
+- chiave: dgr-tn-2016-536
+  tipo: dgr
+  estremi: Delib. Giunta prov. Trento 8 aprile 2016, n. 536
+  titolo: Recepimento dell'Accordo Stato-Regioni recante linee guida per la prevenzione e il controllo della legionellosi
+  breve: Recepisce le linee guida nazionali sulla legionella
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - legionella
+  - sanita
+- chiave: dpp-tn-2005-14
+  tipo: regolamento_regionale
+  estremi: D.P.P. Trento 9 giugno 2005, n. 14-44/Leg.
+  titolo: Disposizioni regolamentari relative alle discariche di rifiuti, ai sensi dell'Art. 11 della legge provinciale 15
+    dicembre 2004, n. 10
+  breve: Regolamento sulle discariche
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/09/17/005R0493/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - vigenza_non_certificata
+- chiave: dpp-tn-2012-25
+  tipo: regolamento_regionale
+  estremi: D.P.P. Trento 20 dicembre 2012, n. 25
+  titolo: Disposizioni regolamentari concernenti la protezione dall'esposizione a campi elettrici, magnetici ed elettromagnetici
+    generati a frequenze comprese tra 100 kHz e 300 GHz (articolo 61 della legge provinciale 11 settembre 1998, n. 10)
+  breve: 'Impianti radio e telefonia: autorizzazione e limiti'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2013/02/02/13R00033/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - antenne
+  - vigenza_non_certificata
+- chiave: dpp-tn-2021-17
+  tipo: regolamento_regionale
+  estremi: D.P.P. Trento 3 settembre 2021, n. 17-51/Leg.
+  titolo: Regolamento di esecuzione in materia di valutazione strategica
+  breve: Regolamento sulla VAS
+  urn: null
+  celex: null
+  url: "https://www.consiglio.provincia.tn.it/leggi-e-archivi/codice-provinciale/Pages/legge.aspx?uid=36735"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - vigenza_non_certificata
+- chiave: dpp-tn-2022-19
+  tipo: regolamento_regionale
+  estremi: D.P.P. Trento 27 dicembre 2022, n. 19-76/Leg.
+  titolo: Regolamento di esecuzione della legge provinciale 17 settembre 2013, n. 19, in materia di valutazione dell'impatto
+    ambientale
+  breve: Regolamento sulla VIA
+  urn: null
+  celex: null
+  url: "https://www.consiglio.provincia.tn.it/leggi-e-archivi/codice-provinciale/Pages/legge.aspx?uid=37195"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - vigenza_non_certificata
+- chiave: lp-tn-1998-5
+  tipo: legge_regionale
+  estremi: L.P. P.A. Trento 14 aprile 1998, n. 5
+  titolo: Disciplina della raccolta differenziata dei rifiuti
+  breve: Raccolta differenziata dei rifiuti
+  urn: null
+  celex: null
+  url: "https://www.consiglio.provincia.tn.it/_layouts/15/dispatcher/doc_dispatcher.aspx?app=clex&at_id=838"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - vigenza_non_certificata
+- chiave: lp-tn-2007-16
+  tipo: legge_regionale
+  estremi: L.P. P.A. Trento 3 ottobre 2007, n. 16
+  titolo: Risparmio energetico e inquinamento luminoso
+  breve: Risparmio energetico e illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2008/05/24/008R0130/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - energia
+  - vigenza_non_certificata
+- chiave: lp-tn-2013-19
+  tipo: legge_regionale
+  estremi: L.P. P.A. Trento 17 settembre 2013, n. 19
+  titolo: Disciplina provinciale della valutazione dell'impatto ambientale. Modificazioni della legislazione in materia di
+    ambiente e territorio e della legge provinciale 15 maggio 2013, n. 9 (Ulteriori interventi a sostegno del sistema economico
+    e delle famiglie)
+  breve: VIA e provvedimento autorizzatorio unico provinciale
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2013/12/07/13R00560/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.provincia.tn.it/Amministrazione/Documenti/Normativa-AREE-PROTETTE-E-BIODIVERSITA"

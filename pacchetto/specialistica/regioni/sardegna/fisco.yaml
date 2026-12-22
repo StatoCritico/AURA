@@ -1,0 +1,82 @@
+# Elenco normativo regionale (sardegna), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sardegna
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: dgr-sar-2005-32-5
+  tipo: dgr
+  estremi: D.G.R. Sardegna 13 luglio 2005, n. 32/5
+  titolo: Tributo speciale per il deposito in discarica dei rifiuti solidi, art. 3, commi dal 24 al 41 della Legge del 28
+    dicembre 1995, n. 549. Aumento dell'importo del tributo relativo ai rifiuti urbani e assimilati
+  breve: Importo del tributo di discarica per i rifiuti urbani
+  urn: null
+  celex: null
+  url: "https://www.regione.sardegna.it/documenti/34_273_20091112091556.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - discarica
+  - vigenza_non_certificata
+- chiave: dgr-sar-2012-39-23
+  tipo: dgr
+  estremi: D.G.R. Sardegna 26 settembre 2012, n. 39/23
+  titolo: Legge n. 549 del 28.12.1995, art. 3, commi dal 24 al 41. Tributo speciale per il deposito in discarica dei rifiuti
+    solidi. Chiarimenti applicativi e sostituzione dello schema per la dichiarazione annuale
+  breve: Chiarimenti e modello di dichiarazione del tributo di discarica
+  urn: null
+  celex: null
+  url: "https://www.sardegnaambiente.it/documenti/1_73_20121002171458.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+  - vigenza_non_certificata
+- chiave: lr-sar-1998-37
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 24 dicembre 1998, n. 37
+  titolo: Norme concernenti interventi finalizzati all'occupazione e allo sviluppo del sistema produttivo regionale e di assestamento
+    e rimodulazione del bilancio
+  breve: 'Art. 37: recepimento del tributo speciale per la discarica'
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/b624b510-77fb-433b-877c-ca9aeae09d77/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+- chiave: lr-sar-2015-34
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 23 dicembre 2015, n. 34
+  titolo: Disposizioni urgenti in materia fiscale
+  breve: Modifica delle agevolazioni IRAP della finanziaria 2015
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/e6363288-f700-42b5-a85e-57692d2d445a/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+- chiave: lr-sar-2015-5
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 9 marzo 2015, n. 5
+  titolo: Disposizioni per la formazione del bilancio annuale e pluriennale della Regione (legge finanziaria 2015)
+  breve: 'Finanziaria 2015: riduzioni IRAP e mutuo per le infrastrutture'
+  urn: null
+  celex: null
+  url: "https://leggiregionali.regione.sardegna.it/regional-laws/front-office/f407d5cb-d124-4a59-aa84-7dd5d3a0f9e0/files/pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - finanziamenti
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.sardegnaimpresa.eu/it/agevolazioni"

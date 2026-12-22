@@ -1,0 +1,63 @@
+# Elenco normativo regionale (marche), argomento «impianti» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: marche
+argomento: impianti
+versione: 2026.12.7
+norme:
+- chiave: lr-mar-1988-19
+  tipo: legge_regionale
+  estremi: L.R. Marche 6 giugno 1988, n. 19
+  titolo: Norme in materia di opere concernenti linee ed impianti elettrici fino a 150.000 Volt
+  breve: Autorizzazione di linee e impianti elettrici
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=710"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+- chiave: lr-mar-2002-10
+  tipo: legge_regionale
+  estremi: L.R. Marche 24 luglio 2002, n. 10
+  titolo: Misure urgenti in materia di risparmio energetico e contenimento dell'inquinamento luminoso
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1367"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+- chiave: lr-mar-2015-19
+  tipo: legge_regionale
+  estremi: L.R. Marche 20 aprile 2015, n. 19
+  titolo: Norme in materia di esercizio e controllo degli impianti termici degli edifici
+  breve: 'Impianti termici: controlli, ispezioni, catasto CURMIT'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1890"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: lr-mar-2017-12
+  tipo: legge_regionale
+  estremi: L.R. Marche 30 marzo 2017, n. 12
+  titolo: Disciplina regionale in materia di impianti radioelettrici ai fini della tutela ambientale e sanitaria della popolazione
+  breve: Stazioni radio e telefonia
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1963"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/classificazioni.php?arc=vig&cls=B.4."

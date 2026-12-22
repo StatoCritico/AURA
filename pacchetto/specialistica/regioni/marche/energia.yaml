@@ -1,0 +1,246 @@
+# Elenco normativo regionale (marche), argomento «energia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: marche
+argomento: energia
+versione: 2026.12.7
+norme:
+- chiave: dcr-mar-2010-13
+  tipo: delibera_assemblea_legislativa
+  estremi: D.C.R. Marche 30 settembre 2010, n. 13
+  titolo: Individuazione delle aree non idonee di cui alle linee guida previste dall’articolo 12 del decreto legislativo 29
+    dicembre 2003, n. 387 per l’installazione di impianti fotovoltaici a terra e indirizzi generali tecnico amministrativi.
+    legge regionale 4 agosto 2010, n. 12
+  breve: Aree non idonee per il fotovoltaico a terra
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MARCHE_DCR_n13__30_09_2010._FV.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - vigenza_non_certificata
+- chiave: dcr-mar-2016-42
+  tipo: piano_regionale
+  estremi: D.C.R. Marche 20 dicembre 2016, n. 42
+  titolo: Piano Energetico Ambientale Regionale (PEAR 2020). Decreto Legislativo 3 Marzo 2011, n.28. Decreto del Ministero
+    dello Sviluppo Economico 15 Marzo 2012
+  breve: Piano energetico ambientale regionale 2020
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MARCHE_DCR_n42__20_12_2016%20I.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: dd-mar-2015-61
+  tipo: determinazione_regionale
+  estremi: Decreto/determina dirigenziale Marche 4 giugno 2015, n. 61
+  titolo: Legge Regionale 20 aprile 2015, n. 19 - Norme in materia di esercizio e controllo degli impianti termici degli edifici
+    – Approvazione modelli
+  breve: Modelli per controlli e ispezioni degli impianti termici (L.R. 19/2015)
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MARCHE_DD_n61__04_06_2015.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dgr-mar-2011-255
+  tipo: dgr
+  estremi: D.G.R. Marche 8 marzo 2011, n. 255
+  titolo: D.M. 10 settembre 2010 del Ministro dello Sviluppo Economico - recepimento delle linee guida nazionali per l'autorizzazione
+    di impianti per la produzione di energia elettrica alimentati da fonti rinnovabili.
+  breve: Recepisce le linee guida nazionali 2010 sull'autorizzazione degli impianti FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MARCHE_DGR_n255__08_03_2011.pdf"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Marche 17 marzo 2025, n. 344
+  etichette:
+  - autorizzazioni_fer
+- chiave: dgr-mar-2013-382
+  tipo: dgr
+  estremi: D.G.R. Marche 19 marzo 2013, n. 382
+  titolo: 'D.Lgs. n. 192/05 e DM 26/06/2009 "Linee guida nazionali per la certificazione energetica degli edifici": disposizioni
+    di attuazione in materia di certificazione energetica degli edifici nella Regione Marche e istituzione del Registro Regionale
+    degli Attestati di Certificazione Energetica'
+  breve: Prime disposizioni regionali sulla certificazione energetica
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MARCHE_DGR_n382__19_03_2013.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-mar-2014-870
+  tipo: dgr
+  estremi: D.G.R. Marche 21 luglio 2014, n. 870
+  titolo: D.P.R. 16/04/2013 n.75 - Criteri e procedure per la formazione dei tecnici abilitati in materia di certificazione
+    energetica degli edifici a livello regionale
+  breve: Formazione dei tecnici abilitati alla certificazione energetica
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MARCHE_DGR_n870__21_07_2014.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - certificazione_energetica
+  - vigenza_non_certificata
+- chiave: dgr-mar-2024-1706
+  tipo: dgr
+  estremi: D.G.R. Marche 11 novembre 2024, n. 1706
+  titolo: Approvazione modalità per la trasmissione al catasto unico regionale degli impianti termici dei dati di cui all’art.
+    12, comma 7 della l.r. 19/2015 “Norme in materia di esercizio e controllo degli impianti termici degli edifici
+  breve: Trasmissione dei dati al catasto unico degli impianti termici
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MARCHE_DGR_n1706__11_11_2024.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: dgr-mar-2025-1148
+  tipo: dgr
+  estremi: D.G.R. Marche 21 luglio 2025, n. 1148
+  titolo: L. 10/1991, D.Lgs. 199/2021, D.M. 21.06.2024. Adozione della proposta di “Piano Regionale Energia e Clima (PREC2030)
+    e del Relativo Rapporto Ambientale ai fini della Valutazione Ambientale Strategica e della Valutazione di Incidenza
+  breve: Adozione della proposta di piano regionale energia e clima 2030
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MARCHE_DGR_n1148__21_07_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - piano_energetico
+  - vigenza_non_certificata
+- chiave: dgr-mar-2025-344
+  tipo: dgr
+  estremi: D.G.R. Marche 17 marzo 2025, n. 344
+  titolo: D. lgs. n. 190/2024; DGR 255/2011. Adeguamento alla disciplina prevista dal decreto legislativo del 25 novembre
+    2024, n. 190, “Disciplina dei regimi amministrativi per la produzione di energia da fonti rinnovabili, in attuazione dell'articolo
+    26
+  breve: Primo adeguamento regionale al D.Lgs. 190/2024 sulle FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MARCHE_DGR_n344__17_03_2025.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: dgr-mar-2026-180
+  tipo: dgr
+  estremi: D.G.R. Marche 24 febbraio 2026, n. 180
+  titolo: D. Lgs 25 novembre 2024, n. 190 “Disciplina dei regimi amministrativi per la produzione di energia da fonti rinnovabili,
+    in attuazione dell'articolo 26, commi 4 e 5, lettera b) e d)
+  breve: Adegua procedure e modelli regionali al D.Lgs. 190/2024 sulle FER
+  urn: null
+  celex: null
+  url: "https://www.gse.it/normativa_site/GSE%20Documenti%20normativa/MARCHE_DGR_n180__24_02_2026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazioni_fer
+  - vigenza_non_certificata
+- chiave: lr-mar-2002-10
+  tipo: legge_regionale
+  estremi: L.R. Marche 24 luglio 2002, n. 10
+  titolo: Misure urgenti in materia di risparmio energetico e contenimento dell'inquinamento luminoso
+  breve: Illuminazione esterna
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1367"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - illuminazione_esterna
+  - inquinamento_luminoso
+- chiave: lr-mar-2015-19
+  tipo: legge_regionale
+  estremi: L.R. Marche 20 aprile 2015, n. 19
+  titolo: Norme in materia di esercizio e controllo degli impianti termici degli edifici
+  breve: 'Impianti termici: esercizio, controlli, ispezioni e catasto'
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1890"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: lr-mar-2021-10
+  tipo: legge_regionale
+  estremi: L.R. Marche 11 giugno 2021, n. 10
+  titolo: Interventi regionali di promozione e sostegno dell'istituzione dei gruppi di autoconsumo collettivo da fonti rinnovabili
+    e delle comunità energetiche rinnovabili
+  breve: Comunità energetiche e autoconsumo collettivo
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=2206"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - comunita_energetiche
+- chiave: lr-mar-2021-36
+  tipo: legge_regionale
+  estremi: L.R. Marche 14 dicembre 2021, n. 36
+  titolo: Modifiche alla legge regionale 20 aprile 2015, n. 19 (Norme in materia di esercizio e controllo degli impianti termici
+    degli edifici)
+  breve: Aggiorna la legge sugli impianti termici
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=2232"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: lr-mar-2024-11
+  tipo: legge_regionale
+  estremi: L.R. Marche 22 maggio 2024, n. 11
+  titolo: Modifiche della legge regionale 21 marzo 2024, n. 4
+  breve: Modifica le regole transitorie sul fotovoltaico
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=2316"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - fotovoltaico
+- chiave: lr-mar-2024-4
+  tipo: legge_regionale
+  estremi: L.R. Marche 21 marzo 2024, n. 4
+  titolo: Norme transitorie in materia di realizzazione di impianti fotovoltaici
+  breve: Regole transitorie per il fotovoltaico a terra
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=2309"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - aree_idonee
+  - fotovoltaico
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/classificazioni.php?arc=vig&cls=B.4."

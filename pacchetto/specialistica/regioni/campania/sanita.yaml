@@ -1,0 +1,115 @@
+# Elenco normativo regionale (campania), argomento «sanita» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: campania
+argomento: sanita
+versione: 2026.12.7
+norme:
+- chiave: dgr-cam-2001-7301
+  tipo: dgr
+  estremi: D.G.R. Campania 31 dicembre 2001, n. 7301
+  titolo: 'Modifiche ed integrazioni alla D.G.R. 3958/2001: requisiti strutturali, tecnologici ed organizzativi minimi per
+    l''autorizzazione alla realizzazione e all''esercizio'
+  breve: Requisiti minimi e procedure di autorizzazione
+  urn: null
+  celex: null
+  url: "https://sito.regione.campania.it/burc/pdf02/burc02_02/del7301_01.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - autorizzazione
+  - requisiti
+  - vigenza_non_certificata
+- chiave: dgr-cam-2023-21
+  tipo: dgr
+  estremi: D.G.R. Campania 17 gennaio 2023, n. 21
+  titolo: Autorizzazione e accreditamento delle organizzazioni che erogano cure domiciliari
+  breve: Requisiti e procedura per le cure domiciliari
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/assets/documents/sanita-delibera-n-21-2023.zip"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+  - vigenza_non_certificata
+- chiave: dgr-cam-2023-71
+  tipo: dgr
+  estremi: D.G.R. Campania 21 febbraio 2023, n. 71
+  titolo: 'Cure domiciliari: integrazioni alla D.G.R. 21/2023'
+  breve: Integra la delibera sulle cure domiciliari
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/assets/documents/sanita-delibera-n-71-2023.zip"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - vigenza_non_certificata
+- chiave: dgr-cam-2026-78
+  tipo: dgr
+  estremi: D.G.R. Campania 12 marzo 2026, n. 78
+  titolo: Case della Comunità e Ospedali di Comunità. Disposizioni per autorizzazione e accreditamento
+  breve: Requisiti e procedura per case e ospedali di comunità
+  urn: null
+  celex: null
+  url: "https://burc.regione.campania.it/eBurcWeb/directServlet?DOCUMENT_ID=00153287&ATTACH_ID=234736"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - territoriale
+  - requisiti
+  - pnrr
+  - vigenza_non_certificata
+- chiave: dgr-cam-2026-96
+  tipo: dgr
+  estremi: D.G.R. Campania 31 marzo 2026, n. 96
+  titolo: PNRR - Target M6C1-11 "Ospedali di Comunità rinnovati, interconnessi e dotati di attrezzature tecnologiche" - Investimento
+    M6C1 I1.3
+  breve: 'Ospedali di comunità PNRR: stato del target di marzo 2026'
+  urn: null
+  celex: null
+  url: "https://burc.regione.campania.it/eBurcWeb/directServlet?DOCUMENT_ID=00153541&ATTACH_ID=235144"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pnrr
+  - territoriale
+  - vigenza_non_certificata
+- chiave: lr-cam-2011-23
+  tipo: legge_regionale
+  estremi: L.R. Campania 14 dicembre 2011, n. 23
+  titolo: Modifiche alla legge regionale 15 marzo 2011, n. 4 (legge finanziaria regionale 2011)
+  breve: Regole e tempi dell'accreditamento istituzionale definitivo
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I231R171&id_doc_type=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+- chiave: rr-cam-2007-1
+  tipo: regolamento_regionale
+  estremi: R.R. Campania 22 giugno 2007, n. 1
+  titolo: Regolamento recante la definizione dei requisiti ulteriori e le procedure per l'accreditamento istituzionale
+  breve: Requisiti ulteriori e procedure di accreditamento
+  urn: null
+  celex: null
+  url: "https://www.regione.campania.it/normativa/item.php?pgCode=G19I238R151&id_doc_type=3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - accreditamento
+  - requisiti
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.campania.it/aree-tematiche/sanita/autorizzazioni-accreditamenti-strutture-pubbliche-private/autorizzazione-accreditamento-organizzazioni-pubbliche-private-l-erogazione-cure-domiciliari"

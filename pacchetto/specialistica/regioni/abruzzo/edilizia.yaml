@@ -1,0 +1,75 @@
+# Elenco normativo regionale (abruzzo), argomento «edilizia» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: abruzzo
+argomento: edilizia
+versione: 2026.12.7
+norme:
+- chiave: dgr-abr-2024-425
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 15 luglio 2024, n. 425
+  titolo: Presa d'atto dell'aggiornamento della classificazione sismica dei Comuni della Regione Abruzzo
+  breve: Zone sismiche in vigore dal 1 agosto 2024
+  urn: null
+  celex: null
+  url: "https://www.regione.abruzzo.it/delibera/8580276/view"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+  - classificazione_sismica
+- chiave: lr-abr-2007-23
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 17 luglio 2007, n. 23
+  titolo: Disposizioni per il contenimento e la riduzione dell'inquinamento acustico nell'ambiente esterno e nell'ambiente
+    abitativo
+  breve: Classificazione acustica, impatto e clima acustico
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2007/lr07023.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+- chiave: lr-abr-2011-28
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 11 agosto 2011, n. 28
+  titolo: Norme per la riduzione del rischio sismico e modalità di vigilanza e controllo su opere e costruzioni in zone sismiche
+  breve: Autorizzazione e deposito sismico, controlli e vigilanza
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/leggi_tv/abruzzo_lr/2011/lr11028/Intero.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: rr-abr-2016-3
+  tipo: regolamento_regionale
+  estremi: Regolamento Abruzzo 30 dicembre 2016, n. 3/Reg
+  titolo: Regolamento attuativo della legge regionale 11 agosto 2011, n. 28 (Norme per la riduzione del rischio sismico e
+    modalità di vigilanza e controllo su opere e costruzioni in zone sismiche)
+  breve: Procedure per autorizzazione e deposito sismico, varianti e opere di modesta rilevanza
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/reg_tv/abruzzo_rr/2016/rr16003/Intero.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+- chiave: rr-abr-2020-4
+  tipo: regolamento_regionale
+  estremi: Regolamento Abruzzo 11 agosto 2020, n. 4/Reg
+  titolo: Modifica al regolamento 30 dicembre 2016, n. 3 (attuativo della legge regionale 11 agosto 2011, n. 28)
+  breve: Adegua il regolamento sismico all'art. 94-bis del D.P.R. 380/2001
+  urn: null
+  celex: null
+  url: "http://www2.consiglio.regione.abruzzo.it/reg_tv/abruzzo_rr/2020/rr20004/Intero.asp"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sismica
+fonti_aggiornamento: []

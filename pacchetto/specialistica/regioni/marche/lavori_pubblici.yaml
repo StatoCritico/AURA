@@ -1,0 +1,83 @@
+# Elenco normativo regionale (marche), argomento «lavori_pubblici» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: marche
+argomento: lavori_pubblici
+versione: 2026.12.7
+norme:
+- chiave: dgr-mar-2026-833
+  tipo: dgr
+  estremi: D.G.R. 29 giugno 2026, n. 833
+  titolo: Prezzario regionale dei lavori pubblici – Edizione 2026
+  breve: Prezzario regionale 2026, edizione vigente
+  urn: null
+  celex: null
+  url: "https://bur.regione.marche.it/bur/PDF/2026/N63%20del%206%20luglio%202026.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - prezzario
+  - lavori pubblici
+  - vigenza_non_certificata
+- chiave: lr-mar-2005-8
+  tipo: legge_regionale
+  estremi: L.R. 23 febbraio 2005, n. 8
+  titolo: Norme in materia di accertamento della regolarità contributiva delle imprese
+  breve: Regolarità contributiva delle imprese
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1457"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - DURC
+- chiave: lr-mar-2008-33
+  tipo: legge_regionale
+  estremi: L.R. 18 novembre 2008, n. 33
+  titolo: Norme in materia di costi per la prevenzione degli infortuni e la tutela della salute nei cantieri temporanei o
+    mobili
+  breve: Costi della sicurezza nei cantieri
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1589"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sicurezza cantieri
+  - contratti pubblici
+- chiave: lr-mar-2011-4
+  tipo: legge_regionale
+  estremi: L.R. 4 aprile 2011, n. 4
+  titolo: Criteri di premialità connessi alla tutela della salute e della sicurezza nei luoghi di lavoro nelle procedure di
+    aggiudicazione di lavori od opere pubblici di interesse regionale
+  breve: Premialità in gara per la sicurezza sul lavoro
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1672"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sicurezza cantieri
+  - contratti pubblici
+- chiave: lr-mar-2012-12
+  tipo: legge_regionale
+  estremi: L.R. 14 maggio 2012, n. 12
+  titolo: Istituzione della Stazione Unica Appaltante della Regione Marche (SUAM)
+  breve: Stazione Unica Appaltante e soggetto aggregatore
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1725"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - stazione appaltante
+  - centrale di committenza
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/classificazioni.php?arc=vig&cls=C.4."

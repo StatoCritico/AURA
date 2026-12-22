@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: impianti
-versione: "2026.12.2"
+versione: 2026.12.7
 norme:
 - chiave: rr-er-2017-1
   tipo: regolamento_regionale
@@ -17,7 +17,7 @@ norme:
   breve: 'Impianti termici: esercizio, manutenzione, controlli, ispezioni, catasto CRITER'
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2017;1
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2017;1"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -37,7 +37,7 @@ norme:
   breve: Modifica del regolamento impianti termici (R.R. 1/2017)
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2018;2
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2018;2"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -53,7 +53,7 @@ norme:
   breve: 'Legge regionale sull''energia (requisiti di prestazione energetica, APE, impianti termici: artt. 25-25-quater)'
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;26
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2004;26"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -72,10 +72,10 @@ norme:
   breve: Libretto di impianto e rapporti di controllo di efficienza energetica (verificare il coordinamento con il R.R. 1/2017)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2014/1651&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2014/1651&ENTE=1"
   fonte: regione_er
-  stato: da_verificare
-  sostituito_da: null
+  stato: abrogato
+  sostituito_da: D.G.R. Emilia-Romagna 15 maggio 2017, n. 614
   etichette:
   - impianti_termici
   - libretto
@@ -89,7 +89,7 @@ norme:
   breve: Linee guida regionali legionella (valutazione del rischio, strutture sanitarie)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/746&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/746&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -106,7 +106,7 @@ norme:
   breve: Linee guida legionella 2008 (sostituite)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=leggi&cod_protocollo=PRC/08/124530&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=PRC/08/124530&ENTE=1"
   fonte: regione_er
   stato: abrogato
   sostituito_da: dgr-er-2017-828 (D.G.R. 12 giugno 2017, n. 828)
@@ -123,7 +123,7 @@ norme:
   breve: Rifiuti e scarichi idrici delle aziende sanitarie
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/1334&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2009/1334&ENTE=1"
   fonte: regione_er
   stato: da_verificare
   sostituito_da: null
@@ -145,7 +145,7 @@ norme:
   breve: Auto-smaltimento di rifiuti sanitari non pericolosi (es. trituratori/tritapadelle)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/972&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/972&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -162,7 +162,7 @@ norme:
   breve: Inquinamento luminoso e illuminazione esterna
   urn: null
   celex: null
-  url: https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2003;19
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2003;19"
   fonte: demetra
   stato: vigente
   sostituito_da: null
@@ -181,7 +181,7 @@ norme:
   breve: Direttiva applicativa sull'inquinamento luminoso (illuminazione esterna)
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/1862&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2015/1862&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -200,7 +200,7 @@ norme:
   breve: 'Impianti termici a biomasse < 10 MWt: autorizzazione generale alle emissioni'
   urn: null
   celex: null
-  url: https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2012/875&ENTE=1
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2012/875&ENTE=1"
   fonte: regione_er
   stato: vigente
   sostituito_da: null
@@ -210,13 +210,121 @@ norme:
   - emilia_romagna
   tecnodb:
   - Energia/rinnovabili/leggi/DGR EMR 855 2012 req emiss CT biomasse 10 MW.pdf
+- chiave: det-er-2019-17392
+  tipo: determinazione_regionale
+  estremi: Determinazione Emilia-Romagna 25 settembre 2019, n. 17392
+  titolo: Pubblicazione catasto campi elettromagnetici - impianti di telefonia mobile.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=DPG/2019/17789&ENTE=1"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-er-2001-197
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 20 febbraio 2001, n. 197
+  titolo: Direttiva per l'applicazione della L.R. 31/10/2000 n. 30 recante "Norme per la tutela della salute e la salvaguardia
+    dell'ambiente dall'inquinamento elettromagnetico"
+  breve: 'Direttiva applicativa: documentazione, distanze, procedure'
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=AMB/01/500&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+- chiave: dgr-er-2008-1138
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 21 luglio 2008, n. 1138
+  titolo: Modifiche ed integrazioni alla DGR 20 maggio 2001, n. 197 "Direttiva per l'applicazione della legge regionale 31
+    ottobre 2000, n. 30"
+  breve: Aggiornamento della direttiva sui campi elettromagnetici
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=AMB/08/135626&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+- chiave: dgr-er-2017-614
+  tipo: dgr
+  estremi: D.G.R. Emilia-Romagna 15 maggio 2017, n. 614
+  titolo: Approvazione dei modelli di libretto di impianto, di rapporto di controllo di efficienza energetica e di rapporto
+    di ispezione ai sensi dell'art. 25 quater, comma 5 della L.R. 26/2004. Abrogazione della D.G.R. 13 ottobre 2014 n. 1578
+  breve: Modelli regionali di libretto e rapporti di controllo in uso con CRITER
+  urn: null
+  celex: null
+  url: "https://servizissiir.regione.emilia-romagna.it/deliberegiunta/servlet/AdapterHTTP?action_name=ACTIONRICERCADELIBERE&operation=downloadTesto&codProtocollo=GPG/2017/671&ENTE=1"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: lr-er-1993-10
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 22 febbraio 1993, n. 10
+  titolo: Norme in materia di opere relative a linee ed impianti elettrici fino a 150 mila volts. Delega di funzioni amministrative
+  breve: Previgente legge sulle linee elettriche, ancora citata in molte autorizzazioni
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:1993;10"
+  fonte: demetra
+  stato: abrogato
+  sostituito_da: L.R. Emilia-Romagna 17 luglio 2023, n. 8
+  etichette:
+  - linee_elettriche
+- chiave: lr-er-2000-30
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 31 ottobre 2000, n. 30
+  titolo: Norme per la tutela della salute e la salvaguardia dell'ambiente dall'inquinamento elettromagnetico
+  breve: 'Telefonia, radio-TV ed elettrodotti: localizzazione e autorizzazioni'
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2000;30"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - elettrosmog
+- chiave: lr-er-2023-8
+  tipo: legge_regionale
+  estremi: L.R. Emilia-Romagna 17 luglio 2023, n. 8
+  titolo: Norme in materia di opere relative a reti ed impianti elettrici e semplificazione dei procedimenti autorizzativi
+    riguardanti la costruzione e l'esercizio delle infrastrutture appartenenti alla rete di distribuzione elettrica e delle
+    procedure
+  breve: Nuova legge sulle linee e cabine elettriche; sostituisce la L.R. 10/1993
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:legge:2023;8"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - linee_elettriche
+- chiave: rr-er-2022-2
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Emilia-Romagna 30 settembre 2022, n. 2
+  titolo: Disposizioni transitorie del Regolamento regionale 3 aprile 2017, n. 1 (impianti termici)
+  breve: Disciplina transitoria dei contributi per fasce di potenza (allegato D del R.R. 1/2017)
+  urn: null
+  celex: null
+  url: "https://demetra.regione.emilia-romagna.it/al/articolo?urn=er:assemblealegislativa:regolamento:2022;2"
+  fonte: demetra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
 documenti:
 - chiave: er-criter-normativa
   tipo: prassi
   estremi: 'Regione Emilia-Romagna – Catasto regionale impianti termici (CRITER): normativa regionale'
   titolo: Normativa regionale sugli impianti termici e sul catasto CRITER
   data: null
-  url: https://energia.regione.emilia-romagna.it/criter/normativa/normativa-regionale
+  url: "https://energia.regione.emilia-romagna.it/criter/normativa/normativa-regionale"
   stato: vigente
   etichette:
   - impianti_termici
@@ -237,3 +345,7 @@ fonti_aggiornamento:
   - impianti termici
   - inquinamento luminoso
   - energia
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://energia.regione.emilia-romagna.it/criter/normativa/normativa-regionale"

@@ -1,0 +1,73 @@
+# Elenco normativo regionale (trentino_trento), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_trento
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: lr-tn-2008-5
+  tipo: legge_regionale
+  estremi: L.P. Trento 27 maggio 2008, n. 5
+  titolo: Approvazione del nuovo piano urbanistico provinciale
+  breve: Piano urbanistico provinciale (PUP) e carta del paesaggio
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=18166"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - paesaggio
+  - vigenza_non_certificata
+- chiave: lr-tn-2015-15
+  tipo: legge_regionale
+  estremi: L.P. Trento 4 agosto 2015, n. 15
+  titolo: Legge provinciale per il governo del territorio
+  breve: Legge urbanistica ed edilizia trentina
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=27127"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - titoli_edilizi
+  - consumo_suolo
+- chiave: lr-tn-2025-3
+  tipo: legge_regionale
+  estremi: L.P. Trento 8 luglio 2025, n. 3
+  titolo: Modificazioni della legge provinciale 4 agosto 2015, n. 15 (legge provinciale per il governo del territorio 2015)
+  breve: Adeguamento 2025, comprese norme collegate al «salva casa»
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/12/06/25R00250/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - titoli_edilizi
+- chiave: rr-tn-2017-8-61-leg
+  tipo: regolamento_regionale
+  estremi: D.P.P. Trento 19 maggio 2017, n. 8-61/Leg
+  titolo: Regolamento urbanistico-edilizio provinciale in esecuzione della legge provinciale 4 agosto 2015, n. 15
+  breve: 'Regolamento unico: titoli, standard, parcheggi, distanze, contributo'
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=30562"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - regolamento_edilizio
+  - standard
+  - titoli_edilizi
+  - contributo_costruzione
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.provincia.tn.it/Amministrazione/Documenti/Piano-urbanistico-provinciale-aggiornamenti-e-varianti"
+  - "https://www.provincia.tn.it/Argomenti/Territorio-urbanistica-ed-edilizia/Urbanistica/Pianificazione-urbanistica"
+  - "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/ultimi-atti-modificati"

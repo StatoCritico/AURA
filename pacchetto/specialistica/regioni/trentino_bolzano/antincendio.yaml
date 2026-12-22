@@ -1,0 +1,260 @@
+# Elenco normativo regionale (trentino_bolzano), argomento «antincendio» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_bolzano
+argomento: antincendio
+versione: 2026.12.7
+norme:
+- chiave: circ-bz-2001-2
+  tipo: circolare
+  estremi: Circolare Uff. prevenzione incendi Bolzano n. 2/2001
+  titolo: Piani di emergenza
+  breve: Quando e come fare il piano di emergenza antincendio
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/faa19611-1b78-4aa0-a268-65cd7aae11b9/Rundschreiben_2_-_2001.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emergenza
+  - vigenza_non_certificata
+- chiave: circ-bz-2001-3
+  tipo: circolare
+  estremi: Circolare Uff. prevenzione incendi Bolzano n. 3/2001
+  titolo: Deroghe dalle normative di prevenzione incendi
+  breve: Procedura per chiedere una deroga
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/4baca6bb-d0e8-4c14-81c1-402da8d7f8df/CIRCOLARE_3-2001.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - deroghe
+  - vigenza_non_certificata
+- chiave: circ-bz-2002-1
+  tipo: circolare
+  estremi: Circolare Uff. prevenzione incendi Bolzano n. 1/2002
+  titolo: Ospedali, case di cura e simili
+  breve: Avvio in Alto Adige del D.M. 18/9/2002 sulle strutture sanitarie
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/908f91d9-0c93-41ed-9102-6644a391ccdc/Rundschreiben_1-2002.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - vigenza_non_certificata
+- chiave: circ-bz-2005-2
+  tipo: circolare
+  estremi: Circolare Uff. prevenzione incendi Bolzano n. 2/2005
+  titolo: Rispetto della normativa antincendio nelle opere pubbliche
+  breve: Prevenzione incendi nei progetti di opere pubbliche
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/0a0d651b-da0a-4390-9d2b-a4b8bad0bddf/Rundschreiben_2-2005.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - opere_pubbliche
+  - vigenza_non_certificata
+- chiave: circ-bz-2007-1
+  tipo: circolare
+  estremi: Circolare Uff. prevenzione incendi Bolzano n. 1/2007
+  titolo: Criteri generali di deroga per le strutture sanitarie pubbliche e private
+  breve: Deroghe antincendio per ospedali e strutture sanitarie
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/7ff533fb-b6cd-4231-8839-965ad234f11e/Circolare-ospedali-A-definitivo-corretto-ih%281%29.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - strutture_sanitarie
+  - deroghe
+  - vigenza_non_certificata
+- chiave: circ-bz-2011-2
+  tipo: circolare
+  estremi: Circolare Uff. prevenzione incendi Bolzano n. 2/2011
+  titolo: Nuova classificazione delle attività soggette alla prevenzione incendi
+  breve: Recepisce in Alto Adige l'elenco delle 80 attività del D.P.R. 151/2011
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/9bfb3a20-7a6a-4d79-a72b-525c12072aaf/Rundschreiben_2-2011.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - procedimenti
+  - vigenza_non_certificata
+- chiave: circ-bz-2012-2
+  tipo: circolare
+  estremi: Circolare Uff. prevenzione incendi Bolzano n. 2/2012
+  titolo: Relazione tecnica per il controllo dei generatori di calore fino a 35 kW
+  breve: Controllo tecnico delle caldaie fino a 35 kW
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/0abb94df-041a-4ea5-b1f7-343b5a038f63/Rundschreiben_2_-_2012.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+  - vigenza_non_certificata
+- chiave: circ-bz-2017-1
+  tipo: circolare
+  estremi: Circolare Uff. prevenzione incendi Bolzano n. 1/2017
+  titolo: L'applicazione del codice di prevenzione incendi in Provincia di Bolzano
+  breve: Come si applica il Codice (D.M. 3/8/2015) in Alto Adige accanto alle norme provinciali
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/0686de17-db67-4759-9e0f-d7147c79b0e0/Rundschreiben_1-2017.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - codice_prevenzione_incendi
+  - vigenza_non_certificata
+- chiave: circ-bz-2018-1
+  tipo: circolare
+  estremi: Circolare Uff. prevenzione incendi Bolzano n. 1/2018
+  titolo: Segnaletica di prevenzione incendi
+  breve: Segnaletica di sicurezza antincendio negli edifici
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/876636e4-1295-410a-a3b6-e7912cd95bc8/2018-02-08_Brandschutzbeschilderung_BFW.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - segnaletica
+  - vigenza_non_certificata
+- chiave: circ-bz-2020-1
+  tipo: circolare
+  estremi: Circolare Uff. prevenzione incendi Bolzano n. 1/2020
+  titolo: La dichiarazione di idoneità dei sistemi di evacuazione dei fumi e il libretto di controllo
+  breve: 'Camini e canne fumarie: dichiarazione di idoneità e libretto dello spazzacamino'
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/9af23a55-8de3-4fb0-b49f-35339e84ad42/Circolare_01-2020.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - camini
+  - vigenza_non_certificata
+- chiave: circ-bz-2021-1
+  tipo: circolare
+  estremi: Circolare Uff. prevenzione incendi Bolzano n. 1/2021
+  titolo: Informativa relativa alla manutenzione di impianti di rilevazione incendio e sprinkler
+  breve: Manutenzione di rivelazione incendio e sprinkler
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/1479f852-e7c1-4a2f-a50c-7f457663abf4/PROT._SFZ_BZ_09.04.2021_0008299.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - impianti_antincendio
+  - vigenza_non_certificata
+- chiave: circ-bz-2025-1
+  tipo: circolare
+  estremi: Circolare Uff. prevenzione incendi Bolzano n. 1/2025
+  titolo: Procedure generali per la prevenzione incendi
+  breve: 'Spiega l''avvio della L.P. 4/2025: chi è tenuto, professionisti, abrogazione delle vecchie norme'
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/b34ce06c-51e9-4175-b804-75eb4626528c/PROT._SFZ_BZ_12.05.2025_0015880.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimenti
+  - vigenza_non_certificata
+- chiave: dd-bz-2026-146
+  tipo: determinazione_regionale
+  estremi: Decreto Dir. Area funzionale antincendi Bolzano 25 settembre 2026, n. 146
+  titolo: Approvazione del modello del libretto di impianto per impianti termici e delle istruzioni d'uso
+  breve: Nuovo libretto degli impianti termici in Alto Adige
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/59fa73b3-1c79-47c6-a385-ed3b4f380395/146_Anlagenhefte.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - impianti_termici
+- chiave: dpgp-bz-1993-20
+  tipo: regolamento_regionale
+  estremi: D.P.G.P. Bolzano 23 giugno 1993, n. 20
+  titolo: Regolamento di esecuzione alla legge provinciale 16 giugno 1992, n. 18, sulla prevenzione incendi e sull'installazione
+    e conduzione degli impianti termici
+  breve: Vecchio regolamento della L.P. 18/1992
+  urn: null
+  celex: null
+  url: "https://lexbrowser.provinz.bz.it/doc/de/dpgp-1993-20/dekret_des_landeshauptmanns_vom_23_juni_1993_nr_20.aspx?q=&a=1993&n=20&in=-&na"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.P.P. Bolzano 22 giugno 2026, n. 18
+  etichette:
+  - procedimenti
+  - impianti_termici
+- chiave: dpp-bz-2026-18
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 22 giugno 2026, n. 18
+  titolo: Regolamento di esecuzione sulle procedure generali per la prevenzione degli incendi
+  breve: Regolamento di attuazione della L.P. 4/2025
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/83236975-d753-464f-a33a-31d2af02d072/Dekret%2018_2026%20Pubbl.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimenti
+  - fondamentale
+- chiave: lp-bz-1992-18
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 16 giugno 1992, n. 18
+  titolo: Norme generali per la prevenzione degli incendi e per gli impianti termici
+  breve: 'Vecchia legge provinciale: serve a riconoscere le citazioni'
+  urn: null
+  celex: null
+  url: "https://lexbrowser.provinz.bz.it/doc/de/lp-1992-18/landesgesetz_vom_16_juni_1992_nr_18.aspx"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.P. Bolzano 15 aprile 2025, n. 4
+  etichette:
+  - procedimenti
+  - impianti_termici
+- chiave: lp-bz-2025-4
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 15 aprile 2025, n. 4
+  titolo: Procedure generali per la prevenzione incendi
+  breve: 'Legge base della prevenzione incendi in Alto Adige: progetto, SCIA, rinnovo, deroghe. Sostituisce la L.P. 18/1992'
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/e1457d2f-ad0f-4b48-b469-846553ff40c5/LP_15-04-2025_nr_4.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimenti
+  - fondamentale
+- chiave: vademecum-bz-2026-art16
+  tipo: linee_guida
+  estremi: Vademecum Bolzano sull'art. 16, c. 7, L.P. 4/2025 (31 marzo 2026)
+  titolo: Vademecum alla modifica e applicazione dell'articolo 16, comma 7 della legge provinciale 15 aprile 2025, n. 4
+  breve: Rinnovo periodico per le attività di categoria C
+  urn: null
+  celex: null
+  url: "https://assets-eu-01.kc-usercontent.com/dd53f01d-8724-0117-63b9-12e7f5ea9145/0ccdffc5-bada-49a4-a60b-c74c8a4dd812/2026-03-31%20Ab%C3%A4nderung%20Art.16_Vademecum%20HGV%20-%20Reinschrift.pdf"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - procedimenti
+  - vigenza_non_certificata
+fonti_aggiornamento: []

@@ -1,0 +1,46 @@
+# Elenco normativo regionale (sicilia), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: sicilia
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lr-sic-1997-6
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 7 marzo 1997, n. 6
+  titolo: Programmazione delle risorse e degli impieghi. Contenimento e razionalizzazione della spesa e altre disposizioni
+    aventi riflessi finanziari sul bilancio della Regione
+  breve: 'Art. 2: tributo speciale per la discarica'
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_1997_006.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - discarica
+- chiave: lr-sic-2002-2
+  tipo: legge_regionale
+  estremi: L.R. Sicilia 26 marzo 2002, n. 2
+  titolo: Disposizioni programmatiche e finanziarie per l'anno 2002
+  breve: 'Disposizioni 2002: base delle agevolazioni IRAP regionali (art. 7)'
+  urn: null
+  celex: null
+  url: "https://w3.ars.sicilia.it/lex/L_2002_002.htm"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+documenti:
+- chiave: sic-fesr-211-2025
+  tipo: prassi
+  estremi: Regione Siciliana – PR FESR 2021/2027, azione 2.1.1, avviso edifici pubblici (luglio 2025)
+  titolo: Azione 2.1.1 Interventi finalizzati all'eco-efficientamento e alla riduzione dei consumi di energia primaria negli
+    edifici e nelle strutture pubbliche
+  data: '2025-07-03'
+  url: "https://www.regione.sicilia.it/system/files/2025-07/2025_07_03%20Avviso%202.1.1%20Vers.%20Finale_.pdf"
+  stato: da_verificare
+  etichette:
+  - bando
+  - energia
+fonti_aggiornamento: []

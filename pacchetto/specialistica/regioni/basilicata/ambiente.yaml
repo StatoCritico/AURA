@@ -1,0 +1,128 @@
+# Elenco normativo regionale (basilicata), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: basilicata
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dgr-bas-2016-689
+  tipo: dgr
+  estremi: D.G.R. Basilicata 22 giugno 2016, n. 689
+  titolo: Approvazione linee guida regionali in materia di Autorizzazione Unica Ambientale e adozione del modello semplificato
+    ed unificato per la richiesta di AUA
+  breve: Linee guida e modello per l'AUA
+  urn: null
+  celex: null
+  url: "http://www.regione.basilicata.it/giunta/site/Giunta/department.jsp?area=537714&dep=525396&level=0"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - aua
+- chiave: dgr-bas-2019-326
+  tipo: dgr
+  estremi: D.G.R. Basilicata 29 maggio 2019, n. 326
+  titolo: Zonizzazione del territorio regionale per la qualità dell'aria
+  breve: Zonizzazione del territorio per la qualità dell'aria
+  urn: null
+  celex: null
+  url: "https://www.regione.basilicata.it/wp-content/uploads/giunta/docs/DOCUMENT_FILE_3057316.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+  - vigenza_non_certificata
+- chiave: dgr-bas-2019-46
+  tipo: dgr
+  estremi: D.G.R. Basilicata 22 gennaio 2019, n. 46
+  titolo: Linee guida per la procedura di Valutazione di Impatto Ambientale a seguito delle modifiche al D.Lgs. 152/2006 introdotte
+    dal D.Lgs. 104/2017
+  breve: Linee guida per la VIA
+  urn: null
+  celex: null
+  url: "https://www.regione.basilicata.it/?avvisi-ate=linee-guida-per-la-procedura-di-valutazione-di-impatto-ambientale-2"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - vigenza_non_certificata
+- chiave: lr-bas-1998-47
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 14 dicembre 1998, n. 47
+  titolo: Disciplina della valutazione di impatto ambientale e norme per la tutela dell'ambiente
+  breve: VIA regionale
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=410"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: lr-bas-2000-30
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 5 aprile 2000, n. 30
+  titolo: Normativa regionale in materia di prevenzione dell'inquinamento da campi elettromagnetici
+  breve: Autorizzazione e controllo degli impianti con campi elettromagnetici
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=841"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - antenne
+- chiave: lr-bas-2000-41
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 10 aprile 2000, n. 41
+  titolo: Inquinamento luminoso e conservazione della trasparenza e stabilità atmosferica dei siti di ubicazione di stazioni
+    astronomiche
+  breve: Inquinamento luminoso
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2000/11/25/000R0341/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - inquinamento_luminoso
+  - vigenza_non_certificata
+- chiave: lr-bas-2017-9
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 29 maggio 2017, n. 9
+  titolo: Disciplina sulle modalità di approvazione dei progetti degli impianti di trattamento delle acque reflue urbane e
+    sul rilascio dell'autorizzazione provvisoria agli scarichi degli impianti di depurazione delle acque reflue
+  breve: Progetti e scarichi dei depuratori urbani
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=375"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - scarichi
+  - depurazione
+- chiave: lr-bas-2018-35
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 16 novembre 2018, n. 35
+  titolo: Norme di attuazione della parte IV del D. Lgs. 3 aprile 2006, n. 152 in materia di gestione dei rifiuti e di bonifica
+    di siti inquinati - Norme in materia ambientale e della legge 27 marzo 1992, n. 257 - Norme relative alla cessazione dell'impiego
+    dell'amianto
+  breve: Rifiuti, bonifiche e amianto
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1585"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - bonifiche
+  - amianto
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.basilicata.it/?temi-ate=monitoraggio-ambientale/acustica-ambientale-2"

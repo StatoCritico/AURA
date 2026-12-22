@@ -1,0 +1,197 @@
+# Elenco normativo regionale (trentino_bolzano), argomento «ambiente» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_bolzano
+argomento: ambiente
+versione: 2026.12.7
+norme:
+- chiave: dgr-bz-2011-998
+  tipo: dgr
+  estremi: Delib. Giunta prov. Bolzano 27 giugno 2011, n. 998
+  titolo: Scheda di valutazione delle coperture contenenti amianto
+  breve: Valutazione delle coperture in amianto
+  urn: null
+  celex: null
+  url: "https://provincia.bz.it/costruire-abitare/servizi.asp?bnsv_svid=1003700"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: dgr-bz-2021-516
+  tipo: dgr
+  estremi: Delib. Giunta prov. Bolzano 15 giugno 2021, n. 516
+  titolo: Piano di tutela delle acque della Provincia autonoma di Bolzano
+  breve: Piano di tutela delle acque
+  urn: null
+  celex: null
+  url: "https://ambiente.provincia.bz.it/it/acqua/piano-tutela-acque"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+- chiave: dpp-bz-2005-45
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 26 settembre 2005, n. 45
+  titolo: Norme tecniche per le discariche di rifiuti
+  breve: Norme tecniche per le discariche
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/12/31/005R0734/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - vigenza_non_certificata
+- chiave: dpp-bz-2007-5
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 8 gennaio 2007, n. 5
+  titolo: Disposizioni sulla tariffa rifiuti
+  breve: Tariffa rifiuti
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2008/06/28/007R0185/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - vigenza_non_certificata
+- chiave: dpp-bz-2008-6
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 21 gennaio 2008, n. 6
+  titolo: Regolamento di esecuzione alla legge provinciale del 18 giugno 2002, n. 8 recante «Disposizioni sulle acque» in
+    materia di tutela delle acque
+  breve: Regolamento su scarichi e tutela delle acque
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2009/01/24/008R0294/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+  - vigenza_non_certificata
+- chiave: lp-bz-2000-8
+  tipo: legge_regionale
+  estremi: L.P. P.A. Bolzano 16 marzo 2000, n. 8
+  titolo: Norme per la tutela della qualità dell'aria
+  breve: Tutela dell'aria e autorizzazione alle emissioni
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2001/04/28/000R0671/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+  - emissioni
+  - vigenza_non_certificata
+- chiave: lp-bz-2002-6
+  tipo: legge_regionale
+  estremi: L.P. P.A. Bolzano 18 marzo 2002, n. 6
+  titolo: Norme sulle comunicazioni e provvidenze in materia di radiodiffusione
+  breve: 'Telecomunicazioni: impianti e tutela dai campi elettromagnetici'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2002/10/19/002R0585/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+  - antenne
+  - vigenza_non_certificata
+- chiave: lp-bz-2002-8
+  tipo: legge_regionale
+  estremi: L.P. P.A. Bolzano 18 giugno 2002, n. 8
+  titolo: Disposizioni sulle acque
+  breve: Uso e tutela delle acque, scarichi e aree di tutela
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2002/12/14/002R0619/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - scarichi
+  - acque_potabili
+  - vigenza_non_certificata
+- chiave: lp-bz-2005-7
+  tipo: legge_regionale
+  estremi: L.P. P.A. Bolzano 30 settembre 2005, n. 7
+  titolo: Norme in materia di utilizzazione di acque pubbliche e di impianti elettrici
+  breve: Concessioni di acque pubbliche
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/12/10/005R0638/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+  - pozzi
+  - vigenza_non_certificata
+- chiave: lp-bz-2006-4
+  tipo: legge_regionale
+  estremi: L.P. P.A. Bolzano 26 maggio 2006, n. 4
+  titolo: La gestione dei rifiuti e la tutela del suolo
+  breve: Gestione dei rifiuti e tutela del suolo
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2006/08/05/006R0347/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rifiuti
+  - suolo
+  - bonifiche
+  - vigenza_non_certificata
+- chiave: lp-bz-2007-2
+  tipo: legge_regionale
+  estremi: L.P. P.A. Bolzano 5 aprile 2007, n. 2
+  titolo: Valutazione ambientale per piani e progetti
+  breve: Valutazione ambientale (vecchia legge)
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2008/06/28/007R0275/s3"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: L.P. Bolzano 13 ottobre 2017, n. 17
+  etichette:
+  - via_vas
+- chiave: lp-bz-2012-20
+  tipo: legge_regionale
+  estremi: L.P. P.A. Bolzano 5 dicembre 2012, n. 20
+  titolo: Disposizioni in materia di inquinamento acustico
+  breve: 'Inquinamento acustico: classi, limiti e risanamento'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2013/01/12/012R0778/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acustica
+  - vigenza_non_certificata
+- chiave: lp-bz-2017-17
+  tipo: legge_regionale
+  estremi: L.P. P.A. Bolzano 13 ottobre 2017, n. 17
+  titolo: Valutazione ambientale per piani, programmi e progetti
+  breve: VIA, VAS, AIA e approvazione cumulativa
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/04/28/17R00455/s3"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - aia
+  - vigenza_non_certificata
+fonti_aggiornamento: []

@@ -43,6 +43,7 @@ from common.pacchetti import PacchettoNonValido, analizza, da_zip, importa, legg
 from common.specialistica import giro, server
 from common.specialistica import modelli as M
 from common.specialistica import regioni as RG
+from common.specialistica import sottoargomenti as SA
 from common.specialistica import ricerca_web as W
 from common.specialistica.formato import FONTI, STATI, TIPI_DOCUMENTO, TIPI_NORMA, TIPI_UE, DocumentoIn, NormaIn
 from common.specialistica.importa import _scrivi, _togli_passaggi
@@ -208,7 +209,8 @@ async def elenco_argomenti(sessione, ente: str, con_conteggi: bool = True, regio
     uscita = []
     for a in righe:
         v = {"codice": a.codice, "nome": a.nome, "descrizione": a.descrizione, "ordine": a.ordine,
-             "versione": a.versione, "aggiornato_il": _iso(a.aggiornato_il)}  # fmt: skip
+             "versione": a.versione, "aggiornato_il": _iso(a.aggiornato_il),
+             "sottoargomenti": SA.pubblico(a)}  # fmt: skip
         if con_conteggi:
             v["conteggi"] = await conteggi(sessione, a.id, regione)
         uscita.append(v)

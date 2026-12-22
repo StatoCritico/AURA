@@ -1,0 +1,66 @@
+# Elenco normativo regionale (trentino_trento), argomento «fisco» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: trentino_trento
+argomento: fisco
+versione: 2026.12.7
+norme:
+- chiave: lp-tn-1993-36
+  tipo: legge_regionale
+  estremi: L.P. Trento 15 novembre 1993, n. 36
+  titolo: Norme in materia di finanza locale
+  breve: 'Finanza locale: trasferimenti e fondi per gli investimenti dei Comuni'
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=951"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - finanziamenti
+- chiave: lp-tn-2014-14
+  tipo: legge_regionale
+  estremi: L.P. Trento 30 dicembre 2014, n. 14
+  titolo: Disposizioni per la formazione del bilancio annuale 2015 e pluriennale 2015-2017 della Provincia autonoma di Trento
+    (legge finanziaria provinciale 2015)
+  breve: 'Artt. 1-14: IMIS, sostituisce l''IMU in provincia di Trento'
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=26115"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - imu
+  - imis
+  - vigenza_non_certificata
+- chiave: lp-tn-2015-21
+  tipo: legge_regionale
+  estremi: L.P. Trento 30 dicembre 2015, n. 21
+  titolo: Legge di stabilità provinciale 2016
+  breve: 'Stabilità 2016: aliquote IRAP provinciali e modifiche IMIS'
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=28097"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - irap
+  - imis
+  - vigenza_non_certificata
+- chiave: lp-tn-2025-2
+  tipo: legge_regionale
+  estremi: L.P. Trento 14 maggio 2025, n. 2
+  titolo: Modificazioni urgenti della legge provinciale 30 dicembre 2014, n. 14, relativamente all'imposta immobiliare semplice,
+    della legge provinciale sulla finanza locale 1993, della legge provinciale 16 giugno 2006, n. 3, e disposizioni finanziarie
+  breve: Modifiche 2025 a IMIS e finanza locale
+  urn: null
+  celex: null
+  url: "https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=37307"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - imis
+  - vigenza_non_certificata
+fonti_aggiornamento: []

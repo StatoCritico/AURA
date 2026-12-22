@@ -1,0 +1,214 @@
+# Elenco normativo regionale (veneto), argomento «urbanistica» (AURA, assistente specialistico).
+# Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
+regione: veneto
+argomento: urbanistica
+versione: 2026.12.7
+norme:
+- chiave: dcr-ven-2020-62
+  tipo: piano_regionale
+  estremi: D.C.R. Veneto 30 giugno 2020, n. 62
+  titolo: Piano Territoriale Regionale di Coordinamento (PTRC)
+  breve: Piano territoriale regionale
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDcr.aspx?id=424190"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - paesaggio
+  - vigenza_non_certificata
+- chiave: dgr-ven-2017-1896
+  tipo: dgr
+  estremi: D.G.R. Veneto 22 novembre 2017, n. 1896
+  titolo: Recepimento del Regolamento Edilizio Tipo in base all'Intesa tra il Governo, le Regioni e i Comuni
+  breve: Regolamento edilizio tipo e definizioni uniformi
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=357702"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - regolamento_edilizio
+- chiave: dgr-ven-2018-668
+  tipo: dgr
+  estremi: D.G.R. Veneto 15 maggio 2018, n. 668
+  titolo: Individuazione della quantità massima di consumo di suolo ammesso nel territorio regionale
+  breve: Quantità di suolo consumabile per Comune
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=370297"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - consumo_suolo
+- chiave: dgr-ven-2018-669
+  tipo: dgr
+  estremi: D.G.R. Veneto 15 maggio 2018, n. 669
+  titolo: Linee guida e suggerimenti operativi rivolti ai Comuni per l'adeguamento al Regolamento Edilizio-Tipo (RET)
+  breve: Linee guida per adeguare i regolamenti comunali
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=370300"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - regolamento_edilizio
+- chiave: dgr-ven-2020-263
+  tipo: dgr
+  estremi: D.G.R. Veneto 2 marzo 2020, n. 263
+  titolo: Regole e misure applicative ed organizzative per la determinazione, registrazione e circolazione dei crediti edilizi
+  breve: Crediti edilizi e registro
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=416246"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - perequazione
+  - rigenerazione
+- chiave: lr-ven-2004-11
+  tipo: legge_regionale
+  estremi: L.R. Veneto 23 aprile 2004, n. 11
+  titolo: Norme per il governo del territorio e in materia di paesaggio
+  breve: 'Legge urbanistica veneta: PAT, PI, perequazione, atti di indirizzo'
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2004/09/11/004R0370/s3"
+  fonte: gu
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - perequazione
+  - paesaggio
+- chiave: lr-ven-2008-4
+  tipo: legge_regionale
+  estremi: L.R. Veneto 26 giugno 2008, n. 4
+  titolo: Disposizioni di riordino e semplificazione normativa - collegato alla legge finanziaria 2007 in materia di governo
+    del territorio
+  breve: Modifiche alla legge urbanistica
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=207367"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - vigenza_non_certificata
+- chiave: lr-ven-2015-4
+  tipo: legge_regionale
+  estremi: L.R. Veneto 16 marzo 2015, n. 4
+  titolo: Modifiche di leggi regionali e disposizioni in materia di governo del territorio e di aree naturali protette regionali
+  breve: Varianti verdi e modifiche ai titoli
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=294382"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - pianificazione
+  - vigenza_non_certificata
+- chiave: lr-ven-2017-14
+  tipo: legge_regionale
+  estremi: L.R. Veneto 6 giugno 2017, n. 14
+  titolo: Disposizioni per il contenimento del consumo di suolo e modifiche della legge regionale 23 aprile 2004, n. 11
+  breve: Consumo di suolo, rigenerazione, limiti comunali
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=346720"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - consumo_suolo
+  - rigenerazione
+- chiave: lr-ven-2019-14
+  tipo: legge_regionale
+  estremi: L.R. Veneto 4 aprile 2019, n. 14
+  titolo: 'Veneto 2050: politiche per la riqualificazione urbana e la rinaturalizzazione del territorio'
+  breve: Premialità volumetriche e crediti edilizi; ha sostituito il piano casa
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=391940"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - rigenerazione
+  - piano_casa
+  - perequazione
+- chiave: lr-ven-2019-51
+  tipo: legge_regionale
+  estremi: L.R. Veneto 23 dicembre 2019, n. 51
+  titolo: Nuove disposizioni per il recupero dei sottotetti a fini abitativi
+  breve: Recupero dei sottotetti
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=410576"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - sottotetti
+  - vigenza_non_certificata
+- chiave: lr-ven-2021-19
+  tipo: legge_regionale
+  estremi: L.R. Veneto 30 giugno 2021, n. 19
+  titolo: Semplificazioni in materia urbanistica ed edilizia per il rilancio del settore delle costruzioni e la promozione
+    della rigenerazione urbana e del contenimento del consumo di suolo - "Veneto cantiere veloce"
+  breve: Semplificazioni urbanistiche ed edilizie
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=451992"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - titoli_edilizi
+  - rigenerazione
+- chiave: lr-ven-2024-12
+  tipo: legge_regionale
+  estremi: L.R. Veneto 27 maggio 2024, n. 12
+  titolo: Disciplina regionale in materia di valutazione ambientale strategica (VAS), valutazione di impatto ambientale (VIA),
+    valutazione d'incidenza ambientale (VINCA) e autorizzazione integrata ambientale (AIA)
+  breve: VAS dei piani urbanistici, VIA e VINCA
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=531079"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vas
+- chiave: lr-ven-2025-6
+  tipo: legge_regionale
+  estremi: L.R. Veneto 20 maggio 2025, n. 6
+  titolo: Disposizioni di adeguamento ordinamentale 2024 in materia di governo del territorio, recupero dei sottotetti a fini
+    abitativi e procedure urbanistiche semplificate
+  breve: Adeguamento 2025, comprese norme collegate al «salva casa»
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=556299"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - salva_casa
+  - sottotetti
+  - pianificazione
+  - vigenza_non_certificata
+fonti_aggiornamento:
+- raccoglitore: portali
+  solo_novita: true
+  pagine:
+  - "https://www.regione.veneto.it/web/ambiente-e-territorio/attuazione"
+  - "https://www.regione.veneto.it/web/ambiente-e-territorio/contenimento-consumo-di-suolo"
+  - "https://www.regione.veneto.it/web/ambiente-e-territorio/normativa"
