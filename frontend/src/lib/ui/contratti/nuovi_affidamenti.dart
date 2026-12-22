@@ -87,9 +87,10 @@ Map<String, double?> calcolaImporti(Map<String, dynamic> d, {required bool oneri
   out['valore_complessivo'] = r2(base + o + opzione);
   final offerto = n(d['importo_offerto']);
   if (tipoValore(d, 'sconto') == 'offerta_pu') {
-    // offerta a prezzi unitari: dall'importo totale offerto (senza oneri) lo sconto all'indietro
+    // offerta a prezzi unitari: dall'importo totale offerto lo sconto all'indietro; il totale comprende gli
+    // oneri se li comprende la base d'asta
     if (offerto != null) {
-      out['sconto_euro'] = r2(r2(base) - offerto);
+      out['sconto_euro'] = r2(r2(base) + (inclusi ? o : 0) - offerto);
       out['sconto_percentuale'] = base == 0 ? null : out['sconto_euro']! * 100 / base;
     }
   } else if (tipoValore(d, 'sconto') == 'percentuale' && n(d['sconto_percentuale']) != null) {
@@ -853,7 +854,11 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
       ),
       if (tipo == 'offerta_pu')
         _testo('importo_offerto', 'Importo totale offerto', numero: true, larghezza: 260, alCambio: fissa, errore: '',
-            aiuto: _visibili.contains('oneri_sicurezza') ? 'Senza oneri della sicurezza e IVA' : 'IVA esclusa')
+            aiuto: !_visibili.contains('oneri_sicurezza')
+                ? 'IVA esclusa'
+                : _dati['oneri_inclusi'] == true
+                    ? 'Oneri inclusi, come la base d\'asta; IVA esclusa'
+                    : 'Oneri esclusi, come la base d\'asta; IVA esclusa')
       else if (tipo == 'euro')
         _testo(campoEuro, 'Euro', numero: true, larghezza: 180, alCambio: fissa, errore: '')
       else
@@ -991,8 +996,9 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
           valore: _dati['cpv_rup'] as String?,
           natura: natura,
           abilitato: _modificabile,
-          etichetta: 'CPV proposto dal RUP (facoltativo)',
-          aiuto: _errori['cpv_rup'] ?? 'L\'ufficio amministrativo lo conferma o lo cambia',
+          etichetta: 'CPV proposto dal RUP (obbligatorio)',
+          aiuto: 'L\'ufficio amministrativo lo conferma o lo cambia',
+          errore: _errori['cpv_rup'] ?? (_modificabile && _vuoto('cpv_rup') ? 'Scegli il codice CPV: è obbligatorio' : null),
           onChanged: (v) => _cambia('cpv_rup', v),
           suggerimenti: _proposteCpv(() => '${_dati['oggetto_rup'] ?? ''}\n${_dati['motivazione'] ?? ''}'.trim()),
           rapidi: _proposteCpv(() => '${_dati['oggetto_rup'] ?? ''}\n${_dati['motivazione'] ?? ''}'.trim(), rapido: true),

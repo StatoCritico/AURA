@@ -98,7 +98,7 @@ function schedaRup(st, ro) {
       tendina('Tipo di intervento', 'Manutenzione straordinaria', { larghezza: 360 }) + '</div>', 'sez-lavori');
   const oggetto = sez('Oggetto e motivazione', `<div class="col" style="gap:12px">` +
     campo('Oggetto completo', incarico ? 'Verifica di vulnerabilità sismica della Casa della Comunità di Colle Alto' : AFF.oggetto, { larghezza: 740, multi: true, helper: 'Scrivi l\'oggetto intero, come deve comparire negli atti: l\'ufficio amministrativo lo rivede e ne ricava quello compatto' }) +
-    campo('CPV proposto dal RUP (facoltativo)', incarico ? '71315400-3  Verifica e ispezione di edifici' : '45261420-4  Lavori di impermeabilizzazione', { larghezza: 740, helper: 'L\'ufficio amministrativo lo conferma o lo cambia' }) +
+    campo('CPV proposto dal RUP (obbligatorio)', incarico ? '71315400-3  Verifica e ispezione di edifici' : '45261420-4  Lavori di impermeabilizzazione', { larghezza: 740, helper: 'L\'ufficio amministrativo lo conferma o lo cambia' }) +
     campo('CUP (se c\'è; più d\'uno separati da virgole)', '', { larghezza: 740 }) +
     campo('Motivazione', 'Infiltrazioni d\'acqua nei locali del secondo piano dopo le piogge di novembre: il manto esistente è a fine vita e va rifatto prima dell\'inverno.', { larghezza: 740, multi: true, stile: 'min-height:112px', helper: 'Perché è necessario affidare (e il criterio di scelta del preventivo, se non è solo il prezzo) · 148/1000' }) +
     rigaEtichetta('Finanziamento', segmenti(['Stato', 'Regione', 'Azienda'], 2)) + '</div>', 'sez-oggetto');

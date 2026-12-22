@@ -4,13 +4,17 @@
 
 - **Preventivi** subito dopo il DEC/DL: caricato il file, AURA lo legge e compila gli importi che trova.
 - **Date** con tre caselle (giorno, mese, anno): data per eseguire le prestazioni e scadenza con le opzioni.
-- **DEC/DL** in rosso finché manca; **CUP** facoltativo; **IVA** 4, 5, 10, 22%; sconto anche come **Offerta a PU**.
-- **CPV** proposto dal RUP; oggetto **completo** dal RUP, **compatto** dall'ufficio amministrativo.
+- **DEC/DL** in rosso finché manca; **CUP** facoltativo; **IVA** 4, 5, 10, 22%; sconto anche come **Offerta a PU**
+  (totale senza IVA, con gli oneri solo se li comprende la base d'asta).
+- **CPV** proposto dal RUP (obbligatorio); **oneri e manodopera** maggiori di zero in L, S e F con posa; oggetto **completo** dal RUP, **compatto** dall'ufficio amministrativo.
 - **Respingi**: motivo obbligatorio, e-mail al RUP, affidamento in rosso in cima al suo elenco.
 - **Campi non modificabili** più scuri per gli amministrativi.
 
 **Database:** migrazione **0139** (due colonne nuove, facoltative). Nessun cambio al file `.env`. Si ricostruiscono
 **frontend, api e worker**.
+
+**Se hai già installato la versione 75c4b95** (stesso aggiornamento, prima delle ultime tre precisazioni): in B.2 vedrai
+`75c4b95`; fai B.3, salta B.4 e continua da B.5.
 
 **Prima di cominciare:** se non hai ancora installato `2026-12-22_normativa_regioni.md` (migrazione 0138), segui prima
 quel file fino in fondo: il suo `git pull` scarica anche questo aggiornamento. Poi qui parti da **B.4**.
@@ -88,7 +92,7 @@ sudo git checkout b76b4ec && sudo docker compose build frontend api worker && su
 ## Parte C – Nel browser (Ctrl+F5)
 
 **C.1 Il modulo del RUP** – Contratti → Nuovi affidamenti → **Nuovo affidamento**, categoria **L**.
-- **Esito giusto:** il DL è in rosso; sotto c'è subito **Preventivi**; date con giorno, mese, anno; IVA 22%.
+- **Esito giusto:** DL e CPV sono in rosso; sotto c'è subito **Preventivi**; date con giorno, mese, anno; IVA 22%.
 - **Se va male:** mandami una schermata.
 
 **C.2 Il preventivo** – **Allega il preventivo** con un PDF che contiene testo (non una scansione).

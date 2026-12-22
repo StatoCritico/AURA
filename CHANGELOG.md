@@ -11,10 +11,10 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
 - **Date** con tre caselle a discesa; `data_completamento` è la data entro cui eseguire le prestazioni (opzioni escluse),
   `data_opzione` la scadenza con le opzioni, successiva (durata totale).
 - **DEC/DL** in rosso finché mancano; **CUP** facoltativo anche con Stato o Regione; **IVA** 4, 5, 10 o 22% (predefinita 22)
-  per tutte le nature; **oneri e manodopera** obbligatori per lavori, servizi e forniture con posa, assenti negli altri casi.
-- **Sconto da offerta a PU** (`sconto_tipo` `offerta_pu`, `importo_offerto`). L'importo del preventivo non si reinserisce: la
+  per tutte le nature; **oneri e manodopera** obbligatori per lavori, servizi e forniture con posa (mai zero), assenti negli altri casi.
+- **Sconto da offerta a PU** (`sconto_tipo` `offerta_pu`, `importo_offerto`): il totale offerto comprende gli oneri se li comprende la base d'asta, sempre senza IVA. L'importo del preventivo non si reinserisce: la
   congruità è sull'importo contrattuale calcolato.
-- **CPV proposto dal RUP** (`cpv_rup`, facoltativo): l'amministrativo lo conferma o lo cambia. Le proposte lessicali compaiono
+- **CPV proposto dal RUP** (`cpv_rup`, obbligatorio): l'amministrativo lo conferma o lo cambia. Le proposte lessicali compaiono
   subito (`rapido`), quelle affinate dal modello con un pulsante; tempo massimo di 45 secondi per il modello (CPV e CCNL).
 - **Oggetto completo** del RUP fino a 2000 caratteri; l'amministrativo lo rivede e cambia, se serve, l'oggetto compatto.
 - **Respinto**: il motivo è obbligatorio (prima, se era troppo corto, il pulsante non faceva nulla e non lo diceva); e-mail

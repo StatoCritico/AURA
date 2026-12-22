@@ -268,7 +268,7 @@ l'esito c'è l'elenco degli importi individuati.</p>
 <!-- figura: affidamenti/aff-rup-soa.webp | Finestra Categorie OG/OS con le più frequenti in cima | Categorie OG/OS -->
 <p><strong>Oggetto e motivazione</strong>: l'<strong>oggetto completo</strong>, scritto per intero come deve comparire negli
 atti (fino a 2000 caratteri; quello compatto della cartella lo prepara l'ufficio amministrativo), il <strong>CPV
-proposto</strong> (facoltativo, con le proposte di AURA: l'ufficio lo conferma o lo cambia), il CUP se c'è (uno o più), la motivazione (al massimo 1000 caratteri: perché si affida e, se non è solo il prezzo, il criterio di scelta
+proposto</strong> (obbligatorio, con le proposte di AURA: l'ufficio lo conferma o lo cambia), il CUP se c'è (uno o più), la motivazione (al massimo 1000 caratteri: perché si affida e, se non è solo il prezzo, il criterio di scelta
 del preventivo), <strong>Finanziamento</strong> Stato / Regione / Azienda (predefinito Azienda).</p>
 <p><strong>Opzioni e date</strong>: se sono previste opzioni (parti dell'affidamento attivate in seguito su
 richiesta), la <strong>data entro cui eseguire le prestazioni</strong> (opzioni escluse) e, con le
@@ -280,11 +280,12 @@ dichiarazione di esclusione).</p>
 <p><strong>Importi</strong>: base d'asta, con la scelta <strong>Oneri esclusi / Oneri inclusi</strong>, oneri della
 sicurezza, importo delle opzioni; AURA calcola il <strong>valore complessivo</strong>,
 lo sconto, l'<strong>importo contrattuale</strong> e il costo della manodopera. Oneri e manodopera sono <strong>obbligatori per lavori, servizi e
-forniture con posa</strong> (anche zero); per servizi intellettuali e mere forniture non ci sono. Oneri, sconto e manodopera si scrivono in <strong>percentuale</strong> (predefinita) o in euro; la
+forniture con posa</strong> e maggiori di zero; per servizi intellettuali e mere forniture non ci sono. Oneri, sconto e manodopera si scrivono in <strong>percentuale</strong> (predefinita) o in euro; la
 percentuale degli oneri è riferita all'importo ribassabile: con «Oneri esclusi» si calcola in aggiunta, con «Oneri
 inclusi» a scorporo (5%: importo ribassabile = importo × 100/105). È l'importo ribassabile quello su cui si calcola lo sconto e che va nel contratto. Lo
 <strong>sconto</strong> è sempre obbligatorio (anche zero): in euro, in percentuale o con <strong>Offerta a PU</strong> (prezzi
-unitari), dove si scrive l'importo totale offerto, senza oneri della sicurezza e IVA, e AURA ricava lo sconto. L'<strong>IVA</strong>
+unitari), dove si scrive l'importo totale offerto, IVA esclusa, con gli oneri della sicurezza se li
+comprende anche la base d'asta («Oneri inclusi») e senza se è «Oneri esclusi», e AURA ricava lo sconto. L'<strong>IVA</strong>
 si sceglie fra 4, 5, 10 e 22% (predefinita 22). La <strong>soglia di 150.000 €</strong> vale sul valore complessivo,
 <strong>opzioni comprese</strong> (base + oneri + opzioni): oltre la soglia l'importo diventa rosso e l'invio è
 bloccato.</p>

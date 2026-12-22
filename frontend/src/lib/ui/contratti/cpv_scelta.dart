@@ -17,7 +17,7 @@ import 'cpv_api.dart';
 class CampoCpv extends StatefulWidget {
   const CampoCpv(
       {super.key, required this.valore, this.natura, required this.onChanged, this.suggerimenti, this.rapidi, this.posizione,
-       this.abilitato = true, this.etichetta = 'Codice CPV', this.aiuto}); // fmt: skip
+       this.abilitato = true, this.etichetta = 'Codice CPV', this.aiuto, this.errore}); // fmt: skip
 
   final String? valore;
   final String? natura;
@@ -27,6 +27,7 @@ class CampoCpv extends StatefulWidget {
   final bool abilitato;
   final String etichetta;
   final String? aiuto;
+  final String? errore;
   final Future<List<Map>> Function()? suggerimenti;
 
   /// Le proposte della sola ricerca nel vocabolario: arrivano subito, intanto il modello linguistico le affina.
@@ -112,7 +113,7 @@ class _CampoCpvState extends State<CampoCpv> {
       decoration: InputDecoration(
         labelText: widget.etichetta,
         helperText: widget.aiuto != null ? widget.aiuto : codice == null ? 'Scegliere il codice con «Scegli»: AURA propone i più probabili' : null,
-        errorText: avvisi.isEmpty ? null : avvisi.join(' '),
+        errorText: widget.errore == null && avvisi.isEmpty ? null : [?widget.errore, ...avvisi].join(' '),
         errorMaxLines: 4,
         suffixIcon: !widget.abilitato ? null : Row(mainAxisSize: MainAxisSize.min, children: [
           if (codice != null)

@@ -41,7 +41,7 @@ UTENTI = {  # nome utente -> (gruppo, e-mail, sigla)
 COMPLETA = {
     "categoria": "L", "dec_nome": "Ing. Carla Esempio", "dec_email": "carla.esempio@esempio.it", "dec_esterno": False,
     "cse_nome": "Geom. Ugo Prova", "cse_esterno": True, "soa_categorie": ["og1", "OS28"], "tipo_intervento": "manutenzione_straordinaria",
-    "oggetto_rup": "Rifacimento della copertura del padiglione principale",
+    "cpv_rup": "45261000-4", "oggetto_rup": "Rifacimento della copertura del padiglione principale",
     "motivazione": "Infiltrazioni d'acqua nei reparti", "cup": ["J91B25000010005", "A12B26000000001"],
     "finanziamento": "regione", "opzione": True, "importo_opzioni": 10000, "data_completamento": "2027-06-30",
     "data_opzione": "2027-12-31", "sicurezza": "psc_specifico", "importo_base": 100000, "oneri_sicurezza": 5000,
@@ -563,7 +563,7 @@ class ProposteApi(_Base):
         self.assertEqual((s["controllo_importi"]["coerente"], s["importo_contrattuale"]), (False, 97000.0))
         self.assertEqual(float(self._sql(f"SELECT importo_preventivo FROM proposte_contratto WHERE id = '{pid}'")[0][0]), 97000.0)
         # offerta a prezzi unitari: dal totale offerto lo sconto all'indietro
-        s = self._p(rup, "put", f"/proposte/{pid}", {"sconto_tipo": "offerta_pu", "importo_offerto": 90000})
+        s = self._p(rup, "put", f"/proposte/{pid}", {"sconto_tipo": "offerta_pu", "importo_offerto": 95000})  # oneri inclusi, come la base
         self.assertEqual((s["sconto_euro"], s["sconto_percentuale"], s["importo_contrattuale"]), (10000.0, 10.0, 95000.0))
         s = self._p(rup, "put", f"/proposte/{pid}", {"oneri_sicurezza_tipo": "percentuale", "oneri_sicurezza_percentuale": 5})
         self.assertEqual((s["oneri_sicurezza"], s["importo_contrattuale"]), (5000.0, 95000.0))

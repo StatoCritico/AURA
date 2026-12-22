@@ -164,7 +164,7 @@ TIPI_VALORE = (EURO, PERCENTUALE)
 # --- campi del modulo per natura -----------------------------------------------------------------
 
 # nell'ordine del modulo (decisioni dell'utente del 19 e 22/12/2026): niente campo RUP (è l'utente); il CPV lo
-# propone il RUP (`cpv_rup`, facoltativo) e lo conferma o cambia l'attivatore, che sceglie il CCNL; le due date prima dei campi che dipendono dalle scelte
+# propone il RUP (`cpv_rup`, obbligatorio) e lo conferma o cambia l'attivatore, che sceglie il CCNL; le due date prima dei campi che dipendono dalle scelte
 CAMPI_COMUNI = (
     "categoria", "natura", "dec_nome", "dec_email", "dec_esterno", "piu_preventivi", "numero_preventivi",
     "oggetto_rup", "cpv_rup", "cup", "motivazione", "finanziamento",
@@ -292,8 +292,9 @@ def calcola(d: Mapping[str, Any]) -> dict[str, Decimal | None]:
         out["sconto_percentuale"] = p
         out["sconto_euro"] = _euro2(base * p / 100)
     elif sconto_tipo == OFFERTA_PU and (o := decimale(d.get("importo_offerto"))) is not None:
-        # offerta a prezzi unitari: lo sconto è quello che manca all'importo ribassabile (senza oneri)
-        s = _euro2(base) - _euro2(o)
+        # offerta a prezzi unitari: il totale offerto si legge come la base d'asta, con gli oneri se li comprende
+        # anche quella (decisione dell'utente, 22/12/2026); sempre IVA esclusa
+        s = _euro2(base) + ((oneri or 0) if con_oneri and d.get("oneri_inclusi") else 0) - _euro2(o)
         out["sconto_euro"] = s
         out["sconto_percentuale"] = (s * 100 / base).quantize(Decimal("0.0001"), ROUND_HALF_UP) if base else None
     if out["sconto_euro"] is not None:
@@ -368,6 +369,7 @@ MESSAGGI: dict[str, str] = {
     "dec_nome": "Indica il DEC (o il DL per i lavori)",
     "dec_esterno": "Indica se il DEC/DL è un dipendente o un professionista esterno (cambia la dichiarazione)",
     "cse_esterno": "Indica se il CSE è un dipendente o un professionista esterno (cambia la dichiarazione)",
+    "cpv_rup": "Scegli il codice CPV: è obbligatorio (l'ufficio amministrativo lo conferma o lo cambia)",
     "oggetto_rup": f"Scrivi l'oggetto completo (almeno {MIN_OGGETTO_RUP} caratteri)",
     "motivazione": "Spiega perché è necessario affidare (e il criterio di scelta del preventivo, se non è solo il prezzo)",
     "data_completamento": "Indica la data entro cui eseguire le prestazioni (opzioni escluse)",
@@ -377,9 +379,9 @@ MESSAGGI: dict[str, str] = {
     "data_opzione": "Indica la data di scadenza con le opzioni (durata totale, successiva all'esecuzione delle prestazioni)",
     "sicurezza": "Scegli il documento sulla sicurezza",
     "importo_base": "Indica l'importo a base d'asta (maggiore di zero)",
-    "oneri_sicurezza": "Indica gli oneri della sicurezza, in euro o in percentuale (anche zero)",
+    "oneri_sicurezza": "Indica gli oneri della sicurezza, in euro o in percentuale (maggiori di zero)",
     "sconto": "Indica lo sconto proposto: in euro, in percentuale (anche zero) o con l'offerta a prezzi unitari",
-    "manodopera": "Indica il costo della manodopera, in euro o in percentuale",
+    "manodopera": "Indica il costo della manodopera, in euro o in percentuale (maggiore di zero)",
     "iva_percentuale": "Scegli l'aliquota IVA: 4, 5, 10 o 22%",
     "soa_categorie": "Scegli le categorie OG/OS (una o più)",
     "tipo_intervento": "Scegli il tipo di intervento",
@@ -479,7 +481,9 @@ def controlla(dati: Mapping[str, Any], *, allegati: int | None = None,
         manca("oggetto_rup")
     elif len(testo) > MAX_OGGETTO_RUP:
         errori["oggetto_rup"] = f"L'oggetto è lungo al massimo {MAX_OGGETTO_RUP} caratteri"
-    if (cpv := (dati.get("cpv_rup") or "").strip()) and not cpv_formato_valido(cpv):
+    if not (cpv := (dati.get("cpv_rup") or "").strip()):
+        manca("cpv_rup")
+    elif not cpv_formato_valido(cpv):
         errori["cpv_rup"] = "Codice CPV non valido: otto cifre, trattino e cifra di controllo (es. 45331000-6)"
     if len((dati.get("motivazione") or "").strip()) > MAX_MOTIVAZIONE:
         errori["motivazione"] = f"La motivazione è lunga al massimo {MAX_MOTIVAZIONE} caratteri"
@@ -535,24 +539,25 @@ def controlla(dati: Mapping[str, Any], *, allegati: int | None = None,
     valori = calcola(dati)
     if "oneri_sicurezza" in visibili:
         oneri, perc = valori["oneri_euro"], valori["oneri_percentuale"]
-        if (oneri is None and perc is None) or (oneri or 0) < 0 or (perc or 0) < 0:
+        # mai zero (decisione dell'utente, 22/12/2026)
+        if (oneri is None and perc is None) or any(x is not None and x <= 0 for x in (oneri, perc)):
             manca("oneri_sicurezza")
         elif (perc or 0) > 100:
-            errori["oneri_sicurezza"] = "Gli oneri della sicurezza vanno da 0 a 100%"
+            errori["oneri_sicurezza"] = "Gli oneri della sicurezza sono al massimo il 100%"
         elif base and dati.get("oneri_inclusi") and oneri is not None and oneri >= base:
             errori["oneri_sicurezza"] = "Gli oneri della sicurezza devono essere minori dell'importo che li comprende"
     ribassabile = valori["base_ribassabile"]
     if valori["sconto_euro"] is None:
         manca("sconto")
     elif valori["sconto_euro"] < 0 and dati.get("sconto_tipo") == OFFERTA_PU:
-        errori["sconto"] = "L'importo offerto supera l'importo ribassabile a base d'asta"
+        errori["sconto"] = "L'importo offerto supera la base d'asta"
     elif valori["sconto_euro"] < 0 or (ribassabile is not None and valori["sconto_euro"] > ribassabile):
         errori["sconto"] = "Lo sconto va da zero all'importo ribassabile (o da 0 a 100%)"
     if "manodopera_euro" in visibili:
-        if valori["manodopera_euro"] is None:
+        if valori["manodopera_euro"] is None or valori["manodopera_euro"] <= 0:
             manca("manodopera")
-        elif valori["manodopera_euro"] < 0 or (valori["manodopera_percentuale"] or 0) > 100:
-            errori["manodopera"] = "Il costo della manodopera va da zero all'importo lordo (da 0 a 100%)"
+        elif (valori["manodopera_percentuale"] or 0) > 100:
+            errori["manodopera"] = "Il costo della manodopera non può superare l'importo lordo (100%)"
     iva = decimale(dati.get("iva_percentuale"))
     if iva is not None and iva not in IVA_AMMESSE:  # vuota: vale la predefinita
         manca("iva_percentuale")
@@ -589,12 +594,10 @@ def controlla(dati: Mapping[str, Any], *, allegati: int | None = None,
 
 
 def avvisi_modulo(dati: Mapping[str, Any]) -> list[str]:
-    """Avvisi che non bloccano l'invio: CSE o CPV non indicati, sicurezza scelta con un'avvertenza."""
+    """Avvisi che non bloccano l'invio: CSE non indicato, sicurezza scelta con un'avvertenza."""
     avvisi: list[str] = []
     if dati.get("natura") == LAVORI and _vuoto(dati.get("cse_nome")):
         avvisi.append("CSE non indicato (lavori): indicalo se è previsto")
-    if _vuoto(dati.get("cpv_rup")) and _vuoto(dati.get("cpv")):
-        avvisi.append("CPV non proposto: lo sceglierà l'ufficio amministrativo")
     if (o := SICUREZZA_PER_CODICE.get(dati.get("sicurezza") or "")) and o.avviso:
         avvisi.append(f"Sicurezza – {o.nome}: {o.avviso}")
     return avvisi
@@ -933,7 +936,7 @@ def compila_importi(dati: Mapping[str, Any], letti: Mapping[str, Any], *, sostit
     if lordo and libero("importo_base"):
         out["importo_base"] = _euro2(lordo)
         out["oneri_inclusi"] = False
-    if con_oneri and oneri is not None and libero("oneri_sicurezza", "oneri_sicurezza_percentuale"):
+    if con_oneri and oneri and libero("oneri_sicurezza", "oneri_sicurezza_percentuale"):
         out |= {"oneri_sicurezza_tipo": EURO, "oneri_sicurezza": _euro2(oneri)}
     if libero("sconto_euro", "sconto_percentuale", "importo_offerto"):
         if perc is not None:

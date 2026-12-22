@@ -1517,6 +1517,8 @@ async def crea_contratto(proposta_id: str):
     if p.stato != PRESA_IN_CARICO or a is None:
         return _errore_campi(P.PRIMA_PRENDI, {})
     errori = {**await _errori(p), **_controlli_creazione(p)}
+    if p.cpv:
+        errori.pop("cpv_rup", None)  # moduli inviati prima che il CPV del RUP fosse obbligatorio: vale quello confermato
     if errori:
         return _errore_campi("Prima di creare il contratto sistema questi punti (i campi del RUP: respingi il "
                              "modulo con il motivo)", errori)  # fmt: skip

@@ -941,13 +941,13 @@ Flusso degli affidamenti diretti (https://aura.statocritico.it/guida/contratti.h
    professionisti e i RUP; dall'e-mail si ricava il nome); l'operatore si suggerisce per categoria e si ricava dalla
    partita IVA. Motivazione al massimo 1000
    caratteri; finanziamento Stato/Regione/Azienda (predefinito Azienda; CUP facoltativo per tutti);
-   oggetto completo (fino a 2000 caratteri) e **CPV proposto** (facoltativo); due date: quella entro cui eseguire le
+   oggetto completo (fino a 2000 caratteri) e **CPV proposto** (obbligatorio); due date: quella entro cui eseguire le
    prestazioni, opzioni escluse, e, con le opzioni, la scadenza con le opzioni (successiva, durata totale); documento sulla sicurezza
    tra le scelte ammesse per la natura.
 2. **Importi**: valore complessivo = base + oneri della sicurezza + opzioni; **soglia 150.000 €, opzioni
-   comprese** (dal valore uguale o superiore l'invio è rifiutato); oneri e manodopera (obbligatori per lavori, servizi e forniture con posa, assenti
+   comprese** (dal valore uguale o superiore l'invio è rifiutato); oneri e manodopera (obbligatori e maggiori di zero per lavori, servizi e forniture con posa, assenti
    negli altri casi) e sconto (sempre obbligatorio) in % (predefinita) o €; sconto anche da **offerta a PU** (totale offerto
-   senza oneri: lo sconto si ricava); IVA 4, 5, 10 o 22% (predefinita 22);
+   senza IVA, con gli oneri solo se li comprende la base d'asta: lo sconto si ricava); IVA 4, 5, 10 o 22% (predefinita 22);
    base d'asta con oneri esclusi o inclusi (% in aggiunta se esclusi, a scorporo se inclusi: 5% → base ribassabile = importo × 100/105);
    importo contrattuale = base ribassabile − sconto + oneri (senza opzioni). Allegato il preventivo
    (PDF o immagine) AURA compila gli importi ancora vuoti; il RUP li controlla. La congruità si dichiara sull'importo

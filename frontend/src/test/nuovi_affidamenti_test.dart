@@ -184,6 +184,10 @@ void main() {
     expect(tipoValore({}, 'sconto'), 'percentuale');
     final pu = calcolaImporti({...d, 'sconto_tipo': 'offerta_pu', 'importo_offerto': 92000}, oneri: true, manodopera: true);
     expect((pu['sconto_euro'], pu['sconto_percentuale'], pu['importo_contrattuale']), (8000, 8, 97000));
+    // base con gli oneri inclusi: li comprende anche il totale offerto
+    final puInclusi = calcolaImporti({...d, 'importo_base': 105000, 'oneri_inclusi': true, 'sconto_tipo': 'offerta_pu', 'importo_offerto': 97000},
+        oneri: true, manodopera: true); // fmt: skip
+    expect((puInclusi['sconto_euro'], puInclusi['importo_contrattuale']), (8000, 97000));
     expect(euro(1234567.5), '1.234.567,50 €');
     expect(proponiCompatto('Rifacimento della copertura'), 'RifacimentoCopertura');
     expect(numeroDaTesto('100.000'), 100000);
@@ -342,6 +346,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('campo-dec_nome')), '');
     await tester.pumpAndSettle(const Duration(milliseconds: 300));
     expect(erroreDi(tester, 'dec_nome'), isNotNull);
+    expect(find.text('Scegli il codice CPV: è obbligatorio'), findsOneWidget);
     // i preventivi stanno subito dopo il DL, prima dei dati dei lavori e dell'oggetto
     double y(Finder f) => tester.getTopLeft(f).dy;
     expect(y(find.byKey(const Key('campo-dec_nome'))) < y(find.text('Preventivi')), isTrue);
