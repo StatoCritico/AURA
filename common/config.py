@@ -294,6 +294,12 @@ class Settings(BaseSettings):
     siseps_mcp_ente: str = ""
     siseps_mcp_chiave: str = ""
     siseps_mcp_intestazione: str = "Authorization"
+    # Contratti pubblici da ANAC (common/anac/, progettazione/aura_anac.md): copia locale per mcp-anac e Popola da
+    # banche dati. Il primo scaricamento parte da «Aggiorna ora»; poi controllo di notte dopo ANAC_ORA (< 0 = spento)
+    anac_ora: int = 4
+    anac_mcp_ente: str = ""
+    anac_mcp_chiave: str = ""
+    anac_mcp_intestazione: str = "Authorization"
     # RAG degli archivi come server MCP (progettazione/aura_rag_mcp.md; Archivi → Server MCP, codice «rag» o
     # «rag-…»). Nell'API: attesa massima di una chiamata e passaggi chiesti per domanda.
     rag_mcp_timeout: float = 20.0

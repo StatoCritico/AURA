@@ -1157,6 +1157,8 @@ void mostraInformazioni(BuildContext context) {
       const SizedBox(height: 4),
       const CreditiBetterCallClaude(),
       const SizedBox(height: 4),
+      const CreditiMikeOss(),
+      const SizedBox(height: 4),
       const CreditiVisuraApi(),
       const SizedBox(height: 4),
       const CreditiSearxng(),
@@ -1243,6 +1245,33 @@ class CreditiBetterCallClaude extends StatelessWidget {
   }
 }
 
+/// Sito e repository di MikeOSS (open-legal-products, AGPL-3.0), da cui AURA riprende idee per l'assistente,
+/// i documenti e la sicurezza (README, Crediti; crediti.dart).
+const urlMikeOss = 'https://mikeoss.com';
+const urlMikeOssGitHub = 'https://github.com/open-legal-products/mike';
+
+/// Riconoscimento a MikeOSS: una riga sotto quella di BetterCallClaude, in fondo alla pagina
+/// Amministrazione e nelle informazioni.
+class CreditiMikeOss extends StatelessWidget {
+  const CreditiMikeOss({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final stile = Theme.of(context).textTheme.bodySmall;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text('Citazioni verificate, versioni dei documenti, Registro IA e altre funzioni ispirate a «MikeOSS – '
+            'open-legal-products» (AGPL-3.0). ', style: stile),
+        const _LinkCrediti('mikeoss.com', urlMikeOss),
+        Text(' · ', style: stile),
+        const _LinkCrediti('Repository su GitHub', urlMikeOssGitHub),
+      ],
+    );
+  }
+}
+
 /// Repository di visura-api (zornade, AGPL-3.0-only; vendor/visura-api, NOTICE), da cui deriva il
 /// servizio visure-sister delle visure catastali.
 const urlVisuraApi = 'https://github.com/zornade/visura-api';
@@ -1290,7 +1319,8 @@ class CreditiSearxng extends StatelessWidget {
 }
 
 /// Su schermi stretti (telefono) i riconoscimenti dopo quello di atti-pa stanno in una riga sola,
-/// con gli stessi nomi e link di CreditiBetterCallClaude, CreditiVisuraApi e CreditiSearxng.
+/// con gli stessi nomi e link di CreditiBetterCallClaude, CreditiMikeOss, CreditiVisuraApi e
+/// CreditiSearxng.
 class CreditiTerziCompatti extends StatelessWidget {
   const CreditiTerziCompatti({super.key});
 
@@ -1303,6 +1333,8 @@ class CreditiTerziCompatti extends StatelessWidget {
       children: [
         Text('Riconoscimenti: ', style: stile),
         const _LinkCrediti('BetterCallClaude Italia – Federico Cesconi', urlBetterCallClaudeGitHub),
+        Text(' · ', style: stile),
+        const _LinkCrediti('MikeOSS', urlMikeOssGitHub),
         Text(' · ', style: stile),
         const _LinkCrediti('Visura API – zornade', urlVisuraApi),
         Text(' · ', style: stile),

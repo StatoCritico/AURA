@@ -288,6 +288,9 @@ con la stessa impostazione (un ente per server `SISEPS_MCP_ENTE`, chiave facolta
 parte ASGI comune in `common/mcp_server/asgi.py`. Strumenti: `elenca_strutture`, `posti_letto`,
 `giornate_degenza`, `stato_aggiornamento`. Dettagli: progettazione/aura_siseps.md.
 
+Dal 22/12/2026 anche `mcp-anac` (contratti pubblici dell'ente dagli open data di ANAC e confronto con i contratti di
+AURA; voce «Contratti pubblici (ANAC)», migrazione 0135), stessa impostazione. Dettagli: progettazione/aura_anac.md.
+
 ## Prove su datitec, passo per passo
 
 1. Aggiornare le immagini e applicare le migrazioni **0087** e **0088** sul database di AURA (non su quello di

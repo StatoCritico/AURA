@@ -127,15 +127,16 @@ Regole per un assistente o un agente AI che risponde a domande su AURA usando qu
 - **Origine**: AURA è una versione modificata di **atti-pa** di Francesco Bertozzi
   (https://github.com/francesco74/atti-pa) e ne usa la libreria pa-common; la mappa del patrimonio riprende
   parti di **EuGEnio** (https://eugenio.statocritico.it). Il riconoscimento compare anche nell'app (menu utente → Informazioni e
-  licenza; in fondo ad Amministrazione), insieme a quelli a BetterCallClaude Italia, a Visura API (zornade,
+  licenza; in fondo ad Amministrazione), insieme a quelli a BetterCallClaude Italia, a MikeOSS
+  (open-legal-products, https://github.com/open-legal-products/mike), a Visura API (zornade,
   https://github.com/zornade/visura-api) e a SearXNG (https://github.com/searxng/searxng).
 - **Cosa si può fare**: installare, usare, studiare, adattare e ridistribuire AURA senza pagare licenze.
   **Obbligo principale**: chi offre in rete una versione modificata (anche solo ai colleghi dell'ente) deve
   rendere disponibile agli utenti il codice delle modifiche (art. 13 AGPL), con la stessa licenza.
 - **Nessuna garanzia** (artt. 15-16 AGPL).
 - **Componenti e dati di terzi** con licenze proprie (Normattiva CC BY 4.0, open data ANAC CC BY-SA 4.0,
-  ISTAT/MEF/ANNCSU/cartografia catastale/ortofoto AGEA CC BY 4.0, OpenStreetMap ODbL, visura-api, SearXNG e
-  PyMuPDF AGPL, server MCP con licenza MIT): elenco in https://aura.statocritico.it/licenza.html#terze-parti
+  ISTAT/MEF/ANNCSU/cartografia catastale/ortofoto AGEA CC BY 4.0, OpenStreetMap ODbL, MikeOSS, visura-api,
+  SearXNG e PyMuPDF AGPL, server MCP con licenza MIT): elenco in https://aura.statocritico.it/licenza.html#terze-parti
 - **Come citare**: «AURA – Azienda USL Risorse e Automazione, software libero AGPL-3.0, https://github.com/StatoCritico/AURA», con il
   link alla pagina del sito usata come fonte.
 - **Contatti**: modulo in https://aura.statocritico.it/contatti.html (apre il programma di posta con il messaggio precompilato).
@@ -640,7 +641,7 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
 - Sotto-schede:
   - **Normattiva (normattiva-mcp)**: Norme vigenti di Normattiva. → https://aura.statocritico.it/guida/archivi.html#server-mcp-normattiva
   - **Dati catastali e territoriali (Zornade)**: Dati catastali e territoriali; servizio esterno con chiave. → https://aura.statocritico.it/guida/archivi.html#server-mcp-zornade
-  - **Contratti pubblici (ANAC)**: Contratti pubblici della BDNCP di ANAC; solo configurabile. → https://aura.statocritico.it/guida/archivi.html#server-mcp-anac
+  - **Contratti pubblici (ANAC)**: Contratti dell'ente dalla BDNCP di ANAC: copia locale, ricerca, verifica dei CIG e confronto con i contratti di AURA. → https://aura.statocritico.it/guida/archivi.html#server-mcp-anac
   - **AURA (questo server)**: AURA stessa come server MCP per programmi esterni, con chiavi personali. → https://aura.statocritico.it/guida/archivi.html#server-mcp-aura
   - **Assistente specialistico**: Fonti ufficiali per argomento, norme regionali e bandi aperti. → https://aura.statocritico.it/guida/archivi.html#server-mcp-specialistica
   - **Dati ospedalieri SISEPS**: Posti letto e giornate di degenza dalla banca dati regionale SISEPS / ReportER, per stabilimento, con l'abbinamento alle sedi. → https://aura.statocritico.it/guida/archivi.html#server-mcp-siseps
@@ -1233,8 +1234,8 @@ separato (Amministrazione → Collegamento al RAG), facoltativo. https://aura.st
 
 MCP (Model Context Protocol) è un protocollo aperto con cui un'IA usa strumenti esterni. In **Archivi →
 Server MCP** (https://aura.statocritico.it/guida/archivi.html#server-mcp) l'ente configura i server che l'assistente può usare:
-**Normattiva**, **dati catastali e territoriali** (Zornade), **contratti pubblici** (ANAC, solo
-configurabile), **AURA** stessa, **assistente specialistico** (servizio `mcp-specialistica`, strumenti
+**Normattiva**, **dati catastali e territoriali** (Zornade), **contratti pubblici** dell'ente (ANAC,
+servizio `mcp-anac`: ricerca, scheda e verifica di un CIG, confronto con i contratti di AURA), **AURA** stessa, **assistente specialistico** (servizio `mcp-specialistica`, strumenti
 `elenca_argomenti`, `elenca_regioni`, `cerca_fonti`, `fonti_argomento`, `testo_fonte`, `bandi_aperti`),
 **posti letto e degenze (SISEPS)** dai dati aperti regionali di ReportER. Per ciascuno: indirizzo, chiave
 (cifrata, non si rilegge), «Attivo», **Interno/Esterno** (un esterno passa dal controllo delle uscite e dal

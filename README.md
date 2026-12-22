@@ -36,7 +36,7 @@ Informazioni e licenza) e indicazione che si tratta di una versione modificata.
 (interfaccia, database e funzioni) e ne usa la libreria [pa-common](https://github.com/francesco74/pa-common)
 dall'originale, senza fork. Il riconoscimento è anche nell'interfaccia: in fondo alla pagina Amministrazione e in
 menu utente → Informazioni e licenza, con il link al progetto originale, insieme a quelli a BetterCallClaude Italia,
-a visura-api (zornade) e a SearXNG. Componenti di terzi:
+a MikeOSS (open-legal-products), a visura-api (zornade) e a SearXNG. Componenti di terzi:
 
 | Componente | Licenza | Uso in AURA |
 |---|---|---|
@@ -45,7 +45,6 @@ a visura-api (zornade) e a SearXNG. Componenti di terzi:
 | [adellorto/normattiva-mcp](https://github.com/adellorto/normattiva-mcp) 0.1.4 | MIT | server MCP Normattiva (contenitore `mcp-normattiva-adellorto`, scaricato da npm) |
 | [supercorp-ai/supergateway](https://github.com/supercorp-ai/supergateway) 4.3.1 | MIT | espone in HTTP il server MCP stdio di normattiva-mcp |
 | [zornade/zornade-mcp](https://github.com/zornade/zornade-mcp) | MIT | server MCP dei dati catastali e territoriali (servizio di Zornade, con chiave) |
-| [SimonBerg255/anac-mcp](https://github.com/SimonBerg255/anac-mcp) | non dichiarata | server MCP dei contratti pubblici ANAC: solo indirizzo configurabile, non incluso finché manca una licenza |
 | [Normattiva](https://www.normattiva.it) (IPZS) | CC BY 4.0 | testi delle norme (API OpenData) |
 | [Open data ANAC](https://dati.anticorruzione.it/opendata) | CC BY-SA 4.0 | banca dati nazionale dei contratti pubblici |
 | [ISTAT – Elenco dei comuni italiani](https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/) | CC BY 4.0 | comuni (Archivi → Popola da banche dati) |

@@ -228,6 +228,7 @@ mixin _StatoPopola<T extends StatefulWidget> on State<T> {
   Map<String, dynamic> get datiTipologia =>
       Map<String, dynamic>.from(((stato?['tipologie'] as Map?)?[tipologia] as Map?) ?? const {});
   Map<String, dynamic>? get ultimo => datiTipologia['ultimo_scaricamento'] as Map<String, dynamic>?;
+  bool get haCopia => false; // contratti e operatori: copia locale di ANAC, niente da scaricare
   int get righeScaricate => (datiTipologia['righe'] as int?) ?? 0;
 
   Future<void> caricaStato() async {
@@ -285,7 +286,8 @@ mixin _StatoPopola<T extends StatefulWidget> on State<T> {
         anteprima = a;
         sceltiNuovi
           ..clear()
-          ..addAll([for (final v in (a['nuovi'] as List)) v['chiave'] as String]);
+          // dalla copia di ANAC i nuovi sono i CIG di tutto l'ente: si scelgono uno per uno
+          ..addAll([if (a['da_copia'] != true) for (final v in (a['nuovi'] as List)) v['chiave'] as String]);
         sceltiDiversi.clear(); // gli aggiornamenti si scelgono uno per uno
       });
     } catch (e) {
@@ -347,7 +349,7 @@ mixin _StatoPopola<T extends StatefulWidget> on State<T> {
         children: [
           Wrap(spacing: 8, runSpacing: 8, children: [
             AzioneModifica(child: OutlinedButton.icon(
-              onPressed: occupato || righeScaricate == 0 || !pronto ? null : mostraAnteprima,
+              onPressed: occupato || (righeScaricate == 0 && !haCopia) || !pronto ? null : mostraAnteprima,
               icon: const Icon(Icons.compare_arrows),
               label: const Text('Anteprima'),
             )),
@@ -384,13 +386,13 @@ class RisultatoAnteprima extends StatelessWidget {
   static String _valore(Object? v) => v == null || v == '' ? '(vuoto)' : '$v';
 
   Widget _gruppo(BuildContext context, String titolo, List<Map<String, dynamic>> voci, Set<String> scelti,
-      String Function(Map<String, dynamic>) sottotitolo) {
+      String Function(Map<String, dynamic>) sottotitolo, {bool tuttiInsieme = true}) {
     final tutte = voci.isNotEmpty && voci.every((v) => scelti.contains(v['chiave']));
     return ExpansionTile(
       initiallyExpanded: voci.isNotEmpty && voci.length <= 50,
       tilePadding: EdgeInsets.zero,
       title: Text('$titolo (${voci.length}, scelti ${voci.where((v) => scelti.contains(v['chiave'])).length})'),
-      trailing: voci.isEmpty
+      trailing: voci.isEmpty || !tuttiInsieme
           ? null
           : TextButton(
               onPressed: () {
@@ -412,7 +414,8 @@ class RisultatoAnteprima extends StatelessWidget {
               onCambia();
             },
           ),
-        if (voci.length > 500) Text('… e altre ${voci.length - 500}: usare «Tutti»'),
+        if (voci.length > 500)
+          Text('… e altre ${voci.length - 500}: ${tuttiInsieme ? 'usare «Tutti»' : 'compaiono quando si importano le prime'}'),
       ],
     );
   }
@@ -421,9 +424,19 @@ class RisultatoAnteprima extends StatelessWidget {
   Widget build(BuildContext context) {
     final nuovi = (anteprima['nuovi'] as List).cast<Map<String, dynamic>>();
     final diversi = (anteprima['diversi'] as List).cast<Map<String, dynamic>>();
+    final mancanti = (anteprima['mancanti'] as List?)?.cast<Map<String, dynamic>>();
+    String differenze(Map<String, dynamic> v) => [
+          'in archivio: ${v['presente']}',
+          for (final e in (v['differenze'] as Map).entries)
+            '${e.key}: ${_valore((e.value as List).first)} → ${_valore((e.value as List).last)}',
+          for (final n in (v['note'] as List? ?? const [])) 'nota: $n',
+        ].join('\n');
     final uguali = (anteprima['uguali'] as List).cast<Map<String, dynamic>>();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Semantics(liveRegion: true, child: Text(anteprima['messaggio'] as String? ?? '')),
+      if (mancanti != null)
+        _gruppo(context, 'Dati che mancano in archivio (si aggiungono, nulla si sovrascrive)', mancanti, sceltiDiversi,
+            differenze),
       _gruppo(context, 'Nuovi da importare', nuovi, sceltiNuovi, (v) {
         final altro = <String>[
           if (v['operatore'] != null) 'operatore: ${v['operatore']}',
@@ -434,14 +447,13 @@ class RisultatoAnteprima extends StatelessWidget {
       }),
       _gruppo(
         context,
-        'Già presenti ma diversi (da aggiornare solo se spuntati)',
+        mancanti != null
+            ? 'Valori diversi: spuntando, il valore di ANAC sostituisce quello in archivio'
+            : 'Già presenti ma diversi (da aggiornare solo se spuntati)',
         diversi,
         sceltiDiversi,
-        (v) => [
-          'in archivio: ${v['presente']}',
-          for (final e in (v['differenze'] as Map).entries)
-            '${e.key}: ${_valore((e.value as List).first)} → ${_valore((e.value as List).last)}',
-        ].join('\n'),
+        differenze,
+        tuttiInsieme: mancanti == null,
       ),
       ExpansionTile(
         tilePadding: EdgeInsets.zero,
@@ -1133,6 +1145,16 @@ class _AnacPanelState extends State<_AnacPanel> with _StatoPopola<_AnacPanel> {
 
   final _anno = TextEditingController();
   final _cf = TextEditingController();
+  final _testo = TextEditingController();
+  bool _ancheNuovi = false;
+
+  Map<String, dynamic>? get _copia => stato?['copia_anac'] as Map<String, dynamic>?;
+  @override
+  bool get haCopia => _copia != null;
+  @override
+  Map<String, dynamic> parametriAnteprima() => haCopia && widget.nome == 'contratti' && _ancheNuovi
+      ? {'anno': int.tryParse(_anno.text.trim()), 'testo': _testo.text.trim()}
+      : {};
 
   @override
   void initState() {
@@ -1149,13 +1171,61 @@ class _AnacPanelState extends State<_AnacPanel> with _StatoPopola<_AnacPanel> {
   void dispose() {
     _anno.dispose();
     _cf.dispose();
+    _testo.dispose();
     super.dispose();
   }
+
+  /// Con la copia locale (Server MCP → Contratti pubblici) il confronto è immediato e su tutti gli anni.
+  Widget _daCopia(bool contratti) => ListView(padding: const EdgeInsets.all(16), children: [
+        Sezione(
+          titolo: contratti ? 'Contratti di AURA e ANAC' : 'Operatori dei contratti di AURA',
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Dalla copia dei dati ANAC (${_copia!['cig']} CIG dell\'ente, aggiornata il '
+                '${formatData(_copia!['aggiornata_il'])}${_copia!['in_corso'] == true ? ', aggiornamento in corso' : ''}).'),
+            const SizedBox(height: 4),
+            Text(contratti
+                ? 'Confronto per CIG di tutti gli anni. Importi, date e operatore si confrontano solo se il contratto ha un '
+                    'solo CIG. ANAC può contenere errori di comunicazione: controllare prima di sostituire un valore.'
+                : 'Aggiudicatari ANAC dei CIG presenti in AURA, confrontati per codice fiscale o partita IVA. Importare prima '
+                    'gli operatori e poi i contratti, così l\'operatore si può collegare.'),
+            if (contratti)
+              AzioneModifica(
+                  child: CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: _ancheNuovi,
+                title: const Text('Cerca anche i CIG che AURA non ha'),
+                subtitle: const Text('Sono i CIG di tutto l\'ente, non solo dell\'ufficio: restringere con l\'oggetto'),
+                onChanged: (v) => setState(() {
+                  _ancheNuovi = v == true;
+                  anteprima = null;
+                }),
+              )),
+            if (contratti && _ancheNuovi)
+              Wrap(spacing: 16, runSpacing: 8, children: [
+                SizedBox(
+                    width: 120,
+                    child: TextField(
+                        controller: _anno,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: 'Anno'))),
+                SizedBox(
+                    width: 360,
+                    child: TextField(controller: _testo, decoration: const InputDecoration(labelText: 'Parole dell\'oggetto'))),
+              ]),
+            const SizedBox(height: 8),
+            pulsantiAnteprima(),
+            const SizedBox(height: 8),
+            Text((stato!['attribuzioni'] as Map?)?[tipologia] as String? ?? '', style: Theme.of(context).textTheme.bodySmall),
+          ]),
+        ),
+      ]);
 
   @override
   Widget build(BuildContext context) {
     if (stato == null) return attesa();
     final contratti = widget.nome == 'contratti';
+    if (haCopia) return _daCopia(contratti);
     return ListView(padding: const EdgeInsets.all(16), children: [
       Sezione(
         titolo: '1. Dati ANAC dell\'ente',
@@ -1163,7 +1233,8 @@ class _AnacPanelState extends State<_AnacPanel> with _StatoPopola<_AnacPanel> {
           Text('CIG pubblicati nell\'anno dalla stazione appaltante (codice fiscale) e loro aggiudicatari, dagli open '
               'data della Banca Dati Nazionale dei Contratti Pubblici. I file di ANAC sono grandi (un file al mese e '
               'l\'archivio degli aggiudicatari): lo scaricamento può durare parecchi minuti. '
-              '${contratti ? 'Gli operatori' : 'I contratti'} usano lo stesso scaricamento.'),
+              '${contratti ? 'Gli operatori' : 'I contratti'} usano lo stesso scaricamento. Meglio la copia completa: Server '
+              'MCP → Contratti pubblici (ANAC) → «Aggiorna ora» tiene tutti gli anni, gli SmartCIG, i CUP e le date.'),
           const SizedBox(height: 8),
           Wrap(spacing: 16, runSpacing: 8, children: [
             SizedBox(
@@ -1204,4 +1275,13 @@ class _AnacPanelState extends State<_AnacPanel> with _StatoPopola<_AnacPanel> {
       ),
     ]);
   }
+}
+
+/// Il solo pannello dei contratti ANAC, per i test.
+@visibleForTesting
+class PannelloAnacProva extends StatelessWidget {
+  const PannelloAnacProva({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _AnacPanel(nome: 'contratti');
 }

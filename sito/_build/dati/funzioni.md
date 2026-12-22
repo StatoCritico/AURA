@@ -733,5 +733,4 @@ manuale/comandi.md §4).
 6. Intestazioni HTTP/CSP e gestione delle dipendenze per la pagina Servizi IT: nessuna documentazione dedicata
    nel repository locale.
 7. (Risolto il 21/12/2026: «Aggiungi contratto» attivo per i tipi diversi dall'affidamento diretto.)
-8. anac-mcp: i crediti di AURA dicono «licenza non dichiarata», la pagina GitHub oggi indica CC-BY 4.0 (WebFetch
-   19/12): da ricontrollare prima di scrivere che non è includibile.
+8. mcp-anac (22/12): servizio di AURA, al posto del progetto esterno anac-mcp. Mockup e schermate da rifare.

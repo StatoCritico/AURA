@@ -3,6 +3,24 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 22/12/2026 – Contratti pubblici da ANAC: copia locale, server MCP e confronto
+
+- **Migrazione 0135** (`deploy/k8s/sql/0135_anac.sql`): tabelle `anac_impostazioni`, `anac_file`, `anac_cig`,
+  `anac_schede`; la voce «Contratti pubblici (ANAC)» dei server MCP passa da un progetto esterno senza licenza al
+  servizio di AURA `mcp-anac` (un indirizzo scritto a mano resta).
+- **Copia locale** (`common/anac/`, `worker/src/anac.py`): CIG, SmartCIG e schede dell'ente dagli open data. Primo
+  scaricamento con «Aggiorna ora», poi solo i file nuovi, di notte; ripresa dopo un'interruzione.
+- **`mcp-anac`**: ricerca, scheda e verifica di un CIG (anche in linea), confronto con i contratti di AURA, contratti di
+  un operatore, schede mancanti. Immagine, profilo `mcp`, CI.
+- **Popola da banche dati → Contratti e Operatori** dalla copia: tutti gli anni, dati mancanti e valori diversi separati,
+  una spunta per ogni sovrascrittura; nella tabella `cig` si completano numero di gara, ID appalto, CPV e importi.
+- **Corretto**: lo scaricamento di un anno non funzionava per l'anno in corso (`cig-<anno>` nasce ad anno finito) e
+  accettava come file le pagine di rifiuto del portale.
+- **Crediti**: riconoscimento a MikeOSS (open-legal-products, AGPL-3.0) in fondo ad Amministrazione e in Informazioni e licenza,
+  come atti-pa e visura-api; anche in NOTICE, README e sito.
+- Test: common `test_anac`, api `test_anac_api`, worker `test_anac_worker`, `mcp-anac/tests`, Flutter `anac_test`.
+  Istruzioni: `deploy/datitec/aggiornamenti/2026-12-22_mcp_anac.md`. Progetto: `progettazione/aura_anac.md`.
+
 ## 22/12/2026 – Correzione: «Errore interno del server» in Nuovi affidamenti
 
 - `api/src/routers/proposte.py`: il RUP collegato si cerca leggendo solo le colonne che la tabella `rup` ha davvero

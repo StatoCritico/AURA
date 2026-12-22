@@ -159,6 +159,20 @@ services:
     depends_on: !reset []
     mem_limit: 256m
 
+  # Server MCP dei contratti pubblici dell'ente (AURA, mcp-anac/; Archivi → Server MCP → «Contratti pubblici
+  # (ANAC)»): copia locale degli open data di ANAC (la aggiorna il worker) e confronto con i contratti di AURA.
+  # Nessuna porta sull'host: http://mcp-anac:8000/mcp. Esce solo verso api.anticorruzione.it (verifica di un CIG).
+  #   docker compose --profile mcp build mcp-anac && docker compose --profile mcp up -d mcp-anac
+  mcp-anac:
+    <<: *host
+    container_name: aura-mcp-anac
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti di AURA; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+    depends_on: !reset []
+    mem_limit: 256m
+
   # Server MCP del RAG degli archivi (profilo mcp): database `aura` come l'API (Collegamento al RAG
   # dell'ente, chiave decifrata con la stessa CHIAVE_CIFRATURA), nessuna porta
   #   docker compose --profile mcp build mcp-rag && docker compose --profile mcp up -d mcp-rag

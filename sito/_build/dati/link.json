@@ -373,15 +373,6 @@
      "fonte": "crediti.dart (anac-opendata)"
     },
     {
-     "nome": "anac-mcp",
-     "url": "https://github.com/SimonBerg255/anac-mcp",
-     "descrizione": "Server MCP per i dati dei contratti pubblici della BDNCP; non incluso nell'installazione, solo configurabile.",
-     "usato_in": "Archivi → Server MCP → Contratti pubblici (ANAC)",
-     "verificato": "2026-12-19",
-     "verifica": "WebFetch",
-     "fonte": "crediti.dart (anac-mcp)"
-    },
-    {
      "nome": "AgID – Form accessibilità",
      "url": "https://form.agid.gov.it/",
      "descrizione": "Piattaforma AgID per la dichiarazione di accessibilità delle pagine pubbliche.",

@@ -28,10 +28,14 @@ from sqlalchemy import String, delete, func, select, type_coerce
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.archivi import anncsu
-from common.archivi.anac import norma_cf
+from common.anac import confronto as _anac
+from common.anac.modelli import AnacCig, AnacImpostazioni
+from common.archivi.anac import norma_cf, operatori_da_contratti
 from common.archivi.modelli import DatoPopola
 from common.nocobase import scrittura
-from common.nocobase.modelli import Ambito, Catasto, Comune, Contratto, Operatore, Sede
+from common.contratti.cig import sistema_cig
+from common.nocobase.db import colonne_tabella
+from common.nocobase.modelli import Ambito, Catasto, Cig, Comune, Contratto, Operatore, Sede
 
 COMUNI, CATASTO, CONTRATTI, OPERATORI = "COMUNI", "CATASTO", "CONTRATTI", "OPERATORI"
 POSIZIONI = "POSIZIONI"  # coordinate delle sedi dall'indirizzario ANNCSU (una riga per sede)
@@ -323,8 +327,10 @@ async def confronta_operatori(db: AsyncSession, dbn: AsyncSession, ente_id: str)
     """Aggiudicatari ANAC confrontati con gli operatori per codice fiscale o partita IVA."""
     indice, _ = await _indice_operatori(dbn)
     fonte, presenti = [], {}
-    for d in await righe(db, ente_id, OPERATORI):
-        o = d.dati
+    da_copia = await copia_anac(db, ente_id) is not None
+    voci = list((await _operatori_da_copia(db, dbn, ente_id)).values()) if da_copia else \
+        [d.dati for d in await righe(db, ente_id, OPERATORI)]
+    for o in voci:
         k = norma_cf(o["codice_fiscale"])
         fonte.append({"chiave": k, "descrizione": f"{o['denominazione']} ({k})",
                       "valori": {"denominazione": o["denominazione"], "partita_iva": o.get("partita_iva"),
@@ -337,6 +343,7 @@ async def confronta_operatori(db: AsyncSession, dbn: AsyncSession, ente_id: str)
                                       "codice_fiscale": p.codice_fiscale}}  # fmt: skip
     r = confronto(fonte, presenti, {"denominazione": "sovrascrivi", "partita_iva": "completa", "codice_fiscale": "completa"})
     r["messaggio"] = _sintesi(r, "Operatori")
+    r["da_copia"] = da_copia  # con la copia i nuovi si scelgono uno per uno
     return r
 
 
@@ -385,7 +392,7 @@ def _aggiudicatario(c: dict[str, Any], indice: dict[str, Operatore]) -> Operator
 
 
 async def confronta_contratti(db: AsyncSession, dbn: AsyncSession, ente_id: str) -> dict[str, Any]:
-    """CIG ANAC dell'ente confrontati con i contratti per CIG. Dei contratti presenti si propongono
+    """Senza la copia locale: CIG ANAC dell'ente confrontati con i contratti per CIG. Dei contratti presenti si propongono
     solo i dati mancanti (importo del lotto, operatore aggiudicatario già in anagrafica)."""
     indice, _ = await _indice_operatori(dbn)
     reali = (await dbn.scalars(await scrittura.seleziona(dbn, Contratto, anche_chiusi=True))).all()
@@ -414,6 +421,8 @@ async def confronta_contratti(db: AsyncSession, dbn: AsyncSession, ente_id: str)
 
 
 async def applica_contratti(db, dbn, ente_id: str, utente: str | None, parametri: dict[str, Any]) -> dict[str, int]:
+    if await copia_anac(db, ente_id) is not None:
+        return await applica_contratti_copia(db, dbn, ente_id, utente, parametri)
     r = await confronta_contratti(db, dbn, ente_id)
     righe_anac = {d.chiave.upper(): d.dati for d in await righe(db, ente_id, CONTRATTI)}
     inseriti = 0
@@ -433,6 +442,121 @@ async def applica_contratti(db, dbn, ente_id: str, utente: str | None, parametri
         inseriti += 1
     aggiornati = await _aggiorna(dbn, Contratto, r["diversi"], parametri.get("aggiorna"), utente, "ANAC (BDNCP)")
     return {"inseriti": inseriti, "aggiornati": aggiornati, "saltati": 0}
+
+
+# --- contratti e operatori dalla copia locale di ANAC (common/anac, 22/12/2026) -------------------------
+
+
+async def copia_anac(db: AsyncSession, ente_id: str) -> dict[str, Any] | None:
+    """Stato della copia locale dei dati ANAC; None se non è ancora stata scaricata."""
+    n = await db.scalar(select(func.count()).select_from(AnacCig).where(AnacCig.ente_id == ente_id))
+    if not n:
+        return None
+    imp = await db.get(AnacImpostazioni, ente_id)
+    quando = imp.ultimo_scaricamento if imp else None
+    return {"cig": n, "aggiornata_il": quando.isoformat() if quando else None,
+            "in_corso": bool(imp and imp.in_corso_dal), "dal_anno": imp.dal_anno if imp else None}  # fmt: skip
+
+
+async def _cig_dell_anno(db: AsyncSession, ente_id: str, anno: int, testo: str | None, esclusi: set[str]) -> list[AnacCig]:
+    q = select(AnacCig).where(AnacCig.ente_id == ente_id, AnacCig.anno == anno).order_by(AnacCig.cig)
+    for parola in (testo or "").split():
+        q = q.where(AnacCig.oggetto.icontains(parola, autoescape=True))
+    return [x for x in (await db.scalars(q)).all() if x.cig not in esclusi]
+
+
+async def confronta_contratti_copia(db: AsyncSession, dbn: AsyncSession, ente_id: str, anno: int | None = None,
+                                    testo: str | None = None) -> dict[str, Any]:  # fmt: skip
+    """Tutti i CIG di AURA (ogni anno) confrontati con la copia di ANAC. `mancanti`: una voce per CIG con i campi
+    vuoti in AURA; `diversi`: una voce per CIG e campo, così ogni sovrascrittura si sceglie da sola. Con [anno]
+    anche i CIG di quell'anno che AURA non ha (`nuovi`)."""
+    voci = await _anac.confronta(db, dbn, ente_id)
+    mancanti, diversi, uguali = [], [], []
+    assenti = 0
+    for v in voci:
+        testata = {"presente": v.nome, "note": v.note}
+        if v.mancanti:
+            mancanti.append({"chiave": v.cig, "descrizione": f"CIG {v.cig}", **testata, "differenze": {
+                _anac.ETICHETTE[k]: [None, _anac.leggibile(x)] for k, x in v.mancanti.items()}})  # fmt: skip
+        for campo, (prima, dopo) in v.differenze.items():
+            diversi.append({"chiave": f"{v.cig}|{campo}", "descrizione": f"CIG {v.cig} – {_anac.ETICHETTE[campo]}", **testata,
+                            "differenze": {_anac.ETICHETTE[campo]: [_anac.leggibile(prima), _anac.leggibile(dopo)]}})  # fmt: skip
+        if v.anac is None and not v.schede:
+            assenti += 1
+        elif not v.mancanti and not v.differenze:
+            uguali.append({"chiave": v.cig, "descrizione": f"CIG {v.cig}", **testata})
+    nuovi = []
+    if anno:
+        # i CIG chiusi o annullati in AURA contano come presenti: mai doppioni
+        noti = {v.cig for v in voci} | {(c or "").strip().upper() for c in (await dbn.scalars(select(Contratto.cig))).all()}
+        if await colonne_tabella(dbn, "cig") is not None:
+            noti |= {c.strip().upper() for c in (await dbn.scalars(select(Cig.cig))).all()}
+        righe_anno = await _cig_dell_anno(db, ente_id, anno, testo, noti)
+        schede = await _anac.schede_di(db, ente_id, [x.cig for x in righe_anno], ["aggiudicazioni", "aggiudicatari",
+                                                                                "avvio-contratto", "cup"])  # fmt: skip
+        indice, _ = await _indice_operatori(dbn)
+        for x in righe_anno:
+            r = _anac.riassunto(x, schede.get(x.cig, {}))
+            op = _aggiudicatario(r, indice)
+            nuovi.append({"chiave": x.cig, "descrizione": f"CIG {x.cig} – {x.oggetto or ''}"[:300],
+                          "operatore": op.denominazione if op else None, "operatore_id": op.id if op else None,
+                          "aggiudicatari": [a["denominazione"] for a in r.get("aggiudicatari") or []]})  # fmt: skip
+    r = {"nuovi": nuovi, "mancanti": mancanti, "diversi": diversi, "uguali": uguali, "totale": len(voci) + len(nuovi),
+         "assenti": assenti, "da_copia": True}  # fmt: skip
+    r["messaggio"] = (f"{len(voci)} CIG in AURA: {len(mancanti)} con dati da completare, {len(diversi)} valori diversi, "
+                      f"{len(uguali)} uguali, {assenti} non presenti negli open data di ANAC"
+                      + (f"; {len(nuovi)} CIG del {anno} non in AURA" if anno else ""))  # fmt: skip
+    return r
+
+
+async def applica_contratti_copia(db, dbn, ente_id: str, utente: str | None, parametri: dict[str, Any]) -> dict[str, int]:
+    scelte = parametri.get("aggiorna") or []
+    if isinstance(scelte, str):  # «tutti» sovrascriverebbe anche i valori scritti a mano
+        raise ValueError("Scegliere uno per uno i dati da aggiornare")
+    scelte = set(scelte)
+    inseriti = aggiornati = 0
+    for v in await _anac.confronta(db, dbn, ente_id):
+        campi = dict(v.mancanti) if v.cig in scelte else {}
+        campi |= {k: dopo for k, (_prima, dopo) in v.differenze.items() if f"{v.cig}|{k}" in scelte}
+        if campi:
+            await _anac.applica(dbn, v, campi, utente)
+            aggiornati += 1
+    nuovi = parametri.get("nuovi") or []
+    if nuovi and parametri.get("anno"):
+        r = await confronta_contratti_copia(db, dbn, ente_id, int(parametri["anno"]), parametri.get("testo"))
+        da_creare = {n["chiave"]: n for n in r["nuovi"] if n["chiave"] in _scelte(nuovi, r["nuovi"])}
+        righe_cig = await _anac.cig_di(db, ente_id, list(da_creare))
+        schede = await _anac.schede_di(db, ente_id, list(da_creare), ["aggiudicazioni", "aggiudicatari", "avvio-contratto"])
+        controlli = await _anac.controlli_cpv(db)
+        for codice, n in da_creare.items():
+            x = righe_cig[codice]
+            a = _anac.riassunto(x, schede.get(codice, {}), controlli)
+            titolo = (x.oggetto or f"CIG {codice}")[:255]
+            contratto_id = await scrittura.inserisci(dbn, Contratto, utente, {
+                "anno": x.anno, "categoria": CATEGORIA_DA_OGGETTO.get((x.natura or "").upper(), "S"),
+                "sigla_operatore": "XX", "oggetto_breve": oggetto_breve(titolo), "titolo": titolo, "oggetto_esteso": x.oggetto,
+                "cig": codice, "importo": a.get("aggiudicato") or a.get("importo_base"),
+                "importo_base": a.get("importo_base"), "importo_sicurezza": a.get("importo_sicurezza"),
+                "operatore_id": n["operatore_id"], "data_avvio_procedura": x.data_pubblicazione,
+                "data_stipula": a.get("data_stipula"), "data_inizio": a.get("data_inizio"), "data_fine": a.get("data_fine"),
+                "cpv": a.get("cpv"), "cui": a.get("cui") if len(a.get("cui") or "") <= 21 else None,
+                "note": f"Da ANAC: CIG {codice}, {x.procedura or 'procedura non indicata'}"})  # fmt: skip
+            if await colonne_tabella(dbn, "cig") is not None:
+                await scrittura.inserisci(dbn, Cig, utente, {
+                    "contratto_id": contratto_id, "cig": codice, "tipo": "principale", "stato": "attivo",
+                    "sistema": sistema_cig(codice), "valido_dal": date.today()})  # fmt: skip
+            inseriti += 1
+    return {"inseriti": inseriti, "aggiornati": aggiornati, "saltati": 0}
+
+
+async def _operatori_da_copia(db: AsyncSession, dbn: AsyncSession, ente_id: str) -> dict[str, dict[str, Any]]:
+    """Aggiudicatari ANAC dei CIG di AURA, nella forma di anac.operatori_da_contratti."""
+    codici = [v.cig for v in await _anac.cig_di_aura(dbn)]
+    schede = await _anac.schede_di(db, ente_id, codici, ["aggiudicatari"])
+    return operatori_da_contratti({c: {"cig": c, "aggiudicatari": [
+        {"codice_fiscale": norma_cf(a["codice_fiscale"]), "denominazione": a.get("denominazione") or "",
+         "tipo_soggetto": a.get("tipo_soggetto")} for a in s["aggiudicatari"] if a.get("codice_fiscale")]}
+        for c, s in schede.items()})  # fmt: skip
 
 
 # --- posizioni delle sedi (ANNCSU) ---------------------------------------------------------------
@@ -564,4 +688,6 @@ async def confronta(tipologia: str, db: AsyncSession, dbn: AsyncSession, ente_id
         return await confronta_catasto(db, dbn, ente_id, parametri.get("sede_id"))
     if tipologia == POSIZIONI:
         return await confronta_posizioni(db, dbn, ente_id, bool(parametri.get("anche_con_posizione")))
+    if tipologia == CONTRATTI and await copia_anac(db, ente_id) is not None:
+        return await confronta_contratti_copia(db, dbn, ente_id, parametri.get("anno"), parametri.get("testo"))
     return await CONFRONTI[tipologia](db, dbn, ente_id)

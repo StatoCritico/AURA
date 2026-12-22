@@ -25,6 +25,7 @@ verifica. Ogni minuto il worker:
 - esegue i giri dei webhook rimasti in coda (Archivi → Webhook, webhook.py);
 - di notte prepara i contorni catastali delle sedi per la mappa del Patrimonio (contorni.py);
 - ogni 7 giorni aggiorna i codici Belfiore dei comuni dall'elenco dell'ISTAT (belfiore.py);
+- copia i contratti dell'ente dagli open data di ANAC (anac.py, server MCP mcp-anac);
 - ogni notte controlla se i dati SISEPS (posti letto, degenze) sono variati e li scarica se variati e
   almeno ogni settimana (siseps.py, server MCP mcp-siseps);
 - scarica i CCNL dall'Archivio del CNEL (ccnl.py): ogni CCNL_AGGIORNA_GIORNI giorni e con «Aggiorna ora»;
@@ -77,6 +78,7 @@ from common.verifica import analizza
 from archivi import LavoriArchivi
 from webhook import LavoriWebhook
 from belfiore import LavoriBelfiore
+from anac import LavoriAnac
 from siseps import LavoriSiseps
 from ccnl import LavoriCcnl
 from prevenzione_incendi import LavoriPrevenzioneIncendi  # Prev. incendi (21/12/2026)
@@ -158,6 +160,8 @@ class Worker:
         self.belfiore = LavoriBelfiore(settings)
         # SISEPS (19/12/2026): controllo notturno e copia di posti letto e degenze per il server MCP mcp-siseps
         self.siseps = LavoriSiseps(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
+        # Contratti ANAC (22/12/2026): copia locale per mcp-anac e Popola da banche dati
+        self.anac = LavoriAnac(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
         # Prev. incendi (21/12/2026): e-mail settimanale dei rinnovi antincendio in scadenza
         self.prevenzione = LavoriPrevenzioneIncendi(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
         # Contratti → affidamenti (20/12/2026): CCNL dall'Archivio del CNEL
@@ -626,6 +630,10 @@ class Worker:
         except Exception:
             log.exception("Errore nell'avvio del giro dei dati SISEPS")
         try:
+            self.anac.controlla()
+        except Exception:
+            log.exception("Errore nell'avvio del giro dei dati ANAC")
+        try:
             if await self.ccnl.manutenzione():
                 log.info("CCNL: avviato l'aggiornamento dall'Archivio del CNEL")
         except Exception:
@@ -770,6 +778,7 @@ class Worker:
         await self.contorni.ferma()
         await self.belfiore.ferma()
         await self.siseps.ferma()
+        await self.anac.ferma()
         await self.ccnl.ferma()
         await self.cpv.ferma()
         await self.specialistica.attendi()

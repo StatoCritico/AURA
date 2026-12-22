@@ -731,6 +731,7 @@ class PopolaIn(BaseModel):
     ambiti: dict[str, int] | None = None  # comuni: ambito per provincia dei comuni nuovi
     sede_id: int | None = None  # catasto: sede delle particelle nuove
     anno: int | None = None
+    testo: str | None = Field(None, max_length=200)  # contratti: parole dell'oggetto dei CIG nuovi
     anche_con_posizione: bool = False  # posizioni: proporre anche le sedi che hanno già le coordinate
 
 
@@ -767,6 +768,7 @@ async def stato_popola():
     server = await sessione.scalar(select(ServerMcp).where(ServerMcp.codice == _zornade.CODICE_SERVER))
     return {
         "tipologie": riepilogo,
+        "copia_anac": await _banche.copia_anac(sessione, ente_id()),
         "predefiniti": {"url_istat": _istat.URL_ISTAT, "pagina_istat": _istat.PAGINA_ISTAT,
                         "anno": datetime.now().year - 1, "codice_fiscale": _cf_ente(), "url_anac": _anac.BASE,
                         "url_anncsu": _anncsu.URL_ANNCSU, "regione_anncsu": _anncsu.REGIONE_PREDEFINITA,
@@ -870,7 +872,7 @@ async def popola_anteprima(nome: str):
     sessione = db()
     n = await sessione.scalar(select(_func.count()).select_from(DatoPopola).where(
         DatoPopola.ente_id == ente_id(), DatoPopola.tipologia == tipologia))
-    if not n:
+    if not n and not (tipologia in (_banche.CONTRATTI, _banche.OPERATORI) and await _banche.copia_anac(sessione, ente_id())):
         raise ErroreApi(HTTPStatus.CONFLICT, "Prima scaricare i dati dalla fonte")
     dbn = _dbn_popola()
     parametri = dati.model_dump()

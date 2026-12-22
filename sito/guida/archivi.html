@@ -11,9 +11,9 @@
 <link rel="canonical" href="https://aura.statocritico.it/guida/archivi.html">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/Roboto-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../assets/style.css?v=20261220">
-<script src="../assets/avvio.js?v=20261220"></script>
-<script src="../assets/main.js?v=20261220" defer></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261222">
+<script src="../assets/avvio.js?v=20261222"></script>
+<script src="../assets/main.js?v=20261222" defer></script>
 </head>
 <body class="interna sez-guida">
 <a class="salta" href="#contenuto">Vai al contenuto principale</a>
@@ -103,7 +103,8 @@
 <p>Particelle dalla cartografia catastale dell'Agenzia delle Entrate e dai dati di Zornade (<span class="tasto">Cerca su Zornade</span>). Si scelgono il comune, i fogli e, se serve, la particella; poi, per l'anteprima, la <strong>Sede delle particelle nuove</strong>. Le particelle nuove si aggiungono alla sede scelta come non principali; di quelle già presenti si propone solo la superficie, se manca. Per Zornade serve la chiave in <a href="#server-mcp-zornade">Server MCP</a>.</p>
 <figure class="shot"><a class="zoom " href="../assets/img/guida-b/archivi-popola-catasto.webp" aria-label="Ingrandisci l'immagine: Popola da banche dati, Catasto: comune, fogli e particella, Cerca su Zornade, sede delle particelle nuove e anteprima"><img src="../assets/img/guida-b/archivi-popola-catasto.webp" alt="Popola da banche dati, Catasto: comune, fogli e particella, Cerca su Zornade, sede delle particelle nuove e anteprima" width="1440" height="900" loading="lazy" decoding="async"></a><figcaption>Particelle catastali da Zornade</figcaption></figure>
 <h3 id="popola-contratti">Contratti</h3>
-<p>Contratti per CIG dalla Banca dati nazionale dei contratti pubblici (BDNCP) di ANAC: <span class="tasto">Scarica da ANAC</span> con il codice fiscale dell'ente (proposto dal <a href="../guida/amministrazione.html#profilo-territorio">Profilo dell'ente</a>, si può cambiare) e l'anno, poi anteprima e importazione dei CIG scelti.</p>
+<p>Confronto per CIG con la Banca dati nazionale dei contratti pubblici (BDNCP) di ANAC. Con la <a href="#server-mcp-anac">copia dei contratti dell'ente</a> il confronto è immediato e su tutti gli anni: <span class="tasto">Anteprima</span> separa i <strong>dati che mancano in archivio</strong> (date, importi, CUP, CPV, operatore, dati del CIG), che si aggiungono con una spunta per CIG, e i <strong>valori diversi</strong>, che si sostituiscono uno per uno. Importi, date e operatore si confrontano solo se il contratto ha un solo CIG. ANAC pubblica ciò che è stato comunicato, errori compresi: controllare prima di sostituire. Con «Cerca anche i CIG che AURA non ha» si cercano, per anno e parole dell'oggetto, i CIG dell'ente da aggiungere come contratti.</p>
+<p>Senza la copia: <span class="tasto">Scarica da ANAC</span> con il codice fiscale dell'ente (proposto dal <a href="../guida/amministrazione.html#profilo-territorio">Profilo dell'ente</a>, si può cambiare) e l'anno, poi anteprima e importazione dei CIG scelti.</p>
 <h3 id="popola-operatori">Operatori</h3>
 <p>Gli aggiudicatari dei CIG dell'ente, dallo stesso scaricamento di <a href="#popola-contratti">Contratti</a>, da aggiungere all'anagrafica di <a href="../guida/contratti.html#operatori">Contratti → Operatori</a>.</p>
 <div class="nota"><p><strong>Sicurezza.</strong> Gli indirizzi scelti dagli utenti si scaricano solo da siti pubblici: gli indirizzi della rete interna sono rifiutati.</p></div>
@@ -171,7 +172,8 @@ nuova restano, segnati non validi, perché possono essere già usati nei contrat
 <h3 id="server-mcp-zornade">Dati catastali e territoriali (Zornade)</h3>
 <p>Geocodifica degli indirizzi (ANNCSU), particelle catastali per comune, foglio o punto, rischi, valori immobiliari. È un servizio esterno con chiave: la chiave serve anche a <a href="#popola-catasto">Popola → Catasto</a>.</p>
 <h3 id="server-mcp-anac">Contratti pubblici (ANAC)</h3>
-<p>Banca dati nazionale dei contratti pubblici di ANAC: ricerca dei contratti, dettaglio del CIG, analisi di mercato, profilo delle stazioni appaltanti. Non è compreso nell'installazione: si configura indicando l'indirizzo di un'istanza esistente.</p>
+<p>I contratti dell'ente nella Banca dati nazionale dei contratti pubblici di ANAC, dal servizio <code>mcp-anac</code> di AURA. Strumenti: <code>cerca_contratti</code>, <code>scheda_cig</code> (aggiudicazione, operatori, CUP, avvio, SAL, varianti, subappalti, fine), <code>verifica_cig</code> (codice di controllo, presenza in ANAC anche in linea, correzioni possibili), <code>confronta_registro</code> (contratti di AURA contro ANAC), <code>contratti_operatore</code>, <code>schede_mancanti</code> e <code>stato_aggiornamento</code>.</p>
+<p>I dati vengono da una copia degli open data. Nella scheda si indicano il codice fiscale dell'ente e il primo anno; <span class="tasto">Aggiorna ora</span> avvia il primo scaricamento (circa 6,5 GB letti, anche alcune ore, senza fermare AURA). Poi AURA controlla ogni tre notti se ANAC ha pubblicato file nuovi: succede una volta al mese. Negli open data degli SmartCIG c'è solo l'anagrafica e quasi tutti i micro-affidamenti mancano: un CIG assente non è per forza sbagliato.</p>
 <h3 id="server-mcp-aura">AURA (questo server)</h3>
 <p>AURA stessa offerta come server MCP a programmi esterni (assistenti, script), con strumenti di sola lettura: articoli vigenti e verifica dei riferimenti, sedi, contratti e atti, calcoli, EUR-Lex e sentenze. Ogni utente si crea una chiave personale dal menu dell'utente → <strong>Chiavi per strumenti MCP</strong>; ogni chiamata ha i permessi di chi possiede la chiave ed è registrata (senza contenuto).</p>
 <p class="vedi">Approfondisci: <a href="../assistente-ai.html#mcp-server">AURA come server MCP</a>.</p>

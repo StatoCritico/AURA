@@ -25,6 +25,7 @@ import re
 import tempfile
 import zipfile
 from collections.abc import Callable, Iterator
+from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
@@ -103,12 +104,24 @@ async def file_cig(http: httpx.AsyncClient, anno: int, mesi: list[int] | None = 
     return [trovati[m] for m in sorted(trovati) if m in mesi]
 
 
+def file_cig_aggiornamenti(anno: int) -> list[str]:
+    """Aggiornamenti mensili del dataset `cig`: per l'anno in corso `cig-<anno>` non esiste ancora (nasce ad
+    anno finito) e i CIG stanno solo qui, da quello di febbraio a quello del gennaio dopo."""
+    etichette = [f"{anno}{m:02d}01" for m in range(2, 13)] + [f"{anno + 1}0101"]
+    return [f"{BASE}/download/dataset/cig/filesystem/{x}-cig_csv.zip" for x in etichette]
+
+
 async def file_aggiudicatari(http: httpx.AsyncClient, anno: int) -> list[str]:
     """Il file completo e gli aggiornamenti mensili dall'anno indicato in poi."""
     url = [x["url"] for x in await risorse(http, "aggiudicatari")]
     completo = [u for u in url if u.endswith("/aggiudicatari_csv.zip")] or [url_aggiudicatari()]
     aggiornamenti = sorted(u for u in url if (m := re.search(r"/(\d{4})\d{4}-aggiudicatari_csv\.zip$", u))
                            and int(m.group(1)) >= anno)
+    if not aggiornamenti:  # elenco non disponibile (le API del portale rispondono spesso «Request Rejected»)
+        oggi = date.today()
+        aggiornamenti = [f"{BASE}/download/dataset/aggiudicatari/filesystem/{a}{m:02d}01-aggiudicatari_csv.zip"
+                         for a in range(max(anno, oggi.year - 1), oggi.year + 1) for m in range(1, 13)
+                         if (a, m) <= (oggi.year, oggi.month)]
     return completo + aggiornamenti
 
 
@@ -127,6 +140,9 @@ async def scarica_su_file(http: httpx.AsyncClient, url: str, cartella: str) -> P
         with percorso.open("wb") as f:
             async for pezzo in r.aiter_bytes(1024 * 1024):
                 f.write(pezzo)
+    if not zipfile.is_zipfile(percorso):
+        percorso.unlink(missing_ok=True)
+        raise ErroreAnac(f"{url}: la risposta di ANAC non è uno ZIP completo")
     return percorso
 
 
@@ -246,6 +262,17 @@ async def scarica_anno(http: httpx.AsyncClient, anno: int, cf: str, mesi: list[i
             letti.append(url)
             contratti |= await asyncio.to_thread(leggi_cig, percorso, cf, anno)
             percorso.unlink(missing_ok=True)
+        if not letti:
+            for url in file_cig_aggiornamenti(anno):
+                percorso = await scarica_su_file(http, url, tmp)
+                if percorso is None:
+                    continue
+                await avvisa(f"CIG {anno}: aggiornamento mensile {url.rsplit('/', 1)[-1]}")
+                letti.append(url)
+                nuovi = await asyncio.to_thread(leggi_cig, percorso, cf, anno)
+                contratti |= {c: v for c, v in nuovi.items()
+                              if not mesi or int((v["data_pubblicazione"] or "0000-00")[5:7]) in mesi}
+                percorso.unlink(missing_ok=True)
         if not letti:
             raise ErroreAnac(f"Nessun file dei CIG trovato per il {anno}")
         if contratti:

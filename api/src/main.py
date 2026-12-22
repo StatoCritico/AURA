@@ -51,6 +51,7 @@ from routers import strumenti_mcp as strumenti_mcp_esterni  # AURA A5: strumenti
 from routers import registro_ia  # S2: Amministrazione → Registro IA
 from routers import ccnl  # AURA: CCNL dell'Archivio del CNEL e proposte per gli affidamenti
 from routers import secondo_fattore  # AURA S1: secondo fattore degli amministratori
+from routers import anac  # AURA: contratti pubblici da ANAC (server MCP mcp-anac)
 from routers import siseps  # AURA: dati ospedalieri SISEPS (server MCP mcp-siseps)
 from routers import cpv  # AURA: vocabolario CPV e assistenza nella scelta del codice
 from web import AttiFlask, ErroreApi
@@ -264,6 +265,7 @@ def create_app(
                     "(solo per emergenza o sviluppo)")  # fmt: skip
     elif not settings.chiave_cifratura:
         log.error("Manca CHIAVE_CIFRATURA: gli amministratori non possono attivare il secondo fattore e non entrano")
+    app.register_blueprint(anac.bp)  # AURA: contratti pubblici da ANAC (server MCP mcp-anac)
     app.register_blueprint(siseps.bp)  # AURA: dati ospedalieri SISEPS (server MCP mcp-siseps)
     app.register_blueprint(prevenzione_incendi.bp)  # AURA: Prev. incendi (common/prevenzione_incendi)
 

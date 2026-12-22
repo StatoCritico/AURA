@@ -46,6 +46,7 @@ x-comune: &comune
     CCNL_AGGIORNA_GIORNI: ${CCNL_AGGIORNA_GIORNI:-7}  # CCNL dal CNEL: giorni tra due scaricamenti (0 = mai)
     CPV_REPOSITORY_URL: ${CPV_REPOSITORY_URL:-}  # vuoto = https://raw.githubusercontent.com/StatoCritico/AURA/v1/common/cpv/dati/
     PI_SCADENZE_GIORNI: ${PI_SCADENZE_GIORNI:-180}  # Prev. incendi: e-mail del lunedì con i rinnovi entro N giorni (0 = spenta)
+    ANAC_ORA: ${ANAC_ORA:-4}  # copia dei contratti ANAC: controllo di notte dopo quest'ora (-1 = spento)
     LLM_ESTERNO_PROVIDER: ${LLM_ESTERNO_PROVIDER:-}
     LLM_ESTERNO_MODEL: ${LLM_ESTERNO_MODEL:-}
     LLM_ESTERNO_BASE_URL: ${LLM_ESTERNO_BASE_URL:-}
@@ -296,6 +297,26 @@ services:
       SISEPS_MCP_ENTE: ${SISEPS_MCP_ENTE:-}
       SISEPS_MCP_CHIAVE: ${SISEPS_MCP_CHIAVE:-}
       SISEPS_MCP_INTESTAZIONE: ${SISEPS_MCP_INTESTAZIONE:-Authorization}
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  # Server MCP dei contratti pubblici dell'ente (AURA, mcp-anac/; Archivi → Server MCP → «Contratti pubblici
+  # (ANAC)»): copia locale degli open data di ANAC (la aggiorna il worker) e confronto con i contratti di AURA.
+  # Nessuna porta sull'host: http://mcp-anac:8000/mcp. Esce solo verso api.anticorruzione.it (verifica di un CIG).
+  #   docker compose --profile mcp build mcp-anac && docker compose --profile mcp up -d mcp-anac
+  mcp-anac:
+    container_name: aura-mcp-anac
+    build: { context: ., dockerfile: mcp-anac/Dockerfile }
+    profiles: [mcp]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti di AURA; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ANAC_MCP_ENTE: ${ANAC_MCP_ENTE:-}
+      ANAC_MCP_CHIAVE: ${ANAC_MCP_CHIAVE:-}
+      ANAC_MCP_INTESTAZIONE: ${ANAC_MCP_INTESTAZIONE:-Authorization}
     depends_on:
       mysql: { condition: service_healthy }
 

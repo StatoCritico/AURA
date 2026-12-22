@@ -1059,7 +1059,7 @@
       {
        "chiave": "anac",
        "etichetta": "Contratti pubblici (ANAC)",
-       "descrizione": "Contratti pubblici della BDNCP di ANAC; solo configurabile."
+       "descrizione": "Contratti dell'ente dalla BDNCP di ANAC: copia locale, ricerca, verifica dei CIG e confronto con i contratti di AURA."
       },
       {
        "chiave": "aura",

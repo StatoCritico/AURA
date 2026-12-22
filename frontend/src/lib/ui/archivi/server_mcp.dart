@@ -5,6 +5,7 @@ import '../comuni.dart';
 import '../crediti.dart';
 import '../permessi.dart';
 import 'strumenti_server_mcp.dart'; // A5: classificazione degli strumenti (mikeoss/strumenti)
+import 'anac.dart';
 import 'siseps.dart';
 
 /// Archivi → Server MCP (AURA, 29/11/2026): i server Model Context Protocol che danno ad AURA dati
@@ -88,6 +89,8 @@ class _ServerMcpPanelState extends State<ServerMcpPanel> {
               '«Dati ospedalieri SISEPS» dà posti letto e giornate di degenza dell\'azienda (contenitore mcp-siseps) '
                   'dalla copia che il worker controlla ogni notte; nella sua scheda si abbinano gli stabilimenti '
                   'alle sedi di AURA.',
+              '«Contratti pubblici (ANAC)» dà i contratti dell\'ente pubblicati da ANAC e il confronto con quelli di '
+                  'AURA (contenitore mcp-anac), dalla copia che si scarica con «Aggiorna ora» nella sua scheda.',
               'Interno o esterno: un server esterno riceve dati che escono dall\'ente, perciò ogni richiesta passa '
                   'dal controllo delle uscite (Amministrazione → Riservatezza) e resta nel registro. I server nuovi '
                   'sono esterni; interno solo se gira nella rete dell\'ente.',
@@ -315,10 +318,12 @@ class _SchedaServerState extends State<_SchedaServer> {
         StrumentiServerMcp(serverId: s['id'] as String, abilitato: (s['url'] as String? ?? '').isNotEmpty),
         // SISEPS (19/12/2026): copia locale dei dati e abbinamento stabilimenti → sedi
         if (s['codice'] == 'siseps') const SisepsPanel(),
+        // ANAC (22/12/2026): copia locale dei contratti dell'ente
+        if (s['codice'] == 'anac') const AnacPanel(),
         CreditiPagina(switch (s['codice']) {
           'normattiva' => const ['normattiva-mcp', 'supergateway', 'normattiva'],
           'zornade' => const ['zornade-mcp'],
-          'anac' => const ['anac-mcp', 'anac-opendata'],
+          'anac' => const ['anac-opendata'],
           _ => const <String>[],
         }),
       ],
