@@ -18,7 +18,8 @@ import 'cpv_scelta.dart';
 /// inviati da tutti i RUP. A destra la scheda, che mostra solo i campi della natura della prestazione
 /// (regole dell'API, common/contratti/proposte.py) e calcola gli importi mentre si scrive. Sotto: «Salva»
 /// (sempre) e «Invia» (controlla tutto: campi mancanti in rosso e la schermata «Da completare»). Per
-/// l'attivatore la stessa scheda, in sola lettura per i campi del RUP, con titolo (e titoli simili), CPV,
+/// l'attivatore la stessa scheda, in sola lettura per i campi del RUP, con oggetto completo (e titoli simili),
+/// oggetto compatto della cartella, CPV (quello proposto dal RUP o un altro),
 /// CCNL e i pulsanti Prendi in carico, Assegna a collega, Respingi, Crea contratto.
 class NuoviAffidamentiPage extends StatefulWidget {
   const NuoviAffidamentiPage({super.key, this.solaLettura = false});
@@ -33,12 +34,12 @@ class NuoviAffidamentiPage extends StatefulWidget {
 const _campiRup = [
   'categoria', 'natura', 'dec_nome', 'dec_email', 'dec_esterno', 'cse_nome', 'cse_email', 'cse_esterno', 'soa_categorie',
   'tipo_intervento',
-  'oggetto_rup', 'cup', 'motivazione', 'finanziamento', 'finanziamento_dettaglio', 'opzione', 'data_completamento',
+  'oggetto_rup', 'cpv_rup', 'cup', 'motivazione', 'finanziamento', 'finanziamento_dettaglio', 'opzione', 'data_completamento',
   'data_opzione', 'sicurezza', 'importo_base', 'oneri_inclusi', 'oneri_sicurezza', 'oneri_sicurezza_tipo',
   'oneri_sicurezza_percentuale', 'importo_opzioni', 'sconto_tipo', 'sconto_euro',
-  'sconto_percentuale', 'manodopera_tipo', 'manodopera_euro', 'manodopera_percentuale', 'iva_percentuale',
+  'sconto_percentuale', 'importo_offerto', 'manodopera_tipo', 'manodopera_euro', 'manodopera_percentuale', 'iva_percentuale',
   'piu_preventivi', 'numero_preventivi', 'operatore_id', 'operatore_nome', 'operatore_piva', 'operatore_cf',
-  'importo_preventivo', 'dichiara_esperienze', 'dichiara_congruita', 'note_rup',
+  'dichiara_esperienze', 'dichiara_congruita', 'note_rup',
 ]; // fmt: skip
 
 /// Euro o percentuale per [prefisso] (sconto, manodopera, oneri_sicurezza): la scelta fatta; senza, percentuale
@@ -49,6 +50,11 @@ String tipoValore(Map<String, dynamic> d, String prefisso) {
   final inEuro = d[prefisso == 'oneri_sicurezza' ? prefisso : '${prefisso}_euro'];
   return inEuro != null && d['${prefisso}_percentuale'] == null ? 'euro' : 'percentuale';
 }
+
+/// I campi degli importi che AURA compila dal preventivo (common/contratti/proposte.compila_importi).
+const _campiImporti = ['importo_base', 'oneri_inclusi', 'oneri_sicurezza_tipo', 'oneri_sicurezza',
+  'oneri_sicurezza_percentuale', 'sconto_tipo', 'sconto_euro', 'sconto_percentuale', 'manodopera_tipo',
+  'manodopera_euro', 'manodopera_percentuale', 'iva_percentuale']; // fmt: skip
 
 /// Valori calcolati come common/contratti/proposte.calcola: valore complessivo, sconto, importo
 /// contrattuale, manodopera (sull'importo al lordo dello sconto, oneri compresi, opzione esclusa). Gli oneri in
@@ -79,7 +85,14 @@ Map<String, double?> calcolaImporti(Map<String, dynamic> d, {required bool oneri
   final base = inclusi ? scritto - o : scritto;
   out['base_ribassabile'] = r2(base);
   out['valore_complessivo'] = r2(base + o + opzione);
-  if (tipoValore(d, 'sconto') == 'percentuale' && n(d['sconto_percentuale']) != null) {
+  final offerto = n(d['importo_offerto']);
+  if (tipoValore(d, 'sconto') == 'offerta_pu') {
+    // offerta a prezzi unitari: dall'importo totale offerto (senza oneri) lo sconto all'indietro
+    if (offerto != null) {
+      out['sconto_euro'] = r2(r2(base) - offerto);
+      out['sconto_percentuale'] = base == 0 ? null : out['sconto_euro']! * 100 / base;
+    }
+  } else if (tipoValore(d, 'sconto') == 'percentuale' && n(d['sconto_percentuale']) != null) {
     out['sconto_percentuale'] = n(d['sconto_percentuale']);
     out['sconto_euro'] = r2(base * out['sconto_percentuale']! / 100);
   } else if (n(d['sconto_euro']) != null) {
@@ -137,6 +150,7 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
   Map<String, dynamic> _dati = {}; // i campi in modifica
   Map<String, String> _errori = {};
   bool _modificato = false, _occupato = false;
+  bool _legge = false; // AURA sta leggendo il preventivo
   final _testi = <String, TextEditingController>{};
   Map<String, dynamic>? _simili;
   // ultimo CPV scelto (principale o secondario): il dialogo si riapre posizionato lì
@@ -235,11 +249,13 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
     _p = p;
     _dati = {for (final k in _campiRup) k: p[k]};
     _dati['oggetto_esteso'] = p['oggetto_esteso'] ?? p['oggetto_esteso_proposto'];
+    _dati['iva_percentuale'] ??= _rif?['iva_predefinita'] ?? 22;
+    _dati['oggetto_compatto'] = p['oggetto_compatto'] ?? p['oggetto_compatto_proposto'];
     _dati['cpv'] = p['cpv'];
     _dati['cpv_secondari'] = [...(p['cpv_secondari'] as List? ?? const []).map((x) => '$x')];
     _dati['ccnl'] = p['ccnl'];
     final secondari = _dati['cpv_secondari'] as List;
-    _ultimoCpv = secondari.isNotEmpty ? '${secondari.last}' : p['cpv'] as String?;
+    _ultimoCpv = secondari.isNotEmpty ? '${secondari.last}' : (p['cpv'] ?? p['cpv_rup']) as String?;
     _errori = (p['errori'] as Map? ?? const {}).map((k, v) => MapEntry('$k', '$v'));
     _modificato = false;
     for (final e in _testi.entries) {
@@ -336,8 +352,42 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
       final r = await _api.allega(id, [for (final f in file) (f.name, f.bytes)], tipo: tipo);
       if (!mounted) return;
       setState(() => _imposta(r['proposta'] as Map<String, dynamic>));
+      if (tipo == 'preventivo') await _compilaImporti();
     } catch (e) {
       if (mounted) mostraErrore(context, e);
+    }
+  }
+
+  /// AURA legge il preventivo e compila gli importi (vuoti o, con [sostituisci], tutti). Intanto il RUP può
+  /// continuare: si riportano solo i campi compilati, senza toccare quello che ha scritto nel frattempo.
+  Future<void> _compilaImporti({bool sostituisci = false}) async {
+    final id = _selezionato;
+    if (id == null || _legge) return;
+    if (_modificato) await _salva(silenzioso: true);
+    if (!mounted || id != _selezionato) return;
+    final prima = {for (final k in _campiImporti) k: _dati[k]};
+    setState(() => _legge = true);
+    try {
+      final r = await _api.compilaImporti(id, sostituisci: sostituisci);
+      if (!mounted || id != _selezionato) return;
+      final nuovo = r['proposta'] as Map<String, dynamic>;
+      final aperteModifiche = _modificato;
+      setState(() {
+        for (final k in _campiImporti) {
+          if (_dati[k] == prima[k] && nuovo[k] != prima[k]) _compila(k, nuovo[k]);
+        }
+        _p = {...?_p, for (final k in ['controllo_importi', 'avvisi', 'allegati']) k: nuovo[k]};
+        final errori = (nuovo['errori'] as Map? ?? const {});
+        for (final k in ['importo_base', 'oneri_sicurezza', 'sconto', 'manodopera', 'iva_percentuale', 'valore_complessivo']) {
+          errori[k] == null ? _errori.remove(k) : _errori[k] = '${errori[k]}';
+        }
+        _modificato = aperteModifiche; // i campi compilati sono già salvati
+      });
+      mostraMessaggio(context, '${r['messaggio'] ?? ''}');
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    } finally {
+      if (mounted) setState(() => _legge = false);
     }
   }
 
@@ -409,11 +459,12 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
       (id) => _api.amministrativo(id, {
             'oggetto_esteso': _dati['oggetto_esteso'],
             if (confermaTitolo) 'conferma_titolo': true,
+            'oggetto_compatto': _dati['oggetto_compatto'],
             'cpv': _dati['cpv'],
             'cpv_secondari': _dati['cpv_secondari'] ?? const [],
             'ccnl': _dati['ccnl'],
           }),
-      messaggio: confermaTitolo ? 'Titolo confermato' : 'Salvato');
+      messaggio: confermaTitolo ? 'Oggetto confermato' : 'Salvato');
 
   Future<void> _verificaTitolo() async {
     final id = _selezionato;
@@ -449,21 +500,8 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
   }
 
   Future<void> _respingi() async {
-    final motivo = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Respingi al RUP'),
-        content: TextField(controller: motivo, maxLines: 4, decoration: const InputDecoration(labelText: 'Motivo')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Respingi')),
-        ],
-      ),
-    );
-    final testo = motivo.text.trim();
-    motivo.dispose();
-    if (ok == true && testo.length >= 3) await _esegui((id) => _api.respingi(id, testo), messaggio: 'Respinto al RUP');
+    final motivo = await showDialog<String>(context: context, builder: (_) => const _DialogoRespingi());
+    if (motivo != null) await _esegui((id) => _api.respingi(id, motivo), messaggio: 'Respinto al RUP');
   }
 
   Future<void> _creaContratto() async {
@@ -491,6 +529,15 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
   static const _comuni = {'categoria', 'natura', 'dec_nome', 'dec_email', 'dec_esterno', 'oggetto_rup', 'cup', 'motivazione',
       'finanziamento', 'opzione', 'data_completamento', 'data_opzione'}; // fmt: skip
 
+  List<int> get _aliquote => (_rif?['iva_ammesse'] as List? ?? const [4, 5, 10, 22]).map((x) => (x as num).toInt()).toList();
+  int? get _iva => (_dati['iva_percentuale'] as num?)?.toInt();
+
+  Future<List<Map>> Function()? _proposteCpv(String Function() testo, {bool rapido = false}) {
+    final id = _selezionato;
+    if (id == null || _rif?['cpv_disponibile'] != true) return null;
+    return () => _api.suggerisciCpv(id, testo: testo(), natura: _dati['natura'] as String?, rapido: rapido);
+  }
+
   void _cambia(String campo, Object? valore) => setState(() {
         _dati[campo] = valore;
         _modificato = true;
@@ -510,6 +557,7 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
         key: Key('campo-$campo'),
         controller: _controller(campo),
         enabled: _modificabile && abilitato,
+        style: _modificabile ? null : TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
         maxLines: righe,
         minLines: righeMinime,
         maxLength: massimo,
@@ -541,6 +589,7 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
     required ValueChanged<Map<String, dynamic>> scegli,
     ValueChanged<String>? alCambio,
     String? aiuto,
+    String? errore,
     double larghezza = 360,
   }) {
     if (!_modificabile) return _testo(campo, etichetta, larghezza: larghezza);
@@ -567,7 +616,7 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
           key: Key('campo-$campo'),
           controller: controller,
           focusNode: focusNode,
-          decoration: InputDecoration(labelText: etichetta, errorText: _errori[campo], border: const OutlineInputBorder(),
+          decoration: InputDecoration(labelText: etichetta, errorText: errore ?? _errori[campo], border: const OutlineInputBorder(),
               isDense: true, suffixIcon: const Icon(Icons.arrow_drop_down), helperText: aiuto), // fmt: skip
           onChanged: (v) {
             _cambia(campo, v.trim().isEmpty ? null : v);
@@ -616,7 +665,9 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
     _cambia('${p}_esterno', x['esterno']);
   }
 
-  Widget _persona(String p, String etichetta, String ruolo) => _suggerita('${p}_nome', etichetta,
+  /// DEC e DL sono obbligatori: in rosso finché mancano, anche se si svuota la casella.
+  Widget _persona(String p, String etichetta, String ruolo, {String? obbligatorio}) => _suggerita('${p}_nome', etichetta,
+        errore: obbligatorio != null && _vuoto('${p}_nome') ? obbligatorio : null,
         cerca: (t) => _api.persone(ruolo, q: t),
         testoDi: (x) => '${x['nome']}',
         sottotitolo: _sottotitoloPersona,
@@ -698,10 +749,10 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
         onSelectionChanged: _modificabile ? (s) => _cambia(campo, s.isEmpty ? null : s.first) : null,
       ));
 
-  Widget _riga(String etichetta, String campo, Widget controllo) => Padding(
+  Widget _riga(String etichetta, String campo, Widget controllo, {double larghezza = 220}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, runSpacing: 4, children: [
-          SizedBox(width: 220, child: Text(etichetta)),
+          SizedBox(width: larghezza, child: Text(etichetta)),
           controllo,
           if (_errori[campo] != null)
             Text(_errori[campo]!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -721,15 +772,13 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
         ),
       );
 
-  Widget _data(String campo, String etichetta) => _riga(etichetta, campo, OutlinedButton.icon(
-        key: Key('data-$campo'),
-        onPressed: !_modificabile ? null : () async {
-          final d = await scegliData(context, DateTime.tryParse('${_dati[campo] ?? ''}'));
-          if (d != null) _cambia(campo, isoData(d));
-        },
-        icon: const Icon(Icons.event),
-        label: Text(_dati[campo] == null ? 'Scegli la data' : formatData(_dati[campo])),
-      ));
+  /// Giorno, mese e anno da tre caselle a discesa (22/12/2026).
+  Widget _data(String campo, String etichetta) => _riga(etichetta, campo, DataATendine(
+        key: ValueKey('data-$campo-$_selezionato'),
+        nome: campo,
+        valore: DateTime.tryParse('${_dati[campo] ?? ''}'),
+        onChanged: _modificabile ? (d) => _cambia(campo, d == null ? null : isoData(d)) : null,
+      ), larghezza: 330);
 
   void _cambiaCategoria(String? cat) {
     final nature = (_lista('categorie').where((c) => c['codice'] == cat).firstOrNull?['nature'] as List? ?? const []).cast<String>();
@@ -794,11 +843,18 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
     return _riga(etichetta, prefisso, Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
       SegmentedButton<String>(
         key: Key('tipo-$prefisso'),
-        segments: const [ButtonSegment(value: 'euro', label: Text('€')), ButtonSegment(value: 'percentuale', label: Text('%'))],
+        segments: [
+          const ButtonSegment(value: 'euro', label: Text('€')),
+          const ButtonSegment(value: 'percentuale', label: Text('%')),
+          if (prefisso == 'sconto') const ButtonSegment(value: 'offerta_pu', label: Text('Offerta a PU')),
+        ],
         selected: {tipo},
         onSelectionChanged: _modificabile ? (s) => _cambia('${prefisso}_tipo', s.first) : null,
       ),
-      if (tipo == 'euro')
+      if (tipo == 'offerta_pu')
+        _testo('importo_offerto', 'Importo totale offerto', numero: true, larghezza: 260, alCambio: fissa, errore: '',
+            aiuto: _visibili.contains('oneri_sicurezza') ? 'Senza oneri della sicurezza e IVA' : 'IVA esclusa')
+      else if (tipo == 'euro')
         _testo(campoEuro, 'Euro', numero: true, larghezza: 180, alCambio: fissa, errore: '')
       else
         _testo('${prefisso}_percentuale', 'Percentuale', percento: true, larghezza: 180, alCambio: fissa),
@@ -838,11 +894,78 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
         else if (natura != null)
           _valore('Natura', etichetteNature[natura] ?? natura),
         if (lavori)
-          _persona('dec', 'DL – direttore dei lavori', 'dl')
+          _persona('dec', 'DL – direttore dei lavori (obbligatorio)', 'dl', obbligatorio: 'Indica il DL: è obbligatorio')
         else
-          _persona('dec', 'DEC – direttore dell\'esecuzione', 'dec'),
+          _persona('dec', 'DEC – direttore dell\'esecuzione (obbligatorio)', 'dec', obbligatorio: 'Indica il DEC: è obbligatorio'),
         _emailPersona('dec', lavori ? 'E-mail del DL' : 'E-mail del DEC', lavori ? 'dl' : 'dec'),
         _dipendenteOEsterno('dec_esterno', lavori ? 'Il DL è' : 'Il DEC è'),
+      ])),
+      Sezione(
+        titolo: 'Preventivi',
+        azioni: [
+          if (_modificabile) ...[
+            TextButton.icon(key: const Key('allega-preventivo'), onPressed: _legge ? null : () => _allega('preventivo'), icon: const Icon(Icons.attach_file), label: const Text('Allega il preventivo')),
+            TextButton.icon(onPressed: () => _allega('altro_preventivo'), icon: const Icon(Icons.post_add), label: const Text('Altri preventivi')),
+          ],
+        ],
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _siNo('piu_preventivi', 'Sono stati richiesti più preventivi?'),
+          if (_dati['piu_preventivi'] == true) _testo('numero_preventivi', 'Quanti', larghezza: 120),
+          if (_errori['allegati'] != null) Text(_errori['allegati']!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          for (final a in allegati)
+            ListTile(
+              dense: true,
+              leading: Icon(a['mime'] == 'application/pdf' ? Icons.picture_as_pdf_outlined : Icons.image_outlined),
+              title: Text('${a['nome_file']}'),
+              subtitle: Text('${a['tipo_nome'] ?? a['tipo']}${a['spostato_in'] != null ? ' – nella cartella del contratto' : ''}'
+                  '${a['testo_estratto'] == true ? '' : ' – testo non leggibile (scansione): controllare a mano'}'),
+              onTap: () => _apriAllegato(a),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(key: Key('apri-allegato-${a['id']}'), icon: const Icon(Icons.open_in_new), tooltip: 'Apri in una nuova scheda',
+                    onPressed: () => _apriAllegato(a)),
+                IconButton(key: Key('scarica-allegato-${a['id']}'), icon: const Icon(Icons.download),
+                    tooltip: 'Scarica per aprirlo con il programma del computer (es. Acrobat)',
+                    onPressed: () => _apriAllegato(a, scarica: true)),
+                if (_modificabile)
+                  IconButton(icon: const Icon(Icons.delete_outline), tooltip: 'Togli', onPressed: () => _togliAllegato(a)),
+              ]), // fmt: skip
+            ),
+          if (_legge)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Row(children: [
+                SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                SizedBox(width: 10),
+                Flexible(child: Text('AURA sta leggendo il preventivo e compila gli importi: intanto puoi continuare')),
+              ]),
+            ),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _esitoControllo(allegati.isEmpty ? null : controllo)),
+            if (_modificabile)
+              TextButton.icon(
+                key: const Key('compila-importi'),
+                onPressed: _occupato || _legge || allegati.isEmpty
+                    ? null
+                    : () async {
+                        if (await conferma(context, 'Compila gli importi dal preventivo',
+                            'AURA rilegge il preventivo e sostituisce gli importi già scritti con quelli che trova.')) {
+                          await _compilaImporti(sostituisci: true);
+                        }
+                      },
+                icon: const Icon(Icons.auto_awesome),
+                label: const Text('Compila gli importi dal preventivo'),
+              ),
+            TextButton.icon(
+              key: const Key('controllo-importi'),
+              onPressed: _occupato || _legge || allegati.isEmpty ? null : _controlloImporti,
+              icon: const Icon(Icons.fact_check_outlined),
+              label: const Text('Controlla gli importi con AURA'),
+            ),
+          ]),
+        ]),
+      ),
+      if (lavori)
+        Sezione(titolo: 'Dati dei lavori', child: Wrap(spacing: 12, runSpacing: 12, children: [
         if (vis.contains('cse_nome')) ...[
           _persona('cse', 'CSE – coordinatore per la sicurezza', 'cse'),
           _emailPersona('cse', 'E-mail del CSE', 'cse'),
@@ -859,8 +982,22 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
           _scelta('tipo_intervento', 'Tipo di intervento', [for (final t in _lista('tipi_intervento')) ('${t['codice']}', '${t['nome']}')]),
       ])),
       Sezione(titolo: 'Oggetto e motivazione', child: Wrap(spacing: 12, runSpacing: 12, children: [
-        _testo('oggetto_rup', 'Oggetto', righe: 3, larghezza: 740),
-        _testo('cup', 'CUP (uno o più, separati da virgole)', larghezza: 740),
+        _testo('oggetto_rup', 'Oggetto completo', righeMinime: 4, righe: 12, larghezza: 740,
+            massimo: (_rif?['max_oggetto_rup'] as int?) ?? 2000,
+            aiuto: 'Scrivi l\'oggetto intero, come deve comparire negli atti: l\'ufficio amministrativo lo rivede e ne ricava '
+                'quello compatto della cartella'),
+        SizedBox(width: 740, child: CampoCpv(
+          key: const Key('cpv-rup'),
+          valore: _dati['cpv_rup'] as String?,
+          natura: natura,
+          abilitato: _modificabile,
+          etichetta: 'CPV proposto dal RUP (facoltativo)',
+          aiuto: _errori['cpv_rup'] ?? 'L\'ufficio amministrativo lo conferma o lo cambia',
+          onChanged: (v) => _cambia('cpv_rup', v),
+          suggerimenti: _proposteCpv(() => '${_dati['oggetto_rup'] ?? ''}\n${_dati['motivazione'] ?? ''}'.trim()),
+          rapidi: _proposteCpv(() => '${_dati['oggetto_rup'] ?? ''}\n${_dati['motivazione'] ?? ''}'.trim(), rapido: true),
+        )),
+        _testo('cup', 'CUP (se c\'è; più d\'uno separati da virgole)', larghezza: 740),
         _testo('motivazione', 'Motivazione', righeMinime: 4, righe: 8,
             aiuto: 'Perché è necessario affidare (e il criterio di scelta del preventivo, se non è solo il prezzo)', massimo: (_rif?['max_motivazione'] as int?) ?? 1000, larghezza: 740), // fmt: skip
         _riga('Finanziamento', 'finanziamento', SegmentedButton<String>(
@@ -874,8 +1011,12 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
         _siNo('opzione', 'Sono previste opzioni?'),
         const Text('Le opzioni sono parti dell\'affidamento attivate in seguito su richiesta: un importo che si può usare '
             'dopo, entro le soglie.', style: TextStyle(fontSize: 12)), // fmt: skip
-        _data('data_completamento', 'Fine dell\'affidamento diretto'),
-        if (_dati['opzione'] == true) _data('data_opzione', 'Entro cui attivare le opzioni (data successiva)'),
+        _data('data_completamento', 'Data entro cui eseguire le prestazioni${_dati['opzione'] == true ? ' (opzioni escluse)' : ''}'),
+        if (_dati['opzione'] == true) ...[
+          _data('data_opzione', 'Scadenza con le opzioni (durata totale)'),
+          const Text('È successiva alla data per eseguire le prestazioni e corrisponde alla durata totale. Se le opzioni si '
+              'attivano troppo tardi si fa una proroga.', style: TextStyle(fontSize: 12)), // fmt: skip
+        ],
       ])),
       if (natura != null)
         Sezione(titolo: 'Sicurezza', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -913,63 +1054,28 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
               '${sopraSoglia ? ' – oltre la soglia di ${euro(soglia)}' : ''}', errore: sopraSoglia || _errori['valore_complessivo'] != null),
           _euroOPercentuale('sconto', 'Sconto proposto (da riconfermare o migliorare dall\'operatore sulla piattaforma)'),
           _valore('Sconto', '${euro(calcolati['sconto_euro'])} (${(calcolati['sconto_percentuale'] ?? 0).toStringAsFixed(2)}%)'),
-          _valore('Importo contrattuale (senza opzioni)', euro(calcolati['importo_contrattuale'])),
+          _valore('Importo contrattuale (scontato, oneri compresi, senza opzioni)', euro(calcolati['importo_contrattuale'])),
           if (vis.contains('manodopera_euro')) ...[
             _euroOPercentuale('manodopera', 'Costo della manodopera'),
             _valore('Manodopera', '${euro(calcolati['manodopera_euro'])} '
                 '(${(calcolati['manodopera_percentuale'] ?? 0).toStringAsFixed(2)}% di base + oneri)'),
           ],
-          if (vis.contains('iva_percentuale')) _testo('iva_percentuale', 'IVA applicata', percento: true, larghezza: 180),
+          Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: SizedBox(width: 180, child: DropdownButtonFormField<int>(
+            key: ValueKey('iva-${_dati['iva_percentuale']}'),
+            initialValue: _aliquote.contains(_iva) ? _iva : null,
+            decoration: InputDecoration(labelText: 'IVA', errorText: _errori['iva_percentuale'],
+                border: const OutlineInputBorder(), isDense: true),
+            items: [for (final a in _aliquote) DropdownMenuItem(value: a, child: Text('$a%'))],
+            onChanged: _modificabile ? (v) => _cambia('iva_percentuale', v) : null,
+          ))), // fmt: skip
           const Text('Gli importi devono essere coerenti con il preventivo: se non lo sono la procedura segue gli importi del '
               'modulo e il preventivo va a protocollo così com\'è.', style: TextStyle(fontSize: 12)), // fmt: skip
         ])),
-      Sezione(
-        titolo: 'Preventivi',
-        azioni: [
-          if (_modificabile) ...[
-            TextButton.icon(onPressed: () => _allega('preventivo'), icon: const Icon(Icons.attach_file), label: const Text('Allega il preventivo')),
-            TextButton.icon(onPressed: () => _allega('altro_preventivo'), icon: const Icon(Icons.post_add), label: const Text('Altri preventivi')),
-          ],
-        ],
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _siNo('piu_preventivi', 'Sono stati richiesti più preventivi?'),
-          if (_dati['piu_preventivi'] == true) _testo('numero_preventivi', 'Quanti', larghezza: 120),
-          if (_errori['allegati'] != null) Text(_errori['allegati']!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          for (final a in allegati)
-            ListTile(
-              dense: true,
-              leading: Icon(a['mime'] == 'application/pdf' ? Icons.picture_as_pdf_outlined : Icons.image_outlined),
-              title: Text('${a['nome_file']}'),
-              subtitle: Text('${a['tipo_nome'] ?? a['tipo']}${a['spostato_in'] != null ? ' – nella cartella del contratto' : ''}'
-                  '${a['testo_estratto'] == true ? '' : ' – testo non leggibile (scansione): controllare a mano'}'),
-              onTap: () => _apriAllegato(a),
-              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                IconButton(key: Key('apri-allegato-${a['id']}'), icon: const Icon(Icons.open_in_new), tooltip: 'Apri in una nuova scheda',
-                    onPressed: () => _apriAllegato(a)),
-                IconButton(key: Key('scarica-allegato-${a['id']}'), icon: const Icon(Icons.download),
-                    tooltip: 'Scarica per aprirlo con il programma del computer (es. Acrobat)',
-                    onPressed: () => _apriAllegato(a, scarica: true)),
-                if (_modificabile)
-                  IconButton(icon: const Icon(Icons.delete_outline), tooltip: 'Togli', onPressed: () => _togliAllegato(a)),
-              ]), // fmt: skip
-            ),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _esitoControllo(allegati.isEmpty ? null : controllo)),
-            TextButton.icon(
-              key: const Key('controllo-importi'),
-              onPressed: _occupato || allegati.isEmpty ? null : _controlloImporti,
-              icon: const Icon(Icons.fact_check_outlined),
-              label: const Text('Controlla gli importi con AURA'),
-            ),
-          ]),
-        ]),
-      ),
       Sezione(titolo: 'Operatore economico e dichiarazioni', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Wrap(spacing: 12, runSpacing: 12, children: [
           _operatore(),
           _codiceOperatore('operatore_piva', 'Partita IVA (facoltativa)', 200),
           _codiceOperatore('operatore_cf', 'Codice fiscale (facoltativo)', 220),
-          _testo('importo_preventivo', 'Importo del preventivo', numero: true, larghezza: 220),
         ]),
         CheckboxListTile(
           key: const Key('dichiara_esperienze'),
@@ -984,7 +1090,8 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
           key: const Key('dichiara_congruita'),
           value: _dati['dichiara_congruita'] == true,
           onChanged: _modificabile ? (v) => _cambia('dichiara_congruita', v == true ? true : null) : null,
-          title: Text('Il preventivo dell\'operatore economico $nomeOe per l\'importo di ${euro(_dati['importo_preventivo'])} '
+          title: Text('Il preventivo dell\'operatore economico $nomeOe per l\'importo di ${euro(calcolati['importo_contrattuale'])} '
+              '(al netto dello sconto, oneri della sicurezza compresi, opzioni escluse) '
               'è stato valutato e ritenuto congruo in relazione alle prestazioni da eseguire e al valore di mercato '
               'desunto da attività similari.'), // fmt: skip
           subtitle: _errori['dichiara_congruita'] == null ? null : Text(_errori['dichiara_congruita']!,
@@ -1031,8 +1138,9 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
     final simili = (_simili?['simili'] as List? ?? const []).cast<Map<String, dynamic>>();
     final abilitato = gestibile && !widget.solaLettura;
     final titolo = _testi.putIfAbsent('oggetto_esteso', () => TextEditingController(text: '${_dati['oggetto_esteso'] ?? ''}'));
-    final Future<List<Map>> Function()? suggerisci =
-        _rif?['cpv_disponibile'] == true ? () => _api.suggerisciCpv(id, testo: titolo.text) : null;
+    final compatto = _testi.putIfAbsent('oggetto_compatto', () => TextEditingController(text: '${_dati['oggetto_compatto'] ?? ''}'));
+    final suggerisci = _proposteCpv(() => titolo.text), rapidi = _proposteCpv(() => titolo.text, rapido: true);
+    final cpvRup = _dati['cpv_rup'] as String?;
     return Sezione(
       titolo: 'Attivazione (ufficio amministrativo)',
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1043,23 +1151,52 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
           key: const Key('campo-oggetto_esteso'),
           controller: titolo,
           enabled: abilitato,
-          maxLines: 3,
-          minLines: 1,
+          maxLines: 8,
+          minLines: 2,
           decoration: InputDecoration(
-            labelText: 'Titolo (oggetto esteso)${_p?['oggetto_confermato'] == true ? ' – confermato' : ''}',
-            helperText: 'Cartella: ${proponiCompatto(titolo.text)}',
+            labelText: 'Oggetto completo${_p?['oggetto_confermato'] == true ? ' – confermato' : ' (scritto dal RUP: rivedilo e confermalo)'}',
             errorText: _errori['oggetto_esteso'],
             border: const OutlineInputBorder(),
           ),
-          onChanged: (v) => _cambia('oggetto_esteso', v),
+          onChanged: (v) {
+            // il compatto proposto da AURA segue l'oggetto finché non lo si scrive a mano
+            final segue = compatto.text.isEmpty || compatto.text == proponiCompatto('${_dati['oggetto_esteso'] ?? ''}');
+            _cambia('oggetto_esteso', v);
+            if (segue) _compila('oggetto_compatto', proponiCompatto(v));
+          },
         ),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          SizedBox(
+            width: 420,
+            child: TextField(
+              key: const Key('campo-oggetto_compatto'),
+              controller: compatto,
+              enabled: abilitato,
+              maxLength: (_rif?['max_oggetto_compatto'] as int?) ?? 25,
+              decoration: InputDecoration(
+                labelText: 'Oggetto compatto (nome della cartella)',
+                helperText: 'Proposto da AURA: solo lettere e cifre, senza spazi né accenti',
+                errorText: compatto.text.isNotEmpty && !RegExp(r'^[A-Za-z0-9]+$').hasMatch(compatto.text)
+                    ? 'Solo lettere e cifre, senza spazi né accenti' : _errori['oggetto_compatto'],
+                border: const OutlineInputBorder(),
+              ), // fmt: skip
+              onChanged: (v) => _cambia('oggetto_compatto', v.trim()),
+            ),
+          ),
+          TextButton.icon(
+            onPressed: abilitato ? () => _compila('oggetto_compatto', proponiCompatto(titolo.text)) : null,
+            icon: const Icon(Icons.auto_awesome, size: 18),
+            label: const Text('Proposta di AURA'),
+          ),
+        ]),
         Wrap(spacing: 8, children: [
           TextButton.icon(onPressed: _verificaTitolo, icon: const Icon(Icons.compare_arrows), label: const Text('Titoli simili')),
           FilledButton.tonalIcon(
             key: const Key('conferma-titolo'),
             onPressed: abilitato ? () => _salvaAttivatore(confermaTitolo: true) : null,
             icon: const Icon(Icons.check),
-            label: const Text('Conferma il titolo'),
+            label: const Text('Conferma l\'oggetto'),
           ),
         ]),
         if (_simili != null)
@@ -1079,6 +1216,27 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
                   ]),
                 ),
         const SizedBox(height: 12),
+        if (cpvRup != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text('CPV proposto dal RUP: $cpvRup'),
+              if (_dati['cpv'] == cpvRup)
+                const Text('confermato', style: TextStyle(fontWeight: FontWeight.w600))
+              else
+                FilledButton.tonalIcon(
+                  key: const Key('conferma-cpv-rup'),
+                  onPressed: abilitato
+                      ? () {
+                          _ultimoCpv = cpvRup;
+                          _cambia('cpv', cpvRup);
+                        }
+                      : null,
+                  icon: const Icon(Icons.check),
+                  label: const Text('Usa questo codice'),
+                ),
+            ]),
+          ),
         if (_errori['cpv'] != null) Text(_errori['cpv']!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
         CampoCpv(
           valore: _dati['cpv'] as String?,
@@ -1088,9 +1246,11 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
             if (v != null) _ultimoCpv = v;
             _cambia('cpv', v);
           },
+          abilitato: abilitato,
           suggerimenti: suggerisci,
+          rapidi: rapidi,
         ),
-        _secondari(abilitato, suggerisci),
+        _secondari(abilitato, suggerisci, rapidi),
         const SizedBox(height: 12),
         CampoCcnl(
           valore: _dati['ccnl'] as String?,
@@ -1106,7 +1266,7 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
 
   /// CPV secondari: si aggiungono uno alla volta con lo stesso dialogo, che si riapre posizionato
   /// sull'ultimo codice scelto.
-  Widget _secondari(bool abilitato, Future<List<Map>> Function()? suggerisci) {
+  Widget _secondari(bool abilitato, Future<List<Map>> Function()? suggerisci, Future<List<Map>> Function()? rapidi) {
     final secondari = [...(_dati['cpv_secondari'] as List? ?? const []).map((x) => '$x')];
     return Padding(
       padding: const EdgeInsets.only(top: 8),
@@ -1127,7 +1287,7 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
               ? null
               : () async {
                   final c = await mostraSceltaCpv(context,
-                      natura: _dati['natura'] as String?, suggerimenti: suggerisci, posizione: _ultimoCpv);
+                      natura: _dati['natura'] as String?, suggerimenti: suggerisci, rapidi: rapidi, posizione: _ultimoCpv);
                   if (c == null || !mounted) return;
                   _ultimoCpv = c;
                   if (c == _dati['cpv'] || secondari.contains(c)) return;
@@ -1166,6 +1326,42 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
       if (stato == 'bozza' && _modificabile)
         TextButton.icon(onPressed: _elimina, icon: const Icon(Icons.delete_outline), label: const Text('Elimina la bozza')),
     ]);
+  }
+
+  /// I campi in sola lettura con un grigio più scuro di quello dei campi disattivati (22/12/2026: si leggevano male).
+  Widget _leggibile(Widget scheda) {
+    final tema = Theme.of(context);
+    final grigio = tema.colorScheme.onSurfaceVariant;
+    final bordo = BorderSide(color: tema.colorScheme.outline);
+    ButtonStyle pulsante(ButtonStyle? base) => (base ?? const ButtonStyle()).copyWith(
+          foregroundColor: WidgetStatePropertyAll(grigio),
+          iconColor: WidgetStatePropertyAll(grigio),
+          side: WidgetStatePropertyAll(bordo),
+        );
+    return Theme(
+      data: tema.copyWith(
+        disabledColor: grigio,
+        inputDecorationTheme: InputDecorationThemeData(
+          labelStyle: TextStyle(color: grigio),
+          floatingLabelStyle: TextStyle(color: grigio),
+          helperStyle: TextStyle(color: grigio),
+          suffixStyle: TextStyle(color: grigio),
+          filled: true,
+          fillColor: tema.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+          disabledBorder: OutlineInputBorder(borderSide: bordo),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(style: pulsante(tema.outlinedButtonTheme.style)),
+        segmentedButtonTheme: SegmentedButtonThemeData(style: pulsante(tema.segmentedButtonTheme.style).copyWith(
+          backgroundColor: WidgetStateProperty.resolveWith(
+              (s) => s.contains(WidgetState.selected) ? tema.colorScheme.secondaryContainer : null),
+        )), // fmt: skip
+        checkboxTheme: tema.checkboxTheme.copyWith(
+          fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? grigio : null),
+          side: BorderSide(color: grigio, width: 2),
+        ),
+      ),
+      child: scheda,
+    );
   }
 
   Widget _elencoSinistra() {
@@ -1235,14 +1431,21 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
                   ListTile(
                     key: Key('voce-${p['id']}'),
                     selected: p['id'] == _selezionato,
+                    leading: p['stato'] == 'respinta' ? Icon(Icons.undo, color: Theme.of(context).colorScheme.error) : null,
                     title: Text('${p['oggetto_esteso'] ?? p['oggetto_rup'] ?? '(senza oggetto)'}', maxLines: 2,
                         overflow: TextOverflow.ellipsis), // fmt: skip
-                    subtitle: Text([
-                      etichetteStatiProposta[p['stato']] ?? '${p['stato']}',
+                    subtitle: Text.rich(TextSpan(children: [
+                      TextSpan(text: etichetteStatiProposta[p['stato']] ?? '${p['stato']}',
+                          style: p['stato'] == 'respinta'
+                              ? TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.w700) : null), // fmt: skip
+                      TextSpan(text: [
+                      '',
+                      if (p['stato'] == 'respinta' && !_daAttivare) 'da correggere: ${p['motivo_respinta'] ?? ''}',
                       if (p['contratto_codice'] != null) '${p['contratto_codice']}',
                       if (_daAttivare) '${p['rup_nome'] ?? p['rup_email'] ?? ''}',
                       if (p['importo_contrattuale'] != null) euro(p['importo_contrattuale']),
-                    ].join(' · ')),
+                      ].join(' · ')),
+                    ]), maxLines: 3, overflow: TextOverflow.ellipsis),
                     onTap: () async {
                       if (p['id'] == _selezionato || !await _lasciaModifiche()) return;
                       await _apri('${p['id']}');
@@ -1280,13 +1483,135 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
                     for (final a in (p['avvisi'] as List? ?? const []))
                       ListTile(dense: true, leading: const Icon(Icons.info_outline), title: Text('$a')),
                     if (_daAttivare) _schedaAttivatore(),
-                    _schedaRup(),
+                    if (_modificabile) _schedaRup() else _leggibile(_schedaRup()),
                   ]),
                 ),
                 const Divider(height: 1),
                 Padding(padding: const EdgeInsets.all(8), child: _pulsanti()),
               ]),
       ),
+    ]);
+  }
+}
+
+/// «Respingi»: il motivo è obbligatorio (va nell'e-mail al RUP); senza, il pulsante resta spento e lo dice.
+class _DialogoRespingi extends StatefulWidget {
+  const _DialogoRespingi();
+
+  @override
+  State<_DialogoRespingi> createState() => _DialogoRespingiState();
+}
+
+class _DialogoRespingiState extends State<_DialogoRespingi> {
+  final _motivo = TextEditingController();
+
+  @override
+  void dispose() {
+    _motivo.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final testo = _motivo.text.trim();
+    return AlertDialog(
+      title: const Text('Respingi al RUP'),
+      content: SizedBox(
+        width: 480,
+        child: TextField(
+          key: const Key('motivo-respinta'),
+          controller: _motivo,
+          autofocus: true,
+          minLines: 3,
+          maxLines: 6,
+          onChanged: (_) => setState(() {}),
+          decoration: const InputDecoration(
+            labelText: 'Motivo (obbligatorio)',
+            helperText: 'Il RUP lo riceve per e-mail e lo trova nel modulo respinto',
+            border: OutlineInputBorder(),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annulla')),
+        FilledButton(
+          key: const Key('conferma-respinta'),
+          onPressed: testo.length < 3 ? null : () => Navigator.pop(context, testo),
+          child: const Text('Respingi'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Una data da tre caselle a discesa: giorno, mese, anno. [onChanged] riceve la data quando è completa (null finché
+/// manca un pezzo); un giorno che il mese non ha diventa l'ultimo del mese.
+class DataATendine extends StatefulWidget {
+  const DataATendine({super.key, required this.nome, required this.valore, required this.onChanged});
+
+  final String nome;
+  final DateTime? valore;
+  final ValueChanged<DateTime?>? onChanged;
+
+  @override
+  State<DataATendine> createState() => _DataATendineState();
+}
+
+class _DataATendineState extends State<DataATendine> {
+  static const _mesi = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre',
+      'ottobre', 'novembre', 'dicembre']; // fmt: skip
+  int? _giorno, _mese, _anno;
+
+  @override
+  void initState() {
+    super.initState();
+    _leggi();
+  }
+
+  @override
+  void didUpdateWidget(DataATendine vecchio) {
+    super.didUpdateWidget(vecchio);
+    if (widget.valore != vecchio.valore && widget.valore != null) _leggi();
+  }
+
+  void _leggi() {
+    _giorno = widget.valore?.day;
+    _mese = widget.valore?.month;
+    _anno = widget.valore?.year;
+  }
+
+  int get _ultimo => _mese == null ? 31 : DateTime(_anno ?? 2028, _mese! + 1, 0).day; // senza anno: febbraio fino al 29
+
+  void _scegli(VoidCallback cambia) {
+    setState(() {
+      cambia();
+      if (_giorno != null && _giorno! > _ultimo) _giorno = _ultimo;
+    });
+    final completa = _giorno != null && _mese != null && _anno != null;
+    widget.onChanged!(completa ? DateTime(_anno!, _mese!, _giorno!) : null);
+  }
+
+  Widget _tendina(String pezzo, double larghezza, int? valore, List<(int, String)> voci, ValueChanged<int?> scegli) => SizedBox(
+        width: larghezza,
+        child: DropdownButtonFormField<int>(
+          key: ValueKey('data-${widget.nome}-$pezzo-$valore'),
+          initialValue: valore,
+          isExpanded: true,
+          menuMaxHeight: 360,
+          decoration: InputDecoration(labelText: pezzo, border: const OutlineInputBorder(), isDense: true),
+          items: [for (final (v, t) in voci) DropdownMenuItem(value: v, child: Text(t))],
+          onChanged: widget.onChanged == null ? null : scegli,
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final oggi = DateTime.now().year;
+    final anni = {for (var a = oggi; a <= oggi + 15; a++) a, ?_anno}.toList()..sort();
+    return Wrap(spacing: 8, runSpacing: 8, children: [
+      _tendina('Giorno', 115, _giorno, [for (var g = 1; g <= _ultimo; g++) (g, '$g')], (v) => _scegli(() => _giorno = v)),
+      _tendina('Mese', 150, _mese, [for (var m = 1; m <= 12; m++) (m, _mesi[m - 1])], (v) => _scegli(() => _mese = v)),
+      _tendina('Anno', 110, _anno, [for (final a in anni) (a, '$a')], (v) => _scegli(() => _anno = v)),
     ]);
   }
 }

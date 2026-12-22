@@ -40,7 +40,7 @@
       "img": "affidamenti/aff-rup-preventivi.webp",
       "alt": "Preventivo allegato e Controlla gli importi con AURA",
       "titolo": "Allega il preventivo",
-      "testo": "Uno o più preventivi in PDF o immagine; AURA confronta gli importi con il modulo e dice quali ha individuato. Se nel preventivo l'impresa indica il CCNL che applica, l'ufficio lo trova già proposto.",
+      "testo": "Uno o più preventivi in PDF o immagine; AURA li legge, compila gli importi del modulo e li confronta. Se nel preventivo l'impresa indica il CCNL che applica, l'ufficio lo trova già proposto.",
       "link": "@/guida/contratti.html#nuovi-affidamenti-modulo",
       "etichetta_link": "Preventivi"
     },
@@ -48,7 +48,7 @@
       "img": "affidamenti/aff-rup-da-completare.webp",
       "alt": "Schermata Da completare prima dell'invio",
       "titolo": "Invia all'ufficio",
-      "testo": "<span class=\"tasto\">Invia all'ufficio</span> controlla tutto: se manca qualcosa i campi diventano rossi e la schermata «Da completare» elenca cosa fare. CPV e CCNL li sceglie l'ufficio amministrativo.",
+      "testo": "<span class=\"tasto\">Invia all'ufficio</span> controlla tutto: se manca qualcosa i campi diventano rossi e la schermata «Da completare» elenca cosa fare. Il CPV che proponi lo conferma l'ufficio amministrativo, che sceglie anche il CCNL.",
       "link": "@/manuale/contratto.html#nascita",
       "etichetta_link": "Nel Manuale"
     }

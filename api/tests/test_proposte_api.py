@@ -47,7 +47,7 @@ COMPLETA = {
     "data_opzione": "2027-12-31", "sicurezza": "psc_specifico", "importo_base": 100000, "oneri_sicurezza": 5000,
     "sconto_tipo": "percentuale", "sconto_percentuale": 10, "manodopera_tipo": "euro", "manodopera_euro": 42000,
     "iva_percentuale": 22, "piu_preventivi": True, "numero_preventivi": 3, "operatore_nome": "Edilizia Esempio S.r.l.",
-    "operatore_piva": "01234567890", "importo_preventivo": 95000, "dichiara_esperienze": True, "dichiara_congruita": True,
+    "operatore_piva": "01234567890", "dichiara_esperienze": True, "dichiara_congruita": True,
 }  # fmt: skip
 ESTESO = "Lavori di rifacimento della copertura del padiglione principale dell'Ospedale di prova"
 PRIMA_PRENDI = "Prima prendi in carico l'affidamento o assegnalo a un collega"
@@ -324,7 +324,9 @@ class ProposteApi(_Base):
         self.assertIn(ci["metodo"], ("testo", "modello"))
         rs = self._p(amm, "post", f"/proposte/{pid}/respingi", {"motivo": "Manca il secondo preventivo"})
         self.assertEqual(rs["stato"], "respinta")
-        self.assertIn("AURA – affidamento da correggere", self._email("rup.uno@esempio.it"))
+        self.assertTrue(any(x.startswith("AURA – affidamento respinto: Lavori di rif") for x in self._email("rup.uno@esempio.it")))
+        self.assertTrue(any("rup.uno@esempio.it" in x for x in rs["avvisi"]), rs["avvisi"])  # a chi parte l'e-mail
+        self.assertEqual(self._gp(rup, "/proposte")["proposte"][0]["stato"], "respinta")  # in cima all'elenco del RUP
         c = self._p(rup, "put", f"/proposte/{pid}", {"note_rup": "Aggiunto"})
         self.assertEqual((c["stato"], c["motivo_respinta"], c["modificabile"]), ("respinta", "Manca il secondo preventivo", True))
         self.assertEqual(self._p(rup, "post", f"/proposte/{pid}/invia")["stato"], "inviata")
@@ -556,8 +558,13 @@ class ProposteApi(_Base):
             **COMPLETA, "importo_base": 105000, "oneri_inclusi": True, "oneri_sicurezza": 5000, "oneri_sicurezza_tipo": "euro"})
         self.assertEqual((s["importo_contrattuale"], s["valore_complessivo"], s["controllo_importi"]["coerente"]),
                          (95000.0, 115000.0, True), s["controllo_importi"])  # fmt: skip
-        s = self._p(rup, "put", f"/proposte/{pid}", {"importo_preventivo": 96000})
-        self.assertIs(s["controllo_importi"]["coerente"], False)
+        s = self._p(rup, "put", f"/proposte/{pid}", {"sconto_percentuale": 8, "importo_preventivo": 1})
+        # l'importo del preventivo non si reinserisce: vale quello contrattuale calcolato
+        self.assertEqual((s["controllo_importi"]["coerente"], s["importo_contrattuale"]), (False, 97000.0))
+        self.assertEqual(float(self._sql(f"SELECT importo_preventivo FROM proposte_contratto WHERE id = '{pid}'")[0][0]), 97000.0)
+        # offerta a prezzi unitari: dal totale offerto lo sconto all'indietro
+        s = self._p(rup, "put", f"/proposte/{pid}", {"sconto_tipo": "offerta_pu", "importo_offerto": 90000})
+        self.assertEqual((s["sconto_euro"], s["sconto_percentuale"], s["importo_contrattuale"]), (10000.0, 10.0, 95000.0))
         s = self._p(rup, "put", f"/proposte/{pid}", {"oneri_sicurezza_tipo": "percentuale", "oneri_sicurezza_percentuale": 5})
         self.assertEqual((s["oneri_sicurezza"], s["importo_contrattuale"]), (5000.0, 95000.0))
         self._p(rup, "delete", f"/proposte/{pid}", stato=204)
@@ -567,6 +574,40 @@ class ProposteApi(_Base):
         self.assertIsNone(c["coerente"])
         self.assertIn("non ha individuato importi", c["messaggi"][0])
         self._p(rup, "delete", f"/proposte/{vuoto}", stato=204)
+
+    def test_3e_compila_dal_preventivo_cpv_e_compatto(self):
+        """22/12/2026: gli importi compilati dal preventivo, il CPV proposto dal RUP e l'oggetto compatto dell'amministrativo."""
+        rup, amm = self._c("rup.uno"), self._c("amm.uno")
+        pid = self._p(rup, "post", "/proposte", {}, stato=201)["id"]
+        self.assertEqual(self._gp(rup, f"/proposte/{pid}")["iva_percentuale"], 22)
+        self._p(rup, "put", f"/proposte/{pid}", {"categoria": "L", "natura": "lavori", "cpv_rup": "45261000-4"})
+        self._allega(rup, pid, PREVENTIVO)
+        r = self._p(rup, "post", f"/proposte/{pid}/compila-importi", {})
+        p = r["proposta"]
+        self.assertEqual((p["importo_base"], p["oneri_sicurezza"], p["sconto_euro"], p["importo_contrattuale"]),
+                         (100000.0, 5000.0, 10000.0, 95000.0), r)  # fmt: skip
+        self.assertEqual((p["cpv_rup"], p["controllo_importi"]["coerente"]), ("45261000-4", True))
+        self._p(rup, "put", f"/proposte/{pid}", {"importo_base": 120000})
+        r = self._p(rup, "post", f"/proposte/{pid}/compila-importi", {})
+        self.assertEqual((r["compilati"].get("importo_base"), r["proposta"]["importo_base"]), (None, 120000.0))
+        r = self._p(rup, "post", f"/proposte/{pid}/compila-importi", {"sostituisci": True})
+        self.assertEqual(r["proposta"]["importo_base"], 100000.0)
+        # proposte CPV immediate, senza il modello
+        s = self._p(rup, "post", f"/proposte/{pid}/cpv/suggerisci", {"testo": "rifacimento copertura", "natura": "lavori", "rapido": True})
+        self.assertTrue(s, s)
+        c = {**COMPLETA, "manodopera_tipo": "euro"}
+        self._p(rup, "put", f"/proposte/{pid}", {**c, "cup": None})
+        self._p(rup, "post", f"/proposte/{pid}/invia")
+        self._p(amm, "post", f"/proposte/{pid}/prendi")
+        o = self._p(amm, "put", f"/proposte/{pid}/amministrativo", {"oggetto_esteso": ESTESO})
+        self.assertEqual(o["oggetto_compatto"], "LavoriRifacimento")
+        self._p(amm, "put", f"/proposte/{pid}/amministrativo", {"oggetto_compatto": "Non Valido"}, stato=422)
+        o = self._p(amm, "put", f"/proposte/{pid}/amministrativo", {"oggetto_compatto": "CoperturaPadiglione"})
+        o = self._p(amm, "put", f"/proposte/{pid}/amministrativo", {"oggetto_esteso": ESTESO + " bis"})
+        self.assertEqual(o["oggetto_compatto"], "CoperturaPadiglione")  # quello scritto a mano resta
+        self._p(amm, "post", f"/proposte/{pid}/compila-importi", {}, stato=403)
+        self._p(amm, "post", f"/proposte/{pid}/respingi", {"motivo": "Prova"})
+        self._p(rup, "delete", f"/proposte/{pid}", stato=409)  # respinta: si corregge, non si elimina
 
     def test_4c_aggiungi_contratto_con_cartella(self):
         """«Aggiungi contratto» (21/12/2026): accordo quadro con l'oggetto compatto proposto da AURA e la cartella
@@ -591,7 +632,7 @@ class ProposteApi(_Base):
         c = self._c("tecnico")
         r = self._get(c, "/riferimenti")
         self.assertIn("affidamento_diretto", [x["codice"] for x in r["procedure"]])
-        self.assertTrue(next(x for x in r["finanziamenti"] if x["codice"] == "regione")["cup_obbligatorio"])
+        self.assertIn("regione", [x["codice"] for x in r["finanziamenti"]])
         self.assertEqual(r["categorie_accordo_quadro"], ["L", "S"])
         self.assertIn("lavori", [x["codice"] for x in r["nature"]])
         k = self._invia(c, "put", "/contratti/1", {"cpv": "45331000-6", "natura": "lavori", "ccnl": "Metalmeccanici",

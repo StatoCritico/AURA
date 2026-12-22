@@ -13,6 +13,7 @@ tipo di intervento, categoria SOA, testo dei preventivi) e dalla natura della pr
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from dataclasses import asdict, dataclass, field
 from typing import Any
@@ -25,6 +26,7 @@ log = logging.getLogger("common.cpv")
 
 ROSA = 30  # candidati mandati al modello
 MAX_TESTO_LLM = 2500
+TEMPO_MODELLO = 45  # secondi: oltre, restano le proposte già calcolate (22/12/2026: la finestra girava a vuoto)
 MAX_CONTESTO_LLM = 3500
 NATURE = ("lavori", "servizi", "servizi_intellettuali", "fornitura", "fornitura_posa")
 
@@ -121,7 +123,7 @@ async def suggerisci(testo: str, natura: str | None, limite: int = 5, sessione=N
     if llm is None:
         return lessicali
     try:
-        return await _riordina(llm, voc, testo or "", contesto, natura, rosa[:ROSA], t, lessicali, limite)
+        return await asyncio.wait_for(_riordina(llm, voc, testo or "", contesto, natura, rosa[:ROSA], t, lessicali, limite), TEMPO_MODELLO)
     except Exception as e:  # noqa: BLE001 - il modello è facoltativo: restano le proposte lessicali
         log.warning("Riordino dei CPV con il modello non riuscito (%s): proposte lessicali", type(e).__name__)
         return lessicali

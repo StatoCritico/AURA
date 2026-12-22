@@ -38,7 +38,7 @@ COMPLETA = {
     "importo_opzioni": "10000", "data_completamento": "2027-06-30", "data_opzione": "2027-12-31",
     "sicurezza": "psc_specifico", "importo_base": "100000", "oneri_sicurezza": "5000", "sconto_tipo": "percentuale",
     "sconto_percentuale": "10", "manodopera_tipo": "euro", "manodopera_euro": "42000", "iva_percentuale": "22",
-    "piu_preventivi": False, "operatore_nome": "Edilizia Esempio S.r.l.", "importo_preventivo": "95000",
+    "piu_preventivi": False, "operatore_nome": "Edilizia Esempio S.r.l.",
     "dichiara_esperienze": True, "dichiara_congruita": True,
 }  # fmt: skip
 ESTESO = "Lavori di rifacimento della copertura del padiglione principale dell'Ospedale di prova"
@@ -79,7 +79,7 @@ class Controllo(unittest.TestCase):
         errori = P.controlla({}, allegati=0)
         for campo in ("categoria", "natura", "dec_nome", "oggetto_rup", "motivazione", "opzione", "sicurezza",
                       "importo_base", "sconto", "piu_preventivi", "data_completamento", "operatore_nome",
-                      "importo_preventivo", "dichiara_esperienze", "dichiara_congruita", "allegati"):
+                      "dichiara_esperienze", "dichiara_congruita", "allegati"):
             self.assertIn(campo, errori, campo)
         self.assertNotIn("cpv", errori)  # CPV e CCNL li sceglie l'attivatore
         self.assertEqual(P.controlla(COMPLETA, allegati=1), {})
@@ -102,8 +102,12 @@ class Controllo(unittest.TestCase):
         lavori, intellettuali, fornitura = (set(P.campi_visibili(n)) for n in ("lavori", "servizi_intellettuali", "fornitura"))
         self.assertTrue({"cse_nome", "soa_categorie", "iva_percentuale", "manodopera_euro", "oneri_sicurezza"} <= lavori)
         self.assertFalse({"cse_nome", "oneri_sicurezza", "manodopera_euro"} & intellettuali)
-        self.assertIn("oneri_sicurezza", fornitura)
-        self.assertNotIn("manodopera_euro", fornitura)
+        self.assertFalse({"oneri_sicurezza", "manodopera_euro"} & fornitura)  # solo lavori, servizi e posa
+        for natura in ("servizi", "fornitura_posa"):
+            self.assertTrue({"oneri_sicurezza", "manodopera_euro"} <= set(P.campi_visibili(natura)), natura)
+        for natura in P.NATURE:  # DEC, CPV proposto e IVA sempre; l'importo del preventivo è calcolato
+            self.assertTrue({"dec_nome", "cpv_rup", "iva_percentuale", "importo_offerto"} <= set(P.campi_visibili(natura)))
+            self.assertNotIn("importo_preventivo", P.campi_visibili(natura))
         self.assertNotIn("cpv", lavori)
         self.assertNotIn("ccnl", lavori)
         # date prima dei campi condizionali (ordine del modulo)
@@ -159,14 +163,38 @@ class Controllo(unittest.TestCase):
         self.assertIn("numero_preventivi", P.controlla({**COMPLETA, "piu_preventivi": True, "numero_preventivi": 1}))
         self.assertNotIn("numero_preventivi", P.controlla({**COMPLETA, "piu_preventivi": True, "numero_preventivi": 3}))
         self.assertIn("dichiara_congruita", P.controlla({**COMPLETA, "dichiara_congruita": False}))
-        # CUP: obbligatorio con Stato o Regione, ognuno valido
-        self.assertIn("almeno un CUP", P.controlla({**COMPLETA, "finanziamento": "regione"})["cup"])
+        # CUP: può mancare anche con Stato o Regione (22/12/2026); se c'è, ognuno valido
+        self.assertEqual(P.controlla({**COMPLETA, "finanziamento": "regione,stato", "cup": None}), {})
         self.assertIn("X1", P.controlla({**COMPLETA, "cup": ["J91B25000010005", "x1"]})["cup"])
         self.assertEqual(P.controlla({**COMPLETA, "finanziamento": "stato", "cup": ["J91B25000010005"]}), {})
         self.assertEqual(P.codici_cup("j91b25000010005"), ["J91B25000010005"])
         self.assertEqual(P.finanziamenti("regione, stato"), ["stato", "regione"])
         self.assertEqual(P.categorie_soa("og1, os12-a"), ["OG1", "OS12-A"])
         self.assertIn("categoria", P.controlla({**COMPLETA, "categoria": "Q"}))
+
+    def test_correzioni_modulo_2212(self):
+        """DEC sempre obbligatorio, oneri e manodopera (lo zero vale), scadenza con le opzioni successiva, IVA, CPV."""
+        for natura, categoria in (("servizi_intellettuali", "I"), ("fornitura", "F"), ("servizi", "S")):
+            e = P.controlla({**COMPLETA, "categoria": categoria, "natura": natura, "dec_nome": " "})
+            self.assertIn("obbligatorio", e["dec_nome"], natura)
+        senza = P.controlla({**COMPLETA, "oneri_sicurezza": None, "manodopera_euro": None})
+        self.assertEqual(set(senza), {"oneri_sicurezza", "manodopera"})
+        self.assertEqual(P.controlla({**COMPLETA, "oneri_sicurezza": 0}), {})
+        self.assertIn("data_opzione", P.controlla({**COMPLETA, "data_opzione": COMPLETA["data_completamento"]}))
+        self.assertIn("iva_percentuale", P.controlla({**COMPLETA, "iva_percentuale": 21}))
+        self.assertEqual(P.controlla({**COMPLETA, "iva_percentuale": None}), {})  # vale il 22
+        self.assertIn("cpv_rup", P.controlla({**COMPLETA, "cpv_rup": "4526"}))
+        self.assertEqual(P.controlla({**COMPLETA, "cpv_rup": "45261000-4", "oggetto_rup": "Lavori di prova " * 100}), {})
+
+    def test_offerta_a_prezzi_unitari(self):
+        pu = {**COMPLETA, "sconto_tipo": "offerta_pu", "sconto_percentuale": None, "importo_offerto": "92000"}
+        v = P.calcola(pu)
+        self.assertEqual((v["sconto_euro"], v["sconto_percentuale"], v["importo_contrattuale"]),
+                         (Decimal("8000.00"), Decimal("8.0000"), Decimal("97000.00")))  # fmt: skip
+        self.assertEqual(P.controlla(pu), {})
+        self.assertIn("sconto", P.controlla({**pu, "importo_offerto": None}))
+        self.assertIn("sconto", P.controlla({**pu, "importo_offerto": "100001"}))
+        self.assertIn("97.000,00 €", P.dichiarazioni(pu)[1])
 
     def test_dichiarazioni(self):
         testi = P.dichiarazioni(COMPLETA)
@@ -213,19 +241,35 @@ class ControlloImporti(unittest.TestCase):
         esito = P.confronta_importi(COMPLETA, trovati)
         self.assertTrue(esito["coerente"])
         self.assertEqual({v["esito"] for v in esito["voci"]}, {"coerente"})
-        esito = P.confronta_importi({**COMPLETA, "importo_preventivo": "97000"}, trovati)
+        esito = P.confronta_importi({**COMPLETA, "sconto_percentuale": "8"}, trovati)
         self.assertFalse(esito["coerente"])
-        self.assertTrue(any("Importo del preventivo" in m for m in esito["messaggi"]))
+        self.assertTrue(any("mporto contrattuale" in m for m in esito["messaggi"]), esito["messaggi"])
         esito = P.confronta_importi(COMPLETA, trovati, dal_modello={"totale": 96000, "iva_percentuale": 10})
         self.assertEqual(len(esito["messaggi"]), 2)
-        self.assertTrue(any("diverso" in a for a in P.avvisi_modulo({**COMPLETA, "importo_preventivo": "97000"})))
+
+    def test_compila_dal_preventivo(self):
+        letti = P.importi_dal_testo(self.TESTO)
+        campi = P.compila_importi({"natura": "lavori", "iva_percentuale": 22}, letti)
+        self.assertEqual((campi["importo_base"], campi["oneri_sicurezza"], campi["sconto_percentuale"], campi["iva_percentuale"]),
+                         (Decimal("100000.00"), Decimal("5000.00"), Decimal("10"), Decimal("22")))  # fmt: skip
+        self.assertEqual(P.calcola({"natura": "lavori", **campi})["importo_contrattuale"], Decimal("95000.00"))
+        # i campi già scritti restano, a meno di chiederlo; niente oneri nei servizi intellettuali
+        dati = {"natura": "lavori", "importo_base": 1, "oneri_sicurezza": 0, "sconto_euro": 0, "iva_percentuale": 10}
+        self.assertEqual(P.compila_importi(dati, letti), {})
+        self.assertIn("importo_base", P.compila_importi(dati, letti, sostituisci=True))
+        self.assertNotIn("oneri_sicurezza", P.compila_importi({"natura": "servizi_intellettuali"}, letti))
+        # solo il totale: base = totale e nessuno sconto inventato; il totale con l'IVA non conta
+        solo = P.importi_dal_testo("Totale imponibile € 8.000,00\nIVA 10% € 800,00\nTotale IVA inclusa € 8.800,00")
+        campi = P.compila_importi({"natura": "fornitura", "iva_percentuale": 22}, solo)
+        self.assertEqual((campi["importo_base"], campi["iva_percentuale"]), (Decimal("8000.00"), Decimal("10")))
+        self.assertEqual(P.compila_importi({"natura": "lavori"}, P.importi_dal_testo("")), {})
 
     def test_confronto_non_verificabile(self):
         """Un modulo senza importi o un preventivo senza importi non sono «coerenti» (22/12/2026)."""
         trovati = [x["valore"] for x in P.importi_nel_testo(self.TESTO)]
         vuoto = P.confronta_importi({"natura": "servizi_intellettuali"}, trovati)
         self.assertIsNone(vuoto["coerente"])
-        self.assertIn("Nel modulo manca ancora l'importo del preventivo e l'importo contrattuale", vuoto["messaggi"][0])
+        self.assertIn("Nel modulo manca ancora l'importo contrattuale", vuoto["messaggi"][0])
         senza = P.confronta_importi(COMPLETA, [])
         self.assertEqual((senza["coerente"], senza["messaggi"]), (None, [P.NESSUN_IMPORTO]))
         solo_uno = P.confronta_importi({**COMPLETA, "sconto_percentuale": None}, trovati)

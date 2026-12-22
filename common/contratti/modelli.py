@@ -154,11 +154,12 @@ class PropostaContratto(Base):
     tipo_intervento: Mapped[str | None] = mapped_column(String(40))
     oggetto_rup: Mapped[str | None] = mapped_column(Text)
     oggetto_esteso: Mapped[str | None] = mapped_column(Text)
-    oggetto_compatto: Mapped[str | None] = mapped_column(String(25))  # generato dall'oggetto esteso
+    oggetto_compatto: Mapped[str | None] = mapped_column(String(25))  # proposto da AURA, lo rivede l'amministrativo
     oggetto_confermato_il: Mapped[datetime | None] = mapped_column(DateTime)
     motivazione: Mapped[str | None] = mapped_column(Text)
     cup: Mapped[list | None] = mapped_column(JSON)  # codici CUP, il primo è il principale
     cpv: Mapped[str | None] = mapped_column(String(12))
+    cpv_rup: Mapped[str | None] = mapped_column(String(12))  # 0139: proposto dal RUP; `cpv` lo conferma l'attivatore
     cpv_secondari: Mapped[list | None] = mapped_column(JSON)
     finanziamento: Mapped[str | None] = mapped_column(String(40))  # stato, regione, aziendale (con virgole)
     finanziamento_dettaglio: Mapped[str | None] = mapped_column(String(255))
@@ -175,6 +176,7 @@ class PropostaContratto(Base):
     sconto_tipo: Mapped[str | None] = mapped_column(String(12))
     sconto_euro: Mapped[Decimal | None] = mapped_column(Importo)
     sconto_percentuale: Mapped[Decimal | None] = mapped_column(Numeric(7, 4))
+    importo_offerto: Mapped[Decimal | None] = mapped_column(Importo)  # 0139: sconto_tipo «offerta_pu»
     valore_complessivo: Mapped[Decimal | None] = mapped_column(Importo)
     importo_contrattuale: Mapped[Decimal | None] = mapped_column(Importo)
     manodopera_tipo: Mapped[str | None] = mapped_column(String(12))
@@ -189,7 +191,7 @@ class PropostaContratto(Base):
     operatore_nome: Mapped[str | None] = mapped_column(String(255))
     operatore_piva: Mapped[str | None] = mapped_column(String(16))
     operatore_cf: Mapped[str | None] = mapped_column(String(16))
-    importo_preventivo: Mapped[Decimal | None] = mapped_column(Importo)
+    importo_preventivo: Mapped[Decimal | None] = mapped_column(Importo)  # = importo_contrattuale (22/12/2026)
     dichiara_esperienze: Mapped[bool | None] = mapped_column(Boolean)
     dichiara_congruita: Mapped[bool | None] = mapped_column(Boolean)
     controllo_importi: Mapped[dict | None] = mapped_column(JSON)

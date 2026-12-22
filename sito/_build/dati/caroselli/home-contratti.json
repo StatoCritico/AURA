@@ -14,7 +14,7 @@
       "img": "affidamenti/aff-att.webp",
       "alt": "Nuovi affidamenti: affidamenti da attivare e sezione Attivazione con titolo, CPV e CCNL",
       "titolo": "Nuovi affidamenti",
-      "testo": "Il RUP prepara l'affidamento diretto con il modulo e lo invia; l'ufficio amministrativo sceglie CPV e CCNL con le proposte di AURA e crea il contratto con la sua cartella.",
+      "testo": "Il RUP prepara l'affidamento diretto con il modulo e lo invia; l'ufficio amministrativo conferma il CPV, sceglie il CCNL con le proposte di AURA e crea il contratto con la sua cartella.",
       "link": "@/guida/contratti.html#nuovi-affidamenti",
       "etichetta_link": "Nuovi affidamenti nella Guida"
     },

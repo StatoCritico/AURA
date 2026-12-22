@@ -299,7 +299,7 @@ async def riferimenti():
         "etichette_famiglie": ETICHETTE_MACRO,
         # elenchi chiusi dei campi nuovi del contratto (common/contratti/proposte.py, modulo RUP)
         "procedure": [{"codice": k, "nome": v} for k, v in P.PROCEDURE.items()],
-        "finanziamenti": [{"codice": k, "nome": v, "cup_obbligatorio": k in P.CUP_OBBLIGATORIO}
+        "finanziamenti": [{"codice": k, "nome": v}
                           for k, v in P.FINANZIAMENTI.items()],
         "nature": [{"codice": k, "nome": v} for k, v in P.NATURE.items()],
         "sicurezza": [{"codice": o.codice, "nome": o.nome} for o in P.SICUREZZA],

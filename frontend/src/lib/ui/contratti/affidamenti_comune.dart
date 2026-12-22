@@ -26,9 +26,9 @@ const etichetteNature = {
 
 const etichetteStatiProposta = {
   'bozza': 'Bozza',
-  'inviata': 'Inviata',
-  'presa_in_carico': 'Presa in carico',
-  'respinta': 'Respinta',
+  'inviata': 'Inviato',
+  'presa_in_carico': 'Preso in carico',
+  'respinta': 'Respinto',
   'creata': 'Contratto creato',
 };
 
@@ -50,13 +50,13 @@ const etichetteCampiProposta = {
   'cse_esterno': 'CSE dipendente o esterno',
   'soa_categorie': 'Categorie OG/OS',
   'tipo_intervento': 'Tipo di intervento',
-  'oggetto_rup': 'Oggetto',
+  'oggetto_rup': 'Oggetto completo',
   'cup': 'CUP',
   'motivazione': 'Motivazione',
   'finanziamento': 'Finanziamento',
   'opzione': 'Opzioni previste',
-  'data_completamento': 'Fine dell\'affidamento diretto',
-  'data_opzione': 'Data entro cui attivare le opzioni',
+  'data_completamento': 'Data per eseguire le prestazioni',
+  'data_opzione': 'Scadenza con le opzioni (durata totale)',
   'importo_opzioni': 'Importo delle opzioni',
   'sicurezza': 'Sicurezza',
   'importo_base': 'Importo a base d\'asta',
@@ -70,12 +70,13 @@ const etichetteCampiProposta = {
   'operatore_nome': 'Operatore economico',
   'operatore_piva': 'Partita IVA',
   'operatore_cf': 'Codice fiscale',
-  'importo_preventivo': 'Importo del preventivo',
   'dichiara_esperienze': 'Dichiarazione sulle esperienze',
   'dichiara_congruita': 'Dichiarazione di congruità',
   'allegati': 'Preventivo allegato',
-  'oggetto_esteso': 'Titolo (oggetto esteso)',
+  'oggetto_esteso': 'Oggetto completo (titolo)',
   'cpv': 'CPV',
+  'cpv_rup': 'CPV proposto',
+  'oggetto_compatto': 'Oggetto compatto (cartella)',
   'ccnl': 'CCNL',
 };
 

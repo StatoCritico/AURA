@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:atti_pa/api/api_client.dart';
@@ -157,6 +158,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(scelto, isNull);
     expect(find.text('Nessun codice'), findsOneWidget);
+  });
+
+  testWidgets('proposte rapide subito, quelle affinate con un pulsante', (tester) async {
+    final modello = Completer<List<Map>>();
+    await tester.pumpWidget(Provider<ApiClient>.value(
+      value: ApiClient('', client: MockClient((r) async => http.Response('{}', 200))),
+      child: MaterialApp(home: Scaffold(body: DialogoCpv(
+        rapidi: () async => [{'codice': '45261000-4', 'descrizione': 'Coperture', 'punteggio': 0.6, 'fonte': 'lessicale'}],
+        suggerimenti: () => modello.future,
+      ))),
+    )); // fmt: skip
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.textContaining('45261000-4'), findsOneWidget);
+    expect(find.textContaining('sta affinando'), findsOneWidget);
+    modello.complete([{'codice': '45260000-7', 'descrizione': 'Lavori su tetti', 'punteggio': 0.9, 'fonte': 'modello'}]);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('45260000-7'), findsNothing);
+    await tester.tap(find.byKey(const Key('mostra-affinate')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('45260000-7'), findsOneWidget);
   });
 
   testWidgets('avviso ANAC per la natura e campo senza proposte', (tester) async {

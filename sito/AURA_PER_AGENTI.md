@@ -936,23 +936,28 @@ Flusso degli affidamenti diretti (https://aura.statocritico.it/guida/contratti.h
    bozze insieme. La **categoria** decide la **natura**: L lavori, S servizi, I/E/O servizi di natura intellettuale
    (incarichi a professionisti), F chiede «con posa?» (fornitura mera o con posa), R/A/P chiedono la natura;
    **U (utenze) non passa dal modulo**. Lavori: **DL e CSE** (CSE facoltativo con avviso), categorie **OG/OS**
-   multiple (OG1, OG11, OS28, OS30 in cima), tipo di intervento, IVA; altre nature: **DEC**. DL/CSE/DEC sono testo
+   multiple (OG1, OG11, OS28, OS30 in cima), tipo di intervento; altre nature: **DEC**. **DEC/DL sempre obbligatorio.** DL/CSE/DEC sono testo
    libero, con i suggerimenti dell'anagrafica (prima chi ha un incarico in corso da DL o CSE, poi gli altri
    professionisti e i RUP; dall'e-mail si ricava il nome); l'operatore si suggerisce per categoria e si ricava dalla
    partita IVA. Motivazione al massimo 1000
-   caratteri; finanziamento Stato/Regione/Azienda (predefinito Azienda; CUP obbligatorio solo con Stato o Regione);
-   due date: fine dell'affidamento e, con le opzioni, una data successiva per attivarle; documento sulla sicurezza
+   caratteri; finanziamento Stato/Regione/Azienda (predefinito Azienda; CUP facoltativo per tutti);
+   oggetto completo (fino a 2000 caratteri) e **CPV proposto** (facoltativo); due date: quella entro cui eseguire le
+   prestazioni, opzioni escluse, e, con le opzioni, la scadenza con le opzioni (successiva, durata totale); documento sulla sicurezza
    tra le scelte ammesse per la natura.
 2. **Importi**: valore complessivo = base + oneri della sicurezza + opzioni; **soglia 150.000 €, opzioni
-   comprese** (dal valore uguale o superiore l'invio è rifiutato); oneri, sconto ed eventuale manodopera in % (predefinita) o €;
+   comprese** (dal valore uguale o superiore l'invio è rifiutato); oneri e manodopera (obbligatori per lavori, servizi e forniture con posa, assenti
+   negli altri casi) e sconto (sempre obbligatorio) in % (predefinita) o €; sconto anche da **offerta a PU** (totale offerto
+   senza oneri: lo sconto si ricava); IVA 4, 5, 10 o 22% (predefinita 22);
    base d'asta con oneri esclusi o inclusi (% in aggiunta se esclusi, a scorporo se inclusi: 5% → base ribassabile = importo × 100/105);
-   importo contrattuale = base ribassabile − sconto + oneri (senza opzioni). Preventivi allegati (PDF o immagini) con il
+   importo contrattuale = base ribassabile − sconto + oneri (senza opzioni). Allegato il preventivo
+   (PDF o immagine) AURA compila gli importi ancora vuoti; il RUP li controlla. La congruità si dichiara sull'importo
+   contrattuale calcolato. C'è il
    controllo degli importi (coerenti, da verificare, non verificabili): solo avvisi.
 3. **Invia all'ufficio**: tutto controllato (schermata «Da completare»), e-mail agli **Attivatori** (scelti in
    Amministrazione → Gruppi → Destinatari delle e-mail; se nessuno, il gruppo Amministrativi).
 4. **L'attivatore** (permesso «Presa in carico», senza scheda propria) prende in carico o assegna, respinge con il
-   motivo, conferma il **titolo** (con i titoli simili), sceglie **CPV** (principale e secondari) e **CCNL**. **Il
-   RUP non sceglie né CPV né CCNL.**
+   motivo, conferma l'**oggetto completo** (con i titoli simili) e quello **compatto** proposto da AURA, conferma o cambia il **CPV** (principale e secondari) e sceglie il **CCNL**. **Il
+   RUP può proporre il CPV, non sceglie il CCNL.** Un affidamento respinto torna al RUP per e-mail e in cima al suo elenco.
 5. **Crea contratto**: tipo AD, fase istruttoria, sigla dell'attivatore, cartella con la fase **01_Istruttoria**
    (riepilogo del modulo, dichiarazioni di conflitto di interessi di RUP e DEC/DL, preventivi).
 
@@ -1402,7 +1407,7 @@ firewall. https://aura.statocritico.it/installazione.html#rete-uscita
 | RUP | responsabile unico del progetto (D.Lgs. 36/2023) |
 | Assistente al RUP | collega associato a un contratto con gli stessi poteri del RUP su quel contratto |
 | Nuovi affidamenti | scheda di Contratti con il modulo del RUP degli affidamenti diretti e la loro attivazione |
-| Attivatore | addetto dell'ufficio amministrativo che prende in carico un affidamento, sceglie CPV e CCNL e crea il contratto (permesso «Presa in carico») |
+| Attivatore | addetto dell'ufficio amministrativo che prende in carico un affidamento, conferma il CPV, sceglie il CCNL e crea il contratto (permesso «Presa in carico») |
 | CPV | vocabolario comune per gli appalti (codice a 8 cifre + cifra di controllo) |
 | CCNL | contratto collettivo nazionale di lavoro, con il codice dell'Archivio del CNEL |
 | AQ, CA, BG, GS | accordo quadro, contratto applicativo, gara, global service (tipi di contratto con codice proprio) |

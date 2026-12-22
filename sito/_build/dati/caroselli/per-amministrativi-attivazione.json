@@ -16,7 +16,7 @@
       "img": "affidamenti/aff-att-simili.webp",
       "alt": "Titolo con l'elenco dei titoli simili",
       "titolo": "Titolo senza doppioni",
-      "testo": "<span class=\"tasto\">Titoli simili</span> mostra contratti e affidamenti con un titolo vicino: rendilo più preciso, poi <span class=\"tasto\">Conferma il titolo</span>.",
+      "testo": "<span class=\"tasto\">Titoli simili</span> mostra contratti e affidamenti con un titolo vicino: rendilo più preciso, poi <span class=\"tasto\">Conferma l'oggetto</span>.",
       "link": "@/guida/contratti.html#nuovi-affidamenti-da-attivare",
       "etichetta_link": "Il titolo"
     },
@@ -24,7 +24,7 @@
       "img": "affidamenti/aff-cpv-proposte.webp",
       "alt": "Proposte di AURA per il CPV con motivo e pertinenza",
       "titolo": "CPV con le proposte di AURA",
-      "testo": "AURA propone 4-5 codici con il percorso e il motivo; cerchi o sfogli l'albero, che riparte dall'ultimo codice scelto. I CPV secondari si aggiungono uno alla volta.",
+      "testo": "Confermi il codice proposto dal RUP o ne scegli un altro: AURA propone 4-5 codici con il percorso e il motivo; cerchi o sfogli l'albero, che riparte dall'ultimo codice scelto. I CPV secondari si aggiungono uno alla volta.",
       "link": "@/guida/contratti.html#nuovi-affidamenti-cpv",
       "etichetta_link": "Scelta del CPV"
     },

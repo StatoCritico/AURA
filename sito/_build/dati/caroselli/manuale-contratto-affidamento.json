@@ -32,7 +32,7 @@
       "img": "affidamenti/aff-att-cpv-ccnl.webp",
       "alt": "Campi Codice CPV, CPV secondari e CCNL applicato",
       "titolo": "L'ufficio sceglie titolo, CPV e CCNL",
-      "testo": "L'attivatore prende in carico, conferma il titolo e sceglie CPV (principale e secondari) e CCNL partendo dalle proposte di AURA.",
+      "testo": "L'attivatore prende in carico, conferma l'oggetto e il CPV proposto dal RUP (o ne sceglie un altro) e sceglie il CCNL partendo dalle proposte di AURA.",
       "link": "@/guida/contratti.html#nuovi-affidamenti-da-attivare",
       "etichetta_link": "Da attivare"
     },

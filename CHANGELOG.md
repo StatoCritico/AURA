@@ -3,6 +3,25 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 22/12/2026 – Modulo del RUP: correzioni dalle prove
+
+- **Importi dal preventivo**: caricato il preventivo, `POST /contratti/proposte/<id>/compila-importi` compila i campi ancora
+  vuoti (con `sostituisci` anche gli altri) dal modello linguistico o, se non risponde, dalle parole del testo
+  (`importi_dal_testo`, `compila_importi`). La sezione Preventivi è subito dopo DEC/DL.
+- **Date** con tre caselle a discesa; `data_completamento` è la data entro cui eseguire le prestazioni (opzioni escluse),
+  `data_opzione` la scadenza con le opzioni, successiva (durata totale).
+- **DEC/DL** in rosso finché mancano; **CUP** facoltativo anche con Stato o Regione; **IVA** 4, 5, 10 o 22% (predefinita 22)
+  per tutte le nature; **oneri e manodopera** obbligatori per lavori, servizi e forniture con posa, assenti negli altri casi.
+- **Sconto da offerta a PU** (`sconto_tipo` `offerta_pu`, `importo_offerto`). L'importo del preventivo non si reinserisce: la
+  congruità è sull'importo contrattuale calcolato.
+- **CPV proposto dal RUP** (`cpv_rup`, facoltativo): l'amministrativo lo conferma o lo cambia. Le proposte lessicali compaiono
+  subito (`rapido`), quelle affinate dal modello con un pulsante; tempo massimo di 45 secondi per il modello (CPV e CCNL).
+- **Oggetto completo** del RUP fino a 2000 caratteri; l'amministrativo lo rivede e cambia, se serve, l'oggetto compatto.
+- **Respinto**: il motivo è obbligatorio (prima, se era troppo corto, il pulsante non faceva nulla e non lo diceva); e-mail
+  all'indirizzo del modulo e a quello attuale del RUP; in rosso e in cima all'elenco del RUP.
+- Campi in sola lettura con un grigio più leggibile.
+- Migrazione **0139**. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-22_modulo_rup_correzioni.md`.
+
 ## 22/12/2026 – Assistente specialistico: Urbanistica, Fisco, sottoargomenti e normativa di tutte le regioni
 
 - **Due argomenti nuovi**: Urbanistica (governo del territorio, titoli edilizi, vincoli) e Fisco (IVA, tributi e catasto

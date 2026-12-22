@@ -16,9 +16,9 @@ Percorsi sotto `/api/v1/contratti` (`/api/v1/proposte` è già delle proposte de
 - gli **amministrativi** (permesso «Usa» sulla voce `contratti.presa_in_carico`) vedono nella stessa
   pagina gli affidamenti inviati (`GET /proposte?vista=amministrativi`), li **prendono in carico** o li
   **assegnano a un collega**, **confermano il titolo** (oggetto esteso, con l'avviso dei titoli simili
-  `GET /proposte/<id>/titoli-simili`), scelgono **CPV** e **CCNL** con le proposte di AURA
+  `GET /proposte/<id>/titoli-simili`), scelgono **CPV** (quello proposto dal RUP o un altro) e **CCNL** con le proposte di AURA
   (`POST /proposte/<id>/cpv/suggerisci`, `.../ccnl/suggerisci`, pacchetti common.cpv e common.ccnl, e
-  `PUT /proposte/<id>/amministrativo`: il RUP non li indica), li **respingono** al RUP con il motivo o
+  `PUT /proposte/<id>/amministrativo`), li **respingono** al RUP con il motivo o
   **creano il contratto**: riga in `contratti` (il codice lo assegna il trigger), CUP collegati, cartella
   con la fase 01_Istruttoria, riepilogo del modulo, dichiarazioni di conflitto di interessi del RUP e del
   DEC o DL e preventivi spostati lì dall'archivio.
@@ -27,6 +27,9 @@ Percorsi sotto `/api/v1/contratti` (`/api/v1/proposte` è già delle proposte de
 testo libero): gli affidatari di incarichi professionali (contratti I/E o operatori «professionista») con
 un ruolo di direttore dei lavori o di coordinatore per la sicurezza in esecuzione ancora in corso (ruolo
 non chiuso, contratto dell'incarico non in chiusura né revocato).
+
+`POST /proposte/<id>/compila-importi`: dopo il caricamento AURA legge il preventivo e compila gli importi ancora
+vuoti (con `sostituisci` anche gli altri); il RUP li controlla.
 
 `POST /proposte/<id>/controllo-importi`: controllo assistito della coerenza fra gli importi del modulo e
 il preventivo (testo del PDF; con il modello linguistico, se c'è, anche la lettura degli importi): solo
@@ -263,6 +266,7 @@ async def _vista(p: PropostaContratto, *, completa: bool = True) -> dict[str, An
         # il titolo parte dall'oggetto del RUP; il compatto si genera dal titolo
         "oggetto_esteso_proposto": p.oggetto_esteso or p.oggetto_rup,
         "oggetto_compatto_proposto": P.proponi_oggetto_compatto(p.oggetto_esteso or p.oggetto_rup),
+        "iva_percentuale": _num(p.iva_percentuale if p.iva_percentuale is not None else Decimal(P.IVA_PREDEFINITA)),
         "modificabile": _mia(p) and p.stato in MODIFICABILI_DAL_RUP,
         "created_at": _iso(p.created_at), "updated_at": _iso(p.updated_at),
     }  # fmt: skip
@@ -279,6 +283,11 @@ async def _vista(p: PropostaContratto, *, completa: bool = True) -> dict[str, An
         v["campi"] = P.campi_visibili(p.natura)
         v["controllo_importi"] = p.controllo_importi
     return v
+
+
+def _titolo_breve(p: PropostaContratto, massimo: int = 80) -> str:
+    testo = " ".join((p.oggetto_esteso or p.oggetto_rup or "senza oggetto").split())
+    return testo if len(testo) <= massimo else testo[: massimo - 1].rstrip() + "…"
 
 
 def _riassunto(p: PropostaContratto) -> str:
@@ -493,7 +502,8 @@ async def persone_con_ruolo():
 
 class PropostaIn(BaseModel):
     """«Salva»: qualsiasi contenuto parziale; si controllano solo tipi e lunghezze delle colonne. I campi
-    in più (id, stato, errori, cpv, ccnl…) si ignorano: CPV e CCNL li sceglie l'attivatore."""
+    in più (id, stato, errori, cpv, ccnl, importo_preventivo…) si ignorano: il CPV del RUP è `cpv_rup`, quello
+    definitivo e il CCNL li sceglie l'attivatore; l'importo del preventivo è quello contrattuale calcolato."""
 
     model_config = ConfigDict(extra="ignore")
     categoria: str | None = Field(None, max_length=1)
@@ -507,6 +517,7 @@ class PropostaIn(BaseModel):
     soa_categorie: list[str] | str | None = None
     tipo_intervento: str | None = Field(None, max_length=40)
     oggetto_rup: str | None = None
+    cpv_rup: str | None = Field(None, max_length=12)
     motivazione: str | None = Field(None, max_length=P.MAX_MOTIVAZIONE + 200)  # il limite vero lo dice «Invia»
     cup: list[str] | str | None = None  # elenco dei codici CUP (il primo è il principale)
     finanziamento: list[str] | str | None = None
@@ -520,7 +531,8 @@ class PropostaIn(BaseModel):
     oneri_sicurezza_tipo: str | None = Field(None, pattern=r"^(euro|percentuale)$")
     oneri_sicurezza_percentuale: Decimal | None = Field(None, max_digits=7, decimal_places=4)
     oneri_inclusi: bool | None = None  # l'importo a base d'asta comprende gli oneri
-    sconto_tipo: str | None = Field(None, pattern=r"^(euro|percentuale)$")
+    sconto_tipo: str | None = Field(None, pattern=r"^(euro|percentuale|offerta_pu)$")
+    importo_offerto: Decimal | None = Field(None, max_digits=14, decimal_places=2)
     sconto_euro: Decimal | None = Field(None, max_digits=14, decimal_places=2)
     sconto_percentuale: Decimal | None = Field(None, max_digits=7, decimal_places=4)
     manodopera_tipo: str | None = Field(None, pattern=r"^(euro|percentuale)$")
@@ -534,7 +546,6 @@ class PropostaIn(BaseModel):
     operatore_nome: str | None = Field(None, max_length=255)
     operatore_piva: str | None = Field(None, max_length=16)
     operatore_cf: str | None = Field(None, max_length=16)
-    importo_preventivo: Decimal | None = Field(None, max_digits=14, decimal_places=2)
     dichiara_esperienze: bool | None = None
     dichiara_congruita: bool | None = None
     note_rup: str | None = None
@@ -566,7 +577,7 @@ async def _applica(p: PropostaContratto, dati: dict[str, Any]) -> None:
     for k in ("operatore_piva", "operatore_cf"):
         if isinstance(dati.get(k), str):
             dati[k] = "".join(dati[k].split()).upper() or None
-    for k in ("dec_email", "cse_email", "natura", "sicurezza", "tipo_intervento", "dec_nome", "cse_nome",
+    for k in ("dec_email", "cse_email", "natura", "sicurezza", "tipo_intervento", "dec_nome", "cse_nome", "cpv_rup",
               "operatore_nome"):  # fmt: skip
         if isinstance(dati.get(k), str):
             dati[k] = dati[k].strip() or None
@@ -574,7 +585,9 @@ async def _applica(p: PropostaContratto, dati: dict[str, Any]) -> None:
         setattr(p, k, v)
     valori = P.calcola(_dati(p))
     p.valore_complessivo = valori["valore_complessivo"]
-    p.importo_contrattuale = valori["importo_contrattuale"]
+    p.importo_contrattuale = p.importo_preventivo = valori["importo_contrattuale"]
+    if p.iva_percentuale is None:
+        p.iva_percentuale = P.IVA_PREDEFINITA
     if p.oneri_sicurezza_tipo == P.PERCENTUALE:
         p.oneri_sicurezza = valori["oneri_euro"]
     elif p.oneri_sicurezza_tipo == P.EURO:
@@ -583,6 +596,8 @@ async def _applica(p: PropostaContratto, dati: dict[str, Any]) -> None:
         p.sconto_percentuale = _in_colonna(valori["sconto_percentuale"])
     elif p.sconto_tipo == P.PERCENTUALE:
         p.sconto_euro = valori["sconto_euro"]
+    elif p.sconto_tipo == P.OFFERTA_PU:
+        p.sconto_euro, p.sconto_percentuale = valori["sconto_euro"], _in_colonna(valori["sconto_percentuale"])
     if p.manodopera_tipo == P.EURO:
         p.manodopera_percentuale = _in_colonna(valori["manodopera_percentuale"])
     elif p.manodopera_tipo == P.PERCENTUALE:
@@ -615,7 +630,9 @@ async def elenco_proposte():
         q = q.where(PropostaContratto.rup_utente_id == utente().id)
         if stati:
             q = q.where(PropostaContratto.stato.in_(stati))
-        ordine = (PropostaContratto.updated_at.desc(), PropostaContratto.created_at.desc())
+        # prima quelli respinti, da correggere (22/12/2026)
+        ordine = (case((PropostaContratto.stato == RESPINTA, 0), else_=1), PropostaContratto.updated_at.desc(),
+                  PropostaContratto.created_at.desc())
     righe = list(await db().scalars(q.order_by(*ordine)))
     sono_rup = await _rup_attivo(utente().email) is not None
     return {"proposte": [await _vista(p, completa=False) for p in righe], "stati": list(STATI_PROPOSTA),
@@ -887,6 +904,49 @@ async def _rifai_controllo(p: PropostaContratto) -> None:
     p.controllo_importi = _json(await _controllo_importi(p, con_modello=False, letti=(p.controllo_importi or {}).get("letti")))
 
 
+class CompilaIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    sostituisci: bool = False  # anche i campi già compilati
+
+
+@bp.post("/proposte/<proposta_id>/compila-importi")
+@richiede_voce(V_PROPOSTE, G.USA)
+async def compila_importi(proposta_id: str):
+    """AURA legge il preventivo e compila gli importi del modulo (base d'asta, oneri, sconto, manodopera, IVA):
+    con il modello linguistico se risponde, altrimenti dalle parole vicine agli importi. Solo i campi vuoti, a
+    meno di `sostituisci`. Risposta: `compilati` (campo → valore), `messaggio` e il modulo (`proposta`)."""
+    p = await _del_rup_modificabile(proposta_id)
+    sostituisci = (corpo(CompilaIn) if request.get_data() else CompilaIn()).sostituisci
+    allegati = await _allegati(p)
+    testo = "\n".join(a.testo or "" for a in [x for x in allegati if x.tipo == "preventivo"] or allegati)
+    # la lettura del modello può durare: niente transazione aperta (intanto il RUP continua a scrivere e salva)
+    await db().commit()
+    letti = await _importi_dal_modello(testo)
+    p = await _del_rup_modificabile(proposta_id)
+    await db().refresh(p)
+    if p.stato not in MODIFICABILI_DAL_RUP:
+        raise ErroreApi(HTTPStatus.CONFLICT, "Il modulo è stato inviato mentre AURA leggeva il preventivo")
+    nel_testo = P.importi_dal_testo(testo)
+    # quello che il modello non ha trovato lo dicono le parole del testo, se il totale è lo stesso
+    uniti = {**nel_testo, **{k: v for k, v in (letti or {}).items() if v is not None}}
+    campi = P.compila_importi(_dati(p), uniti, sostituisci=sostituisci)
+    if campi:
+        await _applica(p, dict(campi))
+    p.controllo_importi = _json(await _controllo_importi(p, con_modello=False, letti=letti))
+    audit(db(), utente(), "contratti.proposte", p.id, "COMPILA_IMPORTI",
+          {"campi": sorted(campi), "metodo": "modello" if letti else "testo"})  # fmt: skip
+    await db().commit()
+    if campi:
+        messaggio = "AURA ha compilato gli importi trovati nel preventivo: controllali prima di inviare"
+    elif not testo.strip():
+        messaggio = "Il preventivo non si può leggere (scansione, immagine o nessun file): scrivi gli importi a mano"
+    elif not uniti:
+        messaggio = "AURA non ha riconosciuto importi nel preventivo: scrivili a mano"
+    else:
+        messaggio = "Gli importi trovati riguardano campi già compilati: non sono stati cambiati"
+    return {"compilati": _json(campi), "messaggio": messaggio, "proposta": await _vista(p)}
+
+
 @bp.post("/proposte/<proposta_id>/controllo-importi")
 @richiede_voce(V_PROPOSTE, G.MOSTRA)
 async def controllo_importi(proposta_id: str):
@@ -926,6 +986,8 @@ class SuggerisciIn(BaseModel):
     model_config = ConfigDict(extra="ignore")
     testo: str | None = Field(None, max_length=20000)  # testo in più (es. il titolo appena scritto)
     limite: int = Field(5, ge=1, le=10)
+    natura: str | None = Field(None, max_length=30)  # quella a schermo, se non è ancora salvata
+    rapido: bool = False  # solo la ricerca nel vocabolario (subito), senza il modello linguistico
 
 
 async def _suggerisci(proposta_id: str, nome: str, etichetta: str):
@@ -941,16 +1003,17 @@ async def _suggerisci(proposta_id: str, nome: str, etichetta: str):
     contesto = P.testo_per_cpv({}, [a.testo or "" for a in await _allegati(p)]) or None  # testo dei preventivi
     if not testo.strip() and not contesto:
         return {"suggerimenti": [], "testo_usato": "", "messaggio": "Scrivi l'oggetto o allega il preventivo"}
-    opzioni = {"limite": d.limite, "sessione": db(), "contesto": contesto, "llm": risorse().llm}
+    natura = d.natura if d.natura in P.NATURE else p.natura
+    opzioni = {"limite": d.limite, "sessione": db(), "contesto": contesto, "llm": None if d.rapido else risorse().llm}
     if nome == "ccnl":  # i CPV già scelti aiutano a trovare l'attività
-        opzioni["cpv"] = [x for x in [p.cpv, *(p.cpv_secondari or [])] if x] or None
+        opzioni["cpv"] = [x for x in [p.cpv or p.cpv_rup, *(p.cpv_secondari or [])] if x] or None
     try:
-        risultato = modulo.suggerisci(testo, p.natura, **opzioni)
+        risultato = modulo.suggerisci(testo, natura, **opzioni)
     except TypeError:  # versione del pacchetto senza contesto/llm: la forma minima dell'interfaccia
-        risultato = modulo.suggerisci(testo + "\n" + (contesto or ""), p.natura, limite=d.limite, sessione=db())
+        risultato = modulo.suggerisci(testo + "\n" + (contesto or ""), natura, limite=d.limite, sessione=db())
     if inspect.isawaitable(risultato):
         risultato = await risultato
-    return {"suggerimenti": [_vista_suggerimento(s) for s in risultato], "natura": p.natura,
+    return {"suggerimenti": [_vista_suggerimento(s) for s in risultato], "natura": natura,
             "testo_usato": testo[:500]}  # fmt: skip
 
 
@@ -1069,6 +1132,7 @@ class AmministrativoIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     oggetto_esteso: str | None = Field(None, max_length=4000)
     conferma_titolo: bool = False
+    oggetto_compatto: str | None = Field(None, max_length=60)  # nome della cartella; vuoto = la proposta di AURA
     cpv: str | None = Field(None, max_length=12)
     cpv_secondari: list[str] | None = None
     ccnl: str | None = Field(None, max_length=255)
@@ -1079,8 +1143,8 @@ class AmministrativoIn(BaseModel):
 @richiede_voce(V_PRESA, G.USA)
 async def campi_amministrativo(proposta_id: str):
     """I campi dell'attivatore: titolo (oggetto esteso; `conferma_titolo` lo conferma, ed è la conferma
-    richiesta da «Crea contratto»: il compatto si genera dal titolo; un titolo cambiato senza conferma
-    toglie la conferma precedente), CPV principale e secondari, CCNL, note. Risponde con il modulo e i
+    richiesta da «Crea contratto»; un titolo cambiato senza conferma
+    toglie la conferma precedente), oggetto compatto della cartella (proposto da AURA dal titolo), CPV principale e secondari, CCNL, note. Risponde con il modulo e i
     `simili` del titolo."""
     p = await _da_gestire(proposta_id)
     d = corpo(AmministrativoIn).model_dump(exclude_unset=True)
@@ -1093,8 +1157,15 @@ async def campi_amministrativo(proposta_id: str):
             p.oggetto_confermato_il = datetime.now().replace(microsecond=0)
         elif testo != (p.oggetto_esteso or ""):
             p.oggetto_confermato_il = None
+        # il compatto scritto a mano resta; quello proposto segue il titolo
+        if not p.oggetto_compatto or p.oggetto_compatto == P.proponi_oggetto_compatto(p.oggetto_esteso or p.oggetto_rup):
+            p.oggetto_compatto = P.proponi_oggetto_compatto(testo) or None
         p.oggetto_esteso = testo or None
-        p.oggetto_compatto = P.proponi_oggetto_compatto(testo) or None
+    if "oggetto_compatto" in d:
+        compatto = (d["oggetto_compatto"] or "").strip()
+        if compatto and not P.compatto_valido(compatto):
+            return _errore_campi("Oggetto compatto non valido", {"oggetto_compatto": P.COMPATTO_NON_VALIDO})
+        p.oggetto_compatto = compatto or P.proponi_oggetto_compatto(p.oggetto_esteso or p.oggetto_rup) or None
     if "cpv" in d:
         cpv = (d["cpv"] or "").strip() or None
         if cpv and not P.cpv_formato_valido(cpv):
@@ -1130,11 +1201,16 @@ async def respingi_proposta(proposta_id: str):
     p = await _da_gestire(proposta_id)
     p.stato, p.motivo_respinta = RESPINTA, corpo(RespingiIn).motivo.strip()
     avvisi = []
-    if (a := await _avvisa([p.rup_email], "AURA – affidamento da correggere",
+    # l'indirizzo del modulo e quello che il RUP ha oggi (accoda toglie i doppioni)
+    rup = await db().get(User, p.rup_utente_id) if p.rup_utente_id else None
+    destinatari = [x for x in (p.rup_email, rup.email if rup else None) if posta.indirizzo_valido(x)]
+    if (a := await _avvisa(destinatari, f"AURA – affidamento respinto: {_titolo_breve(p)}",
                            f"Il tuo modulo RUP è stato respinto da {utente().nome_completo or utente().username}."
-                           f"\n\nMotivo:\n{p.motivo_respinta}\n\n{_riassunto(p)}\n\nCorreggilo in Contratti → Nuovi "
-                           "affidamenti e premi di nuovo «Invia».\n", f"proposta_contratto:{p.id}")):  # fmt: skip
+                           f"\n\nMotivo:\n{p.motivo_respinta}\n\n{_riassunto(p)}\n\nLo ritrovi in cima a Contratti → "
+                           "Nuovi affidamenti, segnato «Respinto»: correggilo e premi di nuovo «Invia».\n", f"proposta_contratto:{p.id}")):  # fmt: skip
         avvisi.append(a)
+    else:
+        avvisi.append(f"e-mail in partenza per {', '.join(dict.fromkeys(x.lower() for x in destinatari))}")
     audit(db(), utente(), "contratti.proposte", p.id, "RESPINGE")
     await db().commit()
     return {**await _vista(p), "avvisi": avvisi}
@@ -1297,12 +1373,12 @@ def riepilogo_modulo(p: PropostaContratto, codice: str | None) -> list[str]:
                   f"{P.TIPI_INTERVENTO.get(p.tipo_intervento or '', '—')}"]  # fmt: skip
     righe += [f"Oggetto (RUP): {p.oggetto_rup or '—'}", f"Titolo: {p.oggetto_esteso or '—'}",
               f"CUP: {', '.join(P.codici_cup(p.cup)) or '—'}", f"Motivazione: {p.motivazione or '—'}",
-              f"CPV: {p.cpv or '—'}" + (f" (secondari: {', '.join(p.cpv_secondari)})" if p.cpv_secondari else ""),
+              f"CPV: {p.cpv or '—'}" + (f" (proposto dal RUP: {p.cpv_rup})" if p.cpv_rup and p.cpv_rup != p.cpv else "") + (f" (secondari: {', '.join(p.cpv_secondari)})" if p.cpv_secondari else ""),
               f"CCNL: {p.ccnl or '—'}",
               "Finanziamento: " + (", ".join(P.FINANZIAMENTI.get(x, x) for x in P.finanziamenti(p.finanziamento)) or "—"),
-              f"Fine dell'affidamento diretto: {p.data_completamento:%d/%m/%Y}" if p.data_completamento else
-              "Fine dell'affidamento diretto: —",
-              "Opzioni: " + (f"sì, {P.euro(p.importo_opzioni)}, da attivare entro il {p.data_opzione:%d/%m/%Y}"
+              f"Prestazioni da eseguire entro il {p.data_completamento:%d/%m/%Y} (opzioni escluse)" if p.data_completamento
+              else "Prestazioni da eseguire entro il: —",
+              "Opzioni: " + (f"sì, {P.euro(p.importo_opzioni)}, scadenza con le opzioni {p.data_opzione:%d/%m/%Y}"
                              if p.opzione and p.data_opzione else "sì" if p.opzione else "no"),
               "Sicurezza: " + (P.SICUREZZA_PER_CODICE[p.sicurezza].nome if p.sicurezza in P.SICUREZZA_PER_CODICE else "—"),
               f"Importo a base d'asta: {P.euro(p.importo_base)}"
@@ -1313,12 +1389,12 @@ def riepilogo_modulo(p: PropostaContratto, codice: str | None) -> list[str]:
         if p.oneri_inclusi:
             righe.append(f"Importo ribassabile, senza oneri: {P.euro(v['base_ribassabile'])}")
     righe += [f"Valore complessivo stimato: {P.euro(v['valore_complessivo'])}",
-              f"Sconto proposto: {P.euro(v['sconto_euro'])} ({v['sconto_percentuale'] or 0:.2f}%)",
+              f"Sconto proposto: {P.euro(v['sconto_euro'])} ({v['sconto_percentuale'] or 0:.2f}%)"
+              + (f", da offerta a prezzi unitari di {P.euro(p.importo_offerto)}" if p.sconto_tipo == P.OFFERTA_PU else ""),
               f"Importo contrattuale (senza opzioni): {P.euro(v['importo_contrattuale'])}"]  # fmt: skip
     if natura in P.NATURE_MANODOPERA:
         righe.append(f"Costo della manodopera: {P.euro(v['manodopera_euro'])} ({v['manodopera_percentuale'] or 0:.2f}%)")
-    if natura == P.LAVORI:
-        righe.append(f"IVA: {p.iva_percentuale if p.iva_percentuale is not None else '—'}%")
+    righe.append(f"IVA: {p.iva_percentuale if p.iva_percentuale is not None else P.IVA_PREDEFINITA:.0f}%")
     righe += ["Più preventivi richiesti: " + (f"sì ({p.numero_preventivi})" if p.piu_preventivi else "no"),
               f"Operatore economico: {p.operatore_nome or '—'}" + (f", P.IVA {p.operatore_piva}" if p.operatore_piva else ""),
               "Il RUP dichiara che:", *[f"– {x}" for x in P.dichiarazioni(d)]]  # fmt: skip
@@ -1453,7 +1529,7 @@ async def crea_contratto(proposta_id: str):
     colonne = set(await colonne_presenti(s, Contratto))
     if "oggetto_esteso" not in colonne or "natura" not in colonne:
         raise ErroreApi(HTTPStatus.CONFLICT, "Campi nuovi del contratto non ancora nel database: eseguire la migrazione 0120")
-    compatto = P.proponi_oggetto_compatto(p.oggetto_esteso)
+    compatto = p.oggetto_compatto if P.compatto_valido(p.oggetto_compatto) else P.proponi_oggetto_compatto(p.oggetto_esteso)
     valori = P.calcola(_dati(p))
     operatore_id, avviso_operatore = await _operatore(p)
     if avviso_operatore:
@@ -1475,9 +1551,10 @@ async def crea_contratto(proposta_id: str):
         "data_fine": P.data_fine_contratto(_dati(p)), "natura": p.natura, "cpv": p.cpv,
         "cpv_secondari": p.cpv_secondari, "ccnl": p.ccnl, "sicurezza": p.sicurezza,
         "data_opzione": p.data_opzione if p.opzione else None,
+        "iva_percentuale": p.iva_percentuale if p.iva_percentuale is not None else P.IVA_PREDEFINITA,
     }  # fmt: skip
     if p.natura == P.LAVORI:
-        dati |= {"cse_nome": p.cse_nome, "cse_email": p.cse_email, "iva_percentuale": p.iva_percentuale}
+        dati |= {"cse_nome": p.cse_nome, "cse_email": p.cse_email}
     if p.natura in P.NATURE_MANODOPERA:
         dati["importo_manodopera"] = valori["manodopera_euro"]
     if "codice_appalti_id" in colonne:

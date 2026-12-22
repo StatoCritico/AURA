@@ -212,9 +212,9 @@ partendo dalle proposte di AURA e crea il contratto con la sua cartella. Il RUP 
 <thead><tr><th>Stato</th><th>Che cosa vuol dire</th></tr></thead>
 <tbody>
 <tr><td>Bozza</td><td>il RUP lo sta compilando; si salva quante volte serve</td></tr>
-<tr><td>Inviata</td><td>completo e inviato: gli attivatori hanno ricevuto l'e-mail</td></tr>
-<tr><td>Presa in carico</td><td>un attivatore lo sta lavorando (lo ha preso o gli è stato assegnato)</td></tr>
-<tr><td>Respinta</td><td>tornato al RUP con il motivo: si corregge e si invia di nuovo</td></tr>
+<tr><td>Inviato</td><td>completo e inviato: gli attivatori hanno ricevuto l'e-mail</td></tr>
+<tr><td>Preso in carico</td><td>un attivatore lo sta lavorando (lo ha preso o gli è stato assegnato)</td></tr>
+<tr><td>Respinto</td><td>tornato al RUP con il motivo: è in rosso in cima al suo elenco, si corregge e si invia di nuovo</td></tr>
 <tr><td>Contratto creato</td><td>il contratto esiste: codice, cartella e documenti sono pronti</td></tr>
 </tbody>
 </table>
@@ -238,7 +238,8 @@ si perdono. <span class="tasto">Nuovo affidamento</span> ne apre uno. A destra l
 <!-- figura: affidamenti/aff-rup-posa.webp | Categoria F con la domanda Fornitura con posa? | Forniture: con posa o mera fornitura -->
 <p><strong>Persone.</strong> Per i lavori <strong>DL</strong> (direttore dei lavori) e <strong>CSE</strong>
 (coordinatore per la sicurezza, facoltativo con un avviso); per tutte le altre nature il <strong>DEC</strong>
-(direttore dell'esecuzione), con le loro e-mail. Sono caselle di testo libero: possono essere anche persone che non
+(direttore dell'esecuzione), con le loro e-mail. DEC e DL sono <strong>sempre obbligatori</strong>: la casella resta
+rossa finché è vuota. Sono caselle di testo libero: possono essere anche persone che non
 usano AURA. Al clic o mentre scrivi, AURA propone i nomi dell'anagrafica: per DL e CSE prima i
 <strong>professionisti che hanno un incarico in corso</strong> con quel ruolo (vedi
 <a href="#contratti-scheda-contratto-ruoli">Ruoli</a>), poi gli altri professionisti di Operatori e i RUP; se cerchi un
@@ -249,42 +250,50 @@ a CSE si indica se è un <strong>Dipendente</strong> o un <strong>Professionista
 l'invio): cambia la dichiarazione di conflitto di interessi. Chi si sceglie dai suggerimenti è già segnato: esterno se
 viene da Operatori, dipendente se è un RUP.</p>
 <!-- figura: affidamenti/aff-rup-dl.webp | Campo DL con i suggerimenti dall'anagrafica | Suggerimenti per DL, DEC e CSE -->
+<p><strong>Preventivi</strong>, subito dopo le persone: <span class="tasto">Allega il preventivo</span> e <span class="tasto">Altri
+preventivi</span> (PDF o immagini, anche più d'uno). Appena allegato il preventivo, <strong>AURA lo legge e compila gli
+importi</strong> del modulo che trova: base d'asta, oneri della sicurezza, sconto, manodopera e IVA. Riempie solo i campi
+vuoti e intanto puoi continuare a scrivere; controlla sempre i valori prima di inviare. <span class="tasto">Compila gli
+importi dal preventivo</span> rilegge il file e, dopo una conferma, sostituisce anche gli importi già scritti. Le scansioni
+senza testo non si possono leggere: gli importi si scrivono a mano.</p>
+<p>Un clic sull'allegato lo apre in una nuova scheda del browser; la freccia lo scarica, per aprirlo con il programma del
+computer (per esempio Acrobat). Restano nell'archivio di AURA finché il contratto non esiste, poi passano nella sua cartella.
+<span class="tasto">Controlla gli importi con AURA</span> confronta l'importo contrattuale calcolato con quelli del file:
+sono solo avvisi, mai blocchi. L'esito è <strong>coerenti</strong>, <strong>da verificare</strong> se c'è una differenza,
+<strong>non verificabili</strong> se nel modulo mancano gli importi o se AURA non ne ha individuati nel preventivo. Sotto
+l'esito c'è l'elenco degli importi individuati.</p>
+<!-- figura: affidamenti/aff-rup-preventivi.webp | Sezione Preventivi con il preventivo allegato, Compila gli importi e Controlla gli importi con AURA | Preventivi: AURA compila e controlla gli importi -->
 <p><strong>Solo per i lavori</strong>: <strong>Categorie OG/OS</strong>, a scelta multipla, con le più frequenti
-(OG1, OG11, OS28, OS30) in cima e poi l'elenco completo; <strong>Tipo di intervento</strong>; <strong>IVA
-applicata</strong>.</p>
+(OG1, OG11, OS28, OS30) in cima e poi l'elenco completo; <strong>Tipo di intervento</strong>.</p>
 <!-- figura: affidamenti/aff-rup-soa.webp | Finestra Categorie OG/OS con le più frequenti in cima | Categorie OG/OS -->
-<p><strong>Oggetto e motivazione</strong>: oggetto, CUP (uno o più; obbligatorio solo con finanziamento Stato o
-Regione), motivazione (al massimo 1000 caratteri: perché si affida e, se non è solo il prezzo, il criterio di scelta
+<p><strong>Oggetto e motivazione</strong>: l'<strong>oggetto completo</strong>, scritto per intero come deve comparire negli
+atti (fino a 2000 caratteri; quello compatto della cartella lo prepara l'ufficio amministrativo), il <strong>CPV
+proposto</strong> (facoltativo, con le proposte di AURA: l'ufficio lo conferma o lo cambia), il CUP se c'è (uno o più), la motivazione (al massimo 1000 caratteri: perché si affida e, se non è solo il prezzo, il criterio di scelta
 del preventivo), <strong>Finanziamento</strong> Stato / Regione / Azienda (predefinito Azienda).</p>
 <p><strong>Opzioni e date</strong>: se sono previste opzioni (parti dell'affidamento attivate in seguito su
-richiesta), la <strong>fine dell'affidamento diretto</strong> e, con le opzioni, una seconda data
-<strong>successiva</strong> entro cui attivarle.</p>
+richiesta), la <strong>data entro cui eseguire le prestazioni</strong> (opzioni escluse) e, con le
+opzioni, la <strong>scadenza con le opzioni</strong>: è successiva alla prima e corrisponde alla durata totale. Se le opzioni
+si attivano troppo tardi si fa una proroga. Le date si scelgono da tre caselle: giorno, mese e anno.</p>
 <p><strong>Sicurezza</strong>: il documento sulla sicurezza, con le sole scelte ammesse per la natura e i loro
 avvisi (PSC per i lavori, DUVRI specifico o semplificato, informative per forniture e servizi intellettuali,
 dichiarazione di esclusione).</p>
 <p><strong>Importi</strong>: base d'asta, con la scelta <strong>Oneri esclusi / Oneri inclusi</strong>, oneri della
-sicurezza (non per i servizi intellettuali), importo delle opzioni; AURA calcola il <strong>valore complessivo</strong>,
-lo sconto, l'<strong>importo contrattuale</strong> e il costo della manodopera (per lavori, servizi e forniture con
-posa). Oneri, sconto e manodopera si scrivono in <strong>percentuale</strong> (predefinita) o in euro; la
+sicurezza, importo delle opzioni; AURA calcola il <strong>valore complessivo</strong>,
+lo sconto, l'<strong>importo contrattuale</strong> e il costo della manodopera. Oneri e manodopera sono <strong>obbligatori per lavori, servizi e
+forniture con posa</strong> (anche zero); per servizi intellettuali e mere forniture non ci sono. Oneri, sconto e manodopera si scrivono in <strong>percentuale</strong> (predefinita) o in euro; la
 percentuale degli oneri è riferita all'importo ribassabile: con «Oneri esclusi» si calcola in aggiunta, con «Oneri
-inclusi» a scorporo (5%: importo ribassabile = importo × 100/105). È l'importo ribassabile quello su cui si calcola lo sconto e che va nel contratto. La <strong>soglia di 150.000 €</strong> vale sul valore complessivo,
+inclusi» a scorporo (5%: importo ribassabile = importo × 100/105). È l'importo ribassabile quello su cui si calcola lo sconto e che va nel contratto. Lo
+<strong>sconto</strong> è sempre obbligatorio (anche zero): in euro, in percentuale o con <strong>Offerta a PU</strong> (prezzi
+unitari), dove si scrive l'importo totale offerto, senza oneri della sicurezza e IVA, e AURA ricava lo sconto. L'<strong>IVA</strong>
+si sceglie fra 4, 5, 10 e 22% (predefinita 22). La <strong>soglia di 150.000 €</strong> vale sul valore complessivo,
 <strong>opzioni comprese</strong> (base + oneri + opzioni): oltre la soglia l'importo diventa rosso e l'invio è
 bloccato.</p>
 <!-- figura: affidamenti/aff-rup-importi.webp | Sezione Importi con i valori calcolati | Gli importi calcolati -->
-<p><strong>Preventivi</strong>: <span class="tasto">Allega il preventivo</span> e <span class="tasto">Altri
-preventivi</span> (PDF o immagini, anche più d'uno). Un clic sull'allegato lo apre in una nuova scheda del browser; la
-freccia lo scarica, per aprirlo con il programma del computer (per esempio Acrobat). Restano nell'archivio di AURA finché il contratto non esiste,
-poi passano nella sua cartella. AURA confronta gli importi del modulo con quelli letti nel preventivo e con
-<span class="tasto">Controlla gli importi con AURA</span> usa anche il modello di IA, se configurato: sono solo
-avvisi, mai blocchi. L'esito è <strong>coerenti</strong> solo se l'importo del preventivo e quello contrattuale ci sono
-e si ritrovano nel file; <strong>da verificare</strong> se c'è una differenza; <strong>non verificabili</strong> se nel
-modulo mancano gli importi o se AURA non ne ha individuati nel preventivo. Sotto l'esito c'è l'elenco degli importi
-individuati. Le scansioni senza testo vanno controllate a mano.</p>
-<!-- figura: affidamenti/aff-rup-preventivi.webp | Sezione Preventivi con il preventivo allegato e Controlla gli importi con AURA | Preventivi e controllo degli importi -->
 <p><strong>Operatore economico e dichiarazioni</strong>: ragione sociale, con i suggerimenti da Operatori (prima chi ha
 già contratti della categoria dell'affidamento), partita IVA e codice fiscale facoltativi (scritti per intero,
-compilano gli altri dati dell'operatore se è nell'anagrafica), importo del preventivo, le due dichiarazioni del RUP (esperienze pregresse dell'operatore, congruità del
-preventivo) e le note per l'ufficio.</p>
+compilano gli altri dati dell'operatore se è nell'anagrafica), le due dichiarazioni del RUP (esperienze pregresse dell'operatore, congruità del
+preventivo) e le note per l'ufficio. L'importo dichiarato congruo è quello contrattuale calcolato: al netto dello sconto, con
+gli oneri della sicurezza e senza opzioni; non si riscrive.</p>
 <p><strong>Comandi</strong>: <span class="tasto">Salva</span> funziona sempre. <span class="tasto">Invia
 all'ufficio</span> controlla tutto: i campi mancanti diventano rossi e si apre la schermata
 <strong>«Da completare prima dell'invio»</strong> con l'elenco di quello che manca e dei controlli non superati. Se
@@ -301,10 +310,11 @@ vedono in sola lettura; sopra c'è la sezione <strong>Attivazione (ufficio ammin
 <ol>
 <li><span class="tasto">Prendi in carico</span>, oppure <span class="tasto">Assegna a collega</span> (fra gli
 attivatori e gli amministrativi che hanno una sigla per i contratti).</li>
-<li><strong>Titolo (oggetto esteso)</strong>: si parte dall'oggetto del RUP; sotto c'è il nome della cartella che
-ne verrà. <span class="tasto">Titoli simili</span> cerca fra contratti e affidamenti quelli con un titolo vicino,
-con il punteggio: se ce ne sono, rendi il titolo più preciso. Poi <span class="tasto">Conferma il titolo</span>.</li>
-<li><strong>Codice CPV</strong> principale con <span class="tasto">Scegli</span> e i <strong>CPV secondari</strong>
+<li><strong>Oggetto completo</strong> (il titolo): è quello scritto dal RUP, da rivedere. L'<strong>oggetto
+compatto</strong>, al massimo 25 lettere e cifre per il nome della cartella, lo propone AURA e si può cambiare. <span class="tasto">Titoli simili</span> cerca fra contratti e affidamenti quelli con un titolo vicino,
+con il punteggio: se ce ne sono, rendi il titolo più preciso. Poi <span class="tasto">Conferma l'oggetto</span>.</li>
+<li><strong>Codice CPV</strong> principale: <span class="tasto">Usa questo codice</span> conferma quello proposto dal RUP,
+<span class="tasto">Scegli</span> ne prende un altro; i <strong>CPV secondari</strong> si aggiungono
 con <span class="tasto">Aggiungi CPV secondario</span>, uno alla volta (vedi <a href="#nuovi-affidamenti-cpv">Scelta del
 CPV</a>).</li>
 <li><strong>CCNL applicato</strong> (vedi <a href="#nuovi-affidamenti-ccnl">Scelta del CCNL</a>).</li>
@@ -320,8 +330,8 @@ nascita, codice fiscale e struttura dall'anagrafica dei RUP; per gli esterni cod
 iscrizione da Operatori. Quello che manca resta «……», da completare prima della firma, e compare fra gli avvisi. Se
 manca qualcosa (titolo non confermato, CPV, CCNL, sigla) compare l'elenco di quello che manca.</li>
 </ol>
-<p><span class="tasto">Respingi</span> rimanda l'affidamento al RUP con il motivo (il RUP riceve un'e-mail e lo
-ritrova modificabile). <span class="tasto">Salva</span> tiene titolo, CPV e CCNL senza creare il contratto.</p>
+<p><span class="tasto">Respingi</span> rimanda l'affidamento al RUP: il motivo è obbligatorio. Il RUP riceve
+un'e-mail e lo ritrova in cima ai suoi affidamenti, segnato <strong>Respinto</strong>, da correggere. <span class="tasto">Salva</span> tiene oggetto, CPV e CCNL senza creare il contratto.</p>
 <!-- figura: affidamenti/aff-att-simili.webp | Titolo con l'elenco dei titoli simili e il punteggio | Titoli simili -->
 <!-- figura: affidamenti/aff-creato.webp | Affidamento con il contratto 26L11 creato | Il contratto creato -->
 
@@ -331,7 +341,8 @@ ritrova modificabile). <span class="tasto">Salva</span> tiene titolo, CPV e CCNL
 <ul>
 <li><strong>Proposte di AURA</strong>: 4-5 codici calcolati dall'oggetto, dalla motivazione, dalle categorie OG/OS,
 dalla natura e dal testo dei preventivi, ognuno con il percorso, il motivo, le parole trovate e la pertinenza.
-<span class="tasto">Ricalcola</span> le ricalcola dopo aver cambiato il titolo.</li>
+Le prime compaiono subito; intanto AURA le affina con il modello di IA e, quando è pronta, compare
+<span class="tasto">Mostra le proposte affinate da AURA</span>. <span class="tasto">Ricalcola</span> le ricalcola dopo aver cambiato il titolo.</li>
 <li><strong>Cerca</strong>: per parole o per codice (meglio più parole), anche solo fra i codici della natura.</li>
 <li><strong>Albero</strong>: divisione, gruppo, classe, categoria, sottocategoria.</li>
 </ul>

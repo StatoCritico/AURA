@@ -28,7 +28,7 @@ void main() {
       {'codice': 'lavori', 'nome': 'Lavori', 'campi': ['dec_nome', 'cse_nome', 'soa_categorie', 'iva_percentuale',
           'oneri_sicurezza', 'manodopera_euro', 'tipo_intervento']}, // fmt: skip
       {'codice': 'servizi_intellettuali', 'nome': 'Servizi intellettuali', 'campi': ['dec_nome']},
-      {'codice': 'fornitura', 'nome': 'Fornitura', 'campi': ['dec_nome', 'oneri_sicurezza']},
+      {'codice': 'fornitura', 'nome': 'Fornitura', 'campi': ['dec_nome']},
       {'codice': 'fornitura_posa', 'nome': 'Fornitura con posa', 'campi': ['dec_nome', 'oneri_sicurezza', 'manodopera_euro']},
     ],
     'sicurezza': [
@@ -76,7 +76,7 @@ void main() {
   Future<List<String>> monta(WidgetTester tester,
       {String stato = 'bozza', bool sonoRup = true, bool amministrativo = false, Map<String, dynamic> altri = const {},
        Map<String, Object?>? corpi}) async { // fmt: skip
-    tester.view.physicalSize = const Size(2400, 2400);
+    tester.view.physicalSize = const Size(2400, 4000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final chiamate = <String>[];
@@ -138,6 +138,13 @@ void main() {
           ],
         }),
         ('POST', '/api/v1/contratti/proposte/p1/controllo-importi') => json({'coerente': null, 'messaggi': <String>[]}),
+        ('POST', '/api/v1/contratti/proposte/p1/allegati') || ('POST', '/api/v1/contratti/proposte/p1/compila-importi') => json({
+          'compilati': {'importo_base': 100000, 'oneri_sicurezza': 5000, 'iva_percentuale': 10},
+          'messaggio': 'AURA ha compilato gli importi',
+          'proposta': modulo(stato, {...altri, 'importo_base': 100000, 'oneri_sicurezza_tipo': 'euro', 'oneri_sicurezza': 5000,
+              'sconto_tipo': 'percentuale', 'sconto_percentuale': 10, 'iva_percentuale': 10}),
+        }),
+        ('POST', '/api/v1/contratti/proposte/p1/respingi') => json(modulo('respinta', {...altri, 'avvisi': <String>[]})),
         ('GET', '/api/v1/contratti/proposte/p1/titoli-simili') => json({
           'simili': [{'tipo': 'contratto', 'codice': '25L07', 'titolo': 'Rifacimento copertura padiglione', 'punteggio': 0.82}],
         }),
@@ -175,6 +182,8 @@ void main() {
     expect(calcolaImporti({...perc, 'oneri_inclusi': true}, oneri: true, manodopera: false)['base_ribassabile'], 95238.1);
     expect(tipoValore({'sconto_euro': 10}, 'sconto'), 'euro'); // modulo di prima
     expect(tipoValore({}, 'sconto'), 'percentuale');
+    final pu = calcolaImporti({...d, 'sconto_tipo': 'offerta_pu', 'importo_offerto': 92000}, oneri: true, manodopera: true);
+    expect((pu['sconto_euro'], pu['sconto_percentuale'], pu['importo_contrattuale']), (8000, 8, 97000));
     expect(euro(1234567.5), '1.234.567,50 €');
     expect(proponiCompatto('Rifacimento della copertura'), 'RifacimentoCopertura');
     expect(numeroDaTesto('100.000'), 100000);
@@ -185,10 +194,10 @@ void main() {
     final chiamate = await monta(tester);
     await tester.tap(find.byKey(const Key('voce-p1')));
     await tester.pumpAndSettle();
-    expect(find.text('DL – direttore dei lavori'), findsOneWidget);
+    expect(find.text('DL – direttore dei lavori (obbligatorio)'), findsOneWidget);
     expect(find.byKey(const Key('campo-cse_nome')), findsOneWidget);
     expect(find.byKey(const Key('scelta-soa')), findsOneWidget);
-    expect(find.byKey(const Key('campo-iva_percentuale')), findsOneWidget);
+    expect(find.byKey(const ValueKey('iva-22')), findsOneWidget);
     expect(find.byKey(const Key('campo-cpv')), findsNothing); // CPV e CCNL non sono del RUP
     // importi: valore complessivo e importo contrattuale mentre si scrive
     await tester.enterText(find.byKey(const Key('campo-importo_base')), '100.000');
@@ -206,7 +215,7 @@ void main() {
     expect(find.text('Allega il preventivo'), findsWidgets);
     await tester.tap(find.text('Ho capito'));
     await tester.pumpAndSettle();
-    expect(erroreDi(tester, 'dec_nome'), 'Indica il DEC (o il DL per i lavori)');
+    expect(erroreDi(tester, 'dec_nome'), 'Indica il DL: è obbligatorio');
   });
 
   testWidgets('lavori: DL e CSE con l\'autocompletamento, la casella resta libera', (tester) async {
@@ -309,12 +318,101 @@ void main() {
     await tester.tap(find.byKey(const Key('voce-p1')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('scelta-posa')), findsOneWidget);
-    expect(find.text('DEC – direttore dell\'esecuzione'), findsOneWidget);
+    expect(find.text('DEC – direttore dell\'esecuzione (obbligatorio)'), findsOneWidget);
     expect(find.byKey(const Key('campo-cse_nome')), findsNothing);
     await tester.tap(find.text('Sì, con posa'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tipo-manodopera')), findsOneWidget);
     expect(find.byKey(const Key('tipo-oneri_sicurezza')), findsOneWidget);
+  });
+
+  testWidgets('DL in rosso finché manca; date con tre tendine; offerta a PU; importi compilati dal preventivo', (tester) async {
+    final corpi = <String, Object?>{};
+    await monta(tester, corpi: corpi, altri: {
+      'opzione': true, 'data_completamento': '2027-01-31',
+      'allegati': [{'id': 'a1', 'nome_file': 'preventivo.pdf', 'tipo_nome': 'Preventivo', 'mime': 'application/pdf', 'testo_estratto': true}],
+    }); // fmt: skip
+    await tester.tap(find.byKey(const Key('voce-p1')));
+    await tester.pumpAndSettle();
+    // DL: rosso da subito, poi via col nome e di nuovo rosso se si svuota
+    expect(erroreDi(tester, 'dec_nome'), isNotNull);
+    await tester.enterText(find.byKey(const Key('campo-dec_nome')), 'Geom. Libero Nome');
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(erroreDi(tester, 'dec_nome'), isNull);
+    await tester.enterText(find.byKey(const Key('campo-dec_nome')), '');
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(erroreDi(tester, 'dec_nome'), isNotNull);
+    // i preventivi stanno subito dopo il DL, prima dei dati dei lavori e dell'oggetto
+    double y(Finder f) => tester.getTopLeft(f).dy;
+    expect(y(find.byKey(const Key('campo-dec_nome'))) < y(find.text('Preventivi')), isTrue);
+    expect(y(find.text('Preventivi')) < y(find.byKey(const Key('campo-cse_nome'))), isTrue);
+    expect(find.byKey(const Key('campo-importo_preventivo')), findsNothing);
+    // data: il mese cambia e il giorno 31 diventa l'ultimo di febbraio
+    Future<void> scegli(String chiave, String voce) async {
+      await tester.ensureVisible(find.byKey(ValueKey(chiave)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey(chiave)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(voce).last);
+      await tester.pumpAndSettle();
+    }
+
+    await scegli('data-data_completamento-Mese-1', 'febbraio');
+    expect(find.byKey(const ValueKey('data-data_completamento-Giorno-28')), findsOneWidget);
+    // la seconda data vale solo quando ci sono giorno, mese e anno
+    await scegli('data-data_opzione-Giorno-null', '5');
+    await scegli('data-data_opzione-Mese-null', 'marzo');
+    await scegli('data-data_opzione-Anno-null', '${DateTime.now().year + 2}');
+    // importi dal preventivo
+    await tester.ensureVisible(find.byKey(const Key('compila-importi')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('compila-importi')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FilledButton).last);
+    await tester.pumpAndSettle();
+    expect(corpi['POST /api/v1/contratti/proposte/p1/compila-importi'], {'sostituisci': true});
+    final salvato = corpi['PUT /api/v1/contratti/proposte/p1'] as Map;
+    expect((salvato['data_completamento'], salvato['data_opzione']), ('2027-02-28', '${DateTime.now().year + 2}-03-05'));
+    expect(tester.widget<TextField>(find.byKey(const ValueKey('campo-importo_base'))).controller!.text, contains('100'));
+    expect(find.byKey(const ValueKey('iva-10')), findsOneWidget);
+    expect(find.textContaining('per l\'importo di 95.000,00 €'), findsOneWidget); // congruità: importo dal calcolo
+    // offerta a prezzi unitari
+    await tester.ensureVisible(find.text('Offerta a PU'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Offerta a PU'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('campo-importo_offerto')), '92000');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('per l\'importo di 97.000,00 €'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('respinto: in rosso nell\'elenco del RUP col motivo; il motivo è obbligatorio per respingere', (tester) async {
+    await monta(tester, stato: 'respinta', altri: {'motivo_respinta': 'Manca il secondo preventivo'});
+    expect(find.textContaining('Respinto', findRichText: true), findsWidgets);
+    expect(find.textContaining('Manca il secondo preventivo', findRichText: true), findsWidgets);
+    final corpi = <String, Object?>{};
+    await monta(tester, stato: 'presa_in_carico', sonoRup: false, amministrativo: true, corpi: corpi,
+        altri: {'cpv_rup': '45261000-4', 'oggetto_compatto': 'Copertura'}); // fmt: skip
+    await tester.pumpWidget(const SizedBox());
+    await monta(tester, stato: 'presa_in_carico', sonoRup: false, amministrativo: true, corpi: corpi,
+        altri: {'cpv_rup': '45261000-4', 'oggetto_compatto': 'Copertura'}); // fmt: skip
+    await tester.tap(find.byKey(const Key('voce-p1')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byKey(const ValueKey('campo-oggetto_compatto'))).controller!.text, 'Copertura');
+    await tester.tap(find.byKey(const Key('conferma-cpv-rup')));
+    await tester.pumpAndSettle();
+    expect(find.text('confermato'), findsOneWidget);
+    await tester.tap(find.text('Respingi'));
+    await tester.pumpAndSettle();
+    final pulsante = find.byKey(const Key('conferma-respinta'));
+    expect(tester.widget<FilledButton>(pulsante).onPressed, isNull);
+    await tester.enterText(find.byKey(const Key('motivo-respinta')), 'Manca il DUVRI');
+    await tester.pump();
+    await tester.tap(pulsante);
+    await tester.pumpAndSettle();
+    expect(corpi['POST /api/v1/contratti/proposte/p1/respingi'], {'motivo': 'Manca il DUVRI'});
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('servizi intellettuali: niente oneri né manodopera', (tester) async {

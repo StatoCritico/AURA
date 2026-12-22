@@ -18,7 +18,7 @@
 | RUP | responsabile unico del progetto (D.Lgs. 36/2023) |
 | Assistente al RUP | collega associato a un contratto con gli stessi poteri del RUP su quel contratto |
 | Nuovi affidamenti | scheda di Contratti con il modulo del RUP degli affidamenti diretti e la loro attivazione |
-| Attivatore | addetto dell'ufficio amministrativo che prende in carico un affidamento, sceglie CPV e CCNL e crea il contratto (permesso «Presa in carico») |
+| Attivatore | addetto dell'ufficio amministrativo che prende in carico un affidamento, conferma il CPV, sceglie il CCNL e crea il contratto (permesso «Presa in carico») |
 | CPV | vocabolario comune per gli appalti (codice a 8 cifre + cifra di controllo) |
 | CCNL | contratto collettivo nazionale di lavoro, con il codice dell'Archivio del CNEL |
 | AQ, CA, BG, GS | accordo quadro, contratto applicativo, gara, global service (tipi di contratto con codice proprio) |

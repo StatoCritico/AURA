@@ -24,6 +24,7 @@ inventare codici; la richiesta rispetta l'instradamento della riservatezza e si 
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 from collections import defaultdict
@@ -38,6 +39,7 @@ log = logging.getLogger("common.ccnl")
 
 ROSA = 12  # candidati mandati al modello
 MAX_TESTO_LLM = 2500
+TEMPO_MODELLO = 45  # secondi: oltre, restano le proposte già calcolate (22/12/2026: la finestra girava a vuoto)
 MAX_CONTESTO_LLM = 3000
 PESO_CONTESTO = 0.5  # parole del preventivo rispetto a oggetto e motivazione
 PESO_NATURA = 0.55
@@ -364,7 +366,7 @@ async def suggerisci(testo: str, natura: str | None, cpv: str | list[str] | None
     if llm is None or not rosa:
         return proposte
     try:
-        return await _riordina(llm, el, testo or "", contesto, natura, _lista_cpv(cpv), rosa[:ROSA], a, proposte, limite)
+        return await asyncio.wait_for(_riordina(llm, el, testo or "", contesto, natura, _lista_cpv(cpv), rosa[:ROSA], a, proposte, limite), TEMPO_MODELLO)
     except Exception as e:  # noqa: BLE001 - il modello è facoltativo: restano le proposte calcolate
         log.warning("Riordino dei CCNL con il modello non riuscito (%s): proposte calcolate", type(e).__name__)
         return proposte

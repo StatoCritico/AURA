@@ -783,6 +783,12 @@ import protetto). Decisioni e domande aperte: note di lavoro dell'agente RUP.
   aggiunta se esclusi, a scorporo 100/105 se inclusi) o in euro,
   esclusi o inclusi nella base d'asta: `calcola()` dà `base_ribassabile`, che va in `contratti.importo_base`;
   `confronta_importi` a tre esiti (vero, falso, None = non verificabile); allegati apribili nel browser o scaricabili;
+- **22/12/2026, seconda richiesta** (supera quanto scritto sopra dove diverso): CUP mai obbligatorio; CPV proposto dal RUP
+  (`cpv_rup`, facoltativo: `cpv` resta la scelta dell'attivatore); oggetto completo dal RUP e compatto dall'attivatore;
+  IVA per tutte le nature; oneri e manodopera solo per `NATURE_ONERI` (L, S, F con posa), lo zero vale; offerta a PU =
+  totale offerto senza oneri né IVA; `importo_preventivo` = importo contrattuale calcolato, non è più un campo del modulo;
+  importi compilati dal preventivo solo nei campi vuoti; `data_completamento` = fine delle prestazioni senza opzioni,
+  `data_opzione` = durata totale (proroga se le opzioni si attivano tardi);
 - **Da verificare in futuro – codice ATECO**: l'all. I.01 art. 2 del d.lgs. 36/2023 chiede di indicare nei bandi
   anche il codice ATECO dell'attività; per ora **non si salva** (AURA conosce le attività ATECO collegate al CCNL
   scelto, `ccnl_ateco`: si potrà proporre accanto al CCNL e salvarlo nel contratto se servirà).

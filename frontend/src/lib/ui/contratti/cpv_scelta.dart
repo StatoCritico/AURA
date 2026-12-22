@@ -16,12 +16,21 @@ import 'cpv_api.dart';
 /// che compone oggetto, motivazione e preventivi); restituisce le mappe di `SuggerimentoCpv.come_dict()`.
 class CampoCpv extends StatefulWidget {
   const CampoCpv(
-      {super.key, required this.valore, this.natura, required this.onChanged, this.suggerimenti, this.posizione});
+      {super.key, required this.valore, this.natura, required this.onChanged, this.suggerimenti, this.rapidi, this.posizione,
+       this.abilitato = true, this.etichetta = 'Codice CPV', this.aiuto}); // fmt: skip
 
   final String? valore;
   final String? natura;
   final void Function(String? codice) onChanged;
+
+  /// false: il codice si vede ma non si cambia.
+  final bool abilitato;
+  final String etichetta;
+  final String? aiuto;
   final Future<List<Map>> Function()? suggerimenti;
+
+  /// Le proposte della sola ricerca nel vocabolario: arrivano subito, intanto il modello linguistico le affina.
+  final Future<List<Map>> Function()? rapidi;
 
   /// Dove riaprire l'albero (l'ultimo codice scelto); se manca, il codice del campo.
   final String? posizione;
@@ -82,6 +91,7 @@ class _CampoCpvState extends State<CampoCpv> {
         natura: widget.natura,
         valore: widget.valore,
         suggerimenti: widget.suggerimenti,
+        rapidi: widget.rapidi,
         posizione: widget.posizione ?? widget.valore);
     if (scelto != null && scelto != widget.valore) widget.onChanged(scelto);
   }
@@ -100,11 +110,11 @@ class _CampoCpvState extends State<CampoCpv> {
     ];
     return InputDecorator(
       decoration: InputDecoration(
-        labelText: 'Codice CPV',
-        helperText: codice == null ? 'Scegliere il codice con «Scegli»: AURA propone i più probabili' : null,
+        labelText: widget.etichetta,
+        helperText: widget.aiuto != null ? widget.aiuto : codice == null ? 'Scegliere il codice con «Scegli»: AURA propone i più probabili' : null,
         errorText: avvisi.isEmpty ? null : avvisi.join(' '),
         errorMaxLines: 4,
-        suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
+        suffixIcon: !widget.abilitato ? null : Row(mainAxisSize: MainAxisSize.min, children: [
           if (codice != null)
             IconButton(tooltip: 'Togli il codice', icon: const Icon(Icons.clear), onPressed: () => widget.onChanged(null)),
           TextButton.icon(onPressed: _scegli, icon: const Icon(Icons.account_tree_outlined), label: const Text('Scegli')),
@@ -142,18 +152,19 @@ class PercorsoCpv extends StatelessWidget {
 /// Apre il dialogo di scelta: restituisce il codice scelto («45331000-6») o null se annullato.
 /// Con [posizione] (l'ultimo codice scelto) si apre sull'albero posizionato su quel codice.
 Future<String?> mostraSceltaCpv(BuildContext context,
-        {String? natura, String? valore, Future<List<Map>> Function()? suggerimenti, String? posizione}) =>
+        {String? natura, String? valore, Future<List<Map>> Function()? suggerimenti, Future<List<Map>> Function()? rapidi, String? posizione}) =>
     showDialog<String>(
       context: context,
-      builder: (c) => DialogoCpv(natura: natura, valore: valore, suggerimenti: suggerimenti, posizione: posizione),
+      builder: (c) => DialogoCpv(natura: natura, valore: valore, suggerimenti: suggerimenti, rapidi: rapidi, posizione: posizione),
     );
 
 class DialogoCpv extends StatefulWidget {
-  const DialogoCpv({super.key, this.natura, this.valore, this.suggerimenti, this.posizione});
+  const DialogoCpv({super.key, this.natura, this.valore, this.suggerimenti, this.rapidi, this.posizione});
 
   final String? natura;
   final String? valore;
   final Future<List<Map>> Function()? suggerimenti;
+  final Future<List<Map>> Function()? rapidi;
 
   /// L'ultimo codice scelto: l'albero riparte con il suo ramo aperto e la voce evidenziata.
   final String? posizione;
@@ -164,6 +175,9 @@ class DialogoCpv extends StatefulWidget {
 
 class _DialogoCpvState extends State<DialogoCpv> {
   Future<List<Map>>? _proposte;
+  bool _affina = false; // il modello linguistico sta ancora lavorando
+  List<Map>? _affinate; // pronte: si mostrano con un pulsante, l'elenco non cambia sotto il cursore
+  int _giro = 0;
 
   // Cerca
   final _testo = TextEditingController();
@@ -185,8 +199,33 @@ class _DialogoCpvState extends State<DialogoCpv> {
   @override
   void initState() {
     super.initState();
-    if (widget.suggerimenti != null) _proposte = widget.suggerimenti!();
+    if (widget.suggerimenti != null) _proposte = _chiedi();
     _figli = _posizionato ? _posiziona(widget.posizione!) : _caricaFigli();
+  }
+
+  /// Le proposte: con [DialogoCpv.rapidi] quelle del vocabolario, e intanto si chiedono quelle affinate.
+  Future<List<Map>> _chiedi() {
+    final rapidi = widget.rapidi;
+    if (rapidi == null) return widget.suggerimenti!();
+    final giro = ++_giro;
+    _affina = true;
+    _affinate = null;
+    widget.suggerimenti!().then<List<Map>?>((l) => l, onError: (_) => null).then((l) {
+      if (!mounted || giro != _giro) return;
+      setState(() {
+        _affina = false;
+        _affinate = l == null || l.isEmpty || !l.any((x) => x['fonte'] == 'modello') ? null : l;
+      });
+    });
+    return rapidi();
+  }
+
+  void _mostraAffinate() {
+    final l = _affinate!;
+    setState(() {
+      _affinate = null;
+      _proposte = Future.value(l);
+    });
   }
 
   /// Apre i rami dalla divisione fino al padre di [codice] (percorso del dettaglio) e ne carica i figli,
@@ -241,7 +280,7 @@ class _DialogoCpvState extends State<DialogoCpv> {
   }
 
   void _ricalcola() {
-    final proposte = widget.suggerimenti!();
+    final proposte = _chiedi();
     setState(() {
       _proposte = proposte;
     });
@@ -325,14 +364,25 @@ class _DialogoCpvState extends State<DialogoCpv> {
           return const Center(child: Text('Nessuna proposta: aggiungere dettagli all\'oggetto o usare «Cerca».'));
         }
         return ListView(padding: const EdgeInsets.all(12), children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: _ricalcola,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Ricalcola'),
-            ),
-          ),
+          Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+            if (_affina) ...[
+              const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('Puoi già scegliere: AURA sta affinando le proposte')),
+            ] else if (_affinate != null)
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.tonalIcon(
+                    key: const Key('mostra-affinate'),
+                    onPressed: _mostraAffinate,
+                    icon: const Icon(Icons.auto_awesome, size: 18),
+                    label: const Text('Mostra le proposte affinate da AURA'),
+                  ),
+                ),
+              ),
+            TextButton.icon(onPressed: _ricalcola, icon: const Icon(Icons.refresh), label: const Text('Ricalcola')),
+          ]),
           for (final p in lista) _proposta(p),
         ]);
       },

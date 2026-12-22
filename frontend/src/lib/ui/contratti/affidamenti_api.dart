@@ -42,6 +42,10 @@ class AffidamentiApi {
   /// Controllo assistito degli importi modulo ↔ preventivo (solo avvisi).
   Future<Map<String, dynamic>> controlloImporti(String id) async => _m(await api.post('$base/$id/controllo-importi'));
 
+  /// AURA legge il preventivo e compila gli importi vuoti (con [sostituisci] tutti): {compilati, messaggio, proposta}.
+  Future<Map<String, dynamic>> compilaImporti(String id, {bool sostituisci = false}) async =>
+      _m(await api.post('$base/$id/compila-importi', {'sostituisci': sostituisci}));
+
   /// Operatori dell'anagrafica per nome, partita IVA, codice fiscale o PEC: prima chi ha contratti nella
   /// [categoria] dell'affidamento (senza [q] solo quelli). [esatto]: solo il codice o la PEC uguale.
   Future<List<Map<String, dynamic>>> operatori(String q, {String? categoria, bool esatto = false}) async {
@@ -58,13 +62,16 @@ class AffidamentiApi {
     return (r['persone'] as List? ?? const []).cast<Map<String, dynamic>>();
   }
 
-  Future<List<Map<String, dynamic>>> _suggerimenti(String id, String cosa, String? testo) async {
-    final r = _m(await api.post('$base/$id/$cosa/suggerisci', {if (testo != null && testo.isNotEmpty) 'testo': testo}));
+  Future<List<Map<String, dynamic>>> _suggerimenti(String id, String cosa, String? testo,
+      {String? natura, bool rapido = false}) async {
+    final r = _m(await api.post('$base/$id/$cosa/suggerisci',
+        {if (testo != null && testo.isNotEmpty) 'testo': testo, 'natura': ?natura, if (rapido) 'rapido': true}));
     return (r['suggerimenti'] as List? ?? const []).cast<Map<String, dynamic>>();
   }
 
-  /// Le proposte di CPV di AURA per l'affidamento (common.cpv).
-  Future<List<Map<String, dynamic>>> suggerisciCpv(String id, {String? testo}) => _suggerimenti(id, 'cpv', testo);
+  /// Le proposte di CPV di AURA per l'affidamento (common.cpv); [rapido]: subito, senza il modello linguistico.
+  Future<List<Map<String, dynamic>>> suggerisciCpv(String id, {String? testo, String? natura, bool rapido = false}) =>
+      _suggerimenti(id, 'cpv', testo, natura: natura, rapido: rapido);
 
   /// Le proposte di CCNL di AURA per l'affidamento (common.ccnl).
   Future<List<Map<String, dynamic>>> suggerisciCcnl(String id, {String? testo}) => _suggerimenti(id, 'ccnl', testo);

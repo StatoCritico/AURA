@@ -16,9 +16,14 @@ del modulo valgono per ogni natura (l'app mostra solo quelli). Le opzioni della 
 ([SICUREZZA]) dipendono dalla natura, con i loro avvisi.
 
 **Importi** ([calcola]): valore complessivo stimato = base d'asta + oneri della sicurezza + opzione;
-importo contrattuale (senza opzione) = base d'asta − sconto + oneri; sconto e costo della manodopera si
-indicano in euro o in percentuale e l'altro valore si calcola (la manodopera sull'importo al lordo dello
-sconto, oneri compresi, opzione esclusa). Per i servizi intellettuali gli oneri della sicurezza non ci sono.
+importo contrattuale (senza opzione) = base d'asta − sconto + oneri: è anche l'importo del preventivo di cui il
+RUP dichiara la congruità (22/12/2026: non si riscrive). Lo sconto si indica in euro, in percentuale o come
+«offerta a prezzi unitari» (l'operatore offre un importo totale e lo sconto si calcola all'indietro); il costo
+della manodopera in euro o in percentuale (sull'importo al lordo dello sconto, oneri compresi, opzione esclusa).
+Oneri della sicurezza e manodopera ci sono, obbligatori, per lavori, servizi e forniture con posa.
+
+**Lettura del preventivo** ([importi_dal_testo], [compila_importi]): dopo il caricamento AURA compila gli importi
+che trova (con il modello linguistico o, se non risponde, dalle parole vicine agli importi); il RUP controlla.
 
 **Controllo assistito** ([importi_nel_testo], [confronta_importi]): gli importi del modulo devono essere
 coerenti con il preventivo; AURA legge il testo del preventivo allegato e segnala le differenze (non
@@ -91,6 +96,8 @@ NATURE_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
 CATEGORIE_ESCLUSE: tuple[str, ...] = ("U",)
 # soglia degli affidamenti diretti: valore complessivo (base + oneri + opzione) sotto questo importo
 SOGLIA_AFFIDAMENTO_DIRETTO = Decimal("150000")
+IVA_AMMESSE = (4, 5, 10, 22)
+IVA_PREDEFINITA = 22
 MAX_MOTIVAZIONE = 1000
 # categorie OG/OS più frequenti, in cima all'elenco (ripetute poi nell'elenco completo)
 SOA_FREQUENTI = ("OG1", "OG11", "OS28", "OS30")
@@ -106,8 +113,6 @@ TIPI_INTERVENTO: dict[str, str] = {
 
 FINANZIAMENTI: dict[str, str] = {"stato": "Stato", "regione": "Regione", "aziendale": "Azienda"}
 FINANZIAMENTO_PREDEFINITO = "aziendale"
-# finanziamenti per cui serve almeno un CUP (progetti d'investimento finanziati da Stato o Regione)
-CUP_OBBLIGATORIO = ("stato", "regione")
 
 TUTTE = tuple(NATURE)
 
@@ -153,29 +158,31 @@ SICUREZZA: tuple[OpzioneSicurezza, ...] = (
 SICUREZZA_PER_CODICE = {o.codice: o for o in SICUREZZA}
 
 EURO, PERCENTUALE = "euro", "percentuale"
+OFFERTA_PU = "offerta_pu"  # solo per lo sconto: importo totale offerto a prezzi unitari (`importo_offerto`)
 TIPI_VALORE = (EURO, PERCENTUALE)
 
 # --- campi del modulo per natura -----------------------------------------------------------------
 
-# nell'ordine del modulo (decisioni dell'utente del 19/12/2026): niente campo RUP (è l'utente), niente CPV né
-# CCNL (li sceglie l'attivatore); le due date prima dei campi che dipendono dalle scelte
+# nell'ordine del modulo (decisioni dell'utente del 19 e 22/12/2026): niente campo RUP (è l'utente); il CPV lo
+# propone il RUP (`cpv_rup`, facoltativo) e lo conferma o cambia l'attivatore, che sceglie il CCNL; le due date prima dei campi che dipendono dalle scelte
 CAMPI_COMUNI = (
-    "categoria", "natura", "dec_nome", "dec_email", "dec_esterno", "oggetto_rup", "cup", "motivazione", "finanziamento",
+    "categoria", "natura", "dec_nome", "dec_email", "dec_esterno", "piu_preventivi", "numero_preventivi",
+    "oggetto_rup", "cpv_rup", "cup", "motivazione", "finanziamento",
     "finanziamento_dettaglio", "opzione", "data_completamento", "data_opzione", "sicurezza", "importo_base",
-    "importo_opzioni", "sconto_tipo", "sconto_euro", "sconto_percentuale", "piu_preventivi", "numero_preventivi",
-    "operatore_id", "operatore_nome", "operatore_piva", "operatore_cf", "importo_preventivo",
+    "importo_opzioni", "sconto_tipo", "sconto_euro", "sconto_percentuale", "importo_offerto", "iva_percentuale",
+    "operatore_id", "operatore_nome", "operatore_piva", "operatore_cf",
     "dichiara_esperienze", "dichiara_congruita", "note_rup",
 )  # fmt: skip
-SOLO_LAVORI = ("cse_nome", "cse_email", "cse_esterno", "soa_categorie", "tipo_intervento", "iva_percentuale")
+SOLO_LAVORI = ("cse_nome", "cse_email", "cse_esterno", "soa_categorie", "tipo_intervento")
 CAMPI_MANODOPERA = ("manodopera_tipo", "manodopera_euro", "manodopera_percentuale")
 NATURE_MANODOPERA = (LAVORI, SERVIZI, FORNITURA_POSA)
-NATURE_ONERI = (LAVORI, SERVIZI, FORNITURA, FORNITURA_POSA)  # esclusi per i servizi intellettuali
+NATURE_ONERI = NATURE_MANODOPERA  # mere forniture e servizi intellettuali non ne hanno (22/12/2026)
 # tutti i campi che scrive il RUP (l'API li accetta tutti; quelli non pertinenti alla natura si svuotano)
 # oneri della sicurezza (22/12/2026): in euro o in percentuale, esclusi o compresi nell'importo a base d'asta
 CAMPI_ONERI = ("oneri_sicurezza", "oneri_sicurezza_tipo", "oneri_sicurezza_percentuale", "oneri_inclusi")
 CAMPI_RUP = CAMPI_COMUNI + SOLO_LAVORI + CAMPI_MANODOPERA + CAMPI_ONERI
 # campi dell'ufficio amministrativo (l'attivatore)
-CAMPI_AMMINISTRATIVO = ("oggetto_esteso", "cpv", "cpv_secondari", "ccnl", "note_amministrativo")
+CAMPI_AMMINISTRATIVO = ("oggetto_esteso", "oggetto_compatto", "cpv", "cpv_secondari", "ccnl", "note_amministrativo")
 
 
 def campi_visibili(natura: str | None) -> list[str]:
@@ -225,9 +232,9 @@ def regole_modulo() -> dict[str, Any]:
         "soglia": float(SOGLIA_AFFIDAMENTO_DIRETTO),
         "max_motivazione": MAX_MOTIVAZIONE,
         "tipi_intervento": [{"codice": k, "nome": v} for k, v in TIPI_INTERVENTO.items()],
-        "finanziamenti": [{"codice": k, "nome": v, "cup_obbligatorio": k in CUP_OBBLIGATORIO}
-                          for k, v in FINANZIAMENTI.items()],
-        "min_oggetto_rup": MIN_OGGETTO_RUP,
+        "finanziamenti": [{"codice": k, "nome": v} for k, v in FINANZIAMENTI.items()],
+        "iva_ammesse": list(IVA_AMMESSE), "iva_predefinita": IVA_PREDEFINITA,
+        "min_oggetto_rup": MIN_OGGETTO_RUP, "max_oggetto_rup": MAX_OGGETTO_RUP,
         "max_oggetto_compatto": MAX_COMPATTO,
     }  # fmt: skip
 
@@ -266,12 +273,13 @@ def calcola(d: Mapping[str, Any]) -> dict[str, Decimal | None]:
         "valore_complessivo", "sconto_euro", "sconto_percentuale", "importo_contrattuale", "manodopera_euro",
         "manodopera_percentuale", "base_ribassabile", "oneri_euro", "oneri_percentuale")}  # fmt: skip
     oneri = None
-    if natura != INTELLETTUALI:
+    con_oneri = not natura or natura in NATURE_ONERI
+    if con_oneri:
         oneri, out["oneri_percentuale"] = _oneri(d, base)
         out["oneri_euro"] = oneri
     if base is None:
         return out
-    if natura != INTELLETTUALI and d.get("oneri_inclusi"):
+    if con_oneri and d.get("oneri_inclusi"):
         base -= oneri or 0
     out["base_ribassabile"] = _euro2(base)
     out["valore_complessivo"] = _euro2(base + (oneri or 0) + (opzione or 0))
@@ -283,6 +291,11 @@ def calcola(d: Mapping[str, Any]) -> dict[str, Decimal | None]:
     elif sconto_tipo == PERCENTUALE and (p := decimale(d.get("sconto_percentuale"))) is not None:
         out["sconto_percentuale"] = p
         out["sconto_euro"] = _euro2(base * p / 100)
+    elif sconto_tipo == OFFERTA_PU and (o := decimale(d.get("importo_offerto"))) is not None:
+        # offerta a prezzi unitari: lo sconto è quello che manca all'importo ribassabile (senza oneri)
+        s = _euro2(base) - _euro2(o)
+        out["sconto_euro"] = s
+        out["sconto_percentuale"] = (s * 100 / base).quantize(Decimal("0.0001"), ROUND_HALF_UP) if base else None
     if out["sconto_euro"] is not None:
         out["importo_contrattuale"] = _euro2(base - out["sconto_euro"] + (oneri or 0))
     if natura in NATURE_MANODOPERA:
@@ -316,8 +329,8 @@ def _oneri(d: Mapping[str, Any], scritto: Decimal | None) -> tuple[Decimal | Non
 
 
 def data_fine_contratto(d: Mapping[str, Any]) -> date | None:
-    """Scadenza del contratto: la data di completamento o, se c'è l'opzione e la sua data è successiva,
-    quella dell'opzione (commento del modulo Word)."""
+    """Scadenza del contratto (durata totale): la data entro cui eseguire le prestazioni o, se ci sono opzioni,
+    la loro scadenza, che è successiva (se si attivano troppo tardi si fa una proroga)."""
     fine, opzione = d.get("data_completamento"), d.get("data_opzione") if d.get("opzione") else None
     if isinstance(fine, str):
         fine = _data(fine)
@@ -346,6 +359,7 @@ def euro(v: Any) -> str:
 # --- campi obbligatori per «Invia» ----------------------------------------------------------------
 
 MIN_OGGETTO_RUP = 20
+MAX_OGGETTO_RUP = 2000  # il RUP scrive l'oggetto intero; il compatto lo crea l'amministrativo
 MAX_COMPATTO = 25
 
 MESSAGGI: dict[str, str] = {
@@ -354,25 +368,24 @@ MESSAGGI: dict[str, str] = {
     "dec_nome": "Indica il DEC (o il DL per i lavori)",
     "dec_esterno": "Indica se il DEC/DL è un dipendente o un professionista esterno (cambia la dichiarazione)",
     "cse_esterno": "Indica se il CSE è un dipendente o un professionista esterno (cambia la dichiarazione)",
-    "oggetto_rup": f"Descrivi l'oggetto (almeno {MIN_OGGETTO_RUP} caratteri)",
+    "oggetto_rup": f"Scrivi l'oggetto completo (almeno {MIN_OGGETTO_RUP} caratteri)",
     "motivazione": "Spiega perché è necessario affidare (e il criterio di scelta del preventivo, se non è solo il prezzo)",
-    "data_completamento": "Indica la data di fine dell'affidamento diretto",
+    "data_completamento": "Indica la data entro cui eseguire le prestazioni (opzioni escluse)",
     "finanziamento": "Scegli il finanziamento a copertura della spesa",
     "opzione": "Indica se è prevista un'opzione",
     "importo_opzioni": "Indica l'importo dell'opzione (maggiore di zero)",
-    "data_opzione": "Indica la data entro cui attivare le opzioni (successiva alla fine dell'affidamento)",
+    "data_opzione": "Indica la data di scadenza con le opzioni (durata totale, successiva all'esecuzione delle prestazioni)",
     "sicurezza": "Scegli il documento sulla sicurezza",
     "importo_base": "Indica l'importo a base d'asta (maggiore di zero)",
     "oneri_sicurezza": "Indica gli oneri della sicurezza, in euro o in percentuale (anche zero)",
-    "sconto": "Indica lo sconto proposto, in euro o in percentuale (anche zero)",
+    "sconto": "Indica lo sconto proposto: in euro, in percentuale (anche zero) o con l'offerta a prezzi unitari",
     "manodopera": "Indica il costo della manodopera, in euro o in percentuale",
-    "iva_percentuale": "Indica la percentuale IVA",
+    "iva_percentuale": "Scegli l'aliquota IVA: 4, 5, 10 o 22%",
     "soa_categorie": "Scegli le categorie OG/OS (una o più)",
     "tipo_intervento": "Scegli il tipo di intervento",
     "piu_preventivi": "Indica se sono stati richiesti più preventivi",
     "numero_preventivi": "Indica quanti preventivi sono stati richiesti (almeno 2)",
     "operatore_nome": "Indica l'operatore economico",
-    "importo_preventivo": "Indica l'importo del preventivo (maggiore di zero)",
     "dichiara_esperienze": "Conferma la dichiarazione sulle esperienze pregresse dell'operatore",
     "dichiara_congruita": "Conferma la dichiarazione di congruità del preventivo",
     "allegati": "Allega il preventivo (PDF o immagine)",
@@ -454,6 +467,8 @@ def controlla(dati: Mapping[str, Any], *, allegati: int | None = None,
     for campo in ("dec_nome", "motivazione", "data_completamento", "operatore_nome"):
         if _vuoto(dati.get(campo)):
             manca(campo)
+    if "dec_nome" in errori and natura in NATURE:
+        errori["dec_nome"] = f"Indica il {ruolo_direttore(natura)}: è obbligatorio"
     # dipendente o esterno: serve al modello della dichiarazione di conflitto di interessi (21/12/2026)
     if not _vuoto(dati.get("dec_nome")) and dati.get("dec_esterno") is None:
         manca("dec_esterno")
@@ -462,6 +477,10 @@ def controlla(dati: Mapping[str, Any], *, allegati: int | None = None,
     testo = (dati.get("oggetto_rup") or "").strip()
     if len(testo) < MIN_OGGETTO_RUP:
         manca("oggetto_rup")
+    elif len(testo) > MAX_OGGETTO_RUP:
+        errori["oggetto_rup"] = f"L'oggetto è lungo al massimo {MAX_OGGETTO_RUP} caratteri"
+    if (cpv := (dati.get("cpv_rup") or "").strip()) and not cpv_formato_valido(cpv):
+        errori["cpv_rup"] = "Codice CPV non valido: otto cifre, trattino e cifra di controllo (es. 45331000-6)"
     if len((dati.get("motivazione") or "").strip()) > MAX_MOTIVAZIONE:
         errori["motivazione"] = f"La motivazione è lunga al massimo {MAX_MOTIVAZIONE} caratteri"
     for campo, regola, messaggio in (("dec_email", _EMAIL, "Indirizzo e-mail del DEC/DL non valido"),
@@ -487,8 +506,6 @@ def controlla(dati: Mapping[str, Any], *, allegati: int | None = None,
     if sbagliati:
         errori["cup"] = (f"CUP non valido ({', '.join(sbagliati)}): una lettera, due cifre, una lettera e undici "
                          "cifre (15 caratteri)")  # fmt: skip
-    elif not cup and any(x in CUP_OBBLIGATORIO for x in fin):
-        errori["cup"] = "Con un finanziamento dello Stato o della Regione serve almeno un CUP"
 
     # opzione
     if dati.get("opzione") is None:
@@ -500,7 +517,7 @@ def controlla(dati: Mapping[str, Any], *, allegati: int | None = None,
         if _vuoto(dati.get("data_opzione")):
             manca("data_opzione")
         elif not _vuoto(dati.get("data_completamento")) and str(dati["data_opzione"]) <= str(dati["data_completamento"]):
-            errori["data_opzione"] = "La data per attivare le opzioni deve essere successiva alla fine dell'affidamento"
+            errori["data_opzione"] = "La scadenza con le opzioni deve essere successiva alla data per eseguire le prestazioni"
 
     # sicurezza
     sicurezza = dati.get("sicurezza")
@@ -527,6 +544,8 @@ def controlla(dati: Mapping[str, Any], *, allegati: int | None = None,
     ribassabile = valori["base_ribassabile"]
     if valori["sconto_euro"] is None:
         manca("sconto")
+    elif valori["sconto_euro"] < 0 and dati.get("sconto_tipo") == OFFERTA_PU:
+        errori["sconto"] = "L'importo offerto supera l'importo ribassabile a base d'asta"
     elif valori["sconto_euro"] < 0 or (ribassabile is not None and valori["sconto_euro"] > ribassabile):
         errori["sconto"] = "Lo sconto va da zero all'importo ribassabile (o da 0 a 100%)"
     if "manodopera_euro" in visibili:
@@ -534,10 +553,9 @@ def controlla(dati: Mapping[str, Any], *, allegati: int | None = None,
             manca("manodopera")
         elif valori["manodopera_euro"] < 0 or (valori["manodopera_percentuale"] or 0) > 100:
             errori["manodopera"] = "Il costo della manodopera va da zero all'importo lordo (da 0 a 100%)"
-    if "iva_percentuale" in visibili:
-        iva = decimale(dati.get("iva_percentuale"))
-        if iva is None or iva < 0 or iva > 100:
-            manca("iva_percentuale")
+    iva = decimale(dati.get("iva_percentuale"))
+    if iva is not None and iva not in IVA_AMMESSE:  # vuota: vale la predefinita
+        manca("iva_percentuale")
     if "soa_categorie" in visibili:
         soa = categorie_soa(dati.get("soa_categorie"))
         if not soa:
@@ -562,9 +580,6 @@ def controlla(dati: Mapping[str, Any], *, allegati: int | None = None,
         n = dati.get("numero_preventivi")
         if not isinstance(n, int) or isinstance(n, bool) or n < 2:
             manca("numero_preventivi")
-    importo = decimale(dati.get("importo_preventivo"))
-    if importo is None or importo <= 0:
-        manca("importo_preventivo")
     for campo in ("dichiara_esperienze", "dichiara_congruita"):
         if dati.get(campo) is not True:
             manca(campo)
@@ -574,19 +589,14 @@ def controlla(dati: Mapping[str, Any], *, allegati: int | None = None,
 
 
 def avvisi_modulo(dati: Mapping[str, Any]) -> list[str]:
-    """Avvisi che non bloccano l'invio: sicurezza scelta con un'avvertenza, opzione oltre la data di
-    completamento (diventa la scadenza), importo contrattuale diverso dal preventivo dichiarato."""
+    """Avvisi che non bloccano l'invio: CSE o CPV non indicati, sicurezza scelta con un'avvertenza."""
     avvisi: list[str] = []
     if dati.get("natura") == LAVORI and _vuoto(dati.get("cse_nome")):
         avvisi.append("CSE non indicato (lavori): indicalo se è previsto")
+    if _vuoto(dati.get("cpv_rup")) and _vuoto(dati.get("cpv")):
+        avvisi.append("CPV non proposto: lo sceglierà l'ufficio amministrativo")
     if (o := SICUREZZA_PER_CODICE.get(dati.get("sicurezza") or "")) and o.avviso:
         avvisi.append(f"Sicurezza – {o.nome}: {o.avviso}")
-    valori = calcola(dati)
-    preventivo = decimale(dati.get("importo_preventivo"))
-    if valori["importo_contrattuale"] is not None and preventivo is not None \
-            and abs(valori["importo_contrattuale"] - preventivo) > Decimal("0.01"):
-        avvisi.append(f"L'importo contrattuale calcolato ({euro(valori['importo_contrattuale'])}) è diverso "
-                      f"dall'importo del preventivo indicato ({euro(preventivo)})")  # fmt: skip
     return avvisi
 
 
@@ -596,10 +606,19 @@ def dichiarazioni(dati: Mapping[str, Any]) -> list[str]:
     return [
         f"L'operatore economico {nome} è in possesso di documentate esperienze pregresse idonee all'esecuzione "
         "delle prestazioni contrattuali.",
-        f"Il preventivo dell'operatore economico {nome} per l'importo di {euro(dati.get('importo_preventivo'))} è "
+        f"Il preventivo dell'operatore economico {nome} per l'importo di "
+        f"{euro(calcola(dati)['importo_contrattuale'])} (al netto dello sconto, oneri della sicurezza compresi, opzioni escluse) è "
         "stato valutato e ritenuto congruo in relazione alle prestazioni da eseguire e al valore di mercato desunto "
         "da attività similari.",
     ]
+
+
+COMPATTO_NON_VALIDO = f"Solo lettere e cifre, senza spazi né accenti, al massimo {MAX_COMPATTO} caratteri"
+
+
+def compatto_valido(testo: str | None) -> bool:
+    """Forma dell'oggetto compatto, la parte finale del nome della cartella."""
+    return bool(_COMPATTO.match(testo or ""))
 
 
 def controlla_oggetto_esteso(testo: str | None) -> dict[str, str]:
@@ -730,8 +749,7 @@ def importi_nel_testo(testo: str | None, *, anche_senza_valuta: bool = False) ->
 
 
 VOCI_CONFRONTO: tuple[tuple[str, str], ...] = (
-    ("importo_preventivo", "Importo del preventivo"),
-    ("importo_contrattuale", "Importo contrattuale (calcolato)"),
+    ("importo_contrattuale", "Importo contrattuale (scontato, oneri compresi)"),
     ("importo_base", "Importo a base d'asta"),
     ("oneri_sicurezza", "Oneri della sicurezza"),
 )
@@ -751,15 +769,14 @@ def confronta_importi(dati: Mapping[str, Any], trovati: Iterable[Decimal], *, to
     """Confronto fra gli importi del modulo e quelli del preventivo: per ogni voce del modulo con un
     valore, `coerente` se il preventivo contiene lo stesso importo (entro [tolleranza] euro), altrimenti
     `non_trovato`. [dal_modello]: importi letti dal modello linguistico ({totale, imponibile,
-    oneri_sicurezza, ...}): il totale si confronta con l'importo del preventivo indicato dal RUP.
+    oneri_sicurezza, ...}): il totale si confronta con l'importo contrattuale (con o senza oneri).
 
     Risultato: {voci: [{campo, etichetta, modulo, esito, preventivo}], coerente, messaggi}. `coerente` è vero
-    solo se importo del preventivo e importo contrattuale ci sono entrambi e si ritrovano nel preventivo; è
-    None (non verificabile) se nel preventivo non si trova nessun importo o se nel modulo mancano quei due
-    (22/12/2026: prima un modulo vuoto risultava coerente); falso se c'è una differenza."""
+    solo se l'importo contrattuale (anche senza gli oneri) si ritrova nel preventivo; è None (non verificabile) se
+    nel preventivo non si trova nessun importo o se il modulo non permette ancora di calcolarlo; falso se c'è
+    una differenza."""
     calcolati = calcola(dati)
-    valori = {"importo_preventivo": decimale(dati.get("importo_preventivo")),
-              "importo_contrattuale": calcolati["importo_contrattuale"],
+    valori = {"importo_contrattuale": calcolati["importo_contrattuale"],
               "importo_base": decimale(dati.get("importo_base")), "oneri_sicurezza": calcolati["oneri_euro"]}  # fmt: skip
     letti = {k: v for k in ("totale", "imponibile", "oneri_sicurezza") if (v := decimale((dal_modello or {}).get(k)))}
     trovati = [x for x in trovati if x is not None] + list(letti.values())
@@ -770,29 +787,30 @@ def confronta_importi(dati: Mapping[str, Any], trovati: Iterable[Decimal], *, to
         v = valori.get(campo)
         if v is None or (campo == "oneri_sicurezza" and v == 0):
             continue
-        uguale = next((t for t in trovati if abs(t - v) <= tolleranza), None)
+        # molti preventivi danno il totale senza gli oneri della sicurezza
+        ammessi = (v, v - (valori["oneri_sicurezza"] or 0)) if campo == "importo_contrattuale" else (v,)
+        uguale = next((t for t in trovati if any(abs(t - x) <= tolleranza for x in ammessi)), None)
         voci.append({"campo": campo, "etichetta": etichetta, "modulo": v,
                      "esito": "coerente" if uguale is not None else "non_trovato", "preventivo": uguale})  # fmt: skip
     if dal_modello:
-        totale, v = letti.get("totale"), valori["importo_preventivo"]
-        if totale is not None and v is not None and abs(totale - v) > tolleranza:
+        totale, v = letti.get("totale"), valori["importo_contrattuale"]
+        if totale is not None and v is not None and all(
+                abs(totale - x) > tolleranza for x in (v, v - (valori["oneri_sicurezza"] or 0))):
             differenze.append(f"Il preventivo indica un totale di {euro(totale)}, il modulo {euro(v)}")
         oneri_p, oneri_m = letti.get("oneri_sicurezza"), valori["oneri_sicurezza"]
         if oneri_p is not None and oneri_m is not None and abs(oneri_p - oneri_m) > tolleranza:
             differenze.append(f"Oneri della sicurezza: {euro(oneri_p)} nel preventivo, {euro(oneri_m)} nel modulo")
         iva_p, iva_m = decimale(dal_modello.get("iva_percentuale")), decimale(dati.get("iva_percentuale"))
-        if dati.get("natura") == LAVORI and iva_p is not None and iva_m is not None and iva_p != iva_m:
+        if iva_p is not None and iva_m is not None and iva_p != iva_m:
             differenze.append(f"IVA: {iva_p}% nel preventivo, {iva_m}% nel modulo")
     for v in voci:
-        if v["esito"] == "non_trovato" and v["campo"] in ("importo_preventivo", "importo_contrattuale"):
+        if v["esito"] == "non_trovato" and v["campo"] == "importo_contrattuale" and not differenze:
             differenze.append(f"{v['etichetta']} ({euro(v['modulo'])}) non trovato nel preventivo")
-    mancanti = [nome for campo, nome in (("importo_preventivo", "l'importo del preventivo"),
-                                         ("importo_contrattuale", "l'importo contrattuale (base d'asta, oneri e sconto)"))
-                if valori[campo] is None]  # fmt: skip
+    manca = valori["importo_contrattuale"] is None
     messaggi = list(differenze)
-    if mancanti:
-        messaggi.append("Nel modulo manca ancora " + " e ".join(mancanti))
-    return {"voci": voci, "coerente": False if differenze else None if mancanti else True, "messaggi": messaggi}
+    if manca:
+        messaggi.append("Nel modulo manca ancora l'importo contrattuale (base d'asta, oneri e sconto)")
+    return {"voci": voci, "coerente": False if differenze else None if manca else True, "messaggi": messaggi}
 
 
 def importi_individuati(nel_testo: Iterable[Mapping[str, Any]], dal_modello: Mapping[str, Any] | None = None) -> list[dict[str, Any]]:  # fmt: skip
@@ -840,6 +858,8 @@ SCHEMA_IMPORTI = {
                                                                   "dello sconto, IVA esclusa"},
         "sconto_percentuale": {"type": ["number", "null"]},
         "oneri_sicurezza": {"type": ["number", "null"], "description": "Oneri della sicurezza non soggetti a ribasso"},
+        "sconto_euro": {"type": ["number", "null"]},
+        "manodopera": {"type": ["number", "null"], "description": "Costo della manodopera in euro"},
         "iva_percentuale": {"type": ["number", "null"]},
     },
     "required": ["totale"],
@@ -847,9 +867,90 @@ SCHEMA_IMPORTI = {
 SISTEMA_IMPORTI = (
     "Leggi il preventivo di un operatore economico e restituisci solo un oggetto JSON con gli importi in euro "
     "(numeri con il punto decimale, senza simbolo): totale offerto IVA esclusa, imponibile prima dello sconto, "
-    "sconto percentuale, oneri della sicurezza, aliquota IVA, ragione sociale dell'operatore. Usa null per i "
+    "sconto in percentuale o in euro, oneri della sicurezza, costo della manodopera, aliquota IVA, ragione sociale dell'operatore. Usa null per i "
     "valori che il testo non riporta. Non inventare importi."
 )  # fmt: skip
+
+
+# riga del preventivo → voce (la prima regola che corrisponde); solo le righe con un importo
+_RIGHE_IMPORTI: tuple[tuple[str, re.Pattern[str]], ...] = tuple((k, re.compile(r, re.IGNORECASE)) for k, r in (
+    ("oneri_sicurezza", r"\boneri\b.*\bsicurezza|\bcosti?\b.*\bsicurezza|\bo\.?d\.?s\b|\bsicurezza\b.*\bribasso"),
+    ("manodopera", r"\bmano\s?d['’ ]?opera\b|\bcosto del (?:lavoro|personale)\b"),
+    ("sconto_euro", r"\bsconto\b|\bribasso\b"),
+    ("_iva", r"^\W*i\.?v\.?a\b|\bivato|\biva (?:inclusa|compresa)|\btotale\b.*\bfattura|\btotale\b.*\bcon iva"),
+    ("totale", r"\btotale\b.*\b(?:offert|scontat|nett|complessiv|preventiv)|\b(?:offerta|prezzo|importo)\b.*\b(?:totale|nett|scontat)"),
+    ("imponibile", r"\bimponibile\b|\ba corpo\b|\blavori\b.*\bimporto|\bimporto\b.*\b(?:lavori|servizi|fornitur|lord)|\blordo\b"),
+    ("totale", r"\btotale\b"),
+))
+_PERCENTO = re.compile(r"(\d{1,3}(?:[.,]\d{1,4})?)\s*%")
+
+
+def importi_dal_testo(testo: str | None) -> dict[str, Decimal]:
+    """Gli importi del preventivo riconosciuti dalle parole della riga (senza modello linguistico), con le
+    chiavi di SCHEMA_IMPORTI. Prudente: una voce con due valori diversi si tiene solo per il totale (l'ultimo)."""
+    trovati: dict[str, list[Decimal]] = {}
+    out: dict[str, Decimal] = {}
+    for riga in (testo or "").splitlines():
+        percento = [decimale(x.replace(",", ".")) for x in _PERCENTO.findall(riga)]
+        if percento and re.search(r"\b(?:sconto|ribasso)\b", riga, re.IGNORECASE) and percento[0] <= 100:
+            out.setdefault("sconto_percentuale", percento[0])
+        elif percento and re.search(r"\bi\.?v\.?a\b", riga, re.IGNORECASE):
+            if (iva := next((x for x in percento if x in IVA_AMMESSE), None)) is not None:
+                out.setdefault("iva_percentuale", iva)
+        importi = [x["valore"] for x in importi_nel_testo(_PERCENTO.sub(" ", riga), anche_senza_valuta=True)]
+        voce = next((k for k, r in _RIGHE_IMPORTI if r.search(riga)), None)
+        if importi and voce and not voce.startswith("_"):
+            trovati.setdefault(voce, []).append(importi[-1])
+    for voce, valori in trovati.items():
+        if voce == "totale" or len(set(valori)) == 1:
+            out[voce] = valori[-1]
+    return out
+
+
+def compila_importi(dati: Mapping[str, Any], letti: Mapping[str, Any], *, sostituisci: bool = False) -> dict[str, Any]:
+    """I campi degli importi del modulo da compilare con quelli [letti] nel preventivo (importi_dal_testo o il
+    modello linguistico). Solo i campi ancora vuoti, a meno di [sostituisci]; oneri e manodopera solo per le
+    nature che li hanno; l'IVA anche se è ancora quella predefinita. Lo sconto si compila solo se il preventivo
+    lo dice o se si ricava da importo lordo e totale."""
+    def n(k: str) -> Decimal | None:
+        v = decimale(letti.get(k))
+        return v if v is not None and v >= 0 else None
+
+    def libero(*campi: str) -> bool:
+        return sostituisci or all(_vuoto(dati.get(c)) for c in campi)
+
+    natura = dati.get("natura")
+    out: dict[str, Any] = {}
+    totale, lordo, oneri = n("totale"), n("imponibile"), n("oneri_sicurezza")
+    perc, sconto = n("sconto_percentuale"), n("sconto_euro")
+    if perc is not None and perc >= 100:
+        perc = None
+    con_oneri = natura in NATURE_ONERI
+    detratti = (oneri or Decimal(0)) if con_oneri else Decimal(0)
+    if not lordo and totale and totale > detratti:  # solo il totale: si risale all'importo prima dello sconto
+        netto = totale - detratti
+        lordo = netto + sconto if sconto is not None else netto * 100 / (100 - perc) if perc else netto
+    if lordo and libero("importo_base"):
+        out["importo_base"] = _euro2(lordo)
+        out["oneri_inclusi"] = False
+    if con_oneri and oneri is not None and libero("oneri_sicurezza", "oneri_sicurezza_percentuale"):
+        out |= {"oneri_sicurezza_tipo": EURO, "oneri_sicurezza": _euro2(oneri)}
+    if libero("sconto_euro", "sconto_percentuale", "importo_offerto"):
+        if perc is not None:
+            out |= {"sconto_tipo": PERCENTUALE, "sconto_percentuale": perc}
+        elif sconto is not None and lordo and sconto <= lordo:
+            out |= {"sconto_tipo": EURO, "sconto_euro": _euro2(sconto)}
+        elif n("imponibile") and totale and totale <= lordo + detratti:
+            # il totale può essere con o senza oneri: uguale al lordo vuol dire nessuno sconto
+            ricavato = Decimal(0) if totale == lordo else lordo + detratti - totale
+            out |= {"sconto_tipo": EURO, "sconto_euro": _euro2(ricavato)}
+    manodopera = n("manodopera")
+    if natura in NATURE_MANODOPERA and manodopera and libero("manodopera_euro", "manodopera_percentuale"):
+        out |= {"manodopera_tipo": EURO, "manodopera_euro": _euro2(manodopera)}
+    iva = n("iva_percentuale")
+    if iva in IVA_AMMESSE and (sostituisci or decimale(dati.get("iva_percentuale")) in (None, IVA_PREDEFINITA)):
+        out["iva_percentuale"] = iva
+    return out
 
 
 # --- testo per il CPV ----------------------------------------------------------------------------
