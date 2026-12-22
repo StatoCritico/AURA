@@ -44,14 +44,17 @@ Flusso degli affidamenti diretti (@/guida/contratti.html#nuovi-affidamenti, @/ma
    (incarichi a professionisti), F chiede «con posa?» (fornitura mera o con posa), R/A/P chiedono la natura;
    **U (utenze) non passa dal modulo**. Lavori: **DL e CSE** (CSE facoltativo con avviso), categorie **OG/OS**
    multiple (OG1, OG11, OS28, OS30 in cima), tipo di intervento, IVA; altre nature: **DEC**. DL/CSE/DEC sono testo
-   libero; DL e CSE suggeriscono i professionisti con un incarico in corso da DL o CSE. Motivazione al massimo 1000
+   libero, con i suggerimenti dell'anagrafica (prima chi ha un incarico in corso da DL o CSE, poi gli altri
+   professionisti e i RUP; dall'e-mail si ricava il nome); l'operatore si suggerisce per categoria e si ricava dalla
+   partita IVA. Motivazione al massimo 1000
    caratteri; finanziamento Stato/Regione/Azienda (predefinito Azienda; CUP obbligatorio solo con Stato o Regione);
    due date: fine dell'affidamento e, con le opzioni, una data successiva per attivarle; documento sulla sicurezza
    tra le scelte ammesse per la natura.
 2. **Importi**: valore complessivo = base + oneri della sicurezza + opzioni; **soglia 150.000 €, opzioni
-   comprese** (dal valore uguale o superiore l'invio è rifiutato); sconto ed eventuale manodopera in € o %;
-   importo contrattuale = base − sconto + oneri (senza opzioni). Preventivi allegati (PDF o immagini) con il
-   controllo degli importi: solo avvisi.
+   comprese** (dal valore uguale o superiore l'invio è rifiutato); oneri, sconto ed eventuale manodopera in % (predefinita) o €;
+   base d'asta con oneri esclusi o inclusi (% in aggiunta se esclusi, a scorporo se inclusi: 5% → base ribassabile = importo × 100/105);
+   importo contrattuale = base ribassabile − sconto + oneri (senza opzioni). Preventivi allegati (PDF o immagini) con il
+   controllo degli importi (coerenti, da verificare, non verificabili): solo avvisi.
 3. **Invia all'ufficio**: tutto controllato (schermata «Da completare»), e-mail agli **Attivatori** (scelti in
    Amministrazione → Gruppi → Destinatari delle e-mail; se nessuno, il gruppo Amministrativi).
 4. **L'attivatore** (permesso «Presa in carico», senza scheda propria) prende in carico o assegna, respinge con il

@@ -3,6 +3,24 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 22/12/2026 – Modulo del RUP (suggerimenti, oneri in %, controllo degli importi) e percorso degli ambiti
+
+- **Suggerimenti dall'anagrafica** in Nuovi affidamenti: DL, CSE e DEC (`GET /contratti/proposte/persone`, ora con `dec`,
+  `email`, tutti i professionisti di Operatori e i RUP) e operatore economico (`GET /contratti/proposte/operatori` con
+  `categoria` ed `esatto`: prima chi ha contratti nella categoria). E-mail, partita IVA e codice fiscale completi
+  recuperano gli altri dati.
+- **Oneri della sicurezza in % o in euro, esclusi o inclusi** nell'importo a base d'asta (migrazione **0136**:
+  `oneri_sicurezza_tipo`, `oneri_sicurezza_percentuale`, `oneri_inclusi`). La percentuale è riferita all'importo
+  ribassabile: in aggiunta con «esclusi», a scorporo con «inclusi» (5% → importo × 100/105); sconto e contratto usano
+  l'importo ribassabile. Oneri, sconto e manodopera predefiniti in %; percentuali con la virgola accettate; motivazione
+  su quattro righe.
+- **Controllo degli importi**: un modulo o un preventivo senza importi non risulta più «coerente»; dice che cosa manca e
+  quali importi ha individuato; si rifà a ogni «Salva»; di un preventivo lungo il modello legge l'inizio e le righe con
+  gli importi, non solo le prime pagine.
+- **Allegati apribili**: clic per vederli in una scheda del browser, «Scarica» per aprirli con il programma del computer.
+- **Patrimonio → Ambiti**: `percorso_manutenzione`, cartella dei documenti della manutenzione (migrazione **0137**; più
+  ambiti possono avere la stessa). Istruzioni: `2026-12-22_modulo_rup_ambiti.md`.
+
 ## 22/12/2026 – Contratti pubblici da ANAC: copia locale, server MCP e confronto
 
 - **Migrazione 0135** (`deploy/k8s/sql/0135_anac.sql`): tabelle `anac_impostazioni`, `anac_file`, `anac_cig`,

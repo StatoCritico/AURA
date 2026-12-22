@@ -16,18 +16,18 @@ const AFF = {
   oggetto: 'Rifacimento del manto impermeabile della copertura del Padiglione A del Presidio di Valleverde',
   titolo: 'Lavori di rifacimento dell\'impermeabilizzazione della copertura del Padiglione A – Presidio di Valleverde',
   elenco: [
-    ['Rifacimento del manto impermeabile della copertura del Padiglione A…', 'Bozza · 96.500,00 €'],
+    ['Rifacimento del manto impermeabile della copertura del Padiglione A…', 'Bozza · 96.100,00 €'],
     ['Sostituzione dei serramenti del piano terra del Poliambulatorio Est', 'Inviata · 58.200,00 €'],
     ['Verifica di vulnerabilità sismica della Casa della Comunità di Colle Alto', 'Respinta · 32.000,00 €'],
     ['Fornitura e posa di tende tecniche per la Pediatria', 'Contratto creato · 26F09 · 12.400,00 €'],
   ],
   daAttivare: [
-    ['Lavori di rifacimento dell\'impermeabilizzazione della copertura del Padiglione A…', 'Presa in carico · Ing. Marco Ferretti · 96.500,00 €'],
+    ['Lavori di rifacimento dell\'impermeabilizzazione della copertura del Padiglione A…', 'Presa in carico · Ing. Marco Ferretti · 96.100,00 €'],
     ['Sostituzione dei serramenti del piano terra del Poliambulatorio Est', 'Inviata · Arch. Laura Conti · 58.200,00 €'],
     ['Servizio di manutenzione degli ascensori delle sedi territoriali', 'Inviata · Ing. Sara Galli · 41.300,00 €'],
   ],
-  persone: [['Ing. Luca Neri', 'Direttore dei lavori · incarico 26I04'], ['Arch. Elena Sarti', 'Direttore dei lavori · Coordinatore della sicurezza in esecuzione · incarico 25I09'],
-    ['Studio Tecnico Valli', 'Direttore dei lavori · incarico 26I06']],
+  persone: [['Ing. Luca Neri', 'Direttore dei lavori · incarico 26I04 · l.neri@studioneri.example'], ['Arch. Elena Sarti', 'Direttore dei lavori · Coordinatore della sicurezza in esecuzione · incarico 25I09'],
+    ['Studio Tecnico Valli', 'Professionista · studiovalli@pec.example'], ['Ing. Marco Ferretti', 'Dipendente · m.ferretti@ausl-esempio.it']],
   cpv: [
     ['45261420-4', 'Lavori di impermeabilizzazione', 0.94, 'Parole trovate: impermeabile, copertura. Nell\'albero: Lavori per la costruzione completa o parziale e ingegneria civile › Lavori di copertura ed altri lavori speciali di costruzione › Costruzione e lavori connessi di ossature e coperture › Lavori di rivestimento. Divisione 45 (lavori), coerente con la natura della prestazione.', ['impermeabile', 'copertura']],
     ['45261900-3', 'Lavori di riparazione e manutenzione di tetti', 0.81, 'Parole trovate: copertura, rifacimento. Divisione 45 (lavori), coerente con la natura della prestazione.', ['copertura', 'rifacimento']],
@@ -84,19 +84,19 @@ function schedaRup(st, ro) {
   else if (cat === 'R') natura = tendina('Natura della prestazione', 'Servizi', { larghezza: 360, ui: 'scelta-natura' });
   else natura = valoreCalcolato('Natura', incarico ? 'Servizi di natura intellettuale (incarichi a professionisti)' : 'Lavori');
   const persone = lavori
-    ? campo('DL – direttore dei lavori', st.p.stato === 'dl' ? '' : 'Ing. Luca Neri', { hint: st.p.stato === 'dl' ? ' ' : undefined, larghezza: 360, suffisso: ro ? undefined : 'arrow_drop_down', helper: ro ? undefined : 'Scrivi o scegli fra chi ha l\'incarico in corso', fuoco: st.p.stato === 'dl', ui: 'campo-dl' }) +
+    ? campo('DL – direttore dei lavori', st.p.stato === 'dl' ? '' : 'Ing. Luca Neri', { hint: st.p.stato === 'dl' ? ' ' : undefined, larghezza: 360, suffisso: ro ? undefined : 'arrow_drop_down', helper: ro ? undefined : 'Scrivi o scegli dall\'anagrafica', fuoco: st.p.stato === 'dl', ui: 'campo-dl' }) +
       campo('E-mail del DL', 'l.neri@studioneri.example', { larghezza: 360 }) +
-      campo('CSE – coordinatore per la sicurezza', 'Arch. Elena Sarti', { larghezza: 360, suffisso: ro ? undefined : 'arrow_drop_down', helper: ro ? undefined : 'Scrivi o scegli fra chi ha l\'incarico in corso', ui: 'campo-cse' }) +
+      campo('CSE – coordinatore per la sicurezza', 'Arch. Elena Sarti', { larghezza: 360, suffisso: ro ? undefined : 'arrow_drop_down', helper: ro ? undefined : 'Scrivi o scegli dall\'anagrafica', ui: 'campo-cse' }) +
       campo('E-mail del CSE', 'e.sarti@archsarti.example', { larghezza: 360 }) +
       rigaEtichetta('Categorie OG/OS', btn('outlined', 'OG1, OS8', { icona: 'checklist', ui: 'scelta-soa' })) +
       tendina('Tipo di intervento', 'Manutenzione straordinaria', { larghezza: 360 })
-    : campo('DEC – direttore dell\'esecuzione', incarico ? 'Ing. Marco Ferretti' : 'Geom. Paolo Riva', { larghezza: 360 }) + campo('E-mail del DEC', incarico ? 'm.ferretti@ausl-esempio.it' : 'p.riva@ausl-esempio.it', { larghezza: 360 });
+    : campo('DEC – direttore dell\'esecuzione', incarico ? 'Ing. Marco Ferretti' : 'Geom. Paolo Riva', { larghezza: 360, suffisso: ro ? undefined : 'arrow_drop_down', helper: ro ? undefined : 'Scrivi o scegli dall\'anagrafica' }) + campo('E-mail del DEC', incarico ? 'm.ferretti@ausl-esempio.it' : 'p.riva@ausl-esempio.it', { larghezza: 360 });
   const prestazione = sez('Prestazione e persone', `<div class="riga wrap" style="gap:12px;align-items:flex-start">` +
     tendina('Categoria', nomeCat, { larghezza: 360, ui: 'scelta-categoria' }) + natura + persone + '</div>', 'sez-prestazione');
   const oggetto = sez('Oggetto e motivazione', `<div class="col" style="gap:12px">` +
     campo('Oggetto', incarico ? 'Verifica di vulnerabilità sismica della Casa della Comunità di Colle Alto' : AFF.oggetto, { larghezza: 740, multi: true }) +
     campo('CUP (uno o più, separati da virgole)', '', { larghezza: 740 }) +
-    campo('Motivazione: perché è necessario affidare (e il criterio di scelta del preventivo, se non è solo il prezzo)', 'Infiltrazioni d\'acqua nei locali del secondo piano dopo le piogge di novembre: il manto esistente è a fine vita e va rifatto prima dell\'inverno.', { larghezza: 740, multi: true, helper: '148/1000' }) +
+    campo('Motivazione', 'Infiltrazioni d\'acqua nei locali del secondo piano dopo le piogge di novembre: il manto esistente è a fine vita e va rifatto prima dell\'inverno.', { larghezza: 740, multi: true, stile: 'min-height:112px', helper: 'Perché è necessario affidare (e il criterio di scelta del preventivo, se non è solo il prezzo) · 148/1000' }) +
     rigaEtichetta('Finanziamento', segmenti(['Stato', 'Regione', 'Azienda'], 2)) + '</div>', 'sez-oggetto');
   const date = sez('Opzioni e date', rigaEtichetta('Sono previste opzioni?', segmenti(['Sì', 'No'], 0)) +
     '<div class="t-bs">Le opzioni sono parti dell\'affidamento attivate in seguito su richiesta: un importo che si può usare dopo, entro le soglie.</div>' +
@@ -105,24 +105,25 @@ function schedaRup(st, ro) {
   const sicurezza = sez('Sicurezza', (errori.sicurezza ? campoErr('Documento sulla sicurezza', '', errori.sicurezza, { larghezza: 740 }) : tendina('Documento sulla sicurezza', lavori ? 'PSC specifico' : incarico ? 'Informativa per servizi di natura intellettuale' : 'DUVRI semplificato (forniture con posa e manutenzione di attrezzature)', { larghezza: 740 })) +
     (lavori || incarico ? '' : `<div class="riga" style="margin-top:6px">${ic('info_outline', 's18')}<span>Per forniture con posa e servizi non di natura intellettuale (es. manutenzione di attrezzature).</span></div>`), 'sez-sicurezza');
   const importi = sez('Importi', `<div class="riga wrap" style="gap:12px">` +
-    campo('Importo a base d\'asta (ribassabile, oneri esclusi)', '82.000,00', { larghezza: 360, helper: incarico ? 'Coincide con la parcella lorda da DM' : 'Al lordo dello sconto' }) +
-    (incarico ? '' : campo('Oneri della sicurezza (non ribassabili)', '4.500,00', { larghezza: 360 })) + campo('Importo delle opzioni', '10.000,00', { larghezza: 360 }) + '</div>' +
-    valoreCalcolato('Valore complessivo stimato', incarico ? '92.000,00 €' : '96.500,00 €') +
+    campo('Importo a base d\'asta', '82.000,00', { larghezza: 360, helper: incarico ? 'Coincide con la parcella lorda da DM' : 'Al lordo dello sconto' }) +
+    (incarico ? '' : segmenti(['Oneri esclusi', 'Oneri inclusi'], 0, { ui: 'scelta-oneri' })) + campo('Importo delle opzioni', '10.000,00', { larghezza: 360 }) + '</div>' +
+    (incarico ? '' : rigaEtichetta('Oneri della sicurezza (non ribassabili)', segmenti(['€', '%'], 1) + campo('Percentuale', '5', { larghezza: 180 })) + valoreCalcolato('Oneri della sicurezza', '4.100,00 € (5.00% dell\'importo ribassabile, in aggiunta)')) +
+    valoreCalcolato('Valore complessivo stimato', incarico ? '92.000,00 €' : '96.100,00 €') +
     rigaEtichetta('Sconto proposto (da riconfermare o migliorare sulla piattaforma)', segmenti(['€', '%'], 1) + campo('Percentuale', '8', { larghezza: 180 })) +
-    valoreCalcolato('Sconto', '6.560,00 € (8.00%)') + valoreCalcolato('Importo contrattuale (senza opzioni)', incarico ? '75.440,00 €' : '79.940,00 €') +
-    (incarico ? '' : rigaEtichetta('Costo della manodopera', segmenti(['€', '%'], 1) + campo('Percentuale', '35', { larghezza: 180 })) + valoreCalcolato('Manodopera', '30.275,00 € (35.00% di base + oneri)')) +
+    valoreCalcolato('Sconto', '6.560,00 € (8.00%)') + valoreCalcolato('Importo contrattuale (senza opzioni)', incarico ? '75.440,00 €' : '79.540,00 €') +
+    (incarico ? '' : rigaEtichetta('Costo della manodopera', segmenti(['€', '%'], 1) + campo('Percentuale', '35', { larghezza: 180 })) + valoreCalcolato('Manodopera', '30.135,00 € (35.00% di base + oneri)')) +
     (lavori ? campo('IVA applicata (%)', '10', { larghezza: 180 }) : '') +
     '<div class="t-bs" style="margin-top:6px">Gli importi devono essere coerenti con il preventivo: se non lo sono la procedura segue gli importi del modulo e il preventivo va a protocollo così com\'è.</div>', 'sez-importi');
   const preventivi = sez('Preventivi', rigaEtichetta('Sono stati richiesti più preventivi?', segmenti(['Sì', 'No'], 1)) +
-    (errori.allegati ? `<div class="err">${errori.allegati}</div>` : lt({ denso: true, lead: ic('picture_as_pdf_outlined'), titolo: 'Preventivo Edilcoperture Valleverde.pdf', sotto: 'Preventivo', trail: ro ? '' : iconBtn('delete_outline', 'Togli') })) +
-    `<div class="riga" style="gap:8px" data-ui="controllo-importi"><span style="flex:1">${errori.allegati ? 'Controllo degli importi: allega il preventivo' : 'Importi coerenti con il preventivo'}</span>${btn('text', 'Controlla gli importi con AURA', { icona: 'fact_check_outlined', dis: !!errori.allegati })}</div>`,
+    (errori.allegati ? `<div class="err">${errori.allegati}</div>` : lt({ denso: true, lead: ic('picture_as_pdf_outlined'), titolo: 'Preventivo Edilcoperture Valleverde.pdf', sotto: 'Preventivo', trail: iconBtn('open_in_new', 'Apri in una nuova scheda') + iconBtn('download', 'Scarica') + (ro ? '' : iconBtn('delete_outline', 'Togli')) })) +
+    `<div class="riga" style="gap:8px" data-ui="controllo-importi"><span style="flex:1">${errori.allegati ? 'Controllo degli importi: allega il preventivo' : `<b>Importi coerenti con il preventivo (controllo del 22/12, ore 12:47)</b><br>Importi individuati nel preventivo: 82.000,00 € · ${incarico ? '' : '4.100,00 € · '}${incarico ? '75.440,00' : '79.540,00'} €`}</span>${btn('text', 'Controlla gli importi con AURA', { icona: 'fact_check_outlined', dis: !!errori.allegati })}</div>`,
     'sez-preventivi', ro ? '' : btn('text', 'Allega il preventivo', { icona: 'attach_file' }) + btn('text', 'Altri preventivi', { icona: 'post_add' }));
   const nome = 'Edilcoperture Valleverde S.r.l.';
   const dich = (testo, on, err) => `<div class="riga" style="align-items:flex-start;padding:6px 0">${check(on, ro)}<div><div>${esc(testo)}</div>${err ? `<div class="err t-bs">${err}</div>` : ''}</div></div>`;
-  const operatore = sez('Operatore economico e dichiarazioni', `<div class="riga wrap" style="gap:12px">${campo('Operatore economico (ragione sociale)', nome, { larghezza: 360 })}${campo('Partita IVA (facoltativa)', '01234560543', { larghezza: 200 })}` +
-    `${campo('Codice fiscale (facoltativo)', '', { larghezza: 220 })}${campo('Importo del preventivo', '86.500,00', { larghezza: 220 })}</div>` +
+  const operatore = sez('Operatore economico e dichiarazioni', `<div class="riga wrap" style="gap:12px">${campo('Operatore economico (ragione sociale)', nome, { larghezza: 360, suffisso: ro ? undefined : 'arrow_drop_down', helper: ro ? undefined : `Prima chi ha già contratti della categoria ${cat}` })}${campo('Partita IVA (facoltativa)', '01234560543', { larghezza: 200 })}` +
+    `${campo('Codice fiscale (facoltativo)', '', { larghezza: 220 })}${campo('Importo del preventivo', incarico ? '75.440,00' : '79.540,00', { larghezza: 220 })}</div>` +
     dich(`L'operatore economico ${nome} è in possesso di documentate esperienze pregresse idonee all'esecuzione delle prestazioni contrattuali.`, true) +
-    dich(`Il preventivo dell'operatore economico ${nome} per l'importo di 86.500,00 € è stato valutato e ritenuto congruo in relazione alle prestazioni da eseguire e al valore di mercato desunto da attività similari.`, !errori.dichiara_congruita, errori.dichiara_congruita) +
+    dich(`Il preventivo dell'operatore economico ${nome} per l'importo di ${incarico ? '75.440,00' : '79.540,00'} € è stato valutato e ritenuto congruo in relazione alle prestazioni da eseguire e al valore di mercato desunto da attività similari.`, !errori.dichiara_congruita, errori.dichiara_congruita) +
     campo('Note per l\'ufficio (facoltative)', '', { larghezza: 740 }), 'sez-operatore');
   return prestazione + oggetto + date + sicurezza + importi + preventivi + operatore;
 }

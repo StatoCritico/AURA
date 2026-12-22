@@ -14,8 +14,8 @@ import 'package:provider/provider.dart';
 /// (lavori: DL, CSE, OG/OS, IVA, manodopera; servizi intellettuali: niente oneri), la fornitura chiede la
 /// posa, gli importi si calcolano mentre si scrive con l'avviso della soglia, «Invia» con una risposta 422
 /// segna i campi in rosso e apre la schermata «Da completare»; l'attivatore vede la sezione con titolo, CPV
-/// e CCNL e «Crea contratto» elenca quello che manca; DL e CSE con l'autocompletamento dei professionisti con
-/// il ruolo attivo; CPV secondari aggiunti uno alla volta. Dati inventati.
+/// e CCNL e «Crea contratto» elenca quello che manca; DL, DEC, CSE e operatore con i suggerimenti dall'anagrafica
+/// (anche da e-mail e partita IVA); oneri, sconto e manodopera predefiniti in %; esito del controllo degli importi; CPV secondari aggiunti uno alla volta. Dati inventati.
 void main() {
   final regole = {
     'categorie': [
@@ -118,10 +118,26 @@ void main() {
         }),
         ('GET', '/api/v1/contratti/proposte/persone') => json({
           'persone': [
-            {'nome': 'Studio Tecnico di Prova', 'contratti': ['23I34'], 'ruoli': ['Direttore dei lavori']},
-            {'nome': 'Ing. Esempio Associati', 'contratti': ['24E02'], 'ruoli': ['DL']},
+            for (final p in [
+              {'nome': 'Studio Tecnico di Prova', 'contratti': ['23I34'], 'ruoli': ['Direttore dei lavori'],
+                  'email': 'studio@pec.esempio.it', 'esterno': true, 'fonte': 'professionista'}, // fmt: skip
+              {'nome': 'Ing. Esempio Associati', 'contratti': ['24E02'], 'ruoli': ['DL'], 'esterno': true, 'fonte': 'professionista'},
+              {'nome': 'Collega Interno', 'contratti': <String>[], 'ruoli': <String>[], 'email': 'collega@esempio.it',
+                  'esterno': false, 'fonte': 'dipendente'}, // fmt: skip
+            ])
+              if (r.url.queryParameters['email'] != null
+                  ? p['email'] == r.url.queryParameters['email']
+                  : '${p['nome']}'.toLowerCase().contains((r.url.queryParameters['q'] ?? '').toLowerCase()))
+                p,
           ],
         }),
+        ('GET', '/api/v1/contratti/proposte/operatori') => json({
+          'operatori': [
+            {'id': 7, 'denominazione': 'Edilizia Esempio S.r.l.', 'partita_iva': '01234567890', 'codice_fiscale': '01234567890',
+                'localita': 'Paese di Prova', 'contratti_categoria': 3, 'contratti': 4}, // fmt: skip
+          ],
+        }),
+        ('POST', '/api/v1/contratti/proposte/p1/controllo-importi') => json({'coerente': null, 'messaggi': <String>[]}),
         ('GET', '/api/v1/contratti/proposte/p1/titoli-simili') => json({
           'simili': [{'tipo': 'contratto', 'codice': '25L07', 'titolo': 'Rifacimento copertura padiglione', 'punteggio': 0.82}],
         }),
@@ -149,6 +165,16 @@ void main() {
     expect(v['manodopera_percentuale'], 40);
     final senza = calcolaImporti({...d, 'opzione': false}, oneri: false, manodopera: false);
     expect((senza['valore_complessivo'], senza['importo_contrattuale'], senza['manodopera_euro']), (100000, 90000, null));
+    // oneri in percentuale, esclusi e inclusi (22/12/2026)
+    final perc = {'importo_base': 100000, 'oneri_sicurezza_percentuale': 5, 'sconto_percentuale': 10};
+    final esclusi = calcolaImporti(perc, oneri: true, manodopera: false);
+    expect((esclusi['oneri_euro'], esclusi['valore_complessivo'], esclusi['importo_contrattuale']), (5000, 105000, 95000));
+    // inclusi: a scorporo (105.000 × 100/105)
+    final inclusi = calcolaImporti({...perc, 'importo_base': 105000, 'oneri_inclusi': true}, oneri: true, manodopera: false);
+    expect((inclusi['base_ribassabile'], inclusi['valore_complessivo'], inclusi['importo_contrattuale']), (100000, 105000, 95000));
+    expect(calcolaImporti({...perc, 'oneri_inclusi': true}, oneri: true, manodopera: false)['base_ribassabile'], 95238.1);
+    expect(tipoValore({'sconto_euro': 10}, 'sconto'), 'euro'); // modulo di prima
+    expect(tipoValore({}, 'sconto'), 'percentuale');
     expect(euro(1234567.5), '1.234.567,50 €');
     expect(proponiCompatto('Rifacimento della copertura'), 'RifacimentoCopertura');
     expect(numeroDaTesto('100.000'), 100000);
@@ -166,7 +192,7 @@ void main() {
     expect(find.byKey(const Key('campo-cpv')), findsNothing); // CPV e CCNL non sono del RUP
     // importi: valore complessivo e importo contrattuale mentre si scrive
     await tester.enterText(find.byKey(const Key('campo-importo_base')), '100.000');
-    await tester.enterText(find.byKey(const Key('campo-oneri_sicurezza')), '5000');
+    await tester.enterText(find.byKey(const Key('campo-oneri_sicurezza_percentuale')), '5'); // % predefinita
     await tester.pump();
     expect(find.textContaining('105.000,00 €'), findsWidgets);
     await tester.enterText(find.byKey(const Key('campo-importo_base')), '160000');
@@ -188,20 +214,20 @@ void main() {
     final chiamate = await monta(tester, corpi: corpi);
     await tester.tap(find.byKey(const Key('voce-p1')));
     await tester.pumpAndSettle();
-    expect(chiamate, containsAll(['GET /api/v1/contratti/proposte/persone?ruolo=dl',
-        'GET /api/v1/contratti/proposte/persone?ruolo=cse'])); // fmt: skip
     await tester.enterText(find.byKey(const Key('campo-dec_nome')), 'prova');
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('persona-Studio Tecnico di Prova')), findsOneWidget);
-    expect(find.byKey(const Key('persona-Ing. Esempio Associati')), findsNothing);
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(chiamate, contains('GET /api/v1/contratti/proposte/persone?ruolo=dl&q=prova'));
+    expect(find.byKey(const Key('suggerito-dec_nome-Studio Tecnico di Prova')), findsOneWidget);
+    expect(find.byKey(const Key('suggerito-dec_nome-Ing. Esempio Associati')), findsNothing);
     expect(find.textContaining('incarico 23I34'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('persona-Studio Tecnico di Prova')));
+    await tester.tap(find.byKey(const Key('suggerito-dec_nome-Studio Tecnico di Prova')));
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(find.byKey(const ValueKey('campo-dec_nome'))).controller!.text, 'Studio Tecnico di Prova');
+    expect(tester.widget<TextField>(find.byKey(const ValueKey('campo-dec_email'))).controller!.text, 'studio@pec.esempio.it');
     // testo libero: un nome che non è nell'elenco resta
     await tester.enterText(find.byKey(const Key('campo-cse_nome')), 'Geom. Libero Nome');
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('persona-Studio Tecnico di Prova')), findsNothing);
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(find.byKey(const Key('suggerito-cse_nome-Studio Tecnico di Prova')), findsNothing);
     await tester.tap(find.byKey(const Key('salva')));
     await tester.pumpAndSettle();
     final salvato = corpi['PUT /api/v1/contratti/proposte/p1'] as Map;
@@ -217,6 +243,67 @@ void main() {
     expect(tester.widget<SegmentedButton<bool>>(find.byKey(const Key('scelta-cse_esterno'))).selected, {false});
   });
 
+  testWidgets('operatore dall\'anagrafica, anche dalla partita IVA; il nome dall\'e-mail', (tester) async {
+    final corpi = <String, Object?>{};
+    final chiamate = await monta(tester, corpi: corpi);
+    await tester.tap(find.byKey(const Key('voce-p1')));
+    await tester.pumpAndSettle();
+    String testo(String c) => tester.widget<TextField>(find.byKey(ValueKey('campo-$c'))).controller!.text;
+    // al solo clic: chi ha contratti nella categoria
+    await tester.ensureVisible(find.byKey(const Key('campo-operatore_nome')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('campo-operatore_nome')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(chiamate, contains('GET /api/v1/contratti/proposte/operatori?categoria=L'));
+    expect(find.textContaining('contratti L: 3'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('suggerito-operatore_nome-Edilizia Esempio S.r.l.')));
+    await tester.pumpAndSettle();
+    expect((testo('operatore_nome'), testo('operatore_piva')), ('Edilizia Esempio S.r.l.', '01234567890'));
+    // nome scritto a mano: non è più l'operatore scelto; la partita IVA completa lo ritrova
+    await tester.enterText(find.byKey(const Key('campo-operatore_nome')), 'Altro');
+    await tester.enterText(find.byKey(const Key('campo-operatore_piva')), '0123456789');
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(testo('operatore_nome'), 'Altro');
+    await tester.enterText(find.byKey(const Key('campo-operatore_piva')), '01234567890');
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(chiamate, contains('GET /api/v1/contratti/proposte/operatori?q=01234567890&esatto=1'));
+    expect(testo('operatore_nome'), 'Edilizia Esempio S.r.l.');
+    await tester.enterText(find.byKey(const Key('campo-dec_email')), 'collega@esempio.it');
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    expect(testo('dec_nome'), 'Collega Interno');
+    // percentuali con la virgola
+    await tester.enterText(find.byKey(const Key('campo-sconto_percentuale')), '5,5');
+    await tester.tap(find.byKey(const Key('salva')));
+    await tester.pumpAndSettle();
+    final salvato = corpi['PUT /api/v1/contratti/proposte/p1'] as Map;
+    expect((salvato['operatore_id'], salvato['dec_esterno'], salvato['sconto_percentuale'], salvato['sconto_tipo']),
+        (7, false, 5.5, 'percentuale')); // fmt: skip
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('controllo degli importi: dice che cosa non ha trovato e che cosa manca', (tester) async {
+    await monta(tester, altri: {
+      'allegati': [{'id': 'a1', 'nome_file': 'preventivo.pdf', 'tipo_nome': 'Preventivo', 'mime': 'application/pdf', 'testo_estratto': true}],
+      'controllo_importi': {
+        'coerente': null, 'metodo': 'testo', 'eseguito_il': '2026-12-22T12:47:00',
+        'messaggi': ['Nel modulo manca ancora l\'importo del preventivo'],
+        'individuati': [{'valore': 108000.0, 'contesto': 'Totale triennio'}],
+      },
+    });
+    await tester.tap(find.byKey(const Key('voce-p1')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Importi non verificabili (controllo del 22/12, ore 12:47)'), findsOneWidget);
+    expect(find.text('Nel modulo manca ancora l\'importo del preventivo'), findsOneWidget);
+    expect(find.textContaining('108.000,00 €'), findsOneWidget);
+    expect(find.byKey(const Key('apri-allegato-a1')), findsOneWidget);
+    expect(find.byKey(const Key('scarica-allegato-a1')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('controllo-importi')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('controllo-importi')));
+    await tester.pumpAndSettle();
+    expect(find.text('Controllo eseguito: importi non verificabili'), findsOneWidget);
+  });
+
   testWidgets('fornitura: la categoria F chiede la posa; i servizi intellettuali non hanno oneri', (tester) async {
     await monta(tester, altri: {'categoria': 'F', 'natura': null});
     await tester.tap(find.byKey(const Key('voce-p1')));
@@ -227,14 +314,15 @@ void main() {
     await tester.tap(find.text('Sì, con posa'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tipo-manodopera')), findsOneWidget);
-    expect(find.byKey(const Key('campo-oneri_sicurezza')), findsOneWidget);
+    expect(find.byKey(const Key('tipo-oneri_sicurezza')), findsOneWidget);
   });
 
   testWidgets('servizi intellettuali: niente oneri né manodopera', (tester) async {
     await monta(tester, altri: {'categoria': 'I', 'natura': 'servizi_intellettuali'});
     await tester.tap(find.byKey(const Key('voce-p1')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('campo-oneri_sicurezza')), findsNothing);
+    expect(find.byKey(const Key('tipo-oneri_sicurezza')), findsNothing);
+    expect(find.byKey(const Key('scelta-oneri_inclusi')), findsNothing);
     expect(find.byKey(const Key('tipo-manodopera')), findsNothing);
     expect(find.byKey(const Key('scelta-posa')), findsNothing);
   });

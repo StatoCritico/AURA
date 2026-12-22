@@ -190,7 +190,7 @@ _CARATTERI = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
 def codice_libero(ambito: int, comune: str | None, presi: set[str]) -> str | None:
     """Primo codice NXXX libero per una sede nuova: ambito + due lettere del comune + una lettera o cifra (come
-    1RAV, 1RAU…); se sono tutti presi, il primo libero dell'ambito. None se l'ambito è pieno."""
+    1ABC, 1ABD…); se sono tutti presi, il primo libero dell'ambito. None se l'ambito è pieno."""
     presi = {str(c).upper() for c in presi}
     lettere = re.sub(r"[^A-Z]", "", str(comune or "").upper())[:2]
     if len(lettere) == 2:

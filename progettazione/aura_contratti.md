@@ -778,6 +778,11 @@ import protetto). Decisioni e domande aperte: note di lavoro dell'agente RUP.
   `common/cpv/dati/versione.json`, `CPV_REPOSITORY_URL`), lo SPARQL solo per chi mantiene il repository;
 - **CCNL**: per gli incarichi professionali per primo H442 (studi professionali); «Non applicabile» mai proposto
   (solo il pulsante del dialogo); «principale» = firmato da CGIL-CISL-UIL, la firma datoriale non conta.
+- **22/12/2026** (richiesta dell'utente dalle prime prove): suggerimenti anche per il DEC e l'operatore, estesi a tutta
+  l'anagrafica (supera «DEC senza autocompletamento»); oneri della sicurezza in % (dell'importo ribassabile: in
+  aggiunta se esclusi, a scorporo 100/105 se inclusi) o in euro,
+  esclusi o inclusi nella base d'asta: `calcola()` dà `base_ribassabile`, che va in `contratti.importo_base`;
+  `confronta_importi` a tre esiti (vero, falso, None = non verificabile); allegati apribili nel browser o scaricabili;
 - **Da verificare in futuro – codice ATECO**: l'all. I.01 art. 2 del d.lgs. 36/2023 chiede di indicare nei bandi
   anche il codice ATECO dell'attività; per ora **non si salva** (AURA conosce le attività ATECO collegate al CCNL
   scelto, `ccnl_ateco`: si potrà proporre accanto al CCNL e salvarlo nel contratto se servirà).

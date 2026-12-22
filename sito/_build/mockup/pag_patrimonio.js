@@ -134,8 +134,8 @@ function paginaTabellaPatrimonio(tab, st) {
   const scheda = st.p.vista === 'scheda';
   let cols, righe, filtri = '';
   if (tab === 'ambiti') {
-    cols = [{ t: 'Numero', w: 80, num: 1 }, { t: 'Nome', w: 160 }, { t: 'Descrizione', w: 320 }, { t: 'Centro di costo', w: 140 }, { t: 'Note', w: 240 }];
-    righe = D.ambiti.map(a => [String(a.id), String(a.numero), a.nome, a.descrizione, a.cdc, '']);
+    cols = [{ t: 'Numero', w: 80, num: 1 }, { t: 'Nome', w: 160 }, { t: 'Descrizione', w: 320 }, { t: 'Centro di costo', w: 140 }, { t: 'Percorso documenti manutenzione', w: 260 }, { t: 'Note', w: 240 }];
+    righe = D.ambiti.map(a => [String(a.id), String(a.numero), a.nome, a.descrizione, a.cdc, `MANUTENZIONE\\${a.id > 4 ? 'Ovest' : a.nome}`, '']);
   } else if (tab === 'comuni') {
     filtri = filtroSuperiore('Ambito');
     cols = [{ t: 'Codice ISTAT', w: 120 }, { t: 'Denominazione', w: 200 }, { t: 'Provincia', w: 90 }, { t: 'Ambito', w: 140 }, { t: 'Codice catastale', w: 140 }];

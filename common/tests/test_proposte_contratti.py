@@ -220,6 +220,46 @@ class ControlloImporti(unittest.TestCase):
         self.assertEqual(len(esito["messaggi"]), 2)
         self.assertTrue(any("diverso" in a for a in P.avvisi_modulo({**COMPLETA, "importo_preventivo": "97000"})))
 
+    def test_confronto_non_verificabile(self):
+        """Un modulo senza importi o un preventivo senza importi non sono «coerenti» (22/12/2026)."""
+        trovati = [x["valore"] for x in P.importi_nel_testo(self.TESTO)]
+        vuoto = P.confronta_importi({"natura": "servizi_intellettuali"}, trovati)
+        self.assertIsNone(vuoto["coerente"])
+        self.assertIn("Nel modulo manca ancora l'importo del preventivo e l'importo contrattuale", vuoto["messaggi"][0])
+        senza = P.confronta_importi(COMPLETA, [])
+        self.assertEqual((senza["coerente"], senza["messaggi"]), (None, [P.NESSUN_IMPORTO]))
+        solo_uno = P.confronta_importi({**COMPLETA, "sconto_percentuale": None}, trovati)
+        self.assertIsNone(solo_uno["coerente"])
+        ind = P.importi_individuati(P.importi_nel_testo("Primo anno € 40.000 secondo € 34.000 totale € 108.000,00"),
+                                    {"totale": 108000})  # fmt: skip
+        self.assertEqual([int(x["valore"]) for x in ind], [108000, 40000, 34000])
+        self.assertEqual(ind[0]["etichetta"], "Totale offerto, IVA esclusa")
+        lungo = "Offerta di prova. " + "premessa " * 3000 + "Totale € 108.000,00 oltre IVA"
+        self.assertIn("108.000,00", P.testo_per_importi(lungo))
+        self.assertLessEqual(len(P.testo_per_importi(lungo)), 12100)
+
+    def test_oneri_in_percentuale_e_inclusi(self):
+        d = {"natura": "lavori", "importo_base": 100000, "oneri_sicurezza_tipo": "percentuale",
+             "oneri_sicurezza_percentuale": 5, "sconto_tipo": "percentuale", "sconto_percentuale": 10}  # fmt: skip
+        v = P.calcola(d)
+        self.assertEqual([int(v[k]) for k in ("oneri_euro", "base_ribassabile", "valore_complessivo", "importo_contrattuale")],
+                         [5000, 100000, 105000, 95000])  # fmt: skip
+        v = P.calcola({**d, "importo_base": 105000, "oneri_inclusi": True})  # a scorporo: 105.000 × 100/105
+        self.assertEqual([int(v[k]) for k in ("oneri_euro", "base_ribassabile", "valore_complessivo", "importo_contrattuale")],
+                         [5000, 100000, 105000, 95000])  # fmt: skip
+        v = P.calcola({**d, "oneri_inclusi": True})  # non tondo: i due pezzi ridanno sempre l'importo scritto
+        self.assertEqual((str(v["base_ribassabile"]), str(v["oneri_euro"]), str(v["valore_complessivo"])),
+                         ("95238.10", "4761.90", "100000.00"))  # fmt: skip
+        v = P.calcola({**d, "importo_base": 105000, "oneri_inclusi": True, "oneri_sicurezza_tipo": "euro", "oneri_sicurezza": 5000})
+        self.assertEqual(v["oneri_percentuale"], 5)
+        # modulo di prima: solo gli euro, senza tipo
+        self.assertEqual(int(P.calcola({"natura": "lavori", "importo_base": 100000, "oneri_sicurezza": 2000})["oneri_euro"]), 2000)
+        self.assertNotIn("oneri_sicurezza", P.controlla({**COMPLETA, **d}))
+        self.assertIn("oneri_sicurezza", P.controlla({**COMPLETA, **d, "oneri_sicurezza_percentuale": None}))
+        self.assertIn("oneri_sicurezza", P.controlla({**COMPLETA, **d, "oneri_sicurezza_percentuale": 120}))
+        self.assertIn("oneri_sicurezza", P.controlla({**COMPLETA, "oneri_sicurezza_tipo": "euro", "oneri_sicurezza": 100000,
+                                                      "oneri_inclusi": True}))  # fmt: skip
+
     def test_testo_per_cpv_e_file(self):
         testo = P.testo_per_cpv({**COMPLETA, "oggetto_esteso": ESTESO}, ["Preventivo tetto"])
         for atteso in ("rifacimento", "Infiltrazioni", "Manutenzione straordinaria", "OS28", "Preventivo tetto"):

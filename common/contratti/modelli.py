@@ -168,6 +168,10 @@ class PropostaContratto(Base):
     sicurezza: Mapped[str | None] = mapped_column(String(40))
     importo_base: Mapped[Decimal | None] = mapped_column(Importo)
     oneri_sicurezza: Mapped[Decimal | None] = mapped_column(Importo)
+    # migrazione 0136 (22/12/2026): oneri in euro o in percentuale; importo a base d'asta con gli oneri compresi
+    oneri_sicurezza_tipo: Mapped[str | None] = mapped_column(String(12))
+    oneri_sicurezza_percentuale: Mapped[Decimal | None] = mapped_column(Numeric(7, 4))
+    oneri_inclusi: Mapped[bool | None] = mapped_column(Boolean)
     sconto_tipo: Mapped[str | None] = mapped_column(String(12))
     sconto_euro: Mapped[Decimal | None] = mapped_column(Importo)
     sconto_percentuale: Mapped[Decimal | None] = mapped_column(Numeric(7, 4))

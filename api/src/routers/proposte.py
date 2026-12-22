@@ -43,6 +43,7 @@ import asyncio
 import hashlib
 import inspect
 import logging
+import re
 import uuid
 from dataclasses import asdict, is_dataclass
 from datetime import date, datetime
@@ -53,7 +54,7 @@ from typing import Any
 
 from flask import Blueprint, request
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, or_, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from auth.gruppi import richiede_voce, verifica_voce
@@ -340,66 +341,151 @@ async def riferimenti_proposte():
             "ccnl_disponibile": _pacchetto("ccnl") is not None, "stati": list(STATI_PROPOSTA)}  # fmt: skip
 
 
+def _solo_codice(v: str) -> str:
+    """Partita IVA o codice fiscale senza spazi e senza «IT» davanti."""
+    v = "".join(v.split()).upper()
+    return v[2:] if re.fullmatch(r"IT[0-9]{11}", v) else v
+
+
+async def _contratti_per_operatore(s, categoria: str | None) -> dict[int, tuple[int, int]]:
+    """{operatore: (contratti nella categoria, contratti in tutto)}."""
+    nella = func.sum(case((Contratto.categoria == (categoria or ""), 1), else_=0))
+    q = (select(Contratto.operatore_id, nella, func.count()).where(Contratto.operatore_id.is_not(None))
+         .group_by(Contratto.operatore_id))  # fmt: skip
+    return {i: (int(a or 0), int(b)) for i, a, b in (await s.execute(q)).all()}
+
+
 @bp.get("/proposte/operatori")
 @richiede_voce(V_PROPOSTE, G.MOSTRA)
 async def cerca_operatori():
-    """Operatori economici dell'anagrafica per `q` (denominazione, partita IVA o codice fiscale), al
-    massimo 15: il RUP sceglie o scrive il nome."""
+    """Operatori economici dell'anagrafica per `q` (denominazione, partita IVA, codice fiscale o PEC), al
+    massimo 15; prima quelli che hanno già contratti nella `categoria` dell'affidamento, poi quelli del tipo
+    adatto (professionisti per gli incarichi, imprese per il resto), poi per numero di contratti. Senza `q` solo
+    chi ha contratti nella categoria. `esatto=1`: solo partita IVA, codice fiscale o PEC uguali a `q`."""
     testo = (request.args.get("q") or "").strip().lower()
-    if len(testo) < 2:
+    categoria = (request.args.get("categoria") or "").strip().upper()[:1] or None
+    esatto = request.args.get("esatto") in ("1", "true")
+    if (len(testo) < 2 and not categoria) or (esatto and not testo):
         return {"operatori": []}
     s = _nb()
-    simile = f"%{testo}%"
-    q = (await scrittura.seleziona(s, Operatore)).where(or_(
-        func.lower(Operatore.denominazione).like(simile), func.lower(Operatore.partita_iva).like(simile),
-        func.lower(Operatore.codice_fiscale).like(simile)))  # fmt: skip
-    righe = list(await s.scalars(q.order_by(Operatore.denominazione).limit(15)))
+    q = await scrittura.seleziona(s, Operatore)
+    if esatto:
+        codice = _solo_codice(testo)
+        q = q.where(or_(Operatore.partita_iva == codice, func.upper(Operatore.codice_fiscale) == codice,
+                        func.lower(Operatore.pec) == testo))  # fmt: skip
+    elif len(testo) >= 2:
+        q = q.where(or_(*(c.contains(testo, autoescape=True) for c in (
+            func.lower(Operatore.denominazione), func.lower(Operatore.partita_iva),
+            func.lower(Operatore.codice_fiscale), func.lower(Operatore.pec)))))  # fmt: skip
+    conteggi = await _contratti_per_operatore(s, categoria)
+    righe = list(await s.scalars(q))
+    if len(testo) < 2:
+        righe = [o for o in righe if conteggi.get(o.id, (0, 0))[0]]
+    incarico = categoria in CATEGORIE_SERVIZI_PROFESSIONALI
+
+    def ordine(o: Operatore):
+        nella, tutti = conteggi.get(o.id, (0, 0))
+        adatto = bool(categoria) and (o.tipo == "professionista") == incarico
+        return -nella, not adatto, -tutti, (o.denominazione or "").casefold()
+
+    righe.sort(key=ordine)
     return {"operatori": [{"id": o.id, "denominazione": o.denominazione, "partita_iva": o.partita_iva,
-                           "codice_fiscale": o.codice_fiscale} for o in righe]}  # fmt: skip
+                           "codice_fiscale": o.codice_fiscale, "tipo": o.tipo, "localita": o.localita,
+                           "contratti_categoria": conteggi.get(o.id, (0, 0))[0],
+                           "contratti": conteggi.get(o.id, (0, 0))[1]} for o in righe[:15]]}  # fmt: skip
 
 
-# tipo di ruolo (codice dell'elenco di riferimento di common/contratti/tipi_ruolo.py) per il campo del modulo
-RUOLI_AUTOCOMPLETAMENTO = {"dl": "DLL", "cse": "CSE"}
+# tipo di ruolo (codice dell'elenco di riferimento di common/contratti/tipi_ruolo.py) per il campo del modulo;
+# per il DEC non c'è un ruolo da cui partire: solo anagrafiche
+RUOLI_AUTOCOMPLETAMENTO: dict[str, str | None] = {"dl": "DLL", "cse": "CSE", "dec": None}
 MAX_PERSONE = 50
 
 
-@bp.get("/proposte/persone")
-@richiede_voce(V_PROPOSTE, G.MOSTRA)
-async def persone_con_ruolo():
-    """Nomi per l'autocompletamento di DL (`ruolo=dl`) e CSE (`ruolo=cse`): affidatari di incarichi
-    professionali con quel ruolo attivo, senza doppioni, filtrati per `q` (facoltativo), al massimo 50.
-    Ciascuno con i contratti dell'incarico e i nomi del tipo di ruolo."""
-    codice = RUOLI_AUTOCOMPLETAMENTO.get((request.args.get("ruolo") or "").strip().lower())
-    if codice is None:
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Ruolo non valido: dl o cse")
-    testo = " ".join((request.args.get("q") or "").split()).casefold()
-    s = _nb()
+async def _con_ruolo(s, codice: str) -> dict[int, dict[str, list[str]]]:
+    """{operatore: {contratti, ruoli}} degli incarichi professionali con il ruolo [codice] attivo."""
     chiavi = await TR.chiavi_tipo(s, codice)
     oggi = date.today()
-    q = (select(RuoloContratto.tipo_ruolo, RuoloContratto.stato, RuoloContratto.data_fine, Contratto.codice,
-                Operatore.denominazione)
+    q = (select(RuoloContratto.tipo_ruolo, RuoloContratto.stato, RuoloContratto.data_fine, Contratto.codice, Operatore.id)
          .join(Contratto, Contratto.id == RuoloContratto.contratto_id)
          .join(Operatore, Operatore.id == Contratto.operatore_id)
          .where(RuoloContratto.tipo_ruolo.is_not(None),
                 or_(Contratto.stato.is_(None), Contratto.stato.not_in(TR.FASI_CONTRATTO_CHIUSE)),
                 or_(Contratto.categoria.in_(CATEGORIE_SERVIZI_PROFESSIONALI), Operatore.tipo == "professionista")))  # fmt: skip
-    for modello in (RuoloContratto, Contratto, Operatore):
+    for modello in (RuoloContratto, Contratto):
         if hasattr(modello, "valido_al") and "valido_al" in await colonne_presenti(s, modello):
             q = q.where(or_(modello.valido_al.is_(None), modello.valido_al > oggi))
-    persone: dict[str, dict[str, Any]] = {}
-    for tipo, stato, fine, contratto, nome in (await s.execute(q)).all():
-        nome = " ".join((nome or "").split())
-        if not nome or TR.chiave(tipo) not in chiavi or not TR.ruolo_attivo(stato, fine, oggi):
+    out: dict[int, dict[str, list[str]]] = {}
+    for tipo, stato, fine, contratto, operatore in (await s.execute(q)).all():
+        if TR.chiave(tipo) not in chiavi or not TR.ruolo_attivo(stato, fine, oggi):
             continue
-        if testo and testo not in nome.casefold():
-            continue
-        p = persone.setdefault(nome.casefold(), {"nome": nome, "contratti": [], "ruoli": []})
+        p = out.setdefault(operatore, {"contratti": [], "ruoli": []})
         if contratto and contratto not in p["contratti"]:
             p["contratti"].append(contratto)
         if TR.pulisci(tipo) not in p["ruoli"]:
             p["ruoli"].append(TR.pulisci(tipo))
-    elenco = sorted(persone.values(), key=lambda x: x["nome"].casefold())[:MAX_PERSONE]
-    return {"ruolo": request.args.get("ruolo").strip().lower(), "persone": elenco}
+    return out
+
+
+async def _email_usate(s) -> dict[str, str]:
+    """{nome: e-mail} di DEC/DL e CSE scritte nei contratti e negli affidamenti di prima (l'ultima vale)."""
+    out: dict[str, str] = {}
+    presenti = set(await colonne_presenti(s, Contratto))
+    for modello, sessione in ((Contratto, s), (PropostaContratto, db())):
+        for ruolo in ("dec", "cse"):
+            if modello is Contratto and not {f"{ruolo}_nome", f"{ruolo}_email"} <= presenti:
+                continue
+            nome, email = getattr(modello, f"{ruolo}_nome"), getattr(modello, f"{ruolo}_email")
+            q = select(nome, email).where(nome.is_not(None), email.is_not(None))
+            if modello is PropostaContratto:
+                q = q.where(modello.ente_id == ente_id(), modello.stato != BOZZA)
+            for n, e in (await sessione.execute(q.order_by(modello.id if modello is Contratto else modello.created_at))).all():
+                if n.strip() and e.strip():
+                    out[" ".join(n.split()).casefold()] = e.strip()
+    return out
+
+
+@bp.get("/proposte/persone")
+@richiede_voce(V_PROPOSTE, G.MOSTRA)
+async def persone_con_ruolo():
+    """Suggerimenti per DL (`ruolo=dl`), CSE (`ruolo=cse`) e DEC (`ruolo=dec`), filtrati per `q` (nome, e-mail,
+    PEC o partita IVA), al massimo 50 e senza doppioni: prima chi ha quel ruolo attivo in un incarico
+    professionale (con i contratti e i nomi del ruolo), poi gli altri professionisti di Operatori, poi i RUP
+    dell'anagrafica (dipendenti), infine le imprese, solo se si cerca qualcosa. `email`: solo chi ha
+    quell'indirizzo. Ciascuno con l'e-mail nota (scritta in un affidamento di prima, altrimenti la PEC) ed `esterno`."""
+    ruolo = (request.args.get("ruolo") or "").strip().lower()
+    if ruolo not in RUOLI_AUTOCOMPLETAMENTO:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Ruolo non valido: dl, cse o dec")
+    testo = " ".join((request.args.get("q") or "").split()).casefold()
+    email = (request.args.get("email") or "").strip().casefold()
+    s = _nb()
+    codice = RUOLI_AUTOCOMPLETAMENTO[ruolo]
+    attivi = await _con_ruolo(s, codice) if codice else {}
+    usate = await _email_usate(s)
+    persone: list[tuple[int, dict[str, Any], str]] = []
+    for o in await s.scalars(await scrittura.seleziona(s, Operatore)):
+        nome = " ".join((o.denominazione or "").split())
+        if not nome:
+            continue
+        gruppo = 0 if o.id in attivi else 1 if o.tipo == "professionista" else 3
+        if gruppo == 3 and not testo and not email:
+            continue
+        nota = usate.get(nome.casefold())
+        persone.append((gruppo, {"nome": nome, "email": nota or o.pec, "esterno": True, "operatore_id": o.id,
+                                 **attivi.get(o.id, {"contratti": [], "ruoli": []}),
+                                 "fonte": "professionista" if o.tipo == "professionista" else "operatore"},
+                        " ".join(x for x in (nome, nota, o.pec, o.partita_iva) if x).casefold()))  # fmt: skip
+    for r in await s.scalars(await scrittura.seleziona(s, Rup)):
+        nome = " ".join((r.nome or "").split())
+        if nome and r.attivo is not False:
+            persone.append((2, {"nome": nome, "email": r.email, "esterno": False, "operatore_id": None, "contratti": [],
+                                "ruoli": [], "fonte": "dipendente"}, f"{nome} {r.email or ''}".casefold()))  # fmt: skip
+    persone.sort(key=lambda x: (x[0], x[1]["nome"].casefold()))
+    out: dict[str, dict[str, Any]] = {}
+    for _, p, cerca in persone:
+        if (email and email not in cerca.split()) or (testo and not all(t in cerca for t in testo.split())):
+            continue
+        out.setdefault(p["nome"].casefold(), p)
+    return {"ruolo": ruolo, "persone": list(out.values())[:MAX_PERSONE]}
 
 
 # --- modulo del RUP ------------------------------------------------------------------------------
@@ -431,6 +517,9 @@ class PropostaIn(BaseModel):
     sicurezza: str | None = Field(None, max_length=40)
     importo_base: Decimal | None = Field(None, max_digits=14, decimal_places=2)
     oneri_sicurezza: Decimal | None = Field(None, max_digits=14, decimal_places=2)
+    oneri_sicurezza_tipo: str | None = Field(None, pattern=r"^(euro|percentuale)$")
+    oneri_sicurezza_percentuale: Decimal | None = Field(None, max_digits=7, decimal_places=4)
+    oneri_inclusi: bool | None = None  # l'importo a base d'asta comprende gli oneri
     sconto_tipo: str | None = Field(None, pattern=r"^(euro|percentuale)$")
     sconto_euro: Decimal | None = Field(None, max_digits=14, decimal_places=2)
     sconto_percentuale: Decimal | None = Field(None, max_digits=7, decimal_places=4)
@@ -451,9 +540,18 @@ class PropostaIn(BaseModel):
     note_rup: str | None = None
 
 
+def _in_colonna(v: Decimal | None) -> Decimal | None:
+    """Una percentuale calcolata, se sta nella colonna (DECIMAL(7,4)): con importi ancora incompleti può non starci."""
+    return v if v is not None and abs(v) < 1000 else None
+
+
 async def _applica(p: PropostaContratto, dati: dict[str, Any]) -> None:
     """Scrive i campi del RUP e ricalcola i valori derivati (valore complessivo, importo contrattuale e
     la seconda forma di sconto e manodopera)."""
+    for tipo, in_euro in (("sconto_tipo", "sconto_euro"), ("manodopera_tipo", "manodopera_euro"),
+                          ("oneri_sicurezza_tipo", "oneri_sicurezza")):  # fmt: skip
+        if dati.get(in_euro) is not None and tipo not in dati:  # solo l'importo: è in euro
+            dati[tipo] = P.EURO
     if "cup" in dati:
         dati["cup"] = [x[:15] for x in P.codici_cup(dati["cup"])] or None
     if "finanziamento" in dati:
@@ -477,12 +575,16 @@ async def _applica(p: PropostaContratto, dati: dict[str, Any]) -> None:
     valori = P.calcola(_dati(p))
     p.valore_complessivo = valori["valore_complessivo"]
     p.importo_contrattuale = valori["importo_contrattuale"]
+    if p.oneri_sicurezza_tipo == P.PERCENTUALE:
+        p.oneri_sicurezza = valori["oneri_euro"]
+    elif p.oneri_sicurezza_tipo == P.EURO:
+        p.oneri_sicurezza_percentuale = _in_colonna(valori["oneri_percentuale"])
     if p.sconto_tipo == P.EURO:
-        p.sconto_percentuale = valori["sconto_percentuale"]
+        p.sconto_percentuale = _in_colonna(valori["sconto_percentuale"])
     elif p.sconto_tipo == P.PERCENTUALE:
         p.sconto_euro = valori["sconto_euro"]
     if p.manodopera_tipo == P.EURO:
-        p.manodopera_percentuale = valori["manodopera_percentuale"]
+        p.manodopera_percentuale = _in_colonna(valori["manodopera_percentuale"])
     elif p.manodopera_tipo == P.PERCENTUALE:
         p.manodopera_euro = valori["manodopera_euro"]
 
@@ -528,6 +630,10 @@ async def nuova_proposta():
     await _richiede_rup()
     dati = corpo(PropostaIn).model_dump(exclude_unset=True) if request.get_data() else {}
     dati.setdefault("finanziamento", P.FINANZIAMENTO_PREDEFINITO)
+    for k in ("sconto", "manodopera", "oneri_sicurezza"):  # predefiniti in percentuale (22/12/2026)
+        dati.setdefault(f"{k}_tipo", P.EURO if dati.get("oneri_sicurezza" if k == "oneri_sicurezza" else f"{k}_euro") is not None
+                        else P.PERCENTUALE)  # fmt: skip
+    dati.setdefault("oneri_inclusi", False)
     u = utente()
     p = PropostaContratto(ente_id=ente_id(), rup_utente_id=u.id, rup_email=u.email, stato=BOZZA,
                           anno=date.today().year, procedura=P.PROCEDURA_MODULO)  # fmt: skip
@@ -565,6 +671,8 @@ async def salva_proposta(proposta_id: str):
     p = await _del_rup_modificabile(proposta_id)
     dati = corpo(PropostaIn).model_dump(exclude_unset=True)
     await _applica(p, dati)
+    if p.controllo_importi:
+        await _rifai_controllo(p)
     audit(db(), utente(), "contratti.proposte", p.id, "MODIFICA", {"campi": sorted(dati)})
     await db().commit()
     return await _vista(p)
@@ -581,8 +689,7 @@ async def invia_proposta(proposta_id: str):
     errori = await _errori(p)
     if errori:
         return _errore_campi("Completa o correggi i campi segnati in rosso", errori)
-    if (p.controllo_importi or {}).get("metodo") != "modello":
-        p.controllo_importi = _json(await _controllo_importi(p, con_modello=False))
+    await _rifai_controllo(p)
     reinviata = p.stato == RESPINTA
     p.stato, p.inviata_il = INVIATA, datetime.now().replace(microsecond=0)
     u = utente()
@@ -741,16 +848,17 @@ async def _importi_dal_modello(testo: str) -> dict[str, Any] | None:
     if llm is None or not testo.strip():
         return None
     try:
-        return await asyncio.wait_for(llm.dati_json(P.SISTEMA_IMPORTI, testo[:12000], P.SCHEMA_IMPORTI, interattiva=True),
+        return await asyncio.wait_for(llm.dati_json(P.SISTEMA_IMPORTI, P.testo_per_importi(testo), P.SCHEMA_IMPORTI, interattiva=True),
                                       TEMPO_MODELLO)  # fmt: skip
     except Exception as e:  # noqa: BLE001 - il controllo è solo un aiuto: mai un errore per l'utente
         log.info("Importi del preventivo non letti dal modello: %s", e)
         return None
 
 
-async def _controllo_importi(p: PropostaContratto, *, con_modello: bool) -> dict[str, Any]:
+async def _controllo_importi(p: PropostaContratto, *, con_modello: bool, letti: dict[str, Any] | None = None) -> dict[str, Any]:  # fmt: skip
     """Confronto fra gli importi del modulo e il testo dei preventivi allegati (tipo «preventivo»; se non
-    ce ne sono, tutti gli allegati). Solo avvisi."""
+    ce ne sono, tutti gli allegati), con gli importi individuati. Solo avvisi. [letti]: importi già letti dal
+    modello linguistico in un controllo di prima."""
     allegati = await _allegati(p)
     preventivi = [a for a in allegati if a.tipo == "preventivo"] or allegati
     testo = "\n".join(a.testo or "" for a in preventivi)
@@ -759,18 +867,24 @@ async def _controllo_importi(p: PropostaContratto, *, con_modello: bool) -> dict
     if not preventivi:
         return {**esito, "voci": [], "coerente": None, "messaggi": ["Nessun preventivo allegato"]}
     senza_testo = [a.nome_file for a in preventivi if not (a.testo or "").strip()]
-    trovati = [x["valore"] for x in P.importi_nel_testo(testo, anche_senza_valuta=True)]
-    dal_modello = await _importi_dal_modello(testo) if con_modello else None
+    nel_testo = P.importi_nel_testo(testo, anche_senza_valuta=True)
+    dal_modello = await _importi_dal_modello(testo) if con_modello else letti
     if dal_modello:
         esito["metodo"] = "modello"
         esito["letti"] = _json(dal_modello)
-        trovati += [d for k in ("totale", "imponibile", "oneri_sicurezza") if (d := P.decimale(dal_modello.get(k)))]
-    risultato = P.confronta_importi(_dati(p), trovati, dal_modello=dal_modello)
+    esito["individuati"] = _json(P.importi_individuati(P.importi_nel_testo(testo) or nel_testo, dal_modello))
+    risultato = P.confronta_importi(_dati(p), [x["valore"] for x in nel_testo], dal_modello=dal_modello)
     if senza_testo:
         risultato["messaggi"].append("Testo non leggibile (scansione o immagine), controllare a mano: " + ", ".join(senza_testo))
-        if not trovati:
-            risultato["coerente"] = None
+    if con_modello and not dal_modello and testo.strip():
+        risultato["messaggi"].append("Il modello linguistico non ha risposto: importi cercati solo nel testo")
     return {**esito, **_json(risultato)}
+
+
+async def _rifai_controllo(p: PropostaContratto) -> None:
+    """Il confronto con gli importi di adesso (a ogni «Salva» e all'invio); quelli già letti dal modello
+    linguistico restano validi: i file sono gli stessi."""
+    p.controllo_importi = _json(await _controllo_importi(p, con_modello=False, letti=(p.controllo_importi or {}).get("letti")))
 
 
 @bp.post("/proposte/<proposta_id>/controllo-importi")
@@ -1191,9 +1305,13 @@ def riepilogo_modulo(p: PropostaContratto, codice: str | None) -> list[str]:
               "Opzioni: " + (f"sì, {P.euro(p.importo_opzioni)}, da attivare entro il {p.data_opzione:%d/%m/%Y}"
                              if p.opzione and p.data_opzione else "sì" if p.opzione else "no"),
               "Sicurezza: " + (P.SICUREZZA_PER_CODICE[p.sicurezza].nome if p.sicurezza in P.SICUREZZA_PER_CODICE else "—"),
-              f"Importo a base d'asta: {P.euro(p.importo_base)}"]  # fmt: skip
+              f"Importo a base d'asta: {P.euro(p.importo_base)}"
+              + ("" if natura not in P.NATURE_ONERI else " (oneri della sicurezza inclusi)" if p.oneri_inclusi
+                 else " (oneri della sicurezza esclusi)")]  # fmt: skip
     if natura in P.NATURE_ONERI:
-        righe.append(f"Oneri della sicurezza: {P.euro(p.oneri_sicurezza)}")
+        righe.append(f"Oneri della sicurezza: {P.euro(v['oneri_euro'])} ({v['oneri_percentuale'] or 0:.2f}%)")
+        if p.oneri_inclusi:
+            righe.append(f"Importo ribassabile, senza oneri: {P.euro(v['base_ribassabile'])}")
     righe += [f"Valore complessivo stimato: {P.euro(v['valore_complessivo'])}",
               f"Sconto proposto: {P.euro(v['sconto_euro'])} ({v['sconto_percentuale'] or 0:.2f}%)",
               f"Importo contrattuale (senza opzioni): {P.euro(v['importo_contrattuale'])}"]  # fmt: skip
@@ -1347,9 +1465,9 @@ async def crea_contratto(proposta_id: str):
         "oggetto_rup": p.oggetto_rup, "oggetto_esteso": p.oggetto_esteso,
         "tipo_contratto_id": await _tipo_affidamento_diretto(),
         "stato": "istruttoria",  # sempre, anche per gli incarichi I/E (19/12/2026)
-        "operatore_id": operatore_id, "importo": valori["importo_contrattuale"], "importo_base": p.importo_base,
+        "operatore_id": operatore_id, "importo": valori["importo_contrattuale"], "importo_base": valori["base_ribassabile"],
         "importo_opzioni": p.importo_opzioni if p.opzione else None,
-        "importo_sicurezza": p.oneri_sicurezza if p.natura in P.NATURE_ONERI else None,
+        "importo_sicurezza": valori["oneri_euro"] if p.natura in P.NATURE_ONERI else None,
         "procedura": p.procedura or P.PROCEDURA_MODULO, "finanziamento": p.finanziamento,
         "finanziamento_dettaglio": p.finanziamento_dettaglio, "dec_nome": p.dec_nome, "dec_email": p.dec_email,
         "rup_email": riga_rup.email, "referente_amministrativo": a.email or a.username, "proposta_id": p.id,

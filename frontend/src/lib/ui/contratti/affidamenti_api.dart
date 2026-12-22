@@ -36,20 +36,25 @@ class AffidamentiApi {
 
   Future<void> togliAllegato(String id, String allegatoId) => api.delete('$base/$id/allegati/$allegatoId');
 
-  Future<Uint8List> scaricaAllegato(String id, String allegatoId) => api.getBytes('$base/$id/allegati/$allegatoId');
+  /// Percorso del file (per salvaFile): con `in_linea=1` si mostra nel browser, altrimenti si scarica.
+  String percorsoAllegato(String id, String allegatoId) => '$base/$id/allegati/$allegatoId';
 
   /// Controllo assistito degli importi modulo ↔ preventivo (solo avvisi).
   Future<Map<String, dynamic>> controlloImporti(String id) async => _m(await api.post('$base/$id/controllo-importi'));
 
-  Future<List<Map<String, dynamic>>> operatori(String q) async {
-    final r = _m(await api.get('$base/operatori', query: {'q': q}));
+  /// Operatori dell'anagrafica per nome, partita IVA, codice fiscale o PEC: prima chi ha contratti nella
+  /// [categoria] dell'affidamento (senza [q] solo quelli). [esatto]: solo il codice o la PEC uguale.
+  Future<List<Map<String, dynamic>>> operatori(String q, {String? categoria, bool esatto = false}) async {
+    final r = _m(await api.get('$base/operatori',
+        query: {'q': q, 'categoria': ?categoria, if (esatto) 'esatto': '1'}));
     return (r['operatori'] as List? ?? const []).cast<Map<String, dynamic>>();
   }
 
-  /// Autocompletamento di DL (`dl`) e CSE (`cse`): affidatari di incarichi professionali con il ruolo attivo
-  /// ({nome, contratti, ruoli}); la casella resta libera.
-  Future<List<Map<String, dynamic>>> persone(String ruolo, {String q = ''}) async {
-    final r = _m(await api.get('$base/persone', query: {'ruolo': ruolo, if (q.isNotEmpty) 'q': q}));
+  /// Suggerimenti per DL (`dl`), CSE (`cse`) e DEC (`dec`): chi ha il ruolo in un incarico in corso, gli altri
+  /// professionisti, i RUP ({nome, email, esterno, contratti, ruoli, fonte}); la casella resta libera. Con
+  /// [email] solo chi ha quell'indirizzo.
+  Future<List<Map<String, dynamic>>> persone(String ruolo, {String q = '', String? email}) async {
+    final r = _m(await api.get('$base/persone', query: {'ruolo': ruolo, if (q.isNotEmpty) 'q': q, 'email': ?email}));
     return (r['persone'] as List? ?? const []).cast<Map<String, dynamic>>();
   }
 

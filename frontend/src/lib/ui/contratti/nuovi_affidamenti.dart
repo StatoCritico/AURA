@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../api/api_client.dart';
+import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
@@ -33,25 +34,52 @@ const _campiRup = [
   'categoria', 'natura', 'dec_nome', 'dec_email', 'dec_esterno', 'cse_nome', 'cse_email', 'cse_esterno', 'soa_categorie',
   'tipo_intervento',
   'oggetto_rup', 'cup', 'motivazione', 'finanziamento', 'finanziamento_dettaglio', 'opzione', 'data_completamento',
-  'data_opzione', 'sicurezza', 'importo_base', 'oneri_sicurezza', 'importo_opzioni', 'sconto_tipo', 'sconto_euro',
+  'data_opzione', 'sicurezza', 'importo_base', 'oneri_inclusi', 'oneri_sicurezza', 'oneri_sicurezza_tipo',
+  'oneri_sicurezza_percentuale', 'importo_opzioni', 'sconto_tipo', 'sconto_euro',
   'sconto_percentuale', 'manodopera_tipo', 'manodopera_euro', 'manodopera_percentuale', 'iva_percentuale',
   'piu_preventivi', 'numero_preventivi', 'operatore_id', 'operatore_nome', 'operatore_piva', 'operatore_cf',
   'importo_preventivo', 'dichiara_esperienze', 'dichiara_congruita', 'note_rup',
 ]; // fmt: skip
 
+/// Euro o percentuale per [prefisso] (sconto, manodopera, oneri_sicurezza): la scelta fatta; senza, percentuale
+/// (22/12/2026), a meno che ci sia già solo l'importo in euro (moduli di prima).
+String tipoValore(Map<String, dynamic> d, String prefisso) {
+  final scelto = d['${prefisso}_tipo'];
+  if (scelto is String) return scelto;
+  final inEuro = d[prefisso == 'oneri_sicurezza' ? prefisso : '${prefisso}_euro'];
+  return inEuro != null && d['${prefisso}_percentuale'] == null ? 'euro' : 'percentuale';
+}
+
 /// Valori calcolati come common/contratti/proposte.calcola: valore complessivo, sconto, importo
-/// contrattuale, manodopera (sull'importo al lordo dello sconto, oneri compresi, opzione esclusa).
+/// contrattuale, manodopera (sull'importo al lordo dello sconto, oneri compresi, opzione esclusa). Gli oneri in
+/// percentuale sono riferiti all'importo ribassabile: in aggiunta con «oneri esclusi», a scorporo con «oneri
+/// inclusi» (5% → ribassabile = importo × 100/105).
 Map<String, double?> calcolaImporti(Map<String, dynamic> d, {required bool oneri, required bool manodopera}) {
   double? n(Object? v) => v is num ? v.toDouble() : num.tryParse('${v ?? ''}')?.toDouble();
-  final base = n(d['importo_base']);
-  final o = oneri ? (n(d['oneri_sicurezza']) ?? 0) : 0.0;
+  final scritto = n(d['importo_base']);
   final opzione = d['opzione'] == true ? (n(d['importo_opzioni']) ?? 0) : 0.0;
   final out = <String, double?>{'valore_complessivo': null, 'sconto_euro': null, 'sconto_percentuale': null,
-      'importo_contrattuale': null, 'manodopera_euro': null, 'manodopera_percentuale': null}; // fmt: skip
-  if (base == null) return out;
+      'importo_contrattuale': null, 'manodopera_euro': null, 'manodopera_percentuale': null,
+      'base_ribassabile': null, 'oneri_euro': null, 'oneri_percentuale': null}; // fmt: skip
+  if (scritto == null) return out;
   double r2(double x) => (x * 100).roundToDouble() / 100;
+  final inclusi = oneri && d['oneri_inclusi'] == true;
+  if (oneri) {
+    if (tipoValore(d, 'oneri_sicurezza') == 'percentuale') {
+      out['oneri_percentuale'] = n(d['oneri_sicurezza_percentuale']);
+      final p = out['oneri_percentuale'];
+      if (p != null && p > -100) out['oneri_euro'] = r2(inclusi ? scritto - r2(scritto * 100 / (100 + p)) : scritto * p / 100);
+    } else {
+      out['oneri_euro'] = n(d['oneri_sicurezza']);
+      final ribassabile = scritto - (inclusi ? out['oneri_euro'] ?? 0 : 0);
+      if (out['oneri_euro'] != null && ribassabile > 0) out['oneri_percentuale'] = out['oneri_euro']! * 100 / ribassabile;
+    }
+  }
+  final o = out['oneri_euro'] ?? 0;
+  final base = inclusi ? scritto - o : scritto;
+  out['base_ribassabile'] = r2(base);
   out['valore_complessivo'] = r2(base + o + opzione);
-  if (d['sconto_tipo'] == 'percentuale' && n(d['sconto_percentuale']) != null) {
+  if (tipoValore(d, 'sconto') == 'percentuale' && n(d['sconto_percentuale']) != null) {
     out['sconto_percentuale'] = n(d['sconto_percentuale']);
     out['sconto_euro'] = r2(base * out['sconto_percentuale']! / 100);
   } else if (n(d['sconto_euro']) != null) {
@@ -61,7 +89,7 @@ Map<String, double?> calcolaImporti(Map<String, dynamic> d, {required bool oneri
   if (out['sconto_euro'] != null) out['importo_contrattuale'] = r2(base - out['sconto_euro']! + o);
   if (manodopera) {
     final lordo = base + o;
-    if (d['manodopera_tipo'] == 'percentuale' && n(d['manodopera_percentuale']) != null) {
+    if (tipoValore(d, 'manodopera') == 'percentuale' && n(d['manodopera_percentuale']) != null) {
       out['manodopera_percentuale'] = n(d['manodopera_percentuale']);
       out['manodopera_euro'] = r2(lordo * out['manodopera_percentuale']! / 100);
     } else if (n(d['manodopera_euro']) != null) {
@@ -113,8 +141,7 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
   Map<String, dynamic>? _simili;
   // ultimo CPV scelto (principale o secondario): il dialogo si riapre posizionato lì
   String? _ultimoCpv;
-  // autocompletamento di DL e CSE: persone per ruolo (caricate una volta) e fuochi dei campi
-  final _persone = <String, List<Map<String, dynamic>>>{};
+  // caselle con i suggerimenti: fuochi dei campi
   final _fuochi = <String, FocusNode>{};
 
   bool get _sonoRup => _rif?['sono_rup'] == true;
@@ -325,14 +352,22 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
     }
   }
 
+  /// Il file nel browser o, con [scarica], scaricato: lo apre il programma associato (Acrobat o altro).
+  Future<void> _apriAllegato(Map<String, dynamic> a, {bool scarica = false}) async {
+    final id = _selezionato;
+    if (id == null) return;
+    await salvaFile(_api.api, _api.percorsoAllegato(id, '${a['id']}'), '${a['nome_file']}', query: scarica ? null : {'in_linea': '1'});
+  }
+
   Future<void> _controlloImporti() async {
     final id = _selezionato;
     if (id == null) return;
     if (_modificato && _modificabile) await _salva(silenzioso: true);
     setState(() => _occupato = true);
     try {
-      await _api.controlloImporti(id);
+      final c = await _api.controlloImporti(id);
       await _apri(id);
+      if (mounted) mostraMessaggio(context, 'Controllo eseguito: importi ${_esito(c)}');
     } catch (e) {
       if (mounted) mostraErrore(context, e);
     } finally {
@@ -466,9 +501,9 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
       _testi.putIfAbsent(campo, () => TextEditingController(text: _testoDi(campo)));
 
   Widget _testo(String campo, String etichetta,
-      {bool numero = false, int righe = 1, int? massimo, String? aiuto, String? errore, double larghezza = 360,
-       bool abilitato = true}) { // fmt: skip
-    final e = errore ?? _errori[campo];
+      {bool numero = false, bool percento = false, int righe = 1, int righeMinime = 1, int? massimo, String? aiuto,
+       String? errore, double larghezza = 360, bool abilitato = true, ValueChanged<String>? alCambio}) { // fmt: skip
+    final e = errore == null ? _errori[campo] : errore.isEmpty ? null : errore; // '': l'errore è già accanto
     return SizedBox(
       width: larghezza,
       child: TextField(
@@ -476,13 +511,14 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
         controller: _controller(campo),
         enabled: _modificabile && abilitato,
         maxLines: righe,
-        minLines: 1,
+        minLines: righeMinime,
         maxLength: massimo,
-        keyboardType: numero ? const TextInputType.numberWithOptions(decimal: true) : null,
-        decoration: InputDecoration(labelText: etichetta, helperText: aiuto, errorText: e, border: const OutlineInputBorder(),
-            isDense: true, suffixText: numero ? '€' : null), // fmt: skip
+        keyboardType: numero || percento ? const TextInputType.numberWithOptions(decimal: true) : null,
+        decoration: InputDecoration(labelText: etichetta, helperText: aiuto, helperMaxLines: 2, errorText: e,
+            border: const OutlineInputBorder(), isDense: true, alignLabelWithHint: righeMinime > 1,
+            suffixText: numero ? '€' : percento ? '%' : null), // fmt: skip
         onChanged: (v) {
-          if (numero) {
+          if (numero || percento) {
             final n = numeroDaTesto(v);
             _cambia(campo, n == null || n.isNaN ? null : n);
           } else if (campo == 'cup') {
@@ -490,61 +526,69 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
           } else {
             _cambia(campo, v.trim().isEmpty ? null : v);
           }
+          alCambio?.call(v.trim());
         },
       ),
     );
   }
 
-  /// DL e CSE: testo libero con l'autocompletamento dei professionisti che hanno quel ruolo attivo
-  /// (affidatari di incarichi professionali, GET /proposte/persone).
-  Widget _persona(String campo, String etichetta, String ruolo) {
-    if (!_modificabile) return _testo(campo, etichetta);
-    _caricaPersone(ruolo);
+  /// Casella libera con i suggerimenti del server ([cerca], richiesti mentre si scrive e all'apertura):
+  /// scegliendone uno [scegli] compila anche gli altri campi.
+  Widget _suggerita(String campo, String etichetta, {
+    required Future<List<Map<String, dynamic>>> Function(String testo) cerca,
+    required String Function(Map<String, dynamic>) testoDi,
+    required String Function(Map<String, dynamic>) sottotitolo,
+    required ValueChanged<Map<String, dynamic>> scegli,
+    ValueChanged<String>? alCambio,
+    String? aiuto,
+    double larghezza = 360,
+  }) {
+    if (!_modificabile) return _testo(campo, etichetta, larghezza: larghezza);
     final fuoco = _fuochi.putIfAbsent(campo, FocusNode.new);
     return SizedBox(
-      width: 360,
+      width: larghezza,
       child: RawAutocomplete<Map<String, dynamic>>(
+        key: ValueKey('suggerimenti-$campo-${_dati['categoria']}-$_selezionato'), // con un'altra categoria si ricomincia
         textEditingController: _controller(campo),
         focusNode: fuoco,
-        displayStringForOption: (p) => '${p['nome']}',
-        optionsBuilder: (v) {
-          final t = v.text.trim().toLowerCase();
-          return (_persone[ruolo] ?? const <Map<String, dynamic>>[])
-              .where((p) => '${p['nome']}'.toLowerCase().contains(t) && '${p['nome']}' != v.text);
+        displayStringForOption: testoDi,
+        optionsBuilder: (v) async {
+          await Future<void>.delayed(const Duration(milliseconds: 250)); // non a ogni lettera
+          if (!mounted || _testi[campo]?.text != v.text) return const [];
+          try {
+            final l = await cerca(v.text.trim());
+            return l.where((x) => testoDi(x) != v.text);
+          } catch (_) {
+            return const []; // è solo un aiuto: la casella resta libera
+          }
         },
-        onSelected: (p) {
-          _cambia(campo, '${p['nome']}');
-          // chi ha un incarico in corso fra i professionisti è un esterno (si può cambiare)
-          final esterno = campo == 'cse_nome' ? 'cse_esterno' : 'dec_esterno';
-          if (_dati[esterno] == null) _cambia(esterno, true);
-        },
+        onSelected: scegli,
         fieldViewBuilder: (context, controller, focusNode, invia) => TextField(
           key: Key('campo-$campo'),
           controller: controller,
           focusNode: focusNode,
           decoration: InputDecoration(labelText: etichetta, errorText: _errori[campo], border: const OutlineInputBorder(),
-              isDense: true, suffixIcon: (_persone[ruolo] ?? const []).isEmpty ? null : const Icon(Icons.arrow_drop_down),
-              helperText: (_persone[ruolo] ?? const []).isEmpty ? null : 'Scrivi o scegli fra chi ha l\'incarico in corso'), // fmt: skip
-          onChanged: (v) => _cambia(campo, v.trim().isEmpty ? null : v),
+              isDense: true, suffixIcon: const Icon(Icons.arrow_drop_down), helperText: aiuto), // fmt: skip
+          onChanged: (v) {
+            _cambia(campo, v.trim().isEmpty ? null : v);
+            alCambio?.call(v.trim());
+          },
           onSubmitted: (_) => invia(),
         ),
-        optionsViewBuilder: (context, scegli, opzioni) => Align(
+        optionsViewBuilder: (context, scegliVoce, opzioni) => Align(
           alignment: Alignment.topLeft,
           child: Material(
             elevation: 4,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 260, maxWidth: 360),
+              constraints: BoxConstraints(maxHeight: 300, maxWidth: larghezza < 360 ? 360 : larghezza),
               child: ListView(padding: EdgeInsets.zero, shrinkWrap: true, children: [
                 for (final p in opzioni)
                   ListTile(
-                    key: Key('persona-${p['nome']}'),
+                    key: Key('suggerito-$campo-${testoDi(p)}'),
                     dense: true,
-                    title: Text('${p['nome']}'),
-                    subtitle: Text([
-                      ...(p['ruoli'] as List? ?? const []),
-                      if ((p['contratti'] as List? ?? const []).isNotEmpty) 'incarico ${(p['contratti'] as List).join(', ')}',
-                    ].join(' · ')),
-                    onTap: () => scegli(p),
+                    title: Text(testoDi(p)),
+                    subtitle: Text(sottotitolo(p)),
+                    onTap: () => scegliVoce(p),
                   ),
               ]),
             ),
@@ -554,12 +598,86 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
     );
   }
 
-  void _caricaPersone(String ruolo) {
-    if (_persone.containsKey(ruolo)) return;
-    _persone[ruolo] = const [];
-    _api.persone(ruolo).then((l) {
-      if (mounted) setState(() => _persone[ruolo] = l);
-    }, onError: (Object _) {}); // è solo un aiuto: la casella resta libera
+  /// Scrive [valore] nel campo e nella sua casella.
+  void _compila(String campo, Object? valore) {
+    _cambia(campo, valore);
+    final t = _testi[campo];
+    final testo = _testoDi(campo);
+    if (t != null && t.text != testo) t.text = testo;
+  }
+
+  bool _vuoto(String campo) => '${_dati[campo] ?? ''}'.trim().isEmpty;
+
+  /// DL, DEC e CSE: suggerimenti da Operatori (prima chi ha l'incarico in corso) e dai RUP; il nome porta
+  /// l'e-mail e «dipendente o esterno», l'e-mail porta il nome.
+  void _scegliPersona(String p, Map<String, dynamic> x) {
+    _compila('${p}_nome', x['nome']);
+    _compila('${p}_email', x['email']); // vuota se non è nota: quella di prima era di un altro
+    _cambia('${p}_esterno', x['esterno']);
+  }
+
+  Widget _persona(String p, String etichetta, String ruolo) => _suggerita('${p}_nome', etichetta,
+        cerca: (t) => _api.persone(ruolo, q: t),
+        testoDi: (x) => '${x['nome']}',
+        sottotitolo: _sottotitoloPersona,
+        scegli: (x) => _scegliPersona(p, x),
+        aiuto: 'Scrivi o scegli dall\'anagrafica',
+      );
+
+  String _sottotitoloPersona(Map<String, dynamic> x) => [
+        ...(x['ruoli'] as List? ?? const []),
+        if ((x['contratti'] as List? ?? const []).isNotEmpty) 'incarico ${(x['contratti'] as List).join(', ')}',
+        if (x['fonte'] == 'dipendente') 'Dipendente' else if ((x['ruoli'] as List? ?? const []).isEmpty)
+          x['fonte'] == 'professionista' ? 'Professionista' : 'Operatore economico',
+        if (x['email'] != null) '${x['email']}',
+      ].join(' · '); // fmt: skip
+
+  Widget _emailPersona(String p, String etichetta, String ruolo) => _testo('${p}_email', etichetta, alCambio: (v) async {
+        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$').hasMatch(v) || !_vuoto('${p}_nome')) return;
+        await _recupera('${p}_email', v, () => _api.persone(ruolo, email: v), (x) {
+          _compila('${p}_nome', x['nome']);
+          _cambia('${p}_esterno', x['esterno']);
+        });
+      });
+
+  void _scegliOperatore(Map<String, dynamic> x) {
+    _compila('operatore_nome', x['denominazione']);
+    _compila('operatore_piva', x['partita_iva']);
+    _compila('operatore_cf', x['codice_fiscale']);
+    _cambia('operatore_id', x['id']);
+  }
+
+  Widget _operatore() => _suggerita('operatore_nome', 'Operatore economico (ragione sociale)',
+        cerca: (t) => _api.operatori(t, categoria: _dati['categoria'] as String?),
+        testoDi: (x) => '${x['denominazione']}',
+        sottotitolo: (x) => [
+          if (x['partita_iva'] != null) 'P.IVA ${x['partita_iva']}',
+          if (x['localita'] != null) '${x['localita']}',
+          if ((x['contratti_categoria'] as num? ?? 0) > 0) 'contratti ${_dati['categoria']}: ${x['contratti_categoria']}',
+        ].join(' · '), // fmt: skip
+        scegli: _scegliOperatore,
+        alCambio: (_) => _cambia('operatore_id', null), // scritto a mano: non è più quello scelto
+        aiuto: _dati['categoria'] == null ? 'Scrivi o scegli dall\'anagrafica' : 'Prima chi ha già contratti della categoria ${_dati['categoria']}',
+      );
+
+  /// Partita IVA e codice fiscale: completi, portano gli altri dati dell'operatore.
+  Widget _codiceOperatore(String campo, String etichetta, double larghezza) => _testo(campo, etichetta, larghezza: larghezza,
+      alCambio: (v) async {
+        _cambia('operatore_id', null);
+        final codice = v.replaceAll(RegExp(r'\s'), '').toUpperCase();
+        if (!RegExp(r'^((IT)?\d{11}|[A-Z0-9]{16})$').hasMatch(codice)) return;
+        await _recupera(campo, v, () => _api.operatori(codice, esatto: true), _scegliOperatore);
+      });
+
+  /// Cerca un solo risultato e lo usa, se intanto il campo non è cambiato.
+  Future<void> _recupera(String campo, String valore, Future<List<Map<String, dynamic>>> Function() cerca,
+      ValueChanged<Map<String, dynamic>> usa) async {
+    final aperto = _selezionato;
+    try {
+      final l = await cerca();
+      if (!mounted || aperto != _selezionato || l.length != 1 || _testi[campo]?.text.trim() != valore) return;
+      usa(l.single);
+    } catch (_) {} // è solo un aiuto
   }
 
   Widget _siNo(String campo, String etichetta) => _riga(etichetta, campo, SegmentedButton<bool>(
@@ -665,7 +783,14 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
       );
 
   Widget _euroOPercentuale(String prefisso, String etichetta) {
-    final tipo = (_dati['${prefisso}_tipo'] as String?) ?? 'euro';
+    final tipo = tipoValore(_dati, prefisso);
+    final campoEuro = prefisso == 'oneri_sicurezza' ? prefisso : '${prefisso}_euro';
+    // scrivendo il valore si fissa anche il tipo mostrato
+    void fissa(String _) {
+      if (_dati['${prefisso}_tipo'] != tipo) _cambia('${prefisso}_tipo', tipo);
+      if (_errori.containsKey(prefisso)) setState(() => _errori.remove(prefisso));
+    }
+
     return _riga(etichetta, prefisso, Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
       SegmentedButton<String>(
         key: Key('tipo-$prefisso'),
@@ -674,9 +799,9 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
         onSelectionChanged: _modificabile ? (s) => _cambia('${prefisso}_tipo', s.first) : null,
       ),
       if (tipo == 'euro')
-        _testo('${prefisso}_euro', 'Euro', numero: true, larghezza: 180)
+        _testo(campoEuro, 'Euro', numero: true, larghezza: 180, alCambio: fissa, errore: '')
       else
-        _testo('${prefisso}_percentuale', 'Percentuale', larghezza: 180),
+        _testo('${prefisso}_percentuale', 'Percentuale', percento: true, larghezza: 180, alCambio: fissa),
     ]));
   }
 
@@ -713,14 +838,14 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
         else if (natura != null)
           _valore('Natura', etichetteNature[natura] ?? natura),
         if (lavori)
-          _persona('dec_nome', 'DL – direttore dei lavori', 'dl')
+          _persona('dec', 'DL – direttore dei lavori', 'dl')
         else
-          _testo('dec_nome', 'DEC – direttore dell\'esecuzione'),
-        _testo('dec_email', lavori ? 'E-mail del DL' : 'E-mail del DEC'),
+          _persona('dec', 'DEC – direttore dell\'esecuzione', 'dec'),
+        _emailPersona('dec', lavori ? 'E-mail del DL' : 'E-mail del DEC', lavori ? 'dl' : 'dec'),
         _dipendenteOEsterno('dec_esterno', lavori ? 'Il DL è' : 'Il DEC è'),
         if (vis.contains('cse_nome')) ...[
-          _persona('cse_nome', 'CSE – coordinatore per la sicurezza', 'cse'),
-          _testo('cse_email', 'E-mail del CSE'),
+          _persona('cse', 'CSE – coordinatore per la sicurezza', 'cse'),
+          _emailPersona('cse', 'E-mail del CSE', 'cse'),
           _dipendenteOEsterno('cse_esterno', 'Il CSE è'),
         ],
         if (vis.contains('soa_categorie'))
@@ -736,8 +861,8 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
       Sezione(titolo: 'Oggetto e motivazione', child: Wrap(spacing: 12, runSpacing: 12, children: [
         _testo('oggetto_rup', 'Oggetto', righe: 3, larghezza: 740),
         _testo('cup', 'CUP (uno o più, separati da virgole)', larghezza: 740),
-        _testo('motivazione', 'Motivazione: perché è necessario affidare (e il criterio di scelta del preventivo, se non è '
-            'solo il prezzo)', righe: 5, massimo: (_rif?['max_motivazione'] as int?) ?? 1000, larghezza: 740), // fmt: skip
+        _testo('motivazione', 'Motivazione', righeMinime: 4, righe: 8,
+            aiuto: 'Perché è necessario affidare (e il criterio di scelta del preventivo, se non è solo il prezzo)', massimo: (_rif?['max_motivazione'] as int?) ?? 1000, larghezza: 740), // fmt: skip
         _riga('Finanziamento', 'finanziamento', SegmentedButton<String>(
           key: const Key('scelta-finanziamento'),
           segments: [for (final f in _lista('finanziamenti')) ButtonSegment(value: '${f['codice']}', label: Text('${f['nome']}'))],
@@ -764,11 +889,26 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
       if (natura != null)
         Sezione(titolo: 'Importi', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 12, runSpacing: 12, children: [
-            _testo('importo_base', 'Importo a base d\'asta (ribassabile, oneri esclusi)', numero: true,
+            _testo('importo_base', 'Importo a base d\'asta', numero: true,
                 aiuto: natura == 'servizi_intellettuali' ? 'Coincide con la parcella lorda da DM' : 'Al lordo dello sconto'),
-            if (vis.contains('oneri_sicurezza')) _testo('oneri_sicurezza', 'Oneri della sicurezza (non ribassabili)', numero: true),
+            if (vis.contains('oneri_sicurezza'))
+              SegmentedButton<bool>(
+                key: const Key('scelta-oneri_inclusi'),
+                segments: const [ButtonSegment(value: false, label: Text('Oneri esclusi')),
+                    ButtonSegment(value: true, label: Text('Oneri inclusi'))], // fmt: skip
+                selected: {_dati['oneri_inclusi'] == true},
+                onSelectionChanged: _modificabile ? (s) => _cambia('oneri_inclusi', s.first) : null,
+              ),
             if (_dati['opzione'] == true) _testo('importo_opzioni', 'Importo delle opzioni', numero: true),
           ]),
+          if (vis.contains('oneri_sicurezza')) ...[
+            _euroOPercentuale('oneri_sicurezza', 'Oneri della sicurezza (non ribassabili)'),
+            _valore('Oneri della sicurezza', '${euro(calcolati['oneri_euro'])} '
+                '(${(calcolati['oneri_percentuale'] ?? 0).toStringAsFixed(2)}% dell\'importo ribassabile, '
+                '${_dati['oneri_inclusi'] == true ? 'a scorporo' : 'in aggiunta'})'),
+            if (_dati['oneri_inclusi'] == true)
+              _valore('Importo ribassabile (senza oneri)', euro(calcolati['base_ribassabile'])),
+          ],
           _valore('Valore complessivo stimato', '${euro(calcolati['valore_complessivo'])}'
               '${sopraSoglia ? ' – oltre la soglia di ${euro(soglia)}' : ''}', errore: sopraSoglia || _errori['valore_complessivo'] != null),
           _euroOPercentuale('sconto', 'Sconto proposto (da riconfermare o migliorare dall\'operatore sulla piattaforma)'),
@@ -779,7 +919,7 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
             _valore('Manodopera', '${euro(calcolati['manodopera_euro'])} '
                 '(${(calcolati['manodopera_percentuale'] ?? 0).toStringAsFixed(2)}% di base + oneri)'),
           ],
-          if (vis.contains('iva_percentuale')) _testo('iva_percentuale', 'IVA applicata (%)', larghezza: 180),
+          if (vis.contains('iva_percentuale')) _testo('iva_percentuale', 'IVA applicata', percento: true, larghezza: 180),
           const Text('Gli importi devono essere coerenti con il preventivo: se non lo sono la procedura segue gli importi del '
               'modulo e il preventivo va a protocollo così com\'è.', style: TextStyle(fontSize: 12)), // fmt: skip
         ])),
@@ -802,11 +942,19 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
               title: Text('${a['nome_file']}'),
               subtitle: Text('${a['tipo_nome'] ?? a['tipo']}${a['spostato_in'] != null ? ' – nella cartella del contratto' : ''}'
                   '${a['testo_estratto'] == true ? '' : ' – testo non leggibile (scansione): controllare a mano'}'),
-              trailing: _modificabile ? IconButton(icon: const Icon(Icons.delete_outline), tooltip: 'Togli',
-                  onPressed: () => _togliAllegato(a)) : null, // fmt: skip
+              onTap: () => _apriAllegato(a),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(key: Key('apri-allegato-${a['id']}'), icon: const Icon(Icons.open_in_new), tooltip: 'Apri in una nuova scheda',
+                    onPressed: () => _apriAllegato(a)),
+                IconButton(key: Key('scarica-allegato-${a['id']}'), icon: const Icon(Icons.download),
+                    tooltip: 'Scarica per aprirlo con il programma del computer (es. Acrobat)',
+                    onPressed: () => _apriAllegato(a, scarica: true)),
+                if (_modificabile)
+                  IconButton(icon: const Icon(Icons.delete_outline), tooltip: 'Togli', onPressed: () => _togliAllegato(a)),
+              ]), // fmt: skip
             ),
-          Row(children: [
-            Expanded(child: Text(_testoControllo(controllo))),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _esitoControllo(allegati.isEmpty ? null : controllo)),
             TextButton.icon(
               key: const Key('controllo-importi'),
               onPressed: _occupato || allegati.isEmpty ? null : _controlloImporti,
@@ -818,9 +966,9 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
       ),
       Sezione(titolo: 'Operatore economico e dichiarazioni', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Wrap(spacing: 12, runSpacing: 12, children: [
-          _testo('operatore_nome', 'Operatore economico (ragione sociale)'),
-          _testo('operatore_piva', 'Partita IVA (facoltativa)', larghezza: 200),
-          _testo('operatore_cf', 'Codice fiscale (facoltativo)', larghezza: 220),
+          _operatore(),
+          _codiceOperatore('operatore_piva', 'Partita IVA (facoltativa)', 200),
+          _codiceOperatore('operatore_cf', 'Codice fiscale (facoltativo)', 220),
           _testo('importo_preventivo', 'Importo del preventivo', numero: true, larghezza: 220),
         ]),
         CheckboxListTile(
@@ -847,11 +995,33 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
     ]);
   }
 
-  String _testoControllo(Map<String, dynamic>? c) {
-    if (c == null) return 'Controllo degli importi: allega il preventivo';
-    final messaggi = (c['messaggi'] as List? ?? const []).join(' · ');
-    final esito = c['coerente'] == true ? 'coerenti con il preventivo' : c['coerente'] == false ? 'da verificare' : 'non verificabili';
-    return 'Importi $esito${c['metodo'] == 'modello' ? ' (letti da AURA)' : ''}${messaggi.isEmpty ? '' : ': $messaggi'}';
+  String _esito(Map<String, dynamic> c) => c['coerente'] == true ? 'coerenti con il preventivo'
+      : c['coerente'] == false ? 'da verificare' : 'non verificabili'; // fmt: skip
+
+  /// L'esito del controllo degli importi: giudizio, che cosa non torna o manca, importi individuati nel preventivo.
+  Widget _esitoControllo(Map<String, dynamic>? c) {
+    if (c == null) return const Text('Controllo degli importi: allega il preventivo');
+    final colori = Theme.of(context).colorScheme;
+    final messaggi = (c['messaggi'] as List? ?? const []);
+    final individuati = (c['individuati'] as List? ?? const []).cast<Map<String, dynamic>>();
+    final il = DateTime.tryParse('${c['eseguito_il'] ?? ''}');
+    String due(int n) => '$n'.padLeft(2, '0');
+    return Column(key: const Key('esito-controllo'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Icon(c['coerente'] == true ? Icons.check_circle_outline : c['coerente'] == false ? Icons.error_outline : Icons.help_outline,
+            size: 18, color: c['coerente'] == false ? colori.error : null), // fmt: skip
+        const SizedBox(width: 6),
+        Flexible(child: Text('Importi ${_esito(c)}${il == null ? '' : ' (controllo del ${due(il.day)}/${due(il.month)}, '
+            'ore ${due(il.hour)}:${due(il.minute)})'}', style: const TextStyle(fontWeight: FontWeight.w600))), // fmt: skip
+      ]),
+      for (final m in messaggi) Padding(padding: const EdgeInsets.only(left: 24, top: 2), child: Text('$m')),
+      if (individuati.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(left: 24, top: 4),
+          child: Text('Importi individuati nel preventivo${c['metodo'] == 'modello' ? ' (letti da AURA)' : ''}: '
+              '${[for (final x in individuati) '${x['etichetta'] == null ? '' : '${x['etichetta']} '}${euro(x['valore'])}'].join(' · ')}'),
+        ), // fmt: skip
+    ]);
   }
 
   Widget _schedaAttivatore() {

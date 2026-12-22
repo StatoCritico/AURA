@@ -22,9 +22,9 @@
     },
     {
       "img": "affidamenti/aff-rup-dl.webp",
-      "alt": "Campo DL con i professionisti che hanno un incarico in corso",
+      "alt": "Campo DL con i suggerimenti dall'anagrafica",
       "titolo": "DL, CSE o DEC",
-      "testo": "Per i lavori DL e CSE, con i suggerimenti dei professionisti che hanno già un incarico in corso da DL o CSE; per il resto il DEC. Puoi sempre scrivere un nome nuovo.",
+      "testo": "Per i lavori DL e CSE, per il resto il DEC, con i suggerimenti dell'anagrafica: prima chi ha già un incarico in corso. Con il nome arriva l'e-mail e viceversa; puoi sempre scrivere un nome nuovo.",
       "link": "@/guida/contratti.html#nuovi-affidamenti-modulo",
       "etichetta_link": "Le persone"
     },
@@ -32,7 +32,7 @@
       "img": "affidamenti/aff-rup-importi.webp",
       "alt": "Sezione Importi con valore complessivo, sconto, importo contrattuale e manodopera calcolati",
       "titolo": "Importi calcolati e soglia",
-      "testo": "AURA calcola valore complessivo, sconto, importo contrattuale e manodopera. Oltre 150.000 €, opzioni comprese, l'invio è bloccato.",
+      "testo": "Oneri, sconto e manodopera in percentuale o in euro; AURA calcola il resto. Oltre 150.000 €, opzioni comprese, l'invio è bloccato.",
       "link": "@/guida/contratti.html#nuovi-affidamenti-modulo",
       "etichetta_link": "Gli importi"
     },
@@ -40,7 +40,7 @@
       "img": "affidamenti/aff-rup-preventivi.webp",
       "alt": "Preventivo allegato e Controlla gli importi con AURA",
       "titolo": "Allega il preventivo",
-      "testo": "Uno o più preventivi in PDF o immagine; AURA confronta gli importi con il modulo. Se nel preventivo l'impresa indica il CCNL che applica, l'ufficio lo trova già proposto.",
+      "testo": "Uno o più preventivi in PDF o immagine; AURA confronta gli importi con il modulo e dice quali ha individuato. Se nel preventivo l'impresa indica il CCNL che applica, l'ufficio lo trova già proposto.",
       "link": "@/guida/contratti.html#nuovi-affidamenti-modulo",
       "etichetta_link": "Preventivi"
     },

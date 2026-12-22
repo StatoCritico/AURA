@@ -129,6 +129,12 @@ class Ambito(_Sistema, BaseNocobase):
     nome: Mapped[str] = mapped_column(String(100), info=_i("Nome"))
     descrizione: Mapped[str | None] = mapped_column(Text, info=_i("Descrizione", tipo="testo_lungo"))
     centro_costo: Mapped[str | None] = mapped_column(String(20), info=_i("Centro di costo"))
+    # 22/12/2026: cartella dei documenti della manutenzione dell'ambito; non unica (più ambiti possono condividerla)
+    percorso_manutenzione: Mapped[str | None] = mapped_column(String(400), info=_i(
+        "Percorso documenti manutenzione", facoltativa="0137_ambiti_percorso",
+        formato=r'^(?!.*(^|[\\/])\.\.([\\/]|$))[^<>"|?*]+$',
+        aiuto="Cartella in cui salvare i documenti della manutenzione dell'ambito (es. MANUTENZIONE\\Nord, relativa "
+              "all'archivio, o un percorso di rete completo). Più ambiti possono avere la stessa"))
     bitrix_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Bitrix24"))
 
 

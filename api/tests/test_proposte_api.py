@@ -271,6 +271,9 @@ class ProposteApi(_Base):
         foto = self._allega(rup, pid, b"\xff\xd8\xff\xe0 foto", nome="altro.jpg", tipo="altro_preventivo")
         r = rup.get(PP + f"/proposte/{pid}/allegati/{a['allegati'][0]['id']}", base_url=ENTE)
         self.assertEqual((r.status_code, r.data[:4]), (200, b"%PDF"))
+        self.assertIn("attachment", r.headers["Content-Disposition"])
+        r = rup.get(PP + f"/proposte/{pid}/allegati/{a['allegati'][0]['id']}?in_linea=1", base_url=ENTE)
+        self.assertIn("inline", r.headers["Content-Disposition"])
         self._p(rup, "delete", f"/proposte/{pid}/allegati/{foto['allegati'][0]['id']}", stato=204)
         # soglia: opzioni comprese sotto 150.000 €
         s = self._p(rup, "put", f"/proposte/{pid}", {"importo_opzioni": 45000})
@@ -492,23 +495,78 @@ class ProposteApi(_Base):
         rup = self._c("rup.uno")
         for ruolo, tipo in (("dl", "Direttore dei lavori"), ("cse", "Coordinatore per la sicurezza in esecuzione")):
             r = self._gp(rup, "/proposte/persone", ruolo=ruolo)
-            self.assertEqual([(x["nome"], x["contratti"], x["ruoli"]) for x in r["persone"]],
+            self.assertEqual([(x["nome"], x["contratti"], x["ruoli"]) for x in r["persone"]][:1],
                              [("Studio Tecnico Rossi", ["23I34"], [tipo])])  # fmt: skip
+            self.assertTrue(all(not x["contratti"] for x in r["persone"][1:]))  # gli altri: dall'anagrafica
         self.assertEqual(self._gp(rup, "/proposte/persone", ruolo="dl", q="rossi")["persone"][0]["nome"], "Studio Tecnico Rossi")
         self.assertEqual(self._gp(rup, "/proposte/persone", ruolo="dl", q="bianchi")["persone"], [])
-        self._gp(rup, "/proposte/persone", 422, ruolo="dec")
+        self._gp(rup, "/proposte/persone", 422, ruolo="rup")
         # il DEC non conta; un ruolo chiuso o con la data di fine passata, o l'incarico in chiusura, sparisce
         self._scrivi("UPDATE ruoli SET data_fine = '2020-01-01' WHERE id = 1")
         self._scrivi("UPDATE ruoli SET tipo_ruolo = 'CSE' WHERE id = 2")  # sigla: riconosciuta
         try:
-            self.assertEqual(self._gp(rup, "/proposte/persone", ruolo="dl")["persone"], [])
-            self.assertEqual(len(self._gp(rup, "/proposte/persone", ruolo="cse")["persone"]), 1)
+            con_incarico = lambda r: [x["nome"] for x in self._gp(rup, "/proposte/persone", ruolo=r)["persone"] if x["contratti"]]  # noqa: E731
+            self.assertEqual(con_incarico("dl"), [])
+            self.assertEqual(len(con_incarico("cse")), 1)
             self._scrivi("UPDATE contratti SET stato = 'chiusura' WHERE id = 4")
-            self.assertEqual(self._gp(rup, "/proposte/persone", ruolo="cse")["persone"], [])
+            self.assertEqual(con_incarico("cse"), [])
         finally:
             self._scrivi("UPDATE ruoli SET data_fine = NULL WHERE id = 1")
             self._scrivi("UPDATE ruoli SET tipo_ruolo = 'Coordinatore per la sicurezza in esecuzione' WHERE id = 2")
             self._scrivi("UPDATE contratti SET stato = 'verifica' WHERE id = 4")
+
+    def test_3c_suggerimenti_dagli_operatori(self):
+        """DL, CSE, DEC e operatore dall'anagrafica (22/12/2026): per nome, e-mail, partita IVA; l'operatore anche
+        per la categoria dell'affidamento."""
+        rup = self._c("rup.uno")
+        # il RUP dell'anagrafica è un dipendente: trovato dall'e-mail
+        r = self._gp(rup, "/proposte/persone", ruolo="dec", email="RUP.UNO@esempio.it")["persone"]
+        self.assertEqual([(x["nome"], x["esterno"], x["email"]) for x in r], [("Rup Uno", False, "rup.uno@esempio.it")])
+        self.assertEqual(self._gp(rup, "/proposte/persone", ruolo="dec", email="nessuno@esempio.it")["persone"], [])
+        self._scrivi("UPDATE operatori SET pec = 'studio@pec.esempio.it' WHERE id = 2")
+        r = self._gp(rup, "/proposte/persone", ruolo="dl", email="studio@pec.esempio.it")["persone"]
+        self.assertEqual([(x["nome"], x["esterno"]) for x in r], [("Studio Tecnico Rossi", True)])
+        # operatore: senza testo solo chi ha contratti nella categoria
+        for cat in ("L", "I"):
+            atteso = {x[0] for x in self._sql("SELECT DISTINCT o.denominazione FROM operatori o JOIN contratti c ON "
+                                              f"c.operatore_id = o.id WHERE c.categoria = '{cat}' AND o.valido_al IS NULL")}  # fmt: skip
+            trovati = self._gp(rup, "/proposte/operatori", categoria=cat)["operatori"]
+            self.assertEqual({x["denominazione"] for x in trovati}, atteso)
+            self.assertTrue(trovati and all(x["contratti_categoria"] > 0 for x in trovati))
+        self.assertEqual(self._gp(rup, "/proposte/operatori")["operatori"], [])
+        piva = self._sql("SELECT partita_iva FROM operatori WHERE partita_iva IS NOT NULL ORDER BY id")[0][0]
+        r = self._gp(rup, "/proposte/operatori", q=f"IT {piva}", esatto="1")["operatori"]
+        self.assertEqual([x["partita_iva"] for x in r], [piva])
+        self.assertEqual(self._gp(rup, "/proposte/operatori", q=piva[:6], esatto="1")["operatori"], [])
+        self.assertEqual(self._gp(rup, "/proposte/operatori", q="%%")["operatori"], [])  # niente caratteri jolly
+
+    def test_3d_oneri_e_controllo_importi(self):
+        """Predefiniti in %, oneri inclusi, e il controllo che non dice «coerenti» con il modulo vuoto."""
+        rup = self._c("rup.uno")
+        p = self._p(rup, "post", "/proposte", {}, stato=201)
+        self.assertEqual((p["sconto_tipo"], p["manodopera_tipo"], p["oneri_sicurezza_tipo"], p["oneri_inclusi"]),
+                         ("percentuale", "percentuale", "percentuale", False))  # fmt: skip
+        pid = p["id"]
+        a = self._allega(rup, pid, PREVENTIVO)["proposta"]["controllo_importi"]
+        self.assertIsNone(a["coerente"], a)
+        c = self._p(rup, "post", f"/proposte/{pid}/controllo-importi")
+        self.assertIsNone(c["coerente"], c)
+        self.assertIn(100000.0, [x["valore"] for x in c["individuati"]])
+        s = self._p(rup, "put", f"/proposte/{pid}", {
+            **COMPLETA, "importo_base": 105000, "oneri_inclusi": True, "oneri_sicurezza": 5000, "oneri_sicurezza_tipo": "euro"})
+        self.assertEqual((s["importo_contrattuale"], s["valore_complessivo"], s["controllo_importi"]["coerente"]),
+                         (95000.0, 115000.0, True), s["controllo_importi"])  # fmt: skip
+        s = self._p(rup, "put", f"/proposte/{pid}", {"importo_preventivo": 96000})
+        self.assertIs(s["controllo_importi"]["coerente"], False)
+        s = self._p(rup, "put", f"/proposte/{pid}", {"oneri_sicurezza_tipo": "percentuale", "oneri_sicurezza_percentuale": 5})
+        self.assertEqual((s["oneri_sicurezza"], s["importo_contrattuale"]), (5000.0, 95000.0))
+        self._p(rup, "delete", f"/proposte/{pid}", stato=204)
+        vuoto = self._p(rup, "post", "/proposte", {}, stato=201)["id"]
+        self._allega(rup, vuoto, pdf_con_testo(["Proposta di affiancamento senza prezzi"]))
+        c = self._p(rup, "post", f"/proposte/{vuoto}/controllo-importi")
+        self.assertIsNone(c["coerente"])
+        self.assertIn("non ha individuato importi", c["messaggi"][0])
+        self._p(rup, "delete", f"/proposte/{vuoto}", stato=204)
 
     def test_4c_aggiungi_contratto_con_cartella(self):
         """«Aggiungi contratto» (21/12/2026): accordo quadro con l'oggetto compatto proposto da AURA e la cartella

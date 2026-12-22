@@ -166,6 +166,15 @@ class PatrimonioApi(_Base):
         self.assertEqual([x["etichetta"] for x in sch["collegati"]["padiglioni"]], ["1RAV001 – Blocco 001", "1RAV002 – Blocco 002"])
         self.assertEqual([x["etichetta"] for x in sch["collegati"]["catasto"]], ["fg 120 part 1450 sub 1"])
         self.assertEqual(len(self._get(c, "/ambiti/1")["collegati"]["sedi"]), 4)
+        # cartella dei documenti della manutenzione degli ambiti (22/12/2026): due ambiti possono avere la stessa
+        self._post(c, "/ambiti/blocco", {"modifiche": [
+            {"id": 1, "campi": {"percorso_manutenzione": r"MANUTENZIONE\Nord"}},
+            {"id": 2, "campi": {"percorso_manutenzione": r"MANUTENZIONE\Nord"}}]})  # fmt: skip
+        self.assertEqual([self._get(c, f"/ambiti/{i}")["riga"]["percorso_manutenzione"] for i in (1, 2)], [r"MANUTENZIONE\Nord"] * 2)
+        for buono in (r"\\server\condivisione\Tecnici\Manut. 2026", r"T:\Tecniche\Città", None):
+            self._post(c, "/ambiti/blocco", {"modifiche": [{"id": 2, "campi": {"percorso_manutenzione": buono}}]})
+        for sbagliato in (r"MANUTENZIONE\..\altro", "a|b"):
+            self._post(c, "/ambiti/blocco", {"modifiche": [{"id": 2, "campi": {"percorso_manutenzione": sbagliato}}]}, stato=422)
 
         # blocco: un errore annulla tutto
         r = c.post(P + "/sedi/blocco", base_url=ENTE, json={

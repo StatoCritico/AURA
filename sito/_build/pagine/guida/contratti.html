@@ -239,13 +239,16 @@ si perdono. <span class="tasto">Nuovo affidamento</span> ne apre uno. A destra l
 <p><strong>Persone.</strong> Per i lavori <strong>DL</strong> (direttore dei lavori) e <strong>CSE</strong>
 (coordinatore per la sicurezza, facoltativo con un avviso); per tutte le altre nature il <strong>DEC</strong>
 (direttore dell'esecuzione), con le loro e-mail. Sono caselle di testo libero: possono essere anche persone che non
-usano AURA. Nei campi DL e CSE, al clic o mentre scrivi, AURA propone i <strong>professionisti che hanno un incarico
-in corso da DL o da CSE</strong> (affidatari di incarichi professionali con quel ruolo attivo in
-<a href="#contratti-scheda-contratto-ruoli">Ruoli</a>); si può comunque scrivere qualunque nome. Accanto a DEC/DL e
+usano AURA. Al clic o mentre scrivi, AURA propone i nomi dell'anagrafica: per DL e CSE prima i
+<strong>professionisti che hanno un incarico in corso</strong> con quel ruolo (vedi
+<a href="#contratti-scheda-contratto-ruoli">Ruoli</a>), poi gli altri professionisti di Operatori e i RUP; se cerchi un
+nome, anche le imprese. Scegliendo un nome si compila l'e-mail (quella usata in un affidamento di prima, altrimenti la
+PEC); se scrivi prima l'<strong>e-mail</strong> di una persona dell'anagrafica, AURA trova il nome. Si può comunque
+scrivere qualunque nome. Accanto a DEC/DL e
 a CSE si indica se è un <strong>Dipendente</strong> o un <strong>Professionista esterno</strong> (obbligatorio per
-l'invio): cambia la dichiarazione di conflitto di interessi. Chi si sceglie fra i professionisti proposti è già
-segnato come esterno.</p>
-<!-- figura: affidamenti/aff-rup-dl.webp | Campo DL con i professionisti che hanno un incarico in corso | Suggerimenti per DL e CSE -->
+l'invio): cambia la dichiarazione di conflitto di interessi. Chi si sceglie dai suggerimenti è già segnato: esterno se
+viene da Operatori, dipendente se è un RUP.</p>
+<!-- figura: affidamenti/aff-rup-dl.webp | Campo DL con i suggerimenti dall'anagrafica | Suggerimenti per DL, DEC e CSE -->
 <p><strong>Solo per i lavori</strong>: <strong>Categorie OG/OS</strong>, a scelta multipla, con le più frequenti
 (OG1, OG11, OS28, OS30) in cima e poi l'elenco completo; <strong>Tipo di intervento</strong>; <strong>IVA
 applicata</strong>.</p>
@@ -259,21 +262,28 @@ richiesta), la <strong>fine dell'affidamento diretto</strong> e, con le opzioni,
 <p><strong>Sicurezza</strong>: il documento sulla sicurezza, con le sole scelte ammesse per la natura e i loro
 avvisi (PSC per i lavori, DUVRI specifico o semplificato, informative per forniture e servizi intellettuali,
 dichiarazione di esclusione).</p>
-<p><strong>Importi</strong>: base d'asta (ribassabile, oneri esclusi), oneri della sicurezza (non per i servizi
-intellettuali), importo delle opzioni; AURA calcola il <strong>valore complessivo</strong>, lo sconto (in euro o in
-percentuale), l'<strong>importo contrattuale</strong> e il costo della manodopera (in euro o in percentuale, per
-lavori, servizi e forniture con posa). La <strong>soglia di 150.000 €</strong> vale sul valore complessivo,
+<p><strong>Importi</strong>: base d'asta, con la scelta <strong>Oneri esclusi / Oneri inclusi</strong>, oneri della
+sicurezza (non per i servizi intellettuali), importo delle opzioni; AURA calcola il <strong>valore complessivo</strong>,
+lo sconto, l'<strong>importo contrattuale</strong> e il costo della manodopera (per lavori, servizi e forniture con
+posa). Oneri, sconto e manodopera si scrivono in <strong>percentuale</strong> (predefinita) o in euro; la
+percentuale degli oneri è riferita all'importo ribassabile: con «Oneri esclusi» si calcola in aggiunta, con «Oneri
+inclusi» a scorporo (5%: importo ribassabile = importo × 100/105). È l'importo ribassabile quello su cui si calcola lo sconto e che va nel contratto. La <strong>soglia di 150.000 €</strong> vale sul valore complessivo,
 <strong>opzioni comprese</strong> (base + oneri + opzioni): oltre la soglia l'importo diventa rosso e l'invio è
 bloccato.</p>
 <!-- figura: affidamenti/aff-rup-importi.webp | Sezione Importi con i valori calcolati | Gli importi calcolati -->
 <p><strong>Preventivi</strong>: <span class="tasto">Allega il preventivo</span> e <span class="tasto">Altri
-preventivi</span> (PDF o immagini, anche più d'uno). Restano nell'archivio di AURA finché il contratto non esiste,
+preventivi</span> (PDF o immagini, anche più d'uno). Un clic sull'allegato lo apre in una nuova scheda del browser; la
+freccia lo scarica, per aprirlo con il programma del computer (per esempio Acrobat). Restano nell'archivio di AURA finché il contratto non esiste,
 poi passano nella sua cartella. AURA confronta gli importi del modulo con quelli letti nel preventivo e con
 <span class="tasto">Controlla gli importi con AURA</span> usa anche il modello di IA, se configurato: sono solo
-avvisi, mai blocchi. Le scansioni senza testo vanno controllate a mano.</p>
+avvisi, mai blocchi. L'esito è <strong>coerenti</strong> solo se l'importo del preventivo e quello contrattuale ci sono
+e si ritrovano nel file; <strong>da verificare</strong> se c'è una differenza; <strong>non verificabili</strong> se nel
+modulo mancano gli importi o se AURA non ne ha individuati nel preventivo. Sotto l'esito c'è l'elenco degli importi
+individuati. Le scansioni senza testo vanno controllate a mano.</p>
 <!-- figura: affidamenti/aff-rup-preventivi.webp | Sezione Preventivi con il preventivo allegato e Controlla gli importi con AURA | Preventivi e controllo degli importi -->
-<p><strong>Operatore economico e dichiarazioni</strong>: ragione sociale, partita IVA e codice fiscale facoltativi,
-importo del preventivo, le due dichiarazioni del RUP (esperienze pregresse dell'operatore, congruità del
+<p><strong>Operatore economico e dichiarazioni</strong>: ragione sociale, con i suggerimenti da Operatori (prima chi ha
+già contratti della categoria dell'affidamento), partita IVA e codice fiscale facoltativi (scritti per intero,
+compilano gli altri dati dell'operatore se è nell'anagrafica), importo del preventivo, le due dichiarazioni del RUP (esperienze pregresse dell'operatore, congruità del
 preventivo) e le note per l'ufficio.</p>
 <p><strong>Comandi</strong>: <span class="tasto">Salva</span> funziona sempre. <span class="tasto">Invia
 all'ufficio</span> controlla tutto: i campi mancanti diventano rossi e si apre la schermata
