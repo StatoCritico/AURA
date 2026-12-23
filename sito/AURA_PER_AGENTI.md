@@ -318,6 +318,112 @@ Le sedi dell'ente su mappa e in tabella, la correzione delle particelle, ambiti,
 - Permesso: `patrimonio.rendicontazioni`
 - Guida: https://aura.statocritico.it/guida/patrimonio.html#rendicontazioni
 
+### Affitti
+
+Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, immobili da reddito, aste, scadenze e controlli.
+
+- Guida: https://aura.statocritico.it/guida/affitti.html
+- Schede (9): Quadro, Locazioni attive, Locazioni passive, Spese condominiali, Immobili da reddito, Aste, Scadenze, Indagini, Indici
+
+#### Affitti → Quadro
+
+- A cosa serve: Le cifre principali di canoni, arretrati, immobili e aste, e i canoni dell'anno per la trasparenza.
+- Permesso: `affitti.quadro`
+- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
+- Comandi: Clic su una cifra: apre la sua scheda · Anno · Excel
+- Guida: https://aura.statocritico.it/guida/affitti.html#quadro
+
+#### Affitti → Locazioni attive
+
+- A cosa serve: Immobili che l'ente dà in locazione: contratti, incassi, arretrati e aggiornamento ISTAT.
+- Permesso: `affitti.attive`
+- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
+- Comandi: Filtro Sede · Elenco / Scheda singola · Crea le rate · Applica ai contratti scelti · Excel
+- Guida: https://aura.statocritico.it/guida/affitti.html#attive
+- Sotto-schede:
+  - **Contratti**: Conduttore, durata, rinnovo, canone, garanzia, registrazione. → https://aura.statocritico.it/guida/affitti.html#attive-contratti
+  - **Incassi**: Le rate, con importo pagato, data ed estremi. → https://aura.statocritico.it/guida/affitti.html#attive-incassi
+  - **Crea rate**: Le rate del canone che mancano per l'anno scelto, da creare con un pulsante. → https://aura.statocritico.it/guida/affitti.html#attive-crea-rate
+  - **Arretrati**: Rate scadute per contratto, interessi legali e data di prescrizione. → https://aura.statocritico.it/guida/affitti.html#attive-arretrati
+  - **ISTAT**: Aggiornamenti del canone maturati, da applicare ai contratti scelti. → https://aura.statocritico.it/guida/affitti.html#attive-istat
+
+#### Affitti → Locazioni passive
+
+- A cosa serve: Immobili che l'ente prende in locazione: contratti, pagamenti e parere di congruità.
+- Permesso: `affitti.passive`
+- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
+- Comandi: Filtro Sede · Elenco / Scheda singola · Crea le rate · Applica ai contratti scelti · Excel
+- Guida: https://aura.statocritico.it/guida/affitti.html#passive
+- Sotto-schede:
+  - **Contratti**: Locatore, durata, canone, parere di congruità. → https://aura.statocritico.it/guida/affitti.html#passive-contratti
+  - **Pagamenti**: Le rate, con importo pagato, data ed estremi. → https://aura.statocritico.it/guida/affitti.html#passive-pagamenti
+  - **Crea rate**: Le rate del canone che mancano per l'anno scelto. → https://aura.statocritico.it/guida/affitti.html#passive-crea-rate
+  - **Arretrati**: Rate scadute e non pagate. → https://aura.statocritico.it/guida/affitti.html#passive-arretrati
+  - **ISTAT**: L'aumento che il locatore può chiedere. → https://aura.statocritico.it/guida/affitti.html#passive-istat
+
+#### Affitti → Spese condominiali
+
+- A cosa serve: Condomini in cui l'ente ha unità, spese e quote da recuperare dai conduttori.
+- Permesso: `affitti.condomini`
+- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
+- Comandi: Filtro Condominio · Elenco / Scheda singola · Excel
+- Guida: https://aura.statocritico.it/guida/affitti.html#condomini
+- Sotto-schede:
+  - **Condomini**: Amministratore, millesimi, chiusura dell'esercizio. → https://aura.statocritico.it/guida/affitti.html#condomini-condomini
+  - **Spese**: Preventivi, conguagli e straordinarie, con la quota del conduttore. → https://aura.statocritico.it/guida/affitti.html#condomini-spese
+  - **Da recuperare**: Rimborsi da chiedere, in attesa o scaduti. → https://aura.statocritico.it/guida/affitti.html#condomini-da-recuperare
+
+#### Affitti → Immobili da reddito
+
+- A cosa serve: Resa degli immobili da reddito, con stime e costi.
+- Permesso: `affitti.reddito`
+- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
+- Comandi: Anno · Excel · Elenco / Scheda singola
+- Guida: https://aura.statocritico.it/guida/affitti.html#reddito
+- Sotto-schede:
+  - **Rendimento**: Canone, scostamento dal mercato, costi, resa lorda e netta; gli immobili sfitti. → https://aura.statocritico.it/guida/affitti.html#reddito-rendimento
+  - **Stime**: Valore e canone di mercato, con metodo e autore. → https://aura.statocritico.it/guida/affitti.html#reddito-stime
+  - **Costi**: IMU, manutenzione, assicurazione per anno. → https://aura.statocritico.it/guida/affitti.html#reddito-costi
+
+#### Affitti → Aste
+
+- A cosa serve: Vendite e locazioni con procedura pubblica: preparazione, offerte, esito.
+- Permesso: `affitti.aste`
+- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
+- Comandi: Filtro Sede · Elenco / Scheda singola · Excel
+- Guida: https://aura.statocritico.it/guida/affitti.html#aste
+- Sotto-schede:
+  - **Procedure**: Base, autorizzazioni, prelazione, date, aggiudicazione. → https://aura.statocritico.it/guida/affitti.html#aste-procedure
+  - **Offerte**: Le offerte ricevute, ammesse o escluse. → https://aura.statocritico.it/guida/affitti.html#aste-offerte
+  - **Controllo**: Che cosa manca prima dell'avviso e la migliore offerta ammessa. → https://aura.statocritico.it/guida/affitti.html#aste-controllo
+
+#### Affitti → Scadenze
+
+- A cosa serve: Contratti, disdette, garanzie, imposta di registro, rate da pagare, condomini e aste.
+- Permesso: `affitti.scadenze`
+- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
+- Comandi: Entro · Clic su una riga: apre la sua scheda · Excel
+- Guida: https://aura.statocritico.it/guida/affitti.html#scadenze
+
+#### Affitti → Indagini
+
+- A cosa serve: Controlli automatici sui dati, dai più gravi: canoni sotto mercato, contratti scaduti, sfitti, morosità.
+- Permesso: `affitti.indagini`
+- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
+- Comandi: Clic su una riga: apre la sua scheda · Excel
+- Guida: https://aura.statocritico.it/guida/affitti.html#indagini
+
+#### Affitti → Indici
+
+- A cosa serve: Variazione FOI mensile e tasso degli interessi legali.
+- Permesso: `affitti.indici`
+- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
+- Comandi: Elenco / Scheda singola
+- Guida: https://aura.statocritico.it/guida/affitti.html#indici
+- Sotto-schede:
+  - **Indice FOI**: Variazione annua di ogni mese: si aggiunge quando l'ISTAT la pubblica. → https://aura.statocritico.it/guida/affitti.html#indici-indice-foi
+  - **Interesse legale**: Il tasso di ogni anno. → https://aura.statocritico.it/guida/affitti.html#indici-interesse-legale
+
 ### Contratti
 
 Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service) con ordini di lavoro, ruoli, cronologia e documenti; vocabolari, operatori economici, RUP e assistenti al RUP.
@@ -1647,6 +1753,9 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 - **Patrimonio** — https://aura.statocritico.it/guida/patrimonio.html  
   Guida di Patrimonio: mappa, sedi e superfici, Identifica, ambiti, comuni, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Vedi anche `#vedi-anche`
+- **Affitti** — https://aura.statocritico.it/guida/affitti.html  
+  Guida di Affitti: locazioni attive e passive, rate, arretrati, aggiornamento ISTAT, spese condominiali, resa degli immobili da reddito, aste, scadenze e indagini.
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica`
 - **Contratti** — https://aura.statocritico.it/guida/contratti.html  
   Guida di Contratti: nuovi affidamenti dal modulo del RUP, CPV e CCNL, codici, famiglie, scheda del contratto, ordini di lavoro, ruoli, operatori, RUP.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più I codici dei contratti `#codici-contratto` · Vedi anche `#vedi-anche`
@@ -1694,8 +1803,8 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 11 voci, 69 schede, 127 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
-- le 37 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
+- `sito/_build/dati/menu.json`: 12 voci, 78 schede, 148 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- le 38 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;
 - `api/src/strumenti_mcp.py` (codice di AURA): strumenti del server MCP (14);

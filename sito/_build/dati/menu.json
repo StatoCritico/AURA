@@ -246,6 +246,271 @@
    ]
   },
   {
+   "chiave": "affitti",
+   "etichetta": "Affitti",
+   "icona": "real_estate_agent",
+   "descrizione": "Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, immobili da reddito, aste, scadenze e controlli.",
+   "fonte": "frontend/src/lib/ui/affitti/affitti_page.dart",
+   "schede": [
+    {
+     "chiave": "quadro",
+     "etichetta": "Quadro",
+     "permesso": "affitti.quadro",
+     "icona_material": "dashboard_outlined",
+     "descrizione": "Le cifre principali di canoni, arretrati, immobili e aste, e i canoni dell'anno per la trasparenza.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "comandi": [
+      "Clic su una cifra: apre la sua scheda",
+      "Anno",
+      "Excel"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "attive",
+     "etichetta": "Locazioni attive",
+     "permesso": "affitti.attive",
+     "icona_material": "key_outlined",
+     "descrizione": "Immobili che l'ente dà in locazione: contratti, incassi, arretrati e aggiornamento ISTAT.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "comandi": [
+      "Filtro Sede",
+      "Elenco / Scheda singola",
+      "Crea le rate",
+      "Applica ai contratti scelti",
+      "Excel"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "contratti",
+       "etichetta": "Contratti",
+       "descrizione": "Conduttore, durata, rinnovo, canone, garanzia, registrazione."
+      },
+      {
+       "chiave": "incassi",
+       "etichetta": "Incassi",
+       "descrizione": "Le rate, con importo pagato, data ed estremi."
+      },
+      {
+       "chiave": "crea-rate",
+       "etichetta": "Crea rate",
+       "descrizione": "Le rate del canone che mancano per l'anno scelto, da creare con un pulsante."
+      },
+      {
+       "chiave": "arretrati",
+       "etichetta": "Arretrati",
+       "descrizione": "Rate scadute per contratto, interessi legali e data di prescrizione."
+      },
+      {
+       "chiave": "istat",
+       "etichetta": "ISTAT",
+       "descrizione": "Aggiornamenti del canone maturati, da applicare ai contratti scelti."
+      }
+     ]
+    },
+    {
+     "chiave": "passive",
+     "etichetta": "Locazioni passive",
+     "permesso": "affitti.passive",
+     "icona_material": "meeting_room_outlined",
+     "descrizione": "Immobili che l'ente prende in locazione: contratti, pagamenti e parere di congruità.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "comandi": [
+      "Filtro Sede",
+      "Elenco / Scheda singola",
+      "Crea le rate",
+      "Applica ai contratti scelti",
+      "Excel"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "contratti",
+       "etichetta": "Contratti",
+       "descrizione": "Locatore, durata, canone, parere di congruità."
+      },
+      {
+       "chiave": "pagamenti",
+       "etichetta": "Pagamenti",
+       "descrizione": "Le rate, con importo pagato, data ed estremi."
+      },
+      {
+       "chiave": "crea-rate",
+       "etichetta": "Crea rate",
+       "descrizione": "Le rate del canone che mancano per l'anno scelto."
+      },
+      {
+       "chiave": "arretrati",
+       "etichetta": "Arretrati",
+       "descrizione": "Rate scadute e non pagate."
+      },
+      {
+       "chiave": "istat",
+       "etichetta": "ISTAT",
+       "descrizione": "L'aumento che il locatore può chiedere."
+      }
+     ]
+    },
+    {
+     "chiave": "condomini",
+     "etichetta": "Spese condominiali",
+     "permesso": "affitti.condomini",
+     "icona_material": "apartment_outlined",
+     "descrizione": "Condomini in cui l'ente ha unità, spese e quote da recuperare dai conduttori.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "comandi": [
+      "Filtro Condominio",
+      "Elenco / Scheda singola",
+      "Excel"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "condomini",
+       "etichetta": "Condomini",
+       "descrizione": "Amministratore, millesimi, chiusura dell'esercizio."
+      },
+      {
+       "chiave": "spese",
+       "etichetta": "Spese",
+       "descrizione": "Preventivi, conguagli e straordinarie, con la quota del conduttore."
+      },
+      {
+       "chiave": "da-recuperare",
+       "etichetta": "Da recuperare",
+       "descrizione": "Rimborsi da chiedere, in attesa o scaduti."
+      }
+     ]
+    },
+    {
+     "chiave": "reddito",
+     "etichetta": "Immobili da reddito",
+     "permesso": "affitti.reddito",
+     "icona_material": "real_estate_agent_outlined",
+     "descrizione": "Resa degli immobili da reddito, con stime e costi.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "comandi": [
+      "Anno",
+      "Excel",
+      "Elenco / Scheda singola"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "rendimento",
+       "etichetta": "Rendimento",
+       "descrizione": "Canone, scostamento dal mercato, costi, resa lorda e netta; gli immobili sfitti."
+      },
+      {
+       "chiave": "stime",
+       "etichetta": "Stime",
+       "descrizione": "Valore e canone di mercato, con metodo e autore."
+      },
+      {
+       "chiave": "costi",
+       "etichetta": "Costi",
+       "descrizione": "IMU, manutenzione, assicurazione per anno."
+      }
+     ]
+    },
+    {
+     "chiave": "aste",
+     "etichetta": "Aste",
+     "permesso": "affitti.aste",
+     "icona_material": "gavel_outlined",
+     "descrizione": "Vendite e locazioni con procedura pubblica: preparazione, offerte, esito.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "comandi": [
+      "Filtro Sede",
+      "Elenco / Scheda singola",
+      "Excel"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "procedure",
+       "etichetta": "Procedure",
+       "descrizione": "Base, autorizzazioni, prelazione, date, aggiudicazione."
+      },
+      {
+       "chiave": "offerte",
+       "etichetta": "Offerte",
+       "descrizione": "Le offerte ricevute, ammesse o escluse."
+      },
+      {
+       "chiave": "controllo",
+       "etichetta": "Controllo",
+       "descrizione": "Che cosa manca prima dell'avviso e la migliore offerta ammessa."
+      }
+     ]
+    },
+    {
+     "chiave": "scadenze",
+     "etichetta": "Scadenze",
+     "permesso": "affitti.scadenze",
+     "icona_material": "event_outlined",
+     "descrizione": "Contratti, disdette, garanzie, imposta di registro, rate da pagare, condomini e aste.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "comandi": [
+      "Entro",
+      "Clic su una riga: apre la sua scheda",
+      "Excel"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "indagini",
+     "etichetta": "Indagini",
+     "permesso": "affitti.indagini",
+     "icona_material": "manage_search_outlined",
+     "descrizione": "Controlli automatici sui dati, dai più gravi: canoni sotto mercato, contratti scaduti, sfitti, morosità.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "comandi": [
+      "Clic su una riga: apre la sua scheda",
+      "Excel"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "indici",
+     "etichetta": "Indici",
+     "permesso": "affitti.indici",
+     "icona_material": "percent_outlined",
+     "descrizione": "Variazione FOI mensile e tasso degli interessi legali.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "comandi": [
+      "Elenco / Scheda singola"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "indice-foi",
+       "etichetta": "Indice FOI",
+       "descrizione": "Variazione annua di ogni mese: si aggiunge quando l'ISTAT la pubblica."
+      },
+      {
+       "chiave": "interesse-legale",
+       "etichetta": "Interesse legale",
+       "descrizione": "Il tasso di ogni anno."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "chiave": "contratti",
    "etichetta": "Contratti",
    "icona": "handshake",

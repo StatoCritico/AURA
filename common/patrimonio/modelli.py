@@ -23,6 +23,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from common.models import Base
 from common.nocobase import modelli as nb
+from common.affitti import registro as _affitti
 from common.energia import registro as _energia
 from common.prevenzione_incendi import modelli as pi
 
@@ -313,10 +314,12 @@ MODELLI: dict[str, type] = {
 }
 # Energia (23/12/2026): le tabelle di ogni area (common/energia/registro.py)
 ENERGIA = _energia.tabelle()
-MODELLI.update({nome: t.modello for nome, t in ENERGIA.items()})
+AFFITTI = _affitti.tabelle()  # Affitti (23/12/2026, migrazione 0200)
+REGISTRI = {**ENERGIA, **AFFITTI}  # tabelle con le regole nel registro della loro voce
+MODELLI.update({nome: t.modello for nome, t in REGISTRI.items()})
 TABELLE_AURA = ("visure", "catasto_visure")
 # tabelle che non si modificano dalla griglia (scritte solo dall'allineamento delle visure)
-TABELLE_SOLA_LETTURA = ("catasto_visure", *(n for n, t in ENERGIA.items() if t.sola_lettura))
+TABELLE_SOLA_LETTURA = ("catasto_visure", *(n for n, t in REGISTRI.items() if t.sola_lettura))
 
 
 def di_nocobase(tabella: str) -> bool:

@@ -38,6 +38,7 @@ from routers import patrimonio  # AURA
 from routers import patrimonio_visure  # AURA: Patrimonio → Visure da SISTER (accesso SPID/CIE, scarico)
 from routers import patrimonio_catasto  # AURA: Identifica in tre schede e catasto dell'ente (22/12/2026)
 from routers import trasparenza_sito  # AURA: Trasparenza → Obblighi e Contratti pubblicati (22/12/2026)
+from routers import affitti  # AURA: Affitti (23/12/2026)
 from routers import energia, energia_arera, energia_collegamenti, energia_forniture, energia_gse, energia_portali  # AURA: Energia (23/12/2026)
 from routers import energia_da_associare  # AURA: Energia, impianti senza sede da associare
 from routers import energia_edifici, energia_impianti  # AURA: Energia, copertura di APE e diagnosi, disegno degli impianti
@@ -272,6 +273,7 @@ def create_app(
     app.register_blueprint(anac.bp)  # AURA: contratti pubblici da ANAC (server MCP mcp-anac)
     app.register_blueprint(siseps.bp)  # AURA: dati ospedalieri SISEPS (server MCP mcp-siseps)
     app.register_blueprint(trasparenza_sito.bp)  # AURA: obblighi di pubblicazione (common/trasparenza_sito)
+    app.register_blueprint(affitti.bp)  # AURA: Affitti (common/affitti)
     for area in (energia, energia_forniture, energia_gse, energia_arera, energia_collegamenti, energia_portali):
         app.register_blueprint(area.bp)  # AURA: Energia (common/energia)
     app.register_blueprint(energia_impianti.bp)

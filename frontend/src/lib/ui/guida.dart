@@ -22,6 +22,14 @@ String suggerimentoDi(String etichetta) {
 }
 
 const suggerimenti = <String, String>{
+  // Affitti (23/12/2026)
+  'Quadro': 'Le cifre principali di canoni, arretrati, immobili e aste, e i canoni dell\'anno per la trasparenza',
+  'Locazioni attive': 'Immobili che l\'ente dà in locazione: contratti, incassi, arretrati e aggiornamento ISTAT',
+  'Locazioni passive': 'Immobili che l\'ente prende in locazione: contratti, pagamenti e parere di congruità',
+  'Spese condominiali': 'Condomini in cui l\'ente ha unità, spese e quote da recuperare dai conduttori',
+  'Aste': 'Vendite e locazioni con procedura pubblica: preparazione, offerte, esito',
+  'Indagini': 'Controlli automatici sui dati, dai più gravi: canoni sotto mercato, contratti scaduti, sfitti, morosità',
+  'Indici': 'Variazione FOI mensile e tasso degli interessi legali',
   // Patrimonio
   'Mappa': 'Mappa delle sedi con ortofoto, confini, particelle ed edifici',
   'Ambiti': 'Gli ambiti territoriali dell\'ente e i loro dati',

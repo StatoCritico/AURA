@@ -3,6 +3,18 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 23/12/2026 – Affitti: locazioni attive e passive, spese condominiali, immobili da reddito, aste
+
+- **Voce nuova «Affitti»** dopo Patrimonio, nove schede: Quadro, Locazioni attive, Locazioni passive, Spese condominiali, Immobili da
+  reddito, Aste, Scadenze, Indagini, Indici. Permesso iniziale «Inattivo» per tutti i gruppi tranne Admin: ci sono dati dei conduttori.
+- **Tabelle** (migrazione **0200**, `common/affitti/modelli.py`): 12 griglie `affitti_*` con le regole di Patrimonio (Excel, importazione, storico)
+  più lo storico degli aggiornamenti ISTAT. Registro delle regole in `common/affitti/registro.py`; `REGISTRI` in `common/patrimonio/modelli.py`.
+- **Calcoli** (`common/affitti/calcoli.py`, `analisi.py`, `/api/v1/affitti`): rate del canone, arretrati con interessi legali e prescrizione,
+  aggiornamento ISTAT, rimborsi dei conduttori, resa degli immobili, controllo delle aste, scadenze, indagini, canoni dell'anno per l'art. 30
+  del D.Lgs. 33/2013. Nessuna IA. Ogni rapporto si scarica in Excel.
+- **E-mail del lunedì** «Scadenze degli affitti»: parte solo se si scelgono i destinatari.
+- Istruzioni: `deploy/datitec/aggiornamenti/2026-12-23_affitti.md`.
+
 ## 23/12/2026 – Nuovo atto: modello per parole, dati già compilati; RUP e Dati strutture in Amministrazione; nota delle mappe riducibile
 
 - **Nuovo atto**: finestra da 620 a 920 px, codice dei contratti pubblici su una riga sua. Con una fase scelta il modello è una casella a

@@ -44,8 +44,10 @@ from common.patrimonio import allinea, archivio_catasto, belfiore, contorni, fog
 from common.patrimonio import tetti as falde_tetti
 from common.patrimonio import province as _province
 from common.patrimonio.modelli import (
+    AFFITTI,
     ENERGIA,
     MODELLI,
+    REGISTRI,
     TABELLE_SOLA_LETTURA,
     FORME_TETTO,
     CatastoMappa,
@@ -64,6 +66,7 @@ from common.patrimonio.visura_client import (
     configurato,
     unita_da_risposta,
 )
+from common.affitti import registro as AF
 from common.energia import registro as EN
 from common.prevenzione_incendi import attivita as PIA
 from flask import Blueprint, current_app, request
@@ -113,8 +116,15 @@ _SCHEDE_PI = {"sedi_attivita_pi": "prevenzione_incendi.attivita", "pi_pratiche":
               "pi_attivita": "prevenzione_incendi.elenco", "pi_fasi_2015": "prevenzione_incendi.elenco"}  # fmt: skip
 # Energia (23/12/2026): scheda di Energia che modifica ogni sua tabella
 _SCHEDE_ENERGIA = {nome: f"energia.{t.scheda}" for nome, t in ENERGIA.items()}
-# le tabelle di base (sedi, padiglioni, comuni, ambiti) si leggono anche da Prev. incendi e Manutenzione
-_LETTURE_ANCHE = ("prevenzione_incendi", "manutenzione", "energia")
+# Affitti (23/12/2026): scheda di Affitti che modifica ogni sua tabella
+_SCHEDE_AFFITTI = {nome: f"affitti.{t.scheda}" for nome, t in AFFITTI.items()}
+# le tabelle di base (sedi, padiglioni, comuni, ambiti) si leggono anche dalle voci che le usano
+_LETTURE_ANCHE = ("prevenzione_incendi", "manutenzione", "energia", "affitti")
+
+
+def _registro(tabella: str):
+    """Regole della voce a cui appartiene la tabella (prepara, dopo)."""
+    return AF if tabella in AFFITTI else EN
 
 
 def _scheda_della_richiesta(kwargs: dict) -> str | None:
@@ -124,6 +134,8 @@ def _scheda_della_richiesta(kwargs: dict) -> str | None:
             return _SCHEDE_PI[tabella]
         if tabella in _SCHEDE_ENERGIA:
             return _SCHEDE_ENERGIA[tabella]
+        if tabella in _SCHEDE_AFFITTI:
+            return _SCHEDE_AFFITTI[tabella]
         return {"catasto_visure": "visure"}.get(tabella, tabella)
     return {"visure": "visure", "mappa": "mappa"}.get(request.path.split("/api/v1/patrimonio/", 1)[-1].split("/")[0])
 
@@ -138,6 +150,9 @@ def _voci_lettura(kwargs: dict) -> tuple[str, ...] | None:
         return ("energia",)  # selettori (id e nome) fra le schede di Energia: es. l'impianto di una convenzione GSE
     if tabella in _SCHEDE_ENERGIA:  # ogni dato segue il permesso della sua scheda
         return (_SCHEDE_ENERGIA[tabella],)
+    if tabella in _SCHEDE_AFFITTI:  # dati dei conduttori: anche nei selettori solo le schede che servono
+        altre = AFFITTI[tabella].voci_da if request.path.rstrip("/").endswith("/voci") else ()
+        return (_SCHEDE_AFFITTI[tabella], *(f"affitti.{x}" for x in altre))
     if tabella in ("sedi", "padiglioni", "comuni", "ambiti") or request.path.rstrip("/").endswith("/patrimonio/tabelle"):
         return ("patrimonio", *_LETTURE_ANCHE)
     return None
@@ -1457,17 +1472,17 @@ async def _regole_pi(tabella: str, valori: dict[str, Any], o) -> dict[str, Any]:
             return await PIA.prepara_attivita_sede(db_nocobase(), valori, o)
         if tabella == "pi_pratiche" and o is None:
             return await PIA.prepara_pratica(db_nocobase(), valori)
-        if tabella in ENERGIA:
-            return await EN.prepara(db_nocobase(), tabella, valori, o)
+        if tabella in REGISTRI:
+            return await _registro(tabella).prepara(db_nocobase(), tabella, valori, o)
     except (PIA.RegolaViolata, EN.RegolaViolata) as e:
         raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
     return valori
 
 
-async def _crea_energia(tabella: str, valori: dict[str, Any]) -> int:
-    """Riga nuova di Energia dalla griglia o da un foglio, con le regole della sua area."""
+async def _crea_con_regole(tabella: str, valori: dict[str, Any]) -> int:
+    """Riga nuova di Energia o di Affitti dalla griglia o da un foglio, con le regole della sua area."""
     nuovo_id = await _crea(tabella, await _regole_pi(tabella, valori, None))
-    await EN.dopo(db_nocobase(), tabella, await _oggetto(tabella, nuovo_id))
+    await _registro(tabella).dopo(db_nocobase(), tabella, await _oggetto(tabella, nuovo_id))
     return nuovo_id
 
 
@@ -1600,8 +1615,8 @@ async def crea(tabella: str):
         nuovo_id = await _crea(tabella, valori)
         if tabella == "pi_pratiche":
             await PIA.dopo_pratica(db_nocobase(), valori)
-        if tabella in ENERGIA:
-            await EN.dopo(db_nocobase(), tabella, await _oggetto(tabella, nuovo_id))
+        if tabella in REGISTRI:
+            await _registro(tabella).dopo(db_nocobase(), tabella, await _oggetto(tabella, nuovo_id))
     except DBAPIError as e:
         await _sessione(tabella).rollback()
         raise ErroreApi(HTTPStatus.CONFLICT if "già usato" in messaggio_errore(e) else HTTPStatus.UNPROCESSABLE_ENTITY,
@@ -1625,8 +1640,8 @@ async def modifica(tabella: str, id_: int):
     if tabella == "pi_pratiche":
         await PIA.dopo_pratica(db_nocobase(), {"sede_attivita_id": o.sede_attivita_id, "tipo": o.tipo, "data": o.data,
                                                "riferimenti": o.riferimenti})  # fmt: skip
-    if tabella in ENERGIA:
-        await EN.dopo(db_nocobase(), tabella, o)
+    if tabella in REGISTRI:
+        await _registro(tabella).dopo(db_nocobase(), tabella, o)
     await _commit(_sessione(tabella))
     return await _rileggi(tabella, id_, presenti)
 
@@ -1673,14 +1688,14 @@ async def blocco(tabella: str):
     create = []
     try:
         for o, valori in da_modificare:
-            if tabella in ENERGIA:
+            if tabella in REGISTRI:
                 valori = await _regole_pi(tabella, valori, o)
             _modifica(tabella, o, valori)
-            if tabella in ENERGIA:
-                await EN.dopo(sessione, tabella, o)
+            if tabella in REGISTRI:
+                await _registro(tabella).dopo(sessione, tabella, o)
         await sessione.flush()
         for valori in nuove:
-            create.append(await _crea_energia(tabella, valori) if tabella in ENERGIA else await _crea(tabella, valori))
+            create.append(await _crea_con_regole(tabella, valori) if tabella in REGISTRI else await _crea(tabella, valori))
         for o in da_eliminare:
             await _elimina(tabella, o)
     except DBAPIError as e:
@@ -1825,13 +1840,13 @@ async def importa(tabella: str):
     sessione = _sessione(tabella)
     try:
         for o, valori in da_modificare:
-            if tabella in ENERGIA:
+            if tabella in REGISTRI:
                 valori = await _regole_pi(tabella, valori, o)
             _modifica(tabella, o, valori)
-            if tabella in ENERGIA:
-                await EN.dopo(sessione, tabella, o)
+            if tabella in REGISTRI:
+                await _registro(tabella).dopo(sessione, tabella, o)
         for valori in da_creare:
-            await (_crea_energia(tabella, valori) if tabella in ENERGIA else _crea(tabella, valori))
+            await (_crea_con_regole(tabella, valori) if tabella in REGISTRI else _crea(tabella, valori))
     except DBAPIError as e:
         await sessione.rollback()
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato le modifiche: {messaggio_errore(e)}") from e

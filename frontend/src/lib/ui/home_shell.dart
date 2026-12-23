@@ -17,6 +17,7 @@ import 'permessi.dart';
 import 'lavori_in_corso.dart' show motivoInAttesaDiVerifica;
 import 'manutenzione/manutenzione_page.dart';
 import 'patrimonio/patrimonio_page.dart';
+import 'affitti/affitti_page.dart';
 import 'energia/energia_page.dart';
 import 'prevenzione_incendi/prevenzione_incendi_page.dart';
 import 'secondo_fattore.dart' show mostraSecondoFattore; // AURA S1
@@ -222,6 +223,8 @@ class _HomeShellState extends State<HomeShell> {
       // AURA: le voci dell'Ufficio tecnico, per tutti gli utenti (secondo i Gruppi)
       if (u.vedeVoce('patrimonio'))
         const _Voce('patrimonio', 'Patrimonio', Icons.location_city_outlined, PatrimonioPage()),
+      // Affitti (23/12/2026): locazioni attive e passive, condomini, immobili da reddito, aste
+      if (u.vedeVoce('affitti')) const _Voce('affitti', 'Affitti', Icons.real_estate_agent_outlined, AffittiPage()),
       if (u.vedeVoce('contratti'))
         _Voce('contratti', 'Contratti', Icons.handshake_outlined, ContrattiPage(scheda: _scheda)),
       // bozze, libreria normativa, controllo e modelli e l'assistente: schede della stessa voce

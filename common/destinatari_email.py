@@ -46,6 +46,11 @@ TIPI_EMAIL: dict[str, TipoEmail] = {
         "Ricevono ogni lunedì l'elenco dei rinnovi periodici di conformità antincendio (D.P.R. 151/2011, art. 5) "
         "scaduti o in scadenza nei prossimi 180 giorni (Prev. incendi → Scadenze).",
         ripiego_gruppo="TECNICI"),
+    # 23/12/2026: Affitti, scadenze di contratti, garanzie, imposte, rate da pagare, condomini e aste (worker, ogni lunedì)
+    "scadenze_affitti": TipoEmail(
+        "scadenze_affitti", "Scadenze degli affitti",
+        "Ricevono ogni lunedì le scadenze di locazioni, spese condominiali e aste passate o entro 90 giorni (Affitti → "
+        "Scadenze). L'e-mail contiene i nomi dei conduttori: finché non si sceglie nessuno non parte."),
     # 22/12/2026: Trasparenza → Obblighi e Contratti pubblicati (worker, ogni lunedì)
     "scadenze_trasparenza": TipoEmail(
         "scadenze_trasparenza", "Scadenze della trasparenza",

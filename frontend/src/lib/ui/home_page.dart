@@ -6,6 +6,7 @@ import 'comuni.dart';
 /// A cosa serve ogni voce del menu (per le schede "I tuoi moduli").
 const _descrizioni = {
   'Patrimonio': 'Immobili dell\'azienda: edifici, dati catastali e documenti.',
+  'Affitti': 'Locazioni attive e passive, spese condominiali, immobili da reddito e aste, con scadenze e controlli.',
   'Contratti': 'Affidamenti diretti, accordi quadro e gare.',
   'Manutenzione': 'Manutenzione degli immobili e degli impianti (disponibile successivamente).',
   'Energia': 'APE e diagnosi, autoproduzione, contatori e curve, convenzioni, CER, GSE e ARERA.',

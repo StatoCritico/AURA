@@ -86,6 +86,7 @@ from siseps import LavoriSiseps
 from ccnl import LavoriCcnl
 from trasparenza_sito import LavoriTrasparenzaSito  # Trasparenza → Obblighi (22/12/2026)
 from modello_ia import ControlloModello  # avviso se il modello interno è fermo (22/12/2026)
+from affitti import LavoriAffitti  # Affitti (23/12/2026)
 from prevenzione_incendi import LavoriPrevenzioneIncendi  # Prev. incendi (21/12/2026)
 from cpv import LavoriCpv
 from contorni import LavoriContorni
@@ -169,6 +170,8 @@ class Worker:
         self.anac = LavoriAnac(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
         # Prev. incendi (21/12/2026): e-mail settimanale dei rinnovi antincendio in scadenza
         self.prevenzione = LavoriPrevenzioneIncendi(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
+        # Affitti (23/12/2026): e-mail del lunedì con le scadenze di locazioni, condomini e aste
+        self.affitti = LavoriAffitti(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
         # Trasparenza (22/12/2026): controllo delle pagine degli obblighi di pubblicazione ed e-mail del lunedì
         self.trasparenza_sito = LavoriTrasparenzaSito(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
         # Modello di IA interno (22/12/2026): e-mail agli amministratori se non risponde da più di 60 minuti
@@ -625,6 +628,10 @@ class Worker:
             await self.prevenzione.controlla()
         except Exception:
             log.exception("Errore nel controllo delle scadenze antincendio")
+        try:
+            await self.affitti.controlla()
+        except Exception:
+            log.exception("Errore nel controllo delle scadenze degli affitti")
         try:
             await self.trasparenza_sito.manutenzione()
         except Exception:

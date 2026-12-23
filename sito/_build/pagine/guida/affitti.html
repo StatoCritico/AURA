@@ -1,0 +1,44 @@
+<!--meta
+titolo: Affitti
+descrizione: Guida di Affitti: locazioni attive e passive, rate, arretrati, aggiornamento ISTAT, spese condominiali, resa degli immobili da reddito, aste, scadenze e indagini.
+lead: Le locazioni dell'ente, attive e passive, con le rate, le spese condominiali, la resa degli immobili da reddito e le aste.
+-->
+<h2 id="panoramica">A cosa serve</h2>
+<p class="chi">Chi la vede: il permesso è scheda per scheda e all'inizio è <span class="perm inattivo">Inattivo</span> per tutti i gruppi tranne Admin, perché la voce contiene dati dei conduttori. Si assegna in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>, anche per un singolo utente.</p>
+<p>Ogni contratto è collegato a una sede di <a href="@/guida/patrimonio.html#sedi">Patrimonio → Sedi</a>. Le tabelle si compilano a mano o da un foglio Excel, come le altre di AURA. I calcoli sono regole fisse, senza intelligenza artificiale, e ogni rapporto si scarica in Excel.</p>
+
+<h2 id="quadro">Quadro</h2>
+<p>Le cifre principali: canoni attivi e passivi, arretrati, ISTAT da applicare, quote condominiali da recuperare, immobili sfitti, aste aperte. Un clic apre la scheda. Sotto c'è l'elenco dei canoni versati e percepiti nell'anno (D.Lgs. 33/2013, art. 30), senza i nomi delle controparti.</p>
+
+<h2 id="attive">Locazioni attive</h2>
+<h3 id="attive-contratti">Contratti</h3>
+<p>Sede, porzione, conduttore, tipo, durata e rinnovo, canone annuo, rata, quota ISTAT, registrazione, garanzia e canone congruo. Con il rinnovo tacito e gli anni del rinnovo AURA sposta da sola la scadenza.</p>
+<h3 id="attive-incassi">Incassi</h3>
+<p>Una riga per rata. Scrivendo la data del pagamento, l'importo pagato diventa quello intero se non se ne indica un altro.</p>
+<h3 id="attive-crea-rate">Crea rate</h3>
+<p>Le rate del canone che mancano per l'anno scelto, da controllare e creare con <strong>Crea le rate</strong>. Rilanciandola non si creano doppioni. L'ultimo periodo, se più corto, è in proporzione ai giorni.</p>
+<h3 id="attive-arretrati">Arretrati</h3>
+<p>Rate scadute per contratto, anche cessato, con gli interessi al tasso legale e la data di prescrizione (cinque anni). Il sollecito la sposta: vale solo se è una messa in mora.</p>
+<h3 id="attive-istat">ISTAT</h3>
+<p>I contratti con una ricorrenza annuale non ancora aggiornata: variazione FOI, quota del contratto, canone nuovo. <strong>Applica ai contratti scelti</strong> cambia il canone e le rate non pagate dalla ricorrenza in poi. La comunicazione al conduttore resta da fare.</p>
+
+<h2 id="passive">Locazioni passive</h2>
+<p>Le stesse sottoschede, con i <span id="passive-contratti">contratti</span>, i <span id="passive-pagamenti">pagamenti</span>, le <span id="passive-crea-rate">rate da creare</span> e gli <span id="passive-arretrati">arretrati</span> verso i locatori. In <span id="passive-istat">ISTAT</span> c'è l'aumento che il locatore può chiedere: si applica dopo la sua richiesta.</p>
+
+<h2 id="condomini">Spese condominiali</h2>
+<p><strong id="condomini-condomini">Condomini</strong> raccoglie amministratore, millesimi e chiusura dell'esercizio. In <strong id="condomini-spese">Spese</strong> si scrivono preventivi, conguagli e spese straordinarie, con la locazione attiva e la quota a carico del conduttore. <strong id="condomini-da-recuperare">Da recuperare</strong> elenca i rimborsi da chiedere, in attesa o scaduti: il conduttore paga entro due mesi dalla richiesta.</p>
+
+<h2 id="reddito">Immobili da reddito</h2>
+<p><strong id="reddito-rendimento">Rendimento</strong> mostra le sedi segnate «Immobile da reddito» o con una locazione attiva: canone, scostamento dal canone di mercato, costi, resa lorda e netta. Valore e canone di mercato vengono dalle <strong id="reddito-stime">Stime</strong> degli ultimi tre anni; i costi dalla sottoscheda <strong id="reddito-costi">Costi</strong> e dalle spese condominiali non rimborsate.</p>
+
+<h2 id="aste">Aste</h2>
+<p><strong id="aste-procedure">Procedure</strong> segue vendite e locazioni dalla preparazione alla stipula, <strong id="aste-offerte">Offerte</strong> le offerte ricevute. <strong id="aste-controllo">Controllo</strong> dice che cosa manca prima dell'avviso (stima, delibera, autorizzazione regionale, interesse culturale, prelazione, conformità, APE) e qual è la migliore offerta ammessa.</p>
+
+<h2 id="scadenze">Scadenze</h2>
+<p>Fine dei contratti, termini di disdetta, ISTAT, imposta di registro, garanzie, rate da pagare, spese condominiali e aste, comprese quelle passate. Un clic apre la riga. Ogni lunedì l'elenco dei successivi 90 giorni parte per e-mail, ma solo se si scelgono i destinatari in <a href="@/guida/amministrazione.html#gruppi-destinatari-email">Destinatari delle e-mail</a>.</p>
+
+<h2 id="indagini">Indagini</h2>
+<p>Controlli automatici, dai più gravi. Per esempio: canone sotto il 90% di quello di mercato, canone passivo oltre il congruo, contratti scaduti, registrazione mancante, garanzie scadute, morosità, prescrizione vicina, immobili sfitti, locazioni passive in comuni dove l'ente ha immobili senza uso. Sono segnalazioni da verificare: AURA non cambia i dati.</p>
+
+<h2 id="indici">Indici</h2>
+<p><strong id="indici-indice-foi">Indice FOI</strong>: la variazione annua di ogni mese, da aggiungere quando l'ISTAT la pubblica. <strong id="indici-interesse-legale">Interesse legale</strong>: il tasso di ogni anno.</p>

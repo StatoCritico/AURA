@@ -14,9 +14,21 @@ const titoliTabelle = <String, (String, String)>{
   'visure': ('Visura', 'Visure'),
 };
 
-/// Titoli delle tabelle di Energia (23/12/2026): solo per i nomi nella scheda singola, non fra le destinazioni di
+/// Titoli delle tabelle di Energia e di Affitti (23/12/2026): solo per i nomi nella scheda singola, non fra le destinazioni di
 /// «Vai a scheda…», che sono le pagine di Patrimonio.
 const titoliEnergia = <String, (String, String)>{
+  'affitti_attive': ('Locazione attiva', 'Locazioni attive'),
+  'affitti_passive': ('Locazione passiva', 'Locazioni passive'),
+  'affitti_incassi': ('Rata', 'Incassi'),
+  'affitti_pagamenti': ('Rata', 'Pagamenti'),
+  'affitti_condomini': ('Condominio', 'Condomini'),
+  'affitti_spese': ('Spesa', 'Spese condominiali'),
+  'affitti_stime': ('Stima', 'Stime'),
+  'affitti_costi': ('Costo', 'Costi degli immobili'),
+  'affitti_aste': ('Asta', 'Aste'),
+  'affitti_offerte': ('Offerta', 'Offerte'),
+  'affitti_indici': ('Indice', 'Indice FOI'),
+  'affitti_tassi': ('Tasso', 'Interesse legale'),
   'energia_codici_sede': ('Codice', 'Codici delle sedi'),
   'energia_codici_impianto': ('Codice', 'Codici degli impianti'),
   'energia_ape': ('APE', 'APE'),

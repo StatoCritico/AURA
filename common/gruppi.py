@@ -47,6 +47,16 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("patrimonio.catasto", "Catasto", "patrimonio"),
     ("patrimonio.visure", "Visure", "patrimonio"),
     ("patrimonio.rendicontazioni", "Rendicontazioni", "patrimonio"),
+    ("affitti", "Affitti", None),  # 23/12/2026: locazioni, condomini, immobili da reddito, aste (common/affitti)
+    ("affitti.quadro", "Quadro", "affitti"),
+    ("affitti.attive", "Locazioni attive", "affitti"),
+    ("affitti.passive", "Locazioni passive", "affitti"),
+    ("affitti.condomini", "Spese condominiali", "affitti"),
+    ("affitti.reddito", "Immobili da reddito", "affitti"),
+    ("affitti.aste", "Aste", "affitti"),
+    ("affitti.scadenze", "Scadenze", "affitti"),
+    ("affitti.indagini", "Indagini", "affitti"),
+    ("affitti.indici", "Indici", "affitti"),
     ("contratti", "Contratti", None),
     ("contratti.contratti", "Contratti", "contratti"),
     ("contratti.proposte", "Nuovi affidamenti", "contratti"),
@@ -249,7 +259,8 @@ def ruoli_bloccati(codice: str) -> list[str] | None:
 # Amministrazione «Inattivo»; il resto «Mostra». Valgono per tutte le schede della voce, per i
 # gruppi predefiniti di un ente nuovo e per quelli creati con «Nuovo gruppo» (poi si
 # personalizzano); per le installazioni esistenti la migrazione 0081, una volta sola.
-PREDEFINITI_VOCI: dict[str, str] = {"strumenti": USA, "archivi": INATTIVO, "amministrazione": INATTIVO}
+PREDEFINITI_VOCI: dict[str, str] = {"strumenti": USA, "archivi": INATTIVO, "amministrazione": INATTIVO,
+                                  "affitti": INATTIVO}  # dati dei conduttori: lo si dà ai soli colleghi abilitati
 # Permessi predefiniti di singole schede per gruppo (modulo RUP, migrazione 0121): scheda -> {gruppo:
 # permesso}, None = tutti gli altri gruppi (Admin resta sempre «Usa»). Prevalgono su PREDEFINITI_VOCI.
 PREDEFINITI_SCHEDE: dict[str, dict[str | None, str]] = {

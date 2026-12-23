@@ -232,7 +232,7 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertEqual(len(risposta["voci"]), len(G.VOCI_MENU))
         self.assertEqual(risposta["voci"][0]["chiave"], "home")
         self.assertEqual([k for k, v in voci.items() if v["principale"] is None],
-                         ["home", "patrimonio", "contratti", "atti", "manutenzione", "prevenzione_incendi", "energia", "archivi",
+                         ["home", "patrimonio", "affitti", "contratti", "atti", "manutenzione", "prevenzione_incendi", "energia", "archivi",
                           "trasparenza", "strumenti", "amministrazione"])  # fmt: skip
         self.assertEqual((voci["patrimonio.sedi"]["principale"], voci["patrimonio.sedi"]["etichetta"]), ("patrimonio", "Sedi"))
         self.assertFalse(any("guida" in k or v["etichetta"] == "Guida" for k, v in voci.items()))
@@ -240,11 +240,11 @@ class AuraAmministrazione(unittest.TestCase):
         gruppi = {g["codice"]: g for g in risposta["gruppi"]}
         self.assertEqual(set(gruppi["ADMIN"]["voci"]), set(G.FOGLIE))
         self.assertEqual(set(gruppi["ADMIN"]["voci"].values()), {"usa"})
-        # predefiniti (1/12/2026): Strumenti «Usa», Archivi e Amministrazione «Inattivo», il resto «Mostra»
+        # predefiniti (1/12/2026): Strumenti «Usa», Archivi, Amministrazione e Affitti «Inattivo», il resto «Mostra»
         for codice in ("VISITATORI", "PROVVEDITORE"):
             self.assertEqual(gruppi[codice]["voci"], {k: G.permesso_iniziale(codice, k) for k in G.FOGLIE})
             self.assertEqual({gruppi[codice]["voci"][k] for k in G.FOGLIE if k.startswith("strumenti.")}, {"usa"})
-            self.assertEqual({gruppi[codice]["voci"][k] for k in G.FOGLIE if k.startswith(("archivi.", "amministrazione."))},
+            self.assertEqual({gruppi[codice]["voci"][k] for k in G.FOGLIE if k.startswith(("archivi.", "amministrazione.", "affitti."))},
                              {"inattivo"})  # fmt: skip
             self.assertEqual(gruppi[codice]["voci"]["patrimonio.sedi"], "mostra")
         self.assertIn("ADMIN", gruppi["ADMIN"]["ruoli"])
@@ -280,7 +280,7 @@ class AuraAmministrazione(unittest.TestCase):
         # gruppi dell'ente aggiunti ed eliminati
         nuovo = self._ok(c.post("/api/v1/amministrazione/gruppi", base_url=A, json={"nome": "Ufficio gare"}), 201)
         self.assertEqual(set(nuovo["voci"]), set(G.FOGLIE))
-        # nasce con i permessi predefiniti: Strumenti «Usa», Archivi e Amministrazione «Inattivo», il resto «Mostra»
+        # nasce con i permessi predefiniti: Strumenti «Usa», Archivi, Amministrazione e Affitti «Inattivo», il resto «Mostra»
         self.assertEqual((nuovo["voci"]["strumenti.da_pdf"], nuovo["voci"]["archivi.popola"], nuovo["voci"]["amministrazione.utenti"],
                           nuovo["voci"]["contratti.operatori"]), ("usa", "inattivo", "inattivo", "mostra"))  # fmt: skip
         self.assertEqual(self._gruppi(c)["VISITATORI"]["ordine"] > nuovo["ordine"], True)

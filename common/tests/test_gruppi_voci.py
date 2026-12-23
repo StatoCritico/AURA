@@ -28,14 +28,14 @@ SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatez
                     # 22/12/2026: Trasparenza → Obblighi e Contratti pubblicati
                     "trasparenza.obblighi", "trasparenza.contratti",
                     # 23/12/2026: Energia con le schede
-                    *(k for k, _, p in G.VOCI_MENU if p == "energia")}
+                    *(k for k, _, p in G.VOCI_MENU if p in ("energia", "affitti"))}
 # voci della 0080 che oggi sono principali con schede (le schede prendono il loro permesso)
 DIVENTATE_PRINCIPALI = {"manutenzione", "energia"}
 
 
 class VociMenu(unittest.TestCase):
     def test_principali_nell_ordine_del_menu(self):
-        self.assertEqual(list(G.PRINCIPALI), ["home", "patrimonio", "contratti", "atti", "manutenzione",
+        self.assertEqual(list(G.PRINCIPALI), ["home", "patrimonio", "affitti", "contratti", "atti", "manutenzione",
                                               "prevenzione_incendi", "energia",
                                               "archivi", "trasparenza", "strumenti", "amministrazione"])  # fmt: skip
 
