@@ -32,7 +32,7 @@
    "img": "manuale/atto-nuovo-modello.webp",
    "alt": "Finestra Nuovo atto con i campi Fase e Modello evidenziati",
    "titolo": "Scegli fase e modello",
-   "testo": "La fase decide la sottocartella; il modello è tra quelli adatti alla fase e al tipo di contratto («Mostra tutti i modelli» li elenca tutti).",
+   "testo": "La fase decide la sottocartella; senza fase scrivi una parola e scegli il modello: la sua fase arriva da sola.",
    "link": "@/guida/atti.html#miei-atti-nuovo-atto",
    "etichetta_link": "Nuovo atto"
   },

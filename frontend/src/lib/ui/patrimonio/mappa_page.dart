@@ -553,7 +553,7 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
           _pannelloLivelli(),
         ]),
       ),
-      const CreditiPagina(['eugenio', 'ortofoto-agea', 'openstreetmap', 'catasto-ade', 'dbtr-er', 'confini-istat', 'comuni-json',
+      const CreditiPagina.mappa(['eugenio', 'ortofoto-agea', 'openstreetmap', 'catasto-ade', 'dbtr-er', 'confini-istat', 'comuni-json',
           'maplibre', 'pmtiles', 'noto-sans']),
     ]);
   }

@@ -72,7 +72,7 @@ le icone, a 1440 px anche i nomi.
 | `contratti/contratti/<diretti\|accordi_quadro\|contratti_applicativi\|gare\|global>` | elenco dei contratti con filtri; `?sel=<riga>`, `?fase=esecuzione`, `?lettere=L,S`, `?stato=menu_fase` |
 | `…?stato=scheda&riga=<codice>&tab=<dati\|cig\|ordini\|ruoli\|cronologia\|documenti\|storico\|applicativi>` | scheda del contratto (es. `contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=ordini`; `applicativi` per gli accordi quadro come `AQ03`) |
 | `contratti/proposte` | Nuovi affidamenti, vista del RUP (`pag_affidamenti.js`); `?cat=F\|R\|I` (altra categoria), `?stato=dl` (suggerimenti di DL e CSE), `?stato=soa`, `?stato=da_completare`; `?vista=attivatori` (Da attivare) con `&stato=simili`, `&stato=cpv` (`&tab=albero\|cerca`), `&stato=ccnl`, `&stato=creato` |
-| `contratti/operatori`, `contratti/rup` | operatori economici; anagrafica dei RUP |
+| `contratti/operatori`, `amministrazione/rup` | operatori economici; anagrafica dei RUP |
 | `contratti/assistenti` | Assistenti al RUP come nella versione consegnata: caselle Contratto e Assistente al RUP, «Conferma», «Cambia», «Togli», associazioni (`?sel=3`: una «da confermare») e contratti di cui sei assistente; `?vecchia=1` vecchia vista a elenco, `?stato=scheda` (scheda dell'assistente, non corrisponde al codice consegnato) |
 | `atti/miei_atti` | i miei atti; `?stato=nuovo` (dialogo Nuovo atto, `&contratto=26L03`, `&odl=1` con il menu «Ordine di lavoro»), `?stato=editor` (editor della bozza, `&esiti=1` con gli esiti dei controlli) |
 | `atti/fasi`, `atti/controllo` | fasi 00-99 per gruppo; controlli successivi |

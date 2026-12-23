@@ -2122,7 +2122,7 @@ async def _rup_atto(email: str, vista: dict) -> dict:
     righe composte «Il sottoscritto …» e «in servizio presso …»). Codice fiscale e data di nascita
     solo per chi può scrivere gli atti o ha «Usa» sulla scheda RUP."""
     out = {"email": email, "nome": vista["rup"], "nome_firma": vista["rup_nome_firma"]}
-    riservati = await _puo_vedere_riservati(("contratti.rup", "atti.miei_atti"))
+    riservati = await _puo_vedere_riservati(("amministrazione.rup", "atti.miei_atti"))
     chiave = impostazioni_cifratura() if riservati else None
     try:
         segnaposto = await ra.segnaposto_per_email(db(), _nb(), ente_id(), email, chiave)
@@ -2161,7 +2161,7 @@ def _chiave_obbligatoria() -> str:
     return chiave
 
 
-async def _puo_vedere_riservati(voci: tuple[str, ...] = ("contratti.rup",)) -> bool:
+async def _puo_vedere_riservati(voci: tuple[str, ...] = ("amministrazione.rup",)) -> bool:
     """«Usa» su una delle voci (Admin sempre)."""
     try:
         from auth.gruppi import verifica_voce
@@ -2175,11 +2175,11 @@ async def _puo_vedere_riservati(voci: tuple[str, ...] = ("contratti.rup",)) -> b
 
 
 def _scheda_rup(_kwargs: dict) -> str:
-    return "rup"
+    return "amministrazione.rup"  # dal 23/12/2026 in Amministrazione → Organizzazione; gli indirizzi non cambiano
 
 
 def _rup_protetto(livello: str):
-    """Scheda RUP di Contratti: «Mostra» per consultare (codice fiscale e data di nascita
+    """Scheda RUP (Amministrazione → Organizzazione): «Mostra» per consultare (codice fiscale e data di nascita
     nascosti), «Usa» per modificare e importare."""
 
     def decoratore(vista):

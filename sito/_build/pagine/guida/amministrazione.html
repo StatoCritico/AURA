@@ -85,6 +85,19 @@ configurare.</p>
 <li><span class="tasto">Importa da Excel o CSV</span> (colonne codice, descrizione, padre e recapiti, fax compreso) e <span class="tasto">Scarica CSV</span>.</li>
 </ul>
 
+<h3 id="dati-strutture">Dati strutture</h3>
+<p>Tutti i dati delle strutture in vista, senza aprirle una per una. Ha lo stesso permesso di Strutture organizzative, dove si
+assegnano gli utenti.</p>
+<ul>
+<li><strong>Tabella</strong>: la prima colonna resta ferma e contiene l'albero, con i rami che si aprono e si chiudono; accanto
+responsabile, qualifica, telefono, fax, e-mail, PEC, sede, orari, numero di utenti, ordine e stato. <span class="tasto">Espandi tutto</span> e
+<span class="tasto">Comprimi tutto</span> agiscono su tutti i rami. Un clic sceglie la riga, un secondo clic apre la scheda.</li>
+<li><strong>Scheda</strong>: l'albero intero a sinistra, la struttura scelta a destra con tutti i dati (quelli che mancano sono
+«non indicato»), le strutture sopra e sotto e i suoi utenti. <span class="tasto">Modifica</span> apre la stessa finestra di Strutture
+organizzative.</li>
+<li>La ricerca guarda in tutti i dati e mostra anche le strutture superiori a quelle trovate.</li>
+</ul>
+
 <h3 id="gruppi">Gruppi</h3>
 <p>Decide che cosa vede e che cosa può fare ogni gruppo. Ogni utente fa parte di un solo gruppo. Nelle colonne i gruppi, nelle righe le voci del menu: aprendo una voce si vedono le sue schede.</p>
 <!-- figura: guida-b/admin-gruppi.webp | Amministrazione, Gruppi: matrice dei permessi Usa, Mostra, Inattivo e Misto per gruppo e voce, con la legenda evidenziata | La matrice dei permessi -->
@@ -131,6 +144,25 @@ parte dell'ufficio amministrativo.</p>
 </ol>
 <!-- figura: guida-b/admin-utenti-frecce.webp | Colonna Gruppi con le frecce per spostare un utente da Visitatori al gruppo scelto e viceversa | Le frecce per spostare gli utenti -->
 <p>Accanto a ogni utente: <strong>Modifica</strong> (nome e cognome, email, utente attivo o disattivato: un utente disattivato non accede e le sue sessioni si chiudono), <strong>Reimposta la password</strong> (solo utenti dell'app), <strong>Chiavi per strumenti MCP</strong> e <strong>Azzera secondo fattore</strong> (per chi ha perso il telefono: al prossimo accesso lo riattiva). <span class="tasto">Nuovo utente dell'app</span> crea un utente locale con una password iniziale da cambiare al primo accesso.</p>
+
+<h3 id="rup">RUP</h3>
+<p class="chi">Permesso <code>amministrazione.rup</code>. Unire ed eliminare RUP: solo l'amministratore. Chi non è amministratore ma ha «Usa» o «Mostra» su questa scheda trova in Amministrazione solo RUP.</p>
+<p>L'anagrafica dei RUP usata negli atti: nome e cognome, titolo, e-mail, attivo, numero di contratti, codice
+fiscale, luogo di nascita, unità operativa. Filtro Attivi / Tutti. Tra i RUP si scelgono anche gli
+<a href="@/guida/contratti.html#assistenti">assistenti al RUP</a>.</p>
+<!-- figura: guida-a/ga-con-rup.webp | Anagrafica dei RUP con i pulsanti Importa o aggiorna RUP, Unisci RUP ed Elimina RUP | La scheda RUP -->
+<table class="tabella">
+<thead><tr><th>Comando o regola</th><th>Dettaglio</th></tr></thead>
+<tbody>
+<tr><td><span class="tasto">Importa o aggiorna RUP</span></td><td>legge un elenco in Word: scelta del file, modello dell'e-mail, credenziali di dominio facoltative (non salvate), anteprima con caselle e campi correggibili, «Accetta tutte le modifiche», «Compila a mano come nuovo RUP»; modalità Importazione o Aggiornamento</td></tr>
+<tr><td><span class="tasto">Unità operative…</span></td><td>per il RUP selezionato: l'unità principale e quelle dirette <strong>ad interim</strong>, scelte fra le <a href="#strutture">Strutture organizzative</a>. Nella dichiarazione per un'unità ad interim si legge «in servizio presso … e, con incarico ad interim, presso …»</td></tr>
+<tr><td>Qualifica</td><td>es. «Dirigente Ingegnere»: compare nella dichiarazione, prima di «in servizio presso»</td></tr>
+<tr><td><span class="tasto">Unisci RUP…</span></td><td>solo amministratore: si sceglie il doppione e, campo per campo, quale valore tenere («Scambia chi resta»)</td></tr>
+<tr><td><span class="tasto">Elimina RUP…</span></td><td>solo amministratore: i contratti del RUP vanno prima passati a un altro RUP attivo</td></tr>
+<tr><td>Disattivare</td><td>si toglie «Attivo»: il RUP non si sceglie più nei contratti nuovi</td></tr>
+<tr><td>Dati personali</td><td>codice fiscale e data di nascita si modificano con «Usa»; nome, cognome ed e-mail solo l'amministratore (l'e-mail nuova vale anche nei contratti)</td></tr>
+</tbody>
+</table>
 
 <h3 id="gruppi-destinatari-email">Destinatari delle e-mail</h3>
 <p>Per ogni tipo di e-mail che AURA manda c'è una scheda: scegli gli utenti che la ricevono e premi

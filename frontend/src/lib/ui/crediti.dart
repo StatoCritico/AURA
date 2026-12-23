@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../util/nota_mappa.dart';
+
 /// Componenti e fonti di dati esterni usati da AURA (decisione dell'utente del 30/11/2026: ognuno
 /// va citato nei crediti — README, menu utente → Informazioni — e in fondo alla pagina che lo usa).
 /// Per aggiungerne uno: una voce qui, poi `CreditiPagina(['chiave'])` in fondo alla pagina.
@@ -85,11 +87,24 @@ const componentiEsterni = <String, ComponenteEsterno>{
 /// Riga dei crediti in fondo a una pagina: «Componenti esterni: X (autore, licenza) · Y ...» con i
 /// link ai progetti. Le chiavi sconosciute si ignorano.
 class CreditiPagina extends StatelessWidget {
-  const CreditiPagina(this.chiavi, {super.key});
+  const CreditiPagina(this.chiavi, {super.key}) : _sottoMappa = false;
+
+  /// Sotto una mappa: sparisce quando si riduce a icona la nota della mappa (23/12/2026); l'icona nell'angolo della
+  /// mappa le riapre tutte e due.
+  const CreditiPagina.mappa(this.chiavi, {super.key}) : _sottoMappa = true;
+
   final List<String> chiavi;
+  final bool _sottoMappa;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _sottoMappa
+      ? ValueListenableBuilder(
+          valueListenable: notaMappaChiusa,
+          builder: (context, chiusa, _) => chiusa ? const SizedBox.shrink() : _riga(context),
+        )
+      : _riga(context);
+
+  Widget _riga(BuildContext context) {
     final voci = [
       for (final k in chiavi)
         if (componentiEsterni[k] case final c?) c,

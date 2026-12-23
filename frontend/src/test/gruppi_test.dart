@@ -249,12 +249,13 @@ void main() {
         'contratti.codici': 'inattivo',
         'contratti.categorie': 'inattivo',
         'atti.fasi': 'inattivo',
+        'amministrazione.rup': 'inattivo',
       });
       await apriShell(tester, u);
       expect(nelMenu('Patrimonio'), findsNothing);
       expect(nelMenu('Energia'), findsNothing);
       expect(nelMenu('Manutenzione'), findsOneWidget);
-      expect(nelMenu('Amministrazione'), findsNothing); // solo admin, come prima
+      expect(nelMenu('Amministrazione'), findsNothing); // solo admin, o chi vede la scheda RUP (23/12/2026)
 
       await tester.tap(nelMenu('Contratti'));
       await tester.pumpAndSettle();

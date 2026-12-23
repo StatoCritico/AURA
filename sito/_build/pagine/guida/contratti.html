@@ -22,7 +22,6 @@ sua cartella. Da ogni contratto si crea un atto con <span class="tasto">Crea att
 <tr><td><a href="#classificazioni">Classificazioni</a></td><td>classificazioni funzionali di contratti e ordini di lavoro</td></tr>
 <tr><td><a href="#categorie">Categorie</a></td><td>la lettera del codice del contratto (valori fissi)</td></tr>
 <tr><td><a href="#operatori">Operatori</a></td><td>imprese, professionisti ed enti</td></tr>
-<tr><td><a href="#rup">RUP</a></td><td>anagrafica dei RUP per gli atti</td></tr>
 <tr><td><a href="#assistenti">Assistenti</a></td><td>associazioni contratto – assistente al RUP</td></tr>
 </tbody>
 </table>
@@ -200,7 +199,7 @@ valore prima, valore dopo e utente che l'ha fatta.</p>
 <h2 id="nuovi-affidamenti">Nuovi affidamenti</h2>
 <p class="chi">Permesso <code>contratti.proposte</code>: <span class="perm usa">Usa</span> per RUP, Amministrativi e
 Admin, <span class="perm inattivo">Inattivo</span> per gli altri gruppi. Scrive un modulo solo chi è nell'anagrafica
-dei <a href="#rup">RUP</a> (gli altri vedono «Il tuo utente non è registrato come RUP»). La parte degli attivatori
+dei <a href="@/guida/amministrazione.html#rup">RUP</a> (gli altri vedono «Il tuo utente non è registrato come RUP»). La parte degli attivatori
 si apre con il permesso <code>contratti.presa_in_carico</code> («Presa in carico»): è solo un permesso, senza una
 scheda propria, e all'inizio ce l'hanno Amministrativi e Admin.</p>
 <p>Gli affidamenti diretti partono da qui. Il <strong>RUP</strong> compila il <strong>modulo</strong> (dati della
@@ -303,7 +302,7 @@ preventivo) e le note per l'ufficio. L'importo dichiarato congruo è quello cont
 gli oneri della sicurezza e senza opzioni; non si riscrive.</p>
 <p id="nuovi-affidamenti-unita"><strong>Unità operativa</strong>: chi dirige anche altre unità ad interim sceglie per quale fa
 l'affidamento, prima della categoria (è obbligatorio per inviare). Decide la carta intestata delle dichiarazioni. Le unità di ogni RUP
-si impostano nella scheda <a href="#rup">RUP</a>; chi ne ha una sola non sceglie nulla.</p>
+si impostano nella scheda <a href="@/guida/amministrazione.html#rup">RUP</a>; chi ne ha una sola non sceglie nulla.</p>
 <p id="nuovi-affidamenti-operatore"><strong>Operatore non censito</strong>: dopo l'invio o dopo <span class="tasto">Crea contratto</span>,
 se l'operatore scritto non è nell'anagrafica AURA chiede se aprirla. <span class="tasto">Apri l'anagrafica</span> porta in Operatori con i
 dati già scritti: si crea il nuovo operatore, o si cerca quello già presente con un altro nome, e AURA lo collega all'affidamento e al suo
@@ -462,25 +461,6 @@ Professionisti, Enti) e ricerca libera.</p>
 <li>Un operatore non si cancella: si chiude. Gli operatori si possono anche cercare nella banca dati di ANAC
 da <a href="@/guida/archivi.html#popola">Archivi → Popola da banche dati</a>.</li>
 </ul>
-
-<h2 id="rup">RUP</h2>
-<p class="chi">Permesso <code>contratti.rup</code>. Unire ed eliminare RUP: solo l'amministratore.</p>
-<p>L'anagrafica dei RUP usata negli atti: nome e cognome, titolo, e-mail, attivo, numero di contratti, codice
-fiscale, luogo di nascita, unità operativa. Filtro Attivi / Tutti. Tra i RUP si scelgono anche gli
-<a href="#assistenti">assistenti al RUP</a>.</p>
-<!-- figura: guida-a/ga-con-rup.webp | Anagrafica dei RUP con i pulsanti Importa o aggiorna RUP, Unisci RUP ed Elimina RUP | La scheda RUP -->
-<table class="tabella">
-<thead><tr><th>Comando o regola</th><th>Dettaglio</th></tr></thead>
-<tbody>
-<tr><td><span class="tasto">Importa o aggiorna RUP</span></td><td>legge un elenco in Word: scelta del file, modello dell'e-mail, credenziali di dominio facoltative (non salvate), anteprima con caselle e campi correggibili, «Accetta tutte le modifiche», «Compila a mano come nuovo RUP»; modalità Importazione o Aggiornamento</td></tr>
-<tr><td><span class="tasto">Unità operative…</span></td><td>per il RUP selezionato: l'unità principale e quelle dirette <strong>ad interim</strong>, scelte fra le <a href="@/guida/amministrazione.html#strutture">Strutture organizzative</a>. Nella dichiarazione per un'unità ad interim si legge «in servizio presso … e, con incarico ad interim, presso …»</td></tr>
-<tr><td>Qualifica</td><td>es. «Dirigente Ingegnere»: compare nella dichiarazione, prima di «in servizio presso»</td></tr>
-<tr><td><span class="tasto">Unisci RUP…</span></td><td>solo amministratore: si sceglie il doppione e, campo per campo, quale valore tenere («Scambia chi resta»)</td></tr>
-<tr><td><span class="tasto">Elimina RUP…</span></td><td>solo amministratore: i contratti del RUP vanno prima passati a un altro RUP attivo</td></tr>
-<tr><td>Disattivare</td><td>si toglie «Attivo»: il RUP non si sceglie più nei contratti nuovi</td></tr>
-<tr><td>Dati personali</td><td>codice fiscale e data di nascita si modificano con «Usa»; nome, cognome ed e-mail solo l'amministratore (l'e-mail nuova vale anche nei contratti)</td></tr>
-</tbody>
-</table>
 
 <h2 id="assistenti">Assistenti</h2>
 <p class="chi">Permesso <code>contratti.assistenti</code>: la scheda nasce con lo stesso permesso che il gruppo ha

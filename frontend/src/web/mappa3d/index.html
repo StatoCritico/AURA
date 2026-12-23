@@ -33,7 +33,10 @@
   <div class="mappa" id="mappa" role="region" aria-label="Mappa delle sedi del Patrimonio. Clic su una sede: apre la sua scheda."></div>
   <div class="avviso-mappa" id="avviso" role="status" aria-live="polite" hidden></div>
   <div class="mappa3d-comandi" id="comandi3d" role="toolbar" aria-label="Comandi della vista 3D" hidden></div>
-  <p class="attribuzione" id="attribuzione"></p>
+  <!-- 23/12/2026: la nota si riduce a un'icona nell'angolo; le fonti restano a un clic -->
+  <div class="nota" id="nota"><p class="attribuzione" id="attribuzione"></p><button type="button" id="nota-chiudi"
+    title="Riduci la nota a un'icona" aria-label="Riduci la nota a un'icona">✕</button></div>
+  <button type="button" class="nota-apri" id="nota-apri" title="Fonti e licenze della mappa" aria-label="Mostra le fonti e le licenze della mappa" hidden>i</button>
 </main>
 <script src="lib/maplibre-gl/maplibre-gl.js"></script>
 <script src="lib/pmtiles/pmtiles.js"></script>

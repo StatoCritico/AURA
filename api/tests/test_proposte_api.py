@@ -439,6 +439,31 @@ class ProposteApi(_Base):
         self.assertEqual((valori.get("dichiarante_nome"), valori.get("dichiarante_codice_fiscale")),
                          ("Ing. Rup Uno", "UNORUP80C44H501X"))  # fmt: skip
         self.assertEqual((risposte.get("ruoli"), risposte.get("genere")), (["rup"], "f"))
+        self.assertEqual(valori.get("cup"), "J91B25000010005, A12B26000000001")  # tutti quelli del modulo
+        self.assertGreater(b["precompilati"], 8)
+        # chi può dichiarare, e la dichiarazione del CSE esterno con i dati di Operatori
+        chi = rup.get("/api/v1/atti/dichiaranti", base_url=ENTE, query_string={"contratto_id": contratto[0][0]}).get_json()
+        self.assertEqual([(x["sigla"], x["esterno"]) for x in chi], [("RUP", False), ("DL", False), ("CSE", True)])
+        r = rup.post("/api/v1/bozze", base_url=ENTE, json={"modello_id": modello, "contratto_id": str(contratto[0][0]),
+                                                          "dichiarante": "CSE"})  # fmt: skip
+        b = r.get_json()
+        self.assertEqual((b["risposte"]["ruoli"], b["risposte"]["esterno"]), (["cse"], True))
+        self.assertEqual((b["valori"]["dichiarante_codice_fiscale"], b["valori"]["albo_numero"]), ("PRVUGO70A01H501Z", "1234"))
+        self.assertNotIn("UNORUP80C44H501X", str(b["valori"]))  # mai i dati di un'altra persona
+
+    def test_1c_stessa_persona_rup_e_dec(self):
+        """La dichiarazione rifatta per un contratto in cui il RUP è anche DEC ha già i due ruoli."""
+        rup, amm = self._c("rup.uno"), self._c("amm.uno")
+        pid = self._pronta(rup, categoria="F", natura="fornitura", sicurezza="informativa_forniture", soa_categorie=None,
+                           iva_percentuale=None, dec_nome="Ing. Rup Uno", dec_email="rup.uno@esempio.it")  # fmt: skip
+        self._attiva(amm, pid)
+        k = self._p(amm, "post", f"/proposte/{pid}/crea-contratto", stato=201)["contratto"]
+        modello = self._sql("SELECT id FROM modelli_atto WHERE codice = 'AURA_DICH_CONFLITTO'")[0][0]
+        r = self._admin().post("/api/v1/bozze", base_url=ENTE, json={"modello_id": modello, "contratto_id": str(k["id"])})
+        self.assertEqual(r.status_code, 201, r.get_data(as_text=True))
+        b = r.get_json()
+        self.assertEqual((b["risposte"]["ruoli"], b["risposte"]["genere"]), (["rup", "dec"], "f"))
+        self.assertEqual(b["valori"]["dichiarante_codice_fiscale"], "UNORUP80C44H501X")
 
     def test_2_solo_i_rup_e_rup_tolto(self):
         rup, rup2, amm = self._c("rup.uno"), self._c("rup.due"), self._c("amm.uno")
@@ -454,7 +479,7 @@ class ProposteApi(_Base):
         self._scrivi("UPDATE rup SET attivo = 0 WHERE id = 50")
         try:
             self._errore(amm, f"/proposte/{pid}/crea-contratto",
-                         "rup.uno@esempio.it non è più fra i RUP attivi (Contratti → RUP): aggiungilo o riattivalo "
+                         "rup.uno@esempio.it non è più fra i RUP attivi (Amministrazione → Organizzazione → RUP): aggiungilo o riattivalo "
                          "prima di creare il contratto")  # fmt: skip
             self.assertEqual(self._gp(amm, f"/proposte/{pid}")["stato"], "presa_in_carico")
             self._p(rup, "post", "/proposte", {}, stato=403)

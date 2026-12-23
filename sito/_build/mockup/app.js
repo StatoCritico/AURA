@@ -23,7 +23,7 @@ const SCHEDE = {
     ['catasto', 'grid_on_outlined', 'Catasto'], ['visure', 'description_outlined', 'Visure'], ['rendicontazioni', 'request_quote_outlined', 'Rendicontazioni', 'nc']],
   contratti: [['contratti', 'handshake_outlined', 'Contratti'], ['proposte', 'edit_note_outlined', 'Nuovi affidamenti'], ['tipi', 'category_outlined', 'Tipi di contratto'], ['codici', 'gavel_outlined', 'Codici'],
     ['tipi_ruolo', 'badge_outlined', 'Tipi di ruolo'], ['classificazioni', 'label_outline', 'Classificazioni'], ['categorie', 'view_list_outlined', 'Categorie'],
-    ['operatori', 'business_outlined', 'Operatori'], ['rup', 'badge', 'RUP'], ['assistenti', 'supervisor_account_outlined', 'Assistenti']],
+    ['operatori', 'business_outlined', 'Operatori'], ['assistenti', 'supervisor_account_outlined', 'Assistenti']],
   atti: [['miei_atti', 'edit_document', 'I miei atti'], ['assistente', 'chat_outlined', 'Assistente'], ['fasi', 'account_tree_outlined', 'Fasi'],
     ['libreria', 'menu_book', 'Libreria normativa'], ['controllo', 'fact_check', 'Controllo atti'], ['modelli', 'architecture', 'Modelli e checklist']],
   archivi: [['pacchetti', 'inventory_2_outlined', 'Pacchetti'], ['censimento_mef', 'domain_add_outlined', 'Censimento MEF'], ['popola', 'cloud_sync_outlined', 'Popola da banche dati'],
@@ -32,7 +32,7 @@ const SCHEDE = {
   trasparenza: [['verifiche_anac', 'verified_outlined', 'Verifiche ANAC'], ['anticorruzione', 'shield_outlined', 'Anticorruzione'], ['performance', 'flag_outlined', 'Performance']],
   strumenti: [['da_pdf', 'picture_as_pdf_outlined', 'Da PDF a documento modificabile'], ['feedback', 'manage_search', 'Ricerche e feedback']],
   amministrazione: [['profilo', 'badge_outlined', 'Profilo dell\'ente'], ['accesso', 'login', 'Accesso'], ['strutture', 'account_tree_outlined', 'Strutture organizzative'],
-    ['gruppi', 'groups_outlined', 'Gruppi'], ['utenti', 'people_outline', 'Utenti'], ['percorsi', 'folder_open_outlined', 'Percorsi'], ['rag', 'hub_outlined', 'Collegamento al RAG'],
+    ['gruppi', 'groups_outlined', 'Gruppi'], ['utenti', 'people_outline', 'Utenti'], ['rup', 'badge', 'RUP'], ['percorsi', 'folder_open_outlined', 'Percorsi'], ['rag', 'hub_outlined', 'Collegamento al RAG'],
     ['posta', 'outgoing_mail', 'Posta in uscita'], ['stato_servizi', 'monitor_heart_outlined', 'Stato dei servizi'], ['riservatezza', 'shield_outlined', 'Riservatezza'],
     ['registro_ia', 'fact_check_outlined', 'Registro IA'], ['dati_atti', 'apartment', 'Dati per gli atti'], ['pacchetti', 'inventory_2_outlined', 'Pacchetti']],
 };

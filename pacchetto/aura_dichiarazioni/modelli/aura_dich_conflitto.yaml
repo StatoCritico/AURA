@@ -17,10 +17,11 @@
 # Operatori (professionisti esterni); in Atti -> Crea atto con un contratto li propone dal RUP del contratto.
 #
 # Classificazione AURA: fase 01 Istruttoria, tutti i tipi di contratto, codice D.Lgs. 36/2023.
+# 23/12/2026: ammessa ogni combinazione di ruoli (nei contratti misti la stessa persona può essere DEC e DL).
 # Corretto il 22/12/2026: testo vigente dell'art. 16 D.Lgs. 36/2023 e richiamo all'art. 77-bis D.P.R. 445/2000.
 
 codice: AURA_DICH_CONFLITTO
-versione: 2
+versione: 3
 titolo: Dichiarazione di assenza di conflitto di interessi (RUP, DEC, DL, CSE)
 descrizione: >-
   Dichiarazione sostitutiva del RUP, del direttore dell'esecuzione (DEC), del direttore dei lavori (DL) o del
@@ -39,7 +40,7 @@ classificazione:
 
 domande:
   - id: ruoli
-    testo: In quale ruolo (o ruoli) dichiara?
+    testo: In quali ruoli dichiara? (anche più di uno)
     tipo: scelta_multipla
     opzioni:
       rup: RUP – Responsabile unico di progetto
@@ -47,12 +48,9 @@ domande:
       dl: DL – Direttore dei lavori
       cse: CSE – Coordinatore della sicurezza in fase di esecuzione
     aiuto: >-
-      Chi ricopre più ruoli nello stesso contratto (es. RUP e DEC, oppure DL e CSE) firma una sola
-      dichiarazione con tutti i ruoli.
-    blocca_se: (dec and dl) or (dec and cse)
-    messaggio_blocco: >-
-      Il DEC è il direttore dei contratti di servizi e forniture; DL e CSE sono dei lavori: non possono stare
-      nella stessa dichiarazione.
+      Spunta tutti i ruoli di chi firma: chi ne ricopre più d'uno nello stesso contratto (es. RUP e DEC, oppure DL e
+      CSE) firma una sola dichiarazione. Con un contratto scelto sono già spuntati quelli che risultano ad AURA. Persone
+      diverse firmano dichiarazioni diverse.
   - id: esterno
     testo: Il dichiarante è un professionista esterno (non dipendente dell'ente)?
     tipo: si_no
@@ -72,10 +70,16 @@ derivati:
   # true per i professionisti esterni (mai per il RUP, la cui domanda «esterno» resta nascosta)
   da_esterno: esterno and not rup
   elenco_ruoli:
-    - {se: rup and dec, valore: "RUP (Responsabile Unico di Progetto) e DEC (Direttore dell'Esecuzione)"}
+    - {se: rup and dec and dl and cse, valore: "RUP (Responsabile Unico di Progetto), DEC (Direttore dell'Esecuzione), DL (Direttore dei Lavori) e CSE (Coordinatore della Sicurezza in fase di Esecuzione)"}
+    - {se: rup and dec and dl, valore: "RUP (Responsabile Unico di Progetto), DEC (Direttore dell'Esecuzione) e DL (Direttore dei Lavori)"}
+    - {se: rup and dec and cse, valore: "RUP (Responsabile Unico di Progetto), DEC (Direttore dell'Esecuzione) e CSE (Coordinatore della Sicurezza in fase di Esecuzione)"}
     - {se: rup and dl and cse, valore: "RUP (Responsabile Unico di Progetto), DL (Direttore dei Lavori) e CSE (Coordinatore della Sicurezza in fase di Esecuzione)"}
+    - {se: dec and dl and cse, valore: "DEC (Direttore dell'Esecuzione), DL (Direttore dei Lavori) e CSE (Coordinatore della Sicurezza in fase di Esecuzione)"}
+    - {se: rup and dec, valore: "RUP (Responsabile Unico di Progetto) e DEC (Direttore dell'Esecuzione)"}
     - {se: rup and dl, valore: "RUP (Responsabile Unico di Progetto) e DL (Direttore dei Lavori)"}
     - {se: rup and cse, valore: "RUP (Responsabile Unico di Progetto) e CSE (Coordinatore della Sicurezza in fase di Esecuzione)"}
+    - {se: dec and dl, valore: "DEC (Direttore dell'Esecuzione) e DL (Direttore dei Lavori)"}
+    - {se: dec and cse, valore: "DEC (Direttore dell'Esecuzione) e CSE (Coordinatore della Sicurezza in fase di Esecuzione)"}
     - {se: dl and cse, valore: "DL (Direttore dei Lavori) e CSE (Coordinatore della Sicurezza in fase di Esecuzione)"}
     - {se: rup, valore: "RUP (Responsabile Unico di Progetto)"}
     - {se: dec, valore: "DEC (Direttore dell'Esecuzione)"}

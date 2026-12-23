@@ -103,7 +103,7 @@ class RupApi(_Base):
             ente = (await db.scalars(select(Ente).where(Ente.codice == "ausl"))).one()
             gruppi = await G.assicura_gruppi(db, ente.id)
             visitatori = gruppi["VISITATORI"]
-            for voce in G.foglie_di("contratti"):
+            for voce in (*G.foglie_di("contratti"), "amministrazione.rup"):
                 gv = await db.get(GruppoVoce, (visitatori.id, voce))
                 if gv is None:
                     db.add(GruppoVoce(gruppo_id=visitatori.id, voce=voce, permesso=G.MOSTRA))

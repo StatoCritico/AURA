@@ -468,7 +468,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
           ),
         ]),
       ),
-      const CreditiPagina(['eugenio', 'ortofoto-agea', 'catasto-ade', 'dbtr-er', 'confini-istat', 'maplibre', 'pmtiles',
+      const CreditiPagina.mappa(['eugenio', 'ortofoto-agea', 'catasto-ade', 'dbtr-er', 'confini-istat', 'maplibre', 'pmtiles',
           'noto-sans']),
     ]);
   }

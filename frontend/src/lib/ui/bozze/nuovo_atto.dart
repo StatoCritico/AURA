@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 
 import '../atti/gruppi_fasi.dart';
 import '../comuni.dart';
+import 'cerca_modelli.dart';
 
 /// "Nuovo atto" (AURA): per un contratto o libero, con modello, fase, codice dei contratti
 /// (predefinito: quello vigente alla data dell'atto, o oggi) e cartella di salvataggio.
 ///
 /// Per un contratto il documento andrà in `<cartella del contratto>/<sottocartella della fase>`;
 /// per l'atto libero (o un contratto senza cartella) si sceglie un percorso dell'archivio e una
-/// sottocartella. Restituisce la bozza creata (dettaglio dell'API) o null.
+/// sottocartella. Con una fase scelta il modello si sceglie in una casella a discesa fra quelli della
+/// fase; senza fase si cerca per parole fra tutti e il modello porta con sé la sua fase (23/12/2026).
+/// Restituisce la bozza creata (dettaglio dell'API) o null.
 Future<Map<String, dynamic>?> creaNuovoAtto(BuildContext context, {String? contrattoId}) =>
     showDialog<Map<String, dynamic>>(
       context: context,
@@ -57,10 +60,26 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
   String? _faseId;
   String? _modelloId;
   String? _codiceId;
+
+  /// Chi può dichiarare per il contratto (RUP, DEC o DL, CSE) e chi è stato scelto; null = lo decide AURA (chi crea
+  /// l'atto, se è uno di loro, altrimenti il RUP).
+  List<Map<String, dynamic>> _dichiaranti = [];
+  String? _dichiarante;
   DateTime? _dataAtto;
   String? _chiavePercorso;
   final _sottocartella = TextEditingController();
   bool _tuttiIModelli = false;
+
+  /// La fase scelta è quella predefinita del modello, non dell'utente: si resta nella ricerca per parole.
+  bool _faseDalModello = false;
+
+  /// Modello scelto con la ricerca: cambiando poi la fase resta scelto, anche se non è di quella fase.
+  bool _modelloDaRicerca = false;
+  final _cercaModello = TextEditingController();
+  final _fuocoModello = FocusNode();
+
+  /// Ultima sottocartella proposta dalla fase: si sostituisce solo se l'utente non l'ha cambiata.
+  String _sottocartellaProposta = '';
 
   // destinazione calcolata dal server
   String? _destinazione;
@@ -80,6 +99,8 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
   void dispose() {
     _ritardo?.cancel();
     _sottocartella.dispose();
+    _cercaModello.dispose();
+    _fuocoModello.dispose();
     super.dispose();
   }
 
@@ -101,6 +122,7 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
       if (widget.contrattoId != null && _contratti.any((c) => c['id'] == widget.contrattoId)) {
         _contrattoId = widget.contrattoId;
         await _caricaOrdini();
+        await _caricaDichiaranti();
       }
       _libero = !_contrattiDisponibili || _contratti.isEmpty;
       if (_percorsi.isNotEmpty) _chiavePercorso = _percorsi.first['chiave'] as String;
@@ -137,6 +159,22 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
     }
   }
 
+  /// Per le dichiarazioni di conflitto di interessi si può scegliere chi dichiara, se sono più persone.
+  Future<void> _caricaDichiaranti() async {
+    _dichiarante = null;
+    _dichiaranti = [];
+    final id = _contrattoId;
+    if (id == null) return;
+    try {
+      final r = await apiDi(context).get('/api/v1/atti/dichiaranti', query: {'contratto_id': id}) as List;
+      if (id == _contrattoId) _dichiaranti = r.cast<Map<String, dynamic>>();
+    } catch (_) {
+      _dichiaranti = []; // il dichiarante si sceglie nell'atto
+    }
+  }
+
+  bool get _scegliDichiarante => _contratto != null && _modello?['dichiarante'] == true && _dichiaranti.length > 1;
+
   Map<String, dynamic>? get _contratto =>
       _libero ? null : _contratti.where((c) => c['id'] == _contrattoId).firstOrNull;
 
@@ -150,11 +188,16 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
     return '${g != null ? '${g.nome} › ' : ''}${f['codice']} ${f['nome']}';
   }
 
+  Map<String, dynamic>? get _modello => _modelli.where((m) => m['id'] == _modelloId).firstOrNull;
+
+  /// Senza una fase scelta dall'utente il modello si cerca per parole.
+  bool get _ricercaLibera => _faseId == null || _faseDalModello;
+
   /// Modelli adatti a fase e tipo di contratto (classificazione del modello; liste vuote =
   /// adatto a tutto), a meno di "mostra tutti".
   List<Map<String, dynamic>> get _modelliAdatti {
     if (_tuttiIModelli) return _modelli;
-    final codiceFase = _fase?['codice'];
+    final codiceFase = _ricercaLibera ? null : _fase?['codice'];
     final tipo = _contratto?['tipo']?.toString();
     return _modelli.where((m) {
       final cl = m['classificazione'] as Map<String, dynamic>?;
@@ -206,17 +249,75 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
     });
   }
 
+  /// Per l'atto libero (o un contratto senza cartella) si propone la sottocartella della fase, senza
+  /// toccare quella scritta dall'utente.
+  void _proponiSottocartella() {
+    if (!_chiediCartella) return;
+    final attuale = _sottocartella.text.trim();
+    if (attuale.isNotEmpty && attuale != _sottocartellaProposta) return;
+    _sottocartellaProposta = _fase?['nome_sottocartella'] as String? ?? '';
+    _sottocartella.text = _sottocartellaProposta;
+  }
+
+  /// Fase scelta dall'utente: il modello passa alla casella a discesa.
   void _sceltaFase(String? id) {
+    if (id == null) return;
     setState(() {
       _faseId = id;
-      // per l'atto libero si propone la sottocartella della fase
-      final f = _fase;
-      if (_chiediCartella && f != null && _sottocartella.text.trim().isEmpty) {
-        _sottocartella.text = f['nome_sottocartella'] as String;
-      }
-      if (_modelloId != null && !_modelliAdatti.any((m) => m['id'] == _modelloId)) _modelloId = null;
+      _faseDalModello = false;
+      if (!_modelloDaRicerca) _togliModelloNonAdatto();
+      _proponiSottocartella();
     });
     _aggiornaDestinazione();
+  }
+
+  /// Senza fase si torna alla ricerca per parole. Tolta la fase portata dal modello, il modello resta.
+  void _togliFase() {
+    setState(() {
+      if (!_faseDalModello) _scordaModello();
+      _faseId = null;
+      _faseDalModello = false;
+      _proponiSottocartella();
+    });
+    _aggiornaDestinazione();
+  }
+
+  /// Modello scelto con la ricerca: porta con sé la sua fase (la prima della classificazione).
+  void _sceltoDallaRicerca(Map<String, dynamic> m) {
+    setState(() {
+      _modelloId = m['id'] as String;
+      _modelloDaRicerca = true;
+      _errore = null;
+      final f = fasePredefinita(m, _fasi);
+      _faseId = f?['id'] as String?;
+      _faseDalModello = f != null;
+      _proponiSottocartella();
+    });
+    _aggiornaDestinazione();
+  }
+
+  /// Il testo cercato è cambiato dopo una scelta: il modello (e la fase che aveva portato) non vale più.
+  void _cambiatoTesto(String testo) {
+    if (_modelloId == null || testo == _modello?['titolo']) return;
+    setState(() {
+      _scordaModello(ancheTesto: false);
+      _proponiSottocartella();
+    });
+    _aggiornaDestinazione();
+  }
+
+  void _scordaModello({bool ancheTesto = true}) {
+    _modelloId = null;
+    _modelloDaRicerca = false;
+    if (ancheTesto) _cercaModello.clear();
+    if (_faseDalModello) {
+      _faseId = null;
+      _faseDalModello = false;
+    }
+  }
+
+  void _togliModelloNonAdatto() {
+    if (_modelloId != null && !_modelliAdatti.any((m) => m['id'] == _modelloId)) _scordaModello();
   }
 
   Future<void> _sceltaData() async {
@@ -244,6 +345,7 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
       'modello_id': _modelloId,
       'contratto_id': _libero ? null : _contrattoId,
       if (!_libero) 'ordine_id': ?_ordineId,
+      if (_scegliDichiarante) 'dichiarante': ?_dichiarante,
       'fase_id': _faseId,
       'codice_id': _codiceId,
       if (_dataAtto != null) 'data_atto': isoData(_dataAtto!),
@@ -261,9 +363,114 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
     if (ok && mounted) Navigator.pop(context, creato);
   }
 
+  /// Fase scelta: casella a discesa con i suoi modelli.
+  Widget _modelloDellaFase() {
+    final adatti = _modelliAdatti;
+    // il modello trovato con la ricerca resta fra le voci anche se è di un'altra fase
+    final estraneo = _modello != null && !adatti.any((m) => m['id'] == _modelloId) ? _modello : null;
+    final modelli = [?estraneo, ...adatti];
+    return DropdownButtonFormField<String>(
+      key: ValueKey('modello-$_faseId-$_modelloId-${modelli.length}'),
+      initialValue: _modelloId,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: 'Modello',
+        helperText: estraneo != null
+            ? 'Questo modello di norma si usa in un\'altra fase'
+            : modelli.isEmpty
+                ? 'Nessun modello per questa fase: mostra tutti'
+                : null,
+      ),
+      items: [
+        for (final m in modelli)
+          DropdownMenuItem(
+            value: m['id'] as String,
+            child: Text(m['titolo'] as String, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: (id) => setState(() {
+        _modelloId = id;
+        _modelloDaRicerca = false;
+      }),
+    );
+  }
+
+  /// Nessuna fase scelta: si scrive e si vedono i modelli correlati alle parole.
+  Widget _modelloPerParole() {
+    return LayoutBuilder(
+      builder: (context, vincoli) => RawAutocomplete<Map<String, dynamic>>(
+        textEditingController: _cercaModello,
+        focusNode: _fuocoModello,
+        displayStringForOption: (m) => m['titolo'] as String,
+        // con un modello già scelto si rivedono tutti, non solo quello
+        optionsBuilder: (v) =>
+            cercaModelli(_modelloId != null && v.text == _modello?['titolo'] ? '' : v.text, _modelliAdatti, _fasi),
+        onSelected: _sceltoDallaRicerca,
+        fieldViewBuilder: (context, controller, fuoco, invia) => TextField(
+          key: const Key('cerca-modello'),
+          controller: controller,
+          focusNode: fuoco,
+          decoration: InputDecoration(
+            labelText: 'Modello',
+            hintText: 'Scrivi una o più parole, es. verbale consegna',
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: controller.text.isEmpty
+                ? null
+                : IconButton(
+                    icon: const Icon(Icons.clear),
+                    tooltip: 'Togli il modello',
+                    onPressed: () {
+                      controller.clear();
+                      _cambiatoTesto('');
+                      setState(() {});
+                      fuoco.requestFocus();
+                    },
+                  ),
+            helperText: _modelloId == null && controller.text.trim().isNotEmpty
+                ? cercaModelli(controller.text, _modelliAdatti, _fasi).isEmpty
+                    ? 'Nessun modello con queste parole'
+                    : 'Scegli il modello dall\'elenco'
+                : null,
+          ),
+          onChanged: (v) {
+            _cambiatoTesto(v);
+            setState(() {}); // aiuto e pulsante seguono il testo
+          },
+          onSubmitted: (_) => invia(),
+        ),
+        optionsViewBuilder: (context, scegli, opzioni) => Align(
+          alignment: AlignmentDirectional.topStart,
+          child: Material(
+            elevation: 4,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: 320, maxWidth: vincoli.maxWidth),
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                itemCount: opzioni.length,
+                itemBuilder: (context, i) {
+                  final m = opzioni.elementAt(i);
+                  final fase = fasePredefinita(m, _fasi);
+                  final evidente = AutocompleteHighlightedOption.of(context) == i;
+                  return ListTile(
+                    key: Key('modello-trovato-${m['id']}'),
+                    dense: true,
+                    selected: evidente,
+                    title: Text(m['titolo'] as String),
+                    subtitle: Text(fase == null ? 'Nessuna fase predefinita' : 'Fase ${fase['codice']} ${fase['nome']}'),
+                    onTap: () => scegli(m),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _contenuto() {
     final tema = Theme.of(context);
-    final modelli = _modelliAdatti;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       // contratto o libero
       SegmentedButton<bool>(
@@ -277,7 +484,11 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
         ],
         selected: {_libero},
         onSelectionChanged: (s) {
-          setState(() => _libero = s.first);
+          setState(() {
+            _libero = s.first;
+            _togliModelloNonAdatto();
+            _proponiSottocartella();
+          });
           _aggiornaDestinazione();
         },
       ),
@@ -304,9 +515,11 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
           onSelected: (id) async {
             setState(() {
               _contrattoId = id;
-              if (_modelloId != null && !_modelliAdatti.any((m) => m['id'] == _modelloId)) _modelloId = null;
+              _togliModelloNonAdatto();
+              _proponiSottocartella();
             });
             await _caricaOrdini();
+            await _caricaDichiaranti();
             if (mounted) setState(() {});
             _aggiornaDestinazione();
           },
@@ -337,72 +550,104 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
         ),
       ],
       const SizedBox(height: 12),
-      DropdownButtonFormField<String>(
-        key: ValueKey('fase-$_faseId'),
-        initialValue: _faseId,
-        isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Fase'),
-        // fasi raggruppate per intervallo di codice (intestazioni non selezionabili)
-        items: vociFasiRaggruppate(context, _fasi),
-        selectedItemBuilder: (context) => [
-          for (final v in vociFasiRaggruppate(context, _fasi))
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(_etichettaFase(v.value), overflow: TextOverflow.ellipsis),
-            ),
-        ],
-        onChanged: _sceltaFase,
-      ),
-      const SizedBox(height: 12),
-      DropdownButtonFormField<String>(
-        key: ValueKey('modello-$_modelloId-${modelli.length}'),
-        initialValue: modelli.any((m) => m['id'] == _modelloId) ? _modelloId : null,
-        isExpanded: true,
-        decoration: InputDecoration(
-          labelText: 'Modello',
-          helperText: modelli.isEmpty ? 'Nessun modello per questa fase: mostra tutti' : null,
-        ),
-        items: [
-          for (final m in modelli)
-            DropdownMenuItem(
-              value: m['id'] as String,
-              child: Text(m['titolo'] as String, overflow: TextOverflow.ellipsis),
-            ),
-        ],
-        onChanged: (id) => setState(() => _modelloId = id),
-      ),
-      CheckboxListTile(
-        contentPadding: EdgeInsets.zero,
-        dense: true,
-        controlAffinity: ListTileControlAffinity.leading,
-        title: const Text('Mostra tutti i modelli, anche di altre fasi'),
-        value: _tuttiIModelli,
-        onChanged: (v) => setState(() => _tuttiIModelli = v ?? false),
-      ),
-      Row(children: [
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: DropdownButtonFormField<String>(
-            key: ValueKey('codice-$_codiceId'),
-            initialValue: _codiceId,
+            key: ValueKey('fase-$_faseId'),
+            initialValue: _faseId,
             isExpanded: true,
             decoration: InputDecoration(
-              labelText: 'Codice dei contratti pubblici',
-              helperText: _codiciDaTabella ? 'Predefinito: vigente alla data dell\'atto' : 'Predefinito: vigente alla data dell\'atto (elenco standard)',
+              labelText: 'Fase',
+              helperMaxLines: 2,
+              helperText: _faseDalModello
+                  ? 'Predefinita del modello: si può cambiare'
+                  : _faseId == null
+                      ? 'Facoltativa: senza fase il modello si cerca per parole e porta con sé la sua'
+                      : null,
             ),
-            items: [
-              for (final c in _codici)
-                DropdownMenuItem(value: c['id'] as String, child: Text(c['nome'] as String)),
+            // fasi raggruppate per intervallo di codice (intestazioni non selezionabili)
+            items: vociFasiRaggruppate(context, _fasi),
+            selectedItemBuilder: (context) => [
+              for (final v in vociFasiRaggruppate(context, _fasi))
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(_etichettaFase(v.value), overflow: TextOverflow.ellipsis),
+                ),
             ],
-            onChanged: (id) => setState(() => _codiceId = id),
+            onChanged: _sceltaFase,
           ),
         ),
-        const SizedBox(width: 12),
-        TextButton.icon(
+        if (_faseId != null)
+          IconButton(
+            key: const Key('togli-fase'),
+            icon: const Icon(Icons.clear),
+            tooltip: 'Togli la fase',
+            onPressed: _togliFase,
+          ),
+      ]),
+      const SizedBox(height: 12),
+      _ricercaLibera ? _modelloPerParole() : _modelloDellaFase(),
+      if (_scegliDichiarante) ...[
+        const SizedBox(height: 12),
+        DropdownButtonFormField<String?>(
+          key: ValueKey('dichiarante-$_contrattoId'),
+          initialValue: _dichiarante,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: 'Chi dichiara',
+            helperText: 'Ruoli e dati di chi firma saranno già compilati nell\'atto',
+          ),
+          items: [
+            const DropdownMenuItem<String?>(value: null, child: Text('Automatico: tu, se sei fra i dichiaranti, o il RUP')),
+            for (final d in _dichiaranti)
+              DropdownMenuItem<String?>(
+                value: d['sigla'] as String,
+                child: Text('${(d['sigla'] as String).replaceAll('-', ' e ')} – ${d['nome']}', overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: (v) => setState(() => _dichiarante = v),
+        ),
+      ],
+      // senza fase la casella serve solo per il tipo di contratto
+      if (!_ricercaLibera || _contratto != null)
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text(_ricercaLibera
+              ? 'Cerca anche fra i modelli per altri tipi di contratto'
+              : 'Mostra tutti i modelli, anche di altre fasi'),
+          value: _tuttiIModelli,
+          onChanged: (v) => setState(() {
+            _tuttiIModelli = v ?? false;
+            if (!_modelloDaRicerca) _togliModelloNonAdatto();
+          }),
+        ),
+      const SizedBox(height: 12),
+      // su una riga sua: il nome del codice si legge per intero
+      DropdownButtonFormField<String>(
+        key: ValueKey('codice-$_codiceId'),
+        initialValue: _codiceId,
+        isExpanded: true,
+        itemHeight: null, // i nomi lunghi vanno a capo nell'elenco
+        decoration: InputDecoration(
+          labelText: 'Codice dei contratti pubblici',
+          helperText: _codiciDaTabella ? 'Predefinito: vigente alla data dell\'atto' : 'Predefinito: vigente alla data dell\'atto (elenco standard)',
+        ),
+        items: [
+          for (final c in _codici)
+            DropdownMenuItem(value: c['id'] as String, child: Text(c['nome'] as String)),
+        ],
+        onChanged: (id) => setState(() => _codiceId = id),
+      ),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton.icon(
           onPressed: _sceltaData,
           icon: const Icon(Icons.event),
           label: Text(_dataAtto == null ? 'Data dell\'atto: oggi' : 'Data: ${formatData(isoData(_dataAtto!))}'),
         ),
-      ]),
+      ),
       if (_chiediCartella) ...[
         const SizedBox(height: 12),
         Text(_libero ? 'Cartella in cui salvare l\'atto' : 'Il contratto non ha una cartella: scegli dove salvare',
@@ -453,7 +698,7 @@ class _NuovoAttoDialogState extends State<NuovoAttoDialog> {
     return AlertDialog(
       title: const Text('Nuovo atto'),
       content: SizedBox(
-        width: 620,
+        width: 920, // su schermi più stretti la finestra si adatta
         child: _erroreCaricamento != null
             ? Text('$_erroreCaricamento')
             : !_caricato

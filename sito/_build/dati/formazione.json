@@ -36,15 +36,15 @@
    "descrizione": "Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service) con ordini di lavoro, ruoli, cronologia e documenti; vocabolari, operatori economici, RUP e assistenti al RUP.",
    "icona": "handshake",
    "file": "formazione/riferimento-contratti.pdf",
-   "slide": 18,
-   "byte": 2265878,
-   "dimensione": "2,2 MB",
+   "slide": 17,
+   "byte": 2100870,
+   "dimensione": "2,0 MB",
    "anteprima": "formazione/contratti.webp",
    "pagine": [
     "guida/contratti.html"
    ],
    "data": "2026-12-23",
-   "impronta": "549a399e7a52bd176d97"
+   "impronta": "254642244aa8147fd215"
   },
   {
    "nome": "atti",
@@ -54,14 +54,14 @@
    "icona": "description",
    "file": "formazione/riferimento-atti.pdf",
    "slide": 24,
-   "byte": 2026485,
-   "dimensione": "1,9 MB",
+   "byte": 2046109,
+   "dimensione": "2,0 MB",
    "anteprima": "formazione/atti.webp",
    "pagine": [
     "guida/atti.html"
    ],
    "data": "2026-12-23",
-   "impronta": "1b73029fbcb13ec63af4"
+   "impronta": "10223df558619431a79c"
   },
   {
    "nome": "manutenzione-energia",
@@ -137,18 +137,18 @@
    "nome": "amministrazione",
    "gruppo": "riferimento",
    "titolo": "Amministrazione",
-   "descrizione": "Configurazione dell'ente: profilo, accesso, strutture, gruppi e utenti, percorsi, collegamento al RAG, posta, stato dei servizi, riservatezza, registro IA, dati per gli atti e pacchetti.",
+   "descrizione": "Configurazione dell'ente: accesso, organizzazione (profilo, strutture, gruppi, utenti, destinatari delle e-mail, dati per gli atti), configurazione (percorsi, RAG, posta, stato dei servizi), riservatezza, registro IA e pacchetti.",
    "icona": "admin_panel_settings",
    "file": "formazione/riferimento-amministrazione.pdf",
-   "slide": 24,
-   "byte": 2616723,
-   "dimensione": "2,5 MB",
+   "slide": 18,
+   "byte": 1721322,
+   "dimensione": "1,6 MB",
    "anteprima": "formazione/amministrazione.webp",
    "pagine": [
     "guida/amministrazione.html"
    ],
    "data": "2026-12-23",
-   "impronta": "a9036f413ebce3269297"
+   "impronta": "89f44546eacfa7e6c7e8"
   },
   {
    "nome": "home",
@@ -226,14 +226,14 @@
    "icona": "description",
    "file": "formazione/uso-atto-da-modello.pdf",
    "slide": 23,
-   "byte": 1701937,
-   "dimensione": "1,6 MB",
+   "byte": 1756233,
+   "dimensione": "1,7 MB",
    "anteprima": "formazione/atto-da-modello.webp",
    "pagine": [
     "manuale/atto-da-modello.html"
    ],
    "data": "2026-12-23",
-   "impronta": "5c8dfa57cfd4ba6c3c86"
+   "impronta": "f2d84f19241f64f20e66"
   },
   {
    "nome": "visure-catasto",

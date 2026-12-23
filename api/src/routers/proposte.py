@@ -618,7 +618,7 @@ async def _applica(p: PropostaContratto, dati: dict[str, Any]) -> None:
         if isinstance(dati.get(k), str):
             dati[k] = dati[k].strip() or None
     if dati.get("struttura_id") and dati["struttura_id"] not in {u["id"] for u in await _unita_rup(p.rup_email)}:
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "L'unità operativa scelta non è fra quelle del RUP (Contratti → RUP)")
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "L'unità operativa scelta non è fra quelle del RUP (Amministrazione → Organizzazione → RUP)")
     for k, v in dati.items():
         setattr(p, k, v)
     valori = P.calcola(_dati(p))
@@ -1564,8 +1564,8 @@ async def _dichiarazioni(istruttoria: Path, dati: dict[str, Any]) -> tuple[list[
         avvisi.append("Carta intestata non caricata: le dichiarazioni sono su un foglio senza intestazione (Amministrazione → "
                       "Organizzazione → Dati per gli atti)")  # fmt: skip
     elif struttura is None:
-        avvisi.append("Unità operativa dell'affidamento non indicata: nella carta intestata mancano i suoi dati (Contratti → RUP, "
-                      "Unità operative)")  # fmt: skip
+        avvisi.append("Unità operativa dell'affidamento non indicata: nella carta intestata mancano i suoi dati (Amministrazione → "
+                      "Organizzazione → RUP, Unità operative)")  # fmt: skip
     for persona in D.dichiaranti(dati):
         if persona.esterno:
             o = await D.operatore_esterno(_nb(), persona.nome)

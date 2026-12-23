@@ -219,7 +219,7 @@ Imprese, professionisti, enti; ricerca libera; filtro per tipo; «Nuovo operator
 (CSV/xlsx con anteprima), «Scarica CSV» (Operatori presenti / Modello vuoto da compilare). Un operatore non si
 cancella, si chiude (ui/contratti/operatori.dart).
 
-### 3.6 RUP
+### 3.6 RUP (dal 23/12/2026 in Amministrazione → Organizzazione)
 - Anagrafica dei RUP per gli atti; codice fiscale e data di nascita in chiaro e modificabili solo con «Usa»;
   nome e cognome ed e-mail li cambia solo l'amministratore (l'e-mail nuova vale anche per i contratti)
   (ui/contratti/rup.dart).
@@ -252,8 +252,9 @@ Controllo atti, Modelli e checklist; ogni scheda compare secondo ruoli e permess
 ### 4.1 I miei atti
 - Atti dell'utente, filtri RUP e Contratto (o solo liberi). Admin e Amministrativi vedono tutti e scelgono il
   RUP («Tutti»); un RUP ha il filtro bloccato su di sé; gli altri vedono i propri (bozze/bozze_page.dart).
-- **Nuovo atto**: «Per un contratto» o libero; «Fase»; «Modello» (adatti a fase e tipo di contratto, «mostra
-  tutti»); «Codice dei contratti pubblici» (predefinito quello vigente alla data); per atto libero
+- **Nuovo atto**: «Per un contratto» o libero; «Fase»; «Modello» (con una fase: a discesa fra i suoi, «mostra
+  tutti»; senza fase: ricerca per parole, il modello porta la sua fase); «Chi dichiara» nelle dichiarazioni di
+  conflitto; domande e campi già compilati con i dati noti (common/contratti/precompilazione.py); «Codice dei contratti pubblici» (predefinito quello vigente alla data); per atto libero
   «Percorso» e «Sottocartella»; l'atto va in `<cartella del contratto>/<NN_Fase>` (bozze/nuovo_atto.dart);
   menu «Ordine di lavoro» (progetto, OdL).
 - **Editor**: a sinistra domande iniziali e le 4 fasi dell'atto con i dati per sezione; a destra azioni, esiti

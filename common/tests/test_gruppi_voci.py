@@ -17,7 +17,7 @@ from common import gruppi as G
 
 
 # schede aggiunte dopo la migrazione 0080 (righe della matrice create da assicura_gruppi)
-SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatezza", "contratti.rup",
+SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatezza", "amministrazione.rup",
                     "archivi.webhook", "patrimonio.identifica", "archivi.argomenti", "archivi.ricerca_web",
                     "amministrazione.registro_ia",  # S2
                     "contratti.assistenti", "contratti.proposte", "contratti.presa_in_carico",
@@ -77,6 +77,43 @@ class VociMenu(unittest.TestCase):
         self.assertEqual(G.voci_precedenti("contratti.assistenti"), ("contratti.contratti", "contratti"))
         self.assertEqual(G.foglie_di("home"), ["home"])
         self.assertEqual(G.foglie_di("contratti"), G.SECONDARIE["contratti"])
+
+    def test_rup_passata_ad_amministrazione(self):
+        """23/12/2026: «Usa» resta «Usa» anche fra i permessi personali; chi consultava soltanto non vede Amministrazione."""
+        import asyncio
+
+        from sqlalchemy import delete
+        from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+
+        from common.models import Base, Ente, GruppoVoce, User, UtenteVoce
+
+        async def prova():
+            motore = create_async_engine("sqlite+aiosqlite://")
+            async with motore.begin() as c:
+                await c.run_sync(lambda x: Base.metadata.create_all(x, tables=[
+                    Base.metadata.tables[t] for t in ("enti", "strutture", "gruppi", "gruppo_voci", "users", "utente_voci")]))  # fmt: skip
+            async with AsyncSession(motore, expire_on_commit=False) as db:
+                ente = Ente(codice="prova", nome="Ente di prova", dati_json={}, moduli_json=[])
+                db.add(ente)
+                await db.flush()
+                gruppi = await G.assicura_gruppi(db, ente.id)
+                await db.execute(delete(GruppoVoce).where(GruppoVoce.voce == "amministrazione.rup"))
+                for codice, permesso in (("AMMINISTRATIVI", G.USA), ("TECNICI", G.MOSTRA)):
+                    db.add(GruppoVoce(gruppo_id=gruppi[codice].id, voce="contratti.rup", permesso=permesso))
+                u = User(ente_id=ente.id, username="uno", origine="LOCALE", ruoli=[])
+                G.assegna(u, gruppi["TECNICI"])
+                db.add(u)
+                await db.flush()
+                db.add(UtenteVoce(user_id=u.id, voce="contratti.rup", permesso=G.USA))
+                await db.commit()
+                gruppi = await G.assicura_gruppi(db, ente.id)
+                await db.commit()
+                voci = {c: (await G.voci_gruppo(db, gruppi[c]))["amministrazione.rup"] for c in ("AMMINISTRATIVI", "TECNICI")}
+                return voci, await G.voci_personali(db, u)
+
+        voci, personali = asyncio.run(prova())
+        self.assertEqual(voci, {"AMMINISTRATIVI": G.USA, "TECNICI": G.INATTIVO})
+        self.assertEqual(personali, {"amministrazione.rup": G.USA})
 
     def test_allineate_al_frontend(self):
         dart = (RADICE / "frontend" / "src" / "lib" / "stato" / "voci_menu.dart").read_text(encoding="utf-8")

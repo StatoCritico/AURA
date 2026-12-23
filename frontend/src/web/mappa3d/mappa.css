@@ -13,8 +13,15 @@
 html, body { height: 100%; margin: 0; background: var(--carta); }
 .pagina { position: relative; display: flex; flex-direction: column; height: 100%; }
 .mappa { position: relative; flex: 1 1 auto; min-height: 0; }
-.attribuzione { margin: 0; padding: 3px 8px; font-size: 11px; color: var(--tenue); background: var(--carta);
-  border-top: 1px solid var(--linea); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nota { display: flex; align-items: flex-start; background: var(--carta); border-top: 1px solid var(--linea); }
+.nota[hidden], .nota-apri[hidden] { display: none; }
+.nota button { flex: none; width: 24px; height: 22px; padding: 0; border: 0; background: none; color: var(--tenue); font: inherit; cursor: pointer; }
+.nota-apri { position: absolute; z-index: 3; right: 8px; bottom: 8px; width: 26px; height: 26px; padding: 0; border: 1px solid var(--bordo);
+  border-radius: 50%; background: var(--foglio); color: var(--inchiostro); font: italic 700 14px/1 Georgia, serif; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+.nota button:hover, .nota-apri:hover { background: var(--rialzo); color: var(--inchiostro); }
+.nota button:focus-visible, .nota-apri:focus-visible { outline: 3px solid var(--primario); outline-offset: -2px; }
+.attribuzione { flex: 1 1 auto; min-width: 0; margin: 0; padding: 3px 8px; font-size: 11px; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .attribuzione:hover { white-space: normal; }
 .avviso-mappa { position: absolute; z-index: 3; left: 10px; top: 10px; max-width: min(70%, 460px); padding: .35rem .6rem;
   background: var(--foglio); color: var(--inchiostro); border: 1px solid var(--bordo); border-radius: var(--r);

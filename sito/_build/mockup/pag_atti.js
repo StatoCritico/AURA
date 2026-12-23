@@ -12,13 +12,13 @@ function paginaMieiAtti(st) {
     const c = D.contratto(st.p.contratto || '26L03');
     sopra.push({ html: dialogo('Nuovo atto', `<div class="on">${segmenti([['Per un contratto', 'handshake_outlined'], ['Atto libero', 'folder_open']], 0, { ui: 'tipo-atto' })}<div style="height:16px"></div>` +
       tendina('Contratto', `${c.codice} – ${c.titolo}`, { blocco: true, su: 'dialogo', ui: 'scelta-contratto' }) + '<div style="height:16px"></div>' +
-      tendina('Fase', '23 Aggiudicazione', { blocco: true, su: 'dialogo', ui: 'scelta-fase' }) + '<div style="height:16px"></div>' +
-      tendina('Modello', 'Determina di affidamento diretto (art. 50 D.Lgs. 36/2023) · v3', { blocco: true, su: 'dialogo', ui: 'scelta-modello' }) +
-      `<div class="riga" style="margin-top:4px">${check(false)}<span>Mostra tutti i modelli, anche di altre fasi</span></div>` +
+      tendina('Fase', 'Affidamento › 23 Aggiudicazione', { blocco: true, su: 'dialogo', ui: 'scelta-fase', helper: 'Predefinita del modello: si può cambiare' }) + '<div style="height:28px"></div>' +
+      campo('Modello', 'Determina di affidamento diretto (art. 50 D.Lgs. 36/2023)', { blocco: true, su: 'dialogo', ui: 'scelta-modello', prefisso: 'search', suffisso: 'close' }) +
+      `<div class="riga" style="margin-top:4px;margin-bottom:12px">${check(false)}<span>Cerca anche fra i modelli per altri tipi di contratto</span></div>` +
       tendina('Codice dei contratti pubblici', 'CC03 – D.Lgs. 36/2023 con il correttivo (D.Lgs. 209/2024)', { blocco: true, su: 'dialogo', helper: 'Predefinito: vigente alla data dell\'atto' }) +
       (st.p.odl ? '<div style="height:16px"></div>' + tendina('Ordine di lavoro', `${c.codice} OdL 01 – Rifacimento del manto del lato nord`, { blocco: true, su: 'dialogo', ui: 'scelta-odl', helper: 'Facoltativo: SAL e certificati prendono la numerazione dell\'OdL' }) : '') +
       `<div style="height:8px"></div>${lt({ lead: ic('folder'), titolo: `${c.cartella}\\23_Aggiudicazione`, stile: 'padding:0' })}</div>`,
-      btn('text', 'Annulla') + btn('filled', 'Crea', { ui: 'crea' }), { larghezza: 668, ui: 'dialogo-nuovo-atto' }) });
+      btn('text', 'Annulla') + btn('filled', 'Crea', { ui: 'crea' }), { larghezza: 968, ui: 'dialogo-nuovo-atto' }) });
   }
   return { html: `<div class="pagina"><div class="pad" style="padding-bottom:12px">${filtri}</div><div class="scorre" style="padding:0 16px 80px" data-ui="elenco-atti">${elenco}</div>` +
     `<button class="fab" data-ui="nuovo-atto" data-apri="nuovo">${ic('add')}<span>Nuovo atto</span></button></div>`, sopra };

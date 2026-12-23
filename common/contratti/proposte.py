@@ -398,7 +398,7 @@ MESSAGGI: dict[str, str] = {
 NON_RUP = "Il tuo utente non è registrato come RUP: chiedi all'ufficio amministrativo di aggiungerti"
 PRIMA_PRENDI = "Prima prendi in carico l'affidamento o assegnalo a un collega"
 CONFERMA_OGGETTO = "Conferma o scrivi il titolo (oggetto esteso)"
-RUP_NON_PIU = ("{email} non è più fra i RUP attivi (Contratti → RUP): aggiungilo o riattivalo prima di creare il "
+RUP_NON_PIU = ("{email} non è più fra i RUP attivi (Amministrazione → Organizzazione → RUP): aggiungilo o riattivalo prima di creare il "
                "contratto")  # fmt: skip
 
 _COMPATTO = re.compile(r"^(?=.*[A-Za-z0-9])[A-Za-z0-9_]{1,25}$")

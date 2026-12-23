@@ -250,7 +250,8 @@ class _HomeShellState extends State<HomeShell> {
       if (strumenti)
         _Voce('strumenti', 'Strumenti', Icons.build_outlined,
             StrumentiPage(ricerche: ricerche, ricercheAttive: u.isAdmin, scheda: _scheda)),
-      if (u.isAdmin)
+      // chi non è amministratore ci trova solo la scheda RUP, se il suo gruppo la usa
+      if (u.isAdmin || u.vedeScheda('amministrazione', 'RUP'))
         const _Voce('amministrazione', 'Amministrazione', Icons.admin_panel_settings_outlined, AdminPage()),
     ];
     // la pagina iniziale, aperta dopo l'accesso: da lì si va ai moduli (solo quelli attivi);

@@ -144,166 +144,8 @@ class _StrutturePageState extends State<StrutturePage> {
     }
   }
 
-  /// La struttura e tutte le sue sottostanti (non possono diventarne il padre).
-  Set<Object?> _discendenti(List<Map<String, dynamic>> tutte, Object? id) {
-    final risultato = <Object?>{id};
-    var cresciuto = true;
-    while (cresciuto) {
-      cresciuto = false;
-      for (final s in tutte) {
-        if (risultato.contains(s['padre_id']) && risultato.add(s['id'])) cresciuto = true;
-      }
-    }
-    return risultato;
-  }
-
   Future<void> _modifica(List<Map<String, dynamic>> tutte, {Map<String, dynamic>? s, String? padre}) async {
-    final nuova = s == null;
-    // nuova: il codice successivo della serie STR.n, che si può cambiare
-    final codice = TextEditingController(text: s?['codice'] as String? ?? prossimoCodice('STR.', tutte.map((x) => x['codice'])));
-    final descrizione = TextEditingController(text: s?['descrizione'] as String? ?? '');
-    final ordine = TextEditingController(text: '${s?['ordine'] ?? 0}');
-    var padreId = nuova ? padre : s['padre_id'] as String?;
-    var attiva = s?['attiva'] != false;
-    // recapiti istituzionali (procedimenti, art. 35)
-    final recapiti = {
-      for (final k in const ['telefono', 'fax', 'peo', 'pec', 'sede', 'responsabile', 'qualifica'])
-        k: TextEditingController(text: s?[k] as String? ?? ''),
-    };
-    final orari = [
-      for (final o in (s?['orari'] as List? ?? const []).cast<Map<String, dynamic>>())
-        [for (final k in const ['giorni', 'ora_inizio', 'ora_fine']) TextEditingController(text: '${o[k] ?? ''}')],
-    ];
-    Widget campo(String k, String etichetta, {String? aiuto}) =>
-        TextField(controller: recapiti[k], decoration: InputDecoration(labelText: etichetta, hintText: aiuto));
-    String? errore;
-    var salvataggio = false;
-    final api = apiDi(context);
-
-    /// Controlla i campi obbligatori e salva restando nella finestra: si chiude solo se il
-    /// salvataggio riesce, altrimenti l'errore si legge qui e i dati restano.
-    Future<void> salva(BuildContext c, void Function(VoidCallback) aggiorna) async {
-      final mancanti = [if (codice.text.trim().isEmpty) 'codice', if (descrizione.text.trim().isEmpty) 'descrizione'];
-      if (mancanti.isNotEmpty) return aggiorna(() => errore = 'Compila: ${mancanti.join(' e ')}');
-      final corpo = {
-        'codice': codice.text.trim(),
-        'descrizione': descrizione.text.trim(),
-        'padre_id': padreId,
-        'ordine': int.tryParse(ordine.text.trim()) ?? 0,
-        'attiva': attiva,
-        for (final e in recapiti.entries) e.key: e.value.text.trim().isEmpty ? null : e.value.text.trim(),
-        'orari': [
-          for (final o in orari)
-            if (o.any((c) => c.text.trim().isNotEmpty))
-              {'giorni': o[0].text.trim(), 'ora_inizio': o[1].text.trim(), 'ora_fine': o[2].text.trim()},
-        ],
-      };
-      aggiorna(() => (errore, salvataggio) = (null, true));
-      try {
-        if (nuova) {
-          await api.post('/api/v1/ente/strutture', corpo);
-        } else {
-          await api.put('/api/v1/ente/strutture/${s['id']}', corpo);
-        }
-        if (c.mounted) Navigator.pop(c, true);
-      } catch (e) {
-        if (c.mounted) aggiorna(() => (errore, salvataggio) = ('$e', false));
-      }
-    }
-
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => LiberaAllaFine([codice, descrizione, ordine, ...recapiti.values, for (final o in orari) ...o], child: StatefulBuilder(
-        builder: (c, aggiorna) => AlertDialog(
-          title: Text(nuova ? 'Nuova struttura' : 'Struttura ${s['codice']}'),
-          content: SizedBox(
-            width: 480,
-            child: SingleChildScrollView(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                TextField(
-                  controller: codice,
-                  decoration: InputDecoration(
-                    labelText: 'Codice *',
-                    hintText: 'es. SETTORE 2, U.O. 2.1',
-                    helperText: nuova ? 'Proposto il successivo della serie STR.n: si può cambiare (es. con quello dell\'organigramma)' : null,
-                  ),
-                ),
-                TextField(controller: descrizione, decoration: const InputDecoration(labelText: 'Descrizione *')),
-                const SizedBox(height: 8),
-                SceltaStruttura(
-                  strutture: tutte,
-                  valore: padreId,
-                  etichetta: 'Struttura superiore',
-                  vuota: 'Nessuna (primo livello)',
-                  escluse: nuova ? const {} : _discendenti(tutte, s['id']),
-                  onChanged: (v) => aggiorna(() => padreId = v),
-                ),
-                TextField(
-                  controller: ordine,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Ordine', helperText: 'Posizione tra le strutture dello stesso livello'),
-                ),
-                if (!nuova)
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Attiva'),
-                    subtitle: const Text('Una struttura soppressa si disattiva: resta nello storico ma non si può più scegliere'),
-                    value: attiva,
-                    onChanged: (v) => aggiorna(() => attiva = v),
-                  ),
-                const SizedBox(height: 16),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text('Recapiti istituzionali', style: Theme.of(c).textTheme.titleSmall),
-                ),
-                const Text('Usati per i procedimenti (art. 35 d.lgs. 33/2013): ufficio responsabile, ufficio del '
-                    'provvedimento finale, ufficio per le istanze, potere sostitutivo; e nella carta intestata dei documenti.'),
-                campo('telefono', 'Telefono'),
-                campo('fax', 'Fax'),
-                campo('peo', 'PEO (posta elettronica ordinaria)'),
-                campo('pec', 'PEC'),
-                campo('sede', 'Sede (indirizzo)'),
-                campo('responsabile', 'Responsabile (nome e cognome)'),
-                campo('qualifica', 'Qualifica del responsabile', aiuto: 'es. Dirigente, Segretario generale'),
-                const SizedBox(height: 12),
-                Align(alignment: Alignment.centerLeft, child: Text('Orari di apertura al pubblico', style: Theme.of(c).textTheme.titleSmall)),
-                for (final (i, o) in orari.indexed)
-                  Row(children: [
-                    Expanded(flex: 3, child: TextField(controller: o[0], decoration: const InputDecoration(labelText: 'Giorni'))),
-                    const SizedBox(width: 8),
-                    Expanded(child: TextField(controller: o[1], decoration: const InputDecoration(labelText: 'Dalle', hintText: '09:00'))),
-                    const SizedBox(width: 8),
-                    Expanded(child: TextField(controller: o[2], decoration: const InputDecoration(labelText: 'Alle', hintText: '12:30'))),
-                    IconButton(
-                      tooltip: 'Togli la fascia oraria',
-                      icon: const IconaElimina(size: 18),
-                      onPressed: () => aggiorna(() => orari.removeAt(i)),
-                    ),
-                  ]),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    icon: const Icon(Icons.add, size: 18),
-                    label: const Text('Fascia oraria'),
-                    onPressed: () => aggiorna(() => orari.add([TextEditingController(), TextEditingController(), TextEditingController()])),
-                  ),
-                ),
-              ]),
-            ),
-          ),
-          actions: [
-            if (errore != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(errore!, style: TextStyle(color: Theme.of(c).colorScheme.error)),
-              ),
-            TextButton(onPressed: salvataggio ? null : () => Navigator.pop(c, false), child: const Text('Annulla')),
-            FilledButton(onPressed: salvataggio ? null : () => salva(c, aggiorna), child: const Text('Salva')),
-          ],
-        ),
-      )),
-    );
-    if (ok == true && mounted) _carica();
+    if (await modificaStruttura(context, tutte, s: s, padre: padre) && mounted) _carica();
   }
 
   /// Eliminazione: con utenti assegnati serve una seconda conferma, e gli utenti tornano
@@ -475,6 +317,169 @@ class _StrutturePageState extends State<StrutturePage> {
       },
     );
   }
+}
+
+/// La struttura e tutte le sue sottostanti (non possono diventarne il padre).
+Set<Object?> _discendenti(List<Map<String, dynamic>> tutte, Object? id) {
+  final risultato = <Object?>{id};
+  var cresciuto = true;
+  while (cresciuto) {
+    cresciuto = false;
+    for (final s in tutte) {
+      if (risultato.contains(s['padre_id']) && risultato.add(s['id'])) cresciuto = true;
+    }
+  }
+  return risultato;
+}
+
+/// Finestra per creare o modificare una struttura (Strutture organizzative e Dati strutture): true se ha salvato.
+Future<bool> modificaStruttura(BuildContext context, List<Map<String, dynamic>> tutte, {Map<String, dynamic>? s, String? padre}) async {
+  final nuova = s == null;
+  // nuova: il codice successivo della serie STR.n, che si può cambiare
+  final codice = TextEditingController(text: s?['codice'] as String? ?? prossimoCodice('STR.', tutte.map((x) => x['codice'])));
+  final descrizione = TextEditingController(text: s?['descrizione'] as String? ?? '');
+  final ordine = TextEditingController(text: '${s?['ordine'] ?? 0}');
+  var padreId = nuova ? padre : s['padre_id'] as String?;
+  var attiva = s?['attiva'] != false;
+  // recapiti istituzionali (procedimenti, art. 35)
+  final recapiti = {
+    for (final k in const ['telefono', 'fax', 'peo', 'pec', 'sede', 'responsabile', 'qualifica'])
+      k: TextEditingController(text: s?[k] as String? ?? ''),
+  };
+  final orari = [
+    for (final o in (s?['orari'] as List? ?? const []).cast<Map<String, dynamic>>())
+      [for (final k in const ['giorni', 'ora_inizio', 'ora_fine']) TextEditingController(text: '${o[k] ?? ''}')],
+  ];
+  Widget campo(String k, String etichetta, {String? aiuto}) =>
+      TextField(controller: recapiti[k], decoration: InputDecoration(labelText: etichetta, hintText: aiuto));
+  String? errore;
+  var salvataggio = false;
+  final api = apiDi(context);
+
+  /// Controlla i campi obbligatori e salva restando nella finestra: si chiude solo se il
+  /// salvataggio riesce, altrimenti l'errore si legge qui e i dati restano.
+  Future<void> salva(BuildContext c, void Function(VoidCallback) aggiorna) async {
+    final mancanti = [if (codice.text.trim().isEmpty) 'codice', if (descrizione.text.trim().isEmpty) 'descrizione'];
+    if (mancanti.isNotEmpty) return aggiorna(() => errore = 'Compila: ${mancanti.join(' e ')}');
+    final corpo = {
+      'codice': codice.text.trim(),
+      'descrizione': descrizione.text.trim(),
+      'padre_id': padreId,
+      'ordine': int.tryParse(ordine.text.trim()) ?? 0,
+      'attiva': attiva,
+      for (final e in recapiti.entries) e.key: e.value.text.trim().isEmpty ? null : e.value.text.trim(),
+      'orari': [
+        for (final o in orari)
+          if (o.any((c) => c.text.trim().isNotEmpty))
+            {'giorni': o[0].text.trim(), 'ora_inizio': o[1].text.trim(), 'ora_fine': o[2].text.trim()},
+      ],
+    };
+    aggiorna(() => (errore, salvataggio) = (null, true));
+    try {
+      if (nuova) {
+        await api.post('/api/v1/ente/strutture', corpo);
+      } else {
+        await api.put('/api/v1/ente/strutture/${s['id']}', corpo);
+      }
+      if (c.mounted) Navigator.pop(c, true);
+    } catch (e) {
+      if (c.mounted) aggiorna(() => (errore, salvataggio) = ('$e', false));
+    }
+  }
+
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => LiberaAllaFine([codice, descrizione, ordine, ...recapiti.values, for (final o in orari) ...o], child: StatefulBuilder(
+      builder: (c, aggiorna) => AlertDialog(
+        title: Text(nuova ? 'Nuova struttura' : 'Struttura ${s['codice']}'),
+        content: SizedBox(
+          width: 480,
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextField(
+                controller: codice,
+                decoration: InputDecoration(
+                  labelText: 'Codice *',
+                  hintText: 'es. SETTORE 2, U.O. 2.1',
+                  helperText: nuova ? 'Proposto il successivo della serie STR.n: si può cambiare (es. con quello dell\'organigramma)' : null,
+                ),
+              ),
+              TextField(controller: descrizione, decoration: const InputDecoration(labelText: 'Descrizione *')),
+              const SizedBox(height: 8),
+              SceltaStruttura(
+                strutture: tutte,
+                valore: padreId,
+                etichetta: 'Struttura superiore',
+                vuota: 'Nessuna (primo livello)',
+                escluse: nuova ? const {} : _discendenti(tutte, s['id']),
+                onChanged: (v) => aggiorna(() => padreId = v),
+              ),
+              TextField(
+                controller: ordine,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Ordine', helperText: 'Posizione tra le strutture dello stesso livello'),
+              ),
+              if (!nuova)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Attiva'),
+                  subtitle: const Text('Una struttura soppressa si disattiva: resta nello storico ma non si può più scegliere'),
+                  value: attiva,
+                  onChanged: (v) => aggiorna(() => attiva = v),
+                ),
+              const SizedBox(height: 16),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Recapiti istituzionali', style: Theme.of(c).textTheme.titleSmall),
+              ),
+              const Text('Usati per i procedimenti (art. 35 d.lgs. 33/2013): ufficio responsabile, ufficio del '
+                  'provvedimento finale, ufficio per le istanze, potere sostitutivo; e nella carta intestata dei documenti.'),
+              campo('telefono', 'Telefono'),
+              campo('fax', 'Fax'),
+              campo('peo', 'PEO (posta elettronica ordinaria)'),
+              campo('pec', 'PEC'),
+              campo('sede', 'Sede (indirizzo)'),
+              campo('responsabile', 'Responsabile (nome e cognome)'),
+              campo('qualifica', 'Qualifica del responsabile', aiuto: 'es. Dirigente, Segretario generale'),
+              const SizedBox(height: 12),
+              Align(alignment: Alignment.centerLeft, child: Text('Orari di apertura al pubblico', style: Theme.of(c).textTheme.titleSmall)),
+              for (final (i, o) in orari.indexed)
+                Row(children: [
+                  Expanded(flex: 3, child: TextField(controller: o[0], decoration: const InputDecoration(labelText: 'Giorni'))),
+                  const SizedBox(width: 8),
+                  Expanded(child: TextField(controller: o[1], decoration: const InputDecoration(labelText: 'Dalle', hintText: '09:00'))),
+                  const SizedBox(width: 8),
+                  Expanded(child: TextField(controller: o[2], decoration: const InputDecoration(labelText: 'Alle', hintText: '12:30'))),
+                  IconButton(
+                    tooltip: 'Togli la fascia oraria',
+                    icon: const IconaElimina(size: 18),
+                    onPressed: () => aggiorna(() => orari.removeAt(i)),
+                  ),
+                ]),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Fascia oraria'),
+                  onPressed: () => aggiorna(() => orari.add([TextEditingController(), TextEditingController(), TextEditingController()])),
+                ),
+              ),
+            ]),
+          ),
+        ),
+        actions: [
+          if (errore != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(errore!, style: TextStyle(color: Theme.of(c).colorScheme.error)),
+            ),
+          TextButton(onPressed: salvataggio ? null : () => Navigator.pop(c, false), child: const Text('Annulla')),
+          FilledButton(onPressed: salvataggio ? null : () => salva(c, aggiorna), child: const Text('Salva')),
+        ],
+      ),
+    )),
+  );
+  return ok == true;
 }
 
 /// Dati della struttura selezionata (descrizione e recapiti), in alto a destra.

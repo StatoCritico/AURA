@@ -46,7 +46,6 @@ const vociMenu = <VocePermessi>[
   VocePermessi('contratti.classificazioni', 'Classificazioni', 'contratti'),
   VocePermessi('contratti.categorie', 'Categorie', 'contratti'),
   VocePermessi('contratti.operatori', 'Operatori', 'contratti'),
-  VocePermessi('contratti.rup', 'RUP', 'contratti'),
   VocePermessi('contratti.assistenti', 'Assistenti', 'contratti'),
   VocePermessi('atti', 'Atti', null),
   VocePermessi('atti.miei_atti', 'I miei atti', 'atti'),
@@ -107,6 +106,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('amministrazione.strutture', 'Strutture organizzative', 'amministrazione'),
   VocePermessi('amministrazione.gruppi', 'Gruppi', 'amministrazione'),
   VocePermessi('amministrazione.utenti', 'Utenti', 'amministrazione'),
+  VocePermessi('amministrazione.rup', 'RUP', 'amministrazione'), // 23/12/2026: era in Contratti
   VocePermessi('amministrazione.dati_atti', 'Dati per gli atti', 'amministrazione'),
   VocePermessi('amministrazione.percorsi', 'Percorsi', 'amministrazione'),
   VocePermessi('amministrazione.rag', 'Collegamento al RAG', 'amministrazione'),

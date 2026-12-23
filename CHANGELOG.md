@@ -3,6 +3,25 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 23/12/2026 – Nuovo atto: modello per parole, dati già compilati; RUP e Dati strutture in Amministrazione; nota delle mappe riducibile
+
+- **Nuovo atto**: finestra da 620 a 920 px, codice dei contratti pubblici su una riga sua. Con una fase scelta il modello è una casella a
+  discesa (come prima); senza fase si cerca per parole (`bozze/cerca_modelli.dart`: senza accenti né desinenze, prima chi ha tutte le parole)
+  e il modello porta la sua fase, la prima di `classificazione.fasi`. Cambiando la fase portata il modello resta. «Togli la fase».
+- **Dati già compilati** (`common/contratti/precompilazione.py`, `api/src/precompilazione.py`): domande e campi riconosciuti dal nome si riempiono
+  da contratto, accordo quadro, operatore, modulo del RUP, anagrafica del RUP e unità operativa; il resto (elenco `DA_ALTRI_ATTI`) dagli altri
+  atti dello stesso contratto visibili all'utente. Mai le valutazioni (requisiti, DURC, conflitti). `POST /bozze` restituisce `precompilati`.
+- **Dichiarazione di conflitto di interessi** (modello versione 3, pacchetto `2026.12-3`): ogni combinazione di ruoli; ruoli e dati di chi
+  dichiara già compilati (scelto in «Chi dichiara», oppure chi crea l'atto, oppure il RUP). `GET /atti/dichiaranti`.
+- **RUP** passa da Contratti ad Amministrazione → Organizzazione (permesso `amministrazione.rup`). Chi aveva «Usa» lo conserva, anche fra i
+  permessi personali, e trova in Amministrazione solo RUP; «Mostra» diventa «Inattivo» come il resto di Amministrazione. Il passaggio lo fa l'API
+  al primo uso, senza migrazione. Gli indirizzi `/contratti/rup` non cambiano.
+- **Dati strutture** (Amministrazione → Organizzazione, `admin/dati_strutture.dart`): tabella con tutti i dati, albero con i rami nella prima
+  colonna ferma, ricerca; vista scheda con l'albero intero a sinistra. Permesso di Strutture organizzative.
+- **Nota sotto le mappe** (fonti e licenze, componenti esterni): si riduce a un'icona nell'angolo; scelta ricordata nel browser e comune a
+  Patrimonio, Manutenzione, Prev. incendi, Energia.
+- Nessuna migrazione. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-23_nuovo_atto.md`.
+
 ## 23/12/2026 – Padiglioni autonomi per l'energia; esterni sulla carta intestata
 
 - **Padiglioni autonomi** (0152): `padiglioni.energia_autonoma`, `superficie_interna_mq`, `superficie_lorda_mq`; `energia_interventi.padiglione_id`.

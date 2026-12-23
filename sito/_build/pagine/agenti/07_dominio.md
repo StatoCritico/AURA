@@ -114,10 +114,10 @@ cartella, indicizzati dal worker ogni 10 minuti) · **Storico** (ogni modifica c
 
 ### RUP e assistenti al RUP
 
-- **RUP** (Contratti → RUP): anagrafica dei responsabili unici del progetto usata negli atti; importazione o
+- **RUP** (Amministrazione → Organizzazione → RUP): anagrafica dei responsabili unici del progetto usata negli atti; importazione o
   aggiornamento da un elenco Word con anteprima; solo l'amministratore unisce i doppioni ed elimina (i
   contratti vanno prima riversati su un altro RUP). Un RUP si disattiva togliendo «Attivo».
-  @/guida/contratti.html#rup
+  @/guida/amministrazione.html#rup
 - **Assistente al RUP** (Contratti → Assistenti): ogni RUP associa a ciascun suo contratto un assistente,
   scelto tra i RUP attivi e diverso dal RUP del contratto. Possono associarlo il RUP del contratto (per i
   suoi) e gli amministratori (per tutti); serve «Usa» sulla scheda. Comandi «Conferma», «Cambia», «Togli».
@@ -151,7 +151,7 @@ gestisce, e quindi può eliminare, gli atti della fase: **Amministrativi** (di q
 
 - **I miei atti** (@/guida/atti.html#miei-atti): atti dell'utente; Admin e Amministrativi vedono tutti, un RUP
   i propri e quelli dei suoi contratti, gli altri i propri. **Nuovo atto**: per un contratto o libero, fase,
-  modello (adatto a fase e tipo di contratto), codice dei contratti pubblici (predefinito quello vigente),
+  modello (con una fase: a discesa fra i suoi; senza: si cerca per parole e porta la sua fase), codice dei contratti pubblici (predefinito quello vigente),
   ordine di lavoro.
 - **Editor**: a sinistra domande iniziali e le 4 fasi dell'atto con i dati; a destra azioni, esiti dei
   controlli e atto completo aggiornato mentre si scrive; «Riscrivi», «Spiegazione», «Aggiungi riferimenti

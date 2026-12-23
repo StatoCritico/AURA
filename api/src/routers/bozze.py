@@ -19,6 +19,7 @@ from typing import Any, Literal
 
 from common import atti_aura as aa
 from common import foglio
+from common.contratti import precompilazione as regole
 from common.dati_personali import DatiPersonaliNonDisponibili, StatoDatiPersonali
 from common.documenti import DocumentiError
 from common.llm import LlmError, espandi_appunti
@@ -32,6 +33,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import DateTime, func, select
 
 import ambito_bozze as ab
+import precompilazione as pre
 from composizione import (
     aggiorna_bozza,
     carta_intestata,
@@ -90,6 +92,8 @@ class BozzaNuova(BaseModel):
     codice_id: str | None = None
     data_atto: date | None = None
     cartella: CartellaLibera | None = None
+    # AURA (23/12/2026): chi dichiara, nelle dichiarazioni di conflitto di interessi (es. «RUP-DEC»)
+    dichiarante: str | None = None
 
 
 class Collocazione(BaseModel):
@@ -388,31 +392,19 @@ async def _rup_del_contratto(sessione, modello: ModelloAtto, contratto: dict | N
         return await ra.segnaposto_per_email(sessione, db_nocobase_ente(), ente_id(), contratto["rup_email"], None)
 
 
-async def _precompila_dichiarazione(sessione, bozza: Bozza, modello: ModelloAtto, contratto: dict | None) -> None:
-    """AURA, dichiarazione di conflitto di interessi (modello AURA_DICH_CONFLITTO, 21/12/2026): con un contratto
-    scelto, oggetto e dati del dichiarante proposti dal RUP del contratto (anagrafica dei RUP, decifrata), ruolo
-    RUP e forma; chi dichiara un altro ruolo cambia ruolo e dati nell'atto. Solo nei campi che il modello ha."""
-    from common.contratti import dichiarazioni as D
-
-    campi = (modello.definizione_json or {}).get("campi", {})
-    if not contratto or "dichiarante_nome" not in campi:
+async def _precompila_dai_dati(sessione, bozza: Bozza, modello: ModelloAtto, codice: str | None, dichiarante: str | None) -> None:
+    """AURA (23/12/2026): domande e campi già compilati con tutto ciò che AURA sa del contratto (contratto, operatore,
+    modulo del RUP, anagrafica, unità operativa, altri atti dello stesso contratto) e, nelle dichiarazioni, con i ruoli e
+    i dati del dichiarante. Regole in common/contratti/precompilazione.py, letture in api/src/precompilazione.py."""
+    definizione = modello.definizione_json or {}
+    if not bozza.contratto_id:
         return
-    valori = dict(bozza.valori_json or {})
-    if contratto.get("oggetto") and "oggetto_contratto" in campi:
-        valori.setdefault("oggetto_contratto", contratto["oggetto"])
-    chiave = risorse().settings.chiave_cifratura or None
-    scheda = await D.scheda_dipendente(sessione, db_nocobase_ente(), ente_id(), None, contratto.get("rup_email"), chiave)
-    if scheda:
-        dati = D.dati_da_anagrafica(scheda)
-        for k in D.CAMPI_DICHIARANTE:
-            if dati.get(k) and k in campi:
-                valori.setdefault(k, dati[k])
-        risposte = dict(bozza.risposte_json or {})
-        risposte.setdefault("ruoli", [D.RUP])
-        if dati.get("_genere") and dati["_genere"] != "n":
-            risposte.setdefault("genere", dati["_genere"])
-        bozza.risposte_json = risposte
-    bozza.valori_json = valori
+    risposte, valori = await pre.compila_dichiarante(sessione, definizione, bozza.contratto_id, dichiarante,
+                                                     bozza.risposte_json or {}, bozza.valori_json or {})  # fmt: skip
+    dati = await pre.raccogli(sessione, bozza.contratto_id, codice)
+    if dati is not None:
+        risposte, valori = regole.compila(definizione, dati, risposte, valori, await pre.altri_atti(sessione, bozza.contratto_id))
+    bozza.risposte_json, bozza.valori_json = risposte, valori
 
 
 @bp.post("")
@@ -437,9 +429,13 @@ async def crea():
     await _colloca(sessione, bozza, dati, dati.data_atto or datetime.now(impostazioni().tz).date())
     contratto = await contratto_nocobase(sessione, dati.contratto_id) if dati.contratto_id else None
     rup = await _rup_del_contratto(sessione, modello, contratto)
-    _precompila(bozza, modello, await _contesto(sessione, [bozza]), contratto, dati.data_atto, rup)
-    await _precompila_odl(sessione, bozza, modello, contratto)
-    await _precompila_dichiarazione(sessione, bozza, modello, contratto)
+    ctx = await _contesto(sessione, [bozza])
+    await _precompila_odl(sessione, bozza, modello, contratto)  # il CUP dell'OdL prima di quello del contratto
+    codice = ctx["codici"].get(bozza.codice_id) if bozza.codice_id else None
+    if contratto:
+        await _precompila_dai_dati(sessione, bozza, modello, codice and codice["nome"], dati.dichiarante)
+    _precompila(bozza, modello, ctx, contratto, dati.data_atto, rup)
+    precompilati = len(bozza.risposte_json or {}) + len(bozza.valori_json or {})
     aggiorna_bozza(bozza, await valuta(sessione, bozza, _profilo(bozza)))
     sessione.add(bozza)
     await sessione.flush()
@@ -447,7 +443,7 @@ async def crea():
           {"modello": modello.codice, "contratto": bozza.contratto_id, "fase": bozza.fase_id})  # fmt: skip
     await sessione.commit()
     await sessione.refresh(bozza)  # date scritte dal database
-    return await _dettaglio(sessione, bozza), HTTPStatus.CREATED
+    return {**await _dettaglio(sessione, bozza), "precompilati": precompilati}, HTTPStatus.CREATED
 
 
 @bp.get("/<bozza_id>")

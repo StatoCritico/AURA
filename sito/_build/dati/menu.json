@@ -468,23 +468,6 @@
      "sottoschede": []
     },
     {
-     "chiave": "rup",
-     "etichetta": "RUP",
-     "permesso": "contratti.rup",
-     "icona_material": "badge",
-     "descrizione": "Anagrafica dei RUP per gli atti, con l'importazione dall'elenco in Word; tra i RUP si scelgono anche gli assistenti.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Unire ed eliminare RUP: solo l'amministratore. Codice fiscale e data di nascita in chiaro solo con «Usa».",
-     "comandi": [
-      "Importa o aggiorna RUP",
-      "Unisci RUP…",
-      "Elimina RUP…",
-      "Attivo (casella)"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
      "chiave": "assistenti",
      "etichetta": "Assistenti",
      "permesso": "contratti.assistenti",
@@ -1764,7 +1747,7 @@
      "chiave": "organizzazione",
      "etichetta": "Organizzazione",
      "icona_material": "corporate_fare_outlined",
-     "descrizione": "Chi è l'ente e come è organizzato: profilo, strutture, gruppi, utenti, destinatari delle e-mail, dati per gli atti.",
+     "descrizione": "Chi è l'ente e come è organizzato: profilo, strutture, gruppi, utenti, RUP, destinatari delle e-mail, dati per gli atti.",
      "chi": "Amministratori.",
      "comandi": [],
      "stato": "attiva",
@@ -1806,6 +1789,26 @@
        "ancora": "strutture"
       },
       {
+       "chiave": "dati-strutture",
+       "etichetta": "Dati strutture",
+       "permesso": "amministrazione.strutture",
+       "icona_material": "table_rows_outlined",
+       "descrizione": "Tutti i dati delle strutture in una tabella con l'albero nella prima colonna, oppure in scheda con l'albero a sinistra.",
+       "chi": "Amministratori.",
+       "comandi": [
+        "Tabella / Scheda",
+        "Cerca in tutti i dati",
+        "Espandi tutto",
+        "Comprimi tutto",
+        "Nuova struttura",
+        "Modifica"
+       ],
+       "stato": "attiva",
+       "in_arrivo": false,
+       "sottoschede": [],
+       "ancora": "dati-strutture"
+      },
+      {
        "chiave": "gruppi",
        "etichetta": "Gruppi",
        "permesso": "amministrazione.gruppi",
@@ -1844,6 +1847,24 @@
        "in_arrivo": false,
        "sottoschede": [],
        "ancora": "utenti"
+      },
+      {
+       "chiave": "rup",
+       "etichetta": "RUP",
+       "permesso": "amministrazione.rup",
+       "icona_material": "badge",
+       "descrizione": "Anagrafica dei RUP per gli atti, con l'importazione dall'elenco in Word; tra i RUP si scelgono anche gli assistenti.",
+       "chi": "Amministratori e gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Unire ed eliminare RUP: solo l'amministratore. Codice fiscale e data di nascita in chiaro solo con «Usa».",
+       "comandi": [
+        "Importa o aggiorna RUP",
+        "Unisci RUP…",
+        "Elimina RUP…",
+        "Attivo (casella)"
+       ],
+       "stato": "attiva",
+       "in_arrivo": false,
+       "sottoschede": [],
+       "ancora": "rup"
       },
       {
        "chiave": "destinatari-email",

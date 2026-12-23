@@ -217,7 +217,6 @@ PAGINE.contratti = st => {
   if (scheda === 'contratti') r = paginaContratti(st);
   else if (scheda === 'proposte') r = paginaAffidamenti(st);
   else if (scheda === 'operatori') r = paginaOperatori(st);
-  else if (scheda === 'rup') r = paginaRup(st);
   else if (scheda === 'assistenti') r = paginaAssistenti(st);
   else r = tabellaRiferimento(scheda, st);
   const o = typeof r === 'string' ? { html: r } : r;

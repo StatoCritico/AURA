@@ -44,7 +44,8 @@ class AdminPage extends StatelessWidget {
     ];
     // AURA (Gruppi): come nelle altre voci (l'amministratore vede comunque tutto)
     final visibili = [
-      for (final s in schedeVisibili(context, 'amministrazione', schede, (s) => s.$1.testo))
+      if (amministratore) // le altre schede sono degli amministratori
+        for (final s in schedeVisibili(context, 'amministrazione', schede, (s) => s.$1.testo))
         (s.$1, PermessoScheda.di(context, 'amministrazione', s.$1.testo, child: s.$2) as Widget),
     ];
     // 23/12/2026: Organizzazione e Configurazione raccolgono più schede, ognuna con il suo permesso; subito dopo Accesso

@@ -17,6 +17,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import undefer
 
+from precompilazione import chiede_dichiarante
 from composizione import FORMATI_DOCUMENTI, SEGNAPOSTO_CARTA, formato_documenti, impostazioni_ente, modello_compilato
 from deps import amministratore_ente, audit, autenticato, db, ente_id, impostazioni, risorse, solo_admin, utente
 from schemas import Schema
@@ -77,6 +78,8 @@ async def elenco():
             "specificita": (m.definizione_json or {}).get("regole", []),
             # AURA: fasi, tipi di contratto e codici in cui si usa (scelta in "Nuovo atto")
             "classificazione": (m.definizione_json or {}).get("classificazione"),
+            # AURA (23/12/2026): dichiarazione in cui si sceglie chi dichiara
+            "dichiarante": chiede_dichiarante(m.definizione_json or {}),
         }
         for m in await _attivi(sessione)
     ]

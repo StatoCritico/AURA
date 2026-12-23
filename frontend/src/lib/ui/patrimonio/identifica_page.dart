@@ -844,7 +844,7 @@ class IdentificaPatrimonioState extends State<IdentificaPatrimonio> with VistaMa
           SizedBox(width: IdentificaPatrimonio.larghezzaPannello, child: _pannello()),
         ]),
       ),
-      const CreditiPagina(['eugenio', 'ortofoto-agea', 'catasto-ade', 'dbtr-er', 'confini-istat', 'maplibre', 'pmtiles', 'noto-sans']),
+      const CreditiPagina.mappa(['eugenio', 'ortofoto-agea', 'catasto-ade', 'dbtr-er', 'confini-istat', 'maplibre', 'pmtiles', 'noto-sans']),
     ]);
   }
 }

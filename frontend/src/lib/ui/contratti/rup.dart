@@ -80,7 +80,7 @@ List<ColonnaTabella> colonneRup({required bool modificabili, required bool riser
   ];
 }
 
-/// Scheda «RUP» di Contratti: l'anagrafica dei RUP per gli atti, con «Importa o aggiorna RUP».
+/// Scheda «RUP» di Amministrazione → Organizzazione: l'anagrafica dei RUP per gli atti, con «Importa o aggiorna RUP».
 /// Un RUP si disattiva togliendo «Attivo»; solo l'amministratore unisce i doppioni ed elimina un
 /// RUP (dopo averne riversato i contratti su un altro).
 class RupPage extends StatefulWidget {
@@ -98,6 +98,9 @@ class _RupPageState extends State<RupPage> {
   Map<String, dynamic>? _datiRighe;
   List<Map<String, dynamic>> _righe = const [];
   Map<String, dynamic>? _selezionato;
+
+  /// In Amministrazione il permesso della scheda arriva da [PermessoScheda].
+  bool get _solaLettura => widget.solaLettura || soloConsultazione(context);
 
   bool get _amministratore {
     try {
@@ -170,7 +173,7 @@ class _RupPageState extends State<RupPage> {
             'presenti, riconosciuti da nome e cognome, con tutti gli altri dati del file. Prima c\'è sempre '
             'un\'anteprima; nessun RUP assente dal file viene disattivato.',
         child: AzioneModifica(
-          consultazione: widget.solaLettura,
+          consultazione: _solaLettura,
           child: FilledButton.tonalIcon(
             onPressed: _importa,
             icon: const Icon(Icons.upload_file),
@@ -183,7 +186,7 @@ class _RupPageState extends State<RupPage> {
         testo: 'Per il RUP selezionato: l\'unità operativa principale e quelle che dirige ad interim. Chi ne ha più d\'una '
             'sceglie, in Nuovi affidamenti, per quale fa l\'affidamento: la carta intestata è di quella unità.',
         child: AzioneModifica(
-          consultazione: widget.solaLettura,
+          consultazione: _solaLettura,
           child: OutlinedButton.icon(
             key: const Key('unita-rup'),
             onPressed: _selezionato == null ? null : _unita,
@@ -192,7 +195,7 @@ class _RupPageState extends State<RupPage> {
           ),
         ),
       ),
-      if (_amministratore && !widget.solaLettura)
+      if (_amministratore && !_solaLettura)
         TestoGuida(
           titolo: 'Unisci RUP',
           testo:
@@ -206,7 +209,7 @@ class _RupPageState extends State<RupPage> {
             label: const Text('Unisci RUP…'),
           ),
         ),
-      if (_amministratore && !widget.solaLettura)
+      if (_amministratore && !_solaLettura)
         TestoGuida(
           titolo: 'Elimina RUP',
           testo:
@@ -228,12 +231,12 @@ class _RupPageState extends State<RupPage> {
           caricamento: snap.connectionState != ConnectionState.done,
           errore: snap.error,
           riprova: _ricarica,
-          colonne: colonneRup(modificabili: !widget.solaLettura, riservati: riservati, amministratore: _amministratore),
+          colonne: colonneRup(modificabili: !_solaLettura, riservati: riservati, amministratore: _amministratore),
           onSelezione: (r) => setState(() => _selezionato = r),
           righe: _righeDi(snap.data),
           vuota: 'Nessun RUP: importali da Word',
           titoloScheda: (r) => '${r['nome_rup'] ?? ''}',
-          onSalvaCampo: widget.solaLettura
+          onSalvaCampo: _solaLettura
               ? null
               : (riga, campo, valore) => _api.modificaRup(riga['id'] as Object, {campo: valore}),
         );

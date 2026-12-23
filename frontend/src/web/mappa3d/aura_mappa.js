@@ -740,6 +740,21 @@
     $("attribuzione").textContent = righe.join(" · ");
   }
 
+  // nota delle fonti ridotta a icona (23/12/2026): la scelta resta nel browser e vale per tutte le mappe di AURA; l'app
+  // (lib/util/nota_mappa*.dart, stessa chiave) nasconde insieme la riga «Componenti esterni» sotto la mappa
+  const CHIAVE_NOTA = "aura.mappa.nota_chiusa";
+  function notaChiusa() { try { return localStorage.getItem(CHIAVE_NOTA) === "1"; } catch (e) { return false; } }
+  function mostraNota(chiusa) { $("nota").hidden = chiusa; $("nota-apri").hidden = !chiusa; }
+  function scegliNota(chiusa) {
+    try { localStorage.setItem(CHIAVE_NOTA, chiusa ? "1" : "0"); } catch (e) { /* vale fino alla chiusura della pagina */ }
+    mostraNota(chiusa);
+    $(chiusa ? "nota-apri" : "nota-chiudi").focus();
+  }
+  $("nota-chiudi").addEventListener("click", () => scegliNota(true));
+  $("nota-apri").addEventListener("click", () => scegliNota(false));
+  window.addEventListener("storage", (e) => { if (e.key === CHIAVE_NOTA) mostraNota(notaChiusa()); });
+  mostraNota(notaChiusa());
+
   // ------------------------------------------------------------------ tessere che non arrivano
   // come la pagina Flutter di prima: 3 errori di una fonte chiesta dal browser → si passa al proxy di AURA; 3 errori dal
   // proxy → si chiede al server cosa vede (/mappa/prova-tessere) e lo si scrive

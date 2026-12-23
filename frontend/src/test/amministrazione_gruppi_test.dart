@@ -4,6 +4,7 @@ import 'package:atti_pa/api/api_client.dart';
 import 'package:atti_pa/stato/configurazione_voci.dart';
 import 'package:atti_pa/ui/admin/destinatari_email.dart';
 import 'package:atti_pa/ui/colori_voci.dart';
+import 'package:atti_pa/ui/contratti/rup.dart';
 import 'package:atti_pa/ui/permessi.dart';
 import 'package:atti_pa/stato/auth_state.dart';
 import 'package:atti_pa/ui/admin/admin_page.dart';
@@ -33,7 +34,7 @@ Utente _utente({List<String> ruoli = const ['ADMIN'], Map<String, String> voci =
     }); // fmt: skip
 
 Future<void> _apri(WidgetTester tester, Utente utente, {Map<String, dynamic> configurazione = const {}}) async {
-  tester.view.physicalSize = const Size(1800, 1000);
+  tester.view.physicalSize = const Size(2600, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final api = ApiClient('', client: MockClient((r) async => switch (r.url.path) {
@@ -68,7 +69,7 @@ void main() {
     await tester.tap(find.text('Organizzazione'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
-    final nomi = ['Profilo dell\'ente', 'Strutture organizzative', 'Gruppi', 'Utenti', 'Destinatari delle e-mail', 'Dati per gli atti'];
+    final nomi = ['Profilo dell\'ente', 'Strutture organizzative', 'Dati strutture', 'Gruppi', 'Utenti', 'RUP', 'Destinatari delle e-mail', 'Dati per gli atti'];
     expect([for (final n in nomi) x(n)], [for (final n in nomi) x(n)]..sort());
     expect(tester.widget<Text>(find.text('Dati per gli atti')).style?.color, ColoriVoci.nonConfigurata);
     await tester.tap(find.text('Destinatari delle e-mail'));
@@ -80,16 +81,27 @@ void main() {
     expect(find.text('Descrizione di Scadenze'), findsOneWidget);
   });
 
-  testWidgets('permessi: solo le sottovoci visibili; senza redazione niente dati per gli atti', (tester) async {
-    await _apri(tester, _utente(ruoli: const [], moduli: const [], voci: {
-      for (final v in ['accesso', 'profilo', 'strutture', 'gruppi', 'percorsi', 'rag', 'posta', 'stato_servizi', 'riservatezza', 'pacchetti', 'registro_ia'])
+  testWidgets('chi non è amministratore trova solo RUP, se il suo gruppo la usa', (tester) async {
+    await _apri(tester, _utente(ruoli: const [], voci: {
+      for (final v in ['accesso', 'profilo', 'strutture', 'gruppi', 'percorsi', 'rag', 'posta', 'stato_servizi', 'pacchetti', 'registro_ia'])
         'amministrazione.$v': 'inattivo',
-      'amministrazione.utenti': 'mostra', 'amministrazione.dati_atti': 'usa',
+      'amministrazione.utenti': 'mostra', 'amministrazione.dati_atti': 'usa', 'amministrazione.riservatezza': 'usa', 'amministrazione.rup': 'usa',
     })); // fmt: skip
     expect(find.text('Organizzazione'), findsOneWidget);
-    expect(find.text('Configurazione'), findsNothing);
-    expect(find.text('Utenti'), findsWidgets);
-    expect(find.text('Destinatari delle e-mail'), findsNothing);
+    expect(find.text('RUP'), findsOneWidget);
+    expect(find.byType(RupPage), findsOneWidget);
+    for (final t in ['Configurazione', 'Utenti', 'Destinatari delle e-mail', 'Dati per gli atti', 'Riservatezza', 'Accesso']) {
+      expect(find.text(t), findsNothing);
+    }
+  });
+
+  testWidgets('senza redazione niente dati per gli atti; RUP fra Utenti e Destinatari', (tester) async {
+    await _apri(tester, _utente(moduli: const []));
+    await tester.tap(find.text('Organizzazione'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    double x(String t) => tester.getTopLeft(find.text(t).first).dx;
+    expect(x('Utenti') < x('RUP') && x('RUP') < x('Destinatari delle e-mail'), isTrue);
     expect(find.text('Dati per gli atti'), findsNothing);
   });
 }

@@ -330,6 +330,22 @@ async def ordini_del_contratto():
                         "stato": o.stato} for o in righe]}  # fmt: skip
 
 
+class FiltroDichiaranti(BaseModel):
+    contratto_id: str
+
+
+@bp.get("/atti/dichiaranti")
+@autenticato()
+async def dichiaranti_del_contratto():
+    """Chi può firmare la dichiarazione di conflitto di interessi del contratto (23/12/2026): RUP, DEC o DL, CSE; chi ha
+    più ruoli compare una volta con tutti i suoi ruoli. Solo nome e ruoli, nessun dato dell'anagrafica."""
+    from precompilazione import dichiaranti
+
+    q = parametri(FiltroDichiaranti)
+    return [{"sigla": p.sigla(), "ruoli": p.ruoli, "nome": p.nome or p.email, "esterno": p.esterno if noto else None}
+            for p, noto in await dichiaranti(db(), q.contratto_id)]  # fmt: skip
+
+
 @bp.get("/atti/destinazione")
 @autenticato()
 async def anteprima_destinazione():

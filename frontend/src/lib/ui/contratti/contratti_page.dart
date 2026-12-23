@@ -7,7 +7,6 @@ import 'contratti_api.dart';
 import 'contratti_elenco.dart';
 import 'operatori.dart';
 import 'nuovi_affidamenti.dart';
-import 'rup.dart';
 import 'tabelle_riferimento.dart';
 
 /// Voce "Contratti" del menu (chiave `contratti`), sulle tabelle dell'archivio, tutte modificabili in
@@ -37,7 +36,6 @@ class ContrattiPage extends StatefulWidget {
     'Classificazioni',
     'Categorie',
     'Operatori',
-    'RUP',
     'Assistenti',
   ];
 
@@ -112,8 +110,6 @@ class _ContrattiPageState extends State<ContrattiPage> {
           descrizione: 'La lettera del codice AAXNN del contratto (valori fissi del database); accordi quadro AQNN, '
               'applicativi AQNNCANN, global service GSNN, gare AAGNN (la G è solo nel codice: la gara ha la sua categoria).')),
       (Icons.business_outlined, 'Operatori', OperatoriPage(solaLettura: ro('Operatori'), daCensire: _daCensire)),
-      // anagrafica dei RUP per gli atti e importazione da Word (progettazione/aura_rup.md)
-      (Icons.badge, 'RUP', RupPage(solaLettura: ro('RUP'))),
       // assistenti al RUP dei contratti (19/12/2026, progettazione/aura_rup.md)
       (Icons.supervisor_account_outlined, 'Assistenti', AssistentiPage(solaLettura: ro('Assistenti'))),
     ];

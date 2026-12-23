@@ -48,8 +48,10 @@ la finestra:</p>
 <tbody>
 <tr><td>Per un contratto / Atto libero</td><td>l'atto di un contratto va nella sua cartella; un atto libero in una cartella a scelta</td></tr>
 <tr><td>Contratto</td><td>il contratto (già scelto se vieni da Contratti)</td></tr>
-<tr><td>Fase</td><td>la fase 00-99: decide la sottocartella e chi gestisce l'atto</td></tr>
-<tr><td>Modello</td><td>i modelli adatti alla fase e al tipo di contratto; «Mostra tutti i modelli, anche di altre fasi» li elenca tutti</td></tr>
+<tr><td>Fase</td><td>la fase 00-99: decide la sottocartella e chi gestisce l'atto. Si può lasciare vuota e partire dal modello</td></tr>
+<tr><td>Modello, con una fase scelta</td><td>casella a discesa con i modelli della fase adatti al tipo di contratto; «Mostra tutti i modelli, anche di altre fasi» li elenca tutti</td></tr>
+<tr><td>Modello, senza fase</td><td>scrivi una o più parole (es. «verbale consegna»): compaiono i modelli correlati, anche se cambia il plurale. Il modello scelto porta con sé la sua fase e quindi la cartella; la fase si può cambiare</td></tr>
+<tr><td>Chi dichiara</td><td>solo per le dichiarazioni di conflitto di interessi, se il contratto ha più dichiaranti: RUP, DEC o DL, CSE</td></tr>
 <tr><td>Codice dei contratti pubblici</td><td>predefinito quello vigente alla data dell'atto</td></tr>
 <tr><td>Ordine di lavoro</td><td>facoltativo, nei contratti con OdL tranne gli applicativi: SAL e certificati prendono la numerazione dell'OdL</td></tr>
 <tr><td>Percorso, Sottocartella</td><td>solo per l'atto libero</td></tr>
@@ -57,6 +59,12 @@ la finestra:</p>
 </table>
 <p>Sotto i campi c'è la cartella di destinazione (<code>&lt;cartella del contratto&gt;\NN_Fase</code>).
 <span class="tasto">Crea</span> apre la redazione.</p>
+<h4 id="miei-atti-dati-pronti">Dati già compilati</h4>
+<p>Per l'atto di un contratto AURA cerca i dati che ha già e li mette nelle domande e nei campi: contratto e accordo quadro,
+operatore economico, <a href="@/guida/contratti.html#nuovi-affidamenti">modulo del RUP</a>, anagrafica del RUP e unità
+operativa; quello che manca lo riprende dagli altri atti dello stesso contratto che puoi vedere (per esempio il legale
+rappresentante o il repertorio). Un messaggio dice quanti dati sono pronti: controllali, si possono cambiare tutti. AURA non risponde
+mai da sola alle domande che chiedono una valutazione, come requisiti, DURC e conflitti di interessi.</p>
 <!-- figura: guida-a/ga-atti-nuovo.webp | Finestra Nuovo atto per il contratto 26L03 con fase, modello, codice dei contratti pubblici, ordine di lavoro, cartella e il pulsante Crea evidenziato | La finestra Nuovo atto -->
 
 <h3 id="miei-atti-editor">Redazione dell'atto</h3>
@@ -305,13 +313,13 @@ pacchetto che contiene solo lui («Dichiarazione conflitto di interessi AURA», 
 <strong>dipendenti</strong> (RUP, DEC, DL, CSE: CIG e CUP nella premessa, struttura di servizio, incompatibilità
 dell'art. 35-bis D.Lgs. 165/2001 e astensione dell'art. 7 D.P.R. 62/2013) e per i <strong>professionisti
 esterni</strong> (DEC, DL, CSE: iscrizione all'albo, atto di incarico, impegno al codice di comportamento). Le
-domande iniziali sono il ruolo o i ruoli (chi ne ha più d'uno firma una sola dichiarazione), se il dichiarante è
+domande iniziali sono i ruoli (se ne possono spuntare più d'uno, in ogni combinazione: chi ne ha più d'uno firma una sola dichiarazione), se il dichiarante è
 esterno (il RUP è sempre un dipendente) e la forma («il sottoscritto», «la sottoscritta» o entrambe). In fondo ci
 sono le note sui rapporti da dichiarare e i testi richiamati: art. 16 D.Lgs. 36/2023, artt. 2 e 7 D.P.R. 62/2013,
 articoli vigenti del Capo I, Titolo II, Libro II del codice penale.</p>
 <p>Si crea come ogni modello da <a href="#miei-atti-nuovo-atto">Nuovo atto</a> (fase 01 Istruttoria): con un
-contratto scelto AURA compila oggetto, CIG, CUP e i dati del RUP del contratto dall'anagrafica dei RUP; per un altro
-dichiarante si cambiano ruolo e dati. Il modello contiene solo segnaposto, nessun dato personale. L'indirizzo
+contratto scelto AURA compila oggetto, CIG, CUP, i ruoli e i dati di chi dichiara: chi stai scegliendo in «Chi dichiara»
+oppure tu, se sei fra i dichiaranti, altrimenti il RUP. Se la stessa persona è RUP e DEC i due ruoli sono già spuntati. Il modello contiene solo segnaposto, nessun dato personale. L'indirizzo
 dell'informativa sulla privacy si scrive una volta nei Dati dell'ente. La stessa dichiarazione la crea AURA quando
 l'ufficio amministrativo attiva un <a href="@/guida/contratti.html#nuovi-affidamenti">Nuovo affidamento</a>.</p>
 

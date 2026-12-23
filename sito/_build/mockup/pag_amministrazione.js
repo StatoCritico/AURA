@@ -196,6 +196,7 @@ PAGINE.amministrazione = st => {
     case 'riservatezza': r = paginaRiservatezza(); break;
     case 'registro_ia': r = paginaRegistroIa(st); break;
     case 'utenti': r = st.p.vista === 'colonne' ? paginaUtentiColonne() : paginaUtenti(); break;
+    case 'rup': r = paginaRup(st); break;
     default: r = paginaAdminGenerica(scheda);
   }
   const o = typeof r === 'string' ? { html: r } : r;

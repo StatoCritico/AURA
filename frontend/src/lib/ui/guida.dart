@@ -105,7 +105,8 @@ const suggerimenti = <String, String>{
   // Amministrazione
   'Profilo dell\'ente': 'Nome, logo e dati dell\'ente',
   'Accesso': 'Accesso con Active Directory o Keycloak',
-  'Organizzazione': 'Profilo dell\'ente, strutture, gruppi, utenti, destinatari delle e-mail e dati per gli atti',
+  'Dati strutture': 'Tutti i dati delle strutture organizzative, in tabella con l\'albero o in scheda',
+  'Organizzazione': 'Profilo dell\'ente, strutture, gruppi, utenti, RUP, destinatari delle e-mail e dati per gli atti',
   'Configurazione': 'Percorsi, collegamento al RAG, posta in uscita e stato dei servizi',
   'Destinatari delle e-mail': 'Chi riceve ogni tipo di e-mail di AURA; sigle per i contratti',
   'Strutture organizzative': 'Strutture con recapiti e responsabili; utenti di ciascuna',
@@ -180,7 +181,7 @@ const _guide = <String, Guida>{
   ]),
   'Organizzazione': Guida('Amministrazione', [
     'Accesso: Active Directory o Keycloak.',
-    'Organizzazione: profilo dell\'ente, strutture, gruppi, utenti, destinatari delle e-mail e dati per gli atti.',
+    'Organizzazione: profilo dell\'ente, strutture, gruppi, utenti, RUP, destinatari delle e-mail e dati per gli atti.',
     'Configurazione: percorsi, collegamento al RAG, posta in uscita e stato dei servizi. Un puntino arancio dice che dentro c\'è ancora qualcosa da configurare.',
   ]),
   'Profilo dell\'ente': Guida('Organizzazione', [

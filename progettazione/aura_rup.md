@@ -1,5 +1,8 @@
 # AURA – Anagrafica dei RUP: importazione e aggiornamento da Word, Excel, LibreOffice o CSV (area «rup», 08/12/2026)
 
+> **23/12/2026:** la scheda RUP è in **Amministrazione → Organizzazione → RUP**, permesso `amministrazione.rup` (prima Contratti → RUP,
+> `contratti.rup`). Dove sotto si legge «Contratti → RUP» si intende questa. Gli indirizzi dell'API non cambiano.
+
 Richiesta dell'utente: importare in AURA l'anagrafica completa dei RUP dell'Ufficio tecnico, per la
 preparazione degli atti. La fonte è **un solo documento Word (.docx)** con l'elenco dei RUP; per ogni RUP le
 righe che oggi si copiano a mano nei modelli di Word degli atti:

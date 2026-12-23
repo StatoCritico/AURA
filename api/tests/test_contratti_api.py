@@ -72,7 +72,7 @@ class _Base(unittest.TestCase):
             async with AsyncSession(motore) as db:
                 from aiuti_gruppi import abilita_tecnici
 
-                await abilita_tecnici(db, ("contratti",))
+                await abilita_tecnici(db, ("contratti", "amministrazione.rup"))
             await motore.dispose()
 
         asyncio.run(dati())

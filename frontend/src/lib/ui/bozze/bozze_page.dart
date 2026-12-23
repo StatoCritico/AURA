@@ -108,6 +108,10 @@ class _BozzePageState extends State<BozzePage> {
     final contratto = _filtroContratto == 'libero' ? null : (_filtroContratto ?? widget.contrattoId);
     final b = await creaNuovoAtto(context, contrattoId: contratto);
     if (b == null || !mounted) return;
+    final n = b['precompilati'] as int? ?? 0;
+    if (n > 0) {
+      mostraMessaggio(context, n == 1 ? 'Un dato è già compilato: controllalo' : '$n dati e risposte già compilati: controllali');
+    }
     await _apri(b['id'] as String);
   }
 

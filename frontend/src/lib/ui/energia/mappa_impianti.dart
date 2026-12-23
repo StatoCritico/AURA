@@ -997,7 +997,7 @@ class _MappaImpiantiPaginaState extends State<MappaImpiantiPagina> with VistaMap
           ),
         ]),
       ),
-      const CreditiPagina(['eugenio', 'ortofoto-agea', 'catasto-ade', 'dbtr-er', 'confini-istat', 'maplibre', 'pmtiles', 'noto-sans']),
+      const CreditiPagina.mappa(['eugenio', 'ortofoto-agea', 'catasto-ade', 'dbtr-er', 'confini-istat', 'maplibre', 'pmtiles', 'noto-sans']),
     ]);
   }
 }

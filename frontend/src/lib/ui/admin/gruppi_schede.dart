@@ -5,7 +5,9 @@ import '../../stato/auth_state.dart';
 import '../../stato/configurazione_voci.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../contratti/rup.dart';
 import 'dati_atti.dart';
+import 'dati_strutture.dart';
 import 'destinatari_email.dart';
 import 'ente_posta.dart';
 import 'ente_rag.dart';
@@ -29,13 +31,20 @@ class SottovoceAdmin {
   String get etichettaPermesso => permesso ?? scheda.testo;
 }
 
+/// L'unica scheda di Amministrazione che può avere anche chi non è amministratore (permesso «Usa» o «Mostra»).
+const schedaRup = 'RUP';
+
 /// Amministrazione → Organizzazione (23/12/2026): chi è l'ente e chi ci lavora.
 const vociOrganizzazione = [
   SottovoceAdmin(Scheda.testo('Profilo dell\'ente'), ProfiloEntePage()),
   SottovoceAdmin(Scheda.testo('Strutture organizzative'), StrutturePage()),
+  // tutti i dati delle strutture in tabella, con l'albero, o in scheda: stesso permesso
+  SottovoceAdmin(Scheda.testo('Dati strutture'), DatiStrutturePage(), permesso: 'Strutture organizzative'),
   // con la sottoscheda «Singoli utenti» (permessi personali)
   SottovoceAdmin(Scheda.testo('Gruppi'), GruppiEUtentiPage(gruppi: GruppiPage())),
   SottovoceAdmin(Scheda.testo('Utenti'), UtentiEntePage()),
+  // anagrafica dei RUP per gli atti (progettazione/aura_rup.md); fino al 23/12/2026 era in Contratti
+  SottovoceAdmin(Scheda.testo(schedaRup), RupPage()),
   // erano una finestra di Gruppi: ne seguono il permesso
   SottovoceAdmin(Scheda.testo('Destinatari delle e-mail'), DestinatariEmailPage(), permesso: 'Gruppi'),
   SottovoceAdmin(Scheda.testo('Dati per gli atti'), DatiAttiPage()),
@@ -52,10 +61,13 @@ const vociConfigurazione = [
 
 /// Le sottovoci che l'utente vede: secondo i permessi e, per i dati degli atti, solo se l'ente redige gli atti.
 List<SottovoceAdmin> sottovociVisibili(BuildContext context, List<SottovoceAdmin> voci) {
-  final redazione = context.read<AuthState>().utente?.modulo('redazione') ?? false;
+  final utente = context.read<AuthState>().utente;
+  final redazione = utente?.modulo('redazione') ?? false;
+  final amministratore = utente?.isAdmin ?? true;
   return [
     for (final v in voci)
-      if (vedeScheda(context, 'amministrazione', v.etichettaPermesso) && (redazione || v.pagina is! DatiAttiPage)) v,
+      if ((amministratore || v.scheda.testo == schedaRup) &&
+          vedeScheda(context, 'amministrazione', v.etichettaPermesso) && (redazione || v.pagina is! DatiAttiPage)) v,
   ];
 }
 

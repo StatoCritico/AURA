@@ -323,7 +323,7 @@ Le sedi dell'ente su mappa e in tabella, la correzione delle particelle, ambiti,
 Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service) con ordini di lavoro, ruoli, cronologia e documenti; vocabolari, operatori economici, RUP e assistenti al RUP.
 
 - Guida: https://aura.statocritico.it/guida/contratti.html
-- Schede (10): Contratti, Nuovi affidamenti, Tipi di contratto, Codici, Tipi di ruolo, Classificazioni, Categorie, Operatori, RUP, Assistenti
+- Schede (9): Contratti, Nuovi affidamenti, Tipi di contratto, Codici, Tipi di ruolo, Classificazioni, Categorie, Operatori, Assistenti
 
 #### Contratti → Contratti
 
@@ -400,14 +400,6 @@ Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service)
 - Permesso: `contratti.operatori`
 - Comandi: Nuovo operatore · Importa operatori (CSV/xlsx) · Scarica CSV (operatori presenti / modello vuoto) · Elenco / Scheda singola
 - Guida: https://aura.statocritico.it/guida/contratti.html#operatori
-
-#### Contratti → RUP
-
-- A cosa serve: Anagrafica dei RUP per gli atti, con l'importazione dall'elenco in Word; tra i RUP si scelgono anche gli assistenti.
-- Permesso: `contratti.rup`
-- Chi la vede: Unire ed eliminare RUP: solo l'amministratore. Codice fiscale e data di nascita in chiaro solo con «Usa».
-- Comandi: Importa o aggiorna RUP · Unisci RUP… · Elimina RUP… · Attivo (casella)
-- Guida: https://aura.statocritico.it/guida/contratti.html#rup
 
 #### Contratti → Assistenti
 
@@ -944,15 +936,17 @@ Configurazione dell'ente: accesso, organizzazione (profilo, strutture, gruppi, u
 
 #### Amministrazione → Organizzazione
 
-- A cosa serve: Chi è l'ente e come è organizzato: profilo, strutture, gruppi, utenti, destinatari delle e-mail, dati per gli atti.
+- A cosa serve: Chi è l'ente e come è organizzato: profilo, strutture, gruppi, utenti, RUP, destinatari delle e-mail, dati per gli atti.
 - Chi la vede: Amministratori.
 - Guida: https://aura.statocritico.it/guida/amministrazione.html#organizzazione
 - Sotto-schede:
   - **Profilo dell'ente**: Nome, logo, caratteristiche dell'ente (contesto per l'IA) e testo per l'assistenza agli utenti. → https://aura.statocritico.it/guida/amministrazione.html#profilo
   - **Strutture organizzative**: Albero delle strutture con recapiti e responsabili; utenti di ciascuna. → https://aura.statocritico.it/guida/amministrazione.html#strutture
+  - **Dati strutture**: Tutti i dati delle strutture in una tabella con l'albero nella prima colonna, oppure in scheda con l'albero a sinistra. → https://aura.statocritico.it/guida/amministrazione.html#dati-strutture
   - **Gruppi**: Matrice gruppi × voci del menu: per ogni scheda Usa, Mostra o Inattivo; ruoli interni del gruppo; permessi dei singoli utenti. → https://aura.statocritico.it/guida/amministrazione.html#gruppi
     - **Singoli utenti**: Per ogni utente e ogni scheda: «Da gruppo» (predefinito) oppure Usa, Mostra, Inattivo solo per lui, che prevalgono sul gruppo. → https://aura.statocritico.it/guida/amministrazione.html#gruppi-singoli-utenti
   - **Utenti**: Utenti in tre colonne: Visitatori da assegnare, gruppi, utenti del gruppo scelto; azzeramento del secondo fattore. → https://aura.statocritico.it/guida/amministrazione.html#utenti
+  - **RUP**: Anagrafica dei RUP per gli atti, con l'importazione dall'elenco in Word; tra i RUP si scelgono anche gli assistenti. → https://aura.statocritico.it/guida/amministrazione.html#rup
   - **Destinatari delle e-mail**: Una scheda per ogni tipo di e-mail di AURA, con gli utenti che la ricevono e la loro sigla per i contratti. → https://aura.statocritico.it/guida/amministrazione.html#gruppi-destinatari-email
   - **Dati per gli atti**: Formato dei documenti che AURA crea, dati dell'ente richiesti dai modelli di atto e carta intestata. Arancio finché manca qualcosa. → https://aura.statocritico.it/guida/amministrazione.html#dati-atti
 
@@ -1123,10 +1117,10 @@ https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-ord
 
 ### RUP e assistenti al RUP
 
-- **RUP** (Contratti → RUP): anagrafica dei responsabili unici del progetto usata negli atti; importazione o
+- **RUP** (Amministrazione → Organizzazione → RUP): anagrafica dei responsabili unici del progetto usata negli atti; importazione o
   aggiornamento da un elenco Word con anteprima; solo l'amministratore unisce i doppioni ed elimina (i
   contratti vanno prima riversati su un altro RUP). Un RUP si disattiva togliendo «Attivo».
-  https://aura.statocritico.it/guida/contratti.html#rup
+  https://aura.statocritico.it/guida/amministrazione.html#rup
 - **Assistente al RUP** (Contratti → Assistenti): ogni RUP associa a ciascun suo contratto un assistente,
   scelto tra i RUP attivi e diverso dal RUP del contratto. Possono associarlo il RUP del contratto (per i
   suoi) e gli amministratori (per tutti); serve «Usa» sulla scheda. Comandi «Conferma», «Cambia», «Togli».
@@ -1215,7 +1209,7 @@ Gruppi senza fasi predefinite: Altre fasi 61-90 (codici liberi per fasi aggiunte
 
 - **I miei atti** (https://aura.statocritico.it/guida/atti.html#miei-atti): atti dell'utente; Admin e Amministrativi vedono tutti, un RUP
   i propri e quelli dei suoi contratti, gli altri i propri. **Nuovo atto**: per un contratto o libero, fase,
-  modello (adatto a fase e tipo di contratto), codice dei contratti pubblici (predefinito quello vigente),
+  modello (con una fase: a discesa fra i suoi; senza: si cerca per parole e porta la sua fase), codice dei contratti pubblici (predefinito quello vigente),
   ordine di lavoro.
 - **Editor**: a sinistra domande iniziali e le 4 fasi dell'atto con i dati; a destra azioni, esiti dei
   controlli e atto completo aggiornato mentre si scrive; «Riscrivi», «Spiegazione», «Aggiungi riferimenti
@@ -1700,7 +1694,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 11 voci, 70 schede, 125 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- `sito/_build/dati/menu.json`: 11 voci, 69 schede, 127 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
 - le 37 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;

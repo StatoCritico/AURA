@@ -20,10 +20,10 @@ finisce lì. I suoi permessi sulle voci si personalizzano come quelli degli altr
 
 from __future__ import annotations
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from common.models import Gruppo, GruppoVoce, Ruolo, User
+from common.models import Gruppo, GruppoVoce, Ruolo, User, UtenteVoce
 
 MOSTRA = "mostra"
 USA = "usa"
@@ -57,7 +57,6 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("contratti.classificazioni", "Classificazioni", "contratti"),
     ("contratti.categorie", "Categorie", "contratti"),
     ("contratti.operatori", "Operatori", "contratti"),
-    ("contratti.rup", "RUP", "contratti"),
     ("contratti.assistenti", "Assistenti", "contratti"),  # assistenti al RUP (19/12/2026)
     ("atti", "Atti", None),
     ("atti.miei_atti", "I miei atti", "atti"),
@@ -118,6 +117,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("amministrazione.strutture", "Strutture organizzative", "amministrazione"),
     ("amministrazione.gruppi", "Gruppi", "amministrazione"),
     ("amministrazione.utenti", "Utenti", "amministrazione"),
+    ("amministrazione.rup", "RUP", "amministrazione"),  # 23/12/2026: era una scheda di Contratti (contratti.rup)
     ("amministrazione.dati_atti", "Dati per gli atti", "amministrazione"),
     ("amministrazione.percorsi", "Percorsi", "amministrazione"),
     ("amministrazione.rag", "Collegamento al RAG", "amministrazione"),
@@ -160,7 +160,11 @@ _PRECEDENTI = {
     # Obblighi e Contratti pubblicati (22/12/2026) nascono con il permesso della scheda Contratti (stessi uffici)
     "trasparenza.obblighi": "contratti.contratti",
     "trasparenza.contratti": "contratti.contratti",
+    # RUP (23/12/2026) è passata da Contratti ad Amministrazione → Organizzazione: vedi [_ereditato]
+    "amministrazione.rup": "contratti.rup",
 }
+# voci che hanno cambiato chiave: i permessi personali passano alla nuova (quelli dei gruppi: _PRECEDENTI)
+RINOMINATE = {"contratti.rup": "amministrazione.rup"}
 
 
 def voce_precedente(chiave: str) -> str:
@@ -180,6 +184,12 @@ _PRECEDENTI_ALTERNATIVE = {"contratti.assistenti": ("contratti",),
 def voci_precedenti(chiave: str) -> tuple[str, ...]:
     """[voce_precedente] e le sue alternative, nell'ordine in cui si cercano."""
     return (voce_precedente(chiave), *_PRECEDENTI_ALTERNATIVE.get(chiave, ()))
+
+
+def _ereditato(voce: str, permesso: str) -> str:
+    """Il permesso che [voce] prende dalla vecchia riga. RUP: chi la usava continua; chi la consultava soltanto (era il
+    predefinito di tutti i gruppi) no, perché Amministrazione nasce «Inattivo» (decisione dell'1/12/2026)."""
+    return INATTIVO if voce == "amministrazione.rup" and permesso == MOSTRA else permesso
 
 
 def foglie_di(voce: str) -> list[str]:
@@ -293,7 +303,7 @@ async def assicura_gruppi(sessione: AsyncSession, ente_id: str) -> dict[str, Gru
     mancanti = [
         GruppoVoce(gruppo_id=g.id, voce=voce,
                    permesso=permesso_bloccato(g.codice)
-                   or next((righe[(g.id, p)] for p in voci_precedenti(voce) if (g.id, p) in righe), None)
+                   or next((_ereditato(voce, righe[(g.id, p)]) for p in voci_precedenti(voce) if (g.id, p) in righe), None)
                    or permesso_iniziale(g.codice, voce))
         for g in gruppi.values()
         for voce in FOGLIE
@@ -304,6 +314,11 @@ async def assicura_gruppi(sessione: AsyncSession, ente_id: str) -> dict[str, Gru
         await sessione.flush()
     if any(voce not in FOGLIE for _, voce in righe):
         await sessione.execute(delete(GruppoVoce).where(GruppoVoce.gruppo_id.in_(ids), GruppoVoce.voce.not_in(FOGLIE)))
+        # una volta sola, insieme alle righe dei gruppi: i permessi personali delle voci che hanno cambiato chiave
+        for vecchia, nuova in RINOMINATE.items():
+            await sessione.execute(update(UtenteVoce).where(
+                UtenteVoce.voce == vecchia, UtenteVoce.user_id.in_(select(User.id).where(User.ente_id == ente_id))
+            ).values(voce=nuova).execution_options(synchronize_session=False))
     return gruppi
 
 
@@ -336,8 +351,6 @@ DA_GRUPPO = "gruppo"  # nella sottoscheda «Singoli utenti»: nessun permesso pe
 
 async def voci_personali(sessione: AsyncSession, user: User) -> dict[str, str]:
     """Permessi personali dell'utente (21/12/2026): voce -> permesso, solo quelli diversi da «da gruppo»."""
-    from common.models import UtenteVoce
-
     righe = (await sessione.scalars(select(UtenteVoce).where(UtenteVoce.user_id == user.id))).all()
     return {r.voce: r.permesso for r in righe if r.voce in FOGLIE and r.permesso in PERMESSI}
 
