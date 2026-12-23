@@ -3,6 +3,12 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 23/12/2026 – Correzione: build del frontend fermo su telefono_test
+
+- **Curve di carico** e revisione dei testi delle norme: il `TabController` si crea in `initState`, non più al primo uso (che poteva essere il
+  `dispose`, se la pagina si chiudeva prima dell'arrivo dei dati). Test nuovo in `energia_curve_test.dart`.
+  Istruzioni: `deploy/datitec/aggiornamenti/2026-12-23_energia_correzione_build.md`.
+
 ## 23/12/2026 – Amministrazione riordinata, carta intestata delle unità operative, RUP ad interim, operatori da censire
 
 - **Amministrazione**: Accesso, **Organizzazione** (Profilo dell'ente, Strutture organizzative, Gruppi, Utenti, Destinatari delle e-mail,

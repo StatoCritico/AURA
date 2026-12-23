@@ -31,7 +31,7 @@ class CurvePagina extends StatefulWidget {
 }
 
 class _CurvePaginaState extends State<CurvePagina> with SingleTickerProviderStateMixin {
-  late final TabController _sotto = TabController(length: 4, vsync: this, animationDuration: Duration.zero);
+  late final TabController _sotto; // creato in initState: le schede si costruiscono solo con i dati, il dispose arriva comunque
   late final ApiClient _api = context.read<ApiClient>();
   late final SessionePortali _sessione = SessionePortali(_api, puoUsare: !soloConsultazione(context));
   late final AppLifecycleListener _ciclo;
@@ -42,6 +42,7 @@ class _CurvePaginaState extends State<CurvePagina> with SingleTickerProviderStat
   @override
   void initState() {
     super.initState();
+    _sotto = TabController(length: 4, vsync: this, animationDuration: Duration.zero);
     _ciclo = AppLifecycleListener(onStateChange: (s) => _sessione.impostaVisibile(s == AppLifecycleState.resumed));
     _carica();
     _sessione.avvia();

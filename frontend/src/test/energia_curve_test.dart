@@ -185,6 +185,21 @@ void main() {
     await chiudi(tester);
   });
 
+  testWidgets('uscire prima che arrivino i dati (o dopo un errore) non dà errori', (tester) async {
+    // le sottoschede si costruiscono solo con i dati: il loro controllo non deve nascere nel dispose
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        Provider<ApiClient>.value(value: ApiClient('http://api.test', client: MockClient((_) async => http.Response('', 503)))),
+      ],
+      child: const MaterialApp(home: Scaffold(body: CurvePagina())),
+    ));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Riprova'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Importa: anteprima, cambio del punto la annulla, conferma', (tester) async {
     final f = Finto();
     await apri(tester, f, file: [FileScelto('ExportData_ottobre.csv', Uint8List.fromList([1]))]);

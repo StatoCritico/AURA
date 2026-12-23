@@ -645,7 +645,7 @@ class _RevisioneTestoState extends State<RevisioneTesto> with SingleTickerProvid
   final _cerca = TextEditingController();
   final _focusEditor = FocusNode();
   final _chiaveEditor = GlobalKey();
-  late final _schede = TabController(length: 3, vsync: this);
+  late final TabController _schede; // creato in initState: su schermo largo le schede non si costruiscono
   Map<String, dynamic>? _dati;
   Object? _errore;
   bool _modificato = false;
@@ -663,6 +663,7 @@ class _RevisioneTestoState extends State<RevisioneTesto> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
+    _schede = TabController(length: 3, vsync: this);
     _carica();
   }
 
