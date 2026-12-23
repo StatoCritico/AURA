@@ -3,6 +3,18 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 23/12/2026 – Modulo del RUP: motivazione dal preventivo, pulsanti di conferma, sigle mancanti
+
+- **Bozza della motivazione** (`common/contratti/motivazione.py`, prompt `motivazione_sistema` e `motivazione_utente`,
+  `POST /contratti/proposte/<id>/motivazione/suggerisci`): il modello la scrive dai dati del modulo, dagli appunti del RUP e dal
+  testo dei preventivi; il RUP la corregge e la accetta in una finestra, AURA non la salva da sola. Ciò che il preventivo non
+  dice resta «[DA COMPLETARE: …]» e blocca l'invio. Registro IA: funzione «affidamenti». Azione di audit `PROPONE_MOTIVAZIONE`.
+- **Pulsanti di conferma** dell'attivatore (oggetto e CPV proposto dal RUP): contornati e senza spunta finché non si premono,
+  poi pieni con la spunta; cambiando l'oggetto la spunta sparisce. «Crea contratto» non ha più l'icona con la spunta.
+- **Amministrativi senza sigla**: all'accesso dell'amministratore una finestra li elenca e permette di assegnarla
+  (`GET /contratti/proposte/sigle/mancanti`, `ui/admin/sigle_contratti.dart`).
+- Nessuna migrazione. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-23_modulo_rup_motivazione.md`.
+
 ## 23/12/2026 – Normativa regionale e correzione del giro notturno
 
 - **Correzione**: `common/specialistica/ca_intermedi.pem` era escluso da `.gitignore` (`*.pem`) e non è mai arrivato nel repository:

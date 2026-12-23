@@ -47,7 +47,8 @@ Flusso degli affidamenti diretti (@/guida/contratti.html#nuovi-affidamenti, @/ma
    libero, con i suggerimenti dell'anagrafica (prima chi ha un incarico in corso da DL o CSE, poi gli altri
    professionisti e i RUP; dall'e-mail si ricava il nome); l'operatore si suggerisce per categoria e si ricava dalla
    partita IVA. Motivazione al massimo 1000
-   caratteri; finanziamento Stato/Regione/Azienda (predefinito Azienda; CUP facoltativo per tutti);
+   caratteri, con la **bozza dal preventivo** scritta dal modello («Proponi la motivazione dal preventivo»: il RUP la
+   corregge e la accetta; «[DA COMPLETARE: …]» blocca l'invio); finanziamento Stato/Regione/Azienda (predefinito Azienda; CUP facoltativo per tutti);
    oggetto completo (fino a 2000 caratteri) e **CPV proposto** (obbligatorio); due date: quella entro cui eseguire le
    prestazioni, opzioni escluse, e, con le opzioni, la scadenza con le opzioni (successiva, durata totale); documento sulla sicurezza
    tra le scelte ammesse per la natura.

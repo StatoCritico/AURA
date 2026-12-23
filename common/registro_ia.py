@@ -90,7 +90,7 @@ FUNZIONI: dict[str, str] = {
     "strumento_mcp": "Strumenti dei server MCP esterni",
     "sicurezza": "Sicurezza (istruzioni ostili)",
     "cpv": "Assistenza nella scelta del CPV",
-    "affidamenti": "Nuovi affidamenti (controllo degli importi del preventivo)",
+    "affidamenti": "Nuovi affidamenti (importi del preventivo e motivazione)",
     "pulizia": "Pulizia del registro",
     "altro": "Altro",
 }
@@ -110,6 +110,7 @@ FUNZIONE_DEL_PROMPT: dict[str, str] = {
     "monitoraggio_sistema": "monitoraggio",
     "ccnl_sistema": "ccnl",
     "cpv_sistema": "cpv",
+    "motivazione_sistema": "affidamenti",
 }
 # Prompt che non portano il compito: la correzione dopo una risposta non valida è un nuovo
 # tentativo del compito precedente, la nota della pseudonimizzazione si aggiunge al sistema.

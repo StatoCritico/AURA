@@ -50,6 +50,7 @@ from pathlib import Path
 from typing import Any
 
 from common.contratti import cig as C
+from common.contratti.motivazione import da_completare
 from common.contratti.soa import CATEGORIE_SOA
 
 # --- elenchi chiusi ------------------------------------------------------------------------------
@@ -487,6 +488,8 @@ def controlla(dati: Mapping[str, Any], *, allegati: int | None = None,
         errori["cpv_rup"] = "Codice CPV non valido: otto cifre, trattino e cifra di controllo (es. 45331000-6)"
     if len((dati.get("motivazione") or "").strip()) > MAX_MOTIVAZIONE:
         errori["motivazione"] = f"La motivazione è lunga al massimo {MAX_MOTIVAZIONE} caratteri"
+    elif da_completare(dati.get("motivazione")):
+        errori["motivazione"] = "Completa le parti segnate «[DA COMPLETARE: …]» nella motivazione"
     for campo, regola, messaggio in (("dec_email", _EMAIL, "Indirizzo e-mail del DEC/DL non valido"),
                                      ("cse_email", _EMAIL, "Indirizzo e-mail del CSE non valido")):  # fmt: skip
         valore = (dati.get(campo) or "").strip()

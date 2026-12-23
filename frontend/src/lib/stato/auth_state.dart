@@ -119,6 +119,16 @@ class AuthState extends ChangeNotifier {
   StatoAuth stato = StatoAuth.verifica;
   Utente? utente;
 
+  /// Accesso appena fatto, non ancora visto dalla schermata principale: gli avvisi dell'accesso si mostrano una volta e
+  /// non ricaricando la pagina. Con Keycloak il ritorno dal login è un caricamento della pagina, quindi vale anche quello.
+  bool _appenaEntrato = false;
+
+  bool prendiAppenaEntrato() {
+    final v = _appenaEntrato;
+    _appenaEntrato = false;
+    return v;
+  }
+
   /// AURA S1: accesso a metà di un amministratore ({attivazione: bool, username}), null altrimenti.
   Map<String, dynamic>? secondoFattore;
 
@@ -129,6 +139,7 @@ class AuthState extends ChangeNotifier {
   Future<void> avvia() async {
     try {
       utente = Utente.daJson(await api.utenteCorrente());
+      _appenaEntrato = utente!.keycloak;
       stato = StatoAuth.autenticato;
     } catch (_) {
       stato = await _secondoFattoreInCorso() ? StatoAuth.secondoFattore : StatoAuth.anonimo;
@@ -165,6 +176,7 @@ class AuthState extends ChangeNotifier {
   Future<void> entra(Map<String, dynamic> risposta) async {
     utente = Utente.daJson(risposta['utente'] as Map<String, dynamic>);
     secondoFattore = null;
+    _appenaEntrato = true;
     stato = StatoAuth.autenticato;
     notifyListeners();
     await _caricaLogo();

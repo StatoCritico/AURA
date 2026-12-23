@@ -80,7 +80,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final chiamate = <String>[];
+    Map<String, dynamic>? salvati; // la motivazione resta salvata, come sul server
     final client = MockClient((r) async {
+      if (r.method == 'PUT' && r.url.path.endsWith('/proposte/p1')) {
+        salvati = {'motivazione': (jsonDecode(r.body) as Map)['motivazione']};
+      }
       chiamate.add('${r.method} ${r.url.path}${r.url.query.isEmpty ? '' : '?${r.url.query}'}');
       corpi?['${r.method} ${r.url.path}'] = r.body.isEmpty ? null : jsonDecode(r.body);
       return switch ((r.method, r.url.path)) {
@@ -90,7 +94,7 @@ void main() {
           'proposte': [modulo(stato, altri)],
           'conteggi': amministrativo ? {'inviata': 1} : null,
         }),
-        ('GET', '/api/v1/contratti/proposte/p1') => json(modulo(stato, altri)),
+        ('GET', '/api/v1/contratti/proposte/p1') => json({...modulo(stato, altri), ...?salvati}),
         ('PUT', '/api/v1/contratti/proposte/p1') => json({...modulo(stato, altri), ...(jsonDecode(r.body) as Map<String, dynamic>)}),
         ('POST', '/api/v1/contratti/proposte/p1/invia') => json({
           'errore': 'Completa o correggi i campi segnati in rosso',
@@ -143,6 +147,9 @@ void main() {
           'messaggio': 'AURA ha compilato gli importi',
           'proposta': modulo(stato, {...altri, 'importo_base': 100000, 'oneri_sicurezza_tipo': 'euro', 'oneri_sicurezza': 5000,
               'sconto_tipo': 'percentuale', 'sconto_percentuale': 10, 'iva_percentuale': 10}),
+        }),
+        ('POST', '/api/v1/contratti/proposte/p1/motivazione/suggerisci') => json({
+          'testo': 'La copertura perde. [DA COMPLETARE: da quando]', 'da_completare': ['Da quando perde'], 'file': ['preventivo.pdf'],
         }),
         ('POST', '/api/v1/contratti/proposte/p1/respingi') => json(modulo('respinta', {...altri, 'avvisi': <String>[]})),
         ('GET', '/api/v1/contratti/proposte/p1/titoli-simili') => json({
@@ -392,6 +399,47 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('motivazione dal preventivo: si propone, si corregge e solo dopo entra nel modulo', (tester) async {
+    final corpi = <String, Object?>{};
+    await monta(tester, corpi: corpi, altri: {
+      'allegati': [{'id': 'a1', 'nome_file': 'preventivo.pdf', 'tipo_nome': 'Preventivo', 'mime': 'application/pdf', 'testo_estratto': true}],
+    }); // fmt: skip
+    await tester.tap(find.byKey(const Key('voce-p1')));
+    await tester.pumpAndSettle();
+    String motivazione() => tester.widget<TextField>(find.byKey(const ValueKey('campo-motivazione'))).controller!.text;
+    await tester.ensureVisible(find.byKey(const ValueKey('campo-motivazione')));
+    await tester.enterText(find.byKey(const ValueKey('campo-motivazione')), 'infiltrazioni');
+    await tester.pumpAndSettle();
+    Future<void> proponi() async {
+      await tester.ensureVisible(find.byKey(const Key('proponi-motivazione')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('proponi-motivazione')));
+      await tester.pumpAndSettle();
+    }
+
+    await proponi();
+    expect(corpi['POST /api/v1/contratti/proposte/p1/motivazione/suggerisci'], {'appunti': 'infiltrazioni'});
+    expect((corpi['PUT /api/v1/contratti/proposte/p1'] as Map)['motivazione'], 'infiltrazioni'); // salvato prima
+    expect(find.text('• Da quando perde'), findsOneWidget);
+    await tester.tap(find.text('Annulla'));
+    await tester.pumpAndSettle();
+    expect(motivazione(), 'infiltrazioni');
+    await proponi();
+    await tester.enterText(find.byKey(const Key('motivazione-proposta')), 'La copertura perde da ottobre.');
+    await tester.tap(find.byKey(const Key('usa-motivazione')));
+    await tester.pumpAndSettle();
+    expect(motivazione(), 'La copertura perde da ottobre.');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('motivazione dal preventivo: senza preventivo il pulsante è spento', (tester) async {
+    await monta(tester);
+    await tester.tap(find.byKey(const Key('voce-p1')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ButtonStyleButton>(find.byKey(const Key('proponi-motivazione'))).onPressed, isNull);
+    expect(find.text('Allega prima il preventivo'), findsOneWidget);
+  });
+
   testWidgets('respinto: in rosso nell\'elenco del RUP col motivo; il motivo è obbligatorio per respingere', (tester) async {
     await monta(tester, stato: 'respinta', altri: {'motivo_respinta': 'Manca il secondo preventivo'});
     expect(find.textContaining('Respinto', findRichText: true), findsWidgets);
@@ -407,7 +455,7 @@ void main() {
     expect(tester.widget<TextField>(find.byKey(const ValueKey('campo-oggetto_compatto'))).controller!.text, 'Copertura');
     await tester.tap(find.byKey(const Key('conferma-cpv-rup')));
     await tester.pumpAndSettle();
-    expect(find.text('confermato'), findsOneWidget);
+    expect(find.text('Codice confermato'), findsOneWidget);
     await tester.tap(find.text('Respingi'));
     await tester.pumpAndSettle();
     final pulsante = find.byKey(const Key('conferma-respinta'));
@@ -452,6 +500,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Scegli il codice CPV'), findsWidgets); // nella schermata e sopra il campo
     expect(find.text('Scegli il CCNL'), findsWidgets);
+  });
+
+  testWidgets('attivatore: i pulsanti di conferma hanno la spunta solo dopo il clic', (tester) async {
+    await monta(tester, stato: 'presa_in_carico', sonoRup: false, amministrativo: true, altri: {'cpv_rup': '45331000-6',
+        'oggetto_esteso': 'Rifacimento della copertura', 'oggetto_confermato': false}); // fmt: skip
+    await tester.tap(find.byKey(const Key('voce-p1')));
+    await tester.pumpAndSettle();
+    Finder spunta(String k) => find.descendant(of: find.byKey(Key(k)), matching: find.byIcon(Icons.check));
+    for (final k in ['conferma-titolo', 'conferma-cpv-rup']) {
+      expect(tester.widget(find.byKey(Key(k))), isA<OutlinedButton>());
+      expect(spunta(k), findsNothing);
+    }
+    await tester.ensureVisible(find.byKey(const Key('conferma-cpv-rup')));
+    await tester.tap(find.byKey(const Key('conferma-cpv-rup')));
+    await tester.pumpAndSettle();
+    expect(spunta('conferma-cpv-rup'), findsOneWidget);
+    expect(find.text('Codice confermato'), findsOneWidget);
+    expect(spunta('conferma-titolo'), findsNothing);
+  });
+
+  testWidgets('attivatore: l\'oggetto confermato perde la spunta se si cambia', (tester) async {
+    await monta(tester, stato: 'presa_in_carico', sonoRup: false, amministrativo: true,
+        altri: {'oggetto_esteso': 'Rifacimento della copertura', 'oggetto_confermato': true}); // fmt: skip
+    await tester.tap(find.byKey(const Key('voce-p1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Oggetto confermato'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('campo-oggetto_esteso')), 'Altro oggetto');
+    await tester.pumpAndSettle();
+    expect(find.text('Conferma l\'oggetto'), findsOneWidget);
+    expect(find.text('Oggetto confermato'), findsNothing);
   });
 
   testWidgets('attivatore: CPV secondari uno alla volta, il dialogo riparte dall\'ultimo scelto', (tester) async {

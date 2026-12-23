@@ -75,6 +75,16 @@ def pdf_con_testo(righe):
     return out.encode("latin-1")
 
 
+class _ConLlm:
+    """Le risorse dell'API con un modello linguistico finto (o nessuno)."""
+
+    def __init__(self, vere, llm):
+        self._vere, self.llm = vere, llm
+
+    def __getattr__(self, nome):
+        return getattr(self._vere, nome)
+
+
 PREVENTIVO = pdf_con_testo(["Preventivo n. 12 - Edilizia Esempio S.r.l.", "Lavori a corpo euro 100.000,00",
                                 "Oneri della sicurezza 5.000,00 euro", "Totale offerta 95.000,00 euro", "IVA 22%"])
 
@@ -609,6 +619,45 @@ class ProposteApi(_Base):
         self._p(amm, "post", f"/proposte/{pid}/respingi", {"motivo": "Prova"})
         self._p(rup, "delete", f"/proposte/{pid}", stato=409)  # respinta: si corregge, non si elimina
 
+    def test_3f_motivazione_dal_preventivo(self):
+        """23/12/2026: la bozza della motivazione dal preventivo e dagli appunti del RUP; non si salva da sola."""
+        import routers.proposte as rp
+
+        class Llm:
+            chiamate: list = []
+            errore = False
+
+            async def dati_json(self, sistema, testo, schema, *, interattiva=False):
+                self.chiamate.append(testo)
+                if self.errore:
+                    raise RuntimeError("modello fermo")
+                return {"motivazione": "La copertura perde. [DA COMPLETARE: da quando]", "da_completare": ["Da quando"]}
+
+        rup, amm = self._c("rup.uno"), self._c("amm.uno")
+        pid = self._p(rup, "post", "/proposte", {}, stato=201)["id"]
+        via = f"/proposte/{pid}/motivazione/suggerisci"
+        self._p(rup, "post", via, {}, stato=422)  # nessun preventivo
+        self._p(rup, "put", f"/proposte/{pid}", {"natura": "lavori", "oggetto_rup": "Copertura del padiglione"})
+        self._allega(rup, pid, PREVENTIVO)
+        vere, llm = rp.risorse, Llm()
+        try:
+            rp.risorse = lambda: _ConLlm(vere(), None)
+            self._p(rup, "post", via, {}, stato=503)
+            rp.risorse = lambda: _ConLlm(vere(), llm)
+            r = self._p(rup, "post", via, {"appunti": "infiltrazioni in corsia"})
+            self.assertEqual((r["testo"], r["da_completare"], len(r["file"])),
+                             ("La copertura perde. [DA COMPLETARE: da quando]", ["Da quando"], 1))  # fmt: skip
+            for atteso in ("Copertura del padiglione", "infiltrazioni in corsia", "Totale offerta"):
+                self.assertIn(atteso, llm.chiamate[-1])
+            self.assertIsNone(self._gp(rup, f"/proposte/{pid}")["motivazione"])
+            llm.errore = True
+            self._p(rup, "post", via, {}, stato=502)
+            self._p(amm, "post", via, {}, stato=404)  # bozza del RUP: l'attivatore non la vede
+        finally:
+            rp.risorse = vere
+        righe = self._sql("SELECT COUNT(*) FROM audit_log WHERE azione = 'PROPONE_MOTIVAZIONE'")
+        self.assertEqual(righe[0][0], 1)
+
     def test_4c_aggiungi_contratto_con_cartella(self):
         """«Aggiungi contratto» (21/12/2026): accordo quadro con l'oggetto compatto proposto da AURA e la cartella
         con la fase 01_Istruttoria nell'archivio CONTRATTI."""
@@ -822,12 +871,18 @@ class SigleAdmin(_Base):
             from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
             from common import gruppi as G
-            from common.models import User
+            from common.models import Ente, User
 
             motore = create_async_engine(self.url)
             async with AsyncSession(motore) as db:
+                ausl = await db.scalar(select(Ente.id).where(Ente.codice == "ausl"))
                 for u in (await db.scalars(select(User).where(User.username == "tecnico"))).all():
-                    G.assegna(u, (await G.assicura_gruppi(db, u.ente_id))["ADMIN"])
+                    gruppi = await G.assicura_gruppi(db, u.ente_id)
+                    G.assegna(u, gruppi["ADMIN"])
+                    if u.ente_id == ausl:
+                        a = User(ente_id=ausl, username="amm.sigla", origine="LOCALE", nome_completo="Amm Sigla", ruoli=[])
+                        db.add(a)
+                        G.assegna(a, gruppi["AMMINISTRATIVI"])
                 await db.commit()
             await motore.dispose()
 
@@ -836,6 +891,16 @@ class SigleAdmin(_Base):
         uid = self._sql("SELECT id FROM users WHERE username = 'tecnico' AND ente_id = (SELECT id FROM enti WHERE codice = 'ausl')")[0][0]
         self.assertEqual(self._sigla(c, uid, {"sigla": "TE"})["sigla"], "TE")
         self._sigla(c, uid, {"sigla": "te"}, stato=422)
+        # 23/12/2026: all'accesso l'amministratore vede gli Amministrativi senza sigla
+        amm = self._sql("SELECT u.id FROM users u JOIN gruppi g ON g.id = u.gruppo_id WHERE g.codice = 'AMMINISTRATIVI' "
+                        "AND u.attivo AND u.ente_id = (SELECT id FROM enti WHERE codice = 'ausl') ORDER BY u.username")  # fmt: skip
+        self.assertTrue(amm)
+        mancanti = lambda: {x["id"] for x in c.get(PP + "/proposte/sigle/mancanti", base_url=ENTE).json["utenti"]}  # noqa: E731
+        self._sigla(c, amm[0][0], {"sigla": None})
+        self.assertIn(amm[0][0], mancanti())
+        self.assertNotIn(uid, mancanti())  # il tecnico non è un amministrativo
+        self._sigla(c, amm[0][0], {"sigla": "ZQ"})
+        self.assertNotIn(amm[0][0], mancanti())
         self.assertEqual(self._sql(f"SELECT sigla_contratti FROM users WHERE id = '{uid}'")[0][0], "TE")
 
 

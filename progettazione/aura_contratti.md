@@ -216,6 +216,12 @@ sostituire con quello fornito dall'ufficio». Con i modelli dell'ufficio nella c
 (`DichiarazioneConflittoRUP.odt`, `…DEC.odt`, `…DL.odt`, quello del DEC vale anche per il DL) AURA li compila
 (`common/odt.compila`, segnaposto `{{ codice }}`, `{{ oggetto_esteso }}`, `{{ nome }}`, `{{ ruolo }}`,
 `{{ ruolo_esteso }}`, `{{ cig }}`, `{{ cup }}`, `{{ luogo }}`, `{{ data }}`). Un file esistente non si sovrascrive.
+Dal 21/12/2026 le dichiarazioni nascono dal modello `AURA_DICH_CONFLITTO` (`common/contratti/dichiarazioni.py`), una
+per persona: chi è RUP e DEC (o DL e CSE) ne firma una sola.
+
+Bozza della motivazione (`common/contratti/motivazione.py`, 23/12/2026): `POST /proposte/<id>/motivazione/suggerisci`
+`{appunti}` → `{testo, da_completare, file}`; solo il RUP sulla sua bozza; non salva; 422 senza preventivo leggibile,
+503 senza modello, 502 se il modello non risponde. «[DA COMPLETARE: …]» nella motivazione blocca l'invio.
 
 ### API
 

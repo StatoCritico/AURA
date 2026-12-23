@@ -152,6 +152,7 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
   Map<String, String> _errori = {};
   bool _modificato = false, _occupato = false;
   bool _legge = false; // AURA sta leggendo il preventivo
+  bool _scrive = false; // AURA sta scrivendo la bozza della motivazione
   final _testi = <String, TextEditingController>{};
   Map<String, dynamic>? _simili;
   // ultimo CPV scelto (principale o secondario): il dialogo si riapre posizionato lì
@@ -389,6 +390,38 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
       if (mounted) mostraErrore(context, e);
     } finally {
       if (mounted) setState(() => _legge = false);
+    }
+  }
+
+  /// Bozza della motivazione dal preventivo: AURA la propone in una finestra, il RUP la corregge e la accetta.
+  /// Quello che il RUP ha già scritto nella casella vale come appunti.
+  Future<void> _proponiMotivazione() async {
+    final id = _selezionato;
+    if (id == null || _scrive) return;
+    if (_modificato) await _salva(silenzioso: true);
+    if (!mounted || id != _selezionato || _modificato) return; // non salvato: l'errore è già a schermo
+    setState(() => _scrive = true);
+    try {
+      final r = await _api.proponiMotivazione(id, '${_dati['motivazione'] ?? ''}');
+      if (!mounted || id != _selezionato) return;
+      setState(() => _scrive = false);
+      final testo = await showDialog<String>(
+        context: context,
+        builder: (_) => MotivazioneProposta(
+          testo: '${r['testo'] ?? ''}',
+          daCompletare: (r['da_completare'] as List? ?? const []).map((x) => '$x').toList(),
+          file: (r['file'] as List? ?? const []).map((x) => '$x').toList(),
+          massimo: (_rif?['max_motivazione'] as int?) ?? 1000,
+          sostituisce: '${_dati['motivazione'] ?? ''}'.trim().isNotEmpty,
+        ),
+      );
+      if (testo == null || !mounted || id != _selezionato) return;
+      _controller('motivazione').text = testo;
+      _cambia('motivazione', testo.trim().isEmpty ? null : testo);
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    } finally {
+      if (mounted && _scrive) setState(() => _scrive = false);
     }
   }
 
@@ -732,6 +765,14 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
     } catch (_) {} // è solo un aiuto
   }
 
+  /// Pulsante che conferma un dato (23/12/2026): finché non si preme è solo contornato e senza spunta, perché azzurro
+  /// e con la spunta sembrava già confermato; dopo diventa pieno, con la spunta e il testo [fatto].
+  Widget _pulsanteConferma(String chiave, {required bool confermato, required String daFare, required String fatto,
+      required VoidCallback? onPressed}) => confermato // fmt: skip
+      ? FilledButton.tonalIcon(key: Key(chiave), onPressed: onPressed == null ? null : () {},
+          icon: const Icon(Icons.check), label: Text(fatto)) // fmt: skip
+      : OutlinedButton(key: Key(chiave), onPressed: onPressed, child: Text(daFare));
+
   Widget _siNo(String campo, String etichetta) => _riga(etichetta, campo, SegmentedButton<bool>(
         key: Key('scelta-$campo'),
         emptySelectionAllowed: true,
@@ -1006,6 +1047,24 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
         _testo('cup', 'CUP (se c\'è; più d\'uno separati da virgole)', larghezza: 740),
         _testo('motivazione', 'Motivazione', righeMinime: 4, righe: 8,
             aiuto: 'Perché è necessario affidare (e il criterio di scelta del preventivo, se non è solo il prezzo)', massimo: (_rif?['max_motivazione'] as int?) ?? 1000, larghezza: 740), // fmt: skip
+        if (_modificabile)
+          SizedBox(width: 740, child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            TextButton.icon(
+              key: const Key('proponi-motivazione'),
+              onPressed: _occupato || _scrive || _legge || allegati.isEmpty ? null : _proponiMotivazione,
+              icon: _scrive
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.auto_awesome),
+              label: Text(_scrive ? 'AURA sta scrivendo la bozza' : 'Proponi la motivazione dal preventivo'),
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(allegati.isEmpty
+                  ? 'Allega prima il preventivo'
+                  : 'Se scrivi due appunti sul perché serve, AURA parte da quelli', style: Theme.of(context).textTheme.bodySmall),
+            )),
+          ])),
         _riga('Finanziamento', 'finanziamento', SegmentedButton<String>(
           key: const Key('scelta-finanziamento'),
           segments: [for (final f in _lista('finanziamenti')) ButtonSegment(value: '${f['codice']}', label: Text('${f['nome']}'))],
@@ -1147,6 +1206,8 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
     final compatto = _testi.putIfAbsent('oggetto_compatto', () => TextEditingController(text: '${_dati['oggetto_compatto'] ?? ''}'));
     final suggerisci = _proposteCpv(() => titolo.text), rapidi = _proposteCpv(() => titolo.text, rapido: true);
     final cpvRup = _dati['cpv_rup'] as String?;
+    // cambiando l'oggetto la conferma non vale più (come sul server)
+    final oggettoConfermato = _p?['oggetto_confermato'] == true && _dati['oggetto_esteso'] == _p?['oggetto_esteso'];
     return Sezione(
       titolo: 'Attivazione (ufficio amministrativo)',
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1160,7 +1221,7 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
           maxLines: 8,
           minLines: 2,
           decoration: InputDecoration(
-            labelText: 'Oggetto completo${_p?['oggetto_confermato'] == true ? ' – confermato' : ' (scritto dal RUP: rivedilo e confermalo)'}',
+            labelText: 'Oggetto completo${oggettoConfermato ? ' – confermato' : ' (scritto dal RUP: rivedilo e confermalo)'}',
             errorText: _errori['oggetto_esteso'],
             border: const OutlineInputBorder(),
           ),
@@ -1198,11 +1259,12 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
         ]),
         Wrap(spacing: 8, children: [
           TextButton.icon(onPressed: _verificaTitolo, icon: const Icon(Icons.compare_arrows), label: const Text('Titoli simili')),
-          FilledButton.tonalIcon(
-            key: const Key('conferma-titolo'),
+          _pulsanteConferma(
+            'conferma-titolo',
+            confermato: oggettoConfermato,
+            daFare: 'Conferma l\'oggetto',
+            fatto: 'Oggetto confermato',
             onPressed: abilitato ? () => _salvaAttivatore(confermaTitolo: true) : null,
-            icon: const Icon(Icons.check),
-            label: const Text('Conferma l\'oggetto'),
           ),
         ]),
         if (_simili != null)
@@ -1227,20 +1289,18 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
               Text('CPV proposto dal RUP: $cpvRup'),
-              if (_dati['cpv'] == cpvRup)
-                const Text('confermato', style: TextStyle(fontWeight: FontWeight.w600))
-              else
-                FilledButton.tonalIcon(
-                  key: const Key('conferma-cpv-rup'),
-                  onPressed: abilitato
-                      ? () {
-                          _ultimoCpv = cpvRup;
-                          _cambia('cpv', cpvRup);
-                        }
-                      : null,
-                  icon: const Icon(Icons.check),
-                  label: const Text('Usa questo codice'),
-                ),
+              _pulsanteConferma(
+                'conferma-cpv-rup',
+                confermato: _dati['cpv'] == cpvRup,
+                daFare: 'Usa questo codice',
+                fatto: 'Codice confermato',
+                onPressed: abilitato
+                    ? () {
+                        _ultimoCpv = cpvRup;
+                        _cambia('cpv', cpvRup);
+                      }
+                    : null,
+              ),
             ]),
           ),
         if (_errori['cpv'] != null) Text(_errori['cpv']!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -1319,7 +1379,7 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
         OutlinedButton.icon(onPressed: gestibile && !_occupato ? _respingi : null, icon: const Icon(Icons.undo),
             label: const Text('Respingi')), // fmt: skip
         FilledButton.icon(key: const Key('crea-contratto'), onPressed: gestibile && !_occupato ? _creaContratto : null,
-            icon: const Icon(Icons.task_alt), label: const Text('Crea contratto')), // fmt: skip
+            icon: const Icon(Icons.create_new_folder_outlined), label: const Text('Crea contratto')), // fmt: skip
         if (stato == 'creata' && !widget.solaLettura)
           TextButton(onPressed: () => _esegui(_api.riprovaCartella), child: const Text('Riprova cartella')),
       ]);
@@ -1619,5 +1679,65 @@ class _DataATendineState extends State<DataATendine> {
       _tendina('Mese', 150, _mese, [for (var m = 1; m <= 12; m++) (m, _mesi[m - 1])], (v) => _scegli(() => _mese = v)),
       _tendina('Anno', 110, _anno, [for (final a in anni) (a, '$a')], (v) => _scegli(() => _anno = v)),
     ]);
+  }
+}
+
+/// La bozza della motivazione proposta da AURA, da correggere prima di metterla nel modulo. «Usa questo testo»
+/// restituisce il testo; con «Annulla» il modulo non cambia.
+class MotivazioneProposta extends StatefulWidget {
+  const MotivazioneProposta({super.key, required this.testo, required this.daCompletare, required this.file,
+      required this.massimo, required this.sostituisce}); // fmt: skip
+
+  final String testo;
+  final List<String> daCompletare, file;
+  final int massimo;
+  final bool sostituisce;
+
+  @override
+  State<MotivazioneProposta> createState() => _MotivazionePropostaState();
+}
+
+class _MotivazionePropostaState extends State<MotivazioneProposta> {
+  late final _testo = TextEditingController(text: widget.testo);
+
+  @override
+  void dispose() {
+    _testo.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return AlertDialog(
+      title: const Text('Motivazione proposta da AURA'),
+      content: SizedBox(
+        width: 680,
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('È una bozza scritta dal modello di intelligenza artificiale'
+              '${widget.file.isEmpty ? '' : ' leggendo ${widget.file.join(', ')}'}: controllala e correggila, la motivazione è tua.'),
+          if (widget.daCompletare.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text('Il preventivo non dice:', style: TextStyle(color: tema.colorScheme.error, fontWeight: FontWeight.w600)),
+            for (final x in widget.daCompletare) Text('• $x', style: TextStyle(color: tema.colorScheme.error)),
+          ],
+          const SizedBox(height: 16),
+          TextField(
+            key: const Key('motivazione-proposta'),
+            controller: _testo,
+            minLines: 6,
+            maxLines: 14,
+            maxLength: widget.massimo,
+            decoration: const InputDecoration(labelText: 'Motivazione', border: OutlineInputBorder(), alignLabelWithHint: true),
+          ),
+          if (widget.sostituisce) const Text('Sostituisce il testo che avevi scritto nella casella.'),
+        ])),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annulla')),
+        FilledButton(key: const Key('usa-motivazione'), onPressed: () => Navigator.pop(context, _testo.text),
+            child: const Text('Usa questo testo')),
+      ],
+    );
   }
 }

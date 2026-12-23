@@ -46,6 +46,11 @@ class AffidamentiApi {
   Future<Map<String, dynamic>> compilaImporti(String id, {bool sostituisci = false}) async =>
       _m(await api.post('$base/$id/compila-importi', {'sostituisci': sostituisci}));
 
+  /// Bozza della motivazione dal preventivo, dai dati salvati e dagli [appunti] del RUP: {testo, da_completare,
+  /// file}. Non salva nulla.
+  Future<Map<String, dynamic>> proponiMotivazione(String id, String appunti) async =>
+      _m(await api.post('$base/$id/motivazione/suggerisci', {'appunti': appunti}));
+
   /// Operatori dell'anagrafica per nome, partita IVA, codice fiscale o PEC: prima chi ha contratti nella
   /// [categoria] dell'affidamento (senza [q] solo quelli). [esatto]: solo il codice o la PEC uguale.
   Future<List<Map<String, dynamic>>> operatori(String q, {String? categoria, bool esatto = false}) async {

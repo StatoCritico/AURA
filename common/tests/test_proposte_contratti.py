@@ -145,6 +145,9 @@ class Controllo(unittest.TestCase):
         self.assertEqual(P.data_fine_contratto(COMPLETA), date(2027, 12, 31))
         self.assertEqual(P.data_fine_contratto({**COMPLETA, "opzione": False}), date(2027, 6, 30))
         self.assertIn("motivazione", P.controlla({**COMPLETA, "motivazione": "x" * 1001}))
+        # la bozza di AURA con le parti che solo il RUP conosce non si invia finché non è completa
+        m = "Il contratto serve per [DA COMPLETARE: perché]."
+        self.assertIn("DA COMPLETARE", P.controlla({**COMPLETA, "motivazione": m})["motivazione"])
 
     def test_dipendente_o_esterno(self):
         """21/12/2026: con il nome indicato, DEC/DL e CSE dicono se sono dipendenti o esterni (cambia la dichiarazione)."""

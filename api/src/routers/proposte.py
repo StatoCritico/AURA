@@ -66,6 +66,7 @@ from common import destinatari_email as DE
 from common import gruppi as G
 from common.contratti import importazione as imp
 from common.contratti import dichiarazioni as D
+from common.contratti import motivazione as MOT
 from common.contratti import moduli_avvio as M
 from common.contratti import proposte as P
 from common.contratti.modelli import (
@@ -947,6 +948,42 @@ async def compila_importi(proposta_id: str):
     return {"compilati": _json(campi), "messaggio": messaggio, "proposta": await _vista(p)}
 
 
+class MotivazioneIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    appunti: str | None = Field(None, max_length=5000)  # il testo a schermo nella casella Motivazione
+
+
+@bp.post("/proposte/<proposta_id>/motivazione/suggerisci")
+@richiede_voce(V_PROPOSTE, G.USA)
+async def suggerisci_motivazione(proposta_id: str):
+    """Bozza della motivazione dal testo dei preventivi allegati, dai dati del modulo e dagli `appunti` del RUP
+    (common/contratti/motivazione.py). Risposta: `testo`, `da_completare` e `file` (i preventivi letti). Non
+    salva nulla: il testo lo accetta il RUP. 422 senza un preventivo leggibile, 503 senza modello linguistico."""
+    p = await _del_rup_modificabile(proposta_id)
+    d = corpo(MotivazioneIn) if request.get_data() else MotivazioneIn()
+    allegati = await _allegati(p)
+    letti = [a for a in ([x for x in allegati if x.tipo == "preventivo"] or allegati) if (a.testo or "").strip()]
+    if not letti:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Il preventivo non si può leggere (scansione, immagine o nessun "
+                        "file): scrivi la motivazione a mano" if allegati else "Allega prima il preventivo: AURA parte da lì")  # fmt: skip
+    llm = risorse().llm
+    if llm is None:
+        raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, "Il modello di intelligenza artificiale non è configurato")
+    dati, testo, nomi = _dati(p), "\n".join(a.testo for a in letti), [a.nome_file for a in letti]
+    appunti = d.appunti if d.appunti is not None else p.motivazione
+    await db().commit()  # il modello può metterci molto: niente transazione aperta
+    try:
+        bozza = await asyncio.wait_for(MOT.proponi(llm, dati, testo, appunti), TEMPO_MODELLO)
+    except Exception as e:  # noqa: BLE001 - tempo scaduto, modello fermo o risposta non valida: il RUP scrive a mano
+        log.info("Motivazione non proposta: %s", type(e).__name__)
+        raise ErroreApi(HTTPStatus.BAD_GATEWAY, "AURA non è riuscita a scrivere la bozza: riprova fra poco o scrivi la "
+                        "motivazione a mano") from e  # fmt: skip
+    audit(db(), utente(), "contratti.proposte", proposta_id, "PROPONE_MOTIVAZIONE",
+          {"file": nomi, "da_completare": len(bozza["da_completare"])})  # fmt: skip
+    await db().commit()
+    return {**bozza, "file": nomi}
+
+
 @bp.post("/proposte/<proposta_id>/controllo-importi")
 @richiede_voce(V_PROPOSTE, G.MOSTRA)
 async def controllo_importi(proposta_id: str):
@@ -1231,6 +1268,19 @@ async def assegnatari():
     return {"assegnatari": [{"id": x.id, "username": x.username, "nome": x.nome_completo or x.username,
                              "email": x.email, "sigla": sigle.get(x.id), "io": x.id == utente().id} for x in elenco],
             "predefinito": utente().id}  # fmt: skip
+
+
+@bp.get("/proposte/sigle/mancanti")
+@richiede_voce(V_PRESA, G.MOSTRA)
+async def sigle_mancanti():
+    """Gli Attivatori e gli utenti attivi del gruppo Amministrativi senza la sigla per i contratti: l'avviso
+    all'accesso dell'amministratore. Solo l'amministratore; elenco vuoto senza la migrazione 0121."""
+    if not utente().ha_ruolo(Ruolo.ADMIN):
+        raise ErroreApi(HTTPStatus.FORBIDDEN, "Le sigle le assegna l'amministratore")
+    elenco = [{"id": x.id, "username": x.username, "nome_completo": x.nome_completo, "email": x.email}
+              for x in await _amministrativi()]  # fmt: skip
+    sigle = await _sigle({x["id"] for x in elenco})
+    return {"utenti": [x for x in elenco if x["id"] in sigle and not (sigle[x["id"]] or "").strip()]}
 
 
 class SiglaIn(BaseModel):

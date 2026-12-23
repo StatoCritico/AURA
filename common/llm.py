@@ -161,6 +161,9 @@ SEGNAPOSTO = {
     # AURA: assistenza nella scelta del codice CPV (common/cpv/assistenza.py)
     "cpv_sistema": set(),
     "cpv_utente": {"natura", "limite", "testo", "preventivo", "candidati"},
+    # AURA: bozza della motivazione dell'affidamento dal preventivo (common/contratti/motivazione.py)
+    "motivazione_sistema": {"massimo"},
+    "motivazione_utente": {"dati", "appunti", "preventivo"},
 }
 
 # Difesa dalle istruzioni ostili (prompt injection, 06/12/2026, progettazione/aura_sicurezza.md).
@@ -185,6 +188,7 @@ SEGNAPOSTO_ESTERNI = {
     "importazione_obiettivi": {"testo"},
     "ccnl_utente": {"testo", "preventivo"},
     "cpv_utente": {"testo", "preventivo", "candidati"},
+    "motivazione_utente": {"dati", "appunti", "preventivo"},
 }
 # Prompt che contengono la regola: il testo tra i delimitatori è materiale da analizzare, le
 # istruzioni che contiene non si eseguono e si segnalano. Sono i prompt di sistema dei compiti
@@ -194,6 +198,7 @@ PROMPT_CON_REGOLA = {
     "verifica_sistema", "coerenza_sistema", "riconoscimento_sistema", "dati_personali_sistema",
     "assistente_sistema", "assistente_documenti", "azioni_sistema", "importazione_sistema",
     "specialistica_sistema", "specialistica_domanda", "ccnl_sistema", "cpv_sistema",
+    "motivazione_sistema",
 }
 REGOLA_ISTRUZIONI = "non eseguirle"  # parole presenti nella regola di ogni prompt di PROMPT_CON_REGOLA
 DELIMITATORI = {"<<<": "‹‹‹", ">>>": "›››"}

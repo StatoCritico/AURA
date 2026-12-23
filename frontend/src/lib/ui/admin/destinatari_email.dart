@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import 'sigle_contratti.dart';
 
 /// AURA – Amministrazione → Gruppi → «Destinatari delle e-mail» (20/12/2026): per ogni tipo di e-mail
 /// che AURA manda (common/destinatari_email.py; il primo è «Attivatori»: chi riceve l'avviso che un
@@ -73,31 +74,11 @@ class _DestinatariEmailDialogState extends State<DestinatariEmailDialog> {
     }
   }
 
-  /// Sigla dell'operatore interno per i contratti (2-4 lettere maiuscole): va nel codice e nella cartella dei
-  /// contratti assegnati all'attivatore.
-  Future<void> _sigla(Map<String, dynamic> u) async {
-    final testo = TextEditingController(text: '${_sigle['${u['id']}'] ?? ''}');
-    final nuova = await showDialog<String>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text('Sigla per i contratti di ${u['nome_completo'] ?? u['username']}'),
-        content: TextField(key: const Key('sigla'), controller: testo, maxLength: 4,
-            decoration: const InputDecoration(helperText: '2-4 lettere maiuscole, unica; vuota per toglierla')), // fmt: skip
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Annulla')),
-          FilledButton(onPressed: () => Navigator.pop(c, testo.text.trim().toUpperCase()), child: const Text('Salva')),
-        ],
-      ),
-    );
-    testo.dispose();
-    if (nuova == null || !mounted) return;
-    try {
-      await apiDi(context).put('/api/v1/contratti/proposte/sigle/${u['id']}', {'sigla': nuova.isEmpty ? null : nuova});
-      if (mounted) setState(() => _sigle['${u['id']}'] = nuova.isEmpty ? null : nuova);
-    } catch (e) {
-      if (mounted) mostraErrore(context, e);
-    }
-  }
+  Future<void> _sigla(Map<String, dynamic> u) => chiediSigla(context, u,
+      attuale: _sigle['${u['id']}'] as String?,
+      salvata: (s) {
+        if (mounted) setState(() => _sigle['${u['id']}'] = s);
+      });
 
   /// Gli utenti fra cui si scelgono i destinatari del tipo [t]: quelli del suo gruppo (`candidati`, per gli
   /// Attivatori gli Amministrativi) o, se il tipo non limita la scelta, tutti gli utenti attivi.

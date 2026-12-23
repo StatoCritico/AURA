@@ -18,14 +18,15 @@ lead: L'assistente alla redazione degli atti e alla ricerca: risponde sulle font
 </div>
 <!-- figura: assistente-ai/chat.webp | Assistente vuoto con argomenti, opzioni e campo del messaggio | Atti → Assistente -->
 
-<h2 id="contratti">Il modello negli affidamenti: CPV, CCNL e importi</h2>
-<p>Oltre all'assistente, AURA usa il modello linguistico in tre punti di <a href="@/guida/contratti.html#nuovi-affidamenti">Contratti → Nuovi affidamenti</a>. In tutti e tre il modello è facoltativo: senza, le funzioni lavorano con le sole regole e ricerche di AURA.</p>
+<h2 id="contratti">Il modello negli affidamenti: CPV, CCNL, importi e motivazione</h2>
+<p>Oltre all'assistente, AURA usa il modello linguistico in quattro punti di <a href="@/guida/contratti.html#nuovi-affidamenti">Contratti → Nuovi affidamenti</a>. Per CPV, CCNL e importi il modello è facoltativo: senza, le funzioni lavorano con le sole regole e ricerche di AURA. La bozza della motivazione invece ne ha bisogno.</p>
 <ul>
 <li><strong>Proposte di CPV</strong>: AURA trova i codici candidati nel vocabolario con una ricerca per parole (sinonimi e sigle del settore tecnico e sanitario compresi); il modello riordina al massimo 30 candidati e scrive il motivo. Non può inventare codici: sceglie solo fra quelli trovati. Nel Registro IA: «Assistenza nella scelta del CPV».</li>
 <li><strong>Proposte di CCNL</strong>: AURA parte dal CCNL scritto nel preventivo, dalle attività ATECO collegate dal CNEL e dalla natura della prestazione; il modello riordina i candidati e motiva, ma il CCNL degli studi professionali resta primo per gli incarichi e «Non applicabile» non è mai proposto. Nel Registro IA: «Proposte di CCNL (affidamenti)».</li>
 <li><strong>Controllo degli importi</strong> del preventivo: AURA legge gli importi dal testo del PDF; con <span class="tasto">Controlla gli importi con AURA</span> li fa leggere anche al modello. Il risultato è solo un avviso.</li>
+<li><strong>Bozza della motivazione</strong>: il modello la scrive dai dati del modulo, dagli appunti del RUP e dal testo del preventivo. Ha l'ordine di non inventare e di non citare norme: quello che non trova lo segna «[DA COMPLETARE: …]». Il RUP la corregge e la accetta; AURA non la salva da sola. <a href="@/guida/contratti.html#nuovi-affidamenti-motivazione">Come si usa</a>. Nel Registro IA: «Nuovi affidamenti (importi del preventivo e motivazione)».</li>
 </ul>
-<p>Il testo dell'affidamento e dei preventivi va al modello con le stesse regole di <a href="#riservatezza">riservatezza</a> del resto di AURA: con un modello esterno passa solo ciò che la modalità consente, con i dati personali sostituiti da segnaposto. Nelle proposte di CPV e CCNL il testo dell'affidamento e dei preventivi sta tra delimitatori, come ogni testo esterno. La scelta finale è sempre dell'attivatore.</p>
+<p>Il testo dell'affidamento e dei preventivi va al modello con le stesse regole di <a href="#riservatezza">riservatezza</a> del resto di AURA: con un modello esterno passa solo ciò che la modalità consente, con i dati personali sostituiti da segnaposto. Nelle proposte di CPV e CCNL e nella bozza della motivazione il testo dell'affidamento e dei preventivi sta tra delimitatori, come ogni testo esterno. La scelta finale è sempre di chi lavora l'affidamento: il RUP o l'attivatore.</p>
 
 <h2 id="chat">Chat: scrivere e rivedere testi</h2>
 <p>Con l'argomento <strong>Generale</strong> l'assistente è una chat per il lavoro di tutti i giorni: scrivi la richiesta o incolla un testo nel campo «Scrivi un messaggio o incolla un testo» e premi <span class="tasto">Invia</span> (Maiusc+Invio per andare a capo).</p>

@@ -956,7 +956,8 @@ Flusso degli affidamenti diretti (https://aura.statocritico.it/guida/contratti.h
    libero, con i suggerimenti dell'anagrafica (prima chi ha un incarico in corso da DL o CSE, poi gli altri
    professionisti e i RUP; dall'e-mail si ricava il nome); l'operatore si suggerisce per categoria e si ricava dalla
    partita IVA. Motivazione al massimo 1000
-   caratteri; finanziamento Stato/Regione/Azienda (predefinito Azienda; CUP facoltativo per tutti);
+   caratteri, con la **bozza dal preventivo** scritta dal modello («Proponi la motivazione dal preventivo»: il RUP la
+   corregge e la accetta; «[DA COMPLETARE: …]» blocca l'invio); finanziamento Stato/Regione/Azienda (predefinito Azienda; CUP facoltativo per tutti);
    oggetto completo (fino a 2000 caratteri) e **CPV proposto** (obbligatorio); due date: quella entro cui eseguire le
    prestazioni, opzioni escluse, e, con le opzioni, la scadenza con le opzioni (successiva, durata totale); documento sulla sicurezza
    tra le scelte ammesse per la natura.
@@ -1475,7 +1476,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Sezioni: 1. Prerequisiti hardware e software `#avvio-prerequisiti` · 2. Installare `#avvio-installare` · 3. Configurare per sommi capi `#avvio-configurare` · 4. Attivare l'Assistente `#avvio-assistente` · 5. Attivare la Mappa `#avvio-mappa` · 6. Generare il primo atto `#avvio-primo-atto` · E ora… `#avvio-e-ora`
 - **Assistente AI** — https://aura.statocritico.it/assistente-ai.html  
   Come funziona l'assistente AI di AURA: chat, documenti, assistente specialistico sulle norme vigenti, citazioni verificate, riservatezza, IA interna ed esterna, MCP.
-  Sezioni: Come funziona `#come-funziona` · Il modello negli affidamenti: CPV, CCNL e importi `#contratti` · Chat: scrivere e rivedere testi `#chat` · Documenti caricati `#documenti` · Argomenti e assistente specialistico `#argomenti-specialistico` · Citazioni verificate `#citazioni` · Sicurezza e riservatezza `#sicurezza` · IA interna ed esterna `#ia-interna-esterna` · RAG dell'ente `#rag` · AURA e il protocollo MCP `#mcp` · Configurazione `#configurazione`
+  Sezioni: Come funziona `#come-funziona` · Il modello negli affidamenti: CPV, CCNL, importi e motivazione `#contratti` · Chat: scrivere e rivedere testi `#chat` · Documenti caricati `#documenti` · Argomenti e assistente specialistico `#argomenti-specialistico` · Citazioni verificate `#citazioni` · Sicurezza e riservatezza `#sicurezza` · IA interna ed esterna `#ia-interna-esterna` · RAG dell'ente `#rag` · AURA e il protocollo MCP `#mcp` · Configurazione `#configurazione`
 - **Formazione** — https://aura.statocritico.it/formazione.html  
   Deck di slide in PDF per imparare AURA: guide di riferimento sulle funzioni e guide all'uso sui percorsi di lavoro, da proiettare o stampare.
   Sezioni: Guide di riferimento `#riferimento` · Guide all'uso `#uso`

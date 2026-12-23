@@ -6,6 +6,7 @@ import '../api/api_client.dart';
 import '../stato/auth_state.dart';
 import '../stato/configurazione_voci.dart';
 import 'admin/admin_page.dart';
+import 'admin/sigle_contratti.dart';
 import 'archivi/archivi_page.dart';
 import 'archivi/temi_sorvegliati.dart' show AvvisiNormativiPanel;
 import 'mcp/chiavi_mcp.dart';
@@ -93,7 +94,22 @@ class _HomeShellState extends State<HomeShell> {
     NavigazioneAura.istanza.addListener(_suNavigazione);
     // AURA: colori dei pulsanti dei menu secondo la configurazione delle funzioni (colori_voci.dart)
     ConfigurazioneVoci.istanza.addListener(_suConfigurazione);
-    if (_api case final api?) ConfigurazioneVoci.istanza.carica(api);
+    if (_api case final api?) {
+      ConfigurazioneVoci.istanza.carica(api);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _avvisiAccesso(api));
+    }
+  }
+
+  /// Avvisi per l'amministratore subito dopo l'accesso: gli Amministrativi senza la sigla per i contratti.
+  void _avvisiAccesso(ApiClient api) {
+    if (!mounted) return;
+    final bool appena;
+    try {
+      appena = context.read<AuthState>().prendiAppenaEntrato();
+    } on ProviderNotFoundException {
+      return;
+    }
+    if (appena && widget.utente.isAdmin) avvisaSigleMancanti(context, api);
   }
 
   /// L'API, se c'è (nei test delle singole pagine può mancare).
