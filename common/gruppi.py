@@ -76,6 +76,14 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("atti.libreria", "Libreria normativa", "atti"),
     ("atti.controllo", "Controllo atti", "atti"),
     ("atti.modelli", "Modelli e checklist", "atti"),
+    ("procedimento", "Procedimento", None),  # 23/12/2026: fasi e attività di un affidamento (common/procedimento)
+    ("procedimento.fasi", "Fasi", "procedimento"),
+    ("procedimento.attivita", "Attività", "procedimento"),
+    ("procedimento.corrispondenza", "Corrispondenza", "procedimento"),
+    ("procedimento.protocollo", "Protocollo", "procedimento"),
+    ("procedimento.economico", "Riepilogo economico", "procedimento"),
+    ("procedimento.certificato", "CRE e collaudo", "procedimento"),
+    ("procedimento.collegamenti", "Collegamenti", "procedimento"),
     ("manutenzione", "Manutenzione", None),
     ("manutenzione.sedi", "Sedi", "manutenzione"),  # 21/12/2026: elenco degli edifici con la mappa 2D/3D
     ("manutenzione.padiglioni", "Padiglioni", "manutenzione"),  # sedi con più padiglioni e i loro padiglioni
@@ -171,6 +179,15 @@ _PRECEDENTI = {
     # Obblighi e Contratti pubblicati (22/12/2026) nascono con il permesso della scheda Contratti (stessi uffici)
     "trasparenza.obblighi": "contratti.contratti",
     "trasparenza.contratti": "contratti.contratti",
+    # Procedimento (23/12/2026): nasce con il permesso della scheda Contratti; Corrispondenza e Protocollo con quello di
+    # «I miei atti» (dentro si vede solo la corrispondenza dei contratti visibili all'utente)
+    "procedimento.fasi": "contratti.contratti",
+    "procedimento.attivita": "contratti.contratti",
+    "procedimento.economico": "contratti.contratti",
+    "procedimento.certificato": "contratti.contratti",
+    "procedimento.collegamenti": "contratti.contratti",
+    "procedimento.corrispondenza": "atti.miei_atti",
+    "procedimento.protocollo": "atti.miei_atti",
     # RUP (23/12/2026) è passata da Contratti ad Amministrazione → Organizzazione: vedi [_ereditato]
     "amministrazione.rup": "contratti.rup",
 }
@@ -185,6 +202,8 @@ def voce_precedente(chiave: str) -> str:
 
 # altre voci da cui prendere il permesso se manca la prima (righe salvate per voce principale)
 _PRECEDENTI_ALTERNATIVE = {"contratti.assistenti": ("contratti",),
+                           **{f"procedimento.{k}": ("contratti",) for k in ("fasi", "attivita", "economico", "certificato", "collegamenti")},
+                           "procedimento.corrispondenza": ("atti",), "procedimento.protocollo": ("atti",),
                            "trasparenza.obblighi": ("contratti",), "trasparenza.contratti": ("contratti",),
                            # dopo le schede di Manutenzione la vecchia riga «manutenzione» non c'è più
                            **{k: ("manutenzione.sedi",) for k in ("prevenzione_incendi.sedi", "prevenzione_incendi.attivita",

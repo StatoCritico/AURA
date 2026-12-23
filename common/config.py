@@ -303,6 +303,13 @@ class Settings(BaseSettings):
     anac_mcp_ente: str = ""
     anac_mcp_chiave: str = ""
     anac_mcp_intestazione: str = "Authorization"
+    # Corrispondenza dei contratti e protocollo informatico (common/corrispondenza/, common/protocollo/,
+    # progettazione/aura_corrispondenza.md): giro del worker ogni tanti minuti (0 = spento); servizio mcp-protocollo.
+    # Indirizzo e accesso del protocollo si scrivono in Archivi → Server MCP → Protocollo
+    corrispondenza_minuti: int = 10
+    protocollo_mcp_ente: str = ""
+    protocollo_mcp_chiave: str = ""
+    protocollo_mcp_intestazione: str = "Authorization"
     # Energia (progettazione/aura_energia_collegamenti.md): host della rete interna ammessi per i collegamenti a Elyx ed
     # Ento (nomi esatti separati da virgole; gli altri devono essere siti pubblici in https) e servizio mcp-energia
     energia_host_interni: str = ""

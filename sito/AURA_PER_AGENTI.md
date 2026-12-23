@@ -605,6 +605,62 @@ Redazione guidata degli atti dai modelli, l'assistente con l'intelligenza artifi
   - **Editor della checklist**: Controlli con la loro regola, norme citate e capoversi collegati. → https://aura.statocritico.it/guida/atti.html#modelli-editor-checklist
   - **Proposte dei redattori**: Testi riscritti dai redattori proposti come nuovo testo del modello. → https://aura.statocritico.it/guida/atti.html#modelli-proposte
 
+### Procedimento
+
+Lo stato di un contratto: fasi fatte, saltate e da fare, attività, corrispondenza e protocollo, conti, CRE e collaudo, incarichi collegati ai lavori.
+
+- Guida: https://aura.statocritico.it/guida/procedimento.html
+- Schede (7): Fasi, Attività, Corrispondenza, Protocollo, Riepilogo economico, CRE e collaudo, Collegamenti
+
+#### Procedimento → Fasi
+
+- A cosa serve: La tabella delle fasi del contratto con i flag (necessaria, cartella, documenti, atti, stato) e il contenuto della fase scelta.
+- Permesso: `procedimento.fasi`
+- Comandi: Nascondi le facoltative vuote · Mostra le non necessarie · Segna come fatta · Non è necessaria · Crea la cartella
+- Guida: https://aura.statocritico.it/guida/procedimento.html#fasi
+
+#### Procedimento → Attività
+
+- A cosa serve: Atti, lettere, documenti e date in sequenza, per data o per fase, con le fasi saltate.
+- Permesso: `procedimento.attivita`
+- Comandi: Per data / Per fase · Filtri per tipo
+- Guida: https://aura.statocritico.it/guida/procedimento.html#attivita
+
+#### Procedimento → Corrispondenza
+
+- A cosa serve: Lettere, PEC ed e-mail in ingresso e in uscita ricostruite dalle cartelle e dal protocollo; un clic apre il documento.
+- Permesso: `procedimento.corrispondenza`
+- Comandi: Ingresso, Uscita, Interna · Cerca, Dal, Al, Da verificare · Aggiorna ora · Da collegare · CSV
+- Guida: https://aura.statocritico.it/guida/procedimento.html#corrispondenza
+
+#### Procedimento → Protocollo
+
+- A cosa serve: Stato del collegamento al protocollo informatico, ricerca di un numero e strumenti dell'assistente.
+- Permesso: `procedimento.protocollo`
+- Comandi: Cerca numero e anno
+- Guida: https://aura.statocritico.it/guida/procedimento.html#protocollo
+
+#### Procedimento → Riepilogo economico
+
+- A cosa serve: Contratto, varianti, contabilizzato, pagato e costo complessivo con gli incarichi collegati.
+- Permesso: `procedimento.economico`
+- Comandi: Aggiungi una voce
+- Guida: https://aura.statocritico.it/guida/procedimento.html#economico
+
+#### Procedimento → CRE e collaudo
+
+- A cosa serve: Il certificato dovuto con il termine, i controlli prima della firma e la redazione dell'atto.
+- Permesso: `procedimento.certificato`
+- Comandi: CRE / Collaudo · Redigi
+- Guida: https://aura.statocritico.it/guida/procedimento.html#certificato
+
+#### Procedimento → Collegamenti
+
+- A cosa serve: I ruoli professionali di un contratto di lavori e gli incarichi e servizi che li coprono.
+- Permesso: `procedimento.collegamenti`
+- Comandi: Scegli i ruoli · Collega un incarico
+- Guida: https://aura.statocritico.it/guida/procedimento.html#collegamenti
+
 ### Manutenzione
 
 Elenco degli edifici con la mappa 2D/3D che vola sull'edificio scelto e, nella scheda Padiglioni, le sedi divise in più padiglioni con i loro padiglioni.
@@ -1772,6 +1828,9 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 - **Atti** — https://aura.statocritico.it/guida/atti.html  
   Guida di Atti: i miei atti, nuovo atto, redazione e versioni, assistente con citazioni verificate, fasi 00-99, libreria normativa, controllo atti, modelli e checklist.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Vedi anche `#vedi-anche`
+- **Procedimento** — https://aura.statocritico.it/guida/procedimento.html  
+  Guida di Procedimento: fasi del contratto fatte e saltate, attività in sequenza, corrispondenza e protocollo, riepilogo economico, CRE e collaudo, incarichi collegati ai lavori.
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica`
 - **Manutenzione** — https://aura.statocritico.it/guida/manutenzione.html  
   Guida di Manutenzione: elenco degli edifici con la mappa 2D, 3D e Modello e le sedi divise in padiglioni.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
@@ -1813,8 +1872,8 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 12 voci, 79 schede, 148 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
-- le 38 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
+- `sito/_build/dati/menu.json`: 13 voci, 86 schede, 148 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- le 39 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;
 - `api/src/strumenti_mcp.py` (codice di AURA): strumenti del server MCP (14);

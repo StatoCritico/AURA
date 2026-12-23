@@ -345,6 +345,13 @@ CHANGELOG.md)
   feedback» nel flusso dell'assistente; nel codice locale la chat non ha cronologia salvata né pulsanti di
   feedback.
 
+## 4 bis. Procedimento (ui/procedimento/)
+
+- Un contratto alla volta: **Fasi** (necessità dal codice dei contratti, cartella, documenti, stato fatta/saltata/da fare), **Attività**,
+  **Corrispondenza** (ricostruita da documenti, PEC ed e-mail delle cartelle e dal protocollo), **Protocollo** (web service SOAP, sola lettura),
+  **Riepilogo economico**, **CRE e collaudo** («Redigi»), **Collegamenti** (ruoli professionali e incarichi di un lavoro)
+  (progettazione/aura_procedimento.md, progettazione/aura_corrispondenza.md).
+
 ## 5. Manutenzione ed Energia
 Stessa pagina (ui/patrimonio/edifici_mappa_page.dart): elenco degli edifici a sinistra (codice, comune,
 indirizzo, denominazione; «Cerca per codice, comune, indirizzo o denominazione», «Anche dismessi», «Filtra per

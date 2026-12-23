@@ -1,0 +1,3334 @@
+{
+ "contratti": [
+  {
+   "id": "1",
+   "etichetta": "25L07 - Sostituzione caldaia della sede di Riccione",
+   "operatore": "Edilcostruzioni Romagna S.r.l.",
+   "cig": "B123456789",
+   "stato": "esecuzione",
+   "modificabile": true
+  },
+  {
+   "id": "2",
+   "etichetta": "24S05 - Accordo quadro per la manutenzione del verde",
+   "operatore": null,
+   "cig": null,
+   "stato": "esecuzione",
+   "modificabile": true
+  },
+  {
+   "id": "5",
+   "etichetta": "26L19 - Adeguamento antincendio Ospedale di Ravenna",
+   "operatore": null,
+   "cig": null,
+   "stato": "istruttoria",
+   "modificabile": true
+  },
+  {
+   "id": "3",
+   "etichetta": "25S11 - Contratto applicativo verde Ravenna 2025",
+   "operatore": "Edilcostruzioni Romagna S.r.l.",
+   "cig": null,
+   "stato": "esecuzione",
+   "modificabile": true
+  },
+  {
+   "id": "6",
+   "etichetta": "24UBT - Energia elettrica bassa tensione 2025",
+   "operatore": null,
+   "cig": null,
+   "stato": "esecuzione",
+   "modificabile": true
+  },
+  {
+   "id": "4",
+   "etichetta": "23I34 - Direzione lavori e CSE caldaia Riccione",
+   "operatore": "Studio Tecnico Rossi",
+   "cig": null,
+   "stato": "verifica",
+   "modificabile": true
+  }
+ ],
+ "fasi": {
+  "contratto": {
+   "id": "1",
+   "codice": "25L07",
+   "titolo": "Sostituzione caldaia della sede di Riccione",
+   "operatore": "Edilcostruzioni Romagna S.r.l.",
+   "stato": "esecuzione",
+   "famiglia": "affidamento",
+   "lavori": true
+  },
+  "affidamento": {
+   "natura": "lavori",
+   "codice": "36/2023",
+   "procedura": "diretto",
+   "importo": 90000.0,
+   "manutenzione": null,
+   "soglia_europea": 5538000.0
+  },
+  "fasi": [
+   {
+    "codice": "00",
+    "cartella": "00_Corrisp",
+    "nome": "Corrisp",
+    "contenuto": "Corrispondenza con operatori economici, uffici ed enti non legata a una fase precisa; può servire in qualsiasi momento",
+    "gruppo": "affidamento",
+    "stato": "FATTA",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Corrispondenza non legata a una fase: può esserci o no",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": true,
+    "documenti": 1,
+    "atti": 0,
+    "corrispondenza": 1
+   },
+   {
+    "codice": "01",
+    "cartella": "01_Istruttoria",
+    "nome": "Istruttoria",
+    "contenuto": "Modulo rup, dichiarazioni RUP/DEC (conflitto d'interessi), preventivo",
+    "gruppo": "affidamento",
+    "stato": "FATTA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Nomina del RUP e dichiarazioni di assenza di conflitto di interessi",
+     "riferimento": "D.Lgs. 36/2023, artt. 15 e 16"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": true,
+    "documenti": 1,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "02",
+    "cartella": "02_Normativa",
+    "nome": "Normativa",
+    "contenuto": "Normativa, circolari, esempi di atti riferiti al contratto (in futuro passerà all'assistente di AURA)",
+    "gruppo": "affidamento",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "Raccolta di materiale, non è un adempimento",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "03",
+    "cartella": "03_Allegati",
+    "nome": "Allegati",
+    "contenuto": "CSA, disciplinare, elaborati progettuali e documenti posti a base dell'affidamento",
+    "gruppo": "affidamento",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Capitolato ed elaborati a base dell'affidamento: per gli affidamenti semplici può bastare il preventivo",
+     "riferimento": "D.Lgs. 36/2023, art. 87"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "05",
+    "cartella": "05_Indizione",
+    "nome": "Indizione",
+    "contenuto": "Determina/decisione a contrarre, atto di indizione della procedura",
+    "gruppo": "affidamento",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "Affidamento diretto: la decisione sta nell'atto unico di affidamento (fase 23)",
+     "riferimento": "D.Lgs. 36/2023, art. 17 c. 2"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "06",
+    "cartella": "06_Pubblicazioni",
+    "nome": "Pubblicazioni",
+    "contenuto": "Bandi, avvisi, avviso esplorativo/indagine di mercato, esiti pubblicati",
+    "gruppo": "affidamento",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "L'avviso sui risultati è dovuto anche per gli affidamenti diretti; di solito sta sul sito e non in cartella",
+     "riferimento": "D.Lgs. 36/2023, artt. 28 e 50 c. 9"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "08",
+    "cartella": "08_Invito",
+    "nome": "Invito",
+    "contenuto": "Lettera/mail d'invito, richiesta di preventivo, disponibilità",
+    "gruppo": "affidamento",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Affidamento diretto: la richiesta di preventivo non è obbligatoria, ma documenta la scelta",
+     "riferimento": "D.Lgs. 36/2023, art. 50 c. 1"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "09",
+    "cartella": "09_CIG_CUP",
+    "nome": "CIG CUP",
+    "contenuto": "Acquisizione di CIG e CUP, schede ANAC",
+    "gruppo": "affidamento",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "CIG per ogni contratto; CUP se è un investimento",
+     "riferimento": "L. 136/2010, art. 3; L. 3/2003, art. 11"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "10",
+    "cartella": "10_Quesiti",
+    "nome": "Quesiti",
+    "contenuto": "Chiarimenti richiesti dagli operatori e risposte",
+    "gruppo": "affidamento",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se gli operatori hanno chiesto chiarimenti",
+     "riferimento": "D.Lgs. 36/2023, art. 88"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "12",
+    "cartella": "12_Busta_Amm",
+    "nome": "Busta Amm",
+    "contenuto": "Busta amministrativa dell'operatore: DGUE, dichiarazioni, patto di integrità, tracciabilità",
+    "gruppo": "affidamento",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Dichiarazioni dell'operatore sui requisiti e sulla tracciabilità",
+     "riferimento": "D.Lgs. 36/2023, artt. 17 c. 2 e 52"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "13",
+    "cartella": "13_Busta_Tec",
+    "nome": "Busta Tec",
+    "contenuto": "Offerta tecnica; se più d'una, una sottocartella per offerente",
+    "gruppo": "affidamento",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "Affidamento diretto: nessuna offerta tecnica da valutare",
+     "riferimento": "D.Lgs. 36/2023, art. 108"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "14",
+    "cartella": "14_Busta_Eco",
+    "nome": "Busta Eco",
+    "contenuto": "Offerta economica, preventivi ricevuti; se più d'una, una sottocartella per offerente. Se c'è una sola fase di offerta si usa solo questa",
+    "gruppo": "affidamento",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Preventivo o offerta economica",
+     "riferimento": "D.Lgs. 36/2023, art. 17 c. 2"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "16",
+    "cartella": "16_Commissione",
+    "nome": "Commissione",
+    "contenuto": "Nomina della commissione giudicatrice, dichiarazioni e curricula dei commissari",
+    "gruppo": "affidamento",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "Affidamento diretto: nessuna commissione",
+     "riferimento": "D.Lgs. 36/2023, artt. 51 e 93"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "17",
+    "cartella": "17_Seggio_Gara",
+    "nome": "Seggio Gara",
+    "contenuto": "Nomina del seggio di gara e dichiarazioni dei componenti",
+    "gruppo": "affidamento",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "Affidamento diretto: nessun seggio di gara",
+     "riferimento": "D.Lgs. 36/2023, art. 93"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "18",
+    "cartella": "18_Verbali",
+    "nome": "Verbali",
+    "contenuto": "Verbali di gara (sedute pubbliche e riservate); sostituisce 18_Moduli",
+    "gruppo": "affidamento",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "Affidamento diretto: nessuna seduta di gara",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "20",
+    "cartella": "20_Controlli",
+    "nome": "Controlli",
+    "contenuto": "Controlli dei requisiti presso altri enti: casellario, DURC, Agenzia delle Entrate, casse previdenziali, ANAC, visura camerale",
+    "gruppo": "affidamento",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Verifica dei requisiti prima dell'affidamento o dell'aggiudicazione",
+     "riferimento": "D.Lgs. 36/2023, artt. 17 c. 5, 94, 95 e 99"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "21",
+    "cartella": "21_Soccorso",
+    "nome": "Soccorso",
+    "contenuto": "Soccorso istruttorio: richieste di integrazione e risposte",
+    "gruppo": "affidamento",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se mancano documenti o dichiarazioni",
+     "riferimento": "D.Lgs. 36/2023, art. 101"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "23",
+    "cartella": "23_Aggiudicazione",
+    "nome": "Aggiudicazione",
+    "contenuto": "Atto di aggiudicazione/affidamento: determina, provvedimento, delibera, decreto",
+    "gruppo": "affidamento",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Atto unico con oggetto, importo, contraente, ragioni della scelta e requisiti",
+     "riferimento": "D.Lgs. 36/2023, art. 17 c. 2"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "25",
+    "cartella": "25_Deroghe",
+    "nome": "Deroghe",
+    "contenuto": "Richieste e autorizzazioni di deroga",
+    "gruppo": "affidamento",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se si deroga alla rotazione: va motivato",
+     "riferimento": "D.Lgs. 36/2023, art. 49"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "26",
+    "cartella": "26_Accesso_Atti",
+    "nome": "Accesso Atti",
+    "contenuto": "Richieste di accesso agli atti e relativi riscontri; solo se c'è una richiesta, in qualsiasi momento",
+    "gruppo": "affidamento",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se c'è una richiesta di accesso",
+     "riferimento": "D.Lgs. 36/2023, artt. 35 e 36"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "29",
+    "cartella": "29_Contratto",
+    "nome": "Contratto",
+    "contenuto": "Contratto/lettera contratto, cauzione, polizze",
+    "gruppo": "affidamento",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Forma scritta, a pena di nullità; negli affidamenti diretti basta lo scambio di lettere, anche per PEC. Garanzia definitiva: sotto soglia si può non chiedere, con motivazione; se chiesta è il 5%",
+     "riferimento": "D.Lgs. 36/2023, artt. 18 e 53"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "31",
+    "cartella": "31_DOCFAP",
+    "nome": "DOCFAP",
+    "contenuto": "Documento di fattibilità delle alternative progettuali (D.Lgs. 36/2023, allegato I.7)",
+    "gruppo": "progettazione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Confronto tra alternative: dipende dall'importo e dal tipo di opera",
+     "riferimento": "D.Lgs. 36/2023, allegato I.7, art. 2"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "32",
+    "cartella": "32_DIP",
+    "nome": "DIP",
+    "contenuto": "Documento di indirizzo alla progettazione (D.Lgs. 36/2023, allegato I.7)",
+    "gruppo": "progettazione",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Lo redige il RUP prima di affidare la progettazione; la verifica del progetto si fa rispetto a questo documento",
+     "riferimento": "D.Lgs. 36/2023, artt. 41 c. 3 e 42, allegato I.7"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "33",
+    "cartella": "33_PFTE",
+    "nome": "PFTE",
+    "contenuto": "Progetto di fattibilità tecnico-economica (anche preliminare e definitivo dei codici precedenti)",
+    "gruppo": "progettazione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Primo livello di progettazione: serve, tranne che per la manutenzione. Dai dati del contratto non si capisce se lo è",
+     "riferimento": "D.Lgs. 36/2023, art. 41 cc. 1 e 5"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "34",
+    "cartella": "34_Esecutivo",
+    "nome": "Esecutivo",
+    "contenuto": "Progetto esecutivo",
+    "gruppo": "progettazione",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Progetto esecutivo a base dei lavori",
+     "riferimento": "D.Lgs. 36/2023, art. 41 c. 1"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "35",
+    "cartella": "35_Verifica",
+    "nome": "Verifica",
+    "contenuto": "Verifica del progetto (rapporti di verifica, controdeduzioni)",
+    "gruppo": "progettazione",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Verifica del progetto rispetto al documento di indirizzo e alle norme",
+     "riferimento": "D.Lgs. 36/2023, art. 42"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "36",
+    "cartella": "36_Validazione",
+    "nome": "Validazione",
+    "contenuto": "Validazione del progetto (verbale di validazione)",
+    "gruppo": "progettazione",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Atto firmato dal RUP con gli esiti della verifica",
+     "riferimento": "D.Lgs. 36/2023, art. 42 c. 4"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "37",
+    "cartella": "37_Pareri",
+    "nome": "Pareri",
+    "contenuto": "Pareri di enti",
+    "gruppo": "progettazione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se servono pareri o autorizzazioni di altri enti",
+     "riferimento": "D.Lgs. 36/2023, art. 38"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "40",
+    "cartella": "40_Professionisti",
+    "nome": "Professionisti",
+    "contenuto": "Riferimenti a progettista, CSE, DL, collaudatore ecc. (solo lavori)",
+    "gruppo": "esecuzione",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Direttore dei lavori prima dell'avvio; coordinatore per l'esecuzione se ci sono più imprese",
+     "riferimento": "D.Lgs. 36/2023, art. 114 c. 2; D.Lgs. 81/2008, art. 90"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "41",
+    "cartella": "41_Modifiche",
+    "nome": "Modifiche",
+    "contenuto": "Modifiche contrattuali",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se il contratto si modifica",
+     "riferimento": "D.Lgs. 36/2023, art. 120"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "42",
+    "cartella": "42_Opzioni",
+    "nome": "Opzioni",
+    "contenuto": "Attivazione di opzioni e integrazioni previste dal contratto",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se si usa un'opzione prevista dal contratto",
+     "riferimento": "D.Lgs. 36/2023, art. 120 c. 1 lett. a"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "43",
+    "cartella": "43_Varianti",
+    "nome": "Varianti",
+    "contenuto": "Varianti",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se c'è una variante in corso d'opera",
+     "riferimento": "D.Lgs. 36/2023, art. 120"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "44",
+    "cartella": "44_Ordini",
+    "nome": "Ordini",
+    "contenuto": "Ordinativi aggiuntivi (es. ordini integrativi sotto una convenzione); diversi dagli ordini di servizio all'affidatario, che stanno in 48_Esecuzione",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se ci sono ordinativi aggiuntivi",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "45",
+    "cartella": "45_Fatture",
+    "nome": "Fatture",
+    "contenuto": "Fatture e pagamenti del contratto (per i lavori la contabilità resta in 49_Contab)",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Per i lavori le fatture stanno di norma in 49_Contab",
+     "riferimento": "D.Lgs. 36/2023, art. 125"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "47",
+    "cartella": "47_Consegna",
+    "nome": "Consegna",
+    "contenuto": "Verbale di consegna lavori / avvio",
+    "gruppo": "esecuzione",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Verbale di consegna, di norma entro 45 giorni dalla stipula: fa decorrere il termine dei lavori",
+     "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 3"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "48",
+    "cartella": "48_Esecuzione",
+    "nome": "Esecuzione",
+    "contenuto": "Ordini di servizio, corrispondenza, verbali, documenti di esecuzione",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Ordini di servizio, verbali e corrispondenza, se ci sono",
+     "riferimento": "D.Lgs. 36/2023, art. 114"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "49",
+    "cartella": "49_Contab",
+    "nome": "Contab",
+    "contenuto": "Contabilità: certificati di pagamento, SAL, fatture",
+    "gruppo": "esecuzione",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Stati di avanzamento, certificati di pagamento e conto finale",
+     "riferimento": "D.Lgs. 36/2023, artt. 115 e 125, allegato II.14, art. 12"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "50",
+    "cartella": "50_Subaffidamenti",
+    "nome": "Subaffidamenti",
+    "contenuto": "Subaffidamenti (comunicati)",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se ci sono subcontratti che non sono subappalto: vanno comunicati prima di iniziare",
+     "riferimento": "D.Lgs. 36/2023, art. 119 c. 2"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "51",
+    "cartella": "51_Subappalti",
+    "nome": "Subappalti",
+    "contenuto": "Subappalti (verificati)",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se c'è subappalto: serve l'autorizzazione",
+     "riferimento": "D.Lgs. 36/2023, art. 119"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "52",
+    "cartella": "52_Proroghe",
+    "nome": "Proroghe",
+    "contenuto": "Proroghe dei termini",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se l'operatore chiede una proroga",
+     "riferimento": "D.Lgs. 36/2023, art. 121 c. 8"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "53",
+    "cartella": "53_Sospensioni",
+    "nome": "Sospensioni",
+    "contenuto": "Verbali di sospensione e ripresa",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se l'esecuzione è stata sospesa",
+     "riferimento": "D.Lgs. 36/2023, art. 121"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "54",
+    "cartella": "54_Ultimazione",
+    "nome": "Ultimazione",
+    "contenuto": "Certificato di ultimazione",
+    "gruppo": "esecuzione",
+    "stato": "FATTA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Certificato del direttore dei lavori: da qui decorrono i termini del CRE e del collaudo",
+     "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 1 c. 2 lett. t"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": true,
+    "documenti": 1,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "56",
+    "cartella": "56_Allacci",
+    "nome": "Allacci",
+    "contenuto": "Richieste e pratiche di allaccio",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se servono allacci",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "57",
+    "cartella": "57_Scia_VVF",
+    "nome": "Scia VVF",
+    "contenuto": "SCIA e pratiche Vigili del Fuoco",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se c'è un'attività soggetta ai controlli dei Vigili del fuoco",
+     "riferimento": "D.P.R. 151/2011, art. 4"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "58",
+    "cartella": "58_Doc_Tecnica",
+    "nome": "Doc Tecnica",
+    "contenuto": "Solo documentazione tecnica: DiCo, as-built",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Dichiarazioni di conformità se si toccano impianti, e disegni come costruito",
+     "riferimento": "D.M. 37/2008, art. 7"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "59",
+    "cartella": "59_Prove_Verifiche",
+    "nome": "Prove Verifiche",
+    "contenuto": "Prove, controlli in corso di esecuzione e verifiche manuali (es. fatture da liquidare); 20_Controlli resta per i requisiti dell'affidamento",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Prove e controlli in corso di esecuzione, se previsti",
+     "riferimento": "D.Lgs. 36/2023, art. 116 c. 11"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "91",
+    "cartella": "91_CRE",
+    "nome": "CRE",
+    "contenuto": "Certificato di regolare esecuzione",
+    "gruppo": "chiusura",
+    "stato": "DA_FARE",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Lavori fino a 1 milione di euro: l'ente può scegliere il CRE al posto del collaudo. Lo emette il direttore dei lavori, lo conferma il RUP, entro 3 mesi dall'ultimazione.",
+     "riferimento": "D.Lgs. 36/2023, art. 116 c. 7 e allegato II.14, art. 28"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "93",
+    "cartella": "93_Reg_Esec",
+    "nome": "Reg Esec",
+    "contenuto": "Regolare esecuzione in chiusura: atti e documenti collegati",
+    "gruppo": "chiusura",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Atti collegati alla regolare esecuzione, se ci sono",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "95",
+    "cartella": "95_Collaudo",
+    "nome": "Collaudo",
+    "contenuto": "Collaudo / verifica di conformità, svincolo cauzione",
+    "gruppo": "chiusura",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "C'è o è stato scelto il certificato di regolare esecuzione",
+     "riferimento": "D.Lgs. 36/2023, art. 116 c. 7 e allegato II.14, art. 28"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "97",
+    "cartella": "97_Consegna_Finale",
+    "nome": "Consegna Finale",
+    "contenuto": "Consegna finale all'impresa di manutenzione: verbale, istruzioni, schede e documenti per la manutenzione",
+    "gruppo": "chiusura",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Consegna a chi fa la manutenzione, se previsto",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "98",
+    "cartella": "98_Revoca",
+    "nome": "Revoca",
+    "contenuto": "Revoca o annullamento della procedura",
+    "gruppo": "chiusura",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se la procedura è revocata o annullata",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "99",
+    "cartella": "99_Archivio",
+    "nome": "Archivio",
+    "contenuto": "Versioni superate, materiale obsoleto",
+    "gruppo": "archivio",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "Raccolta di materiale, non è un adempimento",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   }
+  ],
+  "riepilogo": {
+   "fatta": 3,
+   "saltata": 13,
+   "da_fare": 1,
+   "non_necessaria": 8,
+   "secondo_casi": 27,
+   "necessarie": 16,
+   "necessarie_fatte": 2
+  },
+  "avvisi": [
+   "Cartelle con un nome che non è una fase, non lette: 09_Atto"
+  ],
+  "cartella_trovata": true,
+  "modificabile": true
+ },
+ "fasi/54": {
+  "fase": {
+   "codice": "54",
+   "cartella": "54_Ultimazione",
+   "nome": "Ultimazione",
+   "contenuto": "Certificato di ultimazione",
+   "gruppo": "esecuzione",
+   "stato": "FATTA",
+   "necessita": "NECESSARIA",
+   "regola": {
+    "esito": "NECESSARIA",
+    "motivo": "Certificato del direttore dei lavori: da qui decorrono i termini del CRE e del collaudo",
+    "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 1 c. 2 lett. t"
+   },
+   "scelta_utente": false,
+   "necessaria_scelta": null,
+   "completata_scelta": null,
+   "motivo_scelta": null,
+   "cartella_creata": true,
+   "documenti": 1,
+   "atti": 0,
+   "corrispondenza": 0
+  },
+  "documenti": [
+   {
+    "percorso": "54_Ultimazione/Certificato ultimazione 2025-09-30.pdf",
+    "nome": "Certificato ultimazione 2025-09-30.pdf",
+    "sottocartella": null,
+    "modificato_il": "2026-12-23"
+   }
+  ],
+  "atti": [],
+  "corrispondenza": []
+ },
+ "fasi/20": {
+  "fase": {
+   "codice": "20",
+   "cartella": "20_Controlli",
+   "nome": "Controlli",
+   "contenuto": "Controlli dei requisiti presso altri enti: casellario, DURC, Agenzia delle Entrate, casse previdenziali, ANAC, visura camerale",
+   "gruppo": "affidamento",
+   "stato": "SALTATA",
+   "necessita": "NECESSARIA",
+   "regola": {
+    "esito": "NECESSARIA",
+    "motivo": "Verifica dei requisiti prima dell'affidamento o dell'aggiudicazione",
+    "riferimento": "D.Lgs. 36/2023, artt. 17 c. 5, 94, 95 e 99"
+   },
+   "scelta_utente": false,
+   "necessaria_scelta": null,
+   "completata_scelta": null,
+   "motivo_scelta": null,
+   "cartella_creata": false,
+   "documenti": 0,
+   "atti": 0,
+   "corrispondenza": 0
+  },
+  "documenti": [],
+  "atti": [],
+  "corrispondenza": []
+ },
+ "fasi/00": {
+  "fase": {
+   "codice": "00",
+   "cartella": "00_Corrisp",
+   "nome": "Corrisp",
+   "contenuto": "Corrispondenza con operatori economici, uffici ed enti non legata a una fase precisa; può servire in qualsiasi momento",
+   "gruppo": "affidamento",
+   "stato": "FATTA",
+   "necessita": "SECONDO_CASI",
+   "regola": {
+    "esito": "SECONDO_CASI",
+    "motivo": "Corrispondenza non legata a una fase: può esserci o no",
+    "riferimento": ""
+   },
+   "scelta_utente": false,
+   "necessaria_scelta": null,
+   "completata_scelta": null,
+   "motivo_scelta": null,
+   "cartella_creata": true,
+   "documenti": 1,
+   "atti": 0,
+   "corrispondenza": 1
+  },
+  "documenti": [
+   {
+    "percorso": "00_Corrisp/Lettera.txt",
+    "nome": "Lettera.txt",
+    "sottocartella": null,
+    "modificato_il": "2026-12-23"
+   }
+  ],
+  "atti": [],
+  "corrispondenza": [
+   {
+    "id": 1,
+    "contratto_id": "1",
+    "verso": "U",
+    "data": "2026-03-02",
+    "data_testo": "02/03/2026",
+    "fonte_data": "protocollo",
+    "numero": 1000,
+    "anno": 2026,
+    "protocollo": "1000/2026",
+    "oggetto": "Richiesta",
+    "corrispondente": null,
+    "email": false,
+    "da_verificare": false,
+    "esito_protocollo": null,
+    "riservato": false,
+    "collegata": false,
+    "esclusa": false,
+    "corretta": [],
+    "nota": null,
+    "citati": [],
+    "documenti": [
+     {
+      "id": "13a28c10-e16b-4db2-98ec-affcfa95f85a",
+      "nome": "Lettera.txt",
+      "fase": "00_Corrisp",
+      "formato": "txt"
+     }
+    ],
+    "allegati_protocollo": [],
+    "in_risposta_a": null,
+    "risposte": []
+   }
+  ]
+ },
+ "attivita": {
+  "contratto": {
+   "id": "1",
+   "codice": "25L07",
+   "titolo": "Sostituzione caldaia della sede di Riccione",
+   "operatore": "Edilcostruzioni Romagna S.r.l.",
+   "stato": "esecuzione",
+   "famiglia": "affidamento",
+   "lavori": true
+  },
+  "affidamento": {
+   "natura": "lavori",
+   "codice": "36/2023",
+   "procedura": "diretto",
+   "importo": 90000.0,
+   "manutenzione": null,
+   "soglia_europea": 5538000.0
+  },
+  "attivita": [
+   {
+    "tipo": "documento",
+    "data": "2025-03-01",
+    "data_testo": "01/03/2025",
+    "certa": true,
+    "titolo": "Modulo RUP 2025-03-01",
+    "etichetta": "Documento",
+    "fase": "01",
+    "file": "01_Istruttoria/Modulo RUP 2025-03-01.pdf",
+    "bozza_id": null,
+    "lettera": null,
+    "verso": null
+   },
+   {
+    "tipo": "dato",
+    "data": "2025-03-14",
+    "data_testo": "14/03/2025",
+    "certa": true,
+    "titolo": "Determina di affidamento n. 1234 (importo contrattuale 90.000,00 €)",
+    "etichetta": "Affidamento",
+    "fase": null,
+    "file": null,
+    "bozza_id": null,
+    "lettera": null,
+    "verso": null
+   },
+   {
+    "tipo": "dato",
+    "data": "2025-04-01",
+    "data_testo": "01/04/2025",
+    "certa": true,
+    "titolo": "Inizio del contratto",
+    "etichetta": "Inizio / consegna",
+    "fase": null,
+    "file": null,
+    "bozza_id": null,
+    "lettera": null,
+    "verso": null
+   },
+   {
+    "tipo": "documento",
+    "data": "2025-09-30",
+    "data_testo": "30/09/2025",
+    "certa": true,
+    "titolo": "Certificato ultimazione 2025-09-30",
+    "etichetta": "Ultimazione",
+    "fase": "54",
+    "file": "54_Ultimazione/Certificato ultimazione 2025-09-30.pdf",
+    "bozza_id": null,
+    "lettera": null,
+    "verso": null
+   },
+   {
+    "tipo": "corrispondenza",
+    "data": "2026-03-02",
+    "data_testo": "02/03/2026",
+    "certa": true,
+    "titolo": "Richiesta",
+    "etichetta": "Inviata",
+    "fase": "00",
+    "file": null,
+    "bozza_id": null,
+    "lettera": {
+     "id": 1,
+     "contratto_id": "1",
+     "verso": "U",
+     "data": "2026-03-02",
+     "data_testo": "02/03/2026",
+     "fonte_data": "protocollo",
+     "numero": 1000,
+     "anno": 2026,
+     "protocollo": "1000/2026",
+     "oggetto": "Richiesta",
+     "corrispondente": null,
+     "email": false,
+     "da_verificare": false,
+     "esito_protocollo": null,
+     "riservato": false,
+     "collegata": false,
+     "esclusa": false,
+     "corretta": [],
+     "nota": null,
+     "citati": [],
+     "documenti": [
+      {
+       "id": "13a28c10-e16b-4db2-98ec-affcfa95f85a",
+       "nome": "Lettera.txt",
+       "fase": "00_Corrisp",
+       "formato": "txt"
+      }
+     ],
+     "allegati_protocollo": [],
+     "in_risposta_a": null,
+     "risposte": []
+    },
+    "verso": "U"
+   },
+   {
+    "tipo": "dato",
+    "data": "2026-12-23",
+    "data_testo": "23/12/2026",
+    "certa": true,
+    "titolo": "Importo contrattuale: 38500 → 90000",
+    "etichetta": "Modifica contrattuale",
+    "fase": null,
+    "file": null,
+    "bozza_id": null,
+    "lettera": null,
+    "verso": null
+   }
+  ],
+  "fasi": [
+   {
+    "codice": "00",
+    "cartella": "00_Corrisp",
+    "nome": "Corrisp",
+    "contenuto": "Corrispondenza con operatori economici, uffici ed enti non legata a una fase precisa; può servire in qualsiasi momento",
+    "gruppo": "affidamento",
+    "stato": "FATTA",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Corrispondenza non legata a una fase: può esserci o no",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": true,
+    "documenti": 1,
+    "atti": 0,
+    "corrispondenza": 1
+   },
+   {
+    "codice": "01",
+    "cartella": "01_Istruttoria",
+    "nome": "Istruttoria",
+    "contenuto": "Modulo rup, dichiarazioni RUP/DEC (conflitto d'interessi), preventivo",
+    "gruppo": "affidamento",
+    "stato": "FATTA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Nomina del RUP e dichiarazioni di assenza di conflitto di interessi",
+     "riferimento": "D.Lgs. 36/2023, artt. 15 e 16"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": true,
+    "documenti": 1,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "02",
+    "cartella": "02_Normativa",
+    "nome": "Normativa",
+    "contenuto": "Normativa, circolari, esempi di atti riferiti al contratto (in futuro passerà all'assistente di AURA)",
+    "gruppo": "affidamento",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "Raccolta di materiale, non è un adempimento",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "03",
+    "cartella": "03_Allegati",
+    "nome": "Allegati",
+    "contenuto": "CSA, disciplinare, elaborati progettuali e documenti posti a base dell'affidamento",
+    "gruppo": "affidamento",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Capitolato ed elaborati a base dell'affidamento: per gli affidamenti semplici può bastare il preventivo",
+     "riferimento": "D.Lgs. 36/2023, art. 87"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "05",
+    "cartella": "05_Indizione",
+    "nome": "Indizione",
+    "contenuto": "Determina/decisione a contrarre, atto di indizione della procedura",
+    "gruppo": "affidamento",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "Affidamento diretto: la decisione sta nell'atto unico di affidamento (fase 23)",
+     "riferimento": "D.Lgs. 36/2023, art. 17 c. 2"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "06",
+    "cartella": "06_Pubblicazioni",
+    "nome": "Pubblicazioni",
+    "contenuto": "Bandi, avvisi, avviso esplorativo/indagine di mercato, esiti pubblicati",
+    "gruppo": "affidamento",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "L'avviso sui risultati è dovuto anche per gli affidamenti diretti; di solito sta sul sito e non in cartella",
+     "riferimento": "D.Lgs. 36/2023, artt. 28 e 50 c. 9"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "08",
+    "cartella": "08_Invito",
+    "nome": "Invito",
+    "contenuto": "Lettera/mail d'invito, richiesta di preventivo, disponibilità",
+    "gruppo": "affidamento",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Affidamento diretto: la richiesta di preventivo non è obbligatoria, ma documenta la scelta",
+     "riferimento": "D.Lgs. 36/2023, art. 50 c. 1"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "09",
+    "cartella": "09_CIG_CUP",
+    "nome": "CIG CUP",
+    "contenuto": "Acquisizione di CIG e CUP, schede ANAC",
+    "gruppo": "affidamento",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "CIG per ogni contratto; CUP se è un investimento",
+     "riferimento": "L. 136/2010, art. 3; L. 3/2003, art. 11"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "10",
+    "cartella": "10_Quesiti",
+    "nome": "Quesiti",
+    "contenuto": "Chiarimenti richiesti dagli operatori e risposte",
+    "gruppo": "affidamento",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se gli operatori hanno chiesto chiarimenti",
+     "riferimento": "D.Lgs. 36/2023, art. 88"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "12",
+    "cartella": "12_Busta_Amm",
+    "nome": "Busta Amm",
+    "contenuto": "Busta amministrativa dell'operatore: DGUE, dichiarazioni, patto di integrità, tracciabilità",
+    "gruppo": "affidamento",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Dichiarazioni dell'operatore sui requisiti e sulla tracciabilità",
+     "riferimento": "D.Lgs. 36/2023, artt. 17 c. 2 e 52"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "13",
+    "cartella": "13_Busta_Tec",
+    "nome": "Busta Tec",
+    "contenuto": "Offerta tecnica; se più d'una, una sottocartella per offerente",
+    "gruppo": "affidamento",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "Affidamento diretto: nessuna offerta tecnica da valutare",
+     "riferimento": "D.Lgs. 36/2023, art. 108"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "14",
+    "cartella": "14_Busta_Eco",
+    "nome": "Busta Eco",
+    "contenuto": "Offerta economica, preventivi ricevuti; se più d'una, una sottocartella per offerente. Se c'è una sola fase di offerta si usa solo questa",
+    "gruppo": "affidamento",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Preventivo o offerta economica",
+     "riferimento": "D.Lgs. 36/2023, art. 17 c. 2"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "16",
+    "cartella": "16_Commissione",
+    "nome": "Commissione",
+    "contenuto": "Nomina della commissione giudicatrice, dichiarazioni e curricula dei commissari",
+    "gruppo": "affidamento",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "Affidamento diretto: nessuna commissione",
+     "riferimento": "D.Lgs. 36/2023, artt. 51 e 93"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "17",
+    "cartella": "17_Seggio_Gara",
+    "nome": "Seggio Gara",
+    "contenuto": "Nomina del seggio di gara e dichiarazioni dei componenti",
+    "gruppo": "affidamento",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "Affidamento diretto: nessun seggio di gara",
+     "riferimento": "D.Lgs. 36/2023, art. 93"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "18",
+    "cartella": "18_Verbali",
+    "nome": "Verbali",
+    "contenuto": "Verbali di gara (sedute pubbliche e riservate); sostituisce 18_Moduli",
+    "gruppo": "affidamento",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "Affidamento diretto: nessuna seduta di gara",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "20",
+    "cartella": "20_Controlli",
+    "nome": "Controlli",
+    "contenuto": "Controlli dei requisiti presso altri enti: casellario, DURC, Agenzia delle Entrate, casse previdenziali, ANAC, visura camerale",
+    "gruppo": "affidamento",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Verifica dei requisiti prima dell'affidamento o dell'aggiudicazione",
+     "riferimento": "D.Lgs. 36/2023, artt. 17 c. 5, 94, 95 e 99"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "21",
+    "cartella": "21_Soccorso",
+    "nome": "Soccorso",
+    "contenuto": "Soccorso istruttorio: richieste di integrazione e risposte",
+    "gruppo": "affidamento",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se mancano documenti o dichiarazioni",
+     "riferimento": "D.Lgs. 36/2023, art. 101"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "23",
+    "cartella": "23_Aggiudicazione",
+    "nome": "Aggiudicazione",
+    "contenuto": "Atto di aggiudicazione/affidamento: determina, provvedimento, delibera, decreto",
+    "gruppo": "affidamento",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Atto unico con oggetto, importo, contraente, ragioni della scelta e requisiti",
+     "riferimento": "D.Lgs. 36/2023, art. 17 c. 2"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "25",
+    "cartella": "25_Deroghe",
+    "nome": "Deroghe",
+    "contenuto": "Richieste e autorizzazioni di deroga",
+    "gruppo": "affidamento",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se si deroga alla rotazione: va motivato",
+     "riferimento": "D.Lgs. 36/2023, art. 49"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "26",
+    "cartella": "26_Accesso_Atti",
+    "nome": "Accesso Atti",
+    "contenuto": "Richieste di accesso agli atti e relativi riscontri; solo se c'è una richiesta, in qualsiasi momento",
+    "gruppo": "affidamento",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se c'è una richiesta di accesso",
+     "riferimento": "D.Lgs. 36/2023, artt. 35 e 36"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "29",
+    "cartella": "29_Contratto",
+    "nome": "Contratto",
+    "contenuto": "Contratto/lettera contratto, cauzione, polizze",
+    "gruppo": "affidamento",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Forma scritta, a pena di nullità; negli affidamenti diretti basta lo scambio di lettere, anche per PEC. Garanzia definitiva: sotto soglia si può non chiedere, con motivazione; se chiesta è il 5%",
+     "riferimento": "D.Lgs. 36/2023, artt. 18 e 53"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "31",
+    "cartella": "31_DOCFAP",
+    "nome": "DOCFAP",
+    "contenuto": "Documento di fattibilità delle alternative progettuali (D.Lgs. 36/2023, allegato I.7)",
+    "gruppo": "progettazione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Confronto tra alternative: dipende dall'importo e dal tipo di opera",
+     "riferimento": "D.Lgs. 36/2023, allegato I.7, art. 2"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "32",
+    "cartella": "32_DIP",
+    "nome": "DIP",
+    "contenuto": "Documento di indirizzo alla progettazione (D.Lgs. 36/2023, allegato I.7)",
+    "gruppo": "progettazione",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Lo redige il RUP prima di affidare la progettazione; la verifica del progetto si fa rispetto a questo documento",
+     "riferimento": "D.Lgs. 36/2023, artt. 41 c. 3 e 42, allegato I.7"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "33",
+    "cartella": "33_PFTE",
+    "nome": "PFTE",
+    "contenuto": "Progetto di fattibilità tecnico-economica (anche preliminare e definitivo dei codici precedenti)",
+    "gruppo": "progettazione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Primo livello di progettazione: serve, tranne che per la manutenzione. Dai dati del contratto non si capisce se lo è",
+     "riferimento": "D.Lgs. 36/2023, art. 41 cc. 1 e 5"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "34",
+    "cartella": "34_Esecutivo",
+    "nome": "Esecutivo",
+    "contenuto": "Progetto esecutivo",
+    "gruppo": "progettazione",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Progetto esecutivo a base dei lavori",
+     "riferimento": "D.Lgs. 36/2023, art. 41 c. 1"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "35",
+    "cartella": "35_Verifica",
+    "nome": "Verifica",
+    "contenuto": "Verifica del progetto (rapporti di verifica, controdeduzioni)",
+    "gruppo": "progettazione",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Verifica del progetto rispetto al documento di indirizzo e alle norme",
+     "riferimento": "D.Lgs. 36/2023, art. 42"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "36",
+    "cartella": "36_Validazione",
+    "nome": "Validazione",
+    "contenuto": "Validazione del progetto (verbale di validazione)",
+    "gruppo": "progettazione",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Atto firmato dal RUP con gli esiti della verifica",
+     "riferimento": "D.Lgs. 36/2023, art. 42 c. 4"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "37",
+    "cartella": "37_Pareri",
+    "nome": "Pareri",
+    "contenuto": "Pareri di enti",
+    "gruppo": "progettazione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se servono pareri o autorizzazioni di altri enti",
+     "riferimento": "D.Lgs. 36/2023, art. 38"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "40",
+    "cartella": "40_Professionisti",
+    "nome": "Professionisti",
+    "contenuto": "Riferimenti a progettista, CSE, DL, collaudatore ecc. (solo lavori)",
+    "gruppo": "esecuzione",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Direttore dei lavori prima dell'avvio; coordinatore per l'esecuzione se ci sono più imprese",
+     "riferimento": "D.Lgs. 36/2023, art. 114 c. 2; D.Lgs. 81/2008, art. 90"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "41",
+    "cartella": "41_Modifiche",
+    "nome": "Modifiche",
+    "contenuto": "Modifiche contrattuali",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se il contratto si modifica",
+     "riferimento": "D.Lgs. 36/2023, art. 120"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "42",
+    "cartella": "42_Opzioni",
+    "nome": "Opzioni",
+    "contenuto": "Attivazione di opzioni e integrazioni previste dal contratto",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se si usa un'opzione prevista dal contratto",
+     "riferimento": "D.Lgs. 36/2023, art. 120 c. 1 lett. a"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "43",
+    "cartella": "43_Varianti",
+    "nome": "Varianti",
+    "contenuto": "Varianti",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se c'è una variante in corso d'opera",
+     "riferimento": "D.Lgs. 36/2023, art. 120"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "44",
+    "cartella": "44_Ordini",
+    "nome": "Ordini",
+    "contenuto": "Ordinativi aggiuntivi (es. ordini integrativi sotto una convenzione); diversi dagli ordini di servizio all'affidatario, che stanno in 48_Esecuzione",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se ci sono ordinativi aggiuntivi",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "45",
+    "cartella": "45_Fatture",
+    "nome": "Fatture",
+    "contenuto": "Fatture e pagamenti del contratto (per i lavori la contabilità resta in 49_Contab)",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Per i lavori le fatture stanno di norma in 49_Contab",
+     "riferimento": "D.Lgs. 36/2023, art. 125"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "47",
+    "cartella": "47_Consegna",
+    "nome": "Consegna",
+    "contenuto": "Verbale di consegna lavori / avvio",
+    "gruppo": "esecuzione",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Verbale di consegna, di norma entro 45 giorni dalla stipula: fa decorrere il termine dei lavori",
+     "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 3"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "48",
+    "cartella": "48_Esecuzione",
+    "nome": "Esecuzione",
+    "contenuto": "Ordini di servizio, corrispondenza, verbali, documenti di esecuzione",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Ordini di servizio, verbali e corrispondenza, se ci sono",
+     "riferimento": "D.Lgs. 36/2023, art. 114"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "49",
+    "cartella": "49_Contab",
+    "nome": "Contab",
+    "contenuto": "Contabilità: certificati di pagamento, SAL, fatture",
+    "gruppo": "esecuzione",
+    "stato": "SALTATA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Stati di avanzamento, certificati di pagamento e conto finale",
+     "riferimento": "D.Lgs. 36/2023, artt. 115 e 125, allegato II.14, art. 12"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "50",
+    "cartella": "50_Subaffidamenti",
+    "nome": "Subaffidamenti",
+    "contenuto": "Subaffidamenti (comunicati)",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se ci sono subcontratti che non sono subappalto: vanno comunicati prima di iniziare",
+     "riferimento": "D.Lgs. 36/2023, art. 119 c. 2"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "51",
+    "cartella": "51_Subappalti",
+    "nome": "Subappalti",
+    "contenuto": "Subappalti (verificati)",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se c'è subappalto: serve l'autorizzazione",
+     "riferimento": "D.Lgs. 36/2023, art. 119"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "52",
+    "cartella": "52_Proroghe",
+    "nome": "Proroghe",
+    "contenuto": "Proroghe dei termini",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se l'operatore chiede una proroga",
+     "riferimento": "D.Lgs. 36/2023, art. 121 c. 8"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "53",
+    "cartella": "53_Sospensioni",
+    "nome": "Sospensioni",
+    "contenuto": "Verbali di sospensione e ripresa",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se l'esecuzione è stata sospesa",
+     "riferimento": "D.Lgs. 36/2023, art. 121"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "54",
+    "cartella": "54_Ultimazione",
+    "nome": "Ultimazione",
+    "contenuto": "Certificato di ultimazione",
+    "gruppo": "esecuzione",
+    "stato": "FATTA",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Certificato del direttore dei lavori: da qui decorrono i termini del CRE e del collaudo",
+     "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 1 c. 2 lett. t"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": true,
+    "documenti": 1,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "56",
+    "cartella": "56_Allacci",
+    "nome": "Allacci",
+    "contenuto": "Richieste e pratiche di allaccio",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se servono allacci",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "57",
+    "cartella": "57_Scia_VVF",
+    "nome": "Scia VVF",
+    "contenuto": "SCIA e pratiche Vigili del Fuoco",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se c'è un'attività soggetta ai controlli dei Vigili del fuoco",
+     "riferimento": "D.P.R. 151/2011, art. 4"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "58",
+    "cartella": "58_Doc_Tecnica",
+    "nome": "Doc Tecnica",
+    "contenuto": "Solo documentazione tecnica: DiCo, as-built",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Dichiarazioni di conformità se si toccano impianti, e disegni come costruito",
+     "riferimento": "D.M. 37/2008, art. 7"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "59",
+    "cartella": "59_Prove_Verifiche",
+    "nome": "Prove Verifiche",
+    "contenuto": "Prove, controlli in corso di esecuzione e verifiche manuali (es. fatture da liquidare); 20_Controlli resta per i requisiti dell'affidamento",
+    "gruppo": "esecuzione",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Prove e controlli in corso di esecuzione, se previsti",
+     "riferimento": "D.Lgs. 36/2023, art. 116 c. 11"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "91",
+    "cartella": "91_CRE",
+    "nome": "CRE",
+    "contenuto": "Certificato di regolare esecuzione",
+    "gruppo": "chiusura",
+    "stato": "DA_FARE",
+    "necessita": "NECESSARIA",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Lavori fino a 1 milione di euro: l'ente può scegliere il CRE al posto del collaudo. Lo emette il direttore dei lavori, lo conferma il RUP, entro 3 mesi dall'ultimazione.",
+     "riferimento": "D.Lgs. 36/2023, art. 116 c. 7 e allegato II.14, art. 28"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "93",
+    "cartella": "93_Reg_Esec",
+    "nome": "Reg Esec",
+    "contenuto": "Regolare esecuzione in chiusura: atti e documenti collegati",
+    "gruppo": "chiusura",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Atti collegati alla regolare esecuzione, se ci sono",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "95",
+    "cartella": "95_Collaudo",
+    "nome": "Collaudo",
+    "contenuto": "Collaudo / verifica di conformità, svincolo cauzione",
+    "gruppo": "chiusura",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "C'è o è stato scelto il certificato di regolare esecuzione",
+     "riferimento": "D.Lgs. 36/2023, art. 116 c. 7 e allegato II.14, art. 28"
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "97",
+    "cartella": "97_Consegna_Finale",
+    "nome": "Consegna Finale",
+    "contenuto": "Consegna finale all'impresa di manutenzione: verbale, istruzioni, schede e documenti per la manutenzione",
+    "gruppo": "chiusura",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Consegna a chi fa la manutenzione, se previsto",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "98",
+    "cartella": "98_Revoca",
+    "nome": "Revoca",
+    "contenuto": "Revoca o annullamento della procedura",
+    "gruppo": "chiusura",
+    "stato": "SECONDO_CASI",
+    "necessita": "SECONDO_CASI",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Solo se la procedura è revocata o annullata",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   },
+   {
+    "codice": "99",
+    "cartella": "99_Archivio",
+    "nome": "Archivio",
+    "contenuto": "Versioni superate, materiale obsoleto",
+    "gruppo": "archivio",
+    "stato": "NON_NECESSARIA",
+    "necessita": "NON_NECESSARIA",
+    "regola": {
+     "esito": "NON_NECESSARIA",
+     "motivo": "Raccolta di materiale, non è un adempimento",
+     "riferimento": ""
+    },
+    "scelta_utente": false,
+    "necessaria_scelta": null,
+    "completata_scelta": null,
+    "motivo_scelta": null,
+    "cartella_creata": false,
+    "documenti": 0,
+    "atti": 0,
+    "corrispondenza": 0
+   }
+  ],
+  "riepilogo": {
+   "fatta": 3,
+   "saltata": 13,
+   "da_fare": 1,
+   "non_necessaria": 8,
+   "secondo_casi": 27,
+   "necessarie": 16,
+   "necessarie_fatte": 2
+  },
+  "avvisi": [
+   "Cartelle con un nome che non è una fase, non lette: 09_Atto"
+  ]
+ },
+ "economico": {
+  "contratto": {
+   "id": "1",
+   "codice": "25L07",
+   "titolo": "Sostituzione caldaia della sede di Riccione",
+   "operatore": "Edilcostruzioni Romagna S.r.l.",
+   "stato": "esecuzione",
+   "famiglia": "affidamento",
+   "lavori": true
+  },
+  "affidamento": {
+   "natura": "lavori",
+   "codice": "36/2023",
+   "procedura": "diretto",
+   "importo": 90000.0,
+   "manutenzione": null,
+   "soglia_europea": 5538000.0
+  },
+  "riepilogo": {
+   "importo_base": 100000.0,
+   "importo_contratto": 90000.0,
+   "ribasso": 10.0,
+   "oneri_sicurezza": null,
+   "manodopera": null,
+   "opzioni_previste": null,
+   "opzioni_attivate": null,
+   "varianti": 5000.0,
+   "varianti_percentuale": 5.56,
+   "revisione_prezzi": null,
+   "importo_aggiornato": 95000.0,
+   "importo_finale": 95000.0,
+   "ordinato": null,
+   "contabilizzato": null,
+   "contabilizzato_percentuale": null,
+   "pagato": 30000.0,
+   "da_pagare": 65000.0,
+   "penali": null,
+   "altre_spese": null,
+   "incentivi": null,
+   "iva_percentuale": null,
+   "importo_con_iva": null,
+   "incarichi": 8900.0,
+   "numero_incarichi": 1,
+   "costo_complessivo": 103900.0,
+   "avvisi": []
+  },
+  "voci": [
+   {
+    "id": 1,
+    "tipo": "variante",
+    "data": "2025-06-10",
+    "numero": null,
+    "descrizione": "Maggiori opere",
+    "importo": 5000.0,
+    "bozza_id": null,
+    "doppia": false,
+    "etichetta": "Variante"
+   },
+   {
+    "id": 2,
+    "tipo": "pagamento",
+    "data": "2025-07-10",
+    "numero": "1",
+    "descrizione": null,
+    "importo": 30000.0,
+    "bozza_id": null,
+    "doppia": false,
+    "etichetta": "Certificato di pagamento o fattura"
+   }
+  ],
+  "incarichi": [
+   {
+    "id": 1,
+    "tipo_ruolo": "Direttore dei lavori",
+    "titolo": "DL caldaia Riccione",
+    "nome": "Studio Tecnico Rossi",
+    "interno": false,
+    "contratto_id": "4",
+    "contratto": "23I34",
+    "oggetto": "Direzione lavori e CSE caldaia Riccione",
+    "stato": "verifica",
+    "data_inizio": null,
+    "data_fine": null,
+    "compenso": 8900.0,
+    "importo_dal_contratto": true
+   },
+   {
+    "id": 2,
+    "tipo_ruolo": "Coordinatore per la sicurezza in esecuzione",
+    "titolo": "CSE caldaia Riccione",
+    "nome": "Studio Tecnico Rossi",
+    "interno": false,
+    "contratto_id": "4",
+    "contratto": "23I34",
+    "oggetto": "Direzione lavori e CSE caldaia Riccione",
+    "stato": "verifica",
+    "data_inizio": null,
+    "data_fine": null,
+    "compenso": 8900.0,
+    "importo_dal_contratto": true
+   }
+  ],
+  "tipi": [
+   {
+    "codice": "variante",
+    "nome": "Variante"
+   },
+   {
+    "codice": "modifica",
+    "nome": "Modifica contrattuale"
+   },
+   {
+    "codice": "opzione",
+    "nome": "Opzione attivata"
+   },
+   {
+    "codice": "sal",
+    "nome": "Stato di avanzamento (importo progressivo)"
+   },
+   {
+    "codice": "pagamento",
+    "nome": "Certificato di pagamento o fattura"
+   },
+   {
+    "codice": "anticipazione",
+    "nome": "Anticipazione"
+   },
+   {
+    "codice": "revisione_prezzi",
+    "nome": "Revisione prezzi"
+   },
+   {
+    "codice": "penale",
+    "nome": "Penale"
+   },
+   {
+    "codice": "altro",
+    "nome": "Altra spesa"
+   }
+  ],
+  "modificabile": true
+ },
+ "certificato": {
+  "contratto": {
+   "id": "1",
+   "codice": "25L07",
+   "titolo": "Sostituzione caldaia della sede di Riccione",
+   "operatore": "Edilcostruzioni Romagna S.r.l.",
+   "stato": "esecuzione",
+   "famiglia": "affidamento",
+   "lavori": true
+  },
+  "affidamento": {
+   "natura": "lavori",
+   "codice": "36/2023",
+   "procedura": "diretto",
+   "importo": 90000.0,
+   "manutenzione": null,
+   "soglia_europea": 5538000.0
+  },
+  "certificato": {
+   "tipo": "cre",
+   "nome": "Certificato di regolare esecuzione",
+   "motivo": "Lavori fino a 1 milione di euro: l'ente può scegliere il CRE al posto del collaudo.",
+   "riferimento": "D.Lgs. 36/2023, art. 116 c. 7 e allegato II.14, art. 28",
+   "chi": "Lo emette il direttore dei lavori, lo conferma il RUP",
+   "termine": "entro 3 mesi dall'ultimazione",
+   "scadenza": "2025-12-30",
+   "fase": "91"
+  },
+  "scelta_ammessa": true,
+  "esclusioni_richieste": false,
+  "esclusioni": [
+   {
+    "chiave": "classe_uso",
+    "testo": "Opera nuova o esistente in classe d'uso III o IV (non vale per la manutenzione)",
+    "valore": null
+   },
+   {
+    "chiave": "strutture_complesse",
+    "testo": "Opera soprattutto strutturale, non usuale o con calcoli e verifiche complessi",
+    "valore": null
+   },
+   {
+    "chiave": "sismica",
+    "testo": "Miglioramento o adeguamento sismico",
+    "valore": null
+   },
+   {
+    "chiave": "ppp",
+    "testo": "Finanza di progetto, locazione finanziaria, contratto di disponibilità, contraente generale",
+    "valore": null
+   },
+   {
+    "chiave": "rup_progettista_dl",
+    "testo": "Il RUP è stato anche progettista o direttore dei lavori",
+    "valore": null
+   }
+  ],
+  "dati": {
+   "data_consegna": "2025-04-01",
+   "data_ultimazione": "2025-09-30",
+   "data_certificato": null,
+   "giorni_sospensione": null,
+   "giorni_proroga": null
+  },
+  "importo_finale": 95000.0,
+  "tipo_scelto": null,
+  "proposte": {
+   "data_consegna": {
+    "data": "2025-04-01",
+    "fonte": "dati del contratto",
+    "conflitto": false
+   },
+   "data_ultimazione": {
+    "data": "2025-09-30",
+    "fonte": "54_Ultimazione/Certificato ultimazione 2025-09-30.pdf",
+    "conflitto": false
+   }
+  },
+  "tempo": null,
+  "controlli": [
+   {
+    "nome": "Contratto firmato",
+    "esito": false,
+    "dove": "Fase 29"
+   },
+   {
+    "nome": "Verbale di consegna",
+    "esito": false,
+    "dove": "Fase 47"
+   },
+   {
+    "nome": "Data di consegna",
+    "esito": true,
+    "dove": "Dati per il certificato"
+   },
+   {
+    "nome": "Data di ultimazione",
+    "esito": true,
+    "dove": "Dati per il certificato"
+   },
+   {
+    "nome": "Certificato di ultimazione",
+    "esito": true,
+    "dove": "Fase 54"
+   },
+   {
+    "nome": "Contabilità in cartella",
+    "esito": false,
+    "dove": "Fase 49"
+   },
+   {
+    "nome": "Conto finale: importo finale",
+    "esito": true,
+    "dove": "Dati per il certificato"
+   },
+   {
+    "nome": "Direttore dei lavori",
+    "esito": true,
+    "dove": "Scheda Collegamenti"
+   },
+   {
+    "nome": "Dichiarazioni di conformità e disegni finali",
+    "esito": false,
+    "dove": "Fase 58: controllare"
+   }
+  ],
+  "economico": {
+   "importo_base": 100000.0,
+   "importo_contratto": 90000.0,
+   "ribasso": 10.0,
+   "oneri_sicurezza": null,
+   "manodopera": null,
+   "opzioni_previste": null,
+   "opzioni_attivate": null,
+   "varianti": 5000.0,
+   "varianti_percentuale": 5.56,
+   "revisione_prezzi": null,
+   "importo_aggiornato": 95000.0,
+   "importo_finale": 95000.0,
+   "ordinato": null,
+   "contabilizzato": null,
+   "contabilizzato_percentuale": null,
+   "pagato": 30000.0,
+   "da_pagare": 65000.0,
+   "penali": null,
+   "altre_spese": null,
+   "incentivi": null,
+   "iva_percentuale": null,
+   "importo_con_iva": null,
+   "incarichi": 8900.0,
+   "numero_incarichi": 1,
+   "costo_complessivo": 103900.0,
+   "avvisi": []
+  },
+  "modelli": [
+   {
+    "id": "49022ad5-430b-417b-ae77-6379f3e25b91",
+    "codice": "AURA_CERTIFICATO_REGOLARE_ESECUZIONE",
+    "titolo": "Certificato di regolare esecuzione",
+    "fase": "91",
+    "fase_id": "c2b79544-fc53-4b3e-a0d6-ad91cd346977",
+    "adatto": true
+   }
+  ],
+  "bozze": [],
+  "modificabile": true
+ },
+ "collegamenti": {
+  "contratto": {
+   "id": "1",
+   "codice": "25L07",
+   "titolo": "Sostituzione caldaia della sede di Riccione",
+   "operatore": "Edilcostruzioni Romagna S.r.l.",
+   "stato": "esecuzione",
+   "famiglia": "affidamento",
+   "lavori": true
+  },
+  "affidamento": {
+   "natura": "lavori",
+   "codice": "36/2023",
+   "procedura": "diretto",
+   "importo": 90000.0,
+   "manutenzione": null,
+   "soglia_europea": 5538000.0
+  },
+  "lavori": true,
+  "modificabile": true,
+  "ruoli": [
+   {
+    "codice": "DLL",
+    "nome": "Direttore dei lavori",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Uno per ogni contratto di lavori, nominato prima dell'avvio",
+     "riferimento": "D.Lgs. 36/2023, art. 114 c. 2"
+    },
+    "incarichi": [
+     {
+      "id": 1,
+      "tipo_ruolo": "Direttore dei lavori",
+      "titolo": "DL caldaia Riccione",
+      "nome": "Studio Tecnico Rossi",
+      "interno": false,
+      "contratto_id": "4",
+      "contratto": "23I34",
+      "oggetto": "Direzione lavori e CSE caldaia Riccione",
+      "stato": "verifica",
+      "data_inizio": null,
+      "data_fine": null,
+      "compenso": 8900.0,
+      "importo_dal_contratto": true
+     }
+    ],
+    "nel_contratto": null
+   },
+   {
+    "codice": "CSP",
+    "nome": "Coordinatore per la sicurezza in progettazione",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Se è prevista più di un'impresa, anche non contemporanea",
+     "riferimento": "D.Lgs. 81/2008, art. 90 c. 3"
+    },
+    "incarichi": [],
+    "nel_contratto": null
+   },
+   {
+    "codice": "CSE",
+    "nome": "Coordinatore per la sicurezza in esecuzione",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Se è prevista più di un'impresa, anche non contemporanea",
+     "riferimento": "D.Lgs. 81/2008, art. 90 c. 4"
+    },
+    "incarichi": [
+     {
+      "id": 2,
+      "tipo_ruolo": "Coordinatore per la sicurezza in esecuzione",
+      "titolo": "CSE caldaia Riccione",
+      "nome": "Studio Tecnico Rossi",
+      "interno": false,
+      "contratto_id": "4",
+      "contratto": "23I34",
+      "oggetto": "Direzione lavori e CSE caldaia Riccione",
+      "stato": "verifica",
+      "data_inizio": null,
+      "data_fine": null,
+      "compenso": 8900.0,
+      "importo_dal_contratto": true
+     }
+    ],
+    "nel_contratto": null
+   },
+   {
+    "codice": "PROG",
+    "nome": "Progettista",
+    "regola": {
+     "esito": "NECESSARIA",
+     "motivo": "Progettista, interno o esterno",
+     "riferimento": "D.Lgs. 36/2023, art. 41"
+    },
+    "incarichi": [],
+    "nel_contratto": null
+   },
+   {
+    "codice": "COLL",
+    "nome": "Collaudatore",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Se si fa il collaudo, o per il collaudo statico delle strutture",
+     "riferimento": "D.Lgs. 36/2023, art. 116"
+    },
+    "incarichi": [],
+    "nel_contratto": null
+   },
+   {
+    "codice": "DO",
+    "nome": "Direttore operativo",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Se il direttore dei lavori ha un ufficio",
+     "riferimento": ""
+    },
+    "incarichi": [],
+    "nel_contratto": null
+   },
+   {
+    "codice": "IC",
+    "nome": "Ispettore di cantiere",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Se il direttore dei lavori ha un ufficio",
+     "riferimento": ""
+    },
+    "incarichi": [],
+    "nel_contratto": null
+   },
+   {
+    "codice": "VER",
+    "nome": "Verificatore del progetto",
+    "regola": {
+     "esito": "SECONDO_CASI",
+     "motivo": "Verifica del progetto: può farla il RUP o l'ufficio nei casi ammessi; mai chi ha progettato",
+     "riferimento": "D.Lgs. 36/2023, art. 42 e allegato I.7"
+    },
+    "incarichi": [],
+    "nel_contratto": null
+   }
+  ],
+  "serviti": [],
+  "tipi": [
+   "Collaudatore",
+   "Coordinatore per la sicurezza in esecuzione",
+   "Coordinatore per la sicurezza in progettazione",
+   "Direttore dei lavori",
+   "Direttore dell'esecuzione del contratto",
+   "Direttore operativo",
+   "Impresa affidataria",
+   "Ispettore di cantiere",
+   "Progettista",
+   "Responsabile unico del progetto",
+   "Verificatore del progetto"
+  ]
+ },
+ "collegamenti/candidati": [
+  {
+   "id": "4",
+   "codice": "23I34",
+   "oggetto": "Direzione lavori e CSE caldaia Riccione",
+   "operatore": "Studio Tecnico Rossi",
+   "importo": 8900.0,
+   "anno": 2023,
+   "professionale": false,
+   "stesso_cup": true
+  },
+  {
+   "id": "3",
+   "codice": "25S11",
+   "oggetto": "Contratto applicativo verde Ravenna 2025",
+   "operatore": "Edilcostruzioni Romagna S.r.l.",
+   "importo": 42000.0,
+   "anno": 2025,
+   "professionale": false,
+   "stesso_cup": false
+  },
+  {
+   "id": "2",
+   "codice": "24S05",
+   "oggetto": "Accordo quadro per la manutenzione del verde",
+   "operatore": null,
+   "importo": 250000.0,
+   "anno": 2024,
+   "professionale": false,
+   "stesso_cup": false
+  }
+ ],
+ "incarico": {
+  "contratto": {
+   "id": "4",
+   "codice": "23I34",
+   "titolo": "Direzione lavori e CSE caldaia Riccione",
+   "operatore": "Studio Tecnico Rossi",
+   "stato": "verifica",
+   "famiglia": "servizio_professionale",
+   "lavori": false
+  },
+  "affidamento": {
+   "natura": "servizi_intellettuali",
+   "codice": "36/2023",
+   "procedura": "diretto",
+   "importo": 8900.0,
+   "manutenzione": null,
+   "soglia_europea": 216000.0
+  },
+  "lavori": false,
+  "modificabile": true,
+  "serviti": [
+   {
+    "id": 1,
+    "tipo_ruolo": "Direttore dei lavori",
+    "contratto_id": "1",
+    "contratto": "25L07",
+    "oggetto": "Sostituzione caldaia della sede di Riccione"
+   },
+   {
+    "id": 2,
+    "tipo_ruolo": "Coordinatore per la sicurezza in esecuzione",
+    "contratto_id": "1",
+    "contratto": "25L07",
+    "oggetto": "Sostituzione caldaia della sede di Riccione"
+   }
+  ],
+  "ruoli": []
+ },
+ "corrispondenza": {
+  "righe": [
+   {
+    "id": 1,
+    "contratto_id": "1",
+    "verso": "U",
+    "data": "2026-03-02",
+    "data_testo": "02/03/2026",
+    "fonte_data": "protocollo",
+    "numero": 1000,
+    "anno": 2026,
+    "protocollo": "1000/2026",
+    "oggetto": "Richiesta",
+    "corrispondente": null,
+    "email": false,
+    "da_verificare": false,
+    "esito_protocollo": null,
+    "riservato": false,
+    "collegata": false,
+    "esclusa": false,
+    "corretta": [],
+    "nota": null,
+    "citati": [],
+    "documenti": [
+     {
+      "id": "13a28c10-e16b-4db2-98ec-affcfa95f85a",
+      "nome": "Lettera.txt",
+      "fase": "00_Corrisp",
+      "formato": "txt"
+     }
+    ],
+    "allegati_protocollo": [],
+    "in_risposta_a": null,
+    "risposte": [],
+    "contratto": "25L07 - Sostituzione caldaia della sede di Riccione"
+   }
+  ],
+  "conteggi": {
+   "E": 0,
+   "U": 1,
+   "I": 0,
+   "": 0
+  },
+  "da_verificare": 0,
+  "limitato": false,
+  "senza_contratti": false,
+  "protocollo_attivo": false,
+  "in_corso": false
+ },
+ "corrispondenza_tutti": {
+  "righe": [
+   {
+    "id": 1,
+    "contratto_id": "1",
+    "verso": "U",
+    "data": "2026-03-02",
+    "data_testo": "02/03/2026",
+    "fonte_data": "protocollo",
+    "numero": 1000,
+    "anno": 2026,
+    "protocollo": "1000/2026",
+    "oggetto": "Richiesta",
+    "corrispondente": null,
+    "email": false,
+    "da_verificare": false,
+    "esito_protocollo": null,
+    "riservato": false,
+    "collegata": false,
+    "esclusa": false,
+    "corretta": [],
+    "nota": null,
+    "citati": [],
+    "documenti": [
+     {
+      "id": "13a28c10-e16b-4db2-98ec-affcfa95f85a",
+      "nome": "Lettera.txt",
+      "fase": "00_Corrisp",
+      "formato": "txt"
+     }
+    ],
+    "allegati_protocollo": [],
+    "in_risposta_a": null,
+    "risposte": [],
+    "contratto": "25L07 - Sostituzione caldaia della sede di Riccione"
+   }
+  ],
+  "conteggi": {
+   "E": 0,
+   "U": 1,
+   "I": 0,
+   "": 0
+  },
+  "da_verificare": 0,
+  "limitato": false,
+  "senza_contratti": false,
+  "protocollo_attivo": false,
+  "in_corso": false
+ },
+ "protocollo_stato": {
+  "attivo": false,
+  "in_corso": false,
+  "ultimo_giro": null,
+  "errore": false,
+  "messaggio": null,
+  "ricerca_libera": true,
+  "strumenti": [
+   {
+    "nome": "cerca_corrispondenza",
+    "titolo": "Cerca nella corrispondenza",
+    "descrizione": "Lettere, PEC ed e-mail dei contratti, in ingresso e in uscita, per contratto, verso, periodo e parole di oggetto, corrispondente, numero di protocollo o nome del file."
+   },
+   {
+    "nome": "cronologia_contratto",
+    "titolo": "Corrispondenza di un contratto",
+    "descrizione": "Tutti gli scambi di un contratto in ordine di data, con protocollo, mittente o destinatario, oggetto, file e la lettera a cui rispondono."
+   },
+   {
+    "nome": "scheda_protocollo",
+    "titolo": "Registrazione di protocollo",
+    "descrizione": "Dati di un numero di protocollo collegato a un contratto di AURA."
+   },
+   {
+    "nome": "verifica_protocollo",
+    "titolo": "Verifica un numero di protocollo",
+    "descrizione": "Chiede al protocollo se il numero esiste e se la data concorda. Non dice di che cosa tratta."
+   },
+   {
+    "nome": "lettere_senza_risposta",
+    "titolo": "Lettere senza risposta",
+    "descrizione": "Lettere di un contratto (ricevute, o inviate con verso «uscita») che nessuna lettera successiva cita."
+   },
+   {
+    "nome": "stato_protocollo",
+    "titolo": "Stato del collegamento",
+    "descrizione": "Collegamento al protocollo, ultimo aggiornamento, righe trovate e da verificare."
+   }
+  ],
+  "scambi": 1,
+  "trovati_nel_protocollo": 0,
+  "non_trovati": 0,
+  "non_concordanti": 0
+ },
+ "protocollo_impostazioni": {
+  "attivo": false,
+  "cid_impostato": false,
+  "operazioni": [],
+  "mancanti": [],
+  "in_corso": false
+ }
+}

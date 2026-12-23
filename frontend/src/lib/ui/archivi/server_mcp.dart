@@ -6,6 +6,7 @@ import '../crediti.dart';
 import '../permessi.dart';
 import 'strumenti_server_mcp.dart'; // A5: classificazione degli strumenti (mikeoss/strumenti)
 import 'anac.dart';
+import 'protocollo.dart';
 import 'siseps.dart';
 
 /// Archivi → Server MCP (AURA, 29/11/2026): i server Model Context Protocol che danno ad AURA dati
@@ -47,6 +48,7 @@ class _ServerMcpPanelState extends State<ServerMcpPanel> {
   static IconData _icona(String codice) => switch (codice) {
     'zornade' => Icons.map_outlined,
     'anac' => Icons.gavel_outlined,
+    'protocollo' => Icons.confirmation_number_outlined,
     'specialistica' => Icons.school_outlined,
     'siseps' => Icons.local_hospital_outlined,
     'energia' => Icons.bolt_outlined,
@@ -97,6 +99,8 @@ class _ServerMcpPanelState extends State<ServerMcpPanel> {
               '«Energia» dà in sola lettura sedi, APE e diagnosi, impianti, consumi, CER e pratiche GSE degli archivi di '
                   'AURA (contenitore mcp-energia), senza nominativi. Li legge chiunque usi l\'assistente, anche senza permessi '
                   'sulla voce Energia. Si attiva qui a mano dopo aver avviato il contenitore.',
+              '«Protocollo» cerca nella corrispondenza dei contratti e controlla i numeri nel protocollo '
+                  'informatico, in sola lettura (contenitore mcp-protocollo). Indirizzo e utenza si scrivono nella sua scheda.',
               'Interno o esterno: un server esterno riceve dati che escono dall\'ente, perciò ogni richiesta passa '
                   'dal controllo delle uscite (Amministrazione → Riservatezza) e resta nel registro. I server nuovi '
                   'sono esterni; interno solo se gira nella rete dell\'ente.',
@@ -326,6 +330,8 @@ class _SchedaServerState extends State<_SchedaServer> {
         if (s['codice'] == 'siseps') const SisepsPanel(),
         // ANAC (22/12/2026): copia locale dei contratti dell'ente
         if (s['codice'] == 'anac') const AnacPanel(),
+        // Protocollo (23/12/2026): web service del protocollo informatico, sola lettura
+        if (s['codice'] == 'protocollo') const ProtocolloPanel(),
         CreditiPagina(switch (s['codice']) {
           'normattiva' => const ['normattiva-mcp', 'supergateway', 'normattiva'],
           'zornade' => const ['zornade-mcp'],

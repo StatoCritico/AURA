@@ -39,6 +39,7 @@ def tutto_configurato() -> CV.Contesto:
         cartella_contratti=True,
         webhook_bitrix=True,
         ricerca_web=True,
+        protocollo=True,
     )
 
 
@@ -72,6 +73,7 @@ class Registro(unittest.TestCase):
         self.assertEqual(non_configurate, {
             "patrimonio.visure", "atti.controllo", "atti.assistente", "archivi.monitor_convenzioni",
             "archivi.server_mcp", "archivi.webhook", "archivi.ricerca_web", "trasparenza.verifiche_anac", "amministrazione.rag", "amministrazione.posta",
+            "procedimento.corrispondenza", "procedimento.protocollo",
         })  # fmt: skip
         # facoltativi per scelta: mai arancio
         for chiave in ("amministrazione.riservatezza", "amministrazione.accesso", "home", "atti", "patrimonio.mappa",

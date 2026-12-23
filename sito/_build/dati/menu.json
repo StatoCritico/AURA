@@ -999,6 +999,124 @@
    ]
   },
   {
+   "chiave": "procedimento",
+   "etichetta": "Procedimento",
+   "icona": "account_tree",
+   "descrizione": "Lo stato di un contratto: fasi fatte, saltate e da fare, attività, corrispondenza e protocollo, conti, CRE e collaudo, incarichi collegati ai lavori.",
+   "fonte": "frontend/src/lib/ui/procedimento/procedimento_page.dart",
+   "schede": [
+    {
+     "chiave": "fasi",
+     "etichetta": "Fasi",
+     "permesso": "procedimento.fasi",
+     "icona_material": "account_tree_outlined",
+     "descrizione": "La tabella delle fasi del contratto con i flag (necessaria, cartella, documenti, atti, stato) e il contenuto della fase scelta.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nascondi le facoltative vuote",
+      "Mostra le non necessarie",
+      "Segna come fatta",
+      "Non è necessaria",
+      "Crea la cartella"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "attivita",
+     "etichetta": "Attività",
+     "permesso": "procedimento.attivita",
+     "icona_material": "timeline",
+     "descrizione": "Atti, lettere, documenti e date in sequenza, per data o per fase, con le fasi saltate.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Per data / Per fase",
+      "Filtri per tipo"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "corrispondenza",
+     "etichetta": "Corrispondenza",
+     "permesso": "procedimento.corrispondenza",
+     "icona_material": "swap_horiz",
+     "descrizione": "Lettere, PEC ed e-mail in ingresso e in uscita ricostruite dalle cartelle e dal protocollo; un clic apre il documento.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Ingresso, Uscita, Interna",
+      "Cerca, Dal, Al, Da verificare",
+      "Aggiorna ora",
+      "Da collegare",
+      "CSV"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "protocollo",
+     "etichetta": "Protocollo",
+     "permesso": "procedimento.protocollo",
+     "icona_material": "confirmation_number_outlined",
+     "descrizione": "Stato del collegamento al protocollo informatico, ricerca di un numero e strumenti dell'assistente.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Cerca numero e anno"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "economico",
+     "etichetta": "Riepilogo economico",
+     "permesso": "procedimento.economico",
+     "icona_material": "euro_outlined",
+     "descrizione": "Contratto, varianti, contabilizzato, pagato e costo complessivo con gli incarichi collegati.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Aggiungi una voce"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "certificato",
+     "etichetta": "CRE e collaudo",
+     "permesso": "procedimento.certificato",
+     "icona_material": "verified_outlined",
+     "descrizione": "Il certificato dovuto con il termine, i controlli prima della firma e la redazione dell'atto.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "CRE / Collaudo",
+      "Redigi"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "collegamenti",
+     "etichetta": "Collegamenti",
+     "permesso": "procedimento.collegamenti",
+     "icona_material": "hub_outlined",
+     "descrizione": "I ruoli professionali di un contratto di lavori e gli incarichi e servizi che li coprono.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Scegli i ruoli",
+      "Collega un incarico"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    }
+   ]
+  },
+  {
    "chiave": "manutenzione",
    "etichetta": "Manutenzione",
    "icona": "engineering",

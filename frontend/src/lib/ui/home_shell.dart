@@ -20,6 +20,7 @@ import 'patrimonio/patrimonio_page.dart';
 import 'affitti/affitti_page.dart';
 import 'energia/energia_page.dart';
 import 'prevenzione_incendi/prevenzione_incendi_page.dart';
+import 'procedimento/procedimento_page.dart';
 import 'secondo_fattore.dart' show mostraSecondoFattore; // AURA S1
 import 'assistente/assistente_page.dart';
 import 'atti_page.dart';
@@ -201,7 +202,7 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   /// Le macrovoci del menu, nell'ordine di AURA: Home (AURA-Home), Patrimonio, Contratti, Atti
-  /// (con l'Assistente come ultima scheda), Manutenzione, Prev. incendi, Energia, Archivi, Trasparenza (Verifiche
+  /// (con l'Assistente come ultima scheda), Procedimento, Manutenzione, Prev. incendi, Energia, Archivi, Trasparenza (Verifiche
   /// ANAC, Anticorruzione, Performance), Strumenti (con Ricerche e feedback), Amministrazione.
   ///
   /// Permessi del gruppo (Amministrazione → Organizzazione → Gruppi, chiavi di [vociMenu]): una voce compare se
@@ -235,6 +236,9 @@ class _HomeShellState extends State<HomeShell> {
           contrattoId: _contrattoAtto,
           conversazione: assistente ? _conversazione : null,
         )),
+      // Procedimento (23/12/2026): fasi, attività, corrispondenza, conti, certificati e incarichi di un contratto
+      if (u.vedeVoce('procedimento'))
+        _Voce('procedimento', 'Procedimento', Icons.account_tree_outlined, ProcedimentoPage(scheda: _scheda, contrattoId: _contrattoAtto)),
       // Manutenzione (21/12/2026: Sedi con la mappa 2D/3D e Padiglioni), Prev. incendi, Energia
       if (u.vedeVoce('manutenzione'))
         const _Voce('manutenzione', 'Manutenzione', Icons.engineering_outlined, ManutenzionePage()),

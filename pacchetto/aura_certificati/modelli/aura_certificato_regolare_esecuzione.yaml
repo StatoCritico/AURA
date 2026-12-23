@@ -1,0 +1,249 @@
+# AURA - Modello: certificato di regolare esecuzione (lavori, oppure servizi e forniture).
+#
+# Riferimenti (letti il 23/12/2026):
+#   - D.Lgs. 36/2023, art. 116, comma 7, e allegato II.14, art. 28 (lavori): sostituisce il collaudo fino a 1 milione di euro per
+#     scelta dell'ente e, tra 1 milione e la soglia europea, solo fuori dai casi del comma 1, lettera b); contenuto minimo al
+#     comma 2; lo emette il direttore dei lavori entro tre mesi dall'ultimazione e lo conferma il RUP (comma 3);
+#   - allegato II.14, art. 38 (servizi e forniture): lo emette il direttore dell'esecuzione, lo conferma il RUP;
+#   - allegato II.14, art. 27: saldo e svincolo della garanzia; D.Lgs. 50/2016, art. 102, comma 2, per i contratti precedenti.
+# Classificazione AURA: 91_CRE. Modello di partenza, da sostituire o correggere con quello dell'ufficio.
+
+codice: AURA_CERTIFICATO_REGOLARE_ESECUZIONE
+versione: 1
+titolo: Certificato di regolare esecuzione
+descrizione: >-
+  Certificato di regolare esecuzione di lavori (allegato II.14, art. 28) o di servizi e forniture (art. 38), con la conferma del
+  RUP. Date e importi vengono da Procedimento, scheda CRE e collaudo.
+tipologia_atto: CERTIFICATO
+provvedimento: Certificato di regolare esecuzione
+organo: Direttore dei lavori o dell'esecuzione
+formula_dispositivo: CERTIFICA
+
+classificazione:
+  fasi: ["91"]
+  tipi_contratto: []
+  codici: [D.Lgs. 36/2023, D.Lgs. 50/2016]
+  campo_codice: codice_contratti
+
+domande:
+  - id: codice_applicabile
+    testo: Quale codice dei contratti si applica al contratto?
+    tipo: scelta
+    opzioni:
+      dlgs_36: D.Lgs. 36/2023 (procedure dal 1/7/2023)
+      dlgs_50: D.Lgs. 50/2016 (contratti precedenti)
+    aiuto: Per i contratti applicativi conta l'accordo quadro da cui derivano.
+  - id: oggetto_certificato
+    testo: Che cosa si certifica?
+    tipo: scelta
+    opzioni:
+      lavori: Lavori
+      servizi: Servizi o forniture
+  - id: importo_oltre_milione
+    testo: I lavori superano 1 milione di euro?
+    tipo: si_no
+    se: oggetto_certificato == "lavori"
+  - id: nessuna_esclusione
+    testo: Hai controllato che non ricorra nessuno dei casi che escludono il CRE sopra 1 milione?
+    tipo: si_no
+    se: oggetto_certificato == "lavori" and importo_oltre_milione
+    aiuto: Classe d'uso III o IV (non per la manutenzione), strutture complesse, interventi sismici, partenariato pubblico-privato, RUP anche
+      progettista o direttore dei lavori. Oltre la soglia europea il collaudo è sempre obbligatorio.
+    blocca_se: nessuna_esclusione == false
+    messaggio_blocco: 'Serve il collaudo: usa il modello del certificato di collaudo.'
+  - id: nei_termini
+    testo: La prestazione è finita nei termini, contando sospensioni e proroghe?
+    tipo: si_no
+  - id: ha_cup
+    testo: L'intervento ha un CUP?
+    tipo: si_no
+  - id: ha_atti_aggiuntivi
+    testo: Ci sono varianti o atti aggiuntivi?
+    tipo: si_no
+  - id: ha_sospensioni
+    testo: Ci sono state sospensioni o proroghe?
+    tipo: si_no
+  - id: ha_subappalti
+    testo: Ci sono stati subappalti?
+    tipo: si_no
+  - id: ha_riserve
+    testo: L'esecutore ha iscritto riserve ancora aperte?
+    tipo: si_no
+    aiuto: Vanno decise prima di chiudere la contabilità.
+  - id: eseguito_a_regola
+    testo: La prestazione è stata eseguita a regola d'arte e come previsto dal contratto?
+    tipo: si_no
+    aiuto: Lo deve accertare chi firma il certificato.
+    blocca_se: eseguito_a_regola == false
+    messaggio_blocco: 'Se ci sono difetti il certificato non si può emettere: vanno prima eliminati.'
+
+derivati:
+  chi_emette:
+    - se: oggetto_certificato == "lavori"
+      valore: direttore dei lavori
+    - valore: direttore dell'esecuzione del contratto
+  prestazioni:
+    - se: oggetto_certificato == "lavori"
+      valore: i lavori
+    - valore: le prestazioni
+  titolo_organo:
+    - se: oggetto_certificato == "lavori"
+      valore: IL DIRETTORE DEI LAVORI
+    - valore: IL DIRETTORE DELL'ESECUZIONE DEL CONTRATTO
+  genere:
+    - se: oggetto_certificato == "lavori"
+      valore: i
+    - valore: e
+  rif_norma:
+    - se: codice_applicabile == "dlgs_50"
+      valore: dell'art. 102, comma 2, del D.Lgs. 18 aprile 2016, n. 50
+    - se: oggetto_certificato == "lavori"
+      valore: dell'art. 116, comma 7, del D.Lgs. 31 marzo 2023, n. 36 e dell'art. 28 dell'allegato II.14
+    - valore: dell'art. 116 del D.Lgs. 31 marzo 2023, n. 36 e dell'art. 38 dell'allegato II.14
+
+campi:
+  ente: {etichetta: Azienda, tipo: testo, fonte: ente}
+  unita_operativa: {etichetta: Unità operativa, tipo: testo, fonte: profilo}
+  codice_contratti: {etichetta: Codice dei contratti pubblici applicato, tipo: testo, predefinito: "D.Lgs. 36/2023"}
+  oggetto_contratto: {etichetta: Oggetto del contratto, tipo: testo}
+  cig: {etichetta: CIG, tipo: cig}
+  cup: {etichetta: CUP, tipo: cup, obbligatorio: false}
+  contratto_estremi: {etichetta: Contratto (estremi), tipo: testo}
+  atti_aggiuntivi: {etichetta: Varianti e atti aggiuntivi (estremi e importi), tipo: testo_lungo}
+  operatore_denominazione: {etichetta: Esecutore, tipo: testo}
+  operatore_piva: {etichetta: Codice fiscale o partita IVA dell'esecutore, tipo: codice_fiscale_piva}
+  dl_nome: {etichetta: Direttore dei lavori o dell'esecuzione, tipo: testo}
+  rup: {etichetta: RUP, tipo: testo, fonte: profilo}
+  importo_contratto: {etichetta: "Importo del contratto (euro, IVA esclusa)", tipo: importo}
+  data_consegna_lavori: {etichetta: Data di consegna o di avvio, tipo: data}
+  data_ultimazione: {etichetta: Data di ultimazione, tipo: data}
+  durata_giorni: {etichetta: Durata prevista dal contratto (giorni), tipo: numero}
+  sospensioni_proroghe: {etichetta: Sospensioni e proroghe (periodi e atti), tipo: testo_lungo}
+  penale_ritardo: {etichetta: Giorni di ritardo e penale applicata, tipo: testo}
+  importo_finale: {etichetta: "Importo finale dal conto finale (euro, IVA esclusa)", tipo: importo}
+  importo_pagato: {etichetta: "Importo già pagato (euro, IVA esclusa)", tipo: importo}
+  importo_saldo: {etichetta: "Saldo da pagare (euro, IVA esclusa)", tipo: importo}
+  data_conto_finale: {etichetta: Data del conto finale, tipo: data, obbligatorio: false}
+  subappaltatori: {etichetta: Subappaltatori e prestazioni, tipo: testo_lungo}
+  riserve: {etichetta: Riserve e come sono state decise, tipo: testo_lungo}
+  data_visita: {etichetta: Data dell'ultima visita o verifica, tipo: data}
+  luogo: {etichetta: Luogo, tipo: testo}
+  data_adozione: {etichetta: Data del certificato, tipo: data}
+
+fasi:
+  - numero: 1
+    titolo: Intestazione
+    sezioni:
+      - titolo: Intestazione
+        capoversi:
+          - id: intestazione
+            modificabile: false
+            testo: |-
+              {{ente}}
+              U.O. {{unita_operativa}}
+      - titolo: Oggetto
+        oggetto: true
+        capoversi:
+          - id: oggetto
+            testo: "Certificato di regolare esecuzione - {{oggetto_contratto}} - {{operatore_denominazione}} - CIG {{cig}}"
+      - titolo: Organo
+        capoversi:
+          - id: organo
+            testo: "{{titolo_organo}}"
+
+  - numero: 2
+    titolo: Contratto e svolgimento
+    sezioni:
+      - titolo: Contratto
+        formula: Premesso che
+        capoversi:
+          - id: contratto
+            testo: con contratto {{contratto_estremi}} {{prestazioni}} relativ{{genere}} a "{{oggetto_contratto}}" sono stat{{genere}} affidat{{genere}} a {{operatore_denominazione}} (C.F./P.IVA
+              {{operatore_piva}}) per euro {{importo_contratto}} IVA esclusa;
+          - id: cup
+            se: ha_cup
+            testo: il codice unico di progetto è {{cup}};
+          - id: atti_aggiuntivi
+            se: ha_atti_aggiuntivi
+            testo: "il contratto è stato modificato con i seguenti atti: {{atti_aggiuntivi}};"
+          - id: nessun_atto_aggiuntivo
+            se: not ha_atti_aggiuntivi
+            testo: non ci sono varianti né atti aggiuntivi;
+          - id: responsabili
+            testo: il RUP è {{rup}} e il {{chi_emette}} è {{dl_nome}};
+      - titolo: Tempi
+        formula: Dato atto che
+        capoversi:
+          - id: tempi
+            testo: il contratto prevede {{durata_giorni}} giorni; la consegna è del {{data_consegna_lavori}} e l'ultimazione del {{data_ultimazione}};
+          - id: sospensioni
+            se: ha_sospensioni
+            testo: "ci sono state le seguenti sospensioni e proroghe: {{sospensioni_proroghe}};"
+          - id: in_tempo
+            se: nei_termini
+            testo: "{{prestazioni}} sono stat{{genere}} ultimat{{genere}} nei termini;"
+          - id: ritardo
+            se: not nei_termini
+            testo: "l'ultimazione è avvenuta in ritardo: {{penale_ritardo}};"
+          - id: subappalti
+            se: ha_subappalti
+            testo: "sono stati autorizzati i seguenti subappalti: {{subappaltatori}};"
+      - titolo: Contabilità
+        capoversi:
+          - id: contabilita
+            testo: l'importo finale è di euro {{importo_finale}} IVA esclusa, di cui euro {{importo_pagato}} già pagati e euro {{importo_saldo}} a saldo;
+          - id: riserve
+            se: ha_riserve
+            testo: "l'esecutore ha iscritto le seguenti riserve: {{riserve}};"
+          - id: nessuna_riserva
+            se: not ha_riserve
+            testo: l'esecutore non ha riserve aperte;
+          - id: visita
+            testo: nella visita del {{data_visita}} si è controllato che {{prestazioni}} corrispondono al contratto e agli atti contabili;
+
+  - numero: 3
+    titolo: Certificazione
+    formula: CERTIFICA
+    numerazione: automatica
+    sezioni:
+      - titolo: Certificazione
+        capoversi:
+          - id: d_regolare
+            norme:
+              - urn:nir:stato:decreto.legislativo:2023-03-31;36~art116
+            testo: che, ai sensi {{rif_norma}}, {{prestazioni}} affidat{{genere}} a {{operatore_denominazione}} con il contratto {{contratto_estremi}} sono stat{{genere}} regolarmente eseguit{{genere}};
+          - id: d_saldo
+            testo: che si può pagare a {{operatore_denominazione}} il saldo di euro {{importo_saldo}} oltre IVA e svincolare la garanzia definitiva, se prestata, fatte salve le
+              verifiche previste per i pagamenti;
+          - id: d_responsabilita
+            se: oggetto_certificato == "lavori"
+            testo: che resta ferma la responsabilità dell'esecutore per i difetti dell'opera, anche ai sensi dell'art. 1669 del codice civile.
+
+  - numero: 4
+    titolo: Firme e conferma
+    sezioni:
+      - titolo: Firme
+        capoversi:
+          - id: firma
+            testo: |-
+              {{luogo}}, {{data_adozione}}
+              Il {{chi_emette}}
+              {{dl_nome}}
+              (firmato digitalmente)
+          - id: firma_esecutore
+            testo: |-
+              Per l'esecutore {{operatore_denominazione}}
+              ______________________________
+          - id: conferma_rup
+            testo: |-
+              Il RUP prende atto del certificato e ne conferma la completezza.
+              {{rup}}
+              (firmato digitalmente)
+
+scenari:
+  - nome: Lavori sotto 1 milione, senza varianti
+    risposte: {codice_applicabile: dlgs_36, oggetto_certificato: lavori, importo_oltre_milione: false, nei_termini: true, ha_cup: true, ha_atti_aggiuntivi: false,
+               ha_sospensioni: false, ha_subappalti: false, ha_riserve: false, eseguito_a_regola: true}
+  - nome: Servizi con ritardo
+    risposte: {codice_applicabile: dlgs_36, oggetto_certificato: servizi, nei_termini: false, ha_cup: false, ha_atti_aggiuntivi: true, ha_sospensioni: true,
+               ha_subappalti: true, ha_riserve: true, eseguito_a_regola: true}

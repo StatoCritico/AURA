@@ -28,14 +28,14 @@ SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatez
                     # 22/12/2026: Trasparenza → Obblighi e Contratti pubblicati
                     "trasparenza.obblighi", "trasparenza.contratti",
                     # 23/12/2026: Energia con le schede
-                    *(k for k, _, p in G.VOCI_MENU if p in ("energia", "affitti"))}
+                    *(k for k, _, p in G.VOCI_MENU if p in ("energia", "affitti", "procedimento"))}
 # voci della 0080 che oggi sono principali con schede (le schede prendono il loro permesso)
 DIVENTATE_PRINCIPALI = {"manutenzione", "energia"}
 
 
 class VociMenu(unittest.TestCase):
     def test_principali_nell_ordine_del_menu(self):
-        self.assertEqual(list(G.PRINCIPALI), ["home", "patrimonio", "affitti", "contratti", "atti", "manutenzione",
+        self.assertEqual(list(G.PRINCIPALI), ["home", "patrimonio", "affitti", "contratti", "atti", "procedimento", "manutenzione",
                                               "prevenzione_incendi", "energia",
                                               "archivi", "trasparenza", "strumenti", "amministrazione"])  # fmt: skip
 
@@ -61,6 +61,11 @@ class VociMenu(unittest.TestCase):
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["manutenzione"]], ["Sedi", "Padiglioni"])
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["prevenzione_incendi"]],
                          ["Sedi", "Attività soggette", "Scadenze", "Squadra antincendio", "Elenco DPR 151"])
+        # 23/12/2026: Procedimento nasce con i permessi di Contratti e di «I miei atti»
+        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["procedimento"]],
+                         ["Fasi", "Attività", "Corrispondenza", "Protocollo", "Riepilogo economico", "CRE e collaudo", "Collegamenti"])  # fmt: skip
+        self.assertEqual(G.voci_precedenti("procedimento.fasi"), ("contratti.contratti", "contratti"))
+        self.assertEqual(G.voci_precedenti("procedimento.corrispondenza"), ("atti.miei_atti", "atti"))
         # 22/12/2026: Obblighi e Contratti pubblicati nascono con il permesso della scheda Contratti
         self.assertEqual(G.voci_precedenti("trasparenza.obblighi"), ("contratti.contratti", "contratti"))
         self.assertEqual(G.voci_precedenti("prevenzione_incendi.squadra"), ("manutenzione", "manutenzione.sedi"))

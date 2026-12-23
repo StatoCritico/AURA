@@ -67,6 +67,30 @@ async def _pec_professionista(nome: str | None) -> str | None:
     return o.pec if o is not None else None
 
 
+async def _procedimento(sessione, contratto_id: str) -> dict[str, Any]:
+    """Date e importi per CRE e collaudo dalla voce Procedimento (23/12/2026); {} se non c'è niente."""
+    from decimal import Decimal
+
+    from common.contratti.tipi_ruolo import chiave
+    from common.procedimento.modelli import ProcedimentoDati, ProcedimentoVoce
+    from routers.procedimento import _chiavi_ruolo, _economico, _incarichi, _leggi
+
+    x = await sessione.scalar(select(ProcedimentoDati).where(ProcedimentoDati.ente_id == ente_id(), ProcedimentoDati.contratto_id == contratto_id))
+    voci = await sessione.scalar(select(func.count(ProcedimentoVoce.id)).where(ProcedimentoVoce.ente_id == ente_id(), ProcedimentoVoce.contratto_id == contratto_id,
+                                                                              ProcedimentoVoce.tipo.in_(("variante", "modifica"))))  # fmt: skip
+    if x is None and not voci:
+        return {}
+    d = await _leggi(int(contratto_id))
+    pagato = (await _economico(d))["riepilogo"]["pagato"]
+    finale = x.importo_finale if x is not None else None
+    collaudatori = [i["nome"] for i in await _incarichi(d) if chiave(i["tipo_ruolo"]) in _chiavi_ruolo("COLL")]
+    return {"data_consegna_lavori": x.data_consegna if x else None, "data_ultimazione": x.data_ultimazione if x else None, "importo_finale": finale,
+            "importo_pagato": Decimal(str(pagato)) if pagato is not None else None, "atti_aggiuntivi": bool(voci),
+            "sospensioni": bool(x is not None and (x.giorni_sospensione or x.giorni_proroga)),
+            "importo_saldo": finale - Decimal(str(pagato)) if finale is not None and pagato is not None else None,
+            "collaudatore_nome": ", ".join(collaudatori) or None}  # fmt: skip
+
+
 async def raccogli(sessione, contratto_id: str, codice_appalti: str | None) -> PC.Dati | None:
     c = await _contratto(contratto_id)
     if not c:
@@ -80,6 +104,7 @@ async def raccogli(sessione, contratto_id: str, codice_appalti: str | None) -> P
         esecutrice=await _riga(Operatore, c.get("esecutrice_id")), accordo_quadro=await _riga(Contratto, c.get("padre_id")),
         modulo_rup=modulo, dl_pec=await _pec_professionista(c.get("dec_nome")), cse_pec=await _pec_professionista(c.get("cse_nome")),
     )  # fmt: skip
+    d.procedimento = await _procedimento(sessione, contratto_id)
     if scheda:
         strutture = await _strutture(sessione)
         unita = UO.unita(scheda, strutture)

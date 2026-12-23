@@ -1,0 +1,4 @@
+# Dipendenze dell'immagine mcp-protocollo (server MCP del protocollo e della corrispondenza), con le versioni testate.
+# Il codice viene da mcp-protocollo/src e common (vedi mcp-protocollo/Dockerfile).
+-r ../common/requirements.txt
+uvicorn==0.58.0  # server ASGI dell'applicazione minima (src/servizio.py), nessun framework

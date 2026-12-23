@@ -141,6 +141,7 @@ x-ambiente: &ambiente
   # Prev. incendi: e-mail del lunedì con i rinnovi antincendio entro N giorni (0 = spenta)
   PI_SCADENZE_GIORNI: ${PI_SCADENZE_GIORNI:-180}
   ANAC_ORA: ${ANAC_ORA:-4}  # copia dei contratti ANAC: controllo di notte dopo quest'ora (-1 = spento)
+  CORRISPONDENZA_MINUTI: ${CORRISPONDENZA_MINUTI:-10}  # corrispondenza dei contratti e protocollo: giro ogni tanti minuti (0 = spento)
   # Worker
   WORKER_HEARTBEAT: /tmp/heartbeat
   WORKER_TIMEOUT_MINUTI: "60"
@@ -449,6 +450,32 @@ services:
       ANAC_MCP_ENTE: ${ANAC_MCP_ENTE:-}
       ANAC_MCP_CHIAVE: ${ANAC_MCP_CHIAVE:-}
       ANAC_MCP_INTESTAZIONE: ${ANAC_MCP_INTESTAZIONE:-Authorization}
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+      interval: 60s
+      retries: 3
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  # Server MCP del protocollo e della corrispondenza dei contratti (AURA, mcp-protocollo/; Archivi → Server MCP →
+  # «Protocollo»): sola lettura. Nessuna porta sull'host: http://mcp-protocollo:8000/mcp. Esce solo verso il web
+  # service del protocollo scritto in quella scheda (rete interna dell'ente).
+  #   docker compose --profile mcp build mcp-protocollo && docker compose --profile mcp up -d mcp-protocollo
+  mcp-protocollo:
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-mcp-protocollo:${AURA_VERSIONE:-latest}
+    build: { context: ../.., dockerfile: mcp-protocollo/Dockerfile }
+    <<: [*log, *sicuro]
+    profiles: [mcp]
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti di AURA; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:?manca CHIAVE_CIFRATURA}
+      PROTOCOLLO_MCP_ENTE: ${PROTOCOLLO_MCP_ENTE:-}
+      PROTOCOLLO_MCP_CHIAVE: ${PROTOCOLLO_MCP_CHIAVE:-}
+      PROTOCOLLO_MCP_INTESTAZIONE: ${PROTOCOLLO_MCP_INTESTAZIONE:-Authorization}
     mem_limit: 256m
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]

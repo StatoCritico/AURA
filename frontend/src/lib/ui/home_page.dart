@@ -13,6 +13,8 @@ const _descrizioni = {
   'Archivi': 'Archivi dei documenti e aggiornamenti delle norme da Normattiva.',
   'Atti': 'Redazione degli atti guidata dai modelli, controllo successivo di regolarità, libreria normativa, '
       'modelli e checklist dell\'ente e l\'assistente, che scrive e rivede testi e risponde sui documenti.',
+  'Procedimento': 'Fasi fatte, da fare e saltate di un contratto, attività, corrispondenza e protocollo, riepilogo economico, '
+      'CRE e collaudo, incarichi collegati ai lavori.',
   'Trasparenza': 'Obblighi di pubblicazione con le scadenze, contratti pubblicati sul sito, verifiche ANAC dei dati in '
       'Amministrazione Trasparente, anticorruzione (mappatura dei '
       'processi, rischi e misure) e performance (obiettivi del PIAO).',

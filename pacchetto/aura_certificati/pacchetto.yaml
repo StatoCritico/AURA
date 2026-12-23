@@ -1,0 +1,12 @@
+# Pacchetto AURA: certificati di fine esecuzione (progettazione/aura_procedimento.md). Solo due modelli, da caricare in
+# Archivi -> Pacchetti senza toccare gli altri. Lo zip: python deploy/pacchetto.py crea --cartella pacchetto/aura_certificati
+
+nome: Certificati di regolare esecuzione e di collaudo AURA
+versione: "2026.12-1"  # 23/12/2026
+descrizione: >-
+  Certificato di regolare esecuzione (lavori, servizi e forniture) e certificato di collaudo o di verifica di conformità secondo il
+  D.Lgs. 36/2023, art. 116 e allegato II.14, e il D.Lgs. 50/2016 per i contratti precedenti. Date e importi vengono da Procedimento.
+  Modelli di partenza, da verificare con l'ufficio.
+
+tipologie:
+  - {codice: CERTIFICATO, descrizione: Certificato tecnico, ordine: 50}

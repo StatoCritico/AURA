@@ -3,6 +3,18 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 24/12/2026 – Voce «Procedimento»: fasi, attività, corrispondenza e protocollo, conti, CRE e collaudo, incarichi collegati
+
+- **Procedimento** (0153), fra Atti e Manutenzione, un contratto alla volta: `progettazione/aura_procedimento.md`.
+  - **Fasi**: tabella con necessaria, cartella, documenti, atti e stato (fatta, saltata, da fare). La necessità viene da regole sul codice dei
+    contratti con motivo e articolo; si cambia scrivendo il perché. **Attività**: tutto in sequenza, per data o per fase.
+  - **Riepilogo economico**, **CRE e collaudo** (certificato dovuto, termine, controlli, «Redigi»), **Collegamenti** (ruoli professionali di un lavoro e
+    incarichi che li coprono).
+- **Corrispondenza** in ingresso e in uscita ricostruita da documenti, PEC ed e-mail delle cartelle, con le risposte collegate; il clic apre il file.
+  **Protocollo**: client SOAP in sola lettura per il protocollo di Maggioli e server MCP nuovo `mcp-protocollo`: `progettazione/aura_corrispondenza.md`.
+- Pacchetto `pacchetto/aura_certificati`: certificato di regolare esecuzione e di collaudo, con i dati di Procedimento già scritti.
+- Istruzioni: `deploy/datitec/aggiornamenti/2026-12-24_procedimento.md`.
+
 ## 24/12/2026 – Affitti: documenti già compilati, indice FOI dall'ISTAT, gruppo Patrimonio
 
 - **Documenti** (scheda nuova di Affitti e pulsante «Crea documento» su contratti, aste e offerte): 20 modelli nel pacchetto

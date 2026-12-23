@@ -50,6 +50,7 @@ x-comune: &comune
     TRASPARENZA_EMAIL: ${TRASPARENZA_EMAIL:-1}  # e-mail del lunedì con le scadenze della trasparenza (0 = spenta)
     PI_SCADENZE_GIORNI: ${PI_SCADENZE_GIORNI:-180}  # Prev. incendi: e-mail del lunedì con i rinnovi entro N giorni (0 = spenta)
     ANAC_ORA: ${ANAC_ORA:-4}  # copia dei contratti ANAC: controllo di notte dopo quest'ora (-1 = spento)
+    CORRISPONDENZA_MINUTI: ${CORRISPONDENZA_MINUTI:-10}  # corrispondenza dei contratti e protocollo: giro ogni tanti minuti (0 = spento)
     LLM_ESTERNO_PROVIDER: ${LLM_ESTERNO_PROVIDER:-}
     LLM_ESTERNO_MODEL: ${LLM_ESTERNO_MODEL:-}
     LLM_ESTERNO_BASE_URL: ${LLM_ESTERNO_BASE_URL:-}
@@ -354,6 +355,27 @@ services:
       ANAC_MCP_ENTE: ${ANAC_MCP_ENTE:-}
       ANAC_MCP_CHIAVE: ${ANAC_MCP_CHIAVE:-}
       ANAC_MCP_INTESTAZIONE: ${ANAC_MCP_INTESTAZIONE:-Authorization}
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  # Server MCP del protocollo e della corrispondenza dei contratti (AURA, mcp-protocollo/; Archivi → Server MCP →
+  # «Protocollo»): sola lettura. Nessuna porta sull'host: http://mcp-protocollo:8000/mcp. Esce solo verso il web
+  # service del protocollo scritto in quella scheda (rete interna dell'ente).
+  #   docker compose --profile mcp build mcp-protocollo && docker compose --profile mcp up -d mcp-protocollo
+  mcp-protocollo:
+    container_name: aura-mcp-protocollo
+    build: { context: ., dockerfile: mcp-protocollo/Dockerfile }
+    profiles: [mcp]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti di AURA; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:-sviluppo-locale-non-usare-in-produzione}
+      PROTOCOLLO_MCP_ENTE: ${PROTOCOLLO_MCP_ENTE:-}
+      PROTOCOLLO_MCP_CHIAVE: ${PROTOCOLLO_MCP_CHIAVE:-}
+      PROTOCOLLO_MCP_INTESTAZIONE: ${PROTOCOLLO_MCP_INTESTAZIONE:-Authorization}
     depends_on:
       mysql: { condition: service_healthy }
 

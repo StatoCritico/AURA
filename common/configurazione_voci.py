@@ -68,6 +68,7 @@ class Contesto:
     cartella_contratti: bool = False  # la cartella CONTRATTI esiste ed è una cartella
     webhook_bitrix: bool = False  # un webhook Bitrix24 attivo con indirizzo e mappatura completa
     dati_atti_mancanti: list[str] | None = None  # dati dell'ente chiesti dai modelli attivi e ancora vuoti (None: non letti)
+    protocollo: bool = False  # collegamento al protocollo informatico attivo e con indirizzo
     ricerca_web: bool = False  # motore della ricerca web configurato (chiave, o indirizzo di SearXNG)
 
 
@@ -169,6 +170,13 @@ def ricerca_web(c: Contesto) -> Requisito | None:
                      "Archivi → Ricerca web: motore e chiave (per SearXNG l'indirizzo del server), Salva e Prova")
 
 
+def protocollo_informatico(c: Contesto) -> Requisito | None:
+    if c.protocollo:
+        return None
+    return Requisito("Collegamento al protocollo informatico (indirizzo del web service e accesso)",
+                     "Archivi → Server MCP → Protocollo: indirizzo, utente e ruolo, Prova e attiva")
+
+
 def server_mcp_attivo(c: Contesto) -> Requisito | None:
     if any(s.get("attivo") and s.get("url") for s in c.server_mcp):
         return None
@@ -192,6 +200,10 @@ REGISTRO: dict[str, Voce] = {
     "contratti.presa_in_carico": Voce(limitazioni=(cartella_contratti, posta_in_uscita)),
     "atti.miei_atti": Voce(limitazioni=(cartella_contratti, modello_linguistico)),  # bozze anche senza CONTRATTI (utente, 8/12)
     "atti.controllo": Voce(essenziali=(modello_linguistico,)),
+    "procedimento.fasi": Voce(limitazioni=(cartella_contratti,)),
+    "procedimento.attivita": Voce(limitazioni=(cartella_contratti,)),
+    "procedimento.corrispondenza": Voce(essenziali=(cartella_contratti,)),
+    "procedimento.protocollo": Voce(essenziali=(protocollo_informatico,)),
     "atti.assistente": Voce(essenziali=(modello_linguistico,), limitazioni=(rag,)),
     "archivi.popola": Voce(limitazioni=(zornade,)),
     "archivi.aggiornamenti": Voce(limitazioni=(posta_in_uscita,)),  # avvisi normativi via email
@@ -298,6 +310,15 @@ async def leggi_contesto(sessione, ente, impostazioni) -> Contesto:
     except Exception as e:  # noqa: BLE001 - tabella assente (migrazioni 0096/0119 non eseguite)
         log.warning("Configurazione delle voci: ricerca web non leggibile: %r", e)
         await sessione.rollback()
+    protocollo = False
+    try:
+        from common.corrispondenza import modelli as corr_modelli
+
+        imp_protocollo = await corr_modelli.impostazioni(sessione, getattr(ente, "id", None))
+        protocollo = bool(imp_protocollo and imp_protocollo.attivo and imp_protocollo.url)
+    except Exception as e:  # noqa: BLE001 - tabella assente (migrazione 0153 non eseguita)
+        log.warning("Configurazione delle voci: protocollo non leggibile: %r", e)
+        await sessione.rollback()
     return Contesto(
         impostazioni=impostazioni,
         ambiente=dict(os.environ),
@@ -307,4 +328,5 @@ async def leggi_contesto(sessione, ente, impostazioni) -> Contesto:
         cartella_contratti=await cartella_montata(),
         webhook_bitrix=webhook,
         ricerca_web=ricerca,
+        protocollo=protocollo,
     )

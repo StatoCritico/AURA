@@ -75,6 +75,13 @@ const suggerimenti = <String, String>{
   'Ruoli': 'Persone che ricoprono i ruoli del contratto',
   'Ruoli coperti': 'Ruoli che il professionista copre in altri contratti',
   'Storico': 'Tutte le modifiche del contratto, campo per campo',
+  // Procedimento
+  'Attività': 'Atti, lettere, documenti e date del contratto in ordine, per data o per fase',
+  'Corrispondenza': 'Lettere, PEC ed e-mail in ingresso e in uscita, dalle cartelle e dal protocollo',
+  'Protocollo': 'Collegamento al protocollo informatico e ricerca di un numero',
+  'Riepilogo economico': 'Importi, varianti, SAL, pagamenti e incarichi collegati',
+  'CRE e collaudo': 'Quale certificato serve, che cosa manca, e la sua redazione',
+  'Collegamenti': 'Incarichi professionali e servizi collegati a un lavoro, per ruolo',
   // Atti
   'I miei atti': 'I tuoi atti, filtrabili per contratto; crea un atto nuovo',
   'Fasi': 'Fasi 00-99 dei contratti (v06), cioè le sottocartelle dell\'archivio: Affidamento 00-29, Progettazione 30-39, Esecuzione 40-60, Chiusura 91-98, Archivio 99',

@@ -71,6 +71,8 @@ class Dati:
     referente_nome: str | None = None
     dl_pec: str | None = None
     cse_pec: str | None = None
+    # voce Procedimento: consegna, ultimazione, importo finale, pagato, collaudatore (common/procedimento)
+    procedimento: Mapping[str, Any] = field(default_factory=dict)
 
 
 def natura(d: Dati) -> str | None:
@@ -143,6 +145,9 @@ def valori(d: Dati) -> dict[str, Any]:
         # modulo del RUP
         "categorie_soa": _lista(m.get("soa_categorie")), "categoria_lavori": _lista(m.get("soa_categorie")),
         "finanziamento": _finanziamento(c, m),
+        # certificato di regolare esecuzione e collaudo
+        **{k: d.procedimento.get(k) for k in ("data_consegna_lavori", "data_ultimazione", "importo_finale", "importo_pagato", "importo_saldo",
+                                              "collaudatore_nome")},
     }  # fmt: skip
     return {k: x for k, x in v.items() if x not in (None, "")}
 
@@ -184,6 +189,11 @@ def risposte(d: Dati) -> dict[str, Any]:
         "rup_femminile": d.rup_femminile, "tipo_intervento": m.get("tipo_intervento"),
         "sicurezza": _SICUREZZA_NEI_MODELLI.get(sicurezza, sicurezza),
         "finanziamento_fonti": [f"finanziamento_{x}" for x in fonti] or None,
+        # certificati finali
+        "oggetto_certificato": None if n is None else "lavori" if n == P.LAVORI else "servizi",
+        "importo_oltre_milione": Decimal(str(c["importo"])) > 1_000_000 if c.get("importo") is not None else None,
+        "ha_atti_aggiuntivi": _vero(d.procedimento.get("atti_aggiuntivi")),
+        "ha_sospensioni": _vero(d.procedimento.get("sospensioni")),
         "importo": c.get("importo"),  # nei modelli è l'importo del contratto solo quando è una domanda
     }  # fmt: skip
     return {k: x for k, x in r.items() if x is not None}
