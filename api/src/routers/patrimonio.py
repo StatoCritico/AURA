@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from common.models import Struttura
+from common.models import Ruolo, Struttura
 from common.nocobase import scrittura
 from common.nocobase.db import colonne_presenti, messaggio_errore
 from common.nocobase.modelli import Catasto, Comune, Sede
@@ -47,8 +47,10 @@ from common.patrimonio import province as _province
 from common.patrimonio.modelli import (
     AFFITTI,
     ENERGIA,
+    STRATEGIA,
     MODELLI,
     REGISTRI,
+    SOLO_RIFERIMENTI,
     TABELLE_SOLA_LETTURA,
     FORME_TETTO,
     CatastoMappa,
@@ -72,6 +74,8 @@ from common.manutenzione import documenti as documenti_mt
 from common.manutenzione.registri import REGISTRI as REGISTRI_MT
 from common.affitti import registro as AF
 from common.energia import registro as EN
+from common.prevenzione_incendi import regole as PIR
+from common.prevenzione_incendi import strategia as PIS
 from common.prevenzione_incendi import attivita as PIA
 from flask import Blueprint, current_app, request
 from sqlalchemy import String, delete, func, insert, select, type_coerce, update
@@ -117,7 +121,8 @@ PROVINCE = _province.PROVINCE
 
 # Prevenzione incendi (21/12/2026): le sue tabelle si scrivono con «Usa» sulle schede di Prev. incendi
 _SCHEDE_PI = {"sedi_attivita_pi": "prevenzione_incendi.attivita", "pi_pratiche": "prevenzione_incendi.attivita",
-              "pi_attivita": "prevenzione_incendi.elenco", "pi_fasi_2015": "prevenzione_incendi.elenco"}  # fmt: skip
+              "pi_attivita": "prevenzione_incendi.elenco", "pi_fasi_2015": "prevenzione_incendi.elenco",
+              **{nome: f"prevenzione_incendi.{t.scheda}" for nome, t in STRATEGIA.items()}}  # fmt: skip
 # Manutenzione (23/12/2026): ogni registro si scrive con «Usa» sulla sua scheda (common/manutenzione/registri.py)
 _SCHEDE_MT = {t.nome: t.scheda for t in REGISTRI_MT.values()}
 # Energia (23/12/2026): scheda di Energia che modifica ogni sua tabella
@@ -196,6 +201,12 @@ def lettura_mappa(vista):
     return wraps(vista)(autenticato(modulo=None)(interna))
 
 
+def _controlla_lettura_contratti(vista):
+    voci = ("prevenzione_incendi", "contratti")
+    interna = _controlla_voce(voci, "mostra")(vista) if _controlla_voce is not None else vista
+    return wraps(vista)(autenticato(modulo=None)(interna))
+
+
 def _errore_valore(e: Exception) -> ErroreApi:
     return ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, str(e))
 
@@ -255,12 +266,22 @@ async def _oggetto(tabella: str, id_: int):
 async def _per_id(tabella: str, ids: set) -> list:
     if not ids:
         return []
-    m = MODELLI[tabella]
+    m = MODELLI.get(tabella) or SOLO_RIFERIMENTI[tabella]
     if di_nocobase(tabella):  # anche le righe chiuse: un riferimento resta leggibile
         q = await scrittura.seleziona(db_nocobase(), m, anche_chiusi=True)
     else:
         q = select(m).where(m.ente_id == ente_id())
     return list((await _sessione(tabella).scalars(q.where(m.id.in_(ids)))).all())
+
+
+async def _nomi(tabella: str, oggetti: list) -> list[str]:
+    """Nomi degli oggetti per selettori e riferimenti. Quello di un'attività soggetta comincia con il codice della sua
+    sede (letti tutti con una query sola): «att. 74» da solo non dice di quale edificio."""
+    nomi = [tabelle.etichetta(tabella, o) for o in oggetti]
+    if tabella != "sedi_attivita_pi" or not oggetti:
+        return nomi
+    codici = dict((await db_nocobase().execute(select(Sede.id, Sede.codice).where(Sede.id.in_({o.sede_id for o in oggetti})))).all())
+    return [f"{codici.get(o.sede_id, '?')} – {n}" for o, n in zip(oggetti, nomi, strict=True)]
 
 
 async def _etichette(tabella: str, oggetti: list, presenti: set[str] | None = None) -> dict[str, dict[str, str]]:
@@ -271,7 +292,7 @@ async def _etichette(tabella: str, oggetti: list, presenti: set[str] | None = No
             continue
         ids = {getattr(o, c["campo"]) for o in oggetti} - {None}
         collegati = await _per_id(c["rif"], ids)
-        uscita[c["campo"]] = {str(x.id): tabelle.etichetta(c["rif"], x) for x in collegati}
+        uscita[c["campo"]] = {str(x.id): n for x, n in zip(collegati, await _nomi(c["rif"], collegati), strict=True)}
     return uscita
 
 
@@ -1485,6 +1506,10 @@ async def _regole_pi(tabella: str, valori: dict[str, Any], o) -> dict[str, Any]:
             return await PIA.prepara_attivita_sede(db_nocobase(), valori, o)
         if tabella == "pi_pratiche" and o is None:
             return await PIA.prepara_pratica(db_nocobase(), valori)
+        if tabella in STRATEGIA:
+            if PIR.riservato(tabella, valori, o) and not utente().ha_ruolo(Ruolo.ADMIN):
+                raise ErroreApi(HTTPStatus.FORBIDDEN, PIR.RISERVATO)
+            return await PIS.prepara(db_nocobase(), tabella, valori, o)
         if tabella in REGISTRI_MT and REGISTRI_MT[tabella].prepara is not None:
             return await REGISTRI_MT[tabella].prepara(db_nocobase(), valori, o)
         if tabella in REGISTRI:
@@ -1514,11 +1539,34 @@ async def _dopo_registro(tabella: str, id_: int, eliminata: Any = None) -> None:
         raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
 
 
+async def _dopo(tabella: str, o, prima: dict[str, Any] | None = None) -> None:
+    """Effetti di una riga salvata o eliminata ([prima]: la pratica com'era): regole di Energia e Affitti, attività soggetta."""
+    if tabella in REGISTRI:
+        await _registro(tabella).dopo(db_nocobase(), tabella, o)
+    elif tabella == "pi_pratiche":
+        try:
+            if prima is not None:
+                await db_nocobase().flush()
+                await PIA.ricalcola_da_pratiche(db_nocobase(), prima)
+            if o.valido_al is None and (prima is None or prima["sede_attivita_id"] != o.sede_attivita_id):
+                await PIA.dopo_pratica(db_nocobase(), PIA.foto_pratica(o))
+        except PIA.RegolaViolata as e:
+            await db_nocobase().rollback()
+            raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
+
+
 async def _crea_con_regole(tabella: str, valori: dict[str, Any]) -> int:
-    """Riga nuova di Energia o di Affitti dalla griglia o da un foglio, con le regole della sua area."""
+    """Riga nuova (scheda, griglia o foglio) con le regole della sua area. I registri della manutenzione: poi [_dopo_registro]."""
     nuovo_id = await _crea(tabella, await _regole_pi(tabella, valori, None))
-    await _registro(tabella).dopo(db_nocobase(), tabella, await _oggetto(tabella, nuovo_id))
+    if tabella in REGISTRI or tabella == "pi_pratiche":
+        await _dopo(tabella, await _oggetto(tabella, nuovo_id))
     return nuovo_id
+
+
+async def _modifica_con_regole(tabella: str, o, valori: dict[str, Any]) -> None:
+    prima = PIA.foto_pratica(o) if tabella == "pi_pratiche" else None
+    _modifica(tabella, o, await _regole_pi(tabella, valori, o))
+    await _dopo(tabella, o, prima)
 
 
 async def _crea(tabella: str, valori: dict[str, Any]):
@@ -1546,6 +1594,19 @@ async def _elimina(tabella: str, o) -> None:
         scrittura.chiudi(o, utente().username)
     else:
         await db().delete(o)
+
+
+async def _elimina_con_regole(tabella: str, o) -> None:
+    if tabella in STRATEGIA:
+        try:
+            await PIR.prima_di_eliminare(db_nocobase(), tabella, o)
+        except PIA.RegolaViolata as e:
+            await db_nocobase().rollback()
+            raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
+    prima = PIA.foto_pratica(o) if tabella == "pi_pratiche" else None
+    await _elimina(tabella, o)
+    if prima is not None:
+        await _dopo(tabella, o, prima)
 
 
 def _rifiuta(errori: list[dict]) -> None:
@@ -1598,7 +1659,25 @@ async def voci(tabella: str):
     oggetti = (await _sessione(tabella).scalars(q)).all()
     if tabella == "pi_attivita":  # quelle in evidenza ripetute in cima (★), poi tutte
         return {"voci": tabelle.in_evidenza_prima(list(oggetti))}
-    return {"voci": [{"id": o.id, "etichetta": tabelle.etichetta(tabella, o)} for o in oggetti]}
+    nomi = await _nomi(tabella, oggetti)
+    return {"voci": [{"id": o.id, "etichetta": n} for o, n in zip(oggetti, nomi, strict=True)]}
+
+
+MAX_CONTRATTI = 3000  # voci del selettore: i più recenti; la griglia cerca solo fra quelle ricevute
+
+
+@bp.get("/contratti/voci")
+@_controlla_lettura_contratti
+async def voci_contratti():
+    """id e nome dei contratti per la colonna «Contratto» delle tabelle di Prev. incendi: i contratti si vedono e si
+    modificano nella loro voce, qui c'è solo la scelta."""
+    richiede_ente_nocobase()
+    m = SOLO_RIFERIMENTI["contratti"]
+    q = (await scrittura.seleziona(db_nocobase(), m)).order_by(m.anno.desc(), m.codice.desc(), m.id.desc())
+    for parola in (request.args.get("q") or "").split():
+        q = q.where(m.codice.ilike(f"%{parola}%") | m.titolo.ilike(f"%{parola}%"))
+    oggetti = (await db_nocobase().scalars(q.limit(MAX_CONTRATTI))).all()
+    return {"voci": [{"id": o.id, "etichetta": tabelle.etichetta("contratti", o)} for o in oggetti]}
 
 
 async def _collegati(tabella: str, o) -> dict[str, list[dict[str, Any]]]:
@@ -1632,7 +1711,7 @@ async def scheda(tabella: str, id_: int):
     """Una riga, con i nomi dei riferimenti e gli elementi collegati (per la scheda singola)."""
     presenti = await _presenti(tabella)
     o = await _oggetto(tabella, id_)
-    return {"riga": tabelle.riga(o, presenti), "etichetta": tabelle.etichetta(tabella, o),
+    return {"riga": tabelle.riga(o, presenti), "etichetta": (await _nomi(tabella, [o]))[0],
             "etichette": await _etichette(tabella, [o], presenti), "collegati": await _collegati(tabella, o)}  # fmt: skip
 
 
@@ -1645,14 +1724,9 @@ async def crea(tabella: str):
     errori: list[dict] = []
     valori = await _valida(tabella, campi, errori, {}, presenti, nuova=True)
     _rifiuta(errori)
-    valori = await _regole_pi(tabella, valori, None)
     try:
-        nuovo_id = await _crea(tabella, valori)
-        if tabella == "pi_pratiche":
-            await PIA.dopo_pratica(db_nocobase(), valori)
+        nuovo_id = await _crea_con_regole(tabella, valori)
         await _dopo_registro(tabella, nuovo_id)
-        if tabella in REGISTRI:
-            await _registro(tabella).dopo(db_nocobase(), tabella, await _oggetto(tabella, nuovo_id))
     except DBAPIError as e:
         await _sessione(tabella).rollback()
         raise ErroreApi(HTTPStatus.CONFLICT if "già usato" in messaggio_errore(e) else HTTPStatus.UNPROCESSABLE_ENTITY,
@@ -1671,14 +1745,8 @@ async def modifica(tabella: str, id_: int):
     campi = {k: v for k, v in (request.get_json(silent=True) or {}).items() if k != "id"}
     valori = await _valida(tabella, campi, errori, {"id": id_}, presenti, nuova=False)
     _rifiuta(errori)
-    valori = await _regole_pi(tabella, valori, o)
-    _modifica(tabella, o, valori)
-    if tabella == "pi_pratiche":
-        await PIA.dopo_pratica(db_nocobase(), {"sede_attivita_id": o.sede_attivita_id, "tipo": o.tipo, "data": o.data,
-                                               "riferimenti": o.riferimenti})  # fmt: skip
+    await _modifica_con_regole(tabella, o, valori)
     await _dopo_registro(tabella, id_)
-    if tabella in REGISTRI:
-        await _registro(tabella).dopo(db_nocobase(), tabella, o)
     await _commit(_sessione(tabella))
     return await _rileggi(tabella, id_, presenti)
 
@@ -1689,7 +1757,7 @@ async def elimina(tabella: str, id_: int):
     """Nelle tabelle di NocoBase la riga non si cancella: si chiude la validità (valido_al)."""
     _non_modificabile(tabella)
     o = await _oggetto(tabella, id_)
-    await _elimina(tabella, o)
+    await _elimina_con_regole(tabella, o)
     await _dopo_registro(tabella, id_, eliminata=o)
     await _commit(_sessione(tabella))
     return nessun_contenuto()
@@ -1725,20 +1793,18 @@ async def blocco(tabella: str):
     _rifiuta(errori)
     sessione = _sessione(tabella)
     create = []
+    # con le regole «una sola riga per…» prima si elimina la vecchia, poi si scrive la nuova
+    prima_elimina = tabella in STRATEGIA or tabella == "sedi_attivita_pi"
     try:
+        for o in da_eliminare if prima_elimina else ():
+            await _elimina_con_regole(tabella, o)
         for o, valori in da_modificare:
-            if tabella in REGISTRI or tabella in REGISTRI_MT:
-                valori = await _regole_pi(tabella, valori, o)
-            _modifica(tabella, o, valori)
-            if tabella in REGISTRI:
-                await _registro(tabella).dopo(sessione, tabella, o)
+            await _modifica_con_regole(tabella, o, valori)
         await sessione.flush()
         for valori in nuove:
-            if tabella in REGISTRI_MT:
-                valori = await _regole_pi(tabella, valori, None)
-            create.append(await _crea_con_regole(tabella, valori) if tabella in REGISTRI else await _crea(tabella, valori))
-        for o in da_eliminare:
-            await _elimina(tabella, o)
+            create.append(await _crea_con_regole(tabella, valori))
+        for o in () if prima_elimina else da_eliminare:
+            await _elimina_con_regole(tabella, o)
         for id_ in [o.id for o, _ in da_modificare] + create:
             await _dopo_registro(tabella, id_)
         for o in da_eliminare:
@@ -1834,10 +1900,10 @@ async def importa(tabella: str):
     for c in colonne:
         if c["tipo"] == "rif" and any(campo == c["campo"] and nome for _, campo, nome in indici):
             rif = c["rif"]
-            q = (await scrittura.seleziona(db_nocobase(), MODELLI[rif])) if di_nocobase(rif) else \
-                select(MODELLI[rif]).where(MODELLI[rif].ente_id == ente_id())
+            m = MODELLI.get(rif) or SOLO_RIFERIMENTI[rif]
+            q = (await scrittura.seleziona(db_nocobase(), m)) if di_nocobase(rif) else select(m).where(m.ente_id == ente_id())
             oggetti = (await _sessione(rif).scalars(q)).all()
-            nomi[c["campo"]] = {tabelle.etichetta(rif, x).lower(): x.id for x in oggetti}
+            nomi[c["campo"]] = {n.lower(): x.id for x, n in zip(oggetti, await _nomi(rif, oggetti), strict=True)}
             if rif in ("sedi", "padiglioni"):  # basta anche il solo codice
                 nomi[c["campo"]] |= {x.codice.lower(): x.id for x in oggetti if x.codice}
     errori: list[dict] = []
@@ -1889,16 +1955,10 @@ async def importa(tabella: str):
     try:
         toccate = []
         for o, valori in da_modificare:
-            if tabella in REGISTRI or tabella in REGISTRI_MT:
-                valori = await _regole_pi(tabella, valori, o)
-            _modifica(tabella, o, valori)
+            await _modifica_con_regole(tabella, o, valori)
             toccate.append(o.id)
-            if tabella in REGISTRI:
-                await _registro(tabella).dopo(sessione, tabella, o)
         for valori in da_creare:
-            if tabella in REGISTRI_MT:
-                valori = await _regole_pi(tabella, valori, None)
-            toccate.append(await (_crea_con_regole(tabella, valori) if tabella in REGISTRI else _crea(tabella, valori)))
+            toccate.append(await _crea_con_regole(tabella, valori))
         for id_ in toccate:
             await _dopo_registro(tabella, id_)
     except DBAPIError as e:

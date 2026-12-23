@@ -134,6 +134,7 @@ configMapGenerator:
       - sql/0176_procedimento_prezzi.sql
       - sql/0177_prezzari_fonti.sql
       - sql/0178_quadro_e_prezzario.sql
+      - sql/0190_strategia_antincendio.sql
       - sql/0200_affitti.sql
       - sql/0210_bim.sql
       - sql/0211_bim_ontologia.sql

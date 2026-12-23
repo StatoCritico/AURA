@@ -15,6 +15,7 @@ la correzione del Ministero (oltre 1.000 fino a 1.500 posti letto: 8; oltre 1.50
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
@@ -133,10 +134,24 @@ def aggiungi_anni(d: date, anni: int) -> date:
         return d.replace(year=d.year + anni, day=28)
 
 
-def prossimo_rinnovo(*, data_scia: date | None, data_rinnovo: date | None, anni: int) -> date | None:
-    """Scadenza del rinnovo periodico: dall'ultimo rinnovo, altrimenti dalla SCIA (o dal CPI)."""
-    base = data_rinnovo or data_scia
-    return aggiungi_anni(base, anni) if base else None
+def prossimo_rinnovo(*, data_scia: date | None, data_rinnovo: date | None, anni: int, altri: Iterable[date] = ()) -> date | None:
+    """Scadenza del rinnovo periodico. Regola dell'ufficio (24/12/2026): una SCIA (o un CPI) nuova fa ripartire il termine;
+    un rinnovo in anticipo conta dalla presentazione, uno in ritardo dalla scadenza che aveva.
+
+    [altri]: le date degli altri rinnovi conosciuti (pratiche). Se fra due date ne manca qualcuno, il rinnovo si
+    riferisce alla scadenza periodica più vicina."""
+    rinnovi = sorted({d for d in (data_rinnovo, *altri) if d and (data_scia is None or d > data_scia)})
+    if data_scia is None:
+        if not rinnovi:
+            return None
+        scadenza, rinnovi = aggiungi_anni(rinnovi[0], anni), rinnovi[1:]
+    else:
+        scadenza = aggiungi_anni(data_scia, anni)
+    for r in rinnovi:
+        periodi = [aggiungi_anni(scadenza, anni * k) for k in range(max(0, (r.year - scadenza.year) // anni) + 2)]
+        sua = min(periodi, key=lambda s: abs((s - r).days))
+        scadenza = aggiungi_anni(min(r, sua), anni)
+    return scadenza
 
 
 def comando_vvf(provincia: str | None) -> str | None:

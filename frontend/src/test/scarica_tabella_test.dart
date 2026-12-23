@@ -56,6 +56,8 @@ const eccezioni = {
   'ui/bim/modulo_verifiche.dart': 'modulo: i dati di una verifica nuova',
   'ui/bim/visualizzatore.dart': 'scelta dei modelli da aprire (l\'elenco si scarica in Modelli)',
   'ui/home_shell.dart': 'menu',
+  'ui/prevenzione_incendi/documento_blocchi.dart': 'anteprima del documento di strategia (si scarica in Word)',
+  'ui/prevenzione_incendi/documento_testi.dart': 'scelta del capitolo da scrivere',
   'ui/performance/importa_obiettivi.dart': 'anteprima degli obiettivi letti dal documento, da correggere e importare',
   'ui/pubblico/mappatura_pubblica.dart': 'pagina pubblica senza accesso: nessun permesso «Usa»',
   'ui/pubblico/procedimenti_pubblici.dart': 'pagina pubblica senza accesso: nessun permesso «Usa»',

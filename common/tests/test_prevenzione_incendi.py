@@ -75,6 +75,15 @@ class ClassiRinnovi(unittest.TestCase):
         self.assertEqual(C.prossimo_rinnovo(data_scia=date(2016, 3, 1), data_rinnovo=date(2021, 2, 10), anni=5),
                          date(2026, 2, 10))  # fmt: skip
         self.assertEqual(C.aggiungi_anni(date(2024, 2, 29), 5), date(2029, 2, 28))
+        # in ritardo: dalla scadenza che aveva; anche se in mezzo manca un rinnovo registrato
+        self.assertEqual(C.prossimo_rinnovo(data_scia=date(2016, 3, 1), data_rinnovo=date(2021, 9, 10), anni=5), date(2026, 3, 1))
+        self.assertEqual(C.prossimo_rinnovo(data_scia=date(2011, 3, 1), data_rinnovo=date(2021, 9, 10), anni=5), date(2026, 3, 1))
+        # con i rinnovi intermedi: 2016 in anticipo (10/1), 2021 in ritardo → dalla scadenza del 10/1/2021
+        self.assertEqual(C.prossimo_rinnovo(data_scia=date(2011, 3, 1), data_rinnovo=date(2021, 9, 10), anni=5,
+                                            altri=[date(2016, 1, 10)]), date(2026, 1, 10))  # fmt: skip
+        # una SCIA nuova fa ripartire il termine
+        self.assertEqual(C.prossimo_rinnovo(data_scia=date(2026, 3, 1), data_rinnovo=date(2022, 5, 1), anni=5), date(2031, 3, 1))
+        self.assertEqual(C.prossimo_rinnovo(data_scia=None, data_rinnovo=date(2022, 5, 1), anni=5), date(2027, 5, 1))
         self.assertIsNone(C.prossimo_rinnovo(data_scia=None, data_rinnovo=None, anni=5))
         self.assertEqual(C.comando_vvf("fc"), "Comando provinciale VVF (FC)")
 
@@ -150,7 +159,8 @@ class Regole(unittest.TestCase):
                                 data_scia=date(2022, 5, 10), prossimo_rinnovo=v["prossimo_rinnovo"])  # fmt: skip
             s.add(sa)
             await s.flush()
-            # una sola attività attiva per numero nella sede
+            # stesso numero: rifiutata se uguale, ammessa se la descrizione dice che è un altro impianto
+            await A.prepara_attivita_sede(s, {"sede_id": sede.id, "attivita_id": ids["68.3.B"], "descrizione": "Palazzina B"})
             with self.assertRaises(A.RegolaViolata):
                 await A.prepara_attivita_sede(s, {"sede_id": sede.id, "attivita_id": ids["68.3.B"]})
             # un'attività di altro numero sì; gruppi elettrogeni: rinnovo ogni 10 anni

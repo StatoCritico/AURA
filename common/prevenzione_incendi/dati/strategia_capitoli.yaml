@@ -1,0 +1,172 @@
+# Capitoli predefiniti del documento di strategia antincendio (common/prevenzione_incendi/documento.py).
+# Testi generici: ciò che è fra [da completare: …] lo scrive l'ufficio, e i controlli lo segnalano finché resta.
+capitoli:
+  - codice: PREMESSE
+    titolo: Premesse
+    livello: 1
+    testo: |
+      Questo documento descrive la strategia dell'ente per la sicurezza antincendio delle strutture sanitarie. È unico per tutto l'ente, fa parte del sistema di gestione della sicurezza antincendio (SGSA) previsto dal D.M. 19/3/2015 ed è sottoscritto dal Responsabile Tecnico Antincendio (RTA).
+      Si aggiorna ogni anno, in base all'avanzamento dei lavori e delle pratiche.
+      Le scelte sono condivise nel gruppo di lavoro per la prevenzione incendi, che si riunisce periodicamente ed è così composto:
+      [[tabella:gruppo_di_lavoro]]
+      Il documento riassume la situazione alla fine del {{anno}}, le attività previste nel {{anno_successivo}} e le necessità finanziarie note fino al {{anno_fine_programma}}.
+
+  - codice: A
+    titolo: Resoconto delle attività {{anno}}
+    livello: 1
+    testo: |
+      [da completare: fatti dell'anno che hanno accelerato o rallentato gli adeguamenti]
+
+  - codice: A1
+    titolo: Riferimenti normativi e procedure aziendali
+    livello: 2
+    testo: |
+      Il D.M. 19/3/2015 fissa i requisiti e le scadenze per l'adeguamento antincendio delle strutture sanitarie esistenti e chiede di adottare un SGSA, affidato all'RTA e al Responsabile del sistema di gestione (RSGSA).
+      Riguarda le strutture di ricovero con oltre 25 posti letto e gli ambulatori con superficie oltre 500 m².
+      Norme di riferimento:
+      [[tabella:norme]]
+      Procedure e atti dell'ente:
+      [[tabella:procedure]]
+
+  - codice: A2
+    titolo: Strutture sanitarie oggetto di adeguamento
+    livello: 2
+    testo: |
+      L'adeguamento procede per fasi (step), con scadenze diverse per tipologia di struttura:
+      1) ambulatori con superficie fra 500 e 1000 m²;
+      2) ambulatori con superficie oltre 1000 m², per i quali è previsto anche il SGSA;
+      3) strutture di ricovero o residenziali con oltre 25 posti letto, per le quali è previsto anche il SGSA.
+      Scadenze per gli ambulatori:
+      [[tabella:scadenze_ambulatori]]
+      Scadenze per le strutture con oltre 25 posti letto:
+      [[tabella:scadenze_ospedali]]
+      Per i lavori avviati con un progetto approvato prima del D.M. 19/3/2015 vale la scadenza propria indicata in tabella.
+
+  - codice: A3
+    titolo: Stato dei lavori di adeguamento
+    livello: 2
+    testo: |
+      Nel {{anno}} gli ospedali adeguati sono {{n_ospedali_adeguati}} su {{n_ospedali}}, quelli allineati alle scadenze {{n_ospedali_allineati}}. Fra le strutture territoriali sono adeguate {{n_strutture_adeguate}} su {{n_strutture_territoriali}}.
+      [da completare: priorità seguite e incarichi affidati nell'anno]
+      [[tabella:riepilogo_stati]]
+
+  - codice: A3.1
+    titolo: Presidi ospedalieri
+    livello: 3
+    testo: |
+      Un ospedale può adeguarsi per lotti, cioè per parti complete fino alla percentuale di superficie richiesta, oppure per punti, cioè per requisiti estesi a tutta la struttura.
+      [[tabella:ospedali]]
+
+  - codice: A3.2
+    titolo: Strutture territoriali
+    livello: 3
+    testo: |
+      La tabella riassume lo stato delle strutture territoriali alla fine del {{anno}}.
+      [[tabella:territorio]]
+
+  - codice: A4
+    titolo: Interventi e risorse
+    livello: 2
+
+  - codice: A4.1
+    titolo: Modalità di esecuzione degli interventi
+    livello: 3
+    testo: |
+      [da completare: contratti con cui si eseguono i lavori]
+      Le stime di massima comunicate per completare gli adeguamenti sono:
+      [[tabella:stime]]
+
+  - codice: A4.2
+    titolo: Disponibilità finanziarie
+    livello: 3
+    testo: |
+      [[tabella:finanziamenti]]
+
+  - codice: A5
+    titolo: Sistema di gestione della sicurezza antincendio
+    livello: 2
+    testo: |
+      Il SGSA è adottato negli ospedali e negli ambulatori con superficie oltre 1000 m² in corso di adeguamento. Definisce le misure di esercizio, la squadra antincendio (SQA) e gli addetti di compartimento, formati per attività a rischio elevato secondo il D.M. 2/9/2021.
+      Formazione svolta nel {{anno}}:
+      [[tabella:formazione_svolta]]
+      Quadro sinottico del SGSA:
+      [[tabella:sgsa_sinottico]]
+      Il numero degli addetti della squadra si calcola con la formula del Titolo V dell'Allegato III del D.M. 19/3/2015.
+      [da completare: chi compone le squadre di giorno, di notte e nei festivi]
+      Strutture soggette a SGSA, con la squadra e il centro di gestione delle emergenze (CGE):
+      [[tabella:sgsa_strutture]]
+
+  - codice: B
+    titolo: Programma delle attività {{anno_successivo}}-{{anno_fine_programma}} e budget necessario
+    livello: 1
+    testo: |
+      Il programma riguarda il completamento degli adeguamenti, le scadenze successive degli ospedali, il SGSA e le altre azioni di prevenzione.
+
+  - codice: B1
+    titolo: Completamento degli adeguamenti in ritardo e delle sedi ambulatoriali
+    livello: 2
+    testo: |
+      [da completare: ospedali non ancora allineati e azioni previste]
+      Per gli ambulatori il termine per l'adeguamento completo era il {{scadenza_ambulatori_piccoli}} fino a 1000 m² e il {{scadenza_ambulatori_grandi}} oltre 1000 m². La situazione è questa:
+      - strutture adeguate: {{n_strutture_adeguate}};
+      - strutture non soggette: {{n_strutture_non_soggette}};
+      - strutture con lavori in corso: {{n_strutture_lavori_in_corso}};
+      - strutture parzialmente adeguate: {{n_strutture_parziali}};
+      - strutture non adeguate: {{n_strutture_non_adeguate}}.
+      Gli interventi ancora da finire sono stimati in {{fabbisogno_territorio}}.
+
+  - codice: B2
+    titolo: Adeguamenti per le scadenze successive degli ospedali
+    livello: 2
+    testo: |
+      Per le strutture con oltre 25 posti letto restano due scadenze:
+      - step 3 entro il {{scadenza_step3}}, con interventi stimati in {{fabbisogno_step3}};
+      - step 4 entro il {{scadenza_step4}}, con interventi stimati in {{fabbisogno_step4}}.
+      Gli importi sono stime di massima: i progetti esecutivi preciseranno i lavori e gli eventuali interventi preliminari.
+
+  - codice: B3
+    titolo: Sistema di gestione della sicurezza antincendio
+    livello: 2
+
+  - codice: B3.1
+    titolo: Squadre antincendio
+    livello: 3
+    testo: |
+      Le squadre contano in tutto {{totale_squadre}} addetti. Gli addetti antincendio designati sono {{totale_addetti}} ({{atto_addetti}}).
+      [da completare: servizi esterni che integrano le squadre e costi]
+
+  - codice: B3.2
+    titolo: Formazione antincendio
+    livello: 3
+    testo: |
+      Per mantenere la formazione degli addetti sono previsti nel {{anno_successivo}} questi corsi:
+      [[tabella:formazione_prevista]]
+
+  - codice: B3.3
+    titolo: Spese programmate per il SGSA nel {{anno_successivo}}
+    livello: 3
+    testo: |
+      La spesa complessiva prevista è di {{spesa_sgsa_prevista}}:
+      [[tabella:spese_sgsa]]
+
+  - codice: B3.4
+    titolo: Piani di emergenza interna (PEI)
+    livello: 3
+    testo: |
+      Ogni struttura ha un piano di emergenza interna con le misure per il rischio incendio. I piani si aggiornano anche in base all'avanzamento degli adeguamenti.
+
+  - codice: B4
+    titolo: Altre azioni in corso e previste
+    livello: 2
+
+  - codice: B4.1
+    titolo: Depositi e archivi
+    livello: 3
+    testo: |
+      [da completare: situazione di depositi e archivi e pratiche in corso]
+
+  - codice: B4.2
+    titolo: Scarto dei documenti
+    livello: 3
+    testo: |
+      Lo scarto periodico dei documenti che non è più obbligatorio conservare riduce il materiale combustibile negli archivi.

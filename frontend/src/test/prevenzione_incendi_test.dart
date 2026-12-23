@@ -2,7 +2,8 @@ import 'dart:convert';
 
 import 'package:atti_pa/api/api_client.dart';
 import 'package:atti_pa/ui/admin/singoli_utenti.dart';
-import 'package:atti_pa/ui/prevenzione_incendi/prevenzione_incendi_page.dart';
+import 'package:atti_pa/ui/prevenzione_incendi/scadenze.dart';
+import 'package:atti_pa/ui/prevenzione_incendi/squadra.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -84,6 +85,7 @@ void main() {
     expect(find.textContaining('scaduto da 31 gg'), findsOneWidget);
     expect(find.textContaining('pos. VVF 123'), findsOneWidget);
     expect(find.textContaining('tra 70 gg'), findsOneWidget);
+    expect(find.textContaining('Senza scadenza'), findsNothing); // server senza l'elenco
   });
 
   testWidgets('Squadra antincendio: scelta la sede, componenti, classi RTV V.11 e attività', (tester) async {
@@ -94,6 +96,10 @@ void main() {
       if (r.url.path == '/api/v1/prevenzione-incendi/fasi-2015') {
         return _json({'fasi': [{'articolo': 'art. 2 c. 1', 'fase': 'd', 'descrizione': 'Fase d', 'scadenza': '2027-04-24',
                                 'norma': 'L. 152/2026'}]}); // fmt: skip
+      }
+      if (r.url.path == '/api/v1/patrimonio/pi_sgsa') {
+        expect(r.url.queryParameters['f.sede_id'], '7');
+        return _json({'righe': [{'id': 1, 'denominazione': 'Ospedale Nord', 'addetti_squadra': 5}], 'totale': 1, 'etichette': {}});
       }
       return _json({
         'sede': {'id': 7}, 'comando_vvf': 'Comando provinciale VVF (FC)',
@@ -115,6 +121,8 @@ void main() {
     await tester.tap(find.text('1ABC – Ospedale').last);
     await tester.pumpAndSettle();
     expect(find.text('Componenti aggiuntivi della squadra: 8'), findsOneWidget);
+    expect(find.text('Ospedale Nord: 5 addetti di squadra'), findsOneWidget);
+    expect(find.text('3 in meno del calcolo (8).'), findsOneWidget);
     expect(find.textContaining('classe di quota HC, classe per posti letto PC'), findsOneWidget);
     expect(find.textContaining('SISEPS 2025: 310 posti letto'), findsOneWidget);
     expect(find.textContaining('68.3.B – attiva · SCIA del 10/05/2022'), findsOneWidget);

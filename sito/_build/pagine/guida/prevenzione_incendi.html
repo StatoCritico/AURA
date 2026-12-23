@@ -15,7 +15,7 @@ lead: Le attività soggette ai controlli di prevenzione incendi di ogni sede, i 
 <tr><td>Compartimento più grande (m²)</td><td>La superficie del compartimento antincendio più grande.</td></tr>
 <tr><td>Rivelazione in tutti i locali</td><td>Sì se l'impianto di rivelazione incendi copre tutti i locali.</td></tr>
 <tr><td>Scale protette</td><td>Sì se le scale sono almeno protette.</td></tr>
-<tr><td>Posti letto</td><td>I posti letto totali; Squadra antincendio propone quelli di SISEPS, se la sede è abbinata.</td></tr>
+<tr><td>Posti letto</td><td>I posti letto totali; SGSA → Calcolo squadra propone quelli di SISEPS, se la sede è abbinata.</td></tr>
 <tr><td>N. di posizione VVF</td><td>Il numero di posizione della sede nel registro del Comando provinciale dei Vigili del fuoco.</td></tr>
 <tr><td>Regola tecnica, piano DM 19/3/2015, fase, cartella VVF</td><td>La regola tecnica applicata (D.M. 18/9/2002, RTV V.11, altra), l'adesione al piano di adeguamento, l'ultima fase completata e la cartella della pratica.</td></tr>
 </tbody>
@@ -24,27 +24,45 @@ lead: Le attività soggette ai controlli di prevenzione incendi di ogni sede, i 
 <h2 id="sedi">Sedi</h2>
 <p>La stessa pagina di <a href="@/guida/manutenzione.html#sedi">Manutenzione → Sedi</a>: l'elenco degli edifici con ricerca e filtro per ambito e, a fianco, la mappa 2D, 3D o Modello che vola sull'edificio scelto.</p>
 
+<h2 id="adeguamento">Adeguamento</h2>
+<p>Lo stato di adeguamento antincendio di tutte le sedi, in un albero e nelle tabelle del piano.</p>
+<p>Nell'albero lo stato di un ramo è il peggiore fra quelli visibili sotto. La struttura del documento e l'attività 68 della stessa sede contano una volta sola. Lo stato della struttura lo dichiara l'ufficio: AURA segnala se non torna con le scadenze, i lotti o le SCIA, ma non lo cambia.</p>
+<h3 id="adeguamento-albero">Albero</h3>
+<p>Ambiti, sedi e attività con lo stato e la scadenza; due interruttori mostrano o nascondono le attività sanitarie e le altre.</p>
+<h3 id="adeguamento-strutture">Piano delle strutture</h3>
+<p>Una riga per struttura: tipologia, percorso, stato, step raggiunto e testo per il documento.</p>
+<h3 id="adeguamento-lotti">Lotti e padiglioni</h3>
+<p>I lotti con la superficie, per la percentuale adeguata.</p>
+<h3 id="adeguamento-interventi">Interventi e costi</h3>
+<p>Lavori da fare con importo, step, finanziamento e contratto.</p>
+<h3 id="adeguamento-incarichi">Incarichi</h3>
+<p>Incarichi ai professionisti antincendio.</p>
+
 <h2 id="attivita">Attività soggette</h2>
 <p>Due sottoschede, con la casella della sede in alto.</p>
 <h3 id="attivita-attivita-sedi">Attività delle sedi</h3>
-<p>Una riga per ogni attività soggetta della sede, scelta dall'<a href="#elenco">elenco del D.P.R. 151</a>: per esempio 68.3.B (struttura sanitaria con ricovero, categoria B). Il padiglione è facoltativo. Ogni sede ha al più un'attività attiva per numero: due attività 68 nella stessa sede non si possono inserire (si corregge quella esistente, o si segna «cessata» la vecchia).</p>
+<p>Una riga per ogni attività soggetta della sede, scelta dall'<a href="#elenco">elenco del D.P.R. 151</a>: per esempio 68.3.B (struttura sanitaria con ricovero, categoria B). Il padiglione è facoltativo. Per più impianti uguali, per esempio due centrali termiche, scegli tu: un'attività sola per tutta la sede, oppure una per impianto, distinte dal padiglione o dalla descrizione.</p>
 <ul>
 <li><strong>Tipo di permesso</strong>: SCIA, DIA o CPI; <strong>Riferimenti</strong> (protocollo, pratica) e <strong>Data SCIA</strong>.</li>
-<li><strong>Ultimo rinnovo</strong> e <strong>Prossimo rinnovo</strong>: il prossimo è calcolato dall'ultimo rinnovo o, se non c'è, dalla SCIA: ogni 5 anni, ogni 10 per le attività 6, 7, 8, 64, 71, 72 e 77 (art. 5 del D.P.R. 151/2011). Si può correggere a mano.</li>
+<li><strong>Ultimo rinnovo</strong> e <strong>Prossimo rinnovo</strong>: il prossimo è calcolato da AURA. Una SCIA nuova fa ripartire il termine; un rinnovo in anticipo conta dalla presentazione, uno in ritardo dalla scadenza che aveva. Il periodo è di 5 anni, ogni 10 per le attività 6, 7, 8, 64, 71, 72 e 77 (art. 5 del D.P.R. 151/2011). Si può correggere a mano.</li>
 <li><strong>Stato</strong>: attiva, in progetto, cessata.</li>
 </ul>
 <h3 id="attivita-pratiche">Pratiche</h3>
 <p>Lo storico delle pratiche di ogni attività della sede: SCIA, DIA, CPI, rinnovo periodico, valutazione del progetto, variante, voltura, deroga, cessazione. Ogni pratica conserva la sottoclasse e la categoria che l'attività aveva allora. La pratica più recente aggiorna l'attività: una SCIA o un rinnovo spostano le date e il prossimo rinnovo, una cessazione la segna cessata.</p>
 
 <h2 id="scadenze">Scadenze</h2>
-<p>I rinnovi periodici scaduti (in rosso) e in scadenza (in arancio entro sei mesi), con sede, attività, tipo di permesso, riferimenti, numero di posizione e Comando provinciale dei Vigili del fuoco. Il periodo si sceglie in alto: 3 mesi, 6 mesi, 1 anno, 2 anni o tutti.</p>
+<p>Sottoscheda di Attività soggette. I rinnovi periodici scaduti (in rosso) e in scadenza (in arancio entro sei mesi), con sede, attività, tipo di permesso, riferimenti, numero di posizione e Comando provinciale dei Vigili del fuoco. Il periodo si sceglie in alto: 3 mesi, 6 mesi, 1 anno, 2 anni o tutti.</p>
 <p>Ogni lunedì mattina AURA manda per e-mail l'elenco dei rinnovi scaduti o in scadenza nei prossimi sei mesi ai destinatari del tipo «Scadenze antincendio» (<a href="@/guida/amministrazione.html#gruppi-destinatari-email">Amministrazione → Organizzazione → Destinatari delle e-mail</a>; senza scelte, al gruppo Tecnici).</p>
 
 <h2 id="documenti">Documenti VVF</h2>
 <p>I PDF e le planimetrie della cartella <code>VVF</code> di ogni ambito, sede per sede: progetti approvati, SCIA, certificati, disegni. Si guardano senza spostarli. I PDF si aprono nel browser, i DWG si scaricano; serve <span class="perm usa">Usa</span>.</p>
 <p>La cartella dell'ambito si indica in <a href="@/guida/patrimonio.html#ambiti">Patrimonio → Ambiti</a>.</p>
 
-<h2 id="squadra">Squadra antincendio</h2>
+<h2 id="squadra">SGSA</h2>
+<p>Il sistema di gestione della sicurezza antincendio: squadre, addetti, formazione, piani di emergenza ed eventi.</p>
+<h3 id="squadra-squadre">Squadre e CGE</h3>
+<p>Addetti della squadra e centro di gestione delle emergenze di ogni struttura, con i totali.</p>
+<h3 id="squadra-calcolo">Calcolo squadra</h3>
 <p>Scelta una sede, la pagina mostra:</p>
 <ul>
 <li><strong>Componenti aggiuntivi della squadra</strong> secondo il D.M. 19/3/2015, Titolo V: (A + B + C) × D, arrotondato per eccesso. A dipende dal compartimento più grande, B dall'altezza antincendio e dalle scale (con scale protette: 0 fino a 24 m, 0,3 fino a 32 m, 1 oltre), C dai posti letto, D vale 0,5 se la rivelazione incendi copre tutti i locali, altrimenti 1. Se manca un dato la pagina dice quale.</li>
@@ -53,9 +71,50 @@ lead: Le attività soggette ai controlli di prevenzione incendi di ogni sede, i 
 <li>Le <strong>attività soggette</strong> della sede con permesso, date e numero di pratiche.</li>
 <li>Le scadenze del <strong>piano di adeguamento del D.M. 19/3/2015</strong> per le strutture sanitarie esistenti, con le proroghe (oggi 24/4/2027 e 24/4/2029).</li>
 </ul>
+<h3 id="squadra-addetti">Addetti</h3>
+<p>Totale degli addetti designati, senza nomi.</p>
+<h3 id="squadra-formazione">Formazione ed esercitazioni</h3>
+<p>Edizioni e costi, previsti e svolti.</p>
+<h3 id="squadra-piani">Piani di emergenza</h3>
+<p>Revisione, atto e prossima revisione di ogni sede.</p>
+<h3 id="squadra-eventi">Eventi</h3>
+<p>Incendi e principi di incendio.</p>
+
+<h2 id="programma">Programma e risorse</h2>
+<p>Quanto serve per ogni scadenza di legge e con quali risorse.</p>
+<h3 id="programma-fabbisogno">Fabbisogno</h3>
+<p>Somma degli interventi per scadenza, ambito e struttura, accanto alle stime comunicate.</p>
+<h3 id="programma-finanziamenti">Finanziamenti</h3>
+<p>Finanziamenti con l'importo impegnato.</p>
+<h3 id="programma-stime">Stime comunicate</h3>
+<p>Importi comunicati ad altri enti.</p>
+<h3 id="programma-spese">Spese SGSA</h3>
+<p>Previsto e sostenuto per anno.</p>
+
+<h2 id="documento">Documento di strategia</h2>
+<p>Il documento annuale di strategia antincendio: AURA compila tabelle e totali dai dati.</p>
+<p>Un'edizione nuova copia i testi della precedente. Nei testi i segnaposto e le tabelle si inseriscono da un menu e si compilano dai dati. I controlli trovano, per esempio, anni e scadenze vecchi rimasti nel testo, squadre che non sommano, importi scritti male. Firma e riapre solo il responsabile tecnico antincendio in carica: l'amministratore indica il suo utente in Riferimenti → Gruppo di lavoro. Con la firma l'edizione resta com'era, anche se poi i dati cambiano. La nuova edizione prende la revisione successiva.</p>
+<p>Per partire in fretta: <strong>Importa da Excel</strong>, in alto a destra, scarica un modello con un foglio per tabella e mostra un'anteprima prima di salvare.</p>
+<h3 id="documento-edizioni">Edizioni</h3>
+<p>Una per anno, copiata dalla precedente.</p>
+<h3 id="documento-testi">Testi</h3>
+<p>I capitoli, con segnaposto e tabelle.</p>
+<h3 id="documento-controlli">Controlli</h3>
+<p>Che cosa sistemare prima della firma.</p>
+<h3 id="documento-anteprima">Anteprima</h3>
+<p>Il documento impaginato e il Word.</p>
+
+<h2 id="riferimenti">Riferimenti</h2>
+<p>Scadenze di legge, norme e procedure, gruppo di lavoro.</p>
+<h3 id="riferimenti-scadenze-legge">Scadenze di legge</h3>
+<p>Le scadenze del D.M. 19/3/2015 con le proroghe.</p>
+<h3 id="riferimenti-norme">Norme e procedure</h3>
+<p>Norme, procedure e atti citati nel documento.</p>
+<h3 id="riferimenti-gruppo">Gruppo di lavoro</h3>
+<p>I componenti in carica.</p>
 
 <h2 id="elenco">Elenco DPR 151</h2>
-<p>Le 80 attività dell'Allegato I del D.P.R. 151/2011 divise per sottoclasse e categoria A, B o C, come nella modulistica dei Vigili del fuoco (per esempio 68.1.A, 68.2.A, 68.3.B, 68.4.B, 68.5.C), con la soglia e gli anni del rinnovo. L'elenco è nell'ordine dell'Allegato. Le attività <strong>in evidenza</strong> si ripetono in cima alle caselle di scelta, segnate con ★, e restano anche al loro posto: all'inizio 68, 5, 49, 74, 34, 71, 72 e 75. Chi ha <span class="perm usa">Usa</span> sulla scheda può aggiungerne o toglierne con la casella «In evidenza».</p>
+<p>Sottoscheda di Attività soggette. Le 80 attività dell'Allegato I del D.P.R. 151/2011 divise per sottoclasse e categoria A, B o C, come nella modulistica dei Vigili del fuoco (per esempio 68.1.A, 68.2.A, 68.3.B, 68.4.B, 68.5.C), con la soglia e gli anni del rinnovo. L'elenco è nell'ordine dell'Allegato. Le attività <strong>in evidenza</strong> si ripetono in cima alle caselle di scelta, segnate con ★, e restano anche al loro posto: all'inizio 68, 5, 49, 74, 34, 71, 72 e 75. Chi ha <span class="perm usa">Usa</span> sulla scheda può aggiungerne o toglierne con la casella «In evidenza».</p>
 
 <h2 id="vedi-anche">Vedi anche</h2>
 <ul>

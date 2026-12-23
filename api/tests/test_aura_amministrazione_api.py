@@ -235,6 +235,9 @@ class AuraAmministrazione(unittest.TestCase):
                          ["home", "patrimonio", "contratti", "atti", "procedimento", "contabilita", "bim", "affitti", "manutenzione", "prevenzione_incendi", "energia", "archivi",
                           "trasparenza", "strumenti", "amministrazione"])  # fmt: skip
         self.assertEqual((voci["patrimonio.sedi"]["principale"], voci["patrimonio.sedi"]["etichetta"]), ("patrimonio", "Sedi"))
+        self.assertEqual([v["etichetta"] for v in voci.values() if v["principale"] == "prevenzione_incendi"],
+                         ["Sedi", "Adeguamento", "Attività soggette", "Scadenze", "Documenti VVF", "Elenco DPR 151", "SGSA",
+                          "Programma e risorse", "Documento di strategia", "Riferimenti"])  # fmt: skip
         self.assertFalse(any("guida" in k or v["etichetta"] == "Guida" for k, v in voci.items()))
         self.assertTrue(voci["home"]["memorizzata"] and not voci["patrimonio"]["memorizzata"])
         gruppi = {g["codice"]: g for g in risposta["gruppi"]}

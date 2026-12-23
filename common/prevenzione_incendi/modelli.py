@@ -8,7 +8,7 @@ griglia di Patrimonio (common/patrimonio/tabelle.py) le mostra e le modifica com
   dall'ente (le sceglie chi ha «Usa» sull'elenco), `rinnovo_anni` = 5, o 10 per le attività 6, 7, 8, 64, 71,
   72 e 77 (art. 5, comma 2).
 - sedi_attivita_pi: le attività soggette di una sede (padiglione facoltativo); per sede al più una riga attiva
-  per numero di attività (ciascuna di un tipo diverso). Tipo di permesso (SCIA, DIA, CPI), riferimenti e data
+  per numero di attività, padiglione e descrizione. Tipo di permesso (SCIA, DIA, CPI), riferimenti e data
   dell'ultima pratica, prossimo rinnovo (calcolato, modificabile).
 - pi_pratiche: lo storico delle pratiche di ogni attività della sede, con la sottoclasse e la categoria che
   aveva allora.

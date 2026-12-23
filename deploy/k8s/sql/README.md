@@ -94,6 +94,7 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0176_procedimento_prezzi.sql` | AURA, Procedimento → Prezzi (23/12/2026): adeguamenti straordinari dei prezzi e indici TOL dell'ente. Rieseguibile |
 | `0177_prezzari_fonti.sql` | AURA, Contabilità (23/12/2026): siti dei prezzari regionali controllati ed edizioni trovate. Rieseguibile |
 | `0178_quadro_e_prezzario.sql` | AURA, Procedimento e Contabilità (24/12/2026): quadro economico anche senza contratto, incarichi del quadro, `contratti.prezzario_id`. Dopo la 0171 e la 0172. Rieseguibile |
+| `0190_strategia_antincendio.sql` | AURA, Prev. incendi (23/12/2026): 17 tabelle per adeguamento, SGSA, programma e documento di strategia; scadenze del D.M. 19/3/2015. Rieseguibile |
 | `0200_affitti.sql` | AURA, Affitti (24/12/2026): 14 tabelle `affitti_*` (locazioni attive e passive, rate, condomini, spese, stime, costi, aste, offerte, indici FOI, tassi legali, storico ISTAT, impostazioni), voce `istat` di `server_mcp`, gruppo Patrimonio. Rieseguibile |
 | `0210_bim.sql` | AURA, BIM (24/12/2026): `bim_modelli`, `bim_versioni`, viste, ricerche, segnalazioni BCF con commenti, verifiche e stato degli esiti, giornale dei lavori con allegati, impostazioni. Rieseguibile |
 | `0211_bim_ontologia.sql` | AURA, BIM: classi openBIM (IFC, bSDD), ontologia dell'ente (classi, proprietà, relazioni) e voce «BIM» di Archivi → Server MCP (disattivata, servizio `mcp-bim`). Rieseguibile |

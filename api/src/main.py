@@ -42,6 +42,10 @@ from routers import affitti  # AURA: Affitti (23/12/2026)
 from routers import energia, energia_arera, energia_collegamenti, energia_forniture, energia_gse, energia_portali  # AURA: Energia (23/12/2026)
 from routers import energia_da_associare  # AURA: Energia, impianti senza sede da associare
 from routers import energia_edifici, energia_impianti  # AURA: Energia, copertura di APE e diagnosi, disegno degli impianti
+from routers import prevenzione_strategia  # AURA: Prev. incendi (strategia antincendio, 23/12/2026)
+from routers import prevenzione_documento  # AURA: Prev. incendi, documento di strategia (23/12/2026)
+from routers import prevenzione_albero  # AURA: Prev. incendi, albero dell'adeguamento
+from routers import prevenzione_sgsa  # AURA: Prev. incendi → SGSA, programma e riferimenti (23/12/2026)
 from routers import contabilita_collegamento, contabilita_comune, contabilita_computi, contabilita_fatture, contabilita_firmati, contabilita_fonti, contabilita_liquidazione, contabilita_prezzari, contabilita_revisione  # AURA: Contabilità
 from routers import procedimento_prezzi  # AURA: Procedimento → Prezzi (adeguamento, revisione, indici TOL)
 from routers import prevenzione_incendi  # AURA: Prev. incendi (attività soggette, squadra, 21/12/2026)
@@ -294,6 +298,10 @@ def create_app(
     app.register_blueprint(energia_impianti.bp)
     app.register_blueprint(energia_da_associare.bp)
     app.register_blueprint(energia_edifici.bp)
+    app.register_blueprint(prevenzione_documento.bp)  # AURA: documento di strategia (common/prevenzione_incendi/documento.py)
+    app.register_blueprint(prevenzione_strategia.bp)  # AURA: Prev. incendi, fabbisogno e importazione della strategia
+    app.register_blueprint(prevenzione_albero.bp)  # AURA: Prev. incendi, albero dell'adeguamento
+    app.register_blueprint(prevenzione_sgsa.bp)
     for area in (contabilita_comune, contabilita_computi, contabilita_prezzari, contabilita_fonti, contabilita_fatture, contabilita_liquidazione, contabilita_revisione, contabilita_firmati, contabilita_collegamento, procedimento_prezzi):
         app.register_blueprint(area.bp)  # AURA: Contabilità (common/contabilita)
     app.register_blueprint(prevenzione_incendi.bp)  # AURA: Prev. incendi (common/prevenzione_incendi)

@@ -21,6 +21,7 @@ import 'patrimonio/patrimonio_page.dart';
 import 'affitti/affitti_page.dart';
 import 'contabilita/contabilita_page.dart';
 import 'energia/energia_page.dart';
+import 'prevenzione_incendi/importa_strategia.dart';
 import 'prevenzione_incendi/prevenzione_incendi_page.dart';
 import 'procedimento/procedimento_page.dart';
 import 'secondo_fattore.dart' show mostraSecondoFattore; // AURA S1
@@ -250,7 +251,7 @@ class _HomeShellState extends State<HomeShell> {
       if (u.vedeVoce('manutenzione'))
         const _Voce('manutenzione', 'Manutenzione', Icons.engineering_outlined, ManutenzionePage()),
       if (u.vedeVoce('prevenzione_incendi'))
-        const _Voce('prevenzione_incendi', 'Prev. incendi', Icons.local_fire_department_outlined, PrevenzioneIncendiPage()),
+        const _Voce('prevenzione_incendi', 'Prev. incendi', Icons.local_fire_department_outlined, PrevenzioneIncendiPage(azione: _importaStrategia)),
       if (u.vedeVoce('energia'))
         const _Voce('energia', 'Energia', Icons.bolt_outlined, EnergiaPage()),
       if (u.vedeVoce('archivi')) _Voce('archivi', 'Archivi', Icons.folder_copy_outlined, ArchiviPage(scheda: _scheda)),
@@ -943,3 +944,6 @@ class _PagineAperte extends NavigatorObserver {
     if (newRoute != null) rotte.add(newRoute);
   }
 }
+
+/// Pulsante di importazione della strategia antincendio, nella barra di Prev. incendi per chi ha «Usa».
+Widget _importaStrategia(VoidCallback ricarica) => BottoneImportaStrategia(suImportato: ricarica);

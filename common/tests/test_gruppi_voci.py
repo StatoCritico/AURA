@@ -25,6 +25,10 @@ SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatez
                     "manutenzione.sedi", "manutenzione.padiglioni", "prevenzione_incendi.sedi",
                     "prevenzione_incendi.attivita", "prevenzione_incendi.scadenze", "prevenzione_incendi.squadra",
                     "prevenzione_incendi.elenco", "prevenzione_incendi.documenti",
+                    "prevenzione_incendi.elenco",
+                    # 23/12/2026: Prev. incendi, schede della strategia antincendio
+                    "prevenzione_incendi.adeguamento", "prevenzione_incendi.programma",
+                    "prevenzione_incendi.documento", "prevenzione_incendi.riferimenti",
                     # 22/12/2026: Trasparenza → Obblighi e Contratti pubblicati
                     "trasparenza.obblighi", "trasparenza.contratti",
                     # 23/12/2026: registri di Manutenzione, Energia con le schede
@@ -61,7 +65,8 @@ class VociMenu(unittest.TestCase):
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["manutenzione"]][:5],
                          ["Sedi", "Padiglioni", "Fascicolo", "Nuovi impianti", "Autorizzazioni"])
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["prevenzione_incendi"]],
-                         ["Sedi", "Attività soggette", "Scadenze", "Documenti VVF", "Squadra antincendio", "Elenco DPR 151"])
+                         ["Sedi", "Adeguamento", "Attività soggette", "Scadenze", "Documenti VVF", "Elenco DPR 151", "SGSA",
+                          "Programma e risorse", "Documento di strategia", "Riferimenti"])  # fmt: skip
         # 23/12/2026: Procedimento nasce con i permessi di Contratti e di «I miei atti»
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["procedimento"]],
                          ["Quadro economico", "Fasi", "Attività", "Corrispondenza", "Protocollo", "Riepilogo", "CRE e collaudo", "Collegamenti",
@@ -76,6 +81,10 @@ class VociMenu(unittest.TestCase):
         # 22/12/2026: Obblighi e Contratti pubblicati nascono con il permesso della scheda Contratti
         self.assertEqual(G.voci_precedenti("trasparenza.obblighi"), ("contratti.contratti", "contratti"))
         self.assertEqual(G.voci_precedenti("prevenzione_incendi.squadra"), ("manutenzione", "manutenzione.sedi"))
+        # 23/12/2026: le schede della strategia nascono con il permesso di Attività soggette
+        for k in ("adeguamento", "programma", "documento", "riferimenti"):
+            self.assertEqual(G.voci_precedenti(f"prevenzione_incendi.{k}"),
+                             ("prevenzione_incendi.attivita", "manutenzione", "manutenzione.sedi"))  # fmt: skip
 
     def test_permessi_delle_principali_e_voci_precedenti(self):
         foglie = {k: G.INATTIVO for k in G.FOGLIE} | {"contratti.operatori": G.MOSTRA, "atti.fasi": G.USA}
@@ -140,6 +149,54 @@ class VociMenu(unittest.TestCase):
         voci, personali = asyncio.run(prova())
         self.assertEqual(voci, {"AMMINISTRATIVI": G.USA, "TECNICI": G.INATTIVO})
         self.assertEqual(personali, {"amministrazione.rup": G.USA})
+
+    def test_schede_della_strategia_antincendio(self):
+        """23/12/2026: per i gruppi salvati prima, le quattro schede nuove hanno il permesso di Attività soggette (non quello
+        di SGSA, l'ex Squadra antincendio); dove Prev. incendi non c'era ancora vale quello di Manutenzione."""
+        import asyncio
+
+        from sqlalchemy import delete
+        from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+
+        from common.models import Base, Ente, GruppoVoce
+
+        nuove = [f"prevenzione_incendi.{k}" for k in ("adeguamento", "programma", "documento", "riferimenti")]
+        prima = {  # righe salvate di ogni gruppo
+            "TECNICI": {"prevenzione_incendi.attivita": G.USA, "prevenzione_incendi.squadra": G.INATTIVO},
+            "ENERGIA": {"prevenzione_incendi.attivita": G.INATTIVO, "prevenzione_incendi.squadra": G.USA},
+            "RUP": {"manutenzione": G.USA},  # prima delle schede di Manutenzione
+            "PROVVEDITORE": {"manutenzione.sedi": G.USA, "manutenzione.padiglioni": G.INATTIVO},
+        }
+
+        async def prova():
+            motore = create_async_engine("sqlite+aiosqlite://")
+            async with motore.begin() as c:
+                await c.run_sync(lambda x: Base.metadata.create_all(x, tables=[
+                    Base.metadata.tables[t] for t in ("enti", "strutture", "gruppi", "gruppo_voci", "users", "utente_voci")]))  # fmt: skip
+            async with AsyncSession(motore, expire_on_commit=False) as db:
+                ente = Ente(codice="prova", nome="Ente di prova", dati_json={}, moduli_json=[])
+                db.add(ente)
+                await db.flush()
+                gruppi = await G.assicura_gruppi(db, ente.id)
+                for codice, righe in prima.items():
+                    await db.execute(delete(GruppoVoce).where(GruppoVoce.gruppo_id == gruppi[codice].id, (
+                        GruppoVoce.voce.like("prevenzione_incendi.%") | GruppoVoce.voce.like("manutenzione%"))))  # fmt: skip
+                    db.add_all(GruppoVoce(gruppo_id=gruppi[codice].id, voce=v, permesso=p) for v, p in righe.items())
+                await db.commit()
+                gruppi = await G.assicura_gruppi(db, ente.id)
+                await db.commit()
+                return {c: await G.voci_gruppo(db, gruppi[c]) for c in prima}
+
+        voci = asyncio.run(prova())
+        attesi = {"TECNICI": G.USA, "ENERGIA": G.INATTIVO, "RUP": G.USA, "PROVVEDITORE": G.USA}
+        for codice, permesso in attesi.items():
+            self.assertEqual({voci[codice][k] for k in nuove}, {permesso}, codice)
+        # le righe che c'erano restano; le altre schede di Prev. incendi ereditano ancora da Manutenzione
+        self.assertEqual((voci["TECNICI"]["prevenzione_incendi.squadra"], voci["ENERGIA"]["prevenzione_incendi.squadra"]),
+                         (G.INATTIVO, G.USA))  # fmt: skip
+        for codice in ("RUP", "PROVVEDITORE"):
+            for k in ("sedi", "attivita", "scadenze", "elenco", "squadra"):
+                self.assertEqual(voci[codice][f"prevenzione_incendi.{k}"], G.USA, (codice, k))
 
     def test_allineate_al_frontend(self):
         dart = (RADICE / "frontend" / "src" / "lib" / "stato" / "voci_menu.dart").read_text(encoding="utf-8")

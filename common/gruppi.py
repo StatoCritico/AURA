@@ -132,11 +132,15 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("manutenzione.referenti", "Referenti", "manutenzione"),  # 25/12/2026: chi firma e le richieste di sottoscrizione
     ("prevenzione_incendi", "Prev. incendi", None),  # 21/12/2026: prevenzione incendi (common/prevenzione_incendi)
     ("prevenzione_incendi.sedi", "Sedi", "prevenzione_incendi"),
+    ("prevenzione_incendi.adeguamento", "Adeguamento", "prevenzione_incendi"),  # 23/12/2026: strategia antincendio (0190)
     ("prevenzione_incendi.attivita", "Attività soggette", "prevenzione_incendi"),
     ("prevenzione_incendi.scadenze", "Scadenze", "prevenzione_incendi"),
     ("prevenzione_incendi.documenti", "Documenti VVF", "prevenzione_incendi"),  # 23/12/2026: cartella VVF dell'ambito
-    ("prevenzione_incendi.squadra", "Squadra antincendio", "prevenzione_incendi"),
     ("prevenzione_incendi.elenco", "Elenco DPR 151", "prevenzione_incendi"),
+    ("prevenzione_incendi.squadra", "SGSA", "prevenzione_incendi"),  # era «Squadra antincendio»: chiave e permesso restano
+    ("prevenzione_incendi.programma", "Programma e risorse", "prevenzione_incendi"),
+    ("prevenzione_incendi.documento", "Documento di strategia", "prevenzione_incendi"),
+    ("prevenzione_incendi.riferimenti", "Riferimenti", "prevenzione_incendi"),
     ("energia", "Energia", None),  # schede dal 23/12/2026 (common/energia)
     ("energia.sedi", "Sedi", "energia"),
     ("energia.ape", "APE", "energia"),
@@ -222,6 +226,11 @@ _PRECEDENTI = {
     "prevenzione_incendi.documenti": "manutenzione",
     "prevenzione_incendi.squadra": "manutenzione",
     "prevenzione_incendi.elenco": "manutenzione",
+    # schede della strategia (23/12/2026): nascono con il permesso di Attività soggette
+    "prevenzione_incendi.adeguamento": "prevenzione_incendi.attivita",
+    "prevenzione_incendi.programma": "prevenzione_incendi.attivita",
+    "prevenzione_incendi.documento": "prevenzione_incendi.attivita",
+    "prevenzione_incendi.riferimenti": "prevenzione_incendi.attivita",
     # Obblighi e Contratti pubblicati (22/12/2026) nascono con il permesso della scheda Contratti (stessi uffici)
     "trasparenza.obblighi": "contratti.contratti",
     "trasparenza.contratti": "contratti.contratti",
@@ -262,6 +271,8 @@ _PRECEDENTI_ALTERNATIVE = {"contratti.assistenti": ("contratti",),
                            "procedimento.corrispondenza": ("atti",), "procedimento.protocollo": ("atti",),
                            "trasparenza.obblighi": ("contratti",), "trasparenza.contratti": ("contratti",),
                            **{f"contabilita.{k}": ("contratti",) for k in ("fatture", "liquidazione", "computi", "certificati", "revisione", "prezzari")},
+                           **{f"prevenzione_incendi.{k}": ("manutenzione", "manutenzione.sedi")
+                              for k in ("adeguamento", "programma", "documento", "riferimenti")},
                            # dopo le schede di Manutenzione la vecchia riga «manutenzione» non c'è più
                            "prevenzione_incendi.documenti": ("prevenzione_incendi.attivita", "manutenzione.sedi"),
                            **{k: ("manutenzione.sedi",) for k in ("prevenzione_incendi.sedi", "prevenzione_incendi.attivita",

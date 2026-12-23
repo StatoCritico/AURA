@@ -213,7 +213,7 @@ class _SchedaSingolaState extends State<SchedaSingola> {
           key: ValueKey('scelta-${widget.id}-${_scelta.length}'),
           width: 420,
           initialSelection: widget.id,
-          label: Text('${(titoliTabelle[widget.tabella] ?? titoliEnergia[widget.tabella])?.$1 ?? 'Riga'} da aprire'),
+          label: Text('${(titoliTabelle[widget.tabella] ?? titoliEnergia[widget.tabella] ?? titoliPrevenzione[widget.tabella])?.$1 ?? 'Riga'} da aprire'),
           enableFilter: true,
           requestFocusOnTap: true,
           menuHeight: 360,
@@ -252,7 +252,7 @@ class _SchedaSingolaState extends State<SchedaSingola> {
         ),
         for (final e in collegati.entries) ...[
           const SizedBox(height: 20),
-          Text('${(titoliTabelle[e.key] ?? titoliEnergia[e.key])?.$2 ?? e.key} (${(e.value as List).length})',
+          Text('${(titoliTabelle[e.key] ?? titoliEnergia[e.key] ?? titoliPrevenzione[e.key])?.$2 ?? e.key} (${(e.value as List).length})',
               style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 6),
           Wrap(spacing: 8, runSpacing: 8, children: [

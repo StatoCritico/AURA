@@ -1915,7 +1915,7 @@
    "chiave": "prevenzione_incendi",
    "etichetta": "Prev. incendi",
    "icona": "local_fire_department",
-   "descrizione": "Prevenzione incendi delle sedi: edifici con la mappa, attività soggette del D.P.R. 151/2011 con SCIA, CPI e rinnovi, scadenze, squadra antincendio delle strutture sanitarie ed elenco dell'Allegato I.",
+   "descrizione": "Prevenzione incendi delle sedi: adeguamento con l'albero di ambiti, sedi e attività, SCIA, CPI e rinnovi, gestione della sicurezza antincendio, fabbisogno e documento di strategia annuale.",
    "fonte": "frontend/src/lib/ui/prevenzione_incendi/prevenzione_incendi_page.dart",
    "schede": [
     {
@@ -1933,6 +1933,49 @@
      "stato": "attiva",
      "in_arrivo": false,
      "sottoschede": []
+    },
+    {
+     "chiave": "adeguamento",
+     "etichetta": "Adeguamento",
+     "permesso": "prevenzione_incendi.adeguamento",
+     "icona_material": "account_tree_outlined",
+     "descrizione": "Lo stato di adeguamento antincendio di tutte le sedi, in un albero e nelle tabelle del piano.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Attività sanitarie / Altre attività",
+      "Ambito, stato, ricerca",
+      "Espandi tutto / Comprimi",
+      "Scarica"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "albero",
+       "etichetta": "Albero",
+       "descrizione": "Ambiti, sedi e attività con lo stato e la scadenza; due interruttori mostrano o nascondono le attività sanitarie e le altre."
+      },
+      {
+       "chiave": "strutture",
+       "etichetta": "Piano delle strutture",
+       "descrizione": "Una riga per struttura: tipologia, percorso, stato, step raggiunto e testo per il documento."
+      },
+      {
+       "chiave": "lotti",
+       "etichetta": "Lotti e padiglioni",
+       "descrizione": "I lotti con la superficie, per la percentuale adeguata."
+      },
+      {
+       "chiave": "interventi",
+       "etichetta": "Interventi e costi",
+       "descrizione": "Lavori da fare con importo, step, finanziamento e contratto."
+      },
+      {
+       "chiave": "incarichi",
+       "etichetta": "Incarichi",
+       "descrizione": "Incarichi ai professionisti antincendio."
+      }
+     ]
     },
     {
      "chiave": "attivita",
@@ -1990,20 +2033,6 @@
      "sottoschede": []
     },
     {
-     "chiave": "squadra",
-     "etichetta": "Squadra antincendio",
-     "permesso": "prevenzione_incendi.squadra",
-     "icona_material": "groups_outlined",
-     "descrizione": "Calcolo dei componenti aggiuntivi della squadra (D.M. 19/3/2015, Titolo V), classi della RTV V.11, posti letto da SISEPS, attività della sede e scadenze del piano di adeguamento.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
-     "comandi": [
-      "Scegli una sede"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
      "chiave": "elenco",
      "etichetta": "Elenco DPR 151",
      "permesso": "prevenzione_incendi.elenco",
@@ -2017,6 +2046,152 @@
      "stato": "attiva",
      "in_arrivo": false,
      "sottoschede": []
+    },
+    {
+     "chiave": "squadra",
+     "etichetta": "SGSA",
+     "permesso": "prevenzione_incendi.squadra",
+     "icona_material": "groups_outlined",
+     "descrizione": "Il sistema di gestione della sicurezza antincendio: squadre, addetti, formazione, piani di emergenza ed eventi.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Anno",
+      "Scegli una sede"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "squadre",
+       "etichetta": "Squadre e CGE",
+       "descrizione": "Addetti della squadra e centro di gestione delle emergenze di ogni struttura, con i totali."
+      },
+      {
+       "chiave": "calcolo",
+       "etichetta": "Calcolo squadra",
+       "descrizione": "Componenti aggiuntivi secondo il D.M. 19/3/2015, Titolo V, e classi della RTV V.11."
+      },
+      {
+       "chiave": "addetti",
+       "etichetta": "Addetti",
+       "descrizione": "Totale degli addetti designati, senza nomi."
+      },
+      {
+       "chiave": "formazione",
+       "etichetta": "Formazione ed esercitazioni",
+       "descrizione": "Edizioni e costi, previsti e svolti."
+      },
+      {
+       "chiave": "piani",
+       "etichetta": "Piani di emergenza",
+       "descrizione": "Revisione, atto e prossima revisione di ogni sede."
+      },
+      {
+       "chiave": "eventi",
+       "etichetta": "Eventi",
+       "descrizione": "Incendi e principi di incendio."
+      }
+     ]
+    },
+    {
+     "chiave": "programma",
+     "etichetta": "Programma e risorse",
+     "permesso": "prevenzione_incendi.programma",
+     "icona_material": "euro_outlined",
+     "descrizione": "Quanto serve per ogni scadenza di legge e con quali risorse.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Anno"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "fabbisogno",
+       "etichetta": "Fabbisogno",
+       "descrizione": "Somma degli interventi per scadenza, ambito e struttura, accanto alle stime comunicate."
+      },
+      {
+       "chiave": "finanziamenti",
+       "etichetta": "Finanziamenti",
+       "descrizione": "Finanziamenti con l'importo impegnato."
+      },
+      {
+       "chiave": "stime",
+       "etichetta": "Stime comunicate",
+       "descrizione": "Importi comunicati ad altri enti."
+      },
+      {
+       "chiave": "spese",
+       "etichetta": "Spese SGSA",
+       "descrizione": "Previsto e sostenuto per anno."
+      }
+     ]
+    },
+    {
+     "chiave": "documento",
+     "etichetta": "Documento di strategia",
+     "permesso": "prevenzione_incendi.documento",
+     "icona_material": "description_outlined",
+     "descrizione": "Il documento annuale di strategia antincendio: AURA compila tabelle e totali dai dati.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuova edizione",
+      "Word",
+      "Firma"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "edizioni",
+       "etichetta": "Edizioni",
+       "descrizione": "Una per anno, copiata dalla precedente."
+      },
+      {
+       "chiave": "testi",
+       "etichetta": "Testi",
+       "descrizione": "I capitoli, con segnaposto e tabelle."
+      },
+      {
+       "chiave": "controlli",
+       "etichetta": "Controlli",
+       "descrizione": "Che cosa sistemare prima della firma."
+      },
+      {
+       "chiave": "anteprima",
+       "etichetta": "Anteprima",
+       "descrizione": "Il documento impaginato e il Word."
+      }
+     ]
+    },
+    {
+     "chiave": "riferimenti",
+     "etichetta": "Riferimenti",
+     "permesso": "prevenzione_incendi.riferimenti",
+     "icona_material": "menu_book_outlined",
+     "descrizione": "Scadenze di legge, norme e procedure, gruppo di lavoro.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "scadenze-legge",
+       "etichetta": "Scadenze di legge",
+       "descrizione": "Le scadenze del D.M. 19/3/2015 con le proroghe."
+      },
+      {
+       "chiave": "norme",
+       "etichetta": "Norme e procedure",
+       "descrizione": "Norme, procedure e atti citati nel documento."
+      },
+      {
+       "chiave": "gruppo",
+       "etichetta": "Gruppo di lavoro",
+       "descrizione": "I componenti in carica."
+      }
+     ]
     }
    ]
   },

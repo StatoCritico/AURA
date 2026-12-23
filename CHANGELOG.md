@@ -3,6 +3,23 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 25/12/2026 – Prev. incendi: adeguamento con l'albero, SGSA, programma e documento di strategia
+
+- **Menu**: Sedi, Adeguamento, Attività soggette (con Pratiche, Scadenze, Elenco DPR 151), Documenti VVF, SGSA (era Squadra antincendio), Programma e risorse,
+  Documento di strategia, Riferimenti. Le quattro schede nuove nascono con il permesso di Attività soggette.
+- **Adeguamento → Albero**: ambiti, sedi, attività e stato, con due interruttori indipendenti (attività sanitarie, altre attività), filtri e
+  «Scarica» in Excel, LibreOffice e CSV. Poi Piano delle strutture, Lotti e padiglioni, Interventi e costi, Incarichi.
+- **SGSA**: squadre e centri di gestione delle emergenze, calcolo della squadra confrontato con gli addetti, formazione, piani di emergenza, eventi.
+- **Programma e risorse**: fabbisogno per scadenza di legge, ambito e struttura, confrontato con le stime comunicate; finanziamenti; spese.
+- **Documento di strategia**: edizioni annuali copiate dalla precedente, testi con segnaposto e tabelle compilate dai dati, controlli prima della
+  firma, anteprima, Word; l'edizione firmata resta com'era. Firma e riapre solo il RTA in carica (utente nel Gruppo di lavoro).
+- **Rinnovi**: in anticipo dalla presentazione, in ritardo dalla scadenza che aveva; una SCIA nuova fa ripartire il termine.
+- **Più impianti uguali nella sede**: un'attività sola oppure una per impianto, distinte da padiglione o descrizione.
+- **Importazione da Excel** di tutte le tabelle, attività soggette comprese, con anteprima; reimportare non duplica.
+- **Correzioni**: la griglia e il foglio reimportato saltavano le regole di Prev. incendi; eliminando o correggendo una pratica l'attività si ricalcola;
+  elenco «Senza scadenza»; e-mail del lunedì anche per le strutture e le scadenze di legge.
+- Migrazione **0190** (17 tabelle nuove, nessuna modificata). Istruzioni: `deploy/datitec/aggiornamenti/2026-12-23_strategia_antincendio.md`.
+
 ## 25/12/2026 – Documenti: cartelle delle sedi con il prefisso attaccato
 
 - **Documenti nelle cartelle degli ambiti**: la sede si riconosce anche con la «d» (distretto) o la «t» (territorio) attaccata al codice, `d1ABC`,

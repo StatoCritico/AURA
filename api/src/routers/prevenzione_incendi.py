@@ -119,14 +119,15 @@ async def riepilogo(sede_id: int):
 @bp.get("/scadenze")
 @richiede_voce("prevenzione_incendi", "mostra")
 async def scadenze():
-    """Rinnovi periodici in scadenza (entro=giorni, predefinito 365; 0 = tutti), già scaduti compresi."""
+    """Rinnovi periodici in scadenza (entro=giorni, predefinito 365; 0 = tutti), già scaduti compresi, e
+    `senza_scadenza`: le attività attive di cui manca la data, che altrimenti non si vedrebbero."""
     richiede_ente_nocobase()
     try:
         entro = int(request.args.get("entro", 365))
     except ValueError as e:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "entro: numero di giorni") from e
     righe = await A.scadenze(db_nocobase(), None if entro <= 0 else entro)
-    return {"scadenze": righe, "entro": entro}
+    return {"scadenze": righe, "senza_scadenza": await A.senza_scadenza(db_nocobase()), "entro": entro}
 
 
 @bp.get("/fasi-2015")

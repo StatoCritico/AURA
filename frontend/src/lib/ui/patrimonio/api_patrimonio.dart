@@ -56,6 +56,30 @@ const titoliEnergia = <String, (String, String)>{
   'energia_rendicontazioni': ('Rendicontazione', 'Rendicontazioni'),
 };
 
+/// Titoli delle tabelle di Prev. incendi, usati come quelli di Energia.
+const titoliPrevenzione = <String, (String, String)>{
+  'sedi_attivita_pi': ('Attività', 'Attività soggette'),
+  'pi_pratiche': ('Pratica', 'Pratiche antincendio'),
+  'pi_attivita': ('Attività', 'Elenco DPR 151'),
+  'pi_strutture': ('Struttura', 'Strutture'),
+  'pi_lotti': ('Lotto', 'Lotti'),
+  'pi_interventi': ('Intervento', 'Interventi di adeguamento'),
+  'pi_incarichi': ('Incarico', 'Incarichi'),
+  'pi_finanziamenti': ('Finanziamento', 'Finanziamenti'),
+  'pi_stime': ('Stima', 'Stime comunicate'),
+  'pi_spese_sgsa': ('Spesa', 'Spese SGSA'),
+  'pi_sgsa': ('Squadra', 'Squadre e CGE'),
+  'pi_addetti': ('Rilevazione', 'Addetti designati'),
+  'pi_formazione': ('Corso', 'Formazione ed esercitazioni'),
+  'pi_piani_emergenza': ('Piano', 'Piani di emergenza'),
+  'pi_eventi': ('Evento', 'Eventi'),
+  'pi_scadenze_legge': ('Scadenza', 'Scadenze di legge'),
+  'pi_riferimenti': ('Riferimento', 'Norme e procedure'),
+  'pi_gruppo': ('Componente', 'Gruppo di lavoro'),
+  'pi_edizioni': ('Edizione', 'Edizioni del documento'),
+  'pi_testi': ('Paragrafo', 'Testi del documento'),
+};
+
 /// Una colonna di una tabella (da GET /patrimonio/tabelle).
 class ColonnaPatrimonio {
   ColonnaPatrimonio.daJson(Map<String, dynamic> j)

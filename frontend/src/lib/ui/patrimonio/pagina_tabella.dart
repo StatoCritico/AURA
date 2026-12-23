@@ -44,6 +44,7 @@ class PaginaTabella extends StatefulWidget {
     this.controllerSchede,
     this.valoriNuove = const {},
     this.filtroObbligatorio,
+    this.sopra,
   });
 
   final String tabella;
@@ -53,6 +54,8 @@ class PaginaTabella extends StatefulWidget {
 
   /// Casella da scegliere prima di caricare l'elenco (es. "sede_id" per i locali medici, che sono migliaia).
   final String? filtroObbligatorio;
+  /// Riepilogo sopra la griglia nella vista Elenco, alto al più un terzo dello spazio.
+  final Widget? sopra;
 
   /// Voci del menu secondario (a sinistra nella riga in alto) e il loro controller.
   final List<Scheda> schede;
@@ -169,6 +172,21 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
     if (scelta != null) nav.vai(scelta.$1, id: scelta.$2);
   }
 
+  Widget _conRiepilogo(Widget griglia) {
+    final sopra = widget.sopra;
+    if (sopra == null) return griglia;
+    return LayoutBuilder(
+      builder: (context, spazio) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: spazio.maxHeight / 3),
+          child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(12, 8, 12, 8), child: sopra),
+        ),
+        const Divider(height: 1),
+        Expanded(child: griglia),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final manca = widget.filtriSuperiori
@@ -248,17 +266,19 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
         child: TabBarView(controller: _schede, physics: const NeverScrollableScrollPhysics(), children: [
           if (manca != null)
             Center(child: Text('${manca.etichetta}: scegli una voce in alto per vedere l\'elenco'))
-          else GrigliaPatrimonio(
-            tabella: widget.tabella,
-            filtri: _filtri,
-            valoriNuove: valoriNuove,
-            onSelezione: (id) => setState(() => _selezionata = id),
-            ricerca: _ricerca,
-            onRicerca: (testo) => _ricerca = testo,
-            onApri: (id) {
-              setState(() => _id = id);
-              _schede.animateTo(1);
-            },
+          else _conRiepilogo(
+            GrigliaPatrimonio(
+              tabella: widget.tabella,
+              filtri: _filtri,
+              valoriNuove: valoriNuove,
+              onSelezione: (id) => setState(() => _selezionata = id),
+              ricerca: _ricerca,
+              onRicerca: (testo) => _ricerca = testo,
+              onApri: (id) {
+                setState(() => _id = id);
+                _schede.animateTo(1);
+              },
+            ),
           ),
           SchedaSingola(
             tabella: widget.tabella,

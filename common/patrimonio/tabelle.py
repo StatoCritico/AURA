@@ -21,7 +21,7 @@ from sqlalchemy.sql import Select
 
 from common.manutenzione.registri import REGISTRI as REGISTRI_MT
 from common.nocobase.modelli import Padiglione, Sede
-from common.patrimonio.modelli import MODELLI, REGISTRI, TABELLE_SOLA_LETTURA
+from common.patrimonio.modelli import MODELLI, REGISTRI, STRATEGIA, TABELLE_SOLA_LETTURA
 
 # colonne di sistema delle tabelle di AURA, in fondo alla griglia
 _IN_FONDO = ("note", "extra", "created_at", "updated_at")
@@ -312,6 +312,8 @@ def etichetta(tabella: str, o) -> str:
         return f"{o.codice} – {(testo or '')[:90]}"
     if tabella == "sedi_attivita_pi":
         return f"att. {o.numero or '?'} – {o.descrizione or o.tipo_permesso or ''}".strip(" –")
+    if tabella == "contratti":
+        return f"{o.codice or 'senza codice'} – {o.titolo or o.oggetto_breve or ''}"[:120].strip(" –")
     if tabella == "pi_pratiche":
         return f"{o.tipo} del {o.data:%d/%m/%Y}" if o.data else o.tipo
     if tabella == "pi_fasi_2015":
@@ -320,6 +322,8 @@ def etichetta(tabella: str, o) -> str:
         return REGISTRI[tabella].etichetta(o)
     if tabella in REGISTRI_MT:
         return REGISTRI_MT[tabella].etichetta(o) or str(o.id)
+    if tabella in STRATEGIA:
+        return STRATEGIA[tabella].etichetta(o)
     return str(o.id)
 
 
@@ -330,7 +334,7 @@ ORDINE_PREDEFINITO = {
     "pi_attivita": "numero", "sedi_attivita_pi": "numero", "pi_pratiche": "data", "pi_fasi_2015": "scadenza",
     **{t.nome: t.ordine for t in REGISTRI_MT.values()},
 }  # fmt: skip
-ORDINE_PREDEFINITO.update({nome: t.ordine for nome, t in REGISTRI.items()})
+ORDINE_PREDEFINITO.update({nome: t.ordine for nome, t in {**REGISTRI, **STRATEGIA}.items()})
 
 
 # --------------------------------------------------------------------------- filtri

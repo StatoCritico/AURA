@@ -995,10 +995,10 @@ Elenco degli edifici con la mappa e lo stato delle scadenze, padiglioni, autoriz
 
 ### Prev. incendi
 
-Prevenzione incendi delle sedi: edifici con la mappa, attività soggette del D.P.R. 151/2011 con SCIA, CPI e rinnovi, scadenze, squadra antincendio delle strutture sanitarie ed elenco dell'Allegato I.
+Prevenzione incendi delle sedi: adeguamento con l'albero di ambiti, sedi e attività, SCIA, CPI e rinnovi, gestione della sicurezza antincendio, fabbisogno e documento di strategia annuale.
 
 - Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html
-- Schede (6): Sedi, Attività soggette, Scadenze, Documenti VVF, Squadra antincendio, Elenco DPR 151
+- Schede (10): Sedi, Adeguamento, Attività soggette, Scadenze, Documenti VVF, Elenco DPR 151, SGSA, Programma e risorse, Documento di strategia, Riferimenti
 
 #### Prev. incendi → Sedi
 
@@ -1006,6 +1006,19 @@ Prevenzione incendi delle sedi: edifici con la mappa, attività soggette del D.P
 - Permesso: `prevenzione_incendi.sedi`
 - Comandi: Cerca per codice, comune, indirizzo o denominazione · Filtra per ambito · 2D / 3D / Modello
 - Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#sedi
+
+#### Prev. incendi → Adeguamento
+
+- A cosa serve: Lo stato di adeguamento antincendio di tutte le sedi, in un albero e nelle tabelle del piano.
+- Permesso: `prevenzione_incendi.adeguamento`
+- Comandi: Attività sanitarie / Altre attività · Ambito, stato, ricerca · Espandi tutto / Comprimi · Scarica
+- Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#adeguamento
+- Sotto-schede:
+  - **Albero**: Ambiti, sedi e attività con lo stato e la scadenza; due interruttori mostrano o nascondono le attività sanitarie e le altre. → https://aura.statocritico.it/guida/prevenzione_incendi.html#adeguamento-albero
+  - **Piano delle strutture**: Una riga per struttura: tipologia, percorso, stato, step raggiunto e testo per il documento. → https://aura.statocritico.it/guida/prevenzione_incendi.html#adeguamento-strutture
+  - **Lotti e padiglioni**: I lotti con la superficie, per la percentuale adeguata. → https://aura.statocritico.it/guida/prevenzione_incendi.html#adeguamento-lotti
+  - **Interventi e costi**: Lavori da fare con importo, step, finanziamento e contratto. → https://aura.statocritico.it/guida/prevenzione_incendi.html#adeguamento-interventi
+  - **Incarichi**: Incarichi ai professionisti antincendio. → https://aura.statocritico.it/guida/prevenzione_incendi.html#adeguamento-incarichi
 
 #### Prev. incendi → Attività soggette
 
@@ -1031,19 +1044,60 @@ Prevenzione incendi delle sedi: edifici con la mappa, attività soggette del D.P
 - Comandi: Cerca una sede · Apri / Scarica
 - Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#documenti
 
-#### Prev. incendi → Squadra antincendio
-
-- A cosa serve: Calcolo dei componenti aggiuntivi della squadra (D.M. 19/3/2015, Titolo V), classi della RTV V.11, posti letto da SISEPS, attività della sede e scadenze del piano di adeguamento.
-- Permesso: `prevenzione_incendi.squadra`
-- Comandi: Scegli una sede
-- Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#squadra
-
 #### Prev. incendi → Elenco DPR 151
 
 - A cosa serve: Le 80 attività dell'Allegato I del D.P.R. 151/2011 per sottoclasse e categoria (es. 68.3.B); quelle in evidenza si ripetono in cima alle scelte.
 - Permesso: `prevenzione_incendi.elenco`
 - Comandi: In evidenza · Elenco / Scheda singola
 - Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#elenco
+
+#### Prev. incendi → SGSA
+
+- A cosa serve: Il sistema di gestione della sicurezza antincendio: squadre, addetti, formazione, piani di emergenza ed eventi.
+- Permesso: `prevenzione_incendi.squadra`
+- Comandi: Anno · Scegli una sede
+- Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#squadra
+- Sotto-schede:
+  - **Squadre e CGE**: Addetti della squadra e centro di gestione delle emergenze di ogni struttura, con i totali. → https://aura.statocritico.it/guida/prevenzione_incendi.html#squadra-squadre
+  - **Calcolo squadra**: Componenti aggiuntivi secondo il D.M. 19/3/2015, Titolo V, e classi della RTV V.11. → https://aura.statocritico.it/guida/prevenzione_incendi.html#squadra-calcolo
+  - **Addetti**: Totale degli addetti designati, senza nomi. → https://aura.statocritico.it/guida/prevenzione_incendi.html#squadra-addetti
+  - **Formazione ed esercitazioni**: Edizioni e costi, previsti e svolti. → https://aura.statocritico.it/guida/prevenzione_incendi.html#squadra-formazione
+  - **Piani di emergenza**: Revisione, atto e prossima revisione di ogni sede. → https://aura.statocritico.it/guida/prevenzione_incendi.html#squadra-piani
+  - **Eventi**: Incendi e principi di incendio. → https://aura.statocritico.it/guida/prevenzione_incendi.html#squadra-eventi
+
+#### Prev. incendi → Programma e risorse
+
+- A cosa serve: Quanto serve per ogni scadenza di legge e con quali risorse.
+- Permesso: `prevenzione_incendi.programma`
+- Comandi: Anno
+- Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#programma
+- Sotto-schede:
+  - **Fabbisogno**: Somma degli interventi per scadenza, ambito e struttura, accanto alle stime comunicate. → https://aura.statocritico.it/guida/prevenzione_incendi.html#programma-fabbisogno
+  - **Finanziamenti**: Finanziamenti con l'importo impegnato. → https://aura.statocritico.it/guida/prevenzione_incendi.html#programma-finanziamenti
+  - **Stime comunicate**: Importi comunicati ad altri enti. → https://aura.statocritico.it/guida/prevenzione_incendi.html#programma-stime
+  - **Spese SGSA**: Previsto e sostenuto per anno. → https://aura.statocritico.it/guida/prevenzione_incendi.html#programma-spese
+
+#### Prev. incendi → Documento di strategia
+
+- A cosa serve: Il documento annuale di strategia antincendio: AURA compila tabelle e totali dai dati.
+- Permesso: `prevenzione_incendi.documento`
+- Comandi: Nuova edizione · Word · Firma
+- Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#documento
+- Sotto-schede:
+  - **Edizioni**: Una per anno, copiata dalla precedente. → https://aura.statocritico.it/guida/prevenzione_incendi.html#documento-edizioni
+  - **Testi**: I capitoli, con segnaposto e tabelle. → https://aura.statocritico.it/guida/prevenzione_incendi.html#documento-testi
+  - **Controlli**: Che cosa sistemare prima della firma. → https://aura.statocritico.it/guida/prevenzione_incendi.html#documento-controlli
+  - **Anteprima**: Il documento impaginato e il Word. → https://aura.statocritico.it/guida/prevenzione_incendi.html#documento-anteprima
+
+#### Prev. incendi → Riferimenti
+
+- A cosa serve: Scadenze di legge, norme e procedure, gruppo di lavoro.
+- Permesso: `prevenzione_incendi.riferimenti`
+- Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#riferimenti
+- Sotto-schede:
+  - **Scadenze di legge**: Le scadenze del D.M. 19/3/2015 con le proroghe. → https://aura.statocritico.it/guida/prevenzione_incendi.html#riferimenti-scadenze-legge
+  - **Norme e procedure**: Norme, procedure e atti citati nel documento. → https://aura.statocritico.it/guida/prevenzione_incendi.html#riferimenti-norme
+  - **Gruppo di lavoro**: I componenti in carica. → https://aura.statocritico.it/guida/prevenzione_incendi.html#riferimenti-gruppo
 
 ### Energia
 
@@ -2238,7 +2292,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 15 voci, 128 schede, 173 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- `sito/_build/dati/menu.json`: 15 voci, 132 schede, 195 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
 - le 41 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;

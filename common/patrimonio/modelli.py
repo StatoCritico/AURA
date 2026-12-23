@@ -26,6 +26,7 @@ from common.models import Base
 from common.nocobase import modelli as nb
 from common.affitti import registro as _affitti
 from common.energia import registro as _energia
+from common.prevenzione_incendi import strategia as _strategia
 from common.prevenzione_incendi import modelli as pi
 
 TIPI_CATASTO = ("F", "T")  # Fabbricati, Terreni
@@ -320,6 +321,11 @@ ENERGIA = _energia.tabelle()
 AFFITTI = _affitti.tabelle()  # Affitti (23/12/2026, migrazione 0200)
 REGISTRI = {**ENERGIA, **AFFITTI}  # tabelle con le regole nel registro della loro voce
 MODELLI.update({nome: t.modello for nome, t in REGISTRI.items()})
+# Strategia antincendio, adeguamento e SGSA (23/12/2026, migrazione 0190)
+STRATEGIA = _strategia.TABELLE
+MODELLI.update({nome: t.modello for nome, t in STRATEGIA.items()})
+# tabelle a cui le altre si riferiscono ma che Patrimonio non mostra né modifica: solo nome e scelta (GET /contratti/voci)
+SOLO_RIFERIMENTI: dict[str, type] = {"contratti": nb.Contratto}
 TABELLE_AURA = ("visure", "catasto_visure")
 # tabelle che non si modificano dalla griglia (scritte solo dall'allineamento delle visure)
 TABELLE_SOLA_LETTURA = ("catasto_visure", *(n for n, t in REGISTRI.items() if t.sola_lettura))
