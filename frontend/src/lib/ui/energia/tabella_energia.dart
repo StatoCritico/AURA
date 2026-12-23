@@ -9,7 +9,7 @@ import 'importa.dart';
 const filtroSede = FiltroSuperiore('sede_id', 'sedi', 'Sede');
 
 /// Archivio di Energia: la griglia di Patrimonio con il filtro della sede e, dove c'è un foglio dell'ufficio da
-/// leggere, la barra con «Importa da Excel». Dopo l'importazione la tabella si ricarica. Nella scheda singola
+/// leggere, la barra con «Importa da Excel o CSV». Dopo l'importazione la tabella si ricarica. Nella scheda singola
 /// [percorso] (campo con un file o una cartella) ha il pulsante «Copia il percorso».
 class TabellaEnergia extends StatefulWidget {
   const TabellaEnergia({

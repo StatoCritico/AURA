@@ -19,14 +19,16 @@ from sqlalchemy.exc import DBAPIError
 
 from auth.gruppi import permesso, richiede_voce
 from deps import db_nocobase, richiede_ente_nocobase, utente
-from web import ErroreApi
+from web import ErroreApi, allegato
 from common import gruppi as G
 from common.energia import importa as I
 from common.energia import registro as R
-from common.energia.edifici import superficie_di
+from common.energia import tabelle_csv as TC
+from common.energia.edifici import padiglioni_di, superficie_di
 from common.energia.codici import CodiceSede, Sedi, ricorda
 from common.nocobase import scrittura
 from common.nocobase.modelli import Comune, Sede
+from common.patrimonio import fogli as F
 from common.patrimonio import sede_ambito as SA
 from common.patrimonio import tabelle as T
 from common.patrimonio.modelli import MODELLI
@@ -64,19 +66,37 @@ async def scheda_sede(sede_id: int):
 
 
 def _importatori() -> list[I.Importatore]:
-    return [x for a in R.aree() for x in getattr(a, "IMPORTATORI", [])]
+    return [x for a in R.aree() for x in getattr(a, "IMPORTATORI", [])] + TC.importatori()
 
 
 @bp.get("/importa")
 @richiede_voce("energia", "mostra")
 async def importatori():
-    return {"importatori": [{"codice": x.codice, "nome": x.nome, "scheda": x.scheda} for x in _importatori()]}
+    """Importatori e tabelle di cui si può scaricare il modello CSV (con «Usa» sulla scheda)."""
+    voci = {**TC.tabelle(), TC.CONSUMI: ("contatori", "Consumi")}
+    return {"importatori": [{"codice": x.codice, "nome": x.nome, "scheda": x.scheda} for x in _importatori()],
+            "modelli_csv": [{"tabella": t, "scheda": s, "nome": n} for t, (s, n) in sorted(voci.items(), key=lambda v: v[1][1])
+                            if G.basta(await permesso(f"energia.{s}"), G.USA)]}  # fmt: skip
+
+
+@bp.get("/importa/modello")
+@richiede_voce("energia", "mostra")
+async def modello_csv():
+    """Modello vuoto del CSV di AURA per `tabella`: solo l'intestazione, più una riga con il nome della tabella."""
+    tabella = request.args.get("tabella") or ""
+    scheda = "contatori" if tabella == TC.CONSUMI else TC.tabelle().get(tabella, ("",))[0]
+    if not scheda:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Tabella non importabile da CSV")
+    if not G.basta(await permesso(f"energia.{scheda}"), G.USA):
+        raise ErroreApi(HTTPStatus.FORBIDDEN, "Serve «Usa» sulla scheda corrispondente di Energia")
+    titoli = TC.titoli(tabella)
+    return allegato(F.scrivi("csv", titoli, [[tabella] + [None] * (len(titoli) - 1)]), F.FORMATI["csv"], f"{tabella}.csv")
 
 
 @bp.post("/importa")
 @richiede_voce("energia", "mostra")  # il permesso «usa» si controlla sulla scheda di ogni importatore riconosciuto
 async def importa():
-    """Carica un foglio di calcolo (`file`): anteprima; con `conferma=1` salva. `abbinamenti` = JSON {riferimento:
+    """Carica un foglio di calcolo o un CSV (`file`): anteprima; con `conferma=1` salva. `abbinamenti` = JSON {riferimento:
     sede_id} scelti dall'utente (alla conferma si ricordano). Le righe senza sede o con errori non si salvano e
     restano elencate; quelle già presenti (stessa chiave) si aggiornano solo nelle colonne compilate del file, o con
     `solo_vuoti=1` solo nelle colonne vuote di AURA. Un impianto senza sede va sulla sede di ambito riconosciuta nel
@@ -84,12 +104,12 @@ async def importa():
     richiede_ente_nocobase()
     f = request.files.get("file")
     if f is None or not f.filename:
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Scegli un file .xlsx o .xls")
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Scegli un file .xlsx, .xls o .csv")
     try:
         fogli = I.leggi_fogli(f.read(), f.filename)
     except Exception as e:  # noqa: BLE001 - file non leggibile come foglio di calcolo
         log.info("Importazione energia: file non leggibile (%s)", type(e).__name__)
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Il file non si legge come foglio di calcolo .xlsx o .xls") from e
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Il file non si legge come foglio di calcolo .xlsx, .xls o .csv") from e
     trovati = [x for x in _importatori() if x.riconosce(fogli)]
     if not trovati:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Nessun foglio riconosciuto: le intestazioni non corrispondono a "
@@ -147,6 +167,19 @@ class Giro:
     da_associare: int = 0
     campi_tenuti: int = 0
 
+    padiglioni: dict[int, dict[str, int]] = field(default_factory=dict)
+
+    async def padiglione(self, s, sede_id: int, testo: str) -> int | None:
+        """Padiglione della sede con questo codice (anche solo i 3 caratteri finali) o nome."""
+        if sede_id not in self.padiglioni:
+            voci: dict[str, int] = {}
+            for p in await padiglioni_di(s, sede_id):
+                for k in (p.codice, p.codice[4:], p.nome):
+                    if k:
+                        voci.setdefault(I.norma(k), p.id)
+            self.padiglioni[sede_id] = voci
+        return self.padiglioni[sede_id].get(I.norma(testo))
+
     def manca(self, rif: Any, impianto: bool = False, ambito=None) -> None:
         m = self.mancanti.setdefault(str(rif), {"riferimento": str(rif), "righe": 0, "proposte": self.sedi.proposte(rif),
                                                 "ambito": None, "ambiti_ammessi": False})  # fmt: skip
@@ -163,6 +196,12 @@ async def _riga(s, giro: Giro, r: I.RigaImportata) -> dict:
     valori: dict = {}
     rif = grezzi.pop("sede_codice", None)
     sede_id = giro.sedi.id(rif) if rif not in (None, "") else None
+    padiglione = grezzi.pop("padiglione_codice", None)
+    if padiglione and sede_id is not None:
+        if (p := await giro.padiglione(s, sede_id, padiglione)) is not None:
+            valori["padiglione_id"] = p
+        else:
+            base["avvisi"].append(f"Padiglione «{padiglione}» non trovato in questa sede (Patrimonio → Padiglioni): importata senza padiglione")
     if r.tabella == IMPIANTI:
         grezzi["riferimento_sede"] = str(rif)[:200] if rif else None
     elif rif not in (None, ""):

@@ -118,7 +118,7 @@ class _CoperturaSediState extends State<CoperturaSedi> {
   (IconData, Color) _segno(ColorScheme c, String stato) => switch (stato) {
         'valido' || 'presente' || 'in_verifica' => (Icons.check_circle_outline, Colors.green.shade700),
         'mancante' || 'scaduto' => (Icons.error_outline, c.error),
-        'non_dovuto' => (Icons.remove_circle_outline, c.onSurfaceVariant),
+        'non_dovuto' || 'per_padiglioni' => (Icons.remove_circle_outline, c.onSurfaceVariant),
         'da_verificare' => (Icons.help_outline, Colors.orange.shade800),
         _ => (Icons.warning_amber_outlined, Colors.orange.shade800),
       };
@@ -177,17 +177,20 @@ class _CoperturaSediState extends State<CoperturaSedi> {
           ],
           onChanged: (v) => setState(() => _stato = v ?? ''),
         ),
-        Text('$quante sedi · obbligo da ${d['soglia_mq']} m² di superficie interna (o lorda, se manca)${widget.tipo == 'diagnosi' ? ' · la diagnosi non scade: si segnalano quelle di oltre 10 anni' : ''}'),
+        Text('$quante sedi e padiglioni autonomi · obbligo da ${d['soglia_mq']} m² di superficie interna (o lorda, se manca)${widget.tipo == 'diagnosi' ? ' · la diagnosi non scade: si segnalano quelle di oltre 10 anni' : ''}'),
       ]);
 
   Widget _riga(BuildContext context, Map<String, dynamic> stati, Map<String, dynamic> s) {
     final (icona, colore) = _segno(Theme.of(context).colorScheme, '${s['stato']}');
     final altri = (s['altri_da_aggiornare'] as num?) ?? 0;
+    final padiglione = s['padiglione_id'] != null; // edificio autonomo dentro la sede: rientrato sotto di lei
     return ListTile(
       dense: true,
+      contentPadding: EdgeInsets.only(left: padiglione ? 48 : 16, right: 16),
       leading: Icon(icona, color: colore),
       title: Text('${s['codice']} – ${s['denominazione']}'),
       subtitle: Text([
+        if (padiglione) 'padiglione',
         s['superficie_mq'] == null ? 'superficie non indicata' : '${_mq(s['superficie_mq'])} m²${s['superficie_tipo'] == 'lorda' ? ' lordi' : ''}',
         switch (s['obbligo']) { 'si' => 'obbligo', 'no' => 'nessun obbligo', _ => 'obbligo da verificare' },
         if (s['data_redazione'] != null) 'redazione ${_data(s['data_redazione'])}',

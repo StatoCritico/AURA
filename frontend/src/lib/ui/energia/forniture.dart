@@ -39,7 +39,7 @@ class _ContatoriPaginaState extends State<ContatoriPagina> with SingleTickerProv
   void _ricarica() => setState(() => _versione++);
 
   Future<void> _importaConsumi() async {
-    final file = await (widget.scegli?.call() ?? scegliFile(const ['xlsx', 'xls', 'xlsm']));
+    final file = await (widget.scegli?.call() ?? scegliFile(const ['xlsx', 'xls', 'xlsm', 'csv']));
     if (file == null || !mounted) return;
     final api = context.read<ApiClient>();
     final fatto = await showDialog<bool>(
@@ -169,7 +169,7 @@ class _FinestraConsumiState extends State<FinestraConsumi> {
               for (final a in anni.entries) Text('${a.key}: ${a.value.join(', ')}'),
               if (mancanti.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                Text('Contatori mancanti (importali prima con «Importa da Excel»)', style: tema.textTheme.titleSmall),
+                Text('Contatori mancanti (importali prima con «Importa da Excel o CSV»)', style: tema.textTheme.titleSmall),
                 Text([for (final m in mancanti.take(60)) '${m['codice']}'].join(', ') +
                     (mancanti.length > 60 ? ' e altri ${mancanti.length - 60}' : '')),
               ],

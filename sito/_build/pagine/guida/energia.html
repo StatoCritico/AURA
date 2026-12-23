@@ -5,7 +5,8 @@ lead: I dati dell'energia di ogni sede: attestati, impianti, contatori, consumi,
 -->
 <h2 id="panoramica">A cosa serve</h2>
 <p class="chi">Chi la vede: ogni scheda ha il suo permesso, <span class="perm usa">Usa</span>, <span class="perm mostra">Mostra</span> o <span class="perm inattivo">Inattivo</span> (<a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>). Per importare e modificare serve <span class="perm usa">Usa</span>.</p>
-<p>Energia raccoglie in un solo posto i dati che di solito stanno in fogli diversi. I fogli si caricano con <span class="tasto">Importa da Excel</span>: AURA riconosce il tipo di file dalle intestazioni, mostra l'anteprima, chiede a quale sede corrispondono i codici che non conosce e salva solo dopo la conferma. Lo stesso file caricato due volte non crea doppioni.</p>
+<p>Energia raccoglie in un solo posto i dati che di solito stanno in fogli diversi. I fogli si caricano con <span class="tasto">Importa da Excel o CSV</span>: AURA riconosce il tipo di file dalle intestazioni, mostra l'anteprima, chiede a quale sede corrispondono i codici che non conosce e salva solo dopo la conferma. Lo stesso file caricato due volte non crea doppioni.</p>
+<p id="csv">Ovunque si carica un Excel si può caricare anche un <strong>CSV</strong>: il foglio dell'ufficio salvato in CSV, oppure il CSV di AURA, uno per tabella. Il modello vuoto, con le colonne giuste, si scarica con la <span class="tasto">freccia</span> accanto a <span class="tasto">Importa da Excel o CSV</span>. La prima colonna contiene il nome della tabella e va ripetuta su ogni riga; nella colonna <em>sede</em> si scrive il codice della sede e in <em>padiglione</em> il codice o il nome del padiglione. Le colonne tolte e le celle vuote non cambiano i dati che ci sono già. Le date si scrivono gg/mm/aaaa e i decimali con la virgola. In Excel le colonne con POD e PDR vanno tenute come <em>Testo</em>, altrimenti il PDR perde gli zeri iniziali.</p>
 
 <h2 id="sedi">Sedi</h2>
 <p id="elenco-edifici">L'elenco degli edifici funziona come in <a href="@/guida/manutenzione.html#elenco-edifici">Manutenzione</a>, con la mappa in vista 3D all'apertura.</p>
@@ -21,6 +22,8 @@ lead: I dati dell'energia di ogni sede: attestati, impianti, contatori, consumi,
 <p>Gli attestati di prestazione energetica, anche più d'uno per sede. Se la scadenza è vuota AURA la calcola: redazione più dieci anni.</p>
 <h3 id="ape-copertura">Copertura delle sedi</h3>
 <p>Tutte le sedi con la superficie interna (o lorda, se manca), l'obbligo (da 250 m²) e la situazione: valido, in scadenza entro 12 mesi, da aggiornare, mancante. Se la superficie manca, la sede è «da verificare».</p>
+<h3 id="ape-padiglioni">Padiglioni autonomi</h3>
+<p>Un padiglione che è un edificio a sé per l'energia (contatori, APE e diagnosi suoi) si segna in <a href="@/guida/patrimonio.html#padiglioni">Patrimonio → Padiglioni</a> con <strong>Autonomo per l'energia</strong> e la sua superficie. Nell'APE, nella diagnosi, nei contatori, negli impianti e negli interventi scegli il <strong>Padiglione</strong>: quel documento vale solo per lui, non per la sede. Nella copertura il padiglione ha una riga sua, rientrata sotto la sede. Nei file da importare basta una colonna «padiglione» con il codice o il nome.</p>
 
 <h2 id="diagnosi">Diagnosi</h2>
 <p>Le diagnosi energetiche con data, professionista e relazione tecnica.</p>
@@ -31,7 +34,7 @@ lead: I dati dell'energia di ogni sede: attestati, impianti, contatori, consumi,
 <p>Ogni revisione è una riga con il suo stato: <strong>Vigente</strong>, <strong>Da verificare</strong> o <strong>Superata</strong>. Le superate restano in archivio e non contano nella copertura.</p>
 
 <h2 id="interventi">Interventi</h2>
-<p>Gli interventi di efficientamento, con l'anno di esercizio e i risparmi annui stimati. Un risparmio negativo è un consumo in più, per esempio il gas di un cogeneratore. <strong>Importa da Excel</strong> legge il foglio dell'ufficio e chiede la sede delle strutture che non riconosce.</p>
+<p>Gli interventi di efficientamento, con l'anno di esercizio e i risparmi annui stimati. Un risparmio negativo è un consumo in più, per esempio il gas di un cogeneratore. <strong>Importa da Excel o CSV</strong> legge il foglio dell'ufficio e chiede la sede delle strutture che non riconosce.</p>
 <h3 id="interventi-riepilogo">Riepilogo</h3>
 <p>I risparmi per anno e per sede. Calore ed elettricità si sommano in tonnellate equivalenti di petrolio (tep), non in kWh. Un clic sulla sede apre i suoi interventi.</p>
 

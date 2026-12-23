@@ -5,11 +5,13 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
+import '../../util/download.dart';
 import '../../util/scelta_file.dart';
+import '../comuni.dart';
 import '../patrimonio/api_patrimonio.dart';
 import 'scheda_sede.dart';
 
-/// Pulsante «Importa da Excel» delle schede di Energia: carica il foglio dell'ufficio, mostra l'anteprima, fa abbinare
+/// Pulsante «Importa da Excel o CSV» delle schede di Energia: carica il foglio dell'ufficio o un CSV, mostra l'anteprima, fa abbinare
 /// le sedi che AURA non trova (codici vecchi, denominazioni) e salva solo alla conferma. Un impianto senza sede va sulla
 /// sede del suo ambito, da associare poi in Autoproduzione.
 class ImportaEnergia extends StatelessWidget {
@@ -21,21 +23,51 @@ class ImportaEnergia extends StatelessWidget {
   final Future<FileScelto?> Function()? scegli;
 
   @override
-  Widget build(BuildContext context) => OutlinedButton.icon(
-        key: const ValueKey('importa-energia'),
-        icon: const Icon(Icons.upload_file_outlined),
-        label: const Text('Importa da Excel'),
-        onPressed: () async {
-          final file = await (scegli?.call() ?? scegliFile(const ['xlsx', 'xls', 'xlsm']));
-          if (file == null || !context.mounted) return;
-          final api = context.read<ApiClient>();
-          final fatto = await showDialog<bool>(
-            context: context,
-            builder: (_) => PointerInterceptor(child: FinestraImporta(api: api, file: file)),
-          );
-          if (fatto == true) suImportato?.call();
-        },
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        OutlinedButton.icon(
+          key: const ValueKey('importa-energia'),
+          icon: const Icon(Icons.upload_file_outlined),
+          label: Text(MediaQuery.sizeOf(context).width < 600 ? 'Importa' : 'Importa da Excel o CSV'), // sul telefono non ci sta
+          onPressed: () async {
+            final file = await (scegli?.call() ?? scegliFile(const ['xlsx', 'xls', 'xlsm', 'csv']));
+            if (file == null || !context.mounted) return;
+            final api = context.read<ApiClient>();
+            final fatto = await showDialog<bool>(
+              context: context,
+              builder: (_) => PointerInterceptor(child: FinestraImporta(api: api, file: file)),
+            );
+            if (fatto == true) suImportato?.call();
+          },
+        ),
+        IconButton(
+          key: const ValueKey('modelli-csv'),
+          icon: const Icon(Icons.download_outlined),
+          tooltip: 'Scarica un modello CSV da compilare',
+          onPressed: () => _modelli(context),
+        ),
+      ]);
+
+  /// Le tabelle che l'utente può importare: un clic scarica il CSV con le colonne giuste.
+  Future<void> _modelli(BuildContext context) async {
+    final api = context.read<ApiClient>();
+    try {
+      final r = await api.get('$percorsoEnergia/importa') as Map<String, dynamic>;
+      if (!context.mounted) return;
+      final voci = (r['modelli_csv'] as List? ?? const []).cast<Map<String, dynamic>>();
+      final scelta = await showDialog<String>(
+        context: context,
+        builder: (c) => PointerInterceptor(
+          child: SimpleDialog(title: const Text('Modello CSV da compilare'), children: [
+            for (final v in voci)
+              SimpleDialogOption(onPressed: () => Navigator.pop(c, '${v['tabella']}'), child: Text('${v['nome']}')),
+          ]),
+        ),
       );
+      if (scelta != null) await salvaFile(api, '$percorsoEnergia/importa/modello', '$scelta.csv', query: {'tabella': scelta});
+    } catch (e) {
+      if (context.mounted) mostraErrore(context, e);
+    }
+  }
 }
 
 class FinestraImporta extends StatefulWidget {

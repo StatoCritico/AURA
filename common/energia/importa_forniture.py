@@ -30,6 +30,7 @@ from common.energia.moduli_adesione import chiave_punto, norma, riconosci
 
 ELETTRICITA, GAS, ACQUA = "Energia elettrica", "Gas", "Acqua"  # vettori di energia_contatori
 TLR, TAF, VAPORE = "Teleriscaldamento", "Teleraffrescamento", "Vapore"
+_VETTORI = (ELETTRICITA, GAS, ACQUA, TLR, TAF, VAPORE)
 TOPONIMI = ("via", "viale", "v.le", "vicolo", "piazza", "piazzale", "p.zza", "p.le", "corso", "c.so", "largo", "strada",
             "contrada", "localita'", "località", "borgo", "circonvallazione", "lungomare", "salita", "traversa")  # fmt: skip
 _ESTESI = {"v.le": "Viale", "p.zza": "Piazza", "p.le": "Piazzale", "c.so": "Corso", "localita'": "Località"}
@@ -385,6 +386,7 @@ _MESI = ("gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
 
 def leggi_consumi(fogli: Fogli) -> ConsumiLetti:
     esito = ConsumiLetti()
+    _csv_di_aura(fogli, esito)
     for nome, righe in fogli.items():
         for attese, leggi in ((_ELET, _fatture_ee), (_GAS, _fatture_gas), (_SE, _gas_mensile), (_ACQUA, _acqua_annuale), (_TLR, _tlr)):
             if t := intestazioni(righe, attese, 3):
@@ -399,6 +401,26 @@ def leggi_consumi(fogli: Fogli) -> ConsumiLetti:
         esito.avvisi.append(f"{doppi} mesi presenti in due fogli: tenuto quello delle fatture")
     esito.righe = list(visti.values())
     return esito
+
+
+def _csv_di_aura(fogli: Fogli, esito: ConsumiLetti) -> None:
+    """CSV con la colonna «tabella» = energia_consumi (common/energia/tabelle_csv.py): una riga per contatore e mese; mese 0
+    o vuoto = totale dell'anno."""
+    from common.energia import tabelle_csv as TC
+    from common.patrimonio.tabelle import ValoreNonValido, numero_italiano
+
+    for nome, n, r in TC.righe(fogli, TC.CONSUMI):
+        try:
+            vettore = next(v for v in _VETTORI if norma(v) == norma(r.get("vettore")))
+            codice = {ELETTRICITA: pod, GAS: pdr}.get(vettore, codice_testo)(r.get("codice"))
+            anno, mese = int(r["anno"]), int(r.get("mese") or 0)
+            valori = {k: numero_italiano(str(r[k])) for k in ("consumo", "f1", "f2", "f3", "reattiva", "potenza_max", "costo") if k in r}
+        except (StopIteration, KeyError, ValueError, ValoreNonValido):
+            codice = None
+        if not codice or not 0 <= mese <= 12:
+            esito.avvisi.append(f"{nome} riga {n}: vettore, codice, anno o valori non validi, non letta")
+            continue
+        esito.righe.append(ConsumoLetto(vettore, codice, anno, mese, valori))
 
 
 def _somma(gruppo: dict, k: str, v: float | None) -> None:

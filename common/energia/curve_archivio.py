@@ -15,7 +15,7 @@ MAX_FILE, MAX_BYTE, MAX_BYTE_FILE = 5000, 300 * 1024 * 1024, 5 * 1024 * 1024
 
 def leggi(contenuto: bytes, nome: str) -> tuple[dict[str, CD.Letta], list[dict[str, str]]]:
     """Misure per POD e file scartati con il motivo ({file, motivo})."""
-    if nome.lower().endswith((".xlsx", ".xlsm", ".xls")):
+    if nome.lower().endswith((".xlsx", ".xlsm", ".xls", ".csv")):
         try:
             fogli = I.leggi_fogli(contenuto, nome)
         except Exception as e:
@@ -30,7 +30,7 @@ def leggi(contenuto: bytes, nome: str) -> tuple[dict[str, CD.Letta], list[dict[s
     try:
         archivio = zipfile.ZipFile(io.BytesIO(contenuto))
     except zipfile.BadZipFile as e:
-        raise CD.CurvaNonValida("Serve un file .zip con i CSV oppure un Excel con un POD per colonna") from e
+        raise CD.CurvaNonValida("Serve un file .zip con i CSV oppure un Excel o un CSV con un POD per colonna") from e
     return _leggi_zip(archivio)
 
 

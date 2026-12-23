@@ -1578,8 +1578,7 @@ async def _dichiarazioni(istruttoria: Path, dati: dict[str, Any]) -> tuple[list[
                           "trovati (anagrafica dei RUP o Operatori): da completare prima della firma")  # fmt: skip
         risposte, valori = D.risposte_e_valori(persona, contratto, anagrafica)
         try:
-            pronti.append((persona, D.componi(modello.definizione_json, risposte, valori, dati_ente,
-                                              CARTA_PREDEFINITA if persona.esterno else carta, fissi)))  # fmt: skip
+            pronti.append((persona, D.componi(modello.definizione_json, risposte, valori, dati_ente, carta, fissi)))
         except (ValueError, odt.OdtNonValido) as e:
             avvisi.append(f"Dichiarazione {persona.sigla()} non composta: {e}")
     formato, documenti, problema = await _nel_formato(await formato_documenti(db(), ente_id()), [x for _, x in pronti])

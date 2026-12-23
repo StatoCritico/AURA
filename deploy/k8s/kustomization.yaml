@@ -114,6 +114,7 @@ configMapGenerator:
       - sql/0149_tetti_falde.sql
       - sql/0150_energia_interventi.sql
       - sql/0151_unita_operative_documenti.sql
+      - sql/0152_padiglioni_energia.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

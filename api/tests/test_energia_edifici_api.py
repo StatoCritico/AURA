@@ -142,6 +142,22 @@ class EnergiaEdificiApi(unittest.TestCase):
         r = self.c.post(f"{EN}/importa", base_url=ENTE, data={}, content_type="multipart/form-data")
         self.assertEqual(r.status_code, 422)
 
+    def test_csv_modello_importazione_e_permessi(self):
+        r = self.ok(self.c.get(f"{EN}/importa", base_url=ENTE))
+        self.assertIn("energia_consumi", [m["tabella"] for m in r["modelli_csv"]])
+        m = self.c.get(f"{EN}/importa/modello?tabella=energia_ape", base_url=ENTE)
+        self.assertEqual(m.status_code, 200)
+        self.assertTrue(m.get_data().decode("utf-8-sig").startswith("tabella;sede;padiglione;Descrizione;Data di redazione;"))
+        self.assertEqual(self.c.get(f"{EN}/importa/modello?tabella=sedi", base_url=ENTE).status_code, 404)
+        csv = "tabella;sede;Descrizione;Data di redazione\nenergia_ape;1VEC;Edificio;05/03/2024\n".encode("cp1252")
+        r = self.importa(csv, conferma=True, nome="ape.csv", abbinamenti={"1VEC": 1})
+        self.assertEqual((r["conteggi"]["nuove"], r["importatori"][0]["codice"]), (1, "csv_energia_ape"))
+        self.assertEqual(self.importa(csv, conferma=True, nome="ape.csv")["conteggi"]["invariate"], 1)
+        self.assertEqual(self.righe("energia_ape")[0]["data_redazione"], "2024-03-05")
+        self.permessi({"energia": "mostra"})
+        self.assertEqual(self.ok(self.c.get(f"{EN}/importa", base_url=ENTE))["modelli_csv"], [])
+        self.assertEqual(self.c.get(f"{EN}/importa/modello?tabella=energia_ape", base_url=ENTE).status_code, 403)
+
     def test_importa_permessi(self):
         self.permessi({"energia": "mostra"})
         self.importa(file_ape(), stato=403)
@@ -267,6 +283,27 @@ class EnergiaEdificiApi(unittest.TestCase):
         r = self.ok(self.c.get(f"{EN}/edifici/copertura?tipo=diagnosi", base_url=ENTE))
         s = next(x for x in r["sedi"] if x["sede_id"] == SEDE)
         self.assertEqual((s["stato"], s["numero"]), ("in_verifica", 1))
+
+    def test_padiglione_autonomo(self):
+        """Un padiglione con energia propria: APE e diagnosi sue, che non valgono per la sede (0152)."""
+        sede = next(s for s in self.ok(self.c.get(f"{P}/padiglioni", base_url=ENTE))["righe"] if s["id"] == 2)["sede_id"]
+        self.ok(self.c.put(f"{P}/padiglioni/2", base_url=ENTE, json={"energia_autonoma": True, "superficie_interna_mq": "700,5"}))
+        codice = next(s for s in self.ok(self.c.get(f"{P}/sedi", base_url=ENTE))["righe"] if s["id"] == sede)["codice"]
+        dati = foglio(DE=[["cod", "sede", "data redazione", "RT", "professionista", "padiglione"],
+                          [codice, "Padiglione", datetime(2026, 5, 1), None, "Ing. X", "001"],
+                          [codice, "Altro", datetime(2026, 5, 1), None, "Ing. X", "ignoto"]])  # fmt: skip
+        a = self.importa(dati, conferma=True)
+        self.assertEqual((a["conteggi"]["nuove"], a["conteggi"]["errori"]), (2, 0))
+        self.assertTrue(any("Padiglione «ignoto» non trovato" in x for r in a["righe"] for x in r["avvisi"]))
+        r = self.ok(self.c.get(f"{EN}/edifici/copertura?tipo=diagnosi", base_url=ENTE))
+        righe = {x["padiglione_id"]: x for x in r["sedi"] if x["sede_id"] == sede}
+        self.assertEqual((righe[2]["stato"], righe[2]["superficie_mq"], righe[2]["numero"], righe[None]["numero"]), ("presente", 700.5, 1, 1))
+        z = self.scheda(sede)["diagnosi"]
+        self.assertEqual(z["colonne"][0], "Padiglione")
+        self.assertIn("Padiglione 1RAV001: Diagnosi: presente", z["messaggio"])
+        i = self.crea("energia_interventi", sede_id=sede, padiglione_id=2, struttura="S", intervento="LED")
+        self.assertEqual(i["padiglione_id"], 2)
+        self.crea("energia_interventi", 409, sede_id=50, padiglione_id=2, struttura="S", intervento="LED")
 
     # ----------------------------------------------------------------- scheda della sede e copertura
 

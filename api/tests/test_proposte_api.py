@@ -909,7 +909,7 @@ class ProposteApi(_Base):
         t = next(v for k, v in testo.items() if "ConflittoRUP" in k)
         self.assertTrue(t.startswith("U.O. Seconda Esempio tel. 000 2 fax 000 9\nDICHIARAZIONE DEL RUP"), t[:200])
         self.assertIn("Dirigente Ingegnere in servizio presso l’U.O. Prima Esempio e, con incarico ad interim, presso l’U.O. Seconda Esempio,", " ".join(t.split()))
-        self.assertFalse(any("Seconda" in v for k, v in testo.items() if "ConflittoCSE" in k))  # esterno: senza carta
+        self.assertTrue(testo[next(k for k in testo if "ConflittoCSE" in k)].startswith("U.O. Seconda Esempio"))  # anche l'esterno
         # l'operatore si aggiunge e si collega
         o = self._p(admin, "post", "/operatori", {"denominazione": "Ditta Mai Vista", "partita_iva": "00743110157"}, stato=201)
         self.assertEqual(self._p(admin, "post", f"/proposte/{b['id']}/operatore", {"operatore_id": o["id"]})["contratto_codice"], cr["contratto"]["codice"])

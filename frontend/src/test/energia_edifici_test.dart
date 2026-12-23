@@ -113,7 +113,7 @@ void main() {
     await tester.tap(find.text('Copertura delle sedi'));
     await tester.pumpAndSettle();
     expect(richieste, contains('GET /api/v1/energia/edifici/copertura?tipo=ape'));
-    expect(find.textContaining('3 sedi · obbligo da 250 m²'), findsOneWidget);
+    expect(find.textContaining('3 sedi e padiglioni autonomi · obbligo da 250 m²'), findsOneWidget);
     expect(find.textContaining('1000,50 m² · obbligo · redazione 17/01/2014 · scadenza 17/01/2024 · altri 2'), findsOneWidget);
     expect(find.textContaining('superficie non indicata · obbligo da verificare'), findsOneWidget);
     // filtro sull'obbligo
@@ -165,7 +165,7 @@ void main() {
     expect(find.byTooltip(suggerimentoSoloConsultazione), findsWidgets);
   });
 
-  testWidgets('Importa da Excel: anteprima, abbinamento della sede e conferma', (tester) async {
+  testWidgets('Importa da Excel o CSV: anteprima, abbinamento della sede e conferma', (tester) async {
     var chiamate = 0;
     var importato = false;
     late String ultimo;
@@ -206,6 +206,24 @@ void main() {
     await tester.tap(find.text('Chiudi'));
     await tester.pumpAndSettle();
     expect(importato, isTrue);
+  });
+
+  testWidgets('Modelli CSV: elenco delle tabelle importabili', (tester) async {
+    await _apri(
+      tester,
+      const ImportaEnergia(),
+      server: (r) async => r.url.path.endsWith('/energia/importa')
+          ? _json({
+              'importatori': <Object>[],
+              'modelli_csv': [{'tabella': 'energia_ape', 'scheda': 'ape', 'nome': 'APE'}],
+            })
+          : _server(r),
+    );
+    expect(find.text('Importa da Excel o CSV'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('modelli-csv')));
+    await tester.pumpAndSettle();
+    expect(find.text('Modello CSV da compilare'), findsOneWidget);
+    expect(find.text('APE'), findsOneWidget);
   });
 
   testWidgets('Importa: ambito degli impianti senza sede e «Riempi solo i campi vuoti»', (tester) async {

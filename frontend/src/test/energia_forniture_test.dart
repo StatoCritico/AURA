@@ -77,7 +77,7 @@ void main() {
         'avvisi': ['Foglio acqua, anno 2023: 4 contratti senza dato'],
       };
     });
-    expect(find.text('Importa da Excel'), findsOneWidget);
+    expect(find.text('Importa da Excel o CSV'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('importa-consumi')));
     await tester.pumpAndSettle();
     expect(find.textContaining('12 nuovi · 0 da aggiornare · 3 invariati'), findsOneWidget);

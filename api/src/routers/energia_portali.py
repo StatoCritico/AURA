@@ -257,7 +257,7 @@ async def curve_importa_archivio():
     inizio = time.monotonic()
     f, g = request.files.get("file"), _grandezza(request.form.get("grandezza") or "attiva_prelevata")
     if f is None or not f.filename:
-        raise _no("Scegli un file .zip o .xlsx")
+        raise _no("Scegli un file .zip, .xlsx o .csv")
     if g == "produzione":
         raise _no("La produzione si carica sull'impianto, un file alla volta")
     conferma = request.form.get("conferma") == "1"

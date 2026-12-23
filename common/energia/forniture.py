@@ -285,6 +285,10 @@ async def scheda_sede(sessione, sede) -> list[Sezione]:
     uscita = [Sezione("Contatori", "contatori", "informazione", campi=[
         (v, sum(c.vettore == v for c in attivi)) for v in VETTORI if any(c.vettore == v for c in attivi)
     ], colonne=["Vettore", "Codice", "Uso", "Matricola", "Anno", "Consumo", "Unità", "Fornitore", "Stato"], righe=righe)]  # fmt: skip
+    from common.energia.edifici import con_padiglione, padiglioni_di
+
+    codici_pad = {p.id: p.codice for p in await padiglioni_di(sessione, sede.id)}
+    con_padiglione(uscita[0], [codici_pad.get(c.padiglione_id) for c in contatori])
     adesioni = (await sessione.execute(select(PuntoConvenzione, Convenzione).join(
         Convenzione, Convenzione.id == PuntoConvenzione.convenzione_id).where(
         PuntoConvenzione.contatore_id.in_(ids), PuntoConvenzione.valido_al.is_(None), Convenzione.valido_al.is_(None))

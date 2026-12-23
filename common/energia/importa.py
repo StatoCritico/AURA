@@ -8,10 +8,12 @@ gli abbinamenti confermati dall'utente (tabella energia_codici_sede), e chiede q
 
 from __future__ import annotations
 
+import csv
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from io import BytesIO
+from datetime import datetime
+from io import BytesIO, StringIO
 from typing import Any
 
 Fogli = dict[str, list[list[Any]]]  # nome del foglio -> righe di celle (None = vuota)
@@ -38,7 +40,9 @@ class Importatore:
 
 
 def leggi_fogli(contenuto: bytes, nome: str) -> Fogli:
-    """Fogli di un .xlsx/.xlsm (openpyxl, solo valori) o .xls (xlrd). Le date restano date."""
+    """Fogli di un .xlsx/.xlsm (openpyxl, solo valori) o .xls (xlrd), oppure un .csv. Le date restano date."""
+    if nome.lower().endswith((".csv", ".txt")):
+        return leggi_csv(contenuto, nome)
     if nome.lower().endswith(".xls"):
         import xlrd
 
@@ -72,6 +76,41 @@ def leggi_fogli(contenuto: bytes, nome: str) -> Fogli:
         uscita[f.title] = righe[: len(righe) - vuote]
     libro.close()
     return uscita
+
+
+_NUMERO = re.compile(r"-?(0|[1-9]\d{0,14}|[1-9]\d{0,2}(\.\d{3})+)(,\d+)?")
+_DATA = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})(?: (\d{1,2}):(\d{2})(?::\d{2})?)?")
+
+
+def leggi_csv(contenuto: bytes, nome: str) -> Fogli:
+    """Un CSV come unico foglio, con il nome del file. Nel CSV di AURA (colonna «tabella») i testi restano testi; in un foglio
+    salvato in CSV numeri e date tornano numeri e date, come nel foglio, tranne i codici con gli zeri davanti."""
+    try:
+        testo = contenuto.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        testo = contenuto.decode("cp1252", errors="replace")  # CSV di Excel per Windows
+    prima = testo.split("\n", 1)[0]
+    separatore = max(";\t,", key=prima.count)
+    righe = [[c.strip() or None for c in r] for r in csv.reader(StringIO(testo, newline=""), delimiter=separatore)]
+    if not righe or not any(any(c for c in r) for r in righe):
+        raise ValueError("CSV vuoto")
+    if "tabella" not in {norma(c) for c in righe[0]}:
+        righe = [[_cella_csv(c) for c in r] for r in righe]
+    return {re.sub(r"\.(csv|txt)$", "", nome.rsplit("/", 1)[-1], flags=re.I): righe}
+
+
+def _cella_csv(t: str | None) -> Any:
+    if t is None:
+        return None
+    if m := _DATA.fullmatch(t):
+        try:
+            return datetime(int(m[3]), int(m[2]), int(m[1]), int(m[4] or 0), int(m[5] or 0))
+        except ValueError:
+            return t
+    if _NUMERO.fullmatch(t):
+        n = t.replace(".", "")
+        return float(n.replace(",", ".")) if "," in n else int(n)
+    return {"VERO": True, "FALSO": False}.get(t, t)
 
 
 def norma(v: Any) -> str:

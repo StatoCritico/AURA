@@ -99,7 +99,7 @@ class _CurvePaginaState extends State<CurvePagina> with SingleTickerProviderStat
   }
 
   Future<void> _importaArchivio() async {
-    final file = await (widget.scegliArchivio?.call() ?? scegliFile(const ['zip', 'xlsx']));
+    final file = await (widget.scegliArchivio?.call() ?? scegliFile(const ['zip', 'xlsx', 'csv']));
     if (file == null || !mounted) return;
     final fatto = await showDialog<bool>(
       context: context,

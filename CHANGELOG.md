@@ -3,6 +3,19 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 23/12/2026 – Padiglioni autonomi per l'energia; esterni sulla carta intestata
+
+- **Padiglioni autonomi** (0152): `padiglioni.energia_autonoma`, `superficie_interna_mq`, `superficie_lorda_mq`; `energia_interventi.padiglione_id`.
+  Un APE o una diagnosi con il padiglione vale solo per lui: `situazioni()` in `common/energia/edifici.py` dà una riga alla sede e una a ogni
+  padiglione autonomo (o con un documento suo), nella copertura, nella scheda della sede e nel server MCP. Colonna «padiglione» negli
+  importatori di APE, diagnosi e interventi.
+- **File di APE e diagnosi**: una cartella per ambito, nome `NXXX_AAMMGG_DE…` o `NXXX_AAMMGG_APE…` (`progettazione/aura_energia.md`).
+- **Importazione da CSV** in Energia: i fogli dell'ufficio salvati in CSV si leggono come gli Excel; `common/energia/tabelle_csv.py` aggiunge il
+  CSV di AURA (colonna «tabella», una riga per record) per dieci tabelle più i consumi, con i modelli vuoti da
+  `GET /energia/importa/modello?tabella=`. Curve di carico di più punti anche da CSV con un POD per colonna.
+- **Dichiarazioni degli esterni** sulla carta intestata dell'unità operativa, come quelle dei dipendenti.
+- Istruzioni: `deploy/datitec/aggiornamenti/2026-12-23_padiglioni_energia.md`.
+
 ## 23/12/2026 – Correzione: build del frontend fermo su telefono_test
 
 - **Curve di carico** e revisione dei testi delle norme: il `TabController` si crea in `initState`, non più al primo uso (che poteva essere il
@@ -20,7 +33,7 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
 - **Correzione – dichiarazioni non formattate**: senza carta intestata AURA usava un ODT senza stili. Ora `common/odt.py` impagina il testo dei
   modelli (titolo, formule centrate, elenchi, firma, note), anche in Atti; il foglio senza carta è un A4 con margini e carattere.
 - **Carta intestata** (`common/contratti/unita.py`): segnaposto `{{uo_nome}}`, `{{uo_direttore}}`… compilati dalla struttura dell'affidamento, anche
-  in testa e a piè di pagina; una carta senza i segnaposto delle quattro parti li riceve in fondo. Esterni: senza carta. Un avviso se manca.
+  in testa e a piè di pagina; una carta senza i segnaposto delle quattro parti li riceve in fondo. Un avviso se manca.
 - **Formato** dei documenti creati da AURA (`enti.formato_documenti`): docx predefinito, odt o pdf. Se la conversione non riesce restano `.odt`,
   con un avviso. «Riprova cartella» non riscrive un documento che c'è già in un altro formato.
 - **RUP con più unità operative** (`rup_anagrafica.unita_json`, `qualifica`; `proposte_contratto.struttura_id`): una principale e le altre ad interim;

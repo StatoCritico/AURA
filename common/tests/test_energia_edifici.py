@@ -70,6 +70,30 @@ FOGLIO_APE = {
 }  # fmt: skip
 
 
+class Padiglioni(unittest.TestCase):
+    def test_situazioni(self):
+        def pad(i, **k):
+            return SimpleNamespace(**{"id": i, "codice": f"1ABC00{i}", "energia_autonoma": None, "superficie_interna_mq": None,
+                                      "superficie_lorda_mq": None, **k})  # fmt: skip
+
+        def doc(p=None):
+            return SimpleNamespace(padiglione_id=p, data_redazione=date(2025, 1, 1), stato="Vigente", data_revisione=None)
+
+        sede = SimpleNamespace(superficie_interna_mq=5000, superficie_lorda_mq=None)
+        csm, altro = pad(1, energia_autonoma=True, superficie_interna_mq=700), pad(2)
+
+        def stati(righe, padiglioni):
+            return [(p.id if p else None, e["stato"]) for p, _, _, e in E.situazioni("diagnosi", sede, righe, padiglioni, OGGI)]
+
+        # la diagnosi del padiglione non vale per la sede, e viceversa
+        self.assertEqual(stati([doc(1)], [csm, altro]), [(None, "mancante"), (1, "presente")])
+        self.assertEqual(stati([doc()], [csm, altro]), [(None, "presente"), (1, "mancante")])
+        # senza la spunta basta un documento proprio; la superficie non indicata non diventa un'ipotesi
+        self.assertEqual(stati([doc(), doc(2)], [altro]), [(None, "presente"), (2, "presente")])
+        self.assertEqual(stati([doc()], [altro]), [(None, "presente")])
+        self.assertEqual(stati([], [pad(3, energia_autonoma=True)]), [(None, "per_padiglioni"), (3, "da_verificare")])
+
+
 class ImportatoriEdifici(unittest.TestCase):
     def test_ape_e_diagnosi_dallo_stesso_file(self):
         per = {x.codice: x for x in E.IMPORTATORI}

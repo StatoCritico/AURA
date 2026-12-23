@@ -1,6 +1,7 @@
 """Energia – edifici: APE, diagnosi energetiche e clienti nascosti (migrazione 0141; vedi common/energia/registro.py).
 
-- energia_ape, energia_diagnosi: più d'uno per sede (padiglione facoltativo). Obbligo secondo le soglie dell'ufficio
+- energia_ape, energia_diagnosi: più d'uno per sede. Un documento con il padiglione vale solo per quel padiglione: un
+  padiglione «autonomo per l'energia» (o che ha un suo documento) ha la sua riga nella copertura (23/12/2026). Obbligo secondo le soglie dell'ufficio
   (23/12/2026): APE dalle sedi di 250 m² di superficie interna in su, diagnosi da 500 m². Superficie mancante = «da
   verificare», mai un'ipotesi. La periodicità delle diagnosi non è un automatismo: DA VERIFICARE con l'ufficio.
 - energia_clienti_nascosti: utenze di terzi dentro le sedi, con la separazione elettrica e catastale. La sede è
@@ -46,6 +47,8 @@ STATI_DIAGNOSI = ("Vigente", "Da verificare", "Superata")
 CLASSI_APE = ("A4", "A3", "A2", "A1", "B", "C", "D", "E", "F", "G")
 
 # percorsi di file e cartelle: relativi alla cartella «energia» o di rete, mai con «..»
+# nome dei file di APE e diagnosi (ufficio, 23/12/2026): una cartella per ambito, codice della sede e data di emissione davanti
+NOME_FILE = "NXXX_AAMMGG_DE… o NXXX_AAMMGG_APE…, nella cartella dell'ambito"
 PERCORSO = {"formato": r'^(?!.*(^|[\\/])\.\.([\\/]|$))[^<>"|?*]+$',
             "aiuto": "Percorso relativo alla cartella «energia» di AURA, oppure percorso di rete completo"}  # fmt: skip
 
@@ -69,7 +72,7 @@ class Ape(_Sistema, BaseNocobase):
     classe_energetica: Mapped[str | None] = mapped_column(String(4), info=_i(
         "Classe energetica", tipo="scelta", opzioni=list(CLASSI_APE)))
     epgl: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), info=_i("EPgl,nren", aiuto="kWh/m² anno"))
-    documento: Mapped[str | None] = mapped_column(String(400), info=_i("Documento", **PERCORSO))
+    documento: Mapped[str | None] = mapped_column(String(400), info=_i("Documento", **PERCORSO | {"aiuto": f"Percorso nella cartella «energia». Nome del file: {NOME_FILE}"}))
 
 
 class Diagnosi(_Sistema, BaseNocobase):
@@ -95,7 +98,7 @@ class Diagnosi(_Sistema, BaseNocobase):
     consumo_elettrico_kwh: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), info=_i(
         "Consumo elettrico kWh/anno", aiuto="Consumo reale riportato nella diagnosi"))
     relazione_tecnica: Mapped[bool | None] = mapped_column(Boolean, info=_i("Relazione tecnica (RT)"))
-    documento: Mapped[str | None] = mapped_column(String(400), info=_i("Documento", **PERCORSO))
+    documento: Mapped[str | None] = mapped_column(String(400), info=_i("Documento", **PERCORSO | {"aiuto": f"Percorso nella cartella «energia». Nome del file: {NOME_FILE}"}))
 
 
 class ClienteNascosto(_Sistema, BaseNocobase):
@@ -208,7 +211,7 @@ ETICHETTE_STATO = {
     "valido": "valido", "in_scadenza": "in scadenza", "scaduto": "scaduto", "da_aggiornare": "da aggiornare",
     "redazione": "in redazione", "senza_data": "senza data", "presente": "presente", "oltre_10_anni": "più di 10 anni",
     "in_verifica": "presente, revisione da verificare", "mancante": "mancante",
-    "da_verificare": "da verificare", "non_dovuto": "non dovuto",
+    "da_verificare": "da verificare", "non_dovuto": "non dovuto", "per_padiglioni": "valutata per padiglioni",
 }  # fmt: skip
 _ORDINE_APE = ("valido", "in_scadenza", "senza_data", "da_aggiornare", "scaduto", "redazione")
 
@@ -282,7 +285,14 @@ def riguarda(sede) -> bool:
 
 async def copertura(sessione, tipo: str, oggi: date | None = None) -> list[dict[str, Any]]:
     """Una riga per ogni edificio non dismesso, con l'obbligo e la situazione dell'APE o della diagnosi."""
+    from common.nocobase.db import colonne_presenti
+
     modello = Ape if tipo == "ape" else Diagnosi
+    padiglioni: dict[int, list] = {}
+    presenti = set(await colonne_presenti(sessione, Padiglione))
+    campi = [getattr(Padiglione, c) for c in _CAMPI_PADIGLIONE if c in presenti]
+    for p in (await sessione.execute(select(*campi).where(Padiglione.valido_al.is_(None)).order_by(Padiglione.codice))).all():
+        padiglioni.setdefault(p.sede_id, []).append(p)
     per_sede: dict[int, list] = {}
     for r in (await sessione.scalars(select(modello).where(modello.valido_al.is_(None)))).all():
         per_sede.setdefault(r.sede_id, []).append(r)
@@ -292,9 +302,30 @@ async def copertura(sessione, tipo: str, oggi: date | None = None) -> list[dict[
     uscita = []
     for s in sedi:
         if riguarda(s):
-            mq, quale = superficie_di(s)
-            uscita.append({"sede_id": s.id, "codice": s.codice, "denominazione": s.denominazione, "superficie_mq": mq,
-                           "superficie_tipo": quale, **esito(tipo, mq, per_sede.get(s.id, []), oggi)})  # fmt: skip
+            for p, mq, quale, e in situazioni(tipo, s, per_sede.get(s.id, []), padiglioni.get(s.id, []), oggi):
+                uscita.append({"sede_id": s.id, "padiglione_id": p.id if p else None, "codice": p.codice if p else s.codice,
+                               "denominazione": (p.nome or p.descrizione or "padiglione") if p else s.denominazione,
+                               "superficie_mq": mq, "superficie_tipo": quale, **e})  # fmt: skip
+    return uscita
+
+
+_CAMPI_PADIGLIONE = ("id", "sede_id", "codice", "nome", "descrizione", "energia_autonoma", "superficie_interna_mq", "superficie_lorda_mq")
+
+
+def situazioni(tipo: str, sede, righe: list, padiglioni: list, oggi: date | None = None) -> list[tuple[Any, float | None, str | None, dict]]:
+    """(padiglione o None, superficie, quale, esito): prima la sede, con i suoi documenti senza padiglione, poi i padiglioni
+    autonomi o con un documento loro. Una sede fatta solo di padiglioni autonomi non ha un obbligo suo."""
+    con_documento = {r.padiglione_id for r in righe if r.padiglione_id}
+    propri = [p for p in padiglioni if getattr(p, "energia_autonoma", None) or p.id in con_documento]
+    della_sede = [r for r in righe if not r.padiglione_id]
+    mq, quale = superficie_di(sede)
+    e = esito(tipo, mq, della_sede, oggi)
+    if not della_sede and padiglioni and all(getattr(p, "energia_autonoma", None) for p in padiglioni):
+        e |= {"obbligo": "no", "stato": "per_padiglioni"}
+    uscita = [(None, mq, quale, e)]
+    for p in propri:
+        mq, quale = superficie_di(p)
+        uscita.append((p, mq, quale, esito(tipo, mq, [r for r in righe if r.padiglione_id == p.id], oggi)))
     return uscita
 
 
@@ -309,10 +340,26 @@ def _messaggio(tipo: str, e: dict[str, Any]) -> str:
     nome, soglia = ("APE", SOGLIA_APE_MQ) if tipo == "ape" else ("Diagnosi", SOGLIA_DIAGNOSI_MQ)
     dovuto = {"si": f"obbligo dai {soglia} m²", "no": f"sotto i {soglia} m²: non dovuto",
               "da_verificare": f"superficie interna e lorda non indicate: obbligo (dai {soglia} m²) da verificare"}[e["obbligo"]]  # fmt: skip
+    if e["stato"] == "per_padiglioni":
+        return f"{nome}: ogni padiglione ha il suo"
     testo = f"{nome}: {ETICHETTE_STATO[e['stato']]}; {dovuto}" if e["stato"] not in ("non_dovuto", "da_verificare") else dovuto.capitalize()
     if e["altri_da_aggiornare"]:
         testo += f"; altri {e['altri_da_aggiornare']} attestati scaduti o da aggiornare"
     return testo
+
+
+async def padiglioni_di(sessione, sede_id: int) -> list[Padiglione]:
+    from common.nocobase import scrittura
+
+    q = (await scrittura.seleziona(sessione, Padiglione)).where(Padiglione.sede_id == sede_id, Padiglione.valido_al.is_(None))
+    return list((await sessione.scalars(q.order_by(Padiglione.codice))).all())
+
+
+def con_padiglione(z: Sezione, codici: list[str | None]) -> None:
+    """Prima colonna «Padiglione», solo se almeno una riga ne ha uno."""
+    if any(codici):
+        z.colonne = ["Padiglione", *z.colonne]
+        z.righe = [[c or "sede", *r] for c, r in zip(codici, z.righe, strict=True)]
 
 
 async def scheda_sede(sessione, sede) -> list[Sezione]:
@@ -324,16 +371,20 @@ async def scheda_sede(sessione, sede) -> list[Sezione]:
 
     ape = await righe(Ape, Ape.data_redazione.desc())
     diagnosi = await righe(Diagnosi, Diagnosi.data_redazione.desc())
+    padiglioni = await padiglioni_di(sessione, sede.id)
+    codici = {p.id: p.codice for p in padiglioni}
     for tipo, titolo, dati in (("ape", "Attestati di prestazione energetica (APE)", ape), ("diagnosi", "Diagnosi energetiche", diagnosi)):
         if not dati and not riguarda(sede):
             continue
-        mq, quale = superficie_di(sede)
-        e = esito(tipo, mq, dati)
-        if not dati and e["obbligo"] == "no":
+        voci = situazioni(tipo, sede, dati, padiglioni)
+        if not dati and all(e["obbligo"] == "no" and e["stato"] != "per_padiglioni" for *_, e in voci):
             continue
-        z = Sezione(titolo, tipo, _LIVELLO.get(e["stato"], "informazione"))
+        livelli = [_LIVELLO.get(e["stato"], "informazione") for *_, e in voci]
+        z = Sezione(titolo, tipo, next((x for x in ("manca", "attenzione", "ok") if x in livelli), "informazione"))
         if riguarda(sede):
-            z.messaggio = _messaggio(tipo, e) + (" (superficie lorda)" if quale == "lorda" else "")
+            z.messaggio = " · ".join(
+                (f"Padiglione {p.codice}: " if p else "") + _messaggio(tipo, e) + (" (superficie lorda)" if quale == "lorda" else "")
+                for p, _, quale, e in voci)  # fmt: skip
         if tipo == "ape":
             z.colonne = ["Descrizione", "Redazione", "Scadenza", "Situazione", "Classe", "Codice SACE", "Professionista"]
             z.righe = [[a.descrizione, a.data_redazione, a.data_scadenza, ETICHETTE_STATO.get(stato_ape(a), "annullato"),
@@ -342,6 +393,7 @@ async def scheda_sede(sessione, sede) -> list[Sezione]:
             z.colonne = ["Descrizione", "Redazione", "Revisione", "Stato", "Termico kWh", "Elettrico kWh", "Professionista"]
             z.righe = [[d.descrizione, d.data_redazione, d.revisione, d.stato, d.consumo_termico_kwh, d.consumo_elettrico_kwh,
                         d.professionista] for d in dati]  # fmt: skip
+        con_padiglione(z, [codici.get(d.padiglione_id) for d in dati])
         uscita.append(z)
     clienti = await righe(ClienteNascosto, ClienteNascosto.uso)
     if clienti:
@@ -426,7 +478,7 @@ def _leggi_ape(fogli) -> list[RigaImportata]:
         avvisi: list[str] = []
         sace = codice_testo(cella(r, col, "codice_sace"))
         valori = {
-            "sede_codice": codice, "descrizione": cella(r, col, "sede"),
+            "sede_codice": codice, "padiglione_codice": codice_testo(cella(r, col, "padiglione")), "descrizione": cella(r, col, "sede"),
             "data_redazione": data_cella(cella(r, col, "data redazione"), "Data di redazione", avvisi),
             "data_scadenza": data_cella(cella(r, col, "data scadenza"), "Data di scadenza", avvisi),
             "stato": cella(r, col, "stato"), "codice_sace": sace, "professionista": cella(r, col, "professionista"),
@@ -446,7 +498,8 @@ def _leggi_diagnosi(fogli) -> list[RigaImportata]:
         data = data_cella(cella(r, col, "data redazione"), "Data di redazione", avvisi)
         revisione = codice_testo(cella(r, col, "revisione"))
         del_ = data_cella(cella(r, col, "data revisione"), "Data della revisione", avvisi)
-        valori = {"sede_codice": codice, "descrizione": cella(r, col, "sede"), "data_redazione": data,
+        valori = {"sede_codice": codice, "padiglione_codice": codice_testo(cella(r, col, "padiglione")),
+                  "descrizione": cella(r, col, "sede"), "data_redazione": data,
                   "professionista": cella(r, col, "professionista"), "relazione_tecnica": cella(r, col, "rt"),
                   "stato": cella(r, col, "stato"), "revisione": revisione, "data_revisione": del_,
                   "superficie_utile_mq": numero_cella(cella(r, col, "superficie utile m²")),

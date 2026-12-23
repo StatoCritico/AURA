@@ -586,17 +586,18 @@ Energia delle sedi: edifici con la mappa e la scheda di ogni sede, APE e diagnos
 - A cosa serve: Attestati di prestazione energetica: codice, redazione, scadenza (10 anni), stato, professionista.
 - Permesso: `energia.ape`
 - Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
-- Comandi: Importa da Excel · Filtro Sede · Elenco / Scheda singola
+- Comandi: Importa da Excel o CSV · Filtro Sede · Elenco / Scheda singola
 - Guida: https://aura.statocritico.it/guida/energia.html#ape
 - Sotto-schede:
   - **Copertura delle sedi**: Sedi con obbligo (da 250 m² di superficie interna) e situazione: valido, in scadenza, da aggiornare, mancante, da verificare. → https://aura.statocritico.it/guida/energia.html#ape-copertura
+  - **Padiglioni autonomi**: Padiglioni con contatori, APE e diagnosi propri: riga a parte nella copertura. → https://aura.statocritico.it/guida/energia.html#ape-padiglioni
 
 #### Energia → Diagnosi
 
 - A cosa serve: Diagnosi energetiche delle sedi con revisione, stato (vigente, da verificare, superata), superficie e consumi reali.
 - Permesso: `energia.diagnosi`
 - Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
-- Comandi: Importa da Excel · Filtro Sede
+- Comandi: Importa da Excel o CSV · Filtro Sede
 - Guida: https://aura.statocritico.it/guida/energia.html#diagnosi
 - Sotto-schede:
   - **Copertura delle sedi**: Sedi con obbligo da 500 m² di superficie interna. → https://aura.statocritico.it/guida/energia.html#diagnosi-copertura
@@ -606,7 +607,7 @@ Energia delle sedi: edifici con la mappa e la scheda di ogni sede, APE e diagnos
 - A cosa serve: Interventi di efficientamento con anno di esercizio e risparmi annui stimati di calore, elettricità, acqua ed euro.
 - Permesso: `energia.interventi`
 - Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
-- Comandi: Importa da Excel · Filtro Sede
+- Comandi: Importa da Excel o CSV · Filtro Sede
 - Guida: https://aura.statocritico.it/guida/energia.html#interventi
 - Sotto-schede:
   - **Riepilogo**: Risparmi per anno e per sede, in kWh, tep ed euro. → https://aura.statocritico.it/guida/energia.html#interventi-riepilogo
@@ -616,7 +617,7 @@ Energia delle sedi: edifici con la mappa e la scheda di ogni sede, APE e diagnos
 - A cosa serve: Impianti di produzione: tipo, potenza, codici GAUDÌ, POD, stato (studio, progetto, lavori, allacciamento, esercizio, dismesso), anno della pratica CB, cartella dei documenti.
 - Permesso: `energia.autoproduzione`
 - Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
-- Comandi: Importa da Excel · Filtro Sede · Copia il percorso
+- Comandi: Importa da Excel o CSV · Filtro Sede · Copia il percorso
 - Guida: https://aura.statocritico.it/guida/energia.html#autoproduzione
 - Sotto-schede:
   - **Mappa**: Il fotovoltaico si disegna come superficie (tetto piano, falda, terra, pensilina), la cogenerazione si colloca come punto sull'edificio 3D. → https://aura.statocritico.it/guida/energia.html#autoproduzione-mappa
@@ -635,7 +636,7 @@ Energia delle sedi: edifici con la mappa e la scheda di ogni sede, APE e diagnos
 - A cosa serve: Utenze di terzi dentro le sedi: uso, destinatario, POD, separazione elettrica e catastale, attività da fare.
 - Permesso: `energia.clienti_nascosti`
 - Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
-- Comandi: Importa da Excel · Filtro Sede
+- Comandi: Importa da Excel o CSV · Filtro Sede
 - Guida: https://aura.statocritico.it/guida/energia.html#clienti-nascosti
 
 #### Energia → Contatori
@@ -643,7 +644,7 @@ Energia delle sedi: edifici con la mappa e la scheda di ogni sede, APE e diagnos
 - A cosa serve: Punti di fornitura di elettricità (bassa o media tensione), gas, acqua e teleriscaldamento con i dati delle agevolazioni.
 - Permesso: `energia.contatori`
 - Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
-- Comandi: Importa da Excel · Importa i consumi · Elenco delle agevolazioni
+- Comandi: Importa da Excel o CSV · Importa i consumi · Elenco delle agevolazioni
 - Guida: https://aura.statocritico.it/guida/energia.html#contatori
 - Sotto-schede:
   - **Consumi**: Consumi e costi per contatore, anno e mese, in sola lettura. → https://aura.statocritico.it/guida/energia.html#contatori-consumi
@@ -1699,7 +1700,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 11 voci, 70 schede, 124 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- `sito/_build/dati/menu.json`: 11 voci, 70 schede, 125 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
 - le 37 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;

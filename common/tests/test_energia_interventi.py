@@ -89,6 +89,8 @@ class Interventi(unittest.IsolatedAsyncioTestCase):
             for nome, t in tabelle.items():
                 corpo = re.search(rf"CREATE TABLE IF NOT EXISTS {nome} \((.*?)\n\) ENGINE", sql, re.S)[1]
                 colonne = {m[1] for m in re.finditer(r"^  ([a-z_0-9]+) [A-Z]", corpo, re.M)}
+                if nome == "energia_interventi":
+                    colonne.add("padiglione_id")  # 0152
                 self.assertEqual({c.name for c in t.modello.__table__.columns}, colonne, nome)
 
 

@@ -278,6 +278,9 @@ class Catasto(_Sistema, BaseNocobase):
         "Particella (WFS)", facoltativa=CE, nascosta=True))
 
 
+PAD_ENERGIA = "0152_padiglioni_energia"
+
+
 class Padiglione(_Sistema, BaseNocobase):
     """Padiglioni (edifici o blocchi) di una sede, codice NXXXZZZ = codice sede + 3 caratteri."""
 
@@ -294,6 +297,12 @@ class Padiglione(_Sistema, BaseNocobase):
     localita: Mapped[str | None] = mapped_column(String(100), info=_i("Località"))
     comune_id: Mapped[int | None] = _fk("comuni", "Comune")
     centro_costo: Mapped[str | None] = mapped_column(String(20), info=_i("Centro di costo"))
+    # 23/12/2026 (0152): edificio con energia propria (APE, diagnosi, contatori), valutato da solo nella copertura
+    energia_autonoma: Mapped[bool | None] = mapped_column(Boolean, info=_i(
+        "Autonomo per l'energia", facoltativa=PAD_ENERGIA, aiuto="Sì se ha un suo APE, una sua diagnosi e contatori suoi"))
+    superficie_interna_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i(
+        "Superficie interna m²", facoltativa=PAD_ENERGIA, aiuto="Per le soglie dell'obbligo di APE e diagnosi"))
+    superficie_lorda_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i("Superficie lorda m²", facoltativa=PAD_ENERGIA))
 
 
 class MacroCategoriaAsset(_Sistema, BaseNocobase):

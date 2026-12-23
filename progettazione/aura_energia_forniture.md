@@ -13,7 +13,7 @@ Codice: `common/energia/forniture.py` (tabelle, regole, scheda della sede), `imp
   il modulo. Il contratto di AURA si indica con il codice (la griglia di Patrimonio non ha i contratti fra i riferimenti).
 
 ## Importazioni
-- «Importa da Excel» (rotta comune): contatori dal foglio dei consumi, da un modulo di adesione compilato, dagli elenchi
+- «Importa da Excel o CSV» (rotta comune): contatori dal foglio dei consumi, da un modulo di adesione compilato, dagli elenchi
   delle agevolazioni del gas. Un POD o PDR ripetuto è un errore del file: resta la prima riga e l'avviso elenca le colonne
   diverse; nel modulo compilato un punto esce comunque una volta sola. Un testo al posto del codice si segnala.
 - **Teleriscaldamento** (foglio TLR, un sito solo): tipo C caldo, F freddo, V vapore → contatori `TLR-CALDO`, `TLR-FREDDO`,

@@ -42,7 +42,7 @@ log = logging.getLogger("mcp_energia")
 
 FONTE = "Archivi dell'energia di AURA"
 MAX_RIGHE = 300
-_A_POSTO = ("valido", "presente", "in_verifica", "non_dovuto")
+_A_POSTO = ("valido", "presente", "in_verifica", "non_dovuto", "per_padiglioni")
 
 COLONNE: dict[str, tuple[str, ...]] = {
     "energia_impianti": ("sede_id", "codice", "denominazione", "tipo", "fv_tipologia", "copertura", "potenza_kw", "potenza_termica_kw",
@@ -306,7 +306,7 @@ async def copertura_certificazioni(db: AsyncSession, amb: Ambito, args: dict[str
         righe.append({k: _valore(r.get(k)) for k in ("codice", "denominazione", "superficie_mq", "superficie_tipo", "obbligo", "stato", "numero",
                                                      "data_redazione", "data_scadenza")})  # fmt: skip
     avvisi = ["L'obbligo segue le soglie dell'ufficio sulla superficie interna o, se manca, su quella lorda (superficie_tipo dice quale); "
-              "senza superficie è da verificare."]
+              "senza superficie è da verificare. I codici di 7 caratteri sono padiglioni autonomi, valutati a parte dalla sede."]
     if tipo == "diagnosi":
         avvisi.append("La diagnosi non scade: «oltre_10_anni» segnala soltanto quelle fatte da più di 10 anni.")
     return _risposta(amb, avvisi, tipo=tipo, conteggi=dict(conteggi), totale=len(righe), sedi=_limita(righe, avvisi))

@@ -67,12 +67,12 @@ async def importa_consumi():
     richiede_ente_nocobase()
     f = request.files.get("file")
     if f is None or not f.filename:
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Scegli un file .xlsx o .xls")
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Scegli un file .xlsx, .xls o .csv")
     try:
         contenuto = I.leggi_fogli(f.read(), f.filename)
     except Exception as e:
         log.info("Importazione dei consumi: file non leggibile (%s)", type(e).__name__)
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Il file non si legge come foglio di calcolo .xlsx o .xls") from e
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Il file non si legge come foglio di calcolo .xlsx, .xls o .csv") from e
     letti = leggi_consumi(contenuto)
     if not letti.righe:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Nessun consumo riconosciuto: servono i fogli delle fatture di energia "

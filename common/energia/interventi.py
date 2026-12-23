@@ -16,7 +16,17 @@ from typing import Any
 from sqlalchemy import Numeric, SmallInteger, String, Text, select
 from sqlalchemy.orm import Mapped, mapped_column
 
-from common.energia.edifici import PERCORSO, cella, numero_cella, riconosce, righe_foglio, unito
+from common.energia.edifici import (
+    PERCORSO,
+    cella,
+    con_padiglione,
+    controlla_padiglione,
+    numero_cella,
+    padiglioni_di,
+    riconosce,
+    righe_foglio,
+    unito,
+)
 from common.energia.importa import Importatore, RigaImportata, codice_testo
 from common.energia.registro import Sezione, Tabella
 from common.nocobase.modelli import IMPORTO, BaseNocobase, Sede, _fk, _i, _id, _Sistema
@@ -33,6 +43,7 @@ class Intervento(_Sistema, BaseNocobase):
 
     id: Mapped[int] = _id()
     sede_id: Mapped[int | None] = _fk("sedi", "Sede", aiuto="Vuota se riguarda più sedi")
+    padiglione_id: Mapped[int | None] = _fk("padiglioni", "Padiglione", aiuto="Facoltativo: se riguarda un padiglione")  # 0152
     struttura: Mapped[str] = mapped_column(String(255), info=_i("Struttura", aiuto="Come scritta dall'ufficio, anche «varie sedi»"))
     intervento: Mapped[str] = mapped_column(String(255), info=_i("Intervento"))
     descrizione: Mapped[str | None] = mapped_column(Text, info=_i("Descrizione", tipo="testo_lungo"))
@@ -57,6 +68,7 @@ TABELLE: dict[str, Tabella] = {
 
 async def prepara(sessione, tabella: str, valori: dict[str, Any], attuale=None) -> dict[str, Any]:
     """Il prevalente segue termico ed elettrico finché non è scritto a mano un valore diverso."""
+    await controlla_padiglione(sessione, valori, attuale)
     campi = ("risparmio_termico_kwh", "risparmio_elettrico_kwh")
     if "risparmio_prevalente_kwh" in valori and valori["risparmio_prevalente_kwh"] is not None:
         return valori
@@ -116,12 +128,15 @@ async def scheda_sede(sessione, sede) -> list[Sezione]:
     s = somma([r for r in righe if r.stato == "Realizzato"])
     from common.energia.registro import testo
 
-    return [Sezione("Interventi di efficientamento", "interventi", "informazione",
+    codici = {p.id: p.codice for p in await padiglioni_di(sessione, sede.id)}
+    z = Sezione("Interventi di efficientamento", "interventi", "informazione",
                     f"Realizzati: {s['numero']}, risparmio stimato {testo(round(s['termico_kwh']))} kWh termici e "
                     f"{testo(round(s['elettrico_kwh']))} kWh elettrici all'anno",
                     colonne=["Anno", "Intervento", "Stato", "Termico kWh", "Elettrico kWh", "Risparmio €"],
                     righe=[[r.anno, r.intervento, r.stato, r.risparmio_termico_kwh, r.risparmio_elettrico_kwh, r.risparmio_euro]
-                           for r in righe])]  # fmt: skip
+                           for r in righe])  # fmt: skip
+    con_padiglione(z, [codici.get(r.padiglione_id) for r in righe])
+    return [z]
 
 
 # --------------------------------------------------------------------------- importatore
@@ -153,6 +168,7 @@ def _leggi(fogli) -> list[RigaImportata]:
         if all(valori[k] is None for k in ("risparmio_termico_kwh", "risparmio_elettrico_kwh", "risparmio_euro")):
             avvisi.append("Nessun risparmio leggibile: se nel file ci sono formule, aprilo in Excel e salvalo")
         codice = codice_testo(cella(r, col, "codice sede"))
+        valori["padiglione_codice"] = codice_testo(cella(r, col, "padiglione"))
         if codice:
             valori["sede_codice"] = codice
         elif re.match(r"(varie|più|diverse) sedi", str(struttura), re.I):

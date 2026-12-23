@@ -17,9 +17,8 @@ così come sono (decisione dell'utente del 21/12/2026; il modello del pacchetto 
   cercati per e-mail e poi per nome: titolo e nome, luogo e data di nascita, codice fiscale (decifrati con
   CHIAVE_CIFRATURA), struttura di servizio, forma (il sottoscritto/la sottoscritta);
 - professionisti esterni: da Operatori (stesso nome): codice fiscale, ordine professionale, numero di iscrizione.
-**Carta intestata e formato (23/12/2026).** Le dichiarazioni dei dipendenti vanno sulla carta intestata dell'ente con i
-dati dell'unità operativa dell'affidamento (common/contratti/unita.py), quelle dei professionisti esterni su un foglio
-senza intestazione; il formato è quello dell'ente (docx se non cambiato: Dati per gli atti).
+**Carta intestata e formato (23/12/2026).** Tutte le dichiarazioni, anche dei professionisti esterni, vanno sulla carta
+intestata dell'ente con i dati dell'unità operativa dell'affidamento (common/contratti/unita.py); il formato è quello dell'ente (docx se non cambiato: Dati per gli atti).
 Ciò che AURA non ha resta «……», da completare prima della firma. Nessuno di questi dati va al modello
 linguistico: il documento si compone con le regole del modello (common/modelli.py), senza IA.
 

@@ -25,20 +25,21 @@ La voce Energia ha 15 schede. Un documento per area:
 - Comunicazioni annuali alla Regione: contenuto e modello da indicare (oggi solo il registro).
 - Elyx ed Ento: servono le API. Formato di caricamento dei consumi: da prendere da EuGEnio.
 
-## Cartella «energia» (proposta del 23/12/2026, da approvare)
-Prima l'argomento, poi il codice della sede: ogni archivio ha un solo posto e il percorso scritto in AURA non cambia quando cambia lo stato.
+## Cartella «energia»
+APE e diagnosi (deciso dall'ufficio il 23/12/2026): tutti insieme, **una cartella per ambito**, senza sottocartelle; i primi caratteri
+del nome sono il codice della sede e la data di emissione, così l'ordine alfabetico è anche quello del tempo.
 
 ```
 ENERGIA/
-  APE/<SEDE>/                     attestati, con superati/
-  Diagnosi/<SEDE>/                ultima revisione: <SEDE>_DE_REVnn_AAAA-MM-GG.pdf
-  Diagnosi/<SEDE>/superate/       revisioni precedenti
-  Interventi/<ANNO>_<SEDE>_<nome>/
-  Impianti/<SEDE>/<impianto>/     pratiche, GAUDI, collaudi (campo «Cartella dei documenti»)
-  Officine/<codice ditta>/
-  Convenzioni/<nome>_<lotto>/     moduli di adesione inviati
-  GSE/  CER/  ARERA/<ANNO>/  Regione/<ANNO>/
-  Clienti nascosti/<SEDE>/
+  APE_DE/<N>_<ambito>/            1ABC_260519_DE_REV01.pdf   1ABC_250201_APE.pdf   1ABC_260603_DE_<padiglione>.pdf
   curve/                          la scrive AURA: non modificare a mano
 ```
-Una diagnosi da verificare sta già al posto dell'ultima revisione: lo stato lo dice AURA, il file non si sposta quando è verificata.
+Le superate restano accanto alle altre: lo stato lo dice AURA. Le altre cartelle (interventi, impianti, officine, convenzioni, GSE, CER,
+ARERA, Regione, clienti nascosti) sono da decidere.
+
+## Padiglioni autonomi (0152)
+Alcuni padiglioni sono edifici autonomi: contatori, APE e diagnosi loro. In Patrimonio → Padiglioni si segna «Autonomo per l'energia»
+con la superficie. Un documento con il padiglione vale solo per quel padiglione, uno senza vale per la sede; nella copertura il padiglione
+ha una riga sua sotto la sede (`situazioni` in `common/energia/edifici.py`). La superficie della sede non si riduce di quella dei
+padiglioni. Se tutti i padiglioni sono autonomi la sede risulta «valutata per padiglioni». Gli importatori leggono la colonna facoltativa
+«padiglione» (codice, ultimi 3 caratteri o nome).
