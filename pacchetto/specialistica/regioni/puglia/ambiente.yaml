@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: puglia
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-pug-2011-648
   tipo: dgr
@@ -262,6 +262,322 @@ norme:
   etichette:
   - scarichi
   - acque
+- chiave: lr-pug-2025-7
+  tipo: legge_regionale
+  estremi: L.R. Puglia 30 maggio 2025, n. 7
+  titolo: Disciplina regionale dell’utilizzo delle acque superficiali e sotterranee e disposizioni diverse
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14325"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: dgr-pug-2022-1521
+  tipo: dgr
+  estremi: D.G.R. Puglia 7 novembre 2022, n. 1521
+  titolo: 'D.Lgs. n. 152 del 3 aprile 2006, Art.121 - Aggiornamento 2015-2021 del Piano di Tutela delle Acque (PTA): Conclusione
+    procedura di VAS con aggiornamento documenti di Piano alle osservazioni pervenute. Adozione definitiva e trasmissione
+    al Consiglio Regionale per approvazione'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/delibera?anno=2022&numero=1521"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+  - via_vas
+- chiave: dgr-pug-2026-1410
+  tipo: dgr
+  estremi: D.G.R. Puglia 21 ottobre 2026, n. 1410
+  titolo: Piano Regionale della Qualità dell’aria (PRQA), adottato con D.G.R. n. 1994/2025. Conclusione della procedura
+    di VAS con aggiornamento dei documenti di Piano alle osservazioni pervenute ed al parere motivato VAS. Approvazione
+  breve: null
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/delibera?anno=2026&numero=1410"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+  - via_vas
+- chiave: lr-pug-2018-32
+  tipo: legge_regionale
+  estremi: L.R. Puglia 16 luglio 2018, n. 32
+  titolo: Disciplina in materia di emissioni odorigene
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13201"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - odori
+- chiave: dgr-pug-2024-162
+  tipo: dgr
+  estremi: D.G.R. Puglia 26 febbraio 2024, n. 162
+  titolo: Strategia Regionale di Adattamento ai Cambiamenti Climatici (SRACC) – Approvazione degli “Indirizzi per la stesura
+    della Strategia Regionale di adattamento ai cambiamenti climatici (SRACC)”, delle “Linee guida regionali per la redazione
+    dei Piani di Azioni per le Energie sostenibili e il clima (PAESC)” e istituzione della Cabina di Regia regionale in
+    materia di cambiamenti climatici
+  breve: null
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/delibera?anno=2024&numero=162"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - clima
+- chiave: lr-pug-2023-34
+  tipo: legge_regionale
+  estremi: L.R. Puglia 30 novembre 2023, n. 34
+  titolo: Assestamento e variazione al bilancio di previsione per l’esercizio finanziario 2023 e pluriennale 2023– 2025
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14021"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pug-2017-42
+  tipo: legge_regionale
+  estremi: L.R. Puglia 3 novembre 2017, n. 42
+  titolo: Delega ai comuni delle funzioni amministrative in materia di bonifica dei punti vendita carburanti, disciplinati
+    dall’articolo 242, comma 13-bis, del decreto legislativo 3 aprile 2006, n. 152 – decreto del Ministro dell’ambiente
+    e della tutela del territorio e del mare del 12 febbraio 2015 n. 31 (Regolamento recante criteri semplificati per la
+    caratterizzazione, messa in sicurezza e bonifica dei punti vendita carburanti, ai sensi dell’articolo 252, comma 4,
+    del decreto legislativo 3 aprile 2006, n. 152) Delega ai comuni delle funzioni amministrative in materia di bonifica
+    dei punti vendita carburanti, disciplinati dall’articolo 242, comma 13-bis, del decreto legislativo 3 aprile 2006, n.
+    152 – decreto del Ministro dell’ambiente e della tutela del territorio e del mare del 12 febbraio 2015 n. 31 (Regolamento
+    recante criteri semplifica)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=12964"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: lr-pug-2024-42
+  tipo: legge_regionale
+  estremi: L.R. Puglia 31 dicembre 2024, n. 42
+  titolo: Disposizioni per la formazione del bilancio di previsione 2025 e bilancio pluriennale 2025–2027 della Regione
+    Puglia (legge di stabilità regionale 2025)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14341"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pug-2021-51
+  tipo: legge_regionale
+  estremi: L.R. Puglia 30 dicembre 2021, n. 51
+  titolo: Disposizioni per la formazione del bilancio di previsione 2022 e bilancio pluriennale 2022-2024 della Regione
+    Puglia - legge di stabilità regionale 2022
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14184"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pug-2024-28
+  tipo: legge_regionale
+  estremi: L.R. Puglia 13 novembre 2024, n. 28
+  titolo: Modifiche alla legge regionale 9 ottobre 2008, n. 25 (Norme in materia di autorizzazione alla costruzione ed esercizio
+    di linee e impianti elettrici con tensione fino a 150.000 volt) e disposizioni diverse
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14146"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pug-2020-35
+  tipo: legge_regionale
+  estremi: L.R. Puglia 30 dicembre 2020, n. 35
+  titolo: Disposizioni per la formazione del bilancio di previsione 2021 e bilancio pluriennale 2021-2023 della Regione
+    Puglia - legge di stabilità regionale 2021
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13993"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pug-2023-37
+  tipo: legge_regionale
+  estremi: L.R. Puglia 29 dicembre 2023, n. 37
+  titolo: Disposizioni per la formazione del bilancio di previsione 2024 e bilancio pluriennale 2024-2026 della Regione
+    Puglia (legge di stabilità regionale 2024)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14356"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-pug-2023-1670
+  tipo: dgr
+  estremi: D.G.R. Puglia 27 novembre 2023, n. 1670
+  titolo: Approvazione della Strategia Regionale di Sviluppo Sostenibile (SRSvS) della Puglia (art. 34 del D.Lgs. 152/2006
+    e s.m.i.)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/delibera?anno=2023&numero=1670"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-pug-2025-2024
+  tipo: dgr
+  estremi: D.G.R. Puglia 30 dicembre 2025, n. 2024
+  titolo: Approvazione del Piano Regionale d’Azione per il Radon (PRAR)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/delibera?anno=2025&numero=2024"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: dgr-pug-2025-1523
+  tipo: dgr
+  estremi: D.G.R. Puglia 22 ottobre 2025, n. 1523
+  titolo: Approvazione del documento contenente la “Prima individuazione delle aree prioritarie” di esposizione al Radon
+    nella Regione Puglia, ai sensi dell'art. 11, comma 3 del D.Lgs. 31 luglio 2020, n. 101– Costituzione Gruppo tecnico-scientifico
+    – Indirizzi per la predisposizione del Piano Regionale d’Azione per il Radon (PRAR)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/delibera?anno=2025&numero=1523"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: lr-pug-2008-33
+  tipo: legge_regionale
+  estremi: L.R. Puglia 15 dicembre 2008, n. 33
+  titolo: Norme per il rilascio del nulla osta all’impiego di sorgenti di radiazioni ionizzanti di categoria B per le attività
+    comportanti esposizioni a scopo medico e medico veterinario, e di ricerca scientifica in vivo e in vitro svolte presso
+    strutture sanitarie”.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14099"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radiazioni_ionizzanti
+- chiave: lr-pug-2016-30
+  tipo: legge_regionale
+  estremi: L.R. Puglia 3 novembre 2016, n. 30
+  titolo: Norme in materia di riduzione dalle esposizioni alla radioattività naturale derivante dal gas ‘radon’ in ambiente
+    chiuso.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=12967"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radon
+  - radiazioni_ionizzanti
+- chiave: dgr-pug-2022-1615
+  tipo: dgr
+  estremi: D.G.R. Puglia 21 novembre 2022, n. 1615
+  titolo: Interventi di ripristino e conservazione dei muretti a secco nei Siti Rete Natura 2000. Prevalutazione sito specifica,
+    condizioni d'obbligo, modulo e modalità per la verifica di corrispondenza. Approvazione
+  breve: null
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/delibera?anno=2022&numero=1615"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pug-2023-1
+  tipo: legge_regionale
+  estremi: L.R. Puglia 21 marzo 2023, n. 1
+  titolo: Legge in materia di foreste e filiere forestali e disposizioni diverse
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14165"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pug-2024-23
+  tipo: legge_regionale
+  estremi: L.R. Puglia 30 maggio 2024, n. 23
+  titolo: Disposizioni per la qualificazione e la valorizzazione del sistema del verde urbano
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14199"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pug-2023-28
+  tipo: legge_regionale
+  estremi: L.R. Puglia 10 novembre 2023, n. 28
+  titolo: Modifiche alla legge regionale 21 marzo 2023, n. 1 (Legge in materia di foreste e filiere forestali e disposizioni
+    diverse) e disposizioni diverse
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13946"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pug-2000-17
+  tipo: legge_regionale
+  estremi: L.R. Puglia 30 novembre 2000, n. 17
+  titolo: Conferimento di funzioni e compiti amministrativi in materia di tutela ambientale
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14229"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pug-2001-11
+  tipo: legge_regionale
+  estremi: L.R. Puglia 12 aprile 2001, n. 11
+  titolo: Norme sulla valutazione dell'impatto ambientale.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13802"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

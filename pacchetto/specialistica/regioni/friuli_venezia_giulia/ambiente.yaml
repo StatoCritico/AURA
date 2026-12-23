@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: friuli_venezia_giulia
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dpreg-fvg-2018-108
   tipo: piano_regionale
@@ -144,6 +144,201 @@ norme:
   sostituito_da: null
   etichette:
   - rifiuti
+- chiave: lr-fvg-2023-4
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 17 febbraio 2023, n. 4
+  titolo: FVGreen - Disposizioni per lo sviluppo sostenibile e la transizione ecologica del Friuli-Venezia Giulia
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/06/17/23R00195/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: rr-fvg-2015-177
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 28 agosto 2015, n. 0177/Pres
+  titolo: Regolamento per la concessione di contributi di cui all'articolo 3, commi da 10 a 19, della legge regionale 6
+    agosto 2015, n. 20 (Assestamento del bilancio 2015 e del bilancio pluriennale per gli anni 2015- 2017, ai sensi dell'articolo
+    34 della legge regionale 21/2007) per provvedere agli adempimenti relativi alla bonifica dei siti contaminati sulle
+    aree del territorio comunale di proprieta' pubblica o privata
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2016/02/06/15R00487/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: lr-fvg-2026-9
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 6 agosto 2026, n. 9
+  titolo: Assestamento del bilancio per gli anni 2026-2028 ai sensi dell'articolo 6 della legge regionale 10 novembre 2015,
+    n. 26
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/11/14/26R00264/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-fvg-2019-6
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 29 aprile 2019, n. 6
+  titolo: Misure urgenti per il recupero della competitivita' regionale
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/07/27/19R00226/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-fvg-2023-16
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 28 dicembre 2023, n. 16
+  titolo: Legge di stabilita' 2024
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2024/10/12/24R00077/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-fvg-2019-24
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 27 dicembre 2019, n. 24
+  titolo: Legge di stabilita' 2020
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2020/05/02/20R00092/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-fvg-2026-5
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 9 giugno 2026, n. 5
+  titolo: Disposizioni multisettoriali per l'anno 2026
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/09/05/26R00190/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-fvg-2025-18
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 29 dicembre 2025, n. 18
+  titolo: Legge collegata alla manovra di bilancio 2026-2028
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/06/06/26R00029/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-fvg-2024-13
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 30 dicembre 2024, n. 13
+  titolo: Legge di stabilita' 2025
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/08/23/25R00006/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: rr-fvg-2023-141
+  tipo: regolamento_regionale
+  estremi: D.P.Reg. Friuli Venezia Giulia 10 agosto 2023, n. 0141/Pres
+  titolo: Regolamento recante la disciplina delle modalita' per la presentazione della domanda per il rilascio del nulla
+    osta all'impiego delle sorgenti di radiazioni ionizzanti a scopo medico e della relazione sulla gestione radioprotezionistica
+    dell'attivita' in attuazione degli artt. 6 e 8 della legge regionale 5 novembre 2003, n. 17 (Disposizioni per il rilascio
+    del nulla osta all'impiego delle radiazioni ionizzanti, in attuazione degli articoli 50, 51 e 52 del decreto legislativo
+    31 luglio 2020, n. 101, e successive modifiche)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/12/30/23R00323/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radiazioni_ionizzanti
+- chiave: lr-fvg-2019-13
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 6 agosto 2019, n. 13
+  titolo: Assestamento del bilancio per gli anni 2019-2021 ai sensi dell'articolo 6 della legge regionale 10 novembre 2015,
+    n. 26
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/11/16/19R00354/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-fvg-2001-22
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 12 settembre 2001, n. 22
+  titolo: Disposizioni in materia di sorveglianza, prevenzione e informazione delle situazioni da rischio amianto e interventi
+    regionali ad esso correlati
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2002/01/26/001R0701/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: lr-fvg-2007-9
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 23 aprile 2007, n. 9
+  titolo: Norme in materia di risorse forestali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2007/08/04/007R0343/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-fvg-2021-24
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 29 dicembre 2021, n. 24
+  titolo: Legge di stabilita' 2022
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/05/21/22R00138/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-fvg-2013-21
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 5 dicembre 2013, n. 21
+  titolo: Disposizioni urgenti in materia di tutela ambientale, difesa e gestione del territorio, lavoro, diritto allo studio
+    universitario, infrastrutture, lavori pubblici, edilizia e trasporti, funzione pubblica e autonomie locali, salute,
+    attivita' economiche e affari economici e fiscali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2014/01/25/14R00003/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

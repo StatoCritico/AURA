@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: lombardia
 argomento: sicurezza
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: det-lom-2014-1785
   tipo: determinazione_regionale
@@ -168,6 +168,94 @@ norme:
   etichette:
   - amianto
   - vigenza_non_certificata
+- chiave: dgr-lom-2025-xii-5469
+  tipo: dgr
+  estremi: D.G.R. Lombardia 9 dicembre 2025, n. XII/5469
+  titolo: Approvazione del documento linee guida per la prevenzione delle esposizioni al gas radon in ambienti indoor. aggiornamento
+    del quadro normativo, scientifico ed epidemiologico
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWEkB8cEeuhN/9pVPFDjj97Ba/LFZDpeGC2kyy8KGfTCtKhPyLoEg0QyYDp30FEDU5W45X1bTY8wFx07JlzXckLgXYCpLXzfjyZOu6bMJFfhFUsx8fatTVVAAAACAZtHOaZSYMLu1qN13jS2wDmPdDM4od9+mvTIZxKQR1Odmyouy+cn5Y/QZjY5roCbSDOo1fXVEH2MyMcMpyyGPNUahysSQ7JaTfhHrCkdiB2L3pkKRn1uvbyUQEVHMpLhGfb5t5FRLxYkwuBN7D1XuBnnHFCu+8gvdp9Rc7ABb/eoAAAAIHkg3+/fHdok="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: dgr-lom-2025-xii-3866
+  tipo: dgr
+  estremi: D.G.R. Lombardia 3 febbraio 2025, n. XII/3866
+  titolo: Istituzione del servizio telematico di gestione radon indoor (ge.r.i.) integrato nel sistema informativo regionale
+    della prevenzione (ai sensi dell'art.66 terdecies L.R. 33/2009, art. 18 del D.Lgs 101/2020)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWODiUoCR19/D/eOUwYen8GbjRfvyEvoXLV76eT+bF03DjYwFGHwF4kORVhQTmauLZom+AljYteqWf4rhTisHc8JaZ/C9Li29/+eNevZIlgGOQQoq6gGwYAkAAACAjMdB252KxCDj3HPP0x3xxMe/LpIaom1WBzLgGaNE6sXdVrqmTx8VBAwayepL7Oiyt//RFiNNP8VDoi0CBhXiDXM272/y9x+xGGj9qjwImznQ5SeVi2MO9YufEgDv1cRNwJqNTCbEJ7PUS4q7G0WWIsKudOEaXk8zuAp6WwC1NjoAAAAI7E08iNtf2sQ="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: dgr-lom-2023-xii-508
+  tipo: dgr
+  estremi: D.G.R. Lombardia 26 giugno 2023, n. XII/508
+  titolo: Prima individuazione delle aree prioritarie a rischio radon in Lombardia ai sensi dell'articolo 11 comma 3 D.Lgs.
+    101 del 31 luglio 2020
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWCFH9oUoWqzdlDoG7W1ycHjZysgEJ8u21gIc4rTsufQ+9iniUYQNu+UTxqjYCcmOsCMMfC5lOhnlsbMx2NMkrPrrLtiwWld9qEWKthUl3W/Bg7jh+7hfNWAAAACAIoj4oBrdY2Z/F5k9yU4eb//NZ1CWXoQbFamvQehprmJdEhW4kI52ZMMzisGAP1yPwbDPOPYCZqiaB8Umn5tRxLMUZZIHGNTDJMz96ok8LnuSvKYjlGr5aNsSEk5l2V2B0Ebs5elfUN5a2a35UNcoLPUBioF422FL0UH5dYHc0kkAAAAIlL290XBbRn8="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: dgr-lom-2025-xii-5428
+  tipo: dgr
+  estremi: D.G.R. Lombardia 1° dicembre 2025, n. XII/5428
+  titolo: Approvazione del documento linee di indirizzo per la gestione dell'impatto sulla salute del rischio stress lavoro-correlato,
+    elaborate integrando i documenti di indirizzo regionali, nazionali e internazionali e finalizzate alla promozione della
+    qualità, dell'appropriatezza e dell'efficacia della sorveglianza sanitaria svolta dai medici competenti
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWJyZAhV5BAmfQ4l+xbZgmWbLPmZfrkifwQPYD6zu4hbNVE2xJODg8uqKwGrmRjgH28hgS+KNfdMrdniNRyVNPPqSPwZmzmG9BQWgsU998vQsxd9x8WnWycwAAACAaXdANAbtrH0S6hQM4IUiW4pFdCxIL9tNNcqKm0mLsisVuTAQ8TdzqRjFdU+fXxJzqK5V2tLgN7q03M1ddfykRQPOUbN/BQW7W/rRtkRGOU40uLQMxx4GILHDkSzojSt8zQOLRJxi9VCmE6udxu/MFqgWEl0hEXll/YkViEDf5nIAAAAInjJIHOqacG0="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lom-2025-xii-4515
+  tipo: dgr
+  estremi: D.G.R. Lombardia 9 giugno 2025, n. XII/4515
+  titolo: Recepimento accordo tra lo Stato, le Regioni e le provincie autonome di trento e bolzano, n. 59 del 17 aprile
+    2025 (g.u. serie generale n. 119 del 24 maggio 2025) avente ad oggetto accordo, ai sensi dell'articolo 37, comma 2,
+    del decreto legislativo 9 aprile 2008, n. 81, tra il governo, le Regioni e le province autonome di trento e di bolzano,
+    finalizzato alla individuazione della durata e dei contenuti minimi dei percorsi formativi in materia di salute e sicurezza,
+    di cui al medesimo decreto legislativo n. 81 del 2008, e approvazione degli indirizzi ai soggetti formatori in tema
+    di salute e sicurezza sul lavoro operanti in Regione Lombardia
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWPaKB1OSbjms3o0dkkfQZr/2eYjgtRyR9E2ZFf+3BMQMw8XKsj3ZjdTaCW5J80RHIGj+DjzXrzD82jQSrt4EvQwduYEITUMH0l8FDjWJXL22m02o8UZOEroAAACAgmWKhW11mup4alsYx2wVnkXn2jyFSYIm9DmCG34Xif9mI5g1KMMnz0KkLZtVCftsXDZAxZ9qDPbGZoS/97rJ2dhGXxLZ/8wdlsARXvtgS/vbUsF0L1tiurLMkk8tJ9rzQXSlENte0/FErvc0+TpzFncc8EOD8AOSFpDE6cqsu14AAAAIpvYVmR1cZjM="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lom-2024-xii-3679
+  tipo: dgr
+  estremi: D.G.R. Lombardia 20 dicembre 2024, n. XII/3679
+  titolo: Approvazione delle linee di indirizzo per la sicurezza del lavoro nei cantieri delle grandi opere pubbliche e
+    private di interesse pubblico e dello schema di accordo per la diffusione delle linee di indirizzo per la sicurezza
+    del lavoro nei cantieri delle grandi opere pubbliche e private di interesse pubblico
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWODL73jVDwtaESKaU8oqd0PRVj+y+TablnQGPjtwx3W8qQcHSB+Mi/Xkpy3gh4cOrowUw6kXV66PImD5wGNRrsZkEsx5MhgVAJzKBgtV6gm8KoQRGgi9ZiEAAACAP8qUUqchTibpgjeXJHsqXLiLUBsHLopwcxYehMp+qJXMx0DFkbMwwwZdKmYFyOciI36X+0bL7EIKysdbm09CpBVFmCuNjxC5EPT6EMzmZ448VXVtKr7AM2jxSQ1tJbNO3V/j4AfW7csdT5bztBSOFkijB3SaHEmn2u71hQy9CngAAAAIbehZMhkhWXk="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - cantieri
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

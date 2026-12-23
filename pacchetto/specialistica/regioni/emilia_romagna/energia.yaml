@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: lr-er-2004-26
   tipo: legge_regionale

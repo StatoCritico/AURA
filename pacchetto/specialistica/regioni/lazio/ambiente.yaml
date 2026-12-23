@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: lazio
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dca-laz-2019-495
   tipo: determinazione_regionale
@@ -213,6 +213,447 @@ norme:
   - rifiuti
   - bonifiche
   - vigenza_non_certificata
+- chiave: dgr-laz-2021-901
+  tipo: dgr
+  estremi: D.G.R. Lazio 9 dicembre 2021, n. 901
+  titolo: Revoca della D.G.R. 18 aprile 2003 n. 355. Individuazione e approvazione della nuova rete di monitoraggio qualitativo
+    e del programma di monitoraggio 2021-2026 dei corpi idrici sotterranei della Regio
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Lazio 2 aprile 2026, n. 189
+  etichette:
+  - acque
+- chiave: dgr-laz-2026-189
+  tipo: dgr
+  estremi: D.G.R. Lazio 2 aprile 2026, n. 189
+  titolo: D. Lgs.152/2006 Revoca della D.G.R. 9 dicembre 2021, n. 901. Individuazione delle reti di monitoraggio qualitativo
+    e quantitativo dei corpi idrici sotterranei della Regione Lazio ed approvazione del p
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: lr-laz-2024-17
+  tipo: legge_regionale
+  estremi: L.R. Lazio 7 agosto 2024, n. 17
+  titolo: Variazioni al bilancio di previsione finanziario della Regione Lazio 2024-2026. Disposizioni varie
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=9496&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-laz-2025-230
+  tipo: dgr
+  estremi: D.G.R. Lazio 15 aprile 2025, n. 230
+  titolo: Modalità operative per l'autorizzazione provvisoria degli scarichi di acque reflue industriali e di acque di prima
+    pioggia in collettori non serviti da impianti di depurazione finali, in attuazione de
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: dgr-laz-2024-1152
+  tipo: dgr
+  estremi: D.G.R. Lazio 23 dicembre 2024, n. 1152
+  titolo: Adozione dell'aggiornamento del Piano di Tutela delle Acque Regionale (PTAR) in attuazione del D.lgs.152/2006
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: dgr-laz-2024-992
+  tipo: dgr
+  estremi: D.G.R. Lazio 22 novembre 2024, n. 992
+  titolo: 'Revoca della D.G.R. n. 56 del 6 febbraio 2018 recante: "L.R. n. 5/2014 e L.R. n. 9/2017, art. 17, commi 98 e
+    99 - Individuazione Ambiti Territoriali Ottimali di Bacino Idrografico", della D.G.R. n. 12'
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-laz-2020-539
+  tipo: dgr
+  estremi: D.G.R. Lazio 4 agosto 2020, n. 539
+  titolo: Adozione aggiornamento del Piano di Risanamento della Qualità dell'Aria (PRQA) ai sensi dell'art. 9 e art. 10
+    del D.Lgs 155/2010
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+- chiave: dgr-laz-2022-119
+  tipo: dgr
+  estremi: D.G.R. Lazio 15 marzo 2022, n. 119
+  titolo: DGR 305/2021 "Riesame della zonizzazione del territorio regionale ai fini della valutazione della qualità dell'aria
+    ambiente del Lazio (artt. 3 e 4 del D.lgs.155/2010 e s.m.i) e aggiornamento della cl"
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+- chiave: dgr-laz-2021-305
+  tipo: dgr
+  estremi: D.G.R. Lazio 28 maggio 2021, n. 305
+  titolo: Riesame della zonizzazione del territorio regionale ai fini della valutazione della qualità dell'aria ambiente
+    del Lazio (artt. 3 e 4 del D.lgs.155/2010 e s.m.i) e aggiornamento della classificazione
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+- chiave: dgr-laz-2019-296
+  tipo: dgr
+  estremi: D.G.R. Lazio 21 maggio 2019, n. 296
+  titolo: Revoca D.G.R. 451/2008. Bonifica siti contaminati. Approvazione delle nuove Linee Guida - Indirizzi e coordinamento
+    dei procedimenti amministrativi di approvazione ed esecuzione degli interventi disci
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Lazio 4 gennaio 2024, n. 3
+  etichette:
+  - bonifiche
+- chiave: dgr-laz-2024-3
+  tipo: dgr
+  estremi: D.G.R. Lazio 4 gennaio 2024, n. 3
+  titolo: Revoca della DGR 296/2019 e approvazione delle nuove Linee Guida "Bonifica di siti contaminati" - Indirizzi e
+    coordinamento dei procedimenti amministrativi di approvazione ed esecuzione degli interven
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: lr-laz-2004-17
+  tipo: legge_regionale
+  estremi: L.R. Lazio 6 dicembre 2004, n. 17
+  titolo: Disciplina organica in materia di cave e torbiere e modifiche alla legge regionale 6 agosto 1999, n. 14 (Organizzazione
+    delle funzioni a livello regionale e locale per la realizzazione del decentramento amministrativo) e successive modifiche
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=8984&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-laz-2026-11
+  tipo: legge_regionale
+  estremi: L.R. Lazio 26 giugno 2026, n. 11
+  titolo: Disposizioni modificative di leggi regionali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=9540&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-laz-2022-19
+  tipo: legge_regionale
+  estremi: L.R. Lazio 23 novembre 2022, n. 19
+  titolo: Disposizioni collegate alla legge di stabilità regionale 2022. Disposizioni varie
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=9449&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-laz-2018-7
+  tipo: legge_regionale
+  estremi: L.R. Lazio 22 ottobre 2018, n. 7
+  titolo: Disposizioni per la semplificazione e lo sviluppo regionale
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=9333&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-laz-2024-22
+  tipo: legge_regionale
+  estremi: L.R. Lazio 30 dicembre 2024, n. 22
+  titolo: Legge di stabilità regionale 2025
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=9501&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-laz-2023-6
+  tipo: dgr
+  estremi: D.G.R. Lazio 4 gennaio 2023, n. 6
+  titolo: Deliberazione di Giunta regionale n. 157 del 7 aprile 2020. Approvazione del Documento di Sintesi per l'integrazione
+    tra le Misure di Adattamento ai cambiamenti climatici e la Strategia di sviluppo so
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - clima
+- chiave: dgr-laz-2021-170
+  tipo: dgr
+  estremi: D.G.R. Lazio 30 marzo 2021, n. 170
+  titolo: Approvazione della Strategia Regionale per lo Sviluppo Sostenibile (SRSvS) "Lazio, regione partecipata e sostenibile"
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-laz-2015-349
+  tipo: dgr
+  estremi: D.G.R. Lazio 14 luglio 2015, n. 349
+  titolo: Azioni strategiche di promozione della green economy e della sostenibilità ambientale a favore del sistema produttivo
+    regionale - Approvazione "Linee Guida APEA" per lo sviluppo delle Aree Produttiv
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-laz-2019-362
+  tipo: dgr
+  estremi: D.G.R. Lazio 11 giugno 2019, n. 362
+  titolo: Azioni strategiche di promozione della Green economy e della sostenibilità ambientale a favore del sistema produttivo
+    regionale. Modifiche e integrazioni delle "Linee Guida APEA" per lo sviluppo delle
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-laz-2017-654
+  tipo: dgr
+  estremi: D.G.R. Lazio 17 ottobre 2017, n. 654
+  titolo: 'Deliberazione 14 luglio 2015, n. 349: "Azioni strategiche di promozione della green economy e della sostenibilità
+    ambientale a favore del sistema produttivo regionale - Approvazione "Linee Guida APEA'
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-laz-2020-932
+  tipo: dgr
+  estremi: D.G.R. Lazio 1° dicembre 2020, n. 932
+  titolo: Disciplina delle fasi operative inerenti ai procedimenti di riduzione a conformità dei limiti di campo elettromagnetico,
+    avviati ai sensi e per gli effetti della legge 22 febbraio 2001, n. 36 "Legge q"
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+- chiave: dgr-laz-2026-13
+  tipo: dgr
+  estremi: D.G.R. Lazio 22 gennaio 2026, n. 13
+  titolo: D.Lgs. 152/2006 e s.m.i. - Parte Seconda, Titolo III-bis - Revoca della D.G.R. 288/2006 e s.m.i. e approvazione
+    della nuova modulistica relativa ai procedimenti di Autorizzazione Integrata Ambientale
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - aia
+- chiave: dgr-laz-2023-160
+  tipo: dgr
+  estremi: D.G.R. Lazio 12 maggio 2023, n. 160
+  titolo: Piano regionale delle ispezioni, per il quinquennio 2023-2027, relativo agli stabilimenti a rischio di incidente
+    rilevante di soglia inferiore - art. 27 D. Lgs.105/2015
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - seveso
+- chiave: dd-laz-2020-g05677
+  tipo: determinazione_regionale
+  estremi: Determinazione direttoriale Lazio 13 maggio 2020, n. G05677
+  titolo: 'D.Lgs. 42/2017. Formazione tecnici competenti in acustica. Ulteriori disposizioni in deroga alla determinazione
+    regionale n. G07676 del 05/06/2019: disposizioni per l''utilizzo della modalità formazion'
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rumore
+- chiave: dd-laz-2019-g07676
+  tipo: determinazione_regionale
+  estremi: Determinazione Lazio 5 giugno 2019, n. G07676
+  titolo: D.Lgs. 42/2017. Tecnico competente in acustica. Recepimento degli indirizzi interpretativi emanati dal Ministero
+    dell'Ambiente e della Tutela del Territorio e del Mare con nota prot.n. 9286 del 24/05/
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rumore
+- chiave: dd-laz-2018-g11715
+  tipo: determinazione_regionale
+  estremi: Determinazione direttoriale Lazio 21 settembre 2018, n. G11715
+  titolo: D.Lgs. 42/2017. Tecnico competente in acustica. Recepimento degli indirizzi interpretativi emanati dal Ministero
+    dell'Ambiente e della Tutela del Territorio e del Mare con nota prot.n.13145 del 06/08/
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rumore
+- chiave: dd-laz-2017-g07752
+  tipo: determinazione_regionale
+  estremi: Determinazione direttoriale Lazio 1° giugno 2017, n. G07752
+  titolo: Piano regionale dei controlli sui prodotti chimici - REACH (registrazione, valutazione, autorizzazione e restrizione
+    delle sostanze chimiche) e CLP (classificazione, etichettatura e imballaggio delle)
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - reach
+- chiave: dd-laz-2016-g02808
+  tipo: determinazione_regionale
+  estremi: Determinazione direttoriale Lazio 23 marzo 2016, n. G02808
+  titolo: Piano regionale dei controlli sui prodotti chimici REACH (registrazione, valutazione, autorizzazione e restrizione
+    delle sostanze chimiche) e CLP (classificazione, etichettatura e imballaggio delle so)
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - reach
+- chiave: lr-laz-1998-53
+  tipo: legge_regionale
+  estremi: L.R. Lazio 11 dicembre 1998, n. 53
+  titolo: Organizzazione regionale della difesa del suolo in applicazione della legge 18 maggio 1989, n. 183
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=9343&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-laz-1999-14
+  tipo: legge_regionale
+  estremi: L.R. Lazio 6 agosto 1999, n. 14
+  titolo: Organizzazione delle funzioni a livello regionale e locale per la realizzazione del decentramento amministrativo.
+    (artt. 91-209)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=9295&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dd-laz-2020-g01514
+  tipo: determinazione_regionale
+  estremi: Determinazione direttoriale Lazio 18 febbraio 2020, n. G01514
+  titolo: Approvazione della modulistica da utilizzare da parte delle autorita' procedenti nell'ambito delle procedure di
+    valutazione ambientale strategica artt. 12 e 13 del D.Lgs. 152/2006 e ss.mm.II
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: dgr-laz-2024-1024
+  tipo: dgr
+  estremi: D.G.R. Lazio 28 novembre 2024, n. 1024
+  titolo: Individuazione della Direzione Ambiente, Cambiamenti climatici, Transizione energetica e Sostenibilità, Parchi
+    quale struttura amministrativa preposta a svolgere la funzione di Autorità Procedente per
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - clima
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

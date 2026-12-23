@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: trentino_bolzano
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgp-bz-2014-964
   tipo: dgr
@@ -179,4 +179,93 @@ norme:
   etichette:
   - illuminazione_esterna
   - inquinamento_luminoso
+- chiave: lp-bz-2023-20
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 16 agosto 2023, n. 20
+  titolo: Disciplina dell'assegnazione di concessioni per grandi derivazioni d'acqua a scopo idroelettrico
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2024/06/01/23R00474/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - idroelettrico
+- chiave: lp-bz-2025-8
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 14 luglio 2025, n. 8
+  titolo: Modifiche a leggi provinciali in materia di uffici provinciali e personale, comuni e comunita' comprensoriali,
+    enti locali, cultura, spettacoli pubblici, istruzione, sport e tempo libero, ordinamento forestale, agricoltura, opere
+    idrauliche, usi civici, caccia e pesca, protezione antincendio e civile, utilizzazione delle acque pubbliche, tutela
+    del paesaggio e dell'ambiente, energia, parchi naturali e tutela della natura, finanze, patrimonio, turismo e industria
+    alberghiera, alpinismo, lavori pubblici, servizi e forniture, attivita' economiche, lavoro, edilizia abitativa agevolata,
+    assistenza
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/04/18/25R00311/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: lp-bz-2024-2
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 16 luglio 2024, n. 2
+  titolo: Modifiche a leggi provinciali in materia di uffici provinciali e personale, cooperazione allo sviluppo, istruzione,
+    cultura, pubblico spettacolo, sicurezza, protezione antincendio e civile, caccia e pesca, tutela dell'ambiente e del
+    paesaggio, energia, tutela delle acque e utilizzazione delle acque pubbliche, igiene dei prodotti alimentari, patrimonio
+    e finanze, attivita' economiche, lavori pubblici, alpinismo, turismo, espropriazioni per pubblica utilita', commercio,
+    edilizia abitativa agevolata, igiene e sanita', assistenza e beneficenza, trasporti, apprendistato
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/05/17/24R00259/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: lp-bz-2022-10
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 16 agosto 2022, n. 10
+  titolo: Modifiche a leggi provinciali in materia di uffici provinciali e personale, formazione professionale, istruzione,
+    cultura, comunita' comprensoriali, caccia, territorio e paesaggio, utilizzazione delle acque pubbliche, energia, tutela
+    del paesaggio e dell'ambiente, finanza locale, esercizi pubblici, finanze, espropriazioni per causa di pubblica utilita',
+    amministrazione del patrimonio, commercio, igiene e sanita', assistenza e beneficenza
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2024/03/09/24R00036/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: lp-bz-2025-19
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 22 dicembre 2025, n. 19
+  titolo: Disposizioni collegate alla legge di stabilita' provinciale per l'anno 2026
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/08/29/26R00161/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: rr-bz-2025-18
+  tipo: regolamento_regionale
+  estremi: D.P.P. Bolzano 17 luglio 2025, n. 18
+  titolo: Modifica del regolamento di esecuzione in materia di uso dell'energia da fonti rinnovabili
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/07/04/25R00332/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - fer
 fonti_aggiornamento: []

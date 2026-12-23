@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: friuli_venezia_giulia
 argomento: edilizia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dec-fvg-2026-64533
   tipo: determinazione_regionale
@@ -141,4 +141,18 @@ norme:
   etichette:
   - sismica
   - edifici_strategici
+- chiave: lr-fvg-2013-21
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 5 dicembre 2013, n. 21
+  titolo: Disposizioni urgenti in materia di tutela ambientale, difesa e gestione del territorio, lavoro, diritto allo studio
+    universitario, infrastrutture, lavori pubblici, edilizia e trasporti, funzione pubblica e autonomie locali, salute,
+    attivita' economiche e affari economici e fiscali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2014/01/25/14R00003/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento: []

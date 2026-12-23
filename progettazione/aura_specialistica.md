@@ -606,6 +606,20 @@ controllo della validità fatto da altri, scaricamento, valutazione dei siti da 
   sottoargomento abbia fonti e che almeno il 75% delle voci ne abbia uno.
 - **Sorveglianza**: 293 pagine `portali` (`solo_novita: true` per le nuove) ed `eurlex_novita` (parole chiave = CELEX).
 
+## Atti regionali da Reteambiente (23/12/2026, elenchi 2026.12.8)
+
+- Pagine salvate dall'utente per 19 temi e 17 regioni o province autonome (gli «ultimi aggiornamenti»: al massimo 10 atti a pagina).
+  Solo tipo, data e numero; 401 atti nuovi, 564 non trovati, 133 scartati.
+- **Dove si cercano gli atti per numero e data**: Veneto `BurvServices/Pubblica/ricerca.aspx` (modulo); Toscana
+  `www301…/bancadati/atti/RicercaAttiG.json` (D per i dirigenti; `dataDal`, `dataAl` gg/mm/aaaa, `numero`); Lombardia
+  `/bin/seduteportlet?tipo_ricerca=delibere&numero_atto=&id_legislatura=` (11 e 12); Puglia `trasparenza.regione.puglia.it` e Bussola
+  normativa; Sardegna `delibere.regione.sardegna.it/archivio?codeDelibera=&year=`; Marche `norme.marche.it/NormeMarche/atto/find.html`;
+  Umbria `pubblicitalegale` (modulo JSF, nessun indirizzo per atto); Lazio `sicer…/FrontEnd/RicercaAtto` (idem); Trento
+  `delibere.provincia.tn.it` (idem); Friuli Venezia Giulia `asp/delibere/layout2008_2.asp?anno=&num=`; Piemonte indice settimanale del
+  Bollettino; Abruzzo `bura.regione.abruzzo.it/cerca?min=&max=`; Basilicata `AD_Elenco_Leggi?Codice=`; leggi di tutte le altre
+  nell'archivio annuale della 3a Serie speciale della Gazzetta (`ricercaArchivioCompleto/regioni/<anno>`).
+- Marche, Umbria, Friuli Venezia Giulia, Valle d'Aosta e Molise rispondono solo dalla rete italiana.
+
 ## Cosa resta
 
 - Provare i quattro raccoglitori su datitec (rete reale) e correggere indirizzi e letture se servono.

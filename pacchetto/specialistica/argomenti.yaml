@@ -5,7 +5,7 @@
 # sottoargomenti: parti dell'argomento fra cui scegliere nell'Assistente. Una fonte ne fa parte se una delle parole
 # (senza accenti, a inizio di parola; le sigle fino a 4 lettere intere) e' negli estremi, nel titolo o nelle
 # etichette; sempre = chiavi delle norme di base, usate con ogni sottoargomento.
-versione: '2026.12.7'
+versione: '2026.12.8'
 argomenti:
   - codice: ambiente
     nome: 'Ambiente'

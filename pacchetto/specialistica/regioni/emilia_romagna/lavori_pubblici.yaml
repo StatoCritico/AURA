@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: lavori_pubblici
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: lr-er-2016-18
   tipo: legge_regionale

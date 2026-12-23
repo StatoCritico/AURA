@@ -57,6 +57,8 @@ deploy/visura/visura.env
 !*.env.example
 # chiavi private, certificati con chiave, archivi di chiavi e di password
 *.pem
+# certificati intermedi pubblici (nessuna chiave): servono al giro notturno dell'assistente specialistico
+!common/specialistica/ca_intermedi.pem
 *.key
 *.p12
 *.pfx

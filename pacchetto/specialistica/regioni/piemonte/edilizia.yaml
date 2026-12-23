@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: piemonte
 argomento: edilizia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dd-pie-2022-29
   tipo: determinazione_regionale

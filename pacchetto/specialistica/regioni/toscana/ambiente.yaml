@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: toscana
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dcr-tos-2025-59
   tipo: piano_regionale
@@ -252,6 +252,966 @@ norme:
   sostituito_da: null
   etichette:
   - bonifiche
+- chiave: lr-tos-2015-80
+  tipo: legge_regionale
+  estremi: L.R. Toscana 28 dicembre 2015, n. 80
+  titolo: Norme in materia di difesa del suolo, tutela delle risorse idriche e tutela della costa e degli abitati costieri
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2015-12-28;80&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: rr-tos-2016-60r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 12 agosto 2016, n. 60/R
+  titolo: Regolamento in attuazione dell' articolo 5 della legge regionale 28 dicembre 2015 n. 80 (Norme in materia di difesa
+    del suolo, tutela delle risorse idrica e tutela della costa e degli abitati costieri) recante disciplina del rilascio
+    delle concessioni per l’utilizzo del demanio idrico e criteri per la determinazione dei canoni
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2016-08-12;60/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: rr-tos-2025-12r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 18 febbraio 2025, n. 12/R
+  titolo: Disposizioni in materia di rilascio delle concessioni per l'utilizzo del demanio idrico e criteri per la determinazione
+    dei canoni e in materia di utilizzo razionale della risorsa idrica e per la disciplina dei procedimenti di rilascio
+    dei titoli concessori e autorizzatori per l'uso di acqua. Modifiche al d.p.g.r. 60/R/2016 e al d.p.g.r. 61/R/2016
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2025-02-18;12/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: rr-tos-2016-61r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 16 agosto 2016, n. 61/R
+  titolo: Regolamento di attuazione dell'articolo 11, commi 1 e 2, della legge regionale 28 dicembre 2015, n. 80 (Norme
+    in materia di difesa del suolo, tutela delle risorse idriche e tutela della costa e degli abitati costieri) recante
+    disposizioni per l'utilizzo razionale della risorsa idrica e per la disciplina dei procedimenti di rilascio dei titoli
+    concessori e autorizzatori per l'uso di acqua. Modifiche al d.p.g.r. 51/R/2015
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2016-08-16;61/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: rr-tos-2025-8r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 29 gennaio 2025, n. 8/R
+  titolo: Disposizioni per la regolazione e la messa in sicurezza delle attività, degli insediamenti e delle infrastrutture
+    nelle aree di salvaguardia di cui all’ articolo 94 del d.lgs. 152/2006 , in attuazione dell’ articolo 28, comma 2, l.r.
+    69/2011 . Procedure per presentazione delle proposte di perimetrazione di nuove captazioni e per la gestione delle aree
+    di salvaguardia. Modifiche al d.p.g.r. n. 43/R/2018 e al d.p.g.r. n. 61/R/2016
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2025-01-29;8/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2024-1589
+  tipo: dgr
+  estremi: D.G.R. Toscana 23 dicembre 2024, n. 1589
+  titolo: Attuazione D.Lgs 152/2006 e D.Lgs 30/2009. Monitoraggio dei corpi idrici superficiali interni e sotterranei della
+    Toscana. Modifiche ed integrazioni alle delibere di Giunta n. 847/2013 e n. 926/2023
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5450087"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: dgr-tos-2019-842
+  tipo: dgr
+  estremi: D.G.R. Toscana 25 giugno 2019, n. 842
+  titolo: Prime indicazioni agli uffici regionali per l' effettuazione delle procedure di affidamento diretto ai sensi dell'
+    art. 36, comma 2, lettera b), del D.Lgs. 50/2016
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5221676"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2017-643
+  tipo: dgr
+  estremi: D.G.R. Toscana 19 giugno 2017, n. 643
+  titolo: Nuove indicazioni agli uffici a seguito dell'entrata in vigore del D. Lgs. n. 56 del 19/04/2017 avente ad oggetto
+    "Disposizioni integrative e correttive al D. Lgs. n. 50/2016" in materia di affidamenti di lavori, forniture e servizi
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5150713"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2016-1305
+  tipo: dgr
+  estremi: D.G.R. Toscana 19 dicembre 2016, n. 1305
+  titolo: Indicazioni agli uffici per l'individuazione degli operatori economici nelle procedure di cui all'art.36 Decreto
+    legislativo 18 aprile 2016, n. 50 "Attuazione delle direttive 2014/23/UE, 2014/24/UE e 2014/25/UE sull'aggiudicazione
+    dei contratti di concessione, sugli appalti pubblici e sulle procedure d'appalto degli enti erogatori nei settori dell'acqua,
+    dell'energia, dei trasporti e dei servizi postali, nonché per il riordino della disciplina vigente in materia di contratti"
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5134270"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2016-438
+  tipo: dgr
+  estremi: D.G.R. Toscana 10 maggio 2016, n. 438
+  titolo: Prime indicazioni agli uffici regionali per l'effettuazione delle procedure negoziate per l'affidamento di forniture,
+    servizi e lavori di importo inferiore a 40.000 euro di cui all'art. 36 comma 2 lett. a) del D.Lgs 50/2016
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5115055"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2026-128
+  tipo: dgr
+  estremi: D.G.R. Toscana 16 febbraio 2026, n. 128
+  titolo: Modalità operative, procedurali e attività per il recepimento regionale degli “Indirizzi nazionali per l'applicazione
+    dell'articolo 272 bis del d.lgs. 152/2006 in materia di emissioni odorigene di impianti e attività” approvati con decreto
+    n. 309 del 28.06.2023 del Direttore Generale della DG Valutazioni Ambientali del MASE
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5502235"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - odori
+- chiave: dgr-tos-2020-1626
+  tipo: dgr
+  estremi: D.G.R. Toscana 21 dicembre 2020, n. 1626
+  titolo: Aggiornamento della classificazione del territorio regionale ai fini della valutazione della qualità dell’aria
+    ambiente ai sensi della L.R. n. 9/2010 e del D.Lgs. 155/2010
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5275845"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+- chiave: dgr-tos-2025-1090
+  tipo: dgr
+  estremi: D.G.R. Toscana 28 luglio 2025, n. 1090
+  titolo: Aggiornamento della classificazione del territorio regionale ai fini della valutazione della qualità dell’aria
+    ambiente ai sensi della L.R. n. 9/2010 e del D.Lgs. 155/2010
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5479172"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+- chiave: dgr-tos-2024-1617
+  tipo: dgr
+  estremi: D.G.R. Toscana 23 dicembre 2024, n. 1617
+  titolo: Piano regionale per la qualità dell'aria ambiente (PRQA) approvato con DCR n.72/2018. Modifica dell'Allegato 2
+    “Documento tecnico con determinazione di valori limite di emissione e prescrizione per le attività produttive” ai sensi
+    dell’art. 10 c.1bis della l.r. 9/2010. Approvazione
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5449741"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - qualita_aria
+- chiave: dgr-tos-2024-808
+  tipo: dgr
+  estremi: D.G.R. Toscana 8 luglio 2024, n. 808
+  titolo: Nuove autorizzazioni generali alle emissioni in atmosfera ai sensi dell’articolo 272, comma 2, del D.Lgs 152/2006
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5427981"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+- chiave: lr-tos-2019-79
+  tipo: legge_regionale
+  estremi: L.R. Toscana 23 dicembre 2019, n. 79
+  titolo: Disposizioni di carattere finanziario. Collegato alla legge di stabilità per l'anno 2020
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2019-12-23;79&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2010-301
+  tipo: dgr
+  estremi: D.G.R. Toscana 15 marzo 2010, n. 301
+  titolo: L.R. 25/25/1998 - Art. 5 - Comma 1 (Lett. E bis) - Linee guida e indirizzi operativi in materia di bonifica di
+    siti inquinati
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=103031"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: lr-tos-2024-54
+  tipo: legge_regionale
+  estremi: L.R. Toscana 2 dicembre 2024, n. 54
+  titolo: Proroga dell’ufficio comune per l’esercizio in via transitoria delle funzioni delle province e della Città metropolitana
+    in materia di bonifica dei siti inquinati. Interventi di manutenzione e modifiche alla l.r. 25/1998
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2024-12-02;54&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bonifiche
+  - via_vas
+- chiave: dgr-tos-2022-157
+  tipo: dgr
+  estremi: D.G.R. Toscana 21 febbraio 2022, n. 157
+  titolo: Linee guida di prima applicazione per l’attuazione dell’art. 242 ter “Interventi ed opere in siti oggetto di bonifica”
+    del D.Lgs. 152/2006
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5319643"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: dgr-tos-2021-55
+  tipo: dgr
+  estremi: D.G.R. Toscana 1° febbraio 2021, n. 55
+  titolo: Linee guida di prima applicazione per l’attuazione dell’art. 242 ter “interventi ed opere in siti oggetto di bonifica”
+    del D.Lgs. 152/2006
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5279515"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: dgr-tos-2017-1494
+  tipo: dgr
+  estremi: D.G.R. Toscana 27 dicembre 2017, n. 1494
+  titolo: Approvazione documento di indirizzo 2018-2020 sulle bonifiche pubbliche
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5168708"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: lr-tos-2026-18
+  tipo: legge_regionale
+  estremi: L.R. Toscana 31 luglio 2026, n. 18
+  titolo: Legge generale di manutenzione dell’ordinamento regionale 2026
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2026-07-31;18&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-tos-2024-32
+  tipo: legge_regionale
+  estremi: L.R. Toscana 31 luglio 2024, n. 32
+  titolo: Disposizioni in materia di programmazione regionale. Modifiche alle leggi regionali 25/1998, 39/2000, 40/2005,
+    9/2010, 55/2011, 1/2015
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2024-07-31;32&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2019-1165
+  tipo: dgr
+  estremi: D.G.R. Toscana 24 settembre 2019, n. 1165
+  titolo: Modalità di svolgimento dell'attività di monitoraggio degli obblighi di pubblicazione sui siti istituzionali degli
+    enti locali della modulistica unificata e standardizzata di cui all'articolo 2 del decreto legislativo n. 126/2016.
+    Attuazione dell'art. 98bis della legge regionale 27 dicembre 2011 n.68
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5229936"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-tos-2019-28
+  tipo: legge_regionale
+  estremi: L.R. Toscana 4 giugno 2019, n. 28
+  titolo: Forme di collaborazione interistituzionale in tema di sicurezza del lavoro, ambiente, salute e cultura della legalità
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2019-06-04;28&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-tos-2015-22
+  tipo: legge_regionale
+  estremi: L.R. Toscana 3 marzo 2015, n. 22
+  titolo: Riordino delle funzioni provinciali e attuazione della legge 7 aprile 2014, n. 56 (Disposizioni sulle città metropolitane,
+    sulle province, sulle unioni e fusioni di comuni). Modifiche alle leggi regionali 32/2002 , 67/2003 , 41/2005 , 68/2011
+    , 65/2014
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2015-03-03;22&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-tos-2022-35
+  tipo: legge_regionale
+  estremi: L.R. Toscana 11 ottobre 2022, n. 35
+  titolo: Istituzione del piano regionale per la transizione ecologica (PRTE)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2022-10-11;35&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-tos-2018-48
+  tipo: legge_regionale
+  estremi: L.R. Toscana 7 agosto 2018, n. 48
+  titolo: Norme in materia di economia circolare. Modifiche alla l.r. 1/2015
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2018-08-07;48&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2025-1256
+  tipo: dgr
+  estremi: D.G.R. Toscana 11 agosto 2025, n. 1256
+  titolo: Approvazione di modulistica unificata e standardizzata in materia di attivazione e disattivazione di impianti
+    radioelettrici a norma della legge regionale 11 novembre 2022 n. 38
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5481013"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+- chiave: lr-tos-2024-11
+  tipo: legge_regionale
+  estremi: L.R. Toscana 20 marzo 2024, n. 11
+  titolo: Disposizioni in materia di impianti di radiocomunicazione. Modifiche alla l.r. 49/2011
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2024-03-20;11&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+- chiave: lr-tos-2021-40
+  tipo: legge_regionale
+  estremi: L.R. Toscana 5 novembre 2021, n. 40
+  titolo: Disposizioni attuative del d.lgs. 31 luglio 2020, n. 101 (Attuazione della direttiva 2013/59/Euratom, che stabilisce
+    norme fondamentali di sicurezza relative alla protezione contro i pericoli derivanti dall'esposizione alle radiazioni
+    ionizzanti, e che abroga le direttive 89/618/Euratom, 90/641/Euratom, 96/29/Euratom, 97/43/Euratom e 2003/122/Euratom
+    e riordino della normativa di settore in attuazione dell' articolo 20, comma 1, lettera a), della legge 4 ottobre 2019,
+    n. 117 ). Abrogazione della l.r. 32/2003
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2021-11-05;40&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radiazioni_ionizzanti
+- chiave: rr-tos-2023-3r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Toscana 7 gennaio 2023, n. 3/R
+  titolo: Regolamento di attuazione della legge regionale 5 novembre 2021, n. 40 (Disposizioni attuative del d.lgs. 31 luglio
+    2020, n. 101 “Attuazione della direttiva 2013/59/Euratom, che stabilisce norme fondamentali di sicurezza relative alla
+    protezione contro i pericoli derivanti dall'esposizione alle radiazioni ionizzanti, e che abroga le direttive 89/618/Euratom,
+    90/641/Euratom, 96/29/Euratom, 97/43/Euratom e 2003/122/Euratom e riordino della normativa di settore in attuazione
+    dell' articolo 20, comma 1, lettera a), della legge 4 ottobre 2019, n. 117 ”. Abrogazione della l.r. 32/2003 )
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:regolamento.giunta:2023-01-07;3/R&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radiazioni_ionizzanti
+- chiave: dgr-tos-2022-79
+  tipo: dgr
+  estremi: D.G.R. Toscana 31 gennaio 2022, n. 79
+  titolo: Approvazione degli indirizzi per la determinazione della misura delle sanzioni amministrative pecuniarie relative
+    al superamento dei limiti normativi di esposizione ai campi elettromagnetici previste dall’art 15 comma 1 della l. 36/2001
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5317314"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+- chiave: lr-tos-2018-17
+  tipo: legge_regionale
+  estremi: L.R. Toscana 17 aprile 2018, n. 17
+  titolo: Disposizioni in merito alle etichette informative negli impianti di radiocomunicazione. Modifiche alla l.r. 49/2011
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2018-04-17;17&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+- chiave: dgr-tos-2025-553
+  tipo: dgr
+  estremi: D.G.R. Toscana 5 maggio 2025, n. 553
+  titolo: Approvazione Piano regionale ispezioni delle installazioni AIA di competenza regionale ai sensi del D.Lgs.152/2006,
+    art.29-decies, comma 11-bis per il triennio 2025-2027
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5465496"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2023-1164
+  tipo: dgr
+  estremi: D.G.R. Toscana 9 ottobre 2023, n. 1164
+  titolo: Autorizzazione Integrata Ambientale (A.I.A.) - Adeguamento ed integrazione tariffe da applicare ai sensi del comma
+    3 dell’art. 10 del Decreto Ministeriale 6 marzo 2017, n. 58 - Revoca DGR. 18.10.2010 n.885 – Correzione materiale e
+    revoca DGR 1129/2023
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5390983"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - aia
+- chiave: dgr-tos-2010-885
+  tipo: dgr
+  estremi: D.G.R. Toscana 18 ottobre 2010, n. 885
+  titolo: Autorizzazione Integrata Ambientale (A.I.A.) - Adeguamento ed integrazione tariffe da applicare ai sensi del comma
+    4, art. 9 del Decreto Ministeriale 24 aprile 2008 - Revoca DGR. 15.6.2009 n.195 e DGR. 20.7.2009 n.631
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=106220"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Toscana 25 settembre 2023, n. 1129
+  etichette:
+  - aia
+- chiave: dgr-tos-2023-1129
+  tipo: dgr
+  estremi: D.G.R. Toscana 25 settembre 2023, n. 1129
+  titolo: Autorizzazione Integrata Ambientale (A.I.A.) - Adeguamento ed integrazione tariffe da applicare ai sensi del comma
+    3 dell’art. 10 del Decreto Ministeriale 6 marzo 2017, n. 58 - Revoca DGR. 18.10.2010 n.885
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5389048"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Toscana 9 ottobre 2023, n. 1164
+  etichette:
+  - aia
+- chiave: dgr-tos-2022-799
+  tipo: dgr
+  estremi: D.G.R. Toscana 11 luglio 2022, n. 799
+  titolo: Approvazione Piano regionale ispezioni delle installazioni AIA di competenza regionale ai sensi del D.Lgs.152/06,
+    art.29-decies, comma 11-bis per il triennio 2022-2024
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5336720"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2015-160
+  tipo: dgr
+  estremi: D.G.R. Toscana 23 febbraio 2015, n. 160
+  titolo: Indirizzi operativi per lo svolgimento del procedimento coordinato di VIA e AIA di competenza regionale (art.
+    73 bis della l.r. 10/2010)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5096363"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: dgr-tos-2016-1361
+  tipo: dgr
+  estremi: D.G.R. Toscana 27 dicembre 2016, n. 1361
+  titolo: 'Delibera n.885 del 18/10/2010: Autorizzazione Integrata Ambientale (A.I.A.) - Adeguamento ed integrazione tariffe
+    da applicare ai sensi del comma 4, art.9 del DM 24/04/2008: modifica'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5135472"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - aia
+- chiave: dgr-tos-2025-67
+  tipo: dgr
+  estremi: D.G.R. Toscana 27 gennaio 2025, n. 67
+  titolo: Decreto Legislativo n. 105 del 26 giugno 2015 relativo al controllo del pericolo di incidenti rilevanti connessi
+    con sostanze pericolose c.d. Seveso III. Approvazione Piano regionale ispezioni e programma annuale 2025 ai sensi comma
+    1.a, art.7 del Decreto
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5453350"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - seveso
+- chiave: dgr-tos-2026-408
+  tipo: dgr
+  estremi: D.G.R. Toscana 30 marzo 2026, n. 408
+  titolo: Decreto Legislativo n. 105 del 26 giugno 2015 relativo al controllo del pericolo di incidenti rilevanti connessi
+    con sostanze pericolose. Integrazioni al Piano regionale ispezioni di cui alla DGR n.67 del 27/01/2025
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5508514"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - seveso
+- chiave: dd-tos-2024-23233
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Toscana 17 ottobre 2024, n. 23233
+  titolo: Approvazione modalità di effettuazione delle misure di controllo sugli stabilimenti a rischio di incidente rilevante
+    di soglia inferiore ai sensi dell’art. 27 del D. Lgs. n. 105 del 26 giugno 2015
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5440218"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - seveso
+- chiave: dgr-tos-2022-32
+  tipo: dgr
+  estremi: D.G.R. Toscana 17 gennaio 2022, n. 32
+  titolo: Decreto Legislativo n. 105 del 26 giugno 2015 relativo al controllo del pericolo di incidenti rilevanti connessi
+    con sostanze pericolose c.d. Seveso III. Approvazione Piano regionale ispezioni e programma annuale 2022 ai sensi comma
+    1.a, art.7 del Decreto
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5316000"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - seveso
+- chiave: dgr-tos-2019-51
+  tipo: dgr
+  estremi: D.G.R. Toscana 21 gennaio 2019, n. 51
+  titolo: Decreto Legislativo n. 105 del 26 giugno 2015 relativo al controllo del pericolo di incidenti rilevanti connessi
+    con sostanze pericolose c.d. Seveso III. Approvazione Piano regionale ispezioni 2019 / 2021 e programma annuale 2019
+    ai sensi comma 1.a, art.7 del Decreto
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5205200"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - seveso
+- chiave: dgr-tos-2016-123
+  tipo: dgr
+  estremi: D.G.R. Toscana 23 febbraio 2016, n. 123
+  titolo: Decreto Legislativo n. 105 del 26 giugno 2015 relativo al controllo del pericolo di incidenti rilevanti connessi
+    con sostanze pericolose c.d. Seveso III. Approvazione Piano regionale ispezioni e programma annuale 2016 ai sensi comma
+    1.a, art.7 del Decreto
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5110808"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - seveso
+- chiave: dd-tos-2016-368
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Toscana 8 febbraio 2016, n. 368
+  titolo: Approvazione modalità di effettuazione delle misure di controllo sugli stabilimenti a rischio di incidente rilevante
+    di soglia inferiore ai sensi dell'art.27 del D. Lgs. n.105 del 26 giugno 2015
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5109975"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - seveso
+- chiave: dgr-tos-2015-1142
+  tipo: dgr
+  estremi: D.G.R. Toscana 24 novembre 2015, n. 1142
+  titolo: Decreto Legislativo n. 105 del 26 giugno 2015 relativo al controllo del pericolo di incidenti rilevanti connessi
+    con sostanze pericolose c.d. Seveso III. Aggiornamento modalità verifiche ispettive ai sensi art.27 del Decreto effettuate
+    da ARPAT. Revoca DGRT. n. 367/2002
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5107060"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - seveso
+- chiave: dgr-tos-2026-757
+  tipo: dgr
+  estremi: D.G.R. Toscana 22 giugno 2026, n. 757
+  titolo: Linee guida per la gestione dell’impatto acustico nelle aree urbane ad elevata aggregazione sociale e ricreativa
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5519855"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rumore
+- chiave: dgr-tos-2017-1018
+  tipo: dgr
+  estremi: D.G.R. Toscana 25 settembre 2017, n. 1018
+  titolo: Approvazione linee guida per l'effettuazione dei controlli sui requisiti acustici passivi degli edifici ai sensi
+    del D.P.C.M. 05/12/1997 ed azioni in caso di non conformità
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5159250"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rumore
+- chiave: dgr-tos-2025-1266
+  tipo: dgr
+  estremi: D.G.R. Toscana 11 agosto 2025, n. 1266
+  titolo: Linee guida per l’effettuazione dei controlli sui requisiti acustici passivi degli edifici ai sensi del D.P.C.M.
+    5/12/1997 ed azioni in caso di non conformità
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5481026"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rumore
+- chiave: dgr-tos-2014-490
+  tipo: dgr
+  estremi: D.G.R. Toscana 16 giugno 2014, n. 490
+  titolo: 'Comitato regionale di coordinamento ex art. 15 bis, L.R. 89/98: linee guida regionali in materia di gestione
+    degli esposti, di verifica di efficacia delle pavimentazioni stradali fonoassorbenti e/o a bassa emissività negli interventi
+    di risanamento acustico e di gestione dei procedimenti di Valutazione di Impatto Acustico'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5086213"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rumore
+  - via_vas
+- chiave: dgr-tos-2018-1296
+  tipo: dgr
+  estremi: D.G.R. Toscana 27 novembre 2018, n. 1296
+  titolo: Linee guida per il controllo della rumorosità prodotta da traffico stradale e l'effettuazione dei controlli e
+    misura delle caratteristiche acustiche di barriere mitiganti. Modifica D.G.R. n. 490/2014
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5200215"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rumore
+- chiave: dd-tos-2017-15331
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Toscana 24 ottobre 2017, n. 15331
+  titolo: Definizione di criteri abilitanti per la qualifica di tecnico competente in acustica e approvazione di modulistica
+    aggiornata a seguito dell’entrata in vigore del D.Lgs. n°42/2017
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5161673"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rumore
+- chiave: dd-tos-2018-6135
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Toscana 26 aprile 2018, n. 6135
+  titolo: Aggiornamento del Repertorio Regionale dei Profili Professionali in riferimento al percorso di “Formazione obbligatoria
+    per Tecnico competente in acustica ambientale” non più attivabile
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5179211"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rumore
+- chiave: dd-tos-2017-15328
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Toscana 24 ottobre 2017, n. 15328
+  titolo: Approvazione modulistica per l’attestazione del rispetto dei requisiti acustici passivi degli edifici
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5161666"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rumore
+- chiave: dgr-tos-2019-1082
+  tipo: dgr
+  estremi: D.G.R. Toscana 27 agosto 2019, n. 1082
+  titolo: Dlgs n.150/2012 Attuazione della direttiva 2009/128/CE che istituisce un quadro per l'azione comunitaria ai fini
+    dell'utilizzo sostenibile dei pesticidi e DM 12 gennaio 2015 relativo alla semplificazione della gestione della Politica
+    Agricola Comune 2014-2020 - Approvazione Quaderno delle registrazioni
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5227611"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-tos-2017-55
+  tipo: legge_regionale
+  estremi: L.R. Toscana 5 ottobre 2017, n. 55
+  titolo: Disposizioni in materia di tutela dall’amianto. Modifiche alla l.r. 51/2013
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2017-10-05;55&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+- chiave: dgr-tos-2022-13
+  tipo: dgr
+  estremi: D.G.R. Toscana 10 gennaio 2022, n. 13
+  titolo: Atto di indirizzo e coordinamento per l’armonizzazione e la semplificazione dei procedimenti relativi alla valutazione
+    di incidenza in recepimento delle Linee guida nazionali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5315305"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Toscana 11 agosto 2025, n. 1267
+  etichette:
+  - vinca
+- chiave: dgr-tos-2022-866
+  tipo: dgr
+  estremi: D.G.R. Toscana 25 luglio 2022, n. 866
+  titolo: Aggiornamento delle disposizioni di cui alla D.G.R. n. 13/2022 «Atto di indirizzo e coordinamento per l’armonizzazione
+    e la semplificazione dei procedimenti relativi alla valutazione di incidenza in recepimento delle Linee guida nazionali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5338192"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Toscana 11 agosto 2025, n. 1267
+  etichette:
+  - vinca
+- chiave: lr-tos-2015-30
+  tipo: legge_regionale
+  estremi: L.R. Toscana 19 marzo 2015, n. 30
+  titolo: Norme per la conservazione e la valorizzazione del patrimonio naturalistico-ambientale regionale. Modifiche alla
+    l.r. 24/1994 , alla l.r. 65/1997 , alla l.r. 24/2000 ed alla l.r. 10/2010
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2015-03-19;30&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2025-1267
+  tipo: dgr
+  estremi: D.G.R. Toscana 11 agosto 2025, n. 1267
+  titolo: Atto di indirizzo e coordinamento per l’armonizzazione e la semplificazione dei procedimenti relativi alla valutazione
+    di incidenza in recepimento delle Linee guida nazionali. Sosituzione e revoca delle D.G.R. 13/2022 e D.G.R. 866/202213/2022
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5481037"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - vinca
+- chiave: lr-tos-2025-50
+  tipo: legge_regionale
+  estremi: L.R. Toscana 20 agosto 2025, n. 50
+  titolo: Disposizioni concernenti le aree protette regionali e i siti della Rete Natura 2000 in materia di sanzioni, valutazione
+    di incidenza, oneri istruttori e regolamento della riserva naturale. Modifiche alla l.r. 30/2015
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2025-08-20;50&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - vinca
+- chiave: lr-tos-2025-28
+  tipo: legge_regionale
+  estremi: L.R. Toscana 6 giugno 2025, n. 28
+  titolo: Legge di manutenzione dell'ordinamento regionale 2025
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2025-06-06;28&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2019-1196
+  tipo: dgr
+  estremi: D.G.R. Toscana 1° ottobre 2019, n. 1196
+  titolo: 'L.r. 10/2010, articolo 65, comma 3: aggiornamento delle disposizioni attuative delle procedure in materia di
+    valutazione di impatto ambientale (VIA)'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5230674"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: dd-tos-2024-14724
+  tipo: determinazione_regionale
+  estremi: Decreto dirigenziale Toscana 28 giugno 2024, n. 14724
+  titolo: Linee guida per la formulazione delle condizioni ambientali nei provvedimenti regionali in materia di VIA e per
+    l'espressione dei pareri regionali nei procedimenti statali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5426338"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: lr-tos-2022-16
+  tipo: legge_regionale
+  estremi: L.R. Toscana 7 giugno 2022, n. 16
+  titolo: Interventi normativi collegati alla seconda variazione al bilancio di previsione 2022-2024
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2022-06-07;16&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-tos-2019-3
+  tipo: legge_regionale
+  estremi: L.R. Toscana 7 gennaio 2019, n. 3
+  titolo: Legge di manutenzione dell'ordinamento regionale 2018
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2019-01-07;3&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

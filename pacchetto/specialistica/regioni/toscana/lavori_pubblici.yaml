@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: toscana
 argomento: lavori_pubblici
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-tos-2024-1217
   tipo: dgr
@@ -158,6 +158,60 @@ norme:
   etichette:
   - sicurezza cantieri
   - contratti pubblici
+- chiave: dgr-tos-2019-842
+  tipo: dgr
+  estremi: D.G.R. Toscana 25 giugno 2019, n. 842
+  titolo: Prime indicazioni agli uffici regionali per l' effettuazione delle procedure di affidamento diretto ai sensi dell'
+    art. 36, comma 2, lettera b), del D.Lgs. 50/2016
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5221676"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2017-643
+  tipo: dgr
+  estremi: D.G.R. Toscana 19 giugno 2017, n. 643
+  titolo: Nuove indicazioni agli uffici a seguito dell'entrata in vigore del D. Lgs. n. 56 del 19/04/2017 avente ad oggetto
+    "Disposizioni integrative e correttive al D. Lgs. n. 50/2016" in materia di affidamenti di lavori, forniture e servizi
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5150713"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2016-1305
+  tipo: dgr
+  estremi: D.G.R. Toscana 19 dicembre 2016, n. 1305
+  titolo: Indicazioni agli uffici per l'individuazione degli operatori economici nelle procedure di cui all'art.36 Decreto
+    legislativo 18 aprile 2016, n. 50 "Attuazione delle direttive 2014/23/UE, 2014/24/UE e 2014/25/UE sull'aggiudicazione
+    dei contratti di concessione, sugli appalti pubblici e sulle procedure d'appalto degli enti erogatori nei settori dell'acqua,
+    dell'energia, dei trasporti e dei servizi postali, nonché per il riordino della disciplina vigente in materia di contratti"
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5134270"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2016-438
+  tipo: dgr
+  estremi: D.G.R. Toscana 10 maggio 2016, n. 438
+  titolo: Prime indicazioni agli uffici regionali per l'effettuazione delle procedure negoziate per l'affidamento di forniture,
+    servizi e lavori di importo inferiore a 40.000 euro di cui all'art. 36 comma 2 lett. a) del D.Lgs 50/2016
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5115055"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

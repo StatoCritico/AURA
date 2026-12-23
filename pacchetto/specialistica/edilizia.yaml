@@ -3,7 +3,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quella vigente;
 # 'da_verificare' = estremi o vigenza da confermare da parte dell'amministratore.
 argomento: edilizia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dpr-2001-380
   tipo: dpr

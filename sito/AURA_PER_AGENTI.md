@@ -1,7 +1,7 @@
 # AURA per gli assistenti e gli agenti AI
 
-> **File generato il 22/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
-> ramo `v1`, novità fino al 22/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
+> **File generato il 23/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
+> ramo `v1`, novità fino al 23/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
 > https://aura.statocritico.it/llms.txt
 >
 > Il file si rigenera a ogni aggiornamento del sito, dalle stesse fonti delle pagine (elenco del menu, pagine

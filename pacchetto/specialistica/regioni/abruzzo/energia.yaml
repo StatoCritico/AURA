@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: abruzzo
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dcr-abr-2009-27-6
   tipo: piano_regionale
@@ -144,4 +144,71 @@ norme:
   sostituito_da: null
   etichette:
   - impianti_termici
+- chiave: lr-abr-2025-8
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 25 marzo 2025, n. 8
+  titolo: Misure urgenti per l'individuazione di aree e superfici idonee e non idonee all'installazione e promozione di
+    impianti a fonti di energia rinnovabile e per la semplificazione dei procedimenti autorizzativi e modifica alla l.r.
+    46/2019
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/12/20/25R00115/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - fer
+- chiave: lr-abr-2025-22
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 1° agosto 2025, n. 22
+  titolo: Disposizioni di modifica delle leggi regionali 24/2005, 4/2009, 36/2013, 1/2025, 3/2025, 4/2025, 8/2025, 10/2025
+    e 13/2025 in attuazione del principio di leale collaborazione, modifiche a leggi regionali ed ulteriori disposizioni
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/02/07/25R00261/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-abr-2022-24
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 22 agosto 2022, n. 24
+  titolo: Disposizioni contabili per la gestione del bilancio 2022/2024, modifiche alle leggi regionali 9/2022, 10/2022
+    e 11/2022 in attuazione del principio di leale collaborazione ed ulteriori disposizioni urgenti ed indifferibili
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/06/24/23R00166/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-abr-2021-8
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 23 aprile 2021, n. 8
+  titolo: Esternalizzazione del servizio gestione degli archivi dei Geni Civili regionali e ulteriori disposizioni
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/09/04/21R00218/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-abr-2013-38
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 22 ottobre 2013, n. 38
+  titolo: Disciplina transitoria delle grandi derivazioni ad uso idroelettrico ai sensi dell'articolo 12 del D.Lgs. 16 marzo
+    1999, n. 79 (Attuazione della direttiva 96/92CE recante norme comuni per il mercato interno dell'energia elettrica)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2014/01/11/13R00600/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - idroelettrico
 fonti_aggiornamento: []

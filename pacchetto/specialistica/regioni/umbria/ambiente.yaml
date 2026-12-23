@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: umbria
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dcr-umb-2018-260
   tipo: piano_regionale
@@ -158,6 +158,67 @@ norme:
   etichette:
   - rifiuti
   - bonifiche
+- chiave: lr-umb-2026-4
+  tipo: legge_regionale
+  estremi: L.R. Umbria 7 aprile 2026, n. 4
+  titolo: Modificazioni e integrazioni di leggi regionali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2026-004.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-umb-2024-21
+  tipo: legge_regionale
+  estremi: L.R. Umbria 15 ottobre 2024, n. 21
+  titolo: Modificazioni e integrazioni di leggi regionali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2024-021.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-umb-2023-15
+  tipo: legge_regionale
+  estremi: L.R. Umbria 30 ottobre 2023, n. 15
+  titolo: Modificazioni e integrazioni di leggi regionali - Norma di abrogazione
+  breve: null
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2023-015.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-umb-2024-25
+  tipo: legge_regionale
+  estremi: L.R. Umbria 4 novembre 2024, n. 25
+  titolo: Modificazioni e integrazioni di leggi regionali per la semplificazione, la digitalizzazione e il taglio di adempimenti
+  breve: null
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2024-025.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: rr-umb-2021-7
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Umbria 27 ottobre 2021, n. 7
+  titolo: Modifiche al regolamento regionale 17 febbraio 2005, n. 3 (Modalità di attuazione della legge regionale 3 gennaio
+    2000, n. 2 - Norme per la disciplina dell'attività di cava e per il riuso di materiali provenienti da demolizioni)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2021-007.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: lazio
 argomento: urbanistica
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: circ-laz-2024-1566357
   tipo: circolare
@@ -266,6 +266,19 @@ norme:
   sostituito_da: null
   etichette:
   - strutture_sismica
+- chiave: dgr-laz-2025-1078
+  tipo: dgr
+  estremi: D.G.R. Lazio 20 novembre 2025, n. 1078
+  titolo: Piano Territoriale Paesistico Regionale (PTPR) approvato con Deliberazione del Consiglio Regionale 21 aprile 2021,
+    n. 5. Rettifiche dei beni paesaggistici, di cui all'art. 142 comma 1 lett. c) del D.L
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

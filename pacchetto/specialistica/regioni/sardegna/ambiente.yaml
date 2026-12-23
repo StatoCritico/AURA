@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: sardegna
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-sar-2008-39-23
   tipo: dgr
@@ -226,6 +226,290 @@ norme:
   fonte: altra
   stato: vigente
   sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: dgr-sar-2010-32-71
+  tipo: dgr
+  estremi: D.G.R. Sardegna 15 settembre 2010, n. 32/71
+  titolo: Direttive regionali per la gestione e l’autorizzazione all’utilizzo dei fanghi di depurazione in agricoltura
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/21627"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-sar-2023-38-15
+  tipo: dgr
+  estremi: D.G.R. Sardegna 17 novembre 2023, n. 38/15
+  titolo: Linee guida di programmazione, pianificazione, indirizzo del Servizio Idrico Integrato ai sensi dell'art. 12 della
+    L.R. 4 febbraio 2015, n. 4, come modificata dalla L.R. 11 dicembre 2017, n. 25. Approvazione preliminare
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/67656"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: dgr-sar-2024-2-20
+  tipo: dgr
+  estremi: D.G.R. Sardegna 18 gennaio 2024, n. 2/20
+  titolo: Linee guida di programmazione, pianificazione, indirizzo del Servizio Idrico Integrato ai sensi dell'art. 12 della
+    L.R. 4 febbraio 2015, n. 4, come modificata dalla L.R. 11 dicembre 2017, n. 25. Approvazione definitiva
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/69130"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: dgr-sar-2017-1-3
+  tipo: dgr
+  estremi: D.G.R. Sardegna 10 gennaio 2017, n. 1/3
+  titolo: Piano regionale di qualità dell’aria ambiente. D.Lgs. n. 155/2010 e s.m.i
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/4967"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+- chiave: dgr-sar-2016-18-16
+  tipo: dgr
+  estremi: D.G.R. Sardegna 5 aprile 2016, n. 18/16
+  titolo: Piano regionale d'ispezione ambientale delle installazioni soggette ad autorizzazione integrata ambientale (AIA),
+    di cui all"art. 29-decies, comma 11-bis, del D.Lgs. n. 152/2006"
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/7272"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - aia
+- chiave: dgr-sar-2005-55-6
+  tipo: dgr
+  estremi: D.G.R. Sardegna 29 novembre 2005, n. 55/6
+  titolo: Piano di prevenzione, conservazione e risanamento della qualità dell’aria ambiente in Sardegna, di cui al Decreto
+    Legislativo n. 351/99
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/33762"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+- chiave: dgr-sar-2019-8-74
+  tipo: dgr
+  estremi: D.G.R. Sardegna 19 febbraio 2019, n. 8/74
+  titolo: Piano regionale della Bonifica delle aree inquinate della Sardegna e degli elaborati connessi alla Valutazione
+    Ambientale Strategica e alla valutazione di incidenza ambientale (art. 13 del D.Lgs. n. 152/2006 e art. 5 del D.P.R.
+    n. 357/1997)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/45347"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - bonifiche
+  - via_vas
+  - vinca
+- chiave: dgr-sar-2017-11-14
+  tipo: dgr
+  estremi: D.G.R. Sardegna 28 febbraio 2017, n. 11/14
+  titolo: Direttive in materia di sportello unico per le attività produttive e per l’edilizia (Suape)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/4736"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-sar-2018-10-13
+  tipo: dgr
+  estremi: D.G.R. Sardegna 27 febbraio 2018, n. 10/13
+  titolo: Modifiche alla Delib.G.R. n. 11/14 del 28 febbraio 2017 “Direttive in materia di sportello unico per le attività
+    produttive e per l’edilizia (SUAPE)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/1320"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-sar-2010-12-24
+  tipo: dgr
+  estremi: D.G.R. Sardegna 25 marzo 2010, n. 12/24
+  titolo: Direttive regionali in materia di inquinamento elettromagnetico
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/22912"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+- chiave: dgr-sar-2022-20-71
+  tipo: dgr
+  estremi: D.G.R. Sardegna 30 giugno 2022, n. 20/71
+  titolo: Adozione del “Programma di attività intra e interistituzionali finalizzato alla riduzione del rischio radon nella
+    popolazione delle aree prioritarie di cui all’art. 11 del D.Lgs. n. 101/2020” e aggiornamento della classificazione
+    del territorio regionale della Sardegna con individuazione delle aree prioritarie a rischio radon ai sensi dell’art.
+    11, comma 3, del D.Lgs. n. 101/2020
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/60493"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: dgr-sar-2019-5-31
+  tipo: dgr
+  estremi: D.G.R. Sardegna 29 gennaio 2019, n. 5/31
+  titolo: Adozione del documento recante “Indirizzi in materia di sostenibilità ed eco-compatibilità nella costruzione/ristrutturazione
+    di edifici al fine di migliorare la qualità dell’aria indoor, anche in relazione al rischio radon, per orientare i regolamenti
+    edilizi in chiave eco-compatibile” - Azione P-8.2.4 del Programma P-8.2 del Piano Regionale di Prevenzione
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/44891"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+  - qualita_aria
+- chiave: dgr-sar-2015-66-29
+  tipo: dgr
+  estremi: D.G.R. Sardegna 23 dicembre 2015, n. 66/29
+  titolo: Piano regionale di protezione, decontaminazione, smaltimento e bonifica dell’ambiente ai fini della difesa dai
+    pericoli derivanti dall’amianto e degli elaborati connessi alla Valutazione Ambientale Strategica ai sensi del D.Lgs.
+    n. 152/2006 e s.m.i., della Legge n. 257/1992 e del D.P.R. 8.8.1994. Legge regionale 16 dicembre 2005, n. 22
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/7869"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - amianto
+  - bonifiche
+  - via_vas
+- chiave: dgr-sar-2019-50-35
+  tipo: dgr
+  estremi: D.G.R. Sardegna 10 dicembre 2019, n. 50/35
+  titolo: Informatizzazione degli adempimenti previsti dall’art. 9 della legge 27 marzo 1992, n. 257, e dagli artt. 250
+    e 256 del D.Lgs. 9 aprile 2008, n. 81, concernenti le imprese che utilizzano amianto nei processi produttivi o che svolgono
+    attività di smaltimento o di bonifica dell’amianto, e recepimento dell'Accordo Stato-Regioni Rep. Atti n. 5/CSR sancito
+    in data 20 gennaio 2016
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/48977"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - amianto
+  - bonifiche
+- chiave: dgr-sar-2019-7-49
+  tipo: dgr
+  estremi: D.G.R. Sardegna 12 febbraio 2019, n. 7/49
+  titolo: Classificazione del territorio regionale con individuazione delle aree a rischio radon - Azione P-8.2.4 del Programma
+    P-8.2 del Piano Regionale di Prevenzione
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/45198"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: dgr-sar-2022-30-54
+  tipo: dgr
+  estremi: D.G.R. Sardegna 30 settembre 2022, n. 30/54
+  titolo: Direttive regionali per la valutazione di incidenza ambientale (V.Inc.A.). Recepimento delle Linee guida nazionali
+    per la Valutazione di Incidenza - Direttiva 92/43/CEE "Habitat" articolo 6, paragrafi 3 e 4, adottate in data 28.11.2019
+    con Intesa, ai sensi dell'articolo 8, comma 6, della Legge 5 giugno 2003, n. 131, tra il Governo, le Regioni e le Province
+    autonome di Trento e Bolzano (GU Serie Generale n. 303 del 28.12.2019)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/61883"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - vinca
+- chiave: dgr-sar-2021-11-75
+  tipo: dgr
+  estremi: D.G.R. Sardegna 24 marzo 2021, n. 11/75
+  titolo: Direttive regionali in materia di VIA e di provvedimento unico regionale in materia ambientale (PAUR)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/54611"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: lr-sar-2009-3
+  tipo: legge_regionale
+  estremi: L.R. Sardegna 7 agosto 2009, n. 3
+  titolo: Disposizioni urgenti nei settori economico e sociale
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2010/03/13/009R0644/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-sar-2012-34-33
+  tipo: dgr
+  estremi: D.G.R. Sardegna 7 agosto 2012, n. 34/33
+  titolo: Direttive per lo svolgimento delle procedure di valutazione ambientale. Sostituzione della Delib.G.R. n. 24/23
+    del 23.4.2008
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/16357"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-sar-2008-24-23
+  tipo: dgr
+  estremi: D.G.R. Sardegna 23 aprile 2008, n. 24/23
+  titolo: Direttive per lo svolgimento delle procedure di valutazione di impatto ambientale e di valutazione ambientale
+    strategica
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/28199"
+  fonte: altra
+  stato: abrogato
+  sostituito_da: D.G.R. Sardegna 7 agosto 2012, n. 34/33
   etichette:
   - via_vas
 fonti_aggiornamento:

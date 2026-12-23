@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: lombardia
 argomento: urbanistica
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dd-lom-2018-17589
   tipo: determinazione_regionale
@@ -224,6 +224,35 @@ norme:
   - salva_casa
   - titoli_edilizi
   - vigenza_non_certificata
+- chiave: lr-lom-2025-15
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 8 agosto 2025, n. 15
+  titolo: Valorizzazione e tutela del paesaggio della pianura lombarda e dei prati stabili
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/02/21/25R00364/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lom-2026-xii-5710
+  tipo: dgr
+  estremi: D.G.R. Lombardia 2 febbraio 2026, n. XII/5710
+  titolo: Aggiornamento tecnico dell'allegato l (indicazioni tecniche costruttive ed esempi di buone pratiche di gestione
+    delle acque meteoriche in ambito urbano) al regolamento regionale 23 novembre 2017, n. 7 «regolamento recante criteri
+    e metodi per il rispetto del principio dell'invarianza idraulica ed idrologica ai sensi dell'articolo 58 bis della legge
+    regionale 11 marzo 2005, n. 12 (legge per il governo del territorio)», ai sensi dell'articolo 17, comma 1 bis, di tale
+    regolamento
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWBIF5eqUFsxhg6epz40LWq9UrCe6VzOypGpp8FSVpBQF1gYkTxIRT/aAJtirQepzagZZxpfOIn2lMuoO1hu4/VxX9fyOygDK+h9AgJFwameTFJkpW+09LxsAAACASxscQ2eTUcOlvDwKHalcvnDbUiLDEzsOJK7ffyqKMrpg0aGDGnnB0fppIVHmNp6bGUcC14Szh0UQCQJ36tGZrmqQCWktpv15o0XKQfF0/84kpQeB5ZW7FIaDeg7bd/NLncKSgzXQbH20bRdDz7+qM/PvC+zz1Zcel3daLlkLRp0AAAAIeYF5H2crmP0="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

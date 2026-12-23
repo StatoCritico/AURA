@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: liguria
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dcr-lig-2016-11
   tipo: piano_regionale
@@ -187,4 +187,299 @@ norme:
   etichette:
   - acque_meteoriche
   - scarichi
+- chiave: rr-lig-2007-3
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Liguria 18 giugno 2007, n. 3
+  titolo: Regolamento di attuazione dell' articolo 5, comma 2 della legge regionale 31 ottobre 2006, n. 30 (disposizioni
+    urgenti in materia ambientale), recante norme per il rilascio dell'autorizzazione all'immersione in mare di materiali
+    ed attività di posa in mare di cavi e condotte ai sensi dell' articolo 109 del decreto legislativo 3 aprile 2006, n.152
+    (norme in materia ambientale)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:regolamento.consiglio:2007-06-18;3&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-lig-2025-1
+  tipo: legge_regionale
+  estremi: L.R. Liguria 3 febbraio 2025, n. 1
+  titolo: Interventi di adeguamento dell’ordinamento regionale
+  breve: null
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2025-02-03;1&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lig-2022-1335
+  tipo: dgr
+  estremi: D.G.R. Liguria 28 dicembre 2022, n. 1335
+  titolo: D.lgs. n. 152/2006 art. 99 comma 2; L.r. n. 7/2022, art. 12, comma 2 – Criteri per il riutilizzo delle acque reflue
+    urbane ai sensi dell’articolo 12, comma 2, della l.r. n. 7/2022
+  breve: null
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM20221335/REG_AMM_A_1335_2022.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: dgr-lig-2021-246
+  tipo: dgr
+  estremi: D.G.R. Liguria 26 marzo 2021, n. 246
+  titolo: Approvazione proposta Piano di Controllo 2 (PdC-2) per le sostanze radioattive presenti nelle acque destinate
+    al consumo umano, ai sensi del D.Lgs. 15 febbraio 2016, n. 28 e Decreto del Ministro della Salute 2 agosto 2017
+  breve: null
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM2021246/REG_AMM_A_246_2021.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+  - radiazioni_ionizzanti
+- chiave: dgr-lig-2020-810
+  tipo: dgr
+  estremi: D.G.R. Liguria 5 agosto 2020, n. 810
+  titolo: D.Lgs. n. 152/2006 art. 272bis, L.r. n. 12/2017 art. 17. Linee guida per la definizione del piano di gestione
+    degli odori
+  breve: null
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM2020810/REG_AMM_A_810_2020.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - odori
+- chiave: dgr-lig-2020-808
+  tipo: dgr
+  estremi: D.G.R. Liguria 5 agosto 2020, n. 808
+  titolo: D.Lgs. 152/06 Art. 272 commi 2 e 3. Rinnovo delle autorizzazioni di carattere generale per le emissioni in atmosfera
+  breve: null
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM2020808/REG_AMM_A_808_2020.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+- chiave: lr-lig-2019-2
+  tipo: legge_regionale
+  estremi: L.R. Liguria 8 marzo 2019, n. 2
+  titolo: Modifiche alla legge regionale 29 maggio 2007, n. 22 (norme in materia di energia)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2019-03-08;2&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lig-2023-18
+  tipo: dgr
+  estremi: D.G.R. Liguria 20 gennaio 2023, n. 18
+  titolo: Approvazione della Strategia Regionale di Adattamento ai Cambiamenti Climatici (SRACC)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM202318/REG_AMM_A_18_2023.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - clima
+- chiave: lr-lig-2023-20
+  tipo: legge_regionale
+  estremi: L.R. Liguria 28 dicembre 2023, n. 20
+  titolo: Disposizioni collegate alla legge di stabilità della Regione Liguria per l’anno finanziario 2024 (disposizioni
+    per la formazione del bilancio di previsione 2024 – 2026)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2023-12-28;20&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-lig-2024-8
+  tipo: legge_regionale
+  estremi: L.R. Liguria 23 maggio 2024, n. 8
+  titolo: Ulteriori disposizioni di adeguamento dell’ordinamento regionale
+  breve: null
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2024-05-23;8&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-lig-2017-29
+  tipo: legge_regionale
+  estremi: L.R. Liguria 28 dicembre 2017, n. 29
+  titolo: Disposizioni collegate alla legge di stabilità per l’anno 2018
+  breve: null
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2017-12-28;29&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-lig-2015-15
+  tipo: legge_regionale
+  estremi: L.R. Liguria 10 aprile 2015, n. 15
+  titolo: Disposizioni di riordino delle funzioni conferite alle province in attuazione della legge 7 aprile 2014, n. 56
+    (disposizioni sulle città metropolitane, sulle province, sulle unioni e fusioni di comuni)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2015-04-10;15&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-lig-2022-7
+  tipo: legge_regionale
+  estremi: L.R. Liguria 15 luglio 2022, n. 7
+  titolo: Modifiche alla legge regionale 29 dicembre 2021, n. 22 (disposizioni collegate alla legge di stabilità regionale
+    2022 (disposizioni per la formazione del bilancio di previsione 2022-2024)) e altre disposizioni di adeguamento
+  breve: null
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2022-07-15;7&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-lig-2022-16
+  tipo: legge_regionale
+  estremi: L.R. Liguria 28 dicembre 2022, n. 16
+  titolo: Disposizioni collegate alla legge di stabilità della Regione Liguria per l’anno finanziario 2023 (disposizioni
+    per la formazione del bilancio di previsione 2023-2025)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2022-12-28;16&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lig-2022-262
+  tipo: dgr
+  estremi: D.G.R. Liguria 1° aprile 2022, n. 262
+  titolo: Piano Regionale dei Controlli 2022 REACH-CLP-BPR
+  breve: null
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM2022262/REG_AMM_A_262_2022.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - reach
+- chiave: dgr-lig-2021-409
+  tipo: dgr
+  estremi: D.G.R. Liguria 7 maggio 2021, n. 409
+  titolo: Approvazione Piano Regionale dei Controlli 2021 REACH-CLP
+  breve: null
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM2021409/REG_AMM_A_409_2021.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - reach
+- chiave: dgr-lig-2021-211
+  tipo: dgr
+  estremi: D.G.R. Liguria 19 marzo 2021, n. 211
+  titolo: Legge regionale n. 28/2009. Recepimento delle linee guida nazionali per la valutazione di incidenza e modifica
+    della d.G.R. n. 30/2013. Approvazione del nuovo modello di scheda proponente per screening di incidenza
+  breve: null
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM2021211/REG_AMM_A_211_2021.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - vinca
+- chiave: dgr-lig-2022-1137
+  tipo: dgr
+  estremi: D.G.R. Liguria 18 novembre 2022, n. 1137
+  titolo: Legge regionale n. 28/2009. Atto di indirizzo e coordinamento per l’armonizzazione e la semplificazione dei procedimenti
+    relativi alla valutazione di incidenza in recepimento delle Linee guida nazionali. Adozione elenco pre-valutazioni,
+    approvazione condizioni d’obbligo, aggiornamento format screening proponente ed approvazione format screening valutatore
+  breve: null
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM20221137/REG_AMM_A_1137_2022.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - vinca
+- chiave: lr-lig-1999-13
+  tipo: legge_regionale
+  estremi: L.R. Liguria 28 aprile 1999, n. 13
+  titolo: Disciplina delle funzioni in materia di difesa della costa, ripascimento degli arenili, protezione e osservazione
+    dell'ambiente marino e costiero, demanio marittimo e porti
+  breve: null
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:1999-04-28;13&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lig-2023-835
+  tipo: dgr
+  estremi: D.G.R. Liguria 4 agosto 2023, n. 835
+  titolo: L.R. n. 29/2017 art. 17, comma 5, lett b). Approvazione delle Linee Guida per la per la presentazione delle istanze
+    relative alle procedure di valutazione ambientale di competenza regionale, e approvazione modifiche all’”Atto di indirizzo
+    e coordinamento per l’esercizio delle funzioni in materia di VIA” ex D.G.R. 107/2018
+  breve: null
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM2023835/REG_AMM_A_835_2023.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: dgr-lig-2024-7
+  tipo: dgr
+  estremi: D.G.R. Liguria 8 gennaio 2024, n. 7
+  titolo: L.R. n. 29/2017 art. 17, c. 4 bis. Approvazione modalità e termini per l’espressione della VIA da parte della
+    Regione in qualità di Autorità competente nell’ambito di procedimenti approvativi in capo ad altre amministrazioni
+  breve: null
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM20247/REG_AMM_A_7_2024.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: dgr-lig-2021-768
+  tipo: dgr
+  estremi: D.G.R. Liguria 6 agosto 2021, n. 768
+  titolo: D.L. n. 18/2020 art. 103 c. 2. Efficacia delle pronunce di compatibilità ambientale assunte ex l.r. n. 38/1998
+    (Disciplina della valutazione di impatto ambientale) e successive modificazioni e integrazioni
+  breve: null
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM2021768/REG_AMM_A_768_2021.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
 fonti_aggiornamento: []

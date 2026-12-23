@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: friuli_venezia_giulia
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-fvg-2023-955
   tipo: dgr
@@ -90,6 +90,32 @@ norme:
   etichette:
   - aree_idonee
   - autorizzazioni_fer
+- chiave: lr-fvg-2020-21
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 6 novembre 2020, n. 21
+  titolo: Disciplina dell'assegnazione delle concessioni di grandi derivazioni d'acqua a uso idroelettrico
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/05/08/21R00079/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - idroelettrico
+- chiave: lr-fvg-2021-13
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 6 agosto 2021, n. 13
+  titolo: Assestamento del bilancio per gli anni 2021-2023 ai sensi dell'articolo 6 della legge regionale 10 novembre 2015,
+    n. 26
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/04/16/22R00086/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

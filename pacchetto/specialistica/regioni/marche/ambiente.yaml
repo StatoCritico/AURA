@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: marche
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-mar-2003-896
   tipo: dgr
@@ -185,6 +185,66 @@ norme:
   etichette:
   - rifiuti
   - bonifiche
+- chiave: lr-mar-2023-25
+  tipo: legge_regionale
+  estremi: L.R. Marche 28 dicembre 2023, n. 25
+  titolo: Disposizioni per la formazione del bilancio 2024/2026 della Regione Marche (Legge di stabilità 2024)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=2304"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-mar-2015-13
+  tipo: legge_regionale
+  estremi: L.R. Marche 3 aprile 2015, n. 13
+  titolo: Disposizioni per il riordino delle funzioni amministrative esercitate dalle Province
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1882"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-mar-2020-23
+  tipo: legge_regionale
+  estremi: L.R. Marche 10 giugno 2020, n. 23
+  titolo: Interventi per la promozione dell'educazione alla cittadinanza globale ed alla cultura della sostenibilità
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=2159"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-mar-1999-13
+  tipo: legge_regionale
+  estremi: L.R. Marche 25 maggio 1999, n. 13
+  titolo: Disciplina regionale della difesa del suolo
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1279"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-mar-2025-25
+  tipo: legge_regionale
+  estremi: L.R. Marche 30 dicembre 2025, n. 25
+  titolo: Disposizioni per la formazione del bilancio 2026/2028 della Regione Marche (Legge di stabilità 2026)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=2359"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

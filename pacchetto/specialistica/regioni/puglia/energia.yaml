@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: puglia
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-pug-2012-2122
   tipo: dgr
@@ -320,6 +320,73 @@ norme:
   sostituito_da: null
   etichette:
   - aree_idonee
+- chiave: dgr-pug-2024-162
+  tipo: dgr
+  estremi: D.G.R. Puglia 26 febbraio 2024, n. 162
+  titolo: Strategia Regionale di Adattamento ai Cambiamenti Climatici (SRACC) – Approvazione degli “Indirizzi per la stesura
+    della Strategia Regionale di adattamento ai cambiamenti climatici (SRACC)”, delle “Linee guida regionali per la redazione
+    dei Piani di Azioni per le Energie sostenibili e il clima (PAESC)” e istituzione della Cabina di Regia regionale in
+    materia di cambiamenti climatici
+  breve: null
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/delibera?anno=2024&numero=162"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - clima
+- chiave: dgr-pug-2024-1484
+  tipo: dgr
+  estremi: D.G.R. Puglia 4 novembre 2024, n. 1484
+  titolo: Aggiornamento delPiano energetico ambientale regionale (PEAR). Adozione della proposta di Piano e formalizzazione
+    ai fini dell’avvio della procedura di valutazione ambientale strategica
+  breve: null
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/delibera?anno=2024&numero=1484"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: lr-pug-2022-28
+  tipo: legge_regionale
+  estremi: L.R. Puglia 7 novembre 2022, n. 28
+  titolo: Norme in materia di incentivazione alla transizione energetica
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13945"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pug-2023-27
+  tipo: legge_regionale
+  estremi: L.R. Puglia 10 novembre 2023, n. 27
+  titolo: Modifiche alla legge regionale 7 novembre 2022, n. 28 (Norme in materia di incentivazione alla transizione energetica)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13944"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pug-2022-32
+  tipo: legge_regionale
+  estremi: L.R. Puglia 29 dicembre 2022, n. 32
+  titolo: Disposizioni per la formazione del Bilancio di previsione 2023 e Bilancio pluriennale 2023-2025 della Regione
+    Puglia (legge di stabilità regionale 2023)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14342"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

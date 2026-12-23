@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: lazio
 argomento: sicurezza
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: det-laz-2019-478
   tipo: determinazione_regionale
@@ -76,6 +76,44 @@ norme:
   etichette:
   - programmazione
   - vigenza_non_certificata
+- chiave: dd-laz-2024-g08882
+  tipo: determinazione_regionale
+  estremi: Determinazione Lazio 3 luglio 2024, n. G08882
+  titolo: Approvazione del Documento tecnico "Piano mirato regionale di prevenzione dei rischi lavorativi da alte temperature"
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dd-laz-2023-g12078
+  tipo: determinazione_regionale
+  estremi: Determinazione Lazio 14 settembre 2023, n. G12078
+  titolo: Approvazione del Documento tecnico "Procedura regionale per le attività di controllo e vigilanza per la salute
+    e sicurezza nei luoghi di lavoro"
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-laz-2022-11
+  tipo: legge_regionale
+  estremi: L.R. Lazio 17 giugno 2022, n. 11
+  titolo: Disposizioni per la promozione della salute e della sicurezza sul lavoro e del benessere lavorativo. Disposizioni
+    finanziarie varie
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=9441&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

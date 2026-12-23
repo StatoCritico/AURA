@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: marche
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dcr-mar-2010-13
   tipo: delibera_assemblea_legislativa
@@ -239,6 +239,35 @@ norme:
   etichette:
   - aree_idonee
   - fotovoltaico
+- chiave: lr-mar-1999-10
+  tipo: legge_regionale
+  estremi: L.R. Marche 17 maggio 1999, n. 10
+  titolo: Riordino delle funzioni amministrative della Regione e degli Enti locali nei settori dello sviluppo economico
+    ed attività produttive, del territorio, ambiente e infrastrutture, dei servizi alla persona e alla comunità, nonché
+    dell'ordinamento ed organizzazione amministrativa
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=1275"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-mar-2023-7
+  tipo: legge_regionale
+  estremi: L.R. Marche 25 maggio 2023, n. 7
+  titolo: Disposizioni concernenti l'assegnazione delle concessioni di grandi derivazioni idroelettriche ai sensi dell'articolo
+    12 del decreto legislativo 16 marzo 1999, n. 79 (Attuazione della direttiva 96/92/CE recante norme comuni per il mercato
+    interno dell'energia elettrica)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/dettaglio.php?arc=vig&idl=2284"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - idroelettrico
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

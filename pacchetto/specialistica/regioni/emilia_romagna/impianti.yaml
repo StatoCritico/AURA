@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: impianti
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: rr-er-2017-1
   tipo: regolamento_regionale

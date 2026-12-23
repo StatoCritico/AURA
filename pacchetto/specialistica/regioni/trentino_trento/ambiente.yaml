@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: trentino_trento
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dd-tn-2015-8
   tipo: determinazione_regionale
@@ -137,6 +137,205 @@ norme:
   etichette:
   - via_vas
   - vigenza_non_certificata
+- chiave: rr-tn-2025-17
+  tipo: regolamento_regionale
+  estremi: D.P.P. Trento 18 aprile 2025, n. 17
+  titolo: Modificazioni del decreto del Presidente della Provincia 13 maggio 2002, n. 9-99/Leg. (Disposizioni regolamentari
+    per la prima applicazione in ambito provinciale di norme statali in materia di tutela dell'ambiente dagli inquinamenti,
+    ai sensi dell'art. 55 della legge provinciale 19 febbraio 2002, n. 1)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/10/18/25R00151/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgp-tn-2023-239
+  tipo: dgr
+  estremi: D.G.P. Trento 17 febbraio 2023, n. 239
+  titolo: Riforma dei canoni per le utenze di acqua pubblica in applicazione del principio del recupero dei costi ambientali,
+    ex art. 9 della Direttiva Quadro Acque 2000/60/CE - Applicazione della componente ambientale al canone demaniale
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: dgp-tn-2021-1239
+  tipo: dgr
+  estremi: D.G.P. Trento 26 luglio 2021, n. 1239
+  titolo: Acque reflue industriali costituite da acque di prima pioggia e da acque di lavaggio delle aree esterne - disposizioni
+    attuative dell'articolo 18 bis del d.P.G.P. 26 gennaio 1987, n. 1-41/Legisl. (Testo unico provinciale sulla tutela dell'ambiente
+    dagli inquinamenti)
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: dgp-tn-2023-521
+  tipo: dgr
+  estremi: D.G.P. Trento 24 marzo 2023, n. 521
+  titolo: Determinazioni in materia di criteri ambientali minimi
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - gpp
+- chiave: dgp-tn-2021-2089
+  tipo: dgr
+  estremi: D.G.P. Trento 3 dicembre 2021, n. 2089
+  titolo: Misure per la riduzione delle plastiche e dei prodotti monouso negli acquisti pubblici, nella ristorazione e negli
+    eventi
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lp-tn-2021-6
+  tipo: legge_regionale
+  estremi: L.P. Trento 23 aprile 2021, n. 6
+  titolo: 'Misure di semplificazione e razionalizzazione in materia di territorio, ambiente e contratti pubblici: modificazioni
+    della legge provinciale sulla valutazione d''impatto ambientale 2013, del testo unico provinciale sulla tutela dell''ambiente
+    dagli inquinamenti 1987, della legge provinciale sulle acque pubbliche 1976, della legge provinciale 6 marzo 1998, n.
+    4 (Disposizioni in materia di grandi derivazioni a scopo idroelettrico e altre disposizioni connesse), della legge provinciale
+    sulle foreste e sulla protezione della natura 2007, dell''articolo 40 (Catasto dei fabbricati e nuova anagrafe immo)'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/04/30/22R00105/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+  - via_vas
+  - idroelettrico
+- chiave: dgp-tn-2021-1960
+  tipo: dgr
+  estremi: D.G.P. Trento 19 novembre 2021, n. 1960
+  titolo: Artt. 8 e 51 del Testo unico provinciale sulla tutela dell'ambiente dagli inquinamenti, approvato con d.P.G.P.
+    26 gennaio 1987, n. 1- 41/Legisl. e art. 272 del D.Lgs. 3 aprile 2006, n. 152 ("Norme in materia ambientale"). Rinnovo
+    delle autorizzazioni in via generale per le emissioni in atmosfera e aggiornamento della Tabella B del TULP
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - via_vas
+- chiave: lp-tn-2024-9
+  tipo: legge_regionale
+  estremi: L.P. Trento 5 agosto 2024, n. 9
+  titolo: Assestamento del bilancio di previsione della Provincia autonoma di Trento per gli esercizi finanziari 2024-2026
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/02/08/24R00297/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lp-tn-2025-5
+  tipo: legge_regionale
+  estremi: L.P. Trento 1° agosto 2025, n. 5
+  titolo: Assestamento del bilancio di previsione della Provincia autonoma di Trento per gli esercizi finanziari 2025 -
+    2027
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/12/13/25R00256/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lp-tn-2022-6
+  tipo: legge_regionale
+  estremi: L.P. Trento 16 giugno 2022, n. 6
+  titolo: 'Misure di semplificazione e accelerazione in materia di opere pubbliche, espropri, gestione del territorio e
+    valutazioni ambientali per il perseguimento degli obiettivi del Piano nazionale di ripresa e resilienza (PNRR) e del
+    Piano nazionale per gli investimenti complementari (PNC): modificazioni delle relative leggi provinciali, nonche'' disposizioni
+    straordinarie per fronteggiare gli aumenti eccezionali dei prezzi nel settore zootecnico e ittico e negli investimenti
+    pubblici e disposizione in materia di interventi di politica del lavoro'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/11/12/22R00434/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lp-tn-2023-9
+  tipo: legge_regionale
+  estremi: L.P. Trento 8 agosto 2023, n. 9
+  titolo: Assestamento del bilancio di previsione della Provincia autonoma di Trento per gli esercizi finanziari 2023-2025
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2024/04/06/23R00518/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgp-tn-2026-716
+  tipo: dgr
+  estremi: D.G.P. Trento 15 maggio 2026, n. 716
+  titolo: Decreto legislativo 31 luglio 2020, n. 101 - Approvazione definitiva della prima individuazione delle aree prioritarie
+    a rischio radon nella provincia di Trento (art. 11) e definizione delle campagne e azioni di misurazione nelle abitazioni
+    e per l'edilizia residenziale pubblica (art. 19, co. 1 e 2)
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: lp-tn-2019-6
+  tipo: legge_regionale
+  estremi: L.P. Trento 19 settembre 2019, n. 6
+  titolo: Modificazioni della legge provinciale sulla valutazione d'impatto ambientale 2013, concernenti il procedimento
+    per il rilascio del provvedimento autorizzatorio unico provinciale, di disposizioni connesse e della legge provinciale
+    sulle foreste e sulla protezione della natura 2007
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2020/01/25/19R00440/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: lp-tn-2017-17
+  tipo: legge_regionale
+  estremi: L.P. Trento 29 dicembre 2017, n. 17
+  titolo: Legge collegata alla manovra di bilancio provinciale 2018
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/08/25/18R00195/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

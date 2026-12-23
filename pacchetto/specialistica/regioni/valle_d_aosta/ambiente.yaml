@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: valle_d_aosta
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dcr-vda-2025-4805
   tipo: piano_regionale
@@ -159,6 +159,235 @@ norme:
   - rifiuti
   - amianto
   - bonifiche
+- chiave: lr-vda-2022-7
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 30 maggio 2022, n. 7
+  titolo: Nuova disciplina dell'organizzazione del servizio idrico integrato. Modificazioni alla legge regionale 7 dicembre
+    1998, n. 54, alla legge regionale 30 marzo 2015, n. 4, e alla legge regionale 22 dicembre 2021, n. 35
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/02/11/23R00023/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: lr-vda-2023-20
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 31 ottobre 2023, n. 20
+  titolo: Disposizioni in materia di tutela delle acque dall'inquinamento. Modificazioni alla legge regionale 24 agosto
+    1982, n. 59 (Norme per la tutela delle acque dall'inquinamento)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2024/10/26/24R00371/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: lr-vda-1999-27
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 8 settembre 1999, n. 27
+  titolo: Disciplina dell'organizzazione del servizio idrico integrato
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2000/01/22/099R0867/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: lr-vda-2019-5
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 24 aprile 2019, n. 5
+  titolo: Disposizioni collegate al primo provvedimento di variazione al bilancio di previsione finanziario della Regione
+    per il triennio 2019/2021. Modificazioni di leggi regionali e altre disposizioni
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/10/05/19R00292/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-vda-2016-23
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 25 novembre 2016, n. 23
+  titolo: Approvazione dell'aggiornamento del piano regionale per il risanamento, il miglioramento e il mantenimento della
+    qualita' dell'aria per il novennio 2016/2024
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2017/05/27/17R00121/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+- chiave: lr-vda-2025-2
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 30 gennaio 2025, n. 2
+  titolo: Modificazioni alla legge regionale 6 agosto 2007, n. 19 (Nuove disposizioni in materia di procedimento amministrativo
+    e di diritto di accesso ai documenti amministrativi)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/05/02/26R00095/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-vda-2007-19
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 6 agosto 2007, n. 19
+  titolo: Nuove disposizioni in materia di procedimento amministrativo e di diritto di accesso di documenti amministrativi
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2008/04/05/007R0626/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-vda-2019-4
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 24 aprile 2019, n. 4
+  titolo: Primo provvedimento di variazione al bilancio di previsione finanziario della Regione per il triennio 2019/2021.
+    Modificazioni di leggi regionali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/10/05/19R00291/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-vda-2018-7
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 29 marzo 2018, n. 7
+  titolo: Nuova disciplina dell'Agenzia regionale per la protezione dell'ambiente ARPA della Valle d'Aosta. Abrogazione
+    della legge regionale 4 settembre 1995, n. 41 (Istituzione dell'Agenzia regionale per la protezione dell'ambiente (ARPA)
+    e creazione, nell'ambito dell'Unita' sanitaria locale della Valle d'Aosta, del Dipartimento di prevenzione e dell'Unita'
+    operativa di microbiologia), e di altre disposizioni in materia
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/11/10/18R00263/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-vda-2024-16
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 29 luglio 2024, n. 16
+  titolo: Disposizioni in materia di stazioni radioelettriche e di postazioni di radiotelecomunicazioni. Modificazioni alle
+    leggi regionali 4 novembre 2005, n. 25, 12 marzo 2002, n. 1, e 28 ottobre 2021, n. 30
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/11/15/25R00352/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+- chiave: lr-vda-2022-32
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 21 dicembre 2022, n. 32
+  titolo: Disposizioni per la formazione del bilancio annuale e pluriennale della Regione autonoma Valle d'Aosta/Vallee
+    d'Aoste (Legge di stabilita' regionale per il triennio 2023/2025). Modificazioni di leggi regionali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/10/14/23R00327/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-vda-2020-14
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 21 dicembre 2020, n. 14
+  titolo: Disposizioni collegate alla legge di stabilita' regionale per il triennio 2021/2023. Modificazioni di leggi regionali
+    e altre disposizioni
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/01/15/21R00338/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-vda-2017-23
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 22 dicembre 2017, n. 23
+  titolo: Disposizioni collegate alla legge di stabilita' regionale per il triennio 2018/2020
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/08/04/18R00116/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-vda-2020-8
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 13 luglio 2020, n. 8
+  titolo: Assestamento al bilancio di previsione della Regione autonoma Valle d'Aosta/Vallee d'Aoste per l'anno 2020 e misure
+    urgenti per contrastare gli effetti dell'emergenza epidemiologica da COVID-19
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/12/11/21R00332/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-vda-2007-8
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 21 maggio 2007, n. 8
+  titolo: Disposizioni per l'adempimento degli obblighi della Regione autonoma Valle d'Aosta derivanti dall'appartenenza
+    dell'Italia alle Comunita' europee. Attuazione delle direttive n. 79/409/CEE, concernente la conservazione degli uccelli
+    selvatici, e n. 92/43/CEE, relativa alla conservazione degli habitat naturali e seminaturali, nonche' della flora e
+    della fauna selvatiche. Legge comunitaria 2007
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2007/12/01/007R0432/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-vda-2019-16
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 8 ottobre 2019, n. 16
+  titolo: Principi e disposizioni per lo sviluppo della mobilita' sostenibile
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/07/24/21R00165/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-vda-2018-3
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 20 marzo 2018, n. 3
+  titolo: Disposizioni per l'adempimento degli obblighi della Regione autonoma Valle d'Aosta/Vallee d'Aoste derivanti dall'appartenenza
+    dell'Italia all'Unione europea. Modificazioni alla legge regionale 26 maggio 2009, n. 12 (Legge europea 2009), in conformita'
+    alla direttiva 2014/52/UE del Parlamento europeo e del Consiglio, del 16 aprile 2014, che modifica la direttiva 2011/92/UE
+    concernente la valutazione dell'impatto ambientale di determinati progetti pubblici e privati (Legge europea regionale
+    2018)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2018/10/13/18R00259/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

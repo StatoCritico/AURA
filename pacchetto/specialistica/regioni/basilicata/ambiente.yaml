@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: basilicata
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-bas-2016-689
   tipo: dgr
@@ -121,6 +121,117 @@ norme:
   - rifiuti
   - bonifiche
   - amianto
+- chiave: lr-bas-2021-39
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 23 settembre 2021, n. 39
+  titolo: Norme per la prevenzione e la limitazione delle emissioni odorigene
+  breve: null
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1804"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - odori
+- chiave: lr-bas-2017-1
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 11 gennaio 2017, n. 1
+  titolo: Nuova disciplina in materia di bonifica integrale, irrigazione e tutela del territorio
+  breve: null
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=390"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: lr-bas-2018-18
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 20 agosto 2018, n. 18
+  titolo: Prima variazione al bilancio di previsione pluriennale 2018/2020
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/04/20/18R00471/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-bas-2024-7
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 13 febbraio 2024, n. 7
+  titolo: Interventi in vari ambiti normativi
+  breve: null
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=2224"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-bas-2020-41
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 22 dicembre 2020, n. 41
+  titolo: Disposizioni di integrazione e manutenzione del sistema normativo regionale
+  breve: null
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1579"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-bas-2017-19
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 24 luglio 2017, n. 19
+  titolo: Collegato alla legge di stabilità regionale 2017
+  breve: null
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1911"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-bas-2018-11
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 29 giugno 2018, n. 11
+  titolo: Collegato alla Legge di stabilita' regionale 2018
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/01/05/18R00361/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-bas-2023-30
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 4 agosto 2023, n. 30
+  titolo: Disciplina del fondo regionale della transizione verde
+  breve: null
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=2143"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-bas-2022-35
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 9 dicembre 2022, n. 35
+  titolo: Assestamento del bilancio di previsione finanziario per il triennio 2022-2024
+  breve: null
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=2017"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

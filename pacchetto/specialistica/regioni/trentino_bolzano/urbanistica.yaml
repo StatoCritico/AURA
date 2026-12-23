@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: trentino_bolzano
 argomento: urbanistica
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dpgr-bz-2018-31
   tipo: regolamento_regionale
@@ -66,4 +66,33 @@ norme:
   - pianificazione
   - titoli_edilizi
   - vigenza_non_certificata
+- chiave: lp-bz-2023-9
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 1° giugno 2023, n. 9
+  titolo: Modifiche alla legge provinciale 10 luglio 2018, n. 9, "Territorio e paesaggio"
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/09/23/23R00317/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lp-bz-2021-5
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 23 luglio 2021, n. 5
+  titolo: Modifiche a leggi provinciali in materia di procedimento amministrativo, cultura, enti locali, uffici provinciali
+    e personale, formazione professionale, istruzione, utilizzo delle acque pubbliche, agricoltura, tutela del paesaggio
+    e dell'ambiente, territorio e paesaggio, servizio antincendio e protezione civile, difesa del suolo e opere idrauliche,
+    ordinamento forestale, esercizi pubblici, commercio, artigianato, guide alpine e guide sciatori, appalti, igiene e sanita',
+    banda larga, trasporti, politiche sociali, assistenza e beneficienza, edilizia abitativa
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/04/23/22R00088/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
 fonti_aggiornamento: []

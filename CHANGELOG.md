@@ -3,6 +3,17 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 23/12/2026 – Normativa regionale e correzione del giro notturno
+
+- **Correzione**: `common/specialistica/ca_intermedi.pem` era escluso da `.gitignore` (`*.pem`) e non è mai arrivato nel repository:
+  `contesto_tls()` sollevava FileNotFoundError e il giro («Aggiorna ora» e notturno) si fermava all'avvio. Il file ora è
+  versionato (nove certificati intermedi pubblici, nessuna radice, nessuna chiave); se manca, si registra un avviso e si va avanti.
+  Test: `test_certificati_intermedi_nel_repository`.
+- **Elenchi 2026.12.8**: 7.249 voci. Dalle pagine regionali di Reteambiente salvate dall'utente si sono letti solo tipo, data e
+  numero; 401 atti nuovi, con titolo e indirizzo presi da banche dati regionali, bollettini e Gazzetta Ufficiale (3a Serie
+  speciale). Delibere e determinazioni restano «da verificare»; «abrogate» quelle revocate nel titolo di un atto successivo.
+- Istruzioni: `deploy/datitec/aggiornamenti/2026-12-23_normativa_reteambiente_regioni.md`.
+
 ## 22/12/2026 – Avviso se il modello di IA interno è fermo
 
 - **Worker** (`worker/src/modello_ia.py`): ogni 5 minuti una richiesta minima al modello interno; se non risponde da più di

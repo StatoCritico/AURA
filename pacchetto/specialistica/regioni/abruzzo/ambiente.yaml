@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: abruzzo
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-abr-2022-906
   tipo: dgr
@@ -182,6 +182,157 @@ norme:
   sostituito_da: null
   etichette:
   - rifiuti
+- chiave: lr-abr-2026-12
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 15 giugno 2026, n. 12
+  titolo: Modifiche alla legge regionale 12 aprile 2011, n. 9 (Norme in materia di Servizio Idrico Integrato della Regione
+    Abruzzo)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/12/19/26R00187/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: dgr-abr-2025-391
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 26 giugno 2025, n. 391
+  titolo: D.Lgs. 152-2006, art. 272-bis - decreto direttoriale 28 giugno 2023, n. 309 del ministero dell’ambiente e della
+    sicurezza energetica recante “approvazione degli indirizzi per l'applicazione dell'articolo 272-bis del D.Lgs. n. 152/2006
+    in materia di emissioni odorigene di impianti e attività (di seguito indirizzi). approvazione linee guida regionali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2025-09-16/dgr-pubblica-391-2025.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - odori
+- chiave: lr-abr-2013-19
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 16 luglio 2013, n. 19
+  titolo: Modifiche e integrazioni alla legge regionale 7 giugno 1996, n. 36 (Adeguamento funzionale, riordino e norme per
+    il risanamento dei Consorzi di Bonifica) e altre disposizioni normative
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2013/10/12/13R00465/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: lr-abr-2021-1
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 20 gennaio 2021, n. 1
+  titolo: Disposizioni finanziarie per la redazione del Bilancio di previsione finanziario 2021-2023 della Regione Abruzzo
+    (Legge di stabilita' regionale 2021)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2021/12/04/21R00354/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-abr-2015-32
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 20 ottobre 2015, n. 32
+  titolo: Disposizioni per il riordino delle funzioni amministrative delle Province in attuazione della Legge 56/2014
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2016/02/27/15R00503/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-abr-2024-82
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 7 febbraio 2024, n. 82
+  titolo: D.Lgs. 152-2006 parte v – semplificazione normativa e revisione della macchina regionale nell’ambito del procedimento
+    di cui al D.P.R. 13 marzo 2013, n. 59 e suo raccordo con il dpr160/2010 e s.m.i. approvazione delle schede di semplificazione
+    per l'applicazione dell'a.u.a. e dell'autorizzazione alle emissioni in atmosfera
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2024-03-04/dgr-pubblica-82-2024.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+- chiave: lr-abr-2024-6
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 14 febbraio 2024, n. 6
+  titolo: Modifiche a leggi regionali e ulteriori disposizioni di carattere normativo e finanziario
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2024/12/28/24R00138/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-abr-2016-5
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 19 gennaio 2016, n. 5
+  titolo: Disposizioni finanziarie per la redazione del Bilancio pluriennale 2016-2018 della Regione Abruzzo (Legge di Stabilita'
+    Regionale 2016)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2016/07/16/16R00171/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-abr-2022-7
+  tipo: legge_regionale
+  estremi: L.R. Abruzzo 13 aprile 2022, n. 7
+  titolo: Disposizioni per l'utilizzo e la valorizzazione del patrimonio minerario dismesso e modifiche alla l.r. 36/2013
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/10/15/22R00378/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-abr-2026-2
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 12 gennaio 2026, n. 2
+  titolo: Approvazione “dell’elenco dei provvedimenti di autorizzazione delle singole opere per le quali non è necessaria
+    la valutazione ambientale strategica art. 6 comma 12 D.Lgs 152/2006
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2026-02-02/1-dgr-pubblica-2-2026.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: dgr-abr-2024-129
+  tipo: dgr
+  estremi: D.G.R. Abruzzo 26 febbraio 2024, n. 129
+  titolo: Valutazione d’impatto sanitario (vis) nelle valutazioni d’impatto ambientale (VIA) di cui all’allegato II del
+    D.Lgs. 152/2006. approvazione di procedure ed indirizzi operativi per proponenti e valutatori al fine di individuare,
+    valutare e monitorare i potenziali effetti sulla salute umana conseguenti all’esercizio di alcune tipologie di impianti
+    produttivi o realizzazione di piani/programmi
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bura.regione.abruzzo.it/sites/bura.regione.abruzzo.it/files/bollettini/2024-03-18/dgr-pubblica-129-2024.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: sardegna
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dd-sar-2015-170
   tipo: determinazione_regionale
@@ -174,4 +174,63 @@ norme:
   sostituito_da: null
   etichette:
   - aree_idonee
+- chiave: dgr-sar-2025-45-1
+  tipo: dgr
+  estremi: D.G.R. Sardegna 28 agosto 2025, n. 45/1
+  titolo: Proposta di Piano regionale di individuazione delle zone di accelerazione terrestri, ai sensi dell’art. 12 , commi
+    5 e 5-bis del D.Lgs. 25.11.2024, n. 190, così come modificato dal D.L. n. 73/2025, convertito dalla legge 18 luglio
+    2025, n. 105
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/115929"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - fer
+- chiave: dgr-sar-2026-10-14
+  tipo: dgr
+  estremi: D.G.R. Sardegna 4 marzo 2026, n. 10/14
+  titolo: Adozione del Piano regionale di individuazione delle zone di accelerazione terrestri, ai sensi del D.Lgs. 25.11.2024,
+    n. 190, come modificato dal D.L. n. 175/2025, e relative procedure di VAS, del Rapporto ambientale, della Sintesi non
+    tecnica e della valutazione di incidenza ambientale (VIncA) - Livello I di screening
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/116969"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - vinca
+  - fer
+- chiave: dgr-sar-2019-49-19
+  tipo: dgr
+  estremi: D.G.R. Sardegna 5 dicembre 2019, n. 49/19
+  titolo: Attuazione legge regionale n. 24/2016 - Legge regionale 11 gennaio 2019 n. 1 “Legge di semplificazione 2018”.
+    Modifiche alla Delib.G.R. n. 11/14 del 28 febbraio 2017 e alla Delib.G.R. n. 10/13 del 27 febbraio 2018 “Direttive in
+    materia di Sportello Unico per le Attività Produttive e per l’Edilizia (SUAPE)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/48908"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-sar-2012-9-42
+  tipo: dgr
+  estremi: D.G.R. Sardegna 23 febbraio 2012, n. 9/42
+  titolo: Direttive regionali in tema di autorizzazioni alle emissioni in atmosfera
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/17642"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
 fonti_aggiornamento: []

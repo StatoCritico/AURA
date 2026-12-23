@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: toscana
 argomento: impianti
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-tos-2004-962
   tipo: dgr
@@ -144,6 +144,46 @@ norme:
   sostituito_da: null
   etichette:
   - elettrosmog
+- chiave: dgr-tos-2025-1256
+  tipo: dgr
+  estremi: D.G.R. Toscana 11 agosto 2025, n. 1256
+  titolo: Approvazione di modulistica unificata e standardizzata in materia di attivazione e disattivazione di impianti
+    radioelettrici a norma della legge regionale 11 novembre 2022 n. 38
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5481013"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+- chiave: lr-tos-2024-11
+  tipo: legge_regionale
+  estremi: L.R. Toscana 20 marzo 2024, n. 11
+  titolo: Disposizioni in materia di impianti di radiocomunicazione. Modifiche alla l.r. 49/2011
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2024-03-20;11&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
+- chiave: lr-tos-2018-17
+  tipo: legge_regionale
+  estremi: L.R. Toscana 17 aprile 2018, n. 17
+  titolo: Disposizioni in merito alle etichette informative negli impianti di radiocomunicazione. Modifiche alla l.r. 49/2011
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2018-04-17;17&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

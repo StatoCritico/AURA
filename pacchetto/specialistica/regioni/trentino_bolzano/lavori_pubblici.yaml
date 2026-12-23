@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: trentino_bolzano
 argomento: lavori_pubblici
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: circ-bz-acp-2024-6
   tipo: circolare
@@ -70,4 +70,96 @@ norme:
   sostituito_da: null
   etichette:
   - lavori pubblici
+- chiave: lp-bz-2023-11
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 16 giugno 2023, n. 11
+  titolo: Modifica della legge provinciale 17 dicembre 2015, n. 16, "Disposizioni sugli appalti pubblici"
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/10/07/23R00343/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lp-bz-2019-3
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 9 luglio 2019, n. 3
+  titolo: Semplificazioni negli appalti pubblici
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2019/09/21/19R00282/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lp-bz-2025-8
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 14 luglio 2025, n. 8
+  titolo: Modifiche a leggi provinciali in materia di uffici provinciali e personale, comuni e comunita' comprensoriali,
+    enti locali, cultura, spettacoli pubblici, istruzione, sport e tempo libero, ordinamento forestale, agricoltura, opere
+    idrauliche, usi civici, caccia e pesca, protezione antincendio e civile, utilizzazione delle acque pubbliche, tutela
+    del paesaggio e dell'ambiente, energia, parchi naturali e tutela della natura, finanze, patrimonio, turismo e industria
+    alberghiera, alpinismo, lavori pubblici, servizi e forniture, attivita' economiche, lavoro, edilizia abitativa agevolata,
+    assistenza
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/04/18/25R00311/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: lp-bz-2024-2
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 16 luglio 2024, n. 2
+  titolo: Modifiche a leggi provinciali in materia di uffici provinciali e personale, cooperazione allo sviluppo, istruzione,
+    cultura, pubblico spettacolo, sicurezza, protezione antincendio e civile, caccia e pesca, tutela dell'ambiente e del
+    paesaggio, energia, tutela delle acque e utilizzazione delle acque pubbliche, igiene dei prodotti alimentari, patrimonio
+    e finanze, attivita' economiche, lavori pubblici, alpinismo, turismo, espropriazioni per pubblica utilita', commercio,
+    edilizia abitativa agevolata, igiene e sanita', assistenza e beneficenza, trasporti, apprendistato
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/05/17/24R00259/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: lp-bz-2023-12
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 29 giugno 2023, n. 12
+  titolo: Modifiche a leggi provinciali in materia di uffici provinciali e personale, comunita' comprensoriali, istruzione,
+    musei, masi chiusi e associazioni agrarie, tutela delle acque e utilizzazione delle risorse idriche, tutela del paesaggio,
+    foreste, caccia e pesca, appalti, viabilita', sanita', assistenza, beneficenza, edilizia abitativa e igiene dei prodotti
+    alimentari
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/10/07/23R00344/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: lp-bz-2021-5
+  tipo: legge_regionale
+  estremi: L.P. Bolzano 23 luglio 2021, n. 5
+  titolo: Modifiche a leggi provinciali in materia di procedimento amministrativo, cultura, enti locali, uffici provinciali
+    e personale, formazione professionale, istruzione, utilizzo delle acque pubbliche, agricoltura, tutela del paesaggio
+    e dell'ambiente, territorio e paesaggio, servizio antincendio e protezione civile, difesa del suolo e opere idrauliche,
+    ordinamento forestale, esercizi pubblici, commercio, artigianato, guide alpine e guide sciatori, appalti, igiene e sanita',
+    banda larga, trasporti, politiche sociali, assistenza e beneficienza, edilizia abitativa
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/04/23/22R00088/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
 fonti_aggiornamento: []

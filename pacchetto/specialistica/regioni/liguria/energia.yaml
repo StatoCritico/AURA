@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: liguria
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dcr-lig-2026-7
   tipo: piano_regionale
@@ -204,6 +204,58 @@ norme:
   etichette:
   - certificazione_energetica
   - impianti_termici
+- chiave: lr-lig-2019-2
+  tipo: legge_regionale
+  estremi: L.R. Liguria 8 marzo 2019, n. 2
+  titolo: Modifiche alla legge regionale 29 maggio 2007, n. 22 (norme in materia di energia)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2019-03-08;2&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-lig-2015-12
+  tipo: legge_regionale
+  estremi: L.R. Liguria 7 aprile 2015, n. 12
+  titolo: Disposizioni di adeguamento della normativa regionale
+  breve: null
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2015-04-07;12&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lig-2024-920
+  tipo: dgr
+  estremi: D.G.R. Liguria 10 ottobre 2024, n. 920
+  titolo: Valutazione Ambientale Strategica ex art.9 e sgg del Piano Energetico Ambientale Regionale 2030
+  breve: null
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM2024920/REG_AMM_A_920_2024.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: dgr-lig-2024-443
+  tipo: dgr
+  estremi: D.G.R. Liguria 8 maggio 2024, n. 443
+  titolo: Approvazione della proposta di Piano Energetico Ambientale 2030 e relativi allegati e appendici, del Rapporto
+    ambientale, dello Studio di Incidenza e della Sintesi non tecnica ai fini della Valutazione Ambientale Strategica
+  breve: null
+  urn: null
+  celex: null
+  url: "https://decretidigitali.regione.liguria.it/ArchivioFile/AMM2024443/REG_AMM_A_443_2024.pdf"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - vinca
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

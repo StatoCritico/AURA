@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: trentino_trento
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: circ-tn-2025-lp4-2022
   tipo: circolare
@@ -167,4 +167,51 @@ norme:
   - aree_idonee
   - autorizzazioni_fer
   - vigenza_non_certificata
+- chiave: lp-tn-2021-6
+  tipo: legge_regionale
+  estremi: L.P. Trento 23 aprile 2021, n. 6
+  titolo: 'Misure di semplificazione e razionalizzazione in materia di territorio, ambiente e contratti pubblici: modificazioni
+    della legge provinciale sulla valutazione d''impatto ambientale 2013, del testo unico provinciale sulla tutela dell''ambiente
+    dagli inquinamenti 1987, della legge provinciale sulle acque pubbliche 1976, della legge provinciale 6 marzo 1998, n.
+    4 (Disposizioni in materia di grandi derivazioni a scopo idroelettrico e altre disposizioni connesse), della legge provinciale
+    sulle foreste e sulla protezione della natura 2007, dell''articolo 40 (Catasto dei fabbricati e nuova anagrafe immo)'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/04/30/22R00105/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+  - via_vas
+  - idroelettrico
+- chiave: dgp-tn-2021-952
+  tipo: dgr
+  estremi: D.G.P. Trento 11 giugno 2021, n. 952
+  titolo: 'Legge provinciale 4 ottobre 2012 n. 20, art. 2: approvazione del Piano energetico-ambientale provinciale (P.E.A.P.)
+    2021-2030'
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lp-tn-2022-16
+  tipo: legge_regionale
+  estremi: L.P. Trento 7 dicembre 2022, n. 16
+  titolo: 'Piano industriale per il miglioramento degli impianti di grande derivazione a scopo idroelettrico: integrazione
+    dell''articolo 26-septies della legge provinciale 6 marzo 1998, n. 4 (Disposizioni in materia di grandi derivazioni
+    a scopo idroelettrico e altre disposizioni connesse)'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/03/04/23R00047/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - idroelettrico
 fonti_aggiornamento: []

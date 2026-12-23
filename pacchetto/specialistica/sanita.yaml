@@ -7,7 +7,7 @@
 # 'da_verificare' = estremi o vigenza da confermare da parte dell'amministratore. Norme tecniche UNI/CEI solo come
 # riferimento (scheda senza testo).
 argomento: sanita
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dlgs-1992-502
   tipo: decreto_legislativo

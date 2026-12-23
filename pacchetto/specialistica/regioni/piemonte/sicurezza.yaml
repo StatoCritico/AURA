@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: piemonte
 argomento: sicurezza
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: det-pie-2016-563
   tipo: determinazione_regionale
@@ -181,4 +181,19 @@ norme:
   etichette:
   - linee_vita
   - lavori_in_quota
+- chiave: lr-pie-2019-12
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 5 aprile 2019, n. 12
+  titolo: Modifiche alla legge regionale 14 ottobre 2008, n. 30 (Norme per la tutela della salute, il risanamento dell'ambiente,
+    la bonifica e lo smaltimento dell'amianto)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2019;12"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - bonifiche
 fonti_aggiornamento: []

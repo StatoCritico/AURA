@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: veneto
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dcr-ven-2009-107
   tipo: piano_regionale
@@ -271,6 +271,413 @@ norme:
   - vinca
   - natura
   - vigenza_non_certificata
+- chiave: dgr-ven-2024-177
+  tipo: dgr
+  estremi: D.G.R. Veneto 27 febbraio 2024, n. 177
+  titolo: Approvazione del Piano d'Azione della Regione per l'attuazione del Green Public Procurement (PAR GPP) per il triennio
+    2024 - 2026
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=525285"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - gpp
+- chiave: dgr-ven-2019-1606
+  tipo: dgr
+  estremi: D.G.R. Veneto 5 novembre 2019, n. 1606
+  titolo: Approvazione del Piano d'Azione della Regione per l'attuazione del Green Public Procurement (PAR GPP) per il Quinquennio
+    2019 - 2023 e programmazione delle attività per l'anno 2020
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=407463"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - gpp
+- chiave: dgr-ven-2015-1866
+  tipo: dgr
+  estremi: D.G.R. Veneto 23 dicembre 2015, n. 1866
+  titolo: Approvazione del Piano d'Azione della Regione del Veneto per l'attuazione del Green Public Procurement (in sigla,
+    PAR GPP) per il Triennio 2016 - 2018
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=314169"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - gpp
+- chiave: dgr-ven-2017-1475
+  tipo: dgr
+  estremi: D.G.R. Veneto 18 settembre 2017, n. 1475
+  titolo: Approvazione di linee guida sull'utilizzo degli strumenti di e-procurement (Convenzioni Consip e Mepa) e di indicazioni
+    operative relative alla gestione delle procedure di acquisizione di forniture servizi e lavori al di sotto delle soglie
+    di rilevanza comunitaria a seguito dell'entrata in vigore del nuovo Codice dei Contratti (D. Lgs. 50/2016)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=353693"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dd-ven-2023-154
+  tipo: determinazione_regionale
+  estremi: Decreto direttoriale Veneto 7 agosto 2023, n. 154
+  titolo: Autorizzazione di carattere generale, ai sensi dell'art. 272, comma 3, del D. Lgs. 152/2006, per le emissioni
+    in atmosfera provenienti da impianti costituiti da gruppi elettrogeni di emergenza, inseriti in cicli produttivi e aventi
+    funzionamento annuale inferiore a 200 ore, alimentati da benzina, gasolio, metano, gpl
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDecreto.aspx?id=516125"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+- chiave: lr-ven-2023-24
+  tipo: legge_regionale
+  estremi: L.R. Veneto 12 settembre 2023, n. 24
+  titolo: Modifica alla legge regionale 16 aprile 1985, n. 33 "Norme per la tutela dell'ambiente" in materia di trattamento
+    di dati relativi alle misure per il contenimento dell'inquinamento derivante dal traffico veicolare
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=511951"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-ven-2020-1855
+  tipo: dgr
+  estremi: D.G.R. Veneto 29 dicembre 2020, n. 1855
+  titolo: Revisione della zonizzazione e classificazione del territorio regionale ai sensi degli artt. 3 e 4 del D. Lgs
+    13.08.2010 n. 155 approvata con DGR n. 2130 del 23.10.2012. Deliberazione n. 121/CR del 17.11.2020. Approvazione
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=437909"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-ven-2018-1500
+  tipo: dgr
+  estremi: D.G.R. Veneto 16 ottobre 2018, n. 1500
+  titolo: 'Misure di contrasto all''inquinamento atmosferico e per il miglioramento della qualità dell''aria per la stagione
+    invernale 2018 - 2019: presa d''atto delle valutazioni espresse dai tavoli tecnici - informazioni agli Enti locali per
+    le eventuali determinazioni di competenza'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=380238"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - qualita_aria
+- chiave: dgr-ven-2016-1909
+  tipo: dgr
+  estremi: D.G.R. Veneto 29 novembre 2016, n. 1909
+  titolo: Approvazione delle " Linee Guida per il miglioramento della qualità dell'aria ed il contrasto all'inquinamento
+    locale da PM10"
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=334688"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+- chiave: dgr-ven-2024-480
+  tipo: dgr
+  estremi: D.G.R. Veneto 2 maggio 2024, n. 480
+  titolo: Piano Regionale di Tutela e Risanamento dell'Atmosfera. Proposta di aggiornamento dello strumento di programmazione
+    approvato con DCR n. 90/2016. Procedura di verifica di assoggettabilità a VAS ai sensi dell'art. 12 del D. Lgs. 152/2006
+    e s. m. i
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=531282"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+  - via_vas
+- chiave: dgr-ven-2024-459
+  tipo: dgr
+  estremi: D.G.R. Veneto 2 maggio 2024, n. 459
+  titolo: Adozione del Documento preliminare della Strategia Regionale di adattamento ai cambiamenti climatici. DGR n. 705
+    del 14 giugno 2022
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=529531"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - clima
+- chiave: dgr-ven-2023-771
+  tipo: dgr
+  estremi: D.G.R. Veneto 27 giugno 2023, n. 771
+  titolo: Predisposizione della Strategia Regionale di adattamento ai cambiamenti climatici. Costituzione di una Cabina
+    di regia e di un Gruppo di coordinamento regionale
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=506821"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - clima
+- chiave: lr-ven-2009-12
+  tipo: legge_regionale
+  estremi: L.R. Veneto 8 maggio 2009, n. 12
+  titolo: Nuove norme per la bonifica e la tutela del territorio
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=215356"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: lr-ven-2026-3
+  tipo: legge_regionale
+  estremi: L.R. Veneto 10 aprile 2026, n. 3
+  titolo: Collegato alla legge di stabilità regionale 2026
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=580392"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-ven-2025-1541
+  tipo: dgr
+  estremi: D.G.R. Veneto 30 dicembre 2025, n. 1541
+  titolo: Aggiornamento della ricognizione dei procedimenti amministrativi di competenza della Giunta regionale, con individuazione
+    del relativo termine di conclusione
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=573728"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-ven-2018-67
+  tipo: dgr
+  estremi: D.G.R. Veneto 26 gennaio 2018, n. 67
+  titolo: Aggiornamento del Modello semplificato e unificato per la richiesta di Autorizzazione Unica Ambientale - AUA
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=362889"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - aua
+- chiave: dgr-ven-2013-1775
+  tipo: dgr
+  estremi: D.G.R. Veneto 3 ottobre 2013, n. 1775
+  titolo: D. P. R. 13 marzo 2013, n. 59. Primi indirizzi in materia di autorizzazione unica ambientale (A. U. A.)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=259427"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - aua
+- chiave: dgr-ven-2025-729
+  tipo: dgr
+  estremi: D.G.R. Veneto 8 luglio 2025, n. 729
+  titolo: Disciplina in materia di Autorizzazione Unica Ambientale (A. U. A.). Aggiornamento della modulistica e nuove determinazioni
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=560668"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - aua
+- chiave: lr-ven-2025-5
+  tipo: legge_regionale
+  estremi: L.R. Veneto 13 maggio 2025, n. 5
+  titolo: Disposizioni per favorire la sostituzione dei contenitori di prodotti ittici in polistirene con contenitori in
+    materiale sostenibile e per il contrasto della diffusione delle microplastiche nelle acque interne e marine
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=555785"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: dd-ven-2025-12263
+  tipo: determinazione_regionale
+  estremi: Decreto direttoriale Veneto 5 novembre 2025, n. 12263
+  titolo: Approvazione della modulistica necessaria alla presentazione di comunicazioni di modifica non sostanziale ai sensi
+    dell'art. 29-nonies del D. Lgs. 152/2006 per le AIA assegnate ai sensi della L. R. 12/2024 alla struttura regionale
+    competente in materia di agroambiente. Attuazione dell'articolo 9, comma 3 del Regolamento regionale n. 1/2025 in materia
+    di AIA adottato ai sensi dell'articolo 22 della Legge regionale 27/05/2024, n. 12
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDecreto.aspx?id=568864"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dd-ven-2025-256
+  tipo: determinazione_regionale
+  estremi: Decreto direttoriale Veneto 29 luglio 2025, n. 256
+  titolo: Approvazione della modulistica necessaria alla presentazione di comunicazioni di modifica non sostanziale ai sensi
+    dell'art. 29-nonies del D. Lgs. 152/2006 per le AIA assegnate ai sensi della L. R. 12/2024 alla struttura regionale
+    competente in materia di ambiente. Attuazione dell'articolo 9, comma 2 del Regolamento regionale n. 1/2025 in materia
+    di AIA adottato ai sensi dell'articolo 22 della Legge regionale 27/05/2024, n. 12
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDecreto.aspx?id=561620"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-ven-2019-421
+  tipo: dgr
+  estremi: D.G.R. Veneto 9 aprile 2019, n. 421
+  titolo: Competenze delle strutture regionali in merito ai procedimenti per il rilascio dell'Autorizzazione Integrata Ambientale
+    (AIA). Modifica della D. G. R. n. 21 dell'11 gennaio 2018
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=392655"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - aia
+- chiave: dgr-ven-2017-819
+  tipo: dgr
+  estremi: D.G.R. Veneto 6 giugno 2017, n. 819
+  titolo: Individuazione degli agglomerati di livello regionale e delle relative autorità competenti ai fini degli adempimenti
+    previsti dalla direttiva 2002/49/CE e dal D. Lgs 19 agosto 2005 n. 194 e s. m. i in materia di determinazione e gestione
+    del rumore ambientale
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=347271"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rumore
+- chiave: dgr-ven-2025-438
+  tipo: dgr
+  estremi: D.G.R. Veneto 22 aprile 2025, n. 438
+  titolo: Individuazione delle Autorità delegate per la Valutazione d'Incidenza Ambientale (VINCA). Legge regionale n. 12/2024,
+    art. 15. Regolamento regionale n. 4/2025
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=554549"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - vinca
+- chiave: dgr-ven-2025-28
+  tipo: dgr
+  estremi: D.G.R. Veneto 14 gennaio 2025, n. 28
+  titolo: Approvazione delle condizioni d'obbligo, dei formulari (format proponente e format valutatore) e delle declaratorie
+    previste per le procedure valutative in materia di VINCA. Legge regionale n. 12/2024, art. 17. Regolamento regionale
+    n. 4/2025
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=547618"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-ven-2016-30
+  tipo: legge_regionale
+  estremi: L.R. Veneto 30 dicembre 2016, n. 30
+  titolo: Collegato alla legge di stabilità regionale 2017
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=337059"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: rr-ven-2026-2
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Veneto 12 giugno 2026, n. 2
+  titolo: Modifiche al regolamento regionale 9 gennaio 2025, n. 3 " Regolamento attuativo in materia di VAS (articolo 7
+    della legge regionale 27 maggio 2024, n. 12)"
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioRegolamento.aspx?id=584771"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: lr-ven-2016-4
+  tipo: legge_regionale
+  estremi: L.R. Veneto 18 febbraio 2016, n. 4
+  titolo: Disposizioni in materia di valutazione di impatto ambientale e di competenze in materia di autorizzazione integrata
+    ambientale
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=317689"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - aia
+- chiave: lr-ven-2023-27
+  tipo: legge_regionale
+  estremi: L.R. Veneto 17 ottobre 2023, n. 27
+  titolo: Modifiche alla legge regionale 18 febbraio 2016, n. 4 "Disposizioni in materia di valutazione di impatto ambientale
+    e di competenze in materia di autorizzazione integrata ambientale" in relazione agli impianti di piano individuati dal
+    Piano regionale di gestione dei rifiuti urbani e speciali nonché allo smaltimento o riciclaggio di carcasse o residui
+    animali e disposizioni transitorie
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=514423"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+  - aia
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: veneto
 argomento: sicurezza
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-ven-2009-2774
   tipo: dgr
@@ -171,4 +171,44 @@ norme:
   etichette:
   - calore
   - vigenza_non_certificata
+- chiave: dgr-ven-2025-739
+  tipo: dgr
+  estremi: D.G.R. Veneto 8 luglio 2025, n. 739
+  titolo: Ratifica del Decreto del Presidente della Giunta regionale 30 giugno 2025, n. 32, con il quale sono state recepite
+    le "Linee di indirizzo per la protezione dei lavoratori dal calore e dalla radiazione solare" approvate in sede di Conferenza
+    delle Regioni e delle Province autonome
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=560008"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-ven-2024-642
+  tipo: dgr
+  estremi: D.G.R. Veneto 10 giugno 2024, n. 642
+  titolo: Approvazione del "Piano Mirato di Prevenzione (PMP) silice e pietre artificiali" finalizzato alla tutela della
+    salute dei lavoratori di tale comparto
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=532294"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-ven-2007-23
+  tipo: legge_regionale
+  estremi: L.R. Veneto 16 agosto 2007, n. 23
+  titolo: Disposizioni di riordino e semplificazione normativa - collegato alla legge finanziaria 2006 in materia di sociale,
+    sanità e prevenzione
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=199593"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento: []

@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: trentino_trento
 argomento: urbanistica
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: lr-tn-2008-5
   tipo: legge_regionale
@@ -64,6 +64,45 @@ norme:
   - standard
   - titoli_edilizi
   - contributo_costruzione
+- chiave: lp-tn-2007-11
+  tipo: legge_regionale
+  estremi: L.P. Trento 23 maggio 2007, n. 11
+  titolo: Governo del territorio forestale e montano, dei corsi d'acqua e delle aree protette
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2008/05/24/007R0662/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lp-tn-2024-4
+  tipo: legge_regionale
+  estremi: L.P. Trento 15 aprile 2024, n. 4
+  titolo: Integrazioni della legge provinciale per il governo del territorio 2015, relative alla residenzialita' lavorativa,
+    e dell'articolo 4 della legge provinciale 13 marzo 2024, n. 3, relativo agli oneri della contrattazione collettiva provinciale
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2024/07/27/24R00166/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lp-tn-2021-5
+  tipo: legge_regionale
+  estremi: L.P. Trento 30 marzo 2021, n. 5
+  titolo: 'Misure urgenti di semplificazione in materia di edilizia, urbanistica ed enti locali: modificazioni della legge
+    provinciale per il governo del territorio 2015 e dell''articolo 8 della legge provinciale 27 dicembre 2010, n. 27, in
+    materia di personale degli enti locali'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2022/04/30/22R00104/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

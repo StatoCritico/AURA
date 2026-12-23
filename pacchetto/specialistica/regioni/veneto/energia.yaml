@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: veneto
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dcr-ven-2013-38
   tipo: delibera_assemblea_legislativa
@@ -272,6 +272,78 @@ norme:
   etichette:
   - aree_idonee
   - fotovoltaico
+- chiave: lr-ven-2022-24
+  tipo: legge_regionale
+  estremi: L.R. Veneto 4 novembre 2022, n. 24
+  titolo: Disposizioni concernenti le concessioni di grandi derivazioni d'acqua ad uso idroelettrico in attuazione dell'articolo
+    12 del decreto legislativo 16 marzo 1999, n. 79 " Attuazione della direttiva 96/92/CE recante norme comuni per il mercato
+    interno dell'energia elettrica"
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=488328"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - idroelettrico
+- chiave: dgr-ven-2024-335
+  tipo: dgr
+  estremi: D.G.R. Veneto 4 aprile 2024, n. 335
+  titolo: Nuovo Piano Energetico Regionale (NPER) di cui all'art. 2 della Legge regionale 27 dicembre 2000, n. 25. Adozione
+    del documento di Piano, del Rapporto Ambientale, della Sintesi non Tecnica, della documentazione di VINCA e dello schema
+    di avviso pubblico ai fini dell'avvio delle consultazioni previste dalla procedura di Valutazione Ambientale Strategica
+    ai sensi del D. Lgs. n. 152/2006 e della Deliberazione della Giunta regionale 9 maggio 2022, n. 545 in materia di Valutazione
+    Ambientale Strategica
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=528364"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: lr-ven-2020-27
+  tipo: legge_regionale
+  estremi: L.R. Veneto 3 luglio 2020, n. 27
+  titolo: Disposizioni in materia di concessioni idrauliche e di derivazioni a scopo idroelettrico
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=423144"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - idroelettrico
+- chiave: lr-ven-2025-1
+  tipo: legge_regionale
+  estremi: L.R. Veneto 10 febbraio 2025, n. 1
+  titolo: Modifiche alla legge regionale 3 luglio 2020, n. 27 "Disposizioni in materia di concessioni idrauliche e di derivazioni
+    a scopo idroelettrico" in materia di piccole e grandi derivazioni a scopo idroelettrico
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=549008"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - idroelettrico
+- chiave: lr-ven-2024-27
+  tipo: legge_regionale
+  estremi: L.R. Veneto 5 novembre 2024, n. 27
+  titolo: Disposizioni di adeguamento ordinamentale 2024 in materia di agricoltura, promozione agroalimentare, agriturismo,
+    politiche forestali, semplificazione per le imprese, energia e orto - floro - vivaismo
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioLegge.aspx?id=542008"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

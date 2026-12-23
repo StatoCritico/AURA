@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: veneto
 argomento: lavori_pubblici
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-ven-2026-486
   tipo: dgr
@@ -66,6 +66,62 @@ norme:
   - stazione appaltante
   - centrale di committenza
   - sanità
+- chiave: dgr-ven-2024-177
+  tipo: dgr
+  estremi: D.G.R. Veneto 27 febbraio 2024, n. 177
+  titolo: Approvazione del Piano d'Azione della Regione per l'attuazione del Green Public Procurement (PAR GPP) per il triennio
+    2024 - 2026
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=525285"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - gpp
+- chiave: dgr-ven-2019-1606
+  tipo: dgr
+  estremi: D.G.R. Veneto 5 novembre 2019, n. 1606
+  titolo: Approvazione del Piano d'Azione della Regione per l'attuazione del Green Public Procurement (PAR GPP) per il Quinquennio
+    2019 - 2023 e programmazione delle attività per l'anno 2020
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=407463"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - gpp
+- chiave: dgr-ven-2015-1866
+  tipo: dgr
+  estremi: D.G.R. Veneto 23 dicembre 2015, n. 1866
+  titolo: Approvazione del Piano d'Azione della Regione del Veneto per l'attuazione del Green Public Procurement (in sigla,
+    PAR GPP) per il Triennio 2016 - 2018
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=314169"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - gpp
+- chiave: dgr-ven-2017-1475
+  tipo: dgr
+  estremi: D.G.R. Veneto 18 settembre 2017, n. 1475
+  titolo: Approvazione di linee guida sull'utilizzo degli strumenti di e-procurement (Convenzioni Consip e Mepa) e di indicazioni
+    operative relative alla gestione delle procedure di acquisizione di forniture servizi e lavori al di sotto delle soglie
+    di rilevanza comunitaria a seguito dell'entrata in vigore del nuovo Codice dei Contratti (D. Lgs. 50/2016)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bur.regione.veneto.it/BurvServices/Pubblica/DettaglioDgr.aspx?id=353693"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

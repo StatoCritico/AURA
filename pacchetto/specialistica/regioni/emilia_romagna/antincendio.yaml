@@ -6,7 +6,7 @@
 # Le norme abrogate restano per riconoscere le citazioni vecchie e rimandare a quelle vigenti.
 regione: emilia_romagna
 argomento: antincendio
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dal-er-2016-73
   tipo: delibera_assemblea_legislativa

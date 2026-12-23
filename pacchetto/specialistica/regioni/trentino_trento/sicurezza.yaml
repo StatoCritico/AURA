@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: trentino_trento
 argomento: sicurezza
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-tn-2011-3014
   tipo: dgr
@@ -35,4 +35,19 @@ norme:
   - linee_vita
   - lavori_in_quota
   - vigenza_non_certificata
+- chiave: dgp-tn-2026-716
+  tipo: dgr
+  estremi: D.G.P. Trento 15 maggio 2026, n. 716
+  titolo: Decreto legislativo 31 luglio 2020, n. 101 - Approvazione definitiva della prima individuazione delle aree prioritarie
+    a rischio radon nella provincia di Trento (art. 11) e definizione delle campagne e azioni di misurazione nelle abitazioni
+    e per l'edilizia residenziale pubblica (art. 19, co. 1 e 2)
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
 fonti_aggiornamento: []

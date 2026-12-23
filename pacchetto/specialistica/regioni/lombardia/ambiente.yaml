@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: lombardia
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dd-lom-2026-17538
   tipo: determinazione_regionale
@@ -428,6 +428,416 @@ norme:
   etichette:
   - scarichi
   - vigenza_non_certificata
+- chiave: dgr-lom-2026-xii-6443
+  tipo: dgr
+  estremi: D.G.R. Lombardia 6 luglio 2026, n. XII/6443
+  titolo: Disciplina delle deroghe temporanee al rilascio del deflusso minimo vitale/deflusso ecologico e disposizioni in
+    materia di risparmio idrico
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWBPWS7gdEF5QACrjDzZYNq+ALjp2e/0uAdgHhxuXKHB20UEhylZyyfK/ca6XJo6yd8ERihbYSVGyh5JkGZWaAD1xdVsLOjMMNk6nuztPjgt3pMbS7zd7l+wAAACApABOsn6goLgon44GD8FqcIsm719UlCCxSa/ZLOZLuvKbNOYfdGqqsJQIQGTwrvceSmXWzZMm57MZFhu6UEPsN8VXDQ9lGwzabm97Ie/zUAZRFe1Lunm+xcdX2U8455PNx5KfVj/OJxh5zjrKdAeOci2mm7o3uOpwiA98MiprLKkAAAAI3Btajv4IpeY="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: dgr-lom-2020-xi-3380
+  tipo: dgr
+  estremi: D.G.R. Lombardia 14 luglio 2020, n. XI/3380
+  titolo: Determinazione delle soglie di attivazione degli scenari di severita idrica nei sottobacini di interesse regionale
+    per l'autorizzazione di deroghe temporanee agli obblighi di rilascio del deflusso minimo vitale/deflusso ecologico
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWDtBpSzDREL+x4wsagfdT9PUMcXUtSKH8q/24xXNp5lwKbC9O+wRWxlChn4WLUuVOEJ+G6ELNL3nvFR/URc4sk5scC5TbiX3gC2q9UWm29tZUNMDv0GXMvAAAACAQFiM9QP35pw3SnZiLqkVn/lByzTvyIXxaMyvfaQXMz0k5c3uzyrlps1OfFGVD/ISWxqvneVt334jxAJLC9qk5JehR/8TFKB8+qfQ/fF5hYIjXgl6gh7VccWLa2S4F2xNGdcxbegz3j31gJhp8jyz3s01FA9dZXO6f0614vkoh8QAAAAI3H6ipoPcSX4="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: dgr-lom-2025-xii-5444
+  tipo: dgr
+  estremi: D.G.R. Lombardia 1° dicembre 2025, n. XII/5444
+  titolo: 'Zonizzazione del territorio regionale per la valutazione della qualità dell''aria ambiente ai sensi dell''art.3
+    del decreto legislativo n. 155/2010: approvazione della zonizzazione per la protezione della vegetazione e degli ecosistemi
+    e aggiornamento della zonizzazione per la protezione della salute umana'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWEqCmedHarw/aVHrZVKg0KxUMEQCdZE7+3xcK5ZVj8qWs7nvxqYsHuUc15gaIh4J2Oq+rUv5bK9RTshyB/FP9gVjDt67wCZjx5hyFzgPWPd0gCjdjzcGz/QAAACAbr+YTkC1G5c7rRDcXmzkTEa8Hw5CWY2tJtQa59/27S+/T99ASz2YWd1R3Epx6SqgT/MvJ/E6G2tU7OeqPpepZs243Ijf17Nq05Adyi8S6Gv1YnPlnRGJpatfX49y2n5f8jra1GZ2dSN1klaifjb/aZ2j6Bsol+Iksciqdi3h6fMAAAAICV76HwTbvPQ="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - qualita_aria
+- chiave: lr-lom-2025-11
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 18 luglio 2025, n. 11
+  titolo: 'Legge per il clima: norme per la mitigazione e l''adattamento ai cambiamenti climatici. Modifica alla l.r. 26/2003'
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/01/10/25R00359/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - clima
+- chiave: lr-lom-2008-31
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 5 dicembre 2008, n. 31
+  titolo: Testo unico delle leggi regionali in materia di agricoltura, foreste, pesca e sviluppo rurale
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2009/05/02/009X0210/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lom-2026-xii-6072
+  tipo: dgr
+  estremi: D.G.R. Lombardia 27 aprile 2026, n. XII/6072
+  titolo: Approvazione delle misure di gestione dell'inquinamento diffuso delle acque sotterranee nell'area del nord milanese
+    ai sensi dell'art. 239 comma 3 del D.Lgs. 152/2006 e ss.mm.II. e del programma regionale di bonifica delle aree inquinate,
+    approvato con D.G.R. n. 6408 del 23.05.2022
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWMOmN+NVp4ZIJxUtONDM60Hg5KR/IY5g6A19m6k2eEohX+1Ou939R1CQy5TrXZPF9F1GELu9W8jqyVH6jvph39ciqyxrFJiVIUlfkuDoPpLsVY/T6DkmiqQAAACAsgrzNUBPdt8yo4mvoROiS/9TsEsNW9JeqyVogxdtGnLPR1rYjKYXgOZ8nr9h82YuBEmwrbGeeYhD7XCKT3yvWGgI19kPSJ75EIM0EiB5w1M8Omttz2gdSDjjfEbPtj9CQiNPWrG/e/D0oCmalBruTlDn6LuMm7vfEfOnrj1RR2UAAAAIq8QrKVGlMmQ="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+  - bonifiche
+- chiave: dgr-lom-2025-xii-5478
+  tipo: dgr
+  estremi: D.G.R. Lombardia 9 dicembre 2025, n. XII/5478
+  titolo: Approvazione di criteri e procedure relativi alla valutazione e al controllo per la realizzazione di interventi
+    e opere di cui all'articolo 242-ter comma 3 del D.Lgs. 152/2006 nei siti oggetto di procedimento di bonifica non ricompresi
+    nei siti di interesse nazionale e individuazione delle categorie di interventi che non necessitano della preventiva
+    valutazione
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWN5ij7BGxGcfzNcM5N+T5AcpEGQE2PVdr5FlZomdIs6VDWBWPRun+zt8+qCJhPlxg3uBWFzeKOwn8QMSAGIgSWZXI2xqfOBx95PhQSjBIXTE/6zxmi0//MAAAACAKDIroVaI++Yi9/NVgNw4FVpWVeh/u7Fyb42Fm9HxU7LJz/lCEoMINWyrecQGyhJbWMB5Kkoy0oXkSCSvJD71/Y9oj/XrxwoDGh0F9a6T6+2IhwaYrHbxH3DPIUCUzC+y+VJLFjWI/WU8WZtPAayBqmV4dzZ6dN/+JFkQU+gMcjMAAAAIfJj1fP4+rfY="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: dgr-lom-2024-xii-2669
+  tipo: dgr
+  estremi: D.G.R. Lombardia 1° luglio 2024, n. XII/2669
+  titolo: Approvazione delle modalità di gestione, accesso e utilizzo del portale siti contaminati psc-agisco gestito da
+    ARPA Lombardia e Regione Lombardia
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWHaKbWYvBtlcih4S56rHxcsm2Ga/WqYRWFMAIvbxe2CIhV7qnXMA94CrAuZLPYy9BIVuHybdv/IBJx7T89fZU25+eR63O15BDA9JUTZdeBqevxKTc2yYYKIAAACAAvoTzlQ/NGzhxW9+MqjhwPBDa+w7wy2PfV0hICz3LtswPTli0gFPSidDyMzeyMtrcsnMeajCUmRfYELTRcGoq3ZT6pR6hDyTu7mU++Zjqlbpcl3pp4KXisBNwxY7Lfaiv5E/+q7jsq3ZMeGBBis2hKOoik9aMn+B3XxLmLrKLW0AAAAIn1DniQtF8FM="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lom-2024-xii-1853
+  tipo: dgr
+  estremi: D.G.R. Lombardia 5 febbraio 2024, n. XII/1853
+  titolo: Legge regionale 10 ottobre 2023, n. 3, conferimento ai comuni di funzioni in materia di bonifica di siti contaminati.
+    approvazione delle modalità per l'esercizio delle funzioni regionali di indirizzo, coordinamento, controllo e supporto
+    tecnico-amministrativo ai comuni
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWGNTF02/MB6a7G/NDqSDCnZUBTZQqWq0D0AkpYAHWxkiU7sZCWOuDvO1jKLXq1/rxuiD2SAcdHsjzYw6DYgk7AZptg0QLxHU5m4LA6FDQXzRh05KalK9ySEAAACAgxkBf13LaAF5YjhAUZeD/sK8TjgFb4SbECKTa6+SidZztorlUwP9Q3b5PPV9b8jjE4d7kxyDk+johrBkQxJ13HWVotNaV8CUwCLitSuea89jmS4B1df7LyuVvuwQ8sRJ9XUgn9Cte2oy7WS2U/A1QInrm9wGEmRhoUpA3fKNpK0AAAAImViRNpDrKfg="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: dgr-lom-2023-xii-814
+  tipo: dgr
+  estremi: D.G.R. Lombardia 31 luglio 2023, n. XII/814
+  titolo: Realizzazione degli interventi di bonifica ai sensi dell'art. 250 del D.Lgs 3 aprile 2006, n. 152 - prima programmazione
+    economico-finanziaria 2023
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWBhO8asAajpda0K5inQxF6hgwqBXMIctPKCN/GHt5JltFamNcJ97UzeAv/pIxWaFEu03obeUMhbVWlVa8FF7gfHz9WdogpSiAf5EP2fJTF0h+ddIMv3tFfYAAACAk1pRIjt6O04RuZkQnxoVtLnOykm+0BXq+oSyDidqzk2ae/I5ArTsdWGfR/5O7Rks/JBHrs/Jk5UjjNfDm5dxHEdNqAvAP/4LyHdY/JQ6povFCiEp+mhK2/zmvLH2nLuFf9+Fl3ZB2wtg6d1Z57zFRwLd8VL/apPo2IjYsXO3EEQAAAAIYsBIUJ1nzn4="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - bonifiche
+- chiave: lr-lom-2006-30
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 27 dicembre 2006, n. 30
+  titolo: Disposizioni legislative per l'attuazione del documento di programmazione economico-finanziaria regionale, ai
+    sensi dell'art. 9-ter della legge regionale 31 marzo 1978, n. 34 (Norme sulle procedure della programmazione, sul bilancio
+    e sulla contabilita' della Regione) - Collegato 2007
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2007/08/25/007R0062/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-lom-2025-18
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 9 dicembre 2025, n. 18
+  titolo: Seconda legge di revisione normativa ordinamentale 2025
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/05/30/26R00040/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-lom-2024-11
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 23 luglio 2024, n. 11
+  titolo: Prima legge di revisione normativa ordinamentale 2024
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2024/12/14/24R00301/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-lom-2024-12
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 23 luglio 2024, n. 12
+  titolo: Legge di semplificazione 2024
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2024/12/14/24R00302/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-lom-2025-7
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 30 maggio 2025, n. 7
+  titolo: Prima legge di revisione normativa ordinamentale 2025
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/12/06/25R00205/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-lom-2025-13
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 7 agosto 2025, n. 13
+  titolo: Assestamento al bilancio 2025-2027 con modifiche di leggi regionali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2026/01/24/25R00362/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-lom-2024-21
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 30 dicembre 2024, n. 21
+  titolo: Disposizioni per l'attuazione della programmazione economico-finanziaria regionale, ai sensi dell'art. 9 ter della
+    l.r. 31 marzo 1978, n. 34 (Norme sulle procedure della programmazione, sul bilancio e sulla contabilita' della Regione)
+    - Collegata 2025
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/06/14/25R00013/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lom-2025-xii-5469
+  tipo: dgr
+  estremi: D.G.R. Lombardia 9 dicembre 2025, n. XII/5469
+  titolo: Approvazione del documento linee guida per la prevenzione delle esposizioni al gas radon in ambienti indoor. aggiornamento
+    del quadro normativo, scientifico ed epidemiologico
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWEkB8cEeuhN/9pVPFDjj97Ba/LFZDpeGC2kyy8KGfTCtKhPyLoEg0QyYDp30FEDU5W45X1bTY8wFx07JlzXckLgXYCpLXzfjyZOu6bMJFfhFUsx8fatTVVAAAACAZtHOaZSYMLu1qN13jS2wDmPdDM4od9+mvTIZxKQR1Odmyouy+cn5Y/QZjY5roCbSDOo1fXVEH2MyMcMpyyGPNUahysSQ7JaTfhHrCkdiB2L3pkKRn1uvbyUQEVHMpLhGfb5t5FRLxYkwuBN7D1XuBnnHFCu+8gvdp9Rc7ABb/eoAAAAIHkg3+/fHdok="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: dgr-lom-2025-xii-3866
+  tipo: dgr
+  estremi: D.G.R. Lombardia 3 febbraio 2025, n. XII/3866
+  titolo: Istituzione del servizio telematico di gestione radon indoor (ge.r.i.) integrato nel sistema informativo regionale
+    della prevenzione (ai sensi dell'art.66 terdecies L.R. 33/2009, art. 18 del D.Lgs 101/2020)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWODiUoCR19/D/eOUwYen8GbjRfvyEvoXLV76eT+bF03DjYwFGHwF4kORVhQTmauLZom+AljYteqWf4rhTisHc8JaZ/C9Li29/+eNevZIlgGOQQoq6gGwYAkAAACAjMdB252KxCDj3HPP0x3xxMe/LpIaom1WBzLgGaNE6sXdVrqmTx8VBAwayepL7Oiyt//RFiNNP8VDoi0CBhXiDXM272/y9x+xGGj9qjwImznQ5SeVi2MO9YufEgDv1cRNwJqNTCbEJ7PUS4q7G0WWIsKudOEaXk8zuAp6WwC1NjoAAAAI7E08iNtf2sQ="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: dgr-lom-2023-xii-508
+  tipo: dgr
+  estremi: D.G.R. Lombardia 26 giugno 2023, n. XII/508
+  titolo: Prima individuazione delle aree prioritarie a rischio radon in Lombardia ai sensi dell'articolo 11 comma 3 D.Lgs.
+    101 del 31 luglio 2020
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWCFH9oUoWqzdlDoG7W1ycHjZysgEJ8u21gIc4rTsufQ+9iniUYQNu+UTxqjYCcmOsCMMfC5lOhnlsbMx2NMkrPrrLtiwWld9qEWKthUl3W/Bg7jh+7hfNWAAAACAIoj4oBrdY2Z/F5k9yU4eb//NZ1CWXoQbFamvQehprmJdEhW4kI52ZMMzisGAP1yPwbDPOPYCZqiaB8Umn5tRxLMUZZIHGNTDJMz96ok8LnuSvKYjlGr5aNsSEk5l2V2B0Ebs5elfUN5a2a35UNcoLPUBioF422FL0UH5dYHc0kkAAAAIlL290XBbRn8="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: dgr-lom-2025-xii-5441
+  tipo: dgr
+  estremi: D.G.R. Lombardia 1° dicembre 2025, n. XII/5441
+  titolo: Indirizzi per l'applicazione della decisione di esecuzione (UE) 2022/2508 sulle migliori tecniche disponibili
+    (bat) per l'industria tessile
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWGodaY/MtDbdWg66iYXrlP4ZUFXy8XXENI+ahBkXw0AyUB2hqHotQ+unj0wKn1W2KmAoyLw6ozfdFQvkNNJGBlbo3MVqqEL0TDsW5jPt3AALrxhmN85y3XQAAACAeGsmauvUJE7gqrsDXJ8f7hUcw0sJaRvyiVChuc1sCAo6DFw3q4TelGfta7aFNFj4wwaThqwU4qhHAODpyHjanYvKAEazF9FNmjDBPpGxWBs2OhZj4lHY8GfAv7IfD65eztBqH4zYClnzHONjJs0ZJzmBRQ2A4BbOJ8ZW1v/v9psAAAAIPnWIpPS0kdQ="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lom-2025-xii-5379
+  tipo: dgr
+  estremi: D.G.R. Lombardia 24 novembre 2025, n. XII/5379
+  titolo: Iindirizzi per l'applicazione della decisione di esecuzione (UE) 2022/2427 sulle migliori tecniche disponibili
+    (bat) per i sistemi comuni di gestione e trattamento degli scarichi gassosi nell'industria chimica
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWBltF9s6XJ8J0EcizBs8764uutbpr2r0vOnk7QdDbH09Fe8ejwC5+WorciAc7anYkm88wFL9+nHU7W1k8oxDn6wYVwdcRiG/VY7ARBqQKXvPgXEEiKVki6AAAACAJvwgQas5QI8WrBsw7HeDx5UZSy/WIoGcTSw6m7Q7dGtvfmEQU2ol47BazCX7M+LS17kDOrfroxOrL4ehj4G6ttWfaX/DSRjpkr2frK+f94X7DcNu7xHoK/Qy8dl01LXwK5/7bpURDv+rhcDDl1dqY94OrQmg6ohK2TvJfPB6gTAAAAAIirbTkFsWmVc="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lom-2024-xii-3585
+  tipo: dgr
+  estremi: D.G.R. Lombardia 9 dicembre 2024, n. XII/3585
+  titolo: Indirizzi regionali per l'applicazione delle conclusioni sulle migliori tecniche disponibili (mtd-bat) di cui
+    alla decisione di esecuzione (UE) 2022/2110 per l'industria di trasformazione dei metalli ferrosi per le installazioni
+    soggette ad autorizzazioni integrate ambientali (a.i.a.)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWDGLyeYAGvaHUiVd0I3n0whos4hODqH3bF8jLpIZlkzrE57Z65Q4NMxpLmQbpzGgi1KGkimyWPWfu+4a0w+B0pkUCcg4keq71MrTKJ5n/JKQH+G4JPHMjdIAAACAQYxQBa8GKy9Q8offlNw6u4OltOk0zTpZLVRF0SmSwx0/SLjn3mSVRWdxGxBCb/9JN+Bqbcftp1sZCe+vLEyJajBU3hQfE27V7PEF0nsXUvbMsatarzisERJeM6zCrJQKxfEOKXQklPfDp1Y4GFZLys29l1lzV1KB5SR2AE37Wr8AAAAIxo6aTiBpKog="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - aia
+- chiave: dgr-lom-2025-xii-4768
+  tipo: dgr
+  estremi: D.G.R. Lombardia 22 luglio 2025, n. XII/4768
+  titolo: Definizione delle modalita e dei criteri di dettaglio relativi alle ispezioni degli stabilimenti a rischio di
+    incidente rilevante di soglia inferiore ai sensi dell'articolo 4, comma 7, della legge regionale 21/2024
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWADlHdB4Gp3neOGER7TR2Fnu2ZNnqkEja0zajhxIvhMRWMgP78SrxChl0ZjshB9/GB7wAd1KDvbblxb7eDbqz3sB55f2qqySpjlMTnHRZRjMJcB6dGU/WYQAAACAlCGMFA2TIQsIYZMw7GpE8TA1hEynQryQ2IKxCeNtoNmlpukNa2oclKloOL1epYzvB1seoyKvuzazbhvGZhDk7gpCuQSNRv0uvbxEXuUNiBZJwghzIiXAS0OGeyD7nHAdO1Om7ybMw/1joDgbbq5GVey6PjxGrM9EAtEMkSWyD8EAAAAI3AToXbHicFM="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - seveso
+- chiave: dgr-lom-2020-xi-4025
+  tipo: dgr
+  estremi: D.G.R. Lombardia 14 dicembre 2020, n. XI/4025
+  titolo: Semplificazione dei criteri tecnici per la redazione della documentazione di previsione d'impatto acustico per
+    le attivita di manutenzione e riparazione di autoveicoli, motocicli, ciclomotori e biciclette. modifica ed integrazione
+    dell'allegato alla deliberazione di giunta regionale 8 marzo 2002, n. vii/8313
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWP4U4tVa20Kb4nr0o3xxdTJBAqO5LkFKciGQLhCsywqCJ+pF0XBWEj9DGS2P4dyTGEZCe5TZyTrAGE0NV7UlpfITl10WTIDmUOyuu/Esgvrq9I2uKl8d2FEAAACAInMLzmAg4EFTyk6V4H7CmzfNjnYc7TC4ezZb2siN790SA0B+4MfIeegxAw1MYWtRqxqheAL5fdWk42GCLoTLDqgPWjyGfvdjPh1pF67FYjuy1czH9rsJU19hJauC+vkdVyZzhMEV+Vm8FsWgP2QBWhdsB3hQJ0jvIKYFBoA6YsoAAAAIiDD/a6HNYzo="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - rumore
+- chiave: lr-lom-2024-3
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 5 febbraio 2024, n. 3
+  titolo: Disposizioni regionali per la promozione delle azioni di sostenibilita' del sistema agroalimentare realizzate
+    dai distretti del cibo
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2024/05/04/24R00135/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-lom-2010-5
+  tipo: legge_regionale
+  estremi: L.R. Lombardia 2 febbraio 2010, n. 5
+  titolo: Norme in materia di valutazione di impatto ambientale
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2010/11/27/010R1239/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: dgr-lom-2025-xii-5442
+  tipo: dgr
+  estremi: D.G.R. Lombardia 1° dicembre 2025, n. XII/5442
+  titolo: Definizione dei contenuti del piano di monitoraggio ambientale dell'attività estrattiva di cava ai sensi dell'articolo
+    12, comma 19, lettera e) della L.R. 20/2021
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWKz4nt0Nr4XPEcO9FwKIzw3+1IWX5XV02vGnrHqLCB8+RVDOiagKP2T+JXNW8hDMUCWqxmb8VC+IucWULm9gvm4MrT0+oF1wQ9eDMn/QVO3vna8WX6dmlvUAAACAh7p25fEHUzf3zRO1FWcKFh/dzGymwQ1Kdl+IbfIlOOKjBQvt6baeQqC3jSfuzuzBSD6BDanGEa64f5SMyr6Lc7rGBtNNJayZASeWF58O0nSofKo0us5WQgLjRP3wzl2PLlChLqZ2KhpAka2kI4Nirx22gvKusrwxJxN+PLeTdK8AAAAIETD8vr7QFdY="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lom-2025-xii-4846
+  tipo: dgr
+  estremi: D.G.R. Lombardia 28 luglio 2025, n. XII/4846
+  titolo: Nuova procedura per l'approvazione dei piani delle attività estrattive (pae) e delle relative valutazioni ambientali
+    (VAS e VINCA) in attuazione dell'art.10 della legge regionale 8 novembre 2021, n. 20
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWGdq0se3H5TP8rEMX/6shp157SKeIa003ZOC70R4EzO4s2JlE9YOUYi660TJtDlcZ3tZRLwHbVk9lP/qeXKM14KGC0gs59Y995AzoLb6IJAoiaPoiU+LxiwAAACAhDk1y3Dt2VHQBQUGs1heE6zPc86gt1TII1A0f27v2nO5diLtiddez3amLYuLeY3SKHbKziHZxrhE0mRBbp72auIdcQ3wvUa7P8/sE6mxooDkXcC/AbhZouHGVGv8LCL3iJ0FsCGnGdbe1NgQDGQ0YDc/4K6aPtWmARZHmdWxl5AAAAAIx6GstaiL7vc="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
+- chiave: dgr-lom-2024-xii-3095
+  tipo: dgr
+  estremi: D.G.R. Lombardia 23 settembre 2024, n. XII/3095
+  titolo: Aggiornamento della procedura per l'approvazione dei piani territoriali di coordinamento (ptc) dei parchi regionali
+    e delle relative valutazioni ambientali (VAS e VINCA) in attuazione dell'art.6 della legge regionale 23 luglio 2024,
+    n. 12 (legge di semplificazione 2024)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWK/ZhEsmUaMfK17U4M64wDCeISKr0UZMsraeQGkA0MIdQ2yVseLXfI9+vqF4xSRkH4gPoh5tMt0ki23cME1rZNhp0ZImh/BrHoCGJ6uloKvwvAYTWOxJgHsAAACAcXsWtsFPYIGLy2dYPLkqjZ/QogJ2kgKCYnOJxQ1egaE+/cfsYhciiB4GtrWEU/W6WLeu8hdogOylAol4I/fu87bsNZbSwPTf4CpaRrBZcOMFWSnCfvmOH/5swen6TFnSl97j1TFUXd4nXdc02gc5guiD8LI5EVA66CAILXWpzdkAAAAI4EEJTViHfP8="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - via_vas
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: lazio
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dcr-laz-2001-45
   tipo: piano_regionale
@@ -228,6 +228,35 @@ norme:
   etichette:
   - geotermia
   - vigenza_non_certificata
+- chiave: lr-laz-2023-20
+  tipo: legge_regionale
+  estremi: L.R. Lazio 7 dicembre 2023, n. 20
+  titolo: Disposizioni in materia di concessioni di grandi derivazioni d'acqua a scopo idroelettrico in attuazione dell'articolo
+    12 del decreto legislativo 16 marzo 1999, n. 79 (Attuazione della direttiva 96/92/CE recante norme comuni per il mercato
+    interno dell'energia elettrica) e successive modifiche. Legge regionale di adeguamento agli obblighi europei
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.consiglio.regione.lazio.it/consiglio-regionale/?vw=leggiregionalidettaglio&id=9473&sv=vigente"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - idroelettrico
+- chiave: dgr-laz-2024-1024
+  tipo: dgr
+  estremi: D.G.R. Lazio 28 novembre 2024, n. 1024
+  titolo: Individuazione della Direzione Ambiente, Cambiamenti climatici, Transizione energetica e Sostenibilità, Parchi
+    quale struttura amministrativa preposta a svolgere la funzione di Autorità Procedente per
+  breve: null
+  urn: null
+  celex: null
+  url: null
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - clima
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: valle_d_aosta
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dcr-vda-2024-3360
   tipo: piano_regionale
@@ -194,6 +194,58 @@ norme:
   sostituito_da: null
   etichette:
   - incentivi
+- chiave: lr-vda-2022-3
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 28 aprile 2022, n. 3
+  titolo: Legge di manutenzione dell'ordinamento regionale per l'anno 2022 e disposizioni urgenti
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2023/01/14/22R00500/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-vda-2024-12
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 29 luglio 2024, n. 12
+  titolo: Primo provvedimento di variazione al bilancio di previsione finanziario della Regione autonoma Valle d'Aosta/Vallee
+    d'Aoste per il triennio 2024/2026. Modificazioni di leggi regionali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/11/08/25R00348/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-vda-2014-13
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 19 dicembre 2014, n. 13
+  titolo: Disposizioni per la formazione del bilancio annuale e pluriennale della Regione autonoma Valle d'Aosta (Legge
+    finanziaria per gli anni 2015/2017). Modificazioni di leggi regionali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2015/02/28/15R00058/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-vda-2012-26
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 1° agosto 2012, n. 26
+  titolo: Disposizioni regionali in materia di pianificazione energetica, di promozione dell'efficienza energetica e di
+    sviluppo delle fonti rinnovabili
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2012/10/27/012R0639/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - fer
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

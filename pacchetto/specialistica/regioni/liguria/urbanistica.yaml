@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: liguria
 argomento: urbanistica
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: lr-lig-1983-29
   tipo: legge_regionale
@@ -150,4 +150,17 @@ norme:
   etichette:
   - rigenerazione
   - consumo_suolo
+- chiave: lr-lig-2026-13
+  tipo: legge_regionale
+  estremi: L.R. Liguria 23 ottobre 2026, n. 13
+  titolo: Modifiche alla legge regionale 6 giugno 2008, n. 16 (disciplina dell’attività edilizia) concernenti semplificazioni
+    in materia edilizia e adeguamento alla disciplina statale di principio
+  breve: null
+  urn: null
+  celex: null
+  url: "https://lrv.regione.liguria.it/liguriass_prod/articolo?urndoc=urn:nir:regione.liguria:legge:2026-10-23;13&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento: []

@@ -125,6 +125,24 @@ class Testi(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(ctx.check_hostname)
         self.assertFalse(ctx.verify_flags & ssl.VERIFY_X509_PARTIAL_CHAIN)
 
+    def test_certificati_intermedi_nel_repository(self):
+        """Fino al 23/12/2026 .gitignore (*.pem) lasciava fuori il file: sul server il giro si fermava subito."""
+        import subprocess
+        from pathlib import Path
+        from unittest import mock
+
+        from common.specialistica import raccoglitori as R
+
+        testo = R.CA_INTERMEDI.read_text(encoding="utf-8")
+        self.assertIn("BEGIN CERTIFICATE", testo)
+        self.assertNotIn("PRIVATE KEY", testo)
+        radice = Path(__file__).resolve().parents[2]
+        if (radice / ".git").exists():
+            esito = subprocess.run(["git", "check-ignore", "-q", str(R.CA_INTERMEDI)], cwd=radice)
+            self.assertEqual(esito.returncode, 1, "ca_intermedi.pem è escluso da .gitignore")
+        with mock.patch.object(R, "CA_INTERMEDI", radice / "non_esiste.pem"), self.assertLogs(R.log, "WARNING"):
+            R.contesto_tls()  # senza il file si va avanti
+
     async def test_pagina_vuota_202(self):
         ind = self._ind(lambda r: httpx.Response(202))
         with self.assertRaisesRegex(ValueError, "202"):
@@ -221,7 +239,7 @@ class Scaglioni(unittest.TestCase):
 
 
 class ElenchiDiTutteLeRegioni(unittest.TestCase):
-    """Pacchetto 2026.12.7: due argomenti nuovi e gli elenchi delle 21 regioni e province autonome."""
+    """Dal pacchetto 2026.12.7: due argomenti nuovi e gli elenchi delle 21 regioni e province autonome."""
 
     @classmethod
     def setUpClass(cls):

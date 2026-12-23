@@ -32,6 +32,7 @@ pubblici, reindirizzamenti verificati, dimensione massima); il client non usa pr
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 import ssl
 from dataclasses import dataclass, field
@@ -42,6 +43,8 @@ import httpx
 
 from common import rete
 from common.ricerca import normalizza
+
+log = logging.getLogger(__name__)
 
 TIMEOUT = 30
 CA_INTERMEDI = Path(__file__).resolve().parents[1] / "ca_intermedi.pem"
@@ -122,10 +125,13 @@ class Contesto:
 def contesto_tls() -> ssl.SSLContext:
     """Verifica dei certificati come sempre, più i certificati intermedi che alcuni siti regionali
     dimenticano di inviare (ca_intermedi.pem): servono solo a completare la catena, che deve comunque
-    chiudersi su una radice già attendibile."""
+    chiudersi su una radice già attendibile. Senza il file si va avanti: falliscono solo quei siti."""
     ctx = httpx.create_ssl_context()
     ctx.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
-    ctx.load_verify_locations(cafile=str(CA_INTERMEDI))
+    try:
+        ctx.load_verify_locations(cafile=str(CA_INTERMEDI))
+    except OSError as e:  # file mancante o illeggibile: non deve fermare tutto il giro
+        log.warning("Certificati intermedi non caricati (%s): %s", CA_INTERMEDI.name, e)
     return ctx
 
 

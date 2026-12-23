@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: valle_d_aosta
 argomento: impianti
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-vda-2012-2082
   tipo: dgr
@@ -114,6 +114,20 @@ norme:
   sostituito_da: null
   etichette:
   - impianti_termici
+- chiave: lr-vda-2024-16
+  tipo: legge_regionale
+  estremi: L.R. Valle d'Aosta 29 luglio 2024, n. 16
+  titolo: Disposizioni in materia di stazioni radioelettriche e di postazioni di radiotelecomunicazioni. Modificazioni alle
+    leggi regionali 4 novembre 2005, n. 25, 12 marzo 2002, n. 1, e 28 ottobre 2021, n. 30
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2025/11/15/25R00352/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - campi_elettromagnetici
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

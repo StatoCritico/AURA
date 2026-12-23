@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: toscana
 argomento: sicurezza
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-tos-2012-1022
   tipo: dgr
@@ -271,6 +271,57 @@ norme:
   etichette:
   - linee_vita
   - lavori_in_quota
+- chiave: lr-tos-2023-35
+  tipo: legge_regionale
+  estremi: L.R. Toscana 2 agosto 2023, n. 35
+  titolo: Disposizioni in materia di prevenzione dello stress termico nei luoghi di lavoro. Modifiche alla l.r. 28/2019
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2023-08-02;35&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-tos-2021-808
+  tipo: dgr
+  estremi: D.G.R. Toscana 2 agosto 2021, n. 808
+  titolo: Recepimento “Linee di indirizzo per l’attività di vigilanza sulle attrezzature - Direttiva Macchine 2006/42/CE
+    e D. Lgs. 17/2010 - Titolo III del D. Lgs. 81/08 - Indicazioni procedurali per gli operatori dei Servizi di Prevenzione
+    delle ASL/ARPA
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www301.regione.toscana.it/bancadati/atti/Contenuto.xml?id=5298832"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-tos-2021-18
+  tipo: legge_regionale
+  estremi: L.R. Toscana 4 giugno 2021, n. 18
+  titolo: Disposizioni per la tutela e la sicurezza del lavoro dei lavoratori organizzati mediante piattaforme digitali
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2021-06-04;18&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-tos-2017-55
+  tipo: legge_regionale
+  estremi: L.R. Toscana 5 ottobre 2017, n. 55
+  titolo: Disposizioni in materia di tutela dall’amianto. Modifiche alla l.r. 51/2013
+  breve: null
+  urn: null
+  celex: null
+  url: "https://raccoltanormativa.consiglio.regione.toscana.it/articolo?urndoc=urn:nir:regione.toscana:legge:2017-10-05;55&pr=idx,0;artic,1;articparziale,0"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

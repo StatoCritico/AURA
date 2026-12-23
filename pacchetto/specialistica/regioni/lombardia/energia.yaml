@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: lombardia
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dd-lom-2017-3490
   tipo: determinazione_regionale
@@ -453,6 +453,47 @@ norme:
   etichette:
   - geotermia
   - vigenza_non_certificata
+- chiave: dgr-lom-2026-xii-6645
+  tipo: dgr
+  estremi: D.G.R. Lombardia 3 agosto 2026, n. XII/6645
+  titolo: Definizione delle priorità insediative ed energetico-ambientali dei centri dati, dell'applicazione delle misure
+    premiali e dei contenuti della relazione energetica ai sensi degli artt. 2 c.2, 3 c.1 e 4 c.5 e 6, della legge regionale
+    3 giugno 2026, n. 11 "disposizioni in materia di insediamento di centri dati"
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWPGwvWhbvUj5CgfZzVodLRCVBNRsIWbSr+sv0kd4+MmGsCDeV1Iq6NvrCjzT5xZjCd1U1Qlnw3Ch2hOw7BMeIu/okYs68cI9djguGZbSBZoudul78wXO1bIAAACAisrMEyFokNm+Awt2Q5a3MdimzP5nu1gc/ofFGZmPc3esD+RmJVp+YNT1ocKc5A5OX12nKelGFFF8yoqvcSn7EUt3s+JqbJ1/T+nMkep3ol2g9KZ7nfkZHc+q324o8KSEjTB6vds6wflha4+6phuofqG1FHZnCOvIq62N6reano0AAAAIOwx/Y+8u9Aw="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lom-2026-xii-6646
+  tipo: dgr
+  estremi: D.G.R. Lombardia 3 agosto 2026, n. XII/6646
+  titolo: Linee di indirizzo tecnico-amministrativo per la gestione dei procedimenti unici volti al rilascio delle autorizzazioni
+    ai centri dati (o data center), ai sensi dell'art. 4 comma 8 della legge regionale 3 giugno 2026, n. 11 disposizioni
+    in materia di insediamento di centri dati
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWHiSrJ5HjSe1/60ahakTpH28bgSPA12+L4eXGGECll3jDMOrPLJAgKSyvbR5BWUVx0lC4Ro1jTMC3JklOMPCqjkCrANDRamQiU4NqiyJBz6pBeN+HOD13RoAAACAD0DmDmusJIFk+gD+PMzIDhyCGK85bCQZ1nyaYPRPauehnsRrVvf9g1sH4YEZUqSkIqCB6Wva2+eAWW3OQjBPRVUS/Lp7WNMn5J2HKKQfU5B1k0dVMFQfYsUasgfDMVmkKcKpVw0NK4z9i/81qSUJ7GKyd4fktC7oJwXAhZ3MpqQAAAAI53PZGsHLkSo="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-lom-2024-xii-2783
+  tipo: dgr
+  estremi: D.G.R. Lombardia 15 luglio 2024, n. XII/2783
+  titolo: Approvazione di indirizzi in merito all'installazione di impianti agrivoltaici nelle aree agricole
+  breve: null
+  urn: null
+  celex: null
+  url: "https://areadocumentale.servizirl.it/atti/download/AAAAWD/At5xy7aPzK4L097WRr3yRbcUC47X+vaMAp8uKZZMdMyiAiFxWrrN19cCjWTTWUEnHh9YspPwIxdAB3E9KtmKeZxUu/3lDs7Ulzx9cXdpqiScADEViiOgAAACAhqanE2YJDD6AzBGFVC/7LqS07zxI9jiyE4fzeJ+kgVPhhmfcsHhaVF8LBd5bv+tz0JEdqwfxRtNLpAnDtcIumnuov1Boirlauphjdq9WUlcroNYYRlTjgZ7yqjH/t2qKvPGwQR7zSfFkT6gltJvji2b6QHmbGdRPaMbKyJcglfAAAAAI3lMJoYZig48="
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - fer
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

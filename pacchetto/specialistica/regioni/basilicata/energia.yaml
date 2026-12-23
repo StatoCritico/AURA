@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: basilicata
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-bas-2015-903
   tipo: dgr
@@ -252,4 +252,16 @@ norme:
   sostituito_da: null
   etichette:
   - impianti_termici
+- chiave: lr-bas-2022-28
+  tipo: legge_regionale
+  estremi: L.R. Basilicata 23 agosto 2022, n. 28
+  titolo: Misure regionali di compensazione ambientale per la transizione energetica e ripopolamento del territorio lucano
+  breve: null
+  urn: null
+  celex: null
+  url: "https://atticonsiglio.consiglio.basilicata.it/AD_Elenco_Leggi?Codice=1966"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento: []

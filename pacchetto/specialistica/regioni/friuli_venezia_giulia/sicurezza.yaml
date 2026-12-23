@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: friuli_venezia_giulia
 argomento: sicurezza
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-fvg-2025-932
   tipo: dgr
@@ -73,4 +73,30 @@ norme:
   etichette:
   - amianto
   - rifiuti
+- chiave: lr-fvg-2005-18
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 9 agosto 2005, n. 18
+  titolo: Norme regionali per l'occupazione, la tutela e la qualita' del lavoro
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2005/12/31/005R0611/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-fvg-2001-22
+  tipo: legge_regionale
+  estremi: L.R. Friuli Venezia Giulia 12 settembre 2001, n. 22
+  titolo: Disposizioni in materia di sorveglianza, prevenzione e informazione delle situazioni da rischio amianto e interventi
+    regionali ad esso correlati
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.gazzettaufficiale.it/eli/id/2002/01/26/001R0701/s3"
+  fonte: gu
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - amianto
 fonti_aggiornamento: []

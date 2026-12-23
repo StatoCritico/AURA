@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: puglia
 argomento: urbanistica
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-pug-2015-176
   tipo: dgr
@@ -237,6 +237,33 @@ norme:
   etichette:
   - salva_casa
   - titoli_edilizi
+- chiave: dgr-pug-2023-1116
+  tipo: dgr
+  estremi: D.G.R. Puglia 3 agosto 2023, n. 1116
+  titolo: Interventi di attività edilizie nei Siti Natura 2000. Pre-valutazioni sito specifiche. Presa d’atto del "Documento
+    provvisorio di pre-valutazione degli interventi di attività edilizie nei Siti Natura 2000”, della "Proposta di Condizioni
+    d’obbligo", del "Modulo per la verifica di corrispondenza" e delle “Modalità per la verifica di corrispondenza”. Approvazione"
+  breve: null
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/delibera?anno=2023&numero=1116"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pug-2022-20
+  tipo: legge_regionale
+  estremi: L.R. Puglia 12 agosto 2022, n. 20
+  titolo: Norme per il riuso e la riqualificazione edilizia e modifiche alla legge regionale 26 novembre 2007, n. 33 (Recupero
+    dei sottotetti, dei porticati, di locali seminterrati e interventi esistenti e di aree pubbliche non autorizzate)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13978"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

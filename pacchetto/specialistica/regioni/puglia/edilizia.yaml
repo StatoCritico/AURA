@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: puglia
 argomento: edilizia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-pug-2004-153
   tipo: dgr
@@ -131,4 +131,17 @@ norme:
   sostituito_da: null
   etichette:
   - acustica
+- chiave: lr-pug-2022-20
+  tipo: legge_regionale
+  estremi: L.R. Puglia 12 agosto 2022, n. 20
+  titolo: Norme per il riuso e la riqualificazione edilizia e modifiche alla legge regionale 26 novembre 2007, n. 33 (Recupero
+    dei sottotetti, dei porticati, di locali seminterrati e interventi esistenti e di aree pubbliche non autorizzate)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=13978"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento: []

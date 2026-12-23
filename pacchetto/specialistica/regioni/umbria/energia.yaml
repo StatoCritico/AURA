@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: umbria
 argomento: energia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dcr-umb-2017-205
   tipo: delibera_assemblea_legislativa
@@ -245,6 +245,35 @@ norme:
   etichette:
   - autorizzazioni_fer
   - aree_idonee
+- chiave: lr-umb-2023-1
+  tipo: legge_regionale
+  estremi: L.R. Umbria 6 marzo 2023, n. 1
+  titolo: Disciplina dell'assegnazione delle concessioni di grandi derivazioni idroelettriche in Umbria e determinazione
+    del canone in attuazione dell' articolo 12 del decreto legislativo 16 marzo 1999, n. 79 (Attuazione della direttiva
+    96/92/CE recante norme comuni per il mercato interno dell'energia elettrica)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto.php?file=lr2023-001.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - idroelettrico
+- chiave: rr-umb-2022-4
+  tipo: regolamento_regionale
+  estremi: Reg. reg. Umbria 12 luglio 2022, n. 4
+  titolo: Modificazioni e integrazioni al regolamento regionale 29 luglio 2011, n. 7 (Disciplina regionale per l'installazione
+    di impianti per la produzione di energia elettrica da fonti rinnovabili)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://leggi.alumbria.it/mostra_atto_stampabile.php?file=reg2022-004.xml"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - fer
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

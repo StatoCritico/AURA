@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: sardegna
 argomento: edilizia
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-sar-2004-15-31
   tipo: dgr
@@ -63,4 +63,43 @@ norme:
   sostituito_da: null
   etichette:
   - barriere_architettoniche
+- chiave: dgr-sar-2017-11-14
+  tipo: dgr
+  estremi: D.G.R. Sardegna 28 febbraio 2017, n. 11/14
+  titolo: Direttive in materia di sportello unico per le attività produttive e per l’edilizia (Suape)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/4736"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-sar-2018-10-13
+  tipo: dgr
+  estremi: D.G.R. Sardegna 27 febbraio 2018, n. 10/13
+  titolo: Modifiche alla Delib.G.R. n. 11/14 del 28 febbraio 2017 “Direttive in materia di sportello unico per le attività
+    produttive e per l’edilizia (SUAPE)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/1320"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-sar-2019-49-19
+  tipo: dgr
+  estremi: D.G.R. Sardegna 5 dicembre 2019, n. 49/19
+  titolo: Attuazione legge regionale n. 24/2016 - Legge regionale 11 gennaio 2019 n. 1 “Legge di semplificazione 2018”.
+    Modifiche alla Delib.G.R. n. 11/14 del 28 febbraio 2017 e alla Delib.G.R. n. 10/13 del 27 febbraio 2018 “Direttive in
+    materia di Sportello Unico per le Attività Produttive e per l’Edilizia (SUAPE)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://delibere.regione.sardegna.it/archivio/delibera/48908"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
 fonti_aggiornamento: []

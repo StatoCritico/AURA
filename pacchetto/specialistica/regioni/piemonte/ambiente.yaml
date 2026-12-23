@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: piemonte
 argomento: ambiente
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dcr-pie-2021-179-18293
   tipo: piano_regionale
@@ -262,6 +262,217 @@ norme:
   etichette:
   - via_vas
   - aia
+- chiave: lr-pie-1996-22
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 30 aprile 1996, n. 22
+  titolo: Ricerca, uso e tutela delle acque sotterranee
+  breve: null
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:1996;22"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: rr-pie-2025-2r
+  tipo: regolamento_regionale
+  estremi: D.P.G.R. Piemonte 3 giugno 2025, n. 2/R
+  titolo: Criteri per la redazione del progetto di gestione degli invasi di cui all' articolo 114 del decreto legislativo
+    3 aprile 2006, n. 152 , in attuazione dell' articolo 1, comma 2 del decreto 12 ottobre 2022, n. 205
+  breve: null
+  urn: null
+  celex: null
+  url: "http://arianna.consiglioregionale.piemonte.it/regolafo/dettaglioRegolamento.do?urnRegolamento=urn:nir:regione.piemonte:regolamento:2025-06-03;2"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: dd-pie-2024-388
+  tipo: determinazione_regionale
+  estremi: Determinazione dirigenziale Piemonte 10 giugno 2024, n. 388
+  titolo: DGR n. 23-8708 del 3 giugno 2024. Approvazione del documento "Indicazioni operative relative al monitoraggio preliminare
+    di sostanze perfluoroalchiliche (PFAS) nelle acque destinate al consumo umano"
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2024/25/siste/00000036.htm"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - acque
+- chiave: dd-pie-2026-335
+  tipo: determinazione_regionale
+  estremi: Determinazione dirigenziale Piemonte 13 maggio 2026, n. 335
+  titolo: D.lgs. 3 aprile 2006 n. 152 - Autorizzazione di carattere generale per le emissioni in atmosfera, provenienti
+    da stabilimenti di lavorazione e trattamento materiali metallici. Rinnovo dell'autorizzazione di carattere generale
+    di cui alla d.d. 2 maggio 2011, n. 145
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2026/20/siste/00000078.htm"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+- chiave: dd-pie-2011-189
+  tipo: determinazione_regionale
+  estremi: Determinazione dirigenziale Piemonte 20 giugno 2011, n. 189
+  titolo: D.lgs. n. 3 aprile 2006, n. 152 - Autorizzazione di carattere generale per le emissioni in atmosfera provenienti
+    da stabilimenti di lavorazione, trattamento e rivestimento di materiali vari, rinnovo delle autorizzazioni di carattere
+    generale di cui alle dd.g.r. 307-42232 del 29/12/1994, 87-2226 del 16/10/1995 e 7-9073 del 22/5/1996 ed estensione della
+    procedura semplificata agli stabilimenti esistenti al 29/4/2006
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2011/25/siste/00000274.htm"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+- chiave: dd-pie-2026-575
+  tipo: determinazione_regionale
+  estremi: Determinazione dirigenziale Piemonte 31 luglio 2026, n. 575
+  titolo: D.lgs. 3 aprile 2006 n. 152 - Autorizzazione di carattere generale per le emissioni in atmosfera provenienti da
+    stabilimenti di lavorazione e trattamento materiali metallici, lavorazione, trattamento e rivestimento di materiali
+    vari e utilizzo di mastici e colle con consumo complessivo di sostanze collanti non superiore a 100 kg/giorno. Adozione
+    dell'autorizzazione di carattere generale per attività con utilizzo di
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2026/31/siste/00000101.htm"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+- chiave: dd-pie-2026-366
+  tipo: determinazione_regionale
+  estremi: Determinazione dirigenziale Piemonte 20 maggio 2026, n. 366
+  titolo: Rettifica per mero errore materiale della DD n. 335/A1602C del 13 maggio 2026 "Autorizzazione di carattere generale
+    per le emissioni in atmosfera, provenienti da stabilimenti di lavorazione e trattamento materiali metallici. Rinnovo
+    dell'autorizzazione di carattere generale di cui alla d.d. 2 maggio 2011, n. 145"
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2026/21/siste/00000078.htm"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+- chiave: dd-pie-2011-145
+  tipo: determinazione_regionale
+  estremi: Determinazione dirigenziale Piemonte 2 maggio 2011, n. 145
+  titolo: D.lgs. 3 aprile 2006, n. 152 - Autorizzazione di carattere generale per le emissioni in atmosfera provenienti
+    da stabilimenti di lavorazione e trattamento di materiali metallici, rinnovo dell'autorizzazione di carattere generale
+    di cui alla d.g.r. n. 28-993 del 30 agosto 1995 ed estensione della procedura semplificata agli stabilimenti esistenti
+    al 29 aprile 2006
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2011/19/siste/00000082.htm"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+- chiave: dd-pie-2008-239
+  tipo: determinazione_regionale
+  estremi: Determinazione dirigenziale Piemonte 29 aprile 2008, n. 239
+  titolo: D.Lgs. 3 aprile 2006, n. 152 - Autorizzazioni di carattere generale per le emissioni in atmosfera provenienti
+    da stabilimenti per la trasformazione di materie plastiche
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2008/19/siste/00000187.htm"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - emissioni
+- chiave: dgr-pie-2025-9-1533
+  tipo: dgr
+  estremi: D.G.R. Piemonte 8 settembre 2025, n. 9-1533
+  titolo: Legge n. 221/2015. D.G.R. n. 66-2411 del 27 novembre 2020. D.G.R. n. 23-4671 del 18 febbraio 2022. Attivazione
+    dell'«Osservatorio sul Cambiamento Climatico della Regione Piemonte
+  breve: null
+  urn: null
+  celex: null
+  url: "https://www.regione.piemonte.it/governo/bollettino/abbonati/2025/37/siste/00000134.htm"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - clima
+- chiave: lr-pie-2019-12
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 5 aprile 2019, n. 12
+  titolo: Modifiche alla legge regionale 14 ottobre 2008, n. 30 (Norme per la tutela della salute, il risanamento dell'ambiente,
+    la bonifica e lo smaltimento dell'amianto)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2019;12"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - amianto
+  - bonifiche
+- chiave: lr-pie-2021-25
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 19 ottobre 2021, n. 25
+  titolo: Legge annuale di riordino dell'ordinamento regionale anno 2021
+  breve: null
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2021;25"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pie-2024-24
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 23 ottobre 2024, n. 24
+  titolo: Modifica alla legge regionale 26 settembre 2016, n. 18 (Nuova disciplina dell'Agenzia regionale per la protezione
+    ambientale del Piemonte 'ARPA')
+  breve: null
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2024;24"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pie-2016-18
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 26 settembre 2016, n. 18
+  titolo: Nuova disciplina dell'Agenzia regionale per la protezione ambientale del Piemonte (ARPA)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2016;18"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pie-2010-5
+  tipo: legge_regionale
+  estremi: L.R. Piemonte 18 febbraio 2010, n. 5
+  titolo: Norme sulla protezione dai rischi da esposizione a radiazioni ionizzanti
+  breve: null
+  urn: null
+  celex: null
+  url: "https://arianna.cr.piemonte.it/iterlegcoordweb/dettaglioLegge.do?urnLegge=urn:nir:regione.piemonte:legge:2010;5"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radiazioni_ionizzanti
 fonti_aggiornamento:
 - raccoglitore: portali
   solo_novita: true

@@ -14,7 +14,7 @@
 # 22/12/2026: elenchi di tutte le regioni e province autonome; banche dati delle leggi, delle delibere e
 # bollettini censiti e provati uno per uno (alcuni, es. Bolzano e Lombardia, non si leggono in automatico).
 
-versione: 2026.12.7
+versione: 2026.12.8
 regioni:
 - codice: abruzzo
   nome: Abruzzo

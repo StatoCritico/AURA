@@ -2,7 +2,7 @@
 # Censimento del 22/12/2026 con verifica indipendente di estremi, vigenza e indirizzi: progettazione/aura_specialistica.md
 regione: puglia
 argomento: sicurezza
-versione: 2026.12.7
+versione: 2026.12.8
 norme:
 - chiave: dgr-pug-2012-2261
   tipo: dgr
@@ -47,4 +47,88 @@ norme:
   etichette:
   - amianto
   - vigenza_non_certificata
+- chiave: dgr-pug-2025-2024
+  tipo: dgr
+  estremi: D.G.R. Puglia 30 dicembre 2025, n. 2024
+  titolo: Approvazione del Piano Regionale d’Azione per il Radon (PRAR)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/delibera?anno=2025&numero=2024"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: dgr-pug-2025-1523
+  tipo: dgr
+  estremi: D.G.R. Puglia 22 ottobre 2025, n. 1523
+  titolo: Approvazione del documento contenente la “Prima individuazione delle aree prioritarie” di esposizione al Radon
+    nella Regione Puglia, ai sensi dell'art. 11, comma 3 del D.Lgs. 31 luglio 2020, n. 101– Costituzione Gruppo tecnico-scientifico
+    – Indirizzi per la predisposizione del Piano Regionale d’Azione per il Radon (PRAR)
+  breve: null
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/delibera?anno=2025&numero=1523"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - radon
+- chiave: dgr-pug-2025-2022
+  tipo: dgr
+  estremi: D.G.R. Puglia 30 dicembre 2025, n. 2022
+  titolo: Accordo tra Stato, Regioni e Province autonome, n. 59 del 17 aprile 2025 finalizzato alla individuazione della
+    durata e dei contenuti dei percorsi formativi in materia di salute e sicurezza, di cui al Decreto Legislativo, n. 81/2008
+    – Recepimento – Istituzione Gruppo di lavoro regionale – Disposizioni attuative
+  breve: null
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/delibera?anno=2025&numero=2022"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette: []
+- chiave: dgr-pug-2025-1010
+  tipo: dgr
+  estremi: D.G.R. Puglia 22 luglio 2025, n. 1010
+  titolo: Linee di indirizzo per la protezione dei lavoratori dal calore e dalla radiazione solare. Presa d’atto. - Piano
+    di intervento per la prevenzione dai rischi climatici da ondate di calore a tutela della salute e della sicurezza nei
+    luoghi di lavoro. Approvazione
+  breve: null
+  urn: null
+  celex: null
+  url: "https://burp.regione.puglia.it/delibera?anno=2025&numero=1010"
+  fonte: altra
+  stato: da_verificare
+  sostituito_da: null
+  etichette:
+  - clima
+- chiave: lr-pug-2014-8
+  tipo: legge_regionale
+  estremi: L.R. Puglia 10 marzo 2014, n. 8
+  titolo: Norme per la sicurezza, la qualità e il benessere sul lavoro
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=14007"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette: []
+- chiave: lr-pug-2016-30
+  tipo: legge_regionale
+  estremi: L.R. Puglia 3 novembre 2016, n. 30
+  titolo: Norme in materia di riduzione dalle esposizioni alla radioattività naturale derivante dal gas ‘radon’ in ambiente
+    chiuso.
+  breve: null
+  urn: null
+  celex: null
+  url: "https://bussolanormativa.consiglio.puglia.it/public/Leges/LeggeNavscroll.aspx?id=12967"
+  fonte: altra
+  stato: vigente
+  sostituito_da: null
+  etichette:
+  - radon
+  - radiazioni_ionizzanti
 fonti_aggiornamento: []
